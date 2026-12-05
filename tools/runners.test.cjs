@@ -170,6 +170,14 @@ esac\nexit 0\n`,
   assert.ok(!fs.existsSync(quiet));
 });
 
+test('browser waits match process names, never a waiting shell that quotes the browser name', () => {
+  for (const file of ['ios-sim.sh', 'phone-guard.py']) {
+    const text = fs.readFileSync(path.join(TOOLS_DIR, file), 'utf8');
+    assert.doesNotMatch(text, /pgrep\s+-\w*f\w*\s+['"]?Google Chrome for Testing/, file);
+    assert.match(text, /pgrep -x 'Google Chrome for Testing'/, file);
+  }
+});
+
 test('speed-guard.sh dispatches m1 and shared modes cleanly and validates arguments', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-speed-guard-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { meshWeight, visibleParts } from '../rendering/perf-probe-meshes.js';
+import { measureNearLightParts, meshWeight, visibleParts } from '../rendering/perf-probe-meshes.js';
 
 function geometry(corners, { indexed = false, copies = 1, drawn } = {}) {
   const shape = new THREE.BufferGeometry();
@@ -47,4 +47,16 @@ test('the visible meshes of a scene are told apart by how they are drawn, and it
   assert.deepEqual(drawn, [group]);
   assert.deepEqual(meshes.single, [single]);
   assert.deepEqual(meshes.instanced, [instanced]);
+});
+
+test('the near-light probe leaves multi-material meshes to their own groups', async () => {
+  const scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(),
+    grouped = new THREE.Mesh(geometry(3), [new THREE.MeshStandardMaterial(), new THREE.MeshBasicMaterial()]),
+    single = new THREE.Mesh(geometry(3), new THREE.MeshStandardMaterial());
+  grouped.geometry.computeBoundingSphere();
+  single.geometry.computeBoundingSphere();
+  scene.add(grouped, single);
+  const report = await measureNearLightParts({ byTurns: async () => 'unchanged' }, { renderer: null, scene, camera, wait: async () => {} });
+  assert.match(report, /the 1 near meshes/);
 });

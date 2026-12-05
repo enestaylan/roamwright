@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ShaderChunk } from 'three';
-import { installLocalLightCulling } from '../rendering/local-lights.js';
+import { installLocalLightCulling, withoutLocalLightLoops } from '../rendering/local-lights.js';
 
 const CALL =
   'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
@@ -31,4 +31,16 @@ test('local light culling refuses a lighting chunk it does not know', () => {
     () => installLocalLightCulling({ lights_fragment_begin: '#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )' }),
     /not as expected/,
   );
+});
+
+test('the diagnostic local-loop cut retains every other light type', () => {
+  const chunks = { lights_fragment_begin: ShaderChunk.lights_fragment_begin };
+  installLocalLightCulling(chunks);
+  const cut = withoutLocalLightLoops(chunks.lights_fragment_begin);
+  assert.ok(!cut.includes('#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )'));
+  assert.ok(!cut.includes('#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )'));
+  assert.ok(cut.includes('#if ( NUM_SUN_LIGHTS > 0 ) && defined( RE_Direct )'));
+  assert.ok(cut.includes('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'));
+  assert.ok(cut.includes('#if ( NUM_RECT_AREA_LIGHTS > 0 ) && defined( RE_Direct_RectArea )'));
+  assert.equal(withoutLocalLightLoops('vec3 unchanged;'), 'vec3 unchanged;');
 });

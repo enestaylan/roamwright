@@ -30,9 +30,13 @@ test('GPU fence polling yields time to other tasks and reports failed fences', a
   status = gl.TIMEOUT_EXPIRED;
   // a long wait, so a loaded machine that runs the 20 ms timer late does not give up first: this checks the polling, not the clock
   const done = timer.cardDone(10_000);
-  setTimeout(() => {
-    status = 0;
-  }, 20);
+  // the card finishes only after the poller has seen it busy twice, so the answer is never prompt however late timers run
+  const finish = setInterval(() => {
+    if (polls >= 2) {
+      status = 0;
+      clearInterval(finish);
+    }
+  }, 5);
   const result = await done;
   assert.equal(result.gaveUp, false);
   assert.equal(result.prompt, false);

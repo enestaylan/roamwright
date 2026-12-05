@@ -1,6 +1,9 @@
 // What the meshes a scene shows are made of, and what its uninstanced ones cost a page that shows frames. An opt-in
 // measurement for the self-measuring probe (`perf-probe.js`).
 import * as THREE from 'three';
+import { withoutLocalLightLoops } from './local-lights.js';
+import { measureGroundParts } from './perf-probe-passes.js';
+import { skipUnusedMetallicMultiscattering } from './surface-light.js';
 
 /**
  * The top-level things a scene shows (all but its lights) and its visible meshes by how they are drawn: one draw for many copies
@@ -189,4 +192,67 @@ export async function measureMeshKinds(sampler, { scene, camera, tell, wait, reb
   }
   unlit.dispose();
   return told;
+}
+
+/**
+ * Measures the near uninstanced meshes' lighting by turns: a copy, no light, no environment reads, no sun shadows, no fog, no
+ * point or spot loops, and no unused metallic multiscattering at zero metalness. The local-loop trial is an upper bound
+ * meaningful only when those local lights are dark; the report says how many are on. Multi-material meshes and materials with
+ * their own uniform records are left out, as replacing them would lose the page's live values or its material groups.
+ *
+ * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
+ * @param {object} options
+ * @param {THREE.WebGLRenderer} options.renderer Active renderer.
+ * @param {THREE.Scene} options.scene Scene to inspect.
+ * @param {THREE.Camera} options.camera Where the scene is seen from.
+ * @param {(ms: number) => Promise<void>} options.wait
+ * @param {number} [options.rebuiltMs=2000] To wait for each shader variant to compile.
+ * @returns {Promise<string>}
+ */
+export async function measureNearLightParts(sampler, { renderer, scene, camera, wait, rebuiltMs = 2000 }) {
+  const { meshes } = visibleParts(scene),
+    near = meshes.single.filter(mesh => mesh.name !== 'ground' && comesNear(mesh, camera, NEAR_METRES)),
+    painted = near.filter(mesh => mesh.material?.isMaterial && !mesh.material.uniforms),
+    worn = painted.map(mesh => mesh.material);
+  let lights = 0,
+    active = 0,
+    localPatched = 0,
+    metallicPatched = 0;
+  scene.traverse(light => {
+    if (!light.isPointLight && !light.isSpotLight) return;
+    lights++;
+    if (light.intensity > 0) active++;
+  });
+  const localCut = text => {
+    const include = '#include <lights_fragment_begin>',
+      cut = text.includes(include)
+        ? text.replace(include, withoutLocalLightLoops(THREE.ShaderChunk.lights_fragment_begin))
+        : withoutLocalLightLoops(text);
+    if (cut !== text) localPatched++;
+    return cut;
+  };
+  const metallicCut = text => {
+    const include = '#include <lights_physical_pars_fragment>';
+    let cut = text;
+    if (text.includes(include))
+      cut = text.replace(include, skipUnusedMetallicMultiscattering(THREE.ShaderChunk.lights_physical_pars_fragment));
+    else if (text.includes('computeMultiscattering( material.dfg, material.diffuseColor')) cut = skipUnusedMetallicMultiscattering(text);
+    if (cut !== text) metallicPatched++;
+    return cut;
+  };
+  const report = await measureGroundParts(sampler, {
+    renderer,
+    ground: painted,
+    worn,
+    lightAlone: true,
+    detailCuts: false,
+    label: `the ${painted.length} near meshes`,
+    extraCuts: [
+      ['without the point and spot loops', 'local-less', localCut],
+      ['without unused metallic multiscattering', 'dielectric-only', metallicCut],
+    ],
+    wait,
+    rebuiltMs,
+  });
+  return `${active} of ${lights} point and spot lights on; ${localPatched} local-loop and ${metallicPatched} metallic shader variants cut; ${report}`;
 }
