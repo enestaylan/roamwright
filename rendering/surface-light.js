@@ -86,7 +86,8 @@ const GUARDED_METALLIC_MULTISCATTERING = `if ( material.metalness > 0.0 ) ${META
 
 /**
  * Skips the metallic multiscattering computation only when a material has no metallic share. At zero metalness its result is
- * multiplied by zero, so the dielectric and mixed paths keep their original arithmetic and the lighting sum is unchanged.
+ * multiplied by zero, so the dielectric and mixed paths keep their original arithmetic and the lighting sum is unchanged. A
+ * diagnostic cut for the near-light probe: measured on the phone it gained nothing, so no material installs it.
  *
  * @param {string} text `lights_physical_pars_fragment` shader text.
  * @returns {string} The text with the metallic calculation behind a zero-metalness test.
