@@ -96,7 +96,8 @@ export async function flyProbeRoute({
  * `stalls` (what the time between frames is made of, and what each frame hands the card), `meshes` (what
  * the uninstanced meshes cost: triangles, draws, or the lit shaders), `meshlight` (the near meshes' lighting stages) and
  * `meshmaterial` (the near meshes' material, part by part).
- * A positive `turns` query value overrides the default turn-about pair count for a shorter but less settled measurement.
+ * A positive `turns` query value overrides the default turn-about pair count for a shorter but less settled measurement;
+ * `cuts` (comma-separated keys) chooses the `meshmaterial` trials to run.
  *
  * @param {object} options
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).
@@ -282,6 +283,7 @@ export async function runSelfProbe({
       camera,
       tell: part => noteLog('note', `probe at ${state.quality}: ${part}`),
       wait,
+      only: query.get('cuts')?.split(',') ?? null,
       rebuiltMs,
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);

@@ -212,10 +212,12 @@ function nearOwnMaterials(scene, camera) {
 
 /**
  * Measures the near uninstanced meshes' material part by part, by turns: a copy of itself (the check), then each of
- * {@link materialPartCuts} (all fragment work, the light, the colour stage, the colour's texture reads, the normal's
- * perturbation, the roughness's variation, the discards, medium precision). First it tells which programs the meshes are
+ * {@link materialPartCuts} (all fragment work, with and without the vertex work past the projection, the light, the colour
+ * stage, the colour's texture reads, the normal's perturbation, the roughness's variation, the discards, medium precision),
+ * and every mesh in one shared stand-in: a lit one with no fragment work, and an unlit colour (no material switches, one
+ * program). First it tells which programs the meshes are
  * drawn with (meshes and triangles each, a material's own program key where it has a short one), and with each cut how
- * many of the copies' programs it changed (a cut that changes none prices nothing) and how many failed to compile.
+ * many of the copies' shader texts it changed (a cut that changes none prices nothing) and how many failed to compile.
  *
  * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
  * @param {object} options
@@ -226,12 +228,14 @@ function nearOwnMaterials(scene, camera) {
  * @param {(ms: number) => Promise<void>} options.wait
  * @param {string[]} [options.samplers=['map', 'uTex']] The colour textures whose reads one cut makes constant (`uTex`: the
  *   projected surface materials').
- * @param {number} [options.rebuiltMs=2000] To wait for each cut's programs to compile.
+ * @param {string[] | null} [options.only=null] The keys of the trials to run (the check always runs): a cut's key from
+ *   {@link materialPartCuts}, `shared-flat` or `shared-unlit`; all of them when not given.
+ * @param {number} [options.rebuiltMs=2000] To wait for each trial's programs to compile.
  * @returns {Promise<string[]>} One line for each by-turns figure.
  */
 export async function measureNearMaterialParts(
   sampler,
-  { renderer, scene, camera, tell, wait, samplers = ['map', 'uTex'], rebuiltMs = 2000 },
+  { renderer, scene, camera, tell, wait, samplers = ['map', 'uTex'], only = null, rebuiltMs = 2000 },
 ) {
   const near = nearOwnMaterials(scene, camera),
     worn = near.map(mesh => mesh.material),
@@ -247,35 +251,48 @@ export async function measureNearMaterialParts(
   tell(`${near.length} near meshes of their own material, in ${programs.size} kinds of program`);
   for (const [name, row] of [...programs].sort((a, b) => b[1].triangles - a[1].triangles))
     tell(`${name}: ${row.meshes} meshes, ${shortCount(row.triangles)} triangles`);
-  const trials = [['a copy of itself (the check: the same)', 'same', {}], ...materialPartCuts({ samplers })].map(([what, key, cut]) => {
-    const changed = new Set(),
-      counted = step => text => {
-        const after = step(text);
-        if (after !== text) changed.add(after);
-        return after;
-      },
+  const cuts = [['a copy of itself (the check: the same)', 'same', {}], ...materialPartCuts({ samplers })].map(([what, key, cut]) => {
+    const tally = { programs: 0 },
+      counted = step =>
+        step &&
+        (text => {
+          const after = step(text);
+          if (after !== text) tally.programs++; // each program compiles once, so this counts the programs the cut changed
+          return after;
+        }),
       copies = shaderCutVariants(near, key, {
         ...cut,
-        before: cut.before && counted(cut.before),
-        after: cut.after && counted(cut.after),
+        before: counted(cut.before),
+        after: counted(cut.after),
+        vertex: counted(cut.vertex),
       });
-    return { what, copies, changed, changesText: !!(cut.before || cut.after) };
+    return { key, what, copies, note: () => (cut.before || cut.after || cut.vertex ? `${tally.programs} shader texts cut` : '') };
   });
+  // Stand-ins shared by every near mesh: no material switches between them, one program, and either a plain lit program with
+  // no fragment work, or one unlit colour.
+  const flatStandIn = new THREE.MeshStandardMaterial(),
+    unlitStandIn = new THREE.MeshBasicMaterial({ color: 0x808040 }),
+    [flatCut] = materialPartCuts().filter(([, key]) => key === 'flat'),
+    [sharedFlat] = shaderCutVariants([new THREE.Mesh(undefined, flatStandIn)], 'shared-flat', flatCut[2]),
+    standIns = [
+      ['in one shared lit material, without any fragment work', 'shared-flat', sharedFlat],
+      ['in one shared unlit colour', 'shared-unlit', unlitStandIn],
+    ].map(([what, key, material]) => ({ key, what, copies: near.map(() => material), note: () => '' })),
+    trials = [...cuts, ...standIns].filter(trial => trial.key === 'same' || !only || only.includes(trial.key));
   const wear = materials => () => near.forEach((mesh, at) => (mesh.material = materials[at]));
   for (const trial of trials) {
-    wear(trial.copies)(); // each cut's programs compile before the first turn
+    wear(trial.copies)(); // each trial's programs compile before the first turn
     await wait(rebuiltMs);
   }
   wear(worn)();
   const told = [];
-  for (const { what, copies, changed, changesText } of trials) {
+  for (const { what, copies, note } of trials) {
     const failed = new Set(copies.filter(copy => renderer?.properties.get(copy).currentProgram?.diagnostics?.runnable === false)),
-      notes = [changesText ? `${changed.size} programs cut` : '', failed.size ? `${failed.size} copies did not compile` : '']
-        .filter(Boolean)
-        .join(', ');
+      notes = [note(), failed.size ? `${failed.size} copies did not compile` : ''].filter(Boolean).join(', ');
     told.push(`${what}${notes ? ` (${notes})` : ''} ${await sampler.byTurns(wear(copies), wear(worn))}`);
   }
-  for (const copy of new Set(trials.flatMap(trial => trial.copies))) copy.dispose();
+  for (const copy of new Set([...cuts, ...standIns].flatMap(trial => trial.copies))) copy.dispose();
+  flatStandIn.dispose();
   return told;
 }
 

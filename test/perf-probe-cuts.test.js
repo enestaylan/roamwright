@@ -19,11 +19,15 @@ function patchedMaterial(key = 'surface') {
   return material;
 }
 
-// The fragment text a copy compiles with: its onBeforeCompile run over the stock physical shader.
-function compiled(material) {
-  const shader = { fragmentShader: THREE.ShaderLib.physical.fragmentShader, vertexShader: '', uniforms: {} };
+// The text a copy compiles with: its onBeforeCompile run over the stock physical shaders (the fragment's, or the vertex's).
+function compiled(material, part = 'fragmentShader') {
+  const shader = {
+    fragmentShader: THREE.ShaderLib.physical.fragmentShader,
+    vertexShader: THREE.ShaderLib.physical.vertexShader,
+    uniforms: {},
+  };
   material.onBeforeCompile(shader, null);
-  return shader.fragmentShader;
+  return shader[part];
 }
 
 const cutNamed = key => materialPartCuts({ samplers: ['map', 'uTex'] }).find(row => row[1] === key)[2];
@@ -56,6 +60,9 @@ test("each part's cut takes out its part of a patched material and leaves the re
     copyOf = key => shaderCutVariants([new THREE.Mesh(undefined, original)], key, cutNamed(key))[0],
     cut = key => compiled(copyOf(key));
   assert.match(cut('flat'), /#include <clipping_planes_fragment>\ngl_FragColor = vec4\([^)]*\); return;/);
+  assert.equal(compiled(copyOf('flat'), 'vertexShader'), THREE.ShaderLib.physical.vertexShader, 'its vertex work stays');
+  assert.equal(cut('flat-position'), cut('flat'));
+  assert.match(compiled(copyOf('flat-position'), 'vertexShader'), /#include <project_vertex>\nreturn;\n/);
   assert.match(cut('unlit'), /gl_FragColor = vec4\(diffuseColor\.rgb, 1\.0\); return;\n#include <roughnessmap_fragment>/);
   assert.doesNotMatch(cut('colourless'), /texture2D\(uTex/, 'the colour stage goes with what the material put in its place');
   assert.match(cut('colourless'), /dFdx/);
@@ -67,6 +74,11 @@ test("each part's cut takes out its part of a patched material and leaves the re
   const even = cut('even-roughness');
   assert.match(even, /float roughnessFactor = roughness;/, 'the roughness is still declared');
   assert.doesNotMatch(even, /roughnessFactor \*= 0\.9|#include <roughnessmap_fragment>/);
+  assert.match(cut('direct-diffuse'), /vec3 specularBRDF = vec3\( 0\.0 \);/);
+  assert.doesNotMatch(cut('direct-diffuse'), /#include <lights_physical_pars_fragment>/);
+  assert.doesNotMatch(cut('unfinished'), /#include <emissivemap_fragment>/);
+  assert.doesNotMatch(compiled(copyOf('vertex-unshadowed'), 'vertexShader'), /#include <shadowmap_vertex>/);
+  assert.equal(cut('vertex-unshadowed'), whole, 'its fragment text stays');
   assert.equal(cut('uncut'), whole.replace(/\bdiscard\s*;/g, '{}'));
   assert.equal(copyOf('mediump').precision, 'mediump');
   assert.equal(cut('mediump'), whole, 'medium precision leaves the text as it is');
@@ -99,11 +111,21 @@ test('the near-material probe tells its programs, then reads each cut against th
   );
   assert.equal(told[0], '2 near meshes of their own material, in 1 kinds of program');
   assert.equal(told[1], 'MeshStandardMaterial surface: 2 meshes, 2 triangles');
-  assert.equal(figures.length, 1 + materialPartCuts().length, 'the check and every cut');
+  assert.equal(figures.length, 1 + materialPartCuts().length + 2, 'the check, every cut and both shared stand-ins');
+  assert.match(figures.at(-1), /^in one shared unlit colour a figure$/);
   assert.match(figures[0], /^a copy of itself \(the check: the same\) a figure$/);
   assert.ok(
     seen.every(row => row.every(Boolean)),
     'every near mesh wears its copy in each turn',
   );
   near.forEach((mesh, at) => assert.equal(mesh.material, worn[at], 'and its own after'));
+  const chosen = await measureNearMaterialParts(
+    { byTurns: async () => 'a figure' },
+    { renderer: null, scene, camera, tell: () => {}, wait: async () => {}, only: ['flat', 'shared-unlit'] },
+  );
+  assert.deepEqual(
+    chosen.map(line => line.replace(/ a figure$/, '')),
+    ['a copy of itself (the check: the same)', 'without any fragment work (0 shader texts cut)', 'in one shared unlit colour'],
+    'only the trials asked for, after the check',
+  );
 });
