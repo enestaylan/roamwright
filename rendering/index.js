@@ -165,8 +165,9 @@ export { PERF_BOX_DEFAULTS, attachPerfBoxWorker, createPerfBoxRenderer } from '.
 export { createFrameBurst } from './frame-burst.js';
 export { emptyTotals, formatFrameAverage, frameAverage, totalsSince } from './frame-totals.js';
 export { createFrameStalls, hidePageRound, measureFrameStalls, measureVisibleStalls } from './frame-stalls.js';
-export { measureMeshKinds, meshWeight, visibleParts } from './perf-probe-meshes.js';
-export { flyProbeRoute, runSelfProbe } from './perf-probe.js';
+export { measureMeshFamilies, measureMeshKinds, meshFamilies, meshGroupName, meshWeight, visibleParts } from './perf-probe-meshes.js';
+export { runSelfProbe } from './perf-probe.js';
+export { flyProbeRoute } from './probe-route.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { createBladeTrailPool } from './blade-trails.js';
