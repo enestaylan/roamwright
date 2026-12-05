@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { meshWeight, visibleParts } from '../rendering/perf-probe-meshes.js';
+import { measureMeshFamilies, meshFamilies, meshWeight, visibleParts } from '../rendering/perf-probe-meshes.js';
 
 function geometry(corners, { indexed = false, copies = 1, drawn } = {}) {
   const shape = new THREE.BufferGeometry();
@@ -47,4 +47,51 @@ test('the visible meshes of a scene are told apart by how they are drawn, and it
   assert.deepEqual(drawn, [group]);
   assert.deepEqual(meshes.single, [single]);
   assert.deepEqual(meshes.instanced, [instanced]);
+});
+
+function familyScene() {
+  const scene = new THREE.Scene(),
+    material = new THREE.MeshBasicMaterial(),
+    crowd = new THREE.InstancedMesh(geometry(3), material, 4),
+    figure = new THREE.SkinnedMesh(geometry(3), material),
+    ground = new THREE.Mesh(geometry(3), material),
+    house = new THREE.Mesh(geometry(3), material),
+    hidden = new THREE.Mesh(geometry(3), material);
+  crowd.name = 'Crowd walker near';
+  ground.name = 'ground';
+  crowd.castShadow = figure.castShadow = true;
+  hidden.visible = false;
+  scene.add(crowd, figure, ground, house, hidden);
+  return { scene, crowd, figure, ground, house };
+}
+
+test('the visible meshes of a scene are sorted into crowds, skinned figures, the ground and the rest', () => {
+  const { scene, crowd, figure, ground, house } = familyScene();
+  assert.deepEqual(meshFamilies(scene), { crowds: [crowd], figures: [figure], ground: [ground], rest: [house] });
+});
+
+test('each family is left out by turns and given back as it was, and the crowds and figures measured without their shadows', async () => {
+  const { scene, crowd, figure } = familyScene(),
+    seen = [],
+    sampler = {
+      async byTurns(change, back) {
+        change();
+        seen.push([crowd.visible, figure.visible, crowd.castShadow, figure.castShadow].join());
+        back();
+        return '60 against 55';
+      },
+    };
+  const told = await measureMeshFamilies(sampler, scene);
+  assert.equal(told.length, 6);
+  assert.match(told[0], /^without the crowds \(1 meshes\) 60 against 55$/);
+  assert.match(told[5], /^the 1 figures meshes casting no shadow/);
+  assert.deepEqual(seen, [
+    'false,true,true,true',
+    'true,false,true,true',
+    'true,true,true,true',
+    'true,true,true,true',
+    'true,true,false,true',
+    'true,true,true,false',
+  ]);
+  assert.equal(crowd.visible && figure.visible && crowd.castShadow && figure.castShadow, true);
 });

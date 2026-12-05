@@ -190,3 +190,57 @@ export async function measureMeshKinds(sampler, { scene, camera, tell, wait, reb
   unlit.dispose();
   return told;
 }
+
+/**
+ * Sorts a scene's visible meshes into the families a scene's frame is read by: the crowd batches (named `Crowd …` by
+ * `crowd-batches.js`), the skinned figures (a scene's cast and its riders and beasts), the ground (meshes named `ground`), and
+ * the rest (the sets, buildings, plants, effects and sky).
+ *
+ * @param {THREE.Scene} scene
+ * @returns {{ crowds: THREE.Mesh[], figures: THREE.Mesh[], ground: THREE.Mesh[], rest: THREE.Mesh[] }}
+ */
+export function meshFamilies(scene) {
+  const families = { crowds: [], figures: [], ground: [], rest: [] };
+  scene.traverseVisible(mesh => {
+    if (!mesh.isMesh) return;
+    const family = mesh.name.startsWith('Crowd') ? 'crowds' : mesh.isSkinnedMesh ? 'figures' : mesh.name === 'ground' ? 'ground' : 'rest';
+    families[family].push(mesh);
+  });
+  return families;
+}
+
+/**
+ * What each family of {@link meshFamilies} costs, by turns against the scene as it is: each family hidden, and the crowds and
+ * figures kept but casting no shadows. A family is read by the frames it gives back, so a scene's own crowds and cast are told
+ * apart from the land it stands on.
+ *
+ * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
+ * @param {THREE.Scene} scene
+ * @returns {Promise<string[]>} One line for each by-turns figure.
+ */
+export async function measureMeshFamilies(sampler, scene) {
+  const families = meshFamilies(scene),
+    show = (meshes, on) => meshes.forEach(mesh => (mesh.visible = on)),
+    told = [];
+  for (const [name, meshes] of Object.entries(families)) {
+    if (!meshes.length) continue;
+    told.push(
+      `without the ${name} (${meshes.length} meshes) ${await sampler.byTurns(
+        () => show(meshes, false),
+        () => show(meshes, true),
+      )}`,
+    );
+  }
+  for (const name of ['crowds', 'figures']) {
+    const casting = families[name].filter(mesh => mesh.castShadow),
+      cast = on => casting.forEach(mesh => (mesh.castShadow = on));
+    if (casting.length)
+      told.push(
+        `the ${casting.length} ${name} meshes casting no shadow ${await sampler.byTurns(
+          () => cast(false),
+          () => cast(true),
+        )}`,
+      );
+  }
+  return told;
+}

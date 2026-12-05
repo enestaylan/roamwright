@@ -19,8 +19,7 @@ import {
   measureScriptShares,
   measureWithMoreCalls,
 } from './perf-probe-passes.js';
-import { measureMeshKinds, visibleParts } from './perf-probe-meshes.js';
-import { partCosts } from './part-costs.js';
+import { measureMeshFamilies, measureMeshKinds, visibleParts } from './perf-probe-meshes.js';
 import { measureVisibleStalls } from './frame-stalls.js';
 
 const SETTLE_MS = 12000,
@@ -96,8 +95,8 @@ export async function flyProbeRoute({
  * route), `ground` and `light` (the ground's shader), `passes` (the smoothing and the bloom), `count` (frames
  * shown as it is), `burst` (what precedes long frames), `lows` (each of a lower preset's figures tried alone),
  * `stalls` (what the time between frames is made of, and what each frame hands the card), `meshes` (what
- * the uninstanced meshes cost: triangles, draws, or the lit shaders), `parts` (what a shown frame gains without each part of
- * the scene, `rendering/part-costs.js`) and `scene` (a whole scene's frames shown, its slowest
+ * the uninstanced meshes cost: triangles, draws, or the lit shaders), `families` (the crowds, the skinned figures, the ground
+ * and the rest, each left out by turns) and `scene` (a whole scene's frames shown, its slowest
  * window, and its preset and scale changes, without holding either fit; with `held`, at the preset and world scale it opened
  * with throughout, so each window tells what that preset costs at that beat).
  *
@@ -327,16 +326,8 @@ export async function runSelfProbe({
       rebuiltMs,
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
-  } else if (mode === 'parts') {
-    // A shown frame's length stands for its cost here, since the card's own clock tells nothing on a phone. One count a part
-    // sorts the parts; the dearest are then measured again by turns, as a single count moves by a few frames.
-    const frameMs = async () => 1000 / Math.max(1, await shown()),
-      { whole, parts, members } = await partCosts(scene, frameMs, { top: 12 }),
-      at = `probe at ${state.quality}`;
-    noteLog('note', `${at}: a shown frame is ${whole} ms, ${Math.round(1000 / whole)} shown a second`);
-    for (const part of parts)
-      noteLog('note', `${at}, without ${part.name} (${part.meshes} meshes, ${part.triangles} thousand triangles): ${part.gain} ms less`);
-    for (const member of members) noteLog('note', `${at}, without ${member.what} of ${member.of}: ${member.gain} ms less`);
+  } else if (mode === 'families') {
+    for (const part of await measureMeshFamilies(sampler, scene)) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'count' || mode === 'burst') {
     const counts = async () => [await shown(), await shown(), await shown()].join(' ');
     noteLog(
