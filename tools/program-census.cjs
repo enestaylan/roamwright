@@ -9,7 +9,9 @@ const { reportProgramCensus } = require('./program-census-report.cjs');
 const FULL_SCREEN = { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 };
 
 // Installed in each new document before the world loads: stands completely on its own with page globals only.
-function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '' } = {}) {
+// `pricePrograms` associates first draws with the warm-up's asynchronous fences. The caller warms one program per fence for
+// a per-program price; use it only for a diagnostic census, never for judging a visit's own duration.
+function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '', pricePrograms = false } = {}) {
   if (storagePrefix) {
     try {
       localStorage.setItem(`${storagePrefix}:muted`, '1');
@@ -18,7 +20,9 @@ function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '' } = 
   const eagerErrors = [];
   const links = new Map(),
     stages = new WeakMap(),
-    attached = new Map();
+    attached = new Map(),
+    fences = new Map(),
+    firstSinceFence = [];
   const shaders = new WeakMap();
   const questions = [];
   const frames = [];
@@ -65,7 +69,9 @@ function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '' } = 
       attach = prototype.attachShader,
       link = prototype.linkProgram,
       use = prototype.useProgram,
-      wait = prototype.clientWaitSync;
+      wait = prototype.clientWaitSync,
+      fence = prototype.fenceSync,
+      finish = prototype.finish;
     const question = (name, work, ofShader) =>
       function (...args) {
         const began = performance.now(),
@@ -138,10 +144,30 @@ function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '' } = 
       'getSyncParameter',
     ])
       if (prototype[name]) prototype[name] = question(name, prototype[name], name === 'getShaderInfoLog' || name === 'getShaderParameter');
+    if (pricePrograms && fence)
+      prototype.fenceSync = function (...args) {
+        const sync = fence.apply(this, args);
+        fences.set(sync, { at: performance.now(), programs: firstSinceFence.splice(0) });
+        return sync;
+      };
     if (wait)
       prototype.clientWaitSync = function (...args) {
         const began = performance.now(),
           result = wait.apply(this, args);
+        if (pricePrograms && result !== this.TIMEOUT_EXPIRED) {
+          const pending = fences.get(args[0]);
+          if (pending) {
+            fences.delete(args[0]);
+            const ended = performance.now();
+            // A batched fence prices its whole group, never each program. The simulator's census asks for one-program bursts.
+            if (pending.programs.length === 1) {
+              const first = pending.programs[0];
+              first.fenceMs = first.firstDrawMs = +(ended - first.drawStarted).toFixed(1);
+            } else {
+              for (const first of pending.programs) first.fenceMs = +(ended - pending.at).toFixed(1);
+            }
+          }
+        }
         frames.push({ ms: performance.now() - began, step: step() });
         return result;
       };
@@ -157,13 +183,18 @@ function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '' } = 
         prototype[name] = (work =>
           function (...args) {
             const program = current,
+              first = program ? links.get(program) : null,
               at = performance.now();
             work.apply(this, args);
-            if (program) {
-              const first = links.get(program);
-              if (first && !first.drawn) Object.assign(first, { drawn: Math.round(at), drawnIn: step() });
-            }
+            // Outside the warm-up there may be no fence to observe. WebKit's synchronous finish also covers those first draws;
+            // a browser where it is a no-op simply leaves the submission price and is not presented as a pipeline measurement.
+            if (pricePrograms && first && !first.drawn && finish) finish.call(this);
             const ms = performance.now() - at;
+            // The native pipeline is priced by its first draw, not by the asynchronous compile and link submissions.
+            if (first && !first.drawn) {
+              Object.assign(first, { drawn: Math.round(at), drawnIn: step(), firstDrawMs: +ms.toFixed(1), drawStarted: at });
+              if (pricePrograms) firstSinceFence.push(first);
+            }
             inDraws += ms;
             if (ms > 0.05) {
               const label = step();
@@ -190,6 +221,7 @@ function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '' } = 
       'attachShader',
       'linkProgram',
       'useProgram',
+      'fenceSync',
       'clientWaitSync',
       'getProgramParameter',
       'getProgramInfoLog',
@@ -359,6 +391,8 @@ function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '' } = 
         readyAt: link.readyAt,
         drawnAt: link.drawn,
         drawnIn: link.drawnIn,
+        firstDrawMs: link.firstDrawMs,
+        fenceMs: link.fenceMs,
         users: users.get(program.program) || [],
         lines: text.split('\n'),
         sourceLength: text.length,
