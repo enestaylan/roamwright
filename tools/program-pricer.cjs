@@ -8,11 +8,11 @@
 // orders, so no program always follows the same neighbour. Give two versions of one program as two entries to price a change
 // of shader text by turns, each with `alone: true` so that neither is served the stage it shares with the other.
 //
-//   const { pricerScript } = require('roamwright/tools/program-pricer.cjs');
-//   fs.writeFileSync(file, pricerScript({ programs: [{ label, vertex, fragment }], rounds: 3 }));
-//   SIM_INIT_SCRIPT=<file> tools/ios-sim.sh <address> <seconds> <name>   # writes <name>-report.json
+// Usage: write the text `pricerScript` returns for the programs (each `{ label, vertex, fragment }`) to a file, and run the
+// simulator with it as `SIM_INIT_SCRIPT` (tools/ios-sim.sh), which writes the page's report to `<name>-report.json`. The page
+// is refused its own WebGL context while it prices (`exclusive`), so the address it opens does not matter.
 //
-// The report: { userAgent, rounds, programs: [{ label, linkMs: [...], drawMs: [...], medianLinkMs, medianDrawMs, error? }] }.
+// The report: { userAgent, rounds, exclusive, programs: [{ label, linkMs, drawMs, medianLinkMs, medianDrawMs, error? }] }.
 'use strict';
 
 /**
