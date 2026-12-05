@@ -281,7 +281,8 @@ export async function runSelfProbe({
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'families') {
-    for (const part of await measureMeshFamilies(sampler, scene)) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
+    for (const part of await measureMeshFamilies(sampler, scene, query.get('group')))
+      noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'count' || mode === 'burst') {
     const counts = async () => [await shown(), await shown(), await shown()].join(' ');
     noteLog(

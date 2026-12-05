@@ -241,21 +241,23 @@ export function meshGroupName(mesh) {
  *
  * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
  * @param {THREE.Scene} scene
- * @returns {Promise<string[]>} One line for each by-turns figure.
+ * @param {string|null} [onlyGroup=null] Measure only this exact {@link meshGroupName}, without the broad family and shadow trials.
+ * @returns {Promise<string[]>} One line for each by-turns figure, or an explicit miss when `onlyGroup` names nothing visible.
  */
-export async function measureMeshFamilies(sampler, scene) {
+export async function measureMeshFamilies(sampler, scene, onlyGroup = null) {
   const families = meshFamilies(scene),
     show = (meshes, on) => meshes.forEach(mesh => (mesh.visible = on)),
     told = [];
-  for (const [name, meshes] of Object.entries(families)) {
-    if (!meshes.length) continue;
-    told.push(
-      `without the ${name} (${meshes.length} meshes) ${await sampler.byTurns(
-        () => show(meshes, false),
-        () => show(meshes, true),
-      )}`,
-    );
-  }
+  if (!onlyGroup)
+    for (const [name, meshes] of Object.entries(families)) {
+      if (!meshes.length) continue;
+      told.push(
+        `without the ${name} (${meshes.length} meshes) ${await sampler.byTurns(
+          () => show(meshes, false),
+          () => show(meshes, true),
+        )}`,
+      );
+    }
   // the heaviest groups of what is neither crowd, figure nor ground, each alone: a scene's herds and wagons apart from the plants
   for (const name of ['other instanced', 'other single']) {
     const groups = new Map();
@@ -265,7 +267,8 @@ export async function measureMeshFamilies(sampler, scene) {
       row.meshes.push(mesh);
       row.triangles += meshWeight(mesh).triangles;
     }
-    const heaviest = [...groups].sort((a, b) => b[1].triangles - a[1].triangles).slice(0, HEAVIEST_GROUPS);
+    const ranked = [...groups].sort((a, b) => b[1].triangles - a[1].triangles),
+      heaviest = onlyGroup ? ranked.filter(([group]) => group === onlyGroup) : ranked.slice(0, HEAVIEST_GROUPS);
     for (const [group, { meshes, triangles }] of heaviest)
       told.push(
         `without the ${name} ${group} (${meshes.length} meshes, ${shortCount(triangles)} triangles) ${await sampler.byTurns(
@@ -274,17 +277,19 @@ export async function measureMeshFamilies(sampler, scene) {
         )}`,
       );
   }
-  for (const name of ['crowds', 'figures']) {
-    const casting = families[name].filter(mesh => mesh.castShadow),
-      cast = on => casting.forEach(mesh => (mesh.castShadow = on));
-    if (casting.length)
-      told.push(
-        `the ${casting.length} ${name} meshes casting no shadow ${await sampler.byTurns(
-          () => cast(false),
-          () => cast(true),
-        )}`,
-      );
-  }
+  if (!onlyGroup)
+    for (const name of ['crowds', 'figures']) {
+      const casting = families[name].filter(mesh => mesh.castShadow),
+        cast = on => casting.forEach(mesh => (mesh.castShadow = on));
+      if (casting.length)
+        told.push(
+          `the ${casting.length} ${name} meshes casting no shadow ${await sampler.byTurns(
+            () => cast(false),
+            () => cast(true),
+          )}`,
+        );
+    }
+  if (onlyGroup && !told.length) told.push(`no visible group named ${onlyGroup} among the other meshes`);
   return told;
 }
 

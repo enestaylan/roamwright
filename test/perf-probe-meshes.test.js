@@ -114,6 +114,26 @@ test('each family is left out by turns and given back as it was, and the crowds 
   assert.equal(crowd.visible && figure.visible && crowd.castShadow && figure.castShadow, true);
 });
 
+test('one named other-mesh group can be measured without the broad trials, and a miss says so', async () => {
+  const { scene } = familyScene();
+  let calls = 0;
+  const sampler = {
+    async byTurns(change, back) {
+      calls++;
+      change();
+      back();
+      return '60 against 55';
+    },
+  };
+  const told = await measureMeshFamilies(sampler, scene, 'MeshBasicMaterial');
+  assert.equal(told.length, 2);
+  assert.match(told[0], /^without the other instanced MeshBasicMaterial/);
+  assert.match(told[1], /^without the other single MeshBasicMaterial/);
+  assert.equal(calls, 2);
+  assert.deepEqual(await measureMeshFamilies(sampler, scene, 'not here'), ['no visible group named not here among the other meshes']);
+  assert.equal(calls, 2);
+});
+
 test('a group of meshes goes by its own name, its parent name, or else its program name', () => {
   const material = new THREE.MeshStandardMaterial(),
     parent = new THREE.Group(),
