@@ -57,7 +57,32 @@ export function applyCrowdSkinning(shader, { poseUniform, walk = null, depth = f
   }
 }
 
-export function createCrowdBatch(scene, geometry, max, material, [depth, distance], name, casts = true) {
+/**
+ * Where a batch's depth is drawn alone in the drawing order: before everything left at the default order, so that no opaque
+ * surface a crowd figure hides (the figure's own far side, a figure behind it, the ground under the rows) is shaded for nothing.
+ */
+export const CROWD_DEPTH_FIRST_ORDER = -1;
+
+/**
+ * Makes an instanced crowd batch: a mesh of at most `max` instances, posed by rows of the pose texture (`aCrowdRows`: the
+ * frame of the walk, and the member's own row), drawn with `material` and casting shadows through `depth` and `distance`.
+ *
+ * Given `depthFirst` (the batch's colour material with its colour writes off) the batch also draws its depth alone, first:
+ * a second mesh over the same geometry and the same instance matrices, so that the colour draw rejects every fragment it
+ * cannot show before the fragment shader runs. It is the colour material itself because its depth must be the colour draw's
+ * own to the bit: a fragment a hair farther would fail the depth test and leave a hole.
+ *
+ * @param {THREE.Scene} scene Scene receiving the meshes.
+ * @param {THREE.BufferGeometry} geometry Figure geometry in the crowd layout (`geometry/crowd-weld.js`); it receives `aCrowdRows`.
+ * @param {number} max Instances the batch can hold.
+ * @param {THREE.Material} material Colour material, patched with `applyCrowdSkinning`.
+ * @param {[THREE.Material, THREE.Material]} casting The shadow map's depth and distance materials, patched the same way.
+ * @param {string} name Name of the colour mesh.
+ * @param {boolean} [casts=true] Whether the batch casts shadows.
+ * @param {THREE.Material|null} [depthFirst=null] The colour material with `colorWrite` off, for the depth drawn first.
+ * @returns {{ mesh: THREE.InstancedMesh, first: THREE.InstancedMesh|null, rows: THREE.InstancedBufferAttribute, count: number, shadow: THREE.InstancedMesh|null, shadowRows: THREE.InstancedBufferAttribute|null, shadowCount: number }}
+ */
+export function createCrowdBatch(scene, geometry, max, material, [depth, distance], name, casts = true, depthFirst = null) {
   const mesh = new THREE.InstancedMesh(geometry, material, max);
   const rows = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('aCrowdRows', rows);
@@ -70,7 +95,18 @@ export function createCrowdBatch(scene, geometry, max, material, [depth, distanc
   mesh.customDepthMaterial = depth;
   mesh.customDistanceMaterial = distance;
   scene.add(mesh);
-  return { mesh, rows, count: 0, shadow: null, shadowRows: null, shadowCount: 0 };
+  let first = null;
+  if (depthFirst) {
+    first = new THREE.InstancedMesh(geometry, depthFirst, 0);
+    first.instanceMatrix = mesh.instanceMatrix;
+    first.name = name + ' depth first';
+    first.frustumCulled = false;
+    first.castShadow = false;
+    first.receiveShadow = mesh.receiveShadow;
+    first.renderOrder = CROWD_DEPTH_FIRST_ORDER;
+    scene.add(first);
+  }
+  return { mesh, first, rows, count: 0, shadow: null, shadowRows: null, shadowCount: 0 };
 }
 
 /**
@@ -109,12 +145,17 @@ export function castCrowdShadow(scene, batch, geometry, [depth, distance], max =
 }
 
 /**
- * Publishes the active colour and shadow instance counts and uploads only the populated prefix of each dynamic buffer.
+ * Publishes the active colour, depth-first and shadow instance counts and uploads only the populated prefix of each dynamic
+ * buffer (the depth drawn first reads the colour mesh's own matrices and rows, so it uploads nothing of its own).
  */
 export function flushCrowdBatch(batch) {
-  const { mesh, rows, count, shadow, shadowRows } = batch;
+  const { mesh, first, rows, count, shadow, shadowRows } = batch;
   mesh.count = count;
   mesh.visible = count > 0;
+  if (first) {
+    first.count = count;
+    first.visible = count > 0;
+  }
   if (count > 0) {
     mesh.instanceMatrix.clearUpdateRanges();
     mesh.instanceMatrix.addUpdateRange(0, count * 16);

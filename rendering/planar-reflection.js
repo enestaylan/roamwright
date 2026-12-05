@@ -78,7 +78,7 @@ export function createPlanarReflection(options) {
   // Where water can show in the mirror's picture: a rectangle for every visible cell, padded as the part is for wave-bent
   // lookups (x0, y0, x1, y1 in the view's own coordinates, -1 to 1).
   const cellRects = new Float32Array(4 * 4096);
-  const { findWaterPart, fitToPart, sizeMirror, sphereShows, rectCount } = createWaterFit({
+  const { findWaterPart, partPixels, fitToPart, sizeMirror, sphereShows, rectCount } = createWaterFit({
     camera,
     mirror,
     projectCell,
@@ -303,6 +303,13 @@ export function createPlanarReflection(options) {
       sizeOfCell,
       bodyMaxCellDistance,
     );
+    // None of the water meets the frame by a pixel: nothing on screen can look its reflection up, so the pass is not drawn.
+    if (!whole && !partPixels(M.rt)) {
+      M.on = false;
+      uniforms.uReflOn.value = 0;
+      if (uniforms.uRefl) uniforms.uRefl.value = null;
+      return;
+    }
 
     // Oblique near-plane clip on the water surface so submerged geometry never leaks into the mirror.
     M.plane.setFromNormalAndCoplanarPoint(M.n, M.o.set(0, waterLevel - 0.05, 0)).applyMatrix4(reflectionCamera.matrixWorldInverse);

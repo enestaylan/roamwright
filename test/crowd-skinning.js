@@ -47,6 +47,9 @@ export function run(canvas) {
   const [farMat, farDepth, farDistance] = shaders(true);
   const near = createCrowdBatch(scene, geometry.clone(), 1, nearMat, [nearDepth, nearDistance], 'weighted');
   const far = createCrowdBatch(scene, geometry.clone(), 1, farMat, [farDepth, farDistance], 'baked');
+  const silent = shaders(false)[0];
+  silent.colorWrite = false;
+  const first = createCrowdBatch(scene, geometry.clone(), 1, nearMat, [nearDepth, nearDistance], 'depth first', false, silent);
   near.mesh.count = 1;
   castCrowdShadow(scene, near, geometry.clone(), [nearDepth, nearDistance]);
   const light = new THREE.DirectionalLight(0xffffff);
@@ -63,6 +66,10 @@ export function run(canvas) {
   try {
     const weighted = read();
     near.mesh.count = 0;
+    first.mesh.count = first.first.count = 1;
+    const drawnFirst = read();
+    if (!drawnFirst.every((x, i) => x === weighted[i])) throw Error('The depth drawn first changed the picture');
+    first.mesh.count = first.first.count = 0;
     far.mesh.count = 1;
     const sampled = read();
     if (!sampled.every((x, i) => x === weighted[i])) throw Error('Live and baked pose pixels differ');
@@ -76,5 +83,5 @@ export function run(canvas) {
     poseUniform.value.dispose();
     walk.dispose();
   }
-  return 'PASS crowd pose baking, rendering, palette and shadow';
+  return 'PASS crowd pose baking, rendering, palette, shadow and the depth drawn first';
 }

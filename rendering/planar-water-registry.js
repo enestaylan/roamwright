@@ -9,7 +9,21 @@ const IN_FRONT = 0.05,
   SAMPLE_NDC_LIMIT = 1.08,
   MIN_CAMERA_CLEARANCE = 0.25,
   LOS_CLEARANCE = 0.35,
-  LOS_FRACTIONS = [0.18, 0.34, 0.5, 0.66, 0.82];
+  LOS_FRACTIONS = [0.18, 0.34, 0.5, 0.66, 0.82],
+  // A sample as near as LOS_NEAR (metres) has the ground read along its own line at the fractions above. Farther, what
+  // hides it is ground near the eye higher than the line to it, and a share of a far sample's distance left the first read
+  // hundreds of metres out, past a hill beside the eye: so the ground is read along its bearing from LOS_FIRST metres out,
+  // each read LOS_GROWTH times as far, up to the sample, once a frame for every sample that shares the bearing (one of
+  // LOS_BEARINGS round the compass, a degree wide).
+  LOS_NEAR = 120,
+  LOS_BEARINGS = 360,
+  LOS_FIRST = 10,
+  LOS_GROWTH = 1.5,
+  LOS_STEPS = 16,
+  // The least of the view (a share, 0 to 1) water must cover to be looked for. Under it the pass would cost its frame for
+  // a patch of a few hundred pixels at the edge of a wide picture.
+  LEAST_COVERAGE = 1e-4;
+const LOS_DISTANCES = Float64Array.from({ length: LOS_STEPS }, (_, step) => LOS_FIRST * LOS_GROWTH ** step);
 
 /**
  * Create the registry and current-view owner picker for one shared planar reflection pass.
@@ -24,6 +38,13 @@ const IN_FRONT = 0.05,
  */
 export function createWaterRegistry({ opts, bodies, mirror, camera, forward }) {
   const { hysteresis } = opts;
+  // This frame's ground along each bearing, how far along it has been read, and for which frame and body id. The id, not
+  // the body itself, lets an unregistered body's samples, uniforms and cells be released.
+  const horizon = new Float64Array(LOS_BEARINGS * LOS_STEPS),
+    horizonSteps = new Int32Array(LOS_BEARINGS),
+    horizonFrame = new Int32Array(LOS_BEARINGS).fill(-1),
+    horizonBodyId = new Array(LOS_BEARINGS).fill(null);
+  let frame = 0;
 
   function ensureBodySamples(body) {
     if (!body._samples) {
@@ -154,13 +175,38 @@ export function createWaterRegistry({ opts, bodies, mirror, camera, forward }) {
 
       if (groundAt) {
         let occluded = false;
-        for (let step = 0; step < LOS_FRACTIONS.length; step++) {
-          const t = LOS_FRACTIONS[step];
-          if (groundAt(cp.x + dx * t, cp.z + dz * t) > cp.y - heightAboveWater * t + LOS_CLEARANCE) {
-            occluded = true;
-            break;
+        const reach = Math.sqrt(horizSq);
+        if (reach > LOS_NEAR) {
+          const bucket = Math.min(LOS_BEARINGS - 1, Math.floor(((Math.atan2(dz, dx) + Math.PI) * LOS_BEARINGS) / (2 * Math.PI))),
+            base = bucket * LOS_STEPS;
+          let steps = horizonFrame[bucket] === frame && horizonBodyId[bucket] === body.id ? horizonSteps[bucket] : 0;
+          if (steps < LOS_STEPS && LOS_DISTANCES[steps] < reach) {
+            // the bearing's own line, from its middle: a sample lies within half a degree of it
+            const bearing = ((bucket + 0.5) * 2 * Math.PI) / LOS_BEARINGS - Math.PI,
+              along = Math.cos(bearing),
+              across = Math.sin(bearing);
+            horizonFrame[bucket] = frame;
+            horizonBodyId[bucket] = body.id;
+            do {
+              const at = LOS_DISTANCES[steps];
+              horizon[base + steps++] = groundAt(cp.x + along * at, cp.z + across * at);
+            } while (steps < LOS_STEPS && LOS_DISTANCES[steps] < reach);
+            horizonSteps[bucket] = steps;
           }
-        }
+          for (let step = 0; step < steps && LOS_DISTANCES[step] < reach; step++) {
+            if (horizon[base + step] > cp.y - heightAboveWater * (LOS_DISTANCES[step] / reach) + LOS_CLEARANCE) {
+              occluded = true;
+              break;
+            }
+          }
+        } else
+          for (let step = 0; step < LOS_FRACTIONS.length; step++) {
+            const t = LOS_FRACTIONS[step];
+            if (groundAt(cp.x + dx * t, cp.z + dz * t) > cp.y - heightAboveWater * t + LOS_CLEARANCE) {
+              occluded = true;
+              break;
+            }
+          }
         if (occluded) continue;
       }
 
@@ -178,9 +224,9 @@ export function createWaterRegistry({ opts, bodies, mirror, camera, forward }) {
         nearestSq = 0;
       }
     }
-    if (!anyVisible) return 0;
+    if (!anyVisible || coverage < LEAST_COVERAGE) return 0;
 
-    const clampedCoverage = Math.min(1, Math.max(coverage, 1e-4));
+    const clampedCoverage = Math.min(1, coverage);
     let priorityBoost = 1;
     if (boostPriority) {
       const nearestDist = Math.sqrt(nearestSq);
@@ -202,6 +248,7 @@ export function createWaterRegistry({ opts, bodies, mirror, camera, forward }) {
     boostPriority = inScene && preferInScene,
     allowSwitch = true,
   } = {}) {
+    frame++;
     camera.updateMatrixWorld();
     mirror.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     mirror.frustum.setFromProjectionMatrix(mirror.m);

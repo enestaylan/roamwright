@@ -262,7 +262,8 @@ test('a stretch where the main thread cannot answer its timer is kept and attrib
   assert.ok(held[0].ms >= 30, `${held[0].ms} ms held`);
   assert.ok(held[0].draws >= 20, `${held[0].draws} ms of it in draws`);
   page.tick();
-  assert.deepEqual(page.window.programCensus().busy, held);
+  // kept, not replaced: a loaded machine's later tick may itself come late and add a stretch of its own after it
+  assert.deepEqual(page.window.programCensus().busy[0], held[0]);
 });
 
 test('once loaded, loading bar steps are clocked from label to label', () => {

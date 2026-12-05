@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { geometryOf } from '../geometry/builder.js';
+import { createFigureBuilder } from '../geometry/figure-body.js';
+import { farCrowdFigure } from '../geometry/crowd-far.js';
+import { createCrowdLookBuilder } from '../geometry/crowd-look.js';
+import { crowdPose } from '../motion/crowd-pose.js';
+import { createCrowdBatches } from '../rendering/crowd-batches.js';
+import { registerCrowd } from '../rendering/crowd-update.js';
+import { CROWD_DEPTH_FIRST_ORDER, createCrowdBatch, flushCrowdBatch } from '../rendering/crowd-skinning.js';
+import { createFigureAssembler } from '../rendering/figure-skeleton.js';
+
+test('a batch given a silent colour material draws its depth first from the same instances', () => {
+  const scene = new THREE.Scene(),
+    geometry = new THREE.BoxGeometry(1, 1, 1),
+    colour = new THREE.MeshBasicMaterial(),
+    silent = new THREE.MeshBasicMaterial({ colorWrite: false }),
+    casting = [new THREE.MeshDepthMaterial(), new THREE.MeshDistanceMaterial()];
+  const { mesh, first } = createCrowdBatch(scene, geometry, 8, colour, casting, 'Soldiers', true, silent);
+  assert.equal(first.material, silent);
+  assert.equal(first.name, 'Soldiers depth first');
+  assert.equal(first.parent, scene);
+  assert.equal(first.geometry, mesh.geometry);
+  assert.equal(first.geometry.getAttribute('aCrowdRows'), mesh.geometry.getAttribute('aCrowdRows'));
+  assert.equal(first.instanceMatrix, mesh.instanceMatrix);
+  assert.equal(first.renderOrder, CROWD_DEPTH_FIRST_ORDER);
+  assert.ok(first.renderOrder < mesh.renderOrder);
+  assert.equal(first.castShadow, false);
+  assert.equal(first.receiveShadow, mesh.receiveShadow);
+  assert.equal(first.customDepthMaterial, undefined);
+  assert.equal(first.count, 0);
+
+  batchFollows(mesh, first);
+  assert.equal(createCrowdBatch(scene, geometry, 8, colour, casting, 'Bare').first, null);
+});
+
+function batchFollows(mesh, first) {
+  const count = 5;
+  mesh.count = count;
+  flushCrowdBatch({ mesh, first, rows: mesh.geometry.getAttribute('aCrowdRows'), count, shadow: null, shadowRows: null });
+  assert.equal(first.count, count);
+  assert.equal(first.visible, true);
+  assert.equal(mesh.visible, true);
+  flushCrowdBatch({ mesh, first, rows: mesh.geometry.getAttribute('aCrowdRows'), count: 0, shadow: null, shadowRows: null });
+  assert.equal(first.count, 0);
+  assert.equal(first.visible, false);
+}
+
+test('every crowd batch draws its depth first with its own program and no colour writes', () => {
+  const scene = new THREE.Scene();
+  const { buildBody, kit } = createFigureBuilder();
+  const { assembleFigure } = createFigureAssembler({
+    material: () => new THREE.MeshStandardMaterial({ vertexColors: true }),
+    holds: kit.holds,
+  });
+  const batches = createCrowdBatches({
+    scene,
+    buildFigure: (look, seed, _near, bodies) => {
+      const far = bodies?.[0] || buildBody(look, seed, 1);
+      return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
+    },
+    buildCrowdLook: createCrowdLookBuilder({ buildBody }),
+    crowdPose,
+    pickLook: () => 0, // every member wears the first look, whose three levels are raised as the batches are built
+  });
+  const crowds = [];
+  registerCrowd(crowds, [{ ax: -2, az: 0, bx: 4, bz: 0, sp: 1.2, ph: 0.5, s: 1, role: 'walk' }], [0x884433], 0, 0, 120, 'city', {
+    groundAt: () => 0,
+  });
+  batches.buildCrowdBatches([farCrowdFigure('distant'), farCrowdFigure('remote')], crowds);
+  const made = batches.batches.batches;
+  assert.deepEqual(made.map(({ mesh }) => mesh.name).sort(), [
+    'Crowd distant',
+    'Crowd distant outside shadow map',
+    'Crowd remote',
+    'Crowd remote outside shadow map',
+    'Crowd walker light',
+    'Crowd walker medium',
+    'Crowd walker near',
+  ]);
+  for (const { mesh, first } of made) {
+    assert.ok(first, mesh.name);
+    assert.equal(first.parent, scene);
+    assert.equal(first.name, mesh.name + ' depth first');
+    assert.equal(first.geometry, mesh.geometry);
+    assert.equal(first.instanceMatrix, mesh.instanceMatrix);
+    assert.equal(first.renderOrder, CROWD_DEPTH_FIRST_ORDER);
+    assert.equal(first.castShadow, false);
+    assert.equal(first.material.colorWrite, false);
+    assert.equal(first.material.customProgramCacheKey(), mesh.material.customProgramCacheKey());
+    assert.notEqual(first.material, mesh.material);
+  }
+  const silent = batches.crowdMaterial('colour', null, false),
+    colour = batches.crowdMaterial();
+  assert.equal(batches.crowdMaterial('colour', null, false), silent);
+  assert.equal(silent.colorWrite, false);
+  assert.equal(colour.colorWrite, true);
+  assert.equal(silent.customProgramCacheKey(), colour.customProgramCacheKey());
+  batches.dropCrowdBatches();
+  for (const { first, mesh } of made) {
+    assert.equal(first.parent, null);
+    assert.equal(mesh.parent, null);
+  }
+});

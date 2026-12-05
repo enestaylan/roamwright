@@ -1,7 +1,8 @@
 /**
  * Instanced crowd batch management: caches crowd materials, warms near-figure shaders ahead of need,
  * orders welded look geometries from a worker pool, bakes distant/remote gait walk textures,
- * and allocates the per-person pose texture and instanced draw/shadow batches.
+ * and allocates the per-person pose texture and instanced draw/shadow batches. Every batch draws its depth alone
+ * before its colour, so that no crowd fragment another surface hides is ever shaded.
  * @module
  */
 
@@ -161,7 +162,8 @@ export function createLookPicker({
 
 /**
  * Creates a page-scoped instanced crowd batch manager holding cached crowd materials, pose texture,
- * baked distant walks, lazily raised near look batches, and worker look orders.
+ * baked distant walks, lazily raised near look batches, and worker look orders. Each batch draws its depth first
+ * (`createCrowdBatch`): the colour material with its writes off, one material for the rigged levels and one per walk.
  *
  * @param {object} config
  * @param {boolean} [config.releaseWalkPixels=false] - Drop baked gait pixels on upload when the world recreates its renderer on context loss.
@@ -222,7 +224,7 @@ export function createCrowdBatches({
   const dyed = look => ({ c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000e7, ...look });
   const lookSeed = i => 481 + i * 29;
 
-  function makeMaterial(pass, walk) {
+  function makeMaterial(pass, walk, colourWrites = true) {
     const distant = !!walk,
       depth = pass !== 'colour';
     const m = depth
@@ -230,6 +232,7 @@ export function createCrowdBatches({
         ? new THREE.MeshDistanceMaterial()
         : new THREE.MeshDepthMaterial() // the shadow map's own depth (r187 reads it natively, unpacked)
       : createColourMaterial();
+    if (!colourWrites) m.colorWrite = false;
     const compile = m.onBeforeCompile,
       key = m.customProgramCacheKey();
     m.customProgramCacheKey = () => key + (distant ? ':crowd-walk' : ':crowd-rig');
@@ -240,9 +243,11 @@ export function createCrowdBatches({
     return m;
   }
 
-  function crowdMaterial(pass = 'colour', walk = null) {
-    const key = pass + ':' + (walk?.uuid ?? '');
-    if (!materials.has(key)) materials.set(key, makeMaterial(pass, walk));
+  // A colour material that writes no colour (`colourWrites` false) draws a batch's depth alone, first: the same program, so
+  // the depth is the colour draw's own, and no program is compiled or warmed for it.
+  function crowdMaterial(pass = 'colour', walk = null, colourWrites = true) {
+    const key = pass + ':' + (walk?.uuid ?? '') + (colourWrites ? '' : ':depth-first');
+    if (!materials.has(key)) materials.set(key, makeMaterial(pass, walk, colourWrites));
     return materials.get(key);
   }
 
@@ -303,7 +308,16 @@ export function createCrowdBatches({
     });
     v.lod = v.size
       ? geos.map((geo, level) => {
-          const batch = createCrowdBatch(scene, geometryView(geo), v.size, v.mat, v.casting, 'Crowd ' + v.kind + LEVELS[level], false);
+          const batch = createCrowdBatch(
+            scene,
+            geometryView(geo),
+            v.size,
+            v.mat,
+            v.casting,
+            'Crowd ' + v.kind + LEVELS[level],
+            false,
+            v.first,
+          );
           castCrowdShadow(scene, batch, geometryView(geos[2]), v.casting, v.size);
           batches.push(batch);
           return batch;
@@ -313,11 +327,15 @@ export function createCrowdBatches({
 
   function dropCrowdBatches() {
     if (!activeBatches) return;
-    for (const { mesh, shadow } of activeBatches.batches) {
+    for (const { mesh, first, shadow } of activeBatches.batches) {
       if (shadow) {
         shadow.removeFromParent();
         shadow.geometry.dispose();
         shadow.dispose();
+      }
+      if (first) {
+        first.removeFromParent();
+        first.dispose();
       }
       mesh.removeFromParent();
       mesh.geometry.dispose();
@@ -368,6 +386,7 @@ export function createCrowdBatches({
     poseTexture = new THREE.DataTexture(data, CROWD_POSE_WIDTH, people, THREE.RGBAFormat, THREE.FloatType);
     poseU.value = poseTexture;
     const mat = crowdMaterial(),
+      first = crowdMaterial('colour', null, false),
       casting = [crowdMaterial('depth'), crowdMaterial('distance')];
     warmFigure ??= warmFor(mat, casting);
     const pick = (i, salt, a) => a[(hash(i, salt, 79) * a.length) | 0];
@@ -404,6 +423,7 @@ export function createCrowdBatches({
               tall: look.h || 1,
               size: sizes[i],
               mat,
+              first,
               casting,
               lod: null,
               head: null,
@@ -423,11 +443,12 @@ export function createCrowdBatches({
       far.deleteAttribute('aWeight');
       const walk = walkTextures[level],
         farMat = crowdMaterial('colour', walk),
+        farFirst = crowdMaterial('colour', walk, false),
         farCasting = [crowdMaterial('depth', walk), crowdMaterial('distance', walk)],
         name = 'Crowd ' + (level ? 'remote' : 'distant');
       return [
-        createCrowdBatch(scene, geometryView(far), people, farMat, farCasting, name + ' outside shadow map', false),
-        createCrowdBatch(scene, far, people, farMat, farCasting, name),
+        createCrowdBatch(scene, geometryView(far), people, farMat, farCasting, name + ' outside shadow map', false, farFirst),
+        createCrowdBatch(scene, far, people, farMat, farCasting, name, true, farFirst),
       ];
     });
     batches.push(distant, unshadowed, remote, remoteUnshadowed);

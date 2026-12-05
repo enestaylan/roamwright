@@ -23,7 +23,7 @@ const WAVE_X = 0.1,
  * @param {number} options.scale Reflection target scale relative to the drawing buffer.
  * @param {Function|null} options.bendAt Wave bend share at a distance, or null for full padding.
  * @param {number} options.smear Vertical padding that does not shrink with distance.
- * @returns {object} `findWaterPart`, `fitToPart`, `sizeMirror`, `sphereShows` and `rectCount`.
+ * @returns {object} `findWaterPart`, `partPixels`, `fitToPart`, `sizeMirror`, `sphereShows` and `rectCount`.
  */
 export function createWaterFit({ camera, mirror, projectCell, cellRects, part, fitted, drawnSize, minSize, scale, bendAt, smear }) {
   let cellRectCount = 0;
@@ -51,6 +51,8 @@ export function createWaterFit({ camera, mirror, projectCell, cellRects, part, f
     );
   }
 
+  // Finds where the water can show in the mirror's picture (the union of its cells' rectangles, padded, in `part`) and
+  // returns whether cells were given to find it by: a plane without cells can show anywhere, so its whole picture is drawn.
   function findWaterPart(viewMatrix, level, cells, sizeOfCell, maxRange) {
     cellRectCount = 0;
     if (!cells || !cells.length) return false;
@@ -103,19 +105,29 @@ export function createWaterFit({ camera, mirror, projectCell, cellRects, part, f
     part.x1 = Math.min(1, x1);
     part.y0 = Math.max(-1, y0);
     part.y1 = Math.min(1, y1);
-    return x1 > x0 && y1 > y0;
+    return true;
+  }
+
+  const pixels = { px0: 0, px1: 0, py0: 0, py1: 0 };
+  // The water's part on whole pixels of `target`: false when it meets the frame by less than a pixel, so nothing on screen
+  // can look the reflection up.
+  function partPixels(target) {
+    const width = target.width,
+      height = target.height;
+    pixels.px0 = Math.floor(((part.x0 + 1) / 2) * width);
+    pixels.px1 = Math.ceil(((part.x1 + 1) / 2) * width);
+    pixels.py0 = Math.floor(((part.y0 + 1) / 2) * height);
+    pixels.py1 = Math.ceil(((part.y1 + 1) / 2) * height);
+    return pixels.px1 > pixels.px0 && pixels.py1 > pixels.py0;
   }
 
   // Fits the mirror camera's projection and scissor to `part` on whole target pixels so reflected texels stay aligned.
   function fitToPart(projection, target) {
-    const width = target.width,
+    if (!partPixels(target)) return false;
+    const { px0, px1, py0, py1 } = pixels,
+      width = target.width,
       height = target.height,
-      px0 = Math.floor(((part.x0 + 1) / 2) * width),
-      px1 = Math.ceil(((part.x1 + 1) / 2) * width),
-      py0 = Math.floor(((part.y0 + 1) / 2) * height),
-      py1 = Math.ceil(((part.y1 + 1) / 2) * height);
-    if (px1 <= px0 || py1 <= py0) return false;
-    const x0 = (2 * px0) / width - 1,
+      x0 = (2 * px0) / width - 1,
       x1 = (2 * px1) / width - 1,
       y0 = (2 * py0) / height - 1,
       y1 = (2 * py1) / height - 1,
@@ -138,5 +150,5 @@ export function createWaterFit({ camera, mirror, projectCell, cellRects, part, f
     if (mirror.rt) mirror.rt.setSize(Math.max(minSize, Math.round(width * scale)), Math.max(minSize, Math.round(height * scale)));
   }
 
-  return { findWaterPart, fitToPart, sizeMirror, sphereShows, rectCount: () => cellRectCount };
+  return { findWaterPart, partPixels, fitToPart, sizeMirror, sphereShows, rectCount: () => cellRectCount };
 }
