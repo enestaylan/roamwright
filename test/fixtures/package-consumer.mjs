@@ -365,7 +365,7 @@ const requireFromHere = (await import('node:module')).createRequire(import.meta.
 const { parseYaml, stringifyYaml } = requireFromHere('roamwright/tools/yaml.cjs');
 assert.deepEqual(parseYaml(stringifyYaml({ view: { clipped: 0.01 } })), { view: { clipped: 0.01 } });
 assert.equal(typeof requireFromHere('roamwright/tools/look-stats.cjs').measureLookStats, 'function');
-assert.equal(typeof requireFromHere('roamwright/tools/shader-renewal.cjs').renewShaders, 'function');
+assert.equal(typeof (await requireFromHere('roamwright/tools/shader-renewal.cjs').loadRenewShaders()), 'function');
 assert.equal(typeof requireFromHere('roamwright/tools/page-driver.cjs').createPageDriver, 'function');
 assert.equal(typeof requireFromHere('roamwright/tools/stills.cjs').sweepLand, 'function');
 assert.equal(typeof requireFromHere('roamwright/tools/look-guard.cjs').runLookGuard, 'function');

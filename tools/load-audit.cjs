@@ -1,8 +1,12 @@
 // Load timing (`runReady`), stalled-load diagnostics (`runLoadDiag`), invalid WebGL program watch (`runGlWatch`),
 // ground-shaping first-visit timing (`runShapeTiming`), and cold throttled scene-set fetch timing (`runColdSetFetch`).
 'use strict';
-const { renewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
+const fs = require('fs'),
+  path = require('path');
+const { loadRenewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
 const { startSceneInPage } = require('./scene-run.cjs');
+
+const ENTRY_TRANSITION_MS = 1000;
 
 /** Chrome DevTools / Lighthouse network throttle presets (latency in ms, throughput in bytes/s). */
 const NETWORK_PROFILES = {
@@ -13,21 +17,25 @@ const NETWORK_PROFILES = {
 
 /**
  * Measures step-by-step time to ready and post-entry long frames across rounds, addresses, and optional comparison
- * build, with `--fresh` / `--parallel` shader renewal flags.
+ * build, with `--fresh` / `--parallel` shader renewal flags. `--stills` writes each opening view after its entry transition.
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} [options]
  * @param {string[]} [options.argv=[]]
  * @param {string} [options.base2='']
  * @param {string} [options.quality='']
+ * @param {Function} [options.stillsReady] Page predicate for the addressed first view when `--stills` is used.
  */
-async function runReady(driver, { argv = [], base2 = '', quality = '' } = {}) {
+async function runReady(driver, { argv = [], base2 = '', quality = '', stillsReady } = {}) {
   driver.longRun(3600);
   const renewal = renewalFlags(argv),
-    rounds = +renewal.rest[0] || 3,
-    addresses = renewal.rest.slice(1),
+    stills = renewal.rest.includes('--stills'),
+    args = renewal.rest.filter(word => word !== '--stills'),
+    rounds = +args[0] || 3,
+    addresses = args.slice(1),
     bases = [driver.BASE, base2].filter(Boolean);
   if (!addresses.length) addresses.push('');
+  const renewShaders = await loadRenewShaders();
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
   let load = 0;
   for (const address of addresses) {
@@ -64,6 +72,17 @@ async function runReady(driver, { argv = [], base2 = '', quality = '' } = {}) {
           }, 4);
         }, driver.contract);
         await page.goto(base + address + (address.includes('?') ? '&' : '?') + 'v=' + Date.now() + r);
+        await page.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+        if (stills) {
+          if (stillsReady) await page.waitForFunction(stillsReady, driver.contract, { timeout: 15000 });
+          else await page.waitForTimeout(ENTRY_TRANSITION_MS);
+          fs.mkdirSync(driver.OUT, { recursive: true });
+          const place = (address || 'opening').replace(/[^A-Za-z0-9]+/g, '-'),
+            build = base === driver.BASE ? 'this' : 'other',
+            file = path.join(driver.OUT, `ready-${place}-${build}-${r + 1}.jpg`);
+          await page.screenshot({ path: file, type: 'jpeg', quality: 85 });
+          console.log(`written ${file}`);
+        }
         await page.waitForFunction(() => window.__ready && performance.now() - window.__ready > 2200, null, { timeout: 120000 });
         const out = await page.evaluate(d => {
           const app = window[d];

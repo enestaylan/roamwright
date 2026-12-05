@@ -72,11 +72,12 @@ carry_engine_tools() {
     echo "$NAME: no engine tools in $REPO/node_modules/roamwright/tools: run make deps there" >&2
     return 1
   }
-  mkdir -p "$1/node_modules/roamwright/tools" "$1/node_modules/roamwright/scripts" &&
+  mkdir -p "$1/node_modules/roamwright/tools" "$1/node_modules/roamwright/scripts" "$1/node_modules/roamwright/rendering" &&
     cp "$engine/package.json" "$1/node_modules/roamwright/" &&
     cp -R "$engine/runtime" "$1/node_modules/roamwright/" &&
     cp "$engine"/tools/*.cjs "$1/node_modules/roamwright/tools/" &&
-    { [ ! -f "$engine/scripts/serve.py" ] || cp "$engine/scripts/serve.py" "$1/node_modules/roamwright/scripts/"; }
+    { [ ! -f "$engine/scripts/serve.py" ] || cp "$engine/scripts/serve.py" "$1/node_modules/roamwright/scripts/"; } &&
+    { [ ! -f "$engine/rendering/shader-renewal.js" ] || cp "$engine/rendering/shader-renewal.js" "$1/node_modules/roamwright/rendering/"; }
 }
 
 # Runs the tool locally on this Mac against a temporary HTTP server on an ephemeral port.

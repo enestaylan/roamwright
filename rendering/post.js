@@ -117,6 +117,7 @@ export function createPostProcessing({
   temporalAA = createTemporalAA(camera, taa),
   bloom = {},
   grade: gradeLook = {},
+  shareSpriteSizePrograms = true,
 }) {
   const shaders = postShaders({ bloom, grade: gradeLook, taa });
   const { eyeMaterials } = eyeAdaptation;
@@ -127,7 +128,13 @@ export function createPostProcessing({
   const grade = createGrade(shaders.look);
   const upscale = createUpscale(grade.uTime);
   const present = createPresentMaterial(shaders, grade);
-  const { overlay, drawnAtFullSize, drawOverlay } = createOverlay({ renderer, camera, grade, gradeText: shaders.GRADE });
+  const { overlay, drawnAtFullSize, drawOverlay } = createOverlay({
+    renderer,
+    camera,
+    grade,
+    gradeText: shaders.GRADE,
+    shareSizePrograms: shareSpriteSizePrograms,
+  });
   /** @type {PostChain} */
   const chain = {
     camera,

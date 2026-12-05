@@ -9,8 +9,58 @@ const SCATTER = 'fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 
 // when it is let go. One copy to a material and share (a land's own stone has its own); all share one program.
 const fadings = new WeakMap();
 const rawFading = new WeakMap();
-export function fadingOf(base, share) {
+const dissolveFolds = new WeakMap();
+const compileOf = base => dissolveFolds.get(base)?.compile ?? base.onBeforeCompile;
+const cacheKeyOf = base => dissolveFolds.get(base)?.key ?? base.customProgramCacheKey;
+
+function addDissolve(shader, share) {
+  shader.uniforms.uShare = share;
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform float uShare;')
+    .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (${SCATTER} > uShare) discard;`);
+}
+
+function shareDissolveProgram(base) {
+  let fold = dissolveFolds.get(base);
+  if (!fold) {
+    fold = { compile: base.onBeforeCompile, key: base.customProgramCacheKey, solidShare: { value: 1 }, enabled: false };
+    dissolveFolds.set(base, fold);
+    base.onBeforeCompile = (shader, renderer) => {
+      fold.compile.call(base, shader, renderer);
+      if (fold.enabled) addDissolve(shader, fold.solidShare);
+    };
+    base.customProgramCacheKey = () => fold.key.call(base) + (fold.enabled ? ':dissolving' : '');
+  }
+  setDissolveSharing(base, true);
+}
+
+/**
+ * Switches a material between its own solid program and the dissolving twin's shared program.
+ * The shared solid program has a unit dissolve share, so its pixels are unchanged but its fragment shader
+ * retains the twin's discard. Intended for a measured load-time trade-off, not assumed to be free at draw time.
+ *
+ * @param {THREE.Material} base Solid material passed to `fadingOf` with `shareProgram`.
+ * @param {boolean} enabled Share the dissolving program, or restore the original solid program.
+ */
+export function setDissolveSharing(base, enabled) {
   const raw = rawFading.get(base) ?? base;
+  const fold = dissolveFolds.get(raw);
+  if (!fold || fold.enabled === enabled) return;
+  fold.enabled = enabled;
+  raw.needsUpdate = true;
+}
+
+/**
+ * Makes a material draw only a scattered share of its fragments, with identical output when the share reaches one.
+ *
+ * @param {THREE.Material} base Material whose shader and cache key the variant keeps.
+ * @param {{ value: number }} share Fraction of fragments to keep, from zero to one.
+ * @param {boolean} [shareProgram=false] Also give the solid base this program with a unit share, for one less program.
+ * @returns {THREE.Material} The cached dissolving variant for this base and share.
+ */
+export function fadingOf(base, share, shareProgram = false) {
+  const raw = rawFading.get(base) ?? base;
+  if (shareProgram) shareDissolveProgram(raw);
   let variants = fadings.get(raw);
   if (!variants) fadings.set(raw, (variants = new Map()));
   let variant = variants.get(share);
@@ -18,13 +68,10 @@ export function fadingOf(base, share) {
   variants.set(share, (variant = raw.clone()));
   rawFading.set(variant, raw);
   variant.onBeforeCompile = (shader, renderer) => {
-    raw.onBeforeCompile(shader, renderer);
-    shader.uniforms.uShare = share;
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uShare;')
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (${SCATTER} > uShare) discard;`);
+    compileOf(raw).call(raw, shader, renderer);
+    addDissolve(shader, share);
   };
-  variant.customProgramCacheKey = () => raw.customProgramCacheKey() + ':dissolving';
+  variant.customProgramCacheKey = () => cacheKeyOf(raw).call(raw) + ':dissolving';
   return variant;
 }
 // A copy of a material that draws only what lies nearer the eye than `reach.value` metres or, with `beyond`, only what lies
@@ -44,7 +91,7 @@ export function reachOf(base, reach, beyond = false, band = 1) {
     beyondUniform = { value: beyond ? 1 : 0 },
     halfBandUniform = { value: band * 0.5 };
   variant.onBeforeCompile = (shader, renderer) => {
-    base.onBeforeCompile(shader, renderer);
+    compileOf(base).call(base, shader, renderer);
     shader.uniforms.uReach = reach;
     shader.uniforms.uBeyond = beyondUniform;
     shader.uniforms.uHalfBand = halfBandUniform;
@@ -55,7 +102,7 @@ export function reachOf(base, reach, beyond = false, band = 1) {
         `#include <clipping_planes_fragment>\n{ float rwNear = 1.0 - smoothstep(uReach - uHalfBand, uReach + uHalfBand, length(vViewPosition));\n${handedOver('rwNear')} }`,
       );
   };
-  variant.customProgramCacheKey = () => base.customProgramCacheKey() + ':reach';
+  variant.customProgramCacheKey = () => cacheKeyOf(base).call(base) + ':reach';
   return variant;
 }
 // The same for the instances of an InstancedMesh, each handed over whole and in its own time, using its geometry's `aNear` (an instanced attribute, 0 to 1) is the near version's share of the instance's
@@ -71,13 +118,13 @@ export function handOverOf(base, beyond = false) {
   const variant = (variants[beyond] = base.clone()),
     beyondUniform = { value: beyond ? 1 : 0 };
   variant.onBeforeCompile = (shader, renderer) => {
-    base.onBeforeCompile(shader, renderer);
+    compileOf(base).call(base, shader, renderer);
     handOverVertices(shader, beyondUniform);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vNearShare;\nuniform float uBeyond;')
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${handedOver('vNearShare')}`);
   };
-  variant.customProgramCacheKey = () => base.customProgramCacheKey() + ':handed';
+  variant.customProgramCacheKey = () => cacheKeyOf(base).call(base) + ':handed';
   return variant;
 }
 export function handOverShadow(beyond = false) {
@@ -110,8 +157,8 @@ export function twinMaterial(base, kind) {
   if (!variants) twins.set(base, (variants = {}));
   if (!variants[kind]) {
     const variant = (variants[kind] = base.clone());
-    variant.onBeforeCompile = (shader, renderer) => base.onBeforeCompile(shader, renderer);
-    variant.customProgramCacheKey = () => base.customProgramCacheKey();
+    variant.onBeforeCompile = (shader, renderer) => compileOf(base).call(base, shader, renderer);
+    variant.customProgramCacheKey = () => cacheKeyOf(base).call(base);
   }
   return variants[kind];
 }

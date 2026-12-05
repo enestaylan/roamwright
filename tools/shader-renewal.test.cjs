@@ -2,7 +2,12 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { renewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
+const { loadRenewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
+
+let renewShaders;
+test.before(async () => {
+  renewShaders = await loadRenewShaders();
+});
 
 const DIRECTIVE = '#extension GL_KHR_parallel_shader_compile : enable',
   BODY = 'precision highp float;\nvoid main() {\n  gl_Position = vec4(0.0);\n}\n',

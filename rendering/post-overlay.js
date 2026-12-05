@@ -20,15 +20,28 @@ const OVER_ENCODED = `/* glsl */
  * @param {THREE.Camera} parts.camera - The camera the overlay is seen through.
  * @param {import('./post.js').PostGrade} parts.grade - The grade's uniforms, shared with the final pass.
  * @param {string} parts.gradeText - The grade's shader text (`post-shaders.js`'s `GRADE`), which defines `gradeTail`.
+ * @param {boolean} [parts.shareSizePrograms=true] - Select perspective sizing by a uniform so both sprite forms share a program.
  * @returns {{ overlay: THREE.Scene, drawnAtFullSize: (sprite: THREE.Sprite) => void, drawOverlay: () => void }} The overlay's
  *   scene; `drawnAtFullSize` adds a sprite to it, patching its material to be graded as the picture is (while post-processing
  *   is on; else as the canvas does); `drawOverlay` draws it over the picture on the screen, without clearing.
  */
-export function createOverlay({ renderer, camera, grade, gradeText }) {
+export function createOverlay({ renderer, camera, grade, gradeText, shareSizePrograms = true }) {
   const overlay = new THREE.Scene();
   function drawnAtFullSize(sprite) {
     const material = sprite.material;
+    // Three skips this scale for a screen-fixed sprite. Include it in both programs and select it by a uniform instead.
+    const perspectiveSize = material.sizeAttenuation ? 0 : 1;
+    if (shareSizePrograms) material.sizeAttenuation = false;
     material.onBeforeCompile = shader => {
+      if (shareSizePrograms) {
+        shader.uniforms.uPerspectiveSize = { value: perspectiveSize };
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nuniform float uPerspectiveSize;')
+          .replace(
+            'if ( isPerspective ) scale *= - mvPosition.z;',
+            'if ( isPerspective ) scale *= mix( 1.0, - mvPosition.z, uPerspectiveSize );',
+          );
+      }
       Object.assign(shader.uniforms, grade);
       shader.fragmentShader = shader.fragmentShader
         .replace('void main() {', `uniform float uGraded; uniform vec2 uScreenPx;\n${gradeText}\nvoid main() {`)

@@ -5,7 +5,7 @@
 const path = require('path');
 const fs = require('node:fs');
 const { installPipelineOutputs, countPipelineOutputs } = require('./pipeline-outputs.cjs');
-const { renewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
+const { loadRenewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
 const { startCpuProfile, stopCpuProfile, summarizeCpuProfile } = require('./cpu-profile.cjs');
 
 // Installed before the world loads; must stand on its own with page globals only.
@@ -264,6 +264,7 @@ async function runFirstDraws(driver, { argv = [] } = {}) {
     allPairs = argv.includes('--all-pairs'),
     tracing = argv.includes('--trace') && path.join(driver.OUT, 'first-draws-trace.json');
 
+  const renewShaders = await loadRenewShaders();
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   await ctx.addInitScript(renewShaders, { salt: renewal.fresh ? saltFor(renewal, 0) : 0 });

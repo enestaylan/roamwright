@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs'),
   path = require('path');
-const { renewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
+const { loadRenewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
 const { reportProgramCensus } = require('./program-census-report.cjs');
 
 const FULL_SCREEN = { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 };
@@ -446,6 +446,7 @@ async function runProgramCensus(driver, { argv = [], envFull = false } = {}) {
     parallel = renewal.parallel,
     eager = 'eager' in flags ? (flags.eager === '1' ? 60 : +flags.eager) : 0;
 
+  const renewShaders = await loadRenewShaders();
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
   try {
     const context = await browser.newContext(full ? FULL_SCREEN : { viewport: { width: 1280, height: 720 } });

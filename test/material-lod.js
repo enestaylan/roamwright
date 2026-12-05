@@ -29,12 +29,16 @@ export function run(canvas) {
       fullCoverage = coverage(full);
     if (!fullCoverage) throw new Error('Missing reference mesh');
     const share = { value: 0.5 };
-    main.material = fadingOf(base, share);
-    if (main.material !== fadingOf(base, share) || twinMaterial(base, 'instanced') === base) throw new Error('Missing material cache');
+    main.material = fadingOf(base, share, true);
+    if (main.material !== fadingOf(base, share, true) || twinMaterial(base, 'instanced') === base)
+      throw new Error('Missing material cache');
     const fading = coverage(draw());
     if (fading < fullCoverage * 0.45 || fading > fullCoverage * 0.55) throw new Error('Dissolve fails to represent its uniform');
     share.value = 1;
     if (!same(full, draw())) throw new Error('Fully visible dissolve differs from the reference');
+    main.material = base;
+    if (!same(full, draw())) throw new Error('Solid material sharing the dissolve program differs from the reference');
+    main.material = fadingOf(base, share, true);
 
     const reach = { value: 2 };
     main.material = reachOf(base, reach, false, 3);

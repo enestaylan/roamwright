@@ -2,7 +2,12 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { renewShaders } = require('./shader-renewal.cjs');
+const { loadRenewShaders } = require('./shader-renewal.cjs');
+
+let renewShaders;
+test.before(async () => {
+  renewShaders = await loadRenewShaders();
+});
 const { observePrograms } = require('./program-census.cjs');
 const { reportProgramCensus } = require('./program-census-report.cjs');
 
