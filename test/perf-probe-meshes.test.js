@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { measureMeshFamilies, meshFamilies, meshGroupName, meshWeight, visibleParts } from '../rendering/perf-probe-meshes.js';
+import {
+  measureMeshFamilies,
+  measureNearLightParts,
+  meshFamilies,
+  meshGroupName,
+  meshWeight,
+  visibleParts,
+} from '../rendering/perf-probe-meshes.js';
 
 function geometry(corners, { indexed = false, copies = 1, drawn } = {}) {
   const shape = new THREE.BufferGeometry();
@@ -122,4 +129,16 @@ test('a group of meshes goes by its own name, its parent name, or else its progr
   assert.equal(meshGroupName(bare), 'surf:leaf');
   material.customProgramCacheKey = () => 'strata:\nfloat layer;';
   assert.equal(meshGroupName(bare), 'strata:');
+});
+
+test('the near-light probe leaves multi-material meshes to their own groups', async () => {
+  const scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(),
+    grouped = new THREE.Mesh(geometry(3), [new THREE.MeshStandardMaterial(), new THREE.MeshBasicMaterial()]),
+    single = new THREE.Mesh(geometry(3), new THREE.MeshStandardMaterial());
+  grouped.geometry.computeBoundingSphere();
+  single.geometry.computeBoundingSphere();
+  scene.add(grouped, single);
+  const report = await measureNearLightParts({ byTurns: async () => 'unchanged' }, { renderer: null, scene, camera, wait: async () => {} });
+  assert.match(report, /the 1 near meshes/);
 });

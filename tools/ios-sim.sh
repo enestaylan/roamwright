@@ -21,6 +21,10 @@
 #   SIM_SERVE_SCRIPT     relative path to server script supporting SERVE_ENTRY (default: scripts/serve.py)
 #   SIM_WAIT             seconds to wait for another headless run on this Mac to finish before giving up (default: 600)
 #   SIM_TURN_HELD        set when the caller already holds the turn directory for a sequential batch (the directory is required)
+#   SIM_CENSUS_CONTRACT  name of the page's contract global to instrument; writes <name>-programs.json through the server
+#   SIM_CENSUS_SETTLE    seconds after ready before the program census is returned (default: 4)
+#   SIM_INIT_SCRIPT      a JavaScript file put into the page before its own scripts (as program-pricer.cjs writes); what it
+#                        posts to /__roamwright-report is written to <name>-report.json
 set -eu
 REPO="${SIM_REPO:?SIM_REPO is required}"
 OUT="${SIM_OUT:?SIM_OUT is required}"
@@ -30,6 +34,9 @@ QUIET="${SIM_QUIET_FILE:-$REPO/.quiet-here}"
 TURN_HERE_NAME="${SIM_TURN_HERE:-roamwright-turn-here}"
 LOG_KEY="${SIM_STORAGE_LOG_KEY:-roamwright:log}"
 SERVE_SCRIPT="${SIM_SERVE_SCRIPT:-scripts/serve.py}"
+CENSUS_CONTRACT="${SIM_CENSUS_CONTRACT:-}"
+CENSUS_SETTLE="${SIM_CENSUS_SETTLE:-4}"
+INIT_SCRIPT="${SIM_INIT_SCRIPT:-}"
 
 udid=$(xcrun simctl list devices available | grep "$DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 [ -n "$udid" ] || {
@@ -46,20 +53,21 @@ fi
 address=${1:-${SIM_DEFAULT_ADDRESS:-}}
 seconds=${2:-40}
 name=${3:-phone}
-entry="r=$address&mute${4:+&q=$4}${5:+&$5}"
+entry="r=$address&mute${4:+&q=$4}${5:+&$5}${CENSUS_CONTRACT:+&census}"
 [ -f "$REPO/index.html" ] || {
   echo "sim: no built page in $REPO: run make build there first" >&2
   exit 2
 }
 # One page at a time on this Mac: wait for an existing run, then hold the same turn as the remote runner for this run's
-# whole lifetime. A backgrounded Chromium process is not work; the turn and quiet file are the two locks, never process names.
-busy_here() { [ -z "${SIM_TURN_HELD:-}" ] && { [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || [ -e "$QUIET" ]; }; }
+# whole lifetime. A backgrounded simulator Chromium is not work; only a Mac headless browser's process is a busy test beside
+# the turn and quiet file. A sequential batch already holds both locks and must not wait on itself.
+busy_here() {
+  [ -z "${SIM_TURN_HELD:-}" ] && {
+    [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || [ -e "$QUIET" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
+  }
+}
 mkdir -p "$OUT" "$(dirname "$QUIET")"
 port=${SIM_PORT:-8764}
-lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
-  echo "sim: port $port is taken (another phone check, or set SIM_PORT)" >&2
-  exit 2
-}
 waited=0
 while busy_here; do
   [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
@@ -104,14 +112,65 @@ asked=
 cleanup() {
   [ -z "$server" ] || kill "$server" 2>/dev/null || true
   [ -z "$asked" ] || rm -f "$asked"
+  [ -z "${made_init:-}" ] || rm -f "$made_init"
   [ -n "$held" ] && rm -f "$QUIET"
   [ -n "$held_turn" ] && rmdir "$turn_dir" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
+# the port is checked only once the turn is held: the run before this one serves on it until it ends, so a check before the
+# wait failed every queued run at once
+lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
+  echo "sim: port $port is taken by something outside the turn (a stray server, or set SIM_PORT)" >&2
+  exit 2
+}
 asked=$(mktemp "${TMPDIR:-/tmp}/roamwright-sim.XXXXXX")
-(cd "$REPO" && SERVE_ENTRY="$entry" exec python3 "$REPO/$SERVE_SCRIPT" "$port") >"$asked" 2>&1 &
+init=
+made_init=
+report=
+if [ -n "$INIT_SCRIPT" ]; then
+  [ -s "$INIT_SCRIPT" ] || {
+    echo "sim: no script at $INIT_SCRIPT" >&2
+    exit 2
+  }
+  init=$INIT_SCRIPT
+  report="$OUT/$name-report.json"
+  rm -f "$report"
+elif [ -n "$CENSUS_CONTRACT" ]; then
+  init=$(mktemp "${TMPDIR:-/tmp}/roamwright-census.XXXXXX")
+  made_init=$init
+  report="$OUT/$name-programs.json"
+  rm -f "$report"
+  node - "$init" "$CENSUS_CONTRACT" "$CENSUS_SETTLE" "$(dirname "$0")/program-census.cjs" <<'NODE'
+const fs = require('fs');
+const [file, contract, settle, census] = process.argv.slice(2);
+const { observePrograms } = require(census);
+const install = `(${observePrograms.toString()})({ debugName: ${JSON.stringify(contract)}, pricePrograms: true });`;
+const collect = `(() => {
+  const timer = setInterval(() => {
+    if (!window[${JSON.stringify(contract)}]?.loadTimes?.ready) return;
+    clearInterval(timer);
+    setTimeout(async () => {
+      const result = window.programCensus();
+      const twins = window.programTwins(result.programs, 14);
+      await fetch('/__roamwright-report', { method: 'POST', body: JSON.stringify({ result, twins }) });
+    }, ${Number(settle) * 1000});
+  }, 50);
+})();`;
+fs.writeFileSync(file, install + '\n' + collect);
+NODE
+fi
+(cd "$REPO" && SERVE_ENTRY="$entry" SERVE_INIT="$init" SERVE_REPORT="$report" exec python3 "$REPO/$SERVE_SCRIPT" "$port") >"$asked" 2>&1 &
 server=$!
 
+waited_for=0
+while xcrun simctl list devices | grep "$udid" | grep -q 'Shutting Down'; do
+  [ "$waited_for" -lt 60 ] || {
+    echo "sim: the simulator is still shutting down after 60 s" >&2
+    exit 2
+  }
+  sleep 2
+  waited_for=$((waited_for + 2))
+done
 xcrun simctl list devices booted | grep -q "$udid" || xcrun simctl boot "$udid"
 xcrun simctl bootstatus "$udid" -b >/dev/null
 xcrun simctl terminate "$udid" "$CHROME" 2>/dev/null || true
@@ -148,6 +207,20 @@ else
   sleep "$seconds"
 fi
 shot "$seconds"
+if [ -n "$report" ]; then
+  waited_for=0
+  while [ ! -s "$report" ] && [ "$waited_for" -lt 30 ]; do
+    sleep 1
+    waited_for=$((waited_for + 1))
+  done
+  report_failed=
+  if [ ! -s "$report" ]; then
+    report_failed=1
+    echo "sim: the page did not return its report; look at the stills and page log" >&2
+  else
+    echo "sim: report $report"
+  fi
+fi
 xcrun simctl launch "$udid" com.apple.Preferences >/dev/null 2>&1 || true
 sleep 3
 data="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Containers/Data/Application"
@@ -190,3 +263,4 @@ for e in entries:
 print(f"LOG: {count['error']} errors, {count['warn']} warnings, {count['perf']} performance problems in this run")
 sys.exit(1 if count["error"] else 0)
 PY
+[ -z "${report_failed:-}" ] || exit 2

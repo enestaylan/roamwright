@@ -90,7 +90,7 @@ def format_baseline(header, preset, measured_standing, measured_flown, margin=3)
 
 def phone_free(port=8764):
     """Return True when no server listens on the simulator port and no competing headless Chrome runs locally."""
-    busy = f"lsof -tiTCP:{int(port)} -sTCP:LISTEN; pgrep -x chrome-headless-shell; pgrep -f 'Google Chrome for Testing'"
+    busy = f"lsof -tiTCP:{int(port)} -sTCP:LISTEN; pgrep -x chrome-headless-shell; pgrep -x 'Google Chrome for Testing'"
     return subprocess.run(busy, shell=True, capture_output=True).stdout.strip() == b""
 
 
