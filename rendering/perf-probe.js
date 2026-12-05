@@ -4,6 +4,7 @@ import {
   DEFAULT_LOW_GROUPS,
   DEFAULT_PROBE_LEGS,
   createFrameSampler,
+  measureScenePlayback,
   parseLowTrials,
   parseStandAt,
   summarizeRouteLeg,
@@ -88,13 +89,14 @@ export async function flyProbeRoute({
 
 /**
  * Self-measuring page probe for environments where external DevTools or Playwright scripts cannot
- * drive the browser (such as mobile simulators). Reads query parameters (`?probe[=mode]`, `at`, `then`, `set`),
+ * drive the browser (such as mobile simulators). Reads query parameters (`?probe[=mode]`, `at`, `sceneAt`, `then`, `set`),
  * isolates GPU, pass, shader, texture, light, mirror, and draw-call costs in displayed frames per second,
  * and writes every finding to `noteLog`. The modes beside the full probe are `route` (frame gaps on a flown
  * route), `ground` and `light` (the ground's shader), `passes` (the smoothing and the bloom), `count` (frames
  * shown as it is), `burst` (what precedes long frames), `lows` (each of a lower preset's figures tried alone),
- * `stalls` (what the time between frames is made of, and what each frame hands the card) and `meshes` (what
- * the uninstanced meshes cost: triangles, draws, or the lit shaders).
+ * `stalls` (what the time between frames is made of, and what each frame hands the card), `meshes` (what
+ * the uninstanced meshes cost: triangles, draws, or the lit shaders) and `scene` (a whole scene's frames shown, its slowest
+ * window, and its preset and scale changes, without holding either fit).
  *
  * @param {object} options
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).
@@ -119,6 +121,8 @@ export async function flyProbeRoute({
  * @param {(kind: string, text: string) => void} options.noteLog Diagnostic log writer.
  * @param {() => HTMLElement | null} [options.hudElement] Returns the HUD root element toggled during the full probe.
  * @param {() => { player: { y: number, pitch: number }, space: { ground: (x: number, z: number) => number }, setFly: (on: boolean) => void, placePlayer: (x: number, z: number, yaw: number) => void }} options.getWorld Returns live player/space placement helpers.
+ * @param {() => { id: string, seconds: number, active: boolean } | null} [options.getScene] Reads the live scene for `?probe=scene` and `sceneAt=<seconds>`.
+ * @param {(seconds: number) => Promise<void>} [options.seekScene] Fast-steps the scene to a requested second while yielding to the page.
  * @param {(observe: Function) => Function} [options.observeReplies] Subscribe to pool replies during the burst probe.
  * @param {(frames?: number) => Promise<{ ms: number, cpu: number, update: number, draw: number, calls: number, tris: number, px: string }>} options.bench Back-to-back GPU-fenced frame benchmark.
  * @param {Array<[string, string, string]>} [options.groundDefineCuts=[]] Optional `[defineName, cacheKey, label]` tuples for ground shader breakdown.
@@ -159,6 +163,10 @@ export async function runSelfProbe({
   noteLog,
   hudElement = () => null,
   getWorld,
+  getScene = () => null,
+  seekScene = async () => {
+    throw new Error('sceneAt was requested without a scene seeker');
+  },
   observeReplies,
   bench,
   groundDefineCuts = [],
@@ -176,11 +184,32 @@ export async function runSelfProbe({
   stallMs = STALL_MS,
 }) {
   const sampler = createFrameSampler({ getFrame: () => state.frame, wait, clock, loopMs, turns });
-  const { shown, shownWithout, byTurns } = sampler;
+  const { shown, shownWithout, byTurns } = sampler,
+    mode = query.get('probe');
 
-  while (state.mode !== 'play') await wait(250);
+  if (mode === 'scene') {
+    await measureScenePlayback({
+      getFrame: () => state.frame,
+      getScene,
+      getQuality: () => state.quality,
+      getWorldScale: () => post.scale,
+      noteLog,
+      wait,
+      clock,
+    });
+    return;
+  }
 
-  if (query.get('probe') === 'route') {
+  const sceneAtText = query.get('sceneAt'),
+    sceneAt = sceneAtText === null ? null : Number(sceneAtText);
+  if (sceneAt !== null && (!Number.isFinite(sceneAt) || sceneAt < 0)) throw new Error(`Invalid sceneAt: ${sceneAtText}`);
+  if (sceneAt === null) {
+    while (state.mode !== 'play') await wait(250);
+  } else {
+    while (!getScene()?.active) await wait(100);
+  }
+
+  if (mode === 'route') {
     await wait(settleMs);
     const world = getWorld();
     const legs = await flyProbeRoute({
@@ -197,13 +226,13 @@ export async function runSelfProbe({
     return;
   }
 
-  const mode = query.get('probe');
   if (mode === 'burst') {
     createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') });
   }
 
   holdQuality(true);
   holdPace(true);
+  if (sceneAt !== null) await seekScene(Math.max(0, sceneAt - settleMs / 1000));
   const stand = parseStandAt(query.get('at'));
   if (stand) {
     const world = getWorld();

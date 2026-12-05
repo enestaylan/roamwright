@@ -150,6 +150,11 @@ test('parseFramePartsArgs parses routes, cuts, phone mode, and explicit points',
   assert.deepEqual(phone.size, [932, 430, 3]);
   assert.equal(phone.quality, 'medium');
   assert.deepEqual(phone.points, [[null, null, null, null, null]]);
+  assert.equal(phone.sceneAt, null);
+
+  const beat = parseFramePartsArgs(['scene/event', 'here', '--phone', '--scene-at=55.5']);
+  assert.equal(beat.sceneAt, 55.5);
+  assert.throws(() => parseFramePartsArgs(['scene/event', 'here', '--scene-at=later']), /Invalid --scene-at/);
 });
 
 test('flight profile counts a completed block only after its last upload and installation', () => {

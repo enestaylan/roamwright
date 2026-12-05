@@ -144,6 +144,102 @@ export function createFrameSampler({
   return { shown, shownWithout, byTurns };
 }
 
+/**
+ * Measures a complete scene without holding its preset or frame pacing. Five-second windows report frames shown against
+ * the live scene clock, so a slow stretch cannot hide inside a whole-visit average. The returned summary also records any
+ * preset and world-scale paths taken by automatic quality and steady-frame fitting.
+ *
+ * @param {object} options
+ * @param {() => number} options.getFrame Returns the monotonically increasing rendered frame counter.
+ * @param {() => { id: string, seconds: number, active: boolean } | null} options.getScene Reads the live scene. An ending
+ *   scene stays available with `active: false` until its final sample has been recorded.
+ * @param {() => string} options.getQuality Returns the active quality preset's name.
+ * @param {() => number} options.getWorldScale Returns the world's current draw scale inside the picture.
+ * @param {(kind: string, text: string) => void} options.noteLog Diagnostic log writer.
+ * @param {(ms: number) => Promise<void>} [options.wait] Async sleep helper.
+ * @param {() => number} [options.clock] Monotonic clock in milliseconds.
+ * @param {number} [options.windowMs=5000] Duration of each reported frame-rate window.
+ * @param {number} [options.sampleMs=100] How often scene completion and fitting changes are sampled.
+ * @returns {Promise<{ id: string, fps: number, seconds: number, windows: Array<object>, slowest: object,
+ *   presets: string[], worldScales: number[] }>} The measured playback and its slowest complete window.
+ */
+export async function measureScenePlayback({
+  getFrame,
+  getScene,
+  getQuality,
+  getWorldScale,
+  noteLog,
+  wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
+  clock = () => performance.now(),
+  windowMs = 5000,
+  sampleMs = 100,
+}) {
+  let scene = null;
+  while (!scene?.active) {
+    scene = getScene();
+    if (!scene?.active) await wait(sampleMs);
+  }
+
+  const id = scene.id,
+    firstSeconds = scene.seconds,
+    windows = [],
+    presets = [],
+    worldScales = [];
+  let last = scene,
+    windowBegan = clock(),
+    windowFrom = getFrame(),
+    windowFromSeconds = firstSeconds;
+
+  while (true) {
+    await wait(sampleMs);
+    const current = getScene();
+    if (current) last = current;
+    const now = clock(),
+      elapsed = now - windowBegan,
+      preset = getQuality(),
+      worldScale = getWorldScale();
+    if (presets[presets.length - 1] !== preset) presets.push(preset);
+    if (worldScales[worldScales.length - 1] !== worldScale) worldScales.push(worldScale);
+    if (elapsed < windowMs && current?.active) continue;
+
+    const frames = getFrame() - windowFrom,
+      seconds = current?.seconds ?? last.seconds,
+      window = {
+        from: windowFromSeconds,
+        to: seconds,
+        ms: elapsed,
+        frames,
+        fps: (frames * 1000) / elapsed,
+        preset,
+        worldScale,
+      };
+    windows.push(window);
+    noteLog(
+      'note',
+      `probe scene ${id} ${window.from.toFixed(1)}-${window.to.toFixed(1)}s: ${window.fps.toFixed(1)} FPS over ${(elapsed / 1000).toFixed(1)}s at ${preset}, world ${worldScale.toFixed(2)}`,
+    );
+    if (!current?.active) break;
+    windowBegan = now;
+    windowFrom = getFrame();
+    windowFromSeconds = seconds;
+  }
+
+  let frames = 0,
+    totalMs = 0;
+  for (const window of windows) {
+    frames += window.frames;
+    totalMs += window.ms;
+  }
+  const complete = windows.filter(window => window.ms >= windowMs * 0.9),
+    slowest = (complete.length ? complete : windows).reduce((worst, window) => (window.fps < worst.fps ? window : worst)),
+    fps = (frames * 1000) / totalMs;
+  noteLog(
+    'note',
+    `probe scene ${id} whole: ${fps.toFixed(1)} FPS over ${(totalMs / 1000).toFixed(1)}s wall, scene ${firstSeconds.toFixed(1)}-${last.seconds.toFixed(1)}s; slowest ${slowest.from.toFixed(1)}-${slowest.to.toFixed(1)}s at ${slowest.fps.toFixed(1)} FPS; presets ${presets.join(' > ')}; world scales ${worldScales.map(scale => scale.toFixed(2)).join(' > ')}`,
+  );
+  return { id, fps, seconds: last.seconds - firstSeconds, windows, slowest, presets, worldScales };
+}
+
 /** Milliseconds a frame may stand over before it is counted: one refresh and a little, a refresh and a half, two refreshes. */
 export const HELD_OVER_MS = [20, 25, 34];
 

@@ -20,6 +20,7 @@
 #   SIM_DEFAULT_ADDRESS  default route address when $1 is omitted
 #   SIM_SERVE_SCRIPT     relative path to server script supporting SERVE_ENTRY (default: scripts/serve.py)
 #   SIM_WAIT             seconds to wait for another headless run on this Mac to finish before giving up (default: 600)
+#   SIM_TURN_HELD        set when the caller already holds the turn directory for a sequential batch (the directory is required)
 set -eu
 REPO="${SIM_REPO:?SIM_REPO is required}"
 OUT="${SIM_OUT:?SIM_OUT is required}"
@@ -51,8 +52,8 @@ entry="r=$address&mute${4:+&q=$4}${5:+&$5}"
   exit 2
 }
 # One page at a time on this Mac: wait for an existing run, then hold the same turn as the remote runner for this run's
-# whole lifetime. The quiet file remains as the compatibility lock for older runners; the turn is released on every exit.
-busy_here() { [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -qf 'Google Chrome for Testing'; }
+# whole lifetime. A backgrounded Chromium process is not work; the turn and quiet file are the two locks, never process names.
+busy_here() { [ -z "${SIM_TURN_HELD:-}" ] && { [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || [ -e "$QUIET" ]; }; }
 mkdir -p "$OUT" "$(dirname "$QUIET")"
 port=${SIM_PORT:-8764}
 lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
@@ -60,7 +61,7 @@ lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
   exit 2
 }
 waited=0
-while busy_here || [ -e "$QUIET" ]; do
+while busy_here; do
   [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
     echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
     exit 2
@@ -69,29 +70,44 @@ while busy_here || [ -e "$QUIET" ]; do
   sleep 10
   waited=$((waited + 10))
 done
-TURN_HERE="${TMPDIR:-/tmp}/$TURN_HERE_NAME"
-until mkdir "$TURN_HERE" 2>/dev/null; do
-  [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
-    echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
-    exit 2
-  }
-  sleep 10
-  waited=$((waited + 10))
-done
+turn_dir="${TMPDIR:-/tmp}/$TURN_HERE_NAME"
+held_turn=
 held=
-asked=
-server=
-trap 'kill "$server" 2>/dev/null; [ -z "$asked" ] || rm -f "$asked"; [ -n "$held" ] && rm -f "$QUIET"; rmdir "$TURN_HERE" 2>/dev/null' EXIT INT TERM
-until [ ! -e "$QUIET" ]; do
-  [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
-    echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
+if [ -n "${SIM_TURN_HELD:-}" ]; then
+  [ -d "$turn_dir" ] && [ -e "$QUIET" ] || {
+    echo "sim: SIM_TURN_HELD is set, but the turn or quiet file is missing" >&2
     exit 2
   }
-  sleep 10
-  waited=$((waited + 10))
-done
-: >"$QUIET"
-held=1
+else
+  until mkdir "$turn_dir" 2>/dev/null; do
+    [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
+      echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
+      exit 2
+    }
+    sleep 10
+    waited=$((waited + 10))
+  done
+  held_turn=1
+  until [ ! -e "$QUIET" ]; do
+    [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
+      echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
+      exit 2
+    }
+    sleep 10
+    waited=$((waited + 10))
+  done
+  : >"$QUIET"
+  held=1
+fi
+server=
+asked=
+cleanup() {
+  [ -z "$server" ] || kill "$server" 2>/dev/null || true
+  [ -z "$asked" ] || rm -f "$asked"
+  [ -n "$held" ] && rm -f "$QUIET"
+  [ -n "$held_turn" ] && rmdir "$turn_dir" 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
 asked=$(mktemp "${TMPDIR:-/tmp}/roamwright-sim.XXXXXX")
 (cd "$REPO" && SERVE_ENTRY="$entry" exec python3 "$REPO/$SERVE_SCRIPT" "$port") >"$asked" 2>&1 &
 server=$!

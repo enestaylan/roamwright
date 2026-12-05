@@ -31,7 +31,7 @@ export { createSteadyFrames } from './steady-frames.js';
 export { createFramePacingMonitor } from './frame-pacing.js';
 export { createPerfWatch, formatLongFrameAttribution, formatLongFrameMessage } from './perf-watch.js';
 export { createPerfBoxState, formatPerfBoxLines } from './perf-box-text.js';
-export { HELD_OVER_MS, createFrameSampler, formatFrameStalls, summarizeFrameStalls } from './perf-probe.js';
+export { HELD_OVER_MS, createFrameSampler, formatFrameStalls, measureScenePlayback, summarizeFrameStalls } from './perf-probe.js';
 export { createPageContract, sceneInGroup } from './page-contract.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
