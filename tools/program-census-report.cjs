@@ -161,15 +161,17 @@ function reportProgramCensus(result, twins, { salt = 0, twinLines = 14, log = co
   }
   const measuredStages = programs.some(program => program.vertexCompileMs !== undefined || program.fragmentCompileMs !== undefined);
   if (measuredStages) log('Compile and link columns measure CPU submission in ms. Ready is the first observed positive completion poll.');
+  if (programs.some(program => program.fenceMs !== undefined))
+    log('Draw ms is the first draw to its asynchronous fence; a one-program fence prices that pipeline.');
   const columns = measuredStages ? ' vertex fragment     link' : '  link ms';
-  log(`order   id ${columns}    at  ready at  drawn at  used  program [linked in] (users)`);
+  log(`order   id ${columns}    at  ready at  drawn at  draw ms  used  program [linked in] (users)`);
   for (const program of programs) {
     const name = program.name || program.type;
     const stages = measuredStages
       ? `${round(program.vertexCompileMs, 2).padStart(7)} ${round(program.fragmentCompileMs, 2).padStart(8)} `
       : '';
     log(
-      `  ${String(program.order).padStart(3)} ${String(program.id).padStart(5)} ${stages}${round(program.linkMs).padStart(8)} ${String(program.linkAt ?? '-').padStart(6)} ${String(program.readyAt ?? '-').padStart(9)} ${String(program.drawnAt ?? '-').padStart(9)} ${String(program.usedTimes).padStart(4)}  ${name}${program.usedTimes ? '' : ' (never drawn)'} [${program.linkStep}]${program.linkedInDraw ? ' LINKED IN A DRAW: ' + program.linkedInDraw : ''}`,
+      `  ${String(program.order).padStart(3)} ${String(program.id).padStart(5)} ${stages}${round(program.linkMs).padStart(8)} ${String(program.linkAt ?? '-').padStart(6)} ${String(program.readyAt ?? '-').padStart(9)} ${String(program.drawnAt ?? '-').padStart(9)} ${round(program.firstDrawMs).padStart(7)} ${String(program.usedTimes).padStart(4)}  ${name}${program.usedTimes ? '' : ' (never drawn)'} [${program.linkStep}]${program.linkedInDraw ? ' LINKED IN A DRAW: ' + program.linkedInDraw : ''}`,
     );
     for (const user of program.users) log(`         ${user}`);
   }

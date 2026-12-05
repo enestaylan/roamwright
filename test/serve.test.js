@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -76,4 +76,19 @@ test("the simulator's entry: the page is always the entry's, unstamped scripts s
   const html = await page.text(); // fetch takes the gzip off itself
   assert.match(html, /"\.\/app\/main\.js\?v=\d+"/);
   assert.match(html, /"\.\/app\/part-ab12\.js"/, 'a script named by its contents is left alone');
+});
+
+test('a simulator measurement is injected before the world and returned by POST', async () => {
+  const init = join(site, 'init.js');
+  const report = join(site, 'out', 'census.json');
+  writeFileSync(init, 'window.beforeWorld = 42;');
+  const measured = await serve({ SERVE_ENTRY: 'r=location/harbour&mute', SERVE_INIT: init, SERVE_REPORT: report });
+  for (const encoding of ['gzip', 'identity']) {
+    const page = await get(measured + '/?r=location/harbour&mute', { 'Accept-Encoding': encoding });
+    const html = await page.text();
+    assert.ok(html.indexOf('window.beforeWorld = 42;') < html.indexOf('type="module"'), `${encoding}: the observer runs first`);
+  }
+  const response = await fetch(measured + '/__roamwright-report', { method: 'POST', body: '{"programs":[]}' });
+  assert.equal(response.status, 204);
+  assert.equal(readFileSync(report, 'utf8'), '{"programs":[]}');
 });

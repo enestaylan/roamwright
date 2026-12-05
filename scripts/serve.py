@@ -15,6 +15,9 @@ Environment, all optional:
     SERVE_STAMP         under SERVE_ENTRY, the page's script addresses not named by their contents, comma-separated, that are
                         given a `?v=<start time>` so a restored tab cannot run another build's copy
                         (default `./app/main.js,./app/worker.js`)
+    SERVE_INIT          a JavaScript file injected before the page's first script, for browser measurements that cannot
+                        install an init script (the iOS Simulator)
+    SERVE_REPORT        where a POST to /__roamwright-report writes its body, for returning those measurements
 """
 
 import gzip
@@ -28,6 +31,9 @@ from urllib.parse import quote, urlsplit
 
 ROUTE_PARAM = os.environ.get("SERVE_ROUTE_PARAM", "r")
 ENTRY = os.environ.get("SERVE_ENTRY", "")
+INIT = os.environ.get("SERVE_INIT", "")
+REPORT = os.environ.get("SERVE_REPORT", "")
+REPORT_ADDRESS = "/__roamwright-report"
 UNSTAMPED = tuple(
     f'"{name.strip()}"'.encode() for name in os.environ.get("SERVE_STAMP", "./app/main.js,./app/worker.js").split(",") if name.strip()
 )
@@ -83,15 +89,26 @@ def stamped(page):
     return page
 
 
+def page_bytes_for(file_path):
+    content = Path(file_path).read_bytes()
+    if os.path.basename(file_path) != "index.html":
+        return content
+    if ENTRY:
+        content = stamped(content)
+    if INIT:
+        # A module's deferred execution lets this ordinary inline script install its wrappers before the world starts.
+        observer = Path(INIT).read_bytes().replace(b"</script", b"<\\/script")
+        content = content.replace(b"<script", b"<script>" + observer + b"</script><script", 1)
+    return content
+
+
 def gzip_bytes_for(file_path, stat_result):
     key = (file_path, stat_result.st_mtime_ns, stat_result.st_size)
     with _gzip_lock:
         cached = _gzip_cache.get(key)
     if cached is not None:
         return cached
-    content = Path(file_path).read_bytes()
-    if ENTRY and os.path.basename(file_path) == "index.html":
-        content = stamped(content)
+    content = page_bytes_for(file_path)
     compressed = gzip.compress(content, compresslevel=6)
     with _gzip_lock:
         if len(_gzip_cache) >= GZIP_CACHE_LIMIT:
@@ -149,22 +166,22 @@ class Handler(SimpleHTTPRequestHandler):
                     target = candidate
                     break
 
-        if (
-            os.path.isfile(target)
-            and "Range" not in self.headers
-            and is_compressible_file(target)
-            and client_accepts_gzip(self.headers.get("Accept-Encoding", ""))
-        ):
+        custom_page = os.path.basename(target) == "index.html" and (ENTRY or INIT)
+        compressed = (
+            os.path.isfile(target) and is_compressible_file(target) and client_accepts_gzip(self.headers.get("Accept-Encoding", ""))
+        )
+        if os.path.isfile(target) and "Range" not in self.headers and (compressed or custom_page):
             try:
                 stat_result = os.stat(target)
-                payload = gzip_bytes_for(target, stat_result)
+                payload = gzip_bytes_for(target, stat_result) if compressed else page_bytes_for(target)
             except OSError:
                 self.send_error(404, "File not found")
                 return
             self.send_response(200)
             self.send_header("Content-type", self.guess_type(target))
-            self.send_header("Content-Encoding", "gzip")
-            self.send_header("Vary", "Accept-Encoding")
+            if compressed:
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Vary", "Accept-Encoding")
             self.send_header("Content-Length", str(len(payload)))
             self.send_header("Last-Modified", self.date_time_string(stat_result.st_mtime))
             self.end_headers()
@@ -173,6 +190,28 @@ class Handler(SimpleHTTPRequestHandler):
             return
 
         super().do_GET() if send_body else super().do_HEAD()
+
+    def do_POST(self):
+        if not REPORT or urlsplit(self.path).path != REPORT_ADDRESS:
+            self.send_error(404, "File not found")
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = 0
+        if length <= 0 or length > 64 * 1024 * 1024:
+            self.send_error(413, "A report must hold 1 byte to 64 MiB")
+            return
+        payload = self.rfile.read(length)
+        target = Path(REPORT)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_name(target.name + ".writing")
+        temporary.write_bytes(payload)
+        temporary.replace(target)
+        self.send_response(204)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        print(f"Report written to {target} ({length} bytes)", flush=True)
 
     def do_GET(self):
         self._serve_request(send_body=True)
