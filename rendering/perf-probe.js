@@ -18,7 +18,7 @@ import {
   measureScriptShares,
   measureWithMoreCalls,
 } from './perf-probe-passes.js';
-import { measureMeshKinds, measureNearLightParts, visibleParts } from './perf-probe-meshes.js';
+import { measureMeshKinds, measureNearLightParts, measureNearMaterialParts, visibleParts } from './perf-probe-meshes.js';
 import { measureVisibleStalls } from './frame-stalls.js';
 
 const SETTLE_MS = 12000,
@@ -94,7 +94,8 @@ export async function flyProbeRoute({
  * route), `ground` and `light` (the ground's shader), `passes` (the smoothing and the bloom), `count` (frames
  * shown as it is), `burst` (what precedes long frames), `lows` (each of a lower preset's figures tried alone),
  * `stalls` (what the time between frames is made of, and what each frame hands the card), `meshes` (what
- * the uninstanced meshes cost: triangles, draws, or the lit shaders) and `meshlight` (the near meshes' lighting stages).
+ * the uninstanced meshes cost: triangles, draws, or the lit shaders), `meshlight` (the near meshes' lighting stages) and
+ * `meshmaterial` (the near meshes' material, part by part).
  * A positive `turns` query value overrides the default turn-about pair count for a shorter but less settled measurement.
  *
  * @param {object} options
@@ -274,6 +275,16 @@ export async function runSelfProbe({
   } else if (mode === 'meshlight') {
     const told = await measureNearLightParts(sampler, { renderer, scene, camera, wait, rebuiltMs });
     for (const part of told.split('; ')) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
+  } else if (mode === 'meshmaterial') {
+    const told = await measureNearMaterialParts(sampler, {
+      renderer,
+      scene,
+      camera,
+      tell: part => noteLog('note', `probe at ${state.quality}: ${part}`),
+      wait,
+      rebuiltMs,
+    });
+    for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'meshes') {
     const told = await measureMeshKinds(sampler, {
       scene,
