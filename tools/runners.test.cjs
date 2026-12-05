@@ -269,3 +269,10 @@ test('phone-guard.py parses baselines, extracts probe metrics, evaluates floors,
   assert.match(parsed.kept, /location\/harbour: 55/);
   assert.match(parsed.kept, /least: 47, over100: 1, over50: 2/);
 });
+
+test('ios-sim.sh checks its port only after it holds the turn, so a queued run waits instead of failing on the run before', () => {
+  const text = fs.readFileSync(path.join(TOOLS_DIR, 'ios-sim.sh'), 'utf8');
+  const held = text.indexOf('held=1');
+  const portCheck = text.indexOf('lsof -tiTCP:"$port"');
+  assert.ok(held > 0 && portCheck > held, 'the port check sits after the turn and the quiet file are taken');
+});
