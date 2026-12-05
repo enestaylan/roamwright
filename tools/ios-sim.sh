@@ -50,11 +50,17 @@ entry="r=$address&mute${4:+&q=$4}${5:+&$5}"
   echo "sim: no built page in $REPO: run make build there first" >&2
   exit 2
 }
-# One page at a time on this Mac: a headless run already here is waited for (polled every 10 s, up to SIM_WAIT seconds), as the
-# remote runner waits for a free turn, rather than failing a gate at once because another check was a minute from its end.
+# One page at a time on this Mac: wait for an existing run, then hold the same turn as the remote runner for this run's
+# whole lifetime. The quiet file remains as the compatibility lock for older runners; the turn is released on every exit.
 busy_here() { [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -qf 'Google Chrome for Testing'; }
+mkdir -p "$OUT" "$(dirname "$QUIET")"
+port=${SIM_PORT:-8764}
+lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
+  echo "sim: port $port is taken (another phone check, or set SIM_PORT)" >&2
+  exit 2
+}
 waited=0
-while busy_here; do
+while busy_here || [ -e "$QUIET" ]; do
   [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
     echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
     exit 2
@@ -63,21 +69,32 @@ while busy_here; do
   sleep 10
   waited=$((waited + 10))
 done
-mkdir -p "$OUT" "$(dirname "$QUIET")"
+TURN_HERE="${TMPDIR:-/tmp}/$TURN_HERE_NAME"
+until mkdir "$TURN_HERE" 2>/dev/null; do
+  [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
+    echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
+    exit 2
+  }
+  sleep 10
+  waited=$((waited + 10))
+done
 held=
-[ -e "$QUIET" ] || {
-  : >"$QUIET"
-  held=1
-}
-port=${SIM_PORT:-8764}
-lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
-  echo "sim: port $port is taken (another phone check, or set SIM_PORT)" >&2
-  exit 2
-}
+asked=
+server=
+trap 'kill "$server" 2>/dev/null; [ -z "$asked" ] || rm -f "$asked"; [ -n "$held" ] && rm -f "$QUIET"; rmdir "$TURN_HERE" 2>/dev/null' EXIT INT TERM
+until [ ! -e "$QUIET" ]; do
+  [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
+    echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
+    exit 2
+  }
+  sleep 10
+  waited=$((waited + 10))
+done
+: >"$QUIET"
+held=1
 asked=$(mktemp "${TMPDIR:-/tmp}/roamwright-sim.XXXXXX")
 (cd "$REPO" && SERVE_ENTRY="$entry" exec python3 "$REPO/$SERVE_SCRIPT" "$port") >"$asked" 2>&1 &
 server=$!
-trap 'kill "$server" 2>/dev/null; rm -f "$asked"; [ -n "$held" ] && rm -f "$QUIET"' EXIT INT TERM
 
 xcrun simctl list devices booted | grep -q "$udid" || xcrun simctl boot "$udid"
 xcrun simctl bootstatus "$udid" -b >/dev/null

@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -56,6 +56,118 @@ test('remote-runner.sh rejects invalid slot names and missing required config', 
   });
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /invalid slot/);
+});
+
+test('remote-runner waits for the quiet file inside its turn and ignores idle browser PIDs', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-local-runner-'));
+  const quiet = path.join(root, 'quiet');
+  const turn = path.join(root, 'turn');
+  const log = path.join(root, 'calls');
+  const bin = path.join(root, 'bin');
+  const gameTools = path.join(root, 'game-tools');
+  const out = path.join(root, 'out');
+  const shell = path.join(root, 'chrome');
+  const quote = value => JSON.stringify(value);
+  fs.mkdirSync(bin, { recursive: true });
+  fs.mkdirSync(gameTools, { recursive: true });
+  fs.writeFileSync(path.join(root, 'index.html'), '');
+  fs.writeFileSync(path.join(gameTools, 'probe.cjs'), '');
+  fs.writeFileSync(shell, '', { mode: 0o755 });
+  fs.writeFileSync(quiet, '');
+  fs.symlinkSync(path.resolve(TOOLS_DIR, '..'), path.join(root, 'roamwright'), 'dir');
+  const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
+  stub('python3', `#!/bin/sh\n[ "$1" = "-c" ] && { echo 45678; exit 0; }\n[ "$1" = "-" ] && exit 0\n/bin/sleep 60\n`);
+  stub('node', `#!/bin/sh\n[ -d ${quote(turn)} ] && [ ! -e ${quote(quiet)} ] && echo node-ok >>${quote(log)}\nexit 0\n`);
+  stub(
+    'top',
+    `#!/bin/sh\n[ ! -e ${quote(quiet)} ] && echo top-ok >>${quote(log)}\nprintf 'CPU usage: 1.0%% user, 1.0%% sys, 98.0%% idle\\nCPU usage: 1.0%% user, 1.0%% sys, 98.0%% idle\\nCPU usage: 1.0%% user, 1.0%% sys, 98.0%% idle\\n'\n`,
+  );
+  stub(
+    'xcrun',
+    `#!/bin/sh\n[ "$4" = "booted" ] && { echo Booted; exit 0; }\n[ "$2" = "shutdown" ] && [ -d ${quote(turn)} ] && [ ! -e ${quote(quiet)} ] && echo shutdown-ok >>${quote(log)}\nexit 0\n`,
+  );
+  stub('pgrep', '#!/bin/sh\nexit 0\n');
+  const env = {
+    ...process.env,
+    PATH: `${bin}:${process.env.PATH}`,
+    TMPDIR: root,
+    RUNNER_TOOLS_DIR: gameTools,
+    RUNNER_REPO: root,
+    RUNNER_MAIN_CHECKOUT: root,
+    RUNNER_SLOT: 'test',
+    RUNNER_OUT: out,
+    RUNNER_QUIET_FILE: quiet,
+    RUNNER_TURN_HERE: 'turn',
+    RUNNER_SHELL: shell,
+    RUNNER_KIND: 'measure',
+    RUNNER_HERE: '1',
+    RUNNER_THERE: '',
+  };
+  // Run the clearing in parallel with the runner, which must still be waiting for the file.
+  const background = spawn('sh', ['-c', `/bin/sleep 0.2; rm -f ${quote(quiet)}`]);
+  t.after(() => {
+    background.kill();
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  const run = spawnSync('sh', [path.join(TOOLS_DIR, 'remote-runner.sh'), 'probe.cjs'], { encoding: 'utf8', env });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(fs.readFileSync(log, 'utf8'), /shutdown-ok/);
+  assert.match(fs.readFileSync(log, 'utf8'), /top-ok/);
+  assert.match(fs.readFileSync(log, 'utf8'), /node-ok/);
+  assert.ok(!fs.existsSync(turn));
+});
+
+test('ios-sim holds the shared turn through capture and backgrounding, then releases it', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-sim-turn-'));
+  const repo = path.join(root, 'repo');
+  const quiet = path.join(root, 'quiet');
+  const turn = path.join(root, 'turn');
+  const log = path.join(root, 'calls');
+  const bin = path.join(root, 'bin');
+  fs.mkdirSync(path.join(repo, 'scripts'), { recursive: true });
+  fs.mkdirSync(bin, { recursive: true });
+  fs.writeFileSync(path.join(repo, 'index.html'), '');
+  fs.writeFileSync(path.join(repo, 'scripts', 'serve.py'), '');
+  const quote = value => JSON.stringify(value);
+  const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
+  stub('sleep', '#!/bin/sh\n/bin/sleep 0.02\n');
+  stub('pgrep', '#!/bin/sh\nexit 1\n');
+  stub('lsof', '#!/bin/sh\nexit 1\n');
+  stub(
+    'python3',
+    `#!/bin/sh\n[ "$1" = "-" ] && exit 0\nprintf 'GET /?r=location/test&mute&q=medium \\nGET /app/main.js?x" 200\\n' | tee -a ${quote(log)}\n/bin/sleep 60\n`,
+  );
+  stub(
+    'xcrun',
+    `#!/bin/sh\ncase "$*" in
+  *"list devices available"*) echo 'iPhone 14 Pro Max (AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA)'; exit 0 ;;
+  *"list devices booted"*) echo 'iPhone 14 Pro Max (AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA) Booted'; exit 0 ;;
+  *"simctl io"*screenshot*) [ -d ${quote(turn)} ] && [ -e ${quote(quiet)} ] && echo screenshot-locked >>${quote(log)} ;;
+  *"com.apple.Preferences"*) [ -d ${quote(turn)} ] && [ -e ${quote(quiet)} ] && echo preferences-locked >>${quote(log)} ;;
+esac\nexit 0\n`,
+  );
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const run = spawnSync('sh', [path.join(TOOLS_DIR, 'ios-sim.sh'), 'location/test', '1', 'phone', 'medium'], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      PATH: `${bin}:${process.env.PATH}`,
+      TMPDIR: root,
+      SIM_REPO: repo,
+      SIM_OUT: path.join(root, 'out'),
+      SIM_QUIET_FILE: quiet,
+      SIM_TURN_HERE: 'turn',
+      SIM_PORT: '9876',
+      SIM_WAIT: '1',
+      SIM_ARRIVE: '5',
+    },
+  });
+  assert.equal(run.status, 0, run.stderr + (fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : 'no call log'));
+  const calls = fs.readFileSync(log, 'utf8');
+  assert.match(calls, /screenshot-locked/);
+  assert.match(calls, /preferences-locked/);
+  assert.ok(!fs.existsSync(turn));
+  assert.ok(!fs.existsSync(quiet));
 });
 
 test('speed-guard.sh dispatches m1 and shared modes cleanly and validates arguments', t => {

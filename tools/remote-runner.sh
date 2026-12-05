@@ -105,8 +105,32 @@ run_here() {
     }
     sleep 2
   done
-  TMP_HERE="$(mktemp -d "${TMPDIR:-/tmp}/${NAME}-here.XXXXXX")"
+  TMP_HERE=
+  SERVER_HERE=
   trap 'kill "$SERVER_HERE" 2>/dev/null; rm -rf "$TMP_HERE"; rmdir "$TURN_HERE" 2>/dev/null' EXIT INT TERM
+  # The simulator's quiet file and this directory are two names for the same turn. Wait for both before any GPU work; a live
+  # Chromium process left backgrounded by a finished run is not itself work and must not hold the page out for ever.
+  n=0
+  until [ ! -e "$QUIET_FILE" ]; do
+    n=$((n + 1))
+    [ $n -gt 300 ] && {
+      echo "$NAME: this Mac's quiet file did not clear in ten minutes"
+      return 2
+    }
+    sleep 2
+  done
+  if [ -n "${MEASURE_HERE:-}" ]; then
+    booted=$(xcrun simctl list devices booted) || return 2
+    if echo "$booted" | grep -q Booted; then
+      xcrun simctl shutdown all || return 2
+      echo "$NAME: the idle iOS Simulator shut down for the measurement"
+    fi
+    cpu_quiet_here || {
+      echo "$NAME: the M1 is busy; run this measurement when it is quiet" >&2
+      return 2
+    }
+  fi
+  TMP_HERE="$(mktemp -d "${TMPDIR:-/tmp}/${NAME}-here.XXXXXX")"
   PORT_HERE=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
   SERVED="$REPO"
   BASE_HERE="http://localhost:$PORT_HERE/"
@@ -133,12 +157,9 @@ run_here() {
   )
 }
 
-# Checks whether this local Mac has no competing browser, low CPU load, and is not held quiet.
-quiet_here() {
-  [ ! -e "$QUIET_FILE" ] && [ ! -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || return 1
-  pgrep -qf 'iphonesimulator/Chromium.app' && return 1
-  pgrep -x 'chrome-headless-shell' >/dev/null && return 1
-  pgrep -qf 'Google Chrome for Testing' && return 1
+# Checks the processor only. Browser processes are coordinated by the turn and quiet file, not by their names: a simulator
+# left backgrounded after its run is idle and must not refuse a measurement.
+cpu_quiet_here() {
   if [ -n "${RUNNER_HERE:-}" ]; then
     LC_ALL=C top -l 3 -s 1 -n 0 | awk '
       /^CPU usage:/ {
@@ -159,20 +180,17 @@ $(sysctl -n vm.loadavg)
 EOF2
 }
 
+# Used when choosing between Macs: do not wait for this one here, just decline it if another run already owns its turn.
+quiet_here() {
+  [ ! -e "$QUIET_FILE" ] && [ ! -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || return 1
+  cpu_quiet_here
+}
+
 run_measurement_here() {
-  booted=$(xcrun simctl list devices booted) || return 2
-  if echo "$booted" | grep -q Booted; then
-    xcrun simctl shutdown all || return 2
-    echo "$NAME: the idle iOS Simulator shut down for the measurement"
-  fi
-  run_here "a measurement on the quiet M1" "$@"
+  MEASURE_HERE=1 run_here "a measurement on the quiet M1" "$@"
 }
 
 if [ "$KIND" = measure ] && [ -n "${RUNNER_HERE:-}" ] && [ -z "${RUNNER_THERE:-}" ] && [ "${1:-}" != "--stop" ]; then
-  quiet_here || {
-    echo "$NAME: the M1 is busy; run this measurement when it is quiet" >&2
-    exit 2
-  }
   run_measurement_here "$@"
   exit $?
 fi
