@@ -57,3 +57,17 @@ export function installLocalLightCulling(chunks = ShaderChunk) {
   if (!text.includes(SHADOW_READ)) throw new Error('local-lights: Three.js point shadow not as expected');
   chunks.lights_fragment_begin = text.replace(SHADOW_READ, SHADOW_TURNED);
 }
+
+/**
+ * Leaves point and spot light loops out of a lighting-chunk text, retaining sun, directional and later light types. This is a
+ * diagnostic cut for measuring their cost where every such light is dark; it is not a production lighting substitution.
+ *
+ * @param {string} text `lights_fragment_begin` shader text.
+ * @returns {string} The text without its point and spot sections, or unchanged when those markers are absent.
+ */
+export function withoutLocalLightLoops(text) {
+  const start = text.indexOf('#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )');
+  const end = text.indexOf('#if ( NUM_SUN_LIGHTS > 0 ) && defined( RE_Direct )', start);
+  if (start < 0 || end < 0) return text;
+  return text.slice(0, start) + text.slice(end);
+}

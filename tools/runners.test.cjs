@@ -170,6 +170,14 @@ esac\nexit 0\n`,
   assert.ok(!fs.existsSync(quiet));
 });
 
+test('browser waits match process names, never a waiting shell that quotes the browser name', () => {
+  for (const file of ['ios-sim.sh', 'phone-guard.py']) {
+    const text = fs.readFileSync(path.join(TOOLS_DIR, file), 'utf8');
+    assert.doesNotMatch(text, /pgrep\s+-\w*f\w*\s+['"]?Google Chrome for Testing/, file);
+    assert.match(text, /pgrep -x 'Google Chrome for Testing'/, file);
+  }
+});
+
 test('speed-guard.sh dispatches m1 and shared modes cleanly and validates arguments', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-speed-guard-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -260,4 +268,11 @@ test('phone-guard.py parses baselines, extracts probe metrics, evaluates floors,
   assert.equal(parsed.fail_fl, false);
   assert.match(parsed.kept, /location\/harbour: 55/);
   assert.match(parsed.kept, /least: 47, over100: 1, over50: 2/);
+});
+
+test('ios-sim.sh checks its port only after it holds the turn, so a queued run waits instead of failing on the run before', () => {
+  const text = fs.readFileSync(path.join(TOOLS_DIR, 'ios-sim.sh'), 'utf8');
+  const held = text.indexOf('held=1');
+  const portCheck = text.indexOf('lsof -tiTCP:"$port"');
+  assert.ok(held > 0 && portCheck > held, 'the port check sits after the turn and the quiet file are taken');
 });

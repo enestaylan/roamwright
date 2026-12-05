@@ -154,9 +154,26 @@ export function withoutSunShadows(text) {
  * @param {(ms: number) => Promise<void>} options.wait
  * @param {number} [options.rebuiltMs=2000]
  * @param {Array<[string, string, string]>} [options.defineCuts=[]] Optional `[defineName, cacheKey, label]` tuples stripped when present.
+ * @param {string} [options.label='the ground'] Subject used in the report.
+ * @param {boolean} [options.detailCuts=true] Whether light-alone mode includes terrain relief and cloud-shadow cuts.
+ * @param {Array<[string, string, (text: string) => string]>} [options.extraCuts=[]] Additional `[label, cacheKey, shaderCut]` trials.
  * @returns {Promise<string>}
  */
-export async function measureGroundParts(sampler, { renderer, ground, worn, lightAlone = false, wait, rebuiltMs = 2000, defineCuts = [] }) {
+export async function measureGroundParts(
+  sampler,
+  {
+    renderer,
+    ground,
+    worn,
+    lightAlone = false,
+    wait,
+    rebuiltMs = 2000,
+    defineCuts = [],
+    label = 'the ground',
+    detailCuts = true,
+    extraCuts = [],
+  },
+) {
   const groundCut = (key, cut = text => text, without = []) => {
     const made = new Map();
     return ground.map(piece => {
@@ -196,13 +213,17 @@ export async function measureGroundParts(sampler, { renderer, ground, worn, ligh
   ];
   if (lightAlone) {
     const lights = text => text.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin);
-    parts.length = 2; // the copy and the ground without its light
+    parts.length = 3; // the copy, the subject without its light, and the same subject without its environment reads
     parts.push(
       ["without the sun's shadows", groundCut('shadowless', text => withoutSunShadows(lights(text)))],
       ['without the haze and fog', groundCut('fogless', text => text.replaceAll('#include <fog_fragment>', ''))],
-      ['without its relief', groundCut('flat-relief', text => text.replace(/normal = terrainReliefNormal\([^;]*;/, ''))],
-      ["without the clouds' shadows", groundCut('cloudless', text => text.replace('diffuseColor.rgb *= cloudShade(vWP.xz);', ''))],
     );
+    if (detailCuts)
+      parts.push(
+        ['without its relief', groundCut('flat-relief', text => text.replace(/normal = terrainReliefNormal\([^;]*;/, ''))],
+        ["without the clouds' shadows", groundCut('cloudless', text => text.replace('diffuseColor.rgb *= cloudShade(vWP.xz);', ''))],
+      );
+    for (const [what, key, cut] of extraCuts) parts.push([what, groundCut(key, cut)]);
   } else {
     for (const [define, key, label] of defineCuts) {
       if (has(define)) parts.push([label, groundCut(key, undefined, [define])]);
@@ -215,7 +236,7 @@ export async function measureGroundParts(sampler, { renderer, ground, worn, ligh
   wear(worn)();
   const told = lightAlone ? [] : await measureGroundOrder(sampler, { renderer, ground });
   for (const [what, materials] of parts) told.push(`${what} ${await sampler.byTurns(wear(materials), wear(worn))}`);
-  return `the ground ${told.join('; ')}`;
+  return `${label} ${told.join('; ')}`;
 }
 
 /**

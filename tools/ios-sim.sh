@@ -59,13 +59,9 @@ entry="r=$address&mute${4:+&q=$4}${5:+&$5}${CENSUS_CONTRACT:+&census}"
 }
 # One page at a time on this Mac: wait for an existing run, then hold the same turn as the remote runner for this run's
 # whole lifetime. The quiet file remains as the compatibility lock for older runners; the turn is released on every exit.
-busy_here() { [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -qf 'Google Chrome for Testing'; }
+busy_here() { [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null; }
 mkdir -p "$OUT" "$(dirname "$QUIET")"
 port=${SIM_PORT:-8764}
-lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
-  echo "sim: port $port is taken (another phone check, or set SIM_PORT)" >&2
-  exit 2
-}
 waited=0
 while busy_here || [ -e "$QUIET" ]; do
   [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
@@ -99,6 +95,12 @@ until [ ! -e "$QUIET" ]; do
 done
 : >"$QUIET"
 held=1
+# the port is checked only once the turn is held: the run before this one serves on it until it ends, so a check before the
+# wait failed every queued run at once
+lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
+  echo "sim: port $port is taken by something outside the turn (a stray server, or set SIM_PORT)" >&2
+  exit 2
+}
 asked=$(mktemp "${TMPDIR:-/tmp}/roamwright-sim.XXXXXX")
 init=
 made_init=

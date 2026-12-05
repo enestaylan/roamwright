@@ -18,7 +18,7 @@ import {
   measureScriptShares,
   measureWithMoreCalls,
 } from './perf-probe-passes.js';
-import { measureMeshKinds, visibleParts } from './perf-probe-meshes.js';
+import { measureMeshKinds, measureNearLightParts, visibleParts } from './perf-probe-meshes.js';
 import { measureVisibleStalls } from './frame-stalls.js';
 
 const SETTLE_MS = 12000,
@@ -93,8 +93,9 @@ export async function flyProbeRoute({
  * and writes every finding to `noteLog`. The modes beside the full probe are `route` (frame gaps on a flown
  * route), `ground` and `light` (the ground's shader), `passes` (the smoothing and the bloom), `count` (frames
  * shown as it is), `burst` (what precedes long frames), `lows` (each of a lower preset's figures tried alone),
- * `stalls` (what the time between frames is made of, and what each frame hands the card) and `meshes` (what
- * the uninstanced meshes cost: triangles, draws, or the lit shaders).
+ * `stalls` (what the time between frames is made of, and what each frame hands the card), `meshes` (what
+ * the uninstanced meshes cost: triangles, draws, or the lit shaders) and `meshlight` (the near meshes' lighting stages).
+ * A positive `turns` query value overrides the default turn-about pair count for a shorter but less settled measurement.
  *
  * @param {object} options
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).
@@ -175,7 +176,14 @@ export async function runSelfProbe({
   fitSeconds = FIT_SECONDS,
   stallMs = STALL_MS,
 }) {
-  const sampler = createFrameSampler({ getFrame: () => state.frame, wait, clock, loopMs, turns });
+  const requestedTurns = Number(query.get('turns'));
+  const sampler = createFrameSampler({
+    getFrame: () => state.frame,
+    wait,
+    clock,
+    loopMs,
+    turns: requestedTurns > 0 ? requestedTurns : turns,
+  });
   const { shown, shownWithout, byTurns } = sampler;
 
   while (state.mode !== 'play') await wait(250);
@@ -263,6 +271,9 @@ export async function runSelfProbe({
       clock,
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}: ${part}`);
+  } else if (mode === 'meshlight') {
+    const told = await measureNearLightParts(sampler, { renderer, scene, camera, wait, rebuiltMs });
+    for (const part of told.split('; ')) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'meshes') {
     const told = await measureMeshKinds(sampler, {
       scene,
