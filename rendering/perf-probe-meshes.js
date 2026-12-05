@@ -214,8 +214,8 @@ function nearOwnMaterials(scene, camera) {
  * Measures the near uninstanced meshes' material part by part, by turns: a copy of itself (the check), then each of
  * {@link materialPartCuts} (all fragment work, with and without the vertex work past the projection, the light, the colour
  * stage, the colour's texture reads, the normal's perturbation, the roughness's variation, the discards, medium precision),
- * and every mesh in one shared stand-in: a lit one with no fragment work, and an unlit colour (no material switches, one
- * program). First it tells which programs the meshes are
+ * and every mesh in one shared stand-in: Standard and Lambert lighting of the same plain colour, a lit one with no fragment
+ * work, and an unlit colour (no material switches, one program). First it tells which programs the meshes are
  * drawn with (meshes and triangles each, a material's own program key where it has a short one), and with each cut how
  * many of the copies' shader texts it changed (a cut that changes none prices nothing) and how many failed to compile.
  *
@@ -229,7 +229,7 @@ function nearOwnMaterials(scene, camera) {
  * @param {string[]} [options.samplers=['map', 'uTex']] The colour textures whose reads one cut makes constant (`uTex`: the
  *   projected surface materials').
  * @param {string[] | null} [options.only=null] The keys of the trials to run (the check always runs): a cut's key from
- *   {@link materialPartCuts}, `shared-flat` or `shared-unlit`; all of them when not given.
+ *   {@link materialPartCuts}, `shared-standard`, `shared-lambert`, `shared-flat` or `shared-unlit`; all when not given.
  * @param {number} [options.rebuiltMs=2000] To wait for each trial's programs to compile.
  * @returns {Promise<string[]>} One line for each by-turns figure.
  */
@@ -268,13 +268,17 @@ export async function measureNearMaterialParts(
       });
     return { key, what, copies, note: () => (cut.before || cut.after || cut.vertex ? `${tally.programs} shader texts cut` : '') };
   });
-  // Stand-ins shared by every near mesh: no material switches between them, one program, and either a plain lit program with
-  // no fragment work, or one unlit colour.
+  // Stand-ins shared by every near mesh: no material switches between them, one program. The Standard and Lambert pair prices
+  // the lighting programs on the same plain colour; carrying a Standard material's patch onto Lambert would not compile.
   const flatStandIn = new THREE.MeshStandardMaterial(),
+    standardStandIn = new THREE.MeshStandardMaterial({ color: 0x808040 }),
+    lambertStandIn = new THREE.MeshLambertMaterial({ color: 0x808040 }),
     unlitStandIn = new THREE.MeshBasicMaterial({ color: 0x808040 }),
     [flatCut] = materialPartCuts().filter(([, key]) => key === 'flat'),
     [sharedFlat] = shaderCutVariants([new THREE.Mesh(undefined, flatStandIn)], 'shared-flat', flatCut[2]),
     standIns = [
+      ['in one shared Standard material', 'shared-standard', standardStandIn],
+      ['in one shared Lambert material', 'shared-lambert', lambertStandIn],
       ['in one shared lit material, without any fragment work', 'shared-flat', sharedFlat],
       ['in one shared unlit colour', 'shared-unlit', unlitStandIn],
     ].map(([what, key, material]) => ({ key, what, copies: near.map(() => material), note: () => '' })),

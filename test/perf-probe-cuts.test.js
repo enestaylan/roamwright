@@ -111,7 +111,7 @@ test('the near-material probe tells its programs, then reads each cut against th
   );
   assert.equal(told[0], '2 near meshes of their own material, in 1 kinds of program');
   assert.equal(told[1], 'MeshStandardMaterial surface: 2 meshes, 2 triangles');
-  assert.equal(figures.length, 1 + materialPartCuts().length + 2, 'the check, every cut and both shared stand-ins');
+  assert.equal(figures.length, 1 + materialPartCuts().length + 4, 'the check, every cut and all four shared stand-ins');
   assert.match(figures.at(-1), /^in one shared unlit colour a figure$/);
   assert.match(figures[0], /^a copy of itself \(the check: the same\) a figure$/);
   assert.ok(
@@ -121,11 +121,24 @@ test('the near-material probe tells its programs, then reads each cut against th
   near.forEach((mesh, at) => assert.equal(mesh.material, worn[at], 'and its own after'));
   const chosen = await measureNearMaterialParts(
     { byTurns: async () => 'a figure' },
-    { renderer: null, scene, camera, tell: () => {}, wait: async () => {}, only: ['flat', 'shared-unlit'] },
+    {
+      renderer: null,
+      scene,
+      camera,
+      tell: () => {},
+      wait: async () => {},
+      only: ['flat', 'shared-standard', 'shared-lambert', 'shared-unlit'],
+    },
   );
   assert.deepEqual(
     chosen.map(line => line.replace(/ a figure$/, '')),
-    ['a copy of itself (the check: the same)', 'without any fragment work (0 shader texts cut)', 'in one shared unlit colour'],
+    [
+      'a copy of itself (the check: the same)',
+      'without any fragment work (0 shader texts cut)',
+      'in one shared Standard material',
+      'in one shared Lambert material',
+      'in one shared unlit colour',
+    ],
     'only the trials asked for, after the check',
   );
 });
