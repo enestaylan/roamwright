@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Effects by day and night · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="A dusk camp of fires lighting tents and ground, smoke columns casting shadows, hollow mist and particle bursts"
+    ></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/effects.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="3" required />
+          <button type="submit" title="Rebuild camp with this seed" aria-label="Rebuild camp with this seed">→</button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Effects by day and night</h1>
+        <p>Campfires with budgeted point lights and light pools, drifting smoke shadows, hollow mist, and bursts that scorch the ground.</p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="camp" aria-pressed="true">Campfires</button>
+          <button type="button" data-view="plumes" aria-pressed="false">Smoke plumes</button>
+          <button type="button" data-view="hollow" aria-pressed="false">Mist hollow</button>
+        </div>
+        <button type="button" class="action" id="burst">Trigger burst</button>
+        <button type="button" class="action" id="time-mode" aria-pressed="false">Cycle day</button>
+      </div>
+    </footer>
+    <script type="module" src="./effects.js"></script>
+  </body>
+</html>

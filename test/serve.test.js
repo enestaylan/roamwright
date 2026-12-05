@@ -1,0 +1,79 @@
+// The local server (scripts/serve.py): gzip, the page's address fallback, a subfolder's own page, and the simulator's entry.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const serveScript = fileURLToPath(new URL('../scripts/serve.py', import.meta.url));
+const site = mkdtempSync(join(tmpdir(), 'roamwright-serve-'));
+const PAGE = '<!doctype html><script type="module" src="./app/main.js"></script><script src="./app/part-ab12.js"></script>';
+writeFileSync(join(site, 'index.html'), PAGE);
+mkdirSync(join(site, 'app'));
+writeFileSync(join(site, 'app', 'main.js'), 'export const answer = 42;\n'.repeat(40));
+mkdirSync(join(site, 'second', 'deep'), { recursive: true });
+writeFileSync(join(site, 'second', 'index.html'), '<!doctype html>second');
+
+const servers = [];
+async function serve(env = {}) {
+  const child = spawn('python3', ['-u', serveScript, '0'], {
+    cwd: site,
+    env: { ...process.env, ...env },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  servers.push(child);
+  const [line] = await once(createInterface({ input: child.stdout }), 'line');
+  return 'http://127.0.0.1:' + line.match(/ port (\d+)/)[1];
+}
+const get = (url, headers = {}) => fetch(url, { headers, redirect: 'manual' });
+
+let base;
+before(async () => {
+  base = await serve({ SERVE_ENTRY: '', SERVE_ROUTE_PARAM: 'r' });
+});
+after(() => {
+  for (const child of servers) child.kill();
+  rmSync(site, { recursive: true, force: true });
+});
+
+test('files are gzipped when asked and checked afresh on every load', async () => {
+  const res = await get(base + '/app/main.js', { 'Accept-Encoding': 'gzip' });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-encoding'), 'gzip');
+  assert.equal(res.headers.get('cache-control'), 'no-cache');
+  const raw = await fetch(base + '/app/main.js', { headers: { 'Accept-Encoding': 'identity' } });
+  assert.equal(raw.headers.get('content-encoding'), null);
+  assert.match(await raw.text(), /answer = 42/);
+});
+
+test('an address that is no file goes back to the page as ?r=, to the nearest folder with a page', async () => {
+  let res = await get(base + '/location/harbour');
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), '/?r=location/harbour');
+  res = await get(base + '/second/deep/market/');
+  assert.equal(res.headers.get('location'), '/second/?r=deep/market');
+  res = await get(base + '/missing.js');
+  assert.equal(res.status, 404, 'a missing file (with a dot) is a plain 404');
+});
+
+test('the fallback can be turned off', async () => {
+  const plain = await serve({ SERVE_ROUTE_PARAM: '' });
+  assert.equal((await get(plain + '/location/harbour')).status, 404);
+});
+
+test("the simulator's entry: the page is always the entry's, unstamped scripts stamped, nothing kept", async () => {
+  const sim = await serve({ SERVE_ENTRY: 'r=location/harbour&mute' });
+  const res = await get(sim + '/');
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), '/?r=location/harbour&mute');
+  const page = await get(sim + '/?r=location/harbour&mute', { 'Accept-Encoding': 'gzip' });
+  assert.equal(page.headers.get('cache-control'), 'no-store');
+  assert.equal(page.headers.get('content-encoding'), 'gzip');
+  const html = await page.text(); // fetch takes the gzip off itself
+  assert.match(html, /"\.\/app\/main\.js\?v=\d+"/);
+  assert.match(html, /"\.\/app\/part-ab12\.js"/, 'a script named by its contents is left alone');
+});

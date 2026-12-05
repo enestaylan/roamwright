@@ -1,0 +1,55 @@
+// The programs a quarter's blocks are drawn with, built behind a loading screen: one triangle with no area, laid out as a block is,
+// in each material the blocks are drawn in, as they stand and dissolving in and out. Its programs are compiled with the rest at
+// start-up, and it is drawn (nothing shows) in every pass of the frames behind the loading screen: compiled and never drawn, a
+// program had the driver build its pipeline for each target at the first block's draw, after entry, about 70 ms a program and a
+// target on a first visit. Drawn here, those are built behind the screen. A second into play the triangles are hidden: a quarter
+// raised later has its pipelines built already, or built as its first block is.
+import * as THREE from 'three';
+
+/** Milliseconds of play the warming triangles are still drawn for. */
+export const SHOWN_IN_PLAY_MS = 1000;
+
+/**
+ * Warms the programs of quarters' blocks.
+ * @param {object} [o]
+ * @param {() => boolean} [o.loading] - Whether the world is still behind its loading screen (the triangles are drawn while it is,
+ * and for {@link SHOWN_IN_PLAY_MS} of play after).
+ * @param {() => number} [o.now] - The clock, in milliseconds.
+ * @returns {(quarter: object) => void} Adds to a quarter's group a triangle in each of its materials not warmed yet (the
+ * quarter's `batches`, `arriving` and `leaving` views by kind: what a block is drawn in, dissolving in and out), in the passes
+ * its kind's blocks are drawn in.
+ */
+export function createBlockWarmer({ loading = () => false, now = () => performance.now() } = {}) {
+  const warmed = new WeakSet();
+  let speck = null;
+  return function warmBlocks(quarter) {
+    if (!speck) {
+      speck = new THREE.BufferGeometry();
+      speck.setAttribute('position', new THREE.Float32BufferAttribute(9, 3));
+      speck.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12), 4, true));
+      speck.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(12), 4, true));
+      speck.setAttribute('aTag', new THREE.Float32BufferAttribute(3, 1));
+    }
+    for (const batches of [quarter.batches, quarter.arriving, quarter.leaving])
+      for (const [kind, batch] of Object.entries(batches)) {
+        const material = batch.material;
+        if (warmed.has(material)) continue;
+        warmed.add(material);
+        const mesh = new THREE.Mesh(speck, material),
+          like = quarter.batches[kind]; // drawn in the passes the kind's blocks are: its layers (the mirror's or not) and shadow
+        mesh.layers.mask = like.layers.mask;
+        mesh.castShadow = like.castShadow;
+        mesh.receiveShadow = like.receiveShadow;
+        mesh.matrixAutoUpdate = false;
+        mesh.frustumCulled = false; // no bounds worth culling by: drawn, it is drawn wherever the eye is
+        let since = 0;
+        mesh.onAfterRender = () => {
+          if (loading()) return;
+          const at = now();
+          since ||= at;
+          if (at - since > SHOWN_IN_PLAY_MS) mesh.visible = false;
+        };
+        quarter.group.add(mesh);
+      }
+  };
+}

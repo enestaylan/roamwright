@@ -1,0 +1,251 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs'),
+  os = require('os'),
+  path = require('path');
+const { stringifyYaml } = require('./yaml.cjs');
+const { collapseDoubledPresentations, compareFlights, flightTrace } = require('./flight-guard.cjs');
+const { summarizeProfile } = require('./flight-profile.cjs');
+const { compareSpeedGuardFiles } = require('./speed-guard.cjs');
+const { parseFramePartsArgs } = require('./frame-parts.cjs');
+
+function makeEvents(damageRect = '0,0 3840x2160') {
+  const list = [];
+  for (const direction of [1, -1]) {
+    const start = direction === 1 ? 0 : 13e6;
+    list.push({ name: 'city.start.' + direction, ts: start }, { name: 'city.end.' + direction, ts: start + 12e6 });
+    for (let i = 0; i < 720; i++) {
+      const ts = start + Math.round((i * 1e6) / 60);
+      list.push(
+        { ts, name: 'DisplayScheduler::BeginFrame', args: { args: { interval_us: 16667 } } },
+        { ts, name: 'DirectRenderer::DrawFrame ProcessForOverlays', args: { root_damage_rect: damageRect } },
+        { ts, name: 'Display::FrameDisplayed' },
+      );
+    }
+  }
+  return list;
+}
+
+test('doubled sub-10 ms presentation pairs count once without altering presented FPS', () => {
+  const source = makeEvents();
+  // Add 30 doubled presentations 2-8 ms after normal 60 Hz refreshes on both legs (as Chrome Metal produces).
+  const doubled = [...source];
+  for (const base of [0, 13e6]) {
+    for (let k = 0; k < 30; k++) {
+      const pairTs = base + Math.round((k * 20 * 1e6) / 60) + 2000 + (k % 6) * 1000;
+      doubled.push({ ts: pairTs, name: 'Display::FrameDisplayed' });
+    }
+  }
+  const trace = flightTrace(3840, 2160);
+  trace.collect({ value: doubled });
+  const [out, back] = trace.legs(true);
+  assert.deepEqual(out, { direction: 'outbound', fps: 60, p99: 16.667, missed: 0 });
+  assert.deepEqual(back, { direction: 'return', fps: 60, p99: 16.667, missed: 0 });
+
+  // collapseDoubledPresentations keeps exact counts and rejects exact duplicates (dt === 0).
+  const collapsed = collapseDoubledPresentations([0, 3000, 16667, 22000, 33333]);
+  assert.deepEqual(collapsed, { shown: [0, 16667, 33333], paired: 2 });
+  assert.throws(() => collapseDoubledPresentations([0, 16667, 16667]), /duplicate display timestamps/);
+
+  // Real jittered 60 Hz refreshes (23.5 ms + 9.8 ms = 33.3 ms across two vsync slots) are NOT collapsed.
+  const jittered = [0, 23500, 33300, 56800, 66600, 90100, 100000];
+  assert.deepEqual(collapseDoubledPresentations(jittered), { shown: jittered, paired: 0 });
+});
+
+test('true excess presentations (> 10 ms apart, > expected + 2) still fail on 60 Hz display', () => {
+  const list = [];
+  for (const direction of [1, -1]) {
+    const start = direction === 1 ? 0 : 13e6;
+    list.push({ name: 'city.start.' + direction, ts: start }, { name: 'city.end.' + direction, ts: start + 12e6 });
+    const count = direction === 1 ? 726 : 720;
+    for (let i = 0; i < count; i++) {
+      const ts = start + Math.round((i * 12e6) / count);
+      list.push(
+        { ts, name: 'DisplayScheduler::BeginFrame', args: { args: { interval_us: 16667 } } },
+        { ts, name: 'DirectRenderer::DrawFrame ProcessForOverlays', args: { root_damage_rect: '0,0 3840x2160' } },
+        { ts, name: 'Display::FrameDisplayed' },
+      );
+    }
+  }
+  const trace = flightTrace(3840, 2160);
+  trace.collect({ value: list });
+  assert.throws(() => trace.legs(true), /excess presentations on a 60 Hz display/);
+});
+
+test('compareFlights and summarizeProfile evaluate multi-route legs generically', () => {
+  const trace = flightTrace();
+  trace.collect({ value: makeEvents() });
+  const legs = trace.legs(true);
+  const makeRun = () => ({
+    harbour: { centre: [10, 20], gpu: 'Generic GPU', legs: legs.map(l => ({ ...l })) },
+    citadel: { centre: [30, 40], gpu: 'Generic GPU', legs: legs.map(l => ({ ...l })) },
+  });
+  const ref = makeRun(),
+    cand = makeRun();
+  assert.deepEqual(compareFlights(ref, cand, { routes: ['harbour', 'citadel'] }), []);
+  cand.citadel.legs[0].fps = 52;
+  assert.equal(compareFlights(ref, cand, { routes: ['harbour', 'citadel'] }).length, 2);
+
+  const summary = summarizeProfile(
+    {
+      frames: [
+        { atMs: 10, scriptMs: 19, streamMs: 1, calls: 50, triangles: 1000, shadowTris: 200, reflectionTris: 0, installed: 1 },
+        { atMs: 40, scriptMs: 5, streamMs: 0, calls: 50, triangles: 1000, shadowTris: 200, reflectionTris: 0, installed: 0 },
+      ],
+      gpu: [{ atMs: 25, ms: 18 }],
+    },
+    [0, 16, 50],
+  );
+  assert.equal(summary.presentationGaps.count, 1);
+  assert.equal(summary.presentationGaps.overBudgetGpu, 1);
+  assert.equal(summary.installedBlocks, 1);
+});
+
+test('compareSpeedGuardFiles enforces the 55 FPS floor, baseline tolerance, and keep mode', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'speed-guard-test-'));
+  try {
+    const measured = path.join(dir, 'guard.yaml'),
+      baseline = path.join(dir, 'baseline.yaml');
+    const baseData = {
+      when: '2026-12-01T00:00:00Z',
+      commit: 'abc123',
+      frame: { 'harbour, noon': 12.5 },
+      load: { harbour: 2100 },
+      heap: { harbour: 120 },
+      backing: { harbour: 80 },
+      calls: { 'harbour, noon': 180 },
+      tris: { 'harbour, noon': 1200000 },
+    };
+    fs.writeFileSync(measured, stringifyYaml(baseData));
+    assert.equal(compareSpeedGuardFiles({ measuredPath: measured, baselinePath: baseline, mode: 'keep' }).exitCode, 0);
+    assert.equal(compareSpeedGuardFiles({ measuredPath: measured, baselinePath: baseline }).exitCode, 0);
+
+    // Regression over 10% + slack fails
+    fs.writeFileSync(measured, stringifyYaml({ ...baseData, frame: { 'harbour, noon': 15.5 } }));
+    const regressed = compareSpeedGuardFiles({ measuredPath: measured, baselinePath: baseline });
+    assert.equal(regressed.exitCode, 1);
+    assert.equal(regressed.worse, 1);
+
+    // Under 55 FPS (> 18.18 ms) fails even in keep mode
+    fs.writeFileSync(measured, stringifyYaml({ ...baseData, frame: { 'harbour, noon': 19.0 } }));
+    const slow = compareSpeedGuardFiles({ measuredPath: measured, baselinePath: baseline, mode: 'keep' });
+    assert.equal(slow.exitCode, 1);
+    assert.equal(slow.slow, 1);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('parseFramePartsArgs parses routes, cuts, phone mode, and explicit points', () => {
+  const parsed = parseFramePartsArgs(['location/town', 'route', '--whole', '--cut=a|b|c'], {
+    routes: { 'location/town': [100, 200] },
+  });
+  assert.equal(parsed.address, 'location/town');
+  assert.equal(parsed.points.length, 3);
+  assert.equal(parsed.wholeOnly, true);
+  assert.deepEqual(parsed.cuts, [['a', 'b', 'c']]);
+
+  const phone = parseFramePartsArgs(['location/town', 'here', '--phone']);
+  assert.deepEqual(phone.size, [932, 430, 3]);
+  assert.equal(phone.quality, 'medium');
+  assert.deepEqual(phone.points, [[null, null, null, null, null]]);
+});
+
+test('flight profile counts a completed block only after its last upload and installation', () => {
+  const cell = { x: 12, z: 24, rank: 180, bytes: 100 };
+  const pending = { sending: {}, c: cell, lean: true, ticket: {} };
+  const next = { sending: {}, c: cell, lean: false, ticket: {} };
+  const finish = job => {
+    job.sending = null;
+  };
+  const quarter = {
+    update(job, bytes, ready) {
+      this.sendMore(job, bytes);
+      if (ready) finish(job);
+    },
+    batches: { wall: { stepUpload: (_, bytes) => bytes } },
+    sendMore(job, bytes) {
+      return this.batches.wall.stepUpload(job.ticket, bytes);
+    },
+    beyond: () => 0,
+    drop() {},
+    pack() {},
+  };
+  const gl = { getExtension: () => null, bufferData() {}, texSubImage2D() {}, linkProgram() {}, copyBufferSubData() {} };
+  const renderer = {
+    getContext: () => gl,
+    shadowMap: { render() {} },
+    info: { render: { calls: 0, triangles: 0 } },
+    render() {},
+  };
+  const window = { APP: { renderer, quarters: [quarter], frameStats: { script: 0, n: 1 } } };
+  const { installFlightProfile } = require('./flight-profile.cjs');
+  require('node:vm').runInNewContext(`(${installFlightProfile})()`, { window, performance });
+  const profile = window.flightProfile.begin(performance.now());
+  gl.bufferData();
+  gl.copyBufferSubData(1, 2, 0, 4, 2048);
+  gl.copyBufferSubData(1, 2, 4, 64, 32);
+  gl.texSubImage2D();
+  quarter.update(pending, 75, false);
+  window.flightProfile.sample();
+  quarter.update(pending, 25, true);
+  quarter.drop(cell, 1);
+  quarter.update(next, 10, true);
+  window.flightProfile.sample();
+  window.flightProfile.end();
+  assert.deepEqual(
+    Array.from(profile.frames, f => [f.bufferStores, f.gpuCopyBytes, f.textureWrites, f.programLinks]),
+    [
+      [1, 2080, 1, 0],
+      [0, 0, 0, 0],
+    ],
+  );
+  assert.equal(summarizeProfile(profile, []).blockUploadBytes, 110);
+  assert.deepEqual(
+    Array.from(profile.writes, w => [w.frame, w.quarter, w.x, w.z, w.kind, w.lean, w.ticket, w.bytes]),
+    [
+      [0, 0, 12, 24, 'wall', true, 0, 75],
+      [1, 0, 12, 24, 'wall', true, 0, 25],
+      [1, 0, 12, 24, 'wall', false, 1, 10],
+    ],
+  );
+  assert.deepEqual(
+    Array.from(profile.drops, d => [d.frame, d.kinds, d.beyond, d.bytesHeld]),
+    [[1, 1, 0, 100]],
+  );
+  assert.deepEqual(
+    Array.from(profile.frames, f => [f.installed, f.blockUploadBytes]),
+    [
+      [0, 75],
+      [2, 35],
+    ],
+  );
+});
+
+test('held windows measure the presented frames at each stationary control', () => {
+  const trace = flightTrace();
+  const value = [];
+  const offsets = [500, 0, -500];
+  for (const i of offsets.keys()) {
+    const start = i * 5e6;
+    value.push({ ts: start, name: 'city.start.held' + i }, { ts: start + 3e6, name: 'city.end.held' + i });
+    for (let frame = 0; frame < 180; frame++) {
+      const ts = start + Math.round((frame * 1e6) / 60);
+      value.push(
+        { ts, name: 'Display::FrameDisplayed' },
+        { ts, name: 'DirectRenderer::DrawFrame ProcessForOverlays', args: { root_damage_rect: '0,0 3840x2160' } },
+        { ts, name: 'DisplayScheduler::BeginFrame', args: { args: { interval_us: 16667 } } },
+      );
+    }
+  }
+  trace.collect({ value });
+  assert.deepEqual(
+    trace.legs(true, false, offsets).map(window => [window.direction, window.fps]),
+    [
+      ['held 500', 60],
+      ['held 0', 60],
+      ['held -500', 60],
+    ],
+  );
+});

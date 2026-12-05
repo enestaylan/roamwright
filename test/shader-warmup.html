@@ -1,0 +1,90 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Shader warmup</title>
+<script type="importmap">
+  {"imports":{"three":"../node_modules/three/build/three.module.js"}}
+</script>
+<pre id="result">Running</pre>
+<script type="module">
+  import * as THREE from 'three';
+  import {createShaderWarmup} from '../rendering/shader-warmup.js';
+  import {createPipelineWarmup} from '../rendering/warm-pipelines.js';
+  const result = document.querySelector('#result');
+  try {
+    const renderer = new THREE.WebGLRenderer();
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    camera.position.z = 4;
+    const scene = new THREE.Scene();
+    const geometry = new THREE.BoxGeometry();
+    const material = new THREE.MeshStandardMaterial();
+    const box = new THREE.Mesh(geometry, material);
+    box.castShadow = true;
+    scene.add(box, new THREE.Mesh(geometry, material));
+    const directional = new THREE.DirectionalLight();
+    const point = new THREE.PointLight();
+    directional.castShadow = point.castShadow = true;
+    renderer.shadowMap.enabled = true;
+    scene.add(directional, point);
+    const previous = new THREE.WebGLRenderTarget(3, 3);
+    renderer.setRenderTarget(previous);
+    const warm = createShaderWarmup({renderer, camera, scene, postMaterials: () => [[material, null]]});
+    const override = new THREE.MeshDepthMaterial();
+    const instanced = new THREE.InstancedMesh(geometry, material, 1);
+    scene.add(instanced);
+    let scans = 0;
+    const scan = scene.traverseVisible;
+    scene.traverseVisible = function(visit) { scans++; return scan.call(this, visit); };
+    await warm.warmStandIns(scene, () => override, camera, previous, null);
+    scene.traverseVisible = scan;
+    if (scans !== 1 || box.material !== material || instanced.material !== material ||
+        renderer.properties.get(override).programs.size !== 2) throw Error('override pass missed a variant or repeated its light scan');
+    const all = warm.compiled(scene);
+    if (!warm.compilingNow()) throw Error('compile should be pending');
+    await Promise.all([all, warm.compiledInTurn(box), warm.warmShadowPass(scene), warm.warmPostPasses()]);
+    if (renderer.getRenderTarget() !== previous || warm.compilingNow() || box.material !== material)
+      throw Error('temporary render state leaked');
+    const controller = new AbortController(), compile = renderer.compile.bind(renderer);
+    let submitted = 0;
+    renderer.compile = (...args) => { submitted++; return compile(...args); };
+    const partial = warm.compiledInTurn(scene, camera, scene, previous, controller.signal);
+    controller.abort();
+    try { await partial; throw Error('cancelled warmup resolved'); }
+    catch (error) { if (error !== controller.signal.reason) throw error; }
+    renderer.compile = compile;
+    if (submitted !== 1 || renderer.getRenderTarget() !== previous) throw Error('submitted after withdrawal');
+    const abandoned = new THREE.MeshBasicMaterial();
+    const removed = warm.compiled(new THREE.Mesh(geometry, abandoned), camera, scene);
+    abandoned.dispose();
+    await removed;
+    const emptyOnly = new THREE.MeshStandardMaterial();
+    await warm.compiled(new THREE.Mesh(new THREE.BufferGeometry(), emptyOnly), camera, scene);
+    if (renderer.properties.get(emptyOnly).programs?.size) throw Error('empty placeholder geometry compiled a program');
+    emptyOnly.dispose();
+    renderer.render(scene, camera);
+    if (!renderer.info.programs.length || renderer.getContext().getError()) throw Error('render after warmup failed');
+    // Pipeline warmup: fence-paced scene objects and full-screen passes restore target/scissor/layers with zero GL errors.
+    const passMat = new THREE.ShaderMaterial({
+      vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: 'void main(){ gl_FragColor = vec4(0.2, 0.4, 0.6, 1.0); }',
+    });
+    const passRT = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, depthBuffer: false });
+    const passWarm = createShaderWarmup({ renderer, camera, scene, postMaterials: () => [[passMat, passRT]] });
+    await passWarm.warmPostPasses();
+    const pipelines = createPipelineWarmup({ renderer, scene, camera, target: () => previous });
+    const queuedPasses = pipelines.enqueuePasses([[passMat, passRT]]);
+    const queuedObjects = pipelines.enqueue({ cull: false });
+    if (queuedPasses !== 1 || queuedObjects < 2) throw Error(`unexpected pipeline queue counts: ${queuedPasses}, ${queuedObjects}`);
+    for (let i = 0; i < 400 && pipelines.busy; i++) await new Promise(resolve => setTimeout(resolve, 5));
+    if (pipelines.busy) throw Error('pipeline warmup did not drain');
+    if (renderer.getRenderTarget() !== previous || previous.scissorTest || passRT.scissorTest || camera.layers.mask !== 1)
+      throw Error('pipeline warmup leaked renderer or target state');
+    if (renderer.getContext().getError()) throw Error('pipeline warmup raised WebGL error');
+    pipelines.dispose();
+    passWarm.dispose();
+    passRT.dispose();
+    passMat.dispose();
+    warm.dispose();
+    renderer.dispose();
+    result.textContent = 'PASS parallel, serial, shadow, screen and pipeline warmup passes, disposed materials and state restoration';
+  } catch (error) { result.textContent = 'FAIL ' + error.stack; }
+</script>

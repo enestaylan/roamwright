@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Figure motion · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas tabindex="0" aria-label="A soldier and a saddled bay horse on a rolling sunlit paddock"></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/figure-motion.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="11" required />
+          <button type="submit" title="Rebuild paddock with this seed" aria-label="Rebuild paddock with this seed">→</button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Figure motion</h1>
+        <p>Procedural locomotion on uneven ground: walk, run, sit, bow, draw a blade, and mount the saddled horse.</p>
+        <span class="status-pill" id="doing" aria-live="polite">Standing</span>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="What the person does">
+          <select id="study" aria-label="Movement study">
+            <option value="shoulderCarry">Shoulder carry</option>
+            <option value="drag">Drag a body</option>
+            <option value="holdBow">Hold a drawn bow</option>
+            <option value="castOffCloak">Cast off a cloak</option>
+            <option value="kick">Kick from the saddle</option>
+            <option value="beheading">Headless rider</option>
+            <option value="coverEars">Cover ears</option>
+            <option value="handsOnHips">Hands on hips</option>
+            <option value="pullCord">Pull a cord</option>
+            <option value="drink">Drink in the saddle</option>
+            <option value="rideBack">Climb onto a mount</option>
+          </select>
+          <button type="button" id="play-study">Play movement</button>
+          <button type="button" data-do="walk">Walk</button>
+          <button type="button" data-do="run">Run</button>
+          <button type="button" data-do="sit">Sit</button>
+          <button type="button" data-do="stand">Stand</button>
+          <button type="button" data-do="bow">Bow</button>
+          <button type="button" data-do="draw">Draw</button>
+          <button type="button" data-do="sheathe">Sheathe</button>
+          <button type="button" data-do="mount">Mount</button>
+          <button type="button" data-do="dismount">Dismount</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./figure-motion.js"></script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Performance box and pacing test</title>
+    <link rel="icon" href="data:," />
+    <script type="importmap">
+      {"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/","roamwright/":"../"}}
+    </script>
+  </head>
+  <body>
+    <canvas id="world"></canvas>
+    <canvas id="perf-canvas" hidden></canvas>
+    <pre id="perf-text"></pre>
+    <pre id="result">Running…</pre>
+    <script type="module">
+      const output = document.querySelector('#result');
+      try {
+        const { run } = await import('./perf-box-render.js');
+        output.textContent = await run(
+          document.querySelector('#world'),
+          document.querySelector('#perf-canvas'),
+          document.querySelector('#perf-text'),
+        );
+        output.dataset.result = 'pass';
+      } catch (error) {
+        output.textContent = error.stack ?? String(error);
+        output.dataset.result = 'fail';
+        console.error(error);
+      }
+    </script>
+  </body>
+</html>

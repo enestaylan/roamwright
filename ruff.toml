@@ -1,0 +1,20 @@
+line-length = 140
+indent-width = 4
+target-version = "py311"
+extend-exclude = [
+  ".prettier-cache",
+  ".venv",
+  "build",
+  "node_modules",
+]
+
+[lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[lint.isort]
+combine-as-imports = true
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"

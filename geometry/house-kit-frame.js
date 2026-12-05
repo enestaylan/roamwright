@@ -1,0 +1,74 @@
+// The house kit's builders, one per material, and the frame its parts are placed in: kitPush and kitPop move it, facePut
+// places on a wall. Worker-safe: no DOM, no WebGL.
+import { boxFacePlacer, createBuilderFrame } from './builder-frame.js';
+import { GB } from './builder.js';
+import { TRS } from './primitives.js';
+
+/**
+ * The kinds of a house kit, one geometry builder and one material each, in the order every kit's arrays are given.
+ * `trim` is woodwork too small to cast a shadow worth drawing (window frames, shutters, door leaves); `stain` holds the
+ * see-through weathering decals; `rubble`, the unsquared stone of the meanest houses.
+ * @type {ReadonlyArray<string>}
+ */
+export const KIT_KEYS = Object.freeze(['wall', 'stone', 'wood', 'roof', 'glass', 'cloth', 'trim', 'stain', 'rubble']);
+/** A bit for each kind of {@link KIT_KEYS}, in its order: every kind wanted. */
+export const EVERY_KIND = (1 << KIT_KEYS.length) - 1;
+/**
+ * The vertex counts of each kind of a kit, in {@link KIT_KEYS}'s order: where whatever is added next will start.
+ * @param {object} kit - A kit made by a house kit's `kitNew`.
+ * @returns {number[]}
+ */
+export const kitCounts = kit => KIT_KEYS.map(kind => kit[kind].count);
+/**
+ * A placer on one face of a box (the engine's `boxFacePlacer`): `put(builder, shape, colour, along, height, outward, sx, sy, sz, roll, pitch)`.
+ * Faces are numbered +Z, -Z, +X, -X.
+ */
+export const facePut = boxFacePlacer;
+
+// A builder for a kind of the kit that is not wanted (a block built without its small parts): the houses are built as ever,
+// drawing the same numbers from their seeds, so the other kinds come out the same, but nothing put in it is kept.
+class Unkept extends GB {
+  add() {
+    return this;
+  }
+  raw() {}
+  take() {}
+}
+
+/**
+ * The frame a house kit places its parts in, and its fresh kits. Each house kit has one: the frame is shared by every kit it
+ * makes, so parts placed by one builder land where the builder before it moved the frame.
+ * @returns {{
+ *   kitFrame: import('three').Matrix4,
+ *   kitPush: (x: number, y: number, z: number, ry?: number, rz?: number) => void,
+ *   kitPop: () => void,
+ *   kitNew: (lean?: boolean, kinds?: number) => object,
+ *   kitAt: (kit: object, x: number, y: number, z: number, ry: number, streetLit: boolean, fn: Function, random?: () => number) => void,
+ * }} `kitFrame`, the frame's matrix (stable, read by every builder); `kitPush`, moves it by a translation in metres and turns
+ * about y then z in radians, remembering the old one; `kitPop`, puts the old one back; `kitNew(lean, kinds)`, a fresh kit of
+ * builders, one per kind (`lean`: built for the middle distance, where a house that knows how gives its rounded and finer
+ * parts fewer faces; `kinds`: a bit each, {@link EVERY_KIND}'s, the others keep nothing); `kitAt(kit, x, y, z, ry, streetLit, fn, random)`,
+ * calls fn(kit, random) with the frame at (x, y, z) turned by ry, its glass lit by street light at height y when `streetLit`.
+ */
+export function createKitFrame() {
+  const { matrix: kitFrame, push, pop: kitPop } = createBuilderFrame();
+  function kitNew(lean = false, kinds = EVERY_KIND) {
+    const kit = { lean };
+    for (const [i, k] of KIT_KEYS.entries()) {
+      const g = (kit[k] = (kinds >> i) & 1 ? new GB() : new Unkept());
+      g.M = kitFrame;
+      if (k === 'wall' || k === 'stone' || k === 'wood' || k === 'trim' || k === 'rubble') g.tg = [];
+    }
+    return kit;
+  }
+  function kitPush(x, y, z, ry = 0, rz = 0) {
+    push(TRS(x, y, z, 1, 1, 1, ry, 0, rz));
+  }
+  function kitAt(B, x, y, z, ry, streetLit, fn, R) {
+    for (const k of KIT_KEYS) B[k].tv = streetLit ? y : y - 1000;
+    kitPush(x, y, z, ry);
+    fn(B, R);
+    kitPop();
+  }
+  return { kitFrame, kitPush, kitPop, kitNew, kitAt };
+}

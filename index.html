@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roamwright examples</title>
+    <meta
+      name="description"
+      content="Explore procedural Three.js worlds, towns, fortifications, crowds, animals, ships, interiors, effects and sound built with Roamwright."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7f2;
+        --surface: #ffffff;
+        --ink: #16322f;
+        --muted: #46605b;
+        --rule: #cbd5cd;
+        --accent: #136b65;
+        --card-shadow: 0 2px 10px #16322f12;
+        font: 100%/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101b1b;
+          --surface: #172727;
+          --ink: #f3eedf;
+          --muted: #b5c3bc;
+          --rule: #2b4140;
+          --accent: #f3cf7a;
+          --card-shadow: 0 4px 16px #00000045;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 76rem;
+        margin: auto;
+        padding: clamp(1rem, 4vw, 3.25rem);
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.75rem 1.5rem;
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 1rem;
+      }
+      nav .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.5rem;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+      }
+      h1 {
+        font: 500 clamp(2.2rem, 5.5vw, 4.1rem) / 1.08 Georgia, 'Iowan Old Style', serif;
+        letter-spacing: -0.025em;
+        margin: 0.7em 0 0.3em;
+      }
+      .intro {
+        margin: 0 0 2rem;
+        max-width: 60ch;
+        color: var(--muted);
+      }
+      .hero {
+        margin: 0 0 2rem;
+        border: 1px solid var(--rule);
+        border-radius: 0.65rem;
+        overflow: hidden;
+        background: var(--surface);
+        box-shadow: var(--card-shadow);
+      }
+      .hero a {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        text-decoration: none;
+      }
+      .hero img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+      }
+      .hero .copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: clamp(1rem, 2.5vw, 2rem);
+        gap: 0.55rem;
+      }
+      .hero h2 {
+        margin: 0;
+        font: 500 clamp(1.5rem, 2.8vw, 2.25rem) / 1.12 Georgia, serif;
+      }
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .hero .cta {
+        margin-top: 0.3rem;
+        font-weight: 650;
+        color: var(--accent);
+        text-decoration: underline;
+      }
+      .cards {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.15rem;
+      }
+      .cards li {
+        border: 1px solid var(--rule);
+        border-radius: 0.55rem;
+        overflow: hidden;
+        background: var(--surface);
+        box-shadow: var(--card-shadow);
+      }
+      .cards li a {
+        display: block;
+        height: 100%;
+        text-decoration: none;
+      }
+      .cards img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+      }
+      .cards .card-body {
+        padding: 0.7rem 0.85rem 0.85rem;
+      }
+      .cards h3 {
+        margin: 0 0 0.25rem;
+        font-size: 0.98rem;
+        line-height: 1.25;
+        font-weight: 650;
+      }
+      .cards li a:hover h3 {
+        text-decoration: underline;
+      }
+      .cards p {
+        margin: 0;
+        font-size: 0.85rem;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      .built {
+        margin-top: 2.75rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--rule);
+      }
+      .built h2 {
+        margin: 0 0 0.4rem;
+        font: 500 1.35rem / 1.2 Georgia, serif;
+      }
+      .built p {
+        margin: 0;
+        max-width: 62ch;
+        color: var(--muted);
+      }
+      @media (max-width: 66rem) {
+        .cards {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 44rem) {
+        body {
+          padding: 0.9rem 0.75rem 2rem;
+        }
+        .intro {
+          margin-bottom: 1.25rem;
+          font-size: 0.92rem;
+        }
+        .hero {
+          margin-bottom: 1rem;
+        }
+        .hero a {
+          grid-template-columns: 1fr;
+        }
+        .hero .copy {
+          padding: 0.85rem 0.95rem 1rem;
+          gap: 0.35rem;
+        }
+        .hero p {
+          font-size: 0.88rem;
+        }
+        .cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.7rem;
+        }
+        .cards .card-body {
+          padding: 0.55rem 0.65rem 0.7rem;
+        }
+        .cards h3 {
+          font-size: 0.9rem;
+        }
+        .cards p {
+          font-size: 0.78rem;
+          line-height: 1.35;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Project">
+      <strong>Roamwright</strong>
+      <div class="links">
+        <a href="docs/">API reference</a>
+        <a href="https://github.com/enestaylan/roamwright">GitHub repository</a>
+      </div>
+    </nav>
+    <main>
+      <h1>Roamwright examples</h1>
+      <p class="intro">
+        Procedural Three.js worlds, architecture, crowds, creatures, interiors, effects and audio built entirely in code. Drag to orbit,
+        scroll or pinch to zoom.
+      </p>
+
+      <article class="hero">
+        <a href="examples/small-world.html?seed=42">
+          <img
+            src="docs/small-world.jpg"
+            alt="A sunlit coastal valley with a walled harbour town, moored ships, sailing cog, river mouth, grazing pasture and wooded hills"
+          />
+          <div class="copy">
+            <h2>A small world</h2>
+            <p>
+              Built from plain data and Roamwright's public API alone: a coastal valley, river, walled town with houses and street lamps,
+              market crowd, pasture herds, ships and passing daylight.
+            </p>
+            <span class="cta">Open the world →</span>
+          </div>
+        </a>
+      </article>
+
+      <ul class="cards" aria-label="All examples">
+        <li>
+          <a href="examples/towns.html?seed=7">
+            <img src="docs/towns.jpg" alt="A village of gabled cottages along a winding valley road lined with street lamps" />
+            <div class="card-body">
+              <h3>Towns</h3>
+              <p>A village streaming block by block along a valley road, with lamps lit after dark.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/town-fittings.html?seed=42">
+            <img
+              src="docs/town-fittings.jpg"
+              alt="A walled courtyard garden with pavilion, rills and flower beds beside a stone harbour, breakwater mole and distant desert storm wall"
+            />
+            <div class="card-body">
+              <h3>Town fittings</h3>
+              <p>Walled courtyard gardens, harbour works and breakwater moles, street lamps and a storm wall.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/fortification.html?seed=11">
+            <img src="docs/fortification.jpg" alt="A fortified coastal town with battlements, corner towers, inner court and portal" />
+            <div class="card-body">
+              <h3>Fortification</h3>
+              <p>Curtain walls, flanking towers, vaulted gatehouses and an arched citadel in three styles.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/ships.html?seed=42">
+            <img src="docs/ships.jpg" alt="Four wooden vessels moored stern-on to a stone harbour quay with warehouses behind" />
+            <div class="card-body">
+              <h3>Harbour of ships</h3>
+              <p>Every preset of the ship kit moored to a stone quay with vessels tacking offshore.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/viaduct.html?seed=42">
+            <img src="docs/alpine-viaduct.jpg" alt="A red passenger train crossing eight stone arches above an alpine river" />
+            <div class="card-body">
+              <h3>Alpine viaduct</h3>
+              <p>A four-car electric train crossing eight stone arches above a forested river valley.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/crowds.html?seed=17">
+            <img src="docs/crowds.jpg" alt="Instanced townsfolk shopping at market stalls with dogs, camp tents and pasture behind" />
+            <div class="card-body">
+              <h3>Crowds and herds</h3>
+              <p>Instanced townsfolk at a market square, camp patrols, street dogs and grazing cattle.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/animals.html?seed=42">
+            <img
+              src="docs/animal-kit.jpg"
+              alt="Horses, cattle, sheep, a pack camel, dogs and a cat in a fenced green paddock, a dragon standing behind them and another in flight"
+            />
+            <div class="card-body">
+              <h3>Animal kit</h3>
+              <p>Horses, cattle, sheep, a pack camel, dogs, a cat, dragons and a serpent on procedural skeletons.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/figure-motion.html?seed=11">
+            <img src="docs/figure-motion.jpg" alt="A soldier standing beside a saddled bay horse in a fenced meadow paddock" />
+            <div class="card-body">
+              <h3>Figure motion</h3>
+              <p>Locomotion on uneven ground: walk, run, sit, bow, draw a blade and mount a horse.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/rooms.html?seed=42">
+            <img src="docs/rooms.jpg" alt="A warm beamed timber interior with a crackling hearth, bookshelves and paned window" />
+            <div class="card-body">
+              <h3>Rooms</h3>
+              <p>A beamed room and a domed arcaded hall lit from windows, hearth and lamps.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/house-kit.html?seed=42">
+            <img src="docs/house-kit.jpg" alt="A cobbled square of gable, hip, flat, tower, round, domed and courtyard houses" />
+            <div class="card-body">
+              <h3>House kit</h3>
+              <p>Gable, hip, flat, tower, round, dome and courtyard buildings round a square.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/props-and-plants.html?seed=42">
+            <img src="docs/props-and-plants.jpg" alt="A braced timber scaffold with a ladder in a sunlit clearing" />
+            <div class="card-body">
+              <h3>Props and plants</h3>
+              <p>Pavilions, stalls, wagons, wells and a timber scaffold beside trees, shrubs, palms and reeds.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/effects.html?seed=3">
+            <img src="docs/effects.jpg" alt="A dusk camp of glowing fires and braziers lighting tents beneath rising smoke plumes" />
+            <div class="card-body">
+              <h3>Effects by day and night</h3>
+              <p>Firelight and ground pools, smoke shadows, hollow mist and scorching bursts.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/soundscape.html?seed=42">
+            <img
+              src="docs/soundscape.jpg"
+              alt="A lakeside shore transitioning across water, mud, sand, flagstones and meadow with a traveller"
+            />
+            <div class="card-body">
+              <h3>Soundscape</h3>
+              <p>Synthesised spatial audio and stride foley across water, mud, sand, stone and earth.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/land.html?seed=7">
+            <img src="docs/land.jpg" alt="A baked coastal landscape with eroded hills, river ford, quarry, mere and cliff-faced tel" />
+            <div class="card-body">
+              <h3>A baked land</h3>
+              <p>A baked height sheet with erosion, river ford, banked road, quarry and tel.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/island.html?seed=42">
+            <img src="docs/seeded-island.jpg" alt="A wooded rocky island surrounded by turquoise coastal shallows" />
+            <div class="card-body">
+              <h3>Island</h3>
+              <p>A rocky coastline, sandy coves, weathered boulders and coastal pines in shallow water.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/world-map.html?seed=42">
+            <img
+              src="docs/world-map.jpg"
+              alt="A shaded cartographic atlas of two islands with mountain ranges, forests, voyage routes, labels and pins, and a mini-map of the framed land in its corner"
+            />
+            <div class="card-body">
+              <h3>World map and wayfinding</h3>
+              <p>
+                Shaded atlas relief, baked terrain sheets with a mini-map and a layer legend, collision-free labels, signs and a live
+                compass strip.
+              </p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/scenes.html?seed=42">
+            <img
+              src="docs/scenes.jpg"
+              alt="A sunlit stone courtyard with two dueling figures, blade trails, a flying crossbow bolt, an energy beam, a gilded prop, a scene marker, and the fallen of a fight beside a stone monument"
+            />
+            <div class="card-body">
+              <h3>Scenes</h3>
+              <p>Melee duels with blade trails, flying bolts, energy beams, props, scene markers, camera cuts and the fallen of a fight.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/troops.html?seed=42">
+            <img
+              src="docs/troops.jpg"
+              alt="Opposing infantry ranks with carried standards facing mounted lancers, ox-drawn supply wagons and cattle across a sunlit plain"
+            />
+            <div class="card-body">
+              <h3>Troop formations</h3>
+              <p>Staggered infantry lines, carried standards, mounted lancers, ox-drawn wagons, cattle and ballistic volleys.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/set-pieces.html?seed=42&amp;view=pit">
+            <img
+              src="docs/set-pieces.jpg"
+              alt="A terraced quarry pit with a timbered drift, rail track and winding frame in the rock face"
+            />
+            <div class="card-body">
+              <h3>Set pieces</h3>
+              <p>
+                Bedded outcrops, roots, fountains, ice cliffs, grottos and camps. A terraced quarry with loaded ore tubs and spoil tips,
+                timber ploughs, glowing ground cracks, a calm dome, a hanging chain and a quay wall.
+              </p>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <section class="built">
+        <h2>Built with Roamwright</h2>
+        <p>
+          Fly over Darujhistan, Pale, and the Rhivi Plain in <a href="https://enestaylan.com/malazan/">Malazan</a>, an explorable world
+          based on <cite>Malazan Book of the Fallen</cite>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

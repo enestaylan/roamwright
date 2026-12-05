@@ -1,0 +1,151 @@
+// A settlement's far version: its buildings as instanced unit shapes sharing its materials (walls, more walls for houses built
+// otherwise, and roofs; gable ends in plaster of their walls' colour under roofs drawn as `eaves`), each part able to be hidden
+// on its own while a detailed block stands over it (`createQuarterStream`), and a whole-town mesh for the distance.
+import * as THREE from 'three';
+import { GB, geometryView, meshOf } from '../geometry/builder.js';
+import { TRS } from '../geometry/primitives.js';
+import { createInstanceVisibility } from '../geometry/instance-visibility.js';
+
+/** The kinds of a town's parts, each one of the unit shapes. */
+export const TOWN_PARTS = ['box', 'cyl', 'prism', 'eaves', 'gable', 'pyr', 'cone', 'dome'];
+
+/**
+ * The far versions of a world's settlements.
+ * @param {object} o
+ * @param {Object<string, import('three').BufferGeometry>} o.shapes - The world's unit shapes (`createUnitShapes`), one to each
+ * of {@link TOWN_PARTS}: every town draws them, each part through a view of its own.
+ * @param {() => import('three').Material} o.farMaterial - The material of a whole-town mesh for the distance (read when built).
+ * @param {() => import('three').Material} o.gableMaterial - The material of the gable ends (read when built).
+ * @param {object[]} [o.towns] - The list every town is kept in (for a map of their footprints); made here if not given.
+ * @returns {{ Town: Function, towns: object[] }} `Town(wallMaterial, roofMaterial, ...moreWalls)`: its `items` by part kind, as
+ * data a worker can build (`add`, `gableRoof`); `build(parent)` makes its instanced meshes; `buildFar(parent, roofs)` its mesh for
+ * the distance (the arrays `roofs`, or a box over every third wall); `hide(ids, on)` hides the parts `ids` (`[kind, index]`) or
+ * shows them again; `setFar(far)` shows the mesh for the distance in place of its parts. `Town.all` is `towns`.
+ * `release()` removes a town and its rows from that list and lets go what is the town's own; `Town.releaseParent(parent)`
+ * releases those raised under it, directly or within a group of its own.
+ */
+export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) {
+  const _cc = new THREE.Color();
+  // A unit shape without colours, drawn by a material that reads them: one white attribute for every view of the shape, so a
+  // town's views hold no buffer of their own and a released town takes none of the shape's with it.
+  const whites = new Map();
+  const whiteOf = shape => {
+    if (!whites.has(shape))
+      whites.set(shape, new THREE.BufferAttribute(new Uint8Array(shape.attributes.position.count * 3).fill(255), 3, true));
+    return whites.get(shape);
+  };
+  class Town {
+    static all = towns;
+    constructor(wallMat, roofMat, ...moreWalls) {
+      this.wallMats = [wallMat, ...moreWalls];
+      this.roofMat = roofMat;
+      this.items = Object.fromEntries(TOWN_PARTS.map(kind => [kind, []]));
+      this.meshes = [];
+      this.slots = {}; // each part's instanced mesh and its index there, by type: [mesh, index] per part
+      this.isFar = false;
+      towns.push(this);
+    }
+    // A part; `wall` puts a wall (box or cylinder) in another of the town's wall materials: true or 1 the second, 2 the third...
+    add(type, x, y, z, sx, sy, sz, ry, col, rx = 0, rz = 0, wall = 0) {
+      const item = { x, y, z, sx, sy, sz, ry, rx, rz, col };
+      if (wall) item.wall = +wall;
+      this.items[type].push(item);
+      return [type, this.items[type].length - 1];
+    }
+    // A gable roof over walls `span` across and `len` long: its slopes in the roof's colour, overhanging by `over`, and its two
+    // gable ends in the walls' own colour (as a house's are built near); the two parts' ids.
+    gableRoof(x, y, z, span, rise, len, ry, roofCol, wallCol, over, rz = 0) {
+      return [
+        this.add('eaves', x, y, z, span + over, rise, len + over, ry, roofCol, 0, rz),
+        this.add('gable', x, y, z, span, rise - 0.05, len, ry, wallCol, 0, rz),
+      ];
+    }
+    build(parent) {
+      for (const type in this.items) {
+        const list = this.items[type],
+          wall = type === 'box' || type === 'cyl',
+          slots = (this.slots[type] = new Array(list.length));
+        for (let k = 0; k < (wall ? this.wallMats.length : 1); k++) {
+          const material = wall ? this.wallMats[k] : type === 'gable' ? gableMaterial() : this.roofMat;
+          let count = 0;
+          for (let i = 0; i < list.length; i++) if (!wall || (list[i].wall || 0) === k) count++;
+          if (!count) continue;
+          // every town draws the same unit shapes, each part through a view of its own (geometryView)
+          const geo = geometryView(shapes[type]);
+          if (material.vertexColors && !geo.attributes.color) geo.setAttribute('color', whiteOf(shapes[type]));
+          const im = new THREE.InstancedMesh(geo, material, count);
+          let n = 0;
+          for (let i = 0; i < list.length; i++) {
+            const b = list[i];
+            if (wall && (b.wall || 0) !== k) continue;
+            im.setMatrixAt(n, TRS(b.x, b.y, b.z, b.sx, b.sy, b.sz, b.ry, b.rx, b.rz));
+            im.setColorAt(n, _cc.setRGB(b.col[0], b.col[1], b.col[2]));
+            slots[i] = { show: null, id: n++ };
+          }
+          im.castShadow = im.receiveShadow = true;
+          im.matrixAutoUpdate = false;
+          const show = createInstanceVisibility(im);
+          for (let i = 0; i < list.length; i++) if (!wall || (list[i].wall || 0) === k) slots[i].show = show;
+          parent.add(im);
+          this.meshes.push(im);
+        }
+      }
+    }
+    // Only settlements with a whole-town distance switch need this mesh.
+    buildFar(parent, distantRoofs) {
+      if (distantRoofs) this.far = meshOf(distantRoofs, farMaterial(), parent, false);
+      else {
+        const gb = new GB(),
+          boxes = this.items.box;
+        for (let i = 0; i < boxes.length; i += 3) {
+          const b = boxes[i];
+          gb.add(shapes.box, b.col, TRS(b.x, b.y, b.z, b.sx * 1.75, b.sy * 1.15, b.sz * 1.75, b.ry));
+        }
+        this.far = gb.mesh(farMaterial(), parent, false);
+      }
+      this.far.visible = false;
+    }
+    hide(ids, on) {
+      for (const [type, i] of ids) {
+        const slot = this.slots[type][i];
+        slot.show(slot.id, !on);
+      }
+    }
+    setFar(f) {
+      if (f === this.isFar) return;
+      this.isFar = f;
+      for (const m of this.meshes) m.visible = !f;
+      this.far.visible = f;
+    }
+    // Releases the placement rows as well as the meshes: the registry must not keep a left settlement alive. The parts give up
+    // their instance buffers; their geometry is a view of a unit shape's arrays, which every town draws, and stays. The mesh
+    // for the distance is the town's own, and goes.
+    release() {
+      const at = towns.indexOf(this);
+      if (at >= 0) towns.splice(at, 1);
+      for (const mesh of this.meshes) {
+        mesh.removeFromParent();
+        mesh.dispose();
+      }
+      if (this.far) {
+        this.far.removeFromParent();
+        this.far.geometry.dispose();
+      }
+      this.meshes.length = 0;
+      this.slots = {};
+      for (const type in this.items) this.items[type].length = 0;
+    }
+    // Releases every town raised under `parent`, or under a group of its own within it.
+    static releaseParent(parent) {
+      const under = mesh => {
+        for (let node = mesh?.parent; node; node = node.parent) if (node === parent) return true;
+        return false;
+      };
+      for (let i = towns.length - 1; i >= 0; i--) {
+        const town = towns[i];
+        if (town.meshes.some(under) || under(town.far)) town.release();
+      }
+    }
+  }
+  return { Town, towns };
+}

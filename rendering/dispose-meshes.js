@@ -1,0 +1,99 @@
+import { viewSource } from '../geometry/geometry-view.js';
+
+/**
+ * Detach owned roots and release their geometry and instance buffers. Materials are borrowed here.
+ * A shared shape can outlive its instances by listing it in `sharedGeometries`; so does a shape a root's mesh draws through a
+ * view of its arrays (`geometryView`), which lets go only of what it added to them.
+ *
+ * @param {THREE.Object3D[]} roots Roots to detach and dispose.
+ * @param {Set<THREE.BufferGeometry>} [sharedGeometries] Geometry to keep.
+ * @param {Set<THREE.Material>} [sharedMaterials] Materials to keep; omitting this keeps every material.
+ */
+export function disposeMeshRoots(roots, sharedGeometries, sharedMaterials) {
+  const released = new Set(),
+    releasedMaterials = new Set();
+  // The attributes and indices the kept geometries draw: a view of a kept geometry's arrays is another geometry holding the
+  // same attributes, and disposing it would delete their buffers from the card, which nothing could upload again.
+  const keptArrays = new Set();
+  for (const geometry of sharedGeometries ?? []) {
+    if (geometry.index) keptArrays.add(geometry.index);
+    for (const name in geometry.attributes) keptArrays.add(geometry.attributes[name]);
+  }
+  const viewsKeptArrays = geometry =>
+    (!!geometry.index && keptArrays.has(geometry.index)) || Object.values(geometry.attributes).some(attribute => keptArrays.has(attribute));
+  function release(mesh) {
+    const geometry = mesh.geometry;
+    if (sharedMaterials && mesh.material) {
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of materials)
+        if (!sharedMaterials.has(material) && !releasedMaterials.has(material)) {
+          releasedMaterials.add(material);
+          material.dispose();
+        }
+    }
+    if (mesh.isInstancedMesh) mesh.dispose();
+    if (!geometry || released.has(geometry) || sharedGeometries?.has(geometry)) return;
+    released.add(geometry);
+    if (mesh.isPieceBatch) {
+      mesh.free();
+      return;
+    }
+    const source = viewSource(geometry);
+    if (!source) {
+      if (!viewsKeptArrays(geometry)) geometry.dispose();
+      return;
+    }
+    // A view holds another geometry's arrays under an identity of its own (geometryView), and that geometry may be drawn
+    // nowhere itself (a kit's shape): the arrays stay on the card for it and for every view still drawn, and the view lets go
+    // of the rest, which is its own.
+    for (const name in geometry.attributes) {
+      const attribute = geometry.attributes[name];
+      if (keptArrays.has(attribute) || Object.values(source.attributes).includes(attribute)) geometry.deleteAttribute(name);
+    }
+    geometry.setIndex(null);
+    geometry.dispose();
+  }
+  for (let childIndex = roots.length - 1; childIndex >= 0; childIndex--) {
+    const root = roots[childIndex];
+    root.removeFromParent();
+    root.traverse(release);
+  }
+}
+
+/** What the rest of `scene` draws: for `sharedGeometries` and `sharedMaterials` once the roots to let go have left it. */
+function stillDrawn(scene) {
+  const geometries = new Set(),
+    materials = new Set();
+  scene.traverse(object => {
+    if (object.geometry) geometries.add(object.geometry);
+    if (object.material) {
+      for (const material of Array.isArray(object.material) ? object.material : [object.material]) materials.add(material);
+    }
+  });
+  return { geometries, materials };
+}
+
+/**
+ * Dispose resources private to `roots`, preserving geometry and materials still referenced by the rest of `scene`.
+ * Textures are shared separately and are not disposed. Use this for a space whose other instances may remain in one scene.
+ *
+ * @param {THREE.Object3D[]} roots Roots to detach and dispose.
+ * @param {THREE.Scene} scene Scene to scan for surviving references after the roots are detached.
+ */
+export function disposeUniqueMeshRoots(roots, scene) {
+  const own = [...roots];
+  for (const root of own) root.removeFromParent();
+  const { geometries, materials } = stillDrawn(scene);
+  disposeMeshRoots(own, geometries, materials);
+}
+
+/**
+ * The geometry the rest of `scene` still draws, to keep while roots whose materials are borrowed are disposed: the caller
+ * takes its roots out of the scene first.
+ *
+ * @param {THREE.Object3D} scene Scene to scan.
+ * @returns {Set<THREE.BufferGeometry>} Geometry no root may take with it.
+ */
+export function drawnGeometry(scene) {
+  return stillDrawn(scene).geometries;
+}

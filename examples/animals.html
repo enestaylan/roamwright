@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Animal kit · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas tabindex="0" aria-label="A fenced sunlit paddock with horses, cattle, sheep, a pack camel, dogs and a cat"></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/animals.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="42" required />
+          <button type="submit" title="Rebuild animals with this seed" aria-label="Rebuild animals with this seed">→</button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Animal kit</h1>
+        <p>
+          Horses, cattle, sheep, a pack camel, dogs and a cat — rigged and animated on Roamwright's procedural quadruped skeletons — and two
+          dragons on its skinned dragon kit (one circling the paddock, one standing behind the herd), with a serpent whose body is one
+          skinned swept tube.
+        </p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="paddock" aria-pressed="true">Paddock</button>
+          <button type="button" data-view="horses" aria-pressed="false">Horses</button>
+          <button type="button" data-view="pasture" aria-pressed="false">Cattle &amp; camel</button>
+          <button type="button" data-view="canines" aria-pressed="false">Hounds &amp; cat</button>
+          <button type="button" data-view="dragon" aria-pressed="false">Dragon</button>
+          <button type="button" data-view="serpent" aria-pressed="false">Serpent</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./animals.js"></script>
+  </body>
+</html>

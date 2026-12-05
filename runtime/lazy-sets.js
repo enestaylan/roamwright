@@ -1,0 +1,198 @@
+import { mulberry32 } from '../math/random.js';
+import { nextFrame } from './frame-yield.js';
+
+/**
+ * A breather for one long piece of building: `await breathe()` between its parts gives a frame back to the page whenever more
+ * than `budgetMs` of building has run since the last, so what is built while a world is being drawn is built over several
+ * frames, never in one long one. While `behindBar()` is true (nothing is drawn yet: a loading bar stands) it gives nothing
+ * back, so loading is no longer for it.
+ *
+ * @param {object} [options]
+ * @param {number} [options.budgetMs=6] Milliseconds of building between two frames.
+ * @param {() => boolean} [options.behindBar] Whether no world is drawn yet.
+ * @param {() => Promise<void>} [options.yieldFrame] Waits for the next frame.
+ * @param {() => number} [options.clock] Milliseconds.
+ * @returns {() => Promise<void>}
+ */
+export function createBreather({ budgetMs = 6, behindBar = () => false, yieldFrame = nextFrame, clock = () => performance.now() } = {}) {
+  let since = clock();
+  return async () => {
+    if (behindBar() || clock() - since < budgetMs) return;
+    await yieldFrame();
+    since = clock();
+  };
+}
+
+/**
+ * Sets that are declared when a land is built and raised only when first needed: what a staged scene needs standing at its
+ * place (a camp, a ruin, a tower), or anything else too dear to build for a visitor who never goes there. A set is declared with
+ * its place and reach and a `load()` that fetches its builder; it is raised the first time someone asks for it (`raise`) or
+ * comes within its reach (`raiseNearest`, one at a time, nearest first: two builders in the same frames would each take their
+ * share of it). The sets it `needs` are raised before it, their builders fetched beside its own.
+ *
+ * @param {object} options
+ * @param {(id: string, builder: any) => Promise<void>} options.build Builds a fetched set where it stands and resolves when it
+ *   does; `builder` is what the set's `load()` resolved to.
+ * @param {(id: string) => void} [options.unfetched] Told when a set's builder, or a needed set's, could not be fetched (and the
+ *   asker was not another set): the set is asked for again the next time someone raises it.
+ * @returns {{ declare: Function, fetch: (id: string) => void, raise: (id: string, quiet?: boolean) => Promise<boolean>,
+ *   raiseWithin: (x: number, z: number) => Promise<boolean[]>, raiseNearest: (x: number, z: number) => void,
+ *   stands: (id: string) => boolean, declared: () => { id: string, x: number, z: number, range: number }[] }}
+ *   `declare(id, { x, z, range, load, needs })`; `fetch` starts a set's fetch (and its needs') without raising it, so that a
+ *   fetch and a fade overlap; `raise` resolves true once the set stands (at once if it stood already or was never declared), false
+ *   if it could not be fetched, and rejects if its builder failed; `raiseWithin` raises every set whose reach holds (x, z);
+ *   `stands(id)`: it stands, or is no set here; `declared()`: those not yet raised.
+ */
+export function createLazySets({ build, unfetched: tellUnfetched = () => {} }) {
+  const sets = new Map(), // id -> { x, z, range, load, needs, part }; a set leaves the map when it is raised
+    rising = new Map(), // id -> the promise of a set being raised, until it stands
+    unfetched = new Map(); // id -> a set whose builder could not be fetched: raised again only when someone asks
+
+  function declare(id, { x, z, range, load, needs = [] }) {
+    sets.set(id, { x, z, range, load, needs, part: null });
+  }
+  function fetch(id) {
+    const set = sets.get(id) ?? unfetched.get(id);
+    if (!set) return;
+    for (const need of set.needs) fetch(need);
+    if (!set.part) (set.part = set.load()).catch(() => {}); // a failure is raise's to tell
+  }
+  function raise(id, quiet = false) {
+    const set = sets.get(id) ?? unfetched.get(id);
+    if (set && !rising.has(id)) {
+      fetch(id);
+      unfetched.delete(id);
+      const notFetched = () => {
+        set.part = null; // asked again the next time
+        unfetched.set(id, set);
+        if (!quiet) tellUnfetched(id);
+        return false;
+      };
+      const raised = Promise.all(set.needs.map(need => raise(need, true))).then(stood =>
+        stood.every(Boolean) ? set.part.then(builder => build(id, builder).then(() => true), notFetched) : notFetched(),
+      );
+      rising.set(id, raised);
+      raised.then(
+        () => {
+          sets.delete(id); // a second asker waits for the same build until it stands
+          rising.delete(id);
+        },
+        () => {}, // a builder that fails is the caller's to report
+      );
+    }
+    return rising.get(id) ?? Promise.resolve(true);
+  }
+  const stands = id => !sets.has(id) && !rising.has(id) && !unfetched.has(id);
+  function raiseWithin(x, z) {
+    const due = [...sets].filter(([, set]) => Math.hypot(set.x - x, set.z - z) < set.range).map(([id]) => id);
+    return Promise.all(due.map(id => raise(id)));
+  }
+  function raiseNearest(x, z) {
+    if (rising.size) return;
+    let near = null,
+      least = Infinity;
+    for (const [id, set] of sets) {
+      const d = Math.hypot(set.x - x, set.z - z);
+      if (d < set.range && d < least) {
+        least = d;
+        near = id;
+      }
+    }
+    if (near) raise(near);
+  }
+  const declared = () => [...sets].map(([id, { x, z, range }]) => ({ id, x, z, range }));
+
+  return { declare, fetch, raise, raiseWithin, raiseNearest, stands, declared };
+}
+
+/**
+ * Creates a local-frame set builder helper anchored at `origin` in `space`: binds a seeded PRNG,
+ * kit and optional rock geometry builders, a local ground sampler `Y(x, z)`, collider recording via
+ * `block`, kit placement via `build`, and a `finish(group, enter)` finaliser that meshes static
+ * geometry and registers colliders. Worker-safe.
+ *
+ * @param {object} options
+ * @param {{ ground: (x: number, z: number) => number, group?: object }} options.space - Host space providing `ground(x, z)` and default `group`.
+ * @param {{ x: number, z: number }} options.origin - Local frame world origin in metres.
+ * @param {number} [options.seed=0] - Per-set seed offset added to `baseSeed`.
+ * @param {number} [options.baseSeed=0] - World seed offset added before seeding `mulberry32`.
+ * @param {() => number} [options.random] - Optional pre-seeded PRNG (defaults to `mulberry32(baseSeed + seed)`).
+ * @param {() => object} [options.createKit] - Factory for the set's kit builders.
+ * @param {(() => { ox?: number, oz?: number, p?: ArrayLike<number> }) | null} [options.createRock=null] - Optional factory for the set's rock geometry builder; receives `ox` and `oz` origin offsets.
+ * @param {(kit: object, x: number, y: number, z: number, yaw: number, plain: boolean, parts: Function, rng: () => number) => void} [options.placeKit] - Places `parts` into `kit` at `(x, y, z)`.
+ * @param {(kit: object, group: object) => void} [options.meshKit] - Meshes `kit` into `group` on `finish`.
+ * @param {(rock: object, group: object) => void} [options.meshRock] - Meshes `rock` into `group` on `finish` when `rock.p.length > 0`.
+ * @param {(space: object, solids: object[]) => void} [options.addSolids] - Registers collected colliders on `finish` when `enter` is true.
+ * @returns {{
+ *   O: { x: number, z: number },
+ *   B: object,
+ *   rock: object | null,
+ *   rng: () => number,
+ *   Y: (x: number, z: number) => number,
+ *   block: (s: object) => number,
+ *   build: (parts: Function) => void,
+ *   solid: object[],
+ *   finish: (group?: object, enter?: boolean) => void,
+ * }}
+ */
+export function createSetFrame({
+  space,
+  origin,
+  seed = 0,
+  baseSeed = 0,
+  random,
+  createKit = () => ({}),
+  createRock = null,
+  placeKit = (kit, _x, _y, _z, _yaw, _plain, parts, rng) => parts(kit, rng),
+  meshKit = () => {},
+  meshRock = () => {},
+  addSolids = () => {},
+}) {
+  const B = createKit();
+  const rock = createRock ? createRock() : null;
+  const rng = random ?? mulberry32(baseSeed + seed);
+  const solid = [];
+  if (rock) {
+    rock.ox = origin.x;
+    rock.oz = origin.z;
+  }
+  return {
+    O: origin,
+    B,
+    rock,
+    rng,
+    Y: (x, z) => space.ground(origin.x + x, origin.z + z),
+    block: s => solid.push({ ...s, x: origin.x + s.x, z: origin.z + s.z }),
+    build: parts => placeKit(B, origin.x, 0, origin.z, 0, false, parts, rng),
+    solid,
+    finish(group = space.group, enter = true) {
+      meshKit(B, group);
+      if (rock?.p?.length) meshRock(rock, group);
+      if (enter) addSolids(space, solid);
+    },
+  };
+}
+
+/**
+ * Create a lightweight local-coordinate spot frame anchored at `origin + offset`: returns the world
+ * origin `{ x0, z0 }`, a local ground sampler `Y(x, z)`, and a `make()` factory that allocates a
+ * geometry builder shifted to `(x0, z0)`. Worker-safe.
+ *
+ * @param {object} options
+ * @param {(x: number, z: number) => number} options.ground - World ground elevation sampler `(x, z) => y` in metres.
+ * @param {{ x: number, z: number }} options.origin - Reference place world origin `{ x, z }` in metres.
+ * @param {[number, number]} [options.offset=[0, 0]] - Local east/south offset `[dx, dz]` from `origin` in metres.
+ * @param {() => { ox: number, oz: number }} [options.createBuilder] - Builder factory called by `make()`.
+ * @returns {{ x0: number, z0: number, make: () => { ox: number, oz: number }, Y: (x: number, z: number) => number }}
+ */
+export function createSpotFrame({ ground, origin, offset = [0, 0], createBuilder = () => ({ ox: 0, oz: 0 }) }) {
+  const x0 = origin.x + offset[0];
+  const z0 = origin.z + offset[1];
+  const make = () => {
+    const b = createBuilder();
+    b.ox = x0;
+    b.oz = z0;
+    return b;
+  };
+  return { x0, z0, make, Y: (x, z) => ground(x0 + x, z0 + z) };
+}

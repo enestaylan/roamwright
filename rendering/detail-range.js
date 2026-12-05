@@ -1,0 +1,51 @@
+/** Perspective magnification relative to a reference vertical FOV in degrees. Compute once per view. */
+export function detailLens(camera, referenceFov = camera.fov) {
+  if (camera.fov === referenceFov) return camera.zoom;
+  return (camera.zoom * Math.tan((referenceFov * Math.PI) / 360)) / Math.tan((camera.fov * Math.PI) / 360);
+}
+
+/**
+ * Choose near detail using squared world distance and [enter, leave] distances at unit magnification.
+ * Pass the last boolean result for this object, or undefined on first sight to use the midpoint.
+ * Magnification can include object scale when the edges describe a unit-sized model.
+ */
+export function withinDetailRange(distanceSquared, wasNear, magnification, edges) {
+  const edge = wasNear === undefined ? (edges[0] + edges[1]) / 2 : edges[wasNear ? 1 : 0];
+  const range = edge * magnification;
+  return distanceSquared < range * range;
+}
+
+/**
+ * A level of detail chosen with hysteresis: 3 near, 2 medium, 1 light, 0 past them. `near`, `medium` and `light` are each level's
+ * outer edge in metres at a lens of 1, as [for one outside it, for one already inside it]: an edge lies a little further out for
+ * one inside, so that nobody standing on it changes every frame. `d2` is the distance squared, `previous` the level last frame,
+ * `lens` how much nearer the lens brings things, and optional `nearLensCap` / `mediumLensCap` cap telephoto promotion of fine
+ * close-up tiers while keeping tier 1 (`light`) out to the full telephoto range.
+ */
+export function detailLevel(d2, previous, lens, near, medium, light, nearLensCap = Infinity, mediumLensCap = Infinity) {
+  if (withinDetailRange(d2, previous === 3, Math.min(lens, nearLensCap), near)) return 3;
+  if (withinDetailRange(d2, previous >= 2, Math.min(lens, mediumLensCap), medium)) return 2;
+  return withinDetailRange(d2, previous >= 1, lens, light) ? 1 : 0;
+}
+
+/**
+ * Shows each near-detail group entry within its `range` of `eye` (and not nearer than optional `from`), lazily invoking
+ * `entry.raise()` the first time an unbuilt entry enters range, and toggling optional `entry.far` inversely.
+ * Uses 3D distance when `entry.y` is defined and 2D horizontal distance otherwise. Zero per-frame allocations.
+ *
+ * @param {Array<{ x: number, z: number, range: number, y?: number, from?: number, group?: { visible: boolean } | null, far?: { visible: boolean } | null, raise?: (() => { visible: boolean }) | null }>} groups
+ * @param {{ x: number, y: number, z: number }} eye Camera or viewer position in metres.
+ */
+export function updateNearGroups(groups, eye) {
+  const ex = eye.x,
+    ey = eye.y,
+    ez = eye.z;
+  for (let i = 0; i < groups.length; i++) {
+    const entry = groups[i],
+      d = Math.hypot(ex - entry.x, ez - entry.z, entry.y === undefined ? 0 : ey - entry.y),
+      shown = d < entry.range && !(d < entry.from);
+    if (shown && entry.raise) [entry.group, entry.raise] = [entry.raise(), null];
+    if (entry.group) entry.group.visible = shown;
+    if (entry.far) entry.far.visible = !shown;
+  }
+}

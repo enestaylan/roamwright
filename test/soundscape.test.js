@@ -1,0 +1,410 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createScriptFoley } from '../runtime/foley-script.js';
+import { createStrideFoley } from '../runtime/foley-strides.js';
+import { SOUND_BEDS, createSoundscape } from '../runtime/soundscape.js';
+import { placeListenerAt } from '../runtime/spatial-audio.js';
+
+// A stand-in for the Web Audio API that keeps every node made, what it is connected to, and every value set or scheduled.
+function param(value) {
+  return {
+    value,
+    events: [],
+    setValueAtTime(v, t) {
+      this.events.push(['set', v, t]);
+    },
+    exponentialRampToValueAtTime(v, t) {
+      this.events.push(['exp', v, t]);
+    },
+    setTargetAtTime(v, t, k) {
+      this.events.push(['target', v, t, k]);
+    },
+  };
+}
+function fakeHost({ state = 'running' } = {}) {
+  const made = [],
+    listeners = [];
+  class FakeContext {
+    constructor() {
+      this.state = state;
+      this.currentTime = 2;
+      this.sampleRate = 1000;
+      this.destination = { kind: 'destination' };
+      this.listener = {};
+      for (const p of ['positionX', 'positionY', 'positionZ', 'forwardX', 'forwardY', 'forwardZ', 'upX', 'upY', 'upZ'])
+        this.listener[p] = param(0);
+      this.resumed = 0;
+    }
+    resume() {
+      this.resumed++;
+      return Promise.resolve();
+    }
+    node(kind, params) {
+      const n = { kind, outs: [], starts: [], stops: [] };
+      for (const p of params) n[p] = param(0);
+      n.connect = dest => (n.outs.push(dest), dest);
+      n.start = (...args) => n.starts.push(args);
+      n.stop = (...args) => n.stops.push(args);
+      made.push(n);
+      return n;
+    }
+    createGain() {
+      return this.node('gain', ['gain']);
+    }
+    createBiquadFilter() {
+      return this.node('filter', ['frequency', 'Q']);
+    }
+    createOscillator() {
+      return this.node('oscillator', ['frequency']);
+    }
+    createBufferSource() {
+      return this.node('source', ['playbackRate']);
+    }
+    createPanner() {
+      return this.node('panner', ['positionX', 'positionY', 'positionZ']);
+    }
+    createBuffer(channels, length, sampleRate) {
+      const data = new Float32Array(length);
+      return { length, sampleRate, getChannelData: () => data };
+    }
+  }
+  return { AudioContext: FakeContext, made, listeners, addEventListener: (type, fn, options) => listeners.push([type, options]) };
+}
+
+function sounding(options = {}) {
+  const host = fakeHost(options);
+  const sound = createSoundscape({ host, random: () => 0.5, ...options });
+  sound.mute(false);
+  return { host, sound };
+}
+
+test('a soundscape makes nothing until it is unmuted, then its context, master and beds', () => {
+  const host = fakeHost({ state: 'suspended' });
+  const sound = createSoundscape({ host });
+  sound.init();
+  sound.thud(1);
+  sound.placed(0, 0, 0, () => sound.footstep('stone'));
+  sound.update(0.1);
+  assert.equal(sound.ctx, null);
+  assert.equal(host.made.length, 0);
+
+  sound.mute(false);
+  assert.ok(sound.ctx);
+  assert.equal(sound.ctx.resumed, 1);
+  assert.deepEqual(
+    host.listeners.map(([type]) => type),
+    ['pointerdown', 'keydown'],
+  );
+  assert.deepEqual(
+    Object.keys(sound.beds),
+    SOUND_BEDS.map(b => b.name),
+  );
+  assert.equal(sound.master.gain.value, 0.7);
+  assert.equal(sound.beds.battle.filter.frequency.value, 320);
+  assert.equal(sound.ready(), false, 'a suspended context does not sound');
+  sound.ctx.state = 'running';
+  assert.equal(sound.ready(), true);
+
+  sound.mute(true);
+  assert.deepEqual(sound.master.gain.events.at(-1), ['target', 0, 2, 0.05]);
+  assert.equal(sound.ready(), false);
+});
+
+test('a soundscape without Web Audio stays silent', () => {
+  const sound = createSoundscape({ host: {} });
+  sound.mute(false);
+  assert.equal(sound.ctx, null);
+  assert.equal(sound.ready(), false);
+  sound.clash(true, true);
+});
+
+test('every voice builds envelopes that start and end silent and reach the output', () => {
+  const { host, sound } = sounding();
+  const voices = [
+    () => sound.tone(440, 0, 1, 0.1),
+    () => sound.chirp(800, 400, 0, 0.2, 0.05),
+    () => sound.crack(0.1),
+    () => sound.swish(),
+    () => sound.thud(0.3),
+    () => sound.boom(0.5),
+    () =>
+      sound.drone(
+        1,
+        { type: 'sawtooth', frequency: 120, glide: 0.8, cutoff: 600, gain: 0.05, attack: 0.2 },
+        { frequency: 600, q: 1, gain: 0.05, attack: 0.2 },
+      ),
+    ...['earth', 'sand', 'stone', 'wood'].map(surface => () => sound.footstep(surface, 1)),
+    () => sound.splash(2),
+    () => sound.clash(false, true),
+    () => sound.clash(true, false),
+    () => sound.drawBlade(true),
+    () => sound.sheatheBlade(false),
+    () => sound.bowLoose(false),
+    () => sound.bowLoose(true),
+    () => sound.rustle(true),
+    () => sound.gull(1),
+    () => sound.song(1),
+    () => sound.caw(1),
+    () => sound.hammer(1),
+    () => sound.creak(1),
+    () => sound.crickets(1),
+    () => sound.timberCreak(1),
+  ];
+  for (const play of voices) {
+    const before = host.made.length;
+    play();
+    const made = host.made.slice(before);
+    assert.ok(made.length > 0, play.toString());
+    for (const n of made) {
+      if (n.kind === 'gain') {
+        assert.ok(n.outs.includes(sound.master), 'each envelope is heard: ' + play);
+        const ramps = n.gain.events.filter(e => e[0] === 'exp');
+        assert.ok(ramps.length >= 1);
+        assert.ok(ramps.at(-1)[1] <= 0.0001, 'and ends silent: ' + play);
+        assert.ok(
+          ramps.every(e => e[1] > 0),
+          'exponential ramps never reach 0',
+        );
+      }
+      if (n.kind === 'oscillator' || n.kind === 'source') {
+        assert.equal(n.starts.length, 1);
+        assert.ok(n.stops.length === 1 || n.kind === 'source', 'every oscillator stops');
+      }
+    }
+  }
+});
+
+test('a placed sound is heard through a panner at its place, and not at all past its reach', () => {
+  const at = { x: 0, y: 0, z: 0 };
+  const { host, sound } = sounding({ listenerAt: () => at });
+  sound.placed(200, 0, 0, () => sound.thud(1));
+  assert.equal(host.made.length - SOUND_BEDS.length * 3 - 1, 0, 'nothing past the default 160 m');
+  sound.placed(30, 1, -4, () => sound.thud(1), 40);
+  const panner = host.made.find(n => n.kind === 'panner');
+  assert.deepEqual([panner.positionX.value, panner.positionY.value, panner.positionZ.value], [30, 1, -4]);
+  assert.equal(panner.refDistance, 10);
+  assert.ok(panner.outs.includes(sound.master));
+  assert.ok(host.made.at(-1).outs.includes(panner), "the voice's gain goes to the panner");
+  assert.throws(() =>
+    sound.placed(1, 0, 1, () => {
+      throw new Error('a voice failed');
+    }),
+  );
+  assert.equal(sound.out(), sound.master, 'a failing voice still leaves sounds going to the master');
+});
+
+test('around places a sound between its distances, over the ground there', () => {
+  const draws = [0, 0, 0.3, 0.6, 0.99, 0.99];
+  let i = 0;
+  const { sound } = sounding({ listenerAt: () => ({ x: 10, y: 5, z: -10 }), groundAt: x => x * 0.1, random: () => draws[i++ % 6] });
+  const placed = [];
+  sound.placed = (x, y, z) => placed.push([x, y, z]);
+  i = 0;
+  for (let k = 0; k < 3; k++) sound.around(5, 20, 2, () => {});
+  assert.equal(placed.length, 3);
+  for (const [x, y, z] of placed) {
+    const d = Math.hypot(x - 10, z + 10);
+    assert.ok(d >= 5 && d <= 20, String(d));
+    assert.ok(Math.abs(y - (x * 0.1 + 2)) < 1e-9);
+  }
+});
+
+test('the walker hears a footfall every stride, the first soon after setting off', () => {
+  let speed = 0,
+    falls = 0;
+  const { sound } = sounding({ walkingSpeed: () => speed, onFootfall: () => falls++ });
+  sound.update(0.1);
+  speed = 1.5;
+  for (let i = 0; i < 60; i++) sound.update(1 / 60); // 1.5 m: 0.9 m to the first footfall, 1.5 m to the next
+  assert.equal(falls, 1);
+  for (let i = 0; i < 60; i++) sound.update(1 / 60);
+  assert.equal(falls, 2);
+  speed = 0.5; // standing
+  sound.update(0.1);
+  assert.ok(Math.abs(sound.stepGone - 0.9) < 1e-12, 'the next first footfall is 0.6 of a stride off');
+});
+
+test('the place sounds every tick, and the ears follow the listener', () => {
+  const ticks = [];
+  const matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 4, 5, 6, 1];
+  const { sound } = sounding({ onTick: (s, now) => ticks.push(now), listenerMatrix: () => matrix });
+  for (let i = 0; i < 10; i++) sound.update(0.1);
+  assert.equal(ticks.length, 4, 'at the first frame, then at the frame that ends each quarter second');
+  assert.deepEqual([sound.ctx.listener.positionX.value, sound.ctx.listener.forwardZ.value], [4, -1]);
+  sound.bedTo('rain', 0.3, 0.8);
+  assert.deepEqual(sound.beds.rain.gain.gain.events.at(-1), ['target', 0.3, 2, 0.8]);
+  sound.bedFilterTo('wind', 500, 1.5, 7);
+  assert.deepEqual(sound.beds.wind.filter.frequency.events.at(-1), ['target', 500, 7, 1.5]);
+});
+
+test('the listener looks down its matrix’s −z with its +y up', () => {
+  const L = {};
+  for (const p of ['positionX', 'positionY', 'positionZ', 'forwardX', 'forwardY', 'forwardZ', 'upX', 'upY', 'upZ']) L[p] = { value: 0 };
+  // turned a quarter round y: its −z looks down world −x
+  placeListenerAt(L, [0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 2, 3, 1]);
+  assert.deepEqual(
+    ['positionX', 'positionY', 'positionZ', 'forwardX', 'forwardY', 'forwardZ', 'upX', 'upY', 'upZ'].map(p => L[p].value),
+    [1, 2, 3, -1, -0, -0, 0, 1, 0],
+  );
+});
+
+// A ground of strips along x: water under x < 0, mud to 2, sand to 4, stone to 6, earth past it.
+function stripSurface() {
+  const s = { kind: 'earth', audioKind: 'earth', waterY: -Infinity };
+  return (x, _y, _z) => {
+    s.kind = x < 0 ? 'water' : x < 2 ? 'mud' : x < 4 ? 'sand' : x < 6 ? 'stone' : 'earth';
+    s.audioKind = s.kind === 'sand' || s.kind === 'stone' ? s.kind : 'earth';
+    s.waterY = x < 0 ? 0.4 : -Infinity;
+    return s;
+  };
+}
+function foleyRig(extra = {}) {
+  const { sound } = sounding();
+  const heard = [],
+    bursts = [],
+    prints = [],
+    worn = [];
+  sound.placed = (x, y, z, play) => heard.push([x, y, z, play.toString()]);
+  const foley = createStrideFoley({
+    sound,
+    surfaceAt: stripSurface(),
+    groundAt: () => 0,
+    listenerAt: () => ({ x: 0, z: 0 }),
+    burst: (kind, ...rest) => bursts.push([kind, ...rest]),
+    print: (kind, ...rest) => prints.push([kind, ...rest]),
+    wear: (w, dust, sweat) => worn.push([w.name, dust, sweat]),
+    random: () => 0.5,
+    ...extra,
+  });
+  return { sound, foley, heard, bursts, prints, worn };
+}
+
+test('a walker raises the dust and prints of the ground under each stride, and is heard', () => {
+  const { foley, heard, bursts, prints } = foleyRig();
+  const walker = { name: 'walker', x: 2.2, y: 0, z: 0, yaw: Math.PI / 2 }; // walking along +x
+  foley.begin();
+  foley.follow(walker);
+  for (let i = 0; i < 60; i++) {
+    walker.x += 1.4 / 30;
+    foley.update(1 / 30);
+  }
+  const strides = Math.floor((2.8 - 0.41) / 0.82) + 1; // 2.8 m walked, the first fall half a stride in
+  assert.equal(prints.length >= strides - 1, true);
+  assert.ok(
+    bursts.every(([kind]) => kind === 'dust'),
+    'sand raises dust; stone and earth at a walk do not',
+  );
+  assert.ok(prints.every(([kind, , , , , , wet]) => kind === 'boot' && wet === false));
+  assert.equal(heard.length, prints.length + 1, 'every footfall is heard, on stone too');
+  assert.ok(heard.some(([, , , play]) => play.includes('footstep')));
+});
+
+test('hooves strike in four beats, splash in water and are not followed while the walker does not track', () => {
+  let tracking = true;
+  const { foley, bursts, heard } = foleyRig({ gait: () => 'hooves', tracks: () => tracking });
+  const horse = { name: 'horse', x: -4, y: 0, z: 0, yaw: Math.PI / 2 };
+  foley.begin();
+  foley.follow(horse);
+  for (let i = 0; i < 30; i++) {
+    horse.x += 6 / 30;
+    foley.update(1 / 30);
+  }
+  assert.ok(bursts.some(([kind]) => kind === 'spray'));
+  assert.ok(heard.some(([, , , play]) => play.includes('splash')));
+  const seen = bursts.length;
+  tracking = false;
+  for (let i = 0; i < 30; i++) {
+    horse.x += 6 / 30;
+    foley.update(1 / 30);
+  }
+  assert.equal(bursts.length, seen);
+});
+
+test('a large cast is capped in what one frame shows and plays', () => {
+  const { foley, bursts, heard } = foleyRig();
+  const cast = Array.from({ length: 20 }, (_, i) => ({ name: 'w' + i, x: 3, y: 0, z: i * 0.1, yaw: Math.PI / 2 }));
+  foley.begin();
+  for (const w of cast) foley.follow(w);
+  for (const w of cast) w.x += 0.5;
+  foley.update(0.3);
+  assert.equal(bursts.length, 6);
+  assert.equal(heard.length, 2);
+});
+
+test('a scuff and a fall answer by the ground; boards take no scuff', () => {
+  const { foley, bursts, prints } = foleyRig();
+  foley.scuff(-1, 0, 0, 1);
+  foley.scuff(1, 0, 0, 0.5);
+  foley.bodyFall(3, 0, 0);
+  assert.deepEqual(
+    bursts.map(([k]) => k),
+    ['spray', 'mud', 'dust'],
+  );
+  assert.equal(prints.length, 1);
+  const boards = foleyRig({ surfaceAt: () => ({ kind: 'wood', audioKind: 'wood', waterY: -Infinity }) });
+  boards.foley.scuff(0, 0, 0);
+  assert.equal(boards.bursts.length, 0);
+});
+
+test('aboard, the timbers creak along the deck now and then', () => {
+  const { foley, heard } = foleyRig({ aboard: () => true, gust: () => 1 });
+  foley.begin();
+  for (let i = 0; i < 300; i++) foley.update(1 / 30); // ten seconds
+  assert.ok(heard.length >= 2 && heard.length <= 5, String(heard.length));
+  for (const [x, , z, play] of heard) {
+    assert.equal(Math.abs(x), 2.8);
+    assert.ok(Math.abs(z) <= 9);
+    assert.ok(play.includes('timberCreak'));
+  }
+});
+
+test("a script's steps are heard where they happen", () => {
+  const { sound } = sounding();
+  const heard = [],
+    told = [];
+  sound.placed = (x, y, z, play, reach) => heard.push([x, y, z, reach, play.toString()]);
+  const walker = { x: 1, y: 2, z: 3 };
+  const step = createScriptFoley({
+    sound,
+    walkerOf: id => (id === 'w' ? walker : undefined),
+    pointOf: (spec, anchor, out) => {
+      if (spec === 'w') return (Object.assign(out, walker), true);
+      if (Array.isArray(spec)) return (Object.assign(out, { x: anchor.x + spec[0], y: anchor.y + spec[1], z: anchor.z + spec[2] }), true);
+      return false;
+    },
+    heavy: () => true,
+    sheathed: () => true,
+    onBeam: (...args) => told.push(['beam', ...args]),
+    onBurst: (...args) => told.push(['burst', ...args]),
+  });
+  const anchor = { x: 10, y: 0, z: 0 };
+  step([0, 'act', 'w', 'draw'], anchor);
+  step([0, 'act', 'w', 'flinch'], anchor);
+  step([0, 'act', 'w', 'wave'], anchor);
+  step([0, 'pose', 'w', 'guard'], anchor);
+  step([0, 'pose', 'w', 'kneel'], anchor);
+  step([0, 'burst', 'spray', [1, 0, 0]], anchor);
+  step([0, 'burst', 'dust', 'w', null, 3], anchor);
+  step([0, 'burst', 'dust', 'w', null, 1], anchor);
+  step([0, 'burst', 'fire', 'nowhere'], anchor);
+  step([0, 'beam', 'cold', 'w', [0, 2, 3], 2], anchor);
+  assert.deepEqual(
+    heard.map(([x, y, z, reach]) => [x, y, z, reach]),
+    [
+      [1, 3.1, 3, 65],
+      [1, 3.1, 3, 42],
+      [1, 3.1, 3, 60],
+      [1, 2.7, 3, 35],
+      [11, 0, 0, 120],
+      [1, 2, 3, 140],
+    ],
+  );
+  assert.ok(heard[0][4].includes('drawBlade'));
+  assert.deepEqual(told, [
+    ['burst', 'dust', 1, 1, 2, 3],
+    ['beam', 'cold', 2, 5.5, 2, 3],
+  ]);
+  sound.mute(true);
+  step([0, 'act', 'w', 'draw'], anchor);
+  assert.equal(heard.length, 6, 'nothing while it cannot sound');
+});

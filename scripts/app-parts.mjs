@@ -1,0 +1,118 @@
+// Links browser entry points and lazy parts with Rollup + Terser after shader compaction.
+// Keeps every land, scene, and worker job as its own chunk while coalescing modules that always
+// download together with the page entry and respecting each worker's independent module graph.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { walkReach } from './module-graph.mjs';
+
+/**
+ * Links an esbuild metafile result into minified ESM entry and chunk files under `directory`.
+ *
+ * @param {object} options
+ * @param {{ metafile: { outputs: Record<string, object> }, outputFiles: Array<{ path: string, text: string }> }} options.result
+ * @param {string} options.directory Output directory for linked files.
+ * @param {string[]} options.entries Entry point source paths (`entries[0]` is the page entry; the rest are workers).
+ * @param {Function} options.rollup Rollup's `rollup` function.
+ * @param {Function} options.terser `@rollup/plugin-terser` factory.
+ * @param {(sources: Record<string, string>) => Record<string, string>} options.compactShaders Shader compactor callback.
+ * @param {string} [options.workerPrefix='src/workers/'] Source prefix identifying lazy worker jobs.
+ * @param {string} [options.externalPrefix='../vendor/'] External import prefix left unbundled.
+ * @returns {Promise<Record<string, { entryPoint?: string, imports: Array<{ path: string, kind: string, external?: boolean }> }>>}
+ */
+export async function linkApp({
+  result,
+  directory,
+  entries,
+  rollup,
+  terser,
+  compactShaders,
+  workerPrefix = 'src/workers/',
+  externalPrefix = '../vendor/',
+}) {
+  const outputs = result.metafile.outputs;
+  const sources = new Map(result.outputFiles.map(file => [file.path, file.text]));
+  const shaders = Object.fromEntries([...sources].filter(([, code]) => code.includes('/* glsl */')));
+  for (const [file, code] of Object.entries(compactShaders(shaders))) sources.set(file, code);
+  const original = new Map(Object.entries(outputs).map(([file, info]) => [resolve(file), info]));
+  const inputs = entries.map(entry => join(directory, basename(entry)));
+  const closure = file => walkReach(outputs, [file], { kinds: ['import-statement'], includeExternal: true });
+  const [page, ...workerStarts] = inputs.map(closure);
+  const jobs = Object.entries(outputs).filter(
+    ([, info]) => info.entryPoint?.startsWith(workerPrefix) && !entries.includes(info.entryPoint),
+  );
+  const jobGraphs = jobs.map(([file]) => closure(file));
+  const workerModules = new Set(workerStarts.flatMap(graph => [...graph]));
+  const groups = new Map();
+  for (const file of page) {
+    if (!outputs[file] || inputs.includes(file)) continue;
+    const hosts = workerStarts.map(graph => Number(graph.has(file))).join('');
+    const later = workerModules.has(file) ? '' : jobGraphs.map(graph => Number(graph.has(file))).join('');
+    groups.set(resolve(file), 'boot-' + hosts + '-' + later);
+  }
+  const bundle = await rollup({
+    input: inputs.map(file => resolve(file)),
+    treeshake: 'recommended',
+    external: id => id.startsWith(externalPrefix),
+    makeAbsoluteExternalsRelative: false,
+    onwarn(warning, warn) {
+      if (warning.code !== 'UNUSED_EXTERNAL_IMPORT') warn(warning);
+    },
+    plugins: [
+      {
+        name: 'linked-modules',
+        resolveId(id, importer) {
+          const file = resolve(importer ? dirname(importer) : '.', id);
+          return sources.has(file) ? file : null;
+        },
+        load: id => sources.get(id),
+      },
+    ],
+  });
+  try {
+    const { output } = await bundle.generate({
+      format: 'esm',
+      entryFileNames: '[name].js',
+      chunkFileNames: 'part-[hash].js',
+      hashCharacters: 'hex',
+      onlyExplicitManualChunks: true,
+      hoistTransitiveImports: false,
+      manualChunks(id) {
+        const info = original.get(id);
+        if (info?.entryPoint && !entries.includes(info.entryPoint)) return basename(id, '.js');
+        return groups.get(id);
+      },
+      plugins: [
+        terser({
+          ecma: 2022,
+          module: true,
+          compress: { passes: 2, module: true },
+          mangle: { module: true },
+          format: { comments: false },
+          maxWorkers: 2,
+        }),
+      ],
+    });
+    mkdirSync(directory, { recursive: true });
+    const files = new Set(output.map(chunk => chunk.fileName));
+    const linked = {};
+    const retained = new Set();
+    for (const chunk of output) {
+      const file = join(directory, chunk.fileName);
+      const entryPoint = original.get(chunk.facadeModuleId)?.entryPoint;
+      if (entryPoint) retained.add(entryPoint);
+      const imports = (paths, kind) =>
+        paths.map(path => (files.has(path) ? { path: join(directory, path), kind } : { path, kind, external: true }));
+      linked[file] = {
+        entryPoint,
+        imports: [...imports(chunk.imports, 'import-statement'), ...imports(chunk.dynamicImports, 'dynamic-import')],
+      };
+      writeFileSync(file, chunk.code);
+    }
+    for (const { entryPoint } of Object.values(outputs)) {
+      if (entryPoint && !retained.has(entryPoint)) throw Error('Missing lazy entry ' + entryPoint);
+    }
+    return linked;
+  } finally {
+    await bundle.close();
+  }
+}

@@ -1,0 +1,174 @@
+/**
+ * Simplified distant and remote crowd figure impostors shared across all crowd kinds
+ * when baking faraway walk clips (`bakeCrowdWalks`).
+ * @module
+ */
+
+import * as THREE from 'three';
+import { lerp, sstep } from '../math/scalar.js';
+import { ANKLE, BOOT_HEEL, BOOT_TOE, HIPS, SHANK, THIGH } from '../motion/figure-bones.js';
+import { GB } from './builder.js';
+import { capFn, loft, sculptMesh } from './figure-sculpt.js';
+import { HEAD_PRESETS } from './head-presets.js';
+import { headFn } from './head-shape.js';
+import { C, plainUnitShapes, TRS } from './primitives.js';
+import { CROWD_DYE, CROWD_PANTS, crowdArrays } from './crowd-weld.js';
+import { crowdFigure } from '../rendering/crowd-rig.js';
+
+const limbRing = (y, rx, rz, cz, col, joint = 0, blend = joint, w = 1) => [y, rx, rz, 0, cz, col, joint, blend, w];
+
+let cutsCache = null;
+
+/**
+ * Detail-level presets for far crowd figures:
+ * - `'distant'`: full silhouette seen past ~40 m.
+ * - `'remote'`: reduced ring/segment mesh (~1/3 the triangles) seen past ~95 m.
+ */
+export function farCrowdCuts() {
+  if (!cutsCache) {
+    const U = plainUnitShapes();
+    cutsCache = {
+      distant: { torso: 6, skirt: 8, arm: 5, leg: 5, neck: 5, rings: null, head: 2, end: U.sph, eyes: true },
+      remote: {
+        torso: 5,
+        skirt: 6,
+        arm: 4,
+        leg: 4,
+        neck: 4,
+        rings: { torso: [0, 1, 3, 5, 6, 8], skirt: [0, 2, 3], arm: [0, 2, 3], leg: [0, 2, 3, 5] },
+        head: 0,
+        end: new THREE.OctahedronGeometry(0.5, 0),
+        eyes: false,
+      },
+    };
+  }
+  return cutsCache;
+}
+
+const kept = (rings, cut, part) => (cut.rings ? cut.rings[part].map(i => rings[i]) : rings);
+
+// Flattens the lower half of an end primitive into a boot welt matching the close boot's heel and toe contacts.
+function bootUpper(shape) {
+  const boot = shape.clone(),
+    { position, normal } = boot.attributes,
+    n = new THREE.Vector3(),
+    welt = 0.035,
+    instep = 0.38;
+  for (let i = 0; i < position.count; i++) {
+    const y = position.getY(i),
+      upper = Math.max(0, y);
+    position.setY(i, welt * (y + 0.5) + (1 - welt) * (2 * upper) ** 2);
+    position.setZ(i, position.getZ(i) - instep * upper);
+    n.fromBufferAttribute(normal, i);
+    n.y = (n.y + (y > 0 ? instep * n.z : 0)) / (welt + 8 * (1 - welt) * upper);
+    n.normalize();
+    normal.setXYZ(i, n.x, n.y, n.z);
+  }
+  return boot;
+}
+
+function buildFarCrowd(level, { head = HEAD_PRESETS.man, dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS } = {}) {
+  const U = plainUnitShapes();
+  const cut = farCrowdCuts()[level],
+    shoe = bootUpper(cut.end),
+    g = new GB();
+  g.sk = [];
+  g.sk2 = [];
+  g.skw = [];
+  g.tg = [];
+  const cloth = C(dyeColor),
+    lower = C(pantsColor),
+    hair = C(0x0000b2),
+    boot = [0.2, 0.18, 0.16],
+    skin = [0.88, 0.85, 0.81];
+  const HAIRM = (x, y, z) => y - lerp(0.5, -0.62, sstep(0.55, -0.35, z));
+  const torso = [
+    limbRing(0.84, 0.13, 0.1, 0, lower),
+    limbRing(0.92, 0.172, 0.118, -0.004, lower),
+    limbRing(1.0, 0.166, 0.112, 0, cloth),
+    limbRing(1.11, 0.15, 0.1, 0, cloth),
+    limbRing(1.22, 0.166, 0.112, 0.006, cloth),
+    limbRing(1.33, 0.186, 0.122, 0.012, cloth),
+    limbRing(1.42, 0.2, 0.108, 0.004, cloth),
+    limbRing(1.475, 0.175, 0.088, -0.004, cloth),
+    limbRing(1.52, 0.085, 0.07, -0.006, cloth),
+  ];
+  loft(g, 0, 0, 0, kept(torso, cut, 'torso'), cut.torso);
+  const skirt = [
+    limbRing(1.0, 0.172, 0.117, 0, cloth),
+    limbRing(0.9, 0.19, 0.132, 0, cloth),
+    limbRing(0.72, 0.205, 0.15, 0, cloth),
+    limbRing(0.6, 0.215, 0.162, 0, cloth),
+  ];
+  loft(g, 0, 0, 0, kept(skirt, cut, 'skirt'), cut.skirt, {
+    fold: (v, a) => 1 + v * 0.06 * Math.cos(a * 8),
+    sk: (y, a) => [0, Math.cos(a) < 0 ? 6 : 8, 1 - 0.38 * sstep(1, 0.6, y)],
+  });
+  for (let i = 0; i < 2; i++) {
+    const s = i ? 1 : -1,
+      a = 2 + 2 * i,
+      l = 6 + 2 * i;
+    const arm = [
+      limbRing(0.04, 0.05, 0.053, 0, cloth, 0, a, 0.7),
+      limbRing(-0.03, 0.057, 0.06, 0, cloth, a),
+      limbRing(-0.3, 0.041, 0.043, 0, cloth, a, a + 1, 0.65),
+      limbRing(-0.64, 0.026, 0.031, 0.01, cloth, 13 + i),
+    ];
+    loft(g, s * 0.205, 1.43, 0, kept(arm, cut, 'arm'), cut.arm);
+    const leg = [
+      limbRing(0.03, 0.08, 0.086, 0, lower, 0, l, 0.55),
+      limbRing(-0.22, 0.072, 0.078, 0, lower, l),
+      limbRing(-0.46, 0.052, 0.056, 0, lower, l, l + 1, 0.5),
+      limbRing(-0.55, 0.058, 0.062, -0.006, boot, l + 1),
+      limbRing(-0.78, 0.041, 0.044, 0, boot, l + 1),
+      limbRing(-0.88, 0.04, 0.043, 0, boot, l + 1),
+    ];
+    loft(g, s * 0.097, 0.93, 0, kept(leg, cut, 'leg'), cut.leg);
+    g.bone = l + 1;
+    g.add(shoe, boot, TRS(s * 0.097, HIPS - THIGH - SHANK - ANKLE, (BOOT_TOE - BOOT_HEEL) / 2, 0.094, 0.105, BOOT_TOE + BOOT_HEEL));
+    g.bone = 13 + i;
+    g.tv = 1;
+    g.add(cut.end, skin, TRS(s * 0.205, 0.745, 0.01, 0.04, 0.12, 0.085));
+    g.bone = 1;
+    g.tv = 0;
+    if (cut.eyes) g.add(U.sph, [0.05, 0.04, 0.03], TRS(s * 0.0285, 1.684, 0.068, 0.03, 0.018, 0.022));
+  }
+  g.oy = 1.667;
+  g.sculpt(
+    sculptMesh('hair:' + level, cut.head, capFn(0.0815, 0.1235, 0.1, 0.03, 0, 0, HAIRM)),
+    hair,
+    hair,
+    (x, y, z) => HAIRM(x, y, z) < -0.22,
+  );
+  g.oy = 1.665;
+  g.tv = 1;
+  g.sculpt(sculptMesh('head:' + level, cut.head, headFn(head), 0.32), skin, [0.84, 0.59, 0.56]);
+  g.oy = 0;
+  loft(g, 0, 0, 0, [limbRing(1.5, 0.06, 0.06, 0, skin), limbRing(1.62, 0.049, 0.054, 0.006, skin, 1)], cut.neck);
+  return g;
+}
+
+/**
+ * Builds the welded typed-array set for a faraway crowd figure (`'distant'` or `'remote'`).
+ *
+ * @param {'distant'|'remote'} [level='distant'] Detail level.
+ * @param {object} [options]
+ * @param {object} [options.head=HEAD_PRESETS.man] Head sculpt preset.
+ * @param {number} [options.dyeColor=CROWD_DYE] Tunic marker colour.
+ * @param {number} [options.pantsColor=CROWD_PANTS] Lower-garment marker colour.
+ * @returns {ReturnType<typeof crowdArrays>}
+ */
+export function farCrowdArrays(level = 'distant', options = {}) {
+  return crowdArrays(buildFarCrowd(level, options).parts(true), null);
+}
+
+/**
+ * Builds the welded `THREE.BufferGeometry` for a faraway crowd figure (`'distant'` or `'remote'`).
+ *
+ * @param {'distant'|'remote'} [level='distant'] Detail level.
+ * @param {object} [options] Forwarded to `farCrowdArrays`.
+ * @returns {THREE.BufferGeometry}
+ */
+export function farCrowdFigure(level = 'distant', options = {}) {
+  return crowdFigure(buildFarCrowd(level, options).build(true), null);
+}

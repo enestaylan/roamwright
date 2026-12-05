@@ -1,0 +1,176 @@
+/**
+ * Browser URL address bar and history router for explorable worlds: normalises paths under a site
+ * base folder, consumes `?r=<path>` fallback redirects, parses slugged route segments, defers deep
+ * link arrival behind a settle window, keeps `history` and `document.title` synchronized with the
+ * active view, and handles browser Back/Forward navigation. Worker-safe: host objects enter via parameters.
+ * @module
+ */
+
+/**
+ * Collapses consecutive slashes so a typed path beginning with `//` is never read as a host.
+ *
+ * @param {string} path
+ * @returns {string}
+ */
+export function normalizeSlash(path) {
+  return path.replace(/\/{2,}/g, '/');
+}
+
+/**
+ * Default URL slugifier: lowercases ASCII text and replaces non-alphanumeric runs with hyphens.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function defaultSlug(text) {
+  return String(text)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/**
+ * Decodes one route segment, leaving a malformed escape as literal text so a bad address cannot stop the page.
+ *
+ * @param {string} segment Raw URL segment (query fallback paths have already been query-decoded).
+ * @returns {string}
+ */
+export function decodeRouteSegment(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+/**
+ * Splits a route path such as `'location/harbour-gate'` or `'wiki/places/watchtower'` into its
+ * `kind`, decoded slugged `id`, optional `term`, raw segment, and a matcher `is(id, ...names)`
+ * that tolerates an omitted leading `'the-'`.
+ *
+ * @param {string} path
+ * @param {(text: string) => string} [slugFn=defaultSlug]
+ * @returns {{ kind: string | undefined, raw: string, id: string, term: string | undefined,
+ *   is: (candidateId: string, ...names: Array<string | undefined>) => boolean }}
+ */
+export function parseRoutePath(path, slugFn = defaultSlug) {
+  const [kind, raw = '', term] = path.split('/').filter(Boolean);
+  const id = slugFn(decodeRouteSegment(raw));
+  return {
+    kind,
+    raw,
+    id,
+    term,
+    is: (candidateId, ...names) => names.some(n => n && [id, 'the-' + id].includes(slugFn(n))) || candidateId === raw,
+  };
+}
+
+/**
+ * Creates a URL address-bar and browser-history synchroniser for a single-page world.
+ *
+ * @param {object} options
+ * @param {string} options.basePath Site base pathname (for example `'/'` or `'/world/'`).
+ * @param {() => boolean} options.isActive Returns true when the world is running (e.g. play or scene mode).
+ * @param {() => boolean} [options.isTransitioning] Returns true while a fade/cut is active so the address bar waits.
+ * @param {() => string} options.getCurrentPath Computes the canonical relative path for what is currently on screen.
+ * @param {(path: string) => void} options.onNavigate Navigates the world to a relative path.
+ * @param {(path: string) => string} options.getTitle Formats `document.title` for a relative path.
+ * @param {(path: string) => void} [options.onPopState] Handles browser Back/Forward navigation.
+ * @param {(path: string) => boolean} [options.shouldCutToBlack] Return true for deep-link paths that should hide the opening view before arrival.
+ * @param {() => void} [options.onCutToBlack] Called before navigating to a path where `shouldCutToBlack` is true.
+ * @param {() => { push: boolean, state: any }} [options.consumeHistoryMode] Returns whether the next update should `pushState` instead of `replaceState`, and the state object to record.
+ * @param {number} [options.arrivalMs=400] Delay in milliseconds after world entry before following a deep link.
+ * @param {number} [options.settleMs=2600] Milliseconds after deep-link dispatch during which the address bar is held steady.
+ * @param {number} [options.pollMs=250] Milliseconds between address-bar sync polls.
+ * @param {object} [options.host=globalThis] Host exposing `location`, `history`, `document`, `window`, `performance`, `setInterval`, `clearInterval`, `setTimeout`.
+ * @returns {{ startPath: string | null, forgetAddress: () => void, shownPath: () => string,
+ *   start: (crossing?: boolean) => () => void }}
+ */
+export function createUrlRouter({
+  basePath,
+  isActive,
+  isTransitioning = () => false,
+  getCurrentPath,
+  onNavigate,
+  getTitle,
+  onPopState,
+  shouldCutToBlack = () => false,
+  onCutToBlack = () => {},
+  consumeHistoryMode = () => ({ push: false, state: null }),
+  arrivalMs = 400,
+  settleMs = 2600,
+  pollMs = 250,
+  host = globalThis,
+}) {
+  const loc = host.location;
+  const hist = host.history;
+  const doc = host.document;
+  const win = host.window ?? host;
+  const perf = host.performance ?? globalThis.performance;
+
+  const base = normalizeSlash(basePath);
+  const opened = normalizeSlash(loc?.pathname ?? '/');
+  const here = opened.startsWith(base) ? opened.slice(base.length).replace(/\/+$/, '') : '';
+  const queryPath = loc ? new URLSearchParams(loc.search).get('r') : null;
+  const state = {
+    base,
+    shown: null,
+    heldUntil: 0,
+    pending: queryPath ?? (here || null),
+  };
+  if (state.pending && hist?.replaceState) {
+    hist.replaceState(null, '', state.base + state.pending.replace(/^\/+/, ''));
+  }
+  const startPath = state.pending;
+
+  function forgetAddress() {
+    state.pending = null;
+    hist?.replaceState?.(null, '', state.base);
+  }
+
+  function shownPath() {
+    const pathname = loc?.pathname ?? '';
+    return pathname.startsWith(state.base) ? pathname.slice(state.base.length).replace(/\/+$/, '') : '';
+  }
+
+  function start(crossing = false) {
+    if (crossing) state.pending = null;
+    const interval = host.setInterval(() => {
+      if (!isActive()) return;
+      if (state.pending !== null) {
+        const p = state.pending;
+        state.pending = null;
+        if (p) {
+          if (shouldCutToBlack(p)) onCutToBlack();
+          state.heldUntil = perf.now() + arrivalMs + settleMs;
+          host.setTimeout(() => onNavigate(p), arrivalMs);
+        }
+        return;
+      }
+      if (perf.now() < state.heldUntil || isTransitioning()) return;
+      const p = getCurrentPath();
+      const mode = consumeHistoryMode();
+      if (p !== state.shown) {
+        state.shown = p;
+        if (mode.push) hist?.pushState?.(mode.state, '', state.base + p);
+        else hist?.replaceState?.(mode.state, '', state.base + p);
+        if (doc) doc.title = getTitle(p);
+      }
+    }, pollMs);
+
+    const handlePop = () => {
+      const p = shownPath();
+      state.shown = p;
+      if (doc) doc.title = getTitle(p);
+      onPopState?.(p);
+    };
+    win?.addEventListener?.('popstate', handlePop);
+
+    return () => {
+      host.clearInterval(interval);
+      win?.removeEventListener?.('popstate', handlePop);
+    };
+  }
+
+  return { startPath, forgetAddress, shownPath, start };
+}

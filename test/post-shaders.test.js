@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { BLOOM, GRADE_LOOK, postShaders } from '../rendering/post-shaders.js';
+import { TAA_FS, createTemporalAA, taaFragment } from '../rendering/taa.js';
+import { createFarShadow, installFarShadowShader } from '../rendering/far-shadow.js';
+import { createSkyOcclusion, createSkyOcclusionShader } from '../rendering/sky-occlusion.js';
+
+test('the default grade leaves the picture as tone mapping made it', () => {
+  const { GRADE, FINAL_FS, PRESENT_FS, look } = postShaders();
+  assert.deepEqual(look, GRADE_LOOK);
+  assert.match(GRADE, /\(3\.0 - 2\.0 \* sceneColor\), 0\.0\);/, 'no contrast');
+  assert.match(GRADE, /mix\(vec3\(1\.0, 1\.0, 1\.0\), vec3\(1\.0, 1\.0, 1\.0\), smoothstep\(0\.0, 0\.75, l\)\)/, 'no split tone');
+  assert.equal(look.saturation, 1);
+  assert.equal(look.vignette, 0);
+  assert.ok(FINAL_FS.includes(GRADE) && PRESENT_FS.includes(GRADE), 'both grading passes carry the grade');
+});
+
+test("the bloom and the grade are written from the caller's figures", () => {
+  const { BLUR_FS, GRADE, bloom, look } = postShaders({
+    bloom: { threshold: 0.9, knee: 0.3, kernels: [4, 6] },
+    grade: { contrast: 0.2, shadowTint: [0.9, 1, 1.1], lightTint: [1.1, 1, 0.9], vignetteFrom: 0.3, vignetteStretch: 2, saturation: 0.8 },
+  });
+  assert.match(BLUR_FS, /smoothstep\(0\.900, 1\.200, lum\)/);
+  assert.match(BLUR_FS, /uniform float uK\[6\]/, 'as many taps as the widest kernel');
+  assert.equal(bloom.strength, BLOOM.strength, 'figures not given keep their defaults');
+  assert.match(GRADE, /2\.0 \* sceneColor\), 0\.2\);/);
+  assert.match(GRADE, /mix\(vec3\(0\.9, 1\.0, 1\.1\), vec3\(1\.1, 1\.0, 0\.9\)/);
+  assert.match(GRADE, /smoothstep\(0\.3, 1\.0, dot\(q, q\) \* 2\.0\)/);
+  assert.equal(look.saturation, 0.8);
+});
+
+test('only an unchanged unjittered camera reads history at the same texel', () => {
+  const camera = new THREE.PerspectiveCamera(60, 1.5, 0.2, 500);
+  const taa = createTemporalAA(camera, { now: () => 0 });
+  function frame() {
+    camera.updateMatrixWorld();
+    taa.jitterLens(301, 203);
+    taa.steadyLens();
+    return taa.taaUniforms.uStill.value;
+  }
+  frame();
+  assert.equal(frame(), 1);
+  camera.position.x += 1e-9;
+  assert.equal(frame(), 0);
+  camera.rotateY(0.01);
+  assert.equal(frame(), 0);
+  camera.fov += 1;
+  camera.updateProjectionMatrix();
+  assert.equal(frame(), 0);
+  assert.equal(frame(), 1);
+  taa.sizeHistory(451, 305);
+  frame();
+  assert.equal(taa.taaUniforms.uFresh.value, 1);
+});
+
+test('TAA, far-shadow, and sky-occlusion accept caller options and optional warmup', async () => {
+  const customTaa = taaFragment({ keep: 0.1, keepMoving: 0.35, clipStill: 1.8 });
+  assert.match(customTaa, /mix\(0\.100, 0\.350/);
+  assert.match(customTaa, /mix\(1\.80, 1\.00/);
+  let clock = 0;
+  const camera = new THREE.PerspectiveCamera(60, 1.5, 0.2, 500);
+  camera.updateMatrixWorld();
+  const taa = createTemporalAA(camera, { jitterPoints: 4, jumpDistance: 5, staleMs: 100, now: () => clock });
+  taa.jitterLens(100, 100);
+  const firstJit = taa.taaUniforms.uJit.value.clone();
+  taa.steadyLens();
+  clock = 200;
+  taa.jitterLens(100, 100);
+  assert.equal(taa.taaUniforms.uFresh.value, 1, 'stale frame resets history');
+  taa.steadyLens();
+  for (let i = 0; i < 3; i++) {
+    clock += 16;
+    taa.jitterLens(100, 100);
+    taa.steadyLens();
+  }
+  assert.ok(taa.taaUniforms.uJit.value.distanceTo(firstJit) < 1e-6, '4-point jitter cycle wraps on 5th step');
+
+  const chunks = {
+    lights_fragment_begin: THREE.ShaderChunk.lights_fragment_begin,
+    shadowmap_pars_fragment: THREE.ShaderChunk.shadowmap_pars_fragment,
+  };
+  installFarShadowShader({ nearDepth: 120, farDepth: 900, edgeFade: [0.7, 0.95], chunks });
+  assert.match(chunks.shadowmap_pars_fragment, /smoothstep\(0\.7, 0\.95/);
+  const shadow = createFarShadow({
+    scene: new THREE.Scene(),
+    camera,
+    direction: new THREE.Vector3(0.4, 0.8, 0.4).normalize(),
+    ground: () => 5,
+    config: { lift: 200, back: 200, bias: 0.5, normalBias: 0.2, range: 100, above: 30, lead: 0.4, step: 10, turn: 0.99, every: 1 },
+    mapSize: 512,
+    reliefSteps: 4,
+    spanDivisions: 2,
+  });
+  shadow.update(1);
+  assert.equal(shadow.light.shadow.needsUpdate, true);
+  shadow.dispose();
+
+  const { uniforms } = createSkyOcclusionShader({ minimum: 0.35, underCover: 0.1 });
+  const occ = createSkyOcclusion({
+    renderer: { compileAsync: async () => {} },
+    scene: new THREE.Scene(),
+    camera,
+    uniforms,
+    config: { size: 32, half: 20, depth: 60, above: 30, step: 4, every: 1 },
+    samples: [2, 6],
+    ground: () => 0,
+    strength: () => 0,
+  });
+  await occ.warm(new THREE.Group());
+  occ.dispose();
+});
+
+test("the TAA program reads the last frame back at this frame's texel and blends it with what was drawn", () => {
+  for (const needed of ['tHistory', 'uReproj', 'uJit', 'gl_FragCoord'])
+    assert.match(TAA_FS, new RegExp(`\\b${needed}\\b`), `${needed} is in the program`);
+  assert.match(TAA_FS, /texture2D\(\s*tHistory/);
+});

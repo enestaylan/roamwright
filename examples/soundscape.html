@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Soundscape · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <style>
+      .tray {
+        position: absolute;
+        right: clamp(10px, 1.8vw, 22px);
+        top: 52px;
+        bottom: 78px;
+        width: min(360px, calc(100vw - 20px));
+        overflow: auto;
+        padding: 0.9rem 1rem;
+        border: 1px solid #f7edcf5c;
+        border-radius: 0.55rem;
+        background: #102526f2;
+        z-index: 3;
+        pointer-events: auto;
+      }
+      .tray[hidden] {
+        display: none;
+      }
+      .tray h2 {
+        margin: 0.75rem 0 0.35rem;
+        font-size: 0.84rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #d7dcc8;
+      }
+      .tray h2:first-child {
+        margin-top: 0;
+      }
+      .tray section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      .tray button {
+        min-height: 36px;
+        padding: 0.3rem 0.6rem;
+        border: 1px solid #f7edcf44;
+        border-radius: 0.35rem;
+        background: #1b3a3b;
+        font-size: 0.83rem;
+      }
+      .tray button[aria-pressed='true'] {
+        background: #f4e8cb;
+        color: #1f3430;
+      }
+      .tray label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        width: 100%;
+        font-size: 0.85rem;
+      }
+      .tray input[type='range'] {
+        flex: 1;
+        accent-color: #f4e8cb;
+      }
+      .tray output,
+      .tray pre {
+        font: 12px/1.4 ui-monospace, monospace;
+      }
+      .tray pre {
+        margin: 0.45rem 0 0;
+        padding: 0.5rem;
+        max-height: 8.5rem;
+        overflow: auto;
+        border-radius: 0.35rem;
+        background: #0a191a;
+        color: #d9e6dc;
+        white-space: pre-wrap;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="A lakeside clearing with water, mud, sand, flagstone and grass strips for spatial audio and stride foley"
+    ></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/soundscape.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="42" required />
+          <button type="submit" title="Rebuild shore with this seed" aria-label="Rebuild shore with this seed">→</button>
+        </form>
+      </div>
+    </header>
+    <aside id="tray" class="tray" aria-label="Soundboard controls" hidden>
+      <h2>Spatial source</h2>
+      <section>
+        <label>Bearing <input id="bearing" type="range" min="-180" max="180" value="0" /> <output id="bearing-out">0°</output></label>
+        <label>Distance <input id="distance" type="range" min="1" max="45" value="8" /> <output id="distance-out">8 m</output></label>
+      </section>
+      <h2>Ambient beds</h2>
+      <section id="beds"></section>
+      <h2>Synthesised voices</h2>
+      <section id="voices"></section>
+      <h2>Stride foley log</h2>
+      <pre id="foley" aria-live="polite">Click Walk or Ride to cross water, mud, sand, stone and meadow.</pre>
+    </aside>
+    <footer>
+      <div class="caption">
+        <h1>Soundscape</h1>
+        <p>Synthesised spatial audio and surface-aware stride foley across water, mud, sand, stone and meadow — zero audio files.</p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Foley actions">
+          <button type="button" id="walk">Walk shore</button>
+          <button type="button" id="ride">Ride shore</button>
+          <button type="button" id="script">Play cues</button>
+        </div>
+        <button type="button" class="action" id="mute" aria-pressed="false">Sound on</button>
+        <button type="button" class="action" id="toggle-tray" aria-pressed="false">Soundboard</button>
+      </div>
+    </footer>
+    <script type="module" src="./soundscape.js"></script>
+  </body>
+</html>

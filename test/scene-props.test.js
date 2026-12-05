@@ -1,0 +1,318 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Group, Scene, Vector3 } from 'three';
+import { createSceneProps } from '../rendering/scene-props.js';
+import { buildHandProp } from '../geometry/hand-props.js';
+import { GB } from '../geometry/builder.js';
+import { looseHeldGear } from '../geometry/figure-gear.js';
+import { createCrawlFlight } from '../motion/flier-swarm-flight.js';
+import { createFlockCloud } from '../motion/flier-flight-roost.js';
+import { createArmReach } from '../motion/arm-reach.js';
+
+test('a prop light follows the posed object and releases with the scene', () => {
+  const obj = new Group(),
+    actor = { x: 3, y: 1, z: 4, yaw: 0, def: { look: {} } },
+    positions = [];
+  let releases = 0;
+  obj.userData.light = { offset: [0, -0.15, 0], power: 7 };
+  const registry = createSceneProps({
+    makers: { lamp: () => obj },
+    inHand: (a, _radius, out) => out.set(a.x, a.y, a.z),
+    makeLight: () => ({
+      move: (position, power) => positions.push([position.x, position.y, position.z, power]),
+      release: () => releases++,
+    }),
+  });
+  registry.inHand('lamp', actor, 2);
+  registry.update(0.1);
+  actor.z = 6;
+  registry.update(0.1);
+  registry.clear();
+  registry.update(0.1);
+  assert.deepEqual(positions, [
+    [3, 0.7, 4, 7],
+    [3, 0.7, 6, 7],
+  ]);
+  assert.equal(releases, 1);
+  assert.equal(actor.carryingProp, false);
+});
+
+test('a space removes only its own registered prop', () => {
+  const scene = new Scene(),
+    own = new Group(),
+    another = new Group(),
+    registry = createSceneProps({ scene });
+  registry.add('deck', own);
+  registry.add('other', another);
+  assert.equal(registry.remove('deck', another), false);
+  assert.equal(registry.remove('deck', own), true);
+  assert.equal(registry.remove('deck', own), false);
+  assert.equal(own.parent, null);
+  assert.equal(another.parent, scene);
+  assert.equal(registry.props.deck, undefined);
+  assert.ok(registry.props.other);
+});
+
+test('a translating platform moves once per frame and its light follows the settled pose', () => {
+  const platform = new Group(),
+    lights = [];
+  platform.userData.light = { offset: [0, 1, 0], power: 2 };
+  const registry = createSceneProps({
+    makers: { platform: () => platform },
+    makeLight: () => ({ move: position => lights.push(position.toArray()), release() {} }),
+  });
+  registry.show('platform', 0, 0, 0);
+  const position = registry.carrierPosition('platform');
+  registry.moveTo('platform', 8, 0, 0, 1, 2);
+  registry.advanceCarriers(1);
+  assert.equal(position.x, 4);
+  registry.update(1);
+  assert.equal(position.x, 4);
+  registry.advanceCarriers(1);
+  registry.update(1);
+  assert.deepEqual(lights, [
+    [4, 1, 0],
+    [8, 1, 0],
+  ]);
+});
+
+test('warming a prop does not activate its light before the scene shows it', async () => {
+  const lamp = new Group();
+  lamp.userData.light = { offset: [0, 0, 0], power: 7 };
+  let mounts = 0;
+  const registry = createSceneProps({
+    makers: { lamp: () => lamp },
+    anyFrameDrawn: () => true,
+    async handToCard() {
+      assert.equal(lamp.visible, true);
+      registry.update(0.1);
+      assert.equal(mounts, 0);
+    },
+    makeLight() {
+      mounts++;
+      return { move() {}, release() {} };
+    },
+  });
+  await registry.prepare({ steps: [[0, 'prop', 'lamp', 'show']] });
+  assert.equal(lamp.visible, false);
+  registry.show('lamp', 1, 2, 3);
+  registry.update(0.1);
+  assert.equal(mounts, 1);
+});
+
+test('a dropped prop lands, rolls along the surface, then settles at its mark', () => {
+  const obj = new Group(),
+    radius = 0.12,
+    groundAt = (x, z) => x * 0.01 - z * 0.02;
+  obj.userData.rollRadius = radius;
+  const registry = createSceneProps({ groundAt, makers: { head: () => obj } });
+  registry.show('head', 0, 0.32, 0);
+  registry.roll('head', 1, -1, 1);
+  registry.update(0.1);
+  assert.ok(obj.position.y < 0.32 && obj.position.y > 0.25);
+  registry.update(0.55);
+  assert.equal(obj.position.y, groundAt(obj.position.x, obj.position.z) + radius);
+  assert.ok(obj.position.x > 0 && obj.position.x < 1);
+  registry.update(1);
+  assert.deepEqual(obj.position.toArray(), [1, 0.15, -1]);
+  assert.ok(obj.quaternion.angleTo(new Group().quaternion) > 0.1);
+  registry.update(1);
+  assert.equal(registry.props.head.roll, null);
+  registry.show('head', 0, 0.32, 0);
+  assert.deepEqual(obj.quaternion.toArray(), [0, 0, 0, 1]);
+});
+
+test('transferring a loose prop preserves the original owner of the matching built-in gear', () => {
+  const obj = new Group(),
+    look = { item: 'spear' },
+    first = { x: 0, y: 0, z: 0, yaw: 0, def: { look } },
+    second = { x: 1, y: 0, z: 0, yaw: 0, def: { look } };
+  obj.userData.replaces = 'spear';
+  const registry = createSceneProps({ makers: { lance: () => obj } });
+  registry.inHand('lance', first);
+  assert.equal(first.sceneItemStored, true);
+  registry.inHand('lance', second);
+  assert.equal(first.sceneItemStored, true);
+  assert.ok(!second.sceneItemStored);
+  registry.clear();
+  assert.equal(first.sceneItemStored, false);
+});
+
+test('a timed handoff releases a prop from its original forearm mount', () => {
+  const obj = new Group(),
+    first = { x: 0, y: 0, z: 0, yaw: 0, def: { look: {} } },
+    second = { x: 1, y: 0, z: 0, yaw: 0, def: { look: {} } };
+  const registry = createSceneProps({ makers: { lantern: () => obj } });
+  registry.inHand('lantern', first, 1, 0, 'forearm');
+  registry.inHand('lantern', second, 1, 1, 'left');
+  registry.update(1);
+  const prop = registry.props.lantern;
+  assert.equal(prop.hand, second);
+  assert.equal(prop.left, true);
+  assert.equal(prop.onForearm, false);
+
+  registry.inHand('lantern', first, 1, 0, 'forearm');
+  registry.inHand('lantern', first, 1, 1, 'left');
+  registry.update(1);
+  assert.equal(prop.hand, first);
+  assert.equal(prop.left, true);
+  assert.equal(prop.onForearm, false);
+});
+
+test('a two-handed load frees its support for a handoff and rolls from its held position', () => {
+  const load = new Group(),
+    closed = [],
+    opened = [],
+    carrier = x => ({ x, yaw: 0, pose: 'carry', def: { look: {} }, handL: new Group(), handR: new Group() }),
+    giver = carrier(1),
+    receiver = carrier(2);
+  Object.assign(load.userData, { twoHanded: true, rollRadius: 0.14, carryOffset: [0, 0.12, 0] });
+  const registry = createSceneProps({
+    makers: { load: () => load },
+    closeHand(a, _radius, _snap, left) {
+      closed.push([a.x, !!left]);
+      return true;
+    },
+    openHand: (a, left) => opened.push([a.x, !!left]),
+    inHand: (a, _radius, out, left) => out.set(a.x + (left ? -0.2 : 0.2), 1, 0),
+  });
+  registry.inHand('load', giver);
+  registry.update(0.1);
+  assert.deepEqual(closed, [
+    [1, false],
+    [1, true],
+  ]);
+  assert.deepEqual(load.position.toArray(), [1, 1.12, 0]);
+  registry.inHand('load', receiver, 1, 1, 'left');
+  registry.update(0.55);
+  assert.deepEqual(opened, [
+    [1, true],
+    [1, false],
+  ]);
+  assert.deepEqual(closed.at(-1), [2, true]);
+  assert.equal(registry.props.load.takenOther, false);
+  registry.update(0.45);
+  assert.deepEqual(closed.at(-1), [2, false]);
+  assert.equal(registry.props.load.takenOther, true);
+  registry.roll('load', 3, 0, 1);
+  assert.deepEqual(opened.slice(2), [
+    [2, true],
+    [2, false],
+  ]);
+  assert.deepEqual(load.position.toArray(), [2, 1.12, 0]);
+  registry.update(2);
+  assert.deepEqual(load.position.toArray(), [3, 0.14, 0]);
+});
+
+test('two-handed carries close both palms around the scaled and turned load contacts', () => {
+  const load = new Group();
+  const root = new Group();
+  const actor = { yaw: Math.PI / 3, pose: 'carry', def: { look: {} } };
+  root.position.set(4.2, 0.3, -2.6);
+  root.rotation.y = actor.yaw;
+  for (const [side, sign] of [
+    ['L', -1],
+    ['R', 1],
+  ]) {
+    const arm = (actor['arm' + side] = new Group());
+    const fore = (actor['fore' + side] = new Group());
+    const wrist = (actor['hand' + side] = new Group());
+    root.add(arm);
+    arm.add(fore);
+    fore.add(wrist);
+    arm.position.set(sign * 0.23, 1.45, 0);
+    fore.position.y = -0.29;
+    wrist.position.y = -0.25;
+    arm.rotation.x = -0.7;
+    fore.rotation.x = -0.8;
+  }
+  const carryGrips = [
+    [-0.19, -0.04, 0.045],
+    [0.22, 0.03, -0.02],
+  ];
+  const grip = 0.024;
+  const scale = 0.8;
+  Object.assign(load.userData, { twoHanded: true, grip, carryGrips, carryOffset: [0.04, 0.12, -0.07], carryYaw: 0.45 });
+  const inHand = (a, radius, out, left) => (left ? a.handL : a.handR).localToWorld(out.set(left ? radius : -radius, -0.07, 0.01));
+  const reachArm = createArmReach({ elbowDirection: [0.54, -0.8, -0.34], minBend: -2.65, maxBend: 0 });
+  const registry = createSceneProps({ makers: { load: () => load }, inHand, reachArm });
+  registry.inHand('load', actor, scale, 0, 'left');
+  registry.update(1 / 60);
+  for (let side = 0; side < carryGrips.length; side++) {
+    const contact = load.localToWorld(new Vector3().fromArray(carryGrips[side]));
+    const palm = inHand(actor, grip * scale, new Vector3(), side === 0);
+    assert.ok(palm.distanceTo(contact) < 1e-7, 'each palm reaches its own load contact');
+  }
+});
+
+test('loose hand props produce finite full-size meshes around their grip', () => {
+  for (const kind of ['grapnel', 'star', 'hatchet', 'mallet', 'tongs', 'bit', 'saddle', 'hand', 'spear', 'crossbow']) {
+    const builder = new GB();
+    if (kind === 'spear' || kind === 'crossbow') looseHeldGear(builder, kind);
+    else buildHandProp(builder, kind);
+    const { position } = builder.parts();
+    assert.ok(position.length > 120 && position.length % 9 === 0, kind);
+    assert.ok(position.every(Number.isFinite), kind);
+    assert.ok(position.some(value => Math.abs(value) > 0.04) && position.some(value => Math.abs(value) < 0.025), kind);
+  }
+});
+
+test('a climbing swarm reuses its matrices and leaves a ground swarm around the target', () => {
+  const count = 48,
+    matrices = new Float32Array(count * 16),
+    flight = createCrawlFlight({ count }),
+    ground = () => 2;
+  flight.place(1.5, 0, 0, 2, ground, matrices, { x: 0, y: 2, z: 0, radius: 0.25, height: 1.2, share: 1 });
+  const heights = Array.from({ length: count }, (_, i) => matrices[i * 16 + 13]);
+  assert.ok(heights.some(y => y > 3));
+  assert.ok(heights.some(y => y === 2));
+  assert.ok(heights.every(y => y >= 2 && y < 3.2));
+  flight.place(1.5, 0, 0, 2, ground, matrices);
+  assert.ok(heights.every((_y, i) => matrices[i * 16 + 13] === 2));
+});
+
+test('a horizon flock starts low, gathers smoothly, and resets to its horizon height', () => {
+  let height = -1;
+  const flock = {
+    mesh: {},
+    update: (_x, y) => {
+      height = y;
+    },
+    reach: radius => radius,
+  };
+  const cloud = createFlockCloud(flock, { start: 22, startHeight: 9, ring: 16, midHeight: 13, gathered: 8, floor: 2, low: 6, wheel: 11 });
+  cloud.show();
+  cloud.tick(0.5, 0, 3, 0, 0);
+  assert.equal(height, 12);
+  cloud.gather();
+  cloud.tick(0.5, 0, 3, 0, 0.5);
+  assert.ok(height > 12 && height < 16);
+  cloud.hide();
+  cloud.show();
+  cloud.tick(0.5, 0, 3, 0, 1);
+  assert.equal(height, 12);
+});
+
+test('a worn prop follows a turned joint until thrown, settles and can be worn again', () => {
+  const obj = new Group(),
+    actor = { group: new Group(), head: new Group(), x: 1, y: 0, z: 2 };
+  actor.group.add(actor.head);
+  actor.group.position.set(1, 0, 2);
+  actor.head.position.y = 1.55;
+  obj.userData.wearOffset = [0, 0.18, 0.05];
+  obj.userData.foldOnLanding = true;
+  const props = createSceneProps({ makers: { garment: () => obj }, groundAt: () => 0 });
+  props.wear('garment', actor);
+  actor.group.rotation.y = Math.PI / 2;
+  props.update(0.1);
+  assert.ok(Math.abs(obj.position.x - 1.05) < 0.001 && Math.abs(obj.position.y - 1.73) < 0.001);
+  props.throwProp('garment', 2, 0.1, 2, 0.5);
+  for (let i = 0; i < 60; i++) props.update(1 / 60);
+  assert.ok(obj.scale.y < 0.1 && obj.position.x > 2);
+  props.clear();
+  props.wear('garment', actor);
+  assert.equal(obj.scale.y, 1);
+  assert.equal(obj.visible, true);
+  props.clear();
+  assert.equal(props.props.garment.bone, null);
+});

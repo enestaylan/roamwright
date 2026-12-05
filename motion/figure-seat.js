@@ -1,0 +1,271 @@
+/**
+ * Sitting, kneeling and riding for a person's figure: where the hips go and how the legs and seated arms reach the floor, the
+ * seat or a table; and crawling and lying bodies fitted to the slope under them. An actor's `joints` hold what is solved here:
+ * [left knee, right knee, left hand up, left hand forward, right hand up, right hand forward, left forearm on the table (0 to
+ * 1), right forearm on the table], the hands in figure units from the shoulder. Lengths are figure units (a figure of full
+ * size stands 1.8 m), seat and table heights metres; angles radians.
+ * @module
+ */
+import { clamp, lerp } from '../math/scalar.js';
+import { restingPostureDrift, solveCrawlSlope, solveRecumbentSlope } from './biped-posture.js';
+import { solveTwoBone } from '../math/two-bone.js';
+import {
+  ANKLE,
+  FOREARM as WRIST_BELOW_ELBOW,
+  HIPS as HIP_HEIGHT,
+  PALM,
+  SHANK,
+  SHOULDERS as SHOULDERS_ABOVE_HIPS,
+  THIGH,
+  UPPER_ARM,
+} from './figure-bones.js';
+import { HIPS, LIE, THIGH_L, THIGH_R, TRUNK, editable } from './figure-pose-table.js';
+
+const KNEE_L = 0,
+  KNEE_R = 1,
+  HAND_L_UP = 2,
+  HAND_L_FWD = 3,
+  HAND_R_UP = 4,
+  HAND_R_FWD = 5,
+  TABLE_L = 6,
+  TABLE_R = 7;
+// The figure's proportions, in figure units, as the seat solves them: the thigh, how high the hips stand, how far above them
+// the shoulders are and the upper arm are the bones' (figure-bones.js); the shin here is the knee to the sole (the bones'
+// shank and the ankle's height), and the forearm the elbow to the middle of the hand (the bones' forearm and the palm).
+const SHIN = 0.474,
+  FOREARM = WRIST_BELOW_ELBOW + PALM;
+const FLOOR_SEAT = 0.44, // the height of a seat where none is given, and of the hip joint above what it sits on
+  HIP_ABOVE_SEAT = 0.092,
+  LOW_SEAT_HIP = 0.38, // below this hip height (cushions, ground), knees rise above the hips so soles stay on the floor
+  LOW_SHIN_COS = 0.72,
+  KNEES_APART = 0.24, // how differently one person's knees splay from another's
+  TABLE_ELBOW = 0.045, // metres an elbow rests above a table's top, and how much lower the wrist lies
+  WRIST_DROP = 0.006,
+  HAND_ON_TABLE = 0.362, // how far beyond the elbow the hand reaches along the table
+  LIFTED_CUP = 0.035, // how much higher a hand holding something up is carried
+  REINS_UP = 0.1, // how much higher and further forward than on the thighs a rider's hands hold the reins
+  REINS_FORWARD = 0.12;
+/**
+ * How far a rider's figure is lowered or lifted in the saddle from where it stands, in figure units.
+ * @param {{y: number}} seat - The saddle (its height in metres).
+ * @param {number} size - The figure's scale.
+ * @returns {number} Figure units.
+ */
+const saddleHips = (seat, size) => seat.y / size + HIP_ABOVE_SEAT - HIP_HEIGHT;
+const FLAT = () => 0,
+  ANY_SEAT = () => true;
+/**
+ * The seat, the knee and the ground of a world's people.
+ * @param {object} [options]
+ * @param {function(number, number): number} [options.ground] - The ground's height (metres) at (x, z); flat at 0 by default.
+ * @param {function(object): boolean} [options.seatHere] - Whether a seat an actor was given (`a.seat`: { y: its height in
+ *   metres, table: the height of a table before it, if any, tuckRobe: whether to gather a long robe forward }) is in the
+ *   place being shown; every seat is, by default.
+ * @returns {object} seatTarget(a, w, t) and kneelTarget(a, w, footGround): the pose's targets for this frame on a seat (a
+ *   stool, a horse: `a.mount`) or on one knee, with `a.joints` solved; groundUnderKnee(a, size): the ground under a kneeling
+ *   figure's forward foot (and into `a.y` under its knee); seatedArms(a, w, lean, freeL, freeR) (freeL, freeR: each arm's share left to the seat, 1 by default; an act takes the rest); onTable(a, left); kneeOf(a, left);
+ *   freeKnees(a, thighL, thighR); conformGroundPosture(a, w, target) and groundConformState(): a
+ *   crawler's or a lying body's fit to the slope under it.
+ */
+function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
+  const _seatDrift = {
+      trunkLean: 0,
+      trunkTwist: 0,
+      headNod: 0,
+      headTurn: 0,
+      headTilt: 0,
+      handLeftUp: 0,
+      handLeftForward: 0,
+      handRightUp: 0,
+      handRightForward: 0,
+    },
+    _crawlSlope = { pitch: 0, roll: 0, hipOffset: 0 },
+    _recSlope = { baseY: 0, pitch: 0, roll: 0, kneeRelax: 0, chestPitch: 0, headPitch: 0, headRoll: 0 },
+    _groundConform = { mode: 0, crawlPitch: 0, crawlRoll: 0, chestPitch: 0, headPitch: 0, headRoll: 0, kneeRelax: 0 };
+  const SETTLED = 0.02; // a figure less seated than this takes its seated arms at once instead of easing to them
+  const placedSeat = a => (a.seat && seatHere(a.seat) ? a.seat : null);
+  // Settles a seated figure (on a seat, a stool, a horse) onto its seat: hips at seat height, thighs and shins solved so that
+  // the soles reach the floor, the hands on the table or the thighs. Returns the pose's targets for this frame.
+  function seatTarget(a, w, t) {
+    const stance = w.stance,
+      joints = a.joints,
+      size = w.size,
+      seat = a.mount || placedSeat(a),
+      lean = stance[TRUNK],
+      cosLean = Math.cos(lean),
+      hipY = (seat ? seat.y / size : FLOOR_SEAT) + HIP_ABOVE_SEAT;
+    const low = hipY < LOW_SEAT_HIP;
+    // On a low seat the shin tilts while the sole stays flat, so the ankle height stays vertical.
+    const thighCos = low ? clamp((hipY - ANKLE - SHANK * LOW_SHIN_COS) / THIGH, -0.78, 0.07) : clamp((hipY - SHIN) / THIGH, 0.07, 0.5),
+      thighAngle = Math.acos(thighCos),
+      belowKnee = hipY - THIGH * thighCos,
+      shinAngle = Math.acos(clamp(low ? (belowKnee - ANKLE) / SHANK : belowKnee / SHIN, 0.5, 1)),
+      splay = low ? 0 : (a.seed - 0.5) * KNEES_APART;
+    const target = editable(stance);
+    target[HIPS] = hipY - HIP_HEIGHT * cosLean;
+    target[THIGH_L] = target[THIGH_R] = -thighAngle - lean;
+    joints[KNEE_L] = thighAngle - shinAngle - splay;
+    joints[KNEE_R] = thighAngle - shinAngle + splay;
+    // hands: forearms on the table when there is one, otherwise resting on the thighs; whoever is speaking lifts the right hand
+    const shoulderY = target[HIPS] + SHOULDERS_ABOVE_HIPS * cosLean,
+      shoulderZ = SHOULDERS_ABOVE_HIPS * Math.sin(lean),
+      lapY = hipY - 0.26 * thighCos + 0.125 - shoulderY,
+      lapZ = 0.3 - shoulderZ;
+    let leftUp = lapY,
+      leftFwd = lapZ,
+      rightUp = lapY,
+      rightFwd = lapZ,
+      leftOnTable = 0,
+      rightOnTable = 0;
+    if (seat && seat.table) {
+      // a forearm on the table lies along the top: the elbow rests on it and the wrist a little lower, so the hand reaches as far as the arm allows
+      const elbowY = (seat.table + TABLE_ELBOW) / size - shoulderY,
+        elbowCos = clamp(-elbowY / UPPER_ARM, 0.05, 1),
+        y = elbowY - WRIST_DROP,
+        z = UPPER_ARM * Math.sqrt(1 - elbowCos * elbowCos) + HAND_ON_TABLE;
+      if (a.seed > 0.3) {
+        leftUp = y;
+        leftFwd = z;
+        leftOnTable = 1;
+      }
+      if (a.seed < 0.8 || a.pose === 'sittalk' || (a.hold && a.hold.up)) {
+        rightUp = y;
+        rightFwd = z;
+        rightOnTable = 1;
+      }
+      if (a.hold && a.hold.up) rightUp += LIFTED_CUP;
+    }
+    if (a.mount) {
+      // a rider's fists are carried low over the withers, the reins in them
+      leftUp = rightUp = lapY + REINS_UP;
+      leftFwd = rightFwd = lapZ + REINS_FORWARD;
+    }
+    if (a.pose === 'sittalk') {
+      rightUp += 0.15 + Math.sin(t * 2.4 + a.phase) * 0.06;
+      rightFwd += Math.cos(t * 1.7 + a.phase) * 0.05 - 0.04;
+    }
+    if (!w.still) {
+      restingPostureDrift(t, a.seed, a.mount ? 'mounted' : 'seated', _seatDrift);
+      leftUp += _seatDrift.handLeftUp;
+      leftFwd += _seatDrift.handLeftForward;
+      rightUp += _seatDrift.handRightUp;
+      rightFwd += _seatDrift.handRightForward;
+    }
+    const ease = a.seated < SETTLED ? 1 : w.easeK;
+    joints[HAND_L_UP] += (leftUp - joints[HAND_L_UP]) * ease;
+    joints[HAND_L_FWD] += (leftFwd - joints[HAND_L_FWD]) * ease;
+    joints[HAND_R_UP] += (rightUp - joints[HAND_R_UP]) * ease;
+    joints[HAND_R_FWD] += (rightFwd - joints[HAND_R_FWD]) * ease;
+    joints[TABLE_L] += (leftOnTable - joints[TABLE_L]) * ease;
+    joints[TABLE_R] += (rightOnTable * (a.pose === 'sittalk' ? 0.3 : 1) - joints[TABLE_R]) * ease;
+    return target;
+  }
+  // The ground under a kneeling figure's forward foot, and (into a.y) under its knee, not only under the middle of the figure.
+  const FOOT_AHEAD = 0.62, // how far ahead of the hips the forward foot is planted, and how far behind them the knee rests
+    KNEE_BEHIND = 0.05;
+  function groundUnderKnee(a, size) {
+    const cosYaw = Math.cos(a.yaw),
+      sinYaw = Math.sin(a.yaw),
+      across = a.lx * size;
+    const foot = ground(a.x - cosYaw * across + sinYaw * FOOT_AHEAD * size, a.z + sinYaw * across + cosYaw * FOOT_AHEAD * size);
+    a.y = ground(a.x + cosYaw * across - sinYaw * KNEE_BEHIND * size, a.z - sinYaw * across - cosYaw * KNEE_BEHIND * size);
+    return foot;
+  }
+  // One knee and the toes behind it on the ground, the other foot planted flat in front, on the ground under that foot. Returns the pose's targets.
+  const KNEE_UP = 0.07, // how high the knee on the ground holds the hips above it, before the thigh
+    KNEELING_SHIN = 1.75; // the bend of the knee on the ground, less the angle of its thigh
+  function kneelTarget(a, w, footGround) {
+    const stance = w.stance,
+      joints = a.joints,
+      lean = stance[TRUNK],
+      back = lean + stance[THIGH_R],
+      hipY = KNEE_UP + THIGH * Math.cos(back),
+      thighAngle = Math.acos(clamp((hipY - SHIN - clamp((footGround - a.y) / w.size, -0.3, 0.25)) / THIGH, -0.5, 0.75));
+    const target = editable(stance);
+    target[HIPS] = hipY - HIP_HEIGHT * Math.cos(lean);
+    target[THIGH_L] = -thighAngle - lean;
+    joints[KNEE_L] = thighAngle;
+    joints[KNEE_R] = KNEELING_SHIN - back;
+    return target;
+  }
+  // Two-bone reach in the fore-and-aft plane: from the shoulder to a target (forward, up) in figure units, giving the upper arm's
+  // angle forward of straight down and the bend of the elbow.
+  const reach = [0, 0],
+    FULL_REACH = 0.995, // a target further than this share of the arm's length is brought in to it
+    CLOSEST = 0.14; // and one nearer the shoulder than this is taken as this far
+  const armIK = (forward, up) => solveTwoBone(reach, UPPER_ARM, FOREARM, forward, up, CLOSEST, (UPPER_ARM + FOREARM) * FULL_REACH);
+  // A seated figure's arms reach for where its hands rest (seatTarget), as far as it is seated.
+  function seatedArms(a, w, lean, freeL = 1, freeR = 1) {
+    const joints = a.joints,
+      seatedL = w.seated * freeL,
+      seatedR = w.seated * freeR;
+    let solved = armIK(joints[HAND_L_FWD], joints[HAND_L_UP]);
+    w.armL = lerp(w.armL, -solved[0] - lean, seatedL);
+    w.foreL = lerp(w.foreL, -solved[1], seatedL);
+    solved = armIK(joints[HAND_R_FWD], joints[HAND_R_UP]);
+    w.armR = lerp(w.armR, -solved[0] - lean, seatedR);
+    w.foreR = lerp(w.foreR, -solved[1], seatedR);
+  }
+  // How far each seated forearm lies on the table (0 to 1).
+  const onTable = (a, left) => a.joints[left ? TABLE_L : TABLE_R];
+  // The bend of a knee that does not stand: a seated, kneeling, climbing or crawling figure's.
+  const kneeOf = (a, left) => a.joints[left ? KNEE_L : KNEE_R];
+  // Bends the knees of legs that do not stand (a climber's, a crawler's) under their thighs.
+  function freeKnees(a, thighL, thighR) {
+    a.joints[KNEE_L] = clamp(-thighL, 0, 1.6) * 1.05;
+    a.joints[KNEE_R] = clamp(-thighR, 0, 1.6) * 1.05;
+  }
+
+  // Fits crawling (`crawl`) and recumbent (`dead`, `lie`, `prone`) limbs and spine to curved/sloped terrain under the figure.
+  const CRAWL_SPAN = 0.82,
+    CRAWL_WIDTH = 0.28,
+    RECUMBENT_LENGTH = 1.7,
+    RECUMBENT_WIDTH = 0.35;
+  function conformGroundPosture(a, w, target) {
+    _groundConform.mode = 0;
+    _groundConform.crawlPitch = 0;
+    _groundConform.crawlRoll = 0;
+    _groundConform.chestPitch = 0;
+    _groundConform.headPitch = 0;
+    _groundConform.headRoll = 0;
+    _groundConform.kneeRelax = 0;
+    if (!w.human || !w.grounded) return null;
+    if (a.pose === 'crawl') {
+      solveCrawlSlope(ground, a.x, a.z, a.yaw, CRAWL_SPAN * w.size, CRAWL_WIDTH * w.size, _crawlSlope);
+      if (target === w.stance) target = editable(target);
+      target[HIPS] += _crawlSlope.hipOffset / w.size;
+      _groundConform.mode = 1;
+      _groundConform.crawlPitch = _crawlSlope.pitch;
+      _groundConform.crawlRoll = _crawlSlope.roll;
+      return target;
+    }
+    if (a.cur[LIE] > 0.2) {
+      solveRecumbentSlope(ground, a.x, a.z, a.yaw, a.fall, RECUMBENT_LENGTH * w.size, RECUMBENT_WIDTH * w.size, _recSlope);
+      _groundConform.mode = 2;
+      _groundConform.chestPitch = _recSlope.chestPitch;
+      _groundConform.headPitch = _recSlope.headPitch;
+      _groundConform.headRoll = _recSlope.headRoll;
+      _groundConform.kneeRelax = _recSlope.kneeRelax;
+    }
+    return target;
+  }
+
+  function groundConformState() {
+    return _groundConform.mode ? _groundConform : null;
+  }
+
+  return {
+    conformGroundPosture,
+    freeKnees,
+    groundConformState,
+    groundUnderKnee,
+    kneeOf,
+    kneelTarget,
+    onTable,
+    placedSeat,
+    seatTarget,
+    seatedArms,
+  };
+}
+
+export { createFigureSeat, saddleHips };

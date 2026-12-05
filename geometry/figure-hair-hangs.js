@@ -1,0 +1,108 @@
+/**
+ * Hair that hangs below the nape on a near body: long falls of locks that swing on the hair's bone.
+ * @module
+ */
+import * as THREE from 'three';
+import { hang, knot, nearFallRings, plait } from './hair-gathers.js';
+import { sstep, TAU } from '../math/scalar.js';
+
+const FALL_LONG = 0.35;
+// The fall under the long locks: a sheet round the back of the head and neck from where the locks leave the head (the mass
+// of the hair is drawn in under it: figure-hair.js), uneven at its hem, each strip's shade by `hash`.
+function nearFall(patch, rings, colour, salt, hash) {
+  const A0 = Math.PI + 0.1,
+    A1 = TAU - 0.1,
+    long = Math.min(1, (rings[0][0] - rings[rings.length - 1][0]) / FALL_LONG);
+  hang(
+    patch,
+    rings.map(r => [r[0], r[1], r[2], 0, r[3]]),
+    {
+      rows: 9,
+      sides: 22,
+      a0: A0,
+      a1: A1,
+      colour,
+      root: 1,
+      swell: (v, a) => 1 + long * (0.015 * Math.cos(a * 9 + salt) * (0.4 + v) + 0.012 * v * Math.cos(a * 5 - salt)),
+      hem: a => long * (0.02 + 0.03 * (0.5 + 0.5 * Math.sin(a * 6 + salt * 0.37))),
+      tone: (v, a) => 0.9 + 0.12 * hash(Math.round(a * 5), 3, salt),
+    },
+  );
+}
+
+// What a tied cut gathers behind the head. fig.HY is the height of the head's middle.
+function nearTie(patch, fig, head, style, mass) {
+  const { hair, HY } = fig,
+    ring = (y, rx, rz, cz, x = 0, z = -0.1) => [y, rx, rz, x, z + cz],
+    lobes = (n, deep) => (v, a) => 1 + deep * Math.cos(a * n + v * 3) * sstep(0, 0.2, v);
+  // Start the gathered hair inside this head's shaped nape; the tie then sits on a continuous lock.
+  const nape = () => {
+    const p = mass.at(new THREE.Vector3(0, -0.22, -0.976).normalize(), -0.007, new THREE.Vector3());
+    const at = head.place([p.x, p.y, p.z, 0, 0, -1]);
+    return [at[1], 0.024, 0.019, at[0], at[2]];
+  };
+  if (style === 'swept')
+    hang(
+      patch,
+      [
+        nape(),
+        ring(HY - 0.045, 0.019, 0.019, -0.001),
+        ring(HY - 0.085, 0.024, 0.021, -0.014),
+        ring(HY - 0.135, 0.017, 0.015, -0.018),
+        ring(HY - 0.17, 0.003, 0.003, -0.016),
+      ],
+      {
+        rows: 7,
+        sides: 8,
+        colour: hair,
+        swell: lobes(3, 0.07),
+      },
+    );
+  if (style === 'tail')
+    hang(
+      patch,
+      [
+        nape(),
+        ring(HY - 0.045, 0.019, 0.019, -0.001),
+        ring(HY - 0.09, 0.028, 0.024, -0.018),
+        ring(1.47, 0.026, 0.022, -0.03),
+        ring(1.38, 0.019, 0.016, -0.036),
+        ring(1.31, 0.009, 0.008, -0.035),
+        ring(1.27, 0.002, 0.002, -0.033),
+      ],
+      { rows: 11, sides: 9, colour: hair, swell: lobes(3, 0.09) },
+    );
+  if (style === 'bun') knot(patch, head.place, [0, 0.07, -0.094], [0.043, 0.038, 0.043], hair, 8, 14);
+  if (style === 'topknot') knot(patch, head.place, [0, 0.135, -0.03], [0.027, 0.032, 0.027], hair, 7, 12);
+  if (style === 'plait')
+    plait(
+      patch,
+      [
+        ring(HY - 0.03, 0.027, 0.022, 0),
+        ring(1.5, 0.027, 0.02, -0.02),
+        ring(1.32, 0.023, 0.018, -0.036),
+        ring(1.14, 0.017, 0.014, -0.036),
+        ring(1.06, 0.004, 0.004, -0.034),
+      ],
+      {
+        turn: 0.036,
+        sides: 6,
+        side: Math.PI / 2,
+        colour: hair,
+      },
+    );
+  if (style === 'braids')
+    for (const s of [-1, 0, 1])
+      plait(
+        patch,
+        [
+          ring(HY + 0.0, 0.016, 0.013, 0, s * 0.05, -0.085 + Math.abs(s) * 0.02),
+          ring(1.5, 0.016, 0.013, -0.02, s * 0.05, -0.085 + Math.abs(s) * 0.02),
+          ring(1.3, 0.015, 0.012, -0.03, s * 0.05, -0.085 + Math.abs(s) * 0.02),
+          ring(1.12, 0.007, 0.006, -0.03, s * 0.05, -0.085 + Math.abs(s) * 0.02),
+        ],
+        { turn: 0.04, sides: 4, side: Math.PI / 2, colour: hair, from: s * 3.3 },
+      );
+}
+
+export { nearFall, nearFallRings, nearTie };

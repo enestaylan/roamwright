@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Fortification · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas tabindex="0" aria-label="A walled coastal town with towers, battlements, vaulted gatehouse, wall walk and inner court"></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/fortification.js">Source</a>
+        <form method="get">
+          <input type="hidden" id="style-input" name="style" value="great" />
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="11" required />
+          <button type="submit" title="Rebuild walls with this seed" aria-label="Rebuild walls with this seed">→</button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Fortification</h1>
+        <p>Curtain walls, flanking towers, vaulted gatehouses, wall-walk and an arched inner citadel in three architectural styles.</p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="ramparts" aria-pressed="true">Ramparts</button>
+          <button type="button" data-view="gatehouse" aria-pressed="false">Gatehouse</button>
+          <button type="button" data-view="citadel" aria-pressed="false">Citadel</button>
+        </div>
+        <div class="views" role="group" aria-label="Wall style">
+          <button type="button" data-style="great" aria-pressed="false">Great walls</button>
+          <button type="button" data-style="round" aria-pressed="false">Round brick</button>
+          <button type="button" data-style="square" aria-pressed="false">Square stone</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./fortification.js"></script>
+  </body>
+</html>

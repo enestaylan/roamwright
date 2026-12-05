@@ -1,0 +1,407 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { RENDER_LAYERS } from '../rendering/context.js';
+import { createPipelineWarmup } from '../rendering/warm-pipelines.js';
+
+const CONDITION_SATISFIED = 0x911c;
+const TIMEOUT_EXPIRED = 0x911a;
+const WAIT_FAILED = 0x911d;
+
+// A renderer that records what Three would draw for a view (the meshes and lights that pass the view's layers, into the
+// target, viewport and scissor it was given) and whose fence is passed by hand.
+function mockRenderer(programsOf) {
+  let target = null;
+  let face = 0;
+  let mip = 0;
+  let flushed = 0;
+  let deleted = 0;
+  const viewport = new THREE.Vector4(0, 0, 1280, 720);
+  const scissor = new THREE.Vector4(0, 0, 1280, 720);
+  let scissorTest = false;
+  const forced = []; // the answers the next questions give, one each, whatever the card did
+  // Three's setters take either a vector or four numbers.
+  const set = (into, x, y, width, height) => (typeof x === 'number' ? into.set(x, y, width, height) : into.copy(x));
+  return {
+    info: { render: { calls: 0 } },
+    shadowMap: { autoUpdate: true, needsUpdate: true },
+    autoClear: true,
+    renders: [],
+    properties: { get: material => programsOf.get(material) ?? {} },
+    getRenderTarget: () => target,
+    setRenderTarget(next, nextFace = 0, nextMip = 0) {
+      target = next;
+      face = nextFace;
+      mip = nextMip;
+    },
+    getActiveCubeFace: () => face,
+    getActiveMipmapLevel: () => mip,
+    getViewport: out => out.copy(viewport),
+    setViewport: (x, y, width, height) => set(viewport, x, y, width, height),
+    getScissor: out => out.copy(scissor),
+    setScissor: (x, y, width, height) => set(scissor, x, y, width, height),
+    getScissorTest: () => scissorTest,
+    setScissorTest: value => (scissorTest = value),
+    getContext: () => ({
+      SYNC_GPU_COMMANDS_COMPLETE: 0x9117,
+      TIMEOUT_EXPIRED,
+      WAIT_FAILED,
+      fenceSync: () => ({}),
+      flush: () => flushed++,
+      deleteSync: () => deleted++,
+      clientWaitSync: () => (forced.length ? forced.shift() : TIMEOUT_EXPIRED),
+    }),
+    render(scene, camera) {
+      const drawn = [];
+      const lights = [];
+      scene.traverseVisible(object => {
+        if (!object.layers.test(camera.layers)) return;
+        if (object.isMesh || object.isPoints || object.isLine || object.isSprite) drawn.push(object);
+        if (object.isLight) lights.push(object);
+      });
+      this.renders.push({
+        drawn,
+        lights,
+        culled: drawn.map(object => object.frustumCulled),
+        target,
+        viewport: (target ? target.viewport : viewport).clone(),
+        scissor: (target ? target.scissor : scissor).clone(),
+        scissorTest: target ? target.scissorTest : scissorTest,
+        autoClear: this.autoClear,
+        shadowAuto: this.shadowMap.autoUpdate,
+        shadowNeeds: this.shadowMap.needsUpdate,
+      });
+    },
+    pass: () => forced.push(CONDITION_SATISFIED), // one question finds the card has passed the fence
+    fail: () => forced.push(WAIT_FAILED), // one question finds the fence lost with the context
+    get flushed() {
+      return flushed;
+    },
+    get deleted() {
+      return deleted;
+    },
+  };
+}
+
+// A program wrapper as Three keeps it on a material: an id, and whether its link is complete.
+function program(id, ready = true) {
+  let linked = ready;
+  return { id, isReady: () => linked, link: () => (linked = true) };
+}
+
+// The fixtures of one scene: a camera looking at the origin from twenty metres, a sun, and meshes that differ in what
+// the warm-up picks by.
+function fixtures(t) {
+  // Run queued tasks without keeping a browser port alive in the Node test runner.
+  t.mock.method(
+    globalThis,
+    'MessageChannel',
+    class {
+      port1 = {};
+      port2 = { postMessage: () => setImmediate(() => this.port1.onmessage()) };
+    },
+  );
+  const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.25, 500);
+  camera.position.set(0, 0, 20);
+  camera.lookAt(0, 0, 0);
+  const scene = new THREE.Scene();
+  const sun = new THREE.DirectionalLight();
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial());
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), ground.material); // the same programs and layout: one representative
+  const behind = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), ground.material); // out of the view
+  behind.position.z = 200;
+  const tree = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), ground.material, 2); // another vertex layout
+  tree.position.x = -3;
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()); // still linking
+  lamp.position.x = 3;
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()); // never compiled
+  chest.position.x = 5;
+  const curtain = new THREE.Mesh(new THREE.BoxGeometry(), ground.material); // not shown
+  curtain.visible = false;
+  const rain = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()); // on a layer the view does not see
+  rain.position.x = -5;
+  rain.layers.set(5);
+  const birds = new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 6, 0)]), ground.material); // positions only
+  scene.add(sun, ground, wall, behind, tree, lamp, chest, curtain, rain, birds);
+  const linked = program(1);
+  const linking = program(2, false);
+  const programsOf = new Map([
+    [ground.material, { programs: new Map([['target', linked]]) }],
+    [lamp.material, { programs: new Map([['target', linking]]) }],
+  ]);
+  const renderer = mockRenderer(programsOf);
+  const target = new THREE.WebGLRenderTarget(640, 360, { type: THREE.HalfFloatType, format: THREE.RGBFormat });
+  let into = target;
+  const lookedUp = [];
+  const warm = createPipelineWarmup({
+    renderer,
+    scene,
+    camera,
+    target: () => into,
+    useProgram: program => lookedUp.push(program),
+    place: () => scene.updateMatrixWorld(),
+  });
+  // Lets the pump ask about the fence and draw what it may.
+  const settle = () => new Promise(resolve => setTimeout(resolve, 15));
+  return {
+    renderer,
+    scene,
+    camera,
+    sun,
+    ground,
+    wall,
+    behind,
+    tree,
+    lamp,
+    chest,
+    curtain,
+    rain,
+    birds,
+    linked,
+    linking,
+    programsOf,
+    lookedUp,
+    warm,
+    settle,
+    setTarget: next => (into = next),
+    target,
+  };
+}
+
+test('the pipeline warm-up queues one representative per linked (program, vertex layout) in the view, and hands them over one at a time', async t => {
+  const f = fixtures(t);
+  assert.equal(
+    f.warm.enqueue(),
+    3,
+    'the ground (for it and the wall), the instanced tree and the points; not the unlinked, uncompiled, hidden, other-layer or out-of-view meshes',
+  );
+  assert.equal(f.renderer.renders.length, 1, 'the first is drawn at once: the card is idle');
+  assert.equal(f.warm.busy, true);
+  const first = f.renderer.renders[0];
+  assert.deepEqual(first.drawn, [f.ground]);
+  assert.deepEqual(first.lights, [f.sun], "the view's light, lent to the draw so the program is the scene's");
+  assert.deepEqual(first.viewport.toArray(), [0, 0, 1, 1]);
+  assert.deepEqual(first.scissor.toArray(), [0, 0, 1, 1]);
+  assert.equal(first.scissorTest, true);
+  assert.equal(first.target, f.target);
+  assert.equal(first.autoClear, false, 'nothing cleared');
+  assert.equal(first.shadowAuto, false, 'no shadow map drawn');
+  assert.equal(first.shadowNeeds, false);
+  assert.deepEqual(f.lookedUp, [f.linked], "the program's uniforms looked up before its draw");
+  assert.equal(f.renderer.flushed, 1, 'the draw is handed to the card at once');
+  // Everything is put back after the draw.
+  assert.equal(f.renderer.getRenderTarget(), null);
+  assert.equal(f.renderer.autoClear, true);
+  assert.equal(f.renderer.shadowMap.autoUpdate, true);
+  assert.equal(f.renderer.shadowMap.needsUpdate, true);
+  assert.equal(f.camera.layers.mask, 1);
+  assert.equal(f.ground.layers.mask, 1);
+  assert.equal(f.sun.layers.mask, 1);
+  assert.equal(f.ground.frustumCulled, true);
+  assert.deepEqual(f.target.viewport.toArray(), [0, 0, 640, 360]);
+  assert.deepEqual(f.target.scissor.toArray(), [0, 0, 640, 360]);
+  assert.equal(f.target.scissorTest, false);
+  // Nothing more is drawn until the card passes the first draw's fence.
+  await f.settle();
+  assert.equal(f.renderer.renders.length, 1);
+  assert.deepEqual(f.renderer.renders[0].culled, [false], 'drawn wherever it stands');
+  f.renderer.pass();
+  await f.settle();
+  assert.equal(f.renderer.renders.length, 2);
+  assert.deepEqual(f.renderer.renders[1].drawn, [f.tree]);
+  assert.equal(f.renderer.deleted, 1, 'the passed fence is let go');
+  f.renderer.pass();
+  await f.settle();
+  assert.equal(f.renderer.renders.length, 3);
+  assert.deepEqual(f.renderer.renders[2].drawn, [f.birds]);
+  assert.equal(f.renderer.deleted, 2, 'each passed fence is let go');
+  assert.equal(f.warm.busy, true, 'the last draw is in flight until the card passes its fence');
+  f.renderer.pass();
+  await f.settle();
+  assert.equal(f.renderer.renders.length, 3, 'the queue is empty: the pass ends');
+  assert.equal(f.warm.busy, false);
+  assert.equal(f.renderer.deleted, 3);
+  assert.equal(f.tree.layers.mask, 1);
+  assert.equal(f.tree.frustumCulled, true);
+});
+
+test('a later enqueue queues only what is new, and the same combination is never handed over twice', async t => {
+  const f = fixtures(t);
+  assert.equal(
+    f.warm.enqueue({ cull: false }),
+    3,
+    'behind the camera, the same programs and layout as the ground: queued once for them all',
+  );
+  assert.equal(f.renderer.renders.length, 1);
+  assert.equal(f.warm.enqueue({ cull: false }), 0, 'nothing new, queued or handed over');
+  f.linking.link();
+  const ship = new THREE.Mesh(new THREE.CylinderGeometry(), f.lamp.material); // new since, with the now-linked program
+  f.scene.add(ship);
+  assert.equal(f.warm.enqueue({ cull: false }), 1, 'the lamp and the ship share the program and the layout: one more');
+  for (let i = 0; i < 4; i++) {
+    f.renderer.pass();
+    await f.settle();
+  }
+  assert.deepEqual(
+    f.renderer.renders.map(render => render.drawn[0]),
+    [f.ground, f.tree, f.birds, f.lamp],
+  );
+  assert.equal(f.warm.busy, false);
+});
+
+test('stop drops the queue: the draw in flight is passed by the card and nothing more is drawn', async t => {
+  const f = fixtures(t);
+  f.warm.enqueue({ cull: false });
+  assert.equal(f.renderer.renders.length, 1);
+  f.warm.stop();
+  f.renderer.pass();
+  await f.settle();
+  assert.equal(f.renderer.renders.length, 1);
+  assert.equal(f.warm.busy, false);
+  assert.equal(f.camera.layers.mask, 1);
+  assert.equal(f.renderer.getRenderTarget(), null);
+  assert.equal(f.warm.enqueue({ cull: false }), 2, 'what was dropped can be queued again, the draw in flight cannot');
+  for (let i = 0; i < 2; i++) {
+    f.renderer.pass();
+    await f.settle();
+  }
+  assert.deepEqual(
+    f.renderer.renders.map(render => render.drawn[0]),
+    [f.ground, f.tree, f.birds],
+  );
+});
+
+test('the screen is the target when the scene draws straight to it, and another target format is another set of pipelines', async t => {
+  const f = fixtures(t);
+  f.setTarget(null);
+  assert.equal(f.warm.enqueue(), 3);
+  const screen = f.renderer.renders[0];
+  assert.equal(screen.target, null);
+  assert.deepEqual(screen.viewport.toArray(), [0, 0, 1, 1]);
+  assert.deepEqual(screen.scissor.toArray(), [0, 0, 1, 1]);
+  assert.equal(screen.scissorTest, true);
+  for (let i = 0; i < 3; i++) {
+    f.renderer.pass();
+    await f.settle();
+  }
+  assert.equal(f.warm.busy, false);
+  assert.equal(f.renderer.renders.length, 3);
+  // The renderer's own viewport and scissor are back.
+  const viewport = new THREE.Vector4();
+  f.renderer.getViewport(viewport);
+  assert.deepEqual(viewport.toArray(), [0, 0, 1280, 720]);
+  assert.equal(f.renderer.getScissorTest(), false);
+  // The same screen again: nothing new. A target of other formats: everything again.
+  assert.equal(f.warm.enqueue(), 0);
+  f.setTarget(f.target);
+  assert.equal(f.warm.enqueue(), 3, 'other formats: other pipelines');
+  f.warm.stop();
+  f.renderer.pass();
+  await f.settle();
+  assert.equal(f.warm.busy, false);
+});
+
+test('a light hidden since the enqueue is not lent, and a lost fence is not waited for', async t => {
+  const f = fixtures(t);
+  f.warm.enqueue({ cull: false });
+  assert.deepEqual(f.renderer.renders[0].lights, [f.sun]);
+  f.sun.visible = false;
+  f.renderer.fail(); // the context was lost: the fence cannot be passed
+  await f.settle();
+  assert.equal(f.renderer.renders.length, 2, 'the pump went on past the lost fence');
+  assert.deepEqual(f.renderer.renders[1].lights, [], 'the hidden light is left out');
+  assert.equal(f.sun.layers.mask, 1);
+  assert.equal(f.warm.busy, true, 'the rest of the queue waits for a fence again');
+  f.warm.stop();
+});
+
+test('the warm-up draws on the layer the context reserves for it', () => {
+  assert.equal(RENDER_LAYERS.warmDraw, 29);
+});
+
+test('enqueuePasses warms full-screen passes into their own targets without colliding across formats and releases scratch geometry on dispose', async t => {
+  const f = fixtures(t);
+  const aoMat = new THREE.ShaderMaterial();
+  const bloomMat = new THREE.ShaderMaterial();
+  const presentMat = new THREE.ShaderMaterial();
+  const unlinkedMat = new THREE.ShaderMaterial();
+  const aoProg = program(10);
+  const bloomProg = program(11);
+  const presentProg = program(12);
+  const unlinkedProg = program(13, false);
+  f.programsOf.set(aoMat, { programs: new Map([['t', aoProg]]) });
+  f.programsOf.set(bloomMat, { programs: new Map([['t', bloomProg]]) });
+  f.programsOf.set(presentMat, { programs: new Map([['t', presentProg]]) });
+  f.programsOf.set(unlinkedMat, { programs: new Map([['t', unlinkedProg]]) });
+  const aoRT = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, format: THREE.RGFormat, depthBuffer: false });
+  const bloomA = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, format: THREE.RGBFormat, depthBuffer: false });
+  bloomA.texture.internalFormat = 'R11F_G11F_B10F';
+  const bloomB = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, format: THREE.RGBFormat, depthBuffer: false });
+  bloomB.texture.internalFormat = 'R11F_G11F_B10F';
+
+  const queued = f.warm.enqueuePasses([
+    [aoMat, aoRT],
+    [bloomMat, bloomA],
+    [bloomMat, bloomB], // same format + program as bloomA: deduplicated
+    [presentMat, null],
+    [unlinkedMat, aoRT], // still linking: skipped
+  ]);
+  assert.equal(queued, 3, 'ao, one bloom format, and screen present; duplicate bloom format and unlinked pass skipped');
+  assert.equal(f.renderer.renders.length, 1);
+  assert.equal(f.renderer.renders[0].target, aoRT);
+  assert.deepEqual(f.renderer.renders[0].viewport.toArray(), [0, 0, 1, 1]);
+  assert.deepEqual(f.renderer.renders[0].scissor.toArray(), [0, 0, 1, 1]);
+  assert.equal(f.renderer.renders[0].scissorTest, true);
+  assert.equal(f.renderer.renders[0].autoClear, false);
+  assert.deepEqual(aoRT.viewport.toArray(), [0, 0, 16, 16], 'pass target viewport restored');
+  assert.equal(aoRT.scissorTest, false, 'pass target scissorTest restored');
+
+  // Enqueuing scene objects does not clear previously recorded pass formats or vice versa.
+  assert.equal(f.warm.enqueue(), 3);
+  for (let i = 0; i < 6; i++) {
+    f.renderer.pass();
+    await f.settle();
+  }
+  assert.equal(f.warm.busy, false);
+  assert.equal(f.renderer.renders.length, 6);
+  assert.equal(f.renderer.renders[1].target, bloomA);
+  assert.equal(f.renderer.renders[2].target, null);
+  assert.equal(f.renderer.renders[3].target, f.target);
+  assert.equal(f.warm.enqueuePasses([[aoMat, aoRT]]), 0, 'already warmed pass is not repeated after scene enqueue');
+  assert.equal(f.warm.enqueue(), 0, 'already warmed scene objects are not repeated');
+
+  f.warm.dispose();
+  aoRT.dispose();
+  bloomA.dispose();
+  bloomB.dispose();
+});
+
+test('batch submits up to N draws per fence with all uniform lookups before the burst draws', async t => {
+  const f = fixtures(t);
+  const events = [];
+  const origRender = f.renderer.render.bind(f.renderer);
+  f.renderer.render = (s, c) => {
+    events.push('draw');
+    return origRender(s, c);
+  };
+  const warm = createPipelineWarmup({
+    renderer: f.renderer,
+    scene: f.scene,
+    camera: f.camera,
+    target: () => f.target,
+    useProgram: prog => events.push('use:' + prog.id),
+    place: () => f.scene.updateMatrixWorld(),
+  });
+  assert.equal(warm.enqueue({ batch: 2 }), 3);
+  assert.equal(f.renderer.renders.length, 2, 'first burst submits 2 draws before waiting on one fence');
+  assert.equal(f.renderer.flushed, 1, 'one fence and flush per burst');
+  assert.deepEqual(events, ['use:1', 'use:1', 'draw', 'draw'], 'all uniform lookups precede the burst draws');
+  f.renderer.pass();
+  await f.settle();
+  assert.equal(f.renderer.renders.length, 3, 'second burst submits the remaining draw');
+  assert.equal(f.renderer.flushed, 2);
+  f.renderer.pass();
+  await f.settle();
+  assert.equal(warm.busy, false);
+  warm.dispose();
+});

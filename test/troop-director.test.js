@@ -1,0 +1,265 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from 'three';
+import { mulberry32 } from '../math/random.js';
+import { CrowdFigure } from '../motion/crowd-figure.js';
+import {
+  TROOP_EASE,
+  TROOP_SADDLE,
+  TROOP_UNSEEN,
+  applyTroopCue,
+  defaultTroopRole,
+  marchPace,
+  musterTroop,
+  refreshTroopOpponents,
+  sendTroopMember,
+  standTroop,
+  stepTroopMember,
+  troopSlot,
+} from '../motion/troop-director.js';
+import { createVolleyState } from '../motion/troop-volleys.js';
+import { createTroopDirector } from '../rendering/troop-director.js';
+import { createTroopVolleys } from '../rendering/troop-volleys.js';
+
+const flushMicrotasks = async () => {
+  for (let i = 0; i < 4; i++) await new Promise(setImmediate);
+};
+
+test('musterTroop, troopSlot and marchPace compute deterministic staggered ranks and eased marches', () => {
+  const rng = mulberry32(42);
+  const spec = { n: 12, wide: 4, gap: [1.2, 1.4], loose: 0.25, kind: 'trooper' };
+  const m = musterTroop(spec, rng, { hasStandard: true });
+  assert.equal(m.list.length, 12);
+  assert.equal(m.ranks.length, 12);
+  assert.equal(m.files.length, 12);
+  assert.ok(m.halfWidth >= 1.2);
+
+  const out = { x: 0, z: 0 };
+  troopSlot(m.list[0], 10, -5, Math.PI / 2, 1, out);
+  assert.ok(Math.abs(out.x - (10 + m.list[0].slotZ)) < 1e-6);
+  assert.ok(Math.abs(out.z - (-5 - m.list[0].slotX)) < 1e-6);
+
+  const p0 = marchPace(0, { at: 0, rate: 0 }, TROOP_EASE);
+  const pMid = marchPace(0.5, { at: 0, rate: 0 }, TROOP_EASE);
+  const pEnd = marchPace(1, { at: 0, rate: 0 }, TROOP_EASE);
+  assert.equal(p0.at, 0);
+  assert.equal(p0.rate, 0);
+  assert.ok(Math.abs(pMid.at - 0.5) < 1e-6);
+  assert.ok(pMid.rate > 1);
+  assert.ok(Math.abs(pEnd.at - 1) < 1e-6);
+  assert.equal(pEnd.rate, 0);
+});
+
+test('applyTroopCue and stepTroopMember drive go, fight, fall, rise, role, show and hide', () => {
+  const rng = mulberry32(77);
+  const specA = { n: 28, wide: 7, gap: [1.1, 1.3], kind: 'trooper', body: 'north', at: [0, 0], face: [0, 20] };
+  const specB = { n: 28, wide: 7, gap: [1.1, 1.3], kind: 'raider', body: 'south', at: [0, 8], face: [0, -20] };
+  const makeTroop = (name, spec) => {
+    const m = musterTroop(spec, rng);
+    const troop = {
+      name,
+      spec,
+      ...m,
+      ranged: false,
+      at: { x: spec.at[0], z: spec.at[1] },
+      yaw: Math.atan2(spec.face[0] - spec.at[0], spec.face[1] - spec.at[1]),
+      facing: 0,
+      cx: 0,
+      cz: 0,
+      busy: false,
+      fighting: false,
+      visible: true,
+      engageDepth: 0,
+      volleyTarget: null,
+      nextVolleyAt: 0,
+      nextDustAt: 0,
+      dustCursor: 0,
+      phase: 0.4,
+    };
+    standTroop(troop);
+    return troop;
+  };
+  const a = makeTroop('lineA', specA);
+  const b = makeTroop('lineB', specB);
+  const host = { troops: { lineA: a, lineB: b }, opponentsDirty: true };
+  assert.equal(defaultTroopRole(specA), 'ready');
+  assert.equal(defaultTroopRole({ mounted: true }), 'ride');
+  assert.equal(defaultTroopRole({ kind: 'mob' }), 'wait');
+
+  // March A forward
+  applyTroopCue(host, [0, 'cue', 'demo', 'go', 'lineA', 0, 3, 4, 0, 20], { x: 0, z: 0 }, 0);
+  assert.equal(a.busy, true);
+  for (let step = 0; step < 25; step++) {
+    for (const g of a.list) stepTroopMember(g, step * 0.25, 0.25, 0);
+  }
+  assert.ok(Math.abs(a.list[0].az - (3 + a.list[0].slotZ)) < 1e-4);
+
+  // Engage in melee and check opponent matching
+  applyTroopCue(host, [6, 'cue', 'demo', 'fight', ['lineA', 'lineB'], 1.2], { x: 0, z: 0 }, 6);
+  refreshTroopOpponents([a, b]);
+  assert.ok(a.engageDepth > 0.3 && b.engageDepth > 0.3);
+  assert.equal(a.volleyTarget, b);
+
+  // Fall with full wipe and verify fall-land callback
+  let landed = 0;
+  applyTroopCue(host, [8, 'cue', 'demo', 'fall', 'lineA', 1, 1], { x: 0, z: 0 }, 8);
+  for (let step = 0; step < 20; step++) {
+    for (const g of a.list) stepTroopMember(g, 8 + step * 0.15, 0.15, a.engageDepth, () => landed++);
+  }
+  assert.equal(landed, a.list.length);
+  assert.ok(a.list.every(g => Math.abs(g.fall) === 1));
+
+  // Rise back up
+  applyTroopCue(host, [12, 'cue', 'demo', 'rise', 'lineA', 0.5], { x: 0, z: 0 }, 12);
+  for (let step = 0; step < 30; step++) {
+    for (const g of a.list) stepTroopMember(g, 12 + step * 0.15, 0.15, 0);
+  }
+  assert.ok(a.list.every(g => Math.abs(g.fall) < 1e-5));
+
+  // Hide and show
+  applyTroopCue(host, [17, 'cue', 'demo', 'hide', 'lineB'], { x: 0, z: 0 }, 17);
+  assert.equal(b.visible, false);
+  assert.ok(b.list.every(g => g.home === TROOP_UNSEEN && g.out === -1));
+  applyTroopCue(host, [18, 'cue', 'demo', 'show', 'lineB'], { x: 0, z: 0 }, 18);
+  assert.equal(b.visible, true);
+  assert.ok(b.list.every(g => g.home === undefined && g.out === -1));
+
+  // Role switch maps armed 'wait' to 'ready'
+  applyTroopCue(host, [19, 'cue', 'demo', 'role', 'lineA', 'wait'], { x: 0, z: 0 }, 19);
+  assert.ok(a.list.every(g => g.role === 'ready'));
+  sendTroopMember(a.list[0], 5, 5, 0, 0, 0.5);
+  assert.equal(a.list[0].ax, 5);
+});
+
+test('a troop can retreat facing forward and cheer without creating new crowd members', () => {
+  const spec = { n: 5, wide: 5, kind: 'guard' },
+    troop = { ...musterTroop(spec, mulberry32(21)), spec, at: { x: 0, z: 0 }, yaw: 0 },
+    host = { troops: { wall: troop } },
+    anchor = { x: 0, z: 0 };
+  standTroop(troop);
+  const member = troop.list[0],
+    originalZ = member.az;
+  applyTroopCue(host, [0, 'cue', 'demo', 'back', 'wall', 0, -1, 2, 0, 10], anchor, 0);
+  stepTroopMember(member, 1, 0.5, 0);
+  assert.ok(member.az < originalZ);
+  assert.equal(member.yaw, 0);
+  assert.ok(member.travel < 0);
+  applyTroopCue(host, [2, 'cue', 'demo', 'cheer', 'wall', 2.6], anchor, 2);
+  assert.equal(troop.list[0], member);
+  assert.ok(member.cheerAt >= 2 && member.cheerEnd > 4.5);
+  standTroop(troop);
+  assert.equal(member.cheerAt, 0);
+  assert.equal(member.cheerEnd, 0);
+});
+
+test('createVolleyState and createTroopVolleys launch ballistic arcs, stick on impact, and recycle', async () => {
+  const rng = mulberry32(101);
+  const fromTroop = {
+    ranged: true,
+    list: Array.from({ length: 8 }, (_, i) => ({ ax: i * 1.2, az: 0, fall: 0, mounted: false, home: undefined })),
+  };
+  const toTroop = {
+    ranged: false,
+    list: Array.from({ length: 8 }, (_, i) => ({ ax: i * 1.2, az: 45, fall: 0, mounted: false, home: undefined })),
+  };
+  const state = createVolleyState({ pool: 32, saddle: TROOP_SADDLE });
+  const launched = state.launch(fromTroop, toTroop, () => 0, 0, rng);
+  assert.ok(launched.fired >= 10);
+
+  let drawnMid = 0,
+    impacts = 0;
+  state.sample(
+    1.0,
+    () => impacts++,
+    (_i, _x, y) => {
+      if (y > 2) drawnMid++;
+    },
+  );
+  assert.ok(drawnMid > 0, 'arrows arc high in mid-flight');
+  state.sample(
+    3.5,
+    () => impacts++,
+    () => {},
+  );
+  assert.ok(impacts > 0, 'arrows register ground impacts');
+  assert.equal(
+    state.sample(
+      10,
+      () => {},
+      () => {},
+    ),
+    0,
+    'arrows recycle after stick time',
+  );
+
+  // Rendering wrapper builds instanced mesh and updates matrices
+  const group = new THREE.Group();
+  const dusts = [];
+  const volleys = createTroopVolleys({
+    group,
+    camera: { position: { x: 0, z: 20 } },
+    onDust: (...args) => dusts.push(args),
+  });
+  await flushMicrotasks();
+  volleys.launch(fromTroop, toTroop, () => 0, 0, mulberry32(101));
+  volleys.draw(1.0, () => 0);
+  assert.equal(volleys.mesh.visible, true);
+  assert.ok(volleys.mesh.count > 0);
+  volleys.draw(3.5, () => 0);
+  assert.ok(dusts.length > 0);
+  volleys.reset();
+  assert.equal(volleys.mesh.count, 0);
+  assert.equal(volleys.mesh.visible, false);
+});
+
+test('createTroopDirector raises opposing troops, steps cues, emits foley/dust and resets', async () => {
+  let elapsed = 0;
+  const camera = { position: { x: 0, z: 0 } };
+  const dusts = [];
+  const clashes = [];
+  const volleys = [];
+  const crowdsAdded = [];
+  const director = createTroopDirector({
+    seed: 17,
+    camera,
+    getTime: () => elapsed,
+    addCrowd: (list, tones, cx, cz, near, kind, bodyId, spaceId) => {
+      for (let i = 0; i < list.length; i++) list[i] = new CrowdFigure(list[i]);
+      crowdsAdded.push({ list, tones, cx, cz, near, kind, bodyId, spaceId });
+    },
+    onDust: (...args) => dusts.push(args),
+    onClash: (...args) => clashes.push(args),
+    onVolley: (...args) => volleys.push(args),
+  });
+  const sp = { id: 'plain', group: new THREE.Group(), ground: () => 0 };
+  const tick = director.raiseHost(sp, 'skirmish', [
+    {
+      originX: 0,
+      originZ: 0,
+      troops: {
+        northArchers: { body: 'north', kind: 'trooper', tones: [0x5e1f2a], n: 24, wide: 6, at: [0, -18], face: [0, 20] },
+        southLine: { body: 'south', kind: 'raider', tones: [0x2a4a6a], n: 24, wide: 6, at: [0, 18], face: [0, -20] },
+      },
+    },
+  ]);
+  await flushMicrotasks();
+  assert.equal(crowdsAdded.length, 2);
+  assert.equal(director.hostTroop('skirmish', 'northArchers').length, 24);
+
+  director.cue('skirmish', [0, 'cue', 'skirmish', 'fight', ['northArchers', 'southLine'], 1.1], { x: 0, z: 0 });
+  for (let i = 0; i < 12; i++) {
+    elapsed = i * 0.25;
+    tick(0.25);
+  }
+  assert.ok(dusts.length > 0);
+  assert.ok(clashes.length > 0);
+  assert.ok(volleys.length > 0);
+
+  director.resetAll();
+  assert.equal(director.getHost('skirmish').troops.northArchers.fighting, false);
+  director.releaseSpace('another-place');
+  assert.ok(director.getHost('skirmish'));
+  director.releaseSpace('plain');
+  assert.equal(director.getHost('skirmish'), null);
+  assert.equal(director.hostTroop('skirmish', 'northArchers'), undefined);
+});

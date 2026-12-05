@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1e2a30" />
+    <title>Scenes · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="A sunlit stone courtyard with two dueling figures, a crossbow bolt, an energy beam, a gilded prop and a glowing scene marker"
+    ></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/scenes.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="42" required />
+          <button type="submit" title="Rebuild courtyard with this seed" aria-label="Rebuild courtyard with this seed">→</button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Scenes</h1>
+        <p>
+          Melee duels with blade trails, flying bolts, energy beams, props, scene markers and automated camera cuts, with the fallen of an
+          earlier fight fixed in their attitudes.
+        </p>
+        <span class="status-pill" id="beat" aria-live="polite">Wide courtyard · duel</span>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Camera views">
+          <button type="button" data-view="auto" aria-pressed="true">Auto scene</button>
+          <button type="button" data-view="wide" aria-pressed="false">Wide courtyard</button>
+          <button type="button" data-view="duel" aria-pressed="false">Duel close-up</button>
+          <button type="button" data-view="marker" aria-pressed="false">Marker &amp; beam</button>
+          <button type="button" data-view="fallen" aria-pressed="false">Fallen</button>
+          <button type="button" data-do="replay">Replay</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./scenes.js"></script>
+  </body>
+</html>

@@ -1,0 +1,143 @@
+/**
+ * Interactive map canvas sizing and pointer/pinch/wheel/tap controller.
+ * @module
+ */
+import { fitMapDimensions } from '../runtime/map-view.js';
+
+/**
+ * Resizes a map canvas to fill its layout box at screen pixel density (capped at `maxDpr`),
+ * returning the updated `{ w, h, dpr }` physical pixel metrics.
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @param {HTMLElement} box Container element holding the canvas.
+ * @param {object} [options]
+ * @param {() => number} [options.viewportHeight] Live viewport height in CSS pixels.
+ * @param {number} [options.narrowShare=0.52] Maximum height fraction when stacked below a legend.
+ * @param {number} [options.minSide=240] Minimum CSS width and height.
+ * @param {number} [options.maxDpr=2] Maximum pixel density multiplier.
+ * @param {object} [options.host=globalThis] Host exposing `getComputedStyle`, `innerHeight`, `devicePixelRatio`.
+ * @returns {{ w: number, h: number, dpr: number }}
+ */
+export function fitMapCanvas(canvas, box, { viewportHeight, narrowShare = 0.52, minSide = 240, maxDpr = 2, host = globalThis } = {}) {
+  const parent = box.parentNode;
+  const stacked = host.getComputedStyle(parent).flexDirection === 'column';
+  const dims = fitMapDimensions({
+    stacked,
+    parentWidth: parent.clientWidth,
+    boxWidth: box.clientWidth,
+    boxHeight: box.clientHeight,
+    viewportHeight: viewportHeight ? viewportHeight() : host.innerHeight,
+    narrowShare,
+    minSide,
+    maxDpr,
+    devicePixelRatio: host.devicePixelRatio || 1,
+  });
+  canvas.style.width = dims.cssWidth + 'px';
+  canvas.style.height = dims.cssHeight + 'px';
+  canvas.width = dims.pixelWidth;
+  canvas.height = dims.pixelHeight;
+  return { w: dims.pixelWidth, h: dims.pixelHeight, dpr: dims.dpr };
+}
+
+/**
+ * Binds pointer dragging (pan), two-finger pinching (zoom), mouse-wheel zooming, and short-tap
+ * picking onto a map canvas. Returns a `dispose()` cleanup function that removes all listeners.
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @param {object} options
+ * @param {(dx: number, dy: number) => void} options.onPan Called with CSS-pixel deltas on single-pointer drag.
+ * @param {(factor: number) => void} options.onZoom Called with a multiplicative zoom factor on wheel or pinch.
+ * @param {(canvasX: number, canvasY: number) => void} options.onTap Called with canvas pixel coordinates on short tap/click.
+ * @param {(event: PointerEvent) => { x: number, y: number }} [options.getPoint] Reads event coordinates in the stage frame.
+ * @param {(el: HTMLElement) => { left: number, top: number, width: number, height: number }} [options.getRect] Reads element bounds in the stage frame.
+ * @param {() => { w: number, h: number }} [options.getSize] Current physical canvas pixel dimensions.
+ * @param {number} [options.dragThreshold=7] Maximum Manhattan drag in CSS pixels still treated as a tap.
+ * @param {number} [options.wheelFactor=1.18] Zoom step per wheel notch.
+ * @returns {{ dispose: () => void }}
+ */
+export function bindMapInput(
+  canvas,
+  {
+    onPan,
+    onZoom,
+    onTap,
+    getPoint = e => ({ x: e.clientX, y: e.clientY }),
+    getRect = el => el.getBoundingClientRect(),
+    getSize = () => ({ w: canvas.width, h: canvas.height }),
+    dragThreshold = 7,
+    wheelFactor = 1.18,
+  },
+) {
+  const pointers = new Map();
+  let drag = null;
+  let pinch = 0;
+
+  const onDown = e => {
+    try {
+      canvas.setPointerCapture?.(e.pointerId);
+    } catch {}
+    const pt = getPoint(e);
+    pointers.set(e.pointerId, { x: pt.x, y: pt.y });
+    drag = { x: pt.x, y: pt.y, moved: 0 };
+    if (pointers.size === 2) {
+      const pair = [...pointers.values()];
+      pinch = Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y);
+    }
+  };
+
+  const onMove = e => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const pt = getPoint(e);
+    const dx = pt.x - p.x;
+    const dy = pt.y - p.y;
+    p.x = pt.x;
+    p.y = pt.y;
+    if (pointers.size === 2) {
+      const pair = [...pointers.values()];
+      const d = Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y);
+      if (pinch > 0) onZoom(d / pinch);
+      pinch = d;
+      if (drag) drag.moved = 99;
+      return;
+    }
+    onPan(dx, dy);
+    if (drag) drag.moved += Math.abs(dx) + Math.abs(dy);
+  };
+
+  const onUp = e => {
+    pointers.delete(e.pointerId);
+    pinch = 0;
+    if (drag && drag.moved < dragThreshold && e.type === 'pointerup') {
+      const rect = getRect(canvas);
+      const pt = getPoint(e);
+      const { w, h } = getSize();
+      onTap(((pt.x - rect.left) / rect.width) * w, ((pt.y - rect.top) / rect.height) * h);
+    }
+    if (pointers.size === 0) drag = null;
+  };
+
+  const onWheel = e => {
+    e.preventDefault();
+    onZoom(e.deltaY < 0 ? wheelFactor : 1 / wheelFactor);
+  };
+
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+
+  return {
+    dispose() {
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('wheel', onWheel);
+      pointers.clear();
+      drag = null;
+      pinch = 0;
+    },
+  };
+}

@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { applyBurstWear, resolveScenePos, resolveSceneY, stepRidesProp, stepWalksOn } from '../runtime/scene-script.js';
+import { captionIndexAt, collectSceneZones, prepareSceneZones, resolveSceneAnchor } from '../runtime/scene-zones.js';
+import { createSurfaceClassifier } from '../runtime/foley-surface.js';
+import { actorHeadTop, createSceneCoverage } from '../rendering/scene-coverage.js';
+import { createSceneShots, gallopTremorLevel, protectMasterHeadroom, trackOrigin } from '../rendering/scene-shots.js';
+import { createSceneProps } from '../rendering/scene-props.js';
+
+test('scene script helpers resolve heights, positions, continuous walks, prop rides and burst wear', () => {
+  const ground = (x, z) => 1 + 0.1 * x - 0.05 * z;
+  const named = k => ({ terrace: { x: 20, y: 8, z: -10 }, parapet: 5.5 })[k];
+  assert.equal(resolveSceneY(2, 3, 0, 0, ground, named), 5);
+  assert.equal(resolveSceneY('ground', 3, 10, 0, ground, named), 2);
+  assert.equal(resolveSceneY(['ground', 0.5], 3, 10, 0, ground, named), 2.5);
+  assert.equal(resolveSceneY(['terrace', 1.5], 3, 0, 0, ground, named), 9.5);
+  assert.equal(resolveSceneY('parapet', 3, 0, 0, ground, named), 5.5);
+
+  const out = { x: 0, y: 0, z: 0 };
+  const actors = { hero: { x: 4, y: 1, z: -2, height: 1.8, active: true, wear: new THREE.Vector4() } };
+  resolveScenePos('hero', { x: 0, y: 0, z: 0 }, actors, ground, named, null, out);
+  assert.deepEqual(out, { x: 4, y: 1 + 1.8 * 0.72, z: -2 });
+  resolveScenePos([10, ['ground', 1], 0], { x: 0, y: 0, z: 0 }, actors, ground, named, null, out);
+  assert.deepEqual(out, { x: 10, y: 3, z: 0 });
+
+  const steps = [
+    [0, 'move', 'hero', 2, 0, 3],
+    [3.05, 'move', 'hero', 5, 0, 2],
+    [3.05, 'prop', 'ferry', 'to', 5, 0, 0, 1, 2],
+  ];
+  assert.equal(stepWalksOn(steps, 1, steps[0]), true);
+  assert.equal(stepRidesProp(steps, steps[1]), true);
+  assert.equal(stepRidesProp(steps, steps[0]), false);
+
+  const wearCalls = [];
+  applyBurstWear({ hero: {} }, actors, 'fire', [4, 1, -2], 4, -2, 2, (a, d, s, b, sc) => wearCalls.push([a, d, s, b, sc]));
+  assert.equal(wearCalls.length, 1);
+  assert.ok(wearCalls[0][4] > 0.4);
+});
+
+test('scene zones resolve anchors, collect distinct pre-stream zones and compute caption indices', async () => {
+  const spaces = { world: { origin: { x: 0, z: 0 }, ground: () => 2 } };
+  const places = { plaza: { x: 10, z: -5 }, citadel: { x: 240, z: 120 } };
+  const anchor = resolveSceneAnchor({ space: 'world', at: 'plaza', off: [3, 4] }, null, spaces, k => places[k], { x: 0, y: 0, z: 0 });
+  assert.deepEqual(anchor, { x: 13, y: 2, z: -1 });
+
+  const ev = {
+    space: 'world',
+    steps: [
+      [5, 'move', 'hero', 120, 0, 4],
+      [12, 'anchor', 'citadel'],
+    ],
+    cam: [[14, 10, 2, 10, 0, 1.4, 0, 1]],
+  };
+  const zones = collectSceneZones(ev, anchor, (key, out) => resolveSceneAnchor(ev, key, spaces, k => places[k], out), 90);
+  assert.equal(zones.length, 3);
+
+  const ordered = [];
+  await prepareSceneZones(ev, anchor, {
+    resolveAnchor: (key, out) => resolveSceneAnchor(ev, key, spaces, k => places[k], out),
+    groundAt: () => 2,
+    orderSeenFrom: (...args) => ordered.push(args),
+    nearDetailAt: () => Promise.resolve('ok'),
+  });
+  assert.equal(ordered.length, 3);
+  assert.equal(captionIndexAt(1.0, 20, 3), -1);
+  assert.equal(captionIndexAt(2.0, 20, 3), 0);
+  assert.equal(captionIndexAt(19.0, 20, 3), 2);
+});
+
+test('surface classifier distinguishes wood, water, stone, ash, mud, sand and earth without allocating', () => {
+  let state = { wood: false, waterY: -Infinity, nearBank: false, stone: false, ash: false, wet: false, sand: false };
+  const classify = createSurfaceClassifier({
+    isWood: () => state.wood,
+    waterAt: (_x, _y, _z, out) => {
+      out.waterY = state.waterY;
+      out.nearBank = state.nearBank;
+    },
+    isStone: () => state.stone,
+    isAsh: () => state.ash,
+    isWet: () => state.wet,
+    isSand: () => state.sand,
+  });
+  const first = classify(0, 0, 0);
+  assert.equal(first.kind, 'earth');
+  state = { ...state, sand: true };
+  assert.equal(classify(0, 0, 0), first);
+  assert.equal(first.kind, 'sand');
+  state = { ...state, wet: true };
+  assert.equal(classify(0, 0, 0).kind, 'mud');
+  state = { ...state, ash: true };
+  assert.equal(classify(0, 0, 0).kind, 'ash');
+  state = { ...state, stone: true };
+  assert.equal(classify(0, 0, 0).kind, 'stone');
+  state = { ...state, waterY: 0.4 };
+  assert.equal(classify(0, 0, 0).kind, 'water');
+  state = { ...state, wood: true };
+  assert.equal(classify(0, 0, 0).kind, 'wood');
+});
+
+test('coverage, shots and props validate sightlines, tremor, headroom, handoffs and occlusion', () => {
+  const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.2, 500);
+  const space = { id: 'world', indoors: false, lowLens: false, ground: () => 0 };
+  const speaker = {
+    id: 's',
+    kind: 'human',
+    x: 0,
+    y: 0,
+    z: 0,
+    yaw: 0,
+    height: 1.8,
+    active: true,
+    inScene: true,
+    built: false,
+    pose: 'talk',
+    group: new THREE.Group(),
+    def: { look: {} },
+  };
+  const rider = {
+    id: 'r',
+    kind: 'human',
+    x: 8,
+    y: 0,
+    z: 2,
+    yaw: 0,
+    height: 1.8,
+    active: true,
+    inScene: true,
+    built: false,
+    mount: {},
+    speed: 8,
+    group: new THREE.Group(),
+    def: { look: {} },
+  };
+  const actorList = [speaker, rider];
+
+  assert.ok(actorHeadTop(speaker) > 1.8);
+  assert.ok(Math.abs(actorHeadTop(speaker) - 1.976) < 1e-9, 'an unbuilt standing head keeps its metres');
+  assert.ok(Math.abs(actorHeadTop({ ...speaker, pose: 'sit' }) - 1.482) < 1e-9, 'and so does a seated one');
+  assert.ok(Math.abs(actorHeadTop({ ...speaker, pose: 'kneel' }) - 1.216) < 1e-9, 'and a low one');
+  const cov = createSceneCoverage({ camera, actorList, getSpace: () => space });
+  assert.equal(cov.lensBlocked(0, 2, 0), false);
+  assert.equal(cov.lensBlocked(0, -4, 0), true);
+
+  const p = new THREE.Vector3(6, 2, 8),
+    l = new THREE.Vector3(0, 1.4, 0);
+  cov.coverCue(6, speaker, 'close');
+  const fov = cov.coverShot({ dur: 30 }, 6.1, p, l, { sinceCut: 5, speed: 0 });
+  assert.ok(fov > 0);
+
+  assert.ok(gallopTremorLevel(new THREE.Vector3(0, 2, 0), actorList) > 0);
+  const nearP = new THREE.Vector3(0, 1.5, 3),
+    nearL = new THREE.Vector3(0, 1.1, 0);
+  protectMasterHeadroom(nearP, nearL, 34, actorList);
+  assert.ok(nearL.y > 1.1);
+  assert.equal(trackOrigin({ camOn: 'r' }, { x: 0, y: 1, z: 0 }, { r: rider }, { x: 0, y: 0, z: 0 }).x, 8);
+
+  const fovs = [];
+  const shots = createSceneShots({
+    camera,
+    actorList,
+    actors: { s: speaker, r: rider },
+    setFov: v => fovs.push(v),
+    getSpace: () => space,
+    coverShot: cov.coverShot,
+    lensBlocked: cov.lensBlocked,
+  });
+  const d = {
+    t: 0.5,
+    A: { x: 0, y: 0, z: 0 },
+    p: new THREE.Vector3(),
+    l: new THREE.Vector3(),
+    rig: new THREE.PerspectiveCamera(),
+    blend: 1,
+    fromPos: new THREE.Vector3(),
+    fromQuat: new THREE.Quaternion(),
+  };
+  shots.shoot(d, { dur: 30, coverage: false, cam: [[0, 0, 2, 6, 0, 1.4, 0, 1]] }, 0.05);
+  assert.equal(fovs.length, 1);
+
+  const scene = new THREE.Scene();
+  const crate = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+  const propMgr = createSceneProps({
+    scene,
+    makers: { crate: () => crate },
+    spins: { crate: 2 },
+    solidRadii: { crate: 1.5 },
+  });
+  propMgr.show('crate', 4, 0, 0, 1);
+  assert.equal(propMgr.inTheWay(new THREE.Vector3(0, 1, 0), new THREE.Vector3(8, 1, 0)), true);
+  propMgr.update(0.5);
+  assert.ok(crate.rotation.y > 0.9);
+  propMgr.hide('crate');
+  assert.equal(propMgr.inTheWay(new THREE.Vector3(0, 1, 0), new THREE.Vector3(8, 1, 0)), false);
+
+  const load = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.24, 0.3), new THREE.MeshBasicMaterial());
+  load.userData.twoHanded = true;
+  load.userData.grip = 0.025;
+  load.userData.carrySpan = 0.2;
+  load.userData.carryOffset = [0, 0.12, 0.04];
+  load.userData.carryYaw = -Math.PI / 2;
+  const closed = [],
+    opened = [];
+  const carrier = {
+    x: 0,
+    y: 0,
+    z: 0,
+    yaw: 0,
+    pose: 'carry',
+    carryingProp: false,
+    def: { look: {} },
+    handL: new THREE.Object3D(),
+    handR: new THREE.Object3D(),
+  };
+  const twoHandMgr = createSceneProps({
+    scene,
+    makers: { load: () => load },
+    closeHand: (_a, _r, _snap, left) => {
+      closed.push(!!left);
+      return true;
+    },
+    openHand: (_a, left) => opened.push(!!left),
+    inHand: (_a, _r, out, left) => out.set(left ? -0.15 : 0.15, 1.0, 0.35),
+  });
+  twoHandMgr.inHand('load', carrier, 1);
+  assert.deepEqual(closed, [false, true]);
+  assert.equal(carrier.carryingProp, true);
+  twoHandMgr.update(0.016);
+  assert.ok(Math.abs(load.position.x) < 1e-6);
+  assert.ok(Math.abs(load.position.y - 1.12) < 1e-6);
+  assert.ok(Math.abs(load.position.z - 0.39) < 1e-6);
+  assert.ok(Math.abs(load.rotation.y + Math.PI / 2) < 1e-6);
+  twoHandMgr.hide('load');
+  assert.deepEqual(opened, [false, true]);
+  assert.equal(carrier.carryingProp, false);
+});

@@ -1,0 +1,8 @@
+node_modules/
+/build/docs/
+*.tgz
+.DS_Store
+/AGENTS.md
+/.venv/
+/.ruff_cache/
+/.prettier-cache/

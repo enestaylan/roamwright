@@ -1,0 +1,251 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  ARCADE_BAY,
+  ARCADE_WALK,
+  createCityFortification,
+  createCourtyardInn,
+  createHouseKit,
+  createNoise,
+  createSpaces,
+  createTownHouses,
+  createTownLights,
+  createTownWorks,
+  createUnitShapes,
+  districtAt,
+  distantTownLights,
+  layTown,
+  mulberry32,
+  paintTown,
+  TOWN_CELL,
+  townFacing,
+  townLots,
+} from '../index.js';
+import { townFrame } from '../geometry/land-town-ground.js';
+
+const shapes = createUnitShapes(createNoise(11).fbm);
+const houseKit = createHouseKit({ shapes });
+
+const SAMPLE_PLAN = {
+  yaw: 0.15,
+  half: 110,
+  depth: 180,
+  wall: 0xc8b28c,
+  round: true,
+  inland: true,
+  keep: { u: 50, v: 130, w: 40, d: 34, col: 0x55524e, dark: true },
+  gates: [
+    { side: 'front', u: 0 },
+    { side: 'back', u: 0 },
+  ],
+  town: {
+    margin: 7,
+    hearths: 12,
+    compactHousing: true,
+    kept: [
+      { id: 'keep', u: 50, v: 130, w: 46, d: 40, paved: true },
+      { id: 'inn', u: -55, v: 125, w: 46, d: 46, inn: true },
+      { id: 'yard', u: -55, v: 55, w: 24, d: 24, lit: true },
+    ],
+    squares: [
+      { id: 'main', u: 0, v: 90, w: 28, d: 24, fountain: true },
+      { id: 'round', u: 45, v: 60, r: 16, stone: true },
+      { id: 'well', u: -35, v: 90, w: 18, d: 16, well: true },
+    ],
+    streets: [
+      {
+        id: 'avenue',
+        w: 11,
+        porch: true,
+        trees: true,
+        pts: [
+          [0, 6],
+          [0, 174],
+        ],
+      },
+      {
+        id: 'market',
+        w: 6,
+        souk: true,
+        coffins: true,
+        pts: [
+          [-95, 90],
+          [95, 90],
+        ],
+      },
+    ],
+    districts: [
+      { id: 'default', u0: -105, u1: 105, v0: 6, v1: 174, lanes: 28, alleys: 32, crook: 2.2, lane: 4, lamps: 26, cobbled: false },
+    ],
+  },
+};
+
+test('planned town pipeline lays streets, lots, houses, works, night lights, courtyard inn and ground atlas', () => {
+  const ground = (x, z) => 3 + 0.4 * Math.sin(x * 0.02) * Math.cos(z * 0.02);
+  const { addBox } = createSpaces({ ground });
+  const fort = createCityFortification({ ground, addBox, shapes, kitNew: houseKit.kitNew });
+  const frame = townFrame({ id: 'sample', plan: SAMPLE_PLAN, x: 0, z: 0, water: 0 });
+  const decks = [];
+  const space = { id: 'sample', decks, grid: new Map(), ground };
+  const K = fort.cityKit(space, frame);
+  const townItems = [];
+  const quarterSpecs = [];
+  const town = {
+    add: (kind, x, y, z, sx, sy, sz, rot, col) => {
+      townItems.push({ kind, x, y, z, sx, sy, sz, rot, col });
+      return townItems.length - 1;
+    },
+  };
+  const quarter = { add: (spec, ids) => quarterSpecs.push([spec, ids]) };
+  K.town = town;
+  K.quarter = quarter;
+
+  const rng = mulberry32(1337);
+  const plan = layTown(SAMPLE_PLAN, rng);
+  assert.equal(plan.nu, 220);
+  assert.equal(plan.nv, 180);
+  assert.equal(districtAt(plan, 0, 90).id, 'default');
+  assert.equal(plan.at(0, 90), TOWN_CELL.STREET);
+  assert.equal(plan.at(10, 100), TOWN_CELL.SQUARE);
+
+  const lots = townLots(plan, rng);
+  assert.ok(lots.length > 30, 'lots placed along streets, market, lanes and interior');
+  assert.ok(
+    lots.some(l => l.open),
+    'compactHousing leaves outer ordinary lots open',
+  );
+  // A world's own rules for its lots: a frontage by street and by district, the street's before the district's.
+  const first = lots[0].district;
+  const street = lots.find(lot => lot.street !== undefined && lot.district === first)?.street;
+  const ruled = townLots(plan, mulberry32(1337), {
+    frontages: { districts: { [first]: 'tower' }, ...(street === undefined ? {} : { streets: { [street]: 'pavilion' } }) },
+  });
+  const inFirst = ruled.filter(lot => lot.district === first && lot.faces !== 'souk');
+  assert.ok(inFirst.length > 0);
+  if (street === undefined)
+    assert.ok(
+      inFirst.every(lot => lot.frontage === 'tower'),
+      "a district's frontage is given to each of its lots",
+    );
+  else {
+    assert.ok(
+      inFirst.filter(lot => lot.street === street).every(lot => lot.frontage === 'pavilion'),
+      "a street's frontage comes before its district's",
+    );
+    assert.ok(
+      inFirst.filter(lot => lot.street !== street).every(lot => lot.frontage === 'tower'),
+      "and the district's to the rest",
+    );
+  }
+
+  const townHouses = createTownHouses({ addBox });
+  const { houses, courts } = townHouses.raiseHouses(K, rng, lots, town, quarter);
+  assert.ok(houses.length > 20 && quarterSpecs.length === houses.length);
+  assert.ok(townItems.length >= houses.length);
+  townHouses.placeHouse(K, rng, -10, 20, { w: 9, d: 10, n: 2, frontage: 'bazaar' });
+  assert.equal(quarterSpecs.length, houses.length + 1);
+
+  const works = createTownWorks({
+    shapes,
+    archOpening: houseKit.archOpening,
+    facePut: houseKit.facePut,
+    waterJar: houseKit.waterJar,
+    kitAt: houseKit.kitAt,
+  });
+  const palms = works.townWorks(K, rng, plan, courts);
+  works.palmGrove(K, rng, palms);
+  assert.ok(palms.length > 0);
+  assert.ok(K.orders.some(o => o.palms instanceof Float32Array));
+  assert.ok(K.orders.some(o => o.glow));
+  assert.equal(works.BAY, ARCADE_BAY);
+  assert.equal(works.WALK, ARCADE_WALK);
+  assert.ok(Number.isFinite(townFacing(1, -1)));
+
+  const inn = createCourtyardInn({
+    shapes,
+    archRing: houseKit.archRing,
+    kitPush: houseKit.kitPush,
+    kitPop: houseKit.kitPop,
+    kitAt: houseKit.kitAt,
+    litAt: houseKit.litAt,
+    arcadeBay: works.arcadeBay,
+    levelFloor: works.levelFloor,
+  });
+  inn.buildCourtyardInn(K, rng, -55, 125, 44);
+  assert.ok(K.doors.length >= 2 && decks.length >= 2);
+
+  const fx = [];
+  const lights = createTownLights({
+    lantern: houseKit.lantern,
+    facePut: houseKit.facePut,
+    kitAt: houseKit.kitAt,
+    addSite: site => fx.push(site),
+  });
+  const lamps = lights.townNight(K, rng, plan, houses);
+  assert.ok(lamps.length > 10);
+  assert.ok(fx.some(s => s.kind === 'lantern') && fx.some(s => s.kind === 'brazier') && fx.some(s => s.type === 'smoke'));
+  assert.ok(K.orders.some(o => o.wash));
+
+  const distant = distantTownLights({ fx, houses: quarterSpecs });
+  assert.ok(distant instanceof Float32Array && distant.length > 0 && distant.length % 3 === 0);
+
+  const atlas = paintTown(plan, frame, lamps);
+  assert.equal(atlas.data.length, plan.nu * plan.nv * 4);
+  assert.ok(
+    atlas.data.some((v, i) => i % 4 === 0 && v > 0),
+    'paved street pixels written',
+  );
+  assert.ok(
+    atlas.data.some((v, i) => i % 4 === 2 && v > 0),
+    'lantern light pools written',
+  );
+  assert.ok(atlas.paving.bits instanceof Uint8Array && atlas.paving.bits.length > 0);
+});
+
+test('district styles choose courtyard lots and house specifications', () => {
+  const fewCourts = townLots(layTown(SAMPLE_PLAN, mulberry32(1337)), mulberry32(1337), {
+    styles: { default: { court: 0 } },
+  }).filter(lot => lot.court).length;
+  const manyCourts = townLots(layTown(SAMPLE_PLAN, mulberry32(1337)), mulberry32(1337), {
+    styles: { default: { court: 1 } },
+  }).filter(lot => lot.court).length;
+  assert.ok(manyCourts > fewCourts, 'the district’s courtyard probability reaches the lots');
+
+  const base = {
+    style: 'courtyard',
+    render: [0xd8c7a2],
+    storeys: [2, 2],
+    bare: 0,
+    wind: 0,
+    dome: 0,
+    screens: 0.45,
+    buttress: 0.15,
+    awning: 0.45,
+    crenel: 0,
+    shops: 0,
+    lit: 0.3,
+  };
+  const houses = createTownHouses({
+    styles: {
+      default: base,
+      terrace: { ...base, style: 'terrace', storeys: [4, 4], screens: 0.8, lit: 0.7 },
+    },
+  });
+  const spec = houses.shapeHouse({ w: 10, d: 12, faces: 'street', district: 'terrace' }, mulberry32(9));
+  assert.equal(spec.style, 'terrace');
+  assert.equal(spec.n, 4);
+  assert.equal(spec.screens, 0.8);
+  assert.equal(spec.litP, 0.7);
+});
+
+test('a far house gives a wind tower its default height too', () => {
+  const calls = [];
+  const town = { add: (...args) => (calls.push(args), calls.length) };
+  const houses = createTownHouses();
+  const direct = { w: 9, d: 8, h: 6, col: [0.6, 0.5, 0.4], wind: [1, 2, 0] };
+  houses.farHouse(town, direct, 0, 0, 0, 0);
+  for (const args of calls) for (const value of args) if (typeof value === 'number') assert.ok(Number.isFinite(value));
+  const explicit = [];
+  houses.farHouse({ add: (...args) => (explicit.push(args), explicit.length) }, { ...direct, windH: 3.6 }, 0, 0, 0, 0);
+  assert.deepEqual(calls, explicit);
+});

@@ -1,0 +1,78 @@
+/**
+ * The materials a room's surfaces are drawn with (`ROOM_SURFACES`), each reading the room's baked light: stone, timber, cloth
+ * and plain surfaces (copies of a world's own, so that what is built out of doors is never changed by a room), limewashed
+ * plaster, polished stone, metal, the leaded glass of a window lit by the sky beyond it, and the flame of a candle or a lamp.
+ * @module
+ */
+
+import * as THREE from 'three';
+import { createInteriorLightUniforms, patchInteriorMaterial } from './interior-bake.js';
+
+const FLAME_GAIN = 3; // a flame's colour times this: over white, so bloom gives it a halo
+
+// A material of the world's own for a surface, or a plain one where the world gives none.
+const plainSurface = roughness => new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness: 0 });
+
+/**
+ * The glass of a window: by day the light of the sky beyond it (`sky.uSky`) times each pane's own tone (its vertex colour:
+ * crown glass is never even), brighter seen edge on; by night a deep blue-black with a faint sheen (`sky.uNight`, 0 to 1).
+ * Nothing is seen through it: old glass shows light, not a view.
+ * @param {{ uSky: { value: THREE.Color }, uNight: { value: number } }} sky - The world's uniforms of the sky's colour and the night.
+ * @returns {THREE.MeshStandardMaterial}
+ */
+export function windowGlassMaterial(sky) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0 });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uSky = sky.uSky;
+    sh.uniforms.uNight = sky.uNight;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uSky; uniform float uNight;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 paneTone = diffuseColor.rgb; diffuseColor.rgb *= 0.06;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `/* glsl */
+#include <emissivemap_fragment>
+        float edgeOn = pow(1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal))), 3.0);
+        totalEmissiveRadiance += paneTone * (uSky * (2.6 + 1.2 * edgeOn) * (1.0 - 0.85 * uNight) + vec3(0.006, 0.009, 0.018) * uNight);`,
+      );
+  };
+  m.customProgramCacheKey = () => 'room-window';
+  return m;
+}
+
+/**
+ * Makes the materials of a world's rooms, shared by every room: make them once.
+ * @param {object} [options]
+ * @param {{ stone?: THREE.Material, wood?: THREE.Material, cloth?: THREE.Material, plain?: THREE.Material }} [options.shared] -
+ * The world's own materials for these surfaces, copied before the room's light is added to them.
+ * @param {{ plaster?: () => THREE.Material, polished?: () => THREE.Material }} [options.own] - Makers of materials for rooms alone
+ * (a limewash, polished stone), which the room's light is added to in place; each is made in its turn, after the copies.
+ * @param {{ uSky: { value: THREE.Color }, uNight: { value: number } }} [options.sky] - The world's uniforms of the sky's colour
+ * and of the night, which the windows' glass reads.
+ * @returns {object} `{ uniforms, stone, wood, cloth, plain, plaster, polished, metal, glass, flame }`: `uniforms` what every one
+ * of them reads of the room's light (`createInteriorLightUniforms`), written each frame by `updateRoomLight`.
+ */
+export function createRoomMaterials({
+  shared = {},
+  own = {},
+  sky = { uSky: { value: new THREE.Color(0.7, 0.78, 0.86) }, uNight: { value: 0 } },
+} = {}) {
+  const uniforms = createInteriorLightUniforms(),
+    copied = name =>
+      shared[name] ? patchInteriorMaterial(shared[name], uniforms, { clone: true }) : patchInteriorMaterial(plainSurface(0.85), uniforms),
+    made = (name, roughness) => patchInteriorMaterial(own[name] ? own[name]() : plainSurface(roughness), uniforms);
+  const materials = { uniforms };
+  materials.stone = copied('stone');
+  materials.wood = copied('wood');
+  materials.cloth = copied('cloth');
+  materials.plain = copied('plain');
+  materials.plaster = made('plaster', 0.9);
+  materials.polished = made('polished', 0.3);
+  materials.metal = patchInteriorMaterial(
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.45 }),
+    uniforms,
+  );
+  materials.glass = windowGlassMaterial(sky);
+  materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(FLAME_GAIN, FLAME_GAIN, FLAME_GAIN) }); // its hue in its vertex colour
+  return materials;
+}

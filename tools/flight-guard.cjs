@@ -1,0 +1,496 @@
+// Chrome compositor-trace parser, moving-flight acceptance comparator, and headless flight runner.
+// Trace timestamps are microseconds. Doubled presentations of one refresh — either within a few milliseconds
+// (`minGapMs`, default 4 ms) or within `pairWindowMs` (default 10 ms) when the surrounding span still fits inside one
+// refresh period — are counted once so Chromium's Metal compositor pairs do not trip excess-frame assertions on a true
+// 60 FPS build, while jittered real refreshes (e.g. 23.5 ms + 9.8 ms = 33.3 ms across two 60 Hz slots) stay distinct.
+'use strict';
+const assert = require('node:assert/strict');
+const { mkdirSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { captureFlightSnapshots } = require('./flight-snapshots.cjs');
+const { createFlightPath, executeFlight } = require('./flight-route.cjs');
+const { createFlightPassTimer } = require('./flight-pass-timer.cjs');
+const { beginFlightRecording } = require('./flight-recording.cjs');
+const { installFlightProfile, summarizeProfile } = require('./flight-profile.cjs');
+
+const LEG_MS = 12000;
+const HELD_MS = 3000;
+const HZ = 60;
+const FPS_FLOOR = 55;
+const DIRECTIONS = ['outbound', 'return'];
+const OVERLAY_ONLY = '0,0 0x0'; // root damage when the canvas is promoted directly to an overlay
+const MIN_PRESENTATION_GAP_MS = 4; // presentations within a few ms of the previous refresh are always doubled
+const PAIR_WINDOW_MS = 10; // wider window for doubled pairs verified to sit within one refresh slot
+const PERIOD_SLACK = 1.25; // max combined span (in refresh periods) for a sub-10 ms pair to count as one refresh
+
+/**
+ * Collapses doubled compositor presentations of a single refresh (keeping the first timestamp of each refresh) after
+ * verifying there are no exact duplicate timestamps (`dt === 0`). Real jittered refreshes whose combined span covers
+ * two refresh slots (for example 23.5 ms followed by 9.8 ms = 33.3 ms at 60 Hz) are preserved.
+ *
+ * @param {number[]} sortedUs Sorted display timestamps in microseconds.
+ * @param {number|object} [options={}] Minimum gap in ms, or `{ hz, minGapMs, pairWindowMs }`.
+ * @returns {{ shown: number[], paired: number }}
+ */
+function collapseDoubledPresentations(sortedUs, options = {}) {
+  const opts = typeof options === 'number' ? { minGapMs: options, pairWindowMs: options } : options;
+  const hz = opts.hz ?? HZ;
+  const periodUs = 1e6 / hz;
+  const minGapUs = Math.min((opts.minGapMs ?? MIN_PRESENTATION_GAP_MS) * 1000, periodUs * 0.25);
+  const pairWindowUs = Math.min(Math.max(minGapUs, (opts.pairWindowMs ?? PAIR_WINDOW_MS) * 1000), periodUs * 0.6);
+  const onePeriodUs = periodUs * PERIOD_SLACK;
+  const shown = [sortedUs[0]];
+  let paired = 0;
+  for (let i = 1; i < sortedUs.length; i++) {
+    const gap = sortedUs[i] - sortedUs[i - 1];
+    assert.ok(gap > 0, 'duplicate display timestamps');
+    if (pairWindowUs <= 0) {
+      shown.push(sortedUs[i]);
+      continue;
+    }
+    const last = shown[shown.length - 1];
+    const sinceLast = sortedUs[i] - last;
+    if (sinceLast < minGapUs) {
+      paired++;
+      continue;
+    }
+    if (sinceLast < pairWindowUs) {
+      const nextFitsOneRefresh = i + 1 < sortedUs.length && sortedUs[i + 1] - last <= onePeriodUs;
+      const prevFitsOneRefresh = shown.length >= 2 && sortedUs[i] - shown[shown.length - 2] <= onePeriodUs;
+      if (nextFitsOneRefresh || prevFitsOneRefresh) {
+        paired++;
+        continue;
+      }
+    }
+    shown.push(sortedUs[i]);
+  }
+  return { shown, paired };
+}
+
+/**
+ * Collects Chrome tracing events for a two-leg moving flight and computes presented FPS, p99 interval, and missed
+ * refreshes per leg.
+ *
+ * @param {number|object} [widthOrOptions=3840] Native pixel width or options object.
+ * @param {number} [heightArg=2160] Native pixel height when first argument is numeric.
+ * @returns {{ collect: Function, legs: Function }}
+ */
+function flightTrace(widthOrOptions = 3840, heightArg = 2160) {
+  const opts = typeof widthOrOptions === 'object' ? widthOrOptions : { width: widthOrOptions, height: heightArg };
+  const width = opts.width ?? 3840,
+    height = opts.height ?? 2160,
+    legMs = opts.legMs ?? LEG_MS,
+    hz = opts.hz ?? HZ,
+    directions = opts.directions ?? DIRECTIONS,
+    markPrefix = opts.markPrefix ?? 'city',
+    minGapMs = opts.minGapMs ?? MIN_PRESENTATION_GAP_MS,
+    pairWindowMs = opts.pairWindowMs ?? (opts.minGapMs === 0 ? 0 : PAIR_WINDOW_MS);
+
+  const fullFrame = `0,0 ${width}x${height}`;
+  const marks = new Map(),
+    displays = [],
+    damage = [],
+    refresh = [];
+
+  function collect({ value }) {
+    const prefix = markPrefix + '.';
+    for (const { name, ts, args } of value) {
+      if (name.startsWith(prefix)) {
+        const samples = marks.get(name) || [];
+        samples.push(ts);
+        marks.set(name, samples);
+      } else if (name === 'Display::FrameDisplayed') displays.push(ts);
+      else if (name === 'DirectRenderer::DrawFrame ProcessForOverlays') damage.push([ts, args?.root_damage_rect]);
+      else if (name === 'DisplayScheduler::BeginFrame') refresh.push([ts, args?.args?.interval_us]);
+    }
+  }
+
+  function mark(name) {
+    const times = marks.get(name);
+    assert.ok(times?.length === 1 && Number.isFinite(times[0]), 'Missing or duplicate flight mark ' + name);
+    return times[0];
+  }
+
+  function legs(require60Hz, includePresentations = false, heldOffsets) {
+    assert.ok(displays.every(Number.isFinite), 'Invalid display timestamp');
+    let lastEnd = -Infinity;
+    const windows = heldOffsets ? heldOffsets.map(offset => 'held ' + offset) : directions;
+    return windows.map((direction, index) => {
+      const suffix = heldOffsets ? 'held' + index : index === 0 ? 1 : -1;
+      const start = mark(`${markPrefix}.start.${suffix}`),
+        end = mark(`${markPrefix}.end.${suffix}`);
+      const durationMs = (end - start) / 1000;
+      assert.ok(start >= lastEnd && Math.abs(durationMs - (heldOffsets ? HELD_MS : legMs)) < 500, direction + ': incomplete flight window');
+      lastEnd = end;
+      const within = ts => ts >= start && ts < end;
+      const rawShown = displays.filter(within).sort((a, b) => a - b);
+      assert.ok(rawShown.length > 1, direction + ': missing displayed frames');
+      let shown;
+      try {
+        ({ shown } = collapseDoubledPresentations(rawShown, { hz, minGapMs, pairWindowMs }));
+      } catch (err) {
+        assert.fail(direction + ': ' + err.message);
+      }
+      assert.ok(shown.length > 1, direction + ': missing displayed frames');
+      const rects = damage.filter(([ts]) => within(ts));
+      const native = rects.filter(([, rect]) => rect === fullFrame || rect === OVERLAY_ONLY).length;
+      if (native <= Math.max(rects.length, shown.length) / 2) {
+        const seen = new Map();
+        for (const [, rect] of rects) seen.set(rect, (seen.get(rect) || 0) + 1);
+        const most = [...seen]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([rect, n]) => `${n} x "${rect}"`);
+        assert.fail(
+          `${direction}: no native fullscreen flight (wanted "${fullFrame}" in most of ${rects.length} draws over ${shown.length} frames; saw ${most.join(', ')})`,
+        );
+      }
+      if (require60Hz) {
+        const ticks = refresh.filter(([ts]) => within(ts));
+        assert.ok(
+          ticks.length && ticks.every(([, us]) => Number.isFinite(us) && Math.abs(us - 1e6 / hz) < 100),
+          direction + ': expected a 60 Hz compositor',
+        );
+      }
+      const intervals = shown
+        .slice(1)
+        .map((ts, i) => (ts - shown[i]) / 1000)
+        .sort((a, b) => a - b);
+      assert.ok(intervals[0] > 0, direction + ': duplicate display timestamps');
+      const expected = Math.round((durationMs * hz) / 1000);
+      if (require60Hz) assert.ok(shown.length <= expected + 2, direction + ': excess presentations on a 60 Hz display');
+      const missed = Math.max(0, expected - shown.length);
+      const result = {
+        direction,
+        fps: (shown.length * 1000) / durationMs,
+        p99: intervals[Math.ceil(intervals.length * 0.99) - 1],
+        missed,
+      };
+      if (includePresentations) result.presentedMs = shown.map(ts => (ts - start) / 1000);
+      return result;
+    });
+  }
+  return { collect, legs };
+}
+
+/**
+ * Compares candidate moving flights against reference flights across named routes, checking the FPS floor and
+ * relative regressions in FPS, p99 presentation interval, and missed refreshes.
+ *
+ * @param {Record<string, object>} reference
+ * @param {Record<string, object>} candidate
+ * @param {object} [options]
+ * @param {string[]} [options.routes] Route keys to compare (defaults to keys of `reference`).
+ * @param {string[]} [options.directions=DIRECTIONS]
+ * @param {number} [options.fpsFloor=FPS_FLOOR]
+ * @param {RegExp|null} [options.gpuPattern=null] Optional required GPU renderer pattern.
+ * @param {string} [options.gpuLabel='expected GPU']
+ * @returns {string[]} List of failure messages (empty when passing).
+ */
+function compareFlights(
+  reference,
+  candidate,
+  { routes, directions = DIRECTIONS, fpsFloor = FPS_FLOOR, gpuPattern = null, gpuLabel = 'expected GPU' } = {},
+) {
+  const keys = routes || Object.keys(reference);
+  const failures = [];
+  for (const route of keys) {
+    const before = reference[route],
+      now = candidate[route];
+    assert.ok(before && now, 'Missing flight over ' + route);
+    for (const run of [before, now]) {
+      if (gpuPattern) assert.match(run.gpu, gpuPattern, route + ': ' + gpuLabel);
+      assert.ok(run.centre?.length === 2 && run.centre.every(Number.isFinite), route + ': missing route centre');
+      assert.equal(run.legs.length, directions.length, route + ': expected both legs');
+    }
+    assert.deepEqual(now.centre, before.centre, route + ': different flight routes');
+    for (const [i, direction] of directions.entries()) {
+      const label = route + ' ' + direction,
+        a = before.legs[i],
+        b = now.legs[i];
+      for (const leg of [a, b]) {
+        assert.equal(leg.direction, direction, label + ': missing or repeated leg');
+        assert.ok(
+          Number.isFinite(leg.fps) &&
+            leg.fps > 0 &&
+            Number.isFinite(leg.p99) &&
+            leg.p99 > 0 &&
+            Number.isSafeInteger(leg.missed) &&
+            leg.missed >= 0,
+          label + ': invalid flight metrics',
+        );
+      }
+      if (b.fps < fpsFloor) failures.push(label + `: below ${fpsFloor} presented FPS`);
+      if (b.fps < a.fps * 0.9) failures.push(label + ': presented FPS fell by more than 10%');
+      if (b.p99 > a.p99 * 1.1 + 0.4) failures.push(label + ': p99 display interval regressed');
+      if (b.missed > a.missed * 1.1 + 1) failures.push(label + ': missed refreshes regressed');
+    }
+  }
+  return failures;
+}
+
+// Shader patch used by `--without=sun-filter` to disable sunShadow visibility filtering while keeping shadow maps intact.
+function omitSunFilter() {
+  const original = WebGL2RenderingContext.prototype.shaderSource;
+  window.sunFilterControl = 0;
+  const definition = /\bfloat\s+sunShadow\s*\(\s*\)\s*\{/g;
+  WebGL2RenderingContext.prototype.shaderSource = function (shader, source) {
+    if (source.includes('sunShadow')) {
+      source = source.replace(definition, declaration => {
+        window.sunFilterControl++;
+        return declaration + ' return 1.0;';
+      });
+    }
+    return original.call(this, shader, source);
+  };
+}
+
+/**
+ * Runs moving flights across configured routes, optionally comparing against a baseline URL (`--guard`) or
+ * profiling pass workloads (`--profile`, `--without=...`). `--trace` also saves the native Chrome trace and page log.
+ *
+ * @param {object} driver Page driver from `createPageDriver`.
+ * @param {object} options
+ * @param {string[]} options.routes Ordered route slugs.
+ * @param {Record<string, [number, number]>} options.centres Route midpoint `[x, z]` coordinates.
+ * @param {Record<string, string>} [options.cardNames] Optional expected arrival card title per route.
+ * @param {string} [options.routePrefix='location/']
+ * @param {Function} [options.classifyLayer] Page-side eye draw classifier for frozen pass costs.
+ * @param {number[]} [options.heldOffsets] Metres from the route centre for stationary return-facing controls.
+ * @param {string[]} [options.argv=[]]
+ * @param {string} [options.base2='']
+ * @param {RegExp|null} [options.gpuPattern=null]
+ * @param {string} [options.gpuLabel='expected GPU']
+ */
+async function runCityFlights(
+  driver,
+  {
+    routes,
+    centres,
+    cardNames = {},
+    routePrefix = 'location/',
+    argv = [],
+    base2 = '',
+    gpuPattern = null,
+    gpuLabel = 'expected GPU',
+    altitude = 65,
+    pitch = -0.35,
+    halfSpan = 420,
+    heldOffsets = [halfSpan / 2, 0, -halfSpan / 2],
+    classifyLayer = () => (object, material) => material.name || material.type,
+    speedMs = 0.07,
+    hour = 8 / 24,
+  },
+) {
+  const fullChrome = argv.includes('--chrome');
+  const guard = argv.includes('--guard');
+  const viewport = argv.includes('--3456x2234') ? { width: 1728, height: 1117 } : { width: 1920, height: 1080 };
+  const resolution = [viewport.width * 2, viewport.height * 2];
+  const record = argv.includes('--trace');
+  const passTimes = argv.includes('--pass-times');
+  const heldViews = passTimes || argv.includes('--held');
+  const profile = heldViews || record || argv.includes('--profile');
+  assert.ok(!profile || !guard, 'Run profiling separately from the acceptance guard');
+
+  const baseline = argv.find(arg => !arg.startsWith('--')) || base2;
+  const keepCard = argv.includes('--arrival-card');
+  const snapshotRoute = argv.find(arg => arg.startsWith('--snapshots='))?.slice('--snapshots='.length);
+  if (snapshotRoute !== undefined)
+    assert.ok(
+      routes.includes(snapshotRoute) && !guard && !baseline && !profile && !keepCard,
+      'Choose one known snapshot route on a single build with the arrival card closed',
+    );
+  const without = argv.find(arg => arg.startsWith('--without='))?.slice('--without='.length);
+  if (without !== undefined) {
+    assert.ok(
+      profile && !keepCard && !baseline && ['shadows', 'sun-filter', 'mirror'].includes(without),
+      'Pass comparison requires --profile, one build and a valid pass',
+    );
+  }
+  if (profile) assert.ok(!keepCard, 'The profiling route requires the arrival card closed');
+  if (guard) {
+    assert.ok(fullChrome && !keepCard && baseline, 'The guard requires Chrome for Testing, free flight and a reference build URL');
+    assert.notEqual(new URL(baseline).href, new URL(driver.BASE).href, 'Reference and candidate URLs must differ');
+  }
+
+  async function measure(browser, base, city, withoutPass) {
+    const page = await browser.newPage({ viewport, deviceScaleFactor: 2 });
+    try {
+      await driver.applyStorage(page, { quality: 'high' });
+      if (withoutPass === 'sun-filter') await page.addInitScript(omitSunFilter);
+      const url = new URL(base);
+      url.searchParams.set('r', routePrefix + city);
+      url.searchParams.set('mute', '');
+      await driver.enter(page, url.href, { waitUntil: 'load', direct: true });
+      if (guard || profile || snapshotRoute) {
+        await page.locator('#card').waitFor({ state: 'visible' });
+        if (cardNames[city]) assert.equal(await page.locator('#card-name').textContent(), cardNames[city]);
+      }
+      if (!keepCard) await page.locator('#card-x').click();
+      const session = await page.context().newCDPSession(page);
+      if (fullChrome) {
+        const { windowId } = await session.send('Browser.getWindowForTarget');
+        await session.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'fullscreen' } });
+      }
+      await page.waitForTimeout(2500);
+      if (withoutPass === 'sun-filter') assert.ok(await page.evaluate(() => window.sunFilterControl > 0), 'No sun shadow shader was found');
+      const route = { debugName: driver.contract, centre: centres[city], halfSpan, speedMs };
+      const path = await page.evaluateHandle(createFlightPath, {
+        ...route,
+        altitude,
+        pitch,
+        hour,
+        viewport,
+        fixedRoute: Boolean(guard || profile || snapshotRoute),
+      });
+      if (snapshotRoute) {
+        const captures = await captureFlightSnapshots(page, { ...route, path }, heldOffsets, classifyLayer);
+        mkdirSync(driver.OUT, { recursive: true });
+        for (const capture of captures) {
+          for (const sample of [capture.moving, capture.held]) {
+            assert.deepEqual(sample.drawn, resolution);
+            assert.equal(sample.quality, 'high');
+          }
+          const file = join(driver.OUT, `flight-${city}-snapshot-${capture.offset}.json`);
+          writeFileSync(file, JSON.stringify(capture));
+          console.log(city, 'offset', capture.offset, 'moving and settled draw lists saved to', file);
+        }
+        assert.equal(await page.evaluate(d => window[d].log('error').length, driver.contract), 0, city + ': page logged an error');
+        return;
+      }
+      const passTimer = passTimes ? await page.evaluateHandle(createFlightPassTimer, driver.contract) : null;
+      if (profile) await page.evaluate(installFlightProfile, driver.contract);
+      const trace = flightTrace(...resolution);
+      const build = base === driver.BASE ? 'candidate' : 'reference';
+      const pass = withoutPass || 'all';
+      const stem = join(driver.OUT, `flight-${city}-${build}-${pass}`);
+      let finishRecording;
+      if (record) {
+        mkdirSync(driver.OUT, { recursive: true });
+        finishRecording = await beginFlightRecording(session, stem + '.trace.json.gz', trace.collect);
+      } else {
+        session.on('Tracing.dataCollected', trace.collect);
+        await session.send('Tracing.start', { categories: 'viz,benchmark,blink.user_timing', transferMode: 'ReportEvents' });
+      }
+      const { profiles, ...settings } = await page.evaluate(executeFlight, {
+        ...route,
+        path,
+        fixedRoute: guard || profile,
+        legMs: LEG_MS,
+        without: withoutPass,
+        passTimer,
+        heldOffsets: heldViews ? heldOffsets : [],
+        heldMs: HELD_MS,
+      });
+      if (finishRecording) await finishRecording();
+      else {
+        const complete = new Promise(resolve => session.once('Tracing.tracingComplete', resolve));
+        await session.send('Tracing.end');
+        const { dataLossOccurred } = await complete;
+        assert.ok(!dataLossOccurred, 'Chrome dropped trace data');
+      }
+      assert.equal(settings.quality, 'high');
+      assert.deepEqual(settings.resolution, resolution);
+      const legs = trace.legs(guard || (profile && fullChrome), profile);
+      if (heldViews) {
+        const heldLegs = trace.legs(fullChrome, true, heldOffsets);
+        for (const [i, held] of settings.held.entries()) {
+          held.presentation = heldLegs[i];
+          console.log(city, 'held', held.offset, held.presentation.fps.toFixed(1), 'presented FPS');
+          if (passTimes) {
+            const whole = held.frames
+              .filter(f => f.part === 'whole' && Number.isFinite(f.ms))
+              .map(f => f.ms)
+              .sort((a, b) => a - b);
+            assert.ok(whole.length, 'No valid whole-render GPU queries at held offset ' + held.offset);
+            const median = whole[Math.floor(whole.length / 2)],
+              interval = 1000 / held.presentation.fps;
+            console.log('  whole-render query', median.toFixed(2), 'ms median, displayed interval', interval.toFixed(2), 'ms mean');
+          }
+        }
+      }
+      console.log(
+        `${city} ${url.origin + url.pathname} ${keepCard ? 'arrival card open' : 'free flight'}, ${withoutPass ? 'without ' + withoutPass : 'all passes'}, ${settings.quality} at ${settings.resolution.join(' x ')}`,
+      );
+      for (const { direction, fps, p99, missed } of legs) {
+        console.log(`${city} ${direction}: ${fps.toFixed(1)} presented FPS, ${p99.toFixed(1)} ms p99, ${missed} missed 60 Hz refreshes`);
+      }
+      if (profile) {
+        mkdirSync(driver.OUT, { recursive: true });
+        const file = stem + '.json';
+        if (record) settings.log = await page.evaluate(d => window[d].log(), driver.contract);
+        writeFileSync(file, JSON.stringify({ city, build, pass, ...settings, legs: legs.map((leg, i) => ({ ...leg, ...profiles[i] })) }));
+        for (const [i, sample] of profiles.entries()) {
+          const summary = summarizeProfile(sample, legs[i].presentedMs);
+          console.log('profile', city, legs[i].direction, pass, JSON.stringify(summary));
+          if (withoutPass === 'shadows')
+            assert.ok(
+              sample.frames.every(f => f.shadowTris === 0),
+              'Shadow control still drew shadows',
+            );
+          if (withoutPass === 'sun-filter')
+            assert.ok(
+              sample.frames.some(f => f.shadowTris > 0),
+              'Sun filter control must still draw shadows',
+            );
+          if (withoutPass === 'mirror') assert.equal(summary.reflectionFrames, 0, 'Mirror control still drew reflections');
+        }
+      }
+      if (guard || profile) {
+        assert.equal(await page.evaluate(d => window[d].log('error').length, driver.contract), 0, city + ': page logged an error');
+      }
+      return { ...settings, legs };
+    } finally {
+      await driver.printLog(page);
+      await page.close();
+    }
+  }
+
+  const launchArgs = [...driver.GPU.args, '--force-device-scale-factor=2', `--window-size=${viewport.width},${viewport.height}`];
+  if (fullChrome) launchArgs.push(`--screen-info={${resolution.join('x')} devicePixelRatio=2}`);
+  const browser = await driver.chromium.launch({
+    ...driver.GPU,
+    executablePath: fullChrome ? driver.chromium.executablePath() : driver.shell,
+    headless: true,
+    args: launchArgs,
+  });
+  try {
+    if (fullChrome) console.log('Flight browser', browser.version(), driver.chromium.executablePath());
+    const candidate = {},
+      reference = {};
+    for (const city of snapshotRoute ? [snapshotRoute] : routes) {
+      if (without) {
+        const trials = city === routes[0] ? [null, without] : [without, null];
+        const results = [];
+        for (const pass of trials) results.push(await measure(browser, driver.BASE, city, pass));
+        assert.deepEqual(results[0].centre, results[1].centre, city + ': different flight routes');
+        continue;
+      }
+      const builds = baseline ? (city === routes[0] ? [baseline, driver.BASE] : [driver.BASE, baseline]) : [driver.BASE];
+      for (const base of builds) {
+        if (guard) console.log('guard:', base === driver.BASE ? 'candidate' : 'reference', city, base);
+        const result = await measure(browser, base, city);
+        (base === driver.BASE ? candidate : reference)[city] = result;
+      }
+    }
+    if (guard) {
+      const failures = compareFlights(reference, candidate, { routes, gpuPattern, gpuLabel });
+      if (failures.length) throw new Error(failures.join('\n'));
+      console.log('guard: all four flight legs passed');
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+module.exports = {
+  DIRECTIONS,
+  FPS_FLOOR,
+  HZ,
+  LEG_MS,
+  MIN_PRESENTATION_GAP_MS,
+  collapseDoubledPresentations,
+  compareFlights,
+  flightTrace,
+  runCityFlights,
+};

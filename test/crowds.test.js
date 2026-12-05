@@ -1,0 +1,517 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { mulberry32 } from '../math/random.js';
+import { createFigureBuilder } from '../geometry/figure-body.js';
+import { geometryOf } from '../geometry/builder.js';
+import { crowdAccessoryParts, carriesFirewood, FIREWOOD } from '../geometry/crowd-dress.js';
+import { farCrowdArrays, farCrowdFigure } from '../geometry/crowd-far.js';
+import { buildCrowdLook, createCrowdLookBuilder } from '../geometry/crowd-look.js';
+import { CROWD_BONES, CROWD_CHEST, CROWD_DYE, CROWD_PANTS, crowdArrays } from '../geometry/crowd-weld.js';
+import { createCrowdAlarms } from '../motion/crowd-alarms.js';
+import { createStreetBeasts, STREET_BEAST_KINDS, waysOf } from '../motion/crowd-beasts.js';
+import { CAMP_REACH, createCampGrid, planCampWalkers, shareCamp, sharedFields } from '../motion/crowd-camp.js';
+import { CrowdFigure } from '../motion/crowd-figure.js';
+import { grazeRound, headAtHalt, peckAt } from '../motion/crowd-herd.js';
+import { BEARER_POLE, crowdHold, gripPosed, holdAt, holdPose } from '../motion/crowd-hold.js';
+import { createCrowdPoser, crowdMotion, crowdPose, windlass } from '../motion/crowd-pose.js';
+import { planCrewAtStations, planTownsfolk } from '../motion/crowd-town.js';
+import { driveToWater, trekToWater, waterNear } from '../motion/crowd-water.js';
+import { createSpaces } from '../motion/spaces.js';
+import { createCrowdBatches, createLookPicker, DEFAULT_CROWD_LOOKS, DEFAULT_UNIFORMS } from '../rendering/crowd-batches.js';
+import { createHerdRenderer, createHerdSkins } from '../rendering/crowd-herd.js';
+import { CROWD_POSE_WIDTH, crowdGeometry, crowdRig } from '../rendering/crowd-rig.js';
+import { createCrowdUpdater, registerCrowd } from '../rendering/crowd-update.js';
+import { createCrowdVisibility } from '../rendering/crowd-visibility.js';
+import { createFigureAssembler } from '../rendering/figure-skeleton.js';
+
+const { buildBody, kit } = createFigureBuilder();
+const { assembleFigure } = createFigureAssembler({
+  material: () => new THREE.MeshStandardMaterial({ vertexColors: true }),
+  holds: kit.holds,
+});
+const buildFig = (look, seed, _near, bodies) => {
+  const far = bodies?.[0] || buildBody(look, seed, 1);
+  return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
+};
+
+test('crowd dress, welding, look builder, and far impostors produce valid indexed crowd geometry', () => {
+  assert.equal(CROWD_BONES, 17);
+  assert.equal(carriesFirewood('sapper'), true);
+  assert.equal(carriesFirewood('walker'), false);
+  assert.ok(FIREWOOD.r > 0 && FIREWOOD.half > 0);
+
+  for (const kind of ['apron', 'basket', 'sack', 'cap', 'fur', 'soldier', 'trooper', 'raider', 'soldier bearer', 'sapper']) {
+    const parts = crowdAccessoryParts(kind, 0.21, 0);
+    assert.ok(parts && parts.position.length > 0, `expected parts for ${kind}`);
+  }
+  assert.equal(crowdAccessoryParts('walker', 0.21, 0), null);
+
+  const lookBuilder = createCrowdLookBuilder({ buildBody });
+  const dyed = { c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000e7, garb: 'tunic', hairStyle: 'parted' };
+  const made = lookBuilder(dyed, 481, 'walker');
+  assert.equal(made.figures.length, 3);
+  for (const fig of made.figures) {
+    const geometry = crowdGeometry(fig);
+    for (const [name, attribute] of Object.entries(geometry.attributes)) assert.equal(attribute.array, fig[name]);
+    assert.equal(geometry.index.array, fig.index);
+    assert.ok(fig.position.length > 0 && fig.index.length > 0);
+    assert.equal(fig.aPalette.length, fig.position.length / 3);
+    assert.equal(fig.aJoints.length, (fig.position.length / 3) * 2);
+    for (let i = 0; i < fig.aJoints.length; i++) assert.ok(fig.aJoints[i] < CROWD_BONES);
+  }
+  assert.ok(buildCrowdLook(buildBody, dyed, 481, 'apron').figures[0].position.length > made.figures[0].position.length);
+
+  const distantArr = farCrowdArrays('distant');
+  const remoteArr = farCrowdArrays('remote');
+  assert.ok(remoteArr.index.length < distantArr.index.length);
+  const distantGeo = farCrowdFigure('distant');
+  assert.equal(distantGeo.attributes.position.count, distantArr.position.length / 3);
+  assert.ok(crowdGeometry(crowdArrays(made.far.parts, null)).index.count > 0);
+  distantGeo.dispose();
+});
+
+test('crowd rig, poser, windlass, and bearer hold write finite pose-texture rows', () => {
+  const w1 = windlass(2, 0);
+  assert.equal(w1.turning, true);
+  const w2 = windlass(12.5, 0);
+  assert.equal(w2.turning, false);
+
+  const dyed = {
+    c1: CROWD_DYE,
+    c2: CROWD_PANTS,
+    shirt: CROWD_DYE,
+    skin: 0xededed,
+    hair: 0x0000e7,
+    garb: 'armor',
+    helm: true,
+    fist: BEARER_POLE,
+  };
+  const made = buildCrowdLook(buildBody, dyed, 510, 'soldier bearer');
+  const fig = buildFig(dyed, 510, false, [made.far]);
+  const rig = crowdRig(fig);
+  assert.equal(rig.bones.length, CROWD_BONES);
+  assert.equal(rig.order[1], CROWD_CHEST);
+
+  const poser = createCrowdPoser({
+    bearing: (kind, focus) => (kind === 'mob' ? 'unruly' : focus === 'ready' ? 'armed' : 'calm'),
+  });
+  const variant = { head: fig.head, lidA: fig.lidA, cloak: fig.cloak, rig, grip: [0.1, 0.1, 0], clear: fig.armClear, firewood: true };
+  const row = new Float32Array(CROWD_POSE_WIDTH * 4);
+  const motion = crowdMotion();
+  const member = new CrowdFigure({ ph: 1.5, s: 1, stride: 1.1, vary: 0.4, held: crowdHold() });
+
+  for (const focus of [undefined, 'sell', 'well', 'crank', 'sit', 'kneel', 'ground', 'hang', 'writhe', 'ride', 'fight', 'ready']) {
+    row.fill(0);
+    motion.t = 5.2;
+    motion.phase = 0.35;
+    motion.speed = focus ? 0 : 1.3;
+    motion.focus = focus;
+    motion.kind = 'mob';
+    motion.stage = { on: true, x: 4, z: 4 };
+    motion.alarm = 0.4;
+    poser(member, variant, 0, motion, row);
+    for (let i = 0; i < CROWD_BONES * 12; i++) assert.ok(Number.isFinite(row[i]), `non-finite pose value for ${focus}`);
+  }
+  assert.equal(typeof crowdPose, 'function');
+
+  holdPose(rig.bones, 0.5);
+  const h = crowdHold();
+  const W = new Float64Array(CROWD_BONES * 12);
+  W[14 * 12] = W[14 * 12 + 4] = W[14 * 12 + 8] = 1;
+  gripPosed(h, [0.1, 0.2, 0.3], W);
+  assert.ok(Math.abs(h.uz - 1) < 1e-6);
+  holdAt(member, { x: 5, y: 1, z: -3, s: 1, rx: 0, ry: 0.5 }, true, 99);
+  assert.equal(member.held.frame, 99);
+  assert.ok(Number.isFinite(member.held.x));
+});
+
+test("a crowd look's height leaves its walk and well-crank reach in metres", () => {
+  const fig = buildFig({ garb: 'tunic' }, 7, false),
+    rig = crowdRig(fig),
+    variant = { head: fig.head, lidA: fig.lidA, cloak: fig.cloak, rig, grip: null, clear: fig.armClear, firewood: false },
+    poser = createCrowdPoser(),
+    motion = crowdMotion(),
+    direct = new CrowdFigure({ ph: 1.5, s: 1.2, stride: 1.32 }),
+    factored = new CrowdFigure({ ph: 1.5, s: 1, stride: 1.32 }),
+    expected = new Float32Array(CROWD_POSE_WIDTH * 4),
+    actual = new Float32Array(CROWD_POSE_WIDTH * 4);
+  for (const focus of [undefined, 'crank']) {
+    motion.t = 5.2;
+    motion.phase = 0.35;
+    motion.speed = focus ? 0 : 2.1;
+    motion.focus = focus;
+    poser(direct, { ...variant, tall: 1 }, 0, motion, expected);
+    poser(factored, { ...variant, tall: 1.2 }, 0, motion, actual);
+    // A member scale of 1.2 and a member scale of 1 under a look of h 1.2 are the same drawn body and the same motion.
+    assert.deepEqual(actual, expected, `pose for ${focus || 'walking'}`);
+  }
+});
+
+test('herd grazing, pecking, water treks, street beasts, camp walkers, and townsfolk planners work generically', () => {
+  const rng = mulberry32(42);
+  const beasts = Array.from({ length: 4 }, (_, i) => new CrowdFigure(grazeRound(rng, i * 4, 0, 0.9, 0.15)));
+  assert.ok(beasts.every(b => b.legs && b.legs.length >= 3));
+  assert.ok(headAtHalt({ graze: true }, 1, 2) > 0 && headAtHalt({ graze: false }, 1, 2) === 0);
+  assert.ok(peckAt(2.45, 0.9) > 0);
+
+  driveToWater(beasts, 6, 0, 60, 20, 123);
+  const at = { x: beasts[0].ax, z: beasts[0].az, yaw: 0, speed: 0, travel: 0, head: 1, focus: undefined };
+  trekToWater(beasts[0], at, 0.1, false, 0.5);
+  assert.ok(beasts[0].trek > 0);
+  const near = waterNear(0, 0, 120, {
+    rivers: [
+      {
+        fine: [
+          [50, 10],
+          [60, 10],
+          [70, 10],
+          [80, 10],
+        ],
+      },
+    ],
+  });
+  assert.ok(near && near[2] < 60);
+
+  const ways = waysOf(beasts, 1);
+  assert.ok(ways.length > 0);
+  assert.ok(STREET_BEAST_KINDS.dog && STREET_BEAST_KINDS.cat && STREET_BEAST_KINDS.hen);
+
+  const camp = {
+    x: 0,
+    z: 0,
+    r: 40,
+    tents: [
+      { x: -8, z: -6, ry: 0, hw: 1.4, hl: 2.1 },
+      { x: 8, z: -6, ry: 0.4, hw: 1.4, hl: 2.1 },
+      { x: 0, z: 10, ry: 1.2, hw: 1.4, hl: 2.1 },
+    ],
+    fires: [
+      { x: 0, z: 0 },
+      { x: 12, z: 6 },
+    ],
+    seats: [{ x: 2, z: 0, yaw: -Math.PI / 2 }],
+  };
+  assert.equal(CAMP_REACH, 62);
+  const grid = sharedFields(createCampGrid(camp));
+  const parts = shareCamp(camp, { fires: [1], lines: [4, 25, -20, 20], walkers: 3, idle: 1 }, [], {
+    hostWalkers: 3,
+    stations: [{ along: [-15, -5, 12, 3, 0], role: 'buy', w: [6, 12] }],
+  });
+  const hostWalkers = planCampWalkers(camp, grid, rng, parts.host);
+  const divWalkers = planCampWalkers(camp, grid, rng, parts.division);
+  assert.ok(hostWalkers.length > 0 && divWalkers.length > 0);
+
+  const folk = planTownsfolk({
+    rng,
+    life: {
+      stand: [{ x: 2, z: 2, yaw: 0, k: 'sell' }],
+      routes: [
+        {
+          pts: [
+            { x: 0, z: 0, w: 2 },
+            { x: 12, z: 0, w: 2 },
+          ],
+          sp: 1.2,
+          carry: true,
+        },
+      ],
+      spots: [{ x: 8, z: 0, yaw: 1 }],
+      doors: [{ x: 16, z: 0 }],
+    },
+    bounds: { x0: -20, spanX: 40, z0: -20, spanZ: 40 },
+    avenues: [-10, 0, 10],
+    crossLane: (k, u, o) => ({ x: (k - 1) * 12 + o, z: u }),
+    inTown: (x, z) => Math.hypot(x, z) < 35,
+    walkers: 12,
+  });
+  const crews = planCrewAtStations({ rng, stations: [{ x: 4, z: 5, ry: 0.2 }], crewedShare: 1 });
+  assert.ok(folk.length >= 4 && crews.length >= 2);
+});
+
+test('crowd batches, herd renderer, visibility, and updater drive an end-to-end frame loop', () => {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.2, 500);
+  camera.position.set(0, 4, 18);
+  camera.lookAt(0, 1, 0);
+  camera.updateMatrixWorld();
+
+  const spaceKit = createSpaces({ id: 'world', ground: () => 0 });
+  const crowds = [];
+  const lookBuilder = createCrowdLookBuilder({ buildBody });
+  const batches = createCrowdBatches({
+    scene,
+    releaseWalkPixels: true,
+    buildFigure: buildFig,
+    buildCrowdLook: lookBuilder,
+    crowdPose,
+  });
+  const herdSkins = createHerdSkins();
+  const herds = createHerdRenderer({
+    scene,
+    material: () => new THREE.MeshStandardMaterial({ vertexColors: true }),
+    herdPoses: herdSkins.herdPoses,
+  });
+  const { beastsAbout } = createStreetBeasts({
+    addCrowd: (list, tones, cx, cz, range, kind, beasts, sp) =>
+      registerCrowd(crowds, list, tones, cx, cz, range, kind, { beasts, space: sp, groundAt: () => 0 }),
+    herdLook: herdSkins.herdLook,
+  });
+
+  const rng = mulberry32(99);
+  registerCrowd(
+    crowds,
+    [
+      { ax: -2, az: 0, bx: 4, bz: 0, sp: 1.2, ph: 0.5, s: 1, role: 'walk' },
+      { ax: 2, az: 2, bx: 2, bz: 2, sp: 0, ph: 1.2, s: 1, role: 'sell' },
+    ],
+    [0x884433, 0x446677],
+    0,
+    0,
+    120,
+    'city',
+    { groundAt: () => 0 },
+  );
+  beastsAbout('hen', [[3, 1, 2, 2]], rng, 3, 1, 100, 'world');
+
+  const fars = [farCrowdFigure('distant'), farCrowdFigure('remote')];
+  batches.buildCrowdBatches(fars, crowds);
+
+  let elapsed = 0;
+  const visibility = createCrowdVisibility();
+  const alarms = createCrowdAlarms({ steer: spaceKit.steer });
+  const updater = createCrowdUpdater({
+    camera,
+    getTime: () => elapsed,
+    getShadowsEnabled: () => true,
+    getLightDir: () => ({ x: 0.3, y: 0.8, z: 0.5 }),
+    getSpace: () => spaceKit.worldSpace,
+    crowds,
+    batches,
+    visibility,
+    alarms,
+    crowdPose,
+    herds: { ...herds, orderHerd: herdSkins.orderHerd },
+  });
+
+  for (let i = 0; i < 4; i++) {
+    elapsed = i * 0.2;
+    updater.updateCrowds();
+  }
+  const { distant, unshadowed, variants } = batches.batches;
+  const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader };
+  distant.mesh.material.onBeforeCompile(shader);
+  const walk = shader.uniforms.uCrowdWalk.value;
+  assert.ok(walk.image.data.length);
+  walk.onUpdate(walk);
+  assert.equal(walk.image.data, null);
+  assert.ok(batches.poseTexture.image.data.length);
+  assert.equal(distant.mesh.geometry.attributes.position, unshadowed.mesh.geometry.attributes.position);
+  assert.notEqual(distant.rows, unshadowed.rows);
+  const levels = variants.find(v => v?.lod?.length)?.lod;
+  assert.ok(levels);
+  for (const level of levels) {
+    assert.equal(level.shadow.geometry.index, levels[2].mesh.geometry.index);
+    assert.equal(level.shadow.geometry.attributes.position, levels[2].mesh.geometry.attributes.position);
+    assert.notEqual(level.shadowRows, levels[2].rows);
+  }
+  const drawnPeople = batches.batches.batches.reduce((sum, b) => sum + b.count, 0);
+  assert.equal(drawnPeople, 2);
+  assert.ok(crowds[1].herd && crowds[1].herd.all.some(m => m.count > 0));
+  const releasedHerd = crowds[1].herd;
+  herds.releaseHerd(releasedHerd);
+  herds.releaseHerd(releasedHerd);
+  for (const mesh of releasedHerd.all) assert.equal(mesh.parent, null);
+  batches.dropCrowdBatches();
+  assert.equal(batches.poseTexture, null);
+});
+
+test('a herd released while its shaders warm is never added to the scene', async () => {
+  const scene = new THREE.Scene(),
+    geometry = new THREE.BufferGeometry(),
+    level = { rests: [[geometry]], walk: { frames: [], stride: 1 }, from: 1, most: 10 },
+    renderer = createHerdRenderer({
+      scene,
+      material: () => new THREE.MeshBasicMaterial(),
+      herdPoses: () => [level],
+      warmShaders: () => new Promise(resolve => (renderer.warm = resolve)),
+    });
+  const herd = renderer.raiseHerd({ list: [{}], beasts: { reach: 10 } });
+  renderer.releaseHerd(herd);
+  renderer.warm();
+  await renderer.herdsRaised();
+  for (const mesh of herd.all) assert.equal(mesh.parent, null);
+  geometry.dispose();
+});
+
+test('createLookPicker, palettesByKind, and createCrowdUpdater pose-texture handoff and upload', () => {
+  const customLooks = [...DEFAULT_CROWD_LOOKS, ['ranger', { garb: 'leather', hairStyle: 'long', cloak: 0x334433, h: 1.25 }]];
+  const rangerIndex = customLooks.length - 1;
+  const pickLook = createLookPicker({
+    uniforms: { ...DEFAULT_UNIFORMS, ranger: [rangerIndex] },
+    bearers: { ranger: 13 },
+  });
+  const first = (_i, _s, a) => a[0];
+  assert.equal(pickLook({ kind: 'ranger' }, { role: '' }, 0, first), rangerIndex);
+  assert.equal(pickLook({ kind: 'ranger' }, { held: {} }, 0, first), 13);
+  assert.equal(pickLook({ kind: 'camp' }, { held: {} }, 0, first), 11);
+  assert.equal(pickLook({ kind: 'city' }, { role: 'carry' }, 0, first), 4);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.2, 500);
+  camera.position.set(0, 2.2, 6);
+  camera.lookAt(0, 1.2, 0);
+  camera.updateMatrixWorld();
+
+  const spaceKit = createSpaces({ id: 'world', ground: () => 0 });
+  const crowds = [];
+  const lookBuilder = createCrowdLookBuilder({ buildBody });
+  const rangerSkin = 0x303440;
+  const rangerHair = 0xc8c4b8;
+  const seenPoseTargets = [],
+    footScales = [],
+    plateHeights = [],
+    rangerViews = [],
+    visibility = createCrowdVisibility(),
+    inView = visibility.inView.bind(visibility);
+  visibility.inView = (x, y, z, radius, reflect, casts, light, water) => {
+    rangerViews.push([x, y, z, radius]);
+    return inView(x, y, z, radius, reflect, casts, light, water);
+  };
+  const basePoser = createCrowdPoser();
+  const spyPoser = (g, variant, row, motion, data) => {
+    seenPoseTargets.push(data);
+    basePoser(g, variant, row, motion, data);
+  };
+  const batches = createCrowdBatches({
+    scene,
+    buildFigure: buildFig,
+    buildCrowdLook: lookBuilder,
+    crowdPose: spyPoser,
+    looks: customLooks,
+    uniforms: { ...DEFAULT_UNIFORMS, ranger: [rangerIndex] },
+    palettesByKind: { ranger: { skins: [rangerSkin], hair: [rangerHair] } },
+  });
+  registerCrowd(crowds, [{ ax: 0, az: 0, bx: 4, bz: 0, sp: 1.2, ph: 0.4, s: 1 }], [0x506050], 0, 0, 120, 'ranger', {
+    groundAt: () => 0,
+  });
+  registerCrowd(crowds, [{ ax: 1.2, az: 0.5, bx: 1.2, bz: 0.5, sp: 0, ph: 0.8, s: 1, role: 'sell' }], [0x705040], 0, 0, 120, 'city', {
+    groundAt: () => 0,
+  });
+  crowds[0].bodyPlate = {};
+  // a third, out of reach of the camera: in the texture, never posed
+  registerCrowd(crowds, [{ ax: 900, az: 900, bx: 904, bz: 900, sp: 1.2, ph: 0.4, s: 1 }], [0x506050], 900, 900, 60, 'city', {
+    groundAt: () => 0,
+  });
+  // a crew that walks only in the twilight
+  registerCrowd(crowds, [{ ax: 6, az: 2, bx: 10, bz: 2, sp: 1.1, ph: 0.5, s: 1, twilight: true }], [0x605060], 8, 2, 120, 'city', {
+    groundAt: () => 0,
+  });
+  batches.buildCrowdBatches([farCrowdFigure('distant'), farCrowdFigure('remote')], crowds);
+
+  assert.equal(crowds[0].list[0].look, rangerIndex);
+  assert.equal(batches.batches.variants[rangerIndex].tall, 1.25);
+  assert.ok(Math.abs(crowds[0].list[0].stride - (0.66 + 0.34 * 1.2) * 1.25) < 1e-9, 'stride stays a ground distance');
+  const expectedSkin = new THREE.Color(rangerSkin);
+  const expectedHair = new THREE.Color(rangerHair);
+  const paletteOffset = (crowds[0].list[0].row * CROWD_POSE_WIDTH + CROWD_BONES * 3) * 4;
+  const poseData = batches.poseTexture.image.data;
+  assert.ok(Math.abs(poseData[paletteOffset + 4] - expectedSkin.r) < 1e-5);
+  assert.ok(Math.abs(poseData[paletteOffset + 8] - expectedHair.r) < 1e-5);
+
+  seenPoseTargets.length = 0;
+  let elapsed = 0;
+  let twilightAsks = 0;
+  // What the card holds of the pose texture, as Three.js keeps it: empty until the texture has been drawn once.
+  const card = {};
+  const updater = createCrowdUpdater({
+    camera,
+    renderer: { properties: { get: () => card } },
+    getTime: () => elapsed,
+    getShadowsEnabled: () => false,
+    getLightDir: () => ({ x: 0.3, y: 0.8, z: 0.5 }),
+    getSpace: () => spaceKit.worldSpace,
+    crowds,
+    batches,
+    visibility,
+    alarms: createCrowdAlarms({ steer: spaceKit.steer }),
+    crowdPose: spyPoser,
+    isTwilight: () => (twilightAsks++, false),
+    onFootShade: (_x, _y, _z, scale) => footScales.push(scale),
+    onMemberSeen: (_plate, _x, _y, _z, height) => plateHeights.push(height),
+  });
+  const drawnScales = () => {
+    const scales = [];
+    for (const batch of batches.batches.batches)
+      for (let i = 0; i < batch.count; i++)
+        if (batch.rows.array[i * 2 + 1] === crowds[0].list[0].row) {
+          const matrix = batch.mesh.instanceMatrix.array,
+            at = i * 16;
+          scales.push(Math.hypot(matrix[at], matrix[at + 1], matrix[at + 2]));
+        }
+    return scales;
+  };
+  // First frame queues near look; second frame draws posed near members and hands poseTexture data directly to crowdPose.
+  updater.updateCrowds();
+  const farScales = drawnScales();
+  elapsed = 0.2;
+  updater.updateCrowds();
+  const nearScales = drawnScales();
+  assert.ok(seenPoseTargets.length > 0, 'expected updater to invoke crowdPose for near members');
+  for (const target of seenPoseTargets) assert.equal(target, batches.poseTexture.image.data);
+  assert.ok(poseData[0] !== 0 || poseData[5] !== 0, 'expected posed bone transform in poseTexture');
+  const tallViews = rangerViews.filter(([, , , radius]) => radius > 1.3);
+  assert.ok(tallViews.length > 0, 'the taller look is culled at its own size');
+  for (const [, y, , radius] of tallViews) {
+    assert.ok(Math.abs(y - 0.92 * 1.25) < 1e-9, 'the culling centre rises with the look');
+    assert.ok(Math.abs(radius - (0.12 + 1.05 * 1.25)) < 1e-9, 'the culling radius covers the look');
+  }
+  assert.ok(footScales.includes(1.25), 'the contact shade has the drawn body scale');
+  assert.ok(plateHeights.length > 0 && plateHeights.every(height => Math.abs(height - 1.85 * 1.25) < 1e-9));
+  for (const scales of [farScales, nearScales])
+    assert.ok(scales.length > 0 && scales.every(scale => Math.abs(scale - 1.25) < 1e-6), 'near and far instances use the look height');
+
+  // What is asked to be uploaded of the pose texture (its version rises when something is): Three.js uploads it as high as
+  // its image says, so a frame with people posed makes the image as high as the posed rows, from the first, once the card
+  // holds the whole texture.
+  const texture = batches.poseTexture;
+  const people = texture.image.height;
+  let version = texture.version;
+  seenPoseTargets.length = 0;
+  elapsed += 0.2;
+  updater.updateCrowds();
+  assert.ok(seenPoseTargets.length > 0 && seenPoseTargets.length < people, 'a frame poses some of the people');
+  assert.ok(texture.version > version, 'an upload is asked for');
+  assert.equal(texture.image.height, people, 'the whole texture goes up until the card has it');
+
+  card.__webglTexture = {}; // Three.js has made it on the card and uploaded it once
+  version = texture.version;
+  seenPoseTargets.length = 0;
+  elapsed += 0.2;
+  updater.updateCrowds();
+  assert.ok(texture.version > version, 'an upload is asked for');
+  assert.equal(texture.image.height, seenPoseTargets.length, 'then the posed rows only');
+  assert.equal(texture.updateRanges.length, 0, 'in one call: each range would be a call of its own');
+
+  camera.position.set(0, 2.2, 600); // nobody near enough to be posed
+  camera.lookAt(0, 1.2, 0);
+  camera.updateMatrixWorld();
+  const lastPosed = texture.image.height;
+  version = texture.version;
+  seenPoseTargets.length = 0;
+  elapsed += 0.2;
+  updater.updateCrowds();
+  assert.equal(seenPoseTargets.length, 0, 'expected nobody to be posed from afar');
+  assert.deepEqual([texture.version, texture.image.height], [version, lastPosed], 'nothing is asked for');
+
+  delete card.__webglTexture; // a context restored: Three.js makes the texture anew, as high as the image then says
+  updater.updateCrowds();
+  assert.deepEqual([texture.version > version, texture.image.height], [true, people], 'the whole height again, and it is asked for');
+
+  // a crew that walks only while the lamps are lit: its members keep their flag, and the updater asks the clock for it each frame
+  const crew = crowds.at(-1).list[0];
+  updater.updateCrowds();
+  assert.equal(crew.twilight, true, 'a member keeps the flag it was registered with');
+  assert.ok(twilightAsks > 0, 'and each frame the updater asks whether the lamps are lit');
+  batches.dropCrowdBatches();
+});

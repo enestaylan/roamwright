@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>A baked land · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="A procedurally baked coastal land with hills, river, banked road, cliff-faced tel, quarry and lake"
+    ></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/land.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="7" required />
+          <button type="submit" title="Bake another land with this seed" aria-label="Bake another land with this seed">→</button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>A baked land</h1>
+        <p id="status">
+          One height sheet baked row by row: coast, eroded hills, river springhead and stoned banks, lake, draped earth road, drystone
+          farmstead with braced barn doors, haystacks, plough team and flowering tufts, cliff-faced tel, quarry and port pad.
+        </p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="coast" aria-pressed="true">Coast &amp; tel</button>
+          <button type="button" data-view="farmstead" aria-pressed="false">Farmstead</button>
+          <button type="button" data-view="ford" aria-pressed="false">River ford</button>
+          <button type="button" data-view="quarry" aria-pressed="false">Quarry &amp; mere</button>
+          <button type="button" data-view="port" aria-pressed="false">Port pad</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./land.js"></script>
+  </body>
+</html>

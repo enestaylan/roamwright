@@ -1,0 +1,74 @@
+// A sack of grain: the one shape every sack and bale is drawn from. Standing, it is a metre tall (its tuft included) on a flat
+// bottom, a metre across and 0.72 deep (sized where it is put): a boxy body that bellies out low where the grain settles,
+// shoulders drawn in by the folds of the cloth to a neck tied off with a cord, and the gathered mouth flaring above the tie.
+// Lying, it is the same turned on its side and pressed flatter by what lies on it. Worker-safe.
+import * as THREE from 'three';
+import { TRS } from './primitives.js';
+
+const AROUND = 10, // points round each ring
+  DEPTH = 0.72, // its depth as a share of its width
+  // the profile up its height: [height, half width, squareness of the cross-section (2 round, more boxier), folds]
+  PROFILE = [
+    [0, 0.36, 3, 0],
+    [0.05, 0.47, 3, 0],
+    [0.3, 0.5, 3, 0],
+    [0.6, 0.47, 2.8, 0.01],
+    [0.76, 0.38, 2.4, 0.05],
+    [0.86, 0.17, 2, 0.09],
+    [0.9, 0.065, 2, 0.02],
+    [0.94, 0.06, 2, 0],
+    [1, 0.12, 2, 0.12],
+  ];
+
+function sackGeometry() {
+  const pos = [],
+    idx = [],
+    rings = PROFILE.length;
+  for (const [y, r, sq, folds] of PROFILE)
+    for (let i = 0; i < AROUND; i++) {
+      const a = (i / AROUND) * Math.PI * 2,
+        c = Math.cos(a),
+        s = Math.sin(a),
+        f = 1 + folds * Math.sin(a * 5 + y * 9), // the cloth gathered in folds toward the neck
+        k = 2 / sq;
+      pos.push(r * f * Math.sign(c) * Math.abs(c) ** k, y, r * f * DEPTH * Math.sign(s) * Math.abs(s) ** k);
+    }
+  for (let j = 0; j < rings - 1; j++)
+    for (let i = 0; i < AROUND; i++) {
+      const a = j * AROUND + i,
+        b = j * AROUND + ((i + 1) % AROUND),
+        c = a + AROUND,
+        d = b + AROUND;
+      idx.push(a, c, b, b, c, d);
+    }
+  const bottom = pos.length / 3,
+    top = bottom + 1;
+  pos.push(0, 0, 0, 0, PROFILE[rings - 1][0] - 0.03, 0); // the middles of the flat bottom and of the mouth
+  for (let i = 0; i < AROUND; i++) {
+    idx.push(bottom, i, (i + 1) % AROUND);
+    idx.push(top, (rings - 1) * AROUND + ((i + 1) % AROUND), (rings - 1) * AROUND + i);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+const LYING_HIGH = 0.78, // the lying shape's height, pressed down from its metre of width
+  BREADTH = DEPTH, // the lying shape's breadth across, the standing one's depth
+  SACK = sackGeometry(), // standing on its bottom
+  SACK_LYING = SACK.clone()
+    .rotateZ(-Math.PI / 2)
+    .scale(1, LYING_HIGH, 1)
+    .translate(-0.5, LYING_HIGH / 2, 0); // on its side, its middle at x 0, the mouth to +x
+
+// A sack standing at (x, y, z) in builder gb, turned by ry: `tall` metres high and `wide` across.
+function sackStanding(gb, col, x, y, z, ry, tall, wide) {
+  gb.add(SACK, col, TRS(x, y, z, wide, tall, wide, ry));
+}
+// A sack lying at (x, y, z), turned by ry: `long` metres from its bottom to its mouth (along x), `wide` across and `high`.
+function sackLying(gb, col, x, y, z, ry, long, wide, high) {
+  gb.add(SACK_LYING, col, TRS(x, y, z, long, high / LYING_HIGH, wide / BREADTH, ry));
+}
+
+export { sackLying, sackStanding };

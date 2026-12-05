@@ -1,0 +1,352 @@
+/**
+ * Cast manager for a procedural world: enlists actors and multi-home echoes, manages home
+ * placement across ground anchors, interior spaces and moving frames, coordinates worker
+ * prefetching and LOD switching, emits contact shadows, and drives the per-frame actor loop.
+ * @module
+ */
+import { createHash } from '../math/random.js';
+import { withinDetailRange } from '../rendering/detail-range.js';
+import { FIGURE_HEIGHT, RIDER } from '../rendering/figure-skeleton.js';
+import { pending } from '../runtime/figure-orders.js';
+import { actorNameSeed, createCastActor, homesOf, isActorInPlay, placeActorAtHome, placeCastActor, settleCastPose } from './cast-actors.js';
+
+const DEFAULT_HASH = createHash(0);
+const DEFAULT_ORDER_AHEAD = 40; // metres beyond sight distance to order worker bodies
+const DEFAULT_SEEN_WITHIN = 230; // metres within which an outdoor actor is visible
+const DEFAULT_SEEN_IN_SCENE = 420; // metres within which a scene cast member stays visible
+const DEFAULT_BODY_RANGE = Object.freeze([18.8, 21.2]); // near-mesh enter/leave hysteresis (metres at unit lens)
+const DEFAULT_NEAR_RAISE = 32; // metres at unit lens within which a near body is ordered/built
+const DEFAULT_NEAR_DROP = 90; // metres at unit lens beyond which an idle near body is disposed
+const DEFAULT_ORBIT_RISE = 9; // metres a circling flier rises and falls
+
+const withGrip = (def, leftGrip) => ({
+  ...def,
+  look: { ...def.look, grip: true, ...(leftGrip ? { leftGrip: true } : {}) },
+});
+
+function createHeadlessStage() {
+  return {
+    standIn(look) {
+      const kind = look.kind || 'human',
+        size = look.h || 1;
+      // what the staged stand-in reports (rendering/cast-stage.js's createStandIn), without a scene object
+      return {
+        group: { visible: false, scale: { x: size, y: size, z: size } },
+        kind,
+        height: FIGURE_HEIGHT * size + (look.horse ? RIDER : 0),
+      };
+    },
+    orderActor() {},
+    orderCast: () => null,
+    releaseCast() {},
+    raiseActor(actor) {
+      actor.built = true;
+    },
+    raiseNear(actor) {
+      actor.nearBuilt = true;
+    },
+    dropNear(actor) {
+      actor.nearBuilt = false;
+    },
+    dropActors(actors) {
+      for (const actor of actors) actor.built = false;
+      return actors.length;
+    },
+    prepareCast: () => Promise.resolve(),
+    warmDefaultPrograms() {},
+    readyWorkerBodies() {},
+    buildVisibleActor(actor) {
+      actor.built = true;
+    },
+    buildNearBody(actor) {
+      actor.nearBuilt = true;
+    },
+  };
+}
+
+/**
+ * Creates a world-scoped cast manager holding the actor dictionary (`actors`), dense array
+ * (`actorList`), and moving reference frames, with zero per-frame allocations in `updateActors`.
+ *
+ * @param {object} config
+ * @param {object} [config.stage] - Rendering/GPU staging controller (`createCastStage`), or a headless default.
+ * @param {{ position: { x: number, y: number, z: number } }} config.camera - Active world camera.
+ * @param {() => number} config.getElapsed - Returns elapsed world time (seconds).
+ * @param {() => number} [config.getDetailLens] - Returns current perspective magnification relative to the reference FOV.
+ * @param {() => string} [config.getSpaceId] - Returns the active space identifier.
+ * @param {(spaceId: string) => object} [config.getSpace] - Looks up a space descriptor by identifier.
+ * @param {(spaceId: string) => boolean} [config.isSpaceBuilt] - Reports whether a space has been built.
+ * @param {string} [config.worldSpaceId='world'] - Space identifier for outdoor ground homes.
+ * @param {(key: string) => any} [config.resolvePlace] - Resolves named place anchors referenced by homes.
+ * @param {(x: number, z: number) => number} [config.worldGround] - Samples ground elevation (metres) in `worldSpaceId`.
+ * @param {(x: number, y: number, salt?: number) => number} [config.hash] - Seeded 2D hash in `[0, 1)`.
+ * @param {number} [config.defaultRange=8] - Default nameplate reading distance (metres).
+ * @param {object} config.motion - Pose/locomotion callbacks from `createFigurePose` (`applyActorLinks`, `clearActorLinks`, `faceTo`, `newMove`, `poseActor`, `setAfoot`, `takePose`, `travel`).
+ * @param {((x: number, y: number, z: number, size: number, d2: number, intensityScale?: number) => void)|null} [config.onFootShade=null] - Contact shadow callback for visible grounded actors.
+ * @param {(actor: object) => string} [config.idlePoseOf] - Resting pose for an outdoor actor (`'idle'` by default).
+ * @param {object} [config.sight] - Distance and LOD thresholds (all in metres).
+ * @param {number} [config.sight.orderAhead=40] - Margin beyond visibility at which worker bodies are requested.
+ * @param {number} [config.sight.seenWithin=230] - Visibility radius for idle actors at home.
+ * @param {number} [config.sight.seenInScene=420] - Visibility radius for actors participating in a scene.
+ * @param {Record<string, number>} [config.sight.kindRanges] - Per-kind visibility radius overrides (metres).
+ * @param {readonly [number, number]} [config.sight.bodyRange=[18.8, 21.2]] - Near-mesh enter/leave hysteresis (metres at unit lens).
+ * @param {number} [config.sight.nearRaise=32] - Reach (metres at unit lens) within which near geometry is ordered/raised.
+ * @param {number} [config.sight.nearDrop=90] - Reach (metres at unit lens) beyond which idle near geometry is disposed.
+ * @param {number} [config.sight.orbitRise=9] - Vertical oscillation amplitude (metres) for orbiting frame homes.
+ * @param {object} [config.shadows] - Per-kind contact shadow categories.
+ * @param {Iterable<string>} [config.shadows.unshadedKinds] - Airborne/unshaded kinds omitted from ground contact shadows.
+ * @param {Iterable<string>} [config.shadows.wideFootKinds] - Large quadruped/beast kinds given a wider contact shadow footprint.
+ */
+export function createCastManager({
+  stage = createHeadlessStage(),
+  camera,
+  getElapsed,
+  getDetailLens = () => 1,
+  getSpaceId = () => 'world',
+  getSpace = () => null,
+  isSpaceBuilt = () => true,
+  worldSpaceId = 'world',
+  resolvePlace = () => null,
+  worldGround = () => 0,
+  hash = DEFAULT_HASH,
+  defaultRange = 8,
+  motion,
+  onFootShade = null,
+  idlePoseOf = () => 'idle',
+  sight = {},
+  shadows = {},
+}) {
+  const actors = {},
+    actorList = [],
+    frames = {};
+  const orderAhead = sight.orderAhead ?? DEFAULT_ORDER_AHEAD,
+    seenWithin = sight.seenWithin ?? DEFAULT_SEEN_WITHIN,
+    seenInScene = sight.seenInScene ?? DEFAULT_SEEN_IN_SCENE,
+    kindRanges = sight.kindRanges ?? {},
+    bodyRange = sight.bodyRange ?? DEFAULT_BODY_RANGE,
+    nearRaise = sight.nearRaise ?? DEFAULT_NEAR_RAISE,
+    nearDrop = sight.nearDrop ?? DEFAULT_NEAR_DROP,
+    orbitRise = sight.orbitRise ?? DEFAULT_ORBIT_RISE;
+  const unshadedKinds = new Set(shadows.unshadedKinds ?? []),
+    wideFootKinds = new Set(shadows.wideFootKinds ?? []);
+
+  const homeOptions = {
+    isSpaceBuilt,
+    getSpace,
+    resolvePlace,
+    worldGround,
+    defaultRange,
+    worldSpaceId,
+    setAfoot: motion.setAfoot,
+    idlePoseOf,
+  };
+
+  const sightDistance = actor => kindRanges[actor.kind] ?? (actor.inScene ? seenInScene : seenWithin);
+
+  function setHomeFrame(name, frame) {
+    frames[name] = frame;
+  }
+
+  function actorHome(actor) {
+    placeActorAtHome(actor, homeOptions);
+  }
+
+  function onSpaceBuilt(spaceId) {
+    for (let i = 0; i < actorList.length; i++) {
+      const a = actorList[i];
+      if (a.home?.in === spaceId && !a.inScene) actorHome(a);
+    }
+  }
+
+  // A space let go (a place the viewer has left) takes the figures raised for it: an actor at home there and in no scene
+  // stands down, and its figure is built afresh when it is next seen or called for. Each actor record has one home and one
+  // figure of its own (a person with several homes has an echo record for each), so nothing elsewhere is left without one.
+  function onSpaceReleased(spaceId) {
+    const dropped = [];
+    for (let i = 0; i < actorList.length; i++) {
+      const a = actorList[i];
+      if (a.home?.in !== spaceId || a.inScene || a.preparing) continue;
+      a.active = false;
+      a.group.visible = false;
+      a.move = null;
+      dropped.push(a);
+    }
+    if (dropped.length) stage.dropActors(dropped);
+  }
+
+  function buildActors(definitions, { hasGrip = () => false, hasLeftGrip = () => false } = {}) {
+    let n = 0;
+    const echoes = [];
+    const enlist = (id, def, seed, home) => {
+      const a = createCastActor(id, def, stage.standIn(def.look), n++, { hash, defaultRange, defaultSpace: worldSpaceId });
+      a.figureSeed = seed;
+      a.home = home;
+      actorList.push(a);
+      return a;
+    };
+    for (const id in definitions) {
+      const own = definitions[id],
+        leftGrip = hasLeftGrip(id, own),
+        def = leftGrip || hasGrip(id, own) ? withGrip(own, leftGrip) : own,
+        homes = homesOf(def),
+        a = enlist(id, def, actorNameSeed(id), homes[0] || null);
+      actors[id] = a;
+      actorHome(a);
+      for (let k = 1; k < homes.length; k++) echoes.push([a, homes[k], k]);
+    }
+    if (actorList.some(a => a.active)) stage.warmDefaultPrograms();
+    stage.readyWorkerBodies();
+    for (const [person, home, k] of echoes) {
+      const e = enlist(person.id + '@' + k, person.def, person.figureSeed, home);
+      e.primary = person;
+      actorHome(e);
+    }
+  }
+
+  function actorPlace(actor, x, z, yaw, y) {
+    placeCastActor(actor, x, z, yaw, y);
+  }
+
+  function actorMoveTo(actor, x, z, dur, y, how) {
+    actor.move = motion.newMove(actor, x, z, dur, y, how);
+  }
+
+  const turnActor = motion.faceTo;
+
+  function settlePose(actor) {
+    settleCastPose(actor, motion.takePose);
+  }
+
+  const raiseActor = (actor, near = true) => stage.raiseActor(actor, near);
+  const orderCast = ids => stage.orderCast(actors, ids);
+  const prepareCast = ids => stage.prepareCast(actors, ids);
+  const releaseCast = ids => stage.releaseCast(actors, ids);
+
+  async function raiseInSight() {
+    const lens = getDetailLens(),
+      due = actorList.filter(a => !a.built && a.dist < sightDistance(a)),
+      near = a => a.dist < nearRaise * lens * a.group.scale.y;
+    for (const a of due) stage.orderActor(a, near(a));
+    await Promise.all(due.flatMap(a => [a.order?.done, a.nearOrder?.done]));
+    for (const a of due) stage.raiseActor(a, near(a));
+  }
+
+  function orderSeenFrom(land, x, y, z) {
+    const t = getElapsed();
+    for (let i = 0; i < actorList.length; i++) {
+      const a = actorList[i];
+      if (a.built || !isActorInPlay(a, t, land, frames, orbitRise)) continue;
+      const reach = Math.hypot(a.x - x, a.y - y, a.z - z);
+      if (reach < sightDistance(a)) stage.orderActor(a, reach / a.group.scale.y < nearRaise);
+    }
+  }
+
+  function nearBodyFor(a, reach) {
+    if (reach < nearRaise) stage.orderActor(a, true);
+    if (a.nearBuilt) {
+      if (reach > nearDrop && !a.inScene) stage.dropNear(a);
+    } else if (a.nearOrder?.bodies) {
+      if (reach > nearDrop) a.nearOrder = a.nearOrder.cast ? a.nearOrder : null;
+      else stage.buildNearBody(a);
+    } else if (reach < nearRaise && !pending(a.nearOrder)) stage.buildNearBody(a);
+  }
+
+  function nearOrFar(a, d2, scale) {
+    const near = a.nearBuilt && (a.inScene || withinDetailRange(d2, a.hi.visible, scale, bodyRange));
+    if (a.hi.visible !== near) {
+      a.hi.visible = near;
+      a.lo.visible = !near;
+    }
+  }
+
+  function emitContactShadow(a, d2) {
+    if (!onFootShade || a.home?.on || (a.link && a.link.kind !== 'holdBack') || unshadedKinds.has(a.kind)) return;
+    const sy = a.group.scale.y;
+    if (a.mount) {
+      const hx = Math.sin(a.yaw) * 0.52,
+        hz = Math.cos(a.yaw) * 0.52;
+      onFootShade(a.x + hx, a.y, a.z + hz, 1.35, d2, 0.92);
+      onFootShade(a.x - hx, a.y, a.z - hz, 1.35, d2, 0.92);
+    } else if (a.pose === 'dead' || a.pose === 'lie' || a.pose === 'prone') {
+      const dir = (a.fall || 1) * 0.42 * sy,
+        bx = Math.sin(a.yaw) * dir,
+        bz = Math.cos(a.yaw) * dir;
+      onFootShade(a.x - bx * 0.5, a.y, a.z - bz * 0.5, sy * 1.15, d2, 1.05);
+      onFootShade(a.x - bx * 1.65, a.y, a.z - bz * 1.65, sy * 1.05, d2, 0.95);
+    } else if (wideFootKinds.has(a.kind)) {
+      onFootShade(a.x, a.y, a.z, sy * 1.45, d2, 0.95);
+    } else {
+      onFootShade(a.x, a.y, a.z, sy * (a.pose === 'sit' || a.pose === 'sittalk' ? 1.18 : 1), d2);
+    }
+    const extraMount = a.loose || a.beside;
+    if (extraMount?.H?.mesh?.parent) {
+      const mp = extraMount.H.mesh.position;
+      onFootShade(mp.x, mp.y, mp.z, 1.55, d2, 0.9);
+    }
+  }
+
+  function updateActors(dt) {
+    const t = getElapsed(),
+      lens = getDetailLens(),
+      currentSpace = getSpaceId(),
+      cx = camera.position.x,
+      cy = camera.position.y,
+      cz = camera.position.z;
+    for (let i = 0; i < actorList.length; i++) {
+      const a = actorList[i];
+      if (!isActorInPlay(a, t, currentSpace, frames, orbitRise)) {
+        if (!a.preparing && a.group.visible) a.group.visible = false;
+        a.dist = 1e9;
+        continue;
+      }
+      if (a.home && a.home.on && !a.inScene && !a.move) {
+        a.px = a.x;
+        a.pz = a.z;
+      }
+      motion.travel(a, dt);
+      const dx = a.x - cx,
+        dy = a.y - cy,
+        dz = a.z - cz,
+        d2 = dx * dx + dy * dy + dz * dz,
+        d = (a.dist = Math.sqrt(d2)),
+        scale = lens * a.group.scale.y,
+        reach = d / scale;
+      const limit = sightDistance(a),
+        seen = d < limit;
+      if (!a.built) {
+        if (d < limit + orderAhead) stage.orderActor(a, reach < nearRaise);
+        if (seen && !pending(a.order)) stage.buildVisibleActor(a, reach < nearRaise && !pending(a.nearOrder));
+      }
+      if (!a.built) continue;
+      if (a.group.visible !== seen) a.group.visible = seen;
+      if (!seen) continue;
+      emitContactShadow(a, d2);
+      if (a.nearLater) nearBodyFor(a, reach);
+      if (a.lo) nearOrFar(a, d2, scale);
+      motion.poseActor(a, i, dt, t);
+    }
+    motion.applyActorLinks(dt);
+  }
+
+  return {
+    actorHome,
+    actorList,
+    actorMoveTo,
+    actorPlace,
+    actors,
+    buildActors,
+    clearActorLinks: motion.clearActorLinks,
+    onSpaceBuilt,
+    onSpaceReleased,
+    orderCast,
+    orderSeenFrom,
+    prepareCast,
+    raiseActor,
+    raiseInSight,
+    releaseCast,
+    setHomeFrame,
+    settlePose,
+    turnActor,
+    updateActors,
+  };
+}

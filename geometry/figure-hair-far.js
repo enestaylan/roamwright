@@ -1,0 +1,151 @@
+/**
+ * The hair of a far body (and of the light one a crowd draws furthest off): one close layer over the scalp, as full as a near
+ * head's hair with its locks, ending in the hairline; the fall of long hair as one sheet; and what a tied cut gathers behind
+ * the head, each a plain rope or knot. A near body's hair is figure-hair.js's.
+ * @module
+ */
+import { sstep, TAU } from '../math/scalar.js';
+import { TRS, plainUnitShapes } from './primitives.js';
+import { SKULL } from './head-presets.js';
+import { capFn, loft, sculptMesh } from './figure-sculpt.js';
+
+const U = plainUnitShapes();
+
+const OVER = [1.045, 1.02, 1.035]; // a layer of hair that lies close on the skull: across, up, and fore and aft
+
+// The fall of long hair down the back: rings of [height above the ground, half-width, half-depth, middle fore and aft] from
+// above the ears down, and the height it ends at.
+function fallShape(fig, cut) {
+  const { HY } = fig,
+    k = cut.thick || 1,
+    end = cut.falls + (fig.hairPick - 0.5) * 0.2,
+    rings = [
+      [HY + 0.04, 0.082 * k, 0.098, -0.006],
+      [HY - 0.07, 0.088 * k, 0.096, -0.014],
+      ...(end < 1.44
+        ? [
+            [1.47, 0.108 * k, 0.083, -0.03],
+            [(1.47 + end) / 2, 0.122 * k, 0.073, -0.05],
+            [end, 0.108 * k, 0.058, -0.062],
+          ]
+        : [[end, 0.098 * k, 0.094, -0.02]]), // a fall that ends above the shoulders
+    ];
+  return { rings, end };
+}
+
+// The fall as one sheet.
+function fall(fig, cut) {
+  const { body, hair } = fig,
+    { rings } = fallShape(fig, cut),
+    A0 = Math.PI + 0.1,
+    A1 = TAU - 0.1;
+  loft(
+    body,
+    0,
+    0,
+    0,
+    rings.map(r => [r[0], r[1], r[2], 0, r[3], hair, 1, 0, sstep(1.4, 1.5, r[0])]),
+    12,
+    { a0: A0, a1: A0 + (A1 - A0), fold: (v, a) => 1 + 0.05 * Math.cos(a * 17) + v * 0.05 * Math.cos(a * 9) },
+  );
+}
+
+// The leather that binds a tail or a knot on the crown. It is not hair: it is drawn untagged, with the shading of leather.
+function bind(fig, head, style) {
+  const { body, leather, HY } = fig,
+    tag = body.tv,
+    at =
+      style === 'swept' || style === 'tail'
+        ? TRS(0, HY - 0.062, -0.106, 0.036, 0.013, 0.036, 0, 0.5)
+        : style === 'topknot'
+          ? TRS(0, HY + 0.108, -0.03, 0.03, 0.012, 0.03)
+          : null;
+  if (!at) return;
+  body.tv = 0;
+  head.hd.add(U.cyl6, leather, at);
+  body.tv = tag;
+}
+
+// What a tied cut gathers behind the head: a queue, a tail, a bun, a plait, a knot on the crown, or braids.
+function tie(fig, head, style) {
+  const { body, hair, HY } = fig,
+    { hd } = head,
+    strand = (y, rx, rz, cz, bone, weight) => [y, rx, rz, 0, cz, hair, bone, 0, weight],
+    rope = (rings, fold, x = 0, z = -0.1) => loft(body, x, 0, z, rings, 6, { fold });
+  if (style !== 'topknot') bind(fig, head, style);
+  if (style === 'swept')
+    rope(
+      [
+        strand(HY - 0.045, 0.019, 0.019, -0.004, 1, 1),
+        strand(HY - 0.085, 0.024, 0.021, -0.014, 1, 1),
+        strand(HY - 0.135, 0.017, 0.015, -0.018, 1, 1),
+        strand(HY - 0.17, 0.004, 0.004, -0.016, 1, 1),
+      ],
+      (v, a) => 1 + 0.08 * Math.cos(a * 5),
+    );
+  if (style === 'tail')
+    rope(
+      [
+        strand(HY - 0.045, 0.021, 0.021, -0.004, 1, 1),
+        strand(HY - 0.09, 0.029, 0.025, -0.018, 1, 1),
+        strand(1.47, 0.026, 0.022, -0.03, 1, 0.5),
+        strand(1.38, 0.018, 0.016, -0.036, 0, 1),
+        strand(1.3, 0.004, 0.004, -0.034, 0, 1),
+      ],
+      (v, a) => 1 + 0.1 * Math.cos(a * 5 + v * 3),
+    );
+  if (style === 'bun')
+    hd.sc(sculptMesh('bun', 5, capFn(0.043, 0.038, 0.043, 0.06, 0, 0, null, { grain: 2 })), hair, hair, null, HY + 0.07, 1, -0.094);
+  if (style === 'topknot') {
+    hd.sc(sculptMesh('knot', 4, capFn(0.027, 0.032, 0.027, 0.06, 0, 0, null, { grain: 2 })), hair, hair, null, HY + 0.135, 1, -0.03);
+    bind(fig, head, style);
+  }
+  if (style === 'plait')
+    rope(
+      [
+        strand(HY - 0.03, 0.027, 0.025, 0, 1, 1),
+        strand(1.5, 0.027, 0.023, -0.02, 1, 0.5),
+        strand(1.32, 0.023, 0.02, -0.036, 0, 1),
+        strand(1.14, 0.017, 0.015, -0.036, 0, 1),
+        strand(1.06, 0.005, 0.005, -0.034, 0, 1),
+      ],
+      v => 1 + 0.22 * Math.cos(v * 48),
+    );
+  if (style === 'braids')
+    for (const s of [-1, 0, 1])
+      rope(
+        [
+          strand(HY + 0.0, 0.017, 0.017, 0, 1, 1),
+          strand(1.5, 0.016, 0.016, -0.02, 1, 0.5),
+          strand(1.3, 0.015, 0.015, -0.03, 0, 1),
+          strand(1.12, 0.008, 0.008, -0.03, 0, 1),
+        ],
+        v => 1 + 0.25 * Math.cos(v * 40),
+        s * 0.05,
+        -0.085 + Math.abs(s) * 0.02,
+      );
+}
+
+// Grows a far head's hair in its cut (head.cut, from hairCut).
+function farHair(fig, head) {
+  const { hair, HY } = fig,
+    { style, key, cut, inHair } = head.cut;
+  head.hd.sc(
+    sculptMesh(
+      'hair:' + key,
+      9,
+      capFn(OVER[0] * cut.far, OVER[1] * cut.far, OVER[2] * cut.far, cut.n, 0, cut.drop || 0, inHair, {
+        grain: cut.grain,
+        skull: SKULL.skull,
+      }),
+    ),
+    hair,
+    hair,
+    (x, y, z) => inHair(x, y, z) < -0.22,
+    HY + 0.002,
+  );
+  if (cut.falls) fall(fig, cut);
+  tie(fig, head, style);
+}
+
+export { OVER, bind, fallShape, farHair };

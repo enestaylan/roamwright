@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createBodyOrders, createFigureAssembler, createFigureBuilder, geometryOf, GeometryBuilder } from '../index.js';
+import { HAND_JOINTS, handOf } from '../motion/figure-fingers.js';
+
+const LOOK = { garb: 'tunic', h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short' };
+const vertices = body => body.parts.position.length / 3;
+const sameArrays = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+test('the default kit builds a plain person, the same from the same seed, the far body lighter than the near', () => {
+  const { buildBody } = createFigureBuilder(),
+    near = buildBody(LOOK, 7, 0),
+    far = buildBody(LOOK, 7, 1);
+  assert.ok(vertices(near) > 2 * vertices(far));
+  for (const v of near.parts.position) assert.ok(Number.isFinite(v));
+  assert.ok(sameArrays(near.parts.position, createFigureBuilder().buildBody(LOOK, 7, 0).parts.position));
+  assert.ok(!sameArrays(near.parts.position, buildBody(LOOK, 8, 0).parts.position));
+});
+
+test("a world's kit is asked what it adds: paint, its own wear, bands on the arm, the skin's tone and a last touch", () => {
+  const asked = { worn: 0, finish: 0, bands: [] };
+  const { buildBody } = createFigureBuilder({
+    paints: { blue: { colour: [0, 0, 1], at: () => 1 } },
+    worn: fig => {
+      asked.worn++;
+      assert.equal(fig.L.tattoo, 'blue');
+    },
+    finish: (parts, L) => {
+      asked.finish++;
+      assert.ok(parts.position.length > 0 && L.tattoo === 'blue');
+    },
+    armBands: (L, side) => {
+      asked.bands.push(side);
+      return { heights: [-0.5], width: 0.01, colour: [1, 1, 1] };
+    },
+    skinTone: own => ({ skin: own.map(c => c * 0.5), sheen: true }),
+  });
+  const painted = buildBody({ ...LOOK, tattoo: 'blue' }, 7, 0);
+  assert.equal(asked.worn, 1);
+  assert.equal(asked.finish, 1);
+  assert.deepEqual(asked.bands.sort(), [-1, 1]); // once for each arm of the near body
+  buildBody({ ...LOOK, tattoo: 'blue' }, 7, 1);
+  assert.equal(asked.bands.length, 2); // a far body has no bands
+  const plain = createFigureBuilder().buildBody(LOOK, 7, 0);
+  assert.ok(vertices(painted) > vertices(plain)); // the bands are geometry of their own
+});
+
+test("a world's own blade is carried, stowed on the back where its sling says, and laid loose", () => {
+  const leaf = (len, wid, col) => [
+    [0.064, 0.01, wid / 2, col],
+    [0.064 + len, 0.001, 0.001, col],
+  ];
+  const own = createFigureBuilder({
+    holds: { glaive: { r: 0.016, stow: 'back' } },
+    blades: { glaive: [1.2, 0.1, 0x8a7a62, 0, undefined, leaf] },
+  });
+  const slung = createFigureBuilder({ ...own.kit, slings: { glaive: [0.1, 1.4, 0, -0.3, -0.9, -0.1, 0] } });
+  const armed = own.buildBody({ ...LOOK, item: 'glaive' }, 7, 0),
+    elsewhere = slung.buildBody({ ...LOOK, item: 'glaive' }, 7, 0);
+  assert.equal(armed.sheaths.kind, 'back');
+  assert.ok(vertices(armed) > vertices(own.buildBody(LOOK, 7, 0)));
+  assert.ok(!sameArrays(armed.parts.position, elsewhere.parts.position));
+  const gb = new GeometryBuilder();
+  own.looseBlade(gb, 'glaive', 0.016, 0x6a5a3a);
+  assert.ok(gb.parts().position.length > 0);
+});
+
+test('a hand of other finger bones has its own chains, kept for the same list', () => {
+  const long = [0.036, 0.026, 0.023, 0.019];
+  assert.equal(handOf(), handOf(HAND_JOINTS));
+  assert.equal(handOf(long), handOf(long));
+  assert.ok(handOf(long).length.length > handOf().length.length);
+});
+
+test('bodies are ordered from a pool, and the page builds them where it has none', async () => {
+  const ran = [];
+  const pool = {
+    pooled: () => true,
+    ready: job => ran.push(['ready', job]),
+    run: (job, input) => {
+      ran.push([job, input.lods ?? input.kind]);
+      return job === 'figure bodies' ? Promise.resolve(['far']) : Promise.reject(new Error('no'));
+    },
+  };
+  const orders = createBodyOrders(pool);
+  orders.readyBodies();
+  const order = orders.orderBodies(LOOK, 7, [1]),
+    look = orders.orderCrowdLook(LOOK, 7, 'soldier');
+  await Promise.all([order.done, look.done]);
+  assert.deepEqual(order.bodies, ['far']);
+  assert.ok(look.failed && !look.bodies);
+  assert.deepEqual(ran, [
+    ['ready', 'figure bodies'],
+    ['figure bodies', [1]],
+    ['crowd look', 'soldier'],
+  ]);
+  assert.equal(createBodyOrders({ ...pool, pooled: () => false }).orderBodies(LOOK, 7, [1]), null);
+});
+
+test('a look says who is built: a woman, an old body, a beard, tusks, a hat, a hood, antlers, a helm, mail, a cloak, a scar, a missing hand and a slender build', () => {
+  const { buildBody } = createFigureBuilder(),
+    { assembleFigure } = createFigureAssembler();
+  const plain = buildBody(LOOK, 7, 0),
+    count = vertices(plain);
+  const another = body => ['position', 'color', 'aTag'].some(name => !sameArrays(body.parts[name], plain.parts[name]));
+  const built = look => buildBody({ ...LOOK, ...look }, 7, 0);
+  for (const look of [{ fem: 1 }, { age: 1 }, { scar: 1 }, { mail: true }, { helm: 1 }, { hood: 0x445566 }]) {
+    const body = built(look);
+    assert.ok(another(body), `${Object.keys(look)[0]} makes another body`);
+    assert.ok(body.parts.position.every(Number.isFinite), `${Object.keys(look)[0]}: finite places`);
+  }
+  for (const look of [
+    { beard: 'full' },
+    { beard: 'goatee' },
+    { beard: 'short' },
+    { tusks: 1 },
+    { hat: 0x6a5a3a },
+    { antler: 1 },
+    { cloak: 0x778899 },
+  ]) {
+    const body = built(look);
+    assert.ok(vertices(body) > count, `${Object.keys(look)[0]} adds what it draws`);
+    assert.ok(body.parts.position.every(Number.isFinite), `${Object.keys(look)[0]}: finite places`);
+  }
+  assert.ok(vertices(built({ handless: 1 })) < count, 'a missing hand is not drawn');
+  // a slender people is as tall and narrower: the whole figure is scaled, not its body rebuilt
+  const figureOf = look => {
+    const far = buildBody(look, 7, 1),
+      near = buildBody(look, 7, 0);
+    return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, { ...near, geo: geometryOf(near.parts) }).group.scale;
+  };
+  const plainScale = figureOf(LOOK),
+    slender = figureOf({ ...LOOK, slim: 0.8 });
+  assert.deepEqual(
+    [slender.x, slender.z, slender.y],
+    [plainScale.x * 0.8, plainScale.z * 0.8, plainScale.y],
+    'slender: as tall, four fifths as broad',
+  );
+});

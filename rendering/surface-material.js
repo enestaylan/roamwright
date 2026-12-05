@@ -1,0 +1,359 @@
+/**
+ * Factory for procedural world surface materials: triplanar stone, plaster, brick, wood and rock,
+ * timber-framed facades with window grids, sloped and tiled roofs, foliage crowns, figures with
+ * garment/hair shading, cloud shadows, rain wetting, sky occlusion, night wall lift, and optional
+ * street-lamp wash.
+ * @module
+ */
+
+import * as THREE from 'three';
+import { WIND_SWAY_GLSL } from '../motion/wind.js';
+import { garmentShader } from './garment-material.js';
+import { hairShader } from './hair-strands.js';
+import { LOW_LIGHT_REFLECTANCE } from './low-light.js';
+import { thinSurfaceLight, wetSurface } from './surface-light.js';
+import { createProjectedMaterial, projectedVaryings, surfaceMicroRoughness, surfaceRelief, triplanarColor } from './surface-projection.js';
+import {
+  beddedRockGLSL,
+  facadeColorGLSL,
+  fineGrainGLSL,
+  foliageColorGLSL,
+  lampWashGLSL,
+  mossAndLichenGLSL,
+  roofColorGLSL,
+  tileRoofColorGLSL,
+  weatheredWallGLSL,
+} from './surface-snippets.js';
+
+const DEFAULT_WALL_NIGHT = 0.6;
+const DEFAULT_WALL_NIGHT_SKY = [0.1, 0.13, 0.2];
+const DEFAULT_ROOF_NIGHT_ADAPTATION = 0.82;
+const DEFAULT_LEAF_GLOW = 0.45;
+const DEFAULT_WALL_DUST_TINT = 'vec3(0.5, 0.5, 0.5)';
+
+const S = 'uLook.x',
+  G = 'uLook.y',
+  B = 'uLook.z',
+  BASE = 'uLook.w',
+  WIN = 'uMore.x',
+  GAS = 'uMore.y',
+  MOSS = 'uMore.z',
+  FINE = 'uMore.w',
+  STOREY = 'uFloors.x',
+  TIMBER = 'uFloors.y',
+  WINW = 'uFloors.z',
+  WINH = 'uFloors.w',
+  // Triplanar non-skin surfaces reuse uFloors (unused outside kind === 'wall') for uniform-gated feature switches
+  // so stone, rock, wood, plaster, mossed stone, and bedded rock share one WebGL program.
+  TRI_TAG = 'uFloors.x',
+  TRI_WASH = 'uFloors.y',
+  TRI_BEDS = 'uFloors.z',
+  TRI_NIGHT = 'uFloors.w',
+  WALL_LAMP = 'uMore.z',
+  ROOF_TILE = 'uFloors.x';
+
+function defaultSurfaceUniforms() {
+  return {
+    uNight: { value: 0 },
+    uNightSky: { value: 1 },
+    uGas: { value: new THREE.Color(1.0, 0.72, 0.38) },
+    uTime: { value: 0 },
+    uLampMap: { value: null },
+    uLampR: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uGasWash: { value: 0 },
+    uDamp: { value: 0 },
+    uSunLight: { value: 1 },
+  };
+}
+
+/**
+ * Creates a `surfaceMaterial(options)` factory and matching `lightThrough(sky, sun, glow, where)` helper
+ * bound to a world's shared uniforms, cloud shadows, wind, sky occlusion, and look parameters.
+ *
+ * @param {object} [config]
+ * @param {object} [config.uniforms] Shared uniform wrappers (`uNight`, `uNightSky`, `uDamp`, `uTime`, `uSunLight`, and when `lampWash` is enabled: `uGas`, `uLampMap`, `uLampR`, `uGasWash`).
+ * @param {{ value: THREE.Vector3 }} [config.windUniform] Shared wind vector uniform for swaying foliage.
+ * @param {{ uCloudField?: { value: THREE.Texture | null }, uCloudSh?: { value: THREE.Vector4 } } | null} [config.cloudUniforms=null] Cloud shadow field uniforms.
+ * @param {string} [config.cloudShadeGLSL=''] GLSL declarations defining `cloudShade(vec2)` (omit for unshadowed clouds).
+ * @param {((shader: object, extraIrradiance: string) => void) | null} [config.skyOcclusion=null] Sky occlusion shader patcher (e.g. `createSkyOcclusionShader().patch`).
+ * @param {number} [config.clothThreads=64] Woven thread count per texture tile for figure garments.
+ * @param {object} [config.garmentWear] Per-actor wear tints passed to `garmentShader`.
+ * @param {object} [config.hairLook] Hair strand shading options passed to `hairShader`.
+ * @param {string | [number, number, number]} [config.wallDustTint='vec3(0.5, 0.5, 0.5)'] Settled dust tint along wall bases.
+ * @param {number} [config.wallNight=0.6] Night sky irradiance lift on vertical wall faces under a full moon.
+ * @param {[number, number, number]} [config.wallNightSky=[0.1, 0.13, 0.2]] Linear RGB night sky tint for vertical walls.
+ * @param {number} [config.roofNightAdaptation=0.82] Low-light desaturation factor on roofs at night.
+ * @param {number} [config.leafGlow=0.45] Forward-scattering sun glow strength on foliage edges.
+ * @param {boolean} [config.lampWash=false] Enable city street-lamp map and ambient wash sampling on walls and figures.
+ * @param {boolean} [config.shadowedTranslucency=true] Gate backlit sunlight by `sunShadow()` (`installFarShadowShader`).
+ * @returns {{
+ *   surfaceMaterial: (options: object) => THREE.MeshStandardMaterial,
+ *   lightThrough: (sky: number, sun: number, glow?: number, where?: string) => string
+ * }}
+ */
+export function createSurfaceMaterialFactory({
+  uniforms: sharedUniforms = null,
+  windUniform = { value: new THREE.Vector3() },
+  cloudUniforms = null,
+  cloudShadeGLSL = '',
+  skyOcclusion = null,
+  clothThreads = 64,
+  garmentWear = undefined,
+  hairLook = undefined,
+  wallDustTint = DEFAULT_WALL_DUST_TINT,
+  wallNight = DEFAULT_WALL_NIGHT,
+  wallNightSky = DEFAULT_WALL_NIGHT_SKY,
+  roofNightAdaptation = DEFAULT_ROOF_NIGHT_ADAPTATION,
+  leafGlow = DEFAULT_LEAF_GLOW,
+  lampWash = false,
+  shadowedTranslucency = true,
+} = {}) {
+  const surfU = sharedUniforms ?? defaultSurfaceUniforms();
+  const hair = hairShader(hairLook);
+  const hasCloudShade = !!(cloudShadeGLSL && cloudUniforms);
+
+  const lightThrough = (sky, sun, glow = 0, where = '1.0') =>
+    thinSurfaceLight({
+      sky,
+      sun,
+      glow,
+      where,
+      sunlight: shadowedTranslucency ? 'sunSeen * uSunLight' : 'uSunLight',
+      shadowed: shadowedTranslucency,
+    });
+
+  function surfaceMaterial(o) {
+    const parameters = {
+      vertexColors: !!o.vc,
+      roughness: o.rough ?? 0.92,
+      metalness: o.metal ?? 0,
+      flatShading: !!o.flat,
+      side: o.side ?? THREE.FrontSide,
+    };
+    const look = { value: new THREE.Vector4(o.scale ?? 0.16, o.gain ?? 1.7, o.bump ?? 4, o.base ?? 0) };
+    const isWall = o.kind === 'wall';
+    const leaf = o.kind === 'leaf';
+    const roof = o.kind === 'roof' || o.kind === 'tile';
+    const triPlain = !isWall && !roof && !leaf && !o.skin;
+    const useLamp = lampWash && !!o.lamp;
+    const useLampWall = lampWash && !!o.lampWall;
+    const useCityLight = lampWash && !!(triPlain || o.tag || isWall);
+    const more = {
+      value: new THREE.Vector4(o.windows ?? 1, o.gas ?? 0, isWall ? (useLampWall ? 1 : 0) : (o.moss ?? 0), o.fine ?? 0),
+    };
+    const floors = {
+      value: triPlain
+        ? new THREE.Vector4(o.tag ? 1 : 0, o.wash ? 1 : 0, o.beds || 0, o.tag || o.night ? 1 : 0)
+        : roof
+          ? new THREE.Vector4(o.kind === 'tile' ? 1 : 0, 0, 0, 0)
+          : new THREE.Vector4(o.storey ?? 3, o.timber ?? 0, o.windowW ?? 0, o.windowH ?? 0),
+    };
+
+    const garment = o.skin ? garmentShader({ scale: S, threads: clothThreads, smoothness: hair.smoothOf('vSk'), wear: garmentWear }) : null;
+
+    let map;
+    if (isWall) {
+      map = facadeColorGLSL({
+        scale: S,
+        gain: G,
+        base: BASE,
+        windows: WIN,
+        gas: GAS,
+        storey: STOREY,
+        timber: TIMBER,
+        windowW: WINW,
+        windowH: WINH,
+        ruin: 'uniform',
+        lampWall: useCityLight ? WALL_LAMP : false,
+        lampWash,
+      });
+    } else if (roof) {
+      map = `/* glsl */
+      if (${ROOF_TILE} > 0.5) {
+${tileRoofColorGLSL({ scale: S, gain: G })}
+      } else {
+${roofColorGLSL({ scale: S, gain: G })}
+      }`;
+    } else if (leaf) {
+      map = foliageColorGLSL({ scale: S });
+    } else if (triPlain) {
+      map = `/* glsl */
+${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}
+float wallHeight = vWy - 1000.0 * step(500.0, vWy);${beddedRockGLSL(TRI_BEDS)}${fineGrainGLSL(FINE)}${mossAndLichenGLSL({
+        scale: S,
+        moss: MOSS,
+        tagged: TRI_TAG,
+      })}${weatheredWallGLSL({ wash: TRI_WASH, dustTint: wallDustTint, lampWash, gas: GAS, enabled: TRI_TAG })}`;
+    } else {
+      map = `/* glsl */
+${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ? '\nfloat wallHeight = vWy - 1000.0 * step(500.0, vWy);' : ''}${
+        o.beds ? beddedRockGLSL(o.beds) : ''
+      }${o.fine ? fineGrainGLSL(FINE) : ''}${o.moss ? mossAndLichenGLSL({ scale: S, moss: MOSS, tagged: !!o.tag }) : ''}${
+        o.tag ? weatheredWallGLSL({ wash: !!o.wash, dustTint: wallDustTint, lampWash, gas: GAS }) : ''
+      }${o.skin ? garment.color + (o.tagSteps ? '' : hair.strands) : ''}`;
+    }
+
+    const uniforms = {
+      uTex: { value: o.tex },
+      uLook: look,
+      uMore: more,
+      uFloors: floors,
+      uNight: surfU.uNight,
+      uNightSky: surfU.uNightSky,
+      uTime: surfU.uTime,
+      uWind: windUniform,
+      uDamp: surfU.uDamp,
+    };
+    if (lampWash) {
+      uniforms.uGas = surfU.uGas;
+      uniforms.uLampMap = surfU.uLampMap;
+      uniforms.uLampR = surfU.uLampR;
+      uniforms.uGasWash = surfU.uGasWash;
+    }
+    if (hasCloudShade) {
+      uniforms.uCloudField = cloudUniforms.uCloudField;
+      uniforms.uCloudSh = cloudUniforms.uCloudSh;
+    }
+    if (leaf) uniforms.uSunLight = surfU.uSunLight;
+    let actorWearUniform = null;
+    if (o.skin) {
+      uniforms.uFolds = { value: o.folds[0] };
+      uniforms.uCrumple = { value: o.folds[1] };
+      actorWearUniform = { value: new THREE.Vector4(0, 0, 0, 0) };
+      uniforms.uActorWear = actorWearUniform;
+    }
+
+    const nightSkyVec = wallNightSky.map(c => (c * wallNight * Math.PI).toFixed(4)).join(', ');
+    const nightIrradiance = triPlain
+      ? `irradiance += vec3(${nightSkyVec}) * uNight * uNightSky * ${TRI_NIGHT} * (1.0 - abs(normalize(vLN).y));`
+      : o.tag || o.kind === 'wall' || o.night
+        ? `irradiance += vec3(${nightSkyVec}) * uNight * uNightSky * (1.0 - abs(normalize(vLN).y));`
+        : '';
+
+    // Three.js gives one program to every material whose parameters and key are equal, so the key parts any two materials
+    // whose shader text differs: every option read while the text was built is in it. The factory's own configuration is
+    // the same for every material it makes and is not in the key.
+    const skinTagSteps = o.skin && o.tagSteps ? o.tagSteps.toFixed(1) : '';
+    const cacheKey = triPlain
+      ? 'surf:tri:' + [!!o.flat, useLamp].join(':') + (lampWash ? '' : ':nolamp')
+      : isWall
+        ? 'surf:wall:' + [!!o.flat, !!o.tag, !!o.skin, skinTagSteps, useLamp].join(':') + (lampWash ? '' : ':nolamp')
+        : roof
+          ? 'surf:roof:' + [!!o.flat, !!o.tag, !!o.night, !!o.skin, skinTagSteps, useLamp].join(':') + (lampWash ? '' : ':nolamp')
+          : 'surf:' +
+            [
+              o.kind,
+              !!o.moss,
+              !!o.fine,
+              o.beds || 0,
+              !!o.flat,
+              !!o.tag,
+              !!o.wash,
+              !!o.skin,
+              skinTagSteps,
+              useLamp,
+              useLampWall,
+              !!o.night,
+            ].join(':') +
+            (lampWash ? '' : ':nolamp');
+
+    const hasWallTag = triPlain || !!o.tag;
+    const mat = createProjectedMaterial(parameters, {
+      cacheKey,
+      uniforms,
+      vertex: {
+        declarations:
+          (leaf ? '\nattribute float aLeaf; varying float vLeaf; uniform float uTime; uniform vec3 uWind;' + WIND_SWAY_GLSL : '') +
+          (hasWallTag ? '\nattribute float aTag; varying float vWy;' : '') +
+          (o.skin ? '\nattribute float aTag; varying float vSk;' : '') +
+          (useLamp ? '\nuniform sampler2D uLampMap; uniform vec4 uLampR; uniform float uNight; varying float vLamp;' : ''),
+        deformInstance: leaf
+          ? 'transformed.xz += aLeaf * windSway(instanceMatrix[3].xyz, position.y, 0.004, 0.008, position.y * 0.6);'
+          : '',
+        assign: `${leaf ? ' vLeaf = aLeaf;' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${
+          o.skin ? ` vSk = aTag${o.tagSteps ? ' / ' + o.tagSteps.toFixed(1) : ''};` : ''
+        }${
+          useLamp
+            ? `
+        { vec4 fo = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+          #ifdef USE_INSTANCING
+            fo = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+          #endif
+          vec2 luv = (fo.xz - uLampR.xy) * uLampR.zw; vLamp = (uNight > 0.0 && luv.x > 0.0 && luv.x < 1.0 && luv.y > 0.0 && luv.y < 1.0) ? texture2D(uLampMap, luv).r : 0.0; }`
+            : ''
+        }`,
+      },
+      declarations:
+        (hasCloudShade ? cloudShadeGLSL : '') +
+        `\nuniform sampler2D uTex; uniform float uNight, uNightSky, uDamp;${lampWash ? ' uniform vec3 uGas;' : ''} uniform vec4 uLook, uMore, uFloors; ` +
+        projectedVaryings +
+        (leaf ? ' varying float vLeaf; uniform float uSunLight;' : '') +
+        (hasWallTag ? ' varying float vWy;' : '') +
+        (useLamp ? ' varying float vLamp;' : '') +
+        (useCityLight ? ' uniform sampler2D uLampMap;' : '') +
+        (roof ? LOW_LIGHT_REFLECTANCE : '') +
+        (o.skin ? ' varying float vSk;' + garment.declarations + hair.declarations : '') +
+        '\nfloat beam(float d, float hw, float a) { return 1.0 - smoothstep(hw - a, hw + a, d); }' +
+        '\nfloat gWin = 0.0; float gLit = 0.0; float gWarm = 0.5; float gPower = 1.0; float gGlow = 0.0; float gWindow = 0.0; float gH = 0.5; vec3 gTint = vec3(1.0);' +
+        (lampWash ? lampWashGLSL({ includeCityLight: useCityLight }) : ''),
+      color: map,
+      normal: `/* glsl */
+        ${o.skin ? garment.normal : ''}
+${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' })}
+        ${o.skin && !o.tagSteps ? hair.lie : ''}`,
+      finish(sh) {
+        const lampEmissive = lampWash
+          ? ' + (uGas * gGlow + vec3(1.0, 0.6, 0.28) * diffuseColor.rgb * gWindow * 1.1) * uNight * (1.0 - gWin)'
+          : '';
+        sh.fragmentShader = sh.fragmentShader.replace(
+          '#include <emissivemap_fragment>',
+          `/* glsl */
+#include <emissivemap_fragment>
+        ${roof ? `diffuseColor.rgb = lowLightReflectance(diffuseColor.rgb, uNight * ${roofNightAdaptation});` : ''}
+        ${hasCloudShade ? 'diffuseColor.rgb *= cloudShade(vCW);' : ''}
+        ${wetSurface({ dampness: 'uDamp', darkening: '(0.14 + 0.16 * up)', roughness: '0.3', sheen: '0.6' })}      // the same drifting cloud shadows as the ground under them; rain darkens stone, and wets what faces the sky
+        totalEmissiveRadiance += mix(vec3(1.0, 0.5, 0.2), vec3(1.0, 0.8, 0.5), gWarm) * gTint * gPower * gLit * uNight * 1.35${lampEmissive};${
+          useLamp
+            ? '\n        totalEmissiveRadiance += uGas * diffuseColor.rgb * (vLamp * uNight * 1.5 * (0.25 + clamp(0.5 + 0.6 * dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)), 0.0, 1.0)));      // lamps hang above: brows, cheeks and shoulders catch their light, the underside of a jaw does not'
+            : ''
+        }${
+          roof
+            ? '\n        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.1, 0.13, 0.2) * uNight * (0.45 + 0.55 * clamp(normalize(vLN).y, 0.0, 1.0));      // the night sky on the slopes, so roofs seen from above are not holes'
+            : ''
+        }${o.skin ? '\n' + garment.emissive : ''}`,
+        );
+        if (skyOcclusion) {
+          skyOcclusion(sh, nightIrradiance);
+        } else if (nightIrradiance) {
+          sh.fragmentShader = sh.fragmentShader.replace(
+            '#include <lights_fragment_begin>',
+            `#include <lights_fragment_begin>\n#if defined( RE_IndirectDiffuse )\n  ${nightIrradiance}\n#endif`,
+          );
+        }
+        if (leaf) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', lightThrough(0.4, 0.3, leafGlow));
+        if (o.skin) {
+          sh.fragmentShader = sh.fragmentShader
+            .replace(
+              '#include <roughnessmap_fragment>',
+              `/* glsl */
+#include <roughnessmap_fragment>
+        ${garment.roughness}
+        ${o.tagSteps ? '' : hair.sheen}`,
+            )
+            .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + garment.metalness);
+        } else {
+          sh.fragmentShader = sh.fragmentShader.replace(
+            '#include <roughnessmap_fragment>',
+            `/* glsl */
+#include <roughnessmap_fragment>
+        ${surfaceMicroRoughness({ height: 'gH', strength: '0.15', fadeStart: '8.0', fadeEnd: '36.0' })}`,
+          );
+        }
+      },
+    });
+    if (actorWearUniform) mat.userData.uActorWear = actorWearUniform;
+    return mat;
+  }
+
+  return { surfaceMaterial, lightThrough };
+}

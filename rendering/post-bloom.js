@@ -1,0 +1,129 @@
+/**
+ * The bloom pass of the post-processing chain: the bright parts of the scene blurred at falling sizes, which the final pass adds
+ * back over the picture.
+ * @module
+ */
+import * as THREE from 'three';
+import { QUAD_VS } from './post-shaders.js';
+import { disposeFullScreen, fullScreen, quadCamera } from './post-quad.js';
+import { packedTarget } from './post-targets.js';
+
+/**
+ * One level of the bloom: blurred across (`hMat`) into `h`, then down (`vMat`) into `v`.
+ * @typedef {object} BloomLevel
+ * @property {THREE.WebGLRenderTarget} h - The blur across.
+ * @property {THREE.WebGLRenderTarget} v - The blur down, which the next level and the final pass read.
+ * @property {THREE.ShaderMaterial} hMat - The blur across; at the first level it also keeps only the scene's bright part.
+ * @property {THREE.ShaderMaterial} vMat - The blur down.
+ * @property {Array<number>} [size] - Pixels across and down, once sized.
+ */
+
+// The blur of one direction, `kernelSize` taps to a side, with the cap on brightness shared by every level; the first keeps
+// only the bright part of what it reads.
+function createBlur(shaders, kernelSize, first, capUniform) {
+  const coeff = [];
+  for (let j = 0; j < kernelSize; j++) coeff.push((0.39894 * Math.exp((-0.5 * j * j) / (kernelSize * kernelSize))) / kernelSize);
+  return new THREE.ShaderMaterial({
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: QUAD_VS,
+    fragmentShader: shaders.BLUR_FS,
+    uniforms: {
+      tSrc: { value: null },
+      uStep: { value: new THREE.Vector2() },
+      uK: { value: coeff },
+      uTaps: { value: kernelSize },
+      uBright: { value: first },
+      uBloomCap: capUniform,
+    },
+  });
+}
+
+// Each level's weight in the picture: each level's factor of the bloom's spread, at its strength.
+function levelWeights(bloom) {
+  return bloom.factors.map(factor => bloom.strength * THREE.MathUtils.lerp(factor, 1.2 - factor, bloom.radius));
+}
+
+/**
+ * Make the bloom pass over the scene's target.
+ * @param {ReturnType<import('./post-shaders.js').postShaders>} shaders - The chain's shaders and their figures: the blur's text
+ *   (`BLUR_FS`) and the bloom's `kernels`, `factors`, `strength`, `radius` and `cap`.
+ * @param {THREE.WebGLRenderTarget} sceneRT - The scene's target, which the first level reads.
+ * @returns {object} The pass, for the composer, with its `levels` ({@link BloomLevel}), the `weights` the final pass reads (one
+ *   vector a level) and the `baseWeights` they come from, the `cap` on brightness and the `dazzle` as uniforms, and
+ *   `setDazzle(amount)`, which widens the low levels for the glare of bright daylight.
+ */
+export function createBloomPass(shaders, sceneRT) {
+  const quad = fullScreen(null),
+    mesh = quad.children[0],
+    cam = quadCamera();
+  const target = () => packedTarget(2, 2, { depthBuffer: false });
+  const capUniform = { value: shaders.bloom.cap };
+  const dazzleState = { value: 0 };
+  // only the first blur across reads the scene and keeps its bright part; the others share their level's blur down
+  const levels = shaders.bloom.kernels.map((kernelSize, i) => {
+    const vMat = createBlur(shaders, kernelSize, false, capUniform);
+    return { h: target(), v: target(), hMat: i === 0 ? createBlur(shaders, kernelSize, true, capUniform) : vMat, vMat };
+  });
+  const baseWeights = levelWeights(shaders.bloom);
+  const weights = baseWeights.map(w => new THREE.Vector3(w, w, w));
+  return {
+    enabled: true,
+    needsSwap: false,
+    clear: true,
+    renderToScreen: false,
+    levels,
+    weights,
+    baseWeights,
+    cap: capUniform,
+    dazzle: dazzleState,
+    setDazzle(dazzleAmount) {
+      const dz = Math.max(0, dazzleAmount);
+      dazzleState.value = dz;
+      // Widen low-frequency bloom octaves for veiling glare when stepping into bright daylight or facing intense glare.
+      for (let i = 0; i < weights.length; i++) {
+        const wideShare = i / Math.max(1, weights.length - 1);
+        const w = baseWeights[i] * (1 + dz * (0.25 + 1.85 * wideShare * wideShare));
+        weights[i].set(w, w, w);
+      }
+    },
+    setSize(w, h) {
+      let x = Math.round(w / 2),
+        y = Math.round(h / 2);
+      for (const l of levels) {
+        l.h.setSize(x, y);
+        l.v.setSize(x, y);
+        l.size = [x, y];
+        x = Math.round(x / 2);
+        y = Math.round(y / 2);
+      }
+    },
+    render(passRenderer) {
+      let from = sceneRT.texture;
+      for (const l of levels) {
+        let u = l.hMat.uniforms;
+        mesh.material = l.hMat;
+        u.tSrc.value = from;
+        u.uStep.value.set(1 / l.size[0], 0);
+        passRenderer.setRenderTarget(l.h);
+        passRenderer.render(quad, cam);
+        u = l.vMat.uniforms;
+        mesh.material = l.vMat;
+        u.tSrc.value = l.h.texture;
+        u.uStep.value.set(0, 1 / l.size[1]);
+        passRenderer.setRenderTarget(l.v);
+        passRenderer.render(quad, cam);
+        from = l.v.texture;
+      }
+    },
+    dispose() {
+      disposeFullScreen(quad);
+      for (const l of levels) {
+        l.h.dispose();
+        l.v.dispose();
+        l.vMat.dispose();
+        if (l.hMat !== l.vMat) l.hMat.dispose();
+      }
+    },
+  };
+}

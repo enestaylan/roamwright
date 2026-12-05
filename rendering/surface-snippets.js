@@ -1,0 +1,352 @@
+/**
+ * Procedural GLSL fragment snippets for architectural walls, timber framing, window grids,
+ * sloped and tiled roofs, foliage crowns, bedded rock, moss/lichen, and weathered walls.
+ * All snippets expect the projected surface varyings (`vL`, `vLN`, `vHalf`, `vSeed`, `vCW`)
+ * and `uTex` / `gH` provided by `createSurfaceMaterialFactory`.
+ * @module
+ */
+
+import { groundDustGradient } from './surface-projection.js';
+
+/**
+ * Procedural facade shader for distant and medium-detail walls: street grime, string courses,
+ * corner quoins, antialiased timber-framed upper storeys, doors, recessed windows with glazing bars,
+ * shutters, curtains, lit interiors at night, and optional city lamp wash.
+ *
+ * @param {object} options
+ * @param {string} options.scale GLSL expression for texture scale.
+ * @param {string} options.gain GLSL expression for albedo gain.
+ * @param {string} options.base GLSL expression for wall plinth height in metres.
+ * @param {string} options.windows GLSL expression for window glass weight.
+ * @param {string} options.gas GLSL expression for lamp wash strength.
+ * @param {string} options.storey GLSL expression for storey height in metres.
+ * @param {string} options.timber GLSL expression enabling timber-framed upper storeys.
+ * @param {string} options.windowW GLSL expression for district window width in metres (0 for fixed grid).
+ * @param {string} options.windowH GLSL expression for district window height in metres.
+ * @param {boolean | 'uniform'} [options.ruin=false] Omit doors, glazing bars, shutters, and lit interiors (`'uniform'` switches via `${windows} <= 0.0`).
+ * @param {boolean | string} [options.lampWall=false] Use local lamp map sampling instead of ambient city wash (boolean or uniform GLSL expression `> 0.5`).
+ * @param {boolean} [options.lampWash=true] Emit night lamp wash on the facade.
+ * @returns {string} GLSL snippet for `#include <map_fragment>`.
+ */
+export function facadeColorGLSL({
+  scale,
+  gain,
+  base,
+  windows,
+  gas,
+  storey,
+  timber,
+  windowW,
+  windowH,
+  ruin = false,
+  lampWall = false,
+  lampWash = true,
+}) {
+  const uniformRuin = ruin === 'uniform';
+  const lampExpr =
+    typeof lampWall === 'string'
+      ? `(${lampWall} > 0.5 ? localLampGlow(cityLight(vCW).r, wy) * (0.5 + gH) : exp(-max(wy, 0.0) * 0.28) * gasHere())`
+      : lampWall
+        ? 'localLampGlow(cityLight(vCW).r, wy) * (0.5 + gH)'
+        : 'exp(-max(wy, 0.0) * 0.28) * gasHere()';
+  const lampLine = lampWash ? `\n        if (uNight > 0.0) gGlow = ${lampExpr} * ${gas};` : '';
+  const doorFaceExpr = uniformRuin ? '(1.0 - isRuin)' : ruin ? '0.0' : '1.0';
+  const hasThresh = uniformRuin ? 'mix(0.3, 0.45, isRuin)' : ruin ? '0.45' : '0.3';
+  const muntExpr = uniformRuin
+    ? '(1.0 - isRuin) * open * max(step(abs(wc.x), 0.07), step(abs(wc.y + 0.12), 0.06))'
+    : ruin
+      ? '0.0'
+      : 'open * max(step(abs(wc.x), 0.07), step(abs(wc.y + 0.12), 0.06))';
+  const shutExpr = uniformRuin
+    ? '(1.0 - isRuin) * step(0.55, fract(vSeed * 3.7)) * has * step(1.24, abs(wc.x)) * step(abs(wc.x), 1.96) * step(abs(wc.y), 1.02)'
+    : ruin
+      ? '0.0'
+      : 'step(0.55, fract(vSeed * 3.7)) * has * step(1.24, abs(wc.x)) * step(abs(wc.x), 1.96) * step(abs(wc.y), 1.02)';
+  const winWeight = uniformRuin ? `mix(${windows}, 1.0, isRuin)` : ruin ? '1.0' : windows;
+  const litExpr = uniformRuin
+    ? '(1.0 - isRuin) * open * (1.0 - munt) * step(0.7, fract(r * 7.13 + 0.2))'
+    : ruin
+      ? '0.0'
+      : 'open * (1.0 - munt) * step(0.7, fract(r * 7.13 + 0.2))';
+  const interiorBlock =
+    ruin === true
+      ? ''
+      : `if (open > 0.0${uniformRuin ? ' && isRuin < 0.5' : ''}) { // each window its own: curtains of dyed cloth drawn to the sides or nearly shut, an inner shutter half closed, and behind a lit one a room
+            float r2 = fract(r * 31.7 + 0.13), r3 = fract(r * 5.13 + 0.41), r4 = fract(r * 3.31 + 0.77);
+            float cw = mix(0.22, 0.9, r3 * r3), curt = step(0.35, r2) * open * max(step(1.0 - cw, abs(wc.x)), step(0.78, wc.y));
+            float ishut = step(0.8, r4) * open * step(wc.x, -0.04) * (1.0 - curt);
+            vec3 cloth = r2 < 0.55 ? vec3(0.42, 0.12, 0.09) : r2 < 0.7 ? vec3(0.5, 0.38, 0.17) : r2 < 0.85 ? vec3(0.62, 0.58, 0.5) : vec3(0.16, 0.27, 0.19);
+            float fold = 0.72 + 0.28 * sin(wc.x * 21.0 + r * 9.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb, cloth * fold * 0.8, curt);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.21, 0.14, 0.085) * (0.8 + 0.2 * step(0.5, fract(wc.x * 2.6))), ishut);      // plain boards inside the glass
+            if (uNight > 0.0 && gLit > 0.0) {
+              gWarm = floor(fract(r * 13.71) * 3.0) * 0.5;
+              gPower = 0.7 + 0.58 * fract(r * 17.71);
+              float lx = (fract(r * 71.3) - 0.5) * 1.2, hot = exp(-((wc.x - lx) * (wc.x - lx) * 2.2 + (wc.y - 0.15) * (wc.y - 0.15) * 3.0));
+              float furn = step(wc.y, -0.42 + 0.22 * step(0.5, fract((wc.x + r) * 1.7))) * step(0.3, fract(r * 13.1 + floor((wc.x + 1.0) * 1.6) * 0.29));
+              gTint = mix(vec3(0.55 + 0.75 * hot) * (1.0 - 0.75 * furn) * (0.75 + 0.25 * smoothstep(-1.0, 1.0, wc.y)), cloth * 1.1 * fold, curt);
+            }
+            gLit *= 1.0 - ishut; gH += (curt * 0.25 + ishut * 0.4) * gWin;
+          }`;
+  return `/* glsl */
+      vec3 bw = abs(vLN);
+      vec2 wuv = bw.y > 0.5 ? vL.xz : (bw.x > 0.5 ? vL.zy : vL.xy);
+      float halfW = bw.x > 0.5 ? vHalf.z : vHalf.x, wy = vL.y - ${base}, hgt = vHalf.y * 2.0 - ${base};
+      vec3 tx = texture2D(uTex, (bw.y > 0.5 ? vL.xz : vec2(wuv.x + vSeed, vL.y)) * ${scale}).rgb;
+      gH = dot(tx, vec3(0.333));
+      diffuseColor.rgb *= tx * ${gain};
+      if (bw.y < 0.5) {
+        diffuseColor.rgb *= 1.0 - 0.36 * smoothstep(2.4, 0.0, wy);                               // grime rising from the street
+        // the window columns: as a near house lays them where the district's windows are known (as many as fit, a window and 1.2 m
+        // of wall each, spread evenly over the face), else every 2.5 m from the middle; gx counts them, the frame's posts at its whole numbers
+        float cols = max(1.0, floor((halfW * 2.0 - 0.7) / (${windowW} + 1.2))), pitch = ${windowW} > 0.0 ? halfW * 2.0 / cols : 2.5;
+        float gx = ${windowW} > 0.0 ? wuv.x / pitch + cols * 0.5 : wuv.x / 2.5 + 0.5;
+        float framed = ${timber} * step(${storey}, wy) * step(wy, hgt);                           // a timber-framed upper storey
+        float band = step(fract(wy / ${storey}), 0.05) * step(1.5, wy) * (1.0 - framed);           // string course at each floor
+        float edge = halfW - abs(wuv.x);
+        float quoin = step(edge, 0.3 + 0.16 * step(0.5, fract(wy / 0.9))) * (1.0 - framed);       // corner stones
+        diffuseColor.rgb *= 1.0 + band * 0.2 + quoin * 0.14; gH += band * 0.3 + quoin * 0.22;
+        if (framed > 0.0) { // posts between the windows and at the corners, a sill, a mid and a head rail to each storey, braces in the end bays
+          float fy = mod(wy, ${storey}), ax = fwidth(wuv.x) + 1e-4, ay = fwidth(wy) + 1e-4;
+          float post = max(beam((0.5 - abs(fract(gx) - 0.5)) * pitch, 0.095, ax), beam(edge, 0.12, ax));
+          float rail = max(max(beam(abs(fy - 0.1), 0.085, ay), beam(abs(fy - 0.62), 0.065, ay)), beam(abs(fy - ${storey} + 0.1), 0.09, ay));
+          vec2 bq = vec2(edge - 0.15, fy - 0.18); float bt = clamp(dot(bq, vec2(0.85, 0.44)) / 0.9161, 0.0, 1.0);
+          float brace = beam(length(bq - bt * vec2(0.85, 0.44)), 0.06, max(ax, ay));
+          float timber = mix(0.22, max(max(post, rail), brace), smoothstep(0.2, 0.09, max(ax, ay))) * framed;   // finer than a pixel: the frame's share of the wall
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.042, 0.026) * (0.75 + 0.5 * gH), timber); gH += timber * 0.3;
+        }
+        if (halfW > 1.3) {${uniformRuin ? `\n          float isRuin = step(${windows}, 0.0);` : ''}
+          vec2 gq = vec2(gx, wy / ${storey}); vec2 cell = floor(gq), fq = fract(gq);
+          float r = fract(sin(dot(cell + floor(vSeed * 13.0), vec2(12.9898, 78.233))) * 43758.5453);
+          float isDoorFace = step(0.5, bw.z) * ${doorFaceExpr};
+          float door = step(abs(wuv.x), 0.62) * step(wy, 2.3) * step(0.0, wy) * isDoorFace;
+          float dframe = step(abs(wuv.x), 0.84) * step(wy, 2.54) * step(0.0, wy) * isDoorFace - door;
+          float has = step(${hasThresh}, r) * step(0.2, wy) * step(wy, hgt - 0.5) * step(abs(wuv.x), halfW - 0.6) * (1.0 - step(abs(wuv.x), 1.25) * step(wy, ${storey}) * isDoorFace);
+          vec2 wc = (fq - vec2(0.5, 0.58)) / vec2(0.2, 0.22);
+          if (${windowW} > 0.0) { // a near house's window: its sill 1.05 m over the floor below and 0.88 m over the upper ones
+            float ground = step(cell.y, 0.5), wh = min(${windowH}, ${storey} - mix(1.45, 1.7, ground)), wb = mix(0.88, 1.05, ground);
+            wc = vec2((fq.x - 0.5) * pitch / (${windowW} * 0.5), (fq.y * ${storey} - wb - wh * 0.5) / (wh * 0.5));
+          }
+          float open = step(abs(wc.x), 1.0) * step(abs(wc.y), 1.0) * has;
+          float frame = step(abs(wc.x), 1.24) * step(abs(wc.y), 1.2) * has - open;                 // stone surround
+          float sill = step(abs(wc.x), 1.42) * step(-1.44, wc.y) * step(wc.y, -1.2) * has;
+          float munt = ${muntExpr};   // glazing bars
+          float shut = ${shutExpr};
+          gWin = open * (1.0 - munt) * ${winWeight};
+          gLit = ${litExpr}; // a lit window shines across the pane
+          vec3 glass = vec3(0.028, 0.04, 0.06) * (1.0 - 0.6 * smoothstep(0.2, 1.0, wc.y));        // darker under the lintel
+          diffuseColor.rgb = mix(diffuseColor.rgb, glass, gWin);
+          ${interiorBlock}
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.15, 0.11, 0.08), munt);
+          diffuseColor.rgb *= 1.0 + frame * 0.26 + sill * 0.34 + dframe * 0.24;
+          vec3 shc = mix(vec3(0.09, 0.2, 0.18), vec3(0.28, 0.1, 0.08), step(0.5, fract(vSeed * 5.3)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, shc * (0.78 + 0.22 * step(0.5, fract(wc.y * 3.0))), shut);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.075, 0.045) * (0.75 + 0.25 * step(0.5, fract(wuv.x * 3.2))), door);
+          gH += frame * 0.3 + sill * 0.45 + shut * 0.2 + dframe * 0.3 - (open + door) * 0.5;
+        }${lampLine}
+      }`;
+}
+
+/**
+ * Simple sloped roof projection snippet for distant pitched roofs.
+ *
+ * @param {{ scale: string, gain: string }} options
+ * @returns {string} GLSL snippet for `#include <map_fragment>`.
+ */
+export function roofColorGLSL({ scale, gain }) {
+  return `/* glsl */
+      vec2 ruv = abs(vLN.y) > 0.15 ? vec2(vL.z + vSeed, abs(vL.x) * 1.3 + vL.y) : vL.xy;
+      vec3 tx = texture2D(uTex, ruv * ${scale}).rgb; gH = dot(tx, vec3(0.333));
+      diffuseColor.rgb *= tx * ${gain};`;
+}
+
+/**
+ * Detailed roof-tile snippet: courses aligned down each roof slope regardless of orientation,
+ * weathering blotches, relaid tile patches, rainwater dirt streaks, and north-slope lichen.
+ *
+ * @param {{ scale: string, gain: string }} options
+ * @returns {string} GLSL snippet for `#include <map_fragment>`.
+ */
+export function tileRoofColorGLSL({ scale, gain }) {
+  return `/* glsl */
+      vec3 tn = normalize(vLN); float ts = length(tn.xz); vec2 td = ts > 0.05 ? tn.xz / ts : vec2(1.0, 0.0);
+      vec2 ruv = vec2(dot(vL.xz, vec2(-td.y, td.x)), vL.y / max(ts, 0.25));                      // tile courses follow the slope, whatever way the roof faces
+      vec3 tx = texture2D(uTex, ruv * ${scale}).rgb; gH = dot(tx, vec3(0.333));
+      float blot = texture2D(uTex, vL.xz * 0.0137).g;
+      diffuseColor.rgb *= tx * ${gain} * (0.74 + 0.5 * blot);
+      { vec2 pq = vec2(ruv.x * 0.37, ruv.y * 0.55) + vec2(blot * 1.7, floor(ruv.x * 0.37) * 0.37), pc = floor(pq), pf = fract(pq);                 // runs of tiles relaid after a leak: newer and redder, or odd dark ones
+        float pr = fract(sin(dot(pc, vec2(41.3, 289.1))) * 43758.5453), pr2 = fract(pr * 17.3);
+        float relaid = step(0.8, pr) * step(pf.x, 0.3 + 0.6 * pr2) * step(pf.y, 0.25 + 0.65 * fract(pr * 5.7));
+        diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.3, 1.05, 0.88), vec3(0.64, 0.66, 0.7), step(0.5, pr2)), relaid);
+        diffuseColor.rgb *= 0.8 + 0.36 * texture2D(uTex, vec2(ruv.x * 0.83, ruv.y * 0.027)).r;                                                    // dirt washed down the slope
+        float lich = smoothstep(0.56, 0.8, texture2D(uTex, vL.xz * 0.043 + 0.31).r * (0.84 + 0.3 * max(-tn.z, 0.0)) + 0.12 * (1.0 - blot));       // lichen, thickest on slopes that face north
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.21, 0.22, 0.1) * (0.5 + tx.g), lich * 0.42 * step(0.05, ts)); }`;
+}
+
+/**
+ * Triplanar foliage crown snippet with alpha-cut ragged edges and spray gaps.
+ *
+ * @param {{ scale: string }} options
+ * @returns {string} GLSL snippet for `#include <map_fragment>`.
+ */
+export function foliageColorGLSL({ scale }) {
+  return `/* glsl */
+      vec3 bw = abs(vLN); bw *= bw; bw /= (bw.x + bw.y + bw.z);
+      vec3 tp = vL + vSeed;
+      float n = texture2D(uTex, tp.zy * ${scale}).r * bw.x + texture2D(uTex, tp.xz * ${scale}).r * bw.y + texture2D(uTex, tp.xy * ${scale}).r * bw.z;
+      gH = n;
+      if (vLeaf > 0.5) {
+        float rim = 1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal)));
+        float n2 = texture2D(uTex, tp.zy * ${scale} * 2.7).r * bw.x + texture2D(uTex, tp.xz * ${scale} * 2.7).r * bw.y + texture2D(uTex, tp.xy * ${scale} * 2.7).r * bw.z;
+        if (n < rim * rim * 1.05 - 0.1 || n * 0.6 + n2 * 0.4 < 0.2 + rim * 0.12) discard;      // ragged silhouette, and gaps between the leaf sprays
+        diffuseColor.rgb *= 0.42 + n * 0.9 + n2 * 0.35;
+      } else diffuseColor.rgb *= 0.62 + n * 0.75;`;
+}
+
+/**
+ * Horizontal bedding laminae for sedimentary rock faces, fading via `fwidth` before sub-pixel aliasing.
+ * Accepts either a fixed number of laminae per metre or a uniform GLSL expression (skipped when `<= 0`).
+ *
+ * @param {number | string} beds Laminae per metre or GLSL uniform expression.
+ * @returns {string} GLSL snippet appended after `triplanarColor`.
+ */
+export function beddedRockGLSL(beds) {
+  const expr = typeof beds === 'string' ? beds : beds.toFixed(2);
+  const open = typeof beds === 'string' ? `if (${expr} > 0.0) {` : '{';
+  return `
+      ${open} // laminae of a bedded rock, o.beds to the metre, wandering a little: on its faces, not on what faces the sky. Each fades
+        // as it nears a pixel's height, so a far face is even, not striped
+        float ly = vL.y * ${expr} + 1.7 * texture2D(uTex, vec2(vL.x + vL.z, vL.y * 0.2) * 0.031).g;
+        float lam = sin(ly * 6.2832) * (1.0 - smoothstep(0.05, 0.18, fwidth(ly))) * (1.0 - smoothstep(0.45, 0.8, abs(vLN.y)));
+        diffuseColor.rgb *= 1.0 + 0.07 * lam;
+        gH += 0.18 * lam; }`;
+}
+
+/**
+ * Secondary close-range triplanar grain so large stone and rock faces keep fine detail at walking height.
+ * Guarded by `${fineScale} > 0.0` so materials without fine grain share one program with zero extra texture reads.
+ *
+ * @param {string} fineScale GLSL expression for the fine grain scale.
+ * @returns {string} GLSL snippet appended after `triplanarColor`.
+ */
+export function fineGrainGLSL(fineScale) {
+  return `
+      if (${fineScale} > 0.0) {
+        float fk = 1.0 - smoothstep(6.0, 45.0, length(vViewPosition));
+        if (fk > 0.0) {
+          vec3 fp = vL * ${fineScale} + 0.37;
+          float f = dot(texture2D(uTex, fp.zy).rgb * bw.x + texture2D(uTex, fp.xz).rgb * bw.y + texture2D(uTex, fp.xy).rgb * bw.z, vec3(0.333));
+          diffuseColor.rgb *= mix(1.0, 0.6 + 0.8 * f, fk * 0.75);
+          gH = mix(gH, 0.35 * gH + 0.9 * f, fk); } }`;
+}
+
+/**
+ * Procedural moss cushions (tops, ledges, damp north faces, wall feet, and mortar joints) and pale lichen rosettes.
+ * Guarded by `${moss} > 0.0` so unmossed surfaces share one program with zero extra texture reads.
+ *
+ * @param {{ scale: string, moss: string, tagged?: boolean | string }} options
+ * @returns {string} GLSL snippet appended after `triplanarColor`.
+ */
+export function mossAndLichenGLSL({ scale, moss, tagged = false }) {
+  const footExpr =
+    typeof tagged === 'string'
+      ? `${tagged} > 0.5 ? (1.0 - smoothstep(0.1, 1.4, wallHeight)) * step(abs(vLN.y), 0.5) : 0.0`
+      : tagged
+        ? '(1.0 - smoothstep(0.1, 1.4, wallHeight)) * step(abs(vLN.y), 0.5)'
+        : '0.0';
+  return `
+      if (${moss} > 0.0) { float upf = smoothstep(0.55, 0.95, vLN.y);                                              // what faces the sky;
+        float north = smoothstep(0.1, 0.8, -vLN.z) * (1.0 - upf);                               // a face turned from the sun (north is -z);
+        float foot = ${footExpr};   // the foot of a wall, wet from the ground or the water
+        float damp = max(north * 0.75, foot);                                                    // the faces that stay wet; a top dries between rains and is walked on
+        vec3 bj = abs(vLN); vec2 fuv = bj.y > 0.5 ? vL.xz : (bj.x > 0.5 ? vL.zy : vL.xy), juv = fuv * ${scale};
+        // the joints and pits: where the stone is darker than round it. The texture's own blur (its coarser levels) takes them away
+        // as they near a pixel, so they never turn to stipple
+        float joint = clamp(dot(texture2D(uTex, juv, 4.0).rgb - texture2D(uTex, juv, 1.5).rgb, vec3(0.333)) * 7.0, 0.0, 1.0);
+        // patches a metre or two across with ragged edges: differences of the texture with itself, so as patchy whatever its brightness
+        float mn = 0.5 + 2.2 * (texture2D(uTex, fuv * 0.061 + 0.17).g - texture2D(uTex, fuv * 0.043 + 0.61).r)
+                       + 0.5 * (texture2D(uTex, fuv * 0.23 + 0.53).r - texture2D(uTex, fuv * 0.19 + 0.2).g);
+        vec3 tint = vec3(1.0);                                                                  // the vertex colour laid on after this: moss and lichen keep their own
+        #ifdef USE_COLOR
+          tint = max(vColor.rgb, vec3(0.08));
+        #endif
+        float body = smoothstep(0.04, 0.14, dot(tint, vec3(0.333)));                           // none on iron, soot or a dark opening
+        float moss = smoothstep(0.62 - 0.3 * damp, 0.88 - 0.3 * damp, mn) * (0.3 + 0.7 * max(damp, upf * 0.6));   // cushions on tops and ledges, spreading over the damp faces,
+        moss = max(moss, joint * smoothstep(0.3, 0.6, mn) * (0.55 + 0.45 * max(damp, upf)));    // lines of it along the joints,
+        moss = max(moss, foot * smoothstep(0.2, 0.5, mn + 0.3 * foot)) * body;                  // and a mat of it at the foot
+        float lich = smoothstep(0.08, 0.16, texture2D(uTex, fuv * 0.071 + 0.4).b - texture2D(uTex, fuv * 0.113 + 0.7).b) * (1.0 - upf) * (1.0 - foot) * body;   // pale rosettes on the drier faces
+        vec3 mossC = mix(vec3(0.08, 0.13, 0.02), vec3(0.17, 0.18, 0.05), smoothstep(0.45, 0.9, mn) * (1.0 - damp));   // deep green where wet, drying olive where not
+        diffuseColor.rgb = mix(diffuseColor.rgb, mossC * (0.7 + 0.6 * tx.g) / tint, moss * ${moss});
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.32, 0.22) * (0.85 + 0.3 * tx.r) / tint, lich * ${moss} * 0.5); gH -= moss * ${moss} * 0.2; }`;
+}
+
+/**
+ * Tagged wall weathering: rain runs, rising damp tide line and salt fringe, ground dust gradient,
+ * optional worn limewash patches, and optional city lamp/window bounce at night.
+ *
+ * @param {object} options
+ * @param {boolean | string} [options.wash=false] Include worn limewash patches and sill rain runs (boolean or uniform expression `> 0.5`).
+ * @param {string | [number, number, number]} options.dustTint Ground dust tint RGB expression or tuple.
+ * @param {boolean} [options.lampWash=true] Sample city lamp map and ambient wash at night.
+ * @param {string} [options.gas='uMore.y'] GLSL expression for lamp wash gain.
+ * @param {string | null} [options.enabled=null] Optional uniform GLSL expression (`> 0.5`) gating the whole block.
+ * @returns {string} GLSL snippet appended after `triplanarColor`.
+ */
+export function weatheredWallGLSL({ wash = false, dustTint, lampWash = true, gas = 'uMore.y', enabled = null }) {
+  const washOpen = typeof wash === 'string' ? `if (${wash} > 0.5) {` : wash ? '{' : null;
+  const washBlock = washOpen
+    ? `
+      ${washOpen} float upr = step(abs(vLN.y), 0.5); vec2 wv = vec2(vL.x + vL.z, vL.y);
+        // limewash worn through in patches a metre or two across, ragged as the moss's (differences of the texture with itself),
+        // the render under it greyer and darker, with a shadowed lip where the coat stands proud; more of them near the street
+        float pw = 0.5 + 2.0 * (texture2D(uTex, wv * 0.083 + 0.21).g - texture2D(uTex, wv * 0.061 + 0.58).r)
+                       + 0.45 * (texture2D(uTex, wv * 0.29 + 0.4).r - texture2D(uTex, wv * 0.23 + 0.1).g) + 0.1 * smoothstep(2.4, 0.4, wallHeight);
+        float worn = smoothstep(0.6, 0.64, pw) * upr, lip = smoothstep(0.56, 0.6, pw) * (1.0 - smoothstep(0.6, 0.63, pw)) * upr;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.7, 0.66, 0.6) * (0.75 + 0.4 * tx.r), worn * 0.85);
+        diffuseColor.rgb *= 1.0 - 0.2 * lip;
+        // rain runs from sills and eaves: thin dark lines down the face, a few to a metre, fading out down their length
+        // (they fade before a line nears a pixel, so a far wall does not stipple)
+        float rn = smoothstep(0.74, 0.88, texture2D(uTex, vec2(wv.x * 1.7, wallHeight * 0.035)).g) * smoothstep(0.0, 0.6, fract(wallHeight / 3.1 + 0.15))
+                 * (1.0 - smoothstep(0.02, 0.05, fwidth(wv.x)));
+        diffuseColor.rgb *= 1.0 - 0.3 * rn * upr; gH -= 0.15 * worn; }`
+    : '';
+  const lampBlock = lampWash
+    ? `      if (uNight > 0.0) { vec2 lm = cityLight(vL.xz + vLN.xz * 1.6);
+        float lampWy = uGasWash > 0.5 ? vWy : wallHeight;                    // a kit the gas does not wash is tagged 1000 m down (kit-frame.js): where the map's lamps are lanterns, they light it all the same
+        gGlow = (0.3 * exp(-max(vWy, 0.0) * 0.28) * gasHere() + localLampGlow(lm.r, lampWy)) * (0.5 + gH) * ${gas};      // a faint wash over the gaslit city, and real light where a lamp stands
+        gWindow = lm.g * exp(-max(vWy - 0.6, 0.0) * 0.7) * step(abs(vLN.y), 0.5); }                                          // and the foot of a wall takes the warm light of a lit window across the lane`
+    : '';
+  const body = `
+      { float upr = step(abs(vLN.y), 0.5);
+        float run = texture2D(uTex, vec2((vL.x + vL.z) * 0.52, vL.y * 0.019)).g;                 // rain runs: narrow across a wall, long down it
+        float lip = texture2D(uTex, vec2(vL.x - vL.z, 0.31) * 0.047).r;                          // damp rises from the ground to an uneven tide line, and greens the foot of the wall
+        float tl = 0.55 + 0.9 * lip + 0.22 * texture2D(uTex, vec2(vL.x - vL.z, 0.7) * 0.41).g;        // the tide line wanders along the wall
+        float damp = (1.0 - smoothstep(tl - 0.16, tl + 0.03, wallHeight)) * upr, salt = (1.0 - smoothstep(0.0, 0.07, abs(wallHeight - tl - 0.02))) * upr;
+        diffuseColor.rgb *= (0.84 + 0.32 * texture2D(uTex, vec2(vL.x + vL.z, vL.y) * 0.0193).r) * (1.0 - 0.3 * smoothstep(2.6, 0.0, wallHeight)) * mix(1.0, 0.8 + 0.42 * run, upr);   // weather stains, grime rising from the street
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.4, 0.45, 0.35) * (0.75 + 0.5 * tx.g), damp * 0.85);    // wet and greened below it, mottled
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.6, 0.55), salt * 0.22); }                                           // a pale fringe of salts where it dries
+${groundDustGradient({ height: 'wallHeight', dustTint })}${washBlock}${lampBlock}`;
+  return enabled ? `\n      if (${enabled} > 0.5) {${body}\n      }` : body;
+}
+
+/**
+ * Optional city lamp-map and ambient street-lamp wash declarations for architectural surfaces.
+ *
+ * @param {{ includeCityLight?: boolean }} [options]
+ * @returns {string} GLSL uniform and helper declarations.
+ */
+export function lampWashGLSL({ includeCityLight = false } = {}) {
+  return (
+    '\nuniform vec4 uLampR; uniform float uGasWash; float gasHere() { vec2 g = (vCW - uLampR.xy) * uLampR.zw; return uGasWash * step(0.0, g.x) * step(g.x, 1.0) * step(0.0, g.y) * step(g.y, 1.0); }' +
+    (includeCityLight
+      ? `/* glsl */
+          vec2 cityLight(vec2 xz) {
+            vec2 uv = (xz - uLampR.xy) * uLampR.zw;
+            return uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0 ? texture2D(uLampMap, uv).rg : vec2(0.0);
+          }
+          float localLampGlow(float light, float height) {
+            return 2.3 * light * exp(-max(height - 2.5, 0.0) * 0.21);
+          }`
+      : '')
+  );
+}

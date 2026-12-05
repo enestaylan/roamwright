@@ -1,0 +1,352 @@
+import * as THREE from 'three';
+import {
+  createFireLightWatch,
+  createHouseKit,
+  createHouseKitMaterials,
+  createHouseKitMeshes,
+  createOrbitCamera,
+  createParticleNoiseTexture,
+  createParticleSystem,
+  createSiteSchedule,
+  createSkyPanorama,
+  scatterInstances,
+  scatterTrees,
+} from 'roamwright';
+import { sstep } from 'roamwright/math/scalar.js';
+import { C } from 'roamwright/geometry/primitives.js';
+import { createProps } from 'roamwright/geometry/props.js';
+import { createParticleEmitters, shakeCamera } from 'roamwright/rendering/particle-emitters.js';
+import { createParticleBursts } from 'roamwright/rendering/particle-bursts.js';
+import { createGroundMarks } from 'roamwright/rendering/ground-marks.js';
+import { createSmokeShadows } from 'roamwright/rendering/smoke-shadows.js';
+import { FLAME_KINDS, createFlameSources } from 'roamwright/rendering/flame-sources.js';
+import { perspectivePointScale } from 'roamwright/rendering/viewport.js';
+import { initExample } from './stage.js';
+
+const { canvas, renderer, camera, scene, worldGroup, fxScene, seed, random, noise, hash, shapes } = initExample({
+  fallbackSeed: 3,
+  fov: 41,
+});
+const houseKit = createHouseKit({ shapes });
+const props = createProps({ houseKit, shapes, vnoise: noise.vnoise, hash, horse: () => {} });
+
+const DAY = 60;
+let clock = 0,
+  frameNumber = 0,
+  cycling = false,
+  hourPhase = 0.48; // start at rich twilight dusk so fire pools, flames, smoke and landscape all read vividly
+
+// Rolling highland terrain with a camp basin at (14, -6), a misty depression at (-26, 16) and rising ridges behind.
+function groundAt(x, z) {
+  const hollow = (1 - sstep(6, 20, Math.hypot(x + 26, z - 16))) * -2.2;
+  const dist = Math.hypot(x - 10, z + 4);
+  const rim = sstep(42, 130, dist) * (15 * noise.fbm(x * 0.011, z * 0.011, 4, 23) + 5 * noise.ridged(x * 0.007, z * 0.007, 3, 11));
+  return 0.5 * Math.sin(x * 0.045) * Math.cos(z * 0.04) + hollow + rim;
+}
+function soil(x, z, out) {
+  const k = 0.8 + 0.35 * noise.fbm(x * 0.05, z * 0.05, 3, 1);
+  const camp = 1 - sstep(14, 26, Math.hypot(x - 14, z + 6));
+  out[0] = (0.14 + 0.09 * camp) * k;
+  out[1] = (0.17 + 0.02 * camp) * k;
+  out[2] = (0.09 + 0.02 * camp) * k;
+}
+
+const land = new THREE.PlaneGeometry(460, 460, 160, 160).rotateX(-Math.PI / 2),
+  points = land.attributes.position,
+  colours = new Float32Array(points.count * 3),
+  rgb = [0, 0, 0];
+for (let i = 0; i < points.count; i++) {
+  const x = points.getX(i),
+    z = points.getZ(i);
+  points.setY(i, groundAt(x, z));
+  soil(x, z, rgb);
+  colours.set(rgb, i * 3);
+}
+land.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+land.computeVertexNormals();
+const groundMesh = new THREE.Mesh(land, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }));
+groundMesh.receiveShadow = true;
+worldGroup.add(groundMesh);
+
+// Build real camp tents, braziers, woodpiles and boulders around the fires so the warm point lights catch 3D geometry.
+const propKit = houseKit.kitNew();
+const sites = [];
+const campCenter = { x: 14, z: -6 };
+for (let i = 0; i < 8; i++) {
+  const a = (i / 8) * Math.PI * 2 + random() * 0.22;
+  const r = 11 + random() * 4.5;
+  const x = campCenter.x + Math.cos(a) * r,
+    z = campCenter.z + Math.sin(a) * r;
+  const isBrazier = i % 2 === 0;
+  sites.push({
+    type: 'fire',
+    kind: isBrazier ? 'brazier' : 'fire',
+    x,
+    y: groundAt(x, z) + (isBrazier ? 0.95 : 0.35),
+    z,
+    size: 1.05 + random() * 0.65,
+    rate: 16,
+  });
+  if (isBrazier) {
+    houseKit.kitAt(propKit, x, groundAt(x, z), z, a, false, (B, R) => props.propBrazier(B, R), random);
+  } else {
+    const wx = x + Math.cos(a + 0.5) * 1.9,
+      wz = z + Math.sin(a + 0.5) * 1.9;
+    houseKit.kitAt(propKit, wx, groundAt(wx, wz), wz, a, false, (B, R) => props.propWoodpile(B, R), random);
+  }
+  const tr = r + 6.5;
+  const tx = campCenter.x + Math.cos(a + 0.16) * tr,
+    tz = campCenter.z + Math.sin(a + 0.16) * tr;
+  const yaw = Math.atan2(campCenter.x - tx, campCenter.z - tz);
+  houseKit.kitAt(
+    propKit,
+    tx,
+    groundAt(tx, tz),
+    tz,
+    yaw,
+    false,
+    i === 0 ? (B, R) => props.propPavilion(B, R, 7) : (B, R) => props.propTent(B, R, C(0xb8a688, 0.1, R)),
+    random,
+  );
+}
+sites.push(
+  { type: 'smoke', x: 38, y: groundAt(38, 16), z: 16, size: 5.5, rate: 6 },
+  { type: 'smoke', x: 4, y: groundAt(4, -34), z: -34, size: 3.2, rate: 7 },
+  { type: 'mist', x: -26, z: 16, r: 15, size: 7.5, rate: 5 },
+);
+
+createHouseKitMeshes({ materials: createHouseKitMaterials({ doubleSide: true }) }).kitStatic(propKit, worldGroup);
+
+// Boulders and pines ringing the hillside behind the camp and misty hollow.
+scatterInstances({
+  geometries: [shapes.rock.clone().scale(1.4, 0.9, 1)],
+  parent: worldGroup,
+  material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, flatShading: true }),
+  attempts: 24,
+  maxPerBucket: 24,
+  random,
+  sample: () => {
+    const a = random() * Math.PI * 2,
+      r = 25 + random() * 24;
+    return [campCenter.x + Math.cos(a) * r, campCenter.z + Math.sin(a) * r];
+  },
+  groundAt,
+  sink: 0.1,
+  scaleRange: [0.6, 1.3],
+  colorAt: color => color.fromArray(C(0x6e6a62, 0.15, random)),
+});
+
+scatterTrees({
+  parent: worldGroup,
+  noise,
+  hash,
+  seed,
+  random,
+  groundAt,
+  attempts: 160,
+  maxPerSpecies: 70,
+  species: ['conifer'],
+  scaleRange: [0.95, 0.8],
+  sink: 0.15,
+  roughness: 0.9,
+  sample: () => {
+    const a = random() * Math.PI * 2;
+    const r = 32 + random() * 68;
+    const tx = campCenter.x + Math.cos(a) * r;
+    const tz = campCenter.z + Math.sin(a) * r;
+    return Math.hypot(tx + 26, tz - 16) < 20 ? null : [tx, tz];
+  },
+});
+
+// Particles, noise sheet, and effect systems.
+const noiseTexture = createParticleNoiseTexture({ noise, size: 128 });
+
+const pointScale = { value: 600 },
+  particles = createParticleSystem({
+    scene: fxScene,
+    pointScale,
+    elapsed: () => clock,
+    noiseTexture: () => noiseTexture,
+    sceneDepth: { uDepth: { value: null }, uDepthPx: { value: new THREE.Vector2(1, 1) }, uSoft: { value: 0 } },
+  }),
+  pools = { alpha: particles.makeParticles(3200, false), additive: particles.makeParticles(5000, true) },
+  emit = createParticleEmitters({ spawn: particles.spawn, put: particles.pSpawn });
+
+let daylight = 0.2;
+const schedule = createSiteSchedule(),
+  send = s =>
+    s.type === 'mist'
+      ? emit.mist(s, groundAt, daylight, pools.alpha)
+      : s.type === 'smoke'
+        ? emit.smoke(s, pools.alpha)
+        : emit.fire(s, pools.additive, pools.alpha);
+
+const { sourceOf, flicker, hourShare } = createFlameSources({ kinds: FLAME_KINDS });
+const lights = createFireLightWatch({
+  parent: scene,
+  camera,
+  sites,
+  flameOf: s => (s.glow ??= sourceOf(s, s.type === 'fire' ? 'fire' : 'lantern', 1.1)),
+  flicker,
+  hourShare,
+  elapsed: () => clock,
+  frame: () => frameNumber,
+  spaceId: () => 'world',
+  ground: groundAt,
+  openLight: () => 0.25 + daylight,
+  direct: () => daylight > 0.5,
+});
+lights.build('high');
+const shadows = createSmokeShadows({ parent: scene, noise: noise.tfbm });
+shadows.build();
+const marks = createGroundMarks({ parent: scene, ground: groundAt, groundColor: soil, noise: noise.tfbm });
+marks.build();
+const bursts = createParticleBursts({ spawn: particles.spawn, put: particles.pSpawn, pools, groundColor: soil, flash: lights.flash });
+const shake = { shake: 0, shakeT: 0, shakeDur: 1, off: new THREE.Vector3() };
+const BURSTS = [
+  ['fire', 'scorch', 50, 2.2, 7],
+  ['dust', 'earth', 60, 2.4, 4.5],
+  ['fire', 'scorch', 85, 2.8, 9.5],
+];
+let nextBurst = 4.5,
+  burstIndex = 0;
+
+function fireBurst() {
+  const [kind, mark, n, size, speed] = BURSTS[burstIndex++ % BURSTS.length],
+    x = campCenter.x + (random() - 0.5) * 14,
+    z = campCenter.z + (random() - 0.5) * 14,
+    y = groundAt(x, z);
+  bursts.burst(kind, x, y + 0.5, z, n, size, speed);
+  marks.addMark(mark, x, y, z, size * 1.1);
+  if (n >= 80) {
+    shake.shake = 0.35;
+    shake.shakeT = shake.shakeDur = 0.65;
+  }
+}
+
+const duskSky = createSkyPanorama(noise, {
+  zenith: [0.09, 0.14, 0.27],
+  horizon: [0.58, 0.4, 0.31],
+  ground: [0.16, 0.14, 0.13],
+  cloudColor: [0.68, 0.45, 0.34],
+  sunGlow: [1.0, 0.65, 0.32],
+  sunDir: [-0.82, 0.08, -0.56],
+  cloudCover: 0.52,
+  stars: 0.45,
+});
+
+scene.fog = new THREE.FogExp2(0x463d44, 0.0038);
+const skyColor = new THREE.Color(),
+  sun = new THREE.DirectionalLight(0xffb478, 1.4),
+  hemi = new THREE.HemisphereLight(0x7c8ea8, 0x2c2822, 0.55),
+  sunDirection = new THREE.Vector3();
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 180 });
+sun.shadow.normalBias = 0.06;
+scene.add(sun, hemi);
+
+const views = {
+  camp: { eye: [-12, 11.5, 22], target: [14, 2.2, -5] },
+  plumes: { eye: [-24, 24, 48], target: [18, 4, 2] },
+  hollow: { eye: [-6, 8, 38], target: [-26, 0.5, 16] },
+};
+
+const rig = createOrbitCamera({
+  camera,
+  canvas,
+  renderer,
+  scene,
+  views,
+  initialView: 'camp',
+  groundAt,
+  minClearance: 1.4,
+  minDistance: 6,
+  maxDistance: 200,
+  onDraw: () => {},
+});
+
+document.querySelector('#burst').addEventListener('click', fireBurst);
+const modeBtn = document.querySelector('#time-mode');
+modeBtn.addEventListener('click', () => {
+  cycling = !cycling;
+  modeBtn.setAttribute('aria-pressed', String(cycling));
+  modeBtn.textContent = cycling ? 'Hold dusk' : 'Cycle day';
+});
+
+function updatePointScale() {
+  pointScale.value = perspectivePointScale(renderer.domElement.height, camera.fov);
+}
+window.addEventListener('resize', updatePointScale);
+updatePointScale();
+
+function stepSim(dt) {
+  clock += dt;
+  frameNumber++;
+  if (cycling) hourPhase = (hourPhase + dt / DAY) % 1;
+  const angle = hourPhase * Math.PI * 2;
+  sunDirection.set(Math.cos(angle) * 0.72, Math.sin(angle), -0.52).normalize();
+  daylight = THREE.MathUtils.smoothstep(sunDirection.y, -0.06, 0.28);
+  sun.position.copy(sunDirection).multiplyScalar(80);
+  sun.intensity = 2.4 * daylight;
+  sun.color.setRGB(1, 0.65 + 0.3 * daylight, 0.4 + 0.45 * daylight);
+  hemi.intensity = 0.22 + 1.05 * daylight;
+  if (!cycling) {
+    scene.background = duskSky;
+    skyColor.setRGB(0.32, 0.26, 0.28);
+  } else {
+    skyColor.setRGB(0.04 + 0.58 * daylight, 0.05 + 0.66 * daylight, 0.09 + 0.72 * daylight);
+    scene.background = skyColor;
+  }
+  scene.fog.color.copy(skyColor);
+  const U = particles.fxU;
+  U.uTime.value = clock;
+  U.uFog.value.copy(skyColor);
+  U.uFogD.value = scene.fog.density;
+  U.uLight.value = 0.28 + 0.72 * daylight;
+  U.uSunW.value.copy(sunDirection);
+  U.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity);
+  U.uSkyC.value.copy(hemi.color).multiplyScalar(hemi.intensity);
+  U.uGndC.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity);
+  U.uWind.value.set(1.4, 0.5);
+  schedule.run(sites, 'world', camera.position.x, camera.position.z, dt, 1, 1, send);
+  if (clock > nextBurst) {
+    fireBurst();
+    nextBurst = clock + 4.5 + random() * 3.5;
+  }
+  shakeCamera(shake, camera.position, dt);
+  lights.update(dt, 1 - daylight);
+  marks.update(dt);
+  shadows.update(
+    sites,
+    camera.position.x,
+    camera.position.z,
+    sunDirection,
+    daylight,
+    1.4,
+    0.5,
+    groundAt,
+    -Infinity,
+    s => s.type === 'smoke',
+  );
+  particles.pFlush(pools.additive);
+  particles.pFlush(pools.alpha);
+}
+
+// Pre-warm two seconds of flames, smoke columns, mist and firelight so the opening still is alive.
+for (let i = 0; i < 40; i++) stepSim(0.05);
+
+const timer = new THREE.Timer();
+function draw() {
+  timer.update();
+  stepSim(Math.min(timer.getDelta(), 0.1));
+  rig.clampCamera();
+  renderer.render(scene, camera);
+  renderer.autoClear = false;
+  renderer.render(fxScene, camera);
+  renderer.autoClear = true;
+  requestAnimationFrame(draw);
+}
+draw();

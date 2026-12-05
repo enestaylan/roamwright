@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Generic phone performance guard runner for worlds built on Roamwright.
+
+Measures standing frames shown (`probe=count`) and flown-route frame pacing (`probe=route`) on the iOS Simulator
+via a world's simulator wrapper script, compares every place against a YAML baseline, and optionally rewrites the
+baseline (`--mode keep`).
+
+    python3 phone-guard.py --baseline <path> --sim <sim.sh> [--mode keep] [--port 8764] [--margin 3]
+"""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+STANDING_RE = re.compile(r"probe at \w+, [^:]*: (\d+) (\d+) (\d+) frames shown")
+FLOWN_RE = re.compile(r"flown .*: (\d+) frames a second, \d+ stood over 25 ms, (\d+) over 50, (\d+) over 100")
+
+
+def read_baseline(path):
+    """Parse a phone-baseline YAML file into `(preset, standing, flown)`."""
+    preset, standing, flown, part = "medium", {}, {}, None
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.lstrip().startswith("#") or not line.strip():
+            continue
+        if line.startswith("preset:"):
+            preset = line.split(":", 1)[1].strip()
+        elif line.startswith("standing:"):
+            part = standing
+        elif line.startswith("flown:"):
+            part = flown
+        elif part is not None:
+            place, value = line.strip().split(":", 1)
+            if part is standing:
+                part[place] = int(value)
+            else:
+                part[place] = {key: int(re.search(key + r": (\d+)", value).group(1)) for key in ("least", "over100", "over50")}
+    return preset, standing, flown
+
+
+def parse_standing_log(lines):
+    """Extract the median standing FPS from `probe=count` log lines, or None if missing."""
+    for line in lines:
+        found = STANDING_RE.search(line)
+        if found:
+            return sorted(int(n) for n in found.groups())[1]
+    return None
+
+
+def parse_flown_log(lines):
+    """Extract worst-leg `{least, over50, over100}` from `probe=route` log lines, or None if missing."""
+    legs = []
+    for line in lines:
+        found = FLOWN_RE.search(line)
+        if found:
+            legs.append([int(n) for n in found.groups()])
+    if not legs:
+        return None
+    return {
+        "least": min(leg[0] for leg in legs),
+        "over50": max(leg[1] for leg in legs),
+        "over100": max(leg[2] for leg in legs),
+    }
+
+
+def evaluate_standing(shown, floor, mode=""):
+    """Return True when standing FPS passes its floor (or mode is `keep` and a measurement arrived)."""
+    return shown is not None and (mode == "keep" or shown >= floor)
+
+
+def evaluate_flown(seen, asked, mode=""):
+    """Return True when flown FPS and long-frame counts pass the baseline (or mode is `keep` and a measurement arrived)."""
+    return seen is not None and (
+        mode == "keep" or (seen["least"] >= asked["least"] and seen["over100"] <= asked["over100"] and seen["over50"] <= asked["over50"])
+    )
+
+
+def format_baseline(header, preset, measured_standing, measured_flown, margin=3):
+    """Format a refreshed phone-baseline YAML document preserving leading comment lines."""
+    body = f"preset: {preset}\nstanding:\n" + "".join(f"  {place}: {shown - margin}\n" for place, shown in measured_standing.items())
+    body += "flown:\n" + "".join(
+        f"  {place}: {{ least: {seen['least'] - margin}, over100: {seen['over100']}, over50: {max(seen['over50'], 2)} }}\n"
+        for place, seen in measured_flown.items()
+    )
+    return header + body
+
+
+def phone_free(port=8764):
+    """Return True when no server listens on the simulator port and no competing headless Chrome runs locally."""
+    busy = f"lsof -tiTCP:{int(port)} -sTCP:LISTEN; pgrep -x chrome-headless-shell; pgrep -f 'Google Chrome for Testing'"
+    return subprocess.run(busy, shell=True, capture_output=True).stdout.strip() == b""
+
+
+def visit(sim_script, place, seconds, preset, probe, port=8764, max_wait=900, retries=4):
+    """Run one simulator visit and return its `LOG` lines, retrying when another process held the simulator."""
+    for attempt in range(retries):
+        waited = 0
+        while not phone_free(port) and waited < max_wait:
+            time.sleep(2)
+            waited += 2
+        name = "guard-" + place.split("/")[-1]
+        out = subprocess.run([sim_script, place, str(seconds), name, preset, probe], capture_output=True, text=True)
+        log = [line for line in (out.stdout + out.stderr).splitlines() if line.startswith("LOG")]
+        if any("probe" in line for line in log):
+            return log
+        tail = (out.stdout + out.stderr).strip().splitlines()[-1:]
+        print(f"phone-guard: {place} wrote no measure (try {attempt + 1}): {tail}", flush=True)
+    return []
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description="Run iOS Simulator phone performance guard against a YAML baseline.")
+    parser.add_argument("--baseline", required=True, help="Path to phone-baseline.yaml")
+    parser.add_argument("--sim", required=True, help="Path to the world's simulator wrapper script")
+    parser.add_argument("--mode", default="", help="Pass 'keep' to rewrite the baseline")
+    parser.add_argument("--port", type=int, default=8764, help="Simulator HTTP port (default: 8764)")
+    parser.add_argument("--margin", type=int, default=3, help="FPS margin subtracted when keeping a baseline")
+    parser.add_argument("--standing-s", type=int, default=45, help="Duration of standing probe=count run in seconds")
+    parser.add_argument("--flown-s", type=int, default=95, help="Duration of flown probe=route run in seconds")
+    parser.add_argument("--label", default="", help="Display label for baseline path in status output")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    baseline_path = Path(args.baseline)
+    preset, standing, flown = read_baseline(baseline_path)
+    failed, measured_standing, measured_flown = [], {}, {}
+    for place, floor in standing.items():
+        shown = measured_standing[place] = parse_standing_log(
+            visit(args.sim, place, args.standing_s, preset, "probe=count", port=args.port)
+        )
+        ok = evaluate_standing(shown, floor, args.mode)
+        print(f"{'ok  ' if ok else 'FAIL'} standing at {place}: {shown} frames a second shown (the baseline asks {floor})", flush=True)
+        if not ok:
+            failed.append(place)
+    for place, asked in flown.items():
+        seen = measured_flown[place] = parse_flown_log(visit(args.sim, place, args.flown_s, preset, "probe=route", port=args.port))
+        ok = evaluate_flown(seen, asked, args.mode)
+        print(
+            f"{'ok  ' if ok else 'FAIL'} flown across {place}: {seen} (the baseline asks at least {asked['least']} a second, "
+            f"at most {asked['over100']} over 100 ms and {asked['over50']} over 50 ms on a leg)",
+            flush=True,
+        )
+        if not ok:
+            failed.append(place)
+    subprocess.run([args.sim, "--stop"], capture_output=True)
+    if args.mode == "keep" and not failed:
+        header = "".join(line for line in baseline_path.read_text(encoding="utf-8").splitlines(keepends=True) if line.startswith("#"))
+        baseline_path.write_text(format_baseline(header, preset, measured_standing, measured_flown, margin=args.margin), encoding="utf-8")
+        label = args.label or os.fspath(baseline_path)
+        print(f"phone-guard: the baseline is kept anew in {label}")
+    print("phone-guard: " + ("FAILED at " + ", ".join(failed) if failed else "every place holds its baseline"))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

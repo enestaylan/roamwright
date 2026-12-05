@@ -1,0 +1,73 @@
+/**
+ * What kind of device a page is on, told once, in one shape, for everything that behaves differently by device: which preset a
+ * visit opens at, how large a picture is drawn, whether frames are paced, how the page is laid out.
+ *
+ * - `kind`: `'phone'` (touched, and small enough to be held in one hand), `'tablet'` (touched and held, with no mouse or
+ *   trackpad), or `'desktop'` (anything with a fine pointer, a touch-screen laptop included).
+ * - `aim`: what the device is built for here. A phone is geared to `'performance'` (a steady full frame rate first, on a small
+ *   screen where less detail is seen); a desktop and a tablet to `'quality'` (the whole picture first).
+ * - `touch`: it has a touch screen. `handheld`: it is held in the hand (a phone or a tablet).
+ * - `shortSide`: the shorter side of its screen in CSS pixels; `memoryGB` and `cores` as the browser tells them, or undefined.
+ *
+ * @typedef {{ kind: 'phone' | 'tablet' | 'desktop', aim: 'performance' | 'quality', touch: boolean, handheld: boolean,
+ *   shortSide: number, memoryGB: number | undefined, cores: number | undefined }} Device
+ */
+
+/**
+ * Describes a device from its traits. Pure: a worker or a test gives it numbers, a page gives it what `readDevice` reads.
+ *
+ * @param {object} traits
+ * @param {boolean} [traits.touch=false] It has a touch screen.
+ * @param {boolean} [traits.coarsePointer=false] Its main pointer is a finger.
+ * @param {boolean} [traits.finePointer=true] It has a mouse, a trackpad or a pen among its pointers.
+ * @param {number} [traits.shortSide=Infinity] The shorter side of its screen, CSS pixels.
+ * @param {number} [traits.memoryGB] Its memory in gigabytes, if known.
+ * @param {number} [traits.cores] Its logical processors, if known.
+ * @param {number} [traits.phoneShortSide=600] A touched device whose screen's shorter side is under this is a phone.
+ * @returns {Device}
+ */
+export function describeDevice({
+  touch = false,
+  coarsePointer = false,
+  finePointer = true,
+  shortSide = Infinity,
+  memoryGB,
+  cores,
+  phoneShortSide = 600,
+} = {}) {
+  const phone = touch && shortSide < phoneShortSide,
+    held = coarsePointer && !finePointer,
+    kind = phone ? 'phone' : held ? 'tablet' : 'desktop';
+  return {
+    kind,
+    aim: phone ? 'performance' : 'quality',
+    touch,
+    handheld: phone || held,
+    shortSide,
+    memoryGB,
+    cores,
+  };
+}
+
+/**
+ * Reads the device a page is on from the browser and describes it (`describeDevice`). Call it once at start-up and pass the
+ * description on; it does not change while the page lives (a phone turned on its side has the same shorter side).
+ *
+ * @param {object} [scope=globalThis] The page's global object: its `navigator`, `screen` and `matchMedia` are read.
+ * @param {number} [phoneShortSide=600]
+ * @returns {Device}
+ */
+export function readDevice(scope = globalThis, phoneShortSide = 600) {
+  const nav = scope.navigator ?? {},
+    media = query => !!scope.matchMedia?.(query).matches,
+    screen = scope.screen;
+  return describeDevice({
+    touch: nav.maxTouchPoints > 0 || media('(pointer:coarse)') || 'ontouchstart' in scope,
+    coarsePointer: media('(pointer:coarse)'),
+    finePointer: !scope.matchMedia || media('(any-pointer:fine)'),
+    shortSide: screen ? Math.min(screen.width, screen.height) : Infinity,
+    memoryGB: nav.deviceMemory,
+    cores: nav.hardwareConcurrency,
+    phoneShortSide,
+  });
+}

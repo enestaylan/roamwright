@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Props and plants · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="A sunlit clearing of procedural camp and market props beside a grove of trees, shrubs and a reedy pond"
+    ></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/props-and-plants.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="42" required />
+          <button type="submit" title="Regrow props and plants with this seed" aria-label="Regrow props and plants with this seed">
+            →
+          </button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Props and plants</h1>
+        <p>Camp and market props, a timber scaffold, and the plant kit’s trees, shrubs, tussocks, reeds and date palms.</p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="clearing" aria-pressed="true">Clearing</button>
+          <button type="button" data-view="camp" aria-pressed="false">Camp &amp; trade</button>
+          <button type="button" data-view="grove" aria-pressed="false">Grove &amp; pond</button>
+          <button type="button" data-view="palms" aria-pressed="false">Palms</button>
+          <button type="button" data-view="scaffold" aria-pressed="false">Scaffold</button>
+          <button type="button" id="tip-scaffold">Tip scaffold</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./props-and-plants.js"></script>
+  </body>
+</html>

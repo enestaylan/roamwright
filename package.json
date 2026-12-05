@@ -1,0 +1,108 @@
+{
+  "name": "roamwright",
+  "version": "0.78.0",
+  "description": "A procedural worldbuilding engine built on top of Three.js. Generate landscapes with rivers and changing weather, animate crowds, and explore on foot or in flight.",
+  "keywords": [
+    "threejs",
+    "three",
+    "procedural",
+    "procedural-generation",
+    "worldbuilding",
+    "world-generation",
+    "terrain",
+    "landscape",
+    "open-world",
+    "game-engine",
+    "gamedev",
+    "webgl",
+    "3d",
+    "crowd",
+    "character-animation",
+    "weather",
+    "day-night-cycle"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": "Enes TAYLAN",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enestaylan/roamwright.git"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./geometry/*.js": "./geometry/*.js",
+    "./math/*.js": "./math/*.js",
+    "./motion/*.js": "./motion/*.js",
+    "./rendering/*.js": "./rendering/*.js",
+    "./runtime/*.js": "./runtime/*.js",
+    "./scripts/*.mjs": "./scripts/*.mjs",
+    "./tools/*.cjs": "./tools/*.cjs"
+  },
+  "files": [
+    "index.js",
+    "geometry",
+    "math",
+    "motion",
+    "rendering",
+    "runtime",
+    "tools",
+    "examples",
+    "scripts/build.py",
+    "scripts/serve.py",
+    "scripts/dev-engine.py",
+    "scripts/format.sh",
+    "scripts/lint.sh",
+    "scripts/check-app.sh",
+    "scripts/test-runner.sh",
+    "scripts/pre-commit.sh",
+    "scripts/eslint-config.mjs",
+    "scripts/world.mk",
+    "scripts/module-graph.mjs",
+    "scripts/layers.mjs",
+    "scripts/browser-scripts.mjs",
+    "scripts/vendor.mjs",
+    "scripts/three-bundle.mjs",
+    "scripts/app-parts.mjs",
+    "scripts/bundle.mjs",
+    "scripts/bake-revisions.mjs",
+    "scripts/keep-builds.mjs",
+    "scripts/precompress.mjs",
+    "scripts/site.mjs",
+    "scripts/service-worker.js",
+    "scripts/verify-delivery.mjs",
+    "scripts/verify-publish.mjs",
+    ".prettierrc.yaml",
+    "ruff.toml",
+    "licenses",
+    "LICENSE",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js tools/*.test.cjs scripts/*.test.mjs",
+    "demo": "python3 scripts/serve.py",
+    "test:browser": "node test/browser.mjs",
+    "test:package": "node test/package.mjs",
+    "stills": "node scripts/example-stills.mjs",
+    "docs": "typedoc"
+  },
+  "peerDependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "acorn": "8.15.0",
+    "esbuild": "0.25.0",
+    "playwright": "1.65.1",
+    "three": "0.187.0",
+    "typedoc": "0.28.20",
+    "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/enestaylan/roamwright",
+  "bugs": {
+    "url": "https://github.com/enestaylan/roamwright/issues"
+  }
+}

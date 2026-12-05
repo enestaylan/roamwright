@@ -1,0 +1,216 @@
+/**
+ * Incremental sky and cloud-dome PMREM baker.
+ * Allocates one persistent cube PMREM render target at boot so `scene.environment` is bound once
+ * (zero shader recompiles) and updates in place every few simulated minutes or smoothly across
+ * scripted `hour` glides (zero pops and zero runtime render-target allocations).
+ * @module
+ */
+
+import * as THREE from 'three';
+import { ATMOSPHERE_GLSL } from './atmosphere.js';
+
+/**
+ * Creates a reusable sky + cloud dome + ground-bounce PMREM environment probe.
+ *
+ * @param {object} options
+ * @param {THREE.WebGLRenderer} options.renderer
+ * @param {THREE.ShaderMaterial} options.skyMaterial Live sky material from `createSky`.
+ * @param {object} options.dome Cloud dome `{ sampleGLSL, uniforms }` from `createCloudDome`.
+ * @param {number} [options.cubeSize=32] Per-face cubemap resolution before PMREM filtering.
+ */
+export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
+  const cubeRT = new THREE.WebGLCubeRenderTarget(cubeSize, {
+    type: THREE.HalfFloatType,
+    magFilter: THREE.LinearFilter,
+    minFilter: THREE.LinearFilter,
+    generateMipmaps: false,
+    depthBuffer: false,
+  });
+  const cubeCam = new THREE.CubeCamera(0.1, 10, cubeRT);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileCubemapShader();
+
+  const groundBounce = { value: new THREE.Color(0.18, 0.15, 0.12) };
+  const indoorTint = { value: new THREE.Vector4(0, 0, 0, 0) }; // rgb = indoor warm fill, w = indoor blend [0..1]
+  const uSky = skyMaterial.uniforms;
+
+  const probeMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthTest: false,
+    depthWrite: false,
+    fog: false,
+    uniforms: {
+      uSunDir: uSky.uSunDir,
+      uZenith: uSky.uZenith,
+      uHorizon: uSky.uHorizon,
+      uSunCol: uSky.uSunCol,
+      uDay: uSky.uDay,
+      uLow: uSky.uLow,
+      uDusk: uSky.uDusk,
+      uDust: uSky.uDust,
+      uWet: uSky.uWet,
+      uThin: uSky.uThin,
+      uGlow: uSky.uGlow,
+      uGlowDir: uSky.uGlowDir,
+      uCloudDir: uSky.uCloudDir,
+      uCloudLight: uSky.uCloudLight,
+      uGroundBounce: groundBounce,
+      uIndoorTint: indoorTint,
+      ...dome.uniforms,
+    },
+    vertexShader: `/* glsl */
+      varying vec3 vDir;
+      void main() {
+        vDir = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `/* glsl */
+      uniform vec3 uSunDir, uZenith, uHorizon, uSunCol, uGlow, uGlowDir, uCloudDir, uCloudLight, uGroundBounce;
+      uniform float uDay, uLow, uDusk, uDust, uWet, uThin;
+      uniform vec4 uIndoorTint;
+      ${ATMOSPHERE_GLSL}
+      ${dome.sampleGLSL}
+      varying vec3 vDir;
+      float sentOn(float cosAngle, float anisotropy) {
+        float phaseTerm = 1.0 + anisotropy * anisotropy - 2.0 * anisotropy * cosAngle;
+        return (1.0 - anisotropy * anisotropy) / (phaseTerm * sqrt(phaseTerm));
+      }
+      void main() {
+        vec3 d = normalize(vDir);
+        vec4 state = vec4(uDay, uLow, uDusk, uDust);
+        vec3 hor = atmosphereHorizon(d, uSunDir, uZenith, uHorizon, uSunCol, state);
+        vec3 col;
+        if (d.y >= 0.0) {
+          col = atmosphereSky(d, uSunDir, uZenith, uHorizon, uSunCol, state);
+          vec3 gd = normalize(vec3(uGlowDir.x, 0.0, uGlowDir.z) + 1e-5);
+          float gw = pow(max(dot(normalize(vec3(d.x, 0.0, d.z) + 1e-5), gd), 0.0), 2.5) * pow(1.0 - d.y, 3.0);
+          col += uGlow * gw;
+          // Broad cloud dome bounce without the direct sun disc (sun DirectionalLight supplies direct irradiance).
+          vec4 cd = cloudDome(d);
+          vec3 skyFill = mix(vec3(dot(uHorizon, vec3(0.3, 0.5, 0.2))), mix(uHorizon, uZenith, 0.35 + 0.35 * uLow), 0.55 + 0.2 * uLow);
+          skyFill *= 1.0 + 0.3 * uDusk + 0.9 * uWet;
+          float toLight = dot(d, uCloudDir);
+          float once = 0.35 * sentOn(toLight, 0.65) + 0.45 * sentOn(toLight, 0.3) + 0.2 * sentOn(toLight, -0.25);
+          vec3 clLit = uCloudLight * (cd.r * 0.86 + cd.g * 0.42 * once) + skyFill * cd.b;
+          vec3 clSheet = (uCloudLight * 0.55 + skyFill * 0.6) * (0.55 * cd.a + 1.1 * cd.b);
+          clLit = mix(clLit, clSheet, uThin);
+          float aloft = smoothstep(0.03, 0.22, d.y);
+          float ca = cd.a * aloft;
+          col = col * (1.0 - ca) + clLit * aloft;
+        } else {
+          // Lower hemisphere: diffuse ground/water bounce meeting the horizon smoothly at d.y = 0.
+          col = mix(hor * 0.65, uGroundBounce, smoothstep(0.0, -0.55, d.y));
+        }
+        // Indoor/firelit spaces blend smoothly toward warm room bounce without unbinding scene.environment.
+        if (uIndoorTint.w > 0.001) {
+          vec3 roomDir = uIndoorTint.rgb * (0.75 + 0.25 * d.y);
+          col = mix(col, roomDir, uIndoorTint.w);
+        }
+        gl_FragColor = vec4(min(col, vec3(6.0)), 1.0);
+      }`,
+  });
+
+  const probeMesh = new THREE.Mesh(new THREE.SphereGeometry(2, 20, 12), probeMat);
+  probeMesh.frustumCulled = false;
+  const probeScene = new THREE.Scene();
+  probeScene.add(probeMesh);
+
+  let pmremRT = null;
+  let lastBakeElapsed = -1e9;
+  const lastState = {
+    sunX: NaN,
+    sunY: NaN,
+    sunZ: NaN,
+    cloud: NaN,
+    wet: NaN,
+    dust: NaN,
+    indoorW: NaN,
+    bounceR: NaN,
+  };
+
+  function bakeNow() {
+    const prevTarget = renderer.getRenderTarget(),
+      prevFace = renderer.getActiveCubeFace(),
+      prevMip = renderer.getActiveMipmapLevel(),
+      prevAutoClear = renderer.autoClear,
+      prevToneMapping = renderer.toneMapping,
+      prevShadowAuto = renderer.shadowMap.autoUpdate;
+    try {
+      renderer.autoClear = true;
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.shadowMap.autoUpdate = false;
+      cubeCam.update(renderer, probeScene);
+      pmremRT = pmrem.fromCubemap(cubeRT.texture, pmremRT);
+    } finally {
+      renderer.toneMapping = prevToneMapping;
+      renderer.autoClear = prevAutoClear;
+      renderer.shadowMap.autoUpdate = prevShadowAuto;
+      renderer.setRenderTarget(prevTarget, prevFace, prevMip);
+    }
+  }
+
+  /** Initializes and returns the persistent PMREM cube texture so callers bind `scene.environment` once at boot. */
+  function init() {
+    if (!pmremRT) bakeNow();
+    return pmremRT.texture;
+  }
+
+  /**
+   * Conditionally re-bakes the sky PMREM in-place when sky state drifts (~every few game-minutes in free roam,
+   * or smoothly throttled at ~10 Hz during rapid `hour` glides so scenes never pop mid-shot).
+   */
+  function update({ elapsedSeconds, sunDir, cloud, wet, dust, bounceColor, indoorColor = null, indoorBlend = 0, force = false }) {
+    groundBounce.value.copy(bounceColor);
+    if (indoorColor && indoorBlend > 0) {
+      indoorTint.value.set(indoorColor.r, indoorColor.g, indoorColor.b, indoorBlend);
+    } else {
+      indoorTint.value.set(0, 0, 0, 0);
+    }
+
+    if (!pmremRT) {
+      bakeNow();
+    } else {
+      const dSun = Math.hypot(sunDir.x - lastState.sunX, sunDir.y - lastState.sunY, sunDir.z - lastState.sunZ),
+        dAtm =
+          Math.abs(cloud - lastState.cloud) +
+          Math.abs(wet - lastState.wet) +
+          Math.abs(dust - lastState.dust) +
+          Math.abs(indoorBlend - lastState.indoorW) +
+          Math.abs(bounceColor.r - lastState.bounceR),
+        fastChange = dSun > 0.025 || dAtm > 0.06,
+        minInterval = fastChange ? 0.08 : 0.45,
+        needed = force || Number.isNaN(lastState.sunX) || dSun > 0.005 || dAtm > 0.015;
+      if (!needed || elapsedSeconds - lastBakeElapsed < minInterval) return pmremRT.texture;
+      bakeNow();
+    }
+
+    lastBakeElapsed = elapsedSeconds;
+    lastState.sunX = sunDir.x;
+    lastState.sunY = sunDir.y;
+    lastState.sunZ = sunDir.z;
+    lastState.cloud = cloud;
+    lastState.wet = wet;
+    lastState.dust = dust;
+    lastState.indoorW = indoorBlend;
+    lastState.bounceR = bounceColor.r;
+    return pmremRT.texture;
+  }
+
+  function dispose() {
+    pmremRT?.dispose();
+    cubeRT.dispose();
+    pmrem.dispose();
+    probeMesh.geometry.dispose();
+    probeMat.dispose();
+    pmremRT = null;
+  }
+
+  return {
+    init,
+    update,
+    dispose,
+    get texture() {
+      return pmremRT?.texture ?? null;
+    },
+  };
+}

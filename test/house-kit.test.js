@@ -1,0 +1,326 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Group } from 'three';
+import { createHouseKit, createPooledKit, createUnitShapes } from '../index.js';
+import { cutKit } from '../geometry/house-kit-cut.js';
+import { facePut } from '../geometry/house-kit-frame.js';
+import { kitDecal, kitSoot, kitStain, kitTilled, kitWear } from '../geometry/house-kit-marks.js';
+import { KIT_KEYS } from '../geometry/house-kit-frame.js';
+import { baysOf, doorAlong, middleDoor } from '../geometry/house-kit-courtyard.js';
+
+const shapes = createUnitShapes();
+
+// Every array of a kit's kinds holds finite numbers, whole triangles, and indices inside its vertices.
+function assertSound(parts) {
+  for (const p of parts) {
+    const vertices = p.position.length / 3;
+    if (!p.index) assert.equal(p.position.length % 9, 0);
+    for (const name of ['position', 'normal', 'color']) for (const v of p[name] ?? []) assert.ok(Number.isFinite(v), name);
+    if (p.index) for (const i of p.index) assert.ok(i >= 0 && i < vertices);
+  }
+}
+const vertexCount = parts => parts.reduce((sum, p) => sum + p.position.length / 3, 0);
+const spec = (form, extra = {}) => ({
+  x: 4,
+  y: 0,
+  z: -6,
+  w: 9,
+  d: 8,
+  h: 7,
+  rot: 0.3,
+  form,
+  style: 'any',
+  col: [0.6, 0.55, 0.5],
+  rc: [0.4, 0.25, 0.2],
+  seed: 7,
+  rise: 3,
+  n: 2,
+  ...extra,
+});
+
+test('a house kit with nothing passed but its shapes builds every form, build and extra', () => {
+  const kit = createHouseKit({ shapes });
+  const forms = ['gable', 'hip', 'body', 'flat', 'round', 'tower', 'dome', 'courtyard', 'nothing such'];
+  const specs = [
+    ...forms.map((form, i) =>
+      spec(form, {
+        seed: 11 + i,
+        brick: [0.6, 0.45, 0.35],
+        party: [0, 0, 0],
+        extra: i % 3 === 0 ? 'butt' : i % 3 === 1 ? 'belvedere' : undefined,
+      }),
+    ),
+    spec('gable', { ruin: 0.5 }),
+    spec('courtyard', {
+      court: [4, 3],
+      up: [1, -2, 3, 2.5, 2.4],
+      wind: [-3, 2, 0],
+      windH: 3,
+      dome: [2, 2, 1.4, 0.2],
+      rc: [0.2, 0.4, 0.5],
+      col: [0.8, 0.7, 0.55],
+      brick: [0.6, 0.45, 0.35],
+      party: [0, 0, 0],
+      shop: true,
+    }),
+    spec('courtyard', { hex: true, crenel: true, brick: [0.6, 0.45, 0.35], party: [0, 0, 0] }),
+    { x: 0, y: 0, z: 0, seed: 3, build: 'washing', ax: -2, ay: 5, az: 0, bx: 2, by: 5.2, bz: 0.5 },
+    { x: 0, y: 0, z: 0, seed: 4, build: 'laneBeam', ax: -2, ay: 6, az: 0, bx: 2, by: 6, bz: 0 },
+  ];
+  const { kits, ends, lit } = kit.housesFromSpecs(specs);
+  assert.equal(kits.length, KIT_KEYS.length);
+  assert.equal(ends.length, specs.length);
+  assert.equal(lit.length, specs.length);
+  assertSound(kits);
+  // each house adds to the kit, and where each ends never goes back
+  for (let i = 1; i < ends.length; i++) {
+    assert.ok(
+      ends[i].some((count, k) => count > ends[i - 1][k]),
+      'house ' + i + ' added nothing',
+    );
+    assert.ok(ends[i].every((count, k) => count >= ends[i - 1][k]));
+  }
+  for (const windows of lit) for (const w of windows) assert.equal(w.filter(Number.isFinite).length, 5);
+});
+
+test('a direct house spec gives its wind tower a default height', () => {
+  const kit = createHouseKit({ shapes });
+  const direct = spec('courtyard', {
+    brick: [0.6, 0.45, 0.35],
+    party: [0, 0, 0],
+    up: [1, -2, 3, 2.5, 2.4],
+    wind: [-3, 2, 0],
+  });
+  const { kits } = kit.housesFromSpecs([direct]);
+  assertSound(kits);
+  assert.deepEqual(kits, kit.housesFromSpecs([{ ...direct, windH: 3.6 }]).kits, 'the default is the planner’s 3.6 m base height');
+});
+
+test('a house is the same house built twice, and lean only by its finer parts', () => {
+  const kit = createHouseKit({ shapes });
+  const one = kit.housesFromSpecs([spec('courtyard', { brick: [0.6, 0.45, 0.35], party: [0, 0, 0] })]);
+  const again = kit.housesFromSpecs([spec('courtyard', { brick: [0.6, 0.45, 0.35], party: [0, 0, 0] })]);
+  assert.deepEqual(
+    one.kits.map(p => p.position.length),
+    again.kits.map(p => p.position.length),
+  );
+  assert.deepEqual(one.lit, again.lit);
+  const lean = kit.housesFromSpecs([spec('courtyard', { brick: [0.6, 0.45, 0.35], party: [0, 0, 0] })], [], { lean: true });
+  assert.ok(vertexCount(lean.kits) < vertexCount(one.kits));
+  assert.deepEqual(lean.lit, one.lit);
+});
+
+test("a world's own forms, builds, extras, styles and palette are used", () => {
+  let built = 0;
+  const kit = createHouseKit({
+    shapes,
+    styles: {
+      bare: {
+        material: 'stone',
+        storey: 3,
+        timber: 0,
+        jetty: 0,
+        shutters: 0,
+        shops: 0,
+        balconies: 0,
+        windowW: 1,
+        windowH: 1.5,
+        frame: 0x333333,
+        door: 0x222222,
+        trim: 0x999999,
+        bareRoof: true,
+        litShare: 0,
+      },
+    },
+    palette: {
+      windowLight: [
+        [1, 1, 1],
+        [1, 1, 1],
+        [1, 1, 1],
+      ],
+    },
+    forms: { hut: (k, house, s) => k.wood.box(0, 0, 0, s.w, s.h, s.d, s.col), cottage: 'gable' },
+    builds: { pole: k => k.wood.box(0, 0, 0, 0.2, 4, 0.2, [0.3, 0.2, 0.1]) },
+    extras: { counted: () => built++ },
+  });
+  const { kits } = kit.housesFromSpecs([
+    spec('hut', { extra: 'counted' }),
+    spec('cottage', { style: 'bare' }),
+    { x: 0, y: 0, z: 0, seed: 1, build: 'pole' },
+  ]);
+  assert.equal(built, 1);
+  assert.ok(kits[KIT_KEYS.indexOf('wood')].position.length > 0);
+  assert.deepEqual(kit.palette.windowLight[0], [1, 1, 1]);
+  assert.deepEqual(kit.palette.black, [0, 0, 0]);
+});
+
+test('a kit is cut into cells that hold all its parts', () => {
+  const kit = createHouseKit({ shapes });
+  const B = kit.kitNew();
+  for (const k of KIT_KEYS) B[k].pb = []; // each part's start noted, so the kit can be cut
+  for (let i = 0; i < 4; i++) kit.genHouse(B, spec(i % 2 ? 'flat' : 'gable', { x: i * 30, seed: 20 + i }));
+  const whole = KIT_KEYS.reduce((sum, k) => sum + B[k].count / 3, 0); // a builder counts its position floats
+  const cells = cutKit(B, 16);
+  assert.equal(cells.length, KIT_KEYS.length);
+  const inCells = cells.flat().reduce((sum, c) => sum + c.parts.position.length / 3, 0);
+  assert.equal(inCells, whole);
+});
+
+test("a courtyard house's door stands in one of its front's bays", () => {
+  for (const w of [3, 6.5, 11, 19]) {
+    const bays = baysOf(w);
+    assert.ok(bays >= 1);
+    assert.ok(Math.abs(doorAlong(w, middleDoor(w))) <= w / 2);
+    for (let k = 0; k < bays; k++) assert.ok(Math.abs(doorAlong(w, k)) < w / 2);
+  }
+});
+
+test('a pooled kit with no workers builds its houses on the page, in their places', async () => {
+  const kit = createHouseKit({ shapes });
+  const here = kit.housesFromSpecs([spec('gable')]).kits;
+  const PooledKit = createPooledKit({
+    houseKit: kit,
+    pool: { pooled: () => false, ready() {}, runOrHere: () => assert.fail() },
+    kitMeshes: (parts, parent) => parts.map(p => (parent.add(new Group()), p)),
+  });
+  const pooledKit = new PooledKit();
+  kit.genHouse(pooledKit.kit, spec('gable'));
+  const parts = await pooledKit.parts();
+  assert.deepEqual(
+    parts.map(p => p.position.length),
+    here.map(p => p.position.length),
+  );
+});
+
+test('a house takes every option its builders read, and each one alone makes it another house or notes something more of it', () => {
+  const kit = createHouseKit({ shapes });
+  const col = (r, g, b) => [r, g, b];
+  const town = { x: 0, y: 0, z: 0, w: 7, d: 8, h: 9, rise: 2.6, rot: 0.4, col: col(0.7, 0.62, 0.5), rc: col(0.45, 0.2, 0.15) };
+  const walled = {
+    x: 0,
+    y: 0,
+    z: 0,
+    form: 'courtyard',
+    col: col(0.78, 0.68, 0.52),
+    brick: col(0.5, 0.36, 0.22),
+    rc: col(0.2, 0.42, 0.5),
+    bare: 0.2,
+    screens: 0.5,
+    buttress: 0.5,
+    crenel: false,
+    awning: 0.6,
+    shop: false,
+    doorK: 1,
+    stair: -1,
+    rot: 0.3,
+    party: [0, 0, 0],
+    found: 1.4,
+    n: 2,
+    w: 9,
+    d: 8,
+    h: 6.2,
+  };
+  // [the house, the options that are its own]: the second is the first without them
+  const cases = [
+    [{ ...town, turn: true, chim: true, chimAt: [1.2, 0.8], rise: 3.2, w: 9, d: 6 }, 'turn'],
+    [{ ...town, turn: true, chim: true, chimAt: [1.2, 0.8], rise: 3.2, w: 9, d: 6 }, 'chim'],
+    [{ ...town, turn: true, chim: true, chimAt: [1.2, 0.8], rise: 3.2, w: 9, d: 6 }, 'chimAt'],
+    [{ ...town, arch: true, w: 8, n: 3, shop: true, rise: 2.4 }, 'arch'],
+    [{ ...town, arch: true, w: 8, n: 3, shop: true, rise: 2.4 }, 'shop'],
+    [{ ...town, form: 'body', party: [6, 3, 0], streetLit: true }, 'streetLit'],
+    [{ ...town, form: 'body', party: [6, 3, 0], streetLit: true }, 'party'],
+    [{ ...town, form: 'flat', col2: col(0.8, 0.7, 0.6), h: 6.2 }, 'col2'],
+    [{ ...town, form: 'tower', h: 14, rise: 3.5, found: 1.2 }, 'found'],
+    [{ ...town, h: 11, lean: 0.03, doorCol: 2, lite: true }, 'doorCol'],
+    [{ ...town, h: 11, lean: 0.03, doorCol: 2, lite: true }, 'lite'],
+    [{ ...town, rubble: true, timber: false, n: 2, litP: 0.9 }, 'litP'],
+    [{ ...town, rubble: true, timber: false, n: 2, litP: 0.9 }, 'timber'],
+    [{ ...town, w: 12, d: 6, h: 4.2, stalls: { aisle: 2.4, depth: 2.6, bays: 3 }, extra: 'stalls' }, 'stalls'],
+    [{ ...town, spikes: { face: 0, n: 5, down: 1.2, out: 0.5 }, extra: 'spikes' }, 'spikes'],
+    [{ ...town, occupied: { board: true, mark: true, canopy: true }, extra: 'occupied' }, 'occupied'],
+    [{ ...walled, up: [-1.5, -1.5, 3.2, 3, 2.4], wind: [2.5, 2, 0.2], windH: 3.4 }, 'windH'],
+    [{ ...walled, w: 16, d: 14, court: [7, 6], dome: [3, -4, 1.6, 0.3, 0.75], crenel: true }, 'dome'],
+    [{ ...walled, bare: 0.8, stair: 2, shop: true, loadingBay: true, n: 3, h: 9 }, 'loadingBay'],
+    // a stair of 0.27 m risers must fit its face: a house low enough for one
+    [{ ...walled, bare: 0.8, stair: 2, shop: true, n: 3, h: 5 }, 'stair'],
+    [{ ...walled, party: [4, 6.2, 0], stair: 3, shade: { w: 3, d: 2.4, x: 0.5, z: -1, col: col(0.6, 0.2, 0.15) } }, 'shade'],
+    [{ ...walled, gallery: { x: 0, z: -2, w: 4, h: 2.4, d: 2.6, cap: col(0.5, 0.45, 0.4) } }, 'gallery'],
+    [{ ...walled, watchTower: true, shop: true }, 'watchTower'],
+    [walled, 'buttress'],
+    [walled, 'doorK'],
+  ];
+  // an extra is asked for by name, and reads its own record: without the record the extra is not asked for either
+  const extras = ['stalls', 'spikes', 'occupied'];
+  // two extras of a world's own, each drawing from the record the spec gives it
+  const own = createHouseKit({
+    shapes,
+    extras: {
+      spikes: (k, _house, s) => {
+        for (let i = 0; i < s.spikes.n; i++)
+          k.wood.box(-s.w / 2 + ((i + 0.5) * s.w) / s.spikes.n, s.h, s.d / 2 + s.spikes.out, 0.1, s.spikes.down, 0.1, [0.2, 0.2, 0.2]);
+      },
+      occupied: (k, _house, s) => {
+        if (s.occupied.board) k.wood.box(0, 0, s.d / 2, s.w, 1, 0.05, [0.3, 0.25, 0.2]);
+      },
+    },
+  });
+  const kitOf = option => (extras.includes(option) && option !== 'stalls' ? own : kit);
+  const build = (house, option) => kitOf(option).housesFromSpecs([{ ...house, seed: 11 }]);
+  // every number a house put in the kit, and the windows it noted as lit
+  const numbers = built =>
+    built.kits
+      .flatMap(parts => Object.values(parts).flatMap(value => (ArrayBuffer.isView(value) ? [...value] : [])))
+      .concat(JSON.stringify(built.lit));
+  const differs = (one, other) => {
+    const a = numbers(one),
+      b = numbers(other);
+    return a.length !== b.length || a.some((v, i) => v !== b[i]);
+  };
+  for (const [house, option] of cases) {
+    // an option with no plain default is compared with its "none": -1 is no stair
+    const bare = Object.fromEntries(
+      Object.entries(house).filter(([key]) => key !== option && !(extras.includes(option) && key === 'extra')),
+    );
+    if (option === 'stair') bare.stair = -1;
+    const withIt = build(house, option),
+      without = build(bare, option);
+    for (const [i, parts] of withIt.kits.entries())
+      for (const name of ['position', 'normal', 'color'])
+        assert.ok((parts[name] ?? []).every(Number.isFinite), `${option}: finite ${name} in part ${i} (${KIT_KEYS[i]})`);
+    assert.ok(differs(withIt, without), `${option} alone makes another house`);
+  }
+});
+
+test('the marks a house wears are placed on their own: soot climbing from an opening, a stain, wear along a wall, a tilled strip and a decal', () => {
+  const kit = createHouseKit({ shapes });
+  const K = kit.kitNew();
+  const front = facePut(0, 4, 3);
+  const marks = () => {
+    const parts = K.stain.parts(false);
+    assert.ok(parts.position.every(Number.isFinite) && parts.normal.length === parts.position.length, 'finite marks with a normal each');
+    return parts.position;
+  };
+  const heights = (position, from) => {
+    const ys = [];
+    for (let i = from + 1; i < position.length; i += 3) ys.push(position[i]);
+    return [Math.min(...ys), Math.max(...ys)];
+  };
+  const none = marks().length;
+  kitSoot(K, front, -1, 2.2, 1, 1.4, 0.81);
+  const soot = marks();
+  assert.ok(soot.length > none, 'soot is drawn');
+  const [low, high] = heights(soot, none);
+  assert.ok(Math.abs(low - 2.2) < 1e-6 && Math.abs(high - 3.6) < 1e-6, `it climbs from the opening's head by its height (${low}, ${high})`);
+  kitStain(K, front, 1, 4, 0.8, 1.2, 0.37);
+  assert.ok(marks().length > soot.length, 'a stain is drawn');
+  const stained = marks().length;
+  kitWear(K, 3, 2);
+  assert.ok(marks().length > stained, 'wear runs along a wall');
+  const worn = marks().length;
+  kitTilled(K, 1, 0.05, 2, 6, 1.05);
+  assert.ok(marks().length > worn, 'and a tilled strip lies on the ground');
+  const tilled = marks().length;
+  kitDecal(K.stain, [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], 0.3);
+  const decal = marks().length - tilled;
+  assert.ok(decal > 0 && decal % 9 === 0, 'and a decal is whole triangles on a wall');
+});

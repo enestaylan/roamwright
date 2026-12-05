@@ -1,0 +1,309 @@
+/**
+ * Subterranean chamber and cavern rock geometry: jointed living-rock walls with door openings,
+ * sagging cavern roofs, domed caverns with ceiling shafts and entry gaps, and hexagonal crystal
+ * clusters and cavern mineral columns. Pure geometry assembly into a `GB` builder; worker-safe.
+ * @module
+ */
+
+import * as THREE from 'three';
+import { dim } from '../math/color.js';
+import { mulberry32 } from '../math/random.js';
+import { lerp, TAU } from '../math/scalar.js';
+import { GB } from './builder.js';
+import { defaultRockHash as defaultHash, defaultRockNoise as defaultNoise, sampleRockSheet } from './creased-sheet.js';
+import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes as defaultShapes } from './primitives.js';
+import { jointed } from './strata-rocks.js';
+
+/** Default lime-crusted sandstone sRGB tones for underground chamber rock. */
+export const CAVERN_ROCK_PALETTE = Object.freeze([0x8f7a62, 0x9c876c, 0x84705a, 0xa8937a]);
+
+/** Default translucent mineral crystal sRGB tones for hexagonal prisms and columns. */
+export const CRYSTAL_PALETTE = Object.freeze([0xd8d4e6, 0xc8b8e0, 0xe6dcc0, 0xbcd0d8]);
+
+function sampleStoneTone(x, y, z, k, vnoise, palette, color) {
+  return dim(
+    color(palette[((x * 0.11 + z * 0.13 + y * 0.31) | 0) & (palette.length - 1)]),
+    k * (0.72 + 0.5 * vnoise(x * 0.3 + z * 0.23, y * 0.5, 991)),
+  );
+}
+
+/**
+ * Build a jointed living-rock chamber wall from `a` to `b` (`[x, z]` in metres) between elevations
+ * `y0` and `y1`, facing along `normal` (`[nx, nz]`), leaving rectangular doorway cutouts in `doors`.
+ *
+ * @param {import('./builder.js').GB} builder - Destination geometry builder.
+ * @param {[number, number]} a - Start point `[x, z]` in metres.
+ * @param {[number, number]} b - End point `[x, z]` in metres.
+ * @param {number} y0 - Floor elevation in metres.
+ * @param {number} y1 - Ceiling elevation in metres.
+ * @param {[number, number]} normal - Inward horizontal normal `[nx, nz]`.
+ * @param {Array<[number, number, number]>} [doors=[]] - Cutouts as `[fromFraction, toFraction, doorHeight]`.
+ * @param {object} [options]
+ * @param {(x: number, z: number, salt: number) => number} [options.noise] - Value noise sampler in `[0, 1)`.
+ * @param {readonly number[]} [options.palette=CAVERN_ROCK_PALETTE] - Rock sRGB hex palette.
+ * @param {Function} [options.color] - Linear RGB colour helper (`C`).
+ */
+export function buildRockWall(builder, a, b, y0, y1, normal, doors = [], options = {}) {
+  const vnoise = options.noise ?? defaultNoise();
+  const palette = options.palette ?? CAVERN_ROCK_PALETTE;
+  const color = options.color ?? defaultColor;
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const cuts = [0, ...doors.flatMap(([from, to]) => [from, to]), 1];
+  const part = (u0, u1, low, high) => {
+    if (u1 - u0 < 0.002 || high - low < 0.05) return;
+    const at = (u, v) => {
+      const t = lerp(u0, u1, u);
+      const x = lerp(a[0], b[0], t);
+      const z = lerp(a[1], b[1], t);
+      const y = lerp(low, high, v);
+      const edge = Math.min(1, t * length, (1 - t) * length, (y - y0) * 2 + 0.2);
+      const out =
+        (0.55 * (jointed(vnoise(t * length * 0.22, y * 0.3, 992), 3) - 0.5) + 0.25 * (vnoise(t * length * 0.9, y * 0.9, 993) - 0.5)) * edge;
+      return [x + normal[0] * out, y, z + normal[1] * out];
+    };
+    sampleRockSheet(
+      builder,
+      Math.max(1, Math.round(((u1 - u0) * length) / 1.1)),
+      Math.max(1, Math.round((high - low) / 1.1)),
+      at,
+      (u, v) => {
+        const p = at(u, v);
+        return sampleStoneTone(p[0], p[1], p[2], 0.75 + 0.35 * v, vnoise, palette, color);
+      },
+      normal[0] * (b[1] - a[1]) - normal[1] * (b[0] - a[0]) > 0,
+    );
+  };
+  for (let k = 0; k < cuts.length - 1; k += 2) part(cuts[k], cuts[k + 1], y0, y1);
+  for (const [from, to, height] of doors) part(from, to, y0 + height, y1);
+}
+
+/**
+ * Build a sagging living-rock chamber ceiling over the axis-aligned rectangle `(x0..x1, z0..z1)`
+ * at nominal elevation `y`.
+ *
+ * @param {import('./builder.js').GB} builder - Destination geometry builder.
+ * @param {number} x0 - Minimum X in metres.
+ * @param {number} z0 - Minimum Z in metres.
+ * @param {number} x1 - Maximum X in metres.
+ * @param {number} z1 - Maximum Z in metres.
+ * @param {number} y - Nominal roof height in metres.
+ * @param {number} [sag=0.9] - Maximum downward hang in metres.
+ * @param {object} [options]
+ * @param {(x: number, z: number, salt: number) => number} [options.noise] - Value noise sampler in `[0, 1)`.
+ * @param {readonly number[]} [options.palette=CAVERN_ROCK_PALETTE] - Rock sRGB hex palette.
+ * @param {Function} [options.color] - Linear RGB colour helper (`C`).
+ */
+export function buildRockRoof(builder, x0, z0, x1, z1, y, sag = 0.9, options = {}) {
+  const vnoise = options.noise ?? defaultNoise();
+  const palette = options.palette ?? CAVERN_ROCK_PALETTE;
+  const color = options.color ?? defaultColor;
+  const at = (u, v) => {
+    const x = lerp(x0, x1, u);
+    const z = lerp(z0, z1, v);
+    return [x, y - sag * jointed(vnoise(x * 0.16, z * 0.16, 994), 3) + 0.3 * vnoise(x * 0.6, z * 0.6, 995), z];
+  };
+  sampleRockSheet(builder, Math.max(2, Math.round((x1 - x0) / 1.6)), Math.max(2, Math.round((z1 - z0) / 1.6)), at, (u, v) => {
+    const p = at(u, v);
+    return sampleStoneTone(p[0], p[1], p[2], 0.55, vnoise, palette, color);
+  });
+}
+
+/**
+ * Compute how far a cavern dome's wall stands at its foot along bearing `angle` (radians, from +X
+ * toward +Z), widening outward by 9 m across the entry passage bearing span `gap`.
+ *
+ * @param {number} radius - Nominal cavern radius in metres.
+ * @param {[number, number]} gap - Entry passage bearing range `[minAngle, maxAngle]` in radians.
+ * @param {number} angle - Bearing around the cavern centre in radians.
+ * @param {object} [options]
+ * @param {(x: number, z: number, salt: number) => number} [options.noise] - Value noise sampler in `[0, 1)`.
+ * @returns {number} Radial distance from the cavern centre in metres.
+ */
+export function domeReach(radius, gap, angle, options = {}) {
+  const vnoise = options.noise ?? defaultNoise();
+  return (
+    radius * (1 + 0.1 * (vnoise(Math.cos(angle) * 2 + 3, Math.sin(angle) * 2 + 3, 996) - 0.5)) + (angle > gap[0] && angle < gap[1] ? 9 : 0)
+  );
+}
+
+/**
+ * Build a domed underground cavern centred at `(cx, cz)` over `floor`: curved rock vault descending
+ * from a circular roof opening (`hole` radius) with a vertical shaft rising `through` metres, plus
+ * the enclosing wall recessed across the entry passage bearing span `gap`.
+ *
+ * @param {import('./builder.js').GB} builder - Destination geometry builder.
+ * @param {number} cx - Cavern centre X in metres.
+ * @param {number} cz - Cavern centre Z in metres.
+ * @param {number} floor - Floor elevation in metres.
+ * @param {number} radius - Nominal cavern radius in metres.
+ * @param {number} height - Vault apex height above `floor` in metres.
+ * @param {number} hole - Circular ceiling opening radius in metres.
+ * @param {number} through - Vertical shaft thickness above the apex in metres.
+ * @param {[number, number]} gap - Passage opening bearing range `[minAngle, maxAngle]` in radians.
+ * @param {object} [options]
+ * @param {(x: number, z: number, salt: number) => number} [options.noise] - Value noise sampler in `[0, 1)`.
+ * @param {readonly number[]} [options.palette=CAVERN_ROCK_PALETTE] - Rock sRGB hex palette.
+ * @param {Function} [options.color] - Linear RGB colour helper (`C`).
+ */
+export function buildRockDome(builder, cx, cz, floor, radius, height, hole, through, gap, options = {}) {
+  const vnoise = options.noise ?? defaultNoise();
+  const palette = options.palette ?? CAVERN_ROCK_PALETTE;
+  const color = options.color ?? defaultColor;
+  const columns = 44;
+  const bearing = u => u * TAU;
+  sampleRockSheet(
+    builder,
+    columns,
+    7,
+    (u, v) => {
+      const a = bearing(u);
+      const r = lerp(hole, radius, v) * (1 + 0.1 * (v > 0.05 ? vnoise(Math.cos(a) * 2 + 3, Math.sin(a) * 2 + v * 3, 996) - 0.5 : 0));
+      const y =
+        floor + height - (height * 0.55 * (r / radius) ** 2 + 0.5 * jointed(vnoise(Math.cos(a) * 3, Math.sin(a) * 3 + v * 4, 997), 2) * v);
+      return [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r];
+    },
+    (u, v) =>
+      sampleStoneTone(
+        cx + Math.cos(bearing(u)) * radius * v,
+        floor + height,
+        cz + Math.sin(bearing(u)) * radius * v,
+        0.5 + 0.2 * v,
+        vnoise,
+        palette,
+        color,
+      ),
+    true,
+  );
+  const wallTop = floor + height * 0.45;
+  sampleRockSheet(
+    builder,
+    columns,
+    4,
+    (u, v) => {
+      const a = bearing(u);
+      const r = domeReach(radius, gap, a, { noise: vnoise }) + 0.8 * (1 - v) * vnoise(a * 7, v * 3, 998);
+      return [cx + Math.cos(a) * r, lerp(floor - 0.5, wallTop + 0.3, v), cz + Math.sin(a) * r];
+    },
+    (u, v) =>
+      sampleStoneTone(
+        cx + Math.cos(bearing(u)) * radius,
+        floor + v * 4,
+        cz + Math.sin(bearing(u)) * radius,
+        0.6 + 0.3 * v,
+        vnoise,
+        palette,
+        color,
+      ),
+  );
+  sampleRockSheet(
+    builder,
+    16,
+    2,
+    (u, v) => {
+      const a = bearing(u);
+      const r = hole * (1 + 0.14 * (vnoise(Math.cos(a) * 2, Math.sin(a) * 2, 999) - 0.5));
+      return [cx + Math.cos(a) * r, floor + height + through * v, cz + Math.sin(a) * r];
+    },
+    (u, v) =>
+      sampleStoneTone(
+        cx + Math.cos(bearing(u)) * hole,
+        floor + height + v,
+        cz + Math.sin(bearing(u)) * hole,
+        0.5 + 0.3 * v,
+        vnoise,
+        palette,
+        color,
+      ),
+  );
+}
+
+/**
+ * Append a cluster of leaning hexagonal mineral crystal prisms sprouting from `(x, y, z)` into
+ * `builder`, with the primary crystal reaching `size` metres.
+ *
+ * @param {import('./builder.js').GB} builder - Destination geometry builder.
+ * @param {number} x - Cluster root X in metres.
+ * @param {number} y - Cluster root Y in metres.
+ * @param {number} z - Cluster root Z in metres.
+ * @param {number} size - Tallest prism length in metres.
+ * @param {() => number} [random] - Deterministic PRNG in `[0, 1)`.
+ * @param {number} [lean=0.5] - Maximum outward tilt in radians.
+ * @param {object} [options]
+ * @param {object} [options.shapes] - Unit shapes containing `cyl6` and `cone6`.
+ * @param {readonly number[]} [options.palette=CRYSTAL_PALETTE] - Crystal sRGB hex palette.
+ * @param {Function} [options.color] - Linear RGB colour helper (`C`).
+ * @param {Function} [options.transform] - Transform matrix helper (`TRS`).
+ */
+export function buildCrystalCluster(builder, x, y, z, size, random = mulberry32(1), lean = 0.5, options = {}) {
+  const shapes = options.shapes ?? defaultShapes();
+  const palette = options.palette ?? CRYSTAL_PALETTE;
+  const color = options.color ?? defaultColor;
+  const transform = options.transform ?? defaultTransform;
+  const count = 4 + ((random() * 5) | 0);
+  for (let k = 0; k < count; k++) {
+    const a = random() * TAU;
+    const tilt = k ? lean * (0.3 + random()) : lean * 0.2 * random();
+    const length = size * (k ? 0.35 + random() * 0.6 : 1);
+    const thick = length * (0.1 + random() * 0.07);
+    const tone = dim(color(palette[(random() * palette.length) | 0]), 0.8 + random() * 0.5);
+    const turn = new THREE.Matrix4()
+      .makeRotationY(a)
+      .multiply(new THREE.Matrix4().makeRotationZ(tilt))
+      .setPosition(x, y - 0.1, z);
+    builder.add(shapes.cyl6, tone, turn.clone().multiply(transform(0, 0, 0, thick, length, thick)));
+    builder.add(shapes.cone6, dim(tone, 1.2), turn.clone().multiply(transform(0, length, 0, thick, thick * 1.5, thick)));
+  }
+}
+
+/**
+ * Scatter hexagonal crystal clusters across a circular cavern floor around `(cx, cz)` and erect one
+ * stacked mineral column at `column` (`{ x, z, h }`).
+ *
+ * @param {number} cx - Cavern centre X in metres.
+ * @param {number} cz - Cavern centre Z in metres.
+ * @param {(x: number, z: number) => number} floorAt - Floor height sampler `(x, z) => y` in metres.
+ * @param {number} radius - Cavern radius in metres.
+ * @param {{ x: number, z: number, h: number }} column - Primary crystal column position and height in metres.
+ * @param {() => number} [random] - Deterministic PRNG in `[0, 1)`.
+ * @param {object} [options]
+ * @param {number} [options.clusters=46] - Number of crystal clusters scattered on the cavern floor.
+ * @param {(x: number, y: number, salt: number) => number} [options.hash] - Deterministic 2D hash in `[0, 1)`.
+ * @param {object} [options.shapes] - Unit shapes containing `cyl6` and `cone6`.
+ * @param {readonly number[]} [options.palette=CRYSTAL_PALETTE] - Crystal sRGB hex palette.
+ * @param {Function} [options.color] - Linear RGB colour helper (`C`).
+ * @param {Function} [options.transform] - Transform matrix helper (`TRS`).
+ * @param {typeof GB} [options.Builder=GB] - Geometry builder class.
+ * @returns {GB} Populated crystal geometry builder.
+ */
+export function buildCavernCrystal(cx, cz, floorAt, radius, column, random = mulberry32(1), options = {}) {
+  const clusters = options.clusters ?? 46;
+  const hash2 = options.hash ?? defaultHash();
+  const shapes = options.shapes ?? defaultShapes();
+  const palette = options.palette ?? CRYSTAL_PALETTE;
+  const color = options.color ?? defaultColor;
+  const transform = options.transform ?? defaultTransform;
+  const Builder = options.Builder ?? GB;
+  const builder = new Builder();
+  for (let k = 0; k < clusters; k++) {
+    const a = random() * TAU;
+    const r = radius * (0.35 + 0.62 * Math.sqrt(random()));
+    const x = cx + Math.cos(a) * r;
+    const z = cz + Math.sin(a) * r;
+    buildCrystalCluster(builder, x, floorAt(x, z), z, 0.5 + random() * random() * 3.2, random, 0.5, {
+      shapes,
+      palette,
+      color,
+      transform,
+    });
+  }
+  const foot = floorAt(column.x, column.z);
+  for (let d = 0; d < column.h; d += 0.9) {
+    const girth = 1 + 0.16 * Math.sin(d * 1.3) + 0.2 * hash2(d * 10, 1, 990);
+    builder.add(
+      shapes.cyl6,
+      dim(color(palette[0]), 0.7 + 0.3 * hash2(d * 10, 2, 990)),
+      transform(column.x, foot + d - 0.2, column.z, girth, 1, girth * 0.9, d * 0.4),
+    );
+  }
+  return builder;
+}

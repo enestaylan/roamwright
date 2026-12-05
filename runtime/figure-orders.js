@@ -1,0 +1,59 @@
+/**
+ * People's bodies ordered from a worker pool ahead of need: building one is pure arithmetic (geometry/figure-body.js), the
+ * largest a page would do in a frame when someone first comes into sight. An order is asked for as soon as a person (or a
+ * crowd's look) is likely to be seen and is bound when it has come, a few a frame; the page never waits for one in a frame.
+ * Where workers cannot be had, or an order fails, the page builds the bodies itself.
+ * @module
+ */
+const COST = 0.25, // a body is a quarter of an ordinary job (runtime/pool.js, run): it goes to a worker with little to do, past the long jobs
+  LOOK_COST = 1; // a crowd's look, three bodies welded for the crowds, is four or five times a body's work
+/** The bodies an order may ask for: the far one (lod 1). */
+const FAR_BODY = [1];
+/** The bodies an order may ask for: the near one (lod 0). */
+const NEAR_BODY = [0];
+
+/**
+ * Whether an order is still out: neither come nor failed.
+ * @param {?object} order - An order (orderBodies, orderCrowdLook), or null.
+ * @returns {boolean}
+ */
+const pending = order => !!order && !order.bodies && !order.failed;
+
+/**
+ * Orders of people's bodies from a worker pool. The workers answer `job` with `{ look, seed, lods }` as input by building
+ * those bodies (createFigureBuilder's buildBody for each lod), and `lookJob` with `{ look, seed, kind }` by building a crowd's
+ * look.
+ * @param {{pooled: function(): boolean, ready: function(string): void, run: Function}} pool - A worker pool (runtime/pool.js).
+ * @param {object} [names]
+ * @param {string} [names.job='figure bodies'] - The workers' job that builds a person's bodies.
+ * @param {string} [names.lookJob='crowd look'] - The workers' job that builds a crowd's look.
+ * @returns {{readyBodies: Function, orderBodies: Function, orderCrowdLook: Function}} readyBodies(): has every worker fetch the
+ *   job's script before the first order. orderBodies(look, seed, lods): the order of a person's bodies, those of `lods`
+ *   (FAR_BODY or NEAR_BODY), whose `bodies` are null until they come (in the order of `lods`), whose `failed` is true if they
+ *   never will, and whose `done` is kept either way; or null where workers cannot be had. orderCrowdLook(look, seed, kind):
+ *   the same, of a crowd's look.
+ */
+function createBodyOrders(pool, { job = 'figure bodies', lookJob = 'crowd look' } = {}) {
+  const placeOrder = (name, input, cost) => {
+    if (!pool.pooled()) return null;
+    const order = { bodies: null, failed: false, done: null };
+    order.done = pool.run(name, input, [], null, cost).then(
+      bodies => {
+        order.bodies = bodies;
+      },
+      () => {
+        order.failed = true; // the page builds them (a look the workers could not be sent, or a worker that failed)
+      },
+    );
+    return order;
+  };
+  return {
+    readyBodies() {
+      if (pool.pooled()) pool.ready(job);
+    },
+    orderBodies: (look, seed, lods) => placeOrder(job, { look, seed, lods }, COST),
+    orderCrowdLook: (look, seed, kind) => placeOrder(lookJob, { look, seed, kind }, LOOK_COST),
+  };
+}
+
+export { FAR_BODY, NEAR_BODY, createBodyOrders, pending };

@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { createSurfaceMaterialFactory } from '../rendering/surface-material.js';
+
+function compile(mat) {
+  const shader = {
+    uniforms: {},
+    vertexShader: THREE.ShaderLib.standard.vertexShader,
+    fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+  };
+  mat.onBeforeCompile(shader);
+  return shader;
+}
+
+test('createSurfaceMaterialFactory works with defaults (lampWash off) across wall, roof, tile, leaf, and triplanar variants', () => {
+  const { surfaceMaterial, lightThrough } = createSurfaceMaterialFactory({ shadowedTranslucency: false });
+  const tex = new THREE.DataTexture(new Uint8Array([180, 180, 180, 255]), 1, 1);
+
+  const wall = compile(surfaceMaterial({ kind: 'wall', tex, timber: 1, windowW: 1, windowH: 1.4 }));
+  assert.match(wall.fragmentShader, /float framed =/);
+  assert.match(wall.fragmentShader, /irradiance \+=/);
+  assert.doesNotMatch(wall.fragmentShader, /gasHere\(/, 'lampWash off omits city lamp wash');
+
+  const tile = compile(surfaceMaterial({ kind: 'tile', tex }));
+  assert.match(tile.fragmentShader, /lowLightReflectance/);
+  assert.match(tile.fragmentShader, /relaid/);
+
+  const leaf = compile(surfaceMaterial({ kind: 'leaf', tex }));
+  assert.match(leaf.vertexShader, /windSway\(/);
+  assert.match(leaf.fragmentShader, /discard;/);
+
+  const stone = compile(surfaceMaterial({ kind: 'tri', tex, beds: 4, fine: 1.2, moss: 0.6, tag: true, wash: true }));
+  assert.match(stone.fragmentShader, /float lam =/);
+  assert.match(stone.fragmentShader, /float moss =/);
+  assert.match(stone.fragmentShader, /float worn =/);
+  assert.doesNotMatch(stone.fragmentShader, /cityLight\(/);
+
+  assert.match(lightThrough(0.4, 0.3, 0.45), /uSunLight/);
+  assert.doesNotMatch(lightThrough(0.4, 0.3, 0.45), /sunShadow/);
+});
+
+test('lampWash option enables city lamp map sampling and distinct cache keys', () => {
+  const tex = new THREE.DataTexture(new Uint8Array([180, 180, 180, 255]), 1, 1);
+  const plain = createSurfaceMaterialFactory({ lampWash: false }).surfaceMaterial({ kind: 'tri', tex, tag: true });
+  const lit = createSurfaceMaterialFactory({ lampWash: true }).surfaceMaterial({ kind: 'tri', tex, tag: true });
+  assert.notEqual(plain.customProgramCacheKey(), lit.customProgramCacheKey());
+  const sh = compile(lit);
+  assert.match(sh.fragmentShader, /cityLight\(/);
+  assert.match(sh.fragmentShader, /gasHere\(/);
+  assert.ok('uLampMap' in sh.uniforms);
+});
+
+test('non-skin triplanar variants share one program cache key and switch features via uniforms', () => {
+  const { surfaceMaterial } = createSurfaceMaterialFactory({ lampWash: true, shadowedTranslucency: false });
+  const tex = new THREE.DataTexture(new Uint8Array([180, 180, 180, 255]), 1, 1);
+  const plain = surfaceMaterial({ kind: 'tri', vc: true, tex });
+  const fineNight = surfaceMaterial({ kind: 'tri', vc: true, tex, fine: 1.4, night: true });
+  const mossTagWash = surfaceMaterial({ kind: 'tri', vc: true, tex, moss: 0.6, tag: true, wash: true, beds: 3 });
+
+  assert.equal(plain.customProgramCacheKey(), fineNight.customProgramCacheKey());
+  assert.equal(plain.customProgramCacheKey(), mossTagWash.customProgramCacheKey());
+
+  const shPlain = compile(plain);
+  const shFineNight = compile(fineNight);
+  const shMossTagWash = compile(mossTagWash);
+  assert.equal(shPlain.vertexShader, shMossTagWash.vertexShader);
+  assert.equal(shPlain.fragmentShader, shMossTagWash.fragmentShader);
+
+  assert.deepEqual(shPlain.uniforms.uFloors.value.toArray(), [0, 0, 0, 0]);
+  assert.deepEqual(shFineNight.uniforms.uFloors.value.toArray(), [0, 0, 0, 1]);
+  assert.equal(shFineNight.uniforms.uMore.value.w, 1.4);
+  assert.deepEqual(shMossTagWash.uniforms.uFloors.value.toArray(), [1, 1, 3, 1]);
+  assert.equal(shMossTagWash.uniforms.uMore.value.z, 0.6);
+});
+
+test('wall variants (plain, ruin, lampWall) and roof/tile variants share programs via uniforms', () => {
+  const { surfaceMaterial } = createSurfaceMaterialFactory({ lampWash: true, shadowedTranslucency: false });
+  const tex = new THREE.DataTexture(new Uint8Array([180, 180, 180, 255]), 1, 1);
+
+  const city = surfaceMaterial({ kind: 'wall', tex, windows: 1, gas: 0.085 });
+  const ruin = surfaceMaterial({ kind: 'wall', tex, windows: 0, gas: 0 });
+  const lamp = surfaceMaterial({ kind: 'wall', tex, windows: 0.55, gas: 0.085, lampWall: true });
+  assert.equal(city.customProgramCacheKey(), ruin.customProgramCacheKey());
+  assert.equal(city.customProgramCacheKey(), lamp.customProgramCacheKey());
+  const shCity = compile(city),
+    shRuin = compile(ruin),
+    shLamp = compile(lamp);
+  assert.equal(shCity.fragmentShader, shRuin.fragmentShader);
+  assert.equal(shCity.fragmentShader, shLamp.fragmentShader);
+  assert.equal(shCity.uniforms.uMore.value.z, 0);
+  assert.equal(shLamp.uniforms.uMore.value.z, 1);
+  assert.equal(shRuin.uniforms.uMore.value.x, 0);
+
+  const roof = surfaceMaterial({ kind: 'roof', tex });
+  const tile = surfaceMaterial({ kind: 'tile', tex });
+  assert.equal(roof.customProgramCacheKey(), tile.customProgramCacheKey());
+  const shRoof = compile(roof),
+    shTile = compile(tile);
+  assert.equal(shRoof.fragmentShader, shTile.fragmentShader);
+  assert.equal(shRoof.uniforms.uFloors.value.x, 0);
+  assert.equal(shTile.uniforms.uFloors.value.x, 1);
+});
+
+test('relief strength reaches the surface uniforms and stepped crowd tags drive skin shading', () => {
+  const { surfaceMaterial } = createSurfaceMaterialFactory({ shadowedTranslucency: false });
+  const tex = new THREE.DataTexture(new Uint8Array([180, 180, 180, 255]), 1, 1);
+  const relief = compile(surfaceMaterial({ kind: 'tri', tex, bump: 6.25 }));
+  assert.equal(relief.uniforms.uLook.value.z, 6.25);
+
+  const options = { kind: 'tri', skin: true, folds: [tex, tex] };
+  const hair = compile(surfaceMaterial(options));
+  const crowd = compile(surfaceMaterial({ ...options, tagSteps: 100 }));
+  assert.match(hair.vertexShader, /vSk = aTag;/);
+  assert.match(crowd.vertexShader, /vSk = aTag \/ 100\.0;/);
+  assert.notEqual(
+    surfaceMaterial(options).customProgramCacheKey(),
+    surfaceMaterial({ ...options, tagSteps: 100 }).customProgramCacheKey(),
+    'stepped and unstepped skin cannot share a program',
+  );
+  assert.equal(
+    surfaceMaterial({ ...options, tagSteps: 100 }).customProgramCacheKey(),
+    surfaceMaterial({ ...options, tagSteps: 100.04 }).customProgramCacheKey(),
+    'steps with the same emitted GLSL share a program',
+  );
+});
+
+test('every material option that changes the emitted shaders changes the program cache key', () => {
+  const { surfaceMaterial } = createSurfaceMaterialFactory({ lampWash: true, shadowedTranslucency: false });
+  const tex = new THREE.DataTexture(new Uint8Array([180, 180, 180, 255]), 1, 1);
+  const variant = options => {
+    const material = surfaceMaterial({ tex, folds: [tex, tex], ...options });
+    const shader = compile(material);
+    return { key: material.customProgramCacheKey(), text: shader.vertexShader + shader.fragmentShader };
+  };
+  const bases = [{ kind: 'wall' }, { kind: 'roof' }, { kind: 'tile' }, { kind: 'leaf' }, { kind: 'tri' }, { kind: 'tri', skin: true }];
+  const options = {
+    tag: true,
+    night: true,
+    lamp: true,
+    lampWall: true,
+    wash: true,
+    moss: 0.6,
+    fine: 1.2,
+    beds: 3,
+    flat: true,
+    skin: true,
+    tagSteps: 100,
+  };
+  const missing = [];
+  for (const base of bases) {
+    const plain = variant(base);
+    for (const [name, value] of Object.entries(options)) {
+      const changed = variant({ ...base, [name]: value });
+      if (plain.text !== changed.text && plain.key === changed.key) missing.push(`${base.kind}${base.skin ? ' skin' : ''}: ${name}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});

@@ -1,0 +1,236 @@
+/**
+ * Roamwright's public geometry builders and kits, grouped by subsystem. Re-exported whole from `roamwright`.
+ * @module
+ */
+
+// ── Context, math & core geometry ────────────────────────────────────────
+export { GB as GeometryBuilder, flatNormals, geometryOf, padParts } from './builder.js';
+export { quadIndices, quadParts } from './quad-parts.js';
+export { cardOnly } from './card-only.js';
+export { stillMesh } from './still-mesh.js';
+export { buildLooseGarment } from './loose-garment.js';
+export { buildHandProp } from './hand-props.js';
+export { looseHeldGear } from './figure-gear.js';
+export { createUnitShapes, createFigureUnitShapes } from './primitives.js';
+
+// ── Terrain & land baking ────────────────────────────────────────────────
+export { buildChunkArrays, buildFineChunkArrays } from './terrain-chunk-arrays.js';
+export { createLand } from './land.js';
+export { createLandSheet } from './land-sheet.js';
+export { createLandWaters } from './land-waters.js';
+export { createEarthworks } from './land-earthworks.js';
+export { createDitchedGround } from './land-ditches.js';
+export { createMoundFaces } from './land-mound-faces.js';
+export { createTownGround } from './land-town-ground.js';
+export { createDryBasin } from './land-dry-basin.js';
+export { landEdgeGrid } from './land-edge.js';
+export { rockSheet, sampleRockSheet } from './creased-sheet.js';
+export { OUTCROP_DUST, OUTCROP_SANDSTONE, buildOutcrop, buildTalusApron, outcropReach } from './rock-sheets.js';
+export {
+  CAVERN_ROCK_PALETTE,
+  CRYSTAL_PALETTE,
+  buildCavernCrystal,
+  buildCrystalCluster,
+  buildRockDome,
+  buildRockRoof,
+  buildRockWall,
+  domeReach,
+} from './cavern-rock.js';
+export { BEDDED_BUTTE_DEFAULTS, ESCARPMENT_CLIFF_DEFAULTS, createBeddedButte, createEscarpmentCliff } from './cliff-sheets.js';
+export { QUARRY_FACE_DEFAULTS, buildQuarryFace, defaultQuarryNoise } from './quarry-face.js';
+export { buildQuarryBenches } from './quarry-pit.js';
+export { buildQuarryDrift, createQuarryDriftRoof } from './quarry-drift.js';
+export { createQuarryOre } from './quarry-ore.js';
+export { MINE_PROPS_DEFAULTS, createMineProps } from './prop-mine.js';
+export {
+  ICE_CLIFF_DEFAULTS,
+  buildIceCliffSheet,
+  buildIceHollow,
+  computeGridNormals,
+  createIceCliffField,
+  emitGridCell,
+  iceFacet,
+} from './ice-cliff.js';
+export {
+  buildBurstIceBlocks,
+  buildFallenIceBlocks,
+  buildFrozenFigure,
+  buildFrozenFigures,
+  buildIceBlock,
+  buildPuddleIce,
+} from './ice-shards.js';
+export { ROOT_TIP_SHARE, buildRootTube, growRootBranch, rootRadius } from './plant-roots.js';
+export { planTalusStones } from './strata-talus.js';
+export {
+  OUTCROP_SEEDS,
+  OUTCROP_SHAPE,
+  SCREE_STONE_FORMS,
+  WORN_STONE_FOOT,
+  WORN_STONE_FORMS,
+  beddedOutcrop,
+  cragRock,
+  createCragLibrary,
+  createRockShapes,
+  fallenStone,
+  flatQuad,
+  jointed,
+  wornStone,
+} from './strata-rocks.js';
+export { MESA_CLIFF, buildMesaCliff } from './strata-mesa.js';
+export { HILL_RUIN, buildHillRuin } from './ruins-hill.js';
+export { buildStandingStones } from './standing-stones.js';
+export { MOUND_RUINS, buildMoundRuins, buildMoundSherds, buildMoundWalls, createMoundRuins } from './ruins-mound.js';
+export { RUBBLE_HEAP, RUBBLE_SCATTER, buildRubbleHeap, createRubbleStone, scatterRubble } from './ruins-rubble.js';
+export { RUIN_WALL, buildRuinWall, coursedWall, tumbleBlock } from './ruins-walls.js';
+export {
+  ASHLAR_COURSE,
+  COLUMN_DRUM,
+  MASONRY_METAL,
+  buildAshlarWall,
+  buildColumnDrum,
+  buildFlagstones,
+  buildLampStandGeometry,
+  buildWallLanternGeometry,
+} from './ruins-masonry.js';
+export { DEFAULT_SCORCH_PALETTE, addEmberSkin, buildBreachFan, buildRubbleMound } from './ruins-breach.js';
+export { CRATER_PALETTE, buildCraterBowl, buildFallenBoulder, craterDip } from './ruins-crater.js';
+export {
+  GROUND_PATCH_DEFAULTS,
+  GROUND_PATCH_KINDS,
+  buildDrapePebbleGeometry,
+  createGroundPatchData,
+  drapeGroundPatch,
+  scatterPatchBits,
+} from './ground-drape.js';
+export { createShapeBatches, placeInstances, splitInstanceVariants } from './instances.js';
+export { planStreamBanks } from './stream-banks.js';
+export { SPRING_COLOURS, SPRING_HEAD, planSpringRocks, planSprings, springFrame, springWetGround } from './stream-springs.js';
+export { planShoreReeds } from './shore-reeds.js';
+export { roadRibbon } from './road-ribbon.js';
+export { bridgeSpanPath, bridgeSpanPaths, planBridgeFrame, planRoadBridges } from './road-bridges.js';
+export {
+  ARCH_BRIDGE_DEFAULTS,
+  SEGMENTAL_BRIDGE_DEFAULTS,
+  buildArchBridge,
+  buildSegmentalBridge,
+  buildStoneBridge,
+} from './bridge-masonry.js';
+export {
+  AVENUE_CEDAR,
+  PAVED_ROAD,
+  avenueBoleRadius,
+  buildAvenueCedar,
+  buildFarRoadPaving,
+  buildRoadArch,
+  buildRoadMilestones,
+  buildRoadPaving,
+  planRoadAvenue,
+  roadLine,
+} from './paved-road.js';
+export { createFieldSurvey, FIELD_SURVEY, FIELD_USE } from './field-survey.js';
+export { FIELD_BITS, NO_PATH_DISTANCE, createFieldCoverCache, packFieldBits, packSparsePlain } from './field-map.js';
+export {
+  DEFAULT_DRIFT_SCALE,
+  DEFAULT_FLOWER_DRIFTS,
+  DEFAULT_FLOWER_LOOKS,
+  FLOWER_KINDS,
+  TUFT_SHAPE,
+  createFlowerDrift,
+  tuftGeometry,
+} from './plant-tuft.js';
+export { LAND_TRAILS, LAND_TRAIL_MARKS, boundsOverlap, createLandTrails, rasterizeTrailMarks } from './land-trails.js';
+export { createIrrigatedFields, IRRIGATED_FIELDS } from './irrigated-fields.js';
+export { createWorkedField } from './worked-field.js';
+export { DEFAULT_CROP_STANDS, FARM_CROPS, createCropPlacer } from './farm-crops.js';
+export { DRYSTONE_WALL, FIELD_STONE, drystoneStone, planDrystoneWall } from './drystone-wall.js';
+export { DEFAULT_FENCE_STYLE, addFenceRing, buildFenceRing } from './timber-fence.js';
+export { TREE_GROVE, planScatterInstances, planTreeGrove } from './scatter-instances.js';
+export { FARM_BOUNDARIES, planFieldBoundaries } from './farm-boundaries.js';
+export { DEFAULT_FARM_HERDS, FARM_LIFE, herdPlaces, parcelPlaces, planFarmLife, ploughSite } from './farm-life.js';
+export { STOOK, createStook } from './prop-stook.js';
+export { buildCornerCobweb } from './corner-cobweb.js';
+export { PLOUGH, buildPlough, ploughGear } from './prop-plough.js';
+export { buildTimberScaffold } from './prop-scaffold.js';
+export { FARM_BARN_DOORS, FARM_HAYSTACK, FARM_STONE_PILE, buildBarnDoors, buildHaystacks, buildStonePile } from './farm-props.js';
+
+// ── Settlements, houses, fortifications & interiors ──────────────────────
+export { createHouseKit } from './house-kit.js';
+export { createPooledKit } from './house-kit-pool.js';
+export { layVillage } from './village-layout.js';
+export { TOWN_CELL, districtAt, layTown, rectFree, stampArea, stampDisc, stampLine, stampRect, townPlan } from './town-plan.js';
+export { townLots } from './town-lots.js';
+export { paintTown } from './town-ground.js';
+export { createTownHouses } from './town-houses.js';
+export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';
+export { createTownLights, distantTownLights } from './town-lights.js';
+export { createCourtyardInn } from './town-courtyard-inn.js';
+export { alongRim, createTownGarden } from './town-garden.js';
+export { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from './plant-garden.js';
+export { DATE_PALM, palmParts } from './plant-palm.js';
+export { createWallRuns } from './wall-runs.js';
+export { addBattlement, addMerlonRow, addPortcullis, addRadialMerlons, addRampDeck, addRoundTower, wallGateFrames } from './fort-parts.js';
+export { createGreatWalls, greatGateMouth } from './fort-great-walls.js';
+export { createCityFortification } from './fort-city-walls.js';
+export { buildPortalGateway, portalGatewayLights } from './fort-portal.js';
+export {
+  addCrenelRun,
+  addDressedSlit,
+  buildArchedKeepDoor,
+  buildFlaggedWallWalk,
+  buildFlaredRoundTower,
+  buildKeepCitadel,
+  buildKeepTowers,
+} from './fort-keep.js';
+export { buildRingCurtain, buildRingFortification, buildRingGate, buildRingTower } from './fort-ring-wall.js';
+export { buildPolylineWall, buildWallCulverts } from './fort-polyline.js';
+export { buildGateApron, buildGateCauseway } from './fort-gate-approach.js';
+export { createSeawall } from './fort-seawall.js';
+export { TERRACE_DEFAULTS, createTerraceFrame, planTerrace, wallAt } from './fort-terrace-plan.js';
+export { createTerraceWall } from './fort-terrace-wall.js';
+export { createTerraceGates } from './fort-terrace-gates.js';
+export { createRoomKit } from './room-kit.js';
+export { HALL_OLD_STONE_TONE, HALL_STONE_TONE, HALL_WALL_THICKNESS, createStoneHalls } from './room-halls.js';
+
+// ── Vessels ──────────────────────────────────────────────────────────────
+export { CRANE_EDGE, HARBOUR_WATERFRONT, craneX, createHarbourKit, quayDeck } from './harbour-kit.js';
+export { createShipKit } from './ship-kit.js';
+export { SHIP_PRESETS } from './ship-presets.js';
+
+// ── Figures, animals & fliers ────────────────────────────────────────────
+export { createFigureBuilder } from './figure-body.js';
+export { boneHelm } from './figure-headwear.js';
+export { catBodies, catRig } from './animal-cat-body.js';
+export { FLY_LOOK, flyShape } from './flier-shapes.js';
+export { addSegmentedTail } from './segmented-tail.js';
+export { membrane } from './membrane.js';
+export {
+  ANT_LOOK,
+  BEETLE_LOOK,
+  RAT_LOOK,
+  SNAKE_LOOK,
+  SPIDER_LOOK,
+  antGeometry,
+  beetleGeometry,
+  ratGeometry,
+  snakeGeometry,
+  spiderGeometry,
+} from './crawl-shapes.js';
+export { GIANT_SPIDER_GAIT, GIANT_SPIDER_LOOK, giantSpiderMoment, giantSpiderMoments } from './crawler-giant-spider.js';
+export { DRAGON, dragonMeasures, dragonWeight } from './dragon-form.js';
+export { dragonParts } from './dragon-body.js';
+export { dragonWingParts } from './dragon-wing.js';
+
+// ── Crowds ───────────────────────────────────────────────────────────────
+export { buildCrowdLook, createCrowdLookBuilder } from './crowd-look.js';
+export { farCrowdFigure } from './crowd-far.js';
+
+// ── Effects, audio, pacing & runtime ─────────────────────────────────────
+export { STORM_WALL_DEFAULTS, stormWallArrays } from './storm-wall.js';
+export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
+export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';
+export { CAMP_DEFAULTS, buildTentLines, buildWagonLine } from './camp-layout.js';
+
+// ── Scene playback, melee, projectiles, beams, props & markers ───────────
+export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
+export { buildTimberBay } from './timber-bay.js';
+export { buildTimberDeck } from './timber-deck.js';

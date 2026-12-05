@@ -1,0 +1,149 @@
+/**
+ * A blade drawn out of its sheath along its length, and put back the same way, as the acts draw and sheathe do it
+ * (figure-acts.js, an act's `slide`). Drawing, the hand reaches to the hilt where it hangs and takes it, then pulls it out
+ * along the scabbard's line, the blade running back through the mouth while any of it is inside; once the point is out it
+ * turns into the hand's own line as the arm goes on to the guard. Sheathing, the hand brings the point to the mouth along that
+ * line, and pushes the blade home. A weapon slung on the back has no scabbard: the hand reaches over the shoulder, as near as
+ * a hand gets, and the weapon comes up off the back into it and turns into its line. Each hand that draws keeps where its
+ * weapon lies put away (geometry/figure-gear.js, the body's `sheaths`); the arm reaches (arm-reach.js), and the blade is
+ * turned and moved on the bone of what the hand holds, about the middle of its grip. All of it follows the act's own clock; a
+ * blade put away or taken out without such an act is there at once (figure-arms.js).
+ * @module
+ */
+import * as THREE from 'three';
+import { sstep } from '../math/scalar.js';
+import { ITEM_L, ITEM_R, STOWED } from './figure-bones.js';
+const _sheath = new THREE.Matrix4(), // scratch
+  _held = new THREE.Matrix4(),
+  _inv = new THREE.Matrix4(),
+  _o = new THREE.Vector3(),
+  _mouth = new THREE.Vector3(),
+  _target = new THREE.Vector3(),
+  _blade = new THREE.Vector3(),
+  _way = new THREE.Vector3(),
+  _at = new THREE.Vector3(),
+  _p = new THREE.Vector3(),
+  _s = new THREE.Vector3(),
+  _q = new THREE.Quaternion(),
+  _pq = new THREE.Quaternion(),
+  _turn = new THREE.Quaternion(),
+  ONE = new THREE.Vector3(1, 1, 1),
+  NONE = new THREE.Quaternion();
+
+// The record of actor a's blades coming out and going back, made the first time it draws or sheathes by an act: for each hand that
+// draws, its arm's bones, the bone of what it holds and where that rests, the frame of the weapon put away in the stowed bone's own
+// space, and the middle of the hand's grip in the held bone's own space. Null for a figure with nothing worn to draw this way.
+function slideOf(a) {
+  if (a.slide !== undefined) return a.slide;
+  const worn = a.sheaths,
+    inverse = a.hi && a.hi.skeleton && a.hi.skeleton.boneInverses;
+  if (!worn || !inverse || !a.sheath) return (a.slide = null);
+  const hands = [];
+  for (let h = 0; h < 2; h++) {
+    const put = worn.hands[h];
+    if (!put || (h && !a.itemL)) continue;
+    const item = h ? a.itemL : a.itemR;
+    hands.push({
+      side: h ? -1 : 1,
+      arm: h ? a.armL : a.armR,
+      fore: h ? a.foreL : a.foreR,
+      hand: h ? a.handL : a.handR,
+      item,
+      rest: item.position.clone(),
+      frame: new THREE.Matrix4().fromArray(put.frame).premultiply(inverse[STOWED]),
+      grip: new THREE.Vector3(...put.grip).applyMatrix4(inverse[h ? ITEM_L : ITEM_R]),
+    });
+  }
+  return (a.slide = { kind: worn.kind, mouth: worn.mouth, tip: worn.tip, hands, on: false });
+}
+/**
+ * Whether actor a is drawing or sheathing by an act just now, which then shapes its arms and blade each frame (slideBlade).
+ * @param {object} a - The actor (its `act`, `sheaths`, `sheath`, `hi`, arms and items; `slide` is kept on it).
+ */
+function followAct(a) {
+  const run = a.act,
+    s = run && run.A.slide ? slideOf(a) : null;
+  if (s) s.on = true;
+  else endSlide(a);
+}
+/**
+ * The blade is wholly in the hand, or put away: the bones of what the hands hold are back as they rest.
+ * @param {object} a - The actor.
+ */
+function endSlide(a) {
+  const s = a.slide;
+  if (!s || !s.on) return;
+  s.on = false;
+  for (let i = 0; i < s.hands.length; i++) {
+    const hand = s.hands[i];
+    hand.item.position.copy(hand.rest);
+    hand.item.quaternion.identity();
+  }
+}
+
+/**
+ * Blades drawn and sheathed by the arms of a world's people.
+ * @param {object} options
+ * @param {function(...*): void} options.reachArm - The figure's arm solver (arm-reach.js createArmReach).
+ * @returns {{followAct: Function, endSlide: Function, slideBlade: function(object): void}} slideBlade(a): a frame of actor a's
+ *   drawing or sheathing, once its whole figure is posed and placed.
+ */
+function createBladeSlide({ reachArm }) {
+  // A frame of actor a's drawing or sheathing, once its whole figure is posed and placed (figure-pose.js). The act's
+  // `slide` says which it is (`out`: 1 drawing, -1 sheathing) and when, as shares of its time (`at`: [from, grip, out, free]): the
+  // arm reaches from `from`; at `grip` the hand is on the hilt where it hangs (drawing), or the point is at the scabbard's mouth
+  // (sheathing); by `out` the blade is out of its scabbard (or home); by `free` the arm is the act's own again, and a drawn blade
+  // lies in the hand's line.
+  function slideBlade(a) {
+    const s = a.slide,
+      run = a.act;
+    if (!s || !s.on || !run || !run.A.slide) return;
+    const [from, grip, out, free] = run.A.slide.at,
+      drawing = run.A.slide.out > 0,
+      u = Math.max(0, run.t / run.A.seconds),
+      reach = u < out ? sstep(from, grip, u) : 1 - sstep(out, free, u), // how far the arm reaches rather than keeps the act's pose
+      passed = drawing ? sstep(grip, out, u) : 1 - sstep(grip, out, u), // how far the blade is out of its scabbard
+      back = s.kind === 'back',
+      along = back ? 0 : s.tip * passed, // how far up the scabbard's line the hilt is
+      follow = back ? passed : 1, // how far the blade is the hand's rather than where it lies on the back, which no hand quite reaches
+      lie = drawing ? 1 - sstep(out, free, u) : sstep(from, grip, u), // how far the blade lies along the sheath, not the hand
+      stowed = a.sheath;
+    stowed.parent.updateWorldMatrix(true, false);
+    for (let i = 0; i < s.hands.length; i++) {
+      const hand = s.hands[i],
+        item = hand.item;
+      // the weapon's frame where it is worn, in the world (the stowed bone is hidden by its size, which is left out)
+      _sheath.compose(stowed.position, stowed.quaternion, ONE).premultiply(stowed.parent.matrixWorld).multiply(hand.frame);
+      _mouth.set(0, 0, s.mouth).applyMatrix4(_sheath);
+      // the hand reaches to the hilt, up the scabbard's line as far as the blade is out
+      _target.set(0, 0, -along).applyMatrix4(_sheath);
+      item.position.copy(hand.rest);
+      item.quaternion.identity();
+      reachArm(hand.arm, hand.fore, hand.hand, hand.rest, hand.grip, _target, hand.side, reach);
+      // the hand's own line for the blade, and the middle of its grip (as the held bone rests, at its shown size)
+      hand.hand.updateWorldMatrix(true, false);
+      _held.compose(hand.rest, NONE, _s.setScalar(1 / hand.hand.scale.x)).premultiply(hand.hand.matrixWorld);
+      _o.copy(hand.grip).applyMatrix4(_held);
+      _blade.setFromMatrixColumn(_held, 2).normalize();
+      // the sheath's line: from the hilt back through the mouth while the blade is in its scabbard, or the back's
+      if (!back && passed < 1) _way.subVectors(_mouth, _o).normalize();
+      else _way.setFromMatrixColumn(_sheath, 2).normalize();
+      // turned about the middle of the grip from the hand's line to the sheath's, as far as it lies along it, and moved from the
+      // hand to where it lies as far as it is not yet the hand's
+      const k = sstep(0, 1, lie);
+      if (k > 0 || follow < 1) {
+        _turn.slerpQuaternions(NONE, _q.setFromUnitVectors(_blade, _way), k);
+        hand.hand.matrixWorld.decompose(_p, _pq, _s);
+        _at.setFromMatrixPosition(_held).sub(_o).applyQuaternion(_turn).add(_o);
+        _at.addScaledVector(_target.sub(_o), 1 - follow);
+        _inv.copy(hand.hand.matrixWorld).invert();
+        item.position.copy(_at.applyMatrix4(_inv));
+        item.quaternion.copy(_q.copy(_pq).invert().multiply(_turn).multiply(_pq));
+      }
+    }
+  }
+
+  return { endSlide, followAct, slideBlade };
+}
+
+export { createBladeSlide, endSlide, followAct };

@@ -1,0 +1,8 @@
+/node_modules/
+/build/
+/.venv/
+/.ruff_cache/
+/.prettier-cache/
+package-lock.json
+uv.lock
+AGENTS.md

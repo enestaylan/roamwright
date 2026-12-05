@@ -1,0 +1,207 @@
+// The house kit: buildings assembled from real parts (window frames and glass, sills, shutters, doors and steps, jettied
+// storeys, timber framing, eaved roofs, dormers, chimneys; and the flat-roofed courtyard house of a hot land) from plain
+// specs, into one geometry builder per material. A world makes one with its unit shapes, its styles and palette, and the
+// forms, builds and extras of its own it adds. Worker-safe: a worker that builds houses makes the same kit as the page.
+import { mulberry32, pickR } from '../math/random.js';
+import { C } from './primitives.js';
+import { quadParts } from './quad-parts.js';
+import { facePut, KIT_KEYS, kitCounts, createKitFrame } from './house-kit-frame.js';
+import { COURTYARD_PALETTE, HOUSE_PALETTE, KIT_LUMP } from './house-kit-palette.js';
+import { createHouseKitOpenings, litAt } from './house-kit-openings.js';
+import { createHouseKitRoofs } from './house-kit-roofs.js';
+import { createHouseKitBody } from './house-kit-body.js';
+import { createHouseKitForms } from './house-kit-forms.js';
+import { createHouseKitExtras } from './house-kit-extras.js';
+import { createCourtyardParts } from './house-kit-courtyard-parts.js';
+import { createCourtyardRoof } from './house-kit-courtyard-roof.js';
+import { createCourtyardHouse } from './house-kit-courtyard.js';
+
+const plainHash = (x, z, salt) => {
+  const s = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+/** A house kit's default style: what a spec whose `style` the kit does not know is built as. */
+export const PLAIN_HOUSE_STYLE = Object.freeze({
+  material: 'wall',
+  storey: 3.0,
+  timber: 0.55,
+  jetty: 0.6,
+  shutters: 0.65,
+  shops: 0.45,
+  balconies: 0.1,
+  windowW: 0.9,
+  windowH: 1.35,
+  frame: 0x45311f,
+  door: 0x2f2016,
+  trim: 0xa89c86,
+});
+
+/**
+ * Makes a house kit.
+ *
+ * A house's spec: `{ x, y, z, w, d, h, rot, style, form, col, rc, seed, rise, turn, chim, streetLit, ruin, lean, n, ... }` (metres,
+ * radians, linear colours `col` for its walls and `rc` its roof, `seed` its random stream). `form` names a form: `gable`
+ * (the default), `hip`, `body`, `flat`, `round`, `tower`, `dome`, `courtyard`, or one of `forms`; a spec whose `ruin` is
+ * under 1 is built as a ruin. `build` names one of `builds` (built in place of a house: street clutter), and `extra` one of
+ * `extras` (built after it), or either is a function of the caller's own (which only the page can call, not a worker).
+ *
+ * A style (`styles[spec.style]`, {@link PLAIN_HOUSE_STYLE} where none): `material` ('stone', 'wood', or 'wall' for render
+ * over brick), `storey` (metres), `timber` (the share of houses framed), `jetty` (the share jettied), `shutters`, `shops` and
+ * `balconies` (the shares with them), `windowW` and `windowH` (metres), `frame`, `door`, `trim` (sRGB hex); and optionally `timberColour`, `plinthColour`, `chimneyColour`
+ * (sRGB hex, in place of the palette's), `litShare` (the share of its windows lit at night, 0.32 if not given), `bareRoof`
+ * (a flat roof with nothing on it), `yardClutter` (logs and a barrel by a gabled house) and `rich` (a courtyard house's
+ * richer door).
+ *
+ * @param {object} o
+ * @param {object} o.shapes - The unit shapes (`createUnitShapes`).
+ * @param {(x: number, z: number, salt: number) => number} [o.hash] - A hash in [0, 1) of whole numbers: picks a house's
+ * timber by where it stands.
+ * @param {Object<string, object>} [o.styles] - The styles by name.
+ * @param {object} [o.palette] - The house palette's keys to change (`HOUSE_PALETTE`).
+ * @param {object} [o.courtyard] - The courtyard palette's keys to change (`COURTYARD_PALETTE`).
+ * @param {Object<string, Function|string>} [o.forms] - Forms of the world's own, by name, each (kit, house, spec,
+ * bodyOptions); a string names another form (an alias).
+ * @param {Object<string, Function>} [o.builds] - Builds of the world's own, by name, each (kit, random, spec).
+ * @param {Object<string, Function>} [o.extras] - Extras of the world's own, by name, each (kit, house, spec).
+ * @returns {object} The kit's frame (`kitFrame`, `kitPush`, `kitPop`, `kitNew`, `kitAt`, `facePut`, `KIT_KEYS`, `kitCounts`);
+ * `genHouse(kit, spec)`, builds one house into a kit; `housesFromSpecs(specs, frames, build)`, builds many into a fresh kit as
+ * a worker would; `tagKit(kit, spec)`; its lit windows (`takeLitWindows`, `litWindowCount`, `addLitWindows`, `litAt`); and
+ * every part, to build with outside a house (`kitWindow`, `kitDoor`, `kitBarrel`, `kitShop`, `kitGable`, `kitChimney`,
+ * `kitFinial`, `kitBody`, `propWashing`, the courtyard parts, `forms`, `builds`, `extras`, `palette`, `courtyard`).
+ */
+export function createHouseKit({
+  shapes: U,
+  hash = plainHash,
+  styles = {},
+  palette: ownPalette,
+  courtyard: ownCourtyard,
+  forms: ownForms,
+  builds: ownBuilds,
+  extras: ownExtras,
+} = {}) {
+  if (!U) throw new Error('createHouseKit: shapes (createUnitShapes) are required');
+  const palette = Object.freeze({ ...HOUSE_PALETTE, ...ownPalette }),
+    courtyard = Object.freeze({ ...COURTYARD_PALETTE, ...ownCourtyard }),
+    lump = KIT_LUMP,
+    TIMBERS = palette.timbers,
+    SHUT = palette.shutters;
+  const frame = createKitFrame(),
+    { kitFrame, kitPush, kitPop, kitNew } = frame;
+  const openings = createHouseKitOpenings({ U, kitFrame, palette, lump }),
+    roofs = createHouseKitRoofs({ U, kitPush, kitPop, palette, kitWindow: openings.kitWindow }),
+    { kitBody } = createHouseKitBody({ U, palette, openings }),
+    builtIn = createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody }),
+    more = createHouseKitExtras({ U, kitPush, kitPop, palette, lump, kitBarrel: openings.kitBarrel }),
+    parts = createCourtyardParts({ U, palette }),
+    roof = createCourtyardRoof({ U, kitPush, kitPop, palette, parts }),
+    { kitCourtyardHouse } = createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, parts, roof });
+  const forms = Object.assign(Object.create(null), builtIn, { courtyard: kitCourtyardHouse }, ownForms),
+    builds = Object.assign(Object.create(null), more.builds, ownBuilds),
+    extras = Object.assign(Object.create(null), more.extras, ownExtras);
+  const formOf = name => {
+    let f = forms[name];
+    for (let hops = 0; typeof f === 'string' && hops < 8; hops++) f = forms[f];
+    return typeof f === 'function' ? f : forms.gable;
+  };
+
+  // Tags what the kit's builders take from here on with the house's height (the shaders' lit windows and street light): left
+  // so after the house, for what its builder adds round it.
+  function tagKit(kit, s) {
+    const tag = s.streetLit ? s.y : s.y - 1000;
+    for (const k of KIT_KEYS) kit[k].tv = tag;
+  }
+  // One building from its spec. A kit that hands houses to workers (`kit.toPool`) may take the house to be built there instead.
+  function genHouse(kit, s) {
+    if (kit.toPool?.(s)) return;
+    const rand = mulberry32(s.seed),
+      st = styles[s.style] ?? PLAIN_HOUSE_STYLE;
+    tagKit(kit, s);
+    if (s.build) {
+      kitPush(s.x, s.y, s.z, s.rot || 0);
+      (builds[s.build] ?? s.build)(kit, rand, s);
+      kitPop();
+      return;
+    } // street furniture and roof clutter that is only worth building near the viewer
+    kitPush(s.x, s.y, s.z, s.rot, s.lean || 0);
+    const house = {
+      R: rand, // the house's own random stream; other builders pass their own as R
+      st,
+      col: s.col,
+      rc: s.rc,
+      tim: C(st.timberColour ?? TIMBERS[Math.floor(hash(Math.round(s.x), Math.round(s.z), 17) * TIMBERS.length)], 0.2, rand),
+      frame: C(st.frame, 0.14, rand),
+      trim: C(st.trim, 0.08, rand),
+      plinth: C(st.plinthColour ?? 0x6f6a60, 0.1, rand),
+      chim: C(st.chimneyColour ?? 0x7a6f62, 0.12, rand),
+      shut: C(pickR(rand, SHUT), 0.12, rand),
+      hasShut: rand() < st.shutters,
+      litP: s.litP ?? st.litShare ?? 0.32,
+      rubble: !!s.rubble, // its walls of rubble stone, unplastered
+    };
+    const bodyOpts = {
+      n: s.n,
+      center: s.center,
+      noBal: s.noBal,
+      party: s.party,
+      shop: s.shop,
+      arch: s.arch,
+      found: s.found,
+      lite: s.lite,
+      doorCol: s.doorCol,
+      timber: s.timber,
+    };
+    (s.ruin < 1 ? forms.ruin : formOf(s.form))(kit, house, s, bodyOpts);
+    if (s.extra) (extras[s.extra] ?? s.extra)(kit, house, s);
+    kitPop();
+  }
+  // Houses from plain specs, as a worker builds them, or the page when there is none: each kit's arrays, where each house
+  // ends in them, and the lit windows each puts on the street. `frames`: for each house, the kit's frame it was placed in
+  // (kitFrame's numbers), where its builder had moved it; none, where it had not. `build`: lean, built for the middle
+  // distance, and kinds, the kinds of the kit wanted (kitNew: the others come back empty); padded, four bytes to a normal
+  // and a colour (GB.parts); quadFaces, compact four-vertex faces with ends still measured in the original triangle list.
+  function housesFromSpecs(specs, frames = [], build = {}) {
+    const B = kitNew(build.lean, build.kinds),
+      ends = [],
+      lit = [],
+      before = kitFrame.clone();
+    specs.forEach((spec, i) => {
+      const from = openings.litWindowCount();
+      if (frames[i]) kitFrame.fromArray(frames[i]);
+      else kitFrame.copy(before);
+      genHouse(B, spec);
+      ends.push(kitCounts(B));
+      lit.push(openings.takeLitWindows(from));
+    });
+    kitFrame.copy(before);
+    const kits = KIT_KEYS.map(k => {
+      const parts = B[k].parts(true, build.padded);
+      return build.quadFaces ? quadParts(parts) : parts;
+    });
+    return { kits, ends, lit };
+  }
+
+  return {
+    ...frame,
+    ...openings,
+    ...roofs,
+    ...parts,
+    ...roof,
+    KIT_KEYS,
+    kitCounts,
+    facePut,
+    litAt,
+    kitBody,
+    kitCourtyardHouse,
+    propWashing: more.propWashing,
+    genHouse,
+    housesFromSpecs,
+    tagKit,
+    forms,
+    builds,
+    extras,
+    palette,
+    courtyard,
+    lump,
+  };
+}

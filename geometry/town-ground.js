@@ -1,0 +1,76 @@
+/**
+ * Town ground-surface and lamplight atlas rasteriser: converts a laid-out town plan and its lantern coordinates into a
+ * 1-metre-per-texel RGBA map (R = softened paving, G = beaten earth, B = quadratic lantern light pools, A = walled
+ * town interior) plus a packed bitmask of paved cells for fast footstep/surface queries. Worker-safe.
+ * @module
+ */
+
+import { packCellMask } from './cell-mask.js';
+import { SQUARE, STREET } from './town-plan.js';
+
+const DEFAULT_LAMP_RADIUS = 6; // lantern ground-pool radius, metres
+
+/**
+ * Paints a town's ground map and packed paving bitmask from its occupancy grid and lantern/brazier coordinates.
+ * @param {object} plan - Town plan from `layTown`.
+ * @param {object} frame - Town coordinate frame (passed through on the returned record).
+ * @param {Array<[number, number]>} lamps - Lantern and brazier `[u, v]` positions in town-frame metres.
+ * @param {object} [options] - Optional falloff radius.
+ * @param {number} [options.lampRadius=6] - Ground light pool falloff radius in metres.
+ * @returns {{
+ *   data: Uint8Array,
+ *   paving: { width: number, height: number, bits: Uint8Array },
+ *   f: object,
+ *   half: number,
+ *   width: number,
+ *   depth: number,
+ * }}
+ */
+export function paintTown(plan, frame, lamps, { lampRadius = DEFAULT_LAMP_RADIUS } = {}) {
+  const { nu, nv, cells, p } = plan;
+  const raw = new Uint8Array(nu * nv);
+  const data = new Uint8Array(nu * nv * 4);
+  for (let i = 0; i < nu * nv; i++) raw[i] = cells[i] === STREET || cells[i] === SQUARE ? 255 : 0;
+  for (const k of plan.kept) {
+    if (!k.paved) continue;
+    for (let v = Math.max(0, Math.floor(k.v - k.d / 2)); v < Math.min(nv, k.v + k.d / 2); v++) {
+      for (let u = Math.max(0, Math.floor(k.u - k.w / 2 + p.half)); u < Math.min(nu, k.u + k.w / 2 + p.half); u++) {
+        raw[v * nu + u] = 255;
+      }
+    }
+  }
+  for (let j = 0; j < nv; j++) {
+    for (let i = 0; i < nu; i++) {
+      let sum = 0;
+      let n = 0;
+      for (let b = -1; b <= 1; b++) {
+        for (let a = -1; a <= 1; a++) {
+          const x = i + a;
+          const y = j + b;
+          if (x < 0 || y < 0 || x >= nu || y >= nv) continue;
+          sum += raw[y * nu + x];
+          n++;
+        }
+      }
+      const k = (j * nu + i) * 4;
+      const paved = sum / n;
+      data[k] = paved;
+      data[k + 1] = 255 - paved;
+      data[k + 3] = 255;
+    }
+  }
+  for (const [lu, lv] of lamps) {
+    const ci = Math.floor(lu + p.half);
+    const cj = Math.floor(lv);
+    for (let j = cj - lampRadius; j <= cj + lampRadius; j++) {
+      for (let i = ci - lampRadius; i <= ci + lampRadius; i++) {
+        if (i < 0 || j < 0 || i >= nu || j >= nv) continue;
+        const d = Math.hypot(i + 0.5 - lu - p.half, j + 0.5 - lv) / lampRadius;
+        const k = (j * nu + i) * 4 + 2;
+        if (d < 1) data[k] = Math.max(data[k], 255 * (1 - d) * (1 - d));
+      }
+    }
+  }
+  const paving = packCellMask(nu, nv, k => data[k * 4] >= 128);
+  return { data, paving, f: frame, half: p.half, width: nu, depth: nv };
+}

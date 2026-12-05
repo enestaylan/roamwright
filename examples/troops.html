@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1e2a26" />
+    <title>Troop formations · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="Opposing infantry formations with carried standards, mounted lancers, ox-drawn wagons, cattle herd, and arcing volleys on a sunlit plain"
+    ></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/troops.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="42" required />
+          <button type="submit" title="Rebuild formations with this seed" aria-label="Rebuild formations with this seed">→</button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Troop formations</h1>
+        <p>Staggered infantry lines, carried standards, mounted lancers, ox-drawn supply wagons, cattle herd, and ballistic volleys.</p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="line" aria-pressed="true">Line</button>
+          <button type="button" data-view="cavalry" aria-pressed="false">Cavalry</button>
+          <button type="button" data-view="train" aria-pressed="false">Supply train</button>
+          <button type="button" data-view="overview" aria-pressed="false">Overview</button>
+        </div>
+        <button type="button" class="action" id="march">March</button>
+        <button type="button" class="action" id="fight">Engage</button>
+        <button type="button" class="action" id="fall">Volley fall</button>
+        <button type="button" class="action" id="reset">Reset</button>
+      </div>
+    </footer>
+    <script type="module" src="./troops.js"></script>
+  </body>
+</html>

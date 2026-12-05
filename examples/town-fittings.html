@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Town fittings · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="A walled courtyard garden beside a stone harbour with breakwater moles, moored warships, street lamps and a distant desert storm wall"
+    ></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/town-fittings.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="42" required />
+          <button type="submit" title="Rebuild town fittings with this seed" aria-label="Rebuild town fittings with this seed">→</button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Town fittings</h1>
+        <p>Walled courtyard gardens with instanced shrubs, harbour works and breakwater moles, street lamps and a desert storm wall.</p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="garden" aria-pressed="true">Garden</button>
+          <button type="button" data-view="harbour" aria-pressed="false">Harbour</button>
+          <button type="button" data-view="storm" aria-pressed="false">Storm wall</button>
+        </div>
+        <button type="button" class="action" id="hour" aria-pressed="false">Night</button>
+      </div>
+    </footer>
+    <script type="module" src="./town-fittings.js"></script>
+  </body>
+</html>

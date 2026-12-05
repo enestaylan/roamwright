@@ -1,0 +1,228 @@
+/**
+ * A land's inland waters, cut into its ground: rivers in valleys of their own, and lakes in basins.
+ *
+ * A river's channel is cut along a smoothed line whose level falls steeply where it leaves the hills and slackly across
+ * the plain. Where the land lies lower than its bank the river runs on a levee of its own silt; at its ford the channel
+ * shallows; a river into the sea is cut on past its mouth into the sea's floor, so no beach stands across it, and keeps
+ * its floor over the sea until near its mouth, so the sea does not stand in it in pools. A lake lies in a shallow basin
+ * with a ragged shore; a lake in a quarried pit has a short beach round it and never raises the ground beside it.
+ *
+ * A land calls {@link LandWaters.carve} for each point of its bake, after its hills and before its towns; what the waters
+ * made of the place (how wet, whose water, silt, mud) is written into the site record the land passes in. Plain
+ * arithmetic over seeded noise, the same on a page and in a worker.
+ * @module
+ */
+
+import { spacedCurve } from '../math/curve.js';
+import { lerp, sstep } from '../math/scalar.js';
+import { nearestPathPoint, pathBox } from './path-field.js';
+
+/**
+ * @typedef {object} River
+ * @property {[number, number][]} pts - Its line from source to mouth, as X/Z points.
+ * @property {[number, number]} level - The water's level at its source and at its mouth.
+ * @property {number} width - Metres across at its full width.
+ * @property {number} depth - Metres its channel is cut under the water.
+ * @property {string} [into] - The id of the lake it runs into; the sea when omitted.
+ */
+
+/**
+ * @typedef {object} Lake
+ * @property {string} id - Its name in the land's data.
+ * @property {number} x - World X of its middle.
+ * @property {number} z - World Z of its middle.
+ * @property {number} rx - Radius along X in metres.
+ * @property {number} rz - Radius along Z in metres.
+ * @property {number} level - The level of its water.
+ * @property {number} depth - Metres deep at its middle.
+ * @property {number} [ragged] - How far its shore wanders in and out, as a share of its radii, with finer bays on the broad ones.
+ * @property {boolean} [bare] - Nothing grows on its shore.
+ * @property {boolean} [pit] - It lies in a quarried pit: a beach on the floor, and the wall standing at the water.
+ * @property {{ x: number, z: number, r: number, y: number }[]} [shelves] - Ledges a pit lake's water leaves dry.
+ * @property {boolean} [reeds] - A pit lake with reed beds: the land's `mudAt` says where their mud lies.
+ * @property {boolean} [silt] - A pit lake whose beach is silted.
+ */
+
+/** The shape of a land's waters, in metres unless said. */
+export const LAND_WATERS_SHAPE = {
+  /** How far from a river its valley is shaped. */
+  reach: 190,
+  /** From a river's bank, how far the rise it runs on stays level where the land lies lower than the bank. */
+  levee: 30,
+  /** A river into the sea keeps the floor of its channel this far over the sea's level, */
+  overSea: 0.4,
+  /** until within this far of its mouth (opening from the second, wholly open by the first). */
+  mouth: [180, 420],
+  /** A river's channel is cut on this far past its mouth into the sea. */
+  pastMouth: 320,
+  /** A lake in a pit: metres its beach rises over the water, to where it meets the floor (in its radii), */
+  pitBeach: [2.2, 1.3],
+  /** and past that, metres it rises a metre out, */
+  pitWall: 2,
+  /** and over how many metres of the ground's rise past the beach's top the wall is left standing at the water. */
+  pitCliff: 2,
+  /** How far up its beach a lake's silt is washed. */
+  siltUp: 1.3,
+  /** Over which a lake's shelf falls to its bed. */
+  shelfEdge: 3,
+  /** How far a lake's shore wanders in and out, as a share of its radii, unless the lake says. */
+  lakeRagged: 0.2,
+  /** Of a lake's own raggedness, how far its finer bays reach. */
+  fineRagged: 0.6,
+};
+
+/**
+ * @typedef {object} LandWaters
+ * @property {(land: { rivers: River[], lakes: Lake[], sea: number, fordOf: (river: River) => { x: number, z: number } }) => void} layOut -
+ * Takes a land's rivers and lakes, the sea's level, and where each river is forded.
+ * @property {(x: number, z: number, h: number) => number} carve - The ground at a place with the land's lakes and rivers cut
+ * into it, `h` the ground without them. Writes into the site record: `wet` (how near water the place is, 0 to 1), `silt`
+ * and `mud` (a pit lake's, 0 to 1) and `water` (the level of the water that lies there: the sea's unless a lake's or a river's).
+ * @property {{ lake: number }} found - Of the place last carved: the level of the lake it lies in, or -Infinity.
+ * @property {(x: number, z: number, reach: number) => number} bankDistance - Metres from a place to the nearest river's bank within `reach` of its middle; Infinity beyond.
+ * @property {(x: number, z: number) => number} watersideAt - How near water a place is, 0 to 1: the banks of the rivers and the shores of the lakes (not of a bare one).
+ * @property {object[]} channels - The rivers laid out, each with its smoothed `line`, its `level(t)` along it (0 source, 1 mouth), and its `mouth`.
+ */
+
+/**
+ * Make a land's waters.
+ * @param {object} options
+ * @param {(x: number, z: number, channel: number) => number} options.vnoise - Seeded value noise, 0 to 1.
+ * @param {{ wet: number, silt: number, mud: number, water: number }} options.site - The record of the place the land is working out, which the waters write into.
+ * @param {(lake: Lake, x: number, z: number, h: number) => number} [options.mudAt] - How far a place by a lake with `reeds` is their mud, 0 to 1.
+ * @param {Partial<typeof LAND_WATERS_SHAPE>} [options.shape] - Changes to {@link LAND_WATERS_SHAPE}.
+ * @returns {LandWaters}
+ */
+export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) {
+  const {
+    reach: REACH,
+    levee: LEVEE,
+    overSea: OVER_SEA,
+    mouth: MOUTH,
+    pastMouth: PAST_MOUTH,
+    pitBeach: PIT_BEACH,
+    pitWall: PIT_WALL,
+    pitCliff: PIT_CLIFF,
+    siltUp: SILT_UP,
+    shelfEdge: SHELF_EDGE,
+    lakeRagged: LAKE_RAGGED,
+    fineRagged: FINE_RAGGED,
+  } = { ...LAND_WATERS_SHAPE, ...shape };
+  const near = { d: 0, t: 0, side: 1 }, // the nearest point of the path last asked about
+    channels = [], // the rivers laid out
+    found = { lake: -Infinity };
+  let lakes = [], // the land's inland waters
+    SEA = 0,
+    fordOf = null;
+
+  // A river as the ground reads it: the channel is cut along a smoothed line.
+  function channel(r) {
+    const line = spacedCurve(r.pts, 40),
+      mouth = line[line.length - 1];
+    // a river into the sea is cut on past its mouth, down into the sea's floor, so no beach stands across it
+    if (!r.into) {
+      const [ax, az] = line[line.length - 2],
+        step = Math.hypot(mouth[0] - ax, mouth[1] - az);
+      for (let k = 1; k * step <= PAST_MOUTH; k++) line.push([mouth[0] + (mouth[0] - ax) * k, mouth[1] + (mouth[1] - az) * k]);
+    }
+    const n = line.length,
+      level = t => lerp(r.level[0], r.level[1], 1 - (1 - t) ** 2), // steep where it leaves the hills, slack across the plain
+      ford = fordOf(r);
+    return { ...r, line, n, box: pathBox(line), level, fordX: ford.x, fordZ: ford.z, mouth };
+  }
+  // How far a river into the sea has opened to it at (x, z): 0 upstream, 1 within MOUTH[0] metres of its mouth and past it.
+  function openToSea(c, x, z) {
+    return c.into ? 0 : sstep(MOUTH[1], MOUTH[0], Math.hypot(x - c.mouth[0], z - c.mouth[1]));
+  }
+
+  function layOut(land) {
+    SEA = land.sea;
+    fordOf = land.fordOf;
+    lakes = land.lakes;
+    channels.length = 0;
+    channels.push(...land.rivers.map(channel));
+  }
+  function carve(x, z, h) {
+    let lakeLevel = -Infinity; // the level of the lake the place lies in, if it lies in one
+    site.wet = site.silt = site.mud = 0;
+    site.water = SEA;
+    for (let i = 0; i < lakes.length; i++) {
+      // a lake lies in a shallow basin
+      const K = lakes[i],
+        kFar = Math.hypot((x - K.x) / K.rx, (z - K.z) / K.rz),
+        ragged = K.ragged ?? LAKE_RAGGED,
+        // its ragged shore, worked out only near it: broad bays and points, and for a lake that names its own (`ragged`) finer ones on them
+        kr =
+          kFar < 2.2
+            ? kFar *
+              (1 -
+                ragged / 2 +
+                ragged * vnoise(x * 0.008, z * 0.008, 306) +
+                (K.ragged ?? 0) * FINE_RAGGED * (vnoise(x * 0.03, z * 0.03, 307) - 0.5))
+            : kFar;
+      if (K.pit) {
+        // a lake in a quarried pit: a basin sunk into the floor with a short beach of silt round it, where it meets the wall lapping
+        // at its foot as a cliff, and never raising the ground round it
+        if (kr < PIT_BEACH[1] + 1) {
+          let basin =
+            K.level -
+            K.depth * sstep(1, 0.45, kr) +
+            PIT_BEACH[0] * sstep(1, PIT_BEACH[1], kr) +
+            Math.max(0, kr - PIT_BEACH[1]) * K.rz * PIT_WALL;
+          for (const s of K.shelves ?? [])
+            basin = lerp(basin, Math.max(basin, s.y), sstep(s.r + SHELF_EDGE, s.r, Math.hypot(x - s.x, z - s.z)));
+          const lapped = Math.min(h, basin);
+          h = kr < 1 ? lapped : lerp(lapped, h, sstep(K.level + PIT_BEACH[0], K.level + PIT_BEACH[0] + PIT_CLIFF, h)); // a beach only on the floor
+        }
+        if (K.reeds && kr < PIT_BEACH[1] + 0.1) site.mud = mudAt(K, x, z, h);
+        if (K.silt)
+          site.silt = Math.max(site.silt, sstep(K.level + SILT_UP, K.level - 0.3, h) * sstep(PIT_BEACH[1] + 0.3, PIT_BEACH[1], kr));
+        if (kr < 1.25) site.water = K.level;
+      } else if (kr < 1.9) {
+        h = lerp(K.level - K.depth * sstep(1, 0.45, kr), Math.max(h, K.level + 1.2), sstep(0.96, 1.9, kr));
+        if (!K.bare) site.wet = Math.max(site.wet, sstep(1.7, 1.05, kr));
+        if (kr < 1.25) site.water = K.level;
+      }
+      if (kr < 1) lakeLevel = K.level;
+    }
+    for (const c of channels) {
+      if (!nearestPathPoint(c, x, z, REACH, near)) continue;
+      const L = c.level(near.t),
+        hw = c.width * 0.5 * (0.35 + 0.65 * sstep(0, 0.4, near.t)),
+        ford = sstep(120, 30, Math.hypot(x - c.fordX, z - c.fordZ)),
+        open = openToSea(c, x, z),
+        bed = Math.max(L - lerp(c.depth, 0.45, ford), c.into ? -Infinity : c.level(1) + OVER_SEA - (OVER_SEA + c.depth) * open),
+        bank = L + 0.9;
+      // where the land lies lower than a river's bank (below the hills it comes out of), the river runs on a rise of its own
+      // silt, which falls away to the land on either side
+      const cut = lerp(bed, bank, sstep(hw * 0.7, hw + 7, near.d)),
+        beside = h < bank ? lerp(bank, h, sstep(hw + LEVEE, REACH - 20, near.d) * sstep(SEA + 0.5, SEA + 2.5, h)) : h, // not where the land is the sea's floor: there its bank is the shore
+        carved = lerp(cut, beside, sstep(hw + 7, REACH - 20, near.d));
+      // in the lake or the sea its channel runs on into the floor, under the water, so no sill of the shore stands across its mouth
+      if (L <= lakeLevel + 0.5 || open > 0.5) {
+        h = Math.min(h, carved);
+        continue;
+      }
+      h = carved;
+      site.wet = Math.max(site.wet, sstep(hw + 120, hw + 12, near.d));
+      if (near.d < hw + 10) site.water = L;
+    }
+    found.lake = lakeLevel;
+    return h;
+  }
+  // Metres from (x, z) to the nearest river's bank, of those within `reach` of their middles.
+  function bankDistance(x, z, reach) {
+    let d = Infinity;
+    for (const c of channels) if (nearestPathPoint(c, x, z, reach, near)) d = Math.min(d, near.d - c.width * 0.5);
+    return d;
+  }
+  // How near water a place is, 0..1: the banks of the rivers and the shores of the lakes (not of a bare one, where nothing grows).
+  function watersideAt(x, z) {
+    let wet = 0;
+    for (const K of lakes) if (!K.bare) wet = Math.max(wet, sstep(1.7, 1.05, Math.hypot((x - K.x) / K.rx, (z - K.z) / K.rz)));
+    for (const c of channels)
+      if (nearestPathPoint(c, x, z, REACH, near)) wet = Math.max(wet, sstep(c.width * 0.5 + 120, c.width * 0.5 + 12, near.d));
+    return wet;
+  }
+  return { layOut, carve, found, bankDistance, watersideAt, channels };
+}

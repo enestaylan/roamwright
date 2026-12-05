@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { GB } from '../geometry/builder.js';
+import { bakeInteriorLight, createInteriorLightUniforms, patchInteriorMaterial } from '../rendering/interior-bake.js';
+import { createSunbeamMotes, sampleSunbeamShaft } from '../rendering/sunbeam-motes.js';
+
+test('bakeInteriorLight computes corner AO, per-side window sky light, and occluded RGB lamp light', () => {
+  // Points: [0] open mid-wall facing east (+x) in sight of west window, [1] tight bottom-north-west corner,
+  // [2] floor directly under a table slab, [3] floor in the open beside the table, [4] behind a partition wall.
+  const positions = new Float32Array([
+    2.5,
+    1.6,
+    0.0, // [0] east wall facing -x toward west window? Wait: normal (-1, 0, 0) faces the west window!
+    -3.92,
+    0.06,
+    -3.92, // [1] tight floor corner
+    0.0,
+    0.0,
+    0.0, // [2] floor directly beneath table top occluder
+    0.0,
+    0.0,
+    2.4, // [3] open floor clear of table, below hanging lamp
+    3.4,
+    1.2,
+    -3.2, // [4] sealed alcove behind solid partition wall
+  ]);
+  const normals = new Float32Array([
+    -1,
+    0,
+    0, // [0] faces west window at x = -4
+    0,
+    1,
+    0, // [1] corner floor
+    0,
+    1,
+    0, // [2] under-table floor
+    0,
+    1,
+    0, // [3] open floor
+    -1,
+    0,
+    0, // [4] behind partition
+  ]);
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+
+  const bounds = { x0: -4, x1: 4, y0: 0, y1: 3.4, z0: -4, z1: 4 };
+  const windows = [{ x: -4, y: 1.7, z: 0, w: 1.6, h: 2.0, nx: 1, ny: 0, nz: 0 }];
+  const occluders = [
+    // Table slab at y = 0.78 over (0, 0)
+    { x: 0, y: 0.78, z: 0, hx: 0.85, hy: 0.04, hz: 0.75, ry: 0 },
+    // Tall partition wall sealing off the north-east corner around (3.4, *, -3.2)
+    { x: 2.6, y: 1.7, z: -2.4, hx: 0.18, hy: 1.7, hz: 1.8, ry: 0 },
+    { x: 3.3, y: 1.7, z: -1.6, hx: 0.8, hy: 1.7, hz: 0.18, ry: 0 },
+  ];
+  const lamps = [
+    // Equidistant (2.0 m) from under-table [2] (0, 0, 0) and open floor [3] (0, 0, 2.4), blocked on the [2] side by the table slab.
+    { x: 0, y: 1.6, z: 1.2, r: 1.0, g: 0.62, b: 0.24, power: 1.2, range: 6.5 },
+  ];
+
+  const { sky, lamp } = bakeInteriorLight(geometry, { bounds, windows, occluders, lamps });
+  assert.ok(geometry.getAttribute('aInteriorSky'));
+  assert.ok(geometry.getAttribute('aInteriorLamp'));
+
+  const aoMidWall = sky[0];
+  const aoCorner = sky[4];
+  const aoUnderTable = sky[8];
+  const aoOpenFloor = sky[12];
+  assert.ok(aoMidWall > 0.9, `open mid-wall stays uncrushed (got ${aoMidWall})`);
+  assert.ok(aoCorner < aoOpenFloor - 0.12, `room corner (${aoCorner}) is darker than open floor (${aoOpenFloor})`);
+  assert.ok(aoUnderTable < aoOpenFloor - 0.1, `under-table floor (${aoUnderTable}) has stronger AO than open floor (${aoOpenFloor})`);
+  assert.ok(aoCorner >= 0.28, 'corner AO respects minimum floor');
+
+  // West window (inward normal +x) illuminates east wall [0] and records +x window side.
+  const winMidWall = sky[1];
+  const winSideX = sky[2];
+  const winBehindPartition = sky[4 * 4 + 1];
+  assert.ok(winMidWall > 0.12, `wall facing west window receives sky light (got ${winMidWall})`);
+  assert.ok(winSideX > 0.85, `window direction tracks +x inward normal (got ${winSideX})`);
+  assert.ok(winBehindPartition < winMidWall * 0.2, 'partition wall occludes window light and bounce');
+
+  // Lamp at (0, 1.6, 0) is blocked by table slab at y = 0.78 from reaching under-table floor [2],
+  // while open floor [3] at (0, 0, 2.4) has clear line of sight and warm R > G > B tint.
+  const lampUnderTableR = lamp[2 * 3];
+  const lampOpenFloorR = lamp[3 * 3];
+  const lampOpenFloorG = lamp[3 * 3 + 1];
+  const lampOpenFloorB = lamp[3 * 3 + 2];
+  assert.ok(lampOpenFloorR > lampUnderTableR * 1.8, 'table occluder blocks direct overhead lamp on floor beneath it');
+  assert.ok(lampOpenFloorR > lampOpenFloorG && lampOpenFloorG > lampOpenFloorB, 'lamp preserves warm RGB ratios');
+});
+
+test('bakeInteriorLight handles compact Int8Array normals from GB and bakes large rooms quickly', () => {
+  const builder = new GB();
+  for (let i = 0; i < 220; i++) {
+    builder.box((i % 15) * 0.5 - 3.5, 0, Math.floor(i / 15) * 0.5 - 3.5, 0.45, 0.4, 0.45, [0.7, 0.65, 0.58]);
+  }
+  const geo = builder.build(true);
+  assert.ok(geo.getAttribute('normal').array instanceof Int8Array);
+
+  // the fastest of three bakes, with room for a Mac busy with other builds: this catches a bake grown many times slower,
+  // not one that met a loaded CPU
+  const bake = () =>
+    bakeInteriorLight(geo, {
+      bounds: { x0: -4, x1: 4, y0: 0, y1: 3.5, z0: -4, z1: 4 },
+      windows: [{ x: -4, y: 1.8, z: 0, w: 1.5, h: 1.8, nx: 1, ny: 0, nz: 0 }],
+      occluders: [{ x: 0, y: 0.8, z: 0, hx: 1.0, hy: 0.05, hz: 0.6 }],
+      lamps: [{ x: 0, y: 2.6, z: 0, r: 1, g: 0.7, b: 0.35, power: 1, range: 7 }],
+    });
+  let elapsedMs = Infinity,
+    sky;
+  for (let i = 0; i < 3; i++) {
+    const t0 = performance.now();
+    ({ sky } = bake());
+    elapsedMs = Math.min(elapsedMs, performance.now() - t0);
+  }
+
+  assert.equal(sky.length, geo.getAttribute('position').count * 4);
+  assert.ok(sky[0] >= 0.28 && sky[0] <= 1.0);
+  assert.ok(elapsedMs < 300, `expected fast CPU bake, took ${elapsedMs.toFixed(2)} ms`);
+});
+
+test('patchInteriorMaterial clones cleanly, chains prior hooks, and injects low-sun floor bend', () => {
+  const base = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+  let baseCompiled = false;
+  base.onBeforeCompile = shader => {
+    baseCompiled = true;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nfloat customBaseMarker = 1.0;');
+  };
+  base.customProgramCacheKey = () => 'base-surface';
+
+  const uniforms = createInteriorLightUniforms();
+  const interiorMat = patchInteriorMaterial(base, uniforms, { clone: true });
+  assert.notEqual(interiorMat, base, 'clone option leaves shared outdoor material untouched');
+  assert.equal(base.customProgramCacheKey(), 'base-surface');
+  assert.equal(interiorMat.customProgramCacheKey(), 'base-surface:interior-bake');
+
+  const mockShader = {
+    uniforms: {},
+    vertexShader: THREE.ShaderLib.physical.vertexShader,
+    fragmentShader: THREE.ShaderLib.physical.fragmentShader,
+  };
+  interiorMat.onBeforeCompile(mockShader, {});
+  assert.equal(baseCompiled, true, 'chains base onBeforeCompile hook');
+  assert.ok(mockShader.uniforms.uWindowSky === uniforms.uWindowSky);
+  assert.ok(mockShader.uniforms.uLampGlow === uniforms.uLampGlow);
+  assert.match(mockShader.vertexShader, /attribute vec4 aInteriorSky/);
+  assert.match(mockShader.fragmentShader, /interiorDirectNormal/);
+  assert.match(mockShader.fragmentShader, /smoothstep\(\s*0\.75,\s*0\.92,\s*interiorWorldN\.y\s*\)/);
+  assert.match(mockShader.fragmentShader, /uShadowLift/);
+});
+
+test('patchInteriorMaterial patches a material in place with a cache key that returns, patched once or twice', () => {
+  const uniforms = createInteriorLightUniforms(),
+    own = new THREE.MeshStandardMaterial();
+  own.customProgramCacheKey = () => 'own-surface';
+  const plain = new THREE.MeshStandardMaterial();
+
+  // in place: the same material, its key now naming the interior variant of its program
+  assert.equal(patchInteriorMaterial(own, uniforms), own);
+  assert.equal(own.customProgramCacheKey(), 'own-surface:interior-bake');
+  // a material with no key of its own keeps the one every material has
+  assert.ok(patchInteriorMaterial(plain, uniforms).customProgramCacheKey().endsWith(':interior-bake'));
+  // and patching a patched material again (another set of uniforms) stacks without a key calling itself
+  patchInteriorMaterial(own, createInteriorLightUniforms(), { cacheKey: 'second' });
+  assert.equal(own.customProgramCacheKey(), 'own-surface:interior-bake:second');
+});
+
+test('createSunbeamMotes lights motes strictly inside window sun shafts and swirls on actor wake', () => {
+  const bounds = { x0: -4, x1: 4, y0: 0, y1: 3.6, z0: -4, z1: 4 };
+  const windows = [{ x: -4, y: 2.0, z: 0, w: 1.4, h: 1.6, nx: 1, ny: 0, nz: 0 }];
+  const occluders = [{ x: -1.5, y: 1.3, z: 0, hx: 0.4, hy: 0.4, hz: 0.4 }];
+
+  const motes = createSunbeamMotes({ bounds, windows, occluders, count: 2000, seed: 42 });
+  assert.equal(motes.points.geometry.getAttribute('position').count, 2000);
+  assert.match(motes.points.material.vertexShader, /MIN_PIXEL_RADIUS|clamp\(trueRadius, 1\.1/);
+  assert.match(motes.points.material.vertexShader, /energyRatio \* energyRatio/);
+  assert.match(motes.points.material.vertexShader, /hgPhase/);
+
+  // Sun in the west-upward sky (-x, +y): ray from (-2.0, 1.0, 0) along (-2, +1, 0) hits west window (-4, 2.0, 0).
+  const sunDir = new THREE.Vector3(-2, 1, 0).normalize();
+  const insideShaft = sampleSunbeamShaft(-2.0, 1.0, 0.0, sunDir, windows, [], bounds);
+  const outsideShaft = sampleSunbeamShaft(-2.0, 1.0, 2.5, sunDir, windows, [], bounds);
+  const nightShaft = sampleSunbeamShaft(-2.0, 1.0, 0.0, { x: -0.9, y: -0.3, z: 0 }, windows, [], bounds);
+  // Point at (-0.5, 0.85, 0): ray along (-2, +1, 0) passes through occluder at (-1.5, 1.35, 0) on the way to (-4, 2.6, 0).
+  const occludedShaft = motes.sampleShaft(-0.5, 0.85, 0.0, sunDir);
+
+  assert.ok(insideShaft > 0.9, `expected bright shaft inside window beam, got ${insideShaft}`);
+  assert.equal(outsideShaft, 0, 'mote outside window beam stays unlit');
+  assert.equal(nightShaft, 0, 'motes stay unlit when sun is below horizon');
+  assert.equal(occludedShaft, 0, 'interior box occluder blocks sunbeam motes in its shadow');
+
+  motes.disturbAt(-2.0, 1.1, 0.0, 1.4, 0, 0.5);
+  assert.ok(motes.uniforms.uActors.value[0].w > 0.5, 'actor disturbance populates uActors wake slot');
+  motes.update(0.5, { time: 3.2, sunDir, sunColor: { r: 1, g: 0.9, b: 0.7 }, intensity: 1 });
+  const decayed = motes.uniforms.uActors.value[0].w;
+  assert.ok(decayed > 0 && decayed < 0.87, 'actor wake decays smoothly across frames');
+  motes.dispose();
+});

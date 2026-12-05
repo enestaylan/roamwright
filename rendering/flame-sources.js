@@ -1,0 +1,191 @@
+/**
+ * What a kind of small light is: its linear colour, its strength at night in candela, the share of that it keeps by day, how
+ * it flickers (0 steady, 1 a fire, 2 a lantern's wick) and whether it lays a pool on the ground where no real light lights it
+ * (`createFirePools`). A world passes its own table to `createFlameSources` to add kinds of its own.
+ */
+export const FLAME_KINDS = {
+  fire: { col: [1, 0.54, 0.23], power: 60, day: 0.13, flicker: 1, pool: true },
+  brazier: { col: [1, 0.5, 0.2], power: 40, day: 0.1, flicker: 1, pool: true },
+  lantern: { col: [1, 0.68, 0.36], power: 7, day: 0, flicker: 2, pool: false },
+  glow: { col: [0.7, 0.75, 1], power: 40, day: 1, flicker: 0, pool: false }, // a steady light that is as strong by day
+  flash: { col: [0.7, 0.75, 1], power: 40, day: 0.15, flicker: 0, pool: false }, // a brief burst: by day the sun all but drowns it
+};
+
+/**
+ * Makes the records `createLightBudget` chooses among, one of one shape for every fire, brazier, lantern and flash that lights
+ * what is round it. A site (any object with x, y, z in metres) says its kind and, if it wants, its strength (`light`: a number
+ * of `lightUnit`s; a fire is otherwise as strong as its flames are big, by `size`), its height over the site (`lift`), its colour
+ * (`tint`: three numbers), that it lays no pool (`pool: false`), the space it is in (`space`), and, for one that dies away by
+ * itself, when it was lit (`born`, seconds of the caller's clock) and for how long (`life`).
+ *
+ * @param {object} [options]
+ * @param {Record<string, { col: number[], power: number, day: number, flicker: number, pool: boolean }>} [options.kinds=FLAME_KINDS]
+ * @param {number} [options.poolSpread=1.3] A pool's radius, in metres, over the square root of its flame's strength in candela.
+ * @param {number} [options.lightUnit=30] Candela: a site's own strength (`light`) is in these, the light of a small fire.
+ * @param {number} [options.sizeOne=0.6] Metres: a fire whose flames are this size has its kind's own strength; a smaller or
+ *   larger fire less or more.
+ * @param {string} [options.space='world'] The space of a site that names none.
+ * @returns {{ sourceOf: (site: object, kind: string, lift: number) => object, flicker: (source: object, t: number) => number,
+ *   hourShare: (source: object, night: number) => number }}
+ */
+export function createFlameSources({ kinds = FLAME_KINDS, poolSpread = 1.3, lightUnit = 30, sizeOne = 0.6, space = 'world' } = {}) {
+  /**
+   * The record of a site: `kind` is the kind it is unless the site names its own (`site.kind`), `lift` the height of its light
+   * over the site unless the site names its own (`site.lift`).
+   */
+  function sourceOf(site, kind, lift) {
+    const k = kinds[site.kind ?? kind],
+      sized = kind === 'fire' && site.size ? Math.min(1.8, Math.max(0.25, site.size / sizeOne)) : 1,
+      power = typeof site.light === 'number' ? site.light * lightUnit : k.power * sized,
+      tint = site.tint ?? k.col;
+    return {
+      space: site.space || space,
+      x: site.x,
+      y: site.y + (site.lift ?? lift),
+      z: site.z,
+      base: site.y, // the site's own height: where its flames are
+      r: tint[0],
+      g: tint[1],
+      b: tint[2],
+      power,
+      day: k.day,
+      flicker: k.flicker,
+      phase: (Math.abs(site.x * 0.37 + site.z * 0.23) % 6.283) + 0.5,
+      reach: Math.min(40, Math.max(10, Math.sqrt(power) * 5)), // metres: where its real light is cut off
+      pool: k.pool && site.pool !== false ? 1 : 0, // 1: it may lay a pool, not yet placed; 2: placed; 0: none
+      poolR: Math.sqrt(power) * poolSpread,
+      poolY: 0, // where its pool lies, and the ground's slope there
+      nx: 0,
+      nz: 0,
+      on: 1, // the share of its strength it gives: a flash dies away
+      born: site.born ?? 0,
+      life: site.life ?? 0, // seconds, or 0: it burns until it is taken away
+      pick: -1, // the round of choosing that last chose it for a real light
+      held: -1, // the real light that holds it, or -1
+      score: 0, // how much light it throws on what is in view, as last reckoned
+      share: 0, // how far up that light is faded: its pool fades out as the light fades in
+    };
+  }
+
+  /**
+   * How bright a flame is now, as a share of its strength: a few smooth waves, never a new random value each frame (which reads
+   * as shaking). `t` in seconds.
+   */
+  function flicker(source, t) {
+    const p = source.phase;
+    if (source.flicker === 1)
+      return 0.8 + 0.2 * (0.5 * Math.sin(t * 7.1 + p) + 0.3 * Math.sin(t * 12.7 + p * 1.7) + 0.2 * Math.sin(t * 19.3 + p * 2.9));
+    if (source.flicker === 2) return 0.93 + 0.07 * (0.6 * Math.sin(t * 5.3 + p) + 0.4 * Math.sin(t * 8.9 + p * 2));
+    return 1;
+  }
+
+  /** The share of its strength a flame gives at this hour (`night`: 0 by day, 1 at night) and as `on` has it. */
+  const hourShare = (source, night) => source.on * (source.day + (1 - source.day) * night);
+
+  return { sourceOf, flicker, hourShare };
+}
+
+/**
+ * Create a fire effect-site record consumed by `createFlameSources` and particle emitters.
+ * Only optional keys that are explicitly provided are attached to the returned object.
+ *
+ * @param {object} options
+ * @param {string} [options.space='world'] - Host space id.
+ * @param {number} options.x - World X in metres.
+ * @param {number} options.y - World Y in metres.
+ * @param {number} options.z - World Z in metres.
+ * @param {string} [options.kind] - Optional flame kind override (e.g. `'brazier'`).
+ * @param {number} [options.rate=6] - Particle emission rate per second.
+ * @param {number} [options.size=0.45] - Flame size in metres.
+ * @param {number} [options.hot=1] - Heat buoyancy factor.
+ * @param {number} [options.soot=0.15] - Soot share.
+ * @param {number} [options.lift] - Optional light elevation override in metres.
+ * @param {number} [options.light] - Optional light strength override in `lightUnit`s.
+ * @returns {object} Fire site record.
+ */
+export function createFireSite({ space = 'world', x, y, z, kind, rate = 6, size = 0.45, hot = 1, soot = 0.15, lift, light }) {
+  const site = { space, type: 'fire', x, y, z, rate, size, hot, soot };
+  if (kind !== undefined) site.kind = kind;
+  if (lift !== undefined) site.lift = lift;
+  if (light !== undefined) site.light = light;
+  return site;
+}
+
+/**
+ * Create a rising smoke effect-site record paired with a fire or chimney.
+ *
+ * @param {object} options
+ * @param {string} [options.space='world'] - Host space id.
+ * @param {number} options.x - World X in metres.
+ * @param {number} options.y - World Y in metres.
+ * @param {number} options.z - World Z in metres.
+ * @param {number} [options.rate=0.8] - Puff emission rate per second.
+ * @param {number} [options.size=2] - Puff size in metres.
+ * @param {number} [options.heat=0.4] - Rise speed factor.
+ * @param {number} [options.dark=0.4] - Smoke darkness factor.
+ * @param {number} [options.thin] - Optional opacity multiplier.
+ * @returns {object} Smoke site record.
+ */
+export function createSmokeSite({ space = 'world', x, y, z, rate = 0.8, size = 2, heat = 0.4, dark = 0.4, thin }) {
+  const site = { space, type: 'smoke', x, y, z, rate, size, heat, dark };
+  if (thin !== undefined) site.thin = thin;
+  return site;
+}
+
+/**
+ * Append a fire effect site (and an optional paired smoke plume site) to `sites`.
+ *
+ * @param {object[]} sites - Mutable effect-sites array.
+ * @param {object} options
+ * @param {string} [options.space='world'] - Host space id.
+ * @param {number} options.x - World X in metres.
+ * @param {number} options.y - Base ground/hearth elevation in metres.
+ * @param {number} options.z - World Z in metres.
+ * @param {number} [options.fireY=0.15] - Vertical offset of the fire site above `y` in metres.
+ * @param {number} [options.size=0.5] - Flame size in metres.
+ * @param {number} [options.rate] - Fire emission rate (defaults to `4 + size * 10`).
+ * @param {string} [options.kind] - Optional flame kind override.
+ * @param {number} [options.hot=1] - Fire buoyancy factor.
+ * @param {number} [options.soot=0.15] - Fire soot share.
+ * @param {number} [options.lift] - Optional light height override.
+ * @param {number} [options.light] - Optional light strength override.
+ * @param {number | false | { y?: number, rate?: number, size?: number, heat?: number, dark?: number }} [options.smoke=1]
+ *   - Smoke scale (`> 0`), explicit smoke config object, or `false` / `0` for no smoke site.
+ * @returns {{ fire: object, smoke: object | null }}
+ */
+export function addFireSites(
+  sites,
+  { space = 'world', x, y, z, fireY = 0.15, size = 0.5, rate = 4 + size * 10, kind, hot = 1, soot = 0.15, lift, light, smoke = 1 },
+) {
+  const fire = createFireSite({ space, x, y: y + fireY, z, kind, rate, size, hot, soot, lift, light });
+  sites.push(fire);
+  let smokeSite = null;
+  if (smoke !== false && smoke !== null && smoke !== 0) {
+    if (typeof smoke === 'number') {
+      smokeSite = createSmokeSite({
+        space,
+        x,
+        y: y + 1.2,
+        z,
+        rate: 0.8 * smoke,
+        size: 1.6 + size * 2 * smoke,
+        heat: 0.4,
+        dark: 0.4,
+      });
+    } else {
+      smokeSite = createSmokeSite({
+        space,
+        x,
+        y: y + (smoke.y ?? 1.2),
+        z,
+        rate: smoke.rate ?? 0.8,
+        size: smoke.size ?? 1.6 + size * 2,
+        heat: smoke.heat ?? 0.4,
+        dark: smoke.dark ?? 0.4,
+        thin: smoke.thin,
+      });
+    }
+    sites.push(smokeSite);
+  }
+  return { fire, smoke: smokeSite };
+}

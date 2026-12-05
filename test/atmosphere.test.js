@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Vector2, Vector3, UniformsLib, ShaderChunk } from 'three';
+import { createCloudTextures } from 'roamwright/math/cloud-textures.js';
+import { createWind } from 'roamwright/motion/wind.js';
+import { WEATHER_SPELLS, WEATHER_TIMES, createWeather } from 'roamwright/motion/weather.js';
+import { createCloudField } from 'roamwright/rendering/cloud-field.js';
+import { createSunMoonCycle, createHazeFollower } from 'roamwright/rendering/daylight.js';
+import { installHeightHaze } from 'roamwright/rendering/height-haze.js';
+import { createSky } from 'roamwright/rendering/sky.js';
+
+test('a seeded cloud sheet is periodic and its coverage matches the terrain shadow channel', () => {
+  const textures = createCloudTextures({ seed: 42, volumeSeed: 17 });
+  const field = textures.field(),
+    volume = textures.volume(),
+    a = new Uint8ClampedArray(4),
+    b = a.slice();
+  for (let i = 0; i < 24; i++) {
+    const u = i / 32,
+      v = ((i * 7) % 32) / 32;
+    field(u, v, a);
+    field(u + 1, v - 2, b);
+    assert.deepEqual(a, b);
+    assert.ok(Math.abs((a[0] + a[3] / 255 - 0.5) / 255 - textures.coverage(u, v)) < 0.00001);
+    volume(u, v, a, 0.5);
+    volume(u, v, b, 1.5);
+    assert.deepEqual(a, b);
+  }
+});
+
+test('wind, weather, cloud projection and daylight can run in independent worlds', () => {
+  const breeze = createWind(),
+    other = createWind();
+  breeze.update(20, 1);
+  assert.equal(breeze.wind.gust, 1);
+  assert.equal(other.uniforms.uWindDrift.value.length(), 0);
+  const field = createCloudField({ windFactor: 3 });
+  const angle = createSunMoonCycle();
+  const sun = new Vector3(),
+    moon = new Vector3();
+  assert.equal(angle(0, 0, 0, sun, moon), 0);
+  assert.ok(Math.abs(sun.length() - 1) < 1e-9 && Math.abs(moon.length() - 1) < 1e-9);
+  field.place(0, 0, new Vector2(30, 50), sun, 0.4, 1);
+  assert.ok(field.overhead.z > 0);
+  const follow = createHazeFollower({ fixedHeight: 2 });
+  assert.equal(follow(1, 0, 0, 20, 1), 20);
+  assert.ok(follow(1, 1, 0, 40, 1) > 20);
+  assert.equal(follow(1, 2, 0, 100, null), 2);
+  const weather = createWeather({ random: () => 0.5 });
+  const state = { wet: 0, rain: 0, damp: 0, gust: 0, dust: 0, dustStorm: 0, mist: 0, storm: 1 };
+  const region = { spell: 'squall', every: [10, 12], lasts: [3, 5] };
+  for (let i = 0; i < 64; i++) weather(state, 1, 0.4, { region, weather: region, x: 0, z: 0 });
+  assert.equal(state.rain, 1);
+  assert.equal(state.gust, 1);
+  weather(state, 1, 0.4, { ambientDust: 0.7 });
+  assert.equal(state.rain, 0);
+  assert.equal(state.dust, 0.7);
+});
+
+test("a world's own spells and timings: a spell named by the caller, an unknown name as rain, faster rain", () => {
+  const fresh = () => ({ wet: 0, rain: 0, damp: 0, gust: 0, dust: 0, dustStorm: 0, mist: 0, storm: 1 });
+  const run = (weather, spell, seconds) => {
+    const state = fresh(),
+      region = { spell, every: [10, 12], lasts: [3, 5] };
+    for (let i = 0; i < seconds; i++) weather(state, 1, 0.5, { region, weather: region, x: 0, z: 0 });
+    return state;
+  };
+  const spells = { ...WEATHER_SPELLS, gale: { wets: true, gusts: true, gather: 4 }, haar: {} };
+  const own = createWeather({ random: () => 0.5, spells, times: { rainStarts: 2 } });
+  const gale = run(own, 'gale', 8);
+  assert.equal(gale.wet, 1, 'its cloud is in after four seconds');
+  assert.equal(gale.gust, 1);
+  assert.equal(gale.rain, 1, 'the rain comes on in two');
+  assert.equal(run(own, 'haar', 60).wet, 0, 'a spell that neither wets nor dusts brings no cloud');
+  const plain = createWeather({ random: () => 0.5 });
+  assert.ok(Math.abs(run(plain, 'gale', 8).wet - 8 / WEATHER_TIMES.gather) < 1e-9, 'a name it does not know is a plain rain');
+  assert.equal(run(plain, 'gale', 8).gust, 0);
+});
+
+test('height haze installs and releases Three.js fog chunks and uniforms', () => {
+  const previous = ShaderChunk.fog_fragment;
+  const haze = installHeightHaze();
+  assert.notEqual(ShaderChunk.fog_fragment, previous);
+  haze.setMist(3, 5, 0.7);
+  assert.equal(UniformsLib.fog.uHaze.value[16], 3);
+  haze.dispose();
+  assert.equal(ShaderChunk.fog_fragment, previous);
+  assert.equal(UniformsLib.fog.uHaze, undefined);
+});
+
+test('the wind sway shader names the shared wind uniforms and one function', async () => {
+  const { WIND_SWAY_GLSL } = await import('roamwright/motion/wind.js');
+  assert.match(WIND_SWAY_GLSL, /vec2 windSway\(vec3 root, float height, float lean, float flutter, float phase\)/);
+  assert.match(WIND_SWAY_GLSL, /uWind/);
+  assert.match(WIND_SWAY_GLSL, /uTime/);
+});
+
+test('createSky derives the moon disc smoothstep from moonRadius and applies moonColor', () => {
+  const field = {
+    fieldGLSL: 'uniform sampler2D uCloudField;',
+    dip: '0.12',
+    projection: 1.4,
+    fadeStart: '0.02',
+    fadeEnd: '0.15',
+    uniforms: { uCloudField: { value: null } },
+    sheetSpan: 16,
+    textureSize: 256,
+  };
+  const dome = { sampleGLSL: 'vec4 cloudDome(vec3 d) { return vec4(0.0); }', uniforms: {} };
+  const small = createSky({ field, dome, moonRadius: 0.015, moonColor: [0.95, 0.85, 0.7] });
+  const large = createSky({ field, dome, moonRadius: 0.05, moonColor: [0.7, 0.8, 0.95] });
+  assert.notEqual(small.material.fragmentShader, large.material.fragmentShader);
+  assert.match(small.material.fragmentShader, /vec3\(0\.95, 0\.85, 0\.7\)/);
+  assert.match(large.material.fragmentShader, /smoothstep\(0\.99844, 0\.99906, md\)/);
+  small.dispose();
+  large.dispose();
+});

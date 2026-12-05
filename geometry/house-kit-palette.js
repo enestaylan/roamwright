@@ -1,0 +1,54 @@
+// The colours a house kit dresses its houses in, as a world gives them (each has a default): window light, curtains, timber,
+// shutters, awnings and washing; and the courtyard house's colours. Colours are linear [r, g, b] or sRGB hex numbers, as noted.
+import { IcosahedronGeometry } from 'three';
+
+/**
+ * The house kit's default palette. A world passes its own to `createHouseKit({ palette })`; keys it leaves out take these.
+ * - `windowLight`: three warm lamplights of lit windows, linear [r, g, b].
+ * - `black`: an unlit opening.
+ * - `drapes`: the curtains behind windows, linear; `indoors`: the light a curtain takes in a room's shade, as a share of the
+ *   street's; `folds`: a drawn curtain's folds across it, the light on each.
+ * - `timbers`: a house's timber frame (sRGB hex), picked by where the house stands; `hemp`: rope and lines, linear.
+ * - `shutters`, `awnings`, `cloths`: sRGB hex choices for shutters, shop awnings, and washing on a line.
+ */
+export const HOUSE_PALETTE = Object.freeze({
+  windowLight: [
+    [1.0, 0.62, 0.28],
+    [1.0, 0.74, 0.42],
+    [0.92, 0.5, 0.2],
+  ],
+  black: [0, 0, 0],
+  // three muted dyes, linen the commonest: faded madder, ochre, undyed linen twice
+  drapes: [
+    [0.4, 0.16, 0.12],
+    [0.46, 0.36, 0.19],
+    [0.6, 0.56, 0.48],
+    [0.6, 0.56, 0.48],
+  ],
+  indoors: 0.3,
+  folds: [0.95, 0.6, 1, 0.7],
+  // weathered oak, mostly brown, some silvered grey, some tarred dark
+  timbers: [0x5a4434, 0x6a5644, 0x6a5644, 0x7c7468, 0x3e3128],
+  hemp: [0.3, 0.25, 0.15],
+  shutters: [0x2f4a44, 0x4a2a24, 0x2a3a52, 0x3d3324, 0x55452c, 0x304030],
+  awnings: [0x8a3a30, 0x2f5a52, 0x9a7a35, 0x3a4a6a, 0x6a3a55],
+  cloths: [0xb9ad92, 0x8a3a30, 0x3f5a6a, 0xc9b98a, 0x6a7a4a, 0x9a8a9a, 0xd8d2c4],
+});
+
+/**
+ * The courtyard house's default colours (sRGB hex choices): `fired`, fired brick of plinths and sills; `timber`, lintels and
+ * screens; `clay`, water jars; `awning`, `rugs`, `washing`, the cloth of awnings, hung rugs and washing; `brass`, finials.
+ * A world passes its own to `createHouseKit({ courtyard })`.
+ */
+export const COURTYARD_PALETTE = Object.freeze({
+  fired: [0x9a6a4a, 0x8e5f42, 0xa5765a],
+  timber: [0x5a4632, 0x4a3828, 0x6a5238, 0x3f3022],
+  clay: [0xa0603c, 0xb07048, 0x8f5636],
+  awning: [0xb04a32, 0x2f6a7a, 0xc9a24a, 0x7a3a5a, 0xd8cfb8, 0x4a6a3a, 0x9a5a2a],
+  rugs: [0x8a2a24, 0x2a3a6a, 0x6a2a3a, 0x9a6a2a, 0x3a5a4a],
+  washing: [0xe0d8c4, 0xb9ad92, 0x8a3a30, 0x3f5a6a, 0xc9b98a, 0x2a4a6a, 0xd8c070],
+  brass: 0xb8923a,
+});
+
+/** A cheap rounded lump, half a metre across (an icosahedron): flower heads, loaves, cabbages. */
+export const KIT_LUMP = new IcosahedronGeometry(0.5, 0);

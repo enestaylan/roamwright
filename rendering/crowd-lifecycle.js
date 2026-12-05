@@ -1,0 +1,93 @@
+/**
+ * Crowd prepare-and-batch lifecycle around `createCrowdBatches`: registers crowd groups,
+ * caches shared distant/remote walk geometries, bakes their walk textures when the walker rig is
+ * ready, and rebuilds instanced batches whenever the registered crowd count changes.
+ * @module
+ */
+
+import { geometryView } from '../geometry/builder.js';
+import { farCrowdFigure } from '../geometry/crowd-far.js';
+import { registerCrowd } from './crowd-update.js';
+
+/**
+ * Create a page-scoped crowd prepare-and-batch lifecycle bound to a crowd batch manager and list.
+ *
+ * @param {object} config
+ * @param {ReturnType<import('./crowd-batches.js').createCrowdBatches>} config.batchManager - Crowd batch manager holding pose and walk textures.
+ * @param {object[]} [config.crowds=[]] - Mutable crowd registry populated by `addCrowd` and batched by `batchCrowds`.
+ * @param {object} [config.head] - Optional head profile passed to `farCrowdFigure('distant'|'remote', { head })`.
+ * @param {(spaceId: string, x: number, z: number) => number} [config.groundAt] - Ground elevation sampler by space id.
+ * @param {(x: number, y: number, salt?: number) => number} [config.hash] - Seeded 2D hash forwarded to `registerCrowd`.
+ * @param {string} [config.defaultSpace='world'] - Default space id for `addCrowd`.
+ * @returns {{
+ *   addCrowd: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string) => object,
+ *   prepareCrowds: () => import('three').BufferGeometry[],
+ *   prepareWhenReady: (walkerOrdered?: () => Promise<unknown> | null | undefined) => Promise<import('three').BufferGeometry[]> | null,
+ *   batchCrowds: () => object,
+ *   releaseSpace: (space: string) => number,
+ *   clearFarFigures: () => void,
+ * }}
+ */
+export function createCrowdLifecycle({
+  batchManager,
+  crowds = [],
+  head = undefined,
+  groundAt = () => 0,
+  hash = undefined,
+  defaultSpace = 'world',
+}) {
+  let farFigures = null;
+
+  function addCrowd(list, tones, cx, cz, range, kind, beasts = null, space = defaultSpace) {
+    return registerCrowd(crowds, list, tones, cx, cz, range, kind, {
+      beasts,
+      space,
+      groundAt,
+      ...(hash ? { hash } : {}),
+    });
+  }
+
+  function prepareCrowds() {
+    const farOptions = head ? { head } : undefined;
+    farFigures ??= [farCrowdFigure('distant', farOptions), farCrowdFigure('remote', farOptions)];
+    batchManager.bakeWalksOnce(farFigures);
+    return farFigures;
+  }
+
+  function prepareWhenReady(walkerOrdered = () => batchManager.walkerOrdered?.()) {
+    const ordered = walkerOrdered();
+    if (ordered) return ordered.then(prepareCrowds);
+    prepareCrowds();
+    return null;
+  }
+
+  function batchCrowds() {
+    if (batchManager.batches?.groupCount === crowds.length) return batchManager.batches;
+    prepareCrowds();
+    const built = batchManager.buildCrowdBatches(farFigures.map(geometryView), crowds);
+    batchManager.setBatches(built);
+    return built;
+  }
+
+  function releaseSpace(space) {
+    let removed = 0;
+    for (let i = crowds.length - 1; i >= 0; i--)
+      if (crowds[i].space === space) {
+        crowds.splice(i, 1);
+        removed++;
+      }
+    if (!removed) return 0;
+    // Rebuilding compacts every remaining member's row, so the old pose texture and its released rows are both freed.
+    if (crowds.length) batchCrowds();
+    else batchManager.dropCrowdBatches();
+    return removed;
+  }
+
+  function clearFarFigures() {
+    if (!farFigures) return;
+    for (const geo of farFigures) geo.dispose();
+    farFigures = null;
+  }
+
+  return { addCrowd, batchCrowds, clearFarFigures, prepareCrowds, prepareWhenReady, releaseSpace };
+}

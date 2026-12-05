@@ -1,0 +1,364 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import {
+  addBattlement,
+  addMerlonRow,
+  addPortcullis,
+  addRadialMerlons,
+  addRampDeck,
+  addRoundTower,
+  buildFlaggedWallWalk,
+  buildGateApron,
+  buildGateCauseway,
+  buildKeepCitadel,
+  buildKeepTowers,
+  buildPolylineWall,
+  buildPortalGateway,
+  buildRingFortification,
+  createCityFortification,
+  createGreatWalls,
+  createHouseKit,
+  createNoise,
+  createSeawall,
+  createSpaces,
+  createTerraceFrame,
+  createTerraceGates,
+  createTerraceWall,
+  createUnitShapes,
+  createWallRuns,
+  GeometryBuilder,
+  greatGateMouth,
+  mulberry32,
+  planTerrace,
+  portalGatewayLights,
+  TERRACE_DEFAULTS,
+  wallAt,
+  wallGateFrames,
+} from '../index.js';
+import { townFrame } from '../geometry/land-town-ground.js';
+import { C, TRS } from '../geometry/primitives.js';
+import { dim } from '../math/color.js';
+
+const shapes = createUnitShapes(createNoise(7).fbm);
+const houseKit = createHouseKit({ shapes });
+
+test('shared fortification parts emit finite geometry, decks and gate frames', () => {
+  const gb = new GeometryBuilder();
+  addRadialMerlons(gb, 0, 5, 0, 3, 10, 1.1, 0.9, 0.5, [0.6, 0.55, 0.5]);
+  addMerlonRow(gb, 12, 4, 2, [0.6, 0.55, 0.5]);
+  addRoundTower(gb, { x: 15, y: 0, z: -8, diameter: 6, height: 10, color: [0.6, 0.55, 0.5], cylinder: shapes.cyl16, loops: 4 });
+  addBattlement(gb, -10, 0, 10, 0, 8, [0.6, 0.55, 0.5]);
+  addPortcullis(gb, { at: (s, o) => [s, o], along: 0, out: 1, angle: 0, y: 0, width: 6, height: 5, grille: 3.5 });
+  const parts = gb.parts(false);
+  assert.ok(parts.position.length > 0);
+  assert.ok(parts.position.every(Number.isFinite));
+
+  const decks = [];
+  addRampDeck(decks, (u, v) => [u, -v], 0, 0, 0, 10, 0, 4, 3);
+  assert.equal(decks.length, 1);
+  assert.ok(Math.abs(decks[0].k - 0.4) < 1e-6);
+
+  const wall = [
+    [0, 0],
+    [100, 0],
+    [100, 100],
+  ];
+  const frames = wallGateFrames(wall, [
+    { id: 'north', x: 50, z: 2 },
+    { id: 'east', x: 98, z: 40 },
+  ]);
+  assert.equal(frames[0].leg, 0);
+  assert.equal(frames[0].x, 50);
+  assert.equal(frames[0].z, 0);
+  assert.equal(frames[1].leg, 1);
+  assert.equal(frames[1].x, 100);
+  assert.equal(frames[1].z, 40);
+});
+
+test('city fortification builds round, square, inland, great-wall, court-wall and quay-gate circuits', () => {
+  const ground = (x, z) => 2 + Math.sin(x * 0.02) * Math.cos(z * 0.02);
+  const { addBox } = createSpaces({ ground });
+  const marks = {};
+  const markWall = (sp, x, z, hx, hz, rot) => (marks[sp.id] ??= []).push({ x, z, hx, hz, rot });
+  const great = createGreatWalls({ markWall });
+  const fort = createCityFortification({
+    ground,
+    addBox,
+    markWall,
+    shapes,
+    archOpening: houseKit.archOpening,
+    archRing: houseKit.archRing,
+    facePut: houseKit.facePut,
+    kitNew: houseKit.kitNew,
+    greatWalls: great.greatWalls,
+    greatGateMouth: great.greatGateMouth,
+  });
+
+  for (const [id, extra] of [
+    ['round-port', { round: true }],
+    ['square-inland', { round: false, inland: true }],
+    ['great-capital', { wallWalk: true }],
+  ]) {
+    const plan = {
+      yaw: 0.2,
+      half: 80,
+      depth: 140,
+      wall: 0xb0a088,
+      gates: [
+        { side: 'back', u: 0, great: !!extra.wallWalk },
+        { side: 'left', v: 70 },
+        { side: 'right', v: 70 },
+        ...(extra.inland ? [{ side: 'front', u: 0, ajar: true }] : []),
+      ],
+      ...extra,
+    };
+    const frame = townFrame({ id, plan, x: 0, z: 0, water: 0 });
+    const decks = [];
+    const space = { id, decks, grid: new Map(), ground };
+    const K = fort.cityKit(space, frame);
+    fort.cityWalls(K, mulberry32(42));
+    fort.courtWall(K, 0, 70, 44, 36, 8, C(plan.wall), 3);
+    fort.quayGate(K, 0, 12, ground(...frame.world(0, 12)));
+    assert.ok(K.stone.count > 1000, id);
+    assert.ok(K.wood.count > 0, id);
+    assert.ok(K.doors.length >= plan.gates.length + 2, id);
+    assert.ok((marks[id]?.length ?? 0) > 0, id);
+    if (extra.wallWalk) assert.ok(decks.length > 10, 'great walls register walkable decks');
+  }
+  assert.deepEqual(greatGateMouth({ great: true }), { open: 3.75, front: 7.35, head: 6.1 });
+  assert.deepEqual(greatGateMouth({ great: false }), { open: 3, front: 5.6, head: 5 });
+});
+
+test('portal gateway, fortress keep, ring wall, polyline wall and terrace gates emit valid geometry', () => {
+  // Portal gateway (open and shut)
+  const portalKit = houseKit.kitNew();
+  buildPortalGateway(portalKit, 20, C(0xb47852), C(0xd7c8aa), C(0x3a6f82), C(0x4a3626), {
+    archRing: houseKit.archRing,
+    box: shapes.box,
+    shut: false,
+  });
+  buildPortalGateway(portalKit, 0, C(0xb47852), C(0xd7c8aa), C(0x3a6f82), C(0x4a3626), {
+    archRing: houseKit.archRing,
+    box: shapes.box,
+    shut: true,
+  });
+  assert.ok(portalKit.stone.count > 0 && portalKit.wood.count > 0 && portalKit.wall.count > 0);
+  const lights = portalGatewayLights(10, 30, 2, 20);
+  assert.equal(lights.lamps.length, 3);
+
+  // Fortress keep
+  const keepRng = mulberry32(99);
+  const keep = {
+    walkY: 70,
+    stone: new GeometryBuilder(),
+    flags: new GeometryBuilder(),
+    wood: new GeometryBuilder(),
+    iron: new GeometryBuilder(),
+    rng: keepRng,
+    masonry: (k = 1) => dim(C(0x595b5e, 0.1, keepRng), k),
+  };
+  buildFlaggedWallWalk(keep, { shapes });
+  buildKeepCitadel(keep, { shapes });
+  buildKeepTowers(
+    keep,
+    [
+      { x: -37, z: -8, radius: 8.5, y0: 40, y1: 106, roof: true },
+      { x: 38, z: -6, radius: 6.5, y0: 40, y1: 89, roof: false },
+    ],
+    { shapes },
+  );
+  assert.ok(keep.stone.count > 1000 && keep.flags.count > 0 && keep.wood.count > 0 && keep.iron.count > 0);
+
+  // Circular ring wall with intact and ruined towers
+  const ringRng = mulberry32(13);
+  const ringCell = houseKit.kitNew();
+  const ringSite = {
+    city: { x: 0, z: 0 },
+    rng: ringRng,
+    ground: () => 5,
+    space: { id: 'ring', grid: new Map() },
+    wallRadius: 120,
+    cell: ringCell,
+    use: () => ringCell,
+    between: (a, b) => a + ringRng() * (b - a),
+    charcoal: () => C(0x1a1512, 0.2, ringRng),
+    wallDamage: angle => (Math.abs(angle) < 0.25 ? 0.6 : 0),
+    stoneCol: d => dim(C(0x6c655b, 0.06, ringRng), 1 - 0.58 * d),
+  };
+  buildRingFortification(ringSite, {
+    towers: [
+      [0, 0.55, false],
+      [90, 1, true],
+      [180, 1, false],
+    ],
+    shapes,
+    rubbleStone: new THREE.IcosahedronGeometry(0.5, 0),
+  });
+  assert.ok(ringCell.stone.count > 1000 && ringCell.cloth.count > 0 && ringCell.roof.count > 0);
+
+  // Polyline wall with gatehouse and stream culvert
+  const polyStone = new GeometryBuilder();
+  const polyWood = new GeometryBuilder();
+  const polyGround = () => 3;
+  const { wallRun, markWall } = createWallRuns({ ground: polyGround });
+  const polyWall = [
+    [-80, -40],
+    [80, -40],
+    [80, 60],
+  ];
+  const polyResult = buildPolylineWall({
+    wall: polyWall,
+    rawGates: [{ id: 'south', x: 0, z: -40 }],
+    streams: [
+      {
+        kind: 'stream',
+        pts: [
+          [40, -10],
+          [40, -40],
+        ],
+      },
+    ],
+    ground: polyGround,
+    rng: mulberry32(7),
+    stone: polyStone,
+    wood: polyWood,
+    wallRun,
+    markWall,
+    shapes,
+  });
+  assert.equal(polyResult.gates.length, 1);
+  assert.ok(polyStone.count > 500 && polyWood.count > 0);
+
+  // Terrace wall landings, ramp/stair flights, and gatehouse
+  const wallAt = (F, lx, lz) => [F.x + lx * F.c + lz * F.s, F.z - lx * F.s + lz * F.c];
+  const wallBox = (kit, F, lx, y, lz, sx, sy, sz, col, rx = 0) => {
+    const [x, z] = wallAt(F, lx, lz);
+    kit.box(x, y, z, sx, sy, sz, col, F.ry, rx);
+  };
+  const wallAdd = (kit, geo, F, lx, y, lz, sx, sy, sz, col, rx = 0, rz = 0) => {
+    const [x, z] = wallAt(F, lx, lz);
+    kit.add(geo, col, TRS(x, y, z, sx, sy, sz, F.ry, rx, rz));
+  };
+  const terraceDecks = [];
+  const terrace = createTerraceGates({
+    wallAt,
+    wallBox,
+    wallAdd,
+    wallDeck: (F, lx, lz, hx, hz, y, k) => terraceDecks.push({ lx, lz, hx, hz, y, k }),
+    shapes,
+  });
+  const SB = houseKit.kitNew();
+  const gb = new GeometryBuilder();
+  const F = { x: 0, z: 0, d: 0, ry: 0, c: 1, s: 0 };
+  const items = [
+    {
+      kind: 'gate',
+      zc: 0,
+      half: 3.2,
+      F,
+      yT: 6,
+      sides: [
+        { dir: 1, type: 'ramp', len: 18 },
+        { dir: -1, type: 'stair', len: 10 },
+      ],
+    },
+  ];
+  terrace.buildLandings(
+    items,
+    () => ({ depth: 5, towerWidth: 3.4, towerHeight: 11, crenellated: true, closing: 'gatehouse' }),
+    { Y: () => 0, SB, gb, sp: { id: 'terrace', grid: new Map() }, lamp: () => {} },
+    { stone: C(0xa09888), cope: C(0xb8b0a0), plinth: C(0x807868), roof: C(0x707c88) },
+    mulberry32(5),
+  );
+  assert.ok(SB.stone.count > 500 && SB.cloth.count > 0 && gb.count > 0);
+  assert.equal(terraceDecks.length, 3);
+});
+
+test('terrace plan/wall body, harbour seawall and gate approaches emit valid geometry and decks', () => {
+  // Terrace wall planning + body
+  const ground = (x, z) => (x > 2 ? 7 : 1) + 0.1 * Math.sin(z * 0.05);
+  const terraceDecks = [];
+  const tierBand = (_i, z) => [Math.sin(z * 0.01) * 0.4, Math.sin(z * 0.01) * 0.4 + 4];
+  const tierLine = (_i, z) => Math.sin(z * 0.01) * 0.4 + 2;
+  const frame = createTerraceFrame({ tierBand, decks: terraceDecks });
+  assert.deepEqual(wallAt({ x: 10, z: 20, c: 1, s: 0 }, -2, 3), [8, 23]);
+  const planned = planTerrace({
+    index: 0,
+    frame,
+    tierLine,
+    centerZ: 0,
+    inside: (_x, z) => Math.abs(z) < 70,
+    ground,
+    gateZs: [0],
+    keep: [],
+  });
+  assert.ok(planned.z0 <= -69 && planned.z1 >= 69);
+  assert.ok(planned.items.some(item => item.kind === 'gate'));
+  assert.ok(planned.items.some(item => item.kind === 'stair'));
+  const terraceWall = createTerraceWall({ frame, shapes, blob: houseKit.lump });
+  const SB = houseKit.kitNew();
+  const gb = new GeometryBuilder();
+  const lamps = [];
+  const rng = mulberry32(101);
+  const look = terraceWall.tierLook(planned, { stoneHex: 0xa69a82, roofHex: 0xc67051 });
+  terraceWall.buildWallBody(
+    planned,
+    { Y: ground, eAt: () => 0.5, SB, gb, sp: { id: 'terrace', grid: new Map() }, lamp: (x, z) => lamps.push([x, z]) },
+    look,
+    rng,
+    (a, b) => a + rng() * (b - a),
+    { towerWidth: 3, southEndTower: true },
+  );
+  assert.ok(SB.stone.count > 1000 && gb.count > 0 && lamps.length > 0 && terraceDecks.length > 0);
+  assert.ok(TERRACE_DEFAULTS.passageHalf > 0);
+
+  // Harbour seawall with curving moles and beacon lights
+  const seaGround = (_x, z) => (z < -120 ? 3 : -4);
+  const seaDecks = [];
+  const seaFort = createCityFortification({ ground: seaGround, shapes });
+  const seaFrame = townFrame({
+    id: 'harbour',
+    plan: { yaw: 0, half: 100, depth: 120, wall: 0xb8aa90, seawall: { centre: 40, moles: [[110, 4.5, 0]] }, gates: [] },
+    x: 0,
+    z: 0,
+    water: 0,
+  });
+  const K = seaFort.cityKit({ id: 'harbour', decks: seaDecks, grid: new Map(), ground: seaGround }, seaFrame);
+  const { seawall } = createSeawall({ shapes });
+  seawall(K, mulberry32(202), 0);
+  assert.ok(K.stone.count > 1000 && K.rock.count > 0 && seaDecks.length > 0);
+
+  // Gate causeway and fanned cobbled apron
+  const causewayStone = new GeometryBuilder();
+  const causewayCloth = new GeometryBuilder();
+  const causewayDecks = [];
+  const road = Array.from({ length: 30 }, (_, i) => [0, -60 + i * 2]);
+  const spine = buildGateCauseway({
+    road,
+    ground: () => 4,
+    stone: causewayStone,
+    cloth: causewayCloth,
+    decks: causewayDecks,
+    shapes,
+  });
+  assert.ok(spine.length > 5 && causewayStone.count > 100 && causewayCloth.count > 0 && causewayDecks.length > 0);
+
+  const apronStone = new GeometryBuilder();
+  const apronLamps = [];
+  const placed = [];
+  const noopProp = B => B.wood.box(0, 0, 0, 1, 1, 1, [0.5, 0.4, 0.3]);
+  buildGateApron({
+    gate: { x: 0, z: 0, nx: 0, nz: -1, approachLamps: [8, 16] },
+    ground: () => 4,
+    stone: apronStone,
+    lamp: (x, z) => apronLamps.push([x, z]),
+    placeProp: (x, y, z, ry, fn, r) => {
+      const kit = houseKit.kitNew();
+      fn(kit, r);
+      placed.push([x, y, z, ry]);
+    },
+    props: { brazier: noopProp, bench: noopProp, cart: noopProp, goods: noopProp, crates: noopProp, leanTo: noopProp },
+  });
+  assert.ok(apronStone.count > 200 && apronLamps.length === 4 && placed.length === 13);
+});

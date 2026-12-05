@@ -1,0 +1,167 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { GB } from '../geometry/builder.js';
+import { CRANE_EDGE, HARBOUR_WATERFRONT, craneX, createHarbourKit, quayDeck } from '../geometry/harbour-kit.js';
+import { createHouseKit } from '../geometry/house-kit.js';
+import { createUnitShapes } from '../geometry/primitives.js';
+import { mulberry32 } from '../math/random.js';
+
+test('createHarbourKit builds waterfront stores, landing furniture, naval yard and seawall moles', () => {
+  const shapes = createUnitShapes();
+  const houseKit = createHouseKit({ shapes });
+  const moored = [];
+  const placedHouses = [];
+  const gates = [];
+  const propsCalled = { crates: 0, goods: 0, netRack: 0, standard: 0, tollBooth: 0 };
+
+  const harbour = createHarbourKit({
+    shapes,
+    kitAt: houseKit.kitAt,
+    placeHouse: (K, rng, u, v, spec) => placedHouses.push({ u, v, spec }),
+    quayGate: (K, u, v, y) => gates.push([u, v, y]),
+    moor: (spec, x, sea, z, yaw, len) => moored.push({ spec, x, sea, z, yaw, len }),
+    props: {
+      crates: () => {
+        propsCalled.crates++;
+      },
+      goods: () => {
+        propsCalled.goods++;
+      },
+      netRack: () => {
+        propsCalled.netRack++;
+      },
+      standard: () => {
+        propsCalled.standard++;
+      },
+      tollBooth: () => {
+        propsCalled.tollBooth++;
+      },
+    },
+  });
+
+  const solids = [];
+  const decks = [];
+  const K = {
+    kit: houseKit.kitNew(),
+    stone: new GB(),
+    wood: new GB(),
+    rock: new GB(),
+    sp: { decks },
+    f: { yaw: 0, world: (u, v) => [u, -v] },
+    Y: () => 1.5,
+    G: (u, v) => (v > 20 ? 3 : -2),
+    solid: (...args) => solids.push(args),
+    p: {
+      quay: 2.6,
+      quayHalf: 180,
+      wall: 0xd8cbaa,
+      yard: { from: 40, to: 180 },
+      seawall: { centre: 120, moles: [[210, 5.5, 0]] },
+    },
+  };
+
+  const plan = {
+    town: {
+      stores: [
+        { u0: -120, u1: -20, v: 40, d: 13, district: 'stores' },
+        { u0: -16, u1: 12, v: 36, d: 12, district: 'warehouse', house: { n: 3, shop: false } },
+      ],
+      landing: {
+        gate: [0, 44],
+        booth: [-7.5, 39],
+        standards: [[-5, 36]],
+        dryingNets: [[20, 26]],
+        stoneLoads: [[-20, 28]],
+        palms: [[10, 34]],
+      },
+    },
+  };
+
+  const rng = mulberry32(42);
+  const palms = [];
+  harbour.harbourStores(K, rng, plan);
+  harbour.harbourLanding(K, rng, plan, palms);
+  harbour.seawall(K, rng, 0);
+  harbour.navalYard(K, rng, 0);
+
+  assert.ok(placedHouses.length >= 5);
+  assert.ok(placedHouses.some(house => house.spec.district === 'stores'));
+  assert.ok(placedHouses.some(house => house.spec.district === 'warehouse'));
+  assert.ok(plan.storeGoods.length > 0);
+  assert.equal(gates.length, 1);
+  assert.equal(propsCalled.tollBooth, 1);
+  assert.equal(propsCalled.netRack, 1);
+  assert.ok(propsCalled.standard >= 4);
+  assert.ok(propsCalled.crates + propsCalled.goods > 4);
+  assert.equal(palms.length, 1);
+  assert.equal(palms[0][3], 2.6);
+  assert.ok(moored.length >= 4); // berths + 2 anchorage warships
+  assert.ok(K.wood.count > 0); // gangways + spar ricks
+  assert.ok(K.stone.count > 0); // seawall + mole lights + yard wall
+  assert.ok(K.rock.count > 0); // sea armour rubble
+  assert.ok(decks.length > 0); // seawall walkable deck
+  assert.ok(solids.length >= 7);
+});
+
+test('createHarbourKit builds quayside masonry, quay deck, timber piers and working harbour gear', () => {
+  const shapes = createUnitShapes();
+  const houseKit = createHouseKit({ shapes });
+  const moored = [];
+  const counts = { crane: 0, crates: 0, goods: 0, netRack: 0 };
+  const harbour = createHarbourKit({
+    shapes,
+    kitAt: houseKit.kitAt,
+    moor: (spec, x, sea, z, yaw, len, _rng, fishing) => moored.push({ spec, x, sea, z, yaw, len, fishing }),
+    props: {
+      crane: () => {
+        counts.crane++;
+      },
+      crates: () => {
+        counts.crates++;
+      },
+      goods: () => {
+        counts.goods++;
+      },
+      netRack: () => {
+        counts.netRack++;
+      },
+    },
+  });
+
+  assert.equal(harbour.CRANE_EDGE, CRANE_EDGE);
+  // A crane snaps midway between bollards spaced by bollardStep starting bollardFrom from each end.
+  const snapped = craneX(0, 100);
+  const offset = (snapped + 100 - HARBOUR_WATERFRONT.bollardFrom) / HARBOUR_WATERFRONT.bollardStep;
+  assert.ok(Math.abs(offset - Math.round(offset - 0.5) - 0.5) < 1e-9);
+
+  const stone = new GB();
+  const wood = new GB();
+  const frame = { yaw: 0, world: (u, v) => [u, -v] };
+  harbour.quayside(stone, mulberry32(7), 120, 2.6, 0xd8cbaa, -55);
+  assert.ok(stone.count > 0);
+
+  const qDeck = quayDeck(frame, 120, 2.6);
+  assert.equal(qDeck.surface, 'stone');
+  assert.equal(qDeck.hx, 120);
+  assert.equal(qDeck.y, 2.6);
+
+  const pDeck = harbour.pier(wood, mulberry32(11), frame, -40, 36, 2.6);
+  assert.ok(wood.count > 0);
+  assert.equal(pDeck.hx, HARBOUR_WATERFRONT.pierWidth / 2);
+  assert.ok(Math.abs(pDeck.y - (2.6 - 0.07)) < 1e-9);
+
+  const kit = houseKit.kitNew();
+  const goods = harbour.harbourGear(kit, mulberry32(19), frame, -120, 100, 2.6, 0, {
+    half: 120,
+    spare: x => Math.abs(x + 40) < 7,
+    stairX: -55,
+    anchorage: [40, 60],
+  });
+  assert.ok(counts.crane >= 1);
+  assert.ok(counts.goods + counts.crates + counts.netRack === goods.length && goods.length > 5);
+  assert.ok(
+    moored.some(m => Array.isArray(m.fishing)),
+    'alongside fishing boats receive an exit heading',
+  );
+  assert.ok(moored.filter(m => m.fishing === null).length === 6, 'six vessels ride at anchor offshore');
+});

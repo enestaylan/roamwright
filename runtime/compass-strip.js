@@ -1,0 +1,232 @@
+/**
+ * Scrolling HUD compass strip with bearing-separated landmark marks, waypoint marker, and
+ * centre-aligned active mark caption. Zero per-frame allocations once built.
+ * Worker-safe: DOM elements enter via parameters.
+ * @module
+ */
+
+/**
+ * Eight compass point labels in clockwise order starting at north.
+ * @type {ReadonlyArray<string>}
+ */
+export const COMPASS_POINTS = Object.freeze(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']);
+
+/**
+ * Generates the static HTML markup for a 3-turn scrolling compass strip (0 to 1080 degrees,
+ * ticks every 15 degrees, cardinal/intercardinal labels every 45 degrees).
+ *
+ * @param {object} [options]
+ * @param {number} [options.pxPerDeg=2] Horizontal strip scale in CSS pixels per degree.
+ * @param {ReadonlyArray<string>} [options.names=COMPASS_POINTS] Eight compass point labels.
+ * @returns {string}
+ */
+export function compassStripHtml({ pxPerDeg = 2, names = COMPASS_POINTS } = {}) {
+  let html = '';
+  for (let d = 0; d <= 1080; d += 15) {
+    const x = d * pxPerDeg;
+    if (d % 45 === 0) {
+      const n = names[(d / 45) % 8];
+      html += `<span class="${n.length === 1 ? 'c' : ''}${n === 'N' ? ' n' : ''}" style="left:${x}px">${n}</span>`;
+    } else {
+      html += `<i style="left:${x}px"></i>`;
+    }
+  }
+  return html;
+}
+
+/**
+ * Creates a zero-allocation HUD compass strip controller.
+ *
+ * @param {object} options
+ * @param {() => HTMLElement} options.getStrip Returns the scrolling strip element.
+ * @param {() => HTMLElement} options.getContainer Returns the clipping outer compass element.
+ * @param {() => ReadonlyArray<object>} options.getLocations Returns all candidate world locations.
+ * @param {() => { x: number, z: number, yaw: number }} options.getCamera Returns current camera X, Z, and Y-axis rotation (radians).
+ * @param {() => { pos: { x: number, z: number }, title: string } | null} [options.getWaypoint] Active waypoint in the current space, or null.
+ * @param {(loc: object) => { reach: number, weight: number, marked: number } | null} options.kindOf
+ * @param {(loc: object, out: { x: number, z: number }) => boolean} options.placeOf Writes `(x, z)` into `out` and returns true if `loc` lies in the active space.
+ * @param {(dx: number, dz: number) => number} options.bearingOf Compass bearing in degrees `[0, 360)`.
+ * @param {(d: number) => number} options.roundDistance Rounds distance in metres for caption caching.
+ * @param {(m: number) => string} options.formatDistance Formats rounded distance in metres.
+ * @param {(loc: object) => boolean} [options.isDynamic] Returns true if `loc` moves each frame (for example a drifting fortress).
+ * @param {number} [options.pxPerDeg=2]
+ * @param {number} [options.maxMarks=4] Maximum landmark marks shown besides the waypoint.
+ * @param {number} [options.markSeparationDeg=9] Minimum bearing separation between two marks, degrees.
+ * @param {number} [options.labelDeg=12] Half-angle from strip centre within which the nearest mark displays its caption.
+ * @param {number} [options.closeDistance=25] Metres below which a non-city landmark is omitted as already reached.
+ * @param {number} [options.pickEvery=0.5] Seconds between re-selecting which places are marked.
+ * @param {(tag: string) => HTMLElement} [options.createElement] Element factory (defaults to `document.createElement`).
+ * @returns {{ build: () => void, update: (dt: number) => void }}
+ */
+export function createCompassStrip({
+  getStrip,
+  getContainer,
+  getLocations,
+  getCamera,
+  getWaypoint = () => null,
+  kindOf,
+  placeOf,
+  bearingOf,
+  roundDistance,
+  formatDistance,
+  isDynamic = () => false,
+  pxPerDeg = 2,
+  maxMarks = 4,
+  markSeparationDeg = 9,
+  labelDeg = 12,
+  closeDistance = 25,
+  pickEvery = 0.5,
+  createElement = tag => globalThis.document.createElement(tag),
+}) {
+  const state = { heading: 999, width: 0, pickT: 0, labelled: -1 };
+  const marks = [];
+  const waypointIndex = maxMarks;
+  const chosen = new Array(maxMarks).fill(null);
+  const chosenBearing = new Float64Array(maxMarks + 1);
+  const placePos = { x: 0, z: 0 };
+
+  function build() {
+    const strip = getStrip();
+    strip.innerHTML = compassStripHtml({ pxPerDeg });
+    marks.length = 0;
+    for (let i = 0; i <= maxMarks; i++) {
+      const el = createElement('div');
+      const cap = createElement('b');
+      el.className = i === waypointIndex ? 'mk wp' : 'mk';
+      el.hidden = true;
+      el.appendChild(cap);
+      strip.appendChild(el);
+      marks.push({ el, cap, loc: null, pos: null, name: '', x: 0, z: 0, d: 0, left: NaN, m: -1 });
+    }
+  }
+
+  function crowded(bearing, count, hasWaypoint) {
+    for (let i = 0; i <= maxMarks; i++) {
+      if (i < maxMarks ? i >= count : !hasWaypoint) continue;
+      let diff = Math.abs(chosenBearing[i] - bearing);
+      if (diff > 180) diff = 360 - diff;
+      if (diff < markSeparationDeg) return true;
+    }
+    return false;
+  }
+
+  function setMark(slot, loc, pos, name) {
+    if (slot.loc === loc && slot.pos === pos) return;
+    slot.loc = loc;
+    slot.pos = pos;
+    slot.name = name;
+    slot.m = -1;
+    slot.el.classList.toggle('city', !!loc && kindOf(loc).weight > 1);
+  }
+
+  function pickMarks(cx, cz) {
+    const wp = getWaypoint();
+    const hasWp = !!(wp && wp.pos);
+    setMark(marks[waypointIndex], null, hasWp ? wp.pos : null, hasWp ? wp.title : '');
+    if (hasWp) chosenBearing[maxMarks] = bearingOf(wp.pos.x - cx, wp.pos.z - cz);
+    const locations = getLocations();
+    let count = 0;
+    for (; count < maxMarks; count++) {
+      let best = null;
+      let bestScore = Infinity;
+      let bestBearing = 0;
+      for (let i = 0; i < locations.length; i++) {
+        const loc = locations[i];
+        const kind = kindOf(loc);
+        if (!kind || !kind.marked || !placeOf(loc, placePos)) continue;
+        const dx = placePos.x - cx;
+        const dz = placePos.z - cz;
+        const d = Math.sqrt(dx * dx + dz * dz);
+        const score = d / kind.weight;
+        if (d > kind.marked || d < (loc.kind === 'city' ? kind.reach : closeDistance) || score >= bestScore) continue;
+        const b = bearingOf(dx, dz);
+        if (crowded(b, count, hasWp)) continue;
+        bestScore = score;
+        best = loc;
+        bestBearing = b;
+      }
+      if (!best) break;
+      chosen[count] = best;
+      chosenBearing[count] = bestBearing;
+    }
+    for (let k = 0; k < maxMarks; k++) {
+      const loc = k < count ? chosen[k] : null;
+      setMark(marks[k], loc, null, loc ? loc.name : '');
+      if (loc && placeOf(loc, placePos)) {
+        marks[k].x = placePos.x;
+        marks[k].z = placePos.z;
+      }
+    }
+  }
+
+  function update(dt) {
+    const cam = getCamera();
+    let h = ((-cam.yaw * 180) / Math.PI) % 360;
+    if (h < 0) h += 360;
+    state.pickT -= dt;
+    if (state.pickT <= 0) {
+      state.pickT = pickEvery;
+      const w = getContainer().clientWidth;
+      if (w !== state.width) {
+        state.width = w;
+        state.heading = 999;
+      }
+      pickMarks(cam.x, cam.z);
+    }
+    if (Math.abs(h - state.heading) > 0.25) {
+      state.heading = h;
+      getStrip().style.transform = `translateX(${(state.width / 2 - (h + 360) * pxPerDeg).toFixed(1)}px)`;
+    }
+    const cx = cam.x;
+    const cz = cam.z;
+    let label = -1;
+    let nearest = labelDeg;
+    for (let i = 0; i <= maxMarks; i++) {
+      const slot = marks[i];
+      const on = !!(slot.loc || slot.pos);
+      if (slot.el.hidden === on) slot.el.hidden = !on;
+      if (!on) continue;
+      if (slot.pos) {
+        slot.x = slot.pos.x;
+        slot.z = slot.pos.z;
+      } else if (isDynamic(slot.loc) && placeOf(slot.loc, placePos)) {
+        slot.x = placePos.x;
+        slot.z = placePos.z;
+      }
+      const dx = slot.x - cx;
+      const dz = slot.z - cz;
+      slot.d = Math.sqrt(dx * dx + dz * dz);
+      let r = bearingOf(dx, dz) - h;
+      if (r > 180) r -= 360;
+      else if (r < -180) r += 360;
+      const left = Math.round((h + r + 360) * pxPerDeg * 2) / 2;
+      if (left !== slot.left) {
+        slot.left = left;
+        slot.el.style.left = left + 'px';
+      }
+      const off = Math.abs(r);
+      if (off < nearest) {
+        nearest = off;
+        label = i;
+      }
+    }
+    if (label !== state.labelled) {
+      if (state.labelled >= 0) marks[state.labelled].el.classList.remove('on');
+      if (label >= 0) {
+        marks[label].el.classList.add('on');
+        marks[label].m = -1;
+      }
+      state.labelled = label;
+    }
+    if (label >= 0) {
+      const slot = marks[label];
+      const m = roundDistance(slot.d);
+      if (m !== slot.m) {
+        slot.m = m;
+        slot.cap.textContent = `${slot.name} · ${formatDistance(m)}`;
+      }
+    }
+  }
+
+  return { build, update };
+}

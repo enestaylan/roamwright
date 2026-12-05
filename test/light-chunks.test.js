@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ShaderChunk } from 'three';
+import { installLocalLightCulling } from '../rendering/local-lights.js';
+
+const CALL =
+  'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+const copyOf = name => ({ [name]: ShaderChunk[name] });
+const count = (text, part) => text.split(part).length - 1;
+
+test('a dark point or spot light is passed over whole by a test on its uniform colour', () => {
+  const chunks = copyOf('lights_fragment_begin');
+  installLocalLightCulling(chunks);
+  const text = chunks.lights_fragment_begin;
+  for (const light of ['pointLight', 'spotLight']) {
+    const opened = text.indexOf(`${light} = ${light}s[ i ];\nif ( ${light}.color != vec3( 0.0 ) ) {`);
+    assert.ok(opened > 0, light + ' loop opens its test right after reading the light');
+    const call = text.indexOf(CALL, opened);
+    assert.equal(text.slice(call + CALL.length, call + CALL.length + 2), '\n}', light + ' loop closes its test after the light is shaded');
+    // the shadow and cookie reads of the light lie inside the test
+    const between = text.slice(opened, call);
+    assert.ok(light === 'spotLight' ? between.includes('spotShadowMap[ i ]') : between.includes('getPointShadow('));
+  }
+  assert.equal(count(text, '{'), count(text, '}'), 'braces stay balanced');
+  installLocalLightCulling(chunks);
+  assert.equal(chunks.lights_fragment_begin, text, 'installing twice changes nothing');
+});
+
+test('local light culling refuses a lighting chunk it does not know', () => {
+  assert.throws(
+    () => installLocalLightCulling({ lights_fragment_begin: '#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )' }),
+    /not as expected/,
+  );
+});

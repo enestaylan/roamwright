@@ -1,0 +1,238 @@
+/**
+ * Animated layered storm wall effect (sandstorm, dust wall, or blizzard curtain): concentric curved sheets displaced
+ * downwind and torn by multi-scale drifting tiling noise, lit from sky and sun by day or night, with an inside-wall
+ * dust-density readout for atmospheric thickening.
+ * @module
+ */
+
+import * as THREE from 'three';
+import { stormWallArrays } from '../geometry/storm-wall.js';
+import { createNoise } from '../math/noise.js';
+import { clamp, sstep } from '../math/scalar.js';
+import { pixelTexture } from './textures.js';
+
+/** Default linear RGB colours for a sunlit sand-and-dust storm wall. */
+export const STORM_WALL_COLORS = {
+  shade: [0.17, 0.09, 0.045],
+  lit: [0.95, 0.72, 0.45],
+  haze: [0.78, 0.62, 0.46],
+  sun: [1, 0.93, 0.82],
+};
+
+const DEFAULT_NOISE_SCALES = [
+  [3, 5, 811],
+  [6, 5, 823],
+  [12, 4, 839],
+];
+const glslFloat = n => (Number.isInteger(n) ? `${n}.0` : String(n));
+const glslVec3 = ([r, g, b]) => `vec3(${glslFloat(r)}, ${glslFloat(g)}, ${glslFloat(b)})`;
+
+/**
+ * Generates a tileable 3-channel procedural noise CanvasTexture (coarse, medium, and fine fBm) used to tear and billow
+ * storm-wall curtains.
+ * @param {object} [options]
+ * @param {(u: number, v: number, period: number, octaves: number, seed: number) => number} [options.tfbm] - Tiling fBm sampler (`createNoise().tfbm`).
+ * @param {number} [options.size=256] - Texture width and height in pixels.
+ * @param {number} [options.floor=0.28] - Lower fBm value mapped to 0.
+ * @param {number} [options.span=0.44] - fBm range mapped to `[0, 1]`.
+ * @param {Array<[number, number, number]>} [options.scales] - Three `[period, octaves, seed]` entries for R, G, B channels.
+ * @returns {THREE.CanvasTexture} Repeating RGBA noise texture.
+ */
+export function stormWallNoise({ tfbm, size = 256, floor = 0.28, span = 0.44, scales = DEFAULT_NOISE_SCALES } = {}) {
+  const sample = tfbm ?? createNoise(0).tfbm;
+  const full = v => 255 * clamp((v - floor) / span, 0, 1);
+  const [s0, s1, s2] = scales;
+  return pixelTexture(
+    size,
+    (u, v, o) => {
+      o[0] = full(sample(u, v, s0[0], s0[1], s0[2]));
+      o[1] = full(sample(u, v, s1[0], s1[1], s1[2]));
+      o[2] = full(sample(u, v, s2[0], s2[1], s2[2]));
+    },
+    { data: true },
+  );
+}
+
+/**
+ * Builds a Three.js `BufferGeometry` for a curved layered storm wall using `stormWallArrays`.
+ * @param {object} [options] - Geometry parameters forwarded to `stormWallArrays`.
+ * @returns {THREE.BufferGeometry} Indexed geometry with `position`, `uv`, and `aEdge` attributes.
+ */
+export function stormWallGeometry(options = {}) {
+  const { position, uv, aEdge, index } = stormWallArrays(options);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setAttribute('aEdge', new THREE.BufferAttribute(aEdge, 2));
+  geo.setIndex(new THREE.BufferAttribute(index, 1));
+  return geo;
+}
+
+/**
+ * Builds a towering curved wall of wind-borne sand, dust, or snow with animated billowing curtains, daylight/moonlight
+ * shading, and an inside-wall density readout.
+ * @param {object} [options]
+ * @param {THREE.Object3D | null} [options.parent=null] - Optional scene/group to attach the mesh to.
+ * @param {number} [options.x=0] - Arc centre world X coordinate in metres.
+ * @param {number} [options.z=0] - Arc centre world Z coordinate in metres.
+ * @param {number} [options.radius=1200] - Mean arc radius in metres.
+ * @param {number} [options.sweep=1.5] - Half-angle of the arc in radians.
+ * @param {number} [options.width=150] - Radial thickness across all layers in metres.
+ * @param {number} [options.height=300] - Curtain height in metres.
+ * @param {[number, number]} [options.wind=[0.88, 0.47]] - Horizontal wind direction `[x, z]`.
+ * @param {(x: number, z: number) => number} [options.ground] - Ground height sampler `(x, z) => y` in metres.
+ * @param {(u: number, v: number, period: number, octaves: number, seed: number) => number} [options.tfbm] - Tiling fBm sampler.
+ * @param {THREE.Camera | null} [options.camera=null] - Viewer camera used to compute inside-wall density.
+ * @param {THREE.Color} [options.nightTintColor] - Sky/hemisphere colour blended onto the wall at night.
+ * @param {() => number} [options.ambientRatio] - Returns ambient-to-noon light ratio (`0..1`) for moonlight/overcast floors.
+ * @param {(inside: number) => void} [options.onInside] - Optional callback invoked each frame with inside-wall density (`0..1`).
+ * @param {number} [options.layers=5] - Concentric curtain sheets.
+ * @param {number} [options.along=150] - Segments along the arc.
+ * @param {number} [options.up=10] - Vertical segments.
+ * @param {number} [options.endFade=0.12] - Fraction of arc at each end over which the wall thins and sinks.
+ * @param {number} [options.billow=28] - Metres the wall's upper curtains billow in and out.
+ * @param {number} [options.nightFloor=0.05] - Minimum fraction of noon light on a moonless night.
+ * @param {number} [options.moonTint=0.55] - Blend weight toward `nightTintColor` at night.
+ * @param {{ shade?: [number, number, number], lit?: [number, number, number], haze?: [number, number, number], sun?: [number, number, number] }} [options.colors] - Wall linear RGB palette.
+ * @param {number} [options.renderOrder=7] - Transparent mesh render order.
+ * @param {number | null} [options.layer=null] - Optional Three.js render layer index (`mesh.layers.set(layer)`).
+ * @returns {{
+ *   mesh: THREE.Mesh,
+ *   material: THREE.ShaderMaterial,
+ *   geometry: THREE.BufferGeometry,
+ *   noiseTexture: THREE.CanvasTexture,
+ *   update: (time: number, day: number, strength?: number) => number,
+ *   dispose: () => void,
+ * }} Storm wall handle and zero-allocation per-frame updater returning inside-wall density in `[0, 1]`.
+ */
+export function createStormWall({
+  parent = null,
+  x = 0,
+  z = 0,
+  radius = 1200,
+  sweep = 1.5,
+  width = 150,
+  height = 300,
+  wind = [0.88, 0.47],
+  ground = () => 0,
+  tfbm,
+  camera = null,
+  nightTintColor = new THREE.Color(0.22, 0.28, 0.45),
+  ambientRatio = () => 0,
+  onInside = null,
+  layers = 5,
+  along = 150,
+  up = 10,
+  endFade = 0.12,
+  billow = 28,
+  nightFloor = 0.05,
+  moonTint = 0.55,
+  colors = STORM_WALL_COLORS,
+  renderOrder = 7,
+  layer = null,
+} = {}) {
+  const palette = { ...STORM_WALL_COLORS, ...colors };
+  const [sunR, sunG, sunB] = palette.sun;
+  const geo = stormWallGeometry({ x, z, radius, sweep, width, height, ground, layers, along, up });
+  const noiseTexture = stormWallNoise({ tfbm });
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    transparent: true,
+    depthWrite: false,
+    fog: true,
+    uniforms: {
+      ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+      uTime: { value: 0 },
+      uWind: { value: new THREE.Vector2(wind[0], wind[1]) },
+      uCentre: { value: new THREE.Vector2(x, z) }, // a curtain seen edge on fades, or it shows as a flat sheet
+      uLight: { value: new THREE.Color() },
+      uStrength: { value: 1 },
+      uNoise: { value: noiseTexture },
+    },
+    vertexShader: `/* glsl */
+      #include <common>
+      #include <fog_pars_vertex>
+      attribute vec2 aEdge; uniform float uTime; uniform vec2 uWind, uCentre;
+      varying vec2 vSt, vEdge; varying float vDist, vFace;
+      void main(){
+        vSt = uv; vEdge = aEdge;
+        vec3 p = position;
+        float lift = uv.y * uv.y;
+        p.xz += uWind * (lift * 70.0 + sin(uv.x * 3.1 + uTime * 0.21 + uv.y * 4.0) * 14.0 * uv.y);      // the crest leans downwind and billows
+        vec3 across = normalize(vec3(position.x - uCentre.x, 0.0, position.z - uCentre.y));                    // the curtain faces out from the arc's middle
+        // the wall billows out and in, along it and across it, more the higher it stands: where the ring turns away from the viewer
+        // its side is then a ragged edge, not the straight upright line of a sheet seen edge on
+        float b = uv.x * 0.9 + uTime * 0.03;
+        p.xz += (across.xz * (sin(b * 1.7 + uv.y * 5.0) + 0.6 * sin(b * 3.9 - uv.y * 9.0)) +
+                 vec2(-across.z, across.x) * (sin(b * 2.3 - uv.y * 6.5) + 0.5 * sin(b * 5.1 + uv.y * 11.0))) * ${billow.toFixed(1)} * (0.25 + uv.y);
+        vec4 mvPosition = modelViewMatrix * vec4(p, 1.0); vDist = length(mvPosition.xyz);
+        vFace = abs(dot(normalize(normalMatrix * across), mvPosition.xyz / vDist));
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `/* glsl */
+      #include <common>
+      #include <fog_pars_fragment>
+      uniform float uTime, uStrength; uniform vec3 uLight; uniform sampler2D uNoise;
+      varying vec2 vSt, vEdge; varying float vDist, vFace;
+      void main(){
+        float t = uTime;
+        float tall = texture2D(uNoise, vec2(vSt.x * 0.045 + vEdge.y * 0.3, 0.3 + t * 0.002)).r;               // how high the wall stands here: towers and saddles along it
+        vec2 rise = vec2(vSt.x, vSt.y * 0.42 - t * 0.016);                                                    // the sand streams upward and along
+        float n1 = texture2D(uNoise, rise * vec2(0.12, 0.5) + vec2(-t * 0.006, 0.0)).r;
+        float n2 = texture2D(uNoise, rise * vec2(0.37, 1.3) + vec2(-t * 0.014, n1 * 0.25)).g;
+        float n3 = texture2D(uNoise, rise * vec2(1.2, 3.4) + vec2(-t * 0.03, n2 * 0.2)).b;
+        float n = n1 * 0.5 + n2 * 0.32 + n3 * 0.18;
+        // the same billows a little higher up: where they are thinner above, the billow's top faces the sky and takes the light
+        vec2 above = rise + vec2(0.0, 0.035);
+        float m1 = texture2D(uNoise, above * vec2(0.12, 0.5) + vec2(-t * 0.006, 0.0)).r;
+        float m2 = texture2D(uNoise, above * vec2(0.37, 1.3) + vec2(-t * 0.014, m1 * 0.25)).g;
+        float relief = clamp((n1 * 0.5 + n2 * 0.32) - (m1 * 0.5 + m2 * 0.32), -0.2, 0.2) * 2.5;
+        float end = smoothstep(0.0, ${endFade} * 1.5, vEdge.x + (n2 - 0.5) * ${endFade} * 0.5);                           // the arc's ends thin away and sink, ragged
+        float top = (0.42 + 0.56 * tall) * mix(0.3, 1.0, end), h = vSt.y / top;
+        float crest = 1.0 - smoothstep(0.62 + 0.3 * n2, 1.0 + 0.12 * n3, h);                                  // torn into plumes at the top
+        float body = smoothstep(0.18, 0.62, n + (1.0 - h) * 0.75);                                            // dense at the foot, in rags above
+        // where the arc turns edge on to the viewer its curtains fade, raggedly by the billows, or the wall ends in a straight line
+        float a = crest * body * smoothstep(0.0, ${endFade}, vEdge.x) * end * smoothstep(12.0, 90.0, vDist) * smoothstep(0.03, 0.4, vFace * (0.4 + 1.2 * n)) * uStrength * (0.3 + 0.24 * vEdge.y);
+        float lit = smoothstep(0.2, 0.85, n * 0.55 + h * 0.35 + relief * 0.5);                                // the billows' tops catch the light; the hollows under them are in shade
+        vec3 col = mix(${glslVec3(palette.shade)}, ${glslVec3(palette.lit)}, lit) * (0.82 + 0.3 * n3) * uLight;
+        col = mix(col, ${glslVec3(palette.haze)} * uLight, (1.0 - vEdge.y) * 0.3);                               // the curtains deeper in are paler with the dust before them
+        gl_FragColor = vec4(col, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = renderOrder;
+  mesh.frustumCulled = false;
+  if (layer !== null) mesh.layers.set(layer);
+  if (parent) parent.add(mesh);
+
+  const u = mat.uniforms;
+  function update(time, day, strength = 1) {
+    const k = u.uStrength.value + clamp(strength - u.uStrength.value, -0.02, 0.02);
+    u.uStrength.value = k;
+    u.uTime.value = time;
+    u.uLight.value
+      .setRGB(sunR, sunG, sunB)
+      .lerp(nightTintColor, moonTint * (1 - day))
+      .multiplyScalar(Math.max(nightFloor + (1 - nightFloor) * day, ambientRatio()));
+    let inside = 0;
+    if (camera) {
+      const off = Math.abs(Math.hypot(camera.position.x - x, camera.position.z - z) - radius);
+      inside = sstep(width * 0.9, width * 0.25, off) * sstep(height, height * 0.6, camera.position.y) * k;
+    }
+    if (onInside) onInside(inside);
+    return inside;
+  }
+
+  function dispose() {
+    if (mesh.parent) mesh.parent.remove(mesh);
+    geo.dispose();
+    mat.dispose();
+    noiseTexture.dispose();
+  }
+
+  return { mesh, material: mat, geometry: geo, noiseTexture, update, dispose };
+}

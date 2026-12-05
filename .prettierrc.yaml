@@ -1,0 +1,12 @@
+printWidth: 140
+singleQuote: true
+arrowParens: avoid
+trailingComma: all
+embeddedLanguageFormatting: "off"
+proseWrap: preserve
+overrides:
+  - files:
+      - "*.yaml"
+      - "*.yml"
+    options:
+      singleQuote: false

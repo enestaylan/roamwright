@@ -1,0 +1,386 @@
+/**
+ * Distance-faded, collision-free floating nameplates for cast actors and named crowd groups:
+ * wraps long subtitles onto two lines, renders crisp canvas textures at a paced per-frame
+ * budget, defers `renderer.initTexture` uploads by one frame to avoid GPU stalls, avoids HUD
+ * regions and neighbouring labels (with shoulder fallback), and smoothly fades opacity.
+ * @module
+ */
+import * as THREE from 'three';
+import { clamp, sstep } from '../math/scalar.js';
+import { createLabelLayout } from './label-layout.js';
+
+/** Default title and subtitle canvas font strings. */
+export const DEFAULT_PLATE_FONTS = Object.freeze({
+  name: '600 44px "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif',
+  sub: '500 36px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
+});
+
+/** Default radial backdrop gradient stops behind plate lettering. */
+export const DEFAULT_PLATE_BACKDROP = Object.freeze([
+  [0, 'rgba(4,9,11,.78)'],
+  [0.55, 'rgba(4,9,11,.44)'],
+  [1, 'rgba(4,9,11,0)'],
+]);
+
+const DEFAULT_PLATES_PER_FRAME = 2;
+const DEFAULT_PLATE_SCREEN = 0.031; // plate height as a fraction of viewport height
+const DEFAULT_PLATE_MIN_PX = 36; // minimum plate height in CSS pixels for phone legibility
+const DEFAULT_FIGURE_TO_PLATE = Object.freeze([0.9, 1.6]); // figure-height / plate-height fade range
+const PLATE_CANVAS_WIDTH = 512;
+const PLATE_CANVAS_WIDE = 4; // canvas width in plate-height units
+const LETTER_MARGIN = 0.3; // horizontal padding around measured lettering, in plate heights
+const TEXT_MOST = 3.9; // estimated text width in plate heights before canvas measurement
+const DEFAULT_HEAD_CLEARANCE = 0.35; // metres above actor/group top
+const DEFAULT_SHOULDER_RATIO = 0.76; // fraction of actor height for side-of-shoulder fallback: 1.37 m up a figure of full size
+const _v = new THREE.Vector3(); // module scratch for synchronous screen projection
+
+/**
+ * Splits a long subtitle onto two balanced lines at the space closest to its midpoint,
+ * stripping a trailing or leading separator token (`'·'` by default) at the break point.
+ *
+ * @param {string} subtitle - Subtitle string.
+ * @param {(text: string) => number} measureWidth - Returns pixel width of a line in the subtitle font.
+ * @param {number} [maxWidth=480] - Maximum single-line width (canvas pixels) before wrapping.
+ * @param {string} [separator='·'] - Inline separator stripped at line breaks when present.
+ * @returns {[string, string]} Primary line and optional second line (`''` when unwrapped).
+ */
+export function wrapSubtitle(subtitle, measureWidth, maxWidth = 480, separator = '·') {
+  let l1 = subtitle,
+    l2 = '';
+  if (measureWidth(subtitle) > maxWidth) {
+    let best = -1,
+      bestWidth = 1e9;
+    for (let i = subtitle.indexOf(' '); i > 0; i = subtitle.indexOf(' ', i + 1)) {
+      const w = Math.max(measureWidth(subtitle.slice(0, i)), measureWidth(subtitle.slice(i + 1)));
+      if (w < bestWidth) {
+        bestWidth = w;
+        best = i;
+      }
+    }
+    if (best > 0) {
+      l1 = subtitle.slice(0, best);
+      l2 = subtitle.slice(best + 1);
+      if (separator) {
+        const trail = ' ' + separator;
+        const lead = separator + ' ';
+        if (l1.endsWith(trail)) l1 = l1.slice(0, -trail.length);
+        if (l2.startsWith(lead)) l2 = l2.slice(lead.length);
+      }
+    }
+  }
+  return [l1, l2];
+}
+
+/**
+ * Renders a two-tier nameplate (title and one- or two-line subtitle over a soft radial
+ * backdrop) onto a canvas and reports its aspect ratio and measured lettering width.
+ *
+ * @param {string} name - Primary title text.
+ * @param {string} subtitle - Secondary descriptor text.
+ * @param {string} subColor - CSS colour string for the subtitle line(s).
+ * @param {object} [options]
+ * @param {{ name: string, sub: string }} [options.fonts=DEFAULT_PLATE_FONTS] - Canvas font strings.
+ * @param {string} [options.nameColor='#f3ecd9'] - CSS colour string for the title text.
+ * @param {ReadonlyArray<[number, string]>} [options.backdropStops=DEFAULT_PLATE_BACKDROP] - Radial gradient colour stops.
+ * @param {string} [options.shadowColor='rgba(0,0,0,.95)'] - Text drop shadow colour.
+ * @param {number} [options.shadowBlur=7] - Text drop shadow blur radius (canvas pixels).
+ * @param {string} [options.separator='·'] - Separator stripped at wrap boundaries.
+ * @param {() => HTMLCanvasElement} [options.createCanvas] - Canvas factory (defaults to `document.createElement('canvas')`).
+ * @returns {{ canvas: HTMLCanvasElement, plateH: number, plateWide: number }}
+ */
+export function renderNameplateCanvas(
+  name,
+  subtitle,
+  subColor,
+  {
+    fonts = DEFAULT_PLATE_FONTS,
+    nameColor = '#f3ecd9',
+    backdropStops = DEFAULT_PLATE_BACKDROP,
+    shadowColor = 'rgba(0,0,0,.95)',
+    shadowBlur = 7,
+    separator = '·',
+    createCanvas = () => document.createElement('canvas'),
+  } = {},
+) {
+  const canvas = createCanvas(),
+    g = canvas.getContext('2d');
+  g.font = fonts.sub;
+  const [l1, l2] = wrapSubtitle(subtitle, text => g.measureText(text).width, 480, separator);
+  const heightPx = l2 ? 164 : 128;
+  canvas.width = PLATE_CANVAS_WIDTH;
+  canvas.height = heightPx;
+  const grd = g.createRadialGradient(256, heightPx / 2, 8, 256, heightPx / 2, 250);
+  for (let i = 0; i < backdropStops.length; i++) grd.addColorStop(backdropStops[i][0], backdropStops[i][1]);
+  g.save();
+  g.translate(0, heightPx / 2);
+  g.scale(1, heightPx / PLATE_CANVAS_WIDTH);
+  g.translate(0, -heightPx / 2);
+  g.fillStyle = grd;
+  g.fillRect(0, heightPx / 2 - 256, PLATE_CANVAS_WIDTH, PLATE_CANVAS_WIDTH);
+  g.restore();
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.shadowColor = shadowColor;
+  g.shadowBlur = shadowBlur;
+  let widest = 0;
+  const fit = (text, font, y, color, max) => {
+    g.font = font;
+    const w = g.measureText(text).width;
+    widest = Math.max(widest, Math.min(w, max));
+    g.save();
+    g.translate(256, y);
+    if (w > max) g.scale(max / w, 1);
+    g.fillStyle = color;
+    g.fillText(text, 0, 0);
+    g.fillText(text, 0, 0);
+    g.restore();
+  };
+  fit(name, fonts.name, 42, nameColor, 490);
+  fit(l1, fonts.sub, 95, subColor, 496);
+  if (l2) fit(l2, fonts.sub, 131, subColor, 496);
+  return {
+    canvas,
+    plateH: heightPx / 128,
+    plateWide: (widest / canvas.width) * PLATE_CANVAS_WIDE,
+  };
+}
+
+/**
+ * Creates a zero-allocation per-frame nameplate controller managing sprite creation,
+ * deferred GPU texture initialization, screen-space deconfliction, and smooth opacity fading
+ * for cast actors and shared group anchors.
+ *
+ * @param {object} config
+ * @param {THREE.PerspectiveCamera} config.camera - Active camera.
+ * @param {{ initTexture: (texture: THREE.Texture) => void }} config.renderer - Renderer used to upload canvas textures on the following frame.
+ * @param {{ far: number, opacity: (distance: number, limit?: number) => number }} config.labelRange - Label distance fade curve (`createLabelRange`).
+ * @param {object[]} config.actors - Dense cast actor array.
+ * @param {object[]} [config.groups=[]] - Dense group nameplate anchor array (`createNameplateGroups().groupList`).
+ * @param {() => number} config.getViewportWidth - Returns viewport width in CSS pixels.
+ * @param {() => number} config.getViewportHeight - Returns viewport height in CSS pixels.
+ * @param {() => number} config.getFrame - Returns current frame counter.
+ * @param {() => boolean} [config.isActive] - Returns true when nameplates should be shown (e.g. not on title screen).
+ * @param {(left: number, top: number, right: number, bottom: number) => boolean} [config.blocked] - Returns true when a screen box overlaps HUD controls.
+ * @param {(sprite: THREE.Sprite) => void} [config.onSpriteCreated] - Called once per newly created nameplate sprite (e.g. to place it in a full-res overlay pass).
+ * @param {(actor: object) => any} [config.getActorKey] - Deduplication key for actors sharing a name.
+ * @param {(actor: object) => [string, string, string]} [config.getActorPlate] - Returns `[name, subtitle, subColor]` when creating an actor's plate canvas.
+ * @param {(actor: object) => boolean} [config.isActorEligible] - Returns true when an actor may carry a plate this frame.
+ * @param {(group: object) => any} [config.getGroupKey] - Deduplication key for shared group anchors.
+ * @param {(group: object) => [string, string, string]} [config.getGroupPlate] - Returns `[name, subtitle, subColor]` when creating a group's plate canvas.
+ * @param {(group: object) => number} [config.getGroupScale] - Scale multiplier for a group's plate height.
+ * @param {{ name: string, sub: string }} [config.fonts=DEFAULT_PLATE_FONTS] - Canvas font strings.
+ * @param {string} [config.nameColor='#f3ecd9'] - Title CSS colour.
+ * @param {ReadonlyArray<[number, string]>} [config.backdropStops=DEFAULT_PLATE_BACKDROP] - Backdrop gradient stops.
+ * @param {string} [config.separator='·'] - Subtitle wrap separator.
+ * @param {number} [config.platesPerFrame=2] - Maximum new plate canvases rendered in one frame.
+ * @param {number} [config.capacity=64] - Maximum simultaneous placed plates in layout.
+ * @param {number} [config.margin=6] - Viewport edge margin (CSS pixels).
+ * @param {number} [config.screenShare=0.031] - Plate height as a fraction of viewport height.
+ * @param {number} [config.minPx=36] - Minimum plate height (CSS pixels).
+ * @param {readonly [number, number]} [config.figureToPlate=[0.9, 1.6]] - Figure-to-plate height ratio fade band.
+ * @param {number} [config.headClearance=0.35] - Vertical offset above head (metres).
+ * @param {number} [config.shoulderRatio=0.76] - Vertical fraction of actor height for side-shoulder fallback.
+ * @param {number} [config.renderOrder=20] - Sprite `renderOrder`.
+ * @param {number} [config.anisotropy=4] - Canvas texture anisotropy.
+ * @param {number} [config.fadeRate=8] - Opacity ease rate (1/s).
+ * @param {() => HTMLCanvasElement} [config.createCanvas] - Optional canvas factory for headless tests.
+ * @returns {{ onPlates: (left: number, top: number, right: number, bottom: number) => boolean, updatePlates: (dt: number) => void }}
+ */
+export function createNameplates({
+  camera,
+  renderer,
+  labelRange,
+  actors,
+  groups = [],
+  getViewportWidth,
+  getViewportHeight,
+  getFrame,
+  isActive = () => true,
+  blocked = () => false,
+  onSpriteCreated = null,
+  getActorKey = a => a.def.name,
+  getActorPlate = a => [a.def.name, a.def.sub || '', '#d8c8a8'],
+  isActorEligible = a => a.group.visible && a.pose !== 'dead',
+  getGroupKey = b => b.bodyDef,
+  getGroupPlate = b => [b.bodyDef.name, b.bodyDef.sub, b.bodyDef.color],
+  getGroupScale = b => b.bodyDef.plateScale ?? 1,
+  fonts = DEFAULT_PLATE_FONTS,
+  nameColor = '#f3ecd9',
+  backdropStops = DEFAULT_PLATE_BACKDROP,
+  separator = '·',
+  platesPerFrame = DEFAULT_PLATES_PER_FRAME,
+  capacity = 64,
+  margin = 6,
+  screenShare = DEFAULT_PLATE_SCREEN,
+  minPx = DEFAULT_PLATE_MIN_PX,
+  figureToPlate = DEFAULT_FIGURE_TO_PLATE,
+  headClearance = DEFAULT_HEAD_CLEARANCE,
+  shoulderRatio = DEFAULT_SHOULDER_RATIO,
+  renderOrder = 20,
+  anisotropy = 4,
+  fadeRate = 8,
+  createCanvas = () => document.createElement('canvas'),
+}) {
+  const drawnLast = [];
+  const placements = createLabelLayout({ capacity, margin, blocked });
+  const plateOrder = [];
+  const named = new Set();
+  const view = { on: false, H: 0, W: 0, proj: 0, platePx: 0 };
+  const canvasStyle = { fonts, nameColor, backdropStops, separator, createCanvas };
+
+  const aboveHead = a => a.y + a.height + headClearance;
+  const shoulderHeight = a => a.y + a.height * shoulderRatio;
+
+  function makePlate(a, name, sub, color) {
+    const { canvas, plateH, plateWide } = renderNameplateCanvas(name, sub, color, canvasStyle);
+    a.plateH = plateH;
+    a.plateWide = plateWide;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = anisotropy;
+    const sp = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: true, fog: false, opacity: 0 }),
+    );
+    sp.renderOrder = renderOrder;
+    sp.visible = false;
+    if (onSpriteCreated) onSpriteCreated(sp);
+    a.plate = sp;
+    drawnLast.push(a);
+  }
+
+  function toCard() {
+    for (let i = 0; i < drawnLast.length; i++) {
+      const a = drawnLast[i];
+      renderer.initTexture(a.plate.material.map);
+      a.plateOnCard = true;
+    }
+    drawnLast.length = 0;
+  }
+
+  function onScreen(a, y) {
+    a.deep = Math.max(-_v.set(a.x, y, a.z).applyMatrix4(camera.matrixWorldInverse).z, 0.01);
+    _v.set(a.x, y, a.z).project(camera);
+    if (!(_v.z > -1 && _v.z < 1 && _v.x > -1.15 && _v.x < 1.15 && _v.y > -1.1 && _v.y < 1.2)) return false;
+    a.sx = (_v.x * 0.5 + 0.5) * view.W;
+    a.sy = (-_v.y * 0.5 + 0.5) * view.H;
+    return true;
+  }
+
+  function wantActors() {
+    const { platePx, proj } = view;
+    for (let i = 0; i < actors.length; i++) {
+      const a = actors[i];
+      let want = 0;
+      if (view.on && isActorEligible(a) && a.dist < a.range && (onScreen(a, aboveHead(a)) || onScreen(a, shoulderHeight(a)))) {
+        const figurePx = (a.height / a.dist) * proj;
+        a.ph = clamp((a.deep * platePx) / proj, 0.02, 3.6);
+        want = labelRange.opacity(a.dist, a.range) * sstep(figureToPlate[0], figureToPlate[1], figurePx / platePx);
+        if (want > 0.01) plateOrder.push(a);
+      }
+      a.want = want;
+    }
+  }
+
+  function wantGroups() {
+    const frame = getFrame();
+    for (let i = 0; i < groups.length; i++) {
+      const b = groups[i];
+      b.dist = b.selection.distance(frame);
+      b.want = 0;
+      if (!view.on || b.dist >= b.range || !onScreen(b, aboveHead(b))) continue;
+      b.ph = ((b.deep * view.platePx) / view.proj) * getGroupScale(b);
+      b.want = labelRange.opacity(b.dist);
+      if (b.want > 0.01) plateOrder.push(b);
+    }
+  }
+
+  function placePlate(a, isGroup) {
+    const hpx = (a.ph / a.deep) * view.proj,
+      tall = hpx * (a.plateH || 1),
+      width = hpx * ((a.plateWide ?? TEXT_MOST) + LETTER_MARGIN);
+    let dx = 0,
+      beside = false,
+      bottom = NaN;
+    if (onScreen(a, aboveHead(a))) bottom = placements.place(a.sx, a.sy, width, tall, tall * 2, hpx * 0.12);
+    if (!Number.isFinite(bottom)) {
+      if (isGroup || !onScreen(a, shoulderHeight(a))) return false;
+      beside = true;
+      const clearance = Math.max(8, (a.height * 0.18 * view.proj) / a.deep);
+      dx = width / 2 + clearance;
+      const foot = a.sy + tall / 2;
+      bottom = placements.place(a.sx + dx, foot, width, tall);
+      if (!Number.isFinite(bottom)) {
+        dx = -dx;
+        bottom = placements.place(a.sx + dx, foot, width, tall);
+      }
+      if (!Number.isFinite(bottom)) return false;
+    }
+    a.plateBeside = beside;
+    a.ph = (hpx * a.deep) / view.proj;
+    if (a.plate) a.plate.center.set(0.5 - dx / (hpx * PLATE_CANVAS_WIDE), (bottom - a.sy) / tall);
+    return true;
+  }
+
+  function showPlate(a, k) {
+    if (!a.plate) return;
+    a.plateA = a.dist >= a.range ? 0 : a.plateA + ((a.want || 0) - a.plateA) * k;
+    if (a.plateA < 0.015) {
+      if (a.plate.visible) a.plate.visible = false;
+      return;
+    }
+    const sp = a.plate,
+      hk = a.plateH || 1;
+    sp.visible = true;
+    sp.material.opacity = a.plateA;
+    sp.position.set(a.x, a.plateBeside ? shoulderHeight(a) : aboveHead(a), a.z);
+    sp.scale.set(a.ph * PLATE_CANVAS_WIDE, a.ph * hk, 1);
+  }
+
+  function updatePlates(dt) {
+    const H = getViewportHeight();
+    view.on = isActive();
+    view.H = H;
+    view.W = getViewportWidth();
+    view.proj = H / (2 * Math.tan((camera.fov * Math.PI) / 360));
+    view.platePx = Math.max(screenShare * H, minPx);
+    placements.reset(view.W, H);
+    toCard();
+    plateOrder.length = 0;
+    wantActors();
+    wantGroups();
+    for (let i = 1; i < plateOrder.length; i++) {
+      const a = plateOrder[i];
+      let j = i - 1;
+      while (j >= 0 && plateOrder[j].dist > a.dist) {
+        plateOrder[j + 1] = plateOrder[j];
+        j--;
+      }
+      plateOrder[j + 1] = a;
+    }
+    let made = 0;
+    named.clear();
+    for (let i = 0; i < plateOrder.length; i++) {
+      const a = plateOrder[i],
+        isGroup = !!a.bodyDef,
+        key = isGroup ? getGroupKey(a) : getActorKey(a);
+      if (named.has(key)) {
+        a.want = 0;
+        continue;
+      }
+      if (!a.plate && made < platesPerFrame) {
+        const [name, sub, color] = isGroup ? getGroupPlate(a) : getActorPlate(a);
+        makePlate(a, name, sub, color);
+        made++;
+      }
+      if (placePlate(a, isGroup)) {
+        named.add(key);
+        if (!a.plateOnCard) a.want = 0;
+      } else a.want = 0;
+    }
+    const k = Math.min(1, dt * fadeRate);
+    for (let i = 0; i < actors.length; i++) showPlate(actors[i], k);
+    for (let i = 0; i < groups.length; i++) showPlate(groups[i], k);
+  }
+
+  return { onPlates: placements.overlaps, updatePlates };
+}

@@ -1,0 +1,124 @@
+/**
+ * High-contrast map overlay signs drawn last over every map sheet: the picked-place pulsing pin
+ * and the visitor's breathing position beacon with directional sight cone.
+ * @module
+ */
+import { TAU } from '../math/scalar.js';
+import { DEFAULT_MAP_FONT, drawMapGlyph } from './map-glyphs.js';
+
+const PIN = '#ff6a45';
+const INK = 'rgba(6,12,14,.9)';
+const RING_SECONDS = 2.2;
+const RINGS = 2;
+const RING_REACH = 46;
+const HEAD = 11;
+const STEM = 34;
+const NAME_PX = 17;
+
+const YOU_HALO = 24;
+const YOU_BREATH = 2.6;
+const CONE = 0.62;
+const CONE_REACH = 42;
+
+/**
+ * Draws an animated selection pin with expanding concentric rings and an optional bold label above it.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} x Pin foot X in canvas pixels.
+ * @param {number} y Pin foot Y in canvas pixels.
+ * @param {number} u Physical pixels per CSS pixel.
+ * @param {string} [name] Optional title rendered above the pin head.
+ * @param {object} [options]
+ * @param {string} [options.font=DEFAULT_MAP_FONT]
+ * @param {number} [options.now] Elapsed seconds for ring animation (defaults to `performance.now() / 1000`).
+ */
+export function paintMapPick(ctx, x, y, u, name, { font = DEFAULT_MAP_FONT, now } = {}) {
+  const t = now ?? performance.now() / 1000;
+  ctx.save();
+  for (let i = 0; i < RINGS; i++) {
+    const s = (t / RING_SECONDS + i / RINGS) % 1;
+    const r = (8 + s * (RING_REACH - 8)) * u;
+    ctx.globalAlpha = (1 - s) * 0.9;
+    ctx.lineWidth = 3 * u;
+    ctx.strokeStyle = PIN;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.arc(x, y, 5 * u, 0, TAU);
+  ctx.fill();
+  ctx.lineWidth = 2.5 * u;
+  ctx.strokeStyle = PIN;
+  ctx.stroke();
+  const hy = y - STEM * u;
+  const hr = HEAD * u;
+  const side = Math.asin(hr / (STEM * u));
+  ctx.beginPath();
+  ctx.moveTo(x, y - 4 * u);
+  ctx.arc(x, hy, hr, Math.PI / 2 + side, Math.PI / 2 - side + TAU);
+  ctx.closePath();
+  ctx.fillStyle = PIN;
+  ctx.fill();
+  ctx.lineWidth = 2.5 * u;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  ctx.fillStyle = '#fff6ea';
+  ctx.beginPath();
+  ctx.arc(x, hy, hr * 0.38, 0, TAU);
+  ctx.fill();
+  if (name) {
+    ctx.font = 'bold ' + NAME_PX * u + 'px ' + font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = NAME_PX * 0.32 * u;
+    ctx.strokeStyle = INK;
+    const ny = hy - hr - 6 * u;
+    ctx.strokeText(name, x, ny);
+    ctx.fillStyle = '#ffe2d6';
+    ctx.fillText(name, x, ny);
+  }
+  ctx.restore();
+}
+
+/**
+ * Draws the visitor's map marker: a softly breathing blue halo, an optional directional sight wedge
+ * (when `yaw !== null`), and the player arrow disc.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} x Centre X in canvas pixels.
+ * @param {number} y Centre Y in canvas pixels.
+ * @param {number} u Physical pixels per CSS pixel.
+ * @param {number | null} yaw Facing angle in radians (0 = north), or null when direction is unknown.
+ * @param {object | boolean} [options=true] Boolean `breathe` flag or options object.
+ */
+export function paintMapVisitor(ctx, x, y, u, yaw, options = true) {
+  const opts = typeof options === 'boolean' ? { breathe: options } : options;
+  const breathe = opts.breathe ?? true;
+  const t = opts.now ?? performance.now() / 1000;
+  const breath = breathe ? 0.5 + 0.5 * Math.sin((t / YOU_BREATH) * TAU) : 0.6;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = `rgba(64,160,255,${0.16 + 0.14 * breath})`;
+  ctx.beginPath();
+  ctx.arc(0, 0, (YOU_HALO - 5 + 5 * breath) * u, 0, TAU);
+  ctx.fill();
+  if (yaw !== null) {
+    ctx.rotate(-yaw);
+    const cone = ctx.createRadialGradient(0, 0, 4 * u, 0, 0, CONE_REACH * u);
+    cone.addColorStop(0, 'rgba(160,215,255,.55)');
+    cone.addColorStop(1, 'rgba(160,215,255,0)');
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, CONE_REACH * u, -Math.PI / 2 - CONE, -Math.PI / 2 + CONE);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (opts.drawPlayer) opts.drawPlayer(ctx, u * 1.25);
+  else drawMapGlyph(ctx, 'player', 0, 0, u * 1.25);
+  ctx.restore();
+}

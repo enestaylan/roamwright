@@ -1,0 +1,472 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import {
+  FIGURE_HEIGHT,
+  RIDER,
+  createFigureAssembler,
+  createFigureBuilder,
+  createFigurePose,
+  figureActor,
+  geometryOf,
+  rigHorse,
+} from '../index.js';
+import { FIGURE_POSES, HIPS, LIE, POSE_PARTS, easePose, stanceOf, takePose } from '../motion/figure-pose-table.js';
+import { FIGURE_ACTS, actOf, defineAct, startAct } from '../motion/figure-acts.js';
+import { ANKLE } from '../motion/figure-bones.js';
+import { flatPose, handOf, pointPose, shutPose, spreadPose } from '../motion/figure-fingers.js';
+import { TOP_PACE } from '../motion/figure-locomotion.js';
+
+const DT = 1 / 60;
+const LOOK = { garb: 'tunic', h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short' };
+const material = new THREE.MeshStandardMaterial();
+const { kit, buildBody } = createFigureBuilder();
+const { assembleFigure } = createFigureAssembler({
+  material,
+  holds: kit.holds,
+  mount: () => rigHorse(material, 0x6a4a30, 0x6a2a26, true, 'riding', true, [2, 0]),
+});
+const bodies = new Map(),
+  stage = new THREE.Scene(); // what the figures stand in, and a dead hand's weapon falls into
+// A person in a look, built once a look and assembled afresh each time, stood in the world at (x, z).
+function person(look = LOOK, at = {}) {
+  const key = JSON.stringify(look),
+    geo = body => ({ ...body, geo: geometryOf(body.parts) });
+  if (!bodies.has(key)) bodies.set(key, [geo(buildBody(look, 7, 1)), geo(buildBody(look, 7, 0))]);
+  const [far, near] = bodies.get(key),
+    a = figureActor(assembleFigure(look, 'human', far, near), { look, ...at });
+  a.group.position.set(a.x, 0, a.z);
+  stage.add(a.group);
+  return a;
+}
+// Plays a cast for some seconds as a frame loop does: each actor travels and is posed, then the links are kept.
+function play(motion, cast, seconds, clock) {
+  for (let s = 0; s < Math.round(seconds / DT); s++) {
+    clock.t += DT;
+    cast.forEach((a, i) => {
+      motion.travel(a, DT);
+      motion.poseActor(a, i, DT, clock.t);
+    });
+    motion.applyActorLinks(DT);
+  }
+}
+const world = (o, at = new THREE.Vector3()) => (o.updateWorldMatrix(true, false), at.setFromMatrixPosition(o.matrixWorld));
+const finite = a => {
+  let ok = true;
+  a.group.traverse(o => {
+    for (const v of [...o.position.toArray(), ...o.quaternion.toArray()]) ok &&= Number.isFinite(v);
+  });
+  return ok;
+};
+function pipeline(options = {}) {
+  const clock = { t: 0 },
+    motion = createFigurePose({
+      clock: () => clock.t,
+      hash: (x, z) => (((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1) + 1) % 1,
+      random: () => 0.5,
+      ...options,
+    });
+  return { clock, motion };
+}
+
+test('a figure reports what it draws: a crown FIGURE_HEIGHT up, and a rider RIDER over it', () => {
+  // the body itself, sole to crown, at both levels of detail
+  for (const lod of [1, 0]) {
+    const geo = geometryOf(buildBody(LOOK, 7, lod).parts);
+    geo.computeBoundingBox();
+    assert.ok(Math.abs(geo.boundingBox.min.y) < 0.01, `lod ${lod}: the sole at ${geo.boundingBox.min.y}`);
+    assert.ok(Math.abs(geo.boundingBox.max.y - FIGURE_HEIGHT) < 0.01, `lod ${lod}: the crown at ${geo.boundingBox.max.y}`);
+  }
+  // what it says of itself is its look's share of that
+  for (const h of [0.82, 1, 1.18]) {
+    const look = { ...LOOK, h },
+      geo = body => ({ ...body, geo: geometryOf(body.parts) }),
+      f = assembleFigure(look, 'human', geo(buildBody(look, 7, 1)), geo(buildBody(look, 7, 0)));
+    assert.ok(Math.abs(f.height - FIGURE_HEIGHT * h) < 1e-9, `h ${h}: ${f.height}`);
+    assert.ok(Math.abs(f.group.scale.y - h) < 1e-9, `h ${h}: drawn at ${f.group.scale.y}`);
+  }
+  // posed: what is reported lies within a couple of centimetres of the crown the director reads (the head bone, and a quarter
+  // of a figure over it)
+  const { clock, motion } = pipeline(),
+    at = new THREE.Vector3(),
+    crown = a => (a.head.updateWorldMatrix(true, false), a.head.getWorldPosition(at), at.y + 0.25 * a.group.scale.y);
+  const standing = person(LOOK, { x: 0, z: 0 }),
+    rider = person({ ...LOOK, horse: 0x6a4a30, saddle: 0x6a2a26 }, { x: 4, z: 0 });
+  play(motion, [standing, rider], 5, clock);
+  for (const a of [standing, rider]) {
+    // where a head is turned or tipped moves its crown by a couple of centimetres: the report is within that
+    assert.ok(Math.abs(a.height - crown(a)) < 0.03, `${a.mount ? 'a rider' : 'a figure'} reports ${a.height}, its crown at ${crown(a)}`);
+  }
+  assert.ok(Math.abs(rider.height - standing.height - RIDER) < 1e-9);
+});
+
+test('a pose is taken at once, or eased toward as a spring: no jump, and settled in a few seconds', () => {
+  const a = { pose: 'kneel', cur: new Array(POSE_PARTS).fill(0), poseSpeed: new Array(POSE_PARTS).fill(0) };
+  takePose(a);
+  assert.deepEqual(a.cur, [...stanceOf(a)]);
+  a.pose = 'idle';
+  const to = stanceOf(a),
+    from = a.cur.slice();
+  easePose(a, to, DT);
+  for (let j = 0; j < POSE_PARTS; j++) assert.ok(Math.abs(a.cur[j] - from[j]) <= Math.abs(to[j] - from[j]) + 1e-9);
+  for (let s = 0; s < 240; s++) easePose(a, to, DT);
+  for (let j = 0; j < POSE_PARTS; j++) assert.ok(Math.abs(a.cur[j] - to[j]) < 0.01, `part ${j}`);
+  assert.ok(FIGURE_POSES.dead[LIE] === 1 && FIGURE_POSES.sit[HIPS] < FIGURE_POSES.idle[HIPS]);
+});
+
+test('an act runs its moments, cues once at its time and ends; only a person acts, and only a known act', () => {
+  let cued = 0;
+  const acts = { ...FIGURE_ACTS, nod: defineAct(1, 'right', [[0.4, { nod: 0.3 }]], [0.5, () => cued++]) };
+  const a = { kind: 'human', hold: null, act: null };
+  assert.equal(startAct(a, 'nothing', 0, acts), false);
+  assert.equal(startAct({ ...a, kind: 'horse' }, 'nod', 0, acts), false);
+  assert.ok(startAct(a, 'nod', 0.2, acts));
+  assert.equal(actOf(a, 0.1), null); // not begun
+  let frames = 0;
+  while (a.act) {
+    actOf(a, DT);
+    frames++;
+  }
+  assert.equal(cued, 1);
+  assert.ok(Math.abs(frames * DT - 1.1) < 2 * DT);
+});
+
+test('an actor keeps its optional body parts and its own phase, breath, weight rate and blink clock', () => {
+  const figure = { group: new THREE.Group(), kind: 'human', height: 1.8, worn: new THREE.Object3D(), gearSwings: true };
+  const parts = ['capeL', 'capeR', 'shinL', 'toesL', 'toesR', 'itemL', 'openR', 'openL', 'sheath', 'hairBone', 'sheaths'];
+  for (const name of parts) figure[name] = new THREE.Object3D();
+  const actor = figureActor(figure, { phase: 0.3, breath: 0.7, weightRate: 1.4, blinkIn: 4.5 });
+  for (const name of parts) assert.equal(actor[name], figure[name], name);
+  assert.equal(actor.gearSwings, true);
+  assert.equal(actor.phase, 0.3);
+  assert.equal(actor.breath, 0.7);
+  assert.equal(actor.weightRate, 1.4);
+  assert.equal(actor.blinkIn, 4.5);
+});
+
+test('drawing and sheathing move the blades, scabbard and open fingers with the act', () => {
+  const { clock, motion } = pipeline(),
+    actor = person({ ...LOOK, item: 'daggers' });
+  assert.ok(actor.itemR && actor.sheath && actor.openR);
+  motion.startAct(actor, 'draw');
+  play(motion, [actor], 1.1, clock);
+  assert.ok(actor.itemR.scale.x > 0.9);
+  assert.ok(actor.sheath.scale.x < 0.01);
+  assert.ok(actor.openR.scale.x < 0.01);
+  motion.startAct(actor, 'sheathe');
+  play(motion, [actor], 1.3, clock);
+  assert.ok(actor.itemR.scale.x < 0.01);
+  assert.equal(actor.sheath.scale.x, 1);
+  assert.equal(actor.openR.scale.x, 1);
+});
+
+test('nobody is sent faster than a hard run, and a walk arrives where and when it was sent', () => {
+  const { clock, motion } = pipeline(),
+    a = person();
+  const hurried = motion.newMove(a, 0, 46, 1);
+  assert.ok(Math.abs(hurried.dur - 46 / TOP_PACE.afoot) < 1e-9);
+  a.move = motion.newMove(a, 1, 6, 4);
+  const sent = a.move.dur;
+  play(motion, [a], sent + DT, clock);
+  assert.equal(a.move, null);
+  assert.ok(Math.hypot(a.x - 1, a.z - 6) < 0.05, `${a.x}, ${a.z}`);
+  assert.ok(finite(a));
+});
+
+test("a walk moves the legs and swings the arms; the world's own top pace and acts are taken", () => {
+  const { clock, motion } = pipeline({ topPace: { afoot: 2, mounted: 5 }, acts: { wave: [1, 'right', [[0.5, { ra: -1 }]]] } }),
+    a = person();
+  assert.ok(Math.abs(motion.newMove(a, 0, 10, 1).dur - 5) < 1e-9);
+  assert.ok(motion.startAct(a, 'wave'));
+  a.act = null;
+  const legs = [],
+    arms = [];
+  a.move = motion.newMove(a, 0, 8, 5);
+  for (let s = 0; s < 120; s++) {
+    play(motion, [a], DT, clock);
+    if (s > 50) {
+      legs.push(a.legL.rotation.x);
+      arms.push(a.armR.rotation.x);
+    }
+  }
+  const range = v => Math.max(...v) - Math.min(...v);
+  assert.ok(range(legs) > 0.3, `legs ${range(legs)}`);
+  assert.ok(range(arms) > 0.05, `arms ${range(arms)}`);
+  assert.ok(finite(a));
+});
+
+test('a seat lowers the hips to it, and the ground a body lies on is followed', () => {
+  const { clock, motion } = pipeline({ ground: (x, z) => 0.2 * x }),
+    a = person(LOOK, { x: 2 }),
+    standing = new THREE.Vector3(),
+    seated = new THREE.Vector3();
+  a.y = 0.4;
+  play(motion, [a], 1, clock);
+  world(a.pelvis, standing);
+  a.seat = { y: 0.45 };
+  a.pose = 'sit';
+  play(motion, [a], 3, clock);
+  world(a.pelvis, seated);
+  assert.ok(standing.y - seated.y > 0.3, `${standing.y} → ${seated.y}`);
+  assert.ok(Math.abs(seated.y - (0.4 + 0.45)) < 0.25, `hips at ${seated.y}`);
+  assert.ok(finite(a));
+
+  // Low cushion and ground seats raise the knees so soles stay at floor level instead of sinking underground.
+  const b = person(LOOK, { x: 0 });
+  b.pose = 'sit';
+  for (const height of [0, 0.13]) {
+    b.seat = { y: height };
+    play(motion, [b], 3, clock);
+    assert.ok(world(b.pelvis).y < height + 0.22, `low seat pelvis ${world(b.pelvis).y}`);
+    for (const foot of [b.footL, b.footR]) {
+      assert.ok(Math.abs(world(foot).y - ANKLE) < 0.03, `low seat ankle ${world(foot).y}`);
+    }
+  }
+  assert.ok(finite(b));
+});
+
+test('a backed chair gathers the robe forward through the sit and releases it on rising', () => {
+  const { clock, motion } = pipeline({ seatHere: seat => seat.space === 'room' });
+  const regular = person({ ...LOOK, garb: 'robe' });
+  const tucked = person({ ...LOOK, garb: 'robe' });
+  const away = person({ ...LOOK, garb: 'robe' });
+  regular.seat = { y: 0.44, space: 'room' };
+  tucked.seat = { ...regular.seat, tuckRobe: true };
+  away.seat = { ...tucked.seat, space: 'other room' };
+  const cast = [regular, tucked, away];
+  for (const actor of cast) actor.pose = 'sit';
+  play(motion, cast, 1.5, clock);
+  assert.ok(tucked.worn.rotation.x < -1);
+  assert.ok(regular.worn.rotation.x > 0.5);
+  assert.equal(away.worn.rotation.x, regular.worn.rotation.x);
+  for (const actor of cast) actor.pose = 'idle';
+  play(motion, cast, 2, clock);
+  assert.ok(Math.abs(tucked.worn.rotation.x) < 0.001);
+});
+
+test('a rider gets up on the horse beside them, rides, and gets down again', () => {
+  const hoofs = [],
+    { clock, motion } = pipeline({ hoofbeat: (x, y, z, speed) => hoofs.push(speed) }),
+    a = person({ ...LOOK, horse: 0x6a4a30, saddle: 0x6a2a26 }),
+    hips = new THREE.Vector3();
+  assert.ok(a.mount, 'the look gives a horse');
+  assert.ok(Math.abs(a.mount.y - a.mount.H.seat) < 1e-9);
+  motion.setAfoot(a, 'beside');
+  assert.ok(a.beside, 'horse stands beside the rider');
+  assert.ok(
+    Math.hypot(a.beside.H.mesh.matrixWorld.elements[12] - a.beside.x, a.beside.H.mesh.matrixWorld.elements[14] - a.beside.z) < 1e-6,
+    'setAfoot("beside") updates the horse world matrix immediately',
+  );
+  play(motion, [a], 0.5, clock);
+  const afoot = world(a.pelvis, hips).y;
+  motion.getUp(a);
+  play(motion, [a], 3.5, clock);
+  assert.ok(a.mount && !a.mounting);
+  const up = world(a.pelvis, hips).y;
+  assert.ok(up - afoot > 0.5, `${afoot} → ${up}`);
+  a.move = motion.newMove(a, 0, 20, 4);
+  play(motion, [a], 4.2, clock);
+  assert.ok(hoofs.length > 4 && hoofs.every(Number.isFinite));
+  motion.getDown(a);
+  play(motion, [a], 3, clock);
+  assert.ok(!a.mount && !a.mounting);
+  assert.ok(Math.abs(world(a.pelvis, hips).y - afoot) < 0.15);
+  assert.ok(finite(a));
+});
+
+test('an act moves the arm it names in the saddle, and the other keeps the rein', () => {
+  const { clock, motion } = pipeline({ acts: { wave: [3, 'right', [[0.5, { ra: -2.4 }]]] } }),
+    a = person({ ...LOOK, horse: 0x6a4a30, saddle: 0x6a2a26 });
+  assert.ok(a.mount, 'the look gives a horse');
+  play(motion, [a], 2, clock);
+  const restR = a.armR.rotation.x,
+    restL = a.armL.rotation.x;
+  assert.ok(motion.startAct(a, 'wave'));
+  play(motion, [a], 1.5, clock);
+  assert.ok(a.armR.rotation.x < restR - 1, `right arm ${restR} → ${a.armR.rotation.x}`);
+  assert.ok(Math.abs(a.armL.rotation.x - restL) < 0.15, `left arm ${restL} → ${a.armL.rotation.x}`);
+  assert.ok(finite(a));
+});
+
+test("a runner's foot comes down near under the hips, not thrown out ahead of them", () => {
+  const { clock, motion } = pipeline(),
+    a = person();
+  a.move = motion.newMove(a, 0, 60, 12);
+  play(motion, [a], 3, clock);
+  let farthest = 0;
+  for (let s = 0; s < 180; s++) {
+    play(motion, [a], DT, clock);
+    farthest = Math.max(farthest, a.feet[0], a.feet[1]);
+  }
+  assert.ok(a.speed > 4.5, `running at ${a.speed} m/s`);
+  // a runner lands a third of a metre or so ahead of the hips; before, the swing threw the foot 0.72 m out and drew it back
+  assert.ok(farthest < 0.5, `a foot ${farthest} m ahead of the hips`);
+});
+
+test('one carries another: the carried keeps to the carrier as they walk, and is let go', () => {
+  const { clock, motion } = pipeline(),
+    host = person(),
+    subject = person(LOOK, { x: 0.6 }),
+    a = new THREE.Vector3(),
+    b = new THREE.Vector3();
+  subject.pose = 'dead';
+  takePose(subject);
+  motion.linkActors(subject, host, 'carry');
+  host.pose = 'carry';
+  play(motion, [host, subject], 0.8, clock);
+  host.move = motion.newMove(host, 0, 3, 3);
+  play(motion, [host, subject], 3.2, clock);
+  assert.ok(world(host.chest, a).distanceTo(world(subject.pelvis, b)) < 0.8);
+  motion.unlinkActor(subject);
+  assert.equal(subject.link, null);
+  motion.clearActorLinks();
+});
+
+test('carry posture counterbalances weight backward, lowers hips and turns forearms inward', () => {
+  const { clock, motion } = pipeline(),
+    a = person();
+  a.pose = 'carry';
+  play(motion, [a], 2, clock);
+  assert.ok(a.cur[HIPS] < -0.04, `carry hips ${a.cur[HIPS]}`);
+  assert.ok(a.chest.rotation.x < -0.06, `carry waist counterbalance ${a.chest.rotation.x}`);
+  assert.ok(a.armL.rotation.y > 0.15 && a.armR.rotation.y < -0.15, `carry forearms inward ${a.armL.rotation.y}, ${a.armR.rotation.y}`);
+  assert.ok(a.foreL.rotation.x < -1.1 && a.foreR.rotation.x < -1.1, `carry elbows bent ${a.foreL.rotation.x}, ${a.foreR.rotation.x}`);
+  assert.ok(finite(a));
+});
+
+test('hand shapes: flat open palm for stay and behold, flatter thumb for point, spread fingers for cast', () => {
+  const hand = handOf(),
+    flat = flatPose(hand),
+    spread = spreadPose(hand),
+    shut = shutPose(hand, 0.011, 1, { curl: new Float32Array(hand.thumb), way: new Float32Array(hand.count * 3) }),
+    point = pointPose(hand, 1, { curl: new Float32Array(hand.thumb), way: new Float32Array(hand.count * 3) });
+  // Flat palm keeps every finger straighter than relaxed open.
+  for (let k = 0; k < hand.thumb; k++) assert.ok(flat.curl[k] < hand.open.curl[k], `flat curl ${k}`);
+  // Pointing hand extends first finger and lays the thumb flatter (smaller forward u protrusion) than a closed fist grip.
+  assert.ok(point.curl[0] < 0.1 && point.curl[hand.each] > 1.0);
+  const thumbTip = (hand.thumb + 2) * 3;
+  assert.ok(
+    point.way[thumbTip] < shut.way[thumbTip] + 0.25 && Math.abs(point.way[thumbTip]) < 0.45,
+    `point thumb u ${point.way[thumbTip]}`,
+  );
+  // Spread hand fans fingers apart across the palm from negative (index) to positive (little finger).
+  assert.ok(spread.splay[0] < -0.15 && spread.splay[3] > 0.15);
+
+  const { clock, motion } = pipeline(),
+    a = person({ ...LOOK, grip: true, leftGrip: true });
+  assert.ok(a.gripR && a.gripL, 'both hands bend');
+
+  // stay and behold hold a flat open palm on the right hand
+  assert.ok(motion.startAct(a, 'stay'));
+  play(motion, [a], 1.5, clock);
+  assert.equal(a.gripR.shape, 'flat');
+  play(motion, [a], 4.5, clock);
+  assert.equal(a.gripR.shape, 'open');
+
+  assert.ok(motion.startAct(a, 'behold'));
+  play(motion, [a], 1.4, clock);
+  assert.equal(a.gripR.shape, 'flat');
+  play(motion, [a], 2.5, clock);
+  assert.equal(a.gripR.shape, 'open');
+
+  // point shapes right hand only; cast spreads both hands
+  a.pose = 'point';
+  play(motion, [a], 0.5, clock);
+  assert.equal(a.gripR.shape, 'point');
+  assert.equal(a.gripL.shape, 'open');
+
+  a.pose = 'cast';
+  play(motion, [a], 0.5, clock);
+  assert.equal(a.gripR.shape, 'spread');
+  assert.equal(a.gripL.shape, 'spread');
+  // knuckle quaternions carry non-zero x component from finger splay
+  assert.ok(Math.abs(a.gripR.bones[0].quaternion.x) > 0.05 && Math.abs(a.gripL.bones[0].quaternion.x) > 0.05);
+  assert.ok(finite(a));
+});
+
+test('the gaze follows who holds the stage, and heads turn to them', () => {
+  const { clock, motion } = pipeline(),
+    speaker = person(LOOK, { x: 2.5, z: 2 }),
+    listener = person(LOOK, { yaw: 0 }),
+    cast = [speaker, listener];
+  for (const o of cast) o.inScene = true;
+  motion.setGaze(cast, null);
+  motion.heed(speaker);
+  assert.equal(motion.gaze.who, speaker);
+  play(motion, cast, 2.5, clock);
+  assert.ok(listener.headYaw + listener.lookYaw > 0.15 || listener.head.rotation.y > 0.15, 'the listener looks to the speaker');
+  motion.setGaze(null);
+  assert.equal(motion.gaze.who, null);
+});
+
+test('palms meet a moving head or belt and a seated boot extends and recovers', () => {
+  const { motion, clock } = pipeline();
+  const a = person(LOOK, { yaw: 0.7 });
+  for (const [act, bone, x, y, z] of [
+    ['coverEars', a.head, 0.11, 0.145, 0],
+    ['handsOnHips', a.pelvis, 0.15, 0.035, 0.055],
+  ]) {
+    motion.startAct(a, act);
+    play(motion, [a], 1.2, clock);
+    for (const side of [-1, 1]) {
+      const hand = side < 0 ? a.handL : a.handR;
+      const palm = hand.localToWorld(new THREE.Vector3(0, -0.068, 0.012));
+      const contact = bone.localToWorld(new THREE.Vector3(x * side, y, z));
+      assert.ok(palm.distanceTo(contact) < 0.06, act + ' palm distance ' + palm.distanceTo(contact));
+    }
+  }
+  const rider = person({ ...LOOK, horse: 0x473b34 });
+  play(motion, [rider], 1, clock);
+  const rest = rider.footR.getWorldPosition(new THREE.Vector3());
+  motion.startAct(rider, 'kick');
+  play(motion, [rider], 0.5, clock);
+  assert.ok(world(rider.footR).distanceTo(rest) > 0.45);
+  play(motion, [rider], 1, clock);
+  assert.ok(world(rider.footR).distanceTo(rest) < 0.1);
+});
+
+test('pulling a cord brings the right hand back and casting off cloth opens both arms', () => {
+  const { motion, clock } = pipeline();
+  const actor = person(LOOK);
+  motion.startAct(actor, 'pullCord');
+  play(motion, [actor], 0.32, clock);
+  const reach = world(actor.handR);
+  play(motion, [actor], 0.4, clock);
+  assert.ok(reach.distanceTo(world(actor.handR)) > 0.18);
+  motion.startAct(actor, 'castOffCloak');
+  play(motion, [actor], 0.43, clock);
+  const gathered = world(actor.handR).distanceTo(world(actor.handL));
+  play(motion, [actor], 0.61, clock);
+  assert.ok(world(actor.handR).distanceTo(world(actor.handL)) > gathered + 0.2);
+});
+
+test('a moving carrier supports a shoulder load, a trailing body, and a rider at a named seat', () => {
+  const { motion, clock } = pipeline();
+  const host = person(LOOK, { x: 4, z: 3, yaw: 0.8 });
+  const subject = person({ ...LOOK, h: 0.7, cloak: 0x443322 }, { x: 4.2, z: 3.4 });
+  const pair = [host, subject];
+  play(motion, pair, 0.5, clock);
+  motion.linkActors(subject, host, 'shoulderCarry', 0.7);
+  play(motion, pair, 1, clock);
+  assert.ok(world(subject.pelvis).distanceTo(world(host.armR)) < 0.13);
+  subject.cloakLow.updateWorldMatrix(true, false);
+  const hemDirection = new THREE.Vector3(0, -1, 0).transformDirection(subject.cloakLow.matrixWorld);
+  assert.ok(hemDirection.y < -0.9, 'the hem hangs down from the tipped body');
+  motion.linkActors(subject, host, 'drag', 0.4);
+  play(motion, pair, 1, clock);
+  assert.ok(world(subject.chest).y < host.y + 0.75);
+  assert.ok(world(subject.head).y > world(subject.footR).y);
+  assert.ok(Math.abs(world(subject.footR).y - 0.065 * subject.group.scale.y) < 0.025);
+  host.backSeat = new THREE.Object3D();
+  host.group.add(host.backSeat);
+  host.backSeat.position.set(0, 1.3, -0.2);
+  subject.pose = 'sit';
+  motion.linkActors(subject, host, 'rideBack', 1.4);
+  play(motion, pair, 1.8, clock);
+  host.move = motion.newMove(host, 5, 4, 2);
+  play(motion, pair, 2.3, clock);
+  assert.ok(world(subject.pelvis).distanceTo(world(host.backSeat)) < 0.1);
+  motion.clearActorLinks();
+  assert.equal(subject.link, null);
+  assert.equal(host.hosting, null);
+});

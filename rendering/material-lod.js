@@ -1,0 +1,133 @@
+import * as THREE from 'three';
+
+// Variants of a material: the same look drawn another way (dissolving, on its other side, handed over by distance, tinted by
+// instance). Each is a clone that keeps its base's shader patch and adds its own.
+// A trap for whoever adds one: a clone of a MeshStandardMaterial does not keep its base's `defines` (Three resets them to its
+// own), so a variant of a base that relies on a define must be given it again.
+const SCATTER = 'fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))';
+// A copy of a material that draws only a share of its pixels (share.value, from 0 to 1), scattered evenly: a house built in detail dissolves in over its far version instead of jumping into place, and out again
+// when it is let go. One copy to a material and share (a land's own stone has its own); all share one program.
+const fadings = new WeakMap();
+const rawFading = new WeakMap();
+export function fadingOf(base, share) {
+  const raw = rawFading.get(base) ?? base;
+  let variants = fadings.get(raw);
+  if (!variants) fadings.set(raw, (variants = new Map()));
+  let variant = variants.get(share);
+  if (variant) return variant;
+  variants.set(share, (variant = raw.clone()));
+  rawFading.set(variant, raw);
+  variant.onBeforeCompile = (shader, renderer) => {
+    raw.onBeforeCompile(shader, renderer);
+    shader.uniforms.uShare = share;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uShare;')
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (${SCATTER} > uShare) discard;`);
+  };
+  variant.customProgramCacheKey = () => raw.customProgramCacheKey() + ':dissolving';
+  return variant;
+}
+// A copy of a material that draws only what lies nearer the eye than `reach.value` metres or, with `beyond`, only what lies
+// further: a thing's near version and its far one hand over pixel by pixel across a band `band` metres deep about that distance,
+// each drawing the pixels of the screen-fixed scatter (SCATTER) the other leaves, a share that follows the pixel's distance. No
+// pixel is drawn by both, none by neither, and no stretch of the thing changes all at once. One copy to a material, reach, side
+// and band; both sides and all bands share one program via `uBeyond` and `uHalfBand`.
+const reaching = new WeakMap();
+export function reachOf(base, reach, beyond = false, band = 1) {
+  let variants = reaching.get(base);
+  if (!variants) reaching.set(base, (variants = new Map()));
+  const key = `${beyond}:${band}`;
+  let sides = variants.get(reach);
+  if (!sides) variants.set(reach, (sides = {}));
+  if (sides[key]) return sides[key];
+  const variant = (sides[key] = base.clone()),
+    beyondUniform = { value: beyond ? 1 : 0 },
+    halfBandUniform = { value: band * 0.5 };
+  variant.onBeforeCompile = (shader, renderer) => {
+    base.onBeforeCompile(shader, renderer);
+    shader.uniforms.uReach = reach;
+    shader.uniforms.uBeyond = beyondUniform;
+    shader.uniforms.uHalfBand = halfBandUniform;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uReach;\nuniform float uBeyond;\nuniform float uHalfBand;')
+      .replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>\n{ float rwNear = 1.0 - smoothstep(uReach - uHalfBand, uReach + uHalfBand, length(vViewPosition));\n${handedOver('rwNear')} }`,
+      );
+  };
+  variant.customProgramCacheKey = () => base.customProgramCacheKey() + ':reach';
+  return variant;
+}
+// The same for the instances of an InstancedMesh, each handed over whole and in its own time, using its geometry's `aNear` (an instanced attribute, 0 to 1) is the near version's share of the instance's
+// pixels, which its builder moves from the one end to the other over a moment once the viewer comes within or goes beyond its
+// reach. An instance its version does not draw at all has its vertices put out of sight. handOverShadow gives the near or far
+// version's shadow body, which casts wherever its version draws anything: while an instance is handed over both cast, and their
+// shadows, of one shape in two levels of detail, lie over each other. Both sides share one colour and one shadow program via `uBeyond`.
+const handing = new WeakMap();
+export function handOverOf(base, beyond = false) {
+  let variants = handing.get(base);
+  if (!variants) handing.set(base, (variants = {}));
+  if (variants[beyond]) return variants[beyond];
+  const variant = (variants[beyond] = base.clone()),
+    beyondUniform = { value: beyond ? 1 : 0 };
+  variant.onBeforeCompile = (shader, renderer) => {
+    base.onBeforeCompile(shader, renderer);
+    handOverVertices(shader, beyondUniform);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vNearShare;\nuniform float uBeyond;')
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${handedOver('vNearShare')}`);
+  };
+  variant.customProgramCacheKey = () => base.customProgramCacheKey() + ':handed';
+  return variant;
+}
+export function handOverShadow(beyond = false) {
+  const variant = new THREE.MeshDepthMaterial(),
+    beyondUniform = { value: beyond ? 1 : 0 };
+  variant.onBeforeCompile = shader => handOverVertices(shader, beyondUniform);
+  variant.customProgramCacheKey = () => 'handed-depth';
+  return variant;
+}
+// The fragment's test: the near version (`uBeyond <= 0.5`) keeps the scatter's pixels under its share, the far version the rest
+const handedOver = share => `if (uBeyond > 0.5 ? (${SCATTER} < ${share}) : (${SCATTER} >= ${share})) discard;`;
+// Hands an instance's share (aNear) to the fragments (vNearShare), and puts the vertices of an instance its version does not draw
+// at all out of sight.
+function handOverVertices(shader, beyondUniform) {
+  shader.uniforms.uBeyond = beyondUniform;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aNear;\nvarying float vNearShare;\nuniform float uBeyond;')
+    .replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>\nvNearShare = aNear;\nif (uBeyond > 0.5 ? (aNear >= 1.0) : (aNear <= 0.0)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);`,
+    );
+}
+// The same material for meshes of another kind (kind: 'plain', 'instanced', or 'tinted' for instances with a colour each), drawn as
+// the base is, its shader patch and cache key read from the base whenever it compiles. The renderer keeps one program state to a
+// material: a material shared by meshes of different kinds has its program's parameters worked out anew each time it passes from
+// one kind to the other, a few times every frame.
+const twins = new WeakMap();
+export function twinMaterial(base, kind) {
+  let variants = twins.get(base);
+  if (!variants) twins.set(base, (variants = {}));
+  if (!variants[kind]) {
+    const variant = (variants[kind] = base.clone());
+    variant.onBeforeCompile = (shader, renderer) => base.onBeforeCompile(shader, renderer);
+    variant.customProgramCacheKey = () => base.customProgramCacheKey();
+  }
+  return variants[kind];
+}
+
+/**
+ * Attach a unit-white `instanceColor` buffer `(1, 1, 1)` to an `InstancedMesh` so untinted instanced meshes
+ * share `USE_INSTANCING_COLOR` WebGL programs with tinted batches of the same material without changing shading.
+ *
+ * @template {THREE.InstancedMesh} T
+ * @param {T} mesh
+ * @returns {T}
+ */
+export function whiteInstanceColor(mesh) {
+  if (!mesh.instanceColor) {
+    const count = mesh.instanceMatrix.count;
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3);
+  }
+  return mesh;
+}

@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { PerspectiveCamera, Scene, Vector3 } from 'three';
+import { FLAME_KINDS, createFlameSources } from '../rendering/flame-sources.js';
+import { createFireLightWatch } from '../rendering/fire-light-watch.js';
+import { shakeCamera } from '../rendering/particle-emitters.js';
+import { SITE_RANGE, createSiteSchedule, particleInterval, releaseSpaceSites, siteRank } from '../runtime/effect-sites.js';
+
+test('sites near the viewer in its space send up particles at their rate, and owe no burst after a pause', () => {
+  const schedule = createSiteSchedule(),
+    sites = [
+      { type: 'smoke', x: 0, z: 0, rate: 16 },
+      { type: 'smoke', x: SITE_RANGE + 50, z: 0, rate: 16 },
+      { type: 'fire', x: 2000, z: 0, rate: 16, far: 2500 },
+      { type: 'mist', space: 'hall', x: 0, z: 0, rate: 16 },
+    ],
+    sent = new Map(),
+    send = s => sent.set(s, (sent.get(s) ?? 0) + 1);
+  for (let i = 0; i < 16; i++) schedule.run(sites, 'world', 0, 0, 1 / 16, 1, 1, send); // a second at 16 particles a second
+  assert.equal(sent.get(sites[0]), 16);
+  assert.equal(sent.get(sites[1]), undefined, 'out of range');
+  assert.equal(sent.get(sites[2]), 16, 'a site seen from far');
+  assert.equal(sent.get(sites[3]), undefined, 'in another space');
+  sent.clear();
+  schedule.run(sites, 'world', 0, 0, 60, 1, 1, send);
+  assert.equal(sent.get(sites[0]), 6, 'a long frame sends a few, not a minute of them');
+  assert.equal(schedule.emitterOf(sites[0]), sites[0].emitter);
+});
+
+test("a hearth smokes only while the hour's share of lit hearths is above its rank", () => {
+  const schedule = createSiteSchedule(),
+    hearth = { type: 'smoke', hearth: true, x: 12, z: -40, rate: 100 },
+    rank = siteRank(12, -40);
+  let count = 0;
+  schedule.run([hearth], 'world', 0, 0, 1, 1, rank - 0.01, () => count++);
+  assert.equal(count, 0);
+  schedule.run([hearth], 'world', 0, 0, 1, 1, rank + 0.01, () => count++);
+  assert.ok(count > 0);
+  assert.ok(rank >= 0 && rank < 1);
+});
+
+test('a particle has the room of its space: its own bounds, or floor to roof in a flown space', () => {
+  const room = [],
+    out = { set: (floor, top) => room.splice(0, 2, floor, top) };
+  assert.equal(particleInterval({ particleBounds: (x, y, z, o) => (o.set(1, 2), true) }, { x: 0, y: 0, z: 0 }, out), true);
+  assert.deepEqual(room, [1, 2]);
+  assert.equal(particleInterval({ flightRoom: true, ceiling: () => 3, ground: () => 1 }, { x: 0, y: 0, z: 0 }, out), true);
+  assert.deepEqual(room, [1, 4]);
+  assert.equal(particleInterval({ flightRoom: true, roofHeight: () => NaN, ground: () => 0 }, { x: 0, y: 0, z: 0 }, out), false);
+  assert.equal(particleInterval({ ground: () => 0 }, { x: 0, y: 0, z: 0 }, out), false);
+});
+
+test('a shake moves the camera in dying waves and is spent at its end', () => {
+  const shake = { shake: 0.3, shakeT: 0.6, shakeDur: 0.6, off: new Vector3() },
+    position = new Vector3();
+  let most = 0;
+  for (let i = 0; i < 40; i++) {
+    position.set(0, 0, 0);
+    shakeCamera(shake, position, 1 / 30);
+    most = Math.max(most, position.length());
+  }
+  assert.ok(most > 0 && most < 0.3);
+  assert.equal(shake.shake, 0);
+  position.set(1, 2, 3);
+  shakeCamera(shake, position, 1 / 30);
+  assert.deepEqual(position.toArray(), [1, 2, 3], 'nothing moves once spent');
+});
+
+test('the fire lights go to the nearest fires at night, and flashes and spells take their turn', () => {
+  const scene = new Scene(),
+    camera = new PerspectiveCamera(),
+    { sourceOf, flicker, hourShare } = createFlameSources({ kinds: FLAME_KINDS }),
+    sites = [];
+  for (let i = 0; i < 10; i++) sites.push({ type: 'fire', x: i * 6, y: 0, z: 0, rate: 2 });
+  let clock = 0;
+  const watch = createFireLightWatch({
+    parent: scene,
+    camera,
+    sites,
+    flameOf: s => (s.glow ??= sourceOf(s, s.type === 'fire' ? 'fire' : 'lantern', 1)),
+    flicker,
+    hourShare,
+    elapsed: () => clock,
+    frame: () => Math.round(clock * 30),
+    spaceId: () => 'world',
+    ground: () => 0,
+    openLight: () => 0.2,
+    direct: () => 0.5,
+  });
+  watch.build('medium');
+  const lights = scene.children.filter(o => o.isPointLight);
+  assert.equal(lights.length, 5);
+  assert.equal(lights[0].castShadow, true);
+  watch.fitShadow('low');
+  assert.equal(lights[0].castShadow, false);
+  for (let i = 0; i < 60; i++) {
+    clock += 0.1;
+    watch.update(0.1, 1);
+  }
+  assert.ok(
+    lights.every(l => l.intensity > 0),
+    'five fires hold the five lights at night',
+  );
+  assert.ok(watch.lead.on && watch.lead.intensity > 0);
+  watch.flash(0, 2, 0, [1, 1, 1], 4, 0.5);
+  assert.equal(sites.length, 11);
+  assert.equal(sites.at(-1).born, clock);
+  assert.equal(sites.at(-1).life, 0.5);
+  for (let i = 0; i < 20; i++) {
+    clock += 0.1;
+    watch.update(0.1, 1);
+  }
+  assert.equal(sites.length, 10, 'a flash that has died away is let go');
+  const spell = watch.spell(0.5, 0.5, 1);
+  spell.move({ x: 1, y: 2, z: 3 }, 30);
+  assert.equal(sites.at(-1).kind, 'glow');
+  spell.release();
+  assert.equal(sites.length, 10);
+});
+
+test("a released space's sites leave the list, in order, and no other space's", () => {
+  const sites = [
+    { type: 'fire', space: 'hall', x: 0, z: 0 },
+    { type: 'smoke', x: 1, z: 0 },
+    { type: 'fire', space: 'hall', x: 2, z: 0 },
+    { type: 'fire', space: 'cellar', x: 3, z: 0 },
+  ];
+  const kept = [sites[1], sites[3]];
+  assert.equal(releaseSpaceSites(sites, 'hall'), 2);
+  assert.deepEqual(sites, kept);
+  assert.equal(releaseSpaceSites(sites, 'hall'), 0);
+});

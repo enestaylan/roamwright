@@ -1,0 +1,204 @@
+/**
+ * Waypoint beacons: pillars of coloured light standing on the places a visitor may go to, seen from afar over roofs and
+ * trees. Each finds its own height: in the open it rises over what stands about it (read back by `heightProbe`) and over the
+ * rim of a basin it stands in, so that it shows from outside; under a roof it is as tall as it is given.
+ * @module
+ */
+
+import * as THREE from 'three';
+import { glslFloat } from './glsl-literal.js';
+
+/**
+ * How a beacon fades. Metres, but for the shares.
+ * @typedef {object} BeaconFades
+ * @property {[number, number]} near - From the eye: nothing nearer than the first, full beyond the second (from inside,
+ *   looking up, a beacon would be a white wedge across the picture).
+ * @property {[number, number]} foot - From its foot across the ground: nothing nearer than the first, full beyond the second.
+ * @property {[number, number]} far - From the eye: over this span it thins to `farLeft`, so it never owns the skyline.
+ * @property {number} farLeft - The share left beyond `far`.
+ * @property {number} strength - Its brightness at full.
+ * @property {number} night - The share it loses at night.
+ */
+/** The default {@link BeaconFades}. */
+export const BEACON_FADES = Object.freeze({ near: [5, 20], foot: [3, 14], far: [60, 420], farLeft: 0.85, strength: 0.7, night: 0.45 });
+
+/**
+ * Make waypoint beacons that share their geometry and, by colour, their materials.
+ * @param {object} options
+ * @param {THREE.Camera} options.camera - Whose distance chooses the next beacon to measure.
+ * @param {(x: number, z: number) => number} options.ground - The ground's height, for the rim of a basin.
+ * @param {(x: number, y: number, z: number, radius: number) => Promise<number>} options.heightProbe - The height of the
+ *   highest thing within `radius` metres of a point.
+ * @param {{ value: number }} options.time - A uniform of seconds, for the light's slow ripple.
+ * @param {{ value: number }} options.night - A uniform of how dark it is (0 to 1).
+ * @param {number} [options.defaultHeight] - Metres a beacon in the open stands until it is measured, and at least after.
+ * @param {number} [options.upperClearance] - Metres it rises over the highest thing round it.
+ * @param {number} [options.probeRadius] - Metres round its foot that are measured.
+ * @param {number} [options.maxHeight] - Metres it never rises over.
+ * @param {number} [options.probeDistance] - Metres from the eye within which it is measured.
+ * @param {number} [options.growthRate] - How fast it eases to its height (a share a second).
+ * @param {number[]} [options.rimDistances] - Metres out from its foot at which the ground is read for a basin's rim.
+ * @param {number} [options.rimClearance] - Metres it rises over a basin's rim.
+ * @param {number} [options.bearings] - Bearings round its foot read for the rim.
+ * @param {number} [options.rimQuantile] - The share of bearings that may be lower than the rim taken.
+ * @param {number} [options.widenAt] - Metres from the eye past which it widens to keep at least its width on screen.
+ * @param {number} [options.footRadius] - Metres across half its foot.
+ * @param {number} [options.topRadius] - Metres across half its top.
+ * @param {Partial<BeaconFades>} [options.fades] - How it fades ({@link BEACON_FADES}).
+ * @returns {{ beacon: Function, beaconMaterial: Function, updateBeacons: (deltaSeconds: number) => void,
+ *   release: (mesh: THREE.Mesh) => boolean }}
+ */
+export function createWaypointBeacons({
+  camera,
+  ground,
+  heightProbe,
+  time,
+  night,
+  defaultHeight: HEIGHT = 22,
+  upperClearance: OVER = 7,
+  probeRadius: REACH = 11,
+  maxHeight: TALLEST = 95,
+  probeDistance: MEASURE_NEAR = 450,
+  growthRate: GROW = 1.6,
+  rimDistances: RIM_REACH = [90, 160, 240, 320],
+  rimClearance: RIM_OVER = 18,
+  bearings: AROUND = 16,
+  rimQuantile: ENCLOSED = 0.25,
+  widenAt: WIDEN_FROM = 70,
+  footRadius: FOOT = 0.8,
+  topRadius: TOP = 0.35, // metres: a foot narrower than the top reads as light falling on a spot
+  fades = {},
+}) {
+  const fade = { ...BEACON_FADES, ...fades };
+  const geometry = new THREE.CylinderGeometry(TOP, FOOT, 1, 14, 1, true).translate(0, 0.5, 0),
+    materials = new Map(); // one material for each colour, which every beacon of that colour shares
+  const beacons = [], // every beacon whose height is still to be found or reached
+    _from = new THREE.Vector3();
+  let measuring = false;
+
+  // The shared look: bright at the foot, fading up the pillar with a slow ripple; it fades as it is walked up to (from inside,
+  // looking up, it was a white wedge across the picture), thins with distance and dims at night, so it never owns the skyline.
+  function beaconMaterial(color) {
+    const key = color.getHexString();
+    if (!materials.has(key))
+      materials.set(
+        key,
+        new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          fog: false,
+          uniforms: { uCol: { value: color.clone() }, uTime: time, uNight: night },
+          // vAxis: how far the viewer stands from the pillar's foot, on the ground
+          vertexShader: /* glsl */ `varying vec2 vUv; varying float vD, vAxis;
+        void main(){ vUv = uv;
+          float wide = max(1.0, length((modelViewMatrix * vec4(0.0, position.y, 0.0, 1.0)).xyz) / ${WIDEN_FROM.toFixed(1)});
+          vec4 mv = modelViewMatrix * vec4(position.x * wide, position.y, position.z * wide, 1.0); vD = length(mv.xyz);
+          vAxis = distance(cameraPosition.xz, modelMatrix[3].xz); gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: /* glsl */ `uniform vec3 uCol; uniform float uTime, uNight; varying vec2 vUv; varying float vD, vAxis;
+        void main(){ float a = pow(1.0 - vUv.y, 1.25) * (0.55 + 0.45 * sin(vUv.y * 16.0 - uTime * 2.6 + vUv.x * 6.283));
+          a *= smoothstep(${glslFloat(fade.near[0])}, ${glslFloat(fade.near[1])}, vD) * smoothstep(${glslFloat(fade.foot[0])}, ${glslFloat(fade.foot[1])}, vAxis) * mix(1.0, ${glslFloat(fade.farLeft)}, smoothstep(${glslFloat(fade.far[0])}, ${glslFloat(fade.far[1])}, vD)) * ${glslFloat(fade.strength)} * (1.0 - ${glslFloat(fade.night)} * uNight);
+          gl_FragColor = vec4(uCol * a, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+        }),
+      );
+    return materials.get(key);
+  }
+
+  // A beacon of `color` (a THREE.Color, its parts may pass 1) with its foot at the origin of its parent. Under a roof it is
+  // `under` metres tall and stays so; under the open sky, where its foot stands at (x, y, z) in the world, it finds its height.
+  function beacon(color, under = null) {
+    const mesh = new THREE.Mesh(geometry, beaconMaterial(color));
+    mesh.scale.y = under ?? HEIGHT;
+    if (under === null) beacons.push({ mesh, want: HEIGHT, found: false, rim: -1 });
+    return mesh;
+  }
+
+  // Each frame: finds the height of the nearest beacon not yet measured within reach, and eases every beacon to its height.
+  const _rims = new Float32Array(AROUND);
+  // How high the ground stands round (x, z) on nearly every side, in metres over y; 0 where it is open on a side or more.
+  function enclosedRise(x, y, z) {
+    for (let i = 0; i < AROUND; i++) {
+      const sampleAngle = (i / AROUND) * Math.PI * 2;
+      let top = -Infinity;
+      for (let j = 0; j < RIM_REACH.length; j++)
+        top = Math.max(top, ground(x + Math.cos(sampleAngle) * RIM_REACH[j], z + Math.sin(sampleAngle) * RIM_REACH[j]));
+      _rims[i] = top - y;
+    }
+    _rims.sort();
+    return Math.max(0, _rims[Math.floor(AROUND * ENCLOSED)]);
+  }
+  // The rise over a pit's rim needs only the ground, so it is found for every beacon however far, one a frame, before the
+  // visitor is near enough for the rest of its height to be measured: a beacon in an enclosed basin stands over the rim from afar.
+  function findRim() {
+    for (let i = 0; i < beacons.length; i++) {
+      const beacon = beacons[i];
+      if (beacon.rim >= 0 || !beacon.mesh.parent || !isShown(beacon.mesh)) continue;
+      beacon.mesh.getWorldPosition(_from);
+      const rim = enclosedRise(_from.x, _from.y, _from.z);
+      beacon.rim = rim > 0 ? Math.min(TALLEST, rim + RIM_OVER) : 0;
+      beacon.want = Math.max(beacon.want, beacon.rim);
+      return;
+    }
+  }
+  function updateBeacons(deltaSeconds) {
+    findRim();
+    let next = null,
+      best = MEASURE_NEAR * MEASURE_NEAR;
+    for (let i = beacons.length - 1; i >= 0; i--) {
+      const beacon = beacons[i],
+        mesh = beacon.mesh;
+      if (beacon.found) {
+        mesh.scale.y += (beacon.want - mesh.scale.y) * Math.min(1, GROW * deltaSeconds);
+        if (Math.abs(beacon.want - mesh.scale.y) < 0.05) {
+          mesh.scale.y = beacon.want;
+          beacons[i] = beacons[beacons.length - 1];
+          beacons.pop();
+        }
+        continue;
+      }
+      if (beacon.want > mesh.scale.y) mesh.scale.y += (beacon.want - mesh.scale.y) * Math.min(1, GROW * deltaSeconds); // up to its rim's height meanwhile
+      if (measuring || !mesh.parent || !isShown(mesh)) continue;
+      mesh.getWorldPosition(_from);
+      const distanceSquared = _from.distanceToSquared(camera.position);
+      if (distanceSquared < best) {
+        best = distanceSquared;
+        next = beacon;
+      }
+    }
+    if (!next) return;
+    measuring = true;
+    next.mesh.getWorldPosition(_from);
+    const { x, y, z } = _from;
+    heightProbe(x, y, z, REACH)
+      .then(top => {
+        next.want = Math.min(TALLEST, Math.max(HEIGHT, top - y + OVER, next.rim));
+        next.found = true;
+      })
+      .catch(() => (next.found = true)) // a page that cannot read the picture back keeps the beacons at their own height
+      .finally(() => (measuring = false));
+  }
+
+  // Forgets a beacon in the open sky whose place is let go: it is measured no more, and nothing here holds its mesh. One
+  // under a roof was never kept. Returns whether there was one.
+  function release(mesh) {
+    for (let i = beacons.length - 1; i >= 0; i--)
+      if (beacons[i].mesh === mesh) {
+        beacons[i] = beacons[beacons.length - 1];
+        beacons.pop();
+        return true;
+      }
+    return false;
+  }
+
+  return { beacon, beaconMaterial, updateBeacons, release };
+}
+
+// Whether a mesh and all that holds it are shown
+function isShown(object) {
+  for (; object; object = object.parent) if (!object.visible) return false;
+  return true;
+}

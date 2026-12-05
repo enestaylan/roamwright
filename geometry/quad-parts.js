@@ -1,0 +1,83 @@
+// A pair of triangles with the same attributes along its shared edge only needs
+// four vertices. All such pairs can use the same index buffer on the card.
+const FACE_INDICES = [0, 1, 2, 1, 3, 2];
+
+/**
+ * Indices for independent four-vertex faces, in triangle-list order.
+ * @param {number} faces - How many four-vertex faces the pattern addresses.
+ * @returns {Uint32Array} Six indices per face, with no vertex shared between faces.
+ */
+export function quadIndices(faces) {
+  if (!Number.isSafeInteger(faces) || faces < 0) throw new RangeError('Expected a non-negative face count');
+  const indices = new Uint32Array(faces * 6);
+  for (let face = 0; face < faces; face++) {
+    const base = face * 4,
+      at = face * 6;
+    for (let corner = 0; corner < 6; corner++) indices[at + corner] = base + FACE_INDICES[corner];
+  }
+  return indices;
+}
+
+/**
+ * Pack adjacent pairs in a non-indexed, flat triangle list into four vertices
+ * drawn with quadIndices. Both windings and every attribute seam are kept. A
+ * lone triangle gets a degenerate neighbour. Attributes must be interpolated,
+ * independent of vertex ID and provoking vertex.
+ * @param {object} parts - Typed attribute arrays, including `position`, with complete vertices.
+ * @returns {object} New arrays of the same types, four vertices for each pair or lone triangle.
+ */
+export function quadParts(parts) {
+  const vertices = parts.position.length / 3;
+  if (parts.index || vertices % 3 !== 0) throw new TypeError('Expected a non-indexed triangle list');
+  if (!vertices) return parts;
+  const attributes = Object.entries(parts).map(([name, data]) => ({ name, data, size: data.length / vertices }));
+  if (attributes.some(({ size }) => !Number.isInteger(size) || size <= 0)) throw new TypeError('Expected complete vertex attributes');
+  const matches = new Uint8Array(vertices / 3);
+  function equal(first, second) {
+    for (const { data, size } of attributes) {
+      for (let i = 0; i < size; i++) if (!Object.is(data[first * size + i], data[second * size + i])) return false;
+    }
+    return true;
+  }
+  let faceCount = 0;
+  for (let source = 0; source < vertices; ) {
+    // A first triangle rotated to A,B,C pairs with a second rotated to B,D,C.
+    // Zero means unmatched; otherwise store both rotations in one small integer.
+    let match = 0;
+    if (source + 6 <= vertices) {
+      for (let firstRotation = 0; firstRotation < 3 && !match; firstRotation++) {
+        for (let secondShared = 0; secondShared < 3; secondShared++) {
+          if (
+            equal(source + ((firstRotation + 1) % 3), source + 3 + secondShared) &&
+            equal(source + ((firstRotation + 2) % 3), source + 3 + ((secondShared + 2) % 3))
+          ) {
+            match = 1 + firstRotation * 3 + secondShared;
+            break;
+          }
+        }
+      }
+    }
+    matches[faceCount++] = match;
+    source += match ? 6 : 3;
+  }
+  const packed = {};
+  for (const { name, data, size } of attributes) {
+    const result = (packed[name] = new data.constructor(faceCount * 4 * size));
+    let source = 0,
+      write = 0;
+    for (let face = 0; face < faceCount; face++) {
+      const match = matches[face],
+        firstRotation = match ? Math.floor((match - 1) / 3) : 0,
+        secondShared = match ? (match - 1) % 3 : 0;
+      for (let corner = 0; corner < 4; corner++) {
+        // D follows B in the second triangle. Repeating B for a lone triangle
+        // makes its added neighbour degenerate without inventing an attribute.
+        const offset = corner < 3 ? (firstRotation + corner) % 3 : match ? 3 + ((secondShared + 1) % 3) : 1;
+        const read = (source + offset) * size;
+        for (let i = 0; i < size; i++) result[write++] = data[read + i];
+      }
+      source += match ? 6 : 3;
+    }
+  }
+  return packed;
+}

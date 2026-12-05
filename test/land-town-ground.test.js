@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createTownGround, gateFrame, townFrame, townMask, TOWN_GROUND_SHAPE } from '../geometry/land-town-ground.js';
+import { createNoise } from '../math/noise.js';
+
+const { fbm, vnoise } = createNoise(5);
+const port = {
+  yaw: 0.6,
+  half: 200,
+  depth: 300,
+  quayHalf: 150,
+  quay: 2,
+  rise: 12,
+  gates: [
+    { side: 'back', u: 20 },
+    { side: 'left', v: 150 },
+  ],
+  hill: { u: 60, v: 180, h: 15, r: 50 },
+  keep: { u: -80, v: 200, w: 40, d: 30, terrace: 4 },
+  parade: { u: -80, v: 120, w: 50, d: 40 },
+};
+const inland = { yaw: -1.1, half: 120, depth: 160, inland: true, gates: [{ side: 'front', u: 0 }], keep: {} };
+const blankSite = () => ({ paved: 0, track: 0, yard: 0, chalk: 0, water: 0 });
+
+test("a town's frame turns the world into along-the-front and inland, and back", () => {
+  const f = townFrame({ id: 'port', plan: port, x: 1000, z: -500, water: 0 });
+  assert.ok(Math.abs(f.u(1000, -500)) < 1e-12 && Math.abs(f.v(1000, -500)) < 1e-12);
+  for (const [u, v] of [
+    [0, 0],
+    [120, 40],
+    [-70, 280],
+  ]) {
+    const [x, z] = f.world(u, v);
+    assert.ok(Math.abs(f.u(x, z) - u) < 1e-9 && Math.abs(f.v(x, z) - v) < 1e-9);
+  }
+  // a frame not turned looks towards -Z: inland is north on a map whose north is -Z
+  const straight = townFrame({ id: 'a', plan: { ...port, yaw: 0 }, x: 0, z: 0, water: 0 });
+  assert.deepEqual(straight.world(10, 30), [10, -30]);
+});
+
+test('a gate stands in its wall and leads out of it', () => {
+  assert.deepEqual(gateFrame(port, port.gates[0]), { u: 20, v: 300, out: [0, 1] });
+  assert.deepEqual(gateFrame(port, port.gates[1]), { u: -200, v: 150, out: [-1, 0] });
+  assert.deepEqual(gateFrame(port, { side: 'right', v: 90 }), { u: 200, v: 90, out: [1, 0] });
+  assert.deepEqual(gateFrame(inland, inland.gates[0]), { u: 0, v: 0, out: [0, -1] });
+});
+
+test("a land's towns are masked out to their walls and a way beyond", () => {
+  const frames = [
+      townFrame({ id: 'port', plan: port, x: 0, z: 0, water: 0 }),
+      townFrame({ id: 'in', plan: inland, x: 3000, z: 0, water: 0 }),
+    ],
+    at = (f, u, v) => townMask(frames, ...f.world(u, v));
+  assert.equal(at(frames[0], 0, 150), 1);
+  assert.equal(at(frames[0], 0, -150), 1, "a port's mask reaches out over its harbour");
+  assert.ok(at(frames[0], 0, -300) > 0.5);
+  assert.equal(at(frames[1], 0, -300), 0, "an inland town's ends a little way before its front");
+  assert.equal(at(frames[1], 0, -40), 1);
+  assert.equal(at(frames[0], 500, 150), 0);
+  assert.ok(at(frames[0], 300, 150) > 0 && at(frames[0], 300, 150) < 1);
+  assert.equal(townMask([], 0, 0), 0);
+});
+
+test('a port has a dug harbour, a quay, climbing streets, a hill and a terrace under its keep', () => {
+  const site = blankSite(),
+    ground = createTownGround({ fbm, vnoise, site }),
+    f = townFrame({ id: 'port', plan: port, x: 0, z: 0, water: 0 }),
+    at = (u, v, h = 5) => ground.groundAt(f, ...f.world(u, v), h);
+  assert.equal(at(0, -60, -2), -TOWN_GROUND_SHAPE.harbourDepth, 'the harbour is dug off the quay');
+  assert.equal(at(0, -60, -20), -20, 'never filled where the sea is deeper');
+  assert.equal(at(0, 20), port.quay - 1, 'the quay is level');
+  assert.ok(at(0, 290) > at(0, 100) + 6, 'the streets climb inland');
+  assert.ok(at(60, 180) > at(160, 180) + 10, 'the hill stands over the streets');
+  assert.ok(Math.abs(at(-80, 200) - at(-80, 235) - 4) < 2.5, 'the keep stands on a terrace');
+  assert.equal(at(900, 100, 7), 7, 'far from the town the land is left');
+  Object.assign(site, blankSite());
+  at(-80, 120);
+  assert.equal(site.chalk, 1);
+  assert.equal(site.paved, 1, "inside the walls the ground is the town's own");
+});
+
+test('outside a gate lie its apron, its tracks and its grounds', () => {
+  const site = blankSite(),
+    ground = createTownGround({
+      fbm,
+      vnoise,
+      site,
+      gateGrounds: (frame, gate) => (frame.id === 'port' && gate === 0 ? [[60, 40, 30, 20]] : []),
+    }),
+    f = townFrame({ id: 'port', plan: port, x: 0, z: 0, water: 0 }),
+    ask = (u, v) => {
+      Object.assign(site, blankSite());
+      ground.groundAt(f, ...f.world(u, v), 5);
+      return { ...site };
+    };
+  assert.ok(ask(20, 304).paved > 0.9, 'setts before the threshold');
+  assert.equal(ask(20, 340).paved, 0, 'the apron ends a few paces out');
+  let tracked = 0;
+  for (let u = -80; u <= 120; u += 2) tracked = Math.max(tracked, ask(u, 360).track);
+  assert.ok(tracked > 0.8, 'tracks fan out from the gate');
+  assert.equal(ask(20, 300 + TOWN_GROUND_SHAPE.trackReach + 5).track, 0);
+  assert.ok(ask(20 - 40, 360).yard > 0.9, 'the ground to the right of the way out is beaten bare');
+  assert.equal(ask(20 + 40, 360).yard, 0);
+  assert.equal(ask(-260, 150).yard, 0, 'the other gate has no ground');
+});
+
+test('an inland town stands on the land as it lies', () => {
+  const site = blankSite(),
+    ground = createTownGround({ fbm, vnoise, site }),
+    f = townFrame({ id: 'in', plan: inland, x: 0, z: 0, water: 0 });
+  for (const [u, v] of [
+    [0, 80],
+    [0, -40],
+    [100, 200],
+  ])
+    assert.equal(ground.groundAt(f, ...f.world(u, v), 33.5), 33.5);
+  Object.assign(site, blankSite());
+  ground.groundAt(f, ...f.world(0, 80), 33.5);
+  assert.equal(site.paved, 1);
+  Object.assign(site, blankSite());
+  ground.groundAt(f, ...f.world(0, -6), 33.5);
+  assert.ok(site.paved > 0.5, 'the apron before its front gate');
+});

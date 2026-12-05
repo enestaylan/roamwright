@@ -1,0 +1,303 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>PieceBatch rendering test</title>
+<script type="importmap">
+  { "imports": { "three": "../node_modules/three/build/three.module.js" } }
+</script>
+<pre id="result">Running</pre>
+<script type="module">
+  import * as THREE from 'three';
+  import { quadParts } from '../geometry/quad-parts.js';
+  import { geometryOf } from '../geometry/builder.js';
+  import { createPieceBatch } from '../rendering/piece-batch.js';
+
+  const { fadingOf } = await import('../rendering/material-lod.js');
+  const renderer = new THREE.WebGLRenderer({ antialias: false });
+  const camera = new THREE.OrthographicCamera(-2, 2, 1, -1, 0.1, 10);
+  camera.position.z = 4;
+  const width = 96, height = 48;
+  renderer.setSize(width, height);
+  const target = new THREE.WebGLRenderTarget(width, height);
+  renderer.setRenderTarget(target);
+  const pixels = scene => {
+    renderer.render(scene, camera);
+    const buffer = new Uint8Array(width * height * 4);
+    renderer.readRenderTargetPixels(target, 0, 0, width, height, buffer);
+    return buffer;
+  };
+  let checks = 0;
+  function check(actual, expected, label) {
+    if (!expected.some((value, index) => index % 4 === 0 && value > 0)) throw new Error('Empty reference: ' + label);
+    const mismatch = actual.findIndex((value, index) => value !== expected[index]);
+    if (mismatch >= 0) throw new Error(label + ' differed at byte ' + mismatch);
+    checks++;
+  }
+  const gl = renderer.getContext();
+  const multiDraw = renderer.extensions.has('WEBGL_multi_draw');
+  const hasExtension = renderer.extensions.has.bind(renderer.extensions);
+  try {
+    for (const fallback of [false, true]) {
+      renderer.extensions.has = name => !(fallback && name === 'WEBGL_multi_draw') && hasExtension(name);
+      const Batch = createPieceBatch({ renderer, camera });
+      {
+        const material = new THREE.MeshBasicMaterial({color: 0xfa4730});
+        const scene = new THREE.Scene(), reference = new THREE.Scene();
+        const a = new Batch(material, 65536, 0, undefined, true);
+        const OtherBatch = createPieceBatch({ renderer, camera: camera.clone() });
+        const b = new OtherBatch(material, 0, 0, undefined, true);
+        scene.add(a,b);
+        const indexed = new THREE.PlaneGeometry();
+        for (const insert of [() => a.add(indexed), () => a.upload(indexed.toNonIndexed())]) {
+          let rejected = false;
+          try { insert(); } catch (err) { rejected = err instanceof TypeError; }
+          if (!rejected) throw new Error('Expected an invalid quad layout to be rejected');
+        }
+        indexed.dispose();
+        for(const x of [-1.2, 0, 1.2]){
+          const mesh = new THREE.PlaneGeometry(0.8,0.8).translate(x,0,0).toNonIndexed();
+          const packed = geometryOf(quadParts({position:mesh.attributes.position.array}));
+          const ticket = a.upload(packed);
+          while(ticket.id < 0) a.stepUpload(ticket,24);
+          reference.add(new THREE.Mesh(mesh,material));
+        }
+        check(pixels(scene),pixels(reference),'shared quad pattern');
+        a.move(2,b);
+        if (a.geometry.index !== b.geometry.index) throw new Error('Two cameras duplicated the renderer’s quad index');
+        a.remove(1);
+        reference.children[1].visible=false;
+        if(!a.pack()) throw new Error('Expected quad batch packing');
+        check(pixels(scene),pixels(reference),'packed and moved quad');
+        scene.remove(a);
+        a.free();
+        reference.children[0].visible=false;
+        check(pixels(scene),pixels(reference),'shared quad index survives release');
+        b.free();
+        // A shared index also survives staged buffer growth, including pieces
+        // written to the old buffers while their replacements are filling.
+        for (const forced of [false, true]) {
+          const grown = new Batch(material, 65536, 0, undefined, true);
+          const grownScene = new THREE.Scene(), grownReference = new THREE.Scene();
+          grownScene.add(grown);
+          const put = x => {
+            const mesh = new THREE.PlaneGeometry(0.8, 0.8).translate(x, 0, 0).toNonIndexed();
+            const packed = geometryOf(quadParts({position: mesh.attributes.position.array}));
+            grownReference.add(new THREE.Mesh(mesh, material));
+            return grown.add(packed);
+          };
+          const filler = vertices => {
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vertices * 3), 3));
+            geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0.1);
+            return geometry;
+          };
+          const first = put(-1.2);
+          put(0);
+          grown.add(filler(60000));
+          const roomBefore = grown.held.vertices, buffersBefore = grown.geometry;
+          grown.tend(2048);
+          if (!grown.ahead) throw new Error('Quad growth was not begun at nine tenths');
+          for (let i = 0; i < 6; i++) grown.tend(2048);
+          if (!grown.ahead || grown.geometry !== buffersBefore) throw new Error('Quad growth replaced its buffers too soon');
+          put(1.2);
+          grown.remove(first);
+          grownReference.children[0].visible = false;
+          check(pixels(grownScene), pixels(grownReference), 'quad growth while filling');
+          if (forced) grown.add(filler(6000));
+          else for (let i = 0; grown.ahead && i < 100000; i++) grown.tend(8192);
+          if (grown.ahead) throw new Error('Quad growth never took over');
+          if (grown.held.vertices !== Math.ceil(roomBefore * 1.5) || grown.geometry === buffersBefore)
+            throw new Error('Quad growth kept the old room');
+          check(pixels(grownScene), pixels(grownReference), 'quad growth after');
+          put(-1.2);
+          check(pixels(grownScene), pixels(grownReference), 'quad growth and a piece more');
+          grownScene.remove(grown);
+          grown.free();
+        }
+        material.dispose();
+      }
+      for (const indexed of [false, true]) {
+        const material = new THREE.MeshBasicMaterial({color: 0xfa4730});
+        const batch = new Batch(material, 65536);
+        const scene = new THREE.Scene(), reference = new THREE.Scene();
+        scene.add(batch);
+        const ids = [];
+        for (const x of [-1.2, 0, 1.2, 20]) {
+          const geometry = new THREE.PlaneGeometry(0.8, 0.8).translate(x, 0, 0);
+          const input = indexed ? geometry : geometry.toNonIndexed();
+          ids.push(batch.add(input));
+          reference.add(new THREE.Mesh(input, material));
+        }
+        const label = (indexed ? 'indexed' : 'arrays') + (fallback ? ' fallback' : ' default');
+        if ('indices' in batch) throw new Error(label + ' retained a CPU index buffer');
+        if (indexed) {
+          const actual = new Uint32Array(batch.indexRuns.end);
+          gl.bindBuffer(gl.COPY_READ_BUFFER, batch.geometry.index.buffer);
+          gl.getBufferSubData(gl.COPY_READ_BUFFER, 0, actual);
+          gl.bindBuffer(gl.COPY_READ_BUFFER, null);
+          for (let piece = 0; piece < 4; piece++)
+            for (let i = 0; i < 6; i++) {
+              const expected = [0, 2, 1, 2, 3, 1][i] + piece * 4;
+              if (actual[piece * 6 + i] !== expected)
+                throw new Error(label + ' index store: ' + actual.join(',') + '; expected ' + expected + ' at ' + (piece * 6 + i));
+            }
+        }
+        const image = pixels(scene);
+        const calls = renderer.info.render.calls;
+        if (calls !== (fallback || !multiDraw ? 3 : 2) || renderer.info.render.triangles !== 6)
+          throw new Error(label + ' counters: ' + calls + ' draws, ' + renderer.info.render.triangles + ' triangles');
+        check(image, pixels(reference), label);
+        batch.show(ids[1], false);
+        reference.children[1].visible = false;
+        check(pixels(scene), pixels(reference), label + ' hidden');
+        const share = {value: 0.5};
+        const green = fadingOf(material, share);
+        const view = batch.materialView(green);
+        batch.setView(ids[0], view);
+        reference.children[0].material = green;
+        for (const amount of [0, 0.5, 1, 0.5]) {
+          share.value = amount;
+          check(pixels(scene), pixels(reference), label + ' fade ' + amount);
+        }
+        if (view.geometry !== batch.geometry) throw new Error('Material view needs shared storage');
+        // Compare shadows cast by the same visible pieces through the shared material
+        // view and through ordinary meshes. The slanted light exposes the cast silhouettes.
+        const lit = new THREE.MeshStandardMaterial({color: 0xffffff});
+        const floorGeometry = new THREE.PlaneGeometry(4,2).translate(0,0,-0.6);
+        const setupShadow = group => {
+          const floor = new THREE.Mesh(floorGeometry, lit);
+          floor.receiveShadow = true;
+          const light = new THREE.DirectionalLight(0xffffff,2);
+          light.position.set(2,1,4);
+          light.castShadow = true;
+          light.shadow.mapSize.set(128,128);
+          Object.assign(light.shadow.camera, {left:-3,right:3,bottom:-3,top:3,near:.1,far:12});
+          light.shadow.camera.updateProjectionMatrix();
+          group.add(floor,light);
+          return [floor,light];
+        };
+        material.shadowSide = green.shadowSide = THREE.DoubleSide;
+        batch.castShadow = view.castShadow = true;
+        reference.children.forEach(mesh => {mesh.castShadow=true;});
+        const extras = setupShadow(scene), control = setupShadow(reference);
+        renderer.shadowMap.enabled = true;
+        const shadows = pixels(reference);
+        check(pixels(scene), shadows, label + ' directional shadows');
+        renderer.shadowMap.enabled = false;
+        if (!pixels(reference).some((v,i)=>v !== shadows[i])) throw new Error('Shadow test has no cast shadow');
+        scene.remove(...extras);
+        reference.remove(...control);
+        extras[1].dispose(); control[1].dispose(); lit.dispose(); floorGeometry.dispose();
+        batch.remove(ids[1]);
+        if (!batch.pack()) throw new Error('Expected packing to reclaim unused capacity');
+        check(pixels(scene), pixels(reference), label + ' packed');
+        const moved = new Batch(material);
+        scene.add(moved);
+        batch.move(ids[2], moved);
+        check(pixels(scene), pixels(reference), label + ' moved');
+        batch.setView(ids[0]);
+        if (view.visible) throw new Error('Empty material view still shown');
+        reference.children[0].material = material;
+        check(pixels(scene), pixels(reference), label + ' returned to original material');
+        green.dispose();
+        // A tended batch grows ahead of need: once its pieces pass nine tenths of its room, larger buffers are made and
+        // filled a little each call while pieces are still added and let go, and the picture is the same before, while and after.
+        for (const forced of [false, true]) {
+          const grown = new Batch(material, 70000, indexed ? 105000 : 0);
+          const grownScene = new THREE.Scene(), grownReference = new THREE.Scene();
+          grownScene.add(grown);
+          const plane = x => {
+            const geometry = new THREE.PlaneGeometry(0.8, 0.8).translate(x, 0, 0);
+            return indexed ? geometry : geometry.toNonIndexed();
+          };
+          const put = x => {
+            const input = plane(x);
+            grownReference.add(new THREE.Mesh(input, material));
+            return grown.add(input);
+          };
+          // a piece of triangles with no area, which fills the room and draws nothing
+          const filler = vertices => {
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vertices * 3), 3));
+            geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(vertices * 3), 3));
+            geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(vertices * 2), 2));
+            if (indexed) geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(Math.floor(vertices * 1.5 / 3) * 3), 1));
+            geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0.1);
+            return geometry;
+          };
+          const first = put(-1.2);
+          put(0);
+          grown.add(filler(64000));
+          const tendLabel = label + (forced ? ' grown ahead, finished at once' : ' grown ahead');
+          const roomBefore = grown.held.vertices, buffersBefore = grown.geometry;
+          grown.tend(2048);
+          if (!grown.ahead) throw new Error(tendLabel + ': larger buffers were not begun at nine tenths');
+          for (let i = 0; i < 6; i++) grown.tend(2048);
+          if (!grown.ahead || grown.geometry !== buffersBefore) throw new Error(tendLabel + ': the present buffers must draw while the larger ones fill');
+          put(1.2); // written to the present buffers while the larger ones fill
+          grown.remove(first);
+          grownReference.children[0].visible = false;
+          check(pixels(grownScene), pixels(grownReference), tendLabel + ' while filling');
+          if (forced) grown.add(filler(6000)); // more than the present buffers hold: the larger ones are finished at once
+          else for (let i = 0; grown.ahead && i < 100000; i++) grown.tend(8192);
+          if (grown.ahead) throw new Error(tendLabel + ': the larger buffers never took over');
+          if (grown.held.vertices !== Math.ceil(roomBefore * 1.5) || grown.geometry === buffersBefore)
+            throw new Error(tendLabel + ': room ' + grown.held.vertices + ' after ' + roomBefore);
+          check(pixels(grownScene), pixels(grownReference), tendLabel + ' after');
+          put(-1.2); // and the batch goes on taking pieces
+          check(pixels(grownScene), pixels(grownReference), tendLabel + ' and a piece more');
+          grownScene.remove(grown);
+          grown.free();
+        }
+        // A piece sent a share at a time is not drawn until all of it is written, then draws as one added whole; one whose
+        // room is given back on the way leaves room for the next, and the batch is not packed while one is on its way.
+        {
+          const sent = new Batch(material, 70000, indexed ? 105000 : 0);
+          const sentScene = new THREE.Scene(), sentReference = new THREE.Scene();
+          sentScene.add(sent);
+          const plane = x => {
+            const geometry = new THREE.PlaneGeometry(0.8, 0.8, 6, 6).translate(x, 0, 0);
+            return indexed ? geometry : geometry.toNonIndexed();
+          };
+          const whole = plane(-1.2);
+          sent.add(whole);
+          sentReference.add(new THREE.Mesh(whole, material));
+          const dropped = sent.upload(plane(1.2));
+          sent.stepUpload(dropped, 100);
+          sent.dropUpload(dropped);
+          const part = plane(0), ticket = sent.upload(part);
+          let steps = 0, written = 0;
+          while (ticket.id < 0 && steps < 10000) {
+            const wrote = sent.stepUpload(ticket, 96);
+            if (wrote <= 0) throw new Error(label + ' upload: a step wrote nothing');
+            written += wrote;
+            steps++;
+            if (ticket.id < 0 && steps === 3) {
+              if (sent.needsPack(1)) throw new Error(label + ' upload: packed while a piece was on its way');
+              check(pixels(sentScene), pixels(sentReference), label + ' upload, on its way');
+            }
+          }
+          if (ticket.id < 0 || steps < 4) throw new Error(label + ' upload: ' + steps + ' steps, id ' + ticket.id);
+          sentReference.add(new THREE.Mesh(part, material));
+          check(pixels(sentScene), pixels(sentReference), label + ' upload, all of it written');
+          sent.remove(ticket.id);
+          sentReference.children[1].visible = false;
+          check(pixels(sentScene), pixels(sentReference), label + ' upload, let go');
+          if (sent.stepUpload(ticket, 1e9) !== 0) throw new Error(label + ' upload: a finished ticket wrote again');
+          sentScene.remove(sent);
+          sent.free();
+        }
+        batch.free();
+        moved.free();
+        reference.children.forEach(mesh => mesh.geometry.dispose());
+        material.dispose();
+      }
+    }
+    if (gl.getError() !== gl.NO_ERROR) throw new Error('WebGL error');
+    result.textContent = 'PASS r' + THREE.REVISION + ', ' + checks + ' matching pixel buffers, multi-draw available: ' + multiDraw;
+  } catch (error) {
+    result.textContent = 'FAIL ' + error.stack;
+  } finally {
+    target.dispose();
+    renderer.dispose();
+  }
+</script>

@@ -1,0 +1,283 @@
+/**
+ * Choosing what each cell shows from where the camera is: a whole object by distance, a cell's copies whole (near or far), or
+ * each copy by its own hashed handover distances (`near -> far -> impostor`), with a hysteresis so none flickers at an edge.
+ * The choice is written into the cell's record (`cell-lod-cell.js`); the edges it is made from are measured by
+ * `cell-lod-edges.js`, the meshes are set to it by `cell-lod-swap.js`, and the batches and the table are told by
+ * `cell-lod-shown.js`.
+ * @module
+ */
+import {
+  MODE_ALL_FAR,
+  MODE_ALL_IMPOSTOR,
+  MODE_MIXED,
+  MODE_NONE,
+  TIER_FAR,
+  TIER_HIDDEN,
+  TIER_IMPOSTOR,
+  TIER_NEAR,
+  ensureInstanceMetadata,
+} from './cell-lod-cell.js';
+import { measureEdges } from './cell-lod-edges.js';
+import { showCopiesByTier, showCopiesWhole } from './cell-lod-shown.js';
+import { syncUnbatchedMeshes } from './cell-lod-swap.js';
+/**
+ * A cell's choice, as one fitting makes it: which tier its copies are shared among, how many in each, and which of the three
+ * changed since the last fitting.
+ * @typedef {object} TierChoice
+ * @property {number} mode - How the copies are shared among the tiers (a `MODE_…`).
+ * @property {number} was - The mode at the last fitting.
+ * @property {number} near - Copies drawn near.
+ * @property {number} far - Copies drawn far.
+ * @property {number} imp - Copies drawn as impostors.
+ * @property {boolean} nearChanged - Whether the near copies differ from the last fitting's.
+ * @property {boolean} farChanged - Whether the far copies differ.
+ * @property {boolean} impChanged - Whether the impostors differ.
+ */
+
+/**
+ * Where the cell lies from the camera, and whether it has a far copy and impostors to hand over to.
+ * @param {import('./cell-lod.js').CellLodState} lod - The level of detail's state.; its `place` is filled in.
+ * @param {import('./cell-lod-cell.js').Cell} cell - The cell.
+ * @param {import('./cell-lod-cell.js').CellRecord} at - The cell's record.
+ */
+function measureCell(lod, cell, at) {
+  const { view, place } = lod,
+    dx = view.cx - at.cx,
+    dz = view.cz - at.cz;
+  place.horizontalSq = dx * dx + dz * dz;
+  place.rawHorizDist = Math.sqrt(place.horizontalSq);
+  place.detailDistance = place.rawHorizDist / view.rangeScale - at.r;
+  place.hasFar = cell.far !== undefined || Boolean(cell.lo?.instanceMatrix);
+  place.hasImp = at.impBatch >= 0 && at.species >= 0;
+}
+
+// The most a cell is drawn from the camera: the distance, stretched by the lens as far as impostors are capped, and never
+// past the cell's own reach.
+function reachOf(lod, at) {
+  const view = lod.view;
+  return Math.min(view.distance * (view.lensScale > 1 ? Math.min(view.lensScale, lod.impostorLensCap) : 1), at.until);
+}
+
+// A cell whose near object is not instanced: shown whole while it is within range, as it always was.
+function showWholeObject(lod, cell, at) {
+  cell.mesh.visible = lod.place.detailDistance < reachOf(lod, at);
+}
+
+// A cell without per-copy handovers (no jitter, and no impostors): its near mesh within the detail distance, else its far copy
+// (batched, or its own), whole; and thinned past a share of the distance where the cell says how many it holds in full.
+function showCellWhole(lod, cell, at) {
+  const { view, place, table } = lod,
+    shown = place.detailDistance < reachOf(lod, at),
+    nearDistance =
+      view.cy === undefined ? place.detailDistance : Math.sqrt(place.horizontalSq + (view.cy - at.cy) ** 2) / view.rangeScale - at.r,
+    nearThreshold = Math.min(view.detail, at.near) * view.lensScale,
+    near = !place.hasFar || nearDistance < nearThreshold;
+  cell.mesh.visible = shown && near;
+  if (cell.lo) cell.lo.visible = shown && !near;
+  let count = cell.farN ?? at.total;
+  if (cell.full !== undefined) {
+    count = Math.max(1, (cell.full * (place.detailDistance < view.distance * lod.thinFrom ? 1 : lod.thinTo) * view.density) | 0);
+    cell.mesh.count = count;
+    if (cell.lo) cell.lo.count = count;
+  }
+  if (cell.far === undefined) return;
+  const farCopies = shown && !near ? count : 0;
+  at.farCount = farCopies;
+  at.mode = farCopies > 0 ? MODE_ALL_FAR : MODE_NONE;
+  if (farCopies > 0) lod.drawEnds[at.batch] = Math.max(lod.drawEnds[at.batch], cell.farStart + Math.min(cell.farN, farCopies));
+  if (!lod.perInstanceTable) {
+    // one entry a cell: how many of its copies the batch draws
+    if (table.data[cell.far] !== farCopies) {
+      table.data[cell.far] = farCopies;
+      if (lod.compact) lod.dirty[at.batch] = 1;
+      view.changed = true;
+    }
+  } else showCopiesWhole(lod, cell, farCopies);
+}
+
+/**
+ * The cell's distance from the camera in three dimensions, counting its height where the camera's is given.
+ * @param {import('./cell-lod.js').CellLodState} lod - The level of detail's state, its `place` and `view` measured.
+ * @param {import('./cell-lod-cell.js').CellRecord} at - The cell's record.
+ * @returns {number} Metres.
+ */
+function distanceIn3D(lod, at) {
+  const { view, place } = lod;
+  return view.cy === undefined ? place.rawHorizDist : Math.sqrt(place.horizontalSq + (view.cy - at.cy) ** 2);
+}
+
+// A cell that lies altogether within one tier, or past them all, is chosen at once from its nearest and farthest points. The
+// choice says which tier, and which of the three changed; returns whether the cell was decided so.
+function chooseWholeCell(lod, at, limit) {
+  const { place, edges, choice } = lod,
+    wasNear = at.nearCount,
+    wasFar = at.farCount,
+    wasImp = at.impCount,
+    cellDist3D = distanceIn3D(lod, at);
+  choice.mode = MODE_NONE;
+  choice.near = 0;
+  choice.far = 0;
+  choice.imp = 0;
+  if (place.rawHorizDist - at.r > edges.impMax) {
+    // Entire cell lies past outer visibility range.
+    if (choice.was !== MODE_NONE) {
+      at.tiers.fill(TIER_HIDDEN, 0, limit);
+      choice.nearChanged = wasNear > 0;
+      choice.farChanged = wasFar > 0;
+      choice.impChanged = wasImp > 0;
+    }
+    return true;
+  }
+  if ((!place.hasFar && !place.hasImp) || (edges.near > 0 && cellDist3D + at.r < edges.nearMin)) {
+    // Entire cell is strictly within `near`.
+    choice.near = limit;
+    if (wasNear !== limit || choice.was !== MODE_NONE) {
+      at.tiers.fill(TIER_NEAR, 0, limit);
+      choice.nearChanged = true;
+      choice.farChanged = wasFar > 0;
+      choice.impChanged = wasImp > 0;
+    }
+    return true;
+  }
+  if (place.hasFar && cellDist3D - at.r > edges.nearMax && place.rawHorizDist + at.r < edges.farMin) {
+    // Entire cell is strictly within `far`.
+    choice.mode = MODE_ALL_FAR;
+    choice.far = limit;
+    if (choice.was !== MODE_ALL_FAR || wasFar !== limit) {
+      at.tiers.fill(TIER_FAR, 0, limit);
+      choice.nearChanged = wasNear > 0;
+      choice.farChanged = true;
+      choice.impChanged = wasImp > 0;
+    }
+    return true;
+  }
+  if (
+    place.hasImp &&
+    (place.hasFar ? place.rawHorizDist - at.r > edges.farMax : cellDist3D - at.r > edges.nearMax) &&
+    place.rawHorizDist + at.r < edges.impMin
+  ) {
+    // Entire cell is strictly within `impostor`.
+    choice.mode = MODE_ALL_IMPOSTOR;
+    choice.imp = limit;
+    if (choice.was !== MODE_ALL_IMPOSTOR || wasImp !== limit) {
+      at.tiers.fill(TIER_IMPOSTOR, 0, limit);
+      choice.nearChanged = wasNear > 0;
+      choice.farChanged = wasFar > 0;
+      choice.impChanged = true;
+    }
+    return true;
+  }
+  return false;
+}
+
+// A straddling cell: each copy is asked against its own hashed handover distances, and keeps its tier until it has crossed the
+// edge by the hysteresis, so that none flickers where it stands near one.
+function chooseEachCopy(lod, at, limit) {
+  const { view, place, edges, choice } = lod,
+    px = at.px,
+    py = at.py,
+    pz = at.pz,
+    hNear = at.hNear,
+    hFar = at.hFar,
+    hImp = at.hImp,
+    tiers = at.tiers,
+    cx = view.cx,
+    cz = view.cz,
+    cy = view.cy,
+    { near, far, imp, jitter, nearHyst, farHyst } = edges,
+    hasFar = place.hasFar,
+    hasImp = place.hasImp,
+    impostorHysteresis = lod.impostorHysteresis;
+  let nearCount = 0,
+    farCount = 0,
+    impCount = 0;
+  choice.mode = MODE_MIXED;
+  for (let k = 0; k < limit; k++) {
+    const ix = cx - px[k],
+      iz = cz - pz[k],
+      d2Sq = ix * ix + iz * iz,
+      d3Sq = cy === undefined ? d2Sq : d2Sq + (cy - py[k]) * (cy - py[k]),
+      was = tiers[k];
+
+    let tier = TIER_HIDDEN;
+    if (near > 0) {
+      const myNear = near * (1 + jitter * (2 * hNear[k] - 1)) + (was === TIER_NEAR ? nearHyst : -nearHyst);
+      if (myNear > 0 && d3Sq < myNear * myNear) tier = TIER_NEAR;
+    }
+    if (tier === TIER_HIDDEN && hasFar) {
+      const myFar = far * (1 + jitter * (2 * hFar[k] - 1)) + (was === TIER_FAR ? farHyst : -farHyst);
+      if (myFar > 0 && d2Sq < myFar * myFar) tier = TIER_FAR;
+    }
+    if (tier === TIER_HIDDEN && hasImp) {
+      const myImp = imp * (1 + jitter * 0.5 * (2 * hImp[k] - 1)) + (was === TIER_IMPOSTOR ? impostorHysteresis : -impostorHysteresis);
+      if (myImp > 0 && d2Sq < myImp * myImp) tier = TIER_IMPOSTOR;
+    }
+
+    if (tier !== was) {
+      tiers[k] = tier;
+      if (was === TIER_NEAR || tier === TIER_NEAR) choice.nearChanged = true;
+      if (was === TIER_FAR || tier === TIER_FAR) choice.farChanged = true;
+      if (was === TIER_IMPOSTOR || tier === TIER_IMPOSTOR) choice.impChanged = true;
+    }
+    if (tier === TIER_NEAR) nearCount++;
+    else if (tier === TIER_FAR) farCount++;
+    else if (tier === TIER_IMPOSTOR) impCount++;
+  }
+  choice.near = nearCount;
+  choice.far = farCount;
+  choice.imp = impCount;
+  if (farCount === limit) choice.mode = MODE_ALL_FAR;
+  else if (impCount === limit) choice.mode = MODE_ALL_IMPOSTOR;
+  else if (nearCount === limit || (nearCount === 0 && farCount === 0 && impCount === 0)) choice.mode = MODE_NONE;
+}
+
+/**
+ * Fit a cell whose copies hand over one by one: choose each copy's tier, set its near mesh (and its unbatched far copy, if it
+ * has one) to the choice, and tell its batch, the table and its impostor batch what changed.
+ * @param {import('./cell-lod.js').CellLodState} lod - The level of detail's state., the cell measured into its `place`.
+ * @param {import('./cell-lod-cell.js').Cell} cell - The cell.
+ * @param {import('./cell-lod-cell.js').CellRecord} at - The cell's record.
+ */
+function showCellByInstance(lod, cell, at) {
+  ensureInstanceMetadata(cell, at);
+  const { view, place, choice } = lod,
+    total = at.total,
+    // Impostors cost 2 triangles each, so impostor-backed forest cells keep full canopy density unless thinImpostors is set.
+    thinShare =
+      (!place.hasImp || lod.thinImpostors) && cell.full !== undefined && place.detailDistance >= view.distance * lod.thinFrom
+        ? lod.thinTo
+        : 1,
+    limit = cell.full !== undefined ? Math.max(1, Math.min(total, (cell.full * thinShare * view.density) | 0)) : total;
+  measureEdges(lod, at);
+  // a change in how many copies are left in changes what each tier shows, whatever else moved
+  choice.nearChanged = choice.farChanged = choice.impChanged = at.activeLimit !== limit;
+  choice.was = at.mode;
+  if (!chooseWholeCell(lod, at, limit)) chooseEachCopy(lod, at, limit);
+  at.mode = choice.mode;
+  at.activeLimit = limit;
+  at.nearCount = choice.near;
+  at.farCount = choice.far;
+  at.impCount = choice.imp;
+  syncUnbatchedMeshes(lod, cell, at);
+  if (cell.far !== undefined) {
+    if (choice.far > 0) lod.drawEnds[at.batch] = Math.max(lod.drawEnds[at.batch], cell.farStart + Math.min(cell.farN, limit));
+    if (lod.compact) {
+      if (choice.farChanged || choice.was !== choice.mode) lod.dirty[at.batch] = 1;
+    } else if (lod.perInstanceTable) showCopiesByTier(lod, cell, at);
+  }
+  if (place.hasImp && (choice.impChanged || choice.was !== choice.mode)) lod.impDirty[at.impBatch] = 1;
+}
+
+/**
+ * Fit one cell to the camera: a whole object by distance, a cell's copies whole where they do not hand over one by one, and
+ * each copy by its own distances where they do.
+ * @param {import('./cell-lod.js').CellLodState} lod - The level of detail's state., the frame's view in its `view`.
+ * @param {import('./cell-lod-cell.js').Cell} cell - The cell.
+ * @param {import('./cell-lod-cell.js').CellRecord} at - The cell's record.
+ */
+export function showCell(lod, cell, at) {
+  measureCell(lod, cell, at);
+  if (!at.sourceMatrix) showWholeObject(lod, cell, at);
+  else if (!lod.place.hasImp && lod.jitter === 0) showCellWhole(lod, cell, at);
+  else showCellByInstance(lod, cell, at);
+}

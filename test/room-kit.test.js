@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { createRoomKit, createRoomMaterials, createUnitShapes, finishRoom } from '../index.js';
+import { computeIndoorBounds, createRoomLightRuntime, seedOfId, stirRoomDust, updateRoomLight } from '../rendering/room-light.js';
+import { createHash } from '../math/random.js';
+
+const shapes = createUnitShapes();
+
+// Every array a room's builders hold is made of finite numbers, in whole triangles.
+function assertSound(R) {
+  for (const [name, gb] of Object.entries(R.B)) {
+    if (!gb.count) continue;
+    const { position, normal, color } = gb.parts(false);
+    assert.equal(position.length % 9, 0, name);
+    for (const array of [position, normal, color]) for (const v of array) assert.ok(Number.isFinite(v), name);
+  }
+}
+const vertices = R => Object.values(R.B).reduce((sum, gb) => sum + gb.count / 3, 0);
+const sky = (day, time = 3) => ({
+  day,
+  dusk: 0.1,
+  wet: 0,
+  dust: 0,
+  nightSky: 0.6,
+  horizon: new THREE.Color(0.7, 0.75, 0.8),
+  zenith: new THREE.Color(0.35, 0.5, 0.8),
+  sunColor: new THREE.Color(1, 0.95, 0.85),
+  sunDir: new THREE.Vector3(0.3, day > 0.5 ? 0.7 : -0.2, 0.2).normalize(),
+  time,
+});
+
+// A small room: four walls, a window and an open door, boards and beams, a hearth, a candle and a hanging lamp.
+function smallRoom(kit, id = 'small', origin = { x: 100, z: -40 }) {
+  const R = kit.startRoom(id, origin);
+  kit.boards(R, -3, 3, -2.5, 2.5);
+  kit.beamedCeiling(R, -3, 3, -2.5, 2.5, 3);
+  const north = kit.wallRun(R, [-3, -2.5], [3, -2.5], 3);
+  kit.wallRun(R, [3, -2.5], [3, 2.5], 3, [{ at: 2.5, w: 1.2, h: 1.3, sill: 0.9, fill: kit.glazed({ shutters: true }) }]);
+  kit.wallRun(R, [3, 2.5], [-3, 2.5], 3, [{ at: 4.5, w: 1.1, h: 2.1, sill: 0, fill: kit.doorLeaf({ open: 1.2 }) }]);
+  kit.wallRun(R, [-3, 2.5], [-3, -2.5], 3);
+  const mantel = kit.hearth(R, north, 3, 3);
+  kit.candle(R, 0.4, mantel.y, -2.5 + mantel.d / 2, { stick: true });
+  kit.hangingLamp(R, 0, 2.2, 0.5, 3);
+  return R;
+}
+
+test('a room kit with nothing passed builds a sound room and notes its light, its sites and what bars the way', () => {
+  const sites = [],
+    kit = createRoomKit({ shapes, addSite: site => sites.push(site) }),
+    R = smallRoom(kit);
+  assertSound(R);
+  assert.ok(vertices(R) > 2000);
+  // the window, and the door standing open, let the sky in; the hearth, the candle and the lamp light the room
+  assert.equal(R.windows.length, 2);
+  assert.equal(R.windows[0].weight, 1);
+  assert.ok(R.windows[1].weight > 0 && R.windows[1].weight < 1);
+  assert.equal(R.lamps.length, 3);
+  assert.deepEqual(
+    sites.map(s => [s.space, s.type]),
+    [
+      ['small', 'fire'],
+      ['small', 'light'],
+      ['small', 'light'],
+    ],
+  );
+  assert.equal(R.fireboxes.length, 1);
+  // four walls bar the way, the south one in two pieces either side of its door, and the hearth
+  assert.equal(R.solid.length, 6);
+  assert.ok(R.occluders.length > 10);
+  // every point noted is in the world, about the room's origin
+  for (const lamp of R.lamps) assert.ok(Math.abs(lamp.x - 100) < 3.1 && Math.abs(lamp.z + 40) < 2.6);
+});
+
+test('a room is the same for the same hash, and its tones change with another', () => {
+  const bytes = hash => {
+    const R = smallRoom(createRoomKit({ shapes, hash }));
+    return Object.values(R.B).map(gb => (gb.count ? Buffer.from(gb.parts(false).color.buffer).toString('base64') : ''));
+  };
+  assert.deepEqual(bytes(createHash(5)), bytes(createHash(5)));
+  assert.notDeepEqual(bytes(createHash(5)), bytes(createHash(6)));
+});
+
+test('the furniture builds at every option, and what stands on the floor bars the way', () => {
+  const kit = createRoomKit({ shapes }),
+    R = kit.startRoom('furnished', { x: 0, z: 0 });
+  kit.table(R, 0, 0, 1.6, 0.8, 0.76);
+  kit.table(R, 2, 1, 1, 1, 0.78, 0.4, { turned: true });
+  kit.bench(R, 0, 0.6, 1.5);
+  kit.stool(R, 1, -1, { h: 0.7 });
+  kit.chair(R, -1, 0, 0.3, { arms: true });
+  kit.chair(R, -2, 1, Math.PI, { plush: true, arms: true, y: 0.4 });
+  kit.barrel(R, 3, 0, 3);
+  kit.barrel(R, 3, 0.4, 4, { lying: true, yaw: 1 });
+  kit.tankard(R, 0, 0.76, 0, 1);
+  kit.jug(R, 0.2, 0.76, 0.1);
+  kit.bottle(R, -0.2, 0.76, 0.1);
+  kit.cards(R, 0.1, 0.76, -0.1, 10, 3);
+  kit.shelves(R, 0, -3, 0, 2, 0.4, [0.4, 0.9, 1.4], (row, x, y, z) => kit.books(R, x, y, z, 0, 1.8, row));
+  kit.rug(R, 0, 1, 3, 2, 0x803020, 0x203050);
+  assertSound(R);
+  // two tables, a bench, two chairs, the standing barrel and the shelves bar the way; the stool and the lying barrel do not
+  assert.equal(R.solid.length, 7);
+  assert.deepEqual(kit.turn(1, 2, 0, 0.5, 0.25), [1.5, 2.25]);
+});
+
+test('a straight flight climbs the same either way along either axis, and a winding stair rises round its newel', () => {
+  const kit = createRoomKit({ shapes }),
+    counts = [];
+  for (const along of ['x', 'z'])
+    for (const [foot, top] of [
+      [2, -2],
+      [-2, 2],
+    ]) {
+      const R = kit.startRoom('stair', { x: 0, z: 0 }),
+        flight = { foot, top, rise: 3, along };
+      kit.stairFlight(R, { ...flight, from: 0, to: 1, steps: 12 });
+      kit.stairBalustrade(R, { ...flight, side: 0 });
+      assertSound(R);
+      counts.push(vertices(R));
+      // the highest tread's top stands at the flight's rise, at its head end
+      const p = R.B.wood.parts(false).position;
+      let highest = -Infinity;
+      for (let i = 1; i < p.length; i += 3) highest = Math.max(highest, p[i]);
+      assert.ok(highest > 3 && highest < 3 + 1.8, `the newel at the head stands over the landing (${along}, ${foot})`);
+    }
+  assert.equal(new Set(counts).size, 1);
+  assert.equal(kit.flightHeight({ foot: 2, top: -2, rise: 3 }, 0), 1.5);
+
+  const R = kit.startRoom('shaft', { x: 0, z: 0 }),
+    head = kit.spiralStair(R, { newel: 0.2, wall: () => 2, splits: [1], rise: 3, steps: 16, turns: 2, start: 0, landing: 0.75 });
+  assert.equal(head, 6);
+  assertSound(R);
+  assert.deepEqual(R.solid, [{ x: 0, z: 0, r: 0.32 }]);
+});
+
+test('an arcade stands a column at each end of each bay, and a dome opens its drum and its eye to the sky', () => {
+  const kit = createRoomKit({ shapes }),
+    R = kit.startRoom('hall', { x: 0, z: 0 });
+  kit.arcade(R, { x: 5, from: -6, bay: 3, bays: 4, ends: [-7, 7], spring: 3, gallery: 4.5, ceiling: 7 });
+  assert.equal(R.solid.length, 5);
+  const top = kit.dome(R, 0, 0, 4, 7, 1.6, { windows: 3, segs: 24 });
+  assert.ok(top > 7 + 1.6 + 3);
+  assert.equal(R.windows.length, 24 / 3 + 1);
+  assert.equal(R.windows.at(-1).ny, -1);
+  kit.ceilingRound(R, -6, 6, -6, 6, 7, 0, 0, 4.15);
+  assertSound(R);
+});
+
+test('a finished room is a space with its light baked in, which follows the hour', async () => {
+  const kit = createRoomKit({ shapes }),
+    R = smallRoom(kit, 'lit'),
+    materials = createRoomMaterials(),
+    registered = [],
+    lights = [];
+  const space = await finishRoom(
+    R,
+    { name: 'A lit room', spawn: { x: 1, z: 1.5, yaw: 0 }, bx: 3, bz: 2.5, ceiling: () => 3, indoor: 0.6 },
+    {
+      materials,
+      register: s => (registered.push(s), s),
+      warm: async () => {},
+      updateLight: (runtime, dt) => (lights.push(dt), updateRoomLight(runtime, dt, sky(0.8))),
+      env: { fog: 0.002 },
+      flightRoom: 0.3,
+      fields: { lowLens: true },
+    },
+  );
+  assert.equal(registered[0], space);
+  assert.equal(space.id, 'lit');
+  assert.deepEqual(space.env, { fog: 0.002, indoor: 0.6 });
+  assert.equal(space.lowLens, true);
+  assert.deepEqual(space.spawn, { x: 101, z: -38.5, yaw: 0, up: undefined, pitch: undefined });
+  assert.equal(space.ceiling(100, -40), 3);
+  assert.equal(space.ground(100, -40), 0);
+  // smoke is held under the hearth's mantel, nowhere else
+  const out = new THREE.Vector2(),
+    fire = R.fireboxes[0];
+  assert.equal(space.particleBounds(fire.x, 0.5, fire.z, out), true);
+  assert.deepEqual([out.x, out.y], [0.02, fire.top]);
+  assert.equal(space.particleBounds(100, 0.5, -38, out), false);
+  // every lit surface carries its baked light; glass and flames do not
+  const meshes = space.group.children.filter(c => c.isMesh);
+  assert.ok(meshes.length >= 6);
+  for (const mesh of meshes) {
+    const lit = mesh.material !== materials.glass && mesh.material !== materials.flame;
+    assert.equal('aInteriorSky' in mesh.geometry.attributes, lit);
+  }
+  assert.ok(
+    space.group.children.some(c => c.isPoints),
+    'a room with windows has dust in its air',
+  );
+  space.arrive();
+  space.tick(0.016);
+  assert.deepEqual(lights, [0, 0.016]);
+  assert.ok(materials.uniforms.uWindowSky.value.r > 0.5);
+});
+
+test("a room's light: its box, its blend by day and by night, and the dust walkers part", () => {
+  const kit = createRoomKit({ shapes }),
+    R = smallRoom(kit, 'box'),
+    bounds = computeIndoorBounds(R, { ceiling: () => 3, bx: 3, bz: 2.5 });
+  assert.deepEqual(bounds, { x0: 97, x1: 103, y0: 0, y1: 3, z0: -42.5, z1: -37.5 });
+  assert.equal(seedOfId('box'), seedOfId('box'));
+  assert.notEqual(seedOfId('box'), seedOfId('bow'));
+  const uniforms = createRoomMaterials().uniforms,
+    runtime = createRoomLightRuntime({ id: 'box', bounds, uniforms, windows: R.windows, occluders: R.occluders, seed: 4 });
+  updateRoomLight(runtime, 0, sky(1, 0));
+  const dayLamp = uniforms.uLampGlow.value,
+    daySky = uniforms.uWindowSky.value.clone();
+  updateRoomLight(runtime, 0, sky(0, 0));
+  assert.ok(uniforms.uLampGlow.value > 2 * dayLamp, 'the lamps are nearly all the light there is at night');
+  assert.ok(uniforms.uWindowSky.value.r < daySky.r && uniforms.uWindowSky.value.b > 0, 'a faint blue moonlight comes in');
+  let stirred = 0;
+  const disturb = runtime.motes.disturbAt;
+  runtime.motes.disturbAt = (...args) => (stirred++, disturb(...args));
+  stirRoomDust(runtime, 100, 0, -40, 0, 1.4, 0);
+  stirRoomDust(runtime, 300, 0, -40, 0, 1.4, 0); // far outside: no dust stirred
+  assert.equal(stirred, 1);
+  let told = 0;
+  updateRoomLight(runtime, 0.016, sky(1, 1), () => told++);
+  assert.equal(told, 1);
+});
+
+test('the room materials read the room light, and the window glass is its own program', () => {
+  const sky = { uSky: { value: new THREE.Color(1, 1, 1) }, uNight: { value: 0 } },
+    shared = new THREE.MeshStandardMaterial({ vertexColors: true }),
+    M = createRoomMaterials({ shared: { stone: shared }, sky });
+  assert.notEqual(M.stone, shared, 'a world material is copied, never changed by a room');
+  assert.equal(shared.onBeforeCompile.toString(), new THREE.MeshStandardMaterial().onBeforeCompile.toString());
+  assert.equal(M.glass.customProgramCacheKey(), 'room-window');
+  const shader = { uniforms: {}, vertexShader: '', fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+  M.glass.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.uSky, sky.uSky);
+  assert.match(shader.fragmentShader, /totalEmissiveRadiance \+= paneTone/);
+  for (const key of ['stone', 'wood', 'cloth', 'plain', 'plaster', 'polished', 'metal']) assert.ok(M[key].isMaterial, key);
+});

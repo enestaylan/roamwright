@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>World map and wayfinding · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <style>
+      aside#wayfinding {
+        position: absolute;
+        top: 56px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        pointer-events: none;
+      }
+      #compass {
+        position: relative;
+        width: min(360px, 76vw);
+        height: 28px;
+        overflow: hidden;
+        border: 1px solid #f7edcf48;
+        border-radius: 0.45rem;
+        background: #0f2324d8;
+      }
+      #compass-strip {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        will-change: transform;
+      }
+      #compass-strip span,
+      #compass-strip i {
+        position: absolute;
+        top: 4px;
+        transform: translateX(-50%);
+        font-size: 11px;
+        color: #d9e8e3;
+      }
+      #compass-strip span.c {
+        font-weight: 700;
+        color: #fff6df;
+      }
+      #compass-strip span.n {
+        color: #ffb25a;
+      }
+      #compass-strip i {
+        top: 10px;
+        width: 1px;
+        height: 6px;
+        background: #f7edcf55;
+      }
+      #compass-strip .mk {
+        position: absolute;
+        bottom: 2px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #62e6cb;
+        transform: translateX(-50%);
+      }
+      #compass-strip .mk.wp {
+        background: #ffb25a;
+      }
+      #compass-strip .mk b {
+        display: none;
+      }
+      #where-line {
+        padding: 3px 10px;
+        border-radius: 0.35rem;
+        background: #0f2324cc;
+        font-size: 12px;
+        color: #f3ecd9;
+        white-space: nowrap;
+      }
+      #pick-card {
+        position: absolute;
+        right: clamp(10px, 1.8vw, 22px);
+        top: 62px;
+        z-index: 2;
+        max-width: 240px;
+        padding: 8px 11px;
+        border: 1px solid #f7edcf48;
+        border-radius: 0.45rem;
+        background: #0f2324e4;
+        color: #f3ecd9;
+        font-size: 12px;
+        pointer-events: auto;
+      }
+      #pick-card b {
+        display: block;
+        font-size: 13px;
+        color: #fff6df;
+      }
+      #pick-card small {
+        display: block;
+        color: #8ff0dc;
+        margin: 2px 0 4px;
+      }
+      #pick-card p {
+        margin: 0;
+        color: #d9e8e3;
+      }
+      #mini {
+        position: absolute;
+        left: clamp(10px, 1.8vw, 22px);
+        top: 62px;
+        z-index: 2;
+        width: 118px;
+        height: 118px;
+        border: 1px solid #f7edcf48;
+        border-radius: 50%;
+        background: #0b1114;
+      }
+      #legend {
+        position: absolute;
+        left: clamp(10px, 1.8vw, 22px);
+        top: 196px;
+        z-index: 2;
+        width: 150px;
+        padding: 6px 8px;
+        border: 1px solid #f7edcf48;
+        border-radius: 0.45rem;
+        background: #0f2324e4;
+        color: #f3ecd9;
+        font-size: 12px;
+      }
+      #legend h4 {
+        margin: 4px 0 2px;
+        font-size: 11px;
+        color: #8ff0dc;
+      }
+      #legend .lg {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        padding: 1px 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      #legend .lg canvas {
+        width: 24px;
+        height: 24px;
+      }
+      #legend .lg.off {
+        opacity: 0.4;
+      }
+      @media (max-width: 640px), (max-height: 560px) {
+        #legend {
+          display: none;
+        }
+      }
+      /* A page narrower than the compass strip and the card beside it: the mini-map waits below the wayfinding. */
+      @media (max-width: 640px) {
+        #mini {
+          top: 118px;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      id="sheet"
+      tabindex="0"
+      aria-label="Interactive cartographic atlas and shaded terrain map with collision-free labels, signs and relief"
+    ></canvas>
+    <canvas id="mini" aria-label="Mini-map of the island about the visitor"></canvas>
+    <aside id="legend" hidden aria-label="Map layers"></aside>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/world-map.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="42" required />
+          <button type="submit" title="Generate another archipelago" aria-label="Generate another archipelago">→</button>
+        </form>
+      </div>
+    </header>
+    <aside id="wayfinding" aria-label="Compass and whereabouts">
+      <div id="compass"><div id="compass-strip"></div></div>
+      <div id="where-line"></div>
+    </aside>
+    <aside id="pick-card" hidden aria-label="Selected place">
+      <b id="pick-name"></b>
+      <small id="pick-kind"></small>
+      <p id="pick-desc"></p>
+    </aside>
+    <footer>
+      <div class="caption">
+        <h1>World map and wayfinding</h1>
+        <p>Shaded atlas relief, baked terrain sheets, collision-free lettering, interactive pan/zoom/tap, and a live compass strip.</p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Map view">
+          <button type="button" data-view="atlas" aria-pressed="true">Atlas</button>
+          <button type="button" data-view="terrain" aria-pressed="false">Terrain sheet</button>
+          <button type="button" data-view="parchment" aria-pressed="false">Parchment</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./world-map.js"></script>
+  </body>
+</html>

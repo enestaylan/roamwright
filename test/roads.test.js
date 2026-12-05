@@ -1,0 +1,483 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { ROAD_RIBBON, roadRibbon } from '../geometry/road-ribbon.js';
+import { bridgeSpanPath, bridgeSpanPaths, planBridgeFrame, planRoadBridges } from '../geometry/road-bridges.js';
+import {
+  ARCH_BRIDGE_DEFAULTS,
+  SEGMENTAL_BRIDGE_DEFAULTS,
+  buildArchBridge,
+  buildSegmentalBridge,
+  buildStoneBridge,
+} from '../geometry/bridge-masonry.js';
+import { GB } from '../geometry/builder.js';
+import { layRoads } from '../rendering/road-ribbons.js';
+import { DEFAULT_TRAFFIC_OXEN, OXEN_DRAWING, createRoadTrafficRenderer } from '../rendering/road-traffic.js';
+import { ROAD_TRAFFIC, createRoadTraffic } from '../motion/road-traffic.js';
+import { spacedCurve } from '../math/curve.js';
+import { mulberry32 } from '../math/random.js';
+
+const flat = () => 2,
+  sand = () => ({ r: 0.4, g: 0.3, b: 0.2 }),
+  grass = () => ({ r: 0.2, g: 0.35, b: 0.15 }),
+  readers = { ground: flat, soil: sand, verge: grass };
+
+test('a road is a ribbon five vertices across that follows the ground and fades out at its ends', () => {
+  const road = {
+      pts: [
+        [0, 0],
+        [60, 0],
+        [120, 0],
+      ],
+      w: 6,
+      fadeStart: 10,
+      fadeEnd: 30,
+      crown: 0.2,
+    },
+    ribbon = roadRibbon(road, readers),
+    n = spacedCurve(road.pts, ROAD_RIBBON.spacing).length,
+    m = ROAD_RIBBON.across.length;
+  assert.equal(ribbon.position.length, n * m * 3);
+  assert.equal(ribbon.color.length, n * m * 4);
+  assert.equal(ribbon.road.length, n * m * 4);
+  assert.equal(ribbon.verge.length, n * m * 3);
+  assert.ok(ribbon.normal.every(v => v === 0 || v === 1));
+  assert.equal(ribbon.index.length, (n - 1) * (m - 1) * 6, 'two triangles to a cell, wound to face up');
+  const half = road.w * 0.5 + ROAD_RIBBON.verge;
+  for (let j = 0; j < m; j++) {
+    assert.ok(Math.abs(ribbon.road[j * 4] - ROAD_RIBBON.across[j] * half) < 1e-6, 'the offset across, from the half width and the verge');
+    assert.ok(Math.abs(ribbon.position[j * 3 + 1] - (flat() + ROAD_RIBBON.over)) < 1e-6, 'a hand’s breadth over the ground');
+    assert.equal(ribbon.road[j * 4 + 2], road.w * 0.5);
+    assert.equal(ribbon.road[j * 4 + 3], Math.fround(road.crown), 'the crown, kept as a 32-bit float');
+    assert.deepEqual([...ribbon.color.slice(j * 4, j * 4 + 3)], [0.4, 0.3, 0.2].map(Math.fround), 'the soil');
+    assert.deepEqual([...ribbon.verge.slice(j * 3, j * 3 + 3)], [0.2, 0.35, 0.15].map(Math.fround), 'the verge');
+  }
+  // the ends fade out and the middle is whole
+  const cover = i => ribbon.color[(i * m + 2) * 4 + 3];
+  assert.equal(cover(0), 0);
+  assert.equal(cover(n - 1), 0);
+  assert.equal(cover(n >> 1), 1);
+  assert.ok(cover(2) > 0 && cover(2) < 1);
+  // a laid surface keeps a narrower verge and wears away along its edge
+  const paved = roadRibbon({ ...road, surface: {}, fadeStart: 0, fadeEnd: 0 }, readers);
+  assert.equal(paved.road[0], Math.fround(-(road.w * 0.5 + ROAD_RIBBON.surfaceVerge)));
+  assert.equal(paved.color[3], 0, 'no soil at the edge of a laid surface');
+  assert.equal(paved.color[(2 * m + 2) * 4 + 3], 1);
+  // the ground is followed: a dip in the middle of the road is drawn
+  let dips = 0;
+  roadRibbon(road, { ...readers, ground: (x, z) => (dips++, x < 0 ? 9 : 2) });
+  assert.ok(dips >= n * m);
+});
+
+test('roads are laid as meshes under a parent, each with the earth or its own surface', () => {
+  const parent = new THREE.Group(),
+    earth = new THREE.MeshStandardMaterial({ name: 'earth' }),
+    paved = new THREE.MeshStandardMaterial({ name: 'paved' }),
+    made = [];
+  const roads = [
+    {
+      pts: [
+        [0, 0],
+        [40, 0],
+      ],
+      w: 5,
+    },
+    {
+      pts: [
+        [0, 10],
+        [40, 10],
+      ],
+      w: 6,
+      surface: paved,
+    },
+  ];
+  const meshes = layRoads({ roads, parent, ...readers, material: () => (made.push(1), earth) });
+  assert.equal(made.length, 1, 'the earth is made once a laying');
+  assert.equal(meshes.length, 2);
+  assert.equal(parent.children.length, 2);
+  assert.ok(meshes.every(m => m.receiveShadow && m.renderOrder === 2 && !m.matrixAutoUpdate));
+  assert.equal(meshes[0].material, earth);
+  assert.equal(meshes[1].material, paved);
+  assert.deepEqual(Object.keys(meshes[0].geometry.attributes), ['position', 'normal', 'color', 'road', 'verge']);
+  assert.equal(meshes[0].geometry.attributes.color.itemSize, 4);
+  assert.equal(meshes[0].geometry.attributes.road.itemSize, 4);
+  assert.ok(meshes[0].geometry.index.array.length > 0);
+});
+
+test('a convoy follows its road, keeps back from the one ahead, rests at the end and turns back out of sight', () => {
+  const traffic = createRoadTraffic(),
+    // a road along z with a bridge whose deck stands 1 m over the ground for a stretch (passed under), and a deck 0.3 m up (followed)
+    road = traffic.road(
+      [
+        [0, 0],
+        [0, 400],
+      ],
+      (x, z) => (z > 100 && z < 140 ? 3 : z > 200 && z < 240 ? 2.3 : 2),
+    );
+  assert.ok(road.y.length > 200);
+  assert.ok(
+    road.y.every((y, i) => i === 0 || y - road.y[i - 1] <= ROAD_TRAFFIC.stepRise),
+    'no step steeper than a road',
+  );
+  assert.ok(
+    road.y.some((y, i) => road.way.pts[i][1] > 210 && Math.abs(y - 2.3) < 1e-6),
+    'a deck that rises as a road does is followed',
+  );
+  const R = mulberry32(4),
+    a = traffic.setOut(road, 0.9, { order: 0, count: 2, random: R }),
+    b = traffic.setOut(road, 0.9, { order: 1, count: 2, random: R });
+  for (const c of [a, b]) {
+    c.front = 10;
+    c.back = -20;
+  }
+  assert.ok(b.s > a.s, 'the second of the road’s convoys sets out further along');
+  assert.ok(a.s > ROAD_TRAFFIC.trim && a.s < road.way.length - ROAD_TRAFFIC.trim);
+  assert.ok(Math.abs(a.s - ROAD_TRAFFIC.trim) < (road.way.length - 2 * ROAD_TRAFFIC.trim) * 0.8);
+  assert.ok(a.rank >= 0 && a.rank < 1 && a.travel >= 0 && a.travel < 100 && [1, -1].includes(a.dir));
+  // a walker and a rider
+  const walker = traffic.traveller('walker', 0.9, mulberry32(1)),
+    rider = traffic.traveller('rider', 0.9, mulberry32(1));
+  assert.equal(walker.walkSpeed, 0.9);
+  assert.equal(walker.mounted, false);
+  assert.equal(walker.home, undefined);
+  assert.equal(rider.mounted, true);
+  assert.equal(rider.lift, ROAD_TRAFFIC.saddle);
+  assert.equal(rider.role, 'ride');
+  assert.equal(rider.home, ROAD_TRAFFIC.unseen, 'a rider is not drawn before there is a horse');
+  // where a member stands: before the mark and to its right, on the road's surface
+  const c = { ...a, s: 50, dir: 1 },
+    p = traffic.placeOn(c, -5, 2);
+  assert.ok(Math.abs(p.z - 45) < 0.1 && Math.abs(p.x + 2) < 0.01 && p.y === 2, '5 m behind the mark and 2 m to its right (-x, facing +z)');
+  assert.ok(Math.abs(p.yaw) < 0.01, 'facing along the road');
+  const back = traffic.placeOn({ ...c, dir: -1 }, -5, 2);
+  assert.ok(Math.abs(back.z - 55) < 0.1 && Math.abs(Math.abs(back.yaw) - Math.PI) < 0.01, 'the other way, facing back');
+  // going on: it eases into its pace, and the one behind keeps back from the one ahead
+  const ahead = { ...a, s: 100, dir: 1, v: 0.5, front: 10, back: -20 },
+    behind = { ...b, s: 40, dir: 1, v: 0, front: 10, back: -20 },
+    convoys = [ahead, behind];
+  // the head of the one behind lies `gap` metres short of the tail of the one ahead
+  const gap = ahead.s + ahead.back - (behind.s + behind.front);
+  assert.ok(
+    Math.abs(traffic.keepingBack(behind, convoys) - Math.max(0, 0.5 + (gap - ROAD_TRAFFIC.keepBack) * ROAD_TRAFFIC.closing)) < 1e-9,
+  );
+  assert.equal(traffic.keepingBack({ ...behind, s: 75 }, convoys), Infinity, 'nobody ahead within reach');
+  assert.equal(traffic.keepingBack({ ...behind, dir: -1 }, convoys), Infinity, 'nobody ahead going the other way');
+  // at an even hour: both reach their pace and keep their distance
+  for (let step = 0; step < 600; step++) for (const v of convoys) traffic.goOn(v, 0.1, convoys, true);
+  assert.ok(Math.abs(ahead.v - 0.9) < 1e-6 && Math.abs(behind.v - 0.9) < 1e-6, 'at their pace');
+  assert.ok(behind.s + behind.front + ROAD_TRAFFIC.keepBack - 1 <= ahead.s + ahead.back, 'the one behind keeps clear of the one ahead');
+  // out of the hour it stops, and at the road's end, far from any eye, it rests and turns back
+  const lone = { ...a, s: road.way.length - ROAD_TRAFFIC.trim - 0.5, dir: 1, v: 0.9, rest: 0, near: false };
+  for (let step = 0; step < 20 && lone.rest <= 0; step++) traffic.goOn(lone, 0.1, [lone], true);
+  assert.ok(lone.rest > 0 && lone.v < 0.9, 'it reaches the end and begins to rest there');
+  for (let step = 0; step < 2000; step++) traffic.goOn(lone, 0.1, [lone], true);
+  assert.equal(lone.dir, -1, 'it turned back where nobody saw it');
+  const seen = { ...lone, s: road.way.length - ROAD_TRAFFIC.trim - 0.5, dir: 1, v: 0.9, rest: 0, near: true };
+  for (let step = 0; step < 2000; step++) traffic.goOn(seen, 0.1, [seen], true);
+  assert.equal(seen.dir, 1, 'it waits to turn back while it is seen');
+  assert.ok(seen.rest > 0);
+  const idle = { ...a, s: 200, v: 0.9 };
+  for (let step = 0; step < 100; step++) traffic.goOn(idle, 0.1, [idle], false);
+  assert.equal(idle.v, 0, 'off the road out of the hour');
+});
+
+test('planRoadBridges finds outflow and named stream crossings and emits aligned bridge frames and decks', () => {
+  const eastWest = spacedCurve(
+      [
+        [-60, 0],
+        [60, 0],
+      ],
+      1.5,
+    ),
+    northSouth = spacedCurve(
+      [
+        [0, -40],
+        [0, 40],
+      ],
+      1.5,
+    ),
+    stream = spacedCurve(
+      [
+        [30, -30],
+        [30, 30],
+      ],
+      1.5,
+    ),
+    unnamed = spacedCurve(
+      [
+        [-30, -30],
+        [-30, 30],
+      ],
+      1.5,
+    ),
+    decks = [],
+    planned = planRoadBridges({
+      roads: [{ fine: eastWest, w: 5 }],
+      rivers: [
+        { kind: 'outflow', fine: northSouth, w: 20 },
+        { kind: 'stream', name: 'Brook', fine: stream, w: 6 },
+        { kind: 'stream', fine: unnamed, w: 4 },
+      ],
+      ground: x => 2 + Math.max(0, x) * 0.01,
+      decks,
+    });
+  assert.ok(planned.bridge);
+  assert.ok(Math.abs(planned.bridge.x) < 1.6 && Math.abs(planned.bridge.z) < 0.1);
+  assert.equal(planned.bridge.len, 46);
+  assert.ok(Math.abs(planned.bridge.dx - 1) < 1e-6 && Math.abs(planned.bridge.dz) < 1e-6);
+  assert.equal(planned.bridges.length, 1, 'only named streams within threshold get bridges');
+  assert.ok(Math.abs(planned.bridges[0].x - 30) < 1.6);
+  assert.equal(planned.bridges[0].len, 16);
+  assert.equal(decks.length, 2);
+  const direct = planBridgeFrame(eastWest, 10, 20, 3, () => 4);
+  assert.equal(direct.y, 4.12);
+});
+
+test('planRoadBridges accepts explicit fixed stone bridges and samples bridge span paths', () => {
+  const decks = [];
+  const planned = planRoadBridges({
+    roads: [],
+    rivers: [],
+    ground: x => 3 + Math.abs(x) * 0.05,
+    decks,
+    fixed: [
+      { x: 10, z: -20, len: 24, halfWidth: 2.7, rot: Math.PI / 2, surface: 'stone', kind: 'stone' },
+      { x: -15, z: 5, len: 18, halfWidth: 3.1, rot: 0, y: 6.5, kind: 'stone' },
+    ],
+  });
+  assert.equal(planned.bridge, null);
+  assert.equal(planned.bridges.length, 2);
+  assert.equal(decks.length, 2);
+  assert.equal(decks[0].surface, 'stone');
+  assert.equal(planned.bridges[1].y, 6.5);
+
+  const single = bridgeSpanPath(planned.bridges[1], { segments: 2, margin: 1, lift: 0.2 });
+  assert.equal(single.length, 3);
+  assert.deepEqual(single[0], [-25, 6.7, 5]);
+  assert.deepEqual(single[1], [-15, 6.7, 5]);
+  assert.deepEqual(single[2], [-5, 6.7, 5]);
+
+  const allPaths = bridgeSpanPaths(planned, { segments: 4 });
+  assert.equal(allPaths.length, 2);
+  assert.equal(allPaths[0].path.length, 5);
+  assert.ok(Math.abs(allPaths[0].path[0][2] - -8) < 1e-6);
+  assert.ok(Math.abs(allPaths[0].path[4][2] - -32) < 1e-6);
+});
+
+test('buildArchBridge and buildSegmentalBridge emit arched stone masonry, ground tags and parapet colliders', () => {
+  const gorge = x => (Math.abs(x) < 12 ? 1.5 : 8.5 + (Math.abs(x) - 12) * 0.05);
+  const archFrame = { x: 0, z: 0, y: 12, len: 46, rot: 0, dx: 1, dz: 0, px: 0, pz: 1 };
+  const archColliders = [];
+  const archBuilder = buildArchBridge(new GB(), archFrame, {
+    ground: gorge,
+    random: mulberry32(19),
+    addCollider: (x, z, hx, hz, rot) => archColliders.push([x, z, hx, hz, rot]),
+  });
+  const archParts = archBuilder.parts(false);
+  assert.equal(ARCH_BRIDGE_DEFAULTS.archRadius, 11.6);
+  assert.ok(archParts.position.length > 3000, 'arch bridge should emit columns, deck, voussoirs, parapets, pillars and wing walls');
+  assert.ok(archParts.aTag && archParts.aTag.length === archParts.position.length / 3, 'ground-height tags should match vertex count');
+  assert.equal(archColliders.length, 2, 'one parapet collider per side');
+
+  const streamFrame = {
+    x: 30,
+    z: 0,
+    y: 6.5,
+    len: 16,
+    w: 2.9,
+    river: 6,
+    rot: 0.25,
+    dx: Math.cos(0.25),
+    dz: -Math.sin(0.25),
+    px: Math.sin(0.25),
+    pz: Math.cos(0.25),
+  };
+  const streamColliders = [];
+  const streamBuilder = buildSegmentalBridge(new GB(), streamFrame, {
+    ground: () => 2.2,
+    random: mulberry32(29),
+    addCollider: (x, z, hx, hz, rot) => streamColliders.push([x, z, hx, hz, rot]),
+  });
+  const streamParts = streamBuilder.parts(false);
+  assert.equal(SEGMENTAL_BRIDGE_DEFAULTS.rise, 2.3);
+  assert.ok(streamParts.position.length > 1500, 'segmental bridge should emit arch, deck, voussoirs, parapets, wings and end posts');
+  assert.ok(streamParts.aTag && streamParts.aTag.length === streamParts.position.length / 3);
+  assert.equal(streamColliders.length, 2);
+
+  // buildStoneBridge dispatches to segmental when frame.river is present, and arch otherwise.
+  const autoStream = buildStoneBridge(new GB(), streamFrame, { ground: () => 2.2, random: mulberry32(29) });
+  assert.deepEqual(autoStream.parts(false).position, streamParts.position);
+  const autoArch = buildStoneBridge(new GB(), archFrame, { ground: gorge, random: mulberry32(19) });
+  assert.deepEqual(autoArch.parts(false).position, archParts.position);
+});
+
+test('createRoadTrafficRenderer registers crowds, lazily raises beasts/vehicles, warms shaders, and ticks convoys', async () => {
+  assert.equal(DEFAULT_TRAFFIC_OXEN.length, 5);
+  assert.deepEqual(OXEN_DRAWING, { cart: 1, wagon: 2 });
+
+  const roads = [
+    {
+      id: 'highway',
+      pts: [
+        [0, 0],
+        [0, 500],
+      ],
+    },
+  ];
+  const specs = {
+    caravan: {
+      body: 'merchants',
+      pace: 0.9,
+      members: [
+        ['rider', 8, 1],
+        ['wagon', 0, 1.1],
+        ['cart', -10, 1.0],
+        ['walker', 3.5, 2.1],
+      ],
+    },
+  };
+  const group = new THREE.Group();
+  const camera = new THREE.PerspectiveCamera();
+  const crowds = [];
+  const named = [];
+  const drawnCalls = { horse: 0, ox: 0, cart: 0, wagon: 0, warmed: 0 };
+
+  const system = createRoadTrafficRenderer({
+    entries: [['highway', 'caravan']],
+    specs,
+    roads,
+    ground: () => 2,
+    group,
+    spaceId: 'valley',
+    camera,
+    random: mulberry32(55),
+    addCrowd: (list, tones, cx, cz, near, kind, beasts, spaceId) => {
+      const rec = { list, tones, spaceId };
+      crowds.push(rec);
+      return rec;
+    },
+    nameBody: (crowd, id) => named.push([crowd.spaceId, id]),
+    warmShaders: () => {
+      drawnCalls.warmed++;
+      return Promise.resolve();
+    },
+    loadAssets: async () => ({
+      orderBeasts: () => Promise.resolve(),
+      makeMounts: () => ({
+        begin() {},
+        horse() {
+          drawnCalls.horse++;
+        },
+        end() {},
+      }),
+      makeHerd: () => ({
+        begin() {},
+        beast() {
+          drawnCalls.ox++;
+        },
+        end() {},
+      }),
+      makeVehicles: (parent, _n, kind) => {
+        parent.add(new THREE.Group());
+        return {
+          begin() {},
+          vehicle() {
+            drawnCalls[kind]++;
+          },
+          end() {},
+        };
+      },
+    }),
+  });
+
+  assert.ok(system && system.convoys.length === 1);
+  assert.deepEqual(named, [['valley', 'merchants']]);
+  // Far away: does not raise assets.
+  camera.position.set(5000, 10, 5000);
+  system.tick(0.25);
+  await new Promise(setImmediate);
+  assert.equal(group.children.length, 0);
+
+  // Move camera near convoy: raises assets and reveals rider.
+  const rider = crowds[0].list.find(f => f.mounted);
+  assert.equal(rider.home, ROAD_TRAFFIC.unseen);
+  camera.position.set(rider.ax, 5, rider.az);
+  system.tick(0.25);
+  for (let i = 0; i < 4; i++) await new Promise(setImmediate);
+  assert.equal(group.children.length, 1);
+  assert.equal(rider.home, undefined);
+  assert.equal(rider.out, -1);
+
+  // First tick after raise triggers warmShaders; second tick draws carts, wagons, 3 oxen and rider horse.
+  system.tick(0.5);
+  for (let i = 0; i < 4; i++) await new Promise(setImmediate);
+  assert.equal(drawnCalls.warmed, 1);
+  system.tick(0.5);
+  assert.equal(drawnCalls.cart, 1);
+  assert.equal(drawnCalls.wagon, 1);
+  assert.equal(drawnCalls.ox, 3, 'one ox for the cart plus two oxen for the wagon');
+  assert.ok(drawnCalls.horse >= 1);
+
+  system.dispose();
+  assert.equal(group.children.length, 0);
+});
+
+test('createRoadTrafficRenderer draws only what its loader can build, and needs no loader at all', async () => {
+  const roads = [
+      {
+        id: 'lane',
+        pts: [
+          [-200, 0],
+          [200, 0],
+        ],
+      },
+    ],
+    specs = {
+      train: {
+        pace: 0.9,
+        members: [
+          ['rider', 4, 1],
+          ['cart', 0, 1],
+          ['walker', 3, 2],
+        ],
+      },
+    };
+  for (const [said, extra] of [
+    ['a loader with no builders', { loadAssets: () => ({}) }],
+    ['no loader at all', {}],
+  ]) {
+    const group = new THREE.Group(),
+      camera = new THREE.PerspectiveCamera(),
+      crowds = [];
+    const system = createRoadTrafficRenderer({
+      entries: [['lane', 'train']],
+      specs,
+      roads,
+      ground: () => 0,
+      group,
+      camera,
+      random: mulberry32(55),
+      addCrowd: (list, tones, cx, cz, near, kind, beasts, spaceId) => {
+        const record = { list, tones, spaceId };
+        crowds.push(record);
+        return record;
+      },
+      ...extra,
+    });
+    system.convoys[0].s = 200;
+    camera.position.set(0, 5, 0);
+    for (let i = 0; i < 4; i++) {
+      system.tick(0.25);
+      for (let k = 0; k < 6; k++) await Promise.resolve();
+    }
+    assert.equal(group.children.length, 1, `${said}: the convoy's group is still raised`);
+    const people = crowds[0].list;
+    assert.equal(people.find(f => f.mounted).out, -1, `${said}: the rider is shown once raised`);
+    assert.ok(
+      people.every(f => Number.isFinite(f.ax) && Number.isFinite(f.az)),
+      `${said}: the people are placed on the road`,
+    );
+    system.dispose();
+    assert.equal(group.children.length, 0);
+  }
+});

@@ -1,0 +1,298 @@
+// The forms of a house kit's buildings: the gabled house, the hipped and corniced bodies, the flat-roofed house, the round
+// and square towers, the domed building and the ruin. Worker-safe.
+import { dim } from '../math/color.js';
+import { pickR } from '../math/random.js';
+import { clamp, TAU } from '../math/scalar.js';
+import { C, TRS } from './primitives.js';
+import { facePut } from './house-kit-frame.js';
+import { kitSoot } from './house-kit-marks.js';
+
+/**
+ * The house kit's built-in forms, bound to its parts. Each is called as form(kit, house, spec, bodyOptions), where `house`
+ * holds the house's values (its random stream `R`, its style `st`, its colours) and `spec` is the house's spec.
+ * @param {object} o
+ * @param {object} o.U - The unit shapes.
+ * @param {Function} o.kitPush - The kit frame's push.
+ * @param {Function} o.kitPop - The kit frame's pop.
+ * @param {object} o.palette - The house palette.
+ * @param {object} o.openings - The kit's openings (`createHouseKitOpenings`).
+ * @param {object} o.roofs - The kit's roofs (`createHouseKitRoofs`).
+ * @param {Function} o.kitBody - The kit's body (`createHouseKitBody`).
+ * @returns {object} The forms by name: `gable` (the default: a body under a pitched roof, its ridge across the front unless
+ * `turn`; a style's `yardClutter` stacks logs and a barrel by it), `hip` (a pyramid roof and two chimneys), `body` (a corniced
+ * body, its roof left to the caller), `flat` (a parapet, and a roof room with washing unless the style's roof is `bareRoof`),
+ * `round` (a round stone tower), `tower` (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin`
+ * (broken walls, fallen beams and rubble: genHouse builds it for any spec whose `ruin` is under 1).
+ */
+export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody }) {
+  const { windowLight: WARM, black: BLACK, cloths: CLOTHS } = palette,
+    { kitBarrel, kitDoor, kitWindow } = openings,
+    { kitChimney, kitFinial, kitGable } = roofs;
+  // A round tower of stone: storeys marked by bands, windows staggered round it, a door at the foot and a conical roof.
+  function kitRound(kit, house, s) {
+    const { R: rand } = house,
+      r = s.w * 0.36,
+      h = s.h + 5,
+      n = Math.max(2, Math.round(h / 3.3)),
+      sh = h / n,
+      ap = r * Math.cos(Math.PI / 16),
+      sc = dim(s.col, 0.86);
+    kit.stone.add(U.cyl16, house.plinth, TRS(0, -2.4, 0, r * 2 + 0.3, 3.1, r * 2 + 0.3));
+    kit.stone.add(U.cyl16, sc, TRS(0, 0, 0, r * 2, h, r * 2));
+    for (let i = 1; i < n; i++) kit.stone.add(U.cyl16, house.trim, TRS(0, i * sh - 0.1, 0, r * 2 + 0.16, 0.2, r * 2 + 0.16));
+    kit.stone.add(U.cyl16, house.trim, TRS(0, h - 0.5, 0, r * 2 + 0.5, 0.5, r * 2 + 0.5));
+    const f0 = (rand() * 16) | 0;
+    for (let i = 0; i < n; i++)
+      for (let q = 0; q < 4; q++) {
+        kitPush(0, 0, 0, ((((f0 + q * 4 + (i % 2) * 2) % 16) + 0.5) * TAU) / 16);
+        const put = facePut(0, 0, ap);
+        if (i === 0 && q === 0) kitDoor(kit, house, put, 0, { w: 0.85 });
+        else if (i > 0 || rand() < 0.5)
+          kitWindow(kit, put, 0, i * sh + 1.0, Math.min(0.62, r * 0.3), Math.min(1.3, sh - 1.6), {
+            frame: house.frame,
+            lit: rand() < house.litP ? WARM[(rand() * 3) | 0] : null,
+            sill: house.trim,
+            lintel: house.trim,
+          });
+        kitPop();
+      }
+    kit.wood.add(U.cyl16, house.tim, TRS(0, h, 0, r * 2 + 1.1, 0.12, r * 2 + 1.1));
+    kit.roof.add(U.cone16, s.rc, TRS(0, h + 0.12, 0, r * 2 + 1.1, s.rise, r * 2 + 1.1));
+    kitFinial(kit, h + s.rise);
+  }
+  // A ruin: a plinth, four broken walls whose tops step down course by course, fallen beams and rubble round it.
+  function kitRuin(kit, house, s) {
+    const { R: rand } = house,
+      w = s.w,
+      d = s.d,
+      h = s.h,
+      th = 0.55,
+      sc = s.col;
+    kit.stone.box(0, -1.7, 0, w + 0.2, 1.85, d + 0.2, house.plinth);
+    for (let f = 0; f < 4; f++) {
+      const fw = f < 2 ? w : d - th * 2,
+        ns = Math.max(2, Math.round(fw / 2.2)),
+        sw = fw / ns,
+        put = facePut(f, w / 2 - th, d / 2 - th);
+      for (let k = 0; k < ns; k++) {
+        // a broken wall gives way course by course: sound to some height, then stepping back toward one end, so its top rakes down in steps
+        const hh = h * (0.35 + 0.65 * rand()) * (rand() < 0.15 ? 0.25 : 1),
+          u = (k + 0.5 - ns / 2) * sw,
+          c = dim(sc, 0.82 + rand() * 0.36),
+          W0 = sw + 0.02;
+        const hb = hh * (0.5 + 0.2 * rand()),
+          side = (k + f) % 2 ? 1 : -1,
+          cut = 0.45 + 0.45 * rand(),
+          nC = Math.max(1, Math.round((hh - hb) / 0.38)),
+          ch = (hh - hb) / nC;
+        put(kit.stone, U.box, c, u, 0, th / 2, W0, hb, th);
+        for (let j = 0; j < nC; j++) {
+          const ww = clamp(W0 * (1 - (cut * (j + 1)) / nC) + (rand() - 0.5) * 0.35, 0.3, W0);
+          put(
+            kit.stone,
+            U.box,
+            dim(c, 0.92 + rand() * 0.14),
+            u - (side * (W0 - ww)) / 2,
+            hb + j * ch,
+            th / 2 + (rand() - 0.5) * 0.05,
+            ww,
+            ch + 0.01,
+            th,
+          );
+        }
+        if (hb > 2.9 && rand() < 0.65) {
+          const wh = Math.min(1.3, hb - 1.75);
+          put(kit.cloth, U.quad, BLACK, u, 1.0, th + 0.02, 0.8, wh, 1);
+          put(kit.stone, U.boxF, dim(c, 1.2), u, 0.86, th + 0.06, 1.1, 0.12, 0.14);
+          kitSoot(kit, put, u, 1.0 + wh, 1.3, Math.min(1.8, hb - 1.0 - wh + 0.4), u * 0.37 + f * 0.21 + hh * 0.13, th);
+        }
+        if (rand() < 0.35) put(kit.stone, U.rock, c, u + side * W0 * 0.28, hb - 0.25, th / 2, 0.8, 0.55, th * 1.4);
+      }
+    }
+    const nb = 2 + ((rand() * 3) | 0);
+    for (let q = 0; q < nb; q++)
+      kit.wood.add(
+        U.box,
+        C(0x1c1714, 0.25, rand),
+        TRS(
+          (rand() - 0.5) * w * 0.6,
+          0.15,
+          (rand() - 0.5) * d * 0.6,
+          0.22,
+          2.4 + rand() * Math.min(w, d) * 0.6,
+          0.22,
+          rand() * 6,
+          0.5 + rand() * 0.9,
+          (rand() - 0.5) * 0.8,
+        ),
+      );
+    for (let q = 0; q < 6; q++)
+      kit.stone.add(
+        U.rock,
+        dim(sc, 0.8 + rand() * 0.4),
+        TRS(
+          (rand() - 0.5) * (w + 2.5),
+          -0.2,
+          (rand() - 0.5) * (d + 2.5),
+          0.6 + rand() * 1.3,
+          0.4 + rand() * 0.8,
+          0.6 + rand() * 1.3,
+          rand() * 6,
+          rand(),
+          rand(),
+        ),
+      );
+  }
+  // A square tower: a plain body, a corbelled parapet, a pyramid roof and its finial.
+  function kitTower(kit, house, s) {
+    const { w, d, h } = s;
+    const tw = w * 0.8,
+      td = d * 0.8,
+      th = h + 3;
+    kitBody(kit, house, tw, td, th, { plain: true, sideSkip: 0.15, n: s.n, party: s.party, found: s.found });
+    kit.stone.box(0, th - 0.8, 0, tw + 0.44, 0.8, td + 0.44, house.trim);
+    const nk = Math.max(3, Math.round(tw / 0.9));
+    for (let k = 0; k <= nk; k++)
+      for (const sg of [-1, 1]) {
+        kit.stone.box((k / nk - 0.5) * tw, th - 1.15, sg * (td / 2 + 0.1), 0.24, 0.36, 0.3, house.trim);
+        kit.stone.box(sg * (tw / 2 + 0.1), th - 1.15, (k / nk - 0.5) * td, 0.3, 0.36, 0.24, house.trim);
+      }
+    kit.wood.box(0, th, 0, tw + 1.2, 0.12, td + 1.2, house.tim);
+    kit.roof.add(U.pyr, s.rc, TRS(0, th + 0.12, 0, tw + 1.2, s.rise, td + 1.2));
+    kitFinial(kit, th + s.rise);
+  }
+
+  // A domed building: a plain body, a drum with windows, the dome and its finial.
+  function kitDomed(kit, house, s) {
+    const { R: rand } = house;
+    const { w, d, h } = s;
+    kitBody(kit, house, w, d, h, { plain: true, party: s.party, found: s.found });
+    const m = Math.min(w, d) * 0.92;
+    kit.stone.box(0, h - 0.05, 0, w + 0.4, 0.3, d + 0.4, house.trim);
+    kit.wall.box(0, h + 0.25, 0, w - 0.3, 0.4, d - 0.3, s.col);
+    kit.stone.add(U.cyl16, house.trim, TRS(0, h + 0.6, 0, m * 0.98, 1.0, m * 0.98));
+    for (let q = 0; q < 8; q++) {
+      kitPush(0, 0, 0, ((q * 2 + 0.5) * TAU) / 16);
+      facePut(0, 0, m * 0.49 * Math.cos(Math.PI / 16))(
+        kit.glass,
+        U.quad,
+        rand() < house.litP ? WARM[0] : BLACK,
+        0,
+        h + 0.8,
+        0.03,
+        m * 0.1,
+        0.6,
+        1,
+      );
+      kitPop();
+    }
+    kit.stone.add(U.cyl16, house.trim, TRS(0, h + 1.6, 0, m * 1.04, 0.14, m * 1.04));
+    kit.cloth.add(U.dome16, s.rc, TRS(0, h + 1.74, 0, m, m, m));
+    kitFinial(kit, h + 1.7 + m / 2, 1.2);
+  }
+
+  // A body with a cornice, and for form hip (`roofed`) a pyramid roof with two chimneys.
+  function kitHipped(kit, house, s, opts, roofed) {
+    const { w, d, h } = s;
+    const b = kitBody(kit, house, w, d, h, opts);
+    kit.stone.box(0, h - 0.1, 0, b.hw * 2 + 0.5, 0.34, b.hd * 2 + 0.5, house.trim);
+    if (roofed) {
+      kit.roof.add(U.pyr, s.rc, TRS(0, h + 0.24, 0, b.hw * 2 + 1.1, s.rise, b.hd * 2 + 1.1));
+      for (const sg of [-1, 1]) kitChimney(kit, house, sg * w * 0.28, 0, h + s.rise * 0.3, h + s.rise * 0.72 + 1.0);
+    }
+  }
+
+  // A flat-roofed house: a parapet round the roof and, unless its style's roof is bare (a ruin's), a room on the roof, washing on a line and pots.
+  function kitFlatRoofed(kit, house, s, opts) {
+    const { R: rand, st } = house;
+    const { w, d, h } = s;
+    const b = kitBody(kit, house, w, d, h, opts),
+      hw = b.hw,
+      hd = b.hd;
+    for (const sg of [1, -1]) {
+      kit.wall.box(0, h, sg * (hd - 0.15), hw * 2, 0.8, 0.3, s.col);
+      kit.wall.box(sg * (hw - 0.15), h, 0, 0.3, 0.8, hd * 2 - 0.6, s.col);
+      kit.stone.box(0, h + 0.8, sg * (hd - 0.15), hw * 2 + 0.1, 0.1, 0.42, house.trim);
+      kit.stone.box(sg * (hw - 0.15), h + 0.8, 0, 0.42, 0.1, hd * 2 + 0.1, house.trim);
+    }
+    if (!st.bareRoof) {
+      const hx = (rand() < 0.5 ? -1 : 1) * hw * 0.42,
+        hz = (rand() < 0.5 ? -1 : 1) * hd * 0.36,
+        uw = hw * 0.84,
+        ud = hd * 0.8;
+      kit.wall.box(hx, h, hz, uw, 2.1, ud, s.col2 || s.col);
+      kit.roof.add(U.box, s.rc, TRS(hx, h + 2.1, hz, uw + 0.5, 0.12, ud + 0.5, 0, 0.1));
+      kitPush(hx, h, hz, hx > 0 ? -Math.PI / 2 : Math.PI / 2);
+      facePut(0, 0, uw / 2)(kit.wood, U.boxF, C(st.door, 0.2, rand), 0, 0, 0.03, 0.8, 1.8, 0.06);
+      kitPop();
+      const lx = -hx,
+        nl = 3 + ((rand() * 3) | 0);
+      for (const sg of [-1, 1]) kit.wood.add(U.cyl6, house.tim, TRS(lx, h, sg * hd * 0.62, 0.07, 1.95, 0.07));
+      kit.cloth.box(lx, h + 1.84, 0, 0.025, 0.025, hd * 1.24, [0.03, 0.03, 0.03]);
+      for (let q = 0; q < nl; q++) {
+        const ch = 0.5 + rand() * 0.5;
+        kit.cloth.box(
+          lx,
+          h + 1.84 - ch,
+          (((q + 0.5 - nl / 2) * hd * 1.0) / nl) * 1.1,
+          0.03,
+          ch,
+          0.42 + rand() * 0.2,
+          C(pickR(rand, CLOTHS), 0.12, rand),
+        );
+      }
+      for (let q = 0; q < 3; q++) {
+        const px = (rand() - 0.5) * hw * 1.4,
+          pz = -hz + (rand() - 0.5) * 1.5;
+        kit.cloth.add(U.taper, [0.3, 0.13, 0.07], TRS(px, h, pz, 0.36, 0.34, 0.36, 0, Math.PI));
+        kit.cloth.add(U.sph, [0.07, 0.17, 0.05], TRS(px, h + 0.42, pz, 0.5, 0.5, 0.5));
+      }
+    }
+  }
+
+  // A gabled house; one of a style with a cluttered yard (`yardClutter`) with logs stacked by its side, a barrel at the door and a stovepipe.
+  function kitGabled(kit, house, s, opts) {
+    const { R: rand, st } = house;
+    const { w, d, h } = s;
+    const b = kitBody(kit, house, w, d, h, opts),
+      turn = s.turn;
+    kitGable(kit, house, 0, h, 0, turn ? b.hw * 2 : b.hd * 2, turn ? b.hd * 2 : b.hw * 2, s.rise, turn ? 0 : Math.PI / 2, s.rc, s.col, {
+      full: true,
+      chimney: s.chim,
+      chimAt: s.chimAt ? (turn ? s.chimAt : [-s.chimAt[1], s.chimAt[0]]) : null,
+      timber: b.timber,
+      gmat: house.rubble && !b.timber ? kit.rubble : st.material === 'wood' ? kit.wood : kit.wall,
+    });
+    if (st.yardClutter) {
+      const put = facePut(2, w / 2, d / 2);
+      if (rand() < 0.6)
+        for (let q = 0; q < 9; q++)
+          put(
+            kit.wood,
+            U.cyl6,
+            C(0x6a5540, 0.2, rand),
+            -d * 0.2 + (q % 3) * 0.3,
+            0.02 + ((q / 3) | 0) * 0.26,
+            0.5,
+            0.28,
+            0.9,
+            0.28,
+            0,
+            Math.PI / 2,
+          );
+      if (rand() < 0.6) kitBarrel(kit, facePut(0, w / 2, d / 2), w * 0.3, 0.5, 0.9, rand);
+      if (!s.chim) kit.cloth.add(U.cyl6, [0.03, 0.03, 0.03], TRS(w * 0.2, h, d * 0.15, 0.16, s.rise + 0.7, 0.16));
+    }
+  }
+
+  return {
+    gable: kitGabled,
+    hip: (kit, house, s, opts) => kitHipped(kit, house, s, opts, true),
+    body: (kit, house, s, opts) => kitHipped(kit, house, s, opts, false),
+    flat: kitFlatRoofed,
+    round: kitRound,
+    tower: kitTower,
+    dome: kitDomed,
+    ruin: kitRuin,
+  };
+}

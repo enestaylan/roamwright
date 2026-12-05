@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Rooms · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas tabindex="0" aria-label="A furnished beamed room and a domed arcaded hall with baked window, lamp and hearth light"></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/rooms.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="42" required />
+          <button type="submit" title="Retone interiors with this seed" aria-label="Retone interiors with this seed">→</button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Rooms</h1>
+        <p>Procedural interiors from the room kit — beamed room and domed arcaded hall lit from windows, hearth and hanging lamps.</p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Interior space">
+          <button type="button" data-room="small" aria-pressed="true">Small room</button>
+          <button type="button" data-room="hall" aria-pressed="false">Domed hall</button>
+        </div>
+        <button type="button" class="action" id="hour" aria-pressed="false">Night</button>
+      </div>
+    </footer>
+    <script type="module" src="./rooms.js"></script>
+  </body>
+</html>

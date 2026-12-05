@@ -1,0 +1,256 @@
+/**
+ * A walled town's ground, in the town's own frame: `u` along its front (a port's waterfront), `v` inland from it.
+ *
+ * {@link townFrame} turns world coordinates into that frame; {@link townMask} says how far a place lies in or about a
+ * town, for a land that shapes its coast differently there; and {@link createTownGround} shapes the ground itself. A port
+ * has deep water dug off its quay, a level apron behind it, streets climbing inland, a hill if its plan has one and a
+ * terrace under its keep. An inland town stands on the land as it lies. Outside the walls are the paved aprons before
+ * the gates, the tracks worn out from them and the grounds beaten bare beside them, which the land's colours read from the
+ * site record the ground writes into. Plain arithmetic over seeded noise, the same on a page and in a worker.
+ * @module
+ */
+
+import { clamp, lerp, sstep } from '../math/scalar.js';
+
+/**
+ * A town's plan, in metres in its own frame.
+ * @typedef {object} TownPlan
+ * @property {number} yaw - The frame's turn about Y, in radians.
+ * @property {number} half - Half the town's width along `u`.
+ * @property {number} depth - Its depth along `v`.
+ * @property {boolean} [inland] - Stands on the land as it lies, with no quay.
+ * @property {{ side: 'back' | 'front' | 'left' | 'right', u?: number, v?: number }[]} gates - Each gate's wall, and where along it.
+ * @property {number} [quayHalf] - Half the quay's length (a port).
+ * @property {number} [quay] - Height of the quay (a port).
+ * @property {number} [rise] - Metres the streets climb from the quay to the back wall (a port).
+ * @property {string} [lake] - The lake a port stands on, where it is not the sea: its harbour is of that water.
+ * @property {{ u: number, v: number, h: number, r: number }} [hill] - A hill inside the walls.
+ * @property {{ u: number, v: number, w: number, d: number, terrace?: number }} [keep] - The keep's rectangle, and the height of the terrace under it.
+ * @property {{ u: number, v: number, w: number, d: number }} [parade] - A parade ground, white with dust (`site.chalk`).
+ */
+
+/**
+ * A town's frame.
+ * @typedef {object} TownFrame
+ * @property {string} id - The town's name in its land's data.
+ * @property {TownPlan} plan - Its plan.
+ * @property {number} yaw - The frame's turn.
+ * @property {number} x - World X of the frame's origin (the middle of its front).
+ * @property {number} z - World Z of the frame's origin.
+ * @property {number} water - The level of the water its quay is on.
+ * @property {(x: number, z: number) => number} u - A world place's distance along the front.
+ * @property {(x: number, z: number) => number} v - A world place's distance inland.
+ * @property {(u: number, v: number) => [number, number]} world - A place of the frame as world [x, z].
+ */
+
+/**
+ * Make a town's frame.
+ * @param {object} town
+ * @param {string} town.id - The town's name.
+ * @param {TownPlan} town.plan - Its plan.
+ * @param {number} town.x - World X of the middle of its front.
+ * @param {number} town.z - World Z of the middle of its front.
+ * @param {number} town.water - The level of the water its quay is on.
+ * @returns {TownFrame}
+ */
+export function townFrame({ id, plan, x: ox, z: oz, water }) {
+  const c = Math.cos(plan.yaw),
+    s = Math.sin(plan.yaw);
+  return {
+    id,
+    plan,
+    yaw: plan.yaw,
+    x: ox,
+    z: oz,
+    water,
+    u: (x, z) => (x - ox) * c - (z - oz) * s,
+    v: (x, z) => -(x - ox) * s - (z - oz) * c,
+    world: (u, v) => [ox + u * c - v * s, oz - u * s - v * c],
+  };
+}
+
+/**
+ * Where a gate of a town's plan stands and which way leads out of it, in the town's frame: in its back wall, its left or
+ * right wall, or (an inland town's) its front wall.
+ * @param {TownPlan} plan - The town's plan.
+ * @param {{ side: string, u?: number, v?: number }} gate - One of its gates.
+ * @returns {{ u: number, v: number, out: [number, number] }} The gate's place, and the unit way out of it along (u, v).
+ */
+export function gateFrame(plan, gate) {
+  if (gate.side === 'back') return { u: gate.u, v: plan.depth, out: [0, 1] };
+  if (gate.side === 'front') return { u: gate.u, v: 0, out: [0, -1] };
+  const s = gate.side === 'left' ? -1 : 1;
+  return { u: s * plan.half, v: gate.v, out: [s, 0] };
+}
+
+/** Metres of `v` from which a town's mask fades out before its front, over 200 m: a port's reaches out over its harbour. */
+export const TOWN_MASK_FRONT = { port: -220, inland: -60 };
+
+/**
+ * How far a place lies in or about any of a land's towns: 1 within 60 m of its walls, falling to 0 at 260 m, and before a
+ * port's quay out over its harbour.
+ * @param {TownFrame[]} frames - The land's towns.
+ * @param {number} x - World X.
+ * @param {number} z - World Z.
+ * @returns {number} 0 to 1.
+ */
+export function townMask(frames, x, z) {
+  let m = 0;
+  for (const f of frames) {
+    const p = f.plan,
+      v = f.v(x, z),
+      front = p.inland ? TOWN_MASK_FRONT.inland : TOWN_MASK_FRONT.port;
+    m = Math.max(
+      m,
+      sstep(p.half + 260, p.half + 60, Math.abs(f.u(x, z))) * sstep(p.depth + 260, p.depth + 60, v) * sstep(front - 200, front, v),
+    );
+  }
+  return m;
+}
+
+/** The shape of the ground about a town's gates and quay, in metres unless said. */
+export const TOWN_GROUND_SHAPE = {
+  /** A gate's paved apron runs this far out from the threshold. */
+  apron: 24,
+  /** A gate's worn tracks run this far out before they fade into the land. */
+  trackReach: 170,
+  /** The bearings, in radians off straight out, of the tracks that fan out from a gate. */
+  trackFan: [-0.6, 0.04, 0.55],
+  /** The harbour off a quay is dug this far under its water. */
+  harbourDepth: 6.05,
+  /** A ground's wear fades into the land round it over this much. */
+  yardEdge: 5,
+};
+
+/**
+ * @typedef {object} TownGround
+ * @property {(frame: TownFrame, x: number, z: number, h: number) => number} groundAt - A town's ground at a world place over
+ * land of height `h`; the land beyond its reach is returned as it was. Writes into the site record what lies there:
+ * `paved`, `track`, `yard` and `chalk` (each raised to how far the place is that, 0 to 1), and `water` (the level of a
+ * lake's harbour where one is dug).
+ */
+
+/**
+ * Make the ground of a land's towns.
+ * @param {object} options
+ * @param {(x: number, z: number, octaves: number, channel: number) => number} options.fbm - Seeded fractal noise, 0 to 1.
+ * @param {(x: number, z: number, channel: number) => number} options.vnoise - Seeded value noise, 0 to 1.
+ * @param {{ paved: number, track: number, yard: number, chalk: number, water: number }} options.site - The record of the place the land is working out, which the ground writes into.
+ * @param {(frame: TownFrame, gate: number) => [number, number, number, number][]} [options.gateGrounds] - The grounds beaten
+ * bare outside a town's gate number `gate`, each as metres [out from the gate, to the right of the way out, across the way, along it].
+ * @param {Partial<typeof TOWN_GROUND_SHAPE>} [options.shape] - Changes to {@link TOWN_GROUND_SHAPE}.
+ * @returns {TownGround}
+ */
+export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], shape = {} }) {
+  const {
+    apron: APRON,
+    trackReach: TRACK_REACH,
+    trackFan: TRACK_FAN,
+    harbourDepth: HARBOUR_DEPTH,
+    yardEdge: YARD_EDGE,
+  } = { ...TOWN_GROUND_SHAPE, ...shape };
+  // How far (u, v) lies outside a rectangle { u, v, w, d } of a city's frame, in metres; negative inside it.
+  const outsideRect = (r, u, v) => Math.max(Math.abs(u - r.u) - r.w / 2, Math.abs(v - r.v) - r.d / 2);
+  // Where a gate is and which way is out of it, in the town's frame, as [u, v, out along u, out along v] (gateFrame's, without its object).
+  const GATE_AT = {
+    back: (p, gate) => [gate.u, p.depth, 0, 1],
+    front: (p, gate) => [gate.u, 0, 0, -1], // an inland town's
+    left: (p, gate) => [-p.half, gate.v, -1, 0],
+    right: (p, gate) => [p.half, gate.v, 1, 0],
+  };
+  const gateAt = (p, gate) => GATE_AT[gate.side](p, gate);
+  // How far (u, v) of a town's frame lies on the paved apron before one of its gates: setts from the threshold out for a few
+  // paces, as wide as the way through the gate and spreading a little, fading into the trodden earth beyond.
+  function gateApron(p, gate, u, v) {
+    const [gu, gv, ou, ov] = gateAt(p, gate),
+      out = (u - gu) * ou + (v - gv) * ov,
+      across = Math.abs((u - gu) * ov - (v - gv) * ou);
+    if (out < -3 || out > APRON + 4) return 0;
+    return sstep(APRON, APRON * 0.45, out) * sstep(6.5 + out * 0.25, 4 + out * 0.15, across);
+  }
+  // How far (u, v) lies on one of the tracks worn into the ground by feet, hooves and carts that fan out from a gate across
+  // the land round the walls, each wandering a little, 0..1.
+  function gateTracks(p, gate, u, v) {
+    const [gu, gv, ou, ov] = gateAt(p, gate),
+      out = (u - gu) * ou + (v - gv) * ov,
+      across = (u - gu) * ov - (v - gv) * ou;
+    if (out < 8 || out > TRACK_REACH) return 0;
+    let on = 0;
+    TRACK_FAN.forEach((bearing, i) => {
+      const wander = 7 * Math.sin(out * 0.027 + gu * 0.11 + gv * 0.07 + i * 2.1) * sstep(10, 60, out),
+        off = Math.abs(across - out * Math.tan(bearing) - wander) * Math.cos(bearing);
+      on = Math.max(on, sstep(5.5, 2, off)); // a band of trampled ground some paces wide, no narrower than the bake's spacing
+    });
+    return on * sstep(TRACK_REACH, TRACK_REACH * 0.55, out) * sstep(8, 22, out);
+  }
+  // How far (u, v) lies on one of the grounds outside a gate (`gateGrounds`): beaten bare by the
+  // beasts and people that use it, its edge ragged, 0..1.
+  function gateYards(yards, u, v) {
+    let on = 0;
+    for (let i = 0; i < yards.length; i += 4) {
+      const past = Math.max(Math.abs(u - yards[i]) - yards[i + 2], Math.abs(v - yards[i + 1]) - yards[i + 3]);
+      if (past < YARD_EDGE) on = Math.max(on, sstep(YARD_EDGE, -1, past + (vnoise(u * 0.21, v * 0.21, 363) - 0.5) * 4));
+    }
+    return on;
+  }
+  // A town's grounds as gateYards reads them, worked out once: the middle of each in the town's frame and half its reach along u
+  // and along v, one after another (every point of the ground round a town asks them all).
+  const yardsOf = new Map();
+  function townYards(f) {
+    if (yardsOf.has(f.plan)) return yardsOf.get(f.plan);
+    const yards = [];
+    f.plan.gates.forEach((gate, i) => {
+      const [gu, gv, ou, ov] = gateAt(f.plan, gate);
+      // `right` is to the right of the way out: (-ov, ou); a ground lies across the way by w and along it by d
+      for (const [out, right, w, d] of gateGrounds(f, i))
+        yards.push(gu + ou * out - ov * right, gv + ov * out + ou * right, (ou ? d : w) / 2, (ou ? w : d) / 2);
+    });
+    yardsOf.set(f.plan, Float64Array.from(yards));
+    return yardsOf.get(f.plan);
+  }
+  // The town's own ground inside its walls, and outside them the aprons before its gates, the tracks worn from them and the
+  // grounds beside them.
+  function aboutTown(f, u, v, inside) {
+    const p = f.plan;
+    if (inside)
+      site.paved = 1; // the town's own ground (its streets are its plan's)
+    else {
+      for (const gate of p.gates) {
+        site.paved = Math.max(site.paved, gateApron(p, gate, u, v));
+        site.track = Math.max(site.track, gateTracks(p, gate, u, v));
+      }
+      site.yard = Math.max(site.yard, gateYards(townYards(f), u, v));
+    }
+  }
+  // A city's ground: deep water off the quay, a level apron behind it, then the streets climbing inland, its hill if it has
+  // one and the terrace its keep stands on if it has one; a parade ground is white with dust (site.chalk). An inland town stands
+  // on the land as it lies, its walls and houses stepping with it: only what lies on its ground is the town's.
+  function groundAt(f, x, z, h) {
+    const p = f.plan,
+      u = f.u(x, z),
+      v = f.v(x, z),
+      au = Math.abs(u);
+    if (au > p.half + 160 || v > p.depth + 160 || v < (p.inland ? -160 : -260)) return h;
+    if (p.inland) {
+      aboutTown(f, u, v, au < p.half && v > 0 && v < p.depth);
+      return h;
+    }
+    if (v < 0) {
+      const dug = sstep(-260, -170, v) * sstep(-1, -5, v) * sstep(p.quayHalf + 70, p.quayHalf + 12, au);
+      if (p.lake && dug > 0) site.water = f.water; // a lake's harbour is of the lake's water, wherever it is dug
+      return Math.min(h, lerp(h, f.water - HARBOUR_DEPTH, dug)); // dug, never filled: where the sea is deeper off the quay a basin raised the bed into a pale rectangle
+    }
+    let g = lerp(p.quay - 1, p.quay + 0.15, clamp((v - 44) / 12, 0, 1)) + p.rise * sstep(60, p.depth, v);
+    g += (fbm(x * 0.011, z * 0.011, 2, 361) - 0.5) * 1.6 * sstep(70, 130, v);
+    if (p.hill) {
+      const hd = Math.hypot(u - p.hill.u, v - p.hill.v) * (0.9 + 0.2 * vnoise(x * 0.016, z * 0.016, 362));
+      g += p.hill.h * sstep(p.hill.r, p.hill.r * 0.74, hd) + 5 * sstep(p.hill.r * 2.1, p.hill.r, hd);
+    }
+    if (p.keep.terrace) g += p.keep.terrace * sstep(9, -1, outsideRect(p.keep, u, v));
+    if (p.parade) site.chalk = Math.max(site.chalk, sstep(5, -5, outsideRect(p.parade, u, v)));
+    aboutTown(f, u, v, au < p.half && v < p.depth);
+    return lerp(h, g, sstep(p.half + 150, p.half + 40, au) * sstep(p.depth + 150, p.depth + 40, v));
+  }
+
+  return { groundAt };
+}

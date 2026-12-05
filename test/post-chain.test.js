@@ -1,0 +1,334 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { createPostProcessing } from 'roamwright/rendering/post.js';
+import { packedTarget } from 'roamwright/rendering/post-targets.js';
+import { sizeUpscale, createUpscale } from 'roamwright/rendering/post-upscale.js';
+
+// A stand-in renderer that names each target and scene by what the chain calls it, and keeps the draws of a frame.
+function makeRecorder(names) {
+  const log = [];
+  const nameOf = thing => (thing === null ? 'screen' : (names.get(thing) ?? '?'));
+  return {
+    log,
+    autoClear: true,
+    setRenderTarget(target) {
+      log.push('>' + nameOf(target));
+    },
+    render(scene) {
+      log.push(nameOf(scene));
+    },
+  };
+}
+
+// A stand-in composer on the target given, as `EffectComposer` is.
+const composerOf = target => ({
+  renderTarget1: target,
+  renderTarget2: target.clone(),
+  passes: [],
+  disposed: false,
+  addPass(pass) {
+    this.passes.push(pass);
+  },
+  dispose() {
+    this.disposed = true;
+    this.renderTarget1.dispose();
+    this.renderTarget2.dispose();
+  },
+});
+
+// A chain on a stand-in renderer, with the names its draws are told by.
+function makeChain() {
+  const names = new Map(),
+    camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 100),
+    scene = new THREE.Scene(),
+    fxScene = new THREE.Scene(),
+    skyMask = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({ uniforms: { tDepth: { value: null }, uPx: { value: new THREE.Vector2() } } }),
+    ),
+    recorder = makeRecorder(names),
+    pipeline = createPostProcessing({
+      renderer: recorder,
+      camera,
+      scene,
+      fxScene,
+      skyMask,
+      createComposer: composerOf,
+      getFrame: () => 0,
+    });
+  names.set(scene, 'scene').set(fxScene, 'particles');
+  // Names what the chain built: its targets, its quads, and the running picture's and the eye's targets.
+  const nameBuilt = () => {
+    const { post, temporalAA, eyeAdaptation } = pipeline;
+    names.set(post.sceneRT, 'sceneRT').set(post.aoRT, 'aoRT').set(post.rayRT, 'rayRT').set(post.maskRT, 'maskRT');
+    names.set(post.aoScene, 'ao').set(post.rayScene, 'rays').set(post.maskScene, 'mask').set(post.dofScene, 'dof');
+    names.set(pipeline.depthOfField.dof.target, 'dofRT');
+    temporalAA.taaTargets().forEach((target, i) => names.set(target, 'history' + i));
+    for (const [, target] of eyeAdaptation.eyeMaterials()) if (target) names.set(target, 'eye');
+    const [low, full] = pipeline.upscaleTargets();
+    if (low) names.set(low, 'low').set(full, 'full');
+  };
+  return { pipeline, recorder, names, nameBuilt, fxScene, skyMask };
+}
+
+// Counts distinct resources released and duplicate dispose events separately: a shared material must still be released only once.
+function disposalOf(resources) {
+  const disposed = new Set();
+  let events = 0;
+  for (const resource of resources)
+    resource.addEventListener('dispose', () => {
+      disposed.add(resource);
+      events++;
+    });
+  return () => ({ created: resources.size, disposed: disposed.size, disposeEvents: events });
+}
+
+// The draws of one frame, as the composer makes them: the scene's pass, the bloom's and the final pass, then the particles over
+// the scene's target.
+function drawFrame({ pipeline, recorder }) {
+  recorder.log.length = 0;
+  for (const pass of pipeline.post.composer.passes) pass.render(recorder);
+  return recorder.log.filter(entry => entry !== '?' && entry !== '>?');
+}
+
+test('the chain is the scene pass, the bloom and the final pass, in that order, for every preset of samples, TAA and scale', () => {
+  for (const [samples, taa, scale] of [
+    [0, false, 1],
+    [4, false, 1],
+    [0, true, 1],
+    [0, false, 0.625],
+    [0, true, 0.625],
+  ]) {
+    const chain = makeChain(),
+      { pipeline } = chain,
+      { post } = pipeline;
+    pipeline.setPost(true, samples, taa);
+    post.scale = scale;
+    pipeline.sizePost(1920, 1080);
+    chain.nameBuilt();
+    assert.deepEqual(
+      post.composer.passes.map(pass => [pass.clear, pass.renderToScreen]),
+      [
+        [true, false],
+        [true, false],
+        [false, true],
+      ],
+    );
+    assert.equal(post.composer.passes[1], post.bloom);
+    assert.equal(post.composer.passes[2], post.final);
+    assert.equal(post.sceneRT.samples, samples);
+    assert.deepEqual(post.drawn, [Math.round(1920 * scale), Math.round(1080 * scale)]);
+    assert.deepEqual([post.aoRT.width, post.aoRT.height], [Math.ceil(post.drawn[0] / 2), Math.ceil(post.drawn[1] / 2)]);
+    post.final.uniforms.uRay.value = 0.1;
+    const log = drawFrame(chain);
+    assert.deepEqual(log.slice(0, 4), ['>sceneRT', 'scene', '>aoRT', 'ao'], 'the scene first, then its occlusion');
+    assert.deepEqual(log.slice(log.indexOf('>maskRT'), log.indexOf('>maskRT') + 4), ['>maskRT', 'mask', '>rayRT', 'rays']);
+    // after the shafts, the bloom draws into targets of its own (unnamed here), then the final pass
+    const finalTargets = log.slice(log.indexOf('rays') + 1).filter(entry => entry.startsWith('>'));
+    assert.deepEqual(
+      finalTargets,
+      [
+        ...(taa ? ['>history' + pipeline.temporalAA.taaTargets().indexOf(pipeline.temporalAA.historyNow())] : []),
+        ...(scale < 1 ? ['>low', '>full'] : []),
+        '>screen',
+      ],
+      'the running picture with TAA, then the screen, through the upscale where the world is drawn smaller',
+    );
+  }
+});
+
+test('the light shafts are drawn only while the final pass gives them a strength', () => {
+  const chain = makeChain(),
+    { pipeline } = chain;
+  pipeline.setPost(true, 0, false);
+  pipeline.sizePost(641, 361);
+  chain.nameBuilt();
+  // half size rounds up, so the last column and row of the scene have a half-size pixel over them
+  for (const target of [pipeline.post.aoRT, pipeline.post.rayRT, pipeline.post.maskRT]) {
+    assert.deepEqual([target.width, target.height], [321, 181]);
+  }
+  for (const [strength, drawn] of [
+    [0.1, true],
+    [0.003, true],
+    [0.002, false],
+    [0, false],
+  ]) {
+    pipeline.post.final.uniforms.uRay.value = strength;
+    assert.equal(drawFrame(chain).includes('rays'), drawn, `shafts at ${strength}`);
+  }
+});
+
+test("the upscale's targets exist only while the world is drawn smaller than the screen", () => {
+  const chain = makeChain(),
+    { pipeline } = chain,
+    { post } = pipeline;
+  pipeline.setPost(true, 0, false);
+  pipeline.sizePost(1600, 900);
+  assert.deepEqual(pipeline.upscaleTargets(), [null, null]);
+  post.scale = 0.5;
+  pipeline.sizePost(1600, 900);
+  const [low, full] = pipeline.upscaleTargets();
+  assert.deepEqual([low.width, low.height, full.width, full.height], [800, 450, 1600, 900]);
+  post.scale = 0.75;
+  pipeline.sizePost(1600, 900);
+  assert.deepEqual(pipeline.upscaleTargets(), [low, full], 'a new smaller size keeps the targets');
+  assert.deepEqual([low.width, low.height], [1200, 675]);
+  // (a target resized lets its buffers go too, so the count starts here)
+  let released = 0;
+  low.addEventListener('dispose', () => released++);
+  full.addEventListener('dispose', () => released++);
+  post.scale = 1;
+  pipeline.sizePost(1600, 900);
+  assert.deepEqual(pipeline.upscaleTargets(), [null, null]);
+  assert.equal(released, 2, 'both are let go');
+});
+
+test('sizeUpscale reads the drawn size against the screen alone', () => {
+  const upscale = createUpscale({ value: 0 });
+  sizeUpscale(upscale, 1600, 899, 1600, 900);
+  assert.ok(upscale.low, 'a row short is smaller');
+  assert.deepEqual(upscale.easu.uniforms.uSrcSize.value.toArray(), [1600, 899]);
+  assert.deepEqual(upscale.rcas.uniforms.uPx.value.toArray(), [1 / 1600, 1 / 900]);
+  sizeUpscale(upscale, 1600, 900, 1600, 900);
+  assert.equal(upscale.low, null);
+});
+
+test('postMaterials names every pass after the scene with the target it draws into', () => {
+  for (const [taa, scale] of [
+    [false, 1],
+    [true, 1],
+    [false, 0.5],
+    [true, 0.5],
+  ]) {
+    const { pipeline } = makeChain(),
+      { post } = pipeline;
+    assert.deepEqual(pipeline.postMaterials(), [], 'nothing before the chain is built');
+    pipeline.setPost(true, 0, taa);
+    post.scale = scale;
+    pipeline.sizePost(800, 600);
+    const list = pipeline.postMaterials(),
+      targetOf = material => list.find(([item]) => item === material)?.[1],
+      [low, full] = pipeline.upscaleTargets();
+    assert.ok(
+      list.every(([material]) => material.isShaderMaterial),
+      'only shader materials',
+    );
+    assert.equal(targetOf(post.aoMat), post.aoRT);
+    assert.equal(targetOf(post.rayMat), post.rayRT);
+    assert.equal(targetOf(post.final.material), taa ? pipeline.temporalAA.historyNow() : low);
+    // past the first level a level's blur across is its blur down, listed for both its targets
+    for (const level of post.bloom.levels) {
+      assert.ok(list.some(([material, target]) => material === level.hMat && target === level.h));
+      assert.ok(list.some(([material, target]) => material === level.vMat && target === level.v));
+    }
+    assert.equal(targetOf(pipeline.depthOfField.dof.material), pipeline.depthOfField.dof.target);
+    const present = list.find(([material, target]) => target === low && material !== post.final.material);
+    assert.equal(!!present, taa, 'the present pass only with TAA');
+    assert.equal(list.filter(([, target]) => target === null).length, 1, 'one pass draws onto the screen');
+    if (scale < 1)
+      assert.ok(
+        list.some(([, target]) => target === full),
+        'the upscale while the world is drawn smaller',
+      );
+    else assert.equal(full, null, 'and none while it is not');
+  }
+});
+
+test('a chain built anew releases every material, quad geometry and target it owned, once each', () => {
+  const chain = makeChain(),
+    { pipeline, skyMask } = chain,
+    { post } = pipeline,
+    geometries = new Set(),
+    originalAdd = THREE.Scene.prototype.add;
+  // The final pass's quads are private. Observe their construction rather than adding production record-keeping for a test.
+  THREE.Scene.prototype.add = function (...objects) {
+    for (const object of objects)
+      if (object.isMesh && object !== skyMask && object.geometry?.type === 'PlaneGeometry') geometries.add(object.geometry);
+    return originalAdd.apply(this, objects);
+  };
+  try {
+    pipeline.setPost(true, 0, true);
+  } finally {
+    THREE.Scene.prototype.add = originalAdd;
+  }
+  assert.equal(geometries.size, 8, 'the fixture reaches every post-processing quad');
+  const materials = new Set([post.aoMat, post.rayMat, post.final.material]),
+    targets = new Set([
+      post.sceneRT,
+      post.aoRT,
+      post.rayRT,
+      post.maskRT,
+      post.composer.renderTarget1,
+      post.composer.renderTarget2,
+      pipeline.depthOfField.dof.target,
+      ...pipeline.temporalAA.taaTargets(),
+    ]);
+  for (const level of post.bloom.levels) {
+    materials.add(level.hMat).add(level.vMat);
+    targets.add(level.h).add(level.v);
+  }
+  const persistent = new Set([skyMask.geometry, skyMask.material]);
+  for (const [material] of pipeline.postMaterials()) if (!materials.has(material)) persistent.add(material);
+  const released = {
+      materials: disposalOf(materials),
+      geometries: disposalOf(geometries),
+      targets: disposalOf(targets),
+    },
+    sharedReleased = disposalOf(persistent);
+  pipeline.setPost(true, 4, false);
+  const counts = {},
+    expected = {};
+  for (const [kind, resources] of Object.entries({ materials, geometries, targets })) {
+    counts[kind] = released[kind]();
+    expected[kind] = { created: resources.size, disposed: resources.size, disposeEvents: resources.size };
+  }
+  assert.deepEqual(counts, expected, 'resources owned by the old chain');
+  assert.deepEqual(sharedReleased(), { created: persistent.size, disposed: 0, disposeEvents: 0 }, 'shared resources survive');
+});
+
+test('a chain built anew lets the old targets go, and one asked for again as it stands is kept', () => {
+  const { pipeline } = makeChain(),
+    { post } = pipeline;
+  pipeline.setPost(true, 0, false);
+  const composer = post.composer,
+    old = [post.sceneRT, post.aoRT, post.rayRT, post.maskRT, composer.renderTarget1, ...post.bloom.levels.map(level => level.v)];
+  let released = 0;
+  for (const target of old) target.addEventListener('dispose', () => released++);
+  pipeline.setPost(true, 0, false);
+  assert.equal(post.composer, composer, 'the same settings keep the chain');
+  pipeline.setPost(false, 0, false);
+  assert.equal(post.composer, composer, 'switching off keeps it for when it comes back');
+  pipeline.setPost(true, 4, false);
+  assert.notEqual(post.composer, composer);
+  assert.equal(released, old.length, 'every old target let go');
+  assert.equal(composer.disposed, true, 'the old composer and its copy pass are let go');
+  assert.equal(post.sceneRT.samples, 4);
+});
+
+test('particles fade into the scene only over a target of one sample a pixel', () => {
+  for (const samples of [0, 4]) {
+    const chain = makeChain(),
+      { pipeline, recorder, fxScene } = chain;
+    pipeline.setPost(true, samples, false);
+    pipeline.sizePost(400, 300);
+    pipeline.drawParticles(recorder, pipeline.post.sceneRT);
+    assert.equal(recorder.log.length, 0, 'no particle shown, nothing drawn');
+    fxScene.add(new THREE.Sprite());
+    pipeline.drawParticles(recorder, pipeline.post.sceneRT);
+    assert.equal(pipeline.sceneDepth.uSoft.value, samples ? 0 : 1);
+    if (!samples) assert.equal(pipeline.sceneDepth.uDepth.value, pipeline.post.aoRT.texture);
+    assert.equal(pipeline.post.sceneRT.resolveDepthBuffer, true, "the target's depth resolves again after them");
+    assert.equal(recorder.autoClear, true);
+    pipeline.drawParticles(recorder, null);
+    assert.equal(pipeline.sceneDepth.uSoft.value, 0, 'never over the screen');
+  }
+});
+
+test('a packed target holds colour in 32 bits a pixel', () => {
+  const target = packedTarget(8, 4, { depthBuffer: false });
+  assert.equal(target.texture.internalFormat, 'R11F_G11F_B10F');
+  assert.equal(target.texture.format, THREE.RGBFormat);
+  assert.equal(target.texture.type, THREE.HalfFloatType);
+  assert.equal(target.depthBuffer, false);
+});

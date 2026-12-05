@@ -1,0 +1,47 @@
+name: Publish to npm
+
+# Every release tag goes to npm, so https://www.npmjs.com/package/roamwright always shows the latest release.
+# npm's trusted publishing signs in with this workflow's GitHub identity: no key and no one-time code.
+# npm's package settings name this repository and `publish.yml` as the trusted publisher.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: # run on a tag to publish a release that npm missed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: npm publish
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Use npm 11.20.0 (trusted publishing needs 11.5.1 or newer)
+        run: npm install -g npm@11.20.0
+      - name: The tag and package.json name one version
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - name: Publish, unless npm has this version already
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if npm view "roamwright@$version" version >/dev/null 2>&1; then
+            echo "roamwright@$version is on npm already"
+          else
+            npm publish --access public
+          fi

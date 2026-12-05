@@ -1,0 +1,323 @@
+// Offline scene-script physical plausibility and pacing linter (no browser).
+// Walks a scene's timed step array, camera keys, and narration captions to flag impossible
+// walking/riding speeds, sliding moves, out-of-reach hand actions, long strike run-ins, empty
+// carry poses, overlapping standing actors, mid-scene hour shifts, distant or fast cameras,
+// over-fast caption reading speeds, and cues past the scene's duration.
+//
+//   const { lintCatalog, formatLintReport, parseSceneLintArgs } = require('roamwright/tools/scene-lint.cjs');
+//
+// A world passes its own actor foot/kind lookup functions and verb table as data.
+'use strict';
+
+/** Default physical and pacing thresholds (metres, seconds, metres/second, chars/second). */
+const DEFAULT_LIMITS = Object.freeze({
+  sprint: 5.5,
+  run: 2.4,
+  gallop: 12,
+  shiftTime: 0.6,
+  shiftFar: 0.5,
+  handoverReach: 1.3,
+  runInSpeed: 4.2,
+  runInMax: 1,
+  bladeReach: 2.2,
+  standApart: 0.4,
+  camFar: 22,
+  camFarShare: 0.34,
+  camFast: 7,
+  readingRate: 17,
+  captionMargin: 2.4,
+  captionStart: 1.6,
+  lateEpsilon: 0.01,
+});
+
+/** Default finding kinds treated as hard errors (exit 1 when present). */
+const DEFAULT_ERRORS = Object.freeze(new Set(['FAST', 'SLIDE', 'REACH', 'EMPTY', 'OVERLAP', 'HOUR', 'LATE', 'HORSE']));
+const HORSE_CUES = new Set(['rear', 'stamp', 'founder', 'bolt', 'lead', 'hold', 'throw', 'body']);
+
+/** Default generic verb names and hand-reach distances (metres). Worlds override with their own verbs as data. */
+const DEFAULT_VERBS = Object.freeze({
+  anchor: 'anchor',
+  place: 'place',
+  show: 'show',
+  hide: 'hide',
+  couple: 'couple',
+  horse: 'horse',
+  pose: 'pose',
+  carryPose: 'carry',
+  flatPoses: ['dead', 'lie'],
+  hour: 'hour',
+  move: ['move', 'back'],
+  rideTag: 'ride',
+  act: 'act',
+  handReach: { give: 1.3, take: 1.3, punch: 2.6, stay: 1.2 },
+  prop: 'prop',
+  propHand: 'hand',
+  propMove: 'to',
+  propDrop: ['hide', 'lay', 'throw', 'to', 'show'],
+  strike: ['attack', 'spring', 'duel'],
+});
+
+/**
+ * Parses CLI flags for a scene-lint command (`--errors`, `--json`, and optional scene ids).
+ *
+ * @param {string[]} argv Raw CLI arguments (excluding `node` and script path).
+ * @returns {{ errorsOnly: boolean, asJson: boolean, only: string[] }}
+ */
+function parseSceneLintArgs(argv) {
+  return {
+    errorsOnly: argv.includes('--errors'),
+    asJson: argv.includes('--json'),
+    only: argv.filter(a => !a.startsWith('--')),
+  };
+}
+
+/**
+ * Lints a single scene script for physically impossible motions, camera violations, and caption pacing.
+ *
+ * @param {object} event Scene definition (`{ id, dur, cast, steps, cam, camOn, narration }`).
+ * @param {object} [options]
+ * @param {(id: string, cast: object) => boolean} [options.isOnFoot] Returns true when the cast member is on foot (default: always true).
+ * @param {(id: string) => string | undefined} [options.actorKind] Returns a non-human creature kind if applicable (default: undefined).
+ * @param {Partial<typeof DEFAULT_LIMITS>} [options.limits] Threshold overrides.
+ * @param {Partial<typeof DEFAULT_VERBS>} [options.verbs] World-specific verb names and hand-reach table.
+ * @returns {Array<{ kind: string, t: number, text: string }>}
+ */
+function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, limits = {}, verbs = {} } = {}) {
+  const cfg = { ...DEFAULT_LIMITS, ...limits };
+  const v = { ...DEFAULT_VERBS, ...verbs, handReach: { ...DEFAULT_VERBS.handReach, ...(verbs.handReach || {}) } };
+  const moveVerbs = new Set(v.move);
+  const propDropVerbs = new Set(v.propDrop);
+  const strikeVerbs = new Set(v.strike);
+  const flatPoses = new Set(v.flatPoses);
+
+  const found = [];
+  const say = (kind, t, text) => found.push({ kind, t, text });
+  const cast = event.cast ?? {};
+  const steps = [...(event.steps ?? [])].sort((a, b) => a[0] - b[0]);
+  const at = {}; // where each of the cast is, [east, south], and until when they are on their way there
+  const busy = {};
+  const shown = {};
+  const pose = {};
+  const holds = {}; // the prop each holds
+  const coupled = new Set();
+  const pillion = new Map();
+  let known = true; // false after the scene's place moves ('anchor'): offsets are then from somewhere else
+
+  for (const id in cast) {
+    at[id] = cast[id].p ? [cast[id].p[0], cast[id].p[1]] : null;
+    shown[id] = !cast[id].hide;
+    pose[id] = cast[id].pose ?? 'idle';
+    if (cast[id].couple) coupled.add(id).add(cast[id].couple[0]);
+  }
+  const apart = (a, b) => (at[a] && at[b] ? Math.hypot(at[a][0] - at[b][0], at[a][1] - at[b][1]) : NaN);
+  const ridesProp = s => steps.some(o => o[1] === v.prop && o[3] === v.propMove && Math.abs(o[0] - s[0]) < 0.05 && o[8] === s[5]);
+
+  for (const s of steps) {
+    const [t, verb, who] = s;
+    if (t > event.dur + cfg.lateEpsilon) say('LATE', t, `a '${verb}' step at ${t} s, after the scene's ${event.dur} s`);
+    if (verb === v.anchor) known = false;
+    else if (verb === v.place) {
+      at[who] = [s[3], s[4]];
+      known = true;
+    } else if (verb === v.show) shown[who] = true;
+    else if (verb === v.hide) shown[who] = false;
+    else if (verb === v.couple) {
+      coupled.add(who).add(s[3]);
+      if (s[4] === 'pillion') pillion.set(who, s[3]);
+    } else if (verb === 'uncouple') pillion.delete(who);
+    else if (verb === v.horse) {
+      const action = s[3],
+        options = s[4] || {};
+      if (!cast[who] || isOnFoot(who, cast)) say('HORSE', t, `${who} has no horse in this scene`);
+      if (!HORSE_CUES.has(action)) say('HORSE', t, `unknown horse action '${action}'`);
+      if (action === 'lead' && (!cast[options.leader] || !isOnFoot(options.leader, cast)))
+        say('HORSE', t, `${who}'s horse needs a leader on foot`);
+      if (
+        (action === 'body' || action === 'bolt') &&
+        (!Array.isArray(options.to) || options.to.length !== 2 || !options.to.every(Number.isFinite))
+      )
+        say('HORSE', t, `${who}'s horse needs a destination`);
+      if (options.speed !== undefined && (!Number.isFinite(options.speed) || options.speed <= 0 || options.speed > cfg.gallop))
+        say('FAST', t, `${who}'s horse is sent at ${options.speed} m/s`);
+    } else if (verb === v.pose) {
+      pose[who] = s[3];
+      if (s[3] === v.carryPose && !holds[who] && !coupled.has(who)) say('EMPTY', t, `${who} carries a load, with nothing in the hands`);
+    } else if (verb === v.hour && !s[3]) {
+      say('HOUR', t, `the hour moves to ${s[2]} inside the scene`); // at a cut to another place and day it may
+    } else if (moveVerbs.has(verb)) {
+      const from = at[who];
+      const to = [s[3], s[4]];
+      const far = from && known ? Math.hypot(to[0] - from[0], to[1] - from[1]) : NaN;
+      const pace = far / Math.max(0.01, s[5]);
+      const carried = s[7] === v.rideTag || ridesProp(s) || coupled.has(who);
+      if (!carried && shown[who] !== false && Number.isFinite(far)) {
+        const walking = isOnFoot(who, cast);
+        const kind = actorKind(who);
+        if (walking && s[5] < cfg.shiftTime && far > cfg.shiftFar)
+          say('SLIDE', t, `${who} is moved ${far.toFixed(1)} m in ${s[5]} s: too short a time to walk it`);
+        else if (walking && pace > cfg.sprint) say('FAST', t, `${who} is sent ${far.toFixed(1)} m in ${s[5]} s (${pace.toFixed(1)} m/s)`);
+        else if (walking && pace > cfg.run) say('RUN', t, `${who} runs ${far.toFixed(1)} m in ${s[5]} s (${pace.toFixed(1)} m/s)`);
+        else if (!walking && !kind && pace > cfg.gallop)
+          say('FAST', t, `${who} rides ${far.toFixed(1)} m in ${s[5]} s (${pace.toFixed(1)} m/s)`);
+      }
+      at[who] = to;
+      busy[who] = t + s[5];
+    } else if (verb === v.act && typeof s[4] === 'string' && v.handReach[s[3]] && known) {
+      const far = apart(who, s[4]);
+      if (far > v.handReach[s[3]]) say('REACH', t, `${who} is to ${s[3]} ${s[4]} from ${far.toFixed(1)} m away`);
+    } else if (verb === v.prop && s[3] === v.propHand) {
+      const giver = Object.keys(holds).find(id => holds[id] === who);
+      if (giver && s[6] && known) {
+        const far = apart(giver, s[4]);
+        const sharesSaddle = pillion.get(giver) === s[4] || pillion.get(s[4]) === giver;
+        if (s[7] !== 'catch' && !sharesSaddle && far > cfg.handoverReach)
+          say('REACH', t, `${who} is handed from ${giver} to ${s[4]} across ${far.toFixed(1)} m`);
+      }
+      if (giver) delete holds[giver];
+      holds[s[4]] = who;
+    } else if (verb === v.prop && propDropVerbs.has(s[3])) {
+      for (const id in holds) if (holds[id] === who) delete holds[id];
+    } else if (strikeVerbs.has(verb) && known && isOnFoot(who, cast)) {
+      const far = apart(who, s[3]);
+      const runIn = (far - cfg.bladeReach) / cfg.runInSpeed;
+      if (runIn > cfg.runInMax)
+        say('CHARGE', t, `${who} strikes at ${s[3]} from ${far.toFixed(1)} m: ${runIn.toFixed(1)} s of running in first`);
+    }
+    // Those who have come to rest stand clear of each other.
+    if (known && (verb === v.move[0] || verb === v.place)) {
+      for (const other in at) {
+        if (other === who || shown[other] === false || shown[who] === false || coupled.has(who) || coupled.has(other)) continue;
+        if (flatPoses.has(pose[other]) || flatPoses.has(pose[who])) continue;
+        if ((busy[other] ?? 0) > t + (verb === v.move[0] ? s[5] : 0)) continue;
+        if (apart(who, other) < cfg.standApart) say('OVERLAP', t, `${who} comes to stand ${apart(who, other).toFixed(2)} m from ${other}`);
+      }
+    }
+  }
+
+  // Track where each actor is over time to test camera distance and camera carry speed.
+  const ways = {};
+  for (const id in cast) ways[id] = cast[id].p ? [[0, cast[id].p[0], cast[id].p[1]]] : [];
+  for (const s of [...(event.steps ?? [])].sort((a, b) => a[0] - b[0])) {
+    const way = ways[s[2]];
+    if (!way || typeof s[3] !== 'number' || typeof s[4] !== 'number') continue;
+    if (moveVerbs.has(s[1])) {
+      const from = way[way.length - 1];
+      if (from) way.push([s[0], from[1], from[2]]);
+      way.push([s[0] + (typeof s[5] === 'number' ? s[5] : 0), s[3], s[4]]);
+    } else if (s[1] === v.place) way.push([s[0], s[3], s[4]]);
+  }
+  const placeAt = (id, t) => {
+    const way = ways[id];
+    if (!way.length) return null;
+    let i = 0;
+    while (i + 1 < way.length && way[i + 1][0] <= t) i++;
+    const from = way[i];
+    const to = way[i + 1];
+    if (!to || to[0] <= from[0] || t <= from[0]) return from;
+    const k = (t - from[0]) / (to[0] - from[0]);
+    return [t, from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k];
+  };
+
+  const cam = event.cam ?? [];
+  let farTime = 0;
+  for (let i = 0; i + 1 < cam.length; i++) {
+    const a = cam[i];
+    const b = cam[i + 1];
+    const span = b[0] - a[0];
+    if (b[0] > event.dur + cfg.lateEpsilon) say('LATE', b[0], `a camera key at ${b[0]} s, after the scene's ${event.dur} s`);
+    if (b[7] || span <= 0) continue; // a cut
+    const speed = Math.hypot(b[1] - a[1], b[2] - a[2], b[3] - a[3]) / span;
+    if (speed > cfg.camFast) say('CAMSPEED', a[0], `the camera goes ${speed.toFixed(1)} m/s from ${a[0]} s to ${b[0]} s`);
+    const on = event.camOn && cast[event.camOn]?.p ? cast[event.camOn].p : [0, 0]; // a camera carried with one of the cast is counted from them
+    const mx = on[0] + (a[1] + b[1]) / 2;
+    const mz = on[1] + (a[3] + b[3]) / 2;
+    const mid = (a[0] + b[0]) / 2;
+    const nearest = Math.min(
+      ...Object.keys(cast).map(id => {
+        const p = event.camOn ? cast[id].p && [0, cast[id].p[0], cast[id].p[1]] : placeAt(id, mid);
+        return p ? Math.hypot(p[1] - mx, p[2] - mz) : Infinity;
+      }),
+    );
+    if (nearest > cfg.camFar) farTime += span;
+  }
+  if (farTime > event.dur * cfg.camFarShare)
+    say('FARCAM', 0, `for ${farTime.toFixed(0)} of ${event.dur} s the camera is over ${cfg.camFar} m from where any of the cast is`);
+
+  const lines = event.narration ?? [];
+  const slot = (event.dur - cfg.captionMargin) / Math.max(1, lines.length);
+  lines.forEach((line, i) => {
+    if (line.length / slot > cfg.readingRate)
+      say(
+        'READ',
+        cfg.captionStart + i * slot,
+        `caption ${i + 1} has ${line.length} characters and ${slot.toFixed(1)} s (${(line.length / slot).toFixed(0)} a second)`,
+      );
+  });
+  return found;
+}
+
+/**
+ * Lints a list of scenes, optionally filtering by scene ids and error severity.
+ *
+ * @param {Array<{ event: object } | object>} scenes Scene entries (`{ event }` or bare event objects).
+ * @param {object} [options]
+ * @param {string[]} [options.only=[]] Optional scene ids to keep.
+ * @param {boolean} [options.errorsOnly=false] When true, keep only findings in `errors`.
+ * @param {Set<string>} [options.errors=DEFAULT_ERRORS] Finding kinds that fail the check.
+ * @param {(id: string, cast: object) => boolean} [options.isOnFoot] Passed through to `lintScene`.
+ * @param {(id: string) => string | undefined} [options.actorKind] Passed through to `lintScene`.
+ * @param {Partial<typeof DEFAULT_LIMITS>} [options.limits] Passed through to `lintScene`.
+ * @param {Partial<typeof DEFAULT_VERBS>} [options.verbs] Passed through to `lintScene`.
+ * @returns {{ report: Array<{ id: string, n: number, dur: number, found: Array<{ kind: string, t: number, text: string }> }>, hasErrors: boolean }}
+ */
+function lintCatalog(scenes, { only = [], errorsOnly = false, errors = DEFAULT_ERRORS, isOnFoot, actorKind, limits, verbs } = {}) {
+  const unwrap = entry => (entry && entry.event ? entry.event : entry);
+  const selected = scenes.map(unwrap).filter(event => !only.length || only.includes(event.id));
+  const report = selected.map((event, i) => ({
+    id: event.id,
+    n: i + 1,
+    dur: event.dur,
+    found: lintScene(event, { isOnFoot, actorKind, limits, verbs }).filter(f => !errorsOnly || errors.has(f.kind)),
+  }));
+  const hasErrors = report.some(r => r.found.some(f => errors.has(f.kind)));
+  return { report, hasErrors };
+}
+
+/**
+ * Formats a `lintCatalog` report as either human-readable lines or JSON.
+ *
+ * @param {Array<{ id: string, n: number, dur: number, found: Array<{ kind: string, t: number, text: string }> }>} report
+ * @param {object} [options]
+ * @param {boolean} [options.asJson=false] Emit JSON instead of plain text.
+ * @returns {string}
+ */
+function formatLintReport(report, { asJson = false } = {}) {
+  if (asJson) return JSON.stringify(report, null, 1);
+  const lines = [];
+  const total = {};
+  for (const { id, dur, found } of report) {
+    if (!found.length) continue;
+    lines.push(`${id} (${dur} s)`);
+    for (const f of found) {
+      total[f.kind] = (total[f.kind] || 0) + 1;
+      lines.push(`  ${f.kind.padEnd(8)} ${String(f.t.toFixed(1)).padStart(5)} s  ${f.text}`);
+    }
+  }
+  lines.push(
+    `${report.length} scenes, ${report.filter(r => r.found.length).length} with findings: ` +
+      Object.entries(total)
+        .map(([k, v]) => `${k} ${v}`)
+        .join(', '),
+  );
+  return lines.join('\n');
+}
+
+module.exports = {
+  DEFAULT_LIMITS,
+  DEFAULT_ERRORS,
+  DEFAULT_VERBS,
+  parseSceneLintArgs,
+  lintScene,
+  lintCatalog,
+  formatLintReport,
+};

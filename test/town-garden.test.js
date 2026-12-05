@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { createHouseKit } from '../geometry/house-kit.js';
+import { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from '../geometry/plant-garden.js';
+import { createUnitShapes } from '../geometry/primitives.js';
+import { alongRim, createTownGarden } from '../geometry/town-garden.js';
+import { mulberry32 } from '../math/random.js';
+import { createGardenPlants } from '../rendering/plant-garden.js';
+
+test('alongRim traces all four sides of a rectangle continuously', () => {
+  const rect = [2, 12, -4, 2]; // w=10, d=6, perimeter=32
+  assert.deepEqual(alongRim(rect, 0), [2, -4]);
+  assert.deepEqual(alongRim(rect, 5), [7, -4]);
+  assert.deepEqual(alongRim(rect, 10), [12, -4]);
+  assert.deepEqual(alongRim(rect, 13), [12, -1]);
+  assert.deepEqual(alongRim(rect, 16), [12, 2]);
+  assert.deepEqual(alongRim(rect, 21), [7, 2]);
+  assert.deepEqual(alongRim(rect, 26), [2, 2]);
+  assert.deepEqual(alongRim(rect, 29), [2, -1]);
+});
+
+test('createGardenPlantShapes and createGardenPlants build cached instanced foliage cells', () => {
+  const shapes = createGardenPlantShapes();
+  const plants = createGardenPlants();
+  for (const kind of Object.keys(GARDEN_PLANT_LOBES)) {
+    const g1 = shapes.plantShape(kind);
+    const g2 = shapes.plantShape(kind);
+    assert.equal(g1, g2);
+    assert.ok(shapes.geometries.has(g1));
+    assert.ok(g1.attributes.position.count > 0);
+    assert.ok(g1.attributes.aLeaf.count === g1.attributes.position.count);
+
+    const cell = {
+      matrices: new Float32Array(new THREE.Matrix4().makeTranslation(3, 0, -2).elements),
+      colours: new Float32Array([0.3, 0.5, 0.25]),
+    };
+    const group = plants.plantsMesh({ shape: kind, cells: [cell] });
+    assert.equal(group.children.length, 1);
+    const mesh = group.children[0];
+    assert.equal(mesh.count, 1);
+    assert.equal(mesh.castShadow, true);
+    assert.equal(mesh.receiveShadow, true);
+    assert.equal(mesh.matrixAutoUpdate, false);
+    assert.ok(plants.geometries.has(mesh.geometry));
+    assert.ok(mesh.boundingSphere && mesh.boundingSphere.radius > 0);
+  }
+  assert.throws(() => shapes.plantShape('unknown'), /Unknown garden plant shape/);
+});
+
+test('createTownGarden builds walls, pavilion, beds, water planes, palms, colliders and plant orders', () => {
+  const shapes = createUnitShapes();
+  const houseKit = createHouseKit({ shapes });
+  const garden = createTownGarden({
+    shapes,
+    archRing: houseKit.archRing,
+    facePut: houseKit.facePut,
+    kitPush: houseKit.kitPush,
+    kitPop: houseKit.kitPop,
+    kitAt: houseKit.kitAt,
+  });
+  const kit = houseKit.kitNew();
+  const decks = [];
+  const solids = [];
+  const orders = [];
+  const glows = [];
+  const K = {
+    kit,
+    sp: { decks },
+    f: { yaw: 0, world: (u, v) => [u, -v] },
+    Y: () => 2.0,
+    orders,
+    solid: (...args) => solids.push(args),
+    glow: (...args) => glows.push(args),
+  };
+  const palms = [];
+  const plan = { town: { kept: [{ id: 'g', u: 0, v: 40, w: 66, d: 30, garden: true }] } };
+  garden.townGardens(K, mulberry32(42), plan, palms);
+
+  assert.ok(kit.wall.count > 0);
+  assert.ok(kit.stone.count > 0);
+  assert.ok(kit.wood.count > 0);
+  assert.ok(kit.roof.count > 0);
+  assert.ok(kit.cloth.count > 0);
+  assert.equal(decks.length, 1);
+  assert.equal(glows.length, 3); // two rills and central pool
+  assert.ok(palms.length >= 12);
+  assert.equal(solids.length, 6); // 5 wall segments + pavilion
+  const plantOrders = orders.filter(o => o.plants);
+  assert.deepEqual(plantOrders.map(o => o.plants.shape).sort(), ['bloom', 'hedge', 'shrub']);
+  for (const o of plantOrders) {
+    assert.ok(o.plants.cells.length > 0);
+    assert.ok(Number.isFinite(o.seen.range) && o.seen.range > 0);
+  }
+});
+
+test('createPlantList transforms by frame, applies optional colour drift and partitions orders with reach', () => {
+  const frame = new THREE.Matrix4().makeTranslation(10, 2, -5);
+  const driftCalls = [];
+  const plant = createPlantList({
+    frame,
+    colourDrift: (wx, wz, share, out, strength) => {
+      driftCalls.push({ wx, wz, share, strength });
+      out[0] = 0.8;
+      out[1] = 1.1;
+      out[2] = 0.9;
+    },
+  });
+  plant('shrub', [0.2, 0.4, 0.1], new THREE.Matrix4().makeTranslation(3, 0, 4));
+  plant('bloom', [0.8, 0.3, 0.2], new THREE.Matrix4().makeTranslation(-1, 0, 2));
+  const orders = plant.orders();
+  assert.deepEqual(
+    orders.map(o => o.plants.shape),
+    ['shrub', 'bloom'],
+  );
+  assert.equal(driftCalls.length, 2);
+  assert.equal(driftCalls[0].wx, 13);
+  assert.equal(driftCalls[0].wz, -1);
+  assert.equal(driftCalls[0].strength, 0.85);
+  assert.equal(driftCalls[1].strength, 0.12);
+  const shrubCell = orders[0].plants.cells[0];
+  assert.ok(Math.abs(shrubCell.colours[0] - 0.16) < 1e-6);
+  assert.ok(Math.abs(shrubCell.colours[1] - 0.44) < 1e-6);
+  assert.equal(orders[0].seen.x, 13);
+  assert.equal(orders[0].seen.z, -1);
+  assert.equal(orders[0].seen.range, GARDEN_PLANT_SEEN.shrub);
+});
