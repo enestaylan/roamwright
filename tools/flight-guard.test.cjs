@@ -223,6 +223,79 @@ test('flight profile counts a completed block only after its last upload and ins
   );
 });
 
+test('flight profile attributes exact GL submissions to scene, mirror, post and each shadow light', () => {
+  const renderer = {
+    info: { render: { calls: 0, triangles: 0 } },
+    shadowMap: {},
+  };
+  const note = (vertices, instances = 1) => {
+    renderer.info.render.calls++;
+    renderer.info.render.triangles += (vertices * instances) / 3;
+  };
+  const gl = {
+    TRIANGLES: 4,
+    getExtension: () => null,
+    drawArrays: (mode, first, count) => note(count),
+    drawElements: (mode, count) => note(count),
+    drawArraysInstanced: (mode, first, count, instances) => note(count, instances),
+    drawElementsInstanced: (mode, count, type, offset, instances) => note(count, instances),
+  };
+  renderer.getContext = () => gl;
+  const lights = [0, 1].map(() => ({ shadow: { getCamera: () => ({}) } }));
+  renderer.shadowMap.render = () => {
+    lights[0].shadow.getCamera();
+    gl.drawElements(gl.TRIANGLES, 60);
+    lights[1].shadow.getCamera();
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 90, 2);
+  };
+  const scene = {},
+    camera = { position: { x: 0 } },
+    mirrorCamera = {};
+  renderer.render = (world, lens) => {
+    if (lens === camera) {
+      renderer.shadowMap.render(lights);
+      gl.drawElements(gl.TRIANGLES, 300);
+    } else {
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 120, 3);
+    }
+  };
+  const composer = {
+    render() {
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    },
+  };
+  const window = {
+    APP: {
+      renderer,
+      scene,
+      camera,
+      mirror: { cam: mirrorCamera },
+      post: { composer },
+      quarters: [],
+      frameStats: { script: 0, n: 1 },
+    },
+  };
+  const { installFlightProfile, summarizeProfile } = require('./flight-profile.cjs');
+  require('node:vm').runInNewContext(`(${installFlightProfile})()`, { window, performance });
+  const profile = window.flightProfile.begin(performance.now());
+  renderer.render(scene, camera);
+  composer.render();
+  renderer.render(scene, mirrorCamera);
+  window.flightProfile.sample();
+  window.flightProfile.end();
+  const work = profile.frames[0].passes;
+  assert.deepEqual({ ...work.scene }, { calls: 1, triangles: 100, vertices: 300 });
+  assert.deepEqual({ ...work.mirror }, { calls: 1, triangles: 120, vertices: 360 });
+  assert.deepEqual({ ...work.post }, { calls: 1, triangles: 2, vertices: 6 });
+  assert.deepEqual({ ...work.shadows[0] }, { calls: 1, triangles: 20, vertices: 60 });
+  assert.deepEqual({ ...work.shadows[1] }, { calls: 1, triangles: 60, vertices: 180 });
+  assert.equal(profile.frames[0].shadowTris, 80);
+  assert.equal(profile.frames[0].reflectionTris, 120);
+  const summary = summarizeProfile(profile, []);
+  assert.equal(summary.passes.shadows[1].vertices.median, 180);
+  assert.equal(summary.passes.mirror.frames, 1);
+});
+
 test('held windows measure the presented frames at each stationary control', () => {
   const trace = flightTrace();
   const value = [];

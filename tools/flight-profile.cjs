@@ -18,13 +18,19 @@ function installFlightProfile(debugName = 'APP') {
   const timedLeg = new WeakMap();
   let leg = null,
     frame,
-    previousScript;
+    previousScript,
+    currentWork;
+
+  function emptyWork() {
+    return { calls: 0, triangles: 0, vertices: 0 };
+  }
 
   function resetFrame() {
     frame = {
       streamMs: 0,
       shadowTris: 0,
       reflectionTris: 0,
+      passes: { scene: emptyWork(), mirror: emptyWork(), post: emptyWork(), shadows: [] },
       installed: 0,
       blockUploadBytes: 0,
       bufferStores: 0,
@@ -69,6 +75,59 @@ function installFlightProfile(debugName = 'APP') {
       if (leg) frame.gpuCopyBytes += bytes;
       return copy.call(this, source, destination, from, to, bytes);
     };
+
+  // Count the submissions themselves, including the engine's manual multi-draws, which Three's
+  // render-info counters cannot attribute to a pass. A multi-draw API call is one call here, as it
+  // is in renderer.info; its vertex count is the sum of all its pieces.
+  function countDraw(mode, count, instances = 1) {
+    if (!leg || !currentWork) return;
+    currentWork.calls++;
+    currentWork.vertices += count * instances;
+    if (mode === gl.TRIANGLES) currentWork.triangles += (count * instances) / 3;
+  }
+  function countMulti(mode, counts, offset, drawCount) {
+    if (!leg || !currentWork) return;
+    currentWork.calls++;
+    for (let i = 0; i < drawCount; i++) {
+      const count = counts[offset + i];
+      currentWork.vertices += count;
+      if (mode === gl.TRIANGLES) currentWork.triangles += count / 3;
+    }
+  }
+  const drawArrays = gl.drawArrays,
+    drawElements = gl.drawElements,
+    drawArraysInstanced = gl.drawArraysInstanced,
+    drawElementsInstanced = gl.drawElementsInstanced;
+  gl.drawArrays = function (mode, first, count) {
+    countDraw(mode, count);
+    return drawArrays.call(this, mode, first, count);
+  };
+  gl.drawElements = function (mode, count, type, offset) {
+    countDraw(mode, count);
+    return drawElements.call(this, mode, count, type, offset);
+  };
+  gl.drawArraysInstanced = function (mode, first, count, instances) {
+    countDraw(mode, count, instances);
+    return drawArraysInstanced.call(this, mode, first, count, instances);
+  };
+  gl.drawElementsInstanced = function (mode, count, type, offset, instances) {
+    countDraw(mode, count, instances);
+    return drawElementsInstanced.call(this, mode, count, type, offset, instances);
+  };
+  const multi = gl.getExtension('WEBGL_multi_draw');
+  if (multi) {
+    const multiArrays = multi.multiDrawArraysWEBGL,
+      multiElements = multi.multiDrawElementsWEBGL;
+    multi.multiDrawArraysWEBGL = function (mode, starts, startsOffset, counts, countsOffset, drawCount) {
+      countMulti(mode, counts, countsOffset, drawCount);
+      return multiArrays.call(this, mode, starts, startsOffset, counts, countsOffset, drawCount);
+    };
+    multi.multiDrawElementsWEBGL = function (mode, counts, countsOffset, type, starts, startsOffset, drawCount) {
+      countMulti(mode, counts, countsOffset, drawCount);
+      return multiElements.call(this, mode, counts, countsOffset, type, starts, startsOffset, drawCount);
+    };
+  }
+
   // Read the results of the page's own whole-frame timers. Associate a delayed result
   // with the leg on which the query began, and exclude disjoint results.
   if (timer) {
@@ -158,20 +217,54 @@ function installFlightProfile(debugName = 'APP') {
     }
   }
   const shadow = renderer.shadowMap.render;
-  renderer.shadowMap.render = function (...args) {
-    const before = renderer.info.render.triangles;
-    const result = shadow.apply(this, args);
-    frame.shadowTris += renderer.info.render.triangles - before;
-    return result;
+  renderer.shadowMap.render = function (lights, ...args) {
+    if (!leg) return shadow.call(this, lights, ...args);
+    const previousWork = currentWork,
+      restore = [];
+    try {
+      for (let i = 0; i < lights.length; i++) {
+        const lightShadow = lights[i].shadow;
+        if (!lightShadow?.getCamera) continue;
+        const getCamera = lightShadow.getCamera;
+        restore.push([lightShadow, getCamera]);
+        lightShadow.getCamera = function (...cameraArgs) {
+          const work = (frame.passes.shadows[i] ??= emptyWork());
+          currentWork = work;
+          return getCamera.apply(this, cameraArgs);
+        };
+      }
+      return shadow.call(this, lights, ...args);
+    } finally {
+      for (const [lightShadow, getCamera] of restore) lightShadow.getCamera = getCamera;
+      currentWork = previousWork;
+    }
   };
   const render = renderer.render;
-  renderer.render = function (scene, camera) {
-    if (!game.mirror || camera !== game.mirror.cam) return render.call(this, scene, camera);
-    const before = renderer.info.render.triangles;
-    const result = render.call(this, scene, camera);
-    frame.reflectionTris += renderer.info.render.triangles - before;
-    return result;
+  renderer.render = function (world, lens) {
+    const main = world === game.scene && lens === game.camera,
+      reflection = game.mirror && lens === game.mirror.cam;
+    if (!leg || (!main && !reflection)) return render.call(this, world, lens);
+    const previousWork = currentWork;
+    currentWork = main ? frame.passes.scene : frame.passes.mirror;
+    try {
+      return render.call(this, world, lens);
+    } finally {
+      currentWork = previousWork;
+    }
   };
+  const composer = game.post?.composer,
+    compose = composer?.render;
+  if (composer)
+    composer.render = function (...args) {
+      if (!leg) return compose.apply(this, args);
+      const previousWork = currentWork;
+      currentWork = frame.passes.post;
+      try {
+        return compose.apply(this, args);
+      } finally {
+        currentWork = previousWork;
+      }
+    };
   window.flightProfile = {
     begin(start) {
       resetFrame();
@@ -181,6 +274,9 @@ function installFlightProfile(debugName = 'APP') {
     },
     sample() {
       const { calls, triangles } = renderer.info.render;
+      frame.shadowTris = 0;
+      for (const work of frame.passes.shadows) if (work) frame.shadowTris += work.triangles;
+      frame.reflectionTris = frame.passes.mirror.triangles;
       const atMs = performance.now() - leg.start;
       const perf = game.frameStats;
       const total = perf.n === 0 ? perf.scriptMs * perf.frames : perf.script;
@@ -240,6 +336,34 @@ function summarizeProfile({ frames, gpu }, presentedMs, hz = 60) {
     reflectionFrames: frames.filter(f => f.reflectionTris > 0).length,
     presentationGaps: presentationGaps(presentedMs, frames, gpu, hz),
   };
+  if (frames.length && frames.every(f => f.passes)) {
+    const workSummary = read => {
+      const rows = [];
+      for (const frame of frames) {
+        const work = read(frame);
+        if (work && (work.calls || work.triangles)) rows.push(work);
+      }
+      return {
+        frames: rows.length,
+        calls: summary(rows.map(work => work.calls)),
+        triangles: summary(rows.map(work => work.triangles)),
+        vertices: summary(rows.map(work => work.vertices)),
+      };
+    };
+    result.passes = {
+      scene: workSummary(frame => frame.passes.scene),
+      mirror: workSummary(frame => frame.passes.mirror),
+      post: workSummary(frame => frame.passes.post),
+      shadows: [],
+    };
+    for (let i = 0; i < frames.length; i++) {
+      const shadows = frames[i].passes.shadows;
+      for (let j = 0; j < shadows.length; j++) {
+        if (result.passes.shadows[j]) continue;
+        result.passes.shadows[j] = workSummary(frame => frame.passes.shadows[j]);
+      }
+    }
+  }
   // Older captures did not measure upload bytes.
   if (frames.length && frames.every(f => Number.isFinite(f.blockUploadBytes))) {
     result.blockUploadBytes = frames.reduce((n, f) => n + f.blockUploadBytes, 0);
