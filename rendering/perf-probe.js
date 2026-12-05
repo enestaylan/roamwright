@@ -96,7 +96,7 @@ export async function flyProbeRoute({
  * shown as it is), `burst` (what precedes long frames), `lows` (each of a lower preset's figures tried alone),
  * `stalls` (what the time between frames is made of, and what each frame hands the card), `meshes` (what
  * the uninstanced meshes cost: triangles, draws, or the lit shaders), `families` (the crowds, the skinned figures, the ground
- * and the rest, each left out by turns) and `scene` (a whole scene's frames shown, its slowest
+ * and the other instanced and single meshes, each left out by turns) and `scene` (a whole scene's frames shown, its slowest
  * window, and its preset and scale changes, without holding either fit; with `held`, at the preset and world scale it opened
  * with throughout, so each window tells what that preset costs at that beat).
  *

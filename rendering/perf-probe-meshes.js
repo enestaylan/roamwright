@@ -194,24 +194,46 @@ export async function measureMeshKinds(sampler, { scene, camera, tell, wait, reb
 /**
  * Sorts a scene's visible meshes into the families a scene's frame is read by: the crowd batches (named `Crowd …` by
  * `crowd-batches.js`), the skinned figures (a scene's cast and its riders and beasts), the ground (meshes named `ground`), and
- * the rest (the sets, buildings, plants, effects and sky).
+ * the rest (the sets, buildings, plants, effects and sky) by how they are drawn: many copies in one draw, or one draw each.
  *
  * @param {THREE.Scene} scene
- * @returns {{ crowds: THREE.Mesh[], figures: THREE.Mesh[], ground: THREE.Mesh[], rest: THREE.Mesh[] }}
+ * @returns {{ crowds: THREE.Mesh[], figures: THREE.Mesh[], ground: THREE.Mesh[], 'other instanced': THREE.Mesh[],
+ *   'other single': THREE.Mesh[] }}
  */
 export function meshFamilies(scene) {
-  const families = { crowds: [], figures: [], ground: [], rest: [] };
+  const families = { crowds: [], figures: [], ground: [], 'other instanced': [], 'other single': [] };
   scene.traverseVisible(mesh => {
     if (!mesh.isMesh) return;
-    const family = mesh.name.startsWith('Crowd') ? 'crowds' : mesh.isSkinnedMesh ? 'figures' : mesh.name === 'ground' ? 'ground' : 'rest';
+    let family = 'other single';
+    if (mesh.name.startsWith('Crowd')) family = 'crowds';
+    else if (mesh.isSkinnedMesh) family = 'figures';
+    else if (mesh.name === 'ground') family = 'ground';
+    else if (mesh.isInstancedMesh || mesh.isBatchedMesh) family = 'other instanced';
     families[family].push(mesh);
   });
   return families;
 }
 
+const HEAVIEST_GROUPS = 3; // groups of the other instanced and the other single meshes measured alone
+
 /**
- * What each family of {@link meshFamilies} costs, by turns against the scene as it is: each family hidden, and the crowds and
- * figures kept but casting no shadows. A family is read by the frames it gives back, so a scene's own crowds and cast are told
+ * The name a group of meshes goes by: the mesh's own, its parent's, or else its program's (the first two parts of the material's
+ * cache key up to its first space, as `surf:leaf`).
+ *
+ * @param {THREE.Mesh} mesh
+ * @returns {string}
+ */
+export function meshGroupName(mesh) {
+  if (mesh.name || mesh.parent?.name) return mesh.name || mesh.parent.name;
+  const material = [].concat(mesh.material)[0],
+    key = material?.customProgramCacheKey() ?? '';
+  // a material that keeps three's own key (the text of its compile hook) goes by its type
+  return key.startsWith('onBeforeCompile') ? material.type : key.split(/\s/)[0].split(':').slice(0, 2).join(':') || mesh.type;
+}
+
+/**
+ * What each family of {@link meshFamilies} costs, by turns against the scene as it is: each family hidden, the heaviest groups
+ * of the other meshes ({@link meshGroupName}) hidden one at a time, and the crowds and figures kept but casting no shadows. A family is read by the frames it gives back, so a scene's own crowds and cast are told
  * apart from the land it stands on.
  *
  * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
@@ -230,6 +252,24 @@ export async function measureMeshFamilies(sampler, scene) {
         () => show(meshes, true),
       )}`,
     );
+  }
+  // the heaviest groups of what is neither crowd, figure nor ground, each alone: a scene's herds and wagons apart from the plants
+  for (const name of ['other instanced', 'other single']) {
+    const groups = new Map();
+    for (const mesh of families[name]) {
+      const group = meshGroupName(mesh),
+        row = groups.get(group) ?? groups.set(group, { meshes: [], triangles: 0 }).get(group);
+      row.meshes.push(mesh);
+      row.triangles += meshWeight(mesh).triangles;
+    }
+    const heaviest = [...groups].sort((a, b) => b[1].triangles - a[1].triangles).slice(0, HEAVIEST_GROUPS);
+    for (const [group, { meshes, triangles }] of heaviest)
+      told.push(
+        `without the ${name} ${group} (${meshes.length} meshes, ${shortCount(triangles)} triangles) ${await sampler.byTurns(
+          () => show(meshes, false),
+          () => show(meshes, true),
+        )}`,
+      );
   }
   for (const name of ['crowds', 'figures']) {
     const casting = families[name].filter(mesh => mesh.castShadow),

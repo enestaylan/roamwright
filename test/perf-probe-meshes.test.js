@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { measureMeshFamilies, meshFamilies, meshWeight, visibleParts } from '../rendering/perf-probe-meshes.js';
+import { measureMeshFamilies, meshFamilies, meshGroupName, meshWeight, visibleParts } from '../rendering/perf-probe-meshes.js';
 
 function geometry(corners, { indexed = false, copies = 1, drawn } = {}) {
   const shape = new THREE.BufferGeometry();
@@ -56,18 +56,25 @@ function familyScene() {
     figure = new THREE.SkinnedMesh(geometry(3), material),
     ground = new THREE.Mesh(geometry(3), material),
     house = new THREE.Mesh(geometry(3), material),
+    trees = new THREE.InstancedMesh(geometry(3), material, 3),
     hidden = new THREE.Mesh(geometry(3), material);
   crowd.name = 'Crowd walker near';
   ground.name = 'ground';
   crowd.castShadow = figure.castShadow = true;
   hidden.visible = false;
-  scene.add(crowd, figure, ground, house, hidden);
-  return { scene, crowd, figure, ground, house };
+  scene.add(crowd, figure, ground, house, trees, hidden);
+  return { scene, crowd, figure, ground, house, trees };
 }
 
-test('the visible meshes of a scene are sorted into crowds, skinned figures, the ground and the rest', () => {
-  const { scene, crowd, figure, ground, house } = familyScene();
-  assert.deepEqual(meshFamilies(scene), { crowds: [crowd], figures: [figure], ground: [ground], rest: [house] });
+test('the visible meshes of a scene are sorted into crowds, skinned figures, the ground and the rest by how they are drawn', () => {
+  const { scene, crowd, figure, ground, house, trees } = familyScene();
+  assert.deepEqual(meshFamilies(scene), {
+    crowds: [crowd],
+    figures: [figure],
+    ground: [ground],
+    'other instanced': [trees],
+    'other single': [house],
+  });
 });
 
 test('each family is left out by turns and given back as it was, and the crowds and figures measured without their shadows', async () => {
@@ -82,16 +89,37 @@ test('each family is left out by turns and given back as it was, and the crowds 
       },
     };
   const told = await measureMeshFamilies(sampler, scene);
-  assert.equal(told.length, 6);
+  assert.equal(told.length, 9);
+  assert.match(told[5], /^without the other instanced MeshBasicMaterial \(1 meshes, 3 triangles\)/);
   assert.match(told[0], /^without the crowds \(1 meshes\) 60 against 55$/);
-  assert.match(told[5], /^the 1 figures meshes casting no shadow/);
+  assert.match(told[8], /^the 1 figures meshes casting no shadow/);
   assert.deepEqual(seen, [
     'false,true,true,true',
     'true,false,true,true',
+    'true,true,true,true',
+    'true,true,true,true',
+    'true,true,true,true',
     'true,true,true,true',
     'true,true,true,true',
     'true,true,false,true',
     'true,true,true,false',
   ]);
   assert.equal(crowd.visible && figure.visible && crowd.castShadow && figure.castShadow, true);
+});
+
+test('a group of meshes goes by its own name, its parent name, or else its program name', () => {
+  const material = new THREE.MeshStandardMaterial(),
+    parent = new THREE.Group(),
+    named = new THREE.Mesh(geometry(3), material),
+    child = new THREE.Mesh(geometry(3), material),
+    bare = new THREE.Mesh(geometry(3), material);
+  named.name = 'cattle';
+  parent.name = 'wagons';
+  parent.add(child);
+  material.customProgramCacheKey = () => 'surf:leaf:false:true';
+  assert.equal(meshGroupName(named), 'cattle');
+  assert.equal(meshGroupName(child), 'wagons');
+  assert.equal(meshGroupName(bare), 'surf:leaf');
+  material.customProgramCacheKey = () => 'strata:\nfloat layer;';
+  assert.equal(meshGroupName(bare), 'strata:');
 });
