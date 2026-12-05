@@ -52,7 +52,7 @@ entry="r=$address&mute${4:+&q=$4}${5:+&$5}"
 }
 # One page at a time on this Mac: wait for an existing run, then hold the same turn as the remote runner for this run's
 # whole lifetime. The quiet file remains as the compatibility lock for older runners; the turn is released on every exit.
-busy_here() { [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -qf 'Google Chrome for Testing'; }
+busy_here() { [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null; }
 mkdir -p "$OUT" "$(dirname "$QUIET")"
 port=${SIM_PORT:-8764}
 lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
