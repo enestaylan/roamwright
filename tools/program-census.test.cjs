@@ -22,7 +22,7 @@ class Watcher {
   observe() {}
 }
 
-function stubPage({ renewFirst = false, eager = 0 } = {}) {
+function stubPage({ renewFirst = false, eager = 0, pricePrograms = false } = {}) {
   const store = new Map(),
     listeners = {},
     watchers = [],
@@ -54,7 +54,14 @@ function stubPage({ renewFirst = false, eager = 0 } = {}) {
     getAttribLocation() {}
     getError() {}
     getSyncParameter() {}
-    clientWaitSync() {}
+    clientWaitSync() {
+      return this.CONDITION_SATISFIED;
+    }
+    fenceSync() {
+      return {};
+    }
+    flush() {}
+    deleteSync() {}
     drawArrays() {
       busyDraws?.();
     }
@@ -68,6 +75,9 @@ function stubPage({ renewFirst = false, eager = 0 } = {}) {
   Context.prototype.FRAMEBUFFER_BINDING = 0x8ca6;
   Context.prototype.VERTEX_SHADER = 0x8b31;
   Context.prototype.FRAGMENT_SHADER = 0x8b30;
+  Context.prototype.SYNC_GPU_COMMANDS_COMPLETE = 0x9117;
+  Context.prototype.TIMEOUT_EXPIRED = 0x911b;
+  Context.prototype.CONDITION_SATISFIED = 0x911c;
   let busyDraws = null,
     drawnInto = null,
     inside = null;
@@ -108,10 +118,12 @@ function stubPage({ renewFirst = false, eager = 0 } = {}) {
   const scripts = {
     renew: () => run(renewShaders.toString() + '; renewShaders({ salt: 6 });', pageGlobals, 'window', 'globalThis'),
     census: () =>
-      new Function(...pageNames, 'eager', pageScript + '; observePrograms({ eager, debugName: "WORLD", storagePrefix: "world" });')(
-        ...pageNames.map(name => pageGlobals[name]),
-        eager,
-      ),
+      new Function(
+        ...pageNames,
+        'eager',
+        'pricePrograms',
+        pageScript + '; observePrograms({ eager, pricePrograms, debugName: "WORLD", storagePrefix: "world" });',
+      )(...pageNames.map(name => pageGlobals[name]), eager, pricePrograms),
   };
   const page = {
     gl: new Context(),
@@ -188,10 +200,10 @@ function stubPage({ renewFirst = false, eager = 0 } = {}) {
 }
 
 test('the census installs in a page with no loading bar yet and follows a link to its first draw', () => {
-  const page = stubPage({ renewFirst: false }),
+  const page = stubPage({ renewFirst: false, pricePrograms: true }),
     gl = page.gl,
     shader = {},
-    program = {};
+    program = 'gl-program-1';
   assert.equal(page.muted(), '1');
   gl.shaderSource(shader, '#version 300 es\nvoid main(){}');
   gl.attachShader(program, shader);
@@ -199,6 +211,8 @@ test('the census installs in a page with no loading bar yet and follows a link t
   gl.useProgram(program);
   gl.getProgramParameter(program, 0x91b1);
   gl.drawArrays(0, 0, 3);
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.clientWaitSync(sync, 0, 0);
   const drawn = page.game();
   page.window.WORLD.renderer.renderBufferDirect({}, {}, {}, { type: 'MeshBasicMaterial' }, { type: 'Mesh', name: 'ground' });
   assert.deepEqual(drawn, ['Mesh']);
@@ -208,8 +222,35 @@ test('the census installs in a page with no loading bar yet and follows a link t
   assert.equal(census.questions.length, 1);
   assert.equal(census.questions[0].name, 'getProgramParameter');
   assert.equal(census.questions[0].step, 'outside the bar');
+  assert.ok(census.programs[0].drawnAt > 0);
+  assert.ok(census.programs[0].firstDrawMs >= 0, 'the first draw prices the native pipeline');
+  assert.equal(census.programs[0].firstDrawMs, census.programs[0].fenceMs, 'a one-program fence prices only that program');
   assert.deepEqual(page.window.programTwins(census.programs, 4), [null]);
   assert.deepEqual(page.window.programTwins([], 4), []);
+});
+
+test('a batched fence prices its group without pretending to price each program', () => {
+  const page = stubPage({ pricePrograms: true }),
+    { gl } = page;
+  for (const program of ['gl-program-1', 'gl-program-2']) {
+    const shader = {};
+    gl.shaderSource(shader, '#version 300 es\nvoid main(){}');
+    gl.attachShader(program, shader);
+    gl.linkProgram(program);
+    gl.useProgram(program);
+    gl.drawArrays(0, 0, 3);
+  }
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  const until = performance.now() + 2;
+  while (performance.now() < until);
+  gl.clientWaitSync(sync, 0, 0);
+  page.game();
+  page.window.WORLD.renderer.info.programs.push({ program: 'gl-program-2', cacheKey: 'two' });
+  const [first, second] = page.window.programCensus().programs;
+  assert.ok(first.fenceMs >= 2);
+  assert.equal(second.fenceMs, first.fenceMs);
+  assert.equal(first.firstDrawMs, 0);
+  assert.equal(second.firstDrawMs, 0);
 });
 
 test('the census reports each linked stage even when two programs share the vertex shader', () => {
