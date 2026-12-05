@@ -21,9 +21,12 @@ export { createSurfaceMaterialFactory } from './surface-material.js';
 export { createClothMaterial } from './cloth-material.js';
 export { createFacadeGlassMaterial, DEFAULT_ROOM_SHADE } from './facade-glass-material.js';
 export { createStainMaterial } from './stain-material.js';
-export { createLandMaterial, layShader } from './land-material.js';
+export { createLandMaterial, layShader, sheetTexture } from './land-material.js';
+export { landMaterialVariant, patchLandMaterial, withoutPointLightShadows } from './land-variants.js';
 
 // ── Terrain & land baking ────────────────────────────────────────────────
+export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
+export { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, streamIntoStill } from './still-water.js';
 export { createSimpleWater } from './water-simple.js';
 export { createCrystalMaterial } from './rock-materials.js';
 export { ICE_SHADER_PARTS, createIceMaterial, createIceSheetTexture } from './ice-material.js';

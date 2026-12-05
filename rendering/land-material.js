@@ -10,7 +10,8 @@
  *
  * Every variant a world draws (its ground, and the meshes laid over it and lit by their own normals) has its own `cacheKey`,
  * so each is one program compiled once; variants of one sheet share the same uniform objects, so the maps they read are on
- * the card once.
+ * the card once. The ground's regional variants, compiled from its own program by defines, and patches laid into it after it is
+ * made are `rendering/land-variants.js`.
  * @module
  */
 
@@ -52,4 +53,23 @@ export function createLandMaterial({ parameters = {}, uniforms = [], vertex = {}
   };
   material.customProgramCacheKey = () => cacheKey;
   return material;
+}
+
+/**
+ * A sheet's map as a texture for a land material to read: one texel to a point, filtered and mipmapped so that ground far off keeps
+ * its detail, in sRGB where it holds colour and not where it holds data. The texture is the sheet's own array: nothing is copied.
+ * @param {{ stride: number, rows: number }} sheet - The sheet the map was packed for (`geometry/land-sheet.js`).
+ * @param {Uint8Array} data - The map: `format`'s bytes to a point, row by row.
+ * @param {THREE.PixelFormat} format - The map's format.
+ * @param {boolean} [srgb=false] - Whether its bytes are colour in sRGB.
+ * @returns {THREE.DataTexture}
+ */
+export function sheetTexture(sheet, data, format, srgb = false) {
+  const texture = new THREE.DataTexture(data, sheet.stride, sheet.rows, format);
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = true;
+  if (srgb) texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
 }

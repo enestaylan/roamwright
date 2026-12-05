@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createLandMaterial, layShader } from '../rendering/land-material.js';
+import { createLandMaterial, layShader, sheetTexture } from '../rendering/land-material.js';
 
 // What Three hands onBeforeCompile for a standard material.
 const standardShader = () => ({
@@ -58,4 +58,23 @@ test('variants of one sheet share its uniforms, and a value set after they are m
   assert.equal(a.uniforms.uDepth.value, 'depth map');
   assert.notEqual(ground.customProgramCacheKey(), laid.customProgramCacheKey());
   assert.equal(a.fragmentShader, b.fragmentShader);
+});
+
+test("a sheet's map is a filtered, mipmapped texture of its own array, in sRGB only where it holds colour", () => {
+  const sheet = { stride: 17, rows: 9 },
+    data = new Uint8Array(17 * 9 * 4);
+  const colour = sheetTexture(sheet, data, THREE.RGBAFormat, true),
+    plain = sheetTexture(sheet, data, THREE.RGBAFormat);
+  for (const texture of [colour, plain]) {
+    assert.equal(texture.image.data, data, "the sheet's array, not a copy");
+    assert.equal(texture.image.width, 17);
+    assert.equal(texture.image.height, 9);
+    assert.equal(texture.format, THREE.RGBAFormat);
+    assert.equal(texture.minFilter, THREE.LinearMipmapLinearFilter);
+    assert.equal(texture.magFilter, THREE.LinearFilter);
+    assert.equal(texture.generateMipmaps, true);
+    assert.equal(texture.version, 1, 'marked to be uploaded');
+  }
+  assert.equal(colour.colorSpace, THREE.SRGBColorSpace);
+  assert.equal(plain.colorSpace, THREE.NoColorSpace);
 });

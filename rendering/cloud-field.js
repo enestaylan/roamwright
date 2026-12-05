@@ -1,5 +1,56 @@
 import { Vector4 } from 'three';
 
+/**
+ * A page's clouds and the shadows they throw: the GLSL that reads the field the clouds are cut from and that shades what lies
+ * under a cloud, the uniforms that place the field over the viewer, the block of billows the clouds' sides are shaped by, and
+ * the two textures filled from a page's fills (`fillTextures`, `grainTexture`; `rendering/texture-fills.js`).
+ *
+ * @param {object} [options] - The field's shape and placing.
+ * @param {number} [options.textureSize=512] - Pixels across the sheet of the field.
+ * @param {number} [options.height=1500] - The height the clouds lie at, in metres; with `projection`, it sets how much ground one
+ *   repeat of the field covers (`height / projection` metres).
+ * @param {number} [options.projection=1.15] - How far the field is spread for the height it lies at.
+ * @param {number} [options.horizonDip=0.04] - Added to the light's height when a shadow's slant is worked out, so a light on the
+ *   horizon throws none without end.
+ * @param {number} [options.fadeStart=0.05] - Where the clouds thin out towards the edge of the sky, as the sky and the cloud dome
+ *   read it (`rendering/sky.js`, `rendering/cloud-dome.js`): where the thinning begins.
+ * @param {number} [options.fadeEnd=0.14] - And where the clouds have gone.
+ * @param {number} [options.thickness=0.75] - A cloud's thickness, as a share: with `shadowHeight`, how far down a cloud its shadow
+ *   is thrown from.
+ * @param {number} [options.span=1.2] - The field's span, as the cloud dome reads it.
+ * @param {number} [options.sheetSpan=16] - Repeats of the field the sheet's texture spans: the texture repeats every
+ *   `sheetSpan * height / projection` metres.
+ * @param {number} [options.windFactor=4.5] - How many times faster the wind carries the clouds aloft than the drift of the air
+ *   near the ground.
+ * @param {number} [options.shadowHeight=0.15] - The share of a cloud's thickness its shadow is thrown from, below its top.
+ * @param {number} [options.shadowThreshold=0.02] - Over the clouds' threshold, where a shadow begins.
+ * @param {number} [options.shadowEdge=0.05] - Over which a shadow's edge softens.
+ * @param {number} [options.shadowStrength=0.42] - A shadow's full depth.
+ * @returns {object}
+ * @property {number} textureSize - Pixels across the sheet.
+ * @property {number} projection - The `projection` given.
+ * @property {number} dip - The `horizonDip` given.
+ * @property {number} fadeStart - The `fadeStart` given.
+ * @property {number} fadeEnd - The `fadeEnd` given.
+ * @property {number} thickness - The `thickness` given.
+ * @property {number} span - The `span` given.
+ * @property {number} sheetSpan - The `sheetSpan` given.
+ * @property {string} fieldGLSL - Declares the sheet and `cloudField(texel)`: the field's value from a texel of it.
+ * @property {string} shadowGLSL - Declares `cloudShade(xz)`: what is left of the light at a point of the land.
+ * @property {string} packedShadowGLSL - The same for a material with no texture unit to spare for the sheet whose `map` is a ground's
+ *   grain carrying a copy of the field in its alpha.
+ * @property {{ uCloudField: { value: THREE.Texture | null }, uCloudSh: { value: THREE.Vector4} }} uniforms - The sheet and its
+ *   shadows' placing, for every material that reads them.
+ * @property {{ value: THREE.Texture | null }} billows - The block of billows, for the cloud dome.
+ * @property {{ x: number, z: number }} overhead - Where the sheet lies over the viewer, in its own units.
+ * @property {(x: number, z: number, drift: THREE.Vector2, light: THREE.Vector3, threshold: number, shade: number) => void} place -
+ *   Each frame: where the sheet lies, moved by the wind, and its shadows' by the light's slant.
+ * @property {Function} fillTextures - `fillTextures(filledTexture, { sheet, volume, anisotropy })`: the field's sheet and billows,
+ *   filled once from a page's fills (`createTextureFills`'s `filledTexture`; the two fills' names; both are data textures).
+ * @property {Function} grainTexture - `grainTexture(filledTexture, { grain, sheet, volume }, { grainAnisotropy, fieldAnisotropy })`:
+ *   a ground's grain, which carries a copy of the field in its alpha, made once; the field's two textures are made with it the
+ *   first time it is asked for.
+ */
 export function createCloudField({
   textureSize = 512,
   height: CLOUD_HEIGHT = 1500,
@@ -63,6 +114,24 @@ export function createCloudField({
       SHADOW_DEPTH * shade,
     );
   }
+  // The field's two textures, filled from a page's fills once: its sheet, which whatever shades under a cloud reads (uCloudField),
+  // and the block of billows the clouds' sides and tops are shaped by. Both hold data, not colour, and are read at a low frequency,
+  // where anisotropic filtering shows nothing. Asking again, once they are made, does nothing.
+  function fillTextures(filledTexture, { sheet, volume, anisotropy = 1 } = {}) {
+    if (!cloudU.uCloudField.value) cloudU.uCloudField.value = filledTexture(sheet, { data: true, aniso: anisotropy });
+    if (!cloudBillows.value) cloudBillows.value = filledTexture(volume, { data: true, aniso: anisotropy });
+  }
+  // The grain a page's grounds are drawn with, which carries a copy of the field in its alpha (`packedShadowGLSL` reads it there:
+  // a ground's shader may have no texture unit to spare for the sheet). Made once; the first time it is asked for, the field's own
+  // two textures are made with it, so the grain is never filled without the clouds whose shadows it holds.
+  let grain = null;
+  function grainTexture(filledTexture, fills, { grainAnisotropy = 4, fieldAnisotropy = 1 } = {}) {
+    if (!grain) {
+      grain = filledTexture(fills.grain, { aniso: grainAnisotropy });
+      fillTextures(filledTexture, { ...fills, anisotropy: fieldAnisotropy });
+    }
+    return grain;
+  }
   return {
     textureSize,
     projection: FLARE,
@@ -79,5 +148,7 @@ export function createCloudField({
     billows: cloudBillows,
     overhead,
     place: placeCloudField,
+    fillTextures,
+    grainTexture,
   };
 }
