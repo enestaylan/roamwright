@@ -22,6 +22,8 @@
 #   SIM_WAIT             seconds to wait for another headless run on this Mac to finish before giving up (default: 600)
 #   SIM_CENSUS_CONTRACT  page contract to instrument (for example GOTM); writes <name>-programs.json through the server
 #   SIM_CENSUS_SETTLE    seconds after ready before the program census is returned (default: 4)
+#   SIM_INIT_SCRIPT      a JavaScript file put into the page before its own scripts (as program-pricer.cjs writes); what it
+#                        posts to /__roamwright-report is written to <name>-report.json
 set -eu
 REPO="${SIM_REPO:?SIM_REPO is required}"
 OUT="${SIM_OUT:?SIM_OUT is required}"
@@ -33,6 +35,7 @@ LOG_KEY="${SIM_STORAGE_LOG_KEY:-roamwright:log}"
 SERVE_SCRIPT="${SIM_SERVE_SCRIPT:-scripts/serve.py}"
 CENSUS_CONTRACT="${SIM_CENSUS_CONTRACT:-}"
 CENSUS_SETTLE="${SIM_CENSUS_SETTLE:-4}"
+INIT_SCRIPT="${SIM_INIT_SCRIPT:-}"
 
 udid=$(xcrun simctl list devices available | grep "$DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 [ -n "$udid" ] || {
@@ -85,7 +88,7 @@ done
 held=
 asked=
 server=
-trap 'kill "$server" 2>/dev/null; [ -z "$asked" ] || rm -f "$asked"; [ -z "${init:-}" ] || rm -f "$init"; [ -n "$held" ] && rm -f "$QUIET"; rmdir "$TURN_HERE" 2>/dev/null' EXIT INT TERM
+trap 'kill "$server" 2>/dev/null; [ -z "$asked" ] || rm -f "$asked"; [ -z "${made_init:-}" ] || rm -f "$made_init"; [ -n "$held" ] && rm -f "$QUIET"; rmdir "$TURN_HERE" 2>/dev/null' EXIT INT TERM
 until [ ! -e "$QUIET" ]; do
   [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
     echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
@@ -98,9 +101,19 @@ done
 held=1
 asked=$(mktemp "${TMPDIR:-/tmp}/roamwright-sim.XXXXXX")
 init=
+made_init=
 report=
-if [ -n "$CENSUS_CONTRACT" ]; then
+if [ -n "$INIT_SCRIPT" ]; then
+  [ -s "$INIT_SCRIPT" ] || {
+    echo "sim: no script at $INIT_SCRIPT" >&2
+    exit 2
+  }
+  init=$INIT_SCRIPT
+  report="$OUT/$name-report.json"
+  rm -f "$report"
+elif [ -n "$CENSUS_CONTRACT" ]; then
   init=$(mktemp "${TMPDIR:-/tmp}/roamwright-census.XXXXXX")
+  made_init=$init
   report="$OUT/$name-programs.json"
   rm -f "$report"
   node - "$init" "$CENSUS_CONTRACT" "$CENSUS_SETTLE" "$(dirname "$0")/program-census.cjs" <<'NODE'
@@ -170,18 +183,18 @@ else
   sleep "$seconds"
 fi
 shot "$seconds"
-if [ -n "$CENSUS_CONTRACT" ]; then
+if [ -n "$report" ]; then
   waited_for=0
   while [ ! -s "$report" ] && [ "$waited_for" -lt 30 ]; do
     sleep 1
     waited_for=$((waited_for + 1))
   done
-  census_failed=
+  report_failed=
   if [ ! -s "$report" ]; then
-    census_failed=1
-    echo "sim: the page did not return its program census; look at the stills and page log" >&2
+    report_failed=1
+    echo "sim: the page did not return its report; look at the stills and page log" >&2
   else
-    echo "sim: program census $report"
+    echo "sim: report $report"
   fi
 fi
 xcrun simctl launch "$udid" com.apple.Preferences >/dev/null 2>&1 || true
@@ -226,4 +239,4 @@ for e in entries:
 print(f"LOG: {count['error']} errors, {count['warn']} warnings, {count['perf']} performance problems in this run")
 sys.exit(1 if count["error"] else 0)
 PY
-[ -z "${census_failed:-}" ] || exit 2
+[ -z "${report_failed:-}" ] || exit 2
