@@ -20,7 +20,7 @@
 #   SIM_DEFAULT_ADDRESS  default route address when $1 is omitted
 #   SIM_SERVE_SCRIPT     relative path to server script supporting SERVE_ENTRY (default: scripts/serve.py)
 #   SIM_WAIT             seconds to wait for another headless run on this Mac to finish before giving up (default: 600)
-#   SIM_CENSUS_CONTRACT  page contract to instrument (for example GOTM); writes <name>-programs.json through the server
+#   SIM_CENSUS_CONTRACT  name of the page's contract global to instrument; writes <name>-programs.json through the server
 #   SIM_CENSUS_SETTLE    seconds after ready before the program census is returned (default: 4)
 #   SIM_INIT_SCRIPT      a JavaScript file put into the page before its own scripts (as program-pricer.cjs writes); what it
 #                        posts to /__roamwright-report is written to <name>-report.json
