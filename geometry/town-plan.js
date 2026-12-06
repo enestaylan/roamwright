@@ -45,6 +45,28 @@ export function insideOutline(p, u, v) {
   return inside;
 }
 
+/**
+ * How far a point lies outside a town's outline, in metres: 0 inside it (or for a town without one), else the distance to
+ * its nearest leg.
+ * @param {object} p - Town plan descriptor with an optional `outline` array.
+ * @param {number} u - Town-frame U in metres.
+ * @param {number} v - Town-frame V in metres.
+ * @returns {number} Metres outside the wall.
+ */
+export function outsideOutline(p, u, v) {
+  if (!p.outline || insideOutline(p, u, v)) return 0;
+  let nearest = Infinity;
+  for (const leg of p.outline) {
+    const [ax, av] = leg.a,
+      [bx, bv] = leg.b,
+      du = bx - ax,
+      dv = bv - av,
+      t = Math.max(0, Math.min(1, ((u - ax) * du + (v - av) * dv) / (du * du + dv * dv || 1)));
+    nearest = Math.min(nearest, Math.hypot(u - ax - du * t, v - av - dv * t));
+  }
+  return nearest;
+}
+
 // Reusable row-span scratch bounds for turned-rectangle rasterisation.
 const span = { from: 0, to: -1 };
 const SPAN_MARGIN = 1;

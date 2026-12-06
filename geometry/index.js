@@ -164,6 +164,7 @@ export {
   districtAt,
   insideOutline,
   layTown,
+  outsideOutline,
   rectFree,
   stampArea,
   stampDisc,

@@ -105,6 +105,10 @@ test('a river shallows at its ford, and runs on into the sea past its mouth', ()
   assert.ok(acrossRiver(made, 2100, -1).lowest < -1.2, "its channel is cut into the sea's floor, so no beach stands across it");
   assert.ok(acrossRiver(made, 1600, 40).lowest > 0.39, 'short of its mouth its floor stays over the sea');
   assert.ok(made.channels[1].line.at(-1)[1] < 835, 'a river into a lake ends there');
+  // out at the far end of the cut, farther from the mouth than it opens by distance, the sea's floor is left as it lies: no
+  // bank of the river is raised out of the sea as a bar
+  for (let x = 2000 + LAND_WATERS_SHAPE.mouth[1]; x <= 2000 + LAND_WATERS_SHAPE.pastMouth + 180; x += 20)
+    for (const z of [-120, -60, 0, 60, 120]) assert.ok(made.carve(x, z, -15) <= -15, `the sea's floor at (${x}, ${z}) is not raised`);
 });
 
 test('a lake lies in a basin with a shore, and a river into it is cut into its floor', () => {
@@ -150,8 +154,7 @@ test('a river with no ford stays deep and never reads a missing ford', () => {
   made.layOut({ rivers: [{ ...river, ford: undefined }], lakes: [], sea: 0, fordOf: () => undefined });
   const [channel] = made.channels,
     { lowest, at } = acrossRiver(made, 1000, 40);
-  assert.equal(channel.fordX, Infinity);
-  assert.equal(channel.fordZ, Infinity);
+  assert.deepEqual(channel.fords, []);
   made.carve(1000, at, 40);
   assert.ok(site.water - lowest > 1.5, `the channel without a ford keeps its full depth (${site.water - lowest})`);
 });
@@ -196,4 +199,25 @@ test('rain wears only high ground, back from shore, rivers, the edge, the cleari
   clearings.set([[0, 0, 100]]);
   assert.equal(wears(0, 0, 60, hill, 800, 0), 0, 'in a clearing');
   assert.equal(createRainRule({ clearings: createClearings(), reach: { over: 80 } })(0, 0, 60, hill, 800, 0), 0);
+});
+
+test('a river two roads cross is waded at both of its fords', () => {
+  const site = blank(),
+    made = createLandWaters({ vnoise, site });
+  made.layOut({
+    rivers: [river],
+    lakes: [],
+    sea: 0,
+    fordOf: () => [
+      { x: 700, z: 30 },
+      { x: 1300, z: -30 },
+    ],
+  });
+  const deep = x => {
+    const { lowest, at } = acrossRiver(made, x, 40);
+    made.carve(x, at, 40);
+    return site.water - lowest;
+  };
+  assert.ok(deep(700) < 0.9 && deep(1300) < 0.9, `both fords are waded (${deep(700)}, ${deep(1300)})`);
+  assert.ok(deep(1000) > 1.5, `the channel between them is not (${deep(1000)})`);
 });

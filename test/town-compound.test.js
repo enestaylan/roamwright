@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GB } from '../geometry/builder.js';
 import { compoundLots, createTownCompounds } from '../geometry/town-compound.js';
-import { insideOutline, layTown } from '../geometry/town-plan.js';
+import { insideOutline, layTown, outsideOutline } from '../geometry/town-plan.js';
+import { townFrame, townMask } from '../geometry/land-town-ground.js';
 import { townLots } from '../geometry/town-lots.js';
 import { mulberry32 } from '../math/random.js';
 
@@ -65,4 +66,28 @@ test('round compound walls and wells use the town builders and colliders', () =>
     solids.some(([, , hx, hz]) => hx === 1.9 && hz === 1.9),
     'the well kerb is solid',
   );
+});
+
+test('a walled outline measures the town mask from its wall, not from its rectangle', () => {
+  const outline = [
+    { a: [-20, 0], b: [20, 0] },
+    { a: [20, 0], b: [20, 60] },
+    { a: [20, 60], b: [-20, 60] },
+    { a: [-20, 60], b: [-20, 0] },
+  ];
+  assert.equal(outsideOutline({ outline }, 0, 30), 0);
+  assert.equal(outsideOutline({ outline }, 50, 30), 30);
+  assert.equal(outsideOutline({}, 500, 30), 0, 'a town without an outline has no outside');
+  const frame = townFrame({
+    id: 'walled',
+    plan: { yaw: 0, half: 400, depth: 200, inland: true, gates: [], outline },
+    x: 0,
+    z: 0,
+    water: 0,
+  });
+  const at = (u, v) => townMask([frame], ...frame.world(u, v));
+  assert.equal(at(0, 30), 1, 'inside the wall');
+  assert.equal(at(70, 30), 1, 'within 60 m of the wall');
+  assert.ok(at(170, 30) > 0 && at(170, 30) < 1, 'fading out beyond it');
+  assert.equal(at(-300, 30), 0, "nor 280 m beyond it, though inside the plan's rectangle");
 });

@@ -11,7 +11,7 @@
  */
 
 import { clamp, lerp, sstep } from '../math/scalar.js';
-import { insideOutline } from './town-plan.js';
+import { insideOutline, outsideOutline } from './town-plan.js';
 
 /**
  * A town's plan, in metres in its own frame.
@@ -94,7 +94,7 @@ export const TOWN_MASK_FRONT = { port: -220, inland: -60 };
 
 /**
  * How far a place lies in or about any of a land's towns: 1 within 60 m of its walls, falling to 0 at 260 m, and before a
- * port's quay out over its harbour.
+ * port's quay out over its harbour. A town walled to an outline is measured from its outline instead of its rectangle.
  * @param {TownFrame[]} frames - The land's towns.
  * @param {number} x - World X.
  * @param {number} z - World Z.
@@ -106,7 +106,10 @@ export function townMask(frames, x, z) {
     const p = f.plan,
       v = f.v(x, z),
       front = p.inland ? TOWN_MASK_FRONT.inland : TOWN_MASK_FRONT.port;
-    if (p.outline && !insideOutline(p, f.u(x, z), v)) continue;
+    if (p.outline) {
+      m = Math.max(m, sstep(260, 60, outsideOutline(p, f.u(x, z), v)));
+      continue;
+    }
     m = Math.max(
       m,
       sstep(p.half + 260, p.half + 60, Math.abs(f.u(x, z))) * sstep(p.depth + 260, p.depth + 60, v) * sstep(front - 200, front, v),
@@ -239,7 +242,7 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
       au = Math.abs(u);
     if (au > p.half + 160 || v > p.depth + 160 || v < (p.inland ? -160 : -260)) return h;
     if (p.inland) {
-      aboutTown(f, u, v, au < p.half && v > 0 && v < p.depth);
+      aboutTown(f, u, v, au < p.half && v > 0 && v < p.depth && insideOutline(p, u, v));
       return h;
     }
     if (v < 0) {
@@ -255,7 +258,7 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     }
     if (p.keep.terrace) g += p.keep.terrace * sstep(9, -1, outsideRect(p.keep, u, v));
     if (p.parade) site.chalk = Math.max(site.chalk, sstep(5, -5, outsideRect(p.parade, u, v)));
-    aboutTown(f, u, v, au < p.half && v < p.depth);
+    aboutTown(f, u, v, au < p.half && v < p.depth && insideOutline(p, u, v));
     return lerp(h, g, sstep(p.half + 150, p.half + 40, au) * sstep(p.depth + 150, p.depth + 40, v));
   }
 

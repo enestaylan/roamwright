@@ -26,6 +26,8 @@ import { nearestPathPoint, pathBox } from './path-field.js';
  * @property {string} [into] - The id of the lake it runs into; the sea when omitted.
  */
 
+/** @typedef {{ x: number, z: number }} Ford - Where a river is waded: its channel shallows within about 100 m of it. */
+
 /**
  * @typedef {object} Lake
  * @property {string} id - Its name in the land's data.
@@ -73,8 +75,9 @@ export const LAND_WATERS_SHAPE = {
 
 /**
  * @typedef {object} LandWaters
- * @property {(land: { rivers: River[], lakes: Lake[], sea: number, fordOf: (river: River) => { x: number, z: number } }) => void} layOut -
- * Takes a land's rivers and lakes, the sea's level, and where each river is forded.
+ * @property {(land: { rivers: River[], lakes: Lake[], sea: number, fordOf: (river: River) => Ford | Ford[] | undefined }) => void} layOut -
+ * Takes a land's rivers and lakes, the sea's level, and where each river is forded: at one place, at several (a river two roads
+ * cross), or nowhere.
  * @property {(x: number, z: number, h: number) => number} carve - The ground at a place with the land's lakes and rivers cut
  * into it, `h` the ground without them. Writes into the site record: `wet` (how near water the place is, 0 to 1), `silt`
  * and `mud` (a pit lake's, 0 to 1) and `water` (the level of the water that lies there: the sea's unless a lake's or a river's).
@@ -118,7 +121,8 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
   // A river as the ground reads it: the channel is cut along a smoothed line.
   function channel(r) {
     const line = spacedCurve(r.pts, 40),
-      mouth = line[line.length - 1];
+      mouth = line[line.length - 1],
+      upstream = line.length; // the points of the river itself, before its cut past the mouth
     // a river into the sea is cut on past its mouth, down into the sea's floor, so no beach stands across it
     if (!r.into) {
       const [ax, az] = line[line.length - 2],
@@ -127,12 +131,23 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     }
     const n = line.length,
       level = t => lerp(r.level[0], r.level[1], 1 - (1 - t) ** 2), // steep where it leaves the hills, slack across the plain
-      ford = fordOf(r);
-    return { ...r, line, n, box: pathBox(line), level, fordX: ford?.x ?? Infinity, fordZ: ford?.z ?? Infinity, mouth };
+      fords = [fordOf(r) ?? []].flat();
+    // where along the line (0 source, 1 the end of the cut) the mouth lies
+    const mouthT = (upstream - 1) / (n - 1);
+    return { ...r, line, n, box: pathBox(line), level, fords, mouth, mouthT };
   }
-  // How far a river into the sea has opened to it at (x, z): 0 upstream, 1 within MOUTH[0] metres of its mouth and past it.
-  function openToSea(c, x, z) {
-    return c.into ? 0 : sstep(MOUTH[1], MOUTH[0], Math.hypot(x - c.mouth[0], z - c.mouth[1]));
+  // How far a river is forded at (x, z): 1 within 30 m of one of its fords, falling to 0 at 120 m.
+  function fordedAt(c, x, z) {
+    let most = 0;
+    for (let i = 0; i < c.fords.length; i++) most = Math.max(most, sstep(120, 30, Math.hypot(x - c.fords[i].x, z - c.fords[i].z)));
+    return most;
+  }
+  // How far a river into the sea has opened to it at (x, z), whose nearest point of the line is `t` along it: 0 upstream, 1
+  // within MOUTH[0] metres of its mouth and anywhere along the cut past it (else the far end of the cut, more than MOUTH[1]
+  // from the mouth, would raise its banks out of the sea's floor as a bar).
+  function openToSea(c, x, z, t) {
+    if (c.into) return 0;
+    return t > c.mouthT ? 1 : sstep(MOUTH[1], MOUTH[0], Math.hypot(x - c.mouth[0], z - c.mouth[1]));
   }
 
   function layOut(land) {
@@ -189,8 +204,8 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       if (!nearestPathPoint(c, x, z, REACH, near)) continue;
       const L = c.level(near.t),
         hw = c.width * 0.5 * (0.35 + 0.65 * sstep(0, 0.4, near.t)),
-        ford = sstep(120, 30, Math.hypot(x - c.fordX, z - c.fordZ)),
-        open = openToSea(c, x, z),
+        ford = fordedAt(c, x, z),
+        open = openToSea(c, x, z, near.t),
         bed = Math.max(L - lerp(c.depth, 0.45, ford), c.into ? -Infinity : c.level(1) + OVER_SEA - (OVER_SEA + c.depth) * open),
         bank = L + 0.9;
       // where the land lies lower than a river's bank (below the hills it comes out of), the river runs on a rise of its own
