@@ -61,6 +61,19 @@ test("a land's towns are masked out to their walls and a way beyond", () => {
   assert.equal(townMask([], 0, 0), 0);
 });
 
+test("a narrower reach marks only the foot of a town's walls", () => {
+  const frames = [townFrame({ id: 'in', plan: inland, x: 3000, z: 0, water: 0 })],
+    foot = { near: 2, far: 12 },
+    f = frames[0],
+    at = (u, v, reach) => townMask(frames, ...f.world(u, v), reach);
+  assert.equal(at(0, 100), 1, 'whole inside the walls');
+  assert.equal(at(0, -1, foot), 1, 'and at their foot');
+  assert.equal(at(0, -30, foot), 0, 'gone a few metres out, where the wide mask is whole');
+  assert.equal(at(0, -30), 1);
+  assert.equal(at(inland.half + 20, 100, foot), 0);
+  assert.equal(at(0, -40), townMask(frames, ...f.world(0, -40), { near: 60, far: 260 }), 'the default reach is 60 to 260 m');
+});
+
 test('a port has a dug harbour, a quay, climbing streets, a hill and a terrace under its keep', () => {
   const site = blankSite(),
     ground = createTownGround({ fbm, vnoise, site }),

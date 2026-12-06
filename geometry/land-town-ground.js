@@ -89,30 +89,39 @@ export function gateFrame(plan, gate) {
   return { u: s * plan.half, v: gate.v, out: [s, 0] };
 }
 
-/** Metres of `v` from which a town's mask fades out before its front, over 200 m: a port's reaches out over its harbour. */
-export const TOWN_MASK_FRONT = { port: -220, inland: -60 };
+/** Metres of `v` from which a port's mask fades out before its front, over 200 m, out over its harbour (an inland town's fades
+ * from its mask's `near` reach before its front, over the rest of its reach). */
+export const TOWN_MASK_FRONT = { port: -220 };
+
+/** Metres beyond a town's walls within which its mask is whole (`near`) and at which it is gone (`far`). */
+export const TOWN_MASK_REACH = Object.freeze({ near: 60, far: 260 });
 
 /**
- * How far a place lies in or about any of a land's towns: 1 within 60 m of its walls, falling to 0 at 260 m, and before a
- * port's quay out over its harbour. A town walled to an outline is measured from its outline instead of its rectangle.
+ * How far a place lies in or about any of a land's towns: 1 within `reach.near` (60 m) of its walls, falling to 0 at `reach.far`
+ * (260 m), and before a port's quay out over its harbour. A town walled to an outline is measured from its outline instead of its
+ * rectangle. A narrower reach marks only the foot of the walls (an inland town's front fades over the same reach; a port's
+ * harbour keeps its own).
  * @param {TownFrame[]} frames - The land's towns.
  * @param {number} x - World X.
  * @param {number} z - World Z.
+ * @param {{ near: number, far: number }} [reach=TOWN_MASK_REACH] - Metres out from the walls where the mask is whole and gone.
  * @returns {number} 0 to 1.
  */
-export function townMask(frames, x, z) {
+export function townMask(frames, x, z, reach = TOWN_MASK_REACH) {
+  const { near, far } = reach;
   let m = 0;
   for (const f of frames) {
     const p = f.plan,
       v = f.v(x, z),
-      front = p.inland ? TOWN_MASK_FRONT.inland : TOWN_MASK_FRONT.port;
+      front = p.inland ? -near : TOWN_MASK_FRONT.port,
+      fade = p.inland ? far - near : 200;
     if (p.outline) {
-      m = Math.max(m, sstep(260, 60, outsideOutline(p, f.u(x, z), v)));
+      m = Math.max(m, sstep(far, near, outsideOutline(p, f.u(x, z), v)));
       continue;
     }
     m = Math.max(
       m,
-      sstep(p.half + 260, p.half + 60, Math.abs(f.u(x, z))) * sstep(p.depth + 260, p.depth + 60, v) * sstep(front - 200, front, v),
+      sstep(p.half + far, p.half + near, Math.abs(f.u(x, z))) * sstep(p.depth + far, p.depth + near, v) * sstep(front - fade, front, v),
     );
   }
   return m;
