@@ -27,6 +27,7 @@ import {
 } from './perf-probe-meshes.js';
 import { measureVisibleStalls } from './frame-stalls.js';
 import { measureNearDraws } from './perf-probe-draws.js';
+import { measureNearDensity } from './perf-probe-density.js';
 import { measureNearVertexOutputs } from './perf-probe-vertices.js';
 import { flyProbeRoute } from './probe-route.js';
 
@@ -42,9 +43,10 @@ const SETTLE_MS = 12000,
  * Self-measuring page probe for browsers external tools cannot drive (such as mobile simulators). Reads `?probe[=mode]`, `at`,
  * `sceneAt`, `still`, `held`, `then` and `set`, isolates costs in displayed frames per second and writes findings to `noteLog`.
  * Modes: `route` (flown frame gaps), `ground` / `light`, `passes`, `count`, `burst`, `lows`, `stalls`, `meshes`, `families`
- * (each family left out by turns), `meshlight`, `meshmaterial`, `vertices` (vertex outputs and sub-pixel density), `draws`,
- * and `scene` (a whole scene's windows; `held` keeps its opening preset and world scale). A positive `turns` overrides the
- * turn-about pair count. `cuts` selects `meshmaterial` or `vertices` trials (`census` alone skips vertex trials);
+ * (each family left out by turns), `meshlight`, `meshmaterial`, `vertices` (vertex outputs and sub-pixel density), `density`
+ * (one-pixel simplification and frustum-retaining geometry trials), `draws`, and `scene` (a whole scene's windows; `held` keeps
+ * its opening preset and world scale). A positive `turns` overrides the turn-about pair count. `cuts` selects `meshmaterial`,
+ * `vertices` (`census` alone skips vertex trials) or `density` trials (`simplify,frustum`);
  * `trials=static,snapshot,cache` selects `draws` trials (the control always runs).
  *
  * @param {object} options
@@ -290,6 +292,19 @@ export async function runSelfProbe({
       renderer,
       scene,
       camera,
+      worldScale: post.scale,
+      tell: part => noteLog('note', `probe at ${state.quality}: ${part}`),
+      wait,
+      only: query.get('cuts')?.split(',') ?? null,
+      rebuiltMs,
+    });
+    for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
+  } else if (mode === 'density') {
+    const told = await measureNearDensity(sampler, {
+      renderer,
+      scene,
+      camera,
+      getFrame: () => state.frame,
       worldScale: post.scale,
       tell: part => noteLog('note', `probe at ${state.quality}: ${part}`),
       wait,

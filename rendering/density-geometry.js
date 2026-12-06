@@ -1,0 +1,123 @@
+// Disposable geometry copies for the density-pricing probe. Snapshot and GPU-readback ownership stays with that probe.
+import * as THREE from 'three';
+import { clusterTriangleMesh } from '../geometry/vertex-cluster.js';
+import { drawnGeometry, sourceArrays } from './drawn-mesh-merge.js';
+
+/** Returns a snapshot's typed-array part record without copying it; the simplified result owns every array it returns. */
+export function geometryParts(geometry) {
+  const parts = {};
+  for (const [name, attribute] of Object.entries(geometry.attributes)) parts[name] = attribute.array;
+  if (geometry.index) parts.index = geometry.index.array;
+  return parts;
+}
+
+/** Builds an ordinary geometry from simplified parts, preserving every source attribute's item size and normalization. */
+export function geometryWithParts(source, parts) {
+  const geometry = new THREE.BufferGeometry();
+  for (const [name, attribute] of Object.entries(source.attributes))
+    geometry.setAttribute(name, new THREE.BufferAttribute(parts[name], attribute.itemSize, attribute.normalized));
+  geometry.setIndex(new THREE.BufferAttribute(parts.index, 1));
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+/**
+ * Simplifies a main-pass snapshot to one drawing-buffer pixel of position error per source vertex. Perspective depth is measured
+ * along the camera's forward axis, so a mesh spanning near and far geometry receives a conservative budget at every vertex.
+ */
+export function simplifyForScreen({ geometry, scene, camera, height }) {
+  const view = new THREE.Matrix4().multiplyMatrices(camera.matrixWorldInverse, scene.matrixWorld),
+    e = view.elements,
+    projection = camera.projectionMatrix.elements,
+    orthographic = camera.isOrthographicCamera,
+    near = camera.near,
+    errorAt = (x, y, z) => {
+      if (orthographic) return 2 / (projection[5] * height);
+      const depth = Math.max(near, -(e[2] * x + e[6] * y + e[10] * z + e[14]));
+      return (2 * depth) / (projection[5] * height);
+    },
+    simplified = clusterTriangleMesh(geometryParts(geometry), { errorAt });
+  return { geometry: geometryWithParts(geometry, simplified.parts), ...simplified };
+}
+
+function outsidePlane(plane, points, a, b, c) {
+  const { normal, constant } = plane,
+    nx = normal.x,
+    ny = normal.y,
+    nz = normal.z;
+  return (
+    nx * points[a] + ny * points[a + 1] + nz * points[a + 2] + constant < 0 &&
+    nx * points[b] + ny * points[b + 1] + nz * points[b + 2] + constant < 0 &&
+    nx * points[c] + ny * points[c + 1] + nz * points[c + 2] + constant < 0
+  );
+}
+
+/**
+ * Reduces submitted ranges to runs of triangles not wholly outside any one frustum plane. Keeping every other triangle is
+ * conservative: a triangle crossing a plane or the viewport edge remains, as do all its original attributes and indices.
+ */
+export function frustumRanges({ position, index, ranges, matrix, frustum }) {
+  const points = new Float64Array(position.length),
+    e = matrix.elements;
+  for (let at = 0; at < position.length; at += 3) {
+    const x = position[at],
+      y = position[at + 1],
+      z = position[at + 2];
+    points[at] = e[0] * x + e[4] * y + e[8] * z + e[12];
+    points[at + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+    points[at + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+  }
+  const kept = [];
+  let sourceTriangles = 0,
+    triangles = 0;
+  for (const [start, count] of ranges) {
+    const first = Math.max(0, start),
+      end = Math.min(index ? index.length : position.length / 3, first + count);
+    let run = -1;
+    for (let at = first; at + 2 < end; at += 3) {
+      sourceTriangles++;
+      const a = (index ? index[at] : at) * 3,
+        b = (index ? index[at + 1] : at + 1) * 3,
+        c = (index ? index[at + 2] : at + 2) * 3;
+      let outside = false;
+      for (const plane of frustum.planes) {
+        if (outsidePlane(plane, points, a, b, c)) {
+          outside = true;
+          break;
+        }
+      }
+      if (outside) {
+        if (run >= 0) kept.push([run, at - run]);
+        run = -1;
+      } else {
+        if (run < 0) run = at;
+        triangles++;
+      }
+    }
+    if (run >= 0) kept.push([run, end - run]);
+  }
+  return { ranges: kept, sourceTriangles, triangles };
+}
+
+/** Makes a disposable ordinary geometry of the ranges a main-camera capture actually submitted. */
+export function snapshotForTrial(renderer, mesh, ranges, scene, cache, relative) {
+  return drawnGeometry(renderer, mesh, ranges, scene, cache, relative);
+}
+
+/** Makes the frustum-retaining copy that bounds what independently culled spatial pieces could save for a source mesh. */
+export function frustumForTrial({ renderer, mesh, ranges, scene, camera, cache, relative }) {
+  const source = sourceArrays(renderer.getContext(), mesh.geometry, cache),
+    position = source.attributes.get('position'),
+    frustum = new THREE.Frustum(),
+    projection = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    filtered = frustumRanges({
+      position: position.array,
+      index: source.index,
+      ranges,
+      matrix: mesh.matrixWorld,
+      frustum: frustum.setFromProjectionMatrix(projection),
+    });
+  if (!filtered.triangles) return { geometry: null, ...filtered };
+  const snapshot = drawnGeometry(renderer, mesh, filtered.ranges, scene, cache, relative);
+  return { geometry: snapshot?.geometry ?? null, sourceTriangles: filtered.sourceTriangles, triangles: filtered.triangles };
+}
