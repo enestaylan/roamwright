@@ -9,6 +9,7 @@ import { measureNearMaterialParts } from '../rendering/perf-probe-meshes.js';
 function patchedMaterial(key = 'surface') {
   const material = new THREE.MeshStandardMaterial();
   material.defines = { OWN: '' };
+  material.userData.liveUniform = { value: new THREE.Vector4() };
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader
@@ -50,6 +51,7 @@ test('a cut copy keeps its original defines and patch, is keyed apart, and is ma
   assert.notEqual(copies[0], copies[1]);
   assert.deepEqual(copies[0].defines, { OWN: '', CUT: '' });
   assert.deepEqual(shared.defines, { OWN: '' }, 'the original keeps its own');
+  assert.equal(copies[0].userData, shared.userData, 'live uniform wrappers in userData are not JSON-cloned');
   assert.equal(copies[0].customProgramCacheKey(), 'surface:trial');
   assert.equal(copies[1].customProgramCacheKey(), 'other:trial');
   const shader = compiled(copies[0], null),

@@ -157,6 +157,27 @@ test('GPU-only positions are read back once with the previous array-buffer bindi
   assert.equal(bound, previous);
 });
 
+test('a skinned mesh is censused at its skeleton pose rather than its bind pose', () => {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, -5, 1, -1, -5, 0, 1, -5], 3));
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4));
+  geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  const bone = new THREE.Bone(),
+    mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial());
+  mesh.add(bone);
+  mesh.bind(new THREE.Skeleton([bone]));
+  bone.position.x = 1000;
+  mesh.updateMatrixWorld(true);
+  mesh.skeleton.update();
+  const camera = new THREE.PerspectiveCamera(90, 1, 1, 100);
+  camera.updateMatrixWorld();
+  assert.equal(projectTriangleDensity(mesh, camera, 100, 100).onScreen, 0);
+  bone.position.x = 0;
+  mesh.updateMatrixWorld(true);
+  mesh.skeleton.update();
+  assert.equal(projectTriangleDensity(mesh, camera, 100, 100).onScreen, 1);
+});
+
 test('the asynchronous density census totals rows and yields between meshes', async () => {
   const camera = new THREE.PerspectiveCamera(90, 1, 1, 100);
   camera.updateMatrixWorld();

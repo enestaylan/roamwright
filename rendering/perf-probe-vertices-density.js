@@ -46,7 +46,7 @@ function readableAttribute(attribute, renderer, itemSize) {
 /**
  * Projects one uninstanced mesh into a camera and counts its on-screen triangles smaller than one pixel. Triangle size is
  * absolute projected area in drawing-buffer pixels; a triangle crossing the near plane is counted as `clipped`, not assigned
- * a misleading projected area. Screen bounds are intersected with the viewport, so nearby but off-camera geometry reads zero.
+ * a misleading projected area. Skinned meshes use their held skeleton and morph pose. Screen bounds are intersected with the viewport, so nearby but off-camera geometry reads zero.
  *
  * @param {THREE.Mesh} mesh Mesh whose current draw range and world transform are measured.
  * @param {THREE.Camera} camera Camera with current `projectionMatrix` and `matrixWorldInverse`.
@@ -71,26 +71,56 @@ export function projectTriangleDensity(mesh, camera, width, height, scratch = nu
     minY = Infinity,
     maxX = -Infinity,
     maxY = -Infinity;
-  for (let at = 0; at < corners; at++) {
-    const x = position.getX(at),
-      y = position.getY(at),
-      z = position.getZ(at),
-      clipX = matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12],
-      clipY = matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13],
-      clipZ = matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14],
-      w = matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15],
-      offset = at * 4;
-    points[offset + 3] = w;
-    if (w <= 0) continue;
-    const sx = (clipX / w + 1) * width * 0.5,
-      sy = (clipY / w + 1) * height * 0.5;
-    points[offset] = sx;
-    points[offset + 1] = sy;
-    points[offset + 2] = clipZ / w;
-    minX = Math.min(minX, sx);
-    minY = Math.min(minY, sy);
-    maxX = Math.max(maxX, sx);
-    maxY = Math.max(maxY, sy);
+  const posed = new THREE.Vector3(),
+    replaced = [];
+  if (mesh.isSkinnedMesh) {
+    // getVertexPosition applies the held skeleton and morphs, but it reads the geometry's current attributes. GPU-only
+    // attributes are swapped in for this synchronous loop and restored before the page can draw again.
+    for (const [name, itemSize] of [
+      ['position', 3],
+      ['skinIndex', 4],
+      ['skinWeight', 4],
+    ]) {
+      const original = geometry.getAttribute(name),
+        readable = name === 'position' ? position : readableAttribute(original, renderer, itemSize);
+      if (original !== readable) {
+        geometry.setAttribute(name, readable);
+        replaced.push([name, original]);
+      }
+    }
+  }
+  let x, y, z;
+  try {
+    for (let at = 0; at < corners; at++) {
+      if (mesh.isSkinnedMesh) {
+        mesh.getVertexPosition(at, posed);
+        x = posed.x;
+        y = posed.y;
+        z = posed.z;
+      } else {
+        x = position.getX(at);
+        y = position.getY(at);
+        z = position.getZ(at);
+      }
+      const clipX = matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12],
+        clipY = matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13],
+        clipZ = matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14],
+        w = matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15],
+        offset = at * 4;
+      points[offset + 3] = w;
+      if (w <= 0) continue;
+      const sx = (clipX / w + 1) * width * 0.5,
+        sy = (clipY / w + 1) * height * 0.5;
+      points[offset] = sx;
+      points[offset + 1] = sy;
+      points[offset + 2] = clipZ / w;
+      minX = Math.min(minX, sx);
+      minY = Math.min(minY, sy);
+      maxX = Math.max(maxX, sx);
+      maxY = Math.max(maxY, sy);
+    }
+  } finally {
+    for (const [name, attribute] of replaced) geometry.setAttribute(name, attribute);
   }
   let onScreen = 0,
     subpixel = 0,
