@@ -27,7 +27,7 @@ import {
 } from './perf-probe-meshes.js';
 import { measureVisibleStalls } from './frame-stalls.js';
 import { measureNearDraws } from './perf-probe-draws.js';
-import { measureNearDensity } from './perf-probe-density.js';
+import { runNearDensityProbe } from './perf-probe-density.js';
 import { measureNearVertexOutputs } from './perf-probe-vertices.js';
 import { flyProbeRoute } from './probe-route.js';
 
@@ -46,8 +46,7 @@ const SETTLE_MS = 12000,
  * (each family left out by turns), `meshlight`, `meshmaterial`, `vertices` (vertex outputs and sub-pixel density), `density`
  * (one-pixel simplification and frustum-retaining geometry trials), `draws`, and `scene` (a whole scene's windows; `held` keeps
  * its opening preset and world scale). A positive `turns` overrides the turn-about pair count. `cuts` selects `meshmaterial`,
- * `vertices` (`census` alone skips vertex trials) or `density` trials (`simplify,frustum`);
- * `trials=static,snapshot,cache` selects `draws` trials (the control always runs).
+ * `vertices` (`census` alone skips vertex trials) or `density` trials (`simplify,frustum`); `trials=static,snapshot,cache` selects `draws` trials (the control always runs).
  *
  * @param {object} options
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).
@@ -92,52 +91,53 @@ const SETTLE_MS = 12000,
  * @param {number} [options.stallMs=8000] Milliseconds of frames kept for each phase of the `stalls` mode.
  * @returns {Promise<void>}
  */
-export async function runSelfProbe({
-  query,
-  state,
-  scene,
-  camera,
-  renderer,
-  post,
-  setPost,
-  mirror,
-  quality,
-  presets,
-  applyQuality,
-  setFarShadow,
-  cardTime,
-  holdQuality,
-  holdPace,
-  holdSize,
-  resize,
-  viewportWidth,
-  viewportHeight,
-  noteLog,
-  hudElement = () => null,
-  getWorld,
-  getScene = () => null,
-  seekScene = async () => {
-    throw new Error('sceneAt was requested without a scene seeker');
-  },
-  holdScene = () => {
-    throw new Error('still was requested without a scene holder');
-  },
-  observeReplies,
-  bench,
-  groundDefineCuts = [],
-  lowGroups = DEFAULT_LOW_GROUPS,
-  routeLegs = DEFAULT_PROBE_LEGS,
-  wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
-  clock = () => performance.now(),
-  nextFrame = () => new Promise(requestAnimationFrame),
-  settleMs = SETTLE_MS,
-  loopMs = LOOP_MS,
-  rebuiltMs = REBUILT_MS,
-  recompiledMs = RECOMPILED_MS,
-  turns = TURNS,
-  fitSeconds = FIT_SECONDS,
-  stallMs = STALL_MS,
-}) {
+export async function runSelfProbe(options) {
+  const {
+    query,
+    state,
+    scene,
+    camera,
+    renderer,
+    post,
+    setPost,
+    mirror,
+    quality,
+    presets,
+    applyQuality,
+    setFarShadow,
+    cardTime,
+    holdQuality,
+    holdPace,
+    holdSize,
+    resize,
+    viewportWidth,
+    viewportHeight,
+    noteLog,
+    hudElement = () => null,
+    getWorld,
+    getScene = () => null,
+    seekScene = async () => {
+      throw new Error('sceneAt was requested without a scene seeker');
+    },
+    holdScene = () => {
+      throw new Error('still was requested without a scene holder');
+    },
+    observeReplies,
+    bench,
+    groundDefineCuts = [],
+    lowGroups = DEFAULT_LOW_GROUPS,
+    routeLegs = DEFAULT_PROBE_LEGS,
+    wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
+    clock = () => performance.now(),
+    nextFrame = () => new Promise(requestAnimationFrame),
+    settleMs = SETTLE_MS,
+    loopMs = LOOP_MS,
+    rebuiltMs = REBUILT_MS,
+    recompiledMs = RECOMPILED_MS,
+    turns = TURNS,
+    fitSeconds = FIT_SECONDS,
+    stallMs = STALL_MS,
+  } = options;
   const requestedTurns = Number(query.get('turns'));
   const sampler = createFrameSampler({
     getFrame: () => state.frame,
@@ -299,20 +299,8 @@ export async function runSelfProbe({
       rebuiltMs,
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
-  } else if (mode === 'density') {
-    const told = await measureNearDensity(sampler, {
-      renderer,
-      scene,
-      camera,
-      getFrame: () => state.frame,
-      worldScale: post.scale,
-      tell: part => noteLog('note', `probe at ${state.quality}: ${part}`),
-      wait,
-      only: query.get('cuts')?.split(',') ?? null,
-      rebuiltMs,
-    });
-    for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
-  } else if (mode === 'draws') {
+  } else if (mode === 'density') await runNearDensityProbe(sampler, options);
+  else if (mode === 'draws') {
     const told = await measureNearDraws(sampler, {
       renderer,
       scene,

@@ -85,6 +85,23 @@ export async function measureNearDensity(sampler, options) {
   }
 }
 
+/** Runs and reports the density mode from `runSelfProbe`'s existing options, keeping its dispatcher below 500 lines. */
+export async function runNearDensityProbe(sampler, options) {
+  const { renderer, scene, camera, state, post, query, noteLog, wait, rebuiltMs } = options,
+    told = await measureNearDensity(sampler, {
+      renderer,
+      scene,
+      camera,
+      getFrame: () => state.frame,
+      worldScale: post.scale,
+      tell: part => noteLog('note', `probe at ${state.quality}: ${part}`),
+      wait,
+      only: query.get('cuts')?.split(',') ?? null,
+      rebuiltMs,
+    });
+  for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
+}
+
 async function measureDensity(sampler, { renderer, scene, camera, getFrame, worldScale = 1, tell, wait, only = null, rebuiltMs = 2000 }) {
   const near = nearUninstancedMeshes(scene, camera),
     meter = createDrawWorkMeter({ renderer, meshes: near, getFrame }),
