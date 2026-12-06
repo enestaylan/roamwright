@@ -295,7 +295,7 @@ export async function measureMeshFamilies(sampler, scene, onlyGroup = null) {
 }
 
 /**
- * The near uninstanced meshes (bounds within {@link NEAR_METRES} of the camera) but the ground, of one material each. Existing
+ * The near uninstanced meshes (bounds within 120 m of the camera) but the ground, of one material each. Existing
  * piece batches and their material views are included: they are single submissions even though their pieces are batched.
  *
  * @param {THREE.Scene} scene

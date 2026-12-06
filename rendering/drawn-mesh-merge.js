@@ -1,7 +1,7 @@
 // One main-camera snapshot of meshes and piece batches merged by exact material, for the draw-work probe
 // (`perf-probe-draws.js`): the same drawn triangles in fewer main-pass submissions, while the originals keep the shadow passes.
 import * as THREE from 'three';
-import { geometryMergeLayout, mergeCompatibleGeometries } from './static-mesh-merge.js';
+import { geometryMergeLayout, mergedGroup } from './static-mesh-merge.js';
 
 function arrayType(gl, type) {
   if (type === gl.FLOAT) return Float32Array;
@@ -135,24 +135,13 @@ export function mergeDrawnMeshes({ renderer, meshes, snapshots, parent }) {
       for (const geometry of bucket.geometries) geometry.dispose();
       continue;
     }
-    const first = bucket.sources[0],
-      geometry = mergeCompatibleGeometries(bucket.geometries);
-    for (const copy of bucket.geometries) copy.dispose();
-    geometry.computeBoundingSphere();
-    const merged = new THREE.Mesh(geometry, first.material);
-    merged.name = 'drawn mesh group';
-    merged.castShadow = false;
-    merged.receiveShadow = first.receiveShadow;
-    merged.layers.mask = first.layers.mask;
-    merged.renderOrder = first.renderOrder;
-    merged.matrixAutoUpdate = false;
-    merged.updateMatrix();
-    groups.push({
-      mesh: merged,
-      sources: bucket.sources,
-      sourceTriangles: bucket.sourceTriangles,
-      mergedTriangles: (geometry.index?.count ?? geometry.getAttribute('position').count) / 3,
-    });
+    groups.push(
+      mergedGroup(bucket.sources, bucket.geometries, {
+        name: 'drawn mesh group',
+        castShadow: false,
+        sourceTriangles: bucket.sourceTriangles,
+      }),
+    );
   }
   return groups;
 }

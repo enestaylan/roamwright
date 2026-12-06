@@ -74,6 +74,34 @@ export function mergeCompatibleGeometries(geometries) {
 }
 
 /**
+ * One merged mesh for a group of sources: their compatible geometries merged (and then disposed) under the first source's
+ * material and draw state.
+ *
+ * @param {THREE.Mesh[]} sources Meshes the group stands in for; the first gives the material and draw state.
+ * @param {THREE.BufferGeometry[]} geometries Their geometries in the destination's coordinates, disposed here once merged.
+ * @param {object} options
+ * @param {string} options.name The merged mesh's name.
+ * @param {boolean} options.castShadow Whether the merged mesh casts shadows.
+ * @param {number} options.sourceTriangles Triangles the sources drew.
+ * @returns {{ mesh: THREE.Mesh, sources: THREE.Mesh[], sourceTriangles: number, mergedTriangles: number }}
+ */
+export function mergedGroup(sources, geometries, { name, castShadow, sourceTriangles }) {
+  const first = sources[0],
+    geometry = mergeCompatibleGeometries(geometries);
+  for (const copy of geometries) copy.dispose();
+  geometry.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geometry, first.material);
+  mesh.name = name;
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = first.receiveShadow;
+  mesh.layers.mask = first.layers.mask;
+  mesh.renderOrder = first.renderOrder;
+  mesh.matrixAutoUpdate = false;
+  mesh.updateMatrix();
+  return { mesh, sources, sourceTriangles, mergedTriangles: (geometry.index?.count ?? geometry.getAttribute('position').count) / 3 };
+}
+
+/**
  * Merge static meshes that share the exact same material and equivalent draw state, within each original parent or one supplied
  * destination parent. Each returned group owns a new
  * geometry in the parent's local coordinates; the source geometries and materials are left untouched. Groups with incompatible
@@ -119,23 +147,7 @@ export function mergeStaticMeshes(meshes, { parent = null } = {}) {
       transformed.push(source.geometry.clone().applyMatrix4(relative));
       sourceTriangles += (source.geometry.index?.count ?? source.geometry.getAttribute('position').count) / 3;
     }
-    const geometry = mergeCompatibleGeometries(transformed);
-    for (const copy of transformed) copy.dispose();
-    geometry.computeBoundingSphere();
-    const merged = new THREE.Mesh(geometry, first.material);
-    merged.name = 'static mesh group';
-    merged.castShadow = first.castShadow;
-    merged.receiveShadow = first.receiveShadow;
-    merged.layers.mask = first.layers.mask;
-    merged.renderOrder = first.renderOrder;
-    merged.matrixAutoUpdate = false;
-    merged.updateMatrix();
-    groups.push({
-      mesh: merged,
-      sources,
-      sourceTriangles,
-      mergedTriangles: (geometry.index?.count ?? geometry.getAttribute('position').count) / 3,
-    });
+    groups.push(mergedGroup(sources, transformed, { name: 'static mesh group', castShadow: first.castShadow, sourceTriangles }));
   }
   return groups;
 }
