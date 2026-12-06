@@ -11,7 +11,7 @@
 #   SIM_REPO             checkout containing built index.html and scripts/serve.py (required)
 #   SIM_OUT              output directory for captured stills (required)
 #   SIM_QUIET_FILE       lock file path preventing concurrent headless runs on this Mac
-#   SIM_TURN_HERE        lock dir name under $TMPDIR for concurrent headless browser checks
+#   SIM_TURN_HERE        this Mac's one turn, a directory under $TMPDIR taken first come first served (turn-queue.sh)
 #   SIM_DEVICE           simulator device name (default: "iPhone 14 Pro Max")
 #   SIM_CHROME_BUNDLE    Chromium iOS bundle id (default: org.chromium.ost.chrome.ios.dev)
 #   SIM_PORT             localhost port for the simulator server (default: 8764)
@@ -19,7 +19,7 @@
 #   SIM_STORAGE_LOG_KEY  localStorage key holding the diagnostic log JSON (default: roamwright:log)
 #   SIM_DEFAULT_ADDRESS  default route address when $1 is omitted
 #   SIM_SERVE_SCRIPT     relative path to server script supporting SERVE_ENTRY (default: scripts/serve.py)
-#   SIM_WAIT             seconds to wait for another headless run on this Mac to finish before giving up (default: 600)
+#   SIM_WAIT             seconds this run waits its place in the queue for the turn before giving up (default: 1800)
 #   SIM_TURN_HELD        set when the caller already holds the turn directory for a sequential batch (the directory is required)
 #   SIM_CENSUS_CONTRACT  name of the page's contract global to instrument; writes <name>-programs.json through the server
 #   SIM_CENSUS_SETTLE    seconds after ready before the program census is returned (default: 4)
@@ -58,26 +58,16 @@ entry="r=$address&mute${4:+&q=$4}${5:+&$5}${CENSUS_CONTRACT:+&census}"
   echo "sim: no built page in $REPO: run make build there first" >&2
   exit 2
 }
-# One page at a time on this Mac: wait for an existing run, then hold the same turn as the remote runner for this run's
-# whole lifetime. A backgrounded simulator Chromium is not work; only a Mac headless browser's process is a busy test beside
-# the turn and quiet file. A sequential batch already holds both locks and must not wait on itself.
+# One page at a time on this Mac, first come first served (turn-queue.sh): this run takes its place in the queue for the
+# same turn as the remote runner and holds it for its whole lifetime. A backgrounded simulator Chromium is not work; only a
+# Mac headless browser's process outside the turn is a busy test beside the quiet file. A sequential batch already holds
+# both locks and must not wait on itself.
+. "$(dirname "$0")/turn-queue.sh"
 busy_here() {
-  [ -z "${SIM_TURN_HELD:-}" ] && {
-    [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || [ -e "$QUIET" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
-  }
+  [ -e "$QUIET" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
 }
 mkdir -p "$OUT" "$(dirname "$QUIET")"
 port=${SIM_PORT:-8764}
-waited=0
-while busy_here; do
-  [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
-    echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
-    exit 2
-  }
-  [ "$waited" -gt 0 ] || echo "sim: a headless run is using this Mac; waiting up to ${SIM_WAIT:-600} s for it to finish" >&2
-  sleep 10
-  waited=$((waited + 10))
-done
 turn_dir="${TMPDIR:-/tmp}/$TURN_HERE_NAME"
 held_turn=
 held=
@@ -87,23 +77,13 @@ if [ -n "${SIM_TURN_HELD:-}" ]; then
     exit 2
   }
 else
-  until mkdir "$turn_dir" 2>/dev/null; do
-    [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
-      echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
-      exit 2
-    }
-    sleep 10
-    waited=$((waited + 10))
-  done
+  ahead=$(turn_ahead "$turn_dir")
+  [ "$ahead" = 0 ] && [ ! -d "$turn_dir" ] || echo "sim: waiting for this Mac's turn ($ahead ahead in the queue, up to ${SIM_WAIT:-1800} s)" >&2
+  turn_take "$turn_dir" "${SIM_WAIT:-1800}" busy_here || {
+    echo "sim: this Mac's turn did not come free in ${SIM_WAIT:-1800} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
+    exit 2
+  }
   held_turn=1
-  until [ ! -e "$QUIET" ]; do
-    [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
-      echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
-      exit 2
-    }
-    sleep 10
-    waited=$((waited + 10))
-  done
   : >"$QUIET"
   held=1
 fi
@@ -114,7 +94,7 @@ cleanup() {
   [ -z "$asked" ] || rm -f "$asked"
   [ -z "${made_init:-}" ] || rm -f "$made_init"
   [ -n "$held" ] && rm -f "$QUIET"
-  [ -n "$held_turn" ] && rmdir "$turn_dir" 2>/dev/null || true
+  [ -z "$held_turn" ] || turn_give "$turn_dir"
 }
 trap cleanup EXIT INT TERM
 # the port is checked only once the turn is held: the run before this one serves on it until it ends, so a check before the

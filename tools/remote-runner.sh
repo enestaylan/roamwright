@@ -18,7 +18,8 @@
 #   RUNNER_SITE_SCRIPT    relative path to static site generator (default: scripts/site.mjs)
 #   RUNNER_SERVE_SCRIPT   relative path to local HTTP server script (default: scripts/serve.py)
 #   RUNNER_QUIET_FILE     path to local quiet-here lock file
-#   RUNNER_TURN_HERE      directory name under $TMPDIR for the local single-page lock
+#   RUNNER_TURN_HERE      directory name under $TMPDIR for this Mac's one turn, taken first come first served (turn-queue.sh)
+#   RUNNER_TURN_WAIT      seconds a run waits its place for the turn (default 1800)
 #   RUNNER_SHELL_ROOT     optional extra headless shell root directory to search on the local Mac
 #   RUNNER_EXTRA          optional folder of extra *.cjs scripts copied alongside tools
 #   RUNNER_BASE / RUNNER_BASE2 / RUNNER_BENCH / RUNNER_KEEP / RUNNER_THERE / RUNNER_HERE / RUNNER_HELD / RUNNER_KIND
@@ -54,6 +55,7 @@ HERE_LOAD="${RUNNER_HERE_LOAD:-3}"
 WORK="$WORK_DIR/$SLOT"
 
 . "$ENGINE_TOOLS_DIR/turns.sh"
+. "$ENGINE_TOOLS_DIR/turn-queue.sh"
 
 SITED=
 [ "${1:-}" = "--site" ] && {
@@ -95,19 +97,16 @@ run_here() {
     return 2
   }
   TURN_HERE="${TMPDIR:-/tmp}/$TURN_HERE_NAME"
-  n=0
-  until mkdir "$TURN_HERE" 2>/dev/null; do
-    find "$TURN_HERE" -maxdepth 0 -mmin +20 -exec rmdir {} \; 2>/dev/null
-    n=$((n + 1))
-    [ $n -gt 300 ] && {
-      echo "$NAME: this Mac's one turn did not come free in ten minutes"
-      return 2
-    }
-    sleep 2
-  done
+  # first come, first served (turn-queue.sh): a run waits its place behind the runs that asked before it
+  ahead=$(turn_ahead "$TURN_HERE")
+  [ "$ahead" = 0 ] && [ ! -d "$TURN_HERE" ] || echo "$NAME: waiting for this Mac's turn ($ahead ahead in the queue)"
+  turn_take "$TURN_HERE" "${RUNNER_TURN_WAIT:-1800}" || {
+    echo "$NAME: this Mac's one turn did not come free in ${RUNNER_TURN_WAIT:-1800} s"
+    return 2
+  }
   TMP_HERE=
   SERVER_HERE=
-  trap 'kill "$SERVER_HERE" 2>/dev/null; rm -rf "$TMP_HERE"; rmdir "$TURN_HERE" 2>/dev/null' EXIT INT TERM
+  trap 'kill "$SERVER_HERE" 2>/dev/null; rm -rf "$TMP_HERE"; turn_give "$TURN_HERE"' EXIT INT TERM
   # The simulator's quiet file and this directory are two names for the same turn. Wait for both before any GPU work; a live
   # Chromium process left backgrounded by a finished run is not itself work and must not hold the page out for ever.
   n=0
@@ -182,7 +181,7 @@ EOF2
 
 # Used when choosing between Macs: do not wait for this one here, just decline it if another run already owns its turn.
 quiet_here() {
-  [ ! -e "$QUIET_FILE" ] && [ ! -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || return 1
+  [ ! -e "$QUIET_FILE" ] && [ ! -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] && [ "$(turn_ahead "${TMPDIR:-/tmp}/$TURN_HERE_NAME")" = 0 ] || return 1
   cpu_quiet_here
 }
 

@@ -1,0 +1,79 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { spawn, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+const QUEUE = path.join(__dirname, 'turn-queue.sh');
+const env = { ...process.env, TURN_POLL: '0.1' };
+const sh = script => spawnSync('sh', ['-c', `. ${JSON.stringify(QUEUE)}; ${script}`], { encoding: 'utf8', env });
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const deadPid = () => {
+  const child = spawnSync('sh', ['-c', 'echo $$']);
+  return Number(String(child.stdout).trim()); // that shell has exited by now
+};
+function place(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-turn-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  return { root, turn: path.join(root, 'turn') };
+}
+
+test('waiters take the turn in the order they asked for it, however their looks fall', async t => {
+  const { root, turn } = place(t);
+  const log = path.join(root, 'order');
+  fs.mkdirSync(turn);
+  const holder = spawn('sleep', ['30']);
+  t.after(() => holder.kill());
+  fs.writeFileSync(path.join(turn, 'pid'), String(holder.pid));
+  const waiters = [];
+  for (const name of ['first', 'second', 'third', 'fourth']) {
+    const script = `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 30 && { echo ${name} >>${JSON.stringify(log)}; sleep 0.3; turn_give ${JSON.stringify(turn)}; }`;
+    waiters.push(new Promise(resolve => spawn('sh', ['-c', script], { env }).on('exit', resolve)));
+    await sleep(150); // each asks after the one before it
+  }
+  holder.kill();
+  assert.deepEqual(await Promise.all(waiters), [0, 0, 0, 0]);
+  assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['first', 'second', 'third', 'fourth']);
+  assert.ok(!fs.existsSync(turn), 'the last waiter gave the turn back');
+  assert.deepEqual(fs.readdirSync(turn + '.queue'), [], 'no ticket is left in the queue');
+});
+
+test('a holder whose process ended is freed at once; a live one keeps the turn past 20 minutes', t => {
+  const { turn } = place(t);
+  fs.mkdirSync(turn);
+  fs.writeFileSync(path.join(turn, 'pid'), String(deadPid()));
+  const started = Date.now();
+  assert.equal(sh(`turn_take ${JSON.stringify(turn)} 10`).status, 0);
+  assert.ok(Date.now() - started < 3000, 'the dead holder was swept on the first look');
+  assert.equal(fs.readFileSync(path.join(turn, 'pid'), 'utf8').trim().length > 0, true);
+  sh(`turn_give ${JSON.stringify(turn)}`);
+
+  fs.mkdirSync(turn);
+  fs.writeFileSync(path.join(turn, 'pid'), String(process.pid)); // alive: this test
+  const old = new Date(Date.now() - 3600 * 1000);
+  fs.utimesSync(turn, old, old);
+  const waited = sh(`turn_take ${JSON.stringify(turn)} 1; echo $?`);
+  assert.equal(waited.stdout.trim(), '2', "the waiter timed out rather than take a live holder's turn");
+  assert.equal(fs.readFileSync(path.join(turn, 'pid'), 'utf8').trim(), String(process.pid));
+  assert.deepEqual(fs.readdirSync(turn + '.queue'), [], 'a waiter that gave up left the queue');
+});
+
+test('a waiter whose process ended does not hold up the queue', t => {
+  const { turn } = place(t);
+  fs.mkdirSync(turn + '.queue');
+  fs.writeFileSync(path.join(turn + '.queue', `0000000001.000000-${deadPid()}`), '');
+  assert.equal(sh(`turn_take ${JSON.stringify(turn)} 10`).status, 0);
+  assert.deepEqual(fs.readdirSync(turn + '.queue'), []);
+});
+
+test('a busy command keeps the first waiter from taking the turn until it is false', t => {
+  const { root, turn } = place(t);
+  const busy = path.join(root, 'busy');
+  fs.writeFileSync(busy, '');
+  const started = Date.now();
+  // cleared from the shell: spawnSync holds this process's own timers until it returns
+  assert.equal(sh(`(sleep 0.5; rm -f ${busy}) & turn_take ${JSON.stringify(turn)} 10 '[ -e ${busy} ]'`).status, 0);
+  assert.ok(Date.now() - started >= 400, 'it waited for the busy command');
+});
