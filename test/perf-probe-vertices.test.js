@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { releaseArray, retainUploadedArrays } from '../geometry/geometry-view.js';
 import { shaderCutVariants } from '../rendering/perf-probe-cuts.js';
 import { measureNearVertexOutputs, vertexOutputCuts } from '../rendering/perf-probe-vertices.js';
 import { measureTriangleDensity, projectTriangleDensity } from '../rendering/perf-probe-vertices-density.js';
@@ -78,6 +79,14 @@ test('normal, tangent, fog and UV outputs are removed from their stock declarati
   assert.match(shader.fragmentShader, /vMapUv = vec2\(0\.0\)/);
 });
 
+test('vertex colour is demoted and initialised inside its existing feature guard', () => {
+  const vertex = compiled('colour', 'vertexShader'),
+    fragment = compiled('colour', 'fragmentShader');
+  assert.doesNotMatch(vertex, /varying vec[34] vColor/);
+  assert.doesNotMatch(fragment, /varying vec[34] vColor/);
+  assert.match(fragment, /vec4 vColor = vec4\(1\.0\)/);
+});
+
 test('projected surface outputs are demoted and pinned without a zero normal', () => {
   const vertex = compiled('projection', 'vertexShader'),
     fragment = compiled('projection', 'fragmentShader');
@@ -144,6 +153,10 @@ test('the vertex probe runs the control and selected cuts, then restores every o
   geometry.computeBoundingSphere();
   const mesh = new THREE.Mesh(geometry, surface());
   scene.add(mesh);
+  retainUploadedArrays();
+  const position = geometry.getAttribute('position');
+  releaseArray.call(position);
+  assert.ok(position.array, 'the opt-in census keeps its source positions');
   const original = mesh.material,
     viewport = [0, 0, 100, 100],
     renderer = {
@@ -171,4 +184,5 @@ test('the vertex probe runs the control and selected cuts, then restores every o
   assert.match(lines[1], /view and world-position/);
   assert.match(lines[2], /fog depth/);
   assert.equal(mesh.material, original);
+  assert.equal(position.array, null, 'the retained upload is released when the probe ends');
 });

@@ -1,6 +1,7 @@
 // Prices the vertex-to-fragment outputs of the near meshes, and their screen-space triangle density. An opt-in measurement for
 // the self-measuring probe (`perf-probe.js`), not a production material variant.
 import * as THREE from 'three';
+import { releaseRetainedArrays } from '../geometry/geometry-view.js';
 import { materialPartCuts, shaderCutVariants } from './perf-probe-cuts.js';
 import { nearOwnMaterials } from './perf-probe-meshes.js';
 import { measureTriangleDensity } from './perf-probe-vertices-density.js';
@@ -16,10 +17,13 @@ function expand(text, ...chunks) {
   return expanded;
 }
 
-function demote(text, names) {
+function demote(text, names, initialise = null) {
   if (!names.length) return text;
   const pattern = new RegExp(`\\bvarying\\s+(vec[234]|float)\\s+(${names.join('|')})(\\s*\\[[^\\]]+\\])?\\s*;`, 'g');
-  return text.replace(pattern, (_whole, type, name, array = '') => `${type} ${name}${array};`);
+  return text.replace(pattern, (_whole, type, name, array = '') => {
+    const value = initialise && !array ? initialise(name, type) : null;
+    return `${type} ${name}${array}${value ? ` = ${value}` : ''};`;
+  });
 }
 
 function addCommon(text, declarations) {
@@ -34,23 +38,12 @@ function uvNames(text) {
   return [...text.matchAll(/\bvarying\s+vec2\s+(v\w*Uv)\s*;/g)].map(match => match[1]);
 }
 
-function projectedInitialisers(text) {
-  const statements = [];
-  for (const name of PROJECTED) {
-    if (!new RegExp(`\\bvarying\\s+(?:vec[234]|float)\\s+${name}\\s*;`).test(text)) continue;
-    const value =
-      name === 'vLN'
-        ? 'vec3(0.0, 1.0, 0.0)'
-        : name === 'vHalf'
-          ? 'vec3(1000.0)'
-          : name === 'vL'
-            ? 'vec3(0.0)'
-            : name === 'vCW'
-              ? 'vec2(0.0)'
-              : '0.0';
-    statements.push(`${name} = ${value};`);
-  }
-  return statements.join('\n');
+function projectedValue(name) {
+  if (name === 'vLN') return 'vec3(0.0, 1.0, 0.0)';
+  if (name === 'vHalf') return 'vec3(1000.0)';
+  if (name === 'vL') return 'vec3(0.0)';
+  if (name === 'vCW') return 'vec2(0.0)';
+  return '0.0';
 }
 
 function positionFragment(text) {
@@ -109,7 +102,7 @@ ${coordinates}
 function normalFragment(text) {
   return injectStart(
     demote(expand(text, 'normal_pars_fragment'), ['vNormal']),
-    'vNormal = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));',
+    '#ifndef FLAT_SHADED\nvNormal = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));\n#endif',
   );
 }
 
@@ -122,15 +115,21 @@ function tangentFragment(text) {
 function uvFragment(text) {
   const expanded = expand(text, 'uv_pars_fragment'),
     names = uvNames(expanded);
-  return injectStart(demote(expanded, names), names.map(name => `${name} = vec2(0.0);`).join('\n'));
+  return demote(expanded, names, () => 'vec2(0.0)');
 }
 
 function fogFragment(text) {
-  return injectStart(demote(expand(text, 'fog_pars_fragment'), ['vFogDepth']), 'vFogDepth = vViewPosition.z;');
+  return injectStart(demote(expand(text, 'fog_pars_fragment'), ['vFogDepth']), '#ifdef USE_FOG\nvFogDepth = vViewPosition.z;\n#endif');
+}
+
+function colourFragment(text) {
+  const expanded = expand(text, 'color_pars_fragment');
+  if (!/varying\s+vec[34]\s+vColor\s*;/.test(expanded)) return text;
+  return demote(expanded, ['vColor'], (_name, type) => `${type}(1.0)`);
 }
 
 function projectedFragment(text) {
-  return injectStart(demote(text, PROJECTED), projectedInitialisers(text));
+  return demote(text, PROJECTED, projectedValue);
 }
 
 function vertexWithout(names, ...chunks) {
@@ -145,8 +144,8 @@ function uvVertex(text) {
 /**
  * The varying-output trials for {@link measureNearVertexOutputs}. Every cut demotes the varying in both shader stages, so the
  * interpolator can be optimised away; merely deleting its vertex assignment would leave it live. Position, shadow and fog
- * values are reconstructed per fragment. Normal, tangent, UV and projected groups are diagnostic bounds, not equivalent
- * picture candidates.
+ * values are reconstructed per fragment. Normal, tangent, UV, colour and projected groups are diagnostic bounds, not
+ * equivalent picture candidates.
  *
  * @returns {Array<[string, string, { after?: Function, vertex?: Function, compile?: Function }]>}
  */
@@ -175,6 +174,11 @@ export function vertexOutputCuts() {
     ['without the extra UV outputs (pinned coordinates)', 'uvs', { after: uvFragment, vertex: uvVertex }],
     ['with fog depth rebuilt per fragment', 'fog', { after: fogFragment, vertex: vertexWithout(['vFogDepth'], 'fog_pars_vertex') }],
     [
+      'without the vertex-colour output (a white diagnostic colour)',
+      'colour',
+      { after: colourFragment, vertex: vertexWithout(['vColor'], 'color_pars_vertex') },
+    ],
+    [
       'without the projected-surface outputs (pinned local coordinates)',
       'projection',
       { after: projectedFragment, vertex: vertexWithout(PROJECTED) },
@@ -188,7 +192,8 @@ export function vertexOutputCuts() {
 /**
  * Measures the near meshes' varying groups and projected triangle density by turns against their original materials. The
  * unchanged-copy control runs first. `tell` receives one line per mesh and a totals row; the return value holds the FPS rows.
- * Zero changed shader texts and failed compilations are printed so neither can be mistaken for a performance finding.
+ * Zero changed shader texts and failed compilations are printed so neither can be mistaken for a performance finding. Source
+ * arrays retained for the census are released in `finally`, including when a diagnostic fails.
  *
  * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
  * @param {object} options
@@ -202,10 +207,15 @@ export function vertexOutputCuts() {
  * @param {number} [options.rebuiltMs=2000] Compile/settle wait for each variant.
  * @returns {Promise<string[]>} One by-turns line per selected trial.
  */
-export async function measureNearVertexOutputs(
-  sampler,
-  { renderer, scene, camera, worldScale = 1, tell, wait, only = null, rebuiltMs = 2000 },
-) {
+export async function measureNearVertexOutputs(sampler, options) {
+  try {
+    return await measureVertexOutputs(sampler, options);
+  } finally {
+    releaseRetainedArrays();
+  }
+}
+
+async function measureVertexOutputs(sampler, { renderer, scene, camera, worldScale = 1, tell, wait, only = null, rebuiltMs = 2000 }) {
   const near = nearOwnMaterials(scene, camera),
     worn = near.map(mesh => mesh.material),
     size = renderer.getDrawingBufferSize(new THREE.Vector2()),
