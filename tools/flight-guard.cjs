@@ -252,7 +252,8 @@ function omitSunFilter() {
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} options
  * @param {string[]} options.routes Ordered route slugs.
- * @param {Record<string, [number, number]>} options.centres Route midpoint `[x, z]` coordinates.
+ * @param {Record<string, [number, number]>} options.centres Surveyed route midpoints `[x, z]`; a route without one is flown
+ *   over the visitor's arrival.
  * @param {Record<string, string>} [options.cardNames] Optional expected arrival card title per route.
  * @param {string} [options.routePrefix='location/']
  * @param {Function} [options.classifyLayer] Page-side eye draw classifier for frozen pass costs.
@@ -334,7 +335,11 @@ async function runCityFlights(
       }
       await page.waitForTimeout(2500);
       if (withoutPass === 'sun-filter') assert.ok(await page.evaluate(() => window.sunFilterControl > 0), 'No sun shadow shader was found');
-      const route = { debugName: driver.contract, centre: centres[city], halfSpan, speedMs };
+      // a route with no surveyed centre is flown over where the visitor arrives (a city a world adds is guarded without one),
+      // to the whole metre so both builds fly the same route
+      const centre =
+        centres[city] ?? (await page.evaluate(d => [Math.round(window[d].player.x), Math.round(window[d].player.z)], driver.contract));
+      const route = { debugName: driver.contract, centre, halfSpan, speedMs };
       const path = await page.evaluateHandle(createFlightPath, {
         ...route,
         altitude,
