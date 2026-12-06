@@ -39,21 +39,13 @@ const SETTLE_MS = 12000,
   STALL_MS = 8000;
 
 /**
- * Self-measuring page probe for environments where external DevTools or Playwright scripts cannot
- * drive the browser (such as mobile simulators). Reads query parameters (`?probe[=mode]`, `at`, `sceneAt`, `still`, `held`, `then`, `set`),
- * isolates GPU, pass, shader, texture, light, mirror, and draw-call costs in displayed frames per second,
- * and writes every finding to `noteLog`. The modes beside the full probe are `route` (frame gaps on a flown
- * route), `ground` and `light` (the ground's shader), `passes` (the smoothing and the bloom), `count` (frames
- * shown as it is), `burst` (what precedes long frames), `lows` (each of a lower preset's figures tried alone),
- * `stalls` (what the time between frames is made of, and what each frame hands the card), `meshes` (what
- * the uninstanced meshes cost: triangles, draws, or the lit shaders), `families` (the crowds, the skinned figures, the ground
- * and the other instanced and single meshes, each left out by turns), `meshlight` (the near meshes' lighting stages),
- * `meshmaterial` (the near meshes' material, part by part), `vertices` (their vertex outputs and sub-pixel triangle density),
- * `draws` (their actual draw, program and uniform work, with static-merge and repeated-program-refresh trials) and `scene` (a whole scene's frames shown, its slowest window,
- * and its preset and scale changes, without holding either fit; with `held`, at the preset and world scale it opened with
- * throughout, so each window tells what that preset costs at that beat). A positive `turns` query value overrides the
- * default turn-about pair count for a shorter but less settled measurement; `cuts` (comma-separated keys) chooses the
- * `meshmaterial` or `vertices` trials to run (`census` alone skips the vertex trials), and `trials=static,snapshot,cache` chooses `draws` trials (the control always runs).
+ * Self-measuring page probe for browsers external tools cannot drive (such as mobile simulators). Reads `?probe[=mode]`, `at`,
+ * `sceneAt`, `still`, `held`, `then` and `set`, isolates costs in displayed frames per second and writes findings to `noteLog`.
+ * Modes: `route` (flown frame gaps), `ground` / `light`, `passes`, `count`, `burst`, `lows`, `stalls`, `meshes`, `families`
+ * (each family left out by turns), `meshlight`, `meshmaterial`, `vertices` (vertex outputs and sub-pixel density), `draws`,
+ * and `scene` (a whole scene's windows; `held` keeps its opening preset and world scale). A positive `turns` overrides the
+ * turn-about pair count. `cuts` selects `meshmaterial` or `vertices` trials (`census` alone skips vertex trials);
+ * `trials=static,snapshot,cache` selects `draws` trials (the control always runs).
  *
  * @param {object} options
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).
