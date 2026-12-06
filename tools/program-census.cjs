@@ -74,20 +74,48 @@ function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '', pri
       finish = prototype.finish;
     const question = (name, work, ofShader) =>
       function (...args) {
-        const began = performance.now(),
-          result = work.apply(this, args);
-        inQuestions += performance.now() - began;
+        const program = ofShader ? shaders.get(args[0]) : name === 'getError' ? null : args[0],
+          linkEntry = links.get(program),
+          completionPoll = name === 'getProgramParameter' && args[1] === 0x91b1,
+          readyBefore = linkEntry?.readyAt !== undefined,
+          began = performance.now(),
+          result = work.apply(this, args),
+          ended = performance.now(),
+          ms = ended - began;
+        inQuestions += ms;
         questions.push({
-          ms: performance.now() - began,
+          ms,
           at: Math.round(began),
-          answer: name === 'getProgramParameter' ? (args[1] === 0x91b1 ? result : undefined) : undefined,
+          answer: completionPoll ? result : undefined,
           name,
-          program: ofShader ? shaders.get(args[0]) : name === 'getError' ? null : args[0],
+          program,
+          readyBefore,
           step: step(),
           mesh: drawing,
         });
-        const linkEntry = name === 'getProgramParameter' && args[1] === 0x91b1 && result === true && links.get(args[0]);
-        if (linkEntry && linkEntry.readyAt === undefined) linkEntry.readyAt = Math.round(performance.now());
+        if (linkEntry) {
+          linkEntry.queryCount = (linkEntry.queryCount ?? 0) + 1;
+          linkEntry.queryMs = (linkEntry.queryMs ?? 0) + ms;
+          if (!linkEntry.firstQueryName) {
+            linkEntry.firstQueryAt = Math.round(began);
+            linkEntry.firstQueryName = name;
+            linkEntry.firstQueryMs = ms;
+            linkEntry.firstQueryReady = readyBefore;
+          }
+          if (completionPoll) {
+            linkEntry.completionPolls = (linkEntry.completionPolls ?? 0) + 1;
+            if (result === true && linkEntry.readyAt === undefined) linkEntry.readyAt = Math.round(ended);
+          } else {
+            linkEntry.useQueryCount = (linkEntry.useQueryCount ?? 0) + 1;
+            linkEntry.useQueryMs = (linkEntry.useQueryMs ?? 0) + ms;
+            if (!linkEntry.firstUseQueryName) {
+              linkEntry.firstUseQueryAt = Math.round(began);
+              linkEntry.firstUseQueryName = name;
+              linkEntry.firstUseQueryMs = ms;
+              linkEntry.firstUseQueryReady = readyBefore;
+            }
+          }
+        }
         return result;
       };
     prototype.createShader = function (type) {
@@ -389,6 +417,19 @@ function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '', pri
         linkStep: link.step,
         linkedInDraw: link.drawing || '',
         readyAt: link.readyAt,
+        completionPolls: link.completionPolls ?? 0,
+        queryCount: link.queryCount ?? 0,
+        queryMs: +(link.queryMs ?? 0).toFixed(2),
+        useQueryCount: link.useQueryCount ?? 0,
+        useQueryMs: +(link.useQueryMs ?? 0).toFixed(2),
+        firstQueryAt: link.firstQueryAt,
+        firstQueryName: link.firstQueryName,
+        firstQueryMs: +(link.firstQueryMs ?? 0).toFixed(2),
+        firstQueryReady: link.firstQueryReady,
+        firstUseQueryAt: link.firstUseQueryAt,
+        firstUseQueryName: link.firstUseQueryName,
+        firstUseQueryMs: +(link.firstUseQueryMs ?? 0).toFixed(2),
+        firstUseQueryReady: link.firstUseQueryReady,
         drawnAt: link.drawn,
         drawnIn: link.drawnIn,
         firstDrawMs: link.firstDrawMs,
@@ -412,6 +453,7 @@ function observePrograms({ eager = 0, debugName = 'APP', storagePrefix = '', pri
         answer: q.answer,
         name: q.name,
         order: q.program ? order.get(q.program) : null,
+        readyBefore: q.readyBefore,
         step: q.step,
         mesh: q.mesh,
       })),
