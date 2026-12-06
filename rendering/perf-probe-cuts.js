@@ -7,7 +7,7 @@ const keep = text => text;
 
 /**
  * One copy of each mesh's material with its fragment shader cut, for measuring by turns what the cut part costs. A copy keeps
- * its original's defines (`clone` drops them) and runs its original's `onBeforeCompile`: `before` cuts the stock text the
+ * its original's defines (`clone` drops them) and live `userData` (`clone` JSON-copies it, breaking uniform wrappers), and runs its original's `onBeforeCompile`: `before` cuts the stock text the
  * original then patches (a stock part cut there never takes the original's own additions to it), `after` the text the
  * original leaves, and `vertex` the vertex shader the original leaves. Its program is keyed apart from the original's and from every other cut's. Meshes that share a material
  * share its copy.
@@ -19,21 +19,24 @@ const keep = text => text;
  * @param {(text: string) => string} [cut.after] Applied to the fragment shader after it.
  * @param {(text: string) => string} [cut.vertex] Applied to the vertex shader after it.
  * @param {(copy: import('three').Material) => void} [cut.change] Applied to each copy once made (its defines, its precision).
+ * @param {(shader: object, copy: import('three').Material) => void} [cut.compile] Applied to the complete shader after every text cut, for added uniforms.
  * @returns {import('three').Material[]} The copy for each mesh, in the meshes' order.
  */
-export function shaderCutVariants(meshes, key, { before = keep, after = keep, vertex = keep, change = () => {} } = {}) {
+export function shaderCutVariants(meshes, key, { before = keep, after = keep, vertex = keep, change = () => {}, compile = () => {} } = {}) {
   const made = new Map();
   return meshes.map(mesh => {
     const own = mesh.material;
     if (!made.has(own)) {
       const copy = own.clone();
       copy.defines = { ...own.defines };
+      copy.userData = own.userData;
       change(copy);
       copy.onBeforeCompile = (shader, renderer) => {
         shader.fragmentShader = before(shader.fragmentShader);
         own.onBeforeCompile(shader, renderer);
         shader.fragmentShader = after(shader.fragmentShader);
         shader.vertexShader = vertex(shader.vertexShader);
+        compile(shader, copy);
       };
       copy.customProgramCacheKey = () => `${own.customProgramCacheKey()}:${key}`;
       made.set(own, copy);

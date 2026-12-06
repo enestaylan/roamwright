@@ -295,7 +295,18 @@ export async function measureMeshFamilies(sampler, scene, onlyGroup = null) {
 }
 
 /**
- * The near uninstanced meshes (bounds within 120 m of the camera) but the ground, of one material each. Existing
+ * Every near uninstanced mesh (bounds within 120 m of the camera) but the ground, including multi-material and live-uniform meshes.
+ *
+ * @param {THREE.Scene} scene
+ * @param {THREE.Camera} camera
+ * @returns {THREE.Mesh[]}
+ */
+export function nearUninstancedMeshes(scene, camera) {
+  return visibleParts(scene).meshes.single.filter(mesh => mesh.name !== 'ground' && comesNear(mesh, camera, NEAR_METRES));
+}
+
+/**
+ * The near uninstanced meshes (bounds within 120 m of the camera) but the ground, restricted to one material each. Existing
  * piece batches and their material views are included: they are single submissions even though their pieces are batched.
  *
  * @param {THREE.Scene} scene
@@ -303,9 +314,7 @@ export async function measureMeshFamilies(sampler, scene, onlyGroup = null) {
  * @returns {THREE.Mesh[]}
  */
 export function nearSingleMeshes(scene, camera) {
-  return visibleParts(scene).meshes.single.filter(
-    mesh => mesh.name !== 'ground' && comesNear(mesh, camera, NEAR_METRES) && mesh.material?.isMaterial,
-  );
+  return nearUninstancedMeshes(scene, camera).filter(mesh => mesh.material?.isMaterial);
 }
 
 /**
