@@ -229,6 +229,35 @@ test('the census installs in a page with no loading bar yet and follows a link t
   assert.deepEqual(page.window.programTwins([], 4), []);
 });
 
+test('the census names each program’s link completion and first-use queries', () => {
+  const page = stubPage(),
+    { gl } = page,
+    program = 'gl-program-1';
+  gl.linkProgram(program);
+  gl.getUniformLocation(program, 'uBeforeReady');
+  gl.getProgramParameter(program, 0x91b1);
+  gl.getActiveUniform(program, 0);
+  gl.getAttribLocation(program, 'position');
+  page.game();
+  const census = page.window.programCensus(),
+    entry = census.programs[0];
+  assert.ok(entry.readyAt > 0);
+  assert.equal(entry.completionPolls, 1);
+  assert.equal(entry.queryCount, 4);
+  assert.equal(entry.useQueryCount, 3);
+  assert.equal(entry.firstQueryName, 'getUniformLocation');
+  assert.equal(entry.firstQueryReady, false);
+  assert.equal(entry.firstUseQueryName, 'getUniformLocation');
+  assert.equal(entry.firstUseQueryReady, false);
+  assert.deepEqual(
+    census.questions.map(question => question.readyBefore),
+    [false, false, true, true],
+  );
+  assert.ok(entry.queryMs >= entry.useQueryMs);
+  assert.ok(entry.firstQueryMs >= 0);
+  assert.ok(entry.firstUseQueryAt >= entry.firstQueryAt);
+});
+
 test('a batched fence prices its group without pretending to price each program', () => {
   const page = stubPage({ pricePrograms: true }),
     { gl } = page;
