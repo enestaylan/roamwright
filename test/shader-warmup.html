@@ -56,6 +56,16 @@
     const removed = warm.compiled(new THREE.Mesh(geometry, abandoned), camera, scene);
     abandoned.dispose();
     await removed;
+    {
+      // ANGLE on Metal reports a program deleted while it still links as one deferred INVALID_VALUE (glGetProgramiv) a few
+      // calls later; wait for the GPU and accept that one error here, so any other error still fails the checks below.
+      const gl = renderer.getContext();
+      gl.finish();
+      await new Promise(resolve => setTimeout(resolve, 50));
+      gl.finish();
+      const error = gl.getError();
+      if (error && error !== gl.INVALID_VALUE) throw Error('disposing a linking program raised GL error ' + error);
+    }
     const emptyOnly = new THREE.MeshStandardMaterial();
     await warm.compiled(new THREE.Mesh(new THREE.BufferGeometry(), emptyOnly), camera, scene);
     if (renderer.properties.get(emptyOnly).programs?.size) throw Error('empty placeholder geometry compiled a program');
