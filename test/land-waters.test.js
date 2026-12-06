@@ -103,7 +103,16 @@ test('a river shallows at its ford, and runs on into the sea past its mouth', ()
   assert.ok(deep(700) > 1.5, `the channel upstream of it is not (${deep(700)})`);
   assert.ok(channel.line.at(-1)[0] > 2000 + LAND_WATERS_SHAPE.pastMouth - 45, 'its line is drawn on past its mouth');
   assert.ok(acrossRiver(made, 2100, -1).lowest < -1.2, "its channel is cut into the sea's floor, so no beach stands across it");
-  assert.ok(acrossRiver(made, 1600, 40).lowest > 0.39, 'short of its mouth its floor stays over the sea');
+  // short of its mouth (before it opens to the sea) its floor stays over the sea, yet never so high that its water runs dry over
+  // it as its level comes down
+  const short = acrossRiver(made, 2000 - LAND_WATERS_SHAPE.mouth[1] - 40, 40);
+  made.carve(2000 - LAND_WATERS_SHAPE.mouth[1] - 40, short.at, 40);
+  const { fordDepth } = LAND_WATERS_SHAPE;
+  assert.ok(
+    short.lowest > Math.min(0.39, site.water - fordDepth - 0.01),
+    `short of its mouth its floor stays over the sea (${short.lowest})`,
+  );
+  assert.ok(site.water - short.lowest > fordDepth - 0.01, `with water over it (${site.water} over ${short.lowest})`);
   assert.ok(made.channels[1].line.at(-1)[1] < 835, 'a river into a lake ends there');
   // out at the far end of the cut, farther from the mouth than it opens by distance, the sea's floor is left as it lies: no
   // bank of the river is raised out of the sea as a bar
