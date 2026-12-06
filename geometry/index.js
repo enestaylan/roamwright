@@ -200,6 +200,7 @@ export { SHIP_PRESETS } from './ship-presets.js';
 
 // ── Figures, animals & fliers ────────────────────────────────────────────
 export { createFigureBuilder } from './figure-body.js';
+export { addFaceMask } from './figure-mask.js';
 export { boneHelm } from './figure-headwear.js';
 export { catBodies, catRig } from './animal-cat-body.js';
 export { FLY_LOOK, flyShape } from './flier-shapes.js';

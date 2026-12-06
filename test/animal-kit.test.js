@@ -133,6 +133,18 @@ test('every canine breed makes two skins and a figure that walks over the ground
   assert.ok(dog.rig.bones.every(b => b.position.toArray().every(Number.isFinite)));
 });
 
+test('a canine can keep one eye socket closed, including when its other eye glows', () => {
+  const [wholeFar, wholeNear] = canineBodies({ breed: 'wolf' }),
+    [, blindNear] = canineBodies({ breed: 'wolf', blind: 1 });
+  assertSkin(wholeFar, 30, 'the unchanged far skin');
+  assert.ok(blindNear.position.length < wholeNear.position.length, 'the lost eye is not drawn');
+  assert.ok(blindNear.position.every(Number.isFinite));
+  const dog = buildCanine({ breed: 'wolf', glow: 0xffb040, blind: 1 }, null);
+  let eyes = 0;
+  dog.group.traverse(o => (eyes += o.isMesh && !o.isSkinnedMesh ? 1 : 0));
+  assert.equal(eyes, 1, 'only the sighted eye glows');
+});
+
 test('herds, farm beasts and a column are cast as arrays with nothing passed', () => {
   const random = Math.random;
   Math.random = mulberry32(5);

@@ -248,6 +248,8 @@ function buildBody(kit, L, seed, lod) {
  *   locks of hair. Default createHash(0).
  * @param {Object<string, object>} [kit.heads] - The kinds of head by name, head-presets.js's and the world's peoples': a look's
  *   `people` picks `heads[people + 'Woman']` for a woman where there is one, else `heads[people]`. Default HEAD_PRESETS.
+ * @param {Object<string, import('./figure-mask.js').FaceMaskLook>} [kit.masks] - Fitted masks by name for a look's `mask`;
+ *   a look may instead carry one of these rows directly. No masks by default.
  * @param {Object<string, {colour: number[], at: function(number, number, number): number}>} [kit.paints] - What is drawn on a
  *   face, by a look's `tattoo`: its colour and how strongly at a point of the face (millimetres from the head's middle: across,
  *   up, forward). Default none.

@@ -86,6 +86,7 @@ export { createShipMeshes } from './ship-meshes.js';
 
 // ── Figures, animals & fliers ────────────────────────────────────────────
 export { FIGURE_HEIGHT, RIDER, createFigureAssembler } from './figure-skeleton.js';
+export { createJointedFigure } from './jointed-figure.js';
 export { createShields } from './figure-shield.js';
 export { createCastStage, createStandIn, uploadCastMeshes, warmFigureShaders } from './cast-stage.js';
 export { createNameplateGroups } from './nameplate-groups.js';

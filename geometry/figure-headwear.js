@@ -12,6 +12,7 @@ import { faceAt } from './figure-face-grids.js';
 import { SEAM } from './head-shape.js';
 import { SKULL } from './head-presets.js';
 import { capFn, loft, sculptMesh } from './figure-sculpt.js';
+import { addFaceMask } from './figure-mask.js';
 
 const U = plainUnitShapes();
 
@@ -238,6 +239,8 @@ function dressHead(fig, head) {
       hd.add(U.cyl6, C(0xb8a888), TRS(s * 0.05, HY + 0.1, 0, 0.022, 0.2, 0.022, 0, 0, -s * 0.5));
       hd.add(U.cyl6, C(0xb8a888), TRS(s * 0.12, HY + 0.22, 0, 0.018, 0.11, 0.018, 0, 0, s * 0.4));
     }
+  const mask = typeof L.mask === 'string' ? fig.kit.masks?.[L.mask] : L.mask;
+  if (mask) addFaceMask(fig, head, mask);
   return cut;
 }
 
