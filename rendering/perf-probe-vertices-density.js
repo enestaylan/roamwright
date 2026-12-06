@@ -9,6 +9,40 @@ function scratchFor(scratch, corners) {
   return own;
 }
 
+function readableAttribute(attribute, renderer, itemSize) {
+  if (!attribute) return null;
+  if (attribute.isGLBufferAttribute) {
+    if (!renderer) throw new TypeError('A GPU-only attribute needs the renderer for the opt-in density readback');
+    const gl = renderer.getContext(),
+      types = {
+        [gl.BYTE]: Int8Array,
+        [gl.UNSIGNED_BYTE]: Uint8Array,
+        [gl.SHORT]: Int16Array,
+        [gl.UNSIGNED_SHORT]: Uint16Array,
+        [gl.INT]: Int32Array,
+        [gl.UNSIGNED_INT]: Uint32Array,
+        [gl.FLOAT]: Float32Array,
+      },
+      ArrayType = types[attribute.type];
+    if (!ArrayType) throw new TypeError(`Unsupported GPU attribute type ${attribute.type}`);
+    const array = new ArrayType(attribute.count * attribute.itemSize),
+      previous = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+    try {
+      gl.bindBuffer(gl.ARRAY_BUFFER, attribute.buffer);
+      gl.getBufferSubData(gl.ARRAY_BUFFER, 0, array);
+    } finally {
+      gl.bindBuffer(gl.ARRAY_BUFFER, previous);
+    }
+    return new THREE.BufferAttribute(array, attribute.itemSize, attribute.normalized);
+  }
+  if (typeof attribute.getX === 'function') {
+    if (attribute.array === null) throw new TypeError('The density census needs source arrays retained before their first upload');
+    return attribute;
+  }
+  if (Array.isArray(attribute) || ArrayBuffer.isView(attribute)) return new THREE.BufferAttribute(attribute, itemSize);
+  throw new TypeError('The density census cannot read this geometry attribute');
+}
+
 /**
  * Projects one uninstanced mesh into a camera and counts its on-screen triangles smaller than one pixel. Triangle size is
  * absolute projected area in drawing-buffer pixels; a triangle crossing the near plane is counted as `clipped`, not assigned
@@ -19,16 +53,17 @@ function scratchFor(scratch, corners) {
  * @param {number} width Drawing-buffer width in pixels.
  * @param {number} height Drawing-buffer height in pixels.
  * @param {{ matrix: THREE.Matrix4, points: Float64Array }} [scratch] Reusable projection storage, retained only by the caller.
+ * @param {THREE.WebGLRenderer} [renderer] Used only to read GPU-only attributes once for this opt-in census.
  * @returns {{ triangles: number, onScreen: number, subpixel: number, clipped: number, width: number, height: number }}
  */
-export function projectTriangleDensity(mesh, camera, width, height, scratch = null) {
+export function projectTriangleDensity(mesh, camera, width, height, scratch = null, renderer = null) {
   const geometry = mesh.geometry,
-    position = geometry.getAttribute('position'),
+    position = readableAttribute(geometry.getAttribute('position'), renderer, 3),
     corners = position?.count ?? 0,
     own = scratchFor(scratch, corners),
     points = own.points,
     matrix = own.matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(mesh.matrixWorld).elements,
-    index = geometry.index,
+    index = readableAttribute(geometry.index, renderer, 1),
     range = geometry.drawRange,
     start = Math.max(0, range.start),
     end = Math.min(start + range.count, index ? index.count : corners);
@@ -111,14 +146,21 @@ export function projectTriangleDensity(mesh, camera, width, height, scratch = nu
  * @param {object} [options]
  * @param {(mesh: THREE.Mesh, row: ReturnType<typeof projectTriangleDensity>) => void} [options.tell] Row callback.
  * @param {(ms: number) => Promise<void>} [options.wait] Yield helper.
+ * @param {THREE.WebGLRenderer} [options.renderer] Renderer for one-time GPU-only attribute readback.
  * @returns {Promise<{ rows: ReturnType<typeof projectTriangleDensity>[], totals: ReturnType<typeof projectTriangleDensity> }>}
  */
-export async function measureTriangleDensity(meshes, camera, width, height, { tell = () => {}, wait = async () => {} } = {}) {
+export async function measureTriangleDensity(
+  meshes,
+  camera,
+  width,
+  height,
+  { tell = () => {}, wait = async () => {}, renderer = null } = {},
+) {
   const scratch = { matrix: new THREE.Matrix4(), points: new Float64Array(0) },
     rows = [],
     totals = { triangles: 0, onScreen: 0, subpixel: 0, clipped: 0, width: 0, height: 0 };
   for (const mesh of meshes) {
-    const row = projectTriangleDensity(mesh, camera, width, height, scratch);
+    const row = projectTriangleDensity(mesh, camera, width, height, scratch, renderer);
     rows.push(row);
     totals.triangles += row.triangles;
     totals.onScreen += row.onScreen;

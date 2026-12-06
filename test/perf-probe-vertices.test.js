@@ -129,6 +129,34 @@ test('the density census counts projected area, near-clipped triangles and off-s
   assert.equal(off.width * off.height, 0);
 });
 
+test('GPU-only positions are read back once with the previous array-buffer binding restored', () => {
+  const buffer = {},
+    previous = {},
+    gl = {
+      BYTE: 1,
+      UNSIGNED_BYTE: 2,
+      SHORT: 3,
+      UNSIGNED_SHORT: 4,
+      INT: 5,
+      UNSIGNED_INT: 6,
+      FLOAT: 7,
+      ARRAY_BUFFER: 8,
+      ARRAY_BUFFER_BINDING: 9,
+      getParameter: () => previous,
+      bindBuffer: (_target, value) => (bound = value),
+      getBufferSubData: (_target, _offset, array) => array.set([-1, -1, -5, 1, -1, -5, 0, 1, -5]),
+    };
+  let bound = previous;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.GLBufferAttribute(buffer, gl.FLOAT, 3, 4, 3));
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()),
+    camera = new THREE.PerspectiveCamera(90, 1, 1, 100);
+  camera.updateMatrixWorld();
+  const row = projectTriangleDensity(mesh, camera, 100, 100, null, { getContext: () => gl });
+  assert.equal(row.onScreen, 1);
+  assert.equal(bound, previous);
+});
+
 test('the asynchronous density census totals rows and yields between meshes', async () => {
   const camera = new THREE.PerspectiveCamera(90, 1, 1, 100);
   camera.updateMatrixWorld();
