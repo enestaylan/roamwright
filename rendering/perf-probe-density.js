@@ -14,7 +14,7 @@ function layerRoot(mesh) {
   return mesh.isPieceBatch ? mesh : mesh.parent?.isPieceBatch ? mesh.parent : mesh;
 }
 
-function makeCandidate(mesh, geometry, scene, camera, shadowCameras, before, after, kind, ordinal) {
+function makeCandidate(mesh, geometry, scene, camera, shadowCameras, after, kind, ordinal) {
   const proxy = new THREE.Mesh(geometry, mesh.material),
     root = layerRoot(mesh),
     layerObjects = [];
@@ -30,12 +30,9 @@ function makeCandidate(mesh, geometry, scene, camera, shadowCameras, before, aft
   proxy.updateMatrixWorld(true);
   root.traverse(object => object.isMesh && layerObjects.push(object));
   return {
-    mesh,
     proxy,
-    layerObjects,
     originalLayers: layerObjects.map(object => [object, object.layers.mask]),
     shadowCameras,
-    before,
     after: projectTriangleDensity(proxy, camera, after.width, after.height),
     kind,
     label: meshCensusName(mesh, ordinal),
@@ -147,7 +144,7 @@ async function measureDensity(sampler, { renderer, scene, camera, getFrame, worl
             tell(`${meshCensusName(mesh, ordinal)} ${kind}: ${made.sourceTriangles} -> ${made.triangles} triangles, nothing removed`);
             continue;
           }
-          const candidate = makeCandidate(mesh, made.geometry, scene, camera, shadowCameras, row, { width, height }, kind, ordinal);
+          const candidate = makeCandidate(mesh, made.geometry, scene, camera, shadowCameras, { width, height }, kind, ordinal);
           candidates.push(candidate);
           tell(
             `${candidate.label} ${kind}: ${made.sourceTriangles} -> ${made.triangles} triangles; ` +
@@ -204,7 +201,6 @@ async function measureDensity(sampler, { renderer, scene, camera, getFrame, worl
       );
     }
   } finally {
-    showCandidate(null, false, camera, restoredShadowLayers);
     for (const candidate of candidates) showCandidate(candidate, false, camera, restoredShadowLayers);
     for (const candidate of candidates) {
       candidate.proxy.removeFromParent();

@@ -48,8 +48,8 @@ function samePosition(first, second) {
  * positions move to cell centres. Degenerate triangles are dropped without reordering the survivors.
  *
  * This is deterministic spatial simplification, not a quadric optimiser. It is useful for measuring whether geometry below a
- * screen-error budget costs a frame before investing in a production LOD. Inputs remain owned by the caller; every output
- * array is new. The result is always indexed.
+ * screen-error budget costs a frame before investing in a production LOD. Inputs remain owned by the caller; every non-empty
+ * output array is new. The result is always indexed.
  *
  * @param {Record<string, ArrayBufferView>} parts Tightly packed vertex attributes and an optional `index`, with three position
  *   values per vertex. Attribute arrays must all have one record per vertex.
