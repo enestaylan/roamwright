@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { measureNearLightParts, meshWeight, visibleParts } from '../rendering/perf-probe-meshes.js';
+import {
+  measureMeshFamilies,
+  measureNearLightParts,
+  meshFamilies,
+  meshGroupName,
+  meshWeight,
+  visibleParts,
+} from '../rendering/perf-probe-meshes.js';
 
 function geometry(corners, { indexed = false, copies = 1, drawn } = {}) {
   const shape = new THREE.BufferGeometry();
@@ -47,6 +54,101 @@ test('the visible meshes of a scene are told apart by how they are drawn, and it
   assert.deepEqual(drawn, [group]);
   assert.deepEqual(meshes.single, [single]);
   assert.deepEqual(meshes.instanced, [instanced]);
+});
+
+function familyScene() {
+  const scene = new THREE.Scene(),
+    material = new THREE.MeshBasicMaterial(),
+    crowd = new THREE.InstancedMesh(geometry(3), material, 4),
+    figure = new THREE.SkinnedMesh(geometry(3), material),
+    ground = new THREE.Mesh(geometry(3), material),
+    house = new THREE.Mesh(geometry(3), material),
+    trees = new THREE.InstancedMesh(geometry(3), material, 3),
+    hidden = new THREE.Mesh(geometry(3), material);
+  crowd.name = 'Crowd walker near';
+  ground.name = 'ground';
+  crowd.castShadow = figure.castShadow = true;
+  hidden.visible = false;
+  scene.add(crowd, figure, ground, house, trees, hidden);
+  return { scene, crowd, figure, ground, house, trees };
+}
+
+test('the visible meshes of a scene are sorted into crowds, skinned figures, the ground and the rest by how they are drawn', () => {
+  const { scene, crowd, figure, ground, house, trees } = familyScene();
+  assert.deepEqual(meshFamilies(scene), {
+    crowds: [crowd],
+    figures: [figure],
+    ground: [ground],
+    'other instanced': [trees],
+    'other single': [house],
+  });
+});
+
+test('each family is left out by turns and given back as it was, and the crowds and figures measured without their shadows', async () => {
+  const { scene, crowd, figure } = familyScene(),
+    seen = [],
+    sampler = {
+      async byTurns(change, back) {
+        change();
+        seen.push([crowd.visible, figure.visible, crowd.castShadow, figure.castShadow].join());
+        back();
+        return '60 against 55';
+      },
+    };
+  const told = await measureMeshFamilies(sampler, scene);
+  assert.equal(told.length, 9);
+  assert.match(told[5], /^without the other instanced MeshBasicMaterial \(1 meshes, 3 triangles\)/);
+  assert.match(told[0], /^without the crowds \(1 meshes\) 60 against 55$/);
+  assert.match(told[8], /^the 1 figures meshes casting no shadow/);
+  assert.deepEqual(seen, [
+    'false,true,true,true',
+    'true,false,true,true',
+    'true,true,true,true',
+    'true,true,true,true',
+    'true,true,true,true',
+    'true,true,true,true',
+    'true,true,true,true',
+    'true,true,false,true',
+    'true,true,true,false',
+  ]);
+  assert.equal(crowd.visible && figure.visible && crowd.castShadow && figure.castShadow, true);
+});
+
+test('one named other-mesh group can be measured without the broad trials, and a miss says so', async () => {
+  const { scene } = familyScene();
+  let calls = 0;
+  const sampler = {
+    async byTurns(change, back) {
+      calls++;
+      change();
+      back();
+      return '60 against 55';
+    },
+  };
+  const told = await measureMeshFamilies(sampler, scene, 'MeshBasicMaterial');
+  assert.equal(told.length, 2);
+  assert.match(told[0], /^without the other instanced MeshBasicMaterial/);
+  assert.match(told[1], /^without the other single MeshBasicMaterial/);
+  assert.equal(calls, 2);
+  assert.deepEqual(await measureMeshFamilies(sampler, scene, 'not here'), ['no visible group named not here among the other meshes']);
+  assert.equal(calls, 2);
+});
+
+test('a group of meshes goes by its own name, its parent name, or else its program name', () => {
+  const material = new THREE.MeshStandardMaterial(),
+    parent = new THREE.Group(),
+    named = new THREE.Mesh(geometry(3), material),
+    child = new THREE.Mesh(geometry(3), material),
+    bare = new THREE.Mesh(geometry(3), material);
+  named.name = 'cattle';
+  parent.name = 'wagons';
+  parent.add(child);
+  material.customProgramCacheKey = () => 'surf:leaf:false:true';
+  assert.equal(meshGroupName(named), 'cattle');
+  assert.equal(meshGroupName(child), 'wagons');
+  assert.equal(meshGroupName(bare), 'surf:leaf');
+  material.customProgramCacheKey = () => 'strata:\nfloat layer;';
+  assert.equal(meshGroupName(bare), 'strata:');
 });
 
 test('the near-light probe leaves multi-material meshes to their own groups', async () => {

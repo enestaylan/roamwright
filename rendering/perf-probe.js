@@ -4,9 +4,9 @@ import {
   DEFAULT_LOW_GROUPS,
   DEFAULT_PROBE_LEGS,
   createFrameSampler,
+  measureScenePlayback,
   parseLowTrials,
   parseStandAt,
-  summarizeRouteLeg,
 } from '../runtime/perf-probe.js';
 import {
   measureAnisotropicReads,
@@ -18,8 +18,15 @@ import {
   measureScriptShares,
   measureWithMoreCalls,
 } from './perf-probe-passes.js';
-import { measureMeshKinds, measureNearLightParts, measureNearMaterialParts, visibleParts } from './perf-probe-meshes.js';
+import {
+  measureMeshFamilies,
+  measureMeshKinds,
+  measureNearLightParts,
+  measureNearMaterialParts,
+  visibleParts,
+} from './perf-probe-meshes.js';
 import { measureVisibleStalls } from './frame-stalls.js';
+import { flyProbeRoute } from './probe-route.js';
 
 const SETTLE_MS = 12000,
   LOOP_MS = 3000,
@@ -27,77 +34,23 @@ const SETTLE_MS = 12000,
   TURNS = 4,
   FIT_SECONDS = 8,
   RECOMPILED_MS = 35000,
-  LEG_MS = 12000,
   STALL_MS = 8000;
 
 /**
- * Flies a four-leg route around the current camera position without holding quality or frame pacing,
- * recording inter-frame intervals and reporting hitch counts (>25 ms, >50 ms, >100 ms) per leg.
- *
- * @param {object} options
- * @param {THREE.Camera} options.camera Active view camera.
- * @param {(flying: boolean) => void} options.setFly Enables flight mode.
- * @param {(x: number, z: number, yaw: number) => void} options.placePlayer Places the player horizontally.
- * @param {{ y: number, pitch: number }} options.player Mutable player pose.
- * @param {(x: number, z: number) => number} options.ground Ground height sampler in metres.
- * @param {Array<[string, number, number, number, number]>} [options.legs=DEFAULT_PROBE_LEGS] Route leg definitions.
- * @param {number} [options.legMs=12000] Duration of each leg in milliseconds.
- * @param {(ms: number) => Promise<void>} [options.wait] Async sleep helper.
- * @param {() => Promise<number>} [options.nextFrame] Resolves on the next animation frame with timestamp in ms.
- * @returns {Promise<string[]>}
- */
-export async function flyProbeRoute({
-  camera,
-  setFly,
-  placePlayer,
-  player,
-  ground,
-  legs = DEFAULT_PROBE_LEGS,
-  legMs = LEG_MS,
-  wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
-  nextFrame = () => new Promise(requestAnimationFrame),
-}) {
-  const x = camera.position.x,
-    z = camera.position.z,
-    told = [];
-  setFly(true);
-  for (const [name, up, speed, direction, pitch] of legs) {
-    const half = (speed * legMs) / 2,
-      move = along => {
-        const at = x + direction * along;
-        placePlayer(at, z, (-direction * Math.PI) / 2);
-        player.y = ground(at, z) + up;
-        player.pitch = pitch;
-      };
-    move(-half);
-    await wait(1500); // let the leg's starting view settle before counting gaps
-    const gaps = [],
-      start = await nextFrame();
-    let time = start,
-      last = start;
-    while (time - start < legMs) {
-      move(-half + (time - start) * speed);
-      time = await nextFrame();
-      gaps.push(time - last);
-      last = time;
-    }
-    told.push(summarizeRouteLeg(name, gaps, time - start));
-  }
-  return told;
-}
-
-/**
  * Self-measuring page probe for environments where external DevTools or Playwright scripts cannot
- * drive the browser (such as mobile simulators). Reads query parameters (`?probe[=mode]`, `at`, `then`, `set`),
+ * drive the browser (such as mobile simulators). Reads query parameters (`?probe[=mode]`, `at`, `sceneAt`, `still`, `held`, `then`, `set`),
  * isolates GPU, pass, shader, texture, light, mirror, and draw-call costs in displayed frames per second,
  * and writes every finding to `noteLog`. The modes beside the full probe are `route` (frame gaps on a flown
  * route), `ground` and `light` (the ground's shader), `passes` (the smoothing and the bloom), `count` (frames
  * shown as it is), `burst` (what precedes long frames), `lows` (each of a lower preset's figures tried alone),
  * `stalls` (what the time between frames is made of, and what each frame hands the card), `meshes` (what
- * the uninstanced meshes cost: triangles, draws, or the lit shaders), `meshlight` (the near meshes' lighting stages) and
- * `meshmaterial` (the near meshes' material, part by part).
- * A positive `turns` query value overrides the default turn-about pair count for a shorter but less settled measurement;
- * `cuts` (comma-separated keys) chooses the `meshmaterial` trials to run.
+ * the uninstanced meshes cost: triangles, draws, or the lit shaders), `families` (the crowds, the skinned figures, the ground
+ * and the other instanced and single meshes, each left out by turns), `meshlight` (the near meshes' lighting stages),
+ * `meshmaterial` (the near meshes' material, part by part) and `scene` (a whole scene's frames shown, its slowest window,
+ * and its preset and scale changes, without holding either fit; with `held`, at the preset and world scale it opened with
+ * throughout, so each window tells what that preset costs at that beat). A positive `turns` query value overrides the
+ * default turn-about pair count for a shorter but less settled measurement; `cuts` (comma-separated keys) chooses the
+ * `meshmaterial` trials to run.
  *
  * @param {object} options
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).
@@ -122,6 +75,9 @@ export async function flyProbeRoute({
  * @param {(kind: string, text: string) => void} options.noteLog Diagnostic log writer.
  * @param {() => HTMLElement | null} [options.hudElement] Returns the HUD root element toggled during the full probe.
  * @param {() => { player: { y: number, pitch: number }, space: { ground: (x: number, z: number) => number }, setFly: (on: boolean) => void, placePlayer: (x: number, z: number, yaw: number) => void }} options.getWorld Returns live player/space placement helpers.
+ * @param {() => { id: string, seconds: number, active: boolean } | null} [options.getScene] Reads the live scene for `?probe=scene` and `sceneAt=<seconds>`.
+ * @param {(seconds: number) => Promise<void>} [options.seekScene] Fast-steps the scene to a requested second while yielding to the page.
+ * @param {(held: boolean) => void} [options.holdScene] Holds the scene at its beat, or lets it play on, for `sceneAt` with `still`.
  * @param {(observe: Function) => Function} [options.observeReplies] Subscribe to pool replies during the burst probe.
  * @param {(frames?: number) => Promise<{ ms: number, cpu: number, update: number, draw: number, calls: number, tris: number, px: string }>} options.bench Back-to-back GPU-fenced frame benchmark.
  * @param {Array<[string, string, string]>} [options.groundDefineCuts=[]] Optional `[defineName, cacheKey, label]` tuples for ground shader breakdown.
@@ -162,6 +118,13 @@ export async function runSelfProbe({
   noteLog,
   hudElement = () => null,
   getWorld,
+  getScene = () => null,
+  seekScene = async () => {
+    throw new Error('sceneAt was requested without a scene seeker');
+  },
+  holdScene = () => {
+    throw new Error('still was requested without a scene holder');
+  },
   observeReplies,
   bench,
   groundDefineCuts = [],
@@ -186,11 +149,46 @@ export async function runSelfProbe({
     loopMs,
     turns: requestedTurns > 0 ? requestedTurns : turns,
   });
-  const { shown, shownWithout, byTurns } = sampler;
+  const { shown, shownWithout, byTurns } = sampler,
+    mode = query.get('probe');
 
-  while (state.mode !== 'play') await wait(250);
+  if (mode === 'scene') {
+    // `held`: the preset and the world's scale are kept where the page opened, so each window shows what that preset costs at
+    // that beat, not what the fit made of it
+    const held = query.get('held') !== null;
+    if (held) {
+      holdQuality(true);
+      holdPace(true);
+    }
+    try {
+      await measureScenePlayback({
+        getFrame: () => state.frame,
+        getScene,
+        getQuality: () => state.quality,
+        getWorldScale: () => post.scale,
+        noteLog,
+        wait,
+        clock,
+      });
+    } finally {
+      if (held) {
+        holdQuality(false);
+        holdPace(false);
+      }
+    }
+    return;
+  }
 
-  if (query.get('probe') === 'route') {
+  const sceneAtText = query.get('sceneAt'),
+    sceneAt = sceneAtText === null ? null : Number(sceneAtText);
+  if (sceneAt !== null && (!Number.isFinite(sceneAt) || sceneAt < 0)) throw new Error(`Invalid sceneAt: ${sceneAtText}`);
+  if (sceneAt === null) {
+    while (state.mode !== 'play') await wait(250);
+  } else {
+    while (!getScene()?.active) await wait(100);
+  }
+
+  if (mode === 'route') {
     await wait(settleMs);
     const world = getWorld();
     const legs = await flyProbeRoute({
@@ -207,13 +205,18 @@ export async function runSelfProbe({
     return;
   }
 
-  const mode = query.get('probe');
   if (mode === 'burst') {
     createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') });
   }
 
   holdQuality(true);
   holdPace(true);
+  // `still`: the scene is held at `sceneAt` itself, so every turn sees the same beat; otherwise it plays on through the settling
+  const still = sceneAt !== null && query.get('still') !== null;
+  if (still) {
+    await seekScene(sceneAt);
+    holdScene(true);
+  } else if (sceneAt !== null) await seekScene(Math.max(0, sceneAt - settleMs / 1000));
   const stand = parseStandAt(query.get('at'));
   if (stand) {
     const world = getWorld();
@@ -296,6 +299,9 @@ export async function runSelfProbe({
       rebuiltMs,
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
+  } else if (mode === 'families') {
+    for (const part of await measureMeshFamilies(sampler, scene, query.get('group')))
+      noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'count' || mode === 'burst') {
     const counts = async () => [await shown(), await shown(), await shown()].join(' ');
     noteLog(
@@ -337,6 +343,7 @@ export async function runSelfProbe({
   }
 
   if (mode) {
+    if (still) holdScene(false);
     holdQuality(false);
     holdPace(false);
     return;
@@ -439,6 +446,7 @@ export async function runSelfProbe({
     upscaled = `the world, drawn at ${ownScale} of each side: ${worlds.join('; ') || 'at no other size under this preset'}`;
   const mirrored = await measureMirror(sampler, { quality, mirror });
   const passes = await measurePostPasses(sampler, { post, setPost, resize, frames, wait, rebuiltMs });
+  if (still) holdScene(false);
   holdQuality(false);
   holdPace(false);
   const told = [

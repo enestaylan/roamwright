@@ -166,8 +166,17 @@ export { createFrameBurst } from './frame-burst.js';
 export { emptyTotals, formatFrameAverage, frameAverage, totalsSince } from './frame-totals.js';
 export { createFrameStalls, hidePageRound, measureFrameStalls, measureVisibleStalls } from './frame-stalls.js';
 export { materialPartCuts, shaderCutVariants } from './perf-probe-cuts.js';
-export { measureMeshKinds, measureNearMaterialParts, meshWeight, visibleParts } from './perf-probe-meshes.js';
-export { flyProbeRoute, runSelfProbe } from './perf-probe.js';
+export {
+  measureMeshFamilies,
+  measureMeshKinds,
+  measureNearMaterialParts,
+  meshFamilies,
+  meshGroupName,
+  meshWeight,
+  visibleParts,
+} from './perf-probe-meshes.js';
+export { runSelfProbe } from './perf-probe.js';
+export { flyProbeRoute } from './probe-route.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { createBladeTrailPool } from './blade-trails.js';

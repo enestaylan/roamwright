@@ -8,7 +8,15 @@ import { createPerfWatch, formatLongFrameAttribution, formatLongFrameMessage } f
 import { createPerfBoxState, formatPerfBoxLines } from '../runtime/perf-box-text.js';
 import { attachPerfBoxWorker, createPerfBoxRenderer } from '../rendering/perf-box-worker.js';
 import { createPerfBox } from '../rendering/perf-box.js';
-import { createFrameSampler, formatTurnsResult, median, parseLowTrials, parseStandAt, summarizeRouteLeg } from '../runtime/perf-probe.js';
+import {
+  createFrameSampler,
+  formatTurnsResult,
+  measureScenePlayback,
+  median,
+  parseLowTrials,
+  parseStandAt,
+  summarizeRouteLeg,
+} from '../runtime/perf-probe.js';
 
 function fakeStorage() {
   const store = new Map();
@@ -298,4 +306,38 @@ test('perf probe helpers compute medians, turn comparisons, stand-at, low trials
     ),
     '60 against 50 as it is (by turns: 60 60 against 50 50)',
   );
+});
+
+test('scene probe measures whole playback, its slowest complete window, and fitting changes', async () => {
+  let now = 0,
+    frame = 0;
+  const sceneSeconds = () => Math.max(0, Math.min(13, (now - 200) / 1000)),
+    logs = [];
+  const result = await measureScenePlayback({
+    getFrame: () => frame,
+    getScene: () => (now < 200 ? null : { id: 'crossing', seconds: sceneSeconds(), active: now < 13200 }),
+    getQuality: () => (sceneSeconds() >= 10 ? 'low' : 'medium'),
+    getWorldScale: () => (sceneSeconds() >= 5 ? 0.6 : 0.8),
+    noteLog: (kind, text) => logs.push([kind, text]),
+    clock: () => now,
+    wait: async ms => {
+      const before = sceneSeconds();
+      now += ms;
+      const after = sceneSeconds(),
+        middle = (before + after) / 2,
+        fps = middle >= 5 && middle < 10 ? 30 : 60;
+      frame += (after - before) * fps;
+    },
+  });
+
+  assert.equal(result.windows.length, 3);
+  assert.ok(Math.abs(result.fps - 630 / 13) < 0.0001);
+  assert.equal(result.slowest.from, 5);
+  assert.equal(result.slowest.to, 10);
+  assert.ok(Math.abs(result.slowest.fps - 30) < 0.0001);
+  assert.deepEqual(result.presets, ['medium', 'low']);
+  assert.deepEqual(result.worldScales, [0.8, 0.6]);
+  assert.equal(logs.length, 4);
+  assert.match(logs[1][1], /5\.0-10\.0s: 30\.0 FPS/);
+  assert.match(logs[3][1], /whole: 48\.5 FPS.*slowest 5\.0-10\.0s at 30\.0 FPS.*presets medium > low.*world scales 0\.80 > 0\.60/);
 });

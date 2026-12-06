@@ -132,6 +132,19 @@ test('dispose live children, private geometry once, instance buffers and owned b
   assert.deepEqual([instances, privates, batches, root.children.length], [1, 1, 1, 0]);
 });
 
+test('weak shared-geometry membership is not iterated on release', () => {
+  const root = new THREE.Group(),
+    shared = new THREE.BoxGeometry(),
+    own = new THREE.BoxGeometry();
+  let sharedDisposals = 0,
+    ownDisposals = 0;
+  shared.addEventListener('dispose', () => sharedDisposals++);
+  own.addEventListener('dispose', () => ownDisposals++);
+  root.add(new THREE.Mesh(shared), new THREE.Mesh(own));
+  disposeMeshRoots(root.children, new WeakSet([shared]));
+  assert.deepEqual([sharedDisposals, ownDisposals, root.children.length], [0, 1, 0]);
+});
+
 test('unique root disposal keeps geometry and materials referenced elsewhere in the scene', () => {
   const scene = new THREE.Scene(),
     root = new THREE.Group(),

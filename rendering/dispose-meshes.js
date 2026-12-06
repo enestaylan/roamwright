@@ -6,7 +6,7 @@ import { viewSource } from '../geometry/geometry-view.js';
  * view of its arrays (`geometryView`), which lets go only of what it added to them.
  *
  * @param {THREE.Object3D[]} roots Roots to detach and dispose.
- * @param {Set<THREE.BufferGeometry>} [sharedGeometries] Geometry to keep.
+ * @param {Set<THREE.BufferGeometry> | WeakSet<THREE.BufferGeometry>} [sharedGeometries] Geometry to keep.
  * @param {Set<THREE.Material>} [sharedMaterials] Materials to keep; omitting this keeps every material.
  */
 export function disposeMeshRoots(roots, sharedGeometries, sharedMaterials) {
@@ -15,7 +15,8 @@ export function disposeMeshRoots(roots, sharedGeometries, sharedMaterials) {
   // The attributes and indices the kept geometries draw: a view of a kept geometry's arrays is another geometry holding the
   // same attributes, and disposing it would delete their buffers from the card, which nothing could upload again.
   const keptArrays = new Set();
-  for (const geometry of sharedGeometries ?? []) {
+  // Cached shape kits can use a WeakSet for membership. It cannot be iterated, but its `.has` below still protects each root.
+  for (const geometry of sharedGeometries?.[Symbol.iterator] ? sharedGeometries : []) {
     if (geometry.index) keptArrays.add(geometry.index);
     for (const name in geometry.attributes) keptArrays.add(geometry.attributes[name]);
   }

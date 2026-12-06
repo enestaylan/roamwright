@@ -5,6 +5,7 @@ const { captureOverdraw } = require('./frame-overdraw.cjs');
 const { measureFrameLayers } = require('./frame-layers.cjs');
 const { createPassCapture } = require('./frame-passes.cjs');
 const { phoneContextOptions } = require('./stills.cjs');
+const { seekSceneInPage } = require('./scene-run.cjs');
 
 // Executed inside the browser page to measure one camera point.
 async function measurePointInPage([
@@ -18,6 +19,7 @@ async function measurePointInPage([
   overdraw,
   measureLayers,
   classify,
+  sceneAt,
 ]) {
   const game = window[debugName],
     { renderer, scene, player, post, mirror, quarters, camera } = game;
@@ -26,7 +28,7 @@ async function measurePointInPage([
   game.holdSize(width, height, ratio);
   if (x !== null) game.setFly(true);
   game.env.flow = false;
-  game.env.time = 8 / 24;
+  if (sceneAt === null) game.env.time = 8 / 24;
   const place = (startX = x) => {
     if (x === null) return;
     game.placePlayer(startX, z, yaw);
@@ -239,7 +241,10 @@ function parseFramePartsArgs(argv, { routes = {}, envQuality = '', envSize = '' 
     everyMaker = argv.includes('--every'),
     phone = argv.includes('--phone'),
     quality = argv.find(a => a.startsWith('--quality='))?.slice(10) || envQuality || (phone ? 'medium' : 'high'),
-    size = phone ? [932, 430, 3] : (envSize || '1920,1080,2').split(',').map(Number);
+    size = phone ? [932, 430, 3] : (envSize || '1920,1080,2').split(',').map(Number),
+    sceneAtText = argv.find(a => a.startsWith('--scene-at='))?.slice(11),
+    sceneAt = sceneAtText === undefined ? null : Number(sceneAtText);
+  if (sceneAt !== null && (!Number.isFinite(sceneAt) || sceneAt < 0)) throw new Error(`Invalid --scene-at: ${sceneAtText}`);
   const [address = '', ...asked] = argv.filter(a => !a.startsWith('--'));
   const points =
     asked[0] === 'route' || !asked.length
@@ -252,6 +257,7 @@ function parseFramePartsArgs(argv, { routes = {}, envQuality = '', envSize = '' 
   return {
     address,
     points,
+    sceneAt,
     size,
     phone,
     quality,
@@ -269,7 +275,7 @@ function parseFramePartsArgs(argv, { routes = {}, envQuality = '', envSize = '' 
  * Measures frame part costs, passes, shader cuts, and per-material costs across one or more camera points.
  *
  * @param {object} driver Page driver from `createPageDriver`.
- * @param {object} options Parsed options from `parseFramePartsArgs`. For layer timings, a world may supply a self-contained
+ * @param {object} options Parsed options from `parseFramePartsArgs`. `sceneAt` seeks a scene to that second before measuring and preserves its lighting. For layer timings, a world may supply a self-contained
  * `classifyLayer(game)` returning `(object, material) => name` to group eye draws. The default groups materials by name or type.
  */
 async function measureFrameParts(
@@ -277,6 +283,7 @@ async function measureFrameParts(
   {
     address = '',
     points,
+    sceneAt = null,
     size = [1920, 1080, 2],
     phone = false,
     quality = 'high',
@@ -300,6 +307,7 @@ async function measureFrameParts(
   page.on('console', m => /ERROR: |Shader Error|INVALID/.test(m.text()) && console.log('GL', m.text().slice(0, 400)));
   await driver.enter(page, driver.routeUrl(address), { titledMs: 180000 });
   await page.waitForTimeout(3000);
+  if (sceneAt !== null) await page.evaluate(seekSceneInPage, { debug: driver.contract, targetSeconds: sceneAt, settleSeconds: 0 });
   if (cuts.length) {
     console.log(
       'cuts made in',
@@ -332,6 +340,7 @@ async function measureFrameParts(
         depth,
         layerCosts,
         classify,
+        sceneAt,
       ])
       .catch(e => ({ failed: e.message }));
     results.push(result);

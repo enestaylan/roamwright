@@ -20,6 +20,7 @@
 #   SIM_DEFAULT_ADDRESS  default route address when $1 is omitted
 #   SIM_SERVE_SCRIPT     relative path to server script supporting SERVE_ENTRY (default: scripts/serve.py)
 #   SIM_WAIT             seconds to wait for another headless run on this Mac to finish before giving up (default: 600)
+#   SIM_TURN_HELD        set when the caller already holds the turn directory for a sequential batch (the directory is required)
 #   SIM_CENSUS_CONTRACT  name of the page's contract global to instrument; writes <name>-programs.json through the server
 #   SIM_CENSUS_SETTLE    seconds after ready before the program census is returned (default: 4)
 #   SIM_INIT_SCRIPT      a JavaScript file put into the page before its own scripts (as program-pricer.cjs writes); what it
@@ -58,12 +59,17 @@ entry="r=$address&mute${4:+&q=$4}${5:+&$5}${CENSUS_CONTRACT:+&census}"
   exit 2
 }
 # One page at a time on this Mac: wait for an existing run, then hold the same turn as the remote runner for this run's
-# whole lifetime. The quiet file remains as the compatibility lock for older runners; the turn is released on every exit.
-busy_here() { [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null; }
+# whole lifetime. A backgrounded simulator Chromium is not work; only a Mac headless browser's process is a busy test beside
+# the turn and quiet file. A sequential batch already holds both locks and must not wait on itself.
+busy_here() {
+  [ -z "${SIM_TURN_HELD:-}" ] && {
+    [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] || [ -e "$QUIET" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
+  }
+}
 mkdir -p "$OUT" "$(dirname "$QUIET")"
 port=${SIM_PORT:-8764}
 waited=0
-while busy_here || [ -e "$QUIET" ]; do
+while busy_here; do
   [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
     echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
     exit 2
@@ -72,29 +78,45 @@ while busy_here || [ -e "$QUIET" ]; do
   sleep 10
   waited=$((waited + 10))
 done
-TURN_HERE="${TMPDIR:-/tmp}/$TURN_HERE_NAME"
-until mkdir "$TURN_HERE" 2>/dev/null; do
-  [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
-    echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
-    exit 2
-  }
-  sleep 10
-  waited=$((waited + 10))
-done
+turn_dir="${TMPDIR:-/tmp}/$TURN_HERE_NAME"
+held_turn=
 held=
-asked=
-server=
-trap 'kill "$server" 2>/dev/null; [ -z "$asked" ] || rm -f "$asked"; [ -z "${made_init:-}" ] || rm -f "$made_init"; [ -n "$held" ] && rm -f "$QUIET"; rmdir "$TURN_HERE" 2>/dev/null' EXIT INT TERM
-until [ ! -e "$QUIET" ]; do
-  [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
-    echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
+if [ -n "${SIM_TURN_HELD:-}" ]; then
+  [ -d "$turn_dir" ] && [ -e "$QUIET" ] || {
+    echo "sim: SIM_TURN_HELD is set, but the turn or quiet file is missing" >&2
     exit 2
   }
-  sleep 10
-  waited=$((waited + 10))
-done
-: >"$QUIET"
-held=1
+else
+  until mkdir "$turn_dir" 2>/dev/null; do
+    [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
+      echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
+      exit 2
+    }
+    sleep 10
+    waited=$((waited + 10))
+  done
+  held_turn=1
+  until [ ! -e "$QUIET" ]; do
+    [ "$waited" -lt "${SIM_WAIT:-600}" ] || {
+      echo "sim: a headless run has used this Mac for ${waited} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
+      exit 2
+    }
+    sleep 10
+    waited=$((waited + 10))
+  done
+  : >"$QUIET"
+  held=1
+fi
+server=
+asked=
+cleanup() {
+  [ -z "$server" ] || kill "$server" 2>/dev/null || true
+  [ -z "$asked" ] || rm -f "$asked"
+  [ -z "${made_init:-}" ] || rm -f "$made_init"
+  [ -n "$held" ] && rm -f "$QUIET"
+  [ -n "$held_turn" ] && rmdir "$turn_dir" 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
 # the port is checked only once the turn is held: the run before this one serves on it until it ends, so a check before the
 # wait failed every queued run at once
 lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
