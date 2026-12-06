@@ -63,6 +63,7 @@ async function splitOut(filePath, pieces) {
  * @param {string | number} config.revision Three.js `REVISION`.
  * @param {(specifier: string) => string} config.resolveModule Consumer `require.resolve`.
  * @param {(sources: Record<string, string>) => Record<string, string>} config.compactShaders Shader compactor callback.
+ * @param {string[]} [config.cacheSources] Consumer scripts affecting supplied callbacks; required to cache the engine stage.
  * @param {object} config.buildOptions JSON options (esbuild options plus `metafile`, `lands`, `values`, `split`).
  * @param {string} [config.revisionsScript] Script run in a fresh Node process to produce `import.meta.bakeRevisions`.
  * @param {string[]} [config.legacyAddons=[]] Optional Three.js JSM add-on paths (without `.js`) mirrored to `vendor/three/addons`.
@@ -76,6 +77,7 @@ export async function bundleApp({
   revision,
   resolveModule,
   compactShaders,
+  cacheSources,
   buildOptions,
   revisionsScript = '',
   legacyAddons = [],
@@ -213,6 +215,7 @@ export async function bundleApp({
       terser,
       revision,
       compactShaders,
+      cacheSources,
       resolveModule,
     }),
   );

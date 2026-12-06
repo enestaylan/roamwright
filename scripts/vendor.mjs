@@ -305,6 +305,7 @@ async function linkEngineGroups({ directory, groups, shaders, revision, rollup, 
  * @param {Function | null} [options.terser=null] `@rollup/plugin-terser` factory paired with `rollup`.
  * @param {string | number} options.revision Three.js `REVISION` stamped into the bundle banner.
  * @param {(sources: Record<string, string>) => Record<string, string>} options.compactShaders Shader compactor callback.
+ * @param {string[]} [options.cacheSources] Consumer scripts affecting the compactor; required to enable caching.
  * @param {(specifier: string) => string} [options.resolveModule] Module resolver from the consumer root.
  * @returns {Promise<{ plugin: object, manifest: { files: string[], preload: string[] }, staticFiles: Map<string, string[]> }>}
  */
@@ -322,6 +323,7 @@ export async function buildRoamwright(
     terser = null,
     revision,
     compactShaders,
+    cacheSources,
     resolveModule = defaultRequire.resolve,
   },
 ) {
@@ -380,15 +382,18 @@ export async function buildRoamwright(
   if (rollup && terser) {
     const cached = await cachedStage({
       name: 'engine-link',
-      sources: filesUnder(
-        join(root, 'index.js'),
-        join(root, 'geometry'),
-        join(root, 'math'),
-        join(root, 'motion'),
-        join(root, 'rendering'),
-        join(root, 'runtime'),
-        join(root, 'package.json'),
-      ),
+      sources: [
+        ...filesUnder(
+          join(root, 'index.js'),
+          join(root, 'geometry'),
+          join(root, 'math'),
+          join(root, 'motion'),
+          join(root, 'rendering'),
+          join(root, 'runtime'),
+          join(root, 'package.json'),
+        ),
+        ...(cacheSources ?? []),
+      ],
       options: {
         directory,
         revision,
@@ -401,6 +406,7 @@ export async function buildRoamwright(
         optionalGroups: Object.fromEntries(optionalGroups ?? []),
       },
       resolveModule,
+      cacheRoot: cacheSources === undefined ? null : undefined,
       build: async () => {
         const { groups, shaders } = await discover();
         const outputs = await linkEngineGroups({ directory, groups, shaders, revision, rollup, terser, resolveModule, threeUrl });

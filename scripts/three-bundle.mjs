@@ -47,7 +47,10 @@ async function usedThreeExports(rollup, { entryPoints, plugins = [] }, resolveMo
   }
 }
 
-/** Builds the world's shared, content-addressed ESM vendor from the bindings its entries reach. */
+/**
+ * Builds the world's shared, content-addressed ESM vendor from the bindings its entries reach.
+ * Caching is enabled only when `options.cacheSources` lists every consumer source the graph can read.
+ */
 export async function buildThreeSubset(esbuild, rollup, options, resolveModule, directory = 'vendor/three') {
   const root = join(dirname(resolveModule('three')), '..');
   const entry = join(root, 'build/three.module.js');
@@ -67,7 +70,7 @@ export async function buildThreeSubset(esbuild, rollup, options, resolveModule, 
       ...options.cacheOptions,
     },
     resolveModule,
-    cacheRoot: isAbsolute(directory) ? null : undefined,
+    cacheRoot: isAbsolute(directory) || options.cacheSources === undefined ? null : undefined,
     build: async () => {
       const names = await usedThreeExports(rollup, options, resolveModule, available);
       const { outputFiles } = await esbuild.build({

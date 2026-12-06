@@ -21,7 +21,15 @@ const CACHE_FORMAT = 1;
 const MAX_ENTRIES = 20;
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const TOOL_PACKAGES = ['rollup', 'terser', '@rollup/plugin-terser', 'esbuild', 'three', 'roamwright'];
-const BUNDLER_SCRIPTS = ['app-parts.mjs', 'build-cache.mjs', 'bundle.mjs', 'module-graph.mjs', 'three-bundle.mjs', 'vendor.mjs'];
+const BUNDLER_SCRIPTS = [
+  'app-parts.mjs',
+  'browser-scripts.mjs',
+  'build-cache.mjs',
+  'bundle.mjs',
+  'module-graph.mjs',
+  'three-bundle.mjs',
+  'vendor.mjs',
+];
 
 function canonical(value) {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
