@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { frustumRanges, geometryParts, geometryWithParts, simplifyForScreen } from '../rendering/density-geometry.js';
+import {
+  frustumGroupsForTrial,
+  frustumRanges,
+  geometryParts,
+  geometryWithParts,
+  simplifyForScreen,
+} from '../rendering/density-geometry.js';
 
 function heldCamera() {
   const camera = new THREE.PerspectiveCamera(90, 1, 1, 100);
@@ -45,6 +51,49 @@ test('screen simplification derives a one-pixel budget at the actual camera dept
   assert.equal(result.triangles, 1);
   assert.equal(result.geometry.getAttribute('normal').itemSize, 3);
   assert.ok(result.geometry.boundingSphere);
+});
+
+test('multi-material frustum copies rejoin their surviving groups with the original material indices', () => {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute([-1, -1, -5, 1, -1, -5, 0, 1, -5, -2, -1, -6, -1, -1, -6, -2, 1, -6, -1, -1, 5, 1, -1, 5, 0, 1, 5], 3),
+  );
+  geometry.setIndex([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  geometry.addGroup(0, 3, 0);
+  geometry.addGroup(3, 3, 1);
+  geometry.addGroup(6, 3, 2);
+  const mesh = new THREE.Mesh(geometry, [new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial()]),
+    scene = new THREE.Scene();
+  scene.add(mesh);
+  scene.updateMatrixWorld(true);
+  const result = frustumGroupsForTrial({
+    renderer: { getContext: () => ({}) },
+    mesh,
+    scene,
+    camera: heldCamera(),
+    cache: new Map(),
+    relative: new THREE.Matrix4(),
+  });
+  assert.equal(result.sourceTriangles, 3);
+  assert.equal(result.triangles, 2);
+  assert.equal(result.geometry.index.count, 6);
+  assert.deepEqual(
+    result.geometry.groups.map(group => [group.start, group.count, group.materialIndex]),
+    [
+      [0, 3, 0],
+      [3, 3, 1],
+    ],
+  );
+  assert.deepEqual(
+    geometry.groups.map(group => [group.start, group.count, group.materialIndex]),
+    [
+      [0, 3, 0],
+      [3, 3, 1],
+      [6, 3, 2],
+    ],
+  );
+  result.geometry.dispose();
 });
 
 test('simplified geometry preserves attribute normalization and typed-array ownership', () => {

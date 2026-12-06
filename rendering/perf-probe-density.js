@@ -2,9 +2,9 @@
 // camera-dependent production geometry path.
 import * as THREE from 'three';
 import { releaseRetainedArrays } from '../geometry/geometry-view.js';
-import { frustumForTrial, simplifyForScreen, snapshotForTrial } from './density-geometry.js';
+import { frustumForTrial, frustumGroupsForTrial, simplifyForScreen, snapshotForTrial } from './density-geometry.js';
 import { createDrawWorkMeter } from './perf-probe-draws.js';
-import { nearSingleMeshes } from './perf-probe-meshes.js';
+import { nearUninstancedMeshes } from './perf-probe-meshes.js';
 import { measureTriangleDensity, meshCensusName, projectTriangleDensity } from './perf-probe-vertices-density.js';
 
 const PROBE_SHADOW_MASK = 1 << 31,
@@ -86,7 +86,7 @@ export async function measureNearDensity(sampler, options) {
 }
 
 async function measureDensity(sampler, { renderer, scene, camera, getFrame, worldScale = 1, tell, wait, only = null, rebuiltMs = 2000 }) {
-  const near = nearSingleMeshes(scene, camera),
+  const near = nearUninstancedMeshes(scene, camera),
     meter = createDrawWorkMeter({ renderer, meshes: near, getFrame }),
     size = renderer.getDrawingBufferSize(new THREE.Vector2()),
     width = Math.max(1, Math.round(size.x * worldScale)),
@@ -113,8 +113,13 @@ async function measureDensity(sampler, { renderer, scene, camera, getFrame, worl
         for (const row of rows.slice(0, MOST_PER_KIND)) {
           const ordinal = near.indexOf(row.mesh),
             mesh = row.mesh,
-            ranges = snapshots.get(mesh);
-          if (!ranges) continue;
+            multiple = Array.isArray(mesh.material),
+            ranges = multiple ? null : snapshots.get(mesh);
+          if (!multiple && !ranges) continue;
+          if (multiple && (kind !== 'frustum' || mesh.isPieceBatch || !mesh.geometry.groups.length)) {
+            tell(`${meshCensusName(mesh, ordinal)} ${kind}: this multi-material submission is not supported`);
+            continue;
+          }
           const made = build(mesh, ranges, row);
           if (!made?.geometry) {
             tell(`${meshCensusName(mesh, ordinal)} ${kind}: no disposable copy could be made`);
@@ -136,7 +141,7 @@ async function measureDensity(sampler, { renderer, scene, camera, getFrame, worl
     for (let at = 0; at < census.rows.length; at++) census.rows[at].mesh = near[at];
     make(
       'simplify',
-      census.rows.filter(row => row.drawn && row.subpixel >= 256).sort((a, b) => b.subpixel - a.subpixel),
+      census.rows.filter(row => row.drawn && row.mesh.material?.isMaterial && row.subpixel >= 256).sort((a, b) => b.subpixel - a.subpixel),
       (mesh, ranges) => {
         const snapshot = snapshotForTrial(renderer, mesh, ranges, scene, cache, relative);
         if (!snapshot) return null;
@@ -148,7 +153,10 @@ async function measureDensity(sampler, { renderer, scene, camera, getFrame, worl
     make(
       'frustum',
       census.rows.filter(row => row.drawn && row.clipped >= 256).sort((a, b) => b.clipped - a.clipped),
-      (mesh, ranges) => frustumForTrial({ renderer, mesh, ranges, scene, camera, cache, relative }),
+      (mesh, ranges) =>
+        Array.isArray(mesh.material)
+          ? frustumGroupsForTrial({ renderer, mesh, scene, camera, cache, relative })
+          : frustumForTrial({ renderer, mesh, ranges, scene, camera, cache, relative }),
     );
     for (const candidate of candidates) {
       showCandidate(candidate, true, camera, restoredShadowLayers);
@@ -168,6 +176,16 @@ async function measureDensity(sampler, { renderer, scene, camera, getFrame, worl
           () => showCandidate(candidate, false, camera, restoredShadowLayers),
         )}`,
       );
+    for (const kind of ['simplify', 'frustum']) {
+      const group = candidates.filter(candidate => candidate.kind === kind);
+      if (group.length < 2) continue;
+      told.push(
+        `all ${group.length} ${kind} copies ${await sampler.byTurns(
+          () => group.forEach(candidate => showCandidate(candidate, true, camera, restoredShadowLayers)),
+          () => group.forEach(candidate => showCandidate(candidate, false, camera, restoredShadowLayers)),
+        )}`,
+      );
+    }
   } finally {
     showCandidate(null, false, camera, restoredShadowLayers);
     for (const candidate of candidates) showCandidate(candidate, false, camera, restoredShadowLayers);

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clusterTriangleMesh } from '../geometry/vertex-cluster.js';
 import { drawnGeometry, sourceArrays } from './drawn-mesh-merge.js';
+import { mergeCompatibleGeometries } from './static-mesh-merge.js';
 
 /** Returns a snapshot's typed-array part record without copying it; the simplified result owns every array it returns. */
 export function geometryParts(geometry) {
@@ -120,4 +121,37 @@ export function frustumForTrial({ renderer, mesh, ranges, scene, camera, cache, 
   if (!filtered.triangles) return { geometry: null, ...filtered };
   const snapshot = drawnGeometry(renderer, mesh, filtered.ranges, scene, cache, relative);
   return { geometry: snapshot?.geometry ?? null, sourceTriangles: filtered.sourceTriangles, triangles: filtered.triangles };
+}
+
+/**
+ * Applies the frustum-retaining trial independently to every material group, then rejoins the compatible arrays with their
+ * original group order and material indices. This keeps a multi-material ground or shell intact instead of treating it as one
+ * material with no groups.
+ */
+export function frustumGroupsForTrial({ renderer, mesh, scene, camera, cache, relative }) {
+  const pieces = [];
+  let sourceTriangles = 0,
+    triangles = 0;
+  for (const group of mesh.geometry.groups) {
+    const drawStart = mesh.geometry.drawRange.start,
+      drawEnd = drawStart + mesh.geometry.drawRange.count,
+      start = Math.max(group.start, drawStart),
+      end = Math.min(group.start + group.count, drawEnd);
+    if (end <= start) continue;
+    const made = frustumForTrial({ renderer, mesh, ranges: [[start, end - start]], scene, camera, cache, relative });
+    sourceTriangles += made.sourceTriangles;
+    triangles += made.triangles;
+    if (made.geometry) pieces.push({ geometry: made.geometry, materialIndex: group.materialIndex });
+  }
+  if (!pieces.length) return { geometry: null, sourceTriangles, triangles };
+  const geometry = mergeCompatibleGeometries(pieces.map(piece => piece.geometry));
+  let start = 0;
+  for (const piece of pieces) {
+    const count = piece.geometry.index.count;
+    geometry.addGroup(start, count, piece.materialIndex);
+    start += count;
+    piece.geometry.dispose();
+  }
+  geometry.computeBoundingSphere();
+  return { geometry, sourceTriangles, triangles };
 }
