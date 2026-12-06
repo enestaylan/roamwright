@@ -18,7 +18,13 @@ import {
   measureScriptShares,
   measureWithMoreCalls,
 } from './perf-probe-passes.js';
-import { measureMeshFamilies, measureMeshKinds, measureNearLightParts, visibleParts } from './perf-probe-meshes.js';
+import {
+  measureMeshFamilies,
+  measureMeshKinds,
+  measureNearLightParts,
+  measureNearMaterialParts,
+  visibleParts,
+} from './perf-probe-meshes.js';
 import { measureVisibleStalls } from './frame-stalls.js';
 import { flyProbeRoute } from './probe-route.js';
 
@@ -39,10 +45,12 @@ const SETTLE_MS = 12000,
  * shown as it is), `burst` (what precedes long frames), `lows` (each of a lower preset's figures tried alone),
  * `stalls` (what the time between frames is made of, and what each frame hands the card), `meshes` (what
  * the uninstanced meshes cost: triangles, draws, or the lit shaders), `families` (the crowds, the skinned figures, the ground
- * and the other instanced and single meshes, each left out by turns), `meshlight` (the near meshes' lighting stages) and
- * `scene` (a whole scene's frames shown, its slowest window, and its preset and scale changes, without holding either fit;
- * with `held`, at the preset and world scale it opened with throughout, so each window tells what that preset costs at that
- * beat). A positive `turns` query value overrides the default turn-about pair count for a shorter but less settled measurement.
+ * and the other instanced and single meshes, each left out by turns), `meshlight` (the near meshes' lighting stages),
+ * `meshmaterial` (the near meshes' material, part by part) and `scene` (a whole scene's frames shown, its slowest window,
+ * and its preset and scale changes, without holding either fit; with `held`, at the preset and world scale it opened with
+ * throughout, so each window tells what that preset costs at that beat). A positive `turns` query value overrides the
+ * default turn-about pair count for a shorter but less settled measurement; `cuts` (comma-separated keys) chooses the
+ * `meshmaterial` trials to run.
  *
  * @param {object} options
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).
@@ -271,6 +279,17 @@ export async function runSelfProbe({
   } else if (mode === 'meshlight') {
     const told = await measureNearLightParts(sampler, { renderer, scene, camera, wait, rebuiltMs });
     for (const part of told.split('; ')) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
+  } else if (mode === 'meshmaterial') {
+    const told = await measureNearMaterialParts(sampler, {
+      renderer,
+      scene,
+      camera,
+      tell: part => noteLog('note', `probe at ${state.quality}: ${part}`),
+      wait,
+      only: query.get('cuts')?.split(',') ?? null,
+      rebuiltMs,
+    });
+    for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'meshes') {
     const told = await measureMeshKinds(sampler, {
       scene,
