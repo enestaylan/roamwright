@@ -45,6 +45,9 @@ test('the page contract normalizes catalogs and retains shared handles by refere
   assert.equal(page.startScene('arrival'), 'arrival');
   assert.equal(played, page.scenes[0]);
   assert.throws(() => page.startScene('missing'), /No scene called missing/);
+  const custom = { id: 'custom', steps: [] };
+  assert.equal(page.startScene(custom), 'custom');
+  assert.equal(played, custom);
   assert.deepEqual(page.places, [{ id: 'square', at: { x: 4, z: 7 }, label: 'Town square' }]);
   assert.equal(page.findPlace('square').label, 'Town square');
   assert.equal(page.findPlace('missing'), undefined);

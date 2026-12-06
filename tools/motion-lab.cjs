@@ -273,7 +273,11 @@ function parseMotionLabArgs(argv, scenarios) {
   const raw = argv.filter(a => a !== '--trace');
   const list = raw.includes('--list');
   if (list) return { list: true, trace, asked: [], missing: [] };
-  const asked = raw.map(a => (a.trim().startsWith('{') ? ['own', JSON.parse(a)] : [a, scenarios[a]]));
+  const asked = raw.map(a => {
+    if (!a.trim().startsWith('{')) return [a, scenarios[a]];
+    const scenario = JSON.parse(a);
+    return [scenario.name || 'own', scenario];
+  });
   const missing = asked.filter(([, s]) => !s).map(([name]) => name);
   return { list: false, trace, asked, missing };
 }
@@ -328,7 +332,7 @@ async function runMotionLab(
     const page = await ctx.newPage();
     const sheet = await ctx.newPage();
     const errors = new Set();
-    page.on('pageerror', e => errors.add('PAGE ' + e.message.slice(0, 300)));
+    page.on('pageerror', e => errors.add('PAGE ' + (e.stack || e.message).slice(0, 1200)));
     page.on('console', m => m.type() === 'error' && errors.add('console ' + m.text().slice(0, 300)));
     let address = null;
     for (const [name, scenario] of asked) {
