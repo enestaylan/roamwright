@@ -23,7 +23,16 @@ function gpuArray(gl, attribute) {
   return array;
 }
 
-function sourceArrays(gl, geometry, cache) {
+/**
+ * Reads a geometry's source arrays once, from retained CPU attributes or the GPU buffers of an opt-in probe.
+ * The caller owns the cache and releases it with its diagnostic copies.
+ *
+ * @param {WebGL2RenderingContext} gl Context owning any GPU-only attributes.
+ * @param {THREE.BufferGeometry} geometry Source geometry.
+ * @param {Map<THREE.BufferGeometry, object>} cache Per-probe source-array cache.
+ * @returns {{ attributes: Map<string, { array: TypedArray, itemSize: number, normalized: boolean }>, index: TypedArray | null }}
+ */
+export function sourceArrays(gl, geometry, cache) {
   let held = cache.get(geometry);
   if (held) return held;
   const attributes = new Map();
@@ -44,7 +53,19 @@ function sourceArrays(gl, geometry, cache) {
   return held;
 }
 
-function drawnGeometry(renderer, mesh, ranges, parent, cache, relative) {
+/**
+ * Compacts the submitted index/vertex ranges of one mesh into a new ordinary geometry in a destination parent's coordinates.
+ * Every source attribute and its typed representation is preserved. This is an opt-in probe snapshot, not a production copy.
+ *
+ * @param {THREE.WebGLRenderer} renderer Renderer owning GPU-only buffers.
+ * @param {THREE.Mesh} mesh Source mesh.
+ * @param {Array<Array<number>>} ranges Submitted `[start, count]` ranges, in source index order.
+ * @param {THREE.Object3D} parent Destination coordinate frame.
+ * @param {Map<THREE.BufferGeometry, object>} cache Source-array cache shared by related snapshots.
+ * @param {THREE.Matrix4} relative Scratch matrix reused by the caller.
+ * @returns {{ geometry: THREE.BufferGeometry, triangles: number } | null} Null for an empty snapshot.
+ */
+export function drawnGeometry(renderer, mesh, ranges, parent, cache, relative) {
   const source = sourceArrays(renderer.getContext(), mesh.geometry, cache),
     sourcePosition = source.attributes.get('position'),
     sourceVertices = sourcePosition.array.length / sourcePosition.itemSize,

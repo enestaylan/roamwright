@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { releaseRetainedArrays } from '../geometry/geometry-view.js';
 import { materialPartCuts, shaderCutVariants } from './perf-probe-cuts.js';
-import { meshGroupName, nearUninstancedMeshes } from './perf-probe-meshes.js';
-import { measureTriangleDensity } from './perf-probe-vertices-density.js';
+import { nearUninstancedMeshes } from './perf-probe-meshes.js';
+import { captureMainPassMeshes, measureTriangleDensity, meshCensusName } from './perf-probe-vertices-density.js';
 
 const POSITION = ['vViewPosition', 'vWorldPosition'];
 const SHADOWS = ['vSunShadowWorldPosition', 'vSunShadowWorldNormal', 'vDirectionalShadowCoord', 'vPointShadowCoord', 'vSpotLightCoord'];
@@ -224,22 +224,34 @@ async function measureVertexOutputs(sampler, { renderer, scene, camera, worldSca
     width = Math.max(1, Math.round(size.x * worldScale)),
     height = Math.max(1, Math.round(size.y * worldScale));
   camera.updateMatrixWorld();
+  const drawn = await captureMainPassMeshes(renderer, camera, wait);
+  let ordinal = 0;
   const census = await measureTriangleDensity(near, camera, width, height, {
     tell(mesh, row) {
+      const onScreenShare = (row.onScreen / (row.triangles || 1)) * 100,
+        subpixelShare = (row.subpixel / (row.onScreen || 1)) * 100,
+        centre = row.centre?.map(value => value.toFixed(1)).join(',') ?? 'unknown';
       tell(
-        `${meshGroupName(mesh)}: ${row.triangles} triangles, ${row.onScreen} on screen, ` +
-          `${row.subpixel} under one pixel, ${row.clipped} near-clipped; screen ${row.width.toFixed(1)} x ${row.height.toFixed(1)} px at ${width} x ${height}`,
+        `${meshCensusName(mesh, ordinal++)}: ${row.triangles} triangles, ${row.onScreen} on screen (${onScreenShare.toFixed(1)}%), ` +
+          `${row.subpixel} under one pixel (${subpixelShare.toFixed(1)}%), ${row.clipped} near-clipped; ` +
+          `screen ${row.width.toFixed(1)} x ${row.height.toFixed(1)} px at ${width} x ${height}; ` +
+          `centre (${centre}), ${row.distance === null ? 'unknown' : row.distance.toFixed(1)} m; ${row.drawn ? 'drawn' : 'not drawn'}`,
       );
     },
     wait,
     renderer,
+    drawn,
     yieldMs: 60,
   });
-  tell(
-    `density totals: ${census.totals.triangles} triangles, ${census.totals.onScreen} on screen, ` +
-      `${census.totals.subpixel} under one pixel (${((census.totals.subpixel / (census.totals.onScreen || 1)) * 100).toFixed(1)}%), ` +
-      `${census.totals.clipped} near-clipped`,
-  );
+  for (const [label, totals] of [
+    ['density totals', census.totals],
+    ['main-drawn density totals', census.drawnTotals],
+  ])
+    tell(
+      `${label}: ${totals.triangles} triangles, ${totals.onScreen} on screen, ` +
+        `${totals.subpixel} under one pixel (${((totals.subpixel / (totals.onScreen || 1)) * 100).toFixed(1)}%), ` +
+        `${totals.clipped} near-clipped`,
+    );
   if (lit.length !== near.length)
     tell(`${near.length - lit.length} near meshes without their own Standard material censused but left out of the output trials`);
   if (only?.includes('census')) return [];

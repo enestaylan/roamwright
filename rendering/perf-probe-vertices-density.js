@@ -1,7 +1,48 @@
 // Screen-space triangle density for the opt-in vertex probe. The arithmetic is kept apart from the material trials so its
 // projected-area definition can be tested without a renderer.
 import * as THREE from 'three';
-import { meshWeight } from './perf-probe-meshes.js';
+import { meshGroupName, meshWeight } from './perf-probe-meshes.js';
+
+const _centre = new THREE.Vector3();
+
+/**
+ * Records which candidate meshes Three actually submits for one held main camera. Nearby visibility alone is not a draw list:
+ * several large meshes behind the camera are already culled by their bounds and must not be charged to the frame.
+ *
+ * @param {THREE.WebGLRenderer} renderer Active renderer.
+ * @param {THREE.Camera} camera Main camera; shadow and other passes use different camera objects.
+ * @param {(ms: number) => Promise<void>} wait Yield helper; 100 ms admits several ordinary frames.
+ * @returns {Promise<Set<THREE.Mesh>>} Objects submitted to the main camera while observed.
+ */
+export async function captureMainPassMeshes(renderer, camera, wait) {
+  const drawn = new Set(),
+    original = renderer.renderBufferDirect;
+  renderer.renderBufferDirect = function (view, scene, geometry, material, object, group) {
+    if (view === camera) drawn.add(object);
+    return original.call(this, view, scene, geometry, material, object, group);
+  };
+  try {
+    await wait(100);
+  } finally {
+    renderer.renderBufferDirect = original;
+  }
+  return drawn;
+}
+
+/**
+ * A readable, unique census identity. Object and geometry ids distinguish repeated unnamed instances within one page visit;
+ * the ancestor names and material group connect the row back to its builder.
+ *
+ * @param {THREE.Mesh} mesh
+ * @param {number} ordinal Zero-based row number, stable in the census's input order.
+ * @returns {string}
+ */
+export function meshCensusName(mesh, ordinal) {
+  const ancestors = [];
+  for (let object = mesh; object; object = object.parent) if (object.name) ancestors.unshift(object.name);
+  const path = ancestors.join('/') || meshGroupName(mesh);
+  return `#${ordinal} ${path} (${mesh.type} object ${mesh.id}, geometry ${mesh.geometry.id}, ${meshGroupName(mesh)})`;
+}
 
 function scratchFor(scratch, corners) {
   const own = scratch ?? { matrix: new THREE.Matrix4(), points: new Float64Array(0) };
@@ -54,7 +95,8 @@ function readableAttribute(attribute, renderer, itemSize) {
  * @param {number} height Drawing-buffer height in pixels.
  * @param {{ matrix: THREE.Matrix4, points: Float64Array }} [scratch] Reusable projection storage, retained only by the caller.
  * @param {THREE.WebGLRenderer} [renderer] Used only to read GPU-only attributes once for this opt-in census.
- * @returns {{ triangles: number, onScreen: number, subpixel: number, clipped: number, width: number, height: number }}
+ * @returns {{ triangles: number, onScreen: number, subpixel: number, clipped: number, width: number, height: number,
+ *   distance: number | null, centre: number[] | null }} `distance` is from the camera to the transformed bounding-sphere centre.
  */
 export function projectTriangleDensity(mesh, camera, width, height, scratch = null, renderer = null) {
   const geometry = mesh.geometry,
@@ -155,6 +197,13 @@ export function projectTriangleDensity(mesh, camera, width, height, scratch = nu
     const area = Math.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) * 0.5;
     if (area < 1) subpixel++;
   }
+  let distance = null,
+    centre = null;
+  if (geometry.boundingSphere) {
+    _centre.copy(geometry.boundingSphere.center).applyMatrix4(mesh.matrixWorld);
+    distance = _centre.distanceTo(camera.position);
+    centre = [_centre.x, _centre.y, _centre.z];
+  }
   return {
     triangles: meshWeight(mesh).triangles,
     onScreen,
@@ -162,6 +211,8 @@ export function projectTriangleDensity(mesh, camera, width, height, scratch = nu
     clipped,
     width: Math.max(0, Math.min(maxX, width) - Math.max(minX, 0)),
     height: Math.max(0, Math.min(maxY, height) - Math.max(minY, 0)),
+    distance,
+    centre,
   };
 }
 
@@ -177,28 +228,34 @@ export function projectTriangleDensity(mesh, camera, width, height, scratch = nu
  * @param {(mesh: THREE.Mesh, row: ReturnType<typeof projectTriangleDensity>) => void} [options.tell] Row callback.
  * @param {(ms: number) => Promise<void>} [options.wait] Yield helper.
  * @param {THREE.WebGLRenderer} [options.renderer] Renderer for one-time GPU-only attribute readback.
+ * @param {Set<THREE.Mesh>} [options.drawn] Meshes actually submitted to this camera, when a draw-list capture was made.
  * @param {number} [options.yieldMs=0] Delay between meshes; the page probe uses 60 ms to stay under its log rate limit.
- * @returns {Promise<{ rows: ReturnType<typeof projectTriangleDensity>[], totals: ReturnType<typeof projectTriangleDensity> }>}
+ * @returns {Promise<{ rows: Array<ReturnType<typeof projectTriangleDensity> & { drawn: boolean | null }>,
+ *   totals: ReturnType<typeof projectTriangleDensity>, drawnTotals: ReturnType<typeof projectTriangleDensity> }>}
  */
 export async function measureTriangleDensity(
   meshes,
   camera,
   width,
   height,
-  { tell = () => {}, wait = async () => {}, renderer = null, yieldMs = 0 } = {},
+  { tell = () => {}, wait = async () => {}, renderer = null, drawn = null, yieldMs = 0 } = {},
 ) {
   const scratch = { matrix: new THREE.Matrix4(), points: new Float64Array(0) },
     rows = [],
-    totals = { triangles: 0, onScreen: 0, subpixel: 0, clipped: 0, width: 0, height: 0 };
+    totals = { triangles: 0, onScreen: 0, subpixel: 0, clipped: 0, width: 0, height: 0 },
+    drawnTotals = { triangles: 0, onScreen: 0, subpixel: 0, clipped: 0, width: 0, height: 0 };
   for (const mesh of meshes) {
     const row = projectTriangleDensity(mesh, camera, width, height, scratch, renderer);
+    row.drawn = drawn ? drawn.has(mesh) : null;
     rows.push(row);
-    totals.triangles += row.triangles;
-    totals.onScreen += row.onScreen;
-    totals.subpixel += row.subpixel;
-    totals.clipped += row.clipped;
+    for (const target of row.drawn ? [totals, drawnTotals] : [totals]) {
+      target.triangles += row.triangles;
+      target.onScreen += row.onScreen;
+      target.subpixel += row.subpixel;
+      target.clipped += row.clipped;
+    }
     tell(mesh, row);
     await wait(yieldMs);
   }
-  return { rows, totals };
+  return { rows, totals, drawnTotals };
 }

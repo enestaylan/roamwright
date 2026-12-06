@@ -167,6 +167,7 @@ export { emptyTotals, formatFrameAverage, frameAverage, totalsSince } from './fr
 export { createFrameStalls, hidePageRound, measureFrameStalls, measureVisibleStalls } from './frame-stalls.js';
 export { materialPartCuts, shaderCutVariants } from './perf-probe-cuts.js';
 export { createDrawWorkMeter, measureNearDraws } from './perf-probe-draws.js';
+export { measureNearDensity } from './perf-probe-density.js';
 export { measureNearVertexOutputs, vertexOutputCuts } from './perf-probe-vertices.js';
 export { measureTriangleDensity, projectTriangleDensity } from './perf-probe-vertices-density.js';
 export {
