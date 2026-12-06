@@ -172,6 +172,7 @@ export async function bundleApp({
     join(engineRoot, 'motion'),
     join(engineRoot, 'rendering'),
     join(engineRoot, 'runtime'),
+    join(engineRoot, 'package.json'),
   );
   const three = await timed('buildThreeSubset', () =>
     buildThreeSubset(
