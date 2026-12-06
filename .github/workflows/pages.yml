@@ -1,48 +1,24 @@
-name: Compatibility
+name: Pages
+
+# Builds the examples and the API reference from main and deploys them to GitHub Pages. Tests do not run here: the
+# maintainer's `make check` and `make browser-test` (on the GPU, only the pages a change reaches) run before every merge and
+# release, so a CI run would only repeat them minutes later.
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # Only a pull request's superseded run is cancelled: a cancelled run on main shows as failing on the README's badge.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pages
+  cancel-in-progress: true
 
 jobs:
-  test:
-    name: Three.js ${{ matrix.three }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        three: ["0.187.0"] # the latest Three.js release only
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm install --no-save --package-lock=false three@${{ matrix.three }}
-      - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
-      - run: npm run test:package
-
   build-pages:
     name: Build examples and API reference
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
