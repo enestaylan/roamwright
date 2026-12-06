@@ -91,7 +91,7 @@ run_here() {
     fi
   done
   [ -x "$SHELL_HERE" ] || {
-    echo "$NAME: no headless shell on this Mac (install via 'npx @puppeteer/browsers install chrome-headless-shell@stable' or set ${ENV_PREFIX}_SHELL)"
+    echo "$NAME: no headless shell on this Mac (install via 'npx @puppeteer/browsers install chrome-headless-shell@stable' or set ${ENV_PREFIX}_SHELL)" >&2
     return 2
   }
   TURN_HERE="${TMPDIR:-/tmp}/$TURN_HERE_NAME"
