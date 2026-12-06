@@ -128,7 +128,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     const n = line.length,
       level = t => lerp(r.level[0], r.level[1], 1 - (1 - t) ** 2), // steep where it leaves the hills, slack across the plain
       ford = fordOf(r);
-    return { ...r, line, n, box: pathBox(line), level, fordX: ford.x, fordZ: ford.z, mouth };
+    return { ...r, line, n, box: pathBox(line), level, fordX: ford?.x ?? Infinity, fordZ: ford?.z ?? Infinity, mouth };
   }
   // How far a river into the sea has opened to it at (x, z): 0 upstream, 1 within MOUTH[0] metres of its mouth and past it.
   function openToSea(c, x, z) {

@@ -144,6 +144,18 @@ test('a lake in a pit has a beach on the floor, a shelf, silt and mud, and never
   assert.equal(createLandWaters({ vnoise, site: blank() }).carve(0, 0, 9), 9, 'a land with no waters laid out is left as it is');
 });
 
+test('a river with no ford stays deep and never reads a missing ford', () => {
+  const site = blank(),
+    made = createLandWaters({ vnoise, site });
+  made.layOut({ rivers: [{ ...river, ford: undefined }], lakes: [], sea: 0, fordOf: () => undefined });
+  const [channel] = made.channels,
+    { lowest, at } = acrossRiver(made, 1000, 40);
+  assert.equal(channel.fordX, Infinity);
+  assert.equal(channel.fordZ, Infinity);
+  made.carve(1000, at, 40);
+  assert.ok(site.water - lowest > 1.5, `the channel without a ford keeps its full depth (${site.water - lowest})`);
+});
+
 test("a river's bank is so many metres off, within the reach asked", () => {
   const made = waters(),
     { at } = acrossRiver(made, 500, 40);
