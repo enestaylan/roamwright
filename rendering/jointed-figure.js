@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { skinAboutMesh } from './skin-about-mesh.js';
 
 /**
  * @typedef {object} JointedFigureOptions
@@ -9,17 +10,20 @@ import * as THREE from 'three';
  * @property {number} [scale=1] Uniform scale applied to the whole figure.
  * @property {number} [height] Display height in metres after scaling, for labels and camera framing.
  * @property {string} [kind='creature'] Caller-defined figure kind returned unchanged.
+ * @property {THREE.SkinnedMesh[]} [others=[]] Lighter skins of the same figure (a far body), bound to the same bones and
+ *   placed beside the main mesh in the group; their visibility is the caller's.
  */
 
 /**
  * Assembles one skinned mesh and a named bone hierarchy from a joint table. This is the small rendering half shared by custom
- * articulated creatures; geometry and gait remain the caller's subsystems.
+ * articulated creatures; geometry and gait remain the caller's subsystems. Every skin is bound about the main mesh
+ * (`skinAboutMesh`), so the figure stays exact in a space kilometres from the origin.
  *
  * @param {JointedFigureOptions} options
  * @returns {{group: THREE.Group, mesh: THREE.SkinnedMesh, bones: Object<string, THREE.Bone>, height: number|undefined,
  *   kind: string}}
  */
-export function createJointedFigure({ joints, geometry, material, scale = 1, height, kind = 'creature' }) {
+export function createJointedFigure({ joints, geometry, material, scale = 1, height, kind = 'creature', others = [] }) {
   const group = new THREE.Group(),
     mesh = new THREE.SkinnedMesh(geometry, material),
     bones = {},
@@ -35,11 +39,13 @@ export function createJointedFigure({ joints, geometry, material, scale = 1, hei
     (parentName ? bones[parentName] : mesh).add(bone);
   }
   mesh.updateMatrixWorld(true);
-  mesh.bind(new THREE.Skeleton(names.map(name => bones[name])));
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
+  const skeleton = new THREE.Skeleton(names.map(name => bones[name]));
+  mesh.bind(skeleton);
+  for (const other of others) other.bind(skeleton, mesh.bindMatrix);
+  skinAboutMesh(skeleton, mesh, others); // exact far from the origin: every skin stands where the main mesh does
+  for (const skin of [mesh, ...others]) skin.castShadow = skin.receiveShadow = true;
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
   group.scale.setScalar(scale);
-  group.add(mesh);
+  group.add(mesh, ...others);
   return { group, mesh, bones, height, kind };
 }
