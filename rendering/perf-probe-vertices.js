@@ -233,6 +233,7 @@ async function measureVertexOutputs(sampler, { renderer, scene, camera, worldSca
     },
     wait,
     renderer,
+    yieldMs: 60,
   });
   tell(
     `density totals: ${census.totals.triangles} triangles, ${census.totals.onScreen} on screen, ` +

@@ -147,6 +147,7 @@ export function projectTriangleDensity(mesh, camera, width, height, scratch = nu
  * @param {(mesh: THREE.Mesh, row: ReturnType<typeof projectTriangleDensity>) => void} [options.tell] Row callback.
  * @param {(ms: number) => Promise<void>} [options.wait] Yield helper.
  * @param {THREE.WebGLRenderer} [options.renderer] Renderer for one-time GPU-only attribute readback.
+ * @param {number} [options.yieldMs=0] Delay between meshes; the page probe uses 60 ms to stay under its log rate limit.
  * @returns {Promise<{ rows: ReturnType<typeof projectTriangleDensity>[], totals: ReturnType<typeof projectTriangleDensity> }>}
  */
 export async function measureTriangleDensity(
@@ -154,7 +155,7 @@ export async function measureTriangleDensity(
   camera,
   width,
   height,
-  { tell = () => {}, wait = async () => {}, renderer = null } = {},
+  { tell = () => {}, wait = async () => {}, renderer = null, yieldMs = 0 } = {},
 ) {
   const scratch = { matrix: new THREE.Matrix4(), points: new Float64Array(0) },
     rows = [],
@@ -167,7 +168,7 @@ export async function measureTriangleDensity(
     totals.subpixel += row.subpixel;
     totals.clipped += row.clipped;
     tell(mesh, row);
-    await wait(0);
+    await wait(yieldMs);
   }
   return { rows, totals };
 }

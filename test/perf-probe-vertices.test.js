@@ -162,15 +162,16 @@ test('the asynchronous density census totals rows and yields between meshes', as
   camera.updateMatrixWorld();
   const mesh = new THREE.Mesh(densityGeometry(), new THREE.MeshBasicMaterial());
   mesh.updateMatrixWorld();
-  let yields = 0;
+  const delays = [];
   const result = await measureTriangleDensity([mesh, mesh], camera, 100, 100, {
-    wait: async () => yields++,
+    wait: async ms => delays.push(ms),
+    yieldMs: 60,
   });
   assert.equal(result.rows.length, 2);
   assert.equal(result.totals.triangles, 6);
   assert.equal(result.totals.onScreen, 4);
   assert.equal(result.totals.subpixel, 2);
-  assert.equal(yields, 2);
+  assert.deepEqual(delays, [60, 60]);
 });
 
 test('the vertex probe runs the control and selected cuts, then restores every original material', async () => {
