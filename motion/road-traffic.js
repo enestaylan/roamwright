@@ -4,7 +4,7 @@ import { along, wayThrough } from '../math/ways.js';
 /**
  * Convoys on a road, in metres and seconds: the stretch at each end of a road a convoy keeps clear of (a gate and its walkway, a
  * town's edge: it turns back there); the most a road's surface may rise from one sample to the next (a deck that rises more
- * stands over it, and is passed under); the distance from the viewer within which a convoy's beasts and vehicles are drawn, and
+ * stands over it, and is passed under) and the longest such deck (a steeper rise that goes on is the land, and is climbed); the distance from the viewer within which a convoy's beasts and vehicles are drawn, and
  * within which they are first made; how fast a convoy gains and loses its pace; how far it keeps behind the one ahead of it, and
  * how much faster it closes for each metre beyond that; how long it rests at a road's end; where a wagon's two oxen walk and
  * the ox in a cart's shafts; the height of a rider's seat; and the `home` that keeps a crowd figure from being drawn (a rider
@@ -13,6 +13,7 @@ import { along, wayThrough } from '../math/ways.js';
 export const ROAD_TRAFFIC = Object.freeze({
   trim: 45,
   stepRise: 0.6,
+  deckSpan: 60,
   sample: 1.5,
   drawn: 650,
   raise: 1100,
@@ -37,6 +38,7 @@ export const ROAD_TRAFFIC = Object.freeze({
  * @param {object} [options]
  * @param {number} [options.trim=ROAD_TRAFFIC.trim] - Metres at each end of a road a convoy keeps clear of.
  * @param {number} [options.stepRise=ROAD_TRAFFIC.stepRise] - Metres: the most a road's surface rises from one sample to the next.
+ * @param {number} [options.deckSpan=ROAD_TRAFFIC.deckSpan] - Metres: the longest level deck over a road that it passes under.
  * @param {number} [options.sample=ROAD_TRAFFIC.sample] - Metres between a road's samples.
  * @param {number} [options.getGoing=ROAD_TRAFFIC.getGoing] - The share of its pace a convoy gains a second, and loses stopping.
  * @param {number} [options.keepBack=ROAD_TRAFFIC.keepBack] - Metres a convoy keeps behind the one ahead of it going its way.
@@ -49,6 +51,7 @@ export const ROAD_TRAFFIC = Object.freeze({
 export function createRoadTraffic({
   trim = ROAD_TRAFFIC.trim,
   stepRise = ROAD_TRAFFIC.stepRise,
+  deckSpan = ROAD_TRAFFIC.deckSpan,
   sample = ROAD_TRAFFIC.sample,
   getGoing = ROAD_TRAFFIC.getGoing,
   keepBack = ROAD_TRAFFIC.keepBack,
@@ -61,7 +64,9 @@ export function createRoadTraffic({
   /**
    * A road as convoys follow it: its middle sampled every `sample` metres, and its surface's height at each sample. The height
    * follows the ground and decks laid along the road (a bridge), but not a deck standing over it (a gate's walkway): a step up
-   * too steep for any road is passed under.
+   * too steep for any road, onto a level top that comes back down within `deckSpan`, is passed under. A steep rise that goes on
+   * is the land itself (a road up a hillside) and is climbed, so beasts and carts keep to the ground their walkers and riders
+   * go over.
    *
    * @param {number[][]} pts - The road's line as `[x, z]` points, metres.
    * @param {(x: number, z: number) => number} ground - The ground's height at a place, metres.
@@ -71,12 +76,31 @@ export function createRoadTraffic({
   function road(pts, ground) {
     const fine = spacedCurve(pts, sample),
       way = wayThrough(fine),
-      y = new Float32Array(fine.length);
-    for (let i = 0; i < fine.length; i++) {
-      const h = ground(fine[i][0], fine[i][1]);
-      y[i] = i && h - y[i - 1] > stepRise ? y[i - 1] : h;
+      n = fine.length,
+      h = new Float32Array(n),
+      y = new Float32Array(n);
+    for (let i = 0; i < n; i++) h[i] = ground(fine[i][0], fine[i][1]);
+    for (let i = 0; i < n; i++) {
+      const end = i && h[i] - y[i - 1] > stepRise ? deckEnd(h, i, y[i - 1]) : 0;
+      if (end) {
+        y.fill(y[i - 1], i, end); // under the deck, at the road's own height
+        i = end - 1;
+      } else y[i] = h[i];
     }
     return { way, y };
+  }
+
+  // Where a step up at sample `from`, off a road at height `level`, is a deck standing over it: its top level (within
+  // `stepRise` of the step's height) and back down to the road within `deckSpan`. Returns the first sample past the deck, or
+  // 0 if the ground there is the land rising (or the road ends under it).
+  function deckEnd(h, from, level) {
+    const top = h[from],
+      last = Math.min(h.length - 1, from + Math.ceil(deckSpan / sample));
+    for (let j = from + 1; j <= last; j++) {
+      if (h[j] - level <= stepRise) return j;
+      if (Math.abs(h[j] - top) > stepRise) return 0;
+    }
+    return 0;
   }
 
   /**
