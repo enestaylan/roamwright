@@ -98,7 +98,7 @@ test('remote-runner waits for the quiet file inside its turn and ignores idle br
     RUNNER_OUT: out,
     RUNNER_QUIET_FILE: quiet,
     RUNNER_TURN_HERE: 'turn',
-    RUNNER_SHELL: shell,
+    ROAMWRIGHT_SHELL: shell,
     RUNNER_KIND: 'measure',
     RUNNER_HERE: '1',
     RUNNER_THERE: '',
