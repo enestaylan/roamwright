@@ -42,9 +42,22 @@ function representatives(root) {
 
 const shadowSide = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];
 
-// Compile a group in its lighting environment, including material overrides and offscreen passes.
-// All scratch resources and readiness polling belong to this renderer instance.
-export function createShaderWarmup({ renderer, scene, camera, postMaterials = () => [], pollIntervalMs = 10 }) {
+/**
+ * Compile a group's programs in its lighting environment, including material overrides and full-screen passes, and say when
+ * the card has linked them. All scratch resources and readiness polling belong to this renderer instance.
+ *
+ * @param {object} options
+ * @param {THREE.WebGLRenderer} options.renderer The renderer the programs are compiled for.
+ * @param {THREE.Scene} options.scene The scene whose lights and fog the programs are compiled with.
+ * @param {THREE.Camera} options.camera The default view.
+ * @param {() => Array<[THREE.Material, THREE.WebGLRenderTarget | null]>} [options.postMaterials] Full-screen pass materials
+ *   and the targets they draw into, for `warmPostPasses`.
+ * @param {(program: object) => void} [options.useProgram] Initializes one program's uniforms and attributes. Called once,
+ *   only after its parallel-compile completion poll succeeds, so its synchronous queries overlap the other programs' links.
+ * @param {number} [options.pollIntervalMs=10] Milliseconds between checks of the programs still linking.
+ * @returns {object} The scene, shadow and post-pass warm-ups, their incremental form, and their disposal.
+ */
+export function createShaderWarmup({ renderer, scene, camera, postMaterials = () => [], useProgram, pollIntervalMs = 10 }) {
   const target = new THREE.WebGLRenderTarget(1, 1);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), []);
   const twins = new Map();
@@ -58,7 +71,11 @@ export function createShaderWarmup({ renderer, scene, camera, postMaterials = ()
       for (const program of entry.programs) {
         if (!live.has(program)) entry.programs.delete(program);
         else if (ready.has(program) || program.isReady()) {
-          ready.add(program);
+          if (!ready.has(program)) {
+            ready.add(program);
+            // Initialize behind the links still running instead of saving every program's queries for the last link.
+            useProgram?.(program);
+          }
           entry.programs.delete(program);
         }
       }
