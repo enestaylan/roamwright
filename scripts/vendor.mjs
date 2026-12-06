@@ -3,7 +3,8 @@
 // into `vendor/` so a world update can reuse cached engine and Three.js bundles across deployments.
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { cachedStage } from './build-cache.mjs';
 import { walkReach } from './module-graph.mjs';
 
 const defaultRequire = createRequire(import.meta.url);
@@ -373,7 +374,25 @@ export async function buildRoamwright(
   }
   const outputs =
     rollup && terser
-      ? await linkEngineGroups({ directory, groups, shaders, revision, rollup, terser, resolveModule, threeUrl })
+      ? (
+          await cachedStage({
+            name: 'engine-link',
+            sources: [
+              ...Object.keys(api.metafile.inputs),
+              ...Object.entries(shaders).map(([path, contents]) => ({
+                path,
+                contents,
+                name: `compacted:${relative(process.cwd(), path).split(sep).join('/')}`,
+              })),
+            ],
+            options: { directory, groups: Object.fromEntries(groups), revision, threeUrl },
+            resolveModule,
+            build: async () => {
+              const outputs = await linkEngineGroups({ directory, groups, shaders, revision, rollup, terser, resolveModule, threeUrl });
+              return { value: outputs, files: Object.keys(outputs) };
+            },
+          })
+        ).value
       : (
           await esbuild.build({
             entryPoints: [...groups.keys()].map(group => ({ in: 'engine-group:' + group, out: group })),

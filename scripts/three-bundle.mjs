@@ -1,8 +1,9 @@
 // Discover Three.js bindings across page, worker and lazy chunks before assigning the shared vendor URL.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { cachedStage, filesUnder } from './build-cache.mjs';
 
 // Keep namespaces inside Rollup's original ESM graph. Once lowered to a plain object,
 // an absent member is just an undefined property and the linker can no longer diagnose it.
@@ -48,24 +49,45 @@ async function usedThreeExports(rollup, { entryPoints, plugins = [] }, resolveMo
 
 /** Builds the world's shared, content-addressed ESM vendor from the bindings its entries reach. */
 export async function buildThreeSubset(esbuild, rollup, options, resolveModule, directory = 'vendor/three') {
-  const entry = join(dirname(resolveModule('three')), 'three.module.js');
+  const root = join(dirname(resolveModule('three')), '..');
+  const entry = join(root, 'build/three.module.js');
   const available = Object.keys(await import(pathToFileURL(entry)));
-  const names = await usedThreeExports(rollup, options, resolveModule, available);
-  const { outputFiles } = await esbuild.build({
-    stdin: { contents: `export { ${names.join(', ')} } from './three.module.js';`, resolveDir: dirname(entry) },
-    bundle: true,
-    format: 'esm',
-    target: options.target,
-    treeShaking: true,
-    minify: true,
-    legalComments: 'none',
-    write: false,
-  });
-  const bytes = outputFiles[0].contents;
-  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
-  const file = `three-${hash}.min.js`;
   mkdirSync(directory, { recursive: true });
-  writeFileSync(join(directory, file), bytes);
+  const cached = await cachedStage({
+    name: 'three-subset',
+    sources: [
+      ...(options.cacheSources ?? []),
+      ...filesUnder(join(root, 'build'), join(root, 'examples', 'jsm'), join(root, 'package.json')),
+    ],
+    options: {
+      entryPoints: options.entryPoints.map(entry => relative(process.cwd(), resolve(entry)).split(sep).join('/')),
+      target: options.target,
+      directory,
+      available,
+      ...options.cacheOptions,
+    },
+    resolveModule,
+    cacheRoot: isAbsolute(directory) ? null : undefined,
+    build: async () => {
+      const names = await usedThreeExports(rollup, options, resolveModule, available);
+      const { outputFiles } = await esbuild.build({
+        stdin: { contents: `export { ${names.join(', ')} } from './three.module.js';`, resolveDir: dirname(entry) },
+        bundle: true,
+        format: 'esm',
+        target: options.target,
+        treeShaking: true,
+        minify: true,
+        legalComments: 'none',
+        write: false,
+      });
+      const bytes = outputFiles[0].contents;
+      const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+      const file = `three-${hash}.min.js`;
+      writeFileSync(join(directory, file), bytes);
+      return { value: { file, names }, files: [join(directory, file)] };
+    },
+  });
+  const { file, names } = cached.value;
   for (const old of readdirSync(directory)) {
     if (old !== file && /^three-[0-9a-f]{16}\.min\.js$/.test(old)) rmSync(join(directory, old));
   }

@@ -60,6 +60,7 @@
     "scripts/module-graph.mjs",
     "scripts/layers.mjs",
     "scripts/browser-scripts.mjs",
+    "scripts/build-cache.mjs",
     "scripts/vendor.mjs",
     "scripts/three-bundle.mjs",
     "scripts/app-parts.mjs",

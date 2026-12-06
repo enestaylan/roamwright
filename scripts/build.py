@@ -22,6 +22,9 @@ Environment, all optional:
     BUILD_PRELOAD_FN       Global function name emitted ahead of lazy part imports (default: preloadParts)
     BUILD_BUNDLE_SCRIPT    Consumer bundler entry script relative to cwd (default: scripts/bundle.mjs)
     BUILD_BROWSER_SCRIPTS  Consumer inline-script minifier relative to cwd (default: scripts/browser-scripts.mjs)
+    BUNDLE_TIMES           1 prints each bundle stage's seconds and cache hits to stderr
+    BUNDLE_CACHE           0 disables deterministic bundle-stage caching (default: shared Git build-cache/)
+    BUNDLE_CACHE_DIR       Optional cache directory override, relative to the consumer root
 """
 
 import gzip

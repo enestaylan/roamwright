@@ -3,10 +3,11 @@
 // every page or worker loads at startup, tree-shakes the installed Roamwright engine, and bundles Three.js.
 // Pass 2 builds the application against the self-hosted engine bundles and links final chunks via `linkApp`.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { basename, join, relative, resolve, sep } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { linkApp } from './app-parts.mjs';
+import { filesUnder } from './build-cache.mjs';
 import { checkedLiteral, walkReach } from './module-graph.mjs';
 import { buildThreeSubset } from './three-bundle.mjs';
 import { buildRoamwright, buildThree, engineImports, partitionOptionalEngine, pruneEngine, usedEngineExports } from './vendor.mjs';
@@ -163,6 +164,15 @@ export async function bundleApp({
     resolveId: id => (id.startsWith('split:') ? id : null),
     load: id => (id.startsWith('split:') ? pieces.get(id.slice('split:'.length)) : shapedSource(id, pieces)),
   };
+  const engineRoot = dirname(resolveModule('roamwright'));
+  const engineSources = filesUnder(
+    join(engineRoot, 'index.js'),
+    join(engineRoot, 'geometry'),
+    join(engineRoot, 'math'),
+    join(engineRoot, 'motion'),
+    join(engineRoot, 'rendering'),
+    join(engineRoot, 'runtime'),
+  );
   const three = await timed('buildThreeSubset', () =>
     buildThreeSubset(
       esbuild,
@@ -171,6 +181,11 @@ export async function bundleApp({
         entryPoints: options.entryPoints,
         target: options.target,
         plugins: [dataModules],
+        cacheSources: [...[...imports.keys()].filter(path => existsSync(path)), ...engineSources],
+        cacheOptions: {
+          values: valueRoots.map(path => relative('.', path).split(sep).join('/')),
+          split: splitPaths.map(path => relative('.', path).split(sep).join('/')),
+        },
       },
       resolveModule,
     ),
@@ -223,6 +238,7 @@ export async function bundleApp({
       rollup,
       terser,
       compactShaders,
+      resolveModule,
     }),
   );
   // Check the separately linked groups as well. Their exported API can keep bindings
