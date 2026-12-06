@@ -16,6 +16,8 @@ import { rigHorse } from '../rendering/animal-horse-figure.js';
 import { buildCattle } from '../rendering/animal-cattle-figure.js';
 import { buildCamel } from '../rendering/animal-camel-figure.js';
 import { buildCanine } from '../rendering/animal-canine-figure.js';
+import { createToadFigure } from '../rendering/toad-figure.js';
+import { toadPose } from '../motion/toad-pose.js';
 import { castBeast, horsePose } from '../motion/animal-bearing.js';
 import { caninePose } from '../motion/animal-canine-bearing.js';
 import { catPose } from '../motion/animal-cat-bearing.js';
@@ -143,6 +145,20 @@ test('a canine can keep one eye socket closed, including when its other eye glow
   let eyes = 0;
   dog.group.traverse(o => (eyes += o.isMesh && !o.isSkinnedMesh ? 1 : 0));
   assert.equal(eyes, 1, 'only the sighted eye glows');
+});
+
+test('a toad stands on folded limbs and hops with an eased body arc', () => {
+  const figure = createToadFigure({ h: 0.18 }, null),
+    mesh = figure.group.children[0];
+  assertGeometry(mesh.geometry, 1, 'a toad');
+  const actor = { ...figure, x: 0, z: 0, speed: 0, seed: 0.2 },
+    out = {};
+  toadPose(actor, out, 1 / 30, 0);
+  assert.ok(Math.abs(out.bob) < 0.01);
+  actor.x = 0.08;
+  actor.speed = 0.8;
+  toadPose(actor, out, 1 / 30, 1 / 30);
+  assert.ok(out.bob > 0 && out.bob <= 0.045);
 });
 
 test('herds, farm beasts and a column are cast as arrays with nothing passed', () => {

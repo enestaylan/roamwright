@@ -3,6 +3,7 @@ import { rigHorse } from 'roamwright/rendering/animal-horse-figure.js';
 import { buildCattle } from 'roamwright/rendering/animal-cattle-figure.js';
 import { buildCamel } from 'roamwright/rendering/animal-camel-figure.js';
 import { buildCanine } from 'roamwright/rendering/animal-canine-figure.js';
+import { createToadFigure } from 'roamwright/rendering/toad-figure.js';
 import { createLivestockCache } from 'roamwright/rendering/farm-livestock.js';
 import { horsePose } from 'roamwright/motion/animal-bearing.js';
 import { caninePose } from 'roamwright/motion/animal-canine-bearing.js';
@@ -67,6 +68,8 @@ export function run(canvas) {
     caninePose(a, 1 / 30, 40, null);
     dog.group.updateMatrixWorld(true);
     read(sceneOf(dog.group), 'a wolf');
+    const toad = createToadFigure({ h: 1 }, skin);
+    read(sceneOf(toad.group), 'a toad');
     const livestock = createLivestockCache();
     for (const [label, geo] of [
       ['a cast grazing cow', livestock.cattleGeometry(true, false, 'cow')],
