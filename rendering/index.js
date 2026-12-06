@@ -166,6 +166,7 @@ export { createFrameBurst } from './frame-burst.js';
 export { emptyTotals, formatFrameAverage, frameAverage, totalsSince } from './frame-totals.js';
 export { createFrameStalls, hidePageRound, measureFrameStalls, measureVisibleStalls } from './frame-stalls.js';
 export { materialPartCuts, shaderCutVariants } from './perf-probe-cuts.js';
+export { createDrawWorkMeter, measureNearDraws } from './perf-probe-draws.js';
 export {
   measureMeshFamilies,
   measureMeshKinds,

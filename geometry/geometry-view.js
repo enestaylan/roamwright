@@ -5,10 +5,27 @@
  */
 import * as THREE from 'three';
 
+// An opt-in draw-merge probe needs the source arrays after their first upload. Ordinary visits never create this set, and the
+// probe releases every retained attribute afterwards, so production keeps no second CPU copy.
+let retainedArrays = null;
+
+/** Retain uploaded static attribute arrays until {@link releaseRetainedArrays}; used only by the opt-in draw-work probe. */
+function retainUploadedArrays() {
+  retainedArrays ??= new Set();
+}
+
+/** Release every attribute held by {@link retainUploadedArrays}, restoring the ordinary post-upload memory behaviour. */
+function releaseRetainedArrays() {
+  if (!retainedArrays) return;
+  for (const attribute of retainedArrays) if (attribute.array) attribute.array = null;
+  retainedArrays = null;
+}
+
 // Three.js calls this upload callback with the attribute as its receiver. Static geometry can release its CPU copy once the GPU owns the buffer.
 function releaseArray() {
   this.bytes = this.array.byteLength; // what stands on the card, for the reckoning of memory
-  this.array = null;
+  if (retainedArrays) retainedArrays.add(this);
+  else this.array = null;
 }
 
 // What a geometry made by a builder is made of, in order, with the numbers to a vertex of each; a skinned mesh reads the
@@ -115,4 +132,4 @@ function viewSource(geometry) {
   return VIEW_SOURCES.get(geometry) ?? null;
 }
 
-export { geometryOf, geometryView, releaseArray, sphereOf, viewSource };
+export { geometryOf, geometryView, releaseArray, releaseRetainedArrays, retainUploadedArrays, sphereOf, viewSource };
