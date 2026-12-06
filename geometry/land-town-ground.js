@@ -11,6 +11,7 @@
  */
 
 import { clamp, lerp, sstep } from '../math/scalar.js';
+import { insideOutline } from './town-plan.js';
 
 /**
  * A town's plan, in metres in its own frame.
@@ -19,7 +20,11 @@ import { clamp, lerp, sstep } from '../math/scalar.js';
  * @property {number} half - Half the town's width along `u`.
  * @property {number} depth - Its depth along `v`.
  * @property {boolean} [inland] - Stands on the land as it lies, with no quay.
- * @property {{ side: 'back' | 'front' | 'left' | 'right', u?: number, v?: number }[]} gates - Each gate's wall, and where along it.
+ * @property {{ side: 'back' | 'front' | 'left' | 'right', u?: number, v?: number, at?: [number, number], out?: [number, number] }[]} gates - Each
+ *   gate's wall, and where along it; an outline town gives each gate's exact place `at` and its unit way out `out`.
+ * @property {{ a: [number, number], b: [number, number], gate?: string }[]} [outline] - An irregular wall instead of the frame's
+ *   rectangle: its legs in order round the town, each naming the gate's `side` it carries. Nothing is built or paved outside it.
+ * @property {boolean} [roundTowers] - Round towers and arched gates on a wall that is otherwise the ordinary curtain.
  * @property {number} [quayHalf] - Half the quay's length (a port).
  * @property {number} [quay] - Height of the quay (a port).
  * @property {number} [rise] - Metres the streets climb from the quay to the back wall (a port).
@@ -73,10 +78,11 @@ export function townFrame({ id, plan, x: ox, z: oz, water }) {
  * Where a gate of a town's plan stands and which way leads out of it, in the town's frame: in its back wall, its left or
  * right wall, or (an inland town's) its front wall.
  * @param {TownPlan} plan - The town's plan.
- * @param {{ side: string, u?: number, v?: number }} gate - One of its gates.
+ * @param {{ side: string, u?: number, v?: number, at?: [number, number], out?: [number, number] }} gate - One of its gates; `at` and `out` give an exact place and outward direction for an outline town.
  * @returns {{ u: number, v: number, out: [number, number] }} The gate's place, and the unit way out of it along (u, v).
  */
 export function gateFrame(plan, gate) {
+  if (gate.at) return { u: gate.at[0], v: gate.at[1], out: gate.out };
   if (gate.side === 'back') return { u: gate.u, v: plan.depth, out: [0, 1] };
   if (gate.side === 'front') return { u: gate.u, v: 0, out: [0, -1] };
   const s = gate.side === 'left' ? -1 : 1;
@@ -100,6 +106,7 @@ export function townMask(frames, x, z) {
     const p = f.plan,
       v = f.v(x, z),
       front = p.inland ? TOWN_MASK_FRONT.inland : TOWN_MASK_FRONT.port;
+    if (p.outline && !insideOutline(p, f.u(x, z), v)) continue;
     m = Math.max(
       m,
       sstep(p.half + 260, p.half + 60, Math.abs(f.u(x, z))) * sstep(p.depth + 260, p.depth + 60, v) * sstep(front - 200, front, v),

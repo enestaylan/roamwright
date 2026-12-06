@@ -10,6 +10,7 @@ import {
   createSkyPanorama,
   createStreetLamps,
   createTowns,
+  createTownCompounds,
   createWallRuns,
   GeometryBuilder,
   layVillage,
@@ -34,6 +35,7 @@ const road = {
   w: 6,
   fine: Array.from({ length: 121 }, (_, i) => [i * 3 - 180, 14 * Math.sin(i * 0.05)]),
 };
+const COMPOUND = { x: 160, z: -62, r: 22 }; // the round compound, south-east of the village, metres
 const roadZ = x => 14 * Math.sin(((x + 180) / 3) * 0.05);
 const roadNear = (x, z) => Math.min(...road.fine.map(([rx, rz]) => Math.hypot(rx - x, rz - z)));
 
@@ -162,9 +164,13 @@ town.buildFar(worldGroup);
 const { kitStatic } = createHouseKitMeshes({ materials, PieceBatch });
 kitStatic(builder, near);
 
-// A stone-walled courtyard at the eastern end of the village.
+// A stone-walled courtyard at the eastern end of the village, and beyond it to the south-east a self-contained round
+// compound: a ring wall with its gate toward the village, an open hub and a well pool (town frame: v runs north, -z).
 const stone = new GeometryBuilder();
 createWallRuns({ ground }).wallRect(stone, null, 118, 22, 24, 18, 2.8, C(0xa39784), 'w', 5);
+createTownCompounds().townCompounds({ stone, grey: stone, Y: (u, v) => ground(u, -v), solid: () => {} }, mulberry32(seed + 3), {
+  town: { camps: [{ id: 'round', u: COMPOUND.x, v: -COMPOUND.z, r: COMPOUND.r, gate: Math.PI, well: true, col: 0xa39784 }] },
+});
 const wallMesh = new THREE.Mesh(stone.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
 wallMesh.castShadow = wallMesh.receiveShadow = true;
 worldGroup.add(wallMesh);
@@ -184,7 +190,12 @@ scatterTrees({
   sample: () => {
     const x = (random() - 0.5) * 340;
     const z = (random() - 0.5) * 240;
-    return Math.abs(z - roadZ(x)) < 26 || Math.hypot(x - 118, z - 22) < 22 || Math.hypot(x + 42, z - 34) < 34 ? null : [x, z];
+    return Math.abs(z - roadZ(x)) < 26 ||
+      Math.hypot(x - 118, z - 22) < 22 ||
+      Math.hypot(x - COMPOUND.x, z - COMPOUND.z) < COMPOUND.r + 4 ||
+      Math.hypot(x + 42, z - 34) < 34
+      ? null
+      : [x, z];
   },
 });
 
@@ -262,6 +273,7 @@ const views = {
   street: { eye: [-54, 17, 44], target: [8, 3.5, 2] },
   approach: { eye: [-185, 54, 130], target: [0, 4, 0] },
   yard: { eye: [86, 15, 54], target: [118, 3, 22] },
+  compound: { eye: [118, 26, -18], target: [160, 2, -62] },
 };
 
 const flyBtn = document.querySelector('#fly');

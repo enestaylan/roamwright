@@ -159,8 +159,20 @@ export { FARM_BARN_DOORS, FARM_HAYSTACK, FARM_STONE_PILE, buildBarnDoors, buildH
 export { createHouseKit } from './house-kit.js';
 export { createPooledKit } from './house-kit-pool.js';
 export { layVillage } from './village-layout.js';
-export { TOWN_CELL, districtAt, layTown, rectFree, stampArea, stampDisc, stampLine, stampRect, townPlan } from './town-plan.js';
+export {
+  TOWN_CELL,
+  districtAt,
+  insideOutline,
+  layTown,
+  rectFree,
+  stampArea,
+  stampDisc,
+  stampLine,
+  stampRect,
+  townPlan,
+} from './town-plan.js';
 export { townLots } from './town-lots.js';
+export { compoundLots, createTownCompounds } from './town-compound.js';
 export { paintTown } from './town-ground.js';
 export { createTownHouses } from './town-houses.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';

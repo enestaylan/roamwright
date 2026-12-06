@@ -166,7 +166,7 @@ export function createCityFortification(options = {}) {
   }
 
   function tower(K, u, v, col, h = WALL_H + 4.2, size = TOWER, deep = 3) {
-    if (K.p.round) return roundTower(K, u, v, col, h, size, deep);
+    if (K.p.round || K.p.roundTowers) return roundTower(K, u, v, col, h, size, deep);
     const y = K.Y(u, v);
     K.stone.box(u, y - deep, -v, size, h + deep, size, dim(col, 0.96));
     K.stone.box(u, y + h, -v, size + 0.7, 0.5, size + 0.7, dim(col, 1.06));
@@ -214,7 +214,7 @@ export function createCityFortification(options = {}) {
     }
   }
 
-  function wallSide(K, a, b, col, gate) {
+  function wallSide(K, a, b, col, gate, skipStart = false) {
     const gateAt = gate?.at;
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
@@ -231,14 +231,14 @@ export function createCityFortification(options = {}) {
     for (let i = 0; i < stops.length; i++) {
       const s = stops[i];
       const isGateTower = gateAt !== undefined && Math.abs(Math.abs(s - gateAt) - (GATE + TOWER) / 2) < 0.01;
-      tower(K, ...at(s), col, isGateTower ? WALL_H + 6.5 : undefined);
+      if (!(skipStart && i === 0)) tower(K, ...at(s), col, isGateTower ? WALL_H + 6.5 : undefined);
       if (i === stops.length - 1) break;
       const next = stops[i + 1];
       if (gateAt !== undefined && s < gateAt && next > gateAt) {
         const [u, v] = at(gateAt);
         const ang = Math.atan2(dir[1], dir[0]);
         const y = K.Y(u, v);
-        if (K.p.round) gateArch(K, u, v, y, ang, col);
+        if (K.p.round || K.p.roundTowers) gateArch(K, u, v, y, ang, col);
         else {
           K.stone.box(u, y + GATE_HEAD, -v, GATE + 0.6, WALL_H - 3.6, WALL_T + 0.6, dim(col, 0.9), ang);
           K.stone.box(u, y + 5.2, -v, GATE + 0.2, 0.5, WALL_T + 1, dim(col, 1.08), ang);
@@ -251,7 +251,7 @@ export function createCityFortification(options = {}) {
   const ownGateMouth = p => ({
     open: GATE / 2,
     front: TOWER / 2,
-    head: p.round ? GATE_SPRING + (GATE / 2 - 0.3) * (1 + GATE_POINT) : GATE_HEAD,
+    head: p.round || p.roundTowers ? GATE_SPRING + (GATE / 2 - 0.3) * (1 + GATE_POINT) : GATE_HEAD,
   });
 
   function noteGate(K, g, m) {
@@ -268,6 +268,23 @@ export function createCityFortification(options = {}) {
     K.doors.push({ lamps: [[G.u, G.v, head - GATE_LAMP_DOWN, GATE_LAMP_DOWN, 0]], fires });
   }
 
+  function outlineWalls(K) {
+    const p = K.p,
+      col = color(p.wall);
+    for (let i = 0; i < p.outline.length; i++) {
+      const leg = p.outline[i],
+        [ax, av] = leg.a,
+        [bx, bv] = leg.b,
+        dx = bx - ax,
+        dv = bv - av,
+        length = Math.hypot(dx, dv),
+        gate = p.gates.find(one => one.side === leg.gate);
+      let at;
+      if (gate?.at) at = Math.max(0, Math.min(length, ((gate.at[0] - ax) * dx + (gate.at[1] - av) * dv) / length));
+      wallSide(K, leg.a, leg.b, col, gate && { at, ajar: gate.ajar }, i > 0);
+    }
+  }
+
   function cityWalls(K, rng) {
     const p = K.p;
     const col = color(p.wall);
@@ -277,6 +294,7 @@ export function createCityFortification(options = {}) {
       return g && { at: at(g), ajar: g.ajar };
     };
     for (const g of p.gates) noteGate(K, g, p.wallWalk ? greatGateMouth(g) : ownGateMouth(p));
+    if (p.outline) return outlineWalls(K);
     if (p.wallWalk) return greatWalls(K, rng, col);
     wallSide(
       K,

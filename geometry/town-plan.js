@@ -26,6 +26,25 @@ const FRONTAGE = 13.5; // metres a main street's frontage reaches beyond its edg
 const ALONG = 0.8; // cosine threshold (~37 deg) above which a lane leg is considered parallel to a street
 const LEAST_LANE = 16; // minimum retained length of a cut lane segment, metres
 
+/**
+ * Whether a point lies inside a town's optional outline, given as ordered legs `{ a: [u,v], b: [u,v] }`.
+ * Without an outline every point in the ordinary rectangular frame is inside.
+ * @param {object} p - Town plan descriptor with an optional `outline` array.
+ * @param {number} u - Town-frame U in metres.
+ * @param {number} v - Town-frame V in metres.
+ * @returns {boolean} True inside the wall.
+ */
+export function insideOutline(p, u, v) {
+  if (!p.outline) return true;
+  let inside = false;
+  for (const leg of p.outline) {
+    const [ax, av] = leg.a,
+      [bx, bv] = leg.b;
+    if (av > v !== bv > v && u < ((bx - ax) * (v - av)) / (bv - av) + ax) inside = !inside;
+  }
+  return inside;
+}
+
 // Reusable row-span scratch bounds for turned-rectangle rasterisation.
 const span = { from: 0, to: -1 };
 const SPAN_MARGIN = 1;
@@ -59,7 +78,7 @@ export function townPlan(p) {
     const j = Math.floor(v);
     return i < 0 || j < 0 || i >= nu || j >= nv ? -1 : j * nu + i;
   };
-  return {
+  const result = {
     p,
     town: p.town,
     nu,
@@ -79,6 +98,9 @@ export function townPlan(p) {
     },
     index,
   };
+  if (p.outline)
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) if (!insideOutline(p, i + 0.5 - p.half, j + 0.5)) cells[j * nu + i] = KEPT;
+  return result;
 }
 
 function rowSpan(cu, cv, hu, hv, du, dv, v) {
@@ -317,6 +339,7 @@ export function layTown(p, rng, open = []) {
   const m = t.margin;
   plan.kept = [...t.kept, ...open];
   for (const k of plan.kept) stampArea(plan, k, KEPT);
+  for (const camp of t.camps ?? []) stampDisc(plan, camp.u, camp.v, camp.r, KEPT);
   stampRect(plan, -p.half + m / 2, p.depth / 2, m / 2, p.depth / 2, 1, 0, KEPT);
   stampRect(plan, p.half - m / 2, p.depth / 2, m / 2, p.depth / 2, 1, 0, KEPT);
   stampRect(plan, 0, p.depth - m / 2, p.half, m / 2, 1, 0, KEPT);

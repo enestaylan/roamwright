@@ -7,6 +7,7 @@
  */
 
 import { FREE, HOUSE, LANE, SQUARE, STREET, districtAt, rectFree, stampRect } from './town-plan.js';
+import { compoundLots } from './town-compound.js';
 
 const LOT_W = { street: [6, 11], lane: [5, 9.5] }; // lot frontage range by way kind, metres
 const LOT_D = { street: [8, 13], lane: [7, 11] }; // lot depth range by way kind, metres
@@ -24,12 +25,12 @@ function stampLot(plan, { u, v, w, d, du, dv }, index) {
   stampRect(plan, u, v, w / 2 - 0.1, d / 2 - 0.1, -dv, du, HOUSE, index);
 }
 
-function addLot(plan, lots, lot) {
+function addLot(plan, lots, lot, reserved = false) {
   const { u, v, w, d, du, dv } = lot;
   // Local frontage axis (au, av) runs perpendicular to the door-facing unit vector (du, dv).
   const au = -dv;
   const av = du;
-  if (!rectFree(plan, u, v, w / 2 - 0.35, d / 2 - 0.35, au, av)) return false;
+  if (!reserved && !rectFree(plan, u, v, w / 2 - 0.35, d / 2 - 0.35, au, av)) return false;
   stampLot(plan, lot, lots.length);
   lots.push(lot);
   return true;
@@ -134,7 +135,7 @@ function fillBehind(plan, rng, lots, styles) {
 // In compact towns, leaves 15% of outermost ordinary lots unbuilt before building walls, lanterns or party-wall checks.
 function openOuterLots(plan, lots, ground) {
   const depth = lot => Math.min(plan.p.half - Math.abs(lot.u), lot.v, plan.p.depth - lot.v);
-  const outer = lots.filter(lot => !lot.street && !lot.court && lot.faces !== 'souk').sort((a, b) => depth(a) - depth(b));
+  const outer = lots.filter(lot => !lot.street && !lot.court && !lot.compound && lot.faces !== 'souk').sort((a, b) => depth(a) - depth(b));
   for (const lot of outer.slice(0, Math.round(lots.length * 0.15))) lot.open = true;
   // Rebuild occupancy from pre-house ground and the lots that remain built so edges stay exact.
   plan.cells.set(ground);
@@ -161,6 +162,8 @@ export function townLots(plan, rng, { frontages = null, styles = null } = {}) {
   for (const line of plan.lines) if (line.souk) rowAlong(plan, rng, { ...line, kind: 'lane' }, lots);
   for (const line of plan.lines) if (line.kind === 'lane') rowAlong(plan, rng, line, lots);
   fillBehind(plan, rng, lots, styles);
+  // A compound's own circle is reserved first, so only its inward-facing lots may build there.
+  for (const lot of compoundLots(plan, rng)) addLot(plan, lots, lot, true);
   if (ground) openOuterLots(plan, lots, ground);
   for (const lot of lots) {
     lot.around = aroundLot(plan, lot);
