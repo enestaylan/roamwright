@@ -237,18 +237,36 @@ function compareSpeedGuardFiles({
       }
     }
   }
+  // A place measured that the baseline does not hold yet (a land or city added since it was kept) has no history of its own:
+  // it is held to its peers instead, no worse than the worst kept value of its kind, so a new place starts at the bar the
+  // others reached rather than going unjudged until the next `keep`.
+  let added = 0;
+  for (const [kind, unit, slack] of kinds) {
+    const kept = Object.values(base[kind] || {}).filter(Number.isFinite);
+    if (!kept.length) continue;
+    const bar = Math.max(...kept);
+    for (const [name, is] of Object.entries(now[kind] || {})) {
+      if (name in (base[kind] || {}) || !Number.isFinite(is)) continue;
+      added++;
+      const verdict = is > bar * (1 + tolerance) + slack ? 'WORSE ' : 'new   ';
+      if (verdict === 'WORSE ') worse++;
+      diffLines.push(
+        `${verdict} ${kind.padEnd(7)} ${String(is).padStart(9)} ${unit.padEnd(2)} against the worst kept ${bar} (no baseline yet)  ${name}`,
+      );
+    }
+  }
   lines.push(`guard: ${now.commit || 'this build'} (${now.when}) against the baseline of ${base.commit || '?'} (${base.when})`);
   lines.push(...diffLines);
   if (worse) {
     lines.push(
       `guard: ${worse} worse by more than a tenth: find what cost it, or keep a new baseline if it was meant (${updateCmd}) and say so`,
     );
-    return { exitCode: 1, slow: 0, worse, better, lines };
+    return { exitCode: 1, slow: 0, worse, better, added, lines };
   }
   lines.push(
-    `guard: nothing worse by more than a tenth${better ? `; ${better} better by more than a tenth: keep a new baseline (${updateCmd})` : ''}`,
+    `guard: nothing worse by more than a tenth${better ? `; ${better} better by more than a tenth: keep a new baseline (${updateCmd})` : ''}${added ? `; ${added} new, within the worst kept: keep a new baseline to hold them to their own (${updateCmd})` : ''}`,
   );
-  return { exitCode: 0, slow: 0, worse, better, lines };
+  return { exitCode: 0, slow: 0, worse, better, added, lines };
 }
 
 module.exports = {
