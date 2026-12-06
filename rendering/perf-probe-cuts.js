@@ -19,9 +19,10 @@ const keep = text => text;
  * @param {(text: string) => string} [cut.after] Applied to the fragment shader after it.
  * @param {(text: string) => string} [cut.vertex] Applied to the vertex shader after it.
  * @param {(copy: import('three').Material) => void} [cut.change] Applied to each copy once made (its defines, its precision).
+ * @param {(shader: object, copy: import('three').Material) => void} [cut.compile] Applied to the complete shader after every text cut, for added uniforms.
  * @returns {import('three').Material[]} The copy for each mesh, in the meshes' order.
  */
-export function shaderCutVariants(meshes, key, { before = keep, after = keep, vertex = keep, change = () => {} } = {}) {
+export function shaderCutVariants(meshes, key, { before = keep, after = keep, vertex = keep, change = () => {}, compile = () => {} } = {}) {
   const made = new Map();
   return meshes.map(mesh => {
     const own = mesh.material;
@@ -34,6 +35,7 @@ export function shaderCutVariants(meshes, key, { before = keep, after = keep, ve
         own.onBeforeCompile(shader, renderer);
         shader.fragmentShader = after(shader.fragmentShader);
         shader.vertexShader = vertex(shader.vertexShader);
+        compile(shader, copy);
       };
       copy.customProgramCacheKey = () => `${own.customProgramCacheKey()}:${key}`;
       made.set(own, copy);

@@ -27,7 +27,7 @@ function compiled(material, part = 'fragmentShader') {
     uniforms: {},
   };
   material.onBeforeCompile(shader, null);
-  return shader[part];
+  return part === null ? shader : shader[part];
 }
 
 const cutNamed = key => materialPartCuts({ samplers: ['map', 'uTex'] }).find(row => row[1] === key)[2];
@@ -41,6 +41,10 @@ test('a cut copy keeps its original defines and patch, is keyed apart, and is ma
       before: text => (order.push('before'), text),
       after: text => (order.push('after'), text.replace('normalize(normal + dFdx(vUv.xyx))', 'normal')),
       change: copy => (copy.defines.CUT = ''),
+      compile(shader, copy) {
+        order.push('compile');
+        shader.uniforms.fromCopy = copy.defines.CUT;
+      },
     });
   assert.equal(copies[0], copies[2], 'one copy for a shared material');
   assert.notEqual(copies[0], copies[1]);
@@ -48,8 +52,10 @@ test('a cut copy keeps its original defines and patch, is keyed apart, and is ma
   assert.deepEqual(shared.defines, { OWN: '' }, 'the original keeps its own');
   assert.equal(copies[0].customProgramCacheKey(), 'surface:trial');
   assert.equal(copies[1].customProgramCacheKey(), 'other:trial');
-  const text = compiled(copies[0]);
-  assert.deepEqual(order, ['before', 'after']);
+  const shader = compiled(copies[0], null),
+    text = shader.fragmentShader;
+  assert.deepEqual(order, ['before', 'after', 'compile']);
+  assert.equal(shader.uniforms.fromCopy, '');
   assert.match(text, /texture2D\(uTex, vUv\)/, "the original's patch runs");
   assert.doesNotMatch(text, /dFdx/, 'and the after-cut over it');
 });

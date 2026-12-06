@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from 'three';
+import { shaderCutVariants } from '../rendering/perf-probe-cuts.js';
+import { measureNearVertexOutputs, vertexOutputCuts } from '../rendering/perf-probe-vertices.js';
+import { measureTriangleDensity, projectTriangleDensity } from '../rendering/perf-probe-vertices-density.js';
+
+function surface() {
+  const material = new THREE.MeshStandardMaterial();
+  material.onBeforeCompile = shader => {
+    const declarations = 'varying vec3 vL; varying vec3 vLN; varying vec3 vHalf; varying float vSeed; varying vec2 vCW; varying float vWy;';
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${declarations}`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\n${declarations}`);
+  };
+  return material;
+}
+
+function compiled(key, stage) {
+  const cut = vertexOutputCuts().find(row => row[1] === key)?.[2];
+  assert.ok(cut, `known cut ${key}`);
+  const [copy] = shaderCutVariants([new THREE.Mesh(undefined, surface())], key, cut),
+    shader = {
+      vertexShader: THREE.ShaderLib.physical.vertexShader,
+      fragmentShader: THREE.ShaderLib.physical.fragmentShader,
+      uniforms: {},
+    };
+  copy.onBeforeCompile(shader, null);
+  return shader[stage];
+}
+
+test('position outputs are demoted in both stages and view position is reconstructed from the fragment coordinates', () => {
+  const vertex = compiled('position', 'vertexShader'),
+    fragment = compiled('position', 'fragmentShader');
+  assert.doesNotMatch(vertex, /varying vec3 vViewPosition/);
+  assert.match(vertex, /^vec3 vViewPosition;/m);
+  assert.doesNotMatch(fragment, /varying vec3 vViewPosition/);
+  assert.match(fragment, /uniform mat4 probeViewFromClip/);
+  assert.match(fragment, /vViewPosition = -probeViewPosition\(\)/);
+  assert.match(fragment, /gl_FragCoord\.z \* 2\.0 - 1\.0/);
+});
+
+test('shadow outputs are demoted inside the stock chunks and their coordinates are rebuilt per fragment', () => {
+  const vertex = compiled('shadows', 'vertexShader'),
+    fragment = compiled('shadows', 'fragmentShader');
+  for (const name of [
+    'vSunShadowWorldPosition',
+    'vSunShadowWorldNormal',
+    'vDirectionalShadowCoord',
+    'vPointShadowCoord',
+    'vSpotLightCoord',
+  ]) {
+    assert.doesNotMatch(vertex, new RegExp(`varying\\s+vec[234]\\s+${name}`), name);
+    assert.doesNotMatch(fragment, new RegExp(`varying\\s+vec[234]\\s+${name}`), name);
+  }
+  assert.match(fragment, /uniform mat4 directionalShadowMatrix/);
+  assert.match(fragment, /vDirectionalShadowCoord\[ i \] = directionalShadowMatrix\[ i \] \* shadowWorldPosition/);
+  assert.match(fragment, /vec4 worldPosition = vec4\(cameraPosition/);
+});
+
+test('normal, tangent, fog and UV outputs are removed from their stock declarations', () => {
+  assert.doesNotMatch(compiled('normal', 'vertexShader'), /varying vec3 vNormal/);
+  assert.match(compiled('normal', 'fragmentShader'), /vNormal = normalize\(cross\(dFdx\(vViewPosition\)/);
+  assert.doesNotMatch(compiled('tangent', 'vertexShader'), /varying vec3 vTangent|varying vec3 vBitangent/);
+  assert.match(compiled('tangent', 'fragmentShader'), /getTangentFrame/);
+  assert.doesNotMatch(compiled('fog', 'vertexShader'), /varying float vFogDepth/);
+  assert.match(compiled('fog', 'fragmentShader'), /vFogDepth = vViewPosition\.z/);
+  const uvMaterial = new THREE.MeshStandardMaterial({ map: new THREE.Texture() }),
+    cut = vertexOutputCuts().find(row => row[1] === 'uvs')[2],
+    [copy] = shaderCutVariants([new THREE.Mesh(undefined, uvMaterial)], 'uvs', cut),
+    shader = {
+      vertexShader: THREE.ShaderLib.physical.vertexShader,
+      fragmentShader: THREE.ShaderLib.physical.fragmentShader,
+      uniforms: {},
+    };
+  copy.onBeforeCompile(shader, null);
+  assert.doesNotMatch(shader.vertexShader, /varying vec2 vMapUv/);
+  assert.doesNotMatch(shader.fragmentShader, /varying vec2 vMapUv/);
+  assert.match(shader.fragmentShader, /vMapUv = vec2\(0\.0\)/);
+});
+
+test('projected surface outputs are demoted and pinned without a zero normal', () => {
+  const vertex = compiled('projection', 'vertexShader'),
+    fragment = compiled('projection', 'fragmentShader');
+  for (const name of ['vL', 'vLN', 'vHalf', 'vSeed', 'vCW', 'vWy']) {
+    assert.doesNotMatch(vertex, new RegExp(`varying\\s+(?:vec[234]|float)\\s+${name}\\s*;`), name);
+    assert.doesNotMatch(fragment, new RegExp(`varying\\s+(?:vec[234]|float)\\s+${name}\\s*;`), name);
+  }
+  assert.match(fragment, /vLN = vec3\(0\.0, 1\.0, 0\.0\)/);
+  assert.match(fragment, /vHalf = vec3\(1000\.0\)/);
+});
+
+function densityGeometry() {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(
+      [-1, -1, -5, 1, -1, -5, 0, 1, -5, -0.001, -0.001, -5, 0.001, -0.001, -5, 0, 0.001, -5, -1, -1, 1, 1, -1, 1, 0, 1, 1],
+      3,
+    ),
+  );
+  return geometry;
+}
+
+test('the density census counts projected area, near-clipped triangles and off-screen bounds', () => {
+  const camera = new THREE.PerspectiveCamera(90, 1, 1, 100);
+  camera.updateMatrixWorld();
+  const mesh = new THREE.Mesh(densityGeometry(), new THREE.MeshBasicMaterial());
+  mesh.updateMatrixWorld();
+  const row = projectTriangleDensity(mesh, camera, 100, 100);
+  assert.equal(row.triangles, 3);
+  assert.equal(row.onScreen, 2);
+  assert.equal(row.subpixel, 1);
+  assert.equal(row.clipped, 1);
+  assert.ok(row.width > 10 && row.height > 10);
+  const away = new THREE.Mesh(densityGeometry(), new THREE.MeshBasicMaterial());
+  away.position.x = 1000;
+  away.updateMatrixWorld();
+  const off = projectTriangleDensity(away, camera, 100, 100);
+  assert.equal(off.onScreen, 0);
+  assert.equal(off.width * off.height, 0);
+});
+
+test('the asynchronous density census totals rows and yields between meshes', async () => {
+  const camera = new THREE.PerspectiveCamera(90, 1, 1, 100);
+  camera.updateMatrixWorld();
+  const mesh = new THREE.Mesh(densityGeometry(), new THREE.MeshBasicMaterial());
+  mesh.updateMatrixWorld();
+  let yields = 0;
+  const result = await measureTriangleDensity([mesh, mesh], camera, 100, 100, {
+    wait: async () => yields++,
+  });
+  assert.equal(result.rows.length, 2);
+  assert.equal(result.totals.triangles, 6);
+  assert.equal(result.totals.onScreen, 4);
+  assert.equal(result.totals.subpixel, 2);
+  assert.equal(yields, 2);
+});
+
+test('the vertex probe runs the control and selected cuts, then restores every original material', async () => {
+  const scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(),
+    geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, -5, 1, -1, -5, 0, 1, -5], 3));
+  geometry.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geometry, surface());
+  scene.add(mesh);
+  const original = mesh.material,
+    viewport = [0, 0, 100, 100],
+    renderer = {
+      getDrawingBufferSize: target => target.set(100, 100),
+      getContext: () => ({ VIEWPORT: 0, getParameter: () => viewport }),
+      properties: { get: () => ({}) },
+    };
+  let turns = 0;
+  const lines = await measureNearVertexOutputs(
+    {
+      byTurns: async (change, back) => {
+        turns++;
+        change();
+        assert.notEqual(mesh.material, original);
+        back();
+        assert.equal(mesh.material, original);
+        return '60 against 60';
+      },
+    },
+    { renderer, scene, camera, tell: () => {}, wait: async () => {}, only: ['fog', 'position'] },
+  );
+  assert.equal(turns, 3);
+  assert.equal(lines.length, 3);
+  assert.match(lines[0], /^a copy of itself/);
+  assert.match(lines[1], /view and world-position/);
+  assert.match(lines[2], /fog depth/);
+  assert.equal(mesh.material, original);
+});
