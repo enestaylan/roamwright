@@ -78,6 +78,24 @@ def evaluate_flown(seen, asked, mode=""):
     )
 
 
+def with_new_places(places, standing, flown):
+    """Add each of `places` the baseline does not hold (a place a world adds) to what is asked, held to the worst the baseline
+    keeps: the lowest standing floor and the weakest flight, so a new place starts at the bar the others reached."""
+    standing, flown = dict(standing), dict(flown)
+    new = [place for place in places if place not in standing and place not in flown]
+    if new and standing:
+        floor = min(standing.values())
+        standing.update((place, floor) for place in new)
+    if new and flown:
+        worst = {
+            "least": min(f["least"] for f in flown.values()),
+            "over100": max(f["over100"] for f in flown.values()),
+            "over50": max(f["over50"] for f in flown.values()),
+        }
+        flown.update((place, dict(worst)) for place in new)
+    return standing, flown, new
+
+
 def format_baseline(header, preset, measured_standing, measured_flown, margin=3):
     """Format a refreshed phone-baseline YAML document preserving leading comment lines."""
     body = f"preset: {preset}\nstanding:\n" + "".join(f"  {place}: {shown - margin}\n" for place, shown in measured_standing.items())
@@ -121,6 +139,11 @@ def parse_args(argv):
     parser.add_argument("--standing-s", type=int, default=45, help="Duration of standing probe=count run in seconds")
     parser.add_argument("--flown-s", type=int, default=95, help="Duration of flown probe=route run in seconds")
     parser.add_argument("--label", default="", help="Display label for baseline path in status output")
+    parser.add_argument(
+        "--places",
+        default="",
+        help="Comma-separated places to measure as well; one the baseline does not hold is held to the worst it keeps",
+    )
     return parser.parse_args(argv)
 
 
@@ -128,6 +151,9 @@ def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
     baseline_path = Path(args.baseline)
     preset, standing, flown = read_baseline(baseline_path)
+    standing, flown, new = with_new_places([p for p in args.places.split(",") if p], standing, flown)
+    if new:
+        print(f"phone-guard: {', '.join(new)} not in the baseline yet: held to the worst it keeps", flush=True)
     failed, measured_standing, measured_flown = [], {}, {}
     for place, floor in standing.items():
         shown = measured_standing[place] = parse_standing_log(

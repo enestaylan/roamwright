@@ -253,6 +253,7 @@ test('phone-guard.py parses baselines, extracts probe metrics, evaluates floors,
     '  "ok_fl": mod.evaluate_flown(fl, flown["location/harbour"]),',
     '  "fail_fl": mod.evaluate_flown({"least": 45, "over50": 1, "over100": 0}, flown["location/harbour"]),',
     '  "kept": mod.format_baseline("# header\\n", preset, {"location/harbour": st}, {"location/harbour": fl}, margin=3),',
+    '  "added": mod.with_new_places(["location/harbour", "location/cove"], {"location/harbour": 55, "location/fort": 50}, {"location/harbour": {"least": 48, "over100": 1, "over50": 2}, "location/fort": {"least": 52, "over100": 0, "over50": 3}}),',
     '}',
     'print(json.dumps(out))',
   ].join('\n');
@@ -268,6 +269,11 @@ test('phone-guard.py parses baselines, extracts probe metrics, evaluates floors,
   assert.equal(parsed.fail_fl, false);
   assert.match(parsed.kept, /location\/harbour: 55/);
   assert.match(parsed.kept, /least: 47, over100: 1, over50: 2/);
+  const [standingAsked, flownAsked, added] = parsed.added;
+  assert.deepEqual(added, ['location/cove']);
+  assert.equal(standingAsked['location/cove'], 50);
+  assert.equal(standingAsked['location/harbour'], 55);
+  assert.deepEqual(flownAsked['location/cove'], { least: 48, over100: 1, over50: 3 });
 });
 
 test('ios-sim.sh checks its port only after it holds the turn, so a queued run waits instead of failing on the run before', () => {
