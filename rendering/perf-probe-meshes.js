@@ -295,18 +295,28 @@ export async function measureMeshFamilies(sampler, scene, onlyGroup = null) {
 }
 
 /**
- * The near uninstanced meshes (bounds within {@link NEAR_METRES} of the camera) but the ground, of one material each without
- * uniform records of its own: those whose material a copy can stand in for (a multi-material mesh would lose its groups,
- * a material with its own uniforms the page's live values).
+ * The near uninstanced meshes (bounds within {@link NEAR_METRES} of the camera) but the ground, of one material each. Existing
+ * piece batches and their material views are included: they are single submissions even though their pieces are batched.
  *
  * @param {THREE.Scene} scene
  * @param {THREE.Camera} camera
  * @returns {THREE.Mesh[]}
  */
-function nearOwnMaterials(scene, camera) {
+export function nearSingleMeshes(scene, camera) {
   return visibleParts(scene).meshes.single.filter(
-    mesh => mesh.name !== 'ground' && comesNear(mesh, camera, NEAR_METRES) && mesh.material?.isMaterial && !mesh.material.uniforms,
+    mesh => mesh.name !== 'ground' && comesNear(mesh, camera, NEAR_METRES) && mesh.material?.isMaterial,
   );
+}
+
+/**
+ * The near single-material meshes whose material has no uniform record of its own, so an unlit copy can stand in for it.
+ *
+ * @param {THREE.Scene} scene
+ * @param {THREE.Camera} camera
+ * @returns {THREE.Mesh[]}
+ */
+export function nearOwnMaterials(scene, camera) {
+  return nearSingleMeshes(scene, camera).filter(mesh => !mesh.material.uniforms);
 }
 
 /**

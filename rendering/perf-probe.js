@@ -26,6 +26,7 @@ import {
   visibleParts,
 } from './perf-probe-meshes.js';
 import { measureVisibleStalls } from './frame-stalls.js';
+import { measureNearDraws } from './perf-probe-draws.js';
 import { flyProbeRoute } from './probe-route.js';
 
 const SETTLE_MS = 12000,
@@ -46,11 +47,12 @@ const SETTLE_MS = 12000,
  * `stalls` (what the time between frames is made of, and what each frame hands the card), `meshes` (what
  * the uninstanced meshes cost: triangles, draws, or the lit shaders), `families` (the crowds, the skinned figures, the ground
  * and the other instanced and single meshes, each left out by turns), `meshlight` (the near meshes' lighting stages),
- * `meshmaterial` (the near meshes' material, part by part) and `scene` (a whole scene's frames shown, its slowest window,
+ * `meshmaterial` (the near meshes' material, part by part), `draws` (their actual draw, program and uniform work, with static-merge
+ * and repeated-program-refresh trials) and `scene` (a whole scene's frames shown, its slowest window,
  * and its preset and scale changes, without holding either fit; with `held`, at the preset and world scale it opened with
  * throughout, so each window tells what that preset costs at that beat). A positive `turns` query value overrides the
  * default turn-about pair count for a shorter but less settled measurement; `cuts` (comma-separated keys) chooses the
- * `meshmaterial` trials to run.
+ * `meshmaterial` trials to run, and `trials=static,snapshot,cache` chooses `draws` trials (the control always runs).
  *
  * @param {object} options
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).
@@ -287,6 +289,18 @@ export async function runSelfProbe({
       tell: part => noteLog('note', `probe at ${state.quality}: ${part}`),
       wait,
       only: query.get('cuts')?.split(',') ?? null,
+      rebuiltMs,
+    });
+    for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
+  } else if (mode === 'draws') {
+    const told = await measureNearDraws(sampler, {
+      renderer,
+      scene,
+      camera,
+      getFrame: () => state.frame,
+      tell: part => noteLog('note', `probe at ${state.quality}: ${part}`),
+      wait,
+      only: query.get('trials')?.split(',') ?? null,
       rebuiltMs,
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
