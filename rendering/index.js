@@ -176,6 +176,7 @@ export {
   meshFamilies,
   meshGroupName,
   meshWeight,
+  nearUninstancedMeshes,
   visibleParts,
 } from './perf-probe-meshes.js';
 export { runSelfProbe } from './perf-probe.js';

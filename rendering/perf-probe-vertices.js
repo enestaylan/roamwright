@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { releaseRetainedArrays } from '../geometry/geometry-view.js';
 import { materialPartCuts, shaderCutVariants } from './perf-probe-cuts.js';
-import { nearOwnMaterials } from './perf-probe-meshes.js';
+import { meshGroupName, nearUninstancedMeshes } from './perf-probe-meshes.js';
 import { measureTriangleDensity } from './perf-probe-vertices-density.js';
 
 const POSITION = ['vViewPosition', 'vWorldPosition'];
@@ -204,7 +204,7 @@ export function vertexOutputCuts() {
  * @param {number} [options.worldScale=1] Main-pass drawing scale inside the output picture, for the density census.
  * @param {(text: string) => void} options.tell Census and diagnostic writer.
  * @param {(ms: number) => Promise<void>} options.wait
- * @param {string[] | null} [options.only=null] Trial keys to run; the control always runs.
+ * @param {string[] | null} [options.only=null] Trial keys to run; the control always runs. `['census']` skips every material trial.
  * @param {number} [options.rebuiltMs=2000] Compile/settle wait for each variant.
  * @returns {Promise<string[]>} One by-turns line per selected trial.
  */
@@ -217,8 +217,8 @@ export async function measureNearVertexOutputs(sampler, options) {
 }
 
 async function measureVertexOutputs(sampler, { renderer, scene, camera, worldScale = 1, tell, wait, only = null, rebuiltMs = 2000 }) {
-  const near = nearOwnMaterials(scene, camera),
-    lit = near.filter(mesh => mesh.material.isMeshStandardMaterial),
+  const near = nearUninstancedMeshes(scene, camera),
+    lit = near.filter(mesh => mesh.material?.isMeshStandardMaterial && !mesh.material.uniforms),
     worn = lit.map(mesh => mesh.material),
     size = renderer.getDrawingBufferSize(new THREE.Vector2()),
     width = Math.max(1, Math.round(size.x * worldScale)),
@@ -227,7 +227,7 @@ async function measureVertexOutputs(sampler, { renderer, scene, camera, worldSca
   const census = await measureTriangleDensity(near, camera, width, height, {
     tell(mesh, row) {
       tell(
-        `${mesh.name || mesh.parent?.name || mesh.type}: ${row.triangles} triangles, ${row.onScreen} on screen, ` +
+        `${meshGroupName(mesh)}: ${row.triangles} triangles, ${row.onScreen} on screen, ` +
           `${row.subpixel} under one pixel, ${row.clipped} near-clipped; screen ${row.width.toFixed(1)} x ${row.height.toFixed(1)} px at ${width} x ${height}`,
       );
     },
@@ -240,7 +240,9 @@ async function measureVertexOutputs(sampler, { renderer, scene, camera, worldSca
       `${census.totals.subpixel} under one pixel (${((census.totals.subpixel / (census.totals.onScreen || 1)) * 100).toFixed(1)}%), ` +
       `${census.totals.clipped} near-clipped`,
   );
-  if (lit.length !== near.length) tell(`${near.length - lit.length} non-Standard near meshes censused but left out of the output trials`);
+  if (lit.length !== near.length)
+    tell(`${near.length - lit.length} near meshes without their own Standard material censused but left out of the output trials`);
+  if (only?.includes('census')) return [];
   const viewFromClip = camera.projectionMatrixInverse.clone(),
     definitions = [['a copy of itself (the check: the same)', 'same', {}], ...vertexOutputCuts()],
     trials = definitions

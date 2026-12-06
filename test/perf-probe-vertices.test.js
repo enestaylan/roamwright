@@ -195,6 +195,32 @@ test('the asynchronous density census totals rows and yields between meshes', as
   assert.deepEqual(delays, [60, 60]);
 });
 
+test('the census-only selection never creates or swaps a material trial', async () => {
+  const scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(),
+    geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, -5, 1, -1, -5, 0, 1, -5], 3));
+  geometry.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geometry, surface());
+  scene.add(mesh);
+  const original = mesh.material;
+  let turns = 0;
+  const rows = await measureNearVertexOutputs(
+    { byTurns: async () => turns++ },
+    {
+      renderer: { getDrawingBufferSize: target => target.set(100, 100) },
+      scene,
+      camera,
+      tell: () => {},
+      wait: async () => {},
+      only: ['census'],
+    },
+  );
+  assert.deepEqual(rows, []);
+  assert.equal(turns, 0);
+  assert.equal(mesh.material, original);
+});
+
 test('the vertex probe runs the control and selected cuts, then restores every original material', async () => {
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(),

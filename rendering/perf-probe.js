@@ -53,7 +53,7 @@ const SETTLE_MS = 12000,
  * and its preset and scale changes, without holding either fit; with `held`, at the preset and world scale it opened with
  * throughout, so each window tells what that preset costs at that beat). A positive `turns` query value overrides the
  * default turn-about pair count for a shorter but less settled measurement; `cuts` (comma-separated keys) chooses the
- * `meshmaterial` or `vertices` trials to run, and `trials=static,snapshot,cache` chooses `draws` trials (the control always runs).
+ * `meshmaterial` or `vertices` trials to run (`census` alone skips the vertex trials), and `trials=static,snapshot,cache` chooses `draws` trials (the control always runs).
  *
  * @param {object} options
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).

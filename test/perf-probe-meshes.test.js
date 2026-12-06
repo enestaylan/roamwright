@@ -7,6 +7,7 @@ import {
   meshFamilies,
   meshGroupName,
   meshWeight,
+  nearUninstancedMeshes,
   visibleParts,
 } from '../rendering/perf-probe-meshes.js';
 
@@ -159,6 +160,7 @@ test('the near-light probe leaves multi-material meshes to their own groups', as
   grouped.geometry.computeBoundingSphere();
   single.geometry.computeBoundingSphere();
   scene.add(grouped, single);
+  assert.equal(nearUninstancedMeshes(scene, camera).length, 2, 'the density set includes a multi-material mesh');
   const report = await measureNearLightParts({ byTurns: async () => 'unchanged' }, { renderer: null, scene, camera, wait: async () => {} });
   assert.match(report, /the 1 near meshes/);
 });
