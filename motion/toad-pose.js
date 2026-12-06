@@ -10,8 +10,8 @@ const states = new WeakMap();
  * @param {number} time Elapsed seconds.
  */
 export function toadPose(actor, out, dt, time) {
-  const state = states.get(actor.group) || { x: null, z: 0, phase: 0 };
-  states.set(actor.group, state);
+  let state = states.get(actor.group);
+  if (!state) states.set(actor.group, (state = { x: null, z: 0, phase: 0 }));
   const moved = state.x === null ? 0 : Math.hypot(actor.x - state.x, actor.z - state.z);
   state.x = actor.x;
   state.z = actor.z;
