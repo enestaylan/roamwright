@@ -4,7 +4,12 @@ import * as THREE from 'three';
 import { releaseArray, retainUploadedArrays } from '../geometry/geometry-view.js';
 import { shaderCutVariants } from '../rendering/perf-probe-cuts.js';
 import { measureNearVertexOutputs, vertexOutputCuts } from '../rendering/perf-probe-vertices.js';
-import { measureTriangleDensity, projectTriangleDensity } from '../rendering/perf-probe-vertices-density.js';
+import {
+  captureMainPassMeshes,
+  measureTriangleDensity,
+  meshCensusName,
+  projectTriangleDensity,
+} from '../rendering/perf-probe-vertices-density.js';
 
 function surface() {
   const material = new THREE.MeshStandardMaterial();
@@ -129,6 +134,45 @@ test('the density census counts projected area, near-clipped triangles and off-s
   assert.equal(off.width * off.height, 0);
 });
 
+test('the census names repeated meshes uniquely and measures their transformed centre distance', () => {
+  const group = new THREE.Group();
+  group.name = 'outer ward';
+  const mesh = new THREE.Mesh(densityGeometry(), new THREE.MeshBasicMaterial());
+  mesh.name = 'roof';
+  mesh.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(1, 2, 3), 5);
+  mesh.position.set(4, 5, 6);
+  group.add(mesh);
+  group.updateMatrixWorld(true);
+  const camera = new THREE.PerspectiveCamera(90, 1, 1, 100);
+  camera.position.set(1, 1, 1);
+  camera.updateMatrixWorld();
+  const row = projectTriangleDensity(mesh, camera, 100, 100);
+  assert.ok(Math.abs(row.distance - Math.sqrt(116)) < 1e-10);
+  assert.deepEqual(row.centre, [5, 7, 9]);
+  assert.equal(meshCensusName(mesh, 4), `#4 outer ward/roof (Mesh object ${mesh.id}, geometry ${mesh.geometry.id}, roof)`);
+});
+
+test('the main-pass capture records only the held camera and restores the renderer', async () => {
+  const camera = new THREE.PerspectiveCamera(),
+    otherCamera = new THREE.PerspectiveCamera(),
+    mesh = new THREE.Mesh(densityGeometry(), new THREE.MeshBasicMaterial()),
+    calls = [];
+  const renderer = {
+    renderBufferDirect(view, _scene, _geometry, _material, object) {
+      calls.push([view, object]);
+    },
+  };
+  const original = renderer.renderBufferDirect,
+    drawn = await captureMainPassMeshes(renderer, camera, async () => {
+      renderer.renderBufferDirect(camera, null, null, null, mesh);
+      renderer.renderBufferDirect(otherCamera, null, null, null, new THREE.Mesh());
+    });
+  assert.equal(drawn.size, 1);
+  assert.ok(drawn.has(mesh));
+  assert.equal(renderer.renderBufferDirect, original);
+  assert.equal(calls.length, 2);
+});
+
 test('GPU-only positions are read back once with the previous array-buffer binding restored', () => {
   const buffer = {},
     previous = {},
@@ -186,12 +230,18 @@ test('the asynchronous density census totals rows and yields between meshes', as
   const delays = [];
   const result = await measureTriangleDensity([mesh, mesh], camera, 100, 100, {
     wait: async ms => delays.push(ms),
+    drawn: new Set([mesh]),
     yieldMs: 60,
   });
   assert.equal(result.rows.length, 2);
   assert.equal(result.totals.triangles, 6);
   assert.equal(result.totals.onScreen, 4);
   assert.equal(result.totals.subpixel, 2);
+  assert.equal(result.drawnTotals.triangles, 6);
+  assert.equal(result.drawnTotals.onScreen, 4);
+  assert.equal(result.drawnTotals.subpixel, 2);
+  assert.equal(result.drawnTotals.clipped, 2);
+  assert.ok(result.rows.every(row => row.drawn));
   assert.deepEqual(delays, [60, 60]);
 });
 
