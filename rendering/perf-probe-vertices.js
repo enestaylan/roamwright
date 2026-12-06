@@ -192,6 +192,7 @@ export function vertexOutputCuts() {
 /**
  * Measures the near meshes' varying groups and projected triangle density by turns against their original materials. The
  * unchanged-copy control runs first. `tell` receives one line per mesh and a totals row; the return value holds the FPS rows.
+ * The census covers every eligible near mesh, while only Standard materials enter the Standard-output trials.
  * Zero changed shader texts and failed compilations are printed so neither can be mistaken for a performance finding. Source
  * arrays retained for the census are released in `finally`, including when a diagnostic fails.
  *
@@ -217,7 +218,8 @@ export async function measureNearVertexOutputs(sampler, options) {
 
 async function measureVertexOutputs(sampler, { renderer, scene, camera, worldScale = 1, tell, wait, only = null, rebuiltMs = 2000 }) {
   const near = nearOwnMaterials(scene, camera),
-    worn = near.map(mesh => mesh.material),
+    lit = near.filter(mesh => mesh.material.isMeshStandardMaterial),
+    worn = lit.map(mesh => mesh.material),
     size = renderer.getDrawingBufferSize(new THREE.Vector2()),
     width = Math.max(1, Math.round(size.x * worldScale)),
     height = Math.max(1, Math.round(size.y * worldScale));
@@ -237,6 +239,7 @@ async function measureVertexOutputs(sampler, { renderer, scene, camera, worldSca
       `${census.totals.subpixel} under one pixel (${((census.totals.subpixel / (census.totals.onScreen || 1)) * 100).toFixed(1)}%), ` +
       `${census.totals.clipped} near-clipped`,
   );
+  if (lit.length !== near.length) tell(`${near.length - lit.length} non-Standard near meshes censused but left out of the output trials`);
   const viewFromClip = camera.projectionMatrixInverse.clone(),
     definitions = [['a copy of itself (the check: the same)', 'same', {}], ...vertexOutputCuts()],
     trials = definitions
@@ -250,7 +253,7 @@ async function measureVertexOutputs(sampler, { renderer, scene, camera, worldSca
               if (after !== text) tally.programs++;
               return after;
             }),
-          copies = shaderCutVariants(near, key, {
+          copies = shaderCutVariants(lit, key, {
             ...cut,
             after: counted(cut.after),
             vertex: counted(cut.vertex),
@@ -267,7 +270,7 @@ async function measureVertexOutputs(sampler, { renderer, scene, camera, worldSca
           });
         return { key, what, copies, note: () => (cut.after || cut.vertex ? `${tally.programs} shader texts cut` : '') };
       }),
-    wear = materials => () => near.forEach((mesh, at) => (mesh.material = materials[at]));
+    wear = materials => () => lit.forEach((mesh, at) => (mesh.material = materials[at]));
   for (const trial of trials) {
     wear(trial.copies)();
     await wait(rebuiltMs);

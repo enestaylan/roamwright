@@ -179,8 +179,10 @@ test('the vertex probe runs the control and selected cuts, then restores every o
     geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, -5, 1, -1, -5, 0, 1, -5], 3));
   geometry.computeBoundingSphere();
-  const mesh = new THREE.Mesh(geometry, surface());
-  scene.add(mesh);
+  const mesh = new THREE.Mesh(geometry, surface()),
+    basic = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial());
+  scene.add(mesh, basic);
+  const basicMaterial = basic.material;
   retainUploadedArrays();
   const position = geometry.getAttribute('position');
   releaseArray.call(position);
@@ -201,6 +203,7 @@ test('the vertex probe runs the control and selected cuts, then restores every o
         assert.notEqual(mesh.material, original);
         back();
         assert.equal(mesh.material, original);
+        assert.equal(basic.material, basicMaterial, 'the Basic mesh is censused but never enters a Standard trial');
         return '60 against 60';
       },
     },
