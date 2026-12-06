@@ -3,15 +3,27 @@
 // every page or worker loads at startup, tree-shakes the installed Roamwright engine, and bundles Three.js.
 // Pass 2 builds the application against the self-hosted engine bundles and links final chunks via `linkApp`.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { basename, join, relative, resolve, sep } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { linkApp } from './app-parts.mjs';
+import { filesUnder } from './build-cache.mjs';
 import { checkedLiteral, walkReach } from './module-graph.mjs';
 import { buildThreeSubset } from './three-bundle.mjs';
 import { buildRoamwright, buildThree, engineImports, partitionOptionalEngine, pruneEngine, usedEngineExports } from './vendor.mjs';
 
 const STATIC = ['import-statement'];
+const TIMES = process.env.BUNDLE_TIMES === '1';
+
+async function timed(name, run) {
+  if (!TIMES) return run();
+  const start = performance.now();
+  try {
+    return await run();
+  } finally {
+    console.error(`bundle ${name}: ${((performance.now() - start) / 1000).toFixed(3)} s`);
+  }
+}
 
 const importLine = (from, to) => {
   const rel = relative(join(from, '..'), to).split('\\').join('/');
@@ -51,6 +63,7 @@ async function splitOut(filePath, pieces) {
  * @param {string | number} config.revision Three.js `REVISION`.
  * @param {(specifier: string) => string} config.resolveModule Consumer `require.resolve`.
  * @param {(sources: Record<string, string>) => Record<string, string>} config.compactShaders Shader compactor callback.
+ * @param {string[]} [config.cacheSources] Consumer scripts affecting supplied callbacks; required to cache the engine stage.
  * @param {object} config.buildOptions JSON options (esbuild options plus `metafile`, `lands`, `values`, `split`).
  * @param {string} [config.revisionsScript] Script run in a fresh Node process to produce `import.meta.bakeRevisions`.
  * @param {string[]} [config.legacyAddons=[]] Optional Three.js JSM add-on paths (without `.js`) mirrored to `vendor/three/addons`.
@@ -64,6 +77,7 @@ export async function bundleApp({
   revision,
   resolveModule,
   compactShaders,
+  cacheSources,
   buildOptions,
   revisionsScript = '',
   legacyAddons = [],
@@ -100,16 +114,18 @@ export async function bundleApp({
     },
   });
 
-  const { metafile, outputFiles } = await esbuild.build({
-    ...options,
-    treeShaking: true,
-    legalComments: 'none',
-    external: ['roamwright/*'],
-    write: false,
-    metafile: true,
-    logLevel: 'silent',
-    plugins: [sharedThree('three.module.min.js'), shaping()],
-  });
+  const { metafile, outputFiles } = await timed('esbuild page graph', () =>
+    esbuild.build({
+      ...options,
+      treeShaking: true,
+      legalComments: 'none',
+      external: ['roamwright/*'],
+      write: false,
+      metafile: true,
+      logLevel: 'silent',
+      plugins: [sharedThree('three.module.min.js'), shaping()],
+    }),
+  );
   const imports = new Map(Object.entries(metafile.inputs).map(([p, input]) => [resolve(p), input.imports]));
   const reach = (from, kinds) => walkReach(imports, from, { kinds, resolvePath: p => resolve(p) });
   const fetched = p =>
@@ -143,22 +159,39 @@ export async function bundleApp({
   };
   const engineUsedBy = paths => engineImports([...paths].flatMap(p => imports.get(p)));
 
-  await buildThree(esbuild, { resolveModule });
+  await timed('buildThree', () => buildThree(esbuild, { resolveModule }));
   const pieces = new Map();
   const dataModules = {
     name: 'world-data',
     resolveId: id => (id.startsWith('split:') ? id : null),
     load: id => (id.startsWith('split:') ? pieces.get(id.slice('split:'.length)) : shapedSource(id, pieces)),
   };
-  const three = await buildThreeSubset(
-    esbuild,
-    rollup,
-    {
-      entryPoints: options.entryPoints,
-      target: options.target,
-      plugins: [dataModules],
-    },
-    resolveModule,
+  const engineRoot = dirname(resolveModule('roamwright'));
+  const engineSources = filesUnder(
+    join(engineRoot, 'index.js'),
+    join(engineRoot, 'geometry'),
+    join(engineRoot, 'math'),
+    join(engineRoot, 'motion'),
+    join(engineRoot, 'rendering'),
+    join(engineRoot, 'runtime'),
+    join(engineRoot, 'package.json'),
+  );
+  const three = await timed('buildThreeSubset', () =>
+    buildThreeSubset(
+      esbuild,
+      rollup,
+      {
+        entryPoints: options.entryPoints,
+        target: options.target,
+        plugins: [dataModules],
+        cacheSources: [...[...imports.keys()].filter(path => existsSync(path)), ...engineSources],
+        cacheOptions: {
+          values: valueRoots.map(path => relative('.', path).split(sep).join('/')),
+          split: splitPaths.map(path => relative('.', path).split(sep).join('/')),
+        },
+      },
+      resolveModule,
+    ),
   );
   const allEngine = engineUsedBy(imports.keys());
   const startupEngine = engineUsedBy([...page, ...everyLand]);
@@ -169,57 +202,67 @@ export async function bundleApp({
     lands: landEntries.map(p => engineUsedBy(reach([resolve(p)]))),
     staticLands: lands.map(land => engineUsedBy(land)),
   });
-  const engine = await buildRoamwright(esbuild, {
-    threeFile: three.file,
-    all: allEngine,
-    used: usedEngineExports(outputFiles, metafile.outputs, { parse }),
-    startup: startupEngine,
-    workerStartup: workerStartupEngine,
-    workerJobs: workerJobsEngine,
-    optionalGroups,
-    rollup,
-    terser,
-    revision,
-    compactShaders,
-    resolveModule,
-  });
+  const engine = await timed('buildRoamwright', () =>
+    buildRoamwright(esbuild, {
+      threeFile: three.file,
+      all: allEngine,
+      used: usedEngineExports(outputFiles, metafile.outputs, { parse }),
+      startup: startupEngine,
+      workerStartup: workerStartupEngine,
+      workerJobs: workerJobsEngine,
+      optionalGroups,
+      rollup,
+      terser,
+      revision,
+      compactShaders,
+      cacheSources,
+      resolveModule,
+    }),
+  );
 
   const define = revisionsScript
     ? { 'import.meta.bakeRevisions': execFileSync(process.execPath, [revisionsScript], { encoding: 'utf8' }).trim() }
     : undefined;
-  const result = await esbuild.build({
-    ...options,
-    treeShaking: true,
-    legalComments: 'none',
-    write: false,
-    ...(define ? { define } : {}),
-    metafile: true,
-    plugins: [sharedThree(three.file), engine.plugin, shaping(extraImports)],
-  });
-  const outputs = await linkApp({
-    result,
-    directory: options.outdir,
-    entries: options.entryPoints,
-    rollup,
-    terser,
-    compactShaders,
-  });
+  const result = await timed('esbuild final page + workers', () =>
+    esbuild.build({
+      ...options,
+      treeShaking: true,
+      legalComments: 'none',
+      write: false,
+      ...(define ? { define } : {}),
+      metafile: true,
+      plugins: [sharedThree(three.file), engine.plugin, shaping(extraImports)],
+    }),
+  );
+  const outputs = await timed('linkApp', () =>
+    linkApp({
+      result,
+      directory: options.outdir,
+      entries: options.entryPoints,
+      rollup,
+      terser,
+      compactShaders,
+      resolveModule,
+    }),
+  );
   // Check the separately linked groups as well. Their exported API can keep bindings
   // that a single combined app/engine graph would otherwise eliminate.
-  await esbuild.build({
-    entryPoints: [
-      ...options.entryPoints.map(entry => join(options.outdir, basename(entry))),
-      ...engine.manifest.files.map(file => join('vendor', file)),
-    ],
-    outdir: options.outdir + '-verify',
-    entryNames: '[dir]/[name]',
-    bundle: true,
-    splitting: true,
-    write: false,
-    logOverride: { 'import-is-undefined': 'error' },
-    format: 'esm',
-    logLevel: 'silent',
-  });
+  await timed('verify page + workers', () =>
+    esbuild.build({
+      entryPoints: [
+        ...options.entryPoints.map(entry => join(options.outdir, basename(entry))),
+        ...engine.manifest.files.map(file => join('vendor', file)),
+      ],
+      outdir: options.outdir + '-verify',
+      entryNames: '[dir]/[name]',
+      bundle: true,
+      splitting: true,
+      write: false,
+      logOverride: { 'import-is-undefined': 'error' },
+      format: 'esm',
+      logLevel: 'silent',
+    }),
+  );
   // App parts restore the engine files they import when a newer build replaces the offline copy.
   const byAppFile = {};
   for (const [file, output] of Object.entries(outputs)) {
@@ -228,22 +271,26 @@ export async function bundleApp({
     );
     if (dependencies.size) byAppFile[basename(file)] = [...dependencies].sort();
   }
-  writeFileSync(join(options.outdir, 'roamwright.json'), JSON.stringify({ ...engine.manifest, threeFile: three.file, byAppFile }));
-  pruneEngine(engine.manifest.files);
-  if (metafilePath) writeFileSync(metafilePath, JSON.stringify({ outputs }));
+  await timed('writing out', () => {
+    writeFileSync(join(options.outdir, 'roamwright.json'), JSON.stringify({ ...engine.manifest, threeFile: three.file, byAppFile }));
+    pruneEngine(engine.manifest.files);
+    if (metafilePath) writeFileSync(metafilePath, JSON.stringify({ outputs }));
+  });
 
   if (legacyAddons.length) {
     const legacyRoot = 'node_modules/three/examples/jsm';
-    await esbuild.build({
-      entryPoints: legacyAddons.map(name => join(legacyRoot, name + '.js')),
-      outbase: legacyRoot,
-      outdir: 'vendor/three/addons',
-      format: 'esm',
-      target: options.target,
-      treeShaking: true,
-      minify: true,
-      legalComments: 'none',
-    });
+    await timed('legacy add-ons', () =>
+      esbuild.build({
+        entryPoints: legacyAddons.map(name => join(legacyRoot, name + '.js')),
+        outbase: legacyRoot,
+        outdir: 'vendor/three/addons',
+        format: 'esm',
+        target: options.target,
+        treeShaking: true,
+        minify: true,
+        legalComments: 'none',
+      }),
+    );
   }
   return { outputs, engineManifest: engine.manifest };
 }

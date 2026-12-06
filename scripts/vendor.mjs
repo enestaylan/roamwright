@@ -4,6 +4,7 @@
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
+import { cachedStage, filesUnder } from './build-cache.mjs';
 import { walkReach } from './module-graph.mjs';
 
 const defaultRequire = createRequire(import.meta.url);
@@ -304,6 +305,7 @@ async function linkEngineGroups({ directory, groups, shaders, revision, rollup, 
  * @param {Function | null} [options.terser=null] `@rollup/plugin-terser` factory paired with `rollup`.
  * @param {string | number} options.revision Three.js `REVISION` stamped into the bundle banner.
  * @param {(sources: Record<string, string>) => Record<string, string>} options.compactShaders Shader compactor callback.
+ * @param {string[]} [options.cacheSources] Consumer scripts affecting the compactor; required to enable caching.
  * @param {(specifier: string) => string} [options.resolveModule] Module resolver from the consumer root.
  * @returns {Promise<{ plugin: object, manifest: { files: string[], preload: string[] }, staticFiles: Map<string, string[]> }>}
  */
@@ -321,6 +323,7 @@ export async function buildRoamwright(
     terser = null,
     revision,
     compactShaders,
+    cacheSources,
     resolveModule = defaultRequire.resolve,
   },
 ) {
@@ -344,72 +347,111 @@ export async function buildRoamwright(
       },
     ]),
   );
-  const sources = new Map([...modules.values()].map(m => [resolveModule(m.id), m]));
-  const api = await esbuild.build({
-    entryPoints: [...sources.keys()],
-    outdir: directory,
-    format: 'esm',
-    bundle: true,
-    external: ['three'],
-    metafile: true,
-    write: false,
-  });
-  const shaderSources = {};
-  for (const input of Object.keys(api.metafile.inputs)) {
-    const source = readFileSync(input, 'utf8');
-    if (source.includes('/* glsl */')) {
-      shaderSources[resolve(input)] = source.replaceAll(/\/\* glsl \*\/\s*`/g, '`/* glsl */');
+  const discover = async () => {
+    const sources = new Map([...modules.values()].map(m => [resolveModule(m.id), m]));
+    const api = await esbuild.build({
+      entryPoints: [...sources.keys()],
+      outdir: directory,
+      format: 'esm',
+      bundle: true,
+      external: ['three'],
+      metafile: true,
+      write: false,
+    });
+    const shaderSources = {};
+    for (const input of Object.keys(api.metafile.inputs)) {
+      const source = readFileSync(input, 'utf8');
+      if (source.includes('/* glsl */')) {
+        shaderSources[resolve(input)] = source.replaceAll(/\/\* glsl \*\/\s*`/g, '`/* glsl */');
+      }
     }
+    const shaders = compactShaders(shaderSources);
+    const groups = new Map();
+    for (const output of Object.values(api.metafile.outputs)) {
+      const m = sources.get(resolve(output.entryPoint));
+      const required = used.get(m.id);
+      m.names = required === null ? output.exports : output.exports.filter(name => required?.has(name));
+      if (!groups.has(m.group)) groups.set(m.group, []);
+      const list = m.names.map(name => `${name} as ${m.prefix}${name}`).join(', ');
+      groups.get(m.group).push(`export { ${list} } from ${JSON.stringify(m.id)};`);
+    }
+    return { groups, shaders };
+  };
+  const moduleNames = () => Object.fromEntries([...modules].map(([id, module]) => [id, module.names]));
+  let outputs;
+  if (rollup && terser) {
+    const cached = await cachedStage({
+      name: 'engine-link',
+      sources: [
+        ...filesUnder(
+          join(root, 'index.js'),
+          join(root, 'geometry'),
+          join(root, 'math'),
+          join(root, 'motion'),
+          join(root, 'rendering'),
+          join(root, 'runtime'),
+          join(root, 'package.json'),
+        ),
+        ...(cacheSources ?? []),
+      ],
+      options: {
+        directory,
+        revision,
+        threeUrl,
+        all: [...all].sort(),
+        used: Object.fromEntries([...used].map(([id, names]) => [id, names === null ? null : [...names].sort()])),
+        startup: [...startup].sort(),
+        workerStartup: [...workerStartup].sort(),
+        workerJobs: [...workerJobs].sort(),
+        optionalGroups: Object.fromEntries(optionalGroups ?? []),
+      },
+      resolveModule,
+      cacheRoot: cacheSources === undefined ? null : undefined,
+      build: async () => {
+        const { groups, shaders } = await discover();
+        const outputs = await linkEngineGroups({ directory, groups, shaders, revision, rollup, terser, resolveModule, threeUrl });
+        return { value: { outputs, names: moduleNames() }, files: Object.keys(outputs) };
+      },
+    });
+    outputs = cached.value.outputs;
+    for (const [id, names] of Object.entries(cached.value.names)) modules.get(id).names = names;
+  } else {
+    const { groups, shaders } = await discover();
+    outputs = (
+      await esbuild.build({
+        entryPoints: [...groups.keys()].map(group => ({ in: 'engine-group:' + group, out: group })),
+        outdir: directory,
+        entryNames: '[name]-[hash]',
+        chunkNames: 'shared-[hash]',
+        banner: { js: `/* Three.js r${revision} */` },
+        format: 'esm',
+        target: 'es2022',
+        bundle: true,
+        splitting: true,
+        treeShaking: true,
+        minify: true,
+        legalComments: 'none',
+        metafile: true,
+        plugins: [
+          {
+            name: 'engine-groups',
+            setup(build) {
+              build.onLoad({ filter: /\.js$/ }, args => (shaders[args.path] === undefined ? undefined : { contents: shaders[args.path] }));
+              build.onResolve({ filter: /^engine-group:/ }, args => ({
+                path: args.path.slice('engine-group:'.length),
+                namespace: 'engine-group',
+              }));
+              build.onLoad({ filter: /.*/, namespace: 'engine-group' }, args => ({
+                contents: groups.get(args.path).join('\n'),
+                resolveDir: root,
+              }));
+              build.onResolve({ filter: /^three$/ }, () => ({ path: threeUrl, external: true }));
+            },
+          },
+        ],
+      })
+    ).metafile.outputs;
   }
-  const shaders = compactShaders(shaderSources);
-  const groups = new Map();
-  for (const output of Object.values(api.metafile.outputs)) {
-    const m = sources.get(resolve(output.entryPoint));
-    const required = used.get(m.id);
-    m.names = required === null ? output.exports : output.exports.filter(name => required?.has(name));
-    if (!groups.has(m.group)) groups.set(m.group, []);
-    const list = m.names.map(name => `${name} as ${m.prefix}${name}`).join(', ');
-    groups.get(m.group).push(`export { ${list} } from ${JSON.stringify(m.id)};`);
-  }
-  const outputs =
-    rollup && terser
-      ? await linkEngineGroups({ directory, groups, shaders, revision, rollup, terser, resolveModule, threeUrl })
-      : (
-          await esbuild.build({
-            entryPoints: [...groups.keys()].map(group => ({ in: 'engine-group:' + group, out: group })),
-            outdir: directory,
-            entryNames: '[name]-[hash]',
-            chunkNames: 'shared-[hash]',
-            banner: { js: `/* Three.js r${revision} */` },
-            format: 'esm',
-            target: 'es2022',
-            bundle: true,
-            splitting: true,
-            treeShaking: true,
-            minify: true,
-            legalComments: 'none',
-            metafile: true,
-            plugins: [
-              {
-                name: 'engine-groups',
-                setup(build) {
-                  build.onLoad({ filter: /\.js$/ }, args =>
-                    shaders[args.path] === undefined ? undefined : { contents: shaders[args.path] },
-                  );
-                  build.onResolve({ filter: /^engine-group:/ }, args => ({
-                    path: args.path.slice('engine-group:'.length),
-                    namespace: 'engine-group',
-                  }));
-                  build.onLoad({ filter: /.*/, namespace: 'engine-group' }, args => ({
-                    contents: groups.get(args.path).join('\n'),
-                    resolveDir: root,
-                  }));
-                  build.onResolve({ filter: /^three$/ }, () => ({ path: threeUrl, external: true }));
-                },
-              },
-            ],
-          })
-        ).metafile.outputs;
   const entries = new Map();
   for (const [file, output] of Object.entries(outputs)) {
     if (output.entryPoint) entries.set(output.entryPoint.slice('engine-group:'.length), file);
