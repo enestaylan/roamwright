@@ -4,7 +4,7 @@ Use the [issue tracker](https://github.com/enestaylan/roamwright/issues) for bug
 
 ## Set up, format, and test
 
-Use Node.js 24 to match CI, npm, `uv` for the `.venv` formatting tools (`ruff`, `shfmt`), and Python 3 for the local HTTP server. From the repository root, run `make` (or the underlying `npm` scripts):
+Use Node.js 24, npm, `uv` for the `.venv` formatting tools (`ruff`, `shfmt`), and Python 3 for the local HTTP server. From the repository root, run `make` (or the underlying `npm` scripts):
 
 ```sh
 make deps
@@ -16,27 +16,27 @@ make browser-test
 make package-test
 ```
 
-| Command                                      | What it checks                                                                                                                                            |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `make format`                                | Formats Python (`ruff`), Shell (`shfmt`), and JS/MJS, Markdown, HTML, CSS, YAML, and JSON (`prettier`). Enforced automatically by `.githooks/pre-commit`. |
-| `make lint`                                  | Verifies that `math/` and `runtime/` stay free of `three` and that no modules import one another in a cycle, checks formatting, and runs Ruff and ESLint. |
-| `make test` (`npm test`)                     | Seeded generation, geometry buffers, player motion and worker/runtime behavior.                                                                           |
-| `make browser-test` (`npm run test:browser`) | GPU batching, post-processing, and both examples rendered with two seeds in Chromium. Set `CHROMIUM_EXECUTABLE` to use an existing Chrome executable.     |
-| `make package-test` (`npm run test:package`) | Packs the working tree, installs the tarball and the selected Three.js revision into a temporary project, and builds geometry through public imports.     |
-| `make check`                                 | Runs `make lint`, `make test`, `make package-test`, and `npm pack --dry-run`.                                                                             |
-| `make serve` (`npm run demo`)                | Starts the local server and prints an address for each [example](README.md#examples).                                                                     |
+| Command                                      | What it checks                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `make format`                                | Formats Python (`ruff`), Shell (`shfmt`), and JS/MJS, Markdown, HTML, CSS, YAML, and JSON (`prettier`). Enforced automatically by `.githooks/pre-commit`.                                                                                                                                                                                                                     |
+| `make lint`                                  | Verifies that `math/` and `runtime/` stay free of `three` and that no modules import one another in a cycle, checks formatting, and runs Ruff and ESLint.                                                                                                                                                                                                                     |
+| `make test` (`npm test`)                     | Seeded generation, geometry buffers, player motion and worker/runtime behavior.                                                                                                                                                                                                                                                                                               |
+| `make browser-test` (`npm run test:browser`) | GPU batching, post-processing, and every example rendered with two seeds in Chromium, on the GPU through Metal on a Mac (`BROWSER_TEST_GL=swiftshader` for software) and four pages at once (`BROWSER_TEST_WORKERS`). `BROWSER_TEST_SINCE=<revision>` runs only the pages the files changed since then reach. Set `CHROMIUM_EXECUTABLE` to use an existing Chrome executable. |
+| `make package-test` (`npm run test:package`) | Packs the working tree, installs the tarball and the selected Three.js revision into a temporary project, and builds geometry through public imports.                                                                                                                                                                                                                         |
+| `make check`                                 | Runs `make lint`, `make test`, `make package-test`, and `npm pack --dry-run`.                                                                                                                                                                                                                                                                                                 |
+| `make serve` (`npm run demo`)                | Starts the local server and prints an address for each [example](README.md#examples).                                                                                                                                                                                                                                                                                         |
 
-CI runs the first three checks with the latest Three.js release (0.187.0), the only one Roamwright supports. When Three.js releases, the matrix, the peer dependency and the development dependency move to it together, and downstream worlds update with them.
+Tests run on the maintainer's machine, not in CI: `make check` and `make browser-test` run before every merge and release, and each runs once per clean source tree (a pass on the same tree is not repeated; `ONCE=0` reruns). Roamwright supports only the latest Three.js release (0.187.0). When Three.js releases, the peer dependency and the development dependency move to it together, and downstream worlds update with them.
 
 Run `npm run docs` to generate the API reference in `build/docs/`. Preview it with `python3 -m http.server --directory build/docs`. TypeDoc reads the public JavaScript modules and their source comments. Document caller-visible behavior, units and return values next to the declarations.
 
-After both compatibility jobs pass on `main`, the same workflow generates and deploys the [API reference](https://enestaylan.github.io/roamwright/docs/) alongside the [live examples](https://enestaylan.github.io/roamwright/) from this repository. The site serves the locked Three.js build alongside the example modules.
+Every push to `main` runs `.github/workflows/pages.yml`, which generates and deploys the [API reference](https://enestaylan.github.io/roamwright/docs/) alongside the [live examples](https://enestaylan.github.io/roamwright/) from this repository. The site serves the locked Three.js build alongside the example modules.
 
 ## Prepare a pull request
 
 - Keep application content in the consumer. Pass in the seed, terrain function, camera, materials or callbacks a reusable module needs.
 - Show new public behavior with a focused test or a small example. For rendering changes, compare the same scene before and after and record draw counts. For motion or geometry, compare deterministic state or buffers.
-- Update the README for public API changes. For a new Three.js revision, update the peer range, lockfile, compatibility notes and CI matrix together.
+- Update the README for public API changes. For a new Three.js revision, update the peer range, lockfile and compatibility notes together.
 - Include the source and license of adapted components in `licenses/`. Review `npm pack --dry-run` when changing the published file list.
 
 ## Maintainer releases

@@ -2,17 +2,17 @@
 
 PORT ?= 8780
 
-.PHONY: help deps format lint test browser-test package-test docs check release serve clean
+.PHONY: help deps format lint test browser-test package-test docs check check-all release serve clean
 
 help:
 	@echo "make deps          install locked npm and Python (.venv via uv) dependencies and configure .githooks"
 	@echo "make format        format Python (Ruff), Shell (shfmt), and JS/MJS/Markdown/HTML/CSS/YAML/JSON (Prettier)"
 	@echo "make lint          check module boundaries (no three in math/ and runtime/, no import cycle), formatting, Ruff, and ESLint"
 	@echo "make test          run Node unit tests (npm test)"
-	@echo "make browser-test  run Chromium rendering tests (npm run test:browser)"
+	@echo "make browser-test  run Chromium rendering tests (npm run test:browser; BROWSER_TEST_SINCE=<rev> runs only the pages a change reaches)"
 	@echo "make package-test  verify packed tarball exports in a clean consumer (npm run test:package)"
 	@echo "make docs          generate TypeDoc API reference into build/docs"
-	@echo "make check         run lint, unit tests, packed-consumer test, and npm pack --dry-run"
+	@echo "make check         run lint, unit tests, packed-consumer test, and npm pack --dry-run (once per clean tree; ONCE=0 reruns)"
 	@echo "make release       format, check, bump (BUMP=patch|minor|major), tag, push and create the GitHub release from main"
 	@echo "make serve         serve interactive examples locally at http://localhost:$(PORT)/"
 	@echo "make clean         remove build/ and formatting caches"
@@ -38,7 +38,7 @@ test: deps
 	@npm test
 
 browser-test: deps
-	@npm run test:browser
+	@sh scripts/once.sh browser-test npm run test:browser
 
 package-test: deps
 	@npm run test:package
@@ -46,7 +46,10 @@ package-test: deps
 docs: deps
 	@npm run docs
 
-check: lint test package-test
+check: deps
+	@sh scripts/once.sh check $(MAKE) --no-print-directory check-all
+
+check-all: lint test package-test
 	@npm pack --dry-run >/dev/null
 	@! git grep -I -n -E '/(Users|home)/[A-Za-z]' -- . ':!package-lock.json' || { echo "check: the lines above write down a home folder: make them relative"; exit 1; }
 	@echo "check: lint, tests, and package dry-run OK"
