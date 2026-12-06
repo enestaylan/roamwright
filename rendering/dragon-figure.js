@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { geometryOf } from '../geometry/builder.js';
 import { dragonParts } from '../geometry/dragon-body.js';
 import { DRAGON, dragonMeasures } from '../geometry/dragon-form.js';
+import { skinAboutMesh } from './skin-about-mesh.js';
 
 // ════════════════════════════════════════════════════════════════════════
 //  A dragon as one skinned body: a chain of bones runs out along the neck to the head and back along the tail, so both can sway
@@ -47,6 +48,7 @@ export function createDragonFigure({ look, form = DRAGON, material, parts, kind 
     skin.add(shoulder);
     skin.updateMatrixWorld(true);
     skin.bind(new THREE.Skeleton([shoulder, elbow, wrist, ...fingers]));
+    skinAboutMesh(skin.skeleton, skin);
     skin.castShadow = true;
     skin.frustumCulled = false;
     return { skin, shoulder, elbow, wrist, fingers };
@@ -80,6 +82,7 @@ export function createDragonFigure({ look, form = DRAGON, material, parts, kind 
   body.add(B[0]);
   body.updateMatrixWorld(true);
   body.bind(new THREE.Skeleton(B));
+  skinAboutMesh(body.skeleton, body);
   body.castShadow = body.receiveShadow = true;
   body.frustumCulled = false;
   group.add(body);

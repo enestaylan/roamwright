@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TAU, clamp, lerp, sstep } from '../math/scalar.js';
+import { skinAboutMesh } from '../rendering/skin-about-mesh.js';
 
 // ════════════════════════════════════════════════════════════════════════
 //  A four-legged body in motion: the skeleton a hound and a horse share, and what moves it.
@@ -395,14 +396,16 @@ function setLeg(bones, leg, turn, tip, a1, a2, a3, a4) {
  * the mesh bound to them as they stand (the rest pose, for a rig just made).
  * @param {THREE.SkinnedMesh} mesh The beast's skin.
  * @param {{ bones: THREE.Bone[] }} rig A rig from `makeRig`.
- * @returns {THREE.Skeleton} The skeleton, which a lighter skin of the same beast may be bound to as well.
+ * @param {THREE.SkinnedMesh[]} [others=[]] Lighter skins of the same beast, beside `mesh` in its group, bound to the same bones.
+ * @returns {THREE.Skeleton} The skeleton, its bones placed relative to `mesh` (`skinAboutMesh`).
  */
-function bindRig(mesh, rig) {
+function bindRig(mesh, rig, others = []) {
   mesh.add(rig.bones[0]);
   rig.bones[0].updateMatrixWorld(true);
   const skeleton = new THREE.Skeleton(rig.bones);
   mesh.bind(skeleton);
-  return skeleton;
+  for (const other of others) other.bind(skeleton, mesh.bindMatrix);
+  return skinAboutMesh(skeleton, mesh, others); // exact far from the origin (rendering/skin-about-mesh.js)
 }
 
 export { BONE, LEGS, bindRig, makeRig, stepRig };

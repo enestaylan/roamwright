@@ -42,9 +42,8 @@ function buildCanine(L, material, options = NO_ANIMAL_OPTIONS, bodies = canineBo
   const { rig, H, HM, joints } = canineRig(L, options),
     g = new THREE.Group(),
     hi = new THREE.SkinnedMesh(geometryOf(bodies[1]), material),
-    lo = new THREE.SkinnedMesh(geometryOf(bodies[0]), material),
-    skeleton = bindRig(hi, rig);
-  lo.bind(skeleton, hi.bindMatrix);
+    lo = new THREE.SkinnedMesh(geometryOf(bodies[0]), material);
+  bindRig(hi, rig, [lo]);
   for (const m of [hi, lo]) {
     m.castShadow = m.receiveShadow = true;
     m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0.2), 2.8);
