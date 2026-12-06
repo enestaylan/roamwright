@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { shaderCutVariants } from './perf-probe-cuts.js';
 
 const _ahead = new THREE.Vector3();
 const _triPos = [0, 0, 0, 0.001, 0, 0, 0, 0.001, 0];
@@ -174,24 +175,11 @@ export async function measureGroundParts(
     extraCuts = [],
   },
 ) {
-  const groundCut = (key, cut = text => text, without = []) => {
-    const made = new Map();
-    return ground.map(piece => {
-      const own = piece.material;
-      if (!made.has(own)) {
-        const cutOne = own.clone();
-        cutOne.defines = { ...own.defines };
-        for (const define of without) delete cutOne.defines[define];
-        cutOne.onBeforeCompile = shader => {
-          own.onBeforeCompile(shader);
-          shader.fragmentShader = cut(shader.fragmentShader);
-        };
-        cutOne.customProgramCacheKey = () => `${own.customProgramCacheKey()}:${key}`;
-        made.set(own, cutOne);
-      }
-      return made.get(own);
+  const groundCut = (key, cut = undefined, without = []) =>
+    shaderCutVariants(ground, key, {
+      after: cut,
+      change: copy => without.forEach(define => delete copy.defines[define]),
     });
-  };
   const wear = materials => () => ground.forEach((piece, at) => (piece.material = materials[at]));
   const has = define => worn.some(material => define in (material.defines || {}));
   const SKY_READS = [['#include <lights_fragment_maps>', '']];

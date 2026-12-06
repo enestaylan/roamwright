@@ -2,6 +2,7 @@
 // measurement for the self-measuring probe (`perf-probe.js`).
 import * as THREE from 'three';
 import { withoutLocalLightLoops } from './local-lights.js';
+import { materialPartCuts, shaderCutVariants } from './perf-probe-cuts.js';
 import { measureGroundParts } from './perf-probe-passes.js';
 import { skipUnusedMetallicMultiscattering } from './surface-light.js';
 
@@ -195,6 +196,111 @@ export async function measureMeshKinds(sampler, { scene, camera, tell, wait, reb
 }
 
 /**
+ * The near uninstanced meshes (bounds within {@link NEAR_METRES} of the camera) but the ground, of one material each without
+ * uniform records of its own: those whose material a copy can stand in for (a multi-material mesh would lose its groups,
+ * a material with its own uniforms the page's live values).
+ *
+ * @param {THREE.Scene} scene
+ * @param {THREE.Camera} camera
+ * @returns {THREE.Mesh[]}
+ */
+function nearOwnMaterials(scene, camera) {
+  return visibleParts(scene).meshes.single.filter(
+    mesh => mesh.name !== 'ground' && comesNear(mesh, camera, NEAR_METRES) && mesh.material?.isMaterial && !mesh.material.uniforms,
+  );
+}
+
+/**
+ * Measures the near uninstanced meshes' material part by part, by turns: a copy of itself (the check), then each of
+ * {@link materialPartCuts} (all fragment work, with and without the vertex work past the projection, the light, the colour
+ * stage, the colour's texture reads, the normal's perturbation, the roughness's variation, the discards, medium precision),
+ * and every mesh in one shared stand-in: Standard and Lambert lighting of the same plain colour, a lit one with no fragment
+ * work, and an unlit colour (no material switches, one program). First it tells which programs the meshes are
+ * drawn with (meshes and triangles each, a material's own program key where it has a short one), and with each cut how
+ * many of the copies' shader texts it changed (a cut that changes none prices nothing) and how many failed to compile.
+ *
+ * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
+ * @param {object} options
+ * @param {THREE.WebGLRenderer} options.renderer Active renderer.
+ * @param {THREE.Scene} options.scene Scene to inspect.
+ * @param {THREE.Camera} options.camera Where the scene is seen from.
+ * @param {(text: string) => void} options.tell Given the census, one line for each program, as it is made.
+ * @param {(ms: number) => Promise<void>} options.wait
+ * @param {string[]} [options.samplers=['map', 'uTex']] The colour textures whose reads one cut makes constant (`uTex`: the
+ *   projected surface materials').
+ * @param {string[] | null} [options.only=null] The keys of the trials to run (the check always runs): a cut's key from
+ *   {@link materialPartCuts}, `shared-standard`, `shared-lambert`, `shared-flat` or `shared-unlit`; all when not given.
+ * @param {number} [options.rebuiltMs=2000] To wait for each trial's programs to compile.
+ * @returns {Promise<string[]>} One line for each by-turns figure.
+ */
+export async function measureNearMaterialParts(
+  sampler,
+  { renderer, scene, camera, tell, wait, samplers = ['map', 'uTex'], only = null, rebuiltMs = 2000 },
+) {
+  const near = nearOwnMaterials(scene, camera),
+    worn = near.map(mesh => mesh.material),
+    programs = new Map();
+  for (const mesh of near) {
+    const key = mesh.material.customProgramCacheKey(),
+      name = `${mesh.material.type}${key.length <= 60 ? ` ${key}` : ''}${mesh.material.alphaTest > 0 ? ', alpha-tested' : ''}`,
+      row = programs.get(name) ?? { meshes: 0, triangles: 0 };
+    row.meshes++;
+    row.triangles += meshWeight(mesh).triangles;
+    programs.set(name, row);
+  }
+  tell(`${near.length} near meshes of their own material, in ${programs.size} kinds of program`);
+  for (const [name, row] of [...programs].sort((a, b) => b[1].triangles - a[1].triangles))
+    tell(`${name}: ${row.meshes} meshes, ${shortCount(row.triangles)} triangles`);
+  const cuts = [['a copy of itself (the check: the same)', 'same', {}], ...materialPartCuts({ samplers })].map(([what, key, cut]) => {
+    const tally = { programs: 0 },
+      counted = step =>
+        step &&
+        (text => {
+          const after = step(text);
+          if (after !== text) tally.programs++; // each program compiles once, so this counts the programs the cut changed
+          return after;
+        }),
+      copies = shaderCutVariants(near, key, {
+        ...cut,
+        before: counted(cut.before),
+        after: counted(cut.after),
+        vertex: counted(cut.vertex),
+      });
+    return { key, what, copies, note: () => (cut.before || cut.after || cut.vertex ? `${tally.programs} shader texts cut` : '') };
+  });
+  // Stand-ins shared by every near mesh: no material switches between them, one program. The Standard and Lambert pair prices
+  // the lighting programs on the same plain colour; carrying a Standard material's patch onto Lambert would not compile.
+  const flatStandIn = new THREE.MeshStandardMaterial(),
+    standardStandIn = new THREE.MeshStandardMaterial({ color: 0x808040 }),
+    lambertStandIn = new THREE.MeshLambertMaterial({ color: 0x808040 }),
+    unlitStandIn = new THREE.MeshBasicMaterial({ color: 0x808040 }),
+    [flatCut] = materialPartCuts().filter(([, key]) => key === 'flat'),
+    [sharedFlat] = shaderCutVariants([new THREE.Mesh(undefined, flatStandIn)], 'shared-flat', flatCut[2]),
+    standIns = [
+      ['in one shared Standard material', 'shared-standard', standardStandIn],
+      ['in one shared Lambert material', 'shared-lambert', lambertStandIn],
+      ['in one shared lit material, without any fragment work', 'shared-flat', sharedFlat],
+      ['in one shared unlit colour', 'shared-unlit', unlitStandIn],
+    ].map(([what, key, material]) => ({ key, what, copies: near.map(() => material), note: () => '' })),
+    trials = [...cuts, ...standIns].filter(trial => trial.key === 'same' || !only || only.includes(trial.key));
+  const wear = materials => () => near.forEach((mesh, at) => (mesh.material = materials[at]));
+  for (const trial of trials) {
+    wear(trial.copies)(); // each trial's programs compile before the first turn
+    await wait(rebuiltMs);
+  }
+  wear(worn)();
+  const told = [];
+  for (const { what, copies, note } of trials) {
+    const failed = new Set(copies.filter(copy => renderer?.properties.get(copy).currentProgram?.diagnostics?.runnable === false)),
+      notes = [note(), failed.size ? `${failed.size} copies did not compile` : ''].filter(Boolean).join(', ');
+    told.push(`${what}${notes ? ` (${notes})` : ''} ${await sampler.byTurns(wear(copies), wear(worn))}`);
+  }
+  for (const copy of new Set([...cuts, ...standIns].flatMap(trial => trial.copies))) copy.dispose();
+  flatStandIn.dispose();
+  return told;
+}
+
+/**
  * Measures the near uninstanced meshes' lighting by turns: a copy, no light, no environment reads, no sun shadows, no fog, no
  * point or spot loops, and no unused metallic multiscattering at zero metalness. The local-loop trial is an upper bound
  * meaningful only when those local lights are dark; the report says how many are on. Multi-material meshes and materials with
@@ -210,9 +316,7 @@ export async function measureMeshKinds(sampler, { scene, camera, tell, wait, reb
  * @returns {Promise<string>}
  */
 export async function measureNearLightParts(sampler, { renderer, scene, camera, wait, rebuiltMs = 2000 }) {
-  const { meshes } = visibleParts(scene),
-    near = meshes.single.filter(mesh => mesh.name !== 'ground' && comesNear(mesh, camera, NEAR_METRES)),
-    painted = near.filter(mesh => mesh.material?.isMaterial && !mesh.material.uniforms),
+  const painted = nearOwnMaterials(scene, camera),
     worn = painted.map(mesh => mesh.material);
   let lights = 0,
     active = 0,
