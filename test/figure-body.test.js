@@ -138,6 +138,17 @@ test('a look says who is built: a woman, an old body, a beard, tusks, a hat, a h
   );
 });
 
+test('a mace is built on the shared stowed and drawn weapon path', () => {
+  const { buildBody } = createFigureBuilder(),
+    plain = buildBody(LOOK, 7, 0),
+    mace = buildBody({ ...LOOK, item: 'mace' }, 7, 0),
+    far = buildBody({ ...LOOK, item: 'mace' }, 7, 1);
+  assert.ok(vertices(mace) > vertices(plain));
+  assert.ok(mace.parts.position.every(Number.isFinite));
+  assert.ok(far.parts.position.every(Number.isFinite));
+  assert.equal(mace.sheaths.kind, 'back');
+});
+
 test('a fitted mask joins the body, follows its head and leaves the default figure unchanged', () => {
   const plain = createFigureBuilder().buildBody(LOOK, 7, 0),
     { buildBody } = createFigureBuilder({
