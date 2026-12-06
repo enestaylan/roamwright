@@ -183,6 +183,7 @@ export function createUnitShapes(fbm = createNoise().fbm, { stoneSeed = 0, stone
     boxFootless: without(box, '-y'), // a box without its foot, for parts that stand on something or go into a wall at their foot
     cyl16: new THREE.CylinderGeometry(0.5, 0.5, 1, 16).translate(0, 0.5, 0),
     cone16: new THREE.ConeGeometry(0.5, 1, 16).translate(0, 0.5, 0),
+    taper16: new THREE.CylinderGeometry(0.3, 0.5, 1, 16).translate(0, 0.5, 0), // `taper` rounded, for a smooth shaft that narrows as it rises
     dome16: new THREE.SphereGeometry(0.5, 20, 8, 0, TAU, 0, Math.PI / 2),
   };
 }
