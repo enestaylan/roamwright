@@ -1,5 +1,6 @@
 // The openings of a house kit's walls: windows (and which lit ones throw light on the street), doors, shop fronts; a barrel
 // by a wall. Worker-safe.
+import * as THREE from 'three';
 import { dim } from '../math/color.js';
 import { pickR } from '../math/random.js';
 import { C } from './primitives.js';
@@ -13,6 +14,42 @@ const GLOW_SILL = 2.6; // a lit window standing no higher than this above the st
 // dark and dull as any doorway, where a window's pane is glass with the sky in it.
 const LIT_STEPS = 11,
   LIT_G = [0.55, 0.025]; // the first step's green over red, and the step between two
+// An arched window's head: a half-round over the square-headed lights, as wide as the window. A window keeps its square head
+// where less than ARCH_MIN_LIGHT metres of light would stand under the arch's springing.
+const ARCH_MIN_LIGHT = 0.5,
+  ARCH_SEGMENTS = 6,
+  ARCH_INNER = 0.8; // the inner edge of an arch's ring, a share of its outer radius
+// The arch's glass: a half disc of radius 0.5 on its diameter, facing +z.
+const ARCH_GLASS = new THREE.CircleGeometry(0.5, ARCH_SEGMENTS, 0, Math.PI);
+// The arch's ring (a frame's head, or a stone arch): half an annulus of outer radius 0.5 on its springing line, z from -0.5 to
+// 0.5 as a box's; its front and its outer and inner faces, no back.
+const ARCH_RING = (() => {
+  const pos = [],
+    nor = [],
+    at = (r, k, z) => [r * Math.cos((k * Math.PI) / ARCH_SEGMENTS), r * Math.sin((k * Math.PI) / ARCH_SEGMENTS), z],
+    dir = (k, sg) => [sg * Math.cos((k * Math.PI) / ARCH_SEGMENTS), sg * Math.sin((k * Math.PI) / ARCH_SEGMENTS), 0],
+    tri = (a, b, c, na, nb, nc) => {
+      pos.push(...a, ...b, ...c);
+      nor.push(...na, ...nb, ...nc);
+    };
+  const ro = 0.5,
+    ri = 0.5 * ARCH_INNER,
+    front = [0, 0, 1];
+  for (let k = 0; k < ARCH_SEGMENTS; k++) {
+    const [o0, o1, i0, i1] = [at(ro, k, 0.5), at(ro, k + 1, 0.5), at(ri, k, 0.5), at(ri, k + 1, 0.5)];
+    tri(o0, o1, i1, front, front, front);
+    tri(o0, i1, i0, front, front, front);
+    const [ob0, ob1, ib0, ib1] = [at(ro, k, -0.5), at(ro, k + 1, -0.5), at(ri, k, -0.5), at(ri, k + 1, -0.5)];
+    tri(o0, ob0, ob1, dir(k, 1), dir(k, 1), dir(k + 1, 1));
+    tri(o0, ob1, o1, dir(k, 1), dir(k + 1, 1), dir(k + 1, 1));
+    tri(i0, i1, ib1, dir(k, -1), dir(k + 1, -1), dir(k + 1, -1));
+    tri(i0, ib1, ib0, dir(k, -1), dir(k + 1, -1), dir(k, -1));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return g;
+})();
 /**
  * A lit window's lamplight: `warm` with its green set to one of eleven steps, which the window glass's material reads back
  * (green over red) to light the window once the hour's share of lit windows passes it. A doorway's lamp takes the steps
@@ -36,7 +73,7 @@ export function litAt(warm, pick, door = false) {
  * @param {object} o.palette - The house palette (`HOUSE_PALETTE`'s keys).
  * @param {object} o.lump - A rounded lump geometry (`KIT_LUMP`).
  * @returns {object} `kitWindow(kit, put, u, y, w, h, o)`, a window in a wall (its glass, curtains or a shutter behind it, frame,
- * sill, stain, lintel, shutters, a flower box); `kitDoor(kit, house, put, u, o)`, a door with panels, frame, steps and now and
+ * sill, stain, lintel, shutters, a flower box; with `o.arched`, a half-round head within its h, if h leaves light under it); `kitDoor(kit, house, put, u, o)`, a door with panels, frame, steps and now and
  * then a canopy; `kitBarrel(kit, put, u, out, scale, random)`; `kitShop(kit, house, put, u, w)`, a shop front with its awning;
  * `takeLitWindows(from)`, the lit windows low enough to light the street noted since the last call (each [x, z, facing x,
  * facing z, width]); `litWindowCount()`; `addLitWindows(windows, at)`, notes windows built elsewhere (a worker).
@@ -69,9 +106,11 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
   function addLitWindows(windows, at = litWindows.length) {
     litWindows.splice(Math.min(at, litWindows.length), 0, ...windows);
   }
-  function kitWindow(kit, put, u, y, ww, wh, o) {
+  function kitWindow(kit, put, u, y, ww, oh, o) {
     const f = 0.09,
-      fc = o.frame;
+      fc = o.frame,
+      ar = o.arched && oh - ww / 2 >= ARCH_MIN_LIGHT ? ww / 2 : 0, // the arch's radius, 0 for a square head
+      wh = oh - ar; // the square-headed lights' height, under the arch's springing
     const s = u * 0.731 + y * 0.317 + (put.halfWidth || 0) * 0.113 + (put.face || 0) * 0.21,
       h = k => {
         const v = Math.sin(s * 12.9898 + k * 78.233) * 43758.5453;
@@ -80,6 +119,7 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
       lit = o.lit && litAt(o.lit, h(9));
     if (lit) noteLitWindow(kit, put, u, y, ww);
     put(kit.glass, U.quad, lit || BLACK, u, y, 0.035, ww, wh, 1);
+    if (ar) put(kit.glass, ARCH_GLASS, lit || BLACK, u, y + wh, 0.035, ww, ww, 1);
     if (!o.lite && ww > 0.5) {
       // behind the glass each window its own: curtains drawn to the sides, an inner shutter half closed, a lit room darker below the sill line
       if (h(1) < 0.6) {
@@ -120,6 +160,7 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
       put(kit.trim, U.boxF, fc, u, y, 0.05, 0.045, wh, 0.07); // mullion
       if (wh > 1.2) put(kit.trim, U.boxF, fc, u, y + wh * 0.62, 0.05, ww, 0.045, 0.07); // transom
     }
+    if (ar) put(kit.trim, ARCH_RING, fc, u, y + wh, o.lite ? 0.05 : 0.06, ww + f * 2, ww + f * 2, o.lite ? 0.02 : 0.12); // the frame's head
     put(kit.stone, U.boxF, o.sill, u, y - f - 0.1, 0.11, ww + 0.36, 0.11, 0.22);
     if (put.face !== undefined && !o.dry)
       kitStain(
@@ -131,7 +172,9 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
         Math.min(0.5 + wh * 0.45, o.drop ?? 0.62),
         u * 0.731 + y * 0.317 + put.halfWidth * 0.113 + put.face * 0.21,
       );
-    if (o.lintel) put(kit.stone, U.boxF, o.lintel, u, y + wh + f, 0.05, ww + 0.44, 0.2, 0.1);
+    if (o.lintel && ar)
+      put(kit.stone, ARCH_RING, o.lintel, u, y + wh, 0.05, ww + 0.62, ww + 0.62, 0.1); // a stone arch
+    else if (o.lintel) put(kit.stone, U.boxF, o.lintel, u, y + wh + f, 0.05, ww + 0.44, 0.2, 0.1);
     if (o.shut) {
       const sw = ww / 2 + 0.02;
       for (const sg of [-1, 1]) put(kit.trim, U.boxF, o.shut, u + sg * (ww / 2 + f + sw / 2), y, 0.03, sw, wh, 0.06);

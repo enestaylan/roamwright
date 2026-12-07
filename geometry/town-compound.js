@@ -8,21 +8,79 @@ import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from './
 
 const DEFAULT_GATE = 4.5;
 const DEFAULT_WALL_HEIGHT = 2.6;
+const WALL_HALF = 0.36; // half the wall's thickness, metres
+// A terrace: the ring of houses with their backs on a camp's wall, a lot's back corners this far inside the wall's inner face,
+// its depth TERRACE_DEPTH where the camp gives none, and its front near TERRACE_WIDTH wide.
+const TERRACE_BACK = 0.15,
+  TERRACE_DEPTH = 8,
+  TERRACE_WIDTH = 8;
 
 function gateAngle(camp) {
   return camp.gate ?? Math.PI;
 }
 
 /**
- * Places house lots around the inside of every `plan.town.camps` circle. Each camp is `{ id, u, v, r, gate?, district? }`;
- * `gate` is the bearing of its entrance (0 east, PI west). A camp and its gate leave the hub and the way in open.
+ * A terraced camp's ring: one lot to each arc of the circle but the gate's, every lot `terraceDepth` deep with its back
+ * corners against the wall and its front corners touching its neighbours'. No random number is drawn.
  * @param {object} plan - Town plan from `layTown`.
- * @param {() => number} rng - Seeded random generator.
+ * @param {object} camp - The camp.
+ * @returns {Array<object>} Its lots, in order round the circle from the gate; each notes its neighbours in the ring
+ *   (`ring: [the lot before, the lot after]`, their offsets in this list, null at the gate) and has a blank back.
+ */
+function terraceLots(plan, camp) {
+  const depth = camp.terraceDepth ?? TERRACE_DEPTH,
+    gate = gateAngle(camp),
+    inner = camp.r - WALL_HALF - TERRACE_BACK, // the radius the back corners reach
+    gateWidth = camp.gateWidth ?? DEFAULT_GATE,
+    // the passage the ring leaves at the gate: as wide at the lots' fronts as the gate's opening, and no narrower than it at the wall
+    front0 = inner - depth,
+    gap = Math.max(gateWidth / camp.r, Math.asin(Math.min(1, gateWidth / front0))),
+    arc = Math.PI * 2 - gap * 2,
+    count = Math.max(3, Math.round((arc * front0) / TERRACE_WIDTH)),
+    step = arc / count,
+    // the width that makes the fronts touch, the back's radius it leaves, and the width again from the fronts' new radius
+    width0 = 2 * front0 * Math.tan(step / 2),
+    back = Math.sqrt(inner * inner - (width0 / 2) ** 2),
+    width = 2 * (back - depth) * Math.tan(step / 2),
+    middle = back - depth / 2,
+    lots = [];
+  for (let i = 0; i < count; i++) {
+    const angle = gate + gap + (i + 0.5) * step;
+    lots.push({
+      u: camp.u + Math.cos(angle) * middle,
+      v: camp.v + Math.sin(angle) * middle,
+      w: width,
+      d: depth,
+      du: -Math.cos(angle),
+      dv: -Math.sin(angle),
+      faces: 'court',
+      compound: true,
+      terrace: true,
+      blankBack: true,
+      ring: [i > 0 ? -1 : null, i < count - 1 ? 1 : null],
+      district: camp.district ?? plan.town.districts[0]?.id,
+      camp: camp.id,
+    });
+  }
+  return lots;
+}
+
+/**
+ * Places house lots around the inside of every `plan.town.camps` circle. Each camp is `{ id, u, v, r, gate?, district?,
+ * terrace?, terraceDepth? }`; `gate` is the bearing of its entrance (0 east, PI west). A camp and its gate leave the hub and
+ * the way in open. A camp with `terrace` lays one continuous curved terrace instead of houses apart: lots touching all
+ * round but at the gate, `terraceDepth` metres deep (8 if not given) with their blank backs on the wall.
+ * @param {object} plan - Town plan from `layTown`.
+ * @param {() => number} rng - Seeded random generator (a terrace draws nothing from it).
  * @returns {Array<object>} Ordinary lots for `townLots`, with depth axes pointing towards the hub.
  */
 export function compoundLots(plan, rng) {
   const lots = [];
   for (const camp of plan.town.camps ?? []) {
+    if (camp.terrace) {
+      lots.push(...terraceLots(plan, camp));
+      continue;
+    }
     const count = Math.max(5, Math.round((Math.PI * 2 * (camp.r - 5)) / 11));
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2,

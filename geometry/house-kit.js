@@ -50,8 +50,9 @@ export const PLAIN_HOUSE_STYLE = Object.freeze({
  * over brick), `storey` (metres), `timber` (the share of houses framed), `jetty` (the share jettied), `shutters`, `shops` and
  * `balconies` (the shares with them), `windowW` and `windowH` (metres), `frame`, `door`, `trim` (sRGB hex); and optionally `timberColour`, `plinthColour`, `chimneyColour`
  * (sRGB hex, in place of the palette's), `litShare` (the share of its windows lit at night, 0.32 if not given), `bareRoof`
- * (a flat roof with nothing on it), `yardClutter` (logs and a barrel by a gabled house) and `rich` (a courtyard house's
- * richer door).
+ * (a flat roof with nothing on it), `yardClutter` (logs and a barrel by a gabled house), `rich` (a courtyard house's
+ * richer door) and `archedWindows` (the share of its houses whose windows have half-round heads, a stone arch over each in
+ * stone; picked by the house's place, so a share of 0 changes nothing).
  *
  * @param {object} o
  * @param {object} o.shapes - The unit shapes (`createUnitShapes`).
@@ -138,6 +139,8 @@ export function createHouseKit({
       hasShut: rand() < st.shutters,
       litP: s.litP ?? st.litShare ?? 0.32,
       rubble: !!s.rubble, // its walls of rubble stone, unplastered
+      // its windows round-headed: a share of a style's houses, picked by place (no number drawn, so other houses stay as they were)
+      arched: (st.archedWindows ?? 0) > 0 && hash(Math.round(s.x), Math.round(s.z), 29) < st.archedWindows,
     };
     const bodyOpts = {
       n: s.n,

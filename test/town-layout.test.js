@@ -346,6 +346,9 @@ test('a pitched district given flat and round shares lays them from the same dra
     ),
     [0, gable.h + 0.4],
   );
+  // a terrace's lot has a blank back: no window looks out over the wall behind it, whatever stands there
+  const back = [TOWN_CELL.FREE ?? 0, -1];
+  assert.deepEqual(houses.covers({ index: 0, blankBack: true, around: [back, back, back, back] }, [gable]), [0, gable.h + 0.4, 0, 0]);
   assert.equal(houses.shapeHouse({ w: 5, d: 9, faces: 'lane', district: 'default' }, mulberry32(1)).form, 'hip');
 });
 

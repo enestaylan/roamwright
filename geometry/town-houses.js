@@ -296,8 +296,12 @@ export function createTownHouses({
   }
 
   function covers(lot, specs) {
-    return lot.around.map(([code, other]) =>
-      code === HOUSE && other >= 0 && specs[other] && !specs[other].cap ? Math.min(specs[other].h, specs[lot.index].h) + 0.4 : 0,
+    return lot.around.map(([code, other], k) =>
+      k === 1 && lot.blankBack
+        ? specs[lot.index].h + 0.4
+        : code === HOUSE && other >= 0 && specs[other] && !specs[other].cap
+          ? Math.min(specs[other].h, specs[lot.index].h) + 0.4
+          : 0,
     );
   }
 

@@ -19,6 +19,7 @@ import {
 } from 'roamwright';
 import { createPieceBatch, TIGHT } from 'roamwright/rendering/piece-batch.js';
 import { C, TRS } from 'roamwright/geometry/primitives.js';
+import { compoundLots } from 'roamwright/geometry/town-compound.js';
 import { litShare } from 'roamwright/math/lit-share.js';
 import { sstep } from 'roamwright/math/scalar.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
@@ -36,6 +37,7 @@ const road = {
   fine: Array.from({ length: 121 }, (_, i) => [i * 3 - 180, 14 * Math.sin(i * 0.05)]),
 };
 const COMPOUND = { x: 160, z: -62, r: 22 }; // the round compound, south-east of the village, metres
+const TERRACE = { x: -215, z: -55, r: 30 }; // the terraced camp, west of the village beyond the road's end, metres
 const roadZ = x => 14 * Math.sin(((x + 180) / 3) * 0.05);
 const roadNear = (x, z) => Math.min(...road.fine.map(([rx, rz]) => Math.hypot(rx - x, rz - z)));
 
@@ -100,6 +102,19 @@ const styles = {
     door: 0x35241a,
     trim: 0xb9ae98,
   },
+  // the terraced camp's stone houses, most with round-headed windows under stone arches
+  camp: {
+    material: 'stone',
+    storey: 3,
+    timber: 0,
+    shutters: 0.3,
+    windowW: 0.8,
+    windowH: 1.7,
+    frame: 0x3b2c20,
+    door: 0x3a2618,
+    trim: 0xc2b498,
+    archedWindows: 0.75,
+  },
 };
 const houseKit = createHouseKit({ shapes, styles });
 const materials = createHouseKitMaterials({ roughness: 0.9 });
@@ -161,6 +176,47 @@ layVillage({
 });
 town.build(worldGroup);
 town.buildFar(worldGroup);
+// West of the village a terraced camp: one curved terrace of stone houses round the inside of a high ring wall, their
+// blank backs on it, every door and window looking in on the open hub (town frame: v runs north, -z).
+const terraceCamp = {
+  id: 'terrace',
+  u: TERRACE.x,
+  v: -TERRACE.z,
+  r: TERRACE.r,
+  gate: 0,
+  terrace: true,
+  terraceDepth: 8.5,
+  wall: 5.2,
+  well: true,
+  col: 0x9d927d,
+};
+const campRandom = mulberry32(seed + 4);
+const terraceLots = compoundLots({ town: { camps: [terraceCamp], districts: [] } }, campRandom);
+terraceLots.forEach((lot, i) => {
+  const x = lot.u,
+    z = -lot.v,
+    y = Math.min(...[-1, 1].map(b => ground(x + lot.du * b * (lot.d / 2), z - lot.dv * b * (lot.d / 2)))),
+    n = 2 + (i % 3 === 1 ? 1 : 0),
+    h = n * 3;
+  houseKit.genHouse(builder, {
+    x,
+    y: ground(x + lot.du * (lot.d / 2), z - lot.dv * (lot.d / 2)),
+    z,
+    w: lot.w,
+    d: lot.d,
+    h,
+    n,
+    rot: Math.atan2(lot.du, -lot.dv),
+    form: i % 4 === 2 ? 'dome' : 'flat',
+    style: 'camp',
+    col: linear([0xd6cbb2, 0xcdbf9f, 0xe0d7c2][i % 3]),
+    rc: linear(0x8f8775),
+    seed: (campRandom() * 1e9) | 0,
+    // its back on the wall and its sides against its neighbours': windows only on its face to the hub
+    party: [h + 0.4, i > 0 ? h + 0.4 : 0, i < terraceLots.length - 1 ? h + 0.4 : 0],
+    found: Math.max(0, ground(x, z) - y) + 0.6,
+  });
+});
 const { kitStatic } = createHouseKitMeshes({ materials, PieceBatch });
 kitStatic(builder, near);
 
@@ -170,6 +226,9 @@ const stone = new GeometryBuilder();
 createWallRuns({ ground }).wallRect(stone, null, 118, 22, 24, 18, 2.8, C(0xa39784), 'w', 5);
 createTownCompounds().townCompounds({ stone, grey: stone, Y: (u, v) => ground(u, -v), solid: () => {} }, mulberry32(seed + 3), {
   town: { camps: [{ id: 'round', u: COMPOUND.x, v: -COMPOUND.z, r: COMPOUND.r, gate: Math.PI, well: true, col: 0xa39784 }] },
+});
+createTownCompounds().townCompounds({ stone, grey: stone, Y: (u, v) => ground(u, -v), solid: () => {} }, mulberry32(seed + 5), {
+  town: { camps: [terraceCamp] },
 });
 const wallMesh = new THREE.Mesh(stone.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
 wallMesh.castShadow = wallMesh.receiveShadow = true;
@@ -274,6 +333,7 @@ const views = {
   approach: { eye: [-185, 54, 130], target: [0, 4, 0] },
   yard: { eye: [86, 15, 54], target: [118, 3, 22] },
   compound: { eye: [118, 26, -18], target: [160, 2, -62] },
+  terrace: { eye: [-190, 30, -44], target: [-224, 4, -58] },
 };
 
 const flyBtn = document.querySelector('#fly');

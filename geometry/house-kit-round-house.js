@@ -57,6 +57,7 @@ export function createRoundHouseForm({ U, kitPush, kitPop, palette, openings, ro
             lit: rand() < house.litP ? WARM[(rand() * 3) | 0] : null,
             sill: house.trim,
             lintel: house.trim,
+            arched: house.arched,
           });
         kitPop();
       }

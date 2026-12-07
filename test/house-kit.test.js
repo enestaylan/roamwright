@@ -108,6 +108,43 @@ test('a low round house builds under a dome or a cone, inside its lot but for it
   assertSound(kit.housesFromSpecs([spec('roundhouse', { cap: 'cone' })]).kits);
 });
 
+test("a style's arched windows take half-round heads, a stone arch over each in stone, and a share of 0 changes nothing", () => {
+  const style = (archedWindows, extra = {}) => ({
+    material: 'stone',
+    storey: 3,
+    timber: 0,
+    jetty: 0,
+    shutters: 0,
+    shops: 0,
+    balconies: 0,
+    windowW: 0.8,
+    windowH: 1.6,
+    frame: 0x333333,
+    door: 0x222222,
+    trim: 0x999999,
+    ...(archedWindows !== undefined && { archedWindows }),
+    ...extra,
+  });
+  const kit = createHouseKit({
+    shapes,
+    styles: { arched: style(1), none: style(0), unset: style(undefined), low: style(1, { windowH: 0.8 }) },
+  });
+  const count = (built, kind) => built.kits[KIT_KEYS.indexOf(kind)].position.length / 3;
+  for (const form of ['gable', 'roundhouse']) {
+    const build = name => kit.housesFromSpecs([spec(form, { style: name, cap: 'dome', party: [0, 0, 0] })]);
+    const arched = build('arched'),
+      none = build('none');
+    assertSound(arched.kits);
+    assert.deepEqual(none.kits, build('unset').kits, `${form}: a share of 0 is no share`);
+    for (const kind of ['glass', 'trim', 'stone']) assert.ok(count(arched, kind) > count(none, kind), `${form}: arched heads add ${kind}`);
+    assert.equal(arched.lit[0].length, none.lit[0].length, `${form}: the same windows lit`);
+  }
+  // a window too low to leave light under an arch keeps its square head
+  const low = kit.housesFromSpecs([spec('gable', { style: 'low' })]),
+    lowNone = createHouseKit({ shapes, styles: { low: style(0, { windowH: 0.8 }) } }).housesFromSpecs([spec('gable', { style: 'low' })]);
+  assert.deepEqual(low.kits, lowNone.kits);
+});
+
 test('a direct house spec gives its wind tower a default height', () => {
   const kit = createHouseKit({ shapes });
   const direct = spec('courtyard', {
