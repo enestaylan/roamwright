@@ -229,6 +229,14 @@ export { SHIP_PRESETS } from './ship-presets.js';
 
 // ── Figures, animals & fliers ────────────────────────────────────────────
 export { createFigureBuilder } from './figure-body.js';
+export {
+  PLAIN_SKIN_TAG,
+  SKIN_PATTERN_MAX,
+  SKIN_PATTERN_TAG,
+  applySkinPattern,
+  isSkinPattern,
+  skinPatternTag,
+} from './skin-pattern-tags.js';
 export { addFaceMask } from './figure-mask.js';
 export { chainBones, sweepTube } from './swept-tube.js';
 export { boneHelm } from './figure-headwear.js';
