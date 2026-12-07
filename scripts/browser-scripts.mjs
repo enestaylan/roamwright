@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const defaultPython = () => (existsSync('.venv/bin/python') ? '.venv/bin/python' : 'python3');
 const DEFAULT_SHADER_SCRIPT = fileURLToPath(new URL('./build.py', import.meta.url));
+const SHADER_TIMEOUT_MS = 120000; // a whole build's shaders take a few seconds
 
 /**
  * Compacts `/* glsl *\/` tagged template literals in a map of `{ [filePath]: sourceCode }`
@@ -14,17 +15,33 @@ const DEFAULT_SHADER_SCRIPT = fileURLToPath(new URL('./build.py', import.meta.ur
  * @param {object} [options]
  * @param {string} [options.python] Python executable path.
  * @param {string} [options.shaderScript] Script accepting `--shader-sources` (defaults to `roamwright/scripts/build.py`).
+ * @param {number} [options.timeoutMs=120000] How long one run may take before it is killed.
+ * @param {number} [options.tries=2] Runs before a timeout fails the build.
  * @returns {Record<string, string>}
  */
-export function compactShaders(sources, { python = defaultPython(), shaderScript = DEFAULT_SHADER_SCRIPT } = {}) {
+export function compactShaders(
+  sources,
+  { python = defaultPython(), shaderScript = DEFAULT_SHADER_SCRIPT, timeoutMs = SHADER_TIMEOUT_MS, tries = 2 } = {},
+) {
   if (!Object.keys(sources).length) return {};
-  return JSON.parse(
-    execFileSync(python, [shaderScript, '--shader-sources'], {
-      input: JSON.stringify(sources),
-      encoding: 'utf8',
-      maxBuffer: 32 * 1024 * 1024,
-    }),
-  );
+  const input = JSON.stringify(sources);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return JSON.parse(
+        execFileSync(python, [shaderScript, '--shader-sources'], {
+          input,
+          encoding: 'utf8',
+          maxBuffer: 32 * 1024 * 1024,
+          timeout: timeoutMs,
+          killSignal: 'SIGKILL',
+        }),
+      );
+    } catch (error) {
+      // a minifier that never answered (it once sat ten minutes reading its input) is killed and run once more
+      if (error.code !== 'ETIMEDOUT' || attempt >= tries) throw error;
+      console.warn(`compactShaders: the shader minifier gave no answer in ${timeoutMs / 1000} s; running it again`);
+    }
+  }
 }
 
 /**
