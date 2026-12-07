@@ -63,6 +63,19 @@ export function kitSoot(kit, put, u, yBot, w, h, seed, out = 0) {
 
 const WEAR = 1; // the pattern the stain material draws as a blotch
 /**
+ * A soft, ragged blotch on a wall, darkest in its middle and fading to nothing at its edges: the smoke-black a fire left over
+ * an opening, where the streaks of {@link kitSoot} alone read too thin.
+ * @param {object} kit - A house kit's kit.
+ * @param {Function} put - The wall's face placer.
+ * @param {number} u - Metres along the face from its middle.
+ * @param {number} yBot - Height of its foot, in metres.
+ * @param {number} w - Width, in metres.
+ * @param {number} h - Height, in metres.
+ */
+export function kitSmudge(kit, put, u, yBot, w, h) {
+  wallMark(kit, put, u, w, yBot + h, yBot, 0.02, WEAR);
+}
+/**
  * Wear lying on the ground about the frame's origin, turned with it: a soft dark blotch where boots and wheels pass.
  * @param {object} kit - A house kit's kit.
  * @param {number} w - Metres across (x).

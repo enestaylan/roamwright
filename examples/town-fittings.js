@@ -232,7 +232,11 @@ harbourKit.harbourGear(K.kit, buildRng, frame, -116, 12, QUAY_Y, 0, {
 
 const harbourPlan = {
   town: {
-    kept: [{ id: 'garden', u: -48, v: 64, w: 68, d: 30, garden: true }],
+    kept: [
+      { id: 'garden', u: -48, v: 64, w: 68, d: 30, garden: true },
+      // A raised garden left to die: its beds on terraces stepped up from the walks, its water stopped, its trees bare.
+      { id: 'deadGarden', u: 20, v: 66, w: 48, d: 34, garden: true, raised: true, dry: true },
+    ],
     stores: [
       { u0: -112, u1: -28, v: 36, d: 12 },
       { u0: -22, u1: 2, v: 32, d: 11, house: { n: 3, shop: false, awning: 0 } },
@@ -342,11 +346,9 @@ const lampUniforms = {
 const lampSpots = [];
 for (let x = -104; x <= 104; x += 26) lampSpots.push({ x, y: QUAY_Y + 3.5, z: -8 });
 for (let x = -80; x <= -16; x += 16) lampSpots.push({ x, y: groundAt(x, -46) + 3.5, z: -46 });
-for (const door of K.doors.slice(doorsBefore)) {
-  for (const [u, v, y] of door.lamps ?? []) {
-    const [x, z] = frame.world(u, v);
-    lampSpots.push({ x, y, z });
-  }
+for (const [u, v, y] of K.doors.slice(doorsBefore).flatMap(door => door.lamps ?? [])) {
+  const [x, z] = frame.world(u, v);
+  lampSpots.push({ x, y, z });
 }
 const streetLamps = createStreetLamps({
   lamps: lampSpots,
@@ -462,6 +464,7 @@ applyHour();
 
 const views = {
   garden: { eye: [-92, 16, -92], target: [-36, 3.5, -52] },
+  deadGarden: { eye: [24, 15, -94], target: [6, 1, -60] },
   harbour: { eye: [148, 36, 128], target: [-10, 4, -10] },
   palace: { eye: [60, 62, -40], target: [-40, 8, -170] },
   fort: { eye: [130, 30, -40], target: [64, 4, -94] },
