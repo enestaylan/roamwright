@@ -148,6 +148,9 @@ export { DRYSTONE_WALL, FIELD_STONE, drystoneFarShape, drystoneStone, planDrysto
 export { DEFAULT_FENCE_STYLE, addFenceRing, buildFenceRing } from './timber-fence.js';
 export { TREE_GROVE, planScatterInstances, planTreeGrove } from './scatter-instances.js';
 export { FARM_BOUNDARIES, planFieldBoundaries } from './farm-boundaries.js';
+export { planPaddocks } from './paddock-plan.js';
+export { planFarmyard } from './farmyard-plan.js';
+export { indexRoads } from './road-index.js';
 export { DEFAULT_FARM_HERDS, FARM_LIFE, herdPlaces, parcelPlaces, planFarmLife, ploughSite } from './farm-life.js';
 export { STOOK, createStook } from './prop-stook.js';
 export { buildCornerCobweb } from './corner-cobweb.js';
