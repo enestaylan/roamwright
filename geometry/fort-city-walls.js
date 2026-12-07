@@ -1,6 +1,7 @@
 /**
- * Town-frame fortifications: crenellated curtain walls with round or square towers and arched or lintel gates, masoned
- * walled courts with stepped plinths, masonry lifts, putlog holes, counterforts and arched gateways, and arched quay
+ * Town-frame fortifications: crenellated curtain walls with round or square towers and arched or lintel gates (a plan's
+ * `round` gives round towers and arched gates, its `squareTowers` square towers on such a wall), of one masonry or a stone core
+ * faced in brick (its `facing`, `fort-wall-face.js`), masoned walled courts with stepped plinths, masonry lifts, putlog holes, counterforts and arched gateways, and arched quay
  * gates. Builds on `land-town-ground.js`'s `gateFrame`, `fort-parts.js` and a house kit's arch primitives. Worker-safe.
  * @module
  */
@@ -12,6 +13,7 @@ import { createHouseKit } from './house-kit.js';
 import { gateFrame } from './land-town-ground.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from './primitives.js';
 import { addRoundTower } from './fort-parts.js';
+import { wallFace } from './fort-wall-face.js';
 import { createGreatWalls } from './fort-great-walls.js';
 
 const WALL_H = 8.4;
@@ -128,6 +130,7 @@ export function createCityFortification(options = {}) {
     const n = Math.max(1, Math.round(len / 9));
     // A yaw turn by ang aligns the frame's local X axis along the run (where local Z is -v)
     const ang = Math.atan2(v1 - v0, u1 - u0);
+    const face = wallFace(K, col, color);
     for (let i = 0; i < n; i++) {
       const t0 = i / n;
       const t1 = (i + 1) / n;
@@ -141,9 +144,10 @@ export function createCityFortification(options = {}) {
       const top = Math.max(K.Y(ua, va), K.Y(ub, vb)) + WALL_H;
       const w = len / n + 0.3;
       K.stone.box(um, low - 2, -vm, w, top - low + 2, WALL_T, dim(col, 0.93 + 0.14 * ((i * 7) % 5) * 0.2), ang);
-      K.stone.box(um, top, -vm, w + 0.2, 0.35, WALL_T + 0.5, dim(col, 1.06), ang);
+      face.footing(um, low, -vm, w, WALL_T, ang);
+      face.trim.box(um, top, -vm, w + 0.2, 0.35, WALL_T + 0.5, dim(face.col, 1.06), ang);
       for (let m = -w / 2 + 1; m < w / 2; m += 2.3)
-        K.stone.box(um + Math.cos(ang) * m, top + 0.35, -vm + Math.sin(ang) * m * -1, 1.3, 1.1, WALL_T + 0.5, col, ang);
+        face.trim.box(um + Math.cos(ang) * m, top + 0.35, -vm + Math.sin(ang) * m * -1, 1.3, 1.1, WALL_T + 0.5, face.col, ang);
       wallSolid(K, um, vm, w / 2, WALL_T / 2, ang);
     }
   }
@@ -165,15 +169,19 @@ export function createCityFortification(options = {}) {
     wallSolid(K, u, v, size / 2, size / 2);
   }
 
+  // A plan's `squareTowers` keeps square towers on a wall whose `round` gives it arched gates and mud brick.
   function tower(K, u, v, col, h = WALL_H + 4.2, size = TOWER, deep = 3) {
-    if (K.p.round || K.p.roundTowers) return roundTower(K, u, v, col, h, size, deep);
+    if ((K.p.round || K.p.roundTowers) && !K.p.squareTowers) return roundTower(K, u, v, col, h, size, deep);
     const y = K.Y(u, v);
+    const face = wallFace(K, col, color);
     K.stone.box(u, y - deep, -v, size, h + deep, size, dim(col, 0.96));
-    K.stone.box(u, y + h, -v, size + 0.7, 0.5, size + 0.7, dim(col, 1.06));
+    face.footing(u, y, -v, size, size);
+    face.band(u, y, h, -v, size, size);
+    face.trim.box(u, y + h, -v, size + 0.7, 0.5, size + 0.7, dim(face.col, 1.06));
     for (let k = -1; k <= 1; k++)
       for (const s of [-1, 1]) {
-        K.stone.box(u + k * (size / 2 - 0.6), y + h + 0.5, -v + s * (size / 2 + 0.05), 1.5, 1.2, 0.6, col);
-        K.stone.box(u + s * (size / 2 + 0.05), y + h + 0.5, -v + k * (size / 2 - 0.6), 0.6, 1.2, 1.5, col);
+        face.trim.box(u + k * (size / 2 - 0.6), y + h + 0.5, -v + s * (size / 2 + 0.05), 1.5, 1.2, 0.6, face.col);
+        face.trim.box(u + s * (size / 2 + 0.05), y + h + 0.5, -v + k * (size / 2 - 0.6), 0.6, 1.2, 1.5, face.col);
       }
     for (const s of [-1, 1]) K.stone.box(u + s * (size / 2 + 0.02), y + h * 0.62, -v, 0.12, 1.5, 0.5, [0.03, 0.028, 0.025]);
     wallSolid(K, u, v, size / 2, size / 2);
@@ -296,35 +304,14 @@ export function createCityFortification(options = {}) {
     for (const g of p.gates) noteGate(K, g, p.wallWalk ? greatGateMouth(g) : ownGateMouth(p));
     if (p.outline) return outlineWalls(K);
     if (p.wallWalk) return greatWalls(K, rng, col);
-    wallSide(
-      K,
-      [-p.half, front],
-      [-p.half, p.depth],
-      col,
-      gate('left', g => g.v - front),
-    );
-    wallSide(
-      K,
-      [p.half, front],
-      [p.half, p.depth],
-      col,
-      gate('right', g => g.v - front),
-    );
-    wallSide(
-      K,
-      [-p.half, p.depth],
-      [p.half, p.depth],
-      col,
-      gate('back', g => g.u + p.half),
-    );
-    if (p.inland)
-      wallSide(
-        K,
-        [-p.half, 0],
-        [p.half, 0],
-        col,
-        gate('front', g => g.u + p.half),
-      );
+    // The left, right and back walls, and the front where the town has no quay, each with its gate if it has one.
+    const sides = [
+      [[-p.half, front], [-p.half, p.depth], 'left', g => g.v - front],
+      [[p.half, front], [p.half, p.depth], 'right', g => g.v - front],
+      [[-p.half, p.depth], [p.half, p.depth], 'back', g => g.u + p.half],
+      ...(p.inland ? [[[-p.half, 0], [p.half, 0], 'front', g => g.u + p.half]] : []),
+    ];
+    for (const [a, b, side, at] of sides) wallSide(K, a, b, col, gate(side, at));
   }
 
   function courtRun(K, a, b, top, foot, col, from, to, seed) {

@@ -7,6 +7,7 @@ import {
   createHouseKitMaterials,
   createHouseKitMeshes,
   createOrbitCamera,
+  createRoadCanal,
   createSimpleWater,
   createSpaces,
   mulberry32,
@@ -23,7 +24,7 @@ const { canvas, renderer, camera, scene, worldGroup, seed, noise, hash, shapes }
   fov: 41,
 });
 const params = new URL(location.href).searchParams;
-const style = ['great', 'round', 'square'].includes(params.get('style')) ? params.get('style') : 'great';
+const style = ['great', 'round', 'square', 'faced'].includes(params.get('style')) ? params.get('style') : 'great';
 const styleInput = document.querySelector('#style-input');
 if (styleInput) styleInput.value = style;
 
@@ -78,8 +79,11 @@ const plan = {
   yaw: 0,
   half: 108,
   depth: 176,
-  wall: style === 'round' ? 0xc0966b : 0xc0b49c,
-  round: style === 'round',
+  // 'faced': a stone core faced in fired brick, square towers and arched gates
+  wall: { round: 0xc0966b, faced: 0xa8735a }[style] ?? 0xc0b49c,
+  round: style === 'round' || style === 'faced',
+  squareTowers: style === 'faced',
+  facing: style === 'faced' ? { core: 0xc4bcaa } : undefined,
   wallWalk: coastal,
   inland: !coastal,
   gates: [
@@ -99,6 +103,13 @@ const rng = mulberry32(seed);
 fort.cityWalls(K, rng);
 fort.courtWall(K, 0, 94, 68, 56, 8.5, C(plan.wall), 3);
 if (coastal) fort.quayGate(K, 0, 10, ground(...frame.world(0, 10)));
+// Inland, a canal runs beside the road out of the front gate, a field track crossing it on a culvert.
+const ROAD = [
+  [0, -8],
+  [0, -70],
+  [-36, -150],
+];
+if (!coastal) createRoadCanal().roadCanal(K, { pts: ROAD, offset: 8, crossings: [40] });
 
 // Monumental recessed pointed-arch portal carved in weathered masonry facing the inner court.
 const [px, pz] = frame.world(0, 116);
@@ -134,6 +145,8 @@ for (const [builder, mat] of [
   mesh.receiveShadow = true;
   worldGroup.add(mesh);
 }
+const poolMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12 });
+for (const order of K.orders) if (order.mat === 'pool') worldGroup.add(new THREE.Mesh(order.mesh.build(), poolMat));
 
 // Fill the town wards flanking the inner citadel so the fortress feels inhabited and scaled.
 const linear = hex => new THREE.Color(hex).toArray();
@@ -273,6 +286,7 @@ const views = {
   ramparts: { eye: [164, 64, -154], target: [-4, 10, -2] },
   gatehouse: { eye: [42, 22, -138], target: [0, 12, -88] },
   citadel: { eye: [36, 20, -68], target: [0, 8, -22] },
+  canal: { eye: [46, 16, 150], target: [-4, 6, 104] },
 };
 
 const rig = createOrbitCamera({
@@ -281,7 +295,7 @@ const rig = createOrbitCamera({
   renderer,
   scene,
   views,
-  initialView: 'ramparts',
+  initialView: views[params.get('view')] ? params.get('view') : 'ramparts',
   groundAt: ground,
   minClearance: 2.5,
   minDistance: 16,
