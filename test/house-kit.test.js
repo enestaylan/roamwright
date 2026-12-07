@@ -145,6 +145,73 @@ test("a style's arched windows take half-round heads, a stone arch over each in 
   assert.deepEqual(low.kits, lowNone.kits);
 });
 
+test("a style's built dome stands round on its drum over an oblong house, in gores of lead or stone under a lantern", () => {
+  const style = dome => ({
+    material: 'stone',
+    storey: 3,
+    timber: 0,
+    jetty: 0,
+    shutters: 0,
+    shops: 0,
+    balconies: 0,
+    windowW: 0.8,
+    windowH: 1.2,
+    frame: 0x333333,
+    door: 0x222222,
+    trim: 0x999999,
+    ...(dome && { dome }),
+  });
+  const kit = createHouseKit({ shapes, styles: { built: style({ lantern: 4 }), plain: style(null) } });
+  const count = (built, kind) => built.kits[KIT_KEYS.indexOf(kind)].position.length / 3;
+  // an oblong house 24 m by 12 m: its dome is as wide as the shorter side allows, round, and over the roof's middle
+  const house = (name, extra = {}) => spec('dome', { style: name, w: 24, d: 12, h: 9, rot: 0, x: 0, z: 0, ...extra });
+  const lead = kit.housesFromSpecs([house('built')]),
+    stone = kit.housesFromSpecs([house('built', { domeStone: true })]),
+    plain = kit.housesFromSpecs([house('plain')]);
+  assertSound(lead.kits);
+  assertSound(stone.kits);
+  const roof = lead.kits[KIT_KEYS.indexOf('roof')].position;
+  let minX = Infinity,
+    maxX = -Infinity,
+    minZ = Infinity,
+    maxZ = -Infinity;
+  for (let i = 0; i < roof.length; i += 3) {
+    minX = Math.min(minX, roof[i]);
+    maxX = Math.max(maxX, roof[i]);
+    minZ = Math.min(minZ, roof[i + 2]);
+    maxZ = Math.max(maxZ, roof[i + 2]);
+  }
+  assert.ok(
+    Math.abs(maxX - minX - (maxZ - minZ)) < 1e-3,
+    `round, not stretched (${(maxX - minX).toFixed(2)} by ${(maxZ - minZ).toFixed(2)} m)`,
+  );
+  assert.ok(Math.abs(maxX + minX) < 1e-3 && Math.abs(maxZ + minZ) < 1e-3, 'centred on the roof');
+  assert.ok(maxZ - minZ <= 12, 'no wider than the house is deep');
+  // lead sheet is drawn in the kit's roof, stone in its stone; neither in the cloth the plain dome is drawn in
+  assert.ok(count(lead, 'roof') > 0 && count(stone, 'roof') === 0);
+  assert.ok(count(stone, 'stone') > count(lead, 'stone'));
+  assert.ok(count(lead, 'cloth') < count(plain, 'cloth'), 'only the finials are left in cloth');
+  // a dome over 4 m in radius has a lantern: a ring of dark openings round its little drum, more glass than a small one's
+  const small = kit.housesFromSpecs([house('built', { w: 8, d: 7 })]);
+  assert.ok(count(lead, 'glass') > count(small, 'glass'));
+  // a round house under a built dome keeps its drum as the dome's drum
+  const round = kit.housesFromSpecs([spec('roundhouse', { style: 'built', cap: 'dome', r: 3.6, h: 6, party: [0, 0, 0] })]);
+  assertSound(round.kits);
+  assert.ok(count(round, 'roof') > 0);
+});
+
+test('a gored dome is a half sphere of radius 0.5 in flat gores, round in plan, its normals facing out', () => {
+  const g = shapes.domeGored,
+    p = g.attributes.position.array,
+    n = g.attributes.normal.array;
+  assert.equal(p.length / 9, 16 * (2 * 7 - 1));
+  for (let i = 0; i < p.length; i += 3) {
+    const r = Math.hypot(p[i], p[i + 1], p[i + 2]);
+    assert.ok(Math.abs(r - 0.5) < 1e-6 && p[i + 1] >= -1e-9 && p[i + 1] <= 0.5 + 1e-9);
+    assert.ok(p[i] * n[i] + p[i + 1] * n[i + 1] + p[i + 2] * n[i + 2] > 0, 'outward');
+  }
+});
+
 test('a direct house spec gives its wind tower a default height', () => {
   const kit = createHouseKit({ shapes });
   const direct = spec('courtyard', {

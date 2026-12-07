@@ -318,6 +318,30 @@ test('a pitched district given flat and round shares lays them from the same dra
   assert.deepEqual(lay({ hip: 0.3, dome: 0.1, flat: 0, round: 0, domeOver: 7 }), lay({ hip: 0.3, dome: 0.1 }));
   const specs = lay({ dome: 0.2, flat: 0.2, round: 0.2, hip: 0.2, domeOver: 6 });
   const count = form => specs.filter(s => s.form === form).length;
+  // a stone share lays the same houses from the same draw, a share of their domes marked stone in the style's stone colours
+  const stoned = (() => {
+    const houses = createTownHouses({
+      styles: {
+        default: {
+          ...base,
+          domes: [0x555555],
+          stoneDomes: [0xbbbbbb],
+          pitched: { dome: 0.2, flat: 0.2, round: 0.2, hip: 0.2, domeOver: 6, stoneDome: 0.5 },
+        },
+      },
+    });
+    const rng = mulberry32(5);
+    return lots.map(lot => houses.shapeHouse(lot, rng));
+  })();
+  assert.deepEqual(
+    stoned.map(s => s.form),
+    specs.map(s => s.form),
+  );
+  assert.equal(specs.filter(s => s.domeStone).length, 0, 'no stone dome without the share');
+  const domed = stoned.filter(s => s.form === 'dome' || s.cap === 'dome'),
+    stone = domed.filter(s => s.domeStone);
+  assert.ok(stone.length > domed.length * 0.3 && stone.length < domed.length * 0.7, `${stone.length} of ${domed.length} domes stone`);
+  assert.ok(stone.every(s => s.rc[0] > 0.3) && domed.filter(s => !s.domeStone).every(s => s.rc[0] < 0.2), 'each in its own colours');
   for (const form of ['dome', 'flat', 'roundhouse', 'hip', 'gable'])
     assert.ok(Math.abs(count(form) - 80) < 30, `${form}: ${count(form)} of 400`);
   const houses = createTownHouses({ styles: { default: { ...base, pitched: { round: 1 } } } });

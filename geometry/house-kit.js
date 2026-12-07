@@ -15,6 +15,7 @@ import { createHouseKitExtras } from './house-kit-extras.js';
 import { createCourtyardParts } from './house-kit-courtyard-parts.js';
 import { createCourtyardRoof } from './house-kit-courtyard-roof.js';
 import { createCourtyardHouse } from './house-kit-courtyard.js';
+import { createKitDome } from './house-kit-dome.js';
 
 const plainHash = (x, z, salt) => {
   const s = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453;
@@ -51,8 +52,10 @@ export const PLAIN_HOUSE_STYLE = Object.freeze({
  * `balconies` (the shares with them), `windowW` and `windowH` (metres), `frame`, `door`, `trim` (sRGB hex); and optionally `timberColour`, `plinthColour`, `chimneyColour`
  * (sRGB hex, in place of the palette's), `litShare` (the share of its windows lit at night, 0.32 if not given), `bareRoof`
  * (a flat roof with nothing on it), `yardClutter` (logs and a barrel by a gabled house), `rich` (a courtyard house's
- * richer door) and `archedWindows` (the share of its houses whose windows have half-round heads, a stone arch over each in
- * stone; picked by the house's place, so a share of 0 changes nothing).
+ * richer door), `archedWindows` (the share of its houses whose windows have half-round heads, a stone arch over each in
+ * stone; picked by the house's place, so a share of 0 changes nothing) and `dome` (its domes built: a drum, gores of lead
+ * sheet in the kit's roof, or of stone for a spec's `domeStone`, and a lantern; `BUILT_DOME`'s keys, any left out taken from
+ * it; a style without it keeps the plain dome).
  *
  * @param {object} o
  * @param {object} o.shapes - The unit shapes (`createUnitShapes`).
@@ -92,10 +95,11 @@ export function createHouseKit({
   const openings = createHouseKitOpenings({ U, kitFrame, palette, lump }),
     roofs = createHouseKitRoofs({ U, kitPush, kitPop, palette, kitWindow: openings.kitWindow }),
     { kitBody } = createHouseKitBody({ U, palette, openings }),
-    builtIn = createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody }),
+    domes = createKitDome({ U, kitPush, kitPop, palette, kitFinial: roofs.kitFinial }),
+    builtIn = createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody, domes }),
     more = createHouseKitExtras({ U, kitPush, kitPop, palette, lump, kitBarrel: openings.kitBarrel }),
     parts = createCourtyardParts({ U, palette }),
-    roof = createCourtyardRoof({ U, kitPush, kitPop, palette, parts }),
+    roof = createCourtyardRoof({ U, kitPush, kitPop, palette, parts, domes }),
     { kitCourtyardHouse } = createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, parts, roof });
   const forms = Object.assign(Object.create(null), builtIn, { courtyard: kitCourtyardHouse }, ownForms),
     builds = Object.assign(Object.create(null), more.builds, ownBuilds),

@@ -13,7 +13,7 @@ const DOME_RISE = 0.9; // a dome's height over the drum, a share of its radius
 /**
  * Makes the house kit's `roundhouse` form, bound to its parts. The form is called as form(kit, house, spec): the spec's `r`
  * (metres; else 0.45 of the shorter of `w` and `d`) is the drum's radius, `h` its height, `found` the foundation under it,
- * `cap` `'dome'` (a dome over a stone ring, `DOME_RISE` of the radius high) or `'cone'` (a cone `rise` high on an eaves ring),
+ * `cap` `'dome'` (a dome over a stone ring, `DOME_RISE` of the radius high; a built dome under a style's `dome`) or `'cone'` (a cone `rise` high on an eaves ring),
  * `col` the walls' colour and `rc` the cap's. The door faces the front (+z); a style's `material` picks the walls' material
  * as the kit's body does, and its `windowW` and `windowH` bound the windows. Everything goes into the kit's shared buffers.
  * @param {object} o
@@ -23,9 +23,10 @@ const DOME_RISE = 0.9; // a dome's height over the drum, a share of its radius
  * @param {object} o.palette - The house palette.
  * @param {object} o.openings - The kit's openings (`kitDoor`, `kitWindow`).
  * @param {object} o.roofs - The kit's roofs (`kitFinial`).
+ * @param {object} [o.domes] - The kit's domes (`createKitDome`): under a style's `dome`, a dome cap is a built dome.
  * @returns {(kit: object, house: object, s: object) => void} The form.
  */
-export function createRoundHouseForm({ U, kitPush, kitPop, palette, openings, roofs }) {
+export function createRoundHouseForm({ U, kitPush, kitPop, palette, openings, roofs, domes }) {
   const { windowLight: WARM } = palette,
     { kitDoor, kitWindow } = openings,
     { kitFinial } = roofs;
@@ -61,7 +62,9 @@ export function createRoundHouseForm({ U, kitPush, kitPop, palette, openings, ro
           });
         kitPop();
       }
-    if (s.cap === 'dome') {
+    if (s.cap === 'dome' && st.dome && domes) {
+      domes.builtDome(kit, house, s, { r, y: h - 0.08, look: st.dome, colour: s.rc, stone: !!s.domeStone, drum: false });
+    } else if (s.cap === 'dome') {
       kit.stone.add(U.cyl16, house.trim, TRS(0, h - 0.25, 0, r * 2 + 0.3, 0.45, r * 2 + 0.3));
       kit.cloth.add(U.dome16, s.rc, TRS(0, h + 0.18, 0, r * 2, r * 2 * DOME_RISE, r * 2));
       kitFinial(kit, h + 0.18 + r * DOME_RISE, 0.9);

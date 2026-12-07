@@ -30,7 +30,9 @@ const ROUND_MIN = 6; // metres: a lot narrower than this is never given a round 
  * of houses with a chimney, of framed upper storeys and of unplastered rubble walls; the footprints (metres, the shorter
  * side) over which a house may be domed (`domeOver`) and is always hipped (`hipOver`); the roof colours (sRGB hex: weathered
  * tile and slate) and the rubble stone's. Every share is read from one draw, dome first, then flat, round and hip, so a
- * district leaving the newer shares at 0 lays the same houses as before they were added.
+ * district leaving the newer shares at 0 lays the same houses as before they were added. `stoneDome` is the share of domes
+ * (on domed and round houses) laid in stone rather than lead sheet, read from the same draw: a stone dome's spec has
+ * `domeStone` and its colour from the style's `stoneDomes` (else its `domes`).
  */
 export const PITCHED_DEFAULTS = Object.freeze({
   hip: 0.15,
@@ -42,6 +44,7 @@ export const PITCHED_DEFAULTS = Object.freeze({
   chimney: 0.7,
   timber: 0.35,
   rubble: 0.2,
+  stoneDome: 0,
   domeOver: 7,
   hipOver: 11,
   roofs: [0x9c5a44, 0x8a5440, 0xa86a50, 0x5f6266, 0x6b6e72],
@@ -138,6 +141,9 @@ export function createTownHouses({
     if (form === 'roundhouse') n = Math.min(n, 2);
     const cap = form === 'roundhouse' ? (rng() < p.roundDome ? 'dome' : 'cone') : undefined; // drawn on round lots only
     const domed = form === 'dome' || cap === 'dome';
+    const stone =
+      p.stoneDome > 0 && (form === 'dome' ? choice < p.dome * p.stoneDome : cap === 'dome' && choice - flatTo < p.round * p.stoneDome);
+    const domes = style.domes ?? common.domes;
     const turn = form === 'gable' && rng() < p.turn;
     const span = turn ? d : w;
     const rubble = n <= 2 && rng() < p.rubble;
@@ -152,7 +158,7 @@ export function createTownHouses({
       turn,
       rise: form === 'hip' ? 2.6 + rng() * 1.4 : clamp(span * (0.42 + rng() * 0.22), 1.9, 5.2),
       col: color(pick(rng, rubble ? p.rubbleWalls : style.render), 0.05, rng),
-      rc: color(pick(rng, domed ? (style.domes ?? common.domes) : p.roofs), 0.08, rng),
+      rc: color(pick(rng, domed ? (stone ? (style.stoneDomes ?? domes) : domes) : p.roofs), 0.08, rng),
       rubble,
       timber: !rubble && n > 1 && rng() < p.timber,
       shop: street && rng() < style.shops,
@@ -161,6 +167,7 @@ export function createTownHouses({
       stair: -1,
     };
     if (cap) Object.assign(s, { cap, r: side * ROUND_SHARE });
+    if (stone) s.domeStone = true;
     if (form === 'gable' && rng() < p.chimney) {
       // a stack on a party wall, or part-way along the ridge
       const onParty = rng() < 0.6;
