@@ -142,6 +142,7 @@ export function prepareFrustum(state, lod, updateOptions, held) {
   if (held && !needsRefresh) return;
 
   const margin = updateOptions.frustumMargin ?? lod.frustumMargin;
+  camera.updateMatrixWorld();
   buildPaddedProjection(camera, margin, state.proj);
   state.projScreen.multiplyMatrices(state.proj, camera.matrixWorldInverse);
   state.frustum.setFromProjectionMatrix(state.projScreen);
