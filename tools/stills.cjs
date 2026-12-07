@@ -206,6 +206,8 @@ async function captureViews(driver, { prefix, address, width = 1728, height = 11
         app.holdQuality(true);
         app.env.flow = false;
         app.env.time = view.t ?? 0.5;
+        // Lock the sky at the view's hour too: a scene or a playing day cycle otherwise steers the hour away before the still.
+        app.env.override = app.env.ovTarget = app.env.goal = app.env.time;
         app.state.mode = 'inspect';
         const y = view.g ? app.space.ground(view.p[0], view.p[2]) + view.p[1] : view.p[1];
         app.camera.position.set(view.p[0], y, view.p[2]);

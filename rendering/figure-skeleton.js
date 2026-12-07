@@ -61,6 +61,7 @@ import {
   TOE_R,
   UPPER_ARM,
 } from '../motion/figure-bones.js';
+import { skinAboutMesh } from './skin-about-mesh.js';
 
 // The near mesh may come later than the far one: until it does, it has no skin of its own (NO_SKIN) and stays hidden.
 // Where each joint is, in figure units (a figure of full size stands 1.8 m): the neck, the cloak's hang, the belt (the arms'
@@ -188,6 +189,7 @@ function assembleFigure(own, L, kind, far, near) {
   const skel = new THREE.Skeleton(bone);
   mesh.bind(skel);
   farMesh.bind(skel, mesh.bindMatrix);
+  skinAboutMesh(skel, mesh, [farMesh]); // exact far from the origin: both bodies stand where the near one does
   bone[LIDS].rotation.x = -far.lidA;
   if (hold && hold.stow) {
     bone[ITEM_R].scale.setScalar(HIDDEN);

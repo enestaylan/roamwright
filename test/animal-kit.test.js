@@ -16,6 +16,8 @@ import { rigHorse } from '../rendering/animal-horse-figure.js';
 import { buildCattle } from '../rendering/animal-cattle-figure.js';
 import { buildCamel } from '../rendering/animal-camel-figure.js';
 import { buildCanine } from '../rendering/animal-canine-figure.js';
+import { createToadFigure } from '../rendering/toad-figure.js';
+import { toadPose } from '../motion/toad-pose.js';
 import { castBeast, horsePose } from '../motion/animal-bearing.js';
 import { caninePose } from '../motion/animal-canine-bearing.js';
 import { catPose } from '../motion/animal-cat-bearing.js';
@@ -131,6 +133,32 @@ test('every canine breed makes two skins and a figure that walks over the ground
   const a = { rig: dog.rig, pose: 'walk', seed: 0.3, x: 0, y: 0, z: 0, yaw: 0, group: dog.group, cur: null, speed: 1.2 };
   for (let t = 0; t < 2; t += 1 / 30) caninePose(a, 1 / 30, t, null, () => 0.5);
   assert.ok(dog.rig.bones.every(b => b.position.toArray().every(Number.isFinite)));
+});
+
+test('a canine can keep one eye socket closed, including when its other eye glows', () => {
+  const [wholeFar, wholeNear] = canineBodies({ breed: 'wolf' }),
+    [, blindNear] = canineBodies({ breed: 'wolf', blind: 1 });
+  assertSkin(wholeFar, 30, 'the unchanged far skin');
+  assert.ok(blindNear.position.length < wholeNear.position.length, 'the lost eye is not drawn');
+  assert.ok(blindNear.position.every(Number.isFinite));
+  const dog = buildCanine({ breed: 'wolf', glow: 0xffb040, blind: 1 }, null);
+  let eyes = 0;
+  dog.group.traverse(o => (eyes += o.isMesh && !o.isSkinnedMesh ? 1 : 0));
+  assert.equal(eyes, 1, 'only the sighted eye glows');
+});
+
+test('a toad stands on folded limbs and hops with an eased body arc', () => {
+  const figure = createToadFigure({ h: 0.18 }, null),
+    mesh = figure.group.children[0];
+  assertGeometry(mesh.geometry, 1, 'a toad');
+  const actor = { ...figure, x: 0, z: 0, speed: 0, seed: 0.2 },
+    out = {};
+  toadPose(actor, out, 1 / 30, 0);
+  assert.ok(Math.abs(out.bob) < 0.01);
+  actor.x = 0.08;
+  actor.speed = 0.8;
+  toadPose(actor, out, 1 / 30, 1 / 30);
+  assert.ok(out.bob > 0 && out.bob <= 0.045);
 });
 
 test('herds, farm beasts and a column are cast as arrays with nothing passed', () => {

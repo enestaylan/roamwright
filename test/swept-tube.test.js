@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
 import { GeometryBuilder } from 'roamwright';
-import { sweepTube } from 'roamwright/geometry/swept-tube.js';
+import { chainBones, sweepTube } from 'roamwright/geometry/swept-tube.js';
 import { mulberry32 } from 'roamwright/math/random.js';
 import { wanderingPath } from 'roamwright/math/wandering-path.js';
 import { uniformSpline } from 'roamwright/math/curve.js';
@@ -200,4 +200,16 @@ test('a seeded wandering path takes full steps and consumes three draws per step
   }
   assert.equal(draw(), ref());
   assert.throws(() => wanderingPath(draw, start, heading, 2, { ...opts, step: 0 }), RangeError);
+});
+
+test('chain bones give each span its own bone and share it with the neighbour near a joint', () => {
+  const bones = chainBones([4, 7, 9]),
+    out = [0, 0, 0];
+  bones(0.5, out); // the middle of the second span: its own bone alone
+  assert.deepEqual(out, [7, 9, 1]);
+  bones(1 / 3, out); // exactly at the joint between the first two spans: half and half
+  assert.deepEqual(out, [7, 4, 0.5]);
+  bones(1, out); // the far end stays on the last span's bone
+  assert.equal(out[0], 9);
+  assert.ok(out[2] > 0.5 && out[2] <= 1);
 });

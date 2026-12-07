@@ -1,8 +1,10 @@
 /** Read a skeletal pose on the CPU for static meshes and baked animation. @module */
 import { Matrix4 } from 'three';
+import { bindOf, unbindOf } from '../rendering/skin-about-mesh.js';
 
 const boneTransform = new Matrix4();
 const outputTransform = new Matrix4();
+const unbind = new Matrix4();
 let boneRows = new Float64Array(0);
 
 function weightScale(attribute) {
@@ -34,13 +36,15 @@ export function visitSkinnedVertices(mesh, geometry, visit, placement = null) {
   const weights = skinWeight.array;
   const unit = weightScale(skinWeight);
   if (boneRows.length < bones.length * 12) boneRows = new Float64Array(bones.length * 12);
+  const bind = bindOf(mesh); // as the mesh was bound (rendering/skin-about-mesh.js keeps a far-skinned mesh's at identity)
   for (let bone = 0; bone < bones.length; bone++) {
-    const matrix = boneTransform.multiplyMatrices(bones[bone].matrixWorld, boneInverses[bone]).multiply(mesh.bindMatrix).elements;
+    const matrix = boneTransform.multiplyMatrices(bones[bone].matrixWorld, boneInverses[bone]).multiply(bind).elements;
     for (let row = 0; row < 3; row++) {
       for (let column = 0; column < 4; column++) boneRows[bone * 12 + row * 4 + column] = matrix[column * 4 + row];
     }
   }
-  const transform = placement ? outputTransform.multiplyMatrices(placement, mesh.bindMatrixInverse) : mesh.bindMatrixInverse;
+  unbindOf(mesh, unbind);
+  const transform = placement ? outputTransform.multiplyMatrices(placement, unbind) : unbind;
   const T = transform.elements;
   for (let i = 0; i < position.count; i++) {
     const p = i * position.itemSize;

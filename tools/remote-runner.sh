@@ -22,6 +22,8 @@
 #   RUNNER_TURN_WAIT      seconds a run waits its place for the turn (default 1800)
 #   RUNNER_SHELL_ROOT     optional extra headless shell root directory to search on the local Mac
 #   RUNNER_EXTRA          optional folder of extra *.cjs scripts copied alongside tools
+#   RUNNER_SOURCE_TOOLS   optional tool filenames whose pages import the world's source modules, not the built page
+#   RUNNER_SOURCE_DIRS    repository folders those tools need on the remote Mac (shipped only for them)
 #   RUNNER_BASE / RUNNER_BASE2 / RUNNER_BENCH / RUNNER_KEEP / RUNNER_THERE / RUNNER_HERE / RUNNER_HELD / RUNNER_KIND
 ENGINE_TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"
 # Every connection to the second Mac is kept alive and given up on when its link drops: without this, an ssh or rsync whose
@@ -35,6 +37,8 @@ WORK_DIR="${RUNNER_WORK_DIR:-roamwright-work}"
 HOST="${RUNNER_HOST:-}"
 HOST_FALLBACK="${RUNNER_HOST_FALLBACK:-}"
 LOOKS="${RUNNER_LOOKS:-}"
+SOURCE_TOOLS="${RUNNER_SOURCE_TOOLS:-}"
+SOURCE_DIRS="${RUNNER_SOURCE_DIRS:-}"
 TOOLS="${RUNNER_TOOLS_DIR:?RUNNER_TOOLS_DIR is required}"
 REPO="${RUNNER_REPO:?RUNNER_REPO is required}"
 MAIN_CHECKOUT="${RUNNER_MAIN_CHECKOUT:-$REPO}"
@@ -238,6 +242,15 @@ if [ -n "$SITED" ]; then
   rm -rf "$SITE"
 fi
 rsync -az "$REPO/index.html" "$REPO/$SERVE_SCRIPT" "$HOST:$WORK/serve/" && rsync -az --delete "$REPO/vendor/" "$HOST:$WORK/serve/vendor/" || exit 1
+# A lab page that imports the world's source modules (not the built page) needs those folders served beside it; every other
+# tool ships only the built page, as before.
+case " $SOURCE_TOOLS " in
+  *" ${1##*/} "*)
+    for dir in $SOURCE_DIRS; do
+      ssh "$HOST" "mkdir -p $WORK/serve/$dir" && rsync -az --delete "$REPO/$dir/" "$HOST:$WORK/serve/$dir/" || exit 1
+    done
+    ;;
+esac
 if [ -d "$REPO/app" ]; then rsync -az --delete "$REPO/app/" "$HOST:$WORK/serve/app/" || exit 1; else ssh "$HOST" "rm -rf $WORK/serve/app"; fi
 rsync -az --delete --include='*.cjs' --exclude='*' "$TOOLS/" "$HOST:$WORK/tools/" || exit 1
 ENGINE_TOOLS="$(mktemp -d "${TMPDIR:-/tmp}/${NAME}-engine-tools.XXXXXX")"

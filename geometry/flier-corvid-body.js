@@ -27,8 +27,9 @@ const FOOT = [0.078, 0, 0.03];
 
 /**
  * A corvid's look: `feathers` its plumage and `horn` its bill and legs (hex, sRGB), `shade` a share that makes one bird of a roost a
- * little darker or lighter than the next, and `height` its size (1: about a metre tall). The default is a dark grey bird with a
- * slate bill.
+ * little darker or lighter than the next, and `height` its size (1: about a metre tall). An optional `collar` is a second
+ * plumage colour; `collarBody` and `collarHead` give its y range on the body and on the head's own frame. The default is a dark
+ * grey bird with a slate bill and no collar.
  */
 export const CORVID_LOOK = { feathers: 0x303238, horn: 0x383532, shade: 1, height: 1 };
 
@@ -56,8 +57,20 @@ function plumage(c) {
  * @param {typeof CORVID_LOOK} [look=CORVID_LOOK]
  */
 export function corvidPalette(look = CORVID_LOOK) {
-  const feathers = C(look.feathers).map(v => v * (look.shade ?? 1));
-  return { coat: plumage(feathers), horn: C(look.horn), tip: [feathers[0] * 1.08, feathers[1] * 1.14, feathers[2] * 1.38] };
+  const feathers = C(look.feathers).map(v => v * (look.shade ?? 1)),
+    plain = plumage(feathers),
+    tip = [feathers[0] * 1.08, feathers[1] * 1.14, feathers[2] * 1.38];
+  if (look.collar === undefined) return { coat: plain, horn: C(look.horn), tip };
+  const collar = C(look.collar),
+    bodyBand = look.collarBody ?? [0.47, 0.64],
+    headBand = look.collarHead ?? [-0.085, -0.025],
+    within = (y, [from, to]) => (y >= from && y <= to ? 1 : 0),
+    coat = (col, x, y, z, nx, ny) => {
+      plain(col, x, y, z, nx, ny);
+      const share = Math.max(within(y, bodyBand), within(y, headBand));
+      if (share) for (let i = 0; i < 3; i++) col[i] = lerp(col[i], collar[i], share);
+    };
+  return { coat, horn: C(look.horn), tip };
 }
 
 /**

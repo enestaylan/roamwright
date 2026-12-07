@@ -137,3 +137,42 @@ test('a look says who is built: a woman, an old body, a beard, tusks, a hat, a h
     'slender: as tall, four fifths as broad',
   );
 });
+
+test('a mace is built on the shared stowed and drawn weapon path', () => {
+  const { buildBody } = createFigureBuilder(),
+    plain = buildBody(LOOK, 7, 0),
+    mace = buildBody({ ...LOOK, item: 'mace' }, 7, 0),
+    far = buildBody({ ...LOOK, item: 'mace' }, 7, 1);
+  assert.ok(vertices(mace) > vertices(plain));
+  assert.ok(mace.parts.position.every(Number.isFinite));
+  assert.ok(far.parts.position.every(Number.isFinite));
+  assert.equal(mace.sheaths.kind, 'back');
+});
+
+test('a fitted mask joins the body, follows its head and leaves the default figure unchanged', () => {
+  const plain = createFigureBuilder().buildBody(LOOK, 7, 0),
+    { buildBody } = createFigureBuilder({
+      masks: {
+        marked: {
+          colour: 0xe3ded2,
+          markColour: 0x282526,
+          marks: [
+            {
+              points: [
+                [0, 0.72],
+                [0, 0.18],
+              ],
+              width: 0.025,
+            },
+          ],
+        },
+      },
+    }),
+    masked = buildBody({ ...LOOK, mask: 'marked' }, 7, 0),
+    far = buildBody({ ...LOOK, mask: 'marked' }, 7, 1);
+  assert.ok(vertices(masked) > vertices(plain), 'the shell and its openings add geometry');
+  assert.ok(vertices(masked) > vertices(far), 'the far mask uses fewer vertices');
+  assert.ok(masked.parts.position.every(Number.isFinite), 'finite fitted positions');
+  assert.ok(!sameArrays(masked.parts.color, plain.parts.color), 'its lacquer is not skin');
+  assert.ok(sameArrays(plain.parts.position, createFigureBuilder().buildBody(LOOK, 7, 0).parts.position));
+});

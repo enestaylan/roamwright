@@ -30,6 +30,7 @@ const HOLD = {
   daggers: { r: 0.012, stow: 'belt', both: 1 },
   scimitars: { r: 0.015, stow: 'belt', both: 1 }, // one in each hand
   axe: { r: 0.016, stow: 'back' },
+  mace: { r: 0.017, stow: 'back' },
   bow: { r: 0.014, stow: 'back', left: 1, bow: 1 }, // in the left hand while its owner shoots, across the back otherwise (figure-bow.js)
   crossbow: { r: 0.019, rest: [0, -0.5, 0] },
   pipe: { r: 0.007, rest: [-0.25, -2.2, 0] },
@@ -272,6 +273,20 @@ function heldGear(fig) {
         [-0.03, 0.017, 0.05, steel],
         [-0.13, 0.007, 0.085, steel],
         [-0.185, 0.0008, 0.105, steel],
+      ]);
+    } else if (L.item === 'mace') {
+      p.rod([
+        [-0.12, 0.005, 0.005, wood],
+        [-0.1, 0.015, 0.015, wood],
+        [0.43, 0.017, 0.017, wood],
+        [0.5, 0.025, 0.025, dark],
+      ]);
+      p.col(0.47, [
+        [-0.055, 0.035, 0.055, steel],
+        [-0.075, 0.065, 0.075, steel],
+        [0.075, 0.065, 0.075, steel],
+        [0.055, 0.035, 0.055, steel],
+        [0, 0.02, 0.02, steel],
       ]);
     }
   };

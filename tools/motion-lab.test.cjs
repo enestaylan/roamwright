@@ -42,6 +42,11 @@ test('parseMotionLabArgs handles --list, --trace, inline JSON, and unknown scena
     traced.asked.map(([name]) => name),
     ['walk', 'own'],
   );
+  const named = parseMotionLabArgs(['{"name":"hunter","dur":2,"cast":{},"steps":[],"view":{}}'], scenarios);
+  assert.deepEqual(
+    named.asked.map(([name]) => name),
+    ['hunter'],
+  );
   const bad = parseMotionLabArgs(['walk', 'nonexistent'], scenarios);
   assert.deepEqual(bad.missing, ['nonexistent']);
 });

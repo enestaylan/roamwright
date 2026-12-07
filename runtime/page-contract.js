@@ -70,6 +70,8 @@ export function createPageContract(options) {
     findScene,
     findPlace,
     startScene(query) {
+      // Synthetic scene objects (motion benches, custom tools) need no catalog lookup; ordinary queries still find by name.
+      if (query && typeof query === 'object' && query.steps) return startScene(query);
       const scene = findScene(query);
       if (!scene) throw new Error(`No scene called ${query}`);
       return startScene(scene);

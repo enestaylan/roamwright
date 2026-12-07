@@ -104,6 +104,30 @@ test('roads are laid as meshes under a parent, each with the earth or its own su
   assert.ok(meshes[0].geometry.index.array.length > 0);
 });
 
+test('a convoy climbs a road up a hillside, and passes under only a short level deck', () => {
+  const traffic = createRoadTraffic(),
+    line = [
+      [0, 0],
+      [0, 300],
+    ],
+    // a hillside rising 0.5 m a metre (0.75 m a sample, steeper than any one step a road takes) from z 100 to 160
+    hill = (x, z) => 2 + Math.min(30, Math.max(0, z - 100) * 0.5),
+    climbed = traffic.road(line, hill);
+  assert.ok(
+    climbed.y.every((y, i) => Math.abs(y - hill(...climbed.way.pts[i])) < 1e-4),
+    'the road keeps to the ground up the hill, so its beasts are not buried in it',
+  );
+  // a walkway 2 m over the road for 80 m: longer than any deck a road passes under, so it is the land, and is climbed
+  const long = (x, z) => (z > 100 && z < 180 ? 4 : 2),
+    walked = traffic.road(line, long);
+  assert.ok(walked.y.some((y, i) => walked.way.pts[i][1] > 120 && walked.way.pts[i][1] < 160 && Math.abs(y - 4) < 1e-6));
+  // the same walkway 20 m long is a deck standing over the road, and is passed under
+  const short = (x, z) => (z > 100 && z < 120 ? 4 : 2),
+    under = traffic.road(line, short);
+  assert.ok(under.y.every(y => Math.abs(y - 2) < 1e-6));
+  assert.ok(ROAD_TRAFFIC.deckSpan > 20 && ROAD_TRAFFIC.deckSpan < 80);
+});
+
 test('a convoy follows its road, keeps back from the one ahead, rests at the end and turns back out of sight', () => {
   const traffic = createRoadTraffic(),
     // a road along z with a bridge whose deck stands 1 m over the ground for a stretch (passed under), and a deck 0.3 m up (followed)
