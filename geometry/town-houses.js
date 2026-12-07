@@ -13,6 +13,7 @@ import { C as defaultColor } from './primitives.js';
 import { galleryParts as defaultGalleryParts, WIND_TOWER_HEIGHT } from './house-kit-courtyard-roof.js';
 import { HOUSE } from './town-plan.js';
 import { PITCHED_DEFAULTS } from './town-pitched.js';
+import { burnHouse } from './town-burned.js';
 
 const STOREY = 3.05; // nominal storey height in metres
 const PARAPET = 0.85; // rooftop parapet height in metres
@@ -56,6 +57,7 @@ const DEFAULT_STYLES = {
  * with `pitched` (an object, {@link PITCHED_DEFAULTS} filling what it leaves out) lays gabled and hipped houses of the house
  * kit's `gable`, `hip` and `dome` forms, `style` naming the house kit's style for them, `render` their walls and `storeys`
  * their storeys; it draws from the town's random stream only on its own lots, so a courtyard district keeps its stream.
+ * A style with `burned` (`{ share }`, or `true`) is a district fire went through (`burnHouse`, town-burned.js).
  * @param {object} [options.common] - Shared fallback palettes (`{ brick, domes, marketShade }`).
  * @param {string} [options.form='courtyard'] - House-kit `form` key written onto generated specs.
  * @param {string} [options.defaultDistrict='default'] - Fallback district key for standalone houses with no district.
@@ -468,6 +470,7 @@ export function createTownHouses({
       if (addStair) s.stair = !cover2 ? 2 : !cover3 ? 3 : -1;
       houses.push(s);
       dressRoof(s, style.roofs);
+      if (style.burned) burnHouse(s, style.burned);
       raiseHouse(K, town, quarter, s);
       if (s.court) courts.push({ u: lot.u, v: lot.v, y: front, w: s.court[0], d: s.court[1], rot, rich: style.rich });
     });

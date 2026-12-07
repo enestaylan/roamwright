@@ -194,6 +194,7 @@ export { compoundLots, createTownCompounds } from './town-compound.js';
 export { paintTown } from './town-ground.js';
 export { createTownHouses } from './town-houses.js';
 export { PITCHED_DEFAULTS } from './town-pitched.js';
+export { BURNED_DEFAULTS, burnHouse, kitScorched } from './town-burned.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';
 export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
