@@ -69,12 +69,21 @@ export function graphResultsHtml(found, picked, kindOf, none) {
     .join('');
 }
 
+// The link to a node's page, or one to each of its pages named by its kind ("Open its page · God").
+function pagesHtml(node, kindOf, href, say) {
+  const pages = node.pages?.length ? node.pages : node.path ? [{ kind: node.kind, path: node.path }] : [];
+  const link = (page, words) =>
+    `<a class="kg-open" href="${escapeHtml(href(page.path))}" data-path="${escapeHtml(page.path)}">${escapeHtml(words)} →</a>`;
+  if (pages.length < 2) return pages.map(page => link(page, say.open)).join('');
+  return `<div class="kg-opens">${pages.map(page => link(page, `${say.open} · ${kindOf[page.kind]?.name ?? page.kind}`)).join('')}</div>`;
+}
+
 /**
- * The chosen node's card: its kind and first book, name, line, page link, the ties that have words ("A serves B") and its
- * neighbours grouped by kind, each a button that chooses it.
+ * The chosen node's card: its kind and first book, name, line, the link to its page (to each, named by its kind, when it has
+ * several: `pages`), the ties that have words ("A serves B") and its neighbours grouped by kind, each a button that chooses it.
  * @param {object} options
  * @param {number} options.index The node's index.
- * @param {{ label: string, kind: string, text?: string, path?: string | null, book: number }} options.node
+ * @param {{ label: string, kind: string, text?: string, path?: string | null, pages?: Array<{ kind: string, path: string }>, book: number }} options.node
  * @param {Array<{ kind: string, items: Array<{ node: object, edge: object }> }>} options.groups From `KnowledgeGraph.neighbours`.
  * @param {Record<string, { name: string, plural?: string, color: string }>} options.kindOf The kinds by id.
  * @param {Array<{ value: number, label: string }> | null} options.books The filter's choices, to name the node's book.
@@ -97,9 +106,7 @@ export function graphCardHtml({ index, node, groups, kindOf, books, href, say })
     `<div class="kg-kind">${dot(kind.color)}${escapeHtml(kind.name)}${bookName ? ` · ${escapeHtml(say.firstIn)} ${escapeHtml(bookName)}` : ''}</div>` +
     `<h3>${escapeHtml(node.label)}</h3>` +
     (node.text ? `<p>${escapeHtml(node.text)}</p>` : '') +
-    (node.path
-      ? `<a class="kg-open" href="${escapeHtml(href(node.path))}" data-path="${escapeHtml(node.path)}">${escapeHtml(say.open)} →</a>`
-      : '') +
+    pagesHtml(node, kindOf, href, say) +
     (ties.length ? `<ul class="kg-ties">${ties.join('')}</ul>` : '') +
     groups
       .map(

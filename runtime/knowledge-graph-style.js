@@ -8,6 +8,7 @@
 export const KNOWLEDGE_GRAPH_CSS = `
 .kg {
   --kg-ink: var(--kg-text, #e9e2d0);
+  container-type: size; /* its own size, not the window's, says whether it is short or narrow */
   position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0;
   color: var(--kg-ink); font: 13px/1.35 var(--kg-font, system-ui, sans-serif);
 }
@@ -80,6 +81,8 @@ export const KNOWLEDGE_GRAPH_CSS = `
 .kg-card p { margin: 0 0 10px; color: var(--kg-dim, #9fb0ab); }
 .kg-open { display: inline-block; margin-bottom: 6px; color: var(--kg-accent, #62e6cb); text-decoration: none; font-weight: 600; }
 .kg-open:hover { text-decoration: underline; }
+.kg-opens { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 6px; }
+.kg-opens .kg-open { margin: 0; }
 .kg-card h4 { margin: 12px 0 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--kg-dim, #9fb0ab); }
 .kg-ties { margin: 0; padding: 0; list-style: none; }
@@ -90,9 +93,18 @@ export const KNOWLEDGE_GRAPH_CSS = `
 .kg-chips button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @container (max-height: 520px) {
   .kg-bar { padding: 6px 10px; gap: 6px 10px; }
-  .kg-legend { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .kg-legend button { flex: none; }
+  .kg-legend { gap: 4px; }
+  .kg-legend button { padding: 1px 7px 1px 6px; font-size: 11px; gap: 5px; }
   .kg-card { top: 8px; bottom: 8px; right: 8px; padding: 10px 12px; }
+  .kg-card h3 { font-size: 18px; }
+}
+@container (max-width: 560px) {
+  /* upright on a phone: the search takes the whole line, and the card rises from the bottom, under the graph's middle */
+  .kg-bar { padding: 8px 10px; gap: 6px 8px; }
+  .kg-find { flex-basis: 100%; max-width: none; }
+  .kg-legend { gap: 4px; }
+  .kg-legend button { padding: 1px 7px 1px 6px; font-size: 11px; gap: 5px; }
+  .kg-card { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 50%; padding: 10px 12px; }
   .kg-card h3 { font-size: 18px; }
 }
 `;

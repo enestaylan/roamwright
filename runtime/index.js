@@ -109,7 +109,7 @@ export { lowerQualityLevel, watchContextLost } from './context-lost.js';
 export { extractBuildId, watchBuildFreshness } from './build-freshness.js';
 export { findClearExit, stepDoorwayTrigger } from './doorways.js';
 export { createGraphLayout, layOutGraph, layOutGraphInSlices } from './graph-layout.js';
-export { KnowledgeGraph, createKnowledgeGraph, nodeRadius } from './knowledge-graph.js';
+export { KnowledgeGraph, createKnowledgeGraph, joinNamesakes, nodeRadius } from './knowledge-graph.js';
 export {
   blendGraphCamera,
   createGraphCamera,

@@ -23,6 +23,7 @@ const DRAG_PIXELS = 5; // a press that moves less than this is a tap
 const WHEEL_ZOOM = 0.0016; // the zoom per pixel of wheel
 const LAYOUT_UNITS_PER_PIXEL = 1.6; // about how many layout units a pixel of the fitted view spans, per `scaling` unit
 const RESULTS = 8;
+const NARROW = 560; // a page narrower than this shows the card below the graph (as the stylesheet's container query does)
 const VIEW_FOR_FULL_SIZE = 1100; // a view this wide (or 1.6 times this tall) draws nodes at their full radius
 
 /**
@@ -228,14 +229,18 @@ export function createKnowledgeGraphPage({
   function fit(animate = true) {
     if (!positions || !width) return;
     const target = animate ? flightTo : camera;
-    frameGraph(target, positions.x, positions.y, shownIndices(), width - cardRoom(), height, { margin: 28, keep: 0.99 });
-    target.x += cardRoom() / 2 / target.scale;
+    const room = cardRoom();
+    frameGraph(target, positions.x, positions.y, shownIndices(), width - room.right, height - room.below, { margin: 28, keep: 0.99 });
+    target.x += room.right / 2 / target.scale;
+    target.y += room.below / 2 / target.scale;
     camera.fitScale = flightTo.fitScale = target.scale;
     framed = true;
     if (animate) startFlight();
     else redraw();
   }
-  const cardRoom = () => (card.hidden || width < 560 ? 0 : card.getBoundingClientRect().width + 12);
+  // the room the card takes: beside the graph, or below it on a narrow page (where it rises from the bottom)
+  const cardRoom = (box = card.hidden ? null : card.getBoundingClientRect()) =>
+    !box ? { right: 0, below: 0 } : width < NARROW ? { right: 0, below: box.height + 8 } : { right: box.width + 12, below: 0 };
 
   function startFlight() {
     Object.assign(flightFrom, camera);
@@ -253,11 +258,11 @@ export function createKnowledgeGraphPage({
     }
     const room = cardRoom();
     flightTo.fitScale = camera.fitScale;
-    frameGraph(flightTo, positions.x, positions.y, around, width - room, height, { margin: 50 });
+    frameGraph(flightTo, positions.x, positions.y, around, width - room.right, height - room.below, { margin: 50 });
     flightTo.scale = Math.min(camera.fitScale * 10, Math.max(camera.fitScale * 1.6, flightTo.scale));
     // the node itself at the middle of the room the card leaves
-    flightTo.x = positions.x[index] + room / 2 / flightTo.scale;
-    flightTo.y = positions.y[index];
+    flightTo.x = positions.x[index] + room.right / 2 / flightTo.scale;
+    flightTo.y = positions.y[index] + room.below / 2 / flightTo.scale;
     startFlight();
   }
 

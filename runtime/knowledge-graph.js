@@ -17,6 +17,8 @@ import { fuzzyScore, searchWords } from './search.js';
  * @property {string} label Its name.
  * @property {string} [text] A line about it.
  * @property {string} [path] The address of its own page, if it has one.
+ * @property {Array<{ kind: string, path: string }>} [pages] Every page it has, when it has more than one (one thing the world
+ *   writes of as a person and as a god): the card links to each, named by its kind. Left out: its `path`, if any.
  * @property {number} [book=1] When in the tale it first matters (a book, a volume, an age): shown only once the reader is that far.
  */
 
@@ -53,6 +55,7 @@ export function createKnowledgeGraph({ nodes, edges, edgeWeights = {}, kindNames
       label: node.label ?? node.id,
       text: node.text ?? '',
       path: node.path ?? null,
+      pages: node.pages ?? (node.path ? [{ kind: node.kind, path: node.path }] : []),
       book: node.book ?? 1,
       index: list.length,
       degree: 0,
@@ -221,3 +224,62 @@ export function nodeRadius(degree, { least = 2.5, largest = 14, most = 120 } = {
 }
 
 export { KnowledgeGraph };
+
+/**
+ * Joins namesakes: nodes whose names are the same once written plainly (case, accents, punctuation and a leading "the" set
+ * aside) become one, as a world often writes of one thing on two pages (a person and the god they are, an army and the word
+ * for it). The joined node keeps the kind, id and text of the one whose kind comes first in `prefer` (else the one with the
+ * most ties; the first given, on a draw), the earliest `book` of any, and every page of all of them in `pages`; their edges
+ * are moved onto it (`createKnowledgeGraph` then drops the repeats and the ties of one to another).
+ *
+ * @param {{ nodes: KnowledgeNode[], edges: KnowledgeEdge[] }} graph The plain lists, unchanged.
+ * @param {{ apart?: Iterable<string>, prefer?: string[] }} [options] `apart`: names (as written, any case) of different
+ *   things that truly share a name, left apart; `prefer`: kinds from the one a joined node most wants to be (the more telling:
+ *   a god over the person, a place over the scene named for it); kinds not named come after them.
+ * @returns {{ nodes: KnowledgeNode[], edges: KnowledgeEdge[] }} New lists.
+ */
+export function joinNamesakes({ nodes, edges }, { apart = [], prefer = [] } = {}) {
+  const plain = label =>
+    String(label)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+      .replace(/^the /, '');
+  const kept = new Set([...apart].map(plain));
+  const ties = new Map();
+  for (const edge of edges) for (const id of [edge.from, edge.to]) ties.set(id, (ties.get(id) ?? 0) + 1);
+  const byName = new Map();
+  for (const node of nodes) {
+    const name = plain(node.label ?? node.id);
+    if (!name || kept.has(name)) continue;
+    if (!byName.has(name)) byName.set(name, []);
+    byName.get(name).push(node);
+  }
+  const into = new Map(); // a joined node's id -> the id it joined
+  const joined = new Map(); // the keeper's id -> the node made
+  for (const group of byName.values()) {
+    if (group.length < 2) continue;
+    const rank = node => {
+      const at = prefer.indexOf(node.kind);
+      return at < 0 ? prefer.length : at;
+    };
+    const better = (node, best) =>
+      rank(node) < rank(best) || (rank(node) === rank(best) && (ties.get(node.id) ?? 0) > (ties.get(best.id) ?? 0));
+    const keeper = group.reduce((best, node) => (better(node, best) ? node : best));
+    const pages = [keeper, ...group.filter(node => node !== keeper)]
+      .flatMap(node => node.pages ?? (node.path ? [{ kind: node.kind, path: node.path }] : []))
+      .filter((page, i, all) => all.findIndex(other => other.path === page.path) === i);
+    joined.set(keeper.id, { ...keeper, book: Math.min(...group.map(node => node.book ?? 1)), pages });
+    for (const node of group) if (node !== keeper) into.set(node.id, keeper.id);
+  }
+  return {
+    nodes: nodes.filter(node => !into.has(node.id)).map(node => joined.get(node.id) ?? node),
+    edges: edges.map(edge =>
+      into.has(edge.from) || into.has(edge.to)
+        ? { ...edge, from: into.get(edge.from) ?? edge.from, to: into.get(edge.to) ?? edge.to }
+        : edge,
+    ),
+  };
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createGraphLayout, layOutGraph, layOutGraphInSlices } from '../runtime/graph-layout.js';
-import { createKnowledgeGraph, nodeRadius } from '../runtime/knowledge-graph.js';
+import { createKnowledgeGraph, joinNamesakes, nodeRadius } from '../runtime/knowledge-graph.js';
 import {
   blendGraphCamera,
   createGraphCamera,
@@ -291,4 +291,49 @@ test('the page markup: a card with its ties as sentences and its neighbours by k
   assert.ok(legend.includes('aria-pressed="false"') && !legend.includes('Places'), 'a kind with no nodes has no button');
   assert.ok(graphResultsHtml([], 0, kindOf, 'Nothing').includes('Nothing'));
   assert.ok(graphResultsHtml(graph.find('bo'), 0, kindOf, 'Nothing').includes('class="on"'));
+});
+
+test('namesakes join: one node a name, the most tied keeping its kind, every page kept, every edge moved, some kept apart', () => {
+  const nodes = [
+    { id: 'person:dark', kind: 'person', label: 'The Dark One', path: 'person/dark', book: 2 },
+    { id: 'god:dark', kind: 'god', label: 'dark one', path: 'wiki/gods/dark', book: 1 },
+    { id: 'person:x', kind: 'person', label: 'X' },
+    { id: 'person:y', kind: 'person', label: 'Y' },
+    { id: 'place:harbour', kind: 'place', label: 'Harbour', path: 'location/harbour' },
+    { id: 'order:harbour', kind: 'order', label: 'Harbour', path: 'wiki/orders/harbour' },
+  ];
+  const edges = [
+    { from: 'person:x', to: 'god:dark', kind: 'faith' },
+    { from: 'person:y', to: 'god:dark', kind: 'faith' },
+    { from: 'person:dark', to: 'person:x', kind: 'tie', label: 'serves' },
+    { from: 'person:dark', to: 'god:dark', kind: 'named' },
+  ];
+  const joined = joinNamesakes({ nodes, edges }, { apart: ['harbour'] });
+  assert.equal(nodes.length, 6, 'the lists given are left as they were');
+  const dark = joined.nodes.filter(n => /dark/i.test(n.label));
+  assert.equal(dark.length, 1, 'one node for the two pages');
+  assert.equal(dark[0].kind, 'god', 'the one with more ties keeps its kind');
+  assert.equal(dark[0].book, 1, 'the earliest book');
+  assert.deepEqual(dark[0].pages, [
+    { kind: 'god', path: 'wiki/gods/dark' },
+    { kind: 'person', path: 'person/dark' },
+  ]);
+  assert.equal(joined.nodes.filter(n => n.label === 'Harbour').length, 2, 'a name kept apart is two nodes');
+  const preferred = joinNamesakes({ nodes, edges }, { prefer: ['person'] }).nodes.find(n => /dark/i.test(n.label));
+  assert.equal(preferred.kind, 'person', 'a kind preferred wins over the ties');
+  assert.equal(preferred.pages[0].path, 'person/dark', 'its own page first');
+  const graph = createKnowledgeGraph(joined);
+  const god = graph.nodes[graph.indexOf.get('god:dark')];
+  assert.equal(god.degree, 2, 'the moved edges join, their repeat and the tie of one to the other dropped');
+  assert.deepEqual(graph.nodes[graph.indexOf.get('person:x')].pages, [], 'a node with no page has none');
+  const html = graphCardHtml({
+    index: god.index,
+    node: god,
+    groups: graph.neighbours(god.index, { shown: graph.shown(), kindOrder: ['person'] }),
+    kindOf: { god: { name: 'God' }, person: { name: 'Person' } },
+    books: null,
+    href: path => path,
+    say: { open: 'Open its page', firstIn: 'First in' },
+  });
+  assert.ok(html.includes('Open its page · God →') && html.includes('Open its page · Person →'), 'a link to each page, named by its kind');
 });
