@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { SRGB2LIN } from '../math/color.js';
+import {
+  GROUND_GRAIN_METRES,
+  GROUND_SQUARE_SLICES,
+  groundSkirtGeometry,
+  groundSkirtGeometryAsync,
+  groundSquareGeometry,
+  groundSquareGeometryAsync,
+  shadeGroundPoints,
+  vertexNormalsInSlices,
+} from '../geometry/ground-square.js';
+
+const heightAt = (x, z) => 2 * Math.sin(x / 31) + Math.cos(z / 17);
+const tint = (x, z, h) => [90 + h * 10, 300, -5];
+const square = { centerX: 50, centerZ: -20, size: 200, segments: 70, heightAt, tint };
+const near = (a, b, tolerance = 1e-5) => Math.abs(a - b) <= tolerance;
+
+test('a ground point takes its height, its grain and its tint in linear colour, clamped', () => {
+  const positions = new Float32Array([18, 0, -9, 4, 0, 4]),
+    uvs = new Float32Array(4),
+    colors = new Float32Array(6);
+  shadeGroundPoints(positions, uvs, colors, 0, 1, heightAt, tint);
+  assert.equal(positions[1], Math.fround(heightAt(18, -9)));
+  assert.deepEqual([...uvs], [Math.fround(18 / GROUND_GRAIN_METRES), -1, 0, 0], 'only the points asked for');
+  assert.equal(colors[1], Math.fround(SRGB2LIN[255]), 'over 255 is 255');
+  assert.equal(colors[2], Math.fround(SRGB2LIN[0]), 'under 0 is 0');
+});
+
+test('normals summed in slices are those three.js computes', async () => {
+  const geometry = new THREE.PlaneGeometry(10, 10, 12, 12).rotateX(-Math.PI / 2);
+  const positions = geometry.attributes.position.array;
+  for (let i = 0; i < positions.length; i += 3) positions[i + 1] = heightAt(positions[i] * 7, positions[i + 2] * 7);
+  let breaths = 0;
+  const normals = await vertexNormalsInSlices(positions, geometry.index.array, async () => breaths++, 50);
+  geometry.computeVertexNormals();
+  const expected = geometry.attributes.normal.array;
+  for (let i = 0; i < normals.length; i++) assert.ok(near(normals[i], expected[i]), `component ${i}`);
+  assert.equal(breaths, Math.ceil((12 * 12 * 2) / 50), 'one breath between slices, one before normalising');
+});
+
+test('a square of ground is shaped, coloured and lit alike at once and in slices', async () => {
+  const atOnce = groundSquareGeometry(square);
+  let breaths = 0;
+  const inSlices = await groundSquareGeometryAsync({ ...square, breathe: async () => breaths++ });
+  assert.ok((71 * 71) / GROUND_SQUARE_SLICES.vertices > 1 && breaths >= 2, 'it breathed');
+  for (const name of ['position', 'uv', 'color', 'normal']) {
+    const a = atOnce.attributes[name].array,
+      b = inSlices.attributes[name].array;
+    assert.equal(a.length, b.length, name);
+    for (let i = 0; i < a.length; i++) assert.ok(near(a[i], b[i]), `${name} ${i}`);
+  }
+  const box = new THREE.Box3().setFromBufferAttribute(atOnce.attributes.position);
+  assert.deepEqual([box.min.x, box.max.x, box.min.z, box.max.z], [-50, 150, -120, 80], 'centred on its middle');
+});
+
+test("a skirt runs the square on to its reach, its first ring on the square's edge with the square's normals", async () => {
+  const ground = groundSquareGeometry(square);
+  const skirt = groundSkirtGeometry({ ...square, square: ground, reach: 2000 });
+  const box = new THREE.Box3().setFromBufferAttribute(skirt.attributes.position);
+  assert.ok(box.max.x >= square.centerX + 2000 && box.min.z <= square.centerZ - 2000, 'out to its reach at least');
+  // every vertex of the square's edge is under a point of the skirt with the same normal
+  const edgeNormals = new Set();
+  const n = ground.attributes.normal,
+    p = ground.attributes.position;
+  for (let i = 0; i < p.count; i++)
+    if (near(Math.abs(p.getX(i) - square.centerX), 100) || near(Math.abs(p.getZ(i) - square.centerZ), 100))
+      edgeNormals.add([n.getX(i), n.getY(i), n.getZ(i)].join());
+  const skirtNormals = new Set();
+  for (let i = 0; i < skirt.attributes.normal.count; i++)
+    skirtNormals.add([skirt.attributes.normal.getX(i), skirt.attributes.normal.getY(i), skirt.attributes.normal.getZ(i)].join());
+  for (const normal of edgeNormals) assert.ok(skirtNormals.has(normal));
+  const inSlices = await groundSkirtGeometryAsync({ ...square, square: ground, reach: 2000, breathe: async () => {} });
+  assert.deepEqual(inSlices.attributes.position.array, skirt.attributes.position.array);
+});
