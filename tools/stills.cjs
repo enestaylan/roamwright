@@ -296,7 +296,9 @@ async function settleStand(driver, page) {
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} [options]
  * @param {string} [options.address='']
- * @param {number[]|string} [options.at=''] Optional `[x, z]` or `'x,z'` stand coordinate.
+ * @param {number[]|string|function(object): Promise<number[]>} [options.at=''] Optional `[x, z]` or `'x,z'` stand
+ *   coordinate, or a function given the loaded page that returns one: a stand only the page can choose (a point from the
+ *   land's own ground) is found and swept in the same visit.
  * @param {string|number} [options.hour=''] Optional time-of-day override (`0..1`).
  * @param {string} [options.sheetName='sweep.jpg']
  * @param {Array<{ name: string, up: number, reach: number }>} [options.stands=SWEEP_STANDS]
@@ -315,7 +317,6 @@ async function sweepLand(
     defaultLabel = 'the title’s land',
   } = {},
 ) {
-  const coords = Array.isArray(at) ? at : String(at).split(',').map(Number);
   const hourText = hour === '' || hour === undefined || hour === null ? '' : String(hour);
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
   const context = await browser.newContext({ viewport: { width: 1728, height: 1117 }, deviceScaleFactor: 1 });
@@ -329,6 +330,8 @@ async function sweepLand(
   );
   await driver.enter(page, driver.routeUrl(address));
   await page.waitForTimeout(3500);
+  const standAt = typeof at === 'function' ? await at(page) : at;
+  const coords = Array.isArray(standAt) ? standAt : String(standAt).split(',').map(Number);
 
   const canvasId = driver.canvasSelector.replace(/^#/, '');
   await page.evaluate(
