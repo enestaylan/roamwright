@@ -84,7 +84,9 @@ export function parseRoutePath(path, slugFn = defaultSlug) {
  * @param {number} [options.pollMs=250] Milliseconds between address-bar sync polls.
  * @param {object} [options.host=globalThis] Host exposing `location`, `history`, `document`, `window`, `performance`, `setInterval`, `clearInterval`, `setTimeout`.
  * @returns {{ startPath: string | null, forgetAddress: () => void, shownPath: () => string,
- *   start: (crossing?: boolean) => () => void }}
+ *   start: (crossing?: boolean) => () => void, follow: (path: string, options?: { afterArrival?: boolean }) => void }}
+ *   `follow(path)` goes to `path` at once and holds the address bar on it for the settle window (a page shown before any world
+ *   is entered); with `afterArrival` it is followed as a deep link is, on the first active poll after the arrival delay.
  */
 export function createUrlRouter({
   basePath,
@@ -172,5 +174,16 @@ export function createUrlRouter({
     };
   }
 
-  return { startPath, forgetAddress, shownPath, start };
+  function follow(path, { afterArrival = false } = {}) {
+    if (afterArrival) {
+      state.pending = path;
+      return;
+    }
+    state.pending = null;
+    if (shouldCutToBlack(path)) onCutToBlack();
+    state.heldUntil = perf.now() + settleMs;
+    onNavigate(path);
+  }
+
+  return { startPath, forgetAddress, shownPath, start, follow };
 }

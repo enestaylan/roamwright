@@ -74,3 +74,13 @@ test('a raise that throws rejects its needs and is tried again on the next', asy
   assert.equal(await pages.need('coast', null), true);
   assert.equal(calls, 2);
 });
+
+test('a land the world raised its own way stands, and no need raises another', async () => {
+  const { raises, raise } = recording();
+  const pages = createPageFirst({ pageKinds: PAGE_KINDS, raise });
+  pages.landRaised();
+  assert.equal(pages.stands(), true);
+  assert.equal(pages.opens('location/harbour-gate'), true);
+  assert.equal(await pages.need('coast', 'location/harbour-gate'), true);
+  assert.deepEqual(raises, []);
+});

@@ -16,10 +16,11 @@ import { parseRoutePath } from './url-router.js';
  * @param {(land: string, path: string | null) => Promise<boolean>} options.raise Raises `land` and arrives at `path` (or at the
  *   land's own opening when `path` is null); resolves true once the land stands and false if it could not be raised.
  * @returns {{ isPage: (path: string) => boolean, opens: (path: string) => boolean, stands: () => boolean,
- *   need: (land: string, path?: string | null) => Promise<boolean> }}
+ *   need: (land: string, path?: string | null) => Promise<boolean>, landRaised: () => void }}
  *   `isPage(path)`: the address is a page; `opens(path)`: it can be followed as things stand (a page, or any address once a land
  *   stands); `stands()`: a land has been raised; `need(land, path)`: raises `land` for `path` unless a land stands or rises,
- *   resolving true once one stands and false if the raise failed.
+ *   resolving true once one stands and false if the raise failed; `landRaised()`: records a land the world raised its own way
+ *   (a button on its title, an address of a place), so no need raises another.
  */
 export function createPageFirst({ pageKinds, raise }) {
   const kinds = new Set(pageKinds);
@@ -59,5 +60,8 @@ export function createPageFirst({ pageKinds, raise }) {
     opens: path => standing || isPage(path),
     stands: () => standing,
     need,
+    landRaised: () => {
+      standing = true;
+    },
   };
 }
