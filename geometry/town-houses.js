@@ -18,6 +18,8 @@ const PARAPET = 0.85; // rooftop parapet height in metres
 const EAVES_OVERHANG = 0.8; // metres a far pitched roof reaches past its walls, front and back together
 const HIP_OVERHANG = 1.1; // and a far hipped roof
 const CHIMNEY_WIDTH = 0.8; // metres across a far chimney stack
+const TOWER_SHARE = 0.8; // a square tower's body is this share of its footprint (the house kit's tower form)
+const TOWER_LIFT = 3; // and stands this many metres above its spec's height
 
 /**
  * A pitched district's defaults (a style's `pitched` fills what it leaves out): the share of hipped houses, of gabled houses
@@ -275,9 +277,19 @@ export function createTownHouses({
   }
 
   // The far version of a pitched house: its walls to the eaves, and its gabled roof with the gable ends in the walls' colour,
-  // its hipped roof, or its dome; a chimney stack where it has one.
+  // its hipped roof, or its dome; a chimney stack where it has one. A square tower (the house kit's `tower`: a body four
+  // fifths of its footprint, three metres taller, under a pyramid roof) for a hold placed with `placeHouse`.
   function farPitched(town, s, x, y, z, rot) {
     const base = y - 1.8 - (s.found || 0);
+    if (s.form === 'tower') {
+      const tw = s.w * TOWER_SHARE;
+      const td = s.d * TOWER_SHARE;
+      const top = y + s.h + TOWER_LIFT;
+      return [
+        town.add('box', x, base, z, tw, top - base, td, rot, s.col),
+        town.add('pyr', x, top, z, tw + HIP_OVERHANG, s.rise, td + HIP_OVERHANG, rot, s.rc),
+      ];
+    }
     const ids = [town.add('box', x, base, z, s.w, s.h + 1.8 + (s.found || 0), s.d, rot, s.col)];
     if (s.form === 'dome') {
       const r = Math.min(s.w, s.d) * 0.46;
