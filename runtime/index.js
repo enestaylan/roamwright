@@ -108,3 +108,18 @@ export { boxesOverlapOBB, placeLinkLabel, renderRelationGraph } from './relation
 export { lowerQualityLevel, watchContextLost } from './context-lost.js';
 export { extractBuildId, watchBuildFreshness } from './build-freshness.js';
 export { findClearExit, stepDoorwayTrigger } from './doorways.js';
+export { createGraphLayout, layOutGraph, layOutGraphInSlices } from './graph-layout.js';
+export { KnowledgeGraph, createKnowledgeGraph, joinNamesakes, nodeRadius } from './knowledge-graph.js';
+export {
+  blendGraphCamera,
+  createGraphCamera,
+  drawKnowledgeGraph,
+  frameGraph,
+  nodeAtPoint,
+  placeGraphLabels,
+  screenRadius,
+  zoomGraphAt,
+} from './knowledge-graph-view.js';
+export { createKnowledgeGraphPage } from './knowledge-graph-page.js';
+export { KNOWLEDGE_GRAPH_CSS, addKnowledgeGraphStyle, knowledgeGraphLook } from './knowledge-graph-style.js';
+export { escapeGraphHtml, graphCardHtml, graphLegendHtml, graphPageHtml, graphResultsHtml } from './knowledge-graph-markup.js';

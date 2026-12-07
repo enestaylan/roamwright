@@ -33,18 +33,15 @@ test('parseQuietBenchArgs and quiet-bench formatters produce stable output lines
     snapshot: false,
     twice: false,
   });
-  assert.deepEqual(
-    parseQuietBenchArgs(['malazan/', '--quality=medium', '--memory-only', '--visit', '--profile', '--snapshot', '--twice']),
-    {
-      subpath: 'malazan/',
-      quality: 'medium',
-      memoryOnly: true,
-      visit: true,
-      profile: true,
-      snapshot: true,
-      twice: true,
-    },
-  );
+  assert.deepEqual(parseQuietBenchArgs(['world/', '--quality=medium', '--memory-only', '--visit', '--profile', '--snapshot', '--twice']), {
+    subpath: 'world/',
+    quality: 'medium',
+    memoryOnly: true,
+    visit: true,
+    profile: true,
+    snapshot: true,
+    twice: true,
+  });
 
   const loadLine = formatLoadLine('valley', 'first', {
     steps: [

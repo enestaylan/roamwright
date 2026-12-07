@@ -57,6 +57,7 @@ const examples = [
   'land.html',
   'island.html',
   'world-map.html',
+  'knowledge-graph.html',
   'scenes.html',
   'troops.html',
   'set-pieces.html',
@@ -233,6 +234,8 @@ try {
       for (const seed of [42, 81]) {
         await page.goto(base + '/examples/' + example + '?seed=' + seed);
         await page.waitForFunction(() => document.querySelector('canvas')?.width === innerWidth);
+        // the knowledge graph is laid out a slice a frame after its canvas is sized: its picture once the layout is done
+        if (example === 'knowledge-graph.html') await page.waitForFunction(() => document.querySelector('.kg-status')?.hidden);
         // the canvas fills the page: a page shot skips Playwright's wait for a live canvas to hold still, which a busy Mac fails
         captures.push(await page.screenshot({ style: 'header, footer, aside { visibility: hidden }', timeout: 60000 }));
         if (example === 'props-and-plants.html') {
@@ -256,6 +259,17 @@ try {
             assert.equal(await view.getAttribute('aria-pressed'), 'true', `${name} view activates`);
             await page.locator('canvas').screenshot({ timeout: 60000 });
           }
+        }
+        if (example === 'knowledge-graph.html') {
+          // the most connected person chosen: its card names it and its neighbours; a misspelt search finds it again
+          const hero = page.getByRole('button', { name: 'A person', exact: true });
+          await hero.click();
+          await page.locator('.kg-card h3').waitFor();
+          assert.ok((await page.locator('.kg-card .kg-chips button').count()) > 1, 'the chosen person’s card lists its neighbours');
+          await page.getByRole('button', { name: 'A search', exact: true }).click();
+          await page.locator('.kg-results button').first().waitFor();
+          assert.ok((await page.locator('.kg-results button').count()) >= 1, 'a misspelt name is still found');
+          await page.getByRole('button', { name: 'Whole graph', exact: true }).click();
         }
         if (example === 'figure-motion.html' && seed === 42) {
           const studies = page.getByLabel('Movement study');
