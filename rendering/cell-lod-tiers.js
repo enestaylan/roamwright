@@ -18,6 +18,7 @@ import {
   ensureInstanceMetadata,
 } from './cell-lod-cell.js';
 import { measureEdges } from './cell-lod-edges.js';
+import { FRUSTUM_INSIDE, FRUSTUM_OUTSIDE, FRUSTUM_STRADDLE, intersectsSphere, testSphere } from './cell-lod-frustum.js';
 import { showCopiesByTier, showCopiesWhole } from './cell-lod-shown.js';
 import { syncUnbatchedMeshes } from './cell-lod-swap.js';
 /**
@@ -41,7 +42,7 @@ import { syncUnbatchedMeshes } from './cell-lod-swap.js';
  * @param {import('./cell-lod-cell.js').CellRecord} at - The cell's record.
  */
 function measureCell(lod, cell, at) {
-  const { view, place } = lod,
+  const { view, place, frustum } = lod,
     dx = view.cx - at.cx,
     dz = view.cz - at.cz;
   place.horizontalSq = dx * dx + dz * dz;
@@ -49,6 +50,19 @@ function measureCell(lod, cell, at) {
   place.detailDistance = place.rawHorizDist / view.rangeScale - at.r;
   place.hasFar = cell.far !== undefined || Boolean(cell.lo?.instanceMatrix);
   place.hasImp = at.impBatch >= 0 && at.species >= 0;
+  if (frustum.active) {
+    const pad = at.pad >= 0 ? at.pad : frustum.defaultPad,
+      shadowRange = at.castsShadow ? frustum.shadowRange : 0,
+      state = testSphere(frustum.frustum, at.cx, at.cy, at.cz, at.r + pad);
+    place.pad = pad;
+    place.shadowRangeSq = shadowRange * shadowRange;
+    place.frustumState =
+      state === FRUSTUM_OUTSIDE && shadowRange > 0 && place.rawHorizDist - at.r <= shadowRange ? FRUSTUM_STRADDLE : state;
+  } else {
+    place.frustumState = FRUSTUM_INSIDE;
+    place.pad = 0;
+    place.shadowRangeSq = 0;
+  }
 }
 
 // The most a cell is drawn from the camera: the distance, stretched by the lens as far as impostors are capped, and never
@@ -60,18 +74,19 @@ function reachOf(lod, at) {
 
 // A cell whose near object is not instanced: shown whole while it is within range, as it always was.
 function showWholeObject(lod, cell, at) {
-  cell.mesh.visible = lod.place.detailDistance < reachOf(lod, at);
+  cell.mesh.visible = lod.place.frustumState !== FRUSTUM_OUTSIDE && lod.place.detailDistance < reachOf(lod, at);
 }
 
 // A cell without per-copy handovers (no jitter, and no impostors): its near mesh within the detail distance, else its far copy
 // (batched, or its own), whole; and thinned past a share of the distance where the cell says how many it holds in full.
 function showCellWhole(lod, cell, at) {
-  const { view, place, table } = lod,
-    shown = place.detailDistance < reachOf(lod, at),
+  const { view, place, table, frustum } = lod,
+    shown = place.frustumState !== FRUSTUM_OUTSIDE && place.detailDistance < reachOf(lod, at),
     nearDistance =
       view.cy === undefined ? place.detailDistance : Math.sqrt(place.horizontalSq + (view.cy - at.cy) ** 2) / view.rangeScale - at.r,
-    nearThreshold = Math.min(view.detail, at.near) * view.lensScale,
-    near = !place.hasFar || nearDistance < nearThreshold;
+    nearThreshold = Math.min(view.detail, at.near) * Math.min(view.lensScale, lod.nearLensCap),
+    wasShown = cell.mesh.visible || at.farCount > 0 || Boolean(cell.lo?.visible),
+    near = frustum.frustumOnly && shown && wasShown ? cell.mesh.visible : !place.hasFar || nearDistance < nearThreshold;
   cell.mesh.visible = shown && near;
   if (cell.lo) cell.lo.visible = shown && !near;
   let count = cell.farN ?? at.total;
@@ -118,7 +133,8 @@ function chooseWholeCell(lod, at, limit) {
   choice.near = 0;
   choice.far = 0;
   choice.imp = 0;
-  if (place.rawHorizDist - at.r > edges.impMax) {
+  const outerMax = lod.frustum.active && !place.hasFar && !place.hasImp ? edges.far * (1 + edges.jitter) + edges.farHyst : edges.impMax;
+  if (place.rawHorizDist - at.r > outerMax) {
     // Entire cell lies past outer visibility range.
     if (choice.was !== MODE_NONE) {
       at.tiers.fill(TIER_HIDDEN, 0, limit);
@@ -170,9 +186,30 @@ function chooseWholeCell(lod, at, limit) {
   return false;
 }
 
+// Hide every copy of an instanced cell when frustum culling rejects it (or a straddling cell lies past outer range).
+function cullWholeCell(lod, at, limit) {
+  const choice = lod.choice,
+    hadNear = at.nearCount > 0,
+    hadFar = at.farCount > 0,
+    hadImp = at.impCount > 0;
+  choice.mode = MODE_NONE;
+  choice.near = 0;
+  choice.far = 0;
+  choice.imp = 0;
+  if (hadNear || hadFar || hadImp) {
+    at.tiers.fill(TIER_HIDDEN, 0, Math.max(limit, at.activeLimit));
+    choice.nearChanged = hadNear;
+    choice.farChanged = hadFar;
+    choice.impChanged = hadImp;
+  } else {
+    choice.nearChanged = choice.farChanged = choice.impChanged = false;
+  }
+}
+
 // A straddling cell: each copy is asked against its own hashed handover distances, and keeps its tier until it has crossed the
-// edge by the hysteresis, so that none flickers where it stands near one.
-function chooseEachCopy(lod, at, limit) {
+// edge by the hysteresis, so that none flickers where it stands near one. When `cullByFrustum` is set, copies outside the
+// culling frustum and past `shadowRange` are hidden; when `frustumOnly` is set, already-visible copies keep their current tier.
+function chooseEachCopy(lod, at, limit, cullByFrustum = false, frustumOnly = false) {
   const { view, place, edges, choice } = lod,
     px = at.px,
     py = at.py,
@@ -187,7 +224,12 @@ function chooseEachCopy(lod, at, limit) {
     { near, far, imp, jitter, nearHyst, farHyst } = edges,
     hasFar = place.hasFar,
     hasImp = place.hasImp,
-    impostorHysteresis = lod.impostorHysteresis;
+    nearEdge = !hasFar && !hasImp ? far : near,
+    impostorHysteresis = lod.impostorHysteresis,
+    frustum = cullByFrustum ? lod.frustum.frustum : null,
+    pad = place.pad,
+    padHalf = pad * 0.5,
+    shadowRangeSq = place.shadowRangeSq;
   let nearCount = 0,
     farCount = 0,
     impCount = 0;
@@ -196,21 +238,27 @@ function chooseEachCopy(lod, at, limit) {
     const ix = cx - px[k],
       iz = cz - pz[k],
       d2Sq = ix * ix + iz * iz,
-      d3Sq = cy === undefined ? d2Sq : d2Sq + (cy - py[k]) * (cy - py[k]),
       was = tiers[k];
 
     let tier = TIER_HIDDEN;
-    if (near > 0) {
-      const myNear = near * (1 + jitter * (2 * hNear[k] - 1)) + (was === TIER_NEAR ? nearHyst : -nearHyst);
-      if (myNear > 0 && d3Sq < myNear * myNear) tier = TIER_NEAR;
-    }
-    if (tier === TIER_HIDDEN && hasFar) {
-      const myFar = far * (1 + jitter * (2 * hFar[k] - 1)) + (was === TIER_FAR ? farHyst : -farHyst);
-      if (myFar > 0 && d2Sq < myFar * myFar) tier = TIER_FAR;
-    }
-    if (tier === TIER_HIDDEN && hasImp) {
-      const myImp = imp * (1 + jitter * 0.5 * (2 * hImp[k] - 1)) + (was === TIER_IMPOSTOR ? impostorHysteresis : -impostorHysteresis);
-      if (myImp > 0 && d2Sq < myImp * myImp) tier = TIER_IMPOSTOR;
+    if (cullByFrustum && !(shadowRangeSq > 0 && d2Sq <= shadowRangeSq) && !intersectsSphere(frustum, px[k], py[k] + padHalf, pz[k], pad)) {
+      tier = TIER_HIDDEN;
+    } else if (frustumOnly && was !== TIER_HIDDEN) {
+      tier = was;
+    } else {
+      const d3Sq = cy === undefined ? d2Sq : d2Sq + (cy - py[k]) * (cy - py[k]);
+      if (nearEdge > 0) {
+        const myNear = nearEdge * (1 + jitter * (2 * hNear[k] - 1)) + (was === TIER_NEAR ? nearHyst : -nearHyst);
+        if (myNear > 0 && d3Sq < myNear * myNear) tier = TIER_NEAR;
+      }
+      if (tier === TIER_HIDDEN && hasFar) {
+        const myFar = far * (1 + jitter * (2 * hFar[k] - 1)) + (was === TIER_FAR ? farHyst : -farHyst);
+        if (myFar > 0 && d2Sq < myFar * myFar) tier = TIER_FAR;
+      }
+      if (tier === TIER_HIDDEN && hasImp) {
+        const myImp = imp * (1 + jitter * 0.5 * (2 * hImp[k] - 1)) + (was === TIER_IMPOSTOR ? impostorHysteresis : -impostorHysteresis);
+        if (myImp > 0 && d2Sq < myImp * myImp) tier = TIER_IMPOSTOR;
+      }
     }
 
     if (tier !== was) {
@@ -240,19 +288,40 @@ function chooseEachCopy(lod, at, limit) {
  */
 function showCellByInstance(lod, cell, at) {
   ensureInstanceMetadata(cell, at);
-  const { view, place, choice } = lod,
+  const { view, place, edges, choice, frustum } = lod,
     total = at.total,
     // Impostors cost 2 triangles each, so impostor-backed forest cells keep full canopy density unless thinImpostors is set.
     thinShare =
       (!place.hasImp || lod.thinImpostors) && cell.full !== undefined && place.detailDistance >= view.distance * lod.thinFrom
         ? lod.thinTo
         : 1,
-    limit = cell.full !== undefined ? Math.max(1, Math.min(total, (cell.full * thinShare * view.density) | 0)) : total;
+    limit = cell.full !== undefined ? Math.max(1, Math.min(total, (cell.full * thinShare * view.density) | 0)) : total,
+    frustumOnly = frustum.frustumOnly;
   measureEdges(lod, at);
   // a change in how many copies are left in changes what each tier shows, whatever else moved
   choice.nearChanged = choice.farChanged = choice.impChanged = at.activeLimit !== limit;
   choice.was = at.mode;
-  if (!chooseWholeCell(lod, at, limit)) chooseEachCopy(lod, at, limit);
+  if (place.frustumState === FRUSTUM_OUTSIDE) {
+    cullWholeCell(lod, at, limit);
+  } else if (
+    frustumOnly &&
+    place.frustumState === FRUSTUM_INSIDE &&
+    at.activeLimit === limit &&
+    at.nearCount + at.farCount + at.impCount === limit
+  ) {
+    if (cell.far !== undefined && at.farCount > 0) {
+      lod.drawEnds[at.batch] = Math.max(lod.drawEnds[at.batch], cell.farStart + Math.min(cell.farN, limit));
+    }
+    return;
+  } else if (place.frustumState === FRUSTUM_STRADDLE) {
+    const outerMax = !place.hasFar && !place.hasImp ? edges.far * (1 + edges.jitter) + edges.farHyst : edges.impMax;
+    if (place.rawHorizDist - at.r > outerMax) cullWholeCell(lod, at, limit);
+    else chooseEachCopy(lod, at, limit, true, frustumOnly);
+  } else if (frustumOnly) {
+    chooseEachCopy(lod, at, limit, false, true);
+  } else if (!chooseWholeCell(lod, at, limit)) {
+    chooseEachCopy(lod, at, limit, false, false);
+  }
   at.mode = choice.mode;
   at.activeLimit = limit;
   at.nearCount = choice.near;
