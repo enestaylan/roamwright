@@ -22,6 +22,7 @@ export { createLandSheet } from './land-sheet.js';
 export { createLandWaters } from './land-waters.js';
 export { createEarthworks } from './land-earthworks.js';
 export { createDitchedGround } from './land-ditches.js';
+export { createLandSwells, SWELL_DEFAULTS } from './land-swells.js';
 export { createMoundFaces } from './land-mound-faces.js';
 export { createTownGround } from './land-town-ground.js';
 export { createDryBasin } from './land-dry-basin.js';
@@ -178,7 +179,7 @@ export {
 export { townLots } from './town-lots.js';
 export { compoundLots, createTownCompounds } from './town-compound.js';
 export { paintTown } from './town-ground.js';
-export { createTownHouses } from './town-houses.js';
+export { createTownHouses, PITCHED_DEFAULTS } from './town-houses.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';
 export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';

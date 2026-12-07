@@ -1,18 +1,43 @@
 /**
- * Courtyard-town house-spec synthesis and far-block assembly: turns surveyed town lots into full house specifications
+ * Planned-town house-spec synthesis and far-block assembly: turns surveyed town lots into full house specifications
  * (storeys, render, brick, domes, wind towers, roof rooms, drying shades, sleeping galleries, frontage profiles,
  * party-wall heights, outside stairs and foundation depths), emits matching distant instanced blocks, registers box
- * colliders, and supports standalone placed houses. Worker-safe.
+ * colliders, and supports standalone placed houses. A district is a dry land's flat-roofed courtyard quarter, or, where
+ * its style names `pitched`, a wet land's quarter of gabled and hipped houses under tile or slate. Worker-safe.
  * @module
  */
 
 import { mulberry32, pickR as defaultPick } from '../math/random.js';
+import { clamp } from '../math/scalar.js';
 import { C as defaultColor } from './primitives.js';
 import { galleryParts as defaultGalleryParts, WIND_TOWER_HEIGHT } from './house-kit-courtyard-roof.js';
 import { HOUSE } from './town-plan.js';
 
 const STOREY = 3.05; // nominal storey height in metres
 const PARAPET = 0.85; // rooftop parapet height in metres
+const EAVES_OVERHANG = 0.8; // metres a far pitched roof reaches past its walls, front and back together
+const HIP_OVERHANG = 1.1; // and a far hipped roof
+const CHIMNEY_WIDTH = 0.8; // metres across a far chimney stack
+const TOWER_SHARE = 0.8; // a square tower's body is this share of its footprint (the house kit's tower form)
+const TOWER_LIFT = 3; // and stands this many metres above its spec's height
+
+/**
+ * A pitched district's defaults (a style's `pitched` fills what it leaves out): the share of hipped houses, of gabled houses
+ * whose ridge runs along the street (`turn`), of domed buildings, of houses with a chimney, of framed upper storeys and of
+ * unplastered rubble walls; the footprint (metres, the shorter side) over which a house is always hipped; the roof colours
+ * (sRGB hex: weathered tile and slate) and the rubble stone's.
+ */
+export const PITCHED_DEFAULTS = Object.freeze({
+  hip: 0.15,
+  turn: 0.6,
+  dome: 0,
+  chimney: 0.7,
+  timber: 0.35,
+  rubble: 0.2,
+  hipOver: 11,
+  roofs: [0x9c5a44, 0x8a5440, 0xa86a50, 0x5f6266, 0x6b6e72],
+  rubbleWalls: [0x8e8778, 0x9a9284, 0x878070],
+});
 
 const DEFAULT_COMMON = {
   brick: [0xa8875f, 0x9c7b55, 0xb39169],
@@ -42,7 +67,10 @@ const DEFAULT_STYLES = {
 /**
  * Creates a courtyard-town house-spec and far-block builder bound to district style tables and world collider hooks.
  * @param {object} [options] - District style definitions, form tag, and helper callbacks.
- * @param {Record<string, object>} [options.styles] - Map of district id to house-style probabilities and palettes.
+ * @param {Record<string, object>} [options.styles] - Map of district id to house-style probabilities and palettes. A style
+ * with `pitched` (an object, {@link PITCHED_DEFAULTS} filling what it leaves out) lays gabled and hipped houses of the house
+ * kit's `gable`, `hip` and `dome` forms, `style` naming the house kit's style for them, `render` their walls and `storeys`
+ * their storeys; it draws from the town's random stream only on its own lots, so a courtyard district keeps its stream.
  * @param {object} [options.common] - Shared fallback palettes (`{ brick, domes, marketShade }`).
  * @param {string} [options.form='courtyard'] - House-kit `form` key written onto generated specs.
  * @param {string} [options.defaultDistrict='default'] - Fallback district key for standalone houses with no district.
@@ -76,8 +104,54 @@ export function createTownHouses({
     return styles[id] ?? styles[defaultDistrict] ?? DEFAULT_STYLES.default;
   }
 
+  // A gabled, hipped or domed house of a pitched district, its far version and near build agreeing on every choice.
+  function shapePitched(lot, style, rng) {
+    const p = { ...PITCHED_DEFAULTS, ...style.pitched };
+    const { w, d } = lot;
+    const [n0, n1] = style.storeys;
+    const street = lot.faces === 'street';
+    let n = n0 + ((rng() * (n1 - n0 + 1)) | 0);
+    if (street && rng() < 0.3) n = Math.min(n1, n + 1);
+    const choice = rng();
+    const form = choice < p.dome && Math.min(w, d) > 7 ? 'dome' : choice < p.dome + p.hip || Math.min(w, d) > p.hipOver ? 'hip' : 'gable';
+    const turn = form === 'gable' && rng() < p.turn;
+    const span = turn ? d : w;
+    const rubble = n <= 2 && rng() < p.rubble;
+    const s = {
+      w,
+      d,
+      n,
+      h: n * STOREY * (0.95 + rng() * 0.1),
+      style: style.style,
+      form,
+      pitched: true,
+      turn,
+      rise: form === 'hip' ? 2.6 + rng() * 1.4 : clamp(span * (0.42 + rng() * 0.22), 1.9, 5.2),
+      col: color(pick(rng, rubble ? p.rubbleWalls : style.render), 0.05, rng),
+      rc: color(pick(rng, form === 'dome' ? (style.domes ?? common.domes) : p.roofs), 0.08, rng),
+      rubble,
+      timber: !rubble && n > 1 && rng() < p.timber,
+      shop: street && rng() < style.shops,
+      litP: style.lit,
+      doorK: (rng() * 4) | 0,
+      stair: -1,
+    };
+    if (form === 'gable' && rng() < p.chimney) {
+      // a stack on a party wall, or part-way along the ridge
+      const onParty = rng() < 0.6;
+      const end = rng() < 0.5 ? -1 : 1;
+      const along = (rng() < 0.5 ? -1 : 1) * (0.1 + rng() * 0.16);
+      s.chim = true;
+      s.chimAt = turn
+        ? [onParty ? end * (w / 2 - 0.55) : (rng() - 0.5) * 0.6 * w, along * d]
+        : [onParty ? end * (w / 2 - 0.5) : along * w, (rng() - 0.5) * 0.6 * d];
+    }
+    return s;
+  }
+
   function shapeHouse(lot, rng) {
     const style = styleOf(lot.district);
+    if (style.pitched) return shapePitched(lot, style, rng);
     const { w, d } = lot;
     const [n0, n1] = style.storeys;
     const street = lot.faces === 'street';
@@ -202,7 +276,50 @@ export function createTownHouses({
     );
   }
 
+  // The far version of a pitched house: its walls to the eaves, and its gabled roof with the gable ends in the walls' colour,
+  // its hipped roof, or its dome; a chimney stack where it has one. A square tower (the house kit's `tower`: a body four
+  // fifths of its footprint, three metres taller, under a pyramid roof) for a hold placed with `placeHouse`.
+  function farPitched(town, s, x, y, z, rot) {
+    const base = y - 1.8 - (s.found || 0);
+    if (s.form === 'tower') {
+      const tw = s.w * TOWER_SHARE;
+      const td = s.d * TOWER_SHARE;
+      const top = y + s.h + TOWER_LIFT;
+      return [
+        town.add('box', x, base, z, tw, top - base, td, rot, s.col),
+        town.add('pyr', x, top, z, tw + HIP_OVERHANG, s.rise, td + HIP_OVERHANG, rot, s.rc),
+      ];
+    }
+    const ids = [town.add('box', x, base, z, s.w, s.h + 1.8 + (s.found || 0), s.d, rot, s.col)];
+    if (s.form === 'flat') return ids; // a flat-roofed house standing among pitched ones (a row of shops): its walls are all of it far
+    if (s.form === 'dome') {
+      const r = Math.min(s.w, s.d) * 0.46;
+      ids.push(town.add('dome', x, y + s.h, z, r * 2, r * 2, r * 2, rot, s.rc));
+    } else if (s.form === 'hip') {
+      ids.push(town.add('pyr', x, y + s.h, z, s.w + HIP_OVERHANG, s.rise, s.d + HIP_OVERHANG, rot, s.rc));
+    } else {
+      const ry = s.turn ? rot + Math.PI / 2 : rot;
+      const span = s.turn ? s.d : s.w;
+      const len = s.turn ? s.w : s.d;
+      ids.push(
+        town.add('eaves', x, y + s.h, z, span + EAVES_OVERHANG, s.rise, len + EAVES_OVERHANG, ry, s.rc),
+        town.add('gable', x, y + s.h, z, span, s.rise - 0.05, len, ry, s.col),
+      );
+    }
+    if (s.chim) {
+      const c = Math.cos(rot);
+      const sn = Math.sin(rot);
+      const [lx, lz] = s.chimAt;
+      const stack = [s.col[0] * 0.62, s.col[1] * 0.58, s.col[2] * 0.55];
+      ids.push(
+        town.add('box', x + lx * c + lz * sn, y + s.h - 0.3, z - lx * sn + lz * c, CHIMNEY_WIDTH, s.rise + 1.2, CHIMNEY_WIDTH, rot, stack),
+      );
+    }
+    return ids;
+  }
+
   function farHouse(town, s, x, y, z, rot) {
+    if (s.pitched) return farPitched(town, s, x, y, z, rot);
     const ids = [];
     const c = Math.cos(rot);
     const sn = Math.sin(rot);
@@ -297,7 +414,7 @@ export function createTownHouses({
     const specs = lots.map((lot, i) => {
       lot.index = i;
       const s = shapeHouse(lot, rng);
-      dressFrontage(s, lot.frontage, lot.faces === 'souk' || lot.faces === 'street');
+      if (!s.pitched) dressFrontage(s, lot.frontage, lot.faces === 'souk' || lot.faces === 'street');
       return s;
     });
     const houses = [];
