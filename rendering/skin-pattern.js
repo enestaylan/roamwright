@@ -26,8 +26,8 @@ const DEFAULT_SKIN_PATTERN = {
   limbAxis: 0.24, //                approximate arm centreline |x| in bind-pose figure units (m)
   headY: 1.54, //                   height above which head scaling and face clearing apply (m)
   headScale: 0.52, //               stripe spacing multiplier on the head relative to the body
-  faceCenter: [1.648, 0.08], //     [y, z] centre of the cleared face oval in bind-pose units (m)
-  faceClear: [0.054, 0.068], //     [halfWidth, halfHeight] of the cleared face oval (m)
+  faceCenter: [1.662, 0.08], //     [y, z] centre of the cleared face oval in bind-pose units (m)
+  faceClear: [0.056, 0.082], //     [halfWidth, halfHeight] of the cleared face oval (m)
   fade: [0.28, 0.76], //            phase cycles per pixel over which stripes antialias to their mean tone
 };
 
@@ -69,6 +69,7 @@ function skinPatternShader(look = {}) {
   const limbAxis = shaderFloat(cfg.limbAxis);
   const limbLo = shaderFloat(cfg.limbX - 0.03);
   const limbHi = shaderFloat(cfg.limbX + 0.03);
+  const headY = shaderFloat(cfg.headY);
   const headLo = shaderFloat(cfg.headY - 0.04);
   const headHi = shaderFloat(cfg.headY + 0.04);
   const faceY = shaderFloat(cfg.faceCenter[0]);
@@ -93,16 +94,18 @@ function skinPatternShader(look = {}) {
     color: `/* glsl */
         if (vPat > 0.001) {
           float spAbsX = abs(vL.x);
+          float spSmoothX = sqrt(vL.x * vL.x + 0.0016);
           float spHead = smoothstep(${headLo}, ${headHi}, vL.y);
           float spArm = smoothstep(${limbLo}, ${limbHi}, spAbsX) * (1.0 - smoothstep(1.42, 1.50, vL.y));
           float spSpace = mix(${spacing}, ${headSpacing}, spHead);
-          // Continuous 3D wrapping across torso, arms, neck and outer head with no atan branch cut.
-          float spTorsoSlope = -0.14 * spAbsX * (0.4 + 0.6 * smoothstep(-0.08, 0.08, vL.z));
+          // Continuous 3D wrapping across torso, arms, neck and outer head with no atan branch cut or x=0 V-kink.
+          float spTorsoSlope = -0.14 * spSmoothX * (0.4 + 0.6 * smoothstep(-0.08, 0.08, vL.z));
           float spArmSlope = -0.18 * (spAbsX - ${limbAxis}) + 0.14 * vL.z;
-          float spHeadSlope = 0.24 * spAbsX - 0.08 * vL.z;
+          float spHeadSlope = 0.22 * spSmoothX - 0.06 * vL.z;
           float spSlope = mix(mix(spTorsoSlope, spArmSlope, spArm), spHeadSlope, spHead);
           float spWave = ${barb} * spSpace * (0.14 * sin(vL.x * 22.0 + vL.z * 17.0 + vL.y * 5.0) + 0.07 * sin(vL.z * 34.0 - vL.x * 29.0 + vL.y * 9.0));
-          float spPhase = (vL.y + spSlope + spWave) / spSpace;
+          // Anchor vertical phase at headY so varying spSpace across the neck never compresses extra rings.
+          float spPhase = (vL.y - ${headY} + spSlope + spWave) / spSpace;
           // Screen-space phase footprint computed on continuous phase before floor() to avoid seam spikes.
           float spFw = max(length(vec2(dFdx(spPhase), dFdy(spPhase))), 1e-4);
           float spAlong = mix(vL.x * 15.0 + vL.z * 12.0, (vL.x - sign(vL.x) * ${limbAxis}) * 26.0 + vL.z * 26.0, spArm) * (1.0 + 0.65 * spHead);
@@ -113,7 +116,7 @@ function skinPatternShader(look = {}) {
           float spTaper = mix(1.0, 0.22 + 0.78 * smoothstep(0.14, 0.78, spPinch) * (0.65 + 0.35 * spEdge), ${barb}) * (1.0 - 0.45 * spMidline);
           float spDuty = ${width} * spTaper;
           float spMean1 = ${width} * mix(1.0, 0.57, ${barb}) * (1.0 - 0.45 * spMidline);
-          float spAa = max(spFw * 0.75, 0.022);
+          float spAa = max(spFw * 0.75, 0.036);
           float spRaw = spDuty > 0.002 ? 1.0 - smoothstep(max(0.0, 0.5 * spDuty - spAa), 0.5 * spDuty + spAa, abs(fract(spPhase) - 0.5)) : 0.0;
           float spCov = mix(spMean1, spRaw, 1.0 - smoothstep(${fadeLo}, ${fadeHi}, spFw));
           // Secondary tapered barb spurs tucked into the wider gaps between primary stripes.
@@ -123,7 +126,7 @@ function skinPatternShader(look = {}) {
           float spSpur = smoothstep(0.56, 0.92, 0.5 + 0.5 * sin(spAlong * 1.3 - spBand2 * 2.71)) * (1.0 - 0.55 * spMidline);
           float spDuty2 = ${width} * 0.62 * ${barb} * spSpur;
           float spMean2 = ${width} * 0.198 * ${barb} * (1.0 - 0.55 * spMidline);
-          float spAa2 = max(spFw2 * 0.75, 0.022);
+          float spAa2 = max(spFw2 * 0.75, 0.036);
           float spRaw2 = spDuty2 > 0.002 ? 1.0 - smoothstep(max(0.0, 0.5 * spDuty2 - spAa2), 0.5 * spDuty2 + spAa2, abs(fract(spPhase2) - 0.5)) : 0.0;
           float spCov2 = mix(spMean2, spRaw2, 1.0 - smoothstep(${fadeLo}, ${fadeHi}, spFw2));
           float spTotal = clamp(spCov + spCov2 * (1.0 - spCov), 0.0, 1.0);
