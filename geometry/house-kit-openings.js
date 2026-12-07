@@ -73,8 +73,8 @@ export function litAt(warm, pick, door = false) {
  * @param {object} o.palette - The house palette (`HOUSE_PALETTE`'s keys).
  * @param {object} o.lump - A rounded lump geometry (`KIT_LUMP`).
  * @returns {object} `kitWindow(kit, put, u, y, w, h, o)`, a window in a wall (its glass, curtains or a shutter behind it, frame,
- * sill, stain, lintel, shutters, a flower box; with `o.arched`, a half-round head within its h, if h leaves light under it); `kitDoor(kit, house, put, u, o)`, a door with panels, frame, steps and now and
- * then a canopy; `kitBarrel(kit, put, u, out, scale, random)`; `kitShop(kit, house, put, u, w)`, a shop front with its awning;
+ * sill, stain, lintel, shutters, a flower box; with `o.arched`, a half-round head within its h, if h leaves light under
+ * it); `kitDoor(kit, house, put, u, o)`, a door with panels, frame, steps and now and then a canopy; `kitBarrel(kit, put, u, out, scale, random)`; `kitShop(kit, house, put, u, w)`, a shop front with its awning;
  * `takeLitWindows(from)`, the lit windows low enough to light the street noted since the last call (each [x, z, facing x,
  * facing z, width]); `litWindowCount()`; `addLitWindows(windows, at)`, notes windows built elsewhere (a worker).
  */

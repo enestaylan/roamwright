@@ -22,8 +22,9 @@ import { createRoundHouseForm } from './house-kit-round-house.js';
  * @returns {object} The forms by name: `gable` (the default: a body under a pitched roof, its ridge across the front unless
  * `turn`; a style's `yardClutter` stacks logs and a barrel by it), `hip` (a pyramid roof and two chimneys), `body` (a corniced
  * body, its roof left to the caller), `flat` (a parapet, and a roof room with washing unless the style's roof is `bareRoof`),
- * `round` (a round stone tower), `roundhouse` (a low round house under a dome or cone: `house-kit-round-house.js`), `tower` (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin`
- * (broken walls, fallen beams and rubble: genHouse builds it for any spec whose `ruin` is under 1).
+ * `round` (a round stone tower), `roundhouse` (a low round house under a dome or cone: `house-kit-round-house.js`), `tower`
+ * (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin` (broken walls, fallen beams and rubble:
+ * genHouse builds it for any spec whose `ruin` is under 1).
  */
 export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody }) {
   const { windowLight: WARM, black: BLACK, cloths: CLOTHS } = palette,
