@@ -3,6 +3,7 @@ import {
   createCityFortification,
   createCityGlow,
   createCityLamplight,
+  createCourtyardInn,
   createDaylightSky,
   createGardenPlants,
   createHarbourKit,
@@ -20,6 +21,7 @@ import {
   createStreetLamps,
   createTownGarden,
   createTownHouses,
+  createTownPalace,
   createTownWorks,
   mulberry32,
   SHIP_PRESETS,
@@ -33,6 +35,7 @@ import { createProps } from 'roamwright/geometry/props.js';
 import { oneOf } from 'roamwright/geometry/ship-kit.js';
 import { YARD_STOWED } from 'roamwright/geometry/ship-rig.js';
 import { townFrame } from 'roamwright/geometry/land-town-ground.js';
+import { pickR } from 'roamwright/math/random.js';
 import { sstep, TAU } from 'roamwright/math/scalar.js';
 import { initExample } from './stage.js';
 
@@ -43,13 +46,17 @@ const { canvas, renderer, camera, scene, worldGroup, seed, noise, hash, shapes }
 const params = new URL(location.href).searchParams;
 let night = params.has('night');
 
-// Coastal desert plain rising gently inland (-z) from a sheltered bay (+z).
+// Coastal desert plain rising gently inland (-z) from a sheltered bay (+z), levelled into a terrace under the palace.
 const QUAY_Y = 2.6;
+const PALACE = { u: -40, v: 170, w: 96, d: 84, col: 0xc09a70, dome: 0x3a6a7a };
+const FORT = { u: 64, v: 94, w: 52, d: 46, col: 0xc8b694, dome: 0x6a8a8a, tower: -1 };
 function groundAt(x, z) {
   if (z > 2) return Math.max(-7, -0.14 * (z - 2) - 0.6);
   const inland = Math.max(0, -z);
   const shelf = 2.4 * sstep(4, -6, z);
-  const dunes = sstep(90, 260, inland) * (16 * noise.fbm(x * 0.006, z * 0.006, 4, 17) + 6 * noise.ridged(x * 0.004, z * 0.004, 3, 29));
+  const terrace = sstep(80, 50, Math.max(Math.abs(x - PALACE.u) * 0.85, Math.abs(z + PALACE.v)));
+  const dunes =
+    (1 - terrace) * sstep(90, 260, inland) * (16 * noise.fbm(x * 0.006, z * 0.006, 4, 17) + 6 * noise.ridged(x * 0.004, z * 0.004, 3, 29));
   return shelf + 0.006 * Math.min(inland, 120) + dunes;
 }
 
@@ -140,22 +147,24 @@ const K = fort.cityKit(sp, frame);
 K.town = { add: () => 0 };
 K.quarter = { add: () => {} };
 
+const townCommon = {
+  dressed: [0xd9cfb4, 0xcfc4a8],
+  brick: [0xb89a74, 0xa88a66],
+  fired: [0x9a6a4a, 0x8e5f42],
+  domes: [0x2f6f80, 0x3a7a8a],
+  timber: [0x5a4632, 0x4a3828],
+  awning: [0xb04a32, 0x2f6a7a, 0xc9a24a],
+  clay: [0xa0603c],
+  brass: 0xb08b46,
+  earth: 0xa8916c,
+  water: 0x2a6f78,
+};
 const townHouses = createTownHouses({
   styles: {
     harbour: { render: [0xdccfb4, 0xd1c1a0, 0xe4dac4], roof: [0x9f8d72], trim: [0x5c4734], door: [0x4c3726] },
     estates: { render: [0xeae2cf, 0xe1d6be, 0xefe8d8], roof: [0x8b7c65], trim: [0x5c4734], door: [0x4c3726] },
   },
-  common: {
-    dressed: [0xd9cfb4, 0xcfc4a8],
-    fired: [0x9a6a4a, 0x8e5f42],
-    domes: [0x2f6f80, 0x3a7a8a],
-    timber: [0x5a4632, 0x4a3828],
-    awning: [0xb04a32, 0x2f6a7a, 0xc9a24a],
-    clay: [0xa0603c],
-    brass: 0xb08b46,
-    earth: 0xa8916c,
-    water: 0x2a6f78,
-  },
+  common: townCommon,
   form: 'courtyard',
   defaultDistrict: 'harbour',
   color: C,
@@ -251,6 +260,38 @@ harbourKit.harbourLanding(K, buildRng, harbourPlan, palms);
 harbourKit.seawall(K, buildRng, 0);
 harbourKit.navalYard(K, buildRng, 0);
 
+// The ruling compounds: a palace on its terrace above the town and a small fort behind the naval yard, built from the same
+// courtyard houses, curtain walls, portal gateway, fountain and props as the rest of the town.
+const placeInTown = (k, rng, u, v, ry, prop, y = k.Y(u, v)) => {
+  const [x, z] = k.f.world(u, v);
+  houseKit.kitAt(k.kit, x, y, z, k.f.yaw + ry, false, prop, rng);
+};
+const inn = createCourtyardInn({ shapes, color: C, transform: TRS, hash, archRing: houseKit.archRing, kitAt: houseKit.kitAt });
+const hallLines = [];
+const palaceKit = createTownPalace({
+  placeHouse: (k, rng, u, v, o) => {
+    const [x, z] = k.f.world(u, v);
+    houseKit.genHouse(k.kit, townHouses.standingHouse(rng, o, x, k.Y(u, v), z, o.rot ?? k.f.yaw));
+  },
+  courtWall: fort.courtWall,
+  gateway: inn.gateway,
+  noteGateway: inn.noteGateway,
+  fountain: townWorks.fountain,
+  setDown: placeInTown,
+  props: { standard: props.propStandard, trough: props.propTrough, well: props.propWell },
+  outlinePath: (id, points) => hallLines.push(points),
+  palette: townCommon,
+  pick: pickR,
+  color: C,
+  districts: { fort: 'harbour' },
+});
+const withKeep = keep => Object.assign(Object.create(K), { p: { ...K.p, keep } });
+const palaceRng = mulberry32(seed * 17 + 9);
+const doorsBefore = K.doors.length;
+palaceKit.townPalace(withKeep(PALACE), palaceRng, palms);
+palaceKit.townFort(withKeep(FORT), palaceRng);
+palaceKit.hallOutline('palace', { plan: { keep: PALACE }, world: frame.world }, groundAt);
+
 // Upload masonry, timber, rock, house-kit props, water pools, garden plants, palms and ships.
 const stoneMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
 const woodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
@@ -297,6 +338,11 @@ palms.forEach(([u, v, scale = 1, y], i) => {
   const s = 0.72 * scale;
   treeMesh.setMatrixAt(i, TRS(px, py - 0.1, pz, s, s * (0.9 + buildRng() * 0.25), s, buildRng() * TAU));
 });
+// The palace's great hall ringed at its foot and eaves, as a world marks a building one can enter.
+const hallMat = new THREE.LineBasicMaterial({ color: 0xf0c060, transparent: true, opacity: 0.7 });
+for (const points of hallLines) {
+  worldGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map(p => new THREE.Vector3(...p))), hallMat));
+}
 treeMesh.castShadow = treeMesh.receiveShadow = true;
 treeMesh.matrixAutoUpdate = false;
 treeMesh.computeBoundingSphere();
@@ -328,6 +374,12 @@ const lampUniforms = {
 const lampSpots = [];
 for (let x = -104; x <= 104; x += 26) lampSpots.push({ x, y: QUAY_Y + 3.5, z: -8 });
 for (let x = -80; x <= -16; x += 16) lampSpots.push({ x, y: groundAt(x, -46) + 3.5, z: -46 });
+for (const door of K.doors.slice(doorsBefore)) {
+  for (const [u, v, y] of door.lamps ?? []) {
+    const [x, z] = frame.world(u, v);
+    lampSpots.push({ x, y, z });
+  }
+}
 const streetLamps = createStreetLamps({
   lamps: lampSpots,
   color: new THREE.Color(1, 0.72, 0.36),
@@ -443,6 +495,8 @@ applyHour();
 const views = {
   garden: { eye: [-92, 16, -92], target: [-36, 3.5, -52] },
   harbour: { eye: [148, 36, 128], target: [-10, 4, -10] },
+  palace: { eye: [60, 62, -40], target: [-40, 8, -170] },
+  fort: { eye: [130, 30, -40], target: [64, 4, -94] },
   storm: { eye: [-60, 26, -110], target: [80, 48, -380] },
 };
 
@@ -452,7 +506,7 @@ createOrbitCamera({
   renderer,
   scene,
   views,
-  initialView: 'garden',
+  initialView: views[params.get('view')] ? params.get('view') : 'garden',
   groundAt,
   minClearance: 2,
   minDistance: 10,

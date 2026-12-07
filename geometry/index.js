@@ -195,6 +195,7 @@ export { createTownHouses, PITCHED_DEFAULTS } from './town-houses.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';
 export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
+export { createTownPalace } from './town-palace.js';
 export { alongRim, createTownGarden } from './town-garden.js';
 export { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from './plant-garden.js';
 export { DATE_PALM, palmParts } from './plant-palm.js';
