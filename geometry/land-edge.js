@@ -145,6 +145,42 @@ export function landEdgeGrid({
 }
 
 /**
+ * The grid's height at a place, on the triangles {@link landEdgeArrays} draws, so a test of the outer land (is this sea, how
+ * high does a camera stand) agrees with what is seen there.
+ * @param {{ axis: number[], n: number, height: Float32Array, x0: number, z0: number }} grid - {@link landEdgeGrid}'s.
+ * @param {number} x
+ * @param {number} z
+ * @returns {number} NaN off the grid, and within the sheet where the grid has no height.
+ */
+export function landEdgeHeightAt({ axis, n, height, x0, z0 }, x, z) {
+  const i = lineBelow(axis, x - x0),
+    j = lineBelow(axis, z - z0);
+  if (i < 0 || j < 0) return NaN;
+  const u = (x - x0 - axis[i]) / (axis[i + 1] - axis[i]),
+    v = (z - z0 - axis[j]) / (axis[j + 1] - axis[j]),
+    a = j * (n + 1) + i,
+    east = height[a + 1],
+    south = height[a + n + 1];
+  // the cell's two triangles meet on the diagonal from its east corner to its south one
+  return u + v <= 1
+    ? height[a] + (east - height[a]) * u + (south - height[a]) * v
+    : height[a + n + 2] + (south - height[a + n + 2]) * (1 - u) + (east - height[a + n + 2]) * (1 - v);
+}
+
+/** The last of the ascending lines at or before `offset` that has a line after it, or -1 when `offset` lies off them. */
+function lineBelow(axis, offset) {
+  if (!(offset >= axis[0] && offset <= axis.at(-1))) return -1;
+  let low = 0,
+    high = axis.length - 1;
+  while (high - low > 1) {
+    const mid = (low + high) >> 1;
+    if (axis[mid] <= offset) low = mid;
+    else high = mid;
+  }
+  return low;
+}
+
+/**
  * The arrays of a mesh over a grid's points, its cells two triangles facing up.
  * @param {{ axis: number[], n: number, x0: number, z0: number }} grid - {@link landEdgeGrid}'s.
  * @param {(k: number) => number} y - The height of point `k`.

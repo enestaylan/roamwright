@@ -25,7 +25,7 @@ export { createDitchedGround } from './land-ditches.js';
 export { createMoundFaces } from './land-mound-faces.js';
 export { createTownGround } from './land-town-ground.js';
 export { createDryBasin } from './land-dry-basin.js';
-export { landEdgeGrid } from './land-edge.js';
+export { landEdgeGrid, landEdgeHeightAt } from './land-edge.js';
 export { rockSheet, sampleRockSheet } from './creased-sheet.js';
 export { OUTCROP_DUST, OUTCROP_SANDSTONE, buildOutcrop, buildTalusApron, outcropReach } from './rock-sheets.js';
 export {
