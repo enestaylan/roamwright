@@ -28,6 +28,35 @@ export const clipDescription = (s, max = 160) =>
   s.length <= max ? s : s.slice(0, s.lastIndexOf(' ', max - 1)).replace(/[,;:.]$/, '') + '…';
 
 /**
+ * Whether a page is kept out of search engines: its first path segment is one of `unlisted` (a settings or controls
+ * page, with nothing to find). Such a page is left out of the sitemap and written `noindex, follow`.
+ *
+ * @param {string} path A page's path (`''` for the landing page).
+ * @param {string[]} unlisted Top-level path segments kept out of the index.
+ * @returns {boolean}
+ */
+export const isUnlisted = (path, unlisted) => !!path && unlisted.includes(path.split('/')[0]);
+
+/**
+ * Gives a page one top-level heading: the landing page's own heading (the `<h1>` whose class is `className`) stays an
+ * `<h1>` only on the landing page; on every other page, whose card has its own `<h1>`, it is written as a `<p>` of the
+ * same class, which keeps its look.
+ *
+ * @param {string} html The page's HTML.
+ * @param {string} className The class of the landing page's heading; `''` leaves the page as it is.
+ * @returns {string}
+ */
+export function demoteSiteHeading(html, className) {
+  if (!className) return html;
+  const open = new RegExp(`<h1(\\s[^>]*class="[^"]*\\b${className}\\b[^"]*"[^>]*)>`);
+  const m = html.match(open);
+  if (!m) return html;
+  const close = html.indexOf('</h1>', m.index);
+  if (close < 0) return html;
+  return html.slice(0, m.index) + `<p${m[1]}>` + html.slice(m.index + m[0].length, close) + '</p>' + html.slice(close + 5);
+}
+
+/**
  * Computes startup modulepreload tags, per-land preload script, service-worker initial files,
  * lazy parts map, and per-land scene script lists from `parts.json` and `roamwright.json`.
  *
@@ -138,6 +167,9 @@ export function computePreloads({
  * @param {string} config.vendorDir Path to local `vendor/` directory.
  * @param {string} config.enginePackageDir Path to installed `roamwright` package directory.
  * @param {string} config.repoRoot Repository root used for git `lastmod` lookup.
+ * @param {string[]} [config.unlisted=[]] Top-level paths kept out of the sitemap and written `noindex, follow` (`isUnlisted`).
+ * @param {string} [config.siteHeading=''] Class of the landing page's own `<h1>` in the built page, written as a `<p>` on
+ *   every other page so each has one top-level heading (`demoteSiteHeading`).
  * @returns {{ pageCount: number, appDir: string, partCount: number, hash: string }}
  */
 export function buildStaticSite({
@@ -164,6 +196,8 @@ export function buildStaticSite({
   vendorDir,
   enginePackageDir,
   repoRoot,
+  unlisted = [],
+  siteHeading = '',
 }) {
   const url = p => origin + base + (p ? p + '/' : '');
   let page = readFileSync(built, 'utf8');
@@ -243,6 +277,7 @@ export function buildStaticSite({
     }),
   );
 
+  const shareIcon = Math.max(...iconSizes); // the largest icon, square, stands for every page when it is shared
   function head(p) {
     const desc = clipDescription(p.desc);
     const crumbs = [{ name: siteName, item: url('') }];
@@ -291,7 +326,12 @@ export function buildStaticSite({
       `<meta property="og:title" content="${escapeHtml(p.title)}">`,
       `<meta property="og:description" content="${escapeHtml(desc)}">`,
       `<meta property="og:url" content="${url(p.path)}">`,
+      `<meta property="og:image" content="${origin}${base}icon-${shareIcon}.png">`,
+      `<meta property="og:image:width" content="${shareIcon}">`,
+      `<meta property="og:image:height" content="${shareIcon}">`,
+      `<meta property="og:image:alt" content="${escapeHtml(siteName)}">`,
       `<meta name="twitter:card" content="summary">`,
+      ...(isUnlisted(p.path, unlisted) ? ['<meta name="robots" content="noindex, follow">'] : []),
       `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`,
     ].join('');
   }
@@ -332,6 +372,7 @@ export function buildStaticSite({
       .replace(/<title>[^<]*<\/title>/, head(p) + upToDate + countVisits)
       .replace('</head>', landPreloads(landOfPath(p.path)) + '</head>');
     html = html.replace(/<section id="t-route" hidden><\/section>/, card(p));
+    if (p.path) html = demoteSiteHeading(html, siteHeading);
     const dir = join(outDir, p.path);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'index.html'), bundleInlineScripts(esbuild, html, inlineCache));
@@ -349,7 +390,10 @@ export function buildStaticSite({
   writeFileSync(
     join(outDir, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-      pages.map(p => `<url><loc>${url(p.path)}</loc><lastmod>${changed}</lastmod></url>`).join('') +
+      pages
+        .filter(p => !isUnlisted(p.path, unlisted))
+        .map(p => `<url><loc>${url(p.path)}</loc><lastmod>${changed}</lastmod></url>`)
+        .join('') +
       '</urlset>\n',
   );
   const root = join(outDir, '..');
