@@ -28,6 +28,15 @@ export { landMaterialVariant, patchLandMaterial, withoutPointLightShadows } from
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
 export { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, streamIntoStill } from './still-water.js';
 export { createSimpleWater } from './water-simple.js';
+export {
+  WATER_BODY_DEFAULTS,
+  sampleLake,
+  sampleRectangle,
+  sampleRiver,
+  sampleSea,
+  waterSheetsOf,
+  wetGridCells,
+} from './planar-water-bodies.js';
 export { createCrystalMaterial } from './rock-materials.js';
 export { ICE_SHADER_PARTS, createIceMaterial, createIceSheetTexture } from './ice-material.js';
 export { createStrataCliffs } from './strata-cliffs.js';
