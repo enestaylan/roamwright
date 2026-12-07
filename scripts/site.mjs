@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { bundleInlineScripts, bundleScript } from './browser-scripts.mjs';
+import { pageCard } from '../runtime/site-pages.js';
 
 /**
  * Escapes HTML special characters for safe attribute and text interpolation.
@@ -295,20 +296,7 @@ export function buildStaticSite({
     ].join('');
   }
 
-  function card(p) {
-    const links = p.links
-      .map(
-        g =>
-          `<p><b>${escapeHtml(g.label)}</b> ${g.items.map(i => `<a href="${base}${i.path ? i.path + '/' : ''}">${escapeHtml(i.name)}</a>`).join(' · ')}</p>`,
-      )
-      .join('');
-    if (!p.path) return `<section id="t-route" class="t-index"><nav aria-label="Pages">${links}</nav></section>`;
-    return (
-      `<section id="t-route"><span>${escapeHtml(p.section ?? siteName)}</span><h1>${escapeHtml(p.name)}</h1><p>${escapeHtml(p.text ?? p.desc)}</p>` +
-      (links ? `<nav aria-label="Related pages">${links}</nav>` : '') +
-      '</section>'
-    );
-  }
+  const card = p => pageCard(p, { base, siteName });
 
   writeFileSync(join(outDir, 'version.json'), JSON.stringify({ build: hash, three: threeDir + engine.threeFile }));
   const worker = serviceWorkerSource

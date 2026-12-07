@@ -91,7 +91,7 @@ export {
 } from './articles.js';
 export { createArticlePageRenderer, escapeHtml, renderArticleParagraph } from './article-page.js';
 export { createJourneyStore } from './journey.js';
-export { createSitePages, slugify } from './site-pages.js';
+export { createSitePages, pageCard, slugify } from './site-pages.js';
 export {
   COMPASS_CARDINALS,
   DEFAULT_PLACE_KINDS,
