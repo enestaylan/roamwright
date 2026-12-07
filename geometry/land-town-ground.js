@@ -3,8 +3,8 @@
  *
  * {@link townFrame} turns world coordinates into that frame; {@link townMask} says how far a place lies in or about a
  * town, for a land that shapes its coast differently there; and {@link createTownGround} shapes the ground itself. A port
- * has deep water dug off its quay, a level apron behind it, streets climbing inland, a hill if its plan has one and a
- * terrace under its keep. An inland town stands on the land as it lies. Outside the walls are the paved aprons before
+ * has deep water dug off its quay, a level apron behind it, streets climbing inland (steadily, or in terraces where its
+ * plan gives tiers), a hill if its plan has one and a terrace under its keep. An inland town stands on the land as it lies. Outside the walls are the paved aprons before
  * the gates, the tracks worn out from them and the grounds beaten bare beside them, which the land's colours read from the
  * site record the ground writes into. Plain arithmetic over seeded noise, the same on a page and in a worker.
  * @module
@@ -12,6 +12,18 @@
 
 import { clamp, lerp, sstep } from '../math/scalar.js';
 import { insideOutline, outsideOutline } from './town-plan.js';
+
+const TIER_STEP = 12; // metres a terrace's riser takes, where the plan does not say
+
+// How far a terraced town's ground has climbed at depth v: the sum of the steps behind it.
+function tiersAt(tiers, v) {
+  let up = 0;
+  for (const tier of tiers) {
+    const half = (tier.w ?? TIER_STEP) / 2;
+    up += tier.h * sstep(tier.v - half, tier.v + half, v);
+  }
+  return up;
+}
 
 /**
  * A town's plan, in metres in its own frame.
@@ -28,6 +40,8 @@ import { insideOutline, outsideOutline } from './town-plan.js';
  * @property {number} [quayHalf] - Half the quay's length (a port).
  * @property {number} [quay] - Height of the quay (a port).
  * @property {number} [rise] - Metres the streets climb from the quay to the back wall (a port).
+ * @property {{ v: number, h: number, w?: number }[]} [tiers] - A port built up its slope in terraces instead of a steady
+ *   rise: at each depth `v` the ground steps up `h` metres over `w` (12 if not given), level between the steps.
  * @property {string} [lake] - The lake a port stands on, where it is not the sea: its harbour is of that water.
  * @property {{ u: number, v: number, h: number, r: number }} [hill] - A hill inside the walls.
  * @property {{ u: number, v: number, w: number, d: number, terrace?: number }} [keep] - The keep's rectangle, and the height of the terrace under it.
@@ -259,7 +273,7 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
       if (p.lake && dug > 0) site.water = f.water; // a lake's harbour is of the lake's water, wherever it is dug
       return Math.min(h, lerp(h, f.water - HARBOUR_DEPTH, dug)); // dug, never filled: where the sea is deeper off the quay a basin raised the bed into a pale rectangle
     }
-    let g = lerp(p.quay - 1, p.quay + 0.15, clamp((v - 44) / 12, 0, 1)) + p.rise * sstep(60, p.depth, v);
+    let g = lerp(p.quay - 1, p.quay + 0.15, clamp((v - 44) / 12, 0, 1)) + (p.tiers ? tiersAt(p.tiers, v) : p.rise * sstep(60, p.depth, v));
     g += (fbm(x * 0.011, z * 0.011, 2, 361) - 0.5) * 1.6 * sstep(70, 130, v);
     if (p.hill) {
       const hd = Math.hypot(u - p.hill.u, v - p.hill.v) * (0.9 + 0.2 * vnoise(x * 0.016, z * 0.016, 362));
