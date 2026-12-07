@@ -23,6 +23,33 @@ export function slugify(text) {
     .replace(/^-|-$/g, '');
 }
 
+const escapeHtml = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/**
+ * The card a page of the site shows over its title: the landing page's links to the site's sections, or a page's name,
+ * text and related pages. The static site writes it into each page; an unpublished build, served as it is, has the
+ * landing page fill its own (it is the same markup either way).
+ *
+ * @param {{ path: string, name?: string, section?: string, text?: string, desc?: string,
+ *   links: Array<{ label: string, items: Array<{ path: string, name: string }> }> }} page A page of `sitePages()`.
+ * @param {{ base: string, siteName: string }} options `base`: the site's path, ending in `/`.
+ * @returns {string} The `<section id="t-route">` element's HTML.
+ */
+export function pageCard(page, { base, siteName }) {
+  const links = page.links
+    .map(
+      g =>
+        `<p><b>${escapeHtml(g.label)}</b> ${g.items.map(i => `<a href="${base}${i.path ? i.path + '/' : ''}">${escapeHtml(i.name)}</a>`).join(' · ')}</p>`,
+    )
+    .join('');
+  if (!page.path) return `<section id="t-route" class="t-index"><nav aria-label="Pages">${links}</nav></section>`;
+  return (
+    `<section id="t-route"><span>${escapeHtml(page.section ?? siteName)}</span><h1>${escapeHtml(page.name)}</h1><p>${escapeHtml(page.text ?? page.desc)}</p>` +
+    (links ? `<nav aria-label="Related pages">${links}</nav>` : '') +
+    '</section>'
+  );
+}
+
 const hasPage = character => !!(character?.name && character.desc);
 const uniqueByPath = items => items.filter((item, index) => items.findIndex(other => other.path === item.path) === index);
 
@@ -59,7 +86,7 @@ const uniqueByPath = items => items.filter((item, index) => items.findIndex(othe
  *   scenePath: (ev: object) => string, placePath: (loc: object) => string,
  *   visionPath: (id: string) => string, personPath: (c: object) => string,
  *   placeOf: (key: string) => object | undefined, sceneWhere: (ev: object) => { path: string, name: string } | false | undefined,
- *   sitePages: (includeArticles?: boolean) => Array<object>,
+ *   sitePages: (includeArticles?: boolean) => Array<object>, homePage: () => object,
  *   landOfSpace: (space: string) => string, landOfPath: (path: string) => string,
  *   titleMap: () => Map<string, string>, pageTitle: (path: string) => string }}
  */
@@ -145,6 +172,16 @@ export function createSitePages({
     return anchor && { x: anchor.x + (loc.off?.[0] ?? 0), z: anchor.z + (loc.off?.[1] ?? 0) };
   }
 
+  // the landing page alone: its links to the site's sections, without reading any other page
+  function homePage() {
+    const sections = [
+      { path: 'events', name: 'Events' },
+      { path: 'map', name: 'Map' },
+      { path: 'wiki', name: 'People' },
+    ];
+    return { path: '', title: siteTitle, desc: readText(siteDesc), links: [{ label: 'Explore', items: sections }] };
+  }
+
   function sitePages(includeArticles = true) {
     const scenes = orderedEvents();
     const characters = getCharacters();
@@ -156,12 +193,7 @@ export function createSitePages({
       ...visions.map(v => ({ path: visionPath(v.id), name: visionName(v.id) })),
       ...locations.filter(l => l.name && l.desc).map(l => ({ path: placePath(l), name: l.name })),
     ];
-    const sections = [
-      { path: 'events', name: 'Events' },
-      { path: 'map', name: 'Map' },
-      { path: 'wiki', name: 'People' },
-    ];
-    const pages = [{ path: '', title: siteTitle, desc: readText(siteDesc), links: [{ label: 'Explore', items: sections }] }];
+    const pages = [homePage()];
     const add = (section, path, name, desc, links = [], text = null) =>
       pages.push({ path, name, section, title: `${name} · ${site}`, desc, text, links: links.filter(g => g.items.length) });
 
@@ -337,6 +369,7 @@ export function createSitePages({
     placeOf,
     sceneWhere,
     sitePages,
+    homePage,
     landOfSpace,
     landOfPath,
     titleMap,

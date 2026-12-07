@@ -13,7 +13,7 @@ import {
 } from '../runtime/articles.js';
 import { createArticlePageRenderer, escapeHtml, renderArticleParagraph } from '../runtime/article-page.js';
 import { createJourneyStore } from '../runtime/journey.js';
-import { createSitePages, slugify } from '../runtime/site-pages.js';
+import { createSitePages, pageCard, slugify } from '../runtime/site-pages.js';
 import { createTitleBackdrop, ridgeNoise } from '../rendering/title-backdrop.js';
 
 test('scene flash pulses exposure, bloom boost, light spill, dark dips, and clears cleanly', () => {
@@ -273,6 +273,18 @@ test('site pages generates slugs, linked pages, titles, and land lookups', () =>
   assert.equal(site.landOfPath('location/cliff-watch'), 'highlands');
   assert.equal(site.landOfPath('location/cliff%2Dwatch'), 'highlands');
   assert.equal(site.landOfPath('location/100%'), 'valley');
+
+  // the landing page alone is the list's first page, and its card links the site's sections under the site's path
+  assert.deepEqual(site.homePage(), pages[0]);
+  assert.equal(
+    pageCard(site.homePage(), { base: '/coast/', siteName: 'Coastland' }),
+    '<section id="t-route" class="t-index"><nav aria-label="Pages"><p><b>Explore</b> <a href="/coast/events/">Events</a> · ' +
+      '<a href="/coast/map/">Map</a> · <a href="/coast/wiki/">People</a></p></nav></section>',
+  );
+  const person = pages.find(p => p.path === 'person/captain-alder');
+  const card = pageCard({ ...person, text: 'A <bold> captain & pilot.' }, { base: '/', siteName: 'Coastland' });
+  assert.ok(card.startsWith('<section id="t-route"><span>'));
+  assert.ok(card.includes('<h1>Captain Alder</h1><p>A &lt;bold&gt; captain &amp; pilot.</p>'));
 });
 
 test('ridgeNoise produces bounded deterministic profiles and createTitleBackdrop runs cleanly with standalone defaults', () => {

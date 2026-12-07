@@ -92,3 +92,26 @@ test('a simulator measurement is injected before the world and returned by POST'
   assert.equal(response.status, 204);
   assert.equal(readFileSync(report, 'utf8'), '{"programs":[]}');
 });
+
+test('an alias serves a prefix from another folder, the bare prefix sent on to its folder', async () => {
+  mkdirSync(join(site, '.tools', 'board'), { recursive: true });
+  writeFileSync(join(site, '.tools', 'board', 'index.html'), '<!doctype html>board');
+  writeFileSync(join(site, '.tools', 'state.yaml'), 'lanes: {}\n');
+  const aliased = await serve({ SERVE_ALIAS: '/board/=.tools/board, /board/data/=.tools' });
+  let res = await get(aliased + '/board');
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get('location'), '/board/');
+  res = await get(aliased + '/board/');
+  assert.equal(res.status, 200);
+  assert.match(await res.text(), /board/);
+  res = await get(aliased + '/board/data/state.yaml');
+  assert.equal(res.status, 200, 'the longer prefix wins');
+  assert.equal(await res.text(), 'lanes: {}\n');
+  assert.equal((await get(aliased + '/location/harbour')).headers.get('location'), '/?r=location/harbour', 'other addresses as before');
+});
+
+test('the server can listen on every address, still answering on this machine', async () => {
+  const open = await serve({ SERVE_HOST: '0.0.0.0' });
+  const res = await get(open + '/app/main.js');
+  assert.equal(res.status, 200);
+});

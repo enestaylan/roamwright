@@ -18,6 +18,10 @@ Environment, all optional:
     SERVE_INIT          a JavaScript file injected before the page's first script, for browser measurements that cannot
                         install an init script (the iOS Simulator)
     SERVE_REPORT        where a POST to /__roamwright-report writes its body, for returning those measurements
+    SERVE_HOST          the address to listen on (default 127.0.0.1, this machine alone; 0.0.0.0 opens it to the local
+                        network, so a phone on the same network can open it at the machine's address)
+    SERVE_ALIAS         addresses served from another folder, comma-separated `/<prefix>/=<folder>` pairs relative to the
+                        served folder (`/board/=.tools/board`): an address under the prefix is read from that folder
 """
 
 import gzip
@@ -34,6 +38,20 @@ ENTRY = os.environ.get("SERVE_ENTRY", "")
 INIT = os.environ.get("SERVE_INIT", "")
 REPORT = os.environ.get("SERVE_REPORT", "")
 REPORT_ADDRESS = "/__roamwright-report"
+HOST = os.environ.get("SERVE_HOST", "127.0.0.1")
+
+
+def parse_aliases(text):
+    """`/<prefix>/=<folder>` pairs, the longest prefix first so a nested alias wins over the one holding it."""
+    pairs = []
+    for item in text.split(","):
+        prefix, _, folder = item.strip().partition("=")
+        if prefix and folder:
+            pairs.append(("/" + prefix.strip("/") + "/", folder.strip().rstrip("/")))
+    return sorted(pairs, key=lambda pair: -len(pair[0]))
+
+
+ALIASES = parse_aliases(os.environ.get("SERVE_ALIAS", ""))
 UNSTAMPED = tuple(
     f'"{name.strip()}"'.encode() for name in os.environ.get("SERVE_STAMP", "./app/main.js,./app/worker.js").split(",") if name.strip()
 )
@@ -125,6 +143,16 @@ class Handler(SimpleHTTPRequestHandler):
         # entry script, which would ask for parts the new build no longer has and leave the page at its loading screen.
         self.send_header("Cache-Control", "no-store" if ENTRY else "no-cache")
         super().end_headers()
+
+    def translate_path(self, path):
+        # An aliased address is read from its own folder; the bare prefix with no slash is the folder too, so the
+        # directory redirect sends it on to the prefix with one.
+        bare = urlsplit(path).path
+        for prefix, folder in ALIASES:
+            if bare == prefix.rstrip("/") or bare.startswith(prefix):
+                rest = bare[len(prefix) :] if bare.startswith(prefix) else ""
+                return super().translate_path("/" + folder.strip("/") + "/" + rest)
+        return super().translate_path(path)
 
     def redirect(self, location):
         self.send_response(302)
@@ -229,9 +257,11 @@ class Server(ThreadingHTTPServer):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
-    with Server(("127.0.0.1", port), Handler) as server:
+    with Server((HOST, port), Handler) as server:
         root = f"http://127.0.0.1:{server.server_port}/"
         print(f"Serving Roamwright on port {server.server_port}", flush=True)
+        if HOST != "127.0.0.1":
+            print(f"Listening on {HOST}: open it from another device at this machine's network address", flush=True)
         if os.path.isfile("examples/index.html"):
             print(f"All examples:   {root}", flush=True)
             print(f"A small world:  {root}examples/small-world.html?seed=42", flush=True)
