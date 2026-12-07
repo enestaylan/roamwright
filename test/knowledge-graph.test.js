@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { layOutGraph } from '../runtime/graph-layout.js';
+import { createGraphLayout, layOutGraph, layOutGraphInSlices } from '../runtime/graph-layout.js';
 import { createKnowledgeGraph, nodeRadius } from '../runtime/knowledge-graph.js';
 import {
   blendGraphCamera,
@@ -234,4 +234,17 @@ test('drawKnowledgeGraph draws edges, nodes by kind and labels that never overla
   assert.ok(labels >= 1);
   assert.equal(calls.filter(([key]) => key === 'arc').length, 5 + 1, 'each node, and the ring of the chosen');
   assert.equal(calls.filter(([key]) => key === 'fillText').length, labels);
+});
+
+test('a layout run in slices over frames ends where one run at once does', async () => {
+  const input = { ...twoClusters(), iterations: 60 };
+  let now = 0;
+  const host = {
+    performance: { now: () => (now += 1) }, // each reading a millisecond on: a few steps a slice
+    requestAnimationFrame: callback => setTimeout(callback, 0),
+  };
+  assert.deepEqual(await layOutGraphInSlices(input, { budget: 3, host }), layOutGraph(input));
+  const stepped = createGraphLayout(input);
+  assert.equal(stepped.step(59), false);
+  assert.equal(stepped.step(5), true);
 });

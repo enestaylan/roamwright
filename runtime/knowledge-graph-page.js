@@ -11,7 +11,7 @@
  * @module
  */
 
-import { layOutGraph } from './graph-layout.js';
+import { layOutGraphInSlices } from './graph-layout.js';
 import { nodeRadius } from './knowledge-graph.js';
 import { blendGraphCamera, createGraphCamera, drawKnowledgeGraph, frameGraph, nodeAtPoint, zoomGraphAt } from './knowledge-graph-view.js';
 import { KNOWLEDGE_GRAPH_CSS } from './knowledge-graph-style.js';
@@ -36,8 +36,8 @@ const escapeHtml = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&l
  * @param {Array<{ value: number, label: string }>} [options.books] The filter's choices, from the earliest; none: no filter.
  * @param {number} [options.book] The filter's first value (the last choice when left out).
  * @param {string} [options.filterLabel='Read to'] Words before the filter.
- * @param {(input: object) => Promise<{ x: Float32Array, y: Float32Array }>} [options.layout] Lays out `layOutGraph`'s input,
- *   in a worker where the world has one; the default runs it here.
+ * @param {(input: object) => Promise<{ x: Float32Array, y: Float32Array }>} [options.layout] Lays out `layOutGraph`'s input:
+ *   in a worker where the world has one; by default here, a slice a frame (`layOutGraphInSlices`).
  * @param {object} [options.layoutOptions={}] More of `layOutGraph`'s options (`iterations`, `scaling`, `linLog`, …).
  * @param {(path: string) => string} [options.href] A node's page as a link's address (default: the path itself).
  * @param {(path: string, event: Event) => boolean | void} [options.onOpen] Follows a node's page link itself; return false to
@@ -56,7 +56,7 @@ export function createKnowledgeGraphPage({
   books = null,
   book = books?.at(-1)?.value ?? Infinity,
   filterLabel = 'Read to',
-  layout = async input => layOutGraph(input),
+  layout = null,
   layoutOptions = {},
   href = path => path,
   onOpen = null,
@@ -214,7 +214,8 @@ export function createKnowledgeGraphPage({
       const scaling = layoutOptions.scaling ?? 10;
       const unitsPerPixel = (LAYOUT_UNITS_PER_PIXEL * scaling * Math.sqrt(Math.max(input.count, 1))) / 400;
       for (let i = 0; i < input.size.length; i++) input.size[i] *= unitsPerPixel;
-      const { x, y } = await layout({
+      const lay = layout ?? (input => layOutGraphInSlices(input, { host }));
+      const { x, y } = await lay({
         count: input.count,
         from: input.from,
         to: input.to,

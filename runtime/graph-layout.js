@@ -34,7 +34,21 @@ const OVERLAP_PUSH = 100; // how much harder overlapping nodes push apart than o
  * @param {number} [input.theta=1] Barnes-Hut accuracy: a cell this many times smaller than its distance counts as one body.
  * @returns {{ x: Float32Array, y: Float32Array }} Each node's position.
  */
-export function layOutGraph({
+export function layOutGraph(input) {
+  const layout = createGraphLayout(input);
+  while (!layout.step(Infinity));
+  return layout.positions();
+}
+
+/**
+ * Lays a graph out step by step, so a page can spread the work over frames (`layOutGraphInSlices`) and a worker can run it
+ * at once (`layOutGraph`): the same steps give the same picture either way.
+ *
+ * @param {Parameters<typeof layOutGraph>[0]} input As `layOutGraph`'s.
+ * @returns {{ step: (most?: number) => boolean, positions: () => { x: Float32Array, y: Float32Array } }} `step(most)` runs up to
+ *   `most` steps (one when left out) and tells whether the layout is done; `positions()` gives where the nodes stand now.
+ */
+export function createGraphLayout({
   count,
   from,
   to,
@@ -82,8 +96,9 @@ export function layOutGraph({
   massMean = n ? massMean / n : 1;
   const slowDown = 1 + Math.log(Math.max(n, 1));
   const tree = createQuadtree(n);
+  let step = 0;
 
-  for (let step = 0; step < iterations; step++) {
+  function one() {
     const keepApart = step >= iterations - spread;
     for (let i = 0; i < n; i++) {
       oldDx[i] = dx[i];
@@ -140,8 +155,36 @@ export function layOutGraph({
       x[i] += dx[i] * (speed / slowDown);
       y[i] += dy[i] * (speed / slowDown);
     }
+    step++;
   }
-  return { x: Float32Array.from(x), y: Float32Array.from(y) };
+
+  return {
+    step(most = 1) {
+      for (let k = 0; k < most && step < iterations; k++) one();
+      return step >= iterations;
+    },
+    positions: () => ({ x: Float32Array.from(x), y: Float32Array.from(y) }),
+  };
+}
+
+/**
+ * Lays a graph out on the page's own thread a slice at a time: steps run until `budget` milliseconds have gone, then a frame is
+ * given back, so the page stays smooth while the picture forms.
+ *
+ * @param {Parameters<typeof layOutGraph>[0]} input As `layOutGraph`'s.
+ * @param {{ budget?: number, host?: { requestAnimationFrame: Function, performance: { now: () => number } } }} [options]
+ *   `budget`: milliseconds of steps a frame (8 leaves half a 60 Hz frame for drawing); `host`: the window.
+ * @returns {Promise<{ x: Float32Array, y: Float32Array }>}
+ */
+export async function layOutGraphInSlices(input, { budget = 8, host = globalThis } = {}) {
+  const layout = createGraphLayout(input);
+  for (;;) {
+    const start = host.performance.now();
+    let done = false;
+    while (!done && host.performance.now() - start < budget) done = layout.step();
+    if (done) return layout.positions();
+    await new Promise(resolve => host.requestAnimationFrame(resolve));
+  }
 }
 
 // A quadtree of the nodes' positions, rebuilt each step into the same arrays: each cell holds its total mass and centre of

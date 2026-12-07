@@ -140,6 +140,7 @@ function lazyEngineGroup(id) {
     return 'optional-lazy-wildlife';
   }
   if (name === 'perf-probe.js' || name === 'part-costs.js') return 'optional-lazy-diagnostics';
+  if (name.startsWith('knowledge-graph') || name === 'graph-layout.js') return 'optional-lazy-graph';
   return 'optional-lazy-scenes';
 }
 
