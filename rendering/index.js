@@ -28,6 +28,15 @@ export { landMaterialVariant, patchLandMaterial, withoutPointLightShadows } from
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
 export { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, streamIntoStill } from './still-water.js';
 export { createSimpleWater } from './water-simple.js';
+export {
+  WATER_BODY_DEFAULTS,
+  sampleLake,
+  sampleRectangle,
+  sampleRiver,
+  sampleSea,
+  waterSheetsOf,
+  wetGridCells,
+} from './planar-water-bodies.js';
 export { createCrystalMaterial } from './rock-materials.js';
 export { ICE_SHADER_PARTS, createIceMaterial, createIceSheetTexture } from './ice-material.js';
 export { createStrataCliffs } from './strata-cliffs.js';
@@ -160,6 +169,7 @@ export { GROUND_CRACK_DEFAULTS, createGroundCrackMaterial, createGroundCracks, g
 export { createStormSilhouetteMaterial } from './storm-silhouette.js';
 export { CALM_DOME_DEFAULTS, createCalmDome } from './calm-dome.js';
 export { HANGING_CHAIN_DEFAULTS, createHangingChain, defaultChainMaterial, defaultLinkGeometry } from './hanging-chain.js';
+export { TIED_ROPE_DEFAULTS, createTiedRope } from './tied-rope.js';
 export { FALLEN_BEAST_DEFAULTS, placeFallenBeasts } from './camp-layout.js';
 export { createPracticalFlame, createSceneLights } from './scene-lights.js';
 export { createPerfBox } from './perf-box.js';
