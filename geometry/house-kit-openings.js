@@ -173,7 +173,8 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
     const { R: rand } = house,
       ac = C(pickR(rand, AWN), 0.1, rand),
       wc = C(0xd8cfb8, 0.06, rand);
-    kitWindow(kit, put, u, 0.85, sw, 1.55, { frame: house.frame, lit: WARM[(rand() * 3) | 0], sill: house.trim });
+    const warm = WARM[(rand() * 3) | 0]; // drawn even in a house where no light burns (litP 0), so every other house stays as it was
+    kitWindow(kit, put, u, 0.85, sw, 1.55, { frame: house.frame, lit: house.litP === 0 ? null : warm, sill: house.trim });
     for (const q of [-0.25, 0.25]) put(kit.wood, U.boxF, house.frame, u + q * sw, 0.85, 0.05, 0.045, 1.55, 0.07);
     const aw = sw + 0.5,
       ns = 6;
