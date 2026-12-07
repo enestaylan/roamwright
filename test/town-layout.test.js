@@ -316,3 +316,19 @@ test('a courtyard district draws the same numbers whether or not a pitched distr
   }).shapeHouse(lot, mulberry32(77));
   assert.deepEqual(beside, plain);
 });
+
+test('a town told to keep fewer lots leaves the rest open, back lots first, with its random stream unchanged', () => {
+  const all = townLots(layTown(SAMPLE_PLAN, mulberry32(1337)), mulberry32(1337));
+  const builtAll = all.filter(lot => !lot.open);
+  const keep = Math.round(builtAll.length * 0.8);
+  const kept = townLots(layTown(SAMPLE_PLAN, mulberry32(1337)), mulberry32(1337), { keep });
+  assert.equal(kept.length, all.length, 'the same lots are laid');
+  assert.deepEqual(
+    kept.map(lot => [lot.u, lot.v, lot.w, lot.d]),
+    all.map(lot => [lot.u, lot.v, lot.w, lot.d]),
+    'in the same places, so the stream ran as before',
+  );
+  assert.equal(kept.filter(lot => !lot.open).length, keep, 'exactly as many built as asked');
+  const opened = kept.filter((lot, i) => lot.open && !all[i].open);
+  assert.ok(opened.filter(lot => lot.street).length < opened.length / 2, 'back lots are opened before street frontages');
+});
