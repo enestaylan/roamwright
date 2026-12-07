@@ -15,6 +15,18 @@ const WANDER = 5, // metres a corner of the grid may stand off its true place, s
   GRAZING = 0.6; // the share of a herd with its head down at the grass
 
 /**
+ * How far a place in a town's frame lies outside its walls: its paddocks lie between their `from` and `to` of it.
+ *
+ * @param {object} plan - The town's plan: its `half` width and `depth`, or its `outline`.
+ * @param {number} u - Metres along the town's front.
+ * @param {number} v - Metres inland of it.
+ * @returns {number} Metres beyond the walls; 0 within them.
+ */
+export function beyondWalls(plan, u, v) {
+  return plan.outline ? outsideOutline(plan, u, v) : Math.max(Math.abs(u) - plan.half, -v, v - plan.depth, 0);
+}
+
+/**
  * Plans the paddocks of one town.
  *
  * @param {object} spec - The paddocks as the land's data gives them.
@@ -42,7 +54,7 @@ export function planPaddocks(spec, frame, { clear, dry, ploughed, ground, hash, 
     i1 = Math.ceil((p.half + spec.to) / W),
     j0 = Math.floor(-spec.to / D),
     j1 = Math.ceil((p.depth + spec.to) / D),
-    beyond = (u, v) => (p.outline ? outsideOutline(p, u, v) : Math.max(Math.abs(u) - p.half, -v, v - p.depth, 0)),
+    beyond = (u, v) => beyondWalls(p, u, v),
     corner = (i, j) => frame.world(i * W + WANDER * (2 * hash(i, j, 71) - 1), j * D + WANDER * (2 * hash(i, j, 73) - 1)),
     // a field: its middle clear ground, between `from` and its ragged reach beyond the walls, its corners dry and outside them
     // (a track or a road may cross it, or the grounds outside the gates come into it: its walls are left open there)

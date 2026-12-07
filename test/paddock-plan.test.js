@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mulberry32 } from '../math/random.js';
-import { planPaddocks } from '../geometry/paddock-plan.js';
-import { indexRoads } from '../geometry/road-index.js';
+import { beyondWalls, planPaddocks } from '../geometry/paddock-plan.js';
+import { indexRoads, nearestOnRoads, roadDistances } from '../geometry/road-index.js';
 
 const hash = (i, j, salt) => {
   const s = Math.sin(i * 127.1 + j * 311.7 + salt * 74.7) * 43758.5453;
@@ -22,6 +22,60 @@ test('a road index finds the roads within reach of their edges, and nothing beyo
   assert.equal(near(100, 7, 5), true, '3 m of half-width and 4 m of reach');
   assert.equal(near(100, 9, 5), false);
   assert.equal(near(260, 0, 5), false, "past the road's end");
+});
+
+test('road distances measure to the nearest middle line, across cells, and are Infinity past their reach', () => {
+  const distance = roadDistances([
+    {
+      w: 6,
+      pts: [
+        [0, 0],
+        [200, 0],
+      ],
+    },
+    {
+      w: 4,
+      pts: [
+        [100, -150],
+        [100, 150],
+      ],
+    },
+  ]);
+  assert.equal(distance(50, 7), 7);
+  assert.equal(distance(103, 60), 3, 'the nearer of two roads');
+  assert.equal(distance(205, 0), 5, "past the road's end, to its end");
+  assert.equal(distance(60, 63.5), 40, 'from a cell next to the roads');
+  assert.equal(distance(-300, 300), Infinity);
+});
+
+test('the nearest point on any road is found however far, with its road and the way it runs', () => {
+  const east = {
+      w: 6,
+      pts: [
+        [0, 0],
+        [200, 0],
+      ],
+    },
+    north = {
+      w: 4,
+      pts: [
+        [100, -150],
+        [100, 150],
+      ],
+    },
+    near = nearestOnRoads([east, north], 40, 50);
+  assert.deepEqual([near.x, near.z, near.distance, near.road, near.along], [40, 0, 50, east, [1, 0]]);
+  const far = nearestOnRoads([east, north], 160, 120);
+  assert.deepEqual([far.x, far.z, far.distance, far.road, far.along], [100, 120, 60, north, [0, 1]]);
+  assert.equal(nearestOnRoads([], 0, 0), null);
+});
+
+test('a place is measured out past the walls of a town, and is 0 within them', () => {
+  const plan = { half: 100, depth: 200 };
+  assert.equal(beyondWalls(plan, 0, 100), 0);
+  assert.equal(beyondWalls(plan, 130, 100), 30, 'beside it');
+  assert.equal(beyondWalls(plan, 0, -40), 40, 'before its front');
+  assert.equal(beyondWalls(plan, -150, 260), 60, 'off a back corner, the further of the two');
 });
 
 test('paddocks are walled outside the town, off the roads, and grazed only where not ploughed', () => {
