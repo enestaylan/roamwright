@@ -14,12 +14,24 @@ import { facePut } from './house-kit-frame.js';
  * @returns {{kitBody: Function}} `kitBody(kit, house, w, d, h, o)`: the storeys, openings, timber and balcony of a rectangular
  * building w by d and h high (metres); o: `n` storeys, `plain`, `timber`, `party` (how high neighbours cover its back, +x and
  * -x sides), `found` (metres of foundation under its front), `arch`, `center`, `shop`, `noBal`, `lite`, `doorCol`, `door`,
- * `sideSkip`. Returns { n, sh, jet, timber, hd, hw }: storeys, storey height, jetty, whether framed, and its top half-sizes.
+ * `sideSkip`, `bay` (a loading bay: a cart door in the front, a loft door with a hoist beam in the top storey above it).
+ * Returns { n, sh, jet, timber, hd, hw }: storeys, storey height, jetty, whether framed, and its top half-sizes.
  */
 export function createHouseKitBody({ U, palette, openings }) {
   const WARM = palette.windowLight,
     { kitDoor, kitShop, kitWindow } = openings;
   const NO_PARTY = [0, 0, 0]; // a house's party walls: how high its neighbours cover its back, its +x side and its -x side
+  // A loading bay's loft door under the eaves: an opening behind two shutter leaves standing open, a sill, and a hoist beam
+  // over it with its pulley. u, y0: its centre along the face and the floor of its storey; lw, lh: its opening (metres).
+  function kitLoft(kit, house, put, u, y0, lw, lh) {
+    const tim = house.tim;
+    put(kit.glass, U.quad, dim(tim, 0.35), u, y0 + 0.2, 0.035, lw, lh, 1);
+    for (const sg of [-1, 1])
+      put(kit.wood, U.boxF, dim(tim, sg < 0 ? 0.92 : 1.04), u + sg * (lw / 2 + lw * 0.24), y0 + 0.24, 0.09, lw * 0.48, lh - 0.1, 0.1);
+    put(kit.stone, U.boxF, house.trim, u, y0 + 0.08, 0.16, lw + 0.3, 0.16, 0.34);
+    put(kit.wood, U.box, tim, u, y0 + lh + 0.32, 0.6, 0.24, 0.28, 1.5);
+    put(kit.wood, U.cyl6, tim, u, y0 + lh + 0.16, 1.2, 0.24, 0.12, 0.24, 0, 0, Math.PI / 2);
+  }
   // Storeys, openings, timber and balcony of a rectangular building; returns its storey count and top half-sizes.
   function kitBody(kit, house, w, d, h, o = {}) {
     const { R: rand, st, col } = house,
@@ -141,7 +153,12 @@ export function createHouseKitBody({ U, palette, openings }) {
           for (let k = 0; k < nc; k++) {
             const u = (k + 0.5 - nc / 2) * pitch;
             if (i === 0 && f === 0 && k === kd) {
-              kitDoor(kit, house, put, u, o.door);
+              kitDoor(kit, house, put, u, o.bay ? { w: Math.min(3.2, pitch * 2 - 1.3), h: Math.min(3, sh - 0.4) } : o.door);
+              continue;
+            }
+            if (o.bay && f === 0 && Math.abs(k - kd) === 1 && i === 0) continue; // the cart door's breadth
+            if (o.bay && f === 0 && k === kd && i === n - 1) {
+              kitLoft(kit, house, put, u, y0, Math.min(1.8, pitch - 0.5), Math.min(1.9, sh - 0.6));
               continue;
             }
             if (i === 0 && f === 0 && shop && nc > 1 && k === (kd === nc - 1 ? kd - 1 : kd + 1)) {

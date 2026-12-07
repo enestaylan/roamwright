@@ -263,8 +263,24 @@ export function createHarbourKit(options = {}) {
     return goods;
   }
 
+  // A gabled warehouse of a pitched district (a run naming `roofs`): its gable end to the quay, roofed from the run's palette,
+  // a cart door in that end and a loft door with a hoist beam under the gable.
+  const gabledStore = (run, w, rng) => ({
+    pitched: true,
+    form: 'gable',
+    rise: Math.min(5.2, w * 0.28),
+    rc: color(run.roofs[(rng() * run.roofs.length) | 0], 0.06, rng),
+    chim: false,
+    awning: 0,
+    shop: false,
+    center: true,
+    loadingBay: true,
+  });
+
   // Two- and three-storey waterfront stores along the back of a quay, with ground-floor shops under awnings, passages
-  // through to the street behind, and landed cargo stacked before their doors.
+  // through to the street behind, and landed cargo stacked before their doors. A run (`plan.town.stores`) is
+  // `{ u0, u1, v, d, district, house?, roofs? }`: `house`, one house the run's length with those fields; `roofs` (sRGB hex),
+  // gabled warehouses of a pitched district in place of flat-roofed lofts.
   function harbourStores(K, rng, plan) {
     plan.storeGoods = [];
     for (const run of plan.town.stores ?? []) {
@@ -272,7 +288,7 @@ export function createHarbourKit(options = {}) {
       while (u < run.u1 - 10) {
         const w = run.house ? run.u1 - run.u0 : Math.min(run.u1 - u, 14 + rng() * 9);
         placeHouse(K, rng, u + w / 2, run.v + run.d / 2, {
-          frontage: run.house ? undefined : 'loft',
+          frontage: run.house || run.roofs ? undefined : 'loft',
           district: run.district,
           w,
           d: run.d,
@@ -280,6 +296,7 @@ export function createHarbourKit(options = {}) {
           shop: true,
           awning: 0.9,
           stair: rng() < 0.3 ? 2 : -1,
+          ...(run.roofs && gabledStore(run, w, rng)),
           ...run.house,
         });
         for (let k = 0; k < 2; k++)

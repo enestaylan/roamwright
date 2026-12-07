@@ -150,6 +150,7 @@ export function createHouseKit({
       lite: s.lite,
       doorCol: s.doorCol,
       timber: s.timber,
+      bay: s.loadingBay,
     };
     (s.ruin < 1 ? forms.ruin : formOf(s.form))(kit, house, s, bodyOpts);
     if (s.extra) (extras[s.extra] ?? s.extra)(kit, house, s);
