@@ -57,6 +57,70 @@ export function drystoneStone(noise, seed = 362) {
   return stone;
 }
 
+// The far form's section, across the wall from one side over the cope to the other ([across, up], a unit wall standing on y = 0),
+// and the normals it is lit by there. A heap of rounded stones faces the sky more than its battered sides do, so the normals lean
+// up further than the faces: once the form is stretched to a wall (about 1.3 m tall and 0.6 m deep), its sides are lit about
+// half way between upright and the sky, and its side away from the sun keeps the sky's light and some of the sun's as the stones
+// do, not the shade of a sheer face.
+const FAR_SECTION = [
+  [-0.5, 0],
+  [-0.34, 0.84],
+  [0, 1],
+  [0.34, 0.84],
+  [0.5, 0],
+];
+const FAR_LIGHT = [
+  [-0.37, 0.93],
+  [-0.17, 0.985],
+  [0, 1],
+  [0.17, 0.985],
+  [0.37, 0.93],
+];
+let farShape = null;
+
+/**
+ * The form a drystone wall is drawn as from afar: a unit length (along x, -0.5 to 0.5) of its section, battered sides rising
+ * to a rounded cope, closed at both ends, without a foot; lit as its stones are, not as a box's sheer faces (made on first use).
+ * Laid by `createWallCells` stretched to each wall's far box.
+ *
+ * @returns {import('three').BufferGeometry} With `position` and `normal`.
+ */
+export function drystoneFarShape() {
+  if (farShape) return farShape;
+  const positions = [],
+    normals = [],
+    lit = FAR_LIGHT.map(([z, y]) => {
+      const unit = Math.hypot(z, y);
+      return [0, y / unit, z / unit];
+    });
+  // A triangle, wound to face the way its normals do.
+  const face = (points, light) => {
+    const [a, b, c] = points,
+      ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+      ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]],
+      cross = [ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0]],
+      mean = [0, 1, 2].map(k => light[0][k] + light[1][k] + light[2][k]),
+      order = cross[0] * mean[0] + cross[1] * mean[1] + cross[2] * mean[2] < 0 ? [0, 2, 1] : [0, 1, 2];
+    for (const i of order) {
+      positions.push(...points[i]);
+      normals.push(...light[i]);
+    }
+  };
+  const at = (x, i) => [x, FAR_SECTION[i][1], FAR_SECTION[i][0]];
+  for (let i = 0; i + 1 < FAR_SECTION.length; i++) {
+    face([at(-0.5, i), at(0.5, i), at(0.5, i + 1)], [lit[i], lit[i], lit[i + 1]]);
+    face([at(-0.5, i), at(0.5, i + 1), at(-0.5, i + 1)], [lit[i], lit[i + 1], lit[i + 1]]);
+  }
+  for (const x of [-0.5, 0.5]) {
+    const end = [x, 0, 0];
+    for (let i = 1; i + 1 < FAR_SECTION.length; i++) face([at(x, 0), at(x, i), at(x, i + 1)], [end, end, end]);
+  }
+  farShape = new THREE.BufferGeometry();
+  farShape.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  farShape.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  return farShape;
+}
+
 /**
  * Plan a length of drystone wall from `a` to `b` of a given height: a box it is drawn as from afar, and the wall itself as
  * thousands of the one stone, each turned, stretched and tinted, course by course, each course breaking the joints of the one

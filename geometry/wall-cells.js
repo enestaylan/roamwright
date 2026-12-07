@@ -1,9 +1,10 @@
 import { GB } from './builder.js';
-import { planDrystoneWall } from './drystone-wall.js';
+import { drystoneFarShape, planDrystoneWall } from './drystone-wall.js';
+import { TRS } from './primitives.js';
 
 /**
  * Lengths of drystone wall gathered into square cells of the land, each cell holding the stones of its walls (a matrix and a
- * linear colour to a stone), the boxes they are drawn as from afar, and a second builder for anything flat laid with them (a
+ * linear colour to a stone), the forms they are drawn as from afar (`drystoneFarShape`, lit as their stones are), and a second builder for anything flat laid with them (a
  * drain's strips): what `meshFarmCells` puts in the world. A farm's survey lays its boundaries through it
  * (`planFieldBoundaries`), and a land without one can lay its own walls the same way.
  *
@@ -31,7 +32,7 @@ export function createWallCells({ ground, random, cell = 140, palette, shape, co
     const planned = planDrystoneWall(a, b, height, random, options),
       far = planned.far,
       into = batch(far.x, far.z);
-    into.far.box(far.x, far.y, far.z, far.length, far.height, far.depth, far.colour, far.yaw, 0, far.pitch);
+    into.far.add(drystoneFarShape(), far.colour, TRS(far.x, far.y, far.z, far.length, far.height, far.depth, far.yaw, 0, far.pitch));
     into.stones.push(...planned.stones);
     into.tints.push(...planned.tints);
     collide(planned.foot);

@@ -144,7 +144,7 @@ export { LAND_TRAILS, LAND_TRAIL_MARKS, boundsOverlap, createLandTrails, rasteri
 export { createIrrigatedFields, IRRIGATED_FIELDS } from './irrigated-fields.js';
 export { createWorkedField } from './worked-field.js';
 export { DEFAULT_CROP_STANDS, FARM_CROPS, createCropPlacer } from './farm-crops.js';
-export { DRYSTONE_WALL, FIELD_STONE, drystoneStone, planDrystoneWall } from './drystone-wall.js';
+export { DRYSTONE_WALL, FIELD_STONE, drystoneFarShape, drystoneStone, planDrystoneWall } from './drystone-wall.js';
 export { DEFAULT_FENCE_STYLE, addFenceRing, buildFenceRing } from './timber-fence.js';
 export { TREE_GROVE, planScatterInstances, planTreeGrove } from './scatter-instances.js';
 export { FARM_BOUNDARIES, planFieldBoundaries } from './farm-boundaries.js';
