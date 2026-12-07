@@ -51,7 +51,9 @@ export function buildLandFeatures({ worldGroup, camera, land, waters, groundExac
   const [river] = waters.channels;
   const riverPts = river.line.filter(([, z]) => z <= shoreZ + 10);
   const bed = Float32Array.from(riverPts, ([x, z]) => groundExact(x, z) - 0.4);
-  const level = Float32Array.from(riverPts, (_, i) => Math.max(river.level(i / Math.max(1, river.n - 1)), sea + 0.06));
+  const level = Float32Array.from(riverPts, (_, i) =>
+    Math.max(river.level(Math.min(1, i / Math.max(1, river.mouthT * (river.n - 1)))), sea + 0.06),
+  );
   const plans = planStreamBanks({
     rivers: [{ fine: riverPts, bed, level, w: river.width }],
     waterLevel: sea,

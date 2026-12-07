@@ -117,4 +117,6 @@ test("the water's depth is kept as bytes and read back to a tenth of a metre", (
     Math.abs(readWaterDepth(depth, 2) - (WATER_DEPTH.span - WATER_DEPTH.below)) < 1e-9,
     'deep water reads as the deepest the code holds',
   );
+  writeWaterDepth(depth, 0, 0.6, -2, 0, 0.25);
+  assert.deepEqual([...depth.slice(2, 4)], [53, 191], "a river a quarter its own: a quarter sheltered, three quarters the sea's");
 });

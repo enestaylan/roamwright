@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createFarCoasts, landEdgeArrays, landEdgeGrid, landEdgeRings, LAND_EDGE_SHAPE } from '../geometry/land-edge.js';
+import { createFarCoasts, landEdgeArrays, landEdgeGrid, landEdgeHeightAt, landEdgeRings, LAND_EDGE_SHAPE } from '../geometry/land-edge.js';
 
 // A square land 1200 m across at the origin: land 10 m up west of X = 100, falling to a sea floor 6 m down east of it.
 const sheet = { x0: -600, z0: -600, size: 1200, spacing: 12 },
@@ -142,4 +142,20 @@ test('rings carry a level border out to the haze, its colours going over to thei
     z: -200,
   });
   assert.deepEqual([...moved.position.slice(0, 3)], [2500, 0, -700]);
+});
+
+test("the grid's height at a place lies on its drawn triangles, and is NaN off the grid and within the land", () => {
+  const { axis, n, height, x0, z0, first } = grid,
+    point = (i, j) => height[j * (n + 1) + i];
+  assert.equal(landEdgeHeightAt(grid, x0 + axis[3], z0 + axis[7]), point(3, 7), 'on a point, its own height');
+  // half way along a cell's diagonal both triangles give the mean of its east and south corners
+  const middle = landEdgeHeightAt(grid, x0 + (axis[3] + axis[4]) / 2, z0 + (axis[7] + axis[8]) / 2);
+  assert.ok(Math.abs(middle - (point(4, 7) + point(3, 8)) / 2) < 1e-4);
+  // a quarter in from the north-west corner lies on the first triangle, a quarter in from the south-east on the second
+  const quarter = (u, v) => landEdgeHeightAt(grid, x0 + axis[3] + (axis[4] - axis[3]) * u, z0 + axis[7] + (axis[8] - axis[7]) * v);
+  assert.ok(Math.abs(quarter(0.25, 0.25) - (point(3, 7) + (point(4, 7) - point(3, 7)) * 0.25 + (point(3, 8) - point(3, 7)) * 0.25)) < 1e-4);
+  assert.ok(Math.abs(quarter(0.75, 0.75) - (point(4, 8) + (point(3, 8) - point(4, 8)) * 0.25 + (point(4, 7) - point(4, 8)) * 0.25)) < 1e-4);
+  assert.ok(Number.isNaN(landEdgeHeightAt(grid, 0, 0)), 'within the land its own mesh lies');
+  assert.ok(Number.isNaN(landEdgeHeightAt(grid, x0 + axis[0] - 1, z0)), 'off the grid');
+  assert.equal(landEdgeHeightAt(grid, -1500, z0 + axis[first]), Math.fround(10 - LAND_EDGE_SHAPE.under), 'land past the border');
 });

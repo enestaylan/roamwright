@@ -56,6 +56,48 @@ describe('createIrrigatedFields', () => {
   });
 });
 
+describe("a land's own fields (fieldsAt's grid)", () => {
+  const { vnoise } = createNoise(13);
+  const irrigated = createIrrigatedFields({ noise: vnoise, hash: createHash(13) });
+  const far = [{ x: 0, z: 0, yaw: 0, plan: { half: 120, depth: 180 }, u: x => x, v: (_, z) => -z }];
+
+  it('lays parcels on the rivers grid where no city or river reaches, only when the land asks', () => {
+    assert.equal(irrigated.fieldsAt(9000, 9000, far, Infinity).best, 0, 'no fields far from cities and rivers without a grid');
+    const f = irrigated.fieldsAt(9000, 9000, far, Infinity, true);
+    assert.equal(f.best, 1);
+    const river = irrigated.fieldsAt(9000, 9000, far, 0);
+    assert.deepEqual(f.axes, river.axes, "the land's fields run on the rivers' grid");
+    assert.equal(f.seed, river.seed);
+    assert.equal(irrigated.workOn(0), 0, 'the land says how far each place is worked');
+  });
+
+  it("leaves a city's reach as it was", () => {
+    const a = { ...irrigated.fieldsAt(50, -450, far, Infinity) },
+      b = { ...irrigated.fieldsAt(50, -450, far, Infinity, true) };
+    assert.equal(b.best, a.best);
+    assert.equal(b.seed, a.seed);
+  });
+
+  it('tells the shader through uFieldGrid', () => {
+    const surface = createIrrigatedFieldSurface({}),
+      readers = { windDrift: { value: new THREE.Vector2() }, sky: { value: new THREE.Color() } };
+    assert.ok(surface.pars.includes('uniform float uFieldGrid;'));
+    assert.ok(surface.fields.includes('uFieldGrid > 0.5'));
+    assert.equal(surface.uniforms([], readers).uFieldGrid.value, 0);
+    assert.equal(surface.uniforms([], { ...readers, grid: true }).uFieldGrid.value, 1);
+  });
+
+  it("dries a rain-fed land's canals and basins through uFieldRainfed", () => {
+    const surface = createIrrigatedFieldSurface({}),
+      readers = { windDrift: { value: new THREE.Vector2() }, sky: { value: new THREE.Color() } };
+    assert.ok(surface.pars.includes('uniform float uFieldRainfed;'));
+    assert.ok(surface.fields.includes('gWater = fWater * fNet * fSeen * fWet;'));
+    assert.ok(surface.paint.includes('(1.0 - uFieldRainfed)'));
+    assert.equal(surface.uniforms([], readers).uFieldRainfed.value, 0);
+    assert.equal(surface.uniforms([], { ...readers, rainfed: true }).uFieldRainfed.value, 1);
+  });
+});
+
 describe('createIrrigatedFieldSurface', () => {
   it('builds shader fragments and uniforms with defaults', () => {
     const surface = createIrrigatedFieldSurface({ prepareGrain: 'ensureGrain();' });

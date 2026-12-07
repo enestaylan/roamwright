@@ -69,8 +69,9 @@ const defaultTone = (use, k) => flat(DEFAULT_IRRIGATED_TONES[use] ?? DEFAULT_IRR
  *   helpers the fields need in the fragment shader's head; `fields`: the fields under a pixel, for the ground's `map_fragment`,
  *   which expects `landUv`, `slopes` (the slope map's texel), `spanX` and `spanY` (the ground the pixel spans to its right and
  *   upward, taken outside every branch), `cityAt`, the detail samples `d2` and `d3`, `fleck` and `grit`, and `gTH`; `water`: for
- *   once the normal and roughness are set, the sky in a canal's still water; `uniforms(frames, { windDrift, sky })`: the uniform
- *   values the cities' frames fill.
+ *   once the normal and roughness are set, the sky in a canal's still water; `uniforms(frames, { windDrift, sky, grid, rainfed })`: the
+ *   uniform values the cities' frames fill, `grid` whether the land lays fields of its own (fieldsAt's `grid`), `rainfed` whether
+ *   its fields go unwatered (a grass headland where a canal would run, no basin about a tree).
  */
 export function createIrrigatedFieldSurface({
   cities: CITIES = 4,
@@ -165,8 +166,8 @@ export function createIrrigatedFieldSurface({
               float fPalm = step(${f(PALM_ROOM)}, min(min(fPalmAcross, fWidth - fPalmAcross), min(fPalmIn.y, 1.0 - fPalmIn.y) * ${f(CELL[1])} - ${f(VERGE)}));
               if (fPalm > 0.5) {
                 float palmD = length(plan - palmAt);
-                basin = (1.0 - smoothstep(${f(BASIN)} - 0.25, ${f(BASIN)}, palmD)) * (1.0 - smoothstep(0.3, 1.2, groveSpan));
-                rim = groveSpan < 0.5 ? (1.0 - smoothstep(0.0, 0.3, abs(palmD - ${f(BASIN)} - 0.1))) * (1.0 - smoothstep(0.15, 0.5, groveSpan)) : 0.0;
+                basin = (1.0 - smoothstep(${f(BASIN)} - 0.25, ${f(BASIN)}, palmD)) * (1.0 - smoothstep(0.3, 1.2, groveSpan)) * (1.0 - uFieldRainfed); // rain-fed trees stand in no flooded basin
+                rim = groveSpan < 0.5 ? (1.0 - smoothstep(0.0, 0.3, abs(palmD - ${f(BASIN)} - 0.1))) * (1.0 - smoothstep(0.15, 0.5, groveSpan)) * (1.0 - uFieldRainfed) : 0.0;
               }
             }
             vec3 litter = mix(dirt * 1.5, straw * 0.62, smoothstep(0.3, 0.75, patchy * 0.6 + tone * 0.4));
@@ -201,7 +202,7 @@ export function createIrrigatedFieldSurface({
   // The declarations and helpers the fields need in the fragment shader's head: the cities' frames, a coordinate hash and value
   // noise in whole numbers as the page has them, and the share of a pixel a thin band covers.
   const FIELD_PARS = `/* glsl */
-      uniform vec4 uFieldCity[${CITIES}]; uniform vec2 uFieldPlan[${CITIES}]; uniform vec2 uWindDrift; uniform vec3 uSky;
+      uniform vec4 uFieldCity[${CITIES}]; uniform vec2 uFieldPlan[${CITIES}]; uniform vec2 uWindDrift; uniform vec3 uSky; uniform float uFieldGrid; uniform float uFieldRainfed;
       float gWater = 0.0;                                         // how far the pixel is a canal's water
       float fieldHash(int ix, int iz, int seed) {                 // a coordinate hash, to the bit, as the page's
         uint h = uint(ix) * 374761393u + uint(iz) * 668265263u + uint(seed + ${WORLD_SEED}) * 1442695041u;
@@ -251,8 +252,8 @@ export function createIrrigatedFieldSurface({
         }
         float fRiverD = slopes.a * ${f(RIVER_FIELDS)};
         float fRiver = fRiverD < ${f(RIVER[1] + WANDER_REACH)} ? 1.0 - smoothstep(${f(RIVER[0])}, ${f(RIVER[1])} + fWander * 0.5, fRiverD) : 0.0;
-        if (fRiver > fBest) {                                     // or a river's, to the land's own grid
-          fBest = fRiver; fSeed = ${RIVER_SEED}; fAlong = vec2(${f(Math.cos(RIVER_YAW))}, ${f(-Math.sin(RIVER_YAW))}); fOut = vec2(${f(Math.sin(RIVER_YAW))}, ${f(Math.cos(RIVER_YAW))});
+        if (fRiver > fBest || (fBest <= 0.0 && uFieldGrid > 0.5)) { // or a river's, to the land's own grid, or the land's own fields
+          fBest = max(fRiver, fBest <= 0.0 && uFieldGrid > 0.5 ? 1.0 : 0.0); fSeed = ${RIVER_SEED}; fAlong = vec2(${f(Math.cos(RIVER_YAW))}, ${f(-Math.sin(RIVER_YAW))}); fOut = vec2(${f(Math.sin(RIVER_YAW))}, ${f(Math.cos(RIVER_YAW))});
           fAB = vec2(dot(vWP.xz, fAlong), dot(vWP.xz, fOut));
         }
         float fReach = fBest * slopes.b;
@@ -297,7 +298,8 @@ export function createIrrigatedFieldSurface({
                 vec3 fDry = ${flat(earth, 0.86)} * (0.8 + 0.3 * d2.r) * (0.84 + 0.3 * grit) * (1.0 + 0.16 * fRidge * fRidge);
                 diffuseColor.rgb = mix(diffuseColor.rgb, fDry, fBund * 0.9); gTH += fRidge * 0.7;
               }
-              // a canal: weeds along its verge, the dug bank dark where the water wets it, the water itself
+              // a canal: weeds along its verge, the dug bank dark where the water wets it, the water itself (a rain-fed land's fields have
+              // the weedy verge alone, a grass headland between the parcels, with no bank, water or dug channel)
               float fLatEnd = mix(${f(NO_CANAL)}, fEnd, fLateral);
               float fCanalD = min(fLatEnd, fFeeder), fCanalPx = fFeeder < fLatEnd ? fSpanA : fSpanB;
               if (fCanalD < max(${f(Math.max(VERGE, BANK, WATER))} + 0.5 * fCanalPx, ${f(Math.max(BANK + 0.4, WATER * 1.2))})) {
@@ -305,11 +307,12 @@ export function createIrrigatedFieldSurface({
                 float fWeeds = smoothstep(0.35, 0.75, 0.6 * smoothstep(0.74, 0.96, d2.g) + 0.4 * smoothstep(0.76, 0.96, fleck));
                 vec3 fGreen = mix(${flat(earth, 0.9)}, ${flat(weeds, 0.9)}, 0.45 + 0.5 * fWeeds) * (0.85 + 0.3 * grit);
                 diffuseColor.rgb = mix(diffuseColor.rgb, fGreen, fVerge * fNet * fSeen * 0.9);
-                diffuseColor.rgb = mix(diffuseColor.rgb, ${flat(earth, 0.5)} * (0.8 + 0.4 * d2.r) * mix(0.62, 1.0, smoothstep(${f(WATER)}, ${f(BANK)}, fCanalD)), fBank * fNet * fSeen);
-                gWater = fWater * fNet * fSeen;
+                float fWet = 1.0 - uFieldRainfed;
+                diffuseColor.rgb = mix(diffuseColor.rgb, ${flat(earth, 0.5)} * (0.8 + 0.4 * d2.r) * mix(0.62, 1.0, smoothstep(${f(WATER)}, ${f(BANK)}, fCanalD)), fBank * fNet * fSeen * fWet);
+                gWater = fWater * fNet * fSeen * fWet;
                 diffuseColor.rgb = mix(diffuseColor.rgb, ${flat(canal, 0.5)} * (0.85 + 0.3 * d3.g), gWater);
                 // in the relief the bank falls to the water, which lies level: smoothly, since a step a pixel wide shows as a dotted line
-                float fCanal = fNet * fSeen, fLevel = fCanal * (1.0 - smoothstep(${f(WATER * 0.75)}, ${f(WATER * 1.2)}, fCanalD));
+                float fCanal = fNet * fSeen * fWet, fLevel = fCanal * (1.0 - smoothstep(${f(WATER * 0.75)}, ${f(WATER * 1.2)}, fCanalD));
                 gTH = mix(gTH + fVerge * fCanal * 0.5 * fWeeds, 0.0, fLevel) - 0.8 * fCanal * (1.0 - smoothstep(${f(WATER)}, ${f(BANK + 0.4)}, fCanalD));
               }
             }
@@ -328,15 +331,24 @@ export function createIrrigatedFieldSurface({
       }`;
 
   // The uniforms the shader reads of the land laid out: its cities' frames (a slot no city fills lies far off the land), the
-  // wind that runs over the standing corn and the sky a canal mirrors.
-  function uniforms(frames, { windDrift, sky }) {
+  // wind that runs over the standing corn, the sky a canal mirrors, whether the land lays fields of its own on the rivers' grid
+  // where no city's or river's reach (`grid`, as the page's fieldsAt is told), and whether its fields are rain-fed (`rainfed`: grass
+  // headlands for canals, no flooded basins).
+  function uniforms(frames, { windDrift, sky, grid = false, rainfed = false }) {
     const city = Array.from({ length: CITIES }, () => new THREE.Vector4(NOWHERE, NOWHERE, 1, 0)),
       plan = Array.from({ length: CITIES }, () => new THREE.Vector2(0, 0));
     frames.forEach((frame, i) => {
       city[i].set(frame.x, frame.z, Math.cos(frame.yaw), Math.sin(frame.yaw));
       plan[i].set(frame.plan.half, frame.plan.depth);
     });
-    return { uFieldCity: { value: city }, uFieldPlan: { value: plan }, uWindDrift: windDrift, uSky: sky };
+    return {
+      uFieldCity: { value: city },
+      uFieldPlan: { value: plan },
+      uWindDrift: windDrift,
+      uSky: sky,
+      uFieldGrid: { value: grid ? 1 : 0 },
+      uFieldRainfed: { value: rainfed ? 1 : 0 },
+    };
   }
 
   return { pars: FIELD_PARS, fields: FIELDS, water: FIELD_WATER, paint: PAINT, uniforms };

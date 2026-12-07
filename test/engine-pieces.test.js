@@ -406,6 +406,16 @@ test('bindKeyboardOrbit and createOrbitCamera clamp clearance, switch views and 
   assert.equal(keyListeners.has('keydown'), false);
 });
 
+test('taper16 is a round shaft standing on its base, narrowing from a unit width to 0.6 of it', () => {
+  const pos = createUnitShapes().taper16.attributes.position;
+  const box = new THREE.Box3().setFromBufferAttribute(pos);
+  assert.ok(Math.abs(box.min.y) < 1e-6 && Math.abs(box.max.y - 1) < 1e-6);
+  assert.ok(Math.abs(box.max.x - 0.5) < 1e-6);
+  let top = 0;
+  for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0.999) top = Math.max(top, Math.hypot(pos.getX(i), pos.getZ(i)));
+  assert.ok(Math.abs(top - 0.3) < 1e-6);
+});
+
 test('flatNormals and GeometryBuilder.flatten bake per-triangle face normals', () => {
   const shapes = createUnitShapes();
   const gb = new GeometryBuilder();

@@ -26,6 +26,8 @@ import { nearestPathPoint, pathBox } from './path-field.js';
  * @property {string} [into] - The id of the lake it runs into; the sea when omitted.
  */
 
+/** @typedef {{ x: number, z: number }} Ford - Where a river is waded: its channel shallows within about 100 m of it. */
+
 /**
  * @typedef {object} Lake
  * @property {string} id - Its name in the land's data.
@@ -49,12 +51,21 @@ export const LAND_WATERS_SHAPE = {
   reach: 190,
   /** From a river's bank, how far the rise it runs on stays level where the land lies lower than the bank. */
   levee: 30,
-  /** A river into the sea keeps the floor of its channel this far over the sea's level, */
+  /** Metres of water over a river's bed at its ford, and at the least anywhere along it. */
+  fordDepth: 0.45,
+  /** A river into the sea keeps the floor of its channel this far over the sea's level (but never less than `fordDepth` under its
+   *  water, where its level has come down nearly to the sea's before its mouth), */
   overSea: 0.4,
   /** until within this far of its mouth (opening from the second, wholly open by the first). */
   mouth: [180, 420],
   /** A river's channel is cut on this far past its mouth into the sea. */
   pastMouth: 320,
+  /** Where a river's water, coming down to its mouth, is handed over to the sea's: from where its channel begins to open to the sea
+   *  to where the sea's water is wholly its own (`mouth`), as its level comes down to the sea's (metres over it: the sea's by the
+   *  first, the river's own by the second) and as its water grows deep (metres: the river's own by the first, the sea's by the
+   *  second). The river's ribbon runs on whole over it to its mouth and fades out past it (`rendering/still-water.js`), so the
+   *  sea's sheet comes in under the ribbon and its bed shows as the sea's shallows, with no dry ground between them. */
+  atSea: { level: [0.1, 0.6], deep: [0.05, 0.4] },
   /** A lake in a pit: metres its beach rises over the water, to where it meets the floor (in its radii), */
   pitBeach: [2.2, 1.3],
   /** and past that, metres it rises a metre out, */
@@ -73,22 +84,24 @@ export const LAND_WATERS_SHAPE = {
 
 /**
  * @typedef {object} LandWaters
- * @property {(land: { rivers: River[], lakes: Lake[], sea: number, fordOf: (river: River) => { x: number, z: number } }) => void} layOut -
- * Takes a land's rivers and lakes, the sea's level, and where each river is forded.
+ * @property {(land: { rivers: River[], lakes: Lake[], sea: number, fordOf: (river: River) => Ford | Ford[] | undefined }) => void} layOut -
+ * Takes a land's rivers and lakes, the sea's level, and where each river is forded: at one place, at several (a river two roads
+ * cross), or nowhere.
  * @property {(x: number, z: number, h: number) => number} carve - The ground at a place with the land's lakes and rivers cut
  * into it, `h` the ground without them. Writes into the site record: `wet` (how near water the place is, 0 to 1), `silt`
- * and `mud` (a pit lake's, 0 to 1) and `water` (the level of the water that lies there: the sea's unless a lake's or a river's).
+ * and `mud` (a pit lake's, 0 to 1), `water` (the level of the water that lies there: the sea's unless a lake's or a river's) and
+ * `toSea` (how far a river's water there is handed over to the sea's, 0 to 1: see `atSea`).
  * @property {{ lake: number }} found - Of the place last carved: the level of the lake it lies in, or -Infinity.
  * @property {(x: number, z: number, reach: number) => number} bankDistance - Metres from a place to the nearest river's bank within `reach` of its middle; Infinity beyond.
  * @property {(x: number, z: number) => number} watersideAt - How near water a place is, 0 to 1: the banks of the rivers and the shores of the lakes (not of a bare one).
- * @property {object[]} channels - The rivers laid out, each with its smoothed `line`, its `level(t)` along it (0 source, 1 mouth), and its `mouth`.
+ * @property {object[]} channels - The rivers laid out, each with its smoothed `line`, its `level(t)` along it (0 source, 1 mouth), its `mouth`, and `mouthT`, how far along its `line` (which runs on past the mouth into a sea) the mouth lies.
  */
 
 /**
  * Make a land's waters.
  * @param {object} options
  * @param {(x: number, z: number, channel: number) => number} options.vnoise - Seeded value noise, 0 to 1.
- * @param {{ wet: number, silt: number, mud: number, water: number }} options.site - The record of the place the land is working out, which the waters write into.
+ * @param {{ wet: number, silt: number, mud: number, water: number, toSea: number }} options.site - The record of the place the land is working out, which the waters write into.
  * @param {(lake: Lake, x: number, z: number, h: number) => number} [options.mudAt] - How far a place by a lake with `reeds` is their mud, 0 to 1.
  * @param {Partial<typeof LAND_WATERS_SHAPE>} [options.shape] - Changes to {@link LAND_WATERS_SHAPE}.
  * @returns {LandWaters}
@@ -97,9 +110,11 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
   const {
     reach: REACH,
     levee: LEVEE,
+    fordDepth: FORD_DEPTH,
     overSea: OVER_SEA,
     mouth: MOUTH,
     pastMouth: PAST_MOUTH,
+    atSea: AT_SEA,
     pitBeach: PIT_BEACH,
     pitWall: PIT_WALL,
     pitCliff: PIT_CLIFF,
@@ -118,7 +133,8 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
   // A river as the ground reads it: the channel is cut along a smoothed line.
   function channel(r) {
     const line = spacedCurve(r.pts, 40),
-      mouth = line[line.length - 1];
+      mouth = line[line.length - 1],
+      upstream = line.length; // the points of the river itself, before its cut past the mouth
     // a river into the sea is cut on past its mouth, down into the sea's floor, so no beach stands across it
     if (!r.into) {
       const [ax, az] = line[line.length - 2],
@@ -127,12 +143,23 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     }
     const n = line.length,
       level = t => lerp(r.level[0], r.level[1], 1 - (1 - t) ** 2), // steep where it leaves the hills, slack across the plain
-      ford = fordOf(r);
-    return { ...r, line, n, box: pathBox(line), level, fordX: ford.x, fordZ: ford.z, mouth };
+      fords = [fordOf(r) ?? []].flat();
+    // where along the line (0 source, 1 the end of the cut) the mouth lies
+    const mouthT = (upstream - 1) / (n - 1);
+    return { ...r, line, n, box: pathBox(line), level, fords, mouth, mouthT };
   }
-  // How far a river into the sea has opened to it at (x, z): 0 upstream, 1 within MOUTH[0] metres of its mouth and past it.
-  function openToSea(c, x, z) {
-    return c.into ? 0 : sstep(MOUTH[1], MOUTH[0], Math.hypot(x - c.mouth[0], z - c.mouth[1]));
+  // How far a river is forded at (x, z): 1 within 30 m of one of its fords, falling to 0 at 120 m.
+  function fordedAt(c, x, z) {
+    let most = 0;
+    for (let i = 0; i < c.fords.length; i++) most = Math.max(most, sstep(120, 30, Math.hypot(x - c.fords[i].x, z - c.fords[i].z)));
+    return most;
+  }
+  // How far a river into the sea has opened to it at (x, z), whose nearest point of the line is `t` along it: 0 upstream, 1
+  // within MOUTH[0] metres of its mouth and anywhere along the cut past it (else the far end of the cut, more than MOUTH[1]
+  // from the mouth, would raise its banks out of the sea's floor as a bar).
+  function openToSea(c, x, z, t) {
+    if (c.into) return 0;
+    return t > c.mouthT ? 1 : sstep(MOUTH[1], MOUTH[0], Math.hypot(x - c.mouth[0], z - c.mouth[1]));
   }
 
   function layOut(land) {
@@ -146,6 +173,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     let lakeLevel = -Infinity; // the level of the lake the place lies in, if it lies in one
     site.wet = site.silt = site.mud = 0;
     site.water = SEA;
+    site.toSea = 0;
     for (let i = 0; i < lakes.length; i++) {
       // a lake lies in a shallow basin
       const K = lakes[i],
@@ -187,11 +215,17 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     }
     for (const c of channels) {
       if (!nearestPathPoint(c, x, z, REACH, near)) continue;
-      const L = c.level(near.t),
-        hw = c.width * 0.5 * (0.35 + 0.65 * sstep(0, 0.4, near.t)),
-        ford = sstep(120, 30, Math.hypot(x - c.fordX, z - c.fordZ)),
-        open = openToSea(c, x, z),
-        bed = Math.max(L - lerp(c.depth, 0.45, ford), c.into ? -Infinity : c.level(1) + OVER_SEA - (OVER_SEA + c.depth) * open),
+      // its level and width are the river's own, from its source (0) to its mouth (1), as its water's ribbon reads them; along the cut
+      // past its mouth its level is the mouth's
+      const along = Math.min(1, near.t / c.mouthT),
+        L = c.level(along),
+        hw = c.width * 0.5 * (0.35 + 0.65 * sstep(0, 0.4, along)),
+        ford = fordedAt(c, x, z),
+        open = openToSea(c, x, z, near.t),
+        bed = Math.max(
+          L - lerp(c.depth, FORD_DEPTH, ford),
+          c.into ? -Infinity : Math.min(L - FORD_DEPTH, c.level(1) + OVER_SEA - (OVER_SEA + c.depth) * open),
+        ),
         bank = L + 0.9;
       // where the land lies lower than a river's bank (below the hills it comes out of), the river runs on a rise of its own
       // silt, which falls away to the land on either side
@@ -205,7 +239,12 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       }
       h = carved;
       site.wet = Math.max(site.wet, sstep(hw + 120, hw + 12, near.d));
-      if (near.d < hw + 10) site.water = L;
+      if (near.d < hw + 10) {
+        site.water = L;
+        // a river into the sea, come down nearly to its level, is handed over to the sea's water
+        site.toSea =
+          Math.min(1, open * 2) * sstep(SEA + AT_SEA.level[1], SEA + AT_SEA.level[0], L) * sstep(AT_SEA.deep[0], AT_SEA.deep[1], L - h);
+      }
     }
     found.lake = lakeLevel;
     return h;

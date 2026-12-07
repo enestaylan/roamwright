@@ -25,7 +25,7 @@ export { createDitchedGround } from './land-ditches.js';
 export { createMoundFaces } from './land-mound-faces.js';
 export { createTownGround } from './land-town-ground.js';
 export { createDryBasin } from './land-dry-basin.js';
-export { landEdgeGrid } from './land-edge.js';
+export { landEdgeGrid, landEdgeHeightAt } from './land-edge.js';
 export { rockSheet, sampleRockSheet } from './creased-sheet.js';
 export { OUTCROP_DUST, OUTCROP_SANDSTONE, buildOutcrop, buildTalusApron, outcropReach } from './rock-sheets.js';
 export {
@@ -144,10 +144,13 @@ export { LAND_TRAILS, LAND_TRAIL_MARKS, boundsOverlap, createLandTrails, rasteri
 export { createIrrigatedFields, IRRIGATED_FIELDS } from './irrigated-fields.js';
 export { createWorkedField } from './worked-field.js';
 export { DEFAULT_CROP_STANDS, FARM_CROPS, createCropPlacer } from './farm-crops.js';
-export { DRYSTONE_WALL, FIELD_STONE, drystoneStone, planDrystoneWall } from './drystone-wall.js';
+export { DRYSTONE_WALL, FIELD_STONE, drystoneFarShape, drystoneStone, planDrystoneWall } from './drystone-wall.js';
 export { DEFAULT_FENCE_STYLE, addFenceRing, buildFenceRing } from './timber-fence.js';
 export { TREE_GROVE, planScatterInstances, planTreeGrove } from './scatter-instances.js';
 export { FARM_BOUNDARIES, planFieldBoundaries } from './farm-boundaries.js';
+export { planPaddocks } from './paddock-plan.js';
+export { planFarmyard } from './farmyard-plan.js';
+export { indexRoads } from './road-index.js';
 export { DEFAULT_FARM_HERDS, FARM_LIFE, herdPlaces, parcelPlaces, planFarmLife, ploughSite } from './farm-life.js';
 export { STOOK, createStook } from './prop-stook.js';
 export { buildCornerCobweb } from './corner-cobweb.js';
@@ -159,8 +162,21 @@ export { FARM_BARN_DOORS, FARM_HAYSTACK, FARM_STONE_PILE, buildBarnDoors, buildH
 export { createHouseKit } from './house-kit.js';
 export { createPooledKit } from './house-kit-pool.js';
 export { layVillage } from './village-layout.js';
-export { TOWN_CELL, districtAt, layTown, rectFree, stampArea, stampDisc, stampLine, stampRect, townPlan } from './town-plan.js';
+export {
+  TOWN_CELL,
+  districtAt,
+  insideOutline,
+  layTown,
+  outsideOutline,
+  rectFree,
+  stampArea,
+  stampDisc,
+  stampLine,
+  stampRect,
+  townPlan,
+} from './town-plan.js';
 export { townLots } from './town-lots.js';
+export { compoundLots, createTownCompounds } from './town-compound.js';
 export { paintTown } from './town-ground.js';
 export { createTownHouses } from './town-houses.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';

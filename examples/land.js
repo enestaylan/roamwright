@@ -102,6 +102,7 @@ const site = {
   silt: 0,
   mud: 0,
   water: SEA,
+  toSea: 0,
   paved: 0,
   track: 0,
   yard: 0,
@@ -330,7 +331,7 @@ for (const lake of land.lakes) {
       [px, pz] = pts[Math.max(i - 1, 0)],
       length = Math.max(1e-4, Math.hypot(nx - px, nz - pz)),
       half = river.width * 0.52,
-      y = Math.max(river.level(i / Math.max(1, river.n - 1)), SEA + 0.06) + 0.05;
+      y = Math.max(river.level(Math.min(1, i / Math.max(1, river.mouthT * (river.n - 1)))), SEA + 0.06) + 0.05;
     position.push(
       x - ((nz - pz) / length) * half,
       y,

@@ -1,7 +1,6 @@
 import { lerp } from '../math/scalar.js';
-import { GB } from './builder.js';
 import { C } from './primitives.js';
-import { planDrystoneWall } from './drystone-wall.js';
+import { createWallCells } from './wall-cells.js';
 
 /**
  * What stands on a farm's parcels, in metres: the boundary a survey gave each side of a parcel (0 a ditch; 1 to 3 a hedge, 4 and 5
@@ -82,24 +81,8 @@ export function planFieldBoundaries({
   } = { ...FARM_BOUNDARIES, ...shape };
   const rng = random,
     USE = survey.USE;
-  const cells = new Map(),
+  const { cells, batch, wall } = createWallCells({ ground, random: rng, cell: CELL, palette: stonePalette, shape: wallShape, collide }),
     trees = [];
-  const batch = (x, z) => {
-    const key = Math.floor(x / CELL) + ':' + Math.floor(z / CELL);
-    if (!cells.has(key)) cells.set(key, { stones: [], tints: [], far: new GB(), ditches: new GB() });
-    return cells.get(key);
-  };
-  // A length of drystone wall: its far box and its stones into the cell it lies in, and its foot for the walker.
-  const wallOptions = { ground, ...(stonePalette ? { palette: stonePalette } : {}), ...(wallShape ? { shape: wallShape } : {}) };
-  function wall(a, b, height) {
-    const planned = planDrystoneWall(a, b, height, rng, wallOptions),
-      far = planned.far,
-      cell = batch(far.x, far.z);
-    cell.far.box(far.x, far.y, far.z, far.length, far.height, far.depth, far.colour, far.yaw, 0, far.pitch);
-    cell.stones.push(...planned.stones);
-    cell.tints.push(...planned.tints);
-    collide(planned.foot);
-  }
 
   for (const parcel of fields.parcels) {
     if (parcel.use === USE.orchard)

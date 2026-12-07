@@ -82,7 +82,7 @@ export function townFacing(mu, mv) {
  * @param {object} [options.props] - Street prop builders `{ bench, crates, goods, stall, trough, well }`.
  * @param {object} [options.palette] - Shared palettes `{ fired, timber, awning, clay, dressed, water }`.
  * @param {number[]} [options.arcadeRender] - sRGB hex plaster palette for street arcades.
- * @param {string} [options.groveOrderKey='palms'] - Order key pushed into `K.orders` by `palmGrove`.
+ * @param {string | ((K: object) => string)} [options.groveOrderKey='palms'] - Order key pushed into `K.orders` by `palmGrove`; a function chooses it per town.
  * @returns {{
  *   BAY: number,
  *   WALK: number,
@@ -430,7 +430,8 @@ export function createTownWorks(options = {}) {
       const [x, z] = K.f.world(u, v);
       transform(x, y ?? K.Y(u, v), z, s, s * (0.8 + rng() * 0.5), s, rng() * TAU).toArray(matrices, i * 16);
     });
-    K.orders.push({ [groveOrderKey]: matrices });
+    const orderKey = typeof groveOrderKey === 'function' ? groveOrderKey(K) : groveOrderKey;
+    K.orders.push({ [orderKey]: matrices });
   }
 
   function townWorks(K, rng, plan, courts) {
