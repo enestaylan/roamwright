@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   BoxGeometry,
+  BufferGeometry,
   DataTexture,
   FloatType,
+  InstancedMesh,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
@@ -32,6 +34,22 @@ test('memory is reckoned from the scene`s meshes, the textures its materials sam
   const withTarget = estimateMemory(scene, { targets: [target, target, null] });
   assert.equal(withTarget.targets, 32 * 16 * 4 + 32 * 16 * 4, 'its picture and its depth, once');
   assert.ok(estimateMemory(scene).script >= 0);
+});
+
+test('memory counts a buffer shared by many geometries once, and an instanced mesh`s copies', () => {
+  const model = new BoxGeometry(1, 1, 1);
+  const view = () => {
+    const g = new BufferGeometry();
+    g.setIndex(model.index);
+    for (const name in model.attributes) g.setAttribute(name, model.attributes[name]);
+    return g;
+  };
+  const scene = new Scene();
+  for (let i = 0; i < 5; i++) scene.add(new Mesh(view(), new MeshBasicMaterial()));
+  assert.equal(estimateMemory(scene).meshes, geometryBytes(model), 'five views of one model hold its buffers once');
+  const copies = new InstancedMesh(view(), new MeshBasicMaterial(), 10);
+  scene.add(copies);
+  assert.equal(estimateMemory(scene).meshes, geometryBytes(model) + 10 * 16 * 4, 'and the copies their matrices');
 });
 
 test('a cut is a jump, a turn, another lens, a scene beginning or ending, or the caller`s word', () => {

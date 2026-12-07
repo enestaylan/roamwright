@@ -92,6 +92,27 @@ test('a port has a dug harbour, a quay, climbing streets, a hill and a terrace u
   assert.equal(site.paved, 1, "inside the walls the ground is the town's own");
 });
 
+test('a terraced port climbs in level steps instead of a steady rise', () => {
+  const site = blankSite(),
+    ground = createTownGround({ fbm, vnoise, site }),
+    terraced = {
+      ...port,
+      hill: undefined,
+      keep: { ...port.keep, terrace: 0 },
+      tiers: [
+        { v: 120, h: 9 },
+        { v: 200, h: 8, w: 16 },
+      ],
+    },
+    f = townFrame({ id: 'terraced', plan: terraced, x: 0, z: 0, water: 0 }),
+    at = (u, v) => ground.groundAt(f, ...f.world(u, v), 5),
+    // the streets' noise is under a metre either way, so a level terrace reads within it
+    level = (a, b) => Math.abs(at(-150, a) - at(-150, b)) < 1.7;
+  assert.ok(level(140, 180) && level(215, 280), 'level between the steps');
+  assert.ok(at(-150, 160) - at(-150, 95) > 7, 'the first step');
+  assert.ok(at(-150, 240) - at(-150, 160) > 6, 'the second');
+});
+
 test('outside a gate lie its apron, its tracks and its grounds', () => {
   const site = blankSite(),
     ground = createTownGround({

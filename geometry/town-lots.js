@@ -145,6 +145,24 @@ function openOuterLots(plan, lots, ground) {
   });
 }
 
+// Where a lot stands, hashed to [0, 1): which lots a town leaves open is chosen from their places, never from its random stream.
+const lotHash = lot => {
+  const h = Math.sin(lot.u * 12.9898 + lot.v * 78.233) * 43758.5453;
+  return h - Math.floor(h);
+};
+// Leaves all but `keep` of the built lots open (yards and gardens): the back lots first, then those of a compound's ring, a
+// street's frontage last, each rank in an order hashed from where the lots stand; then rebuilds the occupancy as openOuterLots does.
+function keepLots(plan, lots, keep, ground) {
+  const rank = lot => (lot.street ? 2 : lot.compound ? 1 : 0) + lotHash(lot);
+  const built = lots.filter(lot => !lot.open).sort((a, b) => rank(a) - rank(b));
+  for (const lot of built.slice(0, Math.max(0, built.length - keep))) lot.open = true;
+  plan.cells.set(ground);
+  plan.owner.fill(-1);
+  lots.forEach((lot, i) => {
+    if (!lot.open) stampLot(plan, lot, i);
+  });
+}
+
 /**
  * Subdivides a laid-out town plan into building lots along its streets, market lanes, secondary lanes, and interior
  * pockets, probing each lot's four neighbours and tagging its frontage type.
@@ -153,18 +171,21 @@ function openOuterLots(plan, lots, ground) {
  * @param {object} [options] - District styles and frontage overrides.
  * @param {object} [options.frontages] - Optional `{ streets?, blocks?, districts? }` frontage rules.
  * @param {Record<string, { court: number }>} [options.styles] - Per-district courtyard probability table.
+ * @param {number} [options.keep] - How many lots to build at most: the rest are left open as yards and gardens, the back
+ *   lots first and a street's frontage last, chosen by where they stand so the town's random stream is unchanged.
  * @returns {Array<object>} Placed lots `{ u, v, w, d, du, dv, faces, district, street?, court?, open?, around, frontage }`.
  */
-export function townLots(plan, rng, { frontages = null, styles = null } = {}) {
+export function townLots(plan, rng, { frontages = null, styles = null, keep = Infinity } = {}) {
   const lots = [];
-  const ground = plan.town.compactHousing ? plan.cells.slice() : null;
+  const ground = plan.town.compactHousing || keep < Infinity ? plan.cells.slice() : null;
   for (const line of plan.lines) if (line.kind === 'street' && !line.souk) rowAlong(plan, rng, line, lots);
   for (const line of plan.lines) if (line.souk) rowAlong(plan, rng, { ...line, kind: 'lane' }, lots);
   for (const line of plan.lines) if (line.kind === 'lane') rowAlong(plan, rng, line, lots);
   fillBehind(plan, rng, lots, styles);
   // A compound's own circle is reserved first, so only its inward-facing lots may build there.
   for (const lot of compoundLots(plan, rng)) addLot(plan, lots, lot, true);
-  if (ground) openOuterLots(plan, lots, ground);
+  if (plan.town.compactHousing) openOuterLots(plan, lots, ground);
+  if (keep < Infinity) keepLots(plan, lots, keep, ground);
   for (const lot of lots) {
     lot.around = aroundLot(plan, lot);
     const block = frontages?.blocks?.find(b => lot.u >= b.u0 && lot.u <= b.u1 && lot.v >= b.v0 && lot.v <= b.v1);
