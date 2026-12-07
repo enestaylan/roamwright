@@ -82,6 +82,9 @@ const uniqueByPath = items => items.filter((item, index) => items.findIndex(othe
  * @param {(space: string) => string} [options.fallbackHost] Resolves unmapped space ids to a host land id.
  * @param {string} [options.defaultLand='world'] Fallback land when a route names no specific land.
  * @param {number} [options.nearbyLimit=8] Maximum number of nearby-place links per location page.
+ * @param {Array<{ path: string, name: string, desc?: string | (() => string) }>} [options.sections=[]] More sections of the
+ *   site a world adds after Events, Map and People (a graph of its knowledge, a timeline): each joins the landing page's
+ *   Explore line, and is a page of its own with its title and description.
  * @returns {{ slug: (s: string) => string, visionName: (id: string) => string,
  *   scenePath: (ev: object) => string, placePath: (loc: object) => string,
  *   visionPath: (id: string) => string, personPath: (c: object) => string,
@@ -115,6 +118,7 @@ export function createSitePages({
   fallbackHost = () => lands[0] ?? 'world',
   defaultLand = lands[0] ?? 'world',
   nearbyLimit = 8,
+  sections = [],
 }) {
   const slug = slugify;
   const readText = v => (typeof v === 'function' ? v() : v);
@@ -174,12 +178,13 @@ export function createSitePages({
 
   // the landing page alone: its links to the site's sections, without reading any other page
   function homePage() {
-    const sections = [
+    const explore = [
       { path: 'events', name: 'Events' },
       { path: 'map', name: 'Map' },
       { path: 'wiki', name: 'People' },
+      ...sections.map(({ path, name }) => ({ path, name })),
     ];
-    return { path: '', title: siteTitle, desc: readText(siteDesc), links: [{ label: 'Explore', items: sections }] };
+    return { path: '', title: siteTitle, desc: readText(siteDesc), links: [{ label: 'Explore', items: explore }] };
   }
 
   function sitePages(includeArticles = true) {
@@ -203,6 +208,7 @@ export function createSitePages({
       { label: 'Wiki', items: wiki.map(w => ({ path: 'wiki/' + w.id, name: w.title })) },
       { label: 'People', items: people.map(([id]) => personLink(id)) },
     ]);
+    for (const section of sections) add(null, section.path, section.name, readText(section.desc ?? ''));
     add(null, 'settings', 'Settings', settingsDesc);
     add(null, 'controls', 'Controls', controlsDesc);
 
@@ -340,6 +346,7 @@ export function createSitePages({
     add('events', 'Events');
     add('map', 'Map');
     add('wiki', 'People');
+    for (const section of sections) add(section.path, section.name);
     add('controls', 'Controls');
     add('settings', 'Settings');
     for (const w of getWiki()) {

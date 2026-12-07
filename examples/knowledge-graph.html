@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Knowledge graph · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <style>
+      body {
+        container-type: size;
+        height: 100vh;
+        height: 100dvh;
+        background: radial-gradient(ellipse at 50% 45%, #1b3134, #0c1619 75%);
+      }
+      #graph {
+        position: absolute;
+        inset: 0;
+        --kg-card: #0f1e21f0;
+        --kg-font: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+        --kg-display: Georgia, 'Iowan Old Style', serif;
+      }
+      #graph .kg-bar {
+        margin: 58px 0 0;
+        padding-left: clamp(10px, 1.8vw, 22px);
+        padding-right: clamp(10px, 1.8vw, 22px);
+      }
+      #graph .kg-zoom {
+        bottom: 118px;
+      }
+      #graph .kg-card {
+        bottom: 108px;
+      }
+      @container (max-height: 520px) {
+        #graph .kg-bar {
+          margin-top: 48px;
+        }
+        #graph .kg-zoom {
+          bottom: 84px;
+        }
+        #graph .kg-card {
+          bottom: 76px;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="graph"></div>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/knowledge-graph.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="42" required />
+          <button type="submit" title="Tell another world" aria-label="Tell another world">→</button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Knowledge graph</h1>
+        <p>A world's people, places, events and lore as one graph: fuzzy search, kinds by colour, ages to read to, a card for each.</p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Graph view">
+          <button type="button" data-view="whole" aria-pressed="true">Whole graph</button>
+          <button type="button" data-view="hero" aria-pressed="false">A person</button>
+          <button type="button" data-view="search" aria-pressed="false">A search</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./knowledge-graph.js"></script>
+  </body>
+</html>

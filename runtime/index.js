@@ -108,3 +108,17 @@ export { boxesOverlapOBB, placeLinkLabel, renderRelationGraph } from './relation
 export { lowerQualityLevel, watchContextLost } from './context-lost.js';
 export { extractBuildId, watchBuildFreshness } from './build-freshness.js';
 export { findClearExit, stepDoorwayTrigger } from './doorways.js';
+export { layOutGraph } from './graph-layout.js';
+export { KnowledgeGraph, createKnowledgeGraph, nodeRadius } from './knowledge-graph.js';
+export {
+  blendGraphCamera,
+  createGraphCamera,
+  drawKnowledgeGraph,
+  frameGraph,
+  nodeAtPoint,
+  placeGraphLabels,
+  screenRadius,
+  zoomGraphAt,
+} from './knowledge-graph-view.js';
+export { createKnowledgeGraphPage } from './knowledge-graph-page.js';
+export { KNOWLEDGE_GRAPH_CSS } from './knowledge-graph-style.js';

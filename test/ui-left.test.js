@@ -285,6 +285,24 @@ test('site pages generates slugs, linked pages, titles, and land lookups', () =>
   const card = pageCard({ ...person, text: 'A <bold> captain & pilot.' }, { base: '/', siteName: 'Coastland' });
   assert.ok(card.startsWith('<section id="t-route"><span>'));
   assert.ok(card.includes('<h1>Captain Alder</h1><p>A &lt;bold&gt; captain &amp; pilot.</p>'));
+
+  // a section the world adds joins the Explore line, and is a page of its own with its title
+  const withGraph = createSitePages({
+    site: 'Coastland',
+    siteTitle: 'Coastland Atlas',
+    siteDesc: '',
+    getEvents: () => events,
+    getCharacters: () => characters,
+    getLocations: () => locations,
+    sections: [{ path: 'graph', name: 'Graph', desc: () => 'Everything, tied.' }],
+  });
+  assert.deepEqual(
+    withGraph.homePage().links[0].items.map(i => i.path),
+    ['events', 'map', 'wiki', 'graph'],
+  );
+  const graphPage = withGraph.sitePages(false).find(p => p.path === 'graph');
+  assert.equal(graphPage.desc, 'Everything, tied.');
+  assert.equal(withGraph.pageTitle('graph'), 'Graph · Coastland');
 });
 
 test('ridgeNoise produces bounded deterministic profiles and createTitleBackdrop runs cleanly with standalone defaults', () => {

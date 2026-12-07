@@ -34,6 +34,7 @@ export const STILLS = [
   { file: 'effects.jpg', path: '/examples/effects.html?seed=3' },
   { file: 'soundscape.jpg', path: '/examples/soundscape.html?seed=42' },
   { file: 'world-map.jpg', path: '/examples/world-map.html?seed=42' },
+  { file: 'knowledge-graph.jpg', path: '/examples/knowledge-graph.html?seed=42' },
   { file: 'scenes.jpg', path: '/examples/scenes.html?seed=42' },
   { file: 'troops.jpg', path: '/examples/troops.html?seed=42' },
   { file: 'set-pieces.jpg', path: '/examples/set-pieces.html?seed=42&view=pit' },
