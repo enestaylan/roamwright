@@ -195,9 +195,11 @@ export function createIrrigatedFields({ noise: vnoise, hash: hash2, shape = {} }
    * @param {number} z - Metres.
    * @param {object[]} frames - The cities' frames.
    * @param {number} riverD - Metres from the nearest river's bank, Infinity where none is near.
+   * @param {boolean} [grid=false] - Whether the land lays fields of its own where no city's or river's reach: there they run on the
+   *   rivers' grid, wholly in reach, and the land says how far each place is worked (`workOn`'s `could`), as about its farms.
    * @returns {object} `field`.
    */
-  function fieldsAt(x, z, frames, riverD) {
+  function fieldsAt(x, z, frames, riverD, grid = false) {
     field.k = field.best = field.net = 0;
     let best = 0,
       a = 0,
@@ -229,8 +231,8 @@ export function createIrrigatedFields({ noise: vnoise, hash: hash2, shape = {} }
       }
     }
     const river = riverD < RIVER[1] + WANDER_REACH ? sstep(RIVER[1] + wander * 0.5, RIVER[0], riverD) : 0;
-    if (river > best) {
-      best = river;
+    if (river > best || (grid && best <= 0)) {
+      best = Math.max(river, grid && best <= 0 ? 1 : 0);
       const c = Math.cos(RIVER_YAW),
         s = Math.sin(RIVER_YAW);
       a = x * c - z * s;
