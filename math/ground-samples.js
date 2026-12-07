@@ -90,6 +90,46 @@ export function pickTurn(list, turn) {
   return list[((Math.trunc(turn) % n) + n) % n | 0];
 }
 
+/**
+ * Where to stand to look at a settlement from outside it, on dry ground: the nearest point of a way that leads to it, just
+ * outside the ground it covers, or else the nearest dry point on rings around it. A place's own arrival may be a view
+ * from the water (a harbour town) or inside its walls; this is the stand a traveller reaches it by.
+ * @param {object} options
+ * @param {(x: number, z: number) => boolean} options.dry True where the ground at (x, z) is above water.
+ * @param {{ x: number, z: number, radius: number }} options.settlement The place, with the ground it covers.
+ * @param {{ pts: number[][] }[]} [options.ways] Roads as [x, z] points.
+ * @param {number} [options.margin] Metres outside the settlement's ground to stand (default 60).
+ * @param {number} [options.step] Spacing of the points tried along a way and between rings, metres (default 16).
+ * @param {number} [options.reach] Metres outside the settlement's ground the rings go before giving up (default 600).
+ * @returns {{ x: number, z: number } | null} The stand, or null where no dry ground lies within reach.
+ */
+export function approachPoint({ dry, settlement, ways = [], margin = 60, step = 16, reach = 600 }) {
+  const { x: sx, z: sz, radius } = settlement;
+  const near = radius + margin;
+  let best = null,
+    bestDistance = Infinity;
+  for (const way of ways) {
+    for (const [x, z] of pointsAlong(way.pts, step)) {
+      const d = Math.hypot(x - sx, z - sz);
+      if (d >= near && d < bestDistance && d <= radius + reach && dry(x, z)) {
+        best = { x, z };
+        bestDistance = d;
+      }
+    }
+  }
+  if (best) return best;
+  for (let r = near; r <= radius + reach; r += step) {
+    const turns = Math.max(8, Math.ceil((2 * Math.PI * r) / step));
+    for (let k = 0; k < turns; k++) {
+      const a = (2 * Math.PI * k) / turns,
+        x = sx + r * Math.sin(a),
+        z = sz + r * Math.cos(a);
+      if (dry(x, z)) return { x, z };
+    }
+  }
+  return null;
+}
+
 // Metres from each lattice node to the nearest wet one, by a two-pass chamfer over the grid: exact along rows and
 // columns, a few percent long on other bearings, which is close enough to keep open country away from water.
 function distanceToWet(n, wet, step) {

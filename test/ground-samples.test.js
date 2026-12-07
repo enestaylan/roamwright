@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { pickTurn, sampleGround } from 'roamwright/math/ground-samples.js';
+import { approachPoint, pickTurn, sampleGround } from 'roamwright/math/ground-samples.js';
 
 // A round island of radius 1500 in a 4000 m window, with a town at its middle and a road through it east to west.
 const island = {
@@ -61,4 +61,26 @@ test('pickTurn goes round the list for any integer turn', () => {
   );
   assert.equal(pickTurn([], 4), undefined);
   assert.throws(() => sampleGround({ ...island, step: 0 }), RangeError);
+});
+
+test('a town is approached on dry ground along its road, or else from the nearest dry ring', () => {
+  // A harbour town: the sea covers the ground west of x = 100, and its road runs north from the quay.
+  const dry = (x, z) => x > 100;
+  const settlement = { x: 120, z: 0, radius: 80 };
+  const onRoad = approachPoint({
+    dry,
+    settlement,
+    ways: [
+      {
+        pts: [
+          [120, 0],
+          [120, 900],
+        ],
+      },
+    ],
+  });
+  assert.ok(onRoad && onRoad.x === 120 && Math.abs(onRoad.z - 140) <= 16, 'stands on the road just outside the town');
+  const off = approachPoint({ dry, settlement });
+  assert.ok(off && dry(off.x, off.z) && Math.hypot(off.x - 120, off.z) >= 140, 'with no road, the nearest dry ring point');
+  assert.equal(approachPoint({ dry: () => false, settlement }), null, 'no dry ground within reach');
 });
