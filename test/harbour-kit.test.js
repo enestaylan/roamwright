@@ -177,4 +177,19 @@ test('createHarbourKit builds quayside masonry, quay deck, timber piers and work
     'alongside fishing boats receive an exit heading',
   );
   assert.ok(moored.filter(m => m.fishing === null).length === 6, 'six vessels ride at anchor offshore');
+  assert.ok(
+    moored.every(m => (m.fishing ? m.len >= 8 && m.len < 14 : m.len >= 11 && m.len < 19)),
+    "the default boats are a sea harbour's",
+  );
+
+  // a lake's harbour: its boats as small as the plan asks
+  moored.length = 0;
+  harbour.harbourGear(houseKit.kitNew(), mulberry32(19), frame, -120, 100, 2.6, 0, {
+    half: 120,
+    stairX: -55,
+    fishing: [5, 2],
+    riding: [6, 3],
+  });
+  assert.ok(moored.length > 6);
+  assert.ok(moored.every(m => (m.fishing ? m.len >= 5 && m.len < 7 : m.len >= 6 && m.len < 9)));
 });

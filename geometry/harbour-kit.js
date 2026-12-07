@@ -228,8 +228,18 @@ export function createHarbourKit(options = {}) {
   }
 
   // Working gear along a quay between `x0` and `x1`: cranes between bollards, apron cargo and drying nets, plus fishing boats
-  // moored alongside and vessels riding at anchor offshore.
-  function harbourGear(kit, rng, frame, x0, x1, top, sea, { half, spare = () => false, stairX, anchorage = [70, 150] }) {
+  // moored alongside and vessels riding at anchor offshore. `fishing` and `riding` are the boats' lengths in metres, [least,
+  // spread] (a lake's smaller craft); `anchorage`, how far out the riding vessels lie, [least, spread].
+  function harbourGear(
+    kit,
+    rng,
+    frame,
+    x0,
+    x1,
+    top,
+    sea,
+    { half, spare = () => false, stairX, anchorage = [70, 150], fishing = [8, 6], riding = [11, 8] },
+  ) {
     const goods = [];
     const place = (x, z, y, ry, fn) => {
       const [wx, wz] = frame.world(x, -z);
@@ -258,8 +268,9 @@ export function createHarbourKit(options = {}) {
       moor(boatSpec(len, open), wx, y, wz, frame.yaw + ry, len, rng, fishing ? [ox - wx, oz - wz] : null);
     };
     for (let x = x0 + 14; x < x1 - 14; x += 26 + rng() * 34)
-      if (!spare(x)) ride(x, 5.6 + rng() * 1.2, sea, Math.PI / 2, 8 + rng() * 6, rng() < 0.5, true);
-    for (let k = 0; k < 6; k++) ride(x0 + rng() * (x1 - x0), anchorage[0] + rng() * anchorage[1], sea, rng() * 6.28, 11 + rng() * 8, true);
+      if (!spare(x)) ride(x, 5.6 + rng() * 1.2, sea, Math.PI / 2, fishing[0] + rng() * fishing[1], rng() < 0.5, true);
+    for (let k = 0; k < 6; k++)
+      ride(x0 + rng() * (x1 - x0), anchorage[0] + rng() * anchorage[1], sea, rng() * 6.28, riding[0] + rng() * riding[1], true);
     return goods;
   }
 
