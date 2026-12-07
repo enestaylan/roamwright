@@ -6,15 +6,24 @@ const MIP_CHAIN = 4 / 3, // a texture with all its smaller copies
   CHANNEL_BYTES = { [THREE.UnsignedByteType]: 1, [THREE.HalfFloatType]: 2, [THREE.FloatType]: 4, [THREE.UnsignedIntType]: 4 },
   PACKED_BYTES = { R11F_G11F_B10F: 4, RGB9_E5: 4 }; // a pixel's bytes in a packed store, whatever the type the target was asked for
 
-// The bytes of one geometry's vertices and indices on the card. An array let go after its upload left its size behind
-// (`releaseArray` of the geometry builder).
+// The bytes of one buffer on the card: an attribute's array, or the shared array of an interleaved one. An array let go after
+// its upload left its size behind (`releaseArray` of the geometry builder).
+function bufferBytes(attribute) {
+  const array = attribute.isInterleavedBufferAttribute ? attribute.data.array : attribute.array;
+  return array ? array.byteLength : attribute.bytes || 0;
+}
+// The buffer a card uploads for an attribute: one per attribute, or one per interleaved buffer its attributes share.
+const bufferOf = attribute => (attribute.isInterleavedBufferAttribute ? attribute.data : attribute);
+
+// The bytes of one geometry's vertices and indices on the card, each buffer once.
 function geometryBytes(geometry) {
+  const buffers = new Set();
   let bytes = 0;
-  const count = attribute => {
-    if (attribute) bytes += attribute.array ? attribute.array.byteLength : attribute.bytes || 0;
-  };
-  for (const name in geometry.attributes) count(geometry.attributes[name]);
-  count(geometry.index);
+  for (const attribute of [...Object.values(geometry.attributes), geometry.index]) {
+    if (!attribute || buffers.has(bufferOf(attribute))) continue;
+    buffers.add(bufferOf(attribute));
+    bytes += bufferBytes(attribute);
+  }
   return bytes;
 }
 // The bytes of one texture: its picture's size by its format, with its smaller copies if it has them.
@@ -48,7 +57,8 @@ function targetBytes(target) {
 /**
  * Reckons what a page holds in memory, in bytes: the script's own heap as the browser reports it (Chrome does; 0 elsewhere), and
  * what stands on the graphics card, which no browser reports: every mesh's vertices, every texture a material samples, and the
- * pictures the frame is drawn into. The card's share is an estimate from sizes and formats. It walks the whole scene, so ask for
+ * pictures the frame is drawn into. The card's share is an estimate from sizes and formats: each vertex, index and instance
+ * buffer once, however many geometries share it. It walks the whole scene, so ask for
  * it every few seconds in idle time, never inside a frame.
  *
  * @param {THREE.Object3D} scene The scene whose meshes and materials are counted.
@@ -60,10 +70,22 @@ function targetBytes(target) {
  * @returns {{ script: number, meshes: number, textures: number, targets: number }}
  */
 export function estimateMemory(scene, { targets = [], materials = [] } = {}) {
-  const geometries = new Set(),
+  // Each buffer is counted once: many geometries may share one (a view of a shared model for each grove or patch draws the
+  // model's own attributes, which the card holds once), and an instanced mesh's copies are buffers of their own.
+  const buffers = new Map(),
     textures = new Set();
+  const hold = attribute => {
+    if (attribute && !buffers.has(bufferOf(attribute))) buffers.set(bufferOf(attribute), bufferBytes(attribute));
+  };
   scene.traverse(object => {
-    if (object.geometry) geometries.add(object.geometry);
+    if (object.geometry) {
+      for (const name in object.geometry.attributes) hold(object.geometry.attributes[name]);
+      hold(object.geometry.index);
+    }
+    if (object.isInstancedMesh) {
+      hold(object.instanceMatrix);
+      hold(object.instanceColor);
+    }
     const material = object.material;
     if (Array.isArray(material)) for (const one of material) texturesOf(one, textures);
     else if (material) texturesOf(material, textures);
@@ -72,7 +94,7 @@ export function estimateMemory(scene, { targets = [], materials = [] } = {}) {
   let meshes = 0,
     sampled = 0,
     drawnInto = 0;
-  for (const geometry of geometries) meshes += geometryBytes(geometry);
+  for (const bytes of buffers.values()) meshes += bytes;
   for (const texture of textures)
     if (texture.isRenderTargetTexture) drawnInto += textureBytes(texture);
     else sampled += textureBytes(texture);

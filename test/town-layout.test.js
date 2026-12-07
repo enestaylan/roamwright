@@ -249,3 +249,96 @@ test('a far house gives a wind tower its default height too', () => {
   houses.farHouse({ add: (...args) => (explicit.push(args), explicit.length) }, { ...direct, windH: 3.6 }, 0, 0, 0, 0);
   assert.deepEqual(calls, explicit);
 });
+
+test('a pitched district lays gabled, hipped and domed houses whose far roofs match their near forms', () => {
+  const pitched = {
+    style: 'stone',
+    render: [0x8a8478, 0x958f82],
+    storeys: [1, 3],
+    shops: 0.2,
+    lit: 0.3,
+    pitched: { hip: 0.3, dome: 0.1, chimney: 1, timber: 0.5 },
+  };
+  const houses = createTownHouses({ styles: { default: pitched } });
+  const rng = mulberry32(31);
+  const forms = new Set();
+  for (let i = 0; i < 60; i++) {
+    const w = 6 + (i % 7);
+    const d = 7 + (i % 5);
+    const spec = houses.shapeHouse({ w, d, faces: i % 2 ? 'street' : 'lane', district: 'default' }, rng);
+    forms.add(spec.form);
+    assert.ok(spec.pitched && spec.style === 'stone' && !spec.court && !spec.wind && !spec.up, 'no courtyard house parts');
+    assert.ok(spec.n >= 1 && spec.n <= 3 && spec.rise > 1.8 && spec.rise < 5.3, 'storeys and pitch in range');
+    if (spec.form === 'gable') assert.ok(spec.chim && spec.chimAt.every(Number.isFinite), 'every gabled house has its chimney');
+    const parts = [];
+    houses.farHouse({ add: kind => (parts.push(kind), parts.length) }, spec, 0, 0, 0, 0.4);
+    const roof = { gable: ['eaves', 'gable'], hip: ['pyr'], dome: ['dome'] }[spec.form];
+    assert.equal(parts[0], 'box', 'walls first');
+    assert.deepEqual(parts.slice(1, 1 + roof.length), roof, `${spec.form}'s far roof`);
+  }
+  assert.deepEqual([...forms].sort(), ['dome', 'gable', 'hip'], 'all three forms are laid');
+  const tower = [];
+  houses.farHouse(
+    { add: kind => (tower.push(kind), tower.length) },
+    { pitched: true, form: 'tower', w: 8, d: 8, h: 12, rise: 3 },
+    0,
+    0,
+    0,
+    0,
+  );
+  assert.deepEqual(tower, ['box', 'pyr'], "a tower's far body and roof");
+  const flat = [];
+  houses.farHouse(
+    { add: kind => (flat.push(kind), flat.length) },
+    { pitched: true, form: 'flat', w: 8, d: 10, h: 6, rise: 3, chim: true, chimAt: [1, 1] },
+    0,
+    0,
+    0,
+    0,
+  );
+  assert.deepEqual(flat, ['box'], 'a placed flat-roofed house among pitched ones is its walls alone far');
+  // A lot wider than `hipOver` both ways is always hipped.
+  assert.equal(houses.shapeHouse({ w: 14, d: 15, faces: 'lane', district: 'default' }, mulberry32(4)).form, 'hip');
+});
+
+const DEFAULT_LIKE = {
+  style: 'courtyard',
+  render: [0xd8c7a2, 0xcdb48a, 0xe0d2b4],
+  storeys: [2, 3],
+  bare: 0.1,
+  court: 0.25,
+  wind: 0.3,
+  dome: 0.1,
+  stair: 0.25,
+  screens: 0.45,
+  buttress: 0.15,
+  awning: 0.45,
+  crenel: 0.2,
+  shops: 0.4,
+  lit: 0.3,
+};
+
+test('a courtyard district draws the same numbers whether or not a pitched district stands beside it', () => {
+  const lot = { w: 10, d: 12, faces: 'street', district: 'default' };
+  const plain = createTownHouses().shapeHouse(lot, mulberry32(77));
+  const beside = createTownHouses({
+    styles: { default: DEFAULT_LIKE, wet: { ...DEFAULT_LIKE, pitched: {} } },
+  }).shapeHouse(lot, mulberry32(77));
+  assert.deepEqual(beside, plain);
+});
+
+test('a town told to keep fewer lots leaves the rest open, back lots first, with its random stream unchanged', () => {
+  const all = townLots(layTown(SAMPLE_PLAN, mulberry32(1337)), mulberry32(1337));
+  const builtAll = all.filter(lot => !lot.open);
+  const keep = Math.round(builtAll.length * 0.8);
+  const kept = townLots(layTown(SAMPLE_PLAN, mulberry32(1337)), mulberry32(1337), { keep });
+  assert.equal(kept.length, all.length, 'the same lots are laid');
+  assert.deepEqual(
+    kept.map(lot => [lot.u, lot.v, lot.w, lot.d]),
+    all.map(lot => [lot.u, lot.v, lot.w, lot.d]),
+    'in the same places, so the stream ran as before',
+  );
+  assert.equal(kept.filter(lot => !lot.open).length, keep, 'exactly as many built as asked');
+  const opened = kept.filter((lot, i) => lot.open && !all[i].open);
+  assert.ok(opened.filter(lot => lot.street).length < opened.length / 2, 'back lots are opened before street frontages');
+});

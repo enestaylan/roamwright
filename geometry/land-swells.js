@@ -1,0 +1,42 @@
+/**
+ * Rolling swells of a land's open country: broad, low rises and hollows that grow from nothing at the shore to their full
+ * height toward the hills, as a prairie or a farmed plain lifts to a range's foothills. Held level where the caller asks
+ * (under towns, fords and farmsteads), and zero on average, so a land's sea level, shore and settlements stay where they are.
+ * Pure arithmetic over a noise function the land passes in: worker-safe, free of Three.js.
+ * @module
+ */
+
+import { clamp, sstep } from '../math/scalar.js';
+
+/** The swells a land gets when it names only that it has them. */
+export const SWELL_DEFAULTS = Object.freeze({
+  wavelength: 900, // metres from one swell's crest to the next, roughly
+  height: 3, // metres from a swell's mean to its crest just in from the shore
+  rise: 3, // how many times higher they stand at `to`
+  from: 150, // metres inland where they begin
+  to: 4000, // and where they reach their full height
+  octaves: 3,
+  seed: 611,
+});
+
+/**
+ * Makes a land's swell height function.
+ * @param {object} o
+ * @param {(x: number, z: number, octaves: number, seed: number) => number} o.noise - Fractal noise in [0, 1], about 0.5 on
+ * average (the land's own `fbm`), read at (x, z) in wavelengths.
+ * @param {Partial<typeof SWELL_DEFAULTS>} [o.swells] - The land's swells ({@link SWELL_DEFAULTS} filling what it leaves out).
+ * @returns {(x: number, z: number, inland: number, held?: number) => number} `swellAt(x, z, inland, held)`: metres to add to
+ * the ground at (x, z), `inland` metres from the shore; `held` (0 to 1) is how far the place is kept level.
+ */
+export function createLandSwells({ noise, swells = {} }) {
+  if (typeof noise !== 'function') throw new Error('createLandSwells: a noise function is required');
+  const { wavelength, height, rise, from, to, octaves, seed } = { ...SWELL_DEFAULTS, ...swells };
+  const scale = 1 / wavelength;
+  return function swellAt(x, z, inland, held = 0) {
+    if (inland <= 0 || held >= 1) return 0;
+    const grown = sstep(from, to, inland);
+    const amplitude = height * (1 + (rise - 1) * grown) * sstep(0, from, inland);
+    const wave = 2 * (noise(x * scale, z * scale, octaves, seed) - 0.5);
+    return wave * amplitude * (1 - clamp(held, 0, 1));
+  };
+}
