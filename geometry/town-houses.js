@@ -291,6 +291,7 @@ export function createTownHouses({
       ];
     }
     const ids = [town.add('box', x, base, z, s.w, s.h + 1.8 + (s.found || 0), s.d, rot, s.col)];
+    if (s.form === 'flat') return ids; // a flat-roofed house standing among pitched ones (a row of shops): its walls are all of it far
     if (s.form === 'dome') {
       const r = Math.min(s.w, s.d) * 0.46;
       ids.push(town.add('dome', x, y + s.h, z, r * 2, r * 2, r * 2, rot, s.rc));

@@ -287,6 +287,16 @@ test('a pitched district lays gabled, hipped and domed houses whose far roofs ma
     0,
   );
   assert.deepEqual(tower, ['box', 'pyr'], "a tower's far body and roof");
+  const flat = [];
+  houses.farHouse(
+    { add: kind => (flat.push(kind), flat.length) },
+    { pitched: true, form: 'flat', w: 8, d: 10, h: 6, rise: 3, chim: true, chimAt: [1, 1] },
+    0,
+    0,
+    0,
+    0,
+  );
+  assert.deepEqual(flat, ['box'], 'a placed flat-roofed house among pitched ones is its walls alone far');
   // A lot wider than `hipOver` both ways is always hipped.
   assert.equal(houses.shapeHouse({ w: 14, d: 15, faces: 'lane', district: 'default' }, mulberry32(4)).form, 'hip');
 });
