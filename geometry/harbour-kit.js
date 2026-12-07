@@ -77,10 +77,12 @@ export function craneX(x, half, bollardFrom = HARBOUR_WATERFRONT.bollardFrom, bo
  * @param {number} half - Quay half-length in metres.
  * @param {number} top - Quay apron surface elevation in metres.
  * @param {number} [apron=54] - Paved apron depth inland from the quay edge in metres.
+ * @param {[number, number]} [at=[0, 0]] - The middle of the quay's edge in the frame, for a quay that runs along only part of a
+ *   waterfront or stands forward of or back from its line (`quayside`'s `at`).
  * @returns {{ surface: string, x: number, z: number, hx: number, hz: number, c: number, s: number, y: number }}
  */
-export function quayDeck(frame, half, top, apron = HARBOUR_WATERFRONT.apron) {
-  const [x, z] = frame.world(0, apron / 2 - 1.1);
+export function quayDeck(frame, half, top, apron = HARBOUR_WATERFRONT.apron, at = null) {
+  const [x, z] = at ? frame.world(at[0], at[1] + apron / 2 - 1.1) : frame.world(0, apron / 2 - 1.1);
   return { surface: 'stone', x, z, hx: half, hz: apron / 2 + 1.1, c: Math.cos(frame.yaw), s: Math.sin(frame.yaw), y: top };
 }
 
@@ -120,10 +122,10 @@ export function quayDeck(frame, half, top, apron = HARBOUR_WATERFRONT.apron) {
  * @returns {{
  *   CRANE_EDGE: number,
  *   craneX: (x: number, half: number) => number,
- *   quayside: (gb: object, rng: () => number, half: number, top: number, stone: number, stairX: number) => void,
- *   quayDeck: (frame: object, half: number, top: number) => object,
+ *   quayside: (gb: object, rng: () => number, half: number, top: number, stone: number, stairX: number, run?: { at?: [number, number], apron?: number, ends?: [number, number] }) => void,
+ *   quayDeck: (frame: object, half: number, top: number, apron?: number, at?: [number, number]) => object,
  *   quayWall: (gb: object, rng: () => number, spec: { width: number, level: (x: number) => number, stone: number, out?: number, foot?: number, depth?: number, over?: number, bollards?: { half?: number, step?: number, at?: number, size?: number, height?: number, tone?: number } }) => void,
- *   pier: (wd: object, rng: () => number, frame: object, x: number, len: number, top: number) => object,
+ *   pier: (wd: object, rng: () => number, frame: object, x: number, len: number, top: number, lie?: { v?: number, angle?: number }) => object,
  *   harbourGear: (kit: object, rng: () => number, frame: object, x0: number, x1: number, top: number, sea: number, opts: object) => Array<object>,
  *   harbourStores: (K: object, rng: () => number, plan: object) => void,
  *   harbourLanding: (K: object, rng: () => number, plan: object, palms: Array<number[]>) => void,
@@ -165,7 +167,7 @@ export function createHarbourKit(options = {}) {
   const ringColor = options.ringColor ?? HARBOUR_WATERFRONT.ringColor;
   const ringGeometry = () => options.ring ?? getDefaultRing();
   const snapCraneX = (x, half) => craneX(x, half, bollardFrom, bollardStep);
-  const deckForQuay = (frame, half, top) => quayDeck(frame, half, top, apron);
+  const deckForQuay = (frame, half, top, deep = apron, at = null) => quayDeck(frame, half, top, deep, at);
 
   const { seawall, mole, moleLight } = createSeawall({
     shapes,
@@ -183,37 +185,56 @@ export function createHarbourKit(options = {}) {
   const setDown = (K, rng, u, v, ry, prop, y) => placeInTown(kitAt, K, rng, u, v, ry, prop, y);
 
   // Dressed stone quay in the port's local frame (x along quay, +z out over water): flagstone apron with course joints,
-  // sea wall down into the water, coping, bollards, iron mooring rings, and a stone water stair at `stairX`.
-  function quayside(gb, rng, half, top, stone, stairX) {
+  // sea wall down into the water, coping, bollards, iron mooring rings, and a stone water stair at `stairX`. A quay that is
+  // one run of several, or runs along only part of a waterfront, gives `run`: `at`, the middle of its edge in the frame
+  // ([along, inland]; `stairX` is then along its own length); `apron`, its own depth; `ends`, metres of wall to face either
+  // end with, where its end stands out over the water beside a run set further back.
+  function quayside(gb, rng, half, top, stone, stairX, run = null) {
     const st = (k = 1) => dim(color(stone, 0.06, rng), k);
     const ring = ringGeometry();
-    gb.box(0, top - 0.55, -apron / 2, half * 2, 0.55, apron, st());
-    for (let x = -half + 3; x < half; x += 6) gb.box(x, top - 0.02, -apron / 2, 0.08, 0.03, apron, st(0.8));
-    gb.box(0, -4, 1, half * 2, top + 4.05, 2.2, st(0.78));
-    gb.box(0, top, 0.1, half * 2, 0.2, 0.8, st(1.08));
+    const deep = run?.apron ?? apron;
+    const [ox, oz] = run?.at ? [run.at[0], -run.at[1]] : [0, 0];
+    const box = run ? (x, y, z, ...rest) => gb.box(x + ox, y, z + oz, ...rest) : gb.box.bind(gb);
+    const at = run ? (x, y, z, ...rest) => transform(x + ox, y, z + oz, ...rest) : transform;
+    box(0, top - 0.55, -deep / 2, half * 2, 0.55, deep, st());
+    for (let x = -half + 3; x < half; x += 6) box(x, top - 0.02, -deep / 2, 0.08, 0.03, deep, st(0.8));
+    box(0, -4, 1, half * 2, top + 4.05, 2.2, st(0.78));
+    box(0, top, 0.1, half * 2, 0.2, 0.8, st(1.08));
     for (let x = -half + bollardFrom; x <= half - bollardFrom; x += bollardStep) {
-      gb.add(shapes.cyl6, st(0.7), transform(x, top + 0.05, -0.6, 0.46, 0.6, 0.46));
-      if (hash(x, 1, 94) < 0.5) gb.add(ring, ringColor, transform(x + 3, top - 0.8, 1.12));
+      gb.add(shapes.cyl6, st(0.7), at(x, top + 0.05, -0.6, 0.46, 0.6, 0.46));
+      if (hash(x, 1, 94) < 0.5) gb.add(ring, ringColor, at(x + 3, top - 0.8, 1.12));
     }
-    for (let k = 0; k < 9; k++) gb.box(stairX, top - 0.2 - k * 0.42, 0.6 + k * 0.4, 3, 0.42, 0.42, st(0.9));
+    if (stairX !== null) for (let k = 0; k < 9; k++) box(stairX, top - 0.2 - k * 0.42, 0.6 + k * 0.4, 3, 0.42, 0.42, st(0.9));
+    (run?.ends ?? []).forEach((len, i) => {
+      if (len > 0) box((i ? 1 : -1) * (half + 1.1), -4, 2.1 - len / 2, 2.2, top + 4.05, len, st(0.78));
+    });
   }
 
   // Timber pier running out over the water (+z) from the quay at `x`: piles, cross-beams and plank deck. Returns its floor.
-  function pier(wd, rng, frame, x, len, top) {
+  // `lie` sets a pier off the quay's line: `v`, where along the frame's inland axis its root stands (a quay run set forward or
+  // back); `angle`, radians it is turned from straight out, about its root.
+  function pier(wd, rng, frame, x, len, top, lie = null) {
     const tim = color(timberColor, 0.1, rng);
+    const turn = lie?.angle ?? 0;
+    const root = -(lie?.v ?? 0);
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    // a point `dx` across and `dz` out from the root, in the frame's local builder space
+    const to = lie ? (dx, dz) => [x + dx * c + dz * s, root - dx * s + dz * c] : (dx, dz) => [x + dx, dz];
     for (let z = 3; z <= len; z += 4.5)
-      for (const s of [-1, 1]) {
-        wd.add(
-          shapes.cyl6,
-          dim(tim, 0.7),
-          transform(x + s * (pierWidth / 2 - 0.25), -5, z, 0.42, top + 5.4 + (rng() < 0.2 ? 0.7 : 0), 0.42),
-        );
-        wd.box(x, top - 0.42, z, pierWidth, 0.24, 0.26, dim(tim, 0.8));
+      for (const sd of [-1, 1]) {
+        const [px, pz] = to(sd * (pierWidth / 2 - 0.25), z);
+        wd.add(shapes.cyl6, dim(tim, 0.7), transform(px, -5, pz, 0.42, top + 5.4 + (rng() < 0.2 ? 0.7 : 0), 0.42));
+        const [bx, bz] = to(0, z);
+        wd.box(bx, top - 0.42, bz, pierWidth, 0.24, 0.26, dim(tim, 0.8), turn);
       }
-    for (let z = 2.2; z < len; z += 0.42)
-      wd.box(x + (rng() - 0.5) * 0.06, top - 0.16, z, pierWidth + (rng() - 0.5) * 0.2, 0.09, 0.38, color(plankColor, 0.14, rng));
-    const [cx, cz] = frame.world(x, -(2.2 + len) / 2);
-    return { x: cx, z: cz, hx: pierWidth / 2, hz: (len - 2.2) / 2 + 0.6, c: Math.cos(frame.yaw), s: Math.sin(frame.yaw), y: top - 0.07 };
+    for (let z = 2.2; z < len; z += 0.42) {
+      const [px, pz] = to((rng() - 0.5) * 0.06, z);
+      wd.box(px, top - 0.16, pz, pierWidth + (rng() - 0.5) * 0.2, 0.09, 0.38, color(plankColor, 0.14, rng), turn);
+    }
+    const [mx, mz] = to(0, (2.2 + len) / 2);
+    const [cx, cz] = frame.world(mx, -mz);
+    const yaw = frame.yaw + turn;
+    return { x: cx, z: cz, hx: pierWidth / 2, hz: (len - 2.2) / 2 + 0.6, c: Math.cos(yaw), s: Math.sin(yaw), y: top - 0.07 };
   }
 
   // A straight waterfront wall with bollards along its coping, in a port's frame (x along the quay, +z out over the water): the
@@ -229,7 +250,9 @@ export function createHarbourKit(options = {}) {
 
   // Working gear along a quay between `x0` and `x1`: cranes between bollards, apron cargo and drying nets, plus fishing boats
   // moored alongside and vessels riding at anchor offshore. `fishing` and `riding` are the boats' lengths in metres, [least,
-  // spread] (a lake's smaller craft); `anchorage`, how far out the riding vessels lie, [least, spread].
+  // spread] (a lake's smaller craft); `anchorage`, how far out the riding vessels lie, [least, spread]; `alongside`, metres
+  // between the boats moored along the quay, [least, spread] (a crowded quay's are close); `riders`, how many ride at anchor;
+  // `edge`, where the quay's edge lies along the frame's inland axis (a quay run set forward of or back from the line).
   function harbourGear(
     kit,
     rng,
@@ -238,11 +261,22 @@ export function createHarbourKit(options = {}) {
     x1,
     top,
     sea,
-    { half, spare = () => false, stairX, anchorage = [70, 150], fishing = [8, 6], riding = [11, 8] },
+    {
+      half,
+      spare = () => false,
+      stairX,
+      anchorage = [70, 150],
+      fishing = [8, 6],
+      riding = [11, 8],
+      alongside = [26, 34],
+      riders = 6,
+      edge = 0,
+    },
   ) {
     const goods = [];
+    const inland = edge ? z => edge - z : z => -z; // a place `z` out from the quay's edge, along the frame's inland axis
     const place = (x, z, y, ry, fn) => {
-      const [wx, wz] = frame.world(x, -z);
+      const [wx, wz] = frame.world(x, inland(z));
       kitAt(kit, wx, y, wz, frame.yaw + ry, false, fn, rng);
     };
     for (let x = x0 + 22; x < x1 - 10; x += 58 + rng() * 30) {
@@ -253,7 +287,7 @@ export function createHarbourKit(options = {}) {
       if (spare(x)) continue;
       const z = -9 - rng() * 22,
         pick = rng();
-      goods.push({ u: x, v: -z, cargo: pick < 0.8 });
+      goods.push({ u: x, v: inland(z), cargo: pick < 0.8 });
       place(
         x,
         z,
@@ -263,13 +297,13 @@ export function createHarbourKit(options = {}) {
       );
     }
     const ride = (x, z, y, ry, len, open, fishing = false) => {
-      const [wx, wz] = frame.world(x, -z),
-        [ox, oz] = frame.world(x, -z - 1);
+      const [wx, wz] = frame.world(x, inland(z)),
+        [ox, oz] = frame.world(x, inland(z) - 1);
       moor(boatSpec(len, open), wx, y, wz, frame.yaw + ry, len, rng, fishing ? [ox - wx, oz - wz] : null);
     };
-    for (let x = x0 + 14; x < x1 - 14; x += 26 + rng() * 34)
+    for (let x = x0 + 14; x < x1 - 14; x += alongside[0] + rng() * alongside[1])
       if (!spare(x)) ride(x, 5.6 + rng() * 1.2, sea, Math.PI / 2, fishing[0] + rng() * fishing[1], rng() < 0.5, true);
-    for (let k = 0; k < 6; k++)
+    for (let k = 0; k < riders; k++)
       ride(x0 + rng() * (x1 - x0), anchorage[0] + rng() * anchorage[1], sea, rng() * 6.28, riding[0] + rng() * riding[1], true);
     return goods;
   }

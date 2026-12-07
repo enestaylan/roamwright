@@ -280,6 +280,7 @@ export function createCityFortification(options = {}) {
     const p = K.p,
       col = color(p.wall);
     for (let i = 0; i < p.outline.length; i++) {
+      if (p.outline[i].open) continue; // a leg with no wall: a port's open water face
       const leg = p.outline[i],
         [ax, av] = leg.a,
         [bx, bv] = leg.b,
@@ -289,7 +290,7 @@ export function createCityFortification(options = {}) {
         gate = p.gates.find(one => one.side === leg.gate);
       let at;
       if (gate?.at) at = Math.max(0, Math.min(length, ((gate.at[0] - ax) * dx + (gate.at[1] - av) * dv) / length));
-      wallSide(K, leg.a, leg.b, col, gate && { at, ajar: gate.ajar }, i > 0);
+      wallSide(K, leg.a, leg.b, col, gate && { at, ajar: gate.ajar }, i > 0 && !p.outline[i - 1].open);
     }
   }
 

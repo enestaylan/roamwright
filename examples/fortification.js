@@ -8,6 +8,7 @@ import {
   createHouseKitMeshes,
   createOrbitCamera,
   createRoadCanal,
+  createSeawall,
   createSimpleWater,
   createSpaces,
   mulberry32,
@@ -103,6 +104,22 @@ const rng = mulberry32(seed);
 fort.cityWalls(K, rng);
 fort.courtWall(K, 0, 94, 68, 56, 8.5, C(plan.wall), 3);
 if (coastal) fort.quayGate(K, 0, 10, ground(...frame.world(0, 10)));
+// On the coast, a straight mole runs out from the shore and turns across the harbour's mouth, a beacon at its head.
+if (coastal)
+  createSeawall({ shapes }).moleRun(
+    K,
+    rng,
+    SEA,
+    {
+      pts: [
+        [72, -6],
+        [88, -60],
+        [22, -92],
+      ],
+      top: 4.2,
+    },
+    C(plan.wall),
+  );
 // Inland, a canal runs beside the road out of the front gate, a field track crossing it on a culvert.
 const ROAD = [
   [0, -8],
@@ -134,6 +151,7 @@ const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 
 for (const [builder, mat] of [
   [K.stone, stoneMat],
   [K.grey, stoneMat],
+  [K.rock, stoneMat],
   [K.wood, woodMat],
   [K.kit.stone, stoneMat],
   [K.kit.wall, wallMat],
@@ -287,6 +305,7 @@ const views = {
   gatehouse: { eye: [42, 22, -138], target: [0, 12, -88] },
   citadel: { eye: [36, 20, -68], target: [0, 8, -22] },
   canal: { eye: [46, 16, 150], target: [-4, 6, 104] },
+  mole: { eye: [-60, 40, 250], target: [50, 0, 150] },
 };
 
 const rig = createOrbitCamera({

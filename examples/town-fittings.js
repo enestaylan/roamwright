@@ -222,7 +222,7 @@ const harbourKit = createHarbourKit({
 // Dressed stone quayside apron, timber pier and working harbour gear along the merchant waterfront.
 const buildRng = mulberry32(seed * 17 + 5);
 harbourKit.quayside(K.stone, buildRng, 118, QUAY_Y, 0xd6ccb4, -72);
-harbourKit.pier(K.wood, buildRng, frame, -54, 34, QUAY_Y);
+harbourKit.pier(K.wood, buildRng, frame, -54, 34, QUAY_Y, { angle: 0.22 }); // turned off straight out
 harbourKit.harbourGear(K.kit, buildRng, frame, -116, 12, QUAY_Y, 0, {
   half: 118,
   spare: x => Math.abs(x + 54) < 7,
