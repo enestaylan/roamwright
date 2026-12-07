@@ -25,7 +25,7 @@ export function run(canvas) {
       'uniform float uTag; varying vec3 vL; varying float vPat;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nvL = position + vec3(0.15, 1.25, 0.12); vPat = step(4.5, uTag) * clamp(uTag - 5.0, 0.0, 1.0);',
+        '#include <begin_vertex>\nvL = position + vec3(0.34, 1.25, 0.12); vPat = step(4.5, uTag) * clamp(uTag - 5.0, 0.0, 1.0);',
       );
     shader.fragmentShader =
       'uniform float uTag; varying vec3 vL;\n' +
