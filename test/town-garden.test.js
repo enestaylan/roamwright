@@ -125,3 +125,26 @@ test('createPlantList transforms by frame, applies optional colour drift and par
   assert.equal(orders[0].seen.z, -1);
   assert.equal(orders[0].seen.range, GARDEN_PLANT_SEEN.shrub);
 });
+
+test("createTownGarden's pavilion takes a tiled pyramid in place of its drum, dome and brass finial when the palette asks", () => {
+  const shapes = createUnitShapes();
+  const houseKit = createHouseKit({ shapes });
+  const floats = geometry => (geometry.index ? geometry.toNonIndexed() : geometry).attributes.position.array.length;
+  const build = palette => {
+    const garden = createTownGarden({ shapes, ...houseKit, palette });
+    const kit = houseKit.kitNew();
+    const rng = mulberry32(7);
+    garden.pavilion(kit, rng, 0, [0.6, 0.6, 0.55], [0.7, 0.7, 0.65], [0.5, 0.3, 0.2], [0.3, 0.2, 0.1]);
+    return { kit, draws: rng() };
+  };
+  const domed = build(undefined);
+  const pitched = build({ pavilionRoof: 'pyramid' });
+  assert.equal(domed.kit.roof.count, floats(shapes.dome16));
+  assert.equal(pitched.kit.roof.count, floats(shapes.pyr));
+  assert.equal(domed.kit.wood.count, pitched.kit.wood.count); // the posts and the beam are the same
+  assert.equal(domed.kit.stone.count - pitched.kit.stone.count, floats(shapes.cyl16)); // no drum
+  assert.equal(domed.draws, pitched.draws); // and no number drawn more or fewer
+  const ys = pitched.kit.roof.p.filter((_, i) => i % 3 === 1);
+  assert.ok(Math.max(...ys) > 7.5 && Math.max(...ys) < 8.2); // its peak 3.4 m above the 4.2 m posts and the eaves
+  assert.ok(Math.min(...ys) > 4.6 && Math.min(...ys) < 4.8);
+});

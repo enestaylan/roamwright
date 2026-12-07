@@ -1,8 +1,8 @@
 /**
  * Walled courtyard gardens for planned towns: rendered perimeter wall with brick plinth, stone coping and pointed-arch
  * gate, four-quarter layout cut by paved walks and stone-lined water rills meeting at a central square pool, a pillared
- * domed pavilion closing the long walk, sunken raked flower and shrub beds bordered by clipped hedges, shade trees along
- * the walls, benches, water planes, and colliders. Worker-safe.
+ * pavilion closing the long walk (domed, or under a tiled pyramid), sunken raked flower and shrub beds bordered by clipped
+ * hedges, shade trees along the walls, benches, water planes, and colliders. Worker-safe.
  * @module
  */
 
@@ -59,7 +59,7 @@ export function alongRim([x0, x1, z0, z1], s) {
 /**
  * Creates a walled town-garden builder bound to unit shapes, house-kit primitives, props, palettes and plant collection.
  * @param {object} [options] - Geometry, house-kit, prop, palette and plant-collector bindings.
- * @param {object} [options.shapes] - Unit shapes (`{ box, cyl6, cyl16, dome16, sph, taper }`).
+ * @param {object} [options.shapes] - Unit shapes (`{ box, cyl6, cyl16, dome16, pyr, sph, taper }`).
  * @param {(hex: number, jitter?: number, rng?: () => number) => number[]} [options.color] - Linear RGB colour helper.
  * @param {Function} [options.transform] - Transform matrix helper (`TRS`).
  * @param {(rng: () => number, list: Array<any>) => any} [options.pick] - Seeded array picker.
@@ -74,7 +74,9 @@ export function alongRim([x0, x1, z0, z1], s) {
  * @param {Function} [options.facing] - Direction-to-yaw helper (`townFacing`).
  * @param {Function} [options.levelFloor] - Flat deck levelling helper (`createTownWorks().levelFloor`).
  * @param {Function} [options.benchProp] - Bench prop builder `(kit, rng) => void`.
- * @param {object} [options.palette] - Material palettes `{ dressed, fired, domes, timber, brass, earth, water, leaf, bloom }`.
+ * @param {object} [options.palette] - Material palettes `{ dressed, fired, domes, timber, brass, earth, water, leaf, bloom }`,
+ *   and `pavilionRoof`: `'dome'` (default: a drum, a dome in `domes[0]` and a brass finial) or `'pyramid'` (a tiled pyramid
+ *   over the eaves in `domes[0]`, for a land of pitched roofs).
  * @param {number[]} [options.renderPalette] - sRGB hex plaster palette for perimeter walls and pavilion.
  * @param {() => Function} [options.createPlantList] - Factory returning a `plant(shape, tone, matrix)` collector with `.orders()`.
  * @returns {{
@@ -145,6 +147,12 @@ export function createTownGarden(options = {}) {
     kit.wood.box(0, h - 0.05, z, w + 0.4, 0.3, d + 0.4, timber);
     kit.wall.box(0, h + 0.25, z, w + 0.6, 0.35, d + 0.6, col);
     kit.wall.box(0, h + 0.6, z + d / 2 + 0.15, w + 0.6, 0.6, 0.3, col);
+    if (palette.pavilionRoof === 'pyramid') {
+      // A pavilion of a wet land: a pyramid of tile over its eaves in the roof colour, a fired finial at the peak.
+      kit.roof.add(shapes.pyr, dome, transform(0, h + 0.5, z, w + 2, 3.4, d + 2));
+      kit.stone.add(shapes.sph, dim(dome, 0.85), transform(0, h + 3.8, z, 0.35, 0.5, 0.35));
+      return;
+    }
     kit.stone.add(shapes.cyl16, col, transform(0, h + 0.6, z, 4.2, 1.4, 4.2));
     kit.roof.add(shapes.dome16, dome, transform(0, h + 1.95, z, 4.2, 3.6, 4.2));
     kit.stone.add(shapes.sph, color(palette.brass), transform(0, h + 3.7, z, 0.4, 0.6, 0.4));

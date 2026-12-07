@@ -65,6 +65,7 @@ test('createHarbourKit builds waterfront stores, landing furniture, naval yard a
       stores: [
         { u0: -120, u1: -20, v: 40, d: 13, district: 'stores' },
         { u0: -16, u1: 12, v: 36, d: 12, district: 'warehouse', house: { n: 3, shop: false } },
+        { u0: 20, u1: 90, v: 40, d: 13, district: 'pitched', roofs: [0x8a5440, 0x5f6266] },
       ],
       landing: {
         gate: [0, 44],
@@ -87,6 +88,18 @@ test('createHarbourKit builds waterfront stores, landing furniture, naval yard a
   assert.ok(placedHouses.length >= 5);
   assert.ok(placedHouses.some(house => house.spec.district === 'stores'));
   assert.ok(placedHouses.some(house => house.spec.district === 'warehouse'));
+  const gabled = placedHouses.filter(house => house.spec.district === 'pitched');
+  assert.ok(gabled.length >= 3);
+  for (const { spec } of gabled) {
+    assert.equal(spec.form, 'gable');
+    assert.equal(spec.pitched, true);
+    assert.equal(spec.frontage, undefined);
+    assert.ok(spec.rise > 0 && spec.rise <= 5.2);
+    assert.ok(Array.isArray(spec.rc) || typeof spec.rc === 'object');
+    assert.equal(spec.loadingBay, true);
+    assert.equal(spec.shop, false);
+  }
+  assert.ok(placedHouses.filter(house => house.spec.district === 'stores').every(house => house.spec.frontage === 'loft'));
   assert.ok(plan.storeGoods.length > 0);
   assert.equal(gates.length, 1);
   assert.equal(propsCalled.tollBooth, 1);
