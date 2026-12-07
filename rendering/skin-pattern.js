@@ -18,9 +18,9 @@ const vec3Expr = value => (typeof value === 'string' ? value : glslVec3(value));
 /** Default generic barbed skin-stripe appearance in linear RGB and bind-pose figure units (metres). */
 const DEFAULT_SKIN_PATTERN = {
   colour: [0.024, 0.015, 0.011], // dark stripe pigment in linear RGB
-  spacing: 0.088, //                distance between stripe centres on torso and limbs (m)
-  width: 0.22, //                   maximum stripe width as a fraction of spacing (< 0.5, wide bare skin between bands)
-  barb: 0.85, //                    organic sweep and barbed midline tapering strength (0..1)
+  spacing: 0.084, //                distance between stripe centres on torso and limbs (m)
+  width: 0.25, //                   maximum stripe width as a fraction of spacing (< 0.5, wide bare skin between bands)
+  barb: 1, //                       organic sweep and barbed midline tapering strength (0..1; 1 tapers tips to true zero)
   strength: 0.88, //                maximum pigment opacity into the skin (0..1)
   roughness: 0.8, //                matte weathered skin roughness on patterned skin (<= 0 keeps default)
   limbX: 0.19, //                   half-width past which a point belongs to an arm rather than torso (m)
@@ -100,12 +100,12 @@ function skinPatternShader(look = {}) {
           float spArm = smoothstep(${limbLo}, ${limbHi}, spAbsX) * (1.0 - smoothstep(1.42, 1.50, vL.y));
           float spSpace = mix(${spacing}, ${headSpacing}, spHead);
           // Continuous 3D wrapping across torso, arms, neck and outer head with long organic sweep and no x=0 V-kink.
-          float spTorsoSlope = -0.18 * spSmoothX;
-          float spArmSlope = -0.14 * (spAbsX - ${limbAxis}) + 0.14 * vL.z;
-          float spHeadSlope = 0.20 * spSmoothX - 0.05 * vL.z;
+          float spTorsoSlope = -0.26 * spSmoothX + 0.06 * vL.z;
+          float spArmSlope = -0.18 * (spAbsX - ${limbAxis}) + 0.16 * vL.z;
+          float spHeadSlope = 0.22 * spSmoothX - 0.05 * vL.z;
           float spSlope = mix(mix(spTorsoSlope, spArmSlope, spArm), spHeadSlope, spHead);
-          // Long-wavelength curve across the whole torso/limb so bands never break into short cells.
-          float spWave = ${barb} * spSpace * 0.16 * sin(vL.x * 7.5 + vL.z * 6.5 + vL.y * 3.2);
+          // Long-wavelength curve across the whole torso/limb so bands stay continuous without breaking into short cells.
+          float spWave = ${barb} * spSpace * 0.24 * sin(vL.x * 8.5 + vL.z * 7.0 + vL.y * 4.0);
           // Anchor vertical phase at headY so varying spSpace across the neck never compresses extra rings.
           float spPhase = (vL.y - ${headY} + spSlope + spWave) / spSpace;
           // Screen-space phase footprint computed on continuous phase before floor() to avoid seam spikes.
@@ -117,17 +117,17 @@ function skinPatternShader(look = {}) {
           float spSideVar = fract(sin(spBand * 19.13 + (vL.x >= 0.0 ? 1.7 : 5.3)) * 43758.5453);
           float spVar = mix(spBandVar, spSideVar, smoothstep(0.02, 0.08, spAbsX));
           // Fewer bands reach the back's middle (larger stop offset on back) so the spine stays open and clean.
-          float spTorsoStop = mix(0.012 + 0.095 * spVar, 0.058 + 0.115 * spVar, spBack);
-          float spTorsoTaper = smoothstep(spTorsoStop, spTorsoStop + 0.095, spAbsX);
-          float spBridge = (1.0 - spBack) * smoothstep(0.24, 0.0, spBandVar) * 0.65;
+          float spTorsoStop = mix(0.008 + 0.095 * spVar, 0.050 + 0.110 * spVar, spBack);
+          float spTorsoTaper = smoothstep(spTorsoStop, spTorsoStop + 0.100, spAbsX);
+          float spBridge = (1.0 - spBack) * smoothstep(0.24, 0.0, spBandVar) * 0.55;
           spTorsoTaper = max(spTorsoTaper, spBridge);
-          float spArmStop = -0.055 + 0.045 * spVar;
-          float spArmTaper = smoothstep(spArmStop, spArmStop + 0.055, spAbsX - ${limbAxis});
+          float spArmStop = -0.045 + 0.045 * spVar;
+          float spArmTaper = smoothstep(spArmStop, spArmStop + 0.065, spAbsX - ${limbAxis});
           float spHeadTaper = mix(1.0, smoothstep(0.015, 0.055, spAbsX), spBack);
           float spTaper = mix(1.0, mix(mix(spTorsoTaper, spArmTaper, spArm), spHeadTaper, spHead), ${barb});
           float spDuty = ${width} * spTaper;
           // Band-independent analytic mean coverage for shimmer-free far fade.
-          float spMidStop = mix(0.06, 0.115, spBack);
+          float spMidStop = mix(0.055, 0.105, spBack);
           float spTorsoMean = smoothstep(spMidStop - 0.03, spMidStop + 0.12, spAbsX);
           float spArmMean = smoothstep(-0.045, 0.035, spAbsX - ${limbAxis});
           float spMean = ${width} * mix(1.0, mix(mix(spTorsoMean, spArmMean, spArm), spHeadTaper, spHead), ${barb});
