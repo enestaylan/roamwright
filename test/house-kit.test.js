@@ -4,7 +4,7 @@ import { Group } from 'three';
 import { createHouseKit, createPooledKit, createUnitShapes } from '../index.js';
 import { cutKit } from '../geometry/house-kit-cut.js';
 import { facePut } from '../geometry/house-kit-frame.js';
-import { kitDecal, kitSoot, kitStain, kitTilled, kitWear } from '../geometry/house-kit-marks.js';
+import { kitDecal, kitSmudge, kitSoot, kitStain, kitTilled, kitWear } from '../geometry/house-kit-marks.js';
 import { KIT_KEYS } from '../geometry/house-kit-frame.js';
 import { baysOf, doorAlong, middleDoor } from '../geometry/house-kit-courtyard.js';
 
@@ -311,8 +311,13 @@ test('the marks a house wears are placed on their own: soot climbing from an ope
   assert.ok(soot.length > none, 'soot is drawn');
   const [low, high] = heights(soot, none);
   assert.ok(Math.abs(low - 2.2) < 1e-6 && Math.abs(high - 3.6) < 1e-6, `it climbs from the opening's head by its height (${low}, ${high})`);
+  kitSmudge(K, front, -1, 2.1, 1.6, 1.5);
+  const smudged = marks();
+  assert.ok(smudged.length > soot.length, 'a smudge is drawn');
+  const [foot, head] = heights(smudged, soot.length);
+  assert.ok(Math.abs(foot - 2.1) < 1e-6 && Math.abs(head - 3.6) < 1e-6, `a smudge stands from its foot by its height (${foot}, ${head})`);
   kitStain(K, front, 1, 4, 0.8, 1.2, 0.37);
-  assert.ok(marks().length > soot.length, 'a stain is drawn');
+  assert.ok(marks().length > smudged.length, 'a stain is drawn');
   const stained = marks().length;
   kitWear(K, 3, 2);
   assert.ok(marks().length > stained, 'wear runs along a wall');

@@ -100,6 +100,8 @@ import {
   createStormWall,
   createStreetLampNight,
   createTownGarden,
+  burnHouse,
+  kitScorched,
   GARDEN_PLANT_LOBES,
   STORM_WALL_COLORS,
   stormWallArrays,
@@ -300,6 +302,8 @@ assert.deepEqual(
 assert.deepEqual(alongRim([0, 10, 0, 4], 12), [10, 2]);
 assert.ok(GARDEN_PLANT_LOBES.shrub.length > 0 && CITY_GLOW_FALLOFF.length > 0 && STORM_WALL_COLORS.lit.length === 3);
 assert.equal(typeof createTownGarden, 'function');
+assert.equal(typeof burnHouse, 'function');
+assert.equal(typeof kitScorched, 'function');
 assert.equal(typeof createGardenPlantShapes, 'function');
 assert.equal(typeof createPlantList, 'function');
 assert.equal(GARDEN_PLANT_SEEN.shrub, 320);

@@ -15,6 +15,7 @@ import { createHouseKitExtras } from './house-kit-extras.js';
 import { createCourtyardParts } from './house-kit-courtyard-parts.js';
 import { createCourtyardRoof } from './house-kit-courtyard-roof.js';
 import { createCourtyardHouse } from './house-kit-courtyard.js';
+import { kitScorched } from './town-burned.js';
 
 const plainHash = (x, z, salt) => {
   const s = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453;
@@ -44,7 +45,7 @@ export const PLAIN_HOUSE_STYLE = Object.freeze({
  * radians, linear colours `col` for its walls and `rc` its roof, `seed` its random stream). `form` names a form: `gable`
  * (the default), `hip`, `body`, `flat`, `round`, `tower`, `dome`, `courtyard`, or one of `forms`; a spec whose `ruin` is
  * under 1 is built as a ruin. `build` names one of `builds` (built in place of a house: street clutter), and `extra` one of
- * `extras` (built after it), or either is a function of the caller's own (which only the page can call, not a worker).
+ * `extras` (built after it; `scorched`, soot over a burned house's openings, among them), or either is a function of the caller's own (which only the page can call, not a worker).
  *
  * A style (`styles[spec.style]`, {@link PLAIN_HOUSE_STYLE} where none): `material` ('stone', 'wood', or 'wall' for render
  * over brick), `storey` (metres), `timber` (the share of houses framed), `jetty` (the share jettied), `shutters`, `shops` and
@@ -98,7 +99,7 @@ export function createHouseKit({
     { kitCourtyardHouse } = createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, parts, roof });
   const forms = Object.assign(Object.create(null), builtIn, { courtyard: kitCourtyardHouse }, ownForms),
     builds = Object.assign(Object.create(null), more.builds, ownBuilds),
-    extras = Object.assign(Object.create(null), more.extras, ownExtras);
+    extras = Object.assign(Object.create(null), more.extras, { scorched: kitScorched }, ownExtras);
   const formOf = name => {
     let f = forms[name];
     for (let hops = 0; typeof f === 'string' && hops < 8; hops++) f = forms[f];
@@ -138,6 +139,7 @@ export function createHouseKit({
       hasShut: rand() < st.shutters,
       litP: s.litP ?? st.litShare ?? 0.32,
       rubble: !!s.rubble, // its walls of rubble stone, unplastered
+      openings: s.extra ? [] : null, // where the body laid its windows and doors, for an extra built over them (kitBody)
     };
     const bodyOpts = {
       n: s.n,
