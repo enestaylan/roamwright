@@ -120,20 +120,22 @@ function garmentSheenSnippet(kinds) {
 }
 
 // Progressive per-actor dust (x), sweat sheen (y), blood spatter (z), and scorch soot (w) accumulated across a scene.
-const actorWearSnippet = (smoothness, wear) => `/* glsl */
+// On patterned bare skin (patternMask > 0), heavy cloth-crumple spatter blobs and wet-gloss drops are attenuated so body markings stay legible.
+const actorWearSnippet = (smoothness, wear, patternMask = '0.0') => `/* glsl */
       if (dot(uActorWear, vec4(1.0)) > 0.001 && (${smoothness}) < 1.4) {
         vec3 wearSample = texture2D(uCrumple, vec2(atan(vL.x, vL.z) * 0.6366 + vL.y * 0.85, vL.y * 2.35)).rgb;
+        float patFade = 1.0 - 0.88 * clamp(${patternMask}, 0.0, 1.0);
         float hemWeight = 1.0 - smoothstep(0.18, 1.08, vL.y);
         float shoulderWeight = smoothstep(1.15, 1.52, vL.y) * (1.0 - smoothstep(1.54, 1.72, vL.y));
         float dustMask = clamp(uActorWear.x * (0.34 + 0.66 * hemWeight + 0.24 * shoulderWeight) * (0.55 + 0.7 * wearSample.g), 0.0, 0.78);
         diffuseColor.rgb = mix(diffuseColor.rgb, ${vec3Expr(wear.dustTint)} * (0.76 + 0.36 * wearSample.r), dustMask);
         float torsoMask = smoothstep(0.45, 1.48, vL.y) * (1.0 - smoothstep(1.52, 1.78, vL.y));
-        float spatter = smoothstep(0.66 - 0.26 * uActorWear.z, 0.86 - 0.22 * uActorWear.z, wearSample.r * 0.65 + wearSample.b * 0.45) * torsoMask * step(0.01, uActorWear.z);
+        float spatter = smoothstep(0.66 - 0.26 * uActorWear.z, 0.86 - 0.22 * uActorWear.z, wearSample.r * 0.65 + wearSample.b * 0.45) * torsoMask * step(0.01, uActorWear.z) * patFade;
         diffuseColor.rgb = mix(diffuseColor.rgb, ${vec3Expr(wear.spatterTint)}, clamp(spatter * uActorWear.z * 1.15, 0.0, 0.88));
         float scorchMask = clamp(uActorWear.w * (0.35 + 0.65 * wearSample.b) * smoothstep(0.15, 1.55, vL.y), 0.0, 0.82);
         diffuseColor.rgb *= 1.0 - ${wear.scorchDarken} * scorchMask;
         float skinMask = clamp(${smoothness}, 0.0, 1.0);
-        gWearRough = 0.14 * dustMask + 0.12 * scorchMask - 0.26 * uActorWear.y * skinMask - 0.32 * spatter * uActorWear.z;
+        gWearRough = 0.14 * dustMask + 0.12 * scorchMask - 0.26 * uActorWear.y * skinMask * patFade - 0.32 * spatter * uActorWear.z;
       }`;
 
 // Crisp view-space corneal catchlight and subtle wet tearline sheen on eye vertices (tagged above skin smoothness > 1.5).
@@ -171,6 +173,7 @@ function garmentShader({
   mailKind = 4,
   plateKind = 5,
   wear = {},
+  patternMask = '0.0',
 } = {}) {
   const sampleArea = (textureSize * textureSize).toFixed(1);
   const weaveScale = typeof scale === 'number' ? scale.toFixed(4) : scale;
@@ -196,7 +199,7 @@ function garmentShader({
         plateKind,
         sampleArea,
       })}
-      ${actorWearSnippet(smoothness, resolvedWear)}`,
+      ${actorWearSnippet(smoothness, resolvedWear, patternMask)}`,
     normal: FOLD_RELIEF,
     roughness: `roughnessFactor = mix(mix(roughnessFactor, 0.56, clamp(${smoothness}, 0.0, 1.0)), 0.06, clamp(${smoothness} - 1.0, 0.0, 1.0));`,
     metalness: garmentSheenSnippet(kinds),
