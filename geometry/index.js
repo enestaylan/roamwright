@@ -178,7 +178,7 @@ export {
 export { townLots } from './town-lots.js';
 export { compoundLots, createTownCompounds } from './town-compound.js';
 export { paintTown } from './town-ground.js';
-export { createTownHouses } from './town-houses.js';
+export { createTownHouses, PITCHED_DEFAULTS } from './town-houses.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';
 export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
