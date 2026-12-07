@@ -103,6 +103,7 @@ Import modules by path, for example `roamwright/geometry/builder.js`. Browse the
 | Movement                 | `motion/player.js`, `motion/biped-stride.js`                                                                                                                        |
 | Scene playback           | `runtime/cue-cursor.js`, `runtime/scene-script.js`, `motion/melee-combat.js`, `rendering/camera-track.js`, `rendering/scene-shots.js`, `rendering/scene-markers.js` |
 | Background jobs          | `runtime/pool.js`, `runtime/worker.js`, `runtime/grid-rows.js`                                                                                                      |
+| Look checks              | `tools/stills.cjs` (stills and sweeps), `math/ground-samples.js` (open country, coast and road points to sweep)                                                     |
 | A world's toolchain      | `scripts/world.mk` (make recipes), `scripts/serve.py` (local server), `scripts/dev-engine.py` (unreleased engine)                                                   |
 
 ## Static delivery
