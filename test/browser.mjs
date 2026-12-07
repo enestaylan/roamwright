@@ -234,6 +234,8 @@ try {
       for (const seed of [42, 81]) {
         await page.goto(base + '/examples/' + example + '?seed=' + seed);
         await page.waitForFunction(() => document.querySelector('canvas')?.width === innerWidth);
+        // the knowledge graph is laid out a slice a frame after its canvas is sized: its picture once the layout is done
+        if (example === 'knowledge-graph.html') await page.waitForFunction(() => document.querySelector('.kg-status')?.hidden);
         // the canvas fills the page: a page shot skips Playwright's wait for a live canvas to hold still, which a busy Mac fails
         captures.push(await page.screenshot({ style: 'header, footer, aside { visibility: hidden }', timeout: 60000 }));
         if (example === 'props-and-plants.html') {
