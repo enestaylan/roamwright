@@ -69,13 +69,34 @@ function startSceneByQueryInPage({ debug, query }) {
 }
 
 /**
- * Starts a scene inside the page by exact event id.
+ * Starts a scene inside the page by exact event id, and asks again until the director has taken it: a world may pass over
+ * a start that comes while the page is not yet ready to play (still entering a land, or on its title), and a start asked
+ * once at a fixed moment after a route opens lost that race now and then. Resolves whether the director took the scene
+ * within `acceptMs` (true at once where the contract has no director to ask).
  * Passed to `page.evaluate`; must remain self-contained.
  *
- * @param {{ debug: string, id: string }} arg
+ * @param {{ debug: string, id: string, acceptMs?: number, everyMs?: number }} arg
+ * @returns {boolean|Promise<boolean>}
  */
-function startSceneInPage({ debug, id }) {
-  window[debug].startScene(id);
+function startSceneInPage({ debug, id, acceptMs = 30000, everyMs = 100 }) {
+  const app = window[debug];
+  const taken = () => {
+    const d = app.director;
+    if (!d) return true;
+    return Boolean((d.ev && (d.ev.id ?? id) === id) || (d.preparing && (d.preparing.id ?? id) === id));
+  };
+  app.startScene(id);
+  if (taken()) return true;
+  const t0 = performance.now();
+  return new Promise(resolve => {
+    const ask = setInterval(() => {
+      if (!taken()) app.startScene(id);
+      if (taken() || performance.now() - t0 > acceptMs) {
+        clearInterval(ask);
+        resolve(taken());
+      }
+    }, everyMs);
+  });
 }
 
 /**
