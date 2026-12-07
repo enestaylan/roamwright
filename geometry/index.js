@@ -19,6 +19,18 @@ export { createUnitShapes, createFigureUnitShapes } from './primitives.js';
 export { buildChunkArrays, buildFineChunkArrays } from './terrain-chunk-arrays.js';
 export { createLand } from './land.js';
 export { createLandSheet } from './land-sheet.js';
+export {
+  GROUND_GRAIN_METRES,
+  GROUND_SQUARE_SLICES,
+  groundSkirtGeometry,
+  groundSkirtGeometryAsync,
+  groundSquareGeometry,
+  groundSquareGeometryAsync,
+  shadeGroundPoints,
+  shapeGroundGeometry,
+  shapeGroundGeometryAsync,
+  vertexNormalsInSlices,
+} from './ground-square.js';
 export { createLandWaters } from './land-waters.js';
 export { createEarthworks } from './land-earthworks.js';
 export { createDitchedGround } from './land-ditches.js';
