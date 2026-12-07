@@ -28,6 +28,7 @@ const HOLD = {
   sword: { r: 0.015, stow: 'hip' },
   rapier: { r: 0.013, stow: 'hip' },
   daggers: { r: 0.012, stow: 'belt', both: 1 },
+  knife: { r: 0.012, stow: 'belt' }, // one short fighting knife, in the right hand
   scimitars: { r: 0.015, stow: 'belt', both: 1 }, // one in each hand
   axe: { r: 0.016, stow: 'back' },
   mace: { r: 0.017, stow: 'back' },
@@ -52,6 +53,7 @@ const BLADES = {
   sword: [0.9, 0.05, 'steel', 0.15],
   rapier: [0.95, 0.02, 'steel', 0.1],
   daggers: [0.3, 0.034, 'steel', 0.07],
+  knife: [0.24, 0.036, 'steel', 0.05],
   scimitars: [0.74, 0.056, 'steel', 0.09],
 };
 /**

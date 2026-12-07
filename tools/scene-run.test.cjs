@@ -8,6 +8,7 @@ const {
   readyPageForSceneInPage,
   readProblemsInPage,
   startSceneByQueryInPage,
+  startSceneInPage,
 } = require('./scene-run.cjs');
 const { parseSceneBatchArgs, defaultBatchBeats } = require('./scene-batch.cjs');
 
@@ -97,5 +98,40 @@ test('page-side scene helpers talk strictly to window[debug]', () => {
   } finally {
     global.window = prevWindow;
     global.document = prevDoc;
+  }
+});
+
+test('startSceneInPage asks again until the director takes the scene', async () => {
+  const prevWindow = global.window;
+  try {
+    let asks = 0;
+    const director = { ev: null, preparing: null };
+    // the page passes over the first two starts (not yet ready to play), then takes the third
+    global.window = {
+      WORLD: {
+        director,
+        startScene(id) {
+          if (++asks >= 3) director.preparing = { id };
+        },
+      },
+    };
+    assert.equal(await startSceneInPage({ debug: 'WORLD', id: 'parley', everyMs: 5 }), true);
+    assert.equal(asks, 3);
+    assert.equal(director.preparing.id, 'parley');
+
+    // a scene the director already holds is asked for once, and not again
+    asks = 0;
+    assert.equal(await startSceneInPage({ debug: 'WORLD', id: 'parley', everyMs: 5 }), true);
+    assert.equal(asks, 1);
+
+    // a start never taken gives up after acceptMs and says so
+    global.window = { WORLD: { director: { ev: null, preparing: null }, startScene() {} } };
+    assert.equal(await startSceneInPage({ debug: 'WORLD', id: 'parley', acceptMs: 30, everyMs: 5 }), false);
+
+    // a contract with no director is taken at once
+    global.window = { WORLD: { startScene() {} } };
+    assert.equal(await startSceneInPage({ debug: 'WORLD', id: 'parley' }), true);
+  } finally {
+    global.window = prevWindow;
   }
 });
