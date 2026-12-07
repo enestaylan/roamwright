@@ -300,6 +300,43 @@ test('url router normalises slashes, parses slug routes, and dispatches deep lin
   assert.equal(histCalls[1][2], '/world/');
 });
 
+test('url router follows a path at once or after arrival, holding the address bar while it settles', () => {
+  const went = [],
+    shown = [];
+  let tick = null,
+    now = 1000;
+  const router = createUrlRouter({
+    basePath: '/',
+    isActive: () => true,
+    getCurrentPath: () => 'title',
+    onNavigate: p => went.push(p),
+    getTitle: p => p,
+    host: {
+      location: { pathname: '/events', search: '' },
+      history: { replaceState: (_s, _t, url) => shown.push(url), pushState() {} },
+      document: { title: '' },
+      window: makeEl('window'),
+      performance: { now: () => now },
+      setInterval: fn => ((tick = fn), 1),
+      clearInterval() {},
+      setTimeout: fn => fn(),
+    },
+  });
+  router.start();
+  router.follow('events');
+  assert.deepEqual(went, ['events'], 'followed at once');
+  tick();
+  assert.deepEqual(went, ['events'], 'the start path is not followed a second time');
+  assert.deepEqual(shown, ['/events'], 'the address bar is held while the page settles');
+  now += 3000;
+  tick();
+  assert.equal(shown.at(-1), '/title');
+  router.follow('location/pier', { afterArrival: true });
+  assert.deepEqual(went, ['events'], 'not yet');
+  tick();
+  assert.deepEqual(went, ['events', 'location/pier'], 'followed on the next active poll');
+});
+
 test('relation graph OBB collision and SVG generation are deterministic', () => {
   assert.equal(boxesOverlapOBB({ x: 0, y: 0, w: 10, h: 10, angle: 0 }, { x: 15, y: 0, w: 10, h: 10, angle: 0 }), true);
   assert.equal(boxesOverlapOBB({ x: 0, y: 0, w: 10, h: 10, angle: 0 }, { x: 30, y: 0, w: 10, h: 10, angle: 0 }), false);

@@ -103,6 +103,7 @@ export {
 } from './whereabouts.js';
 export { createUrlRouter, decodeRouteSegment, defaultSlug, normalizeSlash, parseRoutePath } from './url-router.js';
 export { createPanelShell, scrollItemIntoView } from './panel-shell.js';
+export { createPageFirst } from './page-first.js';
 export { boxesOverlapOBB, placeLinkLabel, renderRelationGraph } from './relation-graph.js';
 export { lowerQualityLevel, watchContextLost } from './context-lost.js';
 export { extractBuildId, watchBuildFreshness } from './build-freshness.js';
