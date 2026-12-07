@@ -5,12 +5,23 @@ import { createFigureAssembler } from 'roamwright/rendering/figure-skeleton.js';
 import { createShields } from 'roamwright/rendering/figure-shield.js';
 
 const SIZE = 96;
-const LOOK = { h: 1, w: 1, skin: 0xd0a888, hair: 0x2a2018, hairStyle: 'short', garb: 'tunic', c1: 0xc02020, c2: 0x302010, item: 'sword' };
+const LOOK = {
+  h: 1,
+  w: 1,
+  skin: 0xd0a888,
+  hair: 0x2a2018,
+  hairStyle: 'short',
+  garb: 'tunic',
+  c1: 0xc02020,
+  c2: 0x302010,
+  item: 'sword',
+  mask: 'plain',
+};
 
 // A person put together from the bodies a figure builder made draws its near mesh and its far one, skinned to one skeleton,
 // in the colours of its look, and a shield strapped to its hand draws with it.
 export function run(canvas) {
-  const { buildBody } = createFigureBuilder();
+  const { buildBody } = createFigureBuilder({ masks: { plain: { colour: 0xe3ded2 } } });
   const material = new THREE.MeshBasicMaterial({ vertexColors: true });
   const { assembleFigure } = createFigureAssembler({ material: () => material });
   const geo = body => ({ ...body, geo: geometryOf(body.parts) });

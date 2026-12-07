@@ -3,6 +3,7 @@ import { SHAPES } from '../geometry/animal-shapes.js';
 import { geometryOf } from '../geometry/builder.js';
 import { NO_ANIMAL_OPTIONS } from '../geometry/animal-options.js';
 import { WITHERS, canineBodies, canineRig } from '../geometry/animal-canine-body.js';
+import { canineEyeLost } from '../geometry/animal-canine-head.js';
 import { BONE, bindRig } from '../motion/quadruped.js';
 
 // ════════════════════════════════════════════════════════════════════════
@@ -18,6 +19,7 @@ function burningEyes(L, H, HM, headBone, joints) {
     { ball, eye } = H,
     g = new THREE.Group();
   [-1, 1].forEach((s, i) => {
+    if (canineEyeLost(L, s)) return;
     const at = new THREE.Vector3(s * (ball.x + ball.pupilAt[0]), eye[1], eye[2] + ball.pupilAt[1]).applyMatrix4(HM),
       m = new THREE.Mesh(SHAPES.sph, new THREE.MeshBasicMaterial({ color: new THREE.Color(iris[i % iris.length]).multiplyScalar(2.2) }));
     m.position.set(at.x - joints[BONE.head][0], at.y - joints[BONE.head][1], at.z - joints[BONE.head][2]);
@@ -31,8 +33,9 @@ function burningEyes(L, H, HM, headBone, joints) {
 /**
  * A canine of the breed its look names, as a figure: a near and a far mesh on one skeleton (the far one hidden; a caller shows
  * the one that suits the distance), and the rig that moves it (`caninePose` of motion/animal-canine-bearing.js).
- * @param {{ breed?: string, h?: number, glow?: number | number[] }} L Its look: its breed and colours (`canineBodies`), its
- *   height against its breed's (h), and the colours of eyes that burn, if they do (glow, sRGB hex, one or one an eye).
+ * @param {{ breed?: string, h?: number, glow?: number | number[], blind?: number | number[] }} L Its look: its breed and colours
+ *   (`canineBodies`), its height against its breed's (h), and the colours of eyes that burn, if they do (glow, sRGB hex, one or
+ *   one an eye). `blind` names a side sign (-1 left, +1 right), or both in an array, whose sockets stay closed.
  * @param {THREE.Material} material The skins' material, which reads the colours and tags of the arrays' vertices.
  * @param {import('../geometry/animal-options.js').AnimalKitOptions} [options] The world's breeds and girth.
  * @param {object[]} [bodies] The meshes' arrays, [far, near], if a pool's workers built them (`canineBodies`).

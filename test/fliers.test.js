@@ -5,7 +5,7 @@ import { GB } from '../geometry/builder.js';
 import { MOTH_LOOK, flierArrays, mothShape, shapeBuilder, wingFan } from '../geometry/flier-shapes.js';
 import { addSegmentedTail } from '../geometry/segmented-tail.js';
 import { defaultUnitShapes } from '../geometry/primitives.js';
-import { CORVID_TALL } from '../geometry/flier-corvid-body.js';
+import { CORVID_LOOK, CORVID_TALL, corvidPalette } from '../geometry/flier-corvid-body.js';
 import { drawPerchedCorvid } from '../geometry/flier-corvid-wings.js';
 import { soaringBirdGeometry } from '../geometry/flier-soaring-bird.js';
 import { mulberry32 } from '../math/random.js';
@@ -235,6 +235,20 @@ test('a corvid stands its height, perches into a builder, and its pose beats on 
   const silentPitch = actor.head.rotation.x;
   corvidPose(actor, { talking: true }, 0.05, speakingAt);
   assert.ok(Math.abs(actor.head.rotation.x - silentPitch - 0.14) < 1e-6, 'speech adds its croaking nod');
+});
+
+test('a corvid collar changes only its neck bands', () => {
+  const plain = corvidPalette(CORVID_LOOK),
+    collared = corvidPalette({ ...CORVID_LOOK, collar: 0xd8d4c8 }),
+    before = [0, 0, 0, 0],
+    after = [0, 0, 0, 0];
+  plain.coat(before, 0, 0.55, 0, 0, 1);
+  collared.coat(after, 0, 0.55, 0, 0, 1);
+  assert.notDeepEqual(before, after, 'the body collar is coloured');
+  assert.ok(after[0] > before[0] && after[1] > before[1]);
+  plain.coat(before, 0, 0.3, 0, 0, 1);
+  collared.coat(after, 0, 0.3, 0, 0, 1);
+  assert.deepEqual(before, after, 'plumage outside the collar is unchanged');
 });
 
 test('every bird look flocks and a soaring bird weighs its wings from the shoulder out', () => {

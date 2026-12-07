@@ -126,6 +126,25 @@ function splinedTube(
 }
 
 /**
+ * The `spline.bones` option of {@link sweepTube} for a tube swept through a chain of joints: each span between two of its
+ * points follows the bone given for it, and for a quarter of a span either side of a joint it is shared half and half with its
+ * neighbour's bone, so a bend at the joint does not crease the skin.
+ * @param {number[]} spanBones - One bone index for each span (one fewer than the tube's points).
+ * @returns {(fraction: number, out: number[]) => void} Fills `out` with `[first bone, second bone, share of the first]`.
+ */
+export function chainBones(spanBones) {
+  const spans = spanBones.length;
+  return (fraction, out) => {
+    const s = Math.min(spans - 1e-6, fraction * spans),
+      i = Math.floor(s),
+      t = s - i;
+    out[0] = spanBones[i];
+    out[1] = spanBones[t < 0.5 ? Math.max(0, i - 1) : Math.min(spans - 1, i + 1)];
+    out[2] = t < 0.25 ? 0.5 + t * 2 : t > 0.75 ? 1 - (t - 0.75) * 2 : 1;
+  };
+}
+
+/**
  * Append an uncapped tube along an ordered, smoothly turning path to a GeometryBuilder.
  * Points and radii are in local metres. Applies the builder's translation, emits radial
  * normals and two unindexed triangles per side per span. Repeated points retain their

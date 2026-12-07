@@ -140,6 +140,17 @@ function catFace(H) {
   return H;
 }
 
+/**
+ * Whether one side of a canine's face has a closed, sightless eye socket. `blind` is a side sign (-1 left, +1 right), or an
+ * array of side signs; no eyes are lost when it is absent.
+ * @param {object} look The canine's look.
+ * @param {-1|1} side The side of its face.
+ * @returns {boolean}
+ */
+export function canineEyeLost(look, side) {
+  return look.blind === side || (Array.isArray(look.blind) && look.blind.includes(side));
+}
+
 // The head: skull, brow and face as one skin, with sockets for the eyes; the lower jaw on its hinge; nose, eyes, whisker pads,
 // ears, teeth and tongue. Built along its own length and set on the poll.
 function head(b, H, p, L, coat, detail) {
@@ -207,7 +218,7 @@ function head(b, H, p, L, coat, detail) {
       col[3] = lerp(col[3], SMOOTH, inside);
     },
   });
-  // nose, eyes, whisker pads, ears
+  // nose, eyes, whisker pads, ears; a blind side keeps its closed socket rather than an eyeball
   b.bone = BONE.head;
   b.tv = WET;
   b.add(SHAPES.sph, H.noseColour, TRS(...H.noseTip));
@@ -218,10 +229,15 @@ function head(b, H, p, L, coat, detail) {
       [rx, ry, rz] = ball.size,
       [px, py, pz] = ball.pupil;
     b.bone = BONE.head;
-    b.tv = EYE_TAG;
-    b.add(SHAPES.sph, C(iris[i % iris.length]), TRS(x, eye[1], eye[2], rx, ry, rz, s * ball.turn));
-    if (L.pupil !== false)
-      b.add(SHAPES.sph, BLACK, TRS(x + s * ball.pupilAt[0], eye[1], eye[2] + ball.pupilAt[1], px, py, pz, s * ball.turn));
+    if (canineEyeLost(L, s)) {
+      b.tv = 0;
+      b.add(SHAPES.sph, C(L.blindColour ?? 0x342a25), TRS(x, eye[1], eye[2], rx * 0.92, ry * 0.18, rz * 0.92, s * ball.turn));
+    } else {
+      b.tv = EYE_TAG;
+      b.add(SHAPES.sph, C(iris[i % iris.length]), TRS(x, eye[1], eye[2], rx, ry, rz, s * ball.turn));
+      if (L.pupil !== false)
+        b.add(SHAPES.sph, BLACK, TRS(x + s * ball.pupilAt[0], eye[1], eye[2] + ball.pupilAt[1], px, py, pz, s * ball.turn));
+    }
     if (H.pads) pad(b, H, skin, s);
     ear(b, H, p, L, coat, s, detail);
   });
