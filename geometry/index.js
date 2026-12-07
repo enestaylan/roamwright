@@ -22,6 +22,7 @@ export { createLandSheet } from './land-sheet.js';
 export { createLandWaters } from './land-waters.js';
 export { createEarthworks } from './land-earthworks.js';
 export { createDitchedGround } from './land-ditches.js';
+export { createLandSwells, SWELL_DEFAULTS } from './land-swells.js';
 export { createMoundFaces } from './land-mound-faces.js';
 export { createTownGround } from './land-town-ground.js';
 export { createDryBasin } from './land-dry-basin.js';
