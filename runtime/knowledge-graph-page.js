@@ -6,15 +6,17 @@
  * each on and off, the drawn graph (pan by dragging, zoom with the wheel, a pinch or the buttons; hover or tap a node to light
  * its ties), and a card for the chosen node: its kind, name and line, the link to its own page, and its neighbours by kind.
  *
- * The graph is laid out once for each filter value, by the world's `layout` (a worker of its pool), and drawn only when
- * something changes. The document, window and layout come in as parameters.
+ * The graph is laid out once for each filter value, a slice a frame (`layOutGraphInSlices`) unless the world brings its own
+ * `layout`, and drawn only when something changes. The document, window and layout come in as parameters. Its markup is
+ * built in runtime/knowledge-graph-markup.js.
  * @module
  */
 
 import { layOutGraphInSlices } from './graph-layout.js';
 import { nodeRadius } from './knowledge-graph.js';
 import { blendGraphCamera, createGraphCamera, drawKnowledgeGraph, frameGraph, nodeAtPoint, zoomGraphAt } from './knowledge-graph-view.js';
-import { KNOWLEDGE_GRAPH_CSS } from './knowledge-graph-style.js';
+import { graphCardHtml, graphLegendHtml, graphPageHtml, graphResultsHtml } from './knowledge-graph-markup.js';
+import { addKnowledgeGraphStyle, knowledgeGraphLook } from './knowledge-graph-style.js';
 
 const FLIGHT_MS = 650; // a flight to a chosen node
 const DRAG_PIXELS = 5; // a press that moves less than this is a tap
@@ -22,8 +24,6 @@ const WHEEL_ZOOM = 0.0016; // the zoom per pixel of wheel
 const LAYOUT_UNITS_PER_PIXEL = 1.6; // about how many layout units a pixel of the fitted view spans, per `scaling` unit
 const RESULTS = 8;
 const VIEW_FOR_FULL_SIZE = 1100; // a view this wide (or 1.6 times this tall) draws nodes at their full radius
-
-const escapeHtml = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * Makes a knowledge-graph page in `root`.
@@ -73,12 +73,7 @@ export function createKnowledgeGraphPage({
     firstIn: 'First in',
     ...words,
   };
-  if (!doc.getElementById('kg-style')) {
-    const style = doc.createElement('style');
-    style.id = 'kg-style';
-    style.textContent = KNOWLEDGE_GRAPH_CSS;
-    doc.head.append(style);
-  }
+  addKnowledgeGraphStyle(doc);
   const colors = Object.fromEntries(kinds.map(k => [k.id, k.color]));
   const kindOf = Object.fromEntries(kinds.map(k => [k.id, k]));
   const kindOrder = kinds.map(k => k.id);
@@ -86,15 +81,7 @@ export function createKnowledgeGraphPage({
   const viewRadius = new Float32Array(radius); // the radii drawn: smaller on a small view, so its nodes stand apart
 
   root.classList.add('kg');
-  root.innerHTML =
-    `<div class="kg-bar"><div class="kg-find"><input type="search" autocomplete="off" spellcheck="false" aria-label="${escapeHtml(say.placeholder)}" placeholder="${escapeHtml(say.placeholder)}" /><ul class="kg-results" hidden></ul></div>` +
-    (books
-      ? `<label class="kg-filter">${escapeHtml(filterLabel)} <select>${books.map(b => `<option value="${b.value}">${escapeHtml(b.label)}</option>`).join('')}</select></label>`
-      : '') +
-    `<div class="kg-legend" role="group" aria-label="Kinds shown"></div></div>` +
-    `<div class="kg-stage"><canvas aria-label="The knowledge graph"></canvas><p class="kg-status" hidden></p>` +
-    `<div class="kg-zoom"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="fit" aria-label="Show it all">⤢</button></div>` +
-    `<aside class="kg-card" hidden></aside></div>`;
+  root.innerHTML = graphPageHtml(say, books, filterLabel);
   const $ = selector => root.querySelector(selector);
   const input = $('.kg-find input'),
     results = $('.kg-results'),
@@ -127,18 +114,6 @@ export function createKnowledgeGraphPage({
   const drawn = { x: null, y: null, radius: viewRadius, shown: shown.nodes };
   if (select) select.value = String(book);
 
-  function style() {
-    const read = name => host.getComputedStyle?.(root).getPropertyValue(name).trim();
-    return {
-      edge: read('--kg-edge') || 'rgba(160, 200, 190, 0.16)',
-      rim: read('--kg-rim') || 'rgba(6, 12, 14, 0.85)',
-      label: read('--kg-text') || '#e9e2d0',
-      labelDim: read('--kg-dim') || 'rgba(159, 176, 171, 0.6)',
-      halo: read('--kg-halo') || 'rgba(7, 13, 16, 0.9)',
-      ring: read('--kg-ring') || '#e9e2d0',
-      font: `12px ${read('--kg-font') || 'system-ui, sans-serif'}`,
-    };
-  }
   let look = null;
 
   // ── drawing, only when something changed ──
@@ -154,7 +129,7 @@ export function createKnowledgeGraphPage({
       else redraw();
     }
     if (!positions || !width || !height) return;
-    look ??= style();
+    look ??= knowledgeGraphLook(host, root);
     const focus = hovered >= 0 ? hovered : chosen;
     lit = focus >= 0 ? litAround(focus) : null;
     drawKnowledgeGraph(context, {
@@ -292,13 +267,7 @@ export function createKnowledgeGraphPage({
     graph.nodes.forEach(node => {
       if (node.book <= currentBook()) counts.set(node.kind, (counts.get(node.kind) ?? 0) + 1);
     });
-    legend.innerHTML = kinds
-      .filter(k => counts.get(k.id))
-      .map(
-        k =>
-          `<button type="button" data-kind="${escapeHtml(k.id)}" aria-pressed="${!kindsOff.has(k.id)}"><i class="kg-dot" style="background:${k.color}"></i>${escapeHtml(k.plural ?? k.name)} <small>${counts.get(k.id)}</small></button>`,
-      )
-      .join('');
+    legend.innerHTML = graphLegendHtml(kinds, counts, kindsOff);
   }
   const currentBook = () => (select ? Number(select.value) : book);
   function reshow() {
@@ -340,39 +309,15 @@ export function createKnowledgeGraphPage({
       card.innerHTML = '';
       return;
     }
-    const node = graph.nodes[chosen];
-    const kind = kindOf[node.kind] ?? { name: node.kind, color: '#999' };
-    const bookName = books?.find(b => b.value === node.book)?.label;
-    const groups = graph.neighbours(chosen, { shown, kindOrder });
-    const ties = groups
-      .flatMap(g => g.items)
-      .filter(item => item.edge.label)
-      .map(({ node: other, edge }) => {
-        const [a, b] = edge.from === chosen ? [node, other] : [other, node];
-        return `<li><b>${escapeHtml(a.label)}</b> ${escapeHtml(edge.label)} <b>${escapeHtml(b.label)}</b></li>`;
-      });
-    card.innerHTML =
-      `<button class="kg-x" type="button" aria-label="Close">×</button>` +
-      `<div class="kg-kind"><i class="kg-dot" style="background:${kind.color}"></i>${escapeHtml(kind.name)}${bookName ? ` · ${escapeHtml(say.firstIn)} ${escapeHtml(bookName)}` : ''}</div>` +
-      `<h3>${escapeHtml(node.label)}</h3>` +
-      (node.text ? `<p>${escapeHtml(node.text)}</p>` : '') +
-      (node.path
-        ? `<a class="kg-open" href="${escapeHtml(href(node.path))}" data-path="${escapeHtml(node.path)}">${escapeHtml(say.open)} →</a>`
-        : '') +
-      (ties.length ? `<ul class="kg-ties">${ties.join('')}</ul>` : '') +
-      groups
-        .map(
-          g =>
-            `<h4>${escapeHtml(kindOf[g.kind]?.plural ?? g.kind)} · ${g.items.length}</h4><div class="kg-chips">` +
-            g.items
-              .map(
-                ({ node: other }) =>
-                  `<button type="button" data-node="${escapeHtml(other.id)}"><i class="kg-dot" style="background:${colors[other.kind] ?? '#999'}"></i><span>${escapeHtml(other.label)}</span></button>`,
-              )
-              .join('') +
-            `</div>`,
-        )
-        .join('');
+    card.innerHTML = graphCardHtml({
+      index: chosen,
+      node: graph.nodes[chosen],
+      groups: graph.neighbours(chosen, { shown, kindOrder }),
+      kindOf,
+      books,
+      href,
+      say,
+    });
     card.hidden = false;
     card.scrollTop = 0;
   }
@@ -396,14 +341,7 @@ export function createKnowledgeGraphPage({
       results.hidden = true;
       return;
     }
-    results.innerHTML = found.length
-      ? found
-          .map(
-            ({ node }, i) =>
-              `<li><button type="button" data-node="${escapeHtml(node.id)}" class="${i === picked ? 'on' : ''}"><i class="kg-dot" style="background:${colors[node.kind] ?? '#999'}"></i><b>${escapeHtml(node.label)}</b><small>${escapeHtml(kindOf[node.kind]?.name ?? node.kind)}</small></button></li>`,
-          )
-          .join('')
-      : `<li class="none">${escapeHtml(say.none)}</li>`;
+    results.innerHTML = graphResultsHtml(found, picked, kindOf, say.none);
     results.hidden = false;
   }
   function mark(next) {

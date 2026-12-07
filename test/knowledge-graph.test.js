@@ -13,6 +13,7 @@ import {
   zoomGraphAt,
 } from '../runtime/knowledge-graph-view.js';
 import { mulberry32 } from '../math/random.js';
+import { graphCardHtml, graphLegendHtml, graphResultsHtml } from '../runtime/knowledge-graph-markup.js';
 
 const nodes = [
   { id: 'p:ada', kind: 'person', label: 'Ada Stonehand', text: 'A mason of the harbour town.', path: 'person/ada' },
@@ -253,4 +254,41 @@ test('a layout run in slices over frames ends where one run at once does', async
   const stepped = createGraphLayout(input);
   assert.equal(stepped.step(59), false);
   assert.equal(stepped.step(5), true);
+});
+
+test('the page markup: a card with its ties as sentences and its neighbours by kind, a legend, results; every word escaped', () => {
+  const graph = createKnowledgeGraph({
+    nodes: [
+      { id: 'a', kind: 'person', label: 'Ann <the bold>', text: 'A "sailor".', path: 'person/ann', book: 2 },
+      { id: 'b', kind: 'person', label: 'Bo' },
+      { id: 'p', kind: 'place', label: 'Port' },
+    ],
+    edges: [
+      { from: 'b', to: 'a', kind: 'tie', label: 'serves' },
+      { from: 'a', to: 'p', kind: 'home' },
+    ],
+  });
+  const kindOf = { person: { name: 'Person', plural: 'People', color: '#88f' }, place: { name: 'Place', plural: 'Places', color: '#8f8' } };
+  const html = graphCardHtml({
+    index: 0,
+    node: graph.nodes[0],
+    groups: graph.neighbours(0, { shown: graph.shown({ book: 3 }), kindOrder: ['person', 'place'] }),
+    kindOf,
+    books: [{ value: 2, label: 'Book Two' }],
+    href: path => '/site/' + path + '/',
+    say: { open: 'Open its page', firstIn: 'First in' },
+  });
+  assert.ok(html.includes('<h3>Ann &lt;the bold&gt;</h3>') && html.includes('A &quot;sailor&quot;.'), 'words escaped');
+  assert.ok(html.includes('First in Book Two'));
+  assert.ok(html.includes('href="/site/person/ann/"'));
+  assert.ok(html.includes('<li><b>Bo</b> serves <b>Ann &lt;the bold&gt;</b></li>'), 'a tie read from its own end');
+  assert.ok(html.indexOf('People · 1') < html.indexOf('Places · 1'), "neighbours grouped in the kinds' order");
+  const legend = graphLegendHtml(
+    Object.entries(kindOf).map(([id, k]) => ({ id, ...k })),
+    new Map([['person', 2]]),
+    new Set(['person']),
+  );
+  assert.ok(legend.includes('aria-pressed="false"') && !legend.includes('Places'), 'a kind with no nodes has no button');
+  assert.ok(graphResultsHtml([], 0, kindOf, 'Nothing').includes('Nothing'));
+  assert.ok(graphResultsHtml(graph.find('bo'), 0, kindOf, 'Nothing').includes('class="on"'));
 });

@@ -96,3 +96,35 @@ export const KNOWLEDGE_GRAPH_CSS = `
   .kg-card h3 { font-size: 18px; }
 }
 `;
+
+/**
+ * Puts the stylesheet in a document, once.
+ * @param {Document} doc
+ */
+export function addKnowledgeGraphStyle(doc) {
+  if (doc.getElementById('kg-style')) return;
+  const style = doc.createElement('style');
+  style.id = 'kg-style';
+  style.textContent = KNOWLEDGE_GRAPH_CSS;
+  doc.head.append(style);
+}
+
+/**
+ * The canvas's look as the page's `--kg-*` custom properties set it (edges, node rims, labels, their halo, the chosen ring
+ * and the labels' font), with the dark defaults where a world sets none.
+ * @param {{ getComputedStyle?: (element: Element) => CSSStyleDeclaration }} host
+ * @param {Element} root The page's element.
+ * @returns {{ edge: string, rim: string, label: string, labelDim: string, halo: string, ring: string, font: string }}
+ */
+export function knowledgeGraphLook(host, root) {
+  const read = name => host.getComputedStyle?.(root).getPropertyValue(name).trim();
+  return {
+    edge: read('--kg-edge') || 'rgba(160, 200, 190, 0.16)',
+    rim: read('--kg-rim') || 'rgba(6, 12, 14, 0.85)',
+    label: read('--kg-text') || '#e9e2d0',
+    labelDim: read('--kg-dim') || 'rgba(159, 176, 171, 0.6)',
+    halo: read('--kg-halo') || 'rgba(7, 13, 16, 0.9)',
+    ring: read('--kg-ring') || '#e9e2d0',
+    font: `12px ${read('--kg-font') || 'system-ui, sans-serif'}`,
+  };
+}
