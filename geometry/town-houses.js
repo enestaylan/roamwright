@@ -12,6 +12,7 @@ import { clamp } from '../math/scalar.js';
 import { C as defaultColor } from './primitives.js';
 import { galleryParts as defaultGalleryParts, WIND_TOWER_HEIGHT } from './house-kit-courtyard-roof.js';
 import { HOUSE } from './town-plan.js';
+import { PITCHED_DEFAULTS } from './town-pitched.js';
 
 const STOREY = 3.05; // nominal storey height in metres
 const PARAPET = 0.85; // rooftop parapet height in metres
@@ -22,34 +23,6 @@ const TOWER_SHARE = 0.8; // a square tower's body is this share of its footprint
 const TOWER_LIFT = 3; // and stands this many metres above its spec's height
 const ROUND_SHARE = 0.45; // a round house's radius is this share of its lot's shorter side
 const ROUND_MIN = 6; // metres: a lot narrower than this is never given a round house
-
-/**
- * A pitched district's defaults (a style's `pitched` fills what it leaves out): the share of hipped houses, of gabled houses
- * whose ridge runs along the street (`turn`), of domed buildings, of flat-roofed houses (`flat`), of low round houses
- * (`round`: a drum of one or two storeys, the house kit's `roundhouse`, under a dome for `roundDome` of them, else a cone),
- * of houses with a chimney, of framed upper storeys and of unplastered rubble walls; the footprints (metres, the shorter
- * side) over which a house may be domed (`domeOver`) and is always hipped (`hipOver`); the roof colours (sRGB hex: weathered
- * tile and slate) and the rubble stone's. Every share is read from one draw, dome first, then flat, round and hip, so a
- * district leaving the newer shares at 0 lays the same houses as before they were added. `stoneDome` is the share of domes
- * (on domed and round houses) laid in stone rather than lead sheet, read from the same draw: a stone dome's spec has
- * `domeStone` and its colour from the style's `stoneDomes` (else its `domes`).
- */
-export const PITCHED_DEFAULTS = Object.freeze({
-  hip: 0.15,
-  turn: 0.6,
-  dome: 0,
-  flat: 0,
-  round: 0,
-  roundDome: 0.5,
-  chimney: 0.7,
-  timber: 0.35,
-  rubble: 0.2,
-  stoneDome: 0,
-  domeOver: 7,
-  hipOver: 11,
-  roofs: [0x9c5a44, 0x8a5440, 0xa86a50, 0x5f6266, 0x6b6e72],
-  rubbleWalls: [0x8e8778, 0x9a9284, 0x878070],
-});
 
 const DEFAULT_COMMON = {
   brick: [0xa8875f, 0x9c7b55, 0xb39169],
