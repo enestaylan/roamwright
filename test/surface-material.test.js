@@ -111,8 +111,12 @@ test('relief strength reaches the surface uniforms and stepped crowd tags drive 
   const options = { kind: 'tri', skin: true, folds: [tex, tex] };
   const hair = compile(surfaceMaterial(options));
   const crowd = compile(surfaceMaterial({ ...options, tagSteps: 100 }));
-  assert.match(hair.vertexShader, /vSk = aTag;/);
+  assert.match(hair.vertexShader, /vSk = mix\(aTag, 1\.0, isPat\);/);
+  assert.match(hair.vertexShader, /vPat = isPat \* clamp\(aTag - 5\.0000/);
+  assert.match(hair.fragmentShader, /if \(vPat > 0\.001\)/);
   assert.match(crowd.vertexShader, /vSk = aTag \/ 100\.0;/);
+  assert.doesNotMatch(crowd.vertexShader, /vPat/, 'stepped crowd materials omit per-pixel skin patterns');
+  assert.doesNotMatch(crowd.fragmentShader, /vPat/);
   assert.notEqual(
     surfaceMaterial(options).customProgramCacheKey(),
     surfaceMaterial({ ...options, tagSteps: 100 }).customProgramCacheKey(),

@@ -18,6 +18,7 @@ export { bindKeyboardOrbit, createOrbitCamera } from './orbit-camera.js';
 export { createDayCycle, luminanceOf } from './day-cycle.js';
 export { DEFAULT_DAY_CYCLE, DEFAULT_SKY_PALETTE } from './day-cycle-defaults.js';
 export { createSurfaceMaterialFactory } from './surface-material.js';
+export { DEFAULT_SKIN_PATTERN, skinPatternShader } from './skin-pattern.js';
 export { createClothMaterial } from './cloth-material.js';
 export { createFacadeGlassMaterial, DEFAULT_ROOM_SHADE } from './facade-glass-material.js';
 export { createStainMaterial } from './stain-material.js';

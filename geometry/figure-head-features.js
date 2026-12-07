@@ -29,7 +29,17 @@ function eyeballs(fig, head) {
     eye = head.fn.eye,
     iris = dim(C(L.eye ?? (skin[0] > 0.3 ? pickR(fig.rand, IRISES) : IRISES[(fig.rand() * 4) | 0])), 1.5),
     white = C(0xcfc6b8),
-    BANDS = [[0, C(0x050505)], [0.17, dim(iris, 1.25)], [0.31, iris], [0.44, dim(iris, 0.35)], [0.5, white], [0.95, C(0xa8928a)], [1.5]],
+    slit = L.pupil === 'slit',
+    pupil = C(0x050505),
+    BANDS = [
+      [0, slit ? dim(iris, 1.25) : pupil],
+      [0.17, dim(iris, 1.25)],
+      [0.31, iris],
+      [0.44, dim(iris, 0.35)],
+      [0.5, white],
+      [0.95, C(0xa8928a)],
+      [1.5],
+    ],
     SEG = 14,
     r = eye.r;
   body.M = head.HM;
@@ -57,6 +67,21 @@ function eyeballs(fig, head) {
         if (i) triangle(body, a, b, c, colour, bone);
         triangle(body, a, c, d, colour, bone);
       }
+    if (slit) {
+      // Vertical elliptical slit pupil proud of the iris, bound to the eyeball bone so it turns with the gaze.
+      const slitR = r * 1.005,
+        slitHalfW = 0.068,
+        slitHalfH = 0.34,
+        slitCenter = [cx, cy, eye.z + slitR, 0, 0, 1],
+        slitAt = k => {
+          const a = (k / 10) * TAU,
+            nx = Math.cos(a) * slitHalfW,
+            ny = Math.sin(a) * slitHalfH,
+            nz = Math.sqrt(Math.max(1e-6, 1 - nx * nx - ny * ny));
+          return [cx + nx * slitR, cy + ny * slitR, eye.z + nz * slitR, nx, ny, nz];
+        };
+      for (let k = 0; k < 10; k++) triangle(body, slitCenter, slitAt(k), slitAt(k + 1), pupil, bone);
+    }
     // Place the catchlight on the upper iris-pupil margin just below the resting upper-lid drape so eyes gleam in calm close-ups
     // while still tucking behind closed lids during blinks and sleep.
     const glint = [-0.19, 0.11, 0.976],
