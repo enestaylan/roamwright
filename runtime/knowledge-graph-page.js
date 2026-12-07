@@ -46,6 +46,8 @@ const VIEW_FOR_FULL_SIZE = 1100; // a view this wide (or 1.6 times this tall) dr
  * @param {(nodeId: string | null) => void} [options.onChoose] Told whenever the chosen node changes.
  * @param {{ placeholder?: string, open?: string, laying?: string, none?: string, firstIn?: string }} [options.words] The
  *   page's words: the search's placeholder, the page link, the wait for a layout, no match, and the line naming a node's book.
+ * @param {(event: PointerEvent | WheelEvent, element: Element) => number[]} [options.pointAt] A pointer's place in an element,
+ *   in its own pixels: a world whose page may be turned a quarter turn (by a CSS transform) answers in the turned frame.
  * @param {object} [options.host=globalThis] Exposes `document`, `requestAnimationFrame`, `devicePixelRatio`,
  *   `ResizeObserver` and `performance`.
  * @returns {{ choose: (id: string | null) => void, setBook: (value: number) => void, redraw: () => void, destroy: () => void }}
@@ -63,6 +65,7 @@ export function createKnowledgeGraphPage({
   onOpen = null,
   onChoose = () => {},
   words = {},
+  pointAt = (e, element, box = element.getBoundingClientRect()) => [e.clientX - box.left, e.clientY - box.top],
   host = globalThis,
 }) {
   const doc = host.document;
@@ -160,12 +163,11 @@ export function createKnowledgeGraphPage({
   }
 
   function resize() {
-    const box = stage.getBoundingClientRect();
     const ratio = Math.min(host.devicePixelRatio || 1, 3);
-    if (!box.width || !box.height) return;
+    if (!stage.clientWidth || !stage.clientHeight) return; // its own size, as laid out (a transform around the page aside)
     const was = width;
-    width = box.width;
-    height = box.height;
+    width = stage.clientWidth;
+    height = stage.clientHeight;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -239,8 +241,12 @@ export function createKnowledgeGraphPage({
     else redraw();
   }
   // the room the card takes: beside the graph, or below it on a narrow page (where it rises from the bottom)
-  const cardRoom = (box = card.hidden ? null : card.getBoundingClientRect()) =>
-    !box ? { right: 0, below: 0 } : width < NARROW ? { right: 0, below: box.height + 8 } : { right: box.width + 12, below: 0 };
+  const cardRoom = () =>
+    card.hidden
+      ? { right: 0, below: 0 }
+      : width < NARROW
+        ? { right: 0, below: card.offsetHeight + 8 }
+        : { right: card.offsetWidth + 12, below: 0 };
 
   function startFlight() {
     Object.assign(flightFrom, camera);
@@ -384,10 +390,7 @@ export function createKnowledgeGraphPage({
   const pointers = new Map();
   let press = null,
     pinch = null;
-  const localPoint = e => {
-    const box = stage.getBoundingClientRect();
-    return [e.clientX - box.left, e.clientY - box.top];
-  };
+  const localPoint = e => pointAt(e, stage);
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture?.(e.pointerId);
     pointers.set(e.pointerId, localPoint(e));
@@ -465,8 +468,7 @@ export function createKnowledgeGraphPage({
   );
   $('.kg-zoom').addEventListener('click', e => {
     const how = e.target.closest('button')?.dataset.zoom;
-    if (!how) return;
-    if (how === 'fit') return fit(true);
+    if (!how || how === 'fit') return how && fit(true);
     Object.assign(flightTo, camera);
     zoomGraphAt(flightTo, how === 'in' ? 1.8 : 1 / 1.8, width / 2, height / 2, width, height);
     startFlight();
