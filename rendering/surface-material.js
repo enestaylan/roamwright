@@ -11,6 +11,7 @@ import { WIND_SWAY_GLSL } from '../motion/wind.js';
 import { garmentShader } from './garment-material.js';
 import { hairShader } from './hair-strands.js';
 import { LOW_LIGHT_REFLECTANCE } from './low-light.js';
+import { skinPatternShader } from './skin-pattern.js';
 import { thinSurfaceLight, wetSurface } from './surface-light.js';
 import { createProjectedMaterial, projectedVaryings, surfaceMicroRoughness, surfaceRelief, triplanarColor } from './surface-projection.js';
 import {
@@ -79,6 +80,7 @@ function defaultSurfaceUniforms() {
  * @param {number} [config.clothThreads=64] Woven thread count per texture tile for figure garments.
  * @param {object} [config.garmentWear] Per-actor wear tints passed to `garmentShader`.
  * @param {object} [config.hairLook] Hair strand shading options passed to `hairShader`.
+ * @param {object} [config.skinPattern] Procedural skin pattern options passed to `skinPatternShader`.
  * @param {string | [number, number, number]} [config.wallDustTint='vec3(0.5, 0.5, 0.5)'] Settled dust tint along wall bases.
  * @param {number} [config.wallNight=0.6] Night sky irradiance lift on vertical wall faces under a full moon.
  * @param {[number, number, number]} [config.wallNightSky=[0.1, 0.13, 0.2]] Linear RGB night sky tint for vertical walls.
@@ -100,6 +102,7 @@ export function createSurfaceMaterialFactory({
   clothThreads = 64,
   garmentWear = undefined,
   hairLook = undefined,
+  skinPattern = undefined,
   wallDustTint = DEFAULT_WALL_DUST_TINT,
   wallNight = DEFAULT_WALL_NIGHT,
   wallNightSky = DEFAULT_WALL_NIGHT_SKY,
@@ -110,6 +113,7 @@ export function createSurfaceMaterialFactory({
 } = {}) {
   const surfU = sharedUniforms ?? defaultSurfaceUniforms();
   const hair = hairShader(hairLook);
+  const skinPat = skinPatternShader(skinPattern);
   const hasCloudShade = !!(cloudShadeGLSL && cloudUniforms);
 
   const lightThrough = (sky, sun, glow = 0, where = '1.0') =>
@@ -149,7 +153,15 @@ export function createSurfaceMaterialFactory({
           : new THREE.Vector4(o.storey ?? 3, o.timber ?? 0, o.windowW ?? 0, o.windowH ?? 0),
     };
 
-    const garment = o.skin ? garmentShader({ scale: S, threads: clothThreads, smoothness: hair.smoothOf('vSk'), wear: garmentWear }) : null;
+    const garment = o.skin
+      ? garmentShader({
+          scale: S,
+          threads: clothThreads,
+          smoothness: hair.smoothOf('vSk'),
+          wear: garmentWear,
+          patternMask: o.tagSteps ? '0.0' : 'vPat',
+        })
+      : null;
 
     let map;
     if (isWall) {
@@ -265,13 +277,13 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
         declarations:
           (leaf ? '\nattribute float aLeaf; varying float vLeaf; uniform float uTime; uniform vec3 uWind;' + WIND_SWAY_GLSL : '') +
           (hasWallTag ? '\nattribute float aTag; varying float vWy;' : '') +
-          (o.skin ? '\nattribute float aTag; varying float vSk;' : '') +
+          (o.skin ? '\nattribute float aTag; varying float vSk;' + (o.tagSteps ? '' : skinPat.vertexDeclarations) : '') +
           (useLamp ? '\nuniform sampler2D uLampMap; uniform vec4 uLampR; uniform float uNight; varying float vLamp;' : ''),
         deformInstance: leaf
           ? 'transformed.xz += aLeaf * windSway(instanceMatrix[3].xyz, position.y, 0.004, 0.008, position.y * 0.6);'
           : '',
         assign: `${leaf ? ' vLeaf = aLeaf;' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${
-          o.skin ? ` vSk = aTag${o.tagSteps ? ' / ' + o.tagSteps.toFixed(1) : ''};` : ''
+          o.skin ? (o.tagSteps ? ` vSk = aTag / ${o.tagSteps.toFixed(1)};` : skinPat.vertexAssign) : ''
         }${
           useLamp
             ? `
@@ -292,7 +304,7 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
         (useLamp ? ' varying float vLamp;' : '') +
         (useCityLight ? ' uniform sampler2D uLampMap;' : '') +
         (roof ? LOW_LIGHT_REFLECTANCE : '') +
-        (o.skin ? ' varying float vSk;' + garment.declarations + hair.declarations : '') +
+        (o.skin ? ' varying float vSk;' + (o.tagSteps ? '' : skinPat.declarations) + garment.declarations + hair.declarations : '') +
         '\nfloat beam(float d, float hw, float a) { return 1.0 - smoothstep(hw - a, hw + a, d); }' +
         '\nfloat gWin = 0.0; float gLit = 0.0; float gWarm = 0.5; float gPower = 1.0; float gGlow = 0.0; float gWindow = 0.0; float gH = 0.5; vec3 gTint = vec3(1.0);' +
         (lampWash ? lampWashGLSL({ includeCityLight: useCityLight }) : ''),
@@ -332,13 +344,17 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
         }
         if (leaf) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', lightThrough(0.4, 0.3, leafGlow));
         if (o.skin) {
+          if (!o.tagSteps) {
+            sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${skinPat.color}`);
+          }
           sh.fragmentShader = sh.fragmentShader
             .replace(
               '#include <roughnessmap_fragment>',
               `/* glsl */
 #include <roughnessmap_fragment>
         ${garment.roughness}
-        ${o.tagSteps ? '' : hair.sheen}`,
+        ${o.tagSteps ? '' : hair.sheen}
+        ${o.tagSteps ? '' : skinPat.roughness}`,
             )
             .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + garment.metalness);
         } else {
