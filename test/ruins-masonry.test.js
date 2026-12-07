@@ -111,6 +111,34 @@ test('ashlar, flagstones, column drums and architectural fittings build determin
   }
 });
 
+test('ragged ashlar keeps every upper stone supported over at least half its span', () => {
+  const boxes = [];
+  const stone = {
+    box(...args) {
+      const [x, y, , w] = args;
+      boxes.push({ x, y, w });
+    },
+  };
+  const course = 0.5;
+  buildAshlarWall(stone, mulberry32(123), { x0: 0, z0: 0, x1: 14, z1: 0, height: 6, ragged: 0.95, seed: 9, course });
+  // Every placed stone has an outer face followed by its recessed core; core spans are the structural ones.
+  const cores = boxes.filter((_, index) => index % 2 === 1);
+  let upper = 0;
+  for (const block of cores) {
+    if (block.y === 0) continue;
+    const below = cores.filter(other => Math.abs(other.y - (block.y - course)) < 1e-8);
+    const a = block.x - block.w / 2;
+    const b = block.x + block.w / 2;
+    let supported = 0;
+    for (const lower of below) {
+      supported += Math.max(0, Math.min(b, lower.x + lower.w / 2) - Math.max(a, lower.x - lower.w / 2));
+    }
+    assert.ok(supported * 2 + 1e-8 >= block.w, `stone at ${block.x}, ${block.y} has only ${supported} of ${block.w} supported`);
+    upper++;
+  }
+  assert.ok(cores.length > 20 && upper > 0, 'the fixture includes several supported upper courses');
+});
+
 test('rubble mounds, crater bowls, fallen boulders and breach fans build geometry and callbacks', () => {
   const builders = {
     rock: new GeometryBuilder(),

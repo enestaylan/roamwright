@@ -42,6 +42,8 @@ const _drum = new THREE.Matrix4();
 /**
  * Build an axis-aligned wall of coursed dressed ashlar blocks from `(x0, z0)` to `(x1, z1)` over a
  * darker recessed core so masonry joints read cleanly. Supports ragged ruined tops and open gaps.
+ * Every stone above the first course is supported by placed stones below over at least half its span,
+ * so a ragged crest steps down without leaving a block floating over a gap in the preceding course.
  *
  * @param {Pick<import('./builder.js').GB, 'box'>} stone - Destination stone geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable PRNG in `[0, 1)`.
@@ -90,7 +92,9 @@ export function buildAshlarWall(stone, random = Math.random, options) {
     if (along) stone.box(ax + cu, y + v, z0, lu, hv, thick, c);
     else stone.box(x0, y + v, az + cu, thick, hv, lu, c);
   };
+  let previousCourse = [];
   for (let row = 0, v = 0; v < height; row++, v += course) {
+    const placed = [];
     let u = row % 2 ? -0.45 : 0;
     while (u < len) {
       const lu = 0.7 + random() * 0.55;
@@ -98,9 +102,19 @@ export function buildAshlarWall(stone, random = Math.random, options) {
       const b = Math.min(len, u + lu);
       u += lu;
       if (b - a < 0.12 || v + course * 0.5 > top((a + b) / 2) || open((a + b) / 2, v + course / 2)) continue;
+      let supported = 0;
+      for (const [start, end] of previousCourse) {
+        if (end <= a) continue;
+        if (start >= b) break;
+        supported += Math.min(b, end) - Math.max(a, start);
+      }
+      // A midpoint crest sample alone can leave both stones below skipped; half-span support prevents that floating block.
+      if (row > 0 && supported * 2 < b - a) continue;
       place(a + 0.012, v + 0.012, b - a - 0.024, course - 0.024, thickness, color(colorHex, 0.07, random));
       place(a, v, b - a, course, thickness - 0.07, dim(color(colorHex), 0.5));
+      placed.push([a, b]);
     }
+    previousCourse = placed;
   }
 }
 
