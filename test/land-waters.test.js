@@ -77,6 +77,39 @@ test("a river is cut under its water's level, and the land beyond its valley is 
   assert.equal(made.found.lake, -Infinity);
 });
 
+test("a river come down nearly to the sea's level over deep water is handed over to the sea's water as it comes", () => {
+  const { atSea } = LAND_WATERS_SHAPE,
+    // opened to the sea only near its mouth, where it has come down nearly to the sea's level, and its floor let down to its depth
+    deep = { mouth: [20, 120], overSea: -5 },
+    site = blank(),
+    shareAt = (shape, x) => {
+      const made = waters(site, { shape });
+      made.carve(x, acrossRiver(made, x, 40).at, 40);
+      return site.toSea;
+    },
+    [channel] = waters(blank(), { shape: deep }).channels;
+  assert.ok(channel.level(0.95) < atSea.level[1] && channel.level(0.98) < atSea.level[0], 'it comes down to the sea');
+  assert.equal(shareAt(deep, 1500), 0, 'upstream its water is its own');
+  let last = 0;
+  for (let x = 1840; x <= 1930; x += 10) {
+    const share = shareAt(deep, x);
+    assert.ok(share >= last, `handed over by degrees, never back (${share} at ${x})`);
+    last = share;
+  }
+  assert.ok(last > 0.99, `by its mouth its water is the sea's (${last})`);
+  // across its channel, where its water thins out over the rising bank, it stays the river's own
+  const made = waters(site, { shape: deep }),
+    mid = acrossRiver(made, 1920, 40).at;
+  let edge = null;
+  for (let dz = 0; dz < 40 && edge === null; dz += 0.25) {
+    const h = made.carve(1920, mid + dz, 40);
+    if (site.water > 0 && site.water - h < atSea.deep[0]) edge = site.toSea;
+  }
+  assert.equal(edge, 0, "at the channel's edge, over the thinnest of its water, its water is its own");
+  waters(site, { shape: deep }).carve(1500, 300, 40);
+  assert.equal(site.toSea, 0, "and away from it the place's record is cleared");
+});
+
 test('where the land lies lower than its bank a river runs on a levee of its own silt', () => {
   const site = blank(),
     made = waters(site),

@@ -102,6 +102,7 @@ const site = {
   silt: 0,
   mud: 0,
   water: SEA,
+  toSea: 0,
   paved: 0,
   track: 0,
   yard: 0,

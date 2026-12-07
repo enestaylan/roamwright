@@ -345,8 +345,7 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         if (vW.y < uLevel + 0.5) edge *= texture2D(uDepth, depthUv).a;
         #endif
         float riverEdge = vBank.y * smoothstep(0.1, 1.0, vBank.x) * mix(1.0, 0.83, flow * shallow);
-        float riverMouth = 1.0 - flow * (1.0 - smoothstep(uLevel + 0.02, uLevel + 0.5, vW.y)) * smoothstep(2.15, 2.8, bed.r * 10.0);
-        gl_FragColor = vec4(col, mix(opacity, 1.0, max(max(fres, foam * 0.45), rapid)) * edge * riverEdge * riverMouth);
+        gl_FragColor = vec4(col, mix(opacity, 1.0, max(max(fres, foam * 0.45), rapid)) * edge * riverEdge);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>

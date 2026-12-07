@@ -60,6 +60,12 @@ export const LAND_WATERS_SHAPE = {
   mouth: [180, 420],
   /** A river's channel is cut on this far past its mouth into the sea. */
   pastMouth: 320,
+  /** Where a river's water, coming down to its mouth, is handed over to the sea's: from where its channel begins to open to the sea
+   *  to where the sea's water is wholly its own (`mouth`), as its level comes down to the sea's (metres over it: the sea's by the
+   *  first, the river's own by the second) and as its water grows deep (metres: the river's own by the first, the sea's by the
+   *  second). The river's ribbon runs on whole over it to its mouth and fades out past it (`rendering/still-water.js`), so the
+   *  sea's sheet comes in under the ribbon and its bed shows as the sea's shallows, with no dry ground between them. */
+  atSea: { level: [0.1, 0.6], deep: [0.05, 0.4] },
   /** A lake in a pit: metres its beach rises over the water, to where it meets the floor (in its radii), */
   pitBeach: [2.2, 1.3],
   /** and past that, metres it rises a metre out, */
@@ -83,7 +89,8 @@ export const LAND_WATERS_SHAPE = {
  * cross), or nowhere.
  * @property {(x: number, z: number, h: number) => number} carve - The ground at a place with the land's lakes and rivers cut
  * into it, `h` the ground without them. Writes into the site record: `wet` (how near water the place is, 0 to 1), `silt`
- * and `mud` (a pit lake's, 0 to 1) and `water` (the level of the water that lies there: the sea's unless a lake's or a river's).
+ * and `mud` (a pit lake's, 0 to 1), `water` (the level of the water that lies there: the sea's unless a lake's or a river's) and
+ * `toSea` (how far a river's water there is handed over to the sea's, 0 to 1: see `atSea`).
  * @property {{ lake: number }} found - Of the place last carved: the level of the lake it lies in, or -Infinity.
  * @property {(x: number, z: number, reach: number) => number} bankDistance - Metres from a place to the nearest river's bank within `reach` of its middle; Infinity beyond.
  * @property {(x: number, z: number) => number} watersideAt - How near water a place is, 0 to 1: the banks of the rivers and the shores of the lakes (not of a bare one).
@@ -94,7 +101,7 @@ export const LAND_WATERS_SHAPE = {
  * Make a land's waters.
  * @param {object} options
  * @param {(x: number, z: number, channel: number) => number} options.vnoise - Seeded value noise, 0 to 1.
- * @param {{ wet: number, silt: number, mud: number, water: number }} options.site - The record of the place the land is working out, which the waters write into.
+ * @param {{ wet: number, silt: number, mud: number, water: number, toSea: number }} options.site - The record of the place the land is working out, which the waters write into.
  * @param {(lake: Lake, x: number, z: number, h: number) => number} [options.mudAt] - How far a place by a lake with `reeds` is their mud, 0 to 1.
  * @param {Partial<typeof LAND_WATERS_SHAPE>} [options.shape] - Changes to {@link LAND_WATERS_SHAPE}.
  * @returns {LandWaters}
@@ -107,6 +114,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     overSea: OVER_SEA,
     mouth: MOUTH,
     pastMouth: PAST_MOUTH,
+    atSea: AT_SEA,
     pitBeach: PIT_BEACH,
     pitWall: PIT_WALL,
     pitCliff: PIT_CLIFF,
@@ -165,6 +173,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     let lakeLevel = -Infinity; // the level of the lake the place lies in, if it lies in one
     site.wet = site.silt = site.mud = 0;
     site.water = SEA;
+    site.toSea = 0;
     for (let i = 0; i < lakes.length; i++) {
       // a lake lies in a shallow basin
       const K = lakes[i],
@@ -230,7 +239,12 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       }
       h = carved;
       site.wet = Math.max(site.wet, sstep(hw + 120, hw + 12, near.d));
-      if (near.d < hw + 10) site.water = L;
+      if (near.d < hw + 10) {
+        site.water = L;
+        // a river into the sea, come down nearly to its level, is handed over to the sea's water
+        site.toSea =
+          Math.min(1, open * 2) * sstep(SEA + AT_SEA.level[1], SEA + AT_SEA.level[0], L) * sstep(AT_SEA.deep[0], AT_SEA.deep[1], L - h);
+      }
     }
     found.lake = lakeLevel;
     return h;

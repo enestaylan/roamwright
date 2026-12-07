@@ -208,20 +208,20 @@ const DEPTH_BYTES_A_METRE = 255 / WATER_DEPTH.span;
 
 /**
  * Write a point of a sheet's depth channel (four bytes to a point), as the water's material reads it: R the depth of the
- * water over the ground, G how open its shore is, B how sheltered the water is, A whether it is the sea's (255) or an
- * inland water's (0).
+ * water over the ground, G how open its shore is, B how sheltered the water is, A how far it is the sea's (255) and not
+ * an inland water's (0): a river handed over to the sea at its mouth lies between.
  * @param {Uint8Array} depth - The channel.
  * @param {number} k - The point's index.
  * @param {number} water - The level of the water that lies there.
  * @param {number} ground - The height of the ground.
  * @param {number} shelter - How sheltered the place is, 0 to 1.
- * @param {boolean} inland - Whether the water is a lake's or a river's, not the sea's.
+ * @param {boolean | number} inland - Whether the water is a lake's or a river's, not the sea's; or how far, 0 to 1.
  */
 export function writeWaterDepth(depth, k, water, ground, shelter, inland) {
   depth[k * 4] = 255 * clamp((water - ground + WATER_DEPTH.below) / WATER_DEPTH.span, 0, 1);
   depth[k * 4 + 1] = 235;
-  depth[k * 4 + 2] = 215 * Math.max(shelter, inland ? 1 : 0);
-  depth[k * 4 + 3] = inland ? 0 : 255;
+  depth[k * 4 + 2] = 215 * Math.max(shelter, +inland);
+  depth[k * 4 + 3] = 255 * (1 - inland);
 }
 
 /**
