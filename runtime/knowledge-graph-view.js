@@ -30,21 +30,30 @@ export function createGraphCamera() {
  * @param {Iterable<number>} indices Which points.
  * @param {number} width The view's width, in CSS pixels.
  * @param {number} height Its height.
- * @param {{ margin?: number, most?: number }} [options] `margin`: pixels kept clear at each edge; `most`: the largest scale
- *   (one or two points are not blown up to fill the view).
+ * @param {{ margin?: number, most?: number, keep?: number }} [options] `margin`: pixels kept clear at each edge; `most`: the
+ *   largest scale (one or two points are not blown up to fill the view); `keep`: the share of the points framed on each axis,
+ *   the farthest on either side left out (below 1, a few strays at the end of long ties do not shrink the whole to a corner).
  * @returns {typeof camera}
  */
-export function frameGraph(camera, xs, ys, indices, width, height, { margin = 40, most = Infinity } = {}) {
+export function frameGraph(camera, xs, ys, indices, width, height, { margin = 40, most = Infinity, keep = 1 } = {}) {
   let minX = Infinity,
     minY = Infinity,
     maxX = -Infinity,
     maxY = -Infinity;
-  for (const i of indices) {
-    if (xs[i] < minX) minX = xs[i];
-    if (xs[i] > maxX) maxX = xs[i];
-    if (ys[i] < minY) minY = ys[i];
-    if (ys[i] > maxY) maxY = ys[i];
-  }
+  const list = [...indices];
+  const left = keep < 1 ? Math.floor((list.length * (1 - keep)) / 2) : 0;
+  if (left > 0) {
+    const sortedX = list.map(i => xs[i]).sort((a, b) => a - b),
+      sortedY = list.map(i => ys[i]).sort((a, b) => a - b);
+    [minX, maxX] = [sortedX[left], sortedX[list.length - 1 - left]];
+    [minY, maxY] = [sortedY[left], sortedY[list.length - 1 - left]];
+  } else
+    for (const i of list) {
+      if (xs[i] < minX) minX = xs[i];
+      if (xs[i] > maxX) maxX = xs[i];
+      if (ys[i] < minY) minY = ys[i];
+      if (ys[i] > maxY) maxY = ys[i];
+    }
   if (!(minX <= maxX)) return camera;
   camera.x = (minX + maxX) / 2;
   camera.y = (minY + maxY) / 2;

@@ -253,7 +253,7 @@ export function createKnowledgeGraphPage({
   function fit(animate = true) {
     if (!positions || !width) return;
     const target = animate ? flightTo : camera;
-    frameGraph(target, positions.x, positions.y, shownIndices(), width - cardRoom(), height, { margin: 28 });
+    frameGraph(target, positions.x, positions.y, shownIndices(), width - cardRoom(), height, { margin: 28, keep: 0.99 });
     target.x += cardRoom() / 2 / target.scale;
     camera.fitScale = flightTo.fitScale = target.scale;
     framed = true;

@@ -155,6 +155,12 @@ test('the camera frames points, zooms about a fixed point and blends between vie
   const camera = createGraphCamera();
   frameGraph(camera, [0, 100], [0, 50], [0, 1], 240, 200, { margin: 20 });
   assert.deepEqual([camera.x, camera.y, camera.scale], [50, 25, 2]);
+  // a stray at the end of a long tie is left out when only most of the points are kept
+  const xs = [...Array.from({ length: 100 }, (_, i) => i), 1000],
+    ys = xs.map(() => 0);
+  const kept = frameGraph(createGraphCamera(), xs, ys, xs.keys(), 240, 200, { margin: 20, keep: 0.98 });
+  assert.equal(kept.x, 50, 'the stray at 1000 does not move the centre');
+  assert.equal(frameGraph(createGraphCamera(), xs, ys, xs.keys(), 240, 200, { margin: 20 }).x, 500, 'kept whole, it does');
   camera.fitScale = camera.scale;
   // the point under (60, 40) stays there
   const wx = camera.x + (60 - 120) / camera.scale,
