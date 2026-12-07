@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createHouseKit } from '../geometry/house-kit.js';
+import { KIT_KEYS } from '../geometry/house-kit-frame.js';
 import { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from '../geometry/plant-garden.js';
 import { createUnitShapes } from '../geometry/primitives.js';
 import { alongRim, createTownGarden } from '../geometry/town-garden.js';
@@ -171,4 +173,79 @@ test("createTownGarden's pavilion takes a tiled pyramid in place of its drum, do
   const ys = pitched.kit.roof.p.filter((_, i) => i % 3 === 1);
   assert.ok(Math.max(...ys) > 7.5 && Math.max(...ys) < 8.2); // its peak 3.4 m above the 4.2 m posts and the eaves
   assert.ok(Math.min(...ys) > 4.6 && Math.min(...ys) < 4.8);
+});
+
+// Builds kept garden plots on flat ground at height 2 and returns what they gave, with the next number of the town's stream.
+function buildGardens(kept, seed = 11) {
+  const shapes = createUnitShapes();
+  const houseKit = createHouseKit({ shapes });
+  const garden = createTownGarden({ shapes, ...houseKit });
+  const kit = houseKit.kitNew();
+  const out = { kit, solids: [], glows: [], orders: [], palms: [] };
+  const K = {
+    kit,
+    sp: { decks: [] },
+    f: { yaw: 0.3, world: (u, v) => [u, -v] },
+    Y: () => 2,
+    orders: out.orders,
+    solid: (...args) => out.solids.push(args),
+    glow: (...args) => out.glows.push(args),
+  };
+  const rng = mulberry32(seed);
+  garden.townGardens(K, rng, { town: { kept } }, out.palms);
+  out.next = rng();
+  return out;
+}
+const plantHeights = (orders, shape) =>
+  orders
+    .filter(o => o.plants?.shape === shape)
+    .flatMap(o => o.plants.cells.flatMap(c => Array.from(c.matrices.filter((_, i) => i % 16 === 13))));
+
+test('a garden that asks for neither a raised nor a dry look is built byte for byte as before those looks', () => {
+  const hash = createHash('sha256');
+  for (const w of [38, 46, 66]) {
+    const { kit, solids, glows, orders, palms } = buildGardens([{ u: 0, v: 40, w, d: 32, garden: true }]);
+    for (const k of KIT_KEYS) {
+      hash.update(kit[k].positions.subarray(0, kit[k].count));
+      hash.update(kit[k].colours.subarray(0, kit[k].count));
+    }
+    const cells = orders.map(o => [o.plants.shape, o.plants.cells.map(c => [Array.from(c.matrices), Array.from(c.colours)])]);
+    hash.update(JSON.stringify([solids, glows, palms, cells]));
+  }
+  // Recorded on the garden as it stood before `raised` and `dry` were added.
+  assert.equal(hash.digest('hex'), 'b7f7de6a39a8ac5b9d66533afa8fb6a7aaf26aba0130a67daa53ea52e6a6543f');
+});
+
+test('a raised garden lifts its beds onto terraces, its trees with them, and adds the terraces and the stair as colliders', () => {
+  const plot = { u: 0, v: 40, w: 52, d: 32, garden: true };
+  const plain = buildGardens([plot]);
+  const raised = buildGardens([{ ...plot, raised: { rise: 1, steps: 2 } }]);
+  assert.equal(raised.next, plain.next); // the town's stream is drawn as far either way
+  const ground = 2;
+  assert.ok(Math.min(...plantHeights(plain.orders, 'shrub')) < ground);
+  const shrubs = plantHeights(raised.orders, 'shrub');
+  assert.ok(Math.min(...shrubs) > ground + 1 - 0.1); // nothing grows below the gate row's terrace
+  assert.ok(Math.max(...shrubs) > ground + 2); // the far row stands two rises up
+  assert.ok(raised.palms.length > 0);
+  for (const palm of raised.palms) assert.ok([ground + 1, ground + 2].includes(palm[3]), `a tree at height ${palm[3]}`);
+  assert.ok(raised.solids.length > plain.solids.length + 4); // a collider per terrace and one for the stair
+  assert.equal(raised.glows.length, plain.glows.length); // its water still runs
+  assert.ok(raised.kit.stone.count > plain.kit.stone.count);
+  const defaults = buildGardens([{ ...plot, raised: true }]);
+  assert.ok(Math.max(...plantHeights(defaults.orders, 'shrub')) > ground + 2.2); // 1.1 m rises, two of them
+});
+
+test('a dry garden has no water, no flowers and no living tree, and draws the town stream as far as a living one', () => {
+  const plot = { u: 0, v: 40, w: 52, d: 32, garden: true };
+  const living = buildGardens([plot]);
+  for (const look of [{ dry: true }, { dry: true, raised: true }]) {
+    const dead = buildGardens([{ ...plot, ...look }]);
+    assert.equal(dead.next, living.next);
+    assert.equal(dead.glows.length, 0);
+    assert.equal(dead.palms.length, 0);
+    assert.deepEqual(dead.orders.map(o => o.plants.shape).sort(), ['hedge', 'shrub']);
+    assert.ok(plantHeights(dead.orders, 'hedge').length < plantHeights(living.orders, 'hedge').length); // gaps where it died back
+    assert.ok(dead.kit.wood.count > living.kit.wood.count); // the bare trees' limbs
+    assert.equal(dead.kit.stain.count, 0); // no raked earth
+  }
 });
