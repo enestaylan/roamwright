@@ -287,7 +287,6 @@ function chooseEachCopy(lod, at, limit, cullByFrustum = false, frustumOnly = fal
  * @param {import('./cell-lod-cell.js').CellRecord} at - The cell's record.
  */
 function showCellByInstance(lod, cell, at) {
-  ensureInstanceMetadata(cell, at);
   const { view, place, edges, choice, frustum } = lod,
     total = at.total,
     // Impostors cost 2 triangles each, so impostor-backed forest cells keep full canopy density unless thinImpostors is set.
@@ -301,26 +300,28 @@ function showCellByInstance(lod, cell, at) {
   // a change in how many copies are left in changes what each tier shows, whatever else moved
   choice.nearChanged = choice.farChanged = choice.impChanged = at.activeLimit !== limit;
   choice.was = at.mode;
-  if (place.frustumState === FRUSTUM_OUTSIDE) {
+  const outerMax = !place.hasFar && !place.hasImp ? edges.far * (1 + edges.jitter) + edges.farHyst : edges.impMax;
+  if (place.frustumState === FRUSTUM_OUTSIDE || (frustum.active && place.rawHorizDist - at.r > outerMax)) {
     cullWholeCell(lod, at, limit);
-  } else if (
-    frustumOnly &&
-    place.frustumState === FRUSTUM_INSIDE &&
-    at.activeLimit === limit &&
-    at.nearCount + at.farCount + at.impCount === limit
-  ) {
-    if (cell.far !== undefined && at.farCount > 0) {
-      lod.drawEnds[at.batch] = Math.max(lod.drawEnds[at.batch], cell.farStart + Math.min(cell.farN, limit));
+  } else {
+    ensureInstanceMetadata(cell, at);
+    if (
+      frustumOnly &&
+      place.frustumState === FRUSTUM_INSIDE &&
+      at.activeLimit === limit &&
+      at.nearCount + at.farCount + at.impCount === limit
+    ) {
+      if (cell.far !== undefined && at.farCount > 0) {
+        lod.drawEnds[at.batch] = Math.max(lod.drawEnds[at.batch], cell.farStart + Math.min(cell.farN, limit));
+      }
+      return;
+    } else if (place.frustumState === FRUSTUM_STRADDLE) {
+      chooseEachCopy(lod, at, limit, true, frustumOnly);
+    } else if (frustumOnly) {
+      chooseEachCopy(lod, at, limit, false, true);
+    } else if (!chooseWholeCell(lod, at, limit)) {
+      chooseEachCopy(lod, at, limit, false, false);
     }
-    return;
-  } else if (place.frustumState === FRUSTUM_STRADDLE) {
-    const outerMax = !place.hasFar && !place.hasImp ? edges.far * (1 + edges.jitter) + edges.farHyst : edges.impMax;
-    if (place.rawHorizDist - at.r > outerMax) cullWholeCell(lod, at, limit);
-    else chooseEachCopy(lod, at, limit, true, frustumOnly);
-  } else if (frustumOnly) {
-    chooseEachCopy(lod, at, limit, false, true);
-  } else if (!chooseWholeCell(lod, at, limit)) {
-    chooseEachCopy(lod, at, limit, false, false);
   }
   at.mode = choice.mode;
   at.activeLimit = limit;

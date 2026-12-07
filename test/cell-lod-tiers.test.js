@@ -385,3 +385,16 @@ test('a single-tier instanced cell straddling the frustum stays visible out to i
   lod.update(cells, 0, 0, 500, 40, 1, 2, 1, { camera, frustumMargin: 0 });
   assert.ok(cell.mesh.visible && cell.mesh.count > 0, 'single-tier cell beyond detail=40 stays visible within until=300');
 });
+
+test('frustum culling defers per-instance metadata allocation for cells that stay out of range or behind the camera', () => {
+  const behind = makeCell(-500, 12, { cz: 0, r: 10, casts: false, pad: 4 }),
+    farAway = makeCell(2000, 12, { cz: 0, r: 10, casts: false, pad: 4, until: 400 }),
+    visible = makeCell(120, 12, { cz: 0, r: 10, casts: false, pad: 4 }),
+    cells = [behind, farAway, visible],
+    lod = createCellLod({ square: 500, compact: true, instanceJitter: 0.2 }),
+    camera = makeCamera(0, 2, 0, 100, 2, 0, { fov: 50 });
+  lod.update(cells, 0, 0, 1000, 200, 1, 2, 1, { camera, frustumMargin: 0 });
+  assert.equal(behind.lod.px, null, 'cell behind camera never allocates per-instance metadata');
+  assert.equal(farAway.lod.px, null, 'cell past outer range never allocates per-instance metadata');
+  assert.ok(visible.lod.px instanceof Float32Array, 'visible cell allocates per-instance metadata on entry');
+});
