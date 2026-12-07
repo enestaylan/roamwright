@@ -17,7 +17,8 @@ const NETWORK_PROFILES = {
 
 /**
  * Measures step-by-step time to ready and post-entry long frames across rounds, addresses, and optional comparison
- * build, with `--fresh` / `--parallel` shader renewal flags. `--stills` writes each opening view after its entry transition.
+ * build, with `--fresh` / `--parallel` shader renewal flags. `--stills` writes each opening view after its entry transition;
+ * `--button=<id>` presses another of the title's buttons than `start` (another land's).
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} [options]
@@ -30,7 +31,8 @@ async function runReady(driver, { argv = [], base2 = '', quality = '', stillsRea
   driver.longRun(3600);
   const renewal = renewalFlags(argv),
     stills = renewal.rest.includes('--stills'),
-    args = renewal.rest.filter(word => word !== '--stills'),
+    button = (renewal.rest.find(word => word.startsWith('--button=')) || '--button=start').slice('--button='.length),
+    args = renewal.rest.filter(word => word !== '--stills' && !word.startsWith('--button=')),
     rounds = +args[0] || 3,
     addresses = args.slice(1),
     bases = [driver.BASE, base2].filter(Boolean);
@@ -48,29 +50,32 @@ async function runReady(driver, { argv = [], base2 = '', quality = '', stillsRea
         page.on('pageerror', e => errs.push(e.message.slice(0, 160)));
         page.on('console', m => (m.type() === 'error' || /WebGL|INVALID/.test(m.text())) && errs.push(m.text().slice(0, 160)));
         if (quality) await driver.applyStorage(page, { quality });
-        await page.addInitScript(d => {
-          window.__ready = 0;
-          window.__gaps = [];
-          const watch = setInterval(() => {
-            const b = document.getElementById('start');
-            if (b && !b.disabled && window[d] && !window.__clicked) {
-              window.__clicked = performance.now();
-              b.click();
-            }
-            if (window[d]?.state?.mode !== 'play') return;
-            clearInterval(watch);
-            window.__ready = performance.now();
-            window.__p0 = window[d].renderer.info.programs.length;
-            window.__usedAtReady = window[d].renderer.info.programs.filter(p => p.usedTimes > 0).length;
-            let last = performance.now();
-            const tick = now => {
-              window.__gaps.push(Math.round(now - last));
-              last = now;
-              if (now - window.__ready < 2000) requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-          }, 4);
-        }, driver.contract);
+        await page.addInitScript(
+          ({ d, button }) => {
+            window.__ready = 0;
+            window.__gaps = [];
+            const watch = setInterval(() => {
+              const b = document.getElementById(button);
+              if (b && !b.disabled && window[d] && !window.__clicked) {
+                window.__clicked = performance.now();
+                b.click();
+              }
+              if (window[d]?.state?.mode !== 'play') return;
+              clearInterval(watch);
+              window.__ready = performance.now();
+              window.__p0 = window[d].renderer.info.programs.length;
+              window.__usedAtReady = window[d].renderer.info.programs.filter(p => p.usedTimes > 0).length;
+              let last = performance.now();
+              const tick = now => {
+                window.__gaps.push(Math.round(now - last));
+                last = now;
+                if (now - window.__ready < 2000) requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            }, 4);
+          },
+          { d: driver.contract, button },
+        );
         await page.goto(base + address + (address.includes('?') ? '&' : '?') + 'v=' + Date.now() + r);
         await page.waitForFunction(() => window.__ready, null, { timeout: 120000 });
         if (stills) {
@@ -99,7 +104,9 @@ async function runReady(driver, { argv = [], base2 = '', quality = '', stillsRea
           };
         }, driver.contract);
         console.log(
-          (base === driver.BASE ? 'this  ' : 'other ') + (address || '/').padEnd(18) + (renewal.fresh ? ' first visit' : ''),
+          (base === driver.BASE ? 'this  ' : 'other ') +
+            (address || (button === 'start' ? '/' : '#' + button)).padEnd(18) +
+            (renewal.fresh ? ' first visit' : ''),
           'ready',
           String(out.ready).padStart(5),
           'open to world',
