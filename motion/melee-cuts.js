@@ -107,6 +107,7 @@ export const SPEAR_ACROSS = -1.2;
 export const DEFAULT_CUT_STYLES = Object.freeze({
   rapier: ['thrust', 'thrust', 'diagonal', 'thrust', 'flat'],
   daggers: ['thrust', 'diagonal', 'flat', 'thrust'],
+  knife: ['diagonal', 'thrust', 'diagonal', 'flat'],
   scimitars: ['diagonal', 'flat', 'diagonal', 'thrust', 'flat'],
   spear: ['lunge', 'low', 'lunge', 'butt'],
   axe: ['overhead', 'diagonal', 'diagonal', 'flat'],
