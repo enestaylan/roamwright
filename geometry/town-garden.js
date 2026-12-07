@@ -17,6 +17,7 @@ import { createTownWorks, DEFAULT_TOWN_PROPS, placeInTown, townFacing } from './
 
 const WALL_H = 3.4; // perimeter wall height, metres
 const WALK = 3; // main paved walk width, metres
+const WALK_CLEAR = WALK / 2 + 1; // no perimeter tree within this of the gate walk's line: a trunk there would stand in its rill
 const RILL = 0.6; // stone-lined water rill width down each walk, metres
 const POOL = 8; // central square pool side length, metres
 const GATE = 3.6; // clear gate opening width, metres
@@ -286,7 +287,11 @@ export function createTownGarden(options = {}) {
     water(0, 0, RILL, d - 2.2);
     water(-1, 0, w - 4.2, RILL);
     water(0, 0, POOL, POOL, 0.22);
-    for (let x = -inW + 2; x < bedEnd; x += 6.5) for (const z of [-inD + 1.6, inD - 1.6]) palms.push([...frame(x, z), 0.85 + rng() * 0.35]);
+    for (let x = -inW + 2; x < bedEnd; x += 6.5)
+      for (const z of [-inD + 1.6, inD - 1.6]) {
+        const scale = 0.85 + rng() * 0.35; // drawn even for a tree left out, so the benches and every later garden keep their draws
+        if (Math.abs(x) >= WALK_CLEAR) palms.push([...frame(x, z), scale]);
+      }
     for (const s of [-1, 1]) {
       const [bu, bv] = frame(s * (POOL / 2 + 2.2), WALK / 2 + 0.7);
       setDown(K, rng, bu, bv, ry + Math.PI, benchProp, y);

@@ -94,6 +94,30 @@ test('createTownGarden builds walls, pavilion, beds, water planes, palms, collid
   }
 });
 
+test('no perimeter tree of a garden stands on its gate walk, at any width', () => {
+  const shapes = createUnitShapes();
+  const houseKit = createHouseKit({ shapes });
+  const garden = createTownGarden({ shapes, ...houseKit });
+  const walkClear = 3 / 2 + 1; // half the walk and a metre: a trunk nearer stood in the walk's rill (w 46 had one before the fix)
+  for (const d of [30, 36])
+    for (let w = 24; w <= 92; w += 0.5) {
+      const K = {
+        kit: houseKit.kitNew(),
+        sp: { decks: [] },
+        f: { yaw: 0, world: (u, v) => [u, -v] },
+        Y: () => 2.0,
+        orders: [],
+        solid: () => {},
+        glow: () => {},
+      };
+      const palms = [];
+      garden.townGardens(K, mulberry32(7), { town: { kept: [{ id: 'g', u: 0, v: 40, w, d, garden: true }] } }, palms);
+      assert.ok(palms.length > 0, `w ${w} has trees`);
+      // The garden stands at u 0, so a tree's distance from the walk's line is its |u|.
+      for (const [u] of palms) assert.ok(Math.abs(u) >= walkClear, `w ${w}, d ${d}: a tree ${Math.abs(u).toFixed(2)} m from the walk`);
+    }
+});
+
 test('createPlantList transforms by frame, applies optional colour drift and partitions orders with reach', () => {
   const frame = new THREE.Matrix4().makeTranslation(10, 2, -5);
   const driftCalls = [];
