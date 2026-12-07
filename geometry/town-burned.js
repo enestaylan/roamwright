@@ -7,7 +7,7 @@
  */
 
 import { mulberry32 } from '../math/random.js';
-import { kitSoot } from './house-kit-marks.js';
+import { kitSmudge, kitSoot } from './house-kit-marks.js';
 
 const BURN_SALT = 0x5eed; // keeps the burn's draws apart from the other streams a house's seed starts
 const RUIN_HEIGHT = 0.75; // a shell's walls stand to this share of the house's height: the gables and upper courses fell in
@@ -42,6 +42,7 @@ export function burnHouse(spec, burned = {}) {
 }
 
 const SOOT_SHARE = 0.9; // the share of a scorched house's openings the smoke poured out of
+const SMUDGE_BELOW = 0.1; // metres a smudge's foot starts under its opening's head, so no clean line is left along the lintel
 /**
  * The house kit's `scorched` extra: soot climbing the walls of a house the fire went through, from the head of each window,
  * door and shop front its body laid (`house.openings`, kitBody), up its storey: over the next storey's opening it would fight
@@ -63,5 +64,7 @@ export function kitScorched(kit, house, spec) {
     // two plumes, a narrower one inside the other: the smoke that poured out, densest over the opening's head
     kitSoot(kit, put, u, head, spread, climb, rng());
     kitSoot(kit, put, u, head, spread * 0.65, climb * (0.7 + 0.3 * rng()), rng(), 0.004);
+    // and the smoke-black under them, darkest a little over the head and spreading as it rose
+    kitSmudge(kit, put, u, head - SMUDGE_BELOW, spread * 1.1, Math.min(climb * 1.2, top - head + SMUDGE_BELOW));
   }
 }
