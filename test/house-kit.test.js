@@ -83,6 +83,31 @@ test('a house kit with nothing passed but its shapes builds every form, build an
   for (const windows of lit) for (const w of windows) assert.equal(w.filter(Number.isFinite).length, 5);
 });
 
+test('a low round house builds under a dome or a cone, inside its lot but for its door, into the shared kit', () => {
+  const kit = createHouseKit({ shapes });
+  for (const cap of ['dome', 'cone']) {
+    const house = spec('roundhouse', { cap, r: 3.6, h: 6, rot: 0, party: [0, 0, 0] });
+    const { kits, lit } = kit.housesFromSpecs([house]);
+    assert.equal(kits.length, KIT_KEYS.length, 'no material of its own');
+    assertSound(kits);
+    assert.ok(vertexCount(kits) > 0);
+    for (const w of lit[0]) assert.equal(w.filter(Number.isFinite).length, 5);
+    let reach = 0;
+    let behind = 0;
+    for (const p of kits)
+      for (let i = 0; i < p.position.length; i += 3) {
+        const dx = p.position[i] - house.x;
+        const dz = p.position[i + 2] - house.z;
+        reach = Math.max(reach, Math.hypot(dx, dz));
+        if (dz < 0) behind = Math.max(behind, Math.hypot(dx, dz));
+      }
+    assert.ok(behind <= house.d / 2, `${cap}: the back of the drum stays inside the lot (${behind.toFixed(2)} m)`);
+    assert.ok(reach <= house.d / 2 + 1.2, `${cap}: only the door's step and hood reach past it (${reach.toFixed(2)} m)`);
+  }
+  // a spec without `r` takes its drum from its footprint
+  assertSound(kit.housesFromSpecs([spec('roundhouse', { cap: 'cone' })]).kits);
+});
+
 test('a direct house spec gives its wind tower a default height', () => {
   const kit = createHouseKit({ shapes });
   const direct = spec('courtyard', {

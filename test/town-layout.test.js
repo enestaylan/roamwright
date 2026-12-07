@@ -301,6 +301,54 @@ test('a pitched district lays gabled, hipped and domed houses whose far roofs ma
   assert.equal(houses.shapeHouse({ w: 14, d: 15, faces: 'lane', district: 'default' }, mulberry32(4)).form, 'hip');
 });
 
+test('a pitched district given flat and round shares lays them from the same draw, low round houses under domes and cones', () => {
+  const base = { style: 'stone', render: [0x8a8478], storeys: [1, 3], shops: 0.2, lit: 0.3 };
+  const lots = Array.from({ length: 400 }, (_, i) => ({
+    w: 7 + (i % 4),
+    d: 8 + (i % 3),
+    faces: i % 2 ? 'street' : 'lane',
+    district: 'default',
+  }));
+  const lay = pitched => {
+    const houses = createTownHouses({ styles: { default: { ...base, pitched } } });
+    const rng = mulberry32(5);
+    return lots.map(lot => houses.shapeHouse(lot, rng));
+  };
+  // shares left at 0 lay the very houses a district without them lays
+  assert.deepEqual(lay({ hip: 0.3, dome: 0.1, flat: 0, round: 0, domeOver: 7 }), lay({ hip: 0.3, dome: 0.1 }));
+  const specs = lay({ dome: 0.2, flat: 0.2, round: 0.2, hip: 0.2, domeOver: 6 });
+  const count = form => specs.filter(s => s.form === form).length;
+  for (const form of ['dome', 'flat', 'roundhouse', 'hip', 'gable'])
+    assert.ok(Math.abs(count(form) - 80) < 30, `${form}: ${count(form)} of 400`);
+  const houses = createTownHouses({ styles: { default: { ...base, pitched: { round: 1 } } } });
+  const caps = new Set();
+  for (const s of specs.filter(s => s.form === 'roundhouse')) {
+    caps.add(s.cap);
+    assert.ok(s.n <= 2 && s.r === Math.min(s.w, s.d) * 0.45, 'one or two storeys, the drum inside its lot');
+    const parts = [];
+    houses.farHouse({ add: kind => (parts.push(kind), parts.length) }, s, 0, 0, 0, 0.4);
+    assert.deepEqual(parts, ['cyl', s.cap], "a round house's far drum and cap");
+  }
+  assert.deepEqual([...caps].sort(), ['cone', 'dome']);
+  // a neighbour of a round house builds no party wall against it; a lot too narrow for a drum is hipped instead
+  const round = { ...specs.find(s => s.form === 'roundhouse') };
+  const gable = { ...specs.find(s => s.form === 'gable') };
+  assert.deepEqual(
+    houses.covers(
+      {
+        index: 1,
+        around: [
+          [TOWN_CELL.HOUSE, 0],
+          [TOWN_CELL.HOUSE, 1],
+        ],
+      },
+      [round, gable],
+    ),
+    [0, gable.h + 0.4],
+  );
+  assert.equal(houses.shapeHouse({ w: 5, d: 9, faces: 'lane', district: 'default' }, mulberry32(1)).form, 'hip');
+});
+
 const DEFAULT_LIKE = {
   style: 'courtyard',
   render: [0xd8c7a2, 0xcdb48a, 0xe0d2b4],

@@ -1,11 +1,12 @@
 // The forms of a house kit's buildings: the gabled house, the hipped and corniced bodies, the flat-roofed house, the round
-// and square towers, the domed building and the ruin. Worker-safe.
+// and square towers, the low round house, the domed building and the ruin. Worker-safe.
 import { dim } from '../math/color.js';
 import { pickR } from '../math/random.js';
 import { clamp, TAU } from '../math/scalar.js';
 import { C, TRS } from './primitives.js';
 import { facePut } from './house-kit-frame.js';
 import { kitSoot } from './house-kit-marks.js';
+import { createRoundHouseForm } from './house-kit-round-house.js';
 
 /**
  * The house kit's built-in forms, bound to its parts. Each is called as form(kit, house, spec, bodyOptions), where `house`
@@ -21,7 +22,7 @@ import { kitSoot } from './house-kit-marks.js';
  * @returns {object} The forms by name: `gable` (the default: a body under a pitched roof, its ridge across the front unless
  * `turn`; a style's `yardClutter` stacks logs and a barrel by it), `hip` (a pyramid roof and two chimneys), `body` (a corniced
  * body, its roof left to the caller), `flat` (a parapet, and a roof room with washing unless the style's roof is `bareRoof`),
- * `round` (a round stone tower), `tower` (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin`
+ * `round` (a round stone tower), `roundhouse` (a low round house under a dome or cone: `house-kit-round-house.js`), `tower` (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin`
  * (broken walls, fallen beams and rubble: genHouse builds it for any spec whose `ruin` is under 1).
  */
 export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody }) {
@@ -291,6 +292,7 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     body: (kit, house, s, opts) => kitHipped(kit, house, s, opts, false),
     flat: kitFlatRoofed,
     round: kitRound,
+    roundhouse: createRoundHouseForm({ U, kitPush, kitPop, palette, openings, roofs }),
     tower: kitTower,
     dome: kitDomed,
     ruin: kitRuin,
