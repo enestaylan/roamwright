@@ -153,7 +153,15 @@ export function createSurfaceMaterialFactory({
           : new THREE.Vector4(o.storey ?? 3, o.timber ?? 0, o.windowW ?? 0, o.windowH ?? 0),
     };
 
-    const garment = o.skin ? garmentShader({ scale: S, threads: clothThreads, smoothness: hair.smoothOf('vSk'), wear: garmentWear }) : null;
+    const garment = o.skin
+      ? garmentShader({
+          scale: S,
+          threads: clothThreads,
+          smoothness: hair.smoothOf('vSk'),
+          wear: garmentWear,
+          patternMask: o.tagSteps ? '0.0' : 'vPat',
+        })
+      : null;
 
     let map;
     if (isWall) {
