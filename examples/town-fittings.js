@@ -3,7 +3,6 @@ import {
   createCityFortification,
   createCityGlow,
   createCityLamplight,
-  createCourtyardInn,
   createDaylightSky,
   createGardenPlants,
   createHarbourKit,
@@ -21,7 +20,6 @@ import {
   createStreetLamps,
   createTownGarden,
   createTownHouses,
-  createTownPalace,
   createTownWorks,
   mulberry32,
   SHIP_PRESETS,
@@ -35,8 +33,8 @@ import { createProps } from 'roamwright/geometry/props.js';
 import { oneOf } from 'roamwright/geometry/ship-kit.js';
 import { YARD_STOWED } from 'roamwright/geometry/ship-rig.js';
 import { townFrame } from 'roamwright/geometry/land-town-ground.js';
-import { pickR } from 'roamwright/math/random.js';
 import { sstep, TAU } from 'roamwright/math/scalar.js';
+import { buildCompounds, DOMES, PALACE, TEMPLE } from './town-fittings-compounds.js';
 import { initExample } from './stage.js';
 
 const { canvas, renderer, camera, scene, worldGroup, seed, noise, hash, shapes } = initExample({
@@ -46,18 +44,21 @@ const { canvas, renderer, camera, scene, worldGroup, seed, noise, hash, shapes }
 const params = new URL(location.href).searchParams;
 let night = params.has('night');
 
-// Coastal desert plain rising gently inland (-z) from a sheltered bay (+z), levelled into a terrace under the palace.
+// Coastal desert plain rising gently inland (-z) from a sheltered bay (+z), levelled into a terrace under the palace, with a
+// flat-topped rise for the cluster of domes beyond the back wall.
 const QUAY_Y = 2.6;
-const PALACE = { u: -40, v: 170, w: 96, d: 84, col: 0xc09a70, dome: 0x3a6a7a };
-const FORT = { u: 64, v: 94, w: 52, d: 46, col: 0xc8b694, dome: 0x6a8a8a, tower: -1 };
 function groundAt(x, z) {
   if (z > 2) return Math.max(-7, -0.14 * (z - 2) - 0.6);
   const inland = Math.max(0, -z);
   const shelf = 2.4 * sstep(4, -6, z);
   const terrace = sstep(80, 50, Math.max(Math.abs(x - PALACE.u) * 0.85, Math.abs(z + PALACE.v)));
+  const rise = sstep(DOMES.slope, DOMES.flat, Math.hypot(x - DOMES.u, z + DOMES.v));
   const dunes =
-    (1 - terrace) * sstep(90, 260, inland) * (16 * noise.fbm(x * 0.006, z * 0.006, 4, 17) + 6 * noise.ridged(x * 0.004, z * 0.004, 3, 29));
-  return shelf + 0.006 * Math.min(inland, 120) + dunes;
+    (1 - terrace) *
+    (1 - rise) *
+    sstep(90, 260, inland) *
+    (16 * noise.fbm(x * 0.006, z * 0.006, 4, 17) + 6 * noise.ridged(x * 0.004, z * 0.004, 3, 29));
+  return shelf + 0.006 * Math.min(inland, 120) + dunes + DOMES.height * rise;
 }
 
 const sandCol = new THREE.Color(0xcab68c);
@@ -260,37 +261,9 @@ harbourKit.harbourLanding(K, buildRng, harbourPlan, palms);
 harbourKit.seawall(K, buildRng, 0);
 harbourKit.navalYard(K, buildRng, 0);
 
-// The ruling compounds: a palace on its terrace above the town and a small fort behind the naval yard, built from the same
-// courtyard houses, curtain walls, portal gateway, fountain and props as the rest of the town.
-const placeInTown = (k, rng, u, v, ry, prop, y = k.Y(u, v)) => {
-  const [x, z] = k.f.world(u, v);
-  houseKit.kitAt(k.kit, x, y, z, k.f.yaw + ry, false, prop, rng);
-};
-const inn = createCourtyardInn({ shapes, color: C, transform: TRS, hash, archRing: houseKit.archRing, kitAt: houseKit.kitAt });
-const hallLines = [];
-const palaceKit = createTownPalace({
-  placeHouse: (k, rng, u, v, o) => {
-    const [x, z] = k.f.world(u, v);
-    houseKit.genHouse(k.kit, townHouses.standingHouse(rng, o, x, k.Y(u, v), z, o.rot ?? k.f.yaw));
-  },
-  courtWall: fort.courtWall,
-  gateway: inn.gateway,
-  noteGateway: inn.noteGateway,
-  fountain: townWorks.fountain,
-  setDown: placeInTown,
-  props: { standard: props.propStandard, trough: props.propTrough, well: props.propWell },
-  outlinePath: (id, points) => hallLines.push(points),
-  palette: townCommon,
-  pick: pickR,
-  color: C,
-  districts: { fort: 'harbour' },
-});
-const withKeep = keep => Object.assign(Object.create(K), { p: { ...K.p, keep } });
-const palaceRng = mulberry32(seed * 17 + 9);
-const doorsBefore = K.doors.length;
-palaceKit.townPalace(withKeep(PALACE), palaceRng, palms);
-palaceKit.townFort(withKeep(FORT), palaceRng);
-palaceKit.hallOutline('palace', { plan: { keep: PALACE }, world: frame.world }, groundAt);
+// The palace, the fort and the temple precinct (town-fittings-compounds.js).
+const kits = { houseKit, townHouses, townWorks, props, fort };
+const { doorsBefore } = buildCompounds({ K, frame, groundAt, seed, shapes, hash, worldGroup, palms, palette: townCommon, ...kits });
 
 // Upload masonry, timber, rock, house-kit props, water pools, garden plants, palms and ships.
 const stoneMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
@@ -338,11 +311,6 @@ palms.forEach(([u, v, scale = 1, y], i) => {
   const s = 0.72 * scale;
   treeMesh.setMatrixAt(i, TRS(px, py - 0.1, pz, s, s * (0.9 + buildRng() * 0.25), s, buildRng() * TAU));
 });
-// The palace's great hall ringed at its foot and eaves, as a world marks a building one can enter.
-const hallMat = new THREE.LineBasicMaterial({ color: 0xf0c060, transparent: true, opacity: 0.7 });
-for (const points of hallLines) {
-  worldGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map(p => new THREE.Vector3(...p))), hallMat));
-}
 treeMesh.castShadow = treeMesh.receiveShadow = true;
 treeMesh.matrixAutoUpdate = false;
 treeMesh.computeBoundingSphere();
@@ -497,6 +465,8 @@ const views = {
   harbour: { eye: [148, 36, 128], target: [-10, 4, -10] },
   palace: { eye: [60, 62, -40], target: [-40, 8, -170] },
   fort: { eye: [130, 30, -40], target: [64, 4, -94] },
+  temple: { eye: [TEMPLE.u + 30, 20, -TEMPLE.square + 30], target: [TEMPLE.u, 7, -TEMPLE.v] },
+  domes: { eye: [DOMES.u - 70, 44, -DOMES.v + 70], target: [DOMES.u, 16, -DOMES.v] },
   storm: { eye: [-60, 26, -110], target: [80, 48, -380] },
 };
 
