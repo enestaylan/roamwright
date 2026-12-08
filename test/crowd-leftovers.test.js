@@ -119,7 +119,7 @@ test('createCrowdLifecycle prepares far figures, bakes walks and batches crowds 
   assert.deepEqual(events.slice(-4), [
     ['set', 2],
     ['bake', 2],
-    ['build', 2, 1],
+    ['build', 3, 1],
     ['set', 1],
   ]);
   lifecycle.clearFarFigures();
