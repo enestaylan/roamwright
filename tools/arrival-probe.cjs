@@ -188,11 +188,12 @@ function installArrivalWatcher({
     const el = document.getElementById(titleId);
     return !el || el.hidden || parseFloat(window.getComputedStyle(el).opacity) < 0.01;
   };
-  const readPerfLog = () => {
+  const readPerfLog = (skip = 0) => {
     const app = window[debugName];
     if (!app?.log) return [];
     return app
       .log()
+      .slice(skip)
       .filter(e => e.kind === 'perf' || e.kind === 'error' || e.kind === 'warn')
       .map(e => `${e.kind}: ${e.text}`);
   };
@@ -232,7 +233,8 @@ function installArrivalWatcher({
     obs.observe(el, { attributes: true, attributeFilter: ['class', 'hidden'] });
   });
 
-  function tickAddress(now) {
+  function tickAddress() {
+    const wall = performance.now();
     const app = window[debugName];
     if (!addressState.enteredAt) {
       if (app?.state?.mode === 'play' && titleGone()) markEntered();
@@ -241,13 +243,13 @@ function installArrivalWatcher({
         return;
       }
     }
-    const dt = now - prevTick;
-    prevTick = now;
-    const atMs = now - addressState.enteredAt;
+    const dt = wall - prevTick;
+    prevTick = wall;
+    const atMs = wall - addressState.enteredAt;
     const revealed = titleHidden() && fadeOpacity() < 0.01;
     if (!addressState.revealAt) {
       addressState.revealFrames++;
-      if (revealed) addressState.revealAt = now;
+      if (revealed) addressState.revealAt = wall;
     }
     const phase = addressState.revealAt ? 'shown' : 'fade-in';
     if (dt >= 0) addressState.frames.push({ ms: dt, atMs, phase });
@@ -261,7 +263,7 @@ function installArrivalWatcher({
         revealFrames: addressState.revealFrames,
         quality: app?.state?.quality || '',
         frames: addressState.frames,
-        loafs: sliceLoafs(addressState.enteredAt - 50, now),
+        loafs: sliceLoafs(addressState.enteredAt - 50, wall),
         perfLog: readPerfLog(),
         thresholdMs,
       };
@@ -303,7 +305,8 @@ function installArrivalWatcher({
           reject(new Error(`window.${travelName}.goTo is not available`));
           return;
         }
-        app?.clearLog?.();
+        // Flush any buffered pre-jump perf log entries without erasing storage (simulator log reads rely on it).
+        const logBefore = app?.log ? app.log().length : 0;
         const startPos = app?.player ? { x: app.player.x, z: app.player.z } : null;
         const frames = [];
         let sawDark = false,
@@ -314,9 +317,10 @@ function installArrivalWatcher({
         let last = jumpStart;
         performance.mark('arrival:jumpStart');
         nav.goTo(target);
-        const step = now => {
-          const dt = now - last;
-          last = now;
+        const step = () => {
+          const wall = performance.now();
+          const dt = wall - last;
+          last = wall;
           const op = fadeOpacity();
           if (op >= 0.98) sawDark = true;
           if (startPos && app.player) {
@@ -330,23 +334,23 @@ function installArrivalWatcher({
           if (!revealAt) {
             jumpFrames++;
             if ((sawDark || sawMove) && op < 0.01) {
-              revealAt = now;
+              revealAt = wall;
               phase = 'shown';
               window.__arrivalJumpRevealed = true;
             }
           }
-          frames.push({ ms: dt, atMs: now - jumpStart, phase });
-          const afterReveal = revealAt ? now - revealAt : 0;
-          if ((revealAt && afterReveal >= durationMs) || now - jumpStart > 30000) {
+          frames.push({ ms: dt, atMs: wall - jumpStart, phase });
+          const afterReveal = revealAt ? wall - revealAt : 0;
+          if ((revealAt && afterReveal >= durationMs) || wall - jumpStart > 30000) {
             resolve({
               mode: 'jump',
               target,
-              jumpMs: revealAt ? Math.round(revealAt - jumpStart) : Math.round(now - jumpStart),
+              jumpMs: revealAt ? Math.round(revealAt - jumpStart) : Math.round(wall - jumpStart),
               jumpFrames,
               quality: app.state?.quality || '',
               frames,
-              loafs: sliceLoafs(jumpStart, now),
-              perfLog: readPerfLog(),
+              loafs: sliceLoafs(jumpStart, wall),
+              perfLog: readPerfLog(logBefore),
               thresholdMs,
             });
             return;
