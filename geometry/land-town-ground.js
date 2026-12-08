@@ -63,6 +63,8 @@ function tiersAt(tiers, v) {
  *   water over `slope` metres and the bed shelves gently off it, except along `keep` ([u0, u1]), where a landing keeps its quay.
  * @property {{ v: number, h: number, w?: number }[]} [tiers] - A port built up its slope in terraces instead of a steady
  *   rise: at each depth `v` the ground steps up `h` metres over `w` (12 if not given), level between the steps.
+ * @property {number} [harbourDepth] - Metres under its water a port's harbour is dug off its quay, where it is not
+ *   {@link TOWN_GROUND_SHAPE}'s `harbourDepth`: a city on a sea cliff stands over deep water, clear as the open sea's.
  * @property {string} [lake] - The lake a port stands on, where it is not the sea: its harbour is of that water.
  * @property {{ u: number, v: number, h: number, r: number }} [hill] - A hill inside the walls.
  * @property {{ u: number, v: number, w: number, d: number, terrace?: number }} [keep] - The keep's rectangle, and the height of the terrace under it.
@@ -360,11 +362,10 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     if (cut > 0 && p.lake) site.water = f.water; // a lake port's cleft is of the lake's water
     if (w < 0) {
       // along the front: off the quay, or off an outline port's open legs
-      const front = byOutline ? sstep(70, 12, Math.max(frontOf(p)[0] - u, u - frontOf(p)[1])) : sstep(p.quayHalf + 70, p.quayHalf + 12, au),
+      const deep = p.harbourDepth ?? HARBOUR_DEPTH,
+        front = byOutline ? sstep(70, 12, Math.max(frontOf(p)[0] - u, u - frontOf(p)[1])) : sstep(p.quayHalf + 70, p.quayHalf + 12, au),
         dug = sstep(-260, -170, v) * sstep(-1, -5, w) * front,
-        bed = low
-          ? lerp(f.water - HARBOUR_DEPTH, Math.max(f.water - HARBOUR_DEPTH, f.water - 0.5 + w * SHORE_SHELF), low)
-          : f.water - HARBOUR_DEPTH;
+        bed = low ? lerp(f.water - deep, Math.max(f.water - deep, f.water - 0.5 + w * SHORE_SHELF), low) : f.water - deep;
       if (p.lake && dug > 0) site.water = f.water; // a lake's harbour is of the lake's water, wherever it is dug
       const harbour = Math.min(h, lerp(h, bed, dug)); // dug, never filled: where the sea is deeper off the quay a basin raised the bed into a pale rectangle
       return cut > 0 ? Math.min(harbour, lerp(harbour, cutBed, cut)) : harbour;
