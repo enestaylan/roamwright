@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group } from 'three';
-import { createHouseKit, createPooledKit, createUnitShapes } from '../index.js';
+import { createHouseKit, createPooledKit, createUnitShapes, KEEP_LOOK } from '../index.js';
 import { cutKit } from '../geometry/house-kit-cut.js';
 import { facePut } from '../geometry/house-kit-frame.js';
 import { kitDecal, kitSmudge, kitSoot, kitStain, kitTilled, kitWear } from '../geometry/house-kit-marks.js';
@@ -502,4 +502,39 @@ test("a tower's `skip` leaves out that share of its windows on every face, and w
   assert.ok(panes(few) < panes(all) * 0.5, `${panes(few)} of ${panes(all)}`);
   assert.ok(panes(few) > 0);
   assert.deepEqual([...tower({ skip: 0 }).kits[glass].position], [...all.kits[glass].position]);
+});
+
+test('a keep stands on a battered base under a crenellated parapet, its walls pierced by few deep openings', () => {
+  const kit = createHouseKit({ shapes });
+  const keep = (extra = {}) => spec('keep', { x: 0, z: 0, rot: 0, w: 30, d: 30, h: 18, found: 1, ...extra });
+  const glass = built => built.kits[KIT_KEYS.indexOf('glass')].position.length / 3;
+  const flat = kit.housesFromSpecs([keep()]),
+    domed = kit.housesFromSpecs([keep({ keep: { roof: 'dome' } })]),
+    plain = kit.housesFromSpecs([keep({ keep: { door: null } })]),
+    block = kit.housesFromSpecs([spec('dome', { x: 0, z: 0, rot: 0, w: 30, d: 30, h: 18, n: 5 })]);
+  for (const built of [flat, domed, plain]) assertSound(built.kits);
+  // every opening is one dark (or lit) quad of glass, six vertices: a few a face, against a house's rows of windows
+  const openings = glass(flat) / 6;
+  assert.ok(openings >= 8 && openings <= 32, `${openings} openings`);
+  assert.ok(glass(block) / 6 > openings * 4, 'far fewer than a domed house of its size has windows');
+  // the base leans out past the walls' faces, the parapet stands over the wall head, and the walls go below the ground
+  let reach = 0,
+    lowest = 0,
+    highest = 0;
+  for (const p of plain.kits)
+    for (let i = 0; i < p.position.length; i += 3) {
+      reach = Math.max(reach, Math.abs(p.position[i]));
+      lowest = Math.min(lowest, p.position[i + 1]);
+      highest = Math.max(highest, p.position[i + 1]);
+    }
+  assert.ok(reach > 15.8 && reach < 17.5, `the batter reaches ${reach.toFixed(2)} m from the middle`);
+  assert.ok(lowest < -2, 'its base goes below the ground under its front');
+  assert.ok(Math.abs(highest - 18 - KEEP_LOOK.parapet) < 0.01, `the merlons top out at ${highest.toFixed(2)} m`);
+  // a domed keep raises its dome behind the parapet; the door's leaves are in the kit's trim
+  const roofOf = built => built.kits[KIT_KEYS.indexOf('roof')].position.length;
+  assert.ok(roofOf(domed) > roofOf(flat) * 4, 'a dome of lead over the walk');
+  const trimOf = built => built.kits[KIT_KEYS.indexOf('trim')].position.length;
+  assert.ok(trimOf(flat) > 0 && trimOf(plain) === 0, 'leaves only where there is a door');
+  // the same spec builds the same keep
+  assert.deepEqual(kit.housesFromSpecs([keep()]).kits, flat.kits);
 });
