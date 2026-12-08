@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import {
+  CITY_WALL,
   addBattlement,
   addMerlonRow,
   addPortcullis,
@@ -430,4 +431,16 @@ test('terrace plan/wall body, harbour seawall and gate approaches emit valid geo
     props: { brazier: noopProp, bench: noopProp, cart: noopProp, goods: noopProp, crates: noopProp, leanTo: noopProp },
   });
   assert.ok(apronStone.count > 200 && apronLamps.length === 4 && placed.length === 13);
+});
+
+test('CITY_WALL exposes frozen city-wall and court-wall dimensions', () => {
+  assert.ok(Object.isFrozen(CITY_WALL));
+  assert.equal(CITY_WALL.height, 8.4);
+  assert.equal(CITY_WALL.thickness, 3);
+  assert.equal(CITY_WALL.tower, 8.5);
+  assert.equal(CITY_WALL.gate, 8);
+  assert.equal(CITY_WALL.gateHead, 5.6);
+  assert.equal(CITY_WALL.gatehouseThickness, 3.6);
+  assert.equal(CITY_WALL.gatehouseFace, 1.8);
+  assert.equal(CITY_WALL.courtThickness, 1.6);
 });

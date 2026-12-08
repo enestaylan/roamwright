@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   buildPortalGateway,
+  CITY_WALL,
   createCityFortification,
   createDaylightSky,
   createHouseKit,
@@ -13,6 +14,10 @@ import {
   createSpaces,
   mulberry32,
   scatterTrees,
+  stainTowerFaces,
+  stainWallFaces,
+  stainWallNearPoints,
+  TOWN_HOUSE_METRICS,
 } from 'roamwright';
 import { townFrame } from 'roamwright/geometry/land-town-ground.js';
 import { C } from 'roamwright/geometry/primitives.js';
@@ -103,6 +108,57 @@ const rng = mulberry32(seed);
 
 fort.cityWalls(K, rng);
 fort.courtWall(K, 0, 94, 68, 56, 8.5, C(plan.wall), 3);
+
+// Weather the sunlit north-east curtain and a crenellated watchtower behind it with vertex-coloured stain skins.
+const wallCol = C(plan.wall);
+const sootCol = [0, 0, 0];
+const streakCol = C(0xeeeadf);
+const weatherU = 62;
+const weatherV = 154;
+const towerW = 10 * TOWN_HOUSE_METRICS.towerShare;
+const towerH = 4 * TOWN_HOUSE_METRICS.storey + TOWN_HOUSE_METRICS.towerLift;
+const towerY = K.Y(weatherU, weatherV);
+K.stone.box(weatherU, towerY - 1, -weatherV, towerW, towerH + 1, towerW, C(plan.wall, 0.04, rng));
+K.stone.box(weatherU, towerY + towerH - 0.5, -weatherV, towerW + 0.65, 0.55, towerW + 0.65, C(plan.wall, 0.06, rng));
+// Crenellations and slit openings on the watchtower so its silhouette reads cleanly beside the ramparts.
+for (const side of [-1, 1]) {
+  for (let m = -towerW / 2 + 0.8; m <= towerW / 2 - 0.8; m += 2.1) {
+    K.stone.box(weatherU + m, towerY + towerH + 0.05, -(weatherV + side * (towerW / 2 - 0.3)), 1.1, 1.0, 0.55, wallCol);
+    K.stone.box(weatherU + side * (towerW / 2 - 0.3), towerY + towerH + 0.05, -(weatherV + m), 0.55, 1.0, 1.1, wallCol);
+  }
+  K.stone.box(weatherU + side * 1.8, towerY + towerH - 4.2, -(weatherV + towerW / 2 + 0.02), 0.36, 1.5, 0.14, C(0x23201c));
+}
+stainTowerFaces(K.stone, rng, weatherU, weatherV, towerY + towerH - TOWN_HOUSE_METRICS.towerCorbels, towerW, wallCol, streakCol, {
+  count: [3, 5],
+  dark: 0.08,
+});
+// Match the outer face of the active wall style (great walls are 4.6 m thick and 11.5 m high; city walls use CITY_WALL).
+const wallT = coastal ? 4.6 : CITY_WALL.thickness;
+const wallH = coastal ? 11.5 : CITY_WALL.height;
+const wallOuterV = plan.depth + wallT / 2;
+const wallInnerV = plan.depth - wallT / 2;
+const weatheredFaces = [
+  [18, wallOuterV, 1, 0, 0, 1, plan.half - 24],
+  [18, wallInnerV, 1, 0, 0, -1, plan.half - 24],
+];
+stainWallFaces(K.stone, rng, K.Y, wallCol, sootCol, weatheredFaces, {
+  step: 6,
+  odds: 0.72,
+  width: [3.6, 8.2],
+  height: [3.6, wallH - 1.2],
+  skin: { off: 0.05, dark: 0.16 },
+  foot: { faces: weatheredFaces, step: 6, height: [2.4, 3.8], skin: { off: 0.04, sides: false, dark: 0.14 } },
+});
+stainWallNearPoints(
+  K.stone,
+  rng,
+  K.Y,
+  [{ a: [-plan.half, plan.depth], b: [plan.half, plan.depth] }],
+  [{ u: weatherU, v: weatherV }],
+  wallCol,
+  streakCol,
+  { wallHeight: wallH, wallThickness: wallT, reach: 28, odds: 0.75, off: 0.06, dark: 0.1, skip: u => Math.abs(u) < 16 },
+);
 if (coastal) fort.quayGate(K, 0, 10, ground(...frame.world(0, 10)));
 // On the coast, a straight mole runs out from the shore and turns across the harbour's mouth, a beacon at its head.
 if (coastal)
@@ -306,6 +362,7 @@ const views = {
   citadel: { eye: [36, 20, -68], target: [0, 8, -22] },
   canal: { eye: [46, 16, 150], target: [-4, 6, 104] },
   mole: { eye: [-60, 40, 250], target: [50, 0, 150] },
+  weathered: { eye: [86, 17, -124], target: [54, 8, -88] },
 };
 
 const rig = createOrbitCamera({

@@ -13,6 +13,21 @@ const DEFAULT_LOOP_COLOR = [0.03, 0.028, 0.025];
 const DEFAULT_IRON_COLOR = [0.05, 0.048, 0.045];
 
 /**
+ * Shared city-wall and court-wall dimensions in metres used by `createCityFortification`.
+ */
+export const CITY_WALL = Object.freeze({
+  height: 8.4,
+  thickness: 3,
+  tower: 8.5,
+  gate: 8,
+  gateHead: 5.6,
+  gatehouseThickness: 3.6,
+  gatehouseFace: 1.8,
+  courtThickness: 1.6,
+  parapetThickness: 0.55,
+});
+
+/**
  * Adds a ring of radial merlons around a circular tower top.
  * @param {object} builder - Target geometry builder (`GeometryBuilder`).
  * @param {number} x - Tower centre X in metres.
