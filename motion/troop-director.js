@@ -8,6 +8,7 @@
 
 import { clamp, sstep } from '../math/scalar.js';
 import { formationSlot, marchTiming, meleeOffset } from './formation.js';
+import { troopMemberLift } from './troop-lift.js';
 import { TROOP_VOLLEY_DEFAULTS } from './troop-volleys.js';
 
 /** Default height in metres from ground to a mounted rider's seat over the horse's stride rise. */
@@ -197,9 +198,10 @@ export function defaultTroopRole(spec, armedKinds = TROOP_ARMED_KINDS) {
 }
 
 /**
- * Resets a troop to its initial formation, position, facing, visibility, stance, and casualty state.
+ * Resets a troop to its initial formation, position, facing, visibility, stance, and casualty state. A mounted member sits
+ * at the saddle; the others stand as high as `troopMemberLift` raises them.
  *
- * @param {object} troop Troop record (`{ spec, at, yaw, list, ... }`).
+ * @param {object} troop Troop record (`{ spec, at, yaw, list, rankNorms, edgeNorms, ... }`).
  * @param {object} [options]
  * @param {number} [options.saddle=1.2] Mounted rider seat lift in metres.
  * @param {Set<string>} [options.armedKinds] Armed kinds defaulting to `'ready'`.
@@ -229,13 +231,15 @@ export function standTroop(troop, { saddle = TROOP_SADDLE, armedKinds = TROOP_AR
     g.bz = g.az;
     g.mounted = !!spec.mounted;
     g.role = role;
-    g.lift = spec.mounted ? saddle : 0;
+    g.lift = spec.mounted ? saddle : troopMemberLift(spec, troop.rankNorms?.[i] ?? 0, troop.edgeNorms?.[i] ?? 0, g.vary);
     g.fallTo = g.vary < 0.5 ? -1 : 1;
     g.fall = spec.down ? g.fallTo : 0;
     g.fallAt = g.riseAt = undefined;
     g.reach = 0;
     g.cheerAt = g.cheerEnd = 0;
     g.home = spec.hide ? unseen : undefined;
+    // Unsettled, so the crowd shows or hides it at once: a member shown before a reset would otherwise stay out while on screen.
+    g.out = -1;
   }
 }
 

@@ -133,6 +133,8 @@ place(rigHorse(skin, pick(HORSE_COATS), pick(CLOTHS), true, 'riding', true, [2, 
 place(rigHorse(skin, pick(HORSE_COATS), 0, false, 'fine', true, [2, 0], null, options), -3.2, -2.5, 0.35);
 place(rigHorse(skin, pick(HORSE_COATS), 0, false, 'draught', true, [2, 0], null, options), 0.1, -2.2, 0.15);
 place(rigHorse(skin, 0x5a4a3a, 0x4a3a2a, true, 'mule', true, [2, 0], null, options), 3.3, -1.6, -0.35);
+// a barded warhorse: crupper, peytral, crinet and chanfron in steel plate over a dark saddle cloth
+place(rigHorse(skin, 0x2e241c, 0x2a2a2c, true, 'riding', true, [2, 0], null, options, 0x767b80), -7.4, -4.6, 0.8);
 place(buildCattle('cow', [2, 0], options), -4.8, 3.0, 0.75);
 place(buildCattle('ox', [2, 0], options), -1.2, 3.4, 0.35);
 place(buildCattle('sheep', [2, 0], options), 1.8, 2.8, -0.25);
@@ -268,6 +270,7 @@ createDaylightSky({
 const views = {
   paddock: { eye: [-7.5, 4.4, 14.5], target: [0.3, 1.15, 0.6] },
   horses: { eye: [-6.5, 2.7, 6.2], target: [-1.6, 1.25, -2.0] },
+  warhorse: { eye: [-3.6, 1.8, -7.4], target: [-7.4, 1.15, -4.4] },
   pasture: { eye: [7.5, 3.2, 10.5], target: [2.2, 1.15, 2.0] },
   canines: { eye: [-1.4, 1.4, 9.4], target: [-0.8, 0.5, 5.2] },
   dragon: { eye: [1.5, 2.4, -15.4], target: [0.4, 2.3, -7.4] },

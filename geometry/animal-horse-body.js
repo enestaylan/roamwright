@@ -9,7 +9,7 @@ import { haunchStations } from './animal-haunch.js';
 import { closeHorseEyes, ear, eyeWithLids } from './animal-horse-face.js';
 import { MEALY, SLEEK, coatOf, codedCoat, skinOf } from './animal-horse-coat.js';
 import { forelock, hair } from './animal-horse-hair.js';
-import { tackUp } from './animal-horse-tack.js';
+import { bard, tackUp } from './animal-horse-tack.js';
 import { EYE, MOUTH, boneUnder, closeCheekAt, closeHeadLength, headSkin, headStations } from './animal-horse-head.js';
 import { BONE, LEGS } from '../motion/quadruped.js';
 
@@ -410,8 +410,10 @@ function head(b, p, coat, q) {
  * @param {number} q Its detail: 0 far, 1 between, 2 near.
  * @param {boolean | number} marked With the white socks and blaze its colour gives it; a number picks which.
  * @param {import('./animal-options.js').AnimalKitOptions} [options] The world's noise for a grey's dapples.
+ * @param {number | null} [barding] A warhorse's armour, its plates' colour (sRGB hex): crupper, peytral, crinet and chanfron; null
+ *   for none.
  */
-function horseParts(hex, cloth, tack, p, q, marked, options = NO_ANIMAL_OPTIONS) {
+function horseParts(hex, cloth, tack, p, q, marked, options = NO_ANIMAL_OPTIONS, barding = null) {
   const b = new GB(),
     K = WITHERS * p.size,
     A = anatomy(p),
@@ -448,6 +450,7 @@ function horseParts(hex, cloth, tack, p, q, marked, options = NO_ANIMAL_OPTIONS)
   }
   hair(b, A, p, coat, q);
   if (tack) tackUp(b, S, A, p, C(cloth), q, HM, K);
+  if (barding !== null && barding !== undefined) bard(b, S, A, p, C(barding), q, HM);
   b.M = HM;
   head(b, p, coat, q);
   b.M = null;
@@ -469,12 +472,14 @@ function headMatrix(A, K) {
  */
 const buildOf = (build, options = NO_ANIMAL_OPTIONS) => presetOf(build, options.horseBuilds, HORSE_BUILDS, 'riding');
 /**
- * A rider's horse, near and far, as a figure's look gives it: the arrays of both skins (`horseParts` at detail 2 and 0), saddled.
- * @param {{ horse: number | number[], saddle: number, steed?: string }} L The coat's colour, the saddle cloth's, and the build.
+ * A rider's horse, near and far, as a figure's look gives it: the arrays of both skins (`horseParts` at detail 2 and 0), saddled,
+ * and barded when the look names its barding's colour.
+ * @param {{ horse: number | number[], saddle: number, steed?: string, barding?: number }} L The coat's colour, the saddle
+ *   cloth's, the build and the barding's.
  * @param {import('./animal-options.js').AnimalKitOptions} [options]
  */
 const riderHorseParts = (L, options = NO_ANIMAL_OPTIONS) =>
-  [2, 0].map(q => horseParts(L.horse, L.saddle, true, buildOf(L.steed, options), q, true, options));
+  [2, 0].map(q => horseParts(L.horse, L.saddle, true, buildOf(L.steed, options), q, true, options, L.barding ?? null));
 
 /**
  * A horse standing, as one plain indexed geometry with no markings of its own: for a picket line or a team in harness, which a
