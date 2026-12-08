@@ -16,15 +16,15 @@ const LEAST_AMBIENT = 0.02, // the least light from the sky reckoned with, so a 
   SHADOW = { near: 0.25, bias: -0.004, normalBias: 0.03 }, // the first light's shadow camera's near plane (metres) and its biases
   FLASH_REACH = { least: 4, perLight: 2 }, // metres a flash's light reaches: the least, and more by the root of its strength
   SPELL_REACH = 5, // metres: a spell's bright patch on a figure or wall spans a few; a fire's wide reach would light a whole cliff
-  // how far a flame is from its day share toward its night share as its shadow starts, and is full: a brazier's shadow at Sialk's
-  // souk moved the frame no more than by day until a seventh of the way (17:30), so it is full well before that
-  SHADOW_DUSK = [0.02, 0.1];
+  // how far a flame is from its day share toward its night share as its shadow starts, and is full: a camp cookfire's shadow
+  // moved the frame a fifth more than by day at 0.034 of the way (17:15), so it is full by 0.03 (a fade of six seconds)
+  SHADOW_DUSK = [0.005, 0.03];
 
 /**
- * How far up a flame's point shadow is at the hour, 0 to 1. While the flame burns at its day share its shadow would not read
- * under the sun, and redrawing it as people pass costs six draws of everything near it, so it has none; through dusk it comes up
- * smoothly, and is full before the flame is strong enough for its shadow to read. A flame as strong by day as by night (a glow)
- * keeps its shadow.
+ * How far up a flame's point shadow is at the hour, 0 to 1. While the flame burns at its day share it has none: redrawing it as
+ * people pass costs six draws of everything near it, and under the sun it is faint beside the sun's own shadow (a camp's
+ * cookfire still shows it on the ground by its ring of figures). Through dusk it comes up smoothly, and is full before its
+ * shadow reads any more than it does by day. A flame as strong by day as by night (a glow) keeps its shadow.
  *
  * @param {(source: object, night: number) => number} hourShare The share of its power a flame gives at the hour.
  * @param {object} source The flame's record.
