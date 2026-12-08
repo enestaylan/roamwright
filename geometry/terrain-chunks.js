@@ -90,11 +90,13 @@ export function terrainChunks(
   const width = land.cells * land.spacing,
     count = (land.stride - 1) / land.cells;
   const batches = new Map(); // material -> the batch of every chunk drawn in it
+  let createdBatches = null; // collects newly created batches during `prepareAt` so their programs can be warmed behind the veil
   const batchOf = material => {
     if (!batches.has(material)) {
       const batch = createBatch(material);
       parent.add(batch);
       batches.set(material, batch);
+      if (createdBatches) createdBatches.push(batch);
     }
     return batches.get(material);
   };
@@ -186,6 +188,25 @@ export function terrainChunks(
     for (let i = 0; i < h.chunks.length; i++) if (h.chunks[i].lod > h.level) return false;
     return true;
   };
+  const desiredLod = (chunk, position, low) => {
+    const dx = Math.max(Math.abs(position.x - chunk.cx) - width * 0.5, 0),
+      dz = Math.max(Math.abs(position.z - chunk.cz) - width * 0.5, 0);
+    const viewDistance = Math.hypot(dx, dz, Math.max(0, position.y - altitudeStart) * altitudeWeight);
+    const fine = low && Math.hypot(dx, dz) < fineRange;
+    return fine
+      ? -1
+      : heldLevel(
+          chunk,
+          viewDistance < distances[0] * lodScale()
+            ? 0
+            : viewDistance < distances[1] * lodScale()
+              ? 1
+              : viewDistance < distances[2] * lodScale()
+                ? 2
+                : 3,
+          position,
+        );
+  };
   let chunkCursor = 0;
   const update = (force, position) => {
     for (let i = 0; i < held.length; i++) if (!held[i].chunks) holdUnder(held[i]);
@@ -196,23 +217,7 @@ export function terrainChunks(
     for (let n = 0; n < count; n++) {
       const chunk = chunks[chunkCursor];
       chunkCursor = (chunkCursor + 1) % chunks.length;
-      const dx = Math.max(Math.abs(position.x - chunk.cx) - width * 0.5, 0),
-        dz = Math.max(Math.abs(position.z - chunk.cz) - width * 0.5, 0);
-      const viewDistance = Math.hypot(dx, dz, Math.max(0, position.y - altitudeStart) * altitudeWeight);
-      const fine = low && Math.hypot(dx, dz) < fineRange;
-      const want = fine
-        ? -1
-        : heldLevel(
-            chunk,
-            viewDistance < distances[0] * lodScale()
-              ? 0
-              : viewDistance < distances[1] * lodScale()
-                ? 1
-                : viewDistance < distances[2] * lodScale()
-                  ? 2
-                  : 3,
-            position,
-          );
+      const want = desiredLod(chunk, position, low);
       chunk.wanted = want;
       if (want === chunk.lod || (built && !force)) continue;
       if (want < 0 && runFine) {
@@ -226,6 +231,68 @@ export function terrainChunks(
     }
     for (let i = 0; i < held.length; i++) held[i].fine = nearBox(held[i].box, held[i].range, position) && standsAt(held[i]);
   };
+  const defaultYield = () =>
+    typeof requestAnimationFrame === 'function' ? new Promise(resolve => requestAnimationFrame(() => resolve())) : Promise.resolve();
+  /**
+   * Brings every chunk to the LOD required at `position` across multiple frames, nearest chunks first,
+   * yielding whenever `budgetMs` of work has run in a frame (at least one chunk per frame).
+   * Intended for dark-curtain arrivals so the first revealed frame has final ground detail with no single-frame spike.
+   *
+   * @param {{ x: number, y: number, z: number }} position Target viewer position in world metres.
+   * @param {object} [options]
+   * @param {number} [options.budgetMs=4] Per-frame rebuild budget in milliseconds.
+   * @param {() => Promise<void>} [options.yieldFrame] Waits for the next animation frame.
+   * @param {() => number} [options.now] Monotonic clock in milliseconds.
+   * @param {(batches: Array<object>) => (void | Promise<void>)} [options.warm] Warms shaders for any newly created chunk batches.
+   * @returns {Promise<number>} Number of chunks rebuilt.
+   */
+  const prepareAt = async (position, { budgetMs = 4, yieldFrame = defaultYield, now = () => performance.now(), warm = null } = {}) => {
+    for (let i = 0; i < held.length; i++) if (!held[i].chunks) holdUnder(held[i]);
+    const low = !!land.relief && position.y < land.groundAt(position.x, position.z) + fineHeight;
+    const due = [];
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i];
+      const want = desiredLod(chunk, position, low);
+      chunk.wanted = want;
+      if (want !== chunk.lod) {
+        const dx = position.x - chunk.cx,
+          dz = position.z - chunk.cz;
+        due.push({ chunk, want, distSq: dx * dx + dz * dz });
+      }
+    }
+    due.sort((a, b) => a.distSq - b.distSq);
+    const fresh = [];
+    const previousCreated = createdBatches;
+    createdBatches = fresh;
+    let rebuilt = 0,
+      sliceStart = now(),
+      sliceCount = 0;
+    try {
+      for (let i = 0; i < due.length; i++) {
+        const { chunk, want } = due[i];
+        if (want < 0 && runFine) {
+          if (!fineBusy && !chunk.queued) requestFine(chunk);
+          else if (chunk.lod === null) show(chunk, 0);
+        } else {
+          show(chunk, want);
+        }
+        rebuilt++;
+        sliceCount++;
+        if (i + 1 < due.length && sliceCount > 0 && now() - sliceStart >= budgetMs) {
+          await yieldFrame();
+          sliceStart = now();
+          sliceCount = 0;
+        }
+      }
+    } finally {
+      createdBatches = previousCreated;
+    }
+    if (warm && fresh.length) await warm(fresh);
+    for (let i = 0; i < held.length; i++) held[i].fine = nearBox(held[i].box, held[i].range, position) && standsAt(held[i]);
+    return rebuilt;
+  };
   if (initialPosition) update(true, initialPosition);
-  return force => update(force, camera.position);
+  const updater = force => update(force, camera.position);
+  updater.prepareAt = prepareAt;
+  return updater;
 }

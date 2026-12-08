@@ -106,3 +106,40 @@ test('a breather gives a frame back only after its budget of building, and never
   await breathe();
   assert.equal(frames, 2);
 });
+
+test('raiseWithin prefetches due sets in parallel and builds them one at a time, nearest first', async () => {
+  const fetched = [],
+    started = [],
+    finished = [];
+  let inFlight = 0,
+    maxConcurrent = 0;
+  const sets = createLazySets({
+    build: async (id, builder) => {
+      started.push(id);
+      inFlight++;
+      maxConcurrent = Math.max(maxConcurrent, inFlight);
+      await builder();
+      await new Promise(resolve => setTimeout(resolve, 5));
+      inFlight--;
+      finished.push(id);
+    },
+  });
+  const make = (id, x) => ({
+    x,
+    z: 0,
+    range: 100,
+    load: async () => {
+      fetched.push(id);
+      return async () => {};
+    },
+  });
+  sets.declare('farther', make('farther', 50));
+  sets.declare('closest', make('closest', 10));
+  sets.declare('middle', make('middle', 30));
+  const res = await sets.raiseWithin(0, 0);
+  assert.deepEqual(res, [true, true, true]);
+  assert.equal(fetched.length, 3);
+  assert.deepEqual(started, ['closest', 'middle', 'farther']);
+  assert.deepEqual(finished, ['closest', 'middle', 'farther']);
+  assert.equal(maxConcurrent, 1, 'never builds two sets concurrently');
+});

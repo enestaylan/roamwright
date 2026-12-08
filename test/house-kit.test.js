@@ -7,6 +7,7 @@ import { facePut } from '../geometry/house-kit-frame.js';
 import { kitDecal, kitSmudge, kitSoot, kitStain, kitTilled, kitWear } from '../geometry/house-kit-marks.js';
 import { KIT_KEYS } from '../geometry/house-kit-frame.js';
 import { baysOf, doorAlong, middleDoor } from '../geometry/house-kit-courtyard.js';
+import { BUILT_DOME, builtDomeForm } from '../geometry/house-kit-dome.js';
 
 const shapes = createUnitShapes();
 
@@ -202,6 +203,72 @@ test("a style's built dome stands round on its drum over an oblong house, in gor
   assert.ok(count(round, 'roof') > 0);
 });
 
+test("a look's dome form: a saucer under its radius, the builder's drum over it, a lantern only on the great ones", () => {
+  // what a look leaves out is BUILT_DOME's: the drum a share of the width, kept between 0.8 and 3.2 m
+  assert.deepEqual(builtDomeForm({}, 3), { rise: BUILT_DOME.rise, drum: 0.8, laid: 'sheet', lantern: false });
+  assert.deepEqual(builtDomeForm({}, 12), { rise: BUILT_DOME.rise, drum: 12 * 2 * BUILT_DOME.drum, laid: 'sheet', lantern: true });
+  const look = { rise: 1, lantern: 9, laid: 'tile', saucer: { under: 4.5, rise: 0.5, drum: 0.4, laid: 'plaster' } };
+  // a house's dome is a low saucer on its own low drum, whatever drum its builder gives
+  assert.deepEqual(builtDomeForm(look, 3, 0.75), { rise: 0.5, drum: 0.4, laid: 'plaster', lantern: false });
+  // a temple's keeps its builder's drum and the look's rise, and has no lantern under the look's radius for one
+  assert.deepEqual(builtDomeForm(look, 6.6, 1.6), { rise: 1, drum: 1.6, laid: 'tile', lantern: false });
+  assert.deepEqual(builtDomeForm(look, 9.5, 3.2), { rise: 1, drum: 3.2, laid: 'tile', lantern: true });
+  // a saucer that names no material takes the look's
+  assert.equal(builtDomeForm({ laid: 'stone', saucer: { under: 5, rise: 0.6, drum: 0 } }, 2).laid, 'stone');
+});
+
+test("a courtyard house's roof dome in its town's look is built: laid as the look says, a low saucer, a lantern on a great one", () => {
+  const kit = createHouseKit({ shapes });
+  const count = (built, kind) => built.kits[KIT_KEYS.indexOf(kind)].position.length / 3;
+  const top = (built, kind) => {
+    const p = built.kits[KIT_KEYS.indexOf(kind)].position;
+    let high = -Infinity;
+    for (let i = 1; i < p.length; i += 3) high = Math.max(high, p[i]);
+    return high;
+  };
+  const house = (r, drum, domeLook) =>
+    kit.housesFromSpecs([
+      spec('courtyard', {
+        w: 26,
+        d: 26,
+        h: 8,
+        n: 2,
+        rot: 0,
+        x: 0,
+        z: 0,
+        dome: [0, 0, r, 0.15, drum],
+        party: [0, 0, 0],
+        ...(domeLook && { domeLook }),
+      }),
+    ]);
+  const saucer = { under: 4.5, rise: 0.5, drum: 0.4 },
+    ribbed = house(3, undefined),
+    sheet = house(3, undefined, { laid: 'sheet', saucer }),
+    tile = house(3, undefined, { laid: 'tile', saucer }),
+    stone = house(3, undefined, { laid: 'stone', saucer }),
+    plaster = house(3, undefined, { laid: 'plaster', saucer });
+  for (const built of [sheet, tile, stone, plaster]) assertSound(built.kits);
+  // its ribs gone: a built dome puts far less in the walls than the ribbed one's 72 boxes
+  assert.ok(count(sheet, 'wall') < count(ribbed, 'wall'));
+  // sheet in gores and tile in one shell, both in the roof; stone in the stone; limewashed plaster in the walls, nothing in the roof
+  assert.ok(count(sheet, 'roof') > 0 && count(tile, 'roof') > 0 && count(sheet, 'roof') !== count(tile, 'roof'));
+  assert.equal(count(stone, 'roof'), 0);
+  assert.ok(count(stone, 'stone') > count(sheet, 'stone'));
+  assert.equal(count(plaster, 'roof'), 0);
+  assert.ok(count(plaster, 'wall') > count(sheet, 'wall'));
+  // a saucer on a low drum stands lower than the ribbed half sphere on its 0.75 m drum
+  assert.ok(top(sheet, 'roof') < top(ribbed, 'roof') - 1, `${top(sheet, 'roof').toFixed(2)} against ${top(ribbed, 'roof').toFixed(2)}`);
+  // a drum too low for lights has none: the saucer's house has fewer windows than the ribbed one's
+  assert.ok(count(sheet, 'glass') < count(ribbed, 'glass'));
+  // a great dome on its builder's drum takes a lantern from the look's radius for one: its little drum's dark openings
+  const great = { rise: 1, lantern: 9, laid: 'tile', saucer },
+    hall = house(9.5, 3.2, great),
+    temple = house(9.5, 3.2, { ...great, lantern: 12 });
+  assertSound(hall.kits);
+  assert.ok(count(hall, 'glass') > count(temple, 'glass'));
+  assert.ok(top(hall, 'roof') > top(temple, 'roof'), 'the lantern caps the dome');
+});
+
 test('a gored dome is a half sphere of radius 0.5 in flat gores, round in plan, its normals facing out', () => {
   const g = shapes.domeGored,
     p = g.attributes.position.array,
@@ -374,6 +441,7 @@ test('a house takes every option its builders read, and each one alone makes it 
     [{ ...town, occupied: { board: true, mark: true, canopy: true }, extra: 'occupied' }, 'occupied'],
     [{ ...walled, up: [-1.5, -1.5, 3.2, 3, 2.4], wind: [2.5, 2, 0.2], windH: 3.4 }, 'windH'],
     [{ ...walled, w: 16, d: 14, court: [7, 6], dome: [3, -4, 1.6, 0.3, 0.75], crenel: true }, 'dome'],
+    [{ ...walled, w: 16, d: 14, court: [7, 6], dome: [3, -4, 1.6, 0.3, 0.75], domeLook: { laid: 'plaster' } }, 'domeLook'],
     [{ ...walled, bare: 0.8, stair: 2, shop: true, loadingBay: true, n: 3, h: 9 }, 'loadingBay'],
     // a stair of 0.27 m risers must fit its face: a house low enough for one
     [{ ...walled, bare: 0.8, stair: 2, shop: true, n: 3, h: 5 }, 'stair'],

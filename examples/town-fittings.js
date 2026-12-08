@@ -147,6 +147,9 @@ const frame = townFrame({
 });
 const sp = { id: 'harbour-town', decks: [], grid: new Map(), ground: groundAt };
 const K = fort.cityKit(sp, frame);
+// its domes built in glazed tile: low saucers on the houses and towers, the halls' fuller on their drums, a lantern on the
+// palace's great dome
+K.domeLook = { rise: 0.95, lantern: 8, laid: 'tile', saucer: { under: 4.5, rise: 0.5, drum: 0.8 } };
 K.town = { add: () => 0 };
 K.quarter = { add: () => {} };
 

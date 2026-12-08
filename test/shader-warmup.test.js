@@ -67,3 +67,26 @@ test('first use follows each completed link while the other programs still link'
   assert.deepEqual(used, [firstProgram, secondProgram], 'later compile entries never initialize a program twice');
   warmup.dispose();
 });
+
+test('deferUse skips synchronous useProgram inside poll and hands ready programs to scheduleUse', async () => {
+  const { renderer, scene, linked } = fixture();
+  const used = [];
+  const scheduled = [];
+  const warmup = createShaderWarmup({
+    renderer,
+    scene,
+    camera: new THREE.PerspectiveCamera(),
+    pollIntervalMs: 1,
+    useProgram: program => used.push(program),
+    deferUse: () => true,
+    scheduleUse: program => scheduled.push(program),
+  });
+  const done = warmup.compiled(scene);
+  const [firstProgram, secondProgram] = renderer.info.programs;
+  linked.add(firstProgram);
+  linked.add(secondProgram);
+  await done;
+  assert.deepEqual(used, [], 'poll must not call useProgram synchronously when deferUse is true');
+  assert.deepEqual(scheduled, [firstProgram, secondProgram], 'ready programs are forwarded to scheduleUse');
+  warmup.dispose();
+});

@@ -64,6 +64,21 @@ test('a palace builds its hall, gateway, wings, towers, fountain and palms, the 
   }
 });
 
+test("in a town with a dome look a palace's domes take it without the houses' saucer, its towers' too", () => {
+  const { kit, houses } = record(),
+    look = { rise: 0.9, lantern: 9, saucer: { under: 4.5, rise: 0.5, drum: 0.8 } };
+  kit.townPalace({ ...townKit(), domeLook: look }, mulberry32(3), []);
+  const domed = houses.filter(h => h.dome);
+  assert.ok(domed.length >= 3, 'the hall and the watch towers are domed');
+  for (const h of domed) assert.deepEqual(h.domeLook, { ...look, saucer: null });
+  const plain = record();
+  plain.kit.townPalace(townKit(), mulberry32(3), []);
+  assert.ok(
+    plain.houses.every(h => !('domeLook' in h)),
+    'a town with no look gives none',
+  );
+});
+
 test('a keep turns its parts with the town and a fort lights its doors on the tower side', () => {
   const { kit, houses } = record(),
     K = townKit();

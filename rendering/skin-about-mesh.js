@@ -63,6 +63,16 @@ export function skinAboutMesh(skeleton, mesh, others = []) {
     m.bindMode = THREE.DetachedBindMode;
     m.bindMatrix.copy(IDENTITY);
     m.bindMatrixInverse.copy(IDENTITY);
+    // Set a padded bind-pose bounding sphere if none was supplied, so Three.js frustum culling never runs
+    // per-vertex CPU SkinnedMesh.computeBoundingSphere() on the first rendered frame.
+    if (!m.boundingSphere && m.geometry?.attributes?.position) {
+      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      if (m.geometry.boundingSphere) {
+        const sphere = m.geometry.boundingSphere.clone();
+        sphere.radius = sphere.radius * 1.35 + 0.6;
+        m.boundingSphere = sphere;
+      }
+    }
     m.applyBoneTransform = function applyBoneTransformAboutMesh(index, target) {
       boneTransformOf.call(this, index, target.applyMatrix4(bind));
       return target.applyMatrix4(toMesh(_toMesh));

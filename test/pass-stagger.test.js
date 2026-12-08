@@ -1,0 +1,175 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { createFarShadow } from '../rendering/far-shadow.js';
+import { createSkyOcclusion } from '../rendering/sky-occlusion.js';
+import { createHeightProbe } from '../rendering/height-probe.js';
+
+test('createFarShadow.update returns whether it scheduled a redraw and respects defer after the first bake', () => {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  camera.position.set(0, 20, 0);
+  const direction = new THREE.Vector3(0.4, 0.8, 0.4).normalize();
+  const far = createFarShadow({
+    scene,
+    camera,
+    direction,
+    ground: () => 0,
+    config: {
+      range: 400,
+      lead: 0.4,
+      step: 50,
+      turn: Math.cos((0.25 * Math.PI) / 180),
+      every: 2,
+      lift: 1000,
+      back: 1000,
+      above: 80,
+      bias: 1,
+      normalBias: 2,
+    },
+    mapSize: 512,
+  });
+
+  // Initial bake runs even if defer is true so the opening frame always has far shadows.
+  assert.equal(far.update(0.016, { defer: true }), true);
+  assert.equal(far.update(0.016), false);
+
+  // After jumping past step, defer skips one frame and runs on the next.
+  camera.position.set(500, 20, 0);
+  assert.equal(far.update(0.016, { defer: true }), false);
+  assert.equal(far.update(0.016, { defer: false }), true);
+  let renders = 0;
+  const otherLight = { shadow: { autoUpdate: true, needsUpdate: true } };
+  let otherAutoDuringRender = null;
+  let lastTarget = undefined;
+  const sceneRT = { id: 'sceneRT' };
+  const fakeRenderer = {
+    autoClear: true,
+    getRenderTarget: () => null,
+    getActiveCubeFace: () => 0,
+    getActiveMipmapLevel: () => 0,
+    getViewport: target => target.set(0, 0, 800, 600),
+    setViewport: () => {},
+    setRenderTarget: target => {
+      if (target) lastTarget = target;
+    },
+    render: () => {
+      renders++;
+      otherAutoDuringRender = otherLight.shadow.autoUpdate;
+    },
+  };
+  assert.equal(far.renderShadow(fakeRenderer, [otherLight], sceneRT), true);
+  assert.equal(renders, 1);
+  assert.equal(lastTarget, sceneRT);
+  assert.equal(otherAutoDuringRender, false);
+  assert.equal(otherLight.shadow.autoUpdate, true);
+  assert.equal(far.renderShadow(fakeRenderer, [otherLight], sceneRT), false);
+  assert.equal(far.update(0.016), false);
+  far.dispose();
+});
+
+test('createSkyOcclusion.update defers after first bake and reports isPending between heights and openness passes', () => {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  camera.position.set(0, 10, 0);
+  let renders = 0;
+  const renderer = {
+    shadowMap: { autoUpdate: true },
+    getRenderTarget: () => null,
+    getActiveCubeFace: () => 0,
+    getActiveMipmapLevel: () => 0,
+    setRenderTarget: () => {},
+    getClearColor: target => target.setHex(0),
+    getClearAlpha: () => 1,
+    setClearColor: () => {},
+    clear: () => {},
+    render: () => void renders++,
+  };
+  const uniforms = {
+    uSkyOpen: { value: null },
+    uSkyR: { value: new THREE.Vector4() },
+    uSkyOn: { value: 0 },
+  };
+  const sky = createSkyOcclusion({
+    renderer,
+    scene,
+    camera,
+    uniforms,
+    config: { half: 64, size: 64, step: 12, every: 4, above: 200, depth: 400 },
+    samples: [1, 2],
+    ground: () => 0,
+    strength: () => 1,
+    occludes: () => true,
+  });
+
+  // First call bakes both heights and openness immediately.
+  assert.equal(sky.update(0.016, { defer: true }), true);
+  assert.equal(renders, 2);
+  assert.equal(sky.isPending(), false);
+
+  // Moving past step with defer skips the pass; next frame draws heights and marks isPending().
+  camera.position.set(200, 10, 0);
+  assert.equal(sky.update(0.016, { defer: true }), false);
+  assert.equal(sky.isPending(), false);
+
+  assert.equal(sky.update(0.016, { defer: false }), true);
+  assert.equal(renders, 3);
+  assert.equal(sky.isPending(), true);
+
+  // Openness pass also respects defer, then completes on the next frame.
+  assert.equal(sky.update(0.016, { defer: true }), false);
+  assert.equal(sky.isPending(), true);
+  assert.equal(sky.update(0.016, { defer: false }), true);
+  assert.equal(renders, 4);
+  assert.equal(sky.isPending(), false);
+  sky.dispose();
+});
+
+test('createHeightProbe.warm uses custom compiled function instead of renderer.compileAsync when provided', async () => {
+  const scene = new THREE.Scene();
+  let compileAsyncCalls = 0;
+  let compiledCalls = 0;
+  const renderer = {
+    getContext: () => ({}),
+    getRenderTarget: () => null,
+    getActiveCubeFace: () => 0,
+    getActiveMipmapLevel: () => 0,
+    setRenderTarget: () => {},
+    compileAsync: async () => void compileAsyncCalls++,
+  };
+  const probe = createHeightProbe(renderer, scene, { queryResult: true });
+  await probe.warm(
+    scene,
+    () => Promise.resolve(),
+    async () => void compiledCalls++,
+  );
+  assert.equal(compiledCalls, 1);
+  assert.equal(compileAsyncCalls, 0);
+  probe.dispose();
+});
+
+test('cell-lod endUpdate respects deferImpostors and flushImpostors packs deferred dirty batches', async () => {
+  const { endUpdate, flushImpostors } = await import('../rendering/cell-lod-shown.js');
+  let committed = 0;
+  const batch = {
+    setFromMatrix: () => {},
+    commit: () => void committed++,
+  };
+  const lod = {
+    table: { tex: null },
+    view: { changed: false },
+    batches: [],
+    compact: true,
+    dirty: new Uint8Array(0),
+    impostorBatches: [batch],
+    impostorMembers: [[]],
+    impDirty: new Uint8Array([1]),
+    hasSnapshot: false,
+  };
+  endUpdate(lod, true);
+  assert.equal(committed, 0);
+  assert.equal(lod.impDirty[0], 1);
+  flushImpostors(lod);
+  assert.equal(committed, 1);
+  assert.equal(lod.impDirty[0], 0);
+});

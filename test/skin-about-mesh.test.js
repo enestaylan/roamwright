@@ -44,5 +44,26 @@ test('skinAboutMesh places a skinned body as Three.js does, with bone matrices i
   assert.ok(farOut.tip.distanceTo(near.tip) < 1e-9, 'wherever the body stands');
   // the shader sees no world coordinates: every translation in the bone matrices is a few metres at most
   for (let i = 0; i < farOut.matrices.length; i += 16)
-    for (const k of [12, 13, 14]) assert.ok(Math.abs(farOut.matrices[i + k]) < 5, `bone ${i / 16} translation ${farOut.matrices[i + k]}`);
+    for (let k = [12, 13, 14][0]; k <= 14; k++)
+      assert.ok(Math.abs(farOut.matrices[i + k]) < 5, `bone ${i / 16} translation ${farOut.matrices[i + k]}`);
+});
+
+test('skinAboutMesh populates a padded static boundingSphere when absent and preserves an explicit one', () => {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 2, 0], 3));
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0], 4));
+  geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0], 4));
+  const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial());
+  const preset = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial());
+  preset.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 5);
+  const root = new THREE.Bone();
+  mesh.add(root);
+  root.updateMatrixWorld(true);
+  const skeleton = new THREE.Skeleton([root]);
+  mesh.bind(skeleton);
+  preset.bind(skeleton, mesh.bindMatrix);
+  skinAboutMesh(skeleton, mesh, [preset]);
+  assert.ok(mesh.boundingSphere instanceof THREE.Sphere, 'missing boundingSphere populated');
+  assert.ok(mesh.boundingSphere.radius > 1.5, 'populated sphere padded for animation reach');
+  assert.equal(preset.boundingSphere.radius, 5, 'explicit boundingSphere preserved');
 });

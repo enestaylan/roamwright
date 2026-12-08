@@ -71,9 +71,12 @@ export function buildCompounds({
     const [x, z] = k.f.world(u, v);
     houseKit.kitAt(k.kit, x, y, z, k.f.yaw + ry, false, prop, rng);
   };
+  // Each house built near at once; a domed one takes the town's dome look, as a town's raised houses do (raiseHouse).
   const placeHouse = (k, rng, u, v, o) => {
-    const [x, z] = k.f.world(u, v);
-    houseKit.genHouse(k.kit, townHouses.standingHouse(rng, o, x, k.Y(u, v), z, o.rot ?? k.f.yaw));
+    const [x, z] = k.f.world(u, v),
+      spec = townHouses.standingHouse(rng, o, x, k.Y(u, v), z, o.rot ?? k.f.yaw);
+    if (spec.dome && k.domeLook) spec.domeLook = k.domeLook;
+    houseKit.genHouse(k.kit, spec);
   };
   const inn = createCourtyardInn({ shapes, color: C, transform: TRS, hash, archRing: houseKit.archRing, kitAt: houseKit.kitAt });
   const hallLines = [];

@@ -179,26 +179,30 @@ export function createSkyOcclusion({
   }
 
   const drawn = { x: NaN, z: NaN, age: 0 };
-  function update(deltaSeconds) {
+  function update(deltaSeconds, { defer = false } = {}) {
     const x = camera.position.x,
       z = camera.position.z,
       high = camera.position.y - ground(x, z),
       on = strength(high);
     uniforms.uSkyOn.value = on;
-    if (on <= 0 || compilingNow()) return;
+    if (on <= 0 || compilingNow()) return false;
     if (pending.due) {
+      if (defer) return false;
       workOutOpenness();
-      return;
+      return true;
     }
     drawn.age += deltaSeconds;
-    if (Math.hypot(x - drawn.x, z - drawn.z) < config.step && drawn.age < config.every) return;
+    if (Math.hypot(x - drawn.x, z - drawn.z) < config.step && drawn.age < config.every) return false;
     const first = Number.isNaN(drawn.x);
+    if (defer && !first) return false;
     drawHeights(x, z);
     if (first) workOutOpenness();
     drawn.x = x;
     drawn.z = z;
     drawn.age = 0;
+    return true;
   }
+  const isPending = () => pending.due;
   function dispose() {
     heights.dispose();
     openness.dispose();
@@ -210,5 +214,5 @@ export function createSkyOcclusion({
       uniforms.uSkyOn.value = 0;
     }
   }
-  return { update, warm, dispose };
+  return { update, warm, isPending, dispose };
 }
