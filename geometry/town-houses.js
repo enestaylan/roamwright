@@ -12,6 +12,7 @@ import { clamp } from '../math/scalar.js';
 import { C as defaultColor } from './primitives.js';
 import { galleryParts as defaultGalleryParts, WIND_TOWER_HEIGHT } from './house-kit-courtyard-roof.js';
 import { HOUSE } from './town-plan.js';
+import { PITCHED_DEFAULTS } from './town-pitched.js';
 import { burnHouse } from './town-burned.js';
 
 const STOREY = 3.05; // nominal storey height in metres
@@ -21,24 +22,8 @@ const HIP_OVERHANG = 1.1; // and a far hipped roof
 const CHIMNEY_WIDTH = 0.8; // metres across a far chimney stack
 const TOWER_SHARE = 0.8; // a square tower's body is this share of its footprint (the house kit's tower form)
 const TOWER_LIFT = 3; // and stands this many metres above its spec's height
-
-/**
- * A pitched district's defaults (a style's `pitched` fills what it leaves out): the share of hipped houses, of gabled houses
- * whose ridge runs along the street (`turn`), of domed buildings, of houses with a chimney, of framed upper storeys and of
- * unplastered rubble walls; the footprint (metres, the shorter side) over which a house is always hipped; the roof colours
- * (sRGB hex: weathered tile and slate) and the rubble stone's.
- */
-export const PITCHED_DEFAULTS = Object.freeze({
-  hip: 0.15,
-  turn: 0.6,
-  dome: 0,
-  chimney: 0.7,
-  timber: 0.35,
-  rubble: 0.2,
-  hipOver: 11,
-  roofs: [0x9c5a44, 0x8a5440, 0xa86a50, 0x5f6266, 0x6b6e72],
-  rubbleWalls: [0x8e8778, 0x9a9284, 0x878070],
-});
+const ROUND_SHARE = 0.45; // a round house's radius is this share of its lot's shorter side
+const ROUND_MIN = 6; // metres: a lot narrower than this is never given a round house
 
 const DEFAULT_COMMON = {
   brick: [0xa8875f, 0x9c7b55, 0xb39169],
@@ -115,7 +100,25 @@ export function createTownHouses({
     let n = n0 + ((rng() * (n1 - n0 + 1)) | 0);
     if (street && rng() < 0.3) n = Math.min(n1, n + 1);
     const choice = rng();
-    const form = choice < p.dome && Math.min(w, d) > 7 ? 'dome' : choice < p.dome + p.hip || Math.min(w, d) > p.hipOver ? 'hip' : 'gable';
+    const side = Math.min(w, d);
+    const flatTo = p.dome + p.flat;
+    const roundTo = flatTo + p.round;
+    const form =
+      choice < p.dome && side > p.domeOver
+        ? 'dome'
+        : choice >= p.dome && choice < flatTo
+          ? 'flat'
+          : choice >= flatTo && choice < roundTo && side >= ROUND_MIN
+            ? 'roundhouse'
+            : choice < roundTo + p.hip || side > p.hipOver
+              ? 'hip'
+              : 'gable';
+    if (form === 'roundhouse') n = Math.min(n, 2);
+    const cap = form === 'roundhouse' ? (rng() < p.roundDome ? 'dome' : 'cone') : undefined; // drawn on round lots only
+    const domed = form === 'dome' || cap === 'dome';
+    const stone =
+      p.stoneDome > 0 && (form === 'dome' ? choice < p.dome * p.stoneDome : cap === 'dome' && choice - flatTo < p.round * p.stoneDome);
+    const domes = style.domes ?? common.domes;
     const turn = form === 'gable' && rng() < p.turn;
     const span = turn ? d : w;
     const rubble = n <= 2 && rng() < p.rubble;
@@ -130,7 +133,7 @@ export function createTownHouses({
       turn,
       rise: form === 'hip' ? 2.6 + rng() * 1.4 : clamp(span * (0.42 + rng() * 0.22), 1.9, 5.2),
       col: color(pick(rng, rubble ? p.rubbleWalls : style.render), 0.05, rng),
-      rc: color(pick(rng, form === 'dome' ? (style.domes ?? common.domes) : p.roofs), 0.08, rng),
+      rc: color(pick(rng, domed ? (stone ? (style.stoneDomes ?? domes) : domes) : p.roofs), 0.08, rng),
       rubble,
       timber: !rubble && n > 1 && rng() < p.timber,
       shop: street && rng() < style.shops,
@@ -138,6 +141,8 @@ export function createTownHouses({
       doorK: (rng() * 4) | 0,
       stair: -1,
     };
+    if (cap) Object.assign(s, { cap, r: side * ROUND_SHARE });
+    if (stone) s.domeStone = true;
     if (form === 'gable' && rng() < p.chimney) {
       // a stack on a party wall, or part-way along the ridge
       const onParty = rng() < 0.6;
@@ -273,13 +278,17 @@ export function createTownHouses({
   }
 
   function covers(lot, specs) {
-    return lot.around.map(([code, other]) =>
-      code === HOUSE && other >= 0 && specs[other] ? Math.min(specs[other].h, specs[lot.index].h) + 0.4 : 0,
+    return lot.around.map(([code, other], k) =>
+      k === 1 && lot.blankBack
+        ? specs[lot.index].h + 0.4
+        : code === HOUSE && other >= 0 && specs[other] && !specs[other].cap
+          ? Math.min(specs[other].h, specs[lot.index].h) + 0.4
+          : 0,
     );
   }
 
   // The far version of a pitched house: its walls to the eaves, and its gabled roof with the gable ends in the walls' colour,
-  // its hipped roof, or its dome; a chimney stack where it has one. A square tower (the house kit's `tower`: a body four
+  // its hipped roof, or its dome; a chimney stack where it has one; a round house's drum under its dome or cone. A square tower (the house kit's `tower`: a body four
   // fifths of its footprint, three metres taller, under a pyramid roof) for a hold placed with `placeHouse`.
   function farPitched(town, s, x, y, z, rot) {
     const base = y - 1.8 - (s.found || 0);
@@ -290,6 +299,15 @@ export function createTownHouses({
       return [
         town.add('box', x, base, z, tw, top - base, td, rot, s.col),
         town.add('pyr', x, top, z, tw + HIP_OVERHANG, s.rise, td + HIP_OVERHANG, rot, s.rc),
+      ];
+    }
+    if (s.cap) {
+      const r2 = s.r * 2;
+      return [
+        town.add('cyl', x, base, z, r2, s.h + 1.8 + (s.found || 0), r2, rot, s.col),
+        s.cap === 'dome'
+          ? town.add('dome', x, y + s.h, z, r2, r2 * 0.9, r2, rot, s.rc)
+          : town.add('cone', x, y + s.h, z, r2 + HIP_OVERHANG, s.rise, r2 + HIP_OVERHANG, rot, s.rc),
       ];
     }
     const ids = [town.add('box', x, base, z, s.w, s.h + 1.8 + (s.found || 0), s.d, rot, s.col)];
@@ -372,7 +390,8 @@ export function createTownHouses({
 
   function raiseHouse(K, town, quarter, s) {
     quarter.add(s, farHouse(town, s, s.x, s.y, s.z, s.rot));
-    addBox(K.sp, s.x, s.z, s.w / 2, s.d / 2, s.rot);
+    const half = s.cap ? s.r : null; // a round house's drum: its square half-size (the colliders are boxes)
+    addBox(K.sp, s.x, s.z, half ?? s.w / 2, half ?? s.d / 2, s.rot);
   }
 
   function standingHouse(rng, o, x, y, z, rot) {

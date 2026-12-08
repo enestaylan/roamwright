@@ -1,11 +1,12 @@
 // The forms of a house kit's buildings: the gabled house, the hipped and corniced bodies, the flat-roofed house, the round
-// and square towers, the domed building and the ruin. Worker-safe.
+// and square towers, the low round house, the domed building and the ruin. Worker-safe.
 import { dim } from '../math/color.js';
 import { pickR } from '../math/random.js';
 import { clamp, TAU } from '../math/scalar.js';
 import { C, TRS } from './primitives.js';
 import { facePut } from './house-kit-frame.js';
 import { kitSoot } from './house-kit-marks.js';
+import { createRoundHouseForm } from './house-kit-round-house.js';
 
 /**
  * The house kit's built-in forms, bound to its parts. Each is called as form(kit, house, spec, bodyOptions), where `house`
@@ -18,13 +19,15 @@ import { kitSoot } from './house-kit-marks.js';
  * @param {object} o.openings - The kit's openings (`createHouseKitOpenings`).
  * @param {object} o.roofs - The kit's roofs (`createHouseKitRoofs`).
  * @param {Function} o.kitBody - The kit's body (`createHouseKitBody`).
+ * @param {object} o.domes - The kit's domes (`createKitDome`): a built dome where a style gives `dome`.
  * @returns {object} The forms by name: `gable` (the default: a body under a pitched roof, its ridge across the front unless
  * `turn`; a style's `yardClutter` stacks logs and a barrel by it), `hip` (a pyramid roof and two chimneys), `body` (a corniced
  * body, its roof left to the caller), `flat` (a parapet, and a roof room with washing unless the style's roof is `bareRoof`),
- * `round` (a round stone tower), `tower` (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin`
- * (broken walls, fallen beams and rubble: genHouse builds it for any spec whose `ruin` is under 1).
+ * `round` (a round stone tower), `roundhouse` (a low round house under a dome or cone: `house-kit-round-house.js`), `tower`
+ * (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin` (broken walls, fallen beams and rubble:
+ * genHouse builds it for any spec whose `ruin` is under 1).
  */
-export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody }) {
+export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody, domes }) {
   const { windowLight: WARM, black: BLACK, cloths: CLOTHS } = palette,
     { kitBarrel, kitDoor, kitWindow } = openings,
     { kitChimney, kitFinial, kitGable } = roofs;
@@ -162,7 +165,9 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     kitFinial(kit, th + s.rise);
   }
 
-  // A domed building: a plain body, a drum with windows, the dome and its finial.
+  // A domed building: a plain body, a drum with windows, the dome and its finial. A style with a `dome` (BUILT_DOME's keys)
+  // builds it as a built dome instead (house-kit-dome.js): its drum, gores of lead sheet (or stone, for a spec's `domeStone`)
+  // and a lantern. Either way the dome is round, as wide as the shorter side allows and centred on the roof.
   function kitDomed(kit, house, s) {
     const { R: rand } = house;
     const { w, d, h } = s;
@@ -170,6 +175,10 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     const m = Math.min(w, d) * 0.92;
     kit.stone.box(0, h - 0.05, 0, w + 0.4, 0.3, d + 0.4, house.trim);
     kit.wall.box(0, h + 0.25, 0, w - 0.3, 0.4, d - 0.3, s.col);
+    if (house.st.dome) {
+      domes.builtDome(kit, house, s, { r: m * 0.47, y: h + 0.45, look: house.st.dome, colour: s.rc, stone: !!s.domeStone });
+      return;
+    }
     kit.stone.add(U.cyl16, house.trim, TRS(0, h + 0.6, 0, m * 0.98, 1.0, m * 0.98));
     for (let q = 0; q < 8; q++) {
       kitPush(0, 0, 0, ((q * 2 + 0.5) * TAU) / 16);
@@ -291,6 +300,7 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     body: (kit, house, s, opts) => kitHipped(kit, house, s, opts, false),
     flat: kitFlatRoofed,
     round: kitRound,
+    roundhouse: createRoundHouseForm({ U, kitPush, kitPop, palette, openings, roofs, domes }),
     tower: kitTower,
     dome: kitDomed,
     ruin: kitRuin,

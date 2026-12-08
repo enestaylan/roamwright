@@ -94,6 +94,15 @@ function aroundLot(plan, lot) {
   return [probe(0, d / 2 + 0.8), probe(0, -d / 2 - 0.8), probe(w / 2 + 0.8, 0), probe(-w / 2 - 0.8, 0)];
 }
 
+// A terrace's lot shares its side walls with the built lots beside it in the ring, which touch it only at their fronts, where
+// the probes beside its middle would find the gap between their backs: its +x side is the lot before it round the ring, its
+// -x side the lot after.
+function terraceSides(lots, lot) {
+  lot.ring.forEach((other, k) => {
+    if (other !== null && !lots[other].open) lot.around[2 + k] = [HOUSE, other];
+  });
+}
+
 function fillBehind(plan, rng, lots, styles) {
   const p = plan.p;
   const ways = [STREET, LANE, SQUARE];
@@ -186,8 +195,13 @@ export function townLots(plan, rng, { frontages = null, styles = null, keep = In
   for (const lot of compoundLots(plan, rng)) addLot(plan, lots, lot, true);
   if (plan.town.compactHousing) openOuterLots(plan, lots, ground);
   if (keep < Infinity) keepLots(plan, lots, keep, ground);
+  lots.forEach((lot, i) => {
+    // a terrace's lots are offsets in the ring: make them the lots' places in the town's list
+    if (lot.ring) lot.ring = lot.ring.map(step => (step === null ? null : i + step));
+  });
   for (const lot of lots) {
     lot.around = aroundLot(plan, lot);
+    if (lot.ring) terraceSides(lots, lot);
     const block = frontages?.blocks?.find(b => lot.u >= b.u0 && lot.u <= b.u1 && lot.v >= b.v0 && lot.v <= b.v1);
     lot.frontage =
       frontages?.streets[lot.street] ?? (lot.faces === 'souk' ? 'bazaar' : (block?.frontage ?? frontages?.districts?.[lot.district]));
