@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   buildCleftHarbour,
+  buildShoreCliff,
   createCleft,
   createDaylightSky,
   createOrbitCamera,
@@ -83,6 +84,16 @@ const stone = new GeometryBuilder(),
     water: WATER,
     look: { huts: { count: 14, seed }, lines: 10 },
   });
+// The sea cliff along the front, out past the slope the ground makes there, walked west so the sea lies on its left; left out at
+// the cleft's mouth, whose own faces stand there.
+const shore = [];
+for (let u = 250; u >= -250; u -= 10) shore.push([u, -(6 * (fbm(u * 0.012, 3.1, 3, 5) - 0.5) + 4 * Math.sin(u * 0.009) - 7)]);
+buildShoreCliff(face, shore, {
+  top: height,
+  water: WATER,
+  look: { lip: 12, read: 14, seed },
+  skip: (x, z) => cleft.measure(x, -z, reach).outside < 3,
+});
 const matte = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
 face.mesh(matte, worldGroup);
 stone.mesh(matte, worldGroup);
@@ -162,6 +173,7 @@ const deck = decks[decks.length >> 2];
 const views = {
   overview: { eye: [210, 190, 260], target: [-10, 10, -110] },
   cut: { eye: [6, 4.2, 30], target: [-22, 8, -110] },
+  cliff: { eye: [150, 12, 110], target: [40, 12, 0] },
   nets: { eye: [deck.u + 6, deck.y + 7, -deck.v + 4], target: [-20, deck.y - 6, -170] },
 };
 createOrbitCamera({

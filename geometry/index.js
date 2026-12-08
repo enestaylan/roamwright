@@ -39,6 +39,7 @@ export { createMoundFaces } from './land-mound-faces.js';
 export { createTownGround } from './land-town-ground.js';
 export { CLEFT_SHAPE, createCleft } from './cleft-plan.js';
 export { buildCleftHarbour, CLEFT_HARBOUR_DEFAULTS } from './cleft-harbour.js';
+export { buildShoreCliff, SHORE_CLIFF_DEFAULTS } from './shore-cliff.js';
 export { createDryBasin } from './land-dry-basin.js';
 export { landEdgeGrid, landEdgeHeightAt } from './land-edge.js';
 export { rockSheet, sampleRockSheet } from './creased-sheet.js';
