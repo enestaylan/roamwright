@@ -35,6 +35,7 @@ import { YARD_STOWED } from 'roamwright/geometry/ship-rig.js';
 import { townFrame } from 'roamwright/geometry/land-town-ground.js';
 import { sstep, TAU } from 'roamwright/math/scalar.js';
 import { buildCompounds, DOMES, PALACE, TEMPLE } from './town-fittings-compounds.js';
+import { buildSandQuarter, SAND } from './town-fittings-sand.js';
 import { initExample } from './stage.js';
 
 const { canvas, renderer, camera, scene, worldGroup, seed, noise, hash, shapes } = initExample({
@@ -269,6 +270,9 @@ harbourKit.navalYard(K, buildRng, 0);
 const kits = { houseKit, townHouses, townWorks, props, fort };
 const { doorsBefore } = buildCompounds({ K, frame, groundAt, seed, shapes, hash, worldGroup, palms, palette: townCommon, ...kits });
 
+// The sanded quarter east along the shore (town-fittings-sand.js).
+buildSandQuarter({ K, groundAt, seed, shapes, houseKit, noise, renderer, worldGroup });
+
 // Upload masonry, timber, rock, house-kit props, water pools, garden plants, palms and ships.
 const stoneMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
 const woodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
@@ -471,6 +475,7 @@ const views = {
   temple: { eye: [TEMPLE.u + 30, 20, -TEMPLE.square + 30], target: [TEMPLE.u, 7, -TEMPLE.v] },
   domes: { eye: [DOMES.u - 70, 44, -DOMES.v + 70], target: [DOMES.u, 16, -DOMES.v] },
   storm: { eye: [-60, 26, -110], target: [80, 48, -380] },
+  sand: { eye: [SAND.x + 1, 6.5, SAND.z + 2], target: [SAND.x - 1, 2, SAND.z - 42] },
 };
 
 createOrbitCamera({
