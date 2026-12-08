@@ -126,6 +126,34 @@ test('city fortification builds round, square, inland, great-wall, court-wall an
     assert.ok((marks[id]?.length ?? 0) > 0, id);
     if (extra.wallWalk) assert.ok(decks.length > 10, 'great walls register walkable decks');
   }
+  // a port walled to an outline: a leg marked `open` (its water face) has no wall, and the leg after it starts with a tower
+  const walled = open => {
+    const plan = {
+      yaw: 0,
+      half: 80,
+      depth: 140,
+      wall: 0xb0a088,
+      round: true,
+      gates: [{ side: 'back', u: 0, at: [0, 140], out: [0, 1] }],
+      outline: [
+        { a: [-80, 6], b: [-80, 140] },
+        { a: [-80, 140], b: [60, 140], gate: 'back' },
+        { a: [60, 140], b: [80, 100] },
+        { a: [80, 100], b: [80, 6] },
+        { a: [80, 6], b: [-80, 6], open },
+      ],
+    };
+    const K = fort.cityKit(
+      { id: `outline-${open}`, decks: [], grid: new Map(), ground },
+      townFrame({ id: 'o', plan, x: 0, z: 0, water: 0 }),
+    );
+    fort.cityWalls(K, mulberry32(42));
+    return K;
+  };
+  const shut = walled(false),
+    open = walled(true);
+  assert.ok(open.stone.count > 1000 && open.stone.count < shut.stone.count, 'the open water face is left unwalled');
+  assert.equal(open.doors.length, 1, 'its gate is in its back leg');
   assert.deepEqual(greatGateMouth({ great: true }), { open: 3.75, front: 7.35, head: 6.1 });
   assert.deepEqual(greatGateMouth({ great: false }), { open: 3, front: 5.6, head: 5 });
 });
@@ -328,6 +356,38 @@ test('terrace plan/wall body, harbour seawall and gate approaches emit valid geo
   const { seawall } = createSeawall({ shapes });
   seawall(K, mulberry32(202), 0);
   assert.ok(K.stone.count > 1000 && K.rock.count > 0 && seaDecks.length > 0);
+  // a straight mole out along a line of points, as the plan's `runs`, with a beacon at its head
+  const runFrame = townFrame({
+    id: 'mole',
+    plan: {
+      yaw: 0,
+      half: 100,
+      depth: 120,
+      wall: 0xb8aa90,
+      seawall: {
+        runs: [
+          {
+            pts: [
+              [-90, 0],
+              [-100, -80],
+              [-10, -110],
+            ],
+            top: 4,
+          },
+        ],
+      },
+      gates: [],
+    },
+    x: 0,
+    z: 0,
+    water: 0,
+  });
+  const runDecks = [];
+  const RK = seaFort.cityKit({ id: 'mole', decks: runDecks, grid: new Map(), ground: seaGround }, runFrame);
+  seawall(RK, mulberry32(203), 0);
+  assert.ok(RK.stone.count > 500 && RK.rock.count > 0);
+  assert.ok(runDecks.length >= 18, 'a walkable deck along each panel of both legs');
+  assert.ok(runDecks.every(d => Math.abs(d.y - 4) < 1e-9));
 
   // Gate causeway and fanned cobbled apron
   const causewayStone = new GeometryBuilder();

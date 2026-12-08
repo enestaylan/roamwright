@@ -15,7 +15,33 @@ import { createFirePools } from './fire-pools.js';
 const LEAST_AMBIENT = 0.02, // the least light from the sky reckoned with, so a pool on a black night is not boundless
   SHADOW = { near: 0.25, bias: -0.004, normalBias: 0.03 }, // the first light's shadow camera's near plane (metres) and its biases
   FLASH_REACH = { least: 4, perLight: 2 }, // metres a flash's light reaches: the least, and more by the root of its strength
-  SPELL_REACH = 5; // metres: a spell's bright patch on a figure or wall spans a few; a fire's wide reach would light a whole cliff
+  SPELL_REACH = 5, // metres: a spell's bright patch on a figure or wall spans a few; a fire's wide reach would light a whole cliff
+  // how far a flame is from its day share toward its night share as its shadow starts, and is full: a camp cookfire's shadow
+  // moved the frame a fifth more than by day at 0.034 of the way (17:15), so it is full by 0.03 (a fade of six seconds)
+  SHADOW_DUSK = [0.005, 0.03];
+
+/**
+ * How far up a flame's point shadow is at the hour, 0 to 1. While the flame burns at its day share it has none: redrawing it as
+ * people pass costs six draws of everything near it, and under the sun it is faint beside the sun's own shadow (a camp's
+ * cookfire still shows it on the ground by its ring of figures). Through dusk it comes up smoothly, and is full before its
+ * shadow reads any more than it does by day. A flame as strong by day as by night (a glow) keeps its shadow.
+ *
+ * @param {(source: object, night: number) => number} hourShare The share of its power a flame gives at the hour.
+ * @param {object} source The flame's record.
+ * @param {number} night 0 by day, 1 at night.
+ * @param {number[]} [dusk] Where between its day share (0) and night share (1) the shadow starts, and where it is full.
+ * @returns {number} The shadow's strength, for the light's `shadow.intensity` (0: none, and not redrawn).
+ */
+export function hourShadow(hourShare, source, night, [from, to] = SHADOW_DUSK) {
+  const day = hourShare(source, 0),
+    full = hourShare(source, 1);
+  if (!(full - day > 1e-6)) return 1;
+  const k = (hourShare(source, night) - day) / (full - day);
+  if (k <= from) return 0;
+  if (k >= to) return 1;
+  const x = (k - from) / (to - from);
+  return x * x * (3 - 2 * x);
+}
 
 /**
  * The night's lights of a world.
@@ -43,6 +69,8 @@ const LEAST_AMBIENT = 0.02, // the least light from the sky reckoned with, so a 
  * @param {Record<string, number>} [options.shadowMaps={ low: 0, medium: 256, high: 512 }] The side of each face of the first
  *   light's shadow, by quality preset (0: none).
  * @param {number} [options.shadowReach=14] Metres round its flame that the first light's shadow takes in.
+ * @param {number[]} [options.shadowDusk] Where the first light's shadow starts and is full between its flame's day and night
+ *   shares (`hourShadow`): by day it casts and redraws nothing; at night it is as it always was.
  * @param {Record<string, string>} [options.poolDefines] Shader defines for the pools' material.
  * @param {string} [options.openSpace='world'] The space street lamps stand in.
  * @param {string} [options.spellKind='glow'] The flame kind of a spell's moving light (as strong by day as by night).
@@ -71,6 +99,7 @@ export function createFireLightWatch({
   count = 5,
   shadowMaps = { low: 0, medium: 256, high: 512 },
   shadowReach = 14,
+  shadowDusk = SHADOW_DUSK,
   poolDefines = null,
   openSpace = 'world',
   spellKind = 'glow',
@@ -141,7 +170,13 @@ export function createFireLightWatch({
     const t = elapsed(),
       lights = budget.lights,
       leading = budget.fadeLights(dt, t, night);
-    redrawShadow(lights[0], frame(), stirsNear, stale);
+    // its shadow follows its flame's hour: none by day, a uniform's strength through dusk (no program changes), full by night
+    const shadow = lights[0].shadow,
+      holder = budget.held[0],
+      strong = holder ? hourShadow(hourShare, holder, night, shadowDusk) : 0;
+    if (strong > 0 && !(shadow.intensity > 0)) shadow.needsUpdate = lights[0].castShadow; // its picture is old: draw it afresh
+    shadow.intensity = strong;
+    if (strong > 0) redrawShadow(lights[0], frame(), stirsNear, stale);
     lead.on = leading >= 0;
     if (leading >= 0) {
       lead.position.copy(lights[leading].position);
