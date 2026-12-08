@@ -215,12 +215,12 @@ export function createCrowdBatches({
   let poseTexture = null,
     activeBatches = null,
     warmFigure = null,
-    walkTextures = [],
     held = false;
   const poseU = { value: null },
     materials = new Map(),
     figures = [],
     orders = [],
+    walkTextures = [],
     wanted = new Set();
 
   const dyed = look => ({ c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000e7, ...look });
