@@ -33,14 +33,27 @@ import { lerp, TAU } from 'roamwright/math/scalar.js';
 
 // Roads, river springhead, stoned banks, crag boulders, drystone farmstead with barn doors, haystacks, stone pile,
 // oxen plough team with ploughman, and flowering meadow tufts for examples/land.js.
-export function buildLandFeatures({ worldGroup, camera, land, waters, groundExact, sea, shoreZ, tones, seed, fbm, vnoise }) {
+export function buildLandFeatures({
+  worldGroup,
+  camera,
+  land,
+  waters,
+  groundExact,
+  roadGround = groundExact,
+  sea,
+  shoreZ,
+  tones,
+  seed,
+  fbm,
+  vnoise,
+}) {
   const roadColor = (tone, mul) => ({ r: SRGB2LIN[tone[0]] * mul, g: SRGB2LIN[tone[1]] * mul, b: SRGB2LIN[tone[2]] * mul });
   const roadSoil = roadColor(tones.debris, 0.72),
     roadVerge = roadColor(tones.grass, 0.9);
   layRoads({
     roads: land.roads.map(r => ({ pts: r.pts, w: r.w, crown: 0.15, fadeStart: 20, fadeEnd: 20 })),
     parent: worldGroup,
-    ground: groundExact,
+    ground: roadGround,
     soil: () => roadSoil,
     verge: () => roadVerge,
     material: () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, transparent: true }),
