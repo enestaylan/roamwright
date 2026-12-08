@@ -189,21 +189,74 @@ export function createFarShadow({
     snapToTexels(farSun.target.position, x, y0, z, L, across, upward);
     farSun.position.copy(farSun.target.position).addScaledVector(L, FAR.lift);
   }
-  function updateFarShadow(deltaSeconds) {
-    if (!farSun.castShadow || !active()) return;
+  function updateFarShadow(deltaSeconds, { defer = false } = {}) {
+    if (!farSun.castShadow || !active()) return false;
     drawn.age += deltaSeconds;
     const yaw = camera.rotation.y,
       x = camera.position.x - Math.sin(yaw) * FAR.range * FAR.lead,
       z = camera.position.z - Math.cos(yaw) * FAR.range * FAR.lead;
+    const first = Number.isNaN(drawn.x);
     const moved = !(Math.hypot(x - drawn.x, z - drawn.z) < FAR.step),
       turned = direction.dot(drawn.dir) < FAR.turn;
-    if (!moved && !turned && drawn.age < FAR.every) return;
+    if (!moved && !turned && drawn.age < FAR.every) return false;
+    if (defer && !first) return false;
     fitFar(x, z);
     drawn.x = x;
     drawn.z = z;
     drawn.dir.copy(direction);
     drawn.age = 0;
     farSun.shadow.needsUpdate = true;
+    return true;
+  }
+
+  const emptyCamera = new THREE.PerspectiveCamera(1, 1, 0.01, 0.02);
+  emptyCamera.position.set(0, -1e7, 0);
+  emptyCamera.updateProjectionMatrix();
+  emptyCamera.updateMatrixWorld();
+  const prevViewport = new THREE.Vector4();
+
+  /**
+   * Renders only the far shadow map into its shadow target (without drawing the main scene or post passes).
+   * Renders into the caller's existing scene render target at a 1x1 viewport so no new render target or
+   * shader variant is ever compiled during the pass.
+   *
+   * @param {THREE.WebGLRenderer} renderer Active renderer.
+   * @param {THREE.Light[]} [otherShadowLights=[]] Other shadow-casting lights whose maps should not update in this pass.
+   * @param {THREE.WebGLRenderTarget | null} [target=null] Existing scene render target whose programs are already compiled.
+   * @returns {boolean} True when the far shadow map was rendered.
+   */
+  function renderShadow(renderer, otherShadowLights = [], target = null) {
+    if (!farSun.castShadow || !farSun.shadow.needsUpdate) return false;
+    emptyCamera.layers.mask = camera.layers.mask;
+    const previousTarget = renderer.getRenderTarget(),
+      face = renderer.getActiveCubeFace(),
+      level = renderer.getActiveMipmapLevel(),
+      previousAutoClear = renderer.autoClear;
+    renderer.getViewport(prevViewport);
+    const saved = [];
+    for (let i = 0; i < otherShadowLights.length; i++) {
+      const light = otherShadowLights[i];
+      if (!light?.shadow) continue;
+      saved.push(light, light.shadow.autoUpdate, light.shadow.needsUpdate);
+      light.shadow.autoUpdate = false;
+      light.shadow.needsUpdate = false;
+    }
+    try {
+      renderer.autoClear = false;
+      renderer.setRenderTarget(target);
+      renderer.setViewport(0, 0, 1, 1);
+      renderer.render(scene, emptyCamera);
+      farSun.shadow.needsUpdate = false;
+    } finally {
+      for (let i = 0; i < saved.length; i += 3) {
+        saved[i].shadow.autoUpdate = saved[i + 1];
+        saved[i].shadow.needsUpdate = saved[i + 2];
+      }
+      renderer.autoClear = previousAutoClear;
+      renderer.setRenderTarget(previousTarget, face, level);
+      renderer.setViewport(prevViewport);
+    }
+    return true;
   }
 
   function dispose() {
@@ -211,5 +264,5 @@ export function createFarShadow({
     farSun.target.removeFromParent();
     farSun.shadow.dispose();
   }
-  return { light: farSun, setSize: setFarShadow, update: updateFarShadow, dispose };
+  return { light: farSun, renderShadow, setSize: setFarShadow, update: updateFarShadow, dispose };
 }

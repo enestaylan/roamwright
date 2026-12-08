@@ -25,7 +25,7 @@ import { batchCells } from './cell-lod-batch.js';
 import { createFarMaterials } from './cell-lod-far-material.js';
 import { createFrustumState, prepareFrustum, resetFrustumState } from './cell-lod-frustum.js';
 import { showCell } from './cell-lod-tiers.js';
-import { endUpdate } from './cell-lod-shown.js';
+import { endUpdate, flushImpostors as flushLodImpostors } from './cell-lod-shown.js';
 import { resolveCellLodOptions } from './cell-lod-options.js';
 
 /**
@@ -260,7 +260,12 @@ export function createCellLod(options = {}) {
     // 2. each cell is fitted to it
     for (let i = 0; i < cells.length; i++) showCell(lod, cells[i], lodOf(cells[i]));
     // 3. the batches and the table are told
-    endUpdate(lod);
+    endUpdate(lod, Boolean(updateOptions?.deferImpostors));
+  }
+
+  /** Flushes any dirty impostor batches deferred by `update(..., { deferImpostors: true })`. */
+  function flushImpostors() {
+    flushLodImpostors(lod);
   }
 
   /** Clears held handover state so the next `update` recomputes immediately even if `holdHandover` is set. */
@@ -269,5 +274,5 @@ export function createCellLod(options = {}) {
     resetFrustumState(lod.frustum);
   }
 
-  return { batch, update, batches: lod.batches, impostorBatches: lod.impostorBatches, resetHandover };
+  return { batch, update, flushImpostors, batches: lod.batches, impostorBatches: lod.impostorBatches, resetHandover };
 }

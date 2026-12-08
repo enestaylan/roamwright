@@ -48,8 +48,10 @@ export function createPooledKit({ houseKit, pool, kitMeshes, job = 'houses' }) {
       return true;
     }
     // The kit's meshes, one to a kind, under parent (as kitStatic makes them); the promise is kept once they stand.
-    async mesh(parent) {
-      return kitMeshes(await this.parts(), parent);
+    async mesh(parent, breathe = null) {
+      const built = await this.parts();
+      if (breathe) await breathe();
+      return kitMeshes(built, parent);
     }
     // Each kind's arrays (GB.parts), in KIT_KEYS's order, with the pool's houses in their places; the kit is let go.
     async parts() {
