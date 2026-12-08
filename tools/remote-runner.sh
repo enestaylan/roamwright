@@ -24,13 +24,14 @@
 #   RUNNER_EXTRA          optional folder of extra *.cjs scripts copied alongside tools
 #   RUNNER_SOURCE_TOOLS   optional tool filenames whose pages import the world's source modules, not the built page
 #   RUNNER_SOURCE_DIRS    repository folders those tools need on the remote Mac (shipped only for them)
+#   RUNNER_SITE_BUILT     with --site on the remote Mac: its folder (under $HOME) where remote-make.sh built this checkout; the
+#                         site is written there from that build, not on this Mac
+#   RUNNER_REPO2          a second checkout whose build is served beside the first, on RUNNER_SLOT2 (default <slot>main) and
+#                         RUNNER_PORT2 (default the port plus 100), and named to the tool as <ENV>_BASE2 (remote Mac only)
+#   RUNNER_PW_CARRY       1: the tool drives this Mac's Playwright (<ENV>_PW) and its Chromium builds on the remote Mac, sent once
 #   RUNNER_BASE / RUNNER_BASE2 / RUNNER_BENCH / RUNNER_KEEP / RUNNER_THERE / RUNNER_HERE / RUNNER_HELD / RUNNER_KIND
 ENGINE_TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"
-# Every connection to the second Mac is kept alive and given up on when its link drops: without this, an ssh or rsync whose
-# network went away mid-run waits forever, and the agent that started it with it.
-KEEP_ALIVE='-o ServerAliveInterval=15 -o ServerAliveCountMax=4'
-ssh() { command ssh $KEEP_ALIVE "$@"; }
-export RSYNC_RSH="ssh $KEEP_ALIVE"
+. "$ENGINE_TOOLS_DIR/remote-host.sh"
 NAME="${RUNNER_NAME:-runner}"
 ENV_PREFIX="${RUNNER_ENV_PREFIX:-ROAMWRIGHT}"
 WORK_DIR="${RUNNER_WORK_DIR:-roamwright-work}"
@@ -43,11 +44,10 @@ TOOLS="${RUNNER_TOOLS_DIR:?RUNNER_TOOLS_DIR is required}"
 REPO="${RUNNER_REPO:?RUNNER_REPO is required}"
 MAIN_CHECKOUT="${RUNNER_MAIN_CHECKOUT:-$REPO}"
 SLOT="${RUNNER_SLOT:-lead}"
-case "$SLOT" in '' | pw | tmp | *[!A-Za-z0-9._-]*)
+remote_slot_ok "$SLOT" || {
   echo "$NAME: invalid slot '$SLOT' (use letters, digits, ., _, -)" >&2
   exit 2
-  ;;
-esac
+}
 PORT="${RUNNER_PORT:-8765}"
 OUT="${RUNNER_OUT:-$MAIN_CHECKOUT/out/$SLOT}"
 SITE_SUBDIR="${RUNNER_SITE_SUBDIR:-world}"
@@ -198,9 +198,7 @@ if [ "$KIND" = measure ] && [ -n "${RUNNER_HERE:-}" ] && [ -z "${RUNNER_THERE:-}
   exit $?
 fi
 
-if [ -n "$HOST" ] && [ -n "$HOST_FALLBACK" ]; then
-  ssh -o ConnectTimeout=8 -o BatchMode=yes "$HOST" true 2>/dev/null || HOST="$HOST_FALLBACK"
-fi
+[ -z "$HOST" ] || HOST=$(remote_host "$HOST" "$HOST_FALLBACK")
 if [ "${1:-}" = "--stop" ]; then
   rsync -az "$ENGINE_TOOLS_DIR/servers.sh" "$HOST:$WORK_DIR/servers.sh" && ssh "$HOST" "sh ~/$WORK_DIR/servers.sh stop $SLOT"
   exit $?
@@ -234,14 +232,45 @@ if [ "$KIND" = look ] && [ -z "${RUNNER_THERE:-}" ] && [ ! -e "$QUIET_FILE" ]; t
   esac
 fi
 
-ssh "$HOST" "mkdir -p ~/$WORK_DIR/tmp $WORK/serve $WORK/tools" || exit 1
-if [ -n "$SITED" ]; then
+# A second build served beside the first (RUNNER_REPO2 on RUNNER_SLOT2 and RUNNER_PORT2), named to the tool as <ENV>_BASE2:
+# a comparison of two builds on the second Mac, both served from its work folder.
+REPO2="${RUNNER_REPO2:-}"
+SLOT2= PORT2= BASE2="${RUNNER_BASE2:-}"
+if [ -n "$REPO2" ]; then
+  SLOT2="${RUNNER_SLOT2:-${SLOT}main}" PORT2="${RUNNER_PORT2:-$((PORT + 100))}"
+  remote_slot_ok "$SLOT2" && [ "$SLOT2" != "$SLOT" ] && [ "$PORT2" != "$PORT" ] || {
+    echo "$NAME: the second build needs a slot and port of its own (RUNNER_SLOT2, RUNNER_PORT2)" >&2
+    exit 2
+  }
+  BASE2="http://localhost:$PORT2/"
+fi
+# send_build <checkout> <its slot folder there>: the built page, its libraries and the server that serves them
+send_build() {
+  ssh "$HOST" "mkdir -p ~/$WORK_DIR/tmp $2/serve $2/tools" &&
+    rsync -az "$1/index.html" "$1/$SERVE_SCRIPT" "$HOST:$2/serve/" && rsync -az --delete "$1/vendor/" "$HOST:$2/serve/vendor/" || return 1
+  if [ -d "$1/app" ]; then rsync -az --delete "$1/app/" "$HOST:$2/serve/app/"; else ssh "$HOST" "rm -rf $2/serve/app"; fi
+}
+send_build "$REPO" "$WORK" || exit 1
+[ -z "$REPO2" ] || send_build "$REPO2" "$WORK_DIR/$SLOT2" || exit 1
+if [ -n "$SITED" ] && [ -n "${RUNNER_SITE_BUILT:-}" ]; then
+  # The site is written there, from the copy of the checkout remote-make.sh built in RUNNER_SITE_BUILT, never here: that copy
+  # must hold the page served, or the site would be another build's.
+  there=$(ssh "$HOST" "cksum <~/$RUNNER_SITE_BUILT/index.html" 2>/dev/null)
+  [ -n "$there" ] && [ "$there" = "$(cksum <"$REPO/index.html")" ] || {
+    echo "$NAME: ~/$RUNNER_SITE_BUILT on $HOST did not build this page: build it there first (remote-make.sh)" >&2
+    exit 1
+  }
+  ssh "$HOST" "cd ~/$RUNNER_SITE_BUILT && rm -rf ~/$WORK/serve/$SITE_SUBDIR &&
+    PATH=\$HOME/${RUNNER_SITE_BUILT%/*}/bin:/opt/homebrew/bin:\$PATH node $SITE_SCRIPT index.html ~/$WORK/serve/$SITE_SUBDIR >/dev/null" || {
+    echo "$NAME: the site could not be written there ($SITE_SCRIPT in ~/$RUNNER_SITE_BUILT)" >&2
+    exit 1
+  }
+elif [ -n "$SITED" ]; then
   SITE="$(mktemp -d "${TMPDIR:-/tmp}/${NAME}-site.XXXXXX")"
   node "$REPO/$SITE_SCRIPT" "$REPO/index.html" "$SITE/$SITE_SUBDIR" >/dev/null 2>&1 || exit 1
   rsync -az --delete "$SITE/$SITE_SUBDIR/" "$HOST:$WORK/serve/$SITE_SUBDIR/"
   rm -rf "$SITE"
 fi
-rsync -az "$REPO/index.html" "$REPO/$SERVE_SCRIPT" "$HOST:$WORK/serve/" && rsync -az --delete "$REPO/vendor/" "$HOST:$WORK/serve/vendor/" || exit 1
 # A lab page that imports the world's source modules (not the built page) needs those folders served beside it; every other
 # tool ships only the built page, as before.
 case " $SOURCE_TOOLS " in
@@ -251,7 +280,6 @@ case " $SOURCE_TOOLS " in
     done
     ;;
 esac
-if [ -d "$REPO/app" ]; then rsync -az --delete "$REPO/app/" "$HOST:$WORK/serve/app/" || exit 1; else ssh "$HOST" "rm -rf $WORK/serve/app"; fi
 rsync -az --delete --include='*.cjs' --exclude='*' "$TOOLS/" "$HOST:$WORK/tools/" || exit 1
 ENGINE_TOOLS="$(mktemp -d "${TMPDIR:-/tmp}/${NAME}-engine-tools.XXXXXX")"
 carry_engine_tools "$ENGINE_TOOLS" && rsync -az --delete "$ENGINE_TOOLS/node_modules/" "$HOST:$WORK/tools/node_modules/"
@@ -260,20 +288,47 @@ rm -rf "$ENGINE_TOOLS"
 [ "$carried" = 0 ] || exit 1
 [ -n "${RUNNER_EXTRA:-}" ] && { rsync -az --include='*.cjs' --exclude='*' "$RUNNER_EXTRA/" "$HOST:$WORK/tools/" || exit 1; }
 rsync -az "$ENGINE_TOOLS_DIR/servers.sh" "$HOST:$WORK_DIR/servers.sh" || exit 1
+# The Playwright the tools drive there: the work folder's own, or with RUNNER_PW_CARRY=1 this Mac's (<ENV>_PW, the package or its
+# playwright-core) and its Chromium builds, sent once, for a tool that needs the same browser on both Macs (Chrome for Testing).
+PW_THERE="\$HOME/$WORK_DIR/pw/playwright-core"
+SHELL_THERE="\$HOME/$WORK_DIR/pw/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+if [ -n "${RUNNER_PW_CARRY:-}" ]; then
+  eval "PW_HERE=\"\${${ENV_PREFIX}_PW:-}\""
+  [ -f "$PW_HERE/../playwright-core/browsers.json" ] && PW_HERE=$(cd "$PW_HERE/../playwright-core" && pwd)
+  [ -f "$PW_HERE/browsers.json" ] || {
+    echo "$NAME: RUNNER_PW_CARRY needs ${ENV_PREFIX}_PW naming this Mac's Playwright" >&2
+    exit 2
+  }
+  pw_version=$(sed -nE 's/^  "version": "([^"]+)".*/\1/p' "$PW_HERE/package.json")
+  browsers=$(browser_folders <"$PW_HERE/browsers.json")
+  ssh "$HOST" "mkdir -p ~/$WORK_DIR/pw/browsers" && rsync -az --delete "$PW_HERE/" "$HOST:$WORK_DIR/pw/playwright-core-$pw_version/" &&
+    carry_browsers "$HOST" "$WORK_DIR/pw/browsers" $browsers || exit 1
+  PW_THERE="\$HOME/$WORK_DIR/pw/playwright-core-$pw_version"
+  shell_folder=$(printf '%s\n' $browsers | grep '^chromium_headless_shell-' | head -1)
+  SHELL_THERE="\$HOME/$WORK_DIR/pw/browsers/$shell_folder/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+fi
 ARGS=""
 for a in "$@"; do ARGS="$ARGS '$(printf '%s' "$a" | sed "s/'/'\\\\''/g")'"; done
+# the slots' servers are let go together when the run ends (servers.sh done)
+LET_GO="sh ~/$WORK_DIR/servers.sh done $SLOT '\$\$';${SLOT2:+ sh ~/$WORK_DIR/servers.sh done $SLOT2 '\$\$';}"
 ssh "$HOST" "
-  cd ~/$WORK/serve || exit 1
-  sh ~/$WORK_DIR/servers.sh use $SLOT \$\$
-  [ -n \"${RUNNER_KEEP:-}\" ] && touch ~/$WORK/keep
+  echo \"$NAME: on \$(hostname -s) ($HOST), slot $SLOT${SLOT2:+ beside $SLOT2}, load \$(sysctl -n vm.loadavg)\"
+  # serve <slot> <port>: the slot's server, started unless it already runs there
+  serve() {
+    cd ~/$WORK_DIR/\$1/serve || exit 1
+    sh ~/$WORK_DIR/servers.sh use \$1 \$\$
+    held=\$(lsof -tiTCP:\$2 -sTCP:LISTEN 2>/dev/null | head -1)
+    if [ -n \"\$held\" ]; then
+      serves=\$(lsof -a -p \$held -d cwd -Fn 2>/dev/null | grep '^n' | cut -c2-)
+      [ \"\$serves\" = \"\$HOME/$WORK_DIR/\$1/serve\" ] || { echo \"$NAME: port \$2 is held by a server of \$serves, not slot \$1's: take a free port, or stop that server if it is a stale one of this project\"; exit 1; }
+    else
+      nohup python3 serve.py \$2 </dev/null >/dev/null 2>&1 & sleep 1
+    fi
+  }
+  [ -n \"${RUNNER_KEEP:-}\" ] && mkdir -p ~/$WORK && touch ~/$WORK/keep
   sh ~/$WORK_DIR/servers.sh sweep
-  held=\$(lsof -tiTCP:$PORT -sTCP:LISTEN 2>/dev/null | head -1)
-  if [ -n \"\$held\" ]; then
-    serves=\$(lsof -a -p \$held -d cwd -Fn 2>/dev/null | grep '^n' | cut -c2-)
-    [ \"\$serves\" = \"\$HOME/$WORK/serve\" ] || { echo \"$NAME: port $PORT is held by a server of \$serves, not this slot's ($WORK): take a free port, or stop that server if it is a stale one of this project\"; exit 1; }
-  else
-    nohup python3 serve.py $PORT </dev/null >/dev/null 2>&1 & sleep 1
-  fi
+  serve $SLOT $PORT
+  ${SLOT2:+serve $SLOT2 $PORT2}
   $SWEEP
   if [ $KIND = measure ] && [ -z \"${RUNNER_HELD:-}\" ]; then
     T=~/$WORK_DIR/turn
@@ -281,25 +336,24 @@ ssh "$HOST" "
       n=\$((n+1)); [ \$n -gt 300 ] && { echo '$NAME: the second Mac did not fall quiet for a measurement in ten minutes'; exit 1; }; sleep 2
     done
     for i in 1 2 3; do echo \$\$ > \$T-\$i.pid; done
-    trap 'cd ~/$WORK_DIR && sh ~/$WORK_DIR/servers.sh done $SLOT '\$\$'; rm -rf ~/$WORK_DIR/tmp/run-'\$\$' ~/$WORK_DIR/turn-1.pid ~/$WORK_DIR/turn-2.pid ~/$WORK_DIR/turn-3.pid; rmdir ~/$WORK_DIR/turn-1 ~/$WORK_DIR/turn-2 ~/$WORK_DIR/turn-3 2>/dev/null' EXIT INT TERM
+    trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$' ~/$WORK_DIR/turn-1.pid ~/$WORK_DIR/turn-2.pid ~/$WORK_DIR/turn-3.pid; rmdir ~/$WORK_DIR/turn-1 ~/$WORK_DIR/turn-2 ~/$WORK_DIR/turn-3 2>/dev/null' EXIT INT TERM
   else
-    n=0; TURN=; until { mkdir ~/$WORK_DIR/turn-1 2>/dev/null && TURN=1; } || { mkdir ~/$WORK_DIR/turn-2 2>/dev/null && TURN=2; } || { mkdir ~/$WORK_DIR/turn-3 2>/dev/null && TURN=3; }; do n=\$((n+1)); [ \$n -gt 300 ] && { echo '$NAME: no turn came free in ten minutes'; exit 1; }; sleep 2; done
-    echo \$\$ > ~/$WORK_DIR/turn-\$TURN.pid
-    trap 'cd ~/$WORK_DIR && sh ~/$WORK_DIR/servers.sh done $SLOT '\$\$'; rm -rf ~/$WORK_DIR/tmp/run-'\$\$' ~/$WORK_DIR/turn-'\$TURN'.pid; rmdir ~/$WORK_DIR/turn-'\$TURN' 2>/dev/null' EXIT INT TERM
+    $TAKE_TURN
+    trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$' ~/$WORK_DIR/turn-'\$TURN'.pid; rmdir ~/$WORK_DIR/turn-'\$TURN' 2>/dev/null' EXIT INT TERM
   fi
   mkdir -p ~/$WORK_DIR/tmp/run-\$\$
   cd ~/$WORK/tools && rm -rf ../out && mkdir -p ../out
   TMPDIR=\$HOME/$WORK_DIR/tmp/run-\$\$ PATH=/opt/homebrew/bin:\$PATH PLAYWRIGHT_BROWSERS_PATH=\$HOME/$WORK_DIR/pw/browsers \
     env \
-    \"${ENV_PREFIX}_PW=\$HOME/$WORK_DIR/pw/playwright-core\" \
-    \"${ENV_PREFIX}_SHELL=\$HOME/$WORK_DIR/pw/chrome-headless-shell-mac-arm64/chrome-headless-shell\" \
+    \"${ENV_PREFIX}_PW=$PW_THERE\" \
+    \"${ENV_PREFIX}_SHELL=$SHELL_THERE\" \
     \"${ENV_PREFIX}_OUT=\$HOME/$WORK/out\" \
     \"${ENV_PREFIX}_BASE=${RUNNER_BASE:-http://localhost:$PORT/}\" \
-    \"${ENV_PREFIX}_BASE2=${RUNNER_BASE2:-}\" \
+    \"${ENV_PREFIX}_BASE2=$BASE2\" \
     \"${ENV_PREFIX}_BENCH=${RUNNER_BENCH:-}\" \
     node $ARGS
 "
 STATUS=$?
 mkdir -p "$OUT" && rsync -az "$HOST:$WORK/out/" "$OUT/" 2>/dev/null
-[ -z "${RUNNER_KEEP:-}" ] && ssh -o BatchMode=yes "$HOST" "sh ~/$WORK_DIR/servers.sh clean $SLOT" >/dev/null 2>&1 || true
+[ -z "${RUNNER_KEEP:-}" ] && ssh -o BatchMode=yes "$HOST" "sh ~/$WORK_DIR/servers.sh clean $SLOT${SLOT2:+; sh ~/$WORK_DIR/servers.sh clean $SLOT2}" >/dev/null 2>&1 || true
 exit $STATUS

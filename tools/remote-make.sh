@@ -1,0 +1,210 @@
+#!/bin/sh
+# Runs `make` for a checkout on a second Mac, so a Mac that runs no builds or tests of its own never does:
+#
+#   sh remote-make.sh <checkout> [make arguments...]     # e.g. build, or -C <engine folder> check
+#
+# The checkout, with its embedded engine worktree (<checkout>/<engine>) or else its installed engine package
+# (node_modules/<engine>), is copied to ~/<work>/build/<slot>/ there with rsync --delete, leaving out .git, node_modules,
+# .venv, .agents_run, .site and the outputs (REMOTE_MAKE_BACK). Its dependencies are installed there only when a lock changed
+# since the last install in that folder (npm ci --include=dev --ignore-scripts, uv sync --frozen). The make runs there holding
+# one of that Mac's three turns (turns.sh), its output streamed and its exit code returned, and the outputs it wrote are copied
+# back into the checkout.
+#
+# Nothing there runs git: a stand-in `git` first on PATH refuses, and what a make reads from git is computed here and passed
+# in: ONCE_TREE (the tree scripts/once.sh keys a pass on, empty when the folder made in has changes), ONCE_PASSED_DIR (the
+# passes recorded there, mirrored both ways with the passed/ folder of each repository copied) and, when BROWSER_TEST_SINCE is
+# set, BROWSER_TEST_CHANGED (the files changed since then). Caches (npm, uv, Python, the bundle), temporary files and
+# Playwright's browsers stay inside the work folder; a browser the copy's Playwright needs is sent from this Mac's cache.
+#
+# Configuration (the names remote-runner.sh takes where they mean the same):
+#   RUNNER_NAME, RUNNER_HOST, RUNNER_HOST_FALLBACK, RUNNER_WORK_DIR, RUNNER_SLOT
+#   REMOTE_MAKE_ENGINE     the engine's folder name in a world's checkout (default: roamwright)
+#   REMOTE_MAKE_BACK       outputs copied back when the make wrote them, and never sent (default: index.html app vendor)
+#   REMOTE_MAKE_PASS       names of environment variables passed to the make with their values here
+#   REMOTE_MAKE_DIR_VAR    the name of a variable the make gets holding its own folder there (a world's main checkout)
+#   REMOTE_MAKE_PW_ENV     a page driver's prefix (tools/page-driver.cjs): the make gets <prefix>_PW and <prefix>_SHELL naming
+#                          the Playwright and the headless shell there (the copy's own Playwright, its engine's, or the work
+#                          folder's; the newest shell in its browsers folder), for tools that load a driver when they start
+#   REMOTE_MAKE_PATH       folders put first on PATH there (default: /opt/homebrew/bin:/usr/local/bin)
+#   REMOTE_MAKE_TURN_WAIT  seconds the make waits for a turn there (default: 1800)
+set -u
+TOOLS_DIR=$(cd "$(dirname "$0")" && pwd)
+. "$TOOLS_DIR/remote-host.sh"
+NAME=${RUNNER_NAME:-remote-make}
+[ $# -ge 1 ] && [ -d "$1" ] || {
+  sed -n '2,4p' "$0" >&2
+  exit 2
+}
+TREE=$(cd "$1" && pwd -P)
+shift
+WORK_DIR=${RUNNER_WORK_DIR:-roamwright-work}
+SLOT=${RUNNER_SLOT:-lead}
+remote_slot_ok "$SLOT" || {
+  echo "$NAME: invalid slot '$SLOT' (use letters, digits, ., _, -)" >&2
+  exit 2
+}
+HOST=${RUNNER_HOST:?RUNNER_HOST names the second Mac}
+ENGINE=${REMOTE_MAKE_ENGINE:-roamwright}
+BACK=${REMOTE_MAKE_BACK-index.html app vendor}
+BUILDS=$WORK_DIR/build
+DIR=$BUILDS/$SLOT
+RUNNER_WORK_DIR=$WORK_DIR RUNNER_NAME=$NAME RUNNER_TURN_TRIES=$((${REMOTE_MAKE_TURN_WAIT:-1800} / 2))
+. "$TOOLS_DIR/turns.sh"
+
+# quote <value>: one word for the remote shell, whatever it holds
+quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
+in_git() { git -C "$1" rev-parse --is-inside-work-tree >/dev/null 2>&1; }
+
+embedded= pinned=
+if [ -f "$TREE/$ENGINE/package.json" ]; then
+  embedded=$ENGINE
+elif [ -f "$TREE/node_modules/$ENGINE/package.json" ]; then
+  pinned=node_modules/$ENGINE
+fi
+# the folder the make runs in: the checkout, or the one a leading -C names in it
+made_in=$TREE
+[ "${1:-}" = -C ] && [ $# -ge 2 ] && made_in=$TREE/$2
+
+# ── What the make would read from git, read here ───────────────────────────────────────────────────────────────────────
+once_tree=
+if in_git "$made_in" && [ -z "$(git -C "$made_in" status --porcelain)" ]; then
+  once_tree=$(git -C "$made_in" rev-parse 'HEAD^{tree}')
+fi
+ENV_ASSIGN="ONCE_TREE=$(quote "$once_tree") ONCE_PASSED_DIR=\$HOME/$BUILDS/passed"
+if [ -n "${BROWSER_TEST_SINCE:-}" ] && in_git "$made_in"; then
+  since=$(git -C "$made_in" merge-base "$BROWSER_TEST_SINCE" HEAD) || {
+    echo "$NAME: BROWSER_TEST_SINCE=$BROWSER_TEST_SINCE is no revision of $made_in" >&2
+    exit 2
+  }
+  changed=$({
+    git -C "$made_in" diff --name-only "$since"
+    git -C "$made_in" ls-files --others --exclude-standard
+  } | sort -u | tr '\n' ' ')
+  ENV_ASSIGN="$ENV_ASSIGN BROWSER_TEST_CHANGED=$(quote "$changed")"
+fi
+for var in ${REMOTE_MAKE_PASS:-}; do
+  eval "set_here=\${$var+set} value=\${$var-}"
+  [ -z "$set_here" ] || ENV_ASSIGN="$ENV_ASSIGN $var=$(quote "$value")"
+done
+[ -z "${REMOTE_MAKE_DIR_VAR:-}" ] || ENV_ASSIGN="$ENV_ASSIGN $REMOTE_MAKE_DIR_VAR=\$HOME/$DIR"
+MAKE_ARGS=
+for a in "$@"; do MAKE_ARGS="$MAKE_ARGS $(quote "$a")"; done
+# the Playwright and headless shell a page driver finds there, looked for with find, as a glob that matches nothing is an
+# error in zsh
+PW_ENV_THERE=:
+if [ -n "${REMOTE_MAKE_PW_ENV:-}" ]; then
+  pw_prefix=$REMOTE_MAKE_PW_ENV
+  case $pw_prefix in *[!A-Za-z0-9_]*)
+    echo "$NAME: invalid REMOTE_MAKE_PW_ENV '$pw_prefix' (use letters, digits, _)" >&2
+    exit 2
+    ;;
+  esac
+  PW_ENV_THERE="for pw in \$HOME/$DIR/node_modules/playwright ${embedded:+\$HOME/$DIR/$embedded/node_modules/playwright} \$HOME/$WORK_DIR/pw/playwright-core; do
+    [ ! -f \$pw/package.json ] || { export ${pw_prefix}_PW=\$pw; break; }
+  done
+  pw_shell=\$(find \$PLAYWRIGHT_BROWSERS_PATH -maxdepth 3 -path '*/chromium_headless_shell-*/chrome-headless-shell-mac-arm64/chrome-headless-shell' 2>/dev/null | sort | tail -1)
+  [ -n \"\$pw_shell\" ] && export ${pw_prefix}_SHELL=\$pw_shell"
+fi
+# the passes each repository copied has recorded (its git folder's passed/), mirrored with the ones recorded there
+PASSED_HERE=
+for repo in "$TREE" ${embedded:+"$TREE/$embedded"}; do
+  in_git "$repo" && PASSED_HERE="$PASSED_HERE $(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)/passed"
+done
+
+# Everything a make there needs around it, inside the work folder: PATH with the git stand-in first, the caches, temporary
+# files and Playwright's browsers. The copy's own Python (uv's, in .venv) comes before that Mac's, which may be older than the
+# tools ask. (That Mac's login shell may be zsh: the commands sent avoid its reserved names, such as status.)
+ENV_THERE="export PATH=\$HOME/$BUILDS/bin:\$HOME/$DIR/.venv/bin${embedded:+:\$HOME/$DIR/$embedded/.venv/bin}:${REMOTE_MAKE_PATH:-/opt/homebrew/bin:/usr/local/bin}:\$PATH \
+npm_config_cache=\$HOME/$BUILDS/cache/npm npm_config_update_notifier=false UV_CACHE_DIR=\$HOME/$BUILDS/cache/uv UV_PYTHON_INSTALL_DIR=\$HOME/$BUILDS/cache/python \
+XDG_CACHE_HOME=\$HOME/$BUILDS/cache BUNDLE_CACHE_DIR=\$HOME/$BUILDS/cache/bundle \
+PLAYWRIGHT_BROWSERS_PATH=\$HOME/$WORK_DIR/pw/browsers TMPDIR=\$HOME/$WORK_DIR/tmp/make-$SLOT; mkdir -p \$TMPDIR"
+
+HOST=$(remote_host "$HOST" "${RUNNER_HOST_FALLBACK:-}")
+echo "$NAME: make$MAKE_ARGS for $TREE in $HOST:~/$DIR"
+
+# ── Send ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ssh -o BatchMode=yes "$HOST" "mkdir -p ~/$DIR/.remote-make ~/$BUILDS/passed ~/$BUILDS/bin" || exit 1
+excludes="--exclude=.git --exclude=node_modules --exclude=.venv --exclude=/.agents_run --exclude=/.site --exclude=/.remote-make"
+for out in $BACK; do excludes="$excludes --exclude=/$out"; done
+rsync -a --delete $excludes "$TREE/" "$HOST:$DIR/" || exit 1
+if [ -n "$pinned" ]; then
+  rsync -a --delete --exclude=node_modules "$TREE/$pinned/" "$HOST:$DIR/.remote-make/engine/" || exit 1
+else
+  ssh -o BatchMode=yes "$HOST" "rm -rf ~/$DIR/.remote-make/engine"
+fi
+for passed in $PASSED_HERE; do
+  [ ! -d "$passed" ] || rsync -a "$passed/" "$HOST:$BUILDS/passed/" || exit 1
+done
+
+# ── Install, only what changed, then lay the installed engine package over node_modules ──────────────────────────────────
+browsers_json=$(ssh -o BatchMode=yes "$HOST" "
+  set -u
+  $ENV_THERE
+  printf '#!/bin/sh\necho \"git: not run on this Mac; what a make needs from git is computed where git is (remote-make.sh)\" >&2\nexit 128\n' >~/$BUILDS/bin/git && chmod +x ~/$BUILDS/bin/git
+  cd ~/$DIR || exit 1
+  for d in . $embedded; do
+    if [ -f \$d/package-lock.json ]; then
+      sum=\$(cat \$d/package.json \$d/package-lock.json | shasum | cut -c1-40)
+      if [ \"\$(cat \$d/node_modules/.remote-make-lock 2>/dev/null)\" != \"\$sum\" ]; then
+        echo \"$NAME: installing the npm dependencies of \$d (its lock changed)\" >&2
+        (cd \$d && npm ci --include=dev --ignore-scripts --no-audit --no-fund >&2) && echo \$sum >\$d/node_modules/.remote-make-lock || exit 1
+      fi
+      # the stamps Roamwright's Makefiles keep for their own installs, so make never installs again over this one
+      touch \$d/node_modules/.deps-installed \$d/node_modules/.roamwright-installed \$d/node_modules/.installed
+    fi
+    if [ -f \$d/uv.lock ]; then
+      sum=\$(cat \$d/pyproject.toml \$d/uv.lock | shasum | cut -c1-40)
+      if [ \"\$(cat \$d/.venv/.remote-make-lock 2>/dev/null)\" != \"\$sum\" ]; then
+        echo \"$NAME: syncing the Python environment of \$d (its lock changed)\" >&2
+        (cd \$d && uv sync --frozen --quiet >&2) && echo \$sum >\$d/.venv/.remote-make-lock || exit 1
+      fi
+      touch \$d/.venv/.uv-synced
+    fi
+  done
+  [ ! -d .remote-make/engine ] || { mkdir -p $pinned && rsync -a --delete .remote-make/engine/ $pinned/; } || exit 1
+  for core in node_modules/playwright-core $embedded/node_modules/playwright-core; do [ ! -f \$core/browsers.json ] || cat \$core/browsers.json; done
+") || exit 1
+# the Chromium builds the copy's Playwright drives, sent from this Mac's cache when that Mac lacks them
+carry_browsers "$HOST" "$WORK_DIR/pw/browsers" $(printf '%s\n' "$browsers_json" | browser_folders | sort -u) || exit 1
+
+# ── Make, holding a turn ─────────────────────────────────────────────────────────────────────────────────────────────────
+ssh "$HOST" "
+  echo \"$NAME: on \$(hostname -s) ($HOST), ~/$DIR, load \$(sysctl -n vm.loadavg 2>/dev/null)\"
+  $ENV_THERE
+  $SWEEP
+  $TAKE_TURN
+  trap 'rm -f ~/$WORK_DIR/turn-'\$TURN'.pid; rmdir ~/$WORK_DIR/turn-'\$TURN' 2>/dev/null' EXIT HUP INT TERM
+  find ~/$BUILDS/passed -type f -mtime +30 -delete 2>/dev/null
+  cd ~/$DIR || exit 1
+  $PW_ENV_THERE
+  touch .remote-make/began
+  env $ENV_ASSIGN make$MAKE_ARGS
+  made=\$?
+  : >.remote-make/made
+  if [ \$made = 0 ]; then
+    for out in $BACK; do
+      [ -n \"\$(find \$out -newer .remote-make/began 2>/dev/null | head -1)\" ] || continue
+      if [ -d \$out ]; then echo \"d \$out\"; else echo \"f \$out\"; fi >>.remote-make/made
+    done
+  fi
+  exit \$made
+"
+STATUS=$?
+
+# ── Back: the outputs the make wrote, and every pass recorded there ──────────────────────────────────────────────────────
+# each line of made/ is "d <folder>" or "f <file>"
+set -- $(ssh -o BatchMode=yes "$HOST" "cat ~/$DIR/.remote-make/made 2>/dev/null")
+while [ $# -ge 2 ]; do
+  case $1 in
+    d) rsync -a --delete "$HOST:$DIR/$2/" "$TREE/$2/" ;;
+    *) rsync -a "$HOST:$DIR/$2" "$TREE/$2" ;;
+  esac || {
+    echo "$NAME: $2 was made there but could not be copied back" >&2
+    STATUS=1
+  }
+  shift 2
+done
+for passed in $PASSED_HERE; do
+  mkdir -p "$passed" && rsync -a "$HOST:$BUILDS/passed/" "$passed/"
+done
+exit $STATUS
