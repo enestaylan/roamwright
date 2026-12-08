@@ -177,4 +177,47 @@ test('createHarbourKit builds quayside masonry, quay deck, timber piers and work
     'alongside fishing boats receive an exit heading',
   );
   assert.ok(moored.filter(m => m.fishing === null).length === 6, 'six vessels ride at anchor offshore');
+  assert.ok(
+    moored.every(m => (m.fishing ? m.len >= 8 && m.len < 14 : m.len >= 11 && m.len < 19)),
+    "the default boats are a sea harbour's",
+  );
+
+  // a quay run set forward of the line along part of the front, its ends faced; a pier turned off straight out from it
+  const runStone = new GB();
+  harbour.quayside(runStone, mulberry32(7), 30, 2.6, 0xd8cbaa, null, { at: [50, -10], apron: 20, ends: [10, 0] });
+  const plain = new GB();
+  harbour.quayside(plain, mulberry32(7), 30, 2.6, 0xd8cbaa, null);
+  assert.ok(runStone.count > plain.count, 'the faced end adds its wall');
+  const runDeck = harbour.quayDeck(frame, 30, 2.6, 20, [50, -10]);
+  assert.deepEqual([runDeck.x, runDeck.z, runDeck.hz], [50, -(-10 + 20 / 2 - 1.1), 20 / 2 + 1.1]);
+  const turned = harbour.pier(new GB(), mulberry32(11), frame, 50, 36, 2.6, { v: -10, angle: 0.4 });
+  assert.ok(Math.abs(Math.atan2(turned.s, turned.c) - 0.4) < 1e-9, 'its deck turned with it');
+  assert.ok(turned.x > 50 && turned.z > 10, 'out over the water from its root, off to the side it turns to');
+
+  // a crowded quay's boats lie close and more ride at anchor; its gear stands back from an edge set forward
+  moored.length = 0;
+  const near = harbour.harbourGear(houseKit.kitNew(), mulberry32(19), frame, -120, 100, 2.6, 0, {
+    half: 120,
+    stairX: -55,
+    alongside: [8, 4],
+    riders: 10,
+    edge: -10,
+  });
+  assert.equal(moored.filter(m => m.fishing === null).length, 10);
+  assert.ok(moored.filter(m => m.fishing).length > 12, 'alongside boats every 8 to 12 metres');
+  assert.ok(
+    near.every(g => g.v > -10),
+    'the cargo stands on the quay, inland of its edge',
+  );
+
+  // a lake's harbour: its boats as small as the plan asks
+  moored.length = 0;
+  harbour.harbourGear(houseKit.kitNew(), mulberry32(19), frame, -120, 100, 2.6, 0, {
+    half: 120,
+    stairX: -55,
+    fishing: [5, 2],
+    riding: [6, 3],
+  });
+  assert.ok(moored.length > 6);
+  assert.ok(moored.every(m => (m.fishing ? m.len >= 5 && m.len < 7 : m.len >= 6 && m.len < 9)));
 });

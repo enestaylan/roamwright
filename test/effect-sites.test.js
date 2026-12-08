@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import { FLAME_KINDS, createFlameSources } from '../rendering/flame-sources.js';
-import { createFireLightWatch } from '../rendering/fire-light-watch.js';
+import { createFireLightWatch, hourShadow } from '../rendering/fire-light-watch.js';
 import { shakeCamera } from '../rendering/particle-emitters.js';
 import { SITE_RANGE, createSiteSchedule, particleInterval, releaseSpaceSites, siteRank } from '../runtime/effect-sites.js';
 
@@ -116,6 +116,67 @@ test('the fire lights go to the nearest fires at night, and flashes and spells t
   assert.equal(sites.at(-1).kind, 'glow');
   spell.release();
   assert.equal(sites.length, 10);
+});
+
+test("a fire light's shadow follows its flame's hour: none by day, full by night, a smooth rise between", () => {
+  const { sourceOf, hourShare } = createFlameSources({ kinds: FLAME_KINDS }),
+    brazier = sourceOf({ type: 'fire', x: 0, y: 0, z: 0 }, 'brazier', 1),
+    glow = sourceOf({ type: 'light', x: 0, y: 0, z: 0 }, 'glow', 1),
+    dusk = [0.1, 0.3];
+  assert.equal(hourShadow(hourShare, brazier, 0, dusk), 0, 'by day');
+  assert.equal(hourShadow(hourShare, brazier, 0.1, dusk), 0, 'until its flame has gone a tenth of the way to its night share');
+  assert.equal(hourShadow(hourShare, brazier, 0.3, dusk), 1);
+  assert.equal(hourShadow(hourShare, brazier, 1), 1, "at night, with the engine's own dusk");
+  assert.equal(hourShadow(hourShare, brazier, 0), 0, "by day, with the engine's own dusk");
+  let last = 0;
+  for (let n = 0.1; n <= 0.3; n += 0.01) {
+    const k = hourShadow(hourShare, brazier, n, dusk);
+    assert.ok(k >= last && k <= 1, 'it only rises through dusk');
+    last = k;
+  }
+  assert.equal(hourShadow(hourShare, glow, 0, dusk), 1, 'a flame as strong by day as by night casts at every hour');
+});
+
+test('a fire light by day neither casts nor redraws its shadow, and at night it does as before', () => {
+  const scene = new Scene(),
+    camera = new PerspectiveCamera(),
+    { sourceOf, flicker, hourShare } = createFlameSources({ kinds: FLAME_KINDS }),
+    sites = [{ type: 'fire', x: 3, y: 0, z: 0, rate: 2 }];
+  let clock = 0,
+    stir = 0;
+  const watch = createFireLightWatch({
+    parent: scene,
+    camera,
+    sites,
+    flameOf: s => (s.glow ??= sourceOf(s, 'brazier', 1)),
+    flicker,
+    hourShare,
+    elapsed: () => clock,
+    frame: () => Math.round(clock * 30),
+    spaceId: () => 'world',
+    ground: () => 0,
+    openLight: () => 0.2,
+    direct: () => 0.5,
+    stirs: () => stir++, // something near the flame moves on every frame
+  });
+  watch.build('medium');
+  const light = scene.children.find(o => o.isPointLight && o.castShadow),
+    run = night => {
+      let redraws = 0;
+      for (let i = 0; i < 60; i++) {
+        clock += 1 / 30;
+        light.shadow.needsUpdate = false; // as the renderer does once it has drawn it
+        watch.update(1 / 30, night);
+        if (light.shadow.needsUpdate) redraws++;
+      }
+      return redraws;
+    };
+  assert.equal(run(0), 0, 'nothing is redrawn by day');
+  assert.ok(light.intensity > 0, 'though the fire still lights what is round it');
+  assert.equal(light.shadow.intensity, 0);
+  assert.ok(light.castShadow, 'its program is the same by day as by night');
+  assert.ok(run(1) >= 25, 'at night it is redrawn every other frame while people move near it');
+  assert.equal(light.shadow.intensity, 1);
 });
 
 test("a released space's sites leave the list, in order, and no other space's", () => {

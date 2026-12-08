@@ -1,6 +1,7 @@
 /**
- * Fortified harbour seawalls: concentric curving masonry moles stepping seaward from a port frame, with copings,
- * battlements, walkable decks, sea-piled armour rubble, and round fire-basket lighthouses flanking every harbour mouth.
+ * Fortified harbour seawalls: concentric curving masonry moles stepping seaward from a port frame, or straight moles
+ * running out along a line of points, with copings, battlements, walkable decks, sea-piled armour rubble, and round
+ * fire-basket lighthouses flanking every harbour mouth or ending a straight mole.
  * Worker-safe.
  * @module
  */
@@ -32,6 +33,7 @@ const DEFAULT_MOLE_REACH = 1.9; // maximum angular half-reach of a mole arc, rad
  * @returns {{
  *   moleLight: (K: object, u: number, v: number, top: number, col: number[]) => void,
  *   mole: (K: object, rng: () => number, sea: number, centre: number, spec: [number, number, number], col: number[]) => void,
+ *   moleRun: (K: object, rng: () => number, sea: number, run: { pts: [number, number][], top: number }, col: number[]) => void,
  *   seawall: (K: object, rng: () => number, sea: number) => void,
  * }}
  */
@@ -94,11 +96,44 @@ export function createSeawall({
     for (const sg of [-1, 1]) moleLight(K, ...at(mouth + (sg * (moleMouth / 2 + 3)) / radius), y, col);
   }
 
+  // A straight mole out along `pts` ([u, v] of the port's frame, from the shore out), `top` metres over the sea: masonry
+  // panels along each leg, the battlement and the armour rubble on the right of the way out (to seaward, as the points are
+  // given), a walkable deck, and a beacon at its head.
+  function moleRun(K, rng, sea, { pts, top }, col) {
+    const y = sea + top;
+    for (let i = 1; i < pts.length; i++) {
+      const [au, av] = pts[i - 1];
+      const [bu, bv] = pts[i];
+      const len = Math.hypot(bu - au, bv - av);
+      const [du, dv] = [(bu - au) / len, (bv - av) / len];
+      const a = Math.atan2(dv, du);
+      const n = Math.max(1, Math.round(len / panelLength));
+      const step = len / n;
+      const at = (s, o) => [au + du * s + dv * o, av + dv * s - du * o]; // `o` metres to the right of the way out
+      for (let k = 0; k < n; k++) {
+        const [u, v] = at((k + 0.5) * step, 0);
+        K.stone.box(u, bedDepth, -v, step + 0.4, y - bedDepth, moleWidth, dim(col, 0.9 + 0.03 * ((i + k) % 4)), a);
+        K.stone.box(u, y - 0.25, -v, step + 0.45, 0.25, moleWidth + 0.5, dim(col, 1.05), a);
+        battlement(K, ...at(k * step, moleWidth / 2 - 0.3), ...at((k + 1) * step, moleWidth / 2 - 0.3), y, col);
+        floor(K, u, v, step / 2 + 0.2, moleWidth / 2, a, y);
+        const [ru, rv] = at((k + rng()) * step, moleWidth / 2 + 1 + rng() * 2.5);
+        K.rock.add(
+          shapes.rock,
+          dim(col, 0.6 + rng() * 0.2),
+          transform(ru, sea - 1.2, -rv, 2.5 + rng() * 3, 1.6 + rng() * 1.6, 2.5 + rng() * 3, rng() * TAU),
+        );
+      }
+    }
+    moleLight(K, ...pts[pts.length - 1], y, col);
+  }
+
+  // The plan's seawall (`K.p.seawall`): its curving moles about `centre`, and its straight moles (`runs`).
   function seawall(K, rng, sea) {
     const w = K.p.seawall;
     const col = color(K.p.wall);
-    for (const m of w.moles) mole(K, rng, sea, w.centre, m, col);
+    for (const m of w.moles ?? []) mole(K, rng, sea, w.centre, m, col);
+    for (const run of w.runs ?? []) moleRun(K, rng, sea, run, col);
   }
 
-  return { moleLight, mole, seawall };
+  return { moleLight, mole, moleRun, seawall };
 }

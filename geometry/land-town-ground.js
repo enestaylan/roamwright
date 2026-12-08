@@ -15,6 +15,19 @@ import { insideOutline, outsideOutline } from './town-plan.js';
 
 const TIER_STEP = 12; // metres a terrace's riser takes, where the plan does not say
 
+// Where a port's water's edge lies along v at u, on its `waterline`: straight between the points, level beyond the ends.
+function edgeAt(line, u) {
+  if (u <= line[0][0]) return line[0][1];
+  for (let i = 1; i < line.length; i++) {
+    const [u1, v1] = line[i];
+    if (u <= u1) {
+      const [u0, v0] = line[i - 1];
+      return v0 + ((v1 - v0) * (u - u0)) / (u1 - u0 || 1);
+    }
+  }
+  return line[line.length - 1][1];
+}
+
 // How far a terraced town's ground has climbed at depth v: the sum of the steps behind it.
 function tiersAt(tiers, v) {
   let up = 0;
@@ -40,6 +53,11 @@ function tiersAt(tiers, v) {
  * @property {number} [quayHalf] - Half the quay's length (a port).
  * @property {number} [quay] - Height of the quay (a port).
  * @property {number} [rise] - Metres the streets climb from the quay to the back wall (a port).
+ * @property {number} [quayApron=54] - Metres of level apron behind a port's quay edge before its streets begin to climb.
+ * @property {[number, number][]} [waterline] - A port's water's edge where it is not the straight line `v = 0`: [u, v] points
+ *   in order along `u`, the edge straight between them and level with the end ones beyond them (a quay stepped forward and back).
+ * @property {{ slope: number, keep?: [number, number] }} [shore] - A low shore in place of a quay wall: the ground falls to the
+ *   water over `slope` metres and the bed shelves gently off it, except along `keep` ([u0, u1]), where a landing keeps its quay.
  * @property {{ v: number, h: number, w?: number }[]} [tiers] - A port built up its slope in terraces instead of a steady
  *   rise: at each depth `v` the ground steps up `h` metres over `w` (12 if not given), level between the steps.
  * @property {string} [lake] - The lake a port stands on, where it is not the sea: its harbour is of that water.
@@ -112,8 +130,8 @@ export const TOWN_MASK_REACH = Object.freeze({ near: 60, far: 260 });
 
 /**
  * How far a place lies in or about any of a land's towns: 1 within `reach.near` (60 m) of its walls, falling to 0 at `reach.far`
- * (260 m), and before a port's quay out over its harbour. A town walled to an outline is measured from its outline instead of its
- * rectangle. A narrower reach marks only the foot of the walls (an inland town's front fades over the same reach; a port's
+ * (260 m), and before a port's quay out over its harbour. An inland town walled to an outline is measured from its outline
+ * instead of its rectangle. A narrower reach marks only the foot of the walls (an inland town's front fades over the same reach; a port's
  * harbour keeps its own).
  * @param {TownFrame[]} frames - The land's towns.
  * @param {number} x - World X.
@@ -129,7 +147,8 @@ export function townMask(frames, x, z, reach = TOWN_MASK_REACH) {
       v = f.v(x, z),
       front = p.inland ? -near : TOWN_MASK_FRONT.port,
       fade = p.inland ? far - near : 200;
-    if (p.outline) {
+    if (p.outline && p.inland) {
+      // a port walled to an outline keeps its rectangle's mask, which reaches out over its harbour
       m = Math.max(m, sstep(far, near, outsideOutline(p, f.u(x, z), v)));
       continue;
     }
@@ -151,6 +170,8 @@ export const TOWN_GROUND_SHAPE = {
   trackFan: [-0.6, 0.04, 0.55],
   /** The harbour off a quay is dug this far under its water. */
   harbourDepth: 6.05,
+  /** A low shore's bed falls this many metres for each metre out from the water's edge. */
+  shoreShelf: 0.06,
   /** A ground's wear fades into the land round it over this much. */
   yardEdge: 5,
 };
@@ -180,6 +201,7 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     trackReach: TRACK_REACH,
     trackFan: TRACK_FAN,
     harbourDepth: HARBOUR_DEPTH,
+    shoreShelf: SHORE_SHELF,
     yardEdge: YARD_EDGE,
   } = { ...TOWN_GROUND_SHAPE, ...shape };
   // How far (u, v) lies outside a rectangle { u, v, w, d } of a city's frame, in metres; negative inside it.
@@ -255,9 +277,12 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
       site.yard = Math.max(site.yard, gateYards(townYards(f), u, v));
     }
   }
+  // How far along u a port's low shore runs (1) rather than the landing it keeps (0).
+  const lowShore = (shore, u) => (shore.keep ? 1 - sstep(4, -4, Math.max(shore.keep[0] - u, u - shore.keep[1])) : 1);
   // A city's ground: deep water off the quay, a level apron behind it, then the streets climbing inland, its hill if it has
   // one and the terrace its keep stands on if it has one; a parade ground is white with dust (site.chalk). An inland town stands
-  // on the land as it lies, its walls and houses stepping with it: only what lies on its ground is the town's.
+  // on the land as it lies, its walls and houses stepping with it: only what lies on its ground is the town's. A port's
+  // `waterline` moves its water's edge off v = 0, and its `shore` lays a beach where a quay would stand.
   function groundAt(f, x, z, h) {
     const p = f.plan,
       u = f.u(x, z),
@@ -268,12 +293,20 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
       aboutTown(f, u, v, au < p.half && v > 0 && v < p.depth && insideOutline(p, u, v));
       return h;
     }
-    if (v < 0) {
-      const dug = sstep(-260, -170, v) * sstep(-1, -5, v) * sstep(p.quayHalf + 70, p.quayHalf + 12, au);
+    const w = p.waterline ? v - edgeAt(p.waterline, u) : v, // metres inland of the water's edge
+      low = p.shore ? lowShore(p.shore, u) : 0;
+    if (w < 0) {
+      const dug = sstep(-260, -170, v) * sstep(-1, -5, w) * sstep(p.quayHalf + 70, p.quayHalf + 12, au),
+        bed = low
+          ? lerp(f.water - HARBOUR_DEPTH, Math.max(f.water - HARBOUR_DEPTH, f.water - 0.5 + w * SHORE_SHELF), low)
+          : f.water - HARBOUR_DEPTH;
       if (p.lake && dug > 0) site.water = f.water; // a lake's harbour is of the lake's water, wherever it is dug
-      return Math.min(h, lerp(h, f.water - HARBOUR_DEPTH, dug)); // dug, never filled: where the sea is deeper off the quay a basin raised the bed into a pale rectangle
+      return Math.min(h, lerp(h, bed, dug)); // dug, never filled: where the sea is deeper off the quay a basin raised the bed into a pale rectangle
     }
-    let g = lerp(p.quay - 1, p.quay + 0.15, clamp((v - 44) / 12, 0, 1)) + (p.tiers ? tiersAt(p.tiers, v) : p.rise * sstep(60, p.depth, v));
+    let g =
+      lerp(p.quay - 1, p.quay + 0.15, clamp((w - (p.quayApron === undefined ? 44 : p.quayApron - 10)) / 12, 0, 1)) +
+      (p.tiers ? tiersAt(p.tiers, v) : p.rise * sstep(60, p.depth, v));
+    if (low) g = lerp(g, lerp(f.water - 0.5, g, sstep(-2, p.shore.slope, w)), low); // the beach rising from the water
     g += (fbm(x * 0.011, z * 0.011, 2, 361) - 0.5) * 1.6 * sstep(70, 130, v);
     if (p.hill) {
       const hd = Math.hypot(u - p.hill.u, v - p.hill.v) * (0.9 + 0.2 * vnoise(x * 0.016, z * 0.016, 362));
@@ -281,7 +314,7 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     }
     if (p.keep.terrace) g += p.keep.terrace * sstep(9, -1, outsideRect(p.keep, u, v));
     if (p.parade) site.chalk = Math.max(site.chalk, sstep(5, -5, outsideRect(p.parade, u, v)));
-    aboutTown(f, u, v, au < p.half && v < p.depth && insideOutline(p, u, v));
+    aboutTown(f, u, v, au < p.half && v < p.depth && insideOutline(p, u, v) && !(low && w < p.shore.slope));
     return lerp(h, g, sstep(p.half + 150, p.half + 40, au) * sstep(p.depth + 150, p.depth + 40, v));
   }
 
