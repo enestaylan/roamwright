@@ -181,6 +181,8 @@ export function createDayCycleState(clockCfg) {
     dustStorm: 0,
     dustHere: 0,
     sceneDust: 0,
+    sceneRain: 0,
+    sceneRainComes: 3,
     mist: 0,
   };
 }

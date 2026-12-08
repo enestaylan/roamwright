@@ -77,6 +77,27 @@ test("a world's own spells and timings: a spell named by the caller, an unknown 
   assert.equal(run(plain, 'gale', 8).gust, 0);
 });
 
+test('a staged rain falls whatever the spells, the quiet or the land say: over rainComes seconds, or at once', () => {
+  const weather = createWeather({ random: () => 0.5 });
+  const state = { wet: 0, rain: 0, damp: 0, gust: 0, dust: 0, dustStorm: 0, mist: 0, storm: -1 };
+  const calm = { spell: 'rain', every: [1000, 1200], lasts: [3, 5] };
+  const at = (rain, rainComes, place = calm) => ({ region: 'town', weather: place, x: 0, z: 0, quiet: true, rain, rainComes });
+  weather(state, 1, 0.7, at(1, 4));
+  assert.equal(state.wet, 0.25, 'cloud and rain come on together, a quarter in one of four seconds');
+  assert.equal(state.rain, 0.25);
+  for (let i = 0; i < 3; i++) weather(state, 1, 0.7, at(1, 4));
+  assert.equal(state.rain, 1, 'hard rain in four seconds, under a quiet that holds the spells');
+  assert.ok(state.damp < 0.1, 'the ground only starting to darken');
+  weather(state, 1, 0.7, at(0, 4));
+  assert.ok(state.rain < 1 && state.rain > 0.8, 'when the story stops it, the rain eases off as rain does');
+  const room = { wet: 0, rain: 0, damp: 0, gust: 0, dust: 0, dustStorm: 0, mist: 0, storm: -1 };
+  weather(room, 0.016, 0.98, at(0.8, 0, null));
+  assert.deepEqual([room.wet, room.rain], [0.8, 0.8], 'at once, where the land has no weather');
+  assert.ok(room.damp >= 0.8, 'the ground wet with it');
+  weather(room, 0.016, 0.98, at(0, 0, null));
+  assert.equal(room.rain, 0, 'and with no staged rain, no weather there');
+});
+
 test('height haze installs and releases Three.js fog chunks and uniforms', () => {
   const previous = ShaderChunk.fog_fragment;
   const haze = installHeightHaze();

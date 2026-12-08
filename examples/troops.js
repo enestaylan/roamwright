@@ -142,6 +142,8 @@ const STANDARDS = {
   cobalt: [0x26486c, 0xd8d2c0],
 };
 
+// Each body's standard, carried by its troops on the field: none on the rampart or over the heaped dead.
+const banneredOf = (id, troop) => (troop?.spec.lift || troop?.spec.heap ? null : STANDARDS[id] || null);
 const troopMounts = createTroopMounts({ camera, makeVehicles });
 const troopStandards = createTroopStandards({
   kitNew: houseKit.kitNew,
@@ -149,7 +151,7 @@ const troopStandards = createTroopStandards({
   kitInstanced: kitMeshes.kitInstanced,
   propStandard: props.propStandard,
   getFrame: () => frame,
-  standardOf: id => STANDARDS[id] || null,
+  standardOf: banneredOf,
 });
 
 const director = createTroopDirector({
@@ -157,7 +159,7 @@ const director = createTroopDirector({
   camera,
   getTime: () => elapsed,
   addCrowd: (list, tones, cx, cz, near, kind, _bodyId, spaceId) => crowdSystem.addCrowd(list, tones, cx, cz, near, kind, null, spaceId),
-  standardOf: id => STANDARDS[id] || null,
+  standardOf: banneredOf,
   makeMounts: troopMounts.makeMounts,
   makeHerd: troopMounts.makeHerd,
   makeWagons: troopMounts.makeWagons,
@@ -200,6 +202,18 @@ const convoySystem = createRoadTrafficRenderer({
     makeVehicles,
   }),
 });
+// A stretch of rampart for the raised archers: its walk stands RAMPART.height above the meadow.
+const RAMPART = { x: -14, z: 16, height: 3.2 };
+{
+  const base = groundHeight(RAMPART.x, RAMPART.z);
+  const rampart = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, RAMPART.height + 1, 12), // its length across the archers' facing
+    new THREE.MeshStandardMaterial({ color: 0x8c8474, roughness: 0.95 }),
+  );
+  rampart.position.set(RAMPART.x, base + RAMPART.height - (RAMPART.height + 1) / 2, RAMPART.z);
+  worldGroup.add(rampart);
+}
+
 const tickHost = director.raiseHost(
   plainSpace,
   'field',
@@ -254,6 +268,34 @@ const tickHost = director.raiseHost(
           at: [7.5, 8.5],
           face: [-20, 6],
         },
+        // archers raised whole by their lift onto the rampart's walk, shooting from it
+        rampartBows: {
+          body: 'crimson',
+          kind: 'guard',
+          tones: [0x6e3a2c, 0x583226],
+          n: 9,
+          wide: 9,
+          gap: [1.1, 1.2],
+          loose: 0.1,
+          lift: RAMPART.height,
+          at: [RAMPART.x, RAMPART.z],
+          face: [RAMPART.x + 20, RAMPART.z],
+        },
+        // the dead of an earlier fight heaped into a mound by their heap, highest at its middle
+        heapedDead: {
+          body: 'cobalt',
+          kind: 'raider',
+          tones: [0x2a4a6e, 0x38587a, 0x4b5b6b],
+          n: 30,
+          wide: 6,
+          gap: [0.75, 0.7],
+          loose: 0.5,
+          heap: 1.6,
+          down: true,
+          turn: 3,
+          at: [5, 17],
+          face: [5, 40],
+        },
         wagons: {
           beast: 'wagon',
           tones: [0x8a6a4a, 0xa89878, 0x5a4636],
@@ -287,6 +329,7 @@ const views = {
   cavalry: { eye: [-2, 4.6, 19], target: [7, 1.8, 8] },
   train: { eye: [-16, 5.8, -3], target: [-1, 1.6, -16] },
   overview: { eye: [0, 38, 56], target: [0, 1, -2] },
+  raised: { eye: [-4, 7.5, 42], target: [-4, 2.0, 15] },
 };
 
 const rig = createOrbitCamera({

@@ -3,6 +3,7 @@ import { TRS } from './primitives.js';
 import { SHAPES } from './animal-shapes.js';
 import { tube } from './animal-skin.js';
 import { bridle } from './animal-horse-bridle.js';
+import { headStations } from './animal-horse-head.js';
 import { BONE } from '../motion/quadruped.js';
 
 // ════════════════════════════════════════════════════════════════════════
@@ -154,4 +155,61 @@ function tackUp(b, S, A, p, cloth, q, HM, K) {
   }
 }
 
-export { tackUp };
+// A trunk's or a head's stations, from..to, standing off the skin by `grow`.
+const grown = (S, from, to, grow) => S.slice(from, to + 1).map(s => [s[0], s[1], s[2] + grow, s[3] + grow, s[4] + grow, ...s.slice(5)]);
+
+/** How many plates a piece of barding is made of, along its length: lames that overlap, each darker at its lower edge. */
+const LAMES = { crupper: 7, peytral: 3, crinet: 8, chanfron: 3 };
+
+// Barding: a warhorse's armour over its own body, in plates of `metal` (linear [r, g, b]). The crupper over the croup and down
+// the quarters behind the saddle cloth, the peytral across the breast, the crinet of lames up the crest of the neck under the
+// mane, and the chanfron down the face. The arguments are tackUp's, the plates' colour for the cloth's.
+function bard(b, S, A, p, metal, q, HM) {
+  const fine = q > 0,
+    zF = A.fetlock[1],
+    plates = n => (col, x, y, z, nx, ny, nz, a, v) => {
+      const lame = (v * n) % 1,
+        shade = (0.78 + 0.3 * ny) * (lame > 0.82 ? 0.62 : 1 - 0.12 * lame);
+      col[0] = metal[0] * shade;
+      col[1] = metal[1] * shade;
+      col[2] = metal[2] * shade;
+      col[3] = METAL;
+    };
+  // the crupper, from the buttocks to the saddle cloth's edge
+  tube(b, [...grown(S, 1, 4, 0.016), over(S, zF - 0.42, 0.016)], {
+    chain: TRUNK,
+    arc: [-0.5, Math.PI + 0.5],
+    around: fine ? 14 : 7,
+    sub: fine ? 2 : 1,
+    coat: plates(LAMES.crupper),
+  });
+  // the peytral, round the breast below the neck
+  tube(b, [over(S, zF + 0.03, 0.018), ...grown(S, 9, 10, 0.018)], {
+    chain: TRUNK,
+    arc: [-Math.PI - 0.15, 0.15],
+    around: fine ? 12 : 6,
+    sub: 1,
+    coat: plates(LAMES.peytral),
+  });
+  // the crinet, along the crest
+  tube(b, grown(S, 10, 13, 0.012), {
+    chain: TRUNK,
+    arc: [0.35, Math.PI - 0.35],
+    around: fine ? 8 : 4,
+    sub: fine ? 2 : 1,
+    coat: plates(LAMES.crinet),
+  });
+  // the chanfron, from the poll down the face to above the nostrils
+  const M0 = b.M;
+  b.M = HM;
+  tube(b, grown(headStations(p.head), 1, 6, 0.006), {
+    chain: [BONE.head],
+    arc: [0.7, Math.PI - 0.7],
+    around: fine ? 6 : 3,
+    sub: 1,
+    coat: plates(LAMES.chanfron),
+  });
+  b.M = M0;
+}
+
+export { bard, tackUp };
