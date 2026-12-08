@@ -71,8 +71,12 @@ export function createCrowdVisibility() {
       mainView = mainView && d + n.y * y >= -r;
       mirrorView = mirrorView && d + n.y * (2 * waterLevel - y) >= -r;
       shadowView = shadowView && d + n.y * y + Math.max(0, n.x * mx - n.y * cast * lightDir.y + n.z * mz) >= -r;
-      if (!mainView && !mirrorView && !shadowView) return false;
+      if (!mainView && !mirrorView && !shadowView) {
+        state.inCamera = false;
+        return false;
+      }
     }
+    state.inCamera = mainView || mirrorView;
     return true;
   }
 
@@ -103,5 +107,18 @@ export function createCrowdVisibility() {
     );
   }
 
-  return { view, vp, lightRight, lightUp, lightTarget, updateFrustum, updateShadowFrame, inView, castsShadow };
+  const state = {
+    view,
+    vp,
+    lightRight,
+    lightUp,
+    lightTarget,
+    /** True after `inView()` when the sphere intersects the main camera or planar reflection (false when shadow-only or culled). */
+    inCamera: true,
+    updateFrustum,
+    updateShadowFrame,
+    inView,
+    castsShadow,
+  };
+  return state;
 }

@@ -42,6 +42,10 @@ function batchFollows(mesh, first) {
   assert.equal(first.count, count);
   assert.equal(first.visible, true);
   assert.equal(mesh.visible, true);
+  flushCrowdBatch({ mesh, first, rows: mesh.geometry.getAttribute('aCrowdRows'), count, shadow: null, shadowRows: null }, false);
+  assert.equal(first.count, 0);
+  assert.equal(first.visible, false);
+  assert.equal(mesh.visible, true);
   flushCrowdBatch({ mesh, first, rows: mesh.geometry.getAttribute('aCrowdRows'), count: 0, shadow: null, shadowRows: null });
   assert.equal(first.count, 0);
   assert.equal(first.visible, false);
