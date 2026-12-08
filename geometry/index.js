@@ -31,7 +31,7 @@ export {
   shapeGroundGeometryAsync,
   vertexNormalsInSlices,
 } from './ground-square.js';
-export { createLandWaters } from './land-waters.js';
+export { createLandWaters, LAND_WATERS_SHAPE, riverWalls } from './land-waters.js';
 export { createEarthworks } from './land-earthworks.js';
 export { createDitchedGround } from './land-ditches.js';
 export { createLandSwells, SWELL_DEFAULTS } from './land-swells.js';
@@ -77,6 +77,7 @@ export {
   buildIceBlock,
   buildPuddleIce,
 } from './ice-shards.js';
+export { ICE_FLOE_DEFAULTS, buildIceFloes, planIceFloes } from './ice-floes.js';
 export { ROOT_TIP_SHARE, buildRootTube, growRootBranch, rootRadius } from './plant-roots.js';
 export { planTalusStones } from './strata-talus.js';
 export {

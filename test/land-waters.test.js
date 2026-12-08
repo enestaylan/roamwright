@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClearings, createRainRule } from '../geometry/land-clearings.js';
-import { createLandWaters, LAND_WATERS_SHAPE } from '../geometry/land-waters.js';
+import { createLandWaters, LAND_WATERS_SHAPE, riverWalls } from '../geometry/land-waters.js';
 import { createNoise } from '../math/noise.js';
 
 const { vnoise } = createNoise(21);
@@ -262,4 +262,64 @@ test('a river two roads cross is waded at both of its fords', () => {
   };
   assert.ok(deep(700) < 0.9 && deep(1300) < 0.9, `both fords are waded (${deep(700)}, ${deep(1300)})`);
   assert.ok(deep(1000) > 1.5, `the channel between them is not (${deep(1000)})`);
+});
+
+// The same river in a chasm: its rim 24 m over its water, its walls 8 m from the water's edge to the rim, over a 300 m shoulder.
+function gorgeWaters(site = blank()) {
+  const made = createLandWaters({ vnoise, site });
+  made.layOut({
+    rivers: [{ ...river, gorge: { rim: 24, walls: 8, shoulder: 300 } }],
+    lakes: [],
+    sea: 0,
+    fordOf: () => ({ x: 1000, z: 0 }),
+  });
+  return made;
+}
+
+test('a river in a gorge runs deep under a tableland, between sheer walls, and is never forded', () => {
+  const site = blank(),
+    made = gorgeWaters(site),
+    [channel] = made.channels,
+    { lowest } = acrossRiver(made, 500, 6),
+    // the middle of its flat bed, which acrossRiver finds the first point of
+    bed = [];
+  for (let z = -60; z <= 60; z += 0.25) if (made.carve(500, z, 6) <= lowest + 0.01) bed.push(z);
+  const at = (bed[0] + bed.at(-1)) / 2;
+  made.carve(500, at, 6);
+  const water = site.water,
+    hw = river.width / 2;
+  assert.ok(Math.abs(water - lowest - river.depth) < 0.05, `its bed lies its depth under its water (${lowest} under ${water})`);
+  const rim = made.carve(500, at + hw + 8 + 2, 6);
+  assert.ok(rim > water + 23, `the land beside it is raised to the rim (${rim} over water at ${water})`);
+  const wallFoot = made.carve(500, at + hw + 1, 6),
+    wallTop = made.carve(500, at + hw + 7, 6);
+  assert.ok(wallTop - wallFoot > 15, `its walls are sheer: ${wallTop - wallFoot} m over 6 m`);
+  assert.ok(made.carve(500, at + hw + 8 + 300 + 20, 6) === 6, 'past its shoulder the land is its own');
+  assert.equal(channel.fords.length, 0, 'it has no ford');
+  const { lowest: atFord } = acrossRiver(made, 1000, 6);
+  made.carve(1000, acrossRiver(made, 1000, 6).at, 6);
+  assert.ok(site.water - atFord > river.depth - 0.1, 'and is as deep where a road would have waded it');
+  // where the land stands higher than the rim (hills), the walls climb on as steep rock instead of a broad valley
+  const high = made.carve(500, at + hw + 8 + 20, 80);
+  assert.ok(high > water + 24 && high < 80, `through hills it is a steep cleft (${high})`);
+  // the sea's floor is never raised: the tableland meets the sea in a cliff
+  assert.ok(made.carve(1900, 200, -3) <= -3, 'the sea beside its mouth is left as it is');
+  assert.ok(made.watersideAt(500, at + hw + 30) === 0, 'its rim is no riverside');
+});
+
+test("a gorge's walls run either side of its line with its water on their left, and its level is read along them", () => {
+  const made = gorgeWaters(),
+    [channel] = made.channels,
+    [near, far] = riverWalls(channel, 12),
+    left = ([ax, az], [bx, bz]) => [(bz - az) / Math.hypot(bx - ax, bz - az), -(bx - ax) / Math.hypot(bx - ax, bz - az)];
+  assert.ok(near.length > 10 && near.length === far.length, 'one point of each wall for each of the line to its mouth');
+  for (const wall of [near, far]) {
+    const i = Math.floor(wall.length / 2),
+      [sx, sz] = left(wall[i], wall[i + 1]),
+      probe = [wall[i][0] + sx * 12, wall[i][1] + sz * 12];
+    let d = Infinity;
+    for (const [x, z] of channel.line) d = Math.min(d, Math.hypot(x - probe[0], z - probe[1]));
+    assert.ok(d < 4, `the water lies on the wall's left (${d} m from the line)`);
+  }
+  assert.ok(Math.abs(made.levelAt(channel, 0, 0) - 30) < 0.5 && made.levelAt(channel, 2000, 30) < 1, 'its level falls along it');
 });
