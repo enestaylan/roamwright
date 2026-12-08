@@ -12,11 +12,23 @@ const DIRECTIONS = ['outbound', 'return'];
 
 // Each relative rule says whether a candidate leg is worse than a reference leg. They are monotonic in the candidate's and the
 // reference's figures, so "every candidate pass worse than every reference pass" is the candidate's best pass against the
-// reference's worst.
+// reference's worst. A slack, where one is given, replaces a rule's own allowance by a fixed one (`slackOption`).
 const RELATIVE_RULES = [
   { name: 'presented FPS fell by more than 10%', key: 'fps', higherIsBetter: true, worse: (b, a) => b < a * 0.9 },
-  { name: 'p99 display interval regressed', key: 'p99', higherIsBetter: false, worse: (b, a) => b > a * 1.1 + 0.4 },
-  { name: 'missed refreshes regressed', key: 'missed', higherIsBetter: false, worse: (b, a) => b > a * 1.1 + 1 },
+  {
+    name: 'p99 display interval regressed',
+    key: 'p99',
+    higherIsBetter: false,
+    slackOption: 'p99SlackMs',
+    worse: (b, a, slack) => b > (slack === undefined ? a * 1.1 + 0.4 : a + slack),
+  },
+  {
+    name: 'missed refreshes regressed',
+    key: 'missed',
+    higherIsBetter: false,
+    slackOption: 'missedSlack',
+    worse: (b, a, slack) => b > (slack === undefined ? a * 1.1 + 1 : a + slack),
+  },
 ];
 
 const best = (values, higherIsBetter) => (higherIsBetter ? Math.max(...values) : Math.min(...values));
@@ -55,6 +67,11 @@ function describePasses(key, referenceLegs, candidateLegs) {
  * @param {string} [options.sharedFloor=''] Where a leg under the floor on both builds is only a warning (`'the M5'`): the floor
  *   was set for another machine, so there the candidate is judged against the reference alone. Both builds are under it when
  *   every candidate pass is and at least one reference pass is. Empty: the candidate under it fails, as everywhere.
+ * @param {number} [options.missedSlack] Where given, missed refreshes regress only when the candidate's best pass misses more
+ *   than this many above the reference's worst, in place of the default ×1.1 + 1: for a machine whose own passes vary by far
+ *   more than that.
+ * @param {number} [options.p99SlackMs] Where given, the p99 interval regresses only when the candidate's best pass exceeds the
+ *   reference's worst by more than this many milliseconds, in place of the default ×1.1 + 0.4 ms.
  * @param {string[]} [options.warnings] Receives those warnings, "<route> <direction>: both builds under <floor> on <where>:
  *   lane <fps>, ... / main <fps>, ...".
  * @returns {string[]} List of failure messages (empty when passing), each naming every pass's figure.
@@ -69,10 +86,15 @@ function compareFlights(
     gpuPattern = null,
     gpuLabel = 'expected GPU',
     sharedFloor = '',
+    missedSlack,
+    p99SlackMs,
     warnings = [],
   } = {},
 ) {
   const keys = routes || Object.keys(reference);
+  const slacks = { missedSlack, p99SlackMs };
+  for (const [option, slack] of Object.entries(slacks))
+    assert.ok(slack === undefined || (Number.isFinite(slack) && slack >= 0), option + ' must be a number of 0 or more');
   const failures = [];
   for (const route of keys) {
     const before = [reference[route] ?? []].flat(),
@@ -106,16 +128,12 @@ function compareFlights(
           warnings.push(label + `: both builds under ${fpsFloor} on ${sharedFloor}: ${fps}`);
         else failures.push(label + `: below ${fpsFloor} presented FPS (${fps})`);
       }
-      for (const { name, key, higherIsBetter, worse } of RELATIVE_RULES) {
-        const lane = best(
-            b.map(leg => leg[key]),
-            higherIsBetter,
-          ),
-          main = worst(
-            a.map(leg => leg[key]),
-            higherIsBetter,
-          );
-        if (worse(lane, main)) failures.push(`${label}: ${name} (${describePasses(key, a, b)})`);
+      for (const { name, key, higherIsBetter, slackOption, worse } of RELATIVE_RULES) {
+        const laneFigures = b.map(leg => leg[key]),
+          mainFigures = a.map(leg => leg[key]);
+        const lane = best(laneFigures, higherIsBetter),
+          main = worst(mainFigures, higherIsBetter);
+        if (worse(lane, main, slacks[slackOption])) failures.push(`${label}: ${name} (${describePasses(key, a, b)})`);
       }
     }
   }

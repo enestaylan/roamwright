@@ -193,7 +193,8 @@ function omitSunFilter() {
  * profiling pass workloads (`--profile`, `--without=...`). `--trace` also saves the native Chrome trace and page log.
  * `--passes=<n>` flies each route n times on each build against a baseline, each pass on a fresh page and the builds' order
  * reversed every pass (main, lane, lane, main over the first city, lane, main, main, lane over the second, and so on), and the
- * guard judges a leg on every pass (compareFlights).
+ * guard judges a leg on every pass (compareFlights). `--missed-slack=<n>` and `--p99-slack-ms=<ms>` give compareFlights its
+ * fixed allowances for a noisy machine.
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} options
@@ -246,6 +247,11 @@ async function runCityFlights(
   const passCount = passArg ? Number(passArg.slice('--passes='.length)) : 1;
   assert.ok(Number.isSafeInteger(passCount) && passCount >= 1, 'Give --passes a whole number of passes, 1 or more');
   assert.ok(passCount === 1 || (baseline && !profile), 'Several passes are flown only to compare two builds');
+  const slackArg = name => {
+    const arg = argv.find(each => each.startsWith(`--${name}=`));
+    return arg === undefined ? undefined : Number(arg.slice(`--${name}=`.length));
+  };
+  const slacks = { missedSlack: slackArg('missed-slack'), p99SlackMs: slackArg('p99-slack-ms') };
   const keepCard = argv.includes('--arrival-card');
   const snapshotRoute = argv.find(arg => arg.startsWith('--snapshots='))?.slice('--snapshots='.length);
   if (snapshotRoute !== undefined)
@@ -439,7 +445,7 @@ async function runCityFlights(
     }
     if (guard) {
       const warnings = [];
-      const failures = compareFlights(reference, candidate, { routes, gpuPattern, gpuLabel, sharedFloor, warnings });
+      const failures = compareFlights(reference, candidate, { routes, gpuPattern, gpuLabel, sharedFloor, ...slacks, warnings });
       // every pass's figures, leg by leg, once compareFlights has found every leg whole
       for (const city of routes)
         for (const [i, direction] of DIRECTIONS.entries()) {

@@ -16,7 +16,10 @@
 # <slot>main and the port plus 100); GUARD_REMOTE_FLIGHT_ARGS are added to the flight's arguments (the GPU it expects there).
 # The remote Mac runs other work beside the flights, so one pass a build varies by tens of missed refreshes: each route is
 # flown GUARD_REMOTE_PASSES times a build (2 by default; main, lane, lane, main, the next route the reverse), and a leg fails
-# only when every lane pass is worse than every main pass.
+# only when every lane pass is worse than every main pass. Even so, one pass of the same page there varies by 0 to 28 missed
+# refreshes and a few milliseconds of p99, so a leg's missed refreshes regress only when the lane's best pass misses more than
+# GUARD_REMOTE_MISSED_SLACK (10) above main's worst, and its p99 only when the lane's best exceeds main's worst by more than
+# GUARD_REMOTE_P99_SLACK_MS (4 ms), in place of the quiet Mac's ×1.1 + 1 and ×1.1 + 0.4 ms. `m1` keeps those.
 ENGINE_TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"
 . "$ENGINE_TOOLS_DIR/remote-host.sh"
 NAME="${GUARD_NAME:-guard}"
@@ -94,7 +97,8 @@ case "${1:-}" in
       "${PREFIX}_BASE=" \
       "${PREFIX}_BASE2=" \
       "${PREFIX}_EXTRA=" \
-      "$RUNNER" "$FLIGHT_SCRIPT" --chrome --guard "--passes=${GUARD_REMOTE_PASSES:-2}" ${GUARD_REMOTE_FLIGHT_ARGS:-}
+      "$RUNNER" "$FLIGHT_SCRIPT" --chrome --guard "--passes=${GUARD_REMOTE_PASSES:-2}" \
+      "--missed-slack=${GUARD_REMOTE_MISSED_SLACK:-10}" "--p99-slack-ms=${GUARD_REMOTE_P99_SLACK_MS:-4}" ${GUARD_REMOTE_FLIGHT_ARGS:-}
     ;;
   '' | keep) ;;
   *)

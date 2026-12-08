@@ -165,6 +165,59 @@ test('compareFlights over several passes fails a leg only when every lane pass i
   assert.throws(() => judge([], [pass(60, 17, 1)]), /Missing flight over harbour/);
 });
 
+test('compareFlights with fixed slacks judges missed refreshes and p99 by allowances, and only where they are given', () => {
+  // One leg's two passes a build, given as six pairs: lane fps, main fps, lane p99, main p99, lane missed, main missed.
+  const leg = (laneFps, mainFps, laneP99, mainP99, laneMissed, mainMissed) => {
+    const runs = (fps, p99, missed) =>
+      fps.map((_, i) => ({
+        centre: [10, 20],
+        gpu: 'Generic GPU',
+        legs: ['outbound', 'return'].map(direction => ({ direction, fps: fps[i], p99: p99[i], missed: missed[i] })),
+      }));
+    return { main: { harbour: runs(mainFps, mainP99, mainMissed) }, lane: { harbour: runs(laneFps, laneP99, laneMissed) } };
+  };
+  const judge = ({ main, lane }, options = {}) => compareFlights(main, lane, { routes: ['harbour'], ...options });
+  const noisy = { missedSlack: 10, p99SlackMs: 4 };
+
+  // inside the slack: the lane's best pass 10 missed and 4 ms over main's worst
+  const inside = leg([60, 60], [60, 60], [29, 30], [25, 24], [15, 12], [2, 1]);
+  assert.deepEqual(judge(inside, noisy), []);
+  // beyond it: one more missed refresh, or a little more p99, fails that rule alone, on both legs
+  assert.deepEqual(judge(leg([60, 60], [60, 60], [29, 30], [25, 24], [15, 13], [2, 1]), noisy), [
+    'harbour outbound: missed refreshes regressed (lane 15, 13 / main 2, 1)',
+    'harbour return: missed refreshes regressed (lane 15, 13 / main 2, 1)',
+  ]);
+  assert.deepEqual(judge(leg([60, 60], [60, 60], [29.1, 30], [25, 24], [15, 12], [2, 1]), noisy), [
+    'harbour outbound: p99 display interval regressed (lane 29.1, 30.0 / main 25.0, 24.0)',
+    'harbour return: p99 display interval regressed (lane 29.1, 30.0 / main 25.0, 24.0)',
+  ]);
+  // the FPS rule and the floor keep no slack
+  const slow = judge(leg([52, 53], [60, 60], [25, 25], [25, 25], [0, 0], [0, 0]), noisy).join(' ');
+  assert.match(slow, /below 55 presented FPS/);
+  assert.match(slow, /presented FPS fell by more than 10%/);
+
+  // without the slacks (the quiet Mac's m1) the default allowances judge the same figures
+  assert.equal(judge(inside).length, 4);
+  assert.deepEqual(judge(leg([60, 60], [60, 60], [25, 25], [25, 25], [3, 4], [1, 1])), [
+    'harbour outbound: missed refreshes regressed (lane 3, 4 / main 1, 1)',
+    'harbour return: missed refreshes regressed (lane 3, 4 / main 1, 1)',
+  ]);
+  assert.throws(() => judge(inside, { missedSlack: -1 }), /missedSlack must be a number of 0 or more/);
+  assert.throws(() => judge(inside, { p99SlackMs: NaN }), /p99SlackMs must be a number of 0 or more/);
+
+  // the five legs that three runs of identical pages on the remote Mac failed by the default allowances pass with its slacks
+  for (const measured of [
+    leg([59.2, 59.8], [60.0, 60.0], [30.8, 24.9], [24.6, 25.1], [10, 2], [0, 0]),
+    leg([59.4, 59.3], [59.9, 59.6], [26.3, 26.0], [24.9, 30.6], [7, 9], [1, 5]),
+    leg([59.7, 59.7], [59.9, 59.8], [29.0, 25.0], [24.7, 25.9], [4, 4], [1, 2]),
+    leg([59.7, 59.9], [60.0, 60.1], [25.1, 25.1], [24.5, 24.9], [4, 2], [0, 0]),
+    leg([59.0, 59.4], [60.0, 60.1], [30.3, 28.2], [24.8, 24.7], [12, 8], [0, 0]),
+  ]) {
+    assert.notDeepEqual(judge(measured), []);
+    assert.deepEqual(judge(measured, noisy), []);
+  }
+});
+
 test('compareSpeedGuardFiles enforces the 55 FPS floor, baseline tolerance, and keep mode', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'speed-guard-test-'));
   try {
