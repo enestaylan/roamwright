@@ -204,3 +204,75 @@ export function createSpotFrame({ ground, origin, offset = [0, 0], createBuilder
   };
   return { x0, z0, make, Y: (x, z) => ground(x0 + x, z0 + z) };
 }
+
+/**
+ * Binds a scene-only group so it becomes visible only when its scene emits `[t, 'cue', cueId, showAction]` and hides
+ * again on `[t, 'cue', cueId, hideAction]` or `'scene:end'`. By default only cues of exact length 4 toggle the set,
+ * leaving longer cues targeted at child troops or props untouched. Worker-safe (accepts any group object with a
+ * `visible` flag and an event subscription function).
+ *
+ * @param {object} options
+ * @param {string} options.cueId - Cue target name (`step[2]`) that controls this set's visibility.
+ * @param {{ visible: boolean }} options.group - Group or scene node whose `visible` flag is toggled.
+ * @param {(event: string, listener: (payload?: any) => void) => void} options.on - Event subscription function (e.g. global `on` or space-scoped `onFor`).
+ * @param {(step?: any) => void} [options.onShow] - Optional callback invoked after the set becomes visible.
+ * @param {(step?: any) => void} [options.onHide] - Optional callback invoked after the set is hidden or the scene ends.
+ * @param {string} [options.showAction='show'] - Cue verb (`step[3]`) that shows the set.
+ * @param {string} [options.hideAction='hide'] - Cue verb (`step[3]`) that hides the set.
+ * @param {number} [options.exactLength=4] - Required cue tuple length (0 disables the length check).
+ * @returns {{ show: (step?: any) => void, hide: (step?: any) => void, ready: () => void }}
+ */
+export function bindSceneOnlySet({ cueId, group, on, onShow, onHide, showAction = 'show', hideAction = 'hide', exactLength = 4 }) {
+  const show = step => {
+    group.visible = true;
+    onShow?.(step);
+  };
+  const hide = step => {
+    group.visible = false;
+    onHide?.(step);
+  };
+  on('scene:cue', step => {
+    if (!step || step[2] !== cueId) return;
+    if (exactLength && step.length !== exactLength) return;
+    if (step[3] === showAction) show(step);
+    else if (hideAction && step[3] === hideAction) hide(step);
+  });
+  on('scene:end', () => hide());
+  return {
+    show,
+    hide,
+    ready: () => {
+      group.visible = false;
+    },
+  };
+}
+
+/**
+ * Creates a hosted set descriptor `{ space, group, ready }` whose group is attached to `parent` (defaulting to
+ * `land.group`) and kept hidden except while its scene plays ({@link bindSceneOnlySet}). Worker-safe.
+ *
+ * @param {object} options
+ * @param {string} options.id - Set id and default cue id (`group.name` is set to this).
+ * @param {{ id: string, group?: { add: Function }, ground: (x: number, z: number) => number, ticks?: Array<Function> }} options.land - Host land providing `id`, `ground`, and optional `group` and `ticks`.
+ * @param {{ add: Function }} [options.parent=options.land.group] - Parent container to add the created group to.
+ * @param {(id: string) => { name?: string, visible: boolean }} options.createGroup - Factory that creates the set's group node.
+ * @param {(event: string, listener: (payload?: any) => void) => void} options.on - Event subscription function.
+ * @param {string} [options.cueId=options.id] - Cue target name (`step[2]`) if different from `id`.
+ * @param {(step?: any) => void} [options.onShow] - Optional callback invoked when the set is shown.
+ * @param {(step?: any) => void} [options.onHide] - Optional callback invoked when the set is hidden or the scene ends.
+ * @param {number} [options.exactLength=4] - Required cue tuple length (0 disables the length check).
+ * @returns {{ space: { id: string, group: object, ground: (x: number, z: number) => number, ticks?: Array<Function> }, group: object, ready: () => void }}
+ */
+export function createSceneOnlyHost({ id, land, parent = land.group, createGroup, on, cueId = id, onShow, onHide, exactLength = 4 }) {
+  const group = createGroup(id);
+  group.name = id;
+  parent.add(group);
+  const { ready } = bindSceneOnlySet({ cueId, group, on, onShow, onHide, exactLength });
+  const space = {
+    id: land.id,
+    group,
+    ground: (x, z) => land.ground(x, z),
+  };
+  if (land.ticks) space.ticks = land.ticks;
+  return { space, group, ready };
+}

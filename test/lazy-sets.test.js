@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createBreather, createLazySets } from '../runtime/lazy-sets.js';
+import { bindSceneOnlySet, createBreather, createLazySets, createSceneOnlyHost } from '../runtime/lazy-sets.js';
 
 test('a set is fetched and built once, after the sets it needs, and only when asked for', async () => {
   const order = [],
@@ -142,4 +142,74 @@ test('raiseWithin prefetches due sets in parallel and builds them one at a time,
   assert.deepEqual(started, ['closest', 'middle', 'farther']);
   assert.deepEqual(finished, ['closest', 'middle', 'farther']);
   assert.equal(maxConcurrent, 1, 'never builds two sets concurrently');
+});
+
+test('bindSceneOnlySet and createSceneOnlyHost toggle visibility on exact cues and hide on scene end', () => {
+  const listeners = new Map();
+  const on = (event, fn) => {
+    if (!listeners.has(event)) listeners.set(event, []);
+    listeners.get(event).push(fn);
+  };
+  const emit = (event, payload) => {
+    for (const fn of listeners.get(event) ?? []) fn(payload);
+  };
+
+  const events = [];
+  const children = [];
+  const land = {
+    id: 'coast',
+    group: { add: g => children.push(g) },
+    ground: (x, z) => x * 0.1 + z * 0.2,
+    ticks: [],
+  };
+  const host = createSceneOnlyHost({
+    id: 'harbourDrop',
+    land,
+    createGroup: () => ({ name: '', visible: true }),
+    on,
+    onShow: () => events.push('show'),
+    onHide: () => events.push('hide'),
+  });
+
+  assert.equal(children.length, 1);
+  assert.equal(host.group.name, 'harbourDrop');
+  assert.equal(host.space.id, 'coast');
+  assert.equal(host.space.ground(10, 5), 2);
+  assert.equal(host.space.ticks, land.ticks);
+
+  host.ready();
+  assert.equal(host.group.visible, false, 'ready hides the freshly built set');
+
+  // Length-5 child troop cue must not toggle the set group
+  emit('scene:cue', [5, 'cue', 'harbourDrop', 'show', 'squadA']);
+  assert.equal(host.group.visible, false);
+
+  // Length-4 show cue reveals the set and invokes onShow
+  emit('scene:cue', [0, 'cue', 'harbourDrop', 'show']);
+  assert.equal(host.group.visible, true);
+  assert.deepEqual(events, ['show']);
+
+  // Length-5 child hide cue leaves the set visible
+  emit('scene:cue', [12, 'cue', 'harbourDrop', 'hide', 'squadA']);
+  assert.equal(host.group.visible, true);
+
+  // Explicit length-4 hide cue hides it
+  emit('scene:cue', [20, 'cue', 'harbourDrop', 'hide']);
+  assert.equal(host.group.visible, false);
+  assert.deepEqual(events, ['show', 'hide']);
+
+  // Show again, then scene:end hides it
+  emit('scene:cue', [22, 'cue', 'harbourDrop', 'show']);
+  assert.equal(host.group.visible, true);
+  emit('scene:end');
+  assert.equal(host.group.visible, false);
+  assert.deepEqual(events, ['show', 'hide', 'show', 'hide']);
+
+  // Standalone bindSceneOnlySet with custom cueId
+  const extraGroup = { visible: false };
+  bindSceneOnlySet({ cueId: 'raidSet', group: extraGroup, on });
+  emit('scene:cue', [0, 'cue', 'raidSet', 'show']);
+  assert.equal(extraGroup.visible, true);
+  emit('scene:end');
+  assert.equal(extraGroup.visible, false);
 });

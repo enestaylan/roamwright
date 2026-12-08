@@ -27,6 +27,7 @@ export { createLampSwarmFlight, pickNearestAnchors } from './flier-lamp-swarm.js
 export { createEchelonFlight, createEchelonPatrol } from './flier-flight-echelon.js';
 export { createLandAirFlight, fitGridSpots } from './flier-flight-air.js';
 export { bindFlockOrbit, createFlockCloud, pickHearthSites } from './flier-flight-roost.js';
+export { COMPANY_FLIGHT_DEFAULTS, createCompanyFlight, rideCameraRows } from './company-flight.js';
 export { corvidPose } from './flier-corvid-pose.js';
 export { toadPose } from './toad-pose.js';
 export { createDragonPose, dragonPose } from './dragon-pose.js';
