@@ -31,6 +31,14 @@ const PERIOD_SLACK = 1.25; // max combined span (in refresh periods) for a sub-1
  * @param {number|object} [options={}] Minimum gap in ms, or `{ hz, minGapMs, pairWindowMs }`.
  * @returns {{ shown: number[], paired: number }}
  */
+// A pass whose trace cannot be read (a presentation count no display could show, a flight window cut short, frames or trace
+// data missing) measured the recording, not the page: the guard flies it once more before it judges anything.
+const TRACE_FAULT =
+  /excess presentations|incomplete flight window|missing displayed frames|duplicate display timestamps|Chrome dropped trace data|Missing or duplicate flight mark|doubled presentations/;
+function traceFault(err) {
+  return TRACE_FAULT.test(String(err?.message || err));
+}
+
 function collapseDoubledPresentations(sortedUs, options = {}) {
   const opts = typeof options === 'number' ? { minGapMs: options, pairWindowMs: options } : options;
   const hz = opts.hz ?? HZ;
@@ -438,7 +446,14 @@ async function runCityFlights(
         for (const base of pass % 2 ? builds : [...builds].reverse()) {
           const build = base === driver.BASE ? 'candidate' : 'reference';
           if (guard) console.log(`guard: ${build} ${city}${passCount > 1 ? ` pass ${pass} of ${passCount}` : ''} ${base}`);
-          const result = await measure(browser, base, city);
+          let result;
+          try {
+            result = await measure(browser, base, city);
+          } catch (err) {
+            if (!guard || !traceFault(err)) throw err;
+            console.log(`guard: ${build} ${city}: its trace could not be read (${err.message}); flown once more`);
+            result = await measure(browser, base, city);
+          }
           ((base === driver.BASE ? candidate : reference)[city] ??= []).push(result);
         }
       }
@@ -472,4 +487,5 @@ module.exports = {
   compareFlights,
   flightTrace,
   runCityFlights,
+  traceFault,
 };
