@@ -12,7 +12,7 @@ const { createFlightPath, executeFlight } = require('./flight-route.cjs');
 const { createFlightPassTimer } = require('./flight-pass-timer.cjs');
 const { beginFlightRecording } = require('./flight-recording.cjs');
 const { installFlightProfile, summarizeProfile } = require('./flight-profile.cjs');
-const { DIRECTIONS, FPS_FLOOR, compareFlights } = require('./flight-compare.cjs');
+const { DIRECTIONS, FPS_FLOOR, compareFlights, describePasses } = require('./flight-compare.cjs');
 
 const LEG_MS = 12000;
 const HELD_MS = 3000;
@@ -191,6 +191,10 @@ function omitSunFilter() {
 /**
  * Runs moving flights across configured routes, optionally comparing against a baseline URL (`--guard`) or
  * profiling pass workloads (`--profile`, `--without=...`). `--trace` also saves the native Chrome trace and page log.
+ * `--passes=<n>` flies each route n times on each build against a baseline, each pass on a fresh page and the builds' order
+ * reversed every pass (main, lane, lane, main over the first city, lane, main, main, lane over the second, and so on), and the
+ * guard judges a leg on every pass (compareFlights). `--missed-slack=<n>` and `--p99-slack-ms=<ms>` give compareFlights its
+ * fixed allowances for a noisy machine.
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} options
@@ -239,6 +243,15 @@ async function runCityFlights(
   assert.ok(!profile || !guard, 'Run profiling separately from the acceptance guard');
 
   const baseline = argv.find(arg => !arg.startsWith('--')) || base2;
+  const passArg = argv.find(arg => arg.startsWith('--passes='));
+  const passCount = passArg ? Number(passArg.slice('--passes='.length)) : 1;
+  assert.ok(Number.isSafeInteger(passCount) && passCount >= 1, 'Give --passes a whole number of passes, 1 or more');
+  assert.ok(passCount === 1 || (baseline && !profile), 'Several passes are flown only to compare two builds');
+  const slackArg = name => {
+    const arg = argv.find(each => each.startsWith(`--${name}=`));
+    return arg === undefined ? undefined : Number(arg.slice(`--${name}=`.length));
+  };
+  const slacks = { missedSlack: slackArg('missed-slack'), p99SlackMs: slackArg('p99-slack-ms') };
   const keepCard = argv.includes('--arrival-card');
   const snapshotRoute = argv.find(arg => arg.startsWith('--snapshots='))?.slice('--snapshots='.length);
   if (snapshotRoute !== undefined)
@@ -416,19 +429,33 @@ async function runCityFlights(
         assert.deepEqual(results[0].centre, results[1].centre, city + ': different flight routes');
         continue;
       }
-      const builds = baseline ? (city === routes[0] ? [baseline, driver.BASE] : [driver.BASE, baseline]) : [driver.BASE];
-      for (const base of builds) {
-        if (guard) console.log('guard:', base === driver.BASE ? 'candidate' : 'reference', city, base);
-        const result = await measure(browser, base, city);
-        (base === driver.BASE ? candidate : reference)[city] = result;
+      // A city's first flight is its coldest (its programs and files new to the browser), so with several passes the build that
+      // flies it alternates by city; one pass keeps the reference first over the first city only, as it always was.
+      const referenceFirst = passCount > 1 ? routes.indexOf(city) % 2 === 0 : city === routes[0];
+      const builds = baseline ? (referenceFirst ? [baseline, driver.BASE] : [driver.BASE, baseline]) : [driver.BASE];
+      for (let pass = 1; pass <= passCount; pass++) {
+        // each pass reverses the last one's order, so neither build always flies first or last on a machine whose load drifts
+        for (const base of pass % 2 ? builds : [...builds].reverse()) {
+          const build = base === driver.BASE ? 'candidate' : 'reference';
+          if (guard) console.log(`guard: ${build} ${city}${passCount > 1 ? ` pass ${pass} of ${passCount}` : ''} ${base}`);
+          const result = await measure(browser, base, city);
+          ((base === driver.BASE ? candidate : reference)[city] ??= []).push(result);
+        }
       }
     }
     if (guard) {
       const warnings = [];
-      const failures = compareFlights(reference, candidate, { routes, gpuPattern, gpuLabel, sharedFloor, warnings });
+      const failures = compareFlights(reference, candidate, { routes, gpuPattern, gpuLabel, sharedFloor, ...slacks, warnings });
+      // every pass's figures, leg by leg, once compareFlights has found every leg whole
+      for (const city of routes)
+        for (const [i, direction] of DIRECTIONS.entries()) {
+          const legs = runs => runs[city].map(run => run.legs[i]);
+          const figures = ['fps', 'p99', 'missed'].map(key => describePasses(key, legs(reference), legs(candidate)));
+          console.log(`guard: ${city} ${direction}: FPS ${figures[0]}; p99 ms ${figures[1]}; missed ${figures[2]}`);
+        }
       for (const warning of warnings) console.log('guard: warning:', warning);
       if (failures.length) throw new Error(failures.join('\n'));
-      console.log('guard: all four flight legs passed');
+      console.log(`guard: all ${routes.length * DIRECTIONS.length} flight legs passed`);
     }
   } finally {
     await browser.close();
