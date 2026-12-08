@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { PerspectiveCamera } from 'three';
+import { createPaddedFrustum } from 'roamwright/rendering/cell-lod-frustum.js';
 import { castCrowdShadow, createCrowdBatch, flushCrowdBatch } from 'roamwright/rendering/crowd-skinning.js';
 import { detailLens, withinDetailRange, detailLevel, updateNearGroups } from 'roamwright/rendering/detail-range.js';
 
@@ -114,9 +115,7 @@ test('updateNearGroups toggles near and far visibility with 2D/3D range, from bo
   cam.position.set(0, 5, 0);
   cam.lookAt(0, 5, -50);
   cam.updateMatrixWorld();
-  const frustum = new THREE.Frustum().setFromProjectionMatrix(
-    new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
-  );
+  const frustum = createPaddedFrustum(8)(cam);
   const nearIn = { visible: false },
     farIn = { visible: false },
     nearOut = { visible: true },

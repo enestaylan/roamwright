@@ -99,6 +99,25 @@ function buildPaddedProjection(camera, marginDeg, out) {
 }
 
 /**
+ * Create a reusable zero-allocation updater that builds a margin-padded culling frustum from a perspective camera
+ * (respecting `camera.zoom` and calling `camera.updateMatrixWorld()`).
+ *
+ * @param {number} [marginDeg=8] Degrees added to the camera's effective vertical FOV.
+ * @returns {(camera: THREE.PerspectiveCamera) => THREE.Frustum}
+ */
+export function createPaddedFrustum(marginDeg = 8) {
+  const frustum = new THREE.Frustum(),
+    proj = new THREE.Matrix4(),
+    projScreen = new THREE.Matrix4();
+  return camera => {
+    camera.updateMatrixWorld();
+    buildPaddedProjection(camera, marginDeg, proj);
+    projScreen.multiplyMatrices(proj, camera.matrixWorldInverse);
+    return frustum.setFromProjectionMatrix(projScreen);
+  };
+}
+
+/**
  * Prepare `state` for one `createCellLod.update` call from `updateOptions.camera` or `updateOptions.frustum`.
  * When neither is supplied, marks frustum culling inactive with zero allocations.
  *
