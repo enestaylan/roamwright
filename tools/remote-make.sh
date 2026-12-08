@@ -60,6 +60,14 @@ if [ -f "$TREE/$ENGINE/package.json" ]; then
   embedded=$ENGINE
 elif [ -f "$TREE/node_modules/$ENGINE/package.json" ]; then
   pinned=node_modules/$ENGINE
+  # The installed package is laid over the remote install only when it is the version the lock pins: a checkout whose
+  # install here is older than its lock (a publish copy just moved to a new pin) builds with the lock's engine instead.
+  locked=$(node -p "((require('$TREE/package-lock.json').packages || {})['node_modules/$ENGINE'] || {}).version || ''" 2>/dev/null)
+  have=$(node -p "require('$TREE/$pinned/package.json').version || ''" 2>/dev/null)
+  if [ -n "$locked" ] && [ "$have" != "$locked" ]; then
+    echo "$NAME: $pinned here is ${have:-unversioned}, the lock pins $locked: the copy installs the lock's engine" >&2
+    pinned=
+  fi
 fi
 # the folder the make runs in: the checkout, or the one a leading -C names in it
 made_in=$TREE
@@ -142,6 +150,8 @@ browsers_json=$(ssh -o BatchMode=yes "$HOST" "
   $ENV_THERE
   printf '#!/bin/sh\necho \"git: not run on this Mac; what a make needs from git is computed where git is (remote-make.sh)\" >&2\nexit 128\n' >~/$BUILDS/bin/git && chmod +x ~/$BUILDS/bin/git
   cd ~/$DIR || exit 1
+  # an engine laid over node_modules by an earlier run and not sent this time: install the lock's again
+  [ -d .remote-make/engine ] || [ ! -f node_modules/.remote-make-carried ] || rm -f node_modules/.remote-make-lock node_modules/.remote-make-carried
   for d in . $embedded; do
     if [ -f \$d/package-lock.json ]; then
       sum=\$(cat \$d/package.json \$d/package-lock.json | shasum | cut -c1-40)
@@ -161,7 +171,7 @@ browsers_json=$(ssh -o BatchMode=yes "$HOST" "
       touch \$d/.venv/.uv-synced
     fi
   done
-  [ ! -d .remote-make/engine ] || { mkdir -p $pinned && rsync -a --delete .remote-make/engine/ $pinned/; } || exit 1
+  [ ! -d .remote-make/engine ] || { mkdir -p $pinned && rsync -a --delete .remote-make/engine/ $pinned/ && touch node_modules/.remote-make-carried; } || exit 1
   for core in node_modules/playwright-core $embedded/node_modules/playwright-core; do [ ! -f \$core/browsers.json ] || cat \$core/browsers.json; done
 ") || exit 1
 # the Chromium builds the copy's Playwright drives, sent from this Mac's cache when that Mac lacks them

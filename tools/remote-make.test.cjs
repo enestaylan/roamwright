@@ -145,6 +145,23 @@ test('remote-make.sh copies the checkout, installs once, makes with what git sai
   assert.equal(calls().match(/npm ci/g).length, 2);
 });
 
+test('remote-make.sh sends the installed engine only when it is the version the lock pins', t => {
+  const { tree, run, calls, copy } = rig(t);
+  assert.equal(run().status, 0);
+  assert.ok(fs.existsSync(path.join(copy, 'node_modules/.remote-make-carried')));
+  // the lock moves to a new engine while the install here stays on the old one
+  fs.writeFileSync(path.join(tree, 'node_modules/roamwright/package.json'), '{"name": "roamwright", "version": "1.0.0"}');
+  fs.writeFileSync(
+    path.join(tree, 'package-lock.json'),
+    '{"lockfileVersion": 3, "packages": {"node_modules/roamwright": {"version": "2.0.0"}}}',
+  );
+  const stale = run();
+  assert.equal(stale.status, 0, stale.stderr);
+  assert.match(stale.stderr, /node_modules\/roamwright here is 1\.0\.0, the lock pins 2\.0\.0/);
+  assert.ok(!fs.existsSync(path.join(copy, 'node_modules/.remote-make-carried')));
+  assert.equal((calls().match(/npm ci/g) || []).length, 2);
+});
+
 test('remote-make.sh refuses an unsafe slot and a missing checkout before touching the second Mac', t => {
   const { run } = rig(t);
   const bad = run({ RUNNER_SLOT: '../escape' });
