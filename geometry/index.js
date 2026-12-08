@@ -179,6 +179,7 @@ export { FARM_BARN_DOORS, FARM_HAYSTACK, FARM_STONE_PILE, buildBarnDoors, buildH
 export { createHouseKit } from './house-kit.js';
 export { createPooledKit } from './house-kit-pool.js';
 export { BUILT_DOME } from './house-kit-dome.js';
+export { KEEP_LOOK } from './house-kit-keep.js';
 export { layVillage } from './village-layout.js';
 export {
   TOWN_CELL,
