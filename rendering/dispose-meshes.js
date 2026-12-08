@@ -1,5 +1,22 @@
 import { viewSource } from '../geometry/geometry-view.js';
 
+// Materials shared across spaces (e.g. a room kit's surface materials), kept in a WeakSet rather than on
+// `userData` so `material.clone()` never inherits the shared mark.
+const sharedMaterialMarks = new WeakSet();
+
+/**
+ * Mark `material` as shared across spaces so {@link disposeMeshRoots} and {@link disposeUniqueMeshRoots}
+ * leave it (and its compiled GPU program) intact when one space's meshes are released.
+ *
+ * @template {THREE.Material} T
+ * @param {T} material
+ * @returns {T}
+ */
+export function markSharedMaterial(material) {
+  if (material) sharedMaterialMarks.add(material);
+  return material;
+}
+
 /**
  * Detach owned roots and release their geometry and instance buffers. Materials are borrowed here.
  * A shared shape can outlive its instances by listing it in `sharedGeometries`; so does a shape a root's mesh draws through a
@@ -27,7 +44,7 @@ export function disposeMeshRoots(roots, sharedGeometries, sharedMaterials) {
     if (sharedMaterials && mesh.material) {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const material of materials)
-        if (!sharedMaterials.has(material) && !material.userData?.shared && !releasedMaterials.has(material)) {
+        if (!sharedMaterials.has(material) && !sharedMaterialMarks.has(material) && !releasedMaterials.has(material)) {
           releasedMaterials.add(material);
           material.dispose();
         }

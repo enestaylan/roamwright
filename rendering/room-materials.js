@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import { markSharedMaterial } from './dispose-meshes.js';
 import { createInteriorLightUniforms, patchInteriorMaterial } from './interior-bake.js';
 
 const FLAME_GAIN = 3; // a flame's colour times this: over white, so bloom gives it a halo
@@ -74,9 +75,9 @@ export function createRoomMaterials({
   );
   materials.glass = windowGlassMaterial(sky);
   materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(FLAME_GAIN, FLAME_GAIN, FLAME_GAIN) }); // its hue in its vertex colour
-  // Mark shared across rooms so releasing one room's meshes does not dispose these materials and evict their compiled programs.
+  // Mark shared across rooms (in a WeakSet, not on userData) so releasing one room's meshes leaves compiled programs warm.
   for (const key of ['stone', 'wood', 'cloth', 'plain', 'plaster', 'polished', 'metal', 'glass', 'flame']) {
-    materials[key].userData.shared = true;
+    markSharedMaterial(materials[key]);
   }
   return materials;
 }

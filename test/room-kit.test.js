@@ -376,4 +376,17 @@ test('releasing a room keeps shared room materials intact and bakeRoomMeshesAsyn
   disposeUniqueMeshRoots([space.group], scene);
   assert.equal(sharedDisposed, 0, 'shared room materials stay warm when a room is released');
   assert.equal(moteDisposed, 1, 'per-room dust-mote material is still disposed on release');
+
+  // A clone of a shared material does not inherit the WeakSet mark and is still disposed cleanly.
+  const cloned = materials.stone.clone();
+  let cloneDisposed = 0;
+  const origCloneDispose = cloned.dispose.bind(cloned);
+  cloned.dispose = () => {
+    cloneDisposed++;
+    origCloneDispose();
+  };
+  const temp = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), cloned);
+  scene.add(temp);
+  disposeUniqueMeshRoots([temp], scene);
+  assert.equal(cloneDisposed, 1, 'cloned material is not treated as shared');
 });
