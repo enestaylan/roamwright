@@ -46,6 +46,7 @@ function rig(t) {
       '  *--git-common-dir*) echo "$GIT_COMMON" ;;\n' +
       '  *merge-base*) echo base1 ;;\n' +
       '  *"diff --name-only"*) echo tools/a.cjs ;;\n' +
+      '  *--error-unmatch*) for last; do :; done; case " $TRACKED " in *" $last "*) exit 0 ;; esac; exit 1 ;;\n' +
       '  *ls-files*) echo docs/new.md ;;\n' +
       'esac\n',
   );
@@ -160,6 +161,17 @@ test('remote-make.sh sends the installed engine only when it is the version the 
   assert.match(stale.stderr, /node_modules\/roamwright here is 1\.0\.0, the lock pins 2\.0\.0/);
   assert.ok(!fs.existsSync(path.join(copy, 'node_modules/.remote-make-carried')));
   assert.equal((calls().match(/npm ci/g) || []).length, 2);
+});
+
+test('remote-make.sh sends an output the checkout tracks as source and never brings it back', t => {
+  const { tree, run, copy } = rig(t);
+  const made = run({ TRACKED: 'index.html' });
+  assert.equal(made.status, 0, made.stderr);
+  // the tracked index.html went over as source, the make there rewrote it, and the checkout's own copy stands
+  assert.equal(fs.readFileSync(path.join(copy, 'index.html'), 'utf8'), 'built\n');
+  assert.equal(fs.readFileSync(path.join(tree, 'index.html'), 'utf8'), 'old page');
+  // an untracked output is still left out and brought back
+  assert.ok(fs.existsSync(path.join(tree, 'app/new.js')));
 });
 
 test('remote-make.sh refuses an unsafe slot and a missing checkout before touching the second Mac', t => {

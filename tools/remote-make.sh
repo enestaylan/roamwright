@@ -45,7 +45,11 @@ remote_slot_ok "$SLOT" || {
 }
 HOST=${RUNNER_HOST:?RUNNER_HOST names the second Mac}
 ENGINE=${REMOTE_MAKE_ENGINE:-roamwright}
-BACK=${REMOTE_MAKE_BACK-index.html app vendor}
+BACK=
+# an output the checkout tracks in git is its source (an engine's example index), sent like any other file and never brought back
+for out in ${REMOTE_MAKE_BACK-index.html app vendor}; do
+  git -C "$TREE" ls-files --error-unmatch -- "$out" >/dev/null 2>&1 || BACK="$BACK $out"
+done
 BUILDS=$WORK_DIR/build
 DIR=$BUILDS/$SLOT
 RUNNER_WORK_DIR=$WORK_DIR RUNNER_NAME=$NAME RUNNER_TURN_TRIES=$((${REMOTE_MAKE_TURN_WAIT:-1800} / 2))
