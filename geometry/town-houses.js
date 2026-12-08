@@ -58,9 +58,9 @@ const DEFAULT_STYLES = {
  * with `pitched` (an object, {@link PITCHED_DEFAULTS} filling what it leaves out) lays gabled and hipped houses of the house
  * kit's `gable`, `hip` and `dome` forms, `style` naming the house kit's style for them, `render` their walls and `storeys`
  * their storeys; it draws from the town's random stream only on its own lots, so a courtyard district keeps its stream.
- * A style with `burned` (`{ share }`, or `true`) is a district fire went through (`burnHouse`, town-burned.js). A town whose
- * plan (`K.p`) names a `domeLook` (house-kit-dome.js's BUILT_DOME keys) gives it to every domed house raised in it, whose
- * roof dome is then a built dome, near and far.
+ * A style with `burned` (`{ share }`, or `true`) is a district fire went through (`burnHouse`, town-burned.js). A town kit `K`
+ * with a `domeLook` (house-kit-dome.js's BUILT_DOME keys) gives it to every domed house raised in it, whose roof dome is
+ * then a built dome, near and far.
  * @param {object} [options.common] - Shared fallback palettes (`{ brick, domes, marketShade }`).
  * @param {string} [options.form='courtyard'] - House-kit `form` key written onto generated specs.
  * @param {string} [options.defaultDistrict='default'] - Fallback district key for standalone houses with no district.
@@ -396,7 +396,7 @@ export function createTownHouses({
   }
 
   function raiseHouse(K, town, quarter, s) {
-    if (s.dome && K.p?.domeLook) s.domeLook = K.p.domeLook; // its roof dome a built dome, in its town's look
+    if (s.dome && K.domeLook) s.domeLook = K.domeLook; // its roof dome a built dome, in its town's look
     quarter.add(s, farHouse(town, s, s.x, s.y, s.z, s.rot));
     const half = s.cap ? s.r : null; // a round house's drum: its square half-size (the colliders are boxes)
     addBox(K.sp, s.x, s.z, half ?? s.w / 2, half ?? s.d / 2, s.rot);

@@ -75,7 +75,7 @@ export function buildCompounds({
   const placeHouse = (k, rng, u, v, o) => {
     const [x, z] = k.f.world(u, v),
       spec = townHouses.standingHouse(rng, o, x, k.Y(u, v), z, o.rot ?? k.f.yaw);
-    if (spec.dome && k.p.domeLook) spec.domeLook = k.p.domeLook;
+    if (spec.dome && k.domeLook) spec.domeLook = k.domeLook;
     houseKit.genHouse(k.kit, spec);
   };
   const inn = createCourtyardInn({ shapes, color: C, transform: TRS, hash, archRing: houseKit.archRing, kitAt: houseKit.kitAt });

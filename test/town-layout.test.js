@@ -253,7 +253,7 @@ test('a far house gives a wind tower its default height too', () => {
 test("a town's dome look reaches its domed houses, and their far drum and dome stand at the near build's height", () => {
   const houses = createTownHouses();
   const look = { rise: 1, lantern: 9, saucer: { under: 4.5, rise: 0.5, drum: 0.4 } };
-  const K = { p: { domeLook: look }, sp: {} };
+  const K = { domeLook: look, sp: {} };
   const collect = s => {
     const calls = [];
     houses.raiseHouse(K, { add: (...args) => (calls.push(args), calls.length) }, { add: () => {} }, s);
@@ -276,7 +276,7 @@ test("a town's dome look reaches its domed houses, and their far drum and dome s
   // a town without a look keeps its full half sphere on the 0.75 m drum
   const plain = house([0, 0, 3, 0.15]),
     calls = [];
-  houses.raiseHouse({ p: {}, sp: {} }, { add: (...args) => (calls.push(args), calls.length) }, { add: () => {} }, plain);
+  houses.raiseHouse({ sp: {} }, { add: (...args) => (calls.push(args), calls.length) }, { add: () => {} }, plain);
   assert.ok(Math.abs(calls.at(-1)[5] - 6) < 1e-9 && !('domeLook' in plain));
 });
 
