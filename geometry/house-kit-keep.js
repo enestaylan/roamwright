@@ -21,7 +21,7 @@ export const KEEP_LOOK = Object.freeze({
   talus: 0.2,
   batter: 0.3,
   bay: 7,
-  buttress: Object.freeze([1.5, 0.6]),
+  buttress: Object.freeze([1.6, 0.8]),
   level: 4.5,
   slit: Object.freeze([0.24, 1.7]),
   window: Object.freeze([0.7, 1.9]),
