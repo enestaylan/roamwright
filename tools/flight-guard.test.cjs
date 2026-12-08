@@ -5,7 +5,7 @@ const fs = require('fs'),
   os = require('os'),
   path = require('path');
 const { stringifyYaml } = require('./yaml.cjs');
-const { collapseDoubledPresentations, compareFlights, flightTrace, traceFault } = require('./flight-guard.cjs');
+const { collapseDoubledPresentations, compareFlights, flightTrace, routesToFly, traceFault } = require('./flight-guard.cjs');
 const { summarizeProfile } = require('./flight-profile.cjs');
 const { compareSpeedGuardFiles } = require('./speed-guard.cjs');
 const { parseFramePartsArgs } = require('./frame-parts.cjs');
@@ -450,4 +450,17 @@ test('a pass whose trace cannot be read is a trace fault, flown again; a slow pa
   assert.ok(traceFault(new Error('Chrome dropped trace data')));
   assert.ok(!traceFault(new Error('darujhistan: page logged an error')));
   assert.ok(!traceFault(new Error('outbound: no native fullscreen flight')));
+});
+
+test('--routes flies only the named routes, in the configured order, skips a route this run lacks, and refuses naming none', () => {
+  const routes = ['darujhistan', 'hissar', 'aren', 'capustan'];
+  assert.deepEqual(routesToFly(routes, ['--guard']), routes);
+  assert.deepEqual(routesToFly(routes, ['--routes=capustan,darujhistan']), ['darujhistan', 'capustan']);
+  const said = [];
+  assert.deepEqual(
+    routesToFly(routes, ['--routes=pale,aren'], line => said.push(line)),
+    ['aren'],
+  );
+  assert.match(said[0], /pale not flown/);
+  assert.throws(() => routesToFly(routes, ['--routes=pale']), /--routes names pale, none among the routes/);
 });

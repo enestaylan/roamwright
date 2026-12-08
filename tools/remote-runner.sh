@@ -235,7 +235,7 @@ if [ "$KIND" = look ] && [ -z "${RUNNER_THERE:-}" ] && [ ! -e "$QUIET_FILE" ]; t
       exit $?
       ;;
     [3-9])
-      run_here "the second Mac's three turns being taken" "$@"
+      run_here "the second Mac's three turns being taken, or held for a measurement" "$@"
       exit $?
       ;;
   esac
@@ -341,12 +341,8 @@ ssh "$HOST" "
   ${SLOT2:+serve $SLOT2 $PORT2}
   $SWEEP
   if [ $KIND = measure ] && [ -z \"${RUNNER_HELD:-}\" ]; then
-    T=~/$WORK_DIR/turn
-    n=0; until mkdir \$T-1 2>/dev/null && { mkdir \$T-2 2>/dev/null || { rmdir \$T-1; false; }; } && { mkdir \$T-3 2>/dev/null || { rmdir \$T-1 \$T-2; false; }; }; do
-      n=\$((n+1)); [ \$n -gt 300 ] && { echo '$NAME: the second Mac did not fall quiet for a measurement in ten minutes'; exit 1; }; sleep 2
-    done
-    for i in 1 2 3; do echo \$\$ > \$T-\$i.pid; done
-    trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$' ~/$WORK_DIR/turn-1.pid ~/$WORK_DIR/turn-2.pid ~/$WORK_DIR/turn-3.pid; rmdir ~/$WORK_DIR/turn-1 ~/$WORK_DIR/turn-2 ~/$WORK_DIR/turn-3 2>/dev/null' EXIT INT TERM
+    trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$'; $RELEASE_HOLD' EXIT INT TERM
+    $HOLD_TURNS
   else
     $TAKE_TURN
     trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$' ~/$WORK_DIR/turn-'\$TURN'.pid; rmdir ~/$WORK_DIR/turn-'\$TURN' 2>/dev/null' EXIT INT TERM
