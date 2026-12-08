@@ -25,7 +25,9 @@ import {
   createOrbitCamera,
   createSpotFrame,
   createStormSilhouetteMaterial,
+  geometryOf,
   growRootBranch,
+  incisedColumnArrays,
   mulberry32,
   placeInstances,
 } from 'roamwright';
@@ -244,6 +246,25 @@ placeInstances({
   },
 });
 
+// A stand of incised earthen posts on the rise before the camp, one shared geometry drawn as instances, each tinted,
+// turned and stood a little taller or shorter than the next.
+const postMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+const postRng = mulberry32(seed * 31 + 5);
+placeInstances({
+  geometry: geometryOf(incisedColumnArrays({ radius: 0.45, height: 3, grooves: 2, pitch: 1.4, seed: 5 })),
+  material: postMat,
+  capacity: 11,
+  parent: worldGroup,
+  place(put) {
+    for (let i = 0; i < 11; i++) {
+      const px = 30 + (i % 4) * 2.4 + (postRng() - 0.5) * 0.8;
+      const pz = 80 + Math.floor(i / 4) * 2.6 + (i % 2) * 1.1;
+      const tall = 0.8 + postRng() * 0.4;
+      put(TRS(px, groundAt(px, pz) - 0.1, pz, 1, tall, 1, postRng() * Math.PI * 2), C(0x9c8462, 0.1, postRng));
+    }
+  },
+});
+
 const dustCurtain = createDustCurtain({
   parent: worldGroup,
   x: 52,
@@ -298,6 +319,7 @@ const VIEWS = {
   glacier: { eye: [-113, 8.5, 14], target: [-125, 6, -20] },
   grotto: { eye: [120, grottoFloor + 3.2, grottoZ + 9.2], target: [120, grottoFloor + 3.2, grottoZ - 3.5] },
   camp: { eye: [22, 11.5, 96], target: [52, 3.2, 66] },
+  posts: { eye: [24, 3.4, 92], target: [34, 2.2, 82] },
   ...works.views,
 };
 const requestedView = new URLSearchParams(location.search).get('view');
