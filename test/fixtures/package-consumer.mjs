@@ -103,9 +103,20 @@ import {
   BURNED_RUIN_HEIGHT,
   BURNED_WALL_SHADE,
   CITY_WALL,
+  STAIN_SKIN_DEFAULTS,
+  STONE_STAIR_DEFAULTS,
   TOWN_HOUSE_METRICS,
+  boundsFooting,
+  boundsGroundSpan,
   burnHouse,
   kitScorched,
+  rectFooting,
+  rectGroundSpan,
+  stainSkin,
+  stainTowerFaces,
+  stainWallFaces,
+  stainWallNearPoints,
+  stoneStairFlight,
   GARDEN_PLANT_LOBES,
   STORM_WALL_COLORS,
   stormWallArrays,
@@ -335,6 +346,17 @@ assert.equal(CITY_WALL.height, 8.4);
 assert.equal(TOWN_HOUSE_METRICS.storey, 3.05);
 assert.equal(BURNED_WALL_SHADE, 0.4);
 assert.equal(BURNED_RUIN_HEIGHT, 0.75);
+assert.equal(STAIN_SKIN_DEFAULTS.off, 0.03);
+assert.equal(STONE_STAIR_DEFAULTS.maxRiser, 0.3);
+assert.equal(typeof stainSkin, 'function');
+assert.equal(typeof stainWallFaces, 'function');
+assert.equal(typeof stainTowerFaces, 'function');
+assert.equal(typeof stainWallNearPoints, 'function');
+assert.equal(typeof boundsGroundSpan, 'function');
+assert.equal(typeof rectGroundSpan, 'function');
+assert.equal(typeof boundsFooting, 'function');
+assert.equal(typeof rectFooting, 'function');
+assert.equal(typeof stoneStairFlight, 'function');
 assert.equal(typeof craneX, 'function');
 assert.equal(typeof quayDeck, 'function');
 assert.ok(stormWallArrays({ layers: 2, along: 4, up: 2 }).position.length > 0);

@@ -215,6 +215,9 @@ export { addBattlement, addMerlonRow, addPortcullis, addRadialMerlons, addRampDe
 export { createGreatWalls, greatGateMouth } from './fort-great-walls.js';
 export { CITY_WALL, createCityFortification } from './fort-city-walls.js';
 export { FOOTING, isFaced, wallFace } from './fort-wall-face.js';
+export { STAIN_SKIN_DEFAULTS, stainSkin, stainTowerFaces, stainWallFaces, stainWallNearPoints } from './stone-skin.js';
+export { boundsFooting, boundsGroundSpan, rectFooting, rectGroundSpan } from './footing.js';
+export { STONE_STAIR_DEFAULTS, stoneStairFlight } from './stone-stairs.js';
 export { buildPortalGateway, portalGatewayLights } from './fort-portal.js';
 export {
   addCrenelRun,
