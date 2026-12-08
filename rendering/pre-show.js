@@ -271,6 +271,7 @@ export function createPreShow({
     });
 
     const uploadTarget = ensureScratchTarget();
+    const prevMatrixAuto = scene.matrixWorldAutoUpdate;
     try {
       for (let i = 0; i < sceneLights.length; i++) sceneLights[i].layers.mask |= warmMask;
       camera.layers.mask = warmMask;
@@ -279,9 +280,11 @@ export function createPreShow({
       mesh.frustumCulled = false;
       mesh.castShadow = false;
       mesh.updateWorldMatrix(true, false);
+      scene.matrixWorldAutoUpdate = false;
       geometry.setDrawRange(0, drawCount);
       drawIntoPixel(uploadTarget, () => renderer.render(scene, camera));
     } finally {
+      scene.matrixWorldAutoUpdate = prevMatrixAuto;
       geometry.setDrawRange(prevStart, prevCount);
       mesh.visible = prevVisible;
       mesh.frustumCulled = prevCulled;
@@ -435,20 +438,22 @@ export function createPreShow({
       if (!item.geometry.boundingSphere && item.geometry.attributes.position?.array) {
         item.geometry.computeBoundingSphere();
       }
-      if (item.attached && item.mesh) {
-        let drawCount = 0;
-        if (warmPipelines) {
-          ensureScratchTarget();
-          const key = `${scratchFormatKey}|${materialKey(item.material)}|${vertexLayoutKey(item.geometry, item.mesh)}`;
-          if (!warmedPipelines.has(key)) {
-            warmedPipelines.add(key);
-            const vertexCount = item.geometry.index ? item.geometry.index.count : item.geometry.attributes.position.count;
-            drawCount = Math.min(3, vertexCount);
-          }
+      let drawCount = 0;
+      if (warmPipelines && item.attached && item.mesh) {
+        ensureScratchTarget();
+        const key = `${scratchFormatKey}|${materialKey(item.material)}|${vertexLayoutKey(item.geometry, item.mesh)}`;
+        if (!warmedPipelines.has(key)) {
+          warmedPipelines.add(key);
+          const vertexCount = item.geometry.index ? item.geometry.index.count : item.geometry.attributes.position.count;
+          drawCount = Math.min(3, vertexCount);
         }
+      }
+      if (drawCount > 0) {
         uploadAttachedMesh(item.mesh, drawCount);
       } else {
-        uploadStandaloneGeometry(item.geometry, item.material);
+        // Pure VBO uploads run in the single-object scratch scene to avoid traversing the live scene graph;
+        // Three's geometries.update still uploads every attribute on the geometry and runs onUpload callbacks.
+        uploadStandaloneGeometry(item.geometry, item.attached ? null : item.material);
       }
       uploadedGeometries.add(item.geometry);
       uploadedGeoCount++;

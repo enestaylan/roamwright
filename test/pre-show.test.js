@@ -163,12 +163,17 @@ test('prepare paces textures and hidden-subtree meshes across frames, warms once
   assert.equal(preShow.isUploaded(standaloneGeo), true);
   assert.ok(frames >= 3, `expected multi-frame pacing, got ${frames} yields`);
 
-  // First mesh warms the native pipeline with 3 vertices; subsequent meshes with same material+layout use 0 vertices.
+  // First mesh warms the native pipeline in the main scene (3 vertices, scene matrix auto-update off);
+  // subsequent meshes with same material+layout upload via the 1-object scratch scene (0 vertices, no live lights).
   assert.equal(renderer.renders.length, 4);
   assert.equal(renderer.renders[0].drawn[0].drawCount, 3);
+  assert.equal(renderer.renders[0].lights.length, 1);
   assert.equal(renderer.renders[1].drawn[0].drawCount, 0);
+  assert.equal(renderer.renders[1].lights.length, 0);
   assert.equal(renderer.renders[2].drawn[0].drawCount, 0);
+  assert.equal(renderer.renders[2].lights.length, 0);
   assert.equal(renderer.renders[3].drawn[0].drawCount, 0);
+  assert.equal(scene.matrixWorldAutoUpdate, true);
   for (const r of renderer.renders) {
     assert.equal(r.autoClear, false);
     assert.equal(r.shadowAuto, false);
