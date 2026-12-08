@@ -20,9 +20,12 @@ function createTestCrowdHarness() {
     material: () => new THREE.MeshStandardMaterial({ vertexColors: true }),
     holds: kit.holds,
   });
-  return (look, seed, _near, bodies) => {
-    const far = bodies?.[0] || buildBody(look, seed, 1);
-    return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
+  return {
+    buildBody,
+    buildFig: (look, seed, _near, bodies) => {
+      const far = bodies?.[0] || buildBody(look, seed, 1);
+      return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
+    },
   };
 }
 
@@ -86,9 +89,10 @@ test('markCrowdPress classifies radial gatherings, linear ranks, and flat tiers'
 
 test('crowd batches allocate press meshes only when needed and route press members by depth', () => {
   const scene = new THREE.Scene();
+  const { buildBody, buildFig } = createTestCrowdHarness();
   const batches = createCrowdBatches({
     scene,
-    buildFigure: createTestCrowdHarness(),
+    buildFigure: buildFig,
     buildCrowdLook: createCrowdLookBuilder({ buildBody }),
     crowdPose,
     pickLook: () => 0,
