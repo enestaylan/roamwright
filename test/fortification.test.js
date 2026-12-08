@@ -125,6 +125,15 @@ test('city fortification builds round, square, inland, great-wall, court-wall an
     assert.ok(K.doors.length >= plan.gates.length + 2, id);
     assert.ok((marks[id]?.length ?? 0) > 0, id);
     if (extra.wallWalk) assert.ok(decks.length > 10, 'great walls register walkable decks');
+    // a court may have its gate in another side: its lamps and fires stand outside that side
+    const doors = K.doors.length;
+    fort.courtWall(K, 0, 70, 44, 36, 8, C(plan.wall), 3, 2);
+    const gate = K.doors[doors];
+    assert.ok(gate.lamps.every(([, v]) => v > 70 + 18) && gate.fires.every(([, v]) => v > 70 + 18), 'the gate faces +v');
+    assert.ok(
+      gate.lamps.every(([u]) => Math.abs(u) < 6),
+      'in the middle of the side',
+    );
   }
   // a port walled to an outline: a leg marked `open` (its water face) has no wall, and the leg after it starts with a tower
   const walled = open => {
