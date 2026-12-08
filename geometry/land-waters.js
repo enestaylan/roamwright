@@ -294,11 +294,12 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
           ? lerp(bed, bank, sstep(hw * 0.75, hw, near.d))
           : bank + (rim - bank) * sstep(hw, top, near.d) + Math.max(0, near.d - top) * (G.steep ?? GORGE_STEEP),
       carved = Math.min(raised, wall);
+    // its walls are the chasm to its mouth, on the strand at their foot too; past the mouth its cut runs on under the sea
+    if (near.t <= c.mouthT) site.chasm = Math.max(site.chasm, sstep(top + CHASM_EDGE, top, near.d));
     // in the lake or the sea its channel runs on into the floor; near its mouth its walls and rim run on to the shore, the
     // tableland falling to the sea only where the ground itself does (so a chasm meets the sea in cliffs, not a valley)
     if (L <= lakeLevel + 0.5 || (open > 0.5 && h < SEA + GORGE_SHORE[0])) return Math.min(h, carved);
     site.wet = Math.max(site.wet, sstep(top, hw, near.d)); // only its own walls are damp: the rim's land is as dry as any
-    site.chasm = Math.max(site.chasm, sstep(top + CHASM_EDGE, top, near.d));
     if (near.d < hw + 10) {
       site.water = L;
       site.toSea =
