@@ -93,6 +93,7 @@ const layout = [
   { form: 'dome', x: 14, z: 12.5, rot: -2.6, style: 'stone' },
   { form: 'courtyard', x: -3.5, z: 13.5, rot: Math.PI, style: 'town', variant: 1 },
   { form: 'courtyard', x: -21, z: 9, rot: 2.55, style: 'stone', variant: 2 },
+  { form: 'keep', x: 0, z: -38, rot: 0, style: 'stone' }, // the old keep on the rise behind the square, its door toward it
 ];
 const specs = layout.map((item, i) => {
   const courtyard = item.form === 'courtyard';
@@ -116,6 +117,7 @@ const specs = layout.map((item, i) => {
     streetLit: true,
     extra: item.extra,
     ...(item.cap ? { cap: item.cap, r: 3.4, h: 5.4 } : {}),
+    ...(item.form === 'keep' ? { w: 17, d: 15, h: 14, found: 2, col: linear(0x8a8478), rc: linear(0x5f6466) } : {}),
     ...(item.variant === 1 ? { court: [4.8, 3.8], wind: [-3.2, 3.2, 0], windH: 3 } : {}),
     ...(item.variant === 2 ? { up: [-2.4, -2, 4, 3.4, 2.5], dome: [2.8, 1.9, 1.5, 0.2], rc: linear(0x3f7a8a), shop: true } : {}),
   };
@@ -155,7 +157,8 @@ scatterTrees({
     const dist = 42 + random() * 82;
     const tx = Math.cos(angle) * dist;
     const tz = Math.sin(angle) * dist;
-    return tz > 18 && Math.abs(tx) < 36 ? null : [tx, tz];
+    const onKeep = Math.abs(tx) < 16 && tz > -52 && tz < -24;
+    return (tz > 18 && Math.abs(tx) < 36) || onKeep ? null : [tx, tz];
   },
 });
 
@@ -177,6 +180,7 @@ const views = {
   courtyards: { eye: [-26, 13, 30], target: [-10, 3.5, 11] },
   towers: { eye: [36, 13, 24], target: [18, 4.5, -1] },
   round: { eye: [20, 11, 40], target: [29, 3, 5] },
+  keep: { eye: [15, 13, -17], target: [0, 7, -38] },
 };
 
 createOrbitCamera({
