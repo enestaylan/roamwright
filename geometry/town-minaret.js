@@ -1,8 +1,9 @@
 /**
- * Slender towers for a town's skyline: a minaret (a square foot, a round shaft ringed by balconies, an onion or needle cap) and
- * a needle spire on a drum. Each is a list of parts in the tower's own frame, its foot's middle at the origin, so a world sends
- * the same list to its near builder (each part a unit shape of `createUnitShapes`) and the parts marked `far` to its town's far
- * set (`TOWN_PARTS`), placed with {@link partsAt}. Worker-safe: no Three.js.
+ * Slender towers for a town's skyline: a minaret (a square foot, a round shaft ringed by balconies, an onion or needle cap), a
+ * needle spire on a drum, and a square tower under such a spire. Each is a list of parts in the tower's own frame, its foot's
+ * middle at the origin, so a world sends the same list to its near builder (each part a unit shape of `createUnitShapes`, or
+ * the house kit's `minaret` build) and the parts marked `far` to its town's far set (`TOWN_PARTS`), placed with
+ * {@link partsAt}. Worker-safe: no Three.js.
  * @module
  */
 
@@ -142,6 +143,41 @@ export function minaretParts(o = {}) {
       : onionCap(shaft, height - capY, stone, capColor);
   for (const part of top) parts.push({ ...part, y: part.y + capY });
   return parts;
+}
+
+/**
+ * A spire tower's defaults: its square shaft's width and height in metres, how far its cornice reaches out as a share of the
+ * shaft's width, and its needle's height in metres.
+ */
+export const SPIRE_TOWER = Object.freeze({ width: 3.4, shaft: 14, cornice: 0.12, needle: 9 });
+
+/**
+ * A spire tower: a plain square shaft, a cornice round its head, and a needle spire on a drum over it (see {@link spireCap}),
+ * `shaft + needle` metres in all.
+ * @param {object} [o] - The tower, over {@link SPIRE_TOWER}.
+ * @param {number} [o.width] - The shaft's width, metres.
+ * @param {number} [o.shaft] - The shaft's height, metres.
+ * @param {number} [o.cornice] - How far the cornice reaches out, a share of the shaft's width.
+ * @param {number} [o.needle] - The needle spire's height over the shaft, metres.
+ * @param {number} [o.stone] - Shaft, cornice and drum colour (sRGB hex).
+ * @param {number} [o.capColor] - Needle colour (sRGB hex).
+ * @returns {TowerPart[]} The parts, the shaft's foot at the origin; the shaft and the spire's drum and cone are `far`.
+ */
+export function spireTower(o = {}) {
+  const { width, shaft, cornice, needle, stone = MINARET.stone, capColor = MINARET.capColor } = { ...SPIRE_TOWER, ...o };
+  const lip = width * (1 + cornice);
+  const parts = [upright('box', 0, width, shaft, stone, true), upright('box', shaft - 0.5, lip, 0.5, stone, false)];
+  for (const part of spireCap({ radius: width * 0.38, height: needle, stone, capColor })) parts.push({ ...part, y: part.y + shaft });
+  return parts;
+}
+
+/**
+ * A slender tower's parts by its form: a minaret ({@link minaretParts}) or a spire tower ({@link spireTower}).
+ * @param {{ form?: 'minaret'|'spire' }} [o] - The tower: its `form` (`minaret` by default) and that form's own options.
+ * @returns {TowerPart[]} The parts, the foot's middle at the origin.
+ */
+export function towerParts({ form = 'minaret', ...o } = {}) {
+  return form === 'spire' ? spireTower(o) : minaretParts(o);
 }
 
 /**

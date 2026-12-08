@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MINARET, minaretParts, partsAt, spireCap } from '../geometry/town-minaret.js';
+import { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from '../geometry/town-minaret.js';
 
 const top = parts => Math.max(...parts.map(p => p.y + (p.kind === 'dome' ? p.sy / 2 : p.sy)));
 const finite = parts => parts.every(p => ['x', 'y', 'z', 'sx', 'sy', 'sz', 'ry'].every(k => Number.isFinite(p[k])));
@@ -48,4 +48,15 @@ test('parts placed in the world are moved and turned about the foot, their sizes
   assert.equal(p.y, 7);
   assert.equal(p.ry, 0.1 + Math.PI / 2);
   assert.equal(parts[0].x, 1, 'the frame list is left as it was');
+});
+
+test('a spire tower is a square shaft under a needle, its tip at the shaft and needle together, and towerParts picks by form', () => {
+  const parts = spireTower({ shaft: 12, needle: 7 });
+  assert.ok(finite(parts));
+  assert.ok(Math.abs(top(parts) - 19) < 1e-9);
+  assert.equal(parts[0].kind, 'box');
+  assert.equal(parts[0].sx, SPIRE_TOWER.width);
+  assert.ok(Math.abs(top(parts.filter(p => p.far)) - 19) < 0.1 * 19, 'the far outline keeps the needle');
+  assert.deepEqual(towerParts({ form: 'spire', shaft: 12, needle: 7 }), parts);
+  assert.deepEqual(towerParts({ height: 22 }), minaretParts({ height: 22 }));
 });
