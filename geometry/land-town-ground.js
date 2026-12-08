@@ -6,11 +6,14 @@
  * has deep water dug off its quay, a level apron behind it, streets climbing inland (steadily, or in terraces where its
  * plan gives tiers), a hill if its plan has one and a terrace under its keep. An inland town stands on the land as it lies. Outside the walls are the paved aprons before
  * the gates, the tracks worn out from them and the grounds beaten bare beside them, which the land's colours read from the
- * site record the ground writes into. Plain arithmetic over seeded noise, the same on a page and in a worker.
+ * site record the ground writes into. A port may have a cleft harbour cut through its ground in place of a quay (`cleft`,
+ * cleft-plan.js), and a port walled to an outline may lay its ground only inside it (`outlineGround`), so the country beside
+ * it keeps its own shape. Plain arithmetic over seeded noise, the same on a page and in a worker.
  * @module
  */
 
 import { clamp, lerp, sstep } from '../math/scalar.js';
+import { createCleft } from './cleft-plan.js';
 import { insideOutline, outsideOutline } from './town-plan.js';
 
 const TIER_STEP = 12; // metres a terrace's riser takes, where the plan does not say
@@ -64,6 +67,16 @@ function tiersAt(tiers, v) {
  * @property {{ u: number, v: number, h: number, r: number }} [hill] - A hill inside the walls.
  * @property {{ u: number, v: number, w: number, d: number, terrace?: number }} [keep] - The keep's rectangle, and the height of the terrace under it.
  * @property {{ u: number, v: number, w: number, d: number }} [parade] - A parade ground, white with dust (`site.chalk`).
+ * @property {import('./cleft-plan.js').CleftSpec} [cleft] - A cleft harbour cut through a port's ground: the water let in
+ *   along its line to its `depth`, its sides sheer at the rim (the ground dug a little past the rim, where the works built over
+ *   it stand; {@link TOWN_GROUND_SHAPE}).
+ * @property {boolean | { near?: number, far?: number }} [outlineGround] - A port walled to an outline lays its ground and its
+ *   mask only about the outline: whole within `near` metres of it (40) and gone at `far` (150), its harbour dug only off the
+ *   outline's open legs, and the aprons, tracks and grounds of its gates laid where its gates stand (a gate's `at` and `out`,
+ *   as gateFrame reads them). Without it a port levels its frame's whole rectangle.
+ * @property {{ pts: [number, number][], half: number, depth: number }[]} [ditches] - A port's dry ditches before its walls: each
+ *   dug `depth` metres down along its [u, v] points, its floor level across the inner half of its `half` width and its sides
+ *   rising steeply to the rim (a bridge over it is the town's to build).
  */
 
 /**
@@ -147,8 +160,9 @@ export function townMask(frames, x, z, reach = TOWN_MASK_REACH) {
       v = f.v(x, z),
       front = p.inland ? -near : TOWN_MASK_FRONT.port,
       fade = p.inland ? far - near : 200;
-    if (p.outline && p.inland) {
-      // a port walled to an outline keeps its rectangle's mask, which reaches out over its harbour
+    if (p.outline && (p.inland || p.outlineGround)) {
+      // a port walled to an outline keeps its rectangle's mask, which reaches out over its harbour, unless it lays its ground
+      // only about its outline
       m = Math.max(m, sstep(far, near, outsideOutline(p, f.u(x, z), v)));
       continue;
     }
@@ -172,6 +186,14 @@ export const TOWN_GROUND_SHAPE = {
   harbourDepth: 6.05,
   /** A low shore's bed falls this many metres for each metre out from the water's edge. */
   shoreShelf: 0.06,
+  /** A cleft harbour is dug to its bed this far beyond its rim, under the works along its edge, */
+  cleftDig: 4,
+  /** and climbs back to the town's ground over this much more. */
+  cleftRise: 6,
+  /** An outline port's ground is whole within this far of its outline, */
+  outlineNear: 40,
+  /** and gone this far from it. */
+  outlineFar: 150,
   /** A ground's wear fades into the land round it over this much. */
   yardEdge: 5,
 };
@@ -203,6 +225,10 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     harbourDepth: HARBOUR_DEPTH,
     shoreShelf: SHORE_SHELF,
     yardEdge: YARD_EDGE,
+    cleftDig: CLEFT_DIG,
+    cleftRise: CLEFT_RISE,
+    outlineNear: OUTLINE_NEAR,
+    outlineFar: OUTLINE_FAR,
   } = { ...TOWN_GROUND_SHAPE, ...shape };
   // How far (u, v) lies outside a rectangle { u, v, w, d } of a city's frame, in metres; negative inside it.
   const outsideRect = (r, u, v) => Math.max(Math.abs(u - r.u) - r.w / 2, Math.abs(v - r.v) - r.d / 2);
@@ -213,7 +239,11 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     left: (p, gate) => [-p.half, gate.v, -1, 0],
     right: (p, gate) => [p.half, gate.v, 1, 0],
   };
-  const gateAt = (p, gate) => GATE_AT[gate.side](p, gate);
+  // (an outline port that lays its ground about its outline, `outlineGround`, stands its gates where they say they are, `at`)
+  const gateAt = (p, gate) =>
+    p.outlineGround && gate.at
+      ? [gate.at[0], gate.at[1], ...(gate.out ?? GATE_AT[gate.side](p, gate).slice(2))]
+      : GATE_AT[gate.side](p, gate);
   // How far (u, v) of a town's frame lies on the paved apron before one of its gates: setts from the threshold out for a few
   // paces, as wide as the way through the gate and spreading a little, fading into the trodden earth beyond.
   function gateApron(p, gate, u, v) {
@@ -277,6 +307,33 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
       site.yard = Math.max(site.yard, gateYards(townYards(f), u, v));
     }
   }
+  // A port's cleft, worked out once, and where the place being shaped lies about it.
+  const cleftOf = new Map(),
+    reach = { along: 0, across: 0, half: 0, rim: 0, outside: 0 };
+  function cleftFor(p) {
+    if (!cleftOf.has(p)) cleftOf.set(p, createCleft(p.cleft));
+    return cleftOf.get(p);
+  }
+  // How far (u, v) lies cut away by a port's cleft, 0 to 1, with `reach` left measured.
+  function cutBy(cleft, u, v) {
+    cleft.measure(u, v, reach);
+    return sstep(CLEFT_DIG + CLEFT_RISE, CLEFT_DIG, reach.outside);
+  }
+  // An outline port's reach along its front: the open legs' span along u, where its harbour is dug.
+  const fronts = new Map();
+  function frontOf(p) {
+    if (!fronts.has(p)) {
+      let u0 = Infinity,
+        u1 = -Infinity;
+      for (const leg of p.outline)
+        if (leg.open) {
+          u0 = Math.min(u0, leg.a[0], leg.b[0]);
+          u1 = Math.max(u1, leg.a[0], leg.b[0]);
+        }
+      fronts.set(p, u0 <= u1 ? [u0, u1] : [-p.quayHalf, p.quayHalf]);
+    }
+    return fronts.get(p);
+  }
   // How far along u a port's low shore runs (1) rather than the landing it keeps (0).
   const lowShore = (shore, u) => (shore.keep ? 1 - sstep(4, -4, Math.max(shore.keep[0] - u, u - shore.keep[1])) : 1);
   // A city's ground: deep water off the quay, a level apron behind it, then the streets climbing inland, its hill if it has
@@ -287,21 +344,30 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     const p = f.plan,
       u = f.u(x, z),
       v = f.v(x, z),
-      au = Math.abs(u);
-    if (au > p.half + 160 || v > p.depth + 160 || v < (p.inland ? -160 : -260)) return h;
+      au = Math.abs(u),
+      byOutline = !p.inland && p.outline && p.outlineGround,
+      beyond = byOutline ? Math.max(160, (p.outlineGround.far ?? OUTLINE_FAR) + 10) : 160;
+    if (au > p.half + beyond || v > p.depth + beyond || v < (p.inland ? -160 : -260)) return h;
     if (p.inland) {
       aboutTown(f, u, v, au < p.half && v > 0 && v < p.depth && insideOutline(p, u, v));
       return h;
     }
     const w = p.waterline ? v - edgeAt(p.waterline, u) : v, // metres inland of the water's edge
-      low = p.shore ? lowShore(p.shore, u) : 0;
+      low = p.shore ? lowShore(p.shore, u) : 0,
+      cleft = p.cleft ? cleftFor(p) : null,
+      cut = cleft ? cutBy(cleft, u, v) : 0,
+      cutBed = cleft ? f.water - cleft.depth : 0;
+    if (cut > 0 && p.lake) site.water = f.water; // a lake port's cleft is of the lake's water
     if (w < 0) {
-      const dug = sstep(-260, -170, v) * sstep(-1, -5, w) * sstep(p.quayHalf + 70, p.quayHalf + 12, au),
+      // along the front: off the quay, or off an outline port's open legs
+      const front = byOutline ? sstep(70, 12, Math.max(frontOf(p)[0] - u, u - frontOf(p)[1])) : sstep(p.quayHalf + 70, p.quayHalf + 12, au),
+        dug = sstep(-260, -170, v) * sstep(-1, -5, w) * front,
         bed = low
           ? lerp(f.water - HARBOUR_DEPTH, Math.max(f.water - HARBOUR_DEPTH, f.water - 0.5 + w * SHORE_SHELF), low)
           : f.water - HARBOUR_DEPTH;
       if (p.lake && dug > 0) site.water = f.water; // a lake's harbour is of the lake's water, wherever it is dug
-      return Math.min(h, lerp(h, bed, dug)); // dug, never filled: where the sea is deeper off the quay a basin raised the bed into a pale rectangle
+      const harbour = Math.min(h, lerp(h, bed, dug)); // dug, never filled: where the sea is deeper off the quay a basin raised the bed into a pale rectangle
+      return cut > 0 ? Math.min(harbour, lerp(harbour, cutBed, cut)) : harbour;
     }
     let g =
       lerp(p.quay - 1, p.quay + 0.15, clamp((w - (p.quayApron === undefined ? 44 : p.quayApron - 10)) / 12, 0, 1)) +
@@ -314,8 +380,31 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     }
     if (p.keep.terrace) g += p.keep.terrace * sstep(9, -1, outsideRect(p.keep, u, v));
     if (p.parade) site.chalk = Math.max(site.chalk, sstep(5, -5, outsideRect(p.parade, u, v)));
+    if (cut > 0) g = lerp(g, cutBed, cut); // the cleft's sheer sides, dug a little past its rim
     aboutTown(f, u, v, au < p.half && v < p.depth && insideOutline(p, u, v) && !(low && w < p.shore.slope));
-    return lerp(h, g, sstep(p.half + 150, p.half + 40, au) * sstep(p.depth + 150, p.depth + 40, v));
+    if (byOutline) {
+      const { near = OUTLINE_NEAR, far = OUTLINE_FAR } = p.outlineGround === true ? {} : p.outlineGround,
+        laid = lerp(h, g, sstep(far, near, outsideOutline(p, u, v)));
+      return p.ditches ? laid - ditchAt(p.ditches, u, v) : laid;
+    }
+    const laid = lerp(h, g, sstep(p.half + 150, p.half + 40, au) * sstep(p.depth + 150, p.depth + 40, v));
+    return p.ditches ? laid - ditchAt(p.ditches, u, v) : laid;
+  }
+
+  // How deep (u, v) lies dug by a port's ditches: their depth along their floors, rising up their sides to nothing at the rim.
+  function ditchAt(ditches, u, v) {
+    let dug = 0;
+    for (const { pts, half, depth } of ditches)
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const [au, av] = pts[i],
+          [bu, bv] = pts[i + 1],
+          du = bu - au,
+          dv = bv - av,
+          t = clamp(((u - au) * du + (v - av) * dv) / (du * du + dv * dv || 1), 0, 1),
+          off = Math.hypot(u - au - du * t, v - av - dv * t);
+        if (off < half) dug = Math.max(dug, depth * sstep(half, half * 0.55, off));
+      }
+    return dug;
   }
 
   return { groundAt };

@@ -1,9 +1,12 @@
 /**
  * Walled-town street and district grid planner: allocates a 1-metre occupancy grid over a town frame (`u` from `-half`
  * to `+half`, `v` from `0` to `depth`), stamps reserved grounds, wall margins, squares and arterial streets, and lays
- * wandering district lanes and cross-alleys that never run parallel inside a main street's frontage. Worker-safe.
+ * wandering district lanes and cross-alleys that never run parallel inside a main street's frontage; a port's cleft
+ * harbour (cleft-plan.js) is kept clear along its rims. Worker-safe.
  * @module
  */
+
+import { createCleft } from './cleft-plan.js';
 
 /** Cell occupancy code: unbuilt free ground. */
 export const FREE = 0;
@@ -348,6 +351,24 @@ function lanePieces(streets, pts, w) {
 }
 
 /**
+ * Keeps a cleft harbour's cut and the room along its rims (`keep` beyond them) free of houses and lanes.
+ * @param {object} plan - Town plan from `townPlan`.
+ * @param {import('./cleft-plan.js').Cleft} cleft - The cleft (cleft-plan.js).
+ * @returns {void}
+ */
+export function keepCleft(plan, cleft) {
+  const { line, lengths } = cleft;
+  for (let i = 0; i + 1 < line.length / 2; i++) {
+    const [u0, v0, u1, v1] = line.subarray(2 * i, 2 * i + 4),
+      len = Math.hypot(u1 - u0, v1 - v0);
+    if (len < 0.01) continue;
+    const reach = cleft.halfAt((lengths[i] + lengths[i + 1]) / 2) + cleft.ledge + cleft.keep;
+    // each leg runs on past its ends by its reach, so the cut's bends and its apex are kept whole
+    stampRect(plan, (u0 + u1) / 2, (v0 + v1) / 2, len / 2 + reach, reach, (u1 - u0) / len, (v1 - v0) / len, KEPT);
+  }
+}
+
+/**
  * Lays out a walled town's occupancy grid: reserved areas, perimeter wall margins, paved squares, arterial streets, and
  * wandering district lanes clipped clear of street frontages.
  * @param {object} p - City plan descriptor (`{ half, depth, inland?, town: { margin, kept, squares, streets, districts } }`).
@@ -362,6 +383,7 @@ export function layTown(p, rng, open = []) {
   plan.kept = [...t.kept, ...open];
   for (const k of plan.kept) stampArea(plan, k, KEPT);
   for (const camp of t.camps ?? []) stampDisc(plan, camp.u, camp.v, camp.r, KEPT);
+  if (p.cleft) keepCleft(plan, createCleft(p.cleft));
   stampRect(plan, -p.half + m / 2, p.depth / 2, m / 2, p.depth / 2, 1, 0, KEPT);
   stampRect(plan, p.half - m / 2, p.depth / 2, m / 2, p.depth / 2, 1, 0, KEPT);
   stampRect(plan, 0, p.depth - m / 2, p.half, m / 2, 1, 0, KEPT);
