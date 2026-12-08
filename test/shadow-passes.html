@@ -94,7 +94,9 @@
         const expected = pixels(referenceTarget);
         for (const mesh of receivers) mesh.material = surface;
         const actual = pixels(referenceTarget);
-        check(actual.every((v,i) => v === expected[i]), light.type+' changed receiver colour at power '+power);
+        // The patched and the native program are two programs: a GPU whose compiler rounds them apart (the M5 Pro's left one
+        // value of 36864 one step off at a point light's peak) is not a changed colour, so one step is allowed.
+        check(actual.every((v,i) => Math.abs(v - expected[i]) <= 1), light.type+' changed receiver colour at power '+power);
         const image = referenceTarget === hdr ? actual : pixels(hdr);
         if (!unlit) {
           unlit = image;
