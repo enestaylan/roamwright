@@ -446,24 +446,15 @@ export function createCityFortification(options = {}) {
         const reach = COURT_GATE + COURT_FIRE_SIDE;
         const pier = COURT_GATE + PIER / 2;
         const y = K.Y(gu, gv) + COURT_LAMP;
-        if (side === 0) {
-          const face = gv - COURT_T / 2 - 0.55;
-          K.doors.push({
-            lamps: [-1, 1].map(sd => [gu + sd * pier, face, y, 0, 0]),
-            fires: [-1, 1].map(sd => [gu + sd * reach, gv - COURT_FIRE_OUT]),
-          });
-        } else {
-          // a gate in another side: along it (du, dv), and out of the court (ou, ov)
-          const du = (u1 - u0) / len,
-            dv = (v1 - v0) / len,
-            ou = dv,
-            ov = -du,
-            face = COURT_T / 2 + 0.55;
-          K.doors.push({
-            lamps: [-1, 1].map(sd => [gu + du * sd * pier + ou * face, gv + dv * sd * pier + ov * face, y, 0, 0]),
-            fires: [-1, 1].map(sd => [gu + du * sd * reach + ou * COURT_FIRE_OUT, gv + dv * sd * reach + ov * COURT_FIRE_OUT]),
-          });
-        }
+        // along the gated side (du, dv) and out of the court (ou, ov): the lamps on the gate's face, the fires before it
+        const du = (u1 - u0) / len,
+          dv = (v1 - v0) / len,
+          [ou, ov] = [dv, -du],
+          out = (sd, w, o, t = 0) => [gu + du * sd * w + ou * t + ou * o, gv + dv * sd * w + ov * t + ov * o];
+        K.doors.push({
+          lamps: [-1, 1].map(sd => [...out(sd, pier, 0.55, COURT_T / 2), y, 0, 0]),
+          fires: [-1, 1].map(sd => out(sd, reach, COURT_FIRE_OUT)),
+        });
         for (const sd of [-1, 1]) wallSolid(K, ...along(len / 2 + sd * (COURT_GATE + PIER / 2)), PIER / 2, COURT_T / 2 + 0.55, ang);
       }
       tower(K, ...a, col, h + 3, 5.5, deep);
