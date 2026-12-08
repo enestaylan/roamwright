@@ -51,7 +51,11 @@ check: deps
 
 check-all: lint test package-test
 	@npm pack --dry-run >/dev/null
-	@! git grep -I -n -E '/(Users|home)/[A-Za-z]' -- . ':!package-lock.json' || { echo "check: the lines above write down a home folder: make them relative"; exit 1; }
+	@# a copy with no git (tools/remote-make.sh's) is searched whole, bar what .gitignore keeps out
+	@if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then ! git grep -I -n -E '/(Users|home)/[A-Za-z]' -- . ':!package-lock.json'; \
+	else ! grep -rIn -E '/(Users|home)/[A-Za-z]' --exclude=package-lock.json --exclude=AGENTS.md --exclude='*.tgz' \
+	  --exclude-dir=node_modules --exclude-dir=build --exclude-dir=.venv --exclude-dir=.ruff_cache --exclude-dir=.prettier-cache --exclude-dir=.remote-make .; fi || \
+	  { echo "check: the lines above write down a home folder: make them relative"; exit 1; }
 	@echo "check: lint, tests, and package dry-run OK"
 
 release: deps

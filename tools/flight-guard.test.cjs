@@ -87,6 +87,20 @@ test('compareFlights and summarizeProfile evaluate multi-route legs generically'
   cand.citadel.legs[0].fps = 52;
   assert.equal(compareFlights(ref, cand, { routes: ['harbour', 'citadel'] }).length, 2);
 
+  // Under the floor on both builds where the floor was set for another machine: a warning naming both, not a failure; the
+  // candidate alone under it, or a regression against the reference, still fails.
+  const both = makeRun(),
+    lane = makeRun(),
+    warnings = [];
+  both.citadel.legs[0].fps = 50;
+  lane.citadel.legs[0].fps = 51;
+  assert.deepEqual(compareFlights(both, lane, { routes: ['citadel'], sharedFloor: 'the M5', warnings }), []);
+  assert.deepEqual(warnings, [`citadel ${legs[0].direction}: both builds under 55 on the M5: lane 51 / main 50`]);
+  assert.match(compareFlights(both, lane, { routes: ['citadel'] }).join(' '), /below 55 presented FPS/);
+  assert.match(compareFlights(ref, lane, { routes: ['citadel'], sharedFloor: 'the M5' }).join(' '), /below 55 presented FPS/);
+  lane.citadel.legs[0].fps = 44;
+  assert.match(compareFlights(both, lane, { routes: ['citadel'], sharedFloor: 'the M5' }).join(' '), /fell by more than 10%/);
+
   const summary = summarizeProfile(
     {
       frames: [

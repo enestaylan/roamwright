@@ -64,6 +64,19 @@ export function changedSince(root, since) {
 }
 
 /**
+ * The changed files a run is given: `BROWSER_TEST_CHANGED` (a space-separated list read where git is, for a copy of the
+ * checkout that has no git, as `tools/remote-make.sh` makes), else the files changed since `BROWSER_TEST_SINCE`, else null.
+ *
+ * @param {string} root Repository root.
+ * @param {Record<string, string | undefined>} env The environment the run was given.
+ * @returns {string[] | null} Repository-relative paths, or null to run every page.
+ */
+export function changedFiles(root, env) {
+  if (env.BROWSER_TEST_CHANGED !== undefined) return env.BROWSER_TEST_CHANGED.split(/\s+/).filter(Boolean);
+  return env.BROWSER_TEST_SINCE ? changedSince(root, env.BROWSER_TEST_SINCE) : null;
+}
+
+/**
  * The pages to run for a change.
  *
  * @param {string} root Repository root.

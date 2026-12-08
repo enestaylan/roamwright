@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -85,7 +85,8 @@ test('dev-engine.py resolves local paths and computes stable fingerprints', t =>
   const run = spawnSync('python3', ['-c', check, join(SCRIPTS_DIR, 'dev-engine.py'), scratch, engineRoot], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   const parsed = JSON.parse(run.stdout);
-  assert.equal(parsed.fp_len, 64);
+  // the fingerprint is read from git: a copy of the engine without its .git (tools/remote-make.sh's) has none
+  assert.equal(parsed.fp_len, existsSync(join(engineRoot, '.git')) ? 64 : 0);
 });
 
 test('partitionOptionalEngine keeps land imports ahead of lazy feature groups', () => {
