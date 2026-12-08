@@ -23,8 +23,20 @@ const HIP_OVERHANG = 1.1; // and a far hipped roof
 const CHIMNEY_WIDTH = 0.8; // metres across a far chimney stack
 const TOWER_SHARE = 0.8; // a square tower's body is this share of its footprint (the house kit's tower form)
 const TOWER_LIFT = 3; // and stands this many metres above its spec's height
+const TOWER_CORBELS = 1.15; // metres below a square tower's top where its corbel course hangs (house-kit-forms.js: kitTower)
 const ROUND_SHARE = 0.45; // a round house's radius is this share of its lot's shorter side
 const ROUND_MIN = 6; // metres: a lot narrower than this is never given a round house
+
+/**
+ * Shared nominal house and tower dimensions in metres used by {@link createTownHouses} and the house kit's tower form.
+ */
+export const TOWN_HOUSE_METRICS = Object.freeze({
+  storey: STOREY,
+  parapet: PARAPET,
+  towerShare: TOWER_SHARE,
+  towerLift: TOWER_LIFT,
+  towerCorbels: TOWER_CORBELS,
+});
 
 const DEFAULT_COMMON = {
   brick: [0xa8875f, 0x9c7b55, 0xb39169],

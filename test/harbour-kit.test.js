@@ -220,4 +220,5 @@ test('createHarbourKit builds quayside masonry, quay deck, timber piers and work
   });
   assert.ok(moored.length > 6);
   assert.ok(moored.every(m => (m.fishing ? m.len >= 5 && m.len < 7 : m.len >= 6 && m.len < 9)));
+  assert.equal(HARBOUR_WATERFRONT.pileStep, 4.5);
 });

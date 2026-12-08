@@ -44,6 +44,7 @@ export const HARBOUR_WATERFRONT = Object.freeze({
   bollardFrom: 10,
   craneEdge: 1.3,
   pierWidth: 4.2,
+  pileStep: 4.5,
   timberColor: 0x5a4632,
   plankColor: 0x6e5a44,
   ringColor: [0.05, 0.045, 0.04],
@@ -220,7 +221,7 @@ export function createHarbourKit(options = {}) {
     const [c, s] = [Math.cos(turn), Math.sin(turn)];
     // a point `dx` across and `dz` out from the root, in the frame's local builder space
     const to = lie ? (dx, dz) => [x + dx * c + dz * s, root - dx * s + dz * c] : (dx, dz) => [x + dx, dz];
-    for (let z = 3; z <= len; z += 4.5)
+    for (let z = 3; z <= len; z += HARBOUR_WATERFRONT.pileStep)
       for (const sd of [-1, 1]) {
         const [px, pz] = to(sd * (pierWidth / 2 - 0.25), z);
         wd.add(shapes.cyl6, dim(tim, 0.7), transform(px, -5, pz, 0.42, top + 5.4 + (rng() < 0.2 ? 0.7 : 0), 0.42));

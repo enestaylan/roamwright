@@ -100,6 +100,10 @@ import {
   createStormWall,
   createStreetLampNight,
   createTownGarden,
+  BURNED_RUIN_HEIGHT,
+  BURNED_WALL_SHADE,
+  CITY_WALL,
+  TOWN_HOUSE_METRICS,
   burnHouse,
   kitScorched,
   GARDEN_PLANT_LOBES,
@@ -326,6 +330,11 @@ assert.equal(typeof createCrawlerPackMotion, 'function');
 assert.equal(typeof createCrawlerPack, 'function');
 assert.equal(typeof createGiantSpiderPack, 'function');
 assert.equal(CRANE_EDGE, HARBOUR_WATERFRONT.craneEdge);
+assert.equal(HARBOUR_WATERFRONT.pileStep, 4.5);
+assert.equal(CITY_WALL.height, 8.4);
+assert.equal(TOWN_HOUSE_METRICS.storey, 3.05);
+assert.equal(BURNED_WALL_SHADE, 0.4);
+assert.equal(BURNED_RUIN_HEIGHT, 0.75);
 assert.equal(typeof craneX, 'function');
 assert.equal(typeof quayDeck, 'function');
 assert.ok(stormWallArrays({ layers: 2, along: 4, up: 2 }).position.length > 0);
