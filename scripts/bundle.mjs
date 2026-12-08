@@ -226,6 +226,11 @@ export async function bundleApp({
   const result = await timed('esbuild final page + workers', () =>
     esbuild.build({
       ...options,
+      // Leave identifier mangling to Rollup + Terser in linkApp: esbuild's 1-letter locals and chunk exports
+      // can collide in default-parameter expressions, which Terser mis-scopes into the function body.
+      minify: false,
+      minifySyntax: Boolean(options.minify),
+      minifyWhitespace: Boolean(options.minify),
       treeShaking: true,
       legalComments: 'none',
       write: false,

@@ -22,7 +22,10 @@ import {
   createTownHouses,
   createTownWorks,
   mulberry32,
+  rectFooting,
   SHIP_PRESETS,
+  stoneStairFlight,
+  TOWN_HOUSE_METRICS,
 } from 'roamwright';
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
 import { createPlantTints } from 'roamwright/geometry/plant-tints.js';
@@ -278,6 +281,57 @@ buildYards({ worldGroup, groundAt, shapes, seed }); // the yards on the beach ea
 // The sanded quarter east along the shore (town-fittings-sand.js).
 buildSandQuarter({ K, groundAt, seed, shapes, houseKit, noise, renderer, worldGroup });
 
+// Terraced hillside platform seated with rectFooting and approached by a cheek-walled outdoor stone stair flight.
+const STAIR_TERRACE = { u: 54, v: 156, w: 20, d: 15 };
+{
+  const { u, v, w, d } = STAIR_TERRACE;
+  const { foot, top } = rectFooting(K.Y, u, v, w, d, { sink: 0.6, lift: 1.4 });
+  const dressed = C(0xb8ab93, 0.03, buildRng);
+  const coping = C(0xc9bda5, 0.03, buildRng);
+  K.stone.box(u, foot, -v, w, top - foot, d, dressed);
+  K.stone.box(u, top - 0.28, -v, w + 0.5, 0.28, d + 0.5, coping);
+  for (const s of [-1, 1]) K.stone.box(u + s * (w / 2 - 0.35), top, -v, 0.7, TOWN_HOUSE_METRICS.parapet, d, dressed);
+  K.stone.box(u, top, -(v + d / 2 - 0.35), w, TOWN_HOUSE_METRICS.parapet, 0.7, dressed);
+  // Real house-kit tower pavilion on the terrace, sized from TOWN_HOUSE_METRICS
+  const [tx, tz] = frame.world(u + 4.2, v + 1.5);
+  houseKit.genHouse(K.kit, {
+    x: tx,
+    y: top,
+    z: tz,
+    w: 7.2,
+    d: 7.2,
+    h: 2 * TOWN_HOUSE_METRICS.storey,
+    n: 2,
+    rot: 0,
+    rise: 2.2,
+    form: 'dome',
+    style: 'estate',
+    col: C(0xc4b59a, 0.03, buildRng),
+    rc: C(0x3a6a7a, 0.03, buildRng),
+    brick: C(0xa58962),
+    party: [0, 0, 0],
+    found: 0.4,
+    seed: seed * 97 + 13,
+  });
+  // Stone stair flight climbing up the sunlit southern slope to the terrace front
+  const stairFrontV = v - d / 2;
+  const stairFootV = stairFrontV - 10;
+  const footGround = K.Y(u - 3, stairFootV);
+  stoneStairFlight(K.stone, {
+    from: [u - 3, -stairFootV],
+    to: [u - 3, -stairFrontV],
+    width: 6.4,
+    baseY: footGround,
+    topY: top,
+    footY: footGround - 0.5,
+    maxRiser: 0.28,
+    color: dressed,
+    shade: 0.96,
+    shadeStep: 0.004,
+    cheeks: { width: 0.65, lift: 0.55, color: coping },
+  });
+}
+
 // Upload masonry, timber, rock, house-kit props, water pools, garden plants, palms and ships.
 const stoneMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
 const woodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
@@ -482,6 +536,7 @@ const views = {
   yards: { eye: [YARDS.x + 26, 22, YARDS.z + 66], target: [YARDS.x - 10, 1, YARDS.z - 8] },
   storm: { eye: [-60, 26, -110], target: [80, 48, -380] },
   sand: { eye: [SAND.x + 1, 6.5, SAND.z + 2], target: [SAND.x - 1, 2, SAND.z - 42] },
+  stairs: { eye: [28, 15, -120], target: [54, 7.5, -155] },
 };
 
 createOrbitCamera({

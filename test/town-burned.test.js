@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   BURNED_DEFAULTS,
+  BURNED_RUIN_HEIGHT,
+  BURNED_WALL_SHADE,
   burnHouse,
   createHouseKit,
   createNoise,
@@ -145,4 +147,6 @@ test('soot climbs from the openings of a scorched house, onto its stain alone', 
     Math.min(...ys) > 1 && Math.max(...ys) <= 7 + 1e-6,
     `soot sits between the first opening's head and the eaves (${Math.min(...ys)}, ${Math.max(...ys)})`,
   );
+  assert.equal(BURNED_RUIN_HEIGHT, 0.75);
+  assert.equal(BURNED_WALL_SHADE, 0.4);
 });

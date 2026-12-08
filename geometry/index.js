@@ -200,9 +200,9 @@ export { townLots } from './town-lots.js';
 export { compoundLots, createTownCompounds } from './town-compound.js';
 export { paintTown } from './town-ground.js';
 export { sandDriftShape, sandStreets, streetDrifts } from './street-sand.js';
-export { createTownHouses } from './town-houses.js';
+export { TOWN_HOUSE_METRICS, createTownHouses } from './town-houses.js';
 export { PITCHED_DEFAULTS } from './town-pitched.js';
-export { BURNED_DEFAULTS, burnHouse, kitScorched } from './town-burned.js';
+export { BURNED_DEFAULTS, BURNED_RUIN_HEIGHT, BURNED_WALL_SHADE, burnHouse, kitScorched } from './town-burned.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';
 export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
@@ -218,8 +218,11 @@ export { DATE_PALM, palmParts } from './plant-palm.js';
 export { createWallRuns } from './wall-runs.js';
 export { addBattlement, addMerlonRow, addPortcullis, addRadialMerlons, addRampDeck, addRoundTower, wallGateFrames } from './fort-parts.js';
 export { createGreatWalls, greatGateMouth } from './fort-great-walls.js';
-export { createCityFortification } from './fort-city-walls.js';
+export { CITY_WALL, createCityFortification } from './fort-city-walls.js';
 export { FOOTING, isFaced, wallFace } from './fort-wall-face.js';
+export { STAIN_SKIN_DEFAULTS, stainSkin, stainTowerFaces, stainWallFaces, stainWallNearPoints } from './stone-skin.js';
+export { boundsFooting, boundsGroundSpan, rectFooting, rectGroundSpan } from './footing.js';
+export { STONE_STAIR_DEFAULTS, stoneStairFlight } from './stone-stairs.js';
 export { buildPortalGateway, portalGatewayLights } from './fort-portal.js';
 export {
   addCrenelRun,
