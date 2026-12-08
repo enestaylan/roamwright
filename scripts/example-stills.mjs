@@ -20,6 +20,7 @@ export const STILLS = [
   { file: 'small-world.jpg', path: '/examples/small-world.html?seed=42' },
   { file: 'alpine-viaduct.jpg', path: '/examples/viaduct.html?seed=42' },
   { file: 'seeded-island.jpg', path: '/examples/island.html?seed=42' },
+  { file: 'cleft-harbour.jpg', path: '/examples/cleft-harbour.html?seed=42' },
   { file: 'land.jpg', path: '/examples/land.html?seed=7' },
   { file: 'props-and-plants.jpg', path: '/examples/props-and-plants.html?seed=42&view=scaffold' },
   { file: 'towns.jpg', path: '/examples/towns.html?seed=7' },
