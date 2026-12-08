@@ -16,12 +16,12 @@ import {
   TROOP_SEEN_FROM,
   TROOP_TEAM,
   TROOP_UNSEEN,
-  applyTroopCue,
   musterTroop,
   refreshTroopOpponents,
   standTroop,
   stepTroopMember,
 } from '../motion/troop-director.js';
+import { applyTroopCue } from '../motion/troop-cues.js';
 import { TROOP_VOLLEY_DEFAULTS } from '../motion/troop-volleys.js';
 import { createTroopVolleys } from './troop-volleys.js';
 

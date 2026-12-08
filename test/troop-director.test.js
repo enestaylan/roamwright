@@ -7,7 +7,6 @@ import {
   TROOP_EASE,
   TROOP_SADDLE,
   TROOP_UNSEEN,
-  applyTroopCue,
   defaultTroopRole,
   marchPace,
   musterTroop,
@@ -17,6 +16,7 @@ import {
   stepTroopMember,
   troopSlot,
 } from '../motion/troop-director.js';
+import { applyTroopCue } from '../motion/troop-cues.js';
 import { createVolleyState } from '../motion/troop-volleys.js';
 import { createTroopDirector } from '../rendering/troop-director.js';
 import { createTroopVolleys } from '../rendering/troop-volleys.js';
