@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { buildIceFloes, ICE_FLOE_DEFAULTS, planIceFloes } from '../geometry/ice-floes.js';
+import { mulberry32 } from '../math/random.js';
+
+// A builder that keeps every vertex it is given.
+function keeper() {
+  const v = [];
+  return { v, raw: (x, y, z, nx, ny, nz) => v.push({ x, y, z, nx, ny, nz }) };
+}
+// A river 20 m wide along z = 0 from x = 0 to 400: a floe there stands at most 8 m from its line and no wider than 8 m.
+const onRiver = random => {
+  const x = random() * 400,
+    across = (random() - 0.5) * 16;
+  return [x, across, 9 - Math.abs(across)];
+};
+
+test('floes lie on the water they are given, never one on another', () => {
+  const floes = planIceFloes({ count: 200, place: onRiver, size: [1, 5], random: mulberry32(3) });
+  assert.ok(floes.length > 60, `${floes.length} floes`);
+  for (const f of floes) assert.ok(f.r >= 0.6 && f.r <= 5 && Math.abs(f.z) + f.r <= 9 + 1e-9, 'each within the river');
+  for (let i = 0; i < floes.length; i++)
+    for (let j = i + 1; j < floes.length; j++) {
+      const a = floes[i],
+        b = floes[j];
+      assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= a.r + b.r, 'none overlaps another');
+    }
+  const small = floes.filter(f => f.r < 3).length;
+  assert.ok(small > floes.length / 2, 'the small outnumber the large');
+});
+
+test('a floe is a slab on the water: its top over it, its sides on under it, the same each time', () => {
+  const floes = planIceFloes({ count: 30, place: onRiver, random: mulberry32(5) }),
+    a = keeper(),
+    b = keeper(),
+    level = x => 4 - x * 0.01;
+  const triangles = buildIceFloes(a, floes, { level });
+  buildIceFloes(b, floes, { level });
+  assert.deepEqual(a.v, b.v);
+  assert.equal(a.v.length, triangles * 3);
+  for (const f of floes) {
+    const mine = a.v.filter(p => Math.hypot(p.x - f.x, p.z - f.z) <= f.r * 1.2 + 1e-6),
+      water = level(f.x),
+      top = Math.max(...mine.map(p => p.y)),
+      foot = Math.min(...mine.map(p => p.y));
+    assert.ok(
+      top > water && top <= water + ICE_FLOE_DEFAULTS.freeboard + ICE_FLOE_DEFAULTS.crown + 1e-6,
+      'its top stands just over the water',
+    );
+    assert.ok(foot < water - 0.3, 'its sides run on under the water');
+  }
+  const up = a.v.filter(p => p.ny > 0.9).length;
+  assert.ok(up > a.v.length * 0.3 && a.v.every(p => p.ny > -0.35), 'its faces look up and out, none down');
+});

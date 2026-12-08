@@ -43,3 +43,12 @@ test('a shore cliff leaves out what it is told to and is the same each time', ()
   assert.ok(c.v.length < a.v.length && c.v.every(p => p.x < 43 || p.x > 67), 'nothing stands in the gap');
   assert.equal(buildShoreCliff(keeper(), line, { top: () => 1, water: 0 }), 0, 'no cliff where the land lies low');
 });
+
+test("a cliff along a river reads the river's level along it", () => {
+  const b = keeper(),
+    water = x => 10 - x * 0.05; // falling 5 m over the first 100 m
+  buildShoreCliff(b, line, { top: (x, z) => (z > 0 ? 30 : 0), water });
+  const foot = x => Math.min(...b.v.filter(p => Math.abs(p.x - x) < 2).map(p => p.y));
+  assert.ok(Math.abs(foot(0) - (10 - SHORE_CLIFF_DEFAULTS.depth)) < 2, `its foot is under the water where it is high (${foot(0)})`);
+  assert.ok(Math.abs(foot(140) - (3 - SHORE_CLIFF_DEFAULTS.depth)) < 2, `and where it has fallen (${foot(140)})`);
+});
