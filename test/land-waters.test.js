@@ -305,6 +305,11 @@ test('a river in a gorge runs deep under a tableland, between sheer walls, and i
   // the sea's floor is never raised: the tableland meets the sea in a cliff
   assert.ok(made.carve(1900, 200, -3) <= -3, 'the sea beside its mouth is left as it is');
   assert.ok(made.watersideAt(500, at + hw + 30) === 0, 'its rim is no riverside');
+  // the place's record says how far it lies inside the chasm, for a world's bare rock
+  made.carve(500, at + hw + 4, 6);
+  assert.equal(site.chasm, 1, 'its walls are the chasm');
+  made.carve(500, at + hw + 8 + 20, 6);
+  assert.equal(site.chasm, 0, 'its rim past the lip is not');
 });
 
 test("a gorge's walls run either side of its line with its water on their left, and its level is read along them", () => {

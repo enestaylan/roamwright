@@ -98,6 +98,8 @@ export const LAND_WATERS_SHAPE = {
   /** Metres the land must stand over the sea before a gorge's tableland raises it: the shore itself is never raised, so the
    *  tableland meets the sea in a cliff. */
   gorgeShore: [0.3, 1.5],
+  /** Metres past a gorge's rim over which the site's `chasm` falls from 1 to 0 (the rock of the rim's lip). */
+  chasmEdge: 3,
 };
 
 /**
@@ -107,8 +109,10 @@ export const LAND_WATERS_SHAPE = {
  * cross), or nowhere.
  * @property {(x: number, z: number, h: number) => number} carve - The ground at a place with the land's lakes and rivers cut
  * into it, `h` the ground without them. Writes into the site record: `wet` (how near water the place is, 0 to 1), `silt`
- * and `mud` (a pit lake's, 0 to 1), `water` (the level of the water that lies there: the sea's unless a lake's or a river's) and
- * `toSea` (how far a river's water there is handed over to the sea's, 0 to 1: see `atSea`).
+ * and `mud` (a pit lake's, 0 to 1), `water` (the level of the water that lies there: the sea's unless a lake's or a river's),
+ * `toSea` (how far a river's water there is handed over to the sea's, 0 to 1: see `atSea`) and `chasm` (how far the place is
+ * inside a gorge, 0 to 1: 1 from the water's edge to the top of its walls, falling to 0 just past the rim, where a world
+ * colours bare rock and grows nothing).
  * @property {{ lake: number }} found - Of the place last carved: the level of the lake it lies in, or -Infinity.
  * @property {(x: number, z: number, reach: number) => number} bankDistance - Metres from a place to the nearest river's bank within `reach` of its middle; Infinity beyond.
  * @property {(x: number, z: number) => number} watersideAt - How near water a place is, 0 to 1: the banks of the rivers and the shores of the lakes (not of a bare one).
@@ -120,7 +124,7 @@ export const LAND_WATERS_SHAPE = {
  * Make a land's waters.
  * @param {object} options
  * @param {(x: number, z: number, channel: number) => number} options.vnoise - Seeded value noise, 0 to 1.
- * @param {{ wet: number, silt: number, mud: number, water: number, toSea: number }} options.site - The record of the place the land is working out, which the waters write into.
+ * @param {{ wet: number, silt: number, mud: number, water: number, toSea: number, chasm: number }} options.site - The record of the place the land is working out, which the waters write into.
  * @param {(lake: Lake, x: number, z: number, h: number) => number} [options.mudAt] - How far a place by a lake with `reeds` is their mud, 0 to 1.
  * @param {Partial<typeof LAND_WATERS_SHAPE>} [options.shape] - Changes to {@link LAND_WATERS_SHAPE}.
  * @returns {LandWaters}
@@ -143,6 +147,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     fineRagged: FINE_RAGGED,
     gorgeSteep: GORGE_STEEP,
     gorgeShore: GORGE_SHORE,
+    chasmEdge: CHASM_EDGE,
   } = { ...LAND_WATERS_SHAPE, ...shape };
   const near = { d: 0, t: 0, side: 1 }, // the nearest point of the path last asked about
     channels = [], // the rivers laid out
@@ -194,7 +199,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
   }
   function carve(x, z, h) {
     let lakeLevel = -Infinity; // the level of the lake the place lies in, if it lies in one
-    site.wet = site.silt = site.mud = 0;
+    site.wet = site.silt = site.mud = site.chasm = 0;
     site.water = SEA;
     site.toSea = 0;
     for (let i = 0; i < lakes.length; i++) {
@@ -293,6 +298,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     // tableland falling to the sea only where the ground itself does (so a chasm meets the sea in cliffs, not a valley)
     if (L <= lakeLevel + 0.5 || (open > 0.5 && h < SEA + GORGE_SHORE[0])) return Math.min(h, carved);
     site.wet = Math.max(site.wet, sstep(top, hw, near.d)); // only its own walls are damp: the rim's land is as dry as any
+    site.chasm = Math.max(site.chasm, sstep(top + CHASM_EDGE, top, near.d));
     if (near.d < hw + 10) {
       site.water = L;
       site.toSea =

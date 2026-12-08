@@ -74,7 +74,8 @@ export function inSentence(name) {
  * @param {Record<string, { reach: number, weight: number, from: boolean, marked: number }>} [options.kinds=DEFAULT_PLACE_KINDS]
  * @param {(x: number, z: number, space: object) => string | null} [options.customPlaceName] Optional override returning a custom place name for a land (return null to use default location lookup).
  * @param {(loc: object) => boolean} [options.isExcludedAnchor] Return true to skip a location as a "distance from" anchor.
- * @param {number} [options.regionReach=1800] Maximum metres from a region centre within which it is named.
+ * @param {number} [options.regionReach=1800] Maximum metres from a region centre within which it is named; a region location's
+ *   own `reach` (metres) stands for it, for a region smaller than the land's others.
  * @param {string} [options.defaultSpaceId='world'] Space id assumed when `loc.space` is omitted.
  * @param {ReadonlyArray<string>} [options.points=COMPASS_CARDINALS] Eight compass direction names clockwise from north.
  * @returns {{ kindOf: (loc: object) => object | null, placeAt: { x: number, z: number }, placeOf: (loc: object) => boolean,
@@ -120,7 +121,7 @@ export function createWhereabouts({
     let place = null;
     let placeD = 1;
     let region = null;
-    let regionD = regionReach;
+    let regionD = Infinity;
     let land = '';
     for (let i = 0; i < locations.length; i++) {
       const loc = locations[i];
@@ -128,7 +129,7 @@ export function createWhereabouts({
       const d = Math.sqrt((placeAt.x - x) ** 2 + (placeAt.z - z) ** 2);
       if (loc.kind === 'region') {
         if (loc.id === sp.id) land = loc.name;
-        else if (d < regionD) {
+        else if (d < (loc.reach ?? regionReach) && d < regionD) {
           regionD = d;
           region = loc;
         }
