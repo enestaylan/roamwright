@@ -38,6 +38,7 @@ import {
   buildRockRoof,
   buildRockWall,
   buildRootTube,
+  buildCampRampart,
   buildTentLines,
   buildWagonLine,
   createBeddedButte,
@@ -328,6 +329,23 @@ test('still pools, flames, fire sites, placeInstances, spot frame and camp layou
     buildWagon: () => wagons++,
   });
   assert.ok(tents > 0 && fires > 0 && wagons === 3 && solid.length === tents + 3);
+
+  // a fortified camp's rampart: a bank on every side, stakes along it, a gap and two posts at each gate; ground it may not
+  // cross (keep) is left bare
+  const bank = new GeometryBuilder(),
+    stakes = new GeometryBuilder(),
+    rampart = { bank, wood: stakes, spot, random: mulberry32(5), width: 40, depth: 30, turn: 0.4 },
+    gateways = buildCampRampart({ ...rampart, gates: ['front', 'left'] });
+  assert.equal(gateways.length, 2);
+  const banked = bank.parts(false).position.length,
+    staked = stakes.parts(false).position.length;
+  assert.ok(banked > 0 && banked % 9 === 0 && staked > 0);
+  // the front gate's middle lies on the front side, the camp's depth along its bearing
+  const [fx, fz] = gateways[0];
+  assert.ok(Math.abs(fx - (spot.x0 + 15 * Math.sin(0.4))) < 1e-6 && Math.abs(fz - (spot.z0 + 15 * Math.cos(0.4))) < 1e-6);
+  const none = new GeometryBuilder();
+  buildCampRampart({ ...rampart, random: mulberry32(5), bank: none, wood: none, gates: [], keep: () => false });
+  assert.equal(none.parts(false).position.length, 0);
 
   const beasts = placeFallenBeasts({
     geometry: box,

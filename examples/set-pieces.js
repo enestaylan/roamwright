@@ -3,6 +3,7 @@ import {
   GeometryBuilder,
   addFlame,
   addStillPool,
+  buildCampRampart,
   buildCavernCrystal,
   buildFallenIceBlocks,
   buildIceCliffSheet,
@@ -281,7 +282,54 @@ silhouette.position.set(stormRockX, 0, stormRockZ);
 silhouette.updateMatrix();
 silhouette.renderOrder = dustCurtain.mesh.renderOrder - 1;
 
-// ── 5. The works (east-south-east, x = 170, z = 110): a quarry bowl, a timbered cut with its mine works, cracks, a calm dome, a chain and a quay ──
+// ── 5. Siege lines (south-west, x = -64, z = 112): a fortified camp's bank and stakes round its tent lines, and before its
+// gate a trebuchet cocked, a mangonel loosed and their shot ──
+const siegeSpot = createSpotFrame({ ground: groundAt, origin: { x: -64, z: 112 }, createBuilder: () => new GeometryBuilder() });
+const siegeKit = houseKit.kitNew();
+const siegeBank = new GeometryBuilder();
+const siegeStakes = new GeometryBuilder();
+const siegeTurn = -0.35;
+buildCampRampart({
+  bank: siegeBank,
+  wood: siegeStakes,
+  spot: siegeSpot,
+  random: rng,
+  turn: siegeTurn,
+  width: 46,
+  depth: 34,
+  gates: ['front', 'back'],
+});
+buildTentLines({
+  kit: siegeKit,
+  spot: siegeSpot,
+  random: rng,
+  turn: siegeTurn,
+  rows: 3,
+  files: 5,
+  placeKit: houseKit.kitAt,
+  buildTent: props.propTentS,
+  buildCookfire: props.propCookfire,
+  onFire: (fx, fy, fz) => addFlame(worldGroup, { x: fx, y: fy + 0.25, z: fz, size: 0.3, shapes }),
+});
+// the engines stand out before the gate, throwing along the camp's bearing
+const before = (across, ahead) => [
+  across * Math.cos(siegeTurn) + ahead * Math.sin(siegeTurn),
+  -across * Math.sin(siegeTurn) + ahead * Math.cos(siegeTurn),
+];
+for (const [across, ahead, build] of [
+  [-13, 34, (B, R) => props.propTrebuchet(B, R, true)],
+  [11, 31, (B, R) => props.propMangonel(B, R, false)],
+  [-3, 29, (B, R) => props.propShotPile(B, R, 11)],
+  [16, 27, (B, R) => props.propShotPile(B, R, 7, 0.32)],
+]) {
+  const [px, pz] = before(across, ahead);
+  houseKit.kitAt(siegeKit, siegeSpot.x0 + px, siegeSpot.Y(px, pz), siegeSpot.z0 + pz, siegeTurn, false, build, rng);
+}
+kitMeshes.kitStatic(siegeKit, worldGroup);
+siegeBank.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0 }), worldGroup);
+siegeStakes.mesh(woodMat, worldGroup);
+
+// ── 6. The works (east-south-east, x = 170, z = 110): a quarry bowl, a timbered cut with its mine works, cracks, a calm dome, a chain and a quay ──
 const works = await buildWorks({
   worldGroup,
   groundAt,
@@ -298,6 +346,7 @@ const VIEWS = {
   glacier: { eye: [-113, 8.5, 14], target: [-125, 6, -20] },
   grotto: { eye: [120, grottoFloor + 3.2, grottoZ + 9.2], target: [120, grottoFloor + 3.2, grottoZ - 3.5] },
   camp: { eye: [22, 11.5, 96], target: [52, 3.2, 66] },
+  siege: { eye: [-34, 13, 172], target: [-70, 3.4, 124] },
   ...works.views,
 };
 const requestedView = new URLSearchParams(location.search).get('view');

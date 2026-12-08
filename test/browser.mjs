@@ -284,7 +284,7 @@ try {
         }
         if (example === 'set-pieces.html') {
           let previous = captures.at(-1);
-          for (const name of ['Quarry pit', 'Ore tubs & tips', 'Ploughs']) {
+          for (const name of ['Quarry pit', 'Ore tubs & tips', 'Ploughs', 'Siege lines']) {
             const button = page.getByRole('button', { name, exact: true });
             await button.click();
             assert.equal(await button.getAttribute('aria-pressed'), 'true', name + ' view activates');
