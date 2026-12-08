@@ -135,6 +135,7 @@ function formatArrivalLine(label, result) {
  *
  * @param {object} config
  * @param {string} config.debugName Page debug global name.
+ * @param {string} [config.travelName=config.debugName] Optional global exposing `goTo(route)` if separate from `debugName`.
  * @param {string} [config.titleId='title']
  * @param {string} [config.fadeId='fade']
  * @param {number} [config.watchMs=4000]
@@ -145,6 +146,7 @@ function formatArrivalLine(label, result) {
  */
 function installArrivalWatcher({
   debugName,
+  travelName = debugName,
   titleId = 'title',
   fadeId = 'fade',
   watchMs = 4000,
@@ -295,13 +297,14 @@ function installArrivalWatcher({
      */
     runJump(target, durationMs = watchMs) {
       return new Promise((resolve, reject) => {
-        const app = window[debugName];
-        if (!app?.goTo) {
-          reject(new Error(`window.${debugName}.goTo is not available`));
+        const app = window[debugName],
+          nav = window[travelName] || app;
+        if (!nav?.goTo) {
+          reject(new Error(`window.${travelName}.goTo is not available`));
           return;
         }
-        app.clearLog?.();
-        const startPos = app.player ? { x: app.player.x, z: app.player.z } : null;
+        app?.clearLog?.();
+        const startPos = app?.player ? { x: app.player.x, z: app.player.z } : null;
         const frames = [];
         let sawDark = false,
           sawMove = false,
@@ -310,7 +313,7 @@ function installArrivalWatcher({
         const jumpStart = performance.now();
         let last = jumpStart;
         performance.mark('arrival:jumpStart');
-        app.goTo(target);
+        nav.goTo(target);
         const step = now => {
           const dt = now - last;
           last = now;
@@ -362,6 +365,7 @@ function installArrivalWatcher({
  *
  * @param {object} options
  * @param {string} options.debugName Page debug global name.
+ * @param {string} [options.travelName=options.debugName] Optional global exposing `goTo(route)`.
  * @param {string} [options.jumpTarget=''] Optional in-page travel target after settling.
  * @param {number} [options.watchMs=4000]
  * @param {number} [options.settleMs=5000]
@@ -409,6 +413,7 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
   if (opts.phoneScript) {
     const code = arrivalPhoneScript({
       debugName: driver.contract,
+      travelName: driver.debug || driver.contract,
       jumpTarget: opts.jump,
       watchMs: Math.round(opts.watchSeconds * 1000),
       settleMs: opts.settleMs,
@@ -437,6 +442,7 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
             await driver.applyStorage(context, { quality: opts.quality, muted: '1' });
             await context.addInitScript(installArrivalWatcher, {
               debugName: driver.contract,
+              travelName: driver.debug || driver.contract,
               watchMs: Math.round(opts.watchSeconds * 1000),
               thresholdMs: opts.thresholdMs,
             });
@@ -512,7 +518,8 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
                   .join(' | '),
               );
             }
-            if (record.stretches?.length && record.summary.maxMs > opts.thresholdMs) printStretches(record.stretches);
+            if (record.stretches?.length && (record.summary.maxMs > opts.thresholdMs || record.stretches[0].busyMs > opts.thresholdMs))
+              printStretches(record.stretches);
             await context.close();
           }
         }
@@ -528,6 +535,7 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
           await driver.applyStorage(context, { quality: opts.quality, muted: '1' });
           await context.addInitScript(installArrivalWatcher, {
             debugName: driver.contract,
+            travelName: driver.debug || driver.contract,
             watchMs: 1000,
             thresholdMs: opts.thresholdMs,
           });
