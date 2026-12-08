@@ -5,7 +5,7 @@ const fs = require('fs'),
   os = require('os'),
   path = require('path');
 const { stringifyYaml } = require('./yaml.cjs');
-const { collapseDoubledPresentations, compareFlights, flightTrace } = require('./flight-guard.cjs');
+const { collapseDoubledPresentations, compareFlights, flightTrace, traceFault } = require('./flight-guard.cjs');
 const { summarizeProfile } = require('./flight-profile.cjs');
 const { compareSpeedGuardFiles } = require('./speed-guard.cjs');
 const { parseFramePartsArgs } = require('./frame-parts.cjs');
@@ -442,4 +442,12 @@ test('held windows measure the presented frames at each stationary control', () 
       ['held -500', 60],
     ],
   );
+});
+
+test('a pass whose trace cannot be read is a trace fault, flown again; a slow page is not', () => {
+  assert.ok(traceFault(new Error('return: excess presentations on a 60 Hz display')));
+  assert.ok(traceFault(new Error('outbound: incomplete flight window')));
+  assert.ok(traceFault(new Error('Chrome dropped trace data')));
+  assert.ok(!traceFault(new Error('darujhistan: page logged an error')));
+  assert.ok(!traceFault(new Error('outbound: no native fullscreen flight')));
 });
