@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { geometryView } from '../geometry/builder.js';
 import { lerp } from '../math/scalar.js';
 
 // Texture-backed bone rows and pre-baked motion feed the same meshes in every render pass.
@@ -218,4 +219,46 @@ export function bakeCrowdFrame(walk, bones) {
     vertices[k++] = Math.round((vx * 0.5 + 0.5) * 4095) * 4096 + Math.round((vy * 0.5 + 0.5) * 4095);
   }
   walk.k = k;
+}
+
+/**
+ * Creates a shadowed / unshadowed pair of baked-walk instanced far crowd batches for one LOD cut.
+ * Strips skinning attributes once the walk texture is baked so no unused joint buffers remain on the GPU.
+ *
+ * @param {THREE.Scene} scene
+ * @param {THREE.BufferGeometry} far
+ * @param {THREE.DataTexture} walk
+ * @param {number} cap
+ * @param {(pass: string, walk: THREE.DataTexture, colourWrites?: boolean) => THREE.Material} crowdMaterial
+ * @param {string} label
+ * @param {boolean} [prepass=true]
+ * @returns {[THREE.InstancedMesh, THREE.InstancedMesh]} `[unshadowed, shadowed]`
+ */
+export function createFarCrowdPair(scene, far, walk, cap, crowdMaterial, label, prepass = true) {
+  far.deleteAttribute('aJoints');
+  far.deleteAttribute('aWeight');
+  const farMat = crowdMaterial('colour', walk),
+    farFirst = prepass ? crowdMaterial('colour', walk, false) : null,
+    farCasting = [crowdMaterial('depth', walk), crowdMaterial('distance', walk)];
+  return [
+    createCrowdBatch(scene, geometryView(far), cap, farMat, farCasting, label + ' outside shadow map', false, farFirst),
+    createCrowdBatch(scene, far, cap, farMat, farCasting, label, true, farFirst),
+  ];
+}
+
+/**
+ * Allocates distant, remote, and (when `pressCount > 0`) press far crowd batch pairs, appends them to `batches`,
+ * and returns the named batch handles.
+ */
+export function buildFarCrowdBatches(scene, fars, walkTextures, people, pressCount, crowdMaterial, batches) {
+  const [unshadowed, distant] = createFarCrowdPair(scene, fars[0], walkTextures[0], people, crowdMaterial, 'Crowd distant', true);
+  const [remoteUnshadowed, remote] = createFarCrowdPair(scene, fars[1], walkTextures[1], people, crowdMaterial, 'Crowd remote', true);
+  batches.push(distant, unshadowed, remote, remoteUnshadowed);
+  const hasPress = fars.length > 2 && pressCount > 0;
+  // Packed press crowds skip the depth-first prepass so dense gatherings do not double their vertex submissions.
+  const [pressUnshadowed, press] = hasPress
+    ? createFarCrowdPair(scene, fars[2], walkTextures[2], pressCount, crowdMaterial, 'Crowd press', false)
+    : [remoteUnshadowed, remote];
+  if (hasPress) batches.push(press, pressUnshadowed);
+  return { distant, unshadowed, remote, remoteUnshadowed, press, pressUnshadowed };
 }

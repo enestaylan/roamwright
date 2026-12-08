@@ -29,7 +29,14 @@ import {
   crowdRig,
 } from './crowd-rig.js';
 import { onCardOnly } from './textures.js';
-import { applyCrowdSkinning, bakeCrowdFrame, castCrowdShadow, createCrowdBatch, flushCrowdBatch } from './crowd-skinning.js';
+import {
+  applyCrowdSkinning,
+  bakeCrowdFrame,
+  buildFarCrowdBatches,
+  castCrowdShadow,
+  createCrowdBatch,
+  flushCrowdBatch,
+} from './crowd-skinning.js';
 
 const _cc = new THREE.Color();
 const defaultHash = createHash(42);
@@ -447,37 +454,9 @@ export function createCrowdBatches({
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
     const hasPress = fars.length > 2 && pressCount > 0;
     bakeWalksOnce(hasPress ? fars : fars.slice(0, 2));
-    const farPair = (far, walk, cap, label, prepass) => {
-      far.deleteAttribute('aJoints');
-      far.deleteAttribute('aWeight');
-      const farMat = crowdMaterial('colour', walk),
-        farFirst = prepass ? crowdMaterial('colour', walk, false) : null,
-        farCasting = [crowdMaterial('depth', walk), crowdMaterial('distance', walk)];
-      return [
-        createCrowdBatch(scene, geometryView(far), cap, farMat, farCasting, label + ' outside shadow map', false, farFirst),
-        createCrowdBatch(scene, far, cap, farMat, farCasting, label, true, farFirst),
-      ];
-    };
-    const [unshadowed, distant] = farPair(fars[0], walkTextures[0], people, 'Crowd distant', true);
-    const [remoteUnshadowed, remote] = farPair(fars[1], walkTextures[1], people, 'Crowd remote', true);
-    batches.push(distant, unshadowed, remote, remoteUnshadowed);
-    // Packed press crowds skip the depth-first prepass so dense gatherings do not double their vertex submissions.
-    const [pressUnshadowed, press] = hasPress
-      ? farPair(fars[2], walkTextures[2], pressCount, 'Crowd press', false)
-      : [remoteUnshadowed, remote];
-    if (hasPress) batches.push(press, pressUnshadowed);
+    const farBatches = buildFarCrowdBatches(scene, fars, walkTextures, people, pressCount, crowdMaterial, batches);
     poseTexture.needsUpdate = true;
-    activeBatches = {
-      groupCount: allGroups.length,
-      variants,
-      distant,
-      unshadowed,
-      remote,
-      remoteUnshadowed,
-      press,
-      pressUnshadowed,
-      batches,
-    };
+    activeBatches = { groupCount: allGroups.length, variants, ...farBatches, batches };
     return activeBatches;
   }
 
