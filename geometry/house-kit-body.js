@@ -14,10 +14,11 @@ import { facePut } from './house-kit-frame.js';
  * @returns {{kitBody: Function}} `kitBody(kit, house, w, d, h, o)`: the storeys, openings, timber and balcony of a rectangular
  * building w by d and h high (metres); o: `n` storeys, `plain`, `timber`, `party` (how high neighbours cover its back, +x and
  * -x sides), `found` (metres of foundation under its front), `arch`, `center`, `shop`, `noBal`, `lite`, `doorCol`, `door`,
- * `sideSkip`, `bay` (a loading bay: a cart door in the front, a loft door with a hoist beam in the top storey above it).
- * Returns { n, sh, jet, timber, hd, hw }: storeys, storey height, jetty, whether framed, and its top half-sizes. Where the
- * house keeps `openings` (an array), each window, door and shop front laid is pushed to it, five numbers a piece: its wall's
- * placer (`facePut`), metres along the wall, its head's height, its width and its storey's top.
+ * `sideSkip`, `skip` (the share of windows left out on every face, front and back too: a tower's few openings), `bay` (a
+ * loading bay: a cart door in the front, a loft door with a hoist beam in the top storey above it). Returns { n, sh, jet,
+ * timber, hd, hw }: storeys, storey height, jetty, whether framed, and its top half-sizes. Where the house keeps `openings`
+ * (an array), each window, door and shop front laid is pushed to it, five numbers a piece: its wall's placer (`facePut`),
+ * metres along the wall, its head's height, its width and its storey's top.
  */
 export function createHouseKitBody({ U, palette, openings }) {
   const WARM = palette.windowLight,
@@ -171,6 +172,7 @@ export function createHouseKitBody({ U, palette, openings }) {
               continue;
             }
             if (side && rand() < (o.sideSkip ?? 0.4)) continue;
+            if (o.skip && rand() < o.skip) continue;
             if (i === 0 && st.material === 'wood' && rand() < 0.4) continue;
             const sill = y0 + (i === 0 ? 1.05 : 0.88),
               wh = i === 0 ? Math.min(wh0, sh - 1.7) : wh0;

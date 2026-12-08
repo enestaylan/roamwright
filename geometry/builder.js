@@ -15,7 +15,19 @@ import { geometryOf, geometryView, releaseArray, sphereOf, viewSource } from './
 // ════════════════════════════════════════════════════════════════════════
 const _n3 = new THREE.Matrix3(),
   scratchVertex = new THREE.Vector3(),
-  _m5 = new THREE.Matrix4();
+  _m5 = new THREE.Matrix4(),
+  // Keyed by geometry identity rather than geometry.userData: Three.js BufferGeometry.clone() copies userData by reference,
+  // so storing toNonIndexed() on userData would share one clone's cached shape with every other clone.
+  nonIndexedCache = new WeakMap();
+function nonIndexedOf(geometry) {
+  if (!geometry.index) return geometry;
+  let nonIndexed = nonIndexedCache.get(geometry);
+  if (!nonIndexed) {
+    nonIndexed = geometry.toNonIndexed();
+    nonIndexedCache.set(geometry, nonIndexed);
+  }
+  return nonIndexed;
+}
 // A mesh of a builder's arrays (GB.parts), as GB.mesh makes one, in `parent`
 function meshOf(parts, material, parent, shadow = true, options) {
   const mesh = stillMesh(geometryOf(parts), material, shadow, options);
@@ -91,7 +103,7 @@ class GB {
     this.bounds.push(1e9, -1e9, 1e9, -1e9, 1e9, -1e9);
   }
   add(geometry, color, transform) {
-    const sourceGeometry = geometry.index ? geometry.userData.ni || (geometry.userData.ni = geometry.toNonIndexed()) : geometry;
+    const sourceGeometry = nonIndexedOf(geometry);
     const positionArray = sourceGeometry.attributes.position.array,
       normalArray = sourceGeometry.attributes.normal.array,
       numbers = positionArray.length,

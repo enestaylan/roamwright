@@ -1,0 +1,458 @@
+/**
+ * Pure CPU interior light baker for enclosed architectural spaces (worker-safe, no Three.js dependency).
+ * Computes per-vertex corner ambient occlusion, directional per-side window sky light with single-bounce
+ * room fill, and box-occluded lamp/hearth irradiance using slab ray-casting.
+ * @module
+ */
+
+import {
+  AABB_STRIDE,
+  OCC_STRIDE,
+  intersectPackedBox,
+  isSegmentBlocked,
+  pointInsidePackedBox,
+  prepareInteriorBake,
+} from './room-bake-boxes.js';
+
+export { prepareInteriorBake };
+
+const AO_RAY_COUNT = 14;
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+const NORMAL_BIAS_METERS = 0.035;
+const LAMP_STOP_MARGIN_METERS = 0.12;
+const WINDOW_STOP_MARGIN_METERS = 0.08;
+const PARTITION_HALF_HEIGHT_METERS = 1.05;
+
+/** Default maximum vertices sent in one worker chunk so large rooms bake in parallel across cores. */
+export const INTERIOR_BAKE_CHUNK_VERTICES = 8192;
+/** Default main-thread slice budget (milliseconds) when baking without a worker pool. */
+export const INTERIOR_BAKE_SLICE_MS = 6;
+/** Vertices baked between slice-budget clock checks during main-thread time-slicing. */
+const DEFAULT_BATCH_VERTICES = 256;
+
+// Cosine-weighted Fibonacci hemisphere samples in tangent space (+Y along vertex normal).
+// Because elevation follows sqrt((i + 0.5) / N), every ray carries equal 1 / N Monte Carlo weight.
+const HEMI_X = new Float32Array(AO_RAY_COUNT);
+const HEMI_Y = new Float32Array(AO_RAY_COUNT);
+const HEMI_Z = new Float32Array(AO_RAY_COUNT);
+for (let i = 0; i < AO_RAY_COUNT; i++) {
+  const ny = Math.sqrt((i + 0.5) / AO_RAY_COUNT);
+  const radial = Math.sqrt(Math.max(0, 1 - ny * ny));
+  const phi = i * GOLDEN_ANGLE;
+  HEMI_X[i] = Math.cos(phi) * radial;
+  HEMI_Y[i] = ny;
+  HEMI_Z[i] = Math.sin(phi) * radial;
+}
+
+// Stratified 5-point aperture quadrature in normalized window coordinates [-0.5, 0.5]^2.
+const WIN_SAMPLE_U = new Float32Array([0, -0.32, 0.32, -0.32, 0.32]);
+const WIN_SAMPLE_V = new Float32Array([0, -0.32, -0.32, 0.32, 0.32]);
+const WIN_SAMPLE_W = new Float32Array([0.28, 0.18, 0.18, 0.18, 0.18]);
+
+/**
+ * Bake interior light for vertices in `[startVertex, endVertex)` into `sky` (4 floats/vertex)
+ * and `lamp` (3 floats/vertex), starting at vertex index `outOffset` in the output buffers.
+ */
+export function bakeInteriorLightRange(
+  context,
+  posArray,
+  normArray,
+  posStride,
+  normStride,
+  normScale,
+  startVertex,
+  endVertex,
+  sky,
+  lamp,
+  outOffset = startVertex,
+) {
+  const {
+    boxCount,
+    occ,
+    aabb,
+    nearIdx,
+    activeIdx,
+    partitionIdx,
+    winCount,
+    winData,
+    lampCount,
+    lampData,
+    hasBounds,
+    bx0,
+    bx1,
+    by0,
+    by1,
+    bz0,
+    bz1,
+    aoRadius,
+    aoStrength,
+    clampedAoMin,
+    invAoRadius,
+    windowBounce,
+    lampBounce,
+  } = context;
+
+  for (let v = startVertex; v < endVertex; v++) {
+    const pi = v * posStride;
+    const ni = v * normStride;
+    const px = posArray[pi];
+    const py = posArray[pi + 1];
+    const pz = posArray[pi + 2];
+
+    let nx = normArray[ni] * normScale;
+    let ny = normArray[ni + 1] * normScale;
+    let nz = normArray[ni + 2] * normScale;
+    const nLen = Math.hypot(nx, ny, nz);
+    if (nLen > 1e-6) {
+      const invN = 1 / nLen;
+      nx *= invN;
+      ny *= invN;
+      nz *= invN;
+    } else {
+      nx = 0;
+      ny = 1;
+      nz = 0;
+    }
+
+    const ox = px + nx * NORMAL_BIAS_METERS;
+    const oy = py + ny * NORMAL_BIAS_METERS;
+    const oz = pz + nz * NORMAL_BIAS_METERS;
+
+    // Filter occluders once for this vertex: skip any box containing (ox, oy, oz) to prevent self-occlusion.
+    let nearCount = 0;
+    let activeCount = 0;
+    let partitionCount = 0;
+    for (let b = 0; b < boxCount; b++) {
+      const ab = b * AABB_STRIDE;
+      const inAabb = ox > aabb[ab] && ox < aabb[ab + 1] && oy > aabb[ab + 2] && oy < aabb[ab + 3] && oz > aabb[ab + 4] && oz < aabb[ab + 5];
+      if (inAabb && pointInsidePackedBox(occ, b, ox, oy, oz)) continue;
+
+      activeIdx[activeCount++] = b;
+      if (occ[b * OCC_STRIDE + 4] >= PARTITION_HALF_HEIGHT_METERS) {
+        partitionIdx[partitionCount++] = b;
+      }
+      if (
+        aoRadius > 0 &&
+        ox + aoRadius >= aabb[ab] &&
+        ox - aoRadius <= aabb[ab + 1] &&
+        oy + aoRadius >= aabb[ab + 2] &&
+        oy - aoRadius <= aabb[ab + 3] &&
+        oz + aoRadius >= aabb[ab + 4] &&
+        oz - aoRadius <= aabb[ab + 5]
+      ) {
+        nearIdx[nearCount++] = b;
+      }
+    }
+
+    // Orthonormal tangent basis (T, B, N) using Duff's branch-safe construction.
+    const signZ = nz >= 0 ? 1 : -1;
+    const a = -1 / (signZ + nz);
+    const bTerm = nx * ny * a;
+    const tx = 1 + signZ * nx * nx * a;
+    const ty = signZ * bTerm;
+    const tz = -signZ * nx;
+    const bx = bTerm;
+    const by = signZ + ny * ny * a;
+    const bz = -ny;
+
+    // 1. Corner & furniture ambient occlusion.
+    let ao = 1;
+    if (aoRadius > 0 && aoStrength > 0) {
+      const inShell =
+        hasBounds && ox >= bx0 - 0.08 && ox <= bx1 + 0.08 && oy >= by0 - 0.08 && oy <= by1 + 0.08 && oz >= bz0 - 0.08 && oz <= bz1 + 0.08;
+      let occSum = 0;
+      if (inShell || nearCount > 0) {
+        for (let s = 0; s < AO_RAY_COUNT; s++) {
+          const hx = HEMI_X[s];
+          const hy = HEMI_Y[s];
+          const hz = HEMI_Z[s];
+          const dx = hx * tx + hy * nx + hz * bx;
+          const dy = hx * ty + hy * ny + hz * by;
+          const dz = hx * tz + hy * nz + hz * bz;
+          let nearest = aoRadius;
+
+          if (inShell) {
+            if (dx > 1e-5 && ox < bx1) {
+              const t = (bx1 - ox) / dx;
+              if (t > 0.02 && t < nearest) nearest = t;
+            } else if (dx < -1e-5 && ox > bx0) {
+              const t = (bx0 - ox) / dx;
+              if (t > 0.02 && t < nearest) nearest = t;
+            }
+            if (dy > 1e-5 && oy < by1) {
+              const t = (by1 - oy) / dy;
+              if (t > 0.02 && t < nearest) nearest = t;
+            } else if (dy < -1e-5 && oy > by0) {
+              const t = (by0 - oy) / dy;
+              if (t > 0.02 && t < nearest) nearest = t;
+            }
+            if (dz > 1e-5 && oz < bz1) {
+              const t = (bz1 - oz) / dz;
+              if (t > 0.02 && t < nearest) nearest = t;
+            } else if (dz < -1e-5 && oz > bz0) {
+              const t = (bz0 - oz) / dz;
+              if (t > 0.02 && t < nearest) nearest = t;
+            }
+          }
+
+          for (let j = 0; j < nearCount; j++) {
+            const t = intersectPackedBox(occ, nearIdx[j], ox, oy, oz, dx, dy, dz, nearest);
+            if (t < nearest) nearest = t;
+          }
+
+          if (nearest < aoRadius) {
+            const u = nearest * invAoRadius;
+            occSum += 1 - u * u;
+          }
+        }
+        ao = Math.max(clampedAoMin, 1 - (occSum / AO_RAY_COUNT) * aoStrength);
+      }
+    }
+
+    // 2. Cosine-weighted window sky light + single-bounce daylight fill + weighted compass side.
+    let winIrradiance = 0;
+    let sideSumX = 0;
+    let sideSumZ = 0;
+    let sideWeightSum = 0;
+    for (let w = 0; w < winCount; w++) {
+      const wb = w * 15;
+      const wx = winData[wb];
+      const wy = winData[wb + 1];
+      const wz = winData[wb + 2];
+      const wnx = winData[wb + 3];
+      const wny = winData[wb + 4];
+      const wnz = winData[wb + 5];
+      const area = winData[wb + 12];
+      const wWeight = winData[wb + 13];
+
+      const toCenterX = wx - ox;
+      const toCenterY = wy - oy;
+      const toCenterZ = wz - oz;
+      // Signed distance inward from the window plane.
+      const inwardDepth = -(toCenterX * wnx + toCenterY * wny + toCenterZ * wnz);
+      if (inwardDepth < -0.25) continue;
+
+      const centerDistSq = toCenterX * toCenterX + toCenterY * toCenterY + toCenterZ * toCenterZ;
+      const multiSample = area > 0.32 && centerDistSq < area * 22;
+      const sampleCount = multiSample ? 5 : 1;
+
+      let directWin = 0;
+      for (let s = 0; s < sampleCount; s++) {
+        const su = multiSample ? WIN_SAMPLE_U[s] : 0;
+        const sv = multiSample ? WIN_SAMPLE_V[s] : 0;
+        const sw = multiSample ? WIN_SAMPLE_W[s] : 1;
+        const sx = wx + winData[wb + 6] * su + winData[wb + 9] * sv - ox;
+        const sy = wy + winData[wb + 7] * su + winData[wb + 10] * sv - oy;
+        const sz = wz + winData[wb + 8] * su + winData[wb + 11] * sv - oz;
+        const dSq = sx * sx + sy * sy + sz * sz;
+        if (dSq < 1e-5) continue;
+        const dist = Math.sqrt(dSq);
+        const invD = 1 / dist;
+        const dx = sx * invD;
+        const dy = sy * invD;
+        const dz = sz * invD;
+
+        const cosSurf = dx * nx + dy * ny + dz * nz;
+        const cosWin = -(dx * wnx + dy * wny + dz * wnz);
+        if (cosSurf <= 0.001 || cosWin <= 0.02) continue;
+
+        const maxT = dist - WINDOW_STOP_MARGIN_METERS;
+        if (maxT > 0.04 && isSegmentBlocked(occ, aabb, activeIdx, activeCount, ox, oy, oz, dx, dy, dz, maxT)) {
+          continue;
+        }
+        const solidAngle = Math.min(2.1, (area * cosWin) / (dSq + 0.35 * area));
+        directWin += sw * cosSurf * solidAngle;
+      }
+
+      // Single-bounce room daylight reflected from the lit floor/interior patch in front of the opening.
+      let bounceWin = 0;
+      if (windowBounce > 0) {
+        const vbx = wx + wnx * 2.1 - ox;
+        const vby = winData[wb + 14] - oy;
+        const vbz = wz + wnz * 2.1 - oz;
+        const bDistSq = vbx * vbx + vby * vby + vbz * vbz;
+        const bDist = Math.sqrt(bDistSq) + 1e-5;
+        // Partition walls block indirect room bounce unless the doorway between rooms is clear.
+        const blockedByWall = isSegmentBlocked(
+          occ,
+          aabb,
+          partitionIdx,
+          partitionCount,
+          ox,
+          oy,
+          oz,
+          vbx / bDist,
+          vby / bDist,
+          vbz / bDist,
+          bDist - 0.15,
+        );
+        if (!blockedByWall) {
+          const cosBounce = 0.45 + 0.55 * Math.max(0, (vbx * nx + vby * ny + vbz * nz) / bDist);
+          bounceWin = windowBounce * (area / (3.8 + bDistSq * 0.32)) * cosBounce * ao;
+        }
+      }
+
+      const contrib = (directWin + bounceWin) * wWeight;
+      if (contrib > 0) {
+        winIrradiance += contrib;
+        const sideW = directWin * wWeight + bounceWin * wWeight * 0.5;
+        sideSumX += sideW * wnx;
+        sideSumZ += sideW * wnz;
+        sideWeightSum += sideW;
+      }
+    }
+
+    // Softly compress very close window-reveal peaks while preserving smooth falloff across the room.
+    const compressedWin = winIrradiance / (1 + 0.28 * winIrradiance);
+    const invSide = sideWeightSum > 1e-5 ? 1 / sideWeightSum : 0;
+    const outIdx = outOffset + (v - startVertex);
+    const si = outIdx * 4;
+    sky[si] = ao;
+    sky[si + 1] = compressedWin;
+    sky[si + 2] = Math.max(-1, Math.min(1, sideSumX * invSide));
+    sky[si + 3] = Math.max(-1, Math.min(1, sideSumZ * invSide));
+
+    // 3. Box-occluded RGB lamp & hearth light + partition-gated room bounce.
+    let lr = 0;
+    let lg = 0;
+    let lb = 0;
+    for (let l = 0; l < lampCount; l++) {
+      const lBase = l * 8;
+      const lx = lampData[lBase] - ox;
+      const ly = lampData[lBase + 1] - oy;
+      const lz = lampData[lBase + 2] - oz;
+      const range = lampData[lBase + 7];
+      const dSq = lx * lx + ly * ly + lz * lz;
+      if (dSq >= range * range) continue;
+
+      const dist = Math.sqrt(dSq);
+      const invD = 1 / (dist + 1e-6);
+      const dx = lx * invD;
+      const dy = ly * invD;
+      const dz = lz * invD;
+
+      const q = dist / range;
+      const rangeFall = (1 - q * q) * (1 - q * q);
+      const atten = (lampData[lBase + 6] * rangeFall) / (0.38 + dSq * 0.55);
+      if (atten <= 1e-4) continue;
+
+      const cosL = dx * nx + dy * ny + dz * nz;
+      let directL = 0;
+      if (cosL > -0.14) {
+        const maxT = dist - LAMP_STOP_MARGIN_METERS;
+        if (!(maxT > 0.04 && isSegmentBlocked(occ, aabb, activeIdx, activeCount, ox, oy, oz, dx, dy, dz, maxT))) {
+          directL = ((cosL + 0.14) / 1.14) * atten;
+        }
+      }
+
+      let bounceL = 0;
+      if (lampBounce > 0) {
+        const maxT = dist - LAMP_STOP_MARGIN_METERS;
+        const wallBlocked = maxT > 0.1 && isSegmentBlocked(occ, aabb, partitionIdx, partitionCount, ox, oy, oz, dx, dy, dz, maxT);
+        if (!wallBlocked) {
+          bounceL = lampBounce * atten * ao * (0.52 + 0.48 * Math.max(0, cosL));
+        }
+      }
+
+      const totalL = directL + bounceL;
+      if (totalL > 0) {
+        lr += totalL * lampData[lBase + 3];
+        lg += totalL * lampData[lBase + 4];
+        lb += totalL * lampData[lBase + 5];
+      }
+    }
+
+    const li = outIdx * 3;
+    lamp[li] = lr;
+    lamp[li + 1] = lg;
+    lamp[li + 2] = lb;
+  }
+}
+
+function resolveBufferLayout(input) {
+  const posArray = input?.position;
+  const normArray = input?.normal;
+  if (!posArray || !normArray) {
+    throw new TypeError('bakeInteriorLight requires position and normal vertex buffers');
+  }
+  const posStride = input.posStride ?? 3;
+  const totalVertices = input.vertexCount ?? Math.floor(posArray.length / posStride);
+  const normStride = input.normStride ?? Math.max(3, Math.round(normArray.length / (posArray.length / posStride)) || 3);
+  const normScale = normArray instanceof Int8Array ? 1 / 127 : 1;
+  return { posArray, normArray, posStride, normStride, totalVertices, normScale };
+}
+
+/**
+ * Synchronously compute baked interior light buffers (`sky`: 4 floats/vertex, `lamp`: 3 floats/vertex)
+ * from raw `position` and `normal` typed arrays. Worker-safe: both inputs and outputs survive structured
+ * cloning and buffer transfer.
+ *
+ * @param {object} input
+ * @param {Float32Array} input.position Vertex positions (`posStride` floats per vertex).
+ * @param {Float32Array | Int8Array} input.normal Vertex normals (`normStride` components per vertex; `Int8Array` normalized by `1 / 127`).
+ * @param {number} [input.posStride=3] Components per vertex in `position`.
+ * @param {number} [input.normStride] Components per vertex in `normal` (inferred from length ratio if omitted).
+ * @param {number} [input.vertexCount] Total vertices in `position` (inferred if omitted).
+ * @param {number} [input.startVertex=0] Inclusive start vertex for partial/chunked bakes.
+ * @param {number} [input.endVertex] Exclusive end vertex for partial/chunked bakes (defaults to `vertexCount`).
+ * @param {object} [input.context] Pre-packed context from {@link prepareInteriorBake}; otherwise built from `input`.
+ * @returns {{ sky: Float32Array, lamp: Float32Array }}
+ */
+export function bakeInteriorLightBuffers(input) {
+  const { posArray, normArray, posStride, normStride, totalVertices, normScale } = resolveBufferLayout(input);
+  const startVertex = Math.max(0, input.startVertex ?? 0);
+  const endVertex = Math.min(totalVertices, input.endVertex ?? totalVertices);
+  const count = Math.max(0, endVertex - startVertex);
+  const sky = new Float32Array(count * 4);
+  const lamp = new Float32Array(count * 3);
+  if (count === 0) return { sky, lamp };
+
+  const context = input.context ?? prepareInteriorBake(input);
+  bakeInteriorLightRange(context, posArray, normArray, posStride, normStride, normScale, startVertex, endVertex, sky, lamp, 0);
+  return { sky, lamp };
+}
+
+const defaultYield = () => new Promise(resolve => setTimeout(resolve, 0));
+
+/**
+ * Asynchronously bake interior light buffers across time-sliced main-thread turns, yielding whenever
+ * a slice reaches `budgetMs`. Produces output bit-identical to {@link bakeInteriorLightBuffers}.
+ *
+ * @param {object} input Same input accepted by {@link bakeInteriorLightBuffers}.
+ * @param {object} [options]
+ * @param {number} [options.budgetMs] Milliseconds of work per slice before yielding.
+ * @param {number} [options.batchVertices] Vertices baked between clock checks.
+ * @param {() => Promise<void>} [options.yieldFrame] Async yield hook between slices (defaults to a macrotask turn).
+ * @param {() => number} [options.now] Monotonic clock in milliseconds (defaults to `performance.now`).
+ * @returns {Promise<{ sky: Float32Array, lamp: Float32Array }>}
+ */
+export async function bakeInteriorLightSliced(
+  input,
+  {
+    budgetMs = INTERIOR_BAKE_SLICE_MS,
+    batchVertices = DEFAULT_BATCH_VERTICES,
+    yieldFrame = defaultYield,
+    now = () => performance.now(),
+  } = {},
+) {
+  const { posArray, normArray, posStride, normStride, totalVertices, normScale } = resolveBufferLayout(input);
+  const startVertex = Math.max(0, input.startVertex ?? 0);
+  const endVertex = Math.min(totalVertices, input.endVertex ?? totalVertices);
+  const count = Math.max(0, endVertex - startVertex);
+  const sky = new Float32Array(count * 4);
+  const lamp = new Float32Array(count * 3);
+  if (count === 0) return { sky, lamp };
+
+  const context = input.context ?? prepareInteriorBake(input);
+  const step = Math.max(1, Math.floor(batchVertices));
+  let sliceStart = now();
+  for (let v = startVertex; v < endVertex; v += step) {
+    const batchEnd = Math.min(endVertex, v + step);
+    bakeInteriorLightRange(context, posArray, normArray, posStride, normStride, normScale, v, batchEnd, sky, lamp, v - startVertex);
+    if (batchEnd < endVertex && now() - sliceStart >= budgetMs) {
+      await yieldFrame();
+      sliceStart = now();
+    }
+  }
+  return { sky, lamp };
+}

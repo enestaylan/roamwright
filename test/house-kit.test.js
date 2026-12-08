@@ -362,6 +362,7 @@ test('a house takes every option its builders read, and each one alone makes it 
     [{ ...town, form: 'body', party: [6, 3, 0], streetLit: true }, 'party'],
     [{ ...town, form: 'flat', col2: col(0.8, 0.7, 0.6), h: 6.2 }, 'col2'],
     [{ ...town, form: 'tower', h: 14, rise: 3.5, found: 1.2 }, 'found'],
+    [{ ...town, form: 'tower', h: 14, rise: 3.5, skip: 0.7 }, 'skip'],
     [{ ...town, h: 11, lean: 0.03, doorCol: 2, lite: true }, 'doorCol'],
     [{ ...town, h: 11, lean: 0.03, doorCol: 2, lite: true }, 'lite'],
     [{ ...town, rubble: true, timber: false, n: 2, litP: 0.9 }, 'litP'],
@@ -489,4 +490,16 @@ test('a minaret or a spire tower is built in place of a house, from its foot at 
       'all stone',
     );
   }
+});
+
+test("a tower's `skip` leaves out that share of its windows on every face, and without it the tower is built as before", () => {
+  const kit = createHouseKit({ shapes });
+  const glass = KIT_KEYS.indexOf('glass');
+  const tower = extra => kit.housesFromSpecs([spec('tower', { h: 30, n: 10, w: 12, d: 12, ...extra })]);
+  const panes = built => built.kits[glass].position.length;
+  const all = tower({}),
+    few = tower({ skip: 0.75 });
+  assert.ok(panes(few) < panes(all) * 0.5, `${panes(few)} of ${panes(all)}`);
+  assert.ok(panes(few) > 0);
+  assert.deepEqual([...tower({ skip: 0 }).kits[glass].position], [...all.kits[glass].position]);
 });
