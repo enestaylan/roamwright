@@ -11,6 +11,17 @@ import { TRS } from './primitives.js';
  * @type {ReadonlyArray<string>}
  */
 export const KIT_KEYS = Object.freeze(['wall', 'stone', 'wood', 'roof', 'glass', 'cloth', 'trim', 'stain', 'rubble']);
+
+/**
+ * Shared nominal house and square-tower dimensions in metres used by `createTownHouses` and the house kit's tower form.
+ */
+export const TOWN_HOUSE_METRICS = Object.freeze({
+  storey: 3.05,
+  parapet: 0.85,
+  towerShare: 0.8,
+  towerLift: 3,
+  towerCorbels: 1.15,
+});
 /** A bit for each kind of {@link KIT_KEYS}, in its order: every kind wanted. */
 export const EVERY_KIND = (1 << KIT_KEYS.length) - 1;
 /**

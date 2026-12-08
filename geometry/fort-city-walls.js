@@ -12,18 +12,19 @@ import { GB } from './builder.js';
 import { createHouseKit } from './house-kit.js';
 import { gateFrame } from './land-town-ground.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from './primitives.js';
-import { addRoundTower } from './fort-parts.js';
+import { addRoundTower, CITY_WALL } from './fort-parts.js';
 import { wallFace } from './fort-wall-face.js';
 import { createGreatWalls } from './fort-great-walls.js';
 
-const WALL_H = 8.4;
-const WALL_T = 3;
-const TOWER = 8.5;
-const GATE = 8;
+export { CITY_WALL };
+
+const WALL_H = CITY_WALL.height;
+const WALL_T = CITY_WALL.thickness;
+const TOWER = CITY_WALL.tower;
+const GATE = CITY_WALL.gate;
 const GATE_SPRING = 3.4; // arch spring height above ground on a round-towered wall, metres
 const GATE_POINT = 0.3; // pointed arch crown lift ratio
-const GATE_HEAD = 5.6; // lintel passage clearance height on a square-towered wall, metres
-const GATEHOUSE_T = WALL_T + 0.6; // gatehouse block thickness over a lintel passage, metres
+const GATE_HEAD = CITY_WALL.gateHead; // lintel passage clearance height on a square-towered wall, metres
 const GATE_FIRE_OUT = 1.8; // brazier distance beyond gate towers in metres
 const GATE_FIRE_SIDE = 1.2; // brazier lateral offset outside passage edges in metres
 const GATE_LAMP_DOWN = 3.6; // lantern chain drop under passage crown in metres
@@ -32,9 +33,9 @@ const COURT_FIRE_OUT = 2.2;
 const COURT_LAMP = 3.3;
 
 const COURT_BAY = 7; // spacing between interior counterforts in metres
-const COURT_T = 1.6;
+const COURT_T = CITY_WALL.courtThickness;
 const COURT_WALK = 1.7; // walk depth below parapet top in metres
-const PARAPET_T = 0.55;
+const PARAPET_T = CITY_WALL.parapetThickness;
 const MERLON = 1.3;
 const CRENEL = 0.8;
 const CRENEL_SILL = 0.9;
@@ -44,21 +45,6 @@ const PIER = 1.5;
 const LIFTS = [0, 0.38, 0.72]; // masonry lift boundaries as shares of height between plinth and walk
 const PUTLOG = 0.16;
 const SOOT = [0.05, 0.045, 0.04];
-
-/**
- * Shared city-wall and court-wall dimensions in metres used by {@link createCityFortification}.
- */
-export const CITY_WALL = Object.freeze({
-  height: WALL_H,
-  thickness: WALL_T,
-  tower: TOWER,
-  gate: GATE,
-  gateHead: GATE_HEAD,
-  gatehouseThickness: GATEHOUSE_T,
-  gatehouseFace: GATEHOUSE_T / 2,
-  courtThickness: COURT_T,
-  parapetThickness: PARAPET_T,
-});
 
 /**
  * Creates a town-frame fortification kit bound to a world's ground sampler, collision hooks, unit shapes, and house-kit
