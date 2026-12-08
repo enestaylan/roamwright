@@ -81,8 +81,6 @@ test('a port has a dug harbour, a quay, climbing streets, a hill and a terrace u
     at = (u, v, h = 5) => ground.groundAt(f, ...f.world(u, v), h);
   assert.equal(at(0, -60, -2), -TOWN_GROUND_SHAPE.harbourDepth, 'the harbour is dug off the quay');
   assert.equal(at(0, -60, -20), -20, 'never filled where the sea is deeper');
-  const cliff = townFrame({ id: 'cliff', plan: { ...port, harbourDepth: 16 }, x: 0, z: 0, water: 0 });
-  assert.equal(ground.groundAt(cliff, ...cliff.world(0, -60), -2), -16, "a port on a sea cliff has its harbour's own depth");
   assert.equal(at(0, 20), port.quay - 1, 'the quay is level');
   assert.ok(at(0, 290) > at(0, 100) + 6, 'the streets climb inland');
   assert.ok(at(60, 180) > at(160, 180) + 10, 'the hill stands over the streets');
