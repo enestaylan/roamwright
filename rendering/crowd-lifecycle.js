@@ -20,7 +20,7 @@ import { registerCrowd } from './crowd-update.js';
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] - Seeded 2D hash forwarded to `registerCrowd`.
  * @param {string} [config.defaultSpace='world'] - Default space id for `addCrowd`.
  * @returns {{
- *   addCrowd: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string) => object,
+ *   addCrowd: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string, options?: object) => object,
  *   prepareCrowds: () => import('three').BufferGeometry[],
  *   prepareWhenReady: (walkerOrdered?: () => Promise<unknown> | null | undefined) => Promise<import('three').BufferGeometry[]> | null,
  *   batchCrowds: () => object,
@@ -38,19 +38,21 @@ export function createCrowdLifecycle({
 }) {
   let farFigures = null;
 
-  function addCrowd(list, tones, cx, cz, range, kind, beasts = null, space = defaultSpace) {
+  function addCrowd(list, tones, cx, cz, range, kind, beasts = null, space = defaultSpace, options = undefined) {
     return registerCrowd(crowds, list, tones, cx, cz, range, kind, {
       beasts,
       space,
       groundAt,
       ...(hash ? { hash } : {}),
+      ...options,
     });
   }
 
   function prepareCrowds() {
     const farOptions = head ? { head } : undefined;
-    farFigures ??= [farCrowdFigure('distant', farOptions), farCrowdFigure('remote', farOptions)];
-    batchManager.bakeWalksOnce(farFigures);
+    farFigures ??= [farCrowdFigure('distant', farOptions), farCrowdFigure('remote', farOptions), farCrowdFigure('press', farOptions)];
+    // Bake only distant and remote up front; the packed press walk bakes lazily when a crowd actually uses it.
+    batchManager.bakeWalksOnce(farFigures.slice(0, 2));
     return farFigures;
   }
 

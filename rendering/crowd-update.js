@@ -33,6 +33,8 @@ const HERD_AHEAD = 90; // metres beyond draw range to prefetch herd casts while 
 const LOOK_AHEAD = 75; // metres within which near look geometries are requested
 const REMOTE_FROM = 95;
 const REMOTE_EDGE = 5;
+const PRESS_FRONT = 18; // metres within which a press-1 front rank promotes to close skinned detail
+const PRESS_CLOSE = 11; // metres within which a press-2 deep member promotes from packed press to remote
 const REFERENCE_FOV = 68;
 const FITS_A_FRAME = 60;
 const POSE_ROW_COMPONENTS = CROWD_POSE_WIDTH * 4; // floats in one row of the RGBA float pose texture
@@ -57,6 +59,8 @@ const defaultHash = createHash(42);
  * @param {string} [options.space='world'] Space identifier containing this crowd.
  * @param {((spaceId: string, x: number, z: number) => number)|null} [options.groundAt=null] Ground height sampler for static standers.
  * @param {(x: number, y: number, salt?: number) => number} [options.hash] Seeded 2D hash for tint selection.
+ * @param {number} [options.press=0] Group-wide press depth tier (`0` open, `1` front gathering rank, `2` deep packed press).
+ * @param {boolean} [options.pressShadow=true] Whether group members cast shadows when rendered in the packed press tier.
  * @returns {object} Registered crowd record.
  */
 export function registerCrowd(
@@ -67,7 +71,7 @@ export function registerCrowd(
   cz,
   range,
   kind,
-  { beasts = null, space = 'world', groundAt = null, hash = defaultHash } = {},
+  { beasts = null, space = 'world', groundAt = null, hash = defaultHash, press = 0, pressShadow = true } = {},
 ) {
   for (let i = 0; i < list.length; i++) {
     Object.assign(list[i], GROUND_UNKNOWN);
@@ -98,6 +102,8 @@ export function registerCrowd(
     space,
     hours: '',
     near: false,
+    press,
+    pressShadow,
   };
   crowds.push(crowd);
   return crowd;
@@ -265,26 +271,51 @@ export function createCrowdUpdater({
     motion.ground = clamp((currentSpace.ground(here.x + dx, here.z + dz) - currentSpace.ground(here.x - dx, here.z - dz)) / 0.8, -0.8, 0.8);
   }
 
-  function drawPerson(g, kind) {
-    const { variants, distant, unshadowed, remote, remoteUnshadowed } = batches.batches,
+  function drawPerson(g, kind, crowdPress = 0, crowdPressShadow = true) {
+    const {
+        variants,
+        distant,
+        unshadowed,
+        remote,
+        remoteUnshadowed,
+        press: pressBatch = remote,
+        pressUnshadowed = remoteUnshadowed,
+      } = batches.batches,
       { x, y, z, speed, focus } = here,
       t = view.t,
       cp = camera.position,
       variant = variants[g.look],
       scale = g.s * variant.tall,
       radius = 0.12 + 1.05 * scale,
-      casts = view.shadows && visibility.castsShadow(x, y + 0.92 * scale, z, radius, currentLight, currentShadowRange, currentShadowFar);
+      press = g.press || crowdPress,
+      pressShadow = g.pressShadow && crowdPressShadow,
+      casts =
+        view.shadows &&
+        (press < 2 || pressShadow) &&
+        visibility.castsShadow(x, y + 0.92 * scale, z, radius, currentLight, currentShadowRange, currentShadowFar);
     if (!visibility.inView(x, y + 0.92 * scale, z, radius, view.reflect, casts, currentLight, currentWater)) return;
     const inCamera = visibility.inCamera !== false;
     const d2 = (x - cp.x) ** 2 + (y + 0.92 * scale - cp.y) ** 2 + (z - cp.z) ** 2;
-    g.lod = detailLevel(d2 * view.detailInvSq, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP);
-    if (!variant.lod) {
-      if (inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens)) batches.wantLook(variant);
+    const lens2 = view.lens * view.lens;
+    let batch;
+    if (press >= 2) {
       g.lod = 0;
+      g.remote = true;
+      batch = d2 > PRESS_CLOSE * PRESS_CLOSE * lens2 ? (casts ? pressBatch : pressUnshadowed) : casts ? remote : remoteUnshadowed;
+    } else if (press === 1 && d2 > PRESS_FRONT * PRESS_FRONT * lens2) {
+      g.lod = 0;
+      g.remote = true;
+      batch = casts ? pressBatch : pressUnshadowed;
+    } else {
+      g.lod = detailLevel(d2 * view.detailInvSq, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP);
+      if (!variant.lod) {
+        if (inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * lens2)) batches.wantLook(variant);
+        g.lod = 0;
+      }
+      if (inCamera && g.lod && !g.fall && onFootShade) onFootShade(x, y, z, scale, d2);
+      g.remote = !g.lod && d2 > (g.remote ? view.remoteIn : view.remoteOut);
+      batch = g.lod ? variant.lod[3 - g.lod] : g.remote ? (casts ? remote : remoteUnshadowed) : casts ? distant : unshadowed;
     }
-    if (inCamera && g.lod && !g.fall && onFootShade) onFootShade(x, y, z, scale, d2);
-    g.remote = !g.lod && d2 > (g.remote ? view.remoteIn : view.remoteOut);
-    const batch = g.lod ? variant.lod[3 - g.lod] : g.remote ? (casts ? remote : remoteUnshadowed) : casts ? distant : unshadowed;
     const drawColour = inCamera || !batch.shadowRows;
     g.dir = easeHeading(g.dir, here.yaw, t - g.lastSeen, PERSON_TURN);
     g.lastSeen = t;
@@ -352,8 +383,11 @@ export function createCrowdUpdater({
       const count = Math.ceil(c.list.length * crowdShare);
       for (let i = 0; i < count; i++) {
         const g = c.list[i],
+          press = g.press || c.press || 0,
           variant = variants[g.look];
-        if (variant && !variant.lod && followRoutine(g) && (here.x - x) ** 2 + (here.z - z) ** 2 < LOOK_AHEAD * LOOK_AHEAD)
+        if (press >= 2) continue;
+        const reach = press === 1 ? PRESS_FRONT : LOOK_AHEAD;
+        if (variant && !variant.lod && followRoutine(g) && (here.x - x) ** 2 + (here.z - z) ** 2 < reach * reach)
           batches.orderLook(variant);
       }
     }
@@ -444,7 +478,7 @@ export function createCrowdUpdater({
         if (c.bodyPlate && onMemberSeen && Math.abs(g.fall) < 0.95)
           onMemberSeen(c.bodyPlate, here.x, here.y, here.z, 1.85 * g.s * batches.batches.variants[g.look].tall);
         if (c.herd) drawBeast(c.herd, g);
-        else drawPerson(g, c.kind);
+        else drawPerson(g, c.kind, c.press || 0, c.pressShadow !== false);
       }
       if (c.herd) herds.herdEnd(c.herd);
     }

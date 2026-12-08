@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { geometryOf } from '../geometry/builder.js';
+import { farCrowdArrays, farCrowdFigure } from '../geometry/crowd-far.js';
+import { createCrowdLookBuilder } from '../geometry/crowd-look.js';
+import { createFigureBuilder } from '../geometry/figure-body.js';
+import { CrowdFigure } from '../motion/crowd-figure.js';
+import { CROWD_PRESS_DEFAULTS, markCrowdPress } from '../motion/crowd-press.js';
+import { crowdPose } from '../motion/crowd-pose.js';
+import { createCrowdAlarms } from '../motion/crowd-alarms.js';
+import { createCrowdBatches } from '../rendering/crowd-batches.js';
+import { createCrowdUpdater, registerCrowd } from '../rendering/crowd-update.js';
+import { createCrowdVisibility } from '../rendering/crowd-visibility.js';
+import { createFigureAssembler } from '../rendering/figure-skeleton.js';
+
+const { buildBody, kit } = createFigureBuilder();
+const { assembleFigure } = createFigureAssembler({
+  material: () => new THREE.MeshStandardMaterial({ vertexColors: true }),
+  holds: kit.holds,
+});
+const buildFig = (look, seed, _near, bodies) => {
+  const far = bodies?.[0] || buildBody(look, seed, 1);
+  return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
+};
+
+test('press far crowd geometry is lighter than remote and keeps valid crowd attributes', () => {
+  const remoteArr = farCrowdArrays('remote');
+  const pressArr = farCrowdArrays('press');
+  assert.ok(pressArr.index.length > 0);
+  assert.ok(pressArr.index.length / 3 <= 140, `expected <= 140 tris, got ${pressArr.index.length / 3}`);
+  assert.ok(pressArr.index.length < remoteArr.index.length / 2);
+  const pressGeo = farCrowdFigure('press');
+  assert.equal(pressGeo.attributes.position.count, pressArr.position.length / 3);
+  assert.ok(pressGeo.attributes.aPalette && pressGeo.attributes.aJoints && pressGeo.attributes.aWeight);
+  pressGeo.dispose();
+});
+
+test('markCrowdPress classifies radial gatherings, linear ranks, and flat tiers', () => {
+  const radial = [
+    { ax: 5, az: 0 },
+    { ax: 12, az: 0 },
+    { ax: 20, az: 0 },
+    { ax: 30, az: 0 },
+  ];
+  markCrowdPress(radial, { center: [0, 0], frontRadius: 8, deepRadius: 15, shadow: false, shadowFromRadius: 28 });
+  assert.deepEqual(
+    radial.map(m => [m.press, m.pressShadow]),
+    [
+      [CROWD_PRESS_DEFAULTS.open, true],
+      [CROWD_PRESS_DEFAULTS.front, true],
+      [CROWD_PRESS_DEFAULTS.deep, false],
+      [CROWD_PRESS_DEFAULTS.deep, true],
+    ],
+  );
+
+  const ranks = [
+    { ax: 0, az: 2 },
+    { ax: 0, az: 6 },
+    { ax: 0, az: 14 },
+    { ax: 0, az: 24 },
+  ];
+  markCrowdPress(ranks, { origin: [0, 0], axis: [0, 1], frontDepth: 3, deepDepth: 8, shadow: false, shadowFromDepth: 20 });
+  assert.deepEqual(
+    ranks.map(m => [m.press, m.pressShadow]),
+    [
+      [0, true],
+      [1, true],
+      [2, false],
+      [2, true],
+    ],
+  );
+
+  const flat = [{ ax: 0, az: 0 }];
+  markCrowdPress(flat, { tier: 2, shadow: false });
+  assert.equal(flat[0].press, 2);
+  assert.equal(flat[0].pressShadow, false);
+  const figure = new CrowdFigure(flat[0]);
+  assert.equal(figure.press, 2);
+  assert.equal(figure.pressShadow, false);
+  assert.equal(new CrowdFigure().press, 0);
+  assert.equal(new CrowdFigure().pressShadow, true);
+});
+
+test('crowd batches allocate press meshes only when needed and route press members by depth', () => {
+  const scene = new THREE.Scene();
+  const batches = createCrowdBatches({
+    scene,
+    buildFigure: buildFig,
+    buildCrowdLook: createCrowdLookBuilder({ buildBody }),
+    crowdPose,
+    pickLook: () => 0,
+  });
+
+  // Without press members, passing three far figures allocates no press batches.
+  const openCrowds = [];
+  registerCrowd(openCrowds, [{ ax: 0, az: -15, bx: 0, bz: -15, sp: 0, ph: 0, s: 1 }], [0x665544], 0, 0, 200, 'city', {
+    groundAt: () => 0,
+  });
+  const openBuilt = batches.buildCrowdBatches([farCrowdFigure('distant'), farCrowdFigure('remote'), farCrowdFigure('press')], openCrowds);
+  assert.equal(openBuilt.press, openBuilt.remote);
+  assert.ok(!openBuilt.batches.some(b => b.mesh.name === 'Crowd press'));
+
+  // With press members, press batches are allocated without depth-first prepass and receive deep/distant press members.
+  const crowds = [];
+  const members = [
+    { ax: 0, az: -15, bx: 0, bz: -15, sp: 0, ph: 0, s: 1, press: 0, pressShadow: true }, // close open -> near LOD
+    { ax: 0, az: -15, bx: 0, bz: -15, sp: 0, ph: 0, s: 1, press: 1, pressShadow: true }, // close press-1 -> near LOD
+    { ax: 0, az: -30, bx: 0, bz: -30, sp: 0, ph: 0, s: 1, press: 1, pressShadow: true }, // mid press-1 -> press shadowed
+    { ax: 0, az: -20, bx: 0, bz: -20, sp: 0, ph: 0, s: 1, press: 2, pressShadow: false }, // deep press unshadowed -> pressUnshadowed
+    { ax: 0, az: -22, bx: 0, bz: -22, sp: 0, ph: 0, s: 1, press: 2, pressShadow: true }, // deep press rim -> press shadowed
+    { ax: 0, az: -6, bx: 0, bz: -6, sp: 0, ph: 0, s: 1, press: 2, pressShadow: true }, // very close press-2 -> remote shadowed
+  ];
+  registerCrowd(crowds, members, [0x665544], 0, 0, 200, 'city', { groundAt: () => 0 });
+  const built = batches.buildCrowdBatches([farCrowdFigure('distant'), farCrowdFigure('remote'), farCrowdFigure('press')], crowds);
+  assert.equal(built.press.mesh.name, 'Crowd press');
+  assert.equal(built.press.first, null);
+  assert.equal(built.pressUnshadowed.mesh.name, 'Crowd press outside shadow map');
+  assert.equal(built.pressUnshadowed.first, null);
+
+  const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.2, 500);
+  camera.position.set(0, 1.7, 0);
+  camera.lookAt(0, 1.7, -30);
+  camera.updateMatrixWorld();
+
+  const updater = createCrowdUpdater({
+    camera,
+    getTime: () => 1,
+    getShadowsEnabled: () => true,
+    getLightDir: () => ({ x: 0.4, y: 0.8, z: 0.4 }),
+    getSpace: () => ({ id: 'world', ground: () => 0 }),
+    crowds,
+    batches,
+    visibility: createCrowdVisibility(),
+    alarms: createCrowdAlarms(),
+    crowdPose,
+  });
+  updater.updateCrowds();
+
+  assert.equal(built.press.count, 2); // mid press-1 + deep press rim
+  assert.equal(built.pressUnshadowed.count, 1); // deep press interior
+  assert.equal(built.remote.count, 1); // very close press-2 promoted to remote
+  assert.equal(built.variants[0].lod[0].count, 2); // close open + close press-1
+  batches.dropCrowdBatches();
+});

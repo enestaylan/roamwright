@@ -33,6 +33,7 @@ export { createDragonPose, dragonPose } from './dragon-pose.js';
 
 // ── Crowds ───────────────────────────────────────────────────────────────
 export { CrowdFigure } from './crowd-figure.js';
+export { CROWD_PRESS_DEFAULTS, markCrowdPress } from './crowd-press.js';
 export { createCrowdPoser, crowdMotion, crowdPose } from './crowd-pose.js';
 export { grazeRound } from './crowd-herd.js';
 export { fieldTeamAt, placeFieldCrew } from './field-teams.js';

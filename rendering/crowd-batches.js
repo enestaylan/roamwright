@@ -290,9 +290,11 @@ export function createCrowdBatches({
   }
 
   function bakeWalksOnce(fars) {
-    if (walkTextures.length) return;
-    walkTextures = bakeCrowdWalks(fars, lookFigure(0, ...looks[0]), crowdPose);
-    if (releaseWalkPixels) for (const texture of walkTextures) onCardOnly(texture);
+    if (walkTextures.length >= fars.length) return;
+    const missing = fars.slice(walkTextures.length);
+    const baked = bakeCrowdWalks(missing, lookFigure(0, ...looks[0]), crowdPose);
+    if (releaseWalkPixels) for (const texture of baked) onCardOnly(texture);
+    walkTextures.push(...baked);
   }
 
   function raiseLook(v, batches) {
@@ -395,10 +397,12 @@ export function createCrowdBatches({
     warmFigure ??= warmFor(mat, casting);
     const pick = (i, salt, a) => a[(hash(i, salt, 79) * a.length) | 0];
     const sizes = new Uint16Array(looks.length);
-    let row = 0;
+    let row = 0,
+      pressCount = 0;
     for (const c of groups)
       for (let i = 0; i < c.list.length; i++) {
         const g = c.list[i];
+        if (g.press > 0 || c.press > 0) pressCount++;
         const look = resolveLook(c, g, i, pick);
         g.look = look;
         g.row = row++;
@@ -441,8 +445,9 @@ export function createCrowdBatches({
           : null,
       );
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
-    bakeWalksOnce(fars);
-    const [unshadowed, distant, remoteUnshadowed, remote] = fars.flatMap((far, level) => {
+    const hasPress = fars.length > 2 && pressCount > 0;
+    bakeWalksOnce(hasPress ? fars : fars.slice(0, 2));
+    const [unshadowed, distant, remoteUnshadowed, remote] = fars.slice(0, 2).flatMap((far, level) => {
       far.deleteAttribute('aJoints');
       far.deleteAttribute('aWeight');
       const walk = walkTextures[level],
@@ -456,8 +461,32 @@ export function createCrowdBatches({
       ];
     });
     batches.push(distant, unshadowed, remote, remoteUnshadowed);
+    let press = remote,
+      pressUnshadowed = remoteUnshadowed;
+    if (hasPress) {
+      const far = fars[2];
+      far.deleteAttribute('aJoints');
+      far.deleteAttribute('aWeight');
+      const walk = walkTextures[2],
+        farMat = crowdMaterial('colour', walk),
+        farCasting = [crowdMaterial('depth', walk), crowdMaterial('distance', walk)];
+      // Packed press crowds skip the depth-first prepass so dense gatherings do not double their vertex submissions.
+      pressUnshadowed = createCrowdBatch(scene, geometryView(far), pressCount, farMat, farCasting, 'Crowd press outside shadow map', false);
+      press = createCrowdBatch(scene, far, pressCount, farMat, farCasting, 'Crowd press', true);
+      batches.push(press, pressUnshadowed);
+    }
     poseTexture.needsUpdate = true;
-    activeBatches = { groupCount: allGroups.length, variants, distant, unshadowed, remote, remoteUnshadowed, batches };
+    activeBatches = {
+      groupCount: allGroups.length,
+      variants,
+      distant,
+      unshadowed,
+      remote,
+      remoteUnshadowed,
+      press,
+      pressUnshadowed,
+      batches,
+    };
     return activeBatches;
   }
 
