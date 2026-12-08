@@ -1,0 +1,173 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Pre-show GPU upload and shadow reveal</title>
+<script type="importmap">
+  {"imports":{"three":"../node_modules/three/build/three.module.js"}}
+</script>
+<pre id="result">Running</pre>
+<script type="module">
+  import * as THREE from 'three';
+  import { releaseArray } from '../geometry/builder.js';
+  import { createPreShow } from '../rendering/pre-show.js';
+  import { onCardOnly } from '../rendering/textures.js';
+  import { createHandOver } from '../runtime/hand-over.js';
+
+  const result = document.querySelector('#result');
+  try {
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    renderer.setSize(64, 64);
+    renderer.shadowMap.enabled = true;
+    const gl = renderer.getContext();
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    camera.position.set(0, 2, 6);
+    camera.lookAt(0, 0, 0);
+    const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+    sun.position.set(4, 8, 4);
+    sun.castShadow = true;
+    scene.add(sun);
+
+    const sceneRT = new THREE.WebGLRenderTarget(64, 64, {
+      type: THREE.HalfFloatType,
+      samples: 4,
+      depthTexture: new THREE.DepthTexture(64, 64),
+    });
+
+    // Build a hidden subtree with 5 shadow-casting meshes, releaseArray on upload, a map texture and an onBeforeCompile texture.
+    const extraPixels = new Uint8Array(64 * 64 * 4).fill(180);
+    const extraTex = onCardOnly(new THREE.DataTexture(extraPixels, 64, 64));
+    extraTex.generateMipmaps = true;
+    extraTex.minFilter = THREE.LinearMipmapLinearFilter;
+    extraTex.needsUpdate = true;
+
+    const mapPixels = new Uint8Array(32 * 32 * 4).fill(200);
+    const mapTex = onCardOnly(new THREE.DataTexture(mapPixels, 32, 32));
+    mapTex.generateMipmaps = true;
+    mapTex.minFilter = THREE.LinearMipmapLinearFilter;
+    mapTex.needsUpdate = true;
+
+    const material = new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.8 });
+    material.customProgramCacheKey = () => 'pre-show-test-custom';
+    material.onBeforeCompile = shader => {
+      shader.uniforms.uExtra = { value: extraTex };
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uExtra;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= texture2D(uExtra, vec2(0.5)).rgb;');
+    };
+
+    const hiddenGroup = new THREE.Group();
+    hiddenGroup.visible = false;
+    const meshes = [];
+    for (let i = 0; i < 5; i++) {
+      const geo = new THREE.BoxGeometry(0.6, 0.6, 0.6, 6, 6, 6);
+      for (const attr of Object.values(geo.attributes)) attr.onUpload(releaseArray);
+      if (geo.index) geo.index.onUpload(releaseArray);
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.position.set((i - 2) * 0.9, 0, 0);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      hiddenGroup.add(mesh);
+      meshes.push(mesh);
+    }
+    scene.add(hiddenGroup);
+
+    const standaloneGeo = new THREE.BoxGeometry(0.4, 0.4, 0.4);
+    for (const attr of Object.values(standaloneGeo.attributes)) attr.onUpload(releaseArray);
+    if (standaloneGeo.index) standaloneGeo.index.onUpload(releaseArray);
+
+    // Track WebGL buffer & texture uploads.
+    let bufCalls = 0;
+    let texCalls = 0;
+    let mipCalls = 0;
+    const origBufData = gl.bufferData.bind(gl);
+    gl.bufferData = (...args) => {
+      bufCalls++;
+      return origBufData(...args);
+    };
+    const origTexImage2D = gl.texImage2D.bind(gl);
+    gl.texImage2D = (...args) => {
+      texCalls++;
+      return origTexImage2D(...args);
+    };
+    const origTexSubImage2D = gl.texSubImage2D.bind(gl);
+    gl.texSubImage2D = (...args) => {
+      texCalls++;
+      return origTexSubImage2D(...args);
+    };
+    const origGenMip = gl.generateMipmap.bind(gl);
+    gl.generateMipmap = (...args) => {
+      mipCalls++;
+      return origGenMip(...args);
+    };
+
+    // Prime an initial frame with the hidden group off.
+    renderer.setRenderTarget(sceneRT);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    bufCalls = texCalls = mipCalls = 0;
+
+    let yields = 0;
+    let handOver;
+    const painted = async () => {
+      yields++;
+      handOver.frameDrawn();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    };
+    handOver = createHandOver({ painted, frameShare: () => 256 * 1024 });
+
+    const preShow = createPreShow({
+      renderer,
+      scene,
+      camera,
+      target: () => sceneRT,
+      handOver,
+      painted,
+      maxMeshesPerFrame: 2,
+      maxTexturesPerFrame: 1,
+      shadowBatchSize: 2,
+    });
+
+    const prep = await preShow.prepare(hiddenGroup, {
+      textures: [extraTex],
+      geometries: [standaloneGeo],
+    });
+    if (prep.textures !== 2 || prep.geometries !== 6) throw Error(`unexpected prepare counts: ${JSON.stringify(prep)}`);
+    if (hiddenGroup.visible !== false) throw Error('prepare left hidden group visible');
+    if (bufCalls < 12) throw Error(`expected VBO uploads during prepare, got ${bufCalls}`);
+    if (texCalls < 2 || mipCalls < 2) throw Error(`expected texture + mip uploads during prepare, got tex=${texCalls} mip=${mipCalls}`);
+    if (yields < 3) throw Error(`expected paced yields, got ${yields}`);
+    if (extraTex.image.data !== null || mapTex.image.data !== null) throw Error('onCardOnly did not free texture data on initTexture');
+    for (const m of meshes) {
+      if (m.geometry.attributes.position.array !== null) throw Error('releaseArray did not free geometry position array on pre-upload');
+    }
+    if (standaloneGeo.attributes.position.array !== null) throw Error('releaseArray did not free standalone geometry array');
+    if (renderer.getRenderTarget() !== null || camera.layers.mask !== 1 || sun.layers.mask !== 1) {
+      throw Error('prepare leaked renderer or layer state');
+    }
+    if (gl.getError()) throw Error('WebGL error during prepare');
+
+    // Now reveal the hidden group and draw: zero bufferData / texImage2D / generateMipmap should occur for it.
+    bufCalls = texCalls = mipCalls = 0;
+    const rev = preShow.reveal(hiddenGroup, { initialBatch: 1, batchSize: 2 });
+    if (meshes.filter(m => m.castShadow).length !== 1) throw Error('reveal did not cap initial shadow casters to 1');
+    hiddenGroup.visible = true;
+    renderer.setRenderTarget(sceneRT);
+    renderer.render(scene, camera);
+    if (bufCalls !== 0 || texCalls !== 0 || mipCalls !== 0) {
+      throw Error(`unexpected first-show GPU uploads after prepare: buf=${bufCalls} tex=${texCalls} mip=${mipCalls}`);
+    }
+    await rev.done;
+    if (meshes.filter(m => m.castShadow).length !== 5) throw Error('reveal did not restore all shadow casters');
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    if (gl.getError()) throw Error('WebGL error during reveal render');
+
+    preShow.dispose();
+    sceneRT.dispose();
+    renderer.dispose();
+    result.textContent = 'PASS pre-show paced texture/VBO uploads, releaseArray, pipeline warmup and staggered shadow reveal';
+  } catch (error) {
+    result.textContent = 'FAIL ' + error.stack;
+  }
+</script>

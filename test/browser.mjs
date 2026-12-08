@@ -14,6 +14,7 @@ const fixtures = [
   'cart-track',
   'shadow-passes',
   'shader-warmup',
+  'pre-show',
   'piece-batch',
   'cell-lod',
   'post-processing',

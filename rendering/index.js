@@ -13,6 +13,8 @@ export {
   isUnsignedFloatInternalFormat,
 } from './target-format.js';
 export { createPipelineWarmup } from './warm-pipelines.js';
+export { collectSubtreeTextures, createPreShow, geometryByteSize, textureByteSize } from './pre-show.js';
+export { createShadowReveal } from './shadow-reveal.js';
 export { createDaylightSky, createSkyPanorama, createSkyTexture } from './daylight-sky.js';
 export { bindKeyboardOrbit, createOrbitCamera } from './orbit-camera.js';
 export { createDayCycle, luminanceOf } from './day-cycle.js';
