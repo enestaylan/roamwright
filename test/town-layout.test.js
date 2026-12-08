@@ -376,6 +376,25 @@ test('a pitched district given flat and round shares lays them from the same dra
   assert.equal(houses.shapeHouse({ w: 5, d: 9, faces: 'lane', district: 'default' }, mulberry32(1)).form, 'hip');
 });
 
+test('a pitched district given a steeper pitch lays the same houses under taller roofs', () => {
+  const base = { style: 'stone', render: [0x8a8478], storeys: [1, 2], shops: 0.2, lit: 0 };
+  const lots = Array.from({ length: 120 }, (_, i) => ({ w: 6 + (i % 5), d: 8 + (i % 4), faces: 'lane', district: 'default' }));
+  const lay = pitched => {
+    const houses = createTownHouses({ styles: { default: { ...base, pitched } } });
+    const rng = mulberry32(21);
+    return lots.map(lot => houses.shapeHouse(lot, rng));
+  };
+  const plain = lay({ hip: 0.3, round: 0.1 });
+  assert.deepEqual(lay({ hip: 0.3, round: 0.1, pitch: 1 }), plain, 'a pitch of 1 is the default');
+  const steep = lay({ hip: 0.3, round: 0.1, pitch: 1.4 });
+  assert.deepEqual(
+    steep.map(s => ({ ...s, rise: 0 })),
+    plain.map(s => ({ ...s, rise: 0 })),
+    'the same houses from the same draws',
+  );
+  for (let i = 0; i < plain.length; i++) assert.ok(Math.abs(steep[i].rise - plain[i].rise * 1.4) < 1e-9, `house ${i}`);
+});
+
 const DEFAULT_LIKE = {
   style: 'courtyard',
   render: [0xd8c7a2, 0xcdb48a, 0xe0d2b4],
