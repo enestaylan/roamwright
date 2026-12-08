@@ -77,7 +77,7 @@ const terrain = createHeightfieldMesh({
 });
 worldGroup.add(terrain);
 
-// Arrange all 9 forms around a gentle crescent plaza so every facade catches the low sun and nothing is clipped.
+// Arrange the forms (and the low round house under its dome and its cone) around a gentle crescent plaza so every facade catches the low sun and nothing is clipped.
 const linear = hex => new THREE.Color(hex).toArray();
 const walls = [0xdac9a8, 0xc9b38e, 0xe4d9c0, 0xbfa682],
   roofs = [0x824a38, 0x5d4b40, 0x945d3c, 0x6b4738];
@@ -88,6 +88,8 @@ const layout = [
   { form: 'flat', x: 10.5, z: -10.5, rot: -0.1, style: 'town' },
   { form: 'tower', x: 21.5, z: -7.5, rot: -0.25, style: 'stone' },
   { form: 'round', x: 25, z: 5, rot: -0.65, style: 'town' },
+  { form: 'roundhouse', x: 25.5, z: 16.5, rot: -2.2, style: 'stone', cap: 'dome' },
+  { form: 'roundhouse', x: 32, z: -3, rot: -1.5, style: 'town', cap: 'cone' },
   { form: 'dome', x: 14, z: 12.5, rot: -2.6, style: 'stone' },
   { form: 'courtyard', x: -3.5, z: 13.5, rot: Math.PI, style: 'town', variant: 1 },
   { form: 'courtyard', x: -21, z: 9, rot: 2.55, style: 'stone', variant: 2 },
@@ -113,6 +115,7 @@ const specs = layout.map((item, i) => {
     seed: seed * 31 + i,
     streetLit: true,
     extra: item.extra,
+    ...(item.cap ? { cap: item.cap, r: 3.4, h: 5.4 } : {}),
     ...(item.variant === 1 ? { court: [4.8, 3.8], wind: [-3.2, 3.2, 0], windH: 3 } : {}),
     ...(item.variant === 2 ? { up: [-2.4, -2, 4, 3.4, 2.5], dome: [2.8, 1.9, 1.5, 0.2], rc: linear(0x3f7a8a), shop: true } : {}),
   };
@@ -173,6 +176,7 @@ const views = {
   street: { eye: [-28, 22, 46], target: [1, 3.8, 1] },
   courtyards: { eye: [-26, 13, 30], target: [-10, 3.5, 11] },
   towers: { eye: [36, 13, 24], target: [18, 4.5, -1] },
+  round: { eye: [20, 11, 40], target: [29, 3, 5] },
 };
 
 createOrbitCamera({

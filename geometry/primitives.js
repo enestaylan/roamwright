@@ -141,6 +141,46 @@ export const DEFAULT_STONE_JOINTS = Object.freeze(
     [0.12, 0.3, -0.95, 0.4],
   ]),
 );
+/**
+ * A unit dome laid in gores, as lead sheet or stone is laid over a dome: a half sphere of radius 0.5 on y = 0, `gores` flat
+ * panels round it, each straight across between two seams and curved from the foot to the crown, so the seams between
+ * them catch the light differently from each side. One seam faces +z. Not indexed: each gore has its own normals.
+ * @param {number} [gores=16] - Panels round the dome.
+ * @param {number} [rings=7] - Courses of each panel from the foot to the crown.
+ * @returns {THREE.BufferGeometry} The dome, `gores * (2 * rings - 1)` triangles.
+ */
+export function goredDomeGeometry(gores = 16, rings = 7) {
+  const position = [],
+    normal = [],
+    at = (j, i) => {
+      const a = (j * TAU) / gores,
+        e = (i / rings) * (Math.PI / 2);
+      return [0.5 * Math.cos(e) * Math.sin(a), 0.5 * Math.sin(e), 0.5 * Math.cos(e) * Math.cos(a)];
+    },
+    facing = (j, i) => {
+      const a = ((j + 0.5) * TAU) / gores,
+        e = (i / rings) * (Math.PI / 2);
+      return [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)];
+    },
+    put = (j, i, side) => {
+      position.push(...at(j + side, i));
+      normal.push(...facing(j, i));
+    };
+  for (let j = 0; j < gores; j++)
+    for (let i = 0; i < rings; i++) {
+      put(j, i, 0);
+      put(j, i, 1);
+      put(j, i + 1, 1);
+      if (i === rings - 1) continue; // the crown: the gore closes to a point
+      put(j, i, 0);
+      put(j, i + 1, 1);
+      put(j, i + 1, 0);
+    }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  return geometry;
+}
 const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
   cyl6 = new THREE.CylinderGeometry(0.5, 0.5, 1, 6).translate(0, 0.5, 0);
 /**
@@ -185,6 +225,7 @@ export function createUnitShapes(fbm = createNoise().fbm, { stoneSeed = 0, stone
     cone16: new THREE.ConeGeometry(0.5, 1, 16).translate(0, 0.5, 0),
     taper16: new THREE.CylinderGeometry(0.3, 0.5, 1, 16).translate(0, 0.5, 0), // `taper` rounded, for a smooth shaft that narrows as it rises
     dome16: new THREE.SphereGeometry(0.5, 20, 8, 0, TAU, 0, Math.PI / 2),
+    domeGored: goredDomeGeometry(), // a dome in sixteen gores, for lead sheet or stone laid over it
   };
 }
 let plain = null;
