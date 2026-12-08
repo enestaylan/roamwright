@@ -21,14 +21,8 @@ import {
   createTownGarden,
   createTownHouses,
   createTownWorks,
-  layTown,
   mulberry32,
-  paintTown,
-  sandDriftShape,
-  sandStreets,
   SHIP_PRESETS,
-  streetDrifts,
-  townLots,
 } from 'roamwright';
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
 import { createPlantTints } from 'roamwright/geometry/plant-tints.js';
@@ -40,6 +34,8 @@ import { oneOf } from 'roamwright/geometry/ship-kit.js';
 import { YARD_STOWED } from 'roamwright/geometry/ship-rig.js';
 import { townFrame } from 'roamwright/geometry/land-town-ground.js';
 import { sstep, TAU } from 'roamwright/math/scalar.js';
+import { buildCompounds, DOMES, PALACE, TEMPLE } from './town-fittings-compounds.js';
+import { buildSandQuarter, SAND } from './town-fittings-sand.js';
 import { initExample } from './stage.js';
 
 const { canvas, renderer, camera, scene, worldGroup, seed, noise, hash, shapes } = initExample({
@@ -49,14 +45,21 @@ const { canvas, renderer, camera, scene, worldGroup, seed, noise, hash, shapes }
 const params = new URL(location.href).searchParams;
 let night = params.has('night');
 
-// Coastal desert plain rising gently inland (-z) from a sheltered bay (+z).
+// Coastal desert plain rising gently inland (-z) from a sheltered bay (+z), levelled into a terrace under the palace, with a
+// flat-topped rise for the cluster of domes beyond the back wall.
 const QUAY_Y = 2.6;
 function groundAt(x, z) {
   if (z > 2) return Math.max(-7, -0.14 * (z - 2) - 0.6);
   const inland = Math.max(0, -z);
   const shelf = 2.4 * sstep(4, -6, z);
-  const dunes = sstep(90, 260, inland) * (16 * noise.fbm(x * 0.006, z * 0.006, 4, 17) + 6 * noise.ridged(x * 0.004, z * 0.004, 3, 29));
-  return shelf + 0.006 * Math.min(inland, 120) + dunes;
+  const terrace = sstep(80, 50, Math.max(Math.abs(x - PALACE.u) * 0.85, Math.abs(z + PALACE.v)));
+  const rise = sstep(DOMES.slope, DOMES.flat, Math.hypot(x - DOMES.u, z + DOMES.v));
+  const dunes =
+    (1 - terrace) *
+    (1 - rise) *
+    sstep(90, 260, inland) *
+    (16 * noise.fbm(x * 0.006, z * 0.006, 4, 17) + 6 * noise.ridged(x * 0.004, z * 0.004, 3, 29));
+  return shelf + 0.006 * Math.min(inland, 120) + dunes + DOMES.height * rise;
 }
 
 const sandCol = new THREE.Color(0xcab68c);
@@ -146,22 +149,24 @@ const K = fort.cityKit(sp, frame);
 K.town = { add: () => 0 };
 K.quarter = { add: () => {} };
 
+const townCommon = {
+  dressed: [0xd9cfb4, 0xcfc4a8],
+  brick: [0xb89a74, 0xa88a66],
+  fired: [0x9a6a4a, 0x8e5f42],
+  domes: [0x2f6f80, 0x3a7a8a],
+  timber: [0x5a4632, 0x4a3828],
+  awning: [0xb04a32, 0x2f6a7a, 0xc9a24a],
+  clay: [0xa0603c],
+  brass: 0xb08b46,
+  earth: 0xa8916c,
+  water: 0x2a6f78,
+};
 const townHouses = createTownHouses({
   styles: {
     harbour: { render: [0xdccfb4, 0xd1c1a0, 0xe4dac4], roof: [0x9f8d72], trim: [0x5c4734], door: [0x4c3726] },
     estates: { render: [0xeae2cf, 0xe1d6be, 0xefe8d8], roof: [0x8b7c65], trim: [0x5c4734], door: [0x4c3726] },
   },
-  common: {
-    dressed: [0xd9cfb4, 0xcfc4a8],
-    fired: [0x9a6a4a, 0x8e5f42],
-    domes: [0x2f6f80, 0x3a7a8a],
-    timber: [0x5a4632, 0x4a3828],
-    awning: [0xb04a32, 0x2f6a7a, 0xc9a24a],
-    clay: [0xa0603c],
-    brass: 0xb08b46,
-    earth: 0xa8916c,
-    water: 0x2a6f78,
-  },
+  common: townCommon,
   form: 'courtyard',
   defaultDistrict: 'harbour',
   color: C,
@@ -218,7 +223,7 @@ const harbourKit = createHarbourKit({
 // Dressed stone quayside apron, timber pier and working harbour gear along the merchant waterfront.
 const buildRng = mulberry32(seed * 17 + 5);
 harbourKit.quayside(K.stone, buildRng, 118, QUAY_Y, 0xd6ccb4, -72);
-harbourKit.pier(K.wood, buildRng, frame, -54, 34, QUAY_Y);
+harbourKit.pier(K.wood, buildRng, frame, -54, 34, QUAY_Y, { angle: 0.22 }); // turned off straight out
 harbourKit.harbourGear(K.kit, buildRng, frame, -116, 12, QUAY_Y, 0, {
   half: 118,
   spare: x => Math.abs(x + 54) < 7,
@@ -261,145 +266,12 @@ harbourKit.harbourLanding(K, buildRng, harbourPlan, palms);
 harbourKit.seawall(K, buildRng, 0);
 harbourKit.navalYard(K, buildRng, 0);
 
-// East along the shore a small walled quarter the desert has come into: sand laid into its ground map across every street's
-// whole width, banked deeper against the walls (`sandStreets`), and drifts heaped along the wall feet and at the doorsteps,
-// one shared unit shape placed at each (`streetDrifts`, `sandDriftShape`). Town frame: x = SAND.x + u, z = SAND.z - v.
-const SAND = { x: 330, z: -8 };
-const sandPlan = layTown(
-  {
-    half: 46,
-    depth: 92,
-    inland: true,
-    town: {
-      margin: 5,
-      kept: [],
-      squares: [{ id: 'well', u: 14, v: 50, w: 16, d: 14 }],
-      streets: [
-        {
-          id: 'high',
-          w: 7,
-          pts: [
-            [0, 5],
-            [0, 87],
-          ],
-        },
-        {
-          id: 'cross',
-          w: 5,
-          pts: [
-            [-41, 34],
-            [41, 34],
-          ],
-        },
-      ],
-      districts: [{ id: 'quarter', u0: -41, u1: 41, v0: 5, v1: 87, lanes: 6, alleys: 4, lane: 3.5 }],
-    },
-  },
-  mulberry32(seed + 21),
-);
-const sandHouses = townLots(sandPlan, mulberry32(seed + 22)).filter(lot => !lot.open);
-const sandAtlas = paintTown(sandPlan, null, []).data;
-sandStreets(sandPlan, sandAtlas);
-const sandRandom = mulberry32(seed + 23);
-const sandY = (u, v) => groundAt(SAND.x + u, SAND.z - v);
-for (const lot of sandHouses) {
-  const x = SAND.x + lot.u,
-    z = SAND.z - lot.v,
-    n = 1 + (sandRandom() < 0.45),
-    y = Math.min(...[-1, 1].flatMap(a => [-1, 1].map(b => sandY(lot.u + (a * lot.w) / 2, lot.v + (b * lot.d) / 2))));
-  houseKit.genHouse(K.kit, {
-    x,
-    y,
-    z,
-    w: lot.w,
-    d: lot.d,
-    h: n * 3,
-    n,
-    rot: Math.atan2(lot.du, -lot.dv),
-    form: 'flat',
-    style: 'adobe',
-    col: C([0xdccfb4, 0xd1c1a0, 0xe4dac4][(sandRandom() * 3) | 0], 0.04, sandRandom),
-    rc: C(0xb8a88a, 0.04, sandRandom),
-    seed: (sandRandom() * 1e9) | 0,
-    found: 0.4,
-  });
-}
-const driftShape = sandDriftShape();
-for (const d of streetDrifts(sandPlan, sandHouses, sandRandom)) {
-  K.stone.add(
-    driftShape,
-    C(0xd4bb8e, 0.05, sandRandom),
-    TRS(SAND.x + d.u, sandY(d.u, d.v), SAND.z - d.v, d.length, d.height, d.reach, Math.atan2(d.nu, -d.nv)),
-  );
-}
-// the quarter's low wall, on its margin, with a gate where the high street comes in
-for (const [u, v, w, d] of [
-  [-25, 1.5, 42, 3],
-  [25, 1.5, 42, 3],
-  [0, 90.5, 92, 3],
-  [-44.5, 46, 3, 92],
-  [44.5, 46, 3, 92],
-]) {
-  K.stone.add(shapes.box, C(0xcdbd9b, 0.04, sandRandom), TRS(SAND.x + u, sandY(u, v) - 0.5, SAND.z - v, w, 3.6, d));
-}
-// The ground map drawn on a sheet over the land, four texels to the metre: paving, beaten earth, and the sand by its depth
-// (one minus paving and earth), rippled across the wind.
-const sheetTexels = 4,
-  sw = sandPlan.nu * sheetTexels,
-  sh = sandPlan.nv * sheetTexels,
-  sheet = new Uint8Array(sw * sh * 4),
-  pavingCol = [0xa8, 0x9c, 0x86],
-  earthCol = [0x9a, 0x84, 0x66],
-  sandColour = [0xd8, 0xbf, 0x93];
-function atlasAt(x, y, c) {
-  const i = Math.min(sandPlan.nu - 1, Math.max(0, x - 0.5)),
-    j = Math.min(sandPlan.nv - 1, Math.max(0, y - 0.5)),
-    i0 = Math.floor(i),
-    j0 = Math.floor(j),
-    i1 = Math.min(sandPlan.nu - 1, i0 + 1),
-    j1 = Math.min(sandPlan.nv - 1, j0 + 1),
-    a = i - i0,
-    b = j - j0,
-    at = (p, q) => sandAtlas[(q * sandPlan.nu + p) * 4 + c] / 255;
-  return (at(i0, j0) * (1 - a) + at(i1, j0) * a) * (1 - b) + (at(i0, j1) * (1 - a) + at(i1, j1) * a) * b;
-}
-for (let y = 0; y < sh; y++) {
-  for (let x = 0; x < sw; x++) {
-    const u = (x + 0.5) / sheetTexels,
-      v = (y + 0.5) / sheetTexels,
-      paved = atlasAt(u, v, 0),
-      earth = atlasAt(u, v, 1),
-      sand = Math.max(0, 1 - paved - earth),
-      ripple = 0.92 + 0.08 * Math.sin(TAU * (u * 0.62 + v * 0.38 + 0.35 * Math.sin(v * 0.21)) * 0.8),
-      grain = 0.94 + 0.12 * noise.vnoise(u * 0.6, v * 0.6, 5),
-      k = (y * sw + x) * 4;
-    for (let c = 0; c < 3; c++) {
-      sheet[k + c] = Math.min(255, (paved * pavingCol[c] + earth * earthCol[c] + sand * sandColour[c] * ripple) * grain);
-    }
-    sheet[k + 3] = 255;
-  }
-}
-const sheetTexture = new THREE.DataTexture(sheet, sw, sh);
-sheetTexture.colorSpace = THREE.SRGBColorSpace;
-sheetTexture.magFilter = THREE.LinearFilter;
-sheetTexture.minFilter = THREE.LinearMipmapLinearFilter;
-sheetTexture.generateMipmaps = true;
-sheetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-sheetTexture.needsUpdate = true;
-const sheetGeo = new THREE.PlaneGeometry(sandPlan.nu, sandPlan.nv, sandPlan.nu / 2, sandPlan.nv / 2).rotateX(-Math.PI / 2);
-const sheetPos = sheetGeo.attributes.position;
-for (let i = 0; i < sheetPos.count; i++) {
-  const u = sheetPos.getX(i),
-    v = sandPlan.nv / 2 - sheetPos.getZ(i);
-  sheetPos.setXYZ(i, SAND.x + u, sandY(u, v) + 0.04, SAND.z - v);
-}
-sheetGeo.computeVertexNormals();
-const sandSheet = new THREE.Mesh(
-  sheetGeo,
-  new THREE.MeshStandardMaterial({ map: sheetTexture, roughness: 0.97, polygonOffset: true, polygonOffsetFactor: -2 }),
-);
-sandSheet.receiveShadow = true;
-worldGroup.add(sandSheet);
+// The palace, the fort and the temple precinct (town-fittings-compounds.js).
+const kits = { houseKit, townHouses, townWorks, props, fort };
+const { doorsBefore } = buildCompounds({ K, frame, groundAt, seed, shapes, hash, worldGroup, palms, palette: townCommon, ...kits });
+
+// The sanded quarter east along the shore (town-fittings-sand.js).
+buildSandQuarter({ K, groundAt, seed, shapes, houseKit, noise, renderer, worldGroup });
 
 // Upload masonry, timber, rock, house-kit props, water pools, garden plants, palms and ships.
 const stoneMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
@@ -478,6 +350,10 @@ const lampUniforms = {
 const lampSpots = [];
 for (let x = -104; x <= 104; x += 26) lampSpots.push({ x, y: QUAY_Y + 3.5, z: -8 });
 for (let x = -80; x <= -16; x += 16) lampSpots.push({ x, y: groundAt(x, -46) + 3.5, z: -46 });
+for (const [u, v, y] of K.doors.slice(doorsBefore).flatMap(door => door.lamps ?? [])) {
+  const [x, z] = frame.world(u, v);
+  lampSpots.push({ x, y, z });
+}
 const streetLamps = createStreetLamps({
   lamps: lampSpots,
   color: new THREE.Color(1, 0.72, 0.36),
@@ -594,8 +470,12 @@ const views = {
   garden: { eye: [-92, 16, -92], target: [-36, 3.5, -52] },
   deadGarden: { eye: [24, 15, -94], target: [6, 1, -60] },
   harbour: { eye: [148, 36, 128], target: [-10, 4, -10] },
+  palace: { eye: [60, 62, -40], target: [-40, 8, -170] },
+  fort: { eye: [130, 30, -40], target: [64, 4, -94] },
+  temple: { eye: [TEMPLE.u + 30, 20, -TEMPLE.square + 30], target: [TEMPLE.u, 7, -TEMPLE.v] },
+  domes: { eye: [DOMES.u - 70, 44, -DOMES.v + 70], target: [DOMES.u, 16, -DOMES.v] },
   storm: { eye: [-60, 26, -110], target: [80, 48, -380] },
-  sand: { eye: [331, 6.5, -6], target: [329, 2, -50] },
+  sand: { eye: [SAND.x + 1, 6.5, SAND.z + 2], target: [SAND.x - 1, 2, SAND.z - 42] },
 };
 
 createOrbitCamera({
@@ -604,7 +484,7 @@ createOrbitCamera({
   renderer,
   scene,
   views,
-  initialView: new URLSearchParams(location.search).get('view') ?? 'garden',
+  initialView: views[params.get('view')] ? params.get('view') : 'garden',
   groundAt,
   minClearance: 2,
   minDistance: 10,

@@ -199,6 +199,9 @@ export { BURNED_DEFAULTS, burnHouse, kitScorched } from './town-burned.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';
 export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
+export { createTownPalace } from './town-palace.js';
+export { createTownTemple, templeFacing } from './town-temple.js';
+export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
 export { alongRim, createTownGarden } from './town-garden.js';
 export { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from './plant-garden.js';
 export { DATE_PALM, palmParts } from './plant-palm.js';
@@ -206,6 +209,7 @@ export { createWallRuns } from './wall-runs.js';
 export { addBattlement, addMerlonRow, addPortcullis, addRadialMerlons, addRampDeck, addRoundTower, wallGateFrames } from './fort-parts.js';
 export { createGreatWalls, greatGateMouth } from './fort-great-walls.js';
 export { createCityFortification } from './fort-city-walls.js';
+export { FOOTING, isFaced, wallFace } from './fort-wall-face.js';
 export { buildPortalGateway, portalGatewayLights } from './fort-portal.js';
 export {
   addCrenelRun,

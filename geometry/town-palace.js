@@ -1,0 +1,243 @@
+/**
+ * A walled town's ruling compound, built inside `plan.keep` of a town frame: a city's palace (domed hall behind a gateway,
+ * wings, a fountain court and palms), a garrison's dark stone keep (a cluster of towers in a plain curtain), and a small
+ * port's fort (one corner tower, barracks, a well and trough, lamps at the doors and two watch fires). Every piece goes
+ * through the caller's town-house placer and wall, gateway and prop builders, so a world keeps its own houses and colours.
+ * @module
+ */
+
+import { TAU } from '../math/scalar.js';
+import { doorAlong, middleDoor } from './house-kit-courtyard.js';
+import { C as defaultColor } from './primitives.js';
+
+const WALL_H = 12,
+  TALL = 1.12,
+  HALL_DOME = 9.5,
+  HALL_DRUM = 3.2,
+  HALL = { dv: 6, w: 40, d: 30, n: 3, eaves: 11.5 };
+const KEEP_WALL_H = 10;
+const FORT_WALL_H = 7.5,
+  DOOR_LAMP = { y: 2.6, side: 1.6 },
+  FORT_FIRE = [2.5, 8];
+
+/**
+ * Binds the palace, keep and fort builders to a world's house placer, walls, gateway, fountain, props and palette. Each
+ * builder takes the town kit `K` (with `K.p.keep` `{ u, v, w, d, col, dome?, tower? }`, `K.p.wall`, `K.f.yaw`, `K.Y`,
+ * `K.solid` and `K.doors`) and a seeded random generator `R`; the draws come in a fixed order, so a town is the same on
+ * every build.
+ * @param {object} options - World bindings.
+ * @param {(K: object, R: () => number, u: number, v: number, o: object) => void} options.placeHouse - Town-house placer.
+ * @param {(K: object, u: number, v: number, w: number, d: number, h: number, col: number) => void} options.courtWall -
+ *   Builds a square curtain wall round a court.
+ * @param {(kit: object, rot: number, ...colors: unknown[]) => void} options.gateway - Builds a gateway in a set-down kit.
+ * @param {(K: object, u: number, v: number, y: number, rot: number) => void} options.noteGateway - Records a gateway's
+ *   pass and colliders.
+ * @param {(K: object, R: () => number, u: number, v: number) => void} options.fountain - Builds a court fountain.
+ * @param {(K: object, R: () => number, u: number, v: number, rot: number, build: Function) => void} options.setDown -
+ *   Sets a prop or kit builder down on the ground.
+ * @param {{ standard: Function, trough: Function, well: Function }} options.props - Banner standard, trough and well.
+ * @param {(id: string, points: number[][]) => void} options.outlinePath - Records an outline path.
+ * @param {{ fired: number[], domes: number[], timber: number[] }} options.palette - Fired brick, dome and timber colours.
+ * @param {<T>(R: () => number, list: T[]) => T} options.pick - Seeded picker.
+ * @param {(hex: number, jitter?: number, R?: () => number) => unknown} [options.color] - Colour factory.
+ * @param {{ palace?: string, fort?: string }} [options.districts] - House districts of the palace and the fort.
+ * @returns {{ townPalace: Function, townKeep: Function, townFort: Function, palaceHouse: Function, hallOutline: Function }}
+ *   The three compound builders, the palace's house placer and the great hall's outline.
+ */
+export function createTownPalace({
+  placeHouse,
+  courtWall,
+  gateway,
+  noteGateway,
+  fountain,
+  setDown,
+  props,
+  outlinePath,
+  palette,
+  pick,
+  color: C = defaultColor,
+  districts = {},
+}) {
+  const palaceDistrict = districts.palace ?? 'estates',
+    fortDistrict = districts.fort ?? 'port';
+
+  /**
+   * Places one palace house at an offset from the keep's middle, in the palace's render, brick and dome colours.
+   * @param {object} K - Town kit.
+   * @param {() => number} R - Seeded random generator.
+   * @param {number} du - Offset across the keep.
+   * @param {number} dv - Offset along the keep.
+   * @param {object} o - House options that override the palace's.
+   */
+  function palaceHouse(K, R, du, dv, o) {
+    const k = K.p.keep;
+    placeHouse(K, R, k.u + du, k.v + dv, {
+      district: palaceDistrict,
+      col: C(k.col, 0.03, R),
+      brick: C(pick(R, palette.fired), 0.05, R),
+      rc: C(k.dome, 0.05, R),
+      bare: 0,
+      screens: 0.9,
+      buttress: 0,
+      crenel: true,
+      awning: 0.15,
+      litP: 0.55,
+      found: 1.6,
+      tall: TALL,
+      ...o,
+    });
+  }
+
+  /**
+   * Builds a city's palace: walled court, domed great hall behind a gateway, side wings and corner towers, a back range,
+   * a fountain and rows of palms (pushed to `palms` as `[u, v, scale]`).
+   * @param {object} K - Town kit.
+   * @param {() => number} R - Seeded random generator.
+   * @param {Array<number[]>} palms - Palm list the court's palms are added to.
+   */
+  function townPalace(K, R, palms) {
+    const k = K.p.keep,
+      hd = k.d / 2,
+      hw = k.w / 2;
+    courtWall(K, k.u, k.v, k.w, k.d, WALL_H, C(K.p.wall));
+    palaceHouse(K, R, 0, HALL.dv, { w: HALL.w, d: HALL.d, n: HALL.n, dome: [0, 0, HALL_DOME, 0.15, HALL_DRUM] });
+    const portal = k.v + HALL.dv - HALL.d / 2;
+    setDown(K, R, k.u, portal, 0, kit =>
+      gateway(
+        kit,
+        0,
+        C(pick(R, palette.fired), 0.04, R),
+        C(k.col, 0.03, R),
+        C(palette.domes[0], 0.05, R),
+        C(pick(R, palette.timber), 0.05, R),
+        true,
+      ),
+    );
+    noteGateway(K, k.u, portal, K.Y(k.u, portal), 0);
+    for (const s of [-1, 1]) {
+      palaceHouse(K, R, s * 31, 6, { w: 18, d: 34, n: 2, wind: [0, 10, 0], windH: 4.8 });
+      palaceHouse(K, R, s * (hw - 8), -hd + 8, { watchTower: true, w: 7.5, d: 7.5, n: 6, dome: [0, 0, 2.6, 0.15] });
+      palaceHouse(K, R, s * 7.5, -hd + 3.6, { watchTower: true, w: 6, d: 5, n: 5 });
+      setDown(K, R, k.u + s * 13, k.v - hd - 4, 0, props.standard);
+    }
+    palaceHouse(K, R, 0, hd - 10, { w: k.w - 14, d: 12, n: 2, wind: [-20, 0, 0], windH: 4.2, up: [18, 0, 8, 6, 2.6] });
+    fountain(K, R, k.u, k.v - hd + 20);
+    for (let dv = -hd + 9; dv < -12; dv += 7) for (const du of [-24, -13, 13, 24]) palms.push([k.u + du, k.v + dv, 0.95 + R() * 0.3]);
+  }
+
+  /**
+   * Builds a garrison's keep of its own dark stone: a plain curtain round a cluster of towers set at odd angles.
+   * @param {object} K - Town kit.
+   * @param {() => number} R - Seeded random generator.
+   */
+  function townKeep(K, R) {
+    const k = K.p.keep,
+      hd = k.d / 2,
+      stone = C(k.col),
+      part = (du, dv, o) =>
+        placeHouse(K, R, k.u + du, k.v + dv, {
+          col: C(k.col, 0.06, R),
+          brick: C(k.col, 0.08, R),
+          fired: [k.col],
+          rc: C(k.col, 0.05, R),
+          bare: 0.85,
+          screens: 0.25,
+          buttress: 0.5,
+          crenel: true,
+          awning: 0,
+          litP: 0.6,
+          found: 1.8,
+          tall: 1.08,
+          ...o,
+          rot: K.f.yaw + (o.rot ?? 0),
+        });
+    courtWall(K, k.u, k.v, k.w, k.d, KEEP_WALL_H, stone);
+    part(0, 3, { watchTower: true, w: 17, d: 16, n: 6, buttress: 1 });
+    part(-17, -9, { watchTower: true, w: 10, d: 11, n: 4, rot: 0.17 });
+    part(16, 12, { watchTower: true, w: 9, d: 10, n: 9, rot: -0.11, buttress: 1 });
+    part(14, -13, { w: 18, d: 12, n: 2, rot: 0.05 });
+    part(-3, hd - 7, { w: k.w - 12, d: 8, n: 2 });
+    for (const s of [-1, 1]) part(s * 5.5, -hd + 3.4, { watchTower: true, w: 5, d: 5, n: 4 });
+  }
+
+  function litPart(K, part, lamps, du, dv, o) {
+    const k = K.p.keep,
+      doorK = middleDoor(o.w),
+      u = k.u + du + doorAlong(o.w, doorK),
+      y = K.Y(k.u + du, k.v + dv) + DOOR_LAMP.y;
+    part(du, dv, { ...o, doorK });
+    for (const s of [-1, 1]) lamps.push([u + s * DOOR_LAMP.side, k.v + dv - o.d / 2, y, 0, 0]);
+  }
+
+  /**
+   * Builds a small port's fort: a low curtain, a corner tower on side `keep.tower` (1 or -1), barracks, a gate tower, a
+   * well, trough and standard, with lamps beside the lit doors and two watch fires pushed to `K.doors`.
+   * @param {object} K - Town kit.
+   * @param {() => number} R - Seeded random generator.
+   */
+  function townFort(K, R) {
+    const k = K.p.keep,
+      hw = k.w / 2,
+      hd = k.d / 2,
+      side = k.tower ?? 1,
+      part = (du, dv, o) =>
+        placeHouse(K, R, k.u + du, k.v + dv, {
+          district: fortDistrict,
+          col: C(k.col, 0.05, R),
+          rc: C(k.dome, 0.05, R),
+          bare: 0.35,
+          screens: 0.2,
+          buttress: 0.6,
+          crenel: true,
+          awning: 0.1,
+          litP: 0.5,
+          found: 1.6,
+          ...o,
+        });
+    courtWall(K, k.u, k.v, k.w, k.d, FORT_WALL_H, C(K.p.wall));
+    const lamps = [];
+    litPart(K, part, lamps, side * (hw - 8.5), hd - 8.5, {
+      watchTower: true,
+      w: 11,
+      d: 11,
+      n: 4,
+      tall: 1.08,
+      buttress: 1,
+    });
+    litPart(K, part, lamps, -side * 5, hd - 5.5, { w: k.w - 26, d: 7, n: 2, stair: 2 });
+    part(-side * (hw - 5), -2, { w: 6.5, d: k.d - 24, n: 1, awning: 0.6 });
+    part(0, -hd + 3.6, { watchTower: true, w: 9, d: 5.5, n: 3, crenel: true });
+    setDown(K, R, k.u + side * 4, k.v - 2, R() * TAU, props.well);
+    setDown(K, R, k.u + side * 7.5, k.v - 0.5, 0, props.trough);
+    setDown(K, R, k.u - side * 2, k.v - hd + 10, 0, props.standard);
+    K.solid(k.u + side * 4, k.v - 2, 1.6, 1.6);
+    K.doors.push({ lamps, fires: [-1, 1].map(s => [k.u - side * 2 + s * FORT_FIRE[0], k.v - hd + FORT_FIRE[1]]) });
+  }
+
+  /**
+   * Records the outline of a palace's great hall, at its foot and at its eaves, for a town frame `f` (`f.plan.keep`,
+   * `f.world(u, v)`), so the hall can be marked as a place to enter.
+   * @param {string} id - Outline id.
+   * @param {object} f - Town frame.
+   * @param {(x: number, z: number) => number} ground - Ground height in world space.
+   */
+  function hallOutline(id, f, ground) {
+    const k = f.plan.keep,
+      corners = [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+        [-1, -1],
+      ].map(([a, b]) => f.world(k.u + (a * HALL.w) / 2, k.v + HALL.dv + (b * HALL.d) / 2)),
+      [mx, mz] = f.world(k.u, k.v + HALL.dv),
+      y = ground(mx, mz);
+    for (const up of [0.4, HALL.eaves])
+      outlinePath(
+        id,
+        corners.map(([x, z]) => [x, y + up, z]),
+      );
+  }
+
+  return { townPalace, townKeep, townFort, palaceHouse, hallOutline };
+}

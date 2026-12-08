@@ -92,6 +92,38 @@ test('a port has a dug harbour, a quay, climbing streets, a hill and a terrace u
   assert.equal(site.paved, 1, "inside the walls the ground is the town's own");
 });
 
+test("a port's water's edge can step off its line, its apron run deeper, and a low shore stand in for its quay", () => {
+  const site = blankSite(),
+    ground = createTownGround({ fbm, vnoise, site }),
+    plan = {
+      ...port,
+      hill: null,
+      waterline: [
+        [-40, 20],
+        [-30, 0],
+        [30, 0],
+        [40, -15],
+      ],
+      quayApron: 80,
+      shore: { slope: 20, keep: [-10, 10] },
+    },
+    f = townFrame({ id: 'shore', plan, x: 0, z: 0, water: 0 }),
+    at = (u, v, h = 5) => ground.groundAt(f, ...f.world(u, v), h);
+  assert.equal(at(0, 20), plan.quay - 1, 'the landing the shore keeps is a level quay');
+  assert.equal(at(0, 60), plan.quay - 1, 'its apron runs as deep as the plan says');
+  assert.equal(at(0, -60, -2), -TOWN_GROUND_SHAPE.harbourDepth, 'the harbour is dug off the landing');
+  assert.ok(at(-60, 25) < 0.5 && at(-60, 25) > -1, 'set back, the water reaches further in, and the beach meets it low');
+  assert.ok(at(60, -10) > at(60, -25) + 0.5, 'where the line is built forward, the shore begins further out');
+  assert.ok(at(-20, -30, -1) > -TOWN_GROUND_SHAPE.harbourDepth && at(-20, -30, -1) < -1.5, 'off a beach the bed shelves');
+  assert.ok(at(-20, 2) < at(-20, 18), 'a beach rises from the water');
+  Object.assign(site, blankSite());
+  at(-20, 4);
+  assert.equal(site.paved, 0, 'the beach is not paved');
+  Object.assign(site, blankSite());
+  at(-20, 60);
+  assert.equal(site.paved, 1);
+});
+
 test('a terraced port climbs in level steps instead of a steady rise', () => {
   const site = blankSite(),
     ground = createTownGround({ fbm, vnoise, site }),

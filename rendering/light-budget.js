@@ -11,6 +11,7 @@ import * as THREE from 'three';
  * (the light's distance), `pool` and `poolR` (whether it may lay a pool, and its radius), `life` and `born` (a brief flash, in
  * seconds of the caller's clock), `flicker`. The budget writes `held` (the light it holds, -1 for none: start it at -1), `score`,
  * `pick` (the round it was last chosen in), `share` (how far its light is faded in) and, for a flash, `on`.
+ * The budget's `held[i]` is the source light i holds now, or null.
  *
  * A source with `moving: true` follows its current coordinates every frame and uses an unshadowed
  * light. This keeps a moving highlight from invalidating the cached cubemap of a stationary light.
@@ -209,7 +210,7 @@ export function createLightBudget({
     return lead;
   }
 
-  return { lights, picked, pools, begin, consider, settle, due, soon, fadeLights };
+  return { lights, held, picked, pools, begin, consider, settle, due, soon, fadeLights };
 }
 
 /**

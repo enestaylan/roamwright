@@ -44,12 +44,13 @@ function tussockGeometry(rng, far, o = PLAIN_GRASS) {
     normal.push(nx / l, ny / l, nz / l);
     color.push(tone[0] * light, tone[1] * light, tone[2] * light);
   };
-  // the mound (from afar a low four-sided cap, which is all that can be made out of it)
-  const mound = far
-    ? new THREE.ConeGeometry(0.5, 0.5, 4).toNonIndexed().attributes.position.array
-    : o.mound === null
+  // the mound (from afar a low four-sided cap, which is all that can be made out of it; omitted when mound is null)
+  const mound =
+    o.mound === null
       ? []
-      : new THREE.IcosahedronGeometry(0.5, o.mound).attributes.position.array;
+      : far
+        ? new THREE.ConeGeometry(0.5, 0.5, 4).toNonIndexed().attributes.position.array
+        : new THREE.IcosahedronGeometry(0.5, o.mound).attributes.position.array;
   for (let i = 0; i < mound.length; i += 3) {
     const x = mound[i],
       y = mound[i + 1],
