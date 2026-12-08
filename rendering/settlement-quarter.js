@@ -285,41 +285,31 @@ export function createQuarterStream({
       c.building = b;
       (this.job ||= []).push(b);
     }
-    // Worker requests can overlap. Only the synchronous dispatch, fallback build and ordered installation spend page time. Keep
-    // the previous representation until the block is ready.
+    // Worker requests overlap; dispatch, fallback build and ordered installation stay budgeted per frame.
     update(cx, cz, lx, lz, atOnce, landingBudget = null) {
-      // The batches grow ahead of the blocks streaming into them, a little each frame (PieceBatch.tend): grown only when full, a
-      // batch of a great city copied all it held in one frame, and a flight over it stood still up to 78 ms twenty times.
-      // Rotate through kit kinds and cap tended batches per live frame so multiple batches never copy tens of megabytes at once.
-      if (atOnce) {
-        for (const k of KIT_KEYS) this.batches[k].tend();
-      } else if (!frameFull() && maxTendsPerFrame > 0) {
-        let tended = 0;
-        for (let i = 0; i < KIT_KEYS.length && tended < maxTendsPerFrame && !frameFull(); i++) {
+      // Grow batches ahead of streaming blocks (PieceBatch.tend), capped per live frame across rotating kinds.
+      if (atOnce) for (const k of KIT_KEYS) this.batches[k].tend();
+      else
+        for (let i = 0, tended = 0; i < KIT_KEYS.length && tended < maxTendsPerFrame && !frameFull(); i++) {
           const batch = this.batches[KIT_KEYS[this.tendCursor]];
           this.tendCursor = (this.tendCursor + 1) % KIT_KEYS.length;
-          const active = !!batch.ahead || batch.nearlyFull?.();
+          if (batch.ahead || batch.nearlyFull?.()) tended++;
           batch.tend(shareLeft());
-          if (active) tended++;
         }
-      }
       this.outright = atOnce;
-      for (let next = this.nearest(cx, cz, lx, lz); next; next = this.nearest(cx, cz, lx, lz)) {
+      for (let next = this.nearest(cx, cz, lx, lz); next; next = this.nearest(cx, cz, lx, lz))
         if (!startBlock.call(this, next, !atOnce)) break;
-      }
       if (!this.job) return;
       let finished = 0,
         waiting = false;
       for (const b of this.job) {
         while (b.i < b.mine.length && buildHouse(b));
         if (b.i < b.mine.length) break;
-        waiting ||= b.waiting;
-        if (waiting) continue;
+        if ((waiting ||= b.waiting)) continue;
         if (!atOnce && (frameFull() || (landingBudget && landingBudget.left <= 0))) break;
         const startingSend = !b.sending;
         if (startingSend && !sendBlock.call(this, b)) break;
-        // the block's pieces reach the card within the frame's share of bytes, over as many frames as they need; only once all
-        // of them are there does it take its far version's place (finish), so nothing of it stands half drawn
+        // Upload within the frame's byte share; swap far -> near only once all pieces are resident.
         countHanded(this.sendMore(b, atOnce ? Infinity : shareLeft()));
         if (b.sending.pieces.some(piece => piece.ticket.id < 0) || !installBlock.call(this, b)) {
           if (startingSend && landingBudget) landingBudget.left--;

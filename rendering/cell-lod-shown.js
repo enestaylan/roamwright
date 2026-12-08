@@ -53,23 +53,9 @@ export function showCopiesByTier(lod, cell, at) {
  * End a fitting: the table goes to the card if any entry changed, each far batch draws what its cells left visible (a compact
  * batch packs its visible copies where it was marked), each impostor batch is packed where a cell of it changed, and the tiers
  * can be held from now on.
- * @param {import('./cell-lod.js').CellLodState} lod - The level of detail's state..
- */
-/**
- * Packs any dirty impostor batches deferred by an earlier `endUpdate(lod, true)` call.
- *
  * @param {import('./cell-lod.js').CellLodState} lod - The level of detail's state.
+ * @param {boolean} [deferImpostors=false] - When true, leaves dirty impostor batches for a later `flushImpostors(lod)` call.
  */
-export function flushImpostors(lod) {
-  const { impostorBatches } = lod;
-  for (let i = 0; i < impostorBatches.length; i++) {
-    if (lod.impDirty[i]) {
-      packImpostorVisible(lod, i);
-      lod.impDirty[i] = 0;
-    }
-  }
-}
-
 export function endUpdate(lod, deferImpostors = false) {
   const { table, view, batches } = lod;
   if (view.changed && table.tex) table.tex.needsUpdate = true;
@@ -88,4 +74,18 @@ export function endUpdate(lod, deferImpostors = false) {
   }
   if (!deferImpostors) flushImpostors(lod);
   lod.hasSnapshot = true;
+}
+
+/**
+ * Packs any dirty impostor batches deferred by an earlier `endUpdate(lod, true)` call.
+ * @param {import('./cell-lod.js').CellLodState} lod - The level of detail's state.
+ */
+export function flushImpostors(lod) {
+  const { impostorBatches } = lod;
+  for (let i = 0; i < impostorBatches.length; i++) {
+    if (lod.impDirty[i]) {
+      packImpostorVisible(lod, i);
+      lod.impDirty[i] = 0;
+    }
+  }
 }
