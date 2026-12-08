@@ -72,7 +72,8 @@ function tiersAt(tiers, v) {
  *   it stand; {@link TOWN_GROUND_SHAPE}).
  * @property {boolean | { near?: number, far?: number }} [outlineGround] - A port walled to an outline lays its ground and its
  *   mask only about the outline: whole within `near` metres of it (40) and gone at `far` (150), its harbour dug only off the
- *   outline's open legs. Without it a port levels its frame's whole rectangle.
+ *   outline's open legs, and the aprons, tracks and grounds of its gates laid where its gates stand (a gate's `at` and `out`,
+ *   as gateFrame reads them). Without it a port levels its frame's whole rectangle.
  */
 
 /**
@@ -235,7 +236,11 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     left: (p, gate) => [-p.half, gate.v, -1, 0],
     right: (p, gate) => [p.half, gate.v, 1, 0],
   };
-  const gateAt = (p, gate) => GATE_AT[gate.side](p, gate);
+  // (an outline port that lays its ground about its outline, `outlineGround`, stands its gates where they say they are, `at`)
+  const gateAt = (p, gate) =>
+    p.outlineGround && gate.at
+      ? [gate.at[0], gate.at[1], ...(gate.out ?? GATE_AT[gate.side](p, gate).slice(2))]
+      : GATE_AT[gate.side](p, gate);
   // How far (u, v) of a town's frame lies on the paved apron before one of its gates: setts from the threshold out for a few
   // paces, as wide as the way through the gate and spreading a little, fading into the trodden earth beyond.
   function gateApron(p, gate, u, v) {

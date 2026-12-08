@@ -98,6 +98,16 @@ test('an outline port lays its ground only about its outline', () => {
   assert.equal(at(f, 0, -30, -2), at(g, 0, -30, -2), 'off its open leg the harbour is dug');
   const m = (frame, u, v) => townMask([frame], ...frame.world(u, v));
   assert.ok(m(f, 180, 100) < m(g, 180, 100), 'its mask follows the outline');
+  // its gates' aprons are laid where they stand
+  const site = blankSite(),
+    gated = { ...plan, gates: [{ side: 'right', v: 100, at: [100, 100], out: [1, 0] }] },
+    paved = createTownGround({ fbm, vnoise, site }),
+    h = townFrame({ id: 'g', plan: gated, x: 0, z: 0, water: 0 });
+  paved.groundAt(h, ...h.world(103, 100), 3);
+  assert.ok(site.paved > 0.5, 'the apron lies before the gate in its wall');
+  Object.assign(site, blankSite());
+  paved.groundAt(h, ...h.world(gated.half + 3, 100), 3);
+  assert.equal(site.paved, 0, 'not at the rectangle side');
 });
 
 test("a town's plan keeps its cleft and the room along its rims free", () => {
