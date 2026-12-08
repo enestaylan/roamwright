@@ -65,7 +65,7 @@ const SOOT = [0.05, 0.045, 0.04];
  * @returns {{
  *   cityKit: (space: object, frame: object) => object,
  *   cityWalls: (K: object, rng?: () => number) => void,
- *   courtWall: (K: object, u: number, v: number, w: number, d: number, h: number, col: number[], deep?: number) => void,
+ *   courtWall: (K: object, u: number, v: number, w: number, d: number, h: number, col: number[], deep?: number, gateSide?: number) => void,
  *   quayGate: (K: object, u: number, v: number, y: number) => void,
  *   curtain: (K: object, u0: number, v0: number, u1: number, v1: number, col: number[]) => void,
  *   roundTower: (K: object, u: number, v: number, col: number[], h: number, size: number, deep: number) => void,
@@ -410,18 +410,21 @@ export function createCityFortification(options = {}) {
     put(K.stone, shapes.box, dim(col, 1.08), 0, top, edge, 2 * COURT_GATE + 0.1, 0.12, PARAPET_T + 0.1);
   }
 
-  function courtWall(K, u, v, w, d, h, col, deep = 3) {
+  // A walled court about (u, v), w along u and d along v, its walls h over the ground at its middle and their feet `deep` under it,
+  // a tower at each corner and a gate in the middle of one side: `gateSide` 0 the side toward -v, 1 toward +u, 2 toward +v, 3 toward -u.
+  function courtWall(K, u, v, w, d, h, col, deep = 3, gateSide = 0) {
     const hw = w / 2;
     const hd = d / 2;
     const top = K.Y(u, v) + h;
     const foot = K.Y(u, v) - deep;
     const corner = 2.4; // wall runs terminate inside corner tower footprints
     [
-      [-hw, -hd, hw, -hd, true],
+      [-hw, -hd, hw, -hd],
       [hw, -hd, hw, hd],
       [hw, hd, -hw, hd],
       [-hw, hd, -hw, -hd],
-    ].forEach(([u0, v0, u1, v1, gate], side) => {
+    ].forEach(([u0, v0, u1, v1], side) => {
+      const gate = side === gateSide;
       const a = [u + u0, v + v0];
       const b = [u + u1, v + v1];
       const len = Math.hypot(u1 - u0, v1 - v0);
@@ -442,11 +445,15 @@ export function createCityFortification(options = {}) {
         const [gu, gv] = along(len / 2);
         const reach = COURT_GATE + COURT_FIRE_SIDE;
         const pier = COURT_GATE + PIER / 2;
-        const face = gv - COURT_T / 2 - 0.55;
         const y = K.Y(gu, gv) + COURT_LAMP;
+        // along the gated side (du, dv) and out of the court (ou, ov): the lamps on the gate's face, the fires before it
+        const du = (u1 - u0) / len,
+          dv = (v1 - v0) / len,
+          [ou, ov] = [dv, -du],
+          out = (sd, w, o, t = 0) => [gu + du * sd * w + ou * t + ou * o, gv + dv * sd * w + ov * t + ov * o];
         K.doors.push({
-          lamps: [-1, 1].map(sd => [gu + sd * pier, face, y, 0, 0]),
-          fires: [-1, 1].map(sd => [gu + sd * reach, gv - COURT_FIRE_OUT]),
+          lamps: [-1, 1].map(sd => [...out(sd, pier, 0.55, COURT_T / 2), y, 0, 0]),
+          fires: [-1, 1].map(sd => out(sd, reach, COURT_FIRE_OUT)),
         });
         for (const sd of [-1, 1]) wallSolid(K, ...along(len / 2 + sd * (COURT_GATE + PIER / 2)), PIER / 2, COURT_T / 2 + 0.55, ang);
       }
