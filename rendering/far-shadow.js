@@ -189,21 +189,24 @@ export function createFarShadow({
     snapToTexels(farSun.target.position, x, y0, z, L, across, upward);
     farSun.position.copy(farSun.target.position).addScaledVector(L, FAR.lift);
   }
-  function updateFarShadow(deltaSeconds) {
-    if (!farSun.castShadow || !active()) return;
+  function updateFarShadow(deltaSeconds, { defer = false } = {}) {
+    if (!farSun.castShadow || !active()) return false;
     drawn.age += deltaSeconds;
     const yaw = camera.rotation.y,
       x = camera.position.x - Math.sin(yaw) * FAR.range * FAR.lead,
       z = camera.position.z - Math.cos(yaw) * FAR.range * FAR.lead;
+    const first = Number.isNaN(drawn.x);
     const moved = !(Math.hypot(x - drawn.x, z - drawn.z) < FAR.step),
       turned = direction.dot(drawn.dir) < FAR.turn;
-    if (!moved && !turned && drawn.age < FAR.every) return;
+    if (!moved && !turned && drawn.age < FAR.every) return false;
+    if (defer && !first) return false;
     fitFar(x, z);
     drawn.x = x;
     drawn.z = z;
     drawn.dir.copy(direction);
     drawn.age = 0;
     farSun.shadow.needsUpdate = true;
+    return true;
   }
 
   function dispose() {

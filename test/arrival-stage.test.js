@@ -51,3 +51,30 @@ test('stageArrival caps hidden settle frames at maxSettleFrames even if isBusy s
   assert.equal(result.settledFrames, 4);
   assert.equal(yields, 4);
 });
+
+test('stageArrival calls onSettleFrame in order and always invokes onDone', async () => {
+  const frames = [];
+  let doneCalls = 0;
+  await stageArrival({
+    place: () => {},
+    settleFrames: 3,
+    onSettleFrame: i => frames.push(i),
+    onDone: () => doneCalls++,
+    yieldFrame: async () => {},
+  });
+  assert.deepEqual(frames, [0, 1, 2]);
+  assert.equal(doneCalls, 1);
+
+  doneCalls = 0;
+  await assert.rejects(
+    stageArrival({
+      place: () => {
+        throw new Error('boom');
+      },
+      onDone: () => doneCalls++,
+      yieldFrame: async () => {},
+    }),
+    /boom/,
+  );
+  assert.equal(doneCalls, 1, 'onDone runs even when place() throws');
+});

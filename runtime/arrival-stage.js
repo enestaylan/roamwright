@@ -18,6 +18,9 @@ import { nextFrame } from './frame-yield.js';
  * @param {number} [options.settleFrames=2] Minimum frames rendered behind the opaque veil after `place()`.
  * @param {number} [options.maxSettleFrames=8] Maximum frames waited behind the opaque veil if `isBusy()` remains true.
  * @param {() => boolean} [options.isBusy] Returns true while deferred first-use programs or uploads are still settling.
+ * @param {(frameIndex: number) => void} [options.onSettleFrame] Called before each hidden settle frame (`0, 1, ...`) so callers
+ *   can stagger heavy post-teleport passes (far shadow, sky occlusion, planar reflections) across separate frames.
+ * @param {() => void} [options.onDone] Guaranteed cleanup callback run when staging finishes or fails.
  * @param {() => Promise<void>} [options.yieldFrame=nextFrame] Waits for the next animation frame.
  * @returns {Promise<{ settledFrames: number }>} Number of settle frames yielded after `place()`.
  */
@@ -27,21 +30,28 @@ export async function stageArrival({
   settleFrames = 2,
   maxSettleFrames = 8,
   isBusy = () => false,
+  onSettleFrame = null,
+  onDone = null,
   yieldFrame = nextFrame,
 } = {}) {
-  for (let i = 0; i < prepare.length; i++) {
-    const step = prepare[i];
-    if (!step) continue;
-    await step();
-    await yieldFrame();
+  try {
+    for (let i = 0; i < prepare.length; i++) {
+      const step = prepare[i];
+      if (!step) continue;
+      await step();
+      await yieldFrame();
+    }
+    if (place) await place();
+    const minFrames = Math.max(0, settleFrames | 0);
+    const limit = Math.max(minFrames, maxSettleFrames | 0);
+    let settledFrames = 0;
+    while (settledFrames < minFrames || (settledFrames < limit && isBusy())) {
+      onSettleFrame?.(settledFrames);
+      await yieldFrame();
+      settledFrames++;
+    }
+    return { settledFrames };
+  } finally {
+    onDone?.();
   }
-  if (place) await place();
-  const minFrames = Math.max(0, settleFrames | 0);
-  const limit = Math.max(minFrames, maxSettleFrames | 0);
-  let settledFrames = 0;
-  while (settledFrames < minFrames || (settledFrames < limit && isBusy())) {
-    await yieldFrame();
-    settledFrames++;
-  }
-  return { settledFrames };
 }

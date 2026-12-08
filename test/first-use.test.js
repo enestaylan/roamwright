@@ -41,3 +41,33 @@ test('useAtFrameStart skips unready parallel-compiling programs and initializes 
   assert.deepEqual(used, ['fast', 'slow']);
   assert.equal(firstUse.hasWaiting(), false);
 });
+
+test('createFirstUse skips already-initialized programs and merges schedule with putToUse', async () => {
+  const used = [];
+  let t = 0;
+  const renderer = {
+    debug: { checkShaderErrors: false },
+    getContext: () => ({ LINK_STATUS: 1, getProgramParameter: () => true }),
+  };
+  const firstUse = createFirstUse({ renderer, now: () => t });
+  firstUse.useAtFrameStart();
+
+  const p1 = { program: { id: 'p1' }, isReady: () => true, getUniforms: () => used.push('p1') };
+  const p2 = { program: { id: 'p2' }, isReady: () => true, getUniforms: () => used.push('p2') };
+
+  firstUse.useProgram(p1);
+  assert.deepEqual(used, ['p1']);
+
+  // Scheduling p1 again is a no-op; scheduling p2 queues once and merges cleanly with putToUse.
+  firstUse.schedule(p1);
+  firstUse.schedule(p2);
+  firstUse.schedule(p2);
+  assert.equal(firstUse.hasWaiting(), true);
+
+  const done = firstUse.putToUse([p1, p2]);
+  t += 16;
+  firstUse.useAtFrameStart();
+  await done;
+  assert.deepEqual(used, ['p1', 'p2']);
+  assert.equal(firstUse.hasWaiting(), false);
+});

@@ -56,12 +56,12 @@ export function createHeightProbe(renderer, scene, { layer, size, above, below, 
 
   // Prepare the same depth override as a measurement (double-sided and without fog so depth
   // programs are shared with sky-occlusion passes).
-  function warm(root, warmStandIns) {
+  function warm(root, warmStandIns, compiled) {
     const previous = view.layers.mask;
     view.layers.enableAll();
     try {
       const geometry = warmStandIns(root, object => solidMesh(object) && depth(), view, undefined, null, true);
-      return useQueries ? Promise.all([geometry, depthResult().warm()]) : geometry;
+      return useQueries ? Promise.all([geometry, depthResult().warm(compiled)]) : geometry;
     } finally {
       view.layers.mask = previous;
     }
@@ -173,14 +173,14 @@ function createDepthResult(renderer, size) {
   scene.add(quad);
   let disposed = false,
     preparation;
-  function warm() {
+  function warm(compiled) {
     if (preparation) return preparation;
     const previous = renderer.getRenderTarget(),
       face = renderer.getActiveCubeFace(),
       mip = renderer.getActiveMipmapLevel();
     try {
       renderer.setRenderTarget(target);
-      return (preparation = renderer.compileAsync(scene, camera));
+      return (preparation = compiled ? compiled(scene, camera) : renderer.compileAsync(scene, camera));
     } finally {
       renderer.setRenderTarget(previous, face, mip);
     }

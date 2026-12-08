@@ -63,3 +63,40 @@ test('terrainChunks.prepareAt refines nearest chunks first across frames and lea
   updateChunks(true);
   assert.equal(addedCentres.length, 0, 'no chunk rebuilt synchronously after prepareAt');
 });
+
+test('terrainChunks.prepareAt warms newly created material batches', async () => {
+  const land = makeLand(4, 32, 10);
+  land.bedY = -50;
+  // Dip a 3x3 interior patch between step-8 vertices below bedY (and below skirt depth) so coarse LOD 3 stays above bedY while fine LOD 0 creates the bed batch.
+  const stride = land.stride;
+  for (let z = 1; z <= 3; z++) for (let x = 1; x <= 3; x++) land.heights[z * stride + x] = -60;
+  const parent = new THREE.Group();
+  const camera = new THREE.PerspectiveCamera();
+  const matGround = new THREE.MeshStandardMaterial({ name: 'ground' });
+  const matBed = new THREE.MeshStandardMaterial({ name: 'bed' });
+  const createBatch = material => {
+    const group = new THREE.Group();
+    group.material = material;
+    group.add = () => 1;
+    group.remove = () => {};
+    return group;
+  };
+  const updateChunks = terrainChunks(parent, land, [matGround, matBed], {
+    camera,
+    createBatch,
+    distances: [300, 600, 1000],
+    initialPosition: { x: 1200, y: 10, z: 1200 },
+  });
+  const warmed = [];
+  const rebuilt = await updateChunks.prepareAt(
+    { x: 20, y: 10, z: 20 },
+    {
+      budgetMs: 100,
+      yieldFrame: async () => {},
+      warm: async batches => warmed.push(...batches),
+    },
+  );
+  assert.ok(rebuilt > 0);
+  assert.equal(warmed.length, 1);
+  assert.equal(warmed[0].material, matBed);
+});

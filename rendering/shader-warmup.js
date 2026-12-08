@@ -54,10 +54,23 @@ const shadowSide = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];
  *   and the targets they draw into, for `warmPostPasses`.
  * @param {(program: object) => void} [options.useProgram] Initializes one program's uniforms and attributes. Called once,
  *   only after its parallel-compile completion poll succeeds, so its synchronous queries overlap the other programs' links.
+ * @param {() => boolean} [options.deferUse] When true (e.g. once live rendering has begun), skips synchronous `useProgram`
+ *   calls inside the polling timer and hands ready programs to `scheduleUse` instead so one program initializes per frame.
+ * @param {(program: object) => void} [options.scheduleUse] Queues one ready program for frame-paced initialization when
+ *   `deferUse()` is true.
  * @param {number} [options.pollIntervalMs=10] Milliseconds between checks of the programs still linking.
  * @returns {object} The scene, shadow and post-pass warm-ups, their incremental form, and their disposal.
  */
-export function createShaderWarmup({ renderer, scene, camera, postMaterials = () => [], useProgram, pollIntervalMs = 10 }) {
+export function createShaderWarmup({
+  renderer,
+  scene,
+  camera,
+  postMaterials = () => [],
+  useProgram,
+  deferUse = () => false,
+  scheduleUse,
+  pollIntervalMs = 10,
+}) {
   const target = new THREE.WebGLRenderTarget(1, 1);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), []);
   const twins = new Map();
@@ -67,14 +80,17 @@ export function createShaderWarmup({ renderer, scene, camera, postMaterials = ()
 
   function poll() {
     const live = new Set(renderer.info.programs);
+    const deferred = deferUse();
     for (const entry of pending) {
       for (const program of entry.programs) {
         if (!live.has(program)) entry.programs.delete(program);
         else if (ready.has(program) || program.isReady()) {
           if (!ready.has(program)) {
             ready.add(program);
-            // Initialize behind the links still running instead of saving every program's queries for the last link.
-            useProgram?.(program);
+            // Before frames are drawn, initialize behind remaining links; once live, hand off to frame-paced initialization
+            // so a wave of newly linked programs never holds a frame inside the timer callback.
+            if (deferred) scheduleUse?.(program);
+            else useProgram?.(program);
           }
           entry.programs.delete(program);
         }

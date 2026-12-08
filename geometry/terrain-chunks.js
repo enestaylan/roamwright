@@ -90,11 +90,13 @@ export function terrainChunks(
   const width = land.cells * land.spacing,
     count = (land.stride - 1) / land.cells;
   const batches = new Map(); // material -> the batch of every chunk drawn in it
+  let createdBatches = null; // collects newly created batches during `prepareAt` so their programs can be warmed behind the veil
   const batchOf = material => {
     if (!batches.has(material)) {
       const batch = createBatch(material);
       parent.add(batch);
       batches.set(material, batch);
+      if (createdBatches) createdBatches.push(batch);
     }
     return batches.get(material);
   };
@@ -241,9 +243,10 @@ export function terrainChunks(
    * @param {number} [options.budgetMs=4] Per-frame rebuild budget in milliseconds.
    * @param {() => Promise<void>} [options.yieldFrame] Waits for the next animation frame.
    * @param {() => number} [options.now] Monotonic clock in milliseconds.
+   * @param {(batches: Array<object>) => (void | Promise<void>)} [options.warm] Warms shaders for any newly created chunk batches.
    * @returns {Promise<number>} Number of chunks rebuilt.
    */
-  const prepareAt = async (position, { budgetMs = 4, yieldFrame = defaultYield, now = () => performance.now() } = {}) => {
+  const prepareAt = async (position, { budgetMs = 4, yieldFrame = defaultYield, now = () => performance.now(), warm = null } = {}) => {
     for (let i = 0; i < held.length; i++) if (!held[i].chunks) holdUnder(held[i]);
     const low = !!land.relief && position.y < land.groundAt(position.x, position.z) + fineHeight;
     const due = [];
@@ -258,25 +261,33 @@ export function terrainChunks(
       }
     }
     due.sort((a, b) => a.distSq - b.distSq);
+    const fresh = [];
+    const previousCreated = createdBatches;
+    createdBatches = fresh;
     let rebuilt = 0,
       sliceStart = now(),
       sliceCount = 0;
-    for (let i = 0; i < due.length; i++) {
-      const { chunk, want } = due[i];
-      if (want < 0 && runFine) {
-        if (!fineBusy && !chunk.queued) requestFine(chunk);
-        else if (chunk.lod === null) show(chunk, 0);
-      } else {
-        show(chunk, want);
+    try {
+      for (let i = 0; i < due.length; i++) {
+        const { chunk, want } = due[i];
+        if (want < 0 && runFine) {
+          if (!fineBusy && !chunk.queued) requestFine(chunk);
+          else if (chunk.lod === null) show(chunk, 0);
+        } else {
+          show(chunk, want);
+        }
+        rebuilt++;
+        sliceCount++;
+        if (i + 1 < due.length && sliceCount > 0 && now() - sliceStart >= budgetMs) {
+          await yieldFrame();
+          sliceStart = now();
+          sliceCount = 0;
+        }
       }
-      rebuilt++;
-      sliceCount++;
-      if (i + 1 < due.length && sliceCount > 0 && now() - sliceStart >= budgetMs) {
-        await yieldFrame();
-        sliceStart = now();
-        sliceCount = 0;
-      }
+    } finally {
+      createdBatches = previousCreated;
     }
+    if (warm && fresh.length) await warm(fresh);
     for (let i = 0; i < held.length; i++) held[i].fine = nearBox(held[i].box, held[i].range, position) && standsAt(held[i]);
     return rebuilt;
   };

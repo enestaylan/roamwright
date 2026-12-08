@@ -22,15 +22,20 @@ export function createFirstUse({ renderer, waitMs = 250, now = () => performance
   }
   function putToUse(programs, signal) {
     if (signal?.aborted) return Promise.reject(signal.reason);
-    if (!programs.length) return Promise.resolve();
+    const pending = programs.filter(program => program?.program && !initialized.has(program.program));
+    if (!pending.length) return Promise.resolve();
     if (now() - frameBegan > waitMs) {
-      programs.forEach(useProgram);
+      pending.forEach(useProgram);
       return Promise.resolve();
     }
     return new Promise((resolve, reject) => {
-      const request = { remaining: programs.length, finish, fail };
-      const timer = setTimeout(drainRequest, waitMs * (programs.length + 1));
-      for (const program of programs) waiting.push({ program, request });
+      const request = { remaining: pending.length, finish, fail };
+      const timer = setTimeout(drainRequest, waitMs * (pending.length + 1));
+      for (const program of pending) {
+        const existing = waiting.find(entry => entry.program === program && !entry.request);
+        if (existing) existing.request = request;
+        else waiting.push({ program, request });
+      }
       signal?.addEventListener('abort', abort, { once: true });
       function finish() {
         clearTimeout(timer);
@@ -54,12 +59,17 @@ export function createFirstUse({ renderer, waitMs = 250, now = () => performance
       }
     });
   }
+  function schedule(program) {
+    if (!program?.program || initialized.has(program.program)) return;
+    if (waiting.some(entry => entry.program === program)) return;
+    waiting.push({ program, request: null });
+  }
   function useOne({ program, request }) {
     try {
       useProgram(program);
-      if (--request.remaining === 0) request.finish();
+      if (request && --request.remaining === 0) request.finish();
     } catch (error) {
-      request.fail(error);
+      request?.fail(error);
     }
   }
   function useAtFrameStart() {
@@ -71,5 +81,5 @@ export function createFirstUse({ renderer, waitMs = 250, now = () => performance
     useOne(waiting.splice(index, 1)[0]);
   }
   const hasWaiting = () => waiting.length > 0;
-  return { hasWaiting, putToUse, useAtFrameStart, useProgram };
+  return { hasWaiting, putToUse, schedule, useAtFrameStart, useProgram };
 }
