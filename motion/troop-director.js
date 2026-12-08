@@ -104,6 +104,7 @@ export function musterTroop(spec, rng, { hasStandard = false } = {}) {
       hgx: NaN,
       hgz: NaN,
       hy: 0,
+      showAt: undefined, // when an issuing member leaves its gate and is shown ('issue')
     });
   }
   return { list, wide, loose, halfWidth: Math.max(halfWidth, across), ranks, files, rankNorms, edgeNorms };
@@ -236,6 +237,7 @@ export function standTroop(troop, { saddle = TROOP_SADDLE, armedKinds = TROOP_AR
     g.reach = 0;
     g.cheerAt = g.cheerEnd = 0;
     g.home = spec.hide ? unseen : undefined;
+    g.showAt = undefined;
   }
 }
 
@@ -257,6 +259,14 @@ export function standTroop(troop, { saddle = TROOP_SADDLE, armedKinds = TROOP_AR
 export function stepTroopMember(member, t, dt, engageDepth, onFallLand = null, { ease = TROOP_EASE, fallTime = TROOP_FALL_TIME } = {}) {
   let busy = false,
     speed = 0;
+  if (member.showAt !== undefined) {
+    // an issuing member is shown the moment it leaves its gate (applyTroopCue's 'issue')
+    if (t >= member.showAt) {
+      member.home = undefined;
+      member.out = -1;
+      member.showAt = undefined;
+    } else busy = true;
+  }
   const m = member.move;
   if (m) {
     const u = clamp((t - m.t0) / m.dur, 0, 1);
@@ -395,8 +405,11 @@ export function refreshTroopOpponents(
 /**
  * Applies one timeline cue step (`[seconds, 'cue', setId, verb, targetOrTargets, ...]`) to a host's
  * troops relative to scene `anchor` at simulation clock `t`.
- * Supported verbs include `'back'` (same marks as `'go'`, moving backwards) and
- * `'cheer'` (a staggered reaction over a duration in seconds).
+ * Supported verbs include `'back'` (same marks as `'go'`, moving backwards),
+ * `'cheer'` (a staggered reaction over a duration in seconds) and `'issue'`
+ * (`[s, 'cue', set, 'issue', troop, fromX, fromZ, x, z, every, speed, faceX?, faceZ?]`: the troop comes out of one point, a
+ * gate or a breach, one member every `every` seconds, front rank first, each unseen until it leaves and then walking at
+ * `speed` m/s to its place in the formation about `(x, z)`).
  *
  * @param {{ troops: Record<string, object>, opponentsDirty: boolean }} host Host record.
  * @param {any[]} step Scene cue tuple.
@@ -428,6 +441,29 @@ export function applyTroopCue(host, step, anchor, t, { armedKinds = TROOP_ARMED_
         troopSlot(g, x, z, yaw, spread, _slot);
         marchTiming(ranks[i], files[i], troop.wide, g.vary, dur, troop.loose, _march);
         sendTroopMember(g, _slot.x, _slot.z, t + _march.delay, _march.duration, yaw, verb === 'back');
+      }
+      troop.busy = true;
+    } else if (verb === 'issue') {
+      const fromX = anchor.x + step[5],
+        fromZ = anchor.z + step[6],
+        x = anchor.x + step[7],
+        z = anchor.z + step[8],
+        every = step[9] || 0,
+        speed = step[10] || 1.4,
+        yaw = step[11] === undefined ? Math.atan2(x - fromX, z - fromZ) : Math.atan2(anchor.x + step[11] - x, anchor.z + step[12] - z);
+      troop.cx = x;
+      troop.cz = z;
+      troop.facing = yaw;
+      troop.visible = true;
+      for (let i = 0; i < list.length; i++) {
+        const g = list[i],
+          leaves = t + i * every;
+        troopSlot(g, x, z, yaw, 1, _slot);
+        sendTroopMember(g, fromX, fromZ, 0, 0, yaw);
+        g.home = unseen;
+        g.out = -1;
+        g.showAt = leaves;
+        sendTroopMember(g, _slot.x, _slot.z, leaves, Math.hypot(_slot.x - fromX, _slot.z - fromZ) / speed, yaw);
       }
       troop.busy = true;
     } else if (verb === 'fight') {

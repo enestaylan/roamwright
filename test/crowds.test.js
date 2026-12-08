@@ -18,7 +18,14 @@ import { createCrowdPoser, crowdMotion, crowdPose, windlass } from '../motion/cr
 import { planCrewAtStations, planTownsfolk } from '../motion/crowd-town.js';
 import { driveToWater, trekToWater, waterNear } from '../motion/crowd-water.js';
 import { createSpaces } from '../motion/spaces.js';
-import { createCrowdBatches, createLookPicker, DEFAULT_CROWD_LOOKS, DEFAULT_UNIFORMS } from '../rendering/crowd-batches.js';
+import {
+  createCrowdBatches,
+  createLookPicker,
+  CROWD_POSE_ROWS,
+  DEFAULT_CROWD_LOOKS,
+  DEFAULT_UNIFORMS,
+  foldOf,
+} from '../rendering/crowd-batches.js';
 import { createHerdRenderer, createHerdSkins } from '../rendering/crowd-herd.js';
 import { CROWD_POSE_WIDTH, crowdGeometry, crowdRig } from '../rendering/crowd-rig.js';
 import { createCrowdUpdater, registerCrowd } from '../rendering/crowd-update.js';
@@ -264,6 +271,8 @@ test('crowd batches, herd renderer, visibility, and updater drive an end-to-end 
     [
       { ax: -2, az: 0, bx: 4, bz: 0, sp: 1.2, ph: 0.5, s: 1, role: 'walk' },
       { ax: 2, az: 2, bx: 2, bz: 2, sp: 0, ph: 1.2, s: 1, role: 'sell' },
+      // hidden from the start (a troop's `hide`: home -1, never yet settled): never drawn
+      { ax: 0, az: 3, bx: 0, bz: 3, sp: 0, ph: 0.7, s: 1, role: 'sell', home: -1 },
     ],
     [0x884433, 0x446677],
     0,
@@ -584,4 +593,21 @@ test('shadow-only off-frustum rigged crowd members populate only the shadow prox
   assert.equal(medBatch.first.visible, false, 'depthFirst=false hides the depth-first prepass mesh');
   assert.equal(medBatch.mesh.visible, true, 'colour mesh still draws');
   batches.dropCrowdBatches();
+});
+
+test("a crowd past the pose texture's rows folds its members side by side, each row the same run of floats", () => {
+  assert.equal(foldOf(1), 1);
+  assert.equal(foldOf(CROWD_POSE_ROWS), 1);
+  assert.equal(foldOf(CROWD_POSE_ROWS + 1), 2);
+  const people = 25561,
+    fold = foldOf(people),
+    width = CROWD_POSE_WIDTH * fold;
+  assert.ok(Math.ceil(people / fold) <= CROWD_POSE_ROWS);
+  // the shader's texel for member r's column c (crowd-skinning.js, crowdTexel) is where the writers put it: r * width + c
+  for (const r of [0, 1, fold - 1, fold, 4097, people - 1])
+    for (const c of [0, 7, CROWD_POSE_WIDTH - 1]) {
+      const x = c + (r % fold) * CROWD_POSE_WIDTH,
+        y = Math.floor(r / fold);
+      assert.equal(y * width + x, r * CROWD_POSE_WIDTH + c);
+    }
 });

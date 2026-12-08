@@ -34,6 +34,11 @@ import { applyCrowdSkinning, bakeCrowdFrame, castCrowdShadow, createCrowdBatch, 
 const _cc = new THREE.Color();
 const defaultHash = createHash(42);
 
+/** The most rows of texels the pose texture is given; past it, members' rows are laid side by side (`foldOf`). */
+export const CROWD_POSE_ROWS = 4096;
+/** How many members' rows share one row of the pose texture's texels, for `people` members. */
+export const foldOf = people => Math.max(1, Math.ceil(people / CROWD_POSE_ROWS));
+
 /** Default human skin tone palette (sRGB hex) for instanced crowds. */
 export const DEFAULT_CROWD_SKINS = Object.freeze([0xebb99b, 0xd6a784, 0xbd8a65, 0xa16b4d, 0x895440, 0x673c2b, 0xc09179]);
 
@@ -385,9 +390,11 @@ export function createCrowdBatches({
   function buildCrowdBatches(fars, allGroups) {
     dropCrowdBatches();
     const groups = allGroups.filter(c => !c.beasts);
-    const people = groups.reduce((n, c) => n + c.list.length, 0);
-    const data = new Float32Array(CROWD_POSE_WIDTH * people * 4);
-    poseTexture = new THREE.DataTexture(data, CROWD_POSE_WIDTH, people, THREE.RGBAFormat, THREE.FloatType);
+    const people = groups.reduce((n, c) => n + c.list.length, 0),
+      fold = foldOf(people);
+    // member r's row is the same run of floats however the rows are folded (r * width), so writers index it unchanged
+    const data = new Float32Array(CROWD_POSE_WIDTH * fold * Math.ceil(people / fold) * 4);
+    poseTexture = new THREE.DataTexture(data, CROWD_POSE_WIDTH * fold, Math.ceil(people / fold), THREE.RGBAFormat, THREE.FloatType);
     poseU.value = poseTexture;
     const mat = crowdMaterial(),
       first = crowdMaterial('colour', null, false),

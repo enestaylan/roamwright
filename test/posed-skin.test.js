@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { bakeStrideFrames, createFrameBeasts, posedSkinGeometry } from '../index.js';
+
+// A two-bone stalk: a box from the ground to 2 m, its upper half weighted to a bone that bends at 1 m.
+function stalk() {
+  const geometry = new THREE.BoxGeometry(0.2, 2, 0.2, 1, 4, 1).translate(0, 1, 0),
+    position = geometry.attributes.position,
+    index = new Uint16Array(position.count * 4),
+    weight = new Float32Array(position.count * 4);
+  for (let i = 0; i < position.count; i++) {
+    index[i * 4] = position.getY(i) > 1.01 ? 1 : 0;
+    weight[i * 4] = 1;
+  }
+  geometry.setAttribute('skinIndex', new THREE.BufferAttribute(index, 4));
+  geometry.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4));
+  geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(position.count * 3).fill(0.5), 3));
+  const root = new THREE.Bone(),
+    knee = new THREE.Bone();
+  knee.position.y = 1;
+  root.add(knee);
+  const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshStandardMaterial());
+  mesh.add(root);
+  mesh.bind(new THREE.Skeleton([root, knee]));
+  return { mesh, knee };
+}
+
+const top = geometry => {
+  geometry.computeBoundingBox();
+  return geometry.boundingBox;
+};
+
+test('a skinned mesh bakes to where its bones leave it, sharing its other attributes', () => {
+  const { mesh, knee } = stalk();
+  const rest = posedSkinGeometry(mesh);
+  assert.ok(Math.abs(top(rest).max.y - 2) < 1e-5, 'unbent it stands 2 m tall');
+  knee.rotation.z = Math.PI / 2;
+  mesh.updateMatrixWorld(true);
+  const bent = posedSkinGeometry(mesh);
+  assert.ok(top(bent).max.y < 1.2, 'bent at the knee its top half lies over');
+  assert.ok(top(bent).min.x < -0.9, 'toward -x');
+  assert.equal(bent.attributes.color, mesh.geometry.attributes.color, 'colours are shared, not copied');
+  assert.equal(bent.attributes.skinIndex, undefined);
+  const normal = new THREE.Vector3().fromBufferAttribute(bent.attributes.normal, 0);
+  assert.ok(Math.abs(normal.length() - 1) < 1e-5);
+});
+
+test('a stride bakes to a stance and its moments', () => {
+  const { mesh, knee } = stalk();
+  const frames = bakeStrideFrames({
+    mesh,
+    root: mesh,
+    moments: 4,
+    pose: (phase, moving) => (knee.rotation.z = moving ? (Math.PI / 2) * Math.sin(phase * Math.PI * 2) : 0),
+  });
+  assert.equal(frames.walk.length, 4);
+  assert.ok(Math.abs(top(frames.stand).max.y - 2) < 1e-5);
+  assert.ok(top(frames.walk[1]).max.y < 1.2);
+});
+
+test('frame beasts draw each beast at its level and moment, as instances', async () => {
+  const { mesh, knee } = stalk();
+  const near = bakeStrideFrames({ mesh, root: mesh, moments: 4, pose: (phase, moving) => (knee.rotation.z = moving ? phase : 0) });
+  const camera = { position: { x: 0, z: 0 } },
+    makeBeasts = createFrameBeasts({
+      camera,
+      material: () => new THREE.MeshStandardMaterial(),
+      levels: [
+        { ...near, stride: 2 },
+        { ...near, stride: 2, from: 100 },
+      ],
+    }),
+    group = new THREE.Group(),
+    beasts = makeBeasts(group, 3);
+  await Promise.resolve();
+  assert.ok(beasts.ready());
+  const tint = new THREE.Color(1, 1, 1);
+  beasts.begin();
+  beasts.beast(0, 0, 10, 0, 0, 0, tint, 1, true);
+  beasts.beast(0, 0, 200, 0, 3, 1, tint, 1, true);
+  beasts.beast(0, 0, 20, 0, 3, 1, tint, 1, false);
+  beasts.end();
+  const shown = group.children.filter(child => child.visible);
+  assert.equal(shown.length, 3, 'the near stance, the far walk moment, the near unshadowed walk moment');
+  assert.ok(shown.every(child => child.count === 1));
+  assert.equal(group.children.length, 2 * 2 * 5);
+});

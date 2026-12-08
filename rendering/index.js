@@ -120,6 +120,8 @@ export { createCorvidFigure } from './flier-corvid-figure.js';
 export { createDragonFigure } from './dragon-figure.js';
 export { createToadFigure } from './toad-figure.js';
 export { FIGURE_ATTITUDES, gripHoldingMatrix, placePosedFigures, posedFigureGeometry } from './posed-figure.js';
+export { bakeStrideFrames, posedSkinGeometry } from './posed-skin.js';
+export { createFrameBeasts } from './frame-beasts.js';
 
 // ── Crowds ───────────────────────────────────────────────────────────────
 export { createCrowdVisibility } from './crowd-visibility.js';
