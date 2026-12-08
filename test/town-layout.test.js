@@ -278,6 +278,12 @@ test("a town's dome look reaches its domed houses, and their far drum and dome s
     calls = [];
   houses.raiseHouse({ sp: {} }, { add: (...args) => (calls.push(args), calls.length) }, { add: () => {} }, plain);
   assert.ok(Math.abs(calls.at(-1)[5] - 6) < 1e-9 && !('domeLook' in plain));
+  // a house with a look of its own (a palace tower's, with no saucer) keeps it: a full dome on its own drum
+  const full = { ...look, saucer: null },
+    tower = { ...house([0, 0, 3, 0.15]), domeLook: full },
+    [towerDrum, towerDome] = collect(tower).slice(-2);
+  assert.equal(tower.domeLook, full);
+  assert.ok(Math.abs(towerDrum[5] - 0.9) < 1e-9 && Math.abs(towerDome[5] - 6) < 1e-9);
 });
 
 test('a pitched district lays gabled, hipped and domed houses whose far roofs match their near forms', () => {
