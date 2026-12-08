@@ -26,6 +26,7 @@ const BUNDLER_SCRIPTS = [
   'browser-scripts.mjs',
   'build-cache.mjs',
   'bundle.mjs',
+  'default-param-guard.mjs',
   'module-graph.mjs',
   'three-bundle.mjs',
   'vendor.mjs',

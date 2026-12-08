@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group } from 'three';
-import { createHouseKit, createPooledKit, createUnitShapes, KEEP_LOOK } from '../index.js';
+import { createHouseKit, createPooledKit, createUnitShapes, KEEP_LOOK, TOWN_HOUSE_METRICS } from '../index.js';
 import { cutKit } from '../geometry/house-kit-cut.js';
 import { facePut } from '../geometry/house-kit-frame.js';
 import { kitDecal, kitSmudge, kitSoot, kitStain, kitTilled, kitWear } from '../geometry/house-kit-marks.js';
@@ -607,6 +607,15 @@ test('a keep stands on a battered base under a crenellated parapet, its walls pi
   assert.ok(trimOf(flat) > 0 && trimOf(plain) === 0, 'leaves only where there is a door');
   // the same spec builds the same keep
   assert.deepEqual(kit.housesFromSpecs([keep()]).kits, flat.kits);
+});
+
+test('TOWN_HOUSE_METRICS exposes frozen storey and tower dimensions', () => {
+  assert.ok(Object.isFrozen(TOWN_HOUSE_METRICS));
+  assert.equal(TOWN_HOUSE_METRICS.storey, 3.05);
+  assert.equal(TOWN_HOUSE_METRICS.parapet, 0.85);
+  assert.equal(TOWN_HOUSE_METRICS.towerShare, 0.8);
+  assert.equal(TOWN_HOUSE_METRICS.towerLift, 3);
+  assert.equal(TOWN_HOUSE_METRICS.towerCorbels, 1.15);
 });
 
 test("a style's flower boxes: every house with one at `flowers` 1, none at 0, and the house's other draws unchanged", () => {

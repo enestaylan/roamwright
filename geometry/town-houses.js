@@ -15,14 +15,17 @@ import { HOUSE } from './town-plan.js';
 import { PITCHED_DEFAULTS } from './town-pitched.js';
 import { burnHouse } from './town-burned.js';
 import { builtDomeForm } from './house-kit-dome.js';
+import { TOWN_HOUSE_METRICS } from './house-kit-frame.js';
 
-const STOREY = 3.05; // nominal storey height in metres
-const PARAPET = 0.85; // rooftop parapet height in metres
+export { TOWN_HOUSE_METRICS };
+
+const STOREY = TOWN_HOUSE_METRICS.storey; // nominal storey height in metres
+const PARAPET = TOWN_HOUSE_METRICS.parapet; // rooftop parapet height in metres
 const EAVES_OVERHANG = 0.8; // metres a far pitched roof reaches past its walls, front and back together
 const HIP_OVERHANG = 1.1; // and a far hipped roof
 const CHIMNEY_WIDTH = 0.8; // metres across a far chimney stack
-const TOWER_SHARE = 0.8; // a square tower's body is this share of its footprint (the house kit's tower form)
-const TOWER_LIFT = 3; // and stands this many metres above its spec's height
+const TOWER_SHARE = TOWN_HOUSE_METRICS.towerShare; // a square tower's body is this share of its footprint
+const TOWER_LIFT = TOWN_HOUSE_METRICS.towerLift; // and stands this many metres above its spec's height
 const ROUND_SHARE = 0.45; // a round house's radius is this share of its lot's shorter side
 const ROUND_MIN = 6; // metres: a lot narrower than this is never given a round house
 

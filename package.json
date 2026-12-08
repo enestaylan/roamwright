@@ -63,6 +63,7 @@
     "scripts/build-cache.mjs",
     "scripts/vendor.mjs",
     "scripts/three-bundle.mjs",
+    "scripts/default-param-guard.mjs",
     "scripts/app-parts.mjs",
     "scripts/bundle.mjs",
     "scripts/bake-revisions.mjs",
