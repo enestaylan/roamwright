@@ -38,6 +38,11 @@ test('createFarShadow.update returns whether it scheduled a redraw and respects 
   camera.position.set(500, 20, 0);
   assert.equal(far.update(0.016, { defer: true }), false);
   assert.equal(far.update(0.016, { defer: false }), true);
+  let shadowRenders = 0;
+  const fakeRenderer = { shadowMap: { render: lights => (shadowRenders += lights.length) } };
+  assert.equal(far.renderShadow(fakeRenderer), true);
+  assert.equal(shadowRenders, 1);
+  assert.equal(far.renderShadow(fakeRenderer), false);
   assert.equal(far.update(0.016), false);
   far.dispose();
 });

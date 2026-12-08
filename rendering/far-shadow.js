@@ -209,10 +209,17 @@ export function createFarShadow({
     return true;
   }
 
+  function renderShadow(renderer) {
+    if (!farSun.castShadow || !farSun.shadow.needsUpdate) return false;
+    renderer.shadowMap.render([farSun], scene, camera);
+    farSun.shadow.needsUpdate = false;
+    return true;
+  }
+
   function dispose() {
     farSun.removeFromParent();
     farSun.target.removeFromParent();
     farSun.shadow.dispose();
   }
-  return { light: farSun, setSize: setFarShadow, update: updateFarShadow, dispose };
+  return { light: farSun, renderShadow, setSize: setFarShadow, update: updateFarShadow, dispose };
 }
