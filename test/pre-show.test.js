@@ -1,0 +1,301 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { createHandOver } from '../runtime/hand-over.js';
+import { collectSubtreeTextures, createPreShow, geometryByteSize, textureByteSize } from '../rendering/pre-show.js';
+
+function makeBoxGeometry(floats = 72) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(floats), 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(floats), 3));
+  return g;
+}
+
+function mockRenderer() {
+  let currentTarget = null;
+  let face = 0;
+  let mip = 0;
+  const viewport = new THREE.Vector4(0, 0, 800, 600);
+  const scissor = new THREE.Vector4(0, 0, 800, 600);
+  let scissorTest = false;
+  return {
+    autoClear: true,
+    shadowMap: { autoUpdate: true, needsUpdate: true },
+    initedTextures: [],
+    renders: [],
+    getRenderTarget: () => currentTarget,
+    setRenderTarget(next, nextFace = 0, nextMip = 0) {
+      currentTarget = next;
+      face = nextFace;
+      mip = nextMip;
+    },
+    getActiveCubeFace: () => face,
+    getActiveMipmapLevel: () => mip,
+    getViewport: out => out.copy(viewport),
+    setViewport(x, y, w, h) {
+      if (typeof x === 'number') viewport.set(x, y, w, h);
+      else viewport.copy(x);
+    },
+    getScissor: out => out.copy(scissor),
+    setScissor(x, y, w, h) {
+      if (typeof x === 'number') scissor.set(x, y, w, h);
+      else scissor.copy(x);
+    },
+    getScissorTest: () => scissorTest,
+    setScissorTest(v) {
+      scissorTest = v;
+    },
+    initTexture(tex) {
+      this.initedTextures.push(tex);
+      tex.onUpdate?.();
+    },
+    render(scene, camera) {
+      const drawn = [];
+      const lights = [];
+      scene.traverseVisible(object => {
+        if (!object.layers.test(camera.layers)) return;
+        if (object.isMesh) {
+          drawn.push({
+            mesh: object,
+            drawStart: object.geometry.drawRange.start,
+            drawCount: object.geometry.drawRange.count,
+            castShadow: object.castShadow,
+            frustumCulled: object.frustumCulled,
+          });
+        }
+        if (object.isLight) lights.push(object);
+      });
+      this.renders.push({
+        drawn,
+        lights,
+        target: currentTarget,
+        autoClear: this.autoClear,
+        shadowAuto: this.shadowMap.autoUpdate,
+        shadowNeeds: this.shadowMap.needsUpdate,
+      });
+    },
+  };
+}
+
+test('geometryByteSize and textureByteSize measure attribute and texture bytes', () => {
+  const g = makeBoxGeometry(30); // 30 floats * 4 bytes * 2 attributes = 240 bytes
+  g.setIndex([0, 1, 2]); // Uint16Array(3) = 6 bytes
+  assert.equal(geometryByteSize(g), 246);
+  assert.equal(geometryByteSize(null), 0);
+
+  const data = new Uint8Array(64 * 64 * 4);
+  const tex = new THREE.DataTexture(data, 64, 64);
+  tex.generateMipmaps = false;
+  assert.equal(textureByteSize(tex), 64 * 64 * 4);
+  tex.generateMipmaps = true;
+  assert.equal(textureByteSize(tex), Math.round(64 * 64 * 4 * 1.33));
+  assert.equal(textureByteSize(null), 0);
+});
+
+test('collectSubtreeTextures deduplicates standard maps, shader uniforms and explicit extras', () => {
+  const mapA = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+  const mapB = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+  const mapC = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+  const group = new THREE.Group();
+  group.add(
+    new THREE.Mesh(makeBoxGeometry(), new THREE.MeshStandardMaterial({ map: mapA, roughnessMap: mapA })),
+    new THREE.Mesh(makeBoxGeometry(), new THREE.ShaderMaterial({ uniforms: { uTex: { value: mapB }, uScalar: { value: 1 } } })),
+  );
+  const found = collectSubtreeTextures(group, [mapC, mapA]);
+  assert.deepEqual(found, [mapC, mapA, mapB]);
+});
+
+test('prepare paces textures and hidden-subtree meshes across frames, warms once per pipeline, and restores state', async () => {
+  const renderer = mockRenderer();
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  const sun = new THREE.DirectionalLight();
+  scene.add(sun);
+
+  const liveTarget = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType });
+  renderer.setRenderTarget(liveTarget);
+
+  let frames = 0;
+  let handOver;
+  const painted = async () => {
+    frames++;
+    handOver.frameDrawn();
+  };
+  // Budget fits 1 texture or 1 mesh (each mesh is 72*4*2 = 576 bytes) per frame.
+  handOver = createHandOver({ painted, frameShare: () => 600 });
+
+  const preShow = createPreShow({
+    renderer,
+    scene,
+    camera,
+    target: () => liveTarget,
+    handOver,
+    painted,
+    maxMeshesPerFrame: 2,
+    maxTexturesPerFrame: 1,
+  });
+
+  const extraTex = new THREE.DataTexture(new Uint8Array(16 * 16 * 4), 16, 16);
+  const emptyTex = new THREE.DataTexture(null, 16, 16);
+  const material = new THREE.MeshStandardMaterial();
+  const hiddenGroup = new THREE.Group();
+  hiddenGroup.visible = false;
+  const meshes = Array.from({ length: 3 }, () => {
+    const m = new THREE.Mesh(makeBoxGeometry(72), material);
+    m.castShadow = true;
+    hiddenGroup.add(m);
+    return m;
+  });
+  scene.add(hiddenGroup);
+
+  const standaloneGeo = makeBoxGeometry(18);
+  const summary = await preShow.prepare(hiddenGroup, {
+    textures: [extraTex, emptyTex],
+    geometries: [standaloneGeo],
+  });
+
+  assert.equal(summary.textures, 1, 'uploads filled texture and skips empty DataTexture');
+  assert.equal(summary.geometries, 4, 'uploads 3 attached meshes + 1 standalone geometry');
+  assert.equal(renderer.initedTextures.length, 1);
+  assert.equal(renderer.initedTextures[0], extraTex);
+  assert.equal(preShow.isUploaded(extraTex), true);
+  assert.equal(preShow.isUploaded(emptyTex), false);
+  assert.equal(preShow.isUploaded(standaloneGeo), true);
+  assert.ok(frames >= 3, `expected multi-frame pacing, got ${frames} yields`);
+
+  // First mesh warms the native pipeline in the main scene (3 vertices, scene matrix auto-update off);
+  // subsequent meshes with same material+layout upload via the 1-object scratch scene (0 vertices, no live lights).
+  assert.equal(renderer.renders.length, 4);
+  assert.equal(renderer.renders[0].drawn[0].drawCount, 3);
+  assert.equal(renderer.renders[0].lights.length, 1);
+  assert.equal(renderer.renders[1].drawn[0].drawCount, 0);
+  assert.equal(renderer.renders[1].lights.length, 0);
+  assert.equal(renderer.renders[2].drawn[0].drawCount, 0);
+  assert.equal(renderer.renders[2].lights.length, 0);
+  assert.equal(renderer.renders[3].drawn[0].drawCount, 0);
+  assert.equal(scene.matrixWorldAutoUpdate, true);
+  for (const r of renderer.renders) {
+    assert.equal(r.autoClear, false);
+    assert.equal(r.shadowAuto, false);
+    assert.equal(r.shadowNeeds, false);
+    assert.equal(r.drawn[0].castShadow, false);
+    assert.equal(r.drawn[0].frustumCulled, false);
+  }
+
+  // All visibility, layers, shadow flags, drawRanges and render target restored.
+  assert.equal(hiddenGroup.visible, false);
+  assert.equal(camera.layers.mask, 1);
+  assert.equal(sun.layers.mask, 1);
+  assert.equal(renderer.getRenderTarget(), liveTarget);
+  for (const m of meshes) {
+    assert.equal(m.visible, true);
+    assert.equal(m.castShadow, true);
+    assert.equal(m.layers.mask, 1);
+    assert.equal(m.geometry.drawRange.count, Infinity);
+  }
+
+  // Second call is a no-op because geometries and textures are remembered.
+  const second = await preShow.prepare(hiddenGroup, { textures: [extraTex], geometries: [standaloneGeo] });
+  assert.deepEqual(second, { textures: 0, geometries: 0, bytes: 0 });
+  preShow.dispose();
+  liveTarget.dispose();
+});
+
+test('prepare respects AbortSignal between frames without leaking state', async () => {
+  const renderer = mockRenderer();
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  const controller = new AbortController();
+  const painted = async () => {
+    controller.abort(new Error('stopped'));
+  };
+  const preShow = createPreShow({ renderer, scene, camera, painted, maxMeshesPerFrame: 1 });
+  const group = new THREE.Group();
+  group.visible = false;
+  const mat = new THREE.MeshStandardMaterial();
+  group.add(new THREE.Mesh(makeBoxGeometry(), mat), new THREE.Mesh(makeBoxGeometry(), mat));
+  scene.add(group);
+
+  await assert.rejects(() => preShow.prepare(group, { signal: controller.signal }), /stopped/);
+  assert.equal(renderer.renders.length, 1);
+  assert.equal(group.visible, false);
+  preShow.dispose();
+});
+
+test('reveal staggers castShadow across frames and restores on cancel or overlap', async () => {
+  const renderer = mockRenderer();
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  const waiters = [];
+  const painted = () => new Promise(resolve => waiters.push(resolve));
+  const stepFrame = async () => {
+    const next = waiters.shift();
+    if (next) next();
+    await Promise.resolve();
+    await Promise.resolve();
+  };
+
+  const preShow = createPreShow({ renderer, scene, camera, painted, shadowBatchSize: 2 });
+  const group = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial();
+  const casters = Array.from({ length: 5 }, () => {
+    const m = new THREE.Mesh(makeBoxGeometry(), mat);
+    m.castShadow = true;
+    group.add(m);
+    return m;
+  });
+  const nonCaster = new THREE.Mesh(makeBoxGeometry(), mat);
+  nonCaster.castShadow = false;
+  group.add(nonCaster);
+
+  const handle = preShow.reveal(group, { initialBatch: 1, batchSize: 2 });
+  assert.deepEqual(
+    casters.map(m => m.castShadow),
+    [true, false, false, false, false],
+  );
+  assert.equal(nonCaster.castShadow, false);
+
+  await stepFrame();
+  assert.deepEqual(
+    casters.map(m => m.castShadow),
+    [true, true, true, false, false],
+  );
+
+  await stepFrame();
+  await handle.done;
+  assert.deepEqual(
+    casters.map(m => m.castShadow),
+    [true, true, true, true, true],
+  );
+  assert.equal(nonCaster.castShadow, false);
+
+  // Cancel restores immediately.
+  const handle2 = preShow.reveal(group, { initialBatch: 0, batchSize: 1 });
+  assert.deepEqual(
+    casters.map(m => m.castShadow),
+    [false, false, false, false, false],
+  );
+  handle2.cancel();
+  assert.deepEqual(
+    casters.map(m => m.castShadow),
+    [true, true, true, true, true],
+  );
+  await stepFrame();
+  await handle2.done;
+
+  // Overlapping reveal restores prior deferred meshes before re-scanning casters.
+  const handle3 = preShow.reveal(group, { initialBatch: 1, batchSize: 1 });
+  const handle4 = preShow.reveal(group, { initialBatch: 2, batchSize: 2 });
+  assert.deepEqual(
+    casters.map(m => m.castShadow),
+    [true, true, false, false, false],
+  );
+  handle4.finish();
+  await stepFrame();
+  await Promise.all([handle3.done, handle4.done]);
+  assert.deepEqual(
+    casters.map(m => m.castShadow),
+    [true, true, true, true, true],
+  );
+  preShow.dispose();
+});
