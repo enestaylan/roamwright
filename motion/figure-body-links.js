@@ -1,6 +1,6 @@
 /** Paired figure placement after both skeletons have been posed. Distances are in unscaled figure units. */
 import { Euler, Quaternion, Vector3 } from 'three';
-import { sstep } from '../math/scalar.js';
+import { angleDiff, clamp, sstep } from '../math/scalar.js';
 
 const rotation = new Euler(0, 0, 0, 'YXZ'),
   facing = new Quaternion(),
@@ -14,6 +14,53 @@ const rotation = new Euler(0, 0, 0, 'YXZ'),
   gravity = new Vector3(),
   parentTurn = new Quaternion(),
   ease = new Quaternion();
+
+// A travois in the lying figure's own units: its head end past the crown, where the slings meet the bearers' shoulders, its tail
+// past the heels on the ground, its shafts under the back.
+const TRAVOIS_HEAD = 2.55,
+  TRAVOIS_TAIL = -0.75,
+  TRAVOIS_UNDER = -0.17,
+  SLING = 1.36; // the bearers' shoulders, in their own units
+
+// The subject lies on its back on a travois, head foremost: the head end between the bearers' shoulders, or easing to where it
+// is set down, and the tail on the ground behind, which fixes the frame's tilt.
+function placeTravois(link, ground) {
+  const { host, partner, subject } = link,
+    s = subject.group.scale.y,
+    front = (link.front ??= new Vector3());
+  host.group.localToWorld(anchor.set(0, SLING, 0));
+  let yaw = host.yaw;
+  if (partner?.group) anchor.lerp(partner.group.localToWorld(offset.set(0, SLING, 0)), 0.5);
+  const rest = link.rest;
+  if (rest) {
+    if (!rest.from) {
+      rest.from = front.clone();
+      rest.fromYaw = link.yaw ?? yaw;
+    }
+    const u = sstep(rest.at, rest.at + rest.seconds, link.elapsed);
+    anchor.copy(rest.from).lerp(offset.set(rest.x, rest.y, rest.z), u);
+    yaw = rest.fromYaw + angleDiff(rest.yaw, rest.fromYaw) * u;
+  }
+  front.copy(anchor);
+  link.yaw = yaw;
+  const length = (TRAVOIS_HEAD - TRAVOIS_TAIL) * s;
+  let tilt = 0.4;
+  for (let k = 0; k < 2; k++) {
+    const back = length * Math.cos(tilt);
+    tilt = Math.asin(clamp((anchor.y - ground(anchor.x - Math.sin(yaw) * back, anchor.z - Math.cos(yaw) * back)) / length, 0.05, 0.95));
+  }
+  // face up, the crown toward the head end: tipped back from upright by a right angle less the tilt, turned to face the tail
+  facing.setFromEuler(rotation.set(tilt - Math.PI / 2, yaw + Math.PI, 0, 'YXZ'));
+  anchor.sub(offset.set(0, TRAVOIS_HEAD * s, TRAVOIS_UNDER * s).applyQuaternion(facing));
+  const group = subject.group,
+    weight = link.duration ? sstep(0, link.duration, link.elapsed) : 1;
+  group.quaternion.copy(link.fromRotation).slerp(facing, weight);
+  group.position.copy(link.fromPosition).lerp(anchor, weight);
+  subject.x = subject.px = group.position.x;
+  subject.z = subject.pz = group.position.z;
+  subject.y = group.position.y;
+  subject.yaw = yaw;
+}
 
 function align(subject, joint, progress, link) {
   const group = subject.group;
@@ -44,7 +91,7 @@ function hangCloth(bone, weight) {
 }
 
 /**
- * Places a linked figure on a shoulder, along the ground, or astride a back. A mount supplies a backSeat Object3D at the
+ * Places a linked figure on a shoulder, along the ground, on a travois, or astride a back. A mount supplies a backSeat Object3D at the
  * seat surface. A positive duration eases a pickup or climb from the subject's current position, zero starts already aboard.
  */
 export function placeBodyLink(link, ground, guide) {
@@ -78,6 +125,7 @@ export function placeBodyLink(link, ground, guide) {
     }
     return;
   }
+  if (kind === 'travois') return placeTravois(link, ground);
   if (!host.armR) return;
   if (kind === 'shoulderCarry') {
     host.armR.localToWorld(anchor.set(0, 0.065, -0.055));

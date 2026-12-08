@@ -56,13 +56,20 @@ export const ICE_FLOE_DEFAULTS = Object.freeze({
  * @param {number} [options.gap] - Metres of open water kept between two floes at the least.
  * @param {number} [options.tries] - Places tried for each floe before it is given up.
  * @param {() => number} [options.random] - A seeded random stream.
+ * @param {IceFloe[]} [options.among] - Floes already planned (an earlier slice of the same water, planned a frame before):
+ *   the new keep clear of them too, and are given back without them.
  * @returns {IceFloe[]}
  */
-export function planIceFloes({ count, place, size = [1.2, 5], gap = 0.4, tries = 8, random = mulberry32(1) }) {
+export function planIceFloes({ count, place, size = [1.2, 5], gap = 0.4, tries = 8, random = mulberry32(1), among = [] }) {
   const floes = [],
     cell = size[1] * 2 + gap, // a floe and any that could touch it lie in its own cell or the eight round it
     grid = new Map(),
     key = (i, j) => i * 73856093 + j * 19349663;
+  for (const f of among) {
+    const k = key(Math.floor(f.x / cell), Math.floor(f.z / cell));
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push(f);
+  }
   for (let n = 0; n < count; n++)
     for (let t = 0; t < tries; t++) {
       const at = place(random);

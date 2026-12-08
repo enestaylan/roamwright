@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildCleftHarbour, CLEFT_HARBOUR_DEFAULTS } from '../geometry/cleft-harbour.js';
+import { buildCleftHarbour, cleftNetKnots, CLEFT_HARBOUR_DEFAULTS } from '../geometry/cleft-harbour.js';
 import { createCleft } from '../geometry/cleft-plan.js';
 import { createTownGround, townFrame, townMask, TOWN_GROUND_SHAPE } from '../geometry/land-town-ground.js';
 import { KEPT, layTown } from '../geometry/town-plan.js';
@@ -205,6 +205,14 @@ test("a cleft harbour's works: faces into the cut, causeways as decks, rings at 
   assert.ok(builders.wood.vertices.length > 5000, 'the ropes are built');
   const ys = builders.wood.vertices.map(v => v[1]);
   assert.ok(Math.max(...ys) < top + 6 && Math.min(...ys) > water, 'the nets hang between the rims and the water');
+  // the nets' knots, planned without building: rope by rope across the cut, on the ropes built, sagging in the middle
+  const web = cleftNetKnots(cleft, { ground, water, look: { huts: { count: 6, seed: 2 } } });
+  assert.ok(web.length > 2 && web.every(row => row.length === web[0].length && row.length > 2));
+  const near = ([x, y, z]) => builders.wood.vertices.some(v => Math.hypot(v[0] - x, v[1] - y, v[2] - z) < 0.2);
+  assert.ok(near(web[1][1]) && near(web.at(-2).at(-2)), 'the knots lie on the built ropes');
+  const mid = web[1][web[1].length >> 1];
+  assert.ok(mid[1] < web[1][0][1] && mid[1] < web[1].at(-1)[1], 'a rope sags in its middle');
+  assert.deepEqual(cleftNetKnots(cleft, { ground, water, look: { net: null } }), []);
   // the same seed builds the same works, another another
   assert.deepEqual(make(2).builders.wood.vertices.slice(0, 200), builders.wood.vertices.slice(0, 200));
   const other = make(3).builders.wood.pieces.map(p => p.at);

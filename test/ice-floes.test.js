@@ -29,6 +29,14 @@ test('floes lie on the water they are given, never one on another', () => {
   assert.ok(small > floes.length / 2, 'the small outnumber the large');
 });
 
+test('floes planned a slice at a time among those before are the floes planned at once', () => {
+  const whole = planIceFloes({ count: 200, place: onRiver, size: [1, 5], random: mulberry32(3) }),
+    random = mulberry32(3),
+    sliced = [];
+  for (let k = 0; k < 4; k++) sliced.push(...planIceFloes({ count: 50, place: onRiver, size: [1, 5], random, among: sliced }));
+  assert.deepEqual(sliced, whole);
+});
+
 test('a floe is a slab on the water: its top over it, its sides on under it, the same each time', () => {
   const floes = planIceFloes({ count: 30, place: onRiver, random: mulberry32(5) }),
     a = keeper(),

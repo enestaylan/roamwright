@@ -122,6 +122,70 @@ function standing(tops, clear) {
   return runs;
 }
 
+// Where a cleft's nets cross it: the rim's points paired across the cut about every `mesh` metres along it, where both rims
+// stand high enough over the water; how many ropes run along them, and a knot's place [x, y, z] in the kit's space at `t`
+// of a crossing from its left rim to its right, sagging in the middle.
+function netSpans(cleft, o, rimEdge, tops, ledgeTop) {
+  const { from, to, mesh, sag, drop } = o.net,
+    left = [],
+    right = [];
+  for (let i = 0; i < rimEdge.length; i++) {
+    const p = rimEdge[i];
+    if (p.side > 0) left.push(i);
+    else if (p.side < 0) right.push(i);
+  }
+  right.reverse();
+  const crossings = [];
+  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+    const a = rimEdge[left[i]],
+      b = rimEdge[right[i]];
+    if (a.along < from * cleft.length || a.along > to * cleft.length) continue;
+    const ya = tops[left[i]] + o.parapet - drop,
+      yb = tops[right[i]] + o.parapet - drop;
+    if (Math.min(ya, yb) < ledgeTop + 6) continue; // no net where the rims stand low over the water
+    crossings.push({ a, b, ya, yb, along: a.along });
+  }
+  const kept = [];
+  for (const c of crossings) if (!kept.length || c.along - kept[kept.length - 1].along >= mesh) kept.push(c);
+  const across = Math.max(2, Math.round(Math.max(...kept.map(c => Math.hypot(c.b.u - c.a.u, c.b.v - c.a.v)), 0) / mesh)),
+    pointAt = (c, t) => {
+      const span = Math.hypot(c.b.u - c.a.u, c.b.v - c.a.v);
+      return [lerp(c.a.u, c.b.u, t), lerp(c.ya, c.yb, t) - span * sag * 4 * t * (1 - t), -lerp(c.a.v, c.b.v, t)];
+    };
+  return { kept, across, pointAt };
+}
+
+// The look's options with the defaults under them, `net` and `huts` merged with theirs.
+function lookOf(look) {
+  return {
+    ...CLEFT_HARBOUR_DEFAULTS,
+    ...look,
+    net: look.net === null ? null : { ...CLEFT_HARBOUR_DEFAULTS.net, ...look.net },
+    huts: { ...CLEFT_HARBOUR_DEFAULTS.huts, ...look.huts },
+  };
+}
+
+/**
+ * The knots of a cleft harbour's nets as buildCleftHarbour spans them, without building anything: for what a scene hangs on
+ * them where the harbour was built elsewhere (in a worker, say).
+ * @param {import('./cleft-plan.js').CleftSpec | import('./cleft-plan.js').Cleft} cut - The cleft (its spec, or one made).
+ * @param {object} options
+ * @param {(u: number, v: number) => number} options.ground - The town's ground at (u, v) of its frame, the cut dug.
+ * @param {number} options.water - The water's level.
+ * @param {Partial<typeof CLEFT_HARBOUR_DEFAULTS>} [options.look] - As buildCleftHarbour's.
+ * @returns {number[][][]} A row of knots [x, y, z] in the kit's space (x = u, z = -v) for each rope across the cut, from its
+ *   mouth to its apex, each from its left rim to its right; none for a `net` of null.
+ */
+export function cleftNetKnots(cut, { ground, water, look = {} }) {
+  const cleft = cut.measure ? cut : createCleft(cut),
+    o = lookOf(look);
+  if (!o.net) return [];
+  const rimEdge = cleft.edge(cleft.ledge, o.faceStep),
+    tops = rimEdge.map(p => ground(p.u + p.nu * o.topReach, p.v + p.nv * o.topReach)),
+    { kept, across, pointAt } = netSpans(cleft, o, rimEdge, tops, water + o.ledgeHeight);
+  return kept.map(c => Array.from({ length: across + 1 }, (_, j) => pointAt(c, j / across)));
+}
+
 /**
  * Builds a cleft harbour's works into geometry builders, in a town's frame (x = u, z = -v).
  * @param {{ face: object, stone: object, wood: object }} builders - Geometry builders (`add` and `raw`, as GeometryBuilder):
@@ -142,12 +206,7 @@ function standing(tops, clear) {
  */
 export function buildCleftHarbour(builders, cut, { ground, water, look = {}, color = defaultColor, transform = defaultTransform }) {
   const cleft = cut.measure ? cut : createCleft(cut),
-    o = {
-      ...CLEFT_HARBOUR_DEFAULTS,
-      ...look,
-      net: look.net === null ? null : { ...CLEFT_HARBOUR_DEFAULTS.net, ...look.net },
-      huts: { ...CLEFT_HARBOUR_DEFAULTS.huts, ...look.huts },
-    },
+    o = lookOf(look),
     { face, stone, wood } = builders,
     rng = mulberry32(o.huts.seed * 7919 + 17),
     bed = water - cleft.depth - DEEP,
@@ -331,36 +390,9 @@ export function buildCleftHarbour(builders, cut, { ground, water, look = {}, col
   // The nets from rim to rim, hung a little under the parapets' tops and sagging, ropes across and along; platforms with huts
   // and sheds laid on them, and lines hanging from them to the water. Returns how many platforms.
   function nets() {
-    const { from, to, mesh, rope: radius, sag, drop } = o.net,
+    const { rope: radius } = o.net,
       ropeColour = color(o.rope),
-      left = [],
-      right = [];
-    // the rim's points on each side by their place along the middle line
-    const count = rimEdge.length;
-    for (let i = 0; i < count; i++) {
-      const p = rimEdge[i];
-      if (p.side > 0) left.push(i);
-      else if (p.side < 0) right.push(i);
-    }
-    right.reverse();
-    const crossings = [];
-    for (let i = 0; i < Math.min(left.length, right.length); i++) {
-      const a = rimEdge[left[i]],
-        b = rimEdge[right[i]];
-      if (a.along < from * cleft.length || a.along > to * cleft.length) continue;
-      const ya = tops[left[i]] + o.parapet - drop,
-        yb = tops[right[i]] + o.parapet - drop;
-      if (Math.min(ya, yb) < ledgeTop + 6) continue; // no net where the rims stand low over the water
-      crossings.push({ a, b, ya, yb, along: a.along });
-    }
-    // a crossing about every `mesh` metres along the cut
-    const kept = [];
-    for (const c of crossings) if (!kept.length || c.along - kept[kept.length - 1].along >= mesh) kept.push(c);
-    const across = Math.max(2, Math.round(Math.max(...kept.map(c => Math.hypot(c.b.u - c.a.u, c.b.v - c.a.v)), 0) / mesh)),
-      pointAt = (c, t) => {
-        const span = Math.hypot(c.b.u - c.a.u, c.b.v - c.a.v);
-        return [lerp(c.a.u, c.b.u, t), lerp(c.ya, c.yb, t) - span * sag * 4 * t * (1 - t), -lerp(c.a.v, c.b.v, t)];
-      };
+      { kept, across, pointAt } = netSpans(cleft, o, rimEdge, tops, ledgeTop);
     kept.forEach((c, k) => {
       for (let j = 0; j < across; j++) rope(wood, pointAt(c, j / across), pointAt(c, (j + 1) / across), radius, ropeColour);
       if (k > 0)
