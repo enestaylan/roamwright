@@ -69,15 +69,23 @@ SITED=
 KIND="${RUNNER_KIND:-measure}"
 [ -z "${RUNNER_KIND:-}" ] && case " $LOOKS " in *" ${1##*/} "*) KIND=look ;; esac
 
+# engine_of <checkout>: the engine it runs: its embedded worktree, its installed package, else the main checkout's package (a
+# checkout that builds on another Mac may have no node_modules of its own)
+engine_of() {
+  for engine in "$1/roamwright" "$1/node_modules/roamwright" "$MAIN_CHECKOUT/node_modules/roamwright"; do
+    [ ! -d "$engine/tools" ] || return 0
+  done
+  echo "$NAME: no engine tools in $1/node_modules/roamwright/tools: run make deps there" >&2
+  return 1
+}
+# serve_of <checkout>: its server script, else the same script in the engine it runs
+serve_of() {
+  if [ -f "$1/$SERVE_SCRIPT" ]; then echo "$1/$SERVE_SCRIPT"; else engine_of "$1" && echo "$engine/scripts/${SERVE_SCRIPT##*/}"; fi
+}
+
 # Copies Roamwright's tools/*.cjs beside the world's tools so `require('roamwright/tools/...')` works everywhere.
 carry_engine_tools() {
-  engine="$REPO/roamwright"
-  [ -d "$engine/tools" ] || engine="$REPO/node_modules/roamwright"
-  [ -d "$engine/tools" ] || engine="$MAIN_CHECKOUT/node_modules/roamwright"
-  [ -d "$engine/tools" ] || {
-    echo "$NAME: no engine tools in $REPO/node_modules/roamwright/tools: run make deps there" >&2
-    return 1
-  }
+  engine_of "$REPO" || return 1
   mkdir -p "$1/node_modules/roamwright/tools" "$1/node_modules/roamwright/scripts" "$1/node_modules/roamwright/rendering" &&
     cp "$engine/package.json" "$1/node_modules/roamwright/" &&
     cp -R "$engine/runtime" "$1/node_modules/roamwright/" &&
@@ -142,7 +150,8 @@ run_here() {
     SERVED="$TMP_HERE/site"
   fi
   case "${RUNNER_BASE:-}" in http://localhost:"$PORT"/*) BASE_HERE="http://localhost:$PORT_HERE/${RUNNER_BASE#http://localhost:$PORT/}" ;; ?*) BASE_HERE="$RUNNER_BASE" ;; esac
-  (cd "$SERVED" && exec python3 "$REPO/$SERVE_SCRIPT" "$PORT_HERE") >/dev/null 2>&1 &
+  serve_here=$(serve_of "$REPO") || return 2
+  (cd "$SERVED" && exec python3 "$serve_here" "$PORT_HERE") >/dev/null 2>&1 &
   SERVER_HERE=$!
   sleep 1
   mkdir -p "$OUT" "$TMP_HERE/tools" && cp "$TOOLS"/*.cjs "$TMP_HERE/tools/"
@@ -246,8 +255,9 @@ if [ -n "$REPO2" ]; then
 fi
 # send_build <checkout> <its slot folder there>: the built page, its libraries and the server that serves them
 send_build() {
+  serve_script=$(serve_of "$1") || return 1
   ssh "$HOST" "mkdir -p ~/$WORK_DIR/tmp $2/serve $2/tools" &&
-    rsync -az "$1/index.html" "$1/$SERVE_SCRIPT" "$HOST:$2/serve/" && rsync -az --delete "$1/vendor/" "$HOST:$2/serve/vendor/" || return 1
+    rsync -az "$1/index.html" "$serve_script" "$HOST:$2/serve/" && rsync -az --delete "$1/vendor/" "$HOST:$2/serve/vendor/" || return 1
   if [ -d "$1/app" ]; then rsync -az --delete "$1/app/" "$HOST:$2/serve/app/"; else ssh "$HOST" "rm -rf $2/serve/app"; fi
 }
 send_build "$REPO" "$WORK" || exit 1
