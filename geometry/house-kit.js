@@ -17,6 +17,7 @@ import { createCourtyardRoof } from './house-kit-courtyard-roof.js';
 import { createCourtyardHouse } from './house-kit-courtyard.js';
 import { createKitDome } from './house-kit-dome.js';
 import { createKitTowers } from './house-kit-towers.js';
+import { createKeepForm } from './house-kit-keep.js';
 import { kitScorched } from './town-burned.js';
 
 const plainHash = (x, z, salt) => {
@@ -45,7 +46,9 @@ export const PLAIN_HOUSE_STYLE = Object.freeze({
  *
  * A house's spec: `{ x, y, z, w, d, h, rot, style, form, col, rc, seed, rise, turn, chim, streetLit, ruin, lean, n, ... }` (metres,
  * radians, linear colours `col` for its walls and `rc` its roof, `seed` its random stream). `form` names a form: `gable`
- * (the default), `hip`, `body`, `flat`, `round`, `tower`, `dome`, `courtyard`, or one of `forms`; a spec whose `ruin` is
+ * (the default), `hip`, `body`, `flat`, `round`, `tower`, `dome`, `courtyard`, `keep` (an old stronghold's great tower on a
+ * battered base, few deep openings, a crenellated parapet and leads or a dome: house-kit-keep.js, its look the spec's `keep`), or
+ * one of `forms`; a spec whose `ruin` is
  * under 1 is built as a ruin. `build` names one of `builds` (built in place of a house: street clutter, or `minaret`, a slender
  * tower from the spec's `tower`: house-kit-towers.js), and `extra` one of
  * `extras` (built after it; `scorched`, soot over a burned house's openings, among them), or either is a function of the caller's own (which only the page can call, not a worker).
@@ -103,8 +106,9 @@ export function createHouseKit({
     more = createHouseKitExtras({ U, kitPush, kitPop, palette, lump, kitBarrel: openings.kitBarrel }),
     parts = createCourtyardParts({ U, palette }),
     roof = createCourtyardRoof({ U, kitPush, kitPop, palette, parts, domes }),
-    { kitCourtyardHouse } = createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, parts, roof });
-  const forms = Object.assign(Object.create(null), builtIn, { courtyard: kitCourtyardHouse }, ownForms),
+    { kitCourtyardHouse } = createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, parts, roof }),
+    keep = createKeepForm({ U, palette, domes, archOpening: parts.archOpening });
+  const forms = Object.assign(Object.create(null), builtIn, { courtyard: kitCourtyardHouse, keep }, ownForms),
     builds = Object.assign(Object.create(null), more.builds, createKitTowers({ U }), ownBuilds),
     extras = Object.assign(Object.create(null), more.extras, { scorched: kitScorched }, ownExtras);
   const formOf = name => {
