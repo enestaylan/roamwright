@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { BONE } from '../motion/quadruped.js';
 import { advanceHorsePath, poseHorseAction } from '../motion/horse-action.js';
 import { createMountActions } from '../motion/mount-actions.js';
-import { standHorse } from '../motion/figure-mount.js';
+import { horseUnderRider, standHorse } from '../motion/figure-mount.js';
 import { horsePose } from '../motion/animal-bearing.js';
 import { rigHorse } from '../rendering/animal-horse-figure.js';
 
@@ -188,4 +188,38 @@ test('a body stays mounted while the horse bolts', () => {
   assert.ok(actor.z > 5);
   actions.reset(actor);
   assert.equal(actions.isCarriedBody(actor), false);
+});
+
+test('a cloned crest bone keeps its own rest position and does not inherit the original cache', () => {
+  const actions = createMountActions({ ground: () => 0, standHorse });
+  const boneA = new THREE.Bone();
+  boneA.position.set(1, 2, 3);
+  const horseA = { x: 0, z: 0, H: { rig: { bones: { [BONE.crest]: boneA } } } };
+  const actorA = { beside: horseA, pose: 'walk', carryingProp: false };
+
+  // Record boneA's rest position via horseUnderRider.
+  horseUnderRider(actorA, { horseHands: true });
+
+  // Clone boneA after its rest was cached, then move the clone to a different rest position.
+  const boneB = boneA.clone();
+  boneB.position.set(4, 5, 6);
+  const horseB = { x: 0, z: 0, H: { rig: { bones: { [BONE.crest]: boneB } } } };
+  const actorB = {
+    x: 0,
+    z: 0,
+    yaw: 0,
+    mount: horseB,
+    beside: null,
+    group: new THREE.Group(),
+    pose: 'idle',
+  };
+
+  // Restoring via horseUnderRider and mount-actions must preserve boneB's own (4, 5, 6), not boneA's (1, 2, 3).
+  horseUnderRider({ beside: horseB, pose: 'walk', carryingProp: false }, { horseHands: true });
+  assert.deepEqual(boneB.position.toArray(), [4, 5, 6]);
+
+  boneB.position.set(9, 9, 9);
+  assert.equal(actions.cue(actorB, 'rear'), true);
+  actions.reset(actorB);
+  assert.deepEqual(boneB.position.toArray(), [4, 5, 6]);
 });

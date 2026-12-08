@@ -13,6 +13,9 @@ import { FIGURE_HEIGHT, NO_SKIN, RIDER } from './figure-skeleton.js';
 const DEFAULT_HEIGHTS = Object.freeze({ human: FIGURE_HEIGHT });
 const DEFAULT_CAST_SLICE_MS = 4.5;
 const DEFAULT_ORDERED_KINDS = Object.freeze(['human']);
+// Track uploaded geometries by object identity rather than geometry.userData: Three.js BufferGeometry.clone() copies
+// userData by reference, so a flag on userData would cause clones to be treated as already uploaded.
+const uploadedGeometries = new WeakSet();
 
 /**
  * Creates a lightweight Three.js stand-in group with the height and scale a figure will
@@ -94,7 +97,7 @@ export async function uploadCastMeshes(fresh, handOver, { painted = () => Promis
       if (!o.isMesh || o.geometry === emptyGeometry) return;
       hidden.push([o, o.visible]);
       o.visible = false;
-      if (!o.geometry.userData.uploaded && handOver.heldBytes(o.geometry) > 0) meshes.push(o);
+      if (!uploadedGeometries.has(o.geometry) && handOver.heldBytes(o.geometry) > 0) meshes.push(o);
     });
     a.group.visible = true;
     savedActors.push([a, wasVisible, hidden, subGroups]);
@@ -106,7 +109,7 @@ export async function uploadCastMeshes(fresh, handOver, { painted = () => Promis
       m.visible = false;
       m.frustumCulled = culled;
       m.castShadow = shadow;
-      m.geometry.userData.uploaded = true;
+      uploadedGeometries.add(m.geometry);
     }
     batch.length = 0;
   };

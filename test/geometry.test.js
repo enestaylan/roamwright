@@ -69,3 +69,28 @@ test('fractional scalar hashes are repeatable and saltable on both sides of zero
   );
   assert.ok(points.every((point, index) => hashNumber(point, 17) !== hashes[index]));
 });
+
+test('GeometryBuilder does not share a non-indexed cache across clones of an indexed geometry', () => {
+  const base = new BoxGeometry(1, 1, 1);
+  assert.ok(base.index, 'base geometry must be indexed to exercise the non-indexed cache');
+  const first = base.clone();
+  const second = base.clone();
+  // Mutate the first clone after cloning; three.js BufferGeometry.clone() shares userData by reference.
+  first.scale(3, 5, 7).translate(10, 20, 30);
+
+  const identity = new Matrix4();
+  const white = [1, 1, 1];
+
+  const firstBuilder = new GeometryBuilder();
+  firstBuilder.add(first, white, identity);
+  const secondBuilder = new GeometryBuilder();
+  secondBuilder.add(second, white, identity);
+  const baseBuilder = new GeometryBuilder();
+  baseBuilder.add(base, white, identity);
+
+  assert.deepEqual([...secondBuilder.p], [...baseBuilder.p], 'second clone must match unmutated base');
+  assert.notDeepEqual([...firstBuilder.p], [...secondBuilder.p], 'first and second clones must stay distinct');
+  for (let i = 0; i < secondBuilder.p.length; i++) {
+    assert.ok(Math.abs(secondBuilder.p[i]) <= 0.5001, `second clone vertex ${secondBuilder.p[i]} must stay in unit box`);
+  }
+});
