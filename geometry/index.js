@@ -200,6 +200,8 @@ export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
 export { createTownPalace } from './town-palace.js';
 export { createTownTemple, templeFacing } from './town-temple.js';
+export { MINARET, minaretParts, partsAt, spireCap } from './town-minaret.js';
+export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from './banner-line.js';
 export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
 export { alongRim, createTownGarden } from './town-garden.js';
 export { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from './plant-garden.js';

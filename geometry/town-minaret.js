@@ -1,0 +1,160 @@
+/**
+ * Slender towers for a town's skyline: a minaret (a square foot, a round shaft ringed by balconies, an onion or needle cap) and
+ * a needle spire on a drum. Each is a list of parts in the tower's own frame, its foot's middle at the origin, so a world sends
+ * the same list to its near builder (each part a unit shape of `createUnitShapes`) and the parts marked `far` to its town's far
+ * set (`TOWN_PARTS`), placed with {@link partsAt}. Worker-safe: no Three.js.
+ * @module
+ */
+
+/**
+ * One part of a tower: a unit shape's name (`box`, `cyl`, `cone` or `dome`, each standing on its foot), its foot's middle, its
+ * size in metres (a dome's `sy` is twice its rise, as the unit hemisphere is half a unit high), its turn about the vertical,
+ * its colour (sRGB hex) and whether it draws the tower's outline from afar.
+ * @typedef {{ kind: string, x: number, y: number, z: number, sx: number, sy: number, sz: number, ry: number, col: number,
+ *   far: boolean }} TowerPart
+ */
+
+/**
+ * A minaret's defaults: its height and shaft radius in metres; the shares of its height its square foot and its cap's foot
+ * stand at; the shares its balconies stand at, one ring each; the cap's form (`onion` or `needle`); and its stone, cap and
+ * trim colours (sRGB hex).
+ */
+export const MINARET = Object.freeze({
+  height: 20,
+  radius: 1.1,
+  foot: 0.14,
+  capFoot: 0.8,
+  balconies: Object.freeze([0.6]),
+  cap: 'onion',
+  stone: 0xd8ccb0,
+  capColor: 0xcfc4ac,
+  trim: 0xb9ad95,
+});
+
+/** A balcony ring's parts: the stepped corbel under it, the floor and the parapet, as metres and shares of the shaft's radius. */
+const BALCONY = { corbel: 0.35, corbelWidth: 1.25, floor: 0.3, floorWidth: 1.65, parapet: 0.9, parapetWidth: 1.55 };
+/** Share of the shaft's radius the shaft above the lowest balcony keeps. */
+const UPPER_SHAFT = 0.8;
+/** A needle spire's drum, cornice and finial as shares of its height, and the cornice's reach as a share of its radius. */
+const SPIRE = { drum: 0.2, cornice: 0.05, corniceWidth: 1.15, finial: 0.06 };
+/** An onion cap's neck, bulb and tip as shares of its height, and its bulb's width as a share of the shaft below it. */
+const ONION = { neck: 0.12, bulb: 0.5, bulbWidth: 1.45 };
+
+/**
+ * A part standing on its foot at (0, y, 0), round about the vertical.
+ * @param {string} kind - Unit shape.
+ * @param {number} y - Foot height.
+ * @param {number} width - Width across (both ways).
+ * @param {number} height - Height (a dome's `sy` is twice it).
+ * @param {number} col - Colour.
+ * @param {boolean} far - Whether it draws the outline from afar.
+ * @returns {TowerPart} The part.
+ */
+function upright(kind, y, width, height, col, far) {
+  const sy = kind === 'dome' ? height * 2 : height;
+  return { kind, x: 0, y, z: 0, sx: width, sy, sz: width, ry: 0, col, far };
+}
+
+/**
+ * A needle spire on a drum: a round drum, a cornice ringing its top, a tall cone and a slim finial, `height` metres in all.
+ * @param {object} [o] - The spire.
+ * @param {number} [o.radius] - Radius of the drum and the cone's foot, metres (1).
+ * @param {number} [o.height] - Height from the drum's foot to the finial's tip, metres (8).
+ * @param {number} [o.stone] - Drum and cornice colour (sRGB hex).
+ * @param {number} [o.capColor] - Cone and finial colour (sRGB hex).
+ * @returns {TowerPart[]} The parts, the drum's foot at the origin; the drum and the cone are `far`.
+ */
+export function spireCap({ radius = 1, height = 8, stone = MINARET.stone, capColor = MINARET.capColor } = {}) {
+  const drum = height * SPIRE.drum,
+    cornice = height * SPIRE.cornice,
+    finial = height * SPIRE.finial,
+    cone = height - drum - cornice - finial;
+  return [
+    upright('cyl', 0, radius * 2, drum, stone, true),
+    upright('cyl', drum, radius * 2 * SPIRE.corniceWidth, cornice, stone, false),
+    upright('cone', drum + cornice, radius * 2, cone, capColor, true),
+    upright('cyl', height - finial, radius * 0.16, finial, capColor, false),
+  ];
+}
+
+/**
+ * An onion cap: a short neck, a bulb wider than the shaft and a tip drawn up to a point, `height` metres in all.
+ * @param {number} radius - Radius of the shaft it caps, metres.
+ * @param {number} height - Height of the cap, metres.
+ * @param {number} stone - Neck colour.
+ * @param {number} capColor - Bulb and tip colour.
+ * @returns {TowerPart[]} The parts, the neck's foot at the origin.
+ */
+function onionCap(radius, height, stone, capColor) {
+  const neck = height * ONION.neck,
+    bulb = height * ONION.bulb,
+    width = radius * 2 * ONION.bulbWidth;
+  // The bulb is a dome set on a short cylinder of its own width, so it swells out over the neck before it closes.
+  const belly = bulb * 0.35;
+  return [
+    upright('cyl', 0, radius * 2, neck, stone, false),
+    upright('cyl', neck, width, belly, capColor, true),
+    upright('dome', neck + belly, width, bulb - belly, capColor, true),
+    upright('cone', neck + bulb * 0.9, width * 0.42, height - neck - bulb * 0.9, capColor, true),
+  ];
+}
+
+/**
+ * A minaret: a square foot, a round shaft, a ring of balcony (corbel, floor and parapet) at each of `balconies`, a narrower
+ * shaft above the lowest, and an onion or needle cap, `height` metres from its foot to its tip.
+ * @param {object} [o] - The minaret, over {@link MINARET}.
+ * @param {number} [o.height] - Height, metres.
+ * @param {number} [o.radius] - Shaft radius, metres.
+ * @param {number} [o.foot] - Share of the height the square foot reaches.
+ * @param {number} [o.capFoot] - Share of the height the cap stands on.
+ * @param {number[]} [o.balconies] - Shares of the height each balcony's floor stands at, rising, each between the foot and
+ *   the cap.
+ * @param {'onion'|'needle'} [o.cap] - The cap's form.
+ * @param {number} [o.stone] - Foot, shaft and neck colour (sRGB hex).
+ * @param {number} [o.capColor] - Cap colour (sRGB hex).
+ * @param {number} [o.trim] - Balcony colour (sRGB hex).
+ * @returns {TowerPart[]} The parts, the foot's middle at the origin; the foot, the shafts, the balconies' parapets and the cap's
+ *   outline are `far`.
+ */
+export function minaretParts(o = {}) {
+  const { height, radius, foot, capFoot, balconies, cap, stone, capColor, trim } = { ...MINARET, ...o };
+  const footTop = height * foot,
+    capY = height * capFoot,
+    parts = [upright('box', 0, radius * 2.3, footTop, stone, true)];
+  let y = footTop,
+    shaft = radius;
+  for (const share of balconies) {
+    const floorY = height * share,
+      corbelY = floorY - BALCONY.corbel;
+    parts.push(
+      upright('cyl', y, shaft * 2, corbelY - y, stone, true),
+      upright('cyl', corbelY, radius * 2 * BALCONY.corbelWidth, BALCONY.corbel, trim, false),
+      upright('cyl', floorY, radius * 2 * BALCONY.floorWidth, BALCONY.floor, trim, false),
+      upright('cyl', floorY + BALCONY.floor, radius * 2 * BALCONY.parapetWidth, BALCONY.parapet, trim, true),
+    );
+    y = floorY + BALCONY.floor + BALCONY.parapet;
+    shaft = radius * UPPER_SHAFT;
+  }
+  parts.push(upright('cyl', y, shaft * 2, capY - y, stone, true));
+  const top =
+    cap === 'needle'
+      ? spireCap({ radius: shaft, height: height - capY, stone, capColor })
+      : onionCap(shaft, height - capY, stone, capColor);
+  for (const part of top) parts.push({ ...part, y: part.y + capY });
+  return parts;
+}
+
+/**
+ * Tower parts set in the world: each turned by `turn` about the vertical through the tower's foot, then moved to (x, y, z).
+ * @param {TowerPart[]} parts - Parts in the tower's frame.
+ * @param {number} x - The foot's middle, east.
+ * @param {number} y - The foot's height.
+ * @param {number} z - The foot's middle, south.
+ * @param {number} [turn] - Radians about the vertical, as a unit shape's own turn (0).
+ * @returns {TowerPart[]} New parts in the world's frame.
+ */
+export function partsAt(parts, x, y, z, turn = 0) {
+  const c = Math.cos(turn),
+    s = Math.sin(turn);
+  return parts.map(p => ({ ...p, x: x + p.x * c + p.z * s, y: y + p.y, z: z - p.x * s + p.z * c, ry: p.ry + turn }));
+}
