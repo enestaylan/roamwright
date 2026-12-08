@@ -19,6 +19,7 @@
 
 import * as THREE from 'three';
 import { RENDER_LAYERS } from './context.js';
+import { createPixelDrawer, vertexLayoutKey as vertexLayout } from './pixel-draw.js';
 import { describeRenderTargetFormat } from './target-format.js';
 import { createNextTask } from '../runtime/next-task.js';
 
@@ -52,23 +53,6 @@ function linkedPrograms(renderer, material) {
     }
   }
   return list.length ? list : null;
-}
-
-// What the card's pipeline depends on in a geometry and its object: each attribute's name, size, store and normalisation,
-// an index buffer, and the object's kind (instanced, skinned, batched), which change the vertex stage or its bindings.
-function vertexLayout(geometry, object) {
-  const attributes = geometry.attributes;
-  let key = '';
-  for (const name in attributes) {
-    const attribute = attributes[name];
-    const store = attribute.array ?? attribute.data?.array;
-    key += (key ? ',' : '') + name + attribute.itemSize + (attribute.normalized ? 'n' : '') + (store?.constructor?.name ?? attribute.type);
-  }
-  if (geometry.index) key += '|index';
-  if (object.isInstancedMesh) key += '|instanced';
-  if (object.isSkinnedMesh) key += '|skinned';
-  if (object.isBatchedMesh) key += '|batched';
-  return key;
 }
 
 function targetFormatKey(into) {
@@ -122,8 +106,7 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
   const lightMasks = [];
   const frustum = new THREE.Frustum();
   const viewProjection = new THREE.Matrix4();
-  const savedViewport = new THREE.Vector4();
-  const savedScissor = new THREE.Vector4();
+  const runIntoPixel = createPixelDrawer(renderer);
   let quad = null; // lazy full-screen quad for `enqueuePasses`
   let quadScene = null;
   let quadCamera = null;
@@ -175,51 +158,7 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
   // Runs one 1x1-scissored draw into `into` (null: screen) and restores all renderer state.
   function drawIntoPixel(into, draw) {
     gl ??= renderer.getContext();
-    const previous = renderer.getRenderTarget();
-    const face = renderer.getActiveCubeFace();
-    const mip = renderer.getActiveMipmapLevel();
-    const autoClear = renderer.autoClear;
-    const shadowAuto = renderer.shadowMap.autoUpdate;
-    const shadowNeeds = renderer.shadowMap.needsUpdate;
-    let scissorTest;
-    try {
-      // nothing cleared and no shadow map drawn: the first real frame does both, whole
-      renderer.autoClear = false;
-      renderer.shadowMap.autoUpdate = false;
-      renderer.shadowMap.needsUpdate = false;
-      if (into) {
-        savedViewport.copy(into.viewport);
-        savedScissor.copy(into.scissor);
-        scissorTest = into.scissorTest;
-        into.viewport.set(0, 0, 1, 1);
-        into.scissor.set(0, 0, 1, 1);
-        into.scissorTest = true;
-        renderer.setRenderTarget(into);
-      } else {
-        renderer.setRenderTarget(null);
-        renderer.getViewport(savedViewport);
-        renderer.getScissor(savedScissor);
-        scissorTest = renderer.getScissorTest();
-        renderer.setViewport(0, 0, 1, 1);
-        renderer.setScissor(0, 0, 1, 1);
-        renderer.setScissorTest(true);
-      }
-      draw();
-    } finally {
-      renderer.autoClear = autoClear;
-      renderer.shadowMap.autoUpdate = shadowAuto;
-      renderer.shadowMap.needsUpdate = shadowNeeds;
-      if (into) {
-        into.viewport.copy(savedViewport);
-        into.scissor.copy(savedScissor);
-        into.scissorTest = scissorTest;
-      } else {
-        renderer.setViewport(savedViewport);
-        renderer.setScissor(savedScissor);
-        renderer.setScissorTest(scissorTest);
-      }
-      renderer.setRenderTarget(previous, face, mip);
-    }
+    runIntoPixel(into, draw);
   }
 
   // Hands the card one scene object into a pixel of the target, with the view and the scene's lights lent to the warm
