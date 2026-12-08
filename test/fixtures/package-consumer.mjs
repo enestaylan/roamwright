@@ -103,15 +103,20 @@ import {
   BURNED_RUIN_HEIGHT,
   BURNED_WALL_SHADE,
   CITY_WALL,
+  COMPANY_FLIGHT_DEFAULTS,
   STAIN_SKIN_DEFAULTS,
   STONE_STAIR_DEFAULTS,
   TOWN_HOUSE_METRICS,
+  bindSceneOnlySet,
   boundsFooting,
   boundsGroundSpan,
   burnHouse,
+  createCompanyFlight,
+  createSceneOnlyHost,
   kitScorched,
   rectFooting,
   rectGroundSpan,
+  rideCameraRows,
   stainSkin,
   stainTowerFaces,
   stainWallFaces,
@@ -357,6 +362,11 @@ assert.equal(typeof rectGroundSpan, 'function');
 assert.equal(typeof boundsFooting, 'function');
 assert.equal(typeof rectFooting, 'function');
 assert.equal(typeof stoneStairFlight, 'function');
+assert.equal(typeof bindSceneOnlySet, 'function');
+assert.equal(typeof createSceneOnlyHost, 'function');
+assert.equal(COMPANY_FLIGHT_DEFAULTS.speed, 26);
+assert.equal(typeof createCompanyFlight, 'function');
+assert.equal(typeof rideCameraRows, 'function');
 assert.equal(typeof craneX, 'function');
 assert.equal(typeof quayDeck, 'function');
 assert.ok(stormWallArrays({ layers: 2, along: 4, up: 2 }).position.length > 0);
