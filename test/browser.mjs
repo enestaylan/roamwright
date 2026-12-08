@@ -56,6 +56,7 @@ const examples = [
   'soundscape.html',
   'land.html',
   'island.html',
+  'cleft-harbour.html',
   'world-map.html',
   'knowledge-graph.html',
   'scenes.html',

@@ -270,28 +270,46 @@ export function buildCleftHarbour(builders, cut, { ground, water, look = {}, col
     const top = tops[i],
       steps = Math.max(1, Math.floor((top - ledgeTop) / o.stairRise)),
       stairStone = color(o.ledgeStone),
-      side = rimEdge[i].side;
-    let k = i;
-    for (let s = 0; s < steps; s++) {
-      const run = (s + 0.5) * o.stairTread; // walk along the rim a tread at a time
-      while (Math.hypot(rimEdge[k].u - rimEdge[i].u, rimEdge[k].v - rimEdge[i].v) < run)
-        if (++k > to || rimEdge[k].side !== side) return false;
-    }
-    k = i;
+      side = rimEdge[i].side,
+      length = steps * o.stairTread,
+      places = [];
+    // the rim walked from point i, a tread at a time, each step put between the two rim points it falls between
+    let k = i,
+      walked = 0;
     for (let s = 0; s < steps; s++) {
       const run = (s + 0.5) * o.stairTread;
-      while (Math.hypot(rimEdge[k].u - rimEdge[i].u, rimEdge[k].v - rimEdge[i].v) < run) k++;
-      const p = rimEdge[k],
-        y = top - (s + 1) * o.stairRise,
-        u = p.u - p.nu * (o.stairWidth / 2),
-        v = p.v - p.nv * (o.stairWidth / 2);
+      for (;;) {
+        if (k + 1 > to || rimEdge[k + 1].side !== side) return false;
+        const leg = Math.hypot(rimEdge[k + 1].u - rimEdge[k].u, rimEdge[k + 1].v - rimEdge[k].v);
+        if (walked + leg >= run) {
+          const t = leg > 0 ? (run - walked) / leg : 0,
+            a = rimEdge[k],
+            b = rimEdge[k + 1];
+          places.push([lerp(a.u, b.u, t), lerp(a.v, b.v, t), lerp(a.nu, b.nu, t), lerp(a.nv, b.nv, t)]);
+          break;
+        }
+        walked += leg;
+        k++;
+      }
+    }
+    if (places.length * o.stairTread < length - 1e-6) return false;
+    places.forEach(([pu, pv, nu, nv], s) => {
+      const y = top - (s + 1) * o.stairRise;
       // the step's tread along the face, its width out from it
       stone.add(
         cubeShape(),
         dim(stairStone, 0.9 + (s % 3) * 0.04),
-        transform(u, y - 0.5, -v, o.stairTread + 0.04, o.stairRise + 0.5, o.stairWidth, Math.atan2(p.nu, -p.nv)),
+        transform(
+          pu - nu * (o.stairWidth / 2),
+          y - 0.5,
+          -(pv - nv * (o.stairWidth / 2)),
+          o.stairTread + 0.04,
+          o.stairRise + 0.5,
+          o.stairWidth,
+          Math.atan2(nu, -nv),
+        ),
       );
-    }
+    });
     return true;
   }
 
