@@ -8,3 +8,10 @@ export { createNoise } from './noise.js';
 export { angleDiff } from './scalar.js';
 export { hashNumber, mulberry32 } from './random.js';
 export { createCentripetalProfile, uniformSpline } from './curve.js';
+export {
+  INTERIOR_BAKE_CHUNK_VERTICES,
+  INTERIOR_BAKE_SLICE_MS,
+  bakeInteriorLightBuffers,
+  bakeInteriorLightSliced,
+  prepareInteriorBake,
+} from './interior-bake.js';

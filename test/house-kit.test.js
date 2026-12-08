@@ -66,6 +66,8 @@ test('a house kit with nothing passed but its shapes builds every form, build an
     spec('courtyard', { hex: true, crenel: true, brick: [0.6, 0.45, 0.35], party: [0, 0, 0] }),
     { x: 0, y: 0, z: 0, seed: 3, build: 'washing', ax: -2, ay: 5, az: 0, bx: 2, by: 5.2, bz: 0.5 },
     { x: 0, y: 0, z: 0, seed: 4, build: 'laneBeam', ax: -2, ay: 6, az: 0, bx: 2, by: 6, bz: 0 },
+    { x: 0, y: 0, z: 0, seed: 5, build: 'minaret', tower: { height: 18 } },
+    { x: 0, y: 0, z: 0, seed: 6, build: 'minaret', tower: { form: 'spire', shaft: 10 } },
   ];
   const { kits, ends, lit } = kit.housesFromSpecs(specs);
   assert.equal(kits.length, KIT_KEYS.length);
@@ -360,6 +362,7 @@ test('a house takes every option its builders read, and each one alone makes it 
     [{ ...town, form: 'body', party: [6, 3, 0], streetLit: true }, 'party'],
     [{ ...town, form: 'flat', col2: col(0.8, 0.7, 0.6), h: 6.2 }, 'col2'],
     [{ ...town, form: 'tower', h: 14, rise: 3.5, found: 1.2 }, 'found'],
+    [{ ...town, form: 'tower', h: 14, rise: 3.5, skip: 0.7 }, 'skip'],
     [{ ...town, h: 11, lean: 0.03, doorCol: 2, lite: true }, 'doorCol'],
     [{ ...town, h: 11, lean: 0.03, doorCol: 2, lite: true }, 'lite'],
     [{ ...town, rubble: true, timber: false, n: 2, litP: 0.9 }, 'litP'],
@@ -457,4 +460,46 @@ test('the marks a house wears are placed on their own: soot climbing from an ope
   kitDecal(K.stain, [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], 0.3);
   const decal = marks().length - tilled;
   assert.ok(decal > 0 && decal % 9 === 0, 'and a decal is whole triangles on a wall');
+});
+
+test('a minaret or a spire tower is built in place of a house, from its foot at the spec to its tip, in the kit stone', () => {
+  const kit = createHouseKit({ shapes });
+  for (const tower of [
+    { height: 24, balconies: [0.5, 0.7] },
+    { form: 'spire', shaft: 12, needle: 8 },
+  ]) {
+    const at = { x: 30, y: 4, z: -12 };
+    const { kits } = kit.housesFromSpecs([{ ...at, rot: 0.4, seed: 9, build: 'minaret', tower }]);
+    assertSound(kits);
+    const stone = kits[KIT_KEYS.indexOf('stone')];
+    let low = Infinity,
+      high = -Infinity,
+      reach = 0;
+    for (let i = 0; i < stone.position.length; i += 3) {
+      low = Math.min(low, stone.position[i + 1]);
+      high = Math.max(high, stone.position[i + 1]);
+      reach = Math.max(reach, Math.hypot(stone.position[i] - at.x, stone.position[i + 2] - at.z));
+    }
+    const tall = tower.form === 'spire' ? tower.shaft + tower.needle : tower.height;
+    assert.ok(Math.abs(low - at.y) < 1e-3, `foot at ${low}`);
+    assert.ok(Math.abs(high - (at.y + tall)) < 1e-3, `tip at ${high}, not ${at.y + tall}`);
+    assert.ok(reach < 4, `a slender tower, ${reach} m from its middle at most`);
+    assert.equal(
+      kits.filter((k, i) => i !== KIT_KEYS.indexOf('stone')).every(k => k.position.length === 0),
+      true,
+      'all stone',
+    );
+  }
+});
+
+test("a tower's `skip` leaves out that share of its windows on every face, and without it the tower is built as before", () => {
+  const kit = createHouseKit({ shapes });
+  const glass = KIT_KEYS.indexOf('glass');
+  const tower = extra => kit.housesFromSpecs([spec('tower', { h: 30, n: 10, w: 12, d: 12, ...extra })]);
+  const panes = built => built.kits[glass].position.length;
+  const all = tower({}),
+    few = tower({ skip: 0.75 });
+  assert.ok(panes(few) < panes(all) * 0.5, `${panes(few)} of ${panes(all)}`);
+  assert.ok(panes(few) > 0);
+  assert.deepEqual([...tower({ skip: 0 }).kits[glass].position], [...all.kits[glass].position]);
 });

@@ -131,7 +131,7 @@ export function createTownHouses({
       form,
       pitched: true,
       turn,
-      rise: form === 'hip' ? 2.6 + rng() * 1.4 : clamp(span * (0.42 + rng() * 0.22), 1.9, 5.2),
+      rise: (form === 'hip' ? 2.6 + rng() * 1.4 : clamp(span * (0.42 + rng() * 0.22), 1.9, 5.2)) * p.pitch,
       col: color(pick(rng, rubble ? p.rubbleWalls : style.render), 0.05, rng),
       rc: color(pick(rng, domed ? (stone ? (style.stoneDomes ?? domes) : domes) : p.roofs), 0.08, rng),
       rubble,

@@ -88,6 +88,8 @@ export { createGardenPlants } from './plant-garden.js';
 export { CITY_GLOW_FALLOFF, createCityGlow, createStreetLampNight, createStreetLamps } from './street-lamps.js';
 export { createLampLightMap } from './lamp-light-map.js';
 export { createCityLamplight, createNearestLampMaps, lampMapTexture } from './lamp-maps.js';
+export { bakeInteriorLightAsync } from './interior-bake.js';
+export { bakeRoomMeshesAsync, bakedLightMeshAsync, meshWithBakedLightAsync } from './room-light.js';
 export { createRoomMaterials } from './room-materials.js';
 export { finishRoom } from './room-space.js';
 

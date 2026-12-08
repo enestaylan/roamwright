@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { nextFrame } from '../runtime/frame-yield.js';
 
 // WebGLPrograms also selects variants by object and geometry, independently of material identity.
 function meshKind(object) {
@@ -165,17 +166,16 @@ export function createShaderWarmup({
     return begin(visit => objects.forEach(visit), root, view, lit);
   }
 
-  const yieldLiveFrame = () =>
-    typeof requestAnimationFrame === 'function' ? new Promise(resolve => requestAnimationFrame(() => resolve())) : Promise.resolve();
-
   async function compiledInTurn(root, view = camera, lit = scene, into = null, signal) {
     signal?.throwIfAborted();
-    for (const object of representatives(root)) {
+    const list = representatives(root);
+    for (let i = 0; i < list.length; i++) {
       signal?.throwIfAborted();
+      const object = list[i];
       await withTarget(into, () => begin(visit => visit(object), root, view, lit, true, signal));
-      // During live play, give a frame back between representatives so back-to-back shader compiles
-      // never chain inside one polling macrotask.
-      if (deferUse()) await yieldLiveFrame();
+      // Give the display a frame between incremental compiles so one program's first-use queries
+      // and the next program's compile never stack in the same frame.
+      if (i + 1 < list.length && typeof requestAnimationFrame === 'function') await nextFrame();
     }
   }
 
