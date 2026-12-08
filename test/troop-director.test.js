@@ -15,9 +15,9 @@ import {
   sendTroopMember,
   standTroop,
   stepTroopMember,
-  troopMemberLift,
   troopSlot,
 } from '../motion/troop-director.js';
+import { troopMemberLift } from '../motion/troop-lift.js';
 import { createVolleyState } from '../motion/troop-volleys.js';
 import { createTroopDirector } from '../rendering/troop-director.js';
 import { createTroopVolleys } from '../rendering/troop-volleys.js';

@@ -61,9 +61,9 @@ export {
   sendTroopMember,
   standTroop,
   stepTroopMember,
-  troopMemberLift,
   troopSlot,
 } from './troop-director.js';
+export { troopMemberLift } from './troop-lift.js';
 export { TROOP_VOLLEY_DEFAULTS, createVolleyState } from './troop-volleys.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
