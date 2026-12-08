@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createRoomKit, createRoomMaterials, createUnitShapes, finishRoom } from '../index.js';
+import {
+  bakeInteriorLightBuffers,
+  bakeRoomMeshesAsync,
+  createRoomKit,
+  createRoomMaterials,
+  createUnitShapes,
+  finishRoom,
+} from '../index.js';
 import { computeIndoorBounds, createRoomLightRuntime, seedOfId, stirRoomDust, updateRoomLight } from '../rendering/room-light.js';
+import { disposeUniqueMeshRoots } from '../rendering/dispose-meshes.js';
 import { createHash } from '../math/random.js';
 
 const shapes = createUnitShapes();
@@ -234,4 +242,151 @@ test('the room materials read the room light, and the window glass is its own pr
   assert.equal(shader.uniforms.uSky, sky.uSky);
   assert.match(shader.fragmentShader, /totalEmissiveRadiance \+= paneTone/);
   for (const key of ['stone', 'wood', 'cloth', 'plain', 'plaster', 'polished', 'metal']) assert.ok(M[key].isMaterial, key);
+});
+
+test('finishRoom hides the group while baking and warming, restores registered visibility, and preserves mesh order across out-of-order workers', async () => {
+  const kit = createRoomKit({ shapes }),
+    materials = createRoomMaterials();
+
+  // Case A: register leaves group visible (standalone example pattern).
+  const rVisible = smallRoom(kit, 'vis');
+  let visibleDuringBake = null;
+  let visibleDuringWarm = null;
+  let workerCalls = 0;
+  let yields = 0;
+  const sVisible = await finishRoom(
+    rVisible,
+    { name: 'Visible room', spawn: { x: 1, z: 1, yaw: 0 }, bx: 3, bz: 2.5, ceiling: () => 3 },
+    {
+      materials,
+      register: s => s,
+      warm: async group => {
+        visibleDuringWarm = group.visible;
+      },
+      updateLight: () => {},
+      yieldFrame: async () => {
+        yields++;
+      },
+      bakeWorker: async payload => {
+        visibleDuringBake = rVisible.g.visible;
+        const call = workerCalls++;
+        // Resolve earlier surfaces slower than later ones to verify deterministic child order.
+        await new Promise(resolve => setTimeout(resolve, Math.max(0, 6 - call)));
+        return bakeInteriorLightBuffers(payload);
+      },
+    },
+  );
+  assert.equal(visibleDuringBake, false, 'group stays hidden while baking');
+  assert.equal(visibleDuringWarm, false, 'group stays hidden while shaders warm');
+  assert.equal(sVisible.group.visible, true, 'group restores visible state when register leaves it visible');
+  assert.ok(workerCalls >= 4, 'bakeWorker ran for the lit surfaces');
+  assert.ok(yields >= 2, 'finishRoom yielded between layout, baking, and motes');
+
+  // Case B: register hides the group (world space pattern, revealed only on entry).
+  const rHidden = smallRoom(kit, 'hid');
+  const sHidden = await finishRoom(
+    rHidden,
+    { name: 'Hidden room', spawn: { x: 1, z: 1, yaw: 0 }, bx: 3, bz: 2.5, ceiling: () => 3 },
+    {
+      materials,
+      register: s => {
+        s.group.visible = false;
+        return s;
+      },
+      warm: async group => {
+        assert.equal(group.visible, false);
+      },
+      updateLight: () => {},
+    },
+  );
+  assert.equal(sHidden.group.visible, false, 'finishRoom respects register hiding the room');
+
+  // Case C: bakeRoomMeshesAsync attaches meshes in input order regardless of worker completion order.
+  const rOrder = smallRoom(kit, 'ord');
+  const parent = new THREE.Group();
+  let delay = 8;
+  const meshes = await bakeRoomMeshesAsync(
+    [
+      { gb: rOrder.B.stone, material: materials.stone },
+      { gb: rOrder.B.wood, material: materials.wood },
+      { gb: rOrder.B.plaster, material: materials.plaster },
+    ],
+    parent,
+    {
+      bounds: { x0: 97, x1: 103, y0: 0, y1: 3, z0: -42.5, z1: -37.5 },
+      windows: rOrder.windows,
+      occluders: rOrder.occluders,
+      lamps: rOrder.lamps,
+      bakeWorker: async payload => {
+        const wait = Math.max(0, (delay -= 3));
+        await new Promise(resolve => setTimeout(resolve, wait));
+        return bakeInteriorLightBuffers(payload);
+      },
+    },
+  );
+  assert.deepEqual(
+    meshes.map(m => m.material),
+    [materials.stone, materials.wood, materials.plaster],
+  );
+  assert.deepEqual(parent.children, meshes);
+});
+
+test('releasing a room keeps shared room materials intact and bakeRoomMeshesAsync respects maxConcurrency', async () => {
+  const kit = createRoomKit({ shapes }),
+    materials = createRoomMaterials(),
+    scene = new THREE.Scene(),
+    R = smallRoom(kit, 'shared-mats');
+  let active = 0;
+  let peak = 0;
+  const space = await finishRoom(
+    R,
+    { name: 'Shared mats', spawn: { x: 1, z: 1, yaw: 0 }, bx: 3, bz: 2.5, ceiling: () => 3 },
+    {
+      materials,
+      register: s => (scene.add(s.group), s),
+      warm: async () => {},
+      updateLight: () => {},
+      bakeWorker: async payload => {
+        active++;
+        if (active > peak) peak = active;
+        await new Promise(resolve => setTimeout(resolve, 5));
+        active--;
+        return bakeInteriorLightBuffers(payload);
+      },
+    },
+  );
+  assert.ok(peak >= 1 && peak <= 3, `expected worker concurrency capped at 3 (got ${peak})`);
+
+  let sharedDisposed = 0;
+  let moteDisposed = 0;
+  for (const key of ['stone', 'wood', 'cloth', 'plain', 'plaster', 'polished', 'metal', 'glass', 'flame']) {
+    const orig = materials[key].dispose.bind(materials[key]);
+    materials[key].dispose = () => {
+      sharedDisposed++;
+      orig();
+    };
+  }
+  const motePoints = space.group.children.find(c => c.isPoints);
+  const origMoteDispose = motePoints.material.dispose.bind(motePoints.material);
+  motePoints.material.dispose = () => {
+    moteDisposed++;
+    origMoteDispose();
+  };
+
+  disposeUniqueMeshRoots([space.group], scene);
+  assert.equal(sharedDisposed, 0, 'shared room materials stay warm when a room is released');
+  assert.equal(moteDisposed, 1, 'per-room dust-mote material is still disposed on release');
+
+  // A clone of a shared material does not inherit the WeakSet mark and is still disposed cleanly.
+  const cloned = materials.stone.clone();
+  let cloneDisposed = 0;
+  const origCloneDispose = cloned.dispose.bind(cloned);
+  cloned.dispose = () => {
+    cloneDisposed++;
+    origCloneDispose();
+  };
+  const temp = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), cloned);
+  scene.add(temp);
+  disposeUniqueMeshRoots([temp], scene);
+  assert.equal(cloneDisposed, 1, 'cloned material is not treated as shared');
 });

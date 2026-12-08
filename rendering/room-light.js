@@ -8,10 +8,41 @@
  */
 
 import * as THREE from 'three';
+import { prepareInteriorBake } from '../math/interior-bake.js';
 import { sstep } from '../math/scalar.js';
-import { bakeInteriorLight } from './interior-bake.js';
+import { nextFrame } from '../runtime/frame-yield.js';
+import { bakeInteriorLight, bakeInteriorLightAsync } from './interior-bake.js';
 import { markStill } from './still-casters.js';
 import { createSunbeamMotes } from './sunbeam-motes.js';
+
+const defaultFrameYield = () =>
+  typeof requestAnimationFrame === 'function' ? nextFrame() : new Promise(resolve => setTimeout(resolve, 0));
+// Cap simultaneous off-thread bake jobs so spawning and running workers never starves the main thread or GPU process.
+const DEFAULT_MAX_BAKE_WORKERS = 3;
+
+function createStaggeredWorker(bakeWorker, maxConcurrency, yieldFrame) {
+  let active = 0;
+  let launched = 0;
+  const queue = [];
+  const next = () => {
+    if (active >= maxConcurrency || !queue.length) return;
+    const job = queue.shift();
+    active++;
+    const start = launched++ > 0 && launched <= maxConcurrency ? yieldFrame() : Promise.resolve();
+    start
+      .then(() => bakeWorker(job.payload, job.transfer))
+      .then(job.resolve, job.reject)
+      .finally(() => {
+        active--;
+        next();
+      });
+  };
+  return (payload, transfer) =>
+    new Promise((resolve, reject) => {
+      queue.push({ payload, transfer, resolve, reject });
+      next();
+    });
+}
 
 const OPEN_TO_SKY = 60, // metres: a "wall" whose top stands higher than this has no roof over it (a courtyard's, a belfry's)
   DUST_MOTES = 2000, // flakes of dust in one interior's air
@@ -102,6 +133,17 @@ export function computeIndoorBounds(R, def) {
   };
 }
 
+function attachBakedMesh(geometry, material, parent, { castShadow = true, receiveShadow = true } = {}) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = receiveShadow;
+  mesh.matrixAutoUpdate = false;
+  mesh.updateMatrix();
+  if (castShadow) markStill(mesh);
+  parent.add(mesh);
+  return mesh;
+}
+
 /**
  * Makes the mesh of a finished geometry with the room's light baked into its vertices, and adds it to a group. The mesh stands
  * still, so its shadow is marked to be kept rather than redrawn (`markStill`).
@@ -115,14 +157,28 @@ export function computeIndoorBounds(R, def) {
  */
 export function bakedLightMesh(geometry, material, parent, bakeConfig, { castShadow = true, receiveShadow = true, bake = true } = {}) {
   if (bake) bakeInteriorLight(geometry, bakeConfig);
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = castShadow;
-  mesh.receiveShadow = receiveShadow;
-  mesh.matrixAutoUpdate = false;
-  mesh.updateMatrix();
-  if (castShadow) markStill(mesh);
-  parent.add(mesh);
-  return mesh;
+  return attachBakedMesh(geometry, material, parent, { castShadow, receiveShadow });
+}
+
+/**
+ * Asynchronous form of {@link bakedLightMesh}: bakes light via `bakeConfig.bakeWorker` or main-thread time-slicing
+ * without holding a frame, then attaches the static mesh to `parent`.
+ * @param {THREE.BufferGeometry} geometry
+ * @param {THREE.Material} material
+ * @param {THREE.Object3D} parent
+ * @param {object} bakeConfig - As `bakeInteriorLightAsync` takes it.
+ * @param {{ castShadow?: boolean, receiveShadow?: boolean, bake?: boolean }} [options]
+ * @returns {Promise<THREE.Mesh>}
+ */
+export async function bakedLightMeshAsync(
+  geometry,
+  material,
+  parent,
+  bakeConfig,
+  { castShadow = true, receiveShadow = true, bake = true } = {},
+) {
+  if (bake) await bakeInteriorLightAsync(geometry, bakeConfig);
+  return attachBakedMesh(geometry, material, parent, { castShadow, receiveShadow });
 }
 
 /**
@@ -137,6 +193,86 @@ export function meshWithBakedLight(gb, material, parent, bakeConfig, shadow = tr
   const geometry = gb.build();
   gb.release();
   return bakedLightMesh(geometry, material, parent, bakeConfig, { castShadow: shadow });
+}
+
+/**
+ * Asynchronous form of {@link meshWithBakedLight}: builds and releases `gb`, bakes its interior light without
+ * holding a frame (`bakeInteriorLightAsync`), and attaches the resulting mesh to `parent`.
+ * @returns {Promise<THREE.Mesh|null>}
+ */
+export async function meshWithBakedLightAsync(gb, material, parent, bakeConfig, shadow = true) {
+  if (!gb.count) {
+    gb.release();
+    return null;
+  }
+  const geometry = gb.build();
+  gb.release();
+  return bakedLightMeshAsync(geometry, material, parent, bakeConfig, { castShadow: shadow });
+}
+
+/**
+ * Bakes and attaches a batch of room surface builders or geometries without holding a frame.
+ * Extracts geometry buffers up front, yields once so preceding room layout sits in its own frame,
+ * bakes all lit surfaces in parallel when `bakeConfig.bakeWorker` is given (or time-sliced with one
+ * shared packed context on the main thread), and attaches the finished meshes to `parent` in input order.
+ *
+ * @param {Array<{ gb?: object, geometry?: THREE.BufferGeometry, material: THREE.Material, shadow?: boolean, castShadow?: boolean, receiveShadow?: boolean, bake?: boolean, onMesh?: (mesh: THREE.Mesh) => void }>} entries
+ * @param {THREE.Object3D} parent
+ * @param {object} bakeConfig - Options accepted by {@link bakeInteriorLightAsync}.
+ * @returns {Promise<THREE.Mesh[]>} Attached meshes in input order.
+ */
+export async function bakeRoomMeshesAsync(entries, parent, bakeConfig = {}) {
+  const prepared = [];
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    let geometry = entry.geometry ?? null;
+    if (entry.gb) {
+      if (!entry.gb.count) {
+        entry.gb.release();
+        continue;
+      }
+      geometry = entry.gb.build();
+      entry.gb.release();
+    }
+    if (!geometry) continue;
+    prepared.push({
+      geometry,
+      material: entry.material,
+      castShadow: entry.castShadow ?? entry.shadow ?? true,
+      receiveShadow: entry.receiveShadow ?? true,
+      bake: entry.bake ?? true,
+      onMesh: entry.onMesh,
+    });
+  }
+  if (!prepared.length) return [];
+
+  const yieldFrame = bakeConfig.yieldFrame ?? defaultFrameYield;
+  await yieldFrame();
+
+  const lit = prepared.filter(item => item.bake);
+  if (lit.length) {
+    if (typeof bakeConfig.bakeWorker === 'function') {
+      const limit = Math.max(1, Math.floor(bakeConfig.maxConcurrency ?? DEFAULT_MAX_BAKE_WORKERS));
+      const throttledWorker = createStaggeredWorker(bakeConfig.bakeWorker, limit, yieldFrame);
+      const workerConfig = { ...bakeConfig, bakeWorker: throttledWorker, yieldFrame };
+      await Promise.all(lit.map(item => bakeInteriorLightAsync(item.geometry, workerConfig)));
+    } else {
+      const context = bakeConfig.context ?? prepareInteriorBake(bakeConfig);
+      for (let i = 0; i < lit.length; i++) {
+        await bakeInteriorLightAsync(lit[i].geometry, { ...bakeConfig, context, yieldFrame });
+        if (i + 1 < lit.length) await yieldFrame();
+      }
+    }
+  }
+
+  const meshes = [];
+  for (let i = 0; i < prepared.length; i++) {
+    const item = prepared[i];
+    const mesh = attachBakedMesh(item.geometry, item.material, parent, item);
+    item.onMesh?.(mesh);
+    meshes.push(mesh);
+  }
+  return meshes;
 }
 
 // The same box, shrunk in from its walls, its floor and its ceiling by the given distances (metres).

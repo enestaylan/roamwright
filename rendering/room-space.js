@@ -6,13 +6,19 @@
  */
 
 import * as THREE from 'three';
-import { computeIndoorBounds, createRoomLightRuntime, meshWithBakedLight, seedOfId } from './room-light.js';
+import { nextFrame } from '../runtime/frame-yield.js';
+import { bakeRoomMeshesAsync, computeIndoorBounds, createRoomLightRuntime, seedOfId } from './room-light.js';
 
 /** The share of the open sky's light a room gets by its windows, unless it says otherwise (`indoor`). */
 export const INDOOR_SKY = 0.55;
 
+const defaultFrameYield = () =>
+  typeof requestAnimationFrame === 'function' ? nextFrame() : new Promise(resolve => setTimeout(resolve, 0));
+
 /**
- * Finishes a room and registers it as a space.
+ * Finishes a room and registers it as a space without holding a frame.
+ * Light baking runs in parallel across `world.bakeWorker` when supplied, or time-sliced across frames
+ * on the main thread otherwise; the room group stays hidden until baking and shader warm-up finish.
  *
  * The space handed to `register`: `{ id, name, intro, group, origin, ground(x, z), cx, cz, bx, bz, env, roofHeight(x, z),
  * ceiling(x, z), particleBounds(x, y, z, out), flightRoom, spawn, spawns, arrive(name), tick(dt), solid, ...fields }`, in world
@@ -28,30 +34,61 @@ export const INDOOR_SKY = 0.55;
  * @param {object} world - What the world binds: `materials` (`createRoomMaterials`, made once), `register(space)` (returns the
  * space as the world keeps it), `warm(group)` (a promise kept once the group's shaders are compiled), `updateLight(runtime, dt)`
  * (the world's sky bound to `updateRoomLight`), `env` (the space's environment), `flightRoom` (metres a flyer keeps under a
- * ceiling), `pointScale` (the dust's shared uniform), `indoorSky` ({@link INDOOR_SKY}) and `fields` (more of the world's own).
- * @returns {Promise<object>} The registered space, once its shaders are warm, so that entering it never stalls on a compile.
+ * ceiling), `pointScale` (the dust's shared uniform), `indoorSky` ({@link INDOOR_SKY}), optional `bakeWorker` (off-thread light
+ * baker taking `(chunkInput, transfer)`), optional `bakeBudgetMs` (main-thread slice budget), optional `yieldFrame` (async frame
+ * yield between steps), and `fields` (more of the world's own).
+ * @returns {Promise<object>} The registered space, once its light is baked and its shaders are warm, so entering never stalls.
  */
 export async function finishRoom(R, def, world) {
-  const { materials: M, register, warm, updateLight, env = {}, flightRoom = 0, pointScale, indoorSky = INDOOR_SKY, fields = {} } = world,
+  const {
+      materials: M,
+      register,
+      warm,
+      updateLight,
+      env = {},
+      flightRoom = 0,
+      pointScale,
+      indoorSky = INDOOR_SKY,
+      bakeWorker,
+      bakeBudgetMs,
+      yieldFrame = defaultFrameYield,
+      fields = {},
+    } = world,
     { B, O } = R,
     g = R.g ?? (R.g = new THREE.Group()),
-    bounds = computeIndoorBounds(R, def),
+    wasVisible = g.visible;
+
+  // Keep the room hidden while its surfaces bake and its shaders compile.
+  g.visible = false;
+
+  const bounds = computeIndoorBounds(R, def),
     bakeConfig = {
       bounds,
       occluders: R.occluders,
       windows: R.windows,
       lamps: R.lamps,
       releaseOnUpload: true,
+      bakeWorker,
+      budgetMs: bakeBudgetMs,
+      yieldFrame,
     };
 
-  meshWithBakedLight(B.stone, M.stone, g, bakeConfig);
-  meshWithBakedLight(B.wood, M.wood, g, bakeConfig);
-  meshWithBakedLight(B.plaster, M.plaster, g, bakeConfig);
-  meshWithBakedLight(B.cloth, def.linen ? M.cloth : M.plain, g, bakeConfig);
-  meshWithBakedLight(B.metal, M.metal, g, bakeConfig);
-  meshWithBakedLight(B.polished, M.polished, g, bakeConfig);
+  await bakeRoomMeshesAsync(
+    [
+      { gb: B.stone, material: M.stone },
+      { gb: B.wood, material: M.wood },
+      { gb: B.plaster, material: M.plaster },
+      { gb: B.cloth, material: def.linen ? M.cloth : M.plain },
+      { gb: B.metal, material: M.metal },
+      { gb: B.polished, material: M.polished },
+    ],
+    g,
+    bakeConfig,
+  );
   B.glass.mesh(M.glass, g, false);
   B.flame.mesh(M.flame, g, false);
+
+  await yieldFrame();
 
   const runtime = createRoomLightRuntime({
     id: R.id,
@@ -66,6 +103,7 @@ export async function finishRoom(R, def, world) {
 
   const roofHeight = (x, z) => def.ceiling(x - O.x, z - O.z),
     inRoom = s => ({ x: O.x + s.x, z: O.z + s.z, yaw: s.yaw, up: s.up, pitch: s.pitch });
+  g.visible = wasVisible;
   const space = register({
     ...fields,
     id: R.id,
@@ -106,6 +144,9 @@ export async function finishRoom(R, def, world) {
     },
     solid: R.solid,
   });
+  const registeredVisible = g.visible;
+  g.visible = false;
   await warm(g);
+  g.visible = registeredVisible;
   return space;
 }
