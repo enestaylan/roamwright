@@ -8,10 +8,12 @@ import {
   createQuarterStream,
   createSettlementSwitch,
   createSkyPanorama,
+  createStainMaterial,
   createStreetLamps,
   createTowns,
   createTownCompounds,
   createWallRuns,
+  burnHouse,
   GeometryBuilder,
   layVillage,
   mulberry32,
@@ -105,6 +107,8 @@ const houseKit = createHouseKit({ shapes, styles });
 const materials = createHouseKitMaterials({ roughness: 0.9 });
 const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, emissive: 0xffb058, emissiveIntensity: 0 });
 materials.glass = glass;
+materials.stain = createStainMaterial(); // soot, runoff and wear, drawn on their own layer
+camera.layers.enable(1);
 const far = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
 const gables = new THREE.MeshStandardMaterial({ roughness: 0.95 });
 const { Town } = createTowns({ shapes, farMaterial: () => far, gableMaterial: () => gables });
@@ -163,6 +167,38 @@ town.build(worldGroup);
 town.buildFar(worldGroup);
 const { kitStatic } = createHouseKitMeshes({ materials, PieceBatch });
 kitStatic(builder, near);
+
+// A hamlet fire went through, where the road runs out east of the village: some houses burned to shells, the rest standing
+// scorched, soot climbing from their windows, none lit (`burnHouse`, as a town style's `burned` does it).
+const ashes = houseKit.kitNew();
+const hamletRandom = mulberry32(seed + 3);
+for (let i = 0; i < 9; i++) {
+  const x = 194 + i * 7.5 + hamletRandom() * 2,
+    side = i % 2 ? 1 : -1,
+    z = roadZ(x) + side * (10 + hamletRandom() * 3),
+    w = 6.5 + hamletRandom() * 2,
+    d = 7 + hamletRandom() * 2;
+  const spec = {
+    x,
+    y: ground(x, z),
+    z,
+    w,
+    d,
+    h: 2.8 * (1 + (hamletRandom() < 0.4)),
+    rot: side > 0 ? Math.PI : 0,
+    style: 'cottage',
+    form: 'gable',
+    pitched: true,
+    rise: 2.2 + hamletRandom() * 1.1,
+    chim: i % 3 === 0,
+    col: linear(walls[(hamletRandom() * walls.length) | 0]),
+    rc: linear(roofs[(hamletRandom() * roofs.length) | 0]),
+    seed: (hamletRandom() * 1e9) | 0,
+    ruin: 1,
+  };
+  houseKit.genHouse(ashes, burnHouse(spec, { share: 0.45 }));
+}
+kitStatic(ashes, near);
 
 // A stone-walled courtyard at the eastern end of the village, and beyond it to the south-east a self-contained round
 // compound: a ring wall with its gate toward the village, an open hub and a well pool (town frame: v runs north, -z).
@@ -274,6 +310,7 @@ const views = {
   approach: { eye: [-185, 54, 130], target: [0, 4, 0] },
   yard: { eye: [86, 15, 54], target: [118, 3, 22] },
   compound: { eye: [118, 26, -18], target: [160, 2, -62] },
+  burned: { eye: [184, 10, 26], target: [216, 3, 4] },
 };
 
 const flyBtn = document.querySelector('#fly');

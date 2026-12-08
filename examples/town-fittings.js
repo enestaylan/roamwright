@@ -222,7 +222,11 @@ harbourKit.harbourGear(K.kit, buildRng, frame, -116, 12, QUAY_Y, 0, {
 
 const harbourPlan = {
   town: {
-    kept: [{ id: 'garden', u: -48, v: 64, w: 68, d: 30, garden: true }],
+    kept: [
+      { id: 'garden', u: -48, v: 64, w: 68, d: 30, garden: true },
+      // A raised garden left to die: its beds on terraces stepped up from the walks, its water stopped, its trees bare.
+      { id: 'deadGarden', u: 20, v: 66, w: 48, d: 34, garden: true, raised: true, dry: true },
+    ],
     stores: [
       { u0: -112, u1: -28, v: 36, d: 12 },
       { u0: -22, u1: 2, v: 32, d: 11, house: { n: 3, shop: false, awning: 0 } },
@@ -442,6 +446,7 @@ applyHour();
 
 const views = {
   garden: { eye: [-92, 16, -92], target: [-36, 3.5, -52] },
+  deadGarden: { eye: [24, 15, -94], target: [6, 1, -60] },
   harbour: { eye: [148, 36, 128], target: [-10, 4, -10] },
   storm: { eye: [-60, 26, -110], target: [80, 48, -380] },
 };
@@ -452,7 +457,7 @@ createOrbitCamera({
   renderer,
   scene,
   views,
-  initialView: 'garden',
+  initialView: new URLSearchParams(location.search).get('view') ?? 'garden',
   groundAt,
   minClearance: 2,
   minDistance: 10,

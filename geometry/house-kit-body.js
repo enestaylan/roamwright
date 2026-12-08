@@ -15,7 +15,9 @@ import { facePut } from './house-kit-frame.js';
  * building w by d and h high (metres); o: `n` storeys, `plain`, `timber`, `party` (how high neighbours cover its back, +x and
  * -x sides), `found` (metres of foundation under its front), `arch`, `center`, `shop`, `noBal`, `lite`, `doorCol`, `door`,
  * `sideSkip`, `bay` (a loading bay: a cart door in the front, a loft door with a hoist beam in the top storey above it).
- * Returns { n, sh, jet, timber, hd, hw }: storeys, storey height, jetty, whether framed, and its top half-sizes.
+ * Returns { n, sh, jet, timber, hd, hw }: storeys, storey height, jetty, whether framed, and its top half-sizes. Where the
+ * house keeps `openings` (an array), each window, door and shop front laid is pushed to it, five numbers a piece: its wall's
+ * placer (`facePut`), metres along the wall, its head's height, its width and its storey's top.
  */
 export function createHouseKitBody({ U, palette, openings }) {
   const WARM = palette.windowLight,
@@ -153,7 +155,9 @@ export function createHouseKitBody({ U, palette, openings }) {
           for (let k = 0; k < nc; k++) {
             const u = (k + 0.5 - nc / 2) * pitch;
             if (i === 0 && f === 0 && k === kd) {
-              kitDoor(kit, house, put, u, o.bay ? { w: Math.min(3.2, pitch * 2 - 1.3), h: Math.min(3, sh - 0.4) } : o.door);
+              const door = o.bay ? { w: Math.min(3.2, pitch * 2 - 1.3), h: Math.min(3, sh - 0.4) } : o.door;
+              kitDoor(kit, house, put, u, door);
+              house.openings?.push(put, u, (door?.h ?? 2.1) + 0.2, door?.w ?? 1.05, sh);
               continue;
             }
             if (o.bay && f === 0 && Math.abs(k - kd) === 1 && i === 0) continue; // the cart door's breadth
@@ -163,11 +167,15 @@ export function createHouseKitBody({ U, palette, openings }) {
             }
             if (i === 0 && f === 0 && shop && nc > 1 && k === (kd === nc - 1 ? kd - 1 : kd + 1)) {
               kitShop(kit, house, put, u, Math.min(pitch - 0.5, 2.3));
+              house.openings?.push(put, u, 2.4, Math.min(pitch - 0.5, 2.3), sh);
               continue;
             }
             if (side && rand() < (o.sideSkip ?? 0.4)) continue;
             if (i === 0 && st.material === 'wood' && rand() < 0.4) continue;
-            kitWindow(kit, put, u, y0 + (i === 0 ? 1.05 : 0.88), st.windowW, i === 0 ? Math.min(wh0, sh - 1.7) : wh0, {
+            const sill = y0 + (i === 0 ? 1.05 : 0.88),
+              wh = i === 0 ? Math.min(wh0, sh - 1.7) : wh0;
+            house.openings?.push(put, u, sill + wh, st.windowW, y0 + sh);
+            kitWindow(kit, put, u, sill, st.windowW, wh, {
               frame: house.frame,
               lit: rand() < house.litP ? WARM[(rand() * 3) | 0] : null,
               sill: house.trim,

@@ -2,7 +2,9 @@
  * Walled courtyard gardens for planned towns: rendered perimeter wall with brick plinth, stone coping and pointed-arch
  * gate, four-quarter layout cut by paved walks and stone-lined water rills meeting at a central square pool, a pillared
  * pavilion closing the long walk (domed, or under a tiled pyramid), sunken raked flower and shrub beds bordered by clipped
- * hedges, shade trees along the walls, benches, water planes, and colliders. Worker-safe.
+ * hedges, shade trees along the walls, benches, water planes, and colliders. A kept plot may ask for a raised garden (its beds
+ * on stone terraces stepped up from the walks, the pavilion on a podium at the top terrace with a stair down to the walks)
+ * and a dry one (withered hedges and shrubs, no flowers, the rills and pool silted and empty, bare trees). Worker-safe.
  * @module
  */
 
@@ -13,10 +15,12 @@ import { createHouseKit } from './house-kit.js';
 import { kitTilled as defaultKitTilled } from './house-kit-marks.js';
 import { createPlantList as defaultCreatePlantList } from './plant-garden.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from './primitives.js';
+import { createGardenTerrace } from './town-garden-terrace.js';
 import { createTownWorks, DEFAULT_TOWN_PROPS, placeInTown, townFacing } from './town-works.js';
 
 const WALL_H = 3.4; // perimeter wall height, metres
 const WALK = 3; // main paved walk width, metres
+const WALK_CLEAR = WALK / 2 + 1; // no perimeter tree within this of the gate walk's line: a trunk there would stand in its rill
 const RILL = 0.6; // stone-lined water rill width down each walk, metres
 const POOL = 8; // central square pool side length, metres
 const GATE = 3.6; // clear gate opening width, metres
@@ -27,6 +31,9 @@ const SHRUB_ROOM = 0.45; // minimum clearance between shrub canopies, metres
 const SHRUBS_PER_M2 = 0.55;
 const TREE_CHANCE = 0.1; // share of bed shrubs grown as small ornamental trees on bare trunks
 const RAKE = 1.2; // raked-earth strip pitch across sunken beds, metres
+const LEAST_BED = 2; // a raised garden leaves out a bed narrower than this, metres: a terrace that thin is only a wall
+const TREE_MARGIN = 0.8; // a raised garden's perimeter tree stands at least this far inside its bed's ends, metres
+const WITHERED = 0.7; // a dry garden's hedges and shrubs stand this share of their living height
 
 const DEFAULT_PALETTE = {
   dressed: [0xd9cfb4, 0xcfc4a8, 0xe2d9c2],
@@ -38,6 +45,9 @@ const DEFAULT_PALETTE = {
   water: 0x2a6f78,
   leaf: [0x3d5c32, 0x4b6a3c, 0x2e4a28],
   bloom: [0xc44838, 0xd8963a, 0xd8c8a0, 0x8e4a7a],
+  withered: [0x7a6a48, 0x6a5c40, 0x86744e],
+  silt: 0xa89878,
+  deadwood: 0x7a7064,
 };
 const DEFAULT_RENDER = [0xebe3d0, 0xe4d9c0, 0xf0e9da];
 
@@ -74,7 +84,8 @@ export function alongRim([x0, x1, z0, z1], s) {
  * @param {Function} [options.facing] - Direction-to-yaw helper (`townFacing`).
  * @param {Function} [options.levelFloor] - Flat deck levelling helper (`createTownWorks().levelFloor`).
  * @param {Function} [options.benchProp] - Bench prop builder `(kit, rng) => void`.
- * @param {object} [options.palette] - Material palettes `{ dressed, fired, domes, timber, brass, earth, water, leaf, bloom }`,
+ * @param {object} [options.palette] - Material palettes `{ dressed, fired, domes, timber, brass, earth, water, leaf, bloom }`;
+ *   for a dry garden `withered` (hedge and shrub tones), `silt` (the dry beds, rills and pool) and `deadwood` (bare trees);
  *   and `pavilionRoof`: `'dome'` (default: a drum, a dome in `domes[0]` and a brass finial) or `'pyramid'` (a tiled pyramid
  *   over the eaves in `domes[0]`, for a land of pitched roofs).
  * @param {number[]} [options.renderPalette] - sRGB hex plaster palette for perimeter walls and pavilion.
@@ -82,10 +93,13 @@ export function alongRim([x0, x1, z0, z1], s) {
  * @returns {{
  *   gardenWall: (kit: object, w: number, d: number, col: number[], stone: number[], brick: number[], drop: number) => void,
  *   pavilion: (kit: object, rng: () => number, z: number, col: number[], stone: number[], dome: number[], timber: number[]) => void,
- *   beds: (kit: object, plant: Function, xa: number, xb: number, z0: number, z1: number) => void,
- *   walledGarden: (K: object, rng: () => number, u: number, v: number, w: number, d: number, palms: Array<number[]>, plant: Function) => void,
+ *   beds: (kit: object, plant: Function, xa: number, xb: number, z0: number, z1: number, dry?: boolean) => void,
+ *   walledGarden: (K: object, rng: () => number, u: number, v: number, w: number, d: number, palms: Array<number[]>, plant: Function, look?: object) => void,
  *   townGardens: (K: object, rng: () => number, plan: object, palms: Array<number[]>) => void,
- * }} Garden building helpers.
+ * }} Garden building helpers. `walledGarden`'s `look` and each kept plot of `townGardens` may carry `raised` (`true` or
+ * `{ rise = 1.1, steps = 2 }`: the gate row of beds one `rise` above the walks, the far row and the pavilion `steps` rises)
+ * and `dry: true`. A raised garden's living trees go into `palms` with a fourth number, their height; a dry garden's trees are
+ * built bare by the garden and none goes into `palms`. With neither, the garden is built as it always was.
  */
 export function createTownGarden(options = {}) {
   const shapes = options.shapes ?? createUnitShapes();
@@ -110,6 +124,7 @@ export function createTownGarden(options = {}) {
   const palette = { ...DEFAULT_PALETTE, ...options.palette };
   const renderPalette = options.renderPalette ?? DEFAULT_RENDER;
   const createPlantList = options.createPlantList ?? (() => defaultCreatePlantList({ frame: kitFrame ?? getKit().kitFrame }));
+  const { terraceBed, podiumStair, stairFoot, bareTree } = createGardenTerrace({ shapes, transform });
 
   const setDown = (K, rng, u, v, ry, prop, y) => placeInTown(kitAt, K, rng, u, v, ry, prop, y);
   // A bed's own deterministic stream keyed by its corner so planting changes never perturb the rest of the town.
@@ -158,25 +173,32 @@ export function createTownGarden(options = {}) {
     kit.stone.add(shapes.sph, color(palette.brass), transform(0, h + 3.7, z, 0.4, 0.6, 0.4));
   }
 
-  function beds(kit, plant, xa, xb, z0, z1) {
+  // A dry bed draws every number a living one does (its blooms', its crowns') and leaves them unplanted, so a garden's
+  // other beds and the town's stream are the same either way.
+  function beds(kit, plant, xa, xb, z0, z1, dry = false) {
     const x0 = Math.min(xa, xb);
     const x1 = Math.max(xa, xb);
     const rng = bedStream(x0, z0);
-    const hedge = color(palette.leaf[1], 0.04, rng);
-    kit.cloth.box((x0 + x1) / 2, -0.2, (z0 + z1) / 2, x1 - x0, 0.24, z1 - z0, [0.24, 0.18, 0.12]);
-    for (let z = z0; z < z1 - 0.3; z += RAKE)
-      kitTilled(kit, (x0 + x1) / 2, 0.05, z + Math.min(RAKE, z1 - z) / 2, x1 - x0, Math.min(RAKE, z1 - z));
+    const leaves = dry ? palette.withered : palette.leaf;
+    const stand = dry ? WITHERED : 1;
+    const hedge = color(leaves[1], 0.04, rng);
+    const earth = dry ? dim(color(palette.silt), 0.8) : [0.24, 0.18, 0.12];
+    kit.cloth.box((x0 + x1) / 2, -0.2, (z0 + z1) / 2, x1 - x0, 0.24, z1 - z0, earth);
+    // Nobody rakes a dead garden's beds.
+    if (!dry)
+      for (let z = z0; z < z1 - 0.3; z += RAKE)
+        kitTilled(kit, (x0 + x1) / 2, 0.05, z + Math.min(RAKE, z1 - z) / 2, x1 - x0, Math.min(RAKE, z1 - z));
     const border = (ax, az, bx, bz) => {
       const len = Math.hypot(bx - ax, bz - az);
       const n = Math.max(1, Math.round(len / HEDGE_STEP));
       const ry = Math.atan2(bx - ax, bz - az);
       for (let i = 0; i < n; i++) {
         const t = (i + 0.5) / n;
-        plant(
-          'hedge',
-          dim(hedge, 0.92 + rng() * 0.16),
-          transform(ax + (bx - ax) * t, -0.06, az + (bz - az) * t, 0.66, 0.6 + rng() * 0.08, len / n + 0.3, ry),
-        );
+        const tone = 0.92 + rng() * 0.16;
+        const height = (0.6 + rng() * 0.08) * stand;
+        // A dead hedge has gaps where its paler quarter of segments died back to nothing.
+        if (dry && tone < 0.96) continue;
+        plant('hedge', dim(hedge, tone), transform(ax + (bx - ax) * t, -0.06, az + (bz - az) * t, 0.66, height, len / n + 0.3, ry));
       }
     };
     const e = 0.35;
@@ -196,9 +218,10 @@ export function createTownGarden(options = {}) {
         const a = rng() * TAU;
         const r = rng() * 0.5;
         const sz = 0.45 + rng() * 0.3;
-        const m = transform(dx + Math.cos(a) * r, -0.06, dz + Math.sin(a) * r, sz, sz * (0.9 + rng() * 0.5), sz, rng() * TAU);
-        plant('shrub', color(pick(rng, palette.leaf), 0.1, rng), m);
-        plant('bloom', dim(bloom, 0.9 + rng() * 0.2), m);
+        const m = transform(dx + Math.cos(a) * r, -0.06, dz + Math.sin(a) * r, sz, sz * (0.9 + rng() * 0.5) * stand, sz, rng() * TAU);
+        plant('shrub', color(pick(rng, leaves), 0.1, rng), m);
+        const flower = dim(bloom, 0.9 + rng() * 0.2);
+        if (!dry) plant('bloom', flower, m);
       }
     }
 
@@ -221,7 +244,7 @@ export function createTownGarden(options = {}) {
       }
       if (!clear) continue;
       placed.push([x, z, r]);
-      const leaf = color(pick(rng, palette.leaf), 0.1, rng);
+      const leaf = color(pick(rng, leaves), 0.1, rng);
       if (tree) {
         const trunk = 0.9 + rng() * 0.5;
         kit.wood.add(
@@ -229,14 +252,22 @@ export function createTownGarden(options = {}) {
           color(pick(rng, palette.timber), 0.08, rng),
           transform(x, 0, z, 0.12, trunk + 0.3, 0.12, 0, (rng() - 0.5) * 0.15),
         );
-        plant('shrub', leaf, transform(x, trunk - r * 0.3, z, r * 2.1, r * 1.8, r * 2.1, rng() * TAU));
+        const turn = rng() * TAU;
+        if (!dry) plant('shrub', leaf, transform(x, trunk - r * 0.3, z, r * 2.1, r * 1.8, r * 2.1, turn));
+        else
+          for (let i = 0; i < 3; i++)
+            kit.wood.add(
+              shapes.taper,
+              color(palette.deadwood),
+              transform(x, trunk * 0.85, z, 0.07, r * 1.3, 0.07, turn + (i * TAU) / 3, 0.6),
+            );
       } else {
-        plant('shrub', leaf, transform(x, -0.06, z, r * 2, r * (1.25 + rng() * 0.5), r * 2, rng() * TAU));
+        plant('shrub', leaf, transform(x, -0.06, z, r * 2, r * (1.25 + rng() * 0.5) * stand, r * 2, rng() * TAU));
       }
     }
   }
 
-  function walledGarden(K, rng, u, v, w, d, palms, plant) {
+  function walledGarden(K, rng, u, v, w, d, palms, plant, look = {}) {
     const col = color(pick(rng, renderPalette), 0.03, rng);
     const stone = color(pick(rng, palette.dressed), 0.03, rng);
     const brick = color(pick(rng, palette.fired), 0.04, rng);
@@ -250,6 +281,24 @@ export function createTownGarden(options = {}) {
     const pavX = inW - 4.4;
     const bedEnd = pavX - 5;
     const quarter = w / 4;
+    const raised = look.raised ? { rise: 1.1, steps: 2, ...look.raised } : null;
+    const dry = look.dry === true;
+    const top = raised ? raised.rise * raised.steps : 0;
+    // The gate row (+z) of beds stands one rise up, the far row and the pavilion the full height.
+    const liftAt = z => (!raised ? 0 : z > 0 ? raised.rise : top);
+    // Each side's two bed spans along x (near the pool, then beyond the quarter walk), as distances from the gate walk.
+    const spans = sx => [
+      [POOL / 2 + 1.2, quarter - WALK * 0.4 - 0.2],
+      [quarter + WALK * 0.4 + 0.2, sx > 0 ? bedEnd : inW],
+    ];
+    const kept = ([a, b]) => !raised || b - a >= LEAST_BED;
+    const inBed = x =>
+      spans(Math.sign(x)).some(([a, b]) => kept([a, b]) && Math.abs(x) >= a + TREE_MARGIN && Math.abs(x) <= b - TREE_MARGIN);
+    const podium = pavX - 5.2; // the podium's front, just clear of the pavilion's own steps
+    // The stair keeps its foot clear of the pool's kerb and of the benches beside the walk before it.
+    const foot = raised ? stairFoot(podium, top, POOL / 2 + 3.5) : 0;
+    const rillEnd = raised ? foot : w / 2 - 3;
+    const silt = color(palette.silt);
     setDown(K, rng, u, v, ry, kit => {
       gardenWall(kit, w, d, col, stone, brick, drop);
       kit.wall.box(0, -drop - 0.5, 0, w - 0.6, drop + 0.48, d - 0.6, color(palette.earth, 0.04, rng));
@@ -257,25 +306,42 @@ export function createTownGarden(options = {}) {
       kit.stone.box(0, -0.1, 0, WALK, 0.16, d - 1.2, stone);
       for (const x of [-quarter, quarter]) kit.stone.box(x, -0.1, 0, WALK * 0.8, 0.16, d - 1.2, dim(stone, 0.96));
       kit.stone.box(0, -0.2, 0, RILL + 0.3, 0.32, d - 2, dim(stone, 0.8));
-      kit.stone.box(-1, -0.2, 0, w - 4, 0.32, RILL + 0.3, dim(stone, 0.8));
+      if (raised) kit.stone.box((rillEnd - w / 2 + 1) / 2, -0.2, 0, rillEnd + w / 2 - 1, 0.32, RILL + 0.3, dim(stone, 0.8));
+      else kit.stone.box(-1, -0.2, 0, w - 4, 0.32, RILL + 0.3, dim(stone, 0.8));
       kit.stone.box(0, -0.3, 0, POOL, 0.32, POOL, dim(stone, 0.7));
       for (const s of [-1, 1]) {
         kit.stone.box(0, -0.25, s * (POOL / 2 + 0.25), POOL + 1, 0.6, 0.5, dim(stone, 1.04));
         kit.stone.box(s * (POOL / 2 + 0.25), -0.25, 0, 0.5, 0.6, POOL, dim(stone, 1.04));
       }
-      kitPush(pavX, 0, 0, -Math.PI / 2);
+      if (dry) {
+        // Silt dried in the basin and along the rills where the water stood.
+        kit.stone.box(0, -0.3, 0, POOL - 0.2, 0.36, POOL - 0.2, silt);
+        kit.stone.box(0, -0.2, 0, RILL, 0.35, d - 2.4, silt);
+        kit.stone.box((rillEnd - w / 2 + 1) / 2, -0.2, 0, rillEnd + w / 2 - 1.4, 0.35, RILL, silt);
+      }
+      if (raised) podiumStair(kit, podium, pavX + 4, 6.2, foot, WALK, top, dim(stone, 0.9));
+      kitPush(pavX, top, 0, -Math.PI / 2);
       pavilion(kit, rng, 0, col, stone, dome, timber);
       kitPop();
       for (const sz of [-1, 1]) {
         const za = sz < 0 ? -inD : WALK / 2 + 0.3;
         const zb = sz < 0 ? -WALK / 2 - 0.3 : inD;
-        for (const sx of [-1, 1]) {
-          const near = POOL / 2 + 1.2;
-          const mid = quarter - WALK * 0.4 - 0.2;
-          const far = sx > 0 ? bedEnd : inW;
-          beds(kit, plant, sx * near, sx * mid, za, zb);
-          beds(kit, plant, sx * (quarter + WALK * 0.4 + 0.2), sx * far, za, zb);
-        }
+        const lift = liftAt(sz);
+        for (const sx of [-1, 1])
+          for (const [a, b] of spans(sx)) {
+            if (!raised) {
+              beds(kit, plant, sx * a, sx * b, za, zb, dry);
+              continue;
+            }
+            if (!kept([a, b])) continue;
+            const x0 = Math.min(sx * a, sx * b);
+            const x1 = Math.max(sx * a, sx * b);
+            terraceBed(kit, x0, x1, za, zb, lift, dim(stone, 0.9));
+            K.solid(...frame((x0 + x1) / 2, (za + zb) / 2), (x1 - x0) / 2 + 0.2, (zb - za) / 2 + 0.2);
+            kitPush(0, lift, 0, 0);
+            beds(kit, plant, sx * a, sx * b, za, zb, dry);
+            kitPop();
+          }
       }
     });
     const water = (x, z, sx, sz, h = 0.14) => {
@@ -283,12 +349,29 @@ export function createTownGarden(options = {}) {
       const [wx, wz] = K.f.world(fu, fv);
       K.glow('plane', [sx, sz], palette.water, 0.45, [wx, y + h, wz], K.f.yaw + ry);
     };
-    water(0, 0, RILL, d - 2.2);
-    water(-1, 0, w - 4.2, RILL);
-    water(0, 0, POOL, POOL, 0.22);
-    for (let x = -inW + 2; x < bedEnd; x += 6.5) for (const z of [-inD + 1.6, inD - 1.6]) palms.push([...frame(x, z), 0.85 + rng() * 0.35]);
+    if (!dry) {
+      water(0, 0, RILL, d - 2.2);
+      if (raised) water((rillEnd - w / 2 + 1) / 2, 0, rillEnd + w / 2 - 1.2, RILL);
+      else water(-1, 0, w - 4.2, RILL);
+      water(0, 0, POOL, POOL, 0.22);
+    }
+    const bare = [];
+    for (let x = -inW + 2; x < bedEnd; x += 6.5)
+      for (const z of [-inD + 1.6, inD - 1.6]) {
+        const scale = 0.85 + rng() * 0.35; // drawn even for a tree left out, so the benches and every later garden keep their draws
+        if (Math.abs(x) < WALK_CLEAR || (raised && !inBed(x))) continue;
+        if (dry) bare.push([x, z, scale]);
+        else if (raised) palms.push([...frame(x, z), scale, y + liftAt(z)]);
+        else palms.push([...frame(x, z), scale]);
+      }
+    // A dead garden's trees are its own, each from its own stream: the caller's trees are living.
+    if (bare.length)
+      setDown(K, rng, u, v, ry, kit => {
+        for (const [x, z, scale] of bare) bareTree(kit, bedStream(x, z), x, liftAt(z), z, scale, color(palette.deadwood));
+      });
     for (const s of [-1, 1]) {
-      const [bu, bv] = frame(s * (POOL / 2 + 2.2), WALK / 2 + 0.7);
+      // A raised garden's benches stand on the walk with their backs to the gate row's terrace.
+      const [bu, bv] = frame(s * (POOL / 2 + 2.2), raised ? WALK / 2 - 0.35 : WALK / 2 + 0.7);
       setDown(K, rng, bu, bv, ry + Math.PI, benchProp, y);
     }
     const side = (w - GATE) / 2;
@@ -298,11 +381,12 @@ export function createTownGarden(options = {}) {
     }
     K.solid(...frame(0, -d / 2), w / 2, 0.4);
     K.solid(...frame(pavX, 0), 4, 6.2);
+    if (raised) K.solid(...frame((foot + pavX) / 2, 0), (pavX - foot) / 2, WALK / 2);
   }
 
   function townGardens(K, rng, plan, palms) {
     const plant = createPlantList();
-    for (const k of plan.town.kept) if (k.garden) walledGarden(K, rng, k.u, k.v, k.w - 2, k.d - 2, palms, plant);
+    for (const k of plan.town.kept) if (k.garden) walledGarden(K, rng, k.u, k.v, k.w - 2, k.d - 2, palms, plant, k);
     K.orders.push(...plant.orders());
   }
 
