@@ -1,8 +1,23 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import * as THREE from 'three';
 import { GB } from '../geometry/builder.js';
-import { bakeInteriorLight, createInteriorLightUniforms, patchInteriorMaterial } from '../rendering/interior-bake.js';
+import {
+  bakeInteriorLightBuffers,
+  bakeInteriorLightSliced,
+  createRoomKit,
+  createRoomMaterials,
+  createUnitShapes,
+  finishRoom,
+} from '../index.js';
+import { createHash as roomHash } from '../math/random.js';
+import {
+  bakeInteriorLight,
+  bakeInteriorLightAsync,
+  createInteriorLightUniforms,
+  patchInteriorMaterial,
+} from '../rendering/interior-bake.js';
 import { createSunbeamMotes, sampleSunbeamShaft } from '../rendering/sunbeam-motes.js';
 
 test('bakeInteriorLight computes corner AO, per-side window sky light, and occluded RGB lamp light', () => {
@@ -198,4 +213,157 @@ test('createSunbeamMotes lights motes strictly inside window sun shafts and swir
   const decayed = motes.uniforms.uActors.value[0].w;
   assert.ok(decayed > 0 && decayed < 0.87, 'actor wake decays smoothly across frames');
   motes.dispose();
+});
+
+const hashBytes = array =>
+  createHash('sha256')
+    .update(Buffer.from(array.buffer, array.byteOffset, array.byteLength))
+    .digest('hex')
+    .slice(0, 16);
+
+test('bakeInteriorLight and finishRoom produce bit-identical baked light buffers across Float32, Int8, and room-kit builds', async () => {
+  const positions = new Float32Array([
+    2.5, 1.6, 0.0, -3.92, 0.06, -3.92, 0.0, 0.0, 0.0, 0.0, 0.0, 2.4, 3.4, 1.2, -3.2, -1.2, 2.9, 1.1, 1.1, 0.82, -0.5,
+  ]);
+  const normals = new Float32Array([-1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, 0, -1, 0, 0.6, 0.8, 0]);
+  const cfg = {
+    bounds: { x0: -4, x1: 4, y0: 0, y1: 3.4, z0: -4, z1: 4 },
+    windows: [
+      { x: -4, y: 1.7, z: 0, w: 1.6, h: 2.0, nx: 1, ny: 0, nz: 0 },
+      { x: 0, y: 3.4, z: 0.5, w: 1.2, h: 1.2, nx: 0, ny: -1, nz: 0, weight: 0.7 },
+    ],
+    occluders: [
+      { x: 0, y: 0.78, z: 0, hx: 0.85, hy: 0.04, hz: 0.75, ry: 0.35 },
+      { x: 2.6, y: 1.7, z: -2.4, hx: 0.18, hy: 1.7, hz: 1.8, ry: 0 },
+      { x: 3.3, y: 1.7, z: -1.6, hx: 0.8, hy: 1.7, hz: 0.18, ry: 0 },
+    ],
+    lamps: [
+      { x: 0, y: 1.6, z: 1.2, r: 1.0, g: 0.62, b: 0.24, power: 1.2, range: 6.5 },
+      { x: -2.2, y: 2.4, z: -1.5, r: 0.5, g: 1.0, b: 0.86, power: 0.9, range: 5.0 },
+    ],
+  };
+  const r1 = bakeInteriorLight({ position: positions, normal: normals }, cfg);
+  assert.deepEqual([hashBytes(r1.sky), hashBytes(r1.lamp)], ['46bcda3f978ef356', 'ddc4e1a7911d29ca']);
+
+  const builder = new GB();
+  for (let i = 0; i < 36; i++) {
+    builder.box((i % 6) * 1.1 - 2.75, 0, Math.floor(i / 6) * 1.1 - 2.75, 0.5, 0.7 + (i % 3) * 0.2, 0.5, [0.7, 0.65, 0.58]);
+  }
+  const r2 = bakeInteriorLight(builder.build(true), cfg);
+  assert.deepEqual([hashBytes(r2.sky), hashBytes(r2.lamp)], ['8b9f8c578fd8a079', '96301b30be536429']);
+
+  const kit = createRoomKit({ shapes: createUnitShapes(), hash: roomHash(5) });
+  const R = kit.startRoom('refroom', { x: 100, z: -40 });
+  kit.boards(R, -3, 3, -2.5, 2.5);
+  kit.beamedCeiling(R, -3, 3, -2.5, 2.5, 3);
+  const north = kit.wallRun(R, [-3, -2.5], [3, -2.5], 3);
+  kit.wallRun(R, [3, -2.5], [3, 2.5], 3, [{ at: 2.5, w: 1.2, h: 1.3, sill: 0.9, fill: kit.glazed({ shutters: true }) }]);
+  kit.wallRun(R, [3, 2.5], [-3, 2.5], 3, [{ at: 4.5, w: 1.1, h: 2.1, sill: 0, fill: kit.doorLeaf({ open: 1.2 }) }]);
+  kit.wallRun(R, [-3, 2.5], [-3, -2.5], 3);
+  const mantel = kit.hearth(R, north, 3, 3);
+  kit.candle(R, 0.4, mantel.y, -2.5 + mantel.d / 2, { stick: true });
+  kit.hangingLamp(R, 0, 2.2, 0.5, 3);
+  const space = await finishRoom(
+    R,
+    { name: 'Ref', spawn: { x: 1, z: 1.5, yaw: 0 }, bx: 3, bz: 2.5, ceiling: () => 3 },
+    { materials: createRoomMaterials(), register: s => s, warm: async () => {}, updateLight: () => {} },
+  );
+  const roomHashes = space.group.children
+    .filter(c => c.isMesh && c.geometry.getAttribute('aInteriorSky'))
+    .map(c => [hashBytes(c.geometry.getAttribute('aInteriorSky').array), hashBytes(c.geometry.getAttribute('aInteriorLamp').array)]);
+  assert.deepEqual(roomHashes, [
+    ['0f3f064df3f9bea9', '3dc2c02241f707b2'],
+    ['1c7f8cbe7c2e9e94', 'b1d189c07bf8679e'],
+    ['5def4f14800d3689', '844956a68a64e44d'],
+    ['a6622ded49af1dc4', 'bf0b275562bc8562'],
+    ['4e677f132f55f2c7', '8594c4ab2996047f'],
+  ]);
+});
+
+test('bakeInteriorLightAsync matches sync bytes across sliced, multi-chunk worker, and worker-fallback paths', async () => {
+  const builder = new GB();
+  for (let i = 0; i < 36; i++) {
+    builder.box((i % 6) * 1.1 - 2.75, 0, Math.floor(i / 6) * 1.1 - 2.75, 0.5, 0.7 + (i % 3) * 0.2, 0.5, [0.7, 0.65, 0.58]);
+  }
+  const cfg = {
+    bounds: { x0: -4, x1: 4, y0: 0, y1: 3.4, z0: -4, z1: 4 },
+    windows: [
+      { x: -4, y: 1.7, z: 0, w: 1.6, h: 2.0, nx: 1, ny: 0, nz: 0 },
+      { x: 0, y: 3.4, z: 0.5, w: 1.2, h: 1.2, nx: 0, ny: -1, nz: 0, weight: 0.7 },
+    ],
+    occluders: [
+      { x: 0, y: 0.78, z: 0, hx: 0.85, hy: 0.04, hz: 0.75, ry: 0.35 },
+      { x: 2.6, y: 1.7, z: -2.4, hx: 0.18, hy: 1.7, hz: 1.8, ry: 0 },
+      { x: 3.3, y: 1.7, z: -1.6, hx: 0.8, hy: 1.7, hz: 0.18, ry: 0 },
+    ],
+    lamps: [
+      { x: 0, y: 1.6, z: 1.2, r: 1.0, g: 0.62, b: 0.24, power: 1.2, range: 6.5 },
+      { x: -2.2, y: 2.4, z: -1.5, r: 0.5, g: 1.0, b: 0.86, power: 0.9, range: 5.0 },
+    ],
+  };
+
+  // 1. Time-sliced main-thread path yields multiple times and matches sync hashes bit-for-bit.
+  const geoSliced = builder.build(true);
+  let yields = 0;
+  let fakeNow = 0;
+  const sliced = await bakeInteriorLightAsync(geoSliced, {
+    ...cfg,
+    budgetMs: 1,
+    batchVertices: 128,
+    releaseOnUpload: true,
+    now: () => (fakeNow += 2),
+    yieldFrame: async () => {
+      yields++;
+    },
+  });
+  assert.ok(yields >= 5, `expected multiple frame yields during sliced bake (got ${yields})`);
+  assert.deepEqual([hashBytes(sliced.sky), hashBytes(sliced.lamp)], ['8b9f8c578fd8a079', '96301b30be536429']);
+  assert.equal(typeof geoSliced.getAttribute('aInteriorSky').onUploadCallback, 'function');
+  assert.equal(typeof geoSliced.getAttribute('aInteriorLamp').onUploadCallback, 'function');
+
+  // 2. Multi-chunk worker path dispatches chunks with transferable buffers and matches sync hashes bit-for-bit.
+  const geoWorker = builder.build(true);
+  const chunkSizes = [];
+  const workerResult = await bakeInteriorLightAsync(geoWorker, {
+    ...cfg,
+    chunkVertices: 256,
+    minWorkerVertices: 0,
+    bakeWorker: async (payload, transfer) => {
+      assert.equal(transfer.length, 2);
+      assert.equal(transfer[0], payload.position.buffer);
+      assert.equal(transfer[1], payload.normal.buffer);
+      chunkSizes.push(payload.vertexCount);
+      return bakeInteriorLightBuffers(payload);
+    },
+  });
+  assert.ok(chunkSizes.length >= 4, `expected geometry split across chunks (got ${chunkSizes.length})`);
+  assert.deepEqual([hashBytes(workerResult.sky), hashBytes(workerResult.lamp)], ['8b9f8c578fd8a079', '96301b30be536429']);
+
+  // 3. Worker failure falls back cleanly to sliced main-thread bake without corrupting source attributes.
+  const geoFallback = builder.build(true);
+  let fallbackYields = 0;
+  const fallback = await bakeInteriorLightAsync(geoFallback, {
+    ...cfg,
+    chunkVertices: 256,
+    minWorkerVertices: 0,
+    budgetMs: 0,
+    batchVertices: 512,
+    yieldFrame: async () => {
+      fallbackYields++;
+    },
+    bakeWorker: async () => {
+      throw new Error('simulated worker failure');
+    },
+  });
+  assert.ok(fallbackYields >= 1);
+  assert.deepEqual([hashBytes(fallback.sky), hashBytes(fallback.lamp)], ['8b9f8c578fd8a079', '96301b30be536429']);
+  assert.ok(geoFallback.getAttribute('position').array.byteLength > 0);
+
+  // 4. Direct math/interior-bake sliced API matches sync hashes too.
+  const raw = builder.parts(true);
+  const directSliced = await bakeInteriorLightSliced(
+    { ...cfg, position: raw.position, normal: raw.normal },
+    { budgetMs: 0, batchVertices: 256 },
+  );
+  assert.deepEqual([hashBytes(directSliced.sky), hashBytes(directSliced.lamp)], ['8b9f8c578fd8a079', '96301b30be536429']);
 });
