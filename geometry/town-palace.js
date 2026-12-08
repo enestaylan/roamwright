@@ -62,7 +62,9 @@ export function createTownPalace({
     fortDistrict = districts.fort ?? 'port';
 
   /**
-   * Places one palace house at an offset from the keep's middle, in the palace's render, brick and dome colours.
+   * Places one palace house at an offset from the keep's middle, in the palace's render, brick and dome colours. In a town
+   * whose kit has a `domeLook` its domes are built in that look but never as a house's low saucer: a palace tower's dome too
+   * stands full on its drum.
    * @param {object} K - Town kit.
    * @param {() => number} R - Seeded random generator.
    * @param {number} du - Offset across the keep.
@@ -84,6 +86,7 @@ export function createTownPalace({
       litP: 0.55,
       found: 1.6,
       tall: TALL,
+      ...(K.domeLook && { domeLook: { ...K.domeLook, saucer: null } }),
       ...o,
     });
   }

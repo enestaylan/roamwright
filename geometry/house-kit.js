@@ -59,9 +59,9 @@ export const PLAIN_HOUSE_STYLE = Object.freeze({
  * (sRGB hex, in place of the palette's), `litShare` (the share of its windows lit at night, 0.32 if not given), `bareRoof`
  * (a flat roof with nothing on it), `yardClutter` (logs and a barrel by a gabled house), `rich` (a courtyard house's
  * richer door), `archedWindows` (the share of its houses whose windows have half-round heads, a stone arch over each in
- * stone; picked by the house's place, so a share of 0 changes nothing) and `dome` (its domes built: a drum, gores of lead
- * sheet in the kit's roof, or of stone for a spec's `domeStone`, and a lantern; `BUILT_DOME`'s keys, any left out taken from
- * it; a style without it keeps the plain dome).
+ * stone; picked by the house's place, so a share of 0 changes nothing) and `dome` (its domes built: a drum, a cap laid in
+ * gores of sheet or stone or as one shell of tile or plaster, and a lantern; `BUILT_DOME`'s keys, any left out taken from
+ * it; a style without it keeps the plain dome). A courtyard house's roof dome is built in its spec's own `domeLook` instead.
  *
  * @param {object} o
  * @param {object} o.shapes - The unit shapes (`createUnitShapes`).
