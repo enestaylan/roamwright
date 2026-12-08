@@ -8,8 +8,6 @@ import { blockFaces } from './house-kit-courtyard-parts.js';
 import { facePut } from './house-kit-frame.js';
 
 const RIBS = 12,
-  RIB_STEPS = 6, // the pieces of a rib from the dome's foot to its crown; in a lean kit (the kit frame's kitNew) fewer
-  LEAN_RIB_STEPS = 3,
   DRUM = 0.75; // a dome's drum on a house; a palace's hall raises its dome higher
 /** A wind tower's side, in metres. */
 export const WIND_TOWER = 1.9;
@@ -44,12 +42,13 @@ export function galleryParts(g, render, box) {
  * @param {Function} o.kitPop - The kit frame's pop.
  * @param {object} o.palette - The house palette.
  * @param {object} o.parts - The courtyard parts (`createCourtyardParts`).
+ * @param {object} o.domes - The kit's domes (`createKitDome`): a ribbed dome's cap is theirs.
  * @returns {object} `windTower(kit, look, x, z, base, h)`; `ribbedDome(kit, look, x, z, y, r, colour, drum)`; `terrace(kit,
  * look, spec, avoid)`, the terrace's furniture kept clear of `avoid` ([x, z, half-width, half-depth] each); `roofRoom(kit, look,
  * up, h)`, a room [x, z, w, d, height] on the roof at h; `roofGallery(kit, g, h, render, timber)`. `look` is the house's look
  * (house-kit-courtyard.js).
  */
-export function createCourtyardRoof({ U, kitPush, kitPop, palette, parts }) {
+export function createCourtyardRoof({ U, kitPush, kitPop, palette, parts, domes }) {
   const WARM = palette.windowLight,
     { courtyardDoor, courtyardWindow, parapet, waterJar } = parts;
   // A wind tower: a square shaft standing over the roof, slotted at its head on all four sides to catch the breeze, capped.
@@ -96,25 +95,8 @@ export function createCourtyardRoof({ U, kitPush, kitPop, palette, parts }) {
       kitPop();
     }
     kit.wall.add(U.cyl16, dim(look.render, 1.07), TRS(x, y + drum, z, r * 2.2, 0.12, r * 2.2));
-    const k = 1.0, // the dome's rise over its radius
-      base = y + drum + 0.12;
-    kit.roof.add(U.dome16, col, TRS(x, base, z, r * 2, r * 2 * k, r * 2));
-    const ribCol = dim(col, col[2] > col[0] ? 1.35 : 1.08),
-      steps = kit.lean ? LEAN_RIB_STEPS : RIB_STEPS;
-    for (let q = 0; q < RIBS; q++) {
-      const az = (q * TAU) / RIBS;
-      for (let i = 0; i < steps; i++) {
-        const t = ((i + 0.5) / steps) * (Math.PI / 2),
-          rr = (r + 0.08) * Math.cos(t),
-          yy = base + (r + 0.08) * k * Math.sin(t);
-        kit.wall.add(
-          U.box,
-          ribCol,
-          TRS(x + Math.sin(az) * rr, yy, z + Math.cos(az) * rr, 0.12, 0.1, ((Math.PI / 2) * r) / steps + 0.06, az, -(t + Math.PI / 2)), // along the meridian, its depth into the dome
-        );
-      }
-    }
-    const top = base + r * k;
+    const base = y + drum + 0.12,
+      top = domes.domeCap(kit, x, z, base, r, col, { ribs: RIBS, ribColour: dim(col, col[2] > col[0] ? 1.35 : 1.08) });
     kit.cloth.add(U.cyl6, look.brass, TRS(x, top - 0.05, z, 0.14, 0.5, 0.14));
     kit.cloth.add(U.sph, look.brass, TRS(x, top + 0.42, z, 0.3, 0.3, 0.3));
     kit.cloth.add(U.sph, look.brass, TRS(x, top + 0.7, z, 0.2, 0.2, 0.2));

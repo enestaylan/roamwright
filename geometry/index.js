@@ -13,7 +13,7 @@ export { stillMesh } from './still-mesh.js';
 export { buildLooseGarment } from './loose-garment.js';
 export { buildHandProp } from './hand-props.js';
 export { looseHeldGear } from './figure-gear.js';
-export { createUnitShapes, createFigureUnitShapes } from './primitives.js';
+export { createUnitShapes, createFigureUnitShapes, goredDomeGeometry } from './primitives.js';
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { buildChunkArrays, buildFineChunkArrays } from './terrain-chunk-arrays.js';
@@ -174,6 +174,7 @@ export { FARM_BARN_DOORS, FARM_HAYSTACK, FARM_STONE_PILE, buildBarnDoors, buildH
 // ── Settlements, houses, fortifications & interiors ──────────────────────
 export { createHouseKit } from './house-kit.js';
 export { createPooledKit } from './house-kit-pool.js';
+export { BUILT_DOME } from './house-kit-dome.js';
 export { layVillage } from './village-layout.js';
 export {
   TOWN_CELL,
@@ -191,7 +192,8 @@ export {
 export { townLots } from './town-lots.js';
 export { compoundLots, createTownCompounds } from './town-compound.js';
 export { paintTown } from './town-ground.js';
-export { createTownHouses, PITCHED_DEFAULTS } from './town-houses.js';
+export { createTownHouses } from './town-houses.js';
+export { PITCHED_DEFAULTS } from './town-pitched.js';
 export { BURNED_DEFAULTS, burnHouse, kitScorched } from './town-burned.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';
 export { createTownLights, distantTownLights } from './town-lights.js';

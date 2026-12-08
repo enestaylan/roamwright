@@ -301,6 +301,81 @@ test('a pitched district lays gabled, hipped and domed houses whose far roofs ma
   assert.equal(houses.shapeHouse({ w: 14, d: 15, faces: 'lane', district: 'default' }, mulberry32(4)).form, 'hip');
 });
 
+test('a pitched district given flat and round shares lays them from the same draw, low round houses under domes and cones', () => {
+  const base = { style: 'stone', render: [0x8a8478], storeys: [1, 3], shops: 0.2, lit: 0.3 };
+  const lots = Array.from({ length: 400 }, (_, i) => ({
+    w: 7 + (i % 4),
+    d: 8 + (i % 3),
+    faces: i % 2 ? 'street' : 'lane',
+    district: 'default',
+  }));
+  const lay = pitched => {
+    const houses = createTownHouses({ styles: { default: { ...base, pitched } } });
+    const rng = mulberry32(5);
+    return lots.map(lot => houses.shapeHouse(lot, rng));
+  };
+  // shares left at 0 lay the very houses a district without them lays
+  assert.deepEqual(lay({ hip: 0.3, dome: 0.1, flat: 0, round: 0, domeOver: 7 }), lay({ hip: 0.3, dome: 0.1 }));
+  const specs = lay({ dome: 0.2, flat: 0.2, round: 0.2, hip: 0.2, domeOver: 6 });
+  const count = form => specs.filter(s => s.form === form).length;
+  // a stone share lays the same houses from the same draw, a share of their domes marked stone in the style's stone colours
+  const stoned = (() => {
+    const houses = createTownHouses({
+      styles: {
+        default: {
+          ...base,
+          domes: [0x555555],
+          stoneDomes: [0xbbbbbb],
+          pitched: { dome: 0.2, flat: 0.2, round: 0.2, hip: 0.2, domeOver: 6, stoneDome: 0.5 },
+        },
+      },
+    });
+    const rng = mulberry32(5);
+    return lots.map(lot => houses.shapeHouse(lot, rng));
+  })();
+  assert.deepEqual(
+    stoned.map(s => s.form),
+    specs.map(s => s.form),
+  );
+  assert.equal(specs.filter(s => s.domeStone).length, 0, 'no stone dome without the share');
+  const domed = stoned.filter(s => s.form === 'dome' || s.cap === 'dome'),
+    stone = domed.filter(s => s.domeStone);
+  assert.ok(stone.length > domed.length * 0.3 && stone.length < domed.length * 0.7, `${stone.length} of ${domed.length} domes stone`);
+  assert.ok(stone.every(s => s.rc[0] > 0.3) && domed.filter(s => !s.domeStone).every(s => s.rc[0] < 0.2), 'each in its own colours');
+  for (const form of ['dome', 'flat', 'roundhouse', 'hip', 'gable'])
+    assert.ok(Math.abs(count(form) - 80) < 30, `${form}: ${count(form)} of 400`);
+  const houses = createTownHouses({ styles: { default: { ...base, pitched: { round: 1 } } } });
+  const caps = new Set();
+  for (const s of specs.filter(s => s.form === 'roundhouse')) {
+    caps.add(s.cap);
+    assert.ok(s.n <= 2 && s.r === Math.min(s.w, s.d) * 0.45, 'one or two storeys, the drum inside its lot');
+    const parts = [];
+    houses.farHouse({ add: kind => (parts.push(kind), parts.length) }, s, 0, 0, 0, 0.4);
+    assert.deepEqual(parts, ['cyl', s.cap], "a round house's far drum and cap");
+  }
+  assert.deepEqual([...caps].sort(), ['cone', 'dome']);
+  // a neighbour of a round house builds no party wall against it; a lot too narrow for a drum is hipped instead
+  const round = { ...specs.find(s => s.form === 'roundhouse') };
+  const gable = { ...specs.find(s => s.form === 'gable') };
+  assert.deepEqual(
+    houses.covers(
+      {
+        index: 1,
+        around: [
+          [TOWN_CELL.HOUSE, 0],
+          [TOWN_CELL.HOUSE, 1],
+        ],
+      },
+      [round, gable],
+    ),
+    [0, gable.h + 0.4],
+  );
+  // a terrace's lot has a blank back: no window looks out over the wall behind it, whatever stands there
+  const back = [TOWN_CELL.FREE ?? 0, -1];
+  assert.deepEqual(houses.covers({ index: 0, blankBack: true, around: [back, back, back, back] }, [gable]), [0, gable.h + 0.4, 0, 0]);
+  assert.equal(houses.shapeHouse({ w: 5, d: 9, faces: 'lane', district: 'default' }, mulberry32(1)).form, 'hip');
+});
+
 const DEFAULT_LIKE = {
   style: 'courtyard',
   render: [0xd8c7a2, 0xcdb48a, 0xe0d2b4],

@@ -184,6 +184,7 @@ export function createHouseKitBody({ U, palette, openings }) {
               box: flower && i === 1 && f === 0 ? flower : null,
               drop: i === 0 ? 0.8 : 0.62,
               lite: o.lite && f > 0,
+              arched: house.arched,
             });
           }
         if (timber && i > 0) {
