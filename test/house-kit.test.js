@@ -617,3 +617,31 @@ test('TOWN_HOUSE_METRICS exposes frozen storey and tower dimensions', () => {
   assert.equal(TOWN_HOUSE_METRICS.towerLift, 3);
   assert.equal(TOWN_HOUSE_METRICS.towerCorbels, 1.15);
 });
+
+test("a style's flower boxes: every house with one at `flowers` 1, none at 0, and the house's other draws unchanged", () => {
+  const style = flowers => ({
+    material: 'stone',
+    storey: 3,
+    timber: 0,
+    jetty: 0,
+    shutters: 0,
+    shops: 0,
+    balconies: 0,
+    windowW: 0.8,
+    windowH: 1.3,
+    frame: 0x333333,
+    door: 0x222222,
+    trim: 0x999999,
+    flowers,
+  });
+  const kit = createHouseKit({ shapes, styles: { tended: style(1), bare: style(0) } });
+  const total = built => built.kits.reduce((sum, p) => sum + p.position.length / 3, 0);
+  for (const seed of [3, 7, 11]) {
+    const build = name => kit.housesFromSpecs([spec('gable', { style: name, seed, party: [0, 0, 0] })]);
+    const tended = build('tended'),
+      bare = build('bare');
+    assertSound(tended.kits);
+    assert.ok(total(tended) > total(bare), `seed ${seed}: the boxes add parts`);
+    assert.deepEqual(tended.lit, bare.lit, `seed ${seed}: the same windows lit`);
+  }
+});
