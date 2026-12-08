@@ -14,15 +14,17 @@ import { createCrowdUpdater, registerCrowd } from '../rendering/crowd-update.js'
 import { createCrowdVisibility } from '../rendering/crowd-visibility.js';
 import { createFigureAssembler } from '../rendering/figure-skeleton.js';
 
-const { buildBody, kit } = createFigureBuilder();
-const { assembleFigure } = createFigureAssembler({
-  material: () => new THREE.MeshStandardMaterial({ vertexColors: true }),
-  holds: kit.holds,
-});
-const buildFig = (look, seed, _near, bodies) => {
-  const far = bodies?.[0] || buildBody(look, seed, 1);
-  return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
-};
+function createTestCrowdHarness() {
+  const { buildBody, kit } = createFigureBuilder();
+  const { assembleFigure } = createFigureAssembler({
+    material: () => new THREE.MeshStandardMaterial({ vertexColors: true }),
+    holds: kit.holds,
+  });
+  return (look, seed, _near, bodies) => {
+    const far = bodies?.[0] || buildBody(look, seed, 1);
+    return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
+  };
+}
 
 test('press far crowd geometry is lighter than remote and keeps valid crowd attributes', () => {
   const remoteArr = farCrowdArrays('remote');
@@ -86,7 +88,7 @@ test('crowd batches allocate press meshes only when needed and route press membe
   const scene = new THREE.Scene();
   const batches = createCrowdBatches({
     scene,
-    buildFigure: buildFig,
+    buildFigure: createTestCrowdHarness(),
     buildCrowdLook: createCrowdLookBuilder({ buildBody }),
     crowdPose,
     pickLook: () => 0,

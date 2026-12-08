@@ -447,34 +447,25 @@ export function createCrowdBatches({
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
     const hasPress = fars.length > 2 && pressCount > 0;
     bakeWalksOnce(hasPress ? fars : fars.slice(0, 2));
-    const [unshadowed, distant, remoteUnshadowed, remote] = fars.slice(0, 2).flatMap((far, level) => {
+    const farPair = (far, walk, cap, label, prepass) => {
       far.deleteAttribute('aJoints');
       far.deleteAttribute('aWeight');
-      const walk = walkTextures[level],
-        farMat = crowdMaterial('colour', walk),
-        farFirst = crowdMaterial('colour', walk, false),
-        farCasting = [crowdMaterial('depth', walk), crowdMaterial('distance', walk)],
-        name = 'Crowd ' + (level ? 'remote' : 'distant');
-      return [
-        createCrowdBatch(scene, geometryView(far), people, farMat, farCasting, name + ' outside shadow map', false, farFirst),
-        createCrowdBatch(scene, far, people, farMat, farCasting, name, true, farFirst),
-      ];
-    });
-    batches.push(distant, unshadowed, remote, remoteUnshadowed);
-    let press = remote,
-      pressUnshadowed = remoteUnshadowed;
-    if (hasPress) {
-      const far = fars[2];
-      far.deleteAttribute('aJoints');
-      far.deleteAttribute('aWeight');
-      const walk = walkTextures[2],
-        farMat = crowdMaterial('colour', walk),
+      const farMat = crowdMaterial('colour', walk),
+        farFirst = prepass ? crowdMaterial('colour', walk, false) : null,
         farCasting = [crowdMaterial('depth', walk), crowdMaterial('distance', walk)];
-      // Packed press crowds skip the depth-first prepass so dense gatherings do not double their vertex submissions.
-      pressUnshadowed = createCrowdBatch(scene, geometryView(far), pressCount, farMat, farCasting, 'Crowd press outside shadow map', false);
-      press = createCrowdBatch(scene, far, pressCount, farMat, farCasting, 'Crowd press', true);
-      batches.push(press, pressUnshadowed);
-    }
+      return [
+        createCrowdBatch(scene, geometryView(far), cap, farMat, farCasting, label + ' outside shadow map', false, farFirst),
+        createCrowdBatch(scene, far, cap, farMat, farCasting, label, true, farFirst),
+      ];
+    };
+    const [unshadowed, distant] = farPair(fars[0], walkTextures[0], people, 'Crowd distant', true);
+    const [remoteUnshadowed, remote] = farPair(fars[1], walkTextures[1], people, 'Crowd remote', true);
+    batches.push(distant, unshadowed, remote, remoteUnshadowed);
+    // Packed press crowds skip the depth-first prepass so dense gatherings do not double their vertex submissions.
+    const [pressUnshadowed, press] = hasPress
+      ? farPair(fars[2], walkTextures[2], pressCount, 'Crowd press', false)
+      : [remoteUnshadowed, remote];
+    if (hasPress) batches.push(press, pressUnshadowed);
     poseTexture.needsUpdate = true;
     activeBatches = {
       groupCount: allGroups.length,
