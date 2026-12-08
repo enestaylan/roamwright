@@ -74,6 +74,9 @@ function tiersAt(tiers, v) {
  *   mask only about the outline: whole within `near` metres of it (40) and gone at `far` (150), its harbour dug only off the
  *   outline's open legs, and the aprons, tracks and grounds of its gates laid where its gates stand (a gate's `at` and `out`,
  *   as gateFrame reads them). Without it a port levels its frame's whole rectangle.
+ * @property {{ pts: [number, number][], half: number, depth: number }[]} [ditches] - A port's dry ditches before its walls: each
+ *   dug `depth` metres down along its [u, v] points, its floor level across the inner half of its `half` width and its sides
+ *   rising steeply to the rim (a bridge over it is the town's to build).
  */
 
 /**
@@ -380,10 +383,28 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     if (cut > 0) g = lerp(g, cutBed, cut); // the cleft's sheer sides, dug a little past its rim
     aboutTown(f, u, v, au < p.half && v < p.depth && insideOutline(p, u, v) && !(low && w < p.shore.slope));
     if (byOutline) {
-      const { near = OUTLINE_NEAR, far = OUTLINE_FAR } = p.outlineGround === true ? {} : p.outlineGround;
-      return lerp(h, g, sstep(far, near, outsideOutline(p, u, v)));
+      const { near = OUTLINE_NEAR, far = OUTLINE_FAR } = p.outlineGround === true ? {} : p.outlineGround,
+        laid = lerp(h, g, sstep(far, near, outsideOutline(p, u, v)));
+      return p.ditches ? laid - ditchAt(p.ditches, u, v) : laid;
     }
-    return lerp(h, g, sstep(p.half + 150, p.half + 40, au) * sstep(p.depth + 150, p.depth + 40, v));
+    const laid = lerp(h, g, sstep(p.half + 150, p.half + 40, au) * sstep(p.depth + 150, p.depth + 40, v));
+    return p.ditches ? laid - ditchAt(p.ditches, u, v) : laid;
+  }
+
+  // How deep (u, v) lies dug by a port's ditches: their depth along their floors, rising up their sides to nothing at the rim.
+  function ditchAt(ditches, u, v) {
+    let dug = 0;
+    for (const { pts, half, depth } of ditches)
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const [au, av] = pts[i],
+          [bu, bv] = pts[i + 1],
+          du = bu - au,
+          dv = bv - av,
+          t = clamp(((u - au) * du + (v - av) * dv) / (du * du + dv * dv || 1), 0, 1),
+          off = Math.hypot(u - au - du * t, v - av - dv * t);
+        if (off < half) dug = Math.max(dug, depth * sstep(half, half * 0.55, off));
+      }
+    return dug;
   }
 
   return { groundAt };

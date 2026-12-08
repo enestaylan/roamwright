@@ -217,3 +217,29 @@ test("a cleft harbour's works: faces into the cut, causeways as decks, rings at 
     none = buildCleftHarbour(flat, cleft, { ground: () => 1, water });
   assert.deepEqual([none.decks.length, flat.face.vertices.length, none.huts], [0, 0, 0]);
 });
+
+test("a port's ditch is dug before its wall, level-floored and steep-sided", () => {
+  const ditch = {
+      pts: [
+        [110, 20],
+        [110, 180],
+      ],
+      half: 8,
+      depth: 6,
+    },
+    outline = [
+      { a: [-100, 0], b: [100, 0], open: true },
+      { a: [100, 0], b: [100, 200] },
+      { a: [100, 200], b: [-100, 200] },
+      { a: [-100, 200], b: [-100, 0] },
+    ],
+    plan = { ...port, cleft: undefined, outline, outlineGround: { near: 20, far: 80 } },
+    ground = createTownGround({ fbm, vnoise, site: blankSite() }),
+    f = townFrame({ id: 'd', plan, x: 0, z: 0, water: 0 }),
+    g = townFrame({ id: 'e', plan: { ...plan, ditches: [ditch] }, x: 0, z: 0, water: 0 }),
+    at = (frame, u, v) => ground.groundAt(frame, ...frame.world(u, v), 3);
+  assert.ok(Math.abs(at(f, 110, 100) - at(g, 110, 100) - 6) < 1e-9, 'its floor lies its depth down');
+  assert.ok(Math.abs(at(f, 113, 100) - at(g, 113, 100) - 6) < 1e-9, 'across its floor');
+  assert.equal(at(g, 119, 100), at(f, 119, 100), 'and the ground beyond its rim is untouched');
+  assert.equal(at(g, 110, 190), at(f, 110, 190), 'as past its end');
+});
