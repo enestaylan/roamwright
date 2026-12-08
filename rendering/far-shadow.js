@@ -213,24 +213,26 @@ export function createFarShadow({
   emptyCamera.position.set(0, -1e7, 0);
   emptyCamera.updateProjectionMatrix();
   emptyCamera.updateMatrixWorld();
-  let shadowStubTarget = null;
+  const prevViewport = new THREE.Vector4();
 
   /**
    * Renders only the far shadow map into its shadow target (without drawing the main scene or post passes).
-   * Intended for hidden-veil settle frames so the far shadow cascade never stacks on the main scene render.
+   * Renders into the caller's existing scene render target at a 1x1 viewport so no new render target or
+   * shader variant is ever compiled during the pass.
    *
    * @param {THREE.WebGLRenderer} renderer Active renderer.
    * @param {THREE.Light[]} [otherShadowLights=[]] Other shadow-casting lights whose maps should not update in this pass.
+   * @param {THREE.WebGLRenderTarget | null} [target=null] Existing scene render target whose programs are already compiled.
    * @returns {boolean} True when the far shadow map was rendered.
    */
-  function renderShadow(renderer, otherShadowLights = []) {
+  function renderShadow(renderer, otherShadowLights = [], target = null) {
     if (!farSun.castShadow || !farSun.shadow.needsUpdate) return false;
-    shadowStubTarget ??= new THREE.WebGLRenderTarget(1, 1);
     emptyCamera.layers.mask = camera.layers.mask;
     const previousTarget = renderer.getRenderTarget(),
       face = renderer.getActiveCubeFace(),
       level = renderer.getActiveMipmapLevel(),
       previousAutoClear = renderer.autoClear;
+    renderer.getViewport(prevViewport);
     const saved = [];
     for (let i = 0; i < otherShadowLights.length; i++) {
       const light = otherShadowLights[i];
@@ -241,7 +243,8 @@ export function createFarShadow({
     }
     try {
       renderer.autoClear = false;
-      renderer.setRenderTarget(shadowStubTarget);
+      renderer.setRenderTarget(target);
+      renderer.setViewport(0, 0, 1, 1);
       renderer.render(scene, emptyCamera);
       farSun.shadow.needsUpdate = false;
     } finally {
@@ -251,6 +254,7 @@ export function createFarShadow({
       }
       renderer.autoClear = previousAutoClear;
       renderer.setRenderTarget(previousTarget, face, level);
+      renderer.setViewport(prevViewport);
     }
     return true;
   }
@@ -259,7 +263,6 @@ export function createFarShadow({
     farSun.removeFromParent();
     farSun.target.removeFromParent();
     farSun.shadow.dispose();
-    shadowStubTarget?.dispose();
   }
   return { light: farSun, renderShadow, setSize: setFarShadow, update: updateFarShadow, dispose };
 }

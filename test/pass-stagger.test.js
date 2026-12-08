@@ -41,22 +41,29 @@ test('createFarShadow.update returns whether it scheduled a redraw and respects 
   let renders = 0;
   const otherLight = { shadow: { autoUpdate: true, needsUpdate: true } };
   let otherAutoDuringRender = null;
+  let lastTarget = undefined;
+  const sceneRT = { id: 'sceneRT' };
   const fakeRenderer = {
     autoClear: true,
     getRenderTarget: () => null,
     getActiveCubeFace: () => 0,
     getActiveMipmapLevel: () => 0,
-    setRenderTarget: () => {},
+    getViewport: target => target.set(0, 0, 800, 600),
+    setViewport: () => {},
+    setRenderTarget: target => {
+      if (target) lastTarget = target;
+    },
     render: () => {
       renders++;
       otherAutoDuringRender = otherLight.shadow.autoUpdate;
     },
   };
-  assert.equal(far.renderShadow(fakeRenderer, [otherLight]), true);
+  assert.equal(far.renderShadow(fakeRenderer, [otherLight], sceneRT), true);
   assert.equal(renders, 1);
+  assert.equal(lastTarget, sceneRT);
   assert.equal(otherAutoDuringRender, false);
   assert.equal(otherLight.shadow.autoUpdate, true);
-  assert.equal(far.renderShadow(fakeRenderer, [otherLight]), false);
+  assert.equal(far.renderShadow(fakeRenderer, [otherLight], sceneRT), false);
   assert.equal(far.update(0.016), false);
   far.dispose();
 });

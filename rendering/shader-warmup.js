@@ -165,11 +165,17 @@ export function createShaderWarmup({
     return begin(visit => objects.forEach(visit), root, view, lit);
   }
 
+  const yieldLiveFrame = () =>
+    typeof requestAnimationFrame === 'function' ? new Promise(resolve => requestAnimationFrame(() => resolve())) : Promise.resolve();
+
   async function compiledInTurn(root, view = camera, lit = scene, into = null, signal) {
     signal?.throwIfAborted();
     for (const object of representatives(root)) {
       signal?.throwIfAborted();
       await withTarget(into, () => begin(visit => visit(object), root, view, lit, true, signal));
+      // During live play, give a frame back between representatives so back-to-back shader compiles
+      // never chain inside one polling macrotask.
+      if (deferUse()) await yieldLiveFrame();
     }
   }
 
