@@ -83,9 +83,17 @@ export function createLazySets({ build, unfetched: tellUnfetched = () => {} }) {
     return rising.get(id) ?? Promise.resolve(true);
   }
   const stands = id => !sets.has(id) && !rising.has(id) && !unfetched.has(id);
-  function raiseWithin(x, z) {
-    const due = [...sets].filter(([, set]) => Math.hypot(set.x - x, set.z - z) < set.range).map(([id]) => id);
-    return Promise.all(due.map(id => raise(id)));
+  async function raiseWithin(x, z) {
+    const due = [...sets]
+      .map(([id, set]) => ({ id, d: Math.hypot(set.x - x, set.z - z), range: set.range }))
+      .filter(({ d, range }) => d < range)
+      .sort((a, b) => a.d - b.d)
+      .map(({ id }) => id);
+    // Prefetch every due module in parallel, then build one set at a time (nearest first) so frame budgets never stack.
+    for (const id of due) fetch(id);
+    const results = [];
+    for (const id of due) results.push(await raise(id));
+    return results;
   }
   function raiseNearest(x, z) {
     if (rising.size) return;

@@ -64,7 +64,12 @@ export function createFirstUse({ renderer, waitMs = 250, now = () => performance
   }
   function useAtFrameStart() {
     frameBegan = now();
-    if (waiting.length) useOne(waiting.shift());
+    if (!waiting.length) return;
+    // Skip programs still compiling/linking in parallel so gl.getProgramParameter(LINK_STATUS) never blocks a frame.
+    const index = waiting.findIndex(({ program }) => typeof program.isReady !== 'function' || program.isReady());
+    if (index < 0) return;
+    useOne(waiting.splice(index, 1)[0]);
   }
-  return { putToUse, useAtFrameStart, useProgram };
+  const hasWaiting = () => waiting.length > 0;
+  return { hasWaiting, putToUse, useAtFrameStart, useProgram };
 }

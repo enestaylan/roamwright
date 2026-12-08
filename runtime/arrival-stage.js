@@ -1,0 +1,47 @@
+import { nextFrame } from './frame-yield.js';
+
+/**
+ * Stages a veiled (dark-curtain) arrival across frames so no single frame holds the main thread and the
+ * first revealed frame is complete with no pop-in:
+ * 1. Runs each preparation step sequentially (e.g. near-detail builds, frame-paced terrain refinement),
+ *    yielding a frame between steps so work never stacks onto one refresh.
+ * 2. Places the viewer and updates destination switches via `place()`.
+ * 3. Yields `settleFrames` rendered frames while the veil remains opaque (and up to `maxSettleFrames`
+ *    while `isBusy()` reports pending first-use shader initializations or uploads) before returning
+ *    so the caller can lift the veil.
+ *
+ * Worker-safe (no `three` or DOM imports; pass `yieldFrame` in tests).
+ *
+ * @param {object} options
+ * @param {Array<() => (void | Promise<void>)>} [options.prepare=[]] Sequential preparation steps run while hidden.
+ * @param {() => (void | Promise<void>)} [options.place] Moves the camera/viewer and refreshes destination switches.
+ * @param {number} [options.settleFrames=2] Minimum frames rendered behind the opaque veil after `place()`.
+ * @param {number} [options.maxSettleFrames=8] Maximum frames waited behind the opaque veil if `isBusy()` remains true.
+ * @param {() => boolean} [options.isBusy] Returns true while deferred first-use programs or uploads are still settling.
+ * @param {() => Promise<void>} [options.yieldFrame=nextFrame] Waits for the next animation frame.
+ * @returns {Promise<{ settledFrames: number }>} Number of settle frames yielded after `place()`.
+ */
+export async function stageArrival({
+  prepare = [],
+  place = null,
+  settleFrames = 2,
+  maxSettleFrames = 8,
+  isBusy = () => false,
+  yieldFrame = nextFrame,
+} = {}) {
+  for (let i = 0; i < prepare.length; i++) {
+    const step = prepare[i];
+    if (!step) continue;
+    await step();
+    await yieldFrame();
+  }
+  if (place) await place();
+  const minFrames = Math.max(0, settleFrames | 0);
+  const limit = Math.max(minFrames, maxSettleFrames | 0);
+  let settledFrames = 0;
+  while (settledFrames < minFrames || (settledFrames < limit && isBusy())) {
+    await yieldFrame();
+    settledFrames++;
+  }
+  return { settledFrames };
+}

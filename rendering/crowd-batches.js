@@ -186,6 +186,7 @@ export function createLookPicker({
  * @param {((group: object, member: object, index: number, pick: Function) => [number, number])|null} [config.pickSkinHair=null] Optional custom `[skinHex, hairHex]` picker overriding `palettesByKind`/`skins`/`hair`.
  * @param {(kind: string) => boolean} [config.hasFirewood=carriesFirewood] Predicate for whether a look carries firewood.
  * @param {(kind: string) => number} [config.carryBendOf] Forearm bend (radians) for left-hand carried items (`0` if none).
+ * @param {{ task: (step: Function) => Function } | null} [config.budget=null] Optional shared frame budget (`createFrameBudget`) pacing look installations.
  */
 export function createCrowdBatches({
   scene,
@@ -208,6 +209,7 @@ export function createCrowdBatches({
   pickSkinHair = null,
   hasFirewood = carriesFirewood,
   carryBendOf = kind => (kind === 'basket' ? -0.68 : kind === 'sack' ? -0.16 : 0),
+  budget = null,
 }) {
   const resolveLook = pickLook ?? createLookPicker({ uniforms, bearers, soldierBearer, byRole });
   let poseTexture = null,
@@ -361,11 +363,13 @@ export function createCrowdBatches({
     wanted.delete(v);
   }
 
+  const pacedInstall = budget ? budget.task(v => installLook(v)) : v => (installLook(v), true);
+
   function raiseWantedLook() {
     if (held) return;
     for (const v of wanted) {
       if (pending(orders[v.i])) continue;
-      installLook(v);
+      pacedInstall(v);
       return;
     }
   }

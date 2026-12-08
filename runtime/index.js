@@ -22,6 +22,7 @@ export { createSoundscape } from './soundscape.js';
 export { createStrideFoley } from './foley-strides.js';
 export { createScriptFoley } from './foley-script.js';
 export { createPool } from './pool.js';
+export { stageArrival } from './arrival-stage.js';
 export { createBreather, createLazySets, createSetFrame, createSpotFrame } from './lazy-sets.js';
 export { describeDevice, readDevice } from './device.js';
 export { choosePostPipeline, createDeviceQuality, groundRenderOrder, resolveDevicePresets } from './device-quality.js';

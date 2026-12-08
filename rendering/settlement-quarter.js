@@ -81,6 +81,8 @@ const bytesOf = parts => Object.values(parts).reduce((sum, array) => sum + array
  * @param {() => boolean} [o.loading] - Whether the world is behind its loading screen (the blocks' programs are warmed then).
  * @param {object} [o.lookahead] - Where a moving viewer will be (`createGroundLookahead`'s options).
  * @param {number} [o.dissolveMs] - Milliseconds a batch of blocks dissolves in or out over.
+ * @param {number} [o.maxLandingsPerFrame=1] - Maximum worker-built blocks allowed to send or install per live frame across all quarters.
+ * @param {number} [o.maxTendsPerFrame=1] - Maximum kit batches per quarter tended ahead of growth per live frame.
  * @param {() => number} [o.now] - The clock, in milliseconds.
  * @returns {{ Quarter: Function, updateQuarters: () => void, quarters: object[] }} `Quarter(town, parent, { cell, near, lean, materialOf, quadFaces })`:
  * a town's (`createTowns`) houses in cells `cell` metres to a side (40), under `parent`, with a near reach of its own (`near`
@@ -109,6 +111,8 @@ export function createQuarterStream({
   loading = () => false,
   lookahead = { seconds: 3, maxDistance: 240, smoothing: 2, jumpDistance: 45, maxGap: 0.5 },
   dissolveMs = DISSOLVE_MS,
+  maxLandingsPerFrame = 1,
+  maxTendsPerFrame = 1,
   now = () => performance.now(),
 }) {
   const { KIT_KEYS, genHouse, kitNew, kitCounts, addLitWindows, litWindowCount, takeLitWindows } = houseKit;
@@ -151,6 +155,7 @@ export function createQuarterStream({
       this.job = null; // the blocks being built, nearest first, while there are any: [{ c, ... }] (begin)
       this.tris = 0;
       this.outright = false; // blocks let go now are let go at once, without dissolving out (the viewer has just arrived)
+      this.tendCursor = 0;
       quarters.push(this);
     }
     addBatch(material, kind) {
@@ -282,10 +287,22 @@ export function createQuarterStream({
     }
     // Worker requests can overlap. Only the synchronous dispatch, fallback build and ordered installation spend page time. Keep
     // the previous representation until the block is ready.
-    update(cx, cz, lx, lz, atOnce) {
+    update(cx, cz, lx, lz, atOnce, landingBudget = null) {
       // The batches grow ahead of the blocks streaming into them, a little each frame (PieceBatch.tend): grown only when full, a
       // batch of a great city copied all it held in one frame, and a flight over it stood still up to 78 ms twenty times.
-      for (const k of KIT_KEYS) this.batches[k].tend();
+      // Rotate through kit kinds and cap tended batches per live frame so multiple batches never copy tens of megabytes at once.
+      if (atOnce) {
+        for (const k of KIT_KEYS) this.batches[k].tend();
+      } else if (!frameFull() && maxTendsPerFrame > 0) {
+        let tended = 0;
+        for (let i = 0; i < KIT_KEYS.length && tended < maxTendsPerFrame && !frameFull(); i++) {
+          const batch = this.batches[KIT_KEYS[this.tendCursor]];
+          this.tendCursor = (this.tendCursor + 1) % KIT_KEYS.length;
+          const active = !!batch.ahead || batch.nearlyFull?.();
+          batch.tend(shareLeft());
+          if (active) tended++;
+        }
+      }
       this.outright = atOnce;
       for (let next = this.nearest(cx, cz, lx, lz); next; next = this.nearest(cx, cz, lx, lz)) {
         if (!startBlock.call(this, next, !atOnce)) break;
@@ -298,12 +315,17 @@ export function createQuarterStream({
         if (b.i < b.mine.length) break;
         waiting ||= b.waiting;
         if (waiting) continue;
-        if (!atOnce && frameFull()) break;
-        if (!b.sending && !sendBlock.call(this, b)) break;
+        if (!atOnce && (frameFull() || (landingBudget && landingBudget.left <= 0))) break;
+        const startingSend = !b.sending;
+        if (startingSend && !sendBlock.call(this, b)) break;
         // the block's pieces reach the card within the frame's share of bytes, over as many frames as they need; only once all
         // of them are there does it take its far version's place (finish), so nothing of it stands half drawn
         countHanded(this.sendMore(b, atOnce ? Infinity : shareLeft()));
-        if (b.sending.pieces.some(piece => piece.ticket.id < 0) || !installBlock.call(this, b)) break;
+        if (b.sending.pieces.some(piece => piece.ticket.id < 0) || !installBlock.call(this, b)) {
+          if (startingSend && landingBudget) landingBudget.left--;
+          break;
+        }
+        if (landingBudget) landingBudget.left--;
         finished++;
       }
       if (finished === this.job.length) this.job = null;
@@ -465,6 +487,7 @@ export function createQuarterStream({
   const packBatch = budget.task(batch => batch.pack());
 
   const aheadOf = createGroundLookahead(lookahead);
+  const landingBudget = { left: 0 };
   let firstQuarter = 0;
   function updateQuarters() {
     const { x, y, z } = camera.position,
@@ -472,11 +495,12 @@ export function createQuarterStream({
       ahead = aheadOf(x, z, at / 1000),
       above = reach.far ? Math.max(0, y - ground(x, z)) : 0,
       atOnce = !anyFrameDrawn();
+    landingBudget.left = atOnce ? Infinity : maxLandingsPerFrame;
     fades.stepLeave(at);
     for (let i = 0; i < quarters.length; i++) {
       const q = quarters[(firstQuarter + i) % quarters.length];
       q.fit(above);
-      q.update(x, z, ahead.x, ahead.z, atOnce);
+      q.update(x, z, ahead.x, ahead.z, atOnce, landingBudget);
       q.pack(Math.abs(ahead.x - x) + Math.abs(ahead.z - z) > 1);
     }
     if (quarters.length) firstQuarter = (firstQuarter + 1) % quarters.length;
