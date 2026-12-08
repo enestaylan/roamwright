@@ -192,7 +192,8 @@ function omitSunFilter() {
  * Runs moving flights across configured routes, optionally comparing against a baseline URL (`--guard`) or
  * profiling pass workloads (`--profile`, `--without=...`). `--trace` also saves the native Chrome trace and page log.
  * `--passes=<n>` flies each route n times on each build against a baseline, each pass on a fresh page and the builds' order
- * reversed every pass (lane, main, main, lane), and the guard judges a leg on every pass (compareFlights).
+ * reversed every pass (main, lane, lane, main over the first city, lane, main, main, lane over the second, and so on), and the
+ * guard judges a leg on every pass (compareFlights).
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} options
@@ -422,7 +423,10 @@ async function runCityFlights(
         assert.deepEqual(results[0].centre, results[1].centre, city + ': different flight routes');
         continue;
       }
-      const builds = baseline ? (city === routes[0] ? [baseline, driver.BASE] : [driver.BASE, baseline]) : [driver.BASE];
+      // A city's first flight is its coldest (its programs and files new to the browser), so with several passes the build that
+      // flies it alternates by city; one pass keeps the reference first over the first city only, as it always was.
+      const referenceFirst = passCount > 1 ? routes.indexOf(city) % 2 === 0 : city === routes[0];
+      const builds = baseline ? (referenceFirst ? [baseline, driver.BASE] : [driver.BASE, baseline]) : [driver.BASE];
       for (let pass = 1; pass <= passCount; pass++) {
         // each pass reverses the last one's order, so neither build always flies first or last on a machine whose load drifts
         for (const base of pass % 2 ? builds : [...builds].reverse()) {

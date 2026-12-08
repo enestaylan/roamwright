@@ -15,8 +15,8 @@
 # regression rule as `m1`. Its slot and port are GUARD_REMOTE_SLOT and GUARD_REMOTE_PORT (the reference build takes
 # <slot>main and the port plus 100); GUARD_REMOTE_FLIGHT_ARGS are added to the flight's arguments (the GPU it expects there).
 # The remote Mac runs other work beside the flights, so one pass a build varies by tens of missed refreshes: each route is
-# flown GUARD_REMOTE_PASSES times a build (2 by default; lane, main, main, lane), and a leg fails only when every lane pass is
-# worse than every main pass.
+# flown GUARD_REMOTE_PASSES times a build (2 by default; main, lane, lane, main, the next route the reverse), and a leg fails
+# only when every lane pass is worse than every main pass.
 ENGINE_TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"
 . "$ENGINE_TOOLS_DIR/remote-host.sh"
 NAME="${GUARD_NAME:-guard}"
