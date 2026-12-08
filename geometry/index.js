@@ -193,6 +193,7 @@ export {
 export { townLots } from './town-lots.js';
 export { compoundLots, createTownCompounds } from './town-compound.js';
 export { paintTown } from './town-ground.js';
+export { sandDriftShape, sandStreets, streetDrifts } from './street-sand.js';
 export { createTownHouses } from './town-houses.js';
 export { PITCHED_DEFAULTS } from './town-pitched.js';
 export { BURNED_DEFAULTS, burnHouse, kitScorched } from './town-burned.js';

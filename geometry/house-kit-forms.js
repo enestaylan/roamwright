@@ -146,13 +146,14 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
         ),
       );
   }
-  // A square tower: a plain body, a corbelled parapet, a pyramid roof and its finial.
+  // A square tower: a plain body, a corbelled parapet, a pyramid roof and its finial. A spec's `skip` leaves out that share of
+  // its windows on every face (a tower of few openings rather than rows of them).
   function kitTower(kit, house, s) {
     const { w, d, h } = s;
     const tw = w * 0.8,
       td = d * 0.8,
       th = h + 3;
-    kitBody(kit, house, tw, td, th, { plain: true, sideSkip: 0.15, n: s.n, party: s.party, found: s.found });
+    kitBody(kit, house, tw, td, th, { plain: true, sideSkip: 0.15, skip: s.skip, n: s.n, party: s.party, found: s.found });
     kit.stone.box(0, th - 0.8, 0, tw + 0.44, 0.8, td + 0.44, house.trim);
     const nk = Math.max(3, Math.round(tw / 0.9));
     for (let k = 0; k <= nk; k++)

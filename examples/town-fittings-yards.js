@@ -6,7 +6,7 @@ import { createCraftYards, GeometryBuilder, mulberry32 } from 'roamwright';
 import { TRS } from 'roamwright/geometry/primitives.js';
 
 /** Where the yards lie: the middle of their beach, and how far along it they run. */
-export const YARDS = { x: 272, z: -14, reach: 52 };
+export const YARDS = { x: 250, z: -14, reach: 52 };
 
 /**
  * Builds the yards into the scene group, each part at its place on the ground.
