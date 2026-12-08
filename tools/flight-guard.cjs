@@ -197,12 +197,33 @@ function omitSunFilter() {
 }
 
 /**
+ * The routes a run flies: every configured route, or with `--routes=a,b` only those of them (in the configured order), so a
+ * guard over a change that can reach one city does not fly every city. A named route this run lacks (a city the reference build
+ * does not have yet) is named and skipped; naming none of the routes fails the run.
+ *
+ * @param {string[]} routes Ordered route slugs.
+ * @param {string[]} argv
+ * @param {Function} [log]
+ * @returns {string[]}
+ */
+function routesToFly(routes, argv = [], log = console.log) {
+  const only = argv.find(arg => arg.startsWith('--routes='))?.slice('--routes='.length);
+  if (!only) return routes;
+  const named = only.split(',').filter(Boolean);
+  const unknown = named.filter(route => !routes.includes(route));
+  const flown = routes.filter(route => named.includes(route));
+  if (!flown.length) throw new Error(`--routes names ${named.join(', ')}, none among the routes (${routes.join(', ')})`);
+  if (unknown.length) log(`flights: ${unknown.join(', ')} not flown (not among this run's routes: ${routes.join(', ')})`);
+  return flown;
+}
+
+/**
  * Runs moving flights across configured routes, optionally comparing against a baseline URL (`--guard`) or
  * profiling pass workloads (`--profile`, `--without=...`). `--trace` also saves the native Chrome trace and page log.
  * `--passes=<n>` flies each route n times on each build against a baseline, each pass on a fresh page and the builds' order
  * reversed every pass (main, lane, lane, main over the first city, lane, main, main, lane over the second, and so on), and the
  * guard judges a leg on every pass (compareFlights). `--missed-slack=<n>` and `--p99-slack-ms=<ms>` give compareFlights its
- * fixed allowances for a noisy machine.
+ * fixed allowances for a noisy machine. `--routes=a,b` flies only those routes (routesToFly).
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} options
@@ -240,6 +261,7 @@ async function runCityFlights(
     hour = 8 / 24,
   },
 ) {
+  routes = routesToFly(routes, argv);
   const fullChrome = argv.includes('--chrome');
   const guard = argv.includes('--guard');
   const viewport = argv.includes('--3456x2234') ? { width: 1728, height: 1117 } : { width: 1920, height: 1080 };
@@ -486,6 +508,7 @@ module.exports = {
   collapseDoubledPresentations,
   compareFlights,
   flightTrace,
+  routesToFly,
   runCityFlights,
   traceFault,
 };

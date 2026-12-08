@@ -20,6 +20,8 @@
 # refreshes and a few milliseconds of p99, so a leg's missed refreshes regress only when the lane's best pass misses more than
 # GUARD_REMOTE_MISSED_SLACK (10) above main's worst, and its p99 only when the lane's best exceeds main's worst by more than
 # GUARD_REMOTE_P99_SLACK_MS (4 ms), in place of the quiet Mac's ×1.1 + 1 and ×1.1 + 0.4 ms. `m1` keeps those.
+# GUARD_ROUTES (a comma-separated list of the world's route names) flies only those routes in `m1` and `remote`, so a change
+# that can reach one city is not measured over every city; unset, every route flies. The world maps a change to its routes.
 ENGINE_TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"
 . "$ENGINE_TOOLS_DIR/remote-host.sh"
 NAME="${GUARD_NAME:-guard}"
@@ -74,7 +76,7 @@ case "${1:-}" in
       "${PREFIX}_REPO=$ROOT" \
       "${PREFIX}_BASE=" \
       "${PREFIX}_EXTRA=" \
-      "$RUNNER" "$FLIGHT_SCRIPT" --chrome --guard "$2"
+      "$RUNNER" "$FLIGHT_SCRIPT" --chrome --guard ${GUARD_ROUTES:+"--routes=$GUARD_ROUTES"} "$2"
     ;;
   remote)
     [ "$#" -eq 2 ] && [ -f "$2/index.html" ] || {
@@ -98,7 +100,7 @@ case "${1:-}" in
       "${PREFIX}_BASE2=" \
       "${PREFIX}_EXTRA=" \
       "$RUNNER" "$FLIGHT_SCRIPT" --chrome --guard "--passes=${GUARD_REMOTE_PASSES:-2}" \
-      "--missed-slack=${GUARD_REMOTE_MISSED_SLACK:-10}" "--p99-slack-ms=${GUARD_REMOTE_P99_SLACK_MS:-4}" ${GUARD_REMOTE_FLIGHT_ARGS:-}
+      "--missed-slack=${GUARD_REMOTE_MISSED_SLACK:-10}" "--p99-slack-ms=${GUARD_REMOTE_P99_SLACK_MS:-4}" ${GUARD_REMOTE_FLIGHT_ARGS:-} ${GUARD_ROUTES:+"--routes=$GUARD_ROUTES"}
     ;;
   '' | keep) ;;
   *)

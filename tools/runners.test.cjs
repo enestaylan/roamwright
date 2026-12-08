@@ -49,6 +49,62 @@ test('TAKE_TURN takes a free turn with its pid and fails when none comes free', 
   assert.match(none.stdout, /no turn came free/);
 });
 
+test('a measurement holds the Mac: looks go elsewhere or wait uncounted, the hold takes each turn as it frees, and frees only its own', t => {
+  // The gate's flights once failed after ten minutes because new looks kept taking each freed turn before a measurement could
+  // have all three at once; holding the Mac first lets the running looks end and no new one start.
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-hold-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const w = path.join(home, 'w');
+  fs.mkdirSync(w);
+  const sh = (script, extra = {}) =>
+    spawnSync('sh', ['-c', `RUNNER_WORK_DIR=w ${extra.vars || ''} . "$1/turns.sh"; ${script}`, '--', TOOLS_DIR], {
+      encoding: 'utf8',
+      env: { ...process.env, HOME: home },
+      timeout: extra.timeout || 20000,
+    });
+  // A running look holds turn 2 (its pid is this test's, alive).
+  fs.mkdirSync(path.join(w, 'turn-2'));
+  fs.writeFileSync(path.join(w, 'turn-2.pid'), String(process.pid));
+  assert.equal(sh('sh -c "$COUNT"').stdout.trim(), '1');
+  // While a measurement holds the Mac, COUNT says all three are taken so a look that may run on either Mac goes to the other.
+  fs.mkdirSync(path.join(w, 'turn-held'));
+  fs.writeFileSync(path.join(w, 'turn-held.pid'), String(process.pid));
+  assert.equal(sh('sh -c "$COUNT"').stdout.trim(), '3');
+  // A look that must run here waits through the hold without spending its tries (none here): it does not fail early.
+  const waiting = sh('sh -c "$TAKE_TURN; echo turn=\\$TURN"', { vars: 'RUNNER_TURN_TRIES=0', timeout: 3000 });
+  assert.equal(waiting.status, null, 'TAKE_TURN kept waiting while the Mac was held');
+  fs.rmSync(path.join(w, 'turn-held'), { recursive: true });
+  fs.rmSync(path.join(w, 'turn-held.pid'));
+  // A measurement whose wait runs out frees the hold and the turns it took, never the running look's turn 2.
+  const out = sh('trap "$RELEASE_HOLD" EXIT; eval "$HOLD_TURNS"; echo measured', { vars: 'RUNNER_HOLD_WAIT=2' });
+  assert.equal(out.status, 1);
+  assert.match(out.stdout, /did not fall quiet for a measurement .*running looks: +2/);
+  assert.ok(!fs.existsSync(path.join(w, 'turn-held')) && !fs.existsSync(path.join(w, 'turn-1')) && !fs.existsSync(path.join(w, 'turn-3')));
+  assert.ok(fs.existsSync(path.join(w, 'turn-2')), 'the running look keeps its turn');
+  // Once the look ends, the measurement holds the Mac and all three turns with its pid, and lets go of them at its end.
+  fs.rmSync(path.join(w, 'turn-2'), { recursive: true });
+  fs.rmSync(path.join(w, 'turn-2.pid'));
+  const held = sh('trap "$RELEASE_HOLD" EXIT; eval "$HOLD_TURNS"; ls ~/w | tr "\\n" " "', { vars: 'RUNNER_HOLD_WAIT=2' });
+  assert.equal(held.status, 0, held.stdout + held.stderr);
+  assert.match(held.stdout, /turn-1 turn-1\.pid turn-2 turn-2\.pid turn-3 turn-3\.pid turn-held turn-held\.pid/);
+  assert.deepEqual(fs.readdirSync(w), []);
+  // A hold whose measurement died is swept, so it never blocks the Mac.
+  fs.mkdirSync(path.join(w, 'turn-held'));
+  fs.writeFileSync(path.join(w, 'turn-held.pid'), '999999');
+  sh('sh -c "$SWEEP"');
+  assert.ok(!fs.existsSync(path.join(w, 'turn-held')));
+});
+
+test('remote-runner.sh holds the Mac for a measurement with HOLD_TURNS and frees it with RELEASE_HOLD', () => {
+  const text = fs.readFileSync(path.join(TOOLS_DIR, 'remote-runner.sh'), 'utf8');
+  const measure = text.slice(text.indexOf('if [ $KIND = measure ] && [ -z \\"${RUNNER_HELD'), text.indexOf('$TAKE_TURN'));
+  assert.ok(
+    measure.indexOf('$RELEASE_HOLD') > 0 && measure.indexOf('$RELEASE_HOLD') < measure.indexOf('$HOLD_TURNS'),
+    'trap set before the wait',
+  );
+  assert.doesNotMatch(measure, /in ten minutes/);
+});
+
 test('servers.sh tracks active runs, respects keep markers, and purges idle slots', t => {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-servers-'));
   t.after(() => fs.rmSync(work, { recursive: true, force: true }));
@@ -225,6 +281,11 @@ test('speed-guard.sh dispatches m1 and shared modes cleanly and validates argume
   const m1 = spawnSync('sh', [guard, 'm1', 'http://localhost:8765/'], { encoding: 'utf8', env });
   assert.equal(m1.status, 0);
   assert.equal(m1.stdout.trim(), `1 measure ${root} city-flight.cjs --chrome --guard http://localhost:8765/`);
+  const routes = spawnSync('sh', [guard, 'm1', 'http://localhost:8765/'], {
+    encoding: 'utf8',
+    env: { ...env, GUARD_ROUTES: 'hissar,aren' },
+  });
+  assert.equal(routes.stdout.trim(), `1 measure ${root} city-flight.cjs --chrome --guard --routes=hissar,aren http://localhost:8765/`);
   assert.equal(spawnSync('sh', [guard, 'm1', 'https://example.com/'], { env }).status, 2);
   assert.equal(spawnSync('sh', [guard, 'bogus'], { env }).status, 2);
 });
