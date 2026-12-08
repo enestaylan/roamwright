@@ -160,6 +160,8 @@ export function createHouseKit({
       doorCol: s.doorCol,
       timber: s.timber,
       bay: s.loadingBay,
+      skip: s.skip, // the share of its windows left out, on every face and on its sides (a hall's few openings)
+      sideSkip: s.sideSkip,
     };
     (s.ruin < 1 ? forms.ruin : formOf(s.form))(kit, house, s, bodyOpts);
     if (s.extra) (extras[s.extra] ?? s.extra)(kit, house, s);
