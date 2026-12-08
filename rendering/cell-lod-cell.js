@@ -34,6 +34,7 @@ export const MODE_NONE = 0,
  * @property {number} [until] - Metres past which the cell is not drawn, however far the distance reaches.
  * @property {number} [near] - Metres within which every copy keeps its detailed model.
  * @property {number} [full] - How many copies the cell holds in full, where the density thins it; else every copy is kept.
+ * @property {number} [pad] - Optional frustum-culling sphere padding radius in metres for this cell's instances (defaults to `frustumPad`).
  * @property {number} [impostor] - Index of the cell's kind in the impostor atlas, where it has impostors.
  * @property {CellRecord} [lod] - The cell's record, made the first time the cell is fitted or batched.
  * @property {number} [far] - The cell's number among the cells of its batching.
@@ -78,6 +79,8 @@ export const MODE_NONE = 0,
  * @property {number} nearCount - Copies drawn near.
  * @property {number} farCount - Copies drawn far.
  * @property {number} impCount - Copies drawn as impostors.
+ * @property {boolean} castsShadow - Whether this cell's mesh casts shadows.
+ * @property {number} pad - Per-cell frustum padding radius in metres, or -1 to use the LOD default.
  */
 
 /**
@@ -120,6 +123,8 @@ export function lodOf(cell) {
     nearCount: 0,
     farCount: 0,
     impCount: 0,
+    castsShadow: Boolean(cell.mesh?.castShadow),
+    pad: typeof cell.pad === 'number' ? cell.pad : -1,
   };
   return cell.lod;
 }

@@ -31,21 +31,25 @@ export function detailLevel(d2, previous, lens, near, medium, light, nearLensCap
 /**
  * Shows each near-detail group entry within its `range` of `eye` (and not nearer than optional `from`), lazily invoking
  * `entry.raise()` the first time an unbuilt entry enters range, and toggling optional `entry.far` inversely.
- * Uses 3D distance when `entry.y` is defined and 2D horizontal distance otherwise. Zero per-frame allocations.
+ * Uses 3D distance when `entry.y` is defined and 2D horizontal distance otherwise. When an optional `frustum` is supplied and an
+ * entry carries a world-space `box` (`THREE.Box3`), off-frustum entries hide both `group` and `far` without allocating.
  *
- * @param {Array<{ x: number, z: number, range: number, y?: number, from?: number, group?: { visible: boolean } | null, far?: { visible: boolean } | null, raise?: (() => { visible: boolean }) | null }>} groups
+ * @param {Array<{ x: number, z: number, range: number, y?: number, from?: number, box?: { isBox3?: boolean }, group?: { visible: boolean } | null, far?: { visible: boolean } | null, raise?: (() => { visible: boolean }) | null }>} groups
  * @param {{ x: number, y: number, z: number }} eye Camera or viewer position in metres.
+ * @param {{ intersectsBox: (box: object) => boolean } | null} [frustum=null] Optional culling frustum tested against `entry.box`.
  */
-export function updateNearGroups(groups, eye) {
+export function updateNearGroups(groups, eye, frustum = null) {
   const ex = eye.x,
     ey = eye.y,
     ez = eye.z;
   for (let i = 0; i < groups.length; i++) {
     const entry = groups[i],
       d = Math.hypot(ex - entry.x, ez - entry.z, entry.y === undefined ? 0 : ey - entry.y),
-      shown = d < entry.range && !(d < entry.from);
+      inRange = d < entry.range && !(d < entry.from),
+      inView = !frustum || !entry.box || frustum.intersectsBox(entry.box),
+      shown = inRange && inView;
     if (shown && entry.raise) [entry.group, entry.raise] = [entry.raise(), null];
     if (entry.group) entry.group.visible = shown;
-    if (entry.far) entry.far.visible = !shown;
+    if (entry.far) entry.far.visible = !inRange && inView;
   }
 }

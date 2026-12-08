@@ -274,3 +274,127 @@ test('a far material is cloned once for each kind and always hides by the table;
     assert.equal(materials.distance().customProgramCacheKey() === 'far-batch-distance', hides);
   }
 });
+
+// Helper: perspective camera at (x, y, z) looking toward (tx, ty, tz) with updated world/projection matrices.
+function makeCamera(x, y, z, tx, ty, tz, { fov = 50, aspect = 16 / 9, near = 0.5, far = 4000, zoom = 1 } = {}) {
+  const camera = new THREE.PerspectiveCamera(fov, aspect, near, far);
+  camera.zoom = zoom;
+  camera.position.set(x, y, z);
+  camera.lookAt(tx, ty, tz);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+  return camera;
+}
+
+test('frustum culling rejects cells behind the camera across near, far and impostor tiers while keeping visible ones', () => {
+  const ahead = makeCell(80, 10, { cz: 0, r: 8, impostor: 0, casts: false, pad: 4 }),
+    behindNear = makeCell(-80, 10, { cz: 0, r: 8, impostor: 0, casts: false, pad: 4 }),
+    behindFar = makeCell(-240, 10, { cz: 0, r: 8, impostor: 0, casts: false, pad: 4 }),
+    behindImp = makeCell(-600, 10, { cz: 0, r: 8, impostor: 0, casts: false, pad: 4 }),
+    cells = [ahead, behindNear, behindFar, behindImp],
+    lod = createCellLod({ square: 500, compact: true, instanceJitter: 0.2, impostorAtlas: atlasOf() }),
+    camera = makeCamera(0, 2, 0, 100, 2, 0); // looking along +X
+  lod.batch(cells, new THREE.Group());
+  lod.update(cells, 0, 0, 1000, 150, 1, 2, 1, { camera, farDistance: 350, impostorDistance: 1500, frustumMargin: 0 });
+  assert.equal(ahead.mesh.visible, true, 'cell ahead of the camera is drawn');
+  assert.equal(ahead.mesh.count, 10);
+  assert.equal(behindNear.mesh.visible, false, 'near cell behind the camera is culled');
+  assert.equal(lod.batches[0].visible, false, 'far cell behind the camera is omitted from the compact far batch');
+  assert.equal(lod.impostorBatches[0].count, 0, 'impostor cell behind the camera is omitted from the impostor batch');
+});
+
+test('a cell straddling the frustum packs only in-frustum instances and keeps behind-camera shadow casters inside shadowRange', () => {
+  // 20 copies spanning x = -95 to +95 around the camera at origin looking along +X
+  const count = 20,
+    near = new THREE.InstancedMesh(BOX, PALE, count),
+    far = new THREE.InstancedMesh(BOX, PALE, count),
+    matrix = new THREE.Matrix4();
+  for (let k = 0; k < count; k++) near.setMatrixAt(k, matrix.makeTranslation(-95 + k * 10, 0, 0));
+  far.instanceMatrix = near.instanceMatrix;
+  near.castShadow = far.castShadow = true;
+  const caster = { mesh: near, lo: far, cx: 0, cy: 0, cz: 0, r: 100, pad: 2 };
+
+  const nonNear = new THREE.InstancedMesh(BOX, PALE, count),
+    nonFar = new THREE.InstancedMesh(BOX, PALE, count);
+  for (let k = 0; k < count; k++) nonNear.setMatrixAt(k, matrix.makeTranslation(-95 + k * 10, 0, 0));
+  nonFar.instanceMatrix = nonNear.instanceMatrix;
+  nonNear.castShadow = nonFar.castShadow = false;
+  const nonCaster = { mesh: nonNear, lo: nonFar, cx: 0, cy: 0, cz: 0, r: 100, pad: 2 };
+
+  const cells = [caster, nonCaster],
+    lod = createCellLod({ square: 500, compact: true, instanceJitter: 0.2 }),
+    camera = makeCamera(0, 2, 0, 100, 2, 0, { fov: 40 });
+  lod.batch(cells, new THREE.Group());
+  lod.update(cells, 0, 0, 1000, 300, 1, 2, 1, { camera, shadowRange: 40, frustumMargin: 0 });
+
+  // Ahead of x=0: k=10..19 (x=+5..+95 -> 10 instances). Behind within shadowRange 40m: x=-35,-25,-15,-5 (4 instances).
+  assert.equal(nonCaster.mesh.count, 10, 'non-caster draws only the 10 instances ahead of the camera');
+  assert.equal(caster.mesh.count, 14, 'shadow caster also keeps the 4 behind-camera instances within 40 m shadowRange');
+});
+
+test('during holdHandover a slow camera pan refreshes frustum visibility without changing already-visible LOD tiers', () => {
+  const ahead = makeCell(120, 4, { cz: 0, r: 5, casts: false, pad: 4 }),
+    toRight = makeCell(0, 4, { cz: 120, r: 5, casts: false, pad: 4 }),
+    cells = [ahead, toRight],
+    lod = createCellLod({ square: 500, compact: true, instanceJitter: 0.2, frustumMargin: 6, frustumRefitAngle: 3 }),
+    camera = makeCamera(0, 2, 0, 100, 2, 0, { fov: 60 });
+  lod.batch(cells, new THREE.Group());
+  // First shot cut: ahead is in near tier (detail = 200), toRight (90 deg right) is outside frustum (hidden).
+  lod.update(cells, 0, 0, 1000, 200, 1, 2, 1, { camera, holdHandover: false });
+  assert.equal(ahead.lod.nearCount, 4);
+  assert.equal(toRight.lod.nearCount + toRight.lod.farCount, 0);
+
+  // Camera stays steady with holdHandover=true and tighter detail=40: nothing changes (no refresh).
+  lod.update(cells, 0, 0, 1000, 40, 1, 2, 1, { camera, holdHandover: true });
+  assert.equal(ahead.lod.nearCount, 4, 'steady held shot preserves near tier');
+
+  // Camera pans diagonally (45 deg) so BOTH ahead and toRight are inside the 60 deg (horiz ~92 deg) view while detail drops to 40:
+  // ahead was already visible -> keeps its near tier; toRight newly enters -> evaluated at current detail (far tier).
+  camera.lookAt(70, 2, 70);
+  camera.updateMatrixWorld();
+  lod.update(cells, 0, 0, 1000, 40, 1, 2, 1, { camera, holdHandover: true });
+  assert.equal(ahead.lod.nearCount, 4, 'already-visible cell keeps its near tier during held pan');
+  assert.equal(toRight.lod.farCount, 4, 'newly entering cell becomes visible during held pan');
+});
+
+test('nearLensCap caps telephoto magnification on near -> far without capping far -> impostor', () => {
+  const { x, hash } = loneTree(),
+    detail = 100,
+    edgeUncapped = detail * 2 * (1 + 0.2 * (2 * hash - 1)),
+    cell = makeCell(x, 1, { impostor: 0 }),
+    cells = [cell],
+    lod = createCellLod({ square: 500, compact: true, instanceJitter: 0.2, nearLensCap: 1.2, impostorAtlas: atlasOf() });
+  lod.batch(cells, new THREE.Group());
+  // Under lensScale=2, uncapped near would reach ~200 m, but capped at 1.2 reaches ~120 m -> at edgeUncapped - 10 it is far, not near.
+  const metres = edgeUncapped - 10;
+  lod.update(cells, x - metres, 0, 1000, detail, 1, 0, 1, { lensScale: 2, farDistance: 200, impostorDistance: 1000 });
+  assert.equal(cell.mesh.visible, false, 'near tier respects nearLensCap');
+  assert.equal(lod.batches[0].count, 1, 'far tier still covers the telephoto distance');
+});
+
+test('a single-tier instanced cell straddling the frustum stays visible out to its distance limit', () => {
+  const near = new THREE.InstancedMesh(BOX, PALE, 4),
+    matrix = new THREE.Matrix4();
+  for (let k = 0; k < 4; k++) near.setMatrixAt(k, matrix.makeTranslation(150 + k * 2, 0, k * 2));
+  near.castShadow = false;
+  const cell = { mesh: near, cx: 153, cy: 0, cz: 3, r: 10, until: 300, pad: 4 },
+    cells = [cell],
+    lod = createCellLod({ square: 500, compact: true, instanceJitter: 0.2 }),
+    camera = makeCamera(0, 2, 0, 100, 2, 65, { fov: 40 }); // angled (~33 deg) so cell at +X straddles frustum edge
+  lod.batch(cells, new THREE.Group());
+  lod.update(cells, 0, 0, 500, 40, 1, 2, 1, { camera, frustumMargin: 0 });
+  assert.ok(cell.mesh.visible && cell.mesh.count > 0, 'single-tier cell beyond detail=40 stays visible within until=300');
+});
+
+test('frustum culling defers per-instance metadata allocation for cells that stay out of range or behind the camera', () => {
+  const behind = makeCell(-500, 12, { cz: 0, r: 10, casts: false, pad: 4 }),
+    farAway = makeCell(2000, 12, { cz: 0, r: 10, casts: false, pad: 4, until: 400 }),
+    visible = makeCell(120, 12, { cz: 0, r: 10, casts: false, pad: 4 }),
+    cells = [behind, farAway, visible],
+    lod = createCellLod({ square: 500, compact: true, instanceJitter: 0.2 }),
+    camera = makeCamera(0, 2, 0, 100, 2, 0, { fov: 50 });
+  lod.update(cells, 0, 0, 1000, 200, 1, 2, 1, { camera, frustumMargin: 0 });
+  assert.equal(behind.lod.px, null, 'cell behind camera never allocates per-instance metadata');
+  assert.equal(farAway.lod.px, null, 'cell past outer range never allocates per-instance metadata');
+  assert.ok(visible.lod.px instanceof Float32Array, 'visible cell allocates per-instance metadata on entry');
+});

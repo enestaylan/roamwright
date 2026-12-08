@@ -18,7 +18,7 @@ const _tint = new THREE.Color(); // scratch: each scattered copy's instance colo
  * @param {import('three').Material} options.farMaterial - What draws a cell's walls from afar.
  * @param {import('three').Material} options.ditchMaterial - What draws the drains' strips.
  * @param {import('three').Object3D} options.parent - What the meshes join.
- * @param {object[]} options.cover - The list a level of detail reads; a cell `{ mesh, lo, cx, cz, r, near }` is added to it.
+ * @param {object[]} options.cover - The list a level of detail reads; a cell `{ mesh, lo, cx, cy, cz, r, near, box }` is added to it.
  * @param {number} [options.near=84] - Metres within which the stones are drawn and beyond which the far boxes are.
  */
 export function meshFarmCells({ cells, stone, stoneMaterial, farMaterial, ditchMaterial, parent, cover, near = 84 }) {
@@ -33,11 +33,11 @@ export function meshFarmCells({ cells, stone, stoneMaterial, farMaterial, ditchM
       mesh.computeBoundingSphere();
       parent.add(mesh);
       const { center, radius } = mesh.boundingSphere;
-      cover.push({ mesh, lo, cx: center.x, cz: center.z, r: radius, near });
       // The distance switch uses the original cell. Cull its stones against the tighter enclosure of a line of field walls.
       mesh.computeBoundingBox();
       mesh.boundingBox.getBoundingSphere(wallBounds);
       if (wallBounds.radius < radius) mesh.boundingSphere.copy(wallBounds);
+      cover.push({ mesh, lo, cx: center.x, cy: center.y, cz: center.z, r: radius, near, box: mesh.boundingBox });
     }
     if (ditches.p.length) ditches.mesh(ditchMaterial, parent, false).layers.set(1);
   }

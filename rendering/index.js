@@ -108,6 +108,7 @@ export { buildCanine } from './animal-canine-figure.js';
 export { createFlierShapes, createSwarm, FLY_WINGS } from './flier-swarm.js';
 export { CARPET_LEVELS, canineStrideSteps, createCanineStrideCast, createCarpetSwarm } from './flier-carpet.js';
 export { createCrawlerPack, createGiantSpiderPack, createWallCrawlers } from './crawler-pack.js';
+export { createPaddedFrustum } from './cell-lod-frustum.js';
 export { updateNearGroups } from './detail-range.js';
 export { createPenFlocks, packPenAnimals } from './pen-flocks.js';
 export { createRiddenFlierCompany } from './flier-company.js';

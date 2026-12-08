@@ -121,6 +121,8 @@ export function registerCrowd(
  * @param {() => number} [config.getShadowFar] Returns shadow frustum far depth (metres).
  * @param {() => { id: string, ground: (x: number, z: number) => number, colliders?: number }} config.getSpace Returns active space.
  * @param {() => number} [config.getCrowdQuality] Returns crowd density multiplier `(0, 1]`.
+ * @param {() => number} [config.getDetailScale] Optional multiplier scaling near/medium/light LOD handover distances (defaults to `1`).
+ * @param {() => boolean} [config.getDepthFirst] Optional predicate controlling whether crowd depth-first prepass meshes draw (defaults to `true`).
  * @param {object[]} config.crowds Registered crowd groups array.
  * @param {ReturnType<import('./crowd-batches.js').createCrowdBatches>} config.batches Batch manager.
  * @param {ReturnType<import('./crowd-visibility.js').createCrowdVisibility>} config.visibility Frustum/shadow visibility helper.
@@ -151,6 +153,8 @@ export function createCrowdUpdater({
   getShadowFar = () => 520,
   getSpace,
   getCrowdQuality = () => 1,
+  getDetailScale = () => 1,
+  getDepthFirst = () => true,
   crowds,
   batches,
   visibility,
@@ -169,7 +173,7 @@ export function createCrowdUpdater({
   onFootShade = null,
   onMemberSeen = null,
 }) {
-  const view = { t: 0, dt: 0, shadows: false, reflect: false, posed: 0, lens: 1, remoteIn: 0, remoteOut: 0 };
+  const view = { t: 0, dt: 0, shadows: false, reflect: false, posed: 0, lens: 1, detailInvSq: 1, remoteIn: 0, remoteOut: 0 };
   const here = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, travel: 0, head: 0, rest: 0, seen: 0, focus: undefined };
   const motion = crowdMotion();
   const place = placement();
@@ -195,9 +199,11 @@ export function createCrowdUpdater({
     view.shadows = getShadowsEnabled();
     view.posed = 0;
     const lens = detailLens(camera, REFERENCE_FOV),
+      detailScale = clamp(getDetailScale(), 0.25, 2),
       inside = (REMOTE_FROM - REMOTE_EDGE) * lens,
       outside = (REMOTE_FROM + REMOTE_EDGE) * lens;
     view.lens = lens;
+    view.detailInvSq = 1 / (detailScale * detailScale);
     view.remoteIn = inside * inside;
     view.remoteOut = outside * outside;
     if (view.shadows) visibility.updateShadowFrame(currentLight, cp.x, currentSpace.ground(cp.x, cp.z), cp.z);
@@ -269,15 +275,17 @@ export function createCrowdUpdater({
       radius = 0.12 + 1.05 * scale,
       casts = view.shadows && visibility.castsShadow(x, y + 0.92 * scale, z, radius, currentLight, currentShadowRange, currentShadowFar);
     if (!visibility.inView(x, y + 0.92 * scale, z, radius, view.reflect, casts, currentLight, currentWater)) return;
+    const inCamera = visibility.inCamera !== false;
     const d2 = (x - cp.x) ** 2 + (y + 0.92 * scale - cp.y) ** 2 + (z - cp.z) ** 2;
-    g.lod = detailLevel(d2, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP);
+    g.lod = detailLevel(d2 * view.detailInvSq, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP);
     if (!variant.lod) {
-      if (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens) batches.wantLook(variant);
+      if (inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens)) batches.wantLook(variant);
       g.lod = 0;
     }
-    if (g.lod && !g.fall && onFootShade) onFootShade(x, y, z, scale, d2);
+    if (inCamera && g.lod && !g.fall && onFootShade) onFootShade(x, y, z, scale, d2);
     g.remote = !g.lod && d2 > (g.remote ? view.remoteIn : view.remoteOut);
     const batch = g.lod ? variant.lod[3 - g.lod] : g.remote ? (casts ? remote : remoteUnshadowed) : casts ? distant : unshadowed;
+    const drawColour = inCamera || !batch.shadowRows;
     g.dir = easeHeading(g.dir, here.yaw, t - g.lastSeen, PERSON_TURN);
     g.lastSeen = t;
     let phase = (here.travel / g.stride + 0.002 * g.ph) % 1;
@@ -313,11 +321,13 @@ export function createCrowdUpdater({
     place.s = scale;
     place.ry = g.dir;
     place.rx = -CROWD_FALL_TILT * g.fall;
-    placeAt(batch.mesh.instanceMatrix.array, batch.count * 16, place);
-    if (g.held) holdAt(g, place, g.lod > 0, currentFrame);
-    batch.rows.array[batch.count * 2] = poseRow;
-    batch.rows.array[batch.count * 2 + 1] = g.row;
-    batch.count++;
+    if (drawColour) {
+      placeAt(batch.mesh.instanceMatrix.array, batch.count * 16, place);
+      if (g.held) holdAt(g, place, g.lod > 0, currentFrame);
+      batch.rows.array[batch.count * 2] = poseRow;
+      batch.rows.array[batch.count * 2 + 1] = g.row;
+      batch.count++;
+    }
     if (casts && batch.shadowRows) {
       const si = batch.shadowCount++;
       placeAt(batch.shadow.instanceMatrix.array, si * 16, place);
@@ -438,7 +448,8 @@ export function createCrowdUpdater({
       }
       if (c.herd) herds.herdEnd(c.herd);
     }
-    for (const batch of batchList) flushCrowdBatch(batch);
+    const depthFirst = getDepthFirst();
+    for (const batch of batchList) flushCrowdBatch(batch, depthFirst);
     uploadPoses(view.posed);
     batches.raiseWantedLook();
   }
