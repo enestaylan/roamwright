@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { pageReach, pagesToRun } from './browser-reach.mjs';
+import { changedFiles, pageReach, pagesToRun } from './browser-reach.mjs';
 
 function tree(files) {
   const root = mkdtempSync(join(tmpdir(), 'rw-reach-'));
@@ -50,4 +50,19 @@ test('only the pages that reach a changed file run; harness and unreached runtim
   assert.deepEqual(pagesToRun(root, pages, ['rendering/lonely.js']).pages, pages);
   assert.deepEqual(pagesToRun(root, pages, ['tools/probe.cjs', 'test/x.test.js', 'README.md']).pages, []);
   assert.deepEqual(pagesToRun(root, pages, null).pages, pages);
+});
+
+test('the changed files come from BROWSER_TEST_CHANGED before any git read, and none named runs every page', () => {
+  // a root with no repository: reading git there would throw, so a pass shows the list was taken as given
+  const root = tree({ 'a.js': '' });
+  try {
+    assert.deepEqual(changedFiles(root, { BROWSER_TEST_CHANGED: ' tools/a.cjs  docs/b.md\n', BROWSER_TEST_SINCE: 'main' }), [
+      'tools/a.cjs',
+      'docs/b.md',
+    ]);
+    assert.deepEqual(changedFiles(root, { BROWSER_TEST_CHANGED: '' }), []);
+    assert.equal(changedFiles(root, {}), null);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

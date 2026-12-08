@@ -8,17 +8,45 @@ const test = require('node:test');
 
 const TOOLS_DIR = __dirname;
 
-test('turns.sh exports parameterized SWEEP and COUNT snippets for the configured work directory', () => {
+test('turns.sh exports parameterized SWEEP, COUNT and TAKE_TURN snippets for the configured work directory', () => {
   const run = spawnSync(
     'sh',
-    ['-c', 'RUNNER_WORK_DIR=sample-work . "$1/turns.sh"; printf "%s\\n---\\n%s\\n" "$SWEEP" "$COUNT"', '--', TOOLS_DIR],
+    [
+      '-c',
+      'RUNNER_WORK_DIR=sample-work RUNNER_TURN_TRIES=30 . "$1/turns.sh"; printf "%s\\n---\\n%s\\n---\\n%s\\n" "$SWEEP" "$COUNT" "$TAKE_TURN"',
+      '--',
+      TOOLS_DIR,
+    ],
     { encoding: 'utf8' },
   );
   assert.equal(run.status, 0);
-  const [sweep, count] = run.stdout.split('\n---\n');
+  const [sweep, count, take] = run.stdout.split('\n---\n');
   assert.match(sweep, /~\/sample-work/);
   assert.match(count, /~\/sample-work/);
+  assert.match(take, /mkdir ~\/sample-work\/turn-1 .*-gt 30 .*no turn came free in 1 minutes/);
   assert.doesNotMatch(run.stdout, /roamwright-work/);
+});
+
+test('TAKE_TURN takes a free turn with its pid and fails when none comes free', t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-take-turn-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(home, 'w'));
+  const take = tries =>
+    spawnSync(
+      'sh',
+      ['-c', `RUNNER_WORK_DIR=w RUNNER_TURN_TRIES=${tries} . "$1/turns.sh"; sh -c "$TAKE_TURN; echo turn=\\$TURN"`, '--', TOOLS_DIR],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, HOME: home },
+      },
+    );
+  assert.match(take(1).stdout, /turn=1/);
+  assert.ok(fs.existsSync(path.join(home, 'w', 'turn-1.pid')));
+  fs.mkdirSync(path.join(home, 'w', 'turn-2'));
+  fs.mkdirSync(path.join(home, 'w', 'turn-3'));
+  const none = take(0);
+  assert.equal(none.status, 1);
+  assert.match(none.stdout, /no turn came free/);
 });
 
 test('servers.sh tracks active runs, respects keep markers, and purges idle slots', t => {

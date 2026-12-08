@@ -5,7 +5,7 @@ import { availableParallelism } from 'node:os';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { changedSince, pagesToRun } from './browser-reach.mjs';
+import { changedFiles, pagesToRun } from './browser-reach.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixtures = [
@@ -14,6 +14,7 @@ const fixtures = [
   'cart-track',
   'shadow-passes',
   'shader-warmup',
+  'pre-show',
   'piece-batch',
   'cell-lod',
   'post-processing',
@@ -63,12 +64,11 @@ const examples = [
   'set-pieces.html',
   'viaduct.html',
 ];
-// BROWSER_TEST_SINCE=<revision> runs only the pages the files changed since then can reach (test/browser-reach.mjs);
-// without it every page runs.
+// BROWSER_TEST_SINCE=<revision> runs only the pages the files changed since then can reach (test/browser-reach.mjs), and
+// BROWSER_TEST_CHANGED names those files outright for a copy with no git; without either every page runs.
 const landing = ['index.html', 'examples/index.html', 'examples/land.html'];
-const since = process.env.BROWSER_TEST_SINCE;
 const all = [...fixtures.map(name => 'test/' + name + '.html'), ...examples.map(name => 'examples/' + name), ...landing.slice(0, 2)];
-const picked = pagesToRun(root, all, since ? changedSince(root, since) : null);
+const picked = pagesToRun(root, all, changedFiles(root, process.env));
 const chosen = new Set(picked.pages);
 console.log('browser test: ' + picked.why);
 if (!chosen.size) process.exit(0);

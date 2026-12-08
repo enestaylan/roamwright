@@ -1,4 +1,4 @@
-// Chrome compositor-trace parser, moving-flight acceptance comparator, and headless flight runner.
+// Chrome compositor-trace parser and headless flight runner; the moving-flight acceptance comparator is flight-compare.cjs.
 // Trace timestamps are microseconds. Doubled presentations of one refresh — either within a few milliseconds
 // (`minGapMs`, default 4 ms) or within `pairWindowMs` (default 10 ms) when the surrounding span still fits inside one
 // refresh period — are counted once so Chromium's Metal compositor pairs do not trip excess-frame assertions on a true
@@ -12,12 +12,11 @@ const { createFlightPath, executeFlight } = require('./flight-route.cjs');
 const { createFlightPassTimer } = require('./flight-pass-timer.cjs');
 const { beginFlightRecording } = require('./flight-recording.cjs');
 const { installFlightProfile, summarizeProfile } = require('./flight-profile.cjs');
+const { DIRECTIONS, FPS_FLOOR, compareFlights } = require('./flight-compare.cjs');
 
 const LEG_MS = 12000;
 const HELD_MS = 3000;
 const HZ = 60;
-const FPS_FLOOR = 55;
-const DIRECTIONS = ['outbound', 'return'];
 const OVERLAY_ONLY = '0,0 0x0'; // root damage when the canvas is promoted directly to an overlay
 const MIN_PRESENTATION_GAP_MS = 4; // presentations within a few ms of the previous refresh are always doubled
 const PAIR_WINDOW_MS = 10; // wider window for doubled pairs verified to sit within one refresh slot
@@ -173,62 +172,6 @@ function flightTrace(widthOrOptions = 3840, heightArg = 2160) {
   return { collect, legs };
 }
 
-/**
- * Compares candidate moving flights against reference flights across named routes, checking the FPS floor and
- * relative regressions in FPS, p99 presentation interval, and missed refreshes.
- *
- * @param {Record<string, object>} reference
- * @param {Record<string, object>} candidate
- * @param {object} [options]
- * @param {string[]} [options.routes] Route keys to compare (defaults to keys of `reference`).
- * @param {string[]} [options.directions=DIRECTIONS]
- * @param {number} [options.fpsFloor=FPS_FLOOR]
- * @param {RegExp|null} [options.gpuPattern=null] Optional required GPU renderer pattern.
- * @param {string} [options.gpuLabel='expected GPU']
- * @returns {string[]} List of failure messages (empty when passing).
- */
-function compareFlights(
-  reference,
-  candidate,
-  { routes, directions = DIRECTIONS, fpsFloor = FPS_FLOOR, gpuPattern = null, gpuLabel = 'expected GPU' } = {},
-) {
-  const keys = routes || Object.keys(reference);
-  const failures = [];
-  for (const route of keys) {
-    const before = reference[route],
-      now = candidate[route];
-    assert.ok(before && now, 'Missing flight over ' + route);
-    for (const run of [before, now]) {
-      if (gpuPattern) assert.match(run.gpu, gpuPattern, route + ': ' + gpuLabel);
-      assert.ok(run.centre?.length === 2 && run.centre.every(Number.isFinite), route + ': missing route centre');
-      assert.equal(run.legs.length, directions.length, route + ': expected both legs');
-    }
-    assert.deepEqual(now.centre, before.centre, route + ': different flight routes');
-    for (const [i, direction] of directions.entries()) {
-      const label = route + ' ' + direction,
-        a = before.legs[i],
-        b = now.legs[i];
-      for (const leg of [a, b]) {
-        assert.equal(leg.direction, direction, label + ': missing or repeated leg');
-        assert.ok(
-          Number.isFinite(leg.fps) &&
-            leg.fps > 0 &&
-            Number.isFinite(leg.p99) &&
-            leg.p99 > 0 &&
-            Number.isSafeInteger(leg.missed) &&
-            leg.missed >= 0,
-          label + ': invalid flight metrics',
-        );
-      }
-      if (b.fps < fpsFloor) failures.push(label + `: below ${fpsFloor} presented FPS`);
-      if (b.fps < a.fps * 0.9) failures.push(label + ': presented FPS fell by more than 10%');
-      if (b.p99 > a.p99 * 1.1 + 0.4) failures.push(label + ': p99 display interval regressed');
-      if (b.missed > a.missed * 1.1 + 1) failures.push(label + ': missed refreshes regressed');
-    }
-  }
-  return failures;
-}
-
 // Shader patch used by `--without=sun-filter` to disable sunShadow visibility filtering while keeping shadow maps intact.
 function omitSunFilter() {
   const original = WebGL2RenderingContext.prototype.shaderSource;
@@ -262,6 +205,7 @@ function omitSunFilter() {
  * @param {string} [options.base2='']
  * @param {RegExp|null} [options.gpuPattern=null]
  * @param {string} [options.gpuLabel='expected GPU']
+ * @param {string} [options.sharedFloor=''] Where a leg under the floor on both builds only warns (compareFlights).
  */
 async function runCityFlights(
   driver,
@@ -274,6 +218,7 @@ async function runCityFlights(
     base2 = '',
     gpuPattern = null,
     gpuLabel = 'expected GPU',
+    sharedFloor = '',
     altitude = 65,
     pitch = -0.35,
     halfSpan = 420,
@@ -479,7 +424,9 @@ async function runCityFlights(
       }
     }
     if (guard) {
-      const failures = compareFlights(reference, candidate, { routes, gpuPattern, gpuLabel });
+      const warnings = [];
+      const failures = compareFlights(reference, candidate, { routes, gpuPattern, gpuLabel, sharedFloor, warnings });
+      for (const warning of warnings) console.log('guard: warning:', warning);
       if (failures.length) throw new Error(failures.join('\n'));
       console.log('guard: all four flight legs passed');
     }
