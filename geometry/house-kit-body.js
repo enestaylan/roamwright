@@ -5,6 +5,8 @@ import { clamp } from '../math/scalar.js';
 import { C } from './primitives.js';
 import { facePut } from './house-kit-frame.js';
 
+const FLOWER_SHARE = 0.3; // the share of houses with a flower box under a first-floor window, where the style does not say
+
 /**
  * The body of a house kit's buildings, bound to its shapes, palette and openings.
  * @param {object} o
@@ -137,7 +139,7 @@ export function createHouseKitBody({ U, palette, openings }) {
       doorCol = o.doorCol ?? dc0,
       shop = o.shop !== undefined ? o.shop : !o.plain && rand() < st.shops,
       wh0 = Math.min(st.windowH, sh - 1.45),
-      flower = rand() < 0.3 ? C(pickR(rand, [0xb03a3a, 0xd0a030, 0xc060a0, 0xe0e0d0]), 0.1, rand) : null;
+      flower = rand() < (st.flowers ?? FLOWER_SHARE) ? C(pickR(rand, [0xb03a3a, 0xd0a030, 0xc060a0, 0xe0e0d0]), 0.1, rand) : null;
     for (let i = 0; i < n; i++) {
       const j = jet * i,
         ew = jet ? 0.08 * i : 0,
