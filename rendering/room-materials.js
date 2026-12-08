@@ -74,5 +74,9 @@ export function createRoomMaterials({
   );
   materials.glass = windowGlassMaterial(sky);
   materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(FLAME_GAIN, FLAME_GAIN, FLAME_GAIN) }); // its hue in its vertex colour
+  // Mark shared across rooms so releasing one room's meshes does not dispose these materials and evict their compiled programs.
+  for (const key of ['stone', 'wood', 'cloth', 'plain', 'plaster', 'polished', 'metal', 'glass', 'flame']) {
+    materials[key].userData.shared = true;
+  }
   return materials;
 }

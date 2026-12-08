@@ -27,7 +27,7 @@ export function disposeMeshRoots(roots, sharedGeometries, sharedMaterials) {
     if (sharedMaterials && mesh.material) {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const material of materials)
-        if (!sharedMaterials.has(material) && !releasedMaterials.has(material)) {
+        if (!sharedMaterials.has(material) && !material.userData?.shared && !releasedMaterials.has(material)) {
           releasedMaterials.add(material);
           material.dispose();
         }

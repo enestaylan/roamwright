@@ -10,6 +10,7 @@ import {
   finishRoom,
 } from '../index.js';
 import { computeIndoorBounds, createRoomLightRuntime, seedOfId, stirRoomDust, updateRoomLight } from '../rendering/room-light.js';
+import { disposeUniqueMeshRoots } from '../rendering/dispose-meshes.js';
 import { createHash } from '../math/random.js';
 
 const shapes = createUnitShapes();
@@ -328,4 +329,51 @@ test('finishRoom hides the group while baking and warming, restores registered v
     [materials.stone, materials.wood, materials.plaster],
   );
   assert.deepEqual(parent.children, meshes);
+});
+
+test('releasing a room keeps shared room materials intact and bakeRoomMeshesAsync respects maxConcurrency', async () => {
+  const kit = createRoomKit({ shapes }),
+    materials = createRoomMaterials(),
+    scene = new THREE.Scene(),
+    R = smallRoom(kit, 'shared-mats');
+  let active = 0;
+  let peak = 0;
+  const space = await finishRoom(
+    R,
+    { name: 'Shared mats', spawn: { x: 1, z: 1, yaw: 0 }, bx: 3, bz: 2.5, ceiling: () => 3 },
+    {
+      materials,
+      register: s => (scene.add(s.group), s),
+      warm: async () => {},
+      updateLight: () => {},
+      bakeWorker: async payload => {
+        active++;
+        if (active > peak) peak = active;
+        await new Promise(resolve => setTimeout(resolve, 5));
+        active--;
+        return bakeInteriorLightBuffers(payload);
+      },
+    },
+  );
+  assert.ok(peak >= 1 && peak <= 3, `expected worker concurrency capped at 3 (got ${peak})`);
+
+  let sharedDisposed = 0;
+  let moteDisposed = 0;
+  for (const key of ['stone', 'wood', 'cloth', 'plain', 'plaster', 'polished', 'metal', 'glass', 'flame']) {
+    const orig = materials[key].dispose.bind(materials[key]);
+    materials[key].dispose = () => {
+      sharedDisposed++;
+      orig();
+    };
+  }
+  const motePoints = space.group.children.find(c => c.isPoints);
+  const origMoteDispose = motePoints.material.dispose.bind(motePoints.material);
+  motePoints.material.dispose = () => {
+    moteDisposed++;
+    origMoteDispose();
+  };
+
+  disposeUniqueMeshRoots([space.group], scene);
+  assert.equal(sharedDisposed, 0, 'shared room materials stay warm when a room is released');
+  assert.equal(moteDisposed, 1, 'per-room dust-mote material is still disposed on release');
 });

@@ -17,6 +17,32 @@ import { createSunbeamMotes } from './sunbeam-motes.js';
 
 const defaultFrameYield = () =>
   typeof requestAnimationFrame === 'function' ? nextFrame() : new Promise(resolve => setTimeout(resolve, 0));
+// Cap simultaneous off-thread bake jobs so spawning and running workers never starves the main thread or GPU process.
+const DEFAULT_MAX_BAKE_WORKERS = 3;
+
+function createStaggeredWorker(bakeWorker, maxConcurrency, yieldFrame) {
+  let active = 0;
+  let launched = 0;
+  const queue = [];
+  const next = () => {
+    if (active >= maxConcurrency || !queue.length) return;
+    const job = queue.shift();
+    active++;
+    const start = launched++ > 0 && launched <= maxConcurrency ? yieldFrame() : Promise.resolve();
+    start
+      .then(() => bakeWorker(job.payload, job.transfer))
+      .then(job.resolve, job.reject)
+      .finally(() => {
+        active--;
+        next();
+      });
+  };
+  return (payload, transfer) =>
+    new Promise((resolve, reject) => {
+      queue.push({ payload, transfer, resolve, reject });
+      next();
+    });
+}
 
 const OPEN_TO_SKY = 60, // metres: a "wall" whose top stands higher than this has no roof over it (a courtyard's, a belfry's)
   DUST_MOTES = 2000, // flakes of dust in one interior's air
@@ -226,7 +252,10 @@ export async function bakeRoomMeshesAsync(entries, parent, bakeConfig = {}) {
   const lit = prepared.filter(item => item.bake);
   if (lit.length) {
     if (typeof bakeConfig.bakeWorker === 'function') {
-      await Promise.all(lit.map(item => bakeInteriorLightAsync(item.geometry, bakeConfig)));
+      const limit = Math.max(1, Math.floor(bakeConfig.maxConcurrency ?? DEFAULT_MAX_BAKE_WORKERS));
+      const throttledWorker = createStaggeredWorker(bakeConfig.bakeWorker, limit, yieldFrame);
+      const workerConfig = { ...bakeConfig, bakeWorker: throttledWorker, yieldFrame };
+      await Promise.all(lit.map(item => bakeInteriorLightAsync(item.geometry, workerConfig)));
     } else {
       const context = bakeConfig.context ?? prepareInteriorBake(bakeConfig);
       for (let i = 0; i < lit.length; i++) {
