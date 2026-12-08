@@ -130,6 +130,13 @@ test('applyTroopCue and stepTroopMember drive go, fight, fall, rise, role, show 
   assert.ok(a.list.every(g => g.role === 'ready'));
   sendTroopMember(a.list[0], 5, 5, 0, 0, 0.5);
   assert.equal(a.list[0].ax, 5);
+
+  // Standing a hidden troop anew (a scene reset) unsettles members already shown, so they hide at once even on screen
+  b.spec.hide = true;
+  for (const g of b.list) g.out = 1;
+  standTroop(b);
+  assert.ok(b.list.every(g => g.home === TROOP_UNSEEN && g.out === -1));
+  b.spec.hide = undefined;
 });
 
 test('a troop stands raised whole by its lift, or heaped into a mound highest at its middle, and shoots from where it stands', () => {

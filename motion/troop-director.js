@@ -260,6 +260,8 @@ export function standTroop(troop, { saddle = TROOP_SADDLE, armedKinds = TROOP_AR
     g.reach = 0;
     g.cheerAt = g.cheerEnd = 0;
     g.home = spec.hide ? unseen : undefined;
+    // Unsettled, so the crowd shows or hides it at once: a member shown before a reset would otherwise stay out while on screen.
+    g.out = -1;
   }
 }
 
