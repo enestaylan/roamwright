@@ -169,6 +169,7 @@ export { STOOK, createStook } from './prop-stook.js';
 export { buildCornerCobweb } from './corner-cobweb.js';
 export { PLOUGH, buildPlough, ploughGear } from './prop-plough.js';
 export { buildTimberScaffold } from './prop-scaffold.js';
+export { CRAFT_YARD_COLOURS, createCraftYards } from './craft-yards.js';
 export { FARM_BARN_DOORS, FARM_HAYSTACK, FARM_STONE_PILE, buildBarnDoors, buildHaystacks, buildStonePile } from './farm-props.js';
 
 // ── Settlements, houses, fortifications & interiors ──────────────────────
