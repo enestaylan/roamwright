@@ -95,7 +95,7 @@ export function createTroopDirector({
   const standOptions = { saddle, armedKinds, unseen };
   const cueOptions = { armedKinds, unseen };
 
-  function raiseHost(sp, setId, entries, near = seenFrom) {
+  function buildHostState(sp, setId, entries) {
     const rng = mulberry32(seed * 131 + setId.length * 17 + setId.charCodeAt(0)),
       volleyRng = mulberry32(seed * 197 + setId.length * 31 + setId.charCodeAt(0)),
       host = { troops: {}, opponentsDirty: true, spaceId: sp.id },
@@ -158,26 +158,61 @@ export function createTroopDirector({
         }
       }
     }
+    return { rng, volleyRng, host, troops, bodies, cx, cz, riders, lancers, cattle, wagons };
+  }
 
-    for (let i = 0; i < troops.length; i++) {
-      const troop = troops[i];
-      standTroop(troop, standOptions);
-      if (!troop.spec.beast) {
-        addCrowd(troop.list, troop.spec.tones, cx, cz, near, troop.spec.kind, troop.spec.body, sp.id);
-      } else {
-        for (let j = 0; j < troop.list.length; j++) {
-          troop.list[j].c1 = _tint.setHex(troop.spec.tones[troop.list[j].coat % troop.spec.tones.length]).clone();
-        }
+  function standOneTroop(troop, sp, cx, cz, near) {
+    standTroop(troop, standOptions);
+    if (!troop.spec.beast) {
+      addCrowd(troop.list, troop.spec.tones, cx, cz, near, troop.spec.kind, troop.spec.body, sp.id);
+    } else {
+      for (let j = 0; j < troop.list.length; j++) {
+        troop.list[j].c1 = _tint.setHex(troop.spec.tones[troop.list[j].coat % troop.spec.tones.length]).clone();
       }
     }
+  }
 
+  function raiseHost(sp, setId, entries, near = seenFrom) {
+    const state = buildHostState(sp, setId, entries);
+    const { rng, troops, cx, cz, riders, lancers, cattle, wagons } = state;
+    for (let i = 0; i < troops.length; i++) standOneTroop(troops[i], sp, cx, cz, near);
     const group = new THREE.Group();
     sp.group.add(group);
     const mounts = riders && makeMounts ? makeMounts(group, riders, lancers) : null,
       herd = cattle && makeHerd ? makeHerd(group, cattle) : null,
       train = wagons && makeWagons ? makeWagons(group, wagons, rng) : null,
-      standards = makeStandards ? makeStandards(group, troops) : null,
-      volleys =
+      standards = makeStandards ? makeStandards(group, troops) : null;
+    return finishHost(sp, setId, near, state, group, mounts, herd, train, standards);
+  }
+
+  /**
+   * Async, frame-paced counterpart to `raiseHost` that yields via `breathe` between troop registrations
+   * and mount/herd/wagon/standard builds so large hosts never hold a frame during lazy set raises.
+   * Preserves identical RNG consumption and output geometry as `raiseHost`.
+   */
+  async function raiseHostPaced(sp, setId, entries, near = seenFrom, breathe = async () => {}) {
+    const state = buildHostState(sp, setId, entries);
+    const { rng, troops, cx, cz, riders, lancers, cattle, wagons } = state;
+    for (let i = 0; i < troops.length; i++) {
+      standOneTroop(troops[i], sp, cx, cz, near);
+      await breathe();
+    }
+    const group = new THREE.Group();
+    const mounts = riders && makeMounts ? makeMounts(group, riders, lancers) : null;
+    if (mounts) await breathe();
+    const herd = cattle && makeHerd ? makeHerd(group, cattle) : null;
+    if (herd) await breathe();
+    const train = wagons && makeWagons ? makeWagons(group, wagons, rng) : null;
+    if (train) await breathe();
+    const standards = makeStandards ? makeStandards(group, troops) : null;
+    await breathe();
+    sp.group.add(group);
+    return finishHost(sp, setId, near, state, group, mounts, herd, train, standards);
+  }
+
+  function finishHost(sp, setId, near, state, group, mounts, herd, train, standards) {
+    const { volleyRng, host, troops, bodies, cx, cz } = state;
+    const volleys =
         bodies.size >= 2
           ? createTroopVolleys({
               group,
@@ -375,5 +410,5 @@ export function createTroopDirector({
   const hostTroop = (setId, name) => hosts.get(setId)?.troops[name]?.list;
   const getHost = setId => hosts.get(setId) ?? null;
 
-  return { raiseHost, cue, resetHost, resetAll, releaseSpace, hostTroop, getHost };
+  return { raiseHost, raiseHostPaced, cue, resetHost, resetAll, releaseSpace, hostTroop, getHost };
 }

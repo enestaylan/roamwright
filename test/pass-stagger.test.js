@@ -147,3 +147,29 @@ test('createHeightProbe.warm uses custom compiled function instead of renderer.c
   assert.equal(compileAsyncCalls, 0);
   probe.dispose();
 });
+
+test('cell-lod endUpdate respects deferImpostors and flushImpostors packs deferred dirty batches', async () => {
+  const { endUpdate, flushImpostors } = await import('../rendering/cell-lod-shown.js');
+  let committed = 0;
+  const batch = {
+    setFromMatrix: () => {},
+    commit: () => void committed++,
+  };
+  const lod = {
+    table: { tex: null },
+    view: { changed: false },
+    batches: [],
+    compact: true,
+    dirty: new Uint8Array(0),
+    impostorBatches: [batch],
+    impostorMembers: [[]],
+    impDirty: new Uint8Array([1]),
+    hasSnapshot: false,
+  };
+  endUpdate(lod, true);
+  assert.equal(committed, 0);
+  assert.equal(lod.impDirty[0], 1);
+  flushImpostors(lod);
+  assert.equal(committed, 1);
+  assert.equal(lod.impDirty[0], 0);
+});

@@ -55,8 +55,23 @@ export function showCopiesByTier(lod, cell, at) {
  * can be held from now on.
  * @param {import('./cell-lod.js').CellLodState} lod - The level of detail's state..
  */
-export function endUpdate(lod) {
-  const { table, view, batches, impostorBatches } = lod;
+/**
+ * Packs any dirty impostor batches deferred by an earlier `endUpdate(lod, true)` call.
+ *
+ * @param {import('./cell-lod.js').CellLodState} lod - The level of detail's state.
+ */
+export function flushImpostors(lod) {
+  const { impostorBatches } = lod;
+  for (let i = 0; i < impostorBatches.length; i++) {
+    if (lod.impDirty[i]) {
+      packImpostorVisible(lod, i);
+      lod.impDirty[i] = 0;
+    }
+  }
+}
+
+export function endUpdate(lod, deferImpostors = false) {
+  const { table, view, batches } = lod;
   if (view.changed && table.tex) table.tex.needsUpdate = true;
   for (let i = 0; i < batches.length; i++) {
     const batch = batches[i];
@@ -71,11 +86,6 @@ export function endUpdate(lod) {
       batch.visible = batch.count > 0;
     }
   }
-  for (let i = 0; i < impostorBatches.length; i++) {
-    if (lod.impDirty[i]) {
-      packImpostorVisible(lod, i);
-      lod.impDirty[i] = 0;
-    }
-  }
+  if (!deferImpostors) flushImpostors(lod);
   lod.hasSnapshot = true;
 }
