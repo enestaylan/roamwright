@@ -69,6 +69,22 @@ test('every horse build makes a whole skin at each detail with nothing passed', 
   assertGeometry(horseGeometry(0x6a4630), rig.rig.bones.length, 'a still horse');
 });
 
+test('a warhorse is barded in plates of its armour over croup, breast, crest and face, near and far', () => {
+  const rig = rigHorse(null, 0x3a2a20, 0x2a2a2a, true, 'riding', true, [2, 0], null, undefined, 0x34363a);
+  const tagged = (parts, tag) => parts.aTag.filter(t => Math.abs(t - tag) < 0.05).length;
+  for (const q of [0, 1, 2]) {
+    const bare = horseParts(0x3a2a20, 0x2a2a2a, true, buildOf('riding'), q, true),
+      barded = horseParts(0x3a2a20, 0x2a2a2a, true, buildOf('riding'), q, true, undefined, 0x34363a);
+    assertSkin(barded, rig.rig.bones.length, `barded q${q}`);
+    assert.ok(barded.position.length > bare.position.length, `q${q}: the plates add to the skin`);
+    assert.ok(tagged(barded, 1.6) > tagged(bare, 1.6) + 40, `q${q}: and are metal`);
+  }
+  const [near, far] = riderHorseParts({ horse: 0x3a2a20, saddle: 0x2a2a2a, barding: 0x34363a });
+  const [plainNear] = riderHorseParts({ horse: 0x3a2a20, saddle: 0x2a2a2a });
+  assert.ok(near.position.length > plainNear.position.length, 'a rider’s horse is barded when its look names a barding');
+  assertSkin(far, rig.rig.bones.length, 'a barded rider’s horse, far');
+});
+
 test('a world adds its own builds and breeds, and an unknown name falls back', () => {
   const pony = { ...HORSE_BUILDS.riding, size: 0.7 },
     options = { horseBuilds: { pony }, canineBreeds: { dingo: { ...CANINE_BREEDS.jackal, saddle: 0.2 } }, canineFallback: 'dingo' };

@@ -59,7 +59,8 @@ const FLAT = () => 0,
  * @param {object} [options]
  * @param {function(number, number): number} [options.ground] - The ground's height (metres) at (x, z); flat at 0 by default.
  * @param {function(object): boolean} [options.seatHere] - Whether a seat an actor was given (`a.seat`: { y: its height in
- *   metres, table: the height of a table before it, if any, tuckRobe: whether to gather a long robe forward }) is in the
+ *   metres, table: the height of a table before it, if any, foot: the height of a footrest the feet are set on (a throne's
+ *   footstool), if any, tuckRobe: whether to gather a long robe forward }) is in the
  *   place being shown; every seat is, by default.
  * @returns {object} seatTarget(a, w, t) and kneelTarget(a, w, footGround): the pose's targets for this frame on a seat (a
  *   stool, a horse: `a.mount`) or on one knee, with `a.joints` solved; groundUnderKnee(a, size): the ground under a kneeling
@@ -93,12 +94,14 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
       seat = a.mount || placedSeat(a),
       lean = stance[TRUNK],
       cosLean = Math.cos(lean),
-      hipY = (seat ? seat.y / size : FLOOR_SEAT) + HIP_ABOVE_SEAT;
-    const low = hipY < LOW_SEAT_HIP;
+      hipY = (seat ? seat.y / size : FLOOR_SEAT) + HIP_ABOVE_SEAT,
+      // the legs reach down to a footrest when the seat has one (a throne's footstool), else to the floor
+      legY = hipY - (seat && seat.foot ? seat.foot / size : 0);
+    const low = legY < LOW_SEAT_HIP;
     // On a low seat the shin tilts while the sole stays flat, so the ankle height stays vertical.
-    const thighCos = low ? clamp((hipY - ANKLE - SHANK * LOW_SHIN_COS) / THIGH, -0.78, 0.07) : clamp((hipY - SHIN) / THIGH, 0.07, 0.5),
+    const thighCos = low ? clamp((legY - ANKLE - SHANK * LOW_SHIN_COS) / THIGH, -0.78, 0.07) : clamp((legY - SHIN) / THIGH, 0.07, 0.5),
       thighAngle = Math.acos(thighCos),
-      belowKnee = hipY - THIGH * thighCos,
+      belowKnee = legY - THIGH * thighCos,
       shinAngle = Math.acos(clamp(low ? (belowKnee - ANKLE) / SHANK : belowKnee / SHIN, 0.5, 1)),
       splay = low ? 0 : (a.seed - 0.5) * KNEES_APART;
     const target = editable(stance);

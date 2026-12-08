@@ -44,6 +44,9 @@ export const TROOP_DUST_DEFAULTS = {
 /** Default set of armed crowd kinds whose resting stance is `'ready'` rather than `'wait'`. */
 export const TROOP_ARMED_KINDS = new Set(['trooper', 'raider', 'guard']);
 
+/** How unevenly a heaped troop's members lie: each is raised between the first and the first plus the second share of its place in the mound. */
+const HEAP_UNEVEN = [0.7, 0.6];
+
 /** Default name pattern marking troops that loose ranged volleys across open ground. */
 export const TROOP_RANGED_NAME = /archer|bow|raft|wood|skirmish/i;
 
@@ -197,9 +200,30 @@ export function defaultTroopRole(spec, armedKinds = TROOP_ARMED_KINDS) {
 }
 
 /**
- * Resets a troop to its initial formation, position, facing, visibility, stance, and casualty state.
+ * How far above the ground a troop's member stands, in metres. A troop's `lift` raises it whole (archers on a roof, a
+ * garrison on a wall's walk); its `heap` piles it into a mound, highest at the troop's middle and falling to nothing at its
+ * edges and front and rear ranks (the dead heaped on one another before a gate), each member a little higher or lower than
+ * its neighbours so that the pile is not a smooth dome.
  *
- * @param {object} troop Troop record (`{ spec, at, yaw, list, ... }`).
+ * @param {{ lift?: number, heap?: number }} spec Troop specification.
+ * @param {number} rankNorm The member's rank, 0 at the front to 1 at the rear (`musterTroop`'s `rankNorms`).
+ * @param {number} edgeNorm The member's file, 0 at the middle to 1 at either edge (`musterTroop`'s `edgeNorms`).
+ * @param {number} vary The member's own random share in `[0, 1)` (`vary`).
+ * @returns {number} Metres above the ground under the member.
+ */
+export function troopMemberLift(spec, rankNorm, edgeNorm, vary) {
+  const raised = spec.lift ?? 0;
+  if (!spec.heap) return raised;
+  const depth = 2 * rankNorm - 1,
+    dome = Math.max(0, 1 - depth * depth - edgeNorm * edgeNorm);
+  return raised + spec.heap * dome * (HEAP_UNEVEN[0] + HEAP_UNEVEN[1] * vary);
+}
+
+/**
+ * Resets a troop to its initial formation, position, facing, visibility, stance, and casualty state. A mounted member sits
+ * at the saddle; the others stand as high as `troopMemberLift` raises them.
+ *
+ * @param {object} troop Troop record (`{ spec, at, yaw, list, rankNorms, edgeNorms, ... }`).
  * @param {object} [options]
  * @param {number} [options.saddle=1.2] Mounted rider seat lift in metres.
  * @param {Set<string>} [options.armedKinds] Armed kinds defaulting to `'ready'`.
@@ -229,7 +253,7 @@ export function standTroop(troop, { saddle = TROOP_SADDLE, armedKinds = TROOP_AR
     g.bz = g.az;
     g.mounted = !!spec.mounted;
     g.role = role;
-    g.lift = spec.mounted ? saddle : 0;
+    g.lift = spec.mounted ? saddle : troopMemberLift(spec, troop.rankNorms?.[i] ?? 0, troop.edgeNorms?.[i] ?? 0, g.vary);
     g.fallTo = g.vary < 0.5 ? -1 : 1;
     g.fall = spec.down ? g.fallTo : 0;
     g.fallAt = g.riseAt = undefined;

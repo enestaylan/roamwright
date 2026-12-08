@@ -16,6 +16,7 @@ import { bindRig, makeRig } from '../motion/quadruped.js';
  * @param {number[]} [detail] The two skins' levels of detail, [near, far] (0 far, 1 between, 2 near).
  * @param {object[] | null} [parts] The two skins' arrays, if a pool's workers built them (`horseParts`).
  * @param {import('../geometry/animal-options.js').AnimalKitOptions} [options]
+ * @param {number | null} [barding] Its armour's colour (sRGB hex), when it is a barded warhorse (`horseParts`).
  * @returns {{ mesh: THREE.SkinnedMesh, rig: object, near: THREE.BufferGeometry, far: THREE.BufferGeometry, seat: number, s: Float32Array }}
  *   seat: how high its rider sits, metres; s: the channels of its bearing.
  */
@@ -29,6 +30,7 @@ function rigHorse(
   detail = [2, 0],
   parts = null,
   options = NO_ANIMAL_OPTIONS,
+  barding = null,
 ) {
   const p = buildOf(build, options),
     K = WITHERS * p.size,
@@ -36,7 +38,7 @@ function rigHorse(
     HM = headMatrix(A, K),
     { joints, feet } = jointsAt(A, p, K, (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(HM).toArray()),
     rig = makeRig(joints, feet, HABITS),
-    skin = (k, q) => geometryOf(parts?.[k] || horseParts(hex, cloth, tack, p, q, marked, options)),
+    skin = (k, q) => geometryOf(parts?.[k] || horseParts(hex, cloth, tack, p, q, marked, options, barding)),
     near = skin(0, detail[0]),
     far = detail[1] === detail[0] ? near : skin(1, detail[1]),
     mesh = new THREE.SkinnedMesh(near, material);

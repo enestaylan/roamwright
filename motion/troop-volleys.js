@@ -110,10 +110,10 @@ export function createVolleyState({
         if (target.home === unseen) continue;
         const sx = shooter.ax,
           sz = shooter.az,
-          sy = groundAt(sx, sz) + (shooter.mounted ? saddle + 1.45 : 1.55);
+          sy = groundAt(sx, sz) + (shooter.mounted ? saddle + 1.45 : (shooter.lift || 0) + 1.55); // a shooter on a roof shoots from it
         const ex = target.ax + (rng() - 0.5) * 4.5,
           ez = target.az + (rng() - 0.5) * 4.5,
-          ey = groundAt(ex, ez) + 0.15;
+          ey = groundAt(ex, ez) + (target.mounted ? 0 : target.lift || 0) + 0.15;
         const horiz = Math.hypot(ex - sx, ez - sz);
         if (horiz < 8) continue;
         const flight = clamp(horiz / (speed * (0.88 + rng() * 0.24)), 0.45, 2.8);

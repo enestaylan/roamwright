@@ -60,6 +60,7 @@ export {
   sendTroopMember,
   standTroop,
   stepTroopMember,
+  troopMemberLift,
   troopSlot,
 } from './troop-director.js';
 export { TROOP_VOLLEY_DEFAULTS, createVolleyState } from './troop-volleys.js';
