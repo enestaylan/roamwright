@@ -121,6 +121,7 @@ export {
   scatterPatchBits,
 } from './ground-drape.js';
 export { createShapeBatches, placeInstances, splitInstanceVariants } from './instances.js';
+export { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from './far-forms.js';
 export { planStreamBanks } from './stream-banks.js';
 export { SPRING_COLOURS, SPRING_HEAD, planSpringRocks, planSprings, springFrame, springWetGround } from './stream-springs.js';
 export { planShoreReeds } from './shore-reeds.js';

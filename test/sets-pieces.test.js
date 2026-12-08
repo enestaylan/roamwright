@@ -343,6 +343,20 @@ test('still pools, flames, fire sites, placeInstances, spot frame and camp layou
   // the front gate's middle lies on the front side, the camp's depth along its bearing
   const [fx, fz] = gateways[0];
   assert.ok(Math.abs(fx - (spot.x0 + 15 * Math.sin(0.4))) < 1e-6 && Math.abs(fz - (spot.z0 + 15 * Math.cos(0.4))) < 1e-6);
+  // the stakes handed out instead, one by one, leaving only the gates' posts in the wood
+  const posts = new GeometryBuilder(),
+    handed = [];
+  buildCampRampart({
+    ...rampart,
+    bank: new GeometryBuilder(),
+    wood: posts,
+    random: mulberry32(5),
+    gates: ['front', 'left'],
+    stakes: (foot, tip, thickness) => handed.push({ foot, tip, thickness }),
+  });
+  const postsAlone = posts.parts(false).position.length;
+  assert.ok(handed.length > 100 && postsAlone > 0 && postsAlone < staked / 20);
+  assert.ok(handed.every(({ foot, tip, thickness }) => tip[1] > foot[1] && thickness === 0.14));
   const none = new GeometryBuilder();
   buildCampRampart({ ...rampart, random: mulberry32(5), bank: none, wood: none, gates: [], keep: () => false });
   assert.equal(none.parts(false).position.length, 0);

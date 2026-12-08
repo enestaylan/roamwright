@@ -184,6 +184,9 @@ export const RAMPART_DEFAULTS = Object.freeze({
  * @param {Partial<typeof RAMPART_DEFAULTS>} [options.shape] - Overrides to {@link RAMPART_DEFAULTS}.
  * @param {(x: number, z: number) => boolean} [options.keep] - Called with world (x, z); a stake or bank cell where it is false is left out (a road, water).
  * @param {Function} [options.color] - Linear RGB colour helper (`C`).
+ * @param {((foot: number[], tip: number[], thickness: number, colour: number[]) => void) | null} [options.stakes] - Given, each
+ *   stake is handed to it (its foot and tip in world space, its thickness and colour) instead of written into `wood`, to be
+ *   drawn as instances of one stake (and only near the eye: rendering/instance-window.js); the gate posts stay in `wood`.
  * @returns {Array<[number, number]>} Each gate's middle in world (x, z), in the order of `gates`.
  */
 export function buildCampRampart({
@@ -200,6 +203,7 @@ export function buildCampRampart({
   shape = {},
   keep = () => true,
   color = defaultColor,
+  stakes = null,
 }) {
   const K = { ...RAMPART_DEFAULTS, ...shape },
     c = Math.cos(turn),
@@ -259,13 +263,11 @@ export function buildCampRampart({
           [cx, cz] = local(0, 0),
           dx = ox - cx,
           dz = oz - cz;
-        stick(
-          wood,
-          [spot.x0 + px, foot - 0.35, spot.z0 + pz],
-          [spot.x0 + px + dx * lean * length, foot + length * 0.8, spot.z0 + pz + dz * lean * length],
-          K.stakeThickness,
-          color(K.timber, 0.15, random),
-        );
+        const base = [spot.x0 + px, foot - 0.35, spot.z0 + pz],
+          tip = [spot.x0 + px + dx * lean * length, foot + length * 0.8, spot.z0 + pz + dz * lean * length],
+          tone = color(K.timber, 0.15, random);
+        if (stakes) stakes(base, tip, K.stakeThickness, tone);
+        else stick(wood, base, tip, K.stakeThickness, tone);
       }
     }
     if (gated) {

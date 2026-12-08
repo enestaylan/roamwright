@@ -170,7 +170,9 @@ export function createGroundDrapeMaterial(options = {}) {
 /**
  * Create a world-bound ground-drape toolkit that lazily builds its shared patch material and pebble
  * geometry on first mesh upload, gathers multiple draped patches into one mesh, and renders loose
- * stones and droppings in a companion `InstancedMesh` ordered right after the patches.
+ * stones and droppings in a companion `InstancedMesh` ordered right after the patches. A gathering's `mesh(parent)` gives both
+ * (the stones to draw only near, where the patches are wide: rendering/instance-window.js). `drapeShaped(shape)` gives a drape
+ * of other proportions, sharing the toolkit's material (wider rings and rim steps for wide grounds mostly seen from afar).
  *
  * @param {object} [options]
  * @param {(x: number, z: number, octaves?: number, salt?: number) => number} [options.fbm] - Fractal noise in `[0, 1)`.
@@ -187,8 +189,9 @@ export function createGroundDrapeMaterial(options = {}) {
  * @param {string} [options.cacheKey='ground-patch'] - Shader program cache key.
  * @param {Partial<typeof import('../geometry/ground-drape.js').GROUND_PATCH_DEFAULTS>} [options.shape] - Overrides to `GROUND_PATCH_DEFAULTS`.
  * @returns {{
- *   groundPatches: () => { pos: number[], colours: number[], looks: number[], index: number[], bits: number[], mesh: (parent: THREE.Object3D) => void },
+ *   groundPatches: () => { pos: number[], colours: number[], looks: number[], index: number[], bits: number[], mesh: (parent: THREE.Object3D) => { patches: THREE.Mesh | null, bits: THREE.InstancedMesh | null } },
  *   drape: (patches: object, at: object, rng: () => number, x: number, z: number, rx: number, rz: number, col: readonly [number, number, number], lift?: number, rag?: number, kind?: 'trodden' | 'cracked' | 'stain' | 'litter', breathe?: (() => Promise<void>) | null) => Promise<void>,
+ *   drapeShaped: (shape: Partial<typeof import('../geometry/ground-drape.js').GROUND_PATCH_DEFAULTS>) => Function,
  *   patchSurface: () => THREE.MeshStandardMaterial,
  *   pebbleGeometry: () => THREE.BufferGeometry,
  * }}
@@ -234,6 +237,7 @@ export function createGroundDrape(options = {}) {
     stones.renderOrder = 3;
     stones.computeBoundingSphere();
     parent.add(stones);
+    return stones;
   }
 
   function groundPatches() {
@@ -241,7 +245,7 @@ export function createGroundDrape(options = {}) {
     return {
       ...data,
       mesh(parent) {
-        if (!data.index.length) return;
+        if (!data.index.length) return { patches: null, bits: null };
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.Float32BufferAttribute(data.pos, 3));
         geo.setAttribute('color', new THREE.Float32BufferAttribute(data.colours, 4));
@@ -254,14 +258,16 @@ export function createGroundDrape(options = {}) {
         mesh.renderOrder = 2;
         mesh.matrixAutoUpdate = false;
         parent.add(mesh);
-        if (data.bits.length) layBits(data.bits, parent);
+        return { patches: mesh, bits: data.bits.length ? layBits(data.bits, parent) : null };
       },
     };
   }
 
-  function drape(patches, at, rng, x, z, rx, rz, col, lift = 0.04, rag = 0.12, kind = 'trodden', breathe = null) {
-    return drapeGroundPatch(patches, at, rng, x, z, rx, rz, col, { lift, rag, kind, breathe, fbm, shape });
-  }
+  // the drape with the toolkit's shape, or with `own` over it
+  const drapeOf =
+    own =>
+    (patches, at, rng, x, z, rx, rz, col, lift = 0.04, rag = 0.12, kind = 'trodden', breathe = null) =>
+      drapeGroundPatch(patches, at, rng, x, z, rx, rz, col, { lift, rag, kind, breathe, fbm, shape: own ? { ...shape, ...own } : shape });
 
-  return { groundPatches, drape, patchSurface, pebbleGeometry };
+  return { groundPatches, drape: drapeOf(null), drapeShaped: drapeOf, patchSurface, pebbleGeometry };
 }

@@ -114,6 +114,7 @@ export { CARPET_LEVELS, canineStrideSteps, createCanineStrideCast, createCarpetS
 export { createCrawlerPack, createGiantSpiderPack, createWallCrawlers } from './crawler-pack.js';
 export { createPaddedFrustum } from './cell-lod-frustum.js';
 export { updateNearGroups } from './detail-range.js';
+export { createInstanceWindow, farFormGeometry } from './instance-window.js';
 export { createPenFlocks, packPenAnimals } from './pen-flocks.js';
 export { createRiddenFlierCompany } from './flier-company.js';
 export { createCorvidFigure } from './flier-corvid-figure.js';
