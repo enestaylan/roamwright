@@ -62,3 +62,21 @@ test('stoneStairFlight supports descending rotated flights without top step and 
   for (let i = 1; i < pos.length; i += 3) maxY = Math.max(maxY, pos[i]);
   assert.ok(Math.abs(maxY - (3.5 - 0.3)) < 1e-5);
 });
+
+test('stoneStairFlight descending with topStep true spans topY down to baseY + riser with no zero-height tread', () => {
+  const heights = [];
+  const mock = { box: (_x, _y, _z, _w, h) => heights.push(Number(h.toFixed(6))) };
+  stoneStairFlight(mock, {
+    from: [0, 0],
+    to: [1.2, 0],
+    width: 1.6,
+    baseY: 10,
+    topY: 10.8,
+    footY: 10,
+    steps: 4,
+    topStep: true,
+    order: 'down',
+    color: [0.5, 0.5, 0.5],
+  });
+  assert.deepEqual(heights, [0.8, 0.6, 0.4, 0.2]);
+});

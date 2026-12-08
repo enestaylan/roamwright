@@ -89,7 +89,7 @@ export function stoneStairFlight(
     const dist = order === 'down' ? run - (i + 0.5) * tread : (i + 0.5) * tread;
     const cx = from[0] + ux * dist;
     const cz = from[1] + uz * dist;
-    const h = order === 'down' ? topY - (i + 1) * riser - footY : ((i + 1) * rise) / risers + sink;
+    const h = order === 'down' ? topY - (topStep ? i : i + 1) * riser - footY : ((i + 1) * rise) / risers + sink;
     if (alongX) builder.box(cx, footY, cz, tread + overlap, h, width, col);
     else if (alongZ) builder.box(cx, footY, cz, width, h, tread + overlap, col);
     else builder.box(cx, footY, cz, width, h, tread + overlap, col, yaw);
