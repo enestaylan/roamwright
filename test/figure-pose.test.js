@@ -487,3 +487,23 @@ test('a moving carrier supports a shoulder load, a trailing body, and a rider at
   assert.equal(subject.link, null);
   assert.equal(host.hosting, null);
 });
+
+test('a tunic sitter with tuckRobe folds forward clear of a chair back, and a face-down corpse keeps thighs flat', () => {
+  const { motion, clock } = pipeline(),
+    sitter = person({ ...LOOK, garb: 'tunic' }),
+    fallen = person(LOOK, { seed: 0.7 });
+
+  sitter.pose = 'sit';
+  sitter.seat = { y: 0.46, table: 0.76, tuckRobe: true };
+  motion.takePose(sitter);
+  play(motion, [sitter], 1.2, clock);
+  assert.ok(sitter.worn.rotation.x < -0.5, `expected tucked tunic skirt < -0.5, got ${sitter.worn.rotation.x}`);
+
+  fallen.pose = 'dead';
+  fallen.fall = -1;
+  motion.takePose(fallen);
+  play(motion, [fallen], 0.8, clock);
+  assert.ok(Math.abs(fallen.legL.rotation.x) < 0.5 && Math.abs(fallen.legR.rotation.x) < 0.5, 'face-down thighs stay flat on floor');
+  assert.ok(fallen.shinR.rotation.x > 0.1, 'one face-down shin relaxes gently upward');
+  assert.ok(finite(sitter) && finite(fallen));
+});

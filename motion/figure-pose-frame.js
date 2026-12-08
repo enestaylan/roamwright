@@ -35,8 +35,8 @@ const BEAST_STRIDE = 0.62, // how far a walking beast's legs swing, and how much
   GUARD_ARM = -0.42, // the sword arm's place on guard, which a free swing starts from and comes back to
   IDLE_SWAY = 0.035, // how far an idle figure's arms drift with its breathing, and an idle beast's body
   IDLE_BOB = 0.008;
-// A backed chair leaves the cloth beneath the sitter and over the front, away from the frame behind.
-const TUCKED_ROBE_DRAPE = { skirtSeated: [0.58, -1.16] };
+// A backed chair leaves tunics and robes beneath the sitter and over the front, away from the frame behind.
+const TUCKED_ROBE_DRAPE = { skirtSeated: [-0.95, -1.16] };
 /**
  * The frame of a world's people, from the steps of the modules it is made of.
  * @param {object} steps - What createFigurePose made: seat, arms, legs, head ({face, head}), gaze, mount ({rideMount}), body
@@ -377,7 +377,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     const supine = w.human ? sstep(0.25, 0.85, pose[LIE]) : 0;
     if (w.human) {
       const kneelShare = w.kneeling ? Math.max(0, w.legsOff - w.seated) : 0;
-      const tuckRobe = a.robe && !a.gearSwings && !a.mount && placedSeat(a)?.tuckRobe;
+      const tuckRobe = !a.gearSwings && !a.mount && placedSeat(a)?.tuckRobe;
       solveGarmentDrape(w.seated, kneelShare, pose[LIE], a.fall, w.go, a.robe, _drape, tuckRobe ? TUCKED_ROBE_DRAPE : undefined);
       w.cloak = lerp(w.cloak + _drape.cloakPitch * 0.35, _drape.cloakPitch, supine);
     }
