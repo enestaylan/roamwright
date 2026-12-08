@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { cycleDelta } from '../math/periodic.js';
 import { clamp, sstep, TAU } from '../math/scalar.js';
-import { BONE } from './quadruped.js';
+import { BONE, rememberBoneRest, restoreBoneRest } from './quadruped.js';
 import { advanceHorsePath, HORSE_REAR_SECONDS, HORSE_STAMP_SECONDS, SCENE_HORSE_IDLE } from './horse-action.js';
 
 const GALLOP = 11, // metres per second
@@ -33,8 +33,7 @@ export function createMountActions({ ground, standHorse, reachArm, hands }) {
 
   function restReins(horse) {
     const ends = horse.H.rig.bones[BONE.crest];
-    if (ends.userData.rest) ends.position.copy(ends.userData.rest);
-    else ends.userData.rest = ends.position.clone();
+    if (!restoreBoneRest(ends)) rememberBoneRest(ends);
   }
 
   function reset(actor) {

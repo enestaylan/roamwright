@@ -306,8 +306,15 @@ test('createCastManager + createCastStage lifecycle: echoes, LOD hysteresis, nea
   await cast.prepareCast(['captain']);
   assert.equal(cast.actors.captain.built, true);
   assert.equal(cast.actors.captain.nearBuilt, true);
-  assert.equal(cast.actors.captain.hi.geometry.userData.uploaded, true);
   assert.ok(paints >= 1);
+  const paintsAfterFirstUpload = paints;
+  await uploadCastMeshes([[cast.actors.captain, true]], handOver, {
+    painted: () => {
+      paints++;
+      return Promise.resolve();
+    },
+  });
+  assert.equal(paints, paintsAfterFirstUpload, 'already-uploaded geometry must not be uploaded again');
 
   // Near -> far hysteresis -> drop near body beyond nearDrop (90m)
   camera.position.set(0, 2, 0);
@@ -441,6 +448,46 @@ test('uploadCastMeshes no-ops before first frame is drawn', async () => {
     },
   );
   assert.equal(called, false);
+});
+
+test('uploadCastMeshes tracks upload per geometry and still uploads a clone', async () => {
+  const makeActor = geometry => {
+    const group = new THREE.Group();
+    group.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()));
+    return { group };
+  };
+  const original = new THREE.BoxGeometry(1, 1, 1);
+  const cloned = original.clone();
+  const actorA = makeActor(original);
+  const actorB = makeActor(cloned);
+
+  let paints = 0;
+  let handed = 0;
+  const handOver = {
+    anyFrameDrawn: () => true,
+    heldBytes: geo => geo.attributes.position.array.byteLength,
+    countHanded: bytes => (handed += bytes),
+    frameFull: () => false,
+  };
+  const painted = () => {
+    paints++;
+    return Promise.resolve();
+  };
+
+  await uploadCastMeshes([[actorA, true]], handOver, { painted });
+  assert.equal(paints, 1);
+  const firstHanded = handed;
+  assert.ok(firstHanded > 0);
+
+  // Calling again on the same geometry must not re-upload it.
+  await uploadCastMeshes([[actorA, true]], handOver, { painted });
+  assert.equal(paints, 1);
+  assert.equal(handed, firstHanded);
+
+  // A BufferGeometry.clone() shares userData by reference, so the clone must still be uploaded.
+  await uploadCastMeshes([[actorB, true]], handOver, { painted });
+  assert.equal(paints, 2);
+  assert.equal(handed, firstHanded * 2);
 });
 
 test('a stage given a frame budget raises each body and each near body through its task', () => {

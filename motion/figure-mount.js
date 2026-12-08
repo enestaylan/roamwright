@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { cycleDelta } from '../math/periodic.js';
 import { TAU, clamp, sstep } from '../math/scalar.js';
-import { BONE } from './quadruped.js';
+import { BONE, rememberBoneRest, restoreBoneRest } from './quadruped.js';
 import { horsePose } from './animal-bearing.js';
 import { FIGURE_ACTS, HAS_RIGHT } from './figure-acts.js';
 import { createMountActions } from './mount-actions.js';
@@ -91,7 +91,7 @@ function horseUnderRider(a, w) {
     // A dismounted rider standing right beside their mount holds the reins near the withers when free-handed.
     const B = a.beside.H.rig.bones,
       ends = B[BONE.crest];
-    ends.userData.rest ??= ends.position.clone();
+    rememberBoneRest(ends);
     const nearHand = a.handR || a.handL;
     if (nearHand && !a.carryingProp && a.pose === 'idle') {
       _hand.setFromMatrixPosition(nearHand.matrixWorld);
@@ -101,7 +101,7 @@ function horseUnderRider(a, w) {
         return;
       }
     }
-    if (ends.userData.rest) ends.position.copy(ends.userData.rest);
+    restoreBoneRest(ends);
     return;
   }
   if (!a.mount) return;
@@ -127,7 +127,7 @@ const FIST = 0.06, // metres below the wrist that the reins pass through the fis
 function reinsInHands(a, act) {
   const B = a.mount.H.rig.bones,
     ends = B[BONE.crest];
-  ends.userData.rest ??= ends.position.clone();
+  rememberBoneRest(ends);
   if (!a.handL || !a.handR) return;
   _hand.setFromMatrixPosition(a.handL.matrixWorld);
   _other.setFromMatrixPosition(a.handR.matrixWorld);
@@ -219,7 +219,7 @@ function createFigureMount({ ground = FLAT, hoofbeat = SILENT, reachArm = SILENT
       a.beside = horse;
     }
     const ends = a.steed.H.rig.bones[BONE.crest];
-    if (afoot && ends.userData.rest) ends.position.copy(ends.userData.rest); // the reins back over the withers
+    if (afoot) restoreBoneRest(ends); // the reins back over the withers
   }
 
   return { rideMount, setAfoot, actions };

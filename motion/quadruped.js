@@ -408,4 +408,34 @@ function bindRig(mesh, rig, others = []) {
   return skinAboutMesh(skeleton, mesh, others); // exact far from the origin (rendering/skin-about-mesh.js)
 }
 
-export { BONE, LEGS, bindRig, makeRig, stepRig };
+// Keyed by bone identity rather than bone.userData: Object3D.clone() deep-copies userData,
+// so storing a bone's rest position on userData would carry one bone's rest onto any clone.
+const boneRestPositions = new WeakMap();
+
+/**
+ * Records a bone's current local position as its rest position if not already stored, and returns it.
+ * @param {THREE.Bone} bone The bone whose rest position is remembered.
+ * @returns {THREE.Vector3} The remembered rest position.
+ */
+function rememberBoneRest(bone) {
+  let rest = boneRestPositions.get(bone);
+  if (!rest) {
+    rest = bone.position.clone();
+    boneRestPositions.set(bone, rest);
+  }
+  return rest;
+}
+
+/**
+ * Restores a bone's local position to its remembered rest position, if one has been recorded.
+ * @param {THREE.Bone} bone The bone to restore.
+ * @returns {boolean} True when a remembered rest position existed and was restored.
+ */
+function restoreBoneRest(bone) {
+  const rest = boneRestPositions.get(bone);
+  if (!rest) return false;
+  bone.position.copy(rest);
+  return true;
+}
+
+export { BONE, LEGS, bindRig, makeRig, rememberBoneRest, restoreBoneRest, stepRig };

@@ -119,6 +119,22 @@ test('the props drawn into a builder of their own make whole triangles', () => {
   }
 });
 
+test('standing and lying sacks keep distinct geometry even though lying clones standing', () => {
+  const { props } = world(3);
+  const standing = new GB();
+  props.sackStanding(standing, C(0x9a8a66), 0, 0, 0, 0, 1, 1);
+  const lying = new GB();
+  // Unit scale (long=1, wide=0.72, high=0.78) makes the transform identity so the raw cached shape decides the bounds.
+  props.sackLying(lying, C(0x9a8a66), 0, 0, 0, 0, 1, 0.72, 0.78);
+  let standMaxY = -Infinity,
+    lieMaxY = -Infinity;
+  for (let i = 1; i < standing.p.length; i += 3) standMaxY = Math.max(standMaxY, standing.p[i]);
+  for (let i = 1; i < lying.p.length; i += 3) lieMaxY = Math.max(lieMaxY, lying.p[i]);
+  assert.ok(Math.abs(standMaxY - 1) < 0.02, `standing sack should reach y=1, got ${standMaxY}`);
+  assert.ok(Math.abs(lieMaxY - 0.78) < 0.02, `lying sack should reach y=0.78, got ${lieMaxY}`);
+  assert.notDeepEqual([...standing.p], [...lying.p], 'lying sack must not reuse standing sack non-indexed geometry');
+});
+
 test('the plants grow the same from one seed and differently from another', () => {
   const one = world(1),
     again = world(1),
