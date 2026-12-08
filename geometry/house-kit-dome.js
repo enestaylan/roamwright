@@ -1,7 +1,8 @@
 // A house kit's dome over a building: its cap (the surface, and ribs from its foot to its crown where it has them), and the
-// built dome a style asks for: a drum with lights under a collar, the cap laid in gores of lead sheet or stone, and a lantern
-// or finial at the crown. Shared by the courtyard house's ribbed dome (house-kit-courtyard-roof.js), the domed building
-// (house-kit-forms.js) and the round house (house-kit-round-house.js). Worker-safe.
+// built dome a style asks for: a drum with lights under a collar, the cap laid in gores of sheet or stone or as one shell of
+// glazed tile or limewashed plaster, and a lantern or finial at the crown. A look may make its smaller domes a house's low
+// saucer. Shared by the courtyard house's roof dome (house-kit-courtyard-roof.js), the domed building (house-kit-forms.js)
+// and the round house (house-kit-round-house.js); a town's far houses read the same form (town-houses.js). Worker-safe.
 import { clamp, TAU } from '../math/scalar.js';
 import { TRS } from './primitives.js';
 import { facePut } from './house-kit-frame.js';
@@ -9,16 +10,52 @@ import { facePut } from './house-kit-frame.js';
 const RIB_STEPS = 6, // the pieces of a rib from the dome's foot to its crown; in a lean kit (the kit frame's kitNew) fewer
   LEAN_RIB_STEPS = 3,
   LIGHT_GAP = 3.2, // metres of drum round the dome to each light
+  LIGHTS_FROM = 0.6, // metres: a drum lower than this is a plain ring, too low for a light
   LANTERN_FROM = 4, // metres: a dome narrower than this radius has a finial at its crown, not a lantern
   LANTERN_SHARE = 0.12, // a lantern's radius, a share of its dome's
   COLLAR = 0.16; // metres the collar under a dome stands
 
 /**
- * A built dome's look, as a house style's `dome` gives it: what a style leaves out takes these.
- * `rise`, its height over its radius; `drum`, the drum's height as a share of the dome's width (0.8 to 3.2 m); `lantern`, the
- * least radius (metres) given a lantern at its crown, else a finial.
+ * What a built dome's cap is laid in, by a look's `laid`: the kit's kind it is drawn in, and whether it is laid in gores
+ * (sheet or stone, each gore flat) or as one smooth shell (tile or plaster over brick).
+ * `sheet`: lead or copper sheet, in the kit's roof; `tile`: glazed tile, the roof; `stone`: the stone; `plaster`: a limewashed
+ * shell, the kit's wall.
  */
-export const BUILT_DOME = Object.freeze({ rise: 0.9, drum: 0.07, lantern: LANTERN_FROM });
+const LAID = Object.freeze({
+  sheet: { surface: 'roof', gored: true },
+  tile: { surface: 'roof', gored: false },
+  stone: { surface: 'stone', gored: true },
+  plaster: { surface: 'wall', gored: false },
+});
+
+/**
+ * A built dome's look, as a house style's `dome` (or a town's, a house spec's `domeLook`) gives it: what a look leaves out
+ * takes these. `rise`, its height over its radius; `drum`, the drum's height as a share of the dome's width (0.8 to 3.2 m)
+ * where its builder does not give one; `lantern`, the least radius (metres) given a lantern at its crown, else a finial;
+ * `laid`, what its cap is laid in (`sheet`, `tile`, `stone` or `plaster`; a spec's `domeStone` lays it in stone); `saucer`,
+ * null, or `{ under, rise, drum, laid }`: every dome narrower than `under` metres is a house's low saucer of that rise, on a
+ * drum `drum` metres high (none at 0) and laid as `laid` (the look's own where it gives none).
+ */
+export const BUILT_DOME = Object.freeze({ rise: 0.9, drum: 0.07, lantern: LANTERN_FROM, laid: 'sheet', saucer: null });
+
+/**
+ * How a built dome of radius r stands under a look: the same for a house built near and its far form, so the two agree.
+ * @param {object} look - A look (BUILT_DOME's keys; those left out are BUILT_DOME's).
+ * @param {number} r - The dome's radius in metres.
+ * @param {number} [drum] - The building's own drum height in metres; left out, the look's share of the dome's width.
+ * @returns {{rise: number, drum: number, laid: string, lantern: boolean}} Its rise over its radius, its drum's height in
+ * metres (0 for none), what its cap is laid in, and whether a lantern stands at its crown.
+ */
+export function builtDomeForm(look, r, drum) {
+  const full = { ...BUILT_DOME, ...look },
+    saucer = full.saucer && r < full.saucer.under ? full.saucer : null;
+  return {
+    rise: saucer ? saucer.rise : full.rise,
+    drum: saucer ? saucer.drum : (drum ?? clamp(r * 2 * full.drum, 0.8, 3.2)),
+    laid: (saucer && saucer.laid) || full.laid,
+    lantern: !saucer && r >= full.lantern,
+  };
+}
 
 /**
  * Makes a house kit's domes, bound to its parts.
@@ -32,8 +69,10 @@ export const BUILT_DOME = Object.freeze({ rise: 0.9, drum: 0.07, lantern: LANTER
  * radius r on base and returns the height of its crown: `options.rise` (its height over r, 1), `shape` (a unit half sphere,
  * `dome16`), `surface` (the kit's kind it is drawn in, 'roof'), `ribs` (ribs from foot to crown, 0) and `ribColour`.
  * `builtDome(kit, house, spec, o)` builds a whole dome at the frame's middle: `o.r` its radius, `o.y` the foot of its drum,
- * `o.look` the style's dome (`BUILT_DOME`'s keys), `o.colour` the cap's colour, `o.stone` laid in stone (else lead sheet, in
- * the kit's roof), `o.drum` false for a collar alone (a round house's wall is its drum). It returns the crown's height.
+ * `o.look` the look (`BUILT_DOME`'s keys), `o.colour` the cap's colour, `o.stone` laid in stone whatever the look says,
+ * `o.drum` false for a collar alone (a round house's wall is its drum) or the drum's height in metres (`builtDomeForm`),
+ * `o.drumColour` and `o.drumSurface` the colour and kit's kind of its drum, collar and lantern (the house's trim, in stone),
+ * `o.finial` a builder's own finial (`kit, y, size`, at the frame's middle; the kit's). It returns the crown's height.
  */
 export function createKitDome({ U, kitPush, kitPop, palette, kitFinial }) {
   const { windowLight: WARM, black: BLACK } = palette;
@@ -81,35 +120,38 @@ export function createKitDome({ U, kitPush, kitPop, palette, kitFinial }) {
   }
 
   function builtDome(kit, house, s, o) {
-    const look = { ...BUILT_DOME, ...o.look },
-      r = o.r,
-      surface = o.stone ? 'stone' : 'roof';
+    const r = o.r,
+      form = builtDomeForm(o.look, r, typeof o.drum === 'number' ? o.drum : undefined),
+      laid = LAID[o.stone ? 'stone' : form.laid] ?? LAID.sheet,
+      cap = { rise: form.rise, shape: laid.gored ? (U.domeGored ?? U.dome16) : U.dome16, surface: laid.surface },
+      trim = o.drumColour ?? house.trim,
+      walls = kit[o.drumSurface ?? 'stone'],
+      finial = o.finial ?? kitFinial;
     let y = o.y;
-    if (o.drum !== false) {
-      const drum = clamp(r * 2 * look.drum, 0.8, 3.2);
-      kit.stone.add(U.cyl16, house.trim, TRS(0, y, 0, r * 2 + 0.1, drum, r * 2 + 0.1));
-      drumLights(kit, house, r + 0.05, y + drum * 0.25, drum * 0.5);
-      y += drum;
+    if (o.drum !== false && form.drum > 0) {
+      walls.add(U.cyl16, trim, TRS(0, y, 0, r * 2 + 0.1, form.drum, r * 2 + 0.1));
+      if (form.drum >= LIGHTS_FROM) drumLights(kit, house, r + 0.05, y + form.drum * 0.25, form.drum * 0.5);
+      y += form.drum;
     }
-    kit.stone.add(U.cyl16, house.trim, TRS(0, y, 0, r * 2 + 0.3, COLLAR, r * 2 + 0.3));
-    const top = domeCap(kit, 0, 0, y + COLLAR - 0.04, r, o.colour, { rise: look.rise, shape: U.domeGored ?? U.dome16, surface });
-    if (r < look.lantern) {
-      kitFinial(kit, top - 0.05, clamp(r * 0.3, 0.7, 1.2));
+    walls.add(U.cyl16, trim, TRS(0, y, 0, r * 2 + 0.3, COLLAR, r * 2 + 0.3));
+    const top = domeCap(kit, 0, 0, y + COLLAR - 0.04, r, o.colour, cap);
+    if (!form.lantern) {
+      finial(kit, top - 0.05, clamp(r * 0.3, 0.7, 1.2));
       return top;
     }
-    // The lantern: a little drum of stone open on its sides, under a cap of the dome's own, and a finial over it.
+    // The lantern: a little drum open on its sides, under a cap of the dome's own, and a finial over it.
     const lr = r * LANTERN_SHARE,
       lh = lr * 1.5,
       foot = top - lr * 0.2;
-    kit.stone.add(U.cyl16, house.trim, TRS(0, foot, 0, lr * 2, lh, lr * 2));
+    walls.add(U.cyl16, trim, TRS(0, foot, 0, lr * 2, lh, lr * 2));
     for (let q = 0; q < 6; q++) {
       kitPush(0, 0, 0, ((q + 0.5) * TAU) / 6);
       facePut(0, 0, lr * Math.cos(Math.PI / 16) + 0.02)(kit.glass, U.quad, BLACK, 0, foot + lh * 0.2, 0.02, lr * 0.55, lh * 0.6, 1);
       kitPop();
     }
-    kit.stone.add(U.cyl16, house.trim, TRS(0, foot + lh, 0, lr * 2.3, lr * 0.15, lr * 2.3));
-    const crown = domeCap(kit, 0, 0, foot + lh + lr * 0.15, lr * 1.1, o.colour, { rise: 1, shape: U.domeGored ?? U.dome16, surface });
-    kitFinial(kit, crown - 0.05, clamp(lr * 0.5, 0.6, 1.4));
+    walls.add(U.cyl16, trim, TRS(0, foot + lh, 0, lr * 2.3, lr * 0.15, lr * 2.3));
+    const crown = domeCap(kit, 0, 0, foot + lh + lr * 0.15, lr * 1.1, o.colour, { ...cap, rise: 1 });
+    finial(kit, crown - 0.05, clamp(lr * 0.5, 0.6, 1.4));
     return crown;
   }
 

@@ -250,6 +250,36 @@ test('a far house gives a wind tower its default height too', () => {
   assert.deepEqual(calls, explicit);
 });
 
+test("a town's dome look reaches its domed houses, and their far drum and dome stand at the near build's height", () => {
+  const houses = createTownHouses();
+  const look = { rise: 1, lantern: 9, saucer: { under: 4.5, rise: 0.5, drum: 0.4 } };
+  const K = { p: { domeLook: look }, sp: {} };
+  const collect = s => {
+    const calls = [];
+    houses.raiseHouse(K, { add: (...args) => (calls.push(args), calls.length) }, { add: () => {} }, s);
+    return calls;
+  };
+  const house = dome => ({ x: 0, y: 0, z: 0, rot: 0, w: 12, d: 12, h: 6, col: [0.6, 0.5, 0.4], rc: [0.3, 0.4, 0.5], dome });
+  const saucer = house([0, 0, 3, 0.15]),
+    hall = house([0, 0, 9.5, 0.15, 3.2]),
+    flat = house(null);
+  const [saucerDrum, saucerDome] = collect(saucer).slice(-2),
+    [hallDrum, hallDome] = collect(hall).slice(-2);
+  collect(flat);
+  assert.equal(saucer.domeLook, look, 'a domed house takes its town look');
+  assert.ok(!('domeLook' in flat), 'a house with no dome is left as it was');
+  // [kind, x, y, z, sx, sy, sz, ...]: the saucer on its 0.4 m drum at half rise; the hall on its own drum at full rise
+  assert.equal(saucerDrum[0], 'cyl');
+  assert.ok(Math.abs(saucerDrum[5] - 0.55) < 1e-9 && Math.abs(saucerDome[5] - 3) < 1e-9);
+  assert.ok(Math.abs(saucerDome[2] - (6 + 0.15 + 0.4 + 0.12)) < 1e-9);
+  assert.ok(Math.abs(hallDrum[5] - 3.35) < 1e-9 && Math.abs(hallDome[5] - 19) < 1e-9);
+  // a town without a look keeps its full half sphere on the 0.75 m drum
+  const plain = house([0, 0, 3, 0.15]),
+    calls = [];
+  houses.raiseHouse({ p: {}, sp: {} }, { add: (...args) => (calls.push(args), calls.length) }, { add: () => {} }, plain);
+  assert.ok(Math.abs(calls.at(-1)[5] - 6) < 1e-9 && !('domeLook' in plain));
+});
+
 test('a pitched district lays gabled, hipped and domed houses whose far roofs match their near forms', () => {
   const pitched = {
     style: 'stone',

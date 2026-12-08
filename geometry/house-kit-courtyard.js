@@ -11,7 +11,8 @@
 // share), `buttress`, `stair` (the face, 2 or 3, of a stair up the outside), `crenel`; `hex` for a six-faced tower; `court`
 // [w, d] for wings round a court; and on the roof `gallery` ({x, z, w, h, d, cap}), `up` [x, z, w, d, height] (a room), `wind` [x,
 // z, base] and `windH` (a wind tower; `WIND_TOWER_HEIGHT` when left out), `dome` [x, z, r, base, drum] and `rc` (its colour),
-// `watchTower` (a roof kept clear).
+// with `domeLook` (house-kit-dome.js's BUILT_DOME keys) a built dome and with `domeStone` laid in stone; `watchTower` (a roof
+// kept clear).
 import { dim } from '../math/color.js';
 import { pickR } from '../math/random.js';
 import { TAU } from '../math/scalar.js';
@@ -60,7 +61,7 @@ export const middleDoor = w => baysOf(w) >> 1;
 export function createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, parts, roof }) {
   const WARM = palette.windowLight,
     { beamEnds, courtyardDoor, courtyardWindow, lantern, parapet, shopFront, waterJar } = parts,
-    { ribbedDome, roofGallery, roofRoom, terrace, windTower } = roof;
+    { builtRoofDome, ribbedDome, roofGallery, roofRoom, terrace, windTower } = roof;
 
   // The colours and choices one house carries through its parts.
   function houseLook(house, s) {
@@ -341,7 +342,9 @@ export function createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, p
     }
     if (s.dome) {
       const [x, z, r, base, drum] = s.dome;
-      ribbedDome(kit, look, x, z, h + base, r, s.rc, drum);
+      // a town's look makes it a built dome (its town-house builder gives the spec its `domeLook`), else it is ribbed
+      if (s.domeLook) builtRoofDome(kit, look, x, z, h + base, r, s.rc, drum, s.domeLook, !!s.domeStone);
+      else ribbedDome(kit, look, x, z, h + base, r, s.rc, drum);
       avoid.push([x, z, r + 0.4, r + 0.4]);
     }
     if (s.stair >= 2) avoid.push([s.stair === 2 ? w / 2 - 0.6 : -w / 2 + 0.6, 0, 0.8, d / 2]);

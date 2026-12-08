@@ -14,6 +14,7 @@ import { galleryParts as defaultGalleryParts, WIND_TOWER_HEIGHT } from './house-
 import { HOUSE } from './town-plan.js';
 import { PITCHED_DEFAULTS } from './town-pitched.js';
 import { burnHouse } from './town-burned.js';
+import { builtDomeForm } from './house-kit-dome.js';
 
 const STOREY = 3.05; // nominal storey height in metres
 const PARAPET = 0.85; // rooftop parapet height in metres
@@ -57,7 +58,9 @@ const DEFAULT_STYLES = {
  * with `pitched` (an object, {@link PITCHED_DEFAULTS} filling what it leaves out) lays gabled and hipped houses of the house
  * kit's `gable`, `hip` and `dome` forms, `style` naming the house kit's style for them, `render` their walls and `storeys`
  * their storeys; it draws from the town's random stream only on its own lots, so a courtyard district keeps its stream.
- * A style with `burned` (`{ share }`, or `true`) is a district fire went through (`burnHouse`, town-burned.js).
+ * A style with `burned` (`{ share }`, or `true`) is a district fire went through (`burnHouse`, town-burned.js). A town whose
+ * plan (`K.p`) names a `domeLook` (house-kit-dome.js's BUILT_DOME keys) gives it to every domed house raised in it, whose
+ * roof dome is then a built dome, near and far.
  * @param {object} [options.common] - Shared fallback palettes (`{ brick, domes, marketShade }`).
  * @param {string} [options.form='courtyard'] - House-kit `form` key written onto generated specs.
  * @param {string} [options.defaultDistrict='default'] - Fallback district key for standalone houses with no district.
@@ -378,17 +381,22 @@ export function createTownHouses({
       ids.push(town.add('box', px, y + s.h + wb, pz, 1.9, (s.windH ?? WIND_TOWER_HEIGHT) + 0.4, 1.9, rot, s.col));
     }
     if (s.dome) {
-      const [dx, dz, r, db, drum = 0.75] = s.dome;
+      const [dx, dz, r, db, ownDrum = 0.75] = s.dome;
+      // a built dome (a town's `domeLook`) stands far on the drum and at the rise its near build has
+      const form = s.domeLook ? builtDomeForm(s.domeLook, r, ownDrum) : null,
+        drum = form ? form.drum : ownDrum,
+        rise = form ? form.rise : 1;
       const [px, pz] = at(dx, dz);
       ids.push(
         town.add('cyl', px, y + s.h + db, pz, r * 2.1, drum + 0.15, r * 2.1, rot, s.col),
-        town.add('dome', px, y + s.h + db + drum + 0.12, pz, r * 2, r * 2, r * 2, rot, s.rc),
+        town.add('dome', px, y + s.h + db + drum + 0.12, pz, r * 2, r * 2 * rise, r * 2, rot, s.rc),
       );
     }
     return ids;
   }
 
   function raiseHouse(K, town, quarter, s) {
+    if (s.dome && K.p?.domeLook) s.domeLook = K.p.domeLook; // its roof dome a built dome, in its town's look
     quarter.add(s, farHouse(town, s, s.x, s.y, s.z, s.rot));
     const half = s.cap ? s.r : null; // a round house's drum: its square half-size (the colliders are boxes)
     addBox(K.sp, s.x, s.z, half ?? s.w / 2, half ?? s.d / 2, s.rot);

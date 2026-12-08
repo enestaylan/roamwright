@@ -1,5 +1,5 @@
-// What stands on a courtyard house's roof: a wind tower, a ribbed dome on its drum, a room set back from the front, an open
-// sleeping gallery, and the terrace's awning, washing, jars and pigeon cote. Worker-safe.
+// What stands on a courtyard house's roof: a wind tower, a ribbed dome on its drum (or a built one, in a look of its town's), a
+// room set back from the front, an open sleeping gallery, and the terrace's awning, washing, jars and pigeon cote. Worker-safe.
 import { dim } from '../math/color.js';
 import { pickR } from '../math/random.js';
 import { TAU } from '../math/scalar.js';
@@ -42,8 +42,10 @@ export function galleryParts(g, render, box) {
  * @param {Function} o.kitPop - The kit frame's pop.
  * @param {object} o.palette - The house palette.
  * @param {object} o.parts - The courtyard parts (`createCourtyardParts`).
- * @param {object} o.domes - The kit's domes (`createKitDome`): a ribbed dome's cap is theirs.
- * @returns {object} `windTower(kit, look, x, z, base, h)`; `ribbedDome(kit, look, x, z, y, r, colour, drum)`; `terrace(kit,
+ * @param {object} o.domes - The kit's domes (`createKitDome`): a ribbed dome's cap is theirs, and a built dome all theirs.
+ * @returns {object} `windTower(kit, look, x, z, base, h)`; `ribbedDome(kit, look, x, z, y, r, colour, drum)`; `builtRoofDome(kit,
+ * look, x, z, y, r, colour, drum, domeLook, stone)`, a built dome (house-kit-dome.js) in `domeLook` on the same drum, its drum
+ * and collar of the house's render, under the same brass finial; `terrace(kit,
  * look, spec, avoid)`, the terrace's furniture kept clear of `avoid` ([x, z, half-width, half-depth] each); `roofRoom(kit, look,
  * up, h)`, a room [x, z, w, d, height] on the roof at h; `roofGallery(kit, g, h, render, timber)`. `look` is the house's look
  * (house-kit-courtyard.js).
@@ -97,10 +99,33 @@ export function createCourtyardRoof({ U, kitPush, kitPop, palette, parts, domes 
     kit.wall.add(U.cyl16, dim(look.render, 1.07), TRS(x, y + drum, z, r * 2.2, 0.12, r * 2.2));
     const base = y + drum + 0.12,
       top = domes.domeCap(kit, x, z, base, r, col, { ribs: RIBS, ribColour: dim(col, col[2] > col[0] ? 1.35 : 1.08) });
-    kit.cloth.add(U.cyl6, look.brass, TRS(x, top - 0.05, z, 0.14, 0.5, 0.14));
-    kit.cloth.add(U.sph, look.brass, TRS(x, top + 0.42, z, 0.3, 0.3, 0.3));
-    kit.cloth.add(U.sph, look.brass, TRS(x, top + 0.7, z, 0.2, 0.2, 0.2));
-    kit.cloth.add(U.cone6, look.brass, TRS(x, top + 0.8, z, 0.08, 0.7, 0.08));
+    brassFinial(kit, look, x, z, top, 1);
+  }
+
+  // A finial of brass standing at y over (x, z): a stem, two balls and a spike, `size` times its usual height.
+  function brassFinial(kit, look, x, z, y, size) {
+    kit.cloth.add(U.cyl6, look.brass, TRS(x, y - 0.05, z, 0.14 * size, 0.5 * size, 0.14 * size));
+    kit.cloth.add(U.sph, look.brass, TRS(x, y + 0.42 * size, z, 0.3 * size, 0.3 * size, 0.3 * size));
+    kit.cloth.add(U.sph, look.brass, TRS(x, y + 0.7 * size, z, 0.2 * size, 0.2 * size, 0.2 * size));
+    kit.cloth.add(U.cone6, look.brass, TRS(x, y + 0.8 * size, z, 0.08 * size, 0.7 * size, 0.08 * size));
+  }
+
+  // A built dome of radius r over a room whose roof is at y, in its town's look: the kit's built dome (its drum, collar, cap
+  // and lantern) at (x, z), the drum and collar of the house's render as the ribbed dome's are, the finial its brass.
+  function builtRoofDome(kit, look, x, z, y, r, col, drum = DRUM, domeLook, stone) {
+    kitPush(x, 0, z);
+    domes.builtDome(kit, look.house, null, {
+      r,
+      y,
+      look: domeLook,
+      colour: col,
+      stone,
+      drum,
+      drumColour: dim(look.render, 1.02),
+      drumSurface: 'wall',
+      finial: (k, top, size) => brassFinial(k, look, 0, 0, top + 0.05, size),
+    });
+    kitPop();
   }
 
   // What lives on a roof terrace: an awning of cloth on poles, washing on a line, jars and a mat, here and there a pigeon cote.
@@ -203,5 +228,5 @@ export function createCourtyardRoof({ U, kitPush, kitPop, palette, parts, domes 
       kit.wood.box(g.x + ((i + 0.5) / joists - 0.5) * (g.w - 0.35), h + g.h, g.z + g.d / 2 - 0.16, 0.18, 0.14, 0.38, timber);
   }
 
-  return { ribbedDome, roofGallery, roofRoom, terrace, windTower };
+  return { builtRoofDome, ribbedDome, roofGallery, roofRoom, terrace, windTower };
 }

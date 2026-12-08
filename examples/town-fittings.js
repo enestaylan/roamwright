@@ -142,6 +142,9 @@ const frame = townFrame({
     wall: 0xd8cbaa,
     yard: { from: 20, to: 112 },
     seawall: { centre: 95, moles: [[195, 5.2, -0.18]] },
+    // its domes built in glazed tile: low saucers on the houses and towers, the halls' fuller on their drums, a lantern on the
+    // palace's great dome
+    domeLook: { rise: 0.95, lantern: 8, laid: 'tile', saucer: { under: 4.5, rise: 0.5, drum: 0.8 } },
   },
   water: 0,
 });
