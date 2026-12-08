@@ -30,7 +30,8 @@
 export function measureEdges(lod, at) {
   const { view, place, edges } = lod,
     jitter = lod.jitter > 0 ? lod.jitter : lod.defaultJitter,
-    near = Math.min(view.detail, at.near) * view.lensScale * view.rangeScale,
+    nearLens = Math.min(view.lensScale, lod.nearLensCap),
+    near = Math.min(view.detail, at.near) * nearLens * view.rangeScale,
     far =
       (place.hasImp ? view.farToImp * view.lensScale : Math.min(view.distance * Math.max(1, view.lensScale), at.until)) * view.rangeScale,
     imp = (place.hasImp ? Math.min(view.impMax * view.impLensBoost, at.until) : far) * view.rangeScale;
@@ -38,7 +39,7 @@ export function measureEdges(lod, at) {
   edges.far = far;
   edges.imp = imp;
   edges.jitter = jitter;
-  edges.nearHyst = lod.nearHysteresis * view.lensScale;
+  edges.nearHyst = lod.nearHysteresis * nearLens;
   edges.farHyst = lod.farHysteresis * view.lensScale;
   edges.nearMin = near > 0 ? near * (1 - jitter) - edges.nearHyst : -Infinity;
   edges.nearMax = near > 0 ? near * (1 + jitter) + edges.nearHyst : -Infinity;

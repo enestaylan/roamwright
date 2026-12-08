@@ -98,11 +98,11 @@ function meshBoulders(boulders, { rock, material, group }) {
  * @param {object} o
  * @param {THREE.Object3D} o.group - Where the meshes are added.
  * @param {Function} o.materialOf - `materialOf(form)`: what a cell of the form is drawn with, asked once a cell.
- * @param {Array<{sight?: boolean, layer?: number, near?: number}>} [o.forms] - What each form is, by form: whether `sight` is told
- *   of its meshes, the layer it is drawn on (0 by default), and the distance in metres within which its near version is shown, if
- *   not the level of detail's own.
+ * @param {Array<{sight?: boolean, layer?: number, near?: number, pad?: number}>} [o.forms] - What each form is, by form: whether `sight` is told
+ *   of its meshes, the layer it is drawn on (0 by default), the distance in metres within which its near version is shown, if
+ *   not the level of detail's own, and an optional frustum-culling padding radius in metres.
  * @param {Function} [o.sight] - `sight(mesh)`: told of the near mesh of every form that says so.
- * @returns {Array<object>} The cells: `{ mesh, lo, full, cx, cz, r, near }`.
+ * @returns {Array<object>} The cells: `{ mesh, lo, full, cx, cy, cz, r, near, pad }`.
  */
 function meshCoverCells(placed, models, { group, materialOf, forms = [], sight = () => {} }) {
   const cells = [];
@@ -124,7 +124,9 @@ function meshCoverCells(placed, models, { group, materialOf, forms = [], sight =
     }
     group.add(mesh, lo);
     const { center, radius } = mesh.boundingSphere;
-    cells.push({ mesh, lo, full: mesh.count, cx: center.x, cz: center.z, r: radius, near: kind.near });
+    const cell = { mesh, lo, full: mesh.count, cx: center.x, cy: center.y, cz: center.z, r: radius, near: kind.near };
+    if (kind.pad !== undefined) cell.pad = kind.pad;
+    cells.push(cell);
   }
   return cells;
 }

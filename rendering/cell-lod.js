@@ -23,6 +23,7 @@
 import { lodOf } from './cell-lod-cell.js';
 import { batchCells } from './cell-lod-batch.js';
 import { createFarMaterials } from './cell-lod-far-material.js';
+import { createFrustumState, prepareFrustum, resetFrustumState } from './cell-lod-frustum.js';
 import { showCell } from './cell-lod-tiers.js';
 import { endUpdate } from './cell-lod-shown.js';
 import { resolveCellLodOptions } from './cell-lod-options.js';
@@ -44,7 +45,13 @@ import { resolveCellLodOptions } from './cell-lod-options.js';
  * @property {number} impostorHysteresis - Metres of hysteresis at the impostors' outer edge.
  * @property {number} farDistanceShare - The `far -> impostor` distance as a multiple of the distance, where none is given.
  * @property {number} impostorDistanceShare - The impostors' outer distance as a multiple of it.
+ * @property {number} nearLensCap - The most a long lens stretches the `near -> far` distance by.
  * @property {number} impostorLensCap - The most a long lens stretches the impostors' outer distance by.
+ * @property {number} frustumMargin - Degrees added to `camera.fov` when building a culling frustum.
+ * @property {number} frustumPad - Default sphere padding radius in metres for frustum culling.
+ * @property {number} frustumRefitCos - Cosine of the camera turn angle during `holdHandover` that triggers a frustum refresh.
+ * @property {number} frustumRefitMetresSq - Squared camera movement distance during `holdHandover` that triggers a frustum refresh.
+ * @property {import('./cell-lod-frustum.js').FrustumState} frustum - Reusable frustum-culling state.
  * @property {number} impostorSquare - Metres: the side of the square of ground an impostor batch covers.
  * @property {{ data: Float32Array | null, tex: THREE.DataTexture | null }} table - The table of what is shown: one entry a
  *   cell, or a copy where copies hand over one by one.
@@ -102,7 +109,12 @@ export function createCellLod(options = {}) {
       impostorHysteresis,
       farDistanceShare,
       impostorDistanceShare,
+      nearLensCap,
       impostorLensCap,
+      frustumMargin,
+      frustumPad,
+      frustumRefitCos,
+      frustumRefitMetresSq,
       impostorAtlas,
       impostorSquare,
     } = resolveCellLodOptions(options),
@@ -122,8 +134,14 @@ export function createCellLod(options = {}) {
     impostorHysteresis,
     farDistanceShare,
     impostorDistanceShare,
+    nearLensCap,
     impostorLensCap,
+    frustumMargin,
+    frustumPad,
+    frustumRefitCos,
+    frustumRefitMetresSq,
     impostorSquare,
+    frustum: createFrustumState(),
     table: { data: null, tex: null },
     shown,
     batches: [],
@@ -152,7 +170,16 @@ export function createCellLod(options = {}) {
       impLensBoost: 1,
       changed: false,
     },
-    place: { horizontalSq: 0, rawHorizDist: 0, detailDistance: 0, hasFar: false, hasImp: false },
+    place: {
+      horizontalSq: 0,
+      rawHorizDist: 0,
+      detailDistance: 0,
+      hasFar: false,
+      hasImp: false,
+      frustumState: 2,
+      pad: 0,
+      shadowRangeSq: 0,
+    },
     edges: {
       near: 0,
       far: 0,
@@ -197,9 +224,15 @@ export function createCellLod(options = {}) {
    * @param {number} [rangeScale=1] Quality multiplier scaling all thresholds and cell radii.
    * @param {object} [updateOptions]
    * @param {number} [updateOptions.lensScale=1] Perspective magnification (`detailLens(camera, refFov)`) scaling LOD handover distances.
-   * @param {boolean} [updateOptions.holdHandover=false] When `true`, locks active LOD tiers during a held scene shot until the next cut.
+   * @param {boolean} [updateOptions.holdHandover=false] When `true`, locks active LOD tiers during a held scene shot until the next cut
+   *   (while still refreshing frustum visibility if `camera` turns or moves past the frustum margin).
    * @param {number} [updateOptions.farDistance] Metres at which impostor-enabled cells hand over `far -> impostor` (defaults to `distance * 0.3`).
    * @param {number} [updateOptions.impostorDistance] Metres past which impostor-enabled cells cull (defaults to `distance * 2.2`).
+   * @param {import('three').PerspectiveCamera | null} [updateOptions.camera] Optional camera for margin-padded cell and per-instance frustum culling.
+   * @param {import('three').Frustum | null} [updateOptions.frustum] Optional explicit culling frustum overriding `camera`.
+   * @param {number} [updateOptions.shadowRange=0] Metres around the camera within which shadow-casting cells/instances stay unculled outside the frustum.
+   * @param {number} [updateOptions.frustumMargin] Degrees added to `camera.fov` for frustum culling (defaults to `options.frustumMargin`).
+   * @param {number} [updateOptions.frustumPad] Default sphere padding radius in metres for frustum culling (defaults to `options.frustumPad`).
    */
   function update(cells, cx, cz, distance, detail, density, cy, rangeScale = 1, updateOptions) {
     const view = lod.view;
@@ -208,7 +241,10 @@ export function createCellLod(options = {}) {
       lod.sharedImpostorMaterial.userData.impostorUniforms.uImpLens.value.x = 1 / view.lensScale;
     }
     // 1. the view of this fitting; while a shot is held, every cell keeps the tier it was given at the last fitting
-    if (updateOptions?.holdHandover && lod.hasSnapshot) return;
+    //    unless a culling camera turned or moved past its margin (in which case only frustum visibility refreshes).
+    const held = Boolean(updateOptions?.holdHandover && lod.hasSnapshot);
+    prepareFrustum(lod.frustum, lod, updateOptions, held);
+    if (held && (!lod.frustum.active || !lod.frustum.needsRefresh)) return;
     view.cx = cx;
     view.cz = cz;
     view.cy = cy;
@@ -230,6 +266,7 @@ export function createCellLod(options = {}) {
   /** Clears held handover state so the next `update` recomputes immediately even if `holdHandover` is set. */
   function resetHandover() {
     lod.hasSnapshot = false;
+    resetFrustumState(lod.frustum);
   }
 
   return { batch, update, batches: lod.batches, impostorBatches: lod.impostorBatches, resetHandover };

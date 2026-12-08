@@ -231,9 +231,12 @@ test('a shrub and a tussock have a near and a lighter far form', () => {
   assertFinite({ near, far }, 'shrub');
   assert.ok(floats(far) > 0 && floats(far) < floats(near));
   const tuft = tussockGeometry(mulberry32(2), false, PLAIN_GRASS),
-    tuftFar = tussockGeometry(mulberry32(2), true, PLAIN_GRASS);
+    tuftFar = tussockGeometry(mulberry32(2), true, PLAIN_GRASS),
+    dryForm = { tones: PLAIN_GRASS.tones, blades: 24, wide: 0.03, mound: null, tall: [0.3, 0.6], lean: [0.1, 0.35], outward: 0.12 },
+    dryFar = tussockGeometry(mulberry32(2), true, dryForm);
   for (const name of ['position', 'normal', 'color']) assert.ok(tuft.attributes[name], name);
   assert.ok(tuftFar.attributes.position.count < tuft.attributes.position.count);
+  assert.equal(dryFar.attributes.position.count, 18, 'moundless far tussock emits 6 blade triangles without reading thatch');
 });
 
 test("a shrub's dry-stalk leaves take their own straw palette without moving the plant", () => {

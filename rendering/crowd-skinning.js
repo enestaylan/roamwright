@@ -147,14 +147,18 @@ export function castCrowdShadow(scene, batch, geometry, [depth, distance], max =
 /**
  * Publishes the active colour, depth-first and shadow instance counts and uploads only the populated prefix of each dynamic
  * buffer (the depth drawn first reads the colour mesh's own matrices and rows, so it uploads nothing of its own).
+ *
+ * @param {object} batch Crowd batch created by `createCrowdBatch`.
+ * @param {boolean} [depthFirst=true] Whether the depth-first prepass mesh draws this frame.
  */
-export function flushCrowdBatch(batch) {
+export function flushCrowdBatch(batch, depthFirst = true) {
   const { mesh, first, rows, count, shadow, shadowRows } = batch;
   mesh.count = count;
   mesh.visible = count > 0;
   if (first) {
-    first.count = count;
-    first.visible = count > 0;
+    const drawFirst = depthFirst && count > 0;
+    first.count = drawFirst ? count : 0;
+    first.visible = drawFirst;
   }
   if (count > 0) {
     mesh.instanceMatrix.clearUpdateRanges();

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { PerspectiveCamera } from 'three';
+import { createPaddedFrustum } from 'roamwright/rendering/cell-lod-frustum.js';
 import { castCrowdShadow, createCrowdBatch, flushCrowdBatch } from 'roamwright/rendering/crowd-skinning.js';
 import { detailLens, withinDetailRange, detailLevel, updateNearGroups } from 'roamwright/rendering/detail-range.js';
 
@@ -108,4 +109,37 @@ test('updateNearGroups toggles near and far visibility with 2D/3D range, from bo
   );
   updateNearGroups(groups, { x: -19, y: 2, z: 0 });
   assert.equal(raised, 1, 'raise runs once');
+
+  // Optional frustum culling against entry.box hides both near and far meshes when out of view.
+  const cam = new PerspectiveCamera(40, 16 / 9, 0.5, 500);
+  cam.position.set(0, 5, 0);
+  cam.lookAt(0, 5, -50);
+  cam.updateMatrixWorld();
+  const frustum = createPaddedFrustum(8)(cam);
+  const nearIn = { visible: false },
+    farIn = { visible: false },
+    nearOut = { visible: true },
+    farOut = { visible: true };
+  const boxed = [
+    {
+      group: nearIn,
+      far: farIn,
+      x: 0,
+      y: 2,
+      z: -20,
+      range: 50,
+      box: new THREE.Box3(new THREE.Vector3(-4, 0, -24), new THREE.Vector3(4, 3, -16)),
+    },
+    {
+      group: nearOut,
+      far: farOut,
+      x: 0,
+      y: 2,
+      z: 20,
+      range: 50,
+      box: new THREE.Box3(new THREE.Vector3(-4, 0, 16), new THREE.Vector3(4, 3, 24)),
+    },
+  ];
+  updateNearGroups(boxed, cam.position, frustum);
+  assert.deepEqual([nearIn.visible, farIn.visible, nearOut.visible, farOut.visible], [true, false, false, false]);
 });
