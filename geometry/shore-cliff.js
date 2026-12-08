@@ -44,7 +44,8 @@ export const SHORE_CLIFF_DEFAULTS = Object.freeze({
  *   land from above with x east and z south, the sea lies to the line's left).
  * @param {object} options
  * @param {(x: number, z: number) => number} options.top - The land's height at (x, z).
- * @param {number} options.water - The water's level.
+ * @param {number | ((x: number, z: number) => number)} options.water - The water's level, or its level at a place along the line (a
+ *   river's, which falls toward its mouth).
  * @param {Partial<typeof SHORE_CLIFF_DEFAULTS>} [options.look] - Changes to {@link SHORE_CLIFF_DEFAULTS}.
  * @param {(x: number, z: number) => boolean} [options.skip] - Where along the line no cliff stands (a harbour's mouth).
  * @param {(x: number, z: number, salt: number) => number} [options.noise] - Value noise in [0, 1).
@@ -80,9 +81,11 @@ export function buildShoreCliff(
       cols[i] = { ...cols[i], sx: mx / l, sz: mz / l };
     }
   }
+  const waterAt = typeof water === 'function' ? water : () => water;
   for (const c of cols) {
     c.top = top(c.x - c.sx * o.read, c.z - c.sz * o.read);
-    c.up = c.top >= water + o.least && !skip(c.x, c.z);
+    c.water = waterAt(c.x, c.z);
+    c.up = c.top >= c.water + o.least && !skip(c.x, c.z);
   }
   let built = 0,
     from = -1;
@@ -110,6 +113,7 @@ export function buildShoreCliff(
         const c = cols[i],
           bulge = (noise(i * 0.13 + o.seed * 3.3, r * 0.12, 813) - 0.5) * 2 * o.bulge,
           jag = (noise(i * 0.43 + o.seed * 7.1, r * 0.71, 811) - 0.5) * 2 * o.jag + bulge;
+        const water = c.water;
         let y, out, tone;
         if (r === 0) {
           y = water - o.depth;

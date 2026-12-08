@@ -361,7 +361,8 @@ async function sweepLand(
       await page.evaluate(
         ({ d, x, z, up, reach, dx, dz }) => {
           const app = window[d],
-            ground = (a, b) => app.space.ground(a, b);
+            // a stand over water is on the water, as a visitor in a boat: on the bed under it the sweep saw the bed as a plane
+            ground = (a, b) => Math.max(app.space.ground(a, b), app.space.waterLevel ?? -Infinity);
           app.state.mode = 'play';
           app.placePlayer(x, z, 0);
           app.state.mode = 'inspect';
@@ -382,7 +383,7 @@ async function sweepLand(
     await page.evaluate(
       ({ d, x, z, up }) => {
         const app = window[d],
-          ground = (a, b) => app.space.ground(a, b),
+          ground = (a, b) => Math.max(app.space.ground(a, b), app.space.waterLevel ?? -Infinity),
           sun = app.env.sunDir;
         app.state.mode = 'play';
         app.placePlayer(x, z, 0);

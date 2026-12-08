@@ -5,7 +5,10 @@
  * the plain. Where the land lies lower than its bank the river runs on a levee of its own silt; at its ford the channel
  * shallows; a river into the sea is cut on past its mouth into the sea's floor, so no beach stands across it, and keeps
  * its floor over the sea until near its mouth, so the sea does not stand in it in pools. A lake lies in a shallow basin
- * with a ragged shore; a lake in a quarried pit has a short beach round it and never raises the ground beside it.
+ * with a ragged shore; a lake in a quarried pit has a short beach round it and never raises the ground beside it. A river with
+ * a `gorge` runs deep in a chasm of its own: the land beside it is raised to a tableland whose rim stands high over the water,
+ * its walls fall sheer to the stream, and the tableland falls back to the land over a broad shoulder. A terrain's cells are too
+ * coarse for a sheer face, so a world stands a rock face over each wall ({@link riverWalls} gives their feet).
  *
  * A land calls {@link LandWaters.carve} for each point of its bake, after its hills and before its towns; what the waters
  * made of the place (how wet, whose water, silt, mud) is written into the site record the land passes in. Plain
@@ -24,6 +27,16 @@ import { nearestPathPoint, pathBox } from './path-field.js';
  * @property {number} width - Metres across at its full width.
  * @property {number} depth - Metres its channel is cut under the water.
  * @property {string} [into] - The id of the lake it runs into; the sea when omitted.
+ * @property {Gorge} [gorge] - It runs in a chasm: no ford shallows it, no levee or broad valley is shaped beside it.
+ */
+
+/**
+ * @typedef {object} Gorge
+ * @property {number} rim - Metres the chasm's rim stands over the water; the land lower than that beside it is raised to it.
+ * @property {number} walls - Metres from the water's edge to the rim's top: how sheer its walls are.
+ * @property {number} shoulder - Metres over which the tableland falls back to the land's own height past the rim.
+ * @property {number} [steep] - Metres the walls climb for each metre further out where the land stands higher than the rim
+ *   (a gorge through hills): {@link LAND_WATERS_SHAPE}'s `gorgeSteep` when omitted.
  */
 
 /** @typedef {{ x: number, z: number }} Ford - Where a river is waded: its channel shallows within about 100 m of it. */
@@ -80,6 +93,13 @@ export const LAND_WATERS_SHAPE = {
   lakeRagged: 0.2,
   /** Of a lake's own raggedness, how far its finer bays reach. */
   fineRagged: 0.6,
+  /** A gorge's walls, where the land stands higher than its rim, climb this many metres for each metre further out. */
+  gorgeSteep: 1.6,
+  /** Metres the land must stand over the sea before a gorge's tableland raises it: the shore itself is never raised, so the
+   *  tableland meets the sea in a cliff. */
+  gorgeShore: [0.3, 1.5],
+  /** Metres past a gorge's rim over which the site's `chasm` falls from 1 to 0 (the rock of the rim's lip). */
+  chasmEdge: 3,
 };
 
 /**
@@ -89,11 +109,14 @@ export const LAND_WATERS_SHAPE = {
  * cross), or nowhere.
  * @property {(x: number, z: number, h: number) => number} carve - The ground at a place with the land's lakes and rivers cut
  * into it, `h` the ground without them. Writes into the site record: `wet` (how near water the place is, 0 to 1), `silt`
- * and `mud` (a pit lake's, 0 to 1), `water` (the level of the water that lies there: the sea's unless a lake's or a river's) and
- * `toSea` (how far a river's water there is handed over to the sea's, 0 to 1: see `atSea`).
+ * and `mud` (a pit lake's, 0 to 1), `water` (the level of the water that lies there: the sea's unless a lake's or a river's),
+ * `toSea` (how far a river's water there is handed over to the sea's, 0 to 1: see `atSea`) and `chasm` (how far the place is
+ * inside a gorge, 0 to 1: 1 from the water's edge to the top of its walls, falling to 0 just past the rim, where a world
+ * colours bare rock and grows nothing).
  * @property {{ lake: number }} found - Of the place last carved: the level of the lake it lies in, or -Infinity.
  * @property {(x: number, z: number, reach: number) => number} bankDistance - Metres from a place to the nearest river's bank within `reach` of its middle; Infinity beyond.
  * @property {(x: number, z: number) => number} watersideAt - How near water a place is, 0 to 1: the banks of the rivers and the shores of the lakes (not of a bare one).
+ * @property {(channel: object, x: number, z: number) => number} levelAt - The level of a river's water at the point of its line nearest (x, z).
  * @property {object[]} channels - The rivers laid out, each with its smoothed `line`, its `level(t)` along it (0 source, 1 mouth), its `mouth`, and `mouthT`, how far along its `line` (which runs on past the mouth into a sea) the mouth lies.
  */
 
@@ -101,7 +124,7 @@ export const LAND_WATERS_SHAPE = {
  * Make a land's waters.
  * @param {object} options
  * @param {(x: number, z: number, channel: number) => number} options.vnoise - Seeded value noise, 0 to 1.
- * @param {{ wet: number, silt: number, mud: number, water: number, toSea: number }} options.site - The record of the place the land is working out, which the waters write into.
+ * @param {{ wet: number, silt: number, mud: number, water: number, toSea: number, chasm: number }} options.site - The record of the place the land is working out, which the waters write into.
  * @param {(lake: Lake, x: number, z: number, h: number) => number} [options.mudAt] - How far a place by a lake with `reeds` is their mud, 0 to 1.
  * @param {Partial<typeof LAND_WATERS_SHAPE>} [options.shape] - Changes to {@link LAND_WATERS_SHAPE}.
  * @returns {LandWaters}
@@ -122,6 +145,9 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     shelfEdge: SHELF_EDGE,
     lakeRagged: LAKE_RAGGED,
     fineRagged: FINE_RAGGED,
+    gorgeSteep: GORGE_STEEP,
+    gorgeShore: GORGE_SHORE,
+    chasmEdge: CHASM_EDGE,
   } = { ...LAND_WATERS_SHAPE, ...shape };
   const near = { d: 0, t: 0, side: 1 }, // the nearest point of the path last asked about
     channels = [], // the rivers laid out
@@ -143,10 +169,12 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     }
     const n = line.length,
       level = t => lerp(r.level[0], r.level[1], 1 - (1 - t) ** 2), // steep where it leaves the hills, slack across the plain
-      fords = [fordOf(r) ?? []].flat();
+      fords = r.gorge ? [] : [fordOf(r) ?? []].flat(), // a chasm is bridged, never waded
+      // how far from its line the river shapes the land: a gorge's tableland reaches out past its walls over its shoulder
+      reach = r.gorge ? Math.max(REACH, r.width * 0.5 + r.gorge.walls + r.gorge.shoulder) : REACH;
     // where along the line (0 source, 1 the end of the cut) the mouth lies
     const mouthT = (upstream - 1) / (n - 1);
-    return { ...r, line, n, box: pathBox(line), level, fords, mouth, mouthT };
+    return { ...r, line, n, box: pathBox(line), level, fords, mouth, mouthT, reach };
   }
   // How far a river is forded at (x, z): 1 within 30 m of one of its fords, falling to 0 at 120 m.
   function fordedAt(c, x, z) {
@@ -171,7 +199,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
   }
   function carve(x, z, h) {
     let lakeLevel = -Infinity; // the level of the lake the place lies in, if it lies in one
-    site.wet = site.silt = site.mud = 0;
+    site.wet = site.silt = site.mud = site.chasm = 0;
     site.water = SEA;
     site.toSea = 0;
     for (let i = 0; i < lakes.length; i++) {
@@ -214,7 +242,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       if (kr < 1) lakeLevel = K.level;
     }
     for (const c of channels) {
-      if (!nearestPathPoint(c, x, z, REACH, near)) continue;
+      if (!nearestPathPoint(c, x, z, c.reach, near)) continue;
       // its level and width are the river's own, from its source (0) to its mouth (1), as its water's ribbon reads them; along the cut
       // past its mouth its level is the mouth's
       const along = Math.min(1, near.t / c.mouthT),
@@ -227,6 +255,10 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
           c.into ? -Infinity : Math.min(L - FORD_DEPTH, c.level(1) + OVER_SEA - (OVER_SEA + c.depth) * open),
         ),
         bank = L + 0.9;
+      if (c.gorge) {
+        h = gorgeAt(c, h, L, hw, bed, bank, open, lakeLevel);
+        continue;
+      }
       // where the land lies lower than a river's bank (below the hills it comes out of), the river runs on a rise of its own
       // silt, which falls away to the land on either side
       const cut = lerp(bed, bank, sstep(hw * 0.7, hw + 7, near.d)),
@@ -249,6 +281,32 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     found.lake = lakeLevel;
     return h;
   }
+  // The ground at the place `near` last found by a gorge's river: the tableland raised to the rim beside it, its walls falling
+  // sheer from the rim to the water's edge (and on up as steep rock where the land stands higher), the channel's bed under its
+  // water. `h` is the ground without the river; L, hw, bed and bank are the river's level, half-width, bed and bank there.
+  function gorgeAt(c, h, L, hw, bed, bank, open, lakeLevel) {
+    const G = c.gorge,
+      rim = L + G.rim,
+      top = hw + G.walls, // metres from the line to the rim's top
+      raised = h + Math.max(0, rim - h) * sstep(SEA + GORGE_SHORE[0], SEA + GORGE_SHORE[1], h) * sstep(top + G.shoulder, top, near.d),
+      wall =
+        near.d < hw
+          ? lerp(bed, bank, sstep(hw * 0.75, hw, near.d))
+          : bank + (rim - bank) * sstep(hw, top, near.d) + Math.max(0, near.d - top) * (G.steep ?? GORGE_STEEP),
+      carved = Math.min(raised, wall);
+    // its walls are the chasm to its mouth, on the strand at their foot too; past the mouth its cut runs on under the sea
+    if (near.t <= c.mouthT) site.chasm = Math.max(site.chasm, sstep(top + CHASM_EDGE, top, near.d));
+    // in the lake or the sea its channel runs on into the floor; near its mouth its walls and rim run on to the shore, the
+    // tableland falling to the sea only where the ground itself does (so a chasm meets the sea in cliffs, not a valley)
+    if (L <= lakeLevel + 0.5 || (open > 0.5 && h < SEA + GORGE_SHORE[0])) return Math.min(h, carved);
+    site.wet = Math.max(site.wet, sstep(top, hw, near.d)); // only its own walls are damp: the rim's land is as dry as any
+    if (near.d < hw + 10) {
+      site.water = L;
+      site.toSea =
+        Math.min(1, open * 2) * sstep(SEA + AT_SEA.level[1], SEA + AT_SEA.level[0], L) * sstep(AT_SEA.deep[0], AT_SEA.deep[1], L - carved);
+    }
+    return carved;
+  }
   // Metres from (x, z) to the nearest river's bank, of those within `reach` of their middles.
   function bankDistance(x, z, reach) {
     let d = Infinity;
@@ -260,8 +318,45 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     let wet = 0;
     for (const K of lakes) if (!K.bare) wet = Math.max(wet, sstep(1.7, 1.05, Math.hypot((x - K.x) / K.rx, (z - K.z) / K.rz)));
     for (const c of channels)
-      if (nearestPathPoint(c, x, z, REACH, near)) wet = Math.max(wet, sstep(c.width * 0.5 + 120, c.width * 0.5 + 12, near.d));
+      if (nearestPathPoint(c, x, z, REACH, near)) {
+        const hw = c.width * 0.5;
+        // a gorge's rim is dry land: only the water's foot is waterside
+        wet = Math.max(wet, c.gorge ? sstep(hw + c.gorge.walls, hw, near.d) : sstep(hw + 120, hw + 12, near.d));
+      }
     return wet;
   }
-  return { layOut, carve, found, bankDistance, watersideAt, channels };
+  // The level of a river's water at the point of its line nearest (x, z), wherever that is.
+  function levelAt(c, x, z) {
+    nearestPathPoint(c, x, z, Infinity, near);
+    return c.level(Math.min(1, near.t / c.mouthT));
+  }
+  return { layOut, carve, found, bankDistance, watersideAt, levelAt, channels };
+}
+
+/**
+ * The feet of a river's two walls, `off` metres either side of its line from its source to its mouth, each running with the
+ * river's water on its left (as {@link module:geometry/shore-cliff}'s `buildShoreCliff` takes a shore: the sea on the line's
+ * left looking down with x east and z south). A world stands a rock face on each, reading the river's level along it
+ * ({@link LandWaters}'s `levelAt`).
+ * @param {{ line: [number, number][], mouthT: number }} channel - A river laid out ({@link LandWaters}'s `channels`).
+ * @param {number} off - Metres from the river's line to each wall's foot.
+ * @returns {[number, number][][]} The two walls' feet.
+ */
+export function riverWalls(channel, off) {
+  const { line } = channel,
+    last = Math.round(channel.mouthT * (line.length - 1)), // the mouth: the cut on past it into the sea has no walls
+    side = [],
+    across = [];
+  for (let i = 0; i <= last; i++) {
+    const [ax, az] = line[Math.max(0, i - 1)],
+      [bx, bz] = line[Math.min(last, i + 1)],
+      len = Math.hypot(bx - ax, bz - az) || 1;
+    across.push([-(bz - az) / len, (bx - ax) / len]); // the way to the wall on the line's right, whose water lies on its left
+  }
+  for (const sign of [1, -1]) {
+    const wall = [];
+    for (let i = 0; i <= last; i++) wall.push([line[i][0] + across[i][0] * off * sign, line[i][1] + across[i][1] * off * sign]);
+    side.push(sign > 0 ? wall : wall.reverse()); // the far wall runs back upstream, so its water too is on its left
+  }
+  return side;
 }
