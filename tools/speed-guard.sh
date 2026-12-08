@@ -1,13 +1,21 @@
 #!/bin/sh
 # Generic desktop performance guard runner: measures fixed views on an idle remote Mac (holding all 3 turns)
-# against a YAML baseline, compares moving city flights against a localhost reference on this quiet local Mac (`m1`),
-# or runs both (`shared`). Configured by GUARD_* environment variables passed by a world's thin wrapper script.
+# against a YAML baseline, compares moving city flights against a reference build on this quiet local Mac (`m1`) or on the
+# remote Mac (`remote`), or runs `m1` and the fixed views (`shared`). Configured by GUARD_* environment variables passed by a
+# world's thin wrapper script.
 #
-#   sh speed-guard.sh                              # fixed-view measurement on idle remote Mac vs baseline
-#   sh speed-guard.sh keep                         # fixed-view measurement and rewrite baseline
-#   sh speed-guard.sh m1 <reference-build-URL>     # moving-flight comparison on local Mac
-#   sh speed-guard.sh shared <reference-build-URL> # run both local flight check and remote fixed-view guard
+#   sh speed-guard.sh                                  # fixed-view measurement on idle remote Mac vs baseline
+#   sh speed-guard.sh keep                             # fixed-view measurement and rewrite baseline
+#   sh speed-guard.sh m1 <reference-build-URL>         # moving-flight comparison on local Mac
+#   sh speed-guard.sh remote <reference checkout>      # moving-flight comparison on the remote Mac, both builds served there
+#   sh speed-guard.sh shared <reference-build-URL>     # run both local flight check and remote fixed-view guard
+#
+# `remote` flies this checkout's build against the reference checkout's (both built), each served from the remote Mac's work
+# folder (the runner's RUNNER_REPO2), by alternating turns in one browser that holds all three turns there, with the same
+# regression rule as `m1`. Its slot and port are GUARD_REMOTE_SLOT and GUARD_REMOTE_PORT (the reference build takes
+# <slot>main and the port plus 100); GUARD_REMOTE_FLIGHT_ARGS are added to the flight's arguments (the GPU it expects there).
 ENGINE_TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"
+. "$ENGINE_TOOLS_DIR/remote-host.sh"
 NAME="${GUARD_NAME:-guard}"
 TOOLS="${GUARD_TOOLS_DIR:?GUARD_TOOLS_DIR is required}"
 ROOT="${GUARD_ROOT:?GUARD_ROOT is required}"
@@ -62,17 +70,37 @@ case "${1:-}" in
       "${PREFIX}_EXTRA=" \
       "$RUNNER" "$FLIGHT_SCRIPT" --chrome --guard "$2"
     ;;
+  remote)
+    [ "$#" -eq 2 ] && [ -f "$2/index.html" ] || {
+      echo "usage: $NAME.sh remote <reference checkout, built>" >&2
+      exit 2
+    }
+    [ -f "$ROOT/index.html" ] || {
+      echo "$NAME: run make build in this checkout first" >&2
+      exit 2
+    }
+    exec env \
+      "${PREFIX}_THERE=1" \
+      "${PREFIX}_HERE=" \
+      "${PREFIX}_KIND=measure" \
+      "${PREFIX}_SLOT=${GUARD_REMOTE_SLOT:-guard-flight}" \
+      "${PREFIX}_PORT=${GUARD_REMOTE_PORT:-8795}" \
+      "${PREFIX}_REPO=$ROOT" \
+      "${PREFIX}_REPO2=$(cd "$2" && pwd)" \
+      "${PREFIX}_PW_CARRY=1" \
+      "${PREFIX}_BASE=" \
+      "${PREFIX}_BASE2=" \
+      "${PREFIX}_EXTRA=" \
+      "$RUNNER" "$FLIGHT_SCRIPT" --chrome --guard ${GUARD_REMOTE_FLIGHT_ARGS:-}
+    ;;
   '' | keep) ;;
   *)
-    echo "usage: $NAME.sh [keep | m1 <reference-build-URL> | shared <reference-build-URL>]" >&2
+    echo "usage: $NAME.sh [keep | m1 <reference-build-URL> | remote <reference checkout> | shared <reference-build-URL>]" >&2
     exit 2
     ;;
 esac
 
-HOST="${GUARD_HOST:?GUARD_HOST is required for fixed-view measurement}"
-if [ -n "${GUARD_HOST_FALLBACK:-}" ]; then
-  ssh -o ConnectTimeout=8 -o BatchMode=yes "$HOST" true 2>/dev/null || HOST="$GUARD_HOST_FALLBACK"
-fi
+HOST=$(remote_host "${GUARD_HOST:?GUARD_HOST is required for fixed-view measurement}" "${GUARD_HOST_FALLBACK:-}")
 RUNNER_WORK_DIR="$WORK_DIR" . "$ENGINE_TOOLS_DIR/turns.sh"
 held=$(ssh -o ConnectTimeout=8 -o BatchMode=yes "$HOST" "$SWEEP; for i in 1 2 3; do mkdir ~/$WORK_DIR/turn-\$i 2>/dev/null && printf '%s ' \$i; done") || {
   echo "$NAME: the second Mac cannot be reached, and nothing is measured anywhere else"
