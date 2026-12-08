@@ -11,6 +11,7 @@
 
 import * as THREE from 'three';
 import { RENDER_LAYERS } from './context.js';
+import { createPixelDrawer, vertexLayoutKey } from './pixel-draw.js';
 import { createShadowReveal } from './shadow-reveal.js';
 import { createMatchingRenderTarget, describeRenderTargetFormat } from './target-format.js';
 import { nextFrame } from '../runtime/frame-yield.js';
@@ -136,21 +137,6 @@ export function collectSubtreeTextures(roots, extraTextures = []) {
   return list;
 }
 
-function vertexLayoutKey(geometry, object) {
-  const attributes = geometry.attributes;
-  let key = '';
-  for (const name in attributes) {
-    const attribute = attributes[name];
-    const store = attribute.array ?? attribute.data?.array;
-    key += (key ? ',' : '') + name + attribute.itemSize + (attribute.normalized ? 'n' : '') + (store?.constructor?.name ?? attribute.type);
-  }
-  if (geometry.index) key += '|index';
-  if (object.isInstancedMesh) key += '|instanced';
-  if (object.isSkinnedMesh) key += '|skinned';
-  if (object.isBatchedMesh) key += '|batched';
-  return key;
-}
-
 function materialKey(material) {
   if (Array.isArray(material)) return material.map(m => m?.uuid ?? '').join(',');
   return material?.uuid ?? '';
@@ -215,8 +201,7 @@ export function createPreShow({
   const hiddenAncestors = [];
   const sceneLights = [];
   const lightMasks = [];
-  const savedViewport = new THREE.Vector4();
-  const savedScissor = new THREE.Vector4();
+  const drawIntoPixel = createPixelDrawer(renderer);
   let scratchTarget = null;
   let scratchFormatKey = '';
   let scratchScene = null;
@@ -257,36 +242,6 @@ export function createPreShow({
     scratchScene.add(scratchMesh);
   }
 
-  function withIsolatedTarget(into, draw) {
-    const previous = renderer.getRenderTarget();
-    const face = renderer.getActiveCubeFace();
-    const mip = renderer.getActiveMipmapLevel();
-    const autoClear = renderer.autoClear;
-    const shadowAuto = renderer.shadowMap.autoUpdate;
-    const shadowNeeds = renderer.shadowMap.needsUpdate;
-    const scissorTest = into.scissorTest;
-    savedViewport.copy(into.viewport);
-    savedScissor.copy(into.scissor);
-    try {
-      renderer.autoClear = false;
-      renderer.shadowMap.autoUpdate = false;
-      renderer.shadowMap.needsUpdate = false;
-      into.viewport.set(0, 0, 1, 1);
-      into.scissor.set(0, 0, 1, 1);
-      into.scissorTest = true;
-      renderer.setRenderTarget(into);
-      draw();
-    } finally {
-      renderer.autoClear = autoClear;
-      renderer.shadowMap.autoUpdate = shadowAuto;
-      renderer.shadowMap.needsUpdate = shadowNeeds;
-      into.viewport.copy(savedViewport);
-      into.scissor.copy(savedScissor);
-      into.scissorTest = scissorTest;
-      renderer.setRenderTarget(previous, face, mip);
-    }
-  }
-
   function uploadAttachedMesh(mesh, drawCount) {
     const geometry = mesh.geometry;
     const prevStart = geometry.drawRange.start;
@@ -325,7 +280,7 @@ export function createPreShow({
       mesh.castShadow = false;
       mesh.updateWorldMatrix(true, false);
       geometry.setDrawRange(0, drawCount);
-      withIsolatedTarget(uploadTarget, () => renderer.render(scene, camera));
+      drawIntoPixel(uploadTarget, () => renderer.render(scene, camera));
     } finally {
       geometry.setDrawRange(prevStart, prevCount);
       mesh.visible = prevVisible;
@@ -352,7 +307,7 @@ export function createPreShow({
       scratchMesh.geometry = geometry;
       scratchMesh.material = material || scratchMaterial;
       geometry.setDrawRange(0, 0);
-      withIsolatedTarget(uploadTarget, () => renderer.render(scratchScene, scratchCamera));
+      drawIntoPixel(uploadTarget, () => renderer.render(scratchScene, scratchCamera));
     } finally {
       geometry.setDrawRange(prevStart, prevCount);
       scratchMesh.geometry = prevGeometry;
