@@ -5,6 +5,7 @@ import { dim } from '../math/color.js';
 import { pickR } from '../math/random.js';
 import { lerp } from '../math/scalar.js';
 import { C, TRS, stick } from './primitives.js';
+import { sagPoints } from './banner-line.js';
 import { facePut } from './house-kit-frame.js';
 
 /**
@@ -90,11 +91,7 @@ export function createHouseKitExtras({ U, kitPush, kitPop, palette, lump, kitBar
       L = Math.hypot(s.bx - s.ax, s.bz - s.az),
       sag = 0.25 + L * 0.06,
       ry = Math.atan2(-(s.bz - s.az), s.bx - s.ax),
-      pts = [];
-    for (let k = 0; k <= n; k++) {
-      const t = k / n;
-      pts.push([lerp(s.ax, s.bx, t), lerp(s.ay, s.by, t) - sag * 4 * t * (1 - t), lerp(s.az, s.bz, t)]);
-    }
+      pts = sagPoints([s.ax, s.ay, s.az], [s.bx, s.by, s.bz], sag, n);
     for (let k = 0; k < n; k++) stick(B.trim, pts[k], pts[k + 1], 0.018, HEMP, U.box);
     for (const p of [pts[0], pts[n]]) B.cloth.box(p[0], p[1] - 0.06, p[2], 0.1, 0.12, 0.1, [0.05, 0.05, 0.05]);
     for (let t = 0.12 + R() * 0.1; t < 0.9; t += 0.1 + R() * 0.14) {

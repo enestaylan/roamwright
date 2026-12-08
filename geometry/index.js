@@ -172,6 +172,7 @@ export { STOOK, createStook } from './prop-stook.js';
 export { buildCornerCobweb } from './corner-cobweb.js';
 export { PLOUGH, buildPlough, ploughGear } from './prop-plough.js';
 export { buildTimberScaffold } from './prop-scaffold.js';
+export { CRAFT_YARD_COLOURS, createCraftYards } from './craft-yards.js';
 export { FARM_BARN_DOORS, FARM_HAYSTACK, FARM_STONE_PILE, buildBarnDoors, buildHaystacks, buildStonePile } from './farm-props.js';
 
 // ── Settlements, houses, fortifications & interiors ──────────────────────
@@ -205,6 +206,9 @@ export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
 export { createTownPalace } from './town-palace.js';
 export { createTownTemple, templeFacing } from './town-temple.js';
+export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
+export { createKitTowers } from './house-kit-towers.js';
+export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from './banner-line.js';
 export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
 export { alongRim, createTownGarden } from './town-garden.js';
 export { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from './plant-garden.js';
