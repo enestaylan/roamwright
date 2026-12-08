@@ -487,7 +487,11 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
               const url = driver.routeUrl(target.from, { base });
               await driver.enter(page, url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now() + r);
               await page.waitForTimeout(opts.settleMs);
-              if (opts.profile) await startCpuProfile(cdp, 200);
+              if (opts.profile) {
+                await startCpuProfile(cdp, 200);
+                // Let the V8 profiler start pause settle so it does not pollute the jump window or perf log.
+                await page.waitForTimeout(300);
+              }
               const raw = await page.evaluate(({ to, ms }) => window.__arrivalProbe.runJump(to, ms), {
                 to: target.to,
                 ms: Math.round(opts.watchSeconds * 1000),
@@ -495,7 +499,7 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
               let stretches = [];
               if (opts.profile) {
                 const profile = await stopCpuProfile(cdp);
-                stretches = findBusyStretches(profile, { offsetMs: 0, limit: opts.stretches });
+                stretches = findBusyStretches(profile, { offsetMs: 280, limit: opts.stretches });
               }
               record = {
                 build,
@@ -522,7 +526,7 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
                   .join(' | '),
               );
             }
-            if (record.stretches?.length && (record.summary.maxMs > opts.thresholdMs || record.stretches[0].busyMs > opts.thresholdMs))
+            if (record.stretches?.length && (record.summary.maxMs > Math.min(30, opts.thresholdMs) || record.stretches[0].busyMs > 30))
               printStretches(record.stretches);
             await context.close();
           }
