@@ -3,9 +3,21 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import * as THREE from 'three';
 import { GB } from '../geometry/builder.js';
-import { createRoomKit, createRoomMaterials, createUnitShapes, finishRoom } from '../index.js';
+import {
+  bakeInteriorLightBuffers,
+  bakeInteriorLightSliced,
+  createRoomKit,
+  createRoomMaterials,
+  createUnitShapes,
+  finishRoom,
+} from '../index.js';
 import { createHash as roomHash } from '../math/random.js';
-import { bakeInteriorLight, createInteriorLightUniforms, patchInteriorMaterial } from '../rendering/interior-bake.js';
+import {
+  bakeInteriorLight,
+  bakeInteriorLightAsync,
+  createInteriorLightUniforms,
+  patchInteriorMaterial,
+} from '../rendering/interior-bake.js';
 import { createSunbeamMotes, sampleSunbeamShaft } from '../rendering/sunbeam-motes.js';
 
 test('bakeInteriorLight computes corner AO, per-side window sky light, and occluded RGB lamp light', () => {
@@ -266,4 +278,92 @@ test('bakeInteriorLight and finishRoom produce bit-identical baked light buffers
     ['a6622ded49af1dc4', 'bf0b275562bc8562'],
     ['4e677f132f55f2c7', '8594c4ab2996047f'],
   ]);
+});
+
+test('bakeInteriorLightAsync matches sync bytes across sliced, multi-chunk worker, and worker-fallback paths', async () => {
+  const builder = new GB();
+  for (let i = 0; i < 36; i++) {
+    builder.box((i % 6) * 1.1 - 2.75, 0, Math.floor(i / 6) * 1.1 - 2.75, 0.5, 0.7 + (i % 3) * 0.2, 0.5, [0.7, 0.65, 0.58]);
+  }
+  const cfg = {
+    bounds: { x0: -4, x1: 4, y0: 0, y1: 3.4, z0: -4, z1: 4 },
+    windows: [
+      { x: -4, y: 1.7, z: 0, w: 1.6, h: 2.0, nx: 1, ny: 0, nz: 0 },
+      { x: 0, y: 3.4, z: 0.5, w: 1.2, h: 1.2, nx: 0, ny: -1, nz: 0, weight: 0.7 },
+    ],
+    occluders: [
+      { x: 0, y: 0.78, z: 0, hx: 0.85, hy: 0.04, hz: 0.75, ry: 0.35 },
+      { x: 2.6, y: 1.7, z: -2.4, hx: 0.18, hy: 1.7, hz: 1.8, ry: 0 },
+      { x: 3.3, y: 1.7, z: -1.6, hx: 0.8, hy: 1.7, hz: 0.18, ry: 0 },
+    ],
+    lamps: [
+      { x: 0, y: 1.6, z: 1.2, r: 1.0, g: 0.62, b: 0.24, power: 1.2, range: 6.5 },
+      { x: -2.2, y: 2.4, z: -1.5, r: 0.5, g: 1.0, b: 0.86, power: 0.9, range: 5.0 },
+    ],
+  };
+
+  // 1. Time-sliced main-thread path yields multiple times and matches sync hashes bit-for-bit.
+  const geoSliced = builder.build(true);
+  let yields = 0;
+  let fakeNow = 0;
+  const sliced = await bakeInteriorLightAsync(geoSliced, {
+    ...cfg,
+    budgetMs: 1,
+    batchVertices: 128,
+    releaseOnUpload: true,
+    now: () => (fakeNow += 2),
+    yieldFrame: async () => {
+      yields++;
+    },
+  });
+  assert.ok(yields >= 5, `expected multiple frame yields during sliced bake (got ${yields})`);
+  assert.deepEqual([hashBytes(sliced.sky), hashBytes(sliced.lamp)], ['8b9f8c578fd8a079', '96301b30be536429']);
+  assert.equal(typeof geoSliced.getAttribute('aInteriorSky').onUploadCallback, 'function');
+  assert.equal(typeof geoSliced.getAttribute('aInteriorLamp').onUploadCallback, 'function');
+
+  // 2. Multi-chunk worker path dispatches chunks with transferable buffers and matches sync hashes bit-for-bit.
+  const geoWorker = builder.build(true);
+  const chunkSizes = [];
+  const workerResult = await bakeInteriorLightAsync(geoWorker, {
+    ...cfg,
+    chunkVertices: 256,
+    minWorkerVertices: 0,
+    bakeWorker: async (payload, transfer) => {
+      assert.equal(transfer.length, 2);
+      assert.equal(transfer[0], payload.position.buffer);
+      assert.equal(transfer[1], payload.normal.buffer);
+      chunkSizes.push(payload.vertexCount);
+      return bakeInteriorLightBuffers(payload);
+    },
+  });
+  assert.ok(chunkSizes.length >= 4, `expected geometry split across chunks (got ${chunkSizes.length})`);
+  assert.deepEqual([hashBytes(workerResult.sky), hashBytes(workerResult.lamp)], ['8b9f8c578fd8a079', '96301b30be536429']);
+
+  // 3. Worker failure falls back cleanly to sliced main-thread bake without corrupting source attributes.
+  const geoFallback = builder.build(true);
+  let fallbackYields = 0;
+  const fallback = await bakeInteriorLightAsync(geoFallback, {
+    ...cfg,
+    chunkVertices: 256,
+    minWorkerVertices: 0,
+    budgetMs: 0,
+    batchVertices: 512,
+    yieldFrame: async () => {
+      fallbackYields++;
+    },
+    bakeWorker: async () => {
+      throw new Error('simulated worker failure');
+    },
+  });
+  assert.ok(fallbackYields >= 1);
+  assert.deepEqual([hashBytes(fallback.sky), hashBytes(fallback.lamp)], ['8b9f8c578fd8a079', '96301b30be536429']);
+  assert.ok(geoFallback.getAttribute('position').array.byteLength > 0);
+
+  // 4. Direct math/interior-bake sliced API matches sync hashes too.
+  const raw = builder.parts(true);
+  const directSliced = await bakeInteriorLightSliced(
+    { ...cfg, position: raw.position, normal: raw.normal },
+    { budgetMs: 0, batchVertices: 256 },
+  );
+  assert.deepEqual([hashBytes(directSliced.sky), hashBytes(directSliced.lamp)], ['8b9f8c578fd8a079', '96301b30be536429']);
 });
