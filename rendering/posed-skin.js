@@ -69,15 +69,17 @@ export function posedSkinGeometry(mesh) {
 /**
  * A skinned creature's stance and the moments of one stride, baked as plain geometries (`posedSkinGeometry`) for
  * `createFrameBeasts`. `pose(phase, moving)` sets the creature's bones: `moving` false for the stance, true for the walk at
- * `phase` (0 to 1 round one full stride). The figure's root is updated after each pose.
+ * `phase` (0 to 1 round one full stride). The figure's root is updated after each pose. `breathe` is awaited after each bake,
+ * so a dense skin's moments can be baked a frame at a time while a set is raised.
  * @param {object} options
  * @param {THREE.SkinnedMesh} options.mesh - The skin to bake (a far or remote skin, bound to the figure's bones).
  * @param {THREE.Object3D} options.root - The figure's root, updated before each bake.
  * @param {(phase: number, moving: boolean) => void} options.pose - Sets the bones for a moment of the stride, or the stance.
  * @param {number} [options.moments=8] - Moments baked round one stride.
- * @returns {{ stand: THREE.BufferGeometry, walk: THREE.BufferGeometry[] }}
+ * @param {() => Promise<void>} [options.breathe] - Gives a frame back between bakes.
+ * @returns {Promise<{ stand: THREE.BufferGeometry, walk: THREE.BufferGeometry[] }>}
  */
-export function bakeStrideFrames({ mesh, root, pose, moments = 8 }) {
+export async function bakeStrideFrames({ mesh, root, pose, moments = 8, breathe = async () => {} }) {
   const bake = (phase, moving) => {
     pose(phase, moving);
     root.updateMatrixWorld(true);
@@ -85,6 +87,10 @@ export function bakeStrideFrames({ mesh, root, pose, moments = 8 }) {
   };
   const stand = bake(0, false),
     walk = [];
-  for (let k = 0; k < moments; k++) walk.push(bake(k / moments, true));
+  await breathe();
+  for (let k = 0; k < moments; k++) {
+    walk.push(bake(k / moments, true));
+    await breathe();
+  }
   return { stand, walk };
 }

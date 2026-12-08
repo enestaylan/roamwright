@@ -46,22 +46,25 @@ test('a skinned mesh bakes to where its bones leave it, sharing its other attrib
   assert.ok(Math.abs(normal.length() - 1) < 1e-5);
 });
 
-test('a stride bakes to a stance and its moments', () => {
+test('a stride bakes to a stance and its moments, a frame given back after each', async () => {
   const { mesh, knee } = stalk();
-  const frames = bakeStrideFrames({
+  let breaths = 0;
+  const frames = await bakeStrideFrames({
     mesh,
     root: mesh,
     moments: 4,
+    breathe: async () => breaths++,
     pose: (phase, moving) => (knee.rotation.z = moving ? (Math.PI / 2) * Math.sin(phase * Math.PI * 2) : 0),
   });
   assert.equal(frames.walk.length, 4);
+  assert.equal(breaths, 5);
   assert.ok(Math.abs(top(frames.stand).max.y - 2) < 1e-5);
   assert.ok(top(frames.walk[1]).max.y < 1.2);
 });
 
 test('frame beasts draw each beast at its level and moment, as instances', async () => {
   const { mesh, knee } = stalk();
-  const near = bakeStrideFrames({ mesh, root: mesh, moments: 4, pose: (phase, moving) => (knee.rotation.z = moving ? phase : 0) });
+  const near = await bakeStrideFrames({ mesh, root: mesh, moments: 4, pose: (phase, moving) => (knee.rotation.z = moving ? phase : 0) });
   const camera = { position: { x: 0, z: 0 } },
     makeBeasts = createFrameBeasts({
       camera,
