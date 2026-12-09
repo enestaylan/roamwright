@@ -29,6 +29,40 @@ function model(i, options) {
   return (modelsOf(options)[i] ??= rigHorse(null, null, 0, false, 'riding', i, [1, 1], null, options));
 }
 /**
+ * Pre-builds the cached still-horse models for `options`, off the main thread when `buildSkin(marked)` supplies the
+ * unindexed `horseParts` arrays for lod 1, or paced across frames via `breathe` otherwise, so calling `stillHorse`
+ * during a lazy set raise never stalls a frame sculpting the base rigs.
+ * @param {object} [params]
+ * @param {import('../geometry/animal-options.js').AnimalKitOptions} [params.options=NO_ANIMAL_OPTIONS]
+ * @param {((marked: number) => Promise<object>) | null} [params.buildSkin=null] Async worker builder returning raw `horseParts` arrays for `marked` (`0..2`).
+ * @param {() => Promise<unknown>} [params.breathe] Optional frame-yield callback between models.
+ */
+async function readyStillHorses({ options = NO_ANIMAL_OPTIONS, buildSkin = null, breathe = async () => {} } = {}) {
+  const models = modelsOf(options);
+  const missing = [];
+  for (let i = 0; i < MODELS; i++) if (!models[i]) missing.push(i);
+  if (!missing.length) return;
+  if (buildSkin) {
+    const skins = await Promise.all(missing.map(i => buildSkin(i)));
+    for (let k = 0; k < missing.length; k++) {
+      const i = missing[k];
+      if (!models[i]) {
+        models[i] = rigHorse(null, null, 0, false, 'riding', i, [1, 1], [skins[k]], options);
+        await breathe();
+      }
+    }
+    return;
+  }
+  for (let k = 0; k < missing.length; k++) {
+    const i = missing[k];
+    if (!models[i]) {
+      models[i] = rigHorse(null, null, 0, false, 'riding', i, [1, 1], null, options);
+      await breathe();
+    }
+  }
+}
+
+/**
  * Lets the models go: each horse is posed from where the one before it on its model left the skeleton, so a place's builders
  * that must cast the same horses wherever and however often they run begin from new models.
  * @param {import('../geometry/animal-options.js').AnimalKitOptions} [options] The world whose models go.
@@ -110,4 +144,4 @@ function stillHorse(into, x, y, z, yaw, col, R, graze = false, fallen = false, o
   wet.M = W0;
 }
 
-export { HALF_BARREL, LIE_ROLL, SPINE_UP, forgetStillHorses, stillHorse };
+export { HALF_BARREL, LIE_ROLL, SPINE_UP, forgetStillHorses, readyStillHorses, stillHorse };

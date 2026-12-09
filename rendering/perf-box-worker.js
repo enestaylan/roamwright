@@ -6,7 +6,7 @@ export const PERF_BOX_DEFAULTS = {
   linePx: 16,
   padX: 9,
   padY: 6,
-  widthPx: 132,
+  widthPx: 184,
   ink: '#b7f5e6',
   font: 'ui-monospace, Menlo, Consolas, monospace',
 };
@@ -24,7 +24,7 @@ export const PERF_BOX_DEFAULTS = {
  * @param {number} [options.linePx=16] Line height in CSS pixels.
  * @param {number} [options.padX=9] Horizontal text padding in CSS pixels.
  * @param {number} [options.padY=6] Vertical box padding in CSS pixels.
- * @param {number} [options.widthPx=132] Box width in CSS pixels.
+ * @param {number} [options.widthPx=184] Box width in CSS pixels.
  * @param {string} [options.ink='#b7f5e6'] Text fill colour.
  * @param {string} [options.font='ui-monospace, Menlo, Consolas, monospace'] Monospace font family stack.
  * @returns {{ draw: (lines: string[]) => void, reset: () => void }}

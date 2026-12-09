@@ -24,7 +24,10 @@ export function vertexLayoutKey(geometry, object) {
     key += (key ? ',' : '') + name + attribute.itemSize + (attribute.normalized ? 'n' : '') + (store?.constructor?.name ?? attribute.type);
   }
   if (geometry.index) key += '|index';
-  if (object.isInstancedMesh) key += '|instanced';
+  if (object.isInstancedMesh) {
+    key += '|instanced';
+    if (object.instanceColor) key += '|instanceColor';
+  }
   if (object.isSkinnedMesh) key += '|skinned';
   if (object.isBatchedMesh) key += '|batched';
   return key;
