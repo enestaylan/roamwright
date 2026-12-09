@@ -102,16 +102,74 @@ export function prepareSceneZones(
 }
 
 /**
- * Returns the active caption index (`-1` before `leadIn`) sharing a scene's duration equally across `count` captions.
+ * Resolves `[start, end]` display windows in seconds for `count` captions. When `times` is supplied
+ * (an array of length `count`, each element either a start time in seconds or a `[start, end]` pair),
+ * each caption runs from its start to its explicit end or the next caption's start (the last caption
+ * through `duration - max(0, margin - leadIn)`). Otherwise splits `duration - margin` equally from `leadIn`.
+ *
+ * @param {number} duration Scene total duration in seconds.
+ * @param {number} count Number of caption lines.
+ * @param {object} [options]
+ * @param {number} [options.leadIn=1.6] Opening delay in seconds when using equal shares.
+ * @param {number} [options.margin=2.4] Combined lead-in/out margin subtracted from duration.
+ * @param {Array<number | [number, number]> | null} [options.times=null] Optional per-caption beat start times or `[start, end]` windows.
+ * @returns {Array<[number, number]>} Array of `[start, end]` pairs in seconds.
+ */
+export function captionWindows(duration, count, { leadIn = 1.6, margin = 2.4, times = null } = {}) {
+  const out = [];
+  if (count <= 0) return out;
+  const tailEnd = Math.max(0, duration - Math.max(0, margin - leadIn));
+  if (Array.isArray(times) && times.length === count) {
+    for (let i = 0; i < count; i++) {
+      const entry = times[i];
+      const start = Array.isArray(entry) ? entry[0] : entry;
+      let end;
+      if (Array.isArray(entry) && Number.isFinite(entry[1])) {
+        end = entry[1];
+      } else if (i + 1 < count) {
+        const next = times[i + 1];
+        end = Array.isArray(next) ? next[0] : next;
+      } else {
+        end = Math.max(start, tailEnd);
+      }
+      out.push([start, end]);
+    }
+    return out;
+  }
+  const slot = (duration - margin) / count;
+  for (let i = 0; i < count; i++) {
+    const start = leadIn + i * slot;
+    out.push([start, start + slot]);
+  }
+  return out;
+}
+
+/**
+ * Returns the active caption index (`-1` when no caption is active). When `times` is supplied
+ * (length `count`, each element a start second or `[start, end]` window), selects the caption
+ * whose beat window contains `elapsed` with zero allocations. Otherwise shares `duration - margin`
+ * equally across `count` captions starting at `leadIn`.
  * @param {number} elapsed Scene elapsed time in seconds.
  * @param {number} duration Scene total duration in seconds.
  * @param {number} count Number of caption lines.
  * @param {number} [leadIn] Opening delay in seconds before the first caption appears (default `1.6`).
  * @param {number} [margin] Combined lead-in/out margin subtracted from duration (default `2.4`).
+ * @param {Array<number | [number, number]> | null} [times] Optional per-caption beat start times or `[start, end]` windows.
  * @returns {number} Active caption index in `-1 .. count - 1`.
  */
-export function captionIndexAt(elapsed, duration, count, leadIn = 1.6, margin = 2.4) {
-  if (count <= 0 || elapsed < leadIn) return -1;
+export function captionIndexAt(elapsed, duration, count, leadIn = 1.6, margin = 2.4, times = null) {
+  if (count <= 0) return -1;
+  if (Array.isArray(times) && times.length === count) {
+    for (let i = count - 1; i >= 0; i--) {
+      const entry = times[i];
+      const start = Array.isArray(entry) ? entry[0] : entry;
+      if (elapsed < start) continue;
+      if (Array.isArray(entry) && Number.isFinite(entry[1]) && elapsed >= entry[1]) return -1;
+      return i;
+    }
+    return -1;
+  }
+  if (elapsed < leadIn) return -1;
   const slot = (duration - margin) / count;
   return Math.min(count - 1, Math.floor((elapsed - leadIn) / slot));
 }
