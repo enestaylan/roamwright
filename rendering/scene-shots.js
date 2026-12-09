@@ -17,7 +17,10 @@ const STAGE_ASPECT = 1.5,
   SHADOW_LEAST = 24,
   MASTER_HEADROOM_NEAR = 6.2,
   MASTER_AIM_RADIUS = 1.3,
-  GALLOP_TREMOR_DIST = 11.5;
+  GALLOP_TREMOR_DIST = 11.5,
+  DEFAULT_LENS_FLOOR = 1.45,
+  DEFAULT_AIM_FLOOR = 0.9,
+  LOW_SHOT_FLOOR = 0.4;
 
 /**
  * Computes continuous ground tremor in `[0, 1]` from mounted actors galloping past `lensPos`.
@@ -84,7 +87,8 @@ export function trackOrigin(ev, anchor, actors, out) {
 
 /**
  * Creates a complete per-frame scene camera and stage-light controller.
- * A scene can set `lensFloor` and `aimFloor` in metres above ground for its scripted shots.
+ * A scene can set `lensFloor` and `aimFloor` in metres above ground for its scripted shots, and
+ * individual camera rows marked `'low'` (at index 9) lower both defaults to 0.4 m for that shot.
  * Spaces with `lowLens` leave both heights free unless the scene specifies a floor.
  * @param {object} options
  * @param {import('three').PerspectiveCamera} options.camera Active viewport camera.
@@ -136,7 +140,7 @@ export function createSceneShots({
   const frameNarrow = createNarrowFraming({ blocked: lensBlocked, stageAspect }),
     cameraImpulse = createCameraImpulse(),
     sampleTrack = createCameraTrackSampler(resolveNamedTarget),
-    _trackState = { namedTarget: null, explicitLens: false, sinceCut: Infinity, speed: 0 },
+    _trackState = { namedTarget: null, explicitLens: false, lowShot: false, sinceCut: Infinity, speed: 0 },
     _carried = { x: 0, y: 0, z: 0 };
 
   function triggerImpulse(event) {
@@ -162,11 +166,11 @@ export function createSceneShots({
     setFov(appliedFov);
     if (!closer) {
       if (!sp.lowLens || ev.lensFloor !== undefined) {
-        const floor = sp.ground(d.p.x, d.p.z) + (ev.lensFloor ?? 1.45);
+        const floor = sp.ground(d.p.x, d.p.z) + (ev.lensFloor ?? (_trackState.lowShot ? LOW_SHOT_FLOOR : DEFAULT_LENS_FLOOR));
         if (d.p.y < floor) d.p.y = floor;
       }
       if (!sp.lowLens || ev.aimFloor !== undefined) {
-        const aim = sp.ground(d.l.x, d.l.z) + (ev.aimFloor ?? 0.9);
+        const aim = sp.ground(d.l.x, d.l.z) + (ev.aimFloor ?? (_trackState.lowShot ? LOW_SHOT_FLOOR : DEFAULT_AIM_FLOOR));
         if (d.l.y < aim && d.l.y > aim - 12) d.l.y = aim;
       }
       protectMasterHeadroom(d.p, d.l, appliedFov, actorList, actorHeadTop);

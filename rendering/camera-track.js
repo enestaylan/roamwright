@@ -3,8 +3,9 @@ import { clamp, lerp } from '../math/scalar.js';
 
 /**
  * Samples a nonempty camera track at a time in seconds. Keys in increasing time order contain
- * [seconds, x, y, z, lookX, lookY, lookZ, cut?, verticalFov?]. A cut holds the previous key
- * until its timestamp. Writes the source key, destination key and eased fraction into `out`.
+ * [seconds, x, y, z, lookX, lookY, lookZ, cut?, verticalFov?, low?]. A cut holds the previous key
+ * until its timestamp. Setting `low` to `'low'`, `true`, or `{ low: true }` marks a deliberate low
+ * shot (down to 0.4 m above ground). Writes the source key, destination key and eased fraction into `out`.
  */
 export function cameraKeyAt(keys, t, out) {
   if (keys.length === 1) {
@@ -49,6 +50,11 @@ export function createCameraTrackSampler(resolveTarget) {
     } else out.set(origin.x + row[4], origin.y + row[5], origin.z + row[6]);
   }
 
+  function isLowRow(row) {
+    const flag = row?.[9];
+    return flag === 'low' || flag === true || Boolean(flag && typeof flag === 'object' && flag.low);
+  }
+
   return function sample(keys, seconds, origin, position, aim, trackState) {
     const { src, dst, u } = cameraKeyAt(keys, seconds, key);
     position.set(origin.x + lerp(src[1], dst[1], u), origin.y + lerp(src[2], dst[2], u), origin.z + lerp(src[3], dst[3], u));
@@ -61,6 +67,7 @@ export function createCameraTrackSampler(resolveTarget) {
     if (trackState) {
       trackState.namedTarget = typeof src[4] === 'string' ? src[4] : dst !== src && typeof dst[4] === 'string' ? dst[4] : null;
       trackState.explicitLens = Boolean(src[8] || (dst !== src && dst[8]));
+      trackState.lowShot = Boolean(isLowRow(src) || (dst !== src && isLowRow(dst)));
       let sinceCut = Infinity;
       for (let k = keys.length - 1; k >= 1; k--) {
         if (keys[k][7] && keys[k][0] <= seconds) {
