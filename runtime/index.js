@@ -38,7 +38,14 @@ export { createPageContract, sceneInGroup } from './page-contract.js';
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { applyBurstWear, resolveScenePos, resolveSceneY, stepRidesProp, stepWalksOn } from './scene-script.js';
 export { createSceneFade } from './scene-fade.js';
-export { DEFAULT_ZONE_STRIDE, captionIndexAt, collectSceneZones, prepareSceneZones, resolveSceneAnchor } from './scene-zones.js';
+export {
+  DEFAULT_ZONE_STRIDE,
+  captionIndexAt,
+  captionWindows,
+  collectSceneZones,
+  prepareSceneZones,
+  resolveSceneAnchor,
+} from './scene-zones.js';
 export { createSurfaceClassifier } from './foley-surface.js';
 
 // ── Map kit ──────────────────────────────────────────────────────────────

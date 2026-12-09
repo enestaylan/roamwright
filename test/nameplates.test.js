@@ -337,3 +337,87 @@ test('colliding labels stack over their own heads or drop, and never step beside
   assert.equal(far.want, 0, 'farther colliding label drops instead of stepping beside onto a neighbour');
   assert.ok(neighbour.want > 0.01 && neighbour.plateBeside === false);
 });
+
+test('overhead label avoids a towering non-human creature even when the creature is beyond label range', () => {
+  const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.2, 100);
+  camera.position.set(2.8, 1.5, 23.6);
+  camera.lookAt(0.2, 1.2, 29.6);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+
+  // Giant rigged creature beyond its own label range (dist > 8) whose head bone overhangs a captive held beneath it.
+  const headBone = new THREE.Bone();
+  headBone.name = 'head';
+  headBone.position.set(0, 2.64, 29.75);
+  headBone.updateMatrixWorld(true);
+  const creature = {
+    id: 'creature',
+    kind: 'beast',
+    def: { name: 'Great Beast', sub: 'Ancient' },
+    group: { visible: true, scale: { y: 1 } },
+    hi: { skeleton: { bones: [headBone] } },
+    x: 0,
+    y: 0,
+    z: 31.6,
+    height: 3.05,
+    dist: 8.66,
+    range: 8,
+    pose: 'idle',
+    plate: null,
+    plateH: 1,
+    plateOnCard: false,
+    plateA: 0,
+    plateBeside: false,
+    sx: 0,
+    sy: 0,
+    ph: 0,
+    want: 0,
+  };
+  const captiveHead = new THREE.Object3D();
+  captiveHead.position.set(0.14, 2.06, 30.78);
+  captiveHead.updateMatrixWorld(true);
+  const captive = {
+    id: 'captive',
+    kind: 'human',
+    def: { name: 'Scout', sub: 'Held captive' },
+    group: { visible: true, scale: { y: 1 } },
+    head: captiveHead,
+    x: 0.2,
+    y: 1.2,
+    z: 30.0,
+    height: 1.78,
+    dist: 6.96,
+    range: 8,
+    pose: 'cower',
+    plate: null,
+    plateH: 1,
+    plateOnCard: false,
+    plateA: 0,
+    plateBeside: false,
+    sx: 0,
+    sy: 0,
+    ph: 0,
+    want: 0,
+  };
+
+  const plates = createNameplates({
+    camera,
+    renderer: { initTexture() {} },
+    labelRange: createLabelRange(5, 8),
+    actors: [captive, creature],
+    getViewportWidth: () => 1120,
+    getViewportHeight: () => 630,
+    getFrame: () => 1,
+    platesPerFrame: 4,
+    createCanvas: createStubCanvas,
+  });
+
+  plates.updatePlates(0.1);
+  plates.updatePlates(0.2);
+  // The captive's label must not sit over the creature's head: either moved clear beside or faded out.
+  if (captive.want > 0.01) {
+    assert.equal(captive.plateBeside, true, 'if shown, captive label must move beside and clear of the creature head');
+  } else {
+    assert.equal(captive.plate.visible, false, 'captive label buried behind the creature head cleanly gives way');
+  }
+});

@@ -27,16 +27,23 @@ const DEFAULT_LIMITS = Object.freeze({
   readingRate: 17,
   captionMargin: 2.4,
   captionStart: 1.6,
+  captionBeatSnap: 2.5,
+  captionBreakLead: 2.0,
+  captionBreakTail: 3.5,
+  captionTeleport: 8,
+  captionBreakMerge: 3.0,
+  captionFadeTail: 8.0,
   lateEpsilon: 0.01,
 });
 
 /** Default finding kinds treated as hard errors (exit 1 when present). */
-const DEFAULT_ERRORS = Object.freeze(new Set(['FAST', 'SLIDE', 'REACH', 'EMPTY', 'OVERLAP', 'HOUR', 'LATE', 'HORSE']));
+const DEFAULT_ERRORS = Object.freeze(new Set(['FAST', 'SLIDE', 'REACH', 'EMPTY', 'OVERLAP', 'HOUR', 'LATE', 'HORSE', 'CAPTIME']));
 const HORSE_CUES = new Set(['rear', 'stamp', 'founder', 'bolt', 'lead', 'hold', 'throw', 'body']);
 
 /** Default generic verb names and hand-reach distances (metres). Worlds override with their own verbs as data. */
 const DEFAULT_VERBS = Object.freeze({
   anchor: 'anchor',
+  fade: 'fade',
   place: 'place',
   show: 'show',
   hide: 'hide',
@@ -244,15 +251,160 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
     say('FARCAM', 0, `for ${farTime.toFixed(0)} of ${event.dur} s the camera is over ${cfg.camFar} m from where any of the cast is`);
 
   const lines = event.narration ?? [];
-  const slot = (event.dur - cfg.captionMargin) / Math.max(1, lines.length);
+  const camCuts = cam.filter(k => k[7]).map(k => k[0]);
+  const beatMarks = [0, ...steps.map(s => s[0]), ...camCuts];
+  const hasCutNear = (t, tol = 1.0) => camCuts.some(c => Math.abs(c - t) <= tol);
+  const hasPostCut = t => camCuts.some(c => c > t) || steps.some(s => s[0] > t && s[1] === v.place);
+
+  // Collect hard scene breaks (fades into a new beat, anchor shifts, real hour jumps, and non-coupled cut teleports).
+  const rawBreaks = [];
+  const brAt = {};
+  const brShown = {};
+  const brCoupled = new Set();
+  const brCarrier = new Map();
+  let lastHour = typeof event.time === 'number' ? event.time : null;
+  for (const id in cast) {
+    brAt[id] = cast[id].p ? [cast[id].p[0], cast[id].p[1]] : null;
+    brShown[id] = !cast[id].hide;
+    if (cast[id].couple) {
+      brCoupled.add(id).add(cast[id].couple[0]);
+      brCarrier.set(id, cast[id].couple[0]);
+    }
+  }
+  const resumesWalk = (who, t) => steps.some(o => o[2] === who && moveVerbs.has(o[1]) && o[0] >= t && o[0] <= t + 1.0);
+  for (const s of steps) {
+    const [t, verb, who] = s;
+    const mid = t > 3 && t < event.dur - 3;
+    if (verb === v.show) brShown[who] = true;
+    else if (verb === v.hide) brShown[who] = false;
+    else if (verb === v.couple) {
+      brCoupled.add(who).add(s[3]);
+      brCarrier.set(who, s[3]);
+    } else if (verb === 'uncouple') {
+      const host = brCarrier.get(who);
+      if (host && brAt[host]) brAt[who] = [brAt[host][0], brAt[host][1]];
+      brCarrier.delete(who);
+      brCoupled.delete(who);
+    } else if (moveVerbs.has(verb) && typeof s[3] === 'number' && typeof s[4] === 'number') brAt[who] = [s[3], s[4]];
+    else if (verb === v.fade && t > 3 && t < event.dur - cfg.captionFadeTail && hasPostCut(t)) rawBreaks.push({ t, kind: 'fade' });
+    else if (verb === v.anchor && mid) rawBreaks.push({ t, kind: 'anchor' });
+    else if (verb === v.hour && typeof s[2] === 'number') {
+      if (mid && (lastHour === null || Math.abs(s[2] - lastHour) >= 0.03)) rawBreaks.push({ t, kind: 'hour' });
+      lastHour = s[2];
+    } else if (verb === v.place && typeof s[3] === 'number' && typeof s[4] === 'number') {
+      if (
+        mid &&
+        brShown[who] !== false &&
+        !brCoupled.has(who) &&
+        brAt[who] &&
+        Math.hypot(s[3] - brAt[who][0], s[4] - brAt[who][1]) > cfg.captionTeleport &&
+        hasCutNear(t) &&
+        !resumesWalk(who, t)
+      ) {
+        rawBreaks.push({ t, kind: 'cut' });
+      }
+      brAt[who] = [s[3], s[4]];
+    }
+  }
+  const hardBreaks = [];
+  for (const b of rawBreaks) {
+    const prev = hardBreaks[hardBreaks.length - 1];
+    if (prev && b.t - prev.t <= cfg.captionBreakMerge) {
+      if (prev.kind === 'fade' && b.kind !== 'fade') hardBreaks[hardBreaks.length - 1] = b;
+    } else {
+      hardBreaks.push(b);
+    }
+  }
+
+  // Validate explicit captionAt beat timings when present, and build display windows for reading-rate and break checks.
+  const tailEnd = Math.max(0, event.dur - Math.max(0, cfg.captionMargin - cfg.captionStart));
+  let hasValidTimes = false;
+  const windows = [];
+  if (event.captionAt !== undefined) {
+    if (!Array.isArray(event.captionAt) || event.captionAt.length !== lines.length) {
+      say(
+        'CAPTIME',
+        0,
+        `captionAt has ${Array.isArray(event.captionAt) ? event.captionAt.length : 'non-array'} entries for ${lines.length} captions`,
+      );
+    } else {
+      hasValidTimes = true;
+      let prevStart = -Infinity;
+      let prevEnd = -Infinity;
+      for (let i = 0; i < lines.length; i++) {
+        const entry = event.captionAt[i];
+        const isPair = Array.isArray(entry);
+        const start = isPair ? entry[0] : entry;
+        const explicitEnd = isPair ? entry[1] : null;
+        if (!Number.isFinite(start) || start < 0 || start > event.dur + cfg.lateEpsilon) {
+          say('CAPTIME', Number.isFinite(start) ? start : 0, `caption ${i + 1} start ${start} s is outside 0..${event.dur} s`);
+          hasValidTimes = false;
+          continue;
+        }
+        if (explicitEnd !== null && (!Number.isFinite(explicitEnd) || explicitEnd <= start || explicitEnd > event.dur + cfg.lateEpsilon)) {
+          say('CAPTIME', start, `caption ${i + 1} end ${explicitEnd} s is invalid for start ${start} s and duration ${event.dur} s`);
+          hasValidTimes = false;
+          continue;
+        }
+        if (start <= prevStart || start < prevEnd) {
+          say('CAPTIME', start, `caption ${i + 1} at ${start.toFixed(1)} s overlaps or precedes caption ${i}`);
+          hasValidTimes = false;
+        }
+        if (!(i === 0 && start <= cfg.captionStart + cfg.captionBeatSnap)) {
+          let nearest = Infinity;
+          for (let m = 0; m < beatMarks.length; m++) nearest = Math.min(nearest, Math.abs(start - beatMarks[m]));
+          if (nearest > cfg.captionBeatSnap) {
+            say(
+              'CAPTIME',
+              start,
+              `caption ${i + 1} starts at ${start.toFixed(1)} s with no step or camera cut within ${cfg.captionBeatSnap} s`,
+            );
+          }
+        }
+        prevStart = start;
+        prevEnd = explicitEnd ?? start;
+      }
+      if (hasValidTimes) {
+        for (let i = 0; i < lines.length; i++) {
+          const entry = event.captionAt[i];
+          const start = Array.isArray(entry) ? entry[0] : entry;
+          let end;
+          if (Array.isArray(entry) && Number.isFinite(entry[1])) end = entry[1];
+          else if (i + 1 < lines.length) {
+            const next = event.captionAt[i + 1];
+            end = Array.isArray(next) ? next[0] : next;
+          } else end = Math.max(start, tailEnd);
+          windows.push([start, end]);
+        }
+      }
+    }
+  }
+  if (!windows.length && lines.length) {
+    const slot = (event.dur - cfg.captionMargin) / lines.length;
+    for (let i = 0; i < lines.length; i++) windows.push([cfg.captionStart + i * slot, cfg.captionStart + (i + 1) * slot]);
+  }
   lines.forEach((line, i) => {
-    if (line.length / slot > cfg.readingRate)
+    const [start, end] = windows[i];
+    const span = Math.max(0.1, end - start);
+    if (line.length / span > cfg.readingRate)
       say(
         'READ',
-        cfg.captionStart + i * slot,
-        `caption ${i + 1} has ${line.length} characters and ${slot.toFixed(1)} s (${(line.length / slot).toFixed(0)} a second)`,
+        start,
+        `caption ${i + 1} has ${line.length} characters and ${span.toFixed(1)} s (${(line.length / span).toFixed(0)} a second)`,
       );
   });
+  for (const b of hardBreaks) {
+    for (let i = 0; i < windows.length; i++) {
+      const [start, end] = windows[i];
+      if (b.t > start + cfg.captionBreakLead && end - b.t > cfg.captionBreakTail) {
+        say(
+          hasValidTimes ? 'CAPTIME' : 'CAPBEAT',
+          b.t,
+          `caption ${i + 1} (${start.toFixed(1)}–${end.toFixed(1)} s) outlasts the ${b.kind} at ${b.t.toFixed(1)} s by ${(end - b.t).toFixed(1)} s`,
+        );
+      }
+    }
+  }
   return found;
 }
 
