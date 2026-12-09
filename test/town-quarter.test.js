@@ -57,7 +57,7 @@ test('createTownQuarter builds cityHouses, cityKeep, streetPalms and cityWaterfr
   const shapes = defaultUnitShapes();
   const houseKit = createHouseKit({ shapes });
   const props = createProps({ shapes, houseKit, vnoise: () => 0.5 });
-  const calls = { boxes: 0, walls: 0, palms: 0, quays: 0, piers: 0, seawalls: 0, yards: 0, palaces: 0 };
+  const calls = { boxes: 0, walls: 0, palms: 0, quays: 0, piers: 0, seawalls: 0, yards: 0, moles: 0, palaces: 0 };
 
   const quarterKit = createTownQuarter({
     shapes,
@@ -93,11 +93,30 @@ test('createTownQuarter builds cityHouses, cityKeep, streetPalms and cityWaterfr
       navalYard: () => {
         calls.yards++;
       },
+      moleRun: () => {
+        calls.moles++;
+      },
       propBoat: props.propBoat,
     },
   });
 
-  const K = makeKit(makePlan({ seawall: true, yard: { from: 40, to: 70 } }), houseKit);
+  const K = makeKit(
+    makePlan({
+      wall: 0xcab898,
+      seawall: true,
+      yard: { from: 40, to: 70 },
+      moleRuns: [
+        {
+          pts: [
+            [0, 0],
+            [0, -40],
+          ],
+          top: 3,
+        },
+      ],
+    }),
+    houseKit,
+  );
   const town = {
     items: { box: [], cyl: [], dome: [], eaves: [], gable: [], pyr: [] },
     add(kind, x, y, z, sx, sy, sz, ry, col) {
@@ -117,6 +136,7 @@ test('createTownQuarter builds cityHouses, cityKeep, streetPalms and cityWaterfr
   quarterKit.cityKeep(K, rng);
   quarterKit.streetPalms(K, rng);
   quarterKit.cityWaterfront(K, rng);
+  quarterKit.harbourMoles(K);
 
   assert.ok(quarter.entries.length > 10, 'populates quarter house specs');
   assert.equal(calls.boxes, quarter.entries.length, 'registers collision box per house');
@@ -126,6 +146,7 @@ test('createTownQuarter builds cityHouses, cityKeep, streetPalms and cityWaterfr
   assert.equal(calls.piers, 3);
   assert.equal(calls.seawalls, 1);
   assert.equal(calls.yards, 1);
+  assert.equal(calls.moles, 1, 'harbourMoles builds configured moleRuns');
   assert.equal(K.sp.decks.length, 4, 'quay deck plus three piers');
 
   const roofs = distantRoofs(town, { shapes });

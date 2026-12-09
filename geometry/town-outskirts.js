@@ -52,6 +52,8 @@ export const TOWN_OUTSKIRTS_DEFAULTS = Object.freeze({
  * @param {Function} options.palmGrove Palm-grove placer `(K, R, spots)`.
  * @param {Function} options.placeHouse Town house placer `(K, R, u, v, spec)`.
  * @param {Function} options.createPlantList Factory creating a crop plant collector for `gateFields`.
+ * @param {Function} [options.townFort] Outlying fort builder `(K, R, fort)` for `K.p.forts`.
+ * @param {number} [options.seed=1] World seed for the outlying forts' independent random stream.
  * @param {{ kinds: Record<string, object>, at: Record<string, Array> }} [options.outskirtsData]
  * @param {Partial<typeof TOWN_OUTSKIRTS_DEFAULTS>} [options.defaults]
  */
@@ -71,6 +73,8 @@ export function createTownOutskirts({
   palmGrove,
   placeHouse,
   createPlantList,
+  townFort = null,
+  seed = 1,
   outskirtsData = { kinds: {}, at: {} },
   defaults = TOWN_OUTSKIRTS_DEFAULTS,
 }) {
@@ -445,6 +449,16 @@ export function createTownOutskirts({
     }
   }
 
+  const FORT_STREAM = 7919;
+  function outlyingForts(K) {
+    if (!townFort) return;
+    const R = mulberry32(seed * FORT_STREAM + Math.round(K.f.x));
+    for (const fort of K.p.forts ?? []) {
+      if (unfit(K, fort.u, fort.v, fort.w, fort.d)) K.left.push(`the fort at ${fort.u}, ${fort.v} of ${K.f.id}`);
+      else townFort(K, R, fort);
+    }
+  }
+
   function buildOutskirts(K, R, detailOnly) {
     K.left = [];
     K.flocks = [];
@@ -459,6 +473,7 @@ export function createTownOutskirts({
     });
     if (K.p.compound) garrisonCompound(K, R);
     K.p.gates.forEach((g, i) => gateGrounds(K, R, g, i));
+    outlyingForts(K);
   }
 
   return {
@@ -470,6 +485,7 @@ export function createTownOutskirts({
     picketLine,
     midden,
     gateGrounds,
+    outlyingForts,
     buildOutskirts,
   };
 }

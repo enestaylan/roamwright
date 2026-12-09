@@ -113,7 +113,8 @@ export function createTownQuarter({
   skipPalm = () => false,
   waterfront,
 }) {
-  const { quayside, quayDeck, pier, harbourGear, seawall, navalYard, propBoat } = waterfront;
+  const { quayside, quayDeck, pier, harbourGear, seawall, navalYard, moleRun, propBoat } = waterfront;
+  const MOLE_STREAM = 6131;
 
   // Rows of flat-roofed and domed houses back to back in pairs with lanes between pairs:
   // instanced blocks from afar, full kit houses queued into `quarter` for close range.
@@ -322,6 +323,14 @@ export function createTownQuarter({
     }
   }
 
+  // Straight harbour moles (`moleRuns`) with beacon towers, built on an independent random stream in the city's wall stone.
+  function harbourMoles(K) {
+    if (!K.p.moleRuns || !moleRun) return;
+    const R = mulberry32(seed * MOLE_STREAM + Math.round(K.f.x)),
+      col = color(K.p.wall);
+    for (const run of K.p.moleRuns) moleRun(K, R, K.f.water, run, col);
+  }
+
   return {
     plotTaken,
     cityHouses,
@@ -330,6 +339,7 @@ export function createTownQuarter({
     streetPalms,
     laidWaterfront,
     cityWaterfront,
+    harbourMoles,
     ordersOf,
     distantRoofs: town => distantRoofs(town, { shapes, transform, Builder }),
     partsOf,

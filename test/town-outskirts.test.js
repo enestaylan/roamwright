@@ -19,7 +19,7 @@ function makeOutskirts(extra = {}) {
   const props = createProps({ shapes, houseKit, vnoise: () => 0.5 });
   const { cemetery } = createTownCemetery({ shapes });
   const fields = createTownFields({ shapes, kitTilled: houseKit.kitTilled });
-  const calls = { courtWalls: 0, palms: 0, houses: 0 };
+  const calls = { courtWalls: 0, palms: 0, houses: 0, forts: 0 };
 
   const outskirts = createTownOutskirts({
     shapes,
@@ -37,6 +37,10 @@ function makeOutskirts(extra = {}) {
     placeHouse: () => {
       calls.houses++;
     },
+    townFort: () => {
+      calls.forts++;
+    },
+    seed: 17,
     createPlantList: () => createPlantList({ frame: houseKit.kitFrame }),
     outskirtsData: {
       kinds: {
@@ -76,8 +80,9 @@ function makeKit(houseKit, { groundFn = () => 3 } = {}) {
         { side: 'left', v: 60, outside: 'shacks' },
       ],
       compound: { u: -155, v: 60, w: 110, d: 88 },
+      forts: [{ u: 160, v: 80, w: 46, d: 40 }],
     },
-    f: { id: 'port', yaw: 0, water: 0, world: (u, v) => [u, -v] },
+    f: { id: 'port', x: 100, yaw: 0, water: 0, world: (u, v) => [u, -v] },
     sp: { ground: groundFn },
     stone: new GB(),
     grey: new GB(),
@@ -102,6 +107,7 @@ test('createTownOutskirts builds camps, shacks, fields, garrison compound and al
 
   assert.equal(calls.courtWalls, 1, 'garrison compound builds its court wall');
   assert.equal(calls.houses, 22, 'gateShacks places 22 road shacks');
+  assert.equal(calls.forts, 1, 'outlyingForts builds configured forts on fit ground');
   assert.ok(calls.palms > 0, 'gateFields collects palms');
   assert.equal(K.doors.length, 1, 'garrison compound registers door lamps and standard braziers');
   assert.equal(K.left.length, 0, 'flat dry ground accepts all configured grounds');
@@ -118,7 +124,7 @@ test('createTownOutskirts records unfit wet or steep grounds in K.left and skips
   const wetK = makeKit(houseKit, { groundFn: () => 0.2 });
   outskirts.buildOutskirts(wetK, mulberry32(7), true);
   assert.equal(wetK.gateFar, undefined, 'detailOnly skips distant gateFar pass');
-  assert.equal(wetK.left.length, 6, 'all six low-lying grounds are noted in K.left');
+  assert.equal(wetK.left.length, 7, 'all six low-lying grounds plus the wet fort are noted in K.left');
   assert.equal(wetK.flocks.length, 0, 'detailOnly skips flock creation');
 });
 
