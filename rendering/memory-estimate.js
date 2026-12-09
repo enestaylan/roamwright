@@ -55,7 +55,8 @@ function targetBytes(target) {
 }
 
 /**
- * Reckons what a page holds in memory, in bytes: the script's own heap as the browser reports it (Chrome does; 0 elsewhere), and
+ * Reckons what a page holds in memory, in bytes: `script` is Chrome's `performance.memory.usedJSHeapSize` (a coarse,
+ * uncollected snapshot of the JS heap and array buffers that browsers bucket rather than update live; 0 elsewhere), and
  * what stands on the graphics card, which no browser reports: every mesh's vertices, every texture a material samples, and the
  * pictures the frame is drawn into. The card's share is an estimate from sizes and formats: each vertex, index and instance
  * buffer once, however many geometries share it. It walks the whole scene, so ask for

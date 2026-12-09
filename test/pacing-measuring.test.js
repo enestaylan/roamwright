@@ -246,7 +246,7 @@ test('perf box formats lines, draws onto a 2D canvas, and falls back to plain te
     '60 fps',
     '3840 x 2160 px',
     'RAM ~270 MB',
-    '  script 30 MB',
+    '  heap & buffers ~30 MB',
     '  meshes ~120 MB',
     '  textures ~80 MB',
     '  frame ~40 MB',
@@ -278,8 +278,8 @@ test('perf box formats lines, draws onto a 2D canvas, and falls back to plain te
   const canvas = { width: 0, height: 0, getContext: () => pen };
   const renderer = createPerfBoxRenderer({ canvas, density: 2, onResize: size => resizes.push(size) });
   renderer.draw(lines1);
-  assert.deepEqual(resizes, [{ wide: 132, high: 172 }]);
-  assert.equal(canvas.width, 264);
+  assert.deepEqual(resizes, [{ wide: 184, high: 172 }]);
+  assert.equal(canvas.width, 368);
   assert.equal(canvas.height, 344);
   assert.equal(painted.length, lines1.length);
 
@@ -289,7 +289,7 @@ test('perf box formats lines, draws onto a 2D canvas, and falls back to plain te
   attachPerfBoxWorker({ port });
   port.onmessage({ data: { canvas: { width: 0, height: 0, getContext: () => pen }, density: 1 } });
   port.onmessage({ data: { seconds: 0.5, frames: 30, scriptMs: 60, cardMs: 5, wide: 1280, high: 720, memory: null, threads: 2 } });
-  assert.deepEqual(posted, [{ wide: 132, high: 92 }]);
+  assert.deepEqual(posted, [{ wide: 184, high: 92 }]);
 
   // Page-side text fallback
   const textEl = { textContent: '' };
