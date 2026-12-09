@@ -163,9 +163,8 @@ export function createTownPalace({
     for (const s of [-1, 1]) part(s * 5.5, -hd + 3.4, { watchTower: true, w: 5, d: 5, n: 4 });
   }
 
-  function litPart(K, part, lamps, du, dv, o) {
-    const k = K.p.keep,
-      doorK = middleDoor(o.w),
+  function litPart(K, k, part, lamps, du, dv, o) {
+    const doorK = middleDoor(o.w),
       u = k.u + du + doorAlong(o.w, doorK),
       y = K.Y(k.u + du, k.v + dv) + DOOR_LAMP.y;
     part(du, dv, { ...o, doorK });
@@ -173,13 +172,18 @@ export function createTownPalace({
   }
 
   /**
-   * Builds a small port's fort: a low curtain, a corner tower on side `keep.tower` (1 or -1), barracks, a gate tower, a
-   * well, trough and standard, with lamps beside the lit doors and two watch fires pushed to `K.doors`.
+   * Builds a small port's fort: a low curtain, a corner tower on side `fort.tower` (1 or -1), barracks, a gate tower, a
+   * well, trough and standard, with lamps beside the lit doors and two watch fires pushed to `K.doors`. Its gate faces −v.
+   * By default the fort is the town's own keep (`K.p.keep`); a plan may also stand forts of its own anywhere in the town's
+   * frame, outside its walls as well as in, each its own `fort` (an outlying garrison post on the town's approaches).
    * @param {object} K - Town kit.
    * @param {() => number} R - Seeded random generator.
+   * @param {{ u: number, v: number, w: number, d: number, col: number, dome: number, tower?: number, wall?: number }} [fort] -
+   *   The fort's middle (u, v) and size in the town's frame, its walls' and roofs' colours, its tower's side and its curtain's
+   *   colour (the town wall's when not given).
    */
-  function townFort(K, R) {
-    const k = K.p.keep,
+  function townFort(K, R, fort = K.p.keep) {
+    const k = fort,
       hw = k.w / 2,
       hd = k.d / 2,
       side = k.tower ?? 1,
@@ -197,9 +201,9 @@ export function createTownPalace({
           found: 1.6,
           ...o,
         });
-    courtWall(K, k.u, k.v, k.w, k.d, FORT_WALL_H, C(K.p.wall));
+    courtWall(K, k.u, k.v, k.w, k.d, FORT_WALL_H, C(k.wall ?? K.p.wall));
     const lamps = [];
-    litPart(K, part, lamps, side * (hw - 8.5), hd - 8.5, {
+    litPart(K, k, part, lamps, side * (hw - 8.5), hd - 8.5, {
       watchTower: true,
       w: 11,
       d: 11,
@@ -207,7 +211,7 @@ export function createTownPalace({
       tall: 1.08,
       buttress: 1,
     });
-    litPart(K, part, lamps, -side * 5, hd - 5.5, { w: k.w - 26, d: 7, n: 2, stair: 2 });
+    litPart(K, k, part, lamps, -side * 5, hd - 5.5, { w: k.w - 26, d: 7, n: 2, stair: 2 });
     part(-side * (hw - 5), -2, { w: 6.5, d: k.d - 24, n: 1, awning: 0.6 });
     part(0, -hd + 3.6, { watchTower: true, w: 9, d: 5.5, n: 3, crenel: true });
     setDown(K, R, k.u + side * 4, k.v - 2, R() * TAU, props.well);
