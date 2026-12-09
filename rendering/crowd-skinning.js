@@ -115,11 +115,24 @@ function disposeBatchDynamicGeometry(geometry) {
  * @param {THREE.Material|null} [depthFirst=null] The colour material with `colorWrite` off, for the depth drawn first.
  * @returns {{ mesh: THREE.InstancedMesh, first: THREE.InstancedMesh|null, rows: THREE.InstancedBufferAttribute, count: number, capacity: number, casts: boolean, casting: [THREE.Material, THREE.Material], depthFirst: THREE.Material|null, shadow: THREE.InstancedMesh|null, shadowRows: THREE.InstancedBufferAttribute|null, shadowCount: number, shadowCapacity: number, shadowIndependent: boolean }}
  */
+// Creates a DynamicDrawUsage InstancedMesh without Three.js's O(max) setMatrixAt identity loop:
+// crowd updaters overwrite every drawn instance via placeAt() each frame, so filling tens of thousands
+// of unused tail matrices triggers a synchronous page-fault storm. Slot 0 gets identity for single-instance
+// warmup and tests that draw instance 0 directly.
+function makeCrowdInstancedMesh(geometry, material, max) {
+  const mesh = new THREE.InstancedMesh(geometry, material, 0);
+  if (max > 0) {
+    const matrices = new Float32Array(max * 16);
+    matrices[0] = matrices[5] = matrices[10] = matrices[15] = 1;
+    mesh.instanceMatrix = new THREE.InstancedBufferAttribute(matrices, 16).setUsage(THREE.DynamicDrawUsage);
+  }
+  return mesh;
+}
+
 export function createCrowdBatch(scene, geometry, max, material, [depth, distance], name, casts = true, depthFirst = null) {
-  const mesh = new THREE.InstancedMesh(geometry, material, max);
+  const mesh = makeCrowdInstancedMesh(geometry, material, max);
   const rows = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('aCrowdRows', rows);
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.name = name;
   mesh.frustumCulled = false;
   mesh.castShadow = casts;
@@ -163,12 +176,11 @@ export function createCrowdBatch(scene, geometry, max, material, [depth, distanc
  */
 export function castCrowdShadow(scene, batch, geometry, [depth, distance], max = 0) {
   const independent = max > 0;
-  const mesh = new THREE.InstancedMesh(geometry, batch.mesh.material, independent ? max : 0);
+  const mesh = makeCrowdInstancedMesh(geometry, batch.mesh.material, independent ? max : 0);
   let held = 0;
   if (independent) {
     const shadowRows = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage);
     geometry.setAttribute('aCrowdRows', shadowRows);
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     batch.shadowRows = shadowRows;
     batch.shadowCount = 0;
     batch.shadowCapacity = max;
@@ -217,8 +229,7 @@ export function growCrowdBatch(scene, batch, newMax) {
     newGeo = geometryView(oldGeo),
     newRows = new THREE.InstancedBufferAttribute(new Float32Array(newMax * 2), 2).setUsage(THREE.DynamicDrawUsage);
   newGeo.setAttribute('aCrowdRows', newRows);
-  const newMesh = new THREE.InstancedMesh(newGeo, oldMesh.material, newMax);
-  newMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const newMesh = makeCrowdInstancedMesh(newGeo, oldMesh.material, newMax);
   newMesh.name = oldMesh.name;
   newMesh.frustumCulled = oldMesh.frustumCulled;
   newMesh.castShadow = oldMesh.castShadow;
@@ -257,8 +268,7 @@ export function growCrowdBatch(scene, batch, newMax) {
         nextShadowGeo = geometryView(oldShadowGeo);
       newShadowRows = new THREE.InstancedBufferAttribute(new Float32Array(newMax * 2), 2).setUsage(THREE.DynamicDrawUsage);
       nextShadowGeo.setAttribute('aCrowdRows', newShadowRows);
-      newShadow = new THREE.InstancedMesh(nextShadowGeo, oldShadow.material, newMax);
-      newShadow.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      newShadow = makeCrowdInstancedMesh(nextShadowGeo, oldShadow.material, newMax);
       if (activeShadowCount > 0) {
         newShadow.instanceMatrix.array.set(oldShadow.instanceMatrix.array.subarray(0, activeShadowCount * 16));
         newShadowRows.array.set(oldShadowRows.array.subarray(0, activeShadowCount * 2));

@@ -146,6 +146,8 @@ export function* sendPoseAppendPlan(activeBatches, poseTexture, plan, uploadText
   const grown = growPoseDataTexture(poseTexture, startRow, totalPeople, activeBatches.poseCapacity, tints, addedPeople);
   Object.assign(plan, grown);
   if (!uploadTexture) return;
+  // Give a frame back between allocating/copying the grown Float32Array and allocating/uploading GPU storage.
+  yield 'grow';
   const populatedRows = Math.ceil(totalPeople / grown.fold);
   yield* sendPoseRows(grown.texture, 0, populatedRows, grown.poseCapacityRows, uploadTexture, bandBytes);
   plan.sent = true;
