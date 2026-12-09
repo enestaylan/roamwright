@@ -135,6 +135,7 @@ function buildBody(kit, L, seed, lod) {
     trunk = trunkOf({ w, fem, bare: L.bare, belly: L.belly, seed, ...worn }, sx, shoulderOf({ w, fem, bare: L.bare }), lod);
   const rand = mulberry32(seed), // this person's own run of chances: their face is drawn from it,
     styled = mulberry32(seed ^ 0x9e3779b9); //   and their hair from another, so that a change to one leaves the other be
+  const fur = C(L.fur ?? 0x5a4632);
   const legViews = [view(SHIN_L, -lx, HIPS, 0), view(SHIN_R, lx, HIPS, 0)];
   const lower = robe ? c1 : L.legs === 'bare' ? skin : c2; // legs may be bare under furs
   const fig = {
@@ -171,7 +172,9 @@ function buildBody(kit, L, seed, lod) {
     cloth,
     shirtCloth: jerkin ? KIND.linen : cloth,
     shirt: mail ?? (!jerkin ? c1 : L.shirt !== undefined ? C(L.shirt) : [0, 1, 2].map(i => lerp(c1[i], UNDER[i], SHIRT_PALER))),
-    fur: C(L.fur ?? 0x5a4632),
+    fur,
+    // the skin worn across the shoulders over furs: another beast's than the furs below when the look names one (`pelt`)
+    pelt: L.pelt != null ? C(L.pelt) : fur,
     boot: C(L.boot ?? 0x2a221c), // what the feet are shod or wrapped in
     wood: C(0x5a4028),
     steel: C(0xc8ccd2),
@@ -189,7 +192,7 @@ function buildBody(kit, L, seed, lod) {
   if (!lod) body.tags.set(metalEdge, garmentTag(1, KIND.plate));
   if (mail) body.tags.set(mail, garmentTag(0, KIND.mail));
   if (jerkin) body.tags.set(c1, stiff); // a jerkin's leather does not fall in a cloth's folds
-  if (L.garb === 'fur' && L.cloth) body.tags.set(fig.fur, garmentTag(0, cloth)); // furs of the stuff the look names: hides, not a weave
+  if (L.garb === 'fur' && L.cloth) for (const hide of [fig.fur, fig.pelt]) body.tags.set(hide, garmentTag(0, cloth)); // furs of the stuff the look names: hides, not a weave
   // the trunk: one continuous surface from the fork to the neck and out over the shoulders, in what is worn above the belt and below it
   loft(
     body,

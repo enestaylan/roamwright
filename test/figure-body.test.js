@@ -176,3 +176,27 @@ test('a fitted mask joins the body, follows its head and leaves the default figu
   assert.ok(!sameArrays(masked.parts.color, plain.parts.color), 'its lacquer is not skin');
   assert.ok(sameArrays(plain.parts.position, createFigureBuilder().buildBody(LOOK, 7, 0).parts.position));
 });
+
+test("a fur look's pelt colours the mantle over its shoulders alone, and without one the furs are built as before", () => {
+  const { buildBody } = createFigureBuilder(),
+    FURS = { garb: 'fur', h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, fur: 0x7a6248, legs: 'bare' },
+    plain = buildBody(FURS, 7, 0),
+    named = buildBody({ ...FURS, pelt: 0x7a6248 }, 7, 0),
+    white = buildBody({ ...FURS, pelt: 0xdcd8ce }, 7, 0);
+  // naming the furs' own colour as the pelt changes nothing
+  assert.ok(sameArrays(plain.parts.position, named.parts.position));
+  assert.ok(sameArrays(plain.parts.color, named.parts.color));
+  // a white pelt: the same shapes, pale above the belt, the furs' brown still below it
+  assert.ok(sameArrays(plain.parts.position, white.parts.position));
+  // the mantle hangs from the shoulders to above the belt; the skirts below the belt keep the furs' colour
+  const BELT_HEIGHT = 1.1,
+    changed = { mantle: 0, skirt: 0 };
+  for (let i = 0; i < plain.parts.color.length / 3; i++) {
+    if (plain.parts.color[i * 3] === white.parts.color[i * 3]) continue;
+    assert.ok(white.parts.color[i * 3] > plain.parts.color[i * 3]);
+    if (plain.parts.position[i * 3 + 1] > BELT_HEIGHT) changed.mantle++;
+    else changed.skirt++;
+  }
+  assert.ok(changed.mantle > 100, `mantle vertices recoloured: ${changed.mantle}`);
+  assert.equal(changed.skirt, 0);
+});
