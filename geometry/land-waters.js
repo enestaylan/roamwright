@@ -3,8 +3,9 @@
  *
  * A river's channel is cut along a smoothed line whose level falls steeply where it leaves the hills and slackly across
  * the plain. Where the land lies lower than its bank the river runs on a levee of its own silt; at its ford the channel
- * shallows; a river into the sea is cut on past its mouth into the sea's floor, so no beach stands across it, and keeps
- * its floor over the sea until near its mouth, so the sea does not stand in it in pools. A lake lies in a shallow basin
+ * shallows; a river into the sea is cut on past its mouth through any beach or bar that stands across it, but no deeper than the
+ * sea's own floor beside it, so its channel ends at the shore and leaves no trench in the shallows; and it keeps its floor over
+ * the sea until near its mouth, so the sea does not stand in it in pools. A lake lies in a shallow basin
  * with a ragged shore; a lake in a quarried pit has a short beach round it and never raises the ground beside it. A river with
  * a `gorge` runs deep in a chasm of its own: the land beside it is raised to a tableland whose rim stands high over the water,
  * its walls fall sheer to the stream, and the tableland falls back to the land over a broad shoulder. A terrain's cells are too
@@ -71,8 +72,11 @@ export const LAND_WATERS_SHAPE = {
   overSea: 0.4,
   /** until within this far of its mouth (opening from the second, wholly open by the first). */
   mouth: [180, 420],
-  /** A river's channel is cut on this far past its mouth into the sea. */
+  /** A river's channel is cut on this far past its mouth into the sea: through ground standing out of the sea there (a beach or
+   *  bar across its mouth) down to `fordDepth` under the sea, and never below the sea's floor, */
   pastMouth: 320,
+  /** over this far past its mouth rising from its bed to that, so its channel ends at the shore. */
+  mouthEase: 60,
   /** Where a river's water, coming down to its mouth, is handed over to the sea's: from where its channel begins to open to the sea
    *  to where the sea's water is wholly its own (`mouth`), as its level comes down to the sea's (metres over it: the sea's by the
    *  first, the river's own by the second) and as its water grows deep (metres: the river's own by the first, the sea's by the
@@ -137,6 +141,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     overSea: OVER_SEA,
     mouth: MOUTH,
     pastMouth: PAST_MOUTH,
+    mouthEase: MOUTH_EASE,
     atSea: AT_SEA,
     pitBeach: PIT_BEACH,
     pitWall: PIT_WALL,
@@ -161,11 +166,12 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     const line = spacedCurve(r.pts, 40),
       mouth = line[line.length - 1],
       upstream = line.length; // the points of the river itself, before its cut past the mouth
-    // a river into the sea is cut on past its mouth, down into the sea's floor, so no beach stands across it
+    // a river into the sea is cut on past its mouth, through the beach, so none stands across it
+    let pastStep = 0; // metres between the points of the cut past its mouth
     if (!r.into) {
-      const [ax, az] = line[line.length - 2],
-        step = Math.hypot(mouth[0] - ax, mouth[1] - az);
-      for (let k = 1; k * step <= PAST_MOUTH; k++) line.push([mouth[0] + (mouth[0] - ax) * k, mouth[1] + (mouth[1] - az) * k]);
+      const [ax, az] = line[line.length - 2];
+      pastStep = Math.hypot(mouth[0] - ax, mouth[1] - az);
+      for (let k = 1; k * pastStep <= PAST_MOUTH; k++) line.push([mouth[0] + (mouth[0] - ax) * k, mouth[1] + (mouth[1] - az) * k]);
     }
     const n = line.length,
       level = t => lerp(r.level[0], r.level[1], 1 - (1 - t) ** 2), // steep where it leaves the hills, slack across the plain
@@ -174,7 +180,16 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       reach = r.gorge ? Math.max(REACH, r.width * 0.5 + r.gorge.walls + r.gorge.shoulder) : REACH;
     // where along the line (0 source, 1 the end of the cut) the mouth lies
     const mouthT = (upstream - 1) / (n - 1);
-    return { ...r, line, n, box: pathBox(line), level, fords, mouth, mouthT, reach };
+    return { ...r, line, n, box: pathBox(line), level, fords, mouth, mouthT, pastStep, reach };
+  }
+  // The lowest a river into the sea leaves the ground `h` at the place `near` last found, past its mouth: from its bed at the
+  // mouth rising over MOUTH_EASE metres to FORD_DEPTH under the sea where the ground stands out of it, and to the sea's own floor
+  // where that lies lower, so its channel ends at the shore. Short of its mouth, or for a river into a lake, no least.
+  function leastPastMouth(c, h) {
+    if (c.into || near.t <= c.mouthT) return -Infinity;
+    const past = (near.t - c.mouthT) * (c.n - 1) * c.pastStep,
+      floor = Math.min(h, SEA - FORD_DEPTH);
+    return Math.min(h, lerp(c.level(1) - c.depth, floor, sstep(0, MOUTH_EASE, past)));
   }
   // How far a river is forded at (x, z): 1 within 30 m of one of its fords, falling to 0 at 120 m.
   function fordedAt(c, x, z) {
@@ -243,6 +258,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     }
     for (const c of channels) {
       if (!nearestPathPoint(c, x, z, c.reach, near)) continue;
+      const least = leastPastMouth(c, h);
       // its level and width are the river's own, from its source (0) to its mouth (1), as its water's ribbon reads them; along the cut
       // past its mouth its level is the mouth's
       const along = Math.min(1, near.t / c.mouthT),
@@ -256,7 +272,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
         ),
         bank = L + 0.9;
       if (c.gorge) {
-        h = gorgeAt(c, h, L, hw, bed, bank, open, lakeLevel);
+        h = Math.max(gorgeAt(c, h, L, hw, bed, bank, open, lakeLevel), least);
         continue;
       }
       // where the land lies lower than a river's bank (below the hills it comes out of), the river runs on a rise of its own
@@ -266,7 +282,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
         carved = lerp(cut, beside, sstep(hw + 7, REACH - 20, near.d));
       // in the lake or the sea its channel runs on into the floor, under the water, so no sill of the shore stands across its mouth
       if (L <= lakeLevel + 0.5 || open > 0.5) {
-        h = Math.min(h, carved);
+        h = Math.min(h, Math.max(carved, least));
         continue;
       }
       h = carved;
