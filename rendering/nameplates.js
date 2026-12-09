@@ -43,21 +43,14 @@ const DEFAULT_HEAD_CLEARANCE = 0.35, // metres above actor/group top at standing
   FIGURE_BOX_RANGE_MUL = 2.5; // multiplier on an actor's nameplate range for occlusion-box registration
 const _v = new THREE.Vector3(), // module scratch for synchronous screen projection
   _anchor = new THREE.Vector3(), // module scratch for posed head/shoulder world anchors
-  _headWorld = new THREE.Vector3(), // module scratch for non-human rigged head bones
   creatureHeadBones = new WeakMap(); // SkinnedMesh -> cached head Bone | null (zero per-frame lookup)
 
 function creatureHeadBone(actor) {
   const mesh = actor.hi;
-  if (!mesh || !mesh.skeleton || !Array.isArray(mesh.skeleton.bones)) return null;
+  const bones = mesh?.skeleton?.bones;
+  if (!Array.isArray(bones)) return null;
   if (creatureHeadBones.has(mesh)) return creatureHeadBones.get(mesh);
-  let found = null;
-  const bones = mesh.skeleton.bones;
-  for (let i = 0; i < bones.length; i++) {
-    if (bones[i] && bones[i].name === 'head') {
-      found = bones[i];
-      break;
-    }
-  }
+  const found = bones.find(b => b && b.name === 'head') || null;
   creatureHeadBones.set(mesh, found);
   return found;
 }
@@ -313,47 +306,41 @@ export function createNameplates({
 
   function recordFigureBox(a, refresh = false) {
     if (figureCount >= capacity) return;
-    if (a.kind && a.kind !== 'human') {
-      const h = a.height || 1.8;
-      const headBone = creatureHeadBone(a);
+    const isCreature = !!(a.kind && a.kind !== 'human');
+    let botWorldY, halfW, minHalfPx, ndcLim;
+    if (isCreature) {
+      const h = a.height || 1.8,
+        headBone = creatureHeadBone(a);
       if (headBone && typeof headBone.updateWorldMatrix === 'function') {
         if (refresh) headBone.updateWorldMatrix(true, false);
-        _headWorld.setFromMatrixPosition(headBone.matrixWorld);
-        _anchor.copy(_headWorld);
+        _anchor.setFromMatrixPosition(headBone.matrixWorld);
+        botWorldY = Math.min(_anchor.y - h * 0.45, a.y + h * 0.35);
         _anchor.y += h * 0.18;
       } else {
         _anchor.set(a.x, a.y + h, a.z);
+        botWorldY = a.y + h * 0.35;
       }
-      const deep = -_v.copy(_anchor).applyMatrix4(camera.matrixWorldInverse).z;
-      if (!(deep > 0.05)) return;
-      _v.copy(_anchor).project(camera);
-      if (!(_v.z > -1 && _v.z < 1 && _v.x > -1.3 && _v.x < 1.3 && _v.y > -1.3 && _v.y < 1.3)) return;
-      const cx = (_v.x * 0.5 + 0.5) * view.W,
-        topY = (-_v.y * 0.5 + 0.5) * view.H,
-        hw = Math.max(14, (Math.max(FIGURE_BOX_HALF_W, h * 0.36) * view.proj) / deep);
-      _anchor.y = headBone ? Math.min(_headWorld.y - h * 0.45, a.y + h * 0.35) : a.y + h * 0.35;
-      _v.copy(_anchor).project(camera);
-      const botY = (-_v.y * 0.5 + 0.5) * view.H,
-        k = figureCount * 4;
-      figureBoxes[k] = cx - hw;
-      figureBoxes[k + 1] = Math.min(topY, botY) - 10;
-      figureBoxes[k + 2] = cx + hw;
-      figureBoxes[k + 3] = Math.max(topY, botY);
-      figureActors[figureCount++] = a;
-      return;
+      halfW = Math.max(FIGURE_BOX_HALF_W, h * 0.36);
+      minHalfPx = 14;
+      ndcLim = 1.3;
+    } else {
+      anchorOpts.headClearance = 0;
+      anchorOpts.refreshMatrix = refresh;
+      actorPlateAnchor(a, false, _anchor, anchorOpts);
+      const scaleY = a.group?.scale?.y || a.height / 1.8 || 1;
+      botWorldY = _anchor.y - FIGURE_BOX_DROP * scaleY;
+      halfW = FIGURE_BOX_HALF_W * (a.def?.look?.w || 1) * scaleY;
+      minHalfPx = 10;
+      ndcLim = 1.2;
     }
-    anchorOpts.headClearance = 0;
-    anchorOpts.refreshMatrix = refresh;
-    actorPlateAnchor(a, false, _anchor, anchorOpts);
     const deep = -_v.copy(_anchor).applyMatrix4(camera.matrixWorldInverse).z;
     if (!(deep > 0.05)) return;
     _v.copy(_anchor).project(camera);
-    if (!(_v.z > -1 && _v.z < 1 && _v.x > -1.2 && _v.x < 1.2 && _v.y > -1.2 && _v.y < 1.2)) return;
+    if (!(_v.z > -1 && _v.z < 1 && _v.x > -ndcLim && _v.x < ndcLim && _v.y > -ndcLim && _v.y < ndcLim)) return;
     const cx = (_v.x * 0.5 + 0.5) * view.W,
       topY = (-_v.y * 0.5 + 0.5) * view.H,
-      scaleY = a.group?.scale?.y || a.height / 1.8 || 1,
-      hw = Math.max(10, (FIGURE_BOX_HALF_W * (a.def?.look?.w || 1) * scaleY * view.proj) / deep);
-    _anchor.y -= FIGURE_BOX_DROP * scaleY;
+      hw = Math.max(minHalfPx, (halfW * view.proj) / deep);
+    _anchor.y = botWorldY;
     _v.copy(_anchor).project(camera);
     const botY = (-_v.y * 0.5 + 0.5) * view.H,
       k = figureCount * 4;
