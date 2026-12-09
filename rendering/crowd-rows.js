@@ -27,6 +27,7 @@ export const foldOf = people => Math.max(1, Math.ceil(people / CROWD_POSE_ROWS))
  * @property {Uint16Array} lookOf - Each row's look.
  * @property {Float64Array} paces - Each row's walking pace in m/s.
  * @property {Float64Array} strides - Each row's stride in metres.
+ * @property {number} pressCount - Members using a packed press-depth tier (`g.press > 0 || c.press > 0`).
  */
 
 /**
@@ -60,13 +61,15 @@ export function* planCrowdRows(allGroups, { looks, resolveLook, hash, palettesBy
     paces = new Float64Array(people),
     strides = new Float64Array(people),
     pick = (i, salt, a) => a[(hash(i, salt, 79) * a.length) | 0];
-  let row = 0;
+  let row = 0,
+    pressCount = 0;
   for (const c of groups)
     for (let i = 0; i < c.list.length; i++) {
       const g = c.list[i],
         look = resolveLook(c, g, i, pick),
         pace = g.walkSpeed || g.sp || (g.r ? Math.abs(g.w) * g.r : 1.25),
         stride = clamp(0.66 + 0.34 * pace, 0.84, 1.37) * g.s * (looks[look][1].h || 1);
+      if (g.press > 0 || c.press > 0) pressCount++;
       members[row] = g;
       lookOf[row] = look;
       paces[row] = pace;
@@ -82,7 +85,7 @@ export function* planCrowdRows(allGroups, { looks, resolveLook, hash, palettesBy
       _cc.setHex(hairHex).toArray(data, offset + 8);
       if (++row % slice === 0) yield row;
     }
-  return { people, fold, data, sizes, members, lookOf, paces, strides };
+  return { people, fold, data, sizes, members, lookOf, paces, strides, pressCount };
 }
 
 /**

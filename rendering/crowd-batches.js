@@ -30,7 +30,14 @@ import {
 } from './crowd-rig.js';
 import { CROWD_POSE_ROWS, foldOf, planCrowdRows, rowsAtOnce } from './crowd-rows.js';
 import { onCardOnly } from './textures.js';
-import { applyCrowdSkinning, bakeCrowdFrame, castCrowdShadow, createCrowdBatch, flushCrowdBatch } from './crowd-skinning.js';
+import {
+  applyCrowdSkinning,
+  bakeCrowdFrame,
+  buildFarCrowdBatches,
+  castCrowdShadow,
+  createCrowdBatch,
+  flushCrowdBatch,
+} from './crowd-skinning.js';
 
 const defaultHash = createHash(42);
 
@@ -221,12 +228,12 @@ export function createCrowdBatches({
   let poseTexture = null,
     activeBatches = null,
     warmFigure = null,
-    walkTextures = [],
     held = false;
   const poseU = { value: null },
     materials = new Map(),
     figures = [],
     orders = [],
+    walkTextures = [],
     wanted = new Set();
 
   const dyed = look => ({ c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000e7, ...look });
@@ -296,9 +303,11 @@ export function createCrowdBatches({
   }
 
   function bakeWalksOnce(fars) {
-    if (walkTextures.length) return;
-    walkTextures = bakeCrowdWalks(fars, lookFigure(0, ...looks[0]), crowdPose);
-    if (releaseWalkPixels) for (const texture of walkTextures) onCardOnly(texture);
+    if (walkTextures.length >= fars.length) return;
+    const missing = fars.slice(walkTextures.length);
+    const baked = bakeCrowdWalks(missing, lookFigure(0, ...looks[0]), crowdPose);
+    if (releaseWalkPixels) for (const texture of baked) onCardOnly(texture);
+    walkTextures.push(...baked);
   }
 
   function raiseLook(v, batches) {
@@ -409,7 +418,7 @@ export function createCrowdBatches({
   function buildCrowdBatches(fars, allGroups, rows = null) {
     rows ??= rowsAtOnce(crowdRows(allGroups));
     dropCrowdBatches();
-    const { people, fold, data, sizes, members, lookOf, paces, strides } = rows;
+    const { people, fold, data, sizes, members, lookOf, paces, strides, pressCount = 0 } = rows;
     for (let row = 0; row < people; row++) {
       const g = members[row];
       g.look = lookOf[row];
@@ -450,23 +459,11 @@ export function createCrowdBatches({
           : null,
       );
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
-    bakeWalksOnce(fars);
-    const [unshadowed, distant, remoteUnshadowed, remote] = fars.flatMap((far, level) => {
-      far.deleteAttribute('aJoints');
-      far.deleteAttribute('aWeight');
-      const walk = walkTextures[level],
-        farMat = crowdMaterial('colour', walk),
-        farFirst = crowdMaterial('colour', walk, false),
-        farCasting = [crowdMaterial('depth', walk), crowdMaterial('distance', walk)],
-        name = 'Crowd ' + (level ? 'remote' : 'distant');
-      return [
-        createCrowdBatch(scene, geometryView(far), people, farMat, farCasting, name + ' outside shadow map', false, farFirst),
-        createCrowdBatch(scene, far, people, farMat, farCasting, name, true, farFirst),
-      ];
-    });
-    batches.push(distant, unshadowed, remote, remoteUnshadowed);
+    const hasPress = fars.length > 2 && pressCount > 0;
+    bakeWalksOnce(hasPress ? fars : fars.slice(0, 2));
+    const farBatches = buildFarCrowdBatches(scene, fars, walkTextures, people, pressCount, crowdMaterial, batches);
     poseTexture.needsUpdate = true;
-    activeBatches = { groupCount: allGroups.length, variants, distant, unshadowed, remote, remoteUnshadowed, batches };
+    activeBatches = { groupCount: allGroups.length, variants, ...farBatches, batches };
     return activeBatches;
   }
 

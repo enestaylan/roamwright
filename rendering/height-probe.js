@@ -132,23 +132,27 @@ export function createHeightProbe(renderer, scene, { layer, size, above, below, 
   return { measure, warm, dispose };
 }
 
-// Read one packed minimum without copying a GPU buffer to the page. Each exact occlusion
-// query answers one bit. Queries from an earlier measurement own their results even if
-// the source target is rendered again before the browser reports completion.
+// Read one packed minimum without copying a GPU buffer to the page. Reduction runs in two
+// separable 1D passes (columns into `size x 1`, then row into `1 x 1`) so the shader loops
+// `size` times instead of `size * size` (avoiding slow driver compilation on first use). Each
+// exact occlusion query then answers one bit. Queries from an earlier measurement own their
+// results even if the source target is rendered again before the browser reports completion.
 function createDepthResult(renderer, size) {
   const gl = renderer.getContext();
   const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const rowReduced = new THREE.WebGLRenderTarget(size, 1, { depthBuffer: false });
   const reduced = target.clone();
   const material = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     depthTest: false,
     depthWrite: false,
     toneMapped: false,
-    uniforms: { source: { value: null }, mask: { value: 0 } },
+    uniforms: { source: { value: null }, mask: { value: 0 }, axis: { value: 0 } },
     vertexShader: 'void main() { gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `
       uniform sampler2D source;
       uniform int mask;
+      uniform int axis;
       out vec4 result;
       int packedAt(ivec2 at) {
         ivec3 p = ivec3(round(texelFetch(source, at, 0).rgb * 255.));
@@ -157,8 +161,9 @@ function createDepthResult(renderer, size) {
       void main() {
         if (mask == 0) {
           int nearest = 16777215;
-          for (int y = 0; y < ${size}; ++y) for (int x = 0; x < ${size}; ++x)
-            nearest = min(nearest, packedAt(ivec2(x, y)));
+          int col = int(gl_FragCoord.x);
+          for (int i = 0; i < ${size}; ++i)
+            nearest = min(nearest, packedAt(axis == 0 ? ivec2(col, i) : ivec2(i, 0)));
           result = vec4(vec3(ivec3(nearest >> 16, (nearest >> 8) & 255, nearest & 255)) / 255., 1.);
           return;
         }
@@ -192,9 +197,14 @@ function createDepthResult(renderer, size) {
       const clears = renderer.autoClear;
       try {
         renderer.autoClear = false;
-        renderer.setRenderTarget(reduced);
+        renderer.setRenderTarget(rowReduced);
         material.uniforms.source.value = texture;
         material.uniforms.mask.value = 0;
+        material.uniforms.axis.value = 0;
+        renderer.render(scene, camera);
+        renderer.setRenderTarget(reduced);
+        material.uniforms.source.value = rowReduced.texture;
+        material.uniforms.axis.value = 1;
         renderer.render(scene, camera);
         renderer.setRenderTarget(target);
         material.uniforms.source.value = reduced.texture;
@@ -230,6 +240,7 @@ function createDepthResult(renderer, size) {
     quad.geometry.dispose();
     material.dispose();
     target.dispose();
+    rowReduced.dispose();
     reduced.dispose();
   }
   return { warm, read, dispose };

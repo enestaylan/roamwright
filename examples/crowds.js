@@ -13,6 +13,7 @@ import {
   createOrbitCamera,
   createSpaces,
   grazeRound,
+  markCrowdPress,
   planCampWalkers,
   planTownsfolk,
   scatterTrees,
@@ -69,9 +70,10 @@ const terrain = createHeightfieldMesh({
     const g = noise.fbm(x * 0.04, z * 0.04, 3, 9);
     const inMarket = 1 - sstep(11, 22, Math.hypot(x, z + 3));
     const inCamp = 1 - sstep(14, 28, Math.hypot(x + 46, z + 26));
+    const inGathering = 1 - sstep(10, 24, Math.hypot(x + 36, z - 44));
     out.copy(grassCol).lerp(meadowCol, g);
     out.lerp(plazaCol, inMarket * 0.8);
-    out.lerp(campCol, inCamp * 0.65);
+    out.lerp(campCol, Math.max(inCamp * 0.65, inGathering * 0.72));
     out.multiplyScalar(0.86 + 0.24 * noise.vnoise(x * 0.14, z * 0.14, 13));
   },
 });
@@ -134,6 +136,7 @@ for (const [dx, dz] of [
   campOrigin.seats.push({ x: fx + 2.0, z: fz, yaw: -Math.PI / 2 });
   houseKit.kitAt(propKit, fx, groundHeight(fx, fz), fz, rng() * Math.PI, false, (B, R) => props.propBrazier(B, R), rng);
 }
+houseKit.kitAt(propKit, -36, groundHeight(-36, 44), 44, 0, false, (B, R) => props.propBrazier(B, R), rng);
 
 createHouseKitMeshes({ materials: createHouseKitMaterials({ doubleSide: true }) }).kitStatic(propKit, worldGroup);
 
@@ -157,6 +160,7 @@ const { material: leafMat } = scatterTrees({
     const tz = Math.sin(angle) * dist;
     return Math.hypot(tx, tz + 3) < 23 ||
       Math.hypot(tx + 46, tz + 26) < 24 ||
+      Math.hypot(tx + 36, tz - 44) < 25 ||
       Math.hypot(tx - 44, tz - 16) < 20 ||
       (Math.abs(tx - 60) < 22 && Math.abs(tz + 35) < 28)
       ? null
@@ -176,7 +180,9 @@ scatterTussocks({
   sample: () => {
     const tx = (rng() - 0.5) * 140;
     const tz = (rng() - 0.5) * 120;
-    return Math.hypot(tx, tz + 3) < 15 || (Math.abs(tx - 60) < 14 && Math.abs(tz + 35) < 14) ? null : [tx, tz];
+    return Math.hypot(tx, tz + 3) < 15 || Math.hypot(tx + 36, tz - 44) < 22 || (Math.abs(tx - 60) < 14 && Math.abs(tz + 35) < 14)
+      ? null
+      : [tx, tz];
   },
 });
 
@@ -267,6 +273,36 @@ buildPlough(ploughBuilder, { yoke: { ahead: 2.55, height: 1.12, padSpacing: 0.75
 const fieldPlough = ploughBuilder.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), worldGroup);
 addCrowd(crew, [0x6f6554, 0x86755e, 0x6c5b4c], 60, -35, 120, 'camp');
 
+// 5. Dense circular gathering using press-depth far forms: front ring holds full detail up close, deep press uses the packed silhouette.
+const gatheringCenter = [-36, 44];
+const gathering = [];
+for (let r = 6.5; r <= 18.5; r += 1.35) {
+  for (let a = rng() * 0.4; a < Math.PI * 2; a += (0.85 + rng() * 0.35) / r) {
+    const rr = r + (rng() - 0.5) * 0.65;
+    const x = gatheringCenter[0] + Math.sin(a) * rr;
+    const z = gatheringCenter[1] + Math.cos(a) * rr;
+    gathering.push({
+      ax: x,
+      az: z,
+      bx: x,
+      bz: z,
+      sp: 0,
+      yaw: Math.atan2(gatheringCenter[0] - x, gatheringCenter[1] - z) + (rng() - 0.5) * 0.4,
+      ph: rng() * 20,
+      s: 0.96 + rng() * 0.14,
+      steady: true,
+    });
+  }
+}
+markCrowdPress(gathering, {
+  center: gatheringCenter,
+  frontRadius: 0,
+  deepRadius: 9.2,
+  shadow: false,
+  shadowFromRadius: 16.5,
+});
+addCrowd(gathering, [0x7a5c46, 0x5d4c3e, 0x8c7056, 0x664e44, 0x4f5a4a, 0x8a523c], gatheringCenter[0], gatheringCenter[1], 280, 'city');
+
 crowdSystem.build();
 
 const { lightDir } = createDaylightSky({
@@ -296,6 +332,7 @@ const views = {
   camp: { eye: [-26, 8.5, -6], target: [-46, 1.5, -26] },
   herd: { eye: [28, 6.2, 31], target: [44, 1.4, 16] },
   field: { eye: [60, 6, -15], target: [60, 0.8, -35] },
+  gathering: { eye: [-10, 9.5, 70], target: [-36, 1.6, 44] },
   overview: { eye: [8, 44, 82], target: [-6, 1, -6] },
 };
 

@@ -190,10 +190,13 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     w.foreR = foreR;
     // an act has the arms it names even in the saddle or on a seat: the seat keeps only the rest
     if (seated > FELT) seatedArms(a, w, a.cur[TRUNK], act ? 1 - act[HAS_LEFT] : 1, act ? 1 - act[HAS_RIGHT] : 1);
-    const flatL = (held && held.r && !held.stow && (held.both || held.left)) || (held && held.flat),
+    const look = a.def?.look,
+      girthBulk = look ? Math.max(0, (look.w || 1) - 1) * 0.14 + Math.max(0, (look.belly || 0) - 0.03) * 1.1 : 0,
+      tableTurnScale = 1 - clamp(girthBulk * 1.5, 0, 0.42),
+      flatL = (held && held.r && !held.stow && (held.both || held.left)) || (held && held.flat),
       flatR = held && held.r && !held.stow && !held.left;
-    let turnL = seated * onTable(a, true) * (0.42 + a.seed * 0.2) + (gesture ? gesture[LY] : 0) + recTurnL,
-      turnR = -seated * onTable(a, false) * (0.5 - a.seed * 0.2) + (gesture ? gesture[RY] : 0) + recTurnR;
+    let turnL = seated * onTable(a, true) * (0.42 + a.seed * 0.2) * tableTurnScale + (gesture ? gesture[LY] : 0) + recTurnL,
+      turnR = -seated * onTable(a, false) * (0.5 - a.seed * 0.2) * tableTurnScale + (gesture ? gesture[RY] : 0) + recTurnR;
     if (act) {
       turnL = lerp(turnL, act[LY], act[HAS_LEFT]);
       turnR = lerp(turnR, act[RY], act[HAS_RIGHT]);
@@ -408,6 +411,15 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     if (a.armClear && w.onFeet > FELT) {
       outL = Math.min(outL, -a.armClear * w.onFeet * sstep(HANGING[0], HANGING[1], Math.abs(w.armL)));
       outR = Math.max(outR, a.armClear * w.onFeet * sstep(HANGING[0], HANGING[1], Math.abs(w.armR)));
+    }
+    // Seated broad or rotund builds clear their torso and belly instead of letting the sit pose's inward arm angle pinch them slim.
+    if (w.seated > FELT && !w.act && a.kind === 'human') {
+      const look = a.def?.look,
+        wide = look ? clamp(Math.max(0, (look.w || 1) - 1) * 0.16 + Math.max(0, (look.belly || 0) - 0.03) * 0.8, 0, 0.16) : 0;
+      if (wide > 0) {
+        outL -= wide * w.seated;
+        outR += wide * w.seated;
+      }
     }
     a.armL.rotation.x = a.kind === 'human' ? w.armL : 0;
     a.armL.rotation.z = outL;

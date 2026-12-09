@@ -1,7 +1,8 @@
 /**
  * Planned-town nocturnal lighting and hearth smoke: places wall-bracket lanterns along streets and lit lanes, chained
  * lanterns along covered market lanes, square and compound braziers, perimeter keep lanterns with wall-wash records,
- * builder-registered doorway/gateway lights (`K.doors`), rooftop hearth smoke sites, and distant city light point
+ * builder-registered doorway/gateway lights (`K.doors`: lanterns `[u, v, y, chain, rot]`, and fires `[u, v]` on the ground or
+ * `[u, v, y]` standing on a structure at height `y`), rooftop hearth smoke sites, and distant city light point
  * arrays. Worker-safe.
  * @module
  */
@@ -113,12 +114,14 @@ export function createTownLights(options = {}) {
     }
   }
 
-  function brazier(K, rng, u, v, lamps, pool = false) {
-    const y = K.Y(u, v);
+  // A brazier on the ground, its light pooled on the street (`lamps`), or standing at height `raised` on a wall or tower,
+  // whose light falls on no street.
+  function brazier(K, rng, u, v, lamps, pool = false, raised = undefined) {
+    const y = raised ?? K.Y(u, v);
     const [x, z] = K.f.world(u, v);
-    setDown(K, rng, u, v, 0, brazierProp);
+    setDown(K, rng, u, v, 0, brazierProp, y);
     addSite({ space: K.sp.id, type: 'fire', kind: 'brazier', pool, x, y: y + 0.95, z, rate: 2.4, size: 0.42, hot: 1, soot: 0.1 });
-    lamps.push([u, v]);
+    if (raised === undefined) lamps.push([u, v]);
   }
 
   function squareBraziers(K, rng, plan, lamps) {
@@ -191,7 +194,11 @@ export function createTownLights(options = {}) {
         lanternSite(K, u + du * LANTERN_OUT, v + dv * LANTERN_OUT, y);
         lamps.push([u + du * pool, v + dv * pool]);
       }
-      for (const [u, v] of fires) {
+      for (const [u, v, raised] of fires) {
+        if (raised !== undefined) {
+          brazier(K, rng, u, v, lamps, false, raised);
+          continue;
+        }
         const beyond = plan.index(u, v) < 0;
         if (!beyond && plan.at(u, v) === HOUSE) continue;
         brazier(K, rng, u, v, lamps, beyond);

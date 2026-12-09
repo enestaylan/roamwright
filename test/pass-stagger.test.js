@@ -148,6 +148,59 @@ test('createHeightProbe.warm uses custom compiled function instead of renderer.c
   probe.dispose();
 });
 
+test('createHeightProbe query reduction uses two separable 1D passes before occlusion bit queries', async () => {
+  const scene = new THREE.Scene();
+  const draws = [];
+  let currentTarget = null;
+  let shaderSource = '';
+  const gl = {
+    ANY_SAMPLES_PASSED: 1,
+    QUERY_RESULT_AVAILABLE: 2,
+    QUERY_RESULT: 3,
+    createQuery: () => ({}),
+    beginQuery: () => {},
+    endQuery: () => {},
+    flush: () => {},
+    isContextLost: () => false,
+    getQueryParameter: (_q, p) => (p === 2 ? true : 0),
+    deleteQuery: () => {},
+  };
+  const renderer = {
+    autoClear: true,
+    shadowMap: { autoUpdate: true, needsUpdate: false },
+    getContext: () => gl,
+    getRenderTarget: () => currentTarget,
+    getActiveCubeFace: () => 0,
+    getActiveMipmapLevel: () => 0,
+    getClearAlpha: () => 1,
+    getClearColor: c => c,
+    setClearColor: () => {},
+    clear: () => {},
+    setRenderTarget: target => {
+      currentTarget = target;
+    },
+    render: drawScene => {
+      const quad = drawScene.children[0];
+      if (quad?.material?.uniforms?.axis !== undefined) {
+        shaderSource = quad.material.fragmentShader;
+        draws.push({
+          w: currentTarget?.width,
+          h: currentTarget?.height,
+          mask: quad.material.uniforms.mask.value,
+          axis: quad.material.uniforms.axis.value,
+        });
+      }
+    },
+  };
+  const probe = createHeightProbe(renderer, scene, { size: 32, queryResult: true });
+  await probe.measure(0, 0, 0, 10);
+  assert.equal(draws.length, 26); // 2 separable reduction passes + 24 bit queries
+  assert.deepEqual(draws[0], { w: 32, h: 1, mask: 0, axis: 0 });
+  assert.deepEqual(draws[1], { w: 1, h: 1, mask: 0, axis: 1 });
+  assert.equal((shaderSource.match(/\bfor\s*\(/g) ?? []).length, 1);
+  probe.dispose();
+});
+
 test('cell-lod endUpdate respects deferImpostors and flushImpostors packs deferred dirty batches', async () => {
   const { endUpdate, flushImpostors } = await import('../rendering/cell-lod-shown.js');
   let committed = 0;
