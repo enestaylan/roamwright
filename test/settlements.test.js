@@ -411,3 +411,78 @@ test('Quarter accepts a materialOf option overriding per-kind materials without 
   assert.equal(q.batches.stone.material, customStone);
   assert.equal(q.batches.wall.material, materials.wall);
 });
+
+test('Quarter paces compaction via tendPack and avoids evict-rebuild thrash under a tight far-reach budget', () => {
+  const houseKit = createHouseKit({ shapes });
+  const materials = Object.fromEntries(KINDS.map(kind => [kind, new THREE.MeshStandardMaterial()]));
+  const camera = new THREE.PerspectiveCamera();
+  let millis = 0,
+    handed = 0,
+    tendPackCalls = 0,
+    syncPackCalls = 0;
+  class PacedBatch extends Batch {
+    needsPack(use = 0.8) {
+      return use <= 0.8 && this.pieces.size > 0;
+    }
+    tendPack(bytes) {
+      tendPackCalls++;
+      return Math.min(bytes, 500);
+    }
+    pack() {
+      syncPackCalls++;
+      return true;
+    }
+  }
+  const { Quarter, updateQuarters } = createQuarterStream({
+    houseKit,
+    materials,
+    arriving: { value: 1 },
+    fading: material => material,
+    PieceBatch: PacedBatch,
+    camera,
+    ground: () => 0,
+    reach: { near: 100, far: { reach: 200, rise: 0, most: 400, bytes: 120e3 } },
+    handOver: {
+      anyFrameDrawn: () => true,
+      countHanded: b => (handed += b),
+      frameFull: () => handed >= 4e6,
+      shareLeft: () => Math.max(0, 4e6 - handed),
+    },
+    now: () => millis,
+  });
+  const quarter = new Quarter({ hide: () => {} }, new THREE.Group(), { lean: true });
+  for (let i = 0; i < 8; i++)
+    quarter.add(
+      {
+        x: i * 45,
+        y: 0,
+        z: 0,
+        w: 8,
+        d: 8,
+        h: 7,
+        rot: 0,
+        form: 'gable',
+        style: 'any',
+        col: [0.6, 0.5, 0.4],
+        rc: [0.4, 0.2, 0.1],
+        seed: i + 1,
+        rise: 3,
+      },
+      [i],
+    );
+  // Fly across the blocks: paced compaction is used instead of synchronous pack(), and blocks do not thrash.
+  let builds = 0;
+  const origBegin = quarter.begin.bind(quarter);
+  quarter.begin = (...args) => {
+    builds++;
+    return origBegin(...args);
+  };
+  for (let frame = 0; frame < 40; frame++, millis += 100) {
+    handed = 0;
+    camera.position.set(frame * 4, 2, 0);
+    updateQuarters();
+  }
+  assert.equal(syncPackCalls, 0, 'live frames use tendPack rather than synchronous pack()');
+  assert.ok(tendPackCalls > 0, 'tendPack ran within the shared upload budget');
+  assert.ok(builds <= 16, `expected bounded block builds without thrashing, got ${builds}`);
+});

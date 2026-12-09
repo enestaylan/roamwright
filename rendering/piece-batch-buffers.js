@@ -9,7 +9,7 @@ const GL_TYPE = new Map([
 const GL_UNSIGNED_INT = 5125,
   INDEX_BYTES = 4,
   PACK_LEAST = 65536,
-  AHEAD_AT = 0.9,
+  AHEAD_AT = 0.75,
   AHEAD_BYTES = 4 << 20,
   AHEAD_LEAST = PACK_LEAST;
 
@@ -27,6 +27,7 @@ const GL_UNSIGNED_INT = 5125,
  */
 export function createPieceBufferTools({ renderer, offsetIndices, load, stagingIndices, quadIndex }) {
   function claim(batch, vertexCount, count) {
+    if (batch.packing) batch.dropPack();
     const vertexStart = batch.vertexRuns.claim(vertexCount),
       start = batch.indexed ? batch.indexRuns.claim(count) : vertexStart;
     // Full before the larger buffers were ready: they are finished now, and only if they too are short does the batch grow whole.
@@ -40,11 +41,16 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
   }
 
   // Call once a frame, outside any render, for a batch that pieces stream into: begins larger buffers before the present
-  // ones are full and fills them `bytes` at a time, so no single frame copies the whole batch. An untended batch grows at once.
+  // ones are full and fills them `bytes` at a time, so no single frame copies the whole batch. Returns the GPU bytes written
+  // or allocated during this frame so callers can account for them in a shared frame budget. An untended batch grows at once.
   function tend(batch, bytes = AHEAD_BYTES) {
     batch.tended = true;
-    if (batch.ahead) batch.stepAhead(bytes);
-    else if (batch.held.vertices >= AHEAD_LEAST && !batch.needsPack() && batch.nearlyFull()) batch.beginAhead();
+    if (batch.ahead) return batch.stepAhead(bytes);
+    if (batch.held.vertices >= AHEAD_LEAST && !batch.needsPack() && batch.nearlyFull()) {
+      batch.beginAhead();
+      return batch.stepAhead(bytes);
+    }
+    return 0;
   }
 
   function nearlyFull(batch) {
@@ -52,6 +58,7 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
   }
 
   function beginAhead(batch) {
+    batch.dropPack();
     batch.ahead = {
       geometry: new THREE.BufferGeometry(),
       vertices: Math.ceil(batch.held.vertices * batch.fit.growth),
@@ -73,32 +80,37 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
   }
 
   // One frame's share of filling the larger buffers: a buffer made, or up to `bytes` copied; then they take over.
+  // Returns the bytes allocated or copied so callers can pace against a shared per-frame upload budget.
   function stepAhead(batch, bytes) {
+    if (bytes <= 0) return 0;
     const gl = renderer.getContext(),
       ahead = batch.ahead;
     if (ahead.made < batch.layout.length) {
       const [name, type, itemSize, normalized] = batch.layout[ahead.made++],
+        allocBytes = ahead.vertices * itemSize * type.BYTES_PER_ELEMENT,
         buffer = gl.createBuffer();
       gl.bindBuffer(gl.COPY_WRITE_BUFFER, buffer);
-      gl.bufferData(gl.COPY_WRITE_BUFFER, ahead.vertices * itemSize * type.BYTES_PER_ELEMENT, gl.STATIC_DRAW);
+      gl.bufferData(gl.COPY_WRITE_BUFFER, allocBytes, gl.STATIC_DRAW);
       gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
       const attribute = new THREE.GLBufferAttribute(buffer, GL_TYPE.get(type), itemSize, type.BYTES_PER_ELEMENT, ahead.vertices);
       attribute.normalized = normalized;
       ahead.geometry.setAttribute(name, attribute);
-      return;
+      return Math.min(bytes, allocBytes);
     }
     if (batch.indexed && !ahead.indexMade) {
       // a buffer of indices must be an index buffer from its first binding on: Three's own binding is given back
-      const buffer = gl.createBuffer(),
+      const allocBytes = ahead.indices * INDEX_BYTES,
+        buffer = gl.createBuffer(),
         bound = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ahead.indices * INDEX_BYTES, gl.STATIC_DRAW);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, allocBytes, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bound);
       ahead.geometry.setIndex(new THREE.GLBufferAttribute(buffer, GL_UNSIGNED_INT, 1, INDEX_BYTES, ahead.indices));
       ahead.indexMade = true;
-      return;
+      return Math.min(bytes, allocBytes);
     }
-    let left = bytes;
+    let left = bytes,
+      copied = 0;
     while (left > 0 && ahead.attribute < batch.layout.length) {
       const [name, type, itemSize] = batch.layout[ahead.attribute],
         all = ahead.length * itemSize * type.BYTES_PER_ELEMENT,
@@ -107,6 +119,7 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
       gl.bindBuffer(gl.COPY_WRITE_BUFFER, ahead.geometry.attributes[name].buffer);
       if (share > 0) gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, ahead.copied, ahead.copied, share);
       ahead.copied += share;
+      copied += share;
       left -= share;
       if (ahead.copied >= all) {
         ahead.attribute++;
@@ -118,9 +131,11 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
       const share = Math.min(Math.ceil(left / INDEX_BYTES), ahead.indexLength - ahead.indexCopied);
       offsetIndices(batch.geometry.index.buffer, ahead.geometry.index.buffer, ahead.indexCopied, ahead.indexCopied, share, 0);
       ahead.indexCopied += share;
+      copied += share * INDEX_BYTES;
     }
     gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
     if (ahead.attribute >= batch.layout.length && ahead.indexCopied >= ahead.indexLength) batch.finishAhead(false);
+    return copied;
   }
 
   // The larger buffers take the present ones' place, with what was written since each part of them was copied. `now`: the
@@ -162,6 +177,142 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
     batch.ahead = null;
   }
 
+  // Paced compaction: allocates one buffer per frame and copies pieces across within `bytes` per frame, so shrinking a
+  // fragmented batch never stalls a live frame with a multi-tens-of-megabytes synchronous GPU copy. Any add/remove/grow
+  // aborts the in-progress compaction cleanly via `dropPack`.
+  function beginPack(batch) {
+    batch.dropAhead();
+    const { vertices: filled, indices: filledIndices } = batch.used,
+      vertices = Math.ceil(filled * batch.fit.room),
+      indices = Math.ceil(filledIndices * batch.fit.room),
+      plan = [];
+    let at = 0,
+      indexAt = 0;
+    for (const piece of batch.pieces) {
+      if (!piece) continue;
+      plan.push({ piece, vertexStart: at, indexStart: indexAt });
+      at += piece.vertexCount;
+      if (batch.indexed) indexAt += piece.count;
+    }
+    batch.packing = {
+      geometry: new THREE.BufferGeometry(),
+      vertices,
+      indices,
+      filledVertices: at,
+      filledIndices: indexAt,
+      plan,
+      made: 0,
+      indexMade: false,
+      attrIdx: 0,
+      pieceIdx: 0,
+      indexPieceIdx: 0,
+    };
+  }
+
+  function stepPack(batch, bytes) {
+    const gl = renderer.getContext(),
+      packing = batch.packing;
+    if (!packing || bytes <= 0) return 0;
+    if (packing.made < batch.layout.length) {
+      const [name, type, itemSize, normalized] = batch.layout[packing.made++],
+        allocBytes = packing.vertices * itemSize * type.BYTES_PER_ELEMENT,
+        buffer = gl.createBuffer();
+      gl.bindBuffer(gl.COPY_WRITE_BUFFER, buffer);
+      gl.bufferData(gl.COPY_WRITE_BUFFER, allocBytes, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
+      const attribute = new THREE.GLBufferAttribute(buffer, GL_TYPE.get(type), itemSize, type.BYTES_PER_ELEMENT, packing.vertices);
+      attribute.normalized = normalized;
+      packing.geometry.setAttribute(name, attribute);
+      return Math.min(bytes, allocBytes);
+    }
+    if (batch.indexed && !packing.indexMade) {
+      const allocBytes = packing.indices * INDEX_BYTES,
+        buffer = gl.createBuffer(),
+        bound = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, allocBytes, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bound);
+      packing.geometry.setIndex(new THREE.GLBufferAttribute(buffer, GL_UNSIGNED_INT, 1, INDEX_BYTES, packing.indices));
+      packing.indexMade = true;
+      return Math.min(bytes, allocBytes);
+    }
+    let left = bytes,
+      copied = 0;
+    while (left > 0 && packing.attrIdx < batch.layout.length) {
+      const [name, type, itemSize] = batch.layout[packing.attrIdx],
+        bpv = itemSize * type.BYTES_PER_ELEMENT;
+      gl.bindBuffer(gl.COPY_READ_BUFFER, batch.geometry.attributes[name].buffer);
+      gl.bindBuffer(gl.COPY_WRITE_BUFFER, packing.geometry.attributes[name].buffer);
+      while (left > 0 && packing.pieceIdx < packing.plan.length) {
+        const entry = packing.plan[packing.pieceIdx++],
+          span = entry.piece.vertexCount * bpv;
+        gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, entry.piece.vertexStart * bpv, entry.vertexStart * bpv, span);
+        copied += span;
+        left -= span;
+      }
+      if (packing.pieceIdx >= packing.plan.length) {
+        packing.attrIdx++;
+        packing.pieceIdx = 0;
+      }
+    }
+    gl.bindBuffer(gl.COPY_READ_BUFFER, null);
+    if (batch.indexed && left > 0 && packing.attrIdx >= batch.layout.length) {
+      while (left > 0 && packing.indexPieceIdx < packing.plan.length) {
+        const entry = packing.plan[packing.indexPieceIdx++];
+        offsetIndices(
+          batch.geometry.index.buffer,
+          packing.geometry.index.buffer,
+          entry.piece.start,
+          entry.indexStart,
+          entry.piece.count,
+          entry.vertexStart - entry.piece.vertexStart,
+        );
+        const span = entry.piece.count * INDEX_BYTES;
+        copied += span;
+        left -= span;
+      }
+    }
+    gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
+    if (packing.attrIdx >= batch.layout.length && (!batch.indexed || packing.indexPieceIdx >= packing.plan.length)) finishPack(batch);
+    return copied;
+  }
+
+  function finishPack(batch) {
+    const { geometry, vertices, indices, filledVertices, filledIndices, plan } = batch.packing,
+      old = batch.geometry;
+    if (batch.quadFaces) quadIndex().attach(geometry, vertices);
+    geometry.boundingSphere = old.boundingSphere;
+    for (let i = 0; i < plan.length; i++) {
+      const { piece, vertexStart, indexStart } = plan[i];
+      piece.vertexStart = vertexStart;
+      piece.start = batch.indexed ? indexStart : batch.quadFaces ? (vertexStart / 4) * 6 : vertexStart;
+    }
+    batch.geometry = geometry;
+    for (const mesh of batch.views.keys()) mesh.geometry = geometry;
+    batch.held = { vertices, indices };
+    batch.vertexRuns = new BatchRuns(filledVertices);
+    batch.indexRuns = new BatchRuns(filledIndices);
+    batch.packing = null;
+    batch.discard(old);
+  }
+
+  function dropPack(batch) {
+    if (!batch.packing) return;
+    batch.discard(batch.packing.geometry);
+    batch.packing = null;
+  }
+
+  function tendPack(batch, bytes = AHEAD_BYTES, use = batch.fit.use) {
+    if (batch.packing) return stepPack(batch, bytes);
+    if (batch.ahead || !batch.needsPack(use)) return 0;
+    if (!batch.used.vertices) {
+      batch.empty();
+      return 0;
+    }
+    beginPack(batch);
+    return stepPack(batch, bytes);
+  }
+
   // A piece's source indices converted and shifted to their vertex range, then staged through the small shared buffer.
   function writeIndices(batch, start, count, array, first, vertexStart) {
     const gl = renderer.getContext();
@@ -181,6 +332,7 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
   // Both vertices and indices are copied across on the card.
   function grow(batch) {
     batch.dropAhead();
+    batch.dropPack();
     const size = (needed, room, held) => (needed > held ? Math.max(needed, room, Math.ceil(held * batch.fit.growth)) : held),
       vertices = size(batch.vertexRuns.end, batch.room.vertices, batch.held.vertices),
       indices = size(batch.indexRuns.end, batch.room.indices, batch.held.indices),
@@ -206,6 +358,7 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
     const { vertices: filled, indices: filledIndices } = batch.used;
     if (!batch.needsPack()) return false;
     batch.dropAhead();
+    batch.dropPack();
     if (!filled) {
       batch.empty();
       return true;
@@ -303,6 +456,8 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
     stepAhead,
     finishAhead,
     dropAhead,
+    dropPack,
+    tendPack,
     writeIndices,
     grow,
     needsPack,

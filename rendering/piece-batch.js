@@ -124,6 +124,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.pointShadow = true; // whether it casts in a point light's shadow as well as directional shadows
       this.changes = 0; // how many times a piece was added, let go, shown or hidden: a cached point shadow tracks this revision
       this.ahead = null; // larger buffers being filled a little each frame (tend), until they take the present ones' place
+      this.packing = null; // compacted buffers being filled a little each frame (tendPack), until they replace fragmented ones
       this.tended = false; // whether an owner calls tend each frame
       this.uploads = new Set(); // tickets of pieces on their way to the card a share at a time (upload)
       markStill(this); // a batch never moves
@@ -314,7 +315,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       return buffers.short(this);
     }
     tend(bytes) {
-      buffers.tend(this, bytes);
+      return buffers.tend(this, bytes);
     }
     nearlyFull() {
       return buffers.nearlyFull(this);
@@ -326,13 +327,19 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       buffers.writtenAhead(this, vertexStart, vertexCount, start, count);
     }
     stepAhead(bytes) {
-      buffers.stepAhead(this, bytes);
+      return buffers.stepAhead(this, bytes);
     }
     finishAhead(now) {
       buffers.finishAhead(this, now);
     }
     dropAhead() {
       buffers.dropAhead(this);
+    }
+    dropPack() {
+      buffers.dropPack(this);
+    }
+    tendPack(bytes, use) {
+      return buffers.tendPack(this, bytes, use);
     }
     writeIndices(start, count, array, first, vertexStart) {
       buffers.writeIndices(this, start, count, array, first, vertexStart);
@@ -382,6 +389,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     // Frees the batch's buffers on the card, once it is let go
     free() {
       this.dropAhead();
+      this.dropPack();
       this.discard(this.geometry);
     }
     // Frees a geometry's buffers on the card, whether or not Three has drawn from them yet

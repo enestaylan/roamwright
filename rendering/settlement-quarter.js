@@ -120,11 +120,18 @@ export function createQuarterStream({
   const pooled = () => !!pool?.pooled();
   const fades = createBlockDissolve({ arriving, ms: dissolveMs }),
     warmBlocks = createBlockWarmer({ loading, now }),
-    { SMALL, SHELL, wanted, within, beyond } = blockReach(KIT_KEYS);
+    { SMALL, SHELL, KEEP, wanted, within, beyond } = blockReach(KIT_KEYS);
   const FAR_JOBS = 6, // blocks built without their small parts at a time: the nearer blocks asked for meanwhile are not kept waiting behind many
-    SWAP = 60; // metres nearer than the farthest shell a block kept waiting by the card's budget must be for that shell to make room for it
+    SWAP = 100, // metres nearer than the farthest shell a block kept waiting by the card's budget must be for that shell to make room for it
+    DEFAULT_SHELL_BYTES = 1.2e6, // fallback residency estimate while a shell job is in flight before its first measured build
+    DEFAULT_FULL_BYTES = 2.4e6, // fallback residency estimate while a full block job is in flight
+    BUDGET_HYSTERESIS_MIN = 8e6, // bytes below budgetBytes before resuming shell starts after hitting the cap, preventing evict-rebuild oscillation
+    BUDGET_HYSTERESIS_SHARE = 0.06,
+    MOVING_PACK_USE = 0.35; // only start paced compaction while moving if buffers are heavily fragmented
   let shellJobs = 0, // such blocks being built
-    blockBytes = 0; // their residency charge in triangle-list bytes, independent of the upload layout
+    blockBytes = 0, // their residency charge in triangle-list bytes, independent of the upload layout
+    pendingBytes = 0, // estimated residency charge of jobs currently in flight, preventing overshoot bursts
+    overBudget = false; // hysteresis latch: stays true after hitting budgetBytes until effectiveBytes drops clear of the margin
 
   class Quarter {
     constructor(town, parent, o = {}) {
@@ -221,10 +228,16 @@ export function createQuarterStream({
     // viewer, or when the card holds a block's bytes or more over the budget, so that it is not asked for again at once. What a
     // block is wanted in goes by its distance from the viewer (cx, cz); which is nearest and farthest, by its distance from where a
     // moving viewer will be (lx, lz), so that a flyer's budget goes to the blocks ahead before those left behind.
-    nearest(cx, cz, lx = cx, lz = cz) {
+    nearest(cx, cz, lx = cx, lz = cz, moving = false) {
       const budgetBytes = reach.far?.bytes,
-        busy = shellJobs >= FAR_JOBS,
-        full = blockBytes >= budgetBytes;
+        effectiveBytes = blockBytes + pendingBytes,
+        busy = shellJobs >= FAR_JOBS;
+      if (budgetBytes) {
+        const lowWater = budgetBytes - Math.max(BUDGET_HYSTERESIS_MIN, budgetBytes * BUDGET_HYSTERESIS_SHARE);
+        if (effectiveBytes >= budgetBytes) overBudget = true;
+        else if (effectiveBytes < lowWater) overBudget = false;
+      } else overBudget = false;
+      const full = Boolean(budgetBytes && (overBudget || effectiveBytes >= budgetBytes));
       let best = null,
         bd = Infinity,
         waiting = Infinity, // metres from (lx, lz) to the nearest block the budget keeps waiting
@@ -245,13 +258,21 @@ export function createQuarterStream({
         if (rank >= bd) continue;
         const want = this.wanted(c);
         if (!want) continue;
+        // While moving, avoid tearing down and re-uploading an already-resident full shell into a lean shell:
+        // its small parts are already dropped and the shell itself is moving out of range.
+        if (moving && !(want & SMALL) && c.held & SHELL && !c.lean) continue;
         if (want & SMALL && c.d >= this.smallD && full) continue; // small parts for a block a flyer is coming to wait for the budget, as a shell does
         if (!(want & SMALL) && full && !(c.held & SHELL)) waiting = Math.min(waiting, rank);
         if (!(want & SMALL) && (busy || (full && !(c.held & SHELL)))) continue;
         bd = rank;
         best = c;
       }
-      if (farthest && (farthest.rank > waiting + SWAP || blockBytes - farthest.bytes >= budgetBytes)) this.drop(farthest, farthest.held);
+      if (
+        farthest &&
+        (farthest.rank > waiting + SWAP ||
+          (budgetBytes && blockBytes - farthest.bytes >= budgetBytes && farthest.rank > this.smallD + KEEP))
+      )
+        this.drop(farthest, farthest.held);
       return best;
     }
     // Begins the kinds a block is wanted in: its plain houses are asked of the pool, the rest are left for the page (update).
@@ -263,6 +284,9 @@ export function createQuarterStream({
       const want = this.wanted(c),
         lean = this.lean && !(want & SMALL),
         build = { lean, kinds: want, padded: PADDED, quadFaces: this.quadFaces && !mine.length },
+        replacedBytes = this.replacedBytes(c, want & c.held),
+        targetBytes = lean ? (c.lastLeanBytes ?? DEFAULT_SHELL_BYTES) : (c.lastFullBytes ?? DEFAULT_FULL_BYTES),
+        estBytes = Math.max(0, targetBytes - replacedBytes),
         b = {
           c,
           want,
@@ -274,7 +298,9 @@ export function createQuarterStream({
           ends: [],
           lit: [],
           pool: null,
+          estBytes,
         };
+      pendingBytes += estBytes;
       if (!(want & SMALL)) shellJobs++;
       b.waiting = plain.length > 0;
       if (b.waiting)
@@ -285,19 +311,35 @@ export function createQuarterStream({
       c.building = b;
       (this.job ||= []).push(b);
     }
+    replacedBytes(c, kinds) {
+      if (!kinds) return 0;
+      let sum = 0;
+      for (let i = 0; i < c.pieces.length; i++) if ((kinds >> c.pieces[i][2]) & 1) sum += c.pieces[i][4];
+      return sum;
+    }
     // Worker requests overlap; dispatch, fallback build and ordered installation stay budgeted per frame.
-    update(cx, cz, lx, lz, atOnce, landingBudget = null) {
-      // Grow batches ahead of streaming blocks (PieceBatch.tend), capped per live frame across rotating kinds.
+    update(cx, cz, lx, lz, atOnce, landingBudget = null, moving = false) {
+      // Grow batches ahead of streaming blocks (PieceBatch.tend), prioritizing batches already mid-growth so none
+      // run out of room and fall back to a synchronous full-batch copy, and accounting for copy bytes in the frame share.
       if (atOnce) for (const k of KIT_KEYS) this.batches[k].tend();
-      else
-        for (let i = 0, tended = 0; i < KIT_KEYS.length && tended < maxTendsPerFrame && !frameFull(); i++) {
+      else {
+        let tended = 0;
+        for (let i = 0; i < KIT_KEYS.length && tended < maxTendsPerFrame && !frameFull(); i++) {
+          const batch = this.batches[KIT_KEYS[i]];
+          if (!batch.ahead) continue;
+          tended++;
+          countHanded(batch.tend(shareLeft()) || 0);
+        }
+        for (let i = 0; i < KIT_KEYS.length && tended < maxTendsPerFrame && !frameFull(); i++) {
           const batch = this.batches[KIT_KEYS[this.tendCursor]];
           this.tendCursor = (this.tendCursor + 1) % KIT_KEYS.length;
-          if (batch.ahead || batch.nearlyFull?.()) tended++;
-          batch.tend(shareLeft());
+          if (batch.ahead || !batch.nearlyFull?.()) continue;
+          tended++;
+          countHanded(batch.tend(shareLeft()) || 0);
         }
+      }
       this.outright = atOnce;
-      for (let next = this.nearest(cx, cz, lx, lz); next; next = this.nearest(cx, cz, lx, lz))
+      for (let next = this.nearest(cx, cz, lx, lz, moving); next; next = this.nearest(cx, cz, lx, lz, moving))
         if (!startBlock.call(this, next, !atOnce)) break;
       if (!this.job) return;
       let finished = 0,
@@ -363,6 +405,10 @@ export function createQuarterStream({
         const bytes = (bytesOf(part) / (part.position.length / 3)) * sourceVertices;
         b.sending.pieces.push({ kit, batch, ticket, bytes, tris: sourceVertices / 3 });
       });
+      const sendingBytes = b.sending.pieces.reduce((sum, piece) => sum + piece.bytes, 0),
+        exactEst = Math.max(0, sendingBytes - this.replacedBytes(b.c, b.want & b.c.held));
+      pendingBytes += exactEst - b.estBytes;
+      b.estBytes = exactEst;
       b.pool = b.B = null;
     }
     // Writes up to `bytes` more of the block's pieces, one after another; returns the bytes written
@@ -401,6 +447,10 @@ export function createQuarterStream({
       c.held |= b.want;
       c.lean = b.lean;
       c.building = null;
+      pendingBytes = Math.max(0, pendingBytes - b.estBytes);
+      b.estBytes = 0;
+      if (b.lean) c.lastLeanBytes = c.bytes;
+      else if (b.want & SMALL) c.lastFullBytes = c.bytes;
       if (!(b.want & SMALL)) shellJobs--;
       addLitWindows(windows);
       onWindowsLit(!c.lit);
@@ -408,12 +458,22 @@ export function createQuarterStream({
       if (dissolveIn) fades.arrive(c);
       else fades.replaceTown(c, true);
     }
-    // Packs one batch together, once enough of its pieces were let go (PieceBatch.pack): one a frame, so packing never holds a frame long
+    // Compacts one fragmented batch at a time using paced copies (`tendPack`) within the shared frame upload budget,
+    // so live flights never suffer multi-tens-of-megabytes synchronous GPU copies.
     pack(moving) {
+      if (frameFull()) return;
+      const use = moving ? MOVING_PACK_USE : undefined;
       for (const k of KIT_KEYS) {
         const batch = this.batches[k];
-        if (batch.needsPack(moving ? 0.5 : undefined)) {
-          packBatch(batch);
+        if (!batch.packing) continue;
+        countHanded(batch.tendPack(shareLeft(), use) || 0);
+        return;
+      }
+      for (const k of KIT_KEYS) {
+        const batch = this.batches[k];
+        if (batch.needsPack(use)) {
+          if (batch.tendPack) countHanded(batch.tendPack(shareLeft(), use) || 0);
+          else if (!moving) packBatch(batch);
           return;
         }
       }
@@ -487,11 +547,12 @@ export function createQuarterStream({
       atOnce = !anyFrameDrawn();
     landingBudget.left = atOnce ? Infinity : maxLandingsPerFrame;
     fades.stepLeave(at);
+    const moving = Math.abs(ahead.x - x) + Math.abs(ahead.z - z) > 1;
     for (let i = 0; i < quarters.length; i++) {
       const q = quarters[(firstQuarter + i) % quarters.length];
       q.fit(above);
-      q.update(x, z, ahead.x, ahead.z, atOnce, landingBudget);
-      q.pack(Math.abs(ahead.x - x) + Math.abs(ahead.z - z) > 1);
+      q.update(x, z, ahead.x, ahead.z, atOnce, landingBudget, moving);
+      q.pack(moving);
     }
     if (quarters.length) firstQuarter = (firstQuarter + 1) % quarters.length;
     fades.stepArrive(at);

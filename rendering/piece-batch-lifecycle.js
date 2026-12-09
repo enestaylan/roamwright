@@ -9,6 +9,7 @@ import { BatchRuns } from './batch-runs.js';
  */
 export function createPieceLifecycle() {
   function remove(batch, id) {
+    batch.dropPack?.();
     const piece = batch.pieces[id];
     if (piece.view) batch.setView(id);
     batch.pieces[id] = null;
@@ -27,6 +28,7 @@ export function createPieceLifecycle() {
   function empty(batch) {
     if (batch.uploads.size || batch.pieces.some(Boolean) || !batch.held.vertices) return;
     batch.dropAhead();
+    batch.dropPack?.();
     batch.discard(batch.geometry);
     batch.geometry = new THREE.BufferGeometry();
     batch.held = { vertices: 0, indices: 0 };
