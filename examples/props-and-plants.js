@@ -28,6 +28,7 @@ import { PLAIN_GRASS, tussockGeometry } from 'roamwright/geometry/plant-tussock.
 import { createReeds } from 'roamwright/rendering/plant-reeds.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
 import { readSeed } from './stage.js';
+import { buildHandPropTable } from './props-and-plants-table.js';
 
 const canvas = document.querySelector('canvas');
 const { renderer, camera, scene, worldGroup } = createRenderContext(canvas, { fov: 40 });
@@ -152,6 +153,7 @@ for (let i = 0; i < 6; i++) {
   );
 }
 stook(builder => props.haycock(builder, false), -20.5, 11);
+const propTable = buildHandPropTable({ worldGroup, ground, shapes });
 
 const tints = createPlantTints({ fbm, vnoise, hash });
 const trees = createTrees({ hash, ...tints, seed });
@@ -288,6 +290,7 @@ const views = {
   grove: { eye: [24, 10, 28], target: [18, 2.4, -1] },
   palms: { eye: [-4.5, 2.4, 9.5], target: [9.5, 5.0, 1.5] },
   scaffold: scaffoldClose,
+  props: propTable.view,
 };
 
 const initialView = new URLSearchParams(location.search).get('view');

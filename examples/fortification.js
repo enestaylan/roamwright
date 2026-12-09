@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  buildPoleScaffold,
   buildPortalGateway,
   CITY_WALL,
   createCityFortification,
@@ -159,6 +160,22 @@ stainWallNearPoints(
   streakCol,
   { wallHeight: wallH, wallThickness: wallT, reach: 28, odds: 0.75, off: 0.06, dark: 0.1, skip: u => Math.abs(u) < 16 },
 );
+// Mason's pole scaffold erected against the weathered north-east outer face for repair work.
+buildPoleScaffold(K.wood, {
+  axis: 'x',
+  x: 42,
+  z: -(wallOuterV + 1.15),
+  length: 11,
+  depth: 2.1,
+  bays: 4,
+  baseAt: (u, negV) => K.Y(u, -negV) - 0.15,
+  poleHeight: wallH - 0.6,
+  poleSpread: 1.2,
+  levels: 3,
+  deckSpacing: 3.1,
+  random: mulberry32(seed + 91),
+  shapes,
+});
 if (coastal) fort.quayGate(K, 0, 10, ground(...frame.world(0, 10)));
 // On the coast, a straight mole runs out from the shore and turns across the harbour's mouth, a beacon at its head.
 if (coastal)

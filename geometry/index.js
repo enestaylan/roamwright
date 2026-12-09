@@ -12,6 +12,29 @@ export { clusterTriangleMesh } from './vertex-cluster.js';
 export { stillMesh } from './still-mesh.js';
 export { buildLooseGarment } from './loose-garment.js';
 export { buildHandProp } from './hand-props.js';
+export {
+  WATERSKIN_SIZE,
+  buildBlanketDecoy,
+  buildBoneWhistle,
+  buildCarriedChild,
+  buildClayBomb,
+  buildClayBrick,
+  buildConchShell,
+  buildFestivalMask,
+  buildFoldedCloth,
+  buildFuseCoil,
+  buildFuseCord,
+  buildGlassVial,
+  buildGoblet,
+  buildHandLantern,
+  buildHideBundle,
+  buildMunitionsCrate,
+  buildOpenBook,
+  buildPlainStone,
+  buildSeveredHead,
+  buildTravelPack,
+  buildWaterskin,
+} from './scene-props.js';
 export { looseHeldGear } from './figure-gear.js';
 export { createUnitShapes, createFigureUnitShapes, goredDomeGeometry } from './primitives.js';
 
@@ -174,7 +197,7 @@ export { DEFAULT_FARM_HERDS, FARM_LIFE, herdPlaces, parcelPlaces, planFarmLife, 
 export { STOOK, createStook } from './prop-stook.js';
 export { buildCornerCobweb } from './corner-cobweb.js';
 export { PLOUGH, buildPlough, ploughGear } from './prop-plough.js';
-export { buildTimberScaffold } from './prop-scaffold.js';
+export { buildPoleScaffold, buildTimberScaffold } from './prop-scaffold.js';
 export { CRAFT_YARD_COLOURS, createCraftYards } from './craft-yards.js';
 export { FARM_BARN_DOORS, FARM_HAYSTACK, FARM_STONE_PILE, buildBarnDoors, buildHaystacks, buildStonePile } from './farm-props.js';
 
@@ -206,6 +229,11 @@ export { TOWN_HOUSE_METRICS, createTownHouses } from './town-houses.js';
 export { PITCHED_DEFAULTS } from './town-pitched.js';
 export { BURNED_DEFAULTS, BURNED_RUIN_HEIGHT, BURNED_WALL_SHADE, burnHouse, kitScorched } from './town-burned.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';
+export { TOWN_CEMETERY_DEFAULTS, createTownCemetery } from './town-cemetery.js';
+export { TOWN_FIELDS_DEFAULTS, createTownFields, mudRun } from './town-fields.js';
+export { createTownCivic, deckLanding, openGrounds } from './town-civic.js';
+export { TOWN_OUTSKIRTS_DEFAULTS, createTownOutskirts } from './town-outskirts.js';
+export { createTownQuarter, distantRoofs, ordersOf, partsOf, plotTaken } from './town-quarter.js';
 export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
 export { createTownPalace } from './town-palace.js';
@@ -301,7 +329,21 @@ export { BURNED_QUAY, burnedPier, quayDebris } from './burned-quay.js';
 export { DRY_CONDUIT, conduitRun } from './dry-conduit.js';
 export { TOPPLED_TREE, toppledTree } from './toppled-tree.js';
 export { FIELD_ARMS, strewArms } from './prop-battlefield.js';
-export { BONE_TONES, FALLEN_FIELD, RIB_RACK, beastSkull, createRemains, femur, longBone, ribRack, skull, strewFallen } from './remains.js';
+export {
+  BONE_TONES,
+  FALLEN_FIELD,
+  RIB_RACK,
+  ashBoneMound,
+  beastSkull,
+  charredBoneScatter,
+  createRemains,
+  emberBoneHeap,
+  femur,
+  longBone,
+  ribRack,
+  skull,
+  strewFallen,
+} from './remains.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';

@@ -460,6 +460,7 @@ const views = {
   quarry: { eye: [-180, 125, -45], target: [-420, 14, -220] },
   port: { eye: [-55, 78, 560], target: [-230, 5, 360] },
   gorge: { eye: [612, 46, 128], target: [548, 14, 12] },
+  square: { eye: [-1155, 72, -835], target: [-1280, 22, -980] },
 };
 
 const rig = createOrbitCamera({
@@ -468,7 +469,7 @@ const rig = createOrbitCamera({
   renderer,
   scene,
   views,
-  initialView: 'coast',
+  initialView: views[new URL(location.href).searchParams.get('view')] ? new URL(location.href).searchParams.get('view') : 'coast',
   groundAt: sampleSheet,
   minClearance: 6,
   minDistance: 35,

@@ -270,3 +270,5 @@ export { DEFAULT_PLACE_TAG_STYLES, DEFAULT_SMALL_TAG_STYLES, createPlaceNames } 
 export { DEFAULT_PORTRAIT_GROUND, convertPortraitPixels, createPortraitStudio } from './portrait-studio.js';
 export { pickScreenActor, pickScreenTag } from './screen-pick.js';
 export { createSwingGate } from './swing-gate.js';
+export { POOL_PLANE, createBloodPool } from './blood-pool.js';
+export { MARKET_HOURS_DEFAULTS, createMarketHours, stallDayRank } from './market-hours.js';

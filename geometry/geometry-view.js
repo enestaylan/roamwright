@@ -23,6 +23,7 @@ function releaseRetainedArrays() {
 
 // Three.js calls this upload callback with the attribute as its receiver. Static geometry can release its CPU copy once the GPU owns the buffer.
 function releaseArray() {
+  if (!this.array) return;
   this.bytes = this.array.byteLength; // what stands on the card, for the reckoning of memory
   if (retainedArrays) retainedArrays.add(this);
   else this.array = null;
