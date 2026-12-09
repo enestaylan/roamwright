@@ -127,3 +127,94 @@ export function stepBlockUploads(b, bytes) {
   }
   return wrote;
 }
+
+/**
+ * Verify every batch needed by `entries` can fit them without a synchronous resize; any short batch
+ * begins paced ahead-of-need growth via `prepareRoom`. Returns `true` when sending must wait.
+ *
+ * @param {Array<object>} entries Prepared block entries from {@link prepareBlockEntries}.
+ * @param {Record<string, object>} batches Map of kit kind to `PieceBatch`.
+ * @returns {boolean}
+ */
+export function deferForBatchRoom(entries, batches) {
+  let blocked = false;
+  for (const entry of entries) {
+    const batch = batches[entry.k];
+    if (batch.canFit && !batch.canFit(entry.vCount, entry.iCount)) {
+      batch.prepareRoom?.(entry.vCount, entry.iCount);
+      blocked = true;
+    }
+  }
+  return blocked;
+}
+
+/**
+ * Advance paced ahead-of-need buffer growth across a quarter's batches within the frame's share.
+ *
+ * @param {object} quarter Settlement quarter owning `batches` and `tendCursor`.
+ * @param {readonly string[]} kitKeys Ordered kit kind keys.
+ * @param {object} options
+ * @param {boolean} options.atOnce True while behind the loading screen (unbounded tend).
+ * @param {number} options.maxTendsPerFrame Cap on batches tended per live frame.
+ * @param {number} options.tendBytes Maximum GPU copy bytes per batch tend call.
+ * @param {() => boolean} options.frameFull Whether this frame's upload budget is exhausted.
+ * @param {() => number} options.shareLeft Remaining upload bytes in this frame's budget.
+ * @param {(bytes: number) => void} options.countHanded Charge bytes against this frame's budget.
+ */
+export function tendQuarterBatches(quarter, kitKeys, { atOnce, maxTendsPerFrame, tendBytes, frameFull, shareLeft, countHanded }) {
+  if (atOnce) {
+    for (const k of kitKeys) quarter.batches[k].tend();
+    return;
+  }
+  let tended = 0;
+  for (let i = 0; i < kitKeys.length && tended < maxTendsPerFrame && !frameFull(); i++) {
+    const batch = quarter.batches[kitKeys[i]];
+    if (!batch.ahead) continue;
+    tended++;
+    countHanded(batch.tend(Math.min(shareLeft(), tendBytes)) || 0);
+  }
+  for (let i = 0; i < kitKeys.length && tended < maxTendsPerFrame && !frameFull(); i++) {
+    const batch = quarter.batches[kitKeys[quarter.tendCursor]];
+    quarter.tendCursor = (quarter.tendCursor + 1) % kitKeys.length;
+    if (batch.ahead || !batch.nearlyFull?.()) continue;
+    tended++;
+    countHanded(batch.tend(Math.min(shareLeft(), tendBytes)) || 0);
+  }
+}
+
+/**
+ * Step paced compaction (`tendPack`) on at most one fragmented batch of `quarter` per live frame.
+ *
+ * @param {object} quarter Settlement quarter owning `batches`.
+ * @param {readonly string[]} kitKeys Ordered kit kind keys.
+ * @param {object} options
+ * @param {boolean} options.moving Whether the viewer is currently moving.
+ * @param {number} options.movingPackUse Stricter occupancy threshold while moving.
+ * @param {number} options.tendBytes Maximum GPU copy bytes per compaction step.
+ * @param {() => boolean} options.frameFull Whether this frame's upload budget is exhausted.
+ * @param {() => number} options.shareLeft Remaining upload bytes in this frame's budget.
+ * @param {(bytes: number) => void} options.countHanded Charge bytes against this frame's budget.
+ * @param {(batch: object) => void} options.packFallback Synchronous fallback for batches without `tendPack`.
+ */
+export function packQuarterBatches(
+  quarter,
+  kitKeys,
+  { moving, movingPackUse, tendBytes, frameFull, shareLeft, countHanded, packFallback },
+) {
+  if (frameFull()) return;
+  const use = moving ? movingPackUse : undefined,
+    share = Math.min(shareLeft(), tendBytes);
+  for (const k of kitKeys) {
+    const batch = quarter.batches[k];
+    if (!batch.packing) continue;
+    countHanded(batch.tendPack(share, use) || 0);
+    return;
+  }
+  for (const k of kitKeys) {
+    const batch = quarter.batches[k];
+    if (!batch.needsPack(use)) continue;
+    if (batch.tendPack) countHanded(batch.tendPack(share, use) || 0);
+    else if (!moving) packFallback(batch);
+    return;
+  }
+}

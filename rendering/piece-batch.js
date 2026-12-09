@@ -4,12 +4,9 @@ import { checkQuadGeometry, quadIndexFor } from './quad-index.js';
 import { createIndexOffsetter } from './index-buffer.js';
 import { createPieceBufferTools } from './piece-batch-buffers.js';
 import { createPieceLifecycle } from './piece-batch-lifecycle.js';
+import { GL_UNSIGNED_INT, INDEX_BYTES } from './piece-batch-pack.js';
 
-const GL_UNSIGNED_INT = 5125,
-  INDEX_BYTES = 4;
-// How a batch's buffers fit its pieces: `growth`, how much larger they are made when they are full; `use`, the share of them its
-// pieces must fill for it not to be packed (pack); `room`, how much larger than its pieces the buffers it is packed into are.
-// TIGHT trades more frequent GPU copies for less unused buffer capacity.
+// Buffer fit profiles: growth factor, compaction threshold (`use`), and post-pack headroom (`room`).
 const LOOSE = { growth: 1.5, use: 2 / 3, room: 1.2 },
   TIGHT = { growth: 1.2, use: 0.8, room: 1.1 };
 // Whether a piece's bounding sphere can show in a masked camera's picture: its extent in clip coordinates bounded

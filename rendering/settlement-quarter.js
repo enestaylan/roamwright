@@ -17,7 +17,15 @@ import { createGroundLookahead } from '../motion/ground-lookahead.js';
 import { fadingOf } from './material-lod.js';
 import { createBlockDissolve, DISSOLVE_MS } from './settlement-dissolve.js';
 import { createBlockWarmer } from './settlement-quarter-warm.js';
-import { beginBlockUploads, dressQuarterBatch, prepareBlockEntries, stepBlockUploads } from './settlement-quarter-parts.js';
+import {
+  beginBlockUploads,
+  deferForBatchRoom,
+  dressQuarterBatch,
+  packQuarterBatches,
+  prepareBlockEntries,
+  stepBlockUploads,
+  tendQuarterBatches,
+} from './settlement-quarter-parts.js';
 import { blockReach } from '../runtime/settlement-reach.js';
 
 const PADDED = true;
@@ -306,25 +314,7 @@ export function createQuarterStream({
     }
     // Worker requests overlap; dispatch, fallback build and ordered installation stay budgeted per frame.
     update(cx, cz, lx, lz, atOnce, landingBudget = null, moving = false) {
-      // Grow batches ahead of streaming blocks (PieceBatch.tend), prioritizing batches already mid-growth so none
-      // run out of room and fall back to a synchronous full-batch copy, and accounting for copy bytes in the frame share.
-      if (atOnce) for (const k of KIT_KEYS) this.batches[k].tend();
-      else {
-        let tended = 0;
-        for (let i = 0; i < KIT_KEYS.length && tended < maxTendsPerFrame && !frameFull(); i++) {
-          const batch = this.batches[KIT_KEYS[i]];
-          if (!batch.ahead) continue;
-          tended++;
-          countHanded(batch.tend(Math.min(shareLeft(), TEND_BYTES)) || 0);
-        }
-        for (let i = 0; i < KIT_KEYS.length && tended < maxTendsPerFrame && !frameFull(); i++) {
-          const batch = this.batches[KIT_KEYS[this.tendCursor]];
-          this.tendCursor = (this.tendCursor + 1) % KIT_KEYS.length;
-          if (batch.ahead || !batch.nearlyFull?.()) continue;
-          tended++;
-          countHanded(batch.tend(Math.min(shareLeft(), TEND_BYTES)) || 0);
-        }
-      }
+      tendQuarterBatches(this, KIT_KEYS, { atOnce, maxTendsPerFrame, tendBytes: TEND_BYTES, frameFull, shareLeft, countHanded });
       this.outright = atOnce;
       for (let next = this.nearest(cx, cz, lx, lz, moving); next; next = this.nearest(cx, cz, lx, lz, moving))
         if (!startBlock.call(this, next, !atOnce)) break;
@@ -338,20 +328,7 @@ export function createQuarterStream({
         if (!atOnce && (frameFull() || (landingBudget && landingBudget.left <= 0))) break;
         const startingSend = !b.sending;
         if (startingSend) {
-          // On live frames, never let batch.upload() trigger a synchronous multi-10MB grow() or finishAhead(true):
-          // if any target batch lacks room, start paced ahead-of-need growth and defer sending until it finishes.
-          if (!atOnce) {
-            const { entries } = this.prepare(b);
-            let blocked = false;
-            for (const entry of entries) {
-              const batch = this.batches[entry.k];
-              if (batch.canFit && !batch.canFit(entry.vCount, entry.iCount)) {
-                batch.prepareRoom?.(entry.vCount, entry.iCount);
-                blocked = true;
-              }
-            }
-            if (blocked) break;
-          }
+          if (!atOnce && deferForBatchRoom(this.prepare(b).entries, this.batches)) break;
           if (!sendBlock.call(this, b)) break;
         }
         // Upload within the frame's byte share; swap far -> near only once all pieces are resident.
@@ -418,26 +395,17 @@ export function createQuarterStream({
       if (dissolveIn) fades.arrive(c);
       else fades.replaceTown(c, true);
     }
-    // Compacts one fragmented batch at a time using paced copies (`tendPack`) within the shared frame upload budget,
-    // so live flights never suffer multi-tens-of-megabytes synchronous GPU copies.
+    // Compacts one fragmented batch at a time using paced copies (`tendPack`) within the shared frame upload budget.
     pack(moving) {
-      if (frameFull()) return;
-      const use = moving ? MOVING_PACK_USE : undefined,
-        share = Math.min(shareLeft(), TEND_BYTES);
-      for (const k of KIT_KEYS) {
-        const batch = this.batches[k];
-        if (!batch.packing) continue;
-        countHanded(batch.tendPack(share, use) || 0);
-        return;
-      }
-      for (const k of KIT_KEYS) {
-        const batch = this.batches[k];
-        if (batch.needsPack(use)) {
-          if (batch.tendPack) countHanded(batch.tendPack(share, use) || 0);
-          else if (!moving) packBatch(batch);
-          return;
-        }
-      }
+      packQuarterBatches(this, KIT_KEYS, {
+        moving,
+        movingPackUse: MOVING_PACK_USE,
+        tendBytes: TEND_BYTES,
+        frameFull,
+        shareLeft,
+        countHanded,
+        packFallback: packBatch,
+      });
     }
     // Lets go of the kinds `kinds` (a bit each) of a block; the town's simple houses come back once it holds none. What it held
     // dissolves out over them, unless the viewer has just arrived or the block was still dissolving in.
