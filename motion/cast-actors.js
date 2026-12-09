@@ -165,6 +165,7 @@ export function createCastActor(id, def, standIn, index, { hash = DEFAULT_HASH, 
     range: defaultRange,
     hs: null,
     home: null,
+    groundLift: 0,
   });
   return actor;
 }
@@ -286,7 +287,7 @@ export function homeOnFrame(actor, frames, t, orbitRise = DEFAULT_ORBIT_RISE) {
  * Supports resting interior poses (`pose`, `seat`, `awake`, `forward`) settled immediately on placement.
  *
  * @param {object} actor - Cast actor record.
- * @param {object} home - Interior home descriptor `{ in, d, look?, y?, pose?, seat?, awake?, forward? }`.
+ * @param {object} home - Interior home descriptor `{ in, d, look?, y?, lift?, pose?, seat?, awake?, forward? }`.
  * @param {object} options
  * @param {(spaceId: string) => boolean} options.isSpaceBuilt - Reports whether a space has been built.
  * @param {(spaceId: string) => { origin: { x: number, z: number }, ground: (x: number, z: number) => number }} options.getSpace - Looks up a built space by id.
@@ -313,6 +314,7 @@ export function placeActorInside(actor, home, { isSpaceBuilt, getSpace, takePose
   actor.z = z;
   actor.yaw = Math.atan2(sp.origin.x + to[0] - x, sp.origin.z + to[1] - z);
   actor.fixY = home.y === undefined ? null : sp.ground(x, z) + home.y;
+  actor.groundLift = home.lift || 0;
   standStill(actor);
   if (takePose && actor.cur) settleCastPose(actor, takePose);
   else {
