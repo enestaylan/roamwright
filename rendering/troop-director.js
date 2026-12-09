@@ -251,6 +251,29 @@ export function createTroopDirector({
       volleys?.reset();
       host.opponentsDirty = true;
     };
+    // A volley loosed on command (`[s, 'cue', set, 'loose', shooters, targets, options]`): each shooting troop's members one
+    // shaft each at members of the target troops, who fall as their shafts arrive unless `options.kill` is false.
+    const looseTargets = [],
+      strike = (member, at) => {
+        member.fallAt = at;
+      };
+    host.loose = (step, t) => {
+      if (!volleys) return;
+      const shooting = Array.isArray(step[4]) ? step[4] : [step[4]],
+        into = Array.isArray(step[5]) ? step[5] : [step[5]],
+        options = step[6] || {};
+      looseTargets.length = 0;
+      for (let i = 0; i < into.length; i++) {
+        const target = host.troops[into[i]];
+        if (target?.visible) for (let k = 0; k < target.list.length; k++) looseTargets.push(target.list[k]);
+      }
+      for (let i = 0; i < shooting.length; i++) {
+        const troop = host.troops[shooting[i]];
+        if (troop?.visible) volleys.loose(troop.list, looseTargets, sp, t, volleyRng, options, options.kill === false ? null : strike);
+      }
+      for (let i = 0; i < into.length; i++) if (host.troops[into[i]]) host.troops[into[i]].busy = true;
+      host.opponentsDirty = true;
+    };
 
     let wasSeen = false,
       nextClashFoleyAt = 0,
@@ -407,9 +430,13 @@ export function createTroopDirector({
     };
   }
 
+  // A scene's cue to a host's troops (motion/troop-cues.js); a volley loosed on command needs the host's shafts, so it is
+  // loosed here.
   function cue(setId, step, anchor) {
     const host = hosts.get(setId);
-    if (host) applyTroopCue(host, step, anchor, getTime(), cueOptions);
+    if (!host) return;
+    if (step[3] === 'loose') host.loose(step, getTime());
+    else applyTroopCue(host, step, anchor, getTime(), cueOptions);
   }
 
   function resetHost(setId) {

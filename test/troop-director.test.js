@@ -262,6 +262,91 @@ test('createVolleyState and createTroopVolleys launch ballistic arcs, stick on i
   assert.equal(volleys.mesh.visible, false);
 });
 
+test('a volley loosed on command gives each shooter a target of its own, flat and fast, gone with the man it strikes', () => {
+  const line = Array.from({ length: 4 }, (_, i) => ({ ax: i, az: 0, fall: 0, home: undefined })),
+    foes = Array.from({ length: 6 }, (_, i) => ({ ax: i, az: 12 + i * 0.5, fall: 0, home: undefined }));
+  line[3].fall = 1; // a fallen man looses nothing
+  foes[0].home = TROOP_UNSEEN; // nor is a hidden one shot
+  const state = createVolleyState({ pool: 16 }),
+    struck = [];
+  const res = state.loose(
+    line,
+    foes,
+    () => 0,
+    10,
+    mulberry32(3),
+    { spread: 0 },
+    (member, at) => struck.push([member, at]),
+  );
+  assert.equal(res.fired, 3);
+  assert.equal(new Set(struck.map(([member]) => member)).size, 3, 'no man is shot twice');
+  assert.ok(!struck.some(([member]) => member === foes[0]));
+  for (const [member, at] of struck) {
+    const flight = at - 10;
+    assert.ok(flight > 0.2 && flight < 0.4, 'a quarrel crosses twelve metres in about a quarter of a second');
+    assert.ok(member.az >= 12);
+  }
+  let highest = 0,
+    lengths = 0;
+  state.sample(
+    10.1,
+    () => {},
+    (_i, _x, y, _z, _yaw, _pitch, length) => {
+      highest = Math.max(highest, y);
+      lengths = length;
+    },
+  );
+  assert.ok(highest < 1.7, 'it flies flat, at the body');
+  assert.ok(lengths < 0.5, 'a quarrel is short');
+  let impacts = 0;
+  assert.equal(
+    state.sample(
+      11,
+      () => impacts++,
+      () => {},
+    ),
+    0,
+    'a shaft that struck a man is not left in the air',
+  );
+  assert.equal(impacts, 0);
+  const limited = state.loose(line, foes, () => 0, 20, mulberry32(3), { shots: 1 });
+  assert.equal(limited.fired, 1, 'shots limits the volley');
+});
+
+test('a host looses a volley on command, and the men struck fall as their quarrels arrive', async () => {
+  let elapsed = 0;
+  const director = createTroopDirector({
+    seed: 5,
+    camera: { position: { x: 0, z: 0 } },
+    getTime: () => elapsed,
+    addCrowd: list => {
+      for (let i = 0; i < list.length; i++) list[i] = new CrowdFigure(list[i]);
+    },
+  });
+  const sp = { id: 'hall', group: new THREE.Group(), ground: () => 0 };
+  const tick = director.raiseHost(sp, 'hall', [
+    {
+      originX: 0,
+      originZ: 0,
+      troops: {
+        bows: { body: 'ours', kind: 'guard', tones: [0x445566], n: 6, wide: 6, at: [0, 0], face: [0, 20] },
+        foes: { body: 'theirs', kind: 'guard', tones: [0x998877], n: 10, wide: 5, at: [0, 14], face: [0, -20] },
+      },
+    },
+  ]);
+  await flushMicrotasks();
+  director.cue('hall', [0, 'cue', 'hall', 'loose', 'bows', 'foes', { spread: 0.1 }], { x: 0, z: 0 });
+  const foes = director.hostTroop('hall', 'foes');
+  assert.equal(foes.filter(g => g.fallAt !== undefined).length, 6, 'six quarrels, six men struck');
+  for (let i = 1; i <= 8; i++) {
+    elapsed = i * 0.25;
+    tick(0.25);
+  }
+  assert.equal(foes.filter(g => g.fall).length, 6, 'and they are down');
+  director.cue('hall', [2, 'cue', 'hall', 'loose', 'bows', 'foes', { kill: false }], { x: 0, z: 0 });
+  assert.equal(foes.filter(g => g.fallAt !== undefined).length, 0, 'a volley that is not to kill fells no one');
+});
+
 test('createTroopDirector raises opposing troops, steps cues, emits foley/dust and resets', async () => {
   let elapsed = 0;
   const camera = { position: { x: 0, z: 0 } };
