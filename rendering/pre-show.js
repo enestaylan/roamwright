@@ -380,14 +380,10 @@ export function createPreShow({
     let meshesThisFrame = 0;
 
     const resetFrame = () => {
-      bytesThisFrame = 0;
-      texturesThisFrame = 0;
-      meshesThisFrame = 0;
+      bytesThisFrame = texturesThisFrame = meshesThisFrame = 0;
     };
-
     const yieldFrame = () => fence.drain(painted, signal, resetFrame);
     const waitForSharedRoom = () => fence.waitSharedRoom(handOver, yieldFrame);
-
     const frameAtLimit = () => (handOver?.frameFull ? handOver.frameFull() : bytesThisFrame >= byteBudget);
     const fenceThreshold = Math.max(1, byteBudget * 0.25);
 
@@ -401,9 +397,7 @@ export function createPreShow({
         const bytes = textureByteSize(tex);
         const didWork = texturesThisFrame > 0 || meshesThisFrame > 0;
         if (!didWork) await waitForSharedRoom();
-        if (texturesThisFrame >= texturesPerFrame || !hasRoomFor(bytes, didWork, byteBudget, bytesThisFrame)) {
-          await yieldFrame();
-        }
+        if (texturesThisFrame >= texturesPerFrame || !hasRoomFor(bytes, didWork, byteBudget, bytesThisFrame)) await yieldFrame();
         renderer.initTexture(tex);
         uploadedTextures.add(tex);
         uploadedTexCount++;
@@ -412,9 +406,7 @@ export function createPreShow({
         texturesThisFrame++;
         handOver?.countHanded?.(bytes);
         if (bytes >= fenceThreshold) fence.mark();
-        if (texturesThisFrame >= texturesPerFrame || frameAtLimit()) {
-          await yieldFrame();
-        }
+        if (texturesThisFrame >= texturesPerFrame || frameAtLimit()) await yieldFrame();
       }
 
       // Phase 2: upload each geometry's VBOs (and trigger any onUpload release callbacks) in paced frames.
