@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  colonnade,
   createCityFortification,
   createCityGlow,
   createCityLamplight,
@@ -22,6 +23,7 @@ import {
   createTownHouses,
   createTownWorks,
   mulberry32,
+  plainColumn,
   rectFooting,
   SHIP_PRESETS,
   stoneStairFlight,
@@ -283,7 +285,8 @@ buildRiverside({ worldGroup, groundAt, shapes, seed }); // the fishers' strand w
 // The sanded quarter east along the shore (town-fittings-sand.js).
 buildSandQuarter({ K, groundAt, seed, shapes, houseKit, noise, renderer, worldGroup });
 
-// Terraced hillside platform seated with rectFooting and approached by a cheek-walled outdoor stone stair flight.
+// Terraced hillside platform seated with rectFooting and approached by a cheek-walled outdoor stone stair flight, a portico of
+// two rows of columns at its head (colonnade).
 const STAIR_TERRACE = { u: 54, v: 156, w: 20, d: 15 };
 {
   const { u, v, w, d } = STAIR_TERRACE;
@@ -315,6 +318,30 @@ const STAIR_TERRACE = { u: 54, v: 156, w: 20, d: 15 };
     found: 0.4,
     seed: seed * 97 + 13,
   });
+  // A portico at the head of the stair: a front row of columns under an entablature, a cornice and a roof back to a second row
+  const porch = { u: u - 4.6, front: v - d / 2 + 1.3, back: v - d / 2 + 5.3 };
+  for (const [line, beams] of [
+    [porch.back, [{ length: 9.6, height: 0.55, depth: 0.8, shade: 0.98 }]],
+    [
+      porch.front,
+      [
+        { length: 9.8, height: 0.7, depth: 1, shade: 0.98 },
+        { at: porch.front - 0.05, up: 0.7, length: 10.2, height: 0.2, depth: 1.4, shade: 1.07 },
+        { at: (porch.front + porch.back) / 2, up: 0.55, length: 10, height: 0.3, depth: porch.back - porch.front + 1.2, shade: 0.95 },
+      ],
+    ],
+  ])
+    colonnade(K.stone, {
+      line,
+      center: porch.u,
+      count: 4,
+      spacing: 3.3,
+      y: top,
+      parts: plainColumn(0.62, 3.9),
+      beams,
+      color: dressed,
+      shapes,
+    });
   // Stone stair flight climbing up the sunlit southern slope to the terrace front
   const stairFrontV = v - d / 2;
   const stairFootV = stairFrontV - 10;

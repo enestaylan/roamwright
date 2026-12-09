@@ -38,7 +38,7 @@ export function plainColumn(width, height) {
  * @param {number} y The floor it stands on.
  * @param {number} v
  * @param {ColumnPart[]} parts From the foot up.
- * @param {number|object} color The stone's colour (`C`).
+ * @param {number[]} color The stone's colour, `[r, g, b]` (`C`).
  * @param {object} [o]
  * @param {number} [o.index=0] Its place in its row, for a shade that alternates.
  * @param {object} [o.shapes] The unit shapes.
@@ -80,7 +80,7 @@ export function columnStack(B, u, y, v, parts, color, { index = 0, shapes = defa
  * @param {number} o.y The floor they stand on.
  * @param {ColumnPart[]} o.parts Each column's drums (`plainColumn` for a plain one).
  * @param {PorticoBeam[]} [o.beams] Laid over the tops in order.
- * @param {number|object} o.color The stone's colour (`C`).
+ * @param {number[]} o.color The stone's colour, `[r, g, b]` (`C`).
  * @param {(u: number, v: number, index: number) => void} [o.solid] Told of each column's middle, to stand solid.
  * @param {object} [o.shapes] The unit shapes.
  * @param {Function} [o.transform] `TRS`.
