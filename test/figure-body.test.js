@@ -97,6 +97,28 @@ test('bodies are ordered from a pool, and the page builds them where it has none
   assert.equal(createBodyOrders({ ...pool, pooled: () => false }).orderBodies(LOOK, 7, [1]), null);
 });
 
+test('a grilled helm closes the face with bars where a plain helm has its nasal bar, and a far head has fewer of them', () => {
+  const { buildBody } = createFigureBuilder(),
+    look = { ...LOOK, garb: 'armor', helm: 1 },
+    grilled = { ...look, helm: 'grille' },
+    frontOf = body => {
+      // the furthest forward a vertex stands at the face's height, under the brim
+      let front = -Infinity;
+      const p = body.parts.position;
+      for (let i = 0; i < p.length; i += 3)
+        if (p[i + 1] > 1.5 && p[i + 1] < 1.62 && Math.abs(p[i]) < 0.03) front = Math.max(front, p[i + 2]);
+      return front;
+    };
+  const plain = buildBody(look, 7, 0),
+    near = buildBody(grilled, 7, 0),
+    far = buildBody(grilled, 7, 1);
+  assert.ok(vertices(near) > vertices(plain), 'the bars and bands are drawn');
+  assert.ok(vertices(near) - vertices(plain) > vertices(far) - vertices(buildBody(look, 7, 1)), 'a far head has fewer bars');
+  assert.ok(near.parts.position.every(Number.isFinite));
+  assert.ok(frontOf(near) > frontOf(plain), 'the grille stands before the face');
+  assert.ok(sameArrays(plain.parts.position, createFigureBuilder().buildBody(look, 7, 0).parts.position), 'a plain helm is as it was');
+});
+
 test('a look says who is built: a woman, an old body, a beard, tusks, a hat, a hood, antlers, a helm, mail, a cloak, a scar, a missing hand and a slender build', () => {
   const { buildBody } = createFigureBuilder(),
     { assembleFigure } = createFigureAssembler();

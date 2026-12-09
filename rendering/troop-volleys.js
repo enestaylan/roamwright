@@ -33,7 +33,7 @@ const VOLLEY_IMPACT_DIST2 = 115 * 115;
  * @param {number} [config.saddle=1.2] Mounted shooter height offset (metres).
  * @param {number} [config.unseen=-1] Hidden `home` sentinel.
  * @param {string} [config.meshName='host-volleys'] Mesh name assigned to the instanced volley pool.
- * @returns {{ mesh: THREE.InstancedMesh, reset: () => void, launch: Function, draw: Function }}
+ * @returns {{ mesh: THREE.InstancedMesh, reset: () => void, launch: Function, loose: Function, draw: Function }}
  */
 export function createTroopVolleys({
   group,
@@ -101,9 +101,9 @@ export function createTroopVolleys({
     }
   }
 
-  function handleDraw(i, px, py, pz, yaw, pitch) {
+  function handleDraw(i, px, py, pz, yaw, pitch, length) {
     if (!inView(px, py, pz, 1.2, false, false)) return;
-    mesh.setMatrixAt(mesh.count, TRS(px, py, pz, 1, 1, 1, yaw, pitch, 0));
+    mesh.setMatrixAt(mesh.count, TRS(px, py, pz, 1, 1, length, yaw, pitch, 0)); // a quarrel is a short arrow
     mesh.setColorAt(mesh.count++, (i & 1) === 0 ? _shaftColor : _darkShaftColor);
   }
 
@@ -119,6 +119,16 @@ export function createTroopVolleys({
       const groundAt = typeof spaceOrGround === 'function' ? spaceOrGround : spaceOrGround.ground;
       const res = state.launch(fromTroop, toTroop, groundAt, t, rng);
       if (res.fired > 0 && onVolley) onVolley(res.x, res.y, res.z, res.fired);
+    },
+    /**
+     * Looses one volley on command (`createVolleyState().loose`): each shooter one shaft at a target of its own, struck
+     * targets told when theirs arrives. Loosed even before the shafts' shader is warm, so those struck still fall.
+     */
+    loose(shooters, targets, spaceOrGround, t, rng, options, onStrike) {
+      const groundAt = typeof spaceOrGround === 'function' ? spaceOrGround : spaceOrGround.ground;
+      const res = state.loose(shooters, targets, groundAt, t, rng, options, onStrike);
+      if (res.fired > 0 && onVolley) onVolley(res.x, res.y, res.z, res.fired);
+      return res.fired;
     },
     draw(t, spaceOrGround) {
       if (!ready || !state.getLiveCount()) {

@@ -365,6 +365,13 @@ test('createLookPicker, palettesByKind, and createCrowdUpdater pose-texture hand
   assert.equal(pickLook({ kind: 'ranger' }, { held: {} }, 0, first), 13);
   assert.equal(pickLook({ kind: 'camp' }, { held: {} }, 0, first), 11);
   assert.equal(pickLook({ kind: 'city' }, { role: 'carry' }, 0, first), 4);
+  // a crowd of guards in the rangers' dress wears it, and a crowd registered with no uniform its own kind's
+  assert.equal(pickLook({ kind: 'guard', uniform: 'ranger' }, { role: '' }, 0, first), rangerIndex);
+  const registered = [];
+  registerCrowd(registered, [{ ax: 0, az: 0, bx: 0, bz: 0 }], [0x665544], 0, 0, 50, 'guard', { uniform: 'ranger' });
+  registerCrowd(registered, [{ ax: 0, az: 0, bx: 0, bz: 0 }], [0x665544], 0, 0, 50, 'guard');
+  assert.equal(pickLook(registered[0], { role: '' }, 0, first), rangerIndex);
+  assert.equal(pickLook(registered[1], { role: '' }, 0, first), 6);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.2, 500);
