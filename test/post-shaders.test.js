@@ -80,8 +80,15 @@ test('TAA, far-shadow, and sky-occlusion accept caller options and optional warm
     lights_fragment_begin: THREE.ShaderChunk.lights_fragment_begin,
     shadowmap_pars_fragment: THREE.ShaderChunk.shadowmap_pars_fragment,
   };
-  installFarShadowShader({ nearDepth: 120, farDepth: 900, edgeFade: [0.7, 0.95], chunks });
+  installFarShadowShader({ nearDepth: 120, farDepth: 900, edgeFade: [0.7, 0.95], farEdgeFade: [0.72, 0.96], chunks });
   assert.match(chunks.shadowmap_pars_fragment, /smoothstep\(0\.7, 0\.95/);
+  assert.match(chunks.shadowmap_pars_fragment, /smoothstep\(0\.72, 0\.96/);
+  const noFarFade = {
+    lights_fragment_begin: THREE.ShaderChunk.lights_fragment_begin,
+    shadowmap_pars_fragment: THREE.ShaderChunk.shadowmap_pars_fragment,
+  };
+  installFarShadowShader({ nearDepth: 120, farDepth: 900, farEdgeFade: null, chunks: noFarFade });
+  assert.doesNotMatch(noFarFade.shadowmap_pars_fragment, /fFade/);
   const shadow = createFarShadow({
     scene: new THREE.Scene(),
     camera,
