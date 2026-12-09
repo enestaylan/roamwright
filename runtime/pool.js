@@ -27,7 +27,7 @@ export function createPool({
   createWorker,
   initialWorkers,
   maxWorkers = workerCapacity(),
-  idleMs = 4000,
+  idleMs = 20000, // keep warm workers across short streaming lulls and flight turnarounds before releasing them
   warn = message => console.warn(message),
 } = {}) {
   const slots = [];

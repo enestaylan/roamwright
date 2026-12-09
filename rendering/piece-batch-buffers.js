@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { BatchRuns } from './batch-runs.js';
-import { AHEAD_BYTES, createPiecePackTools, GL_TYPE, GL_UNSIGNED_INT, INDEX_BYTES } from './piece-batch-pack.js';
+import { AHEAD_AT, AHEAD_BYTES, createPiecePackTools, GL_TYPE, GL_UNSIGNED_INT, INDEX_BYTES, packRoom } from './piece-batch-pack.js';
 
 const PACK_LEAST = 65536,
-  AHEAD_AT = 0.85,
   AHEAD_LEAST = PACK_LEAST,
-  GROW_FAST_VERTICES = 1048576; // below ~20 MB, grow by at least 1.5x to avoid repeated small-step copies while warming up
+  SMALL_FLOOR_VERTICES = 16384, // floor for initial growth of tiny tended batches so small kinds skip repeated synchronous remakes
+  GROW_FAST_VERTICES = 1048576, // below ~20 MB, grow by at least 1.5x to avoid repeated small-step copies while warming up
+  GROW_LARGE_MIN = 1.35, // above GROW_FAST_VERTICES, grow by at least 1.35x so large streaming batches do not re-copy every few blocks
+  PACK_HYSTERESIS = 0.88; // margin below post-grow occupancy (AHEAD_AT / growth) so growth never immediately triggers compaction
 
 /**
  * Buffer growth, ahead-of-need copying, packing and index staging for `PieceBatch`. Each method takes the batch explicitly;
@@ -74,15 +76,17 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
   }
 
   function growthFor(batch) {
-    return batch.held.vertices < GROW_FAST_VERTICES ? Math.max(batch.fit.growth, 1.5) : batch.fit.growth;
+    if (batch.held.vertices < GROW_FAST_VERTICES) return Math.max(batch.fit.growth, 1.5);
+    return Math.max(batch.fit.growth, GROW_LARGE_MIN);
   }
 
   function beginAhead(batch, minVertices = 0, minIndices = 0) {
     batch.dropPack();
     const growth = growthFor(batch);
+    const vertices = Math.max(minVertices, Math.ceil(batch.held.vertices * growth));
     batch.ahead = {
       geometry: new THREE.BufferGeometry(),
-      vertices: Math.max(minVertices, Math.ceil(batch.held.vertices * growth)),
+      vertices,
       indices: batch.indexed ? Math.max(minIndices, Math.ceil(batch.held.indices * growth)) : 0,
       length: batch.held.vertices, // what the present buffers hold, to be copied across
       indexLength: batch.held.indices,
@@ -94,6 +98,7 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
       written: [], // [vertexStart, vertexCount, start, count] of pieces written to the present buffers meanwhile
       writtenAt: 0, // cursor into `written` so replay is paced across frames instead of bursting on finishAhead
     };
+    if (batch.quadFaces) quadIndex().prepare(vertices);
   }
 
   // A piece was written to the present buffers: the larger ones being filled take it when they take over.
@@ -190,7 +195,25 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
       gl.bindBuffer(gl.COPY_READ_BUFFER, null);
     }
     gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
-    if (ahead.attribute >= batch.layout.length && ahead.indexCopied >= ahead.indexLength && ahead.writtenAt >= ahead.written.length)
+    const qi = batch.quadFaces ? quadIndex() : null;
+    if (
+      qi &&
+      left > 0 &&
+      ahead.attribute >= batch.layout.length &&
+      ahead.writtenAt >= ahead.written.length &&
+      !qi.isReady(ahead.vertices)
+    ) {
+      qi.prepare(ahead.vertices);
+      const qSpan = qi.stepPrepare(left);
+      copied += qSpan;
+      left -= qSpan;
+    }
+    if (
+      ahead.attribute >= batch.layout.length &&
+      ahead.indexCopied >= ahead.indexLength &&
+      ahead.writtenAt >= ahead.written.length &&
+      (!qi || qi.isReady(ahead.vertices))
+    )
       batch.finishAhead(false);
     return copied;
   }
@@ -199,10 +222,16 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
   // batch is full, so whatever is still to be made or copied is done at once.
   function finishAhead(batch, now) {
     if (now) {
-      const ahead = batch.ahead;
+      const ahead = batch.ahead,
+        qi = batch.quadFaces ? quadIndex() : null;
       while (
         batch.ahead === ahead &&
-        !(ahead.attribute >= batch.layout.length && ahead.indexCopied >= ahead.indexLength && ahead.writtenAt >= ahead.written.length)
+        !(
+          ahead.attribute >= batch.layout.length &&
+          ahead.indexCopied >= ahead.indexLength &&
+          ahead.writtenAt >= ahead.written.length &&
+          (!qi || qi.isReady(ahead.vertices))
+        )
       )
         stepAhead(batch, Infinity);
       if (batch.ahead !== ahead) return; // the last step finished it
@@ -249,13 +278,16 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
   function grow(batch) {
     batch.dropAhead();
     batch.dropPack();
-    const growth = growthFor(batch),
+    const smallTended = batch.tended && batch.held.vertices < AHEAD_LEAST,
+      growth = smallTended ? Math.max(growthFor(batch), 2) : growthFor(batch),
       resV = batch.reserved?.vertices ?? 0,
       resI = batch.reserved?.indices ?? 0;
     batch.reserved = null;
-    const size = (needed, room, reserved, held) => (needed > held ? Math.max(needed, room, reserved, Math.ceil(held * growth)) : held),
-      vertices = size(batch.vertexRuns.end, batch.room.vertices, resV, batch.held.vertices),
-      indices = size(batch.indexRuns.end, batch.room.indices, resI, batch.held.indices),
+    const floorV = smallTended && !batch.held.vertices ? SMALL_FLOOR_VERTICES : 0,
+      size = (needed, room, reserved, held, floor) =>
+        needed > held ? Math.max(needed, room, reserved, floor, Math.ceil(held * growth)) : held,
+      vertices = size(batch.vertexRuns.end, batch.room.vertices, resV, batch.held.vertices, floorV),
+      indices = size(batch.indexRuns.end, batch.room.indices, resI, batch.held.indices, 0),
       length = batch.held.vertices;
     remake(batch, vertices, indices, (gl, bytes) => gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, length * bytes));
     batch.held = { vertices, indices };
@@ -291,13 +323,10 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
   // of the ones they are in (a buffer only ever grows, and pieces are let go): vertices are copied on the card, and each
   // piece's indices are rebuilt from its old buffer for its new vertex range; an empty batch gives its room back.
   function needsPack(batch, use = batch.fit.use) {
-    // a tended batch grows before it is full, so it is packed a little later: else it would be packed back as soon as it grew;
-    // and none is packed while a piece is on its way, whose room packing would not know of
-    return (
-      !batch.uploads.size &&
-      batch.held.vertices >= PACK_LEAST &&
-      batch.used.vertices < batch.held.vertices * use * (batch.tended ? AHEAD_AT : 1)
-    );
+    // A tended batch grows ahead at AHEAD_AT; cap compaction below post-grow occupancy (AHEAD_AT / growth) with
+    // hysteresis so growth never immediately triggers compaction, and none packs while a piece is on its way.
+    const effectiveUse = batch.tended ? Math.min(use * AHEAD_AT, (AHEAD_AT / growthFor(batch)) * PACK_HYSTERESIS) : use;
+    return !batch.uploads.size && batch.held.vertices >= PACK_LEAST && batch.used.vertices < batch.held.vertices * effectiveUse;
   }
 
   function pack(batch) {
@@ -309,8 +338,9 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
       batch.empty();
       return true;
     }
-    const vertices = Math.ceil(filled * batch.fit.room),
-      indices = Math.ceil(filledIndices * batch.fit.room);
+    const room = packRoom(batch),
+      vertices = Math.ceil(filled * room),
+      indices = Math.ceil(filledIndices * room);
     remake(
       batch,
       vertices,

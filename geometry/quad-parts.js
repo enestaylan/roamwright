@@ -9,13 +9,24 @@ const FACE_INDICES = [0, 1, 2, 1, 3, 2];
  */
 export function quadIndices(faces) {
   if (!Number.isSafeInteger(faces) || faces < 0) throw new RangeError('Expected a non-negative face count');
-  const indices = new Uint32Array(faces * 6);
-  for (let face = 0; face < faces; face++) {
-    const base = face * 4,
+  return fillQuadIndices(new Uint32Array(faces * 6), 0, faces);
+}
+
+/**
+ * Write the indices of `count` four-vertex faces, from face `from` on, into `target` (six a face, from its start): a long
+ * index pattern can then be built and uploaded a piece at a time.
+ * @param {Uint32Array} target - At least `count * 6` long.
+ * @param {number} from - The first face's number.
+ * @param {number} count - How many faces.
+ * @returns {Uint32Array} `target`.
+ */
+export function fillQuadIndices(target, from, count) {
+  for (let face = 0; face < count; face++) {
+    const base = (from + face) * 4,
       at = face * 6;
-    for (let corner = 0; corner < 6; corner++) indices[at + corner] = base + FACE_INDICES[corner];
+    for (let corner = 0; corner < 6; corner++) target[at + corner] = base + FACE_INDICES[corner];
   }
-  return indices;
+  return target;
 }
 
 /**
