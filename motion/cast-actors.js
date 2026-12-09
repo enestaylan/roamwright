@@ -165,6 +165,7 @@ export function createCastActor(id, def, standIn, index, { hash = DEFAULT_HASH, 
     range: defaultRange,
     hs: null,
     home: null,
+    groundLift: 0,
   });
   return actor;
 }
@@ -213,14 +214,30 @@ export function placeCastActor(actor, x, z, yaw, y) {
 }
 
 /**
- * Snaps an actor into its current `pose` without easing, updates unconscious eyelid state,
- * and clears transient action flags.
+ * Normalizes a home or scene seat descriptor (`number` height or `{ y, table?, foot?, tuckRobe?, sp? }`)
+ * into the seat record read by `createFigureSeat`.
+ *
+ * @param {number|object|null|undefined} seat - Seat height in metres or seat descriptor.
+ * @param {string} spaceId - Space identifier where the seat stands.
+ * @returns {{ y: number, table: number, foot: number, tuckRobe: boolean, sp: string }|null}
+ */
+export function normalizeSeat(seat, spaceId) {
+  if (seat === undefined || seat === null) return null;
+  return typeof seat === 'number'
+    ? { y: seat, table: 0, foot: 0, tuckRobe: false, sp: spaceId }
+    : { y: seat.y, table: seat.table || 0, foot: seat.foot || 0, tuckRobe: !!seat.tuckRobe, sp: seat.sp ?? spaceId };
+}
+
+/**
+ * Snaps an actor into its current `pose` without easing, updates fall orientation and unconscious
+ * eyelid state, and clears transient action flags.
  *
  * @param {object} actor - Cast actor record.
  * @param {(actor: object) => void} takePose - Immediate pose setter from the figure pose pipeline.
  */
 export function settleCastPose(actor, takePose) {
   takePose(actor);
+  actor.fall = actor.forward || actor.pose === 'prone' ? -1 : 1;
   actor.unconscious = actor.pose === 'dead' || ((actor.pose === 'lie' || actor.pose === 'prone') && !actor.awake) ? 1 : 0;
   atRest(actor);
 }
@@ -267,14 +284,16 @@ export function homeOnFrame(actor, frames, t, orbitRise = DEFAULT_ORBIT_RISE) {
 
 /**
  * Places an actor inside an interior space when that space is built, or deactivates it until then.
+ * Supports resting interior poses (`pose`, `seat`, `awake`, `forward`) settled immediately on placement.
  *
  * @param {object} actor - Cast actor record.
- * @param {object} home - Interior home descriptor `{ in, d, look?, y? }`.
+ * @param {object} home - Interior home descriptor `{ in, d, look?, y?, lift?, pose?, seat?, awake?, forward? }`.
  * @param {object} options
  * @param {(spaceId: string) => boolean} options.isSpaceBuilt - Reports whether a space has been built.
  * @param {(spaceId: string) => { origin: { x: number, z: number }, ground: (x: number, z: number) => number }} options.getSpace - Looks up a built space by id.
+ * @param {((actor: object) => void)|null} [options.takePose=null] - Immediate pose setter from the figure pose pipeline.
  */
-export function placeActorInside(actor, home, { isSpaceBuilt, getSpace }) {
+export function placeActorInside(actor, home, { isSpaceBuilt, getSpace, takePose = null }) {
   if (!isSpaceBuilt(home.in)) {
     actor.active = false;
     actor.group.visible = false;
@@ -287,11 +306,21 @@ export function placeActorInside(actor, home, { isSpaceBuilt, getSpace }) {
   actor.space = home.in;
   actor.active = true;
   actor.group.visible = true; // a released home hid its figure; returning to the built home shows the one raised afresh
-  actor.pose = 'idle';
+  actor.pose = home.pose || 'idle';
+  actor.seat = normalizeSeat(home.seat, home.in);
+  actor.awake = !!home.awake;
+  actor.forward = !!home.forward;
   actor.x = x;
   actor.z = z;
   actor.yaw = Math.atan2(sp.origin.x + to[0] - x, sp.origin.z + to[1] - z);
   actor.fixY = home.y === undefined ? null : sp.ground(x, z) + home.y;
+  actor.groundLift = home.lift || 0;
+  standStill(actor);
+  if (takePose && actor.cur) settleCastPose(actor, takePose);
+  else {
+    actor.fall = actor.forward || actor.pose === 'prone' ? -1 : 1;
+    actor.unconscious = actor.pose === 'dead' || ((actor.pose === 'lie' || actor.pose === 'prone') && !actor.awake) ? 1 : 0;
+  }
 }
 
 /**
@@ -308,6 +337,7 @@ export function placeActorInside(actor, home, { isSpaceBuilt, getSpace }) {
  * @param {string} [options.worldSpaceId='world'] - Space identifier for outdoor ground homes.
  * @param {(actor: object, onFoot: boolean) => void} [options.setAfoot] - Resets rider/dismount state.
  * @param {(actor: object) => string} [options.idlePoseOf] - Returns the resting pose for an outdoor actor (`'idle'` by default).
+ * @param {((actor: object) => void)|null} [options.takePose=null] - Immediate pose setter for settled home poses.
  */
 export function placeActorAtHome(
   actor,
@@ -320,6 +350,7 @@ export function placeActorAtHome(
     worldSpaceId = 'world',
     setAfoot = null,
     idlePoseOf = () => 'idle',
+    takePose = null,
   },
 ) {
   const h = actor.home;
@@ -331,7 +362,7 @@ export function placeActorAtHome(
   actor.seat = null;
   actor.turn = NaN;
   atRest(actor);
-  if (h?.in) return placeActorInside(actor, h, { isSpaceBuilt, getSpace });
+  if (h?.in) return placeActorInside(actor, h, { isSpaceBuilt, getSpace, takePose });
   if (!h || !isSpaceBuilt(worldSpaceId)) {
     actor.active = false;
     actor.group.visible = false;
@@ -339,9 +370,13 @@ export function placeActorAtHome(
   }
   actor.space = worldSpaceId;
   actor.active = true;
-  actor.pose = idlePoseOf(actor);
+  actor.pose = h.pose || idlePoseOf(actor);
+  actor.seat = normalizeSeat(h.seat, worldSpaceId);
+  actor.awake = !!h.awake;
+  actor.forward = !!h.forward;
   if (h.on) {
     actor.fixY = null;
+    if (takePose && actor.cur && (h.pose || h.seat !== undefined)) settleCastPose(actor, takePose);
     return;
   }
   const p = resolvePlace(h.at),
@@ -359,6 +394,7 @@ export function placeActorAtHome(
     const target = resolvePlace(h.y);
     actor.fixY = typeof target === 'number' ? target : target.y;
   }
+  if (takePose && actor.cur && (h.pose || h.seat !== undefined)) settleCastPose(actor, takePose);
 }
 
 /**

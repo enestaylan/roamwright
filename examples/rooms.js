@@ -84,6 +84,7 @@ function smallRoom() {
   kit.tankard(R, 2.3, 0.76, 0.92, 1);
   kit.shelves(R, 1.85, -hz + 0.22, 0, 1.55, 0.36, [0.5, 1.0, 1.5], (row, x, y, z) => kit.books(R, x, y, z, 0, 1.35, row + seed));
   kit.barrel(R, -2.55, 0, 1.85);
+  kit.wallPegs(R, -hx + 0.06, 1.72, 0.9, { count: 3, step: -0.3 });
   kit.rug(R, -0.35, -0.65, 2.4, 1.7, 0x6a2a22, 0x2a2a3a);
   kit.hangingLamp(R, 0.35, 2.25, -0.55, h - 0.24);
   return finish(R, { name: 'A small room', spawn: { x: -2.45, z: 2.05, yaw: 0 }, bx: hx, bz: hz, ceiling: () => h });
@@ -111,7 +112,19 @@ function hall() {
     walls,
   );
   kit.wallRun(R, [-hx, hz], [-hx, -hz], h, [tall(4), tall(8), tall(12)], walls);
-  kit.wallRun(R, [-hx, -hz], [hx, -hz], h, [], walls);
+  const north = kit.wallRun(R, [-hx, -hz], [hx, -hz], h, [], walls);
+  kit.slabFacing(R, north, hx - 4.2, hx + 4.2, 0.35, 5.0, [], { tone: 0xa69c8a, seed: seed + 11 });
+  kit.wallLedge(R, north, hx - 4.0, hx + 4.0, 5.1, 0xa69c8a);
+  kit.wallHanging(R, 0, -hz + 0.34, {
+    side: -1,
+    top: 4.5,
+    height: 2.2,
+    width: 2.6,
+    field: 0x6a2824,
+    border: 0x9c7f42,
+    bracketWall: -hz + 0.16,
+  });
+  for (const side of [-1, 1]) kit.brazier(R, side * 3.1, -hz + 2.2);
   kit.wallRun(R, [hx, -hz], [hx, hz], h, [tall(4), tall(8), tall(12)], walls);
   kit.ceilingRound(R, -nave, nave, -hz, hz, h, 0, 0, dome.r + 0.15);
   const top = kit.dome(R, 0, 0, dome.r, h, dome.drum, { windows: 3, segs: 24 });

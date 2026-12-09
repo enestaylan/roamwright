@@ -14,6 +14,7 @@ import { createRoomDome } from './room-dome.js';
 import { createRoomFlames } from './room-flames.js';
 import { bar, barRound, occludeRoom, onWall, panel, put, shape, startRoom, wallBox, wallFrame } from './room-frame.js';
 import { createRoomFurniture } from './room-furniture.js';
+import { createRoomHangings } from './room-hangings.js';
 import { createRoomHearth } from './room-hearth.js';
 import { createRoomOpenings } from './room-openings.js';
 import { createRoomStairs } from './room-stairs.js';
@@ -29,10 +30,12 @@ import { createRoomSurfaces } from './room-surfaces.js';
  * world coordinates with the room's id as its `space` (as `createFlameSources` reads them).
  * @returns {object} Every builder of a room, flat: the frame (`startRoom`, `put`, `shape`, `panel`, `bar`, `barRound`,
  * `occludeRoom`, `wallFrame`, `onWall`, `wallBox`), its surfaces (`boards`, `tiles`, `wallRun`, `wainscot`, `posts`,
- * `beamedCeiling`, `plainCeiling`), its openings' fills (`glazed`, `doorLeaf`), its lights (`flame`, `candle`, `chain`,
- * `hangingLamp`, `hangingLantern`, `hearth`), its dome (`dome`, `ceilingRound`), stairs (`stairFlight`, `stairBalustrade`,
- * `flightHeight`, `spiralStair`), an arcade (`arcade`, `pointedArch`, `lattice`) and furniture (`table`, `bench`, `stool`,
- * `chair`, `barrel`, `tankard`, `jug`, `bottle`, `books`, `shelves`, `cards`, `rug`, `turn`).
+ * `beamedCeiling`, `plainCeiling`, `slabFacing`, `slabWall`, `wallLedge`, `wallTiles`), its openings' fills (`glazed`,
+ * `doorLeaf`), its lights (`flame`, `candle`, `chain`, `hangingLamp`, `hangingLantern`, `brazier`, `censer`, `wallTorch`,
+ * `wallCresset`, `wallSconce`, `candleLedge`, `hearth`), its hangings (`wallHanging`, `curtain`, `poleBanner`, `wallBanner`,
+ * `wallPegs`), its dome (`dome`, `ceilingRound`), stairs (`stairFlight`, `stairBalustrade`, `flightHeight`, `spiralStair`),
+ * an arcade (`arcade`, `pointedArch`, `lattice`) and furniture (`table`, `bench`, `stool`, `chair`, `barrel`, `tankard`,
+ * `jug`, `bottle`, `books`, `shelves`, `cards`, `rug`, `turn`).
  */
 export function createRoomKit({ shapes = createUnitShapes(), hash = createHash(), addSite = () => {} } = {}) {
   const surfaces = createRoomSurfaces({ hash });
@@ -49,7 +52,8 @@ export function createRoomKit({ shapes = createUnitShapes(), hash = createHash()
     wallBox,
     ...surfaces,
     ...createRoomOpenings({ shapes, hash }),
-    ...createRoomFlames({ shapes, addSite }),
+    ...createRoomFlames({ shapes, hash, addSite }),
+    ...createRoomHangings({ shapes, hash }),
     ...createRoomHearth({ shapes, addSite }),
     ...createRoomDome({ shapes, hash, tiles: surfaces.tiles }),
     ...createRoomStairs({ shapes, hash }),

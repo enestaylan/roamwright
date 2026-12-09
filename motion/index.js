@@ -13,7 +13,7 @@ export { createRoadTraffic, ROAD_TRAFFIC } from './road-traffic.js';
 
 // ── Figures, animals & fliers ────────────────────────────────────────────
 export { createFigurePose, figureActor } from './figure-pose.js';
-export { actorNameSeed, createCastActor, extractFigureParts } from './cast-actors.js';
+export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
 export { horsePose } from './animal-bearing.js';
 export { visitSkinnedVertices } from './skin-vertices.js';
