@@ -131,3 +131,4 @@ export {
 export { createKnowledgeGraphPage } from './knowledge-graph-page.js';
 export { KNOWLEDGE_GRAPH_CSS, addKnowledgeGraphStyle, knowledgeGraphLook } from './knowledge-graph-style.js';
 export { escapeGraphHtml, graphCardHtml, graphLegendHtml, graphPageHtml, graphResultsHtml } from './knowledge-graph-markup.js';
+export { createStallNotes } from './stall-notes.js';

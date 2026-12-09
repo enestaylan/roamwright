@@ -31,6 +31,7 @@ import { createWaypointBeacons } from 'roamwright/rendering/waypoint-beacons.js'
 import { initExample } from './stage.js';
 import { addFallen } from './scenes-fallen.js';
 import { addCompanyFlightDemo } from './scenes-flight.js';
+import { addTiedDemo } from './scenes-tied.js';
 
 const beatEl = document.getElementById('beat');
 const { canvas, renderer, camera, scene, worldGroup, seed, random, noise, hash } = initExample({
@@ -470,11 +471,13 @@ controls.enabled = false;
 
 let viewMode = 'auto';
 const flightDemo = addCompanyFlightDemo({ parent: worldGroup, groundAt });
+const tiedDemo = addTiedDemo({ parent: worldGroup, spawnActor, actorList, groundAt });
 const VIEWS = {
   wide: { eye: [-0.4, 3.8, 12.2], target: [0.5, 1.35, -0.8] },
   duel: { eye: [0.1, 1.9, 5.2], target: [0.0, 1.25, 0.45] },
   marker: { eye: [2.4, 3.0, 9.0], target: [3.2, 1.65, -2.0] },
   fallen: { eye: [-0.4, 3.0, -11.2], target: [-0.6, 0.6, -6.4] },
+  tied: { eye: [-2.4, 2.3, -4.4], target: [-6.2, 0.95, 0.0] },
   rain: { eye: [-0.4, 3.8, 12.2], target: [0.5, 1.35, -0.8] },
 };
 function setView(mode) {
@@ -588,6 +591,7 @@ function stepScene(dt) {
     motion.travel(actorList[i], dt);
     motion.poseActor(actorList[i], 0, dt, clock.t);
   }
+  tiedDemo.update(clock.t);
   combat.applyMeleeContactIK();
   projectiles.update(dt);
   beams.update(dt);
@@ -619,10 +623,12 @@ function stepScene(dt) {
         : viewMode === 'duel'
           ? 'Orbit · duel close-up'
           : viewMode === 'fallen'
-            ? 'Orbit · the fallen'
-            : viewMode === 'rain'
-              ? `Orbit · staged rain ${Math.round(weatherState.rain * 100)}%`
-              : 'Orbit · marker & beam';
+            ? 'Orbit · the fallen & blood pools'
+            : viewMode === 'tied'
+              ? 'Orbit · tied rope between walking figures'
+              : viewMode === 'rain'
+                ? `Orbit · staged rain ${Math.round(weatherState.rain * 100)}%`
+                : 'Orbit · marker & beam';
     if (beatEl.textContent !== label) beatEl.textContent = label;
   }
 }
