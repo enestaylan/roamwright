@@ -79,6 +79,86 @@ test('stageArrival calls onSettleFrame in order and always invokes onDone', asyn
   assert.equal(doneCalls, 1, 'onDone runs even when place() throws');
 });
 
+test('stageArrival notifies onPrepare around prepare steps and resets on failure', async () => {
+  const events = [];
+  await stageArrival({
+    prepare: [async () => events.push('step')],
+    place: () => events.push('place'),
+    settleFrames: 1,
+    onPrepare: active => events.push(`prepare:${active}`),
+    onSettleFrame: i => events.push(`settle:${i}`),
+    onDone: () => events.push('done'),
+    yieldFrame: async () => {},
+  });
+  assert.deepEqual(events, ['prepare:true', 'step', 'prepare:false', 'place', 'settle:0', 'done']);
+
+  const failed = [];
+  await assert.rejects(
+    stageArrival({
+      prepare: [
+        async () => {
+          throw new Error('prep failed');
+        },
+      ],
+      onPrepare: active => failed.push(`prepare:${active}`),
+      onDone: () => failed.push('done'),
+      yieldFrame: async () => {},
+    }),
+    /prep failed/,
+  );
+  assert.deepEqual(failed, ['prepare:true', 'prepare:false', 'done']);
+});
+
+test('stageArrival waits for steadyCount consecutive frames within steadyMs and resets on spikes or busy', async () => {
+  const durations = [4, 42, 38, 20, 48, 18, 17, 16];
+  let time = 0,
+    index = 0;
+  const result = await stageArrival({
+    settleFrames: 3,
+    maxSettleFrames: 10,
+    steadyMs: 30,
+    steadyCount: 2,
+    now: () => time,
+    yieldFrame: async () => {
+      time += durations[index++] ?? 16;
+    },
+  });
+  // Spikes at frames 2, 3 and 5 reset the streak; frames 6 and 7 complete two consecutive steady frames.
+  assert.equal(result.settledFrames, 7);
+
+  // Busy frame resets the streak even when duration is fast.
+  let t2 = 0,
+    f2 = 0;
+  const r2 = await stageArrival({
+    settleFrames: 1,
+    maxSettleFrames: 10,
+    steadyMs: 30,
+    steadyCount: 2,
+    isBusy: () => f2 === 2,
+    now: () => t2,
+    yieldFrame: async () => {
+      f2++;
+      t2 += 16;
+    },
+  });
+  // Frame 2 reports busy and resets the streak, so frames 3 and 4 complete the two steady ticks.
+  assert.equal(r2.settledFrames, 4);
+
+  // Persistently slow frames still cap at maxSettleFrames.
+  let t3 = 0;
+  const r3 = await stageArrival({
+    settleFrames: 2,
+    maxSettleFrames: 5,
+    steadyMs: 30,
+    steadyCount: 2,
+    now: () => t3,
+    yieldFrame: async () => {
+      t3 += 55;
+    },
+  });
+  assert.equal(r3.settledFrames, 5);
+});
+
 test('stageArrival awaits afterSettle and yields one clean frame before onDone', async () => {
   const trace = [];
   await stageArrival({

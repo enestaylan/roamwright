@@ -33,13 +33,10 @@ function pieceShows(viewer, e, centre, radius) {
   );
 }
 /**
- * Create a mesh class bound to a renderer and its main camera. All instances
- * share sorting scratch space and the WebGL multi-draw extension for that
- * context. Shadow hooks optionally integrate a cache of static point shadows.
- * Supply static triangle geometry with matching layouts and indexing to each
- * batch. Attributes use contiguous Float32Array, Int8Array or Uint8Array data.
- * Pass true as the fifth constructor argument for non-indexed four-vertex faces from quadParts,
- * drawn with a shared quad index. Such batches take whole faces and move them only to other quad batches.
+ * Create a mesh class bound to a renderer and its main camera sharing sorting scratch space and WebGL multi-draw.
+ * Shadow hooks optionally integrate a static point-shadow cache. Supply static triangle geometry with matching layouts
+ * and indexing (contiguous Float32Array, Int8Array or Uint8Array). Pass `true` as the fifth constructor argument for
+ * non-indexed four-vertex faces from `quadParts` drawn with a shared quad index.
  * @returns A mesh constructor. Create one instance per batch material.
  * @example
  * ```js
@@ -104,6 +101,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.quadFaces = quadFaces;
       if (quadFaces) quadIndex ??= quadIndexFor(renderer);
       this.room = { vertices, indices };
+      this.reserved = null;
       this.fit = fit;
       this.held = { vertices: 0, indices: 0 }; // what the buffers have room for
       this.used = { vertices: 0, indices: 0 }; // and what the pieces fill
@@ -380,6 +378,9 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     grow() {
       buffers.grow(this);
     }
+    reserve(vertices, indices = 0) {
+      return buffers.reserve(this, vertices, indices);
+    }
     needsPack(use) {
       return buffers.needsPack(this, use);
     }
@@ -481,12 +482,12 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.chooseShadow(shadowCamera, drawnWith, this, this.pieces);
     }
     chooseShadow(shadowCamera, drawnWith, mesh, pieces) {
-      if (!drawnWith.isMeshDistanceMaterial || (this.pointShadow && !(isStill(mesh) && keptAway(mesh, this.changes))))
+      if (!drawnWith.isMeshDistanceMaterial || (this.pointShadow && !(isStill(mesh) && keptAway(mesh, this.changes)))) {
         this.choose(shadowCamera, mesh, pieces);
-      else {
-        this.geometry.setDrawRange(0, -1);
-        this.rest = 0;
+        return;
       }
+      this.geometry.setDrawRange(0, -1);
+      this.rest = 0;
     }
     onAfterShadow(_renderer, _object, _camera, _shadowCamera, _geometry, depthMaterial) {
       this.drawRest(depthMaterial);

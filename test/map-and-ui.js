@@ -196,7 +196,10 @@ export async function run(webglCanvas, mapCanvas) {
     onSpriteCreated: sp => scene.add(sp),
     defaultSpaceId: 'isle',
   });
-  for (let i = 0; i < 6; i++) placeNames.update(0.1);
+  placeNames.update(0.1);
+  assert(placeNames.pending(), 'place name sprite should report pending before texture upload');
+  for (let i = 0; i < 5; i++) placeNames.update(0.1);
+  assert(!placeNames.pending(), 'place name sprite should clear pending once uploaded');
   assert(placeNames.tags.length === 1 && placeNames.tags[0].onCard, 'place name sprite should draw and upload');
   assert(pickScreenActor([actor], camera, 128, 128, 256, 256)?.id === 'traveller', 'screen actor picker');
   placeNames.tags[0].x = 0;

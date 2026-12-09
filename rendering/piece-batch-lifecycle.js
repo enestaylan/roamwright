@@ -33,6 +33,7 @@ export function createPieceLifecycle() {
     batch.geometry = new THREE.BufferGeometry();
     batch.held = { vertices: 0, indices: 0 };
     batch.used = { vertices: 0, indices: 0 };
+    batch.reserved = null;
     batch.vertexRuns = new BatchRuns();
     batch.indexRuns = new BatchRuns();
     batch.pieces = [];

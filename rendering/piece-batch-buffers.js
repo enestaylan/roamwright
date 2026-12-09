@@ -244,18 +244,47 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
     offsetIndices(stagingIndices(), batch.geometry.index.buffer, 0, start, count, 0);
   }
 
-  // Larger buffers: at least what is asked of them now and what was said at the start, and half as large again as the old ones.
+  // Larger buffers: at least what is asked of them now, what was reserved or set at the start, and grown over the old ones.
   // Both vertices and indices are copied across on the card.
   function grow(batch) {
     batch.dropAhead();
     batch.dropPack();
     const growth = growthFor(batch),
-      size = (needed, room, held) => (needed > held ? Math.max(needed, room, Math.ceil(held * growth)) : held),
-      vertices = size(batch.vertexRuns.end, batch.room.vertices, batch.held.vertices),
-      indices = size(batch.indexRuns.end, batch.room.indices, batch.held.indices),
+      resV = batch.reserved?.vertices ?? 0,
+      resI = batch.reserved?.indices ?? 0;
+    batch.reserved = null;
+    const size = (needed, room, reserved, held) => (needed > held ? Math.max(needed, room, reserved, Math.ceil(held * growth)) : held),
+      vertices = size(batch.vertexRuns.end, batch.room.vertices, resV, batch.held.vertices),
+      indices = size(batch.indexRuns.end, batch.room.indices, resI, batch.held.indices),
       length = batch.held.vertices;
     remake(batch, vertices, indices, (gl, bytes) => gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, length * bytes));
     batch.held = { vertices, indices };
+  }
+
+  // Ensures the batch can hold at least `vertices` vertices (and `indices` indices when indexed) in one allocation.
+  // Before the first piece establishes the attribute layout, records a transient reservation consumed on the first claim;
+  // afterwards grows once if current buffers are smaller. Returns true when GPU buffers were reallocated now.
+  function reserve(batch, vertices, indices = 0) {
+    const needV = Math.max(0, Math.ceil(vertices || 0)),
+      needI = batch.indexed ? Math.max(0, Math.ceil(indices || 0)) : 0;
+    if (!needV && !needI) return false;
+    if (!batch.layout) {
+      batch.reserved = {
+        vertices: Math.max(batch.reserved?.vertices ?? 0, needV),
+        indices: Math.max(batch.reserved?.indices ?? 0, needI),
+      };
+      return false;
+    }
+    if (needV <= batch.held.vertices && needI <= batch.held.indices) return false;
+    batch.dropAhead();
+    batch.dropPack();
+    const nextV = Math.max(needV, batch.room.vertices, batch.held.vertices),
+      nextI = batch.indexed ? Math.max(needI, batch.room.indices, batch.held.indices) : batch.held.indices,
+      length = batch.held.vertices;
+    remake(batch, nextV, nextI, (gl, bytes) => gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, length * bytes));
+    batch.held = { vertices: nextV, indices: nextI };
+    batch.reserved = null;
+    return true;
   }
 
   // Packs the pieces together, one after another, into buffers `room` times what they fill, once they fill less than `use`
@@ -379,6 +408,7 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
     tendPack,
     writeIndices,
     grow,
+    reserve,
     needsPack,
     pack,
     remake,

@@ -92,3 +92,28 @@ export function createPixelDrawer(renderer) {
     }
   };
 }
+
+/**
+ * Compile `scene` asynchronously against `target` (restoring the renderer's active render target, cube face and
+ * mipmap level in `finally`) when the renderer supports `compileAsync`.
+ *
+ * @param {THREE.WebGLRenderer} renderer Active WebGL renderer.
+ * @param {THREE.WebGLRenderTarget | null} target Target whose format the compiled program should match.
+ * @param {THREE.Scene} scene Scene to compile.
+ * @param {THREE.Camera} camera Camera to compile with.
+ * @returns {Promise<void>}
+ */
+export async function compileOnTarget(renderer, target, scene, camera) {
+  if (typeof renderer.compileAsync !== 'function') return;
+  const previous = renderer.getRenderTarget();
+  const face = renderer.getActiveCubeFace();
+  const mip = renderer.getActiveMipmapLevel();
+  let pending;
+  renderer.setRenderTarget(target);
+  try {
+    pending = renderer.compileAsync(scene, camera);
+  } finally {
+    renderer.setRenderTarget(previous, face, mip);
+  }
+  await pending;
+}

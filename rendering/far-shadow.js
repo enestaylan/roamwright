@@ -238,38 +238,44 @@ export function createFarShadow({
   const prevViewport = new THREE.Vector4();
 
   /**
-   * Renders only the far shadow map into its shadow target (without drawing the main scene or post passes).
-   * Renders into the caller's existing scene render target at a 1x1 viewport so no new render target or
-   * shader variant is ever compiled during the pass.
+   * Renders only `targetLight`'s shadow map into its shadow target (without drawing the main scene or post passes).
+   * Uses `emptyCamera` at a 1x1 viewport on the caller's existing scene render target so no new render target or
+   * shader variant is compiled during the pass.
    *
    * @param {THREE.WebGLRenderer} renderer Active renderer.
+   * @param {THREE.Light} targetLight Shadow-casting light to render now.
    * @param {THREE.Light[]} [otherShadowLights=[]] Other shadow-casting lights whose maps should not update in this pass.
    * @param {THREE.WebGLRenderTarget | null} [target=null] Existing scene render target whose programs are already compiled.
-   * @returns {boolean} True when the far shadow map was rendered.
+   * @param {boolean} [force=false] When true, renders even if `targetLight.shadow.needsUpdate` is false.
+   * @returns {boolean} True when `targetLight`'s shadow map was rendered.
    */
-  function renderShadow(renderer, otherShadowLights = [], target = null) {
-    if (!farSun.castShadow || !farSun.shadow.needsUpdate) return false;
+  function renderLightShadow(renderer, targetLight, otherShadowLights = [], target = null, force = false) {
+    if (!targetLight?.castShadow || !targetLight.shadow || (!force && !targetLight.shadow.needsUpdate)) return false;
     emptyCamera.layers.mask = camera.layers.mask;
     const previousTarget = renderer.getRenderTarget(),
       face = renderer.getActiveCubeFace(),
       level = renderer.getActiveMipmapLevel(),
-      previousAutoClear = renderer.autoClear;
+      previousAutoClear = renderer.autoClear,
+      targetAuto = targetLight.shadow.autoUpdate;
     renderer.getViewport(prevViewport);
     const saved = [];
     for (let i = 0; i < otherShadowLights.length; i++) {
       const light = otherShadowLights[i];
-      if (!light?.shadow) continue;
+      if (!light?.shadow || light === targetLight) continue;
       saved.push(light, light.shadow.autoUpdate, light.shadow.needsUpdate);
       light.shadow.autoUpdate = false;
       light.shadow.needsUpdate = false;
     }
     try {
+      targetLight.shadow.autoUpdate = false;
+      targetLight.shadow.needsUpdate = true;
       renderer.autoClear = false;
       renderer.setRenderTarget(target);
       renderer.setViewport(0, 0, 1, 1);
       renderer.render(scene, emptyCamera);
-      farSun.shadow.needsUpdate = false;
+      targetLight.shadow.needsUpdate = false;
     } finally {
+      targetLight.shadow.autoUpdate = targetAuto;
       for (let i = 0; i < saved.length; i += 3) {
         saved[i].shadow.autoUpdate = saved[i + 1];
         saved[i].shadow.needsUpdate = saved[i + 2];
@@ -281,10 +287,22 @@ export function createFarShadow({
     return true;
   }
 
+  /**
+   * Renders only the far shadow map into its shadow target (without drawing the main scene or post passes).
+   *
+   * @param {THREE.WebGLRenderer} renderer Active renderer.
+   * @param {THREE.Light[]} [otherShadowLights=[]] Other shadow-casting lights whose maps should not update in this pass.
+   * @param {THREE.WebGLRenderTarget | null} [target=null] Existing scene render target whose programs are already compiled.
+   * @returns {boolean} True when the far shadow map was rendered.
+   */
+  function renderShadow(renderer, otherShadowLights = [], target = null) {
+    return renderLightShadow(renderer, farSun, otherShadowLights, target, false);
+  }
+
   function dispose() {
     farSun.removeFromParent();
     farSun.target.removeFromParent();
     farSun.shadow.dispose();
   }
-  return { light: farSun, renderShadow, setSize: setFarShadow, update: updateFarShadow, dispose };
+  return { light: farSun, renderLightShadow, renderShadow, setSize: setFarShadow, update: updateFarShadow, dispose };
 }

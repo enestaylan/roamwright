@@ -127,4 +127,27 @@ test('a bake is kept, and taken as kept on a later visit', async () => {
   const third = new Float32Array(ROWS * 3);
   assert.equal(await bake.kept('a land', () => [third], work(third)), false);
   assert.equal(bakes, 2);
+  assert.equal(bake.bakedUncached(), true);
+});
+
+test('kept yields a frame after an uncached bake before persisting to cache', async () => {
+  const order = [];
+  const cache = {
+    hasKept: () => false,
+    takeKept: async () => false,
+    keep: () => order.push('keep'),
+  };
+  const bake = createLandBake({
+    pool: fakePool(),
+    yieldFrame: async () => void order.push('yield'),
+    cache,
+  });
+  assert.equal(bake.bakedUncached(), false);
+  await bake.kept(
+    'fresh',
+    () => [new Float32Array(ROWS * 3)],
+    async () => void order.push('bake'),
+  );
+  assert.deepEqual(order, ['bake', 'yield', 'keep']);
+  assert.equal(bake.bakedUncached(), true);
 });

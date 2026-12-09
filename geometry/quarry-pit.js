@@ -57,7 +57,7 @@ function portalOnRay(pit, dx, dz) {
   }
   return null;
 }
-function benchLine(pit, b, n) {
+async function benchLine(pit, b, n, breathe) {
   const line = [],
     fine = b === 0 ? 4 : 1,
     floor = pit.floor + b * pit.bench;
@@ -90,6 +90,7 @@ function benchLine(pit, b, n) {
     }
     const height = portal ? floor + pit.bench + 0.2 : pit.ground(x + c * (back + 5), z + s * (back + 5));
     line.push(height < floor + FACE_FOOT || onRamp(pit, x, z) ? null : { x, z, c, s, height, foot, back, opening: !!portal, soffit });
+    if (breathe && (line.length & 63) === 0) await breathe();
   }
   return line;
 }
@@ -135,11 +136,11 @@ export async function buildQuarryBenches(options, face, rocks, rng, breathe, far
   const n = far ? Math.max(2, Math.floor(pit.points / FAR_EVERY)) : pit.points;
   for (let b = 0; b < pit.benches; b++) {
     let run = [];
-    const flush = () => {
-      if (run.length >= (far ? 2 : SHORTEST_RUN)) benchFace(pit, face, run, b, far); // a scrap of a face, between breaks, is a twisted ribbon
+    const flush = async () => {
+      if (run.length >= (far ? 2 : SHORTEST_RUN)) await benchFace(pit, face, run, b, far, breathe); // a scrap of a face, between breaks, is a twisted ribbon
       run = [];
     };
-    const line = benchLine(pit, b, n);
+    const line = await benchLine(pit, b, n, breathe);
     if (!line.some(Boolean)) break;
     await breathe();
     for (const p of line) {
@@ -147,12 +148,12 @@ export async function buildQuarryBenches(options, face, rocks, rng, breathe, far
       if (p && last && Math.hypot(p.x - last.x, p.z - last.z) > RUN_GAP * (far ? FAR_EVERY : 1)) {
         // The trench can make the sampled foot jump one ground cell on its approach to a jamb. The intact wall spans it.
         const byPortal = !b && pit.cuts.some(cut => Math.hypot(p.x - cut.x, p.z - cut.z) < CUT_BACK);
-        if (!byPortal) flush();
+        if (!byPortal) await flush();
       }
       if (p) run.push(p);
-      else flush();
+      else await flush();
     }
-    flush();
+    await flush();
     await breathe();
     if (far || !rocks) continue;
     for (let i = 0; i < pit.rockCount; i++) {
@@ -169,6 +170,7 @@ export async function buildQuarryBenches(options, face, rocks, rng, breathe, far
           TRS(x, pit.ground(x, z) - size * 0.2, z, size * 1.3, size * 0.8, size, rng() * 6, rng() * 0.5),
         );
       }
+      if ((i & 31) === 31) await breathe();
     }
   }
 }
@@ -187,7 +189,7 @@ function capOver(pit, p, top) {
 // One unbroken stretch of a bench's face, its points along the wall's foot: each turned to face the pit, from under the ground in
 // front of it up to the next bench's level, or the ground behind it where that is lower (the last bench), and running back over
 // the bench's top to the next face.
-function benchFace(pit, face, run, b, far) {
+function benchFace(pit, face, run, b, far, breathe = null) {
   const n = run.length,
     pts = [],
     level = pit.floor + (b + 1) * pit.bench + 0.2,
@@ -223,7 +225,7 @@ function benchFace(pit, face, run, b, far) {
       dust: pit.dust(p.x + p.c * cap, p.z + p.s * cap),
     });
   }
-  buildQuarryFace(face, pts, {
+  return buildQuarryFace(face, pts, {
     floor: pit.floor,
     bed: pit.bed,
     tones: pit.tones,
@@ -235,5 +237,6 @@ function benchFace(pit, face, run, b, far) {
     noise: pit.noise,
     hash: pit.hash,
     color: pit.color,
+    breathe,
   });
 }

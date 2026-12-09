@@ -6,6 +6,7 @@
 const fs = require('fs'),
   path = require('path');
 const { findBusyStretches, startCpuProfile, stopCpuProfile } = require('./cpu-profile.cjs');
+const { phoneContextOptions } = require('./stills.cjs');
 
 const DEFAULT_THRESHOLD_MS = 40;
 const DEFAULT_WATCH_S = 4;
@@ -24,9 +25,11 @@ const DEFAULT_SCREEN = { width: 3840, height: 2160, deviceScaleFactor: 1 };
  * @returns {object}
  */
 function parseArrivalArgs(argv = []) {
+  let qualitySet = false;
   const options = {
     rounds: 1,
     quality: 'high',
+    phone: false,
     watchSeconds: DEFAULT_WATCH_S,
     settleMs: DEFAULT_SETTLE_MS,
     thresholdMs: DEFAULT_THRESHOLD_MS,
@@ -45,9 +48,14 @@ function parseArrivalArgs(argv = []) {
     else if (arg === '--stills-only') options.stills = options.stillsOnly = true;
     else if (arg === '--profile') options.profile = true;
     else if (arg === '--no-profile') options.profile = false;
-    else if (arg.startsWith('--rounds=')) options.rounds = Math.max(1, +arg.slice(9) || 1);
-    else if (arg.startsWith('--quality=')) options.quality = arg.slice(10) || 'high';
-    else if (arg.startsWith('--watch=')) options.watchSeconds = Math.max(0.5, +arg.slice(8) || DEFAULT_WATCH_S);
+    else if (arg === '--phone') {
+      options.phone = true;
+      if (!qualitySet) options.quality = 'medium';
+    } else if (arg.startsWith('--rounds=')) options.rounds = Math.max(1, +arg.slice(9) || 1);
+    else if (arg.startsWith('--quality=')) {
+      options.quality = arg.slice(10) || 'high';
+      qualitySet = true;
+    } else if (arg.startsWith('--watch=')) options.watchSeconds = Math.max(0.5, +arg.slice(8) || DEFAULT_WATCH_S);
     else if (arg.startsWith('--settle=')) options.settleMs = Math.max(500, +arg.slice(9) || DEFAULT_SETTLE_MS);
     else if (arg.startsWith('--threshold=')) options.thresholdMs = Math.max(1, +arg.slice(12) || DEFAULT_THRESHOLD_MS);
     else if (arg.startsWith('--stretches=')) options.stretches = Math.max(1, +arg.slice(12) || DEFAULT_STRETCHES);
@@ -442,7 +450,7 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
           for (const base of order) {
             const build = base === driver.BASE ? 'this' : 'other';
             const { deviceScaleFactor, ...viewport } = opts.screen;
-            const context = await browser.newContext({ viewport, deviceScaleFactor });
+            const context = await browser.newContext(opts.phone ? phoneContextOptions() : { viewport, deviceScaleFactor });
             await driver.applyStorage(context, { quality: opts.quality, muted: '1' });
             await context.addInitScript(installArrivalWatcher, {
               debugName: driver.contract,
@@ -539,7 +547,7 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
         for (const base of bases) {
           const build = base === driver.BASE ? 'this' : 'other';
           const { deviceScaleFactor, ...viewport } = opts.screen;
-          const context = await browser.newContext({ viewport, deviceScaleFactor });
+          const context = await browser.newContext(opts.phone ? phoneContextOptions() : { viewport, deviceScaleFactor });
           await driver.applyStorage(context, { quality: opts.quality, muted: '1' });
           await context.addInitScript(installArrivalWatcher, {
             debugName: driver.contract,

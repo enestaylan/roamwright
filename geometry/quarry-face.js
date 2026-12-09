@@ -54,7 +54,8 @@ export const QUARRY_FACE_DEFAULTS = Object.freeze({
  * @param {(x: number, z: number, octaves: number, seed: number) => number} [options.noise] - A 2D fBm sampler.
  * @param {(x: number, y: number, salt: number) => number} [options.hash] - A 2D coordinate hash.
  * @param {(hex: number) => number[]} [options.color] - sRGB hex to linear RGB.
- * @returns {void}
+ * @param {(() => Promise<void>) | null} [options.breathe=null] - Optional breather; when given, returns a Promise yielding every 48 columns.
+ * @returns {void | Promise<void>}
  */
 export function buildQuarryFace(
   face,
@@ -75,6 +76,7 @@ export function buildQuarryFace(
     noise = defaultQuarryNoise(),
     hash = defaultHash(),
     color = defaultColor,
+    breathe = null,
   } = {},
 ) {
   const n = points.length;
@@ -101,7 +103,7 @@ export function buildQuarryFace(
     K = new Float32Array(n * nr * 3),
     out = (blk, k) => (hash(blk, k, seed) - 0.5) * 1.4,
     capCol = color(capTone);
-  for (let i = 0; i < n; i++) {
+  const fillColumn = i => {
     const p = points[i];
     for (let j = 0; j < nr; j++) {
       const at = (i * nr + j) * 3;
@@ -146,79 +148,93 @@ export function buildQuarryFace(
       K[at + 1] = tone[1] * shade;
       K[at + 2] = tone[2] * shade;
     }
-  }
-  // normals from the neighbours on the sheet, turned to face out of the rock
-  const N = new Float32Array(n * nr * 3),
-    v = (i, j, c) => P[(clamp(i, 0, n - 1) * nr + clamp(j, 0, nr - 1)) * 3 + c];
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < nr; j++) {
-      const ax = v(i, j + 1, 0) - v(i, j - 1, 0),
-        ay = v(i, j + 1, 1) - v(i, j - 1, 1),
-        az = v(i, j + 1, 2) - v(i, j - 1, 2),
-        bx = v(i + 1, j, 0) - v(i - 1, j, 0),
-        by = v(i + 1, j, 1) - v(i - 1, j, 1),
-        bz = v(i + 1, j, 2) - v(i - 1, j, 2);
-      let nx = ay * bz - az * by,
-        ny = az * bx - ax * bz,
-        nz = ax * by - ay * bx;
-      const l = Math.hypot(nx, ny, nz) || 1,
-        sign = j < levels.length ? Math.sign(nx * points[i].nx + nz * points[i].nz) || 1 : Math.sign(ny) || 1;
-      nx = (nx / l) * sign;
-      ny = (ny / l) * sign;
-      nz = (nz / l) * sign;
-      const at = (i * nr + j) * 3;
-      N[at] = nx;
-      N[at + 1] = ny;
-      N[at + 2] = nz;
+  };
+  const finishMesh = () => {
+    // normals from the neighbours on the sheet, turned to face out of the rock
+    const N = new Float32Array(n * nr * 3),
+      v = (i, j, c) => P[(clamp(i, 0, n - 1) * nr + clamp(j, 0, nr - 1)) * 3 + c];
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < nr; j++) {
+        const ax = v(i, j + 1, 0) - v(i, j - 1, 0),
+          ay = v(i, j + 1, 1) - v(i, j - 1, 1),
+          az = v(i, j + 1, 2) - v(i, j - 1, 2),
+          bx = v(i + 1, j, 0) - v(i - 1, j, 0),
+          by = v(i + 1, j, 1) - v(i - 1, j, 1),
+          bz = v(i + 1, j, 2) - v(i - 1, j, 2);
+        let nx = ay * bz - az * by,
+          ny = az * bx - ax * bz,
+          nz = ax * by - ay * bx;
+        const l = Math.hypot(nx, ny, nz) || 1,
+          sign = j < levels.length ? Math.sign(nx * points[i].nx + nz * points[i].nz) || 1 : Math.sign(ny) || 1;
+        nx = (nx / l) * sign;
+        ny = (ny / l) * sign;
+        nz = (nz / l) * sign;
+        const at = (i * nr + j) * 3;
+        N[at] = nx;
+        N[at + 1] = ny;
+        N[at + 2] = nz;
+      }
+    // every point of the sheet once, and two triangles a cell over them, wound to face the way their normals do
+    const { ox, oy, oz } = face,
+      first = face.count / 3,
+      corners = [];
+    for (let q = 0; q < n * nr * 3; q += 3)
+      face.raw(P[q] + ox, P[q + 1] + oy, P[q + 2] + oz, N[q], N[q + 1], N[q + 2], K[q], K[q + 1], K[q + 2]);
+    for (let i = 0; i + 1 < n; i++)
+      for (let j = 0; j + 1 < nr; j++) {
+        const a = i * nr + j,
+          b = (i + 1) * nr + j,
+          c = b + 1,
+          d = a + 1,
+          ex = P[b * 3] - P[a * 3],
+          ey = P[b * 3 + 1] - P[a * 3 + 1],
+          ez = P[b * 3 + 2] - P[a * 3 + 2],
+          fx = P[d * 3] - P[a * 3],
+          fy = P[d * 3 + 1] - P[a * 3 + 1],
+          fz = P[d * 3 + 2] - P[a * 3 + 2],
+          facing = (ey * fz - ez * fy) * N[a * 3] + (ez * fx - ex * fz) * N[a * 3 + 1] + (ex * fy - ey * fx) * N[a * 3 + 2];
+        if (facing > 0) corners.push(a, b, c, a, c, d);
+        else corners.push(a, c, b, a, d, c);
+      }
+    // Under a cut's brow the last few metres of its ceiling join the irregular face to the roof of the drift behind it.
+    for (let i = 1; i < n; i++) {
+      const left = points[i - 1].soffit,
+        right = points[i].soffit;
+      if (!left || !right) continue;
+      const a = (i - 1) * nr * 3,
+        b = i * nr * 3,
+        v = face.count / 3 - first,
+        dx = P[b] - P[a],
+        dy = P[b + 1] - P[a + 1],
+        dz = P[b + 2] - P[a + 2],
+        bx = left[0] - P[a],
+        by = left[1] - P[a + 1],
+        bz = left[2] - P[a + 2],
+        nx = dz * by - dy * bz,
+        ny = dx * bz - dz * bx,
+        nz = dy * bx - dx * by,
+        length = Math.hypot(nx, ny, nz) || 1;
+      for (const [x, y, z, k] of [
+        [P[a], P[a + 1], P[a + 2], 0.8],
+        [P[b], P[b + 1], P[b + 2], 0.8],
+        [...right, 0.4],
+        [...left, 0.4],
+      ])
+        face.raw(x + ox, y + oy, z + oz, nx / length, ny / length, nz / length, k * K[a], k * K[a + 1], k * K[a + 2]);
+      corners.push(v, v + 2, v + 1, v, v + 3, v + 2);
     }
-  // every point of the sheet once, and two triangles a cell over them, wound to face the way their normals do
-  const { ox, oy, oz } = face,
-    first = face.count / 3,
-    corners = [];
-  for (let q = 0; q < n * nr * 3; q += 3)
-    face.raw(P[q] + ox, P[q + 1] + oy, P[q + 2] + oz, N[q], N[q + 1], N[q + 2], K[q], K[q + 1], K[q + 2]);
-  for (let i = 0; i + 1 < n; i++)
-    for (let j = 0; j + 1 < nr; j++) {
-      const a = i * nr + j,
-        b = (i + 1) * nr + j,
-        c = b + 1,
-        d = a + 1,
-        ex = P[b * 3] - P[a * 3],
-        ey = P[b * 3 + 1] - P[a * 3 + 1],
-        ez = P[b * 3 + 2] - P[a * 3 + 2],
-        fx = P[d * 3] - P[a * 3],
-        fy = P[d * 3 + 1] - P[a * 3 + 1],
-        fz = P[d * 3 + 2] - P[a * 3 + 2],
-        facing = (ey * fz - ez * fy) * N[a * 3] + (ez * fx - ex * fz) * N[a * 3 + 1] + (ex * fy - ey * fx) * N[a * 3 + 2];
-      if (facing > 0) corners.push(a, b, c, a, c, d);
-      else corners.push(a, c, b, a, d, c);
-    }
-  // Under a cut's brow the last few metres of its ceiling join the irregular face to the roof of the drift behind it.
-  for (let i = 1; i < n; i++) {
-    const left = points[i - 1].soffit,
-      right = points[i].soffit;
-    if (!left || !right) continue;
-    const a = (i - 1) * nr * 3,
-      b = i * nr * 3,
-      v = face.count / 3 - first,
-      dx = P[b] - P[a],
-      dy = P[b + 1] - P[a + 1],
-      dz = P[b + 2] - P[a + 2],
-      bx = left[0] - P[a],
-      by = left[1] - P[a + 1],
-      bz = left[2] - P[a + 2],
-      nx = dz * by - dy * bz,
-      ny = dx * bz - dz * bx,
-      nz = dy * bx - dx * by,
-      length = Math.hypot(nx, ny, nz) || 1;
-    for (const [x, y, z, k] of [
-      [P[a], P[a + 1], P[a + 2], 0.8],
-      [P[b], P[b + 1], P[b + 2], 0.8],
-      [...right, 0.4],
-      [...left, 0.4],
-    ])
-      face.raw(x + ox, y + oy, z + oz, nx / length, ny / length, nz / length, k * K[a], k * K[a + 1], k * K[a + 2]);
-    corners.push(v, v + 2, v + 1, v, v + 3, v + 2);
+    face.triangles(first, corners);
+  };
+  if (breathe) {
+    return (async () => {
+      for (let i = 0; i < n; i++) {
+        fillColumn(i);
+        if ((i & 31) === 31) await breathe();
+      }
+      await breathe();
+      finishMesh();
+    })();
   }
-  face.triangles(first, corners);
+  for (let i = 0; i < n; i++) fillColumn(i);
+  finishMesh();
 }

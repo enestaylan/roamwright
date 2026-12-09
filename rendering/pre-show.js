@@ -11,144 +11,27 @@
 
 import * as THREE from 'three';
 import { RENDER_LAYERS } from './context.js';
-import { createPixelDrawer, vertexLayoutKey } from './pixel-draw.js';
+import { compileOnTarget, createPixelDrawer, vertexLayoutKey } from './pixel-draw.js';
 import { createGpuFence, hasUploadRoom } from './gpu-fence.js';
 import { createShadowReveal } from './shadow-reveal.js';
 import { createMatchingRenderTarget, describeRenderTargetFormat } from './target-format.js';
+import {
+  collectSubtreeTextures,
+  geometryByteSize,
+  isDescendantOf,
+  materialKey,
+  normalizeArray,
+  textureByteSize,
+  textureHasData,
+} from './pre-show-collect.js';
 import { nextFrame } from '../runtime/frame-yield.js';
+
+export { collectSubtreeTextures, geometryByteSize, textureByteSize };
 
 const DEFAULT_BYTES_PER_FRAME = 4e6;
 const DEFAULT_MESHES_PER_FRAME = 2;
 const DEFAULT_TEXTURES_PER_FRAME = 1;
 const DEFAULT_SHADOW_BATCH_SIZE = 2;
-
-const MATERIAL_TEXTURE_SLOTS = [
-  'map',
-  'normalMap',
-  'roughnessMap',
-  'metalnessMap',
-  'emissiveMap',
-  'aoMap',
-  'alphaMap',
-  'bumpMap',
-  'displacementMap',
-  'lightMap',
-  'envMap',
-  'clearcoatMap',
-  'clearcoatRoughnessMap',
-  'clearcoatNormalMap',
-  'sheenColorMap',
-  'sheenRoughnessMap',
-  'specularIntensityMap',
-  'specularColorMap',
-  'transmissionMap',
-  'thicknessMap',
-];
-
-function normalizeArray(value) {
-  if (!value) return [];
-  return Array.isArray(value) ? value : [value];
-}
-
-/**
- * Compute the CPU byte size currently held by a `BufferGeometry`'s attributes and index.
- *
- * @param {THREE.BufferGeometry | null | undefined} geometry Geometry to inspect.
- * @returns {number} Total byte length of live typed arrays attached to `geometry`.
- */
-export function geometryByteSize(geometry) {
-  if (!geometry?.attributes) return 0;
-  let total = 0;
-  const attributes = geometry.attributes;
-  for (const name in attributes) {
-    const attribute = attributes[name];
-    const array = attribute?.array ?? attribute?.data?.array;
-    if (array?.byteLength) total += array.byteLength;
-  }
-  const indexArray = geometry.index?.array;
-  if (indexArray?.byteLength) total += indexArray.byteLength;
-  return total;
-}
-
-/**
- * Estimate the GPU upload byte size of a Three.js texture, including mipmaps when enabled.
- *
- * @param {THREE.Texture | null | undefined} texture Texture to measure.
- * @returns {number} Estimated upload size in bytes, or `0` when dimensions are unknown.
- */
-export function textureByteSize(texture) {
-  const image = texture?.image;
-  if (!image) return 0;
-  let base = 0;
-  if (image.data?.byteLength) {
-    base = image.data.byteLength;
-  } else if (image.width > 0 && image.height > 0) {
-    base = image.width * image.height * (image.depth || 1) * 4;
-  }
-  return texture.generateMipmaps ? Math.round(base * 1.33) : base;
-}
-
-function textureHasData(texture) {
-  if (!texture || !texture.isTexture) return false;
-  if (texture.isDataTexture || texture.isData3DTexture || texture.isDataArrayTexture) {
-    return Boolean(texture.image?.data);
-  }
-  const image = texture.image;
-  if (!image) return false;
-  if (image.data?.byteLength) return true;
-  return image.width > 0 && image.height > 0;
-}
-
-/**
- * Collect unique `THREE.Texture` instances referenced by a subtree's materials (standard slots and
- * shader uniforms) plus any explicit extra textures (such as `onBeforeCompile` custom samplers).
- *
- * @param {THREE.Object3D | THREE.Object3D[]} roots Subtree root or roots to scan.
- * @param {THREE.Texture[]} [extraTextures=[]] Additional textures not exposed as standard material fields.
- * @returns {THREE.Texture[]} Deduplicated textures in discovery order.
- */
-export function collectSubtreeTextures(roots, extraTextures = []) {
-  const seen = new Set();
-  const list = [];
-  const add = tex => {
-    if (!tex || !tex.isTexture || seen.has(tex)) return;
-    seen.add(tex);
-    list.push(tex);
-  };
-  for (let i = 0; i < extraTextures.length; i++) add(extraTextures[i]);
-  const rootList = normalizeArray(roots);
-  for (let i = 0; i < rootList.length; i++) {
-    rootList[i]?.traverse(object => {
-      const materials = normalizeArray(object.material);
-      for (let m = 0; m < materials.length; m++) {
-        const material = materials[m];
-        if (!material) continue;
-        for (let s = 0; s < MATERIAL_TEXTURE_SLOTS.length; s++) {
-          add(material[MATERIAL_TEXTURE_SLOTS[s]]);
-        }
-        if (material.uniforms) {
-          for (const key in material.uniforms) {
-            const value = material.uniforms[key]?.value;
-            if (value?.isTexture) add(value);
-          }
-        }
-      }
-    });
-  }
-  return list;
-}
-
-function materialKey(material) {
-  if (Array.isArray(material)) return material.map(m => m?.uuid ?? '').join(',');
-  return material?.uuid ?? '';
-}
-
-function isDescendantOf(object, ancestor) {
-  for (let cur = object; cur; cur = cur.parent) {
-    if (cur === ancestor) return true;
-  }
-  return false;
-}
 
 /**
  * Create a paced GPU pre-show coordinator bound to one renderer and scene.
@@ -197,6 +80,7 @@ export function createPreShow({
   const uploadedGeometries = new WeakSet();
   const uploadedTextures = new WeakSet();
   const warmedPipelines = new Set();
+  const compiledStandalone = new WeakSet();
 
   // Scratch resources reused across uploads to keep steady-state allocations at zero.
   const hiddenAncestors = [];
@@ -232,7 +116,12 @@ export function createPreShow({
     if (scratchScene) return;
     scratchScene = new THREE.Scene();
     scratchCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    scratchMaterial = new THREE.MeshBasicMaterial();
+    // RawShaderMaterial shares one fixed program key across every geometry attribute layout (colors, UVs, normals,
+    // tangents) and render target, so pure VBO uploads never trigger per-layout shader compiles or getProgramInfoLog().
+    scratchMaterial = new THREE.RawShaderMaterial({
+      vertexShader: 'void main(){gl_Position=vec4(0.0);}',
+      fragmentShader: 'precision lowp float;void main(){gl_FragColor=vec4(0.0);}',
+    });
     scratchMesh = new THREE.Mesh(new THREE.BufferGeometry(), scratchMaterial);
     scratchMesh.frustumCulled = false;
     scratchScene.add(scratchMesh);
@@ -295,16 +184,26 @@ export function createPreShow({
     }
   }
 
-  function uploadStandaloneGeometry(geometry, material) {
+  async function uploadStandaloneGeometry(geometry, material, signal) {
     ensureStandaloneRig();
     const prevStart = geometry.drawRange.start;
     const prevCount = geometry.drawRange.count;
     const uploadTarget = ensureScratchTarget();
     const prevGeometry = scratchMesh.geometry;
     const prevMaterial = scratchMesh.material;
+    const activeMaterial = material || scratchMaterial;
     try {
       scratchMesh.geometry = geometry;
-      scratchMesh.material = material || scratchMaterial;
+      scratchMesh.material = activeMaterial;
+      // Compile the throwaway scratch material asynchronously off the main thread once so its first VBO upload
+      // never blocks in synchronous gl.getProgramInfoLog() behind other parallel shader compiles.
+      if (!compiledStandalone.has(activeMaterial)) {
+        compiledStandalone.add(activeMaterial);
+        await compileOnTarget(renderer, uploadTarget, scratchScene, scratchCamera);
+        signal?.throwIfAborted();
+        scratchMesh.geometry = geometry;
+        scratchMesh.material = activeMaterial;
+      }
       geometry.setDrawRange(0, 0);
       drawIntoPixel(uploadTarget, () => renderer.render(scratchScene, scratchCamera));
     } finally {
@@ -349,6 +248,8 @@ export function createPreShow({
    * @param {object} [options]
    * @param {THREE.Texture[]} [options.textures=[]] Extra textures (e.g. `onBeforeCompile` uniforms) to initialize via `renderer.initTexture`.
    * @param {THREE.BufferGeometry[]} [options.geometries=[]] Standalone geometries not currently mounted on a mesh in `roots`.
+   * @param {Array<{ step: (maxBytes: number) => number, done: () => boolean, onDone?: () => void }>} [options.uploads=[]]
+   *   Custom incremental GPU buffer upload tasks (such as streamed batch pieces) paced through the shared byte budget and GPU fence.
    * @param {THREE.Material} [options.material] Optional material for standalone `geometries`.
    * @param {number} [options.bytesPerFrame] Per-frame upload byte budget override.
    * @param {number} [options.meshesPerFrame] Per-frame mesh upload count override.
@@ -362,6 +263,7 @@ export function createPreShow({
     {
       textures: extraTextures = [],
       geometries: extraGeometries = [],
+      uploads = [],
       material: fallbackMaterial = null,
       bytesPerFrame,
       meshesPerFrame = maxMeshesPerFrame,
@@ -427,7 +329,10 @@ export function createPreShow({
           item.geometry.computeBoundingSphere();
         }
         let drawCount = 0;
-        if (warmPipelines && item.attached && item.mesh) {
+        // Only warm a mesh's live pipeline into the offscreen 1x1 scratch target when the live scene also renders
+        // into a WebGLRenderTarget. When target() is null (direct-to-screen rendering), drawing into an offscreen RT
+        // misses the default-framebuffer shader variant (tone mapping / color space) and compiles a wasted program.
+        if (warmPipelines && item.attached && item.mesh && target?.()) {
           ensureScratchTarget();
           const key = `${scratchFormatKey}|${materialKey(item.material)}|${vertexLayoutKey(item.geometry, item.mesh)}`;
           if (!warmedPipelines.has(key)) {
@@ -441,7 +346,9 @@ export function createPreShow({
         } else {
           // Pure VBO uploads run in the single-object scratch scene to avoid traversing the live scene graph;
           // Three's geometries.update still uploads every attribute on the geometry and runs onUpload callbacks.
-          uploadStandaloneGeometry(item.geometry, item.attached ? null : item.material);
+          // Always use the shared RawShaderMaterial for meshes (even unattached scene-only subtrees) so we never
+          // compile a zero-light offscreen variant of a real PBR/custom material inside the scratch scene.
+          await uploadStandaloneGeometry(item.geometry, item.mesh ? null : item.material, signal);
         }
         uploadedGeometries.add(item.geometry);
         uploadedGeoCount++;
@@ -454,6 +361,41 @@ export function createPreShow({
         if (morePending && (drawCount > 0 || meshesThisFrame >= meshesPerFrame || frameAtLimit())) {
           await yieldFrame();
         }
+      }
+
+      // Phase 3: pace custom incremental GPU buffer uploads (e.g. staged PieceBatch pieces) through the
+      // shared frame byte budget and WebGL2 GPU fence so all buffers are resident before the veil lifts.
+      let ranUpload = false;
+      for (let i = 0; i < uploads.length; i++) {
+        const task = uploads[i];
+        if (!task || typeof task.step !== 'function' || typeof task.done !== 'function') continue;
+        while (!task.done()) {
+          signal?.throwIfAborted();
+          const didWork = texturesThisFrame > 0 || meshesThisFrame > 0 || bytesThisFrame > 0;
+          if (!didWork) await waitForSharedRoom();
+          const roomNow = () =>
+            handOver?.shareLeft ? Math.min(byteBudget - bytesThisFrame, handOver.shareLeft()) : byteBudget - bytesThisFrame;
+          if (didWork && (roomNow() <= 0 || frameAtLimit())) await yieldFrame();
+          const wrote = task.step(Math.max(1, roomNow()));
+          if (wrote > 0) {
+            ranUpload = true;
+            uploadedBytes += wrote;
+            bytesThisFrame += wrote;
+            handOver?.countHanded?.(wrote);
+            if (wrote >= fenceThreshold) fence.mark();
+          }
+          if (!task.done()) {
+            if (wrote <= 0) break;
+            await yieldFrame();
+          } else if (bytesThisFrame >= byteBudget || frameAtLimit()) {
+            await yieldFrame();
+          }
+        }
+        task.onDone?.();
+      }
+      if (ranUpload && bytesThisFrame > 0) {
+        fence.mark();
+        await yieldFrame();
       }
 
       return { textures: uploadedTexCount, geometries: uploadedGeoCount, bytes: uploadedBytes };

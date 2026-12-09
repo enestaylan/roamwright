@@ -1,22 +1,14 @@
-// A settlement's houses near the viewer, built in detail a block at a time from the house kit's specs, and let go again: the
-// streaming of a town's detailed blocks over its far version (`createTowns`).
-//
-// A block is built in all its kinds of the kit within the near reach of the viewer; where a far reach is given, further out, as far
-// as it reaches, without its small parts (trim and cloth: window frames, shutters, door leaves, finials, awnings, lines), about two
-// fifths of its triangles: a cheaper version of itself in the middle distance, where they are a pixel or less. A lean quarter
-// builds that shell lean as well (the kit's `kitNew(lean)`), with fewer faces on what is rounded or fine, and builds a block's shell
-// again in full when it comes within the near reach, and lean again once it is beyond keeping the full one.
-//
-// The pool's workers build the houses whose specs are plain (`isPlain`); the page builds any that call a function of their own, a
-// little each frame, and joins the two, house by house in the block's order, into the arrays it would have built alone. Where
-// there are no workers the page builds every house. All blocks' walls are one batch, all their roofs another, and so on: each
-// block is a piece of the batch, culled by its own bounds, and the blocks in view are one draw call a material.
+// A settlement's houses near the viewer, built in detail a block at a time from the house kit's specs over its far version
+// (`createTowns`). Within near reach all kit kinds build; in the far reach only the shell builds (omitting small trim/cloth),
+// lean when `lean` is set. Plain houses run on workers (`isPlain`), custom houses build on the page, and all blocks of a kind
+// share one `PieceBatch` draw call.
 import * as THREE from 'three';
 import { isPlain } from '../geometry/house-kit-pool.js';
 import { createGroundLookahead } from '../motion/ground-lookahead.js';
 import { fadingOf } from './material-lod.js';
 import { createBlockDissolve, DISSOLVE_MS } from './settlement-dissolve.js';
 import { createBlockWarmer } from './settlement-quarter-warm.js';
+import { createQuarterStager } from './settlement-quarter-stage.js';
 import {
   beginBlockUploads,
   deferForBatchRoom,
@@ -72,13 +64,11 @@ const unpaced = {
  * @param {number} [o.dissolveMs] - Milliseconds a batch of blocks dissolves in or out over.
  * @param {number} [o.maxLandingsPerFrame=1] - Maximum worker-built blocks allowed to send or install per live frame across all quarters.
  * @param {number} [o.maxTendsPerFrame=1] - Maximum kit batches per quarter tended ahead of growth per live frame.
+ * @param {{ prepare: Function } | null} [o.preShow] - Optional `createPreShow` coordinator used by `prepareQuarters` to pace staged uploads.
+ * @param {() => Promise<void>} [o.painted] - Frame yield callback used by `prepareQuarters`.
  * @param {() => number} [o.now] - The clock, in milliseconds.
- * @returns {{ Quarter: Function, updateQuarters: () => void, quarters: object[] }} `Quarter(town, parent, { cell, near, lean, materialOf, quadFaces })`:
- * a town's (`createTowns`) houses in cells `cell` metres to a side (40), under `parent`, with a near reach of its own (`near`
- * metres), a lean shell, and an optional `materialOf(kind)` override returning the material for a kit kind. A quarter
- * may set `quadFaces` to share a repeating index for four-vertex faces. `quarter.add(spec, ids)`
- * gives it a house's spec and the ids of the town's parts it stands in for.
- * `updateQuarters()`, once a frame: every quarter fitted to the viewer and its blocks built, sent, dissolved and let go.
+ * @returns {{ Quarter: Function, updateQuarters: () => void, prepareQuarters: Function, quarters: object[] }}
+ *   `Quarter(town, parent, { cell, near, lean, materialOf, quadFaces })`, `updateQuarters()`, and `prepareQuarters(pos, opts)`.
  */
 export function createQuarterStream({
   houseKit,
@@ -102,6 +92,8 @@ export function createQuarterStream({
   dissolveMs = DISSOLVE_MS,
   maxLandingsPerFrame = 1,
   maxTendsPerFrame = 1,
+  preShow = null,
+  painted,
   now = () => performance.now(),
 }) {
   const { KIT_KEYS, genHouse, kitNew, kitCounts, addLitWindows, litWindowCount, takeLitWindows } = houseKit;
@@ -486,5 +478,22 @@ export function createQuarterStream({
     if (quarters.length) firstQuarter = (firstQuarter + 1) % quarters.length;
     fades.stepArrive(at);
   }
-  return { Quarter, updateQuarters, quarters };
+  const prepareQuarters = createQuarterStager({
+    quarters,
+    kitKeys: KIT_KEYS,
+    reach,
+    ground,
+    fades,
+    handOver,
+    buildHouse,
+    preShow,
+    painted,
+    now,
+    onAbortJob: b => {
+      pendingBytes = Math.max(0, pendingBytes - (b.estBytes || 0));
+      b.estBytes = 0;
+      if (!(b.want & SMALL)) shellJobs = Math.max(0, shellJobs - 1);
+    },
+  });
+  return { Quarter, updateQuarters, prepareQuarters, quarters };
 }

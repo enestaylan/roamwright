@@ -222,6 +222,57 @@ test('prepare respects AbortSignal between frames without leaking state', async 
   preShow.dispose();
 });
 
+test('prepare compiles standalone scratch material asynchronously once before first draw', async () => {
+  const renderer = mockRenderer();
+  const events = [];
+  renderer.compileAsync = async () => {
+    events.push('compileAsync');
+  };
+  const origRender = renderer.render.bind(renderer);
+  renderer.render = (s, c) => {
+    events.push('render');
+    return origRender(s, c);
+  };
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  const preShow = createPreShow({ renderer, scene, camera, painted: async () => {}, maxMeshesPerFrame: 4 });
+  await preShow.prepare([], { geometries: [makeBoxGeometry(18), makeBoxGeometry(18)] });
+  assert.deepEqual(events, ['compileAsync', 'render', 'render']);
+  preShow.dispose();
+});
+
+test('prepare skips offscreen pipeline draw when live target is null (direct-to-screen)', async () => {
+  const renderer = mockRenderer();
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  scene.add(new THREE.DirectionalLight());
+  const mesh = new THREE.Mesh(makeBoxGeometry(36), new THREE.MeshStandardMaterial());
+  scene.add(mesh);
+
+  const preShow = createPreShow({
+    renderer,
+    scene,
+    camera,
+    target: () => null,
+    painted: async () => {},
+    maxMeshesPerFrame: 2,
+  });
+  await preShow.prepare(mesh);
+  assert.equal(renderer.renders.length, 1);
+  assert.equal(renderer.renders[0].drawn[0].drawCount, 0, 'uploads VBO via scratch rig without compiling an offscreen-RT variant');
+  assert.equal(renderer.renders[0].lights.length, 0);
+
+  // Detached subtrees (e.g. scene-only set hosts not yet attached to scene) must also upload via the shared
+  // scratch RawShaderMaterial rather than compiling their real material in the zero-light scratch scene.
+  const detachedMat = new THREE.MeshStandardMaterial();
+  const detachedMesh = new THREE.Mesh(makeBoxGeometry(36), detachedMat);
+  await preShow.prepare(detachedMesh);
+  assert.equal(renderer.renders.length, 2);
+  assert.notEqual(renderer.renders[1].drawn[0].mesh.material, detachedMat);
+  assert.equal(renderer.renders[1].drawn[0].mesh.material.isRawShaderMaterial, true);
+  preShow.dispose();
+});
+
 test('reveal staggers castShadow across frames and restores on cancel or overlap', async () => {
   const renderer = mockRenderer();
   const scene = new THREE.Scene();
@@ -391,5 +442,58 @@ test('prepare waits for GPU upload fences, yields when shared upload budget is f
   await assert.rejects(() => abortingPreShow.prepare(group2, { signal: controller.signal }), /cancelled-on-fence/);
   assert.equal(deletedSyncs.length, createdSyncs.length, 'sync freed on abort');
   abortingPreShow.dispose();
+  preShow.dispose();
+});
+
+test('prepare paces custom GPU upload tasks through the shared budget, GPU fence, and onDone hooks', async () => {
+  const SYNC_STATUS = 0x9114;
+  const SIGNALED = 0x9119;
+  const createdSyncs = [];
+  const deletedSyncs = [];
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 0x9117,
+    SYNC_STATUS,
+    SIGNALED,
+    fenceSync() {
+      const token = { id: createdSyncs.length + 1 };
+      createdSyncs.push(token);
+      return token;
+    },
+    getSyncParameter: () => SIGNALED,
+    deleteSync: token => deletedSyncs.push(token),
+    flush() {},
+  };
+  const renderer = { ...mockRenderer(), getContext: () => gl };
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  let frames = 0;
+  let handOver;
+  const painted = async () => {
+    frames++;
+    handOver.frameDrawn();
+  };
+  handOver = createHandOver({ painted, frameShare: () => 500 });
+  const preShow = createPreShow({ renderer, scene, camera, handOver, painted, maxBytesPerFrame: 500 });
+
+  const finished = [];
+  const makeTask = (name, total) => {
+    let remaining = total;
+    return {
+      step(maxBytes) {
+        const sent = Math.min(remaining, maxBytes);
+        remaining -= sent;
+        return sent;
+      },
+      done: () => remaining <= 0,
+      onDone: () => finished.push(name),
+    };
+  };
+
+  const summary = await preShow.prepare([], { uploads: [makeTask('block-a', 800), makeTask('block-b', 400)] });
+  assert.equal(summary.bytes, 1200);
+  assert.deepEqual(finished, ['block-a', 'block-b']);
+  assert.ok(frames >= 3, `expected multi-frame pacing + final fence yield, got ${frames}`);
+  assert.ok(createdSyncs.length >= 2, 'marked GPU fence on heavy upload slices');
+  assert.deepEqual(deletedSyncs, createdSyncs, 'cleaned up every fence sync');
   preShow.dispose();
 });

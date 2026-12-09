@@ -102,69 +102,73 @@ export function createWorkedField({
   // The rows: each heaped by hand a run at a time, at its own height, width and line, each run over the end of the last so that the
   // crest rises and dips along the row, with gaps where a run was not finished, and a lump heaped on half the runs, so that no two
   // lengths of a row are the same; under them the furrows' floor of damp earth. Into earth (a builder at the town's spot at).
-  /** Append shaped rows to the earth builder using the field frame and random source. */
-  function buildRidges(earth, at, rng) {
+  function buildRidgeRow(earth, at, rng, shape, lz) {
     const R = (a, b) => a + rng() * (b - a),
-      shape = mound();
-    for (let lz = bounds.z0 + 0.35; lz < bounds.z1; lz += spacing) {
-      const end = frontAt(lz);
-      for (let lx = bounds.x0; lx < end - 0.5; lx += FLOOR[0]) {
-        const run = Math.min(FLOOR[0], end - lx) + 1.1, // over the next length's foot, where each falls away
-          x = lx + run / 2,
-          slope = (at.Y(lx, lz) - at.Y(lx + run, lz)) / run;
+      end = frontAt(lz);
+    for (let lx = bounds.x0; lx < end - 0.5; lx += FLOOR[0]) {
+      const run = Math.min(FLOOR[0], end - lx) + 1.1, // over the next length's foot, where each falls away
+        x = lx + run / 2,
+        slope = (at.Y(lx, lz) - at.Y(lx + run, lz)) / run;
+      earth.add(
+        shape,
+        color(furrowTone, 0.05, rng),
+        transform(x, at.Y(x, lz) - 0.03, lz + spacing / 2, spacing * FLOOR[2], FLOOR[1], run, Math.PI / 2, slope),
+      );
+    }
+    for (let lx = bounds.x0 + R(0, 1); lx < end; ) {
+      const run = Math.min(R(RUN[0], RUN[1]), end - lx);
+      if (run > 0.5 && rng() > GAP) {
+        const x = lx + run / 2,
+          z = lz + R(-WOBBLE, WOBBLE),
+          h = R(RIDGE_H[0], RIDGE_H[1]),
+          slope = (at.Y(lx, z) - at.Y(lx + run, z)) / run,
+          col = color(earthTones[(rng() * earthTones.length) | 0], 0.08, rng);
         earth.add(
           shape,
-          color(furrowTone, 0.05, rng),
-          transform(x, at.Y(x, lz) - 0.03, lz + spacing / 2, spacing * FLOOR[2], FLOOR[1], run, Math.PI / 2, slope),
+          col,
+          transform(x, at.Y(x, z) - 0.05, z, spacing * R(RIDGE_W[0], RIDGE_W[1]), h, run + 0.4, Math.PI / 2 + R(-SKEW, SKEW), slope),
         );
-      }
-      for (let lx = bounds.x0 + R(0, 1); lx < end; ) {
-        const run = Math.min(R(RUN[0], RUN[1]), end - lx);
-        if (run > 0.5 && rng() > GAP) {
-          const x = lx + run / 2,
-            z = lz + R(-WOBBLE, WOBBLE),
-            h = R(RIDGE_H[0], RIDGE_H[1]),
-            slope = (at.Y(lx, z) - at.Y(lx + run, z)) / run,
-            col = color(earthTones[(rng() * earthTones.length) | 0], 0.08, rng);
+        if (rng() < 0.5) {
+          const part = run * R(0.3, 0.55),
+            u = x + R(-0.5, 0.5) * (run - part);
           earth.add(
             shape,
             col,
-            transform(x, at.Y(x, z) - 0.05, z, spacing * R(RIDGE_W[0], RIDGE_W[1]), h, run + 0.4, Math.PI / 2 + R(-SKEW, SKEW), slope),
+            transform(
+              u,
+              at.Y(u, z) - 0.05,
+              z + R(-0.08, 0.08),
+              spacing * R(0.4, 0.55),
+              h + R(0.04, 0.09),
+              part,
+              Math.PI / 2 + R(-0.1, 0.1),
+              slope,
+            ),
           );
-          if (rng() < 0.5) {
-            const part = run * R(0.3, 0.55),
-              u = x + R(-0.5, 0.5) * (run - part);
-            earth.add(
-              shape,
-              col,
-              transform(
-                u,
-                at.Y(u, z) - 0.05,
-                z + R(-0.08, 0.08),
-                spacing * R(0.4, 0.55),
-                h + R(0.04, 0.09),
-                part,
-                Math.PI / 2 + R(-0.1, 0.1),
-                slope,
-              ),
-            );
-          }
         }
-        if (lx + run >= end) break;
-        lx += run - R(OVERLAP[0], OVERLAP[1]);
       }
+      if (lx + run >= end) break;
+      lx += run - R(OVERLAP[0], OVERLAP[1]);
     }
+  }
+  /** Append shaped rows to the earth builder; synchronous when `breathe` is omitted, frame-paced per row when supplied. */
+  function buildRidges(earth, at, rng, breathe = null) {
+    const shape = mound();
+    if (breathe) {
+      return (async () => {
+        for (let lz = bounds.z0 + 0.35; lz < bounds.z1; lz += spacing) {
+          buildRidgeRow(earth, at, rng, shape, lz);
+          await breathe();
+        }
+      })();
+    }
+    for (let lz = bounds.z0 + 0.35; lz < bounds.z1; lz += spacing) buildRidgeRow(earth, at, rng, shape, lz);
   }
 
   // The ground about the field (patches gathered by groundPatches): the crust east of the front, the soaked banks of the channels
   // and the sweeps, and the track to the lake road beaten by the carriers' feet. None under the rows, whose banks meet: a patch is
   // drawn a little towards the eye and would lie over their feet.
-  /** Drape dry crust and wet or trodden patches using the field frame and random source. */
-  function buildPatches(patches, at, rng) {
-    const step = CRUST_CELL;
-    for (let z = bounds.z0 + step * 0.7; z < bounds.z1 - step * 0.35; z += step)
-      for (let x = bounds.x1 - step * 0.7; x > frontAt(z) + step * 0.55; x -= step)
-        drape(patches, at, rng, x, z, step * 0.93, step * 0.93, color(crustTone, 0.04, rng), 0.03, 0.15, 'cracked');
+  function finishPatches(patches, at, rng) {
     for (const line of layout.channels)
       for (let k = 1; k < line.length; k++) {
         const [x0, z0] = line[k - 1],
@@ -188,6 +192,24 @@ export function createWorkedField({
       tint = trackTint(at.x0 + T.x1, at.z0 + T.z);
     drape(patches, at, rng, (T.x0 + T.x1) / 2, T.z, (T.x1 - T.x0) / 2, 2.6, tint, 0.04, 0.12);
     drape(patches, at, rng, layout.heap.x, layout.heap.z + 4, 9, 9, tint, 0.04, 0.2);
+  }
+  /** Drape dry crust and wet or trodden patches; synchronous when `breathe` is omitted, frame-paced per row when supplied. */
+  function buildPatches(patches, at, rng, breathe = null) {
+    const step = CRUST_CELL;
+    if (breathe) {
+      return (async () => {
+        for (let z = bounds.z0 + step * 0.7; z < bounds.z1 - step * 0.35; z += step) {
+          for (let x = bounds.x1 - step * 0.7; x > frontAt(z) + step * 0.55; x -= step)
+            drape(patches, at, rng, x, z, step * 0.93, step * 0.93, color(crustTone, 0.04, rng), 0.03, 0.15, 'cracked');
+          await breathe();
+        }
+        finishPatches(patches, at, rng);
+      })();
+    }
+    for (let z = bounds.z0 + step * 0.7; z < bounds.z1 - step * 0.35; z += step)
+      for (let x = bounds.x1 - step * 0.7; x > frontAt(z) + step * 0.55; x -= step)
+        drape(patches, at, rng, x, z, step * 0.93, step * 0.93, color(crustTone, 0.04, rng), 0.03, 0.15, 'cracked');
+    finishPatches(patches, at, rng);
   }
 
   // The low wall of cleared stones along the field's south and west sides, two courses laid dry and a few fallen; the gate left
