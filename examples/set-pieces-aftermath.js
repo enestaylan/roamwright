@@ -2,7 +2,20 @@ import * as THREE from 'three';
 import { GB } from 'roamwright/geometry/builder.js';
 import { strewArms } from 'roamwright/geometry/prop-battlefield.js';
 import { C, TRS } from 'roamwright/geometry/primitives.js';
-import { BONE_TONES, beastSkull, createRemains, femur, longBone, ribRack, skull, strewFallen } from 'roamwright/geometry/remains.js';
+import {
+  BONE_TONES,
+  ashBoneMound,
+  beastSkull,
+  charredBoneScatter,
+  createRemains,
+  emberBoneHeap,
+  femur,
+  longBone,
+  ribRack,
+  skull,
+  strewFallen,
+} from 'roamwright/geometry/remains.js';
+import { mulberry32 } from 'roamwright/math/random.js';
 import { dim } from 'roamwright/math/color.js';
 import { TAU } from 'roamwright/math/scalar.js';
 import { remainsMeshes } from 'roamwright/rendering/remains.js';
@@ -70,6 +83,11 @@ export async function buildAftermath({ worldGroup, groundAt, shapes, props, rng,
     if (rng() < 0.06) bones.add(shapes.sph, tone, TRS(px, y + 0.08, pz, 0.11, 0.12, 0.14, rng() * TAU));
     else longBone(bones, shapes, px, y, pz, 0.05, 0.36 + rng() * 0.18, rng() * TAU, 0, Math.PI / 2 - 0.1 * rng(), tone);
   }
+  // a charred ash mound, a smouldering ember bone heap and a street char scatter in the foreground of the aftermath
+  const moundRng = mulberry32(731);
+  ashBoneMound(bodies, shapes, moundRng, { x: x - 6, z: z - 2, radius: 2.1, heightAt: groundAt });
+  emberBoneHeap(bodies, shapes, moundRng, { x: x - 1, y: groundAt(x - 1, z + 2), z: z + 2, size: 1.3 });
+  charredBoneScatter(bodies, shapes, moundRng, { x: x + 1, z: z - 5, heightAt: groundAt });
   bodies.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }), worldGroup);
   remainsMeshes(bones, { parent: worldGroup, material, origin: { x, z } });
   return { view: { eye: [x + 9, 3.4, z - 15], target: [x - 9, 0.4, z + 5] } };

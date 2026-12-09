@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { releaseArray, sphereOf } from '../geometry/builder.js';
+import { geometryView } from '../geometry/geometry-view.js';
 import { createCrawlFlight, createSwarmFlight } from '../motion/flier-swarm-flight.js';
+import { markSharedGeometry } from './dispose-meshes.js';
 
 // ════════════════════════════════════════════════════════════════════════
 //  A swarm of small fliers or ground crawlers as one instanced mesh: flying manners beat wings in the vertex shader via
@@ -28,8 +30,13 @@ export const FLY_WINGS = { beat: 40, swing: 0.6, cup: 0.05 };
  * @returns {object} The bound attributes, and `sphere`.
  */
 export function bindFlierShape(arrays) {
-  const attributes = { sphere: sphereOf(arrays.position) };
-  for (const name in SHAPE) attributes[name] = new THREE.BufferAttribute(arrays[name], SHAPE[name]).onUpload(releaseArray);
+  const source = markSharedGeometry(new THREE.BufferGeometry());
+  const attributes = { sphere: sphereOf(arrays.position), source };
+  for (const name in SHAPE) {
+    const attr = new THREE.BufferAttribute(arrays[name], SHAPE[name]).onUpload(releaseArray);
+    attributes[name] = attr;
+    source.setAttribute(name, attr);
+  }
   return attributes;
 }
 
@@ -40,9 +47,9 @@ export function bindFlierShape(arrays) {
  * @returns {THREE.BufferGeometry}
  */
 export function flierShapeGeometry(attributes) {
-  const g = new THREE.BufferGeometry(),
+  const g = attributes.source ? geometryView(attributes.source) : new THREE.BufferGeometry(),
     [x, y, z, r] = attributes.sphere;
-  for (const name in SHAPE) g.setAttribute(name, attributes[name]);
+  if (!attributes.source) for (const name in SHAPE) g.setAttribute(name, attributes[name]);
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), r);
   return g;
 }

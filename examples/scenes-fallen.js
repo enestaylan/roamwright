@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FIGURE_ATTITUDES, GeometryBuilder, geometryOf, placePosedFigures, posedFigureGeometry } from 'roamwright';
+import { FIGURE_ATTITUDES, GeometryBuilder, createBloodPool, geometryOf, placePosedFigures, posedFigureGeometry } from 'roamwright';
 
 // The fallen of an earlier fight at the back of the scenes page's courtyard, figures fixed in their attitudes and drawn as plain
 // instanced geometry with no bones to move: two soldiers thrown down on their backs, a comrade on one knee beside the first,
@@ -49,6 +49,16 @@ export function addFallen({ parent, groundAt, buildBody, assembleFigure, materia
   placePosedFigures(parent, first, material, [lying(-1.4, -7.0, 3.64)]);
   placePosedFigures(parent, second, material, [lying(0.8, -9.0, 2.4)]);
   placePosedFigures(parent, comrade, material, [upright(comrade, -2.1, -6.0, 2.07)]);
+  const { bloodPool } = createBloodPool();
+  for (const [bx, bz, sx, sz, rough] of [
+    [-1.4, -7.0, 0.68, 0.56, 0.14],
+    [0.8, -9.0, 0.52, 0.44, 0.58],
+  ]) {
+    const pool = bloodPool(rough);
+    pool.position.set(bx, groundAt(bx, bz) + 0.015, bz);
+    pool.scale.set(sx, 1, sz);
+    parent.add(pool);
+  }
   const floor = groundAt(MONUMENT.x, MONUMENT.z),
     plinth = new GeometryBuilder();
   plinth.box(MONUMENT.x, floor, MONUMENT.z, MONUMENT.width, MONUMENT.height, MONUMENT.width, PLINTH_COLOR);

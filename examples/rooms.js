@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   bindKeyboardOrbit,
+  createForestMural,
   createParticleNoiseTexture,
   createParticleSystem,
   createRoomKit,
@@ -9,6 +10,7 @@ import {
   createSiteSchedule,
   finishRoom,
 } from 'roamwright';
+import { pixelTexture } from 'roamwright/rendering/textures.js';
 import { createParticleEmitters } from 'roamwright/rendering/particle-emitters.js';
 import { updateRoomLight } from 'roamwright/rendering/room-light.js';
 import { perspectivePointScale } from 'roamwright/rendering/viewport.js';
@@ -90,7 +92,7 @@ function smallRoom() {
   return finish(R, { name: 'A small room', spawn: { x: -2.45, z: 2.05, yaw: 0 }, bx: hx, bz: hz, ceiling: () => h });
 }
 
-function hall() {
+async function hall() {
   const R = kit.startRoom('hall', { x: 60, z: 0 }),
     hx = 9,
     hz = 8,
@@ -143,13 +145,22 @@ function hall() {
   kit.rug(R, 0, 4.5, 2.4, 5, 0x6a2a22, 0x22303a);
   kit.bench(R, -2.4, 0, 2.4, Math.PI / 2);
   kit.bench(R, 2.4, 0, 2.4, Math.PI / 2);
-  return finish(R, {
+  const space = await finish(R, {
     name: 'A hall',
     spawn: { x: 0, z: hz - 1.5, yaw: 0 },
     bx: hx,
     bz: hz,
     ceiling: (x, z) => (Math.hypot(x, z) < dome.r ? top - 1.2 : Math.abs(x) > nave ? gallery : h),
   });
+  // Flaked ancient forest fresco panels flanking the central hanging on the north wall, lit by the braziers.
+  const muralTex = pixelTexture(256, createForestMural({ tfbm: noise.tfbm, size: 256 }));
+  const muralMat = new THREE.MeshStandardMaterial({ map: muralTex, transparent: true, alphaTest: 0.4, roughness: 0.92, metalness: 0 });
+  for (const side of [-1, 1]) {
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.7), muralMat);
+    panel.position.set(space.cx + side * 2.75, 2.7, space.cz - hz + 0.37);
+    space.group.add(panel);
+  }
+  return space;
 }
 
 const spaces = [];
@@ -226,10 +237,11 @@ function enter(name) {
   space.arrive();
 }
 for (const button of document.querySelectorAll('[data-room]')) button.addEventListener('click', () => enter(button.dataset.room));
-let night = new URL(location.href).searchParams.has('night');
+const urlParams = new URL(location.href).searchParams;
+let night = urlParams.has('night');
 hourBtn.addEventListener('click', () => setHour((night = !night)));
 setHour(night);
-enter('small');
+enter(urlParams.get('room') === 'hall' ? 'hall' : 'small');
 
 function resize() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));

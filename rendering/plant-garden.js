@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { instancedMesh } from '../geometry/instances.js';
 import { createGardenPlantShapes } from '../geometry/plant-garden.js';
+import { markSharedGeometry } from './dispose-meshes.js';
 
 /**
  * Creates a garden plant mesh builder bound to a foliage material and shared cached plant geometries.
@@ -35,7 +36,7 @@ export function createGardenPlants(options = {}) {
 
   function plantsMesh({ shape, cells }) {
     const group = new THREE.Group();
-    const geometry = plantShape(shape);
+    const geometry = markSharedGeometry(plantShape(shape));
     const material = resolveMaterial();
     for (const cell of cells) {
       const mesh = instancedMesh(geometry, material, cell);

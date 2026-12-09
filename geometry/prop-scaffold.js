@@ -63,3 +63,98 @@ export function buildTimberScaffold(
   }
   return { toe, restAngle: Math.atan2(height, -ladderRun) };
 }
+
+/**
+ * Adds a pole-and-plank mason's scaffold: pairs of upright timber poles seated on the ground
+ * (or a given base height) carrying one or more planked working decks.
+ *
+ * When `along` and `across` are omitted, poles are spaced evenly into `bays` along `axis`
+ * across `length` and `depth` around `(x, z)`. Passing explicit `along`, `across`, `decks`
+ * and `deckCenter` places every pole and deck at those exact coordinates.
+ *
+ * @param {object} builder Geometry builder for the poles and planks.
+ * @param {object} [options]
+ * @param {'x'|'z'} [options.axis='x'] Axis the scaffold runs along.
+ * @param {number} [options.x=0] Centre X in builder space, metres (used when `along`/`across` or `deckCenter` are omitted).
+ * @param {number} [options.z=0] Centre Z in builder space, metres.
+ * @param {number} [options.length=8] Span along `axis`, metres.
+ * @param {number} [options.depth=2] Span across `axis`, metres.
+ * @param {number} [options.bays=1] Number of bays between pole pairs when `along` is omitted (`bays + 1` pairs).
+ * @param {number} [options.poleInset=0.6] Inset of the outer pole pairs from the deck ends when `along` is omitted, metres.
+ * @param {number} [options.baseY=0] Base height for poles when `baseAt` is omitted, metres.
+ * @param {(x: number, z: number) => number} [options.baseAt] Ground/base height sampler `(x, z) => y` for each pole foot.
+ * @param {number} [options.poleHeight=6] Minimum upright pole height, metres.
+ * @param {number} [options.poleSpread=1] Random extra pole height above `poleHeight`, metres.
+ * @param {number} [options.poleDiameter=0.12] Pole cylinder diameter, metres.
+ * @param {number} [options.levels=2] Number of planked decks when `decks` is omitted.
+ * @param {number} [options.deckSpacing=2.4] Vertical spacing between decks when `decks` is omitted, metres.
+ * @param {number} [options.deckThickness=0.12] Plank deck thickness, metres.
+ * @param {number} [options.poleColor=0x5a4632] Pole wood sRGB hex.
+ * @param {number} [options.plankColor=0x6a5440] Plank wood sRGB hex.
+ * @param {number} [options.colorSpread=0.1] Per-piece colour variation passed to `C`.
+ * @param {number[]} [options.along] Explicit pole coordinates along `axis`, metres.
+ * @param {number[]} [options.across] Explicit pole coordinates across `axis`, metres.
+ * @param {number[]} [options.decks] Explicit deck Y heights, metres.
+ * @param {[number, number]} [options.deckCenter] Explicit deck centre `[cx, cz]`, metres.
+ * @param {number} [options.deckWidth] Explicit deck width along X, metres.
+ * @param {number} [options.deckDepth] Explicit deck depth along Z, metres.
+ * @param {() => number} [options.random] Seeded variation in timber shade and pole height.
+ * @param {object} [options.shapes] Shared unit shapes with `cyl6` and `box`.
+ */
+export function buildPoleScaffold(builder, options = {}) {
+  const {
+    axis = 'x',
+    x = 0,
+    z = 0,
+    length = 8,
+    depth = 2,
+    bays = 1,
+    poleInset = 0.6,
+    baseY = 0,
+    baseAt = null,
+    poleHeight = 6,
+    poleSpread = 1,
+    poleDiameter = 0.12,
+    levels = 2,
+    deckSpacing = 2.4,
+    deckThickness = 0.12,
+    poleColor = 0x5a4632,
+    plankColor = 0x6a5440,
+    colorSpread = 0.1,
+    along: alongOpt,
+    across: acrossOpt,
+    decks: decksOpt,
+    deckCenter,
+    deckWidth,
+    deckDepth,
+    random = mulberry32(14),
+    shapes = defaultUnitShapes(),
+  } = options;
+  const alongZ = axis === 'z';
+  const mainCenter = alongZ ? z : x;
+  const crossCenter = alongZ ? x : z;
+  const halfSpan = Math.max(0.2, length / 2 - poleInset);
+  const bayCount = Math.max(1, bays);
+  const along = alongOpt ?? Array.from({ length: bayCount + 1 }, (_, i) => mainCenter - halfSpan + (2 * halfSpan * i) / bayCount);
+  const across = acrossOpt ?? [crossCenter - depth / 2 + poleDiameter, crossCenter + depth / 2 - poleDiameter];
+  for (const a of along) {
+    for (const c of across) {
+      const px = alongZ ? c : a;
+      const pz = alongZ ? a : c;
+      const py = baseAt ? baseAt(px, pz) : baseY;
+      builder.add(
+        shapes.cyl6,
+        C(poleColor, colorSpread, random),
+        TRS(px, py, pz, poleDiameter, poleHeight + random() * poleSpread, poleDiameter),
+      );
+    }
+  }
+  const cx = deckCenter ? deckCenter[0] : x;
+  const cz = deckCenter ? deckCenter[1] : z;
+  const dw = deckWidth ?? (alongZ ? depth : length);
+  const dd = deckDepth ?? (alongZ ? length : depth);
+  const decks = decksOpt ?? Array.from({ length: levels }, (_, i) => (baseAt ? baseAt(cx, cz) : baseY) + (i + 1) * deckSpacing);
+  for (const dy of decks) {
+    builder.add(shapes.box, C(plankColor, colorSpread, random), TRS(cx, dy, cz, dw, deckThickness, dd));
+  }
+}
