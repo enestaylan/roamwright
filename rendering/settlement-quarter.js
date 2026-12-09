@@ -12,32 +12,15 @@
 // there are no workers the page builds every house. All blocks' walls are one batch, all their roofs another, and so on: each
 // block is a piece of the batch, culled by its own bounds, and the blocks in view are one draw call a material.
 import * as THREE from 'three';
-import { quadParts } from '../geometry/quad-parts.js';
-import { geometryOf } from '../geometry/builder.js';
 import { isPlain } from '../geometry/house-kit-pool.js';
-import { insertPartGroups } from '../geometry/part-ranges.js';
 import { createGroundLookahead } from '../motion/ground-lookahead.js';
 import { fadingOf } from './material-lod.js';
 import { createBlockDissolve, DISSOLVE_MS } from './settlement-dissolve.js';
 import { createBlockWarmer } from './settlement-quarter-warm.js';
+import { beginBlockUploads, dressQuarterBatch, prepareBlockEntries, stepBlockUploads } from './settlement-quarter-parts.js';
 import { blockReach } from '../runtime/settlement-reach.js';
 
-// A block's arrays are padded: four bytes to a normal and a colour, which the card keeps as they are, where it kept a four-byte
-// copy beside three-byte ones. The colour's fourth byte is an opaque alpha, and Three.js compiles a material drawn with it as a
-// program of its own (vertex alpha): so the blocks are drawn in twins of the kit's materials (`blockMaterial`), for a material
-// drawn both ways switched programs at every draw.
 const PADDED = true;
-const castsShadow = kind => kind !== 'glass' && kind !== 'trim' && kind !== 'stain';
-const outOfMirror = kind => kind === 'wood' || kind === 'trim' || kind === 'cloth' || kind === 'stain'; // a mirror shows walls, roofs and windows, not the woodwork
-// A kind's batch, cast and received in the passes it belongs to: the woodwork on layer 1 alone, which a mirror leaves out.
-function dressBatch(mesh, kind) {
-  mesh.castShadow = castsShadow(kind);
-  mesh.receiveShadow = kind !== 'stain';
-  mesh.matrixAutoUpdate = false;
-  if (!outOfMirror(kind)) return;
-  mesh.layers.disable(0); // drawn on layer 1 alone, which the mirror leaves out (keeping a still caster's mark)
-  mesh.layers.enable(1);
-}
 // A budget that runs every step at once, for a world that paces nothing.
 const unpaced = {
   task: step =>
@@ -46,8 +29,6 @@ const unpaced = {
       return true;
     },
 };
-// The bytes a block's arrays of one kind take on the card
-const bytesOf = parts => Object.values(parts).reduce((sum, array) => sum + array.byteLength, 0);
 
 /**
  * The streaming of settlements' detailed blocks, bound to a world's house kit, materials, renderer and clock.
@@ -168,7 +149,7 @@ export function createQuarterStream({
     }
     addBatch(material, kind) {
       const batch = new PieceBatch(material, 0, 0, batchOptions, this.quadFaces);
-      dressBatch(batch, kind);
+      dressQuarterBatch(batch, kind);
       this.group.add(batch);
       return batch;
     }
@@ -385,76 +366,20 @@ export function createQuarterStream({
       if (finished === this.job.length) this.job = null;
       else if (finished) this.job.splice(0, finished);
     }
-    // The block's arrays for each kind asked of it (null for the others): built by one side alone, they are the block's; else
-    // each house's share of a kind is taken from whichever side built it, in the block's order. Also the lit windows of its
-    // houses, in that order.
-    kitParts(b) {
-      const { pool: built, want } = b;
-      const parts = KIT_KEYS.map((k, i) => {
-        if (!((want >> i) & 1)) return null;
-        return b.B ? b.B[k].parts(true, PADDED) : built.kits[i];
-      });
-      if (!built) return { parts, windows: b.lit.flat(), spheres: null };
-      if (!b.mine.length) return { parts, windows: built.lit.flat(), spheres: built.spheres };
-
-      const insertAt = [],
-        windows = [];
-      let local = 0,
-        sent = 0;
-      for (const spec of b.c.specs) {
-        if (spec === b.mine[local]) windows.push(...b.lit[local++]);
-        else {
-          insertAt.push(b.ends[local - 1]);
-          windows.push(...built.lit[sent++]);
-        }
-      }
-      return { parts: insertPartGroups(parts, built.kits, insertAt, built.ends), windows, spheres: null };
-    }
     // Prepares a block's per-kind geometry arrays once so live frames can verify batch room before claiming GPU slots.
     prepare(b) {
-      if (b.prepared) return b.prepared;
-      const { parts, windows, spheres } = this.kitParts(b),
-        fromWorker = this.quadFaces && b.pool && !b.mine.length,
-        entries = [];
-      KIT_KEYS.forEach((k, kit) => {
-        const part = parts[kit];
-        if (!part?.position.length) return;
-        const sourceVertices = fromWorker ? b.pool.ends.at(-1)[kit] / 3 : part.position.length / 3,
-          packed = this.quadFaces && !fromWorker ? quadParts(part) : part,
-          vCount = packed.position.length / 3,
-          iCount = packed.index ? packed.index.length : vCount;
-        entries.push({ kit, k, part, packed, sourceVertices, sphere: spheres?.[kit], vCount, iCount });
-      });
-      b.pool = b.B = null;
-      return (b.prepared = { windows, entries });
+      return prepareBlockEntries(b, KIT_KEYS, this.quadFaces);
     }
-    // Starts the block's pieces of the kinds asked of it on their way to the quarter's batches (PieceBatch.upload): a large block
-    // written whole held a frame 14 to 29 ms.
+    // Starts the block's pieces of the kinds asked of it on their way to the quarter's batches (PieceBatch.upload).
     send(b) {
-      const { windows, entries } = this.prepare(b);
-      b.sending = { windows, pieces: [] };
-      for (const { kit, k, part, packed, sourceVertices, sphere } of entries) {
-        const batch = this.batches[k],
-          ticket = batch.upload(geometryOf(packed, sphere));
-        // Keep the reach and eviction budget in the original triangle-list bytes.
-        const bytes = (bytesOf(part) / (part.position.length / 3)) * sourceVertices;
-        b.sending.pieces.push({ kit, batch, ticket, bytes, tris: sourceVertices / 3 });
-      }
-      const sendingBytes = b.sending.pieces.reduce((sum, piece) => sum + piece.bytes, 0),
+      const sendingBytes = beginBlockUploads(b, this.batches, KIT_KEYS, this.quadFaces),
         exactEst = Math.max(0, sendingBytes - this.replacedBytes(b.c, b.want & b.c.held));
       pendingBytes += exactEst - b.estBytes;
       b.estBytes = exactEst;
-      b.prepared = null;
     }
-    // Writes up to `bytes` more of the block's pieces, one after another; returns the bytes written
+    // Writes up to `bytes` more of the block's pieces, one after another; returns the bytes written.
     sendMore(b, bytes) {
-      let wrote = 0;
-      for (const piece of b.sending.pieces) {
-        if (piece.ticket.id >= 0) continue;
-        while (piece.ticket.id < 0 && wrote < bytes) wrote += piece.batch.stepUpload(piece.ticket, bytes - wrote);
-        if (piece.ticket.id < 0) break;
-      }
-      return wrote;
+      return stepBlockUploads(b, bytes);
     }
     // The block's pieces, all on the card (send), take their place; dissolveIn: the kinds it did not hold dissolve in over what
     // stood there (the block's far version, or the block without them); without it they stand there at once. Kinds it held

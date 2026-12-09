@@ -307,15 +307,15 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.remove(id);
       return moved;
     }
-    // Room in the buffers for a piece of `vertexCount` vertices and `count` indices (if indexed), grown if need be
-    claim(vertexCount, count) {
-      return buffers.claim(this, vertexCount, count);
+    // Buffer room, ahead-of-need growth, and paced compaction (piece-batch-buffers.js / piece-batch-pack.js)
+    claim(v, c) {
+      return buffers.claim(this, v, c);
     }
-    canFit(vertexCount, count) {
-      return buffers.canFit(this, vertexCount, count);
+    canFit(v, c) {
+      return buffers.canFit(this, v, c);
     }
-    prepareRoom(vertexCount, count) {
-      return buffers.prepareRoom(this, vertexCount, count);
+    prepareRoom(v, c) {
+      return buffers.prepareRoom(this, v, c);
     }
     short() {
       return buffers.short(this);
@@ -329,8 +329,8 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     beginAhead() {
       buffers.beginAhead(this);
     }
-    writtenAhead(vertexStart, vertexCount, start, count) {
-      buffers.writtenAhead(this, vertexStart, vertexCount, start, count);
+    writtenAhead(vs, vc, s, c) {
+      buffers.writtenAhead(this, vs, vc, s, c);
     }
     stepAhead(bytes) {
       return buffers.stepAhead(this, bytes);
@@ -347,8 +347,8 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     tendPack(bytes, use) {
       return buffers.tendPack(this, bytes, use);
     }
-    writeIndices(start, count, array, first, vertexStart) {
-      buffers.writeIndices(this, start, count, array, first, vertexStart);
+    writeIndices(s, c, a, f, vs) {
+      buffers.writeIndices(this, s, c, a, f, vs);
     }
     // A piece whose vertices are in place: its id
     record(piece) {
