@@ -39,6 +39,7 @@ import { townFrame } from 'roamwright/geometry/land-town-ground.js';
 import { sstep, TAU } from 'roamwright/math/scalar.js';
 import { buildCompounds, DOMES, PALACE, TEMPLE } from './town-fittings-compounds.js';
 import { buildYards, YARDS } from './town-fittings-yards.js';
+import { buildRiverside, STRAND } from './town-fittings-riverside.js';
 import { buildSandQuarter, SAND } from './town-fittings-sand.js';
 import { initExample } from './stage.js';
 
@@ -277,6 +278,7 @@ harbourKit.navalYard(K, buildRng, 0);
 const kits = { houseKit, townHouses, townWorks, props, fort };
 const { doorsBefore } = buildCompounds({ K, frame, groundAt, seed, shapes, hash, worldGroup, palms, palette: townCommon, ...kits });
 buildYards({ worldGroup, groundAt, shapes, seed }); // the yards on the beach east of the quay (town-fittings-yards.js)
+buildRiverside({ worldGroup, groundAt, shapes, seed }); // the fishers' strand west of the walls (town-fittings-riverside.js)
 
 // The sanded quarter east along the shore (town-fittings-sand.js).
 buildSandQuarter({ K, groundAt, seed, shapes, houseKit, noise, renderer, worldGroup });
@@ -534,6 +536,7 @@ const views = {
   temple: { eye: [TEMPLE.u + 30, 20, -TEMPLE.square + 30], target: [TEMPLE.u, 7, -TEMPLE.v] },
   domes: { eye: [DOMES.u - 70, 44, -DOMES.v + 70], target: [DOMES.u, 16, -DOMES.v] },
   yards: { eye: [YARDS.x + 26, 22, YARDS.z + 66], target: [YARDS.x - 10, 1, YARDS.z - 8] },
+  strand: { eye: [STRAND.x - 30, 15, STRAND.z + 52], target: [STRAND.x + 12, 1, STRAND.z - 6] },
   storm: { eye: [-60, 26, -110], target: [80, 48, -380] },
   sand: { eye: [SAND.x + 1, 6.5, SAND.z + 2], target: [SAND.x - 1, 2, SAND.z - 42] },
   stairs: { eye: [28, 15, -120], target: [54, 7.5, -155] },

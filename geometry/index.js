@@ -294,6 +294,7 @@ export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
 export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';
 export { CAMP_DEFAULTS, RAMPART_DEFAULTS, buildCampRampart, buildTentLines, buildWagonLine } from './camp-layout.js';
 export { SIEGE_ENGINE, createSiegeProps } from './prop-siege.js';
+export { RIVERSIDE_PALETTE, createRiversideKit } from './riverside-kit.js';
 export { BONE_TONES, FALLEN_FIELD, RIB_RACK, beastSkull, createRemains, femur, longBone, ribRack, skull, strewFallen } from './remains.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────

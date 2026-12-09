@@ -262,7 +262,7 @@ try {
             'animals.html': ['Dragon', 'Serpent'],
             'scenes.html': ['Fallen', 'Flight drop'],
             'fortification.html': ['Weathered'],
-            'town-fittings.html': ['Terraced stair'],
+            'town-fittings.html': ['Terraced stair', 'Strand'],
           }[example];
           for (const name of viewNames) {
             const view = page.getByRole('button', { name, exact: true });
