@@ -27,6 +27,8 @@ import { bakeRowBands, fillRowBands } from './grid-rows.js';
  * the page where there is no pool or the job was refused.
  * @property {(name: string, arrays: () => ArrayLike<number>[], bake: () => Promise<void>) => Promise<boolean>} kept - Fills
  * `arrays()` from what an earlier visit kept under `name`, or bakes them and keeps them; resolves whether they were taken as kept.
+ * @property {() => boolean} bakedUncached - True after `kept` ran an uncached `bake()` on this runner (lets callers give an extra breath
+ * before raising sets while late worker/cache teardown settles).
  */
 
 /**
@@ -42,6 +44,7 @@ import { bakeRowBands, fillRowBands } from './grid-rows.js';
  * @returns {LandBake}
  */
 export function createLandBake({ pool, yieldFrame, cache, band = 16, pageRows = 64 }) {
+  let uncached = false;
   const rowsOnPage = (rows, bake) => bakeRowBands(rows, pageRows, bake, yieldFrame);
 
   async function rowsOnPool(job, input, rows, grids, from = 0, to = rows) {
@@ -70,9 +73,15 @@ export function createLandBake({ pool, yieldFrame, cache, band = 16, pageRows = 
   async function kept(name, arrays, bake) {
     if (cache.hasKept(name) && (await cache.takeKept(name, arrays()))) return true;
     await bake();
+    uncached = true;
+    // Give the main thread a frame breath after an uncached bake before persisting grids to IndexedDB
+    // or starting subsequent land/set work, so late worker cleanup and GC never stack onto the next step.
+    await yieldFrame();
     cache.keep(name, arrays());
     return false;
   }
 
-  return { rowsOnPage, rowsOnPool, rows, tell, stage, kept };
+  const bakedUncached = () => uncached;
+
+  return { rowsOnPage, rowsOnPool, rows, tell, stage, kept, bakedUncached };
 }

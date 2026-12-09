@@ -18,6 +18,8 @@ import { nextFrame } from './frame-yield.js';
  * @param {number} [options.settleFrames=2] Minimum frames rendered behind the opaque veil after `place()`.
  * @param {number} [options.maxSettleFrames=8] Maximum frames waited behind the opaque veil if `isBusy()` remains true.
  * @param {() => boolean} [options.isBusy] Returns true while deferred first-use programs or uploads are still settling.
+ * @param {(preparing: boolean) => void} [options.onPrepare] Called with `true` before `prepare` steps run behind the veil
+ *   and `false` once they finish (e.g. so the host loop can skip rendering the hidden departure scene while sets build).
  * @param {(frameIndex: number) => void} [options.onSettleFrame] Called before each hidden settle frame (`0, 1, ...`) so callers
  *   can stagger heavy post-teleport passes (far shadow, sky occlusion, planar reflections) across separate frames.
  * @param {() => void} [options.onDone] Guaranteed cleanup callback run when staging finishes or fails.
@@ -30,16 +32,26 @@ export async function stageArrival({
   settleFrames = 2,
   maxSettleFrames = 8,
   isBusy = () => false,
+  onPrepare = null,
   onSettleFrame = null,
   onDone = null,
   yieldFrame = nextFrame,
 } = {}) {
+  let preparing = false;
   try {
+    if (prepare.length) {
+      preparing = true;
+      onPrepare?.(true);
+    }
     for (let i = 0; i < prepare.length; i++) {
       const step = prepare[i];
       if (!step) continue;
       await step();
       await yieldFrame();
+    }
+    if (preparing) {
+      preparing = false;
+      onPrepare?.(false);
     }
     if (place) await place();
     const minFrames = Math.max(0, settleFrames | 0);
@@ -52,6 +64,7 @@ export async function stageArrival({
     }
     return { settledFrames };
   } finally {
+    if (preparing) onPrepare?.(false);
     onDone?.();
   }
 }

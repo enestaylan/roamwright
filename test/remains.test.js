@@ -99,7 +99,7 @@ test('strewFallen lays the dead thickest at the middle, a beast to every dozen, 
   assert.equal(beasts.length, 5);
   assert.ok(beasts.every(([i]) => i % FALLEN_FIELD.every === FALLEN_FIELD.beastAt));
   assert.equal(bodies.length, 55);
-  assert.equal(breaths, 2);
+  assert.equal(breaths, 7, 'breathes after each of the 5 beasts as well as every breatheEvery');
   const near = bodies.filter(([x, z]) => Math.hypot((x - 10) / 30, (z + 4) / 50) < 0.5).length;
   assert.ok(near > bodies.length / 2, 'most lie in the inner half of the reach');
 });

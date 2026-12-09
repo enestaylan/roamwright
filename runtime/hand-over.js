@@ -6,7 +6,8 @@
 export function createHandOver({ painted, frameShare }) {
   let handing = Promise.resolve();
   let handed = 0,
-    drawn = 0;
+    drawn = 0,
+    flushing = 0;
   const beforeFirst = [];
   // Overlapping roots may refer to the same geometry before it has drawn.
   const inHand = new WeakSet();
@@ -56,10 +57,12 @@ export function createHandOver({ painted, frameShare }) {
       batch.length = 0;
     };
     const flush = async () => {
+      flushing++;
       signal?.addEventListener('abort', restoreBatch, { once: true });
       try {
         await nextShare();
       } finally {
+        flushing--;
         signal?.removeEventListener('abort', restoreBatch);
         restoreBatch();
       }
@@ -123,5 +126,6 @@ export function createHandOver({ painted, frameShare }) {
   }
 
   const anyFrameDrawn = () => drawn > 0;
-  return { anyFrameDrawn, countHanded, drain, frameDrawn, frameFull, handToCard, heldBytes, paced, shareLeft };
+  const hasPending = () => beforeFirst.length > 0 || flushing > 0;
+  return { anyFrameDrawn, countHanded, drain, frameDrawn, frameFull, handToCard, hasPending, heldBytes, paced, shareLeft };
 }

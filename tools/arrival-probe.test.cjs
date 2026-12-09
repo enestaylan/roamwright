@@ -34,6 +34,11 @@ test('parseArrivalArgs parses addresses, jumps, screen, and flags', () => {
   assert.equal(phone.phoneScript, 'out/probe.js');
   assert.equal(phone.jump, 'location/citadel');
   assert.equal(phone.profile, false);
+
+  const emulated = parseArrivalArgs(['--phone', 'location/harbour']);
+  assert.equal(emulated.phone, true);
+  assert.equal(emulated.quality, 'medium');
+  assert.equal(parseArrivalArgs(['--phone', '--quality=high', 'location/harbour']).quality, 'high');
 });
 
 test('summarizeFrameGaps computes max, maxShown, p95, and over-threshold frames', () => {

@@ -232,8 +232,10 @@ export async function strewFallen({
       d = random() * random(),
       px = x + Math.cos(a) * d * rx,
       pz = z + Math.sin(a) * d * rz;
-    if (i % every === beastAt) beast(i, px, pz);
+    const isBeast = i % every === beastAt;
+    if (isBeast) beast(i, px, pz);
     else body(i, px, pz);
-    if (i % breatheEvery === breatheEvery - 1) await breathe();
+    // A sculpted beast is far heavier than a fallen body: offer a breath right after each beast as well as every `breatheEvery`.
+    if (isBeast || i % breatheEvery === breatheEvery - 1) await breathe();
   }
 }

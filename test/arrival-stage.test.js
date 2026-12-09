@@ -78,3 +78,33 @@ test('stageArrival calls onSettleFrame in order and always invokes onDone', asyn
   );
   assert.equal(doneCalls, 1, 'onDone runs even when place() throws');
 });
+
+test('stageArrival notifies onPrepare around prepare steps and resets on failure', async () => {
+  const events = [];
+  await stageArrival({
+    prepare: [async () => events.push('step')],
+    place: () => events.push('place'),
+    settleFrames: 1,
+    onPrepare: active => events.push(`prepare:${active}`),
+    onSettleFrame: i => events.push(`settle:${i}`),
+    onDone: () => events.push('done'),
+    yieldFrame: async () => {},
+  });
+  assert.deepEqual(events, ['prepare:true', 'step', 'prepare:false', 'place', 'settle:0', 'done']);
+
+  const failed = [];
+  await assert.rejects(
+    stageArrival({
+      prepare: [
+        async () => {
+          throw new Error('prep failed');
+        },
+      ],
+      onPrepare: active => failed.push(`prepare:${active}`),
+      onDone: () => failed.push('done'),
+      yieldFrame: async () => {},
+    }),
+    /prep failed/,
+  );
+  assert.deepEqual(failed, ['prepare:true', 'prepare:false', 'done']);
+});

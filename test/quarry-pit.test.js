@@ -42,7 +42,7 @@ test('quarry benches follow the drawn ground and share fallen rock across benche
   const breathe = async () => yielded++;
   await buildQuarryBenches(pit, near, rocks, mulberry32(15), breathe);
   assert.equal(copies, pit.benches * pit.rockCount * 2);
-  assert.equal(yielded, pit.benches * 2);
+  assert.ok(yielded > pit.benches * 2, 'yields within benches as well as between them');
 
   const farRandom = mulberry32(15);
   const start = farRandom.state();
@@ -112,4 +112,22 @@ test('field ridges stay inside the tilled end and reuse the same mound geometry'
   field.buildRidges(earth, { Y: () => 0 }, mulberry32(62));
   assert.ok(runs > 35);
   assert.equal(shapes.size, 1);
+});
+
+test('field buildRidges with breathe matches synchronous output and yields per row', async () => {
+  const field = createWorkedField({
+    bounds: { x0: 0, x1: 22, z0: 0, z1: 5 },
+    spacing: 1.4,
+    frontAt: () => 16,
+    earthTones: [0x887350, 0x967b56],
+    furrowTone: 0x574331,
+  });
+  const syncOps = [],
+    asyncOps = [];
+  const sink = list => ({ add: (_shape, colour, matrix) => list.push([...colour, ...matrix.elements]) });
+  field.buildRidges(sink(syncOps), { Y: (x, z) => x * 0.02 + z * 0.003 }, mulberry32(61));
+  let breaths = 0;
+  await field.buildRidges(sink(asyncOps), { Y: (x, z) => x * 0.02 + z * 0.003 }, mulberry32(61), async () => void breaths++);
+  assert.ok(breaths >= 3);
+  assert.deepEqual(asyncOps, syncOps);
 });

@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import { RENDER_LAYERS } from './context.js';
-import { createPixelDrawer, vertexLayoutKey } from './pixel-draw.js';
+import { compileOnTarget, createPixelDrawer, vertexLayoutKey } from './pixel-draw.js';
 import { createGpuFence, hasUploadRoom } from './gpu-fence.js';
 import { createShadowReveal } from './shadow-reveal.js';
 import { createMatchingRenderTarget, describeRenderTargetFormat } from './target-format.js';
@@ -22,28 +22,11 @@ const DEFAULT_MESHES_PER_FRAME = 2;
 const DEFAULT_TEXTURES_PER_FRAME = 1;
 const DEFAULT_SHADOW_BATCH_SIZE = 2;
 
-const MATERIAL_TEXTURE_SLOTS = [
-  'map',
-  'normalMap',
-  'roughnessMap',
-  'metalnessMap',
-  'emissiveMap',
-  'aoMap',
-  'alphaMap',
-  'bumpMap',
-  'displacementMap',
-  'lightMap',
-  'envMap',
-  'clearcoatMap',
-  'clearcoatRoughnessMap',
-  'clearcoatNormalMap',
-  'sheenColorMap',
-  'sheenRoughnessMap',
-  'specularIntensityMap',
-  'specularColorMap',
-  'transmissionMap',
-  'thicknessMap',
-];
+const MATERIAL_TEXTURE_SLOTS = (
+  'map normalMap roughnessMap metalnessMap emissiveMap aoMap alphaMap bumpMap displacementMap lightMap envMap ' +
+  'clearcoatMap clearcoatRoughnessMap clearcoatNormalMap sheenColorMap sheenRoughnessMap specularIntensityMap ' +
+  'specularColorMap transmissionMap thicknessMap'
+).split(' ');
 
 function normalizeArray(value) {
   if (!value) return [];
@@ -197,6 +180,7 @@ export function createPreShow({
   const uploadedGeometries = new WeakSet();
   const uploadedTextures = new WeakSet();
   const warmedPipelines = new Set();
+  const compiledStandalone = new WeakSet();
 
   // Scratch resources reused across uploads to keep steady-state allocations at zero.
   const hiddenAncestors = [];
@@ -232,7 +216,12 @@ export function createPreShow({
     if (scratchScene) return;
     scratchScene = new THREE.Scene();
     scratchCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    scratchMaterial = new THREE.MeshBasicMaterial();
+    // RawShaderMaterial shares one fixed program key across every geometry attribute layout (colors, UVs, normals,
+    // tangents) and render target, so pure VBO uploads never trigger per-layout shader compiles or getProgramInfoLog().
+    scratchMaterial = new THREE.RawShaderMaterial({
+      vertexShader: 'void main(){gl_Position=vec4(0.0);}',
+      fragmentShader: 'precision lowp float;void main(){gl_FragColor=vec4(0.0);}',
+    });
     scratchMesh = new THREE.Mesh(new THREE.BufferGeometry(), scratchMaterial);
     scratchMesh.frustumCulled = false;
     scratchScene.add(scratchMesh);
@@ -295,16 +284,26 @@ export function createPreShow({
     }
   }
 
-  function uploadStandaloneGeometry(geometry, material) {
+  async function uploadStandaloneGeometry(geometry, material, signal) {
     ensureStandaloneRig();
     const prevStart = geometry.drawRange.start;
     const prevCount = geometry.drawRange.count;
     const uploadTarget = ensureScratchTarget();
     const prevGeometry = scratchMesh.geometry;
     const prevMaterial = scratchMesh.material;
+    const activeMaterial = material || scratchMaterial;
     try {
       scratchMesh.geometry = geometry;
-      scratchMesh.material = material || scratchMaterial;
+      scratchMesh.material = activeMaterial;
+      // Compile the throwaway scratch material asynchronously off the main thread once so its first VBO upload
+      // never blocks in synchronous gl.getProgramInfoLog() behind other parallel shader compiles.
+      if (!compiledStandalone.has(activeMaterial)) {
+        compiledStandalone.add(activeMaterial);
+        await compileOnTarget(renderer, uploadTarget, scratchScene, scratchCamera);
+        signal?.throwIfAborted();
+        scratchMesh.geometry = geometry;
+        scratchMesh.material = activeMaterial;
+      }
       geometry.setDrawRange(0, 0);
       drawIntoPixel(uploadTarget, () => renderer.render(scratchScene, scratchCamera));
     } finally {
@@ -427,7 +426,10 @@ export function createPreShow({
           item.geometry.computeBoundingSphere();
         }
         let drawCount = 0;
-        if (warmPipelines && item.attached && item.mesh) {
+        // Only warm a mesh's live pipeline into the offscreen 1x1 scratch target when the live scene also renders
+        // into a WebGLRenderTarget. When target() is null (direct-to-screen rendering), drawing into an offscreen RT
+        // misses the default-framebuffer shader variant (tone mapping / color space) and compiles a wasted program.
+        if (warmPipelines && item.attached && item.mesh && target?.()) {
           ensureScratchTarget();
           const key = `${scratchFormatKey}|${materialKey(item.material)}|${vertexLayoutKey(item.geometry, item.mesh)}`;
           if (!warmedPipelines.has(key)) {
@@ -441,7 +443,9 @@ export function createPreShow({
         } else {
           // Pure VBO uploads run in the single-object scratch scene to avoid traversing the live scene graph;
           // Three's geometries.update still uploads every attribute on the geometry and runs onUpload callbacks.
-          uploadStandaloneGeometry(item.geometry, item.attached ? null : item.material);
+          // Always use the shared RawShaderMaterial for meshes (even unattached scene-only subtrees) so we never
+          // compile a zero-light offscreen variant of a real PBR/custom material inside the scratch scene.
+          await uploadStandaloneGeometry(item.geometry, item.mesh ? null : item.material, signal);
         }
         uploadedGeometries.add(item.geometry);
         uploadedGeoCount++;
