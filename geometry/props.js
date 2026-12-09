@@ -1,6 +1,6 @@
-// A world's props in one call: the furniture of camps, markets, streets, quays, farms, roads, graveyards and battlefields,
-// bound to the world's unit shapes, noise, hash, sculptor and horse, and to the frame and palette of its house kit, so that
-// every prop is built into the kit's builders like a house. Worker-safe: a worker's builders reach the same props.
+// A world's props in one call: the furniture of camps, markets, streets, quays, farms, roads, graveyards, battlefields and
+// sieges, bound to the world's unit shapes, noise, hash, sculptor and horse, and to the frame and palette of its house kit, so
+// that every prop is built into the kit's builders like a house. Worker-safe: a worker's builders reach the same props.
 import { createSculptor } from './sculpt.js';
 import { createBattlefieldProps } from './prop-battlefield.js';
 import { createCampProps } from './prop-camp.js';
@@ -9,6 +9,7 @@ import { createHarbourProps } from './prop-harbour.js';
 import { createHaycock } from './prop-haycock.js';
 import { sackLying, sackStanding } from './prop-sacks.js';
 import { createSheaf } from './prop-sheaf.js';
+import { createSiegeProps } from './prop-siege.js';
 import { createStreetProps } from './prop-street.js';
 import { createTentProps } from './prop-tents.js';
 import { createTombProps } from './prop-tombs.js';
@@ -28,8 +29,8 @@ import { CART_WHEELS, WAGON_WHEELS, createVehicleProps } from './prop-vehicles.j
  * @param {number} [o.crank] - The height of a well's windlass, metres.
  * @param {Function} [o.onStall] - Called as each market stall is begun (`createTradeProps`).
  * @returns {object} The builders of `createTradeProps`, `createTentProps`, `createCampProps`, `createVehicleProps`,
- * `createStreetProps`, `createHarbourProps`, `createDoorProps`, `createTombProps` and `createBattlefieldProps`, with `sheaf`,
- * `haycock`, `sackLying`, `sackStanding`, `CART_WHEELS` and `WAGON_WHEELS`.
+ * `createStreetProps`, `createHarbourProps`, `createDoorProps`, `createTombProps`, `createBattlefieldProps` and
+ * `createSiegeProps`, with `sheaf`, `haycock`, `sackLying`, `sackStanding`, `CART_WHEELS` and `WAGON_WHEELS`.
  */
 export function createProps({ houseKit, shapes, vnoise, hash, loft = createSculptor().loft, horse, crank, onStall }) {
   const { kitPush, kitPop, kitGable, palette } = houseKit,
@@ -54,5 +55,6 @@ export function createProps({ houseKit, shapes, vnoise, hash, loft = createSculp
     ...createDoorProps({ shapes, hash }),
     ...createTombProps({ shapes }),
     ...createBattlefieldProps({ shapes, loft, horse }),
+    ...createSiegeProps({ shapes, palette }),
   };
 }

@@ -10,6 +10,7 @@ import { createPlantTints } from '../geometry/plant-tints.js';
 import { createTrees } from '../geometry/plant-trees.js';
 import { PLAIN_GRASS, tussockGeometry } from '../geometry/plant-tussock.js';
 import { C, createUnitShapes } from '../geometry/primitives.js';
+import { SIEGE_ENGINE } from '../geometry/prop-siege.js';
 import { createProps } from '../geometry/props.js';
 import { createNoise } from '../math/noise.js';
 import { createHash, mulberry32 } from '../math/random.js';
@@ -81,6 +82,11 @@ const PROPS = {
   well: (P, B, R) => P.propWell(B, R),
   crane: (P, B, R) => P.propCrane(B, R),
   tomb: (P, B, R) => P.houseTomb(B, R, 0, 0, 0, 1, 0),
+  trebuchet: (P, B, R) => P.propTrebuchet(B, R),
+  'trebuchet at rest': (P, B, R) => P.propTrebuchet(B, R, false, 0.8),
+  mangonel: (P, B, R) => P.propMangonel(B, R),
+  'mangonel cocked': (P, B, R) => P.propMangonel(B, R, true),
+  shot: (P, B, R) => P.propShotPile(B, R),
 };
 
 test('every prop builds sound, finite parts, the same from the same seed', () => {
@@ -422,4 +428,49 @@ test('a kind with several models makes a mesh to a model, each with its far twin
   assert.equal(gathered[0].mesh.count, 60);
   assert.equal(gathered[0].full, undefined);
   assert.ok(models.includes(gathered[0].mesh.geometry));
+});
+
+// The highest and lowest point a prop reaches, and its reach along +z and -z, read from a kit built at the origin.
+function reachOf({ houseKit }, build) {
+  const kit = houseKit.kitNew();
+  houseKit.kitAt(kit, 0, 0, 0, 0, false, build, mulberry32(3));
+  let top = -Infinity,
+    bottom = Infinity,
+    front = -Infinity,
+    back = Infinity;
+  for (const key of houseKit.KIT_KEYS) {
+    const p = kit[key].parts(true).position;
+    for (let i = 0; i < p.length; i += 3) {
+      top = Math.max(top, p[i + 1]);
+      bottom = Math.min(bottom, p[i + 1]);
+      front = Math.max(front, p[i + 2]);
+      back = Math.min(back, p[i + 2]);
+    }
+  }
+  return { top, bottom, front, back };
+}
+
+test('a trebuchet stands on its sills, its arm cocked down behind it or hanging up at rest, and scales whole', () => {
+  const one = world(5),
+    { trebuchet: T } = SIEGE_ENGINE;
+  const cocked = reachOf(one, (B, R) => one.props.propTrebuchet(B, R, true)),
+    rest = reachOf(one, (B, R) => one.props.propTrebuchet(B, R, false)),
+    small = reachOf(one, (B, R) => one.props.propTrebuchet(B, R, true, 0.5));
+  assert.ok(cocked.bottom > -0.5 && cocked.bottom <= 0.01, 'nothing sinks far into the ground');
+  // cocked, the counterweight is raised over the axle and the arm's tip lies past the back of the frame
+  assert.ok(cocked.top > T.axleHeight && cocked.top < T.axleHeight + T.armLength * T.shortShare + 0.5);
+  assert.ok(cocked.back < -T.baseLength / 2);
+  // at rest the long arm stands up over the frame
+  assert.ok(rest.top > T.axleHeight + T.armLength * (1 - T.shortShare) * 0.9);
+  assert.ok(Math.abs(small.top - cocked.top * 0.5) < 0.1, 'a scale scales the whole engine');
+});
+
+test('a mangonel loosed leans its arm on the stop; cocked, the arm lies back along the frame', () => {
+  const one = world(5),
+    { mangonel: M } = SIEGE_ENGINE;
+  const loosed = reachOf(one, (B, R) => one.props.propMangonel(B, R, false)),
+    cocked = reachOf(one, (B, R) => one.props.propMangonel(B, R, true));
+  assert.ok(loosed.top > M.stopHeight && loosed.top < M.skeinHeight + M.armLength + 0.3);
+  assert.ok(cocked.top < loosed.top, 'a cocked arm lies lower than a loosed one');
+  assert.ok(cocked.back > -M.length / 2 - 0.5, 'a cocked arm stays over its frame');
 });
