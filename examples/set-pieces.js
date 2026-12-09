@@ -35,6 +35,7 @@ import {
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
 import { C, TRS } from 'roamwright/geometry/primitives.js';
 import { createProps } from 'roamwright/geometry/props.js';
+import { buildAftermath } from './set-pieces-aftermath.js';
 import { buildField } from './set-pieces-field.js';
 import { buildWorks, quarryUnderlay, quayBasinHeight, WORKS } from './set-pieces-works.js';
 import { initExample } from './stage.js';
@@ -365,6 +366,16 @@ const works = await buildWorks({
 // ── 7. A horde's ground (south, x = -40, z = -180): shelters in full near the eye and as far forms beyond ──
 const field = buildField({ worldGroup, groundAt, houseKit, kitMeshes, props, rng });
 
+// ── 8. The aftermath before the siege camp's back gate (x = -52, z = 64): the dead, picked carcasses, a pyre's bones, a ditch ──
+const aftermath = await buildAftermath({
+  worldGroup,
+  groundAt,
+  shapes,
+  props,
+  rng,
+  material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 }),
+});
+
 // ── Camera viewpoints and animation loop ──
 const VIEWS = {
   outcrops: { eye: [14, 7.2, 20], target: [1, 3.8, -8] },
@@ -374,6 +385,7 @@ const VIEWS = {
   posts: { eye: [24, 3.4, 92], target: [34, 2.2, 82] },
   siege: { eye: [-34, 13, 172], target: [-70, 3.4, 124] },
   field: field.view,
+  aftermath: aftermath.view,
   ...works.views,
 };
 const requestedView = new URLSearchParams(location.search).get('view');
