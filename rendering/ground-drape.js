@@ -189,7 +189,7 @@ export function createGroundDrapeMaterial(options = {}) {
  * @param {string} [options.cacheKey='ground-patch'] - Shader program cache key.
  * @param {Partial<typeof import('../geometry/ground-drape.js').GROUND_PATCH_DEFAULTS>} [options.shape] - Overrides to `GROUND_PATCH_DEFAULTS`.
  * @returns {{
- *   groundPatches: () => { pos: number[], colours: number[], looks: number[], index: number[], bits: number[], mesh: (parent: THREE.Object3D) => { patches: THREE.Mesh | null, bits: THREE.InstancedMesh | null } },
+ *   groundPatches: () => { pos: number[], colours: number[], looks: number[], index: number[], bits: number[], mesh: (parent: THREE.Object3D) => { patches: THREE.Mesh | null, bits: THREE.InstancedMesh | null }, meshPaced: (parent: THREE.Object3D, breathe?: () => Promise<void>) => Promise<{ patches: THREE.Mesh | null, bits: THREE.InstancedMesh | null }> },
  *   drape: (patches: object, at: object, rng: () => number, x: number, z: number, rx: number, rz: number, col: readonly [number, number, number], lift?: number, rag?: number, kind?: 'trodden' | 'cracked' | 'stain' | 'litter', breathe?: (() => Promise<void>) | null) => Promise<void>,
  *   drapeShaped: (shape: Partial<typeof import('../geometry/ground-drape.js').GROUND_PATCH_DEFAULTS>) => Function,
  *   patchSurface: () => THREE.MeshStandardMaterial,
@@ -209,12 +209,17 @@ export function createGroundDrape(options = {}) {
     return (pebble ??= buildDrapePebbleGeometry(fbm));
   }
 
-  function layBits(bits, parent) {
-    const n = bits.length / 8;
+  function createBitsMesh(n) {
     const mat = bitsMaterial ? bitsMaterial() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, transparent: true });
     const stones = new THREE.InstancedMesh(pebbleGeometry(), mat, n);
-    const hue = new THREE.Color();
-    for (let i = 0; i < n; i++) {
+    stones.castShadow = stones.receiveShadow = true;
+    stones.matrixAutoUpdate = false;
+    stones.renderOrder = 3;
+    return stones;
+  }
+
+  function fillBitRange(stones, bits, hue, from, to) {
+    for (let i = from; i < to; i++) {
       const o = i * 8;
       stones.setMatrixAt(
         i,
@@ -232,12 +237,44 @@ export function createGroundDrape(options = {}) {
       );
       stones.setColorAt(i, hue.setHex(bits[o + 7]));
     }
-    stones.castShadow = stones.receiveShadow = true;
-    stones.matrixAutoUpdate = false;
-    stones.renderOrder = 3;
+  }
+
+  function layBits(bits, parent) {
+    const n = bits.length / 8;
+    const stones = createBitsMesh(n);
+    fillBitRange(stones, bits, new THREE.Color(), 0, n);
     stones.computeBoundingSphere();
     parent.add(stones);
     return stones;
+  }
+
+  async function layBitsPaced(bits, parent, breathe, slice = 1000) {
+    const n = bits.length / 8;
+    const stones = createBitsMesh(n);
+    const hue = new THREE.Color();
+    for (let i = 0; i < n; i += slice) {
+      fillBitRange(stones, bits, hue, i, Math.min(n, i + slice));
+      if (i + slice < n) await breathe();
+    }
+    await breathe();
+    stones.computeBoundingSphere();
+    parent.add(stones);
+    return stones;
+  }
+
+  function buildPatchMesh(data) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(data.pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(data.colours, 4));
+    geo.setAttribute('aLook', new THREE.Float32BufferAttribute(data.looks, 4));
+    geo.setIndex(data.index);
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geo, patchSurface());
+    mesh.receiveShadow = true;
+    mesh.renderOrder = 2;
+    mesh.matrixAutoUpdate = false;
+    return mesh;
   }
 
   function groundPatches() {
@@ -246,19 +283,17 @@ export function createGroundDrape(options = {}) {
       ...data,
       mesh(parent) {
         if (!data.index.length) return { patches: null, bits: null };
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(data.pos, 3));
-        geo.setAttribute('color', new THREE.Float32BufferAttribute(data.colours, 4));
-        geo.setAttribute('aLook', new THREE.Float32BufferAttribute(data.looks, 4));
-        geo.setIndex(data.index);
-        geo.computeVertexNormals();
-        geo.computeBoundingSphere();
-        const mesh = new THREE.Mesh(geo, patchSurface());
-        mesh.receiveShadow = true;
-        mesh.renderOrder = 2;
-        mesh.matrixAutoUpdate = false;
+        const mesh = buildPatchMesh(data);
         parent.add(mesh);
         return { patches: mesh, bits: data.bits.length ? layBits(data.bits, parent) : null };
+      },
+      async meshPaced(parent, breathe = async () => {}) {
+        if (!data.index.length) return { patches: null, bits: null };
+        const mesh = buildPatchMesh(data);
+        await breathe();
+        parent.add(mesh);
+        const bits = data.bits.length ? await layBitsPaced(data.bits, parent, breathe) : null;
+        return { patches: mesh, bits };
       },
     };
   }

@@ -64,17 +64,8 @@ const defaultHash = createHash(42);
  * @param {string} [options.uniform=kind] Whose uniformed looks they wear (`createLookPicker`), keeping their kind's bearing.
  * @returns {object} Registered crowd record.
  */
-export function registerCrowd(
-  crowds,
-  list,
-  tones,
-  cx,
-  cz,
-  range,
-  kind,
-  { beasts = null, space = 'world', groundAt = null, hash = defaultHash, press = 0, pressShadow = true, uniform = kind } = {},
-) {
-  for (let i = 0; i < list.length; i++) {
+function initCrowdMembers(list, tones, from, to, { space, groundAt, hash }) {
+  for (let i = from; i < to; i++) {
     Object.assign(list[i], GROUND_UNKNOWN);
     const t = tones[(hash(i, 5, 31) * tones.length) | 0],
       k = 0.8 + hash(i, 9, 32) * 0.4;
@@ -90,7 +81,10 @@ export function registerCrowd(
       g.onGround = true;
     }
   }
-  const crowd = {
+}
+
+function makeCrowdEntry(list, cx, cz, range, kind, { beasts, space, press, pressShadow, uniform }) {
+  return {
     list,
     beasts,
     herd: null,
@@ -107,6 +101,58 @@ export function registerCrowd(
     press,
     pressShadow,
   };
+}
+
+export function registerCrowd(
+  crowds,
+  list,
+  tones,
+  cx,
+  cz,
+  range,
+  kind,
+  { beasts = null, space = 'world', groundAt = null, hash = defaultHash, press = 0, pressShadow = true, uniform = kind } = {},
+) {
+  initCrowdMembers(list, tones, 0, list.length, { space, groundAt, hash });
+  const crowd = makeCrowdEntry(list, cx, cz, range, kind, { beasts, space, press, pressShadow, uniform });
+  crowds.push(crowd);
+  return crowd;
+}
+
+/**
+ * Async, frame-paced counterpart to {@link registerCrowd} that initializes members (including terrain height queries)
+ * `slice` at a time with `breathe()` between slices so large armies never stall a frame during lazy set raises.
+ *
+ * @param {object[]} crowds Target crowd list.
+ * @param {object[]} list Crowd member specs (mutated into `CrowdFigure` instances).
+ * @param {number[]} tones Linear/hex garment tones.
+ * @param {number} cx Crowd center X in metres.
+ * @param {number} cz Crowd center Z in metres.
+ * @param {number} range Visibility radius in metres.
+ * @param {string} kind Crowd role/kind.
+ * @param {object} [options] Same options as {@link registerCrowd}.
+ * @param {() => Promise<unknown>} [breathe] Frame-yield callback.
+ * @param {number} [slice=1000] Members initialized between `breathe()` checks.
+ * @returns {Promise<object>} The registered crowd entry.
+ */
+export async function registerCrowdPaced(
+  crowds,
+  list,
+  tones,
+  cx,
+  cz,
+  range,
+  kind,
+  { beasts = null, space = 'world', groundAt = null, hash = defaultHash, press = 0, pressShadow = true, uniform = kind } = {},
+  breathe = async () => {},
+  slice = 1000,
+) {
+  const step = Math.max(1, slice | 0);
+  for (let i = 0; i < list.length; i += step) {
+    initCrowdMembers(list, tones, i, Math.min(list.length, i + step), { space, groundAt, hash });
+    if (i + step < list.length) await breathe();
+  }
+  const crowd = makeCrowdEntry(list, cx, cz, range, kind, { beasts, space, press, pressShadow, uniform });
   crowds.push(crowd);
   return crowd;
 }

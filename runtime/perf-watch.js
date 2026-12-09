@@ -102,10 +102,13 @@ export function createPerfWatch({
 
   beforeLogRead?.(writeLong);
 
-  // Ignore loading frames delivered after entry until interactive play starts.
+  // Ignore loading frames delivered after entry, and frames that completed while inactive (e.g. behind a black arrival veil),
+  // even when PerformanceObserver delivers their LoAF entries asynchronously right after play or a scene begins.
   let enteredAt = Infinity;
+  let activeFrom = Infinity;
   function startFrameWatch() {
     enteredAt = now();
+    activeFrom = enteredAt;
   }
 
   const Observer = page.PerformanceObserver;
@@ -113,9 +116,14 @@ export function createPerfWatch({
   let observer = null;
   if (namesFrames) {
     observer = new Observer(list => {
+      if (!isActive()) {
+        activeFrom = Math.max(activeFrom, now());
+        return;
+      }
+      const since = Math.max(enteredAt, activeFrom);
       for (const entry of list.getEntries()) {
-        const inWorld = entry.startTime + entry.duration - Math.max(entry.startTime, enteredAt);
-        if (inWorld >= longFrameMs) longFrame(inWorld, formatLongFrameAttribution(entry, enteredAt, scriptsNamed));
+        const inWorld = entry.startTime + entry.duration - Math.max(entry.startTime, since);
+        if (inWorld >= longFrameMs) longFrame(inWorld, formatLongFrameAttribution(entry, since, scriptsNamed));
       }
     });
     observer.observe({ type: 'long-animation-frame' });
@@ -132,11 +140,13 @@ export function createPerfWatch({
 
   let watched = null;
   function resetPacing() {
+    if (!isActive()) activeFrom = Math.max(activeFrom, now());
     pacing.reset();
     watched = null;
   }
 
   function watchFrame(ms, scriptMs) {
+    if (!isActive()) activeFrom = Math.max(activeFrom, now());
     const currentSubject = subject();
     if (!namesFrames && currentSubject && ms >= longFrameMs && ms < hiddenGapMs)
       longFrame(ms, `the script's update and draw ${Math.round(scriptMs)} ms`);

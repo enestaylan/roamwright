@@ -7,7 +7,7 @@
 
 import { geometryView } from '../geometry/builder.js';
 import { farCrowdFigure } from '../geometry/crowd-far.js';
-import { registerCrowd } from './crowd-update.js';
+import { registerCrowd, registerCrowdPaced } from './crowd-update.js';
 
 /**
  * Create a page-scoped crowd prepare-and-batch lifecycle bound to a crowd batch manager and list.
@@ -21,6 +21,7 @@ import { registerCrowd } from './crowd-update.js';
  * @param {string} [config.defaultSpace='world'] - Default space id for `addCrowd`.
  * @returns {{
  *   addCrowd: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string, options?: object) => object,
+ *   addCrowdPaced: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string, options?: object, breathe?: () => Promise<unknown>, slice?: number) => Promise<object>,
  *   prepareCrowds: () => import('three').BufferGeometry[],
  *   prepareWhenReady: (walkerOrdered?: () => Promise<unknown> | null | undefined) => Promise<import('three').BufferGeometry[]> | null,
  *   batchCrowds: () => object,
@@ -48,6 +49,39 @@ export function createCrowdLifecycle({
       ...(hash ? { hash } : {}),
       ...options,
     });
+  }
+
+  function addCrowdPaced(
+    list,
+    tones,
+    cx,
+    cz,
+    range,
+    kind,
+    beasts = null,
+    space = defaultSpace,
+    options = undefined,
+    breathe = async () => {},
+    slice = 1000,
+  ) {
+    return registerCrowdPaced(
+      crowds,
+      list,
+      tones,
+      cx,
+      cz,
+      range,
+      kind,
+      {
+        beasts,
+        space,
+        groundAt,
+        ...(hash ? { hash } : {}),
+        ...options,
+      },
+      breathe,
+      slice,
+    );
   }
 
   function hasPressCrowd() {
@@ -92,7 +126,7 @@ export function createCrowdLifecycle({
 
   // The same, the members' rows planned `slice` at a time with a breath between (a land's tens of thousands planned at once held
   // a frame 33-50 ms), then swapped or appended in place; a crowd added meanwhile is batched with the rest by planning again.
-  async function batchCrowdsPaced(breathe = async () => {}, slice = 4000) {
+  async function batchCrowdsPaced(breathe = async () => {}, slice = 1000) {
     const pauseUpload = yieldUpload ?? breathe;
     while (batchManager.batches?.groupCount !== crowds.length) {
       prepareCrowds();
@@ -151,5 +185,5 @@ export function createCrowdLifecycle({
     farFigures = null;
   }
 
-  return { addCrowd, batchCrowds, batchCrowdsPaced, clearFarFigures, prepareCrowds, prepareWhenReady, releaseSpace };
+  return { addCrowd, addCrowdPaced, batchCrowds, batchCrowdsPaced, clearFarFigures, prepareCrowds, prepareWhenReady, releaseSpace };
 }

@@ -16,6 +16,7 @@ export { createFigurePose, figureActor } from './figure-pose.js';
 export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
 export { horsePose } from './animal-bearing.js';
+export { forgetStillHorses, readyStillHorses, stillHorse } from './animal-horse-still.js';
 export { visitSkinnedVertices } from './skin-vertices.js';
 export { caninePose } from './animal-canine-bearing.js';
 export { catPose } from './animal-cat-bearing.js';
