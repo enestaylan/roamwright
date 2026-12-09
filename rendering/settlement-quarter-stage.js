@@ -8,40 +8,10 @@
  */
 
 import { nextFrame } from '../runtime/frame-yield.js';
-import { quadParts } from '../geometry/quad-parts.js';
-import { geometryOf } from '../geometry/builder.js';
+import { prepareBlockEntries } from './settlement-quarter-parts.js';
 
 const DEFAULT_MAX_BLOCKS = 16;
 const DEFAULT_SLICE_MS = 3;
-
-const bytesOf = parts => Object.values(parts).reduce((sum, array) => sum + array.byteLength, 0);
-
-/**
- * Assemble the geometries and residency byte/triangle counts for each kit kind of a finished block `job`.
- * Clears `job.pool` and `job.B` once the typed arrays have been packed into geometries.
- *
- * @param {object} quarter Owning `Quarter` instance.
- * @param {object} job Finished block build descriptor.
- * @param {string[]} kitKeys Ordered kit kind names (`KIT_KEYS`).
- * @returns {{ windows: Array, prepared: Array<{ kit: number, batch: object, geometry: object, bytes: number, tris: number }> }}
- */
-export function prepareBlockParts(quarter, job, kitKeys) {
-  const { parts, windows, spheres } = quarter.kitParts(job);
-  const prepared = [];
-  for (let kit = 0; kit < kitKeys.length; kit++) {
-    const part = parts[kit];
-    if (!part?.position.length) continue;
-    const fromWorker = quarter.quadFaces && job.pool && !job.mine.length;
-    const sourceVertices = fromWorker ? job.pool.ends.at(-1)[kit] / 3 : part.position.length / 3;
-    const packed = quarter.quadFaces && !fromWorker ? quadParts(part) : part;
-    const geometry = geometryOf(packed, spheres?.[kit]);
-    // Keep the reach and eviction budget in the original triangle-list bytes.
-    const bytes = (bytesOf(part) / (part.position.length / 3)) * sourceVertices;
-    prepared.push({ kit, batch: quarter.batches[kitKeys[kit]], geometry, bytes, tris: sourceVertices / 3 });
-  }
-  job.pool = job.B = null;
-  return { windows, prepared };
-}
 
 function dropJobEntry(quarter, job) {
   if (!quarter.job) return;
@@ -89,7 +59,7 @@ export function createQuarterStager({
       }
       job.sending = null;
     }
-    job.pool = job.B = null;
+    job.pool = job.B = job.prepared = null;
     if (job.c.building === job) job.c.building = null;
     dropJobEntry(quarter, job);
     onAbortJob(job);
@@ -221,23 +191,21 @@ export function createQuarterStager({
         await yieldFrame();
       }
 
-      // 4. Build geometries for newly finished blocks and compute exact per-batch reservations once.
-      const preparedByEntry = new Map();
+      // 4. Prepare packed arrays for newly finished blocks and compute exact per-batch reservations once.
       const needed = new Map(); // batch -> { vertices, indices }
       let sliceStart = now();
       for (let i = 0; i < staged.length; i++) {
         signal?.throwIfAborted();
         const entry = staged[i];
-        if (entry.job.sending || entry.job.c.building !== entry.job || (!entry.job.B && !entry.job.pool)) continue;
-        const result = prepareBlockParts(entry.quarter, entry.job, kitKeys);
-        preparedByEntry.set(entry, result);
-        for (let p = 0; p < result.prepared.length; p++) {
-          const { batch, geometry } = result.prepared[p];
-          const verts = geometry.attributes.position.count;
-          const idx = geometry.index ? geometry.index.count : 0;
+        const { quarter, job } = entry;
+        if (job.sending || job.c.building !== job || (!job.prepared && !job.B && !job.pool)) continue;
+        const { entries } = prepareBlockEntries(job, kitKeys, quarter.quadFaces);
+        for (let p = 0; p < entries.length; p++) {
+          const item = entries[p];
+          const batch = quarter.batches[item.k];
           const sum = needed.get(batch) ?? { vertices: 0, indices: 0 };
-          sum.vertices += verts;
-          sum.indices += idx;
+          sum.vertices += item.vCount;
+          sum.indices += item.iCount;
           needed.set(batch, sum);
         }
         if (!atOnce && i + 1 < staged.length && now() - sliceStart >= sliceMs) {
@@ -263,22 +231,11 @@ export function createQuarterStager({
           continue;
         }
         if (!job.sending) {
-          const preparedEntry = preparedByEntry.get(entry);
-          if (!preparedEntry) {
+          if (!job.prepared) {
             entry.installed = true;
             continue;
           }
-          const { windows, prepared } = preparedEntry;
-          job.sending = {
-            windows,
-            pieces: prepared.map(({ kit, batch, geometry, bytes, tris }) => ({
-              kit,
-              batch,
-              ticket: batch.upload(geometry),
-              bytes,
-              tris,
-            })),
-          };
+          quarter.send(job);
         }
         const pieces = job.sending.pieces;
         if (!pieces.length) {
