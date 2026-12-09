@@ -2,9 +2,8 @@
  * Town-frame fortifications: crenellated curtain walls with round or square towers and arched or lintel gates (a plan's
  * `round` gives round towers and arched gates, its `squareTowers` square towers on such a wall), of one masonry or a stone core
  * faced in brick (its `facing`, `fort-wall-face.js`), masoned walled courts with stepped plinths, masonry lifts, putlog holes, counterforts and arched gateways, and arched quay
- * gates. A plan's `towerFires` keeps a watch fire (a brazier on the tower's top, `K.doors`) on every tower of its curtain walls (not a `wallWalk` plan's great walls),
- * as a town at war or on guard keeps them by night. Builds on `land-town-ground.js`'s `gateFrame`, `fort-parts.js` and a house
- * kit's arch primitives. Worker-safe.
+ * gates; a plan's `towerFires` sets a watch fire on every curtain tower's top (`K.doors`; not on `wallWalk` great walls).
+ * Builds on `land-town-ground.js`'s `gateFrame`, `fort-parts.js` and a house kit's arch primitives. Worker-safe.
  * @module
  */
 
@@ -33,10 +32,7 @@ const GATE_LAMP_DOWN = 3.6; // lantern chain drop under passage crown in metres
 const COURT_FIRE_SIDE = 1.6;
 const COURT_FIRE_OUT = 2.2;
 const COURT_LAMP = 3.3;
-const TOWER_H = WALL_H + 4.2; // a curtain wall's tower height over the ground, metres
-const GATE_TOWER_H = WALL_H + 6.5; // a gate tower's, metres
-const ROUND_TOP = 0.3; // a round tower's floor over its shaft's height (the head's lip), metres
-const SQUARE_TOP = 0.5; // a square tower's floor over its shaft's height (its trim), metres
+const TOWER_FLOOR = { round: 0.3, square: 0.5 }; // a tower's top floor over its shaft (a round head's lip, square trim), metres
 
 const COURT_BAY = 7; // spacing between interior counterforts in metres
 const COURT_T = CITY_WALL.courtThickness;
@@ -162,23 +158,14 @@ export function createCityFortification(options = {}) {
 
   function roundTower(K, u, v, col, h, size, deep) {
     const y = K.Y(u, v);
-    addRoundTower(K.stone, {
-      x: u,
-      y,
-      z: -v,
-      diameter: size,
-      height: h,
-      deep,
-      color: col,
-      cylinder: shapes.cyl16,
-      transform,
-      loops: 4,
-    });
+    addRoundTower(K.stone, { x: u, y, z: -v, diameter: size, height: h, deep, color: col, cylinder: shapes.cyl16, transform, loops: 4 });
     wallSolid(K, u, v, size / 2, size / 2);
+    return y + h + TOWER_FLOOR.round;
   }
 
-  // A plan's `squareTowers` keeps square towers on a wall whose `round` gives it arched gates and mud brick.
-  function tower(K, u, v, col, h = TOWER_H, size = TOWER, deep = 3) {
+  // A plan's `squareTowers` keeps square towers on a wall whose `round` gives it arched gates and mud brick. Returns the height
+  // of the tower's top floor.
+  function tower(K, u, v, col, h = WALL_H + 4.2, size = TOWER, deep = 3) {
     if ((K.p.round || K.p.roundTowers) && !K.p.squareTowers) return roundTower(K, u, v, col, h, size, deep);
     const y = K.Y(u, v);
     const face = wallFace(K, col, color);
@@ -193,12 +180,7 @@ export function createCityFortification(options = {}) {
       }
     for (const s of [-1, 1]) K.stone.box(u + s * (size / 2 + 0.02), y + h * 0.62, -v, 0.12, 1.5, 0.5, [0.03, 0.028, 0.025]);
     wallSolid(K, u, v, size / 2, size / 2);
-  }
-
-  // A watch fire on a tower's top: a brazier standing on its floor, inside the merlons.
-  function towerFire(K, u, v, h) {
-    const round = (K.p.round || K.p.roundTowers) && !K.p.squareTowers;
-    K.doors.push({ lamps: [], fires: [[u, v, K.Y(u, v) + h + (round ? ROUND_TOP : SQUARE_TOP)]] });
+    return y + h + TOWER_FLOOR.square;
   }
 
   function gateArch(K, u, v, y, ang, col) {
@@ -254,9 +236,8 @@ export function createCityFortification(options = {}) {
       const s = stops[i];
       const isGateTower = gateAt !== undefined && Math.abs(Math.abs(s - gateAt) - (GATE + TOWER) / 2) < 0.01;
       if (!(skipStart && i === 0)) {
-        const h = isGateTower ? GATE_TOWER_H : TOWER_H;
-        tower(K, ...at(s), col, h);
-        if (K.p.towerFires) towerFire(K, ...at(s), h);
+        const top = tower(K, ...at(s), col, isGateTower ? WALL_H + 6.5 : undefined);
+        if (K.p.towerFires) K.doors.push({ lamps: [], fires: [[...at(s), top]] }); // a brazier on its top, inside the merlons
       }
       if (i === stops.length - 1) break;
       const next = stops[i + 1];
