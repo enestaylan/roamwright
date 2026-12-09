@@ -122,6 +122,7 @@ export {
   scatterPatchBits,
 } from './ground-drape.js';
 export { createShapeBatches, placeInstances, splitInstanceVariants } from './instances.js';
+export { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from './far-forms.js';
 export { planStreamBanks } from './stream-banks.js';
 export { SPRING_COLOURS, SPRING_HEAD, planSpringRocks, planSprings, springFrame, springWetGround } from './stream-springs.js';
 export { planShoreReeds } from './shore-reeds.js';
@@ -290,7 +291,8 @@ export { farCrowdFigure } from './crowd-far.js';
 export { STORM_WALL_DEFAULTS, stormWallArrays } from './storm-wall.js';
 export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
 export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';
-export { CAMP_DEFAULTS, buildTentLines, buildWagonLine } from './camp-layout.js';
+export { CAMP_DEFAULTS, RAMPART_DEFAULTS, buildCampRampart, buildTentLines, buildWagonLine } from './camp-layout.js';
+export { SIEGE_ENGINE, createSiegeProps } from './prop-siege.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';

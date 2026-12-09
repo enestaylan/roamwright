@@ -1,6 +1,7 @@
 // Generic streamed-set frame-hold audit built on a Roamwright page driver: raises each declared lazy set
 // on a land in turn while the visitor stands still, measures the longest animation frame held during each build,
-// and fails if any set exceeds the frame-hold limit (ms).
+// and fails if any set exceeds the frame-hold limit (ms), throws (a page error while it rose: the run stops there, naming it),
+// or does not stand within its deadline (it is recorded as timed out and the next set is raised).
 //
 //   const { runSetCost } = require('roamwright/tools/set-cost.cjs');
 //   const ok = await runSetCost(driver, { defaultAddress: 'location/harbour', argv: process.argv.slice(2) });
@@ -28,30 +29,40 @@ function parseSetCostArgs(argv, defaultAddress = '') {
 }
 
 /**
- * Sorts measured set timings, identifies sets exceeding `limitMs`, and formats report lines.
+ * Sorts measured set timings, identifies sets exceeding `limitMs`, sets that timed out and sets that threw, and formats
+ * report lines. A set that held a frame ends its line with `HELD`; one that timed out with `TIMED OUT`; one that threw
+ * with `THREW` and the error. Any of the three fails the report with a `FAILED:` line: a throw's reads `PAGE ERROR`, a time-out's
+ * `did not answer`, so that a caller watching for either ends at once.
  *
- * @param {Array<{ id: string, ms: number, took: number, stood: boolean }>} rows
+ * @param {Array<{ id: string, ms: number, took: number, stood: boolean, timedOut?: boolean, error?: string }>} rows
  * @param {object} [options]
  * @param {string} [options.address=''] Land address label.
  * @param {number} [options.limitMs=40] Longest acceptable frame in milliseconds.
- * @returns {{ sorted: Array<{ id: string, ms: number, took: number, stood: boolean }>, held: Array<object>, lines: string[], failed: boolean }}
+ * @returns {{ sorted: Array<object>, held: Array<object>, timedOut: Array<object>, threw: Array<object>, lines: string[], failed: boolean }}
  */
 function formatSetCostReport(rows, { address = '', limitMs = 40 } = {}) {
   const sorted = [...rows].sort((a, b) => b.ms - a.ms);
-  const lines = sorted.map(
-    r =>
-      `${String(r.ms).padStart(5)} ms longest frame, raised in ${String(r.took).padStart(5)} ms  ${r.id}${r.stood ? '' : '  (not fetched)'}${r.ms > limitMs ? '  HELD' : ''}`,
-  );
-  const held = sorted.filter(r => r.ms > limitMs);
+  const lines = sorted.map(r => {
+    const why = r.error ? '  THREW ' + r.error : r.timedOut ? '  TIMED OUT' : r.stood ? '' : '  (not fetched)';
+    return `${String(r.ms).padStart(5)} ms longest frame, raised in ${String(r.took).padStart(5)} ms  ${r.id}${why}${r.ms > limitMs ? '  HELD' : ''}`;
+  });
+  const held = sorted.filter(r => r.ms > limitMs),
+    timedOut = sorted.filter(r => r.timedOut && !r.error),
+    threw = sorted.filter(r => r.error);
   lines.push(`${sorted.length} sets raised on ${address}: ${held.length} held a frame over ${limitMs} ms`);
+  for (const r of threw) lines.push(`FAILED: PAGE ERROR as ${r.id} was raised: ${r.error}`);
+  if (timedOut.length) lines.push(`FAILED: ${timedOut.map(r => r.id).join(', ')} did not answer before the deadline (timed out)`);
   if (held.length) {
     lines.push(`FAILED: ${held.map(r => r.id).join(', ')} held a frame: give the builder breaths between its parts`);
   }
-  return { sorted, held, lines, failed: held.length > 0 };
+  return { sorted, held, timedOut, threw, lines, failed: held.length + timedOut.length + threw.length > 0 };
 }
 
 /**
  * Raises every declared lazy set on `address` (or the subset in `only`, in its order) and reports frame-hold times. With `--spaces`, it also times each standalone space's first build and its leave-and-rebuild.
+ * A raise that has not settled within `timeoutMs` is recorded as timed out and the next set is raised; a page error (an
+ * uncaught error or rejection) while a set rises is recorded against that set and ends the run there, so that a builder
+ * that throws inside a frame or a timer, and never settles its promise, fails in seconds and is named.
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} [options]
@@ -61,11 +72,12 @@ function formatSetCostReport(rows, { address = '', limitMs = 40 } = {}) {
  * @param {number} [options.settleMs=6000] Wait after entry so nearby sets finish before measuring.
  * @param {number} [options.pauseMs=600] Cooldown between consecutive set builds.
  * @param {string} [options.closeCardSelector='#card-x'] Optional arrival card close button id/selector.
- * @returns {Promise<boolean>} True when no set exceeded `limitMs`.
+ * @param {number} [options.timeoutMs=60000] How long a set's raise may take before it is recorded as timed out.
+ * @returns {Promise<boolean>} True when no set exceeded `limitMs`, timed out or threw.
  */
 async function runSetCost(
   driver,
-  { argv = [], defaultAddress = '', limitMs = 40, settleMs = 6000, pauseMs = 600, closeCardSelector = '#card-x' } = {},
+  { argv = [], defaultAddress = '', limitMs = 40, settleMs = 6000, pauseMs = 600, closeCardSelector = '#card-x', timeoutMs = 60000 } = {},
 ) {
   const { chromium, shell, BASE, GPU, contract: debug, enter, applyStorage, routeUrl } = driver;
   const { address, only, spaces, order } = parseSetCostArgs(argv, defaultAddress);
@@ -78,25 +90,52 @@ async function runSetCost(
     await enter(page, routeUrl(address, { base: BASE }), { waitUntil: 'load', direct: true });
     await page.waitForTimeout(settleMs);
     const rows = await page.evaluate(
-      async ({ d, filter, spaceIds, pause, closeSel, order }) => {
+      async ({ d, filter, spaceIds, pause, closeSel, deadline, order }) => {
         const g = window[d];
         const wait = ms => new Promise(r => setTimeout(r, ms));
         const frame = () => new Promise(requestAnimationFrame);
         const out = [];
+        let threw = false;
+        // Raises one set and records its longest frame. It stops waiting when the raise settles, when a page error is
+        // thrown (a builder failing in a frame or a timer never settles its promise), or at the deadline.
         const measure = async (id, raise, suffix = '') => {
           await wait(pause);
           let last = await frame();
           let longest = 0;
           let going = true;
+          let error = null;
+          const onError = e => {
+            const reason = e.error ?? e.reason ?? e.message;
+            error ??= String(reason?.message ?? reason ?? 'an error').slice(0, 200);
+          };
+          addEventListener('error', onError);
+          addEventListener('unhandledrejection', onError);
           const began = performance.now();
-          const raised = raise().then(ok => ((going = false), ok));
-          while (going) {
-            const t = await frame();
-            longest = Math.max(longest, t - last);
-            last = t;
+          let stood = false;
+          const raised = Promise.resolve()
+            .then(raise)
+            .then(
+              ok => (stood = !!ok),
+              e => onError({ error: e }),
+            )
+            .finally(() => (going = false));
+          try {
+            while (going && !error && performance.now() - began < deadline) {
+              const t = await frame();
+              longest = Math.max(longest, t - last);
+              last = t;
+            }
+            if (!going) await raised;
+          } finally {
+            removeEventListener('error', onError);
+            removeEventListener('unhandledrejection', onError);
           }
-          const stood = await raised;
-          out.push({ id: id + suffix, ms: Math.round(longest), took: Math.round(performance.now() - began), stood });
+          const row = { id: id + suffix, ms: Math.round(longest), took: Math.round(performance.now() - began), stood };
+          if (error) {
+            row.error = error;
+            threw = true;
+          } else if (going) row.timedOut = true;
+          out.push(row);
         };
         g.holdQuality(true);
         document.querySelector(closeSel)?.click();
@@ -111,10 +150,11 @@ async function runSetCost(
         };
         if (filter.length)
           for (const id of filter) {
+            if (threw) break;
             if (g.sets.declared().some(s => s.id === id)) await measure(id, () => g.sets.raise(id));
           }
         else if (!spaceIds.length)
-          for (;;) {
+          while (!threw) {
             // the declared sets not yet raised; a set may declare others as the land fills in, so asked afresh each turn
             const left = g.sets.declared().filter(s => !out.some(r => r.id === s.id));
             if (!left.length) break;
@@ -122,7 +162,7 @@ async function runSetCost(
               order === 'declared' ? left[0] : order === 'reverse' ? left[left.length - 1] : left[Math.floor(random() * left.length)];
             await measure(next.id, () => g.sets.raise(next.id));
           }
-        for (const id of spaceIds) {
+        for (const id of threw ? [] : spaceIds) {
           if (typeof g.enterVision !== 'function' || typeof g.leaveVision !== 'function')
             throw new Error('this page has no standalone-space journey');
           await measure(id, () => g.enterVision(id).then(() => g.space.id === id));
@@ -134,7 +174,7 @@ async function runSetCost(
         }
         return out;
       },
-      { d: debug, filter: only, spaceIds: spaces, pause: pauseMs, closeSel: closeCardSelector, order },
+      { d: debug, filter: only, spaceIds: spaces, pause: pauseMs, closeSel: closeCardSelector, deadline: timeoutMs, order },
     );
     if (order !== 'declared' && !only.length)
       console.log(

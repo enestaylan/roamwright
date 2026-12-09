@@ -17,6 +17,7 @@ import {
   troopSlot,
 } from '../motion/troop-director.js';
 import { applyTroopCue } from '../motion/troop-cues.js';
+import { troopMemberLift } from '../motion/troop-lift.js';
 import { createVolleyState } from '../motion/troop-volleys.js';
 import { createTroopDirector } from '../rendering/troop-director.js';
 import { createTroopVolleys } from '../rendering/troop-volleys.js';
@@ -129,6 +130,55 @@ test('applyTroopCue and stepTroopMember drive go, fight, fall, rise, role, show 
   assert.ok(a.list.every(g => g.role === 'ready'));
   sendTroopMember(a.list[0], 5, 5, 0, 0, 0.5);
   assert.equal(a.list[0].ax, 5);
+
+  // Standing a hidden troop anew (a scene reset) unsettles members already shown, so they hide at once even on screen
+  b.spec.hide = true;
+  for (const g of b.list) g.out = 1;
+  standTroop(b);
+  assert.ok(b.list.every(g => g.home === TROOP_UNSEEN && g.out === -1));
+  b.spec.hide = undefined;
+});
+
+test('a troop stands raised whole by its lift, or heaped into a mound highest at its middle, and shoots from where it stands', () => {
+  assert.equal(troopMemberLift({}, 0.5, 0, 0.5), 0);
+  assert.equal(troopMemberLift({ lift: 6 }, 0.2, 0.9, 0.1), 6);
+  // the middle of a heap is its top; its front and rear ranks and its edges lie on the ground it stands on
+  assert.ok(troopMemberLift({ heap: 2 }, 0.5, 0, 0) >= 1.4);
+  assert.equal(troopMemberLift({ heap: 2, lift: 1 }, 0, 0, 0.9), 1);
+  assert.equal(troopMemberLift({ heap: 2 }, 0.5, 1, 0.9), 0);
+  const roofSpec = { n: 12, wide: 6, kind: 'trooper', lift: 7.5 },
+    roof = { ...musterTroop(roofSpec, mulberry32(5)), spec: roofSpec, at: { x: 0, z: 0 }, yaw: 0 };
+  standTroop(roof);
+  assert.ok(roof.list.every(g => g.lift === 7.5));
+  const heapSpec = { n: 40, wide: 8, kind: 'guard', heap: 1.6, down: true },
+    heap = { ...musterTroop(heapSpec, mulberry32(6)), spec: heapSpec, at: { x: 0, z: 0 }, yaw: 0 };
+  standTroop(heap);
+  const lifts = heap.list.map(g => g.lift);
+  assert.ok(Math.max(...lifts) > 1 && Math.min(...lifts) === 0);
+  // a rider keeps the saddle however the troop is raised
+  const riders = { n: 4, wide: 4, mounted: true, lift: 3 },
+    mounted = { ...musterTroop(riders, mulberry32(7)), spec: riders, at: { x: 0, z: 0 }, yaw: 0 };
+  standTroop(mounted);
+  assert.ok(mounted.list.every(g => g.lift === TROOP_SADDLE));
+  // archers on the roof loose from its height, and their shafts come down on whoever stands on a heap at its height
+  const volleys = createVolleyState({ pool: 8, gravity: 9.8, speed: 40, stick: 4, saddle: 1.2, unseen: TROOP_UNSEEN }),
+    archers = { list: [{ ax: 0, az: 0, lift: 7.5, fall: 0, home: 0 }], ranged: true },
+    targets = { list: [{ ax: 0, az: 40, lift: 1.2, fall: 0, home: 0 }] };
+  assert.ok(
+    volleys.launch(
+      archers,
+      targets,
+      () => 0,
+      0,
+      () => 0.5,
+    ).fired > 0,
+  );
+  let from = NaN,
+    to = NaN;
+  volleys.sample(0.141, null, (_i, _x, y) => (from = y)); // the shaft as it leaves the string
+  volleys.sample(3, (_i, _x, y) => (to = y));
+  assert.ok(Math.abs(from - 9.05) < 0.05, `loosed from ${from}`);
+  assert.ok(Math.abs(to - 1.35) < 1e-4, `struck at ${to}`);
 });
 
 test('a troop can retreat facing forward and cheer without creating new crowd members', () => {

@@ -29,6 +29,10 @@ export const GROUND_PATCH_KINDS = Object.freeze({
  * {@link drapeGroundPatch} and {@link scatterPatchBits}.
  */
 export const GROUND_PATCH_DEFAULTS = Object.freeze({
+  /** Metres between a patch's rings of vertices, out from its middle (a trodden patch has eight at least, others five). */
+  ringStep: 3.5,
+  /** Metres between a patch's vertices round its rim (thirty at least). */
+  segmentStep: 5,
   /** Fraction of patch radius out to which the patch remains full thickness. */
   fadeFrom: 0.6,
   /** Rim-fade noise modulation amplitude so patch edges break up organically. */
@@ -170,8 +174,8 @@ export async function drapeGroundPatch(patches, at, rng, x, z, rx, rz, col, opti
   const { lift = 0.04, rag = 0.12, kind = 'trodden', breathe = null, fbm = defaultFbm() } = options;
   const cfg = options.shape ? { ...GROUND_PATCH_DEFAULTS, ...options.shape } : GROUND_PATCH_DEFAULTS;
   const trodden = kind === 'trodden';
-  const rings = Math.max(trodden ? 8 : 5, Math.ceil(Math.max(rx, rz) / 3.5));
-  const segs = Math.max(30, Math.ceil((Math.max(rx, rz) * TAU) / 5));
+  const rings = Math.max(trodden ? 8 : 5, Math.ceil(Math.max(rx, rz) / cfg.ringStep));
+  const segs = Math.max(30, Math.ceil((Math.max(rx, rz) * TAU) / cfg.segmentStep));
   const { pos, colours, looks, index } = patches;
   const first = pos.length / 3;
   const edge = Array.from({ length: segs }, () => 1 + (rng() - 0.5) * 2 * rag);
