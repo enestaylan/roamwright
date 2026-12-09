@@ -269,13 +269,14 @@ const FIGURE_ACTS = {
     'flat',
   ),
   // a grab at someone across a table or a gap: lunged forward from the waist, both hands out and closed on their clothes at
-  // the chest, held there, then let go slowly and the body drawn back upright
+  // the chest, held there, then let go slowly and the body drawn back upright (the arms raised past the bend of the waist, so
+  // the hands come out at chest height rather than hanging)
   seize: defineAct(
     3.6,
     'both',
     [
-      [0.1, { ...arms(-1.38, -0.42, -0.12, 0.1), bend: 0.95, lean: 0.1, shift: 0.08, nod: -0.42, shrug: 0.25 }],
-      [0.78, { ...arms(-1.3, -0.62, -0.1, 0.1), bend: 0.92, lean: 0.08, shift: 0.06, nod: -0.38, shrug: 0.2 }],
+      [0.1, { ...arms(-2.3, -0.2, -0.12, 0.1), bend: 0.95, lean: 0.1, shift: 0.08, nod: -0.42, shrug: 0.25 }],
+      [0.78, { ...arms(-2.2, -0.35, -0.1, 0.1), bend: 0.92, lean: 0.08, shift: 0.06, nod: -0.38, shrug: 0.2 }],
       [0.95, { ...arms(-0.55, -0.9, 0, 0), bend: 0.25, nod: -0.1 }],
     ],
     null,

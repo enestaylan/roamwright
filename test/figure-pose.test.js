@@ -474,6 +474,7 @@ test('a seize lunges both hands far out and holds them, the seized are drawn for
   play(motion, [grabber, held], 1.6, clock);
   assert.ok(reach(grabber, grabber.handR) > restReach + 0.45, 'the right hand out across the gap');
   assert.ok(reach(grabber, grabber.handL) > restReach + 0.45, 'and the left beside it');
+  assert.ok(world(grabber.handR).y > 1.0, 'at the height of a chest, not hanging');
   assert.ok(world(held.handR).y > restChest + 0.3, 'the seized raise their hands to the wrists that hold them');
   play(motion, [grabber, held], 2.6, clock);
   assert.ok(reach(grabber, grabber.handR) < restReach + 0.2, 'let go, and upright again');
