@@ -262,7 +262,7 @@ try {
             'animals.html': ['Dragon', 'Serpent'],
             'scenes.html': ['Fallen', 'Flight drop'],
             'fortification.html': ['Weathered'],
-            'town-fittings.html': ['Terraced stair'],
+            'town-fittings.html': ['Terraced stair', 'Strand'],
           }[example];
           for (const name of viewNames) {
             const view = page.getByRole('button', { name, exact: true });
@@ -294,7 +294,7 @@ try {
         }
         if (example === 'set-pieces.html') {
           let previous = captures.at(-1);
-          for (const name of ['Quarry pit', 'Ore tubs & tips', 'Ploughs', 'Siege lines']) {
+          for (const name of ['Quarry pit', 'Ore tubs & tips', 'Ploughs', 'Siege lines', 'Aftermath', 'Steppe camp']) {
             const button = page.getByRole('button', { name, exact: true });
             await button.click();
             assert.equal(await button.getAttribute('aria-pressed'), 'true', name + ' view activates');

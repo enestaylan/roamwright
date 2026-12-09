@@ -34,8 +34,11 @@ import {
 } from 'roamwright';
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
 import { C, TRS } from 'roamwright/geometry/primitives.js';
+import { SIEGE_WORKS, barricade, ramHousing, ramLog, siegeLadder } from 'roamwright/geometry/prop-siege.js';
 import { createProps } from 'roamwright/geometry/props.js';
+import { buildAftermath } from './set-pieces-aftermath.js';
 import { buildField } from './set-pieces-field.js';
+import { buildSteppe } from './set-pieces-steppe.js';
 import { buildWorks, quarryUnderlay, quayBasinHeight, WORKS } from './set-pieces-works.js';
 import { initExample } from './stage.js';
 
@@ -305,7 +308,7 @@ silhouette.updateMatrix();
 silhouette.renderOrder = dustCurtain.mesh.renderOrder - 1;
 
 // ── 5. Siege lines (south-west, x = -64, z = 112): a fortified camp's bank and stakes round its tent lines, and before its
-// gate a trebuchet cocked, a mangonel loosed and their shot ──
+// gate a trebuchet cocked, a mangonel loosed and their shot, a ram and its ladders; its back gate barricaded ──
 const siegeSpot = createSpotFrame({ ground: groundAt, origin: { x: -64, z: 112 }, createBuilder: () => new GeometryBuilder() });
 const siegeKit = houseKit.kitNew();
 const siegeBank = new GeometryBuilder();
@@ -347,6 +350,22 @@ for (const [across, ahead, build] of [
   const [px, pz] = before(across, ahead);
   houseKit.kitAt(siegeKit, siegeSpot.x0 + px, siegeSpot.Y(px, pz), siegeSpot.z0 + pz, siegeTurn, false, build, rng);
 }
+// a ram's housing with its log hung in it and ladders laid ready beside the engines, and the back gate barricaded with carts,
+// beams and barrels (the siege works at a wall)
+const siegeWorks = new GeometryBuilder();
+{
+  const [rx, rz] = before(4, 22);
+  siegeWorks.M = TRS(siegeSpot.x0 + rx, siegeSpot.Y(rx, rz), siegeSpot.z0 + rz, 1, 1, 1, siegeTurn + Math.PI).clone(); // its head toward the walls
+  ramHousing(siegeWorks, shapes, rng, 0, 0, 0);
+  ramLog(siegeWorks, shapes, 0, 0, 0);
+  for (const lx of [-3.4, -4.2, -5])
+    siegeLadder(siegeWorks, shapes, lx, 0.05, 4, 0.12 + (lx + 5) * 0.05, -3.5, C(SIEGE_WORKS.timber[1], 0.08, rng));
+  siegeWorks.M = null;
+  const [ax, az] = before(-5, -19),
+    [bx, bz] = before(5, -19);
+  barricade(siegeWorks, shapes, rng, groundAt, siegeSpot.x0 + ax, siegeSpot.z0 + az, siegeSpot.x0 + bx, siegeSpot.z0 + bz);
+}
+siegeWorks.mesh(woodMat, worldGroup);
 kitMeshes.kitStatic(siegeKit, worldGroup);
 siegeBank.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0 }), worldGroup);
 siegeStakes.mesh(woodMat, worldGroup);
@@ -365,6 +384,20 @@ const works = await buildWorks({
 // ── 7. A horde's ground (south, x = -40, z = -180): shelters in full near the eye and as far forms beyond ──
 const field = buildField({ worldGroup, groundAt, houseKit, kitMeshes, props, rng });
 
+// ── 8. The aftermath before the siege camp's back gate (x = -52, z = 64): the dead, picked carcasses, a pyre's bones, a ditch ──
+const aftermath = await buildAftermath({
+  worldGroup,
+  groundAt,
+  shapes,
+  props,
+  rng,
+  material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 }),
+});
+
+// ── 9. A steppe camp (x = 70, z = -110): yurts round a hearth ring, standards and a line of skulls on poles, a storm-felled tree
+// and a dry conduit on piers ──
+const steppe = buildSteppe({ worldGroup, groundAt, shapes, rng, materials: { wood: woodMat, stone: stoneMat } });
+
 // ── Camera viewpoints and animation loop ──
 const VIEWS = {
   outcrops: { eye: [14, 7.2, 20], target: [1, 3.8, -8] },
@@ -374,6 +407,8 @@ const VIEWS = {
   posts: { eye: [24, 3.4, 92], target: [34, 2.2, 82] },
   siege: { eye: [-34, 13, 172], target: [-70, 3.4, 124] },
   field: field.view,
+  aftermath: aftermath.view,
+  steppe: steppe.view,
   ...works.views,
 };
 const requestedView = new URLSearchParams(location.search).get('view');
