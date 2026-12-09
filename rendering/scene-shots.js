@@ -182,7 +182,7 @@ export function createSceneShots({
     const day = getDay(),
       frame = getFrame();
     practicalFlame?.update(d.l, sp.id, !!sp.indoors, day, getElapsed());
-    const jumped = getStageLights ? getStageLights().update(d.p, d.l, !!closer, day, dt) : false;
+    const jumped = getStageLights ? getStageLights().update(d.p, d.l, !!closer, day, dt, actorList) : false;
     if (jumped) dropHistory?.();
     const reach = d.p.distanceTo(d.l);
     if (closer) {

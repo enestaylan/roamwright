@@ -326,6 +326,28 @@ test('stage lights cut at a jump and keep their strength on the subject; keys an
   const shot = { p: new THREE.Vector3(10, 0, 0), l: new THREE.Vector3(), drawn: -1 };
   const lens = frame(shot, 10, 1 / 60, 60, 60, 0.6);
   assert.ok(shot.p.x > 10 && lens >= 60 - 5.5);
+
+  // Fire bounce light stays clear of foreground actors standing between lens and look target and preserves irradiance across decay.
+  const fire = { position: new THREE.Vector3(-0.8, 2.8, -0.3), intensity: 10, on: true, flicker: 1 };
+  const b2 = new THREE.PointLight(0xffa654, 0, 8, 2);
+  const bSoft = new THREE.PointLight(0xffa654, 0, 8, 1.2);
+  const s2 = createStageLights({ fill: new THREE.SpotLight(), rim: new THREE.SpotLight(), bounce: b2, fire });
+  const sSoft = createStageLights({ fill: new THREE.SpotLight(), rim: new THREE.SpotLight(), bounce: bSoft, fire });
+  const camPos = new THREE.Vector3(-8.5, 2.4, 1.15);
+  const aimPos = new THREE.Vector3(0, 0.6, -0.2);
+  s2.update(camPos, aimPos, false, 1, 1);
+  sSoft.update(camPos, aimPos, false, 1, 1);
+  const d2 = b2.position.distanceTo(aimPos);
+  const dSoft = bSoft.position.distanceTo(aimPos);
+  assert.ok(Math.abs(b2.intensity / d2 ** 2 - bSoft.intensity / dSoft ** 1.2) < 1e-6, 'irradiance at aim matches across decay');
+
+  const foregroundActor = { active: true, pose: 'idle', x: -2.77, y: 0, z: 0.14, height: 2.12 };
+  sSoft.update(camPos, aimPos, false, 1, 1, [foregroundActor]);
+  const actorShoulder = new THREE.Vector3(foregroundActor.x, foregroundActor.y + foregroundActor.height * 0.85, foregroundActor.z);
+  assert.ok(
+    bSoft.position.distanceTo(actorShoulder) >= 1.8,
+    `bounce light stays clear of foreground actor (${bSoft.position.distanceTo(actorShoulder).toFixed(2)} m)`,
+  );
 });
 
 test('moving sources track their position without displacing a stationary cubemap', () => {
