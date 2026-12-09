@@ -301,7 +301,21 @@ export { BURNED_QUAY, burnedPier, quayDebris } from './burned-quay.js';
 export { DRY_CONDUIT, conduitRun } from './dry-conduit.js';
 export { TOPPLED_TREE, toppledTree } from './toppled-tree.js';
 export { FIELD_ARMS, strewArms } from './prop-battlefield.js';
-export { BONE_TONES, FALLEN_FIELD, RIB_RACK, beastSkull, createRemains, femur, longBone, ribRack, skull, strewFallen } from './remains.js';
+export {
+  BONE_TONES,
+  FALLEN_FIELD,
+  RIB_RACK,
+  ashBoneMound,
+  beastSkull,
+  charredBoneScatter,
+  createRemains,
+  emberBoneHeap,
+  femur,
+  longBone,
+  ribRack,
+  skull,
+  strewFallen,
+} from './remains.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
