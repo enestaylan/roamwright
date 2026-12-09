@@ -12,6 +12,29 @@ export { clusterTriangleMesh } from './vertex-cluster.js';
 export { stillMesh } from './still-mesh.js';
 export { buildLooseGarment } from './loose-garment.js';
 export { buildHandProp } from './hand-props.js';
+export {
+  WATERSKIN_SIZE,
+  buildBlanketDecoy,
+  buildBoneWhistle,
+  buildCarriedChild,
+  buildClayBomb,
+  buildClayBrick,
+  buildConchShell,
+  buildFestivalMask,
+  buildFoldedCloth,
+  buildFuseCoil,
+  buildFuseCord,
+  buildGlassVial,
+  buildGoblet,
+  buildHandLantern,
+  buildHideBundle,
+  buildMunitionsCrate,
+  buildOpenBook,
+  buildPlainStone,
+  buildSeveredHead,
+  buildTravelPack,
+  buildWaterskin,
+} from './scene-props.js';
 export { looseHeldGear } from './figure-gear.js';
 export { createUnitShapes, createFigureUnitShapes, goredDomeGeometry } from './primitives.js';
 
