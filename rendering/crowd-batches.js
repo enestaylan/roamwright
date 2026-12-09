@@ -7,7 +7,6 @@
  */
 
 import * as THREE from 'three';
-import { geometryView } from '../geometry/builder.js';
 import { clamp, TAU } from '../math/scalar.js';
 import { createHash } from '../math/random.js';
 import { SHOULDERS } from '../motion/figure-bones.js';
@@ -29,16 +28,16 @@ import {
   crowdRig,
 } from './crowd-rig.js';
 import { CROWD_POSE_ROWS, foldOf, planCrowdRows, planCrowdRowsAppend, rowsAtOnce } from './crowd-rows.js';
-import { applyAppendedBatches, canAppendGroups, makeCrowdVariant, sendPoseAppendPlan, sendPoseRows } from './crowd-append.js';
-import { onCardOnly } from './textures.js';
 import {
-  applyCrowdSkinning,
-  bakeCrowdFrame,
-  buildFarCrowdBatches,
-  castCrowdShadow,
-  createCrowdBatch,
-  flushCrowdBatch,
-} from './crowd-skinning.js';
+  applyAppendedBatches,
+  canAppendGroups,
+  createLookBatches,
+  makeCrowdVariant,
+  sendFullPoseRows,
+  sendPoseAppendPlan,
+} from './crowd-append.js';
+import { onCardOnly } from './textures.js';
+import { applyCrowdSkinning, bakeCrowdFrame, buildFarCrowdBatches, createCrowdBatch, flushCrowdBatch } from './crowd-skinning.js';
 
 const defaultHash = createHash(42);
 
@@ -87,8 +86,6 @@ export const DEFAULT_BY_ROLE = Object.freeze({
   wait: [0, 2, 5],
   carry: [4],
 });
-const LEVELS = [' near', ' medium', ' light'];
-
 const ONE_TRIANGLE = {
   position: new Float32Array(9),
   normal: new Int8Array(9),
@@ -314,26 +311,7 @@ export function createCrowdBatches({
     walkTextures.push(...baked);
   }
 
-  function makeLookBatches(v, batches, capacity) {
-    const { geos } = figures[v.i];
-    return capacity
-      ? geos.map((geo, level) => {
-          const batch = createCrowdBatch(
-            scene,
-            geometryView(geo),
-            capacity,
-            v.mat,
-            v.casting,
-            'Crowd ' + v.kind + LEVELS[level],
-            false,
-            v.first,
-          );
-          castCrowdShadow(scene, batch, geometryView(geos[2]), v.casting, capacity);
-          batches.push(batch);
-          return batch;
-        })
-      : [];
-  }
+  const makeLookBatches = (v, batches, capacity) => createLookBatches(scene, figures, v, batches, capacity);
 
   function raiseLook(v, batches) {
     if (v.lod) return;
@@ -406,18 +384,7 @@ export function createCrowdBatches({
     for (const v of due) if (wanted.has(v)) installLook(v);
   }
 
-  // A plan's pose texture, made and sent to the card `bandBytes` of rows at a time while the batches standing still draw (yields
-  // after each band): sent at once, by the frame that first drew it, a land's tens of thousands came to some 30 MB and held it
-  // 50-80 ms. Without `uploadTexture` it is only made, and goes up with the first frame that draws it.
-  function* sendPoses(rows, bandBytes = resolveBandBytes()) {
-    const width = CROWD_POSE_WIDTH * rows.fold,
-      height = Math.ceil(rows.people / rows.fold);
-    rows.texture = new THREE.DataTexture(rows.data, width, height, THREE.RGBAFormat, THREE.FloatType);
-    if (!uploadTexture) return;
-    yield* sendPoseRows(rows.texture, 0, height, height, uploadTexture, bandBytes);
-    rows.sent = true;
-  }
-
+  const sendPoses = (rows, bandBytes = resolveBandBytes()) => sendFullPoseRows(rows, uploadTexture, bandBytes);
   const makeVariant = (i, size, mat, first, casting) => makeCrowdVariant(looks, i, size, mat, first, casting);
   const canAppend = allGroups => canAppendGroups(activeBatches, poseTexture, allGroups);
   const crowdRowsAppend = (newGroups, slice) => planCrowdRowsAppend(newGroups, rowOptions, activeBatches?.people ?? 0, slice);

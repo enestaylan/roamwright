@@ -51,5 +51,18 @@ export function createGpuFence(renderer) {
     drop();
   }
 
-  return { mark, busy, drain, drop };
+  // Yields frames (capped at `maxTries`) while a shared frame upload budget is already full.
+  async function waitSharedRoom(handOver, yieldFrame, maxTries = 2) {
+    for (let tries = 0; tries < maxTries && handOver?.frameFull?.(); tries++) await yieldFrame();
+  }
+
+  return { mark, busy, drain, waitSharedRoom, drop };
+}
+
+/** Whether a frame with `byteBudget` (or shared `handOver`) still has room for `bytes` more upload work. */
+export function hasUploadRoom(handOver, bytes, didWorkThisFrame, byteBudget, bytesThisFrame) {
+  if (!didWorkThisFrame) return true;
+  if (handOver?.frameFull?.()) return false;
+  if (handOver?.shareLeft) return handOver.shareLeft() >= bytes;
+  return bytesThisFrame + bytes <= byteBudget;
 }

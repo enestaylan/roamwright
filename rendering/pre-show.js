@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { RENDER_LAYERS } from './context.js';
 import { createPixelDrawer, vertexLayoutKey } from './pixel-draw.js';
-import { createGpuFence } from './gpu-fence.js';
+import { createGpuFence, hasUploadRoom } from './gpu-fence.js';
 import { createShadowReveal } from './shadow-reveal.js';
 import { createMatchingRenderTarget, describeRenderTargetFormat } from './target-format.js';
 import { nextFrame } from '../runtime/frame-yield.js';
@@ -21,8 +21,6 @@ const DEFAULT_BYTES_PER_FRAME = 4e6;
 const DEFAULT_MESHES_PER_FRAME = 2;
 const DEFAULT_TEXTURES_PER_FRAME = 1;
 const DEFAULT_SHADOW_BATCH_SIZE = 2;
-const MAX_BUSY_YIELDS = 2; // cap yields when another uploader already filled the frame
-const MAX_FENCE_WAITS = 6; // cap frames waited for a GPU upload fence (prevents stalling in background tabs)
 
 const MATERIAL_TEXTURE_SLOTS = [
   'map',
@@ -214,10 +212,7 @@ export function createPreShow({
 
   const shadows = createShadowReveal({ painted, batchSize: shadowBatchSize });
   const fence = createGpuFence(renderer);
-
-  const hasRoomFor = (bytes, didWorkThisFrame, byteBudget, bytesThisFrame) =>
-    !didWorkThisFrame ||
-    (!handOver?.frameFull?.() && (handOver?.shareLeft ? handOver.shareLeft() >= bytes : bytesThisFrame + bytes <= byteBudget));
+  const hasRoomFor = (bytes, didWork, byteBudget, bytesThisFrame) => hasUploadRoom(handOver, bytes, didWork, byteBudget, bytesThisFrame);
 
   function ensureScratchTarget() {
     const live = target?.() ?? null;
@@ -390,10 +385,8 @@ export function createPreShow({
       meshesThisFrame = 0;
     };
 
-    const yieldFrame = () => fence.drain(painted, signal, resetFrame, MAX_FENCE_WAITS);
-    const waitForSharedRoom = async () => {
-      for (let tries = 0; tries < MAX_BUSY_YIELDS && handOver?.frameFull?.(); tries++) await yieldFrame();
-    };
+    const yieldFrame = () => fence.drain(painted, signal, resetFrame);
+    const waitForSharedRoom = () => fence.waitSharedRoom(handOver, yieldFrame);
 
     const frameAtLimit = () => (handOver?.frameFull ? handOver.frameFull() : bytesThisFrame >= byteBudget);
     const fenceThreshold = Math.max(1, byteBudget * 0.25);

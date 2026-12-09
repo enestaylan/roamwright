@@ -7,10 +7,45 @@
  */
 
 import * as THREE from 'three';
+import { geometryView } from '../geometry/builder.js';
 import { CROWD_BONES } from '../geometry/crowd-weld.js';
 import { CROWD_POSE_WIDTH } from './crowd-rig.js';
 import { foldOf } from './crowd-rows.js';
-import { createFarCrowdPair, growCrowdBatch, growCrowdCapacity } from './crowd-skinning.js';
+import { castCrowdShadow, createCrowdBatch, createFarCrowdPair, growCrowdBatch, growCrowdCapacity } from './crowd-skinning.js';
+
+const LOOK_LEVELS = [' near', ' medium', ' light'];
+
+/** Creates the 3 LOD instanced batches and shadow proxies for one raised crowd look. */
+export function createLookBatches(scene, figures, v, batches, capacity) {
+  const { geos } = figures[v.i];
+  return capacity
+    ? geos.map((geo, level) => {
+        const batch = createCrowdBatch(
+          scene,
+          geometryView(geo),
+          capacity,
+          v.mat,
+          v.casting,
+          'Crowd ' + v.kind + LOOK_LEVELS[level],
+          false,
+          v.first,
+        );
+        castCrowdShadow(scene, batch, geometryView(geos[2]), v.casting, capacity);
+        batches.push(batch);
+        return batch;
+      })
+    : [];
+}
+
+/** Streams a freshly planned pose texture to the GPU in `bandBytes` slices. */
+export function* sendFullPoseRows(rows, uploadTexture, bandBytes) {
+  const width = CROWD_POSE_WIDTH * rows.fold,
+    height = Math.ceil(rows.people / rows.fold);
+  rows.texture = new THREE.DataTexture(rows.data, width, height, THREE.RGBAFormat, THREE.FloatType);
+  if (!uploadTexture) return;
+  yield* sendPoseRows(rows.texture, 0, height, height, uploadTexture, bandBytes);
+  rows.sent = true;
+}
 
 /** Creates one variant slot descriptor for `looks[i]`. */
 export function makeCrowdVariant(looks, i, size, mat, first, casting) {
