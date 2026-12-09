@@ -1,15 +1,7 @@
 // Offline scene camera-ground clearance guard (no browser, no Three.js).
 // Samples each scene's scripted camera track along its path at fixed intervals and fails any
 // sample where the eye falls below the ground or closer than the minimum clearance height.
-//
-//   const {
-//     checkSceneCameraGround,
-//     checkCatalogCameraGround,
-//     formatCameraGroundReport,
-//     parseCameraGroundArgs,
-//   } = require('roamwright/tools/scene-camera-ground.cjs');
-//
-// Worlds supply their own land height sampler and anchor resolver.
+// Require `roamwright/tools/scene-camera-ground.cjs` and pass a land height sampler and anchor resolver.
 'use strict';
 
 /** Default sampling interval along each scene's camera track (seconds). */

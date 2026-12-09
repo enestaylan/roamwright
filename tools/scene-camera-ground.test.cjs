@@ -87,16 +87,16 @@ test('checkSceneCameraGround flags underground and sub-1.2 m eyes across hills a
     dur: 7,
     steps: [[5, 'anchor', 'ridge']],
     cam: [
-      // t=0..1.5: over valley (ground=5), eye=7 (clearance +2.0 m, OK)
+      // over valley (ground 5 m, eye 7 m, clearance +2.0 m)
       [0, 0, 2, 0, 0, 1, 5, 1],
       [1.5, 0, 2, 0, 0, 1, 5, 0],
-      // t=2..3.5: over hill (x=30, ground=15), eye=5+3=8 (clearance -7.0 m, UNDERGROUND)
+      // over hill at x 30 (ground 15 m, eye 8 m, clearance -7.0 m, underground)
       [2, 30, 3, 0, 0, 1, 0, 1],
       [3.5, 30, 3, 0, 0, 1, 0, 0],
-      // t=4..4.5: back over valley (ground=5), eye=7 (clearance +2.0 m, OK)
+      // back over valley (ground 5 m, eye 7 m, clearance +2.0 m)
       [4, 0, 2, 0, 0, 1, 5, 1],
       [4.5, 0, 2, 0, 0, 1, 5, 0],
-      // t=5..7: anchor shifted to ridge (y=8, ground=8), eye=8+0.9=8.9 (clearance +0.9 m < 1.2 m)
+      // anchor shifted to ridge (ground 8 m, eye 8.9 m, clearance +0.9 m below 1.2 m)
       [5, 0, 0.9, 0, 0, 1, 5, 1],
       [7, 0, 0.9, 0, 0, 1, 5, 0],
     ],
