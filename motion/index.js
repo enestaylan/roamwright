@@ -54,7 +54,6 @@ export {
   TROOP_SEEN_FROM,
   TROOP_TEAM,
   TROOP_UNSEEN,
-  applyTroopCue,
   defaultTroopRole,
   marchPace,
   musterTroop,
@@ -64,6 +63,7 @@ export {
   stepTroopMember,
   troopSlot,
 } from './troop-director.js';
+export { applyTroopCue } from './troop-cues.js';
 export { troopMemberLift } from './troop-lift.js';
 export { TROOP_VOLLEY_DEFAULTS, createVolleyState } from './troop-volleys.js';
 

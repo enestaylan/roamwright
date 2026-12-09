@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { PLOUGHMAN_STANCE, createCrowdLifecycle, createFootShadows, createPloughTeam, mulberry32, posePloughman } from '../index.js';
+import {
+  PLOUGHMAN_STANCE,
+  createCrowdLifecycle,
+  createFootShadows,
+  createPloughTeam,
+  mulberry32,
+  planCrowdRows,
+  posePloughman,
+  rowsAtOnce,
+} from '../index.js';
 
 test('createFootShadows culls past reach and fades smoothly with distance', () => {
   const scene = new THREE.Scene();
@@ -123,4 +132,76 @@ test('createCrowdLifecycle prepares far figures, bakes walks and batches crowds 
     ['set', 1],
   ]);
   lifecycle.clearFarFigures();
+});
+
+test('crowd rows planned a slice at a time are the rows planned at once, and leave the members as they were', () => {
+  const member = (k, extra = {}) => ({ c1: new THREE.Color(0x336699), s: 1, sp: 1 + k / 10, yaw: k, ...extra });
+  const groups = [
+    { kind: 'city', list: [0, 1, 2, 3, 4].map(k => member(k)) },
+    { kind: 'herd', beasts: {}, list: [member(9)] },
+    { kind: 'mob', list: [5, 6, 7].map(k => member(k, { distance: 12 })) },
+  ];
+  const options = {
+    looks: [
+      ['plain', { h: 1 }],
+      ['tall', { h: 1.1 }],
+    ],
+    resolveLook: (c, g, i) => (c.kind === 'mob' ? 1 : i % 2),
+    hash: (x, y, salt) => ((x * 7 + y * 13 + salt) % 10) / 10,
+    palettesByKind: null,
+    pickSkinHair: null,
+    skins: [0xc89070, 0x8a5a3c],
+    hair: [0x201810],
+  };
+  const whole = rowsAtOnce(planCrowdRows(groups, options)),
+    steps = planCrowdRows(groups, options, 3),
+    yields = [];
+  let r = steps.next();
+  for (; !r.done; r = steps.next()) yields.push(r.value);
+  assert.deepEqual(yields, [3, 6]);
+  assert.deepEqual(r.value, whole);
+  assert.equal(whole.people, 8, 'the herd is left out');
+  assert.deepEqual([...whole.lookOf], [0, 1, 0, 1, 0, 1, 1, 1]);
+  assert.ok(Math.abs(12 / whole.strides[5] - Math.round(12 / whole.strides[5])) < 1e-9, 'a set walk is a whole number of strides');
+  for (const c of groups) for (const g of c.list) assert.equal(g.row, undefined, 'no member is given its row until the swap');
+});
+
+test('createCrowdLifecycle batches crowds paced: planned over breaths, planned again when a crowd joins meanwhile', async () => {
+  const crowds = [],
+    events = [];
+  let active = null;
+  const batchManager = {
+    get batches() {
+      return active;
+    },
+    setBatches(b) {
+      active = b;
+      events.push(['set', b.groupCount]);
+    },
+    bakeWalksOnce() {},
+    *crowdRows(groups, slice) {
+      for (let k = 1; k <= groups.length; k++) if (k % slice === 0) yield k;
+      return { planned: groups.length };
+    },
+    buildCrowdBatches(fars, all, rows) {
+      events.push(['build', all.length, rows.planned]);
+      return { groupCount: all.length };
+    },
+  };
+  const lifecycle = createCrowdLifecycle({ batchManager, crowds });
+  const walker = () => [{ ax: 0, az: 0, bx: 4, bz: 0, sp: 1, ph: 0, s: 1 }];
+  for (let k = 0; k < 4; k++) lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city');
+  let breaths = 0;
+  const built = await lifecycle.batchCrowdsPaced(async () => {
+    breaths++;
+    if (breaths === 1) lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city'); // a set's crowd joins mid-plan
+  }, 2);
+  assert.deepEqual(events, [
+    ['build', 5, 5],
+    ['set', 5],
+  ]);
+  assert.equal(built.groupCount, 5);
+  assert.ok(breaths >= 4, `${breaths} breaths`);
+  await lifecycle.batchCrowdsPaced(async () => breaths++);
+  assert.equal(events.length, 2, 'nothing to do when every crowd is batched');
 });

@@ -401,11 +401,12 @@ export function createCrowdUpdater({
   function uploadPoses(posed) {
     const texture = batches.poseTexture,
       image = texture.image;
+    const fold = image.width / CROWD_POSE_WIDTH; // members' rows to a row of texels (crowd-batches.js, foldOf)
     if (renderer?.properties?.get(texture).__webglTexture) {
       if (!posed) return; // on the card, and nothing to send
-      image.height = posed;
+      image.height = Math.ceil(posed / fold);
     } else {
-      const rows = image.data.length / POSE_ROW_COMPONENTS;
+      const rows = image.data.length / (POSE_ROW_COMPONENTS * fold);
       if (!posed && image.height === rows) return; // nothing to send, and the image already says every row
       image.height = rows;
     }
@@ -470,7 +471,8 @@ export function createCrowdUpdater({
         if (fled || g.ground === undefined) standOnGround(g);
         else here.y = g.ground;
         if (g.lift) here.y += g.lift;
-        if (wanted !== (g.out === 1)) settleOut(g, wanted);
+        // an unsettled member (out -1: new, or a troop's show, hide or issue cue) settles now, wanted or not
+        if (g.out < 0 || wanted !== (g.out === 1)) settleOut(g, wanted);
         if (g.out === 0) continue;
         if (c.bodyPlate && onMemberSeen && Math.abs(g.fall) < 0.95)
           onMemberSeen(c.bodyPlate, here.x, here.y, here.z, 1.85 * g.s * batches.batches.variants[g.look].tall);
