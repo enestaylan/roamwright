@@ -411,3 +411,204 @@ test('Quarter accepts a materialOf option overriding per-kind materials without 
   assert.equal(q.batches.stone.material, customStone);
   assert.equal(q.batches.wall.material, materials.wall);
 });
+
+test('Quarter paces compaction via tendPack and avoids evict-rebuild thrash under a tight far-reach budget', () => {
+  const houseKit = createHouseKit({ shapes });
+  const materials = Object.fromEntries(KINDS.map(kind => [kind, new THREE.MeshStandardMaterial()]));
+  const camera = new THREE.PerspectiveCamera();
+  let millis = 0,
+    handed = 0,
+    tendPackCalls = 0,
+    syncPackCalls = 0;
+  class PacedBatch extends Batch {
+    needsPack(use = 0.8) {
+      return use <= 0.8 && this.pieces.size > 0;
+    }
+    tendPack(bytes) {
+      tendPackCalls++;
+      return Math.min(bytes, 500);
+    }
+    pack() {
+      syncPackCalls++;
+      return true;
+    }
+  }
+  const { Quarter, updateQuarters } = createQuarterStream({
+    houseKit,
+    materials,
+    arriving: { value: 1 },
+    fading: material => material,
+    PieceBatch: PacedBatch,
+    camera,
+    ground: () => 0,
+    reach: { near: 100, far: { reach: 200, rise: 0, most: 400, bytes: 120e3 } },
+    handOver: {
+      anyFrameDrawn: () => true,
+      countHanded: b => (handed += b),
+      frameFull: () => handed >= 4e6,
+      shareLeft: () => Math.max(0, 4e6 - handed),
+    },
+    now: () => millis,
+  });
+  const quarter = new Quarter({ hide: () => {} }, new THREE.Group(), { lean: true });
+  for (let i = 0; i < 8; i++)
+    quarter.add(
+      {
+        x: i * 45,
+        y: 0,
+        z: 0,
+        w: 8,
+        d: 8,
+        h: 7,
+        rot: 0,
+        form: 'gable',
+        style: 'any',
+        col: [0.6, 0.5, 0.4],
+        rc: [0.4, 0.2, 0.1],
+        seed: i + 1,
+        rise: 3,
+      },
+      [i],
+    );
+  // Fly across the blocks: paced compaction is used instead of synchronous pack(), and blocks do not thrash.
+  let builds = 0;
+  const origBegin = quarter.begin.bind(quarter);
+  quarter.begin = (...args) => {
+    builds++;
+    return origBegin(...args);
+  };
+  for (let frame = 0; frame < 40; frame++, millis += 100) {
+    handed = 0;
+    camera.position.set(frame * 4, 2, 0);
+    updateQuarters();
+  }
+  assert.equal(syncPackCalls, 0, 'live frames use tendPack rather than synchronous pack()');
+  assert.ok(tendPackCalls > 0, 'tendPack ran within the shared upload budget');
+  assert.ok(builds <= 16, `expected bounded block builds without thrashing, got ${builds}`);
+});
+
+test('Quarter skips starting far-shell builds strictly behind a moving viewer', () => {
+  const houseKit = createHouseKit({ shapes });
+  const materials = Object.fromEntries(KINDS.map(kind => [kind, new THREE.MeshStandardMaterial()]));
+  const camera = new THREE.PerspectiveCamera();
+  let millis = 0;
+  const { Quarter, updateQuarters } = createQuarterStream({
+    houseKit,
+    materials,
+    arriving: { value: 1 },
+    fading: material => material,
+    PieceBatch: Batch,
+    camera,
+    ground: () => 0,
+    reach: { near: 100, far: { reach: 350, rise: 0, most: 400, bytes: 50e6 } },
+    handOver: { anyFrameDrawn: () => true, countHanded: () => {}, frameFull: () => false, shareLeft: () => Infinity },
+    now: () => millis,
+  });
+  const quarter = new Quarter({ hide: () => {} }, new THREE.Group(), { lean: true });
+  const spec = (x, seed) => ({
+    x,
+    y: 0,
+    z: 0,
+    w: 8,
+    d: 8,
+    h: 7,
+    rot: 0,
+    form: 'gable',
+    style: 'any',
+    col: [0.6, 0.5, 0.4],
+    rc: [0.4, 0.2, 0.1],
+    seed,
+    rise: 3,
+  });
+  // Establish +x camera motion before adding the blocks (mirrors flying past a budget-evicted block).
+  camera.position.set(80, 2, 0);
+  millis += 100;
+  updateQuarters();
+  camera.position.set(100, 2, 0);
+  millis += 100;
+  updateQuarters();
+  // One far block strictly behind (+x travel from x=100..220), one ahead at x=360.
+  quarter.add(spec(-80, 1), [0]);
+  quarter.add(spec(360, 2), [1]);
+  for (let frame = 0; frame < 6; frame++) {
+    camera.position.set(100 + (frame + 1) * 20, 2, 0);
+    millis += 100;
+    updateQuarters();
+  }
+  const behind = quarter.list.find(c => c.x < 0);
+  const ahead = quarter.list.find(c => c.x > 300);
+  assert.equal(behind.held, 0, 'far block strictly behind the moving camera is not started');
+  assert.ok(ahead.held !== 0 || ahead.building, 'far block ahead of the moving camera is built');
+});
+
+test('Quarter defers sending a block until batches have room via prepareRoom', () => {
+  const houseKit = createHouseKit({ shapes });
+  const materials = Object.fromEntries(KINDS.map(kind => [kind, new THREE.MeshStandardMaterial()]));
+  const camera = new THREE.PerspectiveCamera();
+  let prepareCalls = 0,
+    uploadWhileBlocked = 0,
+    roomReady = false;
+  class GatedBatch extends Batch {
+    canFit() {
+      return roomReady;
+    }
+    prepareRoom() {
+      prepareCalls++;
+      this.ahead = true;
+      return false;
+    }
+    tend() {
+      if (this.ahead) {
+        this.ahead = false;
+        roomReady = true;
+        return 1e6;
+      }
+      return 0;
+    }
+    upload(geometry) {
+      if (!roomReady) uploadWhileBlocked++;
+      return super.upload(geometry);
+    }
+  }
+  let millis = 0;
+  const { Quarter, updateQuarters } = createQuarterStream({
+    houseKit,
+    materials,
+    arriving: { value: 1 },
+    fading: material => material,
+    PieceBatch: GatedBatch,
+    camera,
+    ground: () => 0,
+    reach: { near: 100 },
+    handOver: { anyFrameDrawn: () => true, countHanded: () => {}, frameFull: () => false, shareLeft: () => 4e6 },
+    now: () => millis,
+  });
+  const quarter = new Quarter({ hide: () => {} }, new THREE.Group());
+  quarter.add(
+    {
+      x: 10,
+      y: 0,
+      z: 0,
+      w: 8,
+      d: 8,
+      h: 7,
+      rot: 0,
+      form: 'gable',
+      style: 'any',
+      col: [0.6, 0.5, 0.4],
+      rc: [0.4, 0.2, 0.1],
+      seed: 1,
+      rise: 3,
+    },
+    [0],
+  );
+  camera.position.set(0, 2, 0);
+  millis += 100;
+  updateQuarters();
+  assert.ok(prepareCalls > 0, 'blocked batch requests paced room via prepareRoom');
+  assert.equal(uploadWhileBlocked, 0, 'upload() is not called while a batch lacks room');
+  assert.equal(quarter.list[0].held, 0, 'block waits for paced growth to finish');
+  millis += 100;
+  updateQuarters();
+  assert.notEqual(quarter.list[0].held, 0, 'block installs once tend() finishes growing the batch');
+});

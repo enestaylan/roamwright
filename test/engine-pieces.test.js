@@ -30,6 +30,7 @@ import { createTrees } from '../geometry/plant-trees.js';
 import { STILL_LAYER } from '../rendering/still-casters.js';
 import { KIT_KEYS } from '../geometry/house-kit-frame.js';
 import { fadingOf, handOverOf, handOverShadow, reachOf, whiteInstanceColor } from '../rendering/material-lod.js';
+import { createHandOver } from '../runtime/hand-over.js';
 
 // Floats are hashed rounded to a ten-thousandth: a builder's last bit differs between machines (Apple's ARM against CI's x86-64
 // Linux), while a real change to a shape moves far more than that.
@@ -252,6 +253,45 @@ test('createHouseKitMaterials and createHouseKitMeshes work with default materia
     return 'done';
   }
   assert.equal(await kitMesher.toCard(sampleSteps()), 'done');
+
+  // cellPieces accounts for initial whole-batch GPU buffer allocation and per-cell command overhead when pacing live frames.
+  let batchPaints = 0;
+  const pacedUpload = createHandOver({
+    painted: async () => {
+      batchPaints++;
+    },
+    frameShare: () => 4e6,
+  });
+  class StubBatch extends THREE.Group {
+    constructor(_mat, vertices) {
+      super();
+      this.room = { vertices, indices: 0 };
+      this.held = { vertices: 0, indices: 0 };
+      this.ids = 0;
+    }
+    add(geometry) {
+      if (!this.held.vertices) this.held.vertices = Math.max(this.room.vertices, geometry.attributes.position.count);
+      return this.ids++;
+    }
+  }
+  const cellMesher = createHouseKitMeshes({ PieceBatch: StubBatch, handOver: pacedUpload, worldDrawn: () => true });
+  const emptyCells = KIT_KEYS.map(() => []);
+  const makeCell = n => ({
+    small: false,
+    parts: {
+      position: new Float32Array(n * 3),
+      normal: new Int8Array(n * 3),
+      color: new Uint8Array(n * 3),
+    },
+    sphere: new THREE.Sphere(new THREE.Vector3(), 10),
+  });
+  // 20 tiny cells in kind 0 plus a large-allocation kind 1 must pace across multiple frames rather than all in one.
+  for (let i = 0; i < 20; i++) emptyCells[0].push(makeCell(100));
+  for (let i = 0; i < 4; i++) emptyCells[1].push(makeCell(80000));
+  const cellGroup = new THREE.Group();
+  const cellBatches = await cellMesher.toCard(cellMesher.cellPieces(emptyCells, cellGroup));
+  assert.equal(cellBatches.length, 2);
+  assert.ok(batchPaints >= 2, `expected multi-frame pacing across cells and batch allocations, got ${batchPaints} paints`);
 });
 
 test('every tree builder returns { near, far } with bytes identical to recorded baseline', () => {

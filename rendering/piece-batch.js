@@ -4,12 +4,9 @@ import { checkQuadGeometry, quadIndexFor } from './quad-index.js';
 import { createIndexOffsetter } from './index-buffer.js';
 import { createPieceBufferTools } from './piece-batch-buffers.js';
 import { createPieceLifecycle } from './piece-batch-lifecycle.js';
+import { GL_UNSIGNED_INT, INDEX_BYTES } from './piece-batch-pack.js';
 
-const GL_UNSIGNED_INT = 5125,
-  INDEX_BYTES = 4;
-// How a batch's buffers fit its pieces: `growth`, how much larger they are made when they are full; `use`, the share of them its
-// pieces must fill for it not to be packed (pack); `room`, how much larger than its pieces the buffers it is packed into are.
-// TIGHT trades more frequent GPU copies for less unused buffer capacity.
+// Buffer fit profiles: growth factor, compaction threshold (`use`), and post-pack headroom (`room`).
 const LOOSE = { growth: 1.5, use: 2 / 3, room: 1.2 },
   TIGHT = { growth: 1.2, use: 0.8, room: 1.1 };
 // Whether a piece's bounding sphere can show in a masked camera's picture: its extent in clip coordinates bounded
@@ -124,6 +121,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.pointShadow = true; // whether it casts in a point light's shadow as well as directional shadows
       this.changes = 0; // how many times a piece was added, let go, shown or hidden: a cached point shadow tracks this revision
       this.ahead = null; // larger buffers being filled a little each frame (tend), until they take the present ones' place
+      this.packing = null; // compacted buffers being filled a little each frame (tendPack), until they replace fragmented ones
       this.tended = false; // whether an owner calls tend each frame
       this.uploads = new Set(); // tickets of pieces on their way to the card a share at a time (upload)
       markStill(this); // a batch never moves
@@ -306,15 +304,21 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.remove(id);
       return moved;
     }
-    // Room in the buffers for a piece of `vertexCount` vertices and `count` indices (if indexed), grown if need be
-    claim(vertexCount, count) {
-      return buffers.claim(this, vertexCount, count);
+    // Buffer room, ahead-of-need growth, and paced compaction (piece-batch-buffers.js / piece-batch-pack.js)
+    claim(v, c) {
+      return buffers.claim(this, v, c);
+    }
+    canFit(v, c) {
+      return buffers.canFit(this, v, c);
+    }
+    prepareRoom(v, c) {
+      return buffers.prepareRoom(this, v, c);
     }
     short() {
       return buffers.short(this);
     }
     tend(bytes) {
-      buffers.tend(this, bytes);
+      return buffers.tend(this, bytes);
     }
     nearlyFull() {
       return buffers.nearlyFull(this);
@@ -322,11 +326,11 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     beginAhead() {
       buffers.beginAhead(this);
     }
-    writtenAhead(vertexStart, vertexCount, start, count) {
-      buffers.writtenAhead(this, vertexStart, vertexCount, start, count);
+    writtenAhead(vs, vc, s, c) {
+      buffers.writtenAhead(this, vs, vc, s, c);
     }
     stepAhead(bytes) {
-      buffers.stepAhead(this, bytes);
+      return buffers.stepAhead(this, bytes);
     }
     finishAhead(now) {
       buffers.finishAhead(this, now);
@@ -334,8 +338,14 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     dropAhead() {
       buffers.dropAhead(this);
     }
-    writeIndices(start, count, array, first, vertexStart) {
-      buffers.writeIndices(this, start, count, array, first, vertexStart);
+    dropPack() {
+      buffers.dropPack(this);
+    }
+    tendPack(bytes, use) {
+      return buffers.tendPack(this, bytes, use);
+    }
+    writeIndices(s, c, a, f, vs) {
+      buffers.writeIndices(this, s, c, a, f, vs);
     }
     // A piece whose vertices are in place: its id
     record(piece) {
@@ -382,6 +392,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     // Frees the batch's buffers on the card, once it is let go
     free() {
       this.dropAhead();
+      this.dropPack();
       this.discard(this.geometry);
     }
     // Frees a geometry's buffers on the card, whether or not Three has drawn from them yet

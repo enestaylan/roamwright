@@ -1,0 +1,220 @@
+import { quadParts } from '../geometry/quad-parts.js';
+import { geometryOf } from '../geometry/builder.js';
+import { insertPartGroups } from '../geometry/part-ranges.js';
+
+const PADDED = true;
+const castsShadow = kind => kind !== 'glass' && kind !== 'trim' && kind !== 'stain';
+const outOfMirror = kind => kind === 'wood' || kind === 'trim' || kind === 'cloth' || kind === 'stain';
+
+/**
+ * Configure shadow casting, receiving, matrix caching, and reflection-layer membership for a
+ * settlement quarter batch mesh.
+ *
+ * @param {import('three').Object3D} mesh Quarter batch or dissolve view mesh.
+ * @param {string} kind Kit kind key (`wall`, `wood`, `glass`, etc.).
+ */
+export function dressQuarterBatch(mesh, kind) {
+  mesh.castShadow = castsShadow(kind);
+  mesh.receiveShadow = kind !== 'stain';
+  mesh.matrixAutoUpdate = false;
+  if (!outOfMirror(kind)) return;
+  mesh.layers.disable(0); // drawn on layer 1 alone, which the mirror leaves out (keeping a still caster's mark)
+  mesh.layers.enable(1);
+}
+
+/**
+ * Total byte length of a kit part's typed arrays.
+ *
+ * @param {Record<string, ArrayBufferView>} parts Part attribute arrays.
+ * @returns {number}
+ */
+export const partBytes = parts => Object.values(parts).reduce((sum, array) => sum + array.byteLength, 0);
+
+/**
+ * Combine worker-built and main-thread house arrays for a quarter block in the block's house order.
+ *
+ * @param {object} b Block build job state.
+ * @param {readonly string[]} kitKeys Ordered kit kind keys.
+ * @returns {{ parts: Array<object | null>, windows: number[], spheres: Array<object> | null }}
+ */
+export function assembleBlockParts(b, kitKeys) {
+  const { pool: built, want } = b;
+  const parts = kitKeys.map((k, i) => {
+    if (!((want >> i) & 1)) return null;
+    return b.B ? b.B[k].parts(true, PADDED) : built.kits[i];
+  });
+  if (!built) return { parts, windows: b.lit.flat(), spheres: null };
+  if (!b.mine.length) return { parts, windows: built.lit.flat(), spheres: built.spheres };
+  const insertAt = [],
+    windows = [];
+  let local = 0,
+    sent = 0;
+  for (const spec of b.c.specs) {
+    if (spec === b.mine[local]) windows.push(...b.lit[local++]);
+    else {
+      insertAt.push(b.ends[local - 1]);
+      windows.push(...built.lit[sent++]);
+    }
+  }
+  return { parts: insertPartGroups(parts, built.kits, insertAt, built.ends), windows, spheres: null };
+}
+
+/**
+ * Prepare a block's per-kind geometry entries once so live frames can verify batch capacity via
+ * `PieceBatch.canFit` before claiming GPU slots.
+ *
+ * @param {object} b Block build job state.
+ * @param {readonly string[]} kitKeys Ordered kit kind keys.
+ * @param {boolean} quadFaces Whether the quarter packs four-vertex faces for a shared quad index.
+ * @returns {{ windows: number[], entries: Array<object> }}
+ */
+export function prepareBlockEntries(b, kitKeys, quadFaces) {
+  if (b.prepared) return b.prepared;
+  const { parts, windows, spheres } = assembleBlockParts(b, kitKeys),
+    fromWorker = quadFaces && b.pool && !b.mine.length,
+    entries = [];
+  kitKeys.forEach((k, kit) => {
+    const part = parts[kit];
+    if (!part?.position.length) return;
+    const sourceVertices = fromWorker ? b.pool.ends.at(-1)[kit] / 3 : part.position.length / 3,
+      packed = quadFaces && !fromWorker ? quadParts(part) : part,
+      vCount = packed.position.length / 3,
+      iCount = packed.index ? packed.index.length : vCount;
+    entries.push({ kit, k, part, packed, sourceVertices, sphere: spheres?.[kit], vCount, iCount });
+  });
+  b.pool = b.B = null;
+  return (b.prepared = { windows, entries });
+}
+
+/**
+ * Start paced uploads for every prepared kind of a block into the quarter's `PieceBatch`es.
+ *
+ * @param {object} b Block build job state.
+ * @param {Record<string, object>} batches Map of kit kind to `PieceBatch`.
+ * @param {readonly string[]} kitKeys Ordered kit kind keys.
+ * @param {boolean} quadFaces Whether the quarter uses shared quad indices.
+ * @returns {number} Total residency charge (triangle-list bytes) of the sending block.
+ */
+export function beginBlockUploads(b, batches, kitKeys, quadFaces) {
+  const { windows, entries } = prepareBlockEntries(b, kitKeys, quadFaces);
+  b.sending = { windows, pieces: [] };
+  let sendingBytes = 0;
+  for (const { kit, k, part, packed, sourceVertices, sphere } of entries) {
+    const batch = batches[k],
+      ticket = batch.upload(geometryOf(packed, sphere)),
+      // Keep the reach and eviction budget in the original triangle-list bytes.
+      bytes = (partBytes(part) / (part.position.length / 3)) * sourceVertices;
+    sendingBytes += bytes;
+    b.sending.pieces.push({ kit, batch, ticket, bytes, tris: sourceVertices / 3 });
+  }
+  b.prepared = null;
+  return sendingBytes;
+}
+
+/**
+ * Step a sending block's piece uploads up to `bytes`; returns the GPU bytes written this frame.
+ *
+ * @param {object} b Block build job state with `b.sending`.
+ * @param {number} bytes Remaining upload budget for this frame.
+ * @returns {number}
+ */
+export function stepBlockUploads(b, bytes) {
+  let wrote = 0;
+  for (const piece of b.sending.pieces) {
+    if (piece.ticket.id >= 0) continue;
+    while (piece.ticket.id < 0 && wrote < bytes) wrote += piece.batch.stepUpload(piece.ticket, bytes - wrote);
+    if (piece.ticket.id < 0) break;
+  }
+  return wrote;
+}
+
+/**
+ * Verify every batch needed by `entries` can fit them without a synchronous resize; any short batch
+ * begins paced ahead-of-need growth via `prepareRoom`. Returns `true` when sending must wait.
+ *
+ * @param {Array<object>} entries Prepared block entries from {@link prepareBlockEntries}.
+ * @param {Record<string, object>} batches Map of kit kind to `PieceBatch`.
+ * @returns {boolean}
+ */
+export function deferForBatchRoom(entries, batches) {
+  let blocked = false;
+  for (const entry of entries) {
+    const batch = batches[entry.k];
+    if (batch.canFit && !batch.canFit(entry.vCount, entry.iCount)) {
+      batch.prepareRoom?.(entry.vCount, entry.iCount);
+      blocked = true;
+    }
+  }
+  return blocked;
+}
+
+/**
+ * Advance paced ahead-of-need buffer growth across a quarter's batches within the frame's share.
+ *
+ * @param {object} quarter Settlement quarter owning `batches` and `tendCursor`.
+ * @param {readonly string[]} kitKeys Ordered kit kind keys.
+ * @param {object} options
+ * @param {boolean} options.atOnce True while behind the loading screen (unbounded tend).
+ * @param {number} options.maxTendsPerFrame Cap on batches tended per live frame.
+ * @param {number} options.tendBytes Maximum GPU copy bytes per batch tend call.
+ * @param {() => boolean} options.frameFull Whether this frame's upload budget is exhausted.
+ * @param {() => number} options.shareLeft Remaining upload bytes in this frame's budget.
+ * @param {(bytes: number) => void} options.countHanded Charge bytes against this frame's budget.
+ */
+export function tendQuarterBatches(quarter, kitKeys, { atOnce, maxTendsPerFrame, tendBytes, frameFull, shareLeft, countHanded }) {
+  if (atOnce) {
+    for (const k of kitKeys) quarter.batches[k].tend();
+    return;
+  }
+  let tended = 0;
+  for (let i = 0; i < kitKeys.length && tended < maxTendsPerFrame && !frameFull(); i++) {
+    const batch = quarter.batches[kitKeys[i]];
+    if (!batch.ahead) continue;
+    tended++;
+    countHanded(batch.tend(Math.min(shareLeft(), tendBytes)) || 0);
+  }
+  for (let i = 0; i < kitKeys.length && tended < maxTendsPerFrame && !frameFull(); i++) {
+    const batch = quarter.batches[kitKeys[quarter.tendCursor]];
+    quarter.tendCursor = (quarter.tendCursor + 1) % kitKeys.length;
+    if (batch.ahead || !batch.nearlyFull?.()) continue;
+    tended++;
+    countHanded(batch.tend(Math.min(shareLeft(), tendBytes)) || 0);
+  }
+}
+
+/**
+ * Step paced compaction (`tendPack`) on at most one fragmented batch of `quarter` per live frame.
+ *
+ * @param {object} quarter Settlement quarter owning `batches`.
+ * @param {readonly string[]} kitKeys Ordered kit kind keys.
+ * @param {object} options
+ * @param {boolean} options.moving Whether the viewer is currently moving.
+ * @param {number} options.movingPackUse Stricter occupancy threshold while moving.
+ * @param {number} options.tendBytes Maximum GPU copy bytes per compaction step.
+ * @param {() => boolean} options.frameFull Whether this frame's upload budget is exhausted.
+ * @param {() => number} options.shareLeft Remaining upload bytes in this frame's budget.
+ * @param {(bytes: number) => void} options.countHanded Charge bytes against this frame's budget.
+ * @param {(batch: object) => void} options.packFallback Synchronous fallback for batches without `tendPack`.
+ */
+export function packQuarterBatches(
+  quarter,
+  kitKeys,
+  { moving, movingPackUse, tendBytes, frameFull, shareLeft, countHanded, packFallback },
+) {
+  if (frameFull()) return;
+  const use = moving ? movingPackUse : undefined,
+    share = Math.min(shareLeft(), tendBytes);
+  for (const k of kitKeys) {
+    const batch = quarter.batches[k];
+    if (!batch.packing) continue;
+    countHanded(batch.tendPack(share, use) || 0);
+    return;
+  }
+  for (const k of kitKeys) {
+    const batch = quarter.batches[k];
+    if (!batch.needsPack(use)) continue;
+    if (batch.tendPack) countHanded(batch.tendPack(share, use) || 0);
+    else if (!moving) packFallback(batch);
+    return;
+  }
+}

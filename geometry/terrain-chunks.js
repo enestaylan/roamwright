@@ -207,9 +207,27 @@ export function terrainChunks(
           position,
         );
   };
+  const TEND_BYTES = 1.5e6; // cap per-frame background growth of terrain batches so chunk LOD refinement never triggers a full-batch grow() spike
   let chunkCursor = 0;
   const update = (force, position) => {
     for (let i = 0; i < held.length; i++) if (!held[i].chunks) holdUnder(held[i]);
+    // Grow nearly-full terrain batches ahead of need on live frames so adding a refined chunk does not synchronously copy the whole batch.
+    if (!force) {
+      let tended = false;
+      for (const batch of batches.values()) {
+        if (!batch.ahead) continue;
+        batch.tend?.(TEND_BYTES);
+        tended = true;
+        break;
+      }
+      if (!tended) {
+        for (const batch of batches.values()) {
+          if (!batch.nearlyFull?.()) continue;
+          batch.tend?.(TEND_BYTES);
+          break;
+        }
+      }
+    }
     // Re-evaluate a few chunks per frame; put at most one at another level per frame. The fine level is drawn only near the eye.
     const low = !!land.relief && position.y < land.groundAt(position.x, position.z) + fineHeight;
     let built = false;

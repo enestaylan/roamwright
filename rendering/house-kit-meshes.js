@@ -127,13 +127,20 @@ export function createHouseKitMeshes({
   const toCard = (steps, signal) => (worldDrawn() ? paced(steps, signal) : Promise.resolve(drain(steps, signal)));
   // The bytes of a geometry's arrays
   const bytesOf = geometry => heldBytes(geometry) + (geometry.index?.array.byteLength ?? 0);
+  // Each batch.add() runs one staging bufferData + copyBufferSubData per vertex attribute; weighting each cell keeps
+  // many small cells from piling hundreds of GPU buffer commands into a single live frame.
+  const CELL_COMMAND_BYTES = 256 << 10,
+    ALLOC_YIELD_MIN = 512 << 10;
   // A kit's cells (cutKit: a list of cells to each of KIT_KEYS) as meshes: per kind, one batch of its large parts and one of
   // its small ones, so that cells off screen are skipped and those in view are one draw call; the small parts (weeds, iron
   // bars, crocks) cast no shadow, stay out of a water's mirror (layer 1), and each small cell is noted in `detail` with where
   // it stands and how far (`far` beyond its edge) it is drawn (a kit cut with nothing set apart needs neither). Each cell is
-  // written to the card as it is added, so this is a list of steps, each yielding the bytes it wrote; it returns the batches.
+  // written to the card as it is added, so this is a list of steps, each yielding the bytes it wrote (including any initial
+  // whole-batch GPU buffer allocation and per-cell command overhead); it returns the batches.
   function* cellPieces(cellsOfKinds, parent, far = 0, detail = [], materialOf = ownMaterial) {
-    const out = [];
+    const out = [],
+      shareLeft = handOver.shareLeft;
+    let anyYielded = false;
     for (const [kind, k] of KIT_KEYS.entries()) {
       const cells = cellsOfKinds[kind];
       // one batch for the kind's large parts and one for its small ones: each cell is culled by its own bounds, and those in
@@ -154,13 +161,27 @@ export function createHouseKitMeshes({
       for (const c of cells) {
         const geometry = geometryOf(padded ? padParts(c.parts) : c.parts, c.sphere),
           bytes = bytesOf(geometry),
+          verts = geometry.attributes.position.count,
+          bpv = verts ? bytes / verts : 0,
           batch = batches[c.small],
-          id = batch.add(geometry);
+          heldBefore = batch.held?.vertices ?? 0;
+        // Before a first cell triggers a large whole-batch GPU buffer allocation on a frame that already ran prior steps,
+        // give the frame back so the allocation runs cleanly on a fresh frame instead of piling onto earlier uploads.
+        if (anyYielded && heldBefore === 0 && shareLeft && batch.room?.vertices) {
+          const estAlloc = batch.room.vertices * bpv,
+            left = shareLeft();
+          if (estAlloc >= ALLOC_YIELD_MIN && left < estAlloc) yield left;
+        }
+        const id = batch.add(geometry),
+          heldAfter = batch.held?.vertices ?? 0;
         if (c.small) {
           const s = geometry.boundingSphere;
           detail.push({ m: pieceSwitch(batch, id), x: s.center.x, z: s.center.z, r: s.radius, far });
         }
-        yield bytes;
+        let cost = bytes + CELL_COMMAND_BYTES;
+        if (heldAfter > heldBefore) cost += (heldAfter - heldBefore) * bpv;
+        anyYielded = true;
+        yield cost;
       }
     }
     return out;

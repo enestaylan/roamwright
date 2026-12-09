@@ -175,6 +175,17 @@ test('upload pacing yields at the byte budget and restores mesh state on the fir
   }
   assert.equal(await upload.paced(steps()), 12);
   assert.equal(paints, 1);
+  // If the current frame's budget is already exhausted before paced() starts, wait for the next frame first.
+  upload.countHanded(8);
+  let ranStep = false;
+  function* deferredStep() {
+    ranStep = true;
+    yield 2;
+    return 7;
+  }
+  assert.equal(await upload.paced(deferredStep()), 7);
+  assert.equal(ranStep, true);
+  assert.equal(paints, 2);
   assert.equal(upload.drain(steps()), 12);
   const geometry = {
     attributes: { position: { array: new Float32Array(6), onUploadCallback() {} } },
