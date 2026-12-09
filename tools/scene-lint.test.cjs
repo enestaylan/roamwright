@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { formatLintReport, lintCatalog, lintScene, parseSceneLintArgs } = require('./scene-lint.cjs');
+const { formatLintReport, lintCatalog, lintMarkers, lintScene, parseSceneLintArgs } = require('./scene-lint.cjs');
 
 test('parseSceneLintArgs extracts flags and scene id filters', () => {
   assert.deepEqual(parseSceneLintArgs(['--errors', 'bridge', '--json', 'harbour']), {
@@ -153,4 +153,111 @@ test('lintScene checks beat-timed captionAt validity, beat ties, and hard scene-
     [],
     'a continuous walk cut-advance and slight sunset tick should not trigger a false break',
   );
+});
+
+test('lintScene flags out-of-order steps and camera keys as ORDER errors while allowing simultaneous ties', () => {
+  const ordered = {
+    id: 'ordered_ties',
+    dur: 20,
+    cast: { a: { p: [0, 0] } },
+    steps: [
+      [0, 'pose', 'a', 'idle'],
+      [2, 'pose', 'a', 'talk'],
+      [2, 'look', 'a', [1, 1, 1]],
+      [5, 'pose', 'a', 'idle'],
+    ],
+    cam: [
+      [0, 0, 1.6, 5, 0, 1, 0, 1],
+      [10, 0, 1.6, 5, 0, 1, 0, 0],
+      [20, 0, 1.6, 5, 0, 1, 0, 0],
+    ],
+    narration: ['Short beat.'],
+  };
+  assert.deepEqual(
+    lintScene(ordered).filter(f => f.kind === 'ORDER'),
+    [],
+    'chronological steps with same-second ties should pass ORDER',
+  );
+
+  const scrambled = {
+    ...ordered,
+    id: 'scrambled_steps',
+    steps: [
+      [0, 'pose', 'a', 'idle'],
+      [5, 'pose', 'a', 'talk'],
+      [3.2, 'pose', 'a', 'idle'],
+    ],
+    cam: [
+      [0, 0, 1.6, 5, 0, 1, 0, 1],
+      [12, 0, 1.6, 5, 0, 1, 0, 0],
+      [10, 0, 1.6, 5, 0, 1, 0, 0],
+    ],
+  };
+  const findings = lintScene(scrambled).filter(f => f.kind === 'ORDER');
+  assert.equal(findings.length, 2);
+  assert.match(findings[0].text, /3\.2 s precedes previous step at 5 s/);
+  assert.match(findings[1].text, /camera key at 10 s precedes previous key at 12 s/);
+  const res = lintCatalog([scrambled], { errorsOnly: true });
+  assert.equal(res.hasErrors, true);
+  assert.equal(res.report[0].found.filter(f => f.kind === 'ORDER').length, 2);
+});
+
+test('lintMarkers and lintCatalog flag markers closer than clearance in the same space', () => {
+  const base = (id, space, marker, at) => ({
+    id,
+    dur: 20,
+    space,
+    at,
+    marker,
+    cast: { a: { p: [0, 0] } },
+    steps: [[1, 'pose', 'a', 'idle']],
+    cam: [
+      [0, 0, 1.6, 5, 0, 1, 0, 1],
+      [20, 0, 1.6, 5, 0, 1, 0, 0],
+    ],
+    narration: ['Short beat.'],
+  });
+
+  const a = base('plaza_one', 'valley', [10, 10]);
+  const b = base('plaza_two', 'valley', [10, 10]); // coincident (0 m)
+  const c = base('plaza_near', 'valley', [18, 10]); // 8 m from both a and b (< 11 m)
+  const d = base('plaza_far', 'valley', [35, 10]); // >= 17 m from all
+  const e = base('other_land', 'island', [10, 10]); // same coords, different space
+
+  const full = lintCatalog([a, b, c, d, e], { errorsOnly: true });
+  assert.equal(full.hasErrors, true);
+  assert.deepEqual(
+    full.report.map(r => [r.id, r.found.map(f => f.kind)]),
+    [
+      ['plaza_one', []],
+      ['plaza_two', ['MARKER']],
+      ['plaza_near', ['MARKER', 'MARKER']],
+      ['plaza_far', []],
+      ['other_land', []],
+    ],
+  );
+
+  // Single-scene --only lint still checks against the entire catalog.
+  const onlyFirst = lintCatalog([a, b, d], { only: ['plaza_one'], errorsOnly: true });
+  assert.equal(onlyFirst.hasErrors, true);
+  assert.equal(onlyFirst.report.length, 1);
+  assert.match(onlyFirst.report[0].found[0].text, /0\.0 m from plaza_two/);
+
+  // Custom markerOf resolves named anchors and compact indoor clearance.
+  const places = { hall: { x: 100, z: 200 } };
+  const named = [
+    base('indoor_a', 'study', [0, 0], 'hall'),
+    base('indoor_b', 'study', [3, 0], 'hall'),
+    base('indoor_c', 'study', [3.5, 0], 'hall'),
+  ];
+  const map = lintMarkers(named, {
+    markerOf: ev => {
+      const anchor = places[ev.at];
+      return anchor
+        ? { space: ev.space, x: anchor.x + ev.marker[0], z: anchor.z + ev.marker[1], minApart: ev.space === 'study' ? 2 : 11 }
+        : null;
+    },
+  });
+  assert.equal(map.get('indoor_b'), undefined, '3 m apart in an indoor space with minApart 2 should pass');
+  assert.equal(map.get('indoor_c')?.length, 1, '0.5 m apart in an indoor space should fail MARKER');
 });
