@@ -371,3 +371,227 @@ test('ios-sim.sh checks its port only after it holds the turn, so a queued run w
   const portCheck = text.indexOf('lsof -tiTCP:"$port"');
   assert.ok(held > 0 && portCheck > held, 'the port check sits after the turn and the quiet file are taken');
 });
+
+test('ios-sim-tabs.py counts and prunes stale error and duplicate port tabs while keeping one live tab and unrelated tabs', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-sim-tabs-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const script = path.join(TOOLS_DIR, 'ios-sim-tabs.py');
+  const setup = `
+import os, sys, json
+sys.path.insert(0, os.path.dirname(sys.argv[1]))
+import importlib.util
+spec = importlib.util.spec_from_file_location("tabs", sys.argv[1])
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+def field_varint(fn, val):
+    return mod.encode_varint((fn << 3) | 0) + mod.encode_varint(val)
+
+def field_bytes(fn, data):
+    return mod.encode_varint((fn << 3) | 2) + mod.encode_varint(len(data)) + data
+
+def make_item(tab_id, last_active, title, url):
+    page = field_bytes(1, title.encode()) + field_bytes(2, url.encode())
+    ts = field_varint(1, last_active)
+    meta = field_bytes(2, ts) + field_bytes(3, page)
+    return field_bytes(1, field_varint(1, tab_id) + field_bytes(3, meta))
+
+root = sys.argv[2]
+profile = os.path.join(root, "app1", "Library", "Application Support", "Chromium", "prof1")
+session = os.path.join(profile, "SessionStorage", "{SyntheticIdentifier}")
+snaps = os.path.join(profile, "Snapshots", "{SyntheticIdentifier}")
+os.makedirs(session, exist_ok=True)
+os.makedirs(snaps, exist_ok=True)
+
+tabs = [
+    (0x10000001, 10, "Docs", "https://example.com/guide"),
+    (0x10000002, 20, "Old", "http://localhost:8764/?r=location/old&mute"),
+    (0x10000003, 30, "localhost", "file:///App/Chromium.app/error_page_loaded.html?url=http://localhost:8764/?r%3Dlocation/old&dontLoad=true"),
+    (0x10000004, 40, "Live", "http://localhost:8764/?r=location/live&mute"),
+]
+for tid, _, _, _ in tabs:
+    tdir = os.path.join(session, f"{tid:08x}")
+    os.makedirs(tdir, exist_ok=True)
+    open(os.path.join(tdir, "data.pb"), "wb").write(b"x")
+    open(os.path.join(snaps, f"{tid}@2x.jpg"), "wb").write(b"jpg")
+
+extra_field = field_varint(99, 777)
+meta_bytes = b"".join(make_item(*row) for row in tabs) + field_varint(2, 3) + extra_field
+meta_path = os.path.join(session, "session_metadata.pb")
+open(meta_path, "wb").write(meta_bytes)
+`;
+  const mk = spawnSync('python3', ['-c', setup, script, root], { encoding: 'utf8' });
+  assert.equal(mk.status, 0, mk.stderr);
+
+  const before = spawnSync('python3', [script, 'count', '--data', root, '--port', '8764', '--json'], { encoding: 'utf8' });
+  assert.equal(before.status, 0, before.stderr);
+  const beforeData = JSON.parse(before.stdout);
+  assert.equal(beforeData.total, 4);
+  assert.equal(beforeData.sessions[0].port_live, 2);
+  assert.equal(beforeData.sessions[0].port_error, 1);
+
+  const pruned = spawnSync('python3', [script, 'prune', '--data', root, '--port', '8764'], { encoding: 'utf8' });
+  assert.equal(pruned.status, 0, pruned.stderr);
+  assert.match(pruned.stdout, /pruned 2 stale tab\(s\) \(4 -> 2\)/);
+
+  const after = spawnSync('python3', [script, 'count', '--data', root, '--port', '8764', '--json'], { encoding: 'utf8' });
+  assert.equal(after.status, 0, after.stderr);
+  const afterData = JSON.parse(after.stdout);
+  assert.equal(afterData.total, 2);
+  assert.equal(afterData.sessions[0].port_live, 1);
+  assert.equal(afterData.sessions[0].port_error, 0);
+  assert.equal(afterData.sessions[0].active_index, 1);
+  assert.equal(afterData.sessions[0].active_url, 'http://localhost:8764/?r=location/live&mute');
+
+  const profile = path.join(root, 'app1', 'Library', 'Application Support', 'Chromium', 'prof1');
+  const session = path.join(profile, 'SessionStorage', '{SyntheticIdentifier}');
+  const snaps = path.join(profile, 'Snapshots', '{SyntheticIdentifier}');
+  assert.ok(fs.existsSync(path.join(session, '10000001')));
+  assert.ok(!fs.existsSync(path.join(session, '10000002')));
+  assert.ok(!fs.existsSync(path.join(session, '10000003')));
+  assert.ok(fs.existsSync(path.join(session, '10000004')));
+  assert.ok(!fs.existsSync(path.join(snaps, `${0x10000002}@2x.jpg`)));
+  assert.ok(!fs.existsSync(path.join(snaps, `${0x10000003}@2x.jpg`)));
+  assert.ok(fs.existsSync(path.join(snaps, `${0x10000004}@2x.jpg`)));
+
+  // Unknown top-level field (99 -> 777) must survive pruning untouched.
+  const verifyExtra = spawnSync(
+    'python3',
+    [
+      '-c',
+      'import importlib.util, sys; s=importlib.util.spec_from_file_location("t", sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); _, _, extra = m.parse_session_metadata(open(sys.argv[2], "rb").read()); assert len(extra) == 1',
+      script,
+      path.join(session, 'session_metadata.pb'),
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(verifyExtra.status, 0, verifyExtra.stderr);
+});
+
+test('ios-sim.sh retries with openurl while the server stays up, then terminates and prunes stale tabs', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-sim-retry-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const repo = path.join(root, 'repo');
+  const quiet = path.join(root, 'quiet');
+  const bin = path.join(root, 'bin');
+  const data = path.join(root, 'data');
+  const trigger = path.join(root, 'opened');
+  const log = path.join(root, 'calls');
+  fs.mkdirSync(path.join(repo, 'scripts'), { recursive: true });
+  fs.mkdirSync(bin, { recursive: true });
+  fs.mkdirSync(data, { recursive: true });
+  fs.writeFileSync(path.join(repo, 'index.html'), '');
+  fs.writeFileSync(path.join(repo, 'scripts', 'serve.py'), '');
+
+  const quote = value => JSON.stringify(value);
+  const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
+  const realPython = spawnSync('which', ['python3'], { encoding: 'utf8' }).stdout.trim();
+  stub('sleep', '#!/bin/sh\n/bin/sleep 0.02\n');
+  stub('pgrep', '#!/bin/sh\nexit 1\n');
+  stub('lsof', '#!/bin/sh\nexit 1\n');
+  // Fake server prints the request only after openurl touches the trigger file, proving the server stayed up for the retry.
+  stub(
+    'python3',
+    `#!/bin/sh
+case "$1" in
+  -) exit 0 ;;
+  *ios-sim-tabs.py) echo "prune:$*" >>${quote(log)}; exec ${quote(realPython)} "$@" ;;
+  *)
+    while [ ! -e ${quote(trigger)} ]; do /bin/sleep 0.01; done
+    printf 'GET /?r=location/test&mute&q=medium \\nGET /app/main.js?x" 200\\n'
+    echo server-served-after-openurl >>${quote(log)}
+    /bin/sleep 60
+    ;;
+esac
+`,
+  );
+  stub(
+    'xcrun',
+    `#!/bin/sh
+case "$*" in
+  *"list devices available"*) echo 'iPhone 14 Pro Max (AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA)'; exit 0 ;;
+  *"list devices booted"*) echo 'iPhone 14 Pro Max (AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA) Booted'; exit 0 ;;
+  *"openurl"*) echo "openurl:$*" >>${quote(log)}; : >${quote(trigger)} ;;
+  *"terminate"*) echo "terminate" >>${quote(log)} ;;
+esac
+exit 0
+`,
+  );
+  const run = spawnSync('sh', [path.join(TOOLS_DIR, 'ios-sim.sh'), 'location/test', '1', 'phone', 'medium'], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      PATH: `${bin}:${process.env.PATH}`,
+      TMPDIR: root,
+      SIM_REPO: repo,
+      SIM_OUT: path.join(root, 'out'),
+      SIM_QUIET_FILE: quiet,
+      SIM_TURN_HERE: 'turn',
+      SIM_DATA_DIR: data,
+      SIM_PORT: '9876',
+      SIM_WAIT: '1',
+      SIM_ARRIVE: '2',
+    },
+  });
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  const calls = fs.readFileSync(log, 'utf8');
+  assert.match(calls, /openurl:.*chromium:\/\/localhost:9876\//);
+  assert.match(calls, /server-served-after-openurl/);
+  assert.match(calls, /prune:.*prune --data .* --port 9876/);
+  assert.equal((calls.match(/^terminate$/gm) || []).length, 2, 'Chrome is terminated before launch and again at run end');
+  assert.match(run.stderr, /opening chromium:\/\/localhost:9876\/ in a fresh tab/);
+  assert.doesNotMatch(run.stderr, /tap Open there once/, 'a recovered retry must not trigger verify.sh Open-tap detection');
+});
+
+test('ios-sim.sh reports a plain Open-tap failure after the second SIM_ARRIVE wait and leaves Chrome up', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-sim-timeout-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const repo = path.join(root, 'repo');
+  const quiet = path.join(root, 'quiet');
+  const bin = path.join(root, 'bin');
+  const log = path.join(root, 'calls');
+  fs.mkdirSync(path.join(repo, 'scripts'), { recursive: true });
+  fs.mkdirSync(bin, { recursive: true });
+  fs.writeFileSync(path.join(repo, 'index.html'), '');
+  fs.writeFileSync(path.join(repo, 'scripts', 'serve.py'), '');
+
+  const quote = value => JSON.stringify(value);
+  const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
+  stub('sleep', '#!/bin/sh\n/bin/sleep 0.02\n');
+  stub('pgrep', '#!/bin/sh\nexit 1\n');
+  stub('lsof', '#!/bin/sh\nexit 1\n');
+  stub('python3', '#!/bin/sh\n/bin/sleep 60\n');
+  stub(
+    'xcrun',
+    `#!/bin/sh
+case "$*" in
+  *"list devices available"*) echo 'iPhone 14 Pro Max (AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA)'; exit 0 ;;
+  *"list devices booted"*) echo 'iPhone 14 Pro Max (AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA) Booted'; exit 0 ;;
+  *"openurl"*) echo "openurl:$*" >>${quote(log)} ;;
+  *"terminate"*) echo "terminate" >>${quote(log)} ;;
+esac
+exit 0
+`,
+  );
+  const run = spawnSync('sh', [path.join(TOOLS_DIR, 'ios-sim.sh'), 'location/test', '1', 'phone', 'medium'], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      PATH: `${bin}:${process.env.PATH}`,
+      TMPDIR: root,
+      SIM_REPO: repo,
+      SIM_OUT: path.join(root, 'out'),
+      SIM_QUIET_FILE: quiet,
+      SIM_TURN_HERE: 'turn',
+      SIM_PORT: '9876',
+      SIM_WAIT: '1',
+      SIM_ARRIVE: '2',
+    },
+  });
+  assert.equal(run.status, 2);
+  const calls = fs.readFileSync(log, 'utf8');
+  assert.match(calls, /openurl:.*chromium:\/\/localhost:9876\//);
+  assert.equal((calls.match(/^terminate$/gm) || []).length, 1, 'Chrome stays up after Open-tap timeout so the prompt stays visible');
+  assert.match(run.stderr, /no script can tap it/);
+  assert.match(run.stderr, /tap Open there once/);
+});
