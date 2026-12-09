@@ -16,7 +16,8 @@ const U = plainUnitShapes();
 
 // What a person wears over the body (figure-body.js): the belt or a robe's sash, a cuirass with its pauldrons, a fur
 // mantle, a collar, and what hangs from the belt (figure-skirts.js); the cloak is figure-cloak.js's. Each lies over the trunk's
-// own form at a girth of its own (figure-trunk.js).
+// own form at a girth of its own (figure-trunk.js). Furs (`garb: 'fur'`) are in the look's `fur`, and the mantle over the
+// shoulders in its `pelt` when that is another beast's skin than the furs below (a fox's white over brown hides).
 
 // The belt: where its edges are, how far it stands off what is under it (a share of the girth), and its buckle's size. A
 // near body's sash: its folds along its length ([height, girth of the belt's]) and how dark the hollow between them is, where
@@ -294,7 +295,7 @@ function dressBody(fig) {
   if (L.garb === 'armor') {
     cuirass(fig);
     pauldrons(fig);
-  } else if (L.garb === 'fur') mantle(fig, 'fur', fig.fur);
+  } else if (L.garb === 'fur') mantle(fig, 'fur', fig.pelt);
   else if (L.hood)
     mantle(fig, 'hood', C(L.hood === true ? L.cloak || L.c1 : L.hood)); // the cape the hood falls onto
   else if (!L.bare && !lod) neckline(fig);
