@@ -611,3 +611,40 @@ test("a crowd past the pose texture's rows folds its members side by side, each 
       assert.equal(y * width + x, r * CROWD_POSE_WIDTH + c);
     }
 });
+
+test('a planned pose texture is sent to the card a band of rows at a time, and is the one the swapped batches draw with', () => {
+  const scene = new THREE.Scene(),
+    crowds = [],
+    sent = [];
+  const list = Array.from({ length: 300 }, (_, i) => ({ ax: i, az: 0, bx: i, bz: 0, sp: 0, ph: i / 300, s: 1, role: 'wait' }));
+  registerCrowd(crowds, list, [0x667788], 0, 0, 120, 'city', { groundAt: () => 0 });
+  const batches = createCrowdBatches({
+    scene,
+    buildFigure: buildFig,
+    buildCrowdLook: createCrowdLookBuilder({ buildBody }),
+    crowdPose,
+    pickLook: () => 0,
+    uploadTexture: texture => {
+      sent.push([texture, texture.updateRanges.map(r => [r.start, r.count])]);
+      texture.clearUpdateRanges(); // as the renderer does once it has sent them
+    },
+  });
+  const rows = (() => {
+    const steps = batches.crowdRows(crowds);
+    let r = steps.next();
+    while (!r.done) r = steps.next();
+    return r.value;
+  })();
+  const rowFloats = CROWD_POSE_WIDTH * rows.fold * 4,
+    bandBytes = rowFloats * 4 * 64; // 64 rows of texels a band
+  const bands = [...batches.sendPoses(rows, bandBytes)];
+  assert.deepEqual(bands, [0, 64, 128, 192, 256]);
+  assert.equal(sent.length, 5, 'one upload a band');
+  assert.ok(sent.every(([texture]) => texture === rows.texture));
+  const covered = sent.flatMap(([, ranges]) => ranges);
+  assert.equal(covered.length, 300, 'every row of texels once');
+  assert.deepEqual(covered[64], [64 * rowFloats, rowFloats]);
+  batches.buildCrowdBatches([farCrowdFigure('distant'), farCrowdFigure('remote')], crowds, rows);
+  assert.equal(batches.poseTexture, rows.texture, 'the swapped batches draw with the texture already sent');
+  batches.dropCrowdBatches();
+});

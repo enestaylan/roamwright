@@ -79,7 +79,13 @@ export function createCrowdLifecycle({
         steps = batchManager.crowdRows(groups, slice);
       let r = steps.next();
       for (; !r.done; r = steps.next()) await breathe();
-      if (groups.length !== crowds.length || groups.some((c, i) => c !== crowds[i])) continue;
+      // its pose texture sent to the card a band at a time, while the batches standing still draw
+      const sent = batchManager.sendPoses?.(r.value);
+      if (sent) for (let band = sent.next(); !band.done; band = sent.next()) await breathe();
+      if (groups.length !== crowds.length || groups.some((c, i) => c !== crowds[i])) {
+        r.value.texture?.dispose();
+        continue;
+      }
       await breathe();
       batchManager.setBatches(batchManager.buildCrowdBatches(farFigures.map(geometryView), crowds, r.value));
     }

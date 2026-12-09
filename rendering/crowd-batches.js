@@ -189,6 +189,8 @@ export function createLookPicker({
  * @param {(kind: string) => boolean} [config.hasFirewood=carriesFirewood] Predicate for whether a look carries firewood.
  * @param {(kind: string) => number} [config.carryBendOf] Forearm bend (radians) for left-hand carried items (`0` if none).
  * @param {{ task: (step: Function) => Function } | null} [config.budget=null] Optional shared frame budget (`createFrameBudget`) pacing look installations.
+ * @param {((texture: THREE.Texture) => void) | null} [config.uploadTexture=null] Sends a texture to the card now (the renderer's
+ *   `initTexture`): with it, `sendPoses` sends a planned pose texture a band of rows at a time before the batches are swapped.
  */
 export function createCrowdBatches({
   scene,
@@ -212,6 +214,7 @@ export function createCrowdBatches({
   hasFirewood = carriesFirewood,
   carryBendOf = kind => (kind === 'basket' ? -0.68 : kind === 'sack' ? -0.16 : 0),
   budget = null,
+  uploadTexture = null,
 }) {
   const resolveLook = pickLook ?? createLookPicker({ uniforms, bearers, soldierBearer, byRole }),
     crowdRows = (groups, slice) => planCrowdRows(groups, { looks, resolveLook, hash, palettesByKind, pickSkinHair, skins, hair }, slice);
@@ -385,6 +388,24 @@ export function createCrowdBatches({
     for (const v of due) if (wanted.has(v)) installLook(v);
   }
 
+  // A plan's pose texture, made and sent to the card `bandBytes` of rows at a time while the batches standing still draw (yields
+  // after each band): sent at once, by the frame that first drew it, a land's tens of thousands came to some 30 MB and held it
+  // 50-80 ms. Without `uploadTexture` it is only made, and goes up with the first frame that draws it.
+  function* sendPoses(rows, bandBytes = 4 << 20) {
+    const width = CROWD_POSE_WIDTH * rows.fold,
+      height = Math.ceil(rows.people / rows.fold),
+      rowFloats = width * 4,
+      band = Math.max(1, Math.floor(bandBytes / (rowFloats * 4)));
+    rows.texture = new THREE.DataTexture(rows.data, width, height, THREE.RGBAFormat, THREE.FloatType);
+    if (!uploadTexture) return;
+    for (let y = 0; y < height; y += band) {
+      for (let r = y; r < Math.min(height, y + band); r++) rows.texture.addUpdateRange(r * rowFloats, rowFloats);
+      rows.texture.needsUpdate = true;
+      uploadTexture(rows.texture);
+      yield y;
+    }
+  }
+
   function buildCrowdBatches(fars, allGroups, rows = null) {
     rows ??= rowsAtOnce(crowdRows(allGroups));
     dropCrowdBatches();
@@ -398,7 +419,8 @@ export function createCrowdBatches({
       g.pace = paces[row];
       g.stride = strides[row];
     }
-    poseTexture = new THREE.DataTexture(data, CROWD_POSE_WIDTH * fold, Math.ceil(people / fold), THREE.RGBAFormat, THREE.FloatType);
+    poseTexture =
+      rows.texture ?? new THREE.DataTexture(data, CROWD_POSE_WIDTH * fold, Math.ceil(people / fold), THREE.RGBAFormat, THREE.FloatType);
     poseU.value = poseTexture;
     const mat = crowdMaterial(),
       first = crowdMaterial('colour', null, false),
@@ -463,6 +485,7 @@ export function createCrowdBatches({
     crowdMaterial,
     crowdRows,
     rowsAtOnce,
+    sendPoses,
     dropCrowdBatches,
     flushCrowdBatch,
     holdLooks,
