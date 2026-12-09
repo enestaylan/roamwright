@@ -85,6 +85,14 @@ test('a warhorse is barded in plates of its armour over croup, breast, crest and
   assertSkin(far, rig.rig.bones.length, 'a barded rider’s horse, far');
 });
 
+test('a fox stands lower than a wolf, in a deeper coat, with a heavier brush and smaller ears', () => {
+  const fox = breedOf({ breed: 'fox' }),
+    wolf = breedOf({ breed: 'wolf' });
+  assert.ok(fox.leg < wolf.leg && fox.bone < wolf.bone);
+  assert.ok(fox.fur > wolf.fur && fox.tail[2] > wolf.tail[2]);
+  assert.ok(resolveEar(fox.ear).height < resolveEar(wolf.ear).height);
+});
+
 test('a world adds its own builds and breeds, and an unknown name falls back', () => {
   const pony = { ...HORSE_BUILDS.riding, size: 0.7 },
     options = { horseBuilds: { pony }, canineBreeds: { dingo: { ...CANINE_BREEDS.jackal, saddle: 0.2 } }, canineFallback: 'dingo' };
