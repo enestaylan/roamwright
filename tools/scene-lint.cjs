@@ -261,11 +261,15 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
   const brAt = {};
   const brShown = {};
   const brCoupled = new Set();
+  const brCarrier = new Map();
   let lastHour = typeof event.time === 'number' ? event.time : null;
   for (const id in cast) {
     brAt[id] = cast[id].p ? [cast[id].p[0], cast[id].p[1]] : null;
     brShown[id] = !cast[id].hide;
-    if (cast[id].couple) brCoupled.add(id).add(cast[id].couple[0]);
+    if (cast[id].couple) {
+      brCoupled.add(id).add(cast[id].couple[0]);
+      brCarrier.set(id, cast[id].couple[0]);
+    }
   }
   const resumesWalk = (who, t) => steps.some(o => o[2] === who && moveVerbs.has(o[1]) && o[0] >= t && o[0] <= t + 1.0);
   for (const s of steps) {
@@ -273,9 +277,15 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
     const mid = t > 3 && t < event.dur - 3;
     if (verb === v.show) brShown[who] = true;
     else if (verb === v.hide) brShown[who] = false;
-    else if (verb === v.couple) brCoupled.add(who).add(s[3]);
-    else if (verb === 'uncouple') brCoupled.delete(who);
-    else if (moveVerbs.has(verb) && typeof s[3] === 'number' && typeof s[4] === 'number') brAt[who] = [s[3], s[4]];
+    else if (verb === v.couple) {
+      brCoupled.add(who).add(s[3]);
+      brCarrier.set(who, s[3]);
+    } else if (verb === 'uncouple') {
+      const host = brCarrier.get(who);
+      if (host && brAt[host]) brAt[who] = [brAt[host][0], brAt[host][1]];
+      brCarrier.delete(who);
+      brCoupled.delete(who);
+    } else if (moveVerbs.has(verb) && typeof s[3] === 'number' && typeof s[4] === 'number') brAt[who] = [s[3], s[4]];
     else if (verb === v.fade && t > 3 && t < event.dur - cfg.captionFadeTail && hasPostCut(t)) rawBreaks.push({ t, kind: 'fade' });
     else if (verb === v.anchor && mid) rawBreaks.push({ t, kind: 'anchor' });
     else if (verb === v.hour && typeof s[2] === 'number') {
