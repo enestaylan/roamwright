@@ -8,7 +8,21 @@ export const GL_TYPE = new Map([
 ]);
 export const GL_UNSIGNED_INT = 5125,
   INDEX_BYTES = 4,
-  AHEAD_BYTES = 4 << 20;
+  AHEAD_BYTES = 4 << 20,
+  AHEAD_AT = 0.85,
+  // Leave a tended batch safely below AHEAD_AT after compaction (~79% full) so packing never immediately triggers growth.
+  TENDED_PACK_ROOM = 1.26;
+
+/**
+ * Target headroom multiplier for compacting `batch`: tended batches keep enough room to stay below
+ * `AHEAD_AT`, preventing pack-then-grow oscillation.
+ *
+ * @param {object} batch PieceBatch instance.
+ * @returns {number}
+ */
+export function packRoom(batch) {
+  return batch.tended ? Math.max(batch.fit.room, TENDED_PACK_ROOM) : batch.fit.room;
+}
 
 /**
  * Paced GPU buffer compaction for `PieceBatch`: allocates one target buffer per frame and copies
@@ -25,8 +39,9 @@ export function createPiecePackTools({ renderer, offsetIndices, quadIndex }) {
   function beginPack(batch) {
     batch.dropAhead();
     const { vertices: filled, indices: filledIndices } = batch.used,
-      vertices = Math.ceil(filled * batch.fit.room),
-      indices = Math.ceil(filledIndices * batch.fit.room),
+      room = packRoom(batch),
+      vertices = Math.ceil(filled * room),
+      indices = Math.ceil(filledIndices * room),
       plan = [];
     let at = 0,
       indexAt = 0;
