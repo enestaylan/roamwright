@@ -101,7 +101,7 @@ function createFigureBodyPlace({
 
     _cloakParams.basePitch = w.cloak;
     _cloakParams.lie = pose[LIE];
-    _cloakParams.seated = a.seated;
+    _cloakParams.seated = w.tuckRobe ? 0 : a.seated;
     _cloakParams.kneeling = w.kneeling ? 1 : 0;
     _cloakParams.trunkLean = pose[TRUNK] + w.lean;
     _cloakParams.waistBend = w.bend || 0;
@@ -153,7 +153,7 @@ function createFigureBodyPlace({
         solveRecumbentSlope(ground, a.x, a.z, a.yaw, a.fall, BODY_LENGTH * size, BODY_WIDTH * size, _recumbent);
         pitch = _recumbent.pitch;
         roll = _recumbent.roll;
-        y0 = lerp(a.y, _recumbent.baseY, Math.min(1, pitchShare * 1.6));
+        y0 = lerp(a.y, _recumbent.baseY, Math.min(1, pitchShare * 1.6)) + (a.groundLift || 0) * pitchShare;
       }
       const hipHeightOffset = Math.min(w.rise, col.hipCollapseDrop);
       g.quaternion

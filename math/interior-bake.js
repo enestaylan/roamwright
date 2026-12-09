@@ -5,23 +5,32 @@
  * @module
  */
 
+import { intersectPackedBox, prepareInteriorBake as packInteriorBake } from './room-bake-boxes.js';
 import {
-  AABB_STRIDE,
-  OCC_STRIDE,
-  intersectPackedBox,
-  isSegmentBlocked,
-  pointInsidePackedBox,
-  prepareInteriorBake,
-} from './room-bake-boxes.js';
+  BAKE_CACHE_MASK,
+  attachBakeAccel,
+  floatBits,
+  isSegmentBlockedBvh,
+  nextBakeCacheGen,
+  probeBakeCache,
+  queryNearBoxes,
+  storeBakeCache,
+} from './room-bake-bvh.js';
 
-export { prepareInteriorBake };
+/**
+ * Pack a room's occluders, windows, lamps, and BVH acceleration structures into one re-entrant bake context.
+ * @param {object} [options] Same options accepted by `room-bake-boxes.js` `prepareInteriorBake`.
+ * @returns {object} Packed bake context with `occBvh`, `partBvh`, reusable traversal stack, and vertex cache.
+ */
+export function prepareInteriorBake(options = {}) {
+  return attachBakeAccel(packInteriorBake(options));
+}
 
 const AO_RAY_COUNT = 14;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const NORMAL_BIAS_METERS = 0.035;
 const LAMP_STOP_MARGIN_METERS = 0.12;
 const WINDOW_STOP_MARGIN_METERS = 0.08;
-const PARTITION_HALF_HEIGHT_METERS = 1.05;
 
 /** Default maximum vertices sent in one worker chunk so large rooms bake in parallel across cores. */
 export const INTERIOR_BAKE_CHUNK_VERTICES = 8192;
@@ -67,12 +76,12 @@ export function bakeInteriorLightRange(
   outOffset = startVertex,
 ) {
   const {
-    boxCount,
     occ,
     aabb,
+    occBvh,
+    partBvh,
+    bvhStack,
     nearIdx,
-    activeIdx,
-    partitionIdx,
     winCount,
     winData,
     lampCount,
@@ -92,9 +101,35 @@ export function bakeInteriorLightRange(
     lampBounce,
   } = context;
 
+  const gen = nextBakeCacheGen(context, outOffset);
+  const posBits = posArray instanceof Float32Array ? new Int32Array(posArray.buffer, posArray.byteOffset, posArray.length) : null;
+  const normInt8 = normArray instanceof Int8Array;
+  const normBits = normArray instanceof Float32Array ? new Int32Array(normArray.buffer, normArray.byteOffset, normArray.length) : null;
+
   for (let v = startVertex; v < endVertex; v++) {
     const pi = v * posStride;
     const ni = v * normStride;
+    const outIdx = outOffset + (v - startVertex);
+    const si = outIdx * 4;
+    const li = outIdx * 3;
+
+    const bxKey = posBits ? posBits[pi] : floatBits(posArray[pi]);
+    const byKey = posBits ? posBits[pi + 1] : floatBits(posArray[pi + 1]);
+    const bzKey = posBits ? posBits[pi + 2] : floatBits(posArray[pi + 2]);
+    const nkx = normInt8 ? normArray[ni] : normBits ? normBits[ni] : floatBits(normArray[ni]);
+    const nky = normInt8 ? normArray[ni + 1] : normBits ? normBits[ni + 1] : floatBits(normArray[ni + 1]);
+    const nkz = normInt8 ? normArray[ni + 2] : normBits ? normBits[ni + 2] : floatBits(normArray[ni + 2]);
+    const slot =
+      (Math.imul(bxKey, 73856093) ^
+        Math.imul(byKey, 19349663) ^
+        Math.imul(bzKey, 83492791) ^
+        Math.imul(nkx, 2654435761) ^
+        Math.imul(nky, 2246822519) ^
+        Math.imul(nkz, 3266489917)) &
+      BAKE_CACHE_MASK;
+
+    if (probeBakeCache(context, slot, gen, bxKey, byKey, bzKey, nkx, nky, nkz, sky, si, lamp, li)) continue;
+
     const px = posArray[pi];
     const py = posArray[pi + 1];
     const pz = posArray[pi + 2];
@@ -118,31 +153,8 @@ export function bakeInteriorLightRange(
     const oy = py + ny * NORMAL_BIAS_METERS;
     const oz = pz + nz * NORMAL_BIAS_METERS;
 
-    // Filter occluders once for this vertex: skip any box containing (ox, oy, oz) to prevent self-occlusion.
-    let nearCount = 0;
-    let activeCount = 0;
-    let partitionCount = 0;
-    for (let b = 0; b < boxCount; b++) {
-      const ab = b * AABB_STRIDE;
-      const inAabb = ox > aabb[ab] && ox < aabb[ab + 1] && oy > aabb[ab + 2] && oy < aabb[ab + 3] && oz > aabb[ab + 4] && oz < aabb[ab + 5];
-      if (inAabb && pointInsidePackedBox(occ, b, ox, oy, oz)) continue;
-
-      activeIdx[activeCount++] = b;
-      if (occ[b * OCC_STRIDE + 4] >= PARTITION_HALF_HEIGHT_METERS) {
-        partitionIdx[partitionCount++] = b;
-      }
-      if (
-        aoRadius > 0 &&
-        ox + aoRadius >= aabb[ab] &&
-        ox - aoRadius <= aabb[ab + 1] &&
-        oy + aoRadius >= aabb[ab + 2] &&
-        oy - aoRadius <= aabb[ab + 3] &&
-        oz + aoRadius >= aabb[ab + 4] &&
-        oz - aoRadius <= aabb[ab + 5]
-      ) {
-        nearIdx[nearCount++] = b;
-      }
-    }
+    // Collect only occluders within aoRadius of (ox, oy, oz) via the room BVH.
+    const nearCount = aoRadius > 0 && aoStrength > 0 ? queryNearBoxes(occBvh, occ, aabb, ox, oy, oz, aoRadius, nearIdx, bvhStack) : 0;
 
     // Orthonormal tangent basis (T, B, N) using Duff's branch-safe construction.
     const signZ = nz >= 0 ? 1 : -1;
@@ -257,7 +269,7 @@ export function bakeInteriorLightRange(
         if (cosSurf <= 0.001 || cosWin <= 0.02) continue;
 
         const maxT = dist - WINDOW_STOP_MARGIN_METERS;
-        if (maxT > 0.04 && isSegmentBlocked(occ, aabb, activeIdx, activeCount, ox, oy, oz, dx, dy, dz, maxT)) {
+        if (maxT > 0.04 && isSegmentBlockedBvh(occBvh, occ, aabb, ox, oy, oz, dx, dy, dz, maxT, bvhStack)) {
           continue;
         }
         const solidAngle = Math.min(2.1, (area * cosWin) / (dSq + 0.35 * area));
@@ -273,11 +285,10 @@ export function bakeInteriorLightRange(
         const bDistSq = vbx * vbx + vby * vby + vbz * vbz;
         const bDist = Math.sqrt(bDistSq) + 1e-5;
         // Partition walls block indirect room bounce unless the doorway between rooms is clear.
-        const blockedByWall = isSegmentBlocked(
+        const blockedByWall = isSegmentBlockedBvh(
+          partBvh,
           occ,
           aabb,
-          partitionIdx,
-          partitionCount,
           ox,
           oy,
           oz,
@@ -285,6 +296,7 @@ export function bakeInteriorLightRange(
           vby / bDist,
           vbz / bDist,
           bDist - 0.15,
+          bvhStack,
         );
         if (!blockedByWall) {
           const cosBounce = 0.45 + 0.55 * Math.max(0, (vbx * nx + vby * ny + vbz * nz) / bDist);
@@ -305,12 +317,12 @@ export function bakeInteriorLightRange(
     // Softly compress very close window-reveal peaks while preserving smooth falloff across the room.
     const compressedWin = winIrradiance / (1 + 0.28 * winIrradiance);
     const invSide = sideWeightSum > 1e-5 ? 1 / sideWeightSum : 0;
-    const outIdx = outOffset + (v - startVertex);
-    const si = outIdx * 4;
+    const sxOut = Math.max(-1, Math.min(1, sideSumX * invSide));
+    const szOut = Math.max(-1, Math.min(1, sideSumZ * invSide));
     sky[si] = ao;
     sky[si + 1] = compressedWin;
-    sky[si + 2] = Math.max(-1, Math.min(1, sideSumX * invSide));
-    sky[si + 3] = Math.max(-1, Math.min(1, sideSumZ * invSide));
+    sky[si + 2] = sxOut;
+    sky[si + 3] = szOut;
 
     // 3. Box-occluded RGB lamp & hearth light + partition-gated room bounce.
     let lr = 0;
@@ -340,7 +352,7 @@ export function bakeInteriorLightRange(
       let directL = 0;
       if (cosL > -0.14) {
         const maxT = dist - LAMP_STOP_MARGIN_METERS;
-        if (!(maxT > 0.04 && isSegmentBlocked(occ, aabb, activeIdx, activeCount, ox, oy, oz, dx, dy, dz, maxT))) {
+        if (!(maxT > 0.04 && isSegmentBlockedBvh(occBvh, occ, aabb, ox, oy, oz, dx, dy, dz, maxT, bvhStack))) {
           directL = ((cosL + 0.14) / 1.14) * atten;
         }
       }
@@ -348,7 +360,7 @@ export function bakeInteriorLightRange(
       let bounceL = 0;
       if (lampBounce > 0) {
         const maxT = dist - LAMP_STOP_MARGIN_METERS;
-        const wallBlocked = maxT > 0.1 && isSegmentBlocked(occ, aabb, partitionIdx, partitionCount, ox, oy, oz, dx, dy, dz, maxT);
+        const wallBlocked = maxT > 0.1 && isSegmentBlockedBvh(partBvh, occ, aabb, ox, oy, oz, dx, dy, dz, maxT, bvhStack);
         if (!wallBlocked) {
           bounceL = lampBounce * atten * ao * (0.52 + 0.48 * Math.max(0, cosL));
         }
@@ -362,10 +374,10 @@ export function bakeInteriorLightRange(
       }
     }
 
-    const li = outIdx * 3;
     lamp[li] = lr;
     lamp[li + 1] = lg;
     lamp[li + 2] = lb;
+    storeBakeCache(context, slot, gen, bxKey, byKey, bzKey, nkx, nky, nkz, ao, compressedWin, sxOut, szOut, lr, lg, lb);
   }
 }
 

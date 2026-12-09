@@ -23,11 +23,14 @@ import {
 } from 'roamwright';
 import { sstep } from 'roamwright/math/scalar.js';
 import { createWind } from 'roamwright/motion/wind.js';
+import { createWeather } from 'roamwright/motion/weather.js';
+import { createRainStreaks } from 'roamwright/rendering/rain-streaks.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
 import { createLabelRange } from 'roamwright/rendering/label-range.js';
 import { createWaypointBeacons } from 'roamwright/rendering/waypoint-beacons.js';
 import { initExample } from './stage.js';
 import { addFallen } from './scenes-fallen.js';
+import { addCompanyFlightDemo } from './scenes-flight.js';
 
 const beatEl = document.getElementById('beat');
 const { canvas, renderer, camera, scene, worldGroup, seed, random, noise, hash } = initExample({
@@ -265,7 +268,16 @@ addFallen({ parent: worldGroup, groundAt, buildBody, assembleFigure, material: f
 const actorList = [duelistA, duelistB, caster];
 
 const clock = { t: 0, sceneT: 0 };
-const { wind, update: updateWind } = createWind({ speed: 2.2, direction: 0.4 });
+const { wind, uniforms: windUniforms, update: updateWind } = createWind({ speed: 2.2, direction: 0.4 });
+
+// The Rain view stages a hard rain on the courtyard: a story's rain, coming on in three seconds whatever the weather says.
+const weather = createWeather({ random });
+const weatherState = { wet: 0, rain: 0, damp: 0, gust: 0, dust: 0, dustStorm: 0, mist: 0, storm: -1 };
+const rainStage = { region: 'yard', weather: null, x: 0, z: 0, rain: 0, rainComes: 3 };
+const rain = createRainStreaks({ capacity: 6000, windUniforms, random });
+rain.color.set(0xd4dce4);
+scene.add(rain.mesh);
+const sunlit = { intensity: 0, fog: new THREE.Color(), wetFog: new THREE.Color(0x7d868c) };
 const motion = createFigurePose({ ground: groundAt, wind, clock: () => clock.t });
 
 // Particles for clash sparks, bolt impacts, and beam splashes.
@@ -457,18 +469,21 @@ controls.maxDistance = 28;
 controls.enabled = false;
 
 let viewMode = 'auto';
+const flightDemo = addCompanyFlightDemo({ parent: worldGroup, groundAt });
 const VIEWS = {
   wide: { eye: [-0.4, 3.8, 12.2], target: [0.5, 1.35, -0.8] },
   duel: { eye: [0.1, 1.9, 5.2], target: [0.0, 1.25, 0.45] },
   marker: { eye: [2.4, 3.0, 9.0], target: [3.2, 1.65, -2.0] },
   fallen: { eye: [-0.4, 3.0, -11.2], target: [-0.6, 0.6, -6.4] },
+  rain: { eye: [-0.4, 3.8, 12.2], target: [0.5, 1.35, -0.8] },
 };
 function setView(mode) {
   viewMode = mode;
   for (const btn of document.querySelectorAll('[data-view]')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.view === mode));
   }
-  if (mode === 'auto') {
+  flightDemo.setActive(mode === 'flight');
+  if (mode === 'auto' || mode === 'flight') {
     controls.enabled = false;
   } else {
     const v = VIEWS[mode];
@@ -483,6 +498,8 @@ function setView(mode) {
 for (const btn of document.querySelectorAll('[data-view]')) {
   btn.addEventListener('click', () => setView(btn.dataset.view));
 }
+const initialView = new URL(location.href).searchParams.get('view');
+if (initialView === 'flight' || VIEWS[initialView]) setView(initialView);
 
 let frameNum = 0;
 let boltFired = false;
@@ -556,6 +573,16 @@ function stepScene(dt) {
 
   beaconTime.value = clock.t;
   updateWind(clock.t, 0);
+  rainStage.rain = viewMode === 'rain' ? 1 : 0;
+  weather(weatherState, dt, 0.5, rainStage);
+  rain.update(camera.position, clock.t, weatherState.rain);
+  // under the rain's cloud the sun dims and the air greys
+  if (!sunlit.intensity) {
+    sunlit.intensity = sun.intensity;
+    sunlit.fog.copy(scene.fog.color);
+  }
+  sun.intensity = sunlit.intensity * (1 - 0.7 * weatherState.wet);
+  scene.fog.color.copy(sunlit.fog).lerp(sunlit.wetFog, weatherState.wet);
   combat.updateCombat(dt);
   for (let i = 0; i < actorList.length; i++) {
     motion.travel(actorList[i], dt);
@@ -580,6 +607,10 @@ function stepScene(dt) {
           ? 'Shot 2 · duel close-up & crossbow bolt'
           : 'Shot 3 · marker, beam & prop reset';
     if (beatEl.textContent !== label) beatEl.textContent = label;
+  } else if (viewMode === 'flight') {
+    flightDemo.update(dt, camera);
+    const label = 'Flight drop · company route, ride camera & scene-only markers';
+    if (beatEl.textContent !== label) beatEl.textContent = label;
   } else {
     controls.update();
     const label =
@@ -589,7 +620,9 @@ function stepScene(dt) {
           ? 'Orbit · duel close-up'
           : viewMode === 'fallen'
             ? 'Orbit · the fallen'
-            : 'Orbit · marker & beam';
+            : viewMode === 'rain'
+              ? `Orbit · staged rain ${Math.round(weatherState.rain * 100)}%`
+              : 'Orbit · marker & beam';
     if (beatEl.textContent !== label) beatEl.textContent = label;
   }
 }

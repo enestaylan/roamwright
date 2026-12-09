@@ -31,7 +31,7 @@ export {
   shapeGroundGeometryAsync,
   vertexNormalsInSlices,
 } from './ground-square.js';
-export { createLandWaters } from './land-waters.js';
+export { createLandWaters, LAND_WATERS_SHAPE, riverWalls } from './land-waters.js';
 export { createEarthworks } from './land-earthworks.js';
 export { createDitchedGround } from './land-ditches.js';
 export { createLandSwells, SWELL_DEFAULTS } from './land-swells.js';
@@ -77,6 +77,7 @@ export {
   buildIceBlock,
   buildPuddleIce,
 } from './ice-shards.js';
+export { ICE_FLOE_DEFAULTS, buildIceFloes, planIceFloes } from './ice-floes.js';
 export { ROOT_TIP_SHARE, buildRootTube, growRootBranch, rootRadius } from './plant-roots.js';
 export { planTalusStones } from './strata-talus.js';
 export {
@@ -121,6 +122,7 @@ export {
   scatterPatchBits,
 } from './ground-drape.js';
 export { createShapeBatches, placeInstances, splitInstanceVariants } from './instances.js';
+export { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from './far-forms.js';
 export { planStreamBanks } from './stream-banks.js';
 export { SPRING_COLOURS, SPRING_HEAD, planSpringRocks, planSprings, springFrame, springWetGround } from './stream-springs.js';
 export { planShoreReeds } from './shore-reeds.js';
@@ -199,9 +201,9 @@ export { townLots } from './town-lots.js';
 export { compoundLots, createTownCompounds } from './town-compound.js';
 export { paintTown } from './town-ground.js';
 export { sandDriftShape, sandStreets, streetDrifts } from './street-sand.js';
-export { createTownHouses } from './town-houses.js';
+export { TOWN_HOUSE_METRICS, createTownHouses } from './town-houses.js';
 export { PITCHED_DEFAULTS } from './town-pitched.js';
-export { BURNED_DEFAULTS, burnHouse, kitScorched } from './town-burned.js';
+export { BURNED_DEFAULTS, BURNED_RUIN_HEIGHT, BURNED_WALL_SHADE, burnHouse, kitScorched } from './town-burned.js';
 export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-works.js';
 export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
@@ -217,8 +219,11 @@ export { DATE_PALM, palmParts } from './plant-palm.js';
 export { createWallRuns } from './wall-runs.js';
 export { addBattlement, addMerlonRow, addPortcullis, addRadialMerlons, addRampDeck, addRoundTower, wallGateFrames } from './fort-parts.js';
 export { createGreatWalls, greatGateMouth } from './fort-great-walls.js';
-export { createCityFortification } from './fort-city-walls.js';
+export { CITY_WALL, createCityFortification } from './fort-city-walls.js';
 export { FOOTING, isFaced, wallFace } from './fort-wall-face.js';
+export { STAIN_SKIN_DEFAULTS, stainSkin, stainTowerFaces, stainWallFaces, stainWallNearPoints } from './stone-skin.js';
+export { boundsFooting, boundsGroundSpan, rectFooting, rectGroundSpan } from './footing.js';
+export { STONE_STAIR_DEFAULTS, stoneStairFlight } from './stone-stairs.js';
 export { buildPortalGateway, portalGatewayLights } from './fort-portal.js';
 export {
   addCrenelRun,
@@ -286,7 +291,8 @@ export { farCrowdFigure } from './crowd-far.js';
 export { STORM_WALL_DEFAULTS, stormWallArrays } from './storm-wall.js';
 export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
 export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';
-export { CAMP_DEFAULTS, buildTentLines, buildWagonLine } from './camp-layout.js';
+export { CAMP_DEFAULTS, RAMPART_DEFAULTS, buildCampRampart, buildTentLines, buildWagonLine } from './camp-layout.js';
+export { SIEGE_ENGINE, createSiegeProps } from './prop-siege.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';

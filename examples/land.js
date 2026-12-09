@@ -24,12 +24,14 @@ import { terrainChunks } from 'roamwright/geometry/terrain-chunks.js';
 import { createPieceBatch } from 'roamwright/rendering/piece-batch.js';
 import { townFrame, townMask } from 'roamwright/geometry/land-town-ground.js';
 import { SRGB2LIN } from 'roamwright/math/color.js';
+import { spacedCurve } from 'roamwright/math/curve.js';
 import { createHash } from 'roamwright/math/random.js';
 import { lerp, sstep } from 'roamwright/math/scalar.js';
 import { nextFrame } from 'roamwright/runtime/frame-yield.js';
 import { partsGeometry } from 'roamwright/geometry/foliage.js';
 import { createPlantTints } from 'roamwright/geometry/plant-tints.js';
 import { createTrees } from 'roamwright/geometry/plant-trees.js';
+import { buildGorge } from './land-gorge.js';
 import { buildLandFeatures } from './land-features.js';
 import { readSeed } from './stage.js';
 
@@ -73,6 +75,21 @@ const land = {
       level: [34, SEA],
       width: 18,
       depth: 1.8,
+    },
+    // a river run deep in a chasm through the eastern hills to the sea, under the road's great arch
+    {
+      pts: [
+        [690, -720],
+        [615, -430],
+        [580, -160],
+        [560, 60],
+        [590, 260],
+        [565, 540],
+      ],
+      level: [16, SEA],
+      width: 16,
+      depth: 4,
+      gorge: { rim: 20, walls: 7, shoulder: 220 },
     },
   ],
   lakes: [{ id: 'mere', x: -470, z: -40, rx: 110, rz: 80, level: 13, depth: 4 }],
@@ -321,9 +338,15 @@ for (const lake of land.lakes) {
   m.receiveShadow = true;
   worldGroup.add(m);
 }
-{
-  const [river] = waters.channels,
-    position = [],
+const blackWaterMat = new THREE.MeshStandardMaterial({
+  color: 0x14191b,
+  roughness: 0.12,
+  metalness: 0.1,
+  transparent: true,
+  opacity: 0.94,
+});
+for (const river of waters.channels) {
+  const position = [],
     index = [];
   const pts = river.line.filter(([, z]) => z <= SHORE_Z + 40);
   pts.forEach(([x, z], i) => {
@@ -342,7 +365,7 @@ for (const lake of land.lakes) {
     );
     if (i) index.push(2 * i - 2, 2 * i, 2 * i - 1, 2 * i - 1, 2 * i, 2 * i + 1);
   });
-  meshOf({ position: Float32Array.from(position), index }, riverWaterMat, false);
+  meshOf({ position: Float32Array.from(position), index }, river.gorge ? blackWaterMat : riverWaterMat, false);
 }
 
 // Sparse groves of conifers on the inland slopes and along the riverbanks to convey the 1.5 km scale.
@@ -390,12 +413,21 @@ const groundExact = (x, z) => {
   return fx + fz <= 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fz : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fz);
 };
 
+const gorge = buildGorge({
+  worldGroup,
+  waters,
+  channel: waters.channels[1],
+  road: spacedCurve(land.roads[0].pts, 2),
+  groundExact,
+  seed,
+});
 const features = buildLandFeatures({
   worldGroup,
   camera,
   land,
   waters,
   groundExact,
+  roadGround: gorge.roadGround,
   sea: SEA,
   shoreZ: SHORE_Z,
   tones: TONE,
@@ -419,7 +451,7 @@ createDaylightSky({
 });
 
 const status = document.querySelector('#status');
-status.textContent = `${STRIDE} × ${STRIDE} points (${sheet.spacing} m step): coast, eroded hills, river springhead and stoned banks, mere, draped earth road, drystone enclosure with haystacks and stone pile, cliff-faced tel, quarry and port pad.`;
+status.textContent = `${STRIDE} × ${STRIDE} points (${sheet.spacing} m step): coast, eroded hills, river springhead and stoned banks, mere, draped earth road, drystone enclosure with haystacks and stone pile, cliff-faced tel, quarry, port pad, and an iced river deep in a gorge under a stone arch.`;
 
 const views = {
   coast: { eye: [365, 138, 440], target: [35, 8, -35] },
@@ -427,6 +459,7 @@ const views = {
   ford: { eye: [228, 36, 152], target: [148, 8, 56] },
   quarry: { eye: [-180, 125, -45], target: [-420, 14, -220] },
   port: { eye: [-55, 78, 560], target: [-230, 5, 360] },
+  gorge: { eye: [612, 46, 128], target: [548, 14, 12] },
 };
 
 const rig = createOrbitCamera({

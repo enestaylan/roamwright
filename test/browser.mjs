@@ -251,10 +251,20 @@ try {
           await page.getByRole('button', { name: 'Reset scaffold', exact: true }).click();
           await page.getByRole('button', { name: 'Tip scaffold', exact: true }).waitFor();
         }
-        if (example === 'animals.html' || example === 'scenes.html') {
-          // the animal kit's dragon and serpent views, and the scene's fallen (posed figures): each takes, and a frame of it is
-          // drawn without an error
-          for (const name of example === 'animals.html' ? ['Dragon', 'Serpent'] : ['Fallen']) {
+        if (
+          example === 'animals.html' ||
+          example === 'scenes.html' ||
+          example === 'fortification.html' ||
+          example === 'town-fittings.html'
+        ) {
+          // Specific showcase views that must activate and draw cleanly without errors.
+          const viewNames = {
+            'animals.html': ['Dragon', 'Serpent'],
+            'scenes.html': ['Fallen', 'Flight drop'],
+            'fortification.html': ['Weathered'],
+            'town-fittings.html': ['Terraced stair'],
+          }[example];
+          for (const name of viewNames) {
             const view = page.getByRole('button', { name, exact: true });
             await view.click();
             assert.equal(await view.getAttribute('aria-pressed'), 'true', `${name} view activates`);
@@ -284,7 +294,7 @@ try {
         }
         if (example === 'set-pieces.html') {
           let previous = captures.at(-1);
-          for (const name of ['Quarry pit', 'Ore tubs & tips', 'Ploughs']) {
+          for (const name of ['Quarry pit', 'Ore tubs & tips', 'Ploughs', 'Siege lines']) {
             const button = page.getByRole('button', { name, exact: true });
             await button.click();
             assert.equal(await button.getAttribute('aria-pressed'), 'true', name + ' view activates');

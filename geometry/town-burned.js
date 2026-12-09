@@ -14,6 +14,11 @@ const RUIN_HEIGHT = 0.75; // a shell's walls stand to this share of the house's 
 const CHARRED = 0.4; // a shell's walls blackened by the fire to this share of their (linear) colour, still the stone's own hue
 const FAR_PARTS = ['court', 'up', 'shade', 'gallery', 'wind', 'dome']; // a courtyard house's far parts that did not survive
 
+/** Share of a house's height that a burned roofless shell's walls keep ({@link burnHouse}). */
+export const BURNED_RUIN_HEIGHT = RUIN_HEIGHT;
+/** Linear colour factor applied to a burned roofless shell's blackened walls ({@link burnHouse}). */
+export const BURNED_WALL_SHADE = CHARRED;
+
 /** A burned district's defaults (`burned` fills what it leaves out): the share of its houses left as roofless shells. */
 export const BURNED_DEFAULTS = Object.freeze({ share: 0.3 });
 

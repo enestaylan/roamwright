@@ -225,6 +225,23 @@ test('a seat lowers the hips to it, and the ground a body lies on is followed', 
   assert.ok(finite(b));
 });
 
+test('a high seat with a footrest sits with the thighs out and the soles on the rest, not kneeling down to the floor', () => {
+  const { clock, motion } = pipeline(),
+    high = person(LOOK, { x: 0 }),
+    rested = person(LOOK, { x: 3 });
+  high.pose = rested.pose = 'sit';
+  high.seat = { y: 0.62 };
+  rested.seat = { y: 0.62, foot: 0.2 };
+  play(motion, [high, rested], 3, clock);
+  const legDrop = a => world(a.pelvis).y - (world(a.footL).y + world(a.footR).y) / 2;
+  for (const foot of [rested.footL, rested.footR])
+    assert.ok(Math.abs(world(foot).y - (0.2 + ANKLE)) < 0.04, `the soles on the rest: ankle ${world(foot).y}`);
+  for (const foot of [high.footL, high.footR]) assert.ok(world(foot).y < 0.2, `with none, the feet hang lower: ${world(foot).y}`);
+  assert.ok(Math.abs(world(rested.pelvis).y - world(high.pelvis).y) < 0.01, 'on the same seat at the same height');
+  assert.ok(legDrop(rested) < legDrop(high) - 0.15, 'the legs drawn up to the rest');
+  assert.ok(finite(rested));
+});
+
 test('a backed chair gathers the robe forward through the sit and releases it on rising', () => {
   const { clock, motion } = pipeline({ seatHere: seat => seat.space === 'room' });
   const regular = person({ ...LOOK, garb: 'robe' });
@@ -469,4 +486,28 @@ test('a moving carrier supports a shoulder load, a trailing body, and a rider at
   motion.clearActorLinks();
   assert.equal(subject.link, null);
   assert.equal(host.hosting, null);
+});
+
+test('a tunic or cloaked sitter with tuckRobe folds forward clear of a chair back, and a face-down corpse keeps thighs flat', () => {
+  const { motion, clock } = pipeline(),
+    sitter = person({ ...LOOK, garb: 'tunic', cloak: 0x8a2824 }),
+    fallen = person(LOOK, { seed: 0.7 });
+
+  sitter.pose = 'sit';
+  sitter.seat = { y: 0.46, table: 0.76, tuckRobe: true };
+  motion.takePose(sitter);
+  play(motion, [sitter], 1.2, clock);
+  assert.ok(sitter.worn.rotation.x < -0.5, `expected tucked tunic skirt < -0.5, got ${sitter.worn.rotation.x}`);
+  assert.ok(sitter.cloak.rotation.x < 0.08, `expected tucked upper cloak flush against back, got ${sitter.cloak.rotation.x}`);
+  assert.ok(sitter.cloakLow.rotation.x < -0.4, `expected tucked lower cloak folded forward, got ${sitter.cloakLow.rotation.x}`);
+
+  fallen.pose = 'dead';
+  fallen.fall = -1;
+  fallen.groundLift = 0.17;
+  motion.takePose(fallen);
+  play(motion, [fallen], 0.8, clock);
+  assert.ok(Math.abs(fallen.legL.rotation.x) < 0.5 && Math.abs(fallen.legR.rotation.x) < 0.5, 'face-down thighs stay flat on floor');
+  assert.ok(fallen.shinR.rotation.x > 0.1, 'one face-down shin relaxes gently upward');
+  assert.ok(fallen.group.position.y > 0.2, `expected groundLift to raise recumbent figure, got y=${fallen.group.position.y}`);
+  assert.ok(finite(sitter) && finite(fallen));
 });

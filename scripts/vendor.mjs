@@ -5,6 +5,7 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { cachedStage, filesUnder } from './build-cache.mjs';
+import { guardDefaultParamScope } from './default-param-guard.mjs';
 import { walkReach } from './module-graph.mjs';
 
 const defaultRequire = createRequire(import.meta.url);
@@ -259,6 +260,7 @@ async function linkEngineGroups({ directory, groups, shaders, revision, rollup, 
       hoistTransitiveImports: false,
       manualChunks: id => chunkFor.get(id),
       plugins: [
+        guardDefaultParamScope(),
         terser({
           ecma: 2022,
           module: true,

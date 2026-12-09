@@ -13,7 +13,7 @@ export { createRoadTraffic, ROAD_TRAFFIC } from './road-traffic.js';
 
 // ── Figures, animals & fliers ────────────────────────────────────────────
 export { createFigurePose, figureActor } from './figure-pose.js';
-export { actorNameSeed, createCastActor, extractFigureParts } from './cast-actors.js';
+export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
 export { horsePose } from './animal-bearing.js';
 export { visitSkinnedVertices } from './skin-vertices.js';
@@ -27,6 +27,7 @@ export { createLampSwarmFlight, pickNearestAnchors } from './flier-lamp-swarm.js
 export { createEchelonFlight, createEchelonPatrol } from './flier-flight-echelon.js';
 export { createLandAirFlight, fitGridSpots } from './flier-flight-air.js';
 export { bindFlockOrbit, createFlockCloud, pickHearthSites } from './flier-flight-roost.js';
+export { COMPANY_FLIGHT_DEFAULTS, createCompanyFlight, rideCameraRows } from './company-flight.js';
 export { corvidPose } from './flier-corvid-pose.js';
 export { toadPose } from './toad-pose.js';
 export { createDragonPose, dragonPose } from './dragon-pose.js';
@@ -63,6 +64,7 @@ export {
   stepTroopMember,
   troopSlot,
 } from './troop-director.js';
+export { troopMemberLift } from './troop-lift.js';
 export { TROOP_VOLLEY_DEFAULTS, createVolleyState } from './troop-volleys.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────

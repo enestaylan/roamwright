@@ -43,6 +43,9 @@ export const WEATHER_TIMES = Object.freeze({
   mistTurns: 6,
 });
 
+/** The weather of a land with none of its own, under a staged rain. */
+const NO_WEATHER = Object.freeze({});
+
 /**
  * Create an independent weather clock. The returned function advances the region’s
  * spell timer and writes atmospheric intensities into a caller-owned state object.
@@ -106,13 +109,17 @@ export function createWeather({
    * @param {boolean} [location.running] - Advance the spell timer while true.
    * @param {boolean} [location.quiet] - Suppress spells and dawn mist while true.
    * @param {number} [location.ambientDust] - Local background dust intensity.
+   * @param {number} [location.rain] - Staged rain, 0–1: rain a story calls for, whatever the region's spells or quiet say,
+   *   and even where the region has no weather. Cloud and rain come on together, without waiting for each other.
+   * @param {number} [location.rainComes] - Seconds the staged rain takes to come on fully; 0 brings it at once, the ground wet too.
    */
   function updateWeather(
     weatherState,
     deltaSeconds,
     hour,
-    { region, weather: regionWeather, x, z, running = true, quiet = false, ambientDust = 0 },
+    { region, weather: regionWeather, x, z, running = true, quiet = false, ambientDust = 0, rain: staged = 0, rainComes = 3 },
   ) {
+    if (!regionWeather && staged > 0) regionWeather = NO_WEATHER; // a staged rain falls even where the land has none of its own
     if (!regionWeather) {
       weatherState.wet = weatherState.rain = weatherState.damp = weatherState.gust = weatherState.dustStorm = weatherState.mist = 0;
       weatherState.dust = ambientDust;
@@ -138,9 +145,17 @@ export function createWeather({
       dusty = !!kind.dusts,
       wetGoal = dusty || !kind.wets ? 0 : spell,
       raining = wetGoal > 0.5 && weatherState.wet > 0.75;
+    const { wet: wasWet, rain: wasRain } = weatherState;
     // clouds gather (a squall's sooner) and break up more slowly; the rain waits for the cloud, and stops before it breaks
     weatherState.wet = toward(weatherState.wet, wetGoal, deltaSeconds / (wetGoal > weatherState.wet ? (kind.gather ?? gather) : breakUp));
     weatherState.rain = toward(weatherState.rain, raining ? 1 : 0, deltaSeconds / (raining ? rainStarts : rainStops));
+    if (staged > 0) {
+      // a story's rain: the cloud and the rain come on together, in rainComes seconds or at once
+      const step = rainComes > 0 ? deltaSeconds / rainComes : 1;
+      weatherState.wet = Math.max(weatherState.wet, toward(wasWet, staged, step));
+      weatherState.rain = Math.max(weatherState.rain, toward(wasRain, staged, step));
+      if (rainComes <= 0) weatherState.damp = Math.max(weatherState.damp, staged);
+    }
     weatherState.damp = toward(
       weatherState.damp,
       weatherState.rain > 0.3 ? 1 : 0,

@@ -147,6 +147,27 @@ test('ground-drape builds all patch kinds, scatters pebbles, yields asynchronous
   assert.equal(parent.children[0].renderOrder, 2);
   assert.equal(parent.children[1].renderOrder, 3);
 
+  // a wide ground's drape in coarser steps: fewer rings and rim vertices, the same patch
+  const fine = drapeKit.groundPatches(),
+    coarse = drapeKit.groundPatches();
+  await drapeKit.drape(fine, at, mulberry32(103), 0, 0, 120, 80, [0.4, 0.35, 0.28], 0.04, 0.12, 'stain');
+  await drapeKit.drapeShaped({ ringStep: 7, segmentStep: 10 })(
+    coarse,
+    at,
+    mulberry32(103),
+    0,
+    0,
+    120,
+    80,
+    [0.4, 0.35, 0.28],
+    0.04,
+    0.12,
+    'stain',
+  );
+  assert.equal(fine.pos.length / 3, 1 + 35 * 151);
+  assert.equal(coarse.pos.length / 3, 1 + 18 * 76);
+  assert.equal(patches.mesh(new THREE.Group()).bits.count, patches.bits.length / 8);
+
   const mat = createGroundDrapeMaterial();
   const sh = {
     uniforms: {},

@@ -100,6 +100,13 @@ test('whereabouts computes bearings, distances, place names and anchors', () => 
   assert.equal(wb.update(-500, -700), true);
   assert.equal(wb.where.name, 'River Valley');
   assert.equal(wb.where.way, '200 m north of the Old Mill');
+  // a small region with its own reach is named only within it, the nearer wide region beyond
+  locs.push({ id: 'meadow', space: 'valley', kind: 'region', name: 'The Meadow', x: -900, z: -700, reach: 300 });
+  locs.push({ id: 'hills', space: 'valley', kind: 'region', name: 'The Hills', x: -1600, z: -700 });
+  assert.equal(wb.update(-1000, -700), true);
+  assert.equal(wb.where.name, 'The Meadow');
+  assert.equal(wb.update(-1250, -700), true);
+  assert.equal(wb.where.name, 'The Hills');
 });
 
 test('compass strip generates ticks and updates headings and waypoint captions', () => {

@@ -4,6 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { cachedStage } from './build-cache.mjs';
+import { guardDefaultParamScope } from './default-param-guard.mjs';
 import { walkReach } from './module-graph.mjs';
 
 /**
@@ -98,6 +99,7 @@ export async function linkApp({
             return groups.get(id);
           },
           plugins: [
+            guardDefaultParamScope(),
             terser({
               ecma: 2022,
               module: true,

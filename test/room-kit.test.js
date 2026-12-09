@@ -390,3 +390,47 @@ test('releasing a room keeps shared room materials intact and bakeRoomMeshesAsyn
   disposeUniqueMeshRoots([temp], scene);
   assert.equal(cloneDisposed, 1, 'cloned material is not treated as shared');
 });
+
+test('slab facing, wall ledges, wall tiles, braziers, wall lights and hangings build cleanly with generic defaults', () => {
+  const sites = [],
+    kit = createRoomKit({ shapes, hash: createHash(7), addSite: site => sites.push(site) }),
+    R = kit.startRoom('dressed', { x: 20, z: -10 });
+
+  const north = kit.slabWall(R, [-6, -4], [6, -4], 5, [{ at: 6, w: 1.4, h: 2.4, sill: 0 }], { faceTop: 4.6, seed: 3 });
+  kit.wallLedge(R, north, 0.5, 4.2, 2.2);
+  kit.wallTiles(R, R.B.polished, -2, 2, -3.65, 0.5, 2.4, 0.25, (i, j) => ((i + j) % 2 ? 0xd8d0c0 : 0x3a6478));
+  kit.candleLedge(R, north, 1.5, 1.4);
+
+  kit.brazier(R, -2.5, -2.5);
+  kit.brazier(R, 2.5, -2.5, { lit: false });
+  kit.censer(R, 0, 0, -2.5);
+  kit.wallTorch(R, -4, 1.9, -3.8);
+  kit.wallCresset(R, 0, -3.6, -1, { lit: true });
+  kit.wallCresset(R, 3, -3.6, -1, { lit: false });
+  kit.wallSconce(R, -1.5, 2.4, -3.7, -1);
+
+  kit.wallHanging(R, -3.5, -3.64, { side: -1, width: 2.0, bracketWall: -3.82 });
+  kit.wallHanging(R, 0, -3.64, { side: -1, width: 2.0, torn: true });
+  kit.wallHanging(R, 3.5, -3.64, { side: -1, width: 2.0, pulledDown: true });
+  kit.wallHanging(R, -5.64, 0, { axis: 'z', side: -1, width: 2.6, height: 2.2, top: 4.2 });
+  kit.curtain(R, -5.85, 0, 0);
+  kit.poleBanner(R, -4.5, 0, -2.5);
+  kit.wallBanner(R, 5.85, 1.2, 0, { side: 1 });
+  kit.wallPegs(R, -5.9, 1.7, -1.0, { bag: { x: -5.8, y: 1.15, z: -0.6, size: [0.22, 0.4, 0.14], tone: [0.42, 0.34, 0.24] } });
+
+  assertSound(R);
+  // Lit brazier, wall torch, lit cresset, and wall sconce emit 4 lamps and 4 light sites; unlit brazier & cresset emit none.
+  assert.equal(R.lamps.length, 4);
+  assert.equal(sites.length, 4);
+  // Two wall segments (either side of doorway) + two braziers + censer + pole banner bar the floor.
+  assert.equal(R.solid.length, 6);
+
+  // Default tabletop candle softens its live point light near 1 candela while keeping baked power; explicit light is preserved.
+  kit.candle(R, 0, 0.76, 0);
+  const softSite = sites[sites.length - 1];
+  assert.equal(softSite.light, 0.035);
+  assert.equal(softSite.lift, 0.14);
+  assert.ok(R.lamps[R.lamps.length - 1].power > 0.25);
+  kit.candle(R, 1, 0.76, 0, { light: 0.3 });
+  assert.equal(sites[sites.length - 1].light, 0.3);
+});
