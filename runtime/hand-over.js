@@ -99,6 +99,8 @@ export function createHandOver({ painted, frameShare }) {
     try {
       while (true) {
         signal?.throwIfAborted();
+        if (frameFull()) await nextShare();
+        signal?.throwIfAborted();
         const step = steps.next();
         if (step.done) return step.value;
         countHanded(step.value);
