@@ -82,8 +82,22 @@ const SQUARE = [2, 2.5], // the section's power at the waist and at the chest: 2
   BLADE = { deep: 0.011, at: 0.5, wide: 0.3, y: 1.375, tall: 0.075 },
   SPINE = { deep: 0.007, wide: 0.026, low: 1.0, top: 1.46 },
   SEAT = { deep: 0.012, at: 0.46, wide: 0.3, y: 0.925, below: 0.05, above: 0.085 },
-  PAUNCH = { rate: 0.07, most: 0.03, from: 1.1, y: 1.06, tall: 0.14, sag: 0.25, spread: 2 }, // a heavy build's belly: metres for each unit of
-  // breadth past `from`; a large one (a fat man's, or a child carried) hangs lower and spreads taller: `sag` metres lower and `spread` times taller for each metre it stands out
+  PAUNCH = {
+    rate: 0.07,
+    most: 0.03,
+    from: 1.1,
+    y: 1.06,
+    tall: 0.14,
+    sag: 0.25,
+    spread: 2,
+    waist: 2.8,
+    hip: 1.4,
+    chest: 1.4,
+    deep: 1.4,
+    upper: 2.5,
+  }, // a heavy build's belly: metres for each unit of
+  // breadth past `from`; a large one hangs lower and spreads taller (`sag`, `spread`), and on a rotund build (not pregnancy)
+  // fills the waist, flanks and lower ribs roundly (`waist`, `hip`, `chest`, `deep`, `upper`) so it keeps its girth from the front and when seated
   // Cloth on a near body's trunk (the far bodies' is the trunk's own surface). It is held in by the belt and pouches over it,
   // gathered there into folds that die away up the ribs: where the folds begin (the belt's upper edge) and end, how many there
   // are round the trunk, how far the cloth pouches over the belt (of the folds' depth), how much of what stands off the body
@@ -123,13 +137,19 @@ const SQUARE = [2, 2.5], // the section's power at the waist and at the chest: 2
 const _bones = [0, 0, 0];
 function trunkOf({ w, fem, bare, belly, gather = 0, span = 0, seed = 0 }, sx, [armR, armDeep], lod) {
   const sw = (fem ? 0.9 : 1) * w,
-    depth = 0.4 + 0.6 * w, // how deep the trunk is, front to back, for its breadth: a broad build is deep too, not a board
-    neckY = NECK_Y + NECK_CLIMB * Math.max(0, sw - 1),
-    girth = [girthOf(w, HIP_RATE) * (fem ? 1.07 : 1), girthOf(w, RIB_RATE) * (fem ? 0.86 : 1), (fem ? 0.9 : 1) * girthOf(w, RIB_RATE)],
-    muscle = bare ? BARE : CLOTHED,
     paunch = belly ?? Math.min(PAUNCH.most, PAUNCH.rate * Math.max(0, w - PAUNCH.from)),
+    corpulence = !fem ? Math.max(0, paunch - PAUNCH.most) : 0, // rotund non-pregnant girth fills out waist, flanks and lower ribs
+    depth = 0.4 + 0.6 * w + corpulence * PAUNCH.deep, // how deep the trunk is, front to back, for its breadth: a broad or rotund build is deep too, not a board
+    neckY = NECK_Y + NECK_CLIMB * Math.max(0, sw - 1),
+    girth = [
+      girthOf(w, HIP_RATE) * (fem ? 1.07 : 1) + corpulence * PAUNCH.hip,
+      girthOf(w, RIB_RATE) * (fem ? 0.86 : 1) + corpulence * PAUNCH.waist,
+      (fem ? 0.9 : 1) * girthOf(w, RIB_RATE) + corpulence * PAUNCH.chest,
+    ],
+    muscle = bare ? BARE : CLOTHED,
     paunchY = PAUNCH.y - PAUNCH.sag * paunch,
     paunchTall = PAUNCH.tall * (1 + PAUNCH.spread * paunch),
+    paunchTallUp = paunchTall * (1 + PAUNCH.upper * corpulence),
     capR = armR + CAP_OVER,
     capTop = neckY - (sx - NECK_R) * TRAP_SLOPE, // the caps' tops are on the slope where it passes over the joints,
     capY = capTop - capR, //                        so a thick arm's cap hangs lower about its joint
@@ -300,7 +320,7 @@ function trunkOf({ w, fem, bare, belly, gather = 0, span = 0, seed = 0 }, sx, [a
         : muscle *
           (PEC.deep * depth * bell(u, PEC.at, PEC.wide) * sstep(PEC.low, PEC.full, y) * sstep(PEC.top, PEC.full + 0.03, y) -
             STERNUM.deep * bell(x, 0, STERNUM.wide) * sstep(PEC.low, PEC.full, y) * sstep(PEC.top, PEC.full, y));
-      p[2] += (chest + paunch * bell(u, 0, 0.75) * bell(y, paunchY, paunchTall)) * s * k;
+      p[2] += (chest + paunch * bell(u, 0, 0.75) * bell(y, paunchY, y > paunchY ? paunchTallUp : paunchTall)) * s * k;
     } else if (s < 0) {
       const high = sstep(SPINE.low, SPINE.low + 0.08, y) * sstep(SPINE.top, SPINE.top - 0.06, y),
         out =

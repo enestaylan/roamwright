@@ -69,18 +69,19 @@ function createFigureBodyPlace({
     };
 
   const FORWARD_SHARE = 0.2;
-  function followArm(cape, arm, clearFront) {
+  function followArm(cape, arm, clearFront, seated) {
     if (!cape) return;
     const x = arm.rotation.x;
-    // Sweep cape sides slightly back when carrying a load, prop, or person so cloth never cuts through carried items.
-    cape.rotation.set(clearFront ? Math.max(0.16, x) : x < 0 ? x * FORWARD_SHARE : x, arm.rotation.y, arm.rotation.z);
+    // Sweep cape sides slightly back when carrying a load, prop, or person so cloth never cuts through carried items,
+    // and damp inward forearm yaw while seated so a cloak keeps its shoulder breadth instead of pinching across the chest.
+    cape.rotation.set(clearFront ? Math.max(0.16, x) : x < 0 ? x * FORWARD_SHARE : x, arm.rotation.y * (1 - seated * 0.85), arm.rotation.z);
   }
   // A cloak has its own weight across three axes: it lags a start, swings past a stop, billows sideways in turns and crosswinds,
   // wraps slightly around spinning shoulders, and ripples at the lower hem.
   function swingCloak(a, w, dt) {
     const clearFront = a.pose === 'carry' || a.carryingProp || !!a.hosting;
-    followArm(a.capeL, a.armL, clearFront);
-    followArm(a.capeR, a.armR, clearFront);
+    followArm(a.capeL, a.armL, clearFront, w.seated);
+    followArm(a.capeR, a.armR, clearFront, w.seated);
     if (!a.cloak) return;
 
     const pose = a.cur,
