@@ -1,5 +1,6 @@
 // The engines of a siege: a counterweight trebuchet, a torsion mangonel and a pile of their shot, built of squared timber,
-// rope and iron into a kit's builders like any prop. Worker-safe.
+// rope and iron into a kit's builders like any prop; and the works at a wall, each where it stands on the ground: ladders,
+// a ram's housing and its log, and barricades across a street's mouth. Worker-safe.
 import { TAU } from '../math/scalar.js';
 import { dim } from '../math/color.js';
 import { C, TRS, stick } from './primitives.js';
@@ -164,4 +165,109 @@ export function createSiegeProps({ shapes: U, palette = {} }) {
   }
 
   return { propMangonel, propShotPile, propTrebuchet };
+}
+
+/** The timbers, hide and iron of a siege's works at the wall (sRGB hex). */
+export const SIEGE_WORKS = Object.freeze({
+  timber: Object.freeze([0x6a5038, 0x5a4430, 0x7a5e40]),
+  hide: 0x5a4632,
+  log: 0x5e4630,
+  iron: 0x45464a,
+});
+
+/**
+ * A siege ladder from the ground at (x, y, z) up to a parapet at (x, topY, top): two rails, and rungs every 0.4 m.
+ * @param {{ add: Function }} sink A builder.
+ * @param {object} U The unit shapes (`box`).
+ * @param {number} x
+ * @param {number} y The ground at its foot.
+ * @param {number} z Its foot.
+ * @param {number} topY The height its top leans on.
+ * @param {number} top Where along z its top leans on the wall.
+ * @param {number[]} tone Its wood (`C`).
+ */
+export function siegeLadder(sink, U, x, y, z, topY, top, tone) {
+  const run = z - top,
+    rise = topY - y,
+    long = Math.hypot(run, rise),
+    tip = -Math.atan2(run, rise),
+    dz = Math.sin(-tip),
+    dy = Math.cos(tip);
+  for (const side of [-0.28, 0.28]) sink.add(U.box, tone, TRS(x + side, y, z, 0.09, long, 0.11, 0, tip));
+  for (let d = 0.35; d < long - 0.2; d += 0.4) sink.add(U.box, tone, TRS(x, y + dy * d, z - dz * d, 0.6, 0.05, 0.06));
+}
+
+/**
+ * A ram's housing on the ground at (x, y, z), its head toward -z: a roofed frame on six wheels, hides over its roof against
+ * fire. The log hung in it is `ramLog`'s, built apart so it can swing.
+ * @param {{ add: Function }} sink A builder.
+ * @param {object} U The unit shapes (`box`, `prism`, `cyl`).
+ * @param {() => number} R The stream its colours vary by.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} z
+ * @param {Partial<typeof SIEGE_WORKS>} [palette]
+ */
+export function ramHousing(sink, U, R, x, y, z, palette = {}) {
+  const { timber, hide: hideHex } = { ...SIEGE_WORKS, ...palette },
+    hide = C(hideHex, 0.06, R);
+  for (const [px, pz] of [
+    [-1.4, -3],
+    [1.4, -3],
+    [-1.4, 3],
+    [1.4, 3],
+  ])
+    sink.add(U.box, C(timber[0], 0.06, R), TRS(x + px, y + 0.6, z + pz, 0.22, 2.4, 0.22));
+  for (const side of [-1.5, 1.5]) sink.add(U.box, C(timber[1], 0.06, R), TRS(x + side, y + 0.6, z, 0.2, 0.24, 6.4));
+  sink.add(U.prism, hide, TRS(x, y + 3, z, 3.6, 1.5, 6.8));
+  for (const [px, pz] of [
+    [-1.7, -2.4],
+    [1.7, -2.4],
+    [-1.7, 0],
+    [1.7, 0],
+    [-1.7, 2.4],
+    [1.7, 2.4],
+  ])
+    sink.add(U.cyl, C(timber[2], 0.06, R), TRS(x + px - 0.12, y + 0.55, z + pz, 1.1, 0.24, 1.1, 0, 0, Math.PI / 2));
+}
+
+/**
+ * The ram's log as it hangs in its housing at (x, y, z): the trunk and its iron head toward -z.
+ * @param {{ add: Function }} sink A builder of its own, so the log can swing apart from its housing.
+ * @param {object} U The unit shapes (`cyl`, `cone`).
+ * @param {number} x
+ * @param {number} y The ground under the housing.
+ * @param {number} z
+ * @param {Partial<typeof SIEGE_WORKS>} [palette]
+ */
+export function ramLog(sink, U, x, y, z, palette = {}) {
+  const { log, iron } = { ...SIEGE_WORKS, ...palette };
+  sink.add(U.cyl, C(log), TRS(x, y + 1.9, z + 3.4, 0.5, 7.4, 0.5, 0, -Math.PI / 2));
+  sink.add(U.cone, C(iron), TRS(x, y + 1.9, z - 4, 0.62, 0.8, 0.62, 0, -Math.PI / 2));
+}
+
+/**
+ * A barricade across a street's mouth from (ax, az) to (bx, bz): overturned carts, beams and barrels heaped breast-high.
+ * @param {{ add: Function }} sink A builder.
+ * @param {object} U The unit shapes (`box`, `cyl`).
+ * @param {() => number} R The stream it is drawn from.
+ * @param {(x: number, z: number) => number} ground The ground's height.
+ * @param {number} ax
+ * @param {number} az
+ * @param {number} bx
+ * @param {number} bz
+ * @param {number[]} [timber] The woods it is heaped of (sRGB hex).
+ */
+export function barricade(sink, U, R, ground, ax, az, bx, bz, timber = SIEGE_WORKS.timber) {
+  const len = Math.hypot(bx - ax, bz - az),
+    yaw = Math.atan2(bx - ax, bz - az);
+  for (let d = 0.6; d < len; d += 1.1 + R() * 0.6) {
+    const x = ax + ((bx - ax) * d) / len + (R() - 0.5) * 0.6,
+      z = az + ((bz - az) * d) / len + (R() - 0.5) * 0.6,
+      y = ground(x, z),
+      tone = C(timber[Math.floor(R() * timber.length)], 0.1, R);
+    if (R() < 0.3) sink.add(U.cyl, tone, TRS(x, y, z, 0.7, 0.95, 0.7, R() * TAU));
+    else sink.add(U.box, tone, TRS(x, y, z, 1.3 + R(), 0.9 + R() * 0.6, 0.5 + R() * 0.4, yaw + (R() - 0.5) * 0.5, (R() - 0.5) * 0.3));
+    if (R() < 0.5) sink.add(U.box, tone, TRS(x, y + 0.9, z, 2.6, 0.18, 0.2, yaw + (R() - 0.5) * 0.8, 0, (R() - 0.5) * 0.5));
+  }
 }
