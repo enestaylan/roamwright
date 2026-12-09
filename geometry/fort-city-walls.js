@@ -2,7 +2,8 @@
  * Town-frame fortifications: crenellated curtain walls with round or square towers and arched or lintel gates (a plan's
  * `round` gives round towers and arched gates, its `squareTowers` square towers on such a wall), of one masonry or a stone core
  * faced in brick (its `facing`, `fort-wall-face.js`), masoned walled courts with stepped plinths, masonry lifts, putlog holes, counterforts and arched gateways, and arched quay
- * gates. Builds on `land-town-ground.js`'s `gateFrame`, `fort-parts.js` and a house kit's arch primitives. Worker-safe.
+ * gates; a plan's `towerFires` sets a watch fire on every curtain tower's top (`K.doors`; not on `wallWalk` great walls).
+ * Builds on `land-town-ground.js`'s `gateFrame`, `fort-parts.js` and a house kit's arch primitives. Worker-safe.
  * @module
  */
 
@@ -31,6 +32,7 @@ const GATE_LAMP_DOWN = 3.6; // lantern chain drop under passage crown in metres
 const COURT_FIRE_SIDE = 1.6;
 const COURT_FIRE_OUT = 2.2;
 const COURT_LAMP = 3.3;
+const TOWER_FLOOR = { round: 0.3, square: 0.5 }; // a tower's top floor over its shaft (a round head's lip, square trim), metres
 
 const COURT_BAY = 7; // spacing between interior counterforts in metres
 const COURT_T = CITY_WALL.courtThickness;
@@ -156,22 +158,13 @@ export function createCityFortification(options = {}) {
 
   function roundTower(K, u, v, col, h, size, deep) {
     const y = K.Y(u, v);
-    addRoundTower(K.stone, {
-      x: u,
-      y,
-      z: -v,
-      diameter: size,
-      height: h,
-      deep,
-      color: col,
-      cylinder: shapes.cyl16,
-      transform,
-      loops: 4,
-    });
+    addRoundTower(K.stone, { x: u, y, z: -v, diameter: size, height: h, deep, color: col, cylinder: shapes.cyl16, transform, loops: 4 });
     wallSolid(K, u, v, size / 2, size / 2);
+    return y + h + TOWER_FLOOR.round;
   }
 
-  // A plan's `squareTowers` keeps square towers on a wall whose `round` gives it arched gates and mud brick.
+  // A plan's `squareTowers` keeps square towers on a wall whose `round` gives it arched gates and mud brick. Returns the height
+  // of the tower's top floor.
   function tower(K, u, v, col, h = WALL_H + 4.2, size = TOWER, deep = 3) {
     if ((K.p.round || K.p.roundTowers) && !K.p.squareTowers) return roundTower(K, u, v, col, h, size, deep);
     const y = K.Y(u, v);
@@ -187,6 +180,7 @@ export function createCityFortification(options = {}) {
       }
     for (const s of [-1, 1]) K.stone.box(u + s * (size / 2 + 0.02), y + h * 0.62, -v, 0.12, 1.5, 0.5, [0.03, 0.028, 0.025]);
     wallSolid(K, u, v, size / 2, size / 2);
+    return y + h + TOWER_FLOOR.square;
   }
 
   function gateArch(K, u, v, y, ang, col) {
@@ -241,7 +235,10 @@ export function createCityFortification(options = {}) {
     for (let i = 0; i < stops.length; i++) {
       const s = stops[i];
       const isGateTower = gateAt !== undefined && Math.abs(Math.abs(s - gateAt) - (GATE + TOWER) / 2) < 0.01;
-      if (!(skipStart && i === 0)) tower(K, ...at(s), col, isGateTower ? WALL_H + 6.5 : undefined);
+      if (!(skipStart && i === 0)) {
+        const top = tower(K, ...at(s), col, isGateTower ? WALL_H + 6.5 : undefined);
+        if (K.p.towerFires) K.doors.push({ lamps: [], fires: [[...at(s), top]] }); // a brazier on its top, inside the merlons
+      }
       if (i === stops.length - 1) break;
       const next = stops[i + 1];
       if (gateAt !== undefined && s < gateAt && next > gateAt) {
