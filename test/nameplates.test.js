@@ -3,7 +3,11 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { createLabelRange } from '../rendering/label-range.js';
 import { createNameplateGroups } from '../rendering/nameplate-groups.js';
-import { createNameplates, renderNameplateCanvas, wrapSubtitle } from '../rendering/nameplates.js';
+import { actorPlateAnchor, createNameplates, renderNameplateCanvas, wrapSubtitle } from '../rendering/nameplates.js';
+import { createFigureBuilder } from '../geometry/figure-body.js';
+import { geometryOf } from '../geometry/builder.js';
+import { createFigurePose, figureActor } from '../motion/figure-pose.js';
+import { createFigureAssembler } from '../rendering/figure-skeleton.js';
 
 function createStubCanvas() {
   const ops = [];
@@ -175,4 +179,96 @@ test('createNameplates paces creation, defers initTexture, deduplicates, avoids 
   frame = 3;
   plates.updatePlates(0.2);
   assert.equal(a1.plate.visible, false);
+});
+
+test('createNameplates anchors standing, seated, lying, and eligible dead actors on their posed heads', () => {
+  const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.2, 100);
+  camera.position.set(0, 1.5, 4.2);
+  camera.lookAt(0, 1.0, 0);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+
+  const material = new THREE.MeshStandardMaterial();
+  const { buildBody } = createFigureBuilder();
+  const { assembleFigure } = createFigureAssembler({ material });
+  const motion = createFigurePose({ clock: () => 1, random: () => 0.5 });
+  const scene = new THREE.Scene();
+
+  const makePosed = (id, name, look, x, z, pose, seat = null) => {
+    const far = buildBody(look, 7, 1);
+    far.geo = geometryOf(far.parts);
+    const fig = assembleFigure(look, 'human', far, null);
+    scene.add(fig.group);
+    const a = figureActor(fig, { id, look, x, z });
+    a.def = { name, sub: 'Guest' };
+    a.pose = pose;
+    a.seat = seat;
+    a.dist = camera.position.distanceTo(new THREE.Vector3(x, 0.9, z));
+    a.range = 10;
+    a.plate = null;
+    a.plateH = 1;
+    a.plateOnCard = false;
+    a.plateA = 0;
+    a.plateBeside = false;
+    a.sx = 0;
+    a.sy = 0;
+    a.ph = 0;
+    a.want = 0;
+    motion.takePose(a);
+    for (let k = 0; k < 45; k++) motion.poseActor(a, 0, 1 / 60, 1 + k / 60);
+    return a;
+  };
+
+  const look = { h: 0.86, w: 1.5, belly: 0.13, garb: 'robe', c1: 0x902020, c2: 0xd0a840 };
+  const standing = makePosed('stand', 'Alden', look, -1.6, 0, 'idle');
+  const seated = makePosed('sit', 'Bram', look, -0.3, 0, 'sit', { y: 0.46, table: 0.76, tuckRobe: true });
+  const lying = makePosed('lie', 'Cora', { ...look, h: 1, w: 1, belly: 0 }, 1.1, 0, 'lie');
+  const fallen = makePosed('dead', 'Doran', { ...look, h: 1, w: 1, belly: 0 }, 2.2, 0, 'dead');
+  const actors = [standing, seated, lying, fallen];
+
+  // Direct anchor check across all four postures (including dead when explicitly queried).
+  const headCentre = a => {
+    a.head.updateWorldMatrix(true, false);
+    return new THREE.Vector3(0, 0.14, 0).applyMatrix4(a.head.matrixWorld);
+  };
+  const standAnchor = actorPlateAnchor(standing, false, new THREE.Vector3(), { headClearance: 0.2 });
+  const seatAnchor = actorPlateAnchor(seated, false, new THREE.Vector3(), { headClearance: 0.2 });
+  const lieAnchor = actorPlateAnchor(lying, false, new THREE.Vector3(), { headClearance: 0.2 });
+  const deadAnchor = actorPlateAnchor(fallen, false, new THREE.Vector3(), { headClearance: 0.2 });
+  const standHead = headCentre(standing),
+    seatHead = headCentre(seated),
+    lieHead = headCentre(lying),
+    deadHead = headCentre(fallen);
+
+  assert.ok(standAnchor.y - seatAnchor.y > 0.22, `seated anchor lowers with head (${standAnchor.y} vs ${seatAnchor.y})`);
+  assert.ok(Math.abs(seatAnchor.y - (seatHead.y + 0.13 * 0.86 + 0.2)) < 0.01);
+  assert.ok(Math.hypot(lieAnchor.x - lieHead.x, lieAnchor.z - lieHead.z) < 0.01, 'lying anchor tracks horizontal head offset');
+  assert.ok(Math.abs(lieAnchor.z - lying.z) > 1.2, 'lying head moves over a metre from feet origin');
+  assert.ok(lieAnchor.y < 0.65, `lying anchor stays low over the head (${lieAnchor.y})`);
+  assert.ok(Math.hypot(deadAnchor.x - deadHead.x, deadAnchor.z - deadHead.z) < 0.01 && deadAnchor.y < 0.65);
+
+  // Full controller run: standing, seated, and lying sprites land on their posed heads; dead stays hidden by default.
+  const labelRange = createLabelRange(6, 10);
+  const plates = createNameplates({
+    camera,
+    renderer: { initTexture() {} },
+    labelRange,
+    actors,
+    getViewportWidth: () => 1280,
+    getViewportHeight: () => 720,
+    getFrame: () => 1,
+    platesPerFrame: 4,
+    createCanvas: createStubCanvas,
+  });
+  plates.updatePlates(0.1);
+  plates.updatePlates(0.2);
+
+  assert.equal(fallen.plate, null);
+  assert.ok(standing.plate.visible && seated.plate.visible && lying.plate.visible);
+  assert.ok(seated.plate.position.y < standing.plate.position.y - 0.2, 'seated sprite sits lower than standing');
+  assert.ok(Math.hypot(seated.plate.position.x - seatHead.x, seated.plate.position.z - seatHead.z) < 0.02);
+  assert.ok(Math.hypot(lying.plate.position.x - lieHead.x, lying.plate.position.z - lieHead.z) < 0.02);
+  assert.ok(lying.plate.position.y < 0.65, `lying sprite stays low over head (${lying.plate.position.y})`);
+  assert.ok(standing.plate.position.y - lying.plate.position.y > 1.0, 'lying sprite sits far lower than standing');
+  assert.ok(Math.hypot(standing.plate.position.x - standHead.x, standing.plate.position.z - standHead.z) < 0.02);
 });
