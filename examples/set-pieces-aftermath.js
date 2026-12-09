@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GB } from 'roamwright/geometry/builder.js';
+import { strewArms } from 'roamwright/geometry/prop-battlefield.js';
 import { C, TRS } from 'roamwright/geometry/primitives.js';
 import { BONE_TONES, beastSkull, createRemains, femur, longBone, ribRack, skull, strewFallen } from 'roamwright/geometry/remains.js';
 import { dim } from 'roamwright/math/color.js';
@@ -44,6 +45,8 @@ export async function buildAftermath({ worldGroup, groundAt, shapes, props, rng,
       beastSkull(bones, shapes, sx, groundAt(sx, sz), sz, 1, yaw, tone, socket);
     },
   });
+  // javelins stuck where they came down, thrown from the camp behind, and shields dropped among the dead
+  strewArms(bodies, shapes, rng, groundAt, { x, z, rx, rz }, 90, 34, { thrown: [0, 1] });
   // a pyre's heap: femurs and skulls piled in a low mound of ash, scorched dark
   const pyre = { x: x - 15, z: z + 3, r: 3.2 };
   bodies.add(shapes.dome, C(0x3b3531), TRS(pyre.x, groundAt(pyre.x, pyre.z) - 0.12, pyre.z, pyre.r * 2.4, 0.55, pyre.r * 2.2));
