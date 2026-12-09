@@ -1,16 +1,7 @@
-// A settlement's houses near the viewer, built in detail a block at a time from the house kit's specs, and let go again: the
-// streaming of a town's detailed blocks over its far version (`createTowns`).
-//
-// A block is built in all its kinds of the kit within the near reach of the viewer; where a far reach is given, further out, as far
-// as it reaches, without its small parts (trim and cloth: window frames, shutters, door leaves, finials, awnings, lines), about two
-// fifths of its triangles: a cheaper version of itself in the middle distance, where they are a pixel or less. A lean quarter
-// builds that shell lean as well (the kit's `kitNew(lean)`), with fewer faces on what is rounded or fine, and builds a block's shell
-// again in full when it comes within the near reach, and lean again once it is beyond keeping the full one.
-//
-// The pool's workers build the houses whose specs are plain (`isPlain`); the page builds any that call a function of their own, a
-// little each frame, and joins the two, house by house in the block's order, into the arrays it would have built alone. Where
-// there are no workers the page builds every house. All blocks' walls are one batch, all their roofs another, and so on: each
-// block is a piece of the batch, culled by its own bounds, and the blocks in view are one draw call a material.
+// A settlement's houses near the viewer, built in detail a block at a time from the house kit's specs over its far version
+// (`createTowns`). Within near reach all kit kinds build; in the far reach only the shell builds (omitting small trim/cloth),
+// lean when `lean` is set. Plain houses run on workers (`isPlain`), custom houses build on the page, and all blocks of a kind
+// share one `PieceBatch` draw call.
 import * as THREE from 'three';
 import { isPlain } from '../geometry/house-kit-pool.js';
 import { insertPartGroups } from '../geometry/part-ranges.js';
