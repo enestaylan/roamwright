@@ -1,17 +1,9 @@
 import * as THREE from 'three';
 import { BatchRuns } from './batch-runs.js';
-import { createPiecePackTools } from './piece-batch-pack.js';
+import { AHEAD_BYTES, createPiecePackTools, GL_TYPE, GL_UNSIGNED_INT, INDEX_BYTES } from './piece-batch-pack.js';
 
-const GL_TYPE = new Map([
-  [Float32Array, 5126],
-  [Int8Array, 5120],
-  [Uint8Array, 5121],
-]);
-const GL_UNSIGNED_INT = 5125,
-  INDEX_BYTES = 4,
-  PACK_LEAST = 65536,
+const PACK_LEAST = 65536,
   AHEAD_AT = 0.85,
-  AHEAD_BYTES = 4 << 20,
   AHEAD_LEAST = PACK_LEAST,
   GROW_FAST_VERTICES = 1048576; // below ~20 MB, grow by at least 1.5x to avoid repeated small-step copies while warming up
 

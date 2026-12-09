@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { BatchRuns } from './batch-runs.js';
 
-const GL_TYPE = new Map([
+export const GL_TYPE = new Map([
   [Float32Array, 5126],
   [Int8Array, 5120],
   [Uint8Array, 5121],
 ]);
-const GL_UNSIGNED_INT = 5125,
+export const GL_UNSIGNED_INT = 5125,
   INDEX_BYTES = 4,
   AHEAD_BYTES = 4 << 20;
 
