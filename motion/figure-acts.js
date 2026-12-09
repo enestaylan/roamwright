@@ -253,6 +253,41 @@ const FIGURE_ACTS = {
     null,
     [0.05, 0.9, FIST],
   ),
+  // a backhanded slap with the left hand, the back of it leading: the arm drawn across the chest to the far shoulder, the trunk
+  // wound with it, then flung out across the other's face at its height and let fall (answered by `struck`)
+  backhand: defineAct(
+    0.9,
+    'left',
+    [
+      [0.3, { la: -0.95, fl: -2.1, lz: 1.3, ly: -0.5, twist: 0.35, lean: -0.02 }],
+      [0.48, { la: -1.35, fl: -0.35, lz: -0.7, ly: 0.35, twist: -0.35, lean: 0.06, shift: 0.04 }],
+      [0.72, { la: -0.9, fl: -0.55, lz: -0.4, ly: 0.2, twist: -0.15, lean: 0.02 }],
+    ],
+    null,
+    null,
+    null,
+    'flat',
+  ),
+  // a grab at someone across a table or a gap: lunged forward from the waist, both hands out and closed on their clothes at
+  // the chest, held there, then let go slowly and the body drawn back upright
+  seize: defineAct(
+    3.6,
+    'both',
+    [
+      [0.1, { ...arms(-1.38, -0.42, -0.12, 0.1), bend: 0.95, lean: 0.1, shift: 0.08, nod: -0.42, shrug: 0.25 }],
+      [0.78, { ...arms(-1.3, -0.62, -0.1, 0.1), bend: 0.92, lean: 0.08, shift: 0.06, nod: -0.38, shrug: 0.2 }],
+      [0.95, { ...arms(-0.55, -0.9, 0, 0), bend: 0.25, nod: -0.1 }],
+    ],
+    null,
+    [0.08, 0.8, 0.02],
+  ),
+  // and the one seized: pulled forward off balance toward the hands at their chest, their own hands up to the wrists that hold
+  // them, the head drawn back from the face so close
+  seized: defineAct(3.6, 'both', [
+    [0.12, { ...arms(-1.0, -1.6, -0.08, 0.2), bend: 0.5, lean: 0.12, shift: 0.06, nod: -0.35, shrug: 0.45 }],
+    [0.78, { ...arms(-1.05, -1.5, -0.08, 0.2), bend: 0.45, lean: 0.1, shift: 0.05, nod: -0.32, shrug: 0.4 }],
+    [0.95, { ...arms(-0.4, -0.8, 0, 0), bend: 0.08, nod: -0.05 }],
+  ]),
   // and the one it lands on: the head goes with it, the body after
   struck: defineAct(1.1, 'both', [
     [0.14, { turn: 0.7, tilt: 0.2, twist: 0.35, lean: -0.25, la: -0.5, fl: -0.6, ra: -0.3, fr: -0.5 }],
