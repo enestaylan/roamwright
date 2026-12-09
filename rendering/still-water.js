@@ -26,7 +26,56 @@ export const STILL_WATER_SHAPE = {
   aboveStill: 0.03,
   /** Metres past its mouth over which a river's ribbon fades out over the sea. */
   seaFade: 160,
+  /** Where the sea's shore is known ({@link seaShore}), metres either side of it over which a river's ribbon fades out instead: whole
+   *  this far short of it, gone this far past it, so the river's own water ends at the shore and lies on none of the sea's shallows. */
+  shoreFade: [-10, 30],
+  /** Metres from a river's edge to where {@link seaShore} reads its banks, clear of the channel cut under them. */
+  bankOut: 15,
+  /** Metres between the places {@link seaShore} reads. */
+  shoreStep: 4,
 };
+
+/**
+ * Where a river meets the sea's shore: how far along its last heading from its last point (negative upstream of it) the ground
+ * on both its banks first lies under the sea, reading `bankOut` metres out from its edges. Walks back up the river while its last
+ * point's banks are under the sea already (a mouth drawn out past the shore), and on along its heading, up to `mouthMost`
+ * metres, while they stand out of it (a mouth drawn short of the shore, or a beach across it).
+ * @param {[number, number][]} points - The river's line, source to mouth: at least two points.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.ground - The ground's height in metres.
+ * @param {number} o.level - The sea's level.
+ * @param {number} o.width - The river's width in metres.
+ * @param {Partial<typeof STILL_WATER_SHAPE>} [shape] - Changes to {@link STILL_WATER_SHAPE}.
+ * @returns {number} Metres along the last heading from the last point to the shore.
+ */
+export function seaShore(points, { ground, level, width }, shape = {}) {
+  const { mouthMost, bankOut, shoreStep } = { ...STILL_WATER_SHAPE, ...shape },
+    count = points.length,
+    [ax, az] = points[count - 2],
+    [bx, bz] = points[count - 1],
+    length = Math.hypot(bx - ax, bz - az),
+    hx = (bx - ax) / length,
+    hz = (bz - az) / length,
+    out = width / 2 + bankOut;
+  // whether the ground both sides of (x, z), across a heading, lies under the sea
+  const wet = (x, z, ux, uz) => ground(x - uz * out, z + ux * out) < level && ground(x + uz * out, z - ux * out) < level;
+  if (wet(bx, bz, hx, hz)) {
+    // back up the river, segment by segment, to where a bank stands out of the sea
+    let along = 0;
+    for (let i = count - 1; i > 0 && -along < mouthMost; i--) {
+      const [px, pz] = points[i - 1],
+        [qx, qz] = points[i],
+        span = Math.hypot(qx - px, qz - pz) || 1,
+        ux = (qx - px) / span,
+        uz = (qz - pz) / span;
+      for (let d = shoreStep; d <= span; d += shoreStep) if (!wet(qx - ux * d, qz - uz * d, ux, uz)) return along - d + shoreStep;
+      along -= span;
+    }
+    return along;
+  }
+  for (let d = shoreStep; d <= mouthMost; d += shoreStep) if (wet(bx + hx * d, bz + hz * d, hx, hz)) return d;
+  return mouthMost;
+}
 
 /**
  * How far out of a lake (x, z) lies across a band of its radii: 0 short of the band, 1 past it.
@@ -71,19 +120,26 @@ export function intoLake(lake, shape = {}) {
 
 /**
  * A river's ribbon into the sea at its mouth: at the level the river ends at (`still`), and let go over `seaFade` metres past the
- * mouth, measured along the river's last heading.
+ * mouth, measured along the river's last heading; or, given the ground, the sea's level and the river's width, across
+ * `shoreFade` about where its banks go under the sea ({@link seaShore}), so it ends at the shore wherever its line was drawn to.
  * @param {number} still - The level the ribbon lies over the sea at: the river's own at its mouth.
  * @param {[number, number][]} points - The river's line, source to mouth.
  * @param {Partial<typeof STILL_WATER_SHAPE>} [shape] - Changes to {@link STILL_WATER_SHAPE}.
+ * @param {{ ground: (x: number, z: number) => number, level: number, width: number }} [shore] - The ground, the sea's level and
+ *   the river's width, to find its shore by.
  * @returns {{ still: number, fadeAt: (x: number, z: number) => number }} What {@link streamIntoStill} takes.
  */
-export function intoSea(still, points, shape = {}) {
-  const { seaFade } = { ...STILL_WATER_SHAPE, ...shape },
+export function intoSea(still, points, shape = {}, shore = null) {
+  const { seaFade, shoreFade } = { ...STILL_WATER_SHAPE, ...shape },
     [ax, az] = points[points.length - 2],
     [bx, bz] = points[points.length - 1],
     step = Math.hypot(bx - ax, bz - az),
     headingX = (bx - ax) / step,
     headingZ = (bz - az) / step;
+  if (shore) {
+    const at = seaShore(points, shore, shape);
+    return { still, fadeAt: (x, z) => sstep(at + shoreFade[1], at + shoreFade[0], (x - bx) * headingX + (z - bz) * headingZ) };
+  }
   return { still, fadeAt: (x, z) => sstep(seaFade, 0, (x - bx) * headingX + (z - bz) * headingZ) };
 }
 
