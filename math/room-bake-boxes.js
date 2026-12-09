@@ -9,6 +9,8 @@ export const OCC_STRIDE = 8;
 export const AABB_STRIDE = 6;
 /** Default minimum corner ambient-occlusion floor keeping shadowed architectural corners readable. */
 export const AO_MIN_FLOOR = 0.28;
+/** Minimum box half-height (metres) for a full-height partition wall blocking indirect room bounce. */
+export const PARTITION_HALF_HEIGHT_METERS = 1.05;
 
 /**
  * Slab intersection distance along a ray `(ox, oy, oz) + t * (dx, dy, dz)` against packed OBB `boxIndex`.
@@ -270,8 +272,6 @@ export function prepareInteriorBake({
     occ,
     aabb,
     nearIdx: new Int32Array(boxCount),
-    activeIdx: new Int32Array(boxCount),
-    partitionIdx: new Int32Array(boxCount),
     winCount,
     winData,
     lampCount,
