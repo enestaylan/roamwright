@@ -135,7 +135,19 @@ test('a river shallows at its ford, and runs on into the sea past its mouth', ()
   assert.ok(deep(1000) > 0.2 && deep(1000) < 0.9, `a ford is waded (${deep(1000)})`);
   assert.ok(deep(700) > 1.5, `the channel upstream of it is not (${deep(700)})`);
   assert.ok(channel.line.at(-1)[0] > 2000 + LAND_WATERS_SHAPE.pastMouth - 45, 'its line is drawn on past its mouth');
-  assert.ok(acrossRiver(made, 2100, -1).lowest < -1.2, "its channel is cut into the sea's floor, so no beach stands across it");
+  // a beach or bar across its mouth is cut through to under the sea, so none stands across it; but where the sea's floor already
+  // lies deeper than a ford its channel ends: no trench is cut on into the shallows
+  const { fordDepth: bar, mouthEase } = LAND_WATERS_SHAPE;
+  assert.ok(acrossRiver(made, 2000 + mouthEase + 40, 1).lowest <= -bar + 1e-9, 'a bar past its mouth is cut through');
+  assert.ok(acrossRiver(made, 2000 + mouthEase + 40, 1).lowest > -bar - 0.01, 'to a little under the sea, not to its bed');
+  for (const h of [-bar, -1, -3]) assert.equal(acrossRiver(made, 2000 + mouthEase + 40, h).lowest, h, `the sea's floor at ${h} m is left`);
+  // and from its mouth its floor rises to that over mouthEase metres, never a step
+  let last = -Infinity;
+  for (let x = 2000; x <= 2000 + mouthEase + 20; x += 10) {
+    const { lowest } = acrossRiver(made, x, 1);
+    assert.ok(lowest >= last - 0.05, `its floor rises past its mouth (${lowest} after ${last} at ${x})`);
+    last = Math.max(last, lowest);
+  }
   // short of its mouth (before it opens to the sea) its floor stays over the sea, yet never so high that its water runs dry over
   // it as its level comes down
   const short = acrossRiver(made, 2000 - LAND_WATERS_SHAPE.mouth[1] - 40, 40);

@@ -8,6 +8,7 @@ import { kitDecal, kitSmudge, kitSoot, kitStain, kitTilled, kitWear } from '../g
 import { KIT_KEYS } from '../geometry/house-kit-frame.js';
 import { baysOf, doorAlong, middleDoor } from '../geometry/house-kit-courtyard.js';
 import { BUILT_DOME, builtDomeForm } from '../geometry/house-kit-dome.js';
+import { C } from '../geometry/primitives.js';
 
 const shapes = createUnitShapes();
 
@@ -215,6 +216,24 @@ test("a look's dome form: a saucer under its radius, the builder's drum over it,
   assert.deepEqual(builtDomeForm(look, 9.5, 3.2), { rise: 1, drum: 3.2, laid: 'tile', lantern: true });
   // a saucer that names no material takes the look's
   assert.equal(builtDomeForm({ laid: 'stone', saucer: { under: 5, rise: 0.6, drum: 0 } }, 2).laid, 'stone');
+  // a town of blue tile and cream plaster domes lays each by its hue, however light or dark its colour was made
+  const town = {
+      laid: 'tile',
+      laidBy: [
+        [0x2f6f80, 'tile'],
+        [0xd8d0bc, 'plaster'],
+        [0x8fa39c, 'sheet'],
+      ],
+    },
+    linear = (hex, k = 1) => C(hex).map(v => v * k);
+  assert.equal(builtDomeForm(town, 3, 0.75, linear(0x3a7a8a, 0.92)).laid, 'tile');
+  assert.equal(builtDomeForm(town, 3, 0.75, linear(0xc8b898, 1.08)).laid, 'plaster');
+  assert.equal(builtDomeForm(town, 3, 0.75, linear(0x8fa39c, 0.9)).laid, 'sheet');
+  // with no colour, or no list, the look's own
+  assert.equal(builtDomeForm(town, 3, 0.75).laid, 'tile');
+  assert.equal(builtDomeForm({ laid: 'plaster' }, 3, 0.75, linear(0x2f6f80)).laid, 'plaster');
+  // a saucer that names its material keeps it whatever the colour
+  assert.equal(builtDomeForm({ ...town, saucer: { under: 5, rise: 0.6, drum: 0, laid: 'stone' } }, 2, 0, linear(0xd8d0bc)).laid, 'stone');
 });
 
 test("a courtyard house's roof dome in its town's look is built: laid as the look says, a low saucer, a lantern on a great one", () => {

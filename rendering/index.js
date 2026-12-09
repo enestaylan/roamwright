@@ -29,7 +29,7 @@ export { landMaterialVariant, patchLandMaterial, withoutPointLightShadows } from
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
-export { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, streamIntoStill } from './still-water.js';
+export { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, seaShore, streamIntoStill } from './still-water.js';
 export { createSimpleWater } from './water-simple.js';
 export {
   WATER_BODY_DEFAULTS,
