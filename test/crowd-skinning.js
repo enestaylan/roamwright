@@ -1,5 +1,13 @@
 import * as THREE from 'three';
-import { applyCrowdSkinning, bakeCrowdFrame, castCrowdShadow, createCrowdBatch } from 'roamwright/rendering/crowd-skinning.js';
+import { CROWD_POSE_WIDTH } from 'roamwright/rendering/crowd-rig.js';
+import {
+  applyCrowdSkinning,
+  bakeCrowdFrame,
+  castCrowdShadow,
+  createCrowdBatch,
+  growCrowdBatch,
+} from 'roamwright/rendering/crowd-skinning.js';
+import { createTextureBandUploader } from 'roamwright/rendering/textures.js';
 
 export function run(canvas) {
   const geometry = new THREE.PlaneGeometry(1, 1);
@@ -77,6 +85,35 @@ export function run(canvas) {
     renderer.shadowMap.enabled = true;
     renderer.render(scene, camera);
     if (renderer.getContext().getError()) throw Error('Crowd shadow compilation failed');
+
+    // In-place crowd batch growth + banded pose texture upload: sibling static geometry stays valid and the appended row renders.
+    renderer.shadowMap.enabled = false;
+    far.mesh.count = 0;
+    near.shadow.count = 0;
+    const rowFloats = CROWD_POSE_WIDTH * 4;
+    const grownPose = new Float32Array(rowFloats * 2);
+    grownPose.set(pose, 0);
+    // Row 1: same transform, green tint (0.1, 0.9, 0.1) so pixels clearly distinguish row 1 from blue row 0.
+    grownPose.set([1, 0, 0, 0.25, 0, 1, 0, 0, 0, 0, 1, 0, 0.1, 0.9, 0.1, 1], rowFloats);
+    const bandTex = new THREE.DataTexture(grownPose, CROWD_POSE_WIDTH, 2, THREE.RGBAFormat, THREE.FloatType);
+    const uploadBand = createTextureBandUploader(renderer);
+    uploadBand(bandTex, 0, 1);
+    uploadBand(bandTex, 1, 1);
+    poseUniform.value.dispose();
+    poseUniform.value = bandTex;
+    near.count = 1;
+    growCrowdBatch(scene, near, 4);
+    near.mesh.count = 1;
+    near.rows.array[0] = 1;
+    near.rows.array[1] = 1;
+    near.rows.needsUpdate = true;
+    const grownPixels = new Uint8Array(80 * 80 * 4);
+    renderer.render(scene, camera);
+    renderer.readRenderTargetPixels(target, 0, 0, 80, 80, grownPixels);
+    if (!grownPixels.some((x, i) => i % 4 === 1 && x > grownPixels[i + 1] + 40)) {
+      throw Error('Expected grown crowd batch to render green tint from appended pose row');
+    }
+    if (renderer.getContext().getError()) throw Error('Crowd batch growth WebGL error');
   } finally {
     renderer.dispose();
     target.dispose();

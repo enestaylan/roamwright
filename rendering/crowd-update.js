@@ -404,7 +404,13 @@ export function createCrowdUpdater({
     const fold = image.width / CROWD_POSE_WIDTH; // members' rows to a row of texels (crowd-batches.js, foldOf)
     if (renderer?.properties?.get(texture).__webglTexture) {
       if (!posed) return; // on the card, and nothing to send
-      image.height = Math.ceil(posed / fold);
+      const posedRows = Math.ceil(posed / fold);
+      if (texture.updateRanges.length > 0) {
+        const rowFloats = POSE_ROW_COMPONENTS * fold;
+        for (let r = 0; r < posedRows; r++) texture.addUpdateRange(r * rowFloats, rowFloats);
+      } else {
+        image.height = posedRows;
+      }
     } else {
       const rows = image.data.length / (POSE_ROW_COMPONENTS * fold);
       if (!posed && image.height === rows) return; // nothing to send, and the image already says every row
