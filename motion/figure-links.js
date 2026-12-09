@@ -2,6 +2,8 @@
  * Coupled physical attachments between two people's figures in a scene:
  * - 'carry': `host` cradles an unconscious `subject` across both forearms.
  * - 'shoulderCarry' drapes the subject over the host's shoulder. 'drag' pulls a body by the shoulders.
+ * - 'travois': the subject lies on its back on a travois drawn behind the host (and a partner abreast of the host) from
+ *   shoulder slings, head foremost, the frame's tail on the ground; setDown rests its head end against a wall instead.
  * - 'rideBack' seats a rider on the host's backSeat bone, easing onto it over duration seconds (zero starts aboard).
  * - 'pillion': `subject` rides astride the croup behind a mounted `host`, holding `host`'s waist.
  * - 'holdBack': `host` braces behind or beside `subject`, gripping `subject`'s shoulders or arms.
@@ -23,9 +25,10 @@ const SHOULDER_GRIP = 0.042, // metres: the radius a hand closes on at a shoulde
  * @param {function(...*): void} options.reachArm - The figure's arm solver (arm-reach.js createArmReach).
  * @param {{closeHand: Function, openHand: Function, inHand: Function}} options.hands - The hands' grip (figure-arms.js).
  * @param {(x: number, z: number) => number} [options.ground] Ground elevation under a trailing body.
- * @returns {object} linkActors(subject, host, kind, duration): attaches `subject` to `host` with mode `kind` ('carry',
- *   'pillion', 'holdBack', 'climbArm', 'cradle', 'rideBack', 'drag' or 'shoulderCarry'; a climb takes `duration` seconds), kept as `subject.link` and
- *   `host.hosting`; unlinkActor(actor): releases any link it is in, as subject or host; clearActorLinks(); applyActorLinks(dt):
+ * @returns {object} linkActors(subject, host, kind, duration, partner): attaches `subject` to `host` with mode `kind` ('carry',
+ *   'pillion', 'holdBack', 'climbArm', 'cradle', 'rideBack', 'drag', 'shoulderCarry' or 'travois', which `partner` helps draw; a
+ *   climb takes `duration` seconds), kept as `subject.link` and `host.hosting`; setDown(subject, x, y, z, yaw, seconds): rests a
+ *   travois's head end at a point; unlinkActor(actor): releases any link it is in, as subject or host; clearActorLinks(); applyActorLinks(dt):
  *   each frame, after the cast is posed, places and poses each linked pair that is active, built and in one space.
  */
 function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
@@ -55,7 +58,7 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
     arm.updateWorldMatrix(false, true);
   }
 
-  function linkActors(subject, host, kind, duration = 0.8) {
+  function linkActors(subject, host, kind, duration = 0.8, partner = null) {
     if (!subject || !host || subject === host) return;
     if (kind === 'rideBack' && !host.backSeat) return;
     unlinkActor(subject);
@@ -66,7 +69,8 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
       elapsed: 0,
       duration: Math.max(0.05, duration),
     };
-    if (kind === 'rideBack' || kind === 'shoulderCarry' || kind === 'drag') {
+    if (kind === 'travois') link.partner = partner;
+    if (kind === 'rideBack' || kind === 'shoulderCarry' || kind === 'drag' || kind === 'travois') {
       link.duration = Math.max(0, duration);
       link.fromPosition = subject.group.position.clone();
       link.fromRotation = subject.group.quaternion.clone();
@@ -109,6 +113,13 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
       if (link.host.hosting === link) link.host.hosting = null;
       activeLinks.splice(i, 1);
     }
+  }
+
+  // Sets a travois down: its head end eases over `seconds` to rest at (x, y, z), the frame pointing along `yaw` from its tail.
+  function setDown(subject, x, y, z, yaw, seconds = 1.2) {
+    const link = subject?.link;
+    if (link?.kind !== 'travois') return;
+    link.rest = { x, y, z, yaw, at: link.elapsed, seconds: Math.max(0.05, seconds) };
   }
 
   function clearActorLinks() {
@@ -296,7 +307,7 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
       if (!subject.active || !host.active || !subject.built || !host.built || subject.space !== host.space) continue;
       link.elapsed += dt;
       if (link.kind === 'carry') applyCarry(link);
-      else if (link.kind === 'shoulderCarry' || link.kind === 'drag' || link.kind === 'rideBack')
+      else if (link.kind === 'shoulderCarry' || link.kind === 'drag' || link.kind === 'rideBack' || link.kind === 'travois')
         placeBodyLink(link, ground, guideActorHand);
       else if (link.kind === 'pillion') applyPillion(link);
       else if (link.kind === 'holdBack') applyHoldBack(link);
@@ -304,7 +315,7 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
     }
   }
 
-  return { applyActorLinks, clearActorLinks, linkActors, unlinkActor };
+  return { applyActorLinks, clearActorLinks, linkActors, setDown, unlinkActor };
 }
 
 export { createFigureLinks };

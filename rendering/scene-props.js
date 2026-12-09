@@ -43,7 +43,8 @@ const SMALL_GRIP = 0.012, // default finger grip radius in metres
  * @param {(light: object) => { move: (position: THREE.Vector3, power: number) => void, release: () => void }} [options.makeLight]
  * Attaches a prop's `userData.light` record to an existing light budget. The record supplies a local `offset` and a `power`.
  * @returns {object} Prop registry controller. `carrierPosition(name)` registers a translating prop and returns its
- * live position. wear(name, actor, joint) attaches a garment to a bone until it is taken or thrown. Call `advanceCarriers(dt)` before updating its passengers.
+ * live position. wear(name, actor, joint) attaches a garment to a bone until it is taken or thrown; leave(name) lets it stay where
+ * it is. Call `advanceCarriers(dt)` before updating its passengers.
  */
 export function createSceneProps({
   scene,
@@ -217,6 +218,15 @@ export function createSceneProps({
     const p = propOf(name);
     p.bone = bone;
     placeWornProp(p);
+  }
+
+  // A worn or held prop is left where and as it is: a travois set down under the one who climbs off it.
+  function leave(name) {
+    const p = propOf(name);
+    letGo(p);
+    p.tw = null;
+    p.roll = null;
+    p.rollRest = 0;
   }
 
   function holdInHand(name, actor, s = 1, seconds = 0, how) {
@@ -485,6 +495,6 @@ export function createSceneProps({
     return false;
   }
 
-  const placement = { show, wear, inHand: holdInHand, lay, throwProp, roll, tie };
+  const placement = { show, wear, leave, inHand: holdInHand, lay, throwProp, roll, tie };
   return { props, add, remove, prepare, ...placement, hide, clear, moveTo, update, inTheWay, ...carry };
 }

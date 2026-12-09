@@ -121,6 +121,8 @@ export { createCorvidFigure } from './flier-corvid-figure.js';
 export { createDragonFigure } from './dragon-figure.js';
 export { createToadFigure } from './toad-figure.js';
 export { FIGURE_ATTITUDES, gripHoldingMatrix, placePosedFigures, posedFigureGeometry } from './posed-figure.js';
+export { bakeStrideFrames, posedSkinGeometry } from './posed-skin.js';
+export { createFrameBeasts } from './frame-beasts.js';
 
 // ── Crowds ───────────────────────────────────────────────────────────────
 export { createCrowdVisibility } from './crowd-visibility.js';
@@ -139,6 +141,7 @@ export {
 } from './crowd-batches.js';
 export { createCrowdUpdater, registerCrowd } from './crowd-update.js';
 export { createCrowdLifecycle } from './crowd-lifecycle.js';
+export { planCrowdRows, rowsAtOnce } from './crowd-rows.js';
 export { ContactShadows, createFootShadows } from './contact-shadows.js';
 export { createCrowdSystem } from './crowd-system.js';
 export { TROOP_HORSE_COATS, TROOP_HORSE_PACES, TROOP_MOUNT_KINDS, createTroopMounts } from './troop-mounts.js';
