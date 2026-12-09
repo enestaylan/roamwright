@@ -99,6 +99,31 @@ test('a keep turns its parts with the town and a fort lights its doors on the to
   }
 });
 
+test("a fort given to townFort stands where it says, in its curtain's colour, and leaves the town's keep alone", () => {
+  const outpost = { u: -300, v: 520, w: 44, d: 40, col: 0xd0c8b0, dome: 0x8a8070, tower: -1, wall: 0xe0d8c8 };
+  const own = record(),
+    K = townKit();
+  own.kit.townFort(K, mulberry32(6));
+  const out = record(),
+    O = townKit();
+  out.kit.townFort(O, mulberry32(6), outpost);
+  assert.equal(O.doors.length, 1);
+  // every part stands inside the fort, the tower on the fort's own side, its watch fires before its gate (toward −v)
+  assert.equal(out.houses.length, 4);
+  assert.equal(Math.sign(out.houses[0].u - outpost.u), -1);
+  assert.ok(out.houses.every(h => Math.abs(h.u - outpost.u) < outpost.w / 2 && Math.abs(h.v - outpost.v) < outpost.d / 2));
+  assert.deepEqual(
+    out.calls.find(c => c[0] === 'wall'),
+    ['wall', outpost.u, outpost.v, outpost.w, outpost.d, 7.5, outpost.wall],
+  );
+  assert.deepEqual(
+    own.calls.find(c => c[0] === 'wall'),
+    ['wall', keep.u, keep.v, keep.w, keep.d, 7.5, 0xc0a080],
+    'without a fort the keep is the fort, in the town wall',
+  );
+  assert.ok(O.doors[0].fires.every(([u, v]) => Math.abs(u - outpost.u) < outpost.w / 2 && v < outpost.v));
+});
+
 test('the hall outline rings the great hall at its foot and its eaves', () => {
   const { kit, outlines } = record(),
     frame = { plan: { keep }, world: (u, v) => [u * 2, v * 2] };
