@@ -104,7 +104,7 @@ export { createJointedFigure } from './jointed-figure.js';
 export { createShields } from './figure-shield.js';
 export { createCastStage, createStandIn, uploadCastMeshes, warmFigureShaders } from './cast-stage.js';
 export { createNameplateGroups } from './nameplate-groups.js';
-export { createNameplates, renderNameplateCanvas, wrapSubtitle } from './nameplates.js';
+export { actorPlateAnchor, createNameplates, renderNameplateCanvas, wrapSubtitle } from './nameplates.js';
 export { rigHorse } from './animal-horse-figure.js';
 export { buildCattle } from './animal-cattle-figure.js';
 export { buildCamel } from './animal-camel-figure.js';

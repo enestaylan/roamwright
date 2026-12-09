@@ -32,15 +32,18 @@ const pleat =
   (n, amp, ph = 0) =>
   (v, a) =>
     1 + v * amp * Math.cos(a * n + ph) + v * amp * 0.45 * Math.cos(a * (n * 0.5 + 1.5) + 1 + ph);
-// The bones a skirt's ring at height y and angle a follows, and how much: the front apron blends smoothly across both legs and
-// shins, while the rear arc drapes on BELT so seated and kneeling postures sweep the back hem clear over rims and calves.
+// The bones a skirt's ring at height y and angle a follows, and how much: the upper belly and hips below the belt stay on the
+// pelvis so seated thigh lift cannot cave the front waist inward or drag cloth up into the ribs; below the hip crease the front
+// apron blends smoothly across both legs and shins, while the rear arc drapes on BELT so seated and kneeling postures clear seats.
 const skirtWeights = [0, 0, 1];
 function skirtBones(y, a) {
   const c = Math.cos(a),
     s = Math.sin(a),
     leg = c < 0 ? LEG_L : LEG_R,
-    free = sstep(0.995, 0.91, y),
-    rear = sstep(0.05, -0.48, s);
+    rear = sstep(0.05, -0.48, s),
+    // Front cloth over a belly stays on the pelvis down past the hip pivot (0.93) before following the lifted thigh;
+    // rear cloth begins hinging on BELT just below the seat's fullness so tucking clear of a chair back keeps hip depth.
+    free = lerp(sstep(0.92, 0.74, y), sstep(0.97, 0.85, y), rear);
   if (free < 1) {
     skirtWeights[0] = rear >= 0.5 ? BELT : leg;
     skirtWeights[1] = 0;

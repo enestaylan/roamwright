@@ -533,3 +533,77 @@ test('a tunic or cloaked sitter with tuckRobe folds forward clear of a chair bac
   assert.ok(fallen.group.position.y > 0.2, `expected groundLift to raise recumbent figure, got y=${fallen.group.position.y}`);
   assert.ok(finite(sitter) && finite(fallen));
 });
+
+test('a seated figure keeps its standing girth and belly, clears broad arms and capes, and leaves pregnancy forward-only', () => {
+  const { motion, clock } = pipeline(),
+    rotundLook = { ...LOOK, h: 0.86, w: 1.5, belly: 0.13, garb: 'robe', cloak: 0x7a2420 },
+    slimLook = { ...LOOK, h: 0.92, w: 0.84, garb: 'tunic' },
+    rotund = person(rotundLook),
+    slim = person(slimLook);
+
+  const measureBellyAndWidth = a => {
+    a.group.updateMatrixWorld(true);
+    a.hi.skeleton.update();
+    const pos = a.hi.geometry.attributes.position,
+      si = a.hi.geometry.attributes.skinIndex,
+      v = new THREE.Vector3(),
+      h = a.group.scale.y;
+    let minX = 9,
+      maxX = -9,
+      maxZ = -9,
+      skirtMinDz = 9;
+    for (let i = 0; i < pos.count; i++) {
+      const bx = pos.getX(i),
+        by = pos.getY(i),
+        bz = pos.getZ(i),
+        b0 = si.getX(i);
+      v.fromBufferAttribute(pos, i);
+      a.hi.applyBoneTransform(i, v);
+      if ((b0 === 0 || b0 === 30 || b0 === 31) && by >= 0.98 && by <= 1.12) {
+        if (v.x < minX) minX = v.x;
+        if (v.x > maxX) maxX = v.x;
+        if (v.z > maxZ) maxZ = v.z;
+      }
+      if (by >= 0.91 && by <= 0.96 && Math.abs(bx) < 0.06 && bz > 0.16) {
+        skirtMinDz = Math.min(skirtMinDz, (v.z - bz) * h);
+      }
+    }
+    return { width: (maxX - minX) * h, bellyZ: maxZ * h, skirtMinDz };
+  };
+
+  play(motion, [rotund, slim], 1, clock);
+  const standRotund = measureBellyAndWidth(rotund),
+    standSlim = measureBellyAndWidth(slim);
+
+  rotund.pose = slim.pose = 'sit';
+  rotund.seat = slim.seat = { y: 0.46, table: 0.76, tuckRobe: true };
+  motion.takePose(rotund);
+  motion.takePose(slim);
+  play(motion, [rotund, slim], 1.5, clock);
+  const sitRotund = measureBellyAndWidth(rotund),
+    sitSlim = measureBellyAndWidth(slim);
+
+  assert.ok(Math.abs(sitRotund.width - standRotund.width) < 0.015, `rotund waist width ${standRotund.width} -> ${sitRotund.width}`);
+  assert.ok(Math.abs(sitRotund.bellyZ - standRotund.bellyZ) < 0.01, `rotund belly ${standRotund.bellyZ} -> ${sitRotund.bellyZ}`);
+  assert.ok(sitRotund.skirtMinDz > -0.02, `front belly skirt should not cave inward on sit: ${sitRotund.skirtMinDz}`);
+  assert.ok(sitRotund.width > sitSlim.width + 0.15, `rotund stays clearly wider than slim seated (${sitRotund.width} vs ${sitSlim.width})`);
+  assert.ok(rotund.armL.rotation.z < 0 && rotund.armR.rotation.z > 0, 'rotund seated arms clear torso outward');
+  assert.ok(
+    Math.abs(rotund.capeL.rotation.y) < 0.12 && Math.abs(rotund.capeR.rotation.y) < 0.12,
+    'seated cape sides stay clear of forearm yaw',
+  );
+
+  // A female pregnant belly widens forward without adding male lateral waist corpulence.
+  const femPlain = buildBody({ ...LOOK, fem: 1, w: 1 }, 7, 0).parts,
+    femPregnant = buildBody({ ...LOOK, fem: 1, w: 1, belly: 0.2 }, 7, 0).parts;
+  const waistXOf = parts => {
+    let max = 0;
+    for (let i = 0; i < parts.position.length; i += 3) {
+      const y = parts.position[i + 1];
+      if (y >= 1.04 && y <= 1.12) max = Math.max(max, Math.abs(parts.position[i]));
+    }
+    return max;
+  };
+  assert.ok(Math.abs(waistXOf(femPregnant) - waistXOf(femPlain)) < 0.005, 'female belly keeps lateral waist unchanged');
+  assert.ok(finite(rotund) && finite(slim));
+});
