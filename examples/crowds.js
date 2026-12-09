@@ -20,6 +20,7 @@ import {
   scatterTussocks,
 } from 'roamwright';
 import { sharedFields } from 'roamwright/motion/crowd-camp.js';
+import { stander } from 'roamwright/motion/crowd-stander.js';
 import { sstep } from 'roamwright/math/scalar.js';
 import { C } from 'roamwright/geometry/primitives.js';
 import { createProps } from 'roamwright/geometry/props.js';
@@ -281,17 +282,12 @@ for (let r = 6.5; r <= 18.5; r += 1.35) {
     const rr = r + (rng() - 0.5) * 0.65;
     const x = gatheringCenter[0] + Math.sin(a) * rr;
     const z = gatheringCenter[1] + Math.cos(a) * rr;
-    gathering.push({
-      ax: x,
-      az: z,
-      bx: x,
-      bz: z,
-      sp: 0,
-      yaw: Math.atan2(gatheringCenter[0] - x, gatheringCenter[1] - z) + (rng() - 0.5) * 0.4,
-      ph: rng() * 20,
-      s: 0.96 + rng() * 0.14,
-      steady: true,
-    });
+    // each stands facing the middle (stander)
+    gathering.push(
+      stander(x, z, Math.atan2(gatheringCenter[0] - x, gatheringCenter[1] - z) + (rng() - 0.5) * 0.4, rng, {
+        size: { min: 0.96, spread: 0.14 },
+      }),
+    );
   }
 }
 markCrowdPress(gathering, {

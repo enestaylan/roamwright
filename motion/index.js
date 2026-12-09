@@ -41,6 +41,7 @@ export { grazeRound } from './crowd-herd.js';
 export { fieldTeamAt, placeFieldCrew } from './field-teams.js';
 export { createStreetBeasts } from './crowd-beasts.js';
 export { createCampGrid, planCampWalkers } from './crowd-camp.js';
+export { STANDER_SIZE, pacer, stander } from './crowd-stander.js';
 export { planCrewAtStations, planTownsfolk } from './crowd-town.js';
 export { driveToWater, trekToWater, waterNear } from './crowd-water.js';
 export {

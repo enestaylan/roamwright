@@ -67,6 +67,7 @@ export { TUFT_SHADER, createGrassTuft, createTuftMaterial } from './plant-tuft.j
 export { createTrailMarks, trailMarksGLSL } from './land-trail-surface.js';
 export { createIrrigatedFieldSurface, IRRIGATED_FIELD_KIND, IRRIGATED_FIELD_SURFACE } from './irrigated-field-surface.js';
 export { scatterInstances, scatterTreeGrove, scatterTrees, scatterTussocks } from './scatter-instances.js';
+export { remainsMeshes } from './remains.js';
 export { bakeTreeImpostorRow, createTreeImpostorAtlas, treeImpostorAtlasOfRows } from './tree-impostor.js';
 export { meshFarmCells, scatterFarmLots } from './farm-cells.js';
 export { DEFAULT_LIVESTOCK_CASTS, createLivestockCache } from './farm-livestock.js';

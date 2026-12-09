@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  colonnade,
   createCityFortification,
   createCityGlow,
   createCityLamplight,
@@ -22,6 +23,7 @@ import {
   createTownHouses,
   createTownWorks,
   mulberry32,
+  plainColumn,
   rectFooting,
   SHIP_PRESETS,
   stoneStairFlight,
@@ -39,6 +41,7 @@ import { townFrame } from 'roamwright/geometry/land-town-ground.js';
 import { sstep, TAU } from 'roamwright/math/scalar.js';
 import { buildCompounds, DOMES, PALACE, TEMPLE } from './town-fittings-compounds.js';
 import { buildYards, YARDS } from './town-fittings-yards.js';
+import { buildRiverside, STRAND } from './town-fittings-riverside.js';
 import { buildSandQuarter, SAND } from './town-fittings-sand.js';
 import { initExample } from './stage.js';
 
@@ -277,11 +280,13 @@ harbourKit.navalYard(K, buildRng, 0);
 const kits = { houseKit, townHouses, townWorks, props, fort };
 const { doorsBefore } = buildCompounds({ K, frame, groundAt, seed, shapes, hash, worldGroup, palms, palette: townCommon, ...kits });
 buildYards({ worldGroup, groundAt, shapes, seed }); // the yards on the beach east of the quay (town-fittings-yards.js)
+buildRiverside({ worldGroup, groundAt, shapes, seed }); // the fishers' strand west of the walls (town-fittings-riverside.js)
 
 // The sanded quarter east along the shore (town-fittings-sand.js).
 buildSandQuarter({ K, groundAt, seed, shapes, houseKit, noise, renderer, worldGroup });
 
-// Terraced hillside platform seated with rectFooting and approached by a cheek-walled outdoor stone stair flight.
+// Terraced hillside platform seated with rectFooting and approached by a cheek-walled outdoor stone stair flight, a portico of
+// two rows of columns at its head (colonnade).
 const STAIR_TERRACE = { u: 54, v: 156, w: 20, d: 15 };
 {
   const { u, v, w, d } = STAIR_TERRACE;
@@ -313,6 +318,30 @@ const STAIR_TERRACE = { u: 54, v: 156, w: 20, d: 15 };
     found: 0.4,
     seed: seed * 97 + 13,
   });
+  // A portico at the head of the stair: a front row of columns under an entablature, a cornice and a roof back to a second row
+  const porch = { u: u - 4.6, front: v - d / 2 + 1.3, back: v - d / 2 + 5.3 };
+  for (const [line, beams] of [
+    [porch.back, [{ length: 9.6, height: 0.55, depth: 0.8, shade: 0.98 }]],
+    [
+      porch.front,
+      [
+        { length: 9.8, height: 0.7, depth: 1, shade: 0.98 },
+        { at: porch.front - 0.05, up: 0.7, length: 10.2, height: 0.2, depth: 1.4, shade: 1.07 },
+        { at: (porch.front + porch.back) / 2, up: 0.55, length: 10, height: 0.3, depth: porch.back - porch.front + 1.2, shade: 0.95 },
+      ],
+    ],
+  ])
+    colonnade(K.stone, {
+      line,
+      center: porch.u,
+      count: 4,
+      spacing: 3.3,
+      y: top,
+      parts: plainColumn(0.62, 3.9),
+      beams,
+      color: dressed,
+      shapes,
+    });
   // Stone stair flight climbing up the sunlit southern slope to the terrace front
   const stairFrontV = v - d / 2;
   const stairFootV = stairFrontV - 10;
@@ -534,6 +563,7 @@ const views = {
   temple: { eye: [TEMPLE.u + 30, 20, -TEMPLE.square + 30], target: [TEMPLE.u, 7, -TEMPLE.v] },
   domes: { eye: [DOMES.u - 70, 44, -DOMES.v + 70], target: [DOMES.u, 16, -DOMES.v] },
   yards: { eye: [YARDS.x + 26, 22, YARDS.z + 66], target: [YARDS.x - 10, 1, YARDS.z - 8] },
+  strand: { eye: [STRAND.x - 30, 15, STRAND.z + 52], target: [STRAND.x + 12, 1, STRAND.z - 6] },
   storm: { eye: [-60, 26, -110], target: [80, 48, -380] },
   sand: { eye: [SAND.x + 1, 6.5, SAND.z + 2], target: [SAND.x - 1, 2, SAND.z - 42] },
   stairs: { eye: [28, 15, -120], target: [54, 7.5, -155] },

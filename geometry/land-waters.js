@@ -37,6 +37,8 @@ import { nearestPathPoint, pathBox } from './path-field.js';
  * @property {number} shoulder - Metres over which the tableland falls back to the land's own height past the rim.
  * @property {number} [steep] - Metres the walls climb for each metre further out where the land stands higher than the rim
  *   (a gorge through hills): {@link LAND_WATERS_SHAPE}'s `gorgeSteep` when omitted.
+ * @property {[number, number]} [shore] - Metres the land must stand over the sea before the tableland begins to raise it, and
+ *   is wholly raised: how wide a strand is left at the foot of its sea cliff. {@link LAND_WATERS_SHAPE}'s `gorgeShore` when omitted.
  */
 
 /** @typedef {{ x: number, z: number }} Ford - Where a river is waded: its channel shallows within about 100 m of it. */
@@ -288,7 +290,8 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     const G = c.gorge,
       rim = L + G.rim,
       top = hw + G.walls, // metres from the line to the rim's top
-      raised = h + Math.max(0, rim - h) * sstep(SEA + GORGE_SHORE[0], SEA + GORGE_SHORE[1], h) * sstep(top + G.shoulder, top, near.d),
+      shore = G.shore ?? GORGE_SHORE,
+      raised = h + Math.max(0, rim - h) * sstep(SEA + shore[0], SEA + shore[1], h) * sstep(top + G.shoulder, top, near.d),
       wall =
         near.d < hw
           ? lerp(bed, bank, sstep(hw * 0.75, hw, near.d))
@@ -298,7 +301,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     if (near.t <= c.mouthT) site.chasm = Math.max(site.chasm, sstep(top + CHASM_EDGE, top, near.d));
     // in the lake or the sea its channel runs on into the floor; near its mouth its walls and rim run on to the shore, the
     // tableland falling to the sea only where the ground itself does (so a chasm meets the sea in cliffs, not a valley)
-    if (L <= lakeLevel + 0.5 || (open > 0.5 && h < SEA + GORGE_SHORE[0])) return Math.min(h, carved);
+    if (L <= lakeLevel + 0.5 || (open > 0.5 && h < SEA + shore[0])) return Math.min(h, carved);
     site.wet = Math.max(site.wet, sstep(top, hw, near.d)); // only its own walls are damp: the rim's land is as dry as any
     if (near.d < hw + 10) {
       site.water = L;

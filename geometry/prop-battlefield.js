@@ -1,6 +1,8 @@
-// The dead of a battlefield: a horse on its side and a soldier on the ground, as lofted bodies rather than blocks. Worker-safe.
+// The dead of a battlefield: a horse on its side and a soldier on the ground, as lofted bodies rather than blocks; and the arms
+// strewn over the field, javelins stuck where they fell and shields lying flat. Worker-safe.
 import * as THREE from 'three';
 import { dim } from '../math/color.js';
+import { TAU } from '../math/scalar.js';
 import { C, TRS, stick } from './primitives.js';
 import { createSculptor } from './sculpt.js';
 
@@ -66,4 +68,51 @@ export function createBattlefieldProps({ shapes: U, loft = createSculptor().loft
     gb.M = M0;
   }
   return { propFallen, propHorse };
+}
+
+/** The arms left on a field: javelin shafts, shield boards and their iron bosses (sRGB hex). */
+export const FIELD_ARMS = Object.freeze({ shaft: 0x7a6a4c, boards: Object.freeze([0x5a4632, 0x4a3a2e]), boss: 0x6a6d70 });
+
+/**
+ * Javelins stuck in the ground and shields lying flat, strewn over a field of `rx` by `rz` either side of (x, z).
+ * @param {{ add: Function }} sink A builder.
+ * @param {object} U The unit shapes (`cyl`, `dome`, and `stick`'s round one).
+ * @param {() => number} R The stream they are drawn from.
+ * @param {(x: number, z: number) => number} ground The ground's height, in the field's frame.
+ * @param {{ x: number, z: number, rx: number, rz: number, x0?: number, z0?: number }} field Its middle and half-extents in its
+ *   frame, and where that frame stands in the builder's (`x0`, `z0`, 0 if left out).
+ * @param {number} javelins
+ * @param {number} shields
+ * @param {object} [o]
+ * @param {number[]} [o.thrown=[-1, 0]] The way the javelins came from, a unit vector along x and z: they lean back towards it.
+ * @param {Partial<typeof FIELD_ARMS>} [o.palette]
+ */
+export function strewArms(
+  sink,
+  U,
+  R,
+  ground,
+  { x, z, rx, rz, x0 = 0, z0 = 0 },
+  javelins,
+  shields,
+  { thrown = [-1, 0], palette = {} } = {},
+) {
+  const tones = { ...FIELD_ARMS, ...palette };
+  for (let i = 0; i < javelins; i++) {
+    const px = x + (R() - 0.5) * 2 * rx,
+      pz = z + (R() - 0.5) * 2 * rz,
+      y = ground(px, pz),
+      back = 0.4 + R() * 0.7,
+      side = (R() - 0.5) * 0.6,
+      // back along the way they came, and a little to one side across it
+      lean = [thrown[0] * back + thrown[1] * side, thrown[1] * back - thrown[0] * side];
+    stick(sink, [x0 + px, y - 0.25, z0 + pz], [x0 + px + lean[0], y + 1.2 + R() * 0.5, z0 + pz + lean[1]], 0.014, C(tones.shaft, 0.1, R));
+  }
+  for (let i = 0; i < shields; i++) {
+    const px = x + (R() - 0.5) * 2 * rx,
+      pz = z + (R() - 0.5) * 2 * rz,
+      tone = C(R() < 0.5 ? tones.boards[0] : tones.boards[1], 0.12, R);
+    sink.add(U.cyl, tone, TRS(x0 + px, ground(px, pz) + 0.05, z0 + pz, 0.42, 0.06, 0.42, R() * TAU, (R() - 0.5) * 0.3, (R() - 0.5) * 0.3));
+    sink.add(U.dome, C(tones.boss, 0.1, R), TRS(x0 + px, ground(px, pz) + 0.08, z0 + pz, 0.09, 0.05, 0.09));
+  }
 }
