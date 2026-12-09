@@ -133,14 +133,21 @@ function createFigureLegs({ motionOf, stride, seat }) {
     if (recumbent > 0.01) {
       if (a.pose === 'dead') {
         const drawn = (0.36 + 0.28 * a.seed) * recumbent;
-        if (side > 0) {
-          thighR -= drawn;
-          shinR += drawn * 1.48;
+        if (a.fall < 0) {
+          // Face-down: keep thighs flat against the floor and let one lower leg relax gently upward instead of driving a knee into the ground.
+          if (side > 0) shinR += drawn * 0.45;
+          else shinL += drawn * 0.45;
+          recumbentSplay = 0.14 * recumbent;
         } else {
-          thighL -= drawn;
-          shinL += drawn * 1.48;
+          if (side > 0) {
+            thighR -= drawn;
+            shinR += drawn * 1.48;
+          } else {
+            thighL -= drawn;
+            shinL += drawn * 1.48;
+          }
+          recumbentSplay = 0.22 * recumbent;
         }
-        recumbentSplay = 0.22 * recumbent;
         w.twist += 0.14 * side * recumbent;
       } else if (a.pose === 'lie' && w.grounded) {
         const drawn = 0.3 * recumbent;

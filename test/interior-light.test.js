@@ -12,6 +12,9 @@ import {
   finishRoom,
 } from '../index.js';
 import { createHash as roomHash } from '../math/random.js';
+import { AABB_STRIDE, isSegmentBlocked, pointInsidePackedBox } from '../math/room-bake-boxes.js';
+import { isSegmentBlockedBvh, queryNearBoxes } from '../math/room-bake-bvh.js';
+import { prepareInteriorBake } from '../math/interior-bake.js';
 import {
   bakeInteriorLight,
   bakeInteriorLightAsync,
@@ -366,4 +369,74 @@ test('bakeInteriorLightAsync matches sync bytes across sliced, multi-chunk worke
     { budgetMs: 0, batchVertices: 256 },
   );
   assert.deepEqual([hashBytes(directSliced.sky), hashBytes(directSliced.lamp)], ['8b9f8c578fd8a079', '96301b30be536429']);
+});
+
+test('interior bake BVH matches linear scan at large room origins and vertex cache preserves exact repeated vertices', () => {
+  const ox0 = 52000;
+  const oz0 = 6000;
+  const occluders = [];
+  for (let i = 0; i < 64; i++) {
+    occluders.push({
+      x: ox0 + ((i % 16) - 8) * 1.1,
+      y: 1.5,
+      z: oz0 + (Math.floor(i / 16) - 2) * 1.3,
+      hx: 0.35,
+      hy: 1.5,
+      hz: 0.35,
+      ry: (i % 3) * 0.25,
+    });
+  }
+  const ctx = prepareInteriorBake({
+    occluders,
+    windows: [{ x: ox0, y: 1.6, z: oz0 + 4, w: 1.2, h: 1.4, nx: 0, ny: 0, nz: -1 }],
+    lamps: [{ x: ox0 + 1.5, y: 2.4, z: oz0, r: 1, g: 0.7, b: 0.3, power: 1.1, range: 9 }],
+  });
+  const allIdx = new Int32Array(ctx.boxCount);
+  for (let v = 0; v < 200; v++) {
+    const ox = ox0 + Math.sin(v * 1.3) * 8;
+    const oy = 0.05 + (v % 25) * 0.12;
+    const oz = oz0 + Math.cos(v * 1.9) * 3.5;
+    let ac = 0;
+    let nc = 0;
+    for (let b = 0; b < ctx.boxCount; b++) {
+      const ab = b * AABB_STRIDE;
+      const inAabb =
+        ox > ctx.aabb[ab] &&
+        ox < ctx.aabb[ab + 1] &&
+        oy > ctx.aabb[ab + 2] &&
+        oy < ctx.aabb[ab + 3] &&
+        oz > ctx.aabb[ab + 4] &&
+        oz < ctx.aabb[ab + 5];
+      if (inAabb && pointInsidePackedBox(ctx.occ, b, ox, oy, oz)) continue;
+      allIdx[ac++] = b;
+      if (
+        ox + 1.7 >= ctx.aabb[ab] &&
+        ox - 1.7 <= ctx.aabb[ab + 1] &&
+        oy + 1.7 >= ctx.aabb[ab + 2] &&
+        oy - 1.7 <= ctx.aabb[ab + 3] &&
+        oz + 1.7 >= ctx.aabb[ab + 4] &&
+        oz - 1.7 <= ctx.aabb[ab + 5]
+      ) {
+        nc++;
+      }
+    }
+    assert.equal(queryNearBoxes(ctx.occBvh, ctx.occ, ctx.aabb, ox, oy, oz, 1.7, ctx.nearIdx, ctx.bvhStack), nc);
+    const dx = Math.cos(v * 0.9);
+    const dy = Math.sin(v * 0.5) * 0.25;
+    const dz = Math.sin(v * 0.9);
+    const len = Math.hypot(dx, dy, dz);
+    assert.equal(
+      isSegmentBlockedBvh(ctx.occBvh, ctx.occ, ctx.aabb, ox, oy, oz, dx / len, dy / len, dz / len, 6, ctx.bvhStack),
+      isSegmentBlocked(ctx.occ, ctx.aabb, allIdx, ac, ox, oy, oz, dx / len, dy / len, dz / len, 6),
+    );
+  }
+
+  // Repeated non-indexed (position, normal) tuples must produce bit-identical sky and lamp outputs.
+  const pos = new Float32Array([ox0, 0.5, oz0, ox0 + 1.2, 1.1, oz0 - 0.8, ox0, 0.5, oz0, ox0 + 1.2, 1.1, oz0 - 0.8]);
+  const nrm = new Int8Array([0, 127, 0, -127, 0, 0, 0, 127, 0, -127, 0, 0]);
+  const baked = bakeInteriorLightBuffers({ context: ctx, position: pos, normal: nrm });
+  assert.deepEqual([...baked.sky.subarray(0, 4)], [...baked.sky.subarray(8, 12)]);
+  assert.deepEqual([...baked.sky.subarray(4, 8)], [...baked.sky.subarray(12, 16)]);
+  assert.deepEqual([...baked.lamp.subarray(0, 3)], [...baked.lamp.subarray(6, 9)]);
+  assert.deepEqual([...baked.lamp.subarray(3, 6)], [...baked.lamp.subarray(9, 12)]);
 });

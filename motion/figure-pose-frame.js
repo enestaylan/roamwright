@@ -35,8 +35,8 @@ const BEAST_STRIDE = 0.62, // how far a walking beast's legs swing, and how much
   GUARD_ARM = -0.42, // the sword arm's place on guard, which a free swing starts from and comes back to
   IDLE_SWAY = 0.035, // how far an idle figure's arms drift with its breathing, and an idle beast's body
   IDLE_BOB = 0.008;
-// A backed chair leaves the cloth beneath the sitter and over the front, away from the frame behind.
-const TUCKED_ROBE_DRAPE = { skirtSeated: [0.58, -1.16] };
+// A backed chair leaves tunics, robes and cloaks inside the seat rather than protruding through the frame behind.
+const TUCKED_ROBE_DRAPE = { skirtSeated: [-0.95, -1.16], cloakSeated: 0, cloakLowSeated: 0 };
 /**
  * The frame of a world's people, from the steps of the modules it is made of.
  * @param {object} steps - What createFigurePose made: seat, arms, legs, head ({face, head}), gaze, mount ({rideMount}), body
@@ -116,6 +116,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     listener: null, // partial chest/shoulder turn, handoff nods, and nearby threat recoil
     groundConform: null, // slope conformity for crawling and curved-ground recumbent figures
     cadence: null, // active syllable viseme envelope while speaking
+    tuckRobe: false, // whether a backed chair tucks tunics, robes and cloaks inside the seat
   };
   const _transition = {
       trunkLean: 0,
@@ -223,11 +224,16 @@ function createFigurePoseFrame(steps, { creatures, still }) {
   // Applies outward and backward seated, kneeling, and supine garment clearance across cloaks, capes, and belt-hung rear skirts.
   function applyGarmentDrape(a, w, i, dt, supine) {
     if (a.cloak && supine > 0.01) a.cloak.rotation.x = lerp(a.cloak.rotation.x, _drape.cloakPitch, supine);
+    if (a.cloak && w.tuckRobe && w.seated > 0.01 && supine <= 0.01) {
+      a.cloak.rotation.x = lerp(a.cloak.rotation.x, 0.02, w.seated);
+    }
     if (a.cloakLow) {
       // folded back at least as far as a seat or a kneeling figure's calves need; with neither, it keeps its own swing, which
-      // may be forward of the back it hangs from (a bow: the cape falls plumb below the seat)
+      // may be forward of the back it hangs from (a bow: the cape falls plumb below the seat). Inside a backed chair, fold the
+      // lower cloak forward onto the seat instead of driving it backward through the chair slats.
       const folded = _drape.cloakLowPitch > 0.01 ? Math.max(a.cloakLow.rotation.x, _drape.cloakLowPitch) : a.cloakLow.rotation.x;
-      a.cloakLow.rotation.x = lerp(folded, _drape.cloakLowPitch, supine);
+      const tucked = w.tuckRobe && w.seated > 0.01 ? lerp(folded, -0.68, w.seated) : folded;
+      a.cloakLow.rotation.x = lerp(tucked, _drape.cloakLowPitch, supine);
     }
     if (a.capeL && !a.mounting) {
       if (_drape.capeBackFloor > 0.01) a.capeL.rotation.x = Math.max(a.capeL.rotation.x, _drape.capeBackFloor);
@@ -377,10 +383,11 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     const supine = w.human ? sstep(0.25, 0.85, pose[LIE]) : 0;
     if (w.human) {
       const kneelShare = w.kneeling ? Math.max(0, w.legsOff - w.seated) : 0;
-      const tuckRobe = a.robe && !a.gearSwings && !a.mount && placedSeat(a)?.tuckRobe;
+      const tuckRobe = !a.gearSwings && !a.mount && !!placedSeat(a)?.tuckRobe;
+      w.tuckRobe = tuckRobe;
       solveGarmentDrape(w.seated, kneelShare, pose[LIE], a.fall, w.go, a.robe, _drape, tuckRobe ? TUCKED_ROBE_DRAPE : undefined);
       w.cloak = lerp(w.cloak + _drape.cloakPitch * 0.35, _drape.cloakPitch, supine);
-    }
+    } else w.tuckRobe = false;
     swingCloak(a, w, dt);
     if (w.human) applyGarmentDrape(a, w, i, dt, supine);
     placeBody(a, w);
