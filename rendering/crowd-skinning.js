@@ -1,23 +1,30 @@
 import * as THREE from 'three';
 import { lerp } from '../math/scalar.js';
+import { CROWD_POSE_WIDTH } from './crowd-rig.js';
 
 // Texture-backed bone rows and pre-baked motion feed the same meshes in every render pass.
 export function applyCrowdSkinning(shader, { poseUniform, walk = null, depth = false, paletteOffset = 0 }) {
   const distant = !!walk;
   shader.uniforms.uCrowdPose = poseUniform;
   if (distant) shader.uniforms.uCrowdWalk = { value: walk };
+  // A member's row of the pose texture is laid out folded: several rows side by side in one row of texels (crowd-batches.js,
+  // `foldOf`), so that tens of thousands of members stay within the card's largest texture.
   const common = `/* glsl */
     uniform highp sampler2D uCrowdPose;
     attribute vec2 aCrowdRows;
-    ${depth ? '' : 'attribute float aPalette;'}`;
+    ${depth ? '' : 'attribute float aPalette;'}
+    ivec2 crowdTexel(int column, int row) {
+      int fold = textureSize(uCrowdPose, 0).x / ${CROWD_POSE_WIDTH};
+      return ivec2(column + (row % fold) * ${CROWD_POSE_WIDTH}, row / fold);
+    }`;
   const animated = `/* glsl */
     attribute float aWeight;
     attribute vec2 aJoints;
     mat4x3 crowdBone(int bone) {
       int b = bone * 3, row = int(aCrowdRows.x);
-      vec4 x = texelFetch(uCrowdPose, ivec2(b, row), 0);
-      vec4 y = texelFetch(uCrowdPose, ivec2(b + 1, row), 0);
-      vec4 z = texelFetch(uCrowdPose, ivec2(b + 2, row), 0);
+      vec4 x = texelFetch(uCrowdPose, crowdTexel(b, row), 0);
+      vec4 y = texelFetch(uCrowdPose, crowdTexel(b + 1, row), 0);
+      vec4 z = texelFetch(uCrowdPose, crowdTexel(b + 2, row), 0);
       return mat4x3(vec3(x.x, y.x, z.x), vec3(x.y, y.y, z.y), vec3(x.z, y.z, z.z), vec3(x.w, y.w, z.w));
     }
     mat4x3 crowdTransform() {
@@ -50,7 +57,7 @@ export function applyCrowdSkinning(shader, { poseUniform, walk = null, depth = f
         '#include <color_vertex>',
         `/* glsl */
 #include <color_vertex>
-        if (aPalette > 0.5) vColor.rgb *= texelFetch(uCrowdPose, ivec2(${paletteOffset} + int(aPalette) - 1, int(aCrowdRows.y)), 0).rgb;`,
+        if (aPalette > 0.5) vColor.rgb *= texelFetch(uCrowdPose, crowdTexel(${paletteOffset} + int(aPalette) - 1, int(aCrowdRows.y)), 0).rgb;`,
       )
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + normals)
       .replace('#include <begin_vertex>', `/* glsl */ vec3 transformed = ${position};`);

@@ -34,6 +34,7 @@ export const DEFAULT_WEAPON_LENGTHS = Object.freeze({
   daggers: 0.38,
   knife: 0.32,
   scimitars: 0.8,
+  broadswords: 0.95,
   axe: 0.85,
   spear: 1.48,
 });

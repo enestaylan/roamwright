@@ -24,6 +24,7 @@ import { registerCrowd } from './crowd-update.js';
  *   prepareCrowds: () => import('three').BufferGeometry[],
  *   prepareWhenReady: (walkerOrdered?: () => Promise<unknown> | null | undefined) => Promise<import('three').BufferGeometry[]> | null,
  *   batchCrowds: () => object,
+ *   batchCrowdsPaced: (breathe?: () => Promise<unknown>, slice?: number) => Promise<object>,
  *   releaseSpace: (space: string) => number,
  *   clearFarFigures: () => void,
  * }}
@@ -69,6 +70,28 @@ export function createCrowdLifecycle({
     return built;
   }
 
+  // The same, the members' rows planned `slice` at a time with a breath between (a land's tens of thousands planned at once held
+  // a frame 33-50 ms), then swapped in at once; a crowd added meanwhile is batched with the rest by planning again.
+  async function batchCrowdsPaced(breathe = async () => {}, slice = 4000) {
+    while (batchManager.batches?.groupCount !== crowds.length) {
+      prepareCrowds();
+      const groups = crowds.slice(),
+        steps = batchManager.crowdRows(groups, slice);
+      let r = steps.next();
+      for (; !r.done; r = steps.next()) await breathe();
+      // its pose texture sent to the card a band at a time, while the batches standing still draw
+      const sent = batchManager.sendPoses?.(r.value);
+      if (sent) for (let band = sent.next(); !band.done; band = sent.next()) await breathe();
+      if (groups.length !== crowds.length || groups.some((c, i) => c !== crowds[i])) {
+        r.value.texture?.dispose();
+        continue;
+      }
+      await breathe();
+      batchManager.setBatches(batchManager.buildCrowdBatches(farFigures.map(geometryView), crowds, r.value));
+    }
+    return batchManager.batches;
+  }
+
   function releaseSpace(space) {
     let removed = 0;
     for (let i = crowds.length - 1; i >= 0; i--)
@@ -89,5 +112,5 @@ export function createCrowdLifecycle({
     farFigures = null;
   }
 
-  return { addCrowd, batchCrowds, clearFarFigures, prepareCrowds, prepareWhenReady, releaseSpace };
+  return { addCrowd, batchCrowds, batchCrowdsPaced, clearFarFigures, prepareCrowds, prepareWhenReady, releaseSpace };
 }

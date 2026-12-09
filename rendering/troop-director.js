@@ -16,12 +16,12 @@ import {
   TROOP_SEEN_FROM,
   TROOP_TEAM,
   TROOP_UNSEEN,
-  applyTroopCue,
   musterTroop,
   refreshTroopOpponents,
   standTroop,
   stepTroopMember,
 } from '../motion/troop-director.js';
+import { applyTroopCue } from '../motion/troop-cues.js';
 import { TROOP_VOLLEY_DEFAULTS } from '../motion/troop-volleys.js';
 import { createTroopVolleys } from './troop-volleys.js';
 
@@ -48,6 +48,9 @@ const _tint = new THREE.Color();
  * @param {((group: THREE.Object3D, n: number) => object)|null} [config.makeHerd] Cattle/ox instancing builder (`createTroopMounts`).
  * @param {((group: THREE.Object3D, n: number, rng: () => number) => object)|null} [config.makeWagons] Wagon instancing builder (`createTroopMounts`).
  * @param {((group: THREE.Object3D, troops: object[]) => object)|null} [config.makeStandards] Carried standard builder (`createTroopStandards`).
+ * @param {Record<string, (group: THREE.Object3D, n: number) => { begin: Function, beast: Function, end: Function, ready?: Function }>} [config.beastKinds]
+ *   A world's own beasts, by the name a troop's `beast` gives (a brood of war-beasts, a pack): each makes the host's
+ *   instances of its kind (`createFrameBeasts`) and draws one with `beast(x, y, z, yaw, speed, travel, tint, size, casts)`.
  * @param {((x: number, y: number, z: number, puffs: number, size: number, speed: number) => void)|null} [config.onDust] Localized battle/fall dust callback.
  * @param {((x: number, y: number, z: number, count: number) => void)|null} [config.onVolley] Volley launch foley callback.
  * @param {((x: number, y: number, z: number, intensity: number) => void)|null} [config.onClash] Ongoing scrimmage battle-din foley callback.
@@ -76,6 +79,7 @@ export function createTroopDirector({
   makeHerd = null,
   makeWagons = null,
   makeStandards = null,
+  beastKinds = {},
   onDust = null,
   onVolley = null,
   onClash = null,
@@ -107,6 +111,7 @@ export function createTroopDirector({
       lancers = 0,
       cattle = 0,
       wagons = 0;
+    const own = {}; // how many of each of the world's own beast kinds the host holds
 
     for (let ei = 0; ei < entries.length; ei++) {
       const entry = entries[ei];
@@ -152,13 +157,14 @@ export function createTroopDirector({
         if (spec.mounted || spec.beast === 'horse') riders += spec.n;
         if (spec.lance) lancers += spec.n;
         if (spec.beast === 'cattle') cattle += spec.n;
+        if (beastKinds[spec.beast]) own[spec.beast] = (own[spec.beast] || 0) + spec.n;
         if (spec.beast === 'wagon') {
           wagons += spec.n;
           cattle += spec.n * 2;
         }
       }
     }
-    return { rng, volleyRng, host, troops, bodies, cx, cz, riders, lancers, cattle, wagons };
+    return { rng, volleyRng, host, troops, bodies, cx, cz, riders, lancers, cattle, wagons, own };
   }
 
   function standOneTroop(troop, sp, cx, cz, near) {
@@ -181,8 +187,10 @@ export function createTroopDirector({
     const mounts = riders && makeMounts ? makeMounts(group, riders, lancers) : null,
       herd = cattle && makeHerd ? makeHerd(group, cattle) : null,
       train = wagons && makeWagons ? makeWagons(group, wagons, rng) : null,
-      standards = makeStandards ? makeStandards(group, troops) : null;
-    return finishHost(sp, setId, near, state, group, mounts, herd, train, standards);
+      standards = makeStandards ? makeStandards(group, troops) : null,
+      kinds = {};
+    for (const kind in state.own) kinds[kind] = beastKinds[kind](group, state.own[kind]);
+    return finishHost(sp, setId, near, state, group, mounts, herd, train, standards, kinds);
   }
 
   /**
@@ -206,12 +214,18 @@ export function createTroopDirector({
     if (train) await breathe();
     const standards = makeStandards ? makeStandards(group, troops) : null;
     await breathe();
+    const kinds = {};
+    for (const kind in state.own) {
+      kinds[kind] = beastKinds[kind](group, state.own[kind]);
+      await breathe();
+    }
     sp.group.add(group);
-    return finishHost(sp, setId, near, state, group, mounts, herd, train, standards);
+    return finishHost(sp, setId, near, state, group, mounts, herd, train, standards, kinds);
   }
 
-  function finishHost(sp, setId, near, state, group, mounts, herd, train, standards) {
-    const { volleyRng, host, troops, bodies, cx, cz } = state;
+  function finishHost(sp, setId, near, state, group, mounts, herd, train, standards, kinds) {
+    const { volleyRng, host, troops, bodies, cx, cz } = state,
+      ownKinds = Object.values(kinds);
     const volleys =
         bodies.size >= 2
           ? createTroopVolleys({
@@ -272,6 +286,7 @@ export function createTroopDirector({
       mounts?.begin();
       herd?.begin();
       train?.begin();
+      for (let k = 0; k < ownKinds.length; k++) ownKinds[k].begin();
       let clashX = 0,
         clashZ = 0,
         clashWeight = 0;
@@ -351,7 +366,9 @@ export function createTroopDirector({
           const y = g.hy,
             casts = shadowsOn && shadowCasts(g.ax, y + 1, g.az, 2.6);
           if (!inView(g.ax, y + 1, g.az, 2.6, false, casts)) continue;
-          if (spec.beast === 'cattle') herd?.beast(g.ax, y, g.az, g.yaw, g.speed, g.travel, g.c1, g.s, casts);
+          const own = kinds[spec.beast];
+          if (own) own.beast(g.ax, y, g.az, g.yaw, g.speed, g.travel, g.c1, g.s, casts);
+          else if (spec.beast === 'cattle') herd?.beast(g.ax, y, g.az, g.yaw, g.speed, g.travel, g.c1, g.s, casts);
           else if (spec.beast === 'wagon') {
             const fx = Math.sin(g.yaw),
               fz = Math.cos(g.yaw);
@@ -382,6 +399,7 @@ export function createTroopDirector({
       mounts?.end();
       herd?.end();
       train?.end();
+      for (let k = 0; k < ownKinds.length; k++) ownKinds[k].end();
       if (seen) {
         standards?.draw(sp);
         volleys?.draw(t, sp);

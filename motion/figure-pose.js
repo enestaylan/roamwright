@@ -271,7 +271,7 @@ function figureActor(
  *   'throw' and 'body'. Bolt, throw and body take world x/z and may specify peak speed (metres per second).
  *   Lead takes an actor and optional across offset (metres). Hold releases the lead. Throw and body wait for a lethal strike
  *   unless the rider is already dead or a recovery pose is supplied. Throw and founder take side (-1 or 1) and outcome
- *   (the rider's landing pose). Body may take headless. Link the figures with linkActors, unlinkActor,
+ *   (the rider's landing pose). Body may take headless. Link the figures with linkActors, setDown, unlinkActor,
  *   clearActorLinks (figure-links.js); closeHand, openHand, inHand (figure-arms.js); reachArm.
  */
 function createFigurePose({
@@ -329,6 +329,7 @@ function createFigurePose({
     },
     clearActorLinks: links.clearActorLinks,
     linkActors: links.linkActors,
+    setDown: links.setDown,
     unlinkActor: links.unlinkActor,
     newMove: locomotion.newMove,
     setCarrier: locomotion.setCarrier,
