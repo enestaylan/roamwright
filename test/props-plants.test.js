@@ -100,6 +100,43 @@ test('every prop builds sound, finite parts, the same from the same seed', () =>
   }
 });
 
+// What the camp's canvas made before a pavilion could have other than four walls and a standard other than a flag; the defaults
+// keep these bytes.
+const CANVAS_BYTES = {
+  pavilion: [(P, B, R) => P.propPavilion(B, R), '210c7c0bb62a65a0e319397861c12449b133beeb3fa159603e38388a35fcb00c'],
+  'pavilion of a world': [
+    (P, B, R) => P.propPavilion(B, R, 9, 2.6, 5.4, { open: true, roof: 0xb0703f, wall: 0xbf8656 }),
+    '5c1ac19e568ef8cf301366e8d024357a4207d39619526edb727763933729519b',
+  ],
+  standard: [(P, B, R) => P.propStandard(B, R), 'c4b3e03874781204e4fced0fb7b36693ccb9df37448c17fa6f7ae9b44c286b86'],
+  'standard carried': [
+    (P, B, R) => P.propStandard(B, R, 2.48, 0.92, 0.72, C(0x5e1f2a), C(0x5f5d58), 0.038),
+    'bc18517e45f18b1c9e70eb64295fbb78eaab2be9e359c75004b293cb719e5626',
+  ],
+};
+
+test('a square pavilion and a flag keep the bytes they had before other shapes were added', () => {
+  const one = world(5);
+  for (const [name, [build, bytes]] of Object.entries(CANVAS_BYTES))
+    assert.equal(digest(placed(one, (B, R) => build(one.props, B, R))), bytes, name);
+});
+
+test('a pavilion of eight walls is built whole, and a standard can be a pennon or a bare pole', () => {
+  const one = world(5),
+    make = build => placed(one, (B, R) => build(one.props, B, R)),
+    square = make((P, B, R) => P.propPavilion(B, R, 9, 2.6, 5.4)),
+    eight = make((P, B, R) => P.propPavilion(B, R, 9, 2.6, 5.4, { sides: 8 }));
+  assertFinite(eight, 'eight walls');
+  assert.ok(floats(eight) > floats(square), 'more walls, more canvas and more posts');
+  const flag = make((P, B, R) => P.propStandard(B, R, 2.4, 1.2, 0.3, C(0x5e1f2a), C(0x5f5d58), 0.038)),
+    pennon = make((P, B, R) => P.propStandard(B, R, 2.4, 1.2, 0.3, C(0x5e1f2a), C(0x5f5d58), 0.038, 'pennon')),
+    bare = make((P, B, R) => P.propStandard(B, R, 2.4, 1.2, 0.3, C(0x5e1f2a), C(0x5f5d58), 0.038, 'bare'));
+  assertFinite(pennon, 'pennon');
+  assert.equal(floats(pennon), floats(flag), 'the same cloth, cut to a point');
+  assert.notEqual(digest(pennon), digest(flag));
+  assert.ok(floats(bare) > 0 && floats(bare) < floats(flag), 'a pole and its finial, no cloth');
+});
+
 test('a market stall reports itself to the caller, and other trade props do not', () => {
   let stalls = 0;
   const one = world(5, { onStall: () => stalls++ });

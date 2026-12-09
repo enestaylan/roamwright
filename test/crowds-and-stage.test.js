@@ -51,6 +51,47 @@ test('an alarm scatters a person round a wall and they walk back once it is quie
   assert.equal(idle.yaw, 1);
 });
 
+test('a surge presses onlookers in toward a ring, the front rank first and none past its edge, and they walk back after', () => {
+  const s = createSpaces({ id: 'world' });
+  const alarms = createCrowdAlarms({ steer: s.steer });
+  const front = { ph: 0, ft: -1 },
+    back = { ph: 0, ft: -1 },
+    near = { ph: 0, ft: -1 },
+    step = (g, x, z, t) => {
+      const at = { x, z, yaw: 0, speed: 0, travel: 0, focus: 'idle' };
+      return alarms.surging(g) && alarms.pressIn(g, at, t) ? at : null;
+    };
+  alarms.surge(0, 0, 0, { reach: 30, stop: 6, depth: 3, hold: 5 });
+  let t = 0,
+    frontAt = null,
+    backAt = null;
+  for (let i = 0; i < 30; i++) {
+    t += 1 / 30;
+    frontAt = step(front, 8, 0, t) ?? frontAt;
+    backAt = step(back, 20, 0, t);
+  }
+  assert.ok(Math.hypot(front.fx, front.fz) > 0.5, 'the front rank is moving in');
+  assert.equal(backAt, null, 'the press behind it has not started yet');
+  for (let i = 0; i < 120; i++) {
+    t += 1 / 30;
+    frontAt = step(front, 8, 0, t) ?? frontAt;
+    backAt = step(back, 20, 0, t) ?? backAt;
+    step(near, 6.5, 0, t);
+  }
+  assert.ok(Math.abs(frontAt.x - 6) < 0.05 && frontAt.speed === 0, 'stopped at the ring, not past it');
+  assert.ok(Math.abs(frontAt.yaw - -Math.PI / 2) < 1e-6, 'facing its middle');
+  assert.ok(Math.abs(backAt.x - 17) < 0.05, 'the rank behind pressed in its full depth');
+  assert.ok(Math.abs(near.fx + 0.5) < 0.05, 'one at the edge already moves only to it');
+  for (let i = 0; i < 600 && (front.fx || front.fz); i++) {
+    t += 1 / 30;
+    step(front, 8, 0, t);
+  }
+  assert.equal(front.fx, 0, 'walked back once it was over');
+  alarms.expire(t + 10);
+  assert.equal(alarms.surges.length, 0);
+  assert.equal(alarms.surging(front), false);
+});
+
 test('routines walk legs with eased starts, circles and ways to and fro', () => {
   const at = {};
   const g = {
@@ -326,6 +367,28 @@ test('stage lights cut at a jump and keep their strength on the subject; keys an
   const shot = { p: new THREE.Vector3(10, 0, 0), l: new THREE.Vector3(), drawn: -1 };
   const lens = frame(shot, 10, 1 / 60, 60, 60, 0.6);
   assert.ok(shot.p.x > 10 && lens >= 60 - 5.5);
+
+  // Fire bounce light stays clear of foreground actors standing between lens and look target and preserves irradiance across decay.
+  const fire = { position: new THREE.Vector3(-0.8, 2.8, -0.3), intensity: 10, on: true, flicker: 1 };
+  const b2 = new THREE.PointLight(0xffa654, 0, 8, 2);
+  const bSoft = new THREE.PointLight(0xffa654, 0, 8, 1.2);
+  const s2 = createStageLights({ fill: new THREE.SpotLight(), rim: new THREE.SpotLight(), bounce: b2, fire });
+  const sSoft = createStageLights({ fill: new THREE.SpotLight(), rim: new THREE.SpotLight(), bounce: bSoft, fire });
+  const camPos = new THREE.Vector3(-8.5, 2.4, 1.15);
+  const aimPos = new THREE.Vector3(0, 0.6, -0.2);
+  s2.update(camPos, aimPos, false, 1, 1);
+  sSoft.update(camPos, aimPos, false, 1, 1);
+  const d2 = b2.position.distanceTo(aimPos);
+  const dSoft = bSoft.position.distanceTo(aimPos);
+  assert.ok(Math.abs(b2.intensity / d2 ** 2 - bSoft.intensity / dSoft ** 1.2) < 1e-6, 'irradiance at aim matches across decay');
+
+  const foregroundActor = { active: true, pose: 'idle', x: -2.77, y: 0, z: 0.14, height: 2.12 };
+  sSoft.update(camPos, aimPos, false, 1, 1, [foregroundActor]);
+  const actorShoulder = new THREE.Vector3(foregroundActor.x, foregroundActor.y + foregroundActor.height * 0.85, foregroundActor.z);
+  assert.ok(
+    bSoft.position.distanceTo(actorShoulder) >= 1.8,
+    `bounce light stays clear of foreground actor (${bSoft.position.distanceTo(actorShoulder).toFixed(2)} m)`,
+  );
 });
 
 test('moving sources track their position without displacing a stationary cubemap', () => {

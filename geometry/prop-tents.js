@@ -19,8 +19,8 @@ import { sampleSurface as surf } from './sampled-surface.js';
  * @param {Function} o.propCrates - The trade props' crates (`createTradeProps`).
  * @param {Function} o.stavedBarrel - The trade props' barrel.
  * @returns {object} Builders, each (B, R, ...) into a kit's builders: `propTent(B, R, colour, w, len, h)` and `propTentS` (a ridge
- * tent), metres; `propStandard(B, R, h, flagLength, flagHeight, colour1, colour2, pole)`; `propPavilion(B, R, side, wallH, peak,
- * { roof, wall })`; `propStores`; `propLeanTo(B, R, colour, burnt)`.
+ * tent), metres; `propStandard(B, R, h, flagLength, flagHeight, colour1, colour2, pole, shape)`; `propPavilion(B, R, side, wallH,
+ * peak, { roof, wall, open, sides })`; `propStores`; `propLeanTo(B, R, colour, burnt)`.
  */
 export function createTentProps({ shapes: U, kitPush, kitPop, palette = HOUSE_PALETTE, propCrates, stavedBarrel }) {
   const { cloths: CLOTHS, hemp: HEMP } = palette;
@@ -175,20 +175,24 @@ export function createTentProps({ shapes: U, kitPush, kitPop, palette = HOUSE_PA
     });
     contactShadowPad(B.stain, { x: 0, y: 0.018, z: 0, width: w + 0.75, depth: len + 0.75, mode: 'uv', pattern: 1 });
   }
-  // pole: its thickness, metres; one thin enough for a hand to close round (a carried standard's) is rounder
-  function propStandard(B, R, h = 7, L = 2.3, hh = 1.3, c1 = C(0x5e1f2a), c2 = C(0x5f5d58), pole = 0.13) {
+  // pole: its thickness, metres; one thin enough for a hand to close round (a carried standard's) is rounder. shape: 'flag' (a
+  // square-ended banner), 'pennon' (a long cloth narrowing to a point, its upper edge along the top) or 'bare' (the pole and
+  // its finial alone: a standard whose cloth is gone)
+  function propStandard(B, R, h = 7, L = 2.3, hh = 1.3, c1 = C(0x5e1f2a), c2 = C(0x5f5d58), pole = 0.13, shape = 'flag') {
     // a standard on its pole, burgundy and grey unless given, stirring in the wind
     const ph = R() * 6,
-      droop = 0.25 + R() * 0.3;
+      droop = 0.25 + R() * 0.3,
+      pennon = shape === 'pennon';
     B.wood.add(pole < 0.1 ? U.cyl : U.cyl6, C(0x3a2f28), TRS(0, -0.3, 0, pole, h + 0.3, pole));
     B.cloth.add(U.sph, C(0x8a7a4a), TRS(0, h - 0.05, 0, 0.22, 0.3, 0.22));
+    if (shape === 'bare') return;
     surf(
       B.cloth,
       8,
       3,
       (u, v) => [
         0.07 + u * L * (1 - 0.06 * v),
-        h - 0.14 - v * hh - u * u * droop * (0.5 + v * 0.5) + Math.sin(u * 5 + ph) * 0.05,
+        h - 0.14 - v * hh * (pennon ? 1 - 0.94 * u : 1) - u * u * droop * (0.5 + v * 0.5) + Math.sin(u * 5 + ph) * 0.05,
         Math.sin(u * 6.4 + ph + v * 0.8) * 0.17 * u,
       ],
       (u, v) => (v < 0.17 || v > 0.83 ? c2 : c1),
@@ -196,15 +200,25 @@ export function createTentProps({ shapes: U, kitPush, kitPop, palette = HOUSE_PA
     );
   }
   function propPavilion(B, R, s = 10, wallH = 2.8, peak = 6.6, options = {}) {
-    // the command pavilion: a square marquee under a swept canvas roof, door and awning at +z
-    const hs = s / 2,
+    // the command pavilion: a marquee of `sides` walls (square unless given; s is the width across two opposite walls) under a
+    // swept canvas roof, a wooden pole at every corner, door and awning at +z
+    const sides = options.sides ?? 4,
+      square = sides === 4,
+      // half a wall's length over the distance to it, and the way out through a corner from a wall's middle (both exactly 1
+      // for a square, which keeps a square pavilion's numbers what they always were)
+      half = square ? 1 : Math.tan(Math.PI / sides),
+      cornerX = square ? 1 : Math.SQRT2 * Math.sin(Math.PI / sides),
+      cornerZ = square ? 1 : Math.SQRT2 * Math.cos(Math.PI / sides),
+      hs = s / 2,
+      hw = hs * half, // half a wall's length
       bur = C(options.roof ?? 0x5e1f2a),
       grey = C(options.wall ?? 0x8c897f),
       gd = dim(grey, 0.84),
       pole = C(0x3a2f28),
-      ev = hs + 0.36;
-    for (let f = 0; f < 4; f++) {
-      kitPush(0, 0, 0, (f * Math.PI) / 2); // this side's wall lies at +z
+      ev = hs + 0.36,
+      awning = square ? 2.7 : Math.min(2.7, hw + 0.35); // the awning's half-width: no wider than the door's wall
+    for (let f = 0; f < sides; f++) {
+      kitPush(0, 0, 0, (f * Math.PI * 2) / sides); // this side's wall lies at +z
       surf(
         B.cloth,
         6,
@@ -212,7 +226,7 @@ export function createTentProps({ shapes: U, kitPush, kitPop, palette = HOUSE_PA
         (u, v) => {
           const k = 1 - v * 0.985;
           return [
-            (u - 0.5) * 2 * ev * k,
+            (u - 0.5) * 2 * ev * half * k,
             wallH + (peak - wallH) * (v - 0.17 * Math.sin(v * Math.PI)) - Math.sin(u * Math.PI) * 0.12 * k,
             ev * k,
           ];
@@ -220,22 +234,26 @@ export function createTentProps({ shapes: U, kitPush, kitPop, palette = HOUSE_PA
         (u, v) => (v < 0.18 ? grey : bur),
         { flip: true, back: options.open && gd },
       );
-      if (f) B.cloth.box(0, -0.2, hs, s, wallH + 0.2, 0.05, grey);
+      if (f) B.cloth.box(0, -0.2, hs, 2 * hw, wallH + 0.2, 0.05, grey);
       else {
         for (const sg of [-1, 1]) {
-          B.cloth.box((sg * (hs + 1.3)) / 2, -0.2, hs, hs - 1.3, wallH + 0.2, 0.05, grey);
+          B.cloth.box((sg * (hw + 1.3)) / 2, -0.2, hs, hw - 1.3, wallH + 0.2, 0.05, grey);
           B.cloth.box(sg * 1.52, 0, hs + 0.2, 0.85, 2.35, 0.04, gd, sg * 0.5);
         }
         B.cloth.box(0, 2.35, hs, 2.6, wallH - 2.35, 0.05, grey);
         if (!options.open) B.cloth.box(0, 0, hs - 0.15, 2.6, 2.35, 0.03, [0.012, 0.011, 0.01]);
       }
-      for (let i = 0; i < 4; i++) B.cloth.box(((i - 1.5) * s) / 4, -0.2, hs + 0.03, 0.09, wallH + 0.2, 0.02, gd); // seams between the wall panels
+      for (let i = 0; i < 4; i++) B.cloth.box(((i - 1.5) * 2 * hw) / 4, -0.2, hs + 0.03, 0.09, wallH + 0.2, 0.02, gd); // seams between the wall panels
       for (let i = 0; i < 12; i++)
-        B.cloth.add(U.cone6, i % 2 ? bur : grey, TRS(((i + 0.5 - 6) * ev) / 6, wallH + 0.03, ev, ev / 6, 0.5, 0.07, 0, Math.PI)); // dagged valance
-      B.wood.add(U.cyl6, pole, TRS(hs, -0.2, hs, 0.14, wallH + 0.25, 0.14));
-      stick(B.trim, [hs + 0.2, wallH, hs + 0.2], [hs + 2.7, 0, hs + 2.7], 0.03, HEMP, U.box);
-      B.trim.box(hs + 2.7, -0.1, hs + 2.7, 0.07, 0.4, 0.07, pole, 0.78, 0.3);
-      for (const x of [-hs / 2.4, hs / 2.4])
+        B.cloth.add(
+          U.cone6,
+          i % 2 ? bur : grey,
+          TRS(((i + 0.5 - 6) * ev * half) / 6, wallH + 0.03, ev, (ev * half) / 6, 0.5, 0.07, 0, Math.PI),
+        ); // dagged valance
+      B.wood.add(U.cyl6, pole, TRS(hw, -0.2, hs, 0.14, wallH + 0.25, 0.14)); // the frame's post at this wall's corner
+      stick(B.trim, [hw + 0.2 * cornerX, wallH, hs + 0.2 * cornerZ], [hw + 2.7 * cornerX, 0, hs + 2.7 * cornerZ], 0.03, HEMP, U.box);
+      B.trim.box(hw + 2.7 * cornerX, -0.1, hs + 2.7 * cornerZ, 0.07, 0.4, 0.07, pole, 0.78, 0.3);
+      for (const x of [-hw / 2.4, hw / 2.4])
         if (f || Math.abs(x) > 1.6) {
           stick(B.trim, [x, wallH, hs + 0.3], [x, 0, hs + 2.8], 0.03, HEMP, U.box);
           B.trim.box(x, -0.1, hs + 2.8, 0.07, 0.4, 0.07, pole, 0, 0.3);
@@ -245,10 +263,10 @@ export function createTentProps({ shapes: U, kitPush, kitPop, palette = HOUSE_PA
     catenaryCanvas(
       B.cloth,
       [
-        [-2.7, wallH - 0.1, hs + 0.3],
-        [2.7, wallH - 0.1, hs + 0.3],
-        [2.7, wallH - 0.52, hs + 3.4],
-        [-2.7, wallH - 0.52, hs + 3.4],
+        [-awning, wallH - 0.1, hs + 0.3],
+        [awning, wallH - 0.1, hs + 0.3],
+        [awning, wallH - 0.52, hs + 3.4],
+        [-awning, wallH - 0.52, hs + 3.4],
       ],
       {
         columns: 8,
@@ -267,8 +285,9 @@ export function createTentProps({ shapes: U, kitPush, kitPop, palette = HOUSE_PA
       },
     );
     for (const sg of [-1, 1]) {
-      B.wood.add(U.cyl6, pole, TRS(sg * 2.6, -0.2, hs + 3.35, 0.1, wallH - 0.3, 0.1));
-      stick(B.trim, [sg * 2.6, wallH - 0.5, hs + 3.35], [sg * 3.7, 0, hs + 5.2], 0.03, HEMP, U.box);
+      const x = sg * (awning - 0.1);
+      B.wood.add(U.cyl6, pole, TRS(x, -0.2, hs + 3.35, 0.1, wallH - 0.3, 0.1));
+      stick(B.trim, [x, wallH - 0.5, hs + 3.35], [x + sg * 1.1, 0, hs + 5.2], 0.03, HEMP, U.box);
     }
     contactShadowPad(B.stain, { x: 0, y: 0.02, z: 0, width: s + 1.2, depth: s + 1.2, mode: 'uv', pattern: 1 });
     kitPush(0, peak - 0.5, 0);

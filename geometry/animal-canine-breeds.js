@@ -194,8 +194,8 @@ export const CANINE_BASE = {
   leer: 0, // a snarl it always wears,
   tilt: 0, // and a head carried askew
 };
-/** The breeds the kit knows, by name: `wolf`, `jackal`, `cattle` (a herding dog), `lapdog`, `cur`, `cat`, `ratter`, `rat` and
- * `bear`; a world passes breeds of its own in `canineBreeds` (geometry/animal-options.js), each a row of `CANINE_BASE`'s keys. */
+/** The breeds the kit knows, by name: `wolf`, `jackal`, `fox` (an arctic fox), `cattle` (a herding dog), `lapdog`, `cur`, `cat`,
+ * `ratter`, `rat` and `bear`; a world passes breeds of its own in `canineBreeds` (geometry/animal-options.js), each a row of `CANINE_BASE`'s keys. */
 export const CANINE_BREEDS = {
   // a desert wolf: long in the leg, narrow, deep in the chest, a brush of a tail
   wolf: { saddle: 0.85, pale: 0.8, mottle: 0.3, grizzle: 0.3 },
@@ -218,6 +218,30 @@ export const CANINE_BREEDS = {
     ruff: 0.5,
     saddle: 0.8,
     pale: 0.8,
+  },
+  // an arctic fox: low and long on short legs under a deep coat, a heavy brush carried low, small rounded ears and a short
+  // muzzle; its coat one colour (white in winter, grey-brown in summer) with little saddle or pale belly
+  fox: {
+    leg: 0.46,
+    depth: 0.92,
+    girth: 0.92,
+    tuck: 0.8,
+    bone: 0.72,
+    long: 1.1,
+    neck: [0.85, 1.1, 0.5],
+    head: 1.02,
+    muzzle: 0.82,
+    stop: 0.75,
+    skull: 0.95,
+    jowl: 0,
+    ear: { width: 0.1, height: 0.094, cup: 0.3, tip: 1, fur: 1 },
+    tail: [1.15, 0.12, 1.6],
+    fur: 1.35,
+    ruff: 1.3,
+    fang: 0.6,
+    paw: 0.95,
+    saddle: 0.15,
+    pale: 0.3,
   },
   // a herding dog of the cattle plains: huge and muscular, broad in the skull, mottled and tawny
   cattle: {

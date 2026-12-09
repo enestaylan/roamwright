@@ -62,4 +62,61 @@ function onCardOnly(texture) {
   return texture;
 }
 
-export { canvasTexture, falloffAt, onCardOnly, pixelCanvas, pixelTexture };
+/**
+ * Creates a banded RGBA float `DataTexture` uploader for `renderer`. Each band of contiguous texel rows
+ * `[y, y + bandRows)` goes up in a single `texSubImage2D` call through Three.js's cached `WebGLState`
+ * instead of one call per row, while allocating immutable GPU storage on the first upload via `initTexture`.
+ * Falls back to `renderer.initTexture(texture)` when called without row bounds.
+ *
+ * @param {THREE.WebGLRenderer} renderer
+ * @returns {((texture: THREE.DataTexture, y?: number, bandRows?: number) => void) & { bandUpload: true }}
+ */
+function createTextureBandUploader(renderer) {
+  const upload = (texture, y, bandRows) => {
+    if (y === undefined || bandRows === undefined) {
+      renderer.initTexture(texture);
+      return;
+    }
+    const props = renderer.properties.get(texture);
+    if (!props.__webglTexture) {
+      // Allocate the full immutable storage at `texture.image.height` while uploading only the first row synchronously.
+      const rowFloats = texture.image.width * 4;
+      texture.clearUpdateRanges();
+      texture.addUpdateRange(y * rowFloats, rowFloats);
+      texture.needsUpdate = true;
+      renderer.initTexture(texture);
+      if (bandRows <= 1) return;
+      y += 1;
+      bandRows -= 1;
+    }
+    const webglTexture = props.__webglTexture;
+    if (!webglTexture || bandRows <= 0) return;
+    const gl = renderer.getContext(),
+      state = renderer.state,
+      { width, data } = texture.image,
+      rowFloats = width * 4;
+    state.bindTexture(gl.TEXTURE_2D, webglTexture);
+    state.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+    state.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
+    state.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+    state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    state.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    state.texSubImage2D(
+      gl.TEXTURE_2D,
+      0,
+      0,
+      y,
+      width,
+      bandRows,
+      gl.RGBA,
+      gl.FLOAT,
+      data.subarray(y * rowFloats, (y + bandRows) * rowFloats),
+    );
+    texture.clearUpdateRanges();
+  };
+  upload.bandUpload = true;
+  return upload;
+}
+
+export { canvasTexture, createTextureBandUploader, falloffAt, onCardOnly, pixelCanvas, pixelTexture };

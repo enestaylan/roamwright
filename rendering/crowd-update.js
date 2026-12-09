@@ -407,7 +407,13 @@ export function createCrowdUpdater({
     const fold = image.width / CROWD_POSE_WIDTH; // members' rows to a row of texels (crowd-batches.js, foldOf)
     if (renderer?.properties?.get(texture).__webglTexture) {
       if (!posed) return; // on the card, and nothing to send
-      image.height = Math.ceil(posed / fold);
+      const posedRows = Math.ceil(posed / fold);
+      if (texture.updateRanges.length > 0) {
+        const rowFloats = POSE_ROW_COMPONENTS * fold;
+        for (let r = 0; r < posedRows; r++) texture.addUpdateRange(r * rowFloats, rowFloats);
+      } else {
+        image.height = posedRows;
+      }
     } else {
       const rows = image.data.length / (POSE_ROW_COMPONENTS * fold);
       if (!posed && image.height === rows) return; // nothing to send, and the image already says every row
@@ -469,9 +475,10 @@ export function createCrowdUpdater({
         }
         if (!followRoutine(g)) continue;
         if (g.lead >= 0) trekToWater(g, here, view.dt, snap, getWaterShare(g.lead, g.trips));
-        const fled = !g.steady && (g.ground === undefined || g.onGround) && alarms.alarmed(g) && alarms.flee(g, here, view.t);
+        const fled = !g.steady && (g.ground === undefined || g.onGround) && alarms.alarmed(g) && alarms.flee(g, here, view.t),
+          pressed = g.surge && (g.ground === undefined || g.onGround) && alarms.surging(g) && alarms.pressIn(g, here, view.t);
         if (!fled && !here.speed && !g.role && !g.steady && !c.beasts) alarms.watchStage(here);
-        if (fled || g.ground === undefined) standOnGround(g);
+        if (fled || pressed || g.ground === undefined) standOnGround(g);
         else here.y = g.ground;
         if (g.lift) here.y += g.lift;
         // an unsettled member (out -1: new, or a troop's show, hide or issue cue) settles now, wanted or not

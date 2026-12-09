@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { applyBurstWear, resolveScenePos, resolveSceneY, stepRidesProp, stepWalksOn } from '../runtime/scene-script.js';
-import { captionIndexAt, collectSceneZones, prepareSceneZones, resolveSceneAnchor } from '../runtime/scene-zones.js';
+import { captionIndexAt, captionWindows, collectSceneZones, prepareSceneZones, resolveSceneAnchor } from '../runtime/scene-zones.js';
 import { createSurfaceClassifier } from '../runtime/foley-surface.js';
 import { actorHeadTop, createSceneCoverage } from '../rendering/scene-coverage.js';
 import { createSceneShots, gallopTremorLevel, protectMasterHeadroom, trackOrigin } from '../rendering/scene-shots.js';
@@ -67,6 +67,27 @@ test('scene zones resolve anchors, collect distinct pre-stream zones and compute
   assert.equal(captionIndexAt(1.0, 20, 3), -1);
   assert.equal(captionIndexAt(2.0, 20, 3), 0);
   assert.equal(captionIndexAt(19.0, 20, 3), 2);
+  // Explicit beat timings (numbers and [start, end] windows) override equal-share slots.
+  const beats = [1.6, [13.0, 36.0], 40.0, 67.6];
+  assert.equal(captionIndexAt(1.0, 100, 4, 1.6, 2.4, beats), -1);
+  assert.equal(captionIndexAt(1.6, 100, 4, 1.6, 2.4, beats), 0);
+  assert.equal(captionIndexAt(12.9, 100, 4, 1.6, 2.4, beats), 0);
+  assert.equal(captionIndexAt(13.0, 100, 4, 1.6, 2.4, beats), 1);
+  assert.equal(captionIndexAt(35.9, 100, 4, 1.6, 2.4, beats), 1);
+  assert.equal(captionIndexAt(36.0, 100, 4, 1.6, 2.4, beats), -1);
+  assert.equal(captionIndexAt(40.0, 100, 4, 1.6, 2.4, beats), 2);
+  assert.equal(captionIndexAt(67.6, 100, 4, 1.6, 2.4, beats), 3);
+  assert.equal(captionIndexAt(99.5, 100, 4, 1.6, 2.4, beats), 3);
+  assert.deepEqual(captionWindows(100, 4, { times: beats }), [
+    [1.6, 13.0],
+    [13.0, 36.0],
+    [40.0, 67.6],
+    [67.6, 99.2],
+  ]);
+  const equal = captionWindows(20, 2);
+  assert.equal(equal.length, 2);
+  assert.ok(Math.abs(equal[0][0] - 1.6) < 1e-9 && Math.abs(equal[0][1] - 10.4) < 1e-9);
+  assert.ok(Math.abs(equal[1][0] - 10.4) < 1e-9 && Math.abs(equal[1][1] - 19.2) < 1e-9);
 });
 
 test('surface classifier distinguishes wood, water, stone, ash, mud, sand and earth without allocating', () => {

@@ -64,6 +64,7 @@ export function createStageLights({
     bounceAt: 0.45, // from this share of the way from them to the lens, at most bounceNearest metres off
     bounceNearest: 3,
     bounceUp: 0.6, // and this far above the aim
+    bounceClear: 1.8, // minimum distance in metres between the bounce fill and any active cast actor's head/shoulders
     bounceReach: 14, // a fire further than this from the players throws nothing back
     cutJump: 2.5, // metres the lens moves in one frame that make a cut
     ...tuning,
@@ -111,7 +112,7 @@ export function createStageLights({
     const rimDrive = Math.max(night, flameRim * 0.65);
     rim.intensity += ((T.rim * rimDrive * dist ** T.decay) / rimAtSubject - rim.intensity) * ease;
   }
-  function lightBounce(p, l, reach, ease) {
+  function lightBounce(p, l, reach, ease, actors) {
     toFire.subVectors(fire.position, l);
     const rawDist = toFire.length(),
       fireDist = Math.max(1.1, rawDist),
@@ -129,10 +130,39 @@ export function createStageLights({
       bounce.position.z += toFire.z * Math.min(1.1, rawDist * 0.28);
     }
     bounce.position.y += T.bounceUp;
+    // Never park the bounce point light centimetres from a foreground actor's head or shoulders: pull it back toward the
+    // lens when an active actor sits within bounceClear so inverse-distance falloff cannot blow out their skin or armour.
+    if (actors && actors.length && reach > 0.5) {
+      const clearSq = T.bounceClear * T.bounceClear,
+        invReach = 1 / reach,
+        toCamX = (p.x - l.x) * invReach,
+        toCamY = (p.y - l.y) * invReach,
+        toCamZ = (p.z - l.z) * invReach,
+        maxY = Math.max(bounce.position.y, p.y + 0.4);
+      for (let step = 0; step < 3; step++) {
+        let tooClose = false;
+        for (let i = 0; i < actors.length; i++) {
+          const a = actors[i];
+          if (!a || !a.active || a.pose === 'dead') continue;
+          const dx = bounce.position.x - a.x,
+            dy = bounce.position.y - (a.y + (a.height || 1.8) * 0.85),
+            dz = bounce.position.z - a.z;
+          if (dx * dx + dy * dy + dz * dz < clearSq) {
+            tooClose = true;
+            break;
+          }
+        }
+        if (!tooClose) break;
+        bounce.position.x += toCamX * T.bounceClear;
+        bounce.position.y = Math.min(maxY, bounce.position.y + Math.max(0.25, toCamY * T.bounceClear));
+        bounce.position.z += toCamZ * T.bounceClear;
+      }
+    }
     bounceTint.copy(fire.color || flameColor);
     bounce.color.copy(bounceTint);
     const near = Math.max(0.5, bounce.position.distanceTo(l)),
-      target = T.bounce * proximity * directionalShare * fire.intensity * flicker * (near / fireDist) ** 1.65;
+      decay = bounce.decay ?? 2,
+      target = (T.bounce * proximity * directionalShare * fire.intensity * flicker * near ** Math.max(0, decay - 0.35)) / fireDist ** 1.65;
     bounce.distance = near * 2.8;
     bounce.intensity += (target - bounce.intensity) * ease;
     return proximity * clamp(0.35 + 0.65 * Math.max(0, facingAlign), 0, 1) * clamp(fire.intensity / 6, 0, 1.2);
@@ -140,9 +170,10 @@ export function createStageLights({
 
   /**
    * Places and sets the lights for a lens at `p` looking at `l` this frame. `closer`: a closer shot (a key in full, and eased in
-   * faster); `day`: the share of daylight, 0 to 1; `dt`: seconds since the last frame. Returns whether the lens jumped (a cut).
+   * faster); `day`: the share of daylight, 0 to 1; `dt`: seconds since the last frame; `actors`: optional active cast list kept
+   * clear of the fire-bounce point light. Returns whether the lens jumped (a cut).
    */
-  function update(p, l, closer, day, dt) {
+  function update(p, l, closer, day, dt, actors = null) {
     const reach = p.distanceTo(l),
       room = 1 - clamp(reach / T.fillRoom, 0, 1) ** 2,
       held = Math.max(1, (T.keySide * reach) / T.keyReach), // how many times nearer the subject the key is held than its share
@@ -170,7 +201,7 @@ export function createStageLights({
     const ease = cut ? 1 : Math.min(1, dt * (closer ? 12 : 2.6));
     fill.intensity += (strength - fill.intensity) * ease;
     back.set(l.x - p.x, 0, l.z - p.z).normalize();
-    const flameRim = lightBounce(p, l, reach, cut ? 1 : Math.min(1, dt * 9));
+    const flameRim = lightBounce(p, l, reach, cut ? 1 : Math.min(1, dt * 9), actors);
     lightRim(p, l, reach, night, flameRim, ease);
     return cut;
   }

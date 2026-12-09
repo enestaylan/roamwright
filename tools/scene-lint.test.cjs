@@ -73,3 +73,84 @@ test('lintCatalog filters by errorsOnly and formats deterministic text and JSON 
   assert.equal(errs.report[0].found.length, 0);
   assert.equal(formatLintReport(errs.report), '1 scenes, 0 with findings: ');
 });
+
+test('lintScene checks beat-timed captionAt validity, beat ties, and hard scene-break crossings', () => {
+  const untimed = {
+    id: 'untimed_break',
+    dur: 60,
+    cast: { a: { p: [0, 0] } },
+    steps: [
+      [1, 'move', 'a', 2, 0, 2],
+      [20, 'fade', 1, 1, 1],
+      [22, 'place', 'a', 30, 0],
+    ],
+    cam: [
+      [0, 0, 1.6, 5, 0, 1, 0, 1],
+      [22, 30, 1.6, 5, 30, 1, 0, 1],
+      [60, 30, 1.6, 5, 30, 1, 0, 0],
+    ],
+    narration: ['Opening room.', 'Second room.'],
+  };
+  const untimedKinds = new Set(lintScene(untimed).map(f => f.kind));
+  assert.ok(untimedKinds.has('CAPBEAT'), 'untimed caption crossing a hard break should warn with CAPBEAT');
+  assert.equal(lintCatalog([untimed], { errorsOnly: true }).hasErrors, false);
+
+  const timedGood = { ...untimed, id: 'timed_good', captionAt: [1.6, 22] };
+  assert.deepEqual(
+    lintScene(timedGood).filter(f => f.kind === 'CAPTIME' || f.kind === 'CAPBEAT'),
+    [],
+  );
+
+  const timedUntied = { ...untimed, id: 'timed_untied', captionAt: [1.6, 40] };
+  const untiedFindings = lintScene(timedUntied).filter(f => f.kind === 'CAPTIME');
+  assert.ok(untiedFindings.length >= 2, 'untied caption start and crossed break should both raise CAPTIME');
+  assert.equal(lintCatalog([timedUntied], { errorsOnly: true }).hasErrors, true);
+
+  const closingFade = {
+    id: 'closing_fade',
+    dur: 30,
+    cast: { a: { p: [0, 0] }, b: { p: [0, 0], hide: true } },
+    steps: [
+      [10, 'show', 'b'],
+      [10, 'place', 'b', 20, 0],
+      [26, 'fade', 2],
+    ],
+    cam: [
+      [0, 0, 1.6, 5, 0, 1, 0, 1],
+      [10, 0, 1.6, 5, 0, 1, 0, 1],
+      [30, 0, 1.6, 5, 0, 1, 0, 0],
+    ],
+    narration: ['First beat.', 'Second beat.'],
+    captionAt: [1.6, 10],
+  };
+  assert.deepEqual(
+    lintScene(closingFade).filter(f => f.kind === 'CAPTIME' || f.kind === 'CAPBEAT'),
+    [],
+    'closing fade and placing a newly-shown actor should not trigger false breaks',
+  );
+
+  const walkMontage = {
+    id: 'walk_montage',
+    time: 0.74,
+    dur: 40,
+    cast: { a: { p: [0, 0] } },
+    steps: [
+      [1, 'move', 'a', 8, 0, 12],
+      [16, 'hour', 0.75, true],
+      [16, 'place', 'a', 35, 0],
+      [16.2, 'move', 'a', 45, 0, 10],
+    ],
+    cam: [
+      [0, 0, 1.6, 5, 0, 1, 0, 1],
+      [16, 35, 1.6, 5, 35, 1, 0, 1],
+      [40, 45, 1.6, 5, 45, 1, 0, 0],
+    ],
+    narration: ['Walks across the approach and up the ramp.'],
+    captionAt: [1.6],
+  };
+  assert.deepEqual(
+    lintScene(walkMontage).filter(f => f.kind === 'CAPTIME' || f.kind === 'CAPBEAT'),
+    [],
+    'a continuous walk cut-advance and slight sunset tick should not trigger a false break',
+  );
+});
