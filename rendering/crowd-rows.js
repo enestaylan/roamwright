@@ -46,11 +46,48 @@ export const foldOf = people => Math.max(1, Math.ceil(people / CROWD_POSE_ROWS))
  * @param {number} [slice=Infinity] - Members planned between yields.
  * @returns {Generator<number, CrowdRows, void>}
  */
+// Computes a single member's look, pace, stride and tint colours, writing the 3 RGBA tint texels
+// (`c1`, `skin`, `hair`) at `tintOffset` in `tintTarget`.
+function writeMemberPlan(c, g, i, options, pick, tintTarget, tintOffset) {
+  const { looks, resolveLook, palettesByKind, pickSkinHair, skins, hair } = options,
+    look = resolveLook(c, g, i, pick),
+    pace = g.walkSpeed || g.sp || (g.r ? Math.abs(g.w) * g.r : 1.25),
+    stride = clamp(0.66 + 0.34 * pace, 0.84, 1.37) * g.s * (looks[look][1].h || 1);
+  g.c1.toArray(tintTarget, tintOffset);
+  const kindPalette = palettesByKind?.[c.kind];
+  const [skinHex, hairHex] = pickSkinHair
+    ? pickSkinHair(c, g, i, pick)
+    : [pick(i, 39, kindPalette?.skins ?? skins), pick(i, 40, kindPalette?.hair ?? hair)];
+  _cc.setHex(skinHex).toArray(tintTarget, tintOffset + 4);
+  _cc.setHex(hairHex).toArray(tintTarget, tintOffset + 8);
+  return {
+    look,
+    pace,
+    stride: g.distance ? g.distance / Math.max(1, Math.round(g.distance / stride)) : stride,
+    press: g.press > 0 || c.press > 0 ? 1 : 0,
+  };
+}
+
+/**
+ * @typedef {object} CrowdRowsAppend
+ * @property {number} startRow - First row index assigned to the appended members.
+ * @property {number} addedPeople - Newly planned members (herds omitted).
+ * @property {number} totalPeople - `startRow + addedPeople`.
+ * @property {Uint16Array} addedSizes - Added members of each look.
+ * @property {object[]} members - Newly planned members, in row order.
+ * @property {Uint16Array} lookOf - Each added member's look index.
+ * @property {Float64Array} paces - Each added member's walking pace in m/s.
+ * @property {Float64Array} strides - Each added member's stride in metres.
+ * @property {Float32Array} tints - Packed 3-texel RGBA tints (`12` floats per added member: cloth, skin, hair).
+ * @property {number} addedPressCount - Added members using a packed press-depth tier.
+ */
+
 // The members' rows planned `slice` members at a time between yields: each one's look, pace and stride, and its tints written
 // into a new pose array; the members themselves are left as they are, drawn by the batches standing, until `buildCrowdBatches`
 // swaps the new in.
-export function* planCrowdRows(allGroups, { looks, resolveLook, hash, palettesByKind, pickSkinHair, skins, hair }, slice = Infinity) {
-  const groups = allGroups.filter(c => !c.beasts),
+export function* planCrowdRows(allGroups, options, slice = Infinity) {
+  const { looks, hash } = options,
+    groups = allGroups.filter(c => !c.beasts),
     people = groups.reduce((n, c) => n + c.list.length, 0),
     fold = foldOf(people),
     // member r's row is the same run of floats however the rows are folded (r * width), so writers index it unchanged
@@ -66,26 +103,67 @@ export function* planCrowdRows(allGroups, { looks, resolveLook, hash, palettesBy
   for (const c of groups)
     for (let i = 0; i < c.list.length; i++) {
       const g = c.list[i],
-        look = resolveLook(c, g, i, pick),
-        pace = g.walkSpeed || g.sp || (g.r ? Math.abs(g.w) * g.r : 1.25),
-        stride = clamp(0.66 + 0.34 * pace, 0.84, 1.37) * g.s * (looks[look][1].h || 1);
-      if (g.press > 0 || c.press > 0) pressCount++;
+        offset = (row * CROWD_POSE_WIDTH + CROWD_BONES * 3) * 4,
+        planned = writeMemberPlan(c, g, i, options, pick, data, offset);
+      pressCount += planned.press;
       members[row] = g;
-      lookOf[row] = look;
-      paces[row] = pace;
-      strides[row] = g.distance ? g.distance / Math.max(1, Math.round(g.distance / stride)) : stride;
-      sizes[look]++;
-      const offset = (row * CROWD_POSE_WIDTH + CROWD_BONES * 3) * 4;
-      g.c1.toArray(data, offset);
-      const kindPalette = palettesByKind?.[c.kind];
-      const [skinHex, hairHex] = pickSkinHair
-        ? pickSkinHair(c, g, i, pick)
-        : [pick(i, 39, kindPalette?.skins ?? skins), pick(i, 40, kindPalette?.hair ?? hair)];
-      _cc.setHex(skinHex).toArray(data, offset + 4);
-      _cc.setHex(hairHex).toArray(data, offset + 8);
+      lookOf[row] = planned.look;
+      paces[row] = planned.pace;
+      strides[row] = planned.stride;
+      sizes[planned.look]++;
       if (++row % slice === 0) yield row;
     }
   return { people, fold, data, sizes, members, lookOf, paces, strides, pressCount };
+}
+
+/**
+ * Plans only newly appended crowd groups starting at `startRow`, without touching existing rows or
+ * allocating a full pose-texture array. Tints are returned in a compact 12-float-per-member buffer so
+ * callers can write them straight into the tail of an existing or grown pose texture.
+ *
+ * @param {object[]} newGroups Newly registered crowd groups appended after the existing batches.
+ * @param {object} options Same look/palette options accepted by {@link planCrowdRows}.
+ * @param {number} startRow First row index for the newly appended members.
+ * @param {number} [slice=Infinity] Members planned between yields.
+ * @returns {Generator<number, CrowdRowsAppend, void>}
+ */
+export function* planCrowdRowsAppend(newGroups, options, startRow, slice = Infinity) {
+  const { looks, hash } = options,
+    groups = newGroups.filter(c => !c.beasts),
+    addedPeople = groups.reduce((n, c) => n + c.list.length, 0),
+    addedSizes = new Uint16Array(looks.length),
+    members = new Array(addedPeople),
+    lookOf = new Uint16Array(addedPeople),
+    paces = new Float64Array(addedPeople),
+    strides = new Float64Array(addedPeople),
+    tints = new Float32Array(addedPeople * 12),
+    pick = (i, salt, a) => a[(hash(i, salt, 79) * a.length) | 0];
+  let idx = 0,
+    addedPressCount = 0;
+  for (const c of groups)
+    for (let i = 0; i < c.list.length; i++) {
+      const g = c.list[i],
+        planned = writeMemberPlan(c, g, i, options, pick, tints, idx * 12);
+      addedPressCount += planned.press;
+      members[idx] = g;
+      lookOf[idx] = planned.look;
+      paces[idx] = planned.pace;
+      strides[idx] = planned.stride;
+      addedSizes[planned.look]++;
+      if (++idx % slice === 0) yield idx;
+    }
+  return {
+    startRow,
+    addedPeople,
+    totalPeople: startRow + addedPeople,
+    addedSizes,
+    members,
+    lookOf,
+    paces,
+    strides,
+    tints,
+    addedPressCount,
+  };
 }
 
 /**

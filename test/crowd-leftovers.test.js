@@ -205,3 +205,74 @@ test('createCrowdLifecycle batches crowds paced: planned over breaths, planned a
   await lifecycle.batchCrowdsPaced(async () => breaths++);
   assert.equal(events.length, 2, 'nothing to do when every crowd is batched');
 });
+
+test('createCrowdLifecycle appends incrementally in batchCrowds and batchCrowdsPaced, and falls back to full rebuild on releaseSpace', async () => {
+  const crowds = [],
+    events = [];
+  let active = null,
+    uploadYields = 0;
+  const batchManager = {
+    get batches() {
+      return active;
+    },
+    setBatches(b) {
+      active = b;
+      events.push(['set', b.groupCount]);
+    },
+    bakeWalksOnce() {},
+    canAppend(all) {
+      return !!active && all.length > active.groupCount && active.groups.every((c, i) => c === all[i]);
+    },
+    *crowdRows(groups) {
+      yield groups.length;
+      return { planned: groups.length };
+    },
+    *crowdRowsAppend(added) {
+      yield added.length;
+      return { added: added.length };
+    },
+    *sendPoseAppend(plan) {
+      yield plan.added;
+    },
+    buildCrowdBatches(_fars, all) {
+      events.push(['build', all.length]);
+      return { groupCount: all.length, groups: all.slice() };
+    },
+    appendCrowdBatches(_fars, all, plan) {
+      events.push(['append', all.length, plan?.added ?? all.length - active.groupCount]);
+      active.groupCount = all.length;
+      active.groups = all.slice();
+      return active;
+    },
+    dropCrowdBatches() {
+      active = null;
+      events.push(['drop']);
+    },
+  };
+  const lifecycle = createCrowdLifecycle({
+    batchManager,
+    crowds,
+    yieldUpload: async () => {
+      uploadYields++;
+    },
+  });
+  const walker = () => [{ ax: 0, az: 0, bx: 4, bz: 0, sp: 1, ph: 0, s: 1 }];
+  lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'a');
+  lifecycle.batchCrowds();
+  lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'b');
+  lifecycle.batchCrowds();
+  lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'b');
+  await lifecycle.batchCrowdsPaced(async () => {}, 2);
+  assert.equal(uploadYields, 1, 'yieldUpload used for pose append band');
+  assert.equal(lifecycle.releaseSpace('b'), 2);
+  assert.deepEqual(events, [
+    ['build', 1],
+    ['set', 1],
+    ['append', 2, 1],
+    ['set', 2],
+    ['append', 3, 1],
+    ['set', 3],
+    ['build', 1],
+    ['set', 1],
+  ]);
+});

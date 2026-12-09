@@ -31,7 +31,9 @@ export function createHandOver({ painted, frameShare }) {
     if (drawn === was) handed = 0;
   }
 
-  const heldBytes = geometry => Object.values(geometry.attributes).reduce((sum, attribute) => sum + (attribute.array?.byteLength ?? 0), 0);
+  const heldBytes = geometry =>
+    Object.values(geometry.attributes).reduce((sum, attribute) => sum + (attribute.array?.byteLength ?? 0), 0) +
+    (geometry.index?.array?.byteLength ?? 0);
   const letsGo = geometry => Object.values(geometry.attributes).some(attribute => Object.hasOwn(attribute, 'onUploadCallback'));
 
   function handToCard(roots, signal) {

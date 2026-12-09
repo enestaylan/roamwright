@@ -7,7 +7,6 @@
  */
 
 import * as THREE from 'three';
-import { geometryView } from '../geometry/builder.js';
 import { clamp, TAU } from '../math/scalar.js';
 import { createHash } from '../math/random.js';
 import { SHOULDERS } from '../motion/figure-bones.js';
@@ -28,16 +27,17 @@ import {
   crowdGeometry,
   crowdRig,
 } from './crowd-rig.js';
-import { CROWD_POSE_ROWS, foldOf, planCrowdRows, rowsAtOnce } from './crowd-rows.js';
-import { onCardOnly } from './textures.js';
+import { CROWD_POSE_ROWS, foldOf, planCrowdRows, planCrowdRowsAppend, rowsAtOnce } from './crowd-rows.js';
 import {
-  applyCrowdSkinning,
-  bakeCrowdFrame,
-  buildFarCrowdBatches,
-  castCrowdShadow,
-  createCrowdBatch,
-  flushCrowdBatch,
-} from './crowd-skinning.js';
+  applyAppendedBatches,
+  canAppendGroups,
+  createLookBatches,
+  makeCrowdVariant,
+  sendFullPoseRows,
+  sendPoseAppendPlan,
+} from './crowd-append.js';
+import { onCardOnly } from './textures.js';
+import { applyCrowdSkinning, bakeCrowdFrame, buildFarCrowdBatches, createCrowdBatch, flushCrowdBatch } from './crowd-skinning.js';
 
 const defaultHash = createHash(42);
 
@@ -86,8 +86,6 @@ export const DEFAULT_BY_ROLE = Object.freeze({
   wait: [0, 2, 5],
   carry: [4],
 });
-const LEVELS = [' near', ' medium', ' light'];
-
 const ONE_TRIANGLE = {
   position: new Float32Array(9),
   normal: new Int8Array(9),
@@ -222,9 +220,12 @@ export function createCrowdBatches({
   carryBendOf = kind => (kind === 'basket' ? -0.68 : kind === 'sack' ? -0.16 : 0),
   budget = null,
   uploadTexture = null,
+  bandBytes: defaultBandBytes = 4 << 20,
 }) {
   const resolveLook = pickLook ?? createLookPicker({ uniforms, bearers, soldierBearer, byRole }),
-    crowdRows = (groups, slice) => planCrowdRows(groups, { looks, resolveLook, hash, palettesByKind, pickSkinHair, skins, hair }, slice);
+    rowOptions = { looks, resolveLook, hash, palettesByKind, pickSkinHair, skins, hair },
+    resolveBandBytes = () => (typeof defaultBandBytes === 'function' ? defaultBandBytes() : defaultBandBytes),
+    crowdRows = (groups, slice) => planCrowdRows(groups, rowOptions, slice);
   let poseTexture = null,
     activeBatches = null,
     warmFigure = null,
@@ -310,9 +311,11 @@ export function createCrowdBatches({
     walkTextures.push(...baked);
   }
 
+  const makeLookBatches = (v, batches, capacity) => createLookBatches(scene, figures, v, batches, capacity);
+
   function raiseLook(v, batches) {
     if (v.lod) return;
-    const { head, lidA, cloak, rig, geos, grip, clear } = lookFigure(v.i, v.kind, v.look);
+    const { head, lidA, cloak, rig, grip, clear } = lookFigure(v.i, v.kind, v.look);
     Object.assign(v, {
       head,
       lidA,
@@ -323,23 +326,7 @@ export function createCrowdBatches({
       firewood: hasFirewood(v.kind),
       carryBend: carryBendOf(v.kind),
     });
-    v.lod = v.size
-      ? geos.map((geo, level) => {
-          const batch = createCrowdBatch(
-            scene,
-            geometryView(geo),
-            v.size,
-            v.mat,
-            v.casting,
-            'Crowd ' + v.kind + LEVELS[level],
-            false,
-            v.first,
-          );
-          castCrowdShadow(scene, batch, geometryView(geos[2]), v.casting, v.size);
-          batches.push(batch);
-          return batch;
-        })
-      : [];
+    v.lod = makeLookBatches(v, batches, v.size);
   }
 
   function dropCrowdBatches() {
@@ -397,23 +384,12 @@ export function createCrowdBatches({
     for (const v of due) if (wanted.has(v)) installLook(v);
   }
 
-  // A plan's pose texture, made and sent to the card `bandBytes` of rows at a time while the batches standing still draw (yields
-  // after each band): sent at once, by the frame that first drew it, a land's tens of thousands came to some 30 MB and held it
-  // 50-80 ms. Without `uploadTexture` it is only made, and goes up with the first frame that draws it.
-  function* sendPoses(rows, bandBytes = 4 << 20) {
-    const width = CROWD_POSE_WIDTH * rows.fold,
-      height = Math.ceil(rows.people / rows.fold),
-      rowFloats = width * 4,
-      band = Math.max(1, Math.floor(bandBytes / (rowFloats * 4)));
-    rows.texture = new THREE.DataTexture(rows.data, width, height, THREE.RGBAFormat, THREE.FloatType);
-    if (!uploadTexture) return;
-    for (let y = 0; y < height; y += band) {
-      for (let r = y; r < Math.min(height, y + band); r++) rows.texture.addUpdateRange(r * rowFloats, rowFloats);
-      rows.texture.needsUpdate = true;
-      uploadTexture(rows.texture);
-      yield y;
-    }
-  }
+  const sendPoses = (rows, bandBytes = resolveBandBytes()) => sendFullPoseRows(rows, uploadTexture, bandBytes);
+  const makeVariant = (i, size, mat, first, casting) => makeCrowdVariant(looks, i, size, mat, first, casting);
+  const canAppend = allGroups => canAppendGroups(activeBatches, poseTexture, allGroups);
+  const crowdRowsAppend = (newGroups, slice) => planCrowdRowsAppend(newGroups, rowOptions, activeBatches?.people ?? 0, slice);
+  const sendPoseAppend = (plan, bandBytes = resolveBandBytes()) =>
+    sendPoseAppendPlan(activeBatches, poseTexture, plan, uploadTexture, bandBytes);
 
   function buildCrowdBatches(fars, allGroups, rows = null) {
     rows ??= rowsAtOnce(crowdRows(allGroups));
@@ -428,42 +404,62 @@ export function createCrowdBatches({
       g.pace = paces[row];
       g.stride = strides[row];
     }
-    poseTexture =
-      rows.texture ?? new THREE.DataTexture(data, CROWD_POSE_WIDTH * fold, Math.ceil(people / fold), THREE.RGBAFormat, THREE.FloatType);
+    const height = Math.ceil(people / fold);
+    poseTexture = rows.texture ?? new THREE.DataTexture(data, CROWD_POSE_WIDTH * fold, height, THREE.RGBAFormat, THREE.FloatType);
     poseU.value = poseTexture;
     const mat = crowdMaterial(),
       first = crowdMaterial('colour', null, false),
       casting = [crowdMaterial('depth'), crowdMaterial('distance')];
     warmFigure ??= warmFor(mat, casting);
     const batches = [],
-      variants = looks.map(([kind, look], i) =>
-        sizes[i] || !i
-          ? {
-              i,
-              kind,
-              look,
-              tall: look.h || 1,
-              size: sizes[i],
-              mat,
-              first,
-              casting,
-              lod: null,
-              head: null,
-              lidA: 0,
-              cloak: null,
-              rig: null,
-              grip: null,
-              firewood: false,
-              carryBend: 0,
-            }
-          : null,
-      );
+      variants = looks.map((_entry, i) => (sizes[i] || !i ? makeVariant(i, sizes[i], mat, first, casting) : null));
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
     const hasPress = fars.length > 2 && pressCount > 0;
     bakeWalksOnce(hasPress ? fars : fars.slice(0, 2));
     const farBatches = buildFarCrowdBatches(scene, fars, walkTextures, people, pressCount, crowdMaterial, batches);
-    poseTexture.needsUpdate = true;
-    activeBatches = { groupCount: allGroups.length, variants, ...farBatches, batches };
+    if (!rows.sent) poseTexture.needsUpdate = true;
+    activeBatches = {
+      groupCount: allGroups.length,
+      groups: allGroups.slice(),
+      people,
+      pressCount,
+      sizes: Uint32Array.from(sizes),
+      poseCapacity: fold * height,
+      poseCapacityRows: height,
+      poseFold: fold,
+      hasPress,
+      mat,
+      first,
+      casting,
+      variants,
+      ...farBatches,
+      batches,
+    };
+    return activeBatches;
+  }
+
+  function appendCrowdBatches(fars, allGroups, plan = null) {
+    if (!canAppend(allGroups)) return buildCrowdBatches(fars, allGroups);
+    plan ??= rowsAtOnce(crowdRowsAppend(allGroups.slice(activeBatches.groupCount)));
+    poseTexture = applyAppendedBatches({
+      scene,
+      activeBatches,
+      poseTexture,
+      poseU,
+      fars,
+      allGroups,
+      plan,
+      looks,
+      figures,
+      walkTextures,
+      uploadTexture,
+      bandBytes: resolveBandBytes(),
+      bakeWalksOnce,
+      crowdMaterial,
+      makeVariant,
+      makeLookBatches,
+      raiseLook,
+    });
     return activeBatches;
   }
 
@@ -477,11 +473,15 @@ export function createCrowdBatches({
     get poseTexture() {
       return poseTexture;
     },
+    appendCrowdBatches,
     bakeWalksOnce,
     buildCrowdBatches,
+    canAppend,
     crowdMaterial,
     crowdRows,
+    crowdRowsAppend,
     rowsAtOnce,
+    sendPoseAppend,
     sendPoses,
     dropCrowdBatches,
     flushCrowdBatch,

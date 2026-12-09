@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { RENDER_LAYERS } from './context.js';
 import { createPixelDrawer, vertexLayoutKey } from './pixel-draw.js';
+import { createGpuFence, hasUploadRoom } from './gpu-fence.js';
 import { createShadowReveal } from './shadow-reveal.js';
 import { createMatchingRenderTarget, describeRenderTargetFormat } from './target-format.js';
 import { nextFrame } from '../runtime/frame-yield.js';
@@ -210,13 +211,8 @@ export function createPreShow({
   let scratchMesh = null;
 
   const shadows = createShadowReveal({ painted, batchSize: shadowBatchSize });
-
-  const hasRoomFor = (bytes, didWorkThisFrame, byteBudget, bytesThisFrame) => {
-    if (!didWorkThisFrame) return true;
-    if (handOver?.frameFull?.()) return false;
-    if (handOver?.shareLeft) return handOver.shareLeft() >= bytes;
-    return bytesThisFrame + bytes <= byteBudget;
-  };
+  const fence = createGpuFence(renderer);
+  const hasRoomFor = (bytes, didWork, byteBudget, bytesThisFrame) => hasUploadRoom(handOver, bytes, didWork, byteBudget, bytesThisFrame);
 
   function ensureScratchTarget() {
     const live = target?.() ?? null;
@@ -384,90 +380,86 @@ export function createPreShow({
     let meshesThisFrame = 0;
 
     const resetFrame = () => {
-      bytesThisFrame = 0;
-      texturesThisFrame = 0;
-      meshesThisFrame = 0;
+      bytesThisFrame = texturesThisFrame = meshesThisFrame = 0;
     };
-
-    const yieldFrame = async () => {
-      await painted();
-      signal?.throwIfAborted();
-      resetFrame();
-    };
-
+    const yieldFrame = () => fence.drain(painted, signal, resetFrame);
+    const waitForSharedRoom = () => fence.waitSharedRoom(handOver, yieldFrame);
     const frameAtLimit = () => (handOver?.frameFull ? handOver.frameFull() : bytesThisFrame >= byteBudget);
+    const fenceThreshold = Math.max(1, byteBudget * 0.25);
 
-    // Phase 1: initialize textures (including mipmaps) before meshes bind them.
-    const textures = collectSubtreeTextures(roots, extraTextures);
-    for (let i = 0; i < textures.length; i++) {
-      signal?.throwIfAborted();
-      const tex = textures[i];
-      if (uploadedTextures.has(tex) || !textureHasData(tex)) continue;
-      const bytes = textureByteSize(tex);
-      if (
-        texturesThisFrame >= texturesPerFrame ||
-        !hasRoomFor(bytes, texturesThisFrame > 0 || meshesThisFrame > 0, byteBudget, bytesThisFrame)
-      ) {
-        await yieldFrame();
+    try {
+      // Phase 1: initialize textures (including mipmaps) before meshes bind them.
+      const textures = collectSubtreeTextures(roots, extraTextures);
+      for (let i = 0; i < textures.length; i++) {
+        signal?.throwIfAborted();
+        const tex = textures[i];
+        if (uploadedTextures.has(tex) || !textureHasData(tex)) continue;
+        const bytes = textureByteSize(tex);
+        const didWork = texturesThisFrame > 0 || meshesThisFrame > 0;
+        if (!didWork) await waitForSharedRoom();
+        if (texturesThisFrame >= texturesPerFrame || !hasRoomFor(bytes, didWork, byteBudget, bytesThisFrame)) await yieldFrame();
+        renderer.initTexture(tex);
+        uploadedTextures.add(tex);
+        uploadedTexCount++;
+        uploadedBytes += bytes;
+        bytesThisFrame += bytes;
+        texturesThisFrame++;
+        handOver?.countHanded?.(bytes);
+        if (bytes >= fenceThreshold) fence.mark();
+        if (texturesThisFrame >= texturesPerFrame || frameAtLimit()) await yieldFrame();
       }
-      renderer.initTexture(tex);
-      uploadedTextures.add(tex);
-      uploadedTexCount++;
-      uploadedBytes += bytes;
-      bytesThisFrame += bytes;
-      texturesThisFrame++;
-      handOver?.countHanded?.(bytes);
-      if (texturesThisFrame >= texturesPerFrame || frameAtLimit()) {
-        await yieldFrame();
-      }
-    }
 
-    // Phase 2: upload each geometry's VBOs (and trigger any onUpload release callbacks) in paced frames.
-    const items = collectGeometryItems(roots, extraGeometries, fallbackMaterial);
-    for (let i = 0; i < items.length; i++) {
-      signal?.throwIfAborted();
-      const item = items[i];
-      if (uploadedGeometries.has(item.geometry)) continue;
-      const bytes = geometryByteSize(item.geometry);
-      const didWork = meshesThisFrame > 0 || texturesThisFrame > 0;
-      if ((didWork && meshesThisFrame >= meshesPerFrame) || !hasRoomFor(bytes, didWork, byteBudget, bytesThisFrame)) {
-        await yieldFrame();
-      }
-      // Compute the bounding sphere before VBO upload triggers any onUpload(releaseArray) callback,
-      // because Three.js may call computeBoundingSphere() after objects.update() frees position.array.
-      if (!item.geometry.boundingSphere && item.geometry.attributes.position?.array) {
-        item.geometry.computeBoundingSphere();
-      }
-      let drawCount = 0;
-      if (warmPipelines && item.attached && item.mesh) {
-        ensureScratchTarget();
-        const key = `${scratchFormatKey}|${materialKey(item.material)}|${vertexLayoutKey(item.geometry, item.mesh)}`;
-        if (!warmedPipelines.has(key)) {
-          warmedPipelines.add(key);
-          const vertexCount = item.geometry.index ? item.geometry.index.count : item.geometry.attributes.position.count;
-          drawCount = Math.min(3, vertexCount);
+      // Phase 2: upload each geometry's VBOs (and trigger any onUpload release callbacks) in paced frames.
+      const items = collectGeometryItems(roots, extraGeometries, fallbackMaterial);
+      for (let i = 0; i < items.length; i++) {
+        signal?.throwIfAborted();
+        const item = items[i];
+        if (uploadedGeometries.has(item.geometry)) continue;
+        const bytes = geometryByteSize(item.geometry);
+        const didWork = meshesThisFrame > 0 || texturesThisFrame > 0;
+        if (!didWork) await waitForSharedRoom();
+        if ((didWork && meshesThisFrame >= meshesPerFrame) || !hasRoomFor(bytes, didWork, byteBudget, bytesThisFrame)) {
+          await yieldFrame();
+        }
+        // Compute the bounding sphere before VBO upload triggers any onUpload(releaseArray) callback,
+        // because Three.js may call computeBoundingSphere() after objects.update() frees position.array.
+        if (!item.geometry.boundingSphere && item.geometry.attributes.position?.array) {
+          item.geometry.computeBoundingSphere();
+        }
+        let drawCount = 0;
+        if (warmPipelines && item.attached && item.mesh) {
+          ensureScratchTarget();
+          const key = `${scratchFormatKey}|${materialKey(item.material)}|${vertexLayoutKey(item.geometry, item.mesh)}`;
+          if (!warmedPipelines.has(key)) {
+            warmedPipelines.add(key);
+            const vertexCount = item.geometry.index ? item.geometry.index.count : item.geometry.attributes.position.count;
+            drawCount = Math.min(3, vertexCount);
+          }
+        }
+        if (drawCount > 0) {
+          uploadAttachedMesh(item.mesh, drawCount);
+        } else {
+          // Pure VBO uploads run in the single-object scratch scene to avoid traversing the live scene graph;
+          // Three's geometries.update still uploads every attribute on the geometry and runs onUpload callbacks.
+          uploadStandaloneGeometry(item.geometry, item.attached ? null : item.material);
+        }
+        uploadedGeometries.add(item.geometry);
+        uploadedGeoCount++;
+        uploadedBytes += bytes;
+        bytesThisFrame += bytes;
+        meshesThisFrame++;
+        handOver?.countHanded?.(bytes);
+        if (drawCount > 0 || bytes >= fenceThreshold) fence.mark();
+        const morePending = i + 1 < items.length;
+        if (morePending && (drawCount > 0 || meshesThisFrame >= meshesPerFrame || frameAtLimit())) {
+          await yieldFrame();
         }
       }
-      if (drawCount > 0) {
-        uploadAttachedMesh(item.mesh, drawCount);
-      } else {
-        // Pure VBO uploads run in the single-object scratch scene to avoid traversing the live scene graph;
-        // Three's geometries.update still uploads every attribute on the geometry and runs onUpload callbacks.
-        uploadStandaloneGeometry(item.geometry, item.attached ? null : item.material);
-      }
-      uploadedGeometries.add(item.geometry);
-      uploadedGeoCount++;
-      uploadedBytes += bytes;
-      bytesThisFrame += bytes;
-      meshesThisFrame++;
-      handOver?.countHanded?.(bytes);
-      const morePending = i + 1 < items.length;
-      if (morePending && (meshesThisFrame >= meshesPerFrame || frameAtLimit())) {
-        await yieldFrame();
-      }
-    }
 
-    return { textures: uploadedTexCount, geometries: uploadedGeoCount, bytes: uploadedBytes };
+      return { textures: uploadedTexCount, geometries: uploadedGeoCount, bytes: uploadedBytes };
+    } finally {
+      fence.drop();
+    }
   }
 
   const reveal = shadows.reveal;
@@ -486,6 +478,7 @@ export function createPreShow({
   }
 
   function dispose() {
+    fence.drop();
     shadows.finishAll();
     scratchTarget?.dispose();
     scratchTarget = null;

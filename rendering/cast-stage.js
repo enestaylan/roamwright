@@ -118,13 +118,19 @@ export async function uploadCastMeshes(fresh, handOver, { painted = () => Promis
     for (const m of meshes) {
       if (seenGeo.has(m.geometry)) continue;
       seenGeo.add(m.geometry);
+      const bytes = handOver.heldBytes(m.geometry);
+      // Avoid packing a large skinned mesh onto a frame that already holds pending cast uploads.
+      if (batch.length && handOver.shareLeft && handOver.shareLeft() < bytes) {
+        await painted();
+        restoreBatch();
+      }
       const range = { ...m.geometry.drawRange };
       batch.push([m, range, m.frustumCulled, m.castShadow]);
       m.geometry.setDrawRange(0, 0);
       m.visible = true;
       m.frustumCulled = false;
       m.castShadow = false;
-      handOver.countHanded(handOver.heldBytes(m.geometry));
+      handOver.countHanded(bytes);
       if (handOver.frameFull()) {
         await painted();
         restoreBatch();

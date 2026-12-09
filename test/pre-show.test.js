@@ -299,3 +299,97 @@ test('reveal staggers castShadow across frames and restores on cancel or overlap
   );
   preShow.dispose();
 });
+
+test('prepare waits for GPU upload fences, yields when shared upload budget is full, and frees sync on abort', async () => {
+  const SYNC_GPU_COMMANDS_COMPLETE = 0x9117;
+  const SYNC_STATUS = 0x9114;
+  const SIGNALED = 0x9119;
+  const UNSIGNALED = 0x911a;
+
+  let syncCounter = 0;
+  let pollsRemaining = 0;
+  const createdSyncs = [];
+  const deletedSyncs = [];
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE,
+    SYNC_STATUS,
+    SIGNALED,
+    UNSIGNALED,
+    fenceSync() {
+      const token = ++syncCounter;
+      createdSyncs.push(token);
+      pollsRemaining = 2; // stays busy for 2 frames after each fenced upload
+      return token;
+    },
+    getSyncParameter(_sync, param) {
+      assert.equal(param, SYNC_STATUS);
+      if (pollsRemaining > 0) {
+        pollsRemaining--;
+        return UNSIGNALED;
+      }
+      return SIGNALED;
+    },
+    deleteSync(token) {
+      deletedSyncs.push(token);
+    },
+    flush() {},
+  };
+
+  const renderer = { ...mockRenderer(), getContext: () => gl };
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  let frames = 0;
+  let handOver;
+  const painted = async () => {
+    frames++;
+    handOver.frameDrawn();
+  };
+  handOver = createHandOver({ painted, frameShare: () => 1000 });
+  // Simulate another uploader already filling the current frame's budget before prepare() starts.
+  handOver.countHanded(1000);
+
+  const preShow = createPreShow({
+    renderer,
+    scene,
+    camera,
+    handOver,
+    painted,
+    maxBytesPerFrame: 1000,
+    maxMeshesPerFrame: 1,
+  });
+
+  const group = new THREE.Group();
+  group.visible = false;
+  const mat = new THREE.MeshStandardMaterial();
+  group.add(new THREE.Mesh(makeBoxGeometry(72), mat), new THREE.Mesh(makeBoxGeometry(72), mat));
+  scene.add(group);
+
+  await preShow.prepare(group);
+  // 1 yield for pre-filled handOver budget + 1 yield + 2 fence waits between the two meshes.
+  assert.ok(frames >= 4, `expected shared-budget and fence yields, got ${frames}`);
+  assert.equal(createdSyncs.length, 2, 'each heavy/warmed mesh fenced');
+  assert.deepEqual(deletedSyncs, createdSyncs, 'every WebGLSync deleted cleanly');
+
+  // Verify AbortSignal deletes any in-flight sync object without leaking.
+  const controller = new AbortController();
+  const group2 = new THREE.Group();
+  group2.visible = false;
+  group2.add(new THREE.Mesh(makeBoxGeometry(72), mat), new THREE.Mesh(makeBoxGeometry(72), mat));
+  scene.add(group2);
+  let abortFrames = 0;
+  const abortingPreShow = createPreShow({
+    renderer,
+    scene,
+    camera,
+    painted: async () => {
+      abortFrames++;
+      if (abortFrames === 2) controller.abort(new Error('cancelled-on-fence'));
+    },
+    maxBytesPerFrame: 1000,
+    maxMeshesPerFrame: 1,
+  });
+  await assert.rejects(() => abortingPreShow.prepare(group2, { signal: controller.signal }), /cancelled-on-fence/);
+  assert.equal(deletedSyncs.length, createdSyncs.length, 'sync freed on abort');
+  abortingPreShow.dispose();
+  preShow.dispose();
+});

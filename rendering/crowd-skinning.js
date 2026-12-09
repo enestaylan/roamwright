@@ -72,6 +72,31 @@ export function applyCrowdSkinning(shader, { poseUniform, walk = null, depth = f
 export const CROWD_DEPTH_FIRST_ORDER = -1;
 
 /**
+ * Computes a grown crowd buffer capacity with bounded geometric headroom so sequential appends
+ * fit in place without repeated reallocations or unbounded GPU memory waste.
+ *
+ * @param {number} current Existing capacity.
+ * @param {number} needed Required capacity.
+ * @param {{ minHeadroom?: number, maxHeadroom?: number, ratio?: number }} [options]
+ * @returns {number} New capacity (unchanged when `current >= needed`).
+ */
+export function growCrowdCapacity(current, needed, { minHeadroom = 256, maxHeadroom = 4096, ratio = 0.25 } = {}) {
+  if (current >= needed) return current;
+  const headroom = Math.min(maxHeadroom, Math.max(minHeadroom, Math.ceil(needed * ratio)));
+  return needed + headroom;
+}
+
+// Disposes only the batch-owned `aCrowdRows` GPU attribute on `geometry`, leaving shared static vertex
+// and index buffers intact for sibling views and replacement batches.
+function disposeBatchDynamicGeometry(geometry) {
+  for (const name of Object.keys(geometry.attributes)) {
+    if (name !== 'aCrowdRows') geometry.deleteAttribute(name);
+  }
+  geometry.setIndex(null);
+  geometry.dispose();
+}
+
+/**
  * Makes an instanced crowd batch: a mesh of at most `max` instances, posed by rows of the pose texture (`aCrowdRows`: the
  * frame of the walk, and the member's own row), drawn with `material` and casting shadows through `depth` and `distance`.
  *
@@ -88,13 +113,26 @@ export const CROWD_DEPTH_FIRST_ORDER = -1;
  * @param {string} name Name of the colour mesh.
  * @param {boolean} [casts=true] Whether the batch casts shadows.
  * @param {THREE.Material|null} [depthFirst=null] The colour material with `colorWrite` off, for the depth drawn first.
- * @returns {{ mesh: THREE.InstancedMesh, first: THREE.InstancedMesh|null, rows: THREE.InstancedBufferAttribute, count: number, shadow: THREE.InstancedMesh|null, shadowRows: THREE.InstancedBufferAttribute|null, shadowCount: number }}
+ * @returns {{ mesh: THREE.InstancedMesh, first: THREE.InstancedMesh|null, rows: THREE.InstancedBufferAttribute, count: number, capacity: number, casts: boolean, casting: [THREE.Material, THREE.Material], depthFirst: THREE.Material|null, shadow: THREE.InstancedMesh|null, shadowRows: THREE.InstancedBufferAttribute|null, shadowCount: number, shadowCapacity: number, shadowIndependent: boolean }}
  */
+// Creates a DynamicDrawUsage InstancedMesh without Three.js's O(max) setMatrixAt identity loop:
+// crowd updaters overwrite every drawn instance via placeAt() each frame, so filling tens of thousands
+// of unused tail matrices triggers a synchronous page-fault storm. Slot 0 gets identity for single-instance
+// warmup and tests that draw instance 0 directly.
+function makeCrowdInstancedMesh(geometry, material, max) {
+  const mesh = new THREE.InstancedMesh(geometry, material, 0);
+  if (max > 0) {
+    const matrices = new Float32Array(max * 16);
+    matrices[0] = matrices[5] = matrices[10] = matrices[15] = 1;
+    mesh.instanceMatrix = new THREE.InstancedBufferAttribute(matrices, 16).setUsage(THREE.DynamicDrawUsage);
+  }
+  return mesh;
+}
+
 export function createCrowdBatch(scene, geometry, max, material, [depth, distance], name, casts = true, depthFirst = null) {
-  const mesh = new THREE.InstancedMesh(geometry, material, max);
+  const mesh = makeCrowdInstancedMesh(geometry, material, max);
   const rows = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('aCrowdRows', rows);
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.name = name;
   mesh.frustumCulled = false;
   mesh.castShadow = casts;
@@ -114,7 +152,21 @@ export function createCrowdBatch(scene, geometry, max, material, [depth, distanc
     first.renderOrder = CROWD_DEPTH_FIRST_ORDER;
     scene.add(first);
   }
-  return { mesh, first, rows, count: 0, shadow: null, shadowRows: null, shadowCount: 0 };
+  return {
+    mesh,
+    first,
+    rows,
+    count: 0,
+    capacity: max,
+    casts,
+    casting: [depth, distance],
+    depthFirst,
+    shadow: null,
+    shadowRows: null,
+    shadowCount: 0,
+    shadowCapacity: 0,
+    shadowIndependent: false,
+  };
 }
 
 /**
@@ -124,18 +176,20 @@ export function createCrowdBatch(scene, geometry, max, material, [depth, distanc
  */
 export function castCrowdShadow(scene, batch, geometry, [depth, distance], max = 0) {
   const independent = max > 0;
-  const mesh = new THREE.InstancedMesh(geometry, batch.mesh.material, independent ? max : 0);
+  const mesh = makeCrowdInstancedMesh(geometry, batch.mesh.material, independent ? max : 0);
   let held = 0;
   if (independent) {
     const shadowRows = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(THREE.DynamicDrawUsage);
     geometry.setAttribute('aCrowdRows', shadowRows);
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     batch.shadowRows = shadowRows;
     batch.shadowCount = 0;
+    batch.shadowCapacity = max;
   } else {
     geometry.setAttribute('aCrowdRows', batch.rows);
     mesh.instanceMatrix = batch.mesh.instanceMatrix;
+    batch.shadowCapacity = batch.capacity;
   }
+  batch.shadowIndependent = independent;
   mesh.name = batch.mesh.name + ' shadow';
   mesh.frustumCulled = false;
   mesh.castShadow = true;
@@ -150,6 +204,116 @@ export function castCrowdShadow(scene, batch, geometry, [depth, distance], max =
   batch.mesh.castShadow = false;
   batch.shadow = mesh;
   scene.add(mesh);
+}
+
+/**
+ * Grows an existing crowd batch's dynamic instance buffers in place to hold at least `newMax` instances,
+ * preserving active instances, shared static geometry buffers, depth-first prepass, and shadow proxy wiring.
+ * Returns `false` without allocating when `batch.capacity >= newMax`.
+ *
+ * @param {THREE.Scene} scene Scene holding the batch meshes.
+ * @param {ReturnType<typeof createCrowdBatch>} batch Crowd batch to grow in place.
+ * @param {number} newMax Target instance capacity.
+ * @returns {boolean} `true` when the batch was grown, `false` when existing capacity already sufficed.
+ */
+export function growCrowdBatch(scene, batch, newMax) {
+  if (batch.capacity >= newMax) return false;
+  const oldMesh = batch.mesh,
+    oldGeo = oldMesh.geometry,
+    oldRows = batch.rows,
+    oldFirst = batch.first,
+    oldShadow = batch.shadow,
+    oldShadowRows = batch.shadowRows,
+    activeCount = batch.count,
+    activeShadowCount = batch.shadowCount,
+    newGeo = geometryView(oldGeo),
+    newRows = new THREE.InstancedBufferAttribute(new Float32Array(newMax * 2), 2).setUsage(THREE.DynamicDrawUsage);
+  newGeo.setAttribute('aCrowdRows', newRows);
+  const newMesh = makeCrowdInstancedMesh(newGeo, oldMesh.material, newMax);
+  newMesh.name = oldMesh.name;
+  newMesh.frustumCulled = oldMesh.frustumCulled;
+  newMesh.castShadow = oldMesh.castShadow;
+  newMesh.receiveShadow = oldMesh.receiveShadow;
+  newMesh.customDepthMaterial = oldMesh.customDepthMaterial;
+  newMesh.customDistanceMaterial = oldMesh.customDistanceMaterial;
+  if (activeCount > 0) {
+    newMesh.instanceMatrix.array.set(oldMesh.instanceMatrix.array.subarray(0, activeCount * 16));
+    newRows.array.set(oldRows.array.subarray(0, activeCount * 2));
+    newMesh.instanceMatrix.needsUpdate = true;
+    newRows.needsUpdate = true;
+  }
+  newMesh.count = activeCount;
+  newMesh.visible = oldMesh.visible;
+  scene.add(newMesh);
+
+  let newFirst = null;
+  if (oldFirst) {
+    newFirst = new THREE.InstancedMesh(newGeo, oldFirst.material, 0);
+    newFirst.instanceMatrix = newMesh.instanceMatrix;
+    newFirst.name = oldFirst.name;
+    newFirst.frustumCulled = oldFirst.frustumCulled;
+    newFirst.castShadow = false;
+    newFirst.receiveShadow = oldFirst.receiveShadow;
+    newFirst.renderOrder = oldFirst.renderOrder;
+    newFirst.count = oldFirst.count;
+    newFirst.visible = oldFirst.visible;
+    scene.add(newFirst);
+  }
+
+  let newShadow = oldShadow,
+    newShadowRows = oldShadowRows;
+  if (oldShadow) {
+    if (batch.shadowIndependent) {
+      const oldShadowGeo = oldShadow.geometry,
+        nextShadowGeo = geometryView(oldShadowGeo);
+      newShadowRows = new THREE.InstancedBufferAttribute(new Float32Array(newMax * 2), 2).setUsage(THREE.DynamicDrawUsage);
+      nextShadowGeo.setAttribute('aCrowdRows', newShadowRows);
+      newShadow = makeCrowdInstancedMesh(nextShadowGeo, oldShadow.material, newMax);
+      if (activeShadowCount > 0) {
+        newShadow.instanceMatrix.array.set(oldShadow.instanceMatrix.array.subarray(0, activeShadowCount * 16));
+        newShadowRows.array.set(oldShadowRows.array.subarray(0, activeShadowCount * 2));
+        newShadow.instanceMatrix.needsUpdate = true;
+        newShadowRows.needsUpdate = true;
+      }
+      newShadow.name = oldShadow.name;
+      newShadow.frustumCulled = oldShadow.frustumCulled;
+      newShadow.castShadow = true;
+      newShadow.count = activeShadowCount;
+      newShadow.visible = oldShadow.visible;
+      newShadow.customDepthMaterial = oldShadow.customDepthMaterial;
+      newShadow.customDistanceMaterial = oldShadow.customDistanceMaterial;
+      let held = 0;
+      newShadow.onBeforeRender = () => {
+        held = newShadow.count;
+        newShadow.count = 0;
+      };
+      newShadow.onAfterRender = () => (newShadow.count = held);
+      scene.add(newShadow);
+      oldShadow.removeFromParent();
+      disposeBatchDynamicGeometry(oldShadowGeo);
+      oldShadow.dispose();
+    } else {
+      oldShadow.geometry.setAttribute('aCrowdRows', newRows);
+      oldShadow.instanceMatrix = newMesh.instanceMatrix;
+    }
+    batch.shadowCapacity = newMax;
+  }
+
+  if (oldFirst) {
+    oldFirst.removeFromParent();
+    oldFirst.dispose();
+  }
+  oldMesh.removeFromParent();
+  disposeBatchDynamicGeometry(oldGeo);
+  oldMesh.dispose();
+
+  batch.mesh = newMesh;
+  batch.first = newFirst;
+  batch.rows = newRows;
+  batch.capacity = newMax;
+  batch.shadow = newShadow;
+  batch.shadowRows = newShadowRows;
+  return true;
 }
 
 /**
