@@ -311,6 +311,12 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     claim(vertexCount, count) {
       return buffers.claim(this, vertexCount, count);
     }
+    canFit(vertexCount, count) {
+      return buffers.canFit(this, vertexCount, count);
+    }
+    prepareRoom(vertexCount, count) {
+      return buffers.prepareRoom(this, vertexCount, count);
+    }
     short() {
       return buffers.short(this);
     }

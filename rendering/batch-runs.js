@@ -4,6 +4,10 @@ export class BatchRuns {
     this.end = end; // the first item after the last run
     this.gaps = []; // [start, count] of let-go runs before `end`, in order
   }
+  canFit(count, capacity) {
+    for (let i = 0; i < this.gaps.length; i++) if (this.gaps[i][1] >= count) return true;
+    return this.end + count <= capacity;
+  }
   claim(count) {
     for (let i = 0; i < this.gaps.length; i++) {
       const gap = this.gaps[i];

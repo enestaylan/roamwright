@@ -127,7 +127,8 @@ export function createQuarterStream({
     DEFAULT_FULL_BYTES = 2.4e6, // fallback residency estimate while a full block job is in flight
     BUDGET_HYSTERESIS_MIN = 8e6, // bytes below budgetBytes before resuming shell starts after hitting the cap, preventing evict-rebuild oscillation
     BUDGET_HYSTERESIS_SHARE = 0.06,
-    MOVING_PACK_USE = 0.35; // only start paced compaction while moving if buffers are heavily fragmented
+    MOVING_PACK_USE = 0.35, // only start paced compaction while moving if buffers are heavily fragmented
+    TEND_BYTES = 2e6; // cap per-frame background growth/compaction copy bytes so 4K frames never stall on buffer copies
   let shellJobs = 0, // such blocks being built
     blockBytes = 0, // their residency charge in triangle-list bytes, independent of the upload layout
     pendingBytes = 0, // estimated residency charge of jobs currently in flight, preventing overshoot bursts
@@ -237,7 +238,9 @@ export function createQuarterStream({
         if (effectiveBytes >= budgetBytes) overBudget = true;
         else if (effectiveBytes < lowWater) overBudget = false;
       } else overBudget = false;
-      const full = Boolean(budgetBytes && (overBudget || effectiveBytes >= budgetBytes));
+      const full = Boolean(budgetBytes && (overBudget || effectiveBytes >= budgetBytes)),
+        vx = lx - cx,
+        vz = lz - cz;
       let best = null,
         bd = Infinity,
         waiting = Infinity, // metres from (lx, lz) to the nearest block the budget keeps waiting
@@ -258,9 +261,12 @@ export function createQuarterStream({
         if (rank >= bd) continue;
         const want = this.wanted(c);
         if (!want) continue;
-        // While moving, avoid tearing down and re-uploading an already-resident full shell into a lean shell:
-        // its small parts are already dropped and the shell itself is moving out of range.
-        if (moving && !(want & SMALL) && c.held & SHELL && !c.lean) continue;
+        // While moving, avoid tearing down and re-uploading an already-resident full shell into a lean shell,
+        // and do not start brand-new far-shell builds strictly behind the camera while flying away from them.
+        if (moving && !(want & SMALL)) {
+          if (c.held & SHELL && !c.lean) continue;
+          if (c.d > this.nearD && (c.x - cx) * vx + (c.z - cz) * vz < 0) continue;
+        }
         if (want & SMALL && c.d >= this.smallD && full) continue; // small parts for a block a flyer is coming to wait for the budget, as a shell does
         if (!(want & SMALL) && full && !(c.held & SHELL)) waiting = Math.min(waiting, rank);
         if (!(want & SMALL) && (busy || (full && !(c.held & SHELL)))) continue;
@@ -328,14 +334,14 @@ export function createQuarterStream({
           const batch = this.batches[KIT_KEYS[i]];
           if (!batch.ahead) continue;
           tended++;
-          countHanded(batch.tend(shareLeft()) || 0);
+          countHanded(batch.tend(Math.min(shareLeft(), TEND_BYTES)) || 0);
         }
         for (let i = 0; i < KIT_KEYS.length && tended < maxTendsPerFrame && !frameFull(); i++) {
           const batch = this.batches[KIT_KEYS[this.tendCursor]];
           this.tendCursor = (this.tendCursor + 1) % KIT_KEYS.length;
           if (batch.ahead || !batch.nearlyFull?.()) continue;
           tended++;
-          countHanded(batch.tend(shareLeft()) || 0);
+          countHanded(batch.tend(Math.min(shareLeft(), TEND_BYTES)) || 0);
         }
       }
       this.outright = atOnce;
@@ -350,7 +356,23 @@ export function createQuarterStream({
         if ((waiting ||= b.waiting)) continue;
         if (!atOnce && (frameFull() || (landingBudget && landingBudget.left <= 0))) break;
         const startingSend = !b.sending;
-        if (startingSend && !sendBlock.call(this, b)) break;
+        if (startingSend) {
+          // On live frames, never let batch.upload() trigger a synchronous multi-10MB grow() or finishAhead(true):
+          // if any target batch lacks room, start paced ahead-of-need growth and defer sending until it finishes.
+          if (!atOnce) {
+            const { entries } = this.prepare(b);
+            let blocked = false;
+            for (const entry of entries) {
+              const batch = this.batches[entry.k];
+              if (batch.canFit && !batch.canFit(entry.vCount, entry.iCount)) {
+                batch.prepareRoom?.(entry.vCount, entry.iCount);
+                blocked = true;
+              }
+            }
+            if (blocked) break;
+          }
+          if (!sendBlock.call(this, b)) break;
+        }
         // Upload within the frame's byte share; swap far -> near only once all pieces are resident.
         countHanded(this.sendMore(b, atOnce ? Infinity : shareLeft()));
         if (b.sending.pieces.some(piece => piece.ticket.id < 0) || !installBlock.call(this, b)) {
@@ -388,28 +410,41 @@ export function createQuarterStream({
       }
       return { parts: insertPartGroups(parts, built.kits, insertAt, built.ends), windows, spheres: null };
     }
-    // Starts the block's pieces of the kinds asked of it on their way to the quarter's batches (PieceBatch.upload): a large block
-    // written whole held a frame 14 to 29 ms.
-    send(b) {
-      const { parts, windows, spheres } = this.kitParts(b);
-      b.sending = { windows, pieces: [] };
+    // Prepares a block's per-kind geometry arrays once so live frames can verify batch room before claiming GPU slots.
+    prepare(b) {
+      if (b.prepared) return b.prepared;
+      const { parts, windows, spheres } = this.kitParts(b),
+        fromWorker = this.quadFaces && b.pool && !b.mine.length,
+        entries = [];
       KIT_KEYS.forEach((k, kit) => {
         const part = parts[kit];
         if (!part?.position.length) return;
-        const fromWorker = this.quadFaces && b.pool && !b.mine.length;
-        const sourceVertices = fromWorker ? b.pool.ends.at(-1)[kit] / 3 : part.position.length / 3;
-        const packed = this.quadFaces && !fromWorker ? quadParts(part) : part;
+        const sourceVertices = fromWorker ? b.pool.ends.at(-1)[kit] / 3 : part.position.length / 3,
+          packed = this.quadFaces && !fromWorker ? quadParts(part) : part,
+          vCount = packed.position.length / 3,
+          iCount = packed.index ? packed.index.length : vCount;
+        entries.push({ kit, k, part, packed, sourceVertices, sphere: spheres?.[kit], vCount, iCount });
+      });
+      b.pool = b.B = null;
+      return (b.prepared = { windows, entries });
+    }
+    // Starts the block's pieces of the kinds asked of it on their way to the quarter's batches (PieceBatch.upload): a large block
+    // written whole held a frame 14 to 29 ms.
+    send(b) {
+      const { windows, entries } = this.prepare(b);
+      b.sending = { windows, pieces: [] };
+      for (const { kit, k, part, packed, sourceVertices, sphere } of entries) {
         const batch = this.batches[k],
-          ticket = batch.upload(geometryOf(packed, spheres?.[kit]));
+          ticket = batch.upload(geometryOf(packed, sphere));
         // Keep the reach and eviction budget in the original triangle-list bytes.
         const bytes = (bytesOf(part) / (part.position.length / 3)) * sourceVertices;
         b.sending.pieces.push({ kit, batch, ticket, bytes, tris: sourceVertices / 3 });
-      });
+      }
       const sendingBytes = b.sending.pieces.reduce((sum, piece) => sum + piece.bytes, 0),
         exactEst = Math.max(0, sendingBytes - this.replacedBytes(b.c, b.want & b.c.held));
       pendingBytes += exactEst - b.estBytes;
       b.estBytes = exactEst;
-      b.pool = b.B = null;
+      b.prepared = null;
     }
     // Writes up to `bytes` more of the block's pieces, one after another; returns the bytes written
     sendMore(b, bytes) {
@@ -462,17 +497,18 @@ export function createQuarterStream({
     // so live flights never suffer multi-tens-of-megabytes synchronous GPU copies.
     pack(moving) {
       if (frameFull()) return;
-      const use = moving ? MOVING_PACK_USE : undefined;
+      const use = moving ? MOVING_PACK_USE : undefined,
+        share = Math.min(shareLeft(), TEND_BYTES);
       for (const k of KIT_KEYS) {
         const batch = this.batches[k];
         if (!batch.packing) continue;
-        countHanded(batch.tendPack(shareLeft(), use) || 0);
+        countHanded(batch.tendPack(share, use) || 0);
         return;
       }
       for (const k of KIT_KEYS) {
         const batch = this.batches[k];
         if (batch.needsPack(use)) {
-          if (batch.tendPack) countHanded(batch.tendPack(shareLeft(), use) || 0);
+          if (batch.tendPack) countHanded(batch.tendPack(share, use) || 0);
           else if (!moving) packBatch(batch);
           return;
         }
