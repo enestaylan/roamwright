@@ -1,0 +1,153 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from 'roamwright/geometry/far-forms.js';
+import { createHouseKit } from 'roamwright/geometry/house-kit.js';
+import { createUnitShapes } from 'roamwright/geometry/primitives.js';
+import { createInstanceWindow, farFormGeometry } from 'roamwright/rendering/instance-window.js';
+
+test('every far form is a few triangles inside the unit bounds, wound outward', () => {
+  for (const form of FAR_FORMS) {
+    const { position, normal } = farFormArrays(form),
+      triangles = position.length / 9;
+    assert.ok(triangles >= 10 && triangles <= 40, `${form}: ${triangles} triangles`);
+    for (let i = 0; i < position.length; i += 3) {
+      assert.ok(Math.abs(position[i]) <= 0.5 + 1e-6 && Math.abs(position[i + 2]) <= 0.5 + 1e-6, form);
+      assert.ok(position[i + 1] >= 0 && position[i + 1] <= 1 + 1e-6, form);
+    }
+    for (let i = 0; i < normal.length; i += 3) assert.ok(Math.abs(Math.hypot(normal[i], normal[i + 1], normal[i + 2]) - 1) < 1e-5);
+    if (form === 'beast') continue;
+    // the other forms are convex: each face's normal points away from the form's middle (the mean of its corners), and
+    // agrees with its winding
+    const centre = [0, 1, 2].map(axis => position.filter((_, i) => i % 3 === axis).reduce((sum, v) => sum + v, 0) / (position.length / 3));
+    for (let t = 0; t < triangles; t++) {
+      const v = k => [0, 1, 2].map(axis => position[t * 9 + k * 3 + axis]),
+        [a, b, c] = [v(0), v(1), v(2)],
+        middle = [0, 1, 2].map(axis => (a[axis] + b[axis] + c[axis]) / 3 - centre[axis]),
+        n = [normal[t * 9], normal[t * 9 + 1], normal[t * 9 + 2]],
+        u = [0, 1, 2].map(axis => b[axis] - a[axis]),
+        w = [0, 1, 2].map(axis => c[axis] - a[axis]),
+        cross = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      assert.ok(n[0] * middle[0] + n[1] * middle[1] + n[2] * middle[2] > 0, `${form}: face ${t} faces in`);
+      assert.ok(n[0] * cross[0] + n[1] * cross[1] + n[2] * cross[2] > 0, `${form}: face ${t} wound against its normal`);
+    }
+  }
+  assert.throws(() => farFormArrays('castle'), RangeError);
+});
+
+test('a ridge tent leans its roof outward and stands its gables on z', () => {
+  const { position, normal } = farFormArrays('ridge');
+  let up = 0,
+    ends = 0;
+  for (let t = 0; t < position.length / 9; t++) {
+    const ny = normal[t * 9 + 1],
+      nz = normal[t * 9 + 2];
+    if (ny > 0.3) up++;
+    if (Math.abs(nz) > 0.99) ends++;
+  }
+  assert.equal(up, 4); // the two roof slopes
+  assert.equal(ends, 6); // the two five-sided gables
+});
+
+test('a fit trims stray vertices, stands on the ground and averages colour', () => {
+  const position = [],
+    color = [];
+  for (let i = 0; i < 98; i++) {
+    position.push(-1 + (i % 7) / 3, 0.2 + (i % 5) * 0.4, -2 + (i % 9) / 2);
+    color.push(0.5, 0.4, 0.3);
+  }
+  position.push(30, 0, 0, 0, 0, -40); // a guy rope's peg out on each side
+  color.push(0.5, 0.4, 0.3, 0.5, 0.4, 0.3);
+  const fit = fitFarForm([{ position, color, vertices: 100 }]);
+  assert.ok(fit.max[0] <= 1 + 1e-6 && fit.min[2] >= -2 - 1e-6);
+  assert.equal(fit.min[1], 0);
+  assert.ok(Math.abs(fit.max[1] - 1.8) < 1e-6);
+  assert.deepEqual(
+    fit.color.map(c => +c.toFixed(6)),
+    [0.5, 0.4, 0.3],
+  );
+  assert.equal(fitFarForm([{ position: [], vertices: 0 }]), null);
+  const m = farFormMatrix({ min: [-1, 0, -2], max: [1, 3, 2] });
+  assert.deepEqual([...m], [2, 0, 0, 0, 0, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 1]);
+});
+
+test('the window draws near instances in full and the rest as far forms, only when the eye has moved', () => {
+  const geometry = new THREE.BoxGeometry(),
+    material = new THREE.MeshBasicMaterial(),
+    meshes = [new THREE.InstancedMesh(geometry, material, 5), new THREE.InstancedMesh(geometry, material, 5)],
+    spot = new THREE.Matrix4();
+  for (let i = 0; i < 5; i++) for (const mesh of meshes) mesh.setMatrixAt(i, spot.makeTranslation(i * 100, 0, 0));
+  const window = createInstanceWindow({ range: 150, step: 20 }),
+    farGeometry = new THREE.BufferGeometry();
+  window.add(meshes, {
+    geometry: farGeometry,
+    material,
+    matrix: farFormMatrix({ min: [-1, 0, -1], max: [1, 2, 1] }),
+    color: [0.5, 0.25, 1],
+  });
+  const [far] = window.build(new THREE.Group());
+  assert.equal(meshes[1].instanceMatrix, meshes[0].instanceMatrix);
+  assert.ok(window.update({ x: 0, y: 0, z: 0 }));
+  assert.equal(meshes[0].count, 2); // 0 and 100 m
+  assert.equal(meshes[1].count, 2);
+  assert.equal(far.count, 3);
+  assert.equal(far.instanceMatrix.array[12], 200); // the first far one, at 200 m
+  assert.equal(far.instanceMatrix.array[0], 2); // fitted to its look's width
+  assert.deepEqual([...far.instanceColor.array.slice(0, 3)], [0.5, 0.25, 1]);
+  assert.equal(window.update({ x: 10, y: 0, z: 0 }), false);
+  assert.ok(window.update({ x: 400, y: 0, z: 0 }));
+  assert.equal(meshes[0].count, 2); // 300 and 400 m
+  assert.equal(meshes[0].instanceMatrix.array[12], 300);
+  assert.equal(far.count, 3);
+  window.range = 50;
+  assert.ok(window.update({ x: 400, y: 0, z: 0 })); // a new range is drawn at once
+  assert.equal(meshes[0].count, 1);
+  assert.ok(window.update({ x: 400, y: 0, z: 0 }, true));
+  assert.ok(window.update({ x: 5000, y: 0, z: 0 }));
+  assert.equal(meshes[0].visible, false);
+  assert.equal(far.count, 5);
+
+  // stones strewn wide: the card holds only the most ever drawn in full
+  const stones = new THREE.InstancedMesh(geometry, material, 1000);
+  for (let i = 0; i < 1000; i++) stones.setMatrixAt(i, spot.makeTranslation(i % 10, 0, Math.floor(i / 10)));
+  const strewn = createInstanceWindow({ range: 30 });
+  strewn.add([stones], null, 120);
+  assert.equal(stones.instanceMatrix.count, 120);
+  strewn.update({ x: 0, y: 0, z: 0 });
+  assert.equal(stones.count, 120);
+});
+
+test('a kit fits its far form from what shows, and a form\u2019s geometry is shared and white', () => {
+  const houseKit = createHouseKit({ shapes: createUnitShapes(() => 0.5), hash: () => 0.5 }),
+    kit = houseKit.kitNew();
+  kit.cloth.box(0, 1, 0, 3, 2, 4, [0.6, 0.5, 0.4]);
+  kit.glass.box(0, 5, 0, 30, 1, 1, [0.1, 0.1, 0.1]); // a pane far out, which no far form keeps
+  const fit = fitKitFarForm(kit, { trim: 0 });
+  assert.ok(Math.abs(fit.max[0] - 1.5) < 1e-5 && Math.abs(fit.max[1] - 3) < 1e-5 && Math.abs(fit.max[2] - 2) < 1e-5);
+  assert.deepEqual(
+    fit.color.map(c => +c.toFixed(5)),
+    [0.6, 0.5, 0.4],
+  );
+  const geometry = farFormGeometry('lean');
+  assert.equal(farFormGeometry('lean'), geometry);
+  assert.ok([...geometry.getAttribute('color').array].every(c => c === 1));
+});
+
+test('a far form placed once stands fitted where its model stands, its normals turned with it', () => {
+  const into = { position: [], normal: [], color: [] },
+    fit = { min: [-1, 0, -2], max: [1, 3, 2], color: [0.2, 0.3, 0.4] },
+    turned = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(100, 5, -50),
+    triangles = placeFarForm(into, 'box', fit, turned.elements);
+  assert.equal(triangles, 10);
+  assert.equal(into.position.length, 90);
+  const xs = into.position.filter((_, i) => i % 3 === 0),
+    ys = into.position.filter((_, i) => i % 3 === 1),
+    zs = into.position.filter((_, i) => i % 3 === 2);
+  // a quarter turn lays the model's depth (4 m) along x and its width (2 m) along z
+  assert.ok(Math.abs(Math.min(...xs) - 98) < 1e-6 && Math.abs(Math.max(...xs) - 102) < 1e-6);
+  assert.ok(Math.abs(Math.min(...zs) + 51) < 1e-6 && Math.abs(Math.max(...zs) + 49) < 1e-6);
+  assert.ok(Math.abs(Math.min(...ys) - 5) < 1e-6 && Math.abs(Math.max(...ys) - 8) < 1e-6);
+  for (let i = 0; i < into.normal.length; i += 3)
+    assert.ok(Math.abs(Math.hypot(into.normal[i], into.normal[i + 1], into.normal[i + 2]) - 1) < 1e-6);
+  assert.deepEqual(into.color.slice(0, 3), [0.2, 0.3, 0.4]);
+});
