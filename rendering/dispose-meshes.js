@@ -1,8 +1,9 @@
 import { viewSource } from '../geometry/geometry-view.js';
 
-// Materials shared across spaces (e.g. a room kit's surface materials), kept in a WeakSet rather than on
-// `userData` so `material.clone()` never inherits the shared mark.
+// Materials and geometries shared across spaces (e.g. room-kit materials, cached stride casts, pooled shapes),
+// kept in WeakSets rather than on `userData` so `.clone()` never inherits the shared mark.
 const sharedMaterialMarks = new WeakSet();
+const sharedGeometryMarks = new WeakSet();
 
 /**
  * Mark `material` as shared across spaces so {@link disposeMeshRoots} and {@link disposeUniqueMeshRoots}
@@ -15,6 +16,20 @@ const sharedMaterialMarks = new WeakSet();
 export function markSharedMaterial(material) {
   if (material) sharedMaterialMarks.add(material);
   return material;
+}
+
+/**
+ * Mark `geometry` as shared across spaces (for example a cached stride cast or reusable shape whose CPU
+ * attribute arrays may already have been released on upload) so {@link disposeMeshRoots} and
+ * {@link disposeUniqueMeshRoots} leave its GPU buffers intact when one space's meshes are released.
+ *
+ * @template {THREE.BufferGeometry} T
+ * @param {T} geometry
+ * @returns {T}
+ */
+export function markSharedGeometry(geometry) {
+  if (geometry) sharedGeometryMarks.add(geometry);
+  return geometry;
 }
 
 /**
@@ -50,7 +65,7 @@ export function disposeMeshRoots(roots, sharedGeometries, sharedMaterials) {
         }
     }
     if (mesh.isInstancedMesh) mesh.dispose();
-    if (!geometry || released.has(geometry) || sharedGeometries?.has(geometry)) return;
+    if (!geometry || released.has(geometry) || sharedGeometries?.has(geometry) || sharedGeometryMarks.has(geometry)) return;
     released.add(geometry);
     if (mesh.isPieceBatch) {
       mesh.free();

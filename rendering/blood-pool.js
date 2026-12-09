@@ -8,9 +8,10 @@ import * as THREE from 'three';
 import { createNoise } from '../math/noise.js';
 import { lerp, sstep } from '../math/scalar.js';
 import { pixelTexture } from './textures.js';
+import { markSharedGeometry } from './dispose-meshes.js';
 
 /** Shared flat unit-scale 2 m × 2 m horizontal pool geometry. */
-export const POOL_PLANE = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+export const POOL_PLANE = markSharedGeometry(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2));
 
 /**
  * Creates a procedural blood-pool texture, material and mesh factory bound to a world's
