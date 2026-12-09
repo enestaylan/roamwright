@@ -457,6 +457,46 @@ test('pulling a cord brings the right hand back and casting off cloth opens both
   assert.ok(world(actor.handR).distanceTo(world(actor.handL)) > gathered + 0.2);
 });
 
+test('a seize lunges both hands far out and holds them, the seized are drawn forward, and a backhand crosses then flies out', () => {
+  const { motion, clock } = pipeline();
+  const reach = (actor, hand) => {
+    const at = world(hand);
+    return Math.hypot(at.x - actor.x, at.z - actor.z);
+  };
+  const grabber = person(LOOK),
+    held = person(LOOK),
+    slapper = person(LOOK);
+  play(motion, [grabber, held, slapper], 0.5, clock);
+  const restReach = reach(grabber, grabber.handR),
+    restChest = world(held.handR).y;
+  motion.startAct(grabber, 'seize');
+  motion.startAct(held, 'seized');
+  play(motion, [grabber, held], 1.6, clock);
+  assert.ok(reach(grabber, grabber.handR) > restReach + 0.45, 'the right hand out across the gap');
+  assert.ok(reach(grabber, grabber.handL) > restReach + 0.45, 'and the left beside it');
+  assert.ok(world(grabber.handR).y > 1.0, 'at the height of a chest, not hanging');
+  assert.ok(world(held.handR).y > restChest + 0.3, 'the seized raise their hands to the wrists that hold them');
+  play(motion, [grabber, held], 2.6, clock);
+  assert.ok(reach(grabber, grabber.handR) < restReach + 0.2, 'let go, and upright again');
+  // the left hand goes to the right shoulder first, then out past the left one, at the height of a face
+  motion.startAct(slapper, 'backhand');
+  let right = -Infinity,
+    left = Infinity,
+    rightAt = 0,
+    leftAt = 0,
+    high = 0;
+  for (let i = 1; i <= 12; i++) {
+    play(motion, [slapper], 0.075, clock);
+    const at = world(slapper.handL),
+      side = at.x - slapper.x;
+    if (side > right) [right, rightAt] = [side, i];
+    if (side < left) [left, leftAt] = [side, i];
+    high = Math.max(high, at.y);
+  }
+  assert.ok(right - left > 0.5 && rightAt < leftAt, 'across the body, then out');
+  assert.ok(high > 1.4, 'at the height of a face');
+});
+
 test('a travois lays its rider head foremost between two bearers and its tail on the ground, then is set down', () => {
   const { motion, clock } = pipeline();
   const host = person(LOOK, { x: -0.62, z: 0, yaw: 0 });
