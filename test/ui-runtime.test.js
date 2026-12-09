@@ -107,6 +107,20 @@ test('whereabouts computes bearings, distances, place names and anchors', () => 
   assert.equal(wb.where.name, 'The Meadow');
   assert.equal(wb.update(-1250, -700), true);
   assert.equal(wb.where.name, 'The Hills');
+
+  // isLocationShown hides places that do not yet stand from both place names and distance anchors
+  let millShown = false;
+  const gated = createWhereabouts({
+    getLocations: () => locs,
+    getSpace: () => sp,
+    isLocationShown: loc => loc.id !== 'mill' || millShown,
+  });
+  assert.equal(gated.update(-500, -500), true);
+  assert.equal(gated.where.name, 'The Hills');
+  assert.notEqual(gated.where.loc?.id, 'mill');
+  millShown = true;
+  assert.equal(gated.update(-500, -500), true);
+  assert.equal(gated.where.name, 'The Old Mill');
 });
 
 test('compass strip generates ticks and updates headings and waypoint captions', () => {

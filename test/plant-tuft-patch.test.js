@@ -152,3 +152,59 @@ test('refills between two draws all reach the card', () => {
     }
   }
 });
+
+test('refresh clears and restores tufts when a dynamic clearing toggles, skipping distant bounds', () => {
+  const camera = new THREE.PerspectiveCamera();
+  camera.position.set(0, 1.7, 0);
+  const scene = new THREE.Scene();
+  const home = {};
+  let cleared = false;
+  let placements = 0;
+  const { tuftPatch } = createTuftPatch({
+    camera,
+    scene,
+    currentSpace: () => home,
+    density: () => 42,
+    tuftGeometry: () => new THREE.BoxGeometry(0.1, 1, 0.1),
+    tuftMaterial: () => new THREE.MeshBasicMaterial(),
+    hash: () => 0.5,
+  });
+  const patch = tuftPatch(
+    () => home,
+    () => 0,
+    (x, z, _h1, _h2, _ix, _iz, tuft) => {
+      placements++;
+      if (cleared && x >= 0 && z >= 0) return false;
+      tuft.y = 0;
+      tuft.wide = tuft.tall = 1;
+      tuft.r = tuft.g = tuft.b = 0.5;
+      tuft.flower = 0;
+      return true;
+    },
+    [{ cell: 1, half: 2, refill: 1 }],
+  );
+  const mesh = scene.children[0];
+  patch.update();
+  assert.equal(mesh.count, 16);
+  const original = contents(mesh);
+
+  // Distant bounds do not trigger a refill
+  cleared = true;
+  const beforeFar = placements;
+  patch.refresh(50, 50, 60, 60);
+  patch.update();
+  assert.equal(placements, beforeFar);
+  assert.equal(mesh.count, 16);
+
+  // Overlapping bounds clear the quadrant
+  patch.refresh(0, 0, 2, 2);
+  patch.update();
+  assert.equal(mesh.count, 12);
+
+  // Restoring the clearing puts back the exact same tufts
+  cleared = false;
+  patch.refresh(0, 0, 2, 2);
+  patch.update();
+  assert.equal(mesh.count, 16);
+  assert.deepEqual(contents(mesh), original);
+});
