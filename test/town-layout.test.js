@@ -181,8 +181,13 @@ test('planned town pipeline lays streets, lots, houses, works, night lights, cou
     kitAt: houseKit.kitAt,
     addSite: site => fx.push(site),
   });
+  // a fire a builder raised onto a structure stands at its height and pools no light on the street below
+  K.doors.push({ lamps: [], fires: [[-40, 60, 31.5]] });
   const lamps = lights.townNight(K, rng, plan, houses);
   assert.ok(lamps.length > 10);
+  const raised = fx.find(s => s.kind === 'brazier' && Math.abs(s.y - 32.45) < 1e-9);
+  assert.ok(raised && !raised.pool, 'the raised brazier burns 0.95 m over its floor');
+  assert.ok(!lamps.some(([u, v]) => u === -40 && v === 60), 'and adds no pool of light on the ground');
   assert.ok(fx.some(s => s.kind === 'lantern') && fx.some(s => s.kind === 'brazier') && fx.some(s => s.type === 'smoke'));
   assert.ok(K.orders.some(o => o.wash));
 

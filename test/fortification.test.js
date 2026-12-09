@@ -124,6 +124,22 @@ test('city fortification builds round, square, inland, great-wall, court-wall an
     assert.ok(K.stone.count > 1000, id);
     assert.ok(K.wood.count > 0, id);
     assert.ok(K.doors.length >= plan.gates.length + 2, id);
+    // a plan keeping watch fires has one on every tower's top, over its shaft
+    const watched = fort.cityKit(
+      { id: `${id}-watched`, decks: [], grid: new Map(), ground },
+      townFrame({ id, plan: { ...plan, towerFires: true }, x: 0, z: 0, water: 0 }),
+    );
+    fort.cityWalls(watched, mulberry32(42));
+    const raised = watched.doors.flatMap(d => d.fires).filter(f => f.length === 3);
+    if (!extra.wallWalk) assert.ok(raised.length >= 4, `${id}: watch fires on the towers`);
+    assert.ok(
+      raised.every(([u, v, y]) => y > watched.Y(u, v) + CITY_WALL.height + 4),
+      `${id}: each on its tower's top`,
+    );
+    assert.ok(
+      K.doors.flatMap(d => d.fires).every(f => f.length === 2),
+      `${id}: none without the plan's word`,
+    );
     assert.ok((marks[id]?.length ?? 0) > 0, id);
     if (extra.wallWalk) assert.ok(decks.length > 10, 'great walls register walkable decks');
     // a court may have its gate in another side: its lamps and fires stand outside that side

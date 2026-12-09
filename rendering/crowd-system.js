@@ -164,12 +164,13 @@ export function createCrowdSystem({
   const resolvedAlarms = alarms ?? createCrowdAlarms(steer ? { steer } : {});
 
   const groundForCrowd = (_spaceId, x, z) => groundAt(x, z);
-  function addCrowd(list, tones, cx, cz, range, kind, beasts = null, sp = defaultSpace.id) {
+  function addCrowd(list, tones, cx, cz, range, kind, beasts = null, sp = defaultSpace.id, options = undefined) {
     return registerCrowd(crowds, list, tones, cx, cz, range, kind, {
       beasts,
       space: sp,
       groundAt: groundForCrowd,
       ...(hash ? { hash } : {}),
+      ...options,
     });
   }
 
@@ -179,7 +180,7 @@ export function createCrowdSystem({
     ...(beastKinds ? { kinds: beastKinds } : {}),
   });
 
-  function build(fars = [farCrowdFigure('distant'), farCrowdFigure('remote')]) {
+  function build(fars = [farCrowdFigure('distant'), farCrowdFigure('remote'), farCrowdFigure('press')]) {
     return batches.buildCrowdBatches(fars, crowds);
   }
 

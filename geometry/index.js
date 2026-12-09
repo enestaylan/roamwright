@@ -98,6 +98,7 @@ export {
 export { MESA_CLIFF, buildMesaCliff } from './strata-mesa.js';
 export { HILL_RUIN, buildHillRuin } from './ruins-hill.js';
 export { buildStandingStones } from './standing-stones.js';
+export { INCISED_COLUMN, incisedColumnArrays } from './incised-column.js';
 export { MOUND_RUINS, buildMoundRuins, buildMoundSherds, buildMoundWalls, createMoundRuins } from './ruins-mound.js';
 export { RUBBLE_HEAP, RUBBLE_SCATTER, buildRubbleHeap, createRubbleStone, scatterRubble } from './ruins-rubble.js';
 export { RUIN_WALL, buildRuinWall, coursedWall, tumbleBlock } from './ruins-walls.js';

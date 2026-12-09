@@ -246,6 +246,20 @@ test('the land sheet leaves hits for places, a counted mark and a lone mark, and
     hits.map(h => (h.loc ? h.loc.name : h.cluster ? `${h.cluster.list.length} marks` : `mark ${h.ev.n}`)),
     ['Town', 'Tower', '2 marks', 'mark 3'],
   );
+  const filteredHits = [];
+  paintLandSheet(g, view, {
+    layers,
+    hits: filteredHits,
+    marks,
+    placeOpen: loc => loc.name !== 'Tower',
+    here: true,
+    visitor: { x: 0, z: 50, yaw: 0 },
+  });
+  assert.deepEqual(
+    filteredHits.map(h => (h.loc ? h.loc.name : h.cluster ? `${h.cluster.list.length} marks` : `mark ${h.ev.n}`)),
+    ['Town', '2 marks', 'mark 3'],
+    'placeOpen omits hidden places from the sheet and its hits',
+  );
   const mini = countingContext();
   paintLandSheet(mini, { ...view, mini: true }, { layers: {}, hits: [], marks });
   assert.equal(mini.calls.fillText ?? 0, 0, 'the mini-map writes no names');
