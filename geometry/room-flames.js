@@ -13,8 +13,12 @@ import { bar, barRound, put, shape, wallBox } from './room-frame.js';
 
 /** A flame's linear colour. */
 export const ROOM_FLAME = [1, 0.62, 0.24];
-/** A candle's and a hanging lamp's light, in units of a small fire (a light site's `light`). */
-export const ROOM_FLAME_LIGHT = Object.freeze({ candle: 0.22, lamp: 0.5 });
+/**
+ * A candle's and a hanging lamp's light, in units of a small fire (a light site's `light`).
+ * `candleSite` keeps a default tabletop candle's live inverse-square point light near 1 candela so faces and objects at arm's
+ * length read clearly without blooming to white, while `candle` keeps its soft baked room glow.
+ */
+export const ROOM_FLAME_LIGHT = Object.freeze({ candle: 0.22, candleSite: 0.035, lamp: 0.5 });
 const IRON = [0.05, 0.045, 0.04],
   BRASS = [0.42, 0.3, 0.12],
   LAMP_BOWL = [0.08, 0.07, 0.06],
@@ -46,7 +50,8 @@ export function createRoomFlames({ shapes: U = createUnitShapes(), hash = create
    * @param {number} x - Where it burns, in the room's frame (y its height, metres).
    * @param {number} size - Its glow's height, metres.
    * @param {number} power - Its light, in units of a small fire.
-   * @param {{ round?: boolean, tint?: number[] }} [o] - A round globe rather than a tall flame; its linear colour.
+   * @param {{ round?: boolean, tint?: number[], siteLight?: number, lift?: number }} [o] - A round globe rather than a tall flame,
+   * its linear colour, an optional override for its live point-light strength, and its light-site lift in metres (0.04 m).
    */
   function flame(R, x, y, z, size, power, o = {}) {
     const wide = o.round ? size : size * 0.42; // a flame is tall and narrow, a glowing globe round
@@ -62,13 +67,23 @@ export function createRoomFlames({ shapes: U = createUnitShapes(), hash = create
       power: power * 1.35,
       range: 3.6 + 5.2 * Math.sqrt(Math.max(0.05, power)),
     });
-    addSite({ space: R.id, type: 'light', x: R.O.x + x, y, z: R.O.z + z, light: power, lift: 0.04, tint: o.tint });
+    addSite({
+      space: R.id,
+      type: 'light',
+      x: R.O.x + x,
+      y,
+      z: R.O.z + z,
+      light: o.siteLight ?? power,
+      lift: o.lift ?? 0.04,
+      tint: o.tint,
+    });
   }
 
   /**
    * A tallow candle on its dish (or in a brass stick, `stick`), its flame lit: y its foot.
-   * @param {{ tall?: number, stick?: boolean, lit?: boolean, light?: number }} [o] - The candle's height (0.12 m), a stick, false
-   * for an unlit one, its light ({@link ROOM_FLAME_LIGHT}.candle).
+   * @param {{ tall?: number, stick?: boolean, lit?: boolean, light?: number, siteLight?: number, lift?: number }} [o] - The
+   * candle's height (0.12 m), a stick, false for an unlit one, its baked light ({@link ROOM_FLAME_LIGHT}.candle), optional live
+   * point-light strength ({@link ROOM_FLAME_LIGHT}.candleSite when `light` is omitted), and light-site lift (0.14 m).
    */
   function candle(R, x, y, z, o = {}) {
     const tall = o.tall ?? 0.12,
@@ -80,7 +95,11 @@ export function createRoomFlames({ shapes: U = createUnitShapes(), hash = create
       y += 0.215;
     } else shape(R.B.metal, R, U.cyl, holder, x, y, z, 0.11, 0.012, 0.11);
     shape(R.B.cloth, R, U.cyl, TALLOW, x, y + 0.01, z, 0.035, tall, 0.035);
-    if (o.lit !== false) flame(R, x, y + tall + 0.045, z, 0.04, o.light ?? ROOM_FLAME_LIGHT.candle);
+    if (o.lit !== false) {
+      const power = o.light ?? ROOM_FLAME_LIGHT.candle;
+      const siteLight = o.siteLight ?? (o.light === undefined ? ROOM_FLAME_LIGHT.candleSite : o.light);
+      flame(R, x, y + tall + 0.045, z, 0.04, power, { siteLight, lift: o.lift ?? 0.14 });
+    }
   }
 
   /**

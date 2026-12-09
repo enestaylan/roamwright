@@ -424,4 +424,13 @@ test('slab facing, wall ledges, wall tiles, braziers, wall lights and hangings b
   assert.equal(sites.length, 4);
   // Two wall segments (either side of doorway) + two braziers + censer + pole banner bar the floor.
   assert.equal(R.solid.length, 6);
+
+  // Default tabletop candle softens its live point light near 1 candela while keeping baked power; explicit light is preserved.
+  kit.candle(R, 0, 0.76, 0);
+  const softSite = sites[sites.length - 1];
+  assert.equal(softSite.light, 0.035);
+  assert.equal(softSite.lift, 0.14);
+  assert.ok(R.lamps[R.lamps.length - 1].power > 0.25);
+  kit.candle(R, 1, 0.76, 0, { light: 0.3 });
+  assert.equal(sites[sites.length - 1].light, 0.3);
 });
