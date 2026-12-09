@@ -14,8 +14,9 @@
 #   SIM_TURN_HERE        this Mac's one turn, a directory under $TMPDIR taken first come first served (turn-queue.sh)
 #   SIM_DEVICE           simulator device name (default: "iPhone 14 Pro Max")
 #   SIM_CHROME_BUNDLE    Chromium iOS bundle id (default: org.chromium.ost.chrome.ios.dev)
+#   SIM_CHROME_SCHEME    URL scheme used to open a fresh tab on retry (default: chromium)
 #   SIM_PORT             localhost port for the simulator server (default: 8764)
-#   SIM_ARRIVE           seconds to wait for the browser to ask for the page (default: 30)
+#   SIM_ARRIVE           seconds to wait for the browser to ask for the page, per attempt (default: 30)
 #   SIM_STORAGE_LOG_KEY  localStorage key holding the diagnostic log JSON (default: roamwright:log)
 #   SIM_DEFAULT_ADDRESS  default route address when $1 is omitted
 #   SIM_SERVE_SCRIPT     relative path to server script supporting SERVE_ENTRY (default: scripts/serve.py)
@@ -26,10 +27,12 @@
 #   SIM_INIT_SCRIPT      a JavaScript file put into the page before its own scripts (as program-pricer.cjs writes); what it
 #                        posts to /__roamwright-report is written to <name>-report.json
 set -eu
+TOOLS_DIR=$(dirname "$0")
 REPO="${SIM_REPO:?SIM_REPO is required}"
 OUT="${SIM_OUT:?SIM_OUT is required}"
 DEVICE="${SIM_DEVICE:-iPhone 14 Pro Max}"
 CHROME="${SIM_CHROME_BUNDLE:-org.chromium.ost.chrome.ios.dev}"
+CHROME_SCHEME="${SIM_CHROME_SCHEME:-chromium}"
 QUIET="${SIM_QUIET_FILE:-$REPO/.quiet-here}"
 TURN_HERE_NAME="${SIM_TURN_HERE:-roamwright-turn-here}"
 LOG_KEY="${SIM_STORAGE_LOG_KEY:-roamwright:log}"
@@ -37,6 +40,7 @@ SERVE_SCRIPT="${SIM_SERVE_SCRIPT:-scripts/serve.py}"
 CENSUS_CONTRACT="${SIM_CENSUS_CONTRACT:-}"
 CENSUS_SETTLE="${SIM_CENSUS_SETTLE:-4}"
 INIT_SCRIPT="${SIM_INIT_SCRIPT:-}"
+arrive="${SIM_ARRIVE:-30}"
 
 udid=$(xcrun simctl list devices available | grep "$DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 [ -n "$udid" ] || {
@@ -89,7 +93,15 @@ else
 fi
 server=
 asked=
+arrived=
+pruned=
+data="${SIM_DATA_DIR:-$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Containers/Data/Application}"
 cleanup() {
+  # If the page arrived and Chrome is still open (early failure or interrupt), terminate Chrome before stopping the
+  # server so its tab does not reload into an error page. Leave Chrome running when waiting on an Open tap.
+  if [ -n "$arrived" ] && [ -z "$pruned" ]; then
+    xcrun simctl terminate "$udid" "$CHROME" 2>/dev/null || true
+  fi
   [ -z "$server" ] || kill "$server" 2>/dev/null || true
   [ -z "$asked" ] || rm -f "$asked"
   [ -z "${made_init:-}" ] || rm -f "$made_init"
@@ -156,22 +168,31 @@ xcrun simctl bootstatus "$udid" -b >/dev/null
 xcrun simctl terminate "$udid" "$CHROME" 2>/dev/null || true
 began=$(date -u +%Y-%m-%dT%H:%M:%S)
 xcrun simctl launch "$udid" "$CHROME" >/dev/null
-arrived=
-# A busy Mac (a gate's sweeps running beside it) can take well over 12 s to restore the browser's tab: wait SIM_ARRIVE seconds.
-waited_for=0
-while [ "$waited_for" -lt "${SIM_ARRIVE:-30}" ]; do
-  grep -q "GET /?$entry " "$asked" && {
-    arrived=1
-    break
-  }
-  sleep 1
-  waited_for=$((waited_for + 1))
-done
-[ -n "$arrived" ] || {
-  xcrun simctl openurl "$udid" "chromium://localhost:$port/" >/dev/null 2>&1 || true
-  echo "sim: the browser has no tab at localhost:$port to restore. A link to it is now open on the simulator: tap Open there once, then run this again" >&2
-  exit 2
+wait_arrive() {
+  waited_for=0
+  while [ "$waited_for" -lt "$arrive" ]; do
+    grep -Fq "GET /?$entry " "$asked" && {
+      arrived=1
+      return 0
+    }
+    sleep 1
+    waited_for=$((waited_for + 1))
+  done
+  return 1
 }
+# A busy Mac (a gate's sweeps running beside it) can take well over 12 s to restore the browser's tab: wait SIM_ARRIVE
+# seconds first. If the restored tab holds a static error page left by a stopped server (or no tab for this port),
+# Chrome never requests it again: open the link in a fresh tab while this run's server is still up, then wait
+# SIM_ARRIVE again before failing.
+if ! wait_arrive; then
+  open_url="$CHROME_SCHEME://localhost:$port/"
+  xcrun simctl openurl "$udid" "$open_url" >/dev/null 2>&1 || true
+  echo "sim: no request for localhost:$port after ${arrive} s; opening $open_url in a fresh tab and waiting up to ${arrive} s (if Chrome asks for a one-time Open tap on the simulator, no script can give it)" >&2
+  if ! wait_arrive; then
+    echo "sim: the browser has no live tab at localhost:$port after retrying $open_url (${arrive} s). If Chrome shows a one-time Open prompt on the simulator (no script can tap it), tap Open there once, then run this again" >&2
+    exit 2
+  fi
+fi
 echo "sim: $address in Chrome on the $DEVICE simulator, $seconds s"
 sleep 6
 grep -q 'GET /app/main.js[^"]*" 200' "$asked" || {
@@ -203,7 +224,13 @@ if [ -n "$report" ]; then
 fi
 xcrun simctl launch "$udid" com.apple.Preferences >/dev/null 2>&1 || true
 sleep 3
-data="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Containers/Data/Application"
+# Terminate Chrome while this run's server is still up so its tab cannot reload into an error page when cleanup stops
+# the server, then prune stale error and duplicate tabs for this port so the next run restores one live tab.
+xcrun simctl terminate "$udid" "$CHROME" 2>/dev/null || true
+if [ -d "$data" ]; then
+  python3 "$TOOLS_DIR/ios-sim-tabs.py" prune --data "$data" --bundle "$CHROME" --port "$port" || true
+fi
+pruned=1
 python3 - "$data" "$began" "$LOG_KEY" <<'PY'
 import glob, json, os, shutil, sqlite3, sys, tempfile
 
