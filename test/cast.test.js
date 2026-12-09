@@ -677,35 +677,3 @@ test('room homes settle seated, supine dead, face-down dead, and awake lying pos
   assert.equal(drinker.seat.sp, 'inn');
   assert.equal(drinker.cur[HIPS], -0.5);
 });
-
-test('uploadCastMeshes flushes before adding a large mesh that would overflow shareLeft', async () => {
-  const { uploadCastMeshes } = await import('../rendering/cast-stage.js');
-  const { createHandOver } = await import('../runtime/hand-over.js');
-  let frames = 0;
-  let handOver;
-  const painted = async () => {
-    frames++;
-    handOver.frameDrawn();
-  };
-  handOver = createHandOver({ painted, frameShare: () => 500 });
-  handOver.frameDrawn(); // mark at least one frame drawn
-  const makeMesh = floats => {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(floats), 3));
-    return new THREE.Mesh(geo, new THREE.MeshBasicMaterial());
-  };
-  const gA = new THREE.Group();
-  gA.add(makeMesh(75)); // 300 bytes (< 500)
-  const gB = new THREE.Group();
-  gB.add(makeMesh(200)); // 800 bytes (> remaining 200)
-  await uploadCastMeshes(
-    [
-      [{ group: gA, preparing: false }, false],
-      [{ group: gB, preparing: false }, false],
-    ],
-    handOver,
-    { painted },
-  );
-  // Expect 2 painted frames: gA flushed before gB rather than uploading 1100 bytes on one frame.
-  assert.equal(frames, 2);
-});

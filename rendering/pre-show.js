@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { RENDER_LAYERS } from './context.js';
 import { createPixelDrawer, vertexLayoutKey } from './pixel-draw.js';
+import { createGpuFence } from './gpu-fence.js';
 import { createShadowReveal } from './shadow-reveal.js';
 import { createMatchingRenderTarget, describeRenderTargetFormat } from './target-format.js';
 import { nextFrame } from '../runtime/frame-yield.js';
@@ -212,38 +213,11 @@ export function createPreShow({
   let scratchMesh = null;
 
   const shadows = createShadowReveal({ painted, batchSize: shadowBatchSize });
-  const gl = typeof renderer?.getContext === 'function' ? renderer.getContext() : null;
-  const canFence = !!(gl && typeof gl.fenceSync === 'function' && typeof gl.getSyncParameter === 'function');
-  let pendingSync = null;
+  const fence = createGpuFence(renderer);
 
-  function dropSync() {
-    if (pendingSync && gl) gl.deleteSync(pendingSync);
-    pendingSync = null;
-  }
-
-  function markGpuWork() {
-    if (!canFence) return;
-    dropSync();
-    pendingSync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-    gl.flush();
-  }
-
-  function gpuBusy() {
-    if (!pendingSync || !gl) return false;
-    const status = gl.getSyncParameter(pendingSync, gl.SYNC_STATUS);
-    if (status === gl.SIGNALED || status === null) {
-      dropSync();
-      return false;
-    }
-    return true;
-  }
-
-  const hasRoomFor = (bytes, didWorkThisFrame, byteBudget, bytesThisFrame) => {
-    if (!didWorkThisFrame) return true;
-    if (handOver?.frameFull?.()) return false;
-    if (handOver?.shareLeft) return handOver.shareLeft() >= bytes;
-    return bytesThisFrame + bytes <= byteBudget;
-  };
+  const hasRoomFor = (bytes, didWorkThisFrame, byteBudget, bytesThisFrame) =>
+    !didWorkThisFrame ||
+    (!handOver?.frameFull?.() && (handOver?.shareLeft ? handOver.shareLeft() >= bytes : bytesThisFrame + bytes <= byteBudget));
 
   function ensureScratchTarget() {
     const live = target?.() ?? null;
@@ -416,23 +390,9 @@ export function createPreShow({
       meshesThisFrame = 0;
     };
 
-    const yieldFrame = async () => {
-      await painted();
-      signal?.throwIfAborted();
-      resetFrame();
-      // Do not stack another upload onto a GPU still draining a prior pipeline build or large buffer upload.
-      for (let waits = 0; waits < MAX_FENCE_WAITS && gpuBusy(); waits++) {
-        await painted();
-        signal?.throwIfAborted();
-        resetFrame();
-      }
-      dropSync();
-    };
-
+    const yieldFrame = () => fence.drain(painted, signal, resetFrame, MAX_FENCE_WAITS);
     const waitForSharedRoom = async () => {
-      for (let tries = 0; tries < MAX_BUSY_YIELDS && handOver?.frameFull?.(); tries++) {
-        await yieldFrame();
-      }
+      for (let tries = 0; tries < MAX_BUSY_YIELDS && handOver?.frameFull?.(); tries++) await yieldFrame();
     };
 
     const frameAtLimit = () => (handOver?.frameFull ? handOver.frameFull() : bytesThisFrame >= byteBudget);
@@ -458,7 +418,7 @@ export function createPreShow({
         bytesThisFrame += bytes;
         texturesThisFrame++;
         handOver?.countHanded?.(bytes);
-        if (bytes >= fenceThreshold) markGpuWork();
+        if (bytes >= fenceThreshold) fence.mark();
         if (texturesThisFrame >= texturesPerFrame || frameAtLimit()) {
           await yieldFrame();
         }
@@ -504,7 +464,7 @@ export function createPreShow({
         bytesThisFrame += bytes;
         meshesThisFrame++;
         handOver?.countHanded?.(bytes);
-        if (drawCount > 0 || bytes >= fenceThreshold) markGpuWork();
+        if (drawCount > 0 || bytes >= fenceThreshold) fence.mark();
         const morePending = i + 1 < items.length;
         if (morePending && (drawCount > 0 || meshesThisFrame >= meshesPerFrame || frameAtLimit())) {
           await yieldFrame();
@@ -513,7 +473,7 @@ export function createPreShow({
 
       return { textures: uploadedTexCount, geometries: uploadedGeoCount, bytes: uploadedBytes };
     } finally {
-      dropSync();
+      fence.drop();
     }
   }
 
@@ -533,7 +493,7 @@ export function createPreShow({
   }
 
   function dispose() {
-    dropSync();
+    fence.drop();
     shadows.finishAll();
     scratchTarget?.dispose();
     scratchTarget = null;

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as THREE from 'three';
+import { uploadCastMeshes } from 'roamwright/rendering/cast-stage.js';
 import { createHandOver } from 'roamwright/runtime/hand-over.js';
 
 test('shareLeft is what the frame share still has room for, and is full again after a frame', () => {
@@ -22,4 +24,34 @@ test('heldBytes includes both vertex attributes and the index buffer', () => {
     index: { array: new Uint16Array(18) },
   };
   assert.equal(heldBytes(geometry), 120 + 30 + 36);
+});
+
+test('uploadCastMeshes flushes before adding a large mesh that would overflow shareLeft', async () => {
+  let frames = 0;
+  let handOver;
+  const painted = async () => {
+    frames++;
+    handOver.frameDrawn();
+  };
+  handOver = createHandOver({ painted, frameShare: () => 500 });
+  handOver.frameDrawn(); // mark at least one frame drawn
+  const makeMesh = floats => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(floats), 3));
+    return new THREE.Mesh(geo, new THREE.MeshBasicMaterial());
+  };
+  const gA = new THREE.Group();
+  gA.add(makeMesh(75)); // 300 bytes (< 500)
+  const gB = new THREE.Group();
+  gB.add(makeMesh(200)); // 800 bytes (> remaining 200)
+  await uploadCastMeshes(
+    [
+      [{ group: gA, preparing: false }, false],
+      [{ group: gB, preparing: false }, false],
+    ],
+    handOver,
+    { painted },
+  );
+  // Expect 2 painted frames: gA flushed before gB rather than uploading 1100 bytes on one frame.
+  assert.equal(frames, 2);
 });
