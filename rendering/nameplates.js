@@ -30,14 +30,17 @@ const PLATE_CANVAS_WIDTH = 512;
 const PLATE_CANVAS_WIDE = 4; // canvas width in plate-height units
 const LETTER_MARGIN = 0.3; // horizontal padding around measured lettering, in plate heights
 const TEXT_MOST = 3.9; // estimated text width in plate heights before canvas measurement
-const DEFAULT_HEAD_CLEARANCE = 0.35; // metres above actor/group top at standing reading distance
-const MIN_HEAD_CLEARANCE = 0.06; // metres above a posed head up close (canvas already carries ~26% bottom margin)
-const HEAD_CLEARANCE_PER_M = 0.038; // close-up overhead clearance per metre from the camera, capped at headClearance
-const DEFAULT_SHOULDER_RATIO = 0.76; // fraction of actor height for side-of-shoulder fallback: 1.37 m up a figure of full size
-const HEAD_CENTRE_LOCAL = 0.14; // head centre above the neck bone in figure units (NECK 1.53 -> 1.67)
-const HEAD_RADIUS = 0.13; // crown above the head centre in figure units (1.67 + 0.13 = 1.80)
-const _v = new THREE.Vector3(); // module scratch for synchronous screen projection
-const _anchor = new THREE.Vector3(); // module scratch for posed head/shoulder world anchors
+const DEFAULT_HEAD_CLEARANCE = 0.35, // metres above actor/group top at standing reading distance
+  MIN_HEAD_CLEARANCE = 0.005, // metres above a posed head up close (canvas already carries ~20-26% bottom margin)
+  HEAD_CLEARANCE_START = 1.2, // distance (metres) below which overhead clearance stays at MIN_HEAD_CLEARANCE
+  HEAD_CLEARANCE_PER_M = 0.035, // overhead clearance ramp per metre past HEAD_CLEARANCE_START, capped at headClearance
+  DEFAULT_SHOULDER_RATIO = 0.76, // fraction of actor height for side-of-shoulder fallback: 1.37 m up a figure of full size
+  HEAD_CENTRE_LOCAL = 0.14, // head centre above the neck bone in figure units (NECK 1.53 -> 1.67)
+  HEAD_RADIUS = 0.13, // crown above the head centre in figure units (1.67 + 0.13 = 1.80)
+  FIGURE_BOX_DROP = 0.42, // metres from crown to upper shoulders for neighbour-overlap rejection
+  FIGURE_BOX_HALF_W = 0.28; // half-width (metres at w=1) of an actor's upper-body exclusion box
+const _v = new THREE.Vector3(), // module scratch for synchronous screen projection
+  _anchor = new THREE.Vector3(); // module scratch for posed head/shoulder world anchors
 
 /**
  * Computes the world-space anchor for an actor's or group's nameplate.
@@ -66,13 +69,11 @@ export function actorPlateAnchor(
     const scaleY = actor.group?.scale?.y || 1;
     out.set(0, HEAD_CENTRE_LOCAL, 0).applyMatrix4(actor.head.matrixWorld);
     const crownY = out.y + HEAD_RADIUS * scaleY;
-    if (!beside) {
-      out.y = crownY + headClearance;
-    } else {
+    if (!beside) out.y = crownY + headClearance;
+    else {
       // Keep a posed fallback label beside the head/upper shoulders so it stays clear of chair backs and tabletops.
       const drop = Math.min((1 - shoulderRatio) * actor.height, 0.18 * actor.height);
-      const floorY = Math.min(actor.y, out.y);
-      out.y = Math.max(floorY + HEAD_RADIUS * scaleY, crownY - drop);
+      out.y = Math.max(Math.min(actor.y, out.y) + HEAD_RADIUS * scaleY, crownY - drop);
     }
     return out;
   }
@@ -266,30 +267,61 @@ export function createNameplates({
   fadeRate = 8,
   createCanvas = () => document.createElement('canvas'),
 }) {
-  const drawnLast = [];
-  const placements = createLabelLayout({ capacity, margin, blocked });
-  const plateOrder = [];
-  const named = new Set();
-  const view = { on: false, H: 0, W: 0, proj: 0, platePx: 0 };
-  const canvasStyle = { fonts, nameColor, backdropStops, separator, createCanvas };
+  const drawnLast = [],
+    placements = createLabelLayout({ capacity, margin, blocked }),
+    plateOrder = [],
+    named = new Set(),
+    figureBoxes = new Float64Array(capacity * 4),
+    figureActors = [],
+    view = { on: false, H: 0, W: 0, proj: 0, platePx: 0 },
+    canvasStyle = { fonts, nameColor, backdropStops, separator, createCanvas };
+  let figureCount = 0;
 
   const hasPosedHead = a => !!(a.head && typeof a.head.updateWorldMatrix === 'function' && (!a.kind || a.kind === 'human'));
   const anchorOpts = { headClearance: 0, shoulderRatio, refreshMatrix: false };
 
   function resolveAnchor(a, beside, refresh, out) {
-    if (hasPosedHead(a)) {
-      anchorOpts.headClearance = 0;
-      anchorOpts.refreshMatrix = refresh;
-      actorPlateAnchor(a, false, out, anchorOpts);
-      if (!beside) {
-        const gap = Math.min(headClearance, Math.max(MIN_HEAD_CLEARANCE, camera.position.distanceTo(out) * HEAD_CLEARANCE_PER_M));
-        out.y += gap;
-        return out;
-      }
-      anchorOpts.refreshMatrix = false;
-      return actorPlateAnchor(a, true, out, anchorOpts);
+    if (!hasPosedHead(a)) return out.set(a.x, beside ? a.y + a.height * shoulderRatio : a.y + a.height + headClearance, a.z);
+    anchorOpts.headClearance = 0;
+    anchorOpts.refreshMatrix = refresh;
+    actorPlateAnchor(a, beside, out, anchorOpts);
+    if (!beside) {
+      out.y += clamp((camera.position.distanceTo(out) - HEAD_CLEARANCE_START) * HEAD_CLEARANCE_PER_M, MIN_HEAD_CLEARANCE, headClearance);
     }
-    return out.set(a.x, beside ? a.y + a.height * shoulderRatio : a.y + a.height + headClearance, a.z);
+    return out;
+  }
+
+  function recordFigureBox(a) {
+    if (figureCount >= capacity) return;
+    anchorOpts.headClearance = 0;
+    anchorOpts.refreshMatrix = false;
+    actorPlateAnchor(a, false, _anchor, anchorOpts);
+    const deep = -_v.copy(_anchor).applyMatrix4(camera.matrixWorldInverse).z;
+    if (!(deep > 0.05)) return;
+    _v.copy(_anchor).project(camera);
+    if (!(_v.z > -1 && _v.z < 1 && _v.x > -1.2 && _v.x < 1.2 && _v.y > -1.2 && _v.y < 1.2)) return;
+    const cx = (_v.x * 0.5 + 0.5) * view.W,
+      topY = (-_v.y * 0.5 + 0.5) * view.H,
+      scaleY = a.group?.scale?.y || a.height / 1.8 || 1,
+      hw = Math.max(10, (FIGURE_BOX_HALF_W * (a.def?.look?.w || 1) * scaleY * view.proj) / deep);
+    _anchor.y -= FIGURE_BOX_DROP * scaleY;
+    _v.copy(_anchor).project(camera);
+    const botY = (-_v.y * 0.5 + 0.5) * view.H,
+      k = figureCount * 4;
+    figureBoxes[k] = cx - hw;
+    figureBoxes[k + 1] = Math.min(topY, botY) - 10;
+    figureBoxes[k + 2] = cx + hw;
+    figureBoxes[k + 3] = Math.max(topY, botY);
+    figureActors[figureCount++] = a;
+  }
+
+  function overlapsOtherFigure(self, left, top, right, bottom) {
+    for (let i = 0; i < figureCount; i++) {
+      if (figureActors[i] === self) continue;
+      const k = i * 4;
+      if (right > figureBoxes[k] && left < figureBoxes[k + 2] && bottom > figureBoxes[k + 1] && top < figureBoxes[k + 3]) return true;
+    }
+    return false;
   }
 
   function makePlate(a, name, sub, color) {
@@ -329,6 +361,7 @@ export function createNameplates({
 
   function wantActors() {
     const { platePx, proj } = view;
+    figureCount = 0;
     for (let i = 0; i < actors.length; i++) {
       const a = actors[i];
       let want = 0;
@@ -338,6 +371,7 @@ export function createNameplates({
         a.dist < a.range &&
         (onScreen(a, resolveAnchor(a, false, true, _anchor)) || onScreen(a, resolveAnchor(a, true, false, _anchor)))
       ) {
+        recordFigureBox(a);
         const figurePx = (a.height / a.dist) * proj;
         a.ph = clamp((a.deep * platePx) / proj, 0.02, 3.6);
         want = labelRange.opacity(a.dist, a.range) * sstep(figureToPlate[0], figureToPlate[1], figurePx / platePx);
@@ -367,17 +401,23 @@ export function createNameplates({
     let dx = 0,
       beside = false,
       bottom = NaN;
-    if (onScreen(a, resolveAnchor(a, false, false, _anchor))) bottom = placements.place(a.sx, a.sy, width, tall, tall * 2, hpx * 0.12);
+    const overheadOn = onScreen(a, resolveAnchor(a, false, false, _anchor));
+    if (overheadOn) bottom = placements.place(a.sx, a.sy, width, tall, tall * 2.5, hpx * 0.08);
     if (!Number.isFinite(bottom)) {
-      if (isGroup || !onScreen(a, resolveAnchor(a, true, false, _anchor))) return false;
+      // Never step a colliding label sideways onto a neighbour: when two labels collide and cannot stack cleanly over their own
+      // heads, fade/drop the farther one. Only fall back beside the shoulders when overhead was blocked solely by HUD/edge, and
+      // never over another visible figure.
+      const labelHit = overheadOn && placements.overlaps(a.sx - width / 2, a.sy - tall, a.sx + width / 2, a.sy);
+      if (isGroup || labelHit || !onScreen(a, resolveAnchor(a, true, false, _anchor))) return false;
       beside = true;
-      const clearance = Math.max(8, (a.height * 0.18 * view.proj) / a.deep);
-      dx = width / 2 + clearance;
-      const foot = a.sy + tall / 2;
-      bottom = placements.place(a.sx + dx, foot, width, tall);
-      if (!Number.isFinite(bottom)) {
-        dx = -dx;
-        bottom = placements.place(a.sx + dx, foot, width, tall);
+      const clearance = Math.max(8, (a.height * 0.18 * view.proj) / a.deep),
+        foot = a.sy + tall / 2;
+      for (let side = 1; side >= -1; side -= 2) {
+        dx = side * (width / 2 + clearance);
+        if (!overlapsOtherFigure(a, a.sx + dx - width / 2, foot - tall, a.sx + dx + width / 2, foot)) {
+          bottom = placements.place(a.sx + dx, foot, width, tall);
+          if (Number.isFinite(bottom)) break;
+        }
       }
       if (!Number.isFinite(bottom)) return false;
     }

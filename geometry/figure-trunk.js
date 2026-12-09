@@ -90,11 +90,11 @@ const SQUARE = [2, 2.5], // the section's power at the waist and at the chest: 2
     tall: 0.14,
     sag: 0.25,
     spread: 2,
-    waist: 2.8,
-    hip: 1.4,
-    chest: 1.4,
-    deep: 1.4,
-    upper: 2.5,
+    waist: 3.2,
+    hip: 1.6,
+    chest: 1.55,
+    deep: 2.1,
+    upper: 3.8,
   }, // a heavy build's belly: metres for each unit of
   // breadth past `from`; a large one hangs lower and spreads taller (`sag`, `spread`), and on a rotund build (not pregnancy)
   // fills the waist, flanks and lower ribs roundly (`waist`, `hip`, `chest`, `deep`, `upper`) so it keeps its girth from the front and when seated

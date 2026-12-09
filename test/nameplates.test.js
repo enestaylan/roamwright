@@ -272,3 +272,68 @@ test('createNameplates anchors standing, seated, lying, and eligible dead actors
   assert.ok(standing.plate.position.y - lying.plate.position.y > 1.0, 'lying sprite sits far lower than standing');
   assert.ok(Math.hypot(standing.plate.position.x - standHead.x, standing.plate.position.z - standHead.z) < 0.02);
 });
+
+test('colliding labels stack over their own heads or drop, and never step beside onto a neighbour', () => {
+  const camera = new THREE.PerspectiveCamera(50, 1100 / 620, 0.2, 100);
+  camera.position.set(0, 1.95, 4.0);
+  camera.lookAt(0, 1.4, 0);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+
+  const makeStub = (id, name, x, z) => ({
+    id,
+    def: { name, sub: 'Guest' },
+    group: { visible: true, scale: { y: 1 } },
+    x,
+    y: 0,
+    z,
+    height: 1.5,
+    dist: Math.hypot(x, 0.45, z - 4.0),
+    range: 10,
+    pose: 'sit',
+    plate: null,
+    plateH: 1,
+    plateOnCard: false,
+    plateA: 0,
+    plateBeside: false,
+    sx: 0,
+    sy: 0,
+    ph: 0,
+    want: 0,
+  });
+
+  // Near and far sit along the same camera ray so their overhead plates collide; neighbour sits to their right.
+  const near = makeStub('near', 'Alden', 0, 2.0),
+    far = makeStub('far', 'Bram', 0.02, 1.5),
+    neighbour = makeStub('nbr', 'Cora', 0.72, 1.5);
+  let topBlockY = 0;
+  const plates = createNameplates({
+    camera,
+    renderer: { initTexture() {} },
+    labelRange: createLabelRange(6, 10),
+    actors: [near, far, neighbour],
+    getViewportWidth: () => 1100,
+    getViewportHeight: () => 620,
+    getFrame: () => 1,
+    platesPerFrame: 4,
+    blocked: (_l, t) => t < topBlockY,
+    createCanvas: createStubCanvas,
+  });
+
+  // Case 1: With vertical room above, both near and far stay centered over their own heads (near lower, far stacked higher).
+  plates.updatePlates(0.1);
+  plates.updatePlates(0.2);
+  assert.ok(near.plate.visible && far.plate.visible && neighbour.plate.visible);
+  assert.equal(near.plateBeside, false);
+  assert.equal(far.plateBeside, false);
+  assert.ok(far.plate.center.y < near.plate.center.y, `farther label stacks higher (${far.plate.center.y} vs ${near.plate.center.y})`);
+
+  // Case 2: When HUD blocks the stacked slot above near, far drops/fades instead of stepping beside onto neighbour.
+  const nearTop = near.sy - 40;
+  topBlockY = nearTop - 6;
+  plates.updatePlates(0.2);
+  assert.equal(near.plateBeside, false);
+  assert.equal(far.plateBeside, false);
+  assert.equal(far.want, 0, 'farther colliding label drops instead of stepping beside onto a neighbour');
+  assert.ok(neighbour.want > 0.01 && neighbour.plateBeside === false);
+});
