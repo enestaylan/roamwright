@@ -415,7 +415,7 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     // Seated broad or rotund builds clear their torso and belly instead of letting the sit pose's inward arm angle pinch them slim.
     if (w.seated > FELT && !w.act && a.kind === 'human') {
       const look = a.def?.look,
-        wide = look ? clamp(Math.max(0, (look.w || 1) - 1) * 0.22 + Math.max(0, (look.belly || 0) - 0.03) * 1.4, 0, 0.24) : 0;
+        wide = look ? clamp(Math.max(0, (look.w || 1) - 1) * 0.16 + Math.max(0, (look.belly || 0) - 0.03) * 0.8, 0, 0.16) : 0;
       if (wide > 0) {
         outL -= wide * w.seated;
         outR += wide * w.seated;

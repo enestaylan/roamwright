@@ -31,8 +31,8 @@ const PLATE_CANVAS_WIDE = 4; // canvas width in plate-height units
 const LETTER_MARGIN = 0.3; // horizontal padding around measured lettering, in plate heights
 const TEXT_MOST = 3.9; // estimated text width in plate heights before canvas measurement
 const DEFAULT_HEAD_CLEARANCE = 0.35; // metres above actor/group top at standing reading distance
-const MIN_HEAD_CLEARANCE = 0.12; // metres above a posed head up close so labels stay over the head and clear of top HUD bars
-const HEAD_CLEARANCE_PER_M = 0.055; // close-up overhead clearance per metre from the camera, capped at headClearance
+const MIN_HEAD_CLEARANCE = 0.06; // metres above a posed head up close (canvas already carries ~26% bottom margin)
+const HEAD_CLEARANCE_PER_M = 0.038; // close-up overhead clearance per metre from the camera, capped at headClearance
 const DEFAULT_SHOULDER_RATIO = 0.76; // fraction of actor height for side-of-shoulder fallback: 1.37 m up a figure of full size
 const HEAD_CENTRE_LOCAL = 0.14; // head centre above the neck bone in figure units (NECK 1.53 -> 1.67)
 const HEAD_RADIUS = 0.13; // crown above the head centre in figure units (1.67 + 0.13 = 1.80)
@@ -69,7 +69,8 @@ export function actorPlateAnchor(
     if (!beside) {
       out.y = crownY + headClearance;
     } else {
-      const drop = (1 - shoulderRatio) * actor.height;
+      // Keep a posed fallback label beside the head/upper shoulders so it stays clear of chair backs and tabletops.
+      const drop = Math.min((1 - shoulderRatio) * actor.height, 0.18 * actor.height);
       const floorY = Math.min(actor.y, out.y);
       out.y = Math.max(floorY + HEAD_RADIUS * scaleY, crownY - drop);
     }
