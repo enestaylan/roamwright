@@ -12,14 +12,13 @@
 // there are no workers the page builds every house. All blocks' walls are one batch, all their roofs another, and so on: each
 // block is a piece of the batch, culled by its own bounds, and the blocks in view are one draw call a material.
 import * as THREE from 'three';
-import { quadParts } from '../geometry/quad-parts.js';
-import { geometryOf } from '../geometry/builder.js';
 import { isPlain } from '../geometry/house-kit-pool.js';
 import { insertPartGroups } from '../geometry/part-ranges.js';
 import { createGroundLookahead } from '../motion/ground-lookahead.js';
 import { fadingOf } from './material-lod.js';
 import { createBlockDissolve, DISSOLVE_MS } from './settlement-dissolve.js';
 import { createBlockWarmer } from './settlement-quarter-warm.js';
+import { createQuarterStager, prepareBlockParts } from './settlement-quarter-stage.js';
 import { blockReach } from '../runtime/settlement-reach.js';
 
 // A block's arrays are padded: four bytes to a normal and a colour, which the card keeps as they are, where it kept a four-byte
@@ -27,18 +26,15 @@ import { blockReach } from '../runtime/settlement-reach.js';
 // program of its own (vertex alpha): so the blocks are drawn in twins of the kit's materials (`blockMaterial`), for a material
 // drawn both ways switched programs at every draw.
 const PADDED = true;
-const castsShadow = kind => kind !== 'glass' && kind !== 'trim' && kind !== 'stain';
-const outOfMirror = kind => kind === 'wood' || kind === 'trim' || kind === 'cloth' || kind === 'stain'; // a mirror shows walls, roofs and windows, not the woodwork
-// A kind's batch, cast and received in the passes it belongs to: the woodwork on layer 1 alone, which a mirror leaves out.
+// A kind's batch, cast and received in the passes it belongs to: woodwork (wood, trim, cloth, stain) on layer 1 alone, which a mirror leaves out.
 function dressBatch(mesh, kind) {
-  mesh.castShadow = castsShadow(kind);
+  mesh.castShadow = kind !== 'glass' && kind !== 'trim' && kind !== 'stain';
   mesh.receiveShadow = kind !== 'stain';
   mesh.matrixAutoUpdate = false;
-  if (!outOfMirror(kind)) return;
-  mesh.layers.disable(0); // drawn on layer 1 alone, which the mirror leaves out (keeping a still caster's mark)
+  if (kind !== 'wood' && kind !== 'trim' && kind !== 'cloth' && kind !== 'stain') return;
+  mesh.layers.disable(0);
   mesh.layers.enable(1);
 }
-// A budget that runs every step at once, for a world that paces nothing.
 const unpaced = {
   task: step =>
     function runAtOnce(...args) {
@@ -46,8 +42,6 @@ const unpaced = {
       return true;
     },
 };
-// The bytes a block's arrays of one kind take on the card
-const bytesOf = parts => Object.values(parts).reduce((sum, array) => sum + array.byteLength, 0);
 
 /**
  * The streaming of settlements' detailed blocks, bound to a world's house kit, materials, renderer and clock.
@@ -83,8 +77,10 @@ const bytesOf = parts => Object.values(parts).reduce((sum, array) => sum + array
  * @param {number} [o.dissolveMs] - Milliseconds a batch of blocks dissolves in or out over.
  * @param {number} [o.maxLandingsPerFrame=1] - Maximum worker-built blocks allowed to send or install per live frame across all quarters.
  * @param {number} [o.maxTendsPerFrame=1] - Maximum kit batches per quarter tended ahead of growth per live frame.
+ * @param {{ prepare: Function } | null} [o.preShow] - Optional `createPreShow` coordinator used by `prepareQuarters` to pace staged uploads.
+ * @param {() => Promise<void>} [o.painted] - Frame yield callback used by `prepareQuarters`.
  * @param {() => number} [o.now] - The clock, in milliseconds.
- * @returns {{ Quarter: Function, updateQuarters: () => void, quarters: object[] }} `Quarter(town, parent, { cell, near, lean, materialOf, quadFaces })`:
+ * @returns {{ Quarter: Function, updateQuarters: () => void, prepareQuarters: Function, quarters: object[] }} `Quarter(town, parent, { cell, near, lean, materialOf, quadFaces })`:
  * a town's (`createTowns`) houses in cells `cell` metres to a side (40), under `parent`, with a near reach of its own (`near`
  * metres), a lean shell, and an optional `materialOf(kind)` override returning the material for a kit kind. A quarter
  * may set `quadFaces` to share a repeating index for four-vertex faces. `quarter.add(spec, ids)`
@@ -113,6 +109,8 @@ export function createQuarterStream({
   dissolveMs = DISSOLVE_MS,
   maxLandingsPerFrame = 1,
   maxTendsPerFrame = 1,
+  preShow = null,
+  painted,
   now = () => performance.now(),
 }) {
   const { KIT_KEYS, genHouse, kitNew, kitCounts, addLitWindows, litWindowCount, takeLitWindows } = houseKit;
@@ -349,21 +347,11 @@ export function createQuarterStream({
     // Starts the block's pieces of the kinds asked of it on their way to the quarter's batches (PieceBatch.upload): a large block
     // written whole held a frame 14 to 29 ms.
     send(b) {
-      const { parts, windows, spheres } = this.kitParts(b);
-      b.sending = { windows, pieces: [] };
-      KIT_KEYS.forEach((k, kit) => {
-        const part = parts[kit];
-        if (!part?.position.length) return;
-        const fromWorker = this.quadFaces && b.pool && !b.mine.length;
-        const sourceVertices = fromWorker ? b.pool.ends.at(-1)[kit] / 3 : part.position.length / 3;
-        const packed = this.quadFaces && !fromWorker ? quadParts(part) : part;
-        const batch = this.batches[k],
-          ticket = batch.upload(geometryOf(packed, spheres?.[kit]));
-        // Keep the reach and eviction budget in the original triangle-list bytes.
-        const bytes = (bytesOf(part) / (part.position.length / 3)) * sourceVertices;
-        b.sending.pieces.push({ kit, batch, ticket, bytes, tris: sourceVertices / 3 });
-      });
-      b.pool = b.B = null;
+      const { windows, prepared } = prepareBlockParts(this, b, KIT_KEYS);
+      b.sending = {
+        windows,
+        pieces: prepared.map(p => ({ kit: p.kit, batch: p.batch, ticket: p.batch.upload(p.geometry), bytes: p.bytes, tris: p.tris })),
+      };
     }
     // Writes up to `bytes` more of the block's pieces, one after another; returns the bytes written
     sendMore(b, bytes) {
@@ -496,5 +484,20 @@ export function createQuarterStream({
     if (quarters.length) firstQuarter = (firstQuarter + 1) % quarters.length;
     fades.stepArrive(at);
   }
-  return { Quarter, updateQuarters, quarters };
+  const prepareQuarters = createQuarterStager({
+    quarters,
+    kitKeys: KIT_KEYS,
+    reach,
+    ground,
+    fades,
+    handOver,
+    buildHouse,
+    preShow,
+    painted,
+    now,
+    onAbortJob: b => {
+      if (!(b.want & SMALL)) shellJobs = Math.max(0, shellJobs - 1);
+    },
+  });
+  return { Quarter, updateQuarters, prepareQuarters, quarters };
 }

@@ -444,3 +444,56 @@ test('prepare waits for GPU upload fences, yields when shared upload budget is f
   abortingPreShow.dispose();
   preShow.dispose();
 });
+
+test('prepare paces custom GPU upload tasks through the shared budget, GPU fence, and onDone hooks', async () => {
+  const SYNC_STATUS = 0x9114;
+  const SIGNALED = 0x9119;
+  const createdSyncs = [];
+  const deletedSyncs = [];
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 0x9117,
+    SYNC_STATUS,
+    SIGNALED,
+    fenceSync() {
+      const token = { id: createdSyncs.length + 1 };
+      createdSyncs.push(token);
+      return token;
+    },
+    getSyncParameter: () => SIGNALED,
+    deleteSync: token => deletedSyncs.push(token),
+    flush() {},
+  };
+  const renderer = { ...mockRenderer(), getContext: () => gl };
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  let frames = 0;
+  let handOver;
+  const painted = async () => {
+    frames++;
+    handOver.frameDrawn();
+  };
+  handOver = createHandOver({ painted, frameShare: () => 500 });
+  const preShow = createPreShow({ renderer, scene, camera, handOver, painted, maxBytesPerFrame: 500 });
+
+  const finished = [];
+  const makeTask = (name, total) => {
+    let remaining = total;
+    return {
+      step(maxBytes) {
+        const sent = Math.min(remaining, maxBytes);
+        remaining -= sent;
+        return sent;
+      },
+      done: () => remaining <= 0,
+      onDone: () => finished.push(name),
+    };
+  };
+
+  const summary = await preShow.prepare([], { uploads: [makeTask('block-a', 800), makeTask('block-b', 400)] });
+  assert.equal(summary.bytes, 1200);
+  assert.deepEqual(finished, ['block-a', 'block-b']);
+  assert.ok(frames >= 3, `expected multi-frame pacing + final fence yield, got ${frames}`);
+  assert.ok(createdSyncs.length >= 2, 'marked GPU fence on heavy upload slices');
+  assert.deepEqual(deletedSyncs, createdSyncs, 'cleaned up every fence sync');
+  preShow.dispose();
+});

@@ -44,9 +44,16 @@ class Batch extends THREE.Object3D {
     this.material = material;
     this.quadFaces = quadFaces;
     this.pieces = new Map();
+    this.used = { vertices: 0, indices: 0 };
+    this.reservedCalls = [];
+    this.droppedUploads = [];
     this.next = 0;
   }
   tend() {}
+  reserve(vertices, indices = 0) {
+    this.reservedCalls.push({ vertices, indices });
+    return false;
+  }
   materialView(material) {
     return new THREE.Mesh(undefined, material);
   }
@@ -56,7 +63,11 @@ class Batch extends THREE.Object3D {
   stepUpload(ticket) {
     ticket.id = this.next++;
     this.pieces.set(ticket.id, ticket.geometry);
-    return 1;
+    this.used.vertices += ticket.geometry?.attributes?.position?.count ?? 0;
+    return 100;
+  }
+  dropUpload(ticket) {
+    this.droppedUploads.push(ticket);
   }
   show() {}
   setView() {}
@@ -410,4 +421,83 @@ test('Quarter accepts a materialOf option overriding per-kind materials without 
   const q = new Quarter({ hide: () => {} }, new THREE.Group(), { materialOf: kind => (kind === 'stone' ? customStone : materials[kind]) });
   assert.equal(q.batches.stone.material, customStone);
   assert.equal(q.batches.wall.material, materials.wall);
+});
+
+test('prepareQuarters drops out-of-range departure blocks, reserves once, and routes destination uploads through preShow', async () => {
+  const houseKit = createHouseKit({ shapes });
+  const materials = Object.fromEntries(KINDS.map(kind => [kind, new THREE.MeshStandardMaterial({ name: kind })]));
+  const camera = new THREE.PerspectiveCamera();
+  const hidden = new Set();
+  const town = { hide: (ids, on) => ids.forEach(id => (on ? hidden.add(id) : hidden.delete(id))) };
+  const preShowCalls = [];
+  const preShow = {
+    async prepare(_roots, { uploads = [], signal } = {}) {
+      preShowCalls.push(uploads.length);
+      for (const task of uploads) {
+        signal?.throwIfAborted();
+        while (!task.done()) task.step(1024);
+        task.onDone?.();
+      }
+      return { textures: 0, geometries: 0, bytes: uploads.length * 100 };
+    },
+  };
+  let yields = 0;
+  const painted = async () => {
+    yields++;
+  };
+  const { Quarter, updateQuarters, prepareQuarters } = createQuarterStream({
+    houseKit,
+    materials,
+    arriving: { value: 1 },
+    fading: material => material,
+    PieceBatch: Batch,
+    camera,
+    ground: () => 0,
+    reach: { near: 90, far: null },
+    handOver: { anyFrameDrawn: () => true, countHanded: () => {}, frameFull: () => false, shareLeft: () => Infinity },
+    preShow,
+    painted,
+  });
+
+  const q = new Quarter(town, new THREE.Group(), { cell: 40 });
+  const houseAt = (x, z, seed) => ({
+    x,
+    y: 0,
+    z,
+    w: 8,
+    d: 8,
+    h: 7,
+    rot: 0,
+    form: 'gable',
+    style: 'any',
+    col: [0.6, 0.5, 0.4],
+    rc: [0.4, 0.2, 0.1],
+    seed,
+    rise: 3,
+  });
+  // Departure block near (0, 0) and two destination blocks near (1000, 0).
+  q.add(houseAt(10, 10, 1), [1]);
+  q.add(houseAt(1005, 5, 2), [2]);
+  q.add(houseAt(1045, 5, 3), [3]);
+
+  // First build the departure block live at (0, 0).
+  camera.position.set(10, 5, 10);
+  for (let i = 0; i < 4; i++) updateQuarters();
+  assert.ok(q.list[0].held > 0, 'departure block stands before travel');
+  assert.equal(q.list[1].held, 0, 'destination block not built yet');
+
+  // Stage arrival at (1020, 5, 5): drops departure block outright, reserves batches once, uploads both via preShow.
+  const staged = await prepareQuarters({ x: 1020, y: 5, z: 5 });
+  assert.equal(staged, 2, 'staged both destination blocks');
+  assert.equal(q.list[0].held, 0, 'departure block dropped outright before destination allocation');
+  assert.ok(q.list[1].held > 0 && q.list[2].held > 0, 'destination blocks installed');
+  assert.equal(q.list[1].fading, null, 'staged arrival installs outright with no fade-in');
+  assert.equal(q.list[2].fading, null);
+  assert.equal(hidden.has(1), false, 'departure far house restored');
+  assert.equal(hidden.has(2) && hidden.has(3), true, 'destination far houses replaced');
+  assert.equal(preShowCalls.length, 1, 'routed staged quarter uploads through preShow.prepare');
+  assert.ok(preShowCalls[0] > 0);
+  assert.equal(q.batches.wall.reservedCalls.length, 1, 'pre-reserved wall batch once for both blocks');
+  assert.ok(yields >= 1, 'yielded frames during staged build');
+  assert.equal(q.job, null, 'no leftover active jobs after staging');
 });

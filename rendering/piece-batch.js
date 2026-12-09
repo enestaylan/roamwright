@@ -107,6 +107,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.quadFaces = quadFaces;
       if (quadFaces) quadIndex ??= quadIndexFor(renderer);
       this.room = { vertices, indices };
+      this.reserved = null;
       this.fit = fit;
       this.held = { vertices: 0, indices: 0 }; // what the buffers have room for
       this.used = { vertices: 0, indices: 0 }; // and what the pieces fill
@@ -369,6 +370,9 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     }
     grow() {
       buffers.grow(this);
+    }
+    reserve(vertices, indices = 0) {
+      return buffers.reserve(this, vertices, indices);
     }
     needsPack(use) {
       return buffers.needsPack(this, use);
