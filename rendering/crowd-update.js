@@ -61,6 +61,8 @@ const defaultHash = createHash(42);
  * @param {(x: number, y: number, salt?: number) => number} [options.hash] Seeded 2D hash for tint selection.
  * @param {number} [options.press=0] Group-wide press depth tier (`0` open, `1` front gathering rank, `2` deep packed press).
  * @param {boolean} [options.pressShadow=true] Whether group members cast shadows when rendered in the packed press tier.
+ * @param {string} [options.uniform] The kind whose uniformed looks the members wear (`createLookPicker`'s `uniforms`), when
+ *   it is not their own kind: a company of its own dress that stands, braces and fights as its kind does. Defaults to `kind`.
  * @returns {object} Registered crowd record.
  */
 export function registerCrowd(
@@ -71,7 +73,7 @@ export function registerCrowd(
   cz,
   range,
   kind,
-  { beasts = null, space = 'world', groundAt = null, hash = defaultHash, press = 0, pressShadow = true } = {},
+  { beasts = null, space = 'world', groundAt = null, hash = defaultHash, press = 0, pressShadow = true, uniform = kind } = {},
 ) {
   for (let i = 0; i < list.length; i++) {
     Object.assign(list[i], GROUND_UNKNOWN);
@@ -98,6 +100,7 @@ export function registerCrowd(
     cz,
     range,
     kind,
+    uniform,
     festival: kind === 'fete',
     space,
     hours: '',

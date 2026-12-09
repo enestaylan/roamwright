@@ -62,16 +62,54 @@ function hood(fig, head) {
   body.tv = 0;
 }
 
-// A helmet: a skull-cap with a brim, a nasal bar and cheek plates.
+// A helmet: a skull-cap with a brim, a nasal bar and cheek plates; with `helm: 'grille'`, a grilled face-guard in place of the
+// nasal bar, hiding the face.
 function helm(fig, head) {
-  const { metal, metalEdge, body, HY, lod } = fig,
+  const { L, metal, metalEdge, body, HY, lod } = fig,
     { hd } = head;
   if (!lod) body.tv = garmentTag(0, KIND.plate);
   hd.sc(sculptMesh('helm', 7, capFn(1.1, 1.065, 1.085, 0, 0, 0, null, OVER_SKULL)), metal, metal, (x, y) => y < 0.27, HY);
   body.tv = 0;
   hd.add(U.cyl16, metalEdge, TRS(0, HY + 0.027, -0.003, 0.182, 0.015, 0.226));
-  hd.box(0, HY - 0.006, 0.108, 0.014, 0.075, 0.01, metal);
+  if (L.helm === 'grille') grille(fig, head);
+  else hd.box(0, HY - 0.006, 0.108, 0.014, 0.075, 0.01, metal);
   for (const s of [-1, 1]) hd.box(s * 0.082, HY - 0.045, 0.02, 0.01, 0.1, 0.075, metal);
+}
+
+// A grilled face-guard: upright bars on an arc before the face, from under the brim to below the chin, between the cheek
+// plates, crossed by bands. Its arc's half-width and depth from the head's middle (metres), how far round it reaches each way
+// (radians), where it starts and ends against the brim, how many bars a near and a far head have, the bands' heights and the
+// bars' thickness.
+const GRILLE = {
+  half: [0.1, 0.134],
+  middle: -0.003,
+  reach: 1.05,
+  top: 0.024,
+  chin: -0.132,
+  bars: [9, 5],
+  bands: [0.002, -0.052, -0.106],
+  bar: 0.0075,
+};
+function grille(fig, head) {
+  const { metal, metalEdge, HY, lod } = fig,
+    { hd } = head,
+    G = GRILLE,
+    bars = G.bars[lod ? 1 : 0],
+    angle = k => G.reach * ((2 * k) / (bars - 1) - 1),
+    x = a => G.half[0] * Math.sin(a),
+    z = a => G.middle + G.half[1] * Math.cos(a);
+  for (let k = 0; k < bars; k++) {
+    const a = angle(k);
+    hd.box(x(a), HY + (G.top + G.chin) / 2, z(a), G.bar, G.top - G.chin, G.bar, metal, a);
+  }
+  for (const y of G.bands)
+    for (let k = 0; k + 1 < bars; k++) {
+      const a0 = angle(k),
+        a1 = angle(k + 1),
+        dx = x(a1) - x(a0),
+        dz = z(a1) - z(a0);
+      hd.box((x(a0) + x(a1)) / 2, HY + y, (z(a0) + z(a1)) / 2, G.bar, G.bar, Math.hypot(dx, dz) + G.bar, metalEdge, Math.atan2(dx, dz));
+    }
 }
 
 // A broad-brimmed hat of felt, over the hair: a soft crown, narrowing and creased at the top, and a wide brim that droops at its edge.

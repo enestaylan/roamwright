@@ -139,7 +139,7 @@ export function bakeCrowdWalks(geos, variant, crowdPose) {
  * Creates a crowd look picker from generic or world-extended uniform, bearer, and role tables.
  *
  * @param {object} [options]
- * @param {Record<string, number[]>} [options.uniforms=DEFAULT_UNIFORMS] Uniformed look index lists keyed by crowd kind.
+ * @param {Record<string, number[]>} [options.uniforms=DEFAULT_UNIFORMS] Uniformed look index lists keyed by crowd kind, or by the uniform a crowd wears (`registerCrowd`).
  * @param {Record<string, number>} [options.bearers=DEFAULT_BEARERS] Bearer look indices keyed by crowd kind.
  * @param {number} [options.soldierBearer=DEFAULT_SOLDIER_BEARER] Fallback bearer look index for kinds absent from `bearers`.
  * @param {Record<string, number[]>} [options.byRole=DEFAULT_BY_ROLE] Civilian look index pools keyed by member role.
@@ -153,7 +153,7 @@ export function createLookPicker({
 } = {}) {
   return function pickLook(group, member, index, pick) {
     const choices =
-      uniforms[group.kind] ||
+      uniforms[group.uniform ?? group.kind] ||
       (group.kind === 'camp' || group.kind === 'guard'
         ? [6]
         : group.kind === 'sappers'
