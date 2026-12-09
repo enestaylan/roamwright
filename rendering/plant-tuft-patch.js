@@ -50,10 +50,11 @@ export function createTuftPatch({ camera, scene, currentSpace, density, tuftGeom
   // the cell's width in metres. `rings`: the patch's grids, each about the walker ({ cell: metres across a cell, half: cells from the
   // walker to its edge at full density, refill: metres the walker moves before it is filled again }), finest first: a stand that is close
   // near the eye and thins with distance, each ring's tufts shrinking away before its edge, as the next ring's grow, so that none appears or goes at a fill.
-  // Returns `{ update, release }`: `update` is called every frame, fills only cells entering a ring, moves the last active tuft into a
-  // departing one's slot and shows the patch only near the ground. `release` takes a patch out of the scene for a place let go when the
-  // viewer leaves it and gives up what is the patch's own (its instance buffers, its tufts' geometries and their shared material), for
-  // the place makes a patch afresh when it is built again.
+  // Returns `{ update, refresh, release }`: `update` is called every frame, fills only cells entering a ring, moves the last active tuft into a
+  // departing one's slot and shows the patch only near the ground. `refresh(x0, z0, x1, z1)` marks rings overlapping that box (or all rings
+  // when called with no arguments) to refill on the next visible update, for when the caller's `place` rule changes. `release` takes a patch
+  // out of the scene for a place let go when the viewer leaves it and gives up what is the patch's own (its instance buffers, its tufts'
+  // geometries and their shared material), for the place makes a patch afresh when it is built again.
   function tuftPatch(home, ground, place, rings = ONE_RING) {
     const ringed = rings.length > 1,
       uCam = { value: new THREE.Vector3() },
@@ -133,6 +134,9 @@ export function createTuftPatch({ camera, scene, currentSpace, density, tuftGeom
       uR.value = dense * CELL * 0.96;
       updateGrid(camera.position.x, camera.position.z, dense / HALF);
     }
+    function refresh(x0, z0, x1, z1) {
+      updateGrid.invalidate(x0, z0, x1, z1);
+    }
     function release() {
       for (const patch of patches) {
         scene.remove(patch.mesh);
@@ -141,7 +145,7 @@ export function createTuftPatch({ camera, scene, currentSpace, density, tuftGeom
       }
       material.dispose();
     }
-    return { update, release };
+    return { update, refresh, release };
   }
   return { tuftPatch };
 }

@@ -129,6 +129,7 @@ function paintPlaces(g, land, T, L, names, hits, zoom, o) {
   const at = loc => [T.X(loc.x), T.Z(loc.z)],
     picked = o.selection && o.selection.ref;
   for (const loc of land.locations) {
+    if (!o.placeOpen(loc)) continue;
     const [x, y] = at(loc);
     if (loc.kind === 'city' && L.cities) {
       o.drawGlyph(g, 'cities', x, y, T.u * 1.15);
@@ -143,19 +144,20 @@ function paintPlaces(g, land, T, L, names, hits, zoom, o) {
   }
   if (L.regions)
     for (const loc of land.locations)
-      if (loc.kind === 'region' && !(loc.zoom > zoom)) {
+      if (o.placeOpen(loc) && loc.kind === 'region' && !(loc.zoom > zoom)) {
         const p = names.on(spacedCaps(loc.name), ...at(loc), 13 * T.u, { italic: true, color: 'rgba(243,236,217,.82)' });
         if (p) hits.push({ x: p.x, y: p.y, r: 26 * T.u, loc });
       }
   if (L.cities && zoom >= DISTRICTS_FROM)
     for (const loc of land.locations)
-      if (loc.kind === 'district') {
+      if (o.placeOpen(loc) && loc.kind === 'district') {
         const p = names.on(loc.name, ...at(loc), 11.5 * T.u, { italic: true, color: 'rgba(243,236,217,.9)' });
         if (p) hits.push({ x: p.x, y: p.y, r: 20 * T.u, loc });
       }
   if (L.landmarks)
     for (const loc of land.locations)
-      if (loc.kind === 'landmark' && loc !== picked && (zoom >= LANDMARKS_FROM || loc.iso)) names.beside(loc.name, ...at(loc), 11.5 * T.u);
+      if (o.placeOpen(loc) && loc.kind === 'landmark' && loc !== picked && (zoom >= LANDMARKS_FROM || loc.iso))
+        names.beside(loc.name, ...at(loc), 11.5 * T.u);
   o.paintPlaces?.(g, land, T, L, names, hits);
 }
 
@@ -236,6 +238,7 @@ function paintVisitor(g, T, L, names, o) {
  * @param {{ x: number, z: number, space: string, ev?: object }[]} [options.marks=[]] Marks of things to watch, each in a
  *   land by its `space` id.
  * @param {(mark: object) => boolean} [options.markOpen] Whether a mark shows on the sheet.
+ * @param {(loc: object) => boolean} [options.placeOpen] Whether a place of `land.locations` shows on the sheet.
  * @param {(mark: object) => boolean} [options.markShown] Whether a mark shows on the mini-map.
  * @param {(mark: object) => string} [options.markLabel] The short label written in one mark.
  * @param {(mark: object) => string} [options.markTitle] The name written beside one mark, close in.
@@ -267,6 +270,7 @@ export function paintLandSheet(g, view, options) {
     plots,
     marks = [],
     markOpen = () => true,
+    placeOpen = () => true,
     markShown = () => true,
     markLabel = () => '',
     markTitle = () => '',
@@ -327,13 +331,15 @@ export function paintLandSheet(g, view, options) {
       waypoint,
       elapsed,
       hereLabel,
+      placeOpen,
       paintPlaces: paintOwnPlaces,
     };
   hits.length = 0;
   // names keep off the marks, the scale bar and the north arrow
   for (const c of clusters) names.keep(c.x, c.y, (c.list.length > 1 ? 15 : 11) * u); // a counted mark is drawn larger, with its glow
   for (const loc of land.locations)
-    if ((loc.kind === 'city' && L.cities) || (loc.kind === 'landmark' && L.landmarks)) names.keep(T.X(loc.x), T.Z(loc.z), 6 * u);
+    if (placeOpen(loc) && ((loc.kind === 'city' && L.cities) || (loc.kind === 'landmark' && L.landmarks)))
+      names.keep(T.X(loc.x), T.Z(loc.z), 6 * u);
   if (here && L.player) names.keep(T.X(visitor.x), T.Z(visitor.z), 8 * u);
   const foot = h - bottomInset * u; // where the scale bar and north arrow stand
   names.keep(48 * u, foot - 14 * u, 48 * u);

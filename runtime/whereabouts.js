@@ -74,6 +74,7 @@ export function inSentence(name) {
  * @param {Record<string, { reach: number, weight: number, from: boolean, marked: number }>} [options.kinds=DEFAULT_PLACE_KINDS]
  * @param {(x: number, z: number, space: object) => string | null} [options.customPlaceName] Optional override returning a custom place name for a land (return null to use default location lookup).
  * @param {(loc: object) => boolean} [options.isExcludedAnchor] Return true to skip a location as a "distance from" anchor.
+ * @param {(loc: object) => boolean} [options.isLocationShown] Return true when a location currently exists in the world.
  * @param {number} [options.regionReach=1800] Maximum metres from a region centre within which it is named; a region location's
  *   own `reach` (metres) stands for it, for a region smaller than the land's others.
  * @param {string} [options.defaultSpaceId='world'] Space id assumed when `loc.space` is omitted.
@@ -89,6 +90,7 @@ export function createWhereabouts({
   kinds = DEFAULT_PLACE_KINDS,
   customPlaceName,
   isExcludedAnchor = () => false,
+  isLocationShown = () => true,
   regionReach = 1800,
   defaultSpaceId = 'world',
   points = COMPASS_CARDINALS,
@@ -99,6 +101,7 @@ export function createWhereabouts({
   const where = { name: '', way: '', loc: null, m: 0, point: 0 };
 
   function placeOf(loc) {
+    if (!isLocationShown(loc)) return false;
     const sp = getSpace();
     if ((loc.space ?? defaultSpaceId) !== sp.id) return false;
     if (sp.flyable) {
