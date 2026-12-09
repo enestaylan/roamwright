@@ -2,39 +2,66 @@
 // from them (a village's houses): built once for a land and kept while it stands.
 const ROAD_CELL = 64; // metres to a cell's side; a question looks in its own cell and the eight about it
 
-// The roads' segments filed by the cells they cross, each with its start, run and half-width.
-function cellsOf(roads) {
-  const grid = new Map();
+// A road list as its pre-computed cell entries (`[cellKey, segment]`) and world bounds `[x0, z0, x1, z1]` expanded by half-width.
+function segmentsOf(roads) {
+  const entries = [];
+  let x0 = Infinity,
+    z0 = Infinity,
+    x1 = -Infinity,
+    z1 = -Infinity;
   for (const road of roads) {
+    const half = road.w / 2;
     for (let i = 1; i < road.pts.length; i++) {
       const a = road.pts[i - 1],
         b = road.pts[i],
         dx = b[0] - a[0],
         dz = b[1] - a[1],
-        segment = { x: a[0], z: a[1], dx, dz, length2: dx * dx + dz * dz || 1, half: road.w / 2 };
-      const i0 = Math.floor(Math.min(a[0], b[0]) / ROAD_CELL),
-        i1 = Math.floor(Math.max(a[0], b[0]) / ROAD_CELL),
-        j0 = Math.floor(Math.min(a[1], b[1]) / ROAD_CELL),
-        j1 = Math.floor(Math.max(a[1], b[1]) / ROAD_CELL);
-      for (let j = j0; j <= j1; j++)
-        for (let i = i0; i <= i1; i++) {
-          const key = i * 65536 + j;
-          if (!grid.has(key)) grid.set(key, []);
-          grid.get(key).push(segment);
-        }
+        segment = { x: a[0], z: a[1], dx, dz, length2: dx * dx + dz * dz || 1, half };
+      const minX = Math.min(a[0], b[0]),
+        maxX = Math.max(a[0], b[0]),
+        minZ = Math.min(a[1], b[1]),
+        maxZ = Math.max(a[1], b[1]);
+      if (minX - half < x0) x0 = minX - half;
+      if (maxX + half > x1) x1 = maxX + half;
+      if (minZ - half < z0) z0 = minZ - half;
+      if (maxZ + half > z1) z1 = maxZ + half;
+      const i0 = Math.floor(minX / ROAD_CELL),
+        i1 = Math.floor(maxX / ROAD_CELL),
+        j0 = Math.floor(minZ / ROAD_CELL),
+        j1 = Math.floor(maxZ / ROAD_CELL);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) entries.push([i * 65536 + j, segment]);
     }
+  }
+  return { entries, bounds: [x0, z0, x1, z1] };
+}
+
+// The roads' segments filed by the cells they cross, each with its start, run and half-width.
+function cellsOf(roads) {
+  const grid = new Map();
+  for (const [key, segment] of segmentsOf(roads).entries) {
+    let list = grid.get(key);
+    if (!list) grid.set(key, (list = []));
+    list.push(segment);
   }
   return grid;
 }
 
 /**
- * The roads indexed for what must keep off them (a meadow's tufts, field walls).
+ * The roads indexed for what must keep off them (a meadow's tufts, field walls). The returned predicate also carries
+ * `add(strips, active = true)` for temporary clearings that can be removed and restored in place with no allocation.
  * @param {{ pts: number[][], w: number }[]} roads - Each road's line of `[x, z]` points and its width, metres.
- * @returns {(x: number, z: number, clear: number) => boolean} Whether (x, z) lies within `clear` metres (up to 64) of a road's edge.
+ * @returns {((x: number, z: number, clear: number) => boolean) & {
+ *   add: (strips: { pts: number[][], w: number }[], active?: boolean) => {
+ *     readonly active: boolean,
+ *     bounds: [number, number, number, number],
+ *     remove: () => boolean,
+ *     restore: () => boolean,
+ *   }
+ * }} Whether (x, z) lies within `clear` metres (up to 64) of an active road or clearing's edge.
  */
 function indexRoads(roads) {
   const grid = cellsOf(roads);
-  return (x, z, clear) => {
+  const near = (x, z, clear) => {
     const cx = Math.floor(x / ROAD_CELL),
       cz = Math.floor(z / ROAD_CELL);
     for (let j = cz - 1; j <= cz + 1; j++)
@@ -52,6 +79,46 @@ function indexRoads(roads) {
       }
     return false;
   };
+  near.add = (strips, active = true) => {
+    const { entries, bounds } = segmentsOf(strips);
+    let on = false;
+    function restore() {
+      if (on) return false;
+      for (let i = 0; i < entries.length; i++) {
+        const [key, segment] = entries[i];
+        let list = grid.get(key);
+        if (!list) grid.set(key, (list = []));
+        list.push(segment);
+      }
+      on = true;
+      return true;
+    }
+    function remove() {
+      if (!on) return false;
+      for (let i = 0; i < entries.length; i++) {
+        const [key, segment] = entries[i],
+          list = grid.get(key);
+        if (!list) continue;
+        const at = list.indexOf(segment);
+        if (at >= 0) {
+          list[at] = list[list.length - 1];
+          list.pop();
+        }
+      }
+      on = false;
+      return true;
+    }
+    if (active) restore();
+    return {
+      get active() {
+        return on;
+      },
+      bounds,
+      remove,
+      restore,
+    };
+  };
+  return near;
 }
 
 /**

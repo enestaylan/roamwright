@@ -26,8 +26,11 @@ const MAX_UPLOAD_GAP = 32;
  *   Called once after any levels change. `ranges` holds ascending `[start, count]` slot runs at even and odd indices,
  *   one run wherever changed slots stand fewer than 32 unchanged slots apart; `rangeCount` is the number of runs. Counts and bounds describe
  *   the current levels and are reused on later updates.
- * @returns {(x: number, z: number, density?: number) => boolean} Update using world X/Z. Density scales each
- *   level’s half-width from zero to full size. Returns true when at least one level changes.
+ * @returns {((x: number, z: number, density?: number) => boolean) & {
+ *   invalidate: (x0?: number, z0?: number, x1?: number, z1?: number) => void
+ * }} Update using world X/Z. Density scales each level’s half-width from zero to full size. Returns true when at least
+ *   one level changes. Calling `invalidate()` marks every ring stale so the next update refills it; passing world bounds
+ *   `(x0, z0, x1, z1)` marks only rings whose current square overlaps that box.
  * @example
  * ```js
  * import { createHash } from 'roamwright/math/random.js';
@@ -188,6 +191,22 @@ export function createScatterGrid({ rings, hash, seeds, fill, move, start, finis
     }
     if (changed) finish?.(grids);
     return changed;
+  };
+  update.invalidate = (x0, z0, x1, z1) => {
+    const bounded = x0 !== undefined;
+    for (let level = 0; level < grids.length; level++) {
+      const grid = grids[level];
+      if (!bounded) {
+        grid.halfUsed = -1;
+        continue;
+      }
+      if (grid.halfUsed <= 0) continue;
+      const minX = (grid.centreColumn - grid.halfUsed) * grid.cell,
+        maxX = (grid.centreColumn + grid.halfUsed) * grid.cell,
+        minZ = (grid.centreRow - grid.halfUsed) * grid.cell,
+        maxZ = (grid.centreRow + grid.halfUsed) * grid.cell;
+      if (maxX >= x0 && minX <= x1 && maxZ >= z0 && minZ <= z1) grid.halfUsed = -1;
+    }
   };
   return update;
 }

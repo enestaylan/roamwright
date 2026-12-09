@@ -24,6 +24,47 @@ test('a road index finds the roads within reach of their edges, and nothing beyo
   assert.equal(near(260, 0, 5), false, "past the road's end");
 });
 
+test('a road index adds, removes and restores temporary clearings without disturbing permanent roads', () => {
+  const near = indexRoads([
+    {
+      w: 6,
+      pts: [
+        [0, 0],
+        [200, 0],
+      ],
+    },
+  ]);
+  const clearing = near.add(
+    [
+      {
+        w: 40,
+        pts: [
+          [100, 120],
+          [160, 120],
+        ],
+      },
+    ],
+    false,
+  );
+  assert.equal(clearing.active, false);
+  assert.deepEqual(clearing.bounds, [80, 100, 180, 140]);
+  assert.equal(near(130, 120, 3), false, 'inactive clearing leaves the ground open');
+  assert.equal(clearing.remove(), false, 'removing an inactive clearing is a no-op');
+
+  assert.equal(clearing.restore(), true);
+  assert.equal(clearing.restore(), false, 'restoring twice is idempotent');
+  assert.equal(clearing.active, true);
+  assert.equal(near(130, 120, 3), true, 'restored clearing covers its interior');
+  assert.equal(near(130, 142, 3), true, 'restored clearing reaches past its half-width by clear');
+  assert.equal(near(130, 145, 3), false, 'beyond half-width plus clear');
+  assert.equal(near(100, 5, 3), true, 'permanent road stays indexed');
+
+  assert.equal(clearing.remove(), true);
+  assert.equal(clearing.active, false);
+  assert.equal(near(130, 120, 3), false, 'removed clearing gives the ground back');
+  assert.equal(near(100, 5, 3), true, 'permanent road still stands after clearing removal');
+});
+
 test('road distances measure to the nearest middle line, across cells, and are Infinity past their reach', () => {
   const distance = roadDistances([
     {
