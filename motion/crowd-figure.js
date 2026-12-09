@@ -38,6 +38,7 @@ export class CrowdFigure {
     this.ground = src.ground; // cached standing ground height (m), or undefined for dynamic movers
     this.onGround = src.onGround ?? false;
     this.steady = src.steady ?? false;
+    this.surge = src.surge ?? false; // a steady watcher who pushes in with a surge (crowd-alarms.js)
     this.graze = src.graze ?? false;
     // Original anchor before collider fitting, and collider count at last fit (-1: never).
     this.ox = src.ox ?? this.ax;

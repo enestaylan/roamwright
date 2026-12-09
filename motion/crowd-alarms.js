@@ -1,9 +1,12 @@
 import { sstep } from '../math/scalar.js';
 
 /**
- * Alarms that scatter a crowd, and a stage it turns to watch. Everyone within reach of a fresh alarm runs away from it, round
- * whatever stands in the way; once it has been quiet for a while they walk back to where their own routine has them. A person's
- * flight is kept on them as an offset from that routine, so the routine itself never changes.
+ * Alarms that scatter a crowd, surges that press it forward, and a stage it turns to watch. Everyone within reach of a fresh
+ * alarm runs away from it, round whatever stands in the way; once it has been quiet for a while they walk back to where their
+ * own routine has them. A surge is the opposite, for those standing to watch (`steady`) who join it (`surge` on their record):
+ * the onlookers round a ring or a stage push in toward its middle, the front ranks first, hold there, and walk back when it is
+ * over. A person's flight or press is kept on them as an offset from their routine, so the routine itself never changes; a
+ * steady watcher never flees, so the one offset serves both.
  *
  * A person is a plain record the crowd keeps: `fx`, `fz` (the flight's offset, metres), `fy` (its heading), `ft` (the clock at
  * their last step, -1 before the first), `lean` (the side they turned to last, tried first next time) and `ph` (their own
@@ -20,6 +23,8 @@ import { sstep } from '../math/scalar.js';
  * @param {number} [options.reach=11] Metres an alarm carries unless it says.
  * @param {number} [options.watchWithin=18] Metres from a stage within which an idle person turns to it,
  * @param {number} [options.watchBeyond=2.5] unless they stand in the middle of it.
+ * @param {number} [options.press=2.4] Metres a second of an onlooker pushing in with a surge.
+ * @param {number} [options.pressWave=7] Metres a second the surge spreads back from the front rank through those behind it.
  */
 export function createCrowdAlarms({
   steer,
@@ -32,8 +37,11 @@ export function createCrowdAlarms({
   waveSpeed = 14.5,
   watchWithin = 18,
   watchBeyond = 2.5,
+  press = 2.4,
+  pressWave = 7,
 } = {}) {
   const alarms = []; // { x, z, born, t, r }: where, when first raised, when last renewed, and how far it carries
+  const surges = []; // { x, z, born, until, reach, stop, depth }: toward where, from and to when, how far it draws, how near, how far
   const stage = { on: false, x: 0, z: 0 };
 
   // Raises an alarm at (x, z) at clock t, or renews the one already there.
@@ -45,9 +53,22 @@ export function createCrowdAlarms({
       near.r = Math.max(near.r, r);
     } else alarms.push({ x, z, born: t, t, r });
   }
-  // Drops the alarms that have been quiet for `life` seconds at clock t (or were raised after it: the clock was turned back).
+  // Drops the alarms that have been quiet for `life` seconds at clock t (or were raised after it: the clock was turned back), and
+  // the surges long over (or not yet begun at t).
   function expire(t) {
     for (let i = alarms.length - 1; i >= 0; i--) if (t - alarms[i].t > life || t < alarms[i].t) alarms.splice(i, 1);
+    for (let i = surges.length - 1; i >= 0; i--) if (t - surges[i].until > life || t < surges[i].born) surges.splice(i, 1);
+  }
+  /**
+   * A surge toward (x, z) from clock t: those who join one, standing within `reach` metres, push in toward it by `depth` metres
+   * but no nearer than `stop` (the ring's own edge), the front ranks first, hold there for `hold` seconds, then walk back.
+   * @param {number} x
+   * @param {number} z
+   * @param {number} t
+   * @param {{ reach?: number, stop?: number, depth?: number, hold?: number }} [options]
+   */
+  function surge(x, z, t, { reach: within = 40, stop = 4, depth = 3, hold = 5 } = {}) {
+    surges.push({ x, z, born: t, until: t + hold, reach: within, stop, depth });
   }
   // A stage at (x, z) that idle people near it turn to watch; called with nothing when it closes.
   function watch(x, z) {
@@ -87,6 +108,63 @@ export function createCrowdAlarms({
 
   // An agent may flee while an alarm is active or while returning to their routine.
   const alarmed = agent => alarms.length > 0 || !!agent.fx || !!agent.fz;
+  // An agent may press in while a surge is on or while walking back from one.
+  const surging = agent => surges.length > 0 || !!agent.fx || !!agent.fz;
+
+  // One step at clock t of an onlooker who joins surges: `at` ({ x, z, yaw, speed, travel, focus }) holds where their routine
+  // puts them, and is moved to where the press has them. False when they stand where their routine puts them.
+  function pressIn(agent, at, t) {
+    const hx = at.x,
+      hz = at.z,
+      deltaSeconds = agent.ft < 0 ? 0 : Math.min(0.1, Math.max(0, t - agent.ft));
+    agent.ft = t;
+    let fx = agent.fx || 0,
+      fz = agent.fz || 0,
+      wantX = 0,
+      wantZ = 0,
+      facing = null;
+    for (let i = 0; i < surges.length; i++) {
+      const s = surges[i],
+        dx = s.x - hx,
+        dz = s.z - hz,
+        distance = Math.sqrt(dx * dx + dz * dz);
+      if (t < s.born || t >= s.until || distance >= s.reach || distance < 0.01) continue;
+      // the front rank first, the press behind it a breath later, each a little apart
+      if (t < s.born + Math.max(0, distance - s.stop) / pressWave + (agent.ph % 1) * 0.3) continue;
+      const step = Math.min(s.depth, Math.max(0, distance - s.stop));
+      wantX = (dx / distance) * step;
+      wantZ = (dz / distance) * step;
+      facing = Math.atan2(dx, dz);
+      break;
+    }
+    const gapX = wantX - fx,
+      gapZ = wantZ - fz,
+      gap = Math.sqrt(gapX * gapX + gapZ * gapZ);
+    if (gap < 0.02) {
+      if (facing === null) {
+        agent.fx = agent.fz = 0;
+        return false;
+      }
+      at.x += fx;
+      at.z += fz;
+      at.yaw = facing;
+      at.speed = 0;
+      at.focus = undefined;
+      return true;
+    }
+    const pace = facing === null ? walkBack : press,
+      x = hx + fx,
+      z = hz + fz,
+      speed = go(agent, x, z, hx, hz, Math.atan2(gapX, gapZ), Math.min(gap, pace * deltaSeconds), pace);
+    if (!speed && !agent.fx && !agent.fz) return false;
+    at.x += agent.fx;
+    at.z += agent.fz;
+    at.yaw = agent.fy;
+    at.speed = speed;
+    at.travel = t * speed + agent.ph;
+    at.focus = undefined;
+    return true;
+  }
 
   // One step of the agent at clock t: `at` ({ x, z, yaw, speed, travel, focus }) holds where the agent’s routine puts them, and is moved to where
   // their flight has them. False when they stand where their routine puts them.
@@ -153,5 +231,5 @@ export function createCrowdAlarms({
     return speed;
   }
 
-  return { alarms, stage, raise, expire, watch, watchStage, agitationAt, alarmed, flee };
+  return { alarms, surges, stage, raise, surge, expire, watch, watchStage, agitationAt, alarmed, surging, flee, pressIn };
 }
