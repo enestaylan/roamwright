@@ -128,4 +128,29 @@ test('lintScene checks beat-timed captionAt validity, beat ties, and hard scene-
     [],
     'closing fade and placing a newly-shown actor should not trigger false breaks',
   );
+
+  const walkMontage = {
+    id: 'walk_montage',
+    time: 0.74,
+    dur: 40,
+    cast: { a: { p: [0, 0] } },
+    steps: [
+      [1, 'move', 'a', 8, 0, 12],
+      [16, 'hour', 0.75, true],
+      [16, 'place', 'a', 35, 0],
+      [16.2, 'move', 'a', 45, 0, 10],
+    ],
+    cam: [
+      [0, 0, 1.6, 5, 0, 1, 0, 1],
+      [16, 35, 1.6, 5, 35, 1, 0, 1],
+      [40, 45, 1.6, 5, 45, 1, 0, 0],
+    ],
+    narration: ['Walks across the approach and up the ramp.'],
+    captionAt: [1.6],
+  };
+  assert.deepEqual(
+    lintScene(walkMontage).filter(f => f.kind === 'CAPTIME' || f.kind === 'CAPBEAT'),
+    [],
+    'a continuous walk cut-advance and slight sunset tick should not trigger a false break',
+  );
 });

@@ -256,29 +256,40 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
   const hasCutNear = (t, tol = 1.0) => camCuts.some(c => Math.abs(c - t) <= tol);
   const hasPostCut = t => camCuts.some(c => c > t) || steps.some(s => s[0] > t && s[1] === v.place);
 
-  // Collect hard scene breaks (fades into a new beat, anchor shifts, mid-scene hour cuts, and large visible-actor cut teleports).
+  // Collect hard scene breaks (fades into a new beat, anchor shifts, real hour jumps, and non-coupled cut teleports).
   const rawBreaks = [];
   const brAt = {};
   const brShown = {};
+  const brCoupled = new Set();
+  let lastHour = typeof event.time === 'number' ? event.time : null;
   for (const id in cast) {
     brAt[id] = cast[id].p ? [cast[id].p[0], cast[id].p[1]] : null;
     brShown[id] = !cast[id].hide;
+    if (cast[id].couple) brCoupled.add(id).add(cast[id].couple[0]);
   }
+  const resumesWalk = (who, t) => steps.some(o => o[2] === who && moveVerbs.has(o[1]) && o[0] >= t && o[0] <= t + 1.0);
   for (const s of steps) {
     const [t, verb, who] = s;
     const mid = t > 3 && t < event.dur - 3;
     if (verb === v.show) brShown[who] = true;
     else if (verb === v.hide) brShown[who] = false;
+    else if (verb === v.couple) brCoupled.add(who).add(s[3]);
+    else if (verb === 'uncouple') brCoupled.delete(who);
+    else if (moveVerbs.has(verb) && typeof s[3] === 'number' && typeof s[4] === 'number') brAt[who] = [s[3], s[4]];
     else if (verb === v.fade && t > 3 && t < event.dur - cfg.captionFadeTail && hasPostCut(t)) rawBreaks.push({ t, kind: 'fade' });
     else if (verb === v.anchor && mid) rawBreaks.push({ t, kind: 'anchor' });
-    else if (verb === v.hour && mid) rawBreaks.push({ t, kind: 'hour' });
-    else if (verb === v.place && typeof s[3] === 'number' && typeof s[4] === 'number') {
+    else if (verb === v.hour && typeof s[2] === 'number') {
+      if (mid && (lastHour === null || Math.abs(s[2] - lastHour) >= 0.03)) rawBreaks.push({ t, kind: 'hour' });
+      lastHour = s[2];
+    } else if (verb === v.place && typeof s[3] === 'number' && typeof s[4] === 'number') {
       if (
         mid &&
         brShown[who] !== false &&
+        !brCoupled.has(who) &&
         brAt[who] &&
         Math.hypot(s[3] - brAt[who][0], s[4] - brAt[who][1]) > cfg.captionTeleport &&
-        hasCutNear(t)
+        hasCutNear(t) &&
+        !resumesWalk(who, t)
       ) {
         rawBreaks.push({ t, kind: 'cut' });
       }
