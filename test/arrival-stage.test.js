@@ -123,7 +123,7 @@ test('stageArrival waits for steadyCount consecutive frames within steadyMs and 
       time += durations[index++] ?? 16;
     },
   });
-  // Frame durations: 4 (s=1), 42 (s=0), 38 (s=0), 20 (s=1), 48 (s=0), 18 (s=1), 17 (s=2) -> stops at 7 frames.
+  // Spikes at frames 2, 3 and 5 reset the streak; frames 6 and 7 complete two consecutive steady frames.
   assert.equal(result.settledFrames, 7);
 
   // Busy frame resets the streak even when duration is fast.
@@ -141,7 +141,7 @@ test('stageArrival waits for steadyCount consecutive frames within steadyMs and 
       t2 += 16;
     },
   });
-  // f2=1 (s=1), f2=2 busy (s=0), f2=3 (s=1), f2=4 (s=2) -> stops at 4 frames.
+  // Frame 2 reports busy and resets the streak, so frames 3 and 4 complete the two steady ticks.
   assert.equal(r2.settledFrames, 4);
 
   // Persistently slow frames still cap at maxSettleFrames.
