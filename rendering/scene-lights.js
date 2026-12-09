@@ -20,7 +20,7 @@ import * as THREE from 'three';
 export function createSceneLights({ parent, fill: f = {}, rim: r = {}, bounce: b = {} }) {
   const fill = new THREE.SpotLight(f.color ?? 0xa9bfe6, 0, f.distance ?? 48, f.angle ?? Math.PI / 2, f.penumbra ?? 0.05, f.decay ?? 1.2),
     rim = new THREE.SpotLight(r.color ?? 0xa9bfe6, 0, r.distance ?? 20, r.angle ?? 0.5, r.penumbra ?? 0.5, r.decay ?? 1.2),
-    bounce = new THREE.PointLight(b.color ?? 0xff9a50, 0, b.distance ?? 8, b.decay ?? 2);
+    bounce = new THREE.PointLight(b.color ?? 0xff9a50, 0, b.distance ?? 8, b.decay ?? 1.2);
   parent.add(fill, fill.target, rim, rim.target, bounce);
   return { fill, rim, bounce };
 }
