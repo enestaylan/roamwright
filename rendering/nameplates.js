@@ -38,9 +38,29 @@ const DEFAULT_HEAD_CLEARANCE = 0.35, // metres above actor/group top at standing
   HEAD_CENTRE_LOCAL = 0.14, // head centre above the neck bone in figure units (NECK 1.53 -> 1.67)
   HEAD_RADIUS = 0.13, // crown above the head centre in figure units (1.67 + 0.13 = 1.80)
   FIGURE_BOX_DROP = 0.42, // metres from crown to upper shoulders for neighbour-overlap rejection
-  FIGURE_BOX_HALF_W = 0.28; // half-width (metres at w=1) of an actor's upper-body exclusion box
+  FIGURE_BOX_HALF_W = 0.28, // half-width (metres at w=1) of an actor's upper-body exclusion box
+  FIGURE_BOX_RANGE_MIN = 24, // minimum distance (metres) within which visible actors still register occlusion boxes
+  FIGURE_BOX_RANGE_MUL = 2.5; // multiplier on an actor's nameplate range for occlusion-box registration
 const _v = new THREE.Vector3(), // module scratch for synchronous screen projection
-  _anchor = new THREE.Vector3(); // module scratch for posed head/shoulder world anchors
+  _anchor = new THREE.Vector3(), // module scratch for posed head/shoulder world anchors
+  _headWorld = new THREE.Vector3(), // module scratch for non-human rigged head bones
+  creatureHeadBones = new WeakMap(); // SkinnedMesh -> cached head Bone | null (zero per-frame lookup)
+
+function creatureHeadBone(actor) {
+  const mesh = actor.hi;
+  if (!mesh || !mesh.skeleton || !Array.isArray(mesh.skeleton.bones)) return null;
+  if (creatureHeadBones.has(mesh)) return creatureHeadBones.get(mesh);
+  let found = null;
+  const bones = mesh.skeleton.bones;
+  for (let i = 0; i < bones.length; i++) {
+    if (bones[i] && bones[i].name === 'head') {
+      found = bones[i];
+      break;
+    }
+  }
+  creatureHeadBones.set(mesh, found);
+  return found;
+}
 
 /**
  * Computes the world-space anchor for an actor's or group's nameplate.
@@ -291,10 +311,39 @@ export function createNameplates({
     return out;
   }
 
-  function recordFigureBox(a) {
+  function recordFigureBox(a, refresh = false) {
     if (figureCount >= capacity) return;
+    if (a.kind && a.kind !== 'human') {
+      const h = a.height || 1.8;
+      const headBone = creatureHeadBone(a);
+      if (headBone && typeof headBone.updateWorldMatrix === 'function') {
+        if (refresh) headBone.updateWorldMatrix(true, false);
+        _headWorld.setFromMatrixPosition(headBone.matrixWorld);
+        _anchor.copy(_headWorld);
+        _anchor.y += h * 0.18;
+      } else {
+        _anchor.set(a.x, a.y + h, a.z);
+      }
+      const deep = -_v.copy(_anchor).applyMatrix4(camera.matrixWorldInverse).z;
+      if (!(deep > 0.05)) return;
+      _v.copy(_anchor).project(camera);
+      if (!(_v.z > -1 && _v.z < 1 && _v.x > -1.3 && _v.x < 1.3 && _v.y > -1.3 && _v.y < 1.3)) return;
+      const cx = (_v.x * 0.5 + 0.5) * view.W,
+        topY = (-_v.y * 0.5 + 0.5) * view.H,
+        hw = Math.max(14, (Math.max(FIGURE_BOX_HALF_W, h * 0.36) * view.proj) / deep);
+      _anchor.y = headBone ? Math.min(_headWorld.y - h * 0.45, a.y + h * 0.35) : a.y + h * 0.35;
+      _v.copy(_anchor).project(camera);
+      const botY = (-_v.y * 0.5 + 0.5) * view.H,
+        k = figureCount * 4;
+      figureBoxes[k] = cx - hw;
+      figureBoxes[k + 1] = Math.min(topY, botY) - 10;
+      figureBoxes[k + 2] = cx + hw;
+      figureBoxes[k + 3] = Math.max(topY, botY);
+      figureActors[figureCount++] = a;
+      return;
+    }
     anchorOpts.headClearance = 0;
-    anchorOpts.refreshMatrix = false;
+    anchorOpts.refreshMatrix = refresh;
     actorPlateAnchor(a, false, _anchor, anchorOpts);
     const deep = -_v.copy(_anchor).applyMatrix4(camera.matrixWorldInverse).z;
     if (!(deep > 0.05)) return;
@@ -365,17 +414,19 @@ export function createNameplates({
     for (let i = 0; i < actors.length; i++) {
       const a = actors[i];
       let want = 0;
-      if (
-        view.on &&
-        isActorEligible(a) &&
-        a.dist < a.range &&
-        (onScreen(a, resolveAnchor(a, false, true, _anchor)) || onScreen(a, resolveAnchor(a, true, false, _anchor)))
-      ) {
-        recordFigureBox(a);
-        const figurePx = (a.height / a.dist) * proj;
-        a.ph = clamp((a.deep * platePx) / proj, 0.02, 3.6);
-        want = labelRange.opacity(a.dist, a.range) * sstep(figureToPlate[0], figureToPlate[1], figurePx / platePx);
-        if (want > 0.01) plateOrder.push(a);
+      if (view.on && isActorEligible(a)) {
+        if (
+          a.dist < a.range &&
+          (onScreen(a, resolveAnchor(a, false, true, _anchor)) || onScreen(a, resolveAnchor(a, true, false, _anchor)))
+        ) {
+          recordFigureBox(a, false);
+          const figurePx = (a.height / a.dist) * proj;
+          a.ph = clamp((a.deep * platePx) / proj, 0.02, 3.6);
+          want = labelRange.opacity(a.dist, a.range) * sstep(figureToPlate[0], figureToPlate[1], figurePx / platePx);
+          if (want > 0.01) plateOrder.push(a);
+        } else if (a.dist < Math.max(a.range * FIGURE_BOX_RANGE_MUL, FIGURE_BOX_RANGE_MIN)) {
+          recordFigureBox(a, true);
+        }
       }
       a.want = want;
     }
@@ -402,12 +453,13 @@ export function createNameplates({
       beside = false,
       bottom = NaN;
     const overheadOn = onScreen(a, resolveAnchor(a, false, false, _anchor));
-    if (overheadOn) bottom = placements.place(a.sx, a.sy, width, tall, tall * 2.5, hpx * 0.08);
+    const figureHit = !isGroup && overheadOn && overlapsOtherFigure(a, a.sx - width / 2, a.sy - tall, a.sx + width / 2, a.sy);
+    if (overheadOn && !figureHit) bottom = placements.place(a.sx, a.sy, width, tall, tall * 2.5, hpx * 0.08);
     if (!Number.isFinite(bottom)) {
       // Never step a colliding label sideways onto a neighbour: when two labels collide and cannot stack cleanly over their own
-      // heads, fade/drop the farther one. Only fall back beside the shoulders when overhead was blocked solely by HUD/edge, and
-      // never over another visible figure.
-      const labelHit = overheadOn && placements.overlaps(a.sx - width / 2, a.sy - tall, a.sx + width / 2, a.sy);
+      // heads, fade/drop the farther one. Only fall back beside the shoulders when overhead was blocked by HUD, edge, or another
+      // figure's head/body, and never over another visible figure.
+      const labelHit = overheadOn && !figureHit && placements.overlaps(a.sx - width / 2, a.sy - tall, a.sx + width / 2, a.sy);
       if (isGroup || labelHit || !onScreen(a, resolveAnchor(a, true, false, _anchor))) return false;
       beside = true;
       const clearance = Math.max(8, (a.height * 0.18 * view.proj) / a.deep),
