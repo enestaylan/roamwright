@@ -186,3 +186,44 @@ test('changed slots fewer than 32 apart share an upload run, and a run breaks on
     [[0, 800]],
   );
 });
+
+test('invalidate refills only overlapping rings and lets a changed placement rule apply at the same position', () => {
+  let cleared = false;
+  let fills = 0;
+  let count = 0;
+  const update = createScatterGrid({
+    rings: [{ cell: 2, half: 4, refill: 4 }],
+    hash: () => 0.5,
+    seeds: [1, 2],
+    fill(_level, _index, x, z) {
+      fills++;
+      return !(cleared && x >= 0 && x <= 4 && z >= 0 && z <= 4);
+    },
+    move() {},
+    finish(grids) {
+      count = grids[0].count;
+    },
+  });
+  assert.equal(update(0, 0), true);
+  const fullCount = count;
+  assert.equal(fullCount, 64);
+
+  // Far box misses [-8, 8] x [-8, 8]: no refill at the same position
+  cleared = true;
+  const beforeFar = fills;
+  update.invalidate(100, 100, 120, 120);
+  assert.equal(update(0, 0), false);
+  assert.equal(fills, beforeFar);
+  assert.equal(count, fullCount);
+
+  // Overlapping box invalidates the ring and applies the clearing
+  update.invalidate(0, 0, 4, 4);
+  assert.equal(update(0, 0), true);
+  assert.equal(count, fullCount - 4);
+
+  // Unbounded invalidate restores all cells when clearing lifts
+  cleared = false;
+  update.invalidate();
+  assert.equal(update(0, 0), true);
+  assert.equal(count, fullCount);
+});

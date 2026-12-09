@@ -75,6 +75,7 @@ const goesAfter = (a, b) => a.pr > b.pr || (a.pr === b.pr && a.d > b.d);
  * @param {(id: string) => boolean} options.isBuilt Returns true when space `id` is built.
  * @param {() => number} [options.getNight] Night factor `0..1` (0 = full day, 1 = night).
  * @param {() => boolean} options.isShown Returns true when place names should be visible.
+ * @param {(loc: object) => boolean} [options.isLocationShown] Returns true when a specific location may show its name.
  * @param {() => { width: number, height: number }} options.getViewport Live stage viewport in CSS pixels.
  * @param {() => { top: number, rightLeft: number, rightBottom: number }} options.getHudBounds HUD exclusion bounds in CSS pixels.
  * @param {(x0: number, y0: number, x1: number, y1: number) => boolean} [options.isBlocked] Extra screen-space occlusion test (page pixels: left, top, right, bottom).
@@ -108,6 +109,7 @@ export function createPlaceNames({
   isBuilt,
   getNight = () => 0,
   isShown,
+  isLocationShown = () => true,
   getViewport,
   getHudBounds,
   isBlocked = () => false,
@@ -323,7 +325,7 @@ export function createPlaceNames({
       const dy = t.y - cy;
       const dz = t.z - cz;
       const d = (t.d = Math.sqrt(dx * dx + dy * dy + dz * dz));
-      t.want = show && t.land === sp.id ? sstep(T[1] * 0.6, T[1], d) * (1 - sstep(T[0] * 0.72, T[0], d)) : 0;
+      t.want = show && t.land === sp.id && isLocationShown(t.loc) ? sstep(T[1] * 0.6, T[1], d) * (1 - sstep(T[0] * 0.72, T[0], d)) : 0;
     }
     if (show) {
       sortTags();
