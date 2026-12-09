@@ -7,9 +7,7 @@
 
 import * as THREE from 'three';
 import { clamp, TAU } from '../math/scalar.js';
-import { createHash } from '../math/random.js';
 import { placeAt, placement } from '../geometry/placement.js';
-import { CrowdFigure } from '../motion/crowd-figure.js';
 import { holdAt } from '../motion/crowd-hold.js';
 import { headAtHalt, peckAt } from '../motion/crowd-herd.js';
 import { crowdMotion } from '../motion/crowd-pose.js';
@@ -18,6 +16,8 @@ import { trekToWater } from '../motion/crowd-water.js';
 import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS, CROWD_POSE_WIDTH } from './crowd-rig.js';
 import { flushCrowdBatch } from './crowd-skinning.js';
 import { detailLevel, detailLens } from './detail-range.js';
+
+export { registerCrowd, registerCrowdPaced } from './crowd-register.js';
 
 /** Pitch tilt (radians) of a fallen figure at `fall = 1` (face-up) or `-1` (face-down). */
 export const CROWD_FALL_TILT = 1.5;
@@ -38,78 +38,7 @@ const PRESS_CLOSE = 11; // metres within which a press-2 deep member promotes fr
 const REFERENCE_FOV = 68;
 const FITS_A_FRAME = 60;
 const POSE_ROW_COMPONENTS = CROWD_POSE_WIDTH * 4; // floats in one row of the RGBA float pose texture
-const GROUND_UNKNOWN = { gx: NaN, gz: NaN, gy: 0, gs: null };
 const _cc = new THREE.Color();
-const defaultHash = createHash(42);
-
-/**
- * Normalizes a list of plain crowd member records into monomorphic `CrowdFigure` instances,
- * assigns seeded tints from `tones`, caches static ground heights via `groundAt`, and appends
- * the resulting crowd group to `crowds`.
- *
- * @param {object[]} crowds Target crowd list.
- * @param {object[]} list Plain crowd member descriptors (mutated in place into `CrowdFigure`s).
- * @param {number[]} tones sRGB hex cloth/coat palette.
- * @param {number} cx Group centre X (metres).
- * @param {number} cz Group centre Z (metres).
- * @param {number} range Active draw radius around `(cx, cz)` (metres).
- * @param {string} kind Crowd kind identifier (`'city'`, `'camp'`, `'herd'`, etc.).
- * @param {object} [options]
- * @param {object|null} [options.beasts=null] Herd look descriptor (`herdLook`), or `null` for people.
- * @param {string} [options.space='world'] Space identifier containing this crowd.
- * @param {((spaceId: string, x: number, z: number) => number)|null} [options.groundAt=null] Ground height sampler for static standers.
- * @param {(x: number, y: number, salt?: number) => number} [options.hash] Seeded 2D hash for tint selection.
- * @param {number} [options.press=0] Group-wide press depth tier (`0` open, `1` front gathering rank, `2` deep packed press).
- * @param {boolean} [options.pressShadow=true] Whether group members cast shadows when rendered in the packed press tier.
- * @param {string} [options.uniform=kind] Whose uniformed looks they wear (`createLookPicker`), keeping their kind's bearing.
- * @returns {object} Registered crowd record.
- */
-export function registerCrowd(
-  crowds,
-  list,
-  tones,
-  cx,
-  cz,
-  range,
-  kind,
-  { beasts = null, space = 'world', groundAt = null, hash = defaultHash, press = 0, pressShadow = true, uniform = kind } = {},
-) {
-  for (let i = 0; i < list.length; i++) {
-    Object.assign(list[i], GROUND_UNKNOWN);
-    const t = tones[(hash(i, 5, 31) * tones.length) | 0],
-      k = 0.8 + hash(i, 9, 32) * 0.4;
-    const dye = _cc.setHex(t).multiplyScalar(k);
-    const g = (list[i] = new CrowdFigure(list[i]));
-    g.c1 = dye.clone();
-    g.dx = g.bx - g.ax;
-    g.dz = g.bz - g.az;
-    g.len = Math.hypot(g.dx, g.dz);
-    g.pathYaw = Math.atan2(g.dx, g.dz);
-    if (g.ground === undefined && !g.sp && !g.legs && !g.r && groundAt) {
-      g.ground = groundAt(space, g.ax, g.az);
-      g.onGround = true;
-    }
-  }
-  const crowd = {
-    list,
-    beasts,
-    herd: null,
-    lastDistance: 0,
-    cx,
-    cz,
-    range,
-    kind,
-    uniform,
-    festival: kind === 'fete',
-    space,
-    hours: '',
-    near: false,
-    press,
-    pressShadow,
-  };
-  crowds.push(crowd);
-  return crowd;
-}
 
 /**
  * Creates a zero-allocation per-frame crowd updater bound to a world's camera, renderer,

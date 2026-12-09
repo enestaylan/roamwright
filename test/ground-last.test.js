@@ -267,3 +267,29 @@ test('createFlowerDrift samples species drift density and encodes aFlower attrib
   }
   assert.ok(seen.has(FLOWER_KINDS.poppy) && seen.size >= 4, 'multiple wildflower species appear across drifts');
 });
+
+test('createGroundDrape.groundPatches().meshPaced yields and produces identical geometry and bit instances to mesh', async () => {
+  const { groundPatches, drape } = createGroundDrape();
+  const at = { x0: 0, z0: 0, Y: (x, z) => 0.01 * (x + z) };
+  const a = groundPatches();
+  const b = groundPatches();
+  await drape(a, at, mulberry32(42), 0, 0, 40, 30, [0.5, 0.4, 0.3], 0.04, 0.12, 'trodden');
+  let drapeBreaths = 0;
+  await drape(b, at, mulberry32(42), 0, 0, 40, 30, [0.5, 0.4, 0.3], 0.04, 0.12, 'trodden', async () => {
+    drapeBreaths++;
+  });
+  assert.ok(drapeBreaths > 0, 'drape yields across rings and bit scatter');
+  assert.deepEqual(b.pos, a.pos);
+  assert.deepEqual(b.bits, a.bits);
+  const g1 = new THREE.Group();
+  const g2 = new THREE.Group();
+  const m1 = a.mesh(g1);
+  let meshBreaths = 0;
+  const m2 = await b.meshPaced(g2, async () => {
+    meshBreaths++;
+  });
+  assert.ok(meshBreaths >= 2, 'meshPaced yields between mesh and bit instances');
+  assert.equal(m2.bits.count, m1.bits.count);
+  assert.deepEqual([...m2.bits.instanceMatrix.array], [...m1.bits.instanceMatrix.array]);
+  assert.deepEqual([...m2.bits.instanceColor.array], [...m1.bits.instanceColor.array]);
+});

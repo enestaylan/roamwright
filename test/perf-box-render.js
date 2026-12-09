@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createRenderContext } from 'roamwright/rendering/context.js';
 import { estimateMemory } from 'roamwright/rendering/memory-estimate.js';
 import { createPerfBox } from 'roamwright/rendering/perf-box.js';
-import { createPerfBoxRenderer } from 'roamwright/rendering/perf-box-worker.js';
+import { PERF_BOX_DEFAULTS, createPerfBoxRenderer } from 'roamwright/rendering/perf-box-worker.js';
 import { measureScriptShares } from 'roamwright/rendering/perf-probe-passes.js';
 import { readDevice } from 'roamwright/runtime/device.js';
 import { choosePostPipeline, createDeviceQuality, groundRenderOrder, resolveDevicePresets } from 'roamwright/runtime/device-quality.js';
@@ -50,7 +50,9 @@ export async function run(worldCanvas, perfCanvas, perfText) {
     threads: 2,
   });
   painter.draw(lines);
-  if (!resized || resized.wide !== 132 || resized.high <= 40) throw new Error('Perf box failed to size 2D canvas');
+  if (!resized || resized.wide !== PERF_BOX_DEFAULTS.widthPx || resized.high <= 40) throw new Error('Perf box failed to size 2D canvas');
+  if (performance.memory?.usedJSHeapSize && !lines.some(line => line.startsWith('  heap & buffers ~')))
+    throw new Error('Perf box missing heap & buffers label: ' + lines.join(' | '));
   const ctx = drawCanvas.getContext('2d');
   const pixels = ctx.getImageData(0, 0, drawCanvas.width, drawCanvas.height).data;
   let lit = 0;

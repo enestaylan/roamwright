@@ -405,3 +405,111 @@ test('batch submits up to N draws per fence with all uniform lookups before the 
   assert.equal(warm.busy, false);
   warm.dispose();
 });
+
+test('warmWhenEmpty warms count=0 hidden instanced meshes under visible parents and restores visibility and count', async t => {
+  const f = fixtures(t);
+  const instGeo = new THREE.BoxGeometry(1, 1, 1);
+  const emptyInst = new THREE.InstancedMesh(instGeo, f.ground.material, 4);
+  emptyInst.setColorAt(0, new THREE.Color(0xffffff)); // distinct vertexLayout from fixture's uncolored instanced tree
+  emptyInst.frustumCulled = false;
+  emptyInst.count = 0;
+  emptyInst.visible = false;
+  emptyInst.userData.warmWhenEmpty = true;
+  f.scene.add(emptyInst);
+
+  // A hidden parent group's child with warmWhenEmpty must NOT be warmed (inactive space / hidden chapter part),
+  // even though its distinct vertex attribute gives it a fresh vertexLayout key.
+  const hiddenGeo = new THREE.BoxGeometry(1, 1, 1);
+  hiddenGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(hiddenGeo.attributes.position.count * 3), 3));
+  const hiddenGroup = new THREE.Group();
+  hiddenGroup.visible = false;
+  const hiddenInst = new THREE.InstancedMesh(hiddenGeo, f.ground.material, 4);
+  hiddenInst.frustumCulled = false;
+  hiddenInst.count = 0;
+  hiddenInst.visible = false;
+  hiddenInst.userData.warmWhenEmpty = true;
+  hiddenGroup.add(hiddenInst);
+  f.scene.add(hiddenGroup);
+
+  let seenVisible = false;
+  let seenCount = 0;
+  const origRender = f.renderer.render.bind(f.renderer);
+  f.renderer.render = (s, c) => {
+    if (emptyInst.visible) {
+      seenVisible = true;
+      seenCount = emptyInst.count;
+    }
+    return origRender(s, c);
+  };
+  const warm = createPipelineWarmup({
+    renderer: f.renderer,
+    scene: f.scene,
+    camera: f.camera,
+    target: () => f.target,
+    place: () => f.scene.updateMatrixWorld(),
+  });
+  // 3 existing fixture meshes + 1 emptyInst (hiddenInst skipped because hiddenGroup is invisible).
+  assert.equal(warm.enqueue({ batch: 4 }), 4);
+  assert.equal(seenVisible, true, 'emptyInst temporarily visible during 1x1 warm draw');
+  assert.equal(seenCount, 1, 'emptyInst temporarily count=1 during 1x1 warm draw');
+  assert.equal(emptyInst.visible, false, 'emptyInst visibility restored after warm draw');
+  assert.equal(emptyInst.count, 0, 'emptyInst count restored after warm draw');
+  f.renderer.pass();
+  await f.settle();
+  warm.dispose();
+  instGeo.dispose();
+  hiddenGeo.dispose();
+});
+
+test('flush warms zero-range staged meshes, warmWhenEmpty meshes, and out-of-frustum unique layouts while skipping in-frustum ones', async t => {
+  const f = fixtures(t);
+  // Staged hand-over mesh: drawRange is temporarily (0, 0), real range stored in userData.warmDrawRange.
+  const stagedGeo = new THREE.BoxGeometry(1, 1, 1);
+  stagedGeo.setDrawRange(0, 0);
+  stagedGeo.userData.warmDrawRange = { start: 0, count: 36 };
+  const stagedInst = new THREE.InstancedMesh(stagedGeo, f.ground.material, 4);
+  stagedInst.setColorAt(0, new THREE.Color(0xffffff));
+  stagedInst.frustumCulled = false;
+  stagedInst.count = 0;
+  stagedInst.visible = false;
+  stagedInst.userData.warmWhenEmpty = true;
+  f.scene.add(stagedInst);
+
+  // Out-of-frustum visible mesh with a unique vertex layout (extra color attribute): not drawn by first frame.
+  const behindGeo = new THREE.BoxGeometry(1, 1, 1);
+  behindGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(behindGeo.attributes.position.count * 3), 3));
+  const behindUnique = new THREE.Mesh(behindGeo, f.ground.material);
+  behindUnique.position.set(0, 0, 40);
+  f.scene.add(behindUnique);
+
+  let observedDrawRange = -1;
+  const origRender = f.renderer.render.bind(f.renderer);
+  f.renderer.render = (s, c) => {
+    if (stagedInst.visible) observedDrawRange = stagedGeo.drawRange.count;
+    return origRender(s, c);
+  };
+  const warm = createPipelineWarmup({
+    renderer: f.renderer,
+    scene: f.scene,
+    camera: f.camera,
+    target: () => f.target,
+    place: () => f.scene.updateMatrixWorld(),
+  });
+  // Flush without prior enqueue: should submit ONLY stagedInst and behindUnique (NOT ground/tree/birds which are visible in-frustum,
+  // and NOT f.behind which shares f.ground's in-frustum key).
+  const flushed = warm.flush();
+  assert.equal(flushed, 2, 'submits only combinations absent from the first frame');
+  assert.equal(observedDrawRange, 36, 'temporarily restores warmDrawRange during 1x1 draw');
+  assert.equal(stagedGeo.drawRange.count, 0, 'restores zero drawRange after 1x1 draw');
+  assert.equal(stagedInst.visible, false, 'restores warmWhenEmpty visibility');
+  assert.equal(stagedInst.count, 0, 'restores warmWhenEmpty count');
+  assert.deepEqual(
+    f.renderer.renders.map(r => r.drawn[0]),
+    [stagedInst, behindUnique],
+  );
+  // A second flush submits nothing: keys are marked drawn.
+  assert.equal(warm.flush(), 0);
+  warm.dispose();
+  stagedGeo.dispose();
+  behindGeo.dispose();
+});

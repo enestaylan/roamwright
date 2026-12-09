@@ -129,11 +129,12 @@ export async function scatterPatchBits(patches, at, rng, x, z, rx, rz, breathe =
     const d = Math.sqrt(rng()) * 0.85;
     return [x + Math.cos(a) * rx * d, z + Math.sin(a) * rz * d];
   };
+  const step = Math.max(1, Math.min(cfg.stonesABreath, 150));
   for (let i = 0; i < stones; i++) {
     const [px, pz] = inside();
     const s = rng() < 0.12 ? 0.22 + rng() * 0.25 : 0.06 + rng() * 0.12;
     put(px, pz, s, s, -s * 0.08, cfg.stoneHues[(rng() * cfg.stoneHues.length) | 0]);
-    if (breathe && i % cfg.stonesABreath === cfg.stonesABreath - 1) await breathe();
+    if (breathe && i % step === step - 1) await breathe();
   }
   for (let i = 0; i < dung; i++) {
     const [px, pz] = inside();
@@ -146,6 +147,7 @@ export async function scatterPatchBits(patches, at, rng, x, z, rx, rz, breathe =
     } else {
       put(px, pz, 0.22 + rng() * 0.12, 0.05, -0.006, col);
     }
+    if (breathe && i % 80 === 79) await breathe();
   }
 }
 
@@ -207,6 +209,7 @@ export async function drapeGroundPatch(patches, at, rng, x, z, rx, rz, col, opti
       const pz = z + Math.sin(a) * rz * d;
       vertex(px, pz, at.Y(px, pz) + lift * (r === rings ? 0.3 : 1), r / rings);
     }
+    if (breathe && r % 4 === 0) await breathe();
   }
   for (let k = 0; k < segs; k++) {
     const n = (k + 1) % segs;
