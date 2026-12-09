@@ -135,7 +135,19 @@ test('a river shallows at its ford, and runs on into the sea past its mouth', ()
   assert.ok(deep(1000) > 0.2 && deep(1000) < 0.9, `a ford is waded (${deep(1000)})`);
   assert.ok(deep(700) > 1.5, `the channel upstream of it is not (${deep(700)})`);
   assert.ok(channel.line.at(-1)[0] > 2000 + LAND_WATERS_SHAPE.pastMouth - 45, 'its line is drawn on past its mouth');
-  assert.ok(acrossRiver(made, 2100, -1).lowest < -1.2, "its channel is cut into the sea's floor, so no beach stands across it");
+  // a beach or bar across its mouth is cut through to under the sea, so none stands across it; but where the sea's floor already
+  // lies deeper than a ford its channel ends: no trench is cut on into the shallows
+  const { fordDepth: bar, mouthEase } = LAND_WATERS_SHAPE;
+  assert.ok(acrossRiver(made, 2000 + mouthEase + 40, 1).lowest <= -bar + 1e-9, 'a bar past its mouth is cut through');
+  assert.ok(acrossRiver(made, 2000 + mouthEase + 40, 1).lowest > -bar - 0.01, 'to a little under the sea, not to its bed');
+  for (const h of [-bar, -1, -3]) assert.equal(acrossRiver(made, 2000 + mouthEase + 40, h).lowest, h, `the sea's floor at ${h} m is left`);
+  // and from its mouth its floor rises to that over mouthEase metres, never a step
+  let last = -Infinity;
+  for (let x = 2000; x <= 2000 + mouthEase + 20; x += 10) {
+    const { lowest } = acrossRiver(made, x, 1);
+    assert.ok(lowest >= last - 0.05, `its floor rises past its mouth (${lowest} after ${last} at ${x})`);
+    last = Math.max(last, lowest);
+  }
   // short of its mouth (before it opens to the sea) its floor stays over the sea, yet never so high that its water runs dry over
   // it as its level comes down
   const short = acrossRiver(made, 2000 - LAND_WATERS_SHAPE.mouth[1] - 40, 40);
@@ -265,10 +277,10 @@ test('a river two roads cross is waded at both of its fords', () => {
 });
 
 // The same river in a chasm: its rim 24 m over its water, its walls 8 m from the water's edge to the rim, over a 300 m shoulder.
-function gorgeWaters(site = blank()) {
+function gorgeWaters(site = blank(), gorge = {}) {
   const made = createLandWaters({ vnoise, site });
   made.layOut({
-    rivers: [{ ...river, gorge: { rim: 24, walls: 8, shoulder: 300 } }],
+    rivers: [{ ...river, gorge: { rim: 24, walls: 8, shoulder: 300, ...gorge } }],
     lakes: [],
     sea: 0,
     fordOf: () => ({ x: 1000, z: 0 }),
@@ -310,6 +322,16 @@ test('a river in a gorge runs deep under a tableland, between sheer walls, and i
   assert.equal(site.chasm, 1, 'its walls are the chasm');
   made.carve(500, at + hw + 8 + 20, 6);
   assert.equal(site.chasm, 0, 'its rim past the lip is not');
+});
+
+test("a gorge's own shore says how wide a strand its sea cliff leaves", () => {
+  // land 0.6 m over the sea, 60 m north of the line near its mouth: on the default shore a strand, hardly raised
+  const strand = gorgeWaters().carve(1900, -60, 0.6),
+    narrow = gorgeWaters(blank(), { shore: [0.1, 0.5] }).carve(1900, -60, 0.6);
+  assert.ok(strand < 0.6 + 8, `the default leaves it low (${strand})`);
+  assert.ok(narrow > 0.6 + 18, `a narrow shore raises it toward the rim, so the cliff stands at the water (${narrow})`);
+  assert.ok(gorgeWaters(blank(), { shore: [0.1, 0.5] }).carve(1900, -60, 0.05) <= 0.05, "the water's edge itself is left");
+  assert.equal(gorgeWaters(blank(), { shore: LAND_WATERS_SHAPE.gorgeShore }).carve(1900, -60, 0.6), strand, 'the default is the shape');
 });
 
 test("a gorge's walls run either side of its line with its water on their left, and its level is read along them", () => {

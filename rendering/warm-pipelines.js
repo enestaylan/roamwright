@@ -26,15 +26,38 @@ import { createNextTask } from '../runtime/next-task.js';
 const FENCE_GIVE_UP_MS = 4000; // a fence not passed by then is not waited for (a page in the background, a lost context)
 const FENCE_POLL_MS = 2; // milliseconds between non-blocking fence checks while a pipeline builds
 
+// Returns the fallback draw range when a geometry's range was temporarily zeroed (e.g. during a zero-range buffer upload
+// staged by `handToCard`), `null` when its own draw range is already positive, or `false` when it has nothing to draw.
+function warmDrawRange(geometry) {
+  if (!geometry?.attributes?.position?.count) return false;
+  if (geometry.drawRange.count > 0) return null;
+  const saved = geometry.userData?.warmDrawRange;
+  return saved && saved.count > 0 ? saved : false;
+}
+
 // Whether the card can be handed the object at all: a mesh, points, a line or a sprite with a material to show, positions
-// to draw and a range and a count that draw them.
-function drawable(object) {
+// to draw and a range and a count that draw them. An `InstancedMesh` flagged `warmWhenEmpty` (e.g. a range-windowed mesh
+// from `createInstanceWindow` whose count is temporarily 0 at arrival) is also warmable while its parent subtree is visible.
+function warmable(object) {
   if (!(object.isMesh || object.isPoints || object.isLine || object.isSprite)) return false;
   const material = object.material;
   if (!material || material.visible === false) return false;
-  const geometry = object.geometry;
-  if (!geometry?.attributes?.position?.count || geometry.drawRange.count === 0) return false;
-  return !object.isInstancedMesh || object.count > 0;
+  if (warmDrawRange(object.geometry) === false) return false;
+  if (!object.isInstancedMesh) return true;
+  if (object.count > 0) return true;
+  return !!object.userData?.warmWhenEmpty && (object.instanceMatrix?.count ?? 0) > 0;
+}
+
+// Traverses visible subtrees, additionally visiting direct `warmWhenEmpty` leaf meshes (such as range-windowed
+// `InstancedMesh`es currently at `count = 0, visible = false`) without descending into hidden groups or spaces.
+function traverseWarmable(object, visit) {
+  if (object.visible === false) {
+    if (object.userData?.warmWhenEmpty) visit(object);
+    return;
+  }
+  visit(object);
+  const children = object.children;
+  for (let i = 0; i < children.length; i++) traverseWarmable(children[i], visit);
 }
 
 // The programs a material draws with (Three keeps one per output colour space), or null while any of them is still linking:
@@ -83,6 +106,7 @@ function programIds(programs) {
  * @returns {{
  *   enqueue: (options?: object) => number,
  *   enqueuePasses: (entries: Array<[THREE.Material, THREE.WebGLRenderTarget | null]>) => number,
+ *   flush: (options?: object) => number,
  *   stop: () => void,
  *   dispose: () => void,
  *   readonly busy: boolean,
@@ -92,6 +116,11 @@ function programIds(programs) {
  *   how many it queued.
  *   `enqueuePasses(entries)` queues one full-screen quad draw per linked (target format, program) from `[material, target]`
  *   pairs (for post-processing passes such as `postMaterials()`).
+ *   `flush({ view = camera, includeInFrustum = false })` stops the asynchronous queue and synchronously submits one 1x1
+ *   draw for every queued pass and every remaining linked (target format, program, vertex layout) that the first real frame
+ *   would not draw on its own (out-of-frustum visible meshes, `warmWhenEmpty` meshes, or zero-range staged uploads; plus
+ *   in-frustum meshes when `includeInFrustum` is true), so a following render + GPU drain compiles their pipelines behind
+ *   the loading bar instead of mid-play.
  *   `stop()` drops what is queued: nothing more is drawn once the draw in flight has been passed by the card.
  *   `dispose()` stops the pass and releases its internal full-screen quad geometry.
  *   `busy` says whether a draw is queued or in flight.
@@ -165,12 +194,18 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
   // layer for the length of the draw, and everything put back after it.
   function handOverObject(item) {
     const { object, view } = item;
-    if (!drawable(object)) return false;
+    if (!warmable(object)) return false;
     const into = target();
     lightsStillShow(view);
     const viewMask = view.layers.mask;
     const objectMask = object.layers.mask;
     const culled = object.frustumCulled;
+    const wasVisible = object.visible;
+    const wasCount = object.isInstancedMesh ? object.count : 0;
+    const geometry = object.geometry;
+    const warmRange = warmDrawRange(geometry);
+    const prevStart = geometry.drawRange.start;
+    const prevCount = geometry.drawRange.count;
     for (let i = 0; i < lights.length; i++) {
       lightMasks[i] = lights[i].layers.mask;
       lights[i].layers.mask |= warmMask;
@@ -178,12 +213,20 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
     view.layers.mask = warmMask;
     object.layers.mask |= warmMask;
     object.frustumCulled = false; // drawn wherever it stands: the card builds the pipeline before it clips anything
+    if (object.userData?.warmWhenEmpty) {
+      object.visible = true;
+      if (object.isInstancedMesh && object.count === 0) object.count = 1;
+    }
+    if (warmRange) geometry.setDrawRange(warmRange.start, warmRange.count);
     try {
       drawIntoPixel(into, () => renderer.render(scene, view));
     } finally {
+      if (warmRange) geometry.setDrawRange(prevStart, prevCount);
       view.layers.mask = viewMask;
       object.layers.mask = objectMask;
       object.frustumCulled = culled;
+      object.visible = wasVisible;
+      if (object.isInstancedMesh) object.count = wasCount;
       for (let i = 0; i < lights.length; i++) lights[i].layers.mask = lightMasks[i];
     }
     return true;
@@ -220,7 +263,7 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
     burst.length = 0;
     while (burst.length < burstSize && queue.length) {
       const item = queue.shift();
-      const ready = item.kind === 'pass' ? item.material && item.material.visible !== false : drawable(item.object);
+      const ready = item.kind === 'pass' ? item.material && item.material.visible !== false : warmable(item.object);
       if (ready) burst.push(item);
     }
     if (!burst.length) {
@@ -279,8 +322,8 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
     }
     collectLights(view);
     let count = 0;
-    scene.traverseVisible(object => {
-      if (!drawable(object) || !object.layers.test(view.layers)) return;
+    traverseWarmable(scene, object => {
+      if (!warmable(object) || !object.layers.test(view.layers)) return;
       if (cull && object.frustumCulled && !frustum.intersectsObject(object)) return;
       const programs = linkedPrograms(renderer, object.material);
       if (!programs) return;
@@ -321,6 +364,78 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
     return count;
   }
 
+  /**
+   * Stop the asynchronous queue and synchronously submit 1x1 draws for queued pass pipelines and any remaining linked
+   * scene pipelines that the next real render of `view` would not draw on its own (out-of-frustum visible meshes,
+   * `warmWhenEmpty` meshes, or geometries with a zeroed `drawRange` carrying `userData.warmDrawRange`).
+   *
+   * @param {object} [options]
+   * @param {THREE.Camera} [options.view=camera] The camera for the upcoming render.
+   * @param {boolean} [options.includeInFrustum=false] Also submit pipelines that are visible inside `view`'s frustum.
+   * @returns {number} How many 1x1 warm draws were submitted.
+   */
+  function flush({ view = camera, includeInFrustum = false } = {}) {
+    gl ??= renderer.getContext();
+    if (gl?.isContextLost?.()) {
+      stop();
+      return 0;
+    }
+    const queuedPasses = [];
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      if (item.kind === 'pass') queuedPasses.push(item);
+      else drawn.delete(item.key);
+    }
+    queue.length = 0;
+    stopped = true;
+    place?.();
+    const formats = targetFormatKey(target());
+    if (!includeInFrustum) {
+      view.updateMatrixWorld();
+      viewProjection.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(viewProjection);
+    }
+    collectLights(view);
+    const inFrameKeys = new Set();
+    const pending = new Map();
+    traverseWarmable(scene, object => {
+      if (!warmable(object) || !object.layers.test(view.layers)) return;
+      const programs = linkedPrograms(renderer, object.material);
+      if (!programs) return;
+      const key = formats + '|' + programIds(programs) + '|' + vertexLayout(object.geometry, object);
+      if (drawn.has(key)) return;
+      const drawnByFirstFrame =
+        object.visible !== false &&
+        (!object.isInstancedMesh || object.count > 0) &&
+        object.geometry.drawRange.count > 0 &&
+        (!object.frustumCulled || frustum.intersectsObject(object));
+      if (!includeInFrustum && drawnByFirstFrame) {
+        inFrameKeys.add(key);
+        pending.delete(key);
+        return;
+      }
+      if (!inFrameKeys.has(key) && !pending.has(key)) pending.set(key, { kind: 'object', object, view, programs, key });
+    });
+    const toDraw = queuedPasses;
+    for (const item of pending.values()) {
+      drawn.add(item.key);
+      toDraw.push(item);
+    }
+    if (!toDraw.length) return 0;
+    if (useProgram) {
+      for (let i = 0; i < toDraw.length; i++) {
+        const programs = toDraw[i].programs;
+        for (let j = 0; j < programs.length; j++) useProgram(programs[j]);
+      }
+    }
+    let count = 0;
+    for (let i = 0; i < toDraw.length; i++) {
+      const item = toDraw[i];
+      if (item.kind === 'pass' ? handOverPass(item) : handOverObject(item)) count++;
+    }
+    return count;
+  }
+
   /** Drop what is queued: nothing more is drawn once the draw in flight has been passed by the card. What was dropped can be queued again. */
   function stop() {
     stopped = true;
@@ -340,6 +455,7 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
   return {
     enqueue,
     enqueuePasses,
+    flush,
     stop,
     dispose,
     get busy() {

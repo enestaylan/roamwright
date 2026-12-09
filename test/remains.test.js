@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { GB } from '../geometry/builder.js';
+import { TRS, plainUnitShapes } from '../geometry/primitives.js';
+import {
+  BONE_TONES,
+  FALLEN_FIELD,
+  RIB_RACK,
+  beastSkull,
+  createRemains,
+  femur,
+  longBone,
+  ribRack,
+  skull,
+  strewFallen,
+} from '../geometry/remains.js';
+import { remainsMeshes } from '../rendering/remains.js';
+import { mulberry32 } from '../math/random.js';
+
+const U = plainUnitShapes();
+const bone = [0.8, 0.78, 0.72];
+const dark = [0.05, 0.04, 0.04];
+
+// Every shape the kit makes, into any sink with a builder's `add`.
+function everyShape(sink) {
+  longBone(sink, U, 1, 0.03, 2, 0.05, 0.4, 0.7, 0, Math.PI / 2, bone);
+  beastSkull(sink, U, -2, 0, 3, 1, 1.2, bone, dark);
+  ribRack(sink, U, 3, 0, -1, 0.4, bone);
+  skull(sink, U, 0, 0.2, -3, 0.3, 2.1, bone, dark);
+  femur(sink, U, [0, 0.1, 0], [0.5, 0.2, 0.3], 0.03, bone);
+}
+
+test('the shapes are frozen defaults and put their pieces in a known order', () => {
+  assert.ok(Object.isFrozen(BONE_TONES) && Object.isFrozen(RIB_RACK) && Object.isFrozen(FALLEN_FIELD));
+  const remains = createRemains();
+  everyShape(remains);
+  // a long bone, a skull's three pieces, six ribs, a skull's five pieces, and a femur's shaft and four knobs
+  assert.equal(remains.count, 1 + 3 + RIB_RACK.ribs + 5 + 5);
+  const counts = new Map(remains.shapes().map(s => [s.geometry, s.count]));
+  assert.equal(counts.get(U.cyl6), 1 + RIB_RACK.ribs + 1);
+  assert.equal(counts.get(U.sph), 2 + 4 + 4);
+  assert.equal(counts.get(U.box), 1);
+  assert.equal(counts.get(U.cone6), 1);
+});
+
+test('remains baked back into a builder in the order they came make the bytes the builder makes itself, under a frame', () => {
+  const frame = TRS(1240, 2, -860, 1, 1, 1, 0.3);
+  const direct = new GB();
+  direct.M = frame;
+  everyShape(direct);
+  const remains = createRemains();
+  remains.M = frame;
+  everyShape(remains);
+  const baked = new GB();
+  remains.forEachPiece((geometry, color, matrix) => baked.add(geometry, color, matrix));
+  const a = direct.build().attributes,
+    b = baked.build().attributes;
+  for (const name of ['position', 'normal', 'color']) assert.deepEqual([...a[name].array], [...b[name].array], name);
+});
+
+test('remainsMeshes draws a shape to a mesh, placed about its origin, and empties the remains', () => {
+  const remains = createRemains();
+  everyShape(remains);
+  remains.box(5, 0, 5, 0.1, 0.1, 0.5, bone, 0.2);
+  const parent = new THREE.Group();
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true });
+  const meshes = remainsMeshes(remains, { parent, material, origin: { x: 1000, z: -500 }, castShadow: true });
+  assert.equal(meshes.length, 4);
+  assert.equal(parent.children.length, 4);
+  assert.equal(remains.count, 0);
+  const total = meshes.reduce((n, m) => n + m.count, 0);
+  assert.equal(total, 1 + 3 + RIB_RACK.ribs + 5 + 5 + 1);
+  for (const mesh of meshes) {
+    assert.ok(mesh.isInstancedMesh && mesh.castShadow && mesh.instanceColor);
+    assert.equal(mesh.position.x, 1000);
+    assert.ok(mesh.geometry.attributes.color, 'a vertex-coloured material reads white vertex colours');
+    const m = new THREE.Matrix4();
+    mesh.getMatrixAt(0, m);
+    assert.ok(Math.abs(m.elements[12] + 1000) < 10, 'instances are placed relative to the origin');
+  }
+});
+
+test('strewFallen lays the dead thickest at the middle, a beast to every dozen, breathing as it goes', async () => {
+  const bodies = [],
+    beasts = [];
+  let breaths = 0;
+  await strewFallen({
+    count: 60,
+    random: mulberry32(5),
+    x: 10,
+    z: -4,
+    rx: 30,
+    rz: 50,
+    body: (i, x, z) => bodies.push([x, z]),
+    beast: (i, x, z) => beasts.push([i, x, z]),
+    breathe: async () => breaths++,
+  });
+  assert.equal(beasts.length, 5);
+  assert.ok(beasts.every(([i]) => i % FALLEN_FIELD.every === FALLEN_FIELD.beastAt));
+  assert.equal(bodies.length, 55);
+  assert.equal(breaths, 2);
+  const near = bodies.filter(([x, z]) => Math.hypot((x - 10) / 30, (z + 4) / 50) < 0.5).length;
+  assert.ok(near > bodies.length / 2, 'most lie in the inner half of the reach');
+});

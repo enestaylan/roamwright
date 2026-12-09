@@ -29,7 +29,7 @@ export { landMaterialVariant, patchLandMaterial, withoutPointLightShadows } from
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
-export { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, streamIntoStill } from './still-water.js';
+export { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, seaShore, streamIntoStill } from './still-water.js';
 export { createSimpleWater } from './water-simple.js';
 export {
   WATER_BODY_DEFAULTS,
@@ -67,6 +67,7 @@ export { TUFT_SHADER, createGrassTuft, createTuftMaterial } from './plant-tuft.j
 export { createTrailMarks, trailMarksGLSL } from './land-trail-surface.js';
 export { createIrrigatedFieldSurface, IRRIGATED_FIELD_KIND, IRRIGATED_FIELD_SURFACE } from './irrigated-field-surface.js';
 export { scatterInstances, scatterTreeGrove, scatterTrees, scatterTussocks } from './scatter-instances.js';
+export { remainsMeshes } from './remains.js';
 export { bakeTreeImpostorRow, createTreeImpostorAtlas, treeImpostorAtlasOfRows } from './tree-impostor.js';
 export { meshFarmCells, scatterFarmLots } from './farm-cells.js';
 export { DEFAULT_LIVESTOCK_CASTS, createLivestockCache } from './farm-livestock.js';
@@ -139,7 +140,7 @@ export {
   createCrowdBatches,
   createLookPicker,
 } from './crowd-batches.js';
-export { createCrowdUpdater, registerCrowd } from './crowd-update.js';
+export { createCrowdUpdater, registerCrowd, registerCrowdPaced } from './crowd-update.js';
 export { createCrowdLifecycle } from './crowd-lifecycle.js';
 export { planCrowdRows, planCrowdRowsAppend, rowsAtOnce } from './crowd-rows.js';
 export { growCrowdBatch, growCrowdCapacity } from './crowd-skinning.js';

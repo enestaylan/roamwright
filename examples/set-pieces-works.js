@@ -2,7 +2,8 @@
  * The works zone of the set-pieces example (`examples/set-pieces.js`): a quarry mound with two tiered faces round a bowl and a
  * timbered cut in its north-east face, with a rail track, loaded tubs, ore tips, a head-frame and a watch-tower on the bench.
  * Ploughs stand on the open floor. Further out are glowing ground cracks, a calm dome over a stone circle, a hanging chain and
- * a quay wall along a pool. Everything stands beyond the other zones, around {@link WORKS}.
+ * a quay wall along a pool, a burned pier out from it and fallen beams on its apron. Everything stands beyond the other zones,
+ * around {@link WORKS}.
  */
 
 import * as THREE from 'three';
@@ -22,6 +23,7 @@ import {
   createSimpleWater,
   mulberry32,
 } from 'roamwright';
+import { burnedPier, quayDebris } from 'roamwright/geometry/burned-quay.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
 import { Copies } from 'roamwright/geometry/instances.js';
 import { C, TRS } from 'roamwright/geometry/primitives.js';
@@ -319,6 +321,13 @@ export async function buildWorks({ worldGroup, groundAt, shapes, noise, hash, se
   for (let x = -QUAY.width / 2 + 1.5; x < QUAY.width / 2; x += 3.2) quay.box(x, quayLevel - 2.6, 4.11, 0.06, 2.6, 0.02, joint);
   quay.box(0, quayLevel - 1.3, 4.11, QUAY.width, 0.06, 0.02, joint);
   quay.mesh(materials.stone, worldGroup);
+  // a pier the fire took, out from the wall's face, and fallen beams with their char over the apron behind it
+  const burned = { wood: new GeometryBuilder(), stone: new GeometryBuilder() };
+  burned.wood.M = burned.stone.M = TRS(X + QUAY.x, 0, Z + QUAY.z + 4.1, 1, 1, 1, 0).clone();
+  burnedPier(burned, rng, shapes, 20, 26, { sea: quayLevel - 1.4, top: quayLevel, width: 5, pileStep: 3 });
+  quayDebris(burned, rng, shapes, { u0: -QUAY.width / 2, u1: QUAY.width / 2, apron: 16, quay: quayLevel, count: 7 });
+  burned.wood.mesh(materials.wood, worldGroup);
+  burned.stone.mesh(materials.stone, worldGroup);
   // the pool runs out to the haze, so no far shore shows
   const pool = createSimpleWater({ width: QUAY.width + 64, depth: 220, segs: 44, level: quayLevel - 1.4, depthAt: () => 2 });
   pool.mesh.position.set(X + QUAY.x, 0, Z + QUAY.z + 2 + 110 + 1);

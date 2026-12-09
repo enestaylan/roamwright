@@ -24,7 +24,7 @@ import { catPose } from '../motion/animal-cat-bearing.js';
 import { castArrays, castCattle } from '../motion/animal-cattle-cast.js';
 import { herdArrays } from '../motion/animal-herd-cast.js';
 import { troopArrays } from '../motion/animal-troop-cast.js';
-import { forgetStillHorses, stillHorse } from '../motion/animal-horse-still.js';
+import { forgetStillHorses, readyStillHorses, stillHorse } from '../motion/animal-horse-still.js';
 import { BONE, LEGS } from '../motion/quadruped.js';
 
 const maxOf = array => array.reduce((m, v) => (v > m ? v : m), -Infinity);
@@ -479,4 +479,34 @@ test('the shared skin cast agrees with Three.js for a moving, translated rig', (
     assert.ok(Math.abs(tip.y - out.normal.getY(i)) <= 1 / 127);
     assert.ok(Math.abs(tip.z - out.normal.getZ(i)) <= 1 / 127);
   }
+});
+
+test('readyStillHorses pre-builds base rigs from worker skin arrays identically to synchronous stillHorse', async () => {
+  const optsA = { builds: {} };
+  const optsB = { builds: {} };
+  forgetStillHorses(optsA);
+  forgetStillHorses(optsB);
+  const a = { cloth: new GeometryBuilder(), glass: new GeometryBuilder() };
+  stillHorse(a, 1, 0, -2, 0.5, [0.3, 0.2, 0.12], mulberry32(71), true, false, optsA);
+  let built = 0;
+  let breaths = 0;
+  await readyStillHorses({
+    options: optsB,
+    buildSkin: async marked => {
+      built++;
+      return horseParts(null, 0, false, buildOf('riding', optsB), 1, marked, optsB);
+    },
+    breathe: async () => {
+      breaths++;
+    },
+  });
+  assert.equal(built, 3);
+  assert.equal(breaths, 3);
+  const b = { cloth: new GeometryBuilder(), glass: new GeometryBuilder() };
+  stillHorse(b, 1, 0, -2, 0.5, [0.3, 0.2, 0.12], mulberry32(71), true, false, optsB);
+  assert.deepEqual(b.cloth.positions, a.cloth.positions);
+  assert.deepEqual(b.cloth.colours, a.cloth.colours);
+  assert.deepEqual(b.glass.positions, a.glass.positions);
+  forgetStillHorses(optsA);
+  forgetStillHorses(optsB);
 });

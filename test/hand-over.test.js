@@ -55,3 +55,31 @@ test('uploadCastMeshes flushes before adding a large mesh that would overflow sh
   // Expect 2 painted frames: gA flushed before gB rather than uploading 1100 bytes on one frame.
   assert.equal(frames, 2);
 });
+
+test('handToCard temporarily lifts count=0 on InstancedMesh during upload and restores it on frameDrawn', async () => {
+  let handOver;
+  let observedCount = -1;
+  let observedWarmRange = null;
+  const painted = async () => {
+    observedCount = mesh.count;
+    observedWarmRange = geo.userData.warmDrawRange ?? null;
+    handOver.frameDrawn();
+  };
+  handOver = createHandOver({ painted, frameShare: () => 4096 });
+  handOver.frameDrawn();
+  const geo = new THREE.BufferGeometry();
+  const pos = new THREE.Float32BufferAttribute(new Float32Array(9), 3);
+  pos.onUpload(() => {});
+  geo.setAttribute('position', pos);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial(), 4);
+  mesh.count = 0;
+  mesh.visible = false;
+  await handOver.handToCard([mesh]);
+  assert.equal(observedCount, 1, 'count temporarily raised to 1 so renderer uploads VBOs');
+  assert.deepEqual(observedWarmRange, { start: 0, count: Infinity }, 'real draw range exposed for pipeline warmup');
+  assert.equal(geo.userData.warmDrawRange, undefined, 'warmDrawRange cleared after restore');
+  assert.equal(mesh.count, 0, 'count restored to 0 after upload frame');
+  assert.equal(mesh.visible, false, 'visible restored to false after upload frame');
+  geo.dispose();
+  mesh.material.dispose();
+});

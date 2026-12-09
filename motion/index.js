@@ -16,6 +16,7 @@ export { createFigurePose, figureActor } from './figure-pose.js';
 export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
 export { horsePose } from './animal-bearing.js';
+export { forgetStillHorses, readyStillHorses, stillHorse } from './animal-horse-still.js';
 export { visitSkinnedVertices } from './skin-vertices.js';
 export { caninePose } from './animal-canine-bearing.js';
 export { catPose } from './animal-cat-bearing.js';
@@ -40,6 +41,7 @@ export { grazeRound } from './crowd-herd.js';
 export { fieldTeamAt, placeFieldCrew } from './field-teams.js';
 export { createStreetBeasts } from './crowd-beasts.js';
 export { createCampGrid, planCampWalkers } from './crowd-camp.js';
+export { STANDER_SIZE, pacer, stander } from './crowd-stander.js';
 export { planCrewAtStations, planTownsfolk } from './crowd-town.js';
 export { driveToWater, trekToWater, waterNear } from './crowd-water.js';
 export {
