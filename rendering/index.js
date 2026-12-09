@@ -29,7 +29,7 @@ export { landMaterialVariant, patchLandMaterial, withoutPointLightShadows } from
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
-export { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, streamIntoStill } from './still-water.js';
+export { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, seaShore, streamIntoStill } from './still-water.js';
 export { createSimpleWater } from './water-simple.js';
 export {
   WATER_BODY_DEFAULTS,
@@ -140,7 +140,7 @@ export {
   createCrowdBatches,
   createLookPicker,
 } from './crowd-batches.js';
-export { createCrowdUpdater, registerCrowd } from './crowd-update.js';
+export { createCrowdUpdater, registerCrowd, registerCrowdPaced } from './crowd-update.js';
 export { createCrowdLifecycle } from './crowd-lifecycle.js';
 export { planCrowdRows, planCrowdRowsAppend, rowsAtOnce } from './crowd-rows.js';
 export { growCrowdBatch, growCrowdCapacity } from './crowd-skinning.js';
@@ -270,3 +270,5 @@ export { DEFAULT_PLACE_TAG_STYLES, DEFAULT_SMALL_TAG_STYLES, createPlaceNames } 
 export { DEFAULT_PORTRAIT_GROUND, convertPortraitPixels, createPortraitStudio } from './portrait-studio.js';
 export { pickScreenActor, pickScreenTag } from './screen-pick.js';
 export { createSwingGate } from './swing-gate.js';
+export { POOL_PLANE, createBloodPool } from './blood-pool.js';
+export { MARKET_HOURS_DEFAULTS, createMarketHours, stallDayRank } from './market-hours.js';

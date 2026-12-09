@@ -431,6 +431,7 @@ assert.equal(typeof requireFromHere('roamwright/tools/scene-batch.cjs').runScene
 assert.equal(typeof requireFromHere('roamwright/tools/scene-bench.cjs').runSceneBench, 'function');
 assert.equal(typeof requireFromHere('roamwright/tools/scene-audit.cjs').runSceneAudit, 'function');
 assert.equal(typeof requireFromHere('roamwright/tools/scene-lint.cjs').lintCatalog, 'function');
+assert.equal(typeof requireFromHere('roamwright/tools/scene-lint.cjs').lintMarkers, 'function');
 assert.equal(typeof requireFromHere('roamwright/tools/motion-lab.cjs').runMotionLab, 'function');
 assert.equal(typeof requireFromHere('roamwright/tools/viewport-check.cjs').runViewportCheck, 'function');
 assert.equal(typeof requireFromHere('roamwright/tools/set-cost.cjs').runSetCost, 'function');

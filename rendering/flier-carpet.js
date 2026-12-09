@@ -11,6 +11,7 @@ import { castBeast } from '../motion/animal-bearing.js';
 import { caninePose } from '../motion/animal-canine-bearing.js';
 import { createCarpetFlight } from '../motion/flier-carpet-flight.js';
 import { buildCanine } from './animal-canine-figure.js';
+import { markSharedGeometry } from './dispose-meshes.js';
 
 /**
  * Default distance LOD levels for a cast quadruped carpet swarm: full skin close up (casting shadows), then progressively
@@ -103,13 +104,17 @@ export function createCanineStrideCast(config) {
   let cached = null,
     casting = null;
   const resolveConfig = () => (typeof config.material === 'function' ? { ...config, material: config.material() } : config);
+  const keepCast = cast => {
+    for (const row of cast.levels) for (const geo of row) markSharedGeometry(geo);
+    return (cached = cast);
+  };
 
   function get() {
     if (cached) return cached;
     const steps = canineStrideSteps(resolveConfig());
     for (;;) {
       const { value, done } = steps.next();
-      if (done) return (cached = value);
+      if (done) return keepCast(value);
     }
   }
 
@@ -122,7 +127,7 @@ export function createCanineStrideCast(config) {
       for (;;) {
         const { value, done } = steps.next();
         if (done) {
-          cached = value;
+          keepCast(value);
           return;
         }
         await breathe();

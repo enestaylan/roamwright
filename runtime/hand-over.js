@@ -72,11 +72,17 @@ export function createHandOver({ painted, frameShare }) {
       if (inHand.has(geometry)) continue;
       inHand.add(geometry);
       const range = { ...geometry.drawRange },
-        was = meshes.map(m => ({ visible: m.visible, frustumCulled: m.frustumCulled }));
+        was = meshes.map(m =>
+          m.isInstancedMesh
+            ? { visible: m.visible, frustumCulled: m.frustumCulled, count: m.count }
+            : { visible: m.visible, frustumCulled: m.frustumCulled },
+        );
       geometry.setDrawRange(0, 0);
+      if (geometry.userData) geometry.userData.warmDrawRange = range;
       for (const m of meshes) {
         m.visible = true;
         m.frustumCulled = false;
+        if (m.isInstancedMesh && m.count === 0 && (m.instanceMatrix?.count ?? 0) > 0) m.count = 1;
       }
       // The first render uploads everything queued before the render loop started.
       if (!drawn && !signal) {
@@ -93,6 +99,7 @@ export function createHandOver({ painted, frameShare }) {
   function restore(handedOver) {
     for (const [geometry, meshes, range, was] of handedOver) {
       geometry.setDrawRange(range.start, range.count);
+      if (geometry.userData) delete geometry.userData.warmDrawRange;
       inHand.delete(geometry);
       meshes.forEach((m, i) => Object.assign(m, was[i]));
     }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createDaylightSky, createOrbitCamera, createSkyPanorama, createSpaces } from 'roamwright';
+import { createDaylightSky, createMarketHours, createOrbitCamera, createSkyPanorama, createSpaces } from 'roamwright';
 import { litShare } from 'roamwright/math/lit-share.js';
 import { createSunMoonCycle } from 'roamwright/rendering/daylight.js';
 import { initExample } from './stage.js';
@@ -90,7 +90,17 @@ const {
 
 const { groundAt, waterTime, reedTime } = buildSmallWorldLand({ world: WORLD, worldGroup, seed, rng, noise, hash, shapes });
 const spaceKit = createSpaces({ id: 'world', ground: groundAt });
-const { glass, lampUniforms } = buildSmallWorldTown({ world: WORLD, worldGroup, seed, rng, noise, hash, shapes, groundAt, spaceKit });
+const { glass, lampUniforms, market } = buildSmallWorldTown({
+  world: WORLD,
+  worldGroup,
+  seed,
+  rng,
+  noise,
+  hash,
+  shapes,
+  groundAt,
+  spaceKit,
+});
 const life = buildSmallWorldLife({ world: WORLD, worldGroup, rng, noise, hash, groundAt, spaceKit, camera, renderer });
 
 // Sky, daylight cycle, crowd updater and camera.
@@ -131,7 +141,7 @@ const sunMoon = createSunMoonCycle({ sunRise: 0.85, sunOffset: 0.48, sunTilt: 0.
 const sunVec = new THREE.Vector3(),
   moonVec = new THREE.Vector3();
 
-let hour = 0.69; // golden late afternoon
+let hour = new URL(location.href).searchParams.has('night') ? 0.92 : 0.69; // golden late afternoon, or night
 let passing = false;
 const hourBtn = document.querySelector('#hour');
 const cycleBtn = document.querySelector('#cycle');
@@ -172,9 +182,26 @@ function applyDaylight() {
   hourBtn.textContent = nightShare > 0.5 ? 'Day' : 'Night';
 }
 
+let clockJumped = true;
+const markets = createMarketHours({
+  camera,
+  getFrame: () => frameCount,
+  clockTurned: () => clockJumped,
+  isOpen: () => hour >= 0.24 && hour <= 0.8,
+  kitNew: market.houseKit.kitNew,
+  kitAt: market.houseKit.kitAt,
+  kitStatic: market.kitStatic,
+  instancedOf: market.instancedOf,
+  stallCover: market.stallCover,
+});
+markets.addStalls(market.stalls, { id: 'world', group: worldGroup });
+
 hourBtn.addEventListener('click', () => {
   hour = hour > 0.82 || hour < 0.22 ? 0.69 : 0.92;
+  clockJumped = true;
   applyDaylight();
+  markets.updateMarkets();
+  clockJumped = false;
 });
 cycleBtn.addEventListener('click', () => {
   passing = !passing;
@@ -185,6 +212,8 @@ applyDaylight();
 
 let elapsed = 0,
   frameCount = 0;
+markets.updateMarkets();
+clockJumped = false;
 const updater = life.createUpdater({
   getTime: () => elapsed,
   getFrame: () => frameCount,
@@ -193,13 +222,14 @@ const updater = life.createUpdater({
   shadowFar: 420,
 });
 
+const initialView = new URL(location.href).searchParams.get('view');
 const rig = createOrbitCamera({
   camera,
   canvas,
   renderer,
   scene,
   views: WORLD.views,
-  initialView: 'overview',
+  initialView: WORLD.views[initialView] ? initialView : 'overview',
   groundAt: (px, pz) => Math.max(WORLD.sea, groundAt(px, pz)),
   minClearance: 2,
   minDistance: 8,
@@ -226,6 +256,7 @@ function animate() {
   lampUniforms.time.value = elapsed;
   life.step(dt, elapsed);
   updater.updateCrowds();
+  markets.updateMarkets();
   rig.clampCamera();
   renderer.render(scene, camera);
   requestAnimationFrame(animate);

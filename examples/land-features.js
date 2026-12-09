@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildGroundSquareShowcase } from './land-square.js';
 import {
   FLOWER_KINDS,
   GeometryBuilder,
@@ -247,6 +248,7 @@ export function buildLandFeatures({
   tufts.receiveShadow = true;
   tufts.frustumCulled = false;
   worldGroup.add(tufts);
+  buildGroundSquareShowcase({ worldGroup, fbm, vnoise });
 
   return {
     update(elapsed) {

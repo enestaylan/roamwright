@@ -13,17 +13,21 @@ export const STANDER_SIZE = Object.freeze({ min: 0.94, spread: 0.12 });
  * One who stands at (x, z) facing `yaw`.
  * @param {number} x
  * @param {number} z
- * @param {number} yaw
+ * @param {number|undefined} yaw Facing angle in radians, or `undefined` to omit.
  * @param {() => number} random The stream its gait's phase (and its size, unless given) is drawn from.
  * @param {object} [o]
  * @param {number} [o.scale] Its size, given; else drawn between `size.min` and `size.min + size.spread`.
  * @param {{ min: number, spread: number }} [o.size]
  * @param {number} [o.phase=20] The span its gait's phase is drawn over.
  * @param {boolean} [o.steady=true] It holds its place when the crowd is alarmed.
- * @returns {{ ax: number, az: number, bx: number, bz: number, sp: 0, yaw: number, ph: number, s: number, steady?: true }}
+ * @param {string} [o.role] Optional idle behaviour (`'talk'`, `'wait'`, `'ground'`, etc.).
+ * @param {number} [o.home] Optional share of the night at which the figure goes indoors.
+ * @param {number} [o.ground] Optional fixed ground elevation, metres.
+ * @param {number} [o.fall] Optional lean/fall fraction.
+ * @returns {{ ax: number, az: number, bx: number, bz: number, sp: 0, yaw?: number, role?: string, ph: number, s: number, home?: number, ground?: number, fall?: number, steady?: true }}
  */
-export function stander(x, z, yaw, random, { scale, size = STANDER_SIZE, phase = 20, steady = true } = {}) {
-  return pacer(x, z, x, z, 0, yaw, random, { scale, size, phase, steady });
+export function stander(x, z, yaw, random, options = {}) {
+  return pacer(x, z, x, z, 0, yaw, random, options);
 }
 
 /**
@@ -33,13 +37,36 @@ export function stander(x, z, yaw, random, { scale, size = STANDER_SIZE, phase =
  * @param {number} bx
  * @param {number} bz
  * @param {number} pace
- * @param {number} yaw
+ * @param {number|undefined} yaw Facing angle in radians, or `undefined` to omit.
  * @param {() => number} random
  * @param {object} [o] As {@link stander}'s.
- * @returns {object} Its record; `steady` only when it holds its place.
+ * @returns {object} Its record; optional keys included only when supplied, `steady` only when true.
  */
-export function pacer(ax, az, bx, bz, pace, yaw, random, { scale, size = STANDER_SIZE, phase = 20, steady = true } = {}) {
+export function pacer(
+  ax,
+  az,
+  bx,
+  bz,
+  pace,
+  yaw,
+  random,
+  { scale, size = STANDER_SIZE, phase = 20, steady = true, role, home, ground, fall } = {},
+) {
   const ph = random() * phase,
     s = scale ?? size.min + random() * size.spread;
-  return { ax, az, bx, bz, sp: pace, yaw, ph, s, ...(steady && { steady: true }) };
+  return {
+    ax,
+    az,
+    bx,
+    bz,
+    sp: pace,
+    ...(yaw !== undefined && { yaw }),
+    ...(role !== undefined && { role }),
+    ph,
+    s,
+    ...(home !== undefined && { home }),
+    ...(ground !== undefined && { ground }),
+    ...(fall !== undefined && { fall }),
+    ...(steady && { steady: true }),
+  };
 }

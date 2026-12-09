@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEEP, FAR } from '../geometry/stream.js';
 import { sstep } from '../math/scalar.js';
-import { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, streamIntoStill } from '../rendering/still-water.js';
+import { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, seaShore, streamIntoStill } from '../rendering/still-water.js';
 
 const lake = { x: 1000, z: -300, rx: 400, rz: 200, level: 5 },
   // a river running east in steps of 100 m, falling from 40 m to 10 m, ending 500 m short of the lake's middle
@@ -54,6 +54,25 @@ test('a river into a lake is let go across the lake, at its level; into the sea,
   assert.equal(sea.fadeAt(500 + seaFade, -300), 0, 'a fade’s reach out along the last heading');
   assert.equal(sea.fadeAt(500 + seaFade / 2, -300), sstep(seaFade, 0, seaFade / 2));
   assert.equal(sea.fadeAt(500 + seaFade, -900), 0, 'only the way out along the heading counts');
+});
+
+test('a river into the sea ends at the shore, wherever its line was drawn to, and its ribbon is let go across it', () => {
+  const { shoreStep, shoreFade, mouthMost } = STILL_WATER_SHAPE,
+    // a coast running north and south at `x`, the land rising west of it; the river's own channel, 20 m wide, cut under the sea
+    coast = x => ({ ground: (gx, gz) => (Math.abs(gz + 300) < 10 ? -2 : (x - gx) * 0.05), level: 0, width: 20 }),
+    near = (got, want) => assert.ok(Math.abs(got - want) <= shoreStep, `${got} against ${want}`);
+  near(seaShore(river, coast(560)), 60); // drawn short of the shore: on along its heading
+  near(seaShore(river, coast(420)), -80); // drawn out past it: back up the river
+  near(seaShore(river, coast(500)), 0);
+  assert.equal(seaShore(river, coast(5000)), mouthMost, 'no shore within reach: as far as a ribbon runs');
+  // its channel under the sea does not count, only its banks: read inside the channel, the whole river reads as the sea
+  assert.ok(seaShore(river, { ...coast(560), width: 2 }, { bankOut: 0 }) < -400, 'banks read inside its channel lie under the sea');
+  const sea = intoSea(level(1), river, {}, coast(420)),
+    at = 500 + seaShore(river, coast(420));
+  assert.equal(sea.fadeAt(at + shoreFade[0], -300), 1, 'whole just short of the shore');
+  assert.equal(sea.fadeAt(at + shoreFade[1], -300), 0, 'gone just past it');
+  assert.equal(sea.fadeAt(500, -300), 0, 'its own last point out on the sea: none of its water there');
+  assert.equal(streamIntoStill(river, level, sea).points.length, river.length, 'no line drawn on past a mouth already over the sea');
 });
 
 test("a river's line is carried on into still water until it is over it, at the higher level, and no further than mouthMost", () => {

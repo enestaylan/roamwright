@@ -4,12 +4,13 @@ import { glslFloat } from './glsl-literal.js';
 
 /**
  * Default tuning for the far directional shadow cascade: `edgeFade` (`[start, end]` normalized near-map
- * fade bounds), `reliefSteps` (terrain grid samples per axis), `spanDivisions` (sub-divisions of the
- * shadow span), `minElevationSin` (minimum sun sine before clamping), and `lowMargin` (metres below
- * sampled terrain floor).
+ * fade bounds), `farEdgeFade` (`[start, end]` normalized outer fade bounds of the far map into full sun),
+ * `reliefSteps` (terrain grid samples per axis), `spanDivisions` (sub-divisions of the shadow span),
+ * `minElevationSin` (minimum sun sine before clamping), and `lowMargin` (metres below sampled terrain floor).
  */
 export const FAR_SHADOW_DEFAULTS = Object.freeze({
   edgeFade: [0.8, 0.97],
+  farEdgeFade: [0.75, 0.98],
   reliefSteps: 8,
   spanDivisions: 4,
   minElevationSin: 0.05,
@@ -24,22 +25,43 @@ export const FAR_SHADOW_DEFAULTS = Object.freeze({
  * @param {number} options.nearDepth Total depth range of the near shadow camera, in metres.
  * @param {number} options.farDepth Total depth range of the far shadow camera, in metres.
  * @param {[number, number]} [options.edgeFade=FAR_SHADOW_DEFAULTS.edgeFade] Normalized near-cascade `[start, end]` fade range.
+ * @param {[number, number] | null} [options.farEdgeFade=FAR_SHADOW_DEFAULTS.farEdgeFade] Normalized far-cascade `[start, end]` outer fade range (`null` disables outer fade).
  * @param {object} [options.chunks=THREE.ShaderChunk] Shader chunk table to patch.
  */
 export function installFarShadowShader({
   nearDepth: NEAR_DEPTH,
   farDepth: FAR_DEPTH,
   edgeFade = FAR_SHADOW_DEFAULTS.edgeFade,
+  farEdgeFade = FAR_SHADOW_DEFAULTS.farEdgeFade,
   chunks = THREE.ShaderChunk,
 }) {
   if (chunks.shadowmap_pars_fragment.includes('float sunShadow()')) throw Error('Far shadow shader already installed');
-  const SUN_SHADOW = /* glsl */ `
-  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+  const fadeFar = farEdgeFade && farEdgeFade[1] > farEdgeFade[0];
+  const FAR_VISIBILITY = fadeFar
+    ? /* glsl */ `
+    float farVisibility(vec4 coord) {
+      vec3 fc = coord.xyz / coord.w;
+      vec2 fEdge = abs(fc.xy - 0.5) * 2.0;
+      #ifdef USE_REVERSED_DEPTH_BUFFER
+        float zEdge = 1.0 - fc.z;
+      #else
+        float zEdge = fc.z;
+      #endif
+      float fFade = 1.0 - smoothstep(${glslFloat(farEdgeFade[0])}, ${glslFloat(farEdgeFade[1])}, max(max(fEdge.x, fEdge.y), zEdge));
+      if (fFade <= 0.0) return 1.0;
+      DirectionalLightShadow farLight = directionalLightShadows[1];
+      float vis = getShadow(directionalShadowMap[1], farLight.shadowMapSize, farLight.shadowIntensity,
+        farLight.shadowBias, farLight.shadowRadius, coord);
+      return mix(1.0, vis, fFade);
+    }`
+    : /* glsl */ `
     float farVisibility(vec4 coord) {
       DirectionalLightShadow farLight = directionalLightShadows[1];
       return getShadow(directionalShadowMap[1], farLight.shadowMapSize, farLight.shadowIntensity,
         farLight.shadowBias, farLight.shadowRadius, coord);
-    }
+    }`;
+  const SUN_SHADOW = /* glsl */ `
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1${FAR_VISIBILITY}
     float sunShadow() {
       vec4 nearCoord = vDirectionalShadowCoord[0], farCoord = vDirectionalShadowCoord[1];
       vec3 nd = nearCoord.xyz / nearCoord.w;

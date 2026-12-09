@@ -28,6 +28,8 @@ import { nextFrame } from './frame-yield.js';
  *   and `false` once they finish (e.g. so the host loop can skip rendering the hidden departure scene while sets build).
  * @param {(frameIndex: number) => void} [options.onSettleFrame] Called before each hidden settle frame (`0, 1, ...`) so callers
  *   can stagger heavy post-teleport passes (far shadow, sky occlusion, planar reflections) across separate frames.
+ * @param {() => (void | Promise<void>)} [options.afterSettle] Optional hook run after the hidden settle frames finish
+ *   (e.g. awaiting a GPU fence so newly compiled pipelines drain before lifting the veil), followed by one clean frame yield.
  * @param {() => void} [options.onDone] Guaranteed cleanup callback run when staging finishes or fails.
  * @param {() => Promise<void>} [options.yieldFrame=nextFrame] Waits for the next animation frame.
  * @returns {Promise<{ settledFrames: number }>} Number of settle frames yielded after `place()`.
@@ -43,6 +45,7 @@ export async function stageArrival({
   isBusy = () => false,
   onPrepare = null,
   onSettleFrame = null,
+  afterSettle = null,
   onDone = null,
   yieldFrame = nextFrame,
 } = {}) {
@@ -77,6 +80,10 @@ export async function stageArrival({
         const dt = now() - t0;
         steadyStreak = !isBusy() && dt <= steadyMs ? steadyStreak + 1 : 0;
       }
+    }
+    if (afterSettle) {
+      await afterSettle();
+      await yieldFrame();
     }
     return { settledFrames };
   } finally {

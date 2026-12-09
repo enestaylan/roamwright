@@ -158,3 +158,16 @@ test('stageArrival waits for steadyCount consecutive frames within steadyMs and 
   });
   assert.equal(r3.settledFrames, 5);
 });
+
+test('stageArrival awaits afterSettle and yields one clean frame before onDone', async () => {
+  const trace = [];
+  await stageArrival({
+    place: () => trace.push('place'),
+    settleFrames: 2,
+    onSettleFrame: i => trace.push(`settle:${i}`),
+    afterSettle: async () => trace.push('drain'),
+    onDone: () => trace.push('done'),
+    yieldFrame: async () => trace.push('yield'),
+  });
+  assert.deepEqual(trace, ['place', 'settle:0', 'yield', 'settle:1', 'yield', 'drain', 'yield', 'done']);
+});

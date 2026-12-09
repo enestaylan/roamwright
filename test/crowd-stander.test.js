@@ -37,3 +37,39 @@ test('a size given is not drawn; a pacer that does not hold its place has no ste
   assert.equal('steady' in walker, false);
   assert.deepEqual([walker.bx, walker.bz, walker.sp], [4, 2, 0.8]);
 });
+
+test('optional role, home, ground, fall and omitted yaw are included only when provided', () => {
+  const R = mulberry32(17),
+    S = mulberry32(17),
+    seated = stander(2, -5, 1.2, R, {
+      phase: 100,
+      scale: 0.98,
+      role: 'wait',
+      home: 0.5,
+      ground: 3.2,
+      fall: 0.4,
+      steady: false,
+    });
+  assert.deepEqual(seated, {
+    ax: 2,
+    az: -5,
+    bx: 2,
+    bz: -5,
+    sp: 0,
+    yaw: 1.2,
+    role: 'wait',
+    ph: S() * 100,
+    s: 0.98,
+    home: 0.5,
+    ground: 3.2,
+    fall: 0.4,
+  });
+  assert.equal('steady' in seated, false);
+
+  const unmarked = pacer(1, 2, 3, 4, 0.7, undefined, mulberry32(3), { steady: false });
+  assert.equal('yaw' in unmarked, false);
+  assert.equal('role' in unmarked, false);
+  assert.equal('home' in unmarked, false);
+  assert.equal('ground' in unmarked, false);
+  assert.equal('fall' in unmarked, false);
+});

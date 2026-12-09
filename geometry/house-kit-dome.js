@@ -4,7 +4,7 @@
 // saucer. Shared by the courtyard house's roof dome (house-kit-courtyard-roof.js), the domed building (house-kit-forms.js)
 // and the round house (house-kit-round-house.js); a town's far houses read the same form (town-houses.js). Worker-safe.
 import { clamp, TAU } from '../math/scalar.js';
-import { TRS } from './primitives.js';
+import { C, TRS } from './primitives.js';
 import { facePut } from './house-kit-frame.js';
 
 const RIB_STEPS = 6, // the pieces of a rib from the dome's foot to its crown; in a lean kit (the kit frame's kitNew) fewer
@@ -32,27 +32,53 @@ const LAID = Object.freeze({
  * A built dome's look, as a house style's `dome` (or a town's, a house spec's `domeLook`) gives it: what a look leaves out
  * takes these. `rise`, its height over its radius; `drum`, the drum's height as a share of the dome's width (0.8 to 3.2 m)
  * where its builder does not give one; `lantern`, the least radius (metres) given a lantern at its crown, else a finial;
- * `laid`, what its cap is laid in (`sheet`, `tile`, `stone` or `plaster`; a spec's `domeStone` lays it in stone); `saucer`,
- * null, or `{ under, rise, drum, laid }`: every dome narrower than `under` metres is a house's low saucer of that rise, on a
- * drum `drum` metres high (none at 0) and laid as `laid` (the look's own where it gives none).
+ * `laid`, what its cap is laid in (`sheet`, `tile`, `stone` or `plaster`; a spec's `domeStone` lays it in stone); `laidBy`,
+ * null, or a list of `[colour, laid]` (a colour as a hex number) for a town whose domes are of several materials: a dome takes
+ * the `laid` of the listed colour nearest its own in hue, its brightness aside (so glazed blue tile and plaster domes of one
+ * town each keep their own), and the look's `laid` where it has no colour; `saucer`, null, or `{ under, rise, drum, laid }`:
+ * every dome narrower than `under` metres is a house's low saucer of that rise, on a drum `drum` metres high (none at 0) and
+ * laid as `laid` (the look's own where it gives none).
  */
-export const BUILT_DOME = Object.freeze({ rise: 0.9, drum: 0.07, lantern: LANTERN_FROM, laid: 'sheet', saucer: null });
+export const BUILT_DOME = Object.freeze({ rise: 0.9, drum: 0.07, lantern: LANTERN_FROM, laid: 'sheet', laidBy: null, saucer: null });
+
+/**
+ * What a look lays a dome of a colour in: by its `laidBy`, the `laid` of the listed colour nearest the dome's in hue (both as
+ * directions in linear RGB, so a colour made lighter or darker keeps its entry); else the look's `laid`.
+ * @param {object} look - A look with BUILT_DOME's keys all given.
+ * @param {number[]} [colour] - The dome's linear RGB colour.
+ * @returns {string} A `laid` (BUILT_DOME's).
+ */
+function laidOf(look, colour) {
+  if (!look.laidBy || !colour) return look.laid;
+  const size = Math.hypot(colour[0], colour[1], colour[2]) || 1;
+  let laid = look.laid,
+    least = Infinity;
+  for (const [hex, kind] of look.laidBy) {
+    const listed = C(hex),
+      listedSize = Math.hypot(listed[0], listed[1], listed[2]) || 1;
+    let apart = 0;
+    for (let i = 0; i < 3; i++) apart += (listed[i] / listedSize - colour[i] / size) ** 2;
+    if (apart < least) [least, laid] = [apart, kind];
+  }
+  return laid;
+}
 
 /**
  * How a built dome of radius r stands under a look: the same for a house built near and its far form, so the two agree.
  * @param {object} look - A look (BUILT_DOME's keys; those left out are BUILT_DOME's).
  * @param {number} r - The dome's radius in metres.
  * @param {number} [drum] - The building's own drum height in metres; left out, the look's share of the dome's width.
+ * @param {number[]} [colour] - The dome's linear RGB colour, which picks its `laid` by the look's `laidBy`.
  * @returns {{rise: number, drum: number, laid: string, lantern: boolean}} Its rise over its radius, its drum's height in
  * metres (0 for none), what its cap is laid in, and whether a lantern stands at its crown.
  */
-export function builtDomeForm(look, r, drum) {
+export function builtDomeForm(look, r, drum, colour) {
   const full = { ...BUILT_DOME, ...look },
     saucer = full.saucer && r < full.saucer.under ? full.saucer : null;
   return {
     rise: saucer ? saucer.rise : full.rise,
     drum: saucer ? saucer.drum : (drum ?? clamp(r * 2 * full.drum, 0.8, 3.2)),
-    laid: (saucer && saucer.laid) || full.laid,
+    laid: (saucer && saucer.laid) || laidOf(full, colour),
     lantern: !saucer && r >= full.lantern,
   };
 }
@@ -69,7 +95,8 @@ export function builtDomeForm(look, r, drum) {
  * radius r on base and returns the height of its crown: `options.rise` (its height over r, 1), `shape` (a unit half sphere,
  * `dome16`), `surface` (the kit's kind it is drawn in, 'roof'), `ribs` (ribs from foot to crown, 0) and `ribColour`.
  * `builtDome(kit, house, spec, o)` builds a whole dome at the frame's middle: `o.r` its radius, `o.y` the foot of its drum,
- * `o.look` the look (`BUILT_DOME`'s keys), `o.colour` the cap's colour, `o.stone` laid in stone whatever the look says,
+ * `o.look` the look (`BUILT_DOME`'s keys), `o.colour` the cap's colour (which picks its `laid` by the look's `laidBy`), `o.stone`
+ * laid in stone whatever the look says,
  * `o.drum` false for a collar alone (a round house's wall is its drum) or the drum's height in metres (`builtDomeForm`),
  * `o.drumColour` and `o.drumSurface` the colour and kit's kind of its drum, collar and lantern (the house's trim, in stone),
  * `o.finial` a builder's own finial (`kit, y, size`, at the frame's middle; the kit's). It returns the crown's height.
@@ -121,7 +148,7 @@ export function createKitDome({ U, kitPush, kitPop, palette, kitFinial }) {
 
   function builtDome(kit, house, s, o) {
     const r = o.r,
-      form = builtDomeForm(o.look, r, typeof o.drum === 'number' ? o.drum : undefined),
+      form = builtDomeForm(o.look, r, typeof o.drum === 'number' ? o.drum : undefined, o.colour),
       laid = LAID[o.stone ? 'stone' : form.laid] ?? LAID.sheet,
       cap = { rise: form.rise, shape: laid.gored ? (U.domeGored ?? U.dome16) : U.dome16, surface: laid.surface },
       trim = o.drumColour ?? house.trim,

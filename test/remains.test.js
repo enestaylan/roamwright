@@ -2,13 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { GB } from '../geometry/builder.js';
-import { TRS, plainUnitShapes } from '../geometry/primitives.js';
+import { TRS, defaultUnitShapes, plainUnitShapes } from '../geometry/primitives.js';
 import {
   BONE_TONES,
   FALLEN_FIELD,
   RIB_RACK,
+  ashBoneMound,
   beastSkull,
+  charredBoneScatter,
   createRemains,
+  emberBoneHeap,
   femur,
   longBone,
   ribRack,
@@ -102,4 +105,25 @@ test('strewFallen lays the dead thickest at the middle, a beast to every dozen, 
   assert.equal(breaths, 7, 'breathes after each of the 5 beasts as well as every breatheEvery');
   const near = bodies.filter(([x, z]) => Math.hypot((x - 10) / 30, (z + 4) / 50) < 0.5).length;
   assert.ok(near > bodies.length / 2, 'most lie in the inner half of the reach');
+});
+
+test('charredBoneScatter, ashBoneMound and emberBoneHeap build repeatable charred mounds and bone scatters', () => {
+  const shapes = defaultUnitShapes();
+  const ground = (x, z) => 0.1 * Math.sin(x) + 0.05 * Math.cos(z);
+  const build = () => {
+    const gb = new GB();
+    charredBoneScatter(gb, shapes, mulberry32(7), { x: 2, z: -3, heightAt: ground });
+    ashBoneMound(gb, shapes, mulberry32(8), { x: -4, z: 5, radius: 3, heightAt: ground });
+    emberBoneHeap(gb, shapes, mulberry32(9), { x: 6, y: ground(6, 1), z: 1, size: 1.5 });
+    return gb.parts();
+  };
+  const first = build();
+  assert.deepEqual(build(), first);
+  assert.ok(first.position.length > 0, 'emits mound and bone vertices');
+
+  const remains = createRemains();
+  ashBoneMound(remains, shapes, mulberry32(10), { x: 0, z: 0, radius: 2, heightAt: () => 0, bones: 10 });
+  assert.equal(remains.count, 12, 'ash mound adds ash rock, charred heart and requested bone count');
+  emberBoneHeap(remains, shapes, mulberry32(11), { x: 4, y: 0, z: 0, size: 1.2, bones: 5 });
+  assert.equal(remains.count, 12 + 7, 'ember heap adds two domes and requested bone count');
 });

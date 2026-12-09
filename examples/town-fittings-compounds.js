@@ -98,7 +98,7 @@ export function buildCompounds({
   const palaceRng = mulberry32(seed * 17 + 9);
   const doorsBefore = K.doors.length;
   palaceKit.townPalace(withKeep(PALACE), palaceRng, palms);
-  palaceKit.townFort(withKeep(FORT), palaceRng);
+  palaceKit.townFort(K, palaceRng, FORT); // a fort of the plan's own, beside the town's palace
   palaceKit.hallOutline('palace', { plan: { keep: PALACE }, world: frame.world }, groundAt);
   // The palace's great hall ringed at its foot and eaves, as a world marks a building one can enter.
   const hallMat = new THREE.LineBasicMaterial({ color: 0xf0c060, transparent: true, opacity: 0.7 });

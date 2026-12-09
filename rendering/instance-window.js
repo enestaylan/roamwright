@@ -76,6 +76,7 @@ export function createInstanceWindow({ range, step = range / 10 }) {
       mesh.frustumCulled = false; // its instances change: their bounds are the window's
       mesh.count = 0;
       mesh.visible = false;
+      if (capacity > 0) mesh.userData.warmWhenEmpty = true;
     }
     const look = { meshes, n, capacity, matrices, colours, far: null };
     if (far) {
@@ -109,6 +110,7 @@ export function createInstanceWindow({ range, step = range / 10 }) {
         mesh.receiveShadow = true;
         mesh.count = 0;
         mesh.visible = false;
+        if (target.wanted > 0) mesh.userData.warmWhenEmpty = true;
         target.mesh = mesh;
         parent.add(mesh);
         made.push(mesh);

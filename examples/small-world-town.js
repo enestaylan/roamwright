@@ -4,6 +4,7 @@ import {
   createHouseKit,
   createHouseKitMaterials,
   createHouseKitMeshes,
+  createStallNotes,
   createStreetLamps,
   GeometryBuilder,
 } from 'roamwright';
@@ -90,7 +91,7 @@ export function buildSmallWorldTown({ world, worldGroup, seed, rng, noise, hash,
   const houseMats = createHouseKitMaterials({ roughness: 0.9 });
   const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, emissive: 0xffb25a, emissiveIntensity: 0 });
   houseMats.glass = glass;
-  const { kitMeshes, kitStatic } = createHouseKitMeshes({ materials: houseMats });
+  const { kitMeshes, kitStatic, instancedOf } = createHouseKitMeshes({ materials: houseMats });
 
   const townGroup = new THREE.Group();
   kitMeshes(houseKit.housesFromSpecs(houseSpecs).kits, townGroup);
@@ -98,10 +99,24 @@ export function buildSmallWorldTown({ world, worldGroup, seed, rng, noise, hash,
 
   // Market stalls, well, cart, quay cargo and pasture haycock.
   const props = createProps({ houseKit, shapes, vnoise: noise.vnoise, hash, horse: () => {} });
+  const stallNotes = createStallNotes({ getFrame: () => houseKit.kitFrame });
   const propKit = houseKit.kitNew();
   for (const [sx, sz, ry] of world.marketStalls) {
-    houseKit.kitAt(propKit, sx, groundAt(sx, sz), sz, ry, false, props.propStall, rng);
+    houseKit.kitAt(
+      propKit,
+      sx,
+      groundAt(sx, sz),
+      sz,
+      ry,
+      false,
+      (B, r) => {
+        stallNotes.noteStall();
+        props.propStall(B, r);
+      },
+      rng,
+    );
   }
+  const stalls = stallNotes.takeStalls();
   houseKit.kitAt(propKit, -8, groundAt(-8, -9), -9, 0.2, false, props.propWell, rng);
   houseKit.kitAt(propKit, 11, groundAt(11, -10), -10, -0.4, false, props.propCart, rng);
   houseKit.kitAt(propKit, -16, 1.95, 22, 0.3, false, props.propCrates, rng);
@@ -126,5 +141,9 @@ export function buildSmallWorldTown({ world, worldGroup, seed, rng, noise, hash,
   lamps.posts.castShadow = true;
   worldGroup.add(lamps.panes, lamps.mantles, lamps.posts, lamps.points);
 
-  return { glass, lampUniforms };
+  return {
+    glass,
+    lampUniforms,
+    market: { stalls, houseKit, kitStatic, instancedOf, stallCover: props.propStallCover },
+  };
 }

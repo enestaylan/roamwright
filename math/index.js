@@ -15,3 +15,4 @@ export {
   bakeInteriorLightSliced,
   prepareInteriorBake,
 } from './interior-bake.js';
+export { FOREST_MURAL_PALETTE, createForestMural, paintForestMural } from './forest-mural.js';

@@ -1,10 +1,11 @@
 // Offline scene-script physical plausibility and pacing linter (no browser).
-// Walks a scene's timed step array, camera keys, and narration captions to flag impossible
+// Walks a scene's timed step array, camera keys, narration captions, and catalog marker positions
+// to flag out-of-order steps or camera keys, overlapping/too-close scene markers, impossible
 // walking/riding speeds, sliding moves, out-of-reach hand actions, long strike run-ins, empty
 // carry poses, overlapping standing actors, mid-scene hour shifts, distant or fast cameras,
 // over-fast caption reading speeds, and cues past the scene's duration.
 //
-//   const { lintCatalog, formatLintReport, parseSceneLintArgs } = require('roamwright/tools/scene-lint.cjs');
+//   const { lintCatalog, lintMarkers, formatLintReport, parseSceneLintArgs } = require('roamwright/tools/scene-lint.cjs');
 //
 // A world passes its own actor foot/kind lookup functions and verb table as data.
 'use strict';
@@ -34,10 +35,15 @@ const DEFAULT_LIMITS = Object.freeze({
   captionBreakMerge: 3.0,
   captionFadeTail: 8.0,
   lateEpsilon: 0.01,
+  // Two full fly-trigger radii in scene-markers.js (2 * sqrt(30) ≈ 10.95 m) keep open markers separately tappable.
+  markerApart: 11,
+  markerApartInside: 2,
 });
 
 /** Default finding kinds treated as hard errors (exit 1 when present). */
-const DEFAULT_ERRORS = Object.freeze(new Set(['FAST', 'SLIDE', 'REACH', 'EMPTY', 'OVERLAP', 'HOUR', 'LATE', 'HORSE', 'CAPTIME']));
+const DEFAULT_ERRORS = Object.freeze(
+  new Set(['FAST', 'SLIDE', 'REACH', 'EMPTY', 'OVERLAP', 'HOUR', 'LATE', 'HORSE', 'CAPTIME', 'ORDER', 'MARKER']),
+);
 const HORSE_CUES = new Set(['rear', 'stamp', 'founder', 'bolt', 'lead', 'hold', 'throw', 'body']);
 
 /** Default generic verb names and hand-reach distances (metres). Worlds override with their own verbs as data. */
@@ -100,7 +106,13 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
   const found = [];
   const say = (kind, t, text) => found.push({ kind, t, text });
   const cast = event.cast ?? {};
-  const steps = [...(event.steps ?? [])].sort((a, b) => a[0] - b[0]);
+  const rawSteps = event.steps ?? [];
+  for (let i = 1; i < rawSteps.length; i++) {
+    const prevT = rawSteps[i - 1][0];
+    const currT = rawSteps[i][0];
+    if (currT < prevT) say('ORDER', currT, `step '${rawSteps[i][1]}' at ${currT} s precedes previous step at ${prevT} s`);
+  }
+  const steps = [...rawSteps].sort((a, b) => a[0] - b[0]);
   const at = {}; // where each of the cast is, [east, south], and until when they are on their way there
   const busy = {};
   const shown = {};
@@ -231,6 +243,7 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
     const a = cam[i];
     const b = cam[i + 1];
     const span = b[0] - a[0];
+    if (span < 0) say('ORDER', b[0], `camera key at ${b[0]} s precedes previous key at ${a[0]} s`);
     if (b[0] > event.dur + cfg.lateEpsilon) say('LATE', b[0], `a camera key at ${b[0]} s, after the scene's ${event.dur} s`);
     if (b[7] || span <= 0) continue; // a cut
     const speed = Math.hypot(b[1] - a[1], b[2] - a[2], b[3] - a[3]) / span;
@@ -409,6 +422,80 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
 }
 
 /**
+ * Resolves a scene's marker coordinates when its anchor is absent or a numeric `[x, z]` pair.
+ * Worlds with named place anchors supply their own `markerOf` callback to `lintMarkers` / `lintCatalog`.
+ *
+ * @param {object} event Scene definition.
+ * @returns {{ space: string, x: number, z: number, minApart?: number } | null}
+ */
+function defaultMarkerOf(event) {
+  if (!event || !Array.isArray(event.marker) || event.marker.length < 2) return null;
+  const [mx, mz] = event.marker;
+  if (!Number.isFinite(mx) || !Number.isFinite(mz)) return null;
+  if (event.at !== undefined && event.at !== null && !Array.isArray(event.at)) return null;
+  const ax = Array.isArray(event.at) && Number.isFinite(event.at[0]) ? event.at[0] : 0;
+  const az = Array.isArray(event.at) && Number.isFinite(event.at[1]) ? event.at[1] : 0;
+  const ox = Array.isArray(event.off) && Number.isFinite(event.off[0]) ? event.off[0] : 0;
+  const oz = Array.isArray(event.off) && Number.isFinite(event.off[1]) ? event.off[1] : 0;
+  return { space: event.space ?? 'default', x: ax + ox + mx, z: az + oz + mz };
+}
+
+/**
+ * Checks pairwise marker separation across a catalog of scenes in the same space.
+ * Always compares against the full catalog so single-scene `--only` lints still catch collisions.
+ *
+ * @param {Array<{ event: object } | object>} scenes Scene entries (`{ event }` or bare event objects).
+ * @param {object} [options]
+ * @param {(event: object) => { space: string, x: number, z: number, minApart?: number } | null} [options.markerOf=defaultMarkerOf]
+ * @param {Partial<typeof DEFAULT_LIMITS>} [options.limits] Threshold overrides (`markerApart`).
+ * @param {string[]} [options.only=[]] Optional scene ids to report on (still checked against the whole catalog).
+ * @returns {Map<string, Array<{ kind: string, t: number, text: string }>>} Findings keyed by scene id.
+ */
+function lintMarkers(scenes, { markerOf = defaultMarkerOf, limits = {}, only = [] } = {}) {
+  const cfg = { ...DEFAULT_LIMITS, ...limits };
+  const bySpace = new Map();
+  for (const entry of scenes) {
+    const event = entry && entry.event ? entry.event : entry;
+    const pos = markerOf ? markerOf(event) : null;
+    if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.z)) continue;
+    const key = pos.space ?? 'default';
+    let list = bySpace.get(key);
+    if (!list) {
+      list = [];
+      bySpace.set(key, list);
+    }
+    list.push({ id: event.id, x: pos.x, z: pos.z, minApart: pos.minApart });
+  }
+  const selected = only.length ? new Set(only) : null;
+  const findings = new Map();
+  const add = (id, text) => {
+    let list = findings.get(id);
+    if (!list) {
+      list = [];
+      findings.set(id, list);
+    }
+    list.push({ kind: 'MARKER', t: 0, text });
+  };
+  for (const list of bySpace.values()) {
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j];
+        const dist = Math.hypot(a.x - b.x, a.z - b.z);
+        const need = Math.max(a.minApart ?? cfg.markerApart, b.minApart ?? cfg.markerApart);
+        if (dist >= need) continue;
+        if (!selected || selected.has(b.id)) {
+          add(b.id, `marker is ${dist.toFixed(1)} m from ${a.id} (need at least ${need} m)`);
+        } else if (selected.has(a.id)) {
+          add(a.id, `marker is ${dist.toFixed(1)} m from ${b.id} (need at least ${need} m)`);
+        }
+      }
+    }
+  }
+  return findings;
+}
+
+/**
  * Lints a list of scenes, optionally filtering by scene ids and error severity.
  *
  * @param {Array<{ event: object } | object>} scenes Scene entries (`{ event }` or bare event objects).
@@ -418,18 +505,26 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
  * @param {Set<string>} [options.errors=DEFAULT_ERRORS] Finding kinds that fail the check.
  * @param {(id: string, cast: object) => boolean} [options.isOnFoot] Passed through to `lintScene`.
  * @param {(id: string) => string | undefined} [options.actorKind] Passed through to `lintScene`.
- * @param {Partial<typeof DEFAULT_LIMITS>} [options.limits] Passed through to `lintScene`.
+ * @param {(event: object) => { space: string, x: number, z: number, minApart?: number } | null} [options.markerOf] Passed through to `lintMarkers`.
+ * @param {Partial<typeof DEFAULT_LIMITS>} [options.limits] Passed through to `lintScene` and `lintMarkers`.
  * @param {Partial<typeof DEFAULT_VERBS>} [options.verbs] Passed through to `lintScene`.
  * @returns {{ report: Array<{ id: string, n: number, dur: number, found: Array<{ kind: string, t: number, text: string }> }>, hasErrors: boolean }}
  */
-function lintCatalog(scenes, { only = [], errorsOnly = false, errors = DEFAULT_ERRORS, isOnFoot, actorKind, limits, verbs } = {}) {
+function lintCatalog(
+  scenes,
+  { only = [], errorsOnly = false, errors = DEFAULT_ERRORS, isOnFoot, actorKind, markerOf, limits, verbs } = {},
+) {
   const unwrap = entry => (entry && entry.event ? entry.event : entry);
-  const selected = scenes.map(unwrap).filter(event => !only.length || only.includes(event.id));
+  const all = scenes.map(unwrap);
+  const markerFindings = lintMarkers(all, { markerOf, limits, only });
+  const selected = all.filter(event => !only.length || only.includes(event.id));
   const report = selected.map((event, i) => ({
     id: event.id,
     n: i + 1,
     dur: event.dur,
-    found: lintScene(event, { isOnFoot, actorKind, limits, verbs }).filter(f => !errorsOnly || errors.has(f.kind)),
+    found: [...lintScene(event, { isOnFoot, actorKind, limits, verbs }), ...(markerFindings.get(event.id) ?? [])].filter(
+      f => !errorsOnly || errors.has(f.kind),
+    ),
   }));
   const hasErrors = report.some(r => r.found.some(f => errors.has(f.kind)));
   return { report, hasErrors };
@@ -469,7 +564,9 @@ module.exports = {
   DEFAULT_ERRORS,
   DEFAULT_VERBS,
   parseSceneLintArgs,
+  defaultMarkerOf,
   lintScene,
+  lintMarkers,
   lintCatalog,
   formatLintReport,
 };

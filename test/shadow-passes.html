@@ -173,9 +173,32 @@
     nearCamera.updateProjectionMatrix();
     const distantLit=pixels();
     far.light.shadow.intensity=0;
-    check(pixels().some((v,i)=>v!==distantLit[i]),'far cascade did not shadow the receivers');
+    const distantUnlit=pixels();
+    check(distantUnlit.some((v,i)=>v!==distantLit[i]),'far cascade did not shadow the receivers');
     far.light.shadow.intensity=1;
     check(pixels().every((v,i)=>v===distantLit[i]),'distant shadow filter changed between identical frames');
+    // Shift the far frustum so the block's shadow falls inside the [0.75, 0.98] outer edge fade band,
+    // verifying it softens partway between full shadow and full sun rather than ending in a hard cutoff.
+    const farCam=far.light.shadow.camera;
+    const savedLeft=farCam.left, savedRight=farCam.right;
+    const farWidth=savedRight-savedLeft;
+    // Receiver shadow lies near origin (~0.5 in u); shift left/right so origin sits at ~0.075 (fEdge ~0.85).
+    farCam.left=-0.075*farWidth; farCam.right=0.925*farWidth;
+    farCam.updateProjectionMatrix();
+    far.light.shadow.needsUpdate=true;
+    const distantFaded=pixels();
+    let darkestIdx=-1, maxDrop=0;
+    for (let i=0;i<distantLit.length;i+=4) {
+      const drop=distantUnlit[i]-distantLit[i];
+      if (drop>maxDrop) { maxDrop=drop; darkestIdx=i; }
+    }
+    check(darkestIdx>=0 && maxDrop>10,'could not find far-shadowed pixel');
+    check(distantFaded[darkestIdx]>distantLit[darkestIdx] && distantFaded[darkestIdx]<distantUnlit[darkestIdx],
+      'far shadow outer edge did not fade ('+distantLit[darkestIdx]+' < '+distantFaded[darkestIdx]+' < '+distantUnlit[darkestIdx]+')');
+    farCam.left=savedLeft; farCam.right=savedRight;
+    farCam.updateProjectionMatrix();
+    far.light.shadow.needsUpdate=true;
+    pixels();
     const warmup=createShaderWarmup({renderer,scene,camera});
     const sky=createSkyOcclusion({renderer,scene,camera,uniforms:shader.uniforms,
       config:{half:16,size:96,step:1,every:1,above:20,depth:40},samples:[.5,1,3,6],
