@@ -9,11 +9,13 @@ import {
   homesOf,
   homeOnFrame,
   isActorInPlay,
+  normalizeSeat,
   placeActorAtHome,
   placeCastActor,
   settleCastPose,
 } from '../motion/cast-actors.js';
 import { createCastManager } from '../motion/cast-manager.js';
+import { HIPS, LIE, takePose } from '../motion/figure-pose-table.js';
 import { FAR_BODY, NEAR_BODY } from '../runtime/figure-orders.js';
 import { createCastStage, createStandIn, uploadCastMeshes, warmFigureShaders } from '../rendering/cast-stage.js';
 import { FIGURE_HEIGHT, RIDER, createFigureAssembler, createFigureBuilder, geometryOf, rigHorse } from '../index.js';
@@ -604,4 +606,74 @@ test('a cast takes its commands, orders bodies from the workers ahead of the eye
   assert.deepEqual(scout.move, { x: 9, z: 9, dur: 2 }, 'and sent walking');
   cast.turnActor(scout, 2.5);
   assert.equal(scout.turn, 2.5, 'and turned');
+});
+
+test('room homes settle seated, supine dead, face-down dead, and awake lying poses with normalized seats', () => {
+  assert.equal(normalizeSeat(undefined, 'inn'), null);
+  assert.deepEqual(normalizeSeat(0.45, 'inn'), { y: 0.45, table: 0, foot: 0, tuckRobe: false, sp: 'inn' });
+  assert.deepEqual(normalizeSeat({ y: 0.52, table: 0.78, tuckRobe: true }, 'study'), {
+    y: 0.52,
+    table: 0.78,
+    foot: 0,
+    tuckRobe: true,
+    sp: 'study',
+  });
+
+  const spaces = {
+    inn: { origin: { x: 100, z: -20 }, ground: () => 0 },
+    hall: { origin: { x: 200, z: 40 }, ground: () => 0 },
+  };
+  let built = true;
+  const cast = createCastManager({
+    camera: new THREE.PerspectiveCamera(),
+    getElapsed: () => 0,
+    getSpace: id => spaces[id],
+    isSpaceBuilt: () => built,
+    motion: {
+      applyActorLinks: () => {},
+      clearActorLinks: () => {},
+      faceTo: () => {},
+      newMove: () => null,
+      poseActor: () => {},
+      setAfoot: () => {},
+      takePose,
+      travel: () => {},
+    },
+  });
+  cast.buildActors({
+    drinker: { look: {}, home: { in: 'inn', d: [1, 2], look: [1, 3], pose: 'sit', seat: { y: 0.46, table: 0.76, tuckRobe: true } } },
+    fallenBack: { look: {}, home: { in: 'hall', d: [0, 0], look: [1, 0], pose: 'dead' } },
+    fallenFront: { look: {}, home: { in: 'hall', d: [2, 0], look: [0, 0], pose: 'dead', forward: true } },
+    sleeper: { look: {}, home: { in: 'hall', d: [4, 0], look: [4, 1], pose: 'lie', awake: true } },
+  });
+
+  const { drinker, fallenBack, fallenFront, sleeper } = cast.actors;
+  assert.equal(drinker.pose, 'sit');
+  assert.deepEqual(drinker.seat, { y: 0.46, table: 0.76, foot: 0, tuckRobe: true, sp: 'inn' });
+  assert.equal(drinker.cur[HIPS], -0.5);
+  assert.equal(drinker.unconscious, 0);
+
+  assert.equal(fallenBack.pose, 'dead');
+  assert.equal(fallenBack.cur[LIE], 1);
+  assert.equal(fallenBack.fall, 1);
+  assert.equal(fallenBack.unconscious, 1);
+
+  assert.equal(fallenFront.pose, 'dead');
+  assert.equal(fallenFront.cur[LIE], 1);
+  assert.equal(fallenFront.fall, -1);
+  assert.equal(fallenFront.unconscious, 1);
+
+  assert.equal(sleeper.pose, 'lie');
+  assert.equal(sleeper.cur[LIE], 1);
+  assert.equal(sleeper.fall, 1);
+  assert.equal(sleeper.unconscious, 0);
+
+  // Releasing and rebuilding restores the settled room pose and seat cleanly.
+  cast.onSpaceReleased('inn');
+  assert.equal(drinker.active, false);
+  cast.onSpaceBuilt('inn');
+  assert.equal(drinker.active, true);
+  assert.equal(drinker.pose, 'sit');
+  assert.equal(drinker.seat.sp, 'inn');
+  assert.equal(drinker.cur[HIPS], -0.5);
 });

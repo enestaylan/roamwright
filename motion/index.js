@@ -13,7 +13,7 @@ export { createRoadTraffic, ROAD_TRAFFIC } from './road-traffic.js';
 
 // ── Figures, animals & fliers ────────────────────────────────────────────
 export { createFigurePose, figureActor } from './figure-pose.js';
-export { actorNameSeed, createCastActor, extractFigureParts } from './cast-actors.js';
+export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
 export { horsePose } from './animal-bearing.js';
 export { visitSkinnedVertices } from './skin-vertices.js';
@@ -53,7 +53,6 @@ export {
   TROOP_SEEN_FROM,
   TROOP_TEAM,
   TROOP_UNSEEN,
-  applyTroopCue,
   defaultTroopRole,
   marchPace,
   musterTroop,
@@ -63,6 +62,7 @@ export {
   stepTroopMember,
   troopSlot,
 } from './troop-director.js';
+export { applyTroopCue } from './troop-cues.js';
 export { troopMemberLift } from './troop-lift.js';
 export { TROOP_VOLLEY_DEFAULTS, createVolleyState } from './troop-volleys.js';
 

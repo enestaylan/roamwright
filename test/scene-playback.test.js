@@ -70,4 +70,15 @@ test('camera samples offsets, a live subject, held cuts and lenses at exact boun
   assert.equal(sample([keys[2]], 0, origin, position, aim), undefined);
   assert.deepEqual(position.toArray(), [10, 30, -2]);
   assert.deepEqual(aim.toArray(), [10, 20, -2]);
+
+  const state = { namedTarget: null, explicitLens: false, lowShot: false, sinceCut: Infinity, speed: 0 };
+  const lowKeys = [
+    [0, 0, 0.8, 0, 0, 0.5, 5, 1, 0, 'low'],
+    [2, 0, 0.9, 0, 0, 0.5, 5, 0, 0, 'low'],
+    [3, 0, 1.7, 0, 0, 1.2, 5, 1],
+  ];
+  sample(lowKeys, 1, origin, position, aim, state);
+  assert.equal(state.lowShot, true);
+  sample(lowKeys, 3, origin, position, aim, state);
+  assert.equal(state.lowShot, false);
 });

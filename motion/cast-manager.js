@@ -139,6 +139,7 @@ export function createCastManager({
     worldSpaceId,
     setAfoot: motion.setAfoot,
     idlePoseOf,
+    takePose: motion.takePose,
   };
 
   const sightDistance = actor => kindRanges[actor.kind] ?? (actor.inScene ? seenInScene : seenWithin);

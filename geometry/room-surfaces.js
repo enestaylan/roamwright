@@ -15,6 +15,8 @@ export const ROOM_WALL_THICKNESS = 0.6;
 const SKIRT = { h: 0.18, d: 0.03 }, // the skirting board's height and how far it stands proud of the wall, metres
   GROUT = 0x6e665a, // the grey-brown of the mortar between a floor's tiles
   PLASTER = 0xcab79a, // a wall's limewash unless the wall names its own tone
+  SLAB_STONE = 0x6a6b65, // weathered dry-laid stone slabs
+  SLAB_STONE_LOW = 0x5c5d58,
   TRIM = 0x3e2c1c, // the dark oak of a skirting board and a dado rail
   BOARDS = 0x5e4630, // a floor's boards
   WAINSCOT = 0x4e3a28,
@@ -268,5 +270,153 @@ export function createRoomSurfaces({ hash = createHash() } = {}) {
     put(R.B.plaster, R, (x0 + x1) / 2, h, (z0 + z1) / 2, x1 - x0 + 0.4, 0.08, z1 - z0 + 0.4, dim(col, 0.92));
   }
 
-  return { boards, tiles, wallRun, wainscot, posts, beamedCeiling, plainCeiling };
+  /**
+   * Dry-laid irregular stone slab facing on a wall (`wallFrame`), from `s0` to `s1` along it and `y0` to `y1` high: thin
+   * slabs set proud of the wall plane with subtle tilt and uneven course heights, leaving wall `holes` clear.
+   *
+   * @param {object} R - The room.
+   * @param {object} W - The wall frame (`wallFrame`).
+   * @param {number} s0 - Start offset along the wall, metres.
+   * @param {number} s1 - End offset along the wall, metres.
+   * @param {number} y0 - Bottom height, metres.
+   * @param {number} y1 - Top height, metres.
+   * @param {Array<{ at: number, w: number, h: number, sill: number }>} [holes] - Wall openings to leave clear.
+   * @param {object} [o] - `{ tone, seed, gb, rowMin, rowSpan, rowTail, slabMin, slabSpan, slabTail, gapMin, gapSpan, depth, joint, tilt, darkAt, darkShade, shadeMin, shadeSpan, salts }`.
+   */
+  function slabFacing(R, W, s0, s1, y0, y1, holes = [], o = {}) {
+    const stone = Array.isArray(o.tone) ? o.tone : C(o.tone ?? SLAB_STONE),
+      gb = o.gb ?? R.B.stone,
+      seed = o.seed ?? 1,
+      rowMin = o.rowMin ?? 0.34,
+      rowSpan = o.rowSpan ?? 0.5,
+      rowTail = o.rowTail ?? 0.26,
+      slabMin = o.slabMin ?? 0.42,
+      slabSpan = o.slabSpan ?? 0.85,
+      slabTail = o.slabTail ?? 0.3,
+      gapMin = o.gapMin ?? 0.012,
+      gapSpan = o.gapSpan ?? 0.03,
+      deep = o.depth ?? 0.05,
+      joint = o.joint ?? 0.014,
+      tilt = o.tilt ?? 0.07,
+      darkAt = o.darkAt ?? 0.93,
+      darkShade = o.darkShade ?? 0.7,
+      shadeMin = o.shadeMin ?? 0.84,
+      shadeSpan = o.shadeSpan ?? 0.22,
+      salts = o.salts ?? [9651, 9652, 9653, 9654, 9655];
+    let y = y0;
+    for (let row = 0; y < y1 - 0.04; row++) {
+      let h = rowMin + rowSpan * hash(row, seed, salts[0]);
+      if (y1 - y - h < rowTail) h = y1 - y;
+      const top = y + h,
+        cuts = holes
+          .filter(q => q.sill < top && q.sill + q.h > y)
+          .map(q => [q.at - q.w / 2 - 0.03, q.at + q.w / 2 + 0.03])
+          .sort((p, q) => p[0] - q[0]),
+        spans = [];
+      let from = s0;
+      for (const [c0, c1] of cuts) {
+        if (c0 > from) spans.push([from, Math.min(c0, s1)]);
+        from = Math.max(from, c1);
+      }
+      if (from < s1) spans.push([from, s1]);
+      for (const [a, b] of spans) {
+        let s = a;
+        for (let k = 0; s < b - 0.04; k++) {
+          let w = slabMin + slabSpan * hash(k + row * 37, seed, salts[1]);
+          if (b - s - w < slabTail) w = b - s;
+          const r = hash(k, row + seed * 3, salts[2]),
+            gap = gapMin + gapSpan * hash(row, k + seed, salts[3]),
+            tone = r > darkAt ? dim(stone, darkShade) : dim(stone, shadeMin + shadeSpan * hash(k + 5, row, salts[4]));
+          wallBox(gb, R, W, s + w / 2, gap + deep / 2, y, w - joint, h - joint, deep, tone, (r - 0.5) * tilt);
+          s += w;
+        }
+      }
+      y = top;
+    }
+  }
+
+  /**
+   * A dry-stone slab wall from `a` to `b`, `h` high: stone body (`wallRun`), irregular slab facing up to `faceTop`, and a dark
+   * plinth broken at doorways. Returns the wall's frame (`wallFrame`).
+   *
+   * @param {object} R - The room.
+   * @param {number[]} a - Start `[x, z]`.
+   * @param {number[]} b - End `[x, z]`.
+   * @param {number} h - Wall height, metres.
+   * @param {Array<object>} [holes] - Openings as `wallRun` takes them.
+   * @param {object} [o] - `{ tone, low, dado, faceFrom, faceTop, plinthHeight, plinthShade, seed, gb }`.
+   * @returns {object} The wall's frame (`wallFrame`).
+   */
+  function slabWall(R, a, b, h, holes = [], o = {}) {
+    const toneHex = o.tone ?? SLAB_STONE,
+      lowHex = o.low ?? SLAB_STONE_LOW,
+      gb = o.gb ?? R.B.stone,
+      plinthH = o.plinthHeight ?? 0.32,
+      faceFrom = o.faceFrom ?? plinthH,
+      faceTop = o.faceTop ?? h,
+      W = wallRun(R, a, b, h, holes, { tone: toneHex, low: lowHex, dado: o.dado ?? 1.2, skirt: false, gb }),
+      plinth = dim(C(toneHex), o.plinthShade ?? 0.72);
+    slabFacing(R, W, 0, W.len, faceFrom, faceTop, holes, { ...o, tone: toneHex, gb });
+    if (plinthH > 0) {
+      let from = 0;
+      for (const q of [...holes.filter(q => q.sill < 0.05), { at: W.len + 1, w: 0 }].sort((p, r) => p.at - r.at)) {
+        const to = Math.min(W.len, q.at - q.w / 2);
+        if (to - from > 0.1) wallBox(gb, R, W, (from + to) / 2, 0.06, 0, to - from, plinthH, 0.12, plinth);
+        from = q.at + q.w / 2;
+      }
+    }
+    return W;
+  }
+
+  /**
+   * A projecting stone wall ledge from `s0` to `s1` at height `y`, with an angled upper lip and chamfered underside.
+   *
+   * @param {object} R - The room.
+   * @param {object} W - The wall frame (`wallFrame`).
+   * @param {number} s0 - Start offset along wall, metres.
+   * @param {number} s1 - End offset along wall, metres.
+   * @param {number} y - Ledge height, metres.
+   * @param {number|number[]} [tone=0x6a6b65] - Stone colour (sRGB hex or linear RGB).
+   * @param {object} [o] - `{ gb }`.
+   */
+  function wallLedge(R, W, s0, s1, y, tone = SLAB_STONE, o = {}) {
+    const col = Array.isArray(tone) ? tone : C(tone),
+      gb = o.gb ?? R.B.stone;
+    wallBox(gb, R, W, (s0 + s1) / 2, 0.16, y, s1 - s0, 0.13, 0.3, dim(col, 1.04), -0.12);
+    wallBox(gb, R, W, (s0 + s1) / 2, 0.08, y - 0.2, s1 - s0 - 0.06, 0.22, 0.18, dim(col, 0.78), 0.35);
+  }
+
+  /**
+   * A rectangular panel of decorative wall tiles from `x0` to `x1` at depth `z`, foot at `y0` and `h` high, coloured by
+   * `pattern(i, j, nx, ny)` with subtle per-tile shade variation.
+   *
+   * @param {object} R - The room.
+   * @param {object} gb - Surface builder (e.g. `R.B.polished`).
+   * @param {number} x0 - West edge, metres.
+   * @param {number} x1 - East edge, metres.
+   * @param {number} z - Wall face Z, metres.
+   * @param {number} y0 - Bottom height, metres.
+   * @param {number} h - Panel height, metres.
+   * @param {number} size - Tile size, metres.
+   * @param {(i: number, j: number, nx: number, ny: number) => number|null} pattern - sRGB hex per tile (or null to skip).
+   * @param {object} [o] - `{ joint, depth, seed, shadeMin, shadeSpan }`.
+   */
+  function wallTiles(R, gb, x0, x1, z, y0, h, size, pattern, o = {}) {
+    const nx = Math.round((x1 - x0) / size),
+      ny = Math.round(h / size),
+      joint = o.joint ?? 0.008,
+      depth = o.depth ?? 0.03,
+      seed = o.seed ?? 8801,
+      shadeMin = o.shadeMin ?? 0.88,
+      shadeSpan = o.shadeSpan ?? 0.2;
+    for (let i = 0; i < nx; i++)
+      for (let j = 0; j < ny; j++) {
+        const hex = pattern(i, j, nx, ny);
+        if (hex === null) continue;
+        const k = hash(i, j, seed);
+        put(gb, R, x0 + (i + 0.5) * size, y0 + j * size, z, size - joint, size - joint, depth, dim(C(hex), shadeMin + shadeSpan * k));
+      }
+  }
+
+  return { boards, tiles, wallRun, wainscot, posts, beamedCeiling, plainCeiling, slabFacing, slabWall, wallLedge, wallTiles };
 }

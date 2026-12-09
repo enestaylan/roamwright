@@ -2,10 +2,13 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
+  DEFAULT_LOW_MIN_HEIGHT,
   checkCatalogCameraGround,
   checkSceneCameraGround,
   collapseViolationSpans,
   formatCameraGroundReport,
+  isCameraSampleLow,
+  isLowCameraRow,
   parseCameraGroundArgs,
   sampleCameraEye,
   sampleCarriedOrigin,
@@ -20,6 +23,7 @@ test('parseCameraGroundArgs parses flags, numeric options, and CSV filters', () 
       '--src=/repo/src',
       '--step=0.25',
       '--min=1.5',
+      '--low-min=0.5',
       '--json',
       '--all-samples',
     ]),
@@ -30,13 +34,16 @@ test('parseCameraGroundArgs parses flags, numeric options, and CSV filters', () 
       src: '/repo/src',
       stepSeconds: 0.25,
       minHeight: 1.5,
+      lowMinHeight: 0.5,
       asJson: true,
       allSamples: true,
     },
   );
+  assert.equal(parseCameraGroundArgs([]).lowMinHeight, DEFAULT_LOW_MIN_HEIGHT);
   assert.throws(() => parseCameraGroundArgs(['--bogus']), /unknown option/);
   assert.throws(() => parseCameraGroundArgs(['--step=0']), /positive/);
   assert.throws(() => parseCameraGroundArgs(['--min=-1']), /non-negative/);
+  assert.throws(() => parseCameraGroundArgs(['--low-min=-0.2']), /non-negative/);
 });
 
 test('sampleCameraEye matches cubic smoothstep easing and hard-cut holding', () => {
@@ -152,6 +159,78 @@ test('checkSceneCameraGround respects explicit lensFloor when above ground and r
   );
   assert.equal(underground.ok, false);
   assert.equal(underground.minClearance, -0.2);
+});
+
+test('checkSceneCameraGround accepts deliberate low-marked rows down to 0.4 m, isolates hard cuts, and rejects below-floor or buried eyes', () => {
+  const groundAt = () => 10;
+  const resolveAnchor = () => ({ x: 0, y: 10, z: 0 });
+  assert.equal(isLowCameraRow([0, 0, 0.8, 0, 0, 1, 5, 1, 0, 'low']), true);
+  assert.equal(isLowCameraRow([0, 0, 0.8, 0, 0, 1, 5, 1, 38, true]), true);
+  assert.equal(isLowCameraRow([0, 0, 0.8, 0, 0, 1, 5, 1, 0, { low: true }]), true);
+  assert.equal(isLowCameraRow([0, 0, 0.8, 0, 0, 1, 5, 1, 38]), false);
+  assert.equal(isLowCameraRow([0, 0, 0.8, 0, 0, 1, 5, 1, 0, false]), false);
+
+  const mixedKeys = [
+    [0, 0, 1.6, 0, 0, 1, 5, 1],
+    [1.9, 0, 1.6, 0, 0, 1, 5, 0],
+    [2, 0, 0.45, 0, 0, 0.5, 5, 1, 0, 'low'],
+    [4, 0, 0.9, 0, 0, 0.5, 5, 0, 0, 'low'],
+    [4.1, 0, 1.0, 0, 0, 1, 5, 1], // unmarked after a hard cut: must fail
+    [6, 0, 1.0, 0, 0, 1, 5, 0],
+  ];
+  assert.equal(isCameraSampleLow(mixedKeys, 1), false);
+  assert.equal(isCameraSampleLow(mixedKeys, 1.95), false);
+  assert.equal(isCameraSampleLow(mixedKeys, 2), true);
+  assert.equal(isCameraSampleLow(mixedKeys, 3.5), true);
+  assert.equal(isCameraSampleLow(mixedKeys, 4.1), false);
+
+  const mixed = checkSceneCameraGround({ id: 'mixed_low', dur: 6, cam: mixedKeys }, { groundAt, resolveAnchor });
+  assert.equal(mixed.ok, false);
+  assert.equal(mixed.spans.length, 1);
+  assert.equal(mixed.spans[0].from, 4.5);
+  assert.equal(mixed.spans[0].to, 6);
+
+  const lowPass = checkSceneCameraGround(
+    {
+      id: 'low_pass',
+      dur: 4,
+      cam: [
+        [0, 0, 0.4, 0, 0, 0.6, 5, 1, 36, 'low'],
+        [4, 0, 1.1, 0, 0, 0.6, 5, 0, 36, 'low'],
+      ],
+    },
+    { groundAt, resolveAnchor },
+  );
+  assert.equal(lowPass.ok, true);
+
+  const tooLow = checkSceneCameraGround(
+    {
+      id: 'low_too_low',
+      dur: 2,
+      cam: [
+        [0, 0, 0.35, 0, 0, 0.5, 5, 1, 0, 'low'],
+        [2, 0, 0.35, 0, 0, 0.5, 5, 0, 0, 'low'],
+      ],
+    },
+    { groundAt, resolveAnchor },
+  );
+  assert.equal(tooLow.ok, false);
+  assert.equal(tooLow.violations[0].threshold, 0.4);
+  assert.equal(tooLow.violations[0].low, true);
+
+  const buriedLow = checkSceneCameraGround(
+    {
+      id: 'low_underground',
+      dur: 2,
+      cam: [
+        [0, 0, -0.1, 0, 0, 0.5, 5, 1, 0, 'low'],
+        [2, 0, -0.1, 0, 0, 0.5, 5, 0, 0, 'low'],
+      ],
+    },
+    { groundAt, resolveAnchor },
+  );
+  assert.equal(buriedLow.ok, false);
+  assert.equal(buriedLow.minClearance, -0.1);
 });
 
 test('checkCatalogCameraGround filters by only/skip and formats deterministic text and JSON reports', () => {

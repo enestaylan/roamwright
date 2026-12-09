@@ -7,7 +7,6 @@ import {
   TROOP_EASE,
   TROOP_SADDLE,
   TROOP_UNSEEN,
-  applyTroopCue,
   defaultTroopRole,
   marchPace,
   musterTroop,
@@ -17,6 +16,7 @@ import {
   stepTroopMember,
   troopSlot,
 } from '../motion/troop-director.js';
+import { applyTroopCue } from '../motion/troop-cues.js';
 import { troopMemberLift } from '../motion/troop-lift.js';
 import { createVolleyState } from '../motion/troop-volleys.js';
 import { createTroopDirector } from '../rendering/troop-director.js';
@@ -312,4 +312,61 @@ test('createTroopDirector raises opposing troops, steps cues, emits foley/dust a
   director.releaseSpace('plain');
   assert.equal(director.getHost('skirmish'), null);
   assert.equal(director.hostTroop('skirmish', 'northArchers'), undefined);
+});
+
+test('a troop issues from one gate a member at a time, each unseen until it leaves and then walking to its place', () => {
+  const spec = { n: 6, wide: 3, gap: [2, 3], loose: 0, kind: 'beast', beast: 'brood', at: [0, 0], face: [0, 10] };
+  const m = musterTroop(spec, mulberry32(5));
+  const troop = { spec, ...m, at: { x: 0, z: 0 }, yaw: 0, cx: 0, cz: 0, phase: 0 };
+  standTroop(troop);
+  const host = { troops: { brood: troop }, opponentsDirty: false };
+  applyTroopCue(host, [0, 'cue', 'set', 'issue', 'brood', 0, 50, 0, 10, 0.5, 5, 0, 0], { x: 0, z: 0 }, 2);
+  for (const g of troop.list) {
+    assert.equal(g.home, TROOP_UNSEEN);
+    assert.equal(g.hx, 0);
+    assert.equal(g.hz, 50);
+  }
+  stepTroopMember(troop.list[0], 2, 0.1, 0);
+  stepTroopMember(troop.list[5], 2, 0.1, 0);
+  assert.equal(troop.list[0].home, undefined, 'the first leaves at once');
+  assert.equal(troop.list[5].home, TROOP_UNSEEN, 'the last waits its turn');
+  for (let t = 2; t < 30; t += 0.25) for (const g of troop.list) stepTroopMember(g, t, 0.25, 0);
+  for (const g of troop.list) {
+    assert.equal(g.home, undefined);
+    const mark = troopSlot(g, 0, 10, Math.PI, 1, { x: 0, z: 0 });
+    assert.ok(Math.hypot(g.hx - mark.x, g.hz - mark.z) < 1e-6, 'each ends in its place');
+    assert.ok(Math.abs(g.yaw - Math.PI) < 1e-6, 'facing the mark it was given');
+  }
+  standTroop(troop);
+  assert.ok(
+    troop.list.every(g => g.showAt === undefined && g.home === undefined),
+    'a restart forgets the issue',
+  );
+});
+
+test("createTroopDirector draws a world's own beast kinds through their makers", async () => {
+  const camera = { position: { x: 0, z: 0 } },
+    made = [],
+    drawn = [];
+  const director = createTroopDirector({
+    seed: 3,
+    camera,
+    getTime: () => 0,
+    addCrowd: () => {},
+    beastKinds: {
+      brood(group, n) {
+        made.push(n);
+        return { begin: () => drawn.push('begin'), beast: (x, y, z) => drawn.push([x, z]), end: () => drawn.push('end') };
+      },
+    },
+  });
+  const sp = { id: 'plain', group: new THREE.Group(), ground: () => 0 };
+  const tick = director.raiseHost(sp, 'gate', [
+    { originX: 0, originZ: 0, troops: { brood: { beast: 'brood', tones: [0xffffff], n: 8, wide: 4, at: [0, 20], face: [0, 0] } } },
+  ]);
+  assert.deepEqual(made, [8], 'one maker call for the host, sized to its beasts');
+  tick(0.016);
+  assert.equal(drawn[0], 'begin');
+  assert.equal(drawn.at(-1), 'end');
+  assert.equal(drawn.filter(Array.isArray).length, 8);
 });

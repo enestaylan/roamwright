@@ -20,16 +20,25 @@ test('resolveServeScript finds engine scripts/serve.py by default and honors cal
 });
 
 test('parseSetCostArgs applies default address and splits comma-separated set ids', () => {
-  assert.deepEqual(parseSetCostArgs([], 'location/harbour'), { address: 'location/harbour', only: [], spaces: [] });
+  assert.deepEqual(parseSetCostArgs([], 'location/harbour'), { address: 'location/harbour', only: [], spaces: [], order: 'declared' });
   assert.deepEqual(parseSetCostArgs(['location/market', 'gate,dock'], 'location/harbour'), {
     address: 'location/market',
     only: ['gate', 'dock'],
     spaces: [],
+    order: 'declared',
   });
   assert.deepEqual(parseSetCostArgs(['--spaces=room,hall', 'location/market'], 'location/harbour'), {
     address: 'location/market',
     only: [],
     spaces: ['room', 'hall'],
+    order: 'declared',
+  });
+  assert.deepEqual(parseSetCostArgs(['location/market', '--order=reverse'], 'location/harbour').order, 'reverse');
+  assert.deepEqual(parseSetCostArgs(['--order=7', 'location/market'], 'location/harbour'), {
+    address: 'location/market',
+    only: [],
+    spaces: [],
+    order: '7',
   });
 });
 

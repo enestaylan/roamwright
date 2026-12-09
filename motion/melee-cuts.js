@@ -109,6 +109,7 @@ export const DEFAULT_CUT_STYLES = Object.freeze({
   daggers: ['thrust', 'diagonal', 'flat', 'thrust'],
   knife: ['diagonal', 'thrust', 'diagonal', 'flat'],
   scimitars: ['diagonal', 'flat', 'diagonal', 'thrust', 'flat'],
+  broadswords: ['diagonal', 'overhead', 'flat', 'diagonal', 'thrust'],
   spear: ['lunge', 'low', 'lunge', 'butt'],
   axe: ['overhead', 'diagonal', 'diagonal', 'flat'],
   any: ['diagonal', 'overhead', 'flat', 'thrust', 'diagonal', 'flat'],
