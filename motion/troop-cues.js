@@ -16,7 +16,8 @@ const _march = { delay: 0, duration: 0 };
  * `'cheer'` (a staggered reaction over a duration in seconds) and `'issue'`
  * (`[s, 'cue', set, 'issue', troop, fromX, fromZ, x, z, every, speed, faceX?, faceZ?]`: the troop comes out of one point, a
  * gate or a breach, one member every `every` seconds, front rank first, each unseen until it leaves and then walking at
- * `speed` m/s to its place in the formation about `(x, z)`).
+ * `speed` m/s to its place in the formation about `(x, z)`). A volley loosed on command (`'loose'`) needs the host's shafts and
+ * is loosed by the rendering director (rendering/troop-director.js) instead.
  *
  * @param {{ troops: Record<string, object>, opponentsDirty: boolean }} host Host record.
  * @param {any[]} step Scene cue tuple.
