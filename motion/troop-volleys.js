@@ -1,7 +1,8 @@
 /**
  * Worker-safe ballistic volley state pool in flat typed arrays. Tracks arrow and javelin
- * launches between opposing troops, parabolic arc flight (`sampleBallisticArc`), ground-stick
- * duration, and recycling with zero Three.js dependencies and zero per-frame allocations.
+ * launches between opposing troops, volleys loosed on command (a crossbow line's quarrels, each
+ * at a man of its own), parabolic arc flight (`sampleBallisticArc`), ground-stick duration, and
+ * recycling with zero Three.js dependencies and zero per-frame allocations.
  * @module
  */
 
@@ -19,8 +20,17 @@ export const TROOP_VOLLEY_DEFAULTS = {
   stick: 1.6,
 };
 
+/**
+ * Defaults of a volley loosed on command (`loose`): a crossbow's quarrels, flat and fast at the body. Speed (m/s), the aim's
+ * height over the target's ground and the shooter's release over its own (metres), how far a shaft strays from its aim
+ * (metres), how long the shooters' release is spread over (seconds), and the shaft's length as a share of an arrow's.
+ */
+export const TROOP_LOOSE_DEFAULTS = Object.freeze({ speed: 46, height: 1.2, release: 1.4, stray: 0.18, spread: 0.3, length: 0.32 });
+
 const DEFAULT_SADDLE = 1.2;
 const DEFAULT_UNSEEN = -1;
+// the shortest flight a loosed shaft is given (seconds), so a shot at a man a step away still crosses the gap
+const LOOSE_SHORTEST_FLIGHT = 0.06;
 
 function makeArcVec() {
   return {
@@ -58,7 +68,7 @@ const _launchResult = { fired: 0, x: 0, y: 0, z: 0 };
  * @param {number} [options.stick=1.6] Seconds a landed shaft remains visible before recycling.
  * @param {number} [options.saddle=1.2] Mounted shooter height offset above ground (metres).
  * @param {number} [options.unseen=-1] Hidden `home` sentinel skipped when choosing shooters or targets.
- * @returns {{ reset: () => void, launch: Function, sample: Function, getLiveCount: () => number }}
+ * @returns {{ reset: () => void, launch: Function, loose: Function, sample: Function, getLiveCount: () => number }}
  */
 export function createVolleyState({
   pool = TROOP_VOLLEY_DEFAULTS.pool,
@@ -78,10 +88,36 @@ export function createVolleyState({
     dur = new Float32Array(pool),
     landYaw = new Float32Array(pool),
     landPitch = new Float32Array(pool),
+    length = new Float32Array(pool).fill(1),
     stuck = new Uint8Array(pool),
+    struck = new Uint8Array(pool), // 1 for a shaft that ends in a body: gone on arrival, not left standing in the air
     active = new Uint8Array(pool);
   let cursor = 0,
-    liveCount = 0;
+    liveCount = 0,
+    taken = new Uint8Array(0); // the targets a command volley has given a shooter already, grown to the largest list
+
+  // Puts one shaft in flight from (sx, sy, sz) to (ex, ey, ez), leaving at `t0At` and taking `flight` seconds.
+  function addShaft(sx, sy, sz, ex, ey, ez, t0At, flight, size, endsInBody) {
+    const idx = cursor;
+    cursor = (cursor + 1) % pool;
+    if (!active[idx]) liveCount++;
+    active[idx] = 1;
+    stuck[idx] = 0;
+    struck[idx] = endsInBody ? 1 : 0;
+    length[idx] = size;
+    fx[idx] = sx;
+    fy[idx] = sy;
+    fz[idx] = sz;
+    tx[idx] = ex;
+    ty[idx] = ey;
+    tz[idx] = ez;
+    t0[idx] = t0At;
+    dur[idx] = flight;
+    const horiz = Math.hypot(ex - sx, ez - sz);
+    landYaw[idx] = Math.atan2(ex - sx, ez - sz);
+    const vyEnd = (ey - sy) / flight - 0.5 * gravity * flight;
+    landPitch[idx] = -Math.atan2(vyEnd, horiz / flight);
+  }
 
   return {
     getLiveCount: () => liveCount,
@@ -117,24 +153,73 @@ export function createVolleyState({
         const horiz = Math.hypot(ex - sx, ez - sz);
         if (horiz < 8) continue;
         const flight = clamp(horiz / (speed * (0.88 + rng() * 0.24)), 0.45, 2.8);
-        const idx = cursor;
-        cursor = (cursor + 1) % pool;
-        if (!active[idx]) liveCount++;
-        active[idx] = 1;
-        stuck[idx] = 0;
-        fx[idx] = sx;
-        fy[idx] = sy;
-        fz[idx] = sz;
-        tx[idx] = ex;
-        ty[idx] = ey;
-        tz[idx] = ez;
-        t0[idx] = t + rng() * 0.28;
-        dur[idx] = flight;
-        landYaw[idx] = Math.atan2(ex - sx, ez - sz);
-        const vyEnd = (ey - sy) / flight - 0.5 * gravity * flight;
-        landPitch[idx] = -Math.atan2(vyEnd, horiz / flight);
+        addShaft(sx, sy, sz, ex, ey, ez, t + rng() * 0.28, flight, 1, false);
         sumX += (sx + ex) * 0.5;
         sumY += (sy + ey) * 0.5 + 3;
+        sumZ += (sz + ez) * 0.5;
+        fired++;
+      }
+      _launchResult.fired = fired;
+      if (fired > 0) {
+        _launchResult.x = sumX / fired;
+        _launchResult.y = sumY / fired;
+        _launchResult.z = sumZ / fired;
+      }
+      return _launchResult;
+    },
+    /**
+     * Looses one volley on command: each standing shooter one shaft at a target of its own (the nearest not yet taken), aimed
+     * at the body and flying flat and fast as a crossbow's quarrel, at most `shots` of them. Each target struck is told when
+     * its shaft arrives (`onStrike(member, seconds)`), and the shaft is gone with it. Fallen, falling and hidden members
+     * neither shoot nor are shot.
+     *
+     * @param {object[]} shooters Members loosing (`ax`, `az`, `lift`, `fall`, `home`).
+     * @param {object[]} targets Members shot at, from one troop or several.
+     * @param {(x: number, z: number) => number} groundAt Ground height sampler.
+     * @param {number} t Simulation time of the command (s).
+     * @param {() => number} rng Random source in [0, 1).
+     * @param {Partial<typeof TROOP_LOOSE_DEFAULTS> & { shots?: number }} [options]
+     * @param {((member: object, seconds: number) => void)|null} [onStrike] Told of each target struck and when.
+     * @returns {{ fired: number, x: number, y: number, z: number }} How many were loosed and their middle (shared result).
+     */
+    loose(shooters, targets, groundAt, t, rng, options = {}, onStrike = null) {
+      const { speed: looseSpeed, height, release, stray, spread, length: size } = { ...TROOP_LOOSE_DEFAULTS, ...options },
+        shots = options.shots ?? Infinity;
+      if (taken.length < targets.length) taken = new Uint8Array(targets.length);
+      taken.fill(0, 0, targets.length);
+      let fired = 0,
+        sumX = 0,
+        sumY = 0,
+        sumZ = 0;
+      for (let n = 0; n < shooters.length && fired < shots; n++) {
+        const shooter = shooters[n];
+        if (shooter.fall || shooter.fallAt !== undefined || shooter.home === unseen) continue;
+        let best = -1,
+          bestDist = Infinity;
+        for (let k = 0; k < targets.length; k++) {
+          const target = targets[k];
+          if (taken[k] || target.fall || target.fallAt !== undefined || target.home === unseen) continue;
+          const dist = Math.hypot(target.ax - shooter.ax, target.az - shooter.az);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = k;
+          }
+        }
+        if (best < 0) break;
+        taken[best] = 1;
+        const target = targets[best],
+          sx = shooter.ax,
+          sz = shooter.az,
+          sy = groundAt(sx, sz) + (shooter.lift || 0) + release,
+          ex = target.ax + (rng() - 0.5) * 2 * stray,
+          ez = target.az + (rng() - 0.5) * 2 * stray,
+          ey = groundAt(target.ax, target.az) + (target.lift || 0) + height + (rng() - 0.5) * stray,
+          flight = Math.max(LOOSE_SHORTEST_FLIGHT, Math.hypot(ex - sx, ez - sz) / looseSpeed),
+          leaves = t + rng() * spread;
+        addShaft(sx, sy, sz, ex, ey, ez, leaves, flight, size, true);
+        if (onStrike) onStrike(target, leaves + flight);
+        sumX += (sx + ex) * 0.5;
+        sumY += (sy + ey) * 0.5;
         sumZ += (sz + ez) * 0.5;
         fired++;
       }
@@ -157,7 +242,7 @@ export function createVolleyState({
           continue;
         }
         const flight = dur[i];
-        if (age > flight + stick) {
+        if (age > flight + (struck[i] ? 0 : stick)) {
           active[i] = 0;
           continue;
         }
@@ -188,7 +273,7 @@ export function createVolleyState({
           yaw = landYaw[i];
           pitch = landPitch[i];
         }
-        if (onDraw) onDraw(i, px, py, pz, yaw, pitch);
+        if (onDraw) onDraw(i, px, py, pz, yaw, pitch, length[i]);
       }
       liveCount = stillLive;
       return liveCount;
