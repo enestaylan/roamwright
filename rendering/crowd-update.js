@@ -272,44 +272,41 @@ export function createCrowdUpdater({
   }
 
   function drawPerson(g, kind, crowdPress = 0, crowdPressShadow = true) {
-    const {
-        variants,
-        distant,
-        unshadowed,
-        remote,
-        remoteUnshadowed,
-        press: pressBatch = remote,
-        pressUnshadowed = remoteUnshadowed,
-      } = batches.batches,
+    const b = batches.batches,
+      { variants, distant, unshadowed, remote, remoteUnshadowed } = b,
       { x, y, z, speed, focus } = here,
       t = view.t,
       cp = camera.position,
       variant = variants[g.look],
       scale = g.s * variant.tall,
       radius = 0.12 + 1.05 * scale,
-      press = g.press || crowdPress,
-      pressShadow = g.pressShadow && crowdPressShadow,
+      press = crowdPress || g.press,
       casts =
         view.shadows &&
-        (press < 2 || pressShadow) &&
+        (press < 2 || (crowdPressShadow && g.pressShadow)) &&
         visibility.castsShadow(x, y + 0.92 * scale, z, radius, currentLight, currentShadowRange, currentShadowFar);
     if (!visibility.inView(x, y + 0.92 * scale, z, radius, view.reflect, casts, currentLight, currentWater)) return;
     const inCamera = visibility.inCamera !== false;
     const d2 = (x - cp.x) ** 2 + (y + 0.92 * scale - cp.y) ** 2 + (z - cp.z) ** 2;
-    const lens2 = view.lens * view.lens;
-    let batch;
-    if (press >= 2) {
-      g.lod = 0;
-      g.remote = true;
-      batch = d2 > PRESS_CLOSE * PRESS_CLOSE * lens2 ? (casts ? pressBatch : pressUnshadowed) : casts ? remote : remoteUnshadowed;
-    } else if (press === 1 && d2 > PRESS_FRONT * PRESS_FRONT * lens2) {
-      g.lod = 0;
-      g.remote = true;
-      batch = casts ? pressBatch : pressUnshadowed;
-    } else {
+    let batch = null;
+    if (press) {
+      const lens2 = view.lens * view.lens,
+        pressBatch = b.press || remote,
+        pressUnshadowed = b.pressUnshadowed || remoteUnshadowed;
+      if (press >= 2) {
+        g.lod = 0;
+        g.remote = true;
+        batch = d2 > PRESS_CLOSE * PRESS_CLOSE * lens2 ? (casts ? pressBatch : pressUnshadowed) : casts ? remote : remoteUnshadowed;
+      } else if (d2 > PRESS_FRONT * PRESS_FRONT * lens2) {
+        g.lod = 0;
+        g.remote = true;
+        batch = casts ? pressBatch : pressUnshadowed;
+      }
+    }
+    if (!batch) {
       g.lod = detailLevel(d2 * view.detailInvSq, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP);
       if (!variant.lod) {
-        if (inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * lens2)) batches.wantLook(variant);
+        if (inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens)) batches.wantLook(variant);
         g.lod = 0;
       }
       if (inCamera && g.lod && !g.fall && onFootShade) onFootShade(x, y, z, scale, d2);

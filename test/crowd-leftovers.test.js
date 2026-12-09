@@ -108,7 +108,7 @@ test('createCrowdLifecycle prepares far figures, bakes walks and batches crowds 
   assert.deepEqual(events, [
     ['bake', 2],
     ['bake', 2],
-    ['build', 3, 1],
+    ['build', 2, 1],
     ['set', 1],
   ]);
   lifecycle.addCrowd([{ ax: 1, az: 1, bx: 2, bz: 1, sp: 1, ph: 0, s: 1 }], [0xaa5533], 0, 0, 90, 'city', null, 'room');
@@ -119,7 +119,7 @@ test('createCrowdLifecycle prepares far figures, bakes walks and batches crowds 
   assert.deepEqual(events.slice(-4), [
     ['set', 2],
     ['bake', 2],
-    ['build', 3, 1],
+    ['build', 2, 1],
     ['set', 1],
   ]);
   lifecycle.clearFarFigures();

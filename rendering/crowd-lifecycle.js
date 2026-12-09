@@ -48,10 +48,18 @@ export function createCrowdLifecycle({
     });
   }
 
+  function hasPressCrowd() {
+    for (let i = 0; i < crowds.length; i++) {
+      const c = crowds[i];
+      if (c.press > 0) return true;
+      for (let j = 0; j < c.list.length; j++) if (c.list[j].press > 0) return true;
+    }
+    return false;
+  }
+
   function prepareCrowds() {
     const farOptions = head ? { head } : undefined;
-    farFigures ??= [farCrowdFigure('distant', farOptions), farCrowdFigure('remote', farOptions), farCrowdFigure('press', farOptions)];
-    // Bake only distant and remote up front; the packed press walk bakes lazily when a crowd actually uses it.
+    farFigures ??= [farCrowdFigure('distant', farOptions), farCrowdFigure('remote', farOptions)];
     batchManager.bakeWalksOnce(farFigures.slice(0, 2));
     return farFigures;
   }
@@ -66,6 +74,8 @@ export function createCrowdLifecycle({
   function batchCrowds() {
     if (batchManager.batches?.groupCount === crowds.length) return batchManager.batches;
     prepareCrowds();
+    const farOptions = head ? { head } : undefined;
+    if (farFigures.length < 3 && hasPressCrowd()) farFigures.push(farCrowdFigure('press', farOptions));
     const built = batchManager.buildCrowdBatches(farFigures.map(geometryView), crowds);
     batchManager.setBatches(built);
     return built;
