@@ -407,6 +407,7 @@ tabs = [
     (0x10000001, 10, "Docs", "https://example.com/guide"),
     (0x10000002, 20, "Old", "http://localhost:8764/?r=location/old&mute"),
     (0x10000003, 30, "localhost", "file:///App/Chromium.app/error_page_loaded.html?url=http://localhost:8764/?r%3Dlocation/old&dontLoad=true"),
+    (0x10000005, 35, "OtherPort", "http://localhost:8769/?r=location/other&mute"),
     (0x10000004, 40, "Live", "http://localhost:8764/?r=location/live&mute"),
 ]
 for tid, _, _, _ in tabs:
@@ -416,7 +417,7 @@ for tid, _, _, _ in tabs:
     open(os.path.join(snaps, f"{tid}@2x.jpg"), "wb").write(b"jpg")
 
 extra_field = field_varint(99, 777)
-meta_bytes = b"".join(make_item(*row) for row in tabs) + field_varint(2, 3) + extra_field
+meta_bytes = b"".join(make_item(*row) for row in tabs) + field_varint(2, 4) + extra_field
 meta_path = os.path.join(session, "session_metadata.pb")
 open(meta_path, "wb").write(meta_bytes)
 `;
@@ -426,13 +427,13 @@ open(meta_path, "wb").write(meta_bytes)
   const before = spawnSync('python3', [script, 'count', '--data', root, '--port', '8764', '--json'], { encoding: 'utf8' });
   assert.equal(before.status, 0, before.stderr);
   const beforeData = JSON.parse(before.stdout);
-  assert.equal(beforeData.total, 4);
+  assert.equal(beforeData.total, 5);
   assert.equal(beforeData.sessions[0].port_live, 2);
   assert.equal(beforeData.sessions[0].port_error, 1);
 
   const pruned = spawnSync('python3', [script, 'prune', '--data', root, '--port', '8764'], { encoding: 'utf8' });
   assert.equal(pruned.status, 0, pruned.stderr);
-  assert.match(pruned.stdout, /pruned 2 stale tab\(s\) \(4 -> 2\)/);
+  assert.match(pruned.stdout, /pruned 3 stale tab\(s\) \(5 -> 2\)/);
 
   const after = spawnSync('python3', [script, 'count', '--data', root, '--port', '8764', '--json'], { encoding: 'utf8' });
   assert.equal(after.status, 0, after.stderr);
@@ -449,9 +450,11 @@ open(meta_path, "wb").write(meta_bytes)
   assert.ok(fs.existsSync(path.join(session, '10000001')));
   assert.ok(!fs.existsSync(path.join(session, '10000002')));
   assert.ok(!fs.existsSync(path.join(session, '10000003')));
+  assert.ok(!fs.existsSync(path.join(session, '10000005')));
   assert.ok(fs.existsSync(path.join(session, '10000004')));
   assert.ok(!fs.existsSync(path.join(snaps, `${0x10000002}@2x.jpg`)));
   assert.ok(!fs.existsSync(path.join(snaps, `${0x10000003}@2x.jpg`)));
+  assert.ok(!fs.existsSync(path.join(snaps, `${0x10000005}@2x.jpg`)));
   assert.ok(fs.existsSync(path.join(snaps, `${0x10000004}@2x.jpg`)));
 
   // Unknown top-level field (99 -> 777) must survive pruning untouched.

@@ -118,28 +118,32 @@ def parse_item(item_bytes):
     return {"id": tab_id, "last_active": last_active, "title": title, "url": url}
 
 
-def _matches_local_port(url, port):
+def _local_port(url):
     try:
         parsed = urlsplit(url)
-        return parsed.scheme in ("http", "https") and parsed.hostname in LOCAL_HOSTS and parsed.port == port
+        if parsed.scheme in ("http", "https") and parsed.hostname in LOCAL_HOSTS:
+            return parsed.port or (443 if parsed.scheme == "https" else 80)
     except ValueError:
-        return False
+        pass
+    return None
 
 
 def classify_tab_url(url, port):
-    """Classify a tab URL relative to a localhost test port: 'port_live', 'port_error', or 'other'."""
+    """Classify a tab URL relative to a localhost test port: 'port_live', 'port_error', 'local_stale', or 'other'."""
     if not url:
         return "other"
-    if _matches_local_port(url, port):
-        return "port_live"
+    live_port = _local_port(url)
+    if live_port is not None:
+        return "port_live" if live_port == port else "local_stale"
     try:
         parsed = urlsplit(url)
     except ValueError:
         return "other"
     if parsed.scheme == "file" and "error_page" in os.path.basename(parsed.path):
         for inner in parse_qs(parsed.query).get("url", ()):
-            if _matches_local_port(inner, port):
-                return "port_error"
+            err_port = _local_port(inner)
+            if err_port is not None:
+                return "port_error" if err_port == port else "local_stale"
     return "other"
 
 
