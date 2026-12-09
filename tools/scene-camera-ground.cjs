@@ -8,6 +8,8 @@
 const DEFAULT_STEP_SECONDS = 0.5;
 /** Default minimum required camera eye clearance above ground (metres). */
 const DEFAULT_MIN_HEIGHT = 1.2;
+/** Default minimum required clearance above ground for rows explicitly marked low (metres). */
+const DEFAULT_LOW_MIN_HEIGHT = 0.4;
 /** Default scene step verbs used to follow anchor shifts and carried-camera actor motion. */
 const DEFAULT_VERBS = Object.freeze({
   anchor: 'anchor',
@@ -26,11 +28,44 @@ const splitList = text =>
     .filter(Boolean);
 
 /**
+ * Returns true when a camera keyframe row carries an explicit deliberate low-shot marker
+ * at index 9 (`'low'`, `true`, or `{ low: true }`).
+ *
+ * @param {Array<unknown> | null | undefined} row Camera keyframe tuple.
+ * @returns {boolean}
+ */
+function isLowCameraRow(row) {
+  const flag = row?.[9];
+  return flag === 'low' || flag === true || Boolean(flag && typeof flag === 'object' && flag.low);
+}
+
+/**
+ * Returns true when the active camera keyframe span at `seconds` carries a deliberate low-shot marker.
+ * Hard cuts (`row[7]`) isolate spans so a low-shot marker never leaks across a cut.
+ *
+ * @param {Array<Array<unknown>>} keys Sorted camera keyframes.
+ * @param {number} seconds Playback timestamp in seconds.
+ * @returns {boolean}
+ */
+function isCameraSampleLow(keys, seconds) {
+  if (!keys || !keys.length) return false;
+  if (keys.length === 1) return isLowCameraRow(keys[0]);
+  let i = 0;
+  while (i < keys.length - 2 && keys[i + 1][0] <= seconds) i++;
+  const currentKey = keys[i];
+  const nextKey = keys[i + 1];
+  const cutNext = Boolean(nextKey[7]);
+  const src = cutNext && seconds >= nextKey[0] ? nextKey : currentKey;
+  const dst = cutNext ? src : nextKey;
+  return isLowCameraRow(src) || (dst !== src && isLowCameraRow(dst));
+}
+
+/**
  * Samples a nonempty camera track's eye position at `seconds` relative to `origin`.
  * Matches `roamwright/rendering/camera-track.js` key lookup, hard-cut holding (`row[7]`),
  * and cubic smoothstep easing without requiring Three.js.
  *
- * @param {Array<Array<number|string>>} keys Sorted camera keyframes `[t, x, y, z, lx, ly, lz, cut?, fov?]`.
+ * @param {Array<Array<number|string|boolean|object>>} keys Sorted camera keyframes `[t, x, y, z, lx, ly, lz, cut?, fov?, low?]`.
  * @param {number} seconds Playback timestamp in seconds.
  * @param {{ x: number, y: number, z: number }} origin World anchor origin for the track.
  * @returns {{ x: number, y: number, z: number }} Sampled camera eye world position.
@@ -148,6 +183,7 @@ function collapseViolationSpans(violations, stepSeconds) {
  * @param {(event: object, key: string | null) => ({ x: number, y: number, z: number } | null)} options.resolveAnchor Resolves opening (`key = null`) and `'anchor'` step origins.
  * @param {number} [options.stepSeconds=0.5] Sampling interval in seconds.
  * @param {number} [options.minHeight=1.2] Minimum required clearance above ground in metres.
+ * @param {number} [options.lowMinHeight=0.4] Minimum required clearance above ground for deliberate low-marked rows in metres (never below 0).
  * @param {boolean} [options.respectLensFloor=true] Honour an explicit `event.lensFloor` when lower than `minHeight` (still refusing underground eyes).
  * @param {Partial<typeof DEFAULT_VERBS>} [options.verbs] Optional step verb overrides.
  * @returns {object} Per-scene clearance result.
@@ -159,6 +195,7 @@ function checkSceneCameraGround(
     resolveAnchor,
     stepSeconds = DEFAULT_STEP_SECONDS,
     minHeight = DEFAULT_MIN_HEIGHT,
+    lowMinHeight = DEFAULT_LOW_MIN_HEIGHT,
     respectLensFloor = true,
     verbs = DEFAULT_VERBS,
   },
@@ -171,6 +208,7 @@ function checkSceneCameraGround(
   const dur = Number(event.dur) || 0;
   const keys = event.cam ?? [];
   const threshold = respectLensFloor && typeof event.lensFloor === 'number' ? Math.max(0, Math.min(minHeight, event.lensFloor)) : minHeight;
+  const lowThreshold = Math.max(0, Math.min(threshold, lowMinHeight));
 
   if (!keys.length) {
     return {
@@ -234,16 +272,20 @@ function checkSceneCameraGround(
     const eye = sampleCameraEye(keys, t, origin);
     const groundY = groundAt(eye.x, eye.z);
     const clearance = eye.y - groundY;
+    const low = isCameraSampleLow(keys, t);
+    const required = low ? lowThreshold : threshold;
     if (clearance < minClearance) {
       minClearance = clearance;
       minAt = t;
     }
-    if (clearance < threshold) {
+    if (clearance < required) {
       violations.push({
         t: +t.toFixed(2),
         eyeY: +eye.y.toFixed(2),
         groundY: +groundY.toFixed(2),
         clearance: +clearance.toFixed(2),
+        threshold: +required.toFixed(2),
+        low,
         x: +eye.x.toFixed(1),
         z: +eye.z.toFixed(1),
       });
@@ -295,11 +337,11 @@ function checkCatalogCameraGround(scenes, { only = [], skip = [], ...options }) 
  * Parses CLI flags for a camera-ground clearance guard runner.
  *
  * @param {string[]} argv Raw CLI arguments (excluding `node` and script path).
- * @returns {{ lands: string[], only: string[], skip: string[], src: string, stepSeconds: number, minHeight: number, asJson: boolean, allSamples: boolean }}
+ * @returns {{ lands: string[], only: string[], skip: string[], src: string, stepSeconds: number, minHeight: number, lowMinHeight: number, asJson: boolean, allSamples: boolean }}
  */
 function parseCameraGroundArgs(argv) {
   const flags = argv.filter(a => a.startsWith('--'));
-  const unknown = flags.filter(f => !/^--(lands|only|skip|src|step|min|json|all-samples)(=|$)/.test(f));
+  const unknown = flags.filter(f => !/^--(lands|only|skip|src|step|min|low-min|json|all-samples)(=|$)/.test(f));
   if (unknown.length) throw new Error(`unknown option ${unknown.join(', ')}`);
   const valueOf = name => {
     const flag = flags.find(f => f.startsWith(`--${name}=`));
@@ -307,10 +349,14 @@ function parseCameraGroundArgs(argv) {
   };
   const stepRaw = valueOf('step');
   const minRaw = valueOf('min');
+  const lowMinRaw = valueOf('low-min');
   const stepSeconds = stepRaw ? Number(stepRaw) : DEFAULT_STEP_SECONDS;
   const minHeight = minRaw ? Number(minRaw) : DEFAULT_MIN_HEIGHT;
+  const lowMinHeight = lowMinRaw ? Number(lowMinRaw) : DEFAULT_LOW_MIN_HEIGHT;
   if (!(stepSeconds > 0)) throw new Error(`--step must be a positive number of seconds, got ${stepRaw}`);
   if (!Number.isFinite(minHeight) || minHeight < 0) throw new Error(`--min must be a non-negative height in metres, got ${minRaw}`);
+  if (!Number.isFinite(lowMinHeight) || lowMinHeight < 0)
+    throw new Error(`--low-min must be a non-negative height in metres, got ${lowMinRaw}`);
   return {
     lands: splitList(valueOf('lands')),
     only: splitList(valueOf('only')),
@@ -318,6 +364,7 @@ function parseCameraGroundArgs(argv) {
     src: valueOf('src'),
     stepSeconds,
     minHeight,
+    lowMinHeight,
     asJson: flags.includes('--json'),
     allSamples: flags.includes('--all-samples'),
   };
@@ -376,7 +423,10 @@ function formatCameraGroundReport(landReports, { asJson = false, allSamples = fa
 module.exports = {
   DEFAULT_STEP_SECONDS,
   DEFAULT_MIN_HEIGHT,
+  DEFAULT_LOW_MIN_HEIGHT,
   DEFAULT_VERBS,
+  isLowCameraRow,
+  isCameraSampleLow,
   sampleCameraEye,
   sampleCarriedOrigin,
   collapseViolationSpans,
