@@ -73,6 +73,7 @@ export function quadIndexFor(renderer) {
     const oldBuffer = attribute?.buffer ?? null;
     attribute = new GLBufferAttribute(newBuffer, gl.UNSIGNED_INT, 1, INDEX_BYTES, count * 6);
     faces = count;
+    scratch = null; // release the temporary staging array once the resized index buffer is on the GPU
     // Swapping to a fresh GLBufferAttribute makes Three.js WebGLBindingStates rebind VAOs cleanly.
     for (const geometry of leases.keys()) geometry.setIndex(attribute);
     if (oldBuffer) gl.deleteBuffer(oldBuffer);
@@ -82,6 +83,7 @@ export function quadIndexFor(renderer) {
     if (!pending) return;
     if (pending.buffer) gl.deleteBuffer(pending.buffer);
     pending = null;
+    scratch = null;
   }
 
   function prepareFaces(target) {
