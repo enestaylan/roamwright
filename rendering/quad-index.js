@@ -1,6 +1,6 @@
 import { GLBufferAttribute } from 'three';
+import { fillQuadIndices } from '../geometry/quad-parts.js';
 
-const FACE_INDICES = [0, 1, 2, 1, 3, 2];
 const INDEX_BYTES = 4;
 const BYTES_PER_FACE = 6 * INDEX_BYTES;
 const SYNC_CHUNK_FACES = 65536;
@@ -15,14 +15,6 @@ export function checkQuadGeometry(geometry, first, count) {
 
 function facesFor(vertices) {
   return 2 ** Math.ceil(Math.log2(Math.max(1, Math.ceil(vertices / 4))));
-}
-
-function fillFaceIndices(target, fromFace, faceCount) {
-  for (let i = 0; i < faceCount; i++) {
-    const base = (fromFace + i) * 4,
-      at = i * 6;
-    for (let corner = 0; corner < 6; corner++) target[at + corner] = base + FACE_INDICES[corner];
-  }
 }
 
 /** One GPU index pattern shared by a renderer's batches of four-vertex faces. */
@@ -60,7 +52,7 @@ export function quadIndexFor(renderer) {
     const needed = faceCount * 6;
     if (!scratch || scratch.length < needed) scratch = new Uint32Array(needed);
     const slice = scratch.length === needed ? scratch : scratch.subarray(0, needed);
-    fillFaceIndices(slice, fromFace, faceCount);
+    fillQuadIndices(slice, fromFace, faceCount);
     gl.bindBuffer(gl.COPY_READ_BUFFER, staging);
     gl.bufferData(gl.COPY_READ_BUFFER, slice, gl.STREAM_COPY);
     gl.bindBuffer(gl.COPY_WRITE_BUFFER, targetBuffer);

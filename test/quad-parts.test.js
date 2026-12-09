@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { quadIndices, quadParts } from '../geometry/quad-parts.js';
+import { fillQuadIndices, quadIndices, quadParts } from '../geometry/quad-parts.js';
 
 const pattern = [0, 1, 2, 1, 3, 2];
 const rotate = (list, by) => list.slice(by).concat(list.slice(0, by));
@@ -56,4 +56,10 @@ test('a sign bit on a shared attribute stays with its own triangle', () => {
   const packed = quadParts(part);
   assert.equal(packed.position.length, 24);
   assert.ok(Object.is(packed.tag[4], -0));
+});
+
+test('a piece of the face pattern from a later face matches the whole pattern there', () => {
+  const whole = quadIndices(7),
+    piece = fillQuadIndices(new Uint32Array(3 * 6), 4, 3);
+  assert.deepEqual(Array.from(piece), Array.from(whole.subarray(4 * 6)));
 });
