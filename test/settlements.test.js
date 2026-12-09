@@ -500,4 +500,20 @@ test('prepareQuarters drops out-of-range departure blocks, reserves once, and ro
   assert.equal(q.batches.wall.reservedCalls.length, 1, 'pre-reserved wall batch once for both blocks');
   assert.ok(yields >= 1, 'yielded frames during staged build');
   assert.equal(q.job, null, 'no leftover active jobs after staging');
+
+  // Loading-screen mode (`atOnce: true`) uploads immediately without frame yields or preShow calls.
+  q.add(houseAt(2005, 5, 4), [4]);
+  const yieldsBefore = yields;
+  const stagedLoading = await prepareQuarters({ x: 2005, y: 5, z: 5 }, { atOnce: true });
+  assert.equal(stagedLoading, 1);
+  assert.equal(yields, yieldsBefore, 'atOnce skips rAF yields behind a loading bar');
+  assert.equal(preShowCalls.length, 1, 'atOnce uploads directly without preShow pacing');
+  assert.ok(q.list[3].held > 0, 'loading block installed before first frame');
+
+  // Overlapping prepareQuarters calls serialize cleanly without double-consuming quarter.job entries.
+  q.add(houseAt(3005, 5, 5), [5]);
+  const [first, second] = await Promise.all([prepareQuarters({ x: 3005, y: 5, z: 5 }), prepareQuarters({ x: 3010, y: 5, z: 5 })]);
+  assert.equal(first + second, 1, 'serialized overlapping calls install the block once without crashing');
+  assert.ok(q.list[4].held > 0);
+  assert.equal(q.job, null);
 });

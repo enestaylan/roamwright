@@ -79,6 +79,8 @@ export function createQuarterStager({
   now = () => performance.now(),
   onAbortJob = () => {},
 }) {
+  let inFlight = null;
+
   function abortJob(quarter, job) {
     if (job.sending) {
       for (let i = 0; i < job.sending.pieces.length; i++) {
@@ -107,6 +109,7 @@ export function createQuarterStager({
    * @param {(quarter: object) => boolean} [options.filter] Optional predicate selecting quarters in the target space.
    * @param {number} [options.maxBlocks=16] Maximum blocks staged before lifting the veil (nearest first).
    * @param {boolean} [options.shells=false] Include far-shell blocks beyond `quarter.nearD`.
+   * @param {boolean} [options.atOnce=false] Loading-screen mode: skip frame yields and upload pieces directly once workers reply.
    * @param {number} [options.sliceMs=3] Milliseconds of synchronous CPU preparation per frame slice.
    * @returns {Promise<number>} Count of destination blocks staged and installed.
    */
@@ -120,18 +123,30 @@ export function createQuarterStager({
       filter = null,
       maxBlocks = DEFAULT_MAX_BLOCKS,
       shells = false,
+      atOnce = false,
       sliceMs = DEFAULT_SLICE_MS,
     } = {},
   ) {
     signal?.throwIfAborted();
     if (!position || !quarters.length) return 0;
 
-    const stagePreShow = overridePreShow !== undefined ? overridePreShow : preShow;
-    const yieldFrame = overridePainted || painted;
+    // Serialize overlapping staging calls so two callers never claim or consume the same `quarter.job` entries.
+    while (inFlight) {
+      await inFlight.catch(() => {});
+      signal?.throwIfAborted();
+    }
+
+    const stagePreShow = atOnce ? null : overridePreShow !== undefined ? overridePreShow : preShow;
+    const yieldFrame = atOnce ? () => new Promise(resolve => setTimeout(resolve, 4)) : overridePainted || painted;
     const groundAt = overrideGround || ground;
     const { x, y = 0, z } = position;
     const activeQuarters = filter ? quarters.filter(filter) : quarters;
     if (!activeQuarters.length) return 0;
+
+    let releaseFlight;
+    inFlight = new Promise(resolve => {
+      releaseFlight = resolve;
+    });
 
     const above = reach.far ? Math.max(0, y - groundAt(x, z)) : 0;
     const staged = []; // { quarter, job, installed }
@@ -184,23 +199,23 @@ export function createQuarterStager({
       }
       if (!staged.length) return 0;
 
-      // Give departure drops and worker dispatches a clean frame boundary before local builds.
-      await yieldFrame();
+      // Give departure drops and worker dispatches a clean frame boundary before local builds (skipped behind a loading bar).
+      if (!atOnce) await yieldFrame();
 
-      // 3. Finish local non-plain houses (budgeted) and wait for worker replies across frames.
+      // 3. Finish local non-plain houses (budgeted unless behind a loading bar) and wait for worker replies.
       while (true) {
         signal?.throwIfAborted();
         let pending = false;
         const sliceStart = now();
         for (let i = 0; i < staged.length; i++) {
           const { job } = staged[i];
-          if (job.sending) continue;
+          if (job.sending || job.c.building !== job) continue;
           while (job.i < job.mine.length) {
             if (!buildHouse(job)) break;
-            if (now() - sliceStart >= sliceMs) break;
+            if (!atOnce && now() - sliceStart >= sliceMs) break;
           }
           if (job.i < job.mine.length || job.waiting) pending = true;
-          if (now() - sliceStart >= sliceMs) break;
+          if (!atOnce && now() - sliceStart >= sliceMs) break;
         }
         if (!pending) break;
         await yieldFrame();
@@ -213,7 +228,7 @@ export function createQuarterStager({
       for (let i = 0; i < staged.length; i++) {
         signal?.throwIfAborted();
         const entry = staged[i];
-        if (entry.job.sending) continue;
+        if (entry.job.sending || entry.job.c.building !== entry.job || (!entry.job.B && !entry.job.pool)) continue;
         const result = prepareBlockParts(entry.quarter, entry.job, kitKeys);
         preparedByEntry.set(entry, result);
         for (let p = 0; p < result.prepared.length; p++) {
@@ -225,7 +240,7 @@ export function createQuarterStager({
           sum.indices += idx;
           needed.set(batch, sum);
         }
-        if (i + 1 < staged.length && now() - sliceStart >= sliceMs) {
+        if (!atOnce && i + 1 < staged.length && now() - sliceStart >= sliceMs) {
           await yieldFrame();
           sliceStart = now();
         }
@@ -235,7 +250,7 @@ export function createQuarterStager({
       for (const [batch, need] of needed) {
         signal?.throwIfAborted();
         const grew = batch.reserve?.(batch.used.vertices + need.vertices, batch.used.indices + need.indices);
-        if (grew) await yieldFrame();
+        if (!atOnce && grew) await yieldFrame();
       }
 
       // Claim upload tickets and assemble preShow upload tasks (installing each block as its last piece completes).
@@ -243,8 +258,17 @@ export function createQuarterStager({
       for (let i = 0; i < staged.length; i++) {
         const entry = staged[i];
         const { quarter, job } = entry;
+        if (job.c.building !== job) {
+          entry.installed = true;
+          continue;
+        }
         if (!job.sending) {
-          const { windows, prepared } = preparedByEntry.get(entry);
+          const preparedEntry = preparedByEntry.get(entry);
+          if (!preparedEntry) {
+            entry.installed = true;
+            continue;
+          }
+          const { windows, prepared } = preparedEntry;
           job.sending = {
             windows,
             pieces: prepared.map(({ kit, batch, geometry, bytes, tris }) => ({
@@ -296,7 +320,7 @@ export function createQuarterStager({
             const task = uploads[i];
             while (!task.done()) {
               signal?.throwIfAborted();
-              const share = handOver?.shareLeft ? handOver.shareLeft() : Infinity;
+              const share = atOnce ? Infinity : handOver?.shareLeft ? handOver.shareLeft() : Infinity;
               const wrote = task.step(Math.max(1, share));
               if (wrote > 0) handOver?.countHanded?.(wrote);
               if (!task.done()) {
@@ -317,6 +341,8 @@ export function createQuarterStager({
       throw error;
     } finally {
       for (let i = 0; i < activeQuarters.length; i++) activeQuarters[i].outright = false;
+      inFlight = null;
+      releaseFlight();
     }
   };
 }

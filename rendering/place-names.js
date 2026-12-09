@@ -95,6 +95,7 @@ const goesAfter = (a, b) => a.pr > b.pr || (a.pr === b.pr && a.d > b.d);
  * @returns {{
  *   tags: Array<object>,
  *   update: (dt: number) => void,
+ *   pending: () => boolean,
  *   refresh: () => void,
  *   releaseSpace: (spaceId: string) => number,
  *   dispose: () => void,
@@ -133,6 +134,7 @@ export function createPlaceNames({
   const named = new Set();
   let measure = null;
   let drawnLast = null;
+  let awaitingUpload = false;
   let unnamed = [];
   let listed = false;
 
@@ -318,6 +320,7 @@ export function createPlaceNames({
     toCard();
     let n = 0;
     let drawnNow = false;
+    awaitingUpload = false;
     for (let i = 0; i < tags.length; i++) {
       const t = tags[i];
       const T = t.T;
@@ -369,6 +372,7 @@ export function createPlaceNames({
         n++;
         if (!t.onCard) {
           t.want = 0;
+          awaitingUpload = true;
           if (!t.drawn && !drawnNow) {
             drawTag(t);
             drawnNow = true;
@@ -397,6 +401,10 @@ export function createPlaceNames({
   return {
     tags,
     update,
+    /** Whether any currently visible place-name tag still awaits canvas drawing or GPU texture upload. */
+    pending() {
+      return !!drawnLast || awaitingUpload;
+    },
     refresh() {
       if (listed) listUnnamed();
     },
@@ -417,6 +425,7 @@ export function createPlaceNames({
       if (removed) {
         listed = false;
         if (drawnLast?.land === spaceId) drawnLast = null;
+        awaitingUpload = false;
       }
       return removed;
     },

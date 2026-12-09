@@ -215,10 +215,10 @@ export function createSettlementApproach({
     for (const w of near) w.farSince = 0;
     return Promise.all([
       ...near.map(w => (w.meshes ? undefined : w.task.request(!loading, true))),
-      ...nearHooks.map(hook => hook(land, x, z)),
+      ...nearHooks.map(hook => hook(land, x, z, loading)),
     ]);
   }
-  // Adds what a land builds near (x, z) before a visitor is set down there: hook(land, x, z) gives a promise kept once it stands.
+  // Adds what a land builds near (x, z) before a visitor is set down there: hook(land, x, z, loading) gives a promise kept once it stands.
   function whenNear(hook) {
     nearHooks.push(hook);
   }

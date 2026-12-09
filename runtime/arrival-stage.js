@@ -16,7 +16,13 @@ import { nextFrame } from './frame-yield.js';
  * @param {Array<() => (void | Promise<void>)>} [options.prepare=[]] Sequential preparation steps run while hidden.
  * @param {() => (void | Promise<void>)} [options.place] Moves the camera/viewer and refreshes destination switches.
  * @param {number} [options.settleFrames=2] Minimum frames rendered behind the opaque veil after `place()`.
- * @param {number} [options.maxSettleFrames=8] Maximum frames waited behind the opaque veil if `isBusy()` remains true.
+ * @param {number} [options.maxSettleFrames=8] Maximum frames waited behind the opaque veil if `isBusy()` remains true
+ *   or frame intervals remain above `steadyMs`.
+ * @param {number} [options.steadyMs=0] When positive, keep settling (up to `maxSettleFrames`) until `steadyCount`
+ *   consecutive non-busy frames finish within `steadyMs` milliseconds (lets first-reveal swapchains and ping-pong
+ *   targets warm up before lifting an opaque curtain).
+ * @param {number} [options.steadyCount=1] Number of consecutive frames at or below `steadyMs` required when `steadyMs > 0`.
+ * @param {() => number} [options.now] Clock in milliseconds used to time settle frames when `steadyMs > 0`.
  * @param {() => boolean} [options.isBusy] Returns true while deferred first-use programs or uploads are still settling.
  * @param {(preparing: boolean) => void} [options.onPrepare] Called with `true` before `prepare` steps run behind the veil
  *   and `false` once they finish (e.g. so the host loop can skip rendering the hidden departure scene while sets build).
@@ -31,6 +37,9 @@ export async function stageArrival({
   place = null,
   settleFrames = 2,
   maxSettleFrames = 8,
+  steadyMs = 0,
+  steadyCount = 1,
+  now = () => performance.now(),
   isBusy = () => false,
   onPrepare = null,
   onSettleFrame = null,
@@ -56,11 +65,18 @@ export async function stageArrival({
     if (place) await place();
     const minFrames = Math.max(0, settleFrames | 0);
     const limit = Math.max(minFrames, maxSettleFrames | 0);
-    let settledFrames = 0;
-    while (settledFrames < minFrames || (settledFrames < limit && isBusy())) {
+    const targetSteady = steadyMs > 0 ? Math.max(1, steadyCount | 0) : 0;
+    let settledFrames = 0,
+      steadyStreak = 0;
+    while (settledFrames < minFrames || (settledFrames < limit && (isBusy() || steadyStreak < targetSteady))) {
       onSettleFrame?.(settledFrames);
+      const t0 = targetSteady ? now() : 0;
       await yieldFrame();
       settledFrames++;
+      if (targetSteady) {
+        const dt = now() - t0;
+        steadyStreak = !isBusy() && dt <= steadyMs ? steadyStreak + 1 : 0;
+      }
     }
     return { settledFrames };
   } finally {
