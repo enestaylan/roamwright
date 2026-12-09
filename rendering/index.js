@@ -140,7 +140,7 @@ export {
   createCrowdBatches,
   createLookPicker,
 } from './crowd-batches.js';
-export { createCrowdUpdater, registerCrowd } from './crowd-update.js';
+export { createCrowdUpdater, registerCrowd, registerCrowdPaced } from './crowd-update.js';
 export { createCrowdLifecycle } from './crowd-lifecycle.js';
 export { planCrowdRows, planCrowdRowsAppend, rowsAtOnce } from './crowd-rows.js';
 export { growCrowdBatch, growCrowdCapacity } from './crowd-skinning.js';

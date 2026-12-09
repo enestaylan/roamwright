@@ -172,6 +172,64 @@ test('perf watch formats long animation frames, coalesces stalls, and flags sust
   watch.dispose();
 });
 
+test('createPerfWatch ignores LoAF entries completed while inactive even if delivered after becoming active', () => {
+  let clock = 1000;
+  let active = true;
+  let deliver = null;
+  const logs = [];
+  class FakeObserver {
+    static supportedEntryTypes = ['long-animation-frame'];
+    constructor(cb) {
+      deliver = cb;
+    }
+    observe() {}
+    disconnect() {}
+  }
+  const page = {
+    performance: { now: () => clock },
+    setTimeout: () => 1,
+    clearTimeout() {},
+    PerformanceObserver: FakeObserver,
+  };
+  const watch = createPerfWatch({
+    noteLog: (kind, text) => logs.push([kind, text]),
+    isActive: () => active,
+    subject: () => 'scene',
+    page,
+  });
+  watch.startFrameWatch();
+
+  // Enter a veiled transition (`active = false`), run a slow hidden compile frame, then reveal (`active = true`).
+  active = false;
+  clock = 2150;
+  watch.watchFrame(150, 7);
+  clock = 2167;
+  watch.watchFrame(17, 2);
+  active = true;
+
+  // Browser delivers the LoAF for the hidden 2000..2150 ms frame right after reveal: must be ignored.
+  clock = 2170;
+  deliver({ getEntries: () => [{ startTime: 2000, duration: 150, scripts: [] }] });
+  watch.flush();
+  assert.equal(logs.length, 0);
+
+  // A genuine stall after reveal (2200..2330 ms) is still captured and attributed.
+  clock = 2335;
+  deliver({
+    getEntries: () => [
+      {
+        startTime: 2200,
+        duration: 130,
+        scripts: [{ startTime: 2205, duration: 110, sourceFunctionName: 'tick', sourceURL: 'https://x/app.js' }],
+      },
+    ],
+  });
+  watch.flush();
+  assert.equal(logs.length, 1);
+  assert.match(logs[0][1], /long frame of 130 ms: tick in app\.js 110 ms/);
+  watch.dispose();
+});
+
 test('perf box formats lines, draws onto a 2D canvas, and falls back to plain text on the page', () => {
   const kept = createPerfBoxState();
   const lines1 = formatPerfBoxLines(kept, {
@@ -188,7 +246,7 @@ test('perf box formats lines, draws onto a 2D canvas, and falls back to plain te
     '60 fps',
     '3840 x 2160 px',
     'RAM ~270 MB',
-    '  script 30 MB',
+    '  heap & buffers ~30 MB',
     '  meshes ~120 MB',
     '  textures ~80 MB',
     '  frame ~40 MB',
@@ -220,8 +278,8 @@ test('perf box formats lines, draws onto a 2D canvas, and falls back to plain te
   const canvas = { width: 0, height: 0, getContext: () => pen };
   const renderer = createPerfBoxRenderer({ canvas, density: 2, onResize: size => resizes.push(size) });
   renderer.draw(lines1);
-  assert.deepEqual(resizes, [{ wide: 132, high: 172 }]);
-  assert.equal(canvas.width, 264);
+  assert.deepEqual(resizes, [{ wide: 184, high: 172 }]);
+  assert.equal(canvas.width, 368);
   assert.equal(canvas.height, 344);
   assert.equal(painted.length, lines1.length);
 
@@ -231,7 +289,7 @@ test('perf box formats lines, draws onto a 2D canvas, and falls back to plain te
   attachPerfBoxWorker({ port });
   port.onmessage({ data: { canvas: { width: 0, height: 0, getContext: () => pen }, density: 1 } });
   port.onmessage({ data: { seconds: 0.5, frames: 30, scriptMs: 60, cardMs: 5, wide: 1280, high: 720, memory: null, threads: 2 } });
-  assert.deepEqual(posted, [{ wide: 132, high: 92 }]);
+  assert.deepEqual(posted, [{ wide: 184, high: 92 }]);
 
   // Page-side text fallback
   const textEl = { textContent: '' };

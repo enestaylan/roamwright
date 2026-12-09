@@ -129,6 +129,42 @@ export function farFormArrays(form) {
   return { position: new Float32Array(b.position), normal: new Float32Array(b.normal) };
 }
 
+// Iterative 3-way-partition quickselect on a Float32Array: O(n) average and O(n) on constant/flat axes (walls, floors),
+// leaving arr[k] equal to the exact value that full ascending sort() would place at index k.
+function selectKth(arr, k, left = 0, right = arr.length - 1) {
+  let lo = left,
+    hi = right;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1,
+      a = arr[lo],
+      b = arr[mid],
+      c = arr[hi];
+    const pivot = a < b ? (b < c ? b : a < c ? c : a) : a < c ? a : b < c ? c : b;
+    let lt = lo,
+      i = lo,
+      gt = hi;
+    while (i <= gt) {
+      const v = arr[i];
+      if (v < pivot) {
+        arr[i] = arr[lt];
+        arr[lt] = v;
+        lt++;
+        i++;
+      } else if (v > pivot) {
+        arr[i] = arr[gt];
+        arr[gt] = v;
+        gt--;
+      } else {
+        i++;
+      }
+    }
+    if (k < lt) hi = lt - 1;
+    else if (k > gt) lo = gt + 1;
+    else return arr[k];
+  }
+  return arr[k];
+}
+
 /**
  * A model's bounds and colour for its far form: its horizontal extent with the sparse outliers trimmed (guy ropes and pegs
  * round a tent, a pole above a yurt), from the ground (y 0) to its trimmed top, and the mean of its vertices' colours.
@@ -140,24 +176,45 @@ export function farFormArrays(form) {
 export function fitFarForm(models, { trim = 0.03 } = {}) {
   const total = models.reduce((sum, model) => sum + model.vertices, 0);
   if (!total) return null;
-  const axes = [new Float32Array(total), new Float32Array(total), new Float32Array(total)],
-    color = [0, 0, 0];
-  let filled = 0,
+  const xs = new Float32Array(total),
+    ys = new Float32Array(total),
+    zs = new Float32Array(total);
+  let r = 0,
+    g = 0,
+    b = 0,
+    filled = 0,
     coloured = 0;
-  for (const { position, color: colours, vertices } of models)
-    for (let i = 0; i < vertices; i++, filled++) {
-      for (let axis = 0; axis < 3; axis++) axes[axis][filled] = position[i * 3 + axis];
-      if (!colours) continue;
-      for (let c = 0; c < 3; c++) color[c] += colours[i * 3 + c];
-      coloured++;
+  for (let m = 0; m < models.length; m++) {
+    const { position, color: colours, vertices } = models[m];
+    if (colours) {
+      for (let i = 0, j = 0; i < vertices; i++, j += 3, filled++) {
+        xs[filled] = position[j];
+        ys[filled] = position[j + 1];
+        zs[filled] = position[j + 2];
+        r += colours[j];
+        g += colours[j + 1];
+        b += colours[j + 2];
+      }
+      coloured += vertices;
+    } else {
+      for (let i = 0, j = 0; i < vertices; i++, j += 3, filled++) {
+        xs[filled] = position[j];
+        ys[filled] = position[j + 1];
+        zs[filled] = position[j + 2];
+      }
     }
-  for (const axis of axes) axis.sort();
+  }
   const low = Math.floor(trim * (total - 1)),
     high = Math.ceil((1 - trim) * (total - 1));
+  const minX = selectKth(xs, low);
+  const maxX = high > low ? selectKth(xs, high, low + 1, total - 1) : minX;
+  const maxY = selectKth(ys, high);
+  const minZ = selectKth(zs, low);
+  const maxZ = high > low ? selectKth(zs, high, low + 1, total - 1) : minZ;
   return {
-    min: [axes[0][low], 0, axes[2][low]],
-    max: [axes[0][high], Math.max(axes[1][high], 1e-3), axes[2][high]],
-    color: coloured ? color.map(c => c / coloured) : [1, 1, 1],
+    min: [minX, 0, minZ],
+    max: [maxX, Math.max(maxY, 1e-3), maxZ],
+    color: coloured ? [r / coloured, g / coloured, b / coloured] : [1, 1, 1],
   };
 }
 

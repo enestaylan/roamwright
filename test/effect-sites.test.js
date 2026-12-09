@@ -179,6 +179,45 @@ test('a fire light by day neither casts nor redraws its shadow, and at night it 
   assert.equal(light.shadow.intensity, 1);
 });
 
+test('refreshShadow forces a point-shadow redraw even when nothing nearby stirred', () => {
+  const scene = new Scene(),
+    camera = new PerspectiveCamera(),
+    { sourceOf, flicker, hourShare } = createFlameSources({ kinds: FLAME_KINDS }),
+    sites = [{ type: 'fire', x: 3, y: 0, z: 0, rate: 2 }];
+  let clock = 0;
+  const watch = createFireLightWatch({
+    parent: scene,
+    camera,
+    sites,
+    flameOf: s => (s.glow ??= sourceOf(s, 'brazier', 1)),
+    flicker,
+    hourShare,
+    elapsed: () => clock,
+    frame: () => Math.round(clock * 60),
+    spaceId: () => 'world',
+    ground: () => 0,
+    openLight: () => 0.2,
+    direct: () => 0.5,
+    stirs: () => false,
+  });
+  watch.build('medium');
+  const light = scene.children.find(o => o.isPointLight && o.castShadow);
+  // Settle the light's fade-in and initial redraw before checking quiet-frame skipping.
+  for (let i = 0; i < 4; i++) {
+    clock += 1 / 60;
+    light.shadow.needsUpdate = false;
+    watch.update(1 / 60, 1);
+  }
+  light.shadow.needsUpdate = false;
+  clock += 1 / 60;
+  watch.update(1 / 60, 1);
+  assert.equal(light.shadow.needsUpdate, false, 'steady scene does not redraw on quiet frame');
+  watch.refreshShadow();
+  clock += 1 / 60;
+  watch.update(1 / 60, 1);
+  assert.equal(light.shadow.needsUpdate, true, 'refreshShadow forces an immediate redraw on the next lit frame');
+});
+
 test("a released space's sites leave the list, in order, and no other space's", () => {
   const sites = [
     { type: 'fire', space: 'hall', x: 0, z: 0 },

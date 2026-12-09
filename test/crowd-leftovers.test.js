@@ -276,3 +276,44 @@ test('createCrowdLifecycle appends incrementally in batchCrowds and batchCrowdsP
     ['set', 1],
   ]);
 });
+
+test('createCrowdLifecycle.addCrowdPaced yields across slices and matches addCrowd output', async () => {
+  const syncCrowds = [];
+  const pacedCrowds = [];
+  const batchManager = {
+    batches: null,
+    bakeWalksOnce() {},
+    setBatches() {},
+    buildCrowdBatches() {
+      return { groupCount: 0 };
+    },
+    dropCrowdBatches() {},
+  };
+  const syncLifecycle = createCrowdLifecycle({ batchManager, crowds: syncCrowds, groundAt: (_s, x, z) => x * 0.1 + z * 0.2 });
+  const pacedLifecycle = createCrowdLifecycle({ batchManager, crowds: pacedCrowds, groundAt: (_s, x, z) => x * 0.1 + z * 0.2 });
+  const make = () => Array.from({ length: 10 }, (_, i) => ({ ax: i, az: i * 2, bx: i, bz: i * 2, sp: 0, ph: 0, s: 1 }));
+  syncLifecycle.addCrowd(make(), [0xaa5533, 0x3355aa], 0, 0, 90, 'city', null, 'a');
+  let breaths = 0;
+  await pacedLifecycle.addCrowdPaced(
+    make(),
+    [0xaa5533, 0x3355aa],
+    0,
+    0,
+    90,
+    'city',
+    null,
+    'a',
+    undefined,
+    async () => {
+      breaths++;
+    },
+    3,
+  );
+  assert.equal(breaths, 3);
+  assert.equal(pacedCrowds.length, 1);
+  assert.equal(pacedCrowds[0].list.length, syncCrowds[0].list.length);
+  for (let i = 0; i < 10; i++) {
+    assert.equal(pacedCrowds[0].list[i].ground, syncCrowds[0].list[i].ground);
+    assert.deepEqual(pacedCrowds[0].list[i].c1.toArray(), syncCrowds[0].list[i].c1.toArray());
+  }
+});

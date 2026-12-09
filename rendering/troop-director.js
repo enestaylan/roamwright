@@ -41,6 +41,7 @@ const _tint = new THREE.Color();
  * @param {(x: number, y: number, z: number, r: number, nearOnly?: boolean, casts?: boolean) => boolean} [config.inView] Frustum visibility predicate.
  * @param {(x: number, y: number, z: number, r: number) => boolean} [config.shadowCasts] Shadow-frustum inclusion predicate.
  * @param {(list: object[], tones: number[], cx: number, cz: number, near: number, kind: string, bodyId: string|undefined, spaceId: string) => object} config.addCrowd Registers a human troop into crowd batches.
+ * @param {(list: object[], tones: number[], cx: number, cz: number, near: number, kind: string, bodyId: string|undefined, spaceId: string, breathe?: () => Promise<unknown>) => Promise<object>} [config.addCrowdPaced] Optional async frame-paced crowd registrar used by `raiseHostPaced`.
  * @param {(bodyId: string|undefined, troop: object) => [number, number]|null|undefined} [config.standardOf] Resolves `[fieldHex, edgeHex]` for a troop's standard.
  * @param {(mesh: THREE.Object3D) => Promise<void>} [config.warmShaders] Async shader warmer for volley meshes.
  * @param {() => THREE.Material} [config.volleyMaterial] Tinted material factory for volley shafts.
@@ -72,6 +73,7 @@ export function createTroopDirector({
   inView = () => true,
   shadowCasts = () => true,
   addCrowd,
+  addCrowdPaced = null,
   standardOf = (_bodyId, troop) => troop?.spec?.standard || null,
   warmShaders = () => Promise.resolve(),
   volleyMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }),
@@ -198,11 +200,25 @@ export function createTroopDirector({
    * and mount/herd/wagon/standard builds so large hosts never hold a frame during lazy set raises.
    * Preserves identical RNG consumption and output geometry as `raiseHost`.
    */
+  async function standOneTroopPaced(troop, sp, cx, cz, near, breathe) {
+    standTroop(troop, standOptions);
+    await breathe();
+    if (!troop.spec.beast) {
+      if (addCrowdPaced) await addCrowdPaced(troop.list, troop.spec.tones, cx, cz, near, troop.spec.kind, troop.spec.body, sp.id, breathe);
+      else addCrowd(troop.list, troop.spec.tones, cx, cz, near, troop.spec.kind, troop.spec.body, sp.id);
+    } else {
+      for (let j = 0; j < troop.list.length; j++) {
+        troop.list[j].c1 = _tint.setHex(troop.spec.tones[troop.list[j].coat % troop.spec.tones.length]).clone();
+      }
+    }
+  }
+
   async function raiseHostPaced(sp, setId, entries, near = seenFrom, breathe = async () => {}) {
     const state = buildHostState(sp, setId, entries);
+    await breathe();
     const { rng, troops, cx, cz, riders, lancers, cattle, wagons } = state;
     for (let i = 0; i < troops.length; i++) {
-      standOneTroop(troops[i], sp, cx, cz, near);
+      await standOneTroopPaced(troops[i], sp, cx, cz, near, breathe);
       await breathe();
     }
     const group = new THREE.Group();
@@ -220,6 +236,7 @@ export function createTroopDirector({
       await breathe();
     }
     sp.group.add(group);
+    await breathe();
     return finishHost(sp, setId, near, state, group, mounts, herd, train, standards, kinds);
   }
 

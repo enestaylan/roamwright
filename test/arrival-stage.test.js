@@ -78,3 +78,16 @@ test('stageArrival calls onSettleFrame in order and always invokes onDone', asyn
   );
   assert.equal(doneCalls, 1, 'onDone runs even when place() throws');
 });
+
+test('stageArrival awaits afterSettle and yields one clean frame before onDone', async () => {
+  const trace = [];
+  await stageArrival({
+    place: () => trace.push('place'),
+    settleFrames: 2,
+    onSettleFrame: i => trace.push(`settle:${i}`),
+    afterSettle: async () => trace.push('drain'),
+    onDone: () => trace.push('done'),
+    yieldFrame: async () => trace.push('yield'),
+  });
+  assert.deepEqual(trace, ['place', 'settle:0', 'yield', 'settle:1', 'yield', 'drain', 'yield', 'done']);
+});

@@ -14,7 +14,7 @@ export function createPerfBoxState() {
 
 /**
  * Formats one readout sample into the text lines shown by the on-screen performance box:
- * FPS, physical pixel dimensions, optional RAM/script/meshes/textures/frame estimates,
+ * FPS, physical pixel dimensions, optional RAM/heap & buffers/meshes/textures/frame estimates,
  * CPU percentage, optional GPU percentage, and active thread count.
  *
  * Pure arithmetic with no DOM or Three.js dependencies so it runs identically in a worker
@@ -28,7 +28,7 @@ export function createPerfBoxState() {
  * @param {number | null} sample.cardMs GPU time of one frame in milliseconds, or `null` when unavailable.
  * @param {number} sample.wide Drawing buffer width in physical pixels.
  * @param {number} sample.high Drawing buffer height in physical pixels.
- * @param {{ script: number, meshes: number, textures: number, targets: number } | null} [sample.memory] Latest memory breakdown in bytes, if refreshed.
+ * @param {{ script: number, meshes: number, textures: number, targets: number } | null} [sample.memory] Latest memory breakdown in bytes, if refreshed (`script` is Chrome's coarse, uncollected `usedJSHeapSize` covering JS heap and array buffers).
  * @param {number} sample.threads Active thread count (main + pool workers + metrics worker + service worker).
  * @returns {string[]}
  */
@@ -38,9 +38,10 @@ export function formatPerfBoxLines(kept, sample) {
     lines = [`${fps.toFixed(0)} fps`, `${sample.wide} x ${sample.high} px`],
     m = kept.memory;
   if (m) {
-    // A leading ~ marks estimates reckoned from GPU buffer and texture sizes, which browsers do not report directly.
+    // A leading ~ marks approximate figures: Chrome's performance.memory.usedJSHeapSize is a coarse, uncollected
+    // snapshot of the JS heap and array buffers, and GPU meshes/textures/targets are estimated from sizes and formats.
     lines.push(`RAM ~${megabytes(m.script + m.meshes + m.textures + m.targets)}`);
-    if (m.script) lines.push(`  script ${megabytes(m.script)}`);
+    if (m.script) lines.push(`  heap & buffers ~${megabytes(m.script)}`);
     lines.push(`  meshes ~${megabytes(m.meshes)}`, `  textures ~${megabytes(m.textures)}`, `  frame ~${megabytes(m.targets)}`);
   }
   lines.push(`CPU ${share(sample.scriptMs / sample.frames, fps)}%`);
