@@ -44,6 +44,7 @@ import { buildYards, YARDS } from './town-fittings-yards.js';
 import { buildRiverside, STRAND } from './town-fittings-riverside.js';
 import { buildSandQuarter, SAND } from './town-fittings-sand.js';
 import { buildCivicOutskirts, CIVIC } from './town-fittings-civic.js';
+import { buildOutskirtsShowcase, OUTSKIRTS } from './town-fittings-outskirts.js';
 import { initExample } from './stage.js';
 
 const { canvas, renderer, camera, scene, worldGroup, seed, noise, hash, shapes } = initExample({
@@ -287,6 +288,8 @@ buildRiverside({ worldGroup, groundAt, shapes, seed }); // the fishers' strand w
 buildSandQuarter({ K, groundAt, seed, shapes, houseKit, noise, renderer, worldGroup });
 // Civic works, cemetery and irrigated farmsteads west of the walls (town-fittings-civic.js).
 buildCivicOutskirts({ K, frame, sp, seed, shapes, hash, tints, houseKit, props, palms });
+// Garrison compound, caravan staging ground, midden and traders' gate camp (town-fittings-outskirts.js).
+buildOutskirtsShowcase({ K, fort, seed, shapes, hash, tints, houseKit, props, palms });
 
 // Terraced hillside platform seated with rectFooting and approached by a cheek-walled outdoor stone stair flight, a portico of
 // two rows of columns at its head (colonnade).
@@ -370,6 +373,7 @@ const woodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 
 const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 });
 for (const [gb, mat] of [
   [K.stone, stoneMat],
+  [K.grey, stoneMat],
   [K.wood, woodMat],
   [K.rock, rockMat],
 ]) {
@@ -574,6 +578,7 @@ const views = {
   sand: { eye: [SAND.x + 1, 6.5, SAND.z + 2], target: [SAND.x - 1, 2, SAND.z - 42] },
   stairs: { eye: [28, 15, -120], target: [54, 7.5, -155] },
   civic: { eye: [CIVIC.u + 32, 26, -(CIVIC.v - 62)], target: [CIVIC.u + 4, 5, -(CIVIC.v + 2)] },
+  outskirts: { eye: [OUTSKIRTS.u + 110, 44, -(OUTSKIRTS.v - 102)], target: [OUTSKIRTS.u - 10, 5, -(OUTSKIRTS.v + 2)] },
 };
 
 createOrbitCamera({

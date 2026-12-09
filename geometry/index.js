@@ -232,6 +232,8 @@ export { ARCADE_BAY, ARCADE_WALK, createTownWorks, townFacing } from './town-wor
 export { TOWN_CEMETERY_DEFAULTS, createTownCemetery } from './town-cemetery.js';
 export { TOWN_FIELDS_DEFAULTS, createTownFields, mudRun } from './town-fields.js';
 export { createTownCivic, deckLanding, openGrounds } from './town-civic.js';
+export { TOWN_OUTSKIRTS_DEFAULTS, createTownOutskirts } from './town-outskirts.js';
+export { createTownQuarter, distantRoofs, ordersOf, partsOf, plotTaken } from './town-quarter.js';
 export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
 export { createTownPalace } from './town-palace.js';
