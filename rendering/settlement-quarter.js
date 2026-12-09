@@ -67,12 +67,8 @@ const unpaced = {
  * @param {{ prepare: Function } | null} [o.preShow] - Optional `createPreShow` coordinator used by `prepareQuarters` to pace staged uploads.
  * @param {() => Promise<void>} [o.painted] - Frame yield callback used by `prepareQuarters`.
  * @param {() => number} [o.now] - The clock, in milliseconds.
- * @returns {{ Quarter: Function, updateQuarters: () => void, prepareQuarters: Function, quarters: object[] }} `Quarter(town, parent, { cell, near, lean, materialOf, quadFaces })`:
- * a town's (`createTowns`) houses in cells `cell` metres to a side (40), under `parent`, with a near reach of its own (`near`
- * metres), a lean shell, and an optional `materialOf(kind)` override returning the material for a kit kind. A quarter
- * may set `quadFaces` to share a repeating index for four-vertex faces. `quarter.add(spec, ids)`
- * gives it a house's spec and the ids of the town's parts it stands in for.
- * `updateQuarters()`, once a frame: every quarter fitted to the viewer and its blocks built, sent, dissolved and let go.
+ * @returns {{ Quarter: Function, updateQuarters: () => void, prepareQuarters: Function, quarters: object[] }}
+ *   `Quarter(town, parent, { cell, near, lean, materialOf, quadFaces })`, `updateQuarters()`, and `prepareQuarters(pos, opts)`.
  */
 export function createQuarterStream({
   houseKit,

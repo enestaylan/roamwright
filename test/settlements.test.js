@@ -44,16 +44,9 @@ class Batch extends THREE.Object3D {
     this.material = material;
     this.quadFaces = quadFaces;
     this.pieces = new Map();
-    this.used = { vertices: 0, indices: 0 };
-    this.reservedCalls = [];
-    this.droppedUploads = [];
     this.next = 0;
   }
   tend() {}
-  reserve(vertices, indices = 0) {
-    this.reservedCalls.push({ vertices, indices });
-    return false;
-  }
   materialView(material) {
     return new THREE.Mesh(undefined, material);
   }
@@ -63,11 +56,7 @@ class Batch extends THREE.Object3D {
   stepUpload(ticket) {
     ticket.id = this.next++;
     this.pieces.set(ticket.id, ticket.geometry);
-    this.used.vertices += ticket.geometry?.attributes?.position?.count ?? 0;
-    return 100;
-  }
-  dropUpload(ticket) {
-    this.droppedUploads.push(ticket);
+    return 1;
   }
   show() {}
   setView() {}
