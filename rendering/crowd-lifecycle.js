@@ -20,7 +20,7 @@ import { registerCrowd } from './crowd-update.js';
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] - Seeded 2D hash forwarded to `registerCrowd`.
  * @param {string} [config.defaultSpace='world'] - Default space id for `addCrowd`.
  * @returns {{
- *   addCrowd: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string) => object,
+ *   addCrowd: (list: object[], tones: number[], cx: number, cz: number, range: number, kind: string, beasts?: object | null, space?: string, options?: object) => object,
  *   prepareCrowds: () => import('three').BufferGeometry[],
  *   prepareWhenReady: (walkerOrdered?: () => Promise<unknown> | null | undefined) => Promise<import('three').BufferGeometry[]> | null,
  *   batchCrowds: () => object,
@@ -39,19 +39,29 @@ export function createCrowdLifecycle({
 }) {
   let farFigures = null;
 
-  function addCrowd(list, tones, cx, cz, range, kind, beasts = null, space = defaultSpace) {
+  function addCrowd(list, tones, cx, cz, range, kind, beasts = null, space = defaultSpace, options = undefined) {
     return registerCrowd(crowds, list, tones, cx, cz, range, kind, {
       beasts,
       space,
       groundAt,
       ...(hash ? { hash } : {}),
+      ...options,
     });
+  }
+
+  function hasPressCrowd() {
+    for (let i = 0; i < crowds.length; i++) {
+      const c = crowds[i];
+      if (c.press > 0) return true;
+      for (let j = 0; j < c.list.length; j++) if (c.list[j].press > 0) return true;
+    }
+    return false;
   }
 
   function prepareCrowds() {
     const farOptions = head ? { head } : undefined;
     farFigures ??= [farCrowdFigure('distant', farOptions), farCrowdFigure('remote', farOptions)];
-    batchManager.bakeWalksOnce(farFigures);
+    batchManager.bakeWalksOnce(farFigures.slice(0, 2));
     return farFigures;
   }
 
@@ -62,9 +72,14 @@ export function createCrowdLifecycle({
     return null;
   }
 
+  function ensurePressFigure() {
+    if (farFigures.length < 3 && hasPressCrowd()) farFigures.push(farCrowdFigure('press', head ? { head } : undefined));
+  }
+
   function batchCrowds() {
     if (batchManager.batches?.groupCount === crowds.length) return batchManager.batches;
     prepareCrowds();
+    ensurePressFigure();
     const built = batchManager.buildCrowdBatches(farFigures.map(geometryView), crowds);
     batchManager.setBatches(built);
     return built;
@@ -87,6 +102,7 @@ export function createCrowdLifecycle({
         continue;
       }
       await breathe();
+      ensurePressFigure();
       batchManager.setBatches(batchManager.buildCrowdBatches(farFigures.map(geometryView), crowds, r.value));
     }
     return batchManager.batches;

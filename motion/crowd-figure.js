@@ -53,9 +53,11 @@ export class CrowdFigure {
     this.row = src.row ?? 0;
     this.pace = src.pace ?? 0;
     this.stride = src.stride ?? 1;
-    // Per-frame rendering state: LOD tier, remote flag, smoothed heading, and last drawn timestamp.
+    // Per-frame rendering state: LOD tier, remote flag, press depth (0 open, 1 front rank, 2 deep press), shadow opt-out in deep press, smoothed heading, and last drawn timestamp.
     this.lod = src.lod ?? 0;
     this.remote = src.remote ?? false;
+    this.press = src.press ?? 0;
+    this.pressShadow = src.pressShadow ?? true;
     this.dir = src.dir ?? this.yaw;
     this.lastSeen = src.lastSeen ?? -100;
     // Alarm flight offset from routine, flight heading, last step timestamp (-1: none), and obstacle turn side.

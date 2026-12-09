@@ -23,6 +23,7 @@ let cutsCache = null;
  * Detail-level presets for far crowd figures:
  * - `'distant'`: full silhouette seen past ~40 m.
  * - `'remote'`: reduced ring/segment mesh (~1/3 the triangles) seen past ~95 m.
+ * - `'press'`: ultra-light silhouette (~92 triangles) for figures standing deep in a packed crowd press.
  */
 export function farCrowdCuts() {
   if (!cutsCache) {
@@ -39,6 +40,14 @@ export function farCrowdCuts() {
         head: 0,
         end: new THREE.OctahedronGeometry(0.5, 0),
         eyes: false,
+      },
+      press: {
+        packed: true,
+        torso: 5,
+        skirt: 5,
+        arm: 3,
+        leg: 3,
+        head: new THREE.IcosahedronGeometry(0.5, 0),
       },
     };
   }
@@ -67,10 +76,72 @@ function bootUpper(shape) {
   return boot;
 }
 
+function buildPressCrowd(cut, { dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS } = {}) {
+  const g = new GB();
+  g.sk = [];
+  g.sk2 = [];
+  g.skw = [];
+  g.tg = [];
+  const cloth = C(dyeColor),
+    lower = C(pantsColor),
+    hair = C(0x0000b2),
+    boot = [0.2, 0.18, 0.16],
+    skin = [0.88, 0.85, 0.81];
+  // Compact standing/walking silhouette (~116 tris) preserving height, broad shoulders, tunic dye, rounded head, hair, and gait bones.
+  loft(
+    g,
+    0,
+    0,
+    0,
+    [
+      limbRing(0.84, 0.165, 0.115, 0, lower),
+      limbRing(1.08, 0.175, 0.115, 0, cloth),
+      limbRing(1.41, 0.215, 0.118, 0.006, cloth),
+      limbRing(1.52, 0.095, 0.078, -0.004, cloth),
+    ],
+    cut.torso,
+  );
+  loft(g, 0, 0, 0, [limbRing(0.98, 0.19, 0.125, 0, cloth), limbRing(0.6, 0.218, 0.16, 0, cloth)], cut.skirt, {
+    sk: (y, a) => [0, Math.cos(a) < 0 ? 6 : 8, 1 - 0.38 * sstep(1, 0.6, y)],
+  });
+  for (let i = 0; i < 2; i++) {
+    const s = i ? 1 : -1,
+      a = 2 + 2 * i,
+      l = 6 + 2 * i;
+    loft(
+      g,
+      s * 0.195,
+      1.42,
+      0,
+      [limbRing(0.02, 0.06, 0.062, 0, cloth, 0, a, 0.7), limbRing(-0.65, 0.036, 0.04, 0.01, cloth, 13 + i)],
+      cut.arm,
+    );
+    loft(
+      g,
+      s * 0.097,
+      0.93,
+      0,
+      [
+        limbRing(0.0, 0.082, 0.086, 0, lower, 0, l, 0.55),
+        limbRing(-0.46, 0.058, 0.062, 0, lower, l, l + 1, 0.5),
+        limbRing(-0.91, 0.046, 0.052, 0, boot, l + 1),
+      ],
+      cut.leg,
+    );
+  }
+  g.bone = 1;
+  g.tv = 1;
+  g.add(cut.head, skin, TRS(0, 1.665, 0.008, 0.17, 0.225, 0.19));
+  g.tv = 0;
+  g.add(cut.head, hair, TRS(0, 1.7, -0.022, 0.19, 0.185, 0.205));
+  return g;
+}
+
 function buildFarCrowd(level, { head = HEAD_PRESETS.man, dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS } = {}) {
   const U = plainUnitShapes();
-  const cut = farCrowdCuts()[level],
-    shoe = bootUpper(cut.end),
+  const cut = farCrowdCuts()[level];
+  if (cut.packed) return buildPressCrowd(cut, { dyeColor, pantsColor });
+  const shoe = bootUpper(cut.end),
     g = new GB();
   g.sk = [];
   g.sk2 = [];
@@ -149,9 +220,9 @@ function buildFarCrowd(level, { head = HEAD_PRESETS.man, dyeColor = CROWD_DYE, p
 }
 
 /**
- * Builds the welded typed-array set for a faraway crowd figure (`'distant'` or `'remote'`).
+ * Builds the welded typed-array set for a faraway crowd figure (`'distant'`, `'remote'`, or `'press'`).
  *
- * @param {'distant'|'remote'} [level='distant'] Detail level.
+ * @param {'distant'|'remote'|'press'} [level='distant'] Detail level.
  * @param {object} [options]
  * @param {object} [options.head=HEAD_PRESETS.man] Head sculpt preset.
  * @param {number} [options.dyeColor=CROWD_DYE] Tunic marker colour.
@@ -163,9 +234,9 @@ export function farCrowdArrays(level = 'distant', options = {}) {
 }
 
 /**
- * Builds the welded `THREE.BufferGeometry` for a faraway crowd figure (`'distant'` or `'remote'`).
+ * Builds the welded `THREE.BufferGeometry` for a faraway crowd figure (`'distant'`, `'remote'`, or `'press'`).
  *
- * @param {'distant'|'remote'} [level='distant'] Detail level.
+ * @param {'distant'|'remote'|'press'} [level='distant'] Detail level.
  * @param {object} [options] Forwarded to `farCrowdArrays`.
  * @returns {THREE.BufferGeometry}
  */
