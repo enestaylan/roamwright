@@ -457,6 +457,28 @@ test('pulling a cord brings the right hand back and casting off cloth opens both
   assert.ok(world(actor.handR).distanceTo(world(actor.handL)) > gathered + 0.2);
 });
 
+test('a travois lays its rider head foremost between two bearers and its tail on the ground, then is set down', () => {
+  const { motion, clock } = pipeline();
+  const host = person(LOOK, { x: -0.62, z: 0, yaw: 0 });
+  const partner = person(LOOK, { x: 0.62, z: 0, yaw: 0 });
+  const subject = person(LOOK, { x: 0, z: -3, pose: 'lie' });
+  const cast = [host, partner, subject];
+  play(motion, cast, 0.3, clock);
+  motion.linkActors(subject, host, 'travois', 0, partner);
+  play(motion, cast, 0.5, clock);
+  const head = world(subject.head),
+    foot = world(subject.footR);
+  assert.ok(head.z < -0.4 && head.z > foot.z + 1, 'the head toward the bearers, behind their backs');
+  assert.ok(Math.abs(head.x) < 0.2, 'midway between them');
+  assert.ok(head.y > foot.y + 0.3 && foot.y > 0.05, 'the frame tilts up to their shoulders over the ground');
+  motion.setDown(subject, 4, 1, 4, Math.PI / 2, 0.5);
+  play(motion, cast, 1, clock);
+  assert.ok(subject.link.front.distanceTo(new THREE.Vector3(4, 1, 4)) < 1e-6, 'its head end rests where it was set');
+  assert.ok(world(subject.head).x < 4 && world(subject.footR).x < world(subject.head).x - 1, 'the tail away from the wall');
+  motion.unlinkActor(subject);
+  assert.equal(subject.link, null);
+});
+
 test('a moving carrier supports a shoulder load, a trailing body, and a rider at a named seat', () => {
   const { motion, clock } = pipeline();
   const host = person(LOOK, { x: 4, z: 3, yaw: 0.8 });

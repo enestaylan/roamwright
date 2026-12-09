@@ -472,14 +472,14 @@ function headMatrix(A, K) {
  */
 const buildOf = (build, options = NO_ANIMAL_OPTIONS) => presetOf(build, options.horseBuilds, HORSE_BUILDS, 'riding');
 /**
- * A rider's horse, near and far, as a figure's look gives it: the arrays of both skins (`horseParts` at detail 2 and 0), saddled,
- * and barded when the look names its barding's colour.
- * @param {{ horse: number | number[], saddle: number, steed?: string, barding?: number }} L The coat's colour, the saddle
- *   cloth's, the build and the barding's.
+ * A rider's horse, near and far, as a figure's look gives it: the arrays of both skins (`horseParts` at detail 2 and 0), saddled
+ * and bridled unless the look rides it bareback, and barded when the look names its barding's colour.
+ * @param {{ horse: number | number[], saddle: number, steed?: string, bareback?: boolean, barding?: number }} L The coat's
+ *   colour, the saddle cloth's, the build, whether it is ridden with no saddle or bridle, and the barding's colour.
  * @param {import('./animal-options.js').AnimalKitOptions} [options]
  */
 const riderHorseParts = (L, options = NO_ANIMAL_OPTIONS) =>
-  [2, 0].map(q => horseParts(L.horse, L.saddle, true, buildOf(L.steed, options), q, true, options, L.barding ?? null));
+  [2, 0].map(q => horseParts(L.horse, L.saddle, !L.bareback, buildOf(L.steed, options), q, true, options, L.barding ?? null));
 
 /**
  * A horse standing, as one plain indexed geometry with no markings of its own: for a picket line or a team in harness, which a

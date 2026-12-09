@@ -30,6 +30,7 @@ const HOLD = {
   daggers: { r: 0.012, stow: 'belt', both: 1 },
   knife: { r: 0.012, stow: 'belt' }, // one short fighting knife, in the right hand
   scimitars: { r: 0.015, stow: 'belt', both: 1 }, // one in each hand
+  broadswords: { r: 0.016, stow: 'belt', both: 1 }, // a long, broad blade in each hand
   axe: { r: 0.016, stow: 'back' },
   mace: { r: 0.017, stow: 'back' },
   bow: { r: 0.014, stow: 'back', left: 1, bow: 1 }, // in the left hand while its owner shoots, across the back otherwise (figure-bow.js)
@@ -55,6 +56,7 @@ const BLADES = {
   daggers: [0.3, 0.034, 'steel', 0.07],
   knife: [0.24, 0.036, 'steel', 0.05],
   scimitars: [0.74, 0.056, 'steel', 0.09],
+  broadswords: [0.88, 0.062, 'steel', 0.17],
 };
 /**
  * Where a thing stowed on the back lies, by a look's `item`, where it is not slung as a sword is (SLUNG): [x, y, out, dx, dy,
