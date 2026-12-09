@@ -118,9 +118,9 @@ export function createCrowdAlarms({
       hz = at.z,
       deltaSeconds = agent.ft < 0 ? 0 : Math.min(0.1, Math.max(0, t - agent.ft));
     agent.ft = t;
-    let fx = agent.fx || 0,
-      fz = agent.fz || 0,
-      wantX = 0,
+    const fx = agent.fx || 0,
+      fz = agent.fz || 0;
+    let wantX = 0,
       wantZ = 0,
       facing = null;
     for (let i = 0; i < surges.length; i++) {
