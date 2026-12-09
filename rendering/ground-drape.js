@@ -198,6 +198,7 @@ export function createGroundDrapeMaterial(options = {}) {
  */
 export function createGroundDrape(options = {}) {
   const { fbm = defaultFbm(), bitsMaterial = null, transform = defaultTransform, shape } = options;
+  const bitColor = new THREE.Color();
   let patchMat = null;
   let pebble = null;
 
@@ -242,7 +243,7 @@ export function createGroundDrape(options = {}) {
   function layBits(bits, parent) {
     const n = bits.length / 8;
     const stones = createBitsMesh(n);
-    fillBitRange(stones, bits, new THREE.Color(), 0, n);
+    fillBitRange(stones, bits, bitColor, 0, n);
     stones.computeBoundingSphere();
     parent.add(stones);
     return stones;
@@ -251,9 +252,8 @@ export function createGroundDrape(options = {}) {
   async function layBitsPaced(bits, parent, breathe, slice = 1000) {
     const n = bits.length / 8;
     const stones = createBitsMesh(n);
-    const hue = new THREE.Color();
     for (let i = 0; i < n; i += slice) {
-      fillBitRange(stones, bits, hue, i, Math.min(n, i + slice));
+      fillBitRange(stones, bits, bitColor, i, Math.min(n, i + slice));
       if (i + slice < n) await breathe();
     }
     await breathe();
