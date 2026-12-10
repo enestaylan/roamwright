@@ -5,17 +5,30 @@
  */
 
 import { dim } from '../math/color.js';
+import { HARBOUR_WATERFRONT, mooringRing } from './harbour-kit.js';
+import { C, defaultUnitShapes, TRS } from './primitives.js';
 import { buildAshlarWall } from './ruins-masonry.js';
 import { sampleSurface } from './sampled-surface.js';
 
 /** Walkable rectangle at the centre of a paved surface in port coordinates (u along shore, v inland). */
-export function stoneDeck(frame, u, v, hx, hz, y) {
+function stoneDeck(frame, u, v, hx, hz, y) {
   const [x, z] = frame.world(u, v);
   return { surface: 'stone', x, z, hx, hz, c: Math.cos(frame.yaw), s: Math.sin(frame.yaw), y };
 }
 
-/** Binds the harbour kit's stone colours, shared ironwork and geometry transforms to its waterfront masonry builders. */
-export function createQuayMasonry({ color, shapes, transform, ringGeometry, ringColor, bollardStep }) {
+/**
+ * Bind a projecting quay and parapet to a port's geometry. Ports with a straight frontage can load the apron kit alone.
+ * @param {{color?: Function, shapes?: object, transform?: Function, ring?: object, ringColor?: number[], bollardStep?: number}} [options]
+ * Unit shapes, transforms, colour sampler and mooring fittings shared with the port.
+ */
+export function createQuayMasonry({
+  color = C,
+  shapes = defaultUnitShapes(),
+  transform = TRS,
+  ring = mooringRing(),
+  ringColor = HARBOUR_WATERFRONT.ringColor,
+  bollardStep = HARBOUR_WATERFRONT.bollardStep,
+} = {}) {
   /**
    * Project a paved stem out from the quay to a crosshead, with two open berthing pockets behind the head.
    * `at` is the centre of the root [along, inland] in metres, at the outer face of the existing quay;
@@ -131,7 +144,7 @@ export function createQuayMasonry({ color, shapes, transform, ringGeometry, ring
     const count = Math.floor(headWidth / bollardStep);
     for (let i = 0; i < count; i++) {
       const x = u - headWidth / 2 + (i + 0.5) * (headWidth / count);
-      gb.add(ringGeometry(), ringColor, transform(x + 0.85, top - 0.59, front));
+      gb.add(ring, ringColor, transform(x + 0.85, top - 0.59, front));
       const lip = front - 0.82;
       gb.add(shapes.taper, dim(ringColor, 1.5), transform(x, top, lip, 0.64, 0.64, 0.64));
       gb.add(shapes.cyl6, ringColor, transform(x, top + 0.62, lip, 0.54, 0.12, 0.54));

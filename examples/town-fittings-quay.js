@@ -1,9 +1,11 @@
+import { createQuayMasonry } from 'roamwright/geometry/quay-masonry.js';
 import { mulberry32, SHIP_PRESETS } from 'roamwright';
 import { buildGangway } from 'roamwright/geometry/harbour-gangway.js';
 import { C } from 'roamwright/geometry/primitives.js';
 
 /** Build the town example’s merchant quay, boarding ramp and landing gear, and berth the coaster at the crosshead. */
 export function buildMerchantQuay(K, harbourKit, buildRng, seed, mooredSpecs) {
+  const masonry = createQuayMasonry();
   const frame = K.f;
   const quayHeight = K.p.quay;
   const fenderReach = 1.1;
@@ -11,7 +13,7 @@ export function buildMerchantQuay(K, harbourKit, buildRng, seed, mooredSpecs) {
   harbourKit.quayside(K.stone, buildRng, 118, quayHeight, quayStone, -72, { opening: [0, 8] });
   const quayRng = mulberry32(seed * 11);
   K.sp.decks.push(
-    ...harbourKit.quayHead(K.stone, quayRng, frame, {
+    ...masonry.quayHead(K.stone, quayRng, frame, {
       at: [4, -2.1],
       reach: 18,
       stemWidth: 8,
@@ -23,7 +25,7 @@ export function buildMerchantQuay(K, harbourKit, buildRng, seed, mooredSpecs) {
     }),
   );
   K.sp.decks.push(
-    harbourKit.quayParapet(K.stone, quayRng, frame, {
+    masonry.quayParapet(K.stone, quayRng, frame, {
       at: [-11, 2],
       length: 18,
       width: 1.1,

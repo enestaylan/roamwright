@@ -36,7 +36,8 @@ export function buildGangway(wood, frame, decks, { x, width, profile, boards, ra
         pitch,
       );
     }
-    addRampDeck(decks, frame.world, x, -from, x, -to, low, end, width);
+    // World-to-deck projection can round a shared board end just outside both ramps.
+    addRampDeck(decks, frame.world, x, -from, x, -to, low, end, width, 1e-9);
     const bays = Math.max(1, Math.ceil(run / 2.8));
     for (const side of [-1, 1]) {
       const edge = x + side * (width / 2 - 0.05);

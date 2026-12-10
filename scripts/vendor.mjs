@@ -126,6 +126,7 @@ const ARRIVAL_BUILDERS = new Set([
 
 function lazyEngineGroup(id) {
   const name = basename(id);
+  if (name === 'quay-masonry.js' || name === 'harbour-gangway.js') return 'optional-lazy-harbour';
   if (ARRIVAL_BUILDERS.has(name)) return 'optional-lazy-arrival';
   if (name.startsWith('room-') || name === 'interior-bake.js' || name === 'bedding.js') {
     return 'optional-lazy-interiors';

@@ -5,9 +5,6 @@
 
 import { cellKey } from '../math/cell-key.js';
 
-// Projecting a shared world-space edge back into two deck frames can place it a few ulps outside both.
-const DECK_EDGE_EPSILON = 1e-9; // metres
-
 /** Highest rotated rectangular deck at a point. k is rise per unit of local z. */
 export function deckTop(list, x, z) {
   let best = -Infinity;
@@ -17,7 +14,7 @@ export function deckTop(list, x, z) {
       dz = z - deck.z,
       lx = dx * deck.c - dz * deck.s,
       lz = dx * deck.s + dz * deck.c;
-    if (Math.abs(lx) <= deck.hx + DECK_EDGE_EPSILON && Math.abs(lz) <= deck.hz + DECK_EDGE_EPSILON) {
+    if (Math.abs(lx) <= deck.hx && Math.abs(lz) <= deck.hz) {
       const y = deck.k ? deck.y + lz * deck.k : deck.y;
       if (y > best) best = y;
     }

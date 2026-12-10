@@ -1,6 +1,6 @@
 /**
  * Procedural harbour works kit beside the ship kit and breakwater seawall: stone quayside aprons, coping, bollards,
- * projecting T-quays (`quayHead`), low spiked waterfront walls (`quayParapet`), mooring rings and water stairs (`quayside`), straight waterfront walls with bollards (`quayWall`), walkable quay decks (`quayDeck`), timber piers on piles (`pier`), working
+ * mooring rings and water stairs (`quayside`), straight waterfront walls with bollards (`quayWall`), walkable quay decks (`quayDeck`), timber piers on piles (`pier`), working
  * harbour gear with cranes, cargo, drying nets and moored/anchored craft (`harbourGear`), waterfront warehouse and shop
  * rows with passages and landed cargo stacks (`harbourStores`), quay approach furniture including gate, toll booth,
  * standards, drying nets, carved stone loads and palms (`harbourLanding`), fortified naval fleet dockyards with moored
@@ -17,7 +17,6 @@ import { createCityFortification } from './fort-city-walls.js';
 import { createSeawall } from './fort-seawall.js';
 import { createHouseKit } from './house-kit.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from './primitives.js';
-import { createQuayMasonry, stoneDeck } from './quay-masonry.js';
 import { SHIP_PRESETS } from './ship-presets.js';
 import { createTownHouses } from './town-houses.js';
 import { createTownWorks, placeInTown } from './town-works.js';
@@ -57,7 +56,8 @@ export const HARBOUR_WATERFRONT = Object.freeze({
 export const CRANE_EDGE = HARBOUR_WATERFRONT.craneEdge;
 
 let defaultRing = null;
-function getDefaultRing() {
+/** Shared iron mooring ring for waterfront builders. */
+export function mooringRing() {
   return (defaultRing ??= new THREE.TorusGeometry(0.16, 0.025, 4, 10));
 }
 
@@ -84,7 +84,8 @@ export function craneX(x, half, bollardFrom = HARBOUR_WATERFRONT.bollardFrom, bo
  * @returns {{ surface: string, x: number, z: number, hx: number, hz: number, c: number, s: number, y: number }}
  */
 export function quayDeck(frame, half, top, apron = HARBOUR_WATERFRONT.apron, at = null) {
-  return stoneDeck(frame, at?.[0] ?? 0, (at?.[1] ?? 0) + apron / 2 - 1.1, half, apron / 2 + 1.1, top);
+  const [x, z] = at ? frame.world(at[0], at[1] + apron / 2 - 1.1) : frame.world(0, apron / 2 - 1.1);
+  return { surface: 'stone', x, z, hx: half, hz: apron / 2 + 1.1, c: Math.cos(frame.yaw), s: Math.sin(frame.yaw), y: top };
 }
 
 /**
@@ -125,8 +126,6 @@ export function quayDeck(frame, half, top, apron = HARBOUR_WATERFRONT.apron, at 
  *   craneX: (x: number, half: number) => number,
  *   quayside: (gb: object, rng: () => number, half: number, top: number, stone: number, stairX: number, run?: { at?: [number, number], apron?: number, ends?: [number, number], opening?: [number, number] }) => void,
  *   quayDeck: (frame: object, half: number, top: number, apron?: number, at?: [number, number]) => object,
- *   quayHead: ReturnType<typeof createQuayMasonry>["quayHead"],
- *   quayParapet: ReturnType<typeof createQuayMasonry>["quayParapet"],
  *   quayWall: (gb: object, rng: () => number, spec: { width: number, level: (x: number) => number, stone: number, out?: number, foot?: number, depth?: number, over?: number, bollards?: { half?: number, step?: number, at?: number, size?: number, height?: number, tone?: number } }) => void,
  *   pier: (wd: object, rng: () => number, frame: object, x: number, len: number, top: number, lie?: { v?: number, angle?: number }) => object,
  *   harbourGear: (kit: object, rng: () => number, frame: object, x0: number, x1: number, top: number, sea: number, opts: object) => Array<object>,
@@ -168,7 +167,7 @@ export function createHarbourKit(options = {}) {
   const timberColor = options.timberColor ?? HARBOUR_WATERFRONT.timberColor;
   const plankColor = options.plankColor ?? HARBOUR_WATERFRONT.plankColor;
   const ringColor = options.ringColor ?? HARBOUR_WATERFRONT.ringColor;
-  const ringGeometry = () => options.ring ?? getDefaultRing();
+  const ringGeometry = () => options.ring ?? mooringRing();
   const snapCraneX = (x, half) => craneX(x, half, bollardFrom, bollardStep);
   const deckForQuay = (frame, half, top, deep = apron, at = null) => quayDeck(frame, half, top, deep, at);
 
@@ -449,7 +448,6 @@ export function createHarbourKit(options = {}) {
     craneX: snapCraneX,
     quayside,
     quayDeck: deckForQuay,
-    ...createQuayMasonry({ color, shapes, transform, ringGeometry, ringColor, bollardStep }),
     quayWall,
     pier,
     harbourGear,

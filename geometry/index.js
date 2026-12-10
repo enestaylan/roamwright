@@ -274,8 +274,9 @@ export { createRoomKit } from './room-kit.js';
 export { HALL_OLD_STONE_TONE, HALL_STONE_TONE, HALL_WALL_THICKNESS, createStoneHalls } from './room-halls.js';
 
 // ── Vessels ──────────────────────────────────────────────────────────────
+export { createQuayMasonry } from './quay-masonry.js';
 export { buildGangway } from './harbour-gangway.js';
-export { CRANE_EDGE, HARBOUR_WATERFRONT, craneX, createHarbourKit, quayDeck } from './harbour-kit.js';
+export { CRANE_EDGE, HARBOUR_WATERFRONT, craneX, createHarbourKit, mooringRing, quayDeck } from './harbour-kit.js';
 export { createShipKit } from './ship-kit.js';
 export { SHIP_PRESETS } from './ship-presets.js';
 

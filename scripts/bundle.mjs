@@ -195,8 +195,10 @@ export async function bundleApp({
   );
   const allEngine = engineUsedBy(imports.keys());
   const startupEngine = engineUsedBy([...page, ...everyLand]);
-  const workerStartupEngine = engineUsedBy(reach(workerEntries, STATIC));
-  const workerJobsEngine = engineUsedBy(workers);
+  const workerBoot = reach(workerEntries, STATIC);
+  const workerStartupEngine = engineUsedBy(workerBoot);
+  // A job can itself load a feature on demand. Only its static imports belong in the shared jobs bundle.
+  const workerJobsEngine = engineUsedBy(reach([...workerBoot].flatMap(fetched), STATIC));
   const optionalGroups = partitionOptionalEngine(allEngine, {
     excluded: new Set([...workerStartupEngine, ...workerJobsEngine, ...startupEngine]),
     lands: landEntries.map(p => engineUsedBy(reach([resolve(p)]))),

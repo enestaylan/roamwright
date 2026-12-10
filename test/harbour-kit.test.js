@@ -1,3 +1,4 @@
+import { createQuayMasonry } from '../geometry/quay-masonry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, Mesh, Raycaster, Vector3 } from 'three';
@@ -239,12 +240,13 @@ test('the stem, both projecting shoulders and a split parapet meet their floors 
   };
   const rng = mulberry32(7);
   const harbour = createHarbourKit();
+  const masonry = createQuayMasonry();
   const stone = 0xab9c85,
     top = 2;
   harbour.quayside(gb, rng, 40, top, stone, 2, { opening: [-2, 6] });
   const decks = [harbour.quayDeck(frame, 40, top)];
   decks.push(
-    ...harbour.quayHead(gb, rng, frame, {
+    ...masonry.quayHead(gb, rng, frame, {
       at: [2, -2.1],
       reach: 12,
       stemWidth: 8,
@@ -258,8 +260,8 @@ test('the stem, both projecting shoulders and a split parapet meet their floors 
     }),
   );
   const parapet = { at: [-15, 1.6], length: 14, width: 1.2, base: top, height: 0.7, stone };
-  decks.push(harbour.quayParapet(gb, rng, frame, { ...parapet, spikeStep: 2 }));
-  decks.push(harbour.quayParapet(gb, rng, frame, { ...parapet, at: [-30, 1.6], length: 8 }));
+  decks.push(masonry.quayParapet(gb, rng, frame, { ...parapet, spikeStep: 2 }));
+  decks.push(masonry.quayParapet(gb, rng, frame, { ...parapet, at: [-30, 1.6], length: 8 }));
   const mesh = new Mesh(gb.build());
   function heights(u, z) {
     const [x, wz] = frame.world(u, -z);
