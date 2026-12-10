@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mountainGround, placeWoodlandSample } from '../geometry/mountain-climate.js';
+import { mountainGround, mountainRockExposure, placeWoodlandSample } from '../geometry/mountain-climate.js';
 import { montaneTree } from '../geometry/montane-woods.js';
 import { createPlantTints } from '../geometry/plant-tints.js';
 import { createNoise } from '../math/noise.js';
@@ -16,6 +16,9 @@ test('peat blends at the bog edge; snow above the snowline covers peat and turf 
   assert.ok(rgb.every((v, c) => v < turf[c] && v > profile.peat[c]));
   assert.equal(mountainGround(rgb, profile, 1000, 1, 0.2), 1);
   assert.deepEqual(rgb, profile.snow);
+  assert.equal(mountainRockExposure(profile, 950, 0.5), 0);
+  assert.equal(mountainRockExposure(profile, 950, 2), 1);
+  assert.equal(mountainRockExposure(profile, 600, 0.5), 1);
 });
 
 test('a woodland sample respects mixture, clearing fraction and scale', () => {

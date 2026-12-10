@@ -354,4 +354,4 @@ export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './
 export { buildTimberBay } from './timber-bay.js';
 export { buildTimberDeck } from './timber-deck.js';
 export { montaneTree } from './montane-woods.js';
-export { mountainGround, placeWoodlandSample } from './mountain-climate.js';
+export { mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';

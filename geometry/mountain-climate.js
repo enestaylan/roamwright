@@ -36,3 +36,15 @@ export function placeWoodlandSample(mix, pick, random, put, x, z) {
     break;
   }
 }
+
+/**
+ * Fraction of the underlying rock still exposed on a mountainside after snowfall.
+ * Snow can lie on a moderately steep face above the snowline, while cliffs shed it.
+ * @param {{snowStart: number, snowFull: number}} profile - Elevation band in metres.
+ * @param {number} height - Elevation of the sample.
+ * @param {number} slope - Rise per horizontal metre.
+ * @returns {number} Exposure from zero to one.
+ */
+export function mountainRockExposure(profile, height, slope) {
+  return 1 - sstep(profile.snowStart, profile.snowFull, height) * (1 - sstep(0.62, 1.36, slope));
+}
