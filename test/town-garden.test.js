@@ -249,3 +249,38 @@ test('a dry garden has no water, no flowers and no living tree, and draws the to
     assert.equal(dead.kit.stain.count, 0); // no raked earth
   }
 });
+
+test('a blind garden passage keeps its walking width, closes its far end and grows its palms off the town stream', () => {
+  const passage = { u: 6, v: 31, width: 1.8, length: 21, gardenWidth: 6, palmsPerSide: 4, crownScale: 0.8 };
+  function build() {
+    const kit = createHouseKit({ shapes: createUnitShapes() });
+    const garden = createTownGarden({ ...kit });
+    const solids = [],
+      palms = [];
+    const K = {
+      kit: kit.kitNew(),
+      sp: { decks: [] },
+      f: { yaw: 0, world: (u, v) => [u, -v] },
+      Y: (u, v) => 1 + v / 60,
+      orders: [],
+      solid: (...args) => solids.push(args),
+    };
+    const rng = () => assert.fail('the passage took a draw from the town');
+    garden.townGardens(K, rng, { town: { kept: [], palmPassage: passage } }, palms);
+    return { solids, palms, kit: K.kit };
+  }
+  const { solids, palms, kit } = build();
+  const blocked = (u, v) => solids.some(([x, z, hx, hz]) => Math.abs(u - x) <= hx && Math.abs(v - z) <= hz);
+  for (let v = passage.v; v < passage.v + passage.length - 0.4; v += 0.25)
+    for (const offset of [-0.9, 0, 0.9]) assert.equal(blocked(passage.u + offset, v), false);
+  assert.ok(blocked(passage.u, passage.v + passage.length));
+  assert.equal(palms.length, 8);
+  for (const [u, v, , y, scaleY, yaw] of palms) {
+    assert.ok(Math.abs(u - passage.u) > passage.width / 2 + 0.8);
+    assert.ok(v > passage.v && v < passage.v + passage.length);
+    assert.ok(y >= 1 + v / 60 && scaleY > 0.77 && scaleY < 0.83 && Number.isFinite(yaw));
+  }
+  const repeat = build();
+  assert.deepEqual(repeat.palms, palms);
+  assert.deepEqual(repeat.kit.wood.parts().position, kit.wood.parts().position);
+});

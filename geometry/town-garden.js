@@ -13,6 +13,7 @@ import { mulberry32 as defaultRandom, pickR as defaultPick } from '../math/rando
 import { TAU } from '../math/scalar.js';
 import { createHouseKit } from './house-kit.js';
 import { kitTilled as defaultKitTilled } from './house-kit-marks.js';
+import { fallenPalmFrond } from './plant-palm.js';
 import { createPlantList as defaultCreatePlantList } from './plant-garden.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from './primitives.js';
 import { createGardenTerrace } from './town-garden-terrace.js';
@@ -99,7 +100,9 @@ export function alongRim([x0, x1, z0, z1], s) {
  * }} Garden building helpers. `walledGarden`'s `look` and each kept plot of `townGardens` may carry `raised` (`true` or
  * `{ rise = 1.1, steps = 2 }`: the gate row of beds one `rise` above the walks, the far row and the pavilion `steps` rises)
  * and `dry: true`. A raised garden's living trees go into `palms` with a fourth number, their height; a dry garden's trees are
- * built bare by the garden and none goes into `palms`. With neither, the garden is built as it always was.
+ * built bare by the garden and none goes into `palms`. An optional `town.palmPassage` has its mouth at `u,v` and runs along
+ * +v for `length` metres, with clear `width` between two plots of `gardenWidth`. Each has `palmsPerSide` palms with their
+ * own vertical `crownScale` (relative to the palm model) and turn, consumed by the town works' palm grove.
  */
 export function createTownGarden(options = {}) {
   const shapes = options.shapes ?? createUnitShapes();
@@ -130,19 +133,31 @@ export function createTownGarden(options = {}) {
   // A bed's own deterministic stream keyed by its corner so planting changes never perturb the rest of the town.
   const bedStream = (x0, z0) => random((Math.round(x0 * 37 + 1013) * 7919) ^ Math.round(z0 * 53 + 4099));
 
-  function gardenWall(kit, w, d, col, stone, brick, drop) {
-    const run = (len, x, z, ry) => {
-      kit.stone.box(x, -drop - 0.6, z, len, drop + 1, 0.75, brick, ry);
-      kit.wall.box(x, 0.4, z, len, WALL_H - 0.4, 0.6, col, ry);
-      kit.stone.box(x, WALL_H, z, len + 0.1, 0.18, 0.8, stone, ry);
-    };
-    const side = (w - GATE) / 2;
+  function wallRun(kit, len, x, z, ry, drop, col, stone, brick) {
+    kit.stone.box(x, -drop - 0.6, z, len, drop + 1, 0.75, brick, ry);
+    kit.wall.box(x, 0.4, z, len, WALL_H - 0.4, 0.6, col, ry);
+    kit.stone.box(x, WALL_H, z, len + 0.1, 0.18, 0.8, stone, ry);
+  }
+
+  function gardenWall(kit, w, d, col, stone, brick, drop, postern = false) {
+    const run = (len, x, z, ry) => wallRun(kit, len, x, z, ry, drop, col, stone, brick);
+    const gate = postern ? 1.2 : GATE;
+    const side = (w - gate) / 2;
     for (const s of [-1, 1]) {
-      run(side, s * (GATE / 2 + side / 2), d / 2, 0);
+      run(side, s * (gate / 2 + side / 2), d / 2, 0);
       run(d, s * (w / 2), 0, Math.PI / 2);
-      kit.stone.box(s * (GATE / 2 + 0.5), -drop - 0.6, d / 2, 1.1, drop + WALL_H + 3.5, 1, dim(col, 1.05));
+      if (!postern) kit.stone.box(s * (GATE / 2 + 0.5), -drop - 0.6, d / 2, 1.1, drop + WALL_H + 3.5, 1, dim(col, 1.05));
     }
     run(w, 0, -d / 2, 0);
+    if (postern) {
+      // A small working garden has a boarded wicket under a stone lintel.
+      for (let i = 0; i < 5; i++)
+        kit.wood.box(((i - 2) * gate) / 5, -0.15, d / 2, gate / 5 - 0.012, 2.24, 0.12, dim(brick, 0.55 + (i % 3) * 0.07));
+      kit.stone.box(0, 2.09, d / 2, gate + 0.22, 0.24, 0.68, stone);
+      kit.wall.box(0, 2.33, d / 2, gate, WALL_H - 2.33, 0.6, col);
+      kit.stone.box(0, WALL_H, d / 2, gate, 0.18, 0.8, stone);
+      return;
+    }
     archRing(kit.stone, facePut(0, 0, d / 2), stone, 0, WALL_H - 0.2, GATE / 2, 0, 0.3, 0.9, 0.3, shapes.box);
     kit.wall.box(0, WALL_H + 2, d / 2, GATE + 0.6, 0.9, 0.9, col);
   }
@@ -384,9 +399,58 @@ export function createTownGarden(options = {}) {
     if (raised) K.solid(...frame((foot + pavX) / 2, 0), (pavX - foot) / 2, WALK / 2);
   }
 
+  // The entrance is at (u,v); the track and its two flanking plots run inland along +v.
+  function palmPassage(K, { u, v, length, width, gardenWidth, palmsPerSide, crownScale }, palms) {
+    const rng = bedStream(u, v);
+    const mid = v + length / 2;
+    const inside = width / 2 + 0.4; // centre of the wall with its 0.8 m coping
+    const stone = color(pick(rng, palette.dressed));
+    const brick = color(pick(rng, palette.fired));
+    for (const side of [-1, 1]) {
+      const cx = u + side * (inside + gardenWidth / 2);
+      const { y, drop } = levelFloor(K, cx, mid, gardenWidth, length);
+      const col = color(pick(rng, renderPalette), 0.03, rng);
+      setDown(
+        K,
+        rng,
+        cx,
+        mid,
+        0,
+        kit => {
+          gardenWall(kit, gardenWidth, length, col, stone, brick, drop, true);
+          kit.wall.box(0, -drop - 0.5, 0, gardenWidth - 0.6, drop + 0.5, length - 0.6, color(palette.earth));
+          kitTilled(kit, 0, 0.025, 0, gardenWidth - 0.7, length - 0.7);
+        },
+        y,
+      );
+      for (const edge of [-1, 1]) {
+        K.solid(cx + (edge * gardenWidth) / 2, mid, 0.375, length / 2);
+        K.solid(cx, mid + (edge * length) / 2, gardenWidth / 2, 0.375);
+      }
+      for (let i = 0; i < palmsPerSide; i++) {
+        const treeU = u + side * (inside + 1.05 + 0.4 * rng());
+        const treeV = v + (length * (i + (side < 0 ? 0.3 : 0.65) + 0.15 * rng())) / palmsPerSide;
+        palms.push([treeU, treeV, 0.96 + 0.16 * rng(), y, crownScale * (0.97 + 0.06 * rng()), rng() * TAU]);
+      }
+    }
+    const end = v + length;
+    setDown(K, rng, u, end, 0, kit => wallRun(kit, 2 * inside, 0, 0, 0, 0.7, color(renderPalette[0]), stone, brick));
+    K.solid(u, end, inside, 0.375);
+    // Each leaf follows the slope at its foot. A few cross the worn middle; most catch along the two walls.
+    for (let i = 0; i < length * 3.2; i++) {
+      const across = (rng() < 0.5 ? -1 : 1) * width * 0.37 * Math.sqrt(rng());
+      const along = v + 1 + rng() * (length - 2);
+      const yaw = (rng() < 0.5 ? Math.PI : 0) + (rng() - 0.5) * 1.15;
+      setDown(K, rng, u + across, along, yaw, kit => {
+        fallenPalmFrond(kit.wood, 1.1 + rng() * 0.85, 0.14 + rng() * 0.13, color(pick(rng, palette.withered), 0.15, rng));
+      });
+    }
+  }
+
   function townGardens(K, rng, plan, palms) {
     const plant = createPlantList();
     for (const k of plan.town.kept) if (k.garden) walledGarden(K, rng, k.u, k.v, k.w - 2, k.d - 2, palms, plant, k);
+    if (plan.town.palmPassage) palmPassage(K, plan.town.palmPassage, palms);
     K.orders.push(...plant.orders());
   }
 

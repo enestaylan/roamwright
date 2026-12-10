@@ -83,6 +83,33 @@ function palmFrond(builder, top, yaw, rise, bend, length, color, lengths = 6, wi
 }
 
 /**
+ * Adds a fallen pinnate frond centred on the builder's ground origin, its midrib pointing along local +z.
+ * Each pair of dry leaflets folds out from the raised rib and tapers back towards the tip.
+ * @param {GB} builder - Static vertex-colour batch in the leaf's frame.
+ * @param {number} length - Length of the leaf in metres.
+ * @param {number} halfWidth - Greatest distance of a leaflet tip from the midrib, in metres.
+ * @param {number[]} color - Linear RGB of the dry leaf.
+ */
+export function fallenPalmFrond(builder, length, halfWidth, color) {
+  const pairs = 9;
+  const vertex = (x, y, z, shade) => builder.raw(x, y, z, 0, 1, 0, color[0] * shade, color[1] * shade, color[2] * shade);
+  for (let i = 0; i < pairs; i++) {
+    const t = i / pairs;
+    const fan = Math.sin(Math.PI * (t + 0.08)) ** 0.7;
+    const base = (t - 0.5) * length;
+    const rise = 0.05 + 0.12 * fan;
+    for (const side of [-1, 1]) {
+      const tip = [side * halfWidth * fan, 0.035 + 0.035 * fan, base + 0.22 * length * fan];
+      // Opposite winding on the two sides gives both upper faces an upward normal.
+      vertex(0, rise, base, 1.12);
+      if (side < 0) vertex(...tip, 0.68);
+      vertex(0, rise, base + length / pairs, 0.94);
+      if (side > 0) vertex(...tip, 0.81);
+    }
+  }
+}
+
+/**
  * A palm's indexed parts (position, normal, colour, index), its foot at the origin and its lean towards +x. Near: the ringed
  * trunk, the stubs, every frond in six lengths and the fruit (544 triangles for the date palm). Far, where a ring of the trunk and
  * a leaflet are thinner than a pixel: the trunk in one length and every other frond in `farFrond` lengths and that much wider, so
