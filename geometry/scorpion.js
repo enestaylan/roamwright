@@ -53,7 +53,9 @@ export function scorpionLayout({ flat = 1, tailSide = 0 } = {}) {
 /**
  * A ground crawler in model lengths with paired chelae, eight legs and a segmented
  * metasoma. Shell, dorsal plates, legs and the seam between the plates take separate
- * colours; flat changes the body's profile while the tips of the feet stay planted.
+ * colours. Optional channels tint the dorsal plates along their branching internal markings.
+ * flat changes the body's profile while the tips of the feet stay planted.
+ * cut names severed distal joints; proximal segments and the skeleton stay intact.
  */
 export function scorpionBody(form, far = false) {
   const { joints, legs, palps, tail } = scorpionLayout(form);
@@ -73,11 +75,35 @@ export function scorpionBody(form, far = false) {
     sweepTube(gb, path, { color: col, sides: far ? 5 : 9, spline: { bone: gb.bone, radii, rings: far ? 1 : 3, flat: wide } });
   gb.bone = 0;
   oval(0, 0.105 * flat, -0.065, 0.162, 0.079 * flat, 0.282, seam);
+  const channel = form.channel ? C(form.channel) : null;
+  const cut = new Set(form.cut ?? []);
   for (let i = 0; i < 7; i++) {
     const z = 0.085 - i * 0.061,
       w = 0.16 * (0.98 - 0.27 * ((i - 2) / 5) ** 2);
     oval(0, 0.114 * flat, z, w, 0.08 * flat, 0.065, shell);
     oval(0, 0.147 * flat, z, w * 0.84, 0.055 * flat, 0.053, plate);
+    if (channel && !far) {
+      // A narrow midline and the softer branching lines beneath a light shell.
+      tube(
+        [
+          [0, 0.198 * flat, z - 0.036],
+          [0.002, 0.202 * flat, z],
+          [0, 0.198 * flat, z + 0.026],
+        ],
+        [0.004, 0.005, 0.003],
+        channel,
+      );
+      for (const side of [-1, 1])
+        tube(
+          [
+            [0, 0.201 * flat, z],
+            [side * w * 0.3, 0.199 * flat, z + 0.004],
+            [side * w * 0.58, 0.185 * flat, z - 0.004],
+          ],
+          [0.003, 0.004, 0.001],
+          channel,
+        );
+    }
   }
   oval(0, 0.114 * flat, 0.165, 0.16, 0.093 * flat, 0.138, plate);
   for (const side of [-1, 1]) {
@@ -87,6 +113,7 @@ export function scorpionBody(form, far = false) {
   for (const { name, root, knee, toe, side } of legs) {
     gb.bone = index[name];
     tube([root, knee], [0.026, 0.017], legsColor);
+    if (cut.has(name)) continue;
     gb.bone = index[name + 'Knee'];
     tube([knee, [(knee[0] + toe[0]) * 0.5, 0.073 * flat, (knee[2] + toe[2]) * 0.5], toe], [0.018, 0.013, 0.007], legsColor);
     gb.bone = index[name + 'Toe'];
@@ -95,6 +122,7 @@ export function scorpionBody(form, far = false) {
   for (const { name, root, wrist, side } of palps) {
     gb.bone = index[name];
     tube([root, [side * 0.26, 0.094 * flat, 0.23], wrist], [0.032, 0.041, 0.032], legsColor);
+    if (cut.has(name)) continue;
     oval(wrist[0], wrist[1], wrist[2], 0.06, 0.042 * flat, 0.091, shell);
     tube(
       [
@@ -117,6 +145,7 @@ export function scorpionBody(form, far = false) {
     );
   }
   for (let i = 0; i < tail.length - 1; i++) {
+    if (cut.has('tail' + i)) return gb.parts(true);
     gb.bone = index['tail' + i];
     const from = tail[i],
       to = tail[i + 1],

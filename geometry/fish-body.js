@@ -76,6 +76,26 @@ export function fishBody(form, far = false) {
   gb.bone = pivots.length;
   oval(0, lipY - 0.007, lipZ, mouthWidth, 0.024, jawLength, belly);
   oval(0, lipY + 0.006, lipZ + 0.001, mouthWidth * 0.95, 0.015, jawLength * 0.97, throat);
+  // The corners of the mouth stretch from the fixed palate to the moving
+  // mandible. Their joined back closes the throat in a three-quarter view.
+  const corners = [
+    [0.99, 0.07],
+    [0.87, -0.37],
+    [0.53, -0.72],
+    [0, -0.86],
+    [-0.53, -0.72],
+    [-0.87, -0.37],
+    [-0.99, 0.07],
+  ].map(([x, z]) => [
+    [x * mouthWidth, lipY + 0.023, lipZ + z * jawLength],
+    [x * mouthWidth * 0.98, lipY + 0.003, lipZ + z * jawLength],
+  ]);
+  membrane(gb, corners, throat, null, {
+    bones: (_, edge, out) => {
+      out[0] = out[1] = edge ? pivots.length : 0;
+      out[2] = 1;
+    },
+  });
   const ivory = C(0xc6c0a7);
   for (const side of [-1, 1]) {
     if (form.teeth) {

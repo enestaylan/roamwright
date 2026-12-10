@@ -296,7 +296,7 @@ export { boneHelm } from './figure-headwear.js';
 export { wallLizardParts } from './wall-lizard.js';
 export { wallLizardPerches, WALL_PERCH_STRIDE } from './wall-lizard-perches.js';
 export { catBodies, catRig } from './animal-cat-body.js';
-export { FLY_LOOK, flyShape, waspShape } from './flier-shapes.js';
+export { FLY_LOOK, butterflyShape, flyShape, waspShape } from './flier-shapes.js';
 export { addSegmentedTail } from './segmented-tail.js';
 export { membrane } from './membrane.js';
 export {

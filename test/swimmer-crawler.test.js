@@ -5,7 +5,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { fishBody, fishJoints } from '../geometry/fish-body.js';
 import { scorpionBody, scorpionLayout } from '../geometry/scorpion.js';
-import { waspShape } from '../geometry/flier-shapes.js';
+import { butterflyShape, waspShape } from '../geometry/flier-shapes.js';
 import { swimFish } from '../motion/fish-swim.js';
 import { createFishFigure, createScorpionFigure } from '../rendering/swimmer-crawler.js';
 
@@ -74,6 +74,14 @@ test('four flying wings pivot independently of the narrow-waisted body', () => {
   const weights = g.getAttribute('aW').array;
   assert.ok(weights.some(x => x > 0));
   assert.ok(weights.some(x => x === 0));
+});
+
+test('butterfly wings reach the requested span on both sides of the body', () => {
+  const tint = [0.8, 0.72, 0.21];
+  const g = butterflyShape({ span: 0.06, body: tint, wing: tint, hind: tint, band: tint });
+  g.computeBoundingBox();
+  assert.ok(Math.abs(g.boundingBox.max.x - g.boundingBox.min.x - 0.06) < 1e-6);
+  assert.ok(g.getAttribute('aW').array.some(weight => weight > 0));
 });
 
 test('foragers rise from the same individual feeding spots when disturbed', () => {
