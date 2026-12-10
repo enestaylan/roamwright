@@ -208,7 +208,7 @@ export { createHouseKit } from './house-kit.js';
 export { createPooledKit } from './house-kit-pool.js';
 export { BUILT_DOME, builtDomeForm } from './house-kit-dome.js';
 export { KEEP_LOOK } from './house-kit-keep.js';
-export { layVillage } from './village-layout.js';
+export { HAMLET_DEFAULTS, buildRoundHut, isRoughGround, layHamlet, layVillage, wayThrough } from './village-layout.js';
 export {
   TOWN_CELL,
   districtAt,
@@ -326,7 +326,24 @@ export { farCrowdFigure } from './crowd-far.js';
 export { STORM_WALL_DEFAULTS, stormWallArrays } from './storm-wall.js';
 export { DUST_CURTAIN_SHAPE, dustCurtainArrays, cascadeArrays } from './curtain-sheets.js';
 export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';
-export { CAMP_DEFAULTS, RAMPART_DEFAULTS, buildCampRampart, buildTentLines, buildWagonLine } from './camp-layout.js';
+export {
+  CAMP_DEFAULTS,
+  RAMPART_DEFAULTS,
+  RING_CAMP_DEFAULTS,
+  buildArmyCamp,
+  buildCampRampart,
+  buildPicketLine,
+  buildRingCamp,
+  buildScatterCamp,
+  buildTentLines,
+  buildWagonCamp,
+  buildWagonLine,
+  campFootprintStrip,
+  campWalker,
+  createCampGround,
+  inCamp,
+  routeCampLooks,
+} from './camp-layout.js';
 export { SIEGE_ENGINE, SIEGE_WORKS, barricade, createSiegeProps, ramHousing, ramLog, siegeLadder } from './prop-siege.js';
 export { RIVERSIDE_PALETTE, createRiversideKit } from './riverside-kit.js';
 export { colonnade, columnStack, plainColumn } from './portico.js';

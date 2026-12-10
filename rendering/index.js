@@ -118,6 +118,7 @@ export { createCrawlerPack, createGiantSpiderPack, createWallCrawlers } from './
 export { createPaddedFrustum } from './cell-lod-frustum.js';
 export { updateNearGroups } from './detail-range.js';
 export { createInstanceWindow, farFormGeometry } from './instance-window.js';
+export { CAMP_PART_DEFAULTS, buildCampFarForms, createCampPart, keepCampEra, stakeInstances, standCampProps } from './camp-parts.js';
 export { createPenFlocks, packPenAnimals } from './pen-flocks.js';
 export { createRiddenFlierCompany } from './flier-company.js';
 export { createCorvidFigure } from './flier-corvid-figure.js';

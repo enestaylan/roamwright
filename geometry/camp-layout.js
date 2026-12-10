@@ -1,296 +1,480 @@
 /**
- * Military and caravan camp layout builders: pitched tent grids with interspersed cookfires,
- * frame-budgeted wagon lines with box colliders, and the earthen bank and stakes round a fortified
- * camp. Pure layout calling caller-supplied prop kits; worker-safe (no Three.js imports).
+ * Encampment layout builders: tribal ring camps, fortified and open army camps (with hubs, standards, pickets,
+ * horse lines and fire pits), scattered horde/clan grounds, picket lines, and wagon forts/supply parks.
+ * Re-exports all camp primitives (`buildTentLines`, `buildWagonLine`, `buildCampRampart`, etc.) so consumers
+ * import every camp builder from this module. Worker-safe (no Three.js imports).
  * @module
  */
 
 import { TAU } from '../math/scalar.js';
-import { C as defaultColor, stick } from './primitives.js';
-import { sampleSurface } from './sampled-surface.js';
+import { grazeRound } from '../motion/crowd-herd.js';
+import { stander as makeStander } from '../motion/crowd-stander.js';
+import {
+  CAMP_DEFAULTS,
+  RAMPART_DEFAULTS,
+  buildCampRampart,
+  buildTentLines,
+  buildWagonLine,
+  campFootprintStrip,
+  campWalker,
+  createCampGround,
+  inCamp,
+  routeCampLooks,
+} from './camp-primitives.js';
 
-/** Default spacing, gap probabilities and sun-bleached sailcloth palette for camp layouts. */
-export const CAMP_DEFAULTS = Object.freeze({
-  canvasPalette: Object.freeze([0xb8a988, 0xa89878, 0xc4b494, 0x9a8a6c]),
-  tentSkip: 0.12,
-  fileSpacing: 6.2,
-  rowSpacing: 8.4,
-  tentCollider: Object.freeze({ hx: 1.7, hz: 2.3 }),
-  wagonCollider: Object.freeze({ hx: 1.4, hz: 2.6 }),
-  coveredChance: 0.7,
-  wagonsPerBreath: 2,
+export {
+  CAMP_DEFAULTS,
+  RAMPART_DEFAULTS,
+  buildCampRampart,
+  buildTentLines,
+  buildWagonLine,
+  campFootprintStrip,
+  campWalker,
+  createCampGround,
+  inCamp,
+  routeCampLooks,
+};
+
+/** Default geometry and counts for a circular nomad or tribal camp (`buildRingCamp`), in metres. */
+export const RING_CAMP_DEFAULTS = Object.freeze({
+  innerRadius: 26,
+  ringStep: 15,
+  radiusJitter: 4,
+  cookfireChance: 0.5,
+  rackChance: 0.35,
+  goodsChance: 0.3,
+  folkChance: 0.8,
+  hubOffset: Object.freeze([0, -4]),
+  hubFire: Object.freeze([7, 5]),
+  hubFolk: 6,
+  horses: 14,
+  horseOffset: Object.freeze([-58, -24]),
+  horseStep: 3.4,
+  herdOffset: Object.freeze([150, 40]),
+  herdRadius: 85,
+  herdAspect: 0.7,
+  herders: 4,
+  wellOffset: Object.freeze([80, 22]),
+  wellTroughs: 4.2,
+  troughCount: 4,
 });
 
 /**
- * Lay out a rotated `rows` × `files` grid of pitched tents around `(x, z)` in a local spot frame,
- * skipping occasional gaps, pushing box colliders into `solid`, and placing a cookfire beside every
- * fourth tent.
- *
- * @param {object} options
- * @param {object} options.kit - Destination kit builders passed to `placeKit`.
- * @param {{ x0: number, z0: number, Y: (x: number, z: number) => number }} options.spot - Local spot frame (`createSpotFrame`).
- * @param {() => number} options.random - Deterministic PRNG in `[0, 1)`.
- * @param {number} [options.x=0] - Grid centre local X in metres.
- * @param {number} [options.z=0] - Grid centre local Z in metres.
- * @param {number} [options.turn=0] - Grid yaw bearing in radians.
- * @param {number} options.rows - Number of tent rows.
- * @param {number} options.files - Number of tent files per row.
- * @param {Array<object> | null} [options.solid=null] - Optional collider output list.
- * @param {(kit: object, x: number, y: number, z: number, yaw: number, plain: boolean, prop: Function, rng: () => number) => void} options.placeKit - Prop placement helper (`kitAt`).
- * @param {(B: object, rng: () => number, canvas: number[]) => void} options.buildTent - Single tent geometry builder.
- * @param {(B: object, rng: () => number) => void} [options.buildCookfire] - Optional cookfire geometry builder.
- * @param {((x: number, y: number, z: number, size: number, smoke: number) => void) | null} [options.onFire=null] - Callback invoked for each placed cookfire in world coordinates.
- * @param {readonly number[]} [options.canvasPalette=CAMP_DEFAULTS.canvasPalette] - Tent canvas sRGB hex tones.
- * @param {Function} [options.color] - Linear RGB colour helper (`C`).
+ * Lays out a circular tribal/nomad camp round `origin`: two concentric rings of tents facing the hub, cookfires,
+ * drying racks/woodpiles, goods, central hub tent and fire, horse picket line, grazing herd with herders, and a well
+ * ringed with watering troughs. Callbacks run inline so RNG draw order stays deterministic.
+ * @param {object} o
+ * @param {{ x: number, z: number }} o.origin - Camp centre in world metres.
+ * @param {number} o.tents - Number of ring tents.
+ * @param {number} [o.herd=0] - Number of grazing animals in the pasture.
+ * @param {() => number} o.random - Deterministic PRNG in `[0, 1)`.
+ * @param {(x: number, z: number, yaw: number, rng: () => number, index: number) => void} o.placeTent
+ * @param {(x: number, z: number, yaw: number, rng: () => number) => void} [o.onCookfire]
+ * @param {(x: number, z: number, yaw: number, rng: () => number) => void} [o.onRack]
+ * @param {(x: number, z: number, yaw: number, rng: () => number) => void} [o.onGoods]
+ * @param {(x: number, z: number, yaw: number, rng: () => number) => void} [o.onHubTent]
+ * @param {(x: number, z: number, yaw: number, rng: () => number) => void} [o.onWell]
+ * @param {(x: number, z: number, yaw: number, rng: () => number) => void} [o.onTrough]
+ * @param {Partial<typeof RING_CAMP_DEFAULTS>} [o.shape] - Overrides to {@link RING_CAMP_DEFAULTS}.
+ * @returns {{ folk: object[], herd: object[], horseSpots: Array<{ x: number, z: number, yaw: number, index: number }>, well: [number, number], pasture: [number, number] }}
  */
-export function buildTentLines({
-  kit,
-  spot,
-  random,
-  x = 0,
-  z = 0,
-  turn = 0,
-  rows,
-  files,
-  solid = null,
-  placeKit,
-  buildTent,
-  buildCookfire = null,
-  onFire = null,
-  canvasPalette = CAMP_DEFAULTS.canvasPalette,
-  color = defaultColor,
-}) {
-  const c = Math.cos(turn);
-  const s = Math.sin(turn);
-  for (let i = 0; i < rows; i++)
-    for (let j = 0; j < files; j++) {
-      if (random() < CAMP_DEFAULTS.tentSkip) continue;
-      const dx = (j - (files - 1) / 2) * CAMP_DEFAULTS.fileSpacing + (random() - 0.5);
-      const dz = (i - (rows - 1) / 2) * CAMP_DEFAULTS.rowSpacing + (random() - 0.5);
-      const px = x + dx * c + dz * s;
-      const pz = z - dx * s + dz * c;
-      const py = spot.Y(px, pz);
-      placeKit(
-        kit,
-        spot.x0 + px,
-        py,
-        spot.z0 + pz,
-        turn + (random() - 0.5) * 0.12,
-        false,
-        (B, r) => buildTent(B, r, color(canvasPalette[(random() * canvasPalette.length) | 0], 0.06, random)),
-        random,
+export function buildRingCamp(o) {
+  const K = { ...RING_CAMP_DEFAULTS, ...o.shape },
+    O = o.origin,
+    R = o.random,
+    folk = [],
+    herd = [],
+    horseSpots = [],
+    pushStander = (x, z) =>
+      folk.push(
+        makeStander(x, z, R() * TAU, R, { phase: 100, size: { min: 0.9, spread: 0.14 }, steady: false, role: R() < 0.6 ? 'talk' : 'wait' }),
       );
-      if (solid)
-        solid.push({ x: spot.x0 + px, z: spot.z0 + pz, hx: CAMP_DEFAULTS.tentCollider.hx, hz: CAMP_DEFAULTS.tentCollider.hz, rot: turn });
-      if ((i * files + j) % 4 === 1) {
-        const qx = px + 3.1 * c + 0.4 * s;
-        const qz = pz - 3.1 * s + 0.4 * c;
-        if (buildCookfire) placeKit(kit, spot.x0 + qx, spot.Y(qx, qz), spot.z0 + qz, random() * TAU, false, buildCookfire, random);
-        if (onFire) onFire(spot.x0 + qx, spot.Y(qx, qz), spot.z0 + qz, 0.3, 0.6);
-      }
-    }
-}
-
-/**
- * Draw up a line of `count` wagons starting at `(x, z)` spaced `gap` metres apart along bearing
- * `turn`, pushing box colliders into `solid` and optionally yielding between small batches via
- * `breathe` so streaming frames stay smooth.
- *
- * @param {object} options
- * @param {object} options.kit - Destination kit builders passed to `placeKit`.
- * @param {{ x0: number, z0: number, Y: (x: number, z: number) => number }} options.spot - Local spot frame (`createSpotFrame`).
- * @param {() => number} options.random - Deterministic PRNG in `[0, 1)`.
- * @param {number} [options.x=0] - Start local X in metres.
- * @param {number} [options.z=0] - Start local Z in metres.
- * @param {number} [options.turn=0] - Line heading in radians.
- * @param {number} options.count - Number of wagons to place.
- * @param {number} options.gap - Spacing between wagons in metres.
- * @param {Array<object> | null} [options.solid=null] - Optional collider output list.
- * @param {(kit: object, x: number, y: number, z: number, yaw: number, plain: boolean, prop: Function, rng: () => number) => void} options.placeKit - Prop placement helper (`kitAt`).
- * @param {(B: object, rng: () => number, covered: boolean) => void} options.buildWagon - Single wagon geometry builder.
- * @param {(() => Promise<void>) | null} [options.breathe=null] - Optional async frame-yield callback between batches.
- * @param {number} [options.batchSize=CAMP_DEFAULTS.wagonsPerBreath] - Wagons built before calling `breathe`.
- * @returns {Promise<void>}
- */
-export async function buildWagonLine({
-  kit,
-  spot,
-  random,
-  x = 0,
-  z = 0,
-  turn = 0,
-  count,
-  gap,
-  solid = null,
-  placeKit,
-  buildWagon,
-  breathe = null,
-  batchSize = CAMP_DEFAULTS.wagonsPerBreath,
-}) {
-  for (let first = 0; first < count; first += batchSize) {
-    const past = Math.min(first + batchSize, count);
-    for (let i = first; i < past; i++) {
-      const px = x + Math.sin(turn) * i * gap + (random() - 0.5) * 0.8;
-      const pz = z + Math.cos(turn) * i * gap + (random() - 0.5) * 0.8;
-      const yaw = turn + (random() - 0.5) * 0.25;
-      placeKit(
-        kit,
-        spot.x0 + px,
-        spot.Y(px, pz),
-        spot.z0 + pz,
-        yaw,
-        false,
-        (B, r) => buildWagon(B, r, random() < CAMP_DEFAULTS.coveredChance),
-        random,
-      );
-      if (solid)
-        solid.push({ x: spot.x0 + px, z: spot.z0 + pz, hx: CAMP_DEFAULTS.wagonCollider.hx, hz: CAMP_DEFAULTS.wagonCollider.hz, rot: yaw });
-    }
-    if (breathe) await breathe();
+  for (let i = 0; i < o.tents; i++) {
+    const ring = i % 3 === 2 ? 1 : 0,
+      a = (i / o.tents) * TAU + R() * 0.2,
+      r = K.innerRadius + ring * K.ringStep + R() * K.radiusJitter,
+      x = O.x + Math.cos(a) * r,
+      z = O.z + Math.sin(a) * r;
+    o.placeTent(x, z, Math.atan2(O.x - x, O.z - z), R, i);
+    if (o.onCookfire && R() < K.cookfireChance) o.onCookfire(x - Math.cos(a) * 6, z - Math.sin(a) * 6, R() * TAU, R);
+    if (o.onRack && R() < K.rackChance) o.onRack(x + Math.cos(a + 1.3) * 5, z + Math.sin(a + 1.3) * 5, R() * TAU, R);
+    if (o.onGoods && R() < K.goodsChance) o.onGoods(x + Math.cos(a - 1.2) * 4.5, z + Math.sin(a - 1.2) * 4.5, R() * TAU, R);
+    if (R() < K.folkChance) pushStander(x - Math.cos(a) * (4 + R() * 3), z - Math.sin(a) * (4 + R() * 3));
   }
+  o.onHubTent?.(O.x + K.hubOffset[0], O.z + K.hubOffset[1], 0, R);
+  o.onCookfire?.(O.x + K.hubFire[0], O.z + K.hubFire[1], 0.6, R);
+  for (let i = 0; i < K.hubFolk; i++) pushStander(O.x + K.hubFire[0] + Math.cos(i) * 2.6, O.z + K.hubFire[1] + Math.sin(i) * 2.6);
+  for (let i = 0; i < K.horses; i++)
+    horseSpots.push({
+      x: O.x + K.horseOffset[0] + (R() - 0.5) * 3,
+      z: O.z + K.horseOffset[1] + i * K.horseStep,
+      yaw: Math.PI / 2 + (R() - 0.5) * 0.5,
+      index: i,
+    });
+  const hx = O.x + K.herdOffset[0],
+    hz = O.z + K.herdOffset[1];
+  for (let i = 0; i < (o.herd ?? 0); i++) {
+    const a = R() * TAU,
+      r = Math.sqrt(R()) * K.herdRadius;
+    herd.push(grazeRound(R, hx + Math.cos(a) * r, hz + Math.sin(a) * r * K.herdAspect, 0.9, 0.2));
+  }
+  for (let i = 0; i < K.herders; i++) pushStander(hx + Math.cos(i * 1.6) * 95, hz + Math.sin(i * 1.6) * 70);
+  const wx = O.x + K.wellOffset[0],
+    wz = O.z + K.wellOffset[1];
+  o.onWell?.(wx, wz, R() * TAU, R);
+  for (let i = 0; i < K.troughCount; i++) {
+    const a = (i / K.troughCount) * TAU + 0.4;
+    o.onTrough?.(wx + Math.cos(a) * K.wellTroughs, wz + Math.sin(a) * K.wellTroughs, Math.atan2(Math.cos(a), Math.sin(a)), R);
+  }
+  return { folk, herd, horseSpots, well: [wx, wz], pasture: [hx, hz] };
 }
 
-/** Default shape of a fortified camp's rampart, in metres: its bank, the sharpened stakes along it and its gates. */
-export const RAMPART_DEFAULTS = Object.freeze({
-  bankHeight: 1.2,
-  bankWidth: 3.4,
-  stakeStep: 0.85, // between stakes along the bank
-  stakeLength: 2.1,
-  stakeLean: 0.55, // how far a stake leans out of the camp, as a share of its length
-  stakeThickness: 0.14,
-  stakeSkip: 0.08, // the share of stakes fallen or pulled out
-  gate: 9, // the gap a gate leaves in the bank
-  postHeight: 3.2, // the posts either side of a gate
-  earth: Object.freeze([0x6e5f48, 0x7a6a50, 0x655843]),
-  timber: 0x5a4834,
-});
-
 /**
- * Raise the rampart round a rectangular fortified camp in a local spot frame: a low earthen bank along each side, sharpened
- * stakes along its crest leaning outward, and a gap with two posts where a gate opens. The corners close; a bank's foot is
- * tucked a little under the ground so no seam shows on a slope.
- *
- * @param {object} options
- * @param {{ raw: Function }} options.bank - Builder the earthen bank is written into (`sampleSurface`).
- * @param {{ add: Function }} options.wood - Builder the stakes and gate posts are written into.
- * @param {{ x0: number, z0: number, Y: (x: number, z: number) => number }} options.spot - Local spot frame (`createSpotFrame`).
- * @param {() => number} options.random - Deterministic PRNG in `[0, 1)`.
- * @param {number} [options.x=0] - Camp centre local X in metres.
- * @param {number} [options.z=0] - Camp centre local Z in metres.
- * @param {number} [options.turn=0] - Camp yaw in radians: its depth runs along the bearing (sin turn, cos turn).
- * @param {number} options.width - Across the camp, metres, bank to bank.
- * @param {number} options.depth - Along the camp, metres.
- * @param {Array<'front' | 'back' | 'left' | 'right'>} [options.gates=['front']] - Sides with a gate at their middle; front faces the bearing.
- * @param {Partial<typeof RAMPART_DEFAULTS>} [options.shape] - Overrides to {@link RAMPART_DEFAULTS}.
- * @param {(x: number, z: number) => boolean} [options.keep] - Called with world (x, z); a stake or bank cell where it is false is left out (a road, water).
- * @param {Function} [options.color] - Linear RGB colour helper (`C`).
- * @param {((foot: number[], tip: number[], thickness: number, colour: number[]) => void) | null} [options.stakes] - Given, each
- *   stake is handed to it (its foot and tip in world space, its thickness and colour) instead of written into `wood`, to be
- *   drawn as instances of one stake (and only near the eye: rendering/instance-window.js); the gate posts stay in `wood`.
- * @returns {Array<[number, number]>} Each gate's middle in world (x, z), in the order of `gates`.
+ * Lays out an ordered army camp of any size: either four tent blocks around a central cross-way (`quadrants: true`,
+ * optionally enclosed by a rampart, gate standards, central command pavilion/well hub, watch fire, sentries, lane
+ * walkers and optional looted aftermath) or an open block/hub camp (`quadrants: false`, with head pavilion,
+ * standards, sentries, woodpile, optional horse picket lines and lane walkers).
+ * @param {object} o
+ * @param {{ x: number, z: number, turn?: number, width?: number, depth?: number, rows?: number, files?: number }} o.camp
+ * @param {{ x0: number, z0: number, Y: (x: number, z: number) => number }} o.spot
+ * @param {() => number} o.random
+ * @param {object} o.kit - Passed to `buildTentLines`.
+ * @param {Function} o.placeKit - Passed to `buildTentLines`.
+ * @param {Function} o.buildTent - Tent builder passed to `buildTentLines`.
+ * @param {Function} [o.buildCookfire=null]
+ * @param {Function} [o.onFire=null] - World-space fire callback for `buildTentLines`.
+ * @param {readonly number[]} [o.canvasPalette]
+ * @param {Function} [o.color]
+ * @param {boolean} [o.quadrants=false] - True for a 4-block fortified/hub camp; false for a single open block.
+ * @param {{ inset?: number, via?: number, middle?: number }} [o.margins] - Quadrant margins in metres (`6, 10, 15`).
+ * @param {() => void} [o.onRampart] - Called before earth/tents to schedule or build the surrounding rampart.
+ * @param {(x: number, z: number, rx: number, rz: number) => Promise<void> | void} [o.onEarth]
+ * @param {(x: number, z: number, yaw: number) => void} [o.onPavilion] - Places central or head command pavilion.
+ * @param {(x: number, z: number, yaw: number, role: 'gate' | 'corner' | 'head') => void} [o.onStandard]
+ * @param {boolean} [o.cornerStandards=false] - Places 4 standards around the central pavilion (`±8, ±8`).
+ * @param {(x: number, z: number, yaw: number) => void} [o.onHub] - Optional central well/hub prop at `(camp.x, camp.z)`.
+ * @param {(x: number, z: number) => void} [o.onGateFire] - Watch fire at front gate.
+ * @param {(x: number, z: number) => void} [o.onWoodpile] - Woodpile beside gate or command pavilion.
+ * @param {Array<{ across: number, along: number, count: number, step?: number, turn?: number }>} [o.horseLines]
+ * @param {(x: number, z: number, yaw: number, index: number) => void} [o.onHorse]
+ * @param {number} [o.walkers] - Lane walker count (defaults to 26 for quadrants, 30 for open).
+ * @param {(x: number, z: number, left: number, i: number, rng: () => number) => void} [o.onAftermath]
+ * @param {(() => Promise<void>) | null} [o.breathe=null]
+ * @returns {Promise<{ folk: object[], rows: number, files: number }>}
  */
-export function buildCampRampart({
-  bank,
-  wood,
-  spot,
-  random,
-  x = 0,
-  z = 0,
-  turn = 0,
-  width,
-  depth,
-  gates = ['front'],
-  shape = {},
-  keep = () => true,
-  color = defaultColor,
-  stakes = null,
-}) {
-  const K = { ...RAMPART_DEFAULTS, ...shape },
-    c = Math.cos(turn),
-    s = Math.sin(turn),
-    hw = width / 2,
-    hd = depth / 2,
-    // a point (u across, w along) of the camp in the spot's frame
-    local = (u, w) => [x + u * c + w * s, z - u * s + w * c],
-    earth = K.earth.map(hex => color(hex, 0.05, random)),
-    sides = {
-      front: { a: [-hw, hd], b: [hw, hd], out: [0, 1] },
-      back: { a: [hw, -hd], b: [-hw, -hd], out: [0, -1] },
-      left: { a: [-hw, -hd], b: [-hw, hd], out: [-1, 0] },
-      right: { a: [hw, hd], b: [hw, -hd], out: [1, 0] },
-    },
-    middles = [];
-  for (const [name, { a, b, out }] of Object.entries(sides)) {
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1]),
-      along = [(b[0] - a[0]) / length, (b[1] - a[1]) / length],
-      gated = gates.includes(name),
-      // a gated side is two runs either side of its gap; every run reaches past the corners by half a bank
-      runs = gated
-        ? [
-            [-K.bankWidth / 2, length / 2 - K.gate / 2],
-            [length / 2 + K.gate / 2, length + K.bankWidth / 2],
-          ]
-        : [[-K.bankWidth / 2, length + K.bankWidth / 2]];
-    const at = (t, across) => local(a[0] + along[0] * t + out[0] * across, a[1] + along[1] * t + out[1] * across);
-    for (const [t0, t1] of runs) {
-      const cells = Math.max(2, Math.round((t1 - t0) / 3));
-      const [mx, mz] = at((t0 + t1) / 2, 0);
-      if (keep(spot.x0 + mx, spot.z0 + mz))
-        sampleSurface(
-          bank,
-          cells,
-          4,
-          (u, v) => {
-            const t = t0 + (t1 - t0) * u,
-              across = (v - 0.5) * K.bankWidth,
-              [px, pz] = at(t, across),
-              rise = v === 0 || v === 1 ? -0.2 : K.bankHeight * Math.sin(v * Math.PI) ** 0.8;
-            return [spot.x0 + px, spot.Y(px, pz) + rise, spot.z0 + pz];
-          },
-          (u, v) => earth[Math.floor((u * 7 + v * 3) % earth.length)],
-          { blend: true }, // every side's u runs along it and v outward, a turn of the plain sheet: its faces stay up
-        );
-      // the stakes along the crest's outer side, leaning out of the camp
-      for (let t = t0 + K.stakeStep / 2; t < t1; t += K.stakeStep) {
-        if (random() < K.stakeSkip) continue;
-        const across = K.bankWidth * 0.12 + (random() - 0.5) * 0.25,
-          [px, pz] = at(t + (random() - 0.5) * 0.2, across);
-        if (!keep(spot.x0 + px, spot.z0 + pz)) continue;
-        const foot = spot.Y(px, pz) + K.bankHeight * 0.85,
-          length = K.stakeLength * (0.85 + random() * 0.3),
-          lean = K.stakeLean * (0.8 + random() * 0.4),
-          [ox, oz] = local(out[0], out[1]),
-          [cx, cz] = local(0, 0),
-          dx = ox - cx,
-          dz = oz - cz;
-        const base = [spot.x0 + px, foot - 0.35, spot.z0 + pz],
-          tip = [spot.x0 + px + dx * lean * length, foot + length * 0.8, spot.z0 + pz + dz * lean * length],
-          tone = color(K.timber, 0.15, random);
-        if (stakes) stakes(base, tip, K.stakeThickness, tone);
-        else stick(wood, base, tip, K.stakeThickness, tone);
+export async function buildArmyCamp(o) {
+  const { camp, spot, random: rng, breathe = null, quadrants = false } = o,
+    turn = camp.turn ?? 0,
+    folk = [];
+  if (quadrants) {
+    const { inset = 6, via = 10, middle = 15 } = o.margins ?? {},
+      halfW = camp.width / 2 - inset,
+      halfD = camp.depth / 2 - inset,
+      blockW = halfW - via / 2,
+      blockD = halfD - middle / 2,
+      rows = Math.max(1, Math.floor(blockW / CAMP_DEFAULTS.rowSpacing)),
+      files = Math.max(1, Math.floor(blockD / CAMP_DEFAULTS.fileSpacing));
+    o.onRampart?.();
+    if (o.onEarth) await o.onEarth(camp.x, camp.z, camp.width * 0.42, camp.depth * 0.42);
+    for (const side of [-1, 1])
+      for (const end of [-1, 1]) {
+        const [x, z] = inCamp(camp, side * (via / 2 + blockW / 2), end * (middle / 2 + blockD / 2));
+        buildTentLines({
+          kit: o.kit,
+          spot,
+          random: rng,
+          x,
+          z,
+          turn: turn + (side < 0 ? Math.PI / 2 : -Math.PI / 2),
+          rows,
+          files,
+          placeKit: o.placeKit,
+          buildTent: o.buildTent,
+          buildCookfire: o.buildCookfire ?? null,
+          onFire: o.onFire ?? null,
+          canvasPalette: o.canvasPalette,
+          color: o.color,
+        });
+        if (breathe) await breathe();
       }
+    for (const side of [-1, 1]) {
+      const [x, z] = inCamp(camp, side * 7.5, halfD - 2);
+      o.onStandard?.(x, z, turn, 'gate');
     }
-    if (gated) {
-      const [gx, gz] = at(length / 2, 0);
-      middles.push([spot.x0 + gx, spot.z0 + gz]);
+    o.onHub?.(camp.x, camp.z, turn);
+    o.onPavilion?.(camp.x, camp.z, turn);
+    if (o.cornerStandards)
+      for (const [across, along] of [
+        [-8, 8],
+        [8, 8],
+        [-8, -8],
+        [8, -8],
+      ]) {
+        const [x, z] = inCamp(camp, across, along);
+        o.onStandard?.(x, z, turn, 'corner');
+      }
+    if (o.onGateFire || o.onWoodpile) {
+      const [x, z] = inCamp(camp, 0, halfD + 1);
+      o.onGateFire?.(x, z);
+      o.onWoodpile?.(x + 3, z);
+    }
+    for (const end of [-1, 1])
       for (const side of [-1, 1]) {
-        const [px, pz] = at(length / 2 + side * (K.gate / 2 + 0.3), 0);
-        stick(
-          wood,
-          [spot.x0 + px, spot.Y(px, pz) - 0.3, spot.z0 + pz],
-          [spot.x0 + px, spot.Y(px, pz) + K.postHeight, spot.z0 + pz],
-          0.32,
-          color(K.timber, 0.1, random),
-        );
+        const [x, z] = inCamp(camp, side * 5.5, end * (camp.depth / 2 + 1.5));
+        folk.push(campWalker(rng, x, z, 0, 0, 0, true));
       }
+    const count = o.walkers ?? 26;
+    for (let i = 0; i < count; i++) {
+      const across = i % 3 ? (rng() - 0.5) * camp.width * 0.8 : (rng() - 0.5) * 6,
+        along = (rng() - 0.5) * camp.depth * 0.8,
+        [x, z] = inCamp(camp, across, along),
+        [x2, z2] = inCamp(camp, across, along + (rng() - 0.5) * 30);
+      folk.push(campWalker(rng, x, z, x2 - x, z2 - z, i % 2 ? 0.9 + rng() * 0.3 : 0));
+    }
+    if (o.onAftermath)
+      for (let i = 0; i < 4 * files * rows * 0.5; i++) {
+        const [x, z] = inCamp(camp, (rng() - 0.5) * 2 * halfW, (rng() - 0.5) * 2 * halfD);
+        o.onAftermath(x, z, rng(), i, rng);
+      }
+    placeCampHorseLines(camp, o.horseLines, o.onHorse, rng);
+    return { folk, rows, files };
+  }
+  const { rows, files } = camp;
+  buildTentLines({
+    kit: o.kit,
+    spot,
+    random: rng,
+    x: camp.x,
+    z: camp.z,
+    turn,
+    rows,
+    files,
+    placeKit: o.placeKit,
+    buildTent: o.buildTent,
+    buildCookfire: o.buildCookfire ?? null,
+    onFire: o.onFire ?? null,
+    canvasPalette: o.canvasPalette,
+    color: o.color,
+  });
+  if (breathe) await breathe();
+  const head = (rows / 2) * CAMP_DEFAULTS.rowSpacing + 14,
+    [tx, tz] = inCamp(camp, 0, head);
+  o.onPavilion?.(tx, tz, turn);
+  for (const side of [-1, 1]) {
+    const [sx, sz] = inCamp(camp, side * 6, head + 7);
+    o.onStandard?.(sx, sz, turn, 'head');
+    folk.push(campWalker(rng, sx, sz + 1.5, 0, 0, 0, true));
+  }
+  if (o.onWoodpile) {
+    const [wx, wz] = inCamp(camp, 9, head + 4);
+    o.onWoodpile(wx, wz);
+  }
+  const count = o.walkers ?? 30;
+  for (let i = 0; i < count; i++) {
+    // Draw along before across so RNG order matches rows-then-files callers.
+    const along = (rng() - 0.5) * rows * CAMP_DEFAULTS.rowSpacing,
+      across = (rng() - 0.5) * files * CAMP_DEFAULTS.fileSpacing,
+      [x, z] = inCamp(camp, across, along);
+    folk.push(campWalker(rng, x, z, (rng() - 0.5) * 6, (rng() - 0.5) * 24, i % 2 ? 0.9 + rng() * 0.3 : 0));
+  }
+  placeCampHorseLines(camp, o.horseLines, o.onHorse, rng);
+  return { folk, rows, files };
+}
+
+function placeCampHorseLines(camp, horseLines, onHorse, rng) {
+  if (!horseLines?.length || !onHorse) return;
+  let index = 0;
+  for (const line of horseLines) {
+    const step = line.step ?? 3.4,
+      yaw = (camp.turn ?? 0) + (line.turn ?? Math.PI / 2);
+    for (let i = 0; i < line.count; i++) {
+      const [x, z] = inCamp(camp, line.across + (rng() - 0.5) * 1.4, line.along + i * step);
+      onHorse(x, z, yaw + (rng() - 0.5) * 0.4, index++);
     }
   }
-  return gates.map(
-    name =>
-      middles[
-        Object.keys(sides)
-          .filter(n => gates.includes(n))
-          .indexOf(name)
-      ],
-  );
+}
+
+/**
+ * Scatters dwellings or makeshift shelters over one or more elliptical grounds, with optional aisle gaps, periodic
+ * cookfires, camp walkers, and aftermath ruins.
+ * @param {object} o
+ * @param {Array<{ x: number, z: number, rx: number, rz: number, n: number }>} o.grounds
+ * @param {() => number} o.random
+ * @param {(x: number, z: number) => boolean} [o.isOpen] - Ground clearance test in local coordinates.
+ * @param {{ step: number, gap: number } | null} [o.aisle=null] - Periodic open aisle strip along X.
+ * @param {number} o.looks - Number of instanced dwelling/shelter looks.
+ * @param {(x: number, z: number, yaw: number, look: number, ground: object, placed: number) => void} o.onShelter
+ * @param {(ground: object) => Promise<void> | void} [o.onEarth]
+ * @param {number} [o.cookfireEvery=6]
+ * @param {[number, number]} [o.cookfireOffset=[2.6, 1.2]]
+ * @param {(x: number, z: number, yaw: number, placed: number) => void} [o.onCookfire]
+ * @param {number} [o.walkerEvery=3]
+ * @param {number} [o.folkMax=Infinity]
+ * @param {(x: number, z: number, placed: number, rng: () => number) => object} [o.makeWalker]
+ * @param {(folk: object[], ground: object) => void} [o.onGroundFolk]
+ * @param {number} [o.ruinEvery=0] - Modulo for placing ruins (`placed % ruinEvery === 1`).
+ * @param {(x: number, z: number, yaw: number, look: number, placed: number) => void} [o.onRuin]
+ * @param {number} [o.breatheEvery=40]
+ * @param {(() => Promise<void>) | null} [o.breathe=null]
+ * @returns {Promise<object[]>} All generated walkers across grounds.
+ */
+export async function buildScatterCamp(o) {
+  const { random: rng, isOpen = () => true, aisle = null, looks, cookfireEvery = 6, cookfireOffset = [2.6, 1.2] } = o,
+    { walkerEvery = 3, folkMax = Infinity, ruinEvery = 0, breatheEvery = 40, breathe = null } = o,
+    allFolk = [];
+  for (const ground of o.grounds) {
+    const folk = [];
+    if (o.onEarth) await o.onEarth(ground);
+    for (let i = 0, placed = 0; i < ground.n * 3 && placed < ground.n; i++) {
+      const a = rng() * TAU,
+        d = Math.sqrt(rng()),
+        x = ground.x + Math.cos(a) * d * ground.rx,
+        z = ground.z + Math.sin(a) * d * ground.rz;
+      if ((aisle && (((x - ground.x) % aisle.step) + aisle.step) % aisle.step < aisle.gap) || !isOpen(x, z)) continue;
+      placed++;
+      const look = Math.floor(rng() * looks);
+      o.onShelter(x, z, rng() * TAU, look, ground, placed);
+      if (cookfireEvery > 0 && placed % cookfireEvery === 0 && o.onCookfire)
+        o.onCookfire(x + cookfireOffset[0], z + cookfireOffset[1], rng() * TAU, placed);
+      if (walkerEvery > 0 && placed % walkerEvery === 0 && folk.length < folkMax && o.makeWalker)
+        folk.push(o.makeWalker(x, z, placed, rng));
+      if (ruinEvery > 0 && placed % ruinEvery === 1 && o.onRuin) o.onRuin(x + 1, z + 1, rng() * TAU, look, placed);
+      if (breathe && breatheEvery > 0 && placed % breatheEvery === 0) await breathe();
+    }
+    o.onGroundFolk?.(folk, ground);
+    allFolk.push(...folk);
+  }
+  return allFolk;
+}
+
+/**
+ * Lays out a forward picket line: trenches along both edges, dug pits, a central cart track with a row of hearths
+ * and sentries, scattered makeshift shelters clear of the track, and paired standards.
+ * @param {object} o
+ * @param {{ x: number, z: number, width: number, depth: number }} o.zone
+ * @param {() => number} o.random
+ * @param {(x: number, z: number, r: number) => boolean} [o.isOpen]
+ * @param {(x: number, z: number, rx: number, rz: number, tone?: number) => Promise<void> | void} [o.onEarth]
+ * @param {(x: number, z: number, yaw: number, index: number) => void} [o.onHearth]
+ * @param {number} [o.looks=6]
+ * @param {(x: number, z: number, yaw: number, look: number) => void} [o.onShelter]
+ * @param {(x: number, z: number, yaw: number) => void} [o.onStandard]
+ * @param {number} [o.hearths=11]
+ * @param {number} [o.shelters=70]
+ * @param {(() => Promise<void>) | null} [o.breathe=null]
+ * @returns {Promise<object[]>} Sentries and walkers along the picket line.
+ */
+export async function buildPicketLine(o) {
+  const { zone: P, random: rng, isOpen = () => true, looks = 6, hearths = 11, shelters = 70, breathe = null } = o,
+    folk = [];
+  if (o.onEarth) {
+    for (const dz of [-P.depth / 2, P.depth / 2])
+      for (let x = P.x - P.width / 2 + 10; x < P.x + P.width / 2; x += 26 + rng() * 6)
+        await o.onEarth(x, P.z + dz, 10 + rng() * 3, 1.4, 0x5e5040);
+    for (let i = 0; i < 8; i++) await o.onEarth(P.x + (rng() - 0.5) * P.width, P.z + (rng() - 0.5) * P.depth * 0.7, 2.2, 2.2, 0x5a4c3c);
+    await o.onEarth(P.x, P.z - 6, P.width / 2 + 10, 2.6);
+  }
+  for (let i = 0; i < hearths; i++) {
+    const x = P.x - P.width / 2 + 8 + i * ((P.width - 16) / (hearths - 1)),
+      z = P.z - 6 + (rng() - 0.5) * 2;
+    if (!isOpen(x, z, 2)) continue;
+    o.onHearth?.(x, z, rng() * TAU, i);
+    folk.push(campWalker(rng, x + 2, z + 1.5, 0, 0, 0, true));
+  }
+  for (let i = 0; i < shelters; i++) {
+    const x = P.x + (rng() - 0.5) * P.width,
+      z = P.z + (rng() - 0.5) * P.depth * 0.8;
+    if (Math.abs(z - P.z + 6) < 4 || !isOpen(x, z, 2.5)) continue;
+    const look = Math.floor(rng() * looks);
+    o.onShelter?.(x, z, rng() * TAU, look);
+    if (i % 4 === 0) folk.push(campWalker(rng, x + 2, z, (rng() - 0.5) * 16, (rng() - 0.5) * 6, 0.8));
+  }
+  for (const dx of [-4, 4]) o.onStandard?.(P.x + dx, P.z - 12, Math.PI);
+  if (breathe) await breathe();
+  return folk;
+}
+
+/**
+ * Lays out a wagon fort (`sides: 4`, nose-to-tail wagons around a rectangle with inner tents/walkers) or a
+ * two-line supply camp (`sides: 2`, parallel wagon lines with stores, crates, and guards).
+ * @param {object} o
+ * @param {{ x: number, z: number, width: number, depth: number, wagons?: number }} o.zone
+ * @param {2 | 4} [o.sides=4] - `4` for a wheeled fort, `2` for a two-line supply park.
+ * @param {number} [o.gap=8.6] - Wagon spacing for `sides: 4` in metres.
+ * @param {object} o.kit
+ * @param {{ x0: number, z0: number, Y: (x: number, z: number) => number }} o.spot
+ * @param {() => number} o.random
+ * @param {Function} o.placeKit
+ * @param {Function} o.buildWagon
+ * @param {(x: number, z: number) => void} [o.onCenter]
+ * @param {(x: number, z: number, yaw: number, index: number) => void} [o.onInnerTent]
+ * @param {number} [o.innerTents=8]
+ * @param {(x: number, z: number, yaw: number, index: number) => void} [o.onCrate]
+ * @param {number} [o.crates=8]
+ * @param {number} [o.guards=14] - Guard count for `sides: 2`.
+ * @param {(() => Promise<void>) | null} [o.breathe=null]
+ * @returns {Promise<object[]>} Camp walkers or supply guards.
+ */
+export async function buildWagonCamp(o) {
+  const { zone: F, sides = 4, gap = 8.6, kit, spot, random: rng, placeKit, buildWagon, breathe = null } = o,
+    folk = [];
+  if (sides === 4) {
+    const hw = F.width / 2,
+      hd = F.depth / 2;
+    for (const [x, z, turn, length] of [
+      [-hw, -hd, Math.PI / 2, F.width],
+      [hw, -hd, 0, F.depth],
+      [hw, hd, -Math.PI / 2, F.width],
+      [-hw, hd, Math.PI, F.depth],
+    ])
+      await buildWagonLine({
+        kit,
+        spot,
+        random: rng,
+        x: F.x + x + Math.sin(turn) * 4,
+        z: F.z + z + Math.cos(turn) * 4,
+        turn,
+        count: Math.floor((length - 6) / gap),
+        gap,
+        placeKit,
+        buildWagon,
+        breathe,
+      });
+    o.onCenter?.(F.x, F.z);
+    for (let i = 0; i < (o.innerTents ?? 8); i++) {
+      const x = F.x + (rng() - 0.5) * (F.width - 16),
+        z = F.z + (rng() - 0.5) * (F.depth - 14);
+      o.onInnerTent?.(x, z, rng() * TAU, i);
+      folk.push(campWalker(rng, x + 3, z, (rng() - 0.5) * 10, (rng() - 0.5) * 10, i % 2 ? 0.7 : 0));
+    }
+    return folk;
+  }
+  for (const dx of [-F.width / 2 + 6, F.width / 2 - 6])
+    await buildWagonLine({
+      kit,
+      spot,
+      random: rng,
+      x: F.x + dx,
+      z: F.z - F.depth / 2 + 4,
+      turn: 0,
+      count: F.wagons / 2,
+      gap: (F.depth - 8) / (F.wagons / 2 - 1),
+      placeKit,
+      buildWagon,
+      breathe,
+    });
+  o.onCenter?.(F.x, F.z);
+  for (let i = 0; i < (o.crates ?? 8); i++) o.onCrate?.(F.x + (rng() - 0.5) * 24, F.z + (rng() - 0.5) * 24, rng() * TAU, i);
+  for (let i = 0; i < (o.guards ?? 14); i++)
+    folk.push(
+      campWalker(
+        rng,
+        F.x + (rng() - 0.5) * F.width,
+        F.z + (rng() - 0.5) * F.depth,
+        (rng() - 0.5) * 20,
+        (rng() - 0.5) * 20,
+        i % 2 ? 0.9 : 0,
+      ),
+    );
+  return folk;
 }
