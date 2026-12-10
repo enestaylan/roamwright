@@ -14,30 +14,61 @@ const FLAME_GAIN = 3; // a flame's colour times this: over white, so bloom gives
 // A material of the world's own for a surface, or a plain one where the world gives none.
 const plainSurface = roughness => new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness: 0 });
 
+// A bead catches light at its upper rim and darkens the glass below. Fade the entire pattern before a bead falls below a pixel.
+const CONDENSATION = /* glsl */ `
+  vec2 beadGrid = glassFace * vec2(62.0, 48.0);
+  vec2 footprint = fwidth(beadGrid);
+  float fineBeads = 1.0 - smoothstep(0.12, 0.46, max(footprint.x, footprint.y));
+  if (fineBeads > 0.0) {
+    vec2 cell = floor(beadGrid);
+    vec3 h = fract(cell.xyx * vec3(0.1031, 0.1030, 0.0973));
+    h += dot(h, h.yzx + 33.33);
+    vec2 seed = fract((h.xx + h.yz) * h.zy);
+    vec2 q = (fract(beadGrid) - (0.24 + 0.52 * seed)) / (0.06 + 0.15 * seed.x);
+    float bead = (1.0 - smoothstep(0.65, 1.05, length(q))) * fineBeads * seed.y;
+    float glint = 1.0 - smoothstep(0.1, 0.65, length(q - vec2(-0.25, 0.3)));
+    totalEmissiveRadiance *= 1.0 - 0.30 * bead;
+    totalEmissiveRadiance += bead * glint * (0.04 + 0.18 * uSky);
+  }`;
+
 /**
  * The glass of a window: by day the light of the sky beyond it (`sky.uSky`) times each pane's own tone (its vertex colour:
  * crown glass is never even), brighter seen edge on; by night a deep blue-black with a faint sheen (`sky.uNight`, 0 to 1).
  * Nothing is seen through it: old glass shows light, not a view.
  * @param {{ uSky: { value: THREE.Color }, uNight: { value: number } }} sky - The world's uniforms of the sky's colour and the night.
+ * @param {object} [options] - `backlight` (sRGB) is steady light behind the panes. `condensation` beads their surface at close range.
  * @returns {THREE.MeshStandardMaterial}
  */
-export function windowGlassMaterial(sky) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0 });
+export function windowGlassMaterial(sky, { backlight = 0, condensation = false } = {}) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0, emissive: backlight });
   m.onBeforeCompile = sh => {
     sh.uniforms.uSky = sky.uSky;
     sh.uniforms.uNight = sky.uNight;
+    if (condensation) {
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 glassFace;')
+        .replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nglassFace = vec2(abs(normal.z) > abs(normal.x) ? position.x : position.z, position.y);',
+        );
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 glassFace;');
+    }
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform vec3 uSky; uniform float uNight;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 paneTone = diffuseColor.rgb; diffuseColor.rgb *= 0.06;')
+      .replace(
+        '#include <color_fragment>',
+        '#include <color_fragment>\nvec3 paneTone = diffuseColor.rgb; diffuseColor.rgb *= 0.06; totalEmissiveRadiance *= paneTone;',
+      )
       .replace(
         '#include <emissivemap_fragment>',
         `/* glsl */
 #include <emissivemap_fragment>
         float edgeOn = pow(1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal))), 3.0);
-        totalEmissiveRadiance += paneTone * (uSky * (2.6 + 1.2 * edgeOn) * (1.0 - 0.85 * uNight) + vec3(0.006, 0.009, 0.018) * uNight);`,
+        totalEmissiveRadiance += paneTone * (uSky * (2.6 + 1.2 * edgeOn) * (1.0 - 0.85 * uNight) + vec3(0.006, 0.009, 0.018) * uNight);
+        ${condensation ? CONDENSATION : ''}`,
       );
   };
-  m.customProgramCacheKey = () => 'room-window';
+  m.customProgramCacheKey = () => (condensation ? 'room-window-damp' : 'room-window');
   return m;
 }
 

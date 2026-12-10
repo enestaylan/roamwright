@@ -11,6 +11,7 @@ import {
 } from '../index.js';
 import { computeIndoorBounds, createRoomLightRuntime, seedOfId, stirRoomDust, updateRoomLight } from '../rendering/room-light.js';
 import { disposeUniqueMeshRoots } from '../rendering/dispose-meshes.js';
+import { windowGlassMaterial } from '../rendering/room-materials.js';
 import { createHash } from '../math/random.js';
 
 const shapes = createUnitShapes();
@@ -260,6 +261,22 @@ test('the room materials read the room light, and the window glass is its own pr
   assert.equal(shader.uniforms.uSky, sky.uSky);
   assert.match(shader.fragmentShader, /totalEmissiveRadiance \+= paneTone/);
   for (const key of ['stone', 'wood', 'cloth', 'plain', 'plaster', 'polished', 'metal']) assert.ok(M[key].isMaterial, key);
+});
+
+test('damp glass lights its beads only at resolvable distances and accepts light from the room', () => {
+  const sky = { uSky: { value: new THREE.Color() }, uNight: { value: 1 } },
+    material = windowGlassMaterial(sky, { backlight: 0x918064, condensation: true });
+  const shader = {
+    uniforms: {},
+    vertexShader: THREE.ShaderLib.standard.vertexShader,
+    fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+  };
+  material.onBeforeCompile(shader);
+  assert.equal(material.emissive.getHex(), 0x918064);
+  assert.equal(material.customProgramCacheKey(), 'room-window-damp');
+  assert.match(shader.vertexShader, /glassFace = vec2/);
+  assert.match(shader.fragmentShader, /fwidth\(beadGrid\)/);
+  assert.equal(shader.uniforms.uNight, sky.uNight);
 });
 
 test('finishRoom hides the group while baking and warming, restores registered visibility, and preserves mesh order across out-of-order workers', async () => {
