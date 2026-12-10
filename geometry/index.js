@@ -244,7 +244,7 @@ export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from '.
 export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
 export { alongRim, createTownGarden } from './town-garden.js';
 export { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from './plant-garden.js';
-export { DATE_PALM, palmParts } from './plant-palm.js';
+export { DATE_PALM, fallenPalmFrond, palmParts } from './plant-palm.js';
 export { createWallRuns } from './wall-runs.js';
 export { addBattlement, addMerlonRow, addPortcullis, addRadialMerlons, addRampDeck, addRoundTower, wallGateFrames } from './fort-parts.js';
 export { createGreatWalls, greatGateMouth } from './fort-great-walls.js';

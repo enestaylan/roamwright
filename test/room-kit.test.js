@@ -11,6 +11,7 @@ import {
 } from '../index.js';
 import { computeIndoorBounds, createRoomLightRuntime, seedOfId, stirRoomDust, updateRoomLight } from '../rendering/room-light.js';
 import { disposeUniqueMeshRoots } from '../rendering/dispose-meshes.js';
+import { windowGlassMaterial } from '../rendering/room-materials.js';
 import { createHash } from '../math/random.js';
 
 const shapes = createUnitShapes();
@@ -87,6 +88,24 @@ test('a room is the same for the same hash, and its tones change with another', 
   };
   assert.deepEqual(bytes(createHash(5)), bytes(createHash(5)));
   assert.notDeepEqual(bytes(createHash(5)), bytes(createHash(6)));
+});
+
+test('mineral panes stay in their frame, bow toward the viewer and carry a repeatable stain', () => {
+  const kit = createRoomKit({ shapes });
+  const pane = patina => {
+    const R = kit.startRoom('glass', { x: 8, z: -23 });
+    kit.glazed({ panes: [2, 2], patina })(R, kit.wallFrame([3, 1], [3, 5], 2), { at: 2, sill: 0.3, w: 2, h: 1.5 }, 0.2);
+    return R.B.glass.parts(false);
+  };
+  const palette = [0x7b8a94, 0xbf9481, 0x8f9d75],
+    glass = pane(palette);
+  assert.deepEqual(glass.color, pane(palette).color);
+  assert.notDeepEqual(glass.color, pane(palette.toReversed()).color);
+  for (let i = 0; i < glass.position.length; i += 3) {
+    const [x, y, z] = glass.position.subarray(i, i + 3);
+    assert.ok(x >= 11.09 && x <= 11.101 && y > 2.36 && y < 3.74 && z > -20.94 && z < -19.06);
+    assert.ok(glass.normal[i] < -0.98);
+  }
 });
 
 test('the furniture builds at every option, and what stands on the floor bars the way', () => {
@@ -242,6 +261,33 @@ test('the room materials read the room light, and the window glass is its own pr
   assert.equal(shader.uniforms.uSky, sky.uSky);
   assert.match(shader.fragmentShader, /totalEmissiveRadiance \+= paneTone/);
   for (const key of ['stone', 'wood', 'cloth', 'plain', 'plaster', 'polished', 'metal']) assert.ok(M[key].isMaterial, key);
+});
+
+test('damp glass lights its beads only at resolvable distances and accepts light from the room', () => {
+  const sky = { uSky: { value: new THREE.Color() }, uNight: { value: 1 } },
+    material = windowGlassMaterial(sky, { backlight: 0x918064, condensation: true });
+  const shader = {
+    uniforms: {},
+    vertexShader: THREE.ShaderLib.standard.vertexShader,
+    fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+  };
+  material.onBeforeCompile(shader);
+  assert.equal(material.emissive.getHex(), 0x918064);
+  assert.equal(material.customProgramCacheKey(), 'room-window-damp');
+  assert.match(shader.vertexShader, /glassFace = vec2/);
+  assert.match(shader.fragmentShader, /fwidth\(beadGrid\)/);
+  assert.equal(shader.uniforms.uNight, sky.uNight);
+});
+
+test('small leaded pieces follow the glass face in metres and fade their seams at distance', () => {
+  const sky = { uSky: { value: new THREE.Color() }, uNight: { value: 0 } };
+  const mat = windowGlassMaterial(sky, { quarries: true });
+  const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+  mat.onBeforeCompile(shader);
+  assert.equal(mat.transparent, false);
+  assert.equal(mat.customProgramCacheKey(), 'room-window-quarries');
+  assert.match(shader.fragmentShader, /fwidth\(glassFace\)/);
+  assert.match(shader.vertexShader, /glassFace = vec2/);
 });
 
 test('finishRoom hides the group while baking and warming, restores registered visibility, and preserves mesh order across out-of-order workers', async () => {

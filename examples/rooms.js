@@ -101,7 +101,13 @@ async function hall() {
     gallery = 4.2,
     dome = { r: 3.4, drum: 1.4 },
     walls = { tone: 0xd8ccb4, low: 0x7e6a54, dado: 1.2, rail: true, cornice: true },
-    tall = at => ({ at, w: 1.2, h: 2.4, sill: 1.3, fill: kit.glazed({ panes: [4, 7], bars: true }) });
+    tall = at => ({
+      at,
+      w: 1.2,
+      h: 2.4,
+      sill: 1.3,
+      fill: kit.glazed({ panes: [4, 7], bars: true, patina: [0x91a99c, 0xb18d70, 0x87829a] }),
+    });
   kit.tiles(R, R.B.polished, -hx, hx, -hz, hz, 0, 0.6, (i, j) =>
     i === 0 || j === 0 || i === 29 || j === 26 ? 0x8a7050 : (i + j) % 2 ? 0xd6cdb8 : 0x6e7a70,
   );
