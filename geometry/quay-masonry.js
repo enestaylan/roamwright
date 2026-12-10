@@ -32,9 +32,37 @@ export function createQuayMasonry({ color, shapes, transform, ringGeometry, ring
     function platform(start, width, depth) {
       const centre = start + depth / 2;
       const col = color(stone, 0.05, rng);
-      // A recessed footing supports the sill and flags. The darker stone shows through their joints.
-      gb.box(u, foot, centre, width - 0.16, top - 0.32 - foot, depth, dim(col, 0.78));
-      gb.box(u, top - 0.32, centre, width, 0.31, depth, dim(col, 0.86));
+      // The dark core shows in the open joints. Lay long blocks across the stem and along the crosshead,
+      // with the heavier, darker stones at the waterline and half a block of overlap in alternate courses.
+      gb.box(u, foot, centre, width - 0.12, top - 0.12 - foot, depth - 0.12, dim(col, 0.66));
+      const along = width >= depth;
+      const length = along ? width : depth;
+      const block = length / Math.max(1, Math.round(length / 2.8));
+      const sill = top - 0.32;
+      const bottom = Math.max(foot, sill - 3);
+      const courses = Math.max(1, Math.round((sill - bottom) / 0.6));
+      const rise = (sill - bottom) / courses;
+      for (let row = 0; row < courses; row++) {
+        const y = bottom + row * rise;
+        for (let edge = row % 2 ? -block / 2 : 0; edge < length - 0.01; edge += block) {
+          const left = Math.max(0, edge);
+          const right = Math.min(length, edge + block);
+          const offset = (left + right - length) / 2;
+          const span = right - left - 0.018;
+          const tint = dim(color(stone, 0.055, rng), 0.69 + (0.19 * (row + 0.5)) / courses);
+          gb.box(
+            u + (along ? offset : 0),
+            y,
+            centre + (along ? 0 : offset),
+            along ? span : width - 0.04,
+            rise - 0.014,
+            along ? depth - 0.04 : span,
+            tint,
+          );
+        }
+      }
+      gb.box(u, sill, centre, width, 0.2, depth, dim(col, 0.94));
+      gb.box(u, top - 0.12, centre, width - 0.006, 0.11, depth - 0.006, dim(col, 0.78));
       buildFlagstones(gb, { x0: u - width / 2, x1: u + width / 2, z0: start, z1: start + depth, size: 2, y: top, colorHex: stone, color });
       return stoneDeck(frame, u, -centre, width / 2, depth / 2, top);
     }
@@ -44,7 +72,7 @@ export function createQuayMasonry({ color, shapes, transform, ringGeometry, ring
     const ringCount = Math.floor(headWidth / bollardStep);
     for (let i = 0; i < ringCount; i++) {
       const x = u - headWidth / 2 + (i + 0.5) * (headWidth / ringCount);
-      gb.add(ringGeometry(), ringColor, transform(x, top - 0.65, front + 0.012));
+      gb.add(ringGeometry(), ringColor, transform(x, top - 0.65, front - 0.01));
     }
     return [stem, head];
   }
