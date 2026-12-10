@@ -257,9 +257,9 @@ function dressHead(fig, head) {
   let cut = '';
   if (L.hood) hood(fig, head);
   else if (L.helm) {
-    if (L.helmHair && head.cut?.cut.falls) {
+    if (L.helmHair) {
       fig.body.tv = HAIR_FAR;
-      cut = growHair(fig, head);
+      cut = growHair(fig, head, true);
       fig.body.tv = 0;
     }
     helm(fig, head);

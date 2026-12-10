@@ -23,7 +23,7 @@ import { dressBody } from './figure-clothes.js';
 import { addCloak } from './figure-cloak.js';
 import { SKIRTS, robeClear } from './figure-skirts.js';
 import { FIGURE_BLADES, FIGURE_HOLDS, FIGURE_SLINGS, heldGear, looseBlade, wornItems } from './figure-gear.js';
-import { shareSkin } from './figure-skin.js';
+import { shareSkin, tagBodyFur } from './figure-skin.js';
 
 const U = plainUnitShapes();
 
@@ -224,6 +224,7 @@ function buildBody(kit, L, seed, lod) {
   const parts = body.parts(true);
   kit.finish?.(parts, L); // the world's own last touch to the built arrays (createFigureBuilder, finish)
   shareSkin(parts);
+  if (L.bodyFur) tagBodyFur(parts, lod);
   if (L.limbFolds) weightFolds(parts, bendingHands(L, fig.hold, fig.joints).bones, L.limbFolds);
   return {
     parts,
@@ -248,6 +249,7 @@ function buildBody(kit, L, seed, lod) {
  * The bodies it builds are plain numbers, names and typed arrays, so that a worker can build them and hand them to the page;
  * a world gives its workers and its page the same kit, and the same `hash`, or the two build different bodies.
  *
+ * A look with bodyFur grows a fine coat over its exposed trunk and limbs, leaving the face, hands and soles bare.
  * Optional anatomy on a look: `limbFolds` gives the signed forward bend, in figure metres,
  * halfway down each forearm and shin (left, right). Endpoints keep their solved hand and foot placements.
  * `legEnd` ends both legs at the knee or ankle; `onearm: 'shoulder'` ends the left arm at the shoulder.

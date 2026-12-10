@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
+import { createBladeSlide } from '../motion/figure-blade-slide.js';
+import { createArmReach } from '../motion/arm-reach.js';
+import { FIGURE_ARM_REACH } from '../motion/figure-pose.js';
+import { isHair } from '../geometry/hair-tags.js';
+import { gripPlace } from '../motion/figure-grip.js';
 import { createFigureBuilder, createFigureAssembler, geometryOf, poseFolds } from '../index.js';
 import { buildOf, horseParts } from '../geometry/animal-horse-body.js';
 
@@ -50,5 +55,45 @@ test('a seatless girth retains the bridle and stirrups, and a mane colour change
     const red = parts({ ...build, hairColour: 0x994411 }, false);
     assert.deepEqual(plain.position, red.position);
     assert.notDeepEqual(plain.color, red.color);
+  }
+});
+
+test('a second grip follows the same hilt through changes in the leading arm', () => {
+  const look = { ...simple, item: 'sword', grip: true, w: 1.4 };
+  const hold = { r: 0.018, stow: 'hip', supportGrip: 0.105 };
+  const kit = { holds: { sword: hold } };
+  const built = createFigureBuilder(kit).buildBody(look, 7, 0);
+  const a = createFigureAssembler(kit).assembleFigure(look, 'human', { ...built, geo: geometryOf(built.parts) }, null);
+  Object.assign(a, { armed: true, hold, def: { look } });
+  a.itemR.scale.setScalar(1);
+  const solver = createBladeSlide({ reachArm: createArmReach(FIGURE_ARM_REACH) });
+  const hand = (actor, radius, out, left) => gripPlace(left ? actor.gripL : actor.gripR, left ? actor.handL : actor.handR, radius, out);
+  for (const pitch of [-0.35, -1.5, -2.4]) {
+    a.armR.rotation.set(pitch, 0, 0.02);
+    a.foreR.rotation.x = -0.85;
+    solver.supportBlade(a, hand, 0.25);
+    const target = a.slide.hands[0].grip.clone();
+    target.z -= hold.supportGrip;
+    a.itemR.localToWorld(target);
+    assert.ok(hand(a, hold.r, new Vector3(), true).distanceTo(target) < 0.025, 'the rear hand meets the hilt');
+  }
+});
+
+test('a fine body coat uses the existing skin mesh at both detail levels', () => {
+  for (const lod of [0, 1]) {
+    const skin = buildBody(simple, 7, lod).parts;
+    const fur = buildBody({ ...simple, bodyFur: true }, 7, lod).parts;
+    assert.deepEqual(fur.position, skin.position);
+    let chest = 0,
+      shin = 0;
+    for (let i = 0; i < skin.aTag.length; i++) {
+      if (skin.aTag[i] === fur.aTag[i]) continue;
+      assert.equal(skin.aTag[i], 1);
+      assert.ok(isHair(fur.aTag[i]));
+      const y = skin.position[i * 3 + 1];
+      if (y > 1.1 && y < 1.4) chest++;
+      if (y > 0.15 && y < 0.4) shin++;
+    }
+    assert.ok(chest > 10 && shin > 10);
   }
 });

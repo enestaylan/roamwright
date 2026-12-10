@@ -4,8 +4,9 @@
  * @module
  */
 import { lerp, sstep } from '../math/scalar.js';
-import { CHEST, FOOT_L, FOOT_R, HAIR, PELVIS, ROOT, SHIN_L, SHIN_R, TOE_L, TOE_R } from '../motion/figure-bones.js';
-import { isHair } from './hair-tags.js';
+import { ARM_L, CHEST, FOOT_L, FOOT_R, HAIR, PELVIS, ROOT, SHIN_L, SHIN_R, TOE_L, TOE_R } from '../motion/figure-bones.js';
+import { HAIR_FAR, HAIR_NEAR, isHair } from './hair-tags.js';
+import { PLAIN_SKIN_TAG } from './skin-pattern-tags.js';
 
 // A body's skin shared out between the bones its builders do not name, once it is built (figure-body.js). Every
 // builder of the trunk and of what is worn on it weights its points to the figure's root: here each point's share of the root
@@ -94,4 +95,18 @@ function shareSkin(parts) {
   }
 }
 
-export { chestShare, shareSkin };
+// Give exposed skin on the limbs and trunk the figure material's fine strands, laid along the body.
+function tagBodyFur(parts, lod) {
+  const { aTag, position, skinIndex } = parts;
+  for (let i = 0; i < aTag.length; i++) {
+    if (aTag[i] !== PLAIN_SKIN_TAG) continue;
+    const bone = skinIndex[i * 4];
+    if (bone !== ROOT && bone !== CHEST && bone !== PELVIS && (bone < ARM_L || bone > SHIN_R)) continue;
+    const k = i * 3;
+    aTag[i] = lod
+      ? HAIR_FAR
+      : HAIR_NEAR + 0.5 + 0.46 * Math.tanh(2.3 * position[k] + 1.4 * position[k + 2] + 0.05 * Math.sin(7 * position[k + 1]));
+  }
+}
+
+export { chestShare, shareSkin, tagBodyFur };

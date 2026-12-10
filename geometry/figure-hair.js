@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { dim } from '../math/color.js';
 import { lerp, sstep, TAU } from '../math/scalar.js';
-import { OVER, bind, fallShape, farHair } from './figure-hair-far.js';
+import { OVER, bind, fall, fallShape, farHair } from './figure-hair-far.js';
 import { nearFall, nearFallRings, nearTie } from './figure-hair-hangs.js';
 import { growMass, hairPatch, massOf, roundPole, shellOf } from './figure-hair-patch.js';
 import { drawLock, hangLock, layLock } from './hair-locks.js';
@@ -310,9 +310,18 @@ function nearHair(fig, head) {
 }
 
 // Grows the hair of a head in its cut (head.cut, from hairCut). Returns the cut's name.
-function growHair(fig, head) {
+function growHair(fig, head, underHelm = false) {
   if (!head.cut) return '';
-  if (fig.lod) farHair(fig, head);
+  if (underHelm) {
+    const { cut } = head.cut;
+    if (!cut.falls) return '';
+    if (fig.lod) fall(fig, cut);
+    else {
+      const patch = { points: [], triangles: [] };
+      nearFall(patch, fallShape(fig, cut).rings, fig.hair, fig.seed & 1023, fig.kit.hash);
+      hairPatch(fig.body, patch.points, patch.triangles);
+    }
+  } else if (fig.lod) farHair(fig, head);
   else nearHair(fig, head);
   return head.cut.key;
 }
