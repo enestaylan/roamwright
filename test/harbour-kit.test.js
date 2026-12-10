@@ -337,3 +337,21 @@ test('a boarding ramp follows the boards up over the rail and down to the ship i
   }
   assert.equal(deckTop(decks, ...frame.world(3.1, -3)), -Infinity);
 });
+
+test('the two gangway slopes support their exact shared endpoint away from the world origin', () => {
+  const frame = { world: (u, v) => [u, -312.3 - v] };
+  const decks = [];
+  buildGangway(new GB(), frame, decks, {
+    x: 0,
+    width: 2,
+    profile: [
+      [2.7, 1.9],
+      [3, 2],
+      [7.3, 1],
+    ],
+    boards: [0.4, 0.3, 0.2],
+    rail: [0.2, 0.2, 0.2],
+  });
+  assert.ok(Math.abs(deckTop(decks, ...frame.world(0, -3)) - 2) < 1e-10);
+  assert.equal(deckTop(decks, ...frame.world(0, -7.30001)), -Infinity);
+});
