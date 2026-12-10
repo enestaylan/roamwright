@@ -304,7 +304,10 @@ export const seaBody = (water = {}) => {
           float streak = seaNoise(vec2(reach * 24.0 - uTime * 0.012, folded * 9.0 + 2.6 * billow));
           float front = folded + 0.3 * (streak - 0.5);
           float load = (vBank.y - 1.0) * (1.0 - smoothstep(0.43, 1.16, front)) * (0.76 + 0.24 * streak);
-          body = mix(body, uPlumeColor * uLum * (0.87 + 0.16 * streak), load);
+          // Suspended grains return the light falling into the water. In a dark sky the background
+          // sea still supplies the body colour, with just the sediment contrast the moon can reveal.
+          vec3 incident = min(vec3(1.0), uZenith + uSunCol * max(uSunDir.y, 0.0));
+          body = mix(body, uPlumeColor * uLum * (0.87 + 0.16 * streak), load * incident);
         }
         body = mix(body, ${glslVec3(surf)} * uLum, surf * 0.45);`;
 };

@@ -136,6 +136,17 @@ export function run(canvas) {
   renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, laterClear);
   if (!laterDifference.some((v, i) => i % 4 === 0 && Math.abs(v - laterClear[i] - (plumePixels[i] - clearPixels[i])) > 12))
     throw Error('sediment front stayed still');
+  // The water body retains ambient fill even under a black sky. Sediment needs incident light of its own.
+  sea.uniforms.uLum.value = 0.12;
+  sea.uniforms.uDeep.value.multiplyScalar(0.12);
+  sea.uniforms.uZenith.value.setRGB(0, 0, 0);
+  sea.uniforms.uSunCol.value.setRGB(0, 0, 0);
+  renderer.render(scene, camera);
+  renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, clearPixels);
+  surface.geometry = stained;
+  renderer.render(scene, camera);
+  renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, plumePixels);
+  if (plumePixels.some((v, i) => v !== clearPixels[i])) throw Error('sediment visible without incident light');
   clear.dispose();
   stained.dispose();
   matchedScene.dispose();
