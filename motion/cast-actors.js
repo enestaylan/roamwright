@@ -148,6 +148,7 @@ export function createCastActor(id, def, standIn, index, { hash = DEFAULT_HASH, 
   });
   Object.assign(actor, extractFigureParts(standIn), {
     def,
+    castIndex: index,
     built: false,
     preparing: false,
     order: null,

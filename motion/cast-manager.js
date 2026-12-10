@@ -118,6 +118,7 @@ export function createCastManager({
 }) {
   const actors = {},
     actorList = [],
+    unopenedHomes = new Map(),
     frames = {};
   const orderAhead = sight.orderAhead ?? DEFAULT_ORDER_AHEAD,
     seenWithin = sight.seenWithin ?? DEFAULT_SEEN_WITHIN,
@@ -148,6 +149,11 @@ export function createCastManager({
     frames[name] = frame;
   }
 
+  // A directory can test whether a body stands in the world without enlisting it to answer.
+  function enlistedActor(id) {
+    return Object.prototype.propertyIsEnumerable.call(actors, id) ? actors[id] : null;
+  }
+
   function actorHome(actor) {
     placeActorAtHome(actor, homeOptions);
   }
@@ -156,6 +162,11 @@ export function createCastManager({
     for (let i = 0; i < actorList.length; i++) {
       const a = actorList[i];
       if (a.home?.in === spaceId && !a.inScene) actorHome(a);
+    }
+    const waiting = unopenedHomes.get(spaceId);
+    if (waiting) {
+      for (const openHome of waiting) openHome();
+      unopenedHomes.delete(spaceId);
     }
   }
 
@@ -175,11 +186,13 @@ export function createCastManager({
     if (dropped.length) stage.dropActors(dropped);
   }
 
-  function buildActors(definitions, { hasGrip = () => false, hasLeftGrip = () => false } = {}) {
+  // Deferred single-home and scene-only entries keep direct ID lookup available. Enumeration,
+  // frame updates and picking cover the enlisted bodies. Multi-home actors keep their ordered echoes.
+  function buildActors(definitions, { hasGrip = () => false, hasLeftGrip = () => false, defer = () => false } = {}) {
     let n = 0;
     const echoes = [];
-    const enlist = (id, def, seed, home) => {
-      const a = createCastActor(id, def, stage.standIn(def.look), n++, { hash, defaultRange, defaultSpace: worldSpaceId });
+    const enlist = (id, def, seed, home, index) => {
+      const a = createCastActor(id, def, stage.standIn(def.look), index, { hash, defaultRange, defaultSpace: worldSpaceId });
       a.figureSeed = seed;
       a.home = home;
       actorList.push(a);
@@ -190,7 +203,26 @@ export function createCastManager({
         leftGrip = hasLeftGrip(id, own),
         def = leftGrip || hasGrip(id, own) ? withGrip(own, leftGrip) : own,
         homes = homesOf(def),
-        a = enlist(id, def, actorNameSeed(id), homes[0] || null);
+        home = homes[0] ?? null,
+        index = n++;
+      if (defer(id, def) && homes.length < 2 && (!home || (home.in && !isSpaceBuilt(home.in)))) {
+        let actor;
+        const enlistOnce = () => {
+          if (!actor) {
+            actor = enlist(id, def, actorNameSeed(id), home, index);
+            Object.defineProperty(actors, id, { value: actor, configurable: true, enumerable: true, writable: true });
+            actorHome(actor);
+          }
+          return actor;
+        };
+        Object.defineProperty(actors, id, { configurable: true, get: enlistOnce });
+        if (home) {
+          if (!unopenedHomes.has(home.in)) unopenedHomes.set(home.in, []);
+          unopenedHomes.get(home.in).push(enlistOnce);
+        }
+        continue;
+      }
+      const a = enlist(id, def, actorNameSeed(id), home, index);
       actors[id] = a;
       actorHome(a);
       for (let k = 1; k < homes.length; k++) echoes.push([a, homes[k], k]);
@@ -198,7 +230,7 @@ export function createCastManager({
     if (actorList.some(a => a.active)) stage.warmDefaultPrograms();
     stage.readyWorkerBodies();
     for (const [person, home, k] of echoes) {
-      const e = enlist(person.id + '@' + k, person.def, person.figureSeed, home);
+      const e = enlist(person.id + '@' + k, person.def, person.figureSeed, home, n++);
       e.primary = person;
       actorHome(e);
     }
@@ -324,7 +356,7 @@ export function createCastManager({
       emitContactShadow(a, d2);
       if (a.nearLater) nearBodyFor(a, reach);
       if (a.lo) nearOrFar(a, d2, scale);
-      motion.poseActor(a, i, dt, t);
+      motion.poseActor(a, a.castIndex, dt, t);
     }
     motion.applyActorLinks(dt);
   }
@@ -337,6 +369,7 @@ export function createCastManager({
     actors,
     buildActors,
     clearActorLinks: motion.clearActorLinks,
+    enlistedActor,
     onSpaceBuilt,
     onSpaceReleased,
     orderCast,
