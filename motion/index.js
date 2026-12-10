@@ -111,3 +111,5 @@ export { createSetMotion } from './set-motion.js';
 export { createScaffoldFall } from './scaffold-fall.js';
 export { createPropRoll } from './prop-roll.js';
 export { bindPlantedLimb, stepPlantedLimb } from './planted-limb.js';
+export { swimFish } from './fish-swim.js';
+export { scorpionGait } from './scorpion-gait.js';

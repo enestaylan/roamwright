@@ -217,3 +217,50 @@ export function flierArrays(geometry) {
   const A = geometry.attributes;
   return { position: A.position.array, normal: A.normal.array, color: A.color.array, aW: A.aW.array };
 }
+
+/** A narrow-waisted four-winged insect with a banded abdomen, built at the given body length in metres. */
+export function waspShape({ len, body, band, wing }) {
+  const b = shapeBuilder();
+  const rings = [
+    [0.48, 0.02, 0.02],
+    [0.43, 0.13, 0.1],
+    [0.32, 0.13, 0.1],
+    [0.28, 0.065, 0.065],
+    [0.18, 0.13, 0.14],
+    [0.05, 0.105, 0.11],
+    [-0.055, 0.035, 0.043],
+    [-0.15, 0.1, 0.106],
+    [-0.19, 0.12, 0.12],
+    [-0.26, 0.125, 0.13],
+    [-0.3, 0.117, 0.12],
+    [-0.38, 0.089, 0.095],
+    [-0.41, 0.067, 0.07],
+    [-0.5, 0.003, 0.004],
+  ];
+  b.spindle(
+    rings.map(([z, w, h]) => [z * len, w * len, h * len, 0]),
+    body,
+    8,
+    i => ([1, 7, 9, 11].includes(i) ? band : body),
+  );
+  for (const side of [-1, 1]) {
+    const xy = (x, z) => [x * len, z * len];
+    wingFan(
+      b,
+      side,
+      xy(0.06, 0.19),
+      [xy(0.06, 0.22), xy(0.42, 0.21), xy(0.7, 0.03), xy(0.69, -0.053), xy(0.48, -0.085), xy(0.07, 0.115)],
+      () => wing,
+      0.055 * len,
+    );
+    wingFan(
+      b,
+      side,
+      xy(0.06, 0.08),
+      [xy(0.06, 0.1), xy(0.46, -0.06), xy(0.47, -0.13), xy(0.34, -0.14), xy(0.07, 0.045)],
+      () => wing,
+      0.055 * len,
+    );
+  }
+  return b.geometry();
+}

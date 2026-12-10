@@ -274,3 +274,4 @@ export { pickScreenActor, pickScreenTag } from './screen-pick.js';
 export { createSwingGate } from './swing-gate.js';
 export { POOL_PLANE, createBloodPool } from './blood-pool.js';
 export { MARKET_HOURS_DEFAULTS, createMarketHours, stallDayRank } from './market-hours.js';
+export { createFishFigure, createScorpionFigure } from './swimmer-crawler.js';
