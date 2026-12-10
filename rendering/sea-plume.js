@@ -1,4 +1,5 @@
 /** Suspended sediment in an open sea sheet. @module */
+import { FAR } from '../geometry/stream.js';
 import { clamp, lerp, sstep } from '../math/scalar.js';
 
 /**
@@ -17,7 +18,6 @@ export function bakeSeaPlume(geometry, material, { mouth, direction, length, hal
   if (!(heading > 0 && length > 0 && near > 0 && far > 0)) return;
   const ux = dx / heading,
     uz = dz / heading,
-    widest = Math.max(near, far) * 1.2,
     density = clamp(strength, 0, 1),
     { position, aBank } = geometry.attributes;
   material.uniforms.uPlumeColor.value.setRGB(...color);
@@ -25,16 +25,15 @@ export function bakeSeaPlume(geometry, material, { mouth, direction, length, hal
     const x = position.getX(i) - mouth.x,
       z = position.getZ(i) - mouth.z,
       along = x * ux + z * uz,
-      across = z * ux - x * uz;
-    let weight = 0;
-    if (along > -near && along < length && Math.abs(across) < widest) {
-      const t = clamp(along / length, 0, 1),
-        width = lerp(near, far, t),
-        bend = width * t * (0.12 * Math.sin(t * 9) + 0.07 * Math.sin(t * 17)),
-        side = Math.abs(across - bend) / width;
-      weight = sstep(-near, 0, along) * (1 - sstep(0.18, 1, t)) * (1 - sstep(0.05, 1, side));
-    }
-    // A full sheet has coverage one. Its excess carries the concentration without another vertex buffer.
-    aBank.setY(i, 1 + weight * density);
+      reach = along / length,
+      width = lerp(near, far, clamp(reach, 0, 1)),
+      side = (z * ux - x * uz) / width;
+    // Leave room on both flanks for the shear to pull clear water in and suspended silt out.
+    const load = density * sstep(-near, 0, along) * (1 - sstep(0.47, 1, reach)) * (1 - sstep(1.07, 1.44, Math.abs(side)));
+    aBank.setY(i, 1 + load);
+    // On a full sea sheet these two stream coordinates are unused. Carry them through the fringe
+    // as well, so triangles crossing into clear water interpolate the same downstream flow.
+    aBank.setZ(i, density ? reach : FAR);
+    aBank.setW(i, density ? side : FAR);
   }
 }

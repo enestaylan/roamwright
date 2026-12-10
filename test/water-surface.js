@@ -125,6 +125,17 @@ export function run(canvas) {
   renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, plumePixels);
   if (!plumePixels.some((value, i) => i % 4 === 0 && value > clearPixels[i] + 4)) throw Error('sediment missing from sea');
   if (renderer.info.programs.length !== programs || renderer.info.render.calls !== 1) throw Error('plume changed the sea program or draws');
+  // Subtract the clear frame at each time so moving waves alone cannot pass as moving sediment.
+  sea.uniforms.uTime.value = 24;
+  const laterDifference = new Uint8Array(clearPixels.length);
+  renderer.render(scene, camera);
+  renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, laterDifference);
+  surface.geometry = clear;
+  renderer.render(scene, camera);
+  const laterClear = new Uint8Array(clearPixels.length);
+  renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, laterClear);
+  if (!laterDifference.some((v, i) => i % 4 === 0 && Math.abs(v - laterClear[i] - (plumePixels[i] - clearPixels[i])) > 12))
+    throw Error('sediment front stayed still');
   clear.dispose();
   stained.dispose();
   matchedScene.dispose();
