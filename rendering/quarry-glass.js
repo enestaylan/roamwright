@@ -1,5 +1,4 @@
-// Quarries are small hand-cut pieces of glass. Dimensions are in metres on the pane's face.
-// All colour and relief share the opaque glass draw. The lead and bubbles average out as they get too small to resolve.
+/** Fragment shading for small hand-cut quarries in weathered lead, in metres on an opaque glass face. */
 export const quarryGlass = /* glsl */ `
   vec2 field = glassFace * vec2(3.45, 3.05);
   field.y += 0.10 * sin(field.x * 0.56 + field.y * 0.73) + 0.08 * sin(field.x * 0.33 - field.y * 1.47);

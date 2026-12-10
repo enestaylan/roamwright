@@ -98,11 +98,11 @@ export function alongRim([x0, x1, z0, z1], s) {
  *   pavilion: (kit: object, rng: () => number, z: number, col: number[], stone: number[], dome: number[], timber: number[]) => void,
  *   beds: (kit: object, plant: Function, xa: number, xb: number, z0: number, z1: number, dry?: boolean) => void,
  *   walledGarden: (K: object, rng: () => number, u: number, v: number, w: number, d: number, palms: Array<number[]>, plant: Function, look?: object) => void,
- *   townGardens: (K: object, rng: () => number, plan: object, palms: Array<number[]>, passage?: object) => void,
+ *   townGardens: (K: object, rng: () => number, plan: object, palms: Array<number[]>, passage?: object, near?: boolean) => void,
  * }} Garden building helpers. `walledGarden`'s `look` and each kept plot of `townGardens` may carry `raised` (`true` or
  * `{ rise = 1.1, steps = 2 }`: the gate row of beds one `rise` above the walks, the far row and the pavilion `steps` rises)
  * and `dry: true`. A raised garden's living trees go into `palms` with a fourth number, their height; a dry garden's trees are
- * built bare by the garden and none goes into `palms`. An optional `passage` has its mouth at `u,v` and runs along
+ * built bare by the garden and none goes into `palms`. The far pass (`near:false`) skips its surface dressing. An optional `passage` has its mouth at `u,v` and runs along
  * +v for `length` metres, with clear `width` between two plots of `gardenWidth`. Each has `palmsPerSide` palms with their
  * own vertical `crownScale` (relative to the palm model) and turn, consumed by the town works' palm grove.
  */
