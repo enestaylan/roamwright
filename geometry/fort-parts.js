@@ -233,9 +233,10 @@ export function addPortcullis(builder, { at, along, out, angle, y, width, height
  * @param {number} y0 - Start elevation in metres.
  * @param {number} y1 - End elevation in metres.
  * @param {number} width - Walkable deck width in metres.
+ * @param {number} [endOverlap=0] - Extend each end of the walkable bounds, in metres.
  * @returns {void}
  */
-export function addRampDeck(decks, world, u0, v0, u1, v1, y0, y1, width) {
+export function addRampDeck(decks, world, u0, v0, u1, v1, y0, y1, width, endOverlap = 0) {
   const [x0, z0] = world(u0, v0);
   const [x1, z1] = world(u1, v1);
   const run = Math.hypot(x1 - x0, z1 - z0);
@@ -243,7 +244,7 @@ export function addRampDeck(decks, world, u0, v0, u1, v1, y0, y1, width) {
     x: (x0 + x1) / 2,
     z: (z0 + z1) / 2,
     hx: width / 2,
-    hz: run / 2,
+    hz: run / 2 + endOverlap,
     c: (z1 - z0) / run, // local Z runs up the slope
     s: (x1 - x0) / run,
     y: (y0 + y1) / 2,

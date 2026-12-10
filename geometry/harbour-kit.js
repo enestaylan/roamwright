@@ -56,7 +56,8 @@ export const HARBOUR_WATERFRONT = Object.freeze({
 export const CRANE_EDGE = HARBOUR_WATERFRONT.craneEdge;
 
 let defaultRing = null;
-function getDefaultRing() {
+/** Shared iron mooring ring for waterfront builders. */
+export function mooringRing() {
   return (defaultRing ??= new THREE.TorusGeometry(0.16, 0.025, 4, 10));
 }
 
@@ -123,7 +124,7 @@ export function quayDeck(frame, half, top, apron = HARBOUR_WATERFRONT.apron, at 
  * @returns {{
  *   CRANE_EDGE: number,
  *   craneX: (x: number, half: number) => number,
- *   quayside: (gb: object, rng: () => number, half: number, top: number, stone: number, stairX: number, run?: { at?: [number, number], apron?: number, ends?: [number, number] }) => void,
+ *   quayside: (gb: object, rng: () => number, half: number, top: number, stone: number, stairX: number, run?: { at?: [number, number], apron?: number, ends?: [number, number], opening?: [number, number] }) => void,
  *   quayDeck: (frame: object, half: number, top: number, apron?: number, at?: [number, number]) => object,
  *   quayWall: (gb: object, rng: () => number, spec: { width: number, level: (x: number) => number, stone: number, out?: number, foot?: number, depth?: number, over?: number, bollards?: { half?: number, step?: number, at?: number, size?: number, height?: number, tone?: number } }) => void,
  *   pier: (wd: object, rng: () => number, frame: object, x: number, len: number, top: number, lie?: { v?: number, angle?: number }) => object,
@@ -166,7 +167,7 @@ export function createHarbourKit(options = {}) {
   const timberColor = options.timberColor ?? HARBOUR_WATERFRONT.timberColor;
   const plankColor = options.plankColor ?? HARBOUR_WATERFRONT.plankColor;
   const ringColor = options.ringColor ?? HARBOUR_WATERFRONT.ringColor;
-  const ringGeometry = () => options.ring ?? getDefaultRing();
+  const ringGeometry = () => options.ring ?? mooringRing();
   const snapCraneX = (x, half) => craneX(x, half, bollardFrom, bollardStep);
   const deckForQuay = (frame, half, top, deep = apron, at = null) => quayDeck(frame, half, top, deep, at);
 
@@ -189,7 +190,8 @@ export function createHarbourKit(options = {}) {
   // sea wall down into the water, coping, bollards, iron mooring rings, and a stone water stair at `stairX`. A quay that is
   // one run of several, or runs along only part of a waterfront, gives `run`: `at`, the middle of its edge in the frame
   // ([along, inland]; `stairX` is then along its own length); `apron`, its own depth; `ends`, metres of wall to face either
-  // end with, where its end stands out over the water beside a run set further back.
+  // end with, where its end stands out over the water beside a run set further back. An opening [left, right] along the
+  // run clears the coping, stair and mooring gear for a connecting quay head or landing.
   function quayside(gb, rng, half, top, stone, stairX, run = null) {
     const st = (k = 1) => dim(color(stone, 0.06, rng), k);
     const ring = ringGeometry();
@@ -200,12 +202,25 @@ export function createHarbourKit(options = {}) {
     box(0, top - 0.55, -deep / 2, half * 2, 0.55, deep, st());
     for (let x = -half + 3; x < half; x += 6) box(x, top - 0.02, -deep / 2, 0.08, 0.03, deep, st(0.8));
     box(0, -4, 1, half * 2, top + 4.05, 2.2, st(0.78));
-    box(0, top, 0.1, half * 2, 0.2, 0.8, st(1.08));
+    const opening = run?.opening;
+    const clearOfOpening = (x, radius) => !opening || x + radius <= opening[0] || x - radius >= opening[1];
+    const coping = st(1.08);
+    if (opening) {
+      const left = Math.max(-half, Math.min(half, opening[0]));
+      const right = Math.max(-half, Math.min(half, opening[1]));
+      if (left > -half) box((left - half) / 2, top, 0.1, left + half, 0.2, 0.8, coping);
+      if (right < half) box((right + half) / 2, top, 0.1, half - right, 0.2, 0.8, coping);
+    } else box(0, top, 0.1, half * 2, 0.2, 0.8, coping);
     for (let x = -half + bollardFrom; x <= half - bollardFrom; x += bollardStep) {
-      gb.add(shapes.cyl6, st(0.7), at(x, top + 0.05, -0.6, 0.46, 0.6, 0.46));
-      if (hash(x, 1, 94) < 0.5) gb.add(ring, ringColor, at(x + 3, top - 0.8, 1.12));
+      const bollard = st(0.7); // keep later stone colours and cargo seeds stable across the opening
+      if (clearOfOpening(x, 0.23)) gb.add(shapes.cyl6, bollard, at(x, top + 0.05, -0.6, 0.46, 0.6, 0.46));
+      if (hash(x, 1, 94) < 0.5 && clearOfOpening(x + 3, 0.2)) gb.add(ring, ringColor, at(x + 3, top - 0.8, 1.12));
     }
-    if (stairX !== null) for (let k = 0; k < 9; k++) box(stairX, top - 0.2 - k * 0.42, 0.6 + k * 0.4, 3, 0.42, 0.42, st(0.9));
+    if (stairX !== null)
+      for (let k = 0; k < 9; k++) {
+        const tread = st(0.9);
+        if (clearOfOpening(stairX, 1.5)) box(stairX, top - 0.2 - k * 0.42, 0.6 + k * 0.4, 3, 0.42, 0.42, tread);
+      }
     (run?.ends ?? []).forEach((len, i) => {
       if (len > 0) box((i ? 1 : -1) * (half + 1.1), -4, 2.1 - len / 2, 2.2, top + 4.05, len, st(0.78));
     });

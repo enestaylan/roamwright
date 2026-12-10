@@ -41,6 +41,7 @@ import { townFrame } from 'roamwright/geometry/land-town-ground.js';
 import { sstep, TAU } from 'roamwright/math/scalar.js';
 import { buildCompounds, DOMES, PALACE, TEMPLE } from './town-fittings-compounds.js';
 import { buildYards, YARDS } from './town-fittings-yards.js';
+import { buildMerchantQuay } from './town-fittings-quay.js';
 import { buildRiverside, STRAND } from './town-fittings-riverside.js';
 import { buildSandQuarter, SAND } from './town-fittings-sand.js';
 import { buildCivicOutskirts, CIVIC } from './town-fittings-civic.js';
@@ -234,14 +235,7 @@ const harbourKit = createHarbourKit({
 
 // Dressed stone quayside apron, timber pier and working harbour gear along the merchant waterfront.
 const buildRng = mulberry32(seed * 17 + 5);
-harbourKit.quayside(K.stone, buildRng, 118, QUAY_Y, 0xd6ccb4, -72);
-harbourKit.pier(K.wood, buildRng, frame, -54, 34, QUAY_Y, { angle: 0.22 }); // turned off straight out
-harbourKit.harbourGear(K.kit, buildRng, frame, -116, 12, QUAY_Y, 0, {
-  half: 118,
-  spare: x => Math.abs(x + 54) < 7,
-  stairX: -72,
-  anchorage: [42, 58],
-});
+buildMerchantQuay(K, harbourKit, buildRng, seed, mooredSpecs);
 
 const harbourPlan = {
   town: {
@@ -567,6 +561,7 @@ applyHour();
 const views = {
   garden: { eye: [-92, 16, -92], target: [-36, 3.5, -52] },
   deadGarden: { eye: [24, 15, -94], target: [6, 1, -60] },
+  quay: { eye: [-25, 11, 33], target: [2, 2.5, 8] },
   harbour: { eye: [148, 36, 128], target: [-10, 4, -10] },
   palace: { eye: [60, 62, -40], target: [-40, 8, -170] },
   fort: { eye: [130, 30, -40], target: [64, 4, -94] },
