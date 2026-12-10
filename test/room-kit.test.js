@@ -89,6 +89,24 @@ test('a room is the same for the same hash, and its tones change with another', 
   assert.notDeepEqual(bytes(createHash(5)), bytes(createHash(6)));
 });
 
+test('mineral panes stay in their frame, bow toward the viewer and carry a repeatable stain', () => {
+  const kit = createRoomKit({ shapes });
+  const pane = patina => {
+    const R = kit.startRoom('glass', { x: 8, z: -23 });
+    kit.glazed({ panes: [2, 2], patina })(R, kit.wallFrame([3, 1], [3, 5], 2), { at: 2, sill: 0.3, w: 2, h: 1.5 }, 0.2);
+    return R.B.glass.parts(false);
+  };
+  const palette = [0x7b8a94, 0xbf9481, 0x8f9d75],
+    glass = pane(palette);
+  assert.deepEqual(glass.color, pane(palette).color);
+  assert.notDeepEqual(glass.color, pane(palette.toReversed()).color);
+  for (let i = 0; i < glass.position.length; i += 3) {
+    const [x, y, z] = glass.position.subarray(i, i + 3);
+    assert.ok(x >= 11.09 && x <= 11.101 && y > 2.36 && y < 3.74 && z > -20.94 && z < -19.06);
+    assert.ok(glass.normal[i] < -0.98);
+  }
+});
+
 test('the furniture builds at every option, and what stands on the floor bars the way', () => {
   const kit = createRoomKit({ shapes }),
     R = kit.startRoom('furnished', { x: 0, z: 0 });
