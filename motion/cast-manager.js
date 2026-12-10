@@ -255,6 +255,26 @@ export function createCastManager({
   const prepareCast = ids => stage.prepareCast(actors, ids);
   const releaseCast = ids => stage.releaseCast(actors, ids);
 
+  // A portrait may need a close body that has never stood in this land. Prepare it through the
+  // ordinary worker and upload path, then release its private meshes as soon as the picture is taken.
+  async function withPreviewActor(id, capture) {
+    const actor = actors[id];
+    if (!actor) return '';
+    if (actor.built && (!actor.nearLater || actor.nearBuilt)) return capture(actor);
+    const preview = createCastActor(id, actor.def, stage.standIn(actor.def.look), actor.castIndex, {
+      hash,
+      defaultRange,
+      defaultSpace: worldSpaceId,
+    });
+    preview.figureSeed = actor.figureSeed;
+    try {
+      await stage.prepareCast({ [id]: preview }, [id]);
+      return await capture(preview);
+    } finally {
+      stage.dropActors([preview]);
+    }
+  }
+
   async function raiseInSight() {
     const lens = getDetailLens(),
       due = actorList.filter(a => !a.built && a.dist < sightDistance(a)),
@@ -382,5 +402,6 @@ export function createCastManager({
     settlePose,
     turnActor,
     updateActors,
+    withPreviewActor,
   };
 }

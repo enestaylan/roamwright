@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createStandIn } from '../rendering/cast-stage.js';
 import { createCastManager } from '../motion/cast-manager.js';
 
 test('unvisited actors enlist once, at their own home or on direct lookup, with the original pose index', () => {
@@ -36,4 +37,32 @@ test('unvisited actors enlist once, at their own home or on direct lookup, with 
   cast.onSpaceBuilt('hall');
   assert.equal(cast.actorList.length, 4);
   assert.equal(guest.active, true);
+});
+
+test('a preview prepares and releases its own rig even if the capture fails', async () => {
+  let prepared, released;
+  const cast = createCastManager({
+    motion: {},
+    stage: {
+      standIn: createStandIn,
+      readyWorkerBodies() {},
+      prepareCast: async (actors, [id]) => {
+        prepared = actors[id];
+      },
+      dropActors: ([actor]) => {
+        released = actor;
+      },
+    },
+  });
+  cast.buildActors({ guest: { look: {} } }, { defer: () => true });
+  await assert.rejects(
+    cast.withPreviewActor('guest', () => {
+      throw new Error('camera');
+    }),
+    /camera/,
+  );
+  assert.equal(prepared, released);
+  assert.notEqual(prepared, cast.actors.guest);
+  assert.equal(prepared.figureSeed, cast.actors.guest.figureSeed);
+  assert.equal(cast.actors.guest.built, false);
 });
