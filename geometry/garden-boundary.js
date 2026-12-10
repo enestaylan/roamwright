@@ -49,19 +49,27 @@ export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng 
       upper = [];
     const steps = Math.max(4, Math.ceil(width / 0.15)),
       tilt = (rng() - 0.5) * rise;
+    let lowerDepth = 0.55,
+      upperDepth = 0.65;
     for (let i = 0; i <= steps; i++) {
       const end = i === 0 || i === steps,
         t = (i + (end ? 0 : 0.55 * (rng() - 0.5))) / steps,
         x = start + t * width,
         centre = base + tilt * (t - 0.5),
         spread = end ? 0 : Math.min(1, 4 * t, 3 * (1 - t));
-      lower.push(new Vector2(x, centre - fall * spread * (0.25 + 0.75 * rng())));
-      if (!end) upper.push(new Vector2(x, centre + rise * spread * (0.22 + 0.78 * rng())));
+      // Adjacent chips follow a common fracture instead of cutting a fresh notch at every point.
+      lowerDepth = 0.72 * lowerDepth + 0.28 * rng();
+      lower.push(new Vector2(x, centre - fall * spread * lowerDepth));
+      if (!end) {
+        upperDepth = 0.72 * upperDepth + 0.28 * rng();
+        upper.push(new Vector2(x, centre + rise * spread * upperDepth));
+      }
     }
     return lower.concat(upper.reverse());
   }
 
-  const edgeTone = dim(plaster, 0.87);
+  // The broken return exposes the gritty base coat. It takes the stone bed’s roughness and silt.
+  const edgeTone = dim(stone, 0.65);
   function exposedStone(outline) {
     for (const triangle of ShapeUtils.triangulateShape(outline, [])) {
       for (const i of triangle) kit.stone.raw(outline[i].x, outline[i].y, BED, 0, 0, 1, ...stone);
@@ -73,7 +81,7 @@ export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng 
         dy = b.y - a.y,
         span = Math.hypot(dx, dy);
       quad(
-        kit.wall,
+        kit.stone,
         [
           [a.x, a.y, FACE],
           [b.x, b.y, FACE],

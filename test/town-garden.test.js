@@ -306,12 +306,15 @@ test('chipped render, its broken edges and the stone bed partition one wall face
     const p = builder.positions;
     for (let i = 0; i < builder.count; i += 9) {
       if (builder === kit.stone) {
-        if (Math.abs(p[i + 2] - 0.282) > 1e-6) continue; // exclude the coping
-        assert.equal(p[i + 2], p[i + 5]);
-        assert.equal(p[i + 2], p[i + 8]);
+        const depths = [p[i + 2], p[i + 5], p[i + 8]];
+        const atBed = depths.filter(z => Math.abs(z - 0.282) < 1e-6).length;
+        if (!atBed) continue; // coping
+        if (atBed < 3) {
+          assert.ok(depths.every(z => Math.abs(z - 0.282) < 1e-6 || Math.abs(z - 0.3) < 1e-6));
+          rims++;
+          continue;
+        }
         bedTriangles++;
-      } else if (p[i + 2] !== p[i + 5] || p[i + 2] !== p[i + 8]) {
-        if ([p[i + 2], p[i + 5], p[i + 8]].some(z => Math.abs(z - 0.282) < 1e-6)) rims++;
       }
       if (builder.normals[i + 2] <= 0) continue; // the back and ends have no street-facing area
       const projected = ((p[i + 3] - p[i]) * (p[i + 7] - p[i + 1]) - (p[i + 4] - p[i + 1]) * (p[i + 6] - p[i])) / 2;
