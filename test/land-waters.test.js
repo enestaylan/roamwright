@@ -377,3 +377,16 @@ test('a river with two drops crosses a shelf and enters the lake at its own leve
   assert.equal(water.carve(shelves[0].x, shelves[0].z, 30), shelves[0].y);
   assert.ok(water.carve(lake.x + 60, lake.z, 30) < lake.level);
 });
+
+test('raised banks taper towards an alluvial inlet', () => {
+  const bank = inletRise => {
+    const water = createLandWaters({ vnoise, site: blank() });
+    water.layOut({ rivers: [{ ...stream, inletRise, ford: undefined }], lakes: [], sea: 0, fordOf: () => undefined });
+    return z => water.carve(620, z, 2);
+  };
+  const ordinary = bank(undefined),
+    inlet = bank(5);
+  assert.equal(inlet(405), ordinary(405));
+  assert.ok(inlet(730) < ordinary(730));
+  assert.ok(inlet(825) < ordinary(825) - 10);
+});

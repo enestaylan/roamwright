@@ -23,6 +23,7 @@ import { nearestPathPoint, pathBox } from './path-field.js';
 
 /**
  * @typedef {object} River
+ * @property {number} [inletRise] - Metres above the receiving lake over which raised riverbanks taper into its bed.
  * @property {[number, number][]} pts - Its line from source to mouth, as X/Z points.
  * @property {[number, number]} level - The water's level at its source and at its mouth.
  * @property {[number, number][]} [marks] - Intermediate [fraction of channel length, water elevation] pairs in increasing fraction order, strictly between the source and mouth. Levels interpolate linearly between marks.
@@ -303,7 +304,8 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
         h = Math.min(h, Math.max(carved, least));
         continue;
       }
-      h = carved;
+      // An alluvial inlet loses its raised banks as the current spreads into the lake.
+      h = c.inletRise && c.into ? lerp(Math.min(h, carved), carved, sstep(0.5, c.inletRise, L - c.level(1))) : carved;
       site.wet = Math.max(site.wet, sstep(hw + 120, hw + 12, near.d));
       if (near.d < hw + 10) {
         site.water = L;
