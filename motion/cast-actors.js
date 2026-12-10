@@ -95,6 +95,7 @@ export function extractFigureParts(figure) {
   const parts = {
     group: f.group,
     backSeat: f.backSeat ?? null,
+    carrySocket: f.carrySocket ?? null,
     armL: f.armL,
     armR: f.armR,
     height: f.height,
