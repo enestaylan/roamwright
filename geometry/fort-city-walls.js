@@ -1,4 +1,5 @@
 /**
+ * A plan's optional `lowWall` is its enclosure height in metres. It keeps a plain stone coping and square gate towers.
  * Town-frame fortifications: crenellated curtain walls with round or square towers and arched or lintel gates (a plan's
  * `round` gives round towers and arched gates, its `squareTowers` square towers on such a wall), of one masonry or a stone core
  * faced in brick (its `facing`, `fort-wall-face.js`), masoned walled courts with stepped plinths, masonry lifts, putlog holes, counterforts and arched gateways, and arched quay
@@ -206,20 +207,61 @@ export function createCityFortification(options = {}) {
     );
   }
 
-  function doorLeaves(K, u, v, y, dir, ang, ajar) {
+  function doorLeaves(K, u, v, y, dir, ang, ajar, height = 5.1) {
     for (const sd of [-1, 1]) {
       if (ajar && sd < 0) {
         const along = (GATE / 2 - 0.3) / 2;
-        K.wood.box(u - dir[0] * along, y, -(v - dir[1] * along), GATE / 2 - 0.3, 5.1, 0.22, color(0x4a3626), ang);
+        K.wood.box(u - dir[0] * along, y, -(v - dir[1] * along), GATE / 2 - 0.3, height, 0.22, color(0x4a3626), ang);
         continue;
       }
       const du = dir[0] * sd * (GATE / 2 - 0.25) - dir[1] * 1.9;
       const dv = dir[1] * sd * (GATE / 2 - 0.25) + dir[0] * 1.9;
-      K.wood.box(u + du, y, -(v + dv), 0.22, 5.1, 3.6, color(0x4a3626), ang);
+      K.wood.box(u + du, y, -(v + dv), 0.22, height, 3.6, color(0x4a3626), ang);
+    }
+  }
+
+  // A low enclosure follows the ground in short lengths. Only the gate needs towers.
+  function enclosureSide(K, a, b, col, gate) {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const ux = (b[0] - a[0]) / length,
+      uv = (b[1] - a[1]) / length;
+    const turn = Math.atan2(uv, ux);
+    const opening = GATE / 2;
+    const runs = gate
+      ? [
+          [0, gate.at - opening],
+          [gate.at + opening, length],
+        ]
+      : [[0, length]];
+    for (const [from, to] of runs) {
+      const bays = Math.ceil((to - from) / 3);
+      for (let i = 0; i < bays; i++) {
+        const width = (to - from) / bays,
+          along = from + (i + 0.5) * width;
+        const u = a[0] + ux * along,
+          v = a[1] + uv * along;
+        const foot = K.Y(u, v) - 0.65,
+          top = foot + 0.65 + K.p.lowWall;
+        K.stone.box(u, foot, -v, width + 0.03, top - foot, 1.05, dim(col, 0.93 + (i % 4) * 0.024), turn);
+        K.stone.box(u, top - 0.12, -v, width + 0.02, 0.12, 1.17, dim(col, 1.04), turn);
+        wallSolid(K, u, v, width / 2, 0.53, turn);
+      }
+    }
+    if (!gate) return;
+    const gu = a[0] + gate.at * ux,
+      gv = a[1] + gate.at * uv;
+    doorLeaves(K, gu, gv, K.Y(gu, gv), [ux, uv], turn, gate.ajar, K.p.lowWall);
+    for (const side of [-1, 1]) {
+      const along = gate.at + side * (opening + 2.2);
+      const u = a[0] + along * ux,
+        v = a[1] + along * uv;
+      const top = tower(K, u, v, col, K.p.lowWall + 2.1, 4.4);
+      if (K.p.towerFires) K.doors.push({ lamps: [], fires: [[u, v, top]] });
     }
   }
 
   function wallSide(K, a, b, col, gate, skipStart = false) {
+    if (K.p.lowWall) return enclosureSide(K, a, b, col, gate);
     const gateAt = gate?.at;
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
@@ -258,7 +300,7 @@ export function createCityFortification(options = {}) {
 
   const ownGateMouth = p => ({
     open: GATE / 2,
-    front: TOWER / 2,
+    front: p.lowWall ? 2.2 : TOWER / 2,
     head: p.round || p.roundTowers ? GATE_SPRING + (GATE / 2 - 0.3) * (1 + GATE_POINT) : GATE_HEAD,
   });
 
@@ -273,7 +315,7 @@ export function createCityFortification(options = {}) {
         fires.push([G.u + ou * d - ov * s * across, G.v + ov * d + ou * s * across]);
       }
     const head = K.Y(G.u, G.v) + m.head;
-    K.doors.push({ lamps: [[G.u, G.v, head - GATE_LAMP_DOWN, GATE_LAMP_DOWN, 0]], fires });
+    K.doors.push({ lamps: K.p.lowWall ? [] : [[G.u, G.v, head - GATE_LAMP_DOWN, GATE_LAMP_DOWN, 0]], fires });
   }
 
   function outlineWalls(K) {
