@@ -51,7 +51,7 @@ export const DATE_PALM = Object.freeze({
 // One frond of a palm into the builder: a spine that rises from the crown at `rise` radians, bends over and hangs, with a blade
 // of leaflets falling away on either side of it, widest a third of the way out and running to a point; in `lengths` lengths,
 // each `wide` times its width.
-function palmFrond(builder, top, yaw, rise, bend, length, color, lengths = 6, wide = 1) {
+function palmFrond(builder, top, yaw, rise, bend, length, color, lengths = 6, wide = 1, pinnate = false) {
   const cy = Math.cos(yaw),
     sy = Math.sin(yaw),
     station = [];
@@ -72,6 +72,21 @@ function palmFrond(builder, top, yaw, rise, bend, length, color, lengths = 6, wi
   ];
   for (let i = 0; i < lengths; i++)
     for (const side of [-1, 1]) {
+      if (pinnate) {
+        // A narrow blade sweeps towards the following station. The open wedges between blades admit light.
+        const base = station[i],
+          next = station[i + 1],
+          tip = station[Math.min(i + 2, lengths)];
+        const root = P(base, 0),
+          edge = P(tip, side),
+          end = P(next, 0);
+        const blade = side < 0 ? [root, end, edge] : [root, edge, end];
+        for (const point of blade) {
+          const shade = point === edge ? tip.shade * 1.12 : base.shade * 0.9;
+          builder.raw(...point, 0, 1, 0, color[0] * shade, color[1] * shade, color[2] * shade);
+        }
+        continue;
+      }
       const p = station[i],
         q = station[i + 1],
         quad = [P(p, 0), P(p, side), P(q, side), P(p, 0), P(q, side), P(q, 0)];
@@ -116,13 +131,14 @@ export function fallenPalmFrond(builder, length, halfWidth, color) {
  * the crown's outline holds (120). The same stream gives the same palm near and far.
  * @param {() => number} random - The stream it is grown from (`mulberry32`).
  * @param {object} [options]
+ * @param {boolean} [options.pinnate=false] - Separate near leaflets for a crown seen overhead, at the same triangle count.
  * @param {boolean} [options.far=false] - The far version.
  * @param {boolean} [options.compact=true] - Colours as bytes, as a card takes them; in floats (to read on the page, as an
  *   impostor atlas does) when false.
  * @param {typeof DATE_PALM} [options.form=DATE_PALM] - The palm's form.
  * @returns {object} The builder's parts, indexed.
  */
-export function palmParts(random, { far = false, compact = true, form = DATE_PALM } = {}) {
+export function palmParts(random, { far = false, compact = true, form = DATE_PALM, pinnate = false } = {}) {
   const { trunk, stub, fruit } = shapes(),
     b = new GB(),
     h = form.height,
@@ -164,7 +180,7 @@ export function palmParts(random, { far = false, compact = true, form = DATE_PAL
       bend = tier.bend + random() * form.bendJitter,
       length = tier.length + random() * form.lengthJitter,
       color = C(tier.color, form.frondJitter, random);
-    if (!far) palmFrond(b, top, yaw, rise, bend, length, color);
+    if (!far) palmFrond(b, top, yaw, rise, bend, length, color, pinnate ? 12 : 6, 1, pinnate);
     else if (k % 2 === 0) palmFrond(b, top, yaw, rise, bend, length, color, ...form.farFrond);
   }
   if (!far) b.add(fruit, C(form.fruitColor, form.fruitJitter, random), TRS(top[0] + 0.3, top[1] - 0.55, top[2] + 0.2, 0.5, 0.9, 0.5));

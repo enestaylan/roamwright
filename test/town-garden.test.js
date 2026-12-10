@@ -267,18 +267,24 @@ test('a blind garden passage keeps its walking width, closes its far end and gro
     };
     const rng = () => assert.fail('the passage took a draw from the town');
     garden.townGardens(K, rng, { town: { kept: [] } }, palms, passage);
-    return { solids, palms, kit: K.kit };
+    assert.equal(palms.length, 0);
+    const order = K.orders.find(order => order.pinnate);
+    return { solids, palms: order.palms, kit: K.kit };
   }
   const { solids, palms, kit } = build();
   const blocked = (u, v) => solids.some(([x, z, hx, hz]) => Math.abs(u - x) <= hx && Math.abs(v - z) <= hz);
   for (let v = passage.v; v < passage.v + passage.length - 0.4; v += 0.25)
     for (const offset of [-0.9, 0, 0.9]) assert.equal(blocked(passage.u + offset, v), false);
   assert.ok(blocked(passage.u, passage.v + passage.length));
-  assert.equal(palms.length, 8);
-  for (const [u, v, , y, scaleY, yaw] of palms) {
+  assert.equal(palms.length, 8 * 16);
+  for (let i = 0; i < palms.length; i += 16) {
+    const u = palms[i + 12],
+      y = palms[i + 13],
+      v = -palms[i + 14],
+      scaleY = palms[i + 5];
     assert.ok(Math.abs(u - passage.u) > passage.width / 2 + 0.8);
     assert.ok(v > passage.v && v < passage.v + passage.length);
-    assert.ok(y >= 1 + v / 60 && scaleY > 0.77 && scaleY < 0.83 && Number.isFinite(yaw));
+    assert.ok(y >= 1 + v / 60 && scaleY > 0.77 && scaleY < 0.83);
   }
   const repeat = build();
   assert.deepEqual(repeat.palms, palms);

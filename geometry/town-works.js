@@ -432,7 +432,9 @@ export function createTownWorks(options = {}) {
       transform(x, y ?? K.Y(u, v), z, s, heightScale ?? s * (0.8 + rng() * 0.5), s, yaw ?? rng() * TAU).toArray(matrices, i * 16);
     });
     const orderKey = typeof groveOrderKey === 'function' ? groveOrderKey(K) : groveOrderKey;
-    K.orders.push({ [orderKey]: matrices });
+    const order = { [orderKey]: matrices };
+    K.orders.push(order);
+    return order;
   }
 
   function townWorks(K, rng, plan, courts) {

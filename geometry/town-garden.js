@@ -450,7 +450,11 @@ export function createTownGarden(options = {}) {
   function townGardens(K, rng, plan, palms, passage) {
     const plant = createPlantList();
     for (const k of plan.town.kept) if (k.garden) walledGarden(K, rng, k.u, k.v, k.w - 2, k.d - 2, palms, plant, k);
-    if (passage) palmPassage(K, passage, palms);
+    if (passage) {
+      const shadeTrees = [];
+      palmPassage(K, passage, shadeTrees);
+      getWorks().palmGrove(K, rng, shadeTrees).pinnate = true;
+    }
     K.orders.push(...plant.orders());
   }
 
