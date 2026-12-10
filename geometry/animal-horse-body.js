@@ -13,14 +13,8 @@ import { bard, tackUp } from './animal-horse-tack.js';
 import { EYE, MOUTH, boneUnder, closeCheekAt, closeHeadLength, headSkin, headStations } from './animal-horse-head.js';
 import { BONE, LEGS } from '../motion/quadruped.js';
 
-// ════════════════════════════════════════════════════════════════════════
-//  A horse, built on the four-legged skeleton (motion/quadruped.js): nose to +z, hooves at y 0. The body is laid out in
-//  withers heights (the withers at 1) and scaled to its size: a riding horse stands 1.5 m at the withers, a noble's taller and
-//  finer, a draught horse heavy, with feathered heels, a mule smaller with long ears; a world adds builds of its own (a hardy
-//  pony of the steppe, say) as rows of the same numbers. Its coat's colours are worked out in animal-horse-coat.js, its mane and
-//  tail in animal-horse-hair.js. Arithmetic only, so a pool's workers can build a rider's horse ahead of need;
-//  rendering/animal-horse-figure.js puts it on its bones.
-// ════════════════════════════════════════════════════════════════════════
+// The skeleton faces +z with hooves at y=0. Body stations are in withers heights.
+// Workers build these arrays before the renderer attaches them to the bones.
 const WITHERS = 1.5, // a riding horse's withers, metres
   SEAT = 1.02, // the saddle's seat, in withers heights
   HORN = [0.05, 0.045, 0.04],

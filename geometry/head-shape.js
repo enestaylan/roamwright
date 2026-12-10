@@ -1,4 +1,5 @@
 import { clamp, lerp, sstep } from '../math/scalar.js';
+import { NOSE_HOLE, ONE_EYE } from './head-features.js';
 import { BACK, FRONT, MIDDLE, NOSE_OUT, NOSE_WIDE, SQUARE, WIDTH, sampled } from './head-profile.js';
 
 // ════════════════════════════════════════════════════════════════════════
@@ -24,35 +25,6 @@ const MM = 0.001,
   WOUND_SWELL = 2.2, // and how far the bruised skin at its edges swells;
   HEALED_DEEP = 2.4, // once healed (faceFeatures.healed), how far the scar lies sunk where the flesh was torn, and how high its edges and
   HEALED_RIDGE = 0.9; //   the cords of scar tissue across it stand
-
-/**
- * Where a wound has torn the nose away, the opening into the skull's nose left in its place: a pear-shaped hollow down the
- * middle of the face. A head's `noseHole` feature may change any of these. Millimetres from the head's middle (the eyes' level).
- * @typedef {object} NoseHole
- * @property {number} top - The height its top lies at.
- * @property {number} foot - The height its foot lies at.
- * @property {number} wide - Its half width at the foot.
- * @property {number} deep - How deep it sinks, fresh.
- * @property {number} dark - How dark it is within (0 to 1), fresh.
- * @property {number} healedDeep - How deep it sinks once healed.
- * @property {number} healedDark - How dark it is within once healed.
- */
-/** The default {@link NoseHole}. */
-export const NOSE_HOLE = Object.freeze({ top: -19, foot: -46, wide: 9.5, deep: 6, dark: 0.78, healedDeep: 3.5, healedDark: 0.6 });
-/**
- * A single large eye in the middle of the brow in place of two (whose sockets are closed over), under a jutting ridge: a
- * creature's or a giant's. A head's `oneEye` feature is `true` (or 1) for this shape, or an object that changes any of it.
- * Millimetres from the head's middle.
- * @typedef {object} OneEye
- * @property {number} y - The height of the eye's middle.
- * @property {number} r - The radius of its ball.
- * @property {number} wide - Half the width of its lids' opening.
- * @property {number} high - Half the height of its lids' opening.
- * @property {number} out - How far its ball stands out of the brow.
- * @property {number} ridge - How far the ridge over it juts.
- */
-/** The default {@link OneEye}. */
-export const ONE_EYE = Object.freeze({ y: 16.5, r: 17.5, wide: 16.5, high: 10.5, out: 7, ridge: 7 });
 
 // A soft rise of that width about a point, and one about a point of the face. Far from the point it is nothing, and is not
 // worked out: a head asks for these some hundred thousand times.
@@ -88,8 +60,8 @@ const _slice = { x: 0, z: 0 },
 // The surface of a head with the given features, as a function of a direction from its middle: sampleHead(direction, outPoint, channels). Channels: lips,
 // shade, warmth (cheeks, nose), where a beard grows on cheeks and jaw, brow, where a moustache grows, the chin's tuft, a scar. A fine head has open lids and a mouth that can open (its grid lays rows
 // along their edges); a plain one, for the far mesh and for coarse sculpts, has them closed and painted. Among the features,
-// `oneEye` gives the head one eye in the middle of the brow ({@link OneEye}), and `noseHole` changes the opening a wound across
-// the nose leaves ({@link NoseHole}).
+// `oneEye` gives the head one eye in the middle of the brow (ONE_EYE), and `noseHole` changes the opening a wound across
+// the nose leaves (NOSE_HOLE).
 function headFn(features = {}, fine = false) {
   const faceFeatures = { jaw: 0.5, lips: 1, cheek: 1, mouthW: 1, brow: 1, socket: 1, hollow: 0, chin: 1, nose: 1, bridge: 0, ...features };
   const age = faceFeatures.age || 0,
@@ -531,4 +503,4 @@ function headFn(features = {}, fine = false) {
   return sampleHead;
 }
 
-export { FURROWS, LID_ABOVE, LID_BELOW, LID_LOW, LID_TOP, SEAM, headFn };
+export { NOSE_HOLE, ONE_EYE, FURROWS, LID_ABOVE, LID_BELOW, LID_LOW, LID_TOP, SEAM, headFn };
