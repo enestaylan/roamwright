@@ -106,21 +106,34 @@ function palmFrond(builder, top, yaw, rise, bend, length, color, lengths = 6, wi
  * @param {number[]} color - Linear RGB of the dry leaf.
  */
 export function fallenPalmFrond(builder, length, halfWidth, color) {
-  const pairs = 9;
+  const pairs = 15;
+  const station = t => {
+    const spread = Math.sin(Math.PI * (0.045 + t * 0.955)) ** 0.8;
+    return { x: halfWidth * 0.15 * Math.sin(t * Math.PI * 1.4), y: 0.035 + spread * 0.08, z: (t - 0.5) * length, spread };
+  };
   const vertex = (x, y, z, shade) => builder.raw(x, y, z, 0, 1, 0, color[0] * shade, color[1] * shade, color[2] * shade);
+  let base = station(0);
   for (let i = 0; i < pairs; i++) {
-    const t = i / pairs;
-    const fan = Math.sin(Math.PI * (t + 0.08)) ** 0.7;
-    const base = (t - 0.5) * length;
-    const rise = 0.05 + 0.12 * fan;
+    const t = i / pairs,
+      next = station((i + 1) / pairs);
+    const rib = 0.003 + 0.009 * (1 - t),
+      tipRib = rib - 0.009 / pairs;
+    // A pale continuous midrib holds the blades even where a pair has torn away.
+    vertex(base.x - rib, base.y, base.z, 1.3);
+    vertex(next.x - tipRib, next.y, next.z, 1.3);
+    vertex(next.x + tipRib, next.y, next.z, 1.1);
+    vertex(base.x - rib, base.y, base.z, 1.3);
+    vertex(next.x + tipRib, next.y, next.z, 1.1);
+    vertex(base.x + rib, base.y, base.z, 1.1);
     for (const side of [-1, 1]) {
-      const tip = [side * halfWidth * fan, 0.035 + 0.035 * fan, base + 0.22 * length * fan];
-      // Opposite winding on the two sides gives both upper faces an upward normal.
-      vertex(0, rise, base, 1.12);
-      if (side < 0) vertex(...tip, 0.68);
-      vertex(0, rise, base + length / pairs, 0.94);
-      if (side > 0) vertex(...tip, 0.81);
+      const curl = 0.83 + 0.17 * Math.sin(i * 3.7 + side * length);
+      const tip = [base.x + side * halfWidth * base.spread * curl, 0.025 + 0.045 * curl, base.z + length * 0.18 * base.spread];
+      vertex(base.x, base.y, base.z, 0.96);
+      if (side < 0) vertex(...tip, 0.7 + 0.2 * curl);
+      vertex(base.x + (next.x - base.x) * 0.74, base.y + (next.y - base.y) * 0.74, base.z + (next.z - base.z) * 0.74, 1.04);
+      if (side > 0) vertex(...tip, 0.85 + 0.15 * curl);
     }
+    base = next;
   }
 }
 

@@ -46,6 +46,7 @@ const DEFAULT_PALETTE = {
   water: 0x2a6f78,
   leaf: [0x3d5c32, 0x4b6a3c, 0x2e4a28],
   bloom: [0xc44838, 0xd8963a, 0xd8c8a0, 0x8e4a7a],
+  dryFrond: [0xd6bd83, 0xc2a166, 0xb49664, 0xe0ca99],
   withered: [0x7a6a48, 0x6a5c40, 0x86744e],
   silt: 0xa89878,
   deadwood: 0x7a7064,
@@ -437,12 +438,12 @@ export function createTownGarden(options = {}) {
     setDown(K, rng, u, end, 0, kit => wallRun(kit, 2 * inside, 0, 0, 0, 0.7, color(renderPalette[0]), stone, brick));
     K.solid(u, end, inside, 0.375);
     // Each leaf follows the slope at its foot. A few cross the worn middle; most catch along the two walls.
-    for (let i = 0; i < length * 3.2; i++) {
+    for (let i = 0; i < length * 2.35; i++) {
       const across = (rng() < 0.5 ? -1 : 1) * width * 0.37 * Math.sqrt(rng());
       const along = v + 1 + rng() * (length - 2);
       const yaw = (rng() < 0.5 ? Math.PI : 0) + (rng() - 0.5) * 1.15;
       setDown(K, rng, u + across, along, yaw, kit => {
-        fallenPalmFrond(kit.wood, 1.1 + rng() * 0.85, 0.14 + rng() * 0.13, color(pick(rng, palette.withered), 0.15, rng));
+        fallenPalmFrond(kit.wood, 1 + rng() * 0.9, 0.13 + rng() * 0.11, color(pick(rng, palette.dryFrond), 0.12, rng));
       });
     }
   }
