@@ -98,11 +98,11 @@ export function alongRim([x0, x1, z0, z1], s) {
  *   pavilion: (kit: object, rng: () => number, z: number, col: number[], stone: number[], dome: number[], timber: number[]) => void,
  *   beds: (kit: object, plant: Function, xa: number, xb: number, z0: number, z1: number, dry?: boolean) => void,
  *   walledGarden: (K: object, rng: () => number, u: number, v: number, w: number, d: number, palms: Array<number[]>, plant: Function, look?: object) => void,
- *   townGardens: (K: object, rng: () => number, plan: object, palms: Array<number[]>, passage?: object, near?: boolean) => void,
+ *   townGardens: (K: object, rng: () => number, plan: object, palms: Array<number[]>, passage?: object, near?: boolean, facing?: object) => void,
  * }} Garden building helpers. `walledGarden`'s `look` and each kept plot of `townGardens` may carry `raised` (`true` or
  * `{ rise = 1.1, steps = 2 }`: the gate row of beds one `rise` above the walks, the far row and the pavilion `steps` rises)
  * and `dry: true`. A raised garden's living trees go into `palms` with a fourth number, their height; a dry garden's trees are
- * built bare by the garden and none goes into `palms`. The far pass (`near:false`) skips its surface dressing. An optional `passage` has its mouth at `u,v` and runs along
+ * built bare by the garden and none goes into `palms`. The far pass (`near:false`) skips its surface dressing. An optional `facing` builder in the kit frame collects the track-facing plaster. An optional `passage` has its mouth at `u,v` and runs along
  * +v for `length` metres, with clear `width` between two plots of `gardenWidth`. Each has `palmsPerSide` palms with their
  * own vertical `crownScale` (relative to the palm model) and turn, consumed by the town works' palm grove.
  */
@@ -402,7 +402,7 @@ export function createTownGarden(options = {}) {
   }
 
   // The entrance is at (u,v); the track and its two flanking plots run inland along +v.
-  function palmPassage(K, { u, v, length, width, gardenWidth, palmsPerSide, crownScale }, palms, near, plant) {
+  function palmPassage(K, { u, v, length, width, gardenWidth, palmsPerSide, crownScale }, palms, near, plant, facing) {
     const rng = bedStream(u, v);
     const mid = v + length / 2;
     const inside = width / 2 + 0.4; // centre of the wall with its 0.8 m coping
@@ -424,7 +424,7 @@ export function createTownGarden(options = {}) {
             gardenWall(kit, gardenWidth, length, col, stone, brick, drop, true, -side);
             const edge = (-side * gardenWidth) / 2;
             kitPush(edge, 0, 0, (-side * Math.PI) / 2);
-            gardenBoundary(kit, { length, height: WALL_H, drop, plaster: col, stone, rng: detail, shapes });
+            gardenBoundary(kit, { length, height: WALL_H, drop, plaster: col, stone, rng: detail, shapes, facing });
             // Shrub crowns from the sheltered beds lean over the cap in small, uneven groups.
             for (let x = -length / 2 + 1; x < length / 2 - 1; x += 2.7 + detail() * 3.4) {
               kit.wood.add(shapes.taper, color(palette.timber[0]), transform(x + 0.46, 0, -0.65, 0.16, WALL_H, 0.16, 0, 0.09));
@@ -464,6 +464,7 @@ export function createTownGarden(options = {}) {
           stone,
           rng: bedStream(u, end),
           shapes,
+          facing,
         }),
       );
     K.solid(u, end, inside, 0.375);
@@ -483,12 +484,12 @@ export function createTownGarden(options = {}) {
     }
   }
 
-  function townGardens(K, rng, plan, palms, passage, near = true) {
+  function townGardens(K, rng, plan, palms, passage, near = true, facing) {
     const plant = createPlantList();
     for (const k of plan.town.kept) if (k.garden) walledGarden(K, rng, k.u, k.v, k.w - 2, k.d - 2, palms, plant, k);
     if (passage) {
       const shadeTrees = [];
-      palmPassage(K, passage, shadeTrees, near, plant);
+      palmPassage(K, passage, shadeTrees, near, plant, facing);
       getWorks().palmGrove(K, rng, shadeTrees).pinnate = true;
     }
     K.orders.push(...plant.orders());

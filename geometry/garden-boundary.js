@@ -5,7 +5,7 @@ import { facePut } from './house-kit-frame.js';
 import { kitSmudge, kitStain } from './house-kit-marks.js';
 
 /** Builds the street-facing wall of a planted plot in its local frame, along x with the street on +z. */
-export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng, shapes }) {
+export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng, shapes, facing = kit.wall }) {
   const face = facePut(0, length / 2, 0.3),
     weatherFace = facePut(0, length / 2, 0.36);
   const damp = dim(plaster, 0.77);
@@ -32,7 +32,7 @@ export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng,
     ]) {
       for (const p of [a, b, centre]) {
         const tone = p === centre ? wash : p[1] < 1 ? damp : plaster;
-        kit.wall.raw(...p, 0, 0, 1, ...tone);
+        facing.raw(...p, 0, 0, 1, ...tone);
       }
     }
     // Lime repairs feather out around the irregular edge of a hand-sized spall.
@@ -51,8 +51,8 @@ export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng,
         [-0.41, 0.69],
       ];
       for (let j = 0; j < rim.length; j++) {
-        for (const [dx, dy] of [rim[j], rim[(j + 1) % rim.length]]) kit.wall.raw(mid + dx * w, y + dy * h, 0.364, 0, 0, 1, ...wash);
-        kit.wall.raw(mid, y, 0.372, 0, 0, 1, ...patched);
+        for (const [dx, dy] of [rim[j], rim[(j + 1) % rim.length]]) facing.raw(mid + dx * w, y + dy * h, 0.364, 0, 0, 1, ...wash);
+        facing.raw(mid, y, 0.372, 0, 0, 1, ...patched);
       }
     }
     // Lower courses show through the ragged edge. Only the outer skin of each stone projects from the rubble bed.
