@@ -1,92 +1,98 @@
-// Street face of an old kitchen garden, in the house kit's frame. The plaster breaks away over the
-// coursed footing; joints between capstones drain onto the limewash below them.
+// A lime-rendered garden wall in the house kit. The broken render and the exposed stone tile the
+// same face: only the thickness of the missing plaster separates the two surfaces.
+import { ShapeUtils, Vector2 } from 'three';
 import { dim } from '../math/color.js';
-import { facePut } from './house-kit-frame.js';
-import { kitSmudge, kitStain } from './house-kit-marks.js';
 
-/** Builds the street-facing wall of a planted plot in its local frame, along x with the street on +z. */
-export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng, facing = kit.wall }) {
-  const weatherFace = facePut(0, length / 2, 0.36);
-  const damp = dim(plaster, 0.77);
-  kit.rubble.box(0, -drop - 0.6, 0, length, drop + height + 0.6, 0.58, dim(stone, 0.83));
-  const bays = Math.ceil(length / 0.78);
-  let lip = 0.54;
-  for (let i = 0; i < bays; i++) {
-    const left = length * (i / bays - 0.5);
-    const right = left + length / bays;
-    const next = 0.55 + 0.1 * rng() + 0.38 * Math.max(0, Math.sin(i * 0.58));
-    const mid = (left + right) / 2;
-    // A trowelled face reaches a ragged lower edge. Its metre-sized facets carry subtle undulations in the wash.
-    const bottom = [left, lip, 0.322],
-      corner = [right, next, 0.322];
-    const top = [left, height, 0.322],
-      end = [right, height, 0.322];
-    const centre = [mid, 0.55 * height + 0.35 * rng(), 0.331 + rng() * 0.028];
-    const wash = dim(plaster, 0.88 + rng() * 0.1);
-    for (const [a, b] of [
-      [bottom, corner],
-      [corner, end],
-      [end, top],
-      [top, bottom],
-    ]) {
-      for (const p of [a, b, centre]) {
-        const tone = p === centre ? wash : p[1] < 1 ? damp : plaster;
-        facing.raw(...p, 0, 0, 1, ...tone);
-      }
-    }
-    // Lime repairs feather out around the irregular edge of a hand-sized spall.
-    if (i % 4 === 1) {
-      const y = 0.85 + rng() * 1.25,
-        w = 0.2 + 0.18 * rng(),
-        h = w * (0.55 + rng());
-      const patched = dim(plaster, 0.74 + rng() * 0.2);
-      const rim = [
-        [-1, 0.2],
-        [-0.7, -0.75],
-        [0.26, -0.58],
-        [0.84, -0.28],
-        [1, 0.41],
-        [0.29, 0.88],
-        [-0.41, 0.69],
-      ];
-      for (let j = 0; j < rim.length; j++) {
-        for (const [dx, dy] of [rim[j], rim[(j + 1) % rim.length]]) facing.raw(mid + dx * w, y + dy * h, 0.364, 0, 0, 1, ...wash);
-        facing.raw(mid, y, 0.372, 0, 0, 1, ...patched);
-      }
-    }
-    // Lower courses show through the ragged edge. Only the outer skin of each stone projects from the rubble bed.
-    const courses = Math.ceil(Math.max(lip, next) / 0.24);
-    for (let row = 0; row < courses; row++) {
-      const split = left + (right - left) * (0.23 + 0.48 * rng());
-      for (const [a, b] of [
-        [left, split],
-        [split, right],
-      ]) {
-        const base = 0.23 * row - 0.04;
-        const h = Math.min(0.215, lip + ((next - lip) * ((a + b) / 2 - left)) / (right - left) - base);
-        if (h <= 0.06) continue;
-        const tone = dim(stone, 0.89 + 0.14 * rng());
-        // A worn arris catches light along the upper edge. The hidden bed and backs need no geometry.
-        const ax = a + 0.008,
-          bx = b - 0.008,
-          y = base + h;
-        const corners = [
-          [ax, base, 0.317],
-          [bx, base, 0.317],
-          [bx, y - 0.027, 0.317],
-          [ax, y - 0.027, 0.317],
-          [bx - 0.009, y, 0.3],
-          [ax + 0.009, y, 0.3],
-        ];
-        for (const k of [0, 1, 2, 0, 2, 3]) kit.stone.raw(...corners[k], 0, 0, 1, ...tone);
-        for (const k of [3, 2, 4, 3, 4, 5]) kit.stone.raw(...corners[k], 0, 0.53, 0.85, ...tone);
-      }
-    }
-    const cap = dim(stone, 0.88 + 0.13 * rng());
-    kit.stone.box(mid, height - 0.012, 0, right - left - 0.009, 0.16 + 0.025 * rng(), 0.8, cap);
-    // Cap runoff varies independently of the plaster's repeating surface texture.
-    if (i % 3 === 1) kitStain(kit, weatherFace, left, height, 0.22 + 0.37 * rng(), 0.6 + 1.25 * rng(), rng());
-    if (i % 4 === 2) kitSmudge(kit, weatherFace, mid, next, 1.1, 0.5 + 0.35 * rng());
-    lip = next;
+const FACE = 0.3, // half the wall thickness in metres
+  BED = FACE - 0.018; // a lime coat and its rough base coat
+
+/** Builds a garden wall along local x, with its weathered street face toward +z. */
+export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng }) {
+  const left = -length / 2,
+    right = length / 2,
+    foot = -drop - 0.6;
+  const weather = y => dim(plaster, 0.63 + 0.37 * Math.min(1, Math.max(0, (y + 0.05) / 1.05)));
+  function quad(builder, corners, normal, tone) {
+    for (const i of [0, 1, 2, 0, 2, 3]) builder.raw(...corners[i], ...normal, ...tone);
   }
+  quad(
+    kit.wall,
+    [
+      [right, foot, -FACE],
+      [left, foot, -FACE],
+      [left, height, -FACE],
+      [right, height, -FACE],
+    ],
+    [0, 0, -1],
+    plaster,
+  );
+  for (const side of [-1, 1]) {
+    const x = side * right,
+      z = side * FACE;
+    quad(
+      kit.wall,
+      [
+        [x, foot, z],
+        [x, foot, -z],
+        [x, height, -z],
+        [x, height, z],
+      ],
+      [side, 0, 0],
+      plaster,
+    );
+  }
+
+  // Rain splash strips small islands of render near the foot. Higher losses are rarer and smaller.
+  // All holes end inside their band, leaving intact plaster between them and down to the ground.
+  function renderBand(bottom, top, low) {
+    const rim = [new Vector2(left, bottom), new Vector2(right, bottom), new Vector2(right, top), new Vector2(left, top)];
+    const chips = [];
+    for (let x = left + 0.52 + rng(); x < right - 0.5; ) {
+      const radius = low ? 0.14 + rng() * 0.33 : 0.055 + rng() * 0.1;
+      const rise = radius * (0.4 + rng() * 0.52);
+      const cy = low ? 0.05 + rng() * 0.6 : bottom + 0.24 + rng() * (top - bottom - 0.48);
+      const outline = [];
+      const points = 11 + Math.floor(rng() * 8);
+      for (let i = 0; i < points; i++) {
+        const angle = ((i + 0.42 * rng()) * 2 * Math.PI) / points;
+        const rough = 0.65 + 0.35 * rng();
+        outline.push(new Vector2(x + radius * rough * Math.cos(angle), cy + rise * rough * Math.sin(angle)));
+      }
+      chips.push(outline);
+      // A broken coat has an ochre fracture edge down to the rubble. The inset stone keeps the
+      // house kit's world-space texture coordinates across every opening.
+      for (let i = 0; i < points; i++) {
+        const a = outline[i],
+          b = outline[(i + 1) % points];
+        const inner = p => [x + (p.x - x) * 0.96, cy + (p.y - cy) * 0.96, BED];
+        const ia = inner(a),
+          ib = inner(b);
+        const dx = b.x - a.x,
+          dy = b.y - a.y;
+        const nx = dy * (BED - FACE),
+          ny = dx * (FACE - BED),
+          nz = dx * (ia[1] - a.y) - dy * (ia[0] - a.x);
+        const span = Math.hypot(nx, ny, nz);
+        quad(kit.wall, [[a.x, a.y, FACE], [b.x, b.y, FACE], ib, ia], [nx / span, ny / span, nz / span], dim(plaster, 0.79));
+        for (const point of [ia, ib, [x, cy, BED]]) kit.rubble.raw(...point, 0, 0, 1, ...stone);
+      }
+      x += low ? 0.95 + rng() * 2 : 2.4 + rng() * 4.2;
+    }
+    const vertices = rim.concat(...chips);
+    for (const triangle of ShapeUtils.triangulateShape(rim, chips)) {
+      for (const i of triangle) {
+        const p = vertices[i];
+        kit.wall.raw(p.x, p.y, FACE, 0, 0, 1, ...weather(p.y));
+      }
+    }
+  }
+  renderBand(foot, 1.12, true);
+  renderBand(1.12, height, false);
+
+  // A continuous mortar bed closes the top between the individual coping stones.
+  kit.stone.box(0, height - 0.04, 0, length, 0.06, 0.61, dim(stone, 0.79));
+  const bays = Math.ceil(length / 0.8),
+    width = length / bays;
+  for (let i = 0; i < bays; i++)
+    kit.stone.box(left + width * (i + 0.5), height, 0, width - 0.012, 0.15, 0.75, dim(stone, 0.9 + 0.1 * rng()));
 }
