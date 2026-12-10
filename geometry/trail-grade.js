@@ -69,3 +69,8 @@ export function gradeTrailCells(trails, { x0, z0, spacing, stride }, ground) {
   }
   return cells;
 }
+
+/** A trail can cut into a submerged bed but its fill cannot dam a stream at a ford. */
+export function gradedTrailHeight(raw, tread, waterLevel = -Infinity) {
+  return lerp(raw, raw < waterLevel ? Math.min(raw, tread.y) : tread.y, tread.mix);
+}

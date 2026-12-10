@@ -355,6 +355,6 @@ export { buildTimberBay } from './timber-bay.js';
 export { buildLogTrack, buildTimberDeck } from './timber-deck.js';
 export { montaneTree } from './montane-woods.js';
 export { createTableland, mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
-export { gradeTrailCells } from './trail-grade.js';
+export { gradeTrailCells, gradedTrailHeight } from './trail-grade.js';
 export { carvedOutcrop } from './carved-outcrop.js';
 export { buildClayKiln } from './clay-kiln.js';

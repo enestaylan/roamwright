@@ -1,5 +1,5 @@
 import { cascadeArrays } from '../geometry/curtain-sheets.js';
-import { gradeTrailCells } from '../geometry/trail-grade.js';
+import { gradeTrailCells, gradedTrailHeight } from '../geometry/trail-grade.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTableland, mountainGround, mountainRockExposure, placeWoodlandSample } from '../geometry/mountain-climate.js';
@@ -105,4 +105,11 @@ test('a falling ribbon joins both ledges and clears the intervening rock', () =>
   assert.equal(position[1], 20);
   assert.equal(position.at(-2), 0);
   assert.equal(index.length, 30);
+});
+
+test('a graded crossing keeps its shallow channel below water', () => {
+  const tread = { y: 14, mix: 1 };
+  assert.equal(gradedTrailHeight(11.5, tread, 12), 11.5);
+  assert.equal(gradedTrailHeight(12.5, tread, 12), 14);
+  assert.equal(gradedTrailHeight(11.5, { y: 10.5, mix: 0.5 }, 12), 11);
 });
