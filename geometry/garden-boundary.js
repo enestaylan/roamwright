@@ -5,17 +5,16 @@ import { facePut } from './house-kit-frame.js';
 import { kitSmudge, kitStain } from './house-kit-marks.js';
 
 /** Builds the street-facing wall of a planted plot in its local frame, along x with the street on +z. */
-export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng, shapes, facing = kit.wall }) {
-  const face = facePut(0, length / 2, 0.3),
-    weatherFace = facePut(0, length / 2, 0.36);
+export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng, facing = kit.wall }) {
+  const weatherFace = facePut(0, length / 2, 0.36);
   const damp = dim(plaster, 0.77);
   kit.rubble.box(0, -drop - 0.6, 0, length, drop + height + 0.6, 0.58, dim(stone, 0.83));
   const bays = Math.ceil(length / 0.78);
-  let lip = 0.48;
+  let lip = 0.54;
   for (let i = 0; i < bays; i++) {
     const left = length * (i / bays - 0.5);
     const right = left + length / bays;
-    const next = 0.31 + 0.32 * rng() + 0.23 * Math.sin(i * 0.68);
+    const next = 0.55 + 0.1 * rng() + 0.38 * Math.max(0, Math.sin(i * 0.58));
     const mid = (left + right) / 2;
     // A trowelled face reaches a ragged lower edge. Its metre-sized facets carry subtle undulations in the wash.
     const bottom = [left, lip, 0.322],
@@ -40,7 +39,7 @@ export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng,
       const y = 0.85 + rng() * 1.25,
         w = 0.2 + 0.18 * rng(),
         h = w * (0.55 + rng());
-      const patched = dim(plaster, 0.95 + rng() * 0.12);
+      const patched = dim(plaster, 0.74 + rng() * 0.2);
       const rim = [
         [-1, 0.2],
         [-0.7, -0.75],
@@ -65,7 +64,22 @@ export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng,
       ]) {
         const base = 0.23 * row - 0.04;
         const h = Math.min(0.215, lip + ((next - lip) * ((a + b) / 2 - left)) / (right - left) - base);
-        if (h > 0.06) face(kit.stone, shapes.boxF, dim(stone, 0.68 + 0.21 * rng()), (a + b) / 2, base, 0.002, b - a - 0.018, h, 0.035);
+        if (h <= 0.06) continue;
+        const tone = dim(stone, 0.89 + 0.14 * rng());
+        // A worn arris catches light along the upper edge. The hidden bed and backs need no geometry.
+        const ax = a + 0.008,
+          bx = b - 0.008,
+          y = base + h;
+        const corners = [
+          [ax, base, 0.317],
+          [bx, base, 0.317],
+          [bx, y - 0.027, 0.317],
+          [ax, y - 0.027, 0.317],
+          [bx - 0.009, y, 0.3],
+          [ax + 0.009, y, 0.3],
+        ];
+        for (const k of [0, 1, 2, 0, 2, 3]) kit.stone.raw(...corners[k], 0, 0, 1, ...tone);
+        for (const k of [3, 2, 4, 3, 4, 5]) kit.stone.raw(...corners[k], 0, 0.53, 0.85, ...tone);
       }
     }
     const cap = dim(stone, 0.88 + 0.13 * rng());
