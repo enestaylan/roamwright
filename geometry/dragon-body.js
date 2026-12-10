@@ -124,7 +124,7 @@ export function dragonParts(look, form = DRAGON) {
       [width, depth, length, muzzle] = m.head.snout;
     const reach = length * (1 + muzzle);
     b.bone = m.legBone + 4 * m.hips.length;
-    b.add(U.sph, hide, TRS(0, y - depth * 0.73, z + reach * 0.38, width * 0.67, depth * 0.32, reach * 0.61));
+    b.add(U.sph, hide, TRS(0, y - depth * 0.73, z + reach * 0.38, width * 1.34, depth * 0.64, reach * 1.22));
     for (const side of [-1, 1]) {
       for (let i = 0; i < 8; i++) {
         const u = i / 8,

@@ -415,3 +415,18 @@ function canineBodies(L, near = NEAR, twoFaced = false, options = NO_ANIMAL_OPTI
 }
 
 export { WITHERS, canineBodies, canineRig };
+
+/**
+ * Append the head of a canine to a geometry builder at its poll, facing +z. Uses the same
+ * skull, ears, lips, teeth and coat as the living figure. Dimensions are in the kit's
+ * model metres before its withers and display scales. The caller supplies its transform.
+ * @param {GB} builder Destination (can be rigid or skinned).
+ * @param {object} look Breed and coat options.
+ * @param {object} [options] The world's animal kit options.
+ * @param {number} [detail] 0 for the distant mesh, 2 for the near.
+ */
+export function appendCanineHead(builder, look, options = NO_ANIMAL_OPTIONS, detail = NEAR) {
+  const breed = breedOf(look, options),
+    plan = headPlan(breed);
+  head(builder, plan, breed, look, coatOf(look, breed, plan, animalNoise(options).fbm), detail);
+}

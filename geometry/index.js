@@ -353,3 +353,4 @@ export {
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
 export { buildTimberBay } from './timber-bay.js';
 export { buildTimberDeck } from './timber-deck.js';
+export { appendCanineHead } from './animal-canine-body.js';

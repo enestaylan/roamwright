@@ -522,3 +522,17 @@ test('a shortened foreleg keeps the shoulder and removes the lower bones at both
     }
   }
 });
+
+test('a separate rigid canine head needs no limb geometry or skin weights', async () => {
+  const { GB } = await import('../geometry/builder.js');
+  const { appendCanineHead } = await import('../geometry/animal-canine-body.js');
+  for (const detail of [0, 2]) {
+    const body = new GB();
+    body.tg = [];
+    appendCanineHead(body, { breed: 'wolf' }, undefined, detail);
+    const parts = body.parts(true);
+    assert.ok(parts.position.length > 800);
+    assert.ok(parts.position.every(Number.isFinite));
+    assert.equal(parts.skinWeight, undefined);
+  }
+});
