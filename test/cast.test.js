@@ -104,6 +104,7 @@ test('releasing a home space stands its actors down and lets their figures go, a
     camera: new THREE.PerspectiveCamera(),
     getElapsed: () => 0,
     getSpace: () => ({ origin: { x: 4, z: 8 }, ground: () => 2 }),
+    resolvePlace: key => ({ fountain: { x: 30, z: -15 } })[key],
     isSpaceBuilt: () => true,
     motion: {
       applyActorLinks: () => {},
@@ -118,11 +119,15 @@ test('releasing a home space stands its actors down and lets their figures go, a
   });
   cast.buildActors({
     keeper: { look: {}, home: { in: 'hall', d: [1, 1] } },
-    gardener: { look: {}, home: { in: 'yard', d: [1, 1] } },
+    gardener: { look: {}, home: { in: 'yard', at: 'fountain', d: [2, 3], look: [5, 3], y: 0.5 } },
   });
   const actor = cast.actors.keeper;
   cast.raiseActor(actor);
-  cast.raiseActor(cast.actors.gardener);
+  const gardener = cast.actors.gardener;
+  cast.raiseActor(gardener);
+  assert.deepEqual([actor.x, actor.z], [5, 9]);
+  assert.deepEqual([gardener.space, gardener.x, gardener.z, gardener.fixY], ['yard', 32, -12, 2.5]);
+  assert.equal(gardener.yaw, Math.PI / 2);
   assert.equal(actor.active, true);
   cast.onSpaceReleased('hall');
   assert.equal(actor.active, false);
