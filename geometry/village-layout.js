@@ -2,7 +2,10 @@
 // its road with a fenced yard behind (`layVillageYards`), carts, goods and a bench at the crossroads, and shade trees beside some
 // yards and on the green. What a world's village has of its own (a landmark inn, boats drawn up on a shore) it lays through hooks.
 // Worker-safe: it fills a house kit's builders, a town's far parts and a quarter's specs, and makes no meshes.
+import { dim } from '../math/color.js';
 import { TAU } from '../math/scalar.js';
+import { stander } from '../motion/crowd-stander.js';
+import { C as defaultColor, TRS as defaultTransform } from './primitives.js';
 import { layVillageYards } from './village-yards.js';
 
 /** The share of a village's houses with a shade tree beside the yard. */
@@ -178,4 +181,223 @@ function plantShade(village) {
       r = 7 + R() * 9;
     plant(c.x + Math.cos(a) * r, c.z + Math.sin(a) * r, 0.7 + R() * 0.35);
   }
+}
+
+/** Default spacing, clearances and counts for clustered hamlets (`layHamlet`), in metres. */
+export const HAMLET_DEFAULTS = Object.freeze({
+  roadClear: 11,
+  reach: 62,
+  minRadius: 18,
+  aspectZ: 0.8,
+  midOffset: -14,
+  houseGap: 15,
+  maxTries: 400,
+  fields: Object.freeze([78, 120]),
+  plots: 5,
+  plotTries: 60,
+  slopeMax: 2,
+  folkCount: 14,
+  wellFolk: 4,
+  walkEvery: 3,
+  wellOffset: Object.freeze([15, -22]),
+  troughOffset: Object.freeze([4.5, 2]),
+  penOffset: Object.freeze([-30, -50]),
+  wellTrees: 4,
+  hutRadius: 3.1,
+  hutStone: 0x6c665c,
+  hutTimber: 0x624a34,
+  hutMoss: 0x4f5f3b,
+});
+
+/**
+ * Local corridor frame along a road or bearing through a village from `origin` (`{ x, z }`), rotated by `way` radians
+ * (0 runs north-south, turning toward east). `off(p, dx, dz)` offsets across and along the way; `across(x, z)` gives
+ * signed distance across the way; `mid` is the village centre offset along the way.
+ * @param {{ x: number, z: number }} origin
+ * @param {number} [way=0]
+ * @param {number} [midOffset=HAMLET_DEFAULTS.midOffset]
+ * @returns {{ o: number[], off: (p: number[], dx: number, dz: number) => number[], across: (x: number, z: number) => number, mid: number[], turn: number }}
+ */
+export function wayThrough(origin, way = 0, midOffset = HAMLET_DEFAULTS.midOffset) {
+  const c = Math.cos(way),
+    s = Math.sin(way),
+    off = (p, dx, dz) => [p[0] + dx * c + dz * s, p[1] - dx * s + dz * c],
+    o = [origin.x, origin.z];
+  return { o, off, across: (x, z) => (x - origin.x) * c - (z - origin.z) * s, mid: off(o, 0, midOffset), turn: way };
+}
+
+/**
+ * Whether the ground within `radius` metres of `(x, z)` drops more than `maxDrop` metres across four compass points.
+ * @param {(x: number, z: number) => number} ground - Height sampler in metres.
+ * @param {number} x
+ * @param {number} z
+ * @param {number} radius
+ * @param {number} [maxDrop=HAMLET_DEFAULTS.slopeMax]
+ * @returns {boolean}
+ */
+export function isRoughGround(ground, x, z, radius, maxDrop = HAMLET_DEFAULTS.slopeMax) {
+  const y = [0, 1, 2, 3].map(k => ground(x + Math.cos(k * 1.57) * radius, z + Math.sin(k * 1.57) * radius));
+  return Math.max(...y) - Math.min(...y) > maxDrop;
+}
+
+/**
+ * Builds a generic round stone-footed timber hut with a humped mossy/turf roof into a house kit's builders (`stone`,
+ * `wood`, `roof`, `cloth`), suitable for highland or woodland villages. Door faces +z in the kit's local frame.
+ * @param {{ stone: object, wood: object, roof: object, cloth?: object }} B - Kit builders.
+ * @param {() => number} R - Deterministic PRNG in `[0, 1)`.
+ * @param {object} options
+ * @param {object} options.shapes - Unit shapes (`cyl`, `cyl16`, `dome`, `rock`, `box`, `cyl6`).
+ * @param {number} [options.radius=HAMLET_DEFAULTS.hutRadius] - Outer radius in metres.
+ * @param {number} [options.wallHeight=2.1] - Timber wall height above the stone footing, in metres.
+ * @param {number} [options.stoneHex=HAMLET_DEFAULTS.hutStone] - Footing boulder sRGB hex.
+ * @param {number} [options.timberHex=HAMLET_DEFAULTS.hutTimber] - Wall timber sRGB hex.
+ * @param {number} [options.roofHex=HAMLET_DEFAULTS.hutMoss] - Humped roof sRGB hex.
+ * @param {Function} [options.color] - Linear RGB colour helper (`C`).
+ * @param {Function} [options.transform] - Transform helper (`TRS`).
+ */
+export function buildRoundHut(
+  B,
+  R,
+  {
+    shapes: U,
+    radius = HAMLET_DEFAULTS.hutRadius,
+    wallHeight = 2.1,
+    stoneHex = HAMLET_DEFAULTS.hutStone,
+    timberHex = HAMLET_DEFAULTS.hutTimber,
+    roofHex = HAMLET_DEFAULTS.hutMoss,
+    color = defaultColor,
+    transform = defaultTransform,
+  },
+) {
+  const rad = radius * (0.9 + R() * 0.22),
+    foot = 0.72 + R() * 0.18,
+    wall = wallHeight * (0.92 + R() * 0.16),
+    roofRise = rad * (0.58 + R() * 0.14),
+    stone = color(stoneHex, 0.08, R),
+    timber = color(timberHex, 0.09, R),
+    moss = color(roofHex, 0.1, R);
+  // Boulder foundation tucked below grade so slopes show no floating seam.
+  B.stone.add(U.cyl16 ?? U.cyl, dim(stone, 0.92), transform(0, -0.55, 0, rad * 2.08, foot + 0.55, rad * 2.08));
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU + (R() - 0.5) * 0.18;
+    B.stone.add(
+      U.rock ?? U.box,
+      dim(stone, 0.85 + R() * 0.25),
+      transform(Math.cos(a) * rad * 0.96, foot * 0.35 - 0.1, Math.sin(a) * rad * 0.96, 0.95 + R() * 0.3, foot * 0.9, 0.82, -a),
+    );
+  }
+  // Rough-hewn timber drum and vertical corner posts.
+  B.wood.add(U.cyl16 ?? U.cyl, timber, transform(0, foot - 0.05, 0, rad * 1.94, wall, rad * 1.94));
+  const darkWood = dim(timber, 0.72);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU + 0.2;
+    B.wood.add(U.cyl6 ?? U.box, darkWood, transform(Math.cos(a) * rad * 0.97, foot, Math.sin(a) * rad * 0.97, 0.18, wall + 0.15, 0.18));
+  }
+  // Thick-matted humped mossy roof with deep eaves and a timber-rimmed smoke vent.
+  const eave = foot + wall - 0.18;
+  B.roof.add(U.dome ?? U.sph, moss, transform(0, eave, 0, rad * 2.34, roofRise * 1.65, rad * 2.34));
+  B.roof.add(U.cyl16 ?? U.cyl, dim(moss, 0.86), transform(0, eave - 0.12, 0, rad * 2.36, 0.24, rad * 2.36));
+  B.wood.add(U.cyl6 ?? U.cyl, darkWood, transform(0, eave + roofRise * 0.78, 0, 0.56, 0.34, 0.56));
+  // Recessed plank door and lintel facing +z.
+  B.wood.add(U.box, darkWood, transform(0, foot + 0.8, rad * 0.95, 1.18, 1.68, 0.24));
+  (B.cloth ?? B.wood).add(U.box, [0.04, 0.035, 0.03], transform(0, foot + 0.76, rad * 0.99, 0.86, 1.48, 0.12));
+  B.stone.add(U.box, dim(stone, 0.95), transform(0, 0.02, rad * 1.16, 1.45, 0.22, 0.72));
+}
+
+/**
+ * Lays out a clustered hamlet or village off a road or bearing: dwellings in an annular cluster facing the middle,
+ * a central well and trough with shade trees, outer worked field plots and threshing floor on gentle ground, an animal
+ * pen, villager walking/standing routines, and optional poultry yards. Every dwelling builder is caller-supplied (or
+ * defaults to {@link buildRoundHut} when `kit` and `shapes` are given) and invoked inline so RNG streams stay stable.
+ *
+ * @param {object} o
+ * @param {{ x: number, z: number }} o.origin - Hamlet anchor in world metres.
+ * @param {number} [o.way=0] - Bearing of the road/way through the hamlet, in radians.
+ * @param {number} o.houses - Target number of dwellings to place.
+ * @param {() => number} o.random - Deterministic PRNG in `[0, 1)`.
+ * @param {(x: number, z: number) => number} o.ground - Ground height sampler in metres.
+ * @param {(R: () => number, x: number, z: number, face: number, index: number) => void} [o.buildHouse] - Places one
+ *   dwelling at `(x, z)` facing `face` radians; defaults to `buildRoundHut` into `o.kit` when `o.shapes` is provided.
+ * @param {object} [o.kit] - Optional house kit (`{ kitAt, builder }`) used by default `buildRoundHut`.
+ * @param {object} [o.shapes] - Optional unit shapes used by default `buildRoundHut`.
+ * @param {(R: () => number, x: number, z: number, yaw: number) => void} [o.onWell] - Places the village well.
+ * @param {(R: () => number, x: number, z: number, yaw: number) => void} [o.onTrough] - Places the watering trough.
+ * @param {(x: number, z: number, hx: number, hz: number, rot?: number) => void} [o.addBox] - Registers a box collider.
+ * @param {(R: () => number, x: number, z: number, ry: number, w: number, d: number, trees: number[][]) => void} [o.onPlot] - Places one outer field plot.
+ * @param {(R: () => number, x: number, z: number, ry: number) => void} [o.onThreshingFloor] - Places the threshing floor once.
+ * @param {(R: () => number, x: number, z: number) => void} [o.onPen] - Places the animal pen.
+ * @param {(R: () => number, trees: number[][]) => void} [o.onTrees] - Places collected `[x, z, scale?]` trees after the pen and before folk.
+ * @param {() => number} [o.smallRandom] - Optional separate PRNG for poultry yard counts.
+ * @param {Partial<typeof HAMLET_DEFAULTS>} [o.shape] - Overrides to {@link HAMLET_DEFAULTS}.
+ * @returns {{ way: ReturnType<typeof wayThrough>, homes: Array<{ x: number, z: number }>, well: number[], pen: number[], trees: number[][], folk: object[], henYards: number[][] }}
+ */
+export function layHamlet(o) {
+  const K = { ...HAMLET_DEFAULTS, ...o.shape },
+    R = o.random,
+    W = wayThrough(o.origin, o.way ?? 0, K.midOffset),
+    homes = [],
+    trees = [],
+    folk = [],
+    buildHouse =
+      o.buildHouse ??
+      ((r, x, z, face) => {
+        if (!o.kit || !o.shapes) return;
+        o.kit.kitAt(o.kit.builder, x, o.ground(x, z), z, face, false, (B, rr) => buildRoundHut(B, rr, { shapes: o.shapes }), r);
+        o.addBox?.(x, z, K.hutRadius, K.hutRadius, face);
+      });
+  for (let tries = 0; homes.length < o.houses && tries < K.maxTries; tries++) {
+    const a = R() * TAU,
+      r = K.minRadius + R() * (K.reach - K.minRadius),
+      [x, z] = W.off(W.off(W.o, Math.cos(a) * r, Math.sin(a) * r * K.aspectZ), 0, K.midOffset);
+    if (Math.abs(W.across(x, z)) < K.roadClear || homes.some(h => Math.hypot(h.x - x, h.z - z) < K.houseGap)) continue;
+    const index = homes.length;
+    homes.push({ x, z });
+    buildHouse(R, x, z, Math.atan2(W.mid[0] - x, W.mid[1] - z) + (R() - 0.5) * 0.7, index);
+  }
+  const [wx, wz] = W.off(W.o, K.wellOffset[0], K.wellOffset[1]);
+  o.onWell?.(R, wx, wz, 0.4 + W.turn);
+  const [tx, tz] = W.off([wx, wz], K.troughOffset[0], K.troughOffset[1]);
+  o.onTrough?.(R, tx, tz, 1.2 + W.turn);
+  if (o.onWell) o.addBox?.(wx, wz, 1.3, 1.3);
+  for (let i = 0; i < K.wellTrees; i++)
+    trees.push([wx + Math.cos(i * 1.7 + 0.6) * (6 + R() * 3), wz + Math.sin(i * 1.7 + 0.6) * (6 + R() * 3), 0.8 + R() * 0.4]);
+  if (o.onPlot) {
+    let floor = false;
+    for (let k = 0, tries = 0; k < K.plots && tries < K.plotTries; tries++) {
+      const a = R() * TAU,
+        r = K.fields[0] + R() * (K.fields[1] - K.fields[0]),
+        [x, z] = W.off(W.mid, Math.cos(a) * r, Math.sin(a) * r),
+        w = 18 + R() * 10,
+        d = 15 + R() * 8;
+      if (Math.abs(W.across(x, z)) < K.roadClear + w / 2 + 4 || isRoughGround(o.ground, x, z, Math.max(w, d) / 2, K.slopeMax)) continue;
+      const ry = Math.atan2(W.mid[0] - x, W.mid[1] - z) + (R() - 0.5) * 0.4;
+      o.onPlot(R, x, z, ry, w, d, trees);
+      k++;
+      if (!floor && o.onThreshingFloor) {
+        const [fx, fz] = W.off(W.mid, Math.cos(a) * (K.fields[0] - 16), Math.sin(a) * (K.fields[0] - 16));
+        if (Math.abs(W.across(fx, fz)) > K.roadClear + 10 && !isRoughGround(o.ground, fx, fz, 8, K.slopeMax)) {
+          o.onThreshingFloor(R, fx, fz, 0);
+          floor = true;
+        }
+      }
+    }
+  }
+  const pen = W.off(W.o, K.penOffset[0], K.penOffset[1]);
+  o.onPen?.(R, pen[0], pen[1]);
+  o.onTrees?.(R, trees);
+  for (let i = 0; i < K.folkCount && homes.length; i++) {
+    const h = homes[i % homes.length],
+      ax = i < K.wellFolk ? wx + (R() - 0.5) * 7 : h.x + (R() - 0.5) * 9,
+      az = i < K.wellFolk ? wz + 2 + R() * 4 : h.z + 5 + R() * 3,
+      walks = i % K.walkEvery === 0;
+    const one = stander(ax, az, undefined, R, { phase: 100, size: { min: 0.9, spread: 0.14 }, steady: false });
+    one.home = R() * 0.8;
+    if (walks) Object.assign(one, { bx: wx + (R() - 0.5) * 6, bz: wz + 3, sp: 0.7 + R() * 0.4 });
+    else Object.assign(one, { yaw: R() * TAU, role: R() < 0.5 ? 'talk' : 'wait' });
+    folk.push(one);
+  }
+  const henYards = o.smallRandom
+    ? homes.filter((_h, i) => i % 2 === 0).map(h => [h.x, h.z + 6.5, 3 + Math.floor(o.smallRandom() * 3), 2.2])
+    : [];
+  return { way: W, homes, well: [wx, wz], pen, trees, folk, henYards };
 }
