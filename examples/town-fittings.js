@@ -35,13 +35,13 @@ import { createTrees } from 'roamwright/geometry/plant-trees.js';
 import { partsGeometry } from 'roamwright/geometry/foliage.js';
 import { C, TRS } from 'roamwright/geometry/primitives.js';
 import { createProps } from 'roamwright/geometry/props.js';
-import { buildGangway } from 'roamwright/geometry/harbour-gangway.js';
 import { oneOf } from 'roamwright/geometry/ship-kit.js';
 import { YARD_STOWED } from 'roamwright/geometry/ship-rig.js';
 import { townFrame } from 'roamwright/geometry/land-town-ground.js';
 import { sstep, TAU } from 'roamwright/math/scalar.js';
 import { buildCompounds, DOMES, PALACE, TEMPLE } from './town-fittings-compounds.js';
 import { buildYards, YARDS } from './town-fittings-yards.js';
+import { buildMerchantQuay } from './town-fittings-quay.js';
 import { buildRiverside, STRAND } from './town-fittings-riverside.js';
 import { buildSandQuarter, SAND } from './town-fittings-sand.js';
 import { buildCivicOutskirts, CIVIC } from './town-fittings-civic.js';
@@ -235,51 +235,7 @@ const harbourKit = createHarbourKit({
 
 // Dressed stone quayside apron, timber pier and working harbour gear along the merchant waterfront.
 const buildRng = mulberry32(seed * 17 + 5);
-const quayStone = 0xd6ccb4;
-harbourKit.quayside(K.stone, buildRng, 118, QUAY_Y, quayStone, -72, { opening: [0, 8] });
-const quayRng = mulberry32(seed * 11);
-sp.decks.push(
-  ...harbourKit.quayHead(K.stone, quayRng, frame, {
-    at: [4, -2.1],
-    reach: 18,
-    stemWidth: 8,
-    headWidth: 26,
-    headDepth: 7,
-    top: QUAY_Y,
-    stone: quayStone,
-  }),
-);
-sp.decks.push(
-  harbourKit.quayParapet(K.stone, quayRng, frame, {
-    at: [-11, 2],
-    length: 18,
-    width: 1.1,
-    base: QUAY_Y,
-    height: 0.65,
-    stone: quayStone,
-    spikeStep: 1.8,
-  }),
-);
-const coaster = SHIP_PRESETS.cog;
-mooredSpecs.push({ spec: coaster, x: 4, sea: 0, z: 32, yaw: Math.PI / 2, len: coaster.len, seed });
-buildGangway(K.wood, frame, sp.decks, {
-  x: 4,
-  width: 1.4,
-  boards: C(0x786048),
-  rail: C(0x5a4632),
-  profile: [
-    [26, QUAY_Y + 0.12],
-    [32 - coaster.beam * 0.93, coaster.waist + coaster.rail + 0.12],
-    [31.6, coaster.waist + 0.08],
-  ],
-});
-harbourKit.pier(K.wood, buildRng, frame, -54, 34, QUAY_Y, { angle: 0.22 }); // turned off straight out
-harbourKit.harbourGear(K.kit, buildRng, frame, -116, 12, QUAY_Y, 0, {
-  half: 118,
-  spare: x => Math.abs(x + 54) < 7 || Math.abs(x - 4) < 12,
-  stairX: -72,
-  anchorage: [42, 58],
-});
+buildMerchantQuay(K, harbourKit, buildRng, seed, mooredSpecs);
 
 const harbourPlan = {
   town: {
