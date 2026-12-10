@@ -65,6 +65,28 @@ export function ellipticalCover(patches, x, z, inner, outer) {
   return cover;
 }
 
+/**
+ * First ellipse whose scaled interior contains the point, in survey order.
+ * An optional radius field supplies the local multiplier, bounded by outer.
+ * Sample it once, only when an ellipse lies within reach of the point.
+ * @param {{x:number,z:number,rx:number,rz:number}[]} patches
+ * @param {number} x
+ * @param {number} z
+ * @param {number} outer
+ * @param {(x:number,z:number)=>number} [radiusAt]
+ */
+export function firstEllipseAt(patches, x, z, outer, radiusAt) {
+  let radius = radiusAt ? undefined : outer;
+  for (const patch of patches) {
+    const u = (x - patch.x) / patch.rx;
+    if (Math.abs(u) >= outer) continue;
+    const v = (z - patch.z) / patch.rz;
+    if (Math.abs(v) >= outer) continue;
+    radius ??= radiusAt(x, z);
+    if (Math.hypot(u, v) < radius) return patch;
+  }
+}
+
 /** Where rain may wear a land, each as [not at all, wholly], in metres unless said. */
 export const RAIN_REACH = {
   /** Metres the land's higher ground raises the place. */

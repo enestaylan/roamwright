@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createClearings, createRainRule, ellipticalCover } from '../geometry/land-clearings.js';
+import { createClearings, createRainRule, ellipticalCover, firstEllipseAt } from '../geometry/land-clearings.js';
 import { createLandWaters, LAND_WATERS_SHAPE, riverWalls } from '../geometry/land-waters.js';
 import { createNoise } from '../math/noise.js';
 
@@ -399,4 +399,21 @@ test('overlapping ellipses retain the strongest cover in their soft margins', ()
   assert.equal(ellipticalCover(patches, 40, 2, 0.5, 1), 0);
   assert.equal(ellipticalCover(patches, 10, 0, 0.5, 1), 1);
   assert.equal(ellipticalCover(patches, 0, 1.5, 0.5, 1), 0.5);
+});
+
+test('a variable ellipse boundary is sampled once for overlapping candidates', () => {
+  const first = { x: 0, z: 0, rx: 2, rz: 1 };
+  const second = { x: 1, z: 0, rx: 4, rz: 2 };
+  const patches = [first, second];
+  let samples = 0;
+  const radius = () => {
+    samples++;
+    return 0.65;
+  };
+  assert.equal(firstEllipseAt(patches, 100, 100, 1, radius), undefined);
+  assert.equal(samples, 0);
+  assert.equal(firstEllipseAt(patches, 1.5, 0, 1, radius), second);
+  assert.equal(samples, 1);
+  assert.equal(firstEllipseAt(patches, 0, 0, 1), first);
+  assert.equal(firstEllipseAt([first], 2, 0, 1), undefined);
 });
