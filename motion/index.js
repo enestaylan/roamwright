@@ -12,6 +12,7 @@ export { createPlayer } from './player.js';
 export { createRoadTraffic, ROAD_TRAFFIC } from './road-traffic.js';
 
 // ── Figures, animals & fliers ────────────────────────────────────────────
+export { hangFolds, poseFolds, weightFolds } from './figure-folds.js';
 export { createFigurePose, figureActor } from './figure-pose.js';
 export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';

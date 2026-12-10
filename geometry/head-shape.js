@@ -457,6 +457,13 @@ function headFn(features = {}, fine = false) {
     output.x = side * ax * flank * MM;
     output.y = y * MM;
     output.z = (mid + (_slice.z - mid) * flank + out) * MM;
+    if (faceFeatures.jawless && y < -47) {
+      // The upper dental arch remains; the skin below it closes back into the throat.
+      const lost = sstep(-47, -86, y);
+      output.y += lost * 0.051;
+      output.z -= lost * 0.052 * Math.max(0, cosA);
+      output.x *= 1 - 0.31 * lost;
+    }
     if (ch) {
       ch[0] = lip;
       ch[1] = Math.max(0.04, shade);

@@ -35,7 +35,9 @@ const WITHERS = 1.5, // a riding horse's withers, metres
 // also has chest: the breast's width against a horse's; upright: a short mane standing up off the crest; tuft: a thin tail with its
 // long hair only below; mealy: pale points (muzzle, eyes, belly).
 /** The horse builds the kit knows, by name: `riding`, `fine`, `draught` and `mule`; a world passes rows of its own in
- * `horseBuilds` (geometry/animal-options.js), each the same numbers. */
+ * `horseBuilds` (geometry/animal-options.js), each the same numbers. A build may give the mane and tail
+ * an sRGB `hairColour`, omit the saddle and cloth with `seatless`, and shorten the stirrup leathers by
+ * `stirrupLift` (withers heights). These trappings are only built when requested. */
 export const HORSE_BUILDS = {
   riding: { size: 1, girth: 1, bone: 1, neck: [1, 1, 0.52], head: 1.1, ear: 1.15, mane: 1, tail: 1, feather: 0 },
   fine: { size: 1.05, girth: 0.94, bone: 0.9, neck: [1.08, 0.9, 0.72], head: 1.02, ear: 1.1, mane: 0.9, tail: 1.1, feather: 0 },
@@ -420,6 +422,7 @@ function horseParts(hex, cloth, tack, p, q, marked, options = NO_ANIMAL_OPTIONS,
     coat = { ...(hex === null ? codedCoat(marked) : coatOf(hex, marked)), mealy: p.mealy, fbm: animalNoise(options).fbm },
     S = trunkStations(A, p),
     HM = headMatrix(A, K);
+  if (p.hairColour != null) coat.hair = C(p.hairColour);
   b.sk = [];
   b.sk2 = [];
   b.skw = [];

@@ -61,6 +61,7 @@ import {
   TOE_R,
   UPPER_ARM,
 } from '../motion/figure-bones.js';
+import { hangFolds, poseFolds } from '../motion/figure-folds.js';
 import { skinAboutMesh } from './skin-about-mesh.js';
 
 // The near mesh may come later than the far one: until it does, it has no skin of its own (NO_SKIN) and stays hidden.
@@ -183,13 +184,15 @@ function assembleFigure(own, L, kind, far, near) {
     mesh = new THREE.SkinnedMesh(near ? near.geo : NO_SKIN, material),
     farMesh = new THREE.SkinnedMesh(far.geo, material),
     bends = bendingHands(L, hold, joints),
-    bone = skeleton(far, hold, bends, joints);
+    bone = skeleton(far, hold, bends, joints),
+    folds = L.limbFolds ? hangFolds(bone, L.limbFolds, THREE.Bone) : null;
   mesh.add(bone[ROOT]);
   bone[ROOT].updateMatrixWorld(true);
   const skel = new THREE.Skeleton(bone);
   mesh.bind(skel);
   farMesh.bind(skel, mesh.bindMatrix);
   skinAboutMesh(skel, mesh, [farMesh]); // exact far from the origin: both bodies stand where the near one does
+  if (folds) poseFolds(folds);
   bone[LIDS].rotation.x = -far.lidA;
   if (hold && hold.stow) {
     bone[ITEM_R].scale.setScalar(HIDDEN);
@@ -251,6 +254,7 @@ function assembleFigure(own, L, kind, far, near) {
     hi: mesh,
     lo: farMesh,
     wear,
+    folds,
     mount,
     armL: bone[ARM_L],
     armR: bone[ARM_R],

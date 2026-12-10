@@ -254,7 +254,7 @@ function hairCut(fig) {
     grey = age || (hair[0] > 0.2 && Math.max(hair[0], hair[1], hair[2]) - Math.min(hair[0], hair[1], hair[2]) < 0.1),
     pool = fem ? POOL_WOMAN : grey ? POOL_GREY : POOL_MAN,
     style = L.hairStyle || pool[Math.min(pool.length - 1, (fig.hairPick * pool.length) | 0)];
-  if (style === 'bald' || L.hood || L.helm || (L.skull && !L.hairStyle)) return null;
+  if (style === 'bald' || L.hood || (L.helm && !L.helmHair) || (L.skull && !L.hairStyle)) return null;
   const key = style === 'long' && !fig.kit.evenHair?.(fig) ? 'long' + (1 + Math.min(2, (fig.lengthPick * 3) | 0)) : style, // long hair is varied at the front
     cut = CUTS[key] || CUTS.short,
     line = cut.line || usual,

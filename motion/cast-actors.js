@@ -42,6 +42,7 @@ const NULL_PART_KEYS = [
   'cloakLow',
   'capeL',
   'capeR',
+  'folds',
   'foreL',
   'foreR',
   'shinL',
