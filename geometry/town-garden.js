@@ -103,8 +103,8 @@ export function alongRim([x0, x1, z0, z1], s) {
  * `{ rise = 1.1, steps = 2 }`: the gate row of beds one `rise` above the walks, the far row and the pavilion `steps` rises)
  * and `dry: true`. A raised garden's living trees go into `palms` with a fourth number, their height; a dry garden's trees are
  * built bare by the garden and none goes into `palms`. The far pass (`near:false`) skips its surface dressing. An optional `passage` has its mouth at `u,v` and runs along
- * +v for `length` metres, with clear `width` between two plots of `gardenWidth`. Each has `palmsPerSide` palms with their
- * optional `wallHeight` in metres below the coping and their own vertical `crownScale` (relative to the palm model) and turn, consumed by the town works' palm grove.
+ * +v for `length` metres, with clear `width` between two plots of `gardenWidth`. The optional `wallHeight` measures to the underside of the coping.
+ * Each plot has `palmsPerSide` palms with a vertical `crownScale` relative to the palm model and a turn for the town works' palm grove.
  */
 export function createTownGarden(options = {}) {
   const shapes = options.shapes ?? createUnitShapes();

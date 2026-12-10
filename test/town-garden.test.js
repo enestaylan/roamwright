@@ -290,7 +290,7 @@ test('a blind garden passage keeps its walking width, closes its far end and gro
   const far = build(false);
   assert.deepEqual(far.palms, palms);
   assert.equal(far.kit.wall.count, 0);
-  assert.ok(kit.rubble.count > 0 && kit.stain.count > 0);
+  assert.ok(kit.stone.count > 0 && kit.stain.count > 0);
   const repeat = build();
   assert.deepEqual(repeat.palms, palms);
   assert.deepEqual(repeat.kit.wood.parts().position, kit.wood.parts().position);
@@ -300,19 +300,26 @@ test('chipped render, its broken edges and the stone bed partition one wall face
   const kit = createHouseKit({ shapes: createUnitShapes() }).kitNew();
   gardenBoundary(kit, { length: 22, height: 3.2, drop: 0.4, plaster: [1, 1, 1], stone: [0.6, 0.5, 0.4], rng: mulberry32(47) });
   let area = 0,
-    rims = 0;
-  for (const builder of [kit.wall, kit.rubble]) {
+    rims = 0,
+    bedTriangles = 0;
+  for (const builder of [kit.wall, kit.stone]) {
     const p = builder.positions;
     for (let i = 0; i < builder.count; i += 9) {
+      if (builder === kit.stone) {
+        if (Math.abs(p[i + 2] - 0.282) > 1e-6) continue; // exclude the coping
+        assert.equal(p[i + 2], p[i + 5]);
+        assert.equal(p[i + 2], p[i + 8]);
+        bedTriangles++;
+      } else if (p[i + 2] !== p[i + 5] || p[i + 2] !== p[i + 8]) {
+        if ([p[i + 2], p[i + 5], p[i + 8]].some(z => Math.abs(z - 0.282) < 1e-6)) rims++;
+      }
       if (builder.normals[i + 2] <= 0) continue; // the back and ends have no street-facing area
       const projected = ((p[i + 3] - p[i]) * (p[i + 7] - p[i + 1]) - (p[i + 4] - p[i + 1]) * (p[i + 6] - p[i])) / 2;
       assert.ok(projected > 0, 'a triangle faces away from the street');
       area += projected;
-      if (p[i + 2] !== p[i + 5] || p[i + 2] !== p[i + 8]) rims++;
-      if (builder === kit.rubble) assert.ok(Math.abs(p[i + 2] - 0.282) < 1e-6);
     }
   }
   assert.ok(Math.abs(area - 22 * 4.2) < 1e-4);
-  assert.ok(rims > 0 && kit.rubble.count > 0);
+  assert.ok(rims > 0 && bedTriangles > 0);
   assert.equal(kit.stain.count, 0);
 });

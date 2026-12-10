@@ -11,7 +11,7 @@ export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng 
   const left = -length / 2,
     right = length / 2,
     foot = -drop - 0.6;
-  const weather = y => dim(plaster, 0.63 + 0.37 * Math.min(1, Math.max(0, (y + 0.05) / 1.05)));
+  const weather = y => dim(plaster, 0.75 + 0.25 * Math.min(1, Math.max(0, (y + 0.25) / 1.2)));
   function quad(builder, corners, normal, tone) {
     for (const i of [0, 1, 2, 0, 2, 3]) builder.raw(...corners[i], ...normal, ...tone);
   }
@@ -42,41 +42,63 @@ export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng 
     );
   }
 
-  // Rain splash strips small islands of render near the foot. Higher losses are rarer and smaller.
-  // All holes end inside their band, leaving intact plaster between them and down to the ground.
+  // Spalls follow the bedding near the ground. Separate upper and lower fracture lines keep
+  // the outlines simple even where a long flake narrows into a tongue of broken lime.
+  function spall(start, width, base, rise, fall) {
+    const lower = [],
+      upper = [];
+    const steps = Math.max(4, Math.ceil(width / 0.15)),
+      tilt = (rng() - 0.5) * rise;
+    for (let i = 0; i <= steps; i++) {
+      const end = i === 0 || i === steps,
+        t = (i + (end ? 0 : 0.55 * (rng() - 0.5))) / steps,
+        x = start + t * width,
+        centre = base + tilt * (t - 0.5),
+        spread = end ? 0 : Math.min(1, 4 * t, 3 * (1 - t));
+      lower.push(new Vector2(x, centre - fall * spread * (0.25 + 0.75 * rng())));
+      if (!end) upper.push(new Vector2(x, centre + rise * spread * (0.22 + 0.78 * rng())));
+    }
+    return lower.concat(upper.reverse());
+  }
+
+  const edgeTone = dim(plaster, 0.87);
+  function exposedStone(outline) {
+    for (const triangle of ShapeUtils.triangulateShape(outline, [])) {
+      for (const i of triangle) kit.stone.raw(outline[i].x, outline[i].y, BED, 0, 0, 1, ...stone);
+    }
+    for (let i = 0; i < outline.length; i++) {
+      const a = outline[i],
+        b = outline[(i + 1) % outline.length];
+      const dx = b.x - a.x,
+        dy = b.y - a.y,
+        span = Math.hypot(dx, dy);
+      quad(
+        kit.wall,
+        [
+          [a.x, a.y, FACE],
+          [b.x, b.y, FACE],
+          [b.x, b.y, BED],
+          [a.x, a.y, BED],
+        ],
+        [-dy / span, dx / span, 0],
+        edgeTone,
+      );
+    }
+  }
+
   function renderBand(bottom, top, low) {
     const rim = [new Vector2(left, bottom), new Vector2(right, bottom), new Vector2(right, top), new Vector2(left, top)];
     const chips = [];
-    for (let x = left + 0.52 + rng(); x < right - 0.5; ) {
-      const radius = low ? 0.14 + rng() * 0.33 : 0.055 + rng() * 0.1;
-      const rise = radius * (0.4 + rng() * 0.52);
-      const cy = low ? 0.05 + rng() * 0.6 : bottom + 0.24 + rng() * (top - bottom - 0.48);
-      const outline = [];
-      const points = 11 + Math.floor(rng() * 8);
-      for (let i = 0; i < points; i++) {
-        const angle = ((i + 0.42 * rng()) * 2 * Math.PI) / points;
-        const rough = 0.65 + 0.35 * rng();
-        outline.push(new Vector2(x + radius * rough * Math.cos(angle), cy + rise * rough * Math.sin(angle)));
-      }
+    let x = left + (low ? 0.1 + rng() * 0.65 : 1.5 + rng() * 4);
+    while (x < right - 0.35) {
+      const width = Math.min(right - x - 0.09, low ? 0.42 + 2.75 * rng() ** 1.4 : 0.2 + rng() * 0.68);
+      const base = low ? -0.24 + rng() * 0.39 : bottom + (0.24 + 0.5 * rng()) * (top - bottom);
+      const rise = low ? 0.17 + 0.53 * rng() : 0.06 + 0.1 * rng();
+      const fall = low ? Math.min(base - bottom - 0.2, 0.18 + rng() * 0.77) : 0.04 + 0.06 * rng();
+      const outline = spall(x, width, base, rise, fall);
+      exposedStone(outline);
       chips.push(outline);
-      // A broken coat has an ochre fracture edge down to the rubble. The inset stone keeps the
-      // house kit's world-space texture coordinates across every opening.
-      for (let i = 0; i < points; i++) {
-        const a = outline[i],
-          b = outline[(i + 1) % points];
-        const inner = p => [x + (p.x - x) * 0.96, cy + (p.y - cy) * 0.96, BED];
-        const ia = inner(a),
-          ib = inner(b);
-        const dx = b.x - a.x,
-          dy = b.y - a.y;
-        const nx = dy * (BED - FACE),
-          ny = dx * (FACE - BED),
-          nz = dx * (ia[1] - a.y) - dy * (ia[0] - a.x);
-        const span = Math.hypot(nx, ny, nz);
-        quad(kit.wall, [[a.x, a.y, FACE], [b.x, b.y, FACE], ib, ia], [nx / span, ny / span, nz / span], dim(plaster, 0.79));
-        for (const point of [ia, ib, [x, cy, BED]]) kit.rubble.raw(...point, 0, 0, 1, ...stone);
-      }
-      x += low ? 0.95 + rng() * 2 : 2.4 + rng() * 4.2;
+      x += width + (low ? 0.15 + 2.8 * rng() ** 2 : 4.5 + 6 * rng());
     }
     const vertices = rim.concat(...chips);
     for (const triangle of ShapeUtils.triangulateShape(rim, chips)) {
