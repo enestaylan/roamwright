@@ -141,6 +141,7 @@ export function createWaterMaterials({
       ${STREAM_FLOW_GLSL}
       #endif
       #ifdef SEA
+      uniform vec3 uPlumeColor;
       ${seaParameters}
       #endif
       vec2 wv(vec2 waterPosition, vec2 waveDirection, float frequency, float angularSpeed, float amplitude){
@@ -344,7 +345,7 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         #ifdef SEA
         if (vW.y < uLevel + 0.5) edge *= texture2D(uDepth, depthUv).a;
         #endif
-        float riverEdge = vBank.y * smoothstep(0.1, 1.0, vBank.x) * mix(1.0, 0.83, flow * shallow);
+        float riverEdge = min(vBank.y, 1.0) * smoothstep(0.1, 1.0, vBank.x) * mix(1.0, 0.83, flow * shallow);
         gl_FragColor = vec4(col, mix(opacity, 1.0, max(max(fres, foam * 0.45), rapid)) * edge * riverEdge);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -485,6 +486,7 @@ export function landWater(waterMat, depth, rect, level, sea = null) {
     variant.uniforms.uHasDepth.value = hasDepth;
     variant.uniforms.uRefl = { value: null };
     if (own) {
+      variant.uniforms.uPlumeColor = { value: new THREE.Color() };
       Object.assign(variant.uniforms, own);
       variant.defines = { SEA: '' };
     }
