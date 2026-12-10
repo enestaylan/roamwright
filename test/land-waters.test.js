@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createClearings, createRainRule } from '../geometry/land-clearings.js';
+import { createClearings, createRainRule, ellipticalCover } from '../geometry/land-clearings.js';
 import { createLandWaters, LAND_WATERS_SHAPE, riverWalls } from '../geometry/land-waters.js';
 import { createNoise } from '../math/noise.js';
 
@@ -389,4 +389,14 @@ test('raised banks taper towards an alluvial inlet', () => {
   assert.equal(inlet(405), ordinary(405));
   assert.ok(inlet(730) < ordinary(730));
   assert.ok(inlet(825) < ordinary(825) - 10);
+});
+
+test('overlapping ellipses retain the strongest cover in their soft margins', () => {
+  const patches = [
+    { x: 0, z: 0, rx: 10, rz: 2 },
+    { x: 12, z: 0, rx: 6, rz: 4 },
+  ];
+  assert.equal(ellipticalCover(patches, 40, 2, 0.5, 1), 0);
+  assert.equal(ellipticalCover(patches, 10, 0, 0.5, 1), 1);
+  assert.equal(ellipticalCover(patches, 0, 1.5, 0.5, 1), 0.5);
 });
