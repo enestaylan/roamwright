@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { GB } from '../geometry/builder.js';
+import { carvedOutcrop } from '../geometry/carved-outcrop.js';
+import { buildLogTrack } from '../geometry/timber-deck.js';
+import { deckTop } from '../motion/spaces.js';
+
+test('a relief changes only the front of the stone and all its coordinates are finite', () => {
+  const carve = reliefs => {
+    const rock = new GB();
+    carvedOutcrop(rock, {
+      width: 12,
+      depth: 4,
+      height: 6,
+      ground: () => 0,
+      noise: () => 0.5,
+      colour: [0.3, 0.3, 0.3],
+      reliefs,
+      columns: 24,
+      rows: 12,
+    });
+    return rock.parts().position;
+  };
+  const plain = carve([]),
+    relief = carve([{ x: 0, y: 2, width: 2, height: 2, depth: 1, marks: [[0, 0, 1, 1, 1]] }]);
+  assert.equal(plain.length, relief.length);
+  let proud = 0;
+  for (let i = 2; i < plain.length; i += 3) {
+    assert.ok(Number.isFinite(relief[i]));
+    if (plain[i] < 0) assert.equal(plain[i], relief[i]);
+    proud = Math.max(proud, relief[i] - plain[i]);
+  }
+  assert.ok(proud > 0.8);
+});
+test('a log track supports its full width at the grade of every span', () => {
+  const kit = { wood: new GB(), rubble: new GB() };
+  const decks = buildLogTrack(kit, {
+    points: [
+      [0, 1, 0],
+      [0, 3, 10],
+      [10, 2, 10],
+    ],
+    ground: () => 0,
+    width: 4,
+    random: () => 0.5,
+  });
+  assert.equal(decks.length, 2);
+  assert.ok(Math.abs(deckTop(decks, 1.98, 5) - 2.03) < 1e-6);
+  assert.ok(Math.abs(deckTop(decks, 5, 10) - 2.53) < 1e-6);
+  assert.equal(deckTop(decks, 2.1, 4), -Infinity);
+  assert.ok(kit.wood.count && kit.rubble.count);
+});
+
+test('the clay kiln is open into its dark firing chamber', async () => {
+  const { buildClayKiln } = await import('../geometry/clay-kiln.js');
+  const rubble = new GB();
+  buildClayKiln({ rubble }, { radius: 2, height: 3 });
+  const { position } = rubble.parts();
+  let atCrown = 0;
+  for (let i = 0; i < position.length; i += 3) {
+    if (position[i + 1] > 2.9) atCrown++;
+    if (position[i + 1] < 0 && position[i + 2] > 0) assert.ok(Math.abs(position[i]) > 0.3);
+  }
+  assert.ok(atCrown > 0);
+});

@@ -352,7 +352,9 @@ export {
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
 export { buildTimberBay } from './timber-bay.js';
-export { buildTimberDeck } from './timber-deck.js';
+export { buildLogTrack, buildTimberDeck } from './timber-deck.js';
 export { montaneTree } from './montane-woods.js';
 export { createTableland, mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
 export { gradeTrailCells } from './trail-grade.js';
+export { carvedOutcrop } from './carved-outcrop.js';
+export { buildClayKiln } from './clay-kiln.js';
