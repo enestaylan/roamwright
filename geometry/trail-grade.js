@@ -8,17 +8,22 @@ import { clamp, lerp, sstep } from '../math/scalar.js';
  * @param {{fine: number[][], grade: number, w:number, landings?:{x:number,z:number}[]}[]} trails - Spaced X/Z lines, maximum rise per metre, tread width in metres.
  * @param {{x0:number,z0:number,spacing:number,stride:number}} sheet - Square ground grid in metres.
  * @param {(x:number,z:number)=>number} ground - Ground before the cut.
+ * @param {(x:number,z:number,y:number)=>boolean} [fixedBed] - Preserve the profile where the tread crosses water.
  * @returns {Map<number,{d:number,y:number,mix:number}>} Nearest tread elevation and its influence at each occupied cell.
  */
-export function gradeTrailCells(trails, { x0, z0, spacing, stride }, ground) {
+export function gradeTrailCells(trails, { x0, z0, spacing, stride }, ground, fixedBed) {
   const cells = new Map();
   for (const { fine, grade, w, landings = [] } of trails) {
     const n = fine.length,
-      low = fine.map(([x, z]) => ground(x, z)),
+      stops = [0, n - 1],
+      low = fine.map(([x, z], i) => {
+        const y = ground(x, z);
+        if (fixedBed?.(x, z, y)) stops.push(i);
+        return y;
+      }),
       high = low.slice();
     const distance = [0];
     for (let i = 1; i < n; i++) distance.push(distance[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1]));
-    const stops = [0, n - 1];
     for (const { x, z } of landings) {
       let closest = 0;
       for (let i = 1; i < n; i++)

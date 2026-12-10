@@ -11,13 +11,14 @@ import { sampleSurface } from './sampled-surface.js';
  * Colour is linear RGB. Noise(x,y) is a smooth seeded value in [0,1]. */
 export function carvedOutcrop(builder, { ground, width, depth, height, reliefs = [], colour, noise, columns = 160, rows = 48 }) {
   const half = width / 2;
-  const cut = (x, y) => {
+  const cut = (x, y, hollows = false) => {
     let result = 0;
     for (const face of reliefs) {
       const u = (x - face.x) / face.width,
         v = (y - face.y) / face.height;
       if (Math.abs(u) > 1.2 || Math.abs(v) > 1.2) continue;
       for (const [cx, cy, rx, ry, lift, slant = 0] of face.marks) {
+        if (hollows && lift >= 0) continue;
         const dx = u - cx,
           dy = v - cy - slant * dx;
         const d = (dx / rx) ** 2 + (dy / ry) ** 2;
@@ -43,7 +44,11 @@ export function carvedOutcrop(builder, { ground, width, depth, height, reliefs =
     const a = u * TAU,
       x = half * Math.sin(a),
       vein = v * crest(a) * 2.3 + x * 0.27;
-    return dim(colour, 0.83 + 0.28 * noise(x * 0.4, v * height * 0.58) + 0.09 * Math.sin(vein));
+    const bed = v * crest(a),
+      surfaceX = x * (1 - 0.13 * v),
+      y = ground(surfaceX, depth * Math.cos(a) * 0.5) + bed - (1 - v) * 1.1,
+      shade = Math.cos(a) > 0 ? Math.max(0.52, 1 + cut(surfaceX, y, true) * 0.68) : 1;
+    return dim(colour, (0.83 + 0.28 * noise(x * 0.4, v * height * 0.58) + 0.09 * Math.sin(vein)) * shade);
   };
   sampleSurface(builder, columns, rows, point, tint, { flip: true, blend: true });
   sampleSurface(

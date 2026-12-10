@@ -113,3 +113,16 @@ test('a graded crossing keeps its shallow channel below water', () => {
   assert.equal(gradedTrailHeight(12.5, tread, 12), 14);
   assert.equal(gradedTrailHeight(11.5, { y: 10.5, mix: 0.5 }, 12), 11);
 });
+
+test('a surveyed ford eases both dry approaches down to the bed', () => {
+  const points = Array.from({ length: 31 }, (_, x) => [x, 0]);
+  const ground = x => (x === 15 ? 0 : 2);
+  const cells = gradeTrailCells(
+    [{ fine: points, grade: 0.25, w: 2 }],
+    { x0: 0, z0: 0, spacing: 1, stride: 31 },
+    ground,
+    (_x, _z, y) => y < 1,
+  );
+  assert.equal(cells.get(15).y, 0);
+  for (let i = 1; i < 31; i++) assert.ok(Math.abs(cells.get(i).y - cells.get(i - 1).y) <= 0.25);
+});
