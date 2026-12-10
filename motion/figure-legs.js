@@ -27,7 +27,7 @@ const plantedAt = angle => clamp(-HIP * Math.sin(angle), -MAX_STANCE, MAX_STANCE
  *   knees, feet and toes; beastLegs(a, w): a beast's two swinging legs.
  */
 function createFigureLegs({ motionOf, stride, seat }) {
-  const { freeKnees, kneeOf } = seat;
+  const { crossedLeg, freeKnees, kneeOf, placedSeat } = seat;
   const _collapse = {
     trunkPitchShare: 0,
     hipCollapseDrop: 0,
@@ -257,6 +257,23 @@ function createFigureLegs({ motionOf, stride, seat }) {
     a.toesR.rotation.x = (gait ? gait.toesR * onFeet : 0) + (w.kneeling ? (legsOff - seated) * KNEEL_TOES : 0);
     a.shinL.rotation.x = shinL;
     a.shinR.rotation.x = shinR;
+    const crossSeat = !a.mount && seated > 0.01 && placedSeat(a);
+    if (crossSeat && crossSeat.cross) crossLegs(a, seated);
+  }
+  // A cross-legged sitter's legs, as far as it is seated: its thighs out over the seat and its shins crossed before it.
+  function crossLegs(a, seated) {
+    for (const left of [true, false]) {
+      const leg = crossedLeg(a, left),
+        thigh = left ? a.legL : a.legR,
+        foot = left ? a.footL : a.footR;
+      thigh.rotation.set(
+        lerp(thigh.rotation.x, leg.x, seated),
+        lerp(thigh.rotation.y, leg.y, seated),
+        lerp(thigh.rotation.z, leg.z, seated),
+      );
+      (left ? a.shinL : a.shinR).rotation.x = lerp((left ? a.shinL : a.shinR).rotation.x, leg.knee, seated);
+      foot.rotation.set(lerp(foot.rotation.x, leg.foot, seated), 0, foot.rotation.z * (1 - seated));
+    }
   }
   // A beast's legs (not one's on a skeleton of its own) swing as its walk has them.
   function beastLegs(a, w) {

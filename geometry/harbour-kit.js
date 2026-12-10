@@ -74,6 +74,19 @@ export function craneX(x, half, bollardFrom = HARBOUR_WATERFRONT.bollardFrom, bo
 }
 
 /**
+ * Where the quay's bollards stand along it, as `quayside` lays them (before any opening is left clear of them).
+ * @param {number} half - Quay half-length in metres.
+ * @param {number} [bollardFrom=10] - Distance from each quay end to the first bollard in metres.
+ * @param {number} [bollardStep=8] - Spacing between bollards in metres.
+ * @returns {number[]} Along-quay coordinates in metres.
+ */
+export function bollardsAlong(half, bollardFrom = HARBOUR_WATERFRONT.bollardFrom, bollardStep = HARBOUR_WATERFRONT.bollardStep) {
+  const along = [];
+  for (let x = -half + bollardFrom; x <= half - bollardFrom; x += bollardStep) along.push(x);
+  return along;
+}
+
+/**
  * Computes the walkable stone floor record for a quay apron in a harbour frame (`u` along quay, `v` inland).
  * @param {{ yaw: number, world: (u: number, v: number) => [number, number] }} frame - Port local-to-world frame.
  * @param {number} half - Quay half-length in metres.

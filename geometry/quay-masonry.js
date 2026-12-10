@@ -10,6 +10,14 @@ import { C, defaultUnitShapes, TRS } from './primitives.js';
 import { buildAshlarWall } from './ruins-masonry.js';
 import { sampleSurface } from './sampled-surface.js';
 
+// A parapet's iron spike: the side of its square bar, the bar's length out of the stone and how far it is driven in, in
+// metres, and its rise above level, radians.
+const SPIKE_BAR = 0.07,
+  SPIKE_LENGTH = 0.6,
+  SPIKE_DRIVEN = 0.06,
+  SPIKE_CLEAR = 0.6, // how far along the wall a spike keeps from a bollard before it
+  SPIKE_RISE = 0.44;
+
 /** Walkable rectangle at the centre of a paved surface in port coordinates (u along shore, v inland). */
 function stoneDeck(frame, u, v, hx, hz, y) {
   const [x, z] = frame.world(u, v);
@@ -162,13 +170,13 @@ export function createQuayMasonry({
 
   /**
    * A low wall along the waterfront with a continuous, walkable coping. Give each side of a landing its own run.
-   * Optional iron spikes stand on the waterward margin, leaving the landward side of the coping free.
+   * Optional iron spikes jut from the sea face below the coping, which stays clear to walk and sit on.
    * @param {object} gb - Stone and ironwork geometry builder.
    * @param {Function} rng - Seeded random source.
    * @param {object} frame - Port world transform.
-   * @param {{at: [number,number], length: number, width: number, base: number, height: number, stone: number, spikeStep?: number}} spec - Centre [along, inland], full coping dimensions, base elevation, total height and spike spacing in metres (zero for plain stone).
+   * @param {{at: [number,number], length: number, width: number, base: number, height: number, stone: number, spikeStep?: number, keepClear?: number[]}} spec - Centre [along, inland], full coping dimensions, base elevation, total height and spike spacing in metres (zero for plain stone), and where along the quay something stands before the sea face (a bollard), so that no spike is driven there.
    */
-  function quayParapet(gb, rng, frame, { at: [u, v], length, width, base, height, stone, spikeStep = 0 }) {
+  function quayParapet(gb, rng, frame, { at: [u, v], length, width, base, height, stone, spikeStep = 0, keepClear = [] }) {
     const z = -v;
     const left = u - length / 2;
     const top = base + height;
@@ -191,13 +199,31 @@ export function createQuayMasonry({
       gb.box(left + (i + 0.5) * pitch, top - cap, z, pitch - 0.012, cap, width, color(stone, 0.055, rng));
     }
     const spikes = spikeStep > 0 ? Math.floor(length / spikeStep) : 0;
+    // Each spike is driven into the sea face below the coping through an iron strap plate. It juts out to sea, rising
+    // a little, and its point stays at about coping height, so anyone sitting on the coping is clear of it.
+    // The masonry's face under the coping, which overhangs it a little.
+    const face = z + (width - 0.12) / 2,
+      root = top - cap - Math.min(0.16, (height - cap) * 0.3),
+      tilt = Math.PI / 2 - SPIKE_RISE,
+      [rise, out] = [Math.cos(tilt), Math.sin(tilt)];
     for (let i = 0; i < spikes; i++) {
       const x = u + (i + 0.5 - spikes / 2) * spikeStep;
-      // Iron dogs are strapped to the sea face: feet and clothing on the coping stay clear.
-      const edge = z + width / 2 + 0.1;
-      gb.box(x, top - 0.35, edge - 0.09, 0.3, 0.27, 0.25, dim(ringColor, 1.4));
-      gb.box(x, top - 0.31, edge, 0.17, 1.04, 0.17, ringColor, Math.PI / 4);
-      gb.add(shapes.pyr, dim(ringColor, 1.35), transform(x, top + 0.73, edge, 0.25, 0.34, 0.25, Math.PI / 4));
+      if (keepClear.some(c => Math.abs(c - x) < SPIKE_CLEAR)) continue;
+      gb.box(x, root - 0.15, face + 0.012, 0.17, 0.3, 0.025, dim(ringColor, 1.4));
+      // The bar starts inside the stone, as if it were driven in.
+      gb.box(
+        x,
+        root - SPIKE_DRIVEN * rise,
+        face - SPIKE_DRIVEN * out,
+        SPIKE_BAR,
+        SPIKE_LENGTH + SPIKE_DRIVEN,
+        SPIKE_BAR,
+        ringColor,
+        0,
+        tilt,
+      );
+      const tip = SPIKE_LENGTH - 0.01;
+      gb.add(shapes.pyr, dim(ringColor, 1.35), transform(x, root + tip * rise, face + tip * out, 0.1, 0.2, 0.1, 0, tilt));
     }
     return stoneDeck(frame, u, v, length / 2, width / 2, top);
   }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, Mesh, Raycaster, Vector3 } from 'three';
 import { GB } from '../geometry/builder.js';
-import { CRANE_EDGE, HARBOUR_WATERFRONT, craneX, createHarbourKit, quayDeck } from '../geometry/harbour-kit.js';
+import { CRANE_EDGE, HARBOUR_WATERFRONT, bollardsAlong, craneX, createHarbourKit, quayDeck } from '../geometry/harbour-kit.js';
 import { buildGangway } from '../geometry/harbour-gangway.js';
 import { createHouseKit } from '../geometry/house-kit.js';
 import { createUnitShapes } from '../geometry/primitives.js';
@@ -298,14 +298,40 @@ test('the stem, both projecting shoulders and a split parapet meet their floors 
     assert.equal(floor, h);
     assert.ok(Math.abs(drawn - floor) < 0.011);
   }
-  const [, tip] = heights(-21, -0.9);
-  assert.ok(Math.abs(tip - (top + 0.7 + 1.07)) < 0.001);
+  // A spike juts from the masonry's sea face (1.06 m out from the wall's middle) below the coping, rising 0.44 rad: 0.3 m
+  // out, the top of its bar is that far up the slope from its root, 0.32 m under the coping's top.
+  const [, bar] = heights(-21, -0.76);
+  assert.ok(Math.abs(bar - (top + 0.38 + 0.3 * Math.tan(0.44) + 0.035 / Math.cos(0.44))) < 0.002, `spike bar at ${bar}`);
+  assert.ok(bar < top + 0.7);
   const [firstTread, firstStone] = heights(-10.22, 17.1);
   assert.ok(Math.abs(firstTread - (top - 0.19)) < 0.001 && Math.abs(firstStone - firstTread) < 0.001);
   const [pileFloor, pileCap] = heights(2, 21.03);
   assert.equal(pileFloor, -Infinity);
   assert.ok(Math.abs(pileCap - (top + 0.12)) < 0.001);
   assert.ok(decks.every(deck => deck.surface === 'stone'));
+});
+
+test('a parapet drives no spike where a bollard stands before its sea face', () => {
+  assert.deepEqual(bollardsAlong(40), [-30, -22, -14, -6, 2, 10, 18, 26]);
+  const gb = new GB();
+  const frame = { yaw: 0, world: (u, v) => [u, -v] };
+  const masonry = createQuayMasonry();
+  const top = 2;
+  // Spikes at -3, -1, 1 and 3 along; a bollard at -1.2 takes the place of the second.
+  masonry.quayParapet(gb, mulberry32(3), frame, {
+    at: [0, 1.6],
+    length: 8,
+    width: 1.2,
+    base: top,
+    height: 0.7,
+    stone: 0xab9c85,
+    spikeStep: 2,
+    keepClear: [-1.2],
+  });
+  const mesh = new Mesh(gb.build());
+  const drawn = u => new Raycaster(new Vector3(u, 10, -0.76), new Vector3(0, -1, 0)).intersectObject(mesh)[0]?.point.y;
+  assert.equal(drawn(-1), undefined);
+  for (const u of [-3, 1, 3]) assert.ok(Math.abs(drawn(u) - (top + 0.38 + 0.3 * Math.tan(0.44) + 0.035 / Math.cos(0.44))) < 0.002);
 });
 
 test('a boarding ramp follows the boards up over the rail and down to the ship in a rotated berth', () => {
