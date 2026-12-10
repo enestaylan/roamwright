@@ -19,7 +19,7 @@
 
 import { spacedCurve } from '../math/curve.js';
 import { lerp, sstep } from '../math/scalar.js';
-import { nearestPathPoint, pathBox } from './path-field.js';
+import { nearestPathPoint, pathBox, pathSections } from './path-field.js';
 
 /**
  * @typedef {object} River
@@ -195,7 +195,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       reach = r.gorge ? Math.max(REACH, r.width * 0.5 + r.gorge.walls + r.gorge.shoulder) : REACH;
     // where along the line (0 source, 1 the end of the cut) the mouth lies
     const mouthT = (upstream - 1) / (n - 1);
-    return { ...r, line, n, box: pathBox(line), level, fords, mouth, mouthT, pastStep, reach };
+    return { ...r, line, n, box: pathBox(line), sections: pathSections(line), level, fords, mouth, mouthT, pastStep, reach };
   }
   // The lowest a river into the sea leaves the ground `h` at the place `near` last found, past its mouth: from its bed at the
   // mouth rising over MOUTH_EASE metres to FORD_DEPTH under the sea where the ground stands out of it, and to the sea's own floor

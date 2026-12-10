@@ -41,6 +41,7 @@ export { createUnitShapes, createFigureUnitShapes, goredDomeGeometry } from './p
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { buildChunkArrays, buildFineChunkArrays } from './terrain-chunk-arrays.js';
 export { createLand } from './land.js';
+export { nearestPathPoint, pathBox, pathSections } from './path-field.js';
 export { ellipticalCover } from './land-clearings.js';
 export { createLandSheet } from './land-sheet.js';
 export {
