@@ -5,7 +5,7 @@
  */
 import { lerp, sstep } from '../math/scalar.js';
 import { ARM_L, CHEST, FOOT_L, FOOT_R, HAIR, PELVIS, ROOT, SHIN_L, SHIN_R, TOE_L, TOE_R } from '../motion/figure-bones.js';
-import { HAIR_FAR, HAIR_NEAR, isHair } from './hair-tags.js';
+import { HAIR_FAR, SHORT_FUR, isHair } from './hair-tags.js';
 import { PLAIN_SKIN_TAG } from './skin-pattern-tags.js';
 
 // A body's skin shared out between the bones its builders do not name, once it is built (figure-body.js). Every
@@ -105,7 +105,7 @@ function tagBodyFur(parts, lod) {
     const k = i * 3;
     aTag[i] = lod
       ? HAIR_FAR
-      : HAIR_NEAR + 0.5 + 0.46 * Math.tanh(2.3 * position[k] + 1.4 * position[k + 2] + 0.05 * Math.sin(7 * position[k + 1]));
+      : SHORT_FUR + 0.25 + 0.23 * Math.tanh(2.3 * position[k] + 1.4 * position[k + 2] + 0.05 * Math.sin(7 * position[k + 1]));
   }
 }
 

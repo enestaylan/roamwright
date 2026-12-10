@@ -43,6 +43,15 @@ const KNEE = -0.46,
     [-0.82, 0.042, 0.048, 0, -0.002], //    the ankle
     [-0.868, 0.042, 0.052, 0, 0.004],
   ],
+  // Bare calf, Achilles tendon and ankle. It grows directly from the knee, with no tucked trouser or boot rim.
+  CALF = [
+    [-0.55, 0.053, 0.06, 0.002, -0.007],
+    [-0.61, 0.055, 0.066, 0.003, -0.016],
+    [-0.68, 0.049, 0.055, 0.002, -0.014],
+    [-0.76, 0.033, 0.042, 0.001, -0.008],
+    [-0.83, 0.032, 0.036, 0.002, -0.003],
+    [-0.868, 0.033, 0.042, 0.002, 0.004],
+  ],
   // The boot's foot, heel to toe: how far before the leg's line, half-width, and how high its top stands off the ground.
   GROUND = -0.934, // the ground under the hip's joint
   SOLE = 0.02, //     how thick the sole is,
@@ -126,8 +135,8 @@ function legs(fig) {
     top = (fig.trunk.hipX + THIGH_OUT - THIGH_GAP) / 2,
     topX = THIGH_GAP + top - lx, // where the thigh's top has its middle, from the joint (inward is less)
     near = !lod,
-    legRows = near ? refined(LEG, TROUSERS.bands) : LEG,
-    bootRows = near ? refined(BOOT, BOOT_NEAR.bands) : BOOT,
+    legRows = near && !bare ? refined(LEG, TROUSERS.bands) : LEG,
+    bootRows = bare ? CALF : near ? refined(BOOT, BOOT_NEAR.bands) : BOOT,
     rand = mulberry32(fig.seed ^ LEG_SEED);
   for (const [s, upper] of [
     [-1, LEG_L],
@@ -142,7 +151,7 @@ function legs(fig) {
     for (const [y, rx, rz, out, fwd, low, fine] of legRows) {
       if (fig.L.legEnd === 'knee' && y < KNEE - 0.015) break;
       const own = sstep(-0.02, THIGH_OWN, y), // the thigh comes down from the hips' width and depth to its own
-        slack = near ? along(TROUSERS.slack, y) : 0,
+        slack = near && !bare ? along(TROUSERS.slack, y) : 0,
         ring = [
           y,
           lerp(top, rx * girth, own) + slack,
@@ -163,8 +172,10 @@ function legs(fig) {
       loft(body, s * lx, HIPS, 0, rings, 12, { joined: true });
       continue;
     }
-    rings.push([TUCK[0], TUCK[1] * girth, TUCK[2] * girth, s * TUCK[3], TUCK[4] * girth, c2, lower]);
-    rings[rings.length - 1].fine = true;
+    if (!bare) {
+      rings.push([TUCK[0], TUCK[1] * girth, TUCK[2] * girth, s * TUCK[3], TUCK[4] * girth, c2, lower]);
+      rings[rings.length - 1].fine = true;
+    }
     for (const [y, rx, rz, out, fwd, fine] of bootRows) {
       const ring = [y, rx * girth, rz * girth, s * out, fwd * girth, bare ? fig.skin : boot, lower];
       if (fine) ring.fine = true;
