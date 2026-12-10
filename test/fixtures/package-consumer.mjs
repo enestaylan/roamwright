@@ -907,3 +907,65 @@ consumerChain.dispose();
 assert.equal(typeof createHarbourKit().quayWall, 'function');
 assert.equal(MINE_PROPS_DEFAULTS.tower.height, 7.5);
 assert.equal(typeof createMineProps().propWatchTower, 'function');
+
+const {
+  CAMP_PART_DEFAULTS,
+  ERRAND_DEFAULTS,
+  HAMLET_DEFAULTS,
+  RING_CAMP_DEFAULTS,
+  assignErrand,
+  assignGateTravellers,
+  assignHarbourPorters,
+  buildArmyCamp,
+  buildCampFarForms,
+  buildPicketLine,
+  buildRingCamp,
+  buildRoundHut,
+  buildScatterCamp,
+  buildWagonCamp,
+  campFootprintStrip,
+  campWalker,
+  createCampGround,
+  createCampPart,
+  giveSettlementErrands,
+  inCamp,
+  isRoughGround,
+  keepCampEra,
+  layHamlet,
+  routeCampLooks,
+  staffGateTravellers,
+  stakeInstances,
+  standCampProps,
+  wayThrough,
+} = await import('roamwright');
+assert.equal(HAMLET_DEFAULTS.roadClear, 11);
+assert.equal(RING_CAMP_DEFAULTS.horses, 14);
+assert.equal(ERRAND_DEFAULTS.body, 0.48);
+assert.equal(CAMP_PART_DEFAULTS.nearSeen, 300);
+for (const fn of [
+  assignErrand,
+  assignGateTravellers,
+  assignHarbourPorters,
+  buildArmyCamp,
+  buildCampFarForms,
+  buildPicketLine,
+  buildRingCamp,
+  buildRoundHut,
+  buildScatterCamp,
+  buildWagonCamp,
+  campFootprintStrip,
+  campWalker,
+  createCampGround,
+  createCampPart,
+  giveSettlementErrands,
+  inCamp,
+  isRoughGround,
+  keepCampEra,
+  layHamlet,
+  routeCampLooks,
+  staffGateTravellers,
+  stakeInstances,
+  standCampProps,
+  wayThrough,
+])
+  assert.equal(typeof fn, 'function');
