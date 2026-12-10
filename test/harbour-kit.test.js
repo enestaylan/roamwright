@@ -249,6 +249,8 @@ test('the stem, both projecting shoulders and a split parapet meet their floors 
       reach: 12,
       stemWidth: 8,
       headWidth: 24,
+      fenderReach: 1.2,
+      sea: 0.5,
       headDepth: 6,
       foot: -5,
       top,
@@ -281,7 +283,7 @@ test('the stem, both projecting shoulders and a split parapet meet their floors 
   for (const [x, z] of [
     [-9, 13.8],
     [13, 13.8],
-    [2, 20.3],
+    [5, 20.3],
   ])
     assert.deepEqual(heights(x, z), [-Infinity, -Infinity]);
   // Sitting room behind the row of spikes; an unspiked run and a four-metre-wide landing between the two walls.
@@ -294,8 +296,13 @@ test('the stem, both projecting shoulders and a split parapet meet their floors 
     assert.equal(floor, h);
     assert.ok(Math.abs(drawn - floor) < 0.011);
   }
-  const [seat, tip] = heights(-21, -1.12);
-  assert.ok(Math.abs(tip - seat - 0.42) < 0.001);
+  const [, tip] = heights(-21, -0.9);
+  assert.ok(Math.abs(tip - (top + 0.7 + 1.07)) < 0.001);
+  const [firstTread, firstStone] = heights(-10.22, 17.1);
+  assert.ok(Math.abs(firstTread - (top - 0.19)) < 0.001 && Math.abs(firstStone - firstTread) < 0.001);
+  const [pileFloor, pileCap] = heights(2, 21.03);
+  assert.equal(pileFloor, -Infinity);
+  assert.ok(Math.abs(pileCap - (top + 0.12)) < 0.001);
   assert.ok(decks.every(deck => deck.surface === 'stone'));
 });
 

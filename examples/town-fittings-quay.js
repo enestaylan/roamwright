@@ -6,6 +6,7 @@ import { C } from 'roamwright/geometry/primitives.js';
 export function buildMerchantQuay(K, harbourKit, buildRng, seed, mooredSpecs) {
   const frame = K.f;
   const quayHeight = K.p.quay;
+  const fenderReach = 1.1;
   const quayStone = 0xd6ccb4;
   harbourKit.quayside(K.stone, buildRng, 118, quayHeight, quayStone, -72, { opening: [0, 8] });
   const quayRng = mulberry32(seed * 11);
@@ -16,6 +17,7 @@ export function buildMerchantQuay(K, harbourKit, buildRng, seed, mooredSpecs) {
       stemWidth: 8,
       headWidth: 26,
       headDepth: 7,
+      fenderReach,
       top: quayHeight,
       stone: quayStone,
     }),
@@ -32,7 +34,8 @@ export function buildMerchantQuay(K, harbourKit, buildRng, seed, mooredSpecs) {
     }),
   );
   const coaster = SHIP_PRESETS.cog;
-  mooredSpecs.push({ spec: coaster, x: 4, sea: 0, z: 32, yaw: Math.PI / 2, len: coaster.len, seed });
+  const berth = 2.1 + 18 + 7 + fenderReach + coaster.beam + 0.2;
+  mooredSpecs.push({ spec: coaster, x: 4, sea: 0, z: berth, yaw: Math.PI / 2, len: coaster.len, seed });
   buildGangway(K.wood, frame, K.sp.decks, {
     x: 4,
     width: 1.4,
@@ -40,8 +43,8 @@ export function buildMerchantQuay(K, harbourKit, buildRng, seed, mooredSpecs) {
     rail: C(0x5a4632),
     profile: [
       [26, quayHeight + 0.12],
-      [32 - coaster.beam * 0.93, coaster.waist + coaster.rail + 0.12],
-      [31.6, coaster.waist + 0.08],
+      [berth - coaster.beam * 0.93, coaster.waist + coaster.rail + 0.12],
+      [berth - 0.4, coaster.waist + 0.08],
     ],
   });
   harbourKit.pier(K.wood, buildRng, frame, -54, 34, quayHeight, { angle: 0.22 }); // turned off straight out
