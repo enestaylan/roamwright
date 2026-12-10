@@ -286,6 +286,29 @@ export const seaBody = (water = {}) => {
   return `/* glsl */
         vec3 seaTransmittance = exp(-${glslVec3(absorption)} * opticalPath);
         body = mix(uDeep, ${glslVec3(shallow)} * uLum, seaTransmittance);
+        if (vBank.y > 1.0001) {
+          float reach = vBank.z, side = vBank.w;
+          // The outflow meanders. Different stretches of its two flanks entrain different amounts of clear water.
+          vec2 drift = vec2(reach * 11.0 - uTime * 0.004, side * 1.8);
+          float billow = seaNoise(drift + vec2(4.7, 8.1)) - 0.5;
+          side -= 0.19 * sin(reach * 10.0) + 0.56 * billow;
+          float station = 4.2 * reach + 0.13 * sin(17.0 * reach) + (side > 0.0 ? 0.34 : 0.0) - uTime * 0.0018;
+          float cell = floor(station), flank = sign(side);
+          float shear = seaHash(vec2(cell + 1.0, flank));
+          float core = 0.75 + 0.27 * shear;
+          vec2 rim = vec2((fract(station) - 0.5) * 1.8, abs(side) - core);
+          float turn = (1.3 + 3.9 * shear + 0.35 * sin(cell + uTime * 0.032))
+                     * (1.0 - smoothstep(0.0, 0.6 + 0.23 * shear, length(rim)));
+          float folded = core + dot(rim, vec2(sin(turn), cos(turn)));
+          // Fine streaks follow the folded interface. Their broken tips and variable concentration soften as the load falls.
+          float streak = seaNoise(vec2(reach * 24.0 - uTime * 0.012, folded * 9.0 + 2.6 * billow));
+          float front = folded + 0.3 * (streak - 0.5);
+          float load = (vBank.y - 1.0) * (1.0 - smoothstep(0.43, 1.16, front)) * (0.76 + 0.24 * streak);
+          // Suspended grains return the light falling into the water. In a dark sky the background
+          // sea still supplies the body colour, with just the sediment contrast the moon can reveal.
+          vec3 incident = min(vec3(1.0), uZenith + uSunCol * max(uSunDir.y, 0.0));
+          body = mix(body, uPlumeColor * uLum * (0.87 + 0.16 * streak), load * incident);
+        }
         body = mix(body, ${glslVec3(surf)} * uLum, surf * 0.45);`;
 };
 /**
