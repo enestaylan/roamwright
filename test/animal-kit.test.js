@@ -510,3 +510,15 @@ test('readyStillHorses pre-builds base rigs from worker skin arrays identically 
   forgetStillHorses(optsA);
   forgetStillHorses(optsB);
 });
+
+test('a shortened foreleg keeps the shoulder and removes the lower bones at both details', () => {
+  for (const side of [-1, 1]) {
+    for (const parts of canineBodies({ breed: 'cur', missingForeleg: side })) {
+      const bones = new Set(parts.skinIndex.filter((_, i) => parts.skinWeight[i] > 0));
+      const missing = side < 0 ? 0 : 1;
+      assert.ok(bones.has(LEGS[missing]));
+      assert.ok(!bones.has(LEGS[missing] + 3));
+      assert.ok(bones.has(LEGS[1 - missing] + 3));
+    }
+  }
+});

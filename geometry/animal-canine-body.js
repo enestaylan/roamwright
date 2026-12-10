@@ -225,7 +225,7 @@ function thighOf(A, p) {
 }
 
 // A leg from the shoulder blade or the rump to the knuckle, then the paw: pads, toes and claws.
-function leg(b, A, p, coat, detail, s, hind) {
+function leg(b, A, p, coat, detail, s, hind, shortened = false) {
   const t = p.bone,
     f = LEGS[(hind ? 2 : 0) + (s > 0 ? 1 : 0)],
     mix = (P, Q, k, dz = 0) => [P[0] + (Q[0] - P[0]) * k, P[1] + (Q[1] - P[1]) * k + dz],
@@ -252,6 +252,10 @@ function leg(b, A, p, coat, detail, s, hind) {
         at(A.knuckle, 0.03, 0.029, 0.029, 3),
         [A.knuckle[0] - 0.025, A.knuckle[1] + 0.004, 0, 0, 0, 3],
       ];
+  if (shortened) {
+    // Close the remaining upper arm above the elbow, under its own coat.
+    S.splice(4, S.length, at(mix(A.shoulder, A.elbow, 0.75), 0.038, 0.046, 0.05, 1), at(mix(A.shoulder, A.elbow, 0.81), 0, 0, 0, 1));
+  }
   tube(b, S, {
     x: s * (hind ? A.hx : A.sx),
     side: s,
@@ -274,7 +278,7 @@ function leg(b, A, p, coat, detail, s, hind) {
         return true;
       }),
   });
-  paw(b, A, p, coat, detail, s, hind, f + 3);
+  if (!shortened) paw(b, A, p, coat, detail, s, hind, f + 3);
 }
 
 function paw(b, A, p, coat, detail, s, hind, bone) {
@@ -356,7 +360,7 @@ function canineParts(L, p, A, H, HM, detail, twoFaced, options) {
   b.M = new THREE.Matrix4().makeScale(WITHERS, WITHERS, WITHERS);
   trunk(b, A, p, coat, detail);
   for (const s of [-1, 1]) {
-    leg(b, A, p, coat, detail, s, false);
+    leg(b, A, p, coat, detail, s, false, L.missingForeleg === s);
     leg(b, A, p, coat, detail, s, true);
   }
   tail(b, A, p, coat, detail);
@@ -398,7 +402,7 @@ function canineRig(L, options = NO_ANIMAL_OPTIONS) {
  * The arrays of a canine's two meshes, [far, near], as `geometryOf` (geometry/builder.js) takes them, the near one at detail
  * `near`: 2 a figure's, 1 the middle skin a herd's nearest few wear (motion/animal-canine-cast.js), 0 the far arrays standing for
  * both (a rat of a swarm is never seen near). Arithmetic only, so a pool's workers can build them.
- * @param {{ breed?: string }} L Its look (`breedOf` of animal-canine-breeds.js), with its colours c1, c2 and c3 (sRGB hex).
+ * @param {{ breed?: string, missingForeleg?: number }} L Its look, optional missing foreleg (-1 or +1), and its colours c1, c2 and c3 (sRGB hex).
  * @param {number} [near] The near mesh's detail.
  * @param {boolean} [twoFaced] For a material that shows only the side a triangle faces (a herd's), the ears drawn on both faces.
  * @param {import('./animal-options.js').AnimalKitOptions} [options]
