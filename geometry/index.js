@@ -291,6 +291,8 @@ export {
 export { addFaceMask } from './figure-mask.js';
 export { chainBones, sweepTube } from './swept-tube.js';
 export { boneHelm } from './figure-headwear.js';
+export { wallLizardParts } from './wall-lizard.js';
+export { wallLizardPerches, WALL_PERCH_STRIDE } from './wall-lizard-perches.js';
 export { catBodies, catRig } from './animal-cat-body.js';
 export { FLY_LOOK, flyShape } from './flier-shapes.js';
 export { addSegmentedTail } from './segmented-tail.js';

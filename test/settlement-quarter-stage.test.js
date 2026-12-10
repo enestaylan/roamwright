@@ -38,7 +38,9 @@ class StubBatch extends THREE.Object3D {
   dropUpload(ticket) {
     this.droppedUploads.push(ticket);
   }
-  show() {}
+  show(id) {
+    assert.ok(this.pieces.has(id), 'cannot show a removed piece');
+  }
   setView() {}
   remove(id) {
     this.pieces.delete(id);
@@ -48,6 +50,24 @@ class StubBatch extends THREE.Object3D {
   }
   pack() {}
   empty() {}
+}
+
+function houseAt(x, z, seed) {
+  return {
+    x,
+    y: 0,
+    z,
+    w: 8,
+    d: 8,
+    h: 7,
+    rot: 0,
+    form: 'gable',
+    style: 'any',
+    col: [0.6, 0.5, 0.4],
+    rc: [0.4, 0.2, 0.1],
+    seed,
+    rise: 3,
+  };
 }
 
 test('prepareQuarters drops out-of-range departure blocks, reserves once, and routes destination uploads through preShow', async () => {
@@ -87,21 +107,6 @@ test('prepareQuarters drops out-of-range departure blocks, reserves once, and ro
   });
 
   const q = new Quarter(town, new THREE.Group(), { cell: 40 });
-  const houseAt = (x, z, seed) => ({
-    x,
-    y: 0,
-    z,
-    w: 8,
-    d: 8,
-    h: 7,
-    rot: 0,
-    form: 'gable',
-    style: 'any',
-    col: [0.6, 0.5, 0.4],
-    rc: [0.4, 0.2, 0.1],
-    seed,
-    rise: 3,
-  });
   // Departure block near (0, 0) and two destination blocks near (1000, 0).
   q.add(houseAt(10, 10, 1), [1]);
   q.add(houseAt(1005, 5, 2), [2]);
@@ -143,4 +148,44 @@ test('prepareQuarters drops out-of-range departure blocks, reserves once, and ro
   assert.equal(first + second, 1, 'serialized overlapping calls install the block once without crashing');
   assert.ok(q.list[4].held > 0);
   assert.equal(q.job, null);
+});
+
+test('staged arrival keeps active and queued dissolves intact until small parts can be dropped', async () => {
+  const camera = new THREE.PerspectiveCamera();
+  const materials = Object.fromEntries(KINDS.map(kind => [kind, new THREE.MeshStandardMaterial()]));
+  let millis = 0;
+  const { Quarter, updateQuarters, prepareQuarters } = createQuarterStream({
+    houseKit: createHouseKit({ shapes }),
+    materials,
+    arriving: { value: 1 },
+    fading: material => material,
+    PieceBatch: StubBatch,
+    camera,
+    ground: () => 0,
+    reach: { near: 90, far: { reach: 400, most: 400, rise: 0 } },
+    handOver: { anyFrameDrawn: () => true, countHanded: () => {}, frameFull: () => false, shareLeft: () => Infinity },
+    now: () => millis,
+    dissolveMs: 100,
+  });
+  const q = new Quarter({ hide() {} }, new THREE.Group());
+  q.add(houseAt(20, 20, 1), [1]);
+  q.add(houseAt(60, 20, 2), [2]);
+  camera.position.set(20, 2, 20);
+  for (let i = 0; i < 4; i++) updateQuarters();
+  const [first, second] = q.list;
+  assert.ok(first.fading && second.fading, 'one block is arriving and the next awaits its turn');
+  const full = second.held;
+  camera.position.set(225, 2, 20);
+  await prepareQuarters(camera.position);
+  millis = 101;
+  updateQuarters();
+  assert.equal(first.fading, null);
+  assert.ok(second.fading);
+  assert.equal(second.held, full, 'the queued block starts with all its pieces');
+  millis = 202;
+  updateQuarters();
+  assert.equal(second.fading, null);
+  updateQuarters();
+  assert.ok(q.beyond(second), 'the small parts are out of reach');
+  assert.equal(second.held, full & ~q.beyond(second), 'only the shell remains after the dissolve');
 });

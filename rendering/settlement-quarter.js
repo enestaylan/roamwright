@@ -235,7 +235,7 @@ export function createQuarterStream({
         c.d = Math.sqrt(dx * dx + dz * dz);
         if (c.held && !c.building) {
           const gone = this.beyond(c) & c.held;
-          if (gone === c.held || (gone && !c.fading)) this.drop(c, gone); // a block dissolving in is let go whole, or not yet
+          if (gone) this.drop(c, gone);
         }
         if (c.building || c.fading) continue;
         if (c.held && !(c.held & SMALL) && rank > (farthest?.rank ?? 0)) farthest = c;
@@ -409,7 +409,7 @@ export function createQuarterStream({
           fades.endDissolve(c, false);
           outright = true;
         }
-      }
+      } else if (c.fading) return; // The arrival queue still owns these pieces until the whole block finishes fading in.
       if (outright) this.removePieces(c, kinds);
       else {
         const pieces = [];

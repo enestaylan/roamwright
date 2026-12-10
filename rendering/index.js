@@ -121,6 +121,7 @@ export { createPenFlocks, packPenAnimals } from './pen-flocks.js';
 export { createRiddenFlierCompany } from './flier-company.js';
 export { createCorvidFigure } from './flier-corvid-figure.js';
 export { createDragonFigure } from './dragon-figure.js';
+export { createWallLizards } from './wall-lizards.js';
 export { createToadFigure } from './toad-figure.js';
 export { FIGURE_ATTITUDES, gripHoldingMatrix, placePosedFigures, posedFigureGeometry } from './posed-figure.js';
 export { bakeStrideFrames, posedSkinGeometry } from './posed-skin.js';
