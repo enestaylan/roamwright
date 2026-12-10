@@ -359,7 +359,8 @@ export function buildCampRampart({
         );
       for (let t = t0 + K.stakeStep / 2; t < t1; t += K.stakeStep) {
         if (random() < K.stakeSkip) continue;
-        const [px, pz] = at(t + (random() - 0.5) * 0.2, K.bankWidth * 0.12 + (random() - 0.5) * 0.25);
+        const across = K.bankWidth * 0.12 + (random() - 0.5) * 0.25,
+          [px, pz] = at(t + (random() - 0.5) * 0.2, across);
         if (!keep(spot.x0 + px, spot.z0 + pz)) continue;
         const foot = spot.Y(px, pz) + K.bankHeight * 0.85,
           len = K.stakeLength * (0.85 + random() * 0.3),
