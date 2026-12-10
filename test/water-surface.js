@@ -83,6 +83,7 @@ export function run(canvas) {
     uMoleF: { value: [new THREE.Vector4()] },
     uQuay: { value: [new THREE.Vector4(), new THREE.Vector4()] },
   }).open;
+  sea.uniforms.uDeep.value.setRGB(0.01, 0.06, 0.1);
   const clear = sheetDepths(waterPlane(10, 10, 20, 20), () => 8),
     stained = clear.clone(),
     surface = new THREE.Mesh(clear, sea);
