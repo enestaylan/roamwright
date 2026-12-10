@@ -266,7 +266,7 @@ test('a blind garden passage keeps its walking width, closes its far end and gro
       solid: (...args) => solids.push(args),
     };
     const rng = () => assert.fail('the passage took a draw from the town');
-    garden.townGardens(K, rng, { town: { kept: [], palmPassage: passage } }, palms);
+    garden.townGardens(K, rng, { town: { kept: [] } }, palms, passage);
     return { solids, palms, kit: K.kit };
   }
   const { solids, palms, kit } = build();
