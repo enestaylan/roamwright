@@ -7,6 +7,7 @@
 import { dim } from '../math/color.js';
 import { createHash } from '../math/random.js';
 import { C, createUnitShapes } from './primitives.js';
+import { sampleSurface } from './sampled-surface.js';
 import { onWall, put, shape, wallBox } from './room-frame.js';
 
 const CAME = 0.018, // metres: the lead between two panes
@@ -16,6 +17,27 @@ const CAME = 0.018, // metres: the lead between two panes
   CROWN_GLASS = 0xf2ecd8, // old glass, a little yellow
   OAK_DOOR = 0x4f3a26,
   THRESHOLD = 0x7c7266;
+
+// Old glass takes mineral colour in winding tide marks. The slight bow in each pane breaks its reflection at the lead.
+function patinatedPane(R, W, along, bottom, depth, width, height, tone, stains, phase) {
+  const point = (u, v) => {
+    const bow = 0.008 * Math.sin(Math.PI * u) * Math.sin(Math.PI * v);
+    const [x, z] = onWall(W, along + u * width, depth + bow);
+    return [R.O.x + x, W.y + bottom + v * height, R.O.z + z];
+  };
+  const colour = (u, v) => {
+    const x = along + u * width,
+      y = bottom + v * height;
+    const run = Math.sin(1.8 * x + 0.9 * y) + 0.52 * Math.sin(4.3 * x - 2.1 * y + phase);
+    const film = (0.5 + 0.5 * Math.sin(3.6 * y + 3.2 * run + phase)) * (stains.length - 1);
+    const i = Math.floor(film),
+      a = stains[i],
+      b = stains[Math.min(i + 1, stains.length - 1)];
+    const mix = 0.26 + 0.53 * (0.5 + 0.5 * Math.sin(run + 1.9 * y + phase));
+    return tone.map((c, k) => c + (a[k] + (b[k] - a[k]) * (film - i) - c) * mix);
+  };
+  sampleSurface(R.B.glass, 4, 5, point, colour, { blend: true, flip: true });
+}
 
 /**
  * Makes the fills of a room's openings.
@@ -28,11 +50,13 @@ export function createRoomOpenings({ shapes: U = createUnitShapes(), hash = crea
   /**
    * A window: a timber frame set in the wall's depth, leaded panes of crown glass in it, a wide sill on the room's side. Its panes
    * go into the room's `glass` builder (lit by the sky beyond, as the room's glass material has it).
-   * @param {object} [o] - `frame` and `tint` (sRGB hex), `panes` ([across, down]; from the opening's size if not given), `bars`
-   * (iron bars outside the glass), `shutters` (inner shutters folded back against the reveal).
+   * @param {object} [o] - `frame` and `tint` (sRGB hex), `panes` ([across, down]; from the opening's size if not given),
+   * and optional `patina` (sRGB mineral colours for gently bowed panes of mottled glass).
+   * `bars` (iron bars outside the glass), `shutters` (inner shutters folded back against the reveal).
    * @returns {Function} The hole's fill: (room, wall frame, hole, wall thickness).
    */
   function glazed(o = {}) {
+    const stains = o.patina?.map(hex => C(hex));
     return (R, W, q, t) => {
       const frame = C(o.frame ?? FRAME),
         depth = -t * 0.45, // the frame stands a little back from the room's face
@@ -55,6 +79,10 @@ export function createRoomOpenings({ shapes: U = createUnitShapes(), hash = crea
       for (let i = 0; i < across; i++)
         for (let j = 0; j < down; j++) {
           const k = hash(i + Math.round(q.at * 10), j, 6301);
+          if (stains?.length) {
+            patinatedPane(R, W, q.at - gw / 2 + i * pw, y0 + fw + j * ph, depth - 0.01, pw, ph, dim(tint, 0.8 + 0.2 * k), stains, 1.7 * k);
+            continue;
+          }
           wallBox(
             R.B.glass,
             R,

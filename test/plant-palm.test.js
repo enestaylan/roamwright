@@ -23,6 +23,9 @@ test('a date palm stands on its foot with its crown at its height, its fronds ha
   assert.ok(hi[1] > DATE_PALM.height && hi[1] < DATE_PALM.height + 4, `its standing fronds rise over the crown (${hi[1]})`);
   assert.ok(hi[0] - lo[0] > 5 && hi[2] - lo[2] > 5, 'its head of fronds spreads several metres');
   assert.equal(triangles(parts), 544);
+  const pinnate = palmParts(mulberry32(5), { pinnate: true });
+  assert.equal(triangles(pinnate), triangles(parts));
+  assert.notDeepEqual(pinnate.position, parts.position);
   assert.ok(parts.color instanceof Uint8Array, 'compact: its colours as bytes');
   assert.equal(parts.position.length, parts.normal.length);
 });

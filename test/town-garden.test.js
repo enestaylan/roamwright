@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import * as THREE from 'three';
+import { gardenBoundary } from '../geometry/garden-boundary.js';
 import { createHouseKit } from '../geometry/house-kit.js';
 import { KIT_KEYS } from '../geometry/house-kit-frame.js';
 import { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from '../geometry/plant-garden.js';
@@ -248,4 +249,80 @@ test('a dry garden has no water, no flowers and no living tree, and draws the to
     assert.ok(dead.kit.wood.count > living.kit.wood.count); // the bare trees' limbs
     assert.equal(dead.kit.stain.count, 0); // no raked earth
   }
+});
+
+test('a blind garden passage keeps its walking width, closes its far end and grows its palms off the town stream', () => {
+  const passage = { u: 6, v: 31, width: 1.8, length: 21, gardenWidth: 6, palmsPerSide: 4, crownScale: 0.8 };
+  function build(near = true) {
+    const kit = createHouseKit({ shapes: createUnitShapes() });
+    const garden = createTownGarden({ ...kit });
+    const solids = [],
+      palms = [];
+    const K = {
+      kit: kit.kitNew(),
+      sp: { decks: [] },
+      f: { yaw: 0, world: (u, v) => [u, -v] },
+      Y: (u, v) => 1 + v / 60,
+      orders: [],
+      solid: (...args) => solids.push(args),
+    };
+    const rng = () => assert.fail('the passage took a draw from the town');
+    garden.townGardens(K, rng, { town: { kept: [] } }, palms, passage, near);
+    assert.equal(palms.length, 0);
+    const order = K.orders.find(order => order.pinnate);
+    return { solids, palms: order.palms, kit: K.kit };
+  }
+  const { solids, palms, kit } = build();
+  const blocked = (u, v) => solids.some(([x, z, hx, hz]) => Math.abs(u - x) <= hx && Math.abs(v - z) <= hz);
+  for (let v = passage.v; v < passage.v + passage.length - 0.4; v += 0.25)
+    for (const offset of [-0.9, 0, 0.9]) assert.equal(blocked(passage.u + offset, v), false);
+  assert.ok(blocked(passage.u, passage.v + passage.length));
+  assert.equal(palms.length, 8 * 16);
+  for (let i = 0; i < palms.length; i += 16) {
+    const u = palms[i + 12],
+      y = palms[i + 13],
+      v = -palms[i + 14],
+      scaleY = palms[i + 5];
+    assert.ok(Math.abs(u - passage.u) > passage.width / 2 + 0.8);
+    assert.ok(v > passage.v && v < passage.v + passage.length);
+    assert.ok(y >= 1 + v / 60 && scaleY > 0.77 && scaleY < 0.83);
+  }
+  const far = build(false);
+  assert.deepEqual(far.palms, palms);
+  assert.equal(far.kit.wall.count, 0);
+  assert.ok(kit.stone.count > 0 && kit.stain.count > 0);
+  const repeat = build();
+  assert.deepEqual(repeat.palms, palms);
+  assert.deepEqual(repeat.kit.wood.parts().position, kit.wood.parts().position);
+});
+
+test('chipped render, its broken edges and the stone bed partition one wall face', () => {
+  const kit = createHouseKit({ shapes: createUnitShapes() }).kitNew();
+  gardenBoundary(kit, { length: 22, height: 3.2, drop: 0.4, plaster: [1, 1, 1], stone: [0.6, 0.5, 0.4], rng: mulberry32(47) });
+  let area = 0,
+    rims = 0,
+    bedTriangles = 0;
+  for (const builder of [kit.wall, kit.stone]) {
+    const p = builder.positions;
+    for (let i = 0; i < builder.count; i += 9) {
+      if (builder === kit.stone) {
+        const depths = [p[i + 2], p[i + 5], p[i + 8]];
+        const atBed = depths.filter(z => Math.abs(z - 0.282) < 1e-6).length;
+        if (!atBed) continue; // coping
+        if (atBed < 3) {
+          assert.ok(depths.every(z => Math.abs(z - 0.282) < 1e-6 || Math.abs(z - 0.3) < 1e-6));
+          rims++;
+          continue;
+        }
+        bedTriangles++;
+      }
+      if (builder.normals[i + 2] <= 0) continue; // the back and ends have no street-facing area
+      const projected = ((p[i + 3] - p[i]) * (p[i + 7] - p[i + 1]) - (p[i + 4] - p[i + 1]) * (p[i + 6] - p[i])) / 2;
+      assert.ok(projected > 0, 'a triangle faces away from the street');
+      area += projected;
+    }
+  }
+  assert.ok(Math.abs(area - 22 * 4.2) < 1e-4);
+  assert.ok(rims > 0 && bedTriangles > 0);
+  assert.equal(kit.stain.count, 0);
 });

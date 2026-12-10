@@ -426,12 +426,15 @@ export function createTownWorks(options = {}) {
 
   function palmGrove(K, rng, spots) {
     const matrices = new Float32Array(spots.length * 16);
-    spots.forEach(([u, v, s = 1, y], i) => {
+    // A planted row may supply its height and turn so it does not advance the other trees' stream.
+    spots.forEach(([u, v, s = 1, y, heightScale, yaw], i) => {
       const [x, z] = K.f.world(u, v);
-      transform(x, y ?? K.Y(u, v), z, s, s * (0.8 + rng() * 0.5), s, rng() * TAU).toArray(matrices, i * 16);
+      transform(x, y ?? K.Y(u, v), z, s, heightScale ?? s * (0.8 + rng() * 0.5), s, yaw ?? rng() * TAU).toArray(matrices, i * 16);
     });
     const orderKey = typeof groveOrderKey === 'function' ? groveOrderKey(K) : groveOrderKey;
-    K.orders.push({ [orderKey]: matrices });
+    const order = { [orderKey]: matrices };
+    K.orders.push(order);
+    return order;
   }
 
   function townWorks(K, rng, plan, courts) {
