@@ -79,6 +79,13 @@ export function createDragonFigure({ look, form = DRAGON, material, parts, kind 
     B.push(...joints);
     return { joints, hind, side: Math.sign(x) };
   });
+  let jaw;
+  if (m.head.fangedJaw) {
+    jaw = new THREE.Bone();
+    jaw.position.set(0, m.head.at[1] - m.head.snout[1] * 0.6, m.head.at[2] - m.neck.at(-1));
+    B[m.headBone].add(jaw);
+    B.push(jaw);
+  }
   body.add(B[0]);
   body.updateMatrixWorld(true);
   body.bind(new THREE.Skeleton(B));
@@ -92,6 +99,7 @@ export function createDragonFigure({ look, form = DRAGON, material, parts, kind 
   group.scale.setScalar(size);
   return {
     group,
+    jaw,
     armL: left.shoulder,
     armR: right.shoulder,
     elbowL: left.elbow,

@@ -36,8 +36,11 @@ export const DRAGON = Object.freeze({
   tail: [-2.2, -6, -10, -13.5], // and the four of its tail back along it
   head: {
     at: [0, 2.75, 8.9], // where its middle lies
+    horns: true, // paired horns above the brow
+    fangedJaw: false, // a separate lower jaw on a hinge, with two rows of teeth
     snout: [0.75, 0.62, 0.8, 1.5], // its shape: half its breadth, half its height, half its length, and how much longer its muzzle is drawn
   },
+  backPlates: true,
   legs: {
     lengths: [1.2, 1.05, 0.6], // the thigh, the shin and the foot
     sole: 0.14, // from the toes' joint down to the sole
