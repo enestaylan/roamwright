@@ -3,6 +3,7 @@ import test from 'node:test';
 import { Matrix4, Mesh, Raycaster, Vector3 } from 'three';
 import { GB } from '../geometry/builder.js';
 import { CRANE_EDGE, HARBOUR_WATERFRONT, craneX, createHarbourKit, quayDeck } from '../geometry/harbour-kit.js';
+import { buildGangway } from '../geometry/harbour-gangway.js';
 import { createHouseKit } from '../geometry/house-kit.js';
 import { createUnitShapes } from '../geometry/primitives.js';
 import { mulberry32 } from '../math/random.js';
@@ -296,4 +297,43 @@ test('the stem, both projecting shoulders and a split parapet meet their floors 
   const [seat, tip] = heights(-21, -1.12);
   assert.ok(Math.abs(tip - seat - 0.42) < 0.001);
   assert.ok(decks.every(deck => deck.surface === 'stone'));
+});
+
+test('a boarding ramp follows the boards up over the rail and down to the ship in a rotated berth', () => {
+  const wood = new GB();
+  const yaw = 0.75;
+  wood.M = new Matrix4().makeRotationY(yaw).setPosition(16, 0, 4);
+  const frame = {
+    world: (u, v) => {
+      const point = new Vector3(u, 0, -v).applyMatrix4(wood.M);
+      return [point.x, point.z];
+    },
+  };
+  const decks = [];
+  buildGangway(wood, frame, decks, {
+    x: 2,
+    width: 2.1,
+    profile: [
+      [0, 2],
+      [8, 4],
+      [11, 3],
+    ],
+    boards: [0.4, 0.3, 0.2],
+    rail: [0.2, 0.2, 0.2],
+  });
+  const mesh = new Mesh(wood.build());
+  for (const [z, expected] of [
+    [0.1, 2.025],
+    [4, 3],
+    [7.99, 3.9975],
+    [8.01, 4 - 0.01 / 3],
+    [9.5, 3.5],
+    [10.9, 3 + 0.1 / 3],
+  ]) {
+    const [x, wz] = frame.world(2, -z);
+    const ray = new Raycaster(new Vector3(x, 10, wz), new Vector3(0, -1, 0));
+    assert.ok(Math.abs(deckTop(decks, x, wz) - expected) < 0.001);
+    assert.ok(Math.abs(ray.intersectObject(mesh)[0].point.y - expected) < 0.001);
+  }
+  assert.equal(deckTop(decks, ...frame.world(3.1, -3)), -Infinity);
 });

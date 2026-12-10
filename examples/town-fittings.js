@@ -35,6 +35,7 @@ import { createTrees } from 'roamwright/geometry/plant-trees.js';
 import { partsGeometry } from 'roamwright/geometry/foliage.js';
 import { C, TRS } from 'roamwright/geometry/primitives.js';
 import { createProps } from 'roamwright/geometry/props.js';
+import { buildGangway } from 'roamwright/geometry/harbour-gangway.js';
 import { oneOf } from 'roamwright/geometry/ship-kit.js';
 import { YARD_STOWED } from 'roamwright/geometry/ship-rig.js';
 import { townFrame } from 'roamwright/geometry/land-town-ground.js';
@@ -259,6 +260,19 @@ sp.decks.push(
     spikeStep: 1.8,
   }),
 );
+const coaster = SHIP_PRESETS.cog;
+mooredSpecs.push({ spec: coaster, x: 4, sea: 0, z: 32, yaw: Math.PI / 2, len: coaster.len, seed });
+buildGangway(K.wood, frame, sp.decks, {
+  x: 4,
+  width: 1.4,
+  boards: C(0x786048),
+  rail: C(0x5a4632),
+  profile: [
+    [26, QUAY_Y + 0.12],
+    [32 - coaster.beam * 0.93, coaster.waist + coaster.rail + 0.12],
+    [31.6, coaster.waist + 0.08],
+  ],
+});
 harbourKit.pier(K.wood, buildRng, frame, -54, 34, QUAY_Y, { angle: 0.22 }); // turned off straight out
 harbourKit.harbourGear(K.kit, buildRng, frame, -116, 12, QUAY_Y, 0, {
   half: 118,
