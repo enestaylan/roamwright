@@ -10,6 +10,9 @@ import { caninePose } from 'roamwright/motion/animal-canine-bearing.js';
 import { GB as GeometryBuilder } from 'roamwright/geometry/builder.js';
 import { membrane } from 'roamwright/geometry/membrane.js';
 
+import { wallLizardParts } from 'roamwright/geometry/wall-lizard.js';
+import { createWallLizards } from 'roamwright/rendering/wall-lizards.js';
+
 // Each of the kit's animals is drawn on its bones, and a walking horse's skin moves with its legs.
 export function run(canvas) {
   const size = 96,
@@ -79,6 +82,22 @@ export function run(canvas) {
       read(sceneOf(mesh), label);
       geo.dispose();
     }
+    const colony = createWallLizards(
+      {
+        parts: wallLizardParts(),
+        perches: new Float32Array([0, 1, 0, 1, 0, 0, 1, 0, 0, 0]),
+        range: 8,
+      },
+      skin,
+    );
+    const wallScene = sceneOf(colony.mesh);
+    colony.update(camera.position, true, 0);
+    read(wallScene, 'a lizard against a vertical wall');
+    colony.update(camera.position, false, 0);
+    renderer.render(wallScene, camera);
+    if (renderer.info.render.calls) throw Error('Wall lizards submitted a night draw');
+    colony.mesh.dispose();
+    colony.mesh.geometry.dispose();
     const sheet = new GeometryBuilder();
     membrane(
       sheet,

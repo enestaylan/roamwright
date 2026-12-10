@@ -130,6 +130,7 @@ export function createCityFortification(options = {}) {
   }
 
   function curtain(K, u0, v0, u1, v1, col) {
+    K.onCurtain?.(u0, v0, u1, v1, WALL_T); // The uninterrupted run between towers, before it is split into masonry bays.
     const len = Math.hypot(u1 - u0, v1 - v0);
     const n = Math.max(1, Math.round(len / 9));
     // A yaw turn by ang aligns the frame's local X axis along the run (where local Z is -v)
