@@ -286,6 +286,10 @@ export const seaBody = (water = {}) => {
   return `/* glsl */
         vec3 seaTransmittance = exp(-${glslVec3(absorption)} * opticalPath);
         body = mix(uDeep, ${glslVec3(shallow)} * uLum, seaTransmittance);
+        if (vBank.y > 1.0001) {
+          float sediment = (vBank.y - 1.0) * (0.91 + 0.06 * gust);
+          body = mix(body, uPlumeColor * uLum, sediment);
+        }
         body = mix(body, ${glslVec3(surf)} * uLum, surf * 0.45);`;
 };
 /**

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createWakes } from 'roamwright/rendering/wakes.js';
-import { createWaterMaterials, landWater, rippledStream } from 'roamwright/rendering/water-material.js';
+import { createWaterMaterials, landWater, rippledStream, sheetDepths, waterPlane } from 'roamwright/rendering/water-material.js';
+import { bakeSeaPlume } from 'roamwright/rendering/sea-plume.js';
 import { seaParameters } from 'roamwright/rendering/sea-shaders.js';
 import { createPlanarReflection } from 'roamwright/rendering/planar-reflection.js';
 import { streamGeometry } from 'roamwright/geometry/stream.js';
@@ -82,7 +83,11 @@ export function run(canvas) {
     uMoleF: { value: [new THREE.Vector4()] },
     uQuay: { value: [new THREE.Vector4(), new THREE.Vector4()] },
   }).open;
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2), sea));
+  const clear = sheetDepths(waterPlane(10, 10, 20, 20), () => 8),
+    stained = clear.clone(),
+    surface = new THREE.Mesh(clear, sea);
+  bakeSeaPlume(stained, sea, { mouth: { x: -2, z: 0 }, direction: [1, 0], length: 7, halfWidths: [2, 3], color: [0.4, 0.12, 0.02] });
+  scene.add(surface);
   const target = new THREE.WebGLRenderTarget(128, 128);
   renderer.setRenderTarget(target);
   const matchedScene = new THREE.WebGLRenderTarget(128, 128, { type: THREE.HalfFloatType, format: THREE.RGBFormat });
@@ -110,6 +115,17 @@ export function run(canvas) {
     throw Error('mirror state');
   renderer.render(scene, camera);
   if (!renderer.info.render.calls || renderer.getContext().getError()) throw Error('water drawing failed');
+  const clearPixels = new Uint8Array(SIZE * SIZE * 4),
+    plumePixels = new Uint8Array(clearPixels.length),
+    programs = renderer.info.programs.length;
+  renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, clearPixels);
+  surface.geometry = stained;
+  renderer.render(scene, camera);
+  renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, plumePixels);
+  if (!plumePixels.some((value, i) => i % 4 === 0 && value > clearPixels[i] + 4)) throw Error('sediment missing from sea');
+  if (renderer.info.programs.length !== programs || renderer.info.render.calls !== 1) throw Error('plume changed the sea program or draws');
+  clear.dispose();
+  stained.dispose();
   matchedScene.dispose();
   scene.clear();
   const stream = streamGeometry(
