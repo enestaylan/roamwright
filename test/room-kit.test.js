@@ -279,6 +279,17 @@ test('damp glass lights its beads only at resolvable distances and accepts light
   assert.equal(shader.uniforms.uNight, sky.uNight);
 });
 
+test('small leaded pieces follow the glass face in metres and fade their seams at distance', () => {
+  const sky = { uSky: { value: new THREE.Color() }, uNight: { value: 0 } };
+  const mat = windowGlassMaterial(sky, { quarries: true });
+  const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+  mat.onBeforeCompile(shader);
+  assert.equal(mat.transparent, false);
+  assert.equal(mat.customProgramCacheKey(), 'room-window-quarries');
+  assert.match(shader.fragmentShader, /fwidth\(glassFace\)/);
+  assert.match(shader.vertexShader, /glassFace = vec2/);
+});
+
 test('finishRoom hides the group while baking and warming, restores registered visibility, and preserves mesh order across out-of-order workers', async () => {
   const kit = createRoomKit({ shapes }),
     materials = createRoomMaterials();

@@ -12,7 +12,8 @@ import { dim } from '../math/color.js';
 import { mulberry32 as defaultRandom, pickR as defaultPick } from '../math/random.js';
 import { TAU } from '../math/scalar.js';
 import { createHouseKit } from './house-kit.js';
-import { kitTilled as defaultKitTilled } from './house-kit-marks.js';
+import { gardenBoundary } from './garden-boundary.js';
+import { kitTilled as defaultKitTilled, kitWear } from './house-kit-marks.js';
 import { fallenPalmFrond } from './plant-palm.js';
 import { createPlantList as defaultCreatePlantList } from './plant-garden.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from './primitives.js';
@@ -140,13 +141,13 @@ export function createTownGarden(options = {}) {
     kit.stone.box(x, WALL_H, z, len + 0.1, 0.18, 0.8, stone, ry);
   }
 
-  function gardenWall(kit, w, d, col, stone, brick, drop, postern = false) {
+  function gardenWall(kit, w, d, col, stone, brick, drop, postern = false, streetSide = 0) {
     const run = (len, x, z, ry) => wallRun(kit, len, x, z, ry, drop, col, stone, brick);
     const gate = postern ? 1.2 : GATE;
     const side = (w - gate) / 2;
     for (const s of [-1, 1]) {
       run(side, s * (gate / 2 + side / 2), d / 2, 0);
-      run(d, s * (w / 2), 0, Math.PI / 2);
+      if (s !== streetSide) run(d, s * (w / 2), 0, Math.PI / 2);
       if (!postern) kit.stone.box(s * (GATE / 2 + 0.5), -drop - 0.6, d / 2, 1.1, drop + WALL_H + 3.5, 1, dim(col, 1.05));
     }
     run(w, 0, -d / 2, 0);
@@ -401,7 +402,7 @@ export function createTownGarden(options = {}) {
   }
 
   // The entrance is at (u,v); the track and its two flanking plots run inland along +v.
-  function palmPassage(K, { u, v, length, width, gardenWidth, palmsPerSide, crownScale }, palms) {
+  function palmPassage(K, { u, v, length, width, gardenWidth, palmsPerSide, crownScale }, palms, near, plant) {
     const rng = bedStream(u, v);
     const mid = v + length / 2;
     const inside = width / 2 + 0.4; // centre of the wall with its 0.8 m coping
@@ -411,19 +412,36 @@ export function createTownGarden(options = {}) {
       const cx = u + side * (inside + gardenWidth / 2);
       const { y, drop } = levelFloor(K, cx, mid, gardenWidth, length);
       const col = color(pick(rng, renderPalette), 0.03, rng);
-      setDown(
-        K,
-        rng,
-        cx,
-        mid,
-        0,
-        kit => {
-          gardenWall(kit, gardenWidth, length, col, stone, brick, drop, true);
-          kit.wall.box(0, -drop - 0.5, 0, gardenWidth - 0.6, drop + 0.5, length - 0.6, color(palette.earth));
-          kitTilled(kit, 0, 0.025, 0, gardenWidth - 0.7, length - 0.7);
-        },
-        y,
-      );
+      const detail = bedStream(cx, mid);
+      if (near)
+        setDown(
+          K,
+          rng,
+          cx,
+          mid,
+          0,
+          kit => {
+            gardenWall(kit, gardenWidth, length, col, stone, brick, drop, true, -side);
+            const edge = (-side * gardenWidth) / 2;
+            kitPush(edge, 0, 0, (-side * Math.PI) / 2);
+            gardenBoundary(kit, { length, height: WALL_H, drop, plaster: col, stone, rng: detail, shapes });
+            // Shrub crowns from the sheltered beds lean over the cap in small, uneven groups.
+            for (let x = -length / 2 + 1; x < length / 2 - 1; x += 2.7 + detail() * 3.4) {
+              for (let j = 0; j < 3; j++) {
+                const scale = 0.58 + 0.35 * detail();
+                plant(
+                  'shrub',
+                  color(pick(detail, palette.leaf)),
+                  transform(x + j * 0.46, WALL_H - 0.42, -0.48 + 0.13 * j, scale, scale, scale, detail() * TAU),
+                );
+              }
+            }
+            kitPop();
+            kit.wall.box(0, -drop - 0.5, 0, gardenWidth - 0.6, drop + 0.5, length - 0.6, color(palette.earth));
+            kitTilled(kit, 0, 0.025, 0, gardenWidth - 0.7, length - 0.7);
+          },
+          y,
+        );
       for (const edge of [-1, 1]) {
         K.solid(cx + (edge * gardenWidth) / 2, mid, 0.375, length / 2);
         K.solid(cx, mid + (edge * length) / 2, gardenWidth / 2, 0.375);
@@ -435,8 +453,24 @@ export function createTownGarden(options = {}) {
       }
     }
     const end = v + length;
-    setDown(K, rng, u, end, 0, kit => wallRun(kit, 2 * inside, 0, 0, 0, 0.7, color(renderPalette[0]), stone, brick));
+    if (near)
+      setDown(K, rng, u, end, 0, kit =>
+        gardenBoundary(kit, {
+          length: 2 * inside,
+          height: WALL_H,
+          drop: 0.7,
+          plaster: color(renderPalette[0]),
+          stone,
+          rng: bedStream(u, end),
+          shapes,
+        }),
+      );
     K.solid(u, end, inside, 0.375);
+    if (!near) return;
+    for (const side of [-1, 1]) {
+      for (let along = 1; along < length; along += 1.9)
+        setDown(K, rng, u + side * width * 0.46, v + along, 0, kit => kitWear(kit, 0.7, 2.6));
+    }
     // Each leaf follows the slope at its foot. A few cross the worn middle; most catch along the two walls.
     for (let i = 0; i < length * 2.35; i++) {
       const across = (rng() < 0.5 ? -1 : 1) * width * 0.37 * Math.sqrt(rng());
@@ -448,12 +482,12 @@ export function createTownGarden(options = {}) {
     }
   }
 
-  function townGardens(K, rng, plan, palms, passage) {
+  function townGardens(K, rng, plan, palms, passage, near = true) {
     const plant = createPlantList();
     for (const k of plan.town.kept) if (k.garden) walledGarden(K, rng, k.u, k.v, k.w - 2, k.d - 2, palms, plant, k);
     if (passage) {
       const shadeTrees = [];
-      palmPassage(K, passage, shadeTrees);
+      palmPassage(K, passage, shadeTrees, near, plant);
       getWorks().palmGrove(K, rng, shadeTrees).pinnate = true;
     }
     K.orders.push(...plant.orders());

@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import { quarryGlass } from './quarry-glass.js';
 import { markSharedMaterial } from './dispose-meshes.js';
 import { createInteriorLightUniforms, patchInteriorMaterial } from './interior-bake.js';
 
@@ -36,15 +37,15 @@ const CONDENSATION = /* glsl */ `
  * crown glass is never even), brighter seen edge on; by night a deep blue-black with a faint sheen (`sky.uNight`, 0 to 1).
  * Nothing is seen through it: old glass shows light, not a view.
  * @param {{ uSky: { value: THREE.Color }, uNight: { value: number } }} sky - The world's uniforms of the sky's colour and the night.
- * @param {object} [options] - `backlight` (sRGB) is steady light behind the panes. `condensation` beads their surface at close range.
+ * @param {object} [options] - `backlight` (sRGB) is steady light behind the panes. `condensation` beads their surface at close range. `quarries` sets small uneven pieces in dull lead, with a cloudy mineral film.
  * @returns {THREE.MeshStandardMaterial}
  */
-export function windowGlassMaterial(sky, { backlight = 0, condensation = false } = {}) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0, emissive: backlight });
+export function windowGlassMaterial(sky, { backlight = 0, condensation = false, quarries = false } = {}) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: quarries ? 0.53 : 0.12, metalness: 0, emissive: backlight });
   m.onBeforeCompile = sh => {
     sh.uniforms.uSky = sky.uSky;
     sh.uniforms.uNight = sky.uNight;
-    if (condensation) {
+    if (condensation || quarries) {
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec2 glassFace;')
         .replace(
@@ -65,10 +66,11 @@ export function windowGlassMaterial(sky, { backlight = 0, condensation = false }
 #include <emissivemap_fragment>
         float edgeOn = pow(1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal))), 3.0);
         totalEmissiveRadiance += paneTone * (uSky * (2.6 + 1.2 * edgeOn) * (1.0 - 0.85 * uNight) + vec3(0.006, 0.009, 0.018) * uNight);
+        ${quarries ? quarryGlass : ''}
         ${condensation ? CONDENSATION : ''}`,
       );
   };
-  m.customProgramCacheKey = () => (condensation ? 'room-window-damp' : 'room-window');
+  m.customProgramCacheKey = () => (condensation ? 'room-window-damp' : 'room-window') + (quarries ? '-quarries' : '');
   return m;
 }
 
