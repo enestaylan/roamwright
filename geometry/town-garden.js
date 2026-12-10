@@ -427,6 +427,7 @@ export function createTownGarden(options = {}) {
             gardenBoundary(kit, { length, height: WALL_H, drop, plaster: col, stone, rng: detail, shapes });
             // Shrub crowns from the sheltered beds lean over the cap in small, uneven groups.
             for (let x = -length / 2 + 1; x < length / 2 - 1; x += 2.7 + detail() * 3.4) {
+              kit.wood.add(shapes.taper, color(palette.timber[0]), transform(x + 0.46, 0, -0.65, 0.16, WALL_H, 0.16, 0, 0.09));
               for (let j = 0; j < 3; j++) {
                 const scale = 0.58 + 0.35 * detail();
                 plant(

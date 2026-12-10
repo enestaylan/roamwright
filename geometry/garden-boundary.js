@@ -6,7 +6,9 @@ import { kitSmudge, kitStain } from './house-kit-marks.js';
 
 /** Builds the street-facing wall of a planted plot in its local frame, along x with the street on +z. */
 export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng, shapes }) {
-  const face = facePut(0, length / 2, 0.3);
+  const face = facePut(0, length / 2, 0.3),
+    weatherFace = facePut(0, length / 2, 0.36);
+  const damp = dim(plaster, 0.77);
   kit.rubble.box(0, -drop - 0.6, 0, length, drop + height + 0.6, 0.58, dim(stone, 0.83));
   const bays = Math.ceil(length / 0.78);
   let lip = 0.48;
@@ -29,8 +31,28 @@ export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng,
       [top, bottom],
     ]) {
       for (const p of [a, b, centre]) {
-        const tone = p === centre ? wash : p[1] < 1 ? dim(plaster, 0.77) : plaster;
+        const tone = p === centre ? wash : p[1] < 1 ? damp : plaster;
         kit.wall.raw(...p, 0, 0, 1, ...tone);
+      }
+    }
+    // Lime repairs feather out around the irregular edge of a hand-sized spall.
+    if (i % 4 === 1) {
+      const y = 0.85 + rng() * 1.25,
+        w = 0.2 + 0.18 * rng(),
+        h = w * (0.55 + rng());
+      const patched = dim(plaster, 0.95 + rng() * 0.12);
+      const rim = [
+        [-1, 0.2],
+        [-0.7, -0.75],
+        [0.26, -0.58],
+        [0.84, -0.28],
+        [1, 0.41],
+        [0.29, 0.88],
+        [-0.41, 0.69],
+      ];
+      for (let j = 0; j < rim.length; j++) {
+        for (const [dx, dy] of [rim[j], rim[(j + 1) % rim.length]]) kit.wall.raw(mid + dx * w, y + dy * h, 0.364, 0, 0, 1, ...wash);
+        kit.wall.raw(mid, y, 0.372, 0, 0, 1, ...patched);
       }
     }
     // Lower courses show through the ragged edge. Only the outer skin of each stone projects from the rubble bed.
@@ -43,14 +65,14 @@ export function gardenBoundary(kit, { length, height, drop, plaster, stone, rng,
       ]) {
         const base = 0.23 * row - 0.04;
         const h = Math.min(0.215, lip + ((next - lip) * ((a + b) / 2 - left)) / (right - left) - base);
-        if (h > 0.06) face(kit.stone, shapes.box, dim(stone, 0.68 + 0.21 * rng()), (a + b) / 2, base, 0.002, b - a - 0.018, h, 0.035);
+        if (h > 0.06) face(kit.stone, shapes.boxF, dim(stone, 0.68 + 0.21 * rng()), (a + b) / 2, base, 0.002, b - a - 0.018, h, 0.035);
       }
     }
     const cap = dim(stone, 0.88 + 0.13 * rng());
     kit.stone.box(mid, height - 0.012, 0, right - left - 0.009, 0.16 + 0.025 * rng(), 0.8, cap);
     // Cap runoff varies independently of the plaster's repeating surface texture.
-    if (i % 3 === 1) kitStain(kit, facePut(0, length / 2, 0.365), left, height, 0.22 + 0.37 * rng(), 0.6 + 1.25 * rng(), rng());
-    if (i % 4 === 2) kitSmudge(kit, facePut(0, length / 2, 0.359), mid, next, 1.1, 0.5 + 0.35 * rng());
+    if (i % 3 === 1) kitStain(kit, weatherFace, left, height, 0.22 + 0.37 * rng(), 0.6 + 1.25 * rng(), rng());
+    if (i % 4 === 2) kitSmudge(kit, weatherFace, mid, next, 1.1, 0.5 + 0.35 * rng());
     lip = next;
   }
 }
