@@ -45,6 +45,58 @@ const FLOOR_SEAT = 0.44, // the height of a seat where none is given, and of the
   LIFTED_CUP = 0.035, // how much higher a hand holding something up is carried
   REINS_UP = 0.1, // how much higher and further forward than on the thighs a rider's hands hold the reins
   REINS_FORWARD = 0.12;
+// Sitting cross-legged (a seat's `cross`): the hips on the seat, each thigh forward and out with its knee a little above the
+// seat, and the knees folded so the shins cross in front at the ankles, one shin over the other, the feet pointed and tucked
+// under the other knee. In figure units from the middle of the hips (+x right, +y up, +z forward), with the left hip joint
+// at -CROSS_HIP: where the left knee goes, and where each ankle goes, the front shin's and the back's.
+const CROSS_HIP = 0.1,
+  CROSS_KNEE = [-0.37, -0.02, 0.37],
+  CROSS_ANKLE = { front: [0.01, -0.05, 0.31], back: [-0.01, -0.07, 0.21] },
+  CROSS_FOOT = 1.0, // the feet pointed along their shins
+  CROSS_THIGH = Math.PI / 2 - 0.05; // the thighs' rise as the pose table holds it: about level
+const sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]],
+  dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2],
+  cross3 = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]],
+  unit = p => {
+    const n = Math.hypot(p[0], p[1], p[2]);
+    return [p[0] / n, p[1] / n, p[2] / n];
+  };
+/**
+ * The left leg's turn at the hip (the bones' XYZ order) and bend at the knee that put its thigh along `thigh` and its shin
+ * along `shin`, each a unit direction. A leg's bone hangs along its -y and bends its knee about its x, the shin going back.
+ * @param {number[]} thigh - Hip to knee.
+ * @param {number[]} shin - Knee to ankle.
+ * @returns {{x: number, y: number, z: number, knee: number}} Radians.
+ */
+function legTurn(thigh, shin) {
+  const Y = [-thigh[0], -thigh[1], -thigh[2]],
+    X = unit(cross3(thigh, shin)),
+    Z = cross3(X, Y);
+  return {
+    x: Math.atan2(-Z[1], Z[2]),
+    y: Math.asin(clamp(Z[0], -1, 1)),
+    z: Math.atan2(-Y[0], X[0]),
+    knee: Math.atan2(-dot(shin, Z), dot(shin, thigh)),
+  };
+}
+const CROSSED = (() => {
+  const thigh = unit(sub(CROSS_KNEE, [-CROSS_HIP, 0, 0])),
+    leg = end => legTurn(thigh, unit(sub(CROSS_ANKLE[end], CROSS_KNEE)));
+  return { front: leg('front'), back: leg('back') };
+})();
+/**
+ * A cross-legged sitter's leg: its turn at the hip in the bones' XYZ order, its knee's bend and its foot's, radians. One
+ * person's left shin crosses over the right, another's the other way (by `a.seed`); the right leg mirrors the left.
+ * @param {{seed: number}} a - The actor.
+ * @param {boolean} left - The left leg, or the right.
+ * @returns {{x: number, y: number, z: number, knee: number, foot: number}}
+ */
+function crossedLeg(a, left) {
+  const leg = CROSSED[left === a.seed < 0.5 ? 'front' : 'back'],
+    side = left ? 1 : -1;
+  return { x: leg.x, y: leg.y * side, z: leg.z * side, knee: leg.knee, foot: CROSS_FOOT };
+}
+
 /**
  * How far a rider's figure is lowered or lifted in the saddle from where it stands, in figure units.
  * @param {{y: number}} seat - The saddle (its height in metres).
@@ -60,11 +112,12 @@ const FLAT = () => 0,
  * @param {function(number, number): number} [options.ground] - The ground's height (metres) at (x, z); flat at 0 by default.
  * @param {function(object): boolean} [options.seatHere] - Whether a seat an actor was given (`a.seat`: { y: its height in
  *   metres, table: the height of a table before it, if any, foot: the height of a footrest the feet are set on (a throne's
- *   footstool), if any, tuckRobe: whether to gather a long robe forward }) is in the
+ *   footstool), if any, tuckRobe: whether to gather a long robe forward, cross: whether to sit cross-legged on it, the legs
+ *   folded on the seat }) is in the
  *   place being shown; every seat is, by default.
  * @returns {object} seatTarget(a, w, t) and kneelTarget(a, w, footGround): the pose's targets for this frame on a seat (a
  *   stool, a horse: `a.mount`) or on one knee, with `a.joints` solved; groundUnderKnee(a, size): the ground under a kneeling
- *   figure's forward foot (and into `a.y` under its knee); seatedArms(a, w, lean, freeL, freeR) (freeL, freeR: each arm's share left to the seat, 1 by default; an act takes the rest); onTable(a, left); kneeOf(a, left);
+ *   figure's forward foot (and into `a.y` under its knee); crossedLeg(a, left): a cross-legged sitter's leg; seatedArms(a, w, lean, freeL, freeR) (freeL, freeR: each arm's share left to the seat, 1 by default; an act takes the rest); onTable(a, left); kneeOf(a, left);
  *   freeKnees(a, thighL, thighR); conformGroundPosture(a, w, target) and groundConformState(): a
  *   crawler's or a lying body's fit to the slope under it.
  */
@@ -97,9 +150,14 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
       hipY = (seat ? seat.y / size : FLOOR_SEAT) + HIP_ABOVE_SEAT,
       // the legs reach down to a footrest when the seat has one (a throne's footstool), else to the floor
       legY = hipY - (seat && seat.foot ? seat.foot / size : 0);
-    const low = legY < LOW_SEAT_HIP;
-    // On a low seat the shin tilts while the sole stays flat, so the ankle height stays vertical.
-    const thighCos = low ? clamp((legY - ANKLE - SHANK * LOW_SHIN_COS) / THIGH, -0.78, 0.07) : clamp((legY - SHIN) / THIGH, 0.07, 0.5),
+    const low = legY < LOW_SEAT_HIP,
+      crossed = !a.mount && seat && seat.cross;
+    // On a low seat the shin tilts while the sole stays flat, so the ankle height stays vertical. Crossed legs lie on the seat.
+    const thighCos = crossed
+        ? Math.cos(CROSS_THIGH)
+        : low
+          ? clamp((legY - ANKLE - SHANK * LOW_SHIN_COS) / THIGH, -0.78, 0.07)
+          : clamp((legY - SHIN) / THIGH, 0.07, 0.5),
       thighAngle = Math.acos(thighCos),
       belowKnee = legY - THIGH * thighCos,
       shinAngle = Math.acos(clamp(low ? (belowKnee - ANKLE) / SHANK : belowKnee / SHIN, 0.5, 1)),
@@ -107,8 +165,13 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
     const target = editable(stance);
     target[HIPS] = hipY - HIP_HEIGHT * cosLean;
     target[THIGH_L] = target[THIGH_R] = -thighAngle - lean;
-    joints[KNEE_L] = thighAngle - shinAngle - splay;
-    joints[KNEE_R] = thighAngle - shinAngle + splay;
+    if (crossed) {
+      joints[KNEE_L] = crossedLeg(a, true).knee;
+      joints[KNEE_R] = crossedLeg(a, false).knee;
+    } else {
+      joints[KNEE_L] = thighAngle - shinAngle - splay;
+      joints[KNEE_R] = thighAngle - shinAngle + splay;
+    }
     // hands: forearms on the table when there is one, otherwise resting on the thighs; whoever is speaking lifts the right hand
     const shoulderY = target[HIPS] + SHOULDERS_ABOVE_HIPS * cosLean,
       shoulderZ = SHOULDERS_ABOVE_HIPS * Math.sin(lean),
@@ -266,6 +329,7 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
     kneelTarget,
     onTable,
     placedSeat,
+    crossedLeg,
     seatTarget,
     seatedArms,
   };
