@@ -25,6 +25,7 @@ import { nearestPathPoint, pathBox } from './path-field.js';
  * @typedef {object} River
  * @property {[number, number][]} pts - Its line from source to mouth, as X/Z points.
  * @property {[number, number]} level - The water's level at its source and at its mouth.
+ * @property {[number, number][]} [marks] - Intermediate [fraction of channel length, water elevation] pairs in increasing fraction order, strictly between the source and mouth. Levels interpolate linearly between marks.
  * @property {number} width - Metres across at its full width.
  * @property {number} depth - Metres its channel is cut under the water.
  * @property {string} [into] - The id of the lake it runs into; the sea when omitted.
@@ -56,7 +57,7 @@ import { nearestPathPoint, pathBox } from './path-field.js';
  * @property {number} [ragged] - How far its shore wanders in and out, as a share of its radii, with finer bays on the broad ones.
  * @property {boolean} [bare] - Nothing grows on its shore.
  * @property {boolean} [pit] - It lies in a quarried pit: a beach on the floor, and the wall standing at the water.
- * @property {{ x: number, z: number, r: number, y: number }[]} [shelves] - Ledges a pit lake's water leaves dry.
+ * @property {{ x: number, z: number, r: number, y: number }[]} [shelves] - Raised shelves in a lake bed, including exposed islands.
  * @property {boolean} [reeds] - A pit lake with reed beds: the land's `mudAt` says where their mud lies.
  * @property {boolean} [silt] - A pit lake whose beach is silted.
  */
@@ -165,7 +166,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
 
   // A river as the ground reads it: the channel is cut along a smoothed line.
   function channel(r) {
-    const line = spacedCurve(r.pts, 40),
+    const line = spacedCurve(r.pts, r.marks?.length ? 8 : 40),
       mouth = line[line.length - 1],
       upstream = line.length; // the points of the river itself, before its cut past the mouth
     // a river into the sea is cut on past its mouth, through the beach, so none stands across it
@@ -175,8 +176,19 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       pastStep = Math.hypot(mouth[0] - ax, mouth[1] - az);
       for (let k = 1; k * pastStep <= PAST_MOUTH; k++) line.push([mouth[0] + (mouth[0] - ax) * k, mouth[1] + (mouth[1] - az) * k]);
     }
+    const levels = r.marks?.length ? [[0, r.level[0]], ...r.marks, [1, r.level[1]]] : null;
     const n = line.length,
-      level = t => lerp(r.level[0], r.level[1], 1 - (1 - t) ** 2), // steep where it leaves the hills, slack across the plain
+      level = levels
+        ? t => {
+            for (let i = 1; i < levels.length; i++) {
+              const [end, low] = levels[i];
+              if (t > end) continue;
+              const [start, high] = levels[i - 1];
+              return lerp(high, low, (t - start) / (end - start));
+            }
+            return r.level[1];
+          }
+        : t => lerp(r.level[0], r.level[1], 1 - (1 - t) ** 2), // steep where it leaves the hills, slack across the plain
       fords = r.gorge ? [] : [fordOf(r) ?? []].flat(), // a chasm is bridged, never waded
       // how far from its line the river shapes the land: a gorge's tableland reaches out past its walls over its shoulder
       reach = r.gorge ? Math.max(REACH, r.width * 0.5 + r.gorge.walls + r.gorge.shoulder) : REACH;
@@ -253,6 +265,10 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
         if (kr < 1.25) site.water = K.level;
       } else if (kr < 1.9) {
         h = lerp(K.level - K.depth * sstep(1, 0.45, kr), Math.max(h, K.level + 1.2), sstep(0.96, 1.9, kr));
+        for (const shelf of K.shelves ?? []) {
+          const d = Math.hypot(x - shelf.x, z - shelf.z);
+          h = lerp(h, Math.max(h, shelf.y), sstep(shelf.r + SHELF_EDGE, shelf.r * 0.45, d));
+        }
         if (!K.bare) site.wet = Math.max(site.wet, sstep(1.7, 1.05, kr));
         if (kr < 1.25) site.water = K.level;
       }

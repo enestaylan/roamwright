@@ -1,6 +1,8 @@
+import { cascadeArrays } from '../geometry/curtain-sheets.js';
+import { gradeTrailCells } from '../geometry/trail-grade.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mountainGround, mountainRockExposure, placeWoodlandSample } from '../geometry/mountain-climate.js';
+import { createTableland, mountainGround, mountainRockExposure, placeWoodlandSample } from '../geometry/mountain-climate.js';
 import { montaneTree } from '../geometry/montane-woods.js';
 import { createPlantTints } from '../geometry/plant-tints.js';
 import { createNoise } from '../math/noise.js';
@@ -57,4 +59,50 @@ test('both tree levels keep the rooted foot, crown height and seeded specimen', 
     assert.ok(Math.abs(Math.max(...near) - Math.max(...far)) < 1);
     assert.ok(far.length < near.length / 2);
   }
+});
+
+test('a glacier tongue covers lower turf and takes the colour of exposed ice', () => {
+  const rgb = [83, 102, 68],
+    profile = { snowStart: 800, snowFull: 900, snow: [220, 230, 232], peat: [65, 55, 46], ice: [173, 202, 210] };
+  assert.equal(mountainGround(rgb, profile, 620, 0, 0.5, 1), 1);
+  assert.ok(rgb[2] > 200 && rgb[0] < 180);
+});
+
+test('a tilted bench rises from its apron to a continuous plateau', () => {
+  const bench = {
+    outline: [
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+    ],
+    height: 50,
+    tilt: 0.1,
+    atX: 50,
+    apron: 20,
+    lip: 5,
+  };
+  const height = createTableland([bench], { x: -40, z: -40, spacing: 2, points: 101 }, () => 0);
+  assert.equal(height(50, -24), 0);
+  assert.ok(height(50, -9) > 0 && height(50, -9) < 10);
+  assert.equal(height(50, 25), 50);
+  assert.equal(height(80, 25), 53);
+});
+
+test('a graded tread cuts a spur and meets the uncut shoulder', () => {
+  const points = Array.from({ length: 31 }, (_, x) => [x, 10]);
+  const cells = gradeTrailCells([{ fine: points, grade: 0.35, w: 2 }], { x0: 0, z0: 0, spacing: 1, stride: 31 }, x =>
+    Math.max(0, 10 - Math.abs(x - 15) * 2),
+  );
+  for (let x = 1; x < 31; x++) assert.ok(Math.abs(cells.get(310 + x).y - cells.get(309 + x).y) < 0.351);
+  assert.equal(cells.get(325).mix, 1);
+  assert.ok(!cells.has(15));
+});
+
+test('a falling ribbon joins both ledges and clears the intervening rock', () => {
+  const { position, index } = cascadeArrays([{ lip: [0, 20, 0], toe: [10, 0, 0], width: 1 }], x => (x > 4 && x < 7 ? 18 : -1));
+  for (let i = 0; i < position.length; i += 3) if (position[i] > 4 && position[i] < 7) assert.ok(position[i + 1] >= 18);
+  assert.equal(position[1], 20);
+  assert.equal(position.at(-2), 0);
+  assert.equal(index.length, 30);
 });

@@ -322,7 +322,7 @@ export { farCrowdFigure } from './crowd-far.js';
 
 // ── Effects, audio, pacing & runtime ─────────────────────────────────────
 export { STORM_WALL_DEFAULTS, stormWallArrays } from './storm-wall.js';
-export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
+export { DUST_CURTAIN_SHAPE, dustCurtainArrays, cascadeArrays } from './curtain-sheets.js';
 export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';
 export { CAMP_DEFAULTS, RAMPART_DEFAULTS, buildCampRampart, buildTentLines, buildWagonLine } from './camp-layout.js';
 export { SIEGE_ENGINE, SIEGE_WORKS, barricade, createSiegeProps, ramHousing, ramLog, siegeLadder } from './prop-siege.js';
@@ -354,4 +354,5 @@ export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './
 export { buildTimberBay } from './timber-bay.js';
 export { buildTimberDeck } from './timber-deck.js';
 export { montaneTree } from './montane-woods.js';
-export { mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
+export { createTableland, mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
+export { gradeTrailCells } from './trail-grade.js';

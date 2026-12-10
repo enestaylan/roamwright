@@ -350,3 +350,30 @@ test("a gorge's walls run either side of its line with its water on their left, 
   }
   assert.ok(Math.abs(made.levelAt(channel, 0, 0) - 30) < 0.5 && made.levelAt(channel, 2000, 30) < 1, 'its level falls along it');
 });
+
+test('a river with two drops crosses a shelf and enters the lake at its own level', () => {
+  const water = createLandWaters({ vnoise, site: blank() });
+  const shelves = [{ x: lake.x + 104, z: lake.z, y: 18, r: 9 }];
+  water.layOut({
+    rivers: [
+      {
+        ...stream,
+        marks: [
+          [0.2, 19],
+          [0.24, 17],
+          [0.6, 17],
+          [0.66, 14],
+        ],
+      },
+    ],
+    lakes: [{ ...lake, shelves }],
+    sea: 0,
+    fordOf: () => [],
+  });
+  const level = water.channels[0].level;
+  assert.deepEqual([0, 0.2, 0.22, 0.4, 0.63, 1].map(level), [20, 19, 18, 17, 15.5, 14]);
+  assert.ok(water.carve(shelves[0].x, shelves[0].z, 30) > lake.level);
+  water.layOut({ rivers: [], lakes: [{ ...lake, shelves }], sea: 0, fordOf: () => [] });
+  assert.equal(water.carve(shelves[0].x, shelves[0].z, 30), shelves[0].y);
+  assert.ok(water.carve(lake.x + 60, lake.z, 30) < lake.level);
+});

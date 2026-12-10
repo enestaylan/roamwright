@@ -1,0 +1,71 @@
+import { clamp, lerp, sstep } from '../math/scalar.js';
+
+/**
+ * Survey foot trails and grade their tread on a square terrain grid. Samples
+ * along a trail are bounded from both ends so an isolated rock spur is cut
+ * back while a hollow takes fill. Outside the shoulders the original ground
+ * is preserved. The sparse result uses the terrain's row-major cell indices.
+ * @param {{fine: number[][], grade: number, w:number, landings?:{x:number,z:number}[]}[]} trails - Spaced X/Z lines, maximum rise per metre, tread width in metres.
+ * @param {{x0:number,z0:number,spacing:number,stride:number}} sheet - Square ground grid in metres.
+ * @param {(x:number,z:number)=>number} ground - Ground before the cut.
+ * @returns {Map<number,{d:number,y:number,mix:number}>} Nearest tread elevation and its influence at each occupied cell.
+ */
+export function gradeTrailCells(trails, { x0, z0, spacing, stride }, ground) {
+  const cells = new Map();
+  for (const { fine, grade, w, landings = [] } of trails) {
+    const n = fine.length,
+      low = fine.map(([x, z]) => ground(x, z)),
+      high = low.slice();
+    const distance = [0];
+    for (let i = 1; i < n; i++) distance.push(distance[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1]));
+    const stops = [0, n - 1];
+    for (const { x, z } of landings) {
+      let closest = 0;
+      for (let i = 1; i < n; i++)
+        if (Math.hypot(fine[i][0] - x, fine[i][1] - z) < Math.hypot(fine[closest][0] - x, fine[closest][1] - z)) closest = i;
+      stops.push(closest);
+    }
+    const levels = stops.map(i => low[i]);
+    for (const dir of [1, -1]) {
+      for (let i = dir === 1 ? 1 : n - 2; i >= 0 && i < n; i += dir) {
+        const j = i - dir,
+          maxRise = grade * Math.hypot(fine[i][0] - fine[j][0], fine[i][1] - fine[j][1]);
+        low[i] = Math.min(low[i], low[j] + maxRise);
+        high[i] = Math.max(high[i], high[j] - maxRise);
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      let h = (low[i] + high[i]) * 0.5;
+      for (let j = 0; j < stops.length; j++) {
+        const allowed = grade * Math.abs(distance[i] - distance[stops[j]]);
+        h = clamp(h, levels[j] - allowed, levels[j] + allowed);
+      }
+      low[i] = h;
+    }
+    const top = w / 2 + spacing * 1.5,
+      reach = top + 2 * spacing;
+    for (let i = 1; i < n; i++) {
+      const [ax, az] = fine[i - 1],
+        [bx, bz] = fine[i],
+        dx = bx - ax,
+        dz = bz - az,
+        square = dx * dx + dz * dz;
+      if (!square) continue;
+      const endX = Math.min(stride - 1, Math.floor((Math.max(ax, bx) + reach - x0) / spacing));
+      const endZ = Math.min(stride - 1, Math.floor((Math.max(az, bz) + reach - z0) / spacing));
+      for (let z = Math.max(0, Math.ceil((Math.min(az, bz) - reach - z0) / spacing)); z <= endZ; z++) {
+        for (let x = Math.max(0, Math.ceil((Math.min(ax, bx) - reach - x0) / spacing)); x <= endX; x++) {
+          const px = x0 + spacing * x - ax,
+            pz = z0 + spacing * z - az,
+            t = clamp((px * dx + pz * dz) / square, 0, 1);
+          const d = Math.hypot(px - t * dx, pz - t * dz),
+            key = z * stride + x;
+          if (d >= reach || d >= (cells.get(key)?.d ?? Infinity)) continue;
+          const y = lerp(low[i - 1], low[i], t);
+          cells.set(key, { d, y, mix: 1 - sstep(top, reach, d) });
+        }
+      }
+    }
+  }
+  return cells;
+}

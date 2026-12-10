@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-import { DUST_CURTAIN_SHAPE, dustCurtainArrays } from '../geometry/curtain-sheets.js';
+import { DUST_CURTAIN_SHAPE, dustCurtainArrays, cascadeArrays } from '../geometry/curtain-sheets.js';
 
 /** Small 3D hash-based value noise and 3-octave fBm GLSL snippet for local-space volumetric sheets. */
 export const VALUE_NOISE_3D_GLSL = /* glsl */ `
@@ -221,6 +221,8 @@ export function createFallingWaterMaterial({
  * @param {{ x: number, y?: number, z: number }} [options.origin={ x: 0, y: 0, z: 0 }] - World placement offset in metres.
  * @param {Array<{ topRadius: number, bottomRadius: number, height: number, y: number, segments?: number }>} [options.cylinders=[]] - Open-ended conical fall curtains.
  * @param {Array<{ innerRadius: number, outerRadius: number, y: number, segments?: number }>} [options.rings=[]] - Horizontal landing-foam rings.
+ * @param {Array<{lip:number[],toe:number[],width:number}>} [options.streams] - Free-falling ribbons in local space.
+ * @param {(x:number,z:number)=>number} [options.ground] - Lower surface for the ribbons.
  * @param {number} [options.renderOrder=FALLING_WATER_DEFAULTS.renderOrder] - Mesh `renderOrder`.
  * @param {string} [options.cacheKey=FALLING_WATER_DEFAULTS.cacheKey] - Shader program cache key.
  * @returns {{ meshes: THREE.Mesh[], material: THREE.MeshStandardMaterial, setTime: (t: number) => void, dispose: () => void }}
@@ -229,6 +231,8 @@ export function createFallingWaterSheets(
   parent,
   {
     origin = { x: 0, y: 0, z: 0 },
+    streams = [],
+    ground,
     cylinders = [],
     rings = [],
     renderOrder = FALLING_WATER_DEFAULTS.renderOrder,
@@ -249,6 +253,15 @@ export function createFallingWaterSheets(
       new THREE.RingGeometry(innerRadius, outerRadius, segments).rotateX(-Math.PI / 2).translate(0, y, 0),
     ),
   ];
+  if (streams.length) {
+    const { position, uv, index } = cascadeArrays(streams, ground);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setIndex(new THREE.BufferAttribute(index, 1));
+    geo.computeVertexNormals();
+    geometries.push(geo);
+  }
   const meshes = geometries.map(geo => {
     const m = new THREE.Mesh(geo, material);
     m.position.set(origin.x, origin.y ?? 0, origin.z);
