@@ -168,7 +168,7 @@ export function createCityFortification(options = {}) {
   // A plan's `squareTowers` keeps square towers on a wall whose `round` gives it arched gates and mud brick. Returns the height
   // of the tower's top floor.
   function tower(K, u, v, col, h = WALL_H + 4.2, size = TOWER, deep = 3) {
-    if ((K.p.round || K.p.roundTowers) && !K.p.squareTowers) return roundTower(K, u, v, col, h, size, deep);
+    if ((K.p.round || K.p.roundTowers) && !K.p.squareTowers && !K.p.lowWall) return roundTower(K, u, v, col, h, size, deep);
     const y = K.Y(u, v);
     const face = wallFace(K, col, color);
     K.stone.box(u, y - deep, -v, size, h + deep, size, dim(col, 0.96));
@@ -227,7 +227,8 @@ export function createCityFortification(options = {}) {
       uv = (b[1] - a[1]) / length;
     const turn = Math.atan2(uv, ux);
     const opening = GATE / 2;
-    const runs = gate
+    const hasGate = Number.isFinite(gate?.at);
+    const runs = hasGate
       ? [
           [0, gate.at - opening],
           [gate.at + opening, length],
@@ -247,7 +248,7 @@ export function createCityFortification(options = {}) {
         wallSolid(K, u, v, width / 2, 0.53, turn);
       }
     }
-    if (!gate) return;
+    if (!hasGate) return;
     const gu = a[0] + gate.at * ux,
       gv = a[1] + gate.at * uv;
     doorLeaves(K, gu, gv, K.Y(gu, gv), [ux, uv], turn, gate.ajar, K.p.lowWall);
