@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Matrix4, Mesh, Raycaster, Vector3 } from 'three';
 import { GB } from '../geometry/builder.js';
 import { CRANE_EDGE, HARBOUR_WATERFRONT, craneX, createHarbourKit, quayDeck } from '../geometry/harbour-kit.js';
 import { createHouseKit } from '../geometry/house-kit.js';
 import { createUnitShapes } from '../geometry/primitives.js';
 import { mulberry32 } from '../math/random.js';
+import { deckTop } from '../motion/spaces.js';
 
 test('createHarbourKit builds waterfront stores, landing furniture, naval yard and seawall moles', () => {
   const shapes = createUnitShapes();
@@ -221,4 +223,77 @@ test('createHarbourKit builds quayside masonry, quay deck, timber piers and work
   assert.ok(moored.length > 6);
   assert.ok(moored.every(m => (m.fishing ? m.len >= 5 && m.len < 7 : m.len >= 6 && m.len < 9)));
   assert.equal(HARBOUR_WATERFRONT.pileStep, 4.5);
+});
+
+test('the stem, both projecting shoulders and a split parapet meet their floors in a turned harbour', () => {
+  const gb = new GB();
+  const yaw = 0.67;
+  gb.M = new Matrix4().makeRotationY(yaw).setPosition(27, 0, -41);
+  const frame = {
+    yaw,
+    world(u, v) {
+      const p = new Vector3(u, 0, -v).applyMatrix4(gb.M);
+      return [p.x, p.z];
+    },
+  };
+  const rng = mulberry32(7);
+  const harbour = createHarbourKit();
+  const stone = 0xab9c85,
+    top = 2;
+  harbour.quayside(gb, rng, 40, top, stone, 2, { opening: [-2, 6] });
+  const decks = [harbour.quayDeck(frame, 40, top)];
+  decks.push(
+    ...harbour.quayHead(gb, rng, frame, {
+      at: [2, -2.1],
+      reach: 12,
+      stemWidth: 8,
+      headWidth: 24,
+      headDepth: 6,
+      foot: -5,
+      top,
+      stone,
+    }),
+  );
+  const parapet = { at: [-15, 1.6], length: 14, width: 1.2, base: top, height: 0.7, stone };
+  decks.push(harbour.quayParapet(gb, rng, frame, { ...parapet, spikeStep: 2 }));
+  decks.push(harbour.quayParapet(gb, rng, frame, { ...parapet, at: [-30, 1.6], length: 8 }));
+  const mesh = new Mesh(gb.build());
+  function heights(u, z) {
+    const [x, wz] = frame.world(u, -z);
+    const ray = new Raycaster(new Vector3(x, 10, wz), new Vector3(0, -1, 0));
+    return [deckTop(decks, x, wz), ray.intersectObject(mesh)[0]?.point.y ?? -Infinity];
+  }
+  for (const [x, z] of [
+    [2, -0.6],
+    [2, 0.1],
+    [2, 2.08],
+    [2, 2.12],
+    [2, 14.08],
+    [2, 14.12],
+    [-9.8, 14.3],
+    [13.8, 19.9],
+  ]) {
+    const [floor, drawn] = heights(x, z);
+    assert.equal(floor, top);
+    assert.ok(Math.abs(drawn - floor) < 0.051, `continuous walk at (${x}, ${z}), mesh ${drawn}`);
+  }
+  for (const [x, z] of [
+    [-9, 13.8],
+    [13, 13.8],
+    [2, 20.3],
+  ])
+    assert.deepEqual(heights(x, z), [-Infinity, -Infinity]);
+  // Sitting room behind the row of spikes; an unspiked run and a four-metre-wide landing between the two walls.
+  for (const [x, z, h] of [
+    [-21, -1.9, 2.7],
+    [-30.1, -1.12, 2.7],
+    [-24, -1.6, 2],
+  ]) {
+    const [floor, drawn] = heights(x, z);
+    assert.equal(floor, h);
+    assert.ok(Math.abs(drawn - floor) < 0.011);
+  }
+  const [seat, tip] = heights(-21, -1.12);
+  assert.ok(Math.abs(tip - seat - 0.42) < 0.001);
+  assert.ok(decks.every(deck => deck.surface === 'stone'));
 });

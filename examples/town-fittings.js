@@ -234,11 +234,35 @@ const harbourKit = createHarbourKit({
 
 // Dressed stone quayside apron, timber pier and working harbour gear along the merchant waterfront.
 const buildRng = mulberry32(seed * 17 + 5);
-harbourKit.quayside(K.stone, buildRng, 118, QUAY_Y, 0xd6ccb4, -72);
+const quayStone = 0xd6ccb4;
+harbourKit.quayside(K.stone, buildRng, 118, QUAY_Y, quayStone, -72, { opening: [0, 8] });
+const quayRng = mulberry32(seed * 11);
+sp.decks.push(
+  ...harbourKit.quayHead(K.stone, quayRng, frame, {
+    at: [4, -2.1],
+    reach: 18,
+    stemWidth: 8,
+    headWidth: 26,
+    headDepth: 7,
+    top: QUAY_Y,
+    stone: quayStone,
+  }),
+);
+sp.decks.push(
+  harbourKit.quayParapet(K.stone, quayRng, frame, {
+    at: [-11, 2],
+    length: 18,
+    width: 1.1,
+    base: QUAY_Y,
+    height: 0.65,
+    stone: quayStone,
+    spikeStep: 1.8,
+  }),
+);
 harbourKit.pier(K.wood, buildRng, frame, -54, 34, QUAY_Y, { angle: 0.22 }); // turned off straight out
 harbourKit.harbourGear(K.kit, buildRng, frame, -116, 12, QUAY_Y, 0, {
   half: 118,
-  spare: x => Math.abs(x + 54) < 7,
+  spare: x => Math.abs(x + 54) < 7 || Math.abs(x - 4) < 12,
   stairX: -72,
   anchorage: [42, 58],
 });
@@ -567,6 +591,7 @@ applyHour();
 const views = {
   garden: { eye: [-92, 16, -92], target: [-36, 3.5, -52] },
   deadGarden: { eye: [24, 15, -94], target: [6, 1, -60] },
+  quay: { eye: [-25, 11, 33], target: [2, 2.5, 8] },
   harbour: { eye: [148, 36, 128], target: [-10, 4, -10] },
   palace: { eye: [60, 62, -40], target: [-40, 8, -170] },
   fort: { eye: [130, 30, -40], target: [64, 4, -94] },
