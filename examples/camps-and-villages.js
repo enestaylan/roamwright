@@ -247,7 +247,8 @@ const picketFolk = await buildPicketLine({
   onStandard: (x, z, yaw) => campPart.put(x, z, yaw, (B, r) => props.propStandard(B, r, 5.8, 1.9, 1.1, BANNER_A, BANNER_B), null),
 });
 // A stand of trees turned to stone beyond the camp, whole within the part's near range and, beyond it, as one bare trunk with
-// its first limbs (a look's far form given as a simpler prop of its own: one far mesh for every look that shares it).
+// its first limbs (a look's far form given as a simpler prop of its own: one far mesh for every look that shares it). Each
+// copy is stretched a little by a size of its own, so three looks stand as two dozen different trees.
 const stoneTrees = createStoneTreeProps({ shapes }),
   bareTree = (B, r) => stoneTrees.stoneTree(B, r, 7, 0);
 for (let k = 0; k < 24; k++) {
@@ -259,6 +260,7 @@ for (let k = 0; k < 24; k++) {
     -60 + Math.floor(k / 6) * 8,
     k,
     bareTree,
+    [0.85 + ((k * 7) % 5) * 0.08, 0.8 + ((k * 3) % 4) * 0.12, 0.85 + ((k * 5) % 5) * 0.08],
   );
 }
 campPart.whenRaised(group => {
