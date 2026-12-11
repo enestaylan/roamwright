@@ -71,17 +71,24 @@ test('gathered far bodies are baked as they stand into one draw, and woken out o
   );
   mesh.onBeforeRender();
   assert.deepEqual(wear.value.toArray(), [0, 0, 0, 0], 'drawn clean of the last figure’s wear');
-  // woken: its corners fold to one point, and it is drawn as itself
+  assert.deepEqual(
+    geometry.groups.map(g => [g.start, g.count]),
+    [[0, 2 * a.lo.geometry.index.count]],
+    'both shown in one run',
+  );
+  // woken: its corners leave the draw's runs, and it is drawn as itself
   still.wake(a);
   assert.equal(a.lo.visible, true);
-  const corners = geometry.index.array.slice(0, a.lo.geometry.index.count);
-  assert.ok(corners.every(c => c === corners[0]));
+  assert.deepEqual(
+    geometry.groups.map(g => [g.start, g.count]),
+    [[a.lo.geometry.index.count, a.lo.geometry.index.count]],
+  );
   assert.equal(mesh.visible, true, 'b is still drawn');
   still.wake(b);
   assert.equal(mesh.visible, false);
   // stilled again where it was baked: shown again, nothing baked anew
   assert.equal(still.still(a), true);
-  assert.equal(part.bodies, 2);
+  assert.equal(part.slots.length, 2);
   // moved since: its baked body is let go, and with nothing kept to bake it again it is drawn as itself
   still.wake(a);
   a.x = 11;
@@ -142,6 +149,10 @@ test('the cast manager stills an actor resting far at home, and wakes it near, o
       readyWorkerBodies() {},
       warmDefaultPrograms() {},
       orderActor() {},
+      dropNear(a) {
+        a.nearBuilt = false;
+        a.hi.visible = false;
+      },
       buildVisibleActor(a) {
         a.built = true;
         Object.assign(a, actorAt(a.x));
@@ -199,11 +210,16 @@ test('no more than the preset allows are drawn near at once, the nearest, and th
       readyWorkerBodies() {},
       warmDefaultPrograms() {},
       orderActor() {},
-      buildNearBody() {},
+      buildNearBody: a => (a.nearBuilt = true),
+      dropNear(a) {
+        a.nearBuilt = false;
+        a.hi.visible = false;
+      },
       buildVisibleActor(a) {
         a.built = true;
         Object.assign(a, actorAt(a.x));
         a.nearBuilt = true;
+        a.nearLater = true;
       },
     },
     still: { still: a => (a.stilled = true), wake: a => (a.stilled = false), drop() {} },
@@ -217,8 +233,9 @@ test('no more than the preset allows are drawn near at once, the nearest, and th
     Object.keys(ring).filter(id => cast.actors[id].stilled),
     ['c', 'd'],
   );
+  assert.ok(!cast.actors.c.nearBuilt, 'a stilled actor’s near body is let go');
   most = Infinity;
-  for (let f = 0; f < 2; f++) cast.updateActors(0.016);
+  for (let f = 0; f < 3; f++) cast.updateActors(0.016);
   assert.deepEqual(near(), ['a', 'b', 'c', 'd']);
 });
 
@@ -235,9 +252,20 @@ test('a draw no body has joined for a while is sealed to its size, and one who j
     count = first.lo.geometry.attributes.position.count;
   assert.equal(part.open, false);
   assert.equal(part.mesh.geometry.attributes.position.count, count, 'cut to the one body it holds');
-  assert.ok(part.mesh.geometry.attributes.position.onUploadCallback !== undefined);
+  const position = part.mesh.geometry.attributes.position;
+  assert.ok(position.onUploadCallback !== undefined);
   still.wake(first);
-  assert.equal(part.mesh.visible, false);
+  assert.equal(part.mesh.visible, true, 'drawn empty, wherever it stands, until it is on the GPU');
+  assert.equal(part.mesh.frustumCulled, false);
+  assert.deepEqual(
+    part.mesh.geometry.groups.map(g => g.count),
+    [0],
+  );
+  for (const attribute of [...Object.values(part.mesh.geometry.attributes), part.mesh.geometry.index])
+    attribute.onUploadCallback.call(attribute); // as three does on its first draw
+  still.settle();
+  assert.equal(part.mesh.visible, false, 'then hidden with none of it shown');
+  assert.equal(position.array, null);
   assert.equal(still.still(first), true, 'shown again from its sealed draw');
   still.keep(late);
   assert.equal(still.still(late), true);
@@ -261,4 +289,25 @@ test('a stilled actor is out of the scene until it is woken', () => {
   assert.equal(still.still(a), true);
   still.drop(a);
   assert.equal(a.group.parent, world, 'given back to its place when let go');
+});
+
+test('a gathering may be drawn in a material of its own, its tags in whole steps, and a baked body drawn before keeps no copy', () => {
+  const scene = new THREE.Scene(),
+    crowd = new THREE.MeshLambertMaterial(),
+    still = createStillCast({ scene, material, gatheringOf: a => a.gathering, drawMaterial: () => crowd, tagSteps: 16 }),
+    a = actorAt(0),
+    count = a.lo.geometry.attributes.position.count;
+  a.lo.geometry.setAttribute('aTag', new THREE.BufferAttribute(new Float32Array(count).fill(-1.25), 1));
+  a.lo.geometry.attributes.aTag.array[0] = 3.6; // a hair strand's tag: drawn as the hair's own
+  still.keep(a);
+  a.lo.onBeforeRender(); // drawn once as itself
+  assert.equal(still.still(a), true);
+  const { mesh } = still.gatherings.get('muster').parts[0],
+    tags = mesh.geometry.attributes.aTag;
+  assert.equal(mesh.material[0], crowd);
+  assert.ok(tags.array instanceof Int8Array);
+  assert.equal(tags.array[0], 48);
+  assert.equal(tags.array[1], -20);
+  assert.equal(a.lo.geometry.attributes.position.array, null, 'its far body is on the GPU only');
+  assert.ok(a.lo.geometry.boundingSphere, 'its bounds kept');
 });

@@ -401,13 +401,15 @@ export function createCastManager({
       }
       emitContactShadow(a, d2);
       if (capped && a.lo && !a.inScene) seenAt.push(d);
-      if (a.nearLater) nearBodyFor(a, reach);
+      if (a.nearLater && !a.stilled) nearBodyFor(a, reach);
       if (still && a.lo) {
         // posed as it rests for a few frames first, so it is baked as it stands and not as it was built
         const resting = atRest(a) && !wantsNear(a, d2, scale);
         a.restFrames = resting ? (a.restFrames ?? 0) + 1 : 0;
         if (resting && a.restFrames > STILL_AFTER && (a.stilled || still.still(a))) {
-          if (a.lo.visible) a.lo.visible = false; // a near body let go far off shows the far one again
+          // its near body, not drawn while it rests, is let go (and raised again when it is wanted near)
+          if (a.nearLater && a.nearBuilt && !a.inScene) stage.dropNear(a);
+          if (a.lo.visible) a.lo.visible = false; // a near body let go shows the far one again
           continue;
         }
         if (a.stilled) still.wake(a);
