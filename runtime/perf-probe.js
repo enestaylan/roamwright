@@ -67,9 +67,14 @@ export function parseLowTrials(setParam, presets, defaultGroups = DEFAULT_LOW_GR
   const asked = (setParam || '')
     .split(';')
     .filter(Boolean)
-    .map(pair => pair.split(':'));
+    .map(group =>
+      group
+        .split(',')
+        .filter(Boolean)
+        .map(pair => pair.split(':')),
+    );
   return asked.length
-    ? asked.map(([key, value]) => [[key], [Number(value)]])
+    ? asked.map(entries => [entries.map(([key]) => key), entries.map(([, value]) => Number(value))])
     : defaultGroups.map(keys => [keys, keys.map(key => presets.low[key])]);
 }
 

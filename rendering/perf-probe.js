@@ -25,6 +25,7 @@ import {
   measureNearMaterialParts,
   visibleParts,
 } from './perf-probe-meshes.js';
+import { setObjectsDrawn } from './perf-probe-cuts.js';
 import { measureVisibleStalls } from './frame-stalls.js';
 import { measureNearDraws } from './perf-probe-draws.js';
 import { runNearDensityProbe } from './perf-probe-density.js';
@@ -52,6 +53,7 @@ const SETTLE_MS = 12000,
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).
  * @param {{ mode: string, quality: string, frame: number }} options.state Live engine state.
  * @param {THREE.Scene} options.scene Active world scene.
+ * @param {THREE.Scene|null} [options.fxScene=null] Optional separate effects/particles scene.
  * @param {THREE.Camera} options.camera Active view camera.
  * @param {THREE.WebGLRenderer} options.renderer Active renderer.
  * @param {object} options.post Post-processing state (`on`, `samples`, `taa`, `scale`, `bloom`, `aoScene`).
@@ -96,6 +98,7 @@ export async function runSelfProbe(options) {
     query,
     state,
     scene,
+    fxScene = null,
     camera,
     renderer,
     post,
@@ -322,7 +325,7 @@ export async function runSelfProbe(options) {
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'families') {
-    for (const part of await measureMeshFamilies(sampler, scene, query.get('group')))
+    for (const part of await measureMeshFamilies(sampler, scene, query.get('group'), fxScene))
       noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'count' || mode === 'burst') {
     const counts = async () => [await shown(), await shown(), await shown()].join(' ');
@@ -376,17 +379,12 @@ export async function runSelfProbe(options) {
     frames = await shown(),
     shadows = renderer.shadowMap,
     { drawn, meshes } = visibleParts(scene),
-    show = on => {
-      for (const child of drawn) child.visible = on;
-    };
+    savedLayers = new Map(),
+    show = on => setObjectsDrawn(drawn, on, savedLayers);
   const shares = await measureScriptShares({ renderer, scene, camera, getFrame: () => state.frame, wait, clock });
   const ground = scene.getObjectsByProperty('name', 'ground'),
-    showGround = on => {
-      for (const piece of ground) piece.visible = on;
-    },
-    showKind = (kind, on) => {
-      for (const mesh of meshes[kind]) mesh.visible = on;
-    },
+    showGround = on => setObjectsDrawn(ground, on, savedLayers),
+    showKind = (kind, on) => setObjectsDrawn(meshes[kind], on, savedLayers),
     hud = hudElement();
   const without = {
     shadowRedraw: await shownWithout(

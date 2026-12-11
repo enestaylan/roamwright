@@ -3,6 +3,29 @@ import { ShaderChunk } from 'three';
 // Copies of materials with a part of their shader cut out, for the self-measuring probe (`perf-probe.js`) to price that part
 // by turns, and the cuts that split a lit surface material's fragment work into its parts.
 
+/**
+ * Hides or restores objects for a probe trial by clearing both `visible` and `layers.mask`. Per-frame updaters
+ * (crowds, herds, cell LOD, grass patches) overwrite `visible = count > 0` every frame; masking layers to 0 keeps
+ * them out of main and shadow passes until restored.
+ *
+ * @param {import('three').Object3D[]} objects Objects whose draw visibility is toggled.
+ * @param {boolean} on True to restore visibility and original layer masks, false to hide.
+ * @param {Map<import('three').Object3D, number>} saved Stores original `layers.mask` per hidden object.
+ */
+export function setObjectsDrawn(objects, on, saved) {
+  for (let i = 0; i < objects.length; i++) {
+    const object = objects[i];
+    object.visible = on;
+    if (!on) {
+      if (!saved.has(object)) saved.set(object, object.layers.mask);
+      object.layers.mask = 0;
+    } else if (saved.has(object)) {
+      object.layers.mask = saved.get(object);
+      saved.delete(object);
+    }
+  }
+}
+
 const keep = text => text;
 
 /**
