@@ -24,6 +24,7 @@ import { buildRubbleMound } from 'roamwright/geometry/ruins-breach.js';
 import { buildCraterBowl } from 'roamwright/geometry/ruins-crater.js';
 import { buildMesaCap, buildMesaCliff } from 'roamwright/geometry/strata-mesa.js';
 import { layEarthRows, rampRows, ridgeRows } from 'roamwright/geometry/earth-forms.js';
+import { knollRings, layKnoll } from 'roamwright/geometry/knoll.js';
 import { cragRock, createRockShapes, fallenStone } from 'roamwright/geometry/strata-rocks.js';
 import { createShapeBatches, instancedMesh } from 'roamwright/geometry/instances.js';
 import { FLOWER_KINDS, tuftGeometry } from 'roamwright/geometry/plant-tuft.js';
@@ -517,6 +518,12 @@ export async function run(canvas) {
       noise: noise.vnoise,
     }),
     clay,
+  );
+  // a weathered knoll beside them, sand banked at its foot
+  layKnoll(
+    earthForms,
+    knollRings({ x: 20, z: 10, radius: a => 6 + Math.sin(a * 3) * 0.8, level: 3.5, ground: flat, noise: noise.vnoise, segments: 48 }),
+    (x, y, z, part) => (part === 'sand' ? [0.55, 0.45, 0.3] : [0.62, 0.58, 0.5]),
   );
   earthForms.mesh(mStoneMat, masonryScene);
 
