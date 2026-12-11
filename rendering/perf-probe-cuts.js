@@ -272,6 +272,17 @@ export function mediumBrdfCuts() {
         before: text => text.replace('#include <lights_fragment_begin>', withoutLocalLightLoops(ShaderChunk.lights_fragment_begin)),
       },
     ],
+    [
+      // removed before the material's own patch, so what it hangs on the emissive step (cloud shade, wet sheen, lamp wash, glow) goes too
+      'full shader without the emissive step and what materials add to it',
+      'no-emissive',
+      { before: text => text.replace('#include <emissivemap_fragment>', '') },
+    ],
+    [
+      'full shader without the physical light end (indirect light, ambient occlusion)',
+      'no-light-end',
+      { before: text => text.replace('#include <lights_fragment_end>', '').replace('#include <aomap_fragment>', '') },
+    ],
     ['fast Lambert+Blinn BRDF without PMREM CubeUV IBL', 'fast-brdf', { before: replaceFastBrdf }],
     ['fast BRDF + 1-tap single-cascade shadow', 'fast-brdf-1sh', { before: replaceOneTapShadow }],
     [
