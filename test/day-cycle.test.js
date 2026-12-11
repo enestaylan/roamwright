@@ -196,3 +196,24 @@ test('resolveSkyPalette clones defaults and applies caller overrides without mut
   assert.equal(custom.dayZen.r, 0.2);
   assert.equal(DEFAULT_SKY_PALETTE.dayZen[0], 0.1);
 });
+
+test("a space's own sky lays its colours over the hour's and dims the sun by its light share", () => {
+  const { space, cycle, scene } = makeFixture();
+  cycle.env.flow = false;
+  cycle.env.time = 0.5;
+  cycle.update(0.05);
+  const plainZenith = cycle.env.zenith.clone(),
+    plainSun = cycle.sun.intensity;
+  space.env = { fog: 0.002, sky: { zenith: [0.3, 0.3, 0.3], horizon: [0.4, 0.4, 0.42], sun: [0.8, 0.8, 0.8], light: 0.25 } };
+  cycle.update(0.05);
+  assert.ok(Math.abs(cycle.env.zenith.r - 0.3) < 1e-6 && Math.abs(cycle.env.zenith.b - 0.3) < 1e-6, 'the zenith is the grey asked for');
+  assert.notDeepEqual(cycle.env.zenith.toArray(), plainZenith.toArray());
+  assert.ok(Math.abs(cycle.sun.intensity - plainSun * 0.25) < 1e-6, 'the sun is a quarter as strong');
+  assert.ok(Math.abs(scene.fog.color.b - 0.42) < 1e-6, 'the fog takes the own horizon');
+  space.env.sky = { zenith: [0, 0, 0], share: 0.5 };
+  cycle.update(0.05);
+  assert.ok(Math.abs(cycle.env.zenith.b - plainZenith.b * 0.5) < 1e-6, 'a half share blends half way');
+  space.env = null;
+  cycle.update(0.05);
+  assert.deepEqual(cycle.env.zenith.toArray(), plainZenith.toArray(), 'a space without its own sky keeps the hour’s');
+});
