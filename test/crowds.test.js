@@ -614,9 +614,12 @@ test('shadow-only off-frustum rigged crowd members populate only the shadow prox
   assert.equal(lightBatch.count, 1, 'maxLod=1 places close in-view member in light');
   maxLod = 0;
   remoteScale = 0.1;
+  camera.fov = 68;
+  camera.updateProjectionMatrix();
   updater.updateCrowds();
   assert.equal(lightBatch.count, 0, 'maxLod=0 skips rigged tiers');
-  assert.equal(batches.batches.remote.count, 2, 'remoteScale=0.1 promotes both shadow-casting members into remote');
+  assert.equal(batches.batches.remote.count, 1, 'remoteScale=0.1 promotes the 14 m member into remote (>10 m)');
+  assert.equal(batches.batches.distant.count, 1, 'the 5 m member stays in distant (<10 m)');
   batches.dropCrowdBatches();
 });
 
