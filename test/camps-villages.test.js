@@ -244,6 +244,11 @@ test('ring camps, army camps, scatter camps, pickets, wagon forts and staged cam
   assert.ok(Math.abs(torch.y - (2 + 0.15 + 2.5)) < 1e-9, 'a raised fire burns at its height over the ground');
   assert.equal(torch.light, 3);
   assert.deepEqual([torch.x, torch.z], [13, -6]);
+  // a look whose far form is a simpler prop of its own: built once, stood in a unit box, one far mesh for the looks that share it
+  const tall = (B, _r) => B.stone.box(0, 0, 0, 1, 6, 1, [0.8, 0.78, 0.7]),
+    stub = (B, _r) => B.stone.box(0, 0, 0, 3, 2, 3, [0.8, 0.78, 0.7]);
+  part.many('tallA', tall, 300, 0, 0, stub);
+  part.many('tallB', tall, 310, 0, 0, stub);
   part.finish(0, 0, 200);
   const fxSites = [];
   let shown = true;
@@ -258,6 +263,14 @@ test('ring camps, army camps, scatter camps, pickets, wagon forts and staged cam
   assert.equal(part.built, true);
   assert.equal(part.group.visible, true);
   assert.ok(fxSites.length > 0 && space.nearGroups.length === 1 && space.ticks.length === 1);
+  const farStubs = [];
+  part.group.traverse(m => {
+    if (m.name !== 'far forms' || !m.geometry) return;
+    m.geometry.computeBoundingBox();
+    const { min, max } = m.geometry.boundingBox;
+    if (Math.abs(max.y - min.y - 1) < 1e-6 && Math.abs(max.x - min.x - 1) < 1e-6 && m.instanceMatrix.count === 2) farStubs.push(m);
+  });
+  assert.equal(farStubs.length, 1, 'the two looks share one far mesh of their far prop, in a unit box');
   space.ticks[0]();
   shown = false;
   apply();

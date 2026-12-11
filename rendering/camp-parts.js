@@ -162,8 +162,27 @@ export function createCampPart(o) {
     group = new THREE.Group(),
     laid = [],
     raising = [],
-    flocks = new Map();
+    flocks = new Map(),
+    farProps = new Map();
   let near = null;
+  // A far form given as a prop (a simpler copy of the look: a bare tree's trunk and first limbs for a whole tree): built once in
+  // the kit, in its main material only (the one with the most vertices), and stood in a unit box so each look's own bounds fit it (one far mesh for them all).
+  function farPropForm(prop) {
+    if (!farProps.has(prop)) {
+      const kit = kitNew();
+      kitAt(kit, 0, 0, 0, 0, false, prop, mulberry32(7));
+      const first = kitInstanced(kit, 1, new THREE.Group()).reduce((a, b) =>
+          b.geometry.attributes.position.count > a.geometry.attributes.position.count ? b : a,
+        ),
+        geometry = first.geometry.clone();
+      geometry.computeBoundingBox();
+      const { min, max } = geometry.boundingBox;
+      geometry.translate(-(min.x + max.x) / 2, -min.y, -(min.z + max.z) / 2);
+      geometry.scale(1 / Math.max(max.x - min.x, 1e-3), 1 / Math.max(max.y - min.y, 1e-3), 1 / Math.max(max.z - min.z, 1e-3));
+      farProps.set(prop, { geometry, material: first.material });
+    }
+    return farProps.get(prop);
+  }
   group.name = 'camp part';
   group.visible = false;
   sp.group.add(group);
@@ -181,6 +200,9 @@ export function createCampPart(o) {
     put(x, z, yaw, prop, form = 'box') {
       this.place(at.x0 + x, at.Y(x, z), at.z0 + z, yaw, false, prop, form);
     },
+    // `form`: how the look is drawn beyond the part's near range: a far form's name (geometry/far-forms.js FAR_FORMS), a
+    // simpler prop of its own (built once in the kit and fitted to each look's bounds; its colours are its own), or null (not
+    // drawn beyond).
     many(look, prop, x, z, yaw, form = 'box') {
       this.manyAt(look, prop, at.x0 + x, at.Y(x, z), at.z0 + z, yaw, form);
     },
@@ -243,6 +265,7 @@ export function createCampPart(o) {
           const look = kitNew();
           kitAt(look, 0, 0, 0, 0, false, prop, mulberry32(seed++ * 7919 + 41));
           const fit = form && fitKitFarForm(look, { byArea: K.farByArea }),
+            shaped = typeof form === 'function' && fit && farPropForm(form),
             meshes = kitInstanced(look, spots.length, group);
           for (const mesh of meshes) {
             mesh.name = name;
@@ -251,7 +274,9 @@ export function createCampPart(o) {
           }
           window.add(
             meshes,
-            fit && { geometry: farFormGeometry(form), material: o.farTintedMaterial(), matrix: farFormMatrix(fit), color: fit.color },
+            shaped
+              ? { ...shaped, matrix: farFormMatrix(fit), color: [1, 1, 1] }
+              : fit && { geometry: farFormGeometry(form), material: o.farTintedMaterial(), matrix: farFormMatrix(fit), color: fit.color },
           );
           await breathe();
         }
