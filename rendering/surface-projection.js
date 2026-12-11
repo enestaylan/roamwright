@@ -1,4 +1,4 @@
-import { MeshStandardMaterial } from 'three';
+import { MeshLambertMaterial, MeshStandardMaterial } from 'three';
 import { glslVec3 } from './glsl-literal.js';
 
 export const projectedVaryings = 'varying vec3 vL; varying vec3 vLN; varying vec3 vHalf; varying float vSeed; varying vec2 vCW;';
@@ -77,17 +77,24 @@ export const groundDustGradient = ({
         }`;
 };
 
-// A standard material with metre-scale projection. Uniform wrappers are shared across compilations.
+// A standard (or diffuse Lambert) material with metre-scale projection. Uniform wrappers are shared across compilations.
 export function createProjectedMaterial(
   parameters,
-  { cacheKey, uniforms, vertex, declarations = projectedVaryings, color, normal, finish },
+  { cacheKey, uniforms, vertex, declarations = projectedVaryings, color, normal, finish, lambert = false },
 ) {
   if (typeof cacheKey !== 'string' || !cacheKey) throw new TypeError('A projected material needs a shader variant key');
-  const material = new MeshStandardMaterial(parameters);
+  const material = lambert
+    ? new MeshLambertMaterial(Object.fromEntries(Object.entries(parameters).filter(([k]) => k !== 'roughness' && k !== 'metalness')))
+    : new MeshStandardMaterial(parameters);
   material.customProgramCacheKey = () => cacheKey;
   material.onBeforeCompile = (shader, renderer) => {
     Object.assign(shader.uniforms, uniforms);
     projectSurfaceVertex(shader, vertex);
+    if (lambert) {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vProjView;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvProjView = - mvPosition.xyz;');
+    }
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + declarations);
     if (color) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', color);
     if (normal)
@@ -96,6 +103,12 @@ export function createProjectedMaterial(
         '#include <normal_fragment_maps>\n' + normal,
       );
     finish?.(shader, renderer);
+    if (lambert) {
+      const baseRough = (parameters.roughness ?? 0.95).toFixed(2);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\nvarying vec3 vProjView;\nfloat roughnessFactor = ${baseRough};`)
+        .replaceAll('vViewPosition', 'vProjView');
+    }
   };
   return material;
 }
