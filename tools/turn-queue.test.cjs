@@ -51,12 +51,14 @@ test('a holder whose process ended is freed at once; a live one keeps the turn p
   sh(`turn_give ${JSON.stringify(turn)}`);
 
   fs.mkdirSync(turn);
-  fs.writeFileSync(path.join(turn, 'pid'), String(process.pid)); // alive: this test
+  const live = spawn('sleep', ['30']); // alive, and not a parent of the waiter (a parent would let it in, nested)
+  t.after(() => live.kill());
+  fs.writeFileSync(path.join(turn, 'pid'), String(live.pid));
   const old = new Date(Date.now() - 3600 * 1000);
   fs.utimesSync(turn, old, old);
   const waited = sh(`turn_take ${JSON.stringify(turn)} 1; echo $?`);
   assert.equal(waited.stdout.trim(), '2', "the waiter timed out rather than take a live holder's turn");
-  assert.equal(fs.readFileSync(path.join(turn, 'pid'), 'utf8').trim(), String(process.pid));
+  assert.equal(fs.readFileSync(path.join(turn, 'pid'), 'utf8').trim(), String(live.pid));
   assert.deepEqual(fs.readdirSync(turn + '.queue'), [], 'a waiter that gave up left the queue');
 });
 
@@ -76,4 +78,26 @@ test('a busy command keeps the first waiter from taking the turn until it is fal
   // cleared from the shell: spawnSync holds this process's own timers until it returns
   assert.equal(sh(`(sleep 0.5; rm -f ${busy}) & turn_take ${JSON.stringify(turn)} 10 '[ -e ${busy} ]'`).status, 0);
   assert.ok(Date.now() - started >= 400, 'it waited for the busy command');
+});
+
+test('a caller inside the holder goes on in its turn, and its give leaves the turn held', t => {
+  const { turn } = place(t);
+  // the holder takes the turn, then a child of it takes and gives it: the child must not queue behind its own parent
+  const script = `turn_take ${JSON.stringify(turn)} 5 || exit 9
+    sh -c '. ${QUEUE}; turn_take ${turn} 2 || exit 3; [ "$TURN_NESTED" = 1 ] || exit 4; turn_give ${turn}' || exit $?
+    [ "$(cat ${JSON.stringify(turn)}/pid)" = "$$" ] || exit 5
+    turn_give ${JSON.stringify(turn)}; [ ! -d ${JSON.stringify(turn)} ] || exit 6`;
+  const started = Date.now();
+  assert.equal(sh(script).status, 0);
+  assert.ok(Date.now() - started < 1500, 'the nested take did not wait');
+});
+
+test('an unrelated caller still waits while the turn is held', t => {
+  const { turn } = place(t);
+  fs.mkdirSync(turn);
+  const live = spawn('sleep', ['30']);
+  t.after(() => live.kill());
+  fs.writeFileSync(path.join(turn, 'pid'), String(live.pid));
+  const waited = sh(`turn_take ${JSON.stringify(turn)} 1; echo $? $TURN_NESTED`);
+  assert.equal(waited.stdout.trim(), '2', 'not nested: it timed out');
 });
