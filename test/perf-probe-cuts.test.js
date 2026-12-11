@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { materialPartCuts, shaderCutVariants } from '../rendering/perf-probe-cuts.js';
+import { materialPartCuts, mediumBrdfCuts, shaderCutVariants } from '../rendering/perf-probe-cuts.js';
 import { measureNearMaterialParts } from '../rendering/perf-probe-meshes.js';
 
 // A material patched as the projected surface materials are: its colour stage in place of the stock map, a relief after the

@@ -147,3 +147,131 @@ export function materialPartCuts({ samplers = ['map'] } = {}) {
     ['in medium precision', 'mediump', { change: copy => (copy.precision = 'mediump') }],
   ];
 }
+
+const FAST_RE_DIRECT = /* glsl */ `
+void RE_Direct_Fast( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  float dotNL = saturate( dot( geometryNormal, directLight.direction ) );
+  vec3 irradiance = dotNL * directLight.color;
+  reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
+  vec3 halfDir = normalize( directLight.direction + geometryViewDir );
+  float dotNH = saturate( dot( geometryNormal, halfDir ) );
+  float shininess = mix( 48.0, 4.0, material.roughness );
+  float spec = pow( dotNH, shininess ) * ( 1.0 - material.roughness * 0.85 ) * 0.22;
+  reflectedLight.directSpecular += irradiance * material.specularColorBlended * spec;
+}
+void RE_IndirectDiffuse_Fast( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
+}
+void RE_IndirectSpecular_Fast( const in vec3 radiance, const in vec3 irradiance, const in vec3 clearcoatRadiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution ) * 0.15;
+}
+#undef RE_Direct
+#undef RE_IndirectDiffuse
+#undef RE_IndirectSpecular
+#define RE_Direct RE_Direct_Fast
+#define RE_IndirectDiffuse RE_IndirectDiffuse_Fast
+#define RE_IndirectSpecular RE_IndirectSpecular_Fast
+`;
+
+const ONE_TAP_SHADOW = /* glsl */ `
+  if ( frustumTest ) {
+    shadow = texture( shadowMap, shadowCoord.xyz );
+  }
+`;
+
+function replaceFastBrdf(text) {
+  return text
+    .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${FAST_RE_DIRECT}`)
+    .replace('#include <lights_fragment_maps>', '');
+}
+
+function replaceOneTapShadow(text) {
+  let out = replaceFastBrdf(text);
+  const pcfStart = ShaderChunk.shadowmap_pars_fragment;
+  if (out.includes('#include <shadowmap_pars_fragment>')) {
+    const slimShadow = pcfStart
+      .replace(/if \( frustumTest \) \{[\s\S]*?\* 0\.2;\s*\}/, ONE_TAP_SHADOW)
+      .replace(/float nearVisibility = min\(close, farVisibility\(blockerCoord\)\);/, 'float nearVisibility = close;');
+    out = out.replace('#include <shadowmap_pars_fragment>', slimShadow);
+  }
+  return out;
+}
+
+/**
+ * Whole-scene phone-Medium lighting/shadow/relief cut definitions for {@link measureWholeSceneBrdf}.
+ *
+ * @returns {Array<[string, string, { before?: Function, after?: Function }]>}
+ */
+export function mediumBrdfCuts() {
+  return [
+    ['fast Lambert+Blinn BRDF without PMREM CubeUV IBL', 'fast-brdf', { before: replaceFastBrdf }],
+    ['fast BRDF + 1-tap single-cascade shadow', 'fast-brdf-1sh', { before: replaceOneTapShadow }],
+    [
+      'fast BRDF + 1-tap shadow + no relief/micro-roughness',
+      'fast-brdf-slim',
+      {
+        before: text =>
+          replaceOneTapShadow(text)
+            .replace('#include <normal_fragment_maps>', '')
+            .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness;'),
+      },
+    ],
+    [
+      'all lit materials unlit (diffuseColor ceiling)',
+      'all-unlit',
+      {
+        after: text =>
+          text.replace(
+            '#include <roughnessmap_fragment>',
+            'gl_FragColor = vec4(diffuseColor.rgb, diffuseColor.a); return;\n#include <roughnessmap_fragment>',
+          ),
+      },
+    ],
+  ];
+}
+
+/**
+ * Prices whole-scene shading cuts across every visible single-material `MeshStandardMaterial` mesh in `scene`
+ * (crowds, figures, ground, instanced and single meshes together) by alternating turns against the originals.
+ *
+ * @param {{ byTurns: Function }} sampler
+ * @param {object} options
+ * @param {import('three').WebGLRenderer | null} options.renderer
+ * @param {import('three').Scene} options.scene
+ * @param {import('three').Camera} options.camera
+ * @param {(ms: number) => Promise<void>} options.wait
+ * @param {number} [options.rebuiltMs=2000]
+ * @returns {Promise<string[]>}
+ */
+export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, wait, rebuiltMs = 2000 }) {
+  const meshes = [];
+  scene.traverseVisible(o => {
+    if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.isMeshStandardMaterial && o.material.colorWrite !== false) {
+      meshes.push(o);
+    }
+  });
+  const worn = meshes.map(m => m.material),
+    wear = list => {
+      for (let i = 0; i < meshes.length; i++) meshes[i].material = list[i];
+    },
+    told = [`${meshes.length} lit standard meshes across whole scene`];
+  for (const [label, key, cut] of mediumBrdfCuts()) {
+    const copies = shaderCutVariants(meshes, `brdf-${key}`, cut);
+    try {
+      wear(copies);
+      if (renderer) renderer.compile(scene, camera);
+      await wait(rebuiltMs);
+      wear(worn);
+      told.push(
+        `${label} ${await sampler.byTurns(
+          () => wear(copies),
+          () => wear(worn),
+        )}`,
+      );
+    } finally {
+      wear(worn);
+      for (const m of new Set(copies)) m.dispose();
+    }
+  }
+  return told;
+}
