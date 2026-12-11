@@ -20,6 +20,7 @@ export const CAMP_PART_DEFAULTS = Object.freeze({
   bitsMost: 3000,
   stakesSeen: 600,
   buildBreath: 4,
+  farByArea: false, // a far form's colour the mean of its look's surface by area, not of its vertices (geometry/far-forms.js fitFarForm)
 });
 
 // Module-level scratch objects used only during stake mesh construction (never per frame).
@@ -30,6 +31,15 @@ const _at = new THREE.Vector3();
 const _size = new THREE.Vector3();
 const _matrix = new THREE.Matrix4();
 const _tint = new THREE.Color();
+const UNSTRETCHED = [1, 1, 1];
+// A look's far copies drawn as a far prop are tinted by the look's own colour over the far prop's (both by area), at the far
+// prop's own brightness: a stand of stone trees keeps its grey, and huts of three plasters keep their three hues from afar
+// though they share one far prop, none darkened by a look's dark details (its door, its bare brick) the far prop leaves out.
+function farPropTint(look, own) {
+  const ratio = look.map((c, i) => c / Math.max(own[i], 1e-3)),
+    bright = 0.2126 * ratio[0] + 0.7152 * ratio[1] + 0.0722 * ratio[2];
+  return ratio.map(c => Math.min(2, c / Math.max(bright, 1e-3)));
+}
 
 /**
  * Builds one merged far-form mesh for props stood once each (`place`), yielding every `buildBreath` props.
@@ -161,8 +171,29 @@ export function createCampPart(o) {
     group = new THREE.Group(),
     laid = [],
     raising = [],
-    flocks = new Map();
+    flocks = new Map(),
+    farProps = new Map();
   let near = null;
+  // A far form given as a prop (a simpler copy of the look: a bare tree's trunk and first limbs for a whole tree): built once in
+  // the kit, in its main material only (the one with the most vertices), and stood in a unit box so each look's own bounds fit it
+  // (one far mesh for them all). `mean` is its own colour, by area, which each look's far copies are tinted from (farPropTint).
+  function farPropForm(prop) {
+    if (!farProps.has(prop)) {
+      const kit = kitNew();
+      kitAt(kit, 0, 0, 0, 0, false, prop, mulberry32(7));
+      const mean = fitKitFarForm(kit, { byArea: true })?.color ?? [1, 1, 1],
+        first = kitInstanced(kit, 1, new THREE.Group()).reduce((a, b) =>
+          b.geometry.attributes.position.count > a.geometry.attributes.position.count ? b : a,
+        ),
+        geometry = first.geometry.clone();
+      geometry.computeBoundingBox();
+      const { min, max } = geometry.boundingBox;
+      geometry.translate(-(min.x + max.x) / 2, -min.y, -(min.z + max.z) / 2);
+      geometry.scale(1 / Math.max(max.x - min.x, 1e-3), 1 / Math.max(max.y - min.y, 1e-3), 1 / Math.max(max.z - min.z, 1e-3));
+      farProps.set(prop, { geometry, material: first.material, mean });
+    }
+    return farProps.get(prop);
+  }
   group.name = 'camp part';
   group.visible = false;
   sp.group.add(group);
@@ -180,12 +211,16 @@ export function createCampPart(o) {
     put(x, z, yaw, prop, form = 'box') {
       this.place(at.x0 + x, at.Y(x, z), at.z0 + z, yaw, false, prop, form);
     },
-    many(look, prop, x, z, yaw, form = 'box') {
-      this.manyAt(look, prop, at.x0 + x, at.Y(x, z), at.z0 + z, yaw, form);
+    // `form`: how the look is drawn beyond the part's near range: a far form's name (geometry/far-forms.js FAR_FORMS), a
+    // simpler prop of its own (built once in the kit and fitted to each look's bounds; its colours are its own), or null (not
+    // drawn beyond). `size`, when given, stretches this one copy: [across, up, along], near and far alike (a hut a little
+    // wider, taller or deeper than its look's others).
+    many(look, prop, x, z, yaw, form = 'box', size = null) {
+      this.manyAt(look, prop, at.x0 + x, at.Y(x, z), at.z0 + z, yaw, form, size);
     },
-    manyAt(look, prop, x, y, z, yaw, form = 'box') {
+    manyAt(look, prop, x, y, z, yaw, form = 'box', size = null) {
       if (!flocks.has(look)) flocks.set(look, { prop, form, spots: [] });
-      flocks.get(look).spots.push([x, y, z, yaw]);
+      flocks.get(look).spots.push([x, y, z, yaw, size]);
     },
     nearOnly(mesh, seen = K.bitsSeen, most = K.bitsMost) {
       if (!mesh) return;
@@ -203,9 +238,11 @@ export function createCampPart(o) {
     whenRaised(step) {
       raising.push(step);
     },
-    fire(x, z, size = 0.4, smoke = 0.7, far = undefined) {
+    // A fire at (x, z) of the spot frame: `far` the distance it is still seen from at night; `up` metres over the ground its
+    // flames burn (a torch's head on its pole), `light` its own strength (`createFlameSources`), when given.
+    fire(x, z, size = 0.4, smoke = 0.7, far = undefined, { up = 0, light } = {}) {
       const list = [];
-      addFireSites(list, { space: sp.id, x: at.x0 + x, y: at.Y(x, z), z: at.z0 + z, size, smoke });
+      addFireSites(list, { space: sp.id, x: at.x0 + x, y: at.Y(x, z), z: at.z0 + z, size, smoke, fireY: 0.15 + up, light });
       if (far) for (const site of list) site.far = far;
       this.fires.push(...list);
     },
@@ -239,16 +276,24 @@ export function createCampPart(o) {
           await breathe();
           const look = kitNew();
           kitAt(look, 0, 0, 0, 0, false, prop, mulberry32(seed++ * 7919 + 41));
-          const fit = form && fitKitFarForm(look),
+          const fit = form && fitKitFarForm(look, { byArea: K.farByArea }),
+            shaped = typeof form === 'function' && fit && farPropForm(form),
             meshes = kitInstanced(look, spots.length, group);
           for (const mesh of meshes) {
             mesh.name = name;
-            spots.forEach(([x, y, z, yaw], i) => mesh.setMatrixAt(i, TRS(x, y, z, 1, 1, 1, yaw)));
+            spots.forEach(([x, y, z, yaw, size], i) => mesh.setMatrixAt(i, TRS(x, y, z, ...(size ?? UNSTRETCHED), yaw)));
             mesh.count = spots.length;
           }
           window.add(
             meshes,
-            fit && { geometry: farFormGeometry(form), material: o.farTintedMaterial(), matrix: farFormMatrix(fit), color: fit.color },
+            shaped
+              ? {
+                  geometry: shaped.geometry,
+                  material: shaped.material,
+                  matrix: farFormMatrix(fit),
+                  color: farPropTint(fit.color, shaped.mean),
+                }
+              : fit && { geometry: farFormGeometry(form), material: o.farTintedMaterial(), matrix: farFormMatrix(fit), color: fit.color },
           );
           await breathe();
         }
