@@ -13,6 +13,7 @@ import { sstep } from '../math/scalar.js';
 import { troopArrays } from '../motion/animal-troop-cast.js';
 import { riderLean } from '../motion/figure-mount.js';
 import { poseBinder } from './crowd-herd.js';
+import { flushMirrorBounds, growMirrorBounds, initMirrorBounds, resetMirrorBounds } from './mirror-bounds.js';
 
 /**
  * Default horse pace tiers: `[maxSpeed, posedSpeed, moments]` in metres per second and frames per stride
@@ -68,30 +69,27 @@ function bindCast(arrays) {
   };
 }
 
-function instancedMesh(geo, mat, n, group, casts = true) {
+function instancedMesh(geo, mat, n, group, casts = true, receivesShadow = true) {
   const mesh = new THREE.InstancedMesh(geometryView(geo), mat, n);
   mesh.frustumCulled = false;
   mesh.castShadow = casts;
-  mesh.receiveShadow = true;
+  mesh.receiveShadow = receivesShadow;
   mesh.count = 0;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.setColorAt(0, _white);
   mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  initMirrorBounds(mesh);
   group.add(mesh);
   return mesh;
 }
 
-function flushMesh(mesh) {
-  const count = mesh.count;
-  mesh.visible = count > 0;
-  if (!count) return;
-  mesh.instanceMatrix.clearUpdateRanges();
-  mesh.instanceMatrix.addUpdateRange(0, count * 16);
-  mesh.instanceColor.clearUpdateRanges();
-  mesh.instanceColor.addUpdateRange(0, count * 3);
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.instanceColor.needsUpdate = true;
+function resetMesh(mesh) {
+  mesh.count = 0;
+  resetMirrorBounds(mesh);
 }
+
+const growBounds = growMirrorBounds;
+const flushMesh = flushMirrorBounds;
 
 /**
  * Creates a page-scoped troop beast, mount, lance, and wagon instancing factory with shared worker-backed
@@ -115,6 +113,7 @@ function flushMesh(mesh) {
  * @param {number} [options.lanceGrip=1.15] Height along the lance from butt to rider's hand in metres.
  * @param {THREE.Color} [options.lanceColor] Ash shaft instance colour.
  * @param {boolean} [options.lanceVertexColors=true] Attach white vertex colours to lance geometry before creating mesh views.
+ * @param {boolean} [options.unshadowedReceivesShadow=true] Whether unshadowed (`castsShadow = false`) meshes receive shadows.
  * @returns {{ makeMounts: Function, makeHerd: Function, makeWagons: Function, orderBeasts: Function }}
  */
 export function createTroopMounts({
@@ -135,6 +134,7 @@ export function createTroopMounts({
   lanceGrip = DEFAULT_LANCE_GRIP,
   lanceColor = DEFAULT_LANCE_COLOR,
   lanceVertexColors = true,
+  unshadowedReceivesShadow = true,
 } = {}) {
   const horseKind = TROOP_MOUNT_KINDS.horse;
   const oxKind = TROOP_MOUNT_KINDS.ox;
@@ -178,7 +178,7 @@ export function createTroopMounts({
       if (!poses) return null;
       const cap = q ? Math.min(n, nearLimit) : n;
       const make = (geo, castsShadow) => {
-        const mesh = instancedMesh(geo, hide, cap, group, castsShadow);
+        const mesh = instancedMesh(geo, hide, cap, group, castsShadow, castsShadow || unshadowedReceivesShadow);
         mesh.name = castsShadow ? name : name + '-unshadowed';
         mesh.visible = false;
         all.push(mesh);
@@ -213,7 +213,7 @@ export function createTroopMounts({
       back,
       ready: () => !!skin(0),
       begin() {
-        for (let i = 0; i < all.length; i++) all[i].count = 0;
+        for (let i = 0; i < all.length; i++) resetMesh(all[i]);
       },
       meshFor(x, z, speed, travel, size, down, castsShadow = true) {
         const dx = x - camera.position.x,
@@ -239,7 +239,12 @@ export function createTroopMounts({
       white = new Float32Array(shaft.attributes.position.count * 3).fill(1);
     if (lanceVertexColors) shaft.setAttribute('color', new THREE.BufferAttribute(white, 3));
     const lanceMat = woodMaterial(),
-      lance = lances ? [instancedMesh(shaft, lanceMat, lances, group, false), instancedMesh(shaft, lanceMat, lances, group, true)] : null;
+      lance = lances
+        ? [
+            instancedMesh(shaft, lanceMat, lances, group, false, unshadowedReceivesShadow),
+            instancedMesh(shaft, lanceMat, lances, group, true, true),
+          ]
+        : null;
     if (!lanceVertexColors) shaft.setAttribute('color', new THREE.BufferAttribute(white, 3));
     const seat = { rise: 0, lean: 0 },
       back = horses.back;
@@ -249,8 +254,8 @@ export function createTroopMounts({
       begin() {
         horses.begin();
         if (lance) {
-          lance[0].count = 0;
-          lance[1].count = 0;
+          resetMesh(lance[0]);
+          resetMesh(lance[1]);
         }
       },
       horse(x, y, z, yaw, speed, travel, coat, size, down, castsShadow = true) {
@@ -269,6 +274,7 @@ export function createTroopMounts({
           placeAt(mesh.instanceMatrix.array, mesh.count * 16, _place);
         }
         mesh.setColorAt(mesh.count++, coats[coat % coats.length]);
+        growBounds(mesh, x, y, z, 2.2 * size, 2.6 * size);
         seat.rise = back.rise * size;
         seat.lean = speed > horseKind.still && !down ? riderLean(back.ph, back.pitch, speed) : 0;
       },
@@ -285,6 +291,7 @@ export function createTroopMounts({
         _place.rx = tilt;
         placeAt(mesh.instanceMatrix.array, mesh.count * 16, _place);
         mesh.setColorAt(mesh.count++, lanceColor);
+        growBounds(mesh, _place.x, _place.y, _place.z, lanceLength, lanceLength);
       },
       end() {
         horses.end();
@@ -311,6 +318,7 @@ export function createTroopMounts({
         _place.rx = 0;
         placeAt(mesh.instanceMatrix.array, mesh.count * 16, _place);
         mesh.setColorAt(mesh.count++, tint);
+        growBounds(mesh, x, y, z, 2.2 * size, 2.4 * size);
       },
       end: oxen.end,
     };

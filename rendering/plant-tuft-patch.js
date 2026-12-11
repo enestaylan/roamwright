@@ -74,12 +74,14 @@ export function createTuftPatch({ camera, scene, currentSpace, density, tuftGeom
         mesh.frustumCulled = false;
         mesh.receiveShadow = true;
         mesh.layers.set(1);
+        const mirrorBounds = new THREE.Sphere(new THREE.Vector3(), -1);
+        mesh.userData.mirrorBounds = mirrorBounds;
         scene.add(mesh);
         const attributes = reach
           ? [mesh.instanceMatrix, mesh.instanceColor, flower, reach]
           : [mesh.instanceMatrix, mesh.instanceColor, flower];
         for (const attribute of attributes) attribute.onUpload(clearUploadedRanges);
-        return { mesh, flower, reach, capacity, attributes };
+        return { mesh, flower, reach, capacity, attributes, mirrorBounds, ring };
       });
     const updateGrid = createScatterGrid({
       rings,
@@ -127,12 +129,19 @@ export function createTuftPatch({ camera, scene, currentSpace, density, tuftGeom
     });
     function update() {
       const dense = Math.min(HALF, density()),
-        visible = dense > 0 && currentSpace() === home() && camera.position.y < ground(camera.position.x, camera.position.z) + OVER_GROUND;
+        groundY = ground(camera.position.x, camera.position.z),
+        visible = dense > 0 && currentSpace() === home() && camera.position.y < groundY + OVER_GROUND;
       for (const patch of patches) patch.mesh.visible = visible;
       if (!visible) return;
       uCam.value.copy(camera.position);
       uR.value = dense * CELL * 0.96;
-      updateGrid(camera.position.x, camera.position.z, dense / HALF);
+      const scale = dense / HALF;
+      for (const patch of patches) {
+        const span = patch.ring.half * patch.ring.cell * scale * 1.45;
+        patch.mirrorBounds.center.set(camera.position.x, groundY, camera.position.z);
+        patch.mirrorBounds.radius = Math.hypot(span, 25);
+      }
+      updateGrid(camera.position.x, camera.position.z, scale);
     }
     function refresh(x0, z0, x1, z1) {
       updateGrid.invalidate(x0, z0, x1, z1);

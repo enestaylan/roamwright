@@ -251,7 +251,13 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
     // the same for every material it makes and is not in the key.
     const skinTagSteps = o.skin && o.tagSteps ? o.tagSteps.toFixed(1) : '';
     const matteActive = !!(matteLight && (typeof matteLight.enabled === 'function' ? matteLight.enabled() : matteLight.enabled !== false));
-    const useMatte = matteActive && !o.skin && parameters.metalness === 0 && parameters.roughness >= (matteLight.minRoughness ?? 0.78);
+    const lambert = !!o.lambert;
+    // a Lambert material has no standard lighting for the matte patch to replace
+    const useMatte =
+      matteActive && !o.skin && !lambert && parameters.metalness === 0 && parameters.roughness >= (matteLight.minRoughness ?? 0.78);
+    const useTranslucency = leaf && o.translucency !== false;
+    const useRelief = o.relief !== false;
+    const variantSuffix = (lambert ? ':lambert' : '') + (leaf && !useTranslucency ? ':notrans' : '') + (!useRelief ? ':norelief' : '');
     const cacheKey =
       (triPlain
         ? 'surf:tri:' + [!!o.flat, useLamp].join(':') + (lampWash ? '' : ':nolamp')
@@ -274,11 +280,14 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
                 useLampWall,
                 !!o.night,
               ].join(':') +
-              (lampWash ? '' : ':nolamp')) + (useMatte ? ':matte' : '');
+              (lampWash ? '' : ':nolamp')) +
+      variantSuffix +
+      (useMatte ? ':matte' : '');
 
     const hasWallTag = triPlain || !!o.tag;
     const mat = createProjectedMaterial(parameters, {
       cacheKey,
+      lambert,
       uniforms,
       vertex: {
         declarations:
@@ -316,10 +325,16 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
         '\nfloat gWin = 0.0; float gLit = 0.0; float gWarm = 0.5; float gPower = 1.0; float gGlow = 0.0; float gWindow = 0.0; float gH = 0.5; vec3 gTint = vec3(1.0);' +
         (lampWash ? lampWashGLSL({ includeCityLight: useCityLight }) : ''),
       color: map,
-      normal: `/* glsl */
+      normal: useRelief
+        ? `/* glsl */
         ${o.skin ? garment.normal : ''}
 ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' })}
-        ${o.skin && !o.tagSteps ? hair.lie : ''}`,
+        ${o.skin && !o.tagSteps ? hair.lie : ''}`
+        : o.skin
+          ? `/* glsl */
+        ${garment.normal}
+        ${!o.tagSteps ? hair.lie : ''}`
+          : '',
       finish(sh) {
         const lampEmissive = lampWash
           ? ' + (uGas * gGlow + vec3(1.0, 0.6, 0.28) * diffuseColor.rgb * gWindow * 1.1) * uNight * (1.0 - gWin)'
@@ -346,7 +361,7 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
           patchMatteSurfaceLight(sh, matteLight.uniforms, {
             skyOpenExpr: skyOcclusion ? 'skyOpen(normal)' : null,
             extraIrradiance: nightIrradiance,
-            extraOutgoing: leaf ? lightThrough(0.4, 0.3, leafGlow).replace('#include <opaque_fragment>', '') : '',
+            extraOutgoing: useTranslucency ? lightThrough(0.4, 0.3, leafGlow).replace('#include <opaque_fragment>', '') : '',
             dropPointShadows: matteLight.dropPointShadows ?? true,
           });
         } else if (skyOcclusion) {
@@ -357,7 +372,7 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
             `#include <lights_fragment_begin>\n#if defined( RE_IndirectDiffuse )\n  ${nightIrradiance}\n#endif`,
           );
         }
-        if (leaf && !useMatte)
+        if (useTranslucency && !useMatte)
           sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', lightThrough(0.4, 0.3, leafGlow));
         if (o.skin) {
           if (!o.tagSteps) {
