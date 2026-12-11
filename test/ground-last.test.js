@@ -168,18 +168,59 @@ test('ground-drape builds all patch kinds, scatters pebbles, yields asynchronous
   assert.equal(coarse.pos.length / 3, 1 + 18 * 76);
   assert.equal(patches.mesh(new THREE.Group()).bits.count, patches.bits.length / 8);
 
-  const mat = createGroundDrapeMaterial();
+  const mat = createGroundDrapeMaterial({
+    patchShader: shader => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <common>',
+        '#include <common>\nvec3 checkEye() { return vViewPosition; }',
+      );
+    },
+  });
+  assert.ok(mat.isMeshLambertMaterial);
   const sh = {
     uniforms: {},
-    vertexShader: '#include <common>\nvoid main() {\n#include <begin_vertex>\n}',
+    vertexShader: '#include <common>\nvoid main() {\n#include <begin_vertex>\n#include <project_vertex>\n}',
     fragmentShader:
-      '#include <common>\nvoid main() {\n#include <color_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>\n#include <emissivemap_fragment>\n}',
+      '#include <common>\nvoid main() {\n#include <color_fragment>\n#include <normal_fragment_maps>\n#include <emissivemap_fragment>\n}',
   };
   mat.onBeforeCompile(sh);
   assert.ok(sh.vertexShader.includes('attribute vec4 aLook;'));
+  assert.ok(sh.vertexShader.includes('vDrapeView = - mvPosition.xyz;'));
   assert.ok(sh.fragmentShader.includes(GROUND_DRAPE_FRAGMENT));
+  assert.ok(!sh.fragmentShader.includes('vViewPosition'));
+  assert.ok(
+    sh.fragmentShader.indexOf('varying vec3 vDrapeView;') < sh.fragmentShader.indexOf('vec3 checkEye() { return vDrapeView; }'),
+    'vDrapeView must be declared before helpers inserted at #include <common>',
+  );
   assert.ok(sh.uniforms.uGrain.value.isTexture);
   assert.equal(mat.customProgramCacheKey(), 'ground-patch');
+
+  // Kind-specialised meshes drop unused procedural branches and cache one material per bitmask.
+  const trodOnly = drapeKit.groundPatches();
+  drapeKit.drape(trodOnly, at, rng, 0, 0, 8, 6, [0.4, 0.35, 0.28], 0.04, 0.12, 'trodden');
+  const dryOnly = drapeKit.groundPatches();
+  drapeKit.drape(dryOnly, at, rng, 0, 0, 8, 6, [0.4, 0.35, 0.28], 0.04, 0.12, 'cracked');
+  const trodMesh = trodOnly.mesh(new THREE.Group()).patches;
+  const dryMesh = dryOnly.mesh(new THREE.Group()).patches;
+  assert.equal(trodMesh.material.customProgramCacheKey(), 'ground-patch:1');
+  assert.equal(dryMesh.material.customProgramCacheKey(), 'ground-patch:2');
+  assert.strictEqual(trodMesh.material, drapeKit.patchSurface(1));
+  const trodSh = {
+    uniforms: {},
+    vertexShader: sh.vertexShader,
+    fragmentShader: '#include <common>\n#include <color_fragment>\n#include <normal_fragment_maps>\n#include <emissivemap_fragment>',
+  };
+  trodMesh.material.onBeforeCompile(trodSh);
+  assert.ok(trodSh.fragmentShader.includes('printAt'));
+  assert.ok(!trodSh.fragmentShader.includes('crustCracks('));
+  const drySh = {
+    uniforms: {},
+    vertexShader: sh.vertexShader,
+    fragmentShader: '#include <common>\n#include <color_fragment>\n#include <normal_fragment_maps>\n#include <emissivemap_fragment>',
+  };
+  dryMesh.material.onBeforeCompile(drySh);
+  assert.ok(drySh.fragmentShader.includes('crustCracks('));
+  assert.ok(!drySh.fragmentShader.includes('printAt'));
 });
 
 test('createSetFrame anchors ground sampling, colliders, kit builds and optional rock finalisation', () => {
