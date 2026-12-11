@@ -10,7 +10,7 @@
 
 /**
  * Where a level line at height `y`, run back into the ground from (x, z) against the outward direction (nx, nz), meets the
- * face: marched from `reach` metres out to `reach` metres in, then halved down to a few centimetres.
+ * face: marched from `reach` metres out to `reach` metres in by `step`, then halved down to a few centimetres.
  * @param {(x: number, z: number) => number} height - The ground, as the face is drawn (its mesh's own triangles).
  * @param {number} x - A point near the face, in metres.
  * @param {number} z
@@ -18,13 +18,15 @@
  * @param {number} nx - The face's outward direction, level and of unit length.
  * @param {number} nz
  * @param {number} [reach=40] - Metres either side of (x, z) to look.
+ * @param {number} [step=0.5] - Metres between the heights tried as it marches: no finer than the thinnest fin of rock that
+ *   matters.
  * @returns {[number, number] | null} The face's point at that height, or null if the line never meets it there (it runs out
  *   over the face's top, or across a gully).
  */
-export function faceAt(height, x, z, y, nx, nz, reach = 40) {
+export function faceAt(height, x, z, y, nx, nz, reach = 40, step = 0.5) {
   let out = reach,
     inside = null;
-  for (let k = reach; k >= -reach; k -= 0.5) {
+  for (let k = reach; k >= -reach; k -= step) {
     if (height(x + nx * k, z + nz * k) >= y) {
       inside = k;
       break;
@@ -32,7 +34,7 @@ export function faceAt(height, x, z, y, nx, nz, reach = 40) {
     out = k;
   }
   if (inside === null) return null;
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 4 + Math.ceil(Math.log2(step * 64)); i++) {
     const middle = (out + inside) / 2;
     if (height(x + nx * middle, z + nz * middle) >= y) inside = middle;
     else out = middle;
@@ -60,7 +62,8 @@ export function faceAt(height, x, z, y, nx, nz, reach = 40) {
  * @param {number} [opening.sides=24] - Triangles round each ring.
  * @param {number} [opening.rough=0.14] - How far the outline wanders from an ellipse, as a share of its radius.
  * @param {number} [opening.seed=0] - Which wandering outline.
- * @param {number} [opening.reach=40] - Metres either side of (x, z) the face is looked for (`faceAt`).
+ * @param {number} [opening.reach=40] - Metres either side of (x, z) the face is looked for at the middle (`faceAt`); each
+ *   other point looks only a few metres either side of the middle's depth, more for a taller opening.
  * @returns {number} The triangles laid.
  */
 export function faceOpening(builder, height, opening) {
@@ -73,7 +76,8 @@ export function faceOpening(builder, height, opening) {
     last = tones.length - 1,
     // how far along the outward direction the face lies behind (x, z) at the opening's middle, for the points that find none
     middleFace = faceAt(height, x, z, y + h * 0.18, nx, nz, reach),
-    depth = middleFace ? (middleFace[0] - x) * nx + (middleFace[1] - z) * nz : 0;
+    depth = middleFace ? (middleFace[0] - x) * nx + (middleFace[1] - z) * nz : 0,
+    near = 4 + Math.max(w, h); // how far either side of the middle's depth another point looks
   // a vertex r of the way out from the middle (0..1) at angle a round it: [x, y, z, normal x, y, z, red, green, blue]
   const vertex = (r, a) => {
     const wander = 1 + rough * r * (0.6 * Math.sin(3 * a + seed) + 0.4 * Math.sin(5 * a + seed * 1.7)),
@@ -81,7 +85,9 @@ export function faceOpening(builder, height, opening) {
       s = Math.sin(a),
       u = (c * r * wander * w) / 2,
       up = y + (s * r * wander * h) / 2 + (1 - r) * h * 0.18,
-      [fx, fz] = faceAt(height, x + ax * u, z + az * u, up, nx, nz, reach) ?? [x + ax * u + nx * depth, z + az * u + nz * depth],
+      bx = x + ax * u + nx * depth,
+      bz = z + az * u + nz * depth,
+      [fx, fz] = faceAt(height, bx, bz, up, nx, nz, near, 1) ?? [bx, bz],
       // the normal: out of the face in the middle, turned in toward it at the rim, as a recess's walls are
       out = 0.3 + 0.7 * (1 - r),
       mx = nx * out - c * ax * r,
