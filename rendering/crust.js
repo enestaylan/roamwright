@@ -4,7 +4,7 @@
  * thousands, sin() was asked for the sine of millions, and a graphics card that takes sines quickly and roughly (iOS) laid the
  * cells out in fans and rows. (A trig-free hash in its place laid prints and plates out along faint straight lines.)
  */
-export const cellPointGLSL = /* glsl */ `
+const cellPointGLSL = /* glsl */ `
       const float CELL_WRAP = 289.0;
       vec2 cellPoint(vec2 cell) { cell = mod(cell, CELL_WRAP); return fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453); }`;
 
