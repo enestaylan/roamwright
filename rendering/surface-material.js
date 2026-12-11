@@ -246,32 +246,38 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
     // whose shader text differs: every option read while the text was built is in it. The factory's own configuration is
     // the same for every material it makes and is not in the key.
     const skinTagSteps = o.skin && o.tagSteps ? o.tagSteps.toFixed(1) : '';
-    const cacheKey = triPlain
-      ? 'surf:tri:' + [!!o.flat, useLamp].join(':') + (lampWash ? '' : ':nolamp')
-      : isWall
-        ? 'surf:wall:' + [!!o.flat, !!o.tag, !!o.skin, skinTagSteps, useLamp].join(':') + (lampWash ? '' : ':nolamp')
-        : roof
-          ? 'surf:roof:' + [!!o.flat, !!o.tag, !!o.night, !!o.skin, skinTagSteps, useLamp].join(':') + (lampWash ? '' : ':nolamp')
-          : 'surf:' +
-            [
-              o.kind,
-              !!o.moss,
-              !!o.fine,
-              o.beds || 0,
-              !!o.flat,
-              !!o.tag,
-              !!o.wash,
-              !!o.skin,
-              skinTagSteps,
-              useLamp,
-              useLampWall,
-              !!o.night,
-            ].join(':') +
-            (lampWash ? '' : ':nolamp');
+    const lambert = !!o.lambert;
+    const useTranslucency = leaf && o.translucency !== false;
+    const useRelief = o.relief !== false;
+    const variantSuffix = (lambert ? ':lambert' : '') + (leaf && !useTranslucency ? ':notrans' : '') + (!useRelief ? ':norelief' : '');
+    const cacheKey =
+      (triPlain
+        ? 'surf:tri:' + [!!o.flat, useLamp].join(':') + (lampWash ? '' : ':nolamp')
+        : isWall
+          ? 'surf:wall:' + [!!o.flat, !!o.tag, !!o.skin, skinTagSteps, useLamp].join(':') + (lampWash ? '' : ':nolamp')
+          : roof
+            ? 'surf:roof:' + [!!o.flat, !!o.tag, !!o.night, !!o.skin, skinTagSteps, useLamp].join(':') + (lampWash ? '' : ':nolamp')
+            : 'surf:' +
+              [
+                o.kind,
+                !!o.moss,
+                !!o.fine,
+                o.beds || 0,
+                !!o.flat,
+                !!o.tag,
+                !!o.wash,
+                !!o.skin,
+                skinTagSteps,
+                useLamp,
+                useLampWall,
+                !!o.night,
+              ].join(':') +
+              (lampWash ? '' : ':nolamp')) + variantSuffix;
 
     const hasWallTag = triPlain || !!o.tag;
     const mat = createProjectedMaterial(parameters, {
       cacheKey,
+      lambert,
       uniforms,
       vertex: {
         declarations:
@@ -309,10 +315,16 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
         '\nfloat gWin = 0.0; float gLit = 0.0; float gWarm = 0.5; float gPower = 1.0; float gGlow = 0.0; float gWindow = 0.0; float gH = 0.5; vec3 gTint = vec3(1.0);' +
         (lampWash ? lampWashGLSL({ includeCityLight: useCityLight }) : ''),
       color: map,
-      normal: `/* glsl */
+      normal: useRelief
+        ? `/* glsl */
         ${o.skin ? garment.normal : ''}
 ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' })}
-        ${o.skin && !o.tagSteps ? hair.lie : ''}`,
+        ${o.skin && !o.tagSteps ? hair.lie : ''}`
+        : o.skin
+          ? `/* glsl */
+        ${garment.normal}
+        ${!o.tagSteps ? hair.lie : ''}`
+          : '',
       finish(sh) {
         const lampEmissive = lampWash
           ? ' + (uGas * gGlow + vec3(1.0, 0.6, 0.28) * diffuseColor.rgb * gWindow * 1.1) * uNight * (1.0 - gWin)'
@@ -342,7 +354,7 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
             `#include <lights_fragment_begin>\n#if defined( RE_IndirectDiffuse )\n  ${nightIrradiance}\n#endif`,
           );
         }
-        if (leaf) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', lightThrough(0.4, 0.3, leafGlow));
+        if (useTranslucency) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', lightThrough(0.4, 0.3, leafGlow));
         if (o.skin) {
           if (!o.tagSteps) {
             sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${skinPat.color}`);
