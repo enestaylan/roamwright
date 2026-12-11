@@ -237,6 +237,13 @@ test('ring camps, army camps, scatter camps, pickets, wagon forts and staged cam
   part.whenRaised(g => {
     stakeInstances(part, [[0, 0, 0], [0.5, 2, 0], 0.14, [0.4, 0.3, 0.2]], g, { material: mat });
   });
+  const firesBefore = part.fires.length;
+  part.fire(3, 4, 0.3, 0, undefined, { up: 2.5, light: 3 });
+  const torch = part.fires[firesBefore];
+  assert.equal(part.fires.length, firesBefore + 1, 'a fire with no smoke is one site');
+  assert.ok(Math.abs(torch.y - (2 + 0.15 + 2.5)) < 1e-9, 'a raised fire burns at its height over the ground');
+  assert.equal(torch.light, 3);
+  assert.deepEqual([torch.x, torch.z], [13, -6]);
   part.finish(0, 0, 200);
   const fxSites = [];
   let shown = true;

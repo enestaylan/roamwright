@@ -20,6 +20,7 @@ export const CAMP_PART_DEFAULTS = Object.freeze({
   bitsMost: 3000,
   stakesSeen: 600,
   buildBreath: 4,
+  farByArea: false, // a far form's colour the mean of its look's surface by area, not of its vertices (geometry/far-forms.js fitFarForm)
 });
 
 // Module-level scratch objects used only during stake mesh construction (never per frame).
@@ -203,9 +204,11 @@ export function createCampPart(o) {
     whenRaised(step) {
       raising.push(step);
     },
-    fire(x, z, size = 0.4, smoke = 0.7, far = undefined) {
+    // A fire at (x, z) of the spot frame: `far` the distance it is still seen from at night; `up` metres over the ground its
+    // flames burn (a torch's head on its pole), `light` its own strength (`createFlameSources`), when given.
+    fire(x, z, size = 0.4, smoke = 0.7, far = undefined, { up = 0, light } = {}) {
       const list = [];
-      addFireSites(list, { space: sp.id, x: at.x0 + x, y: at.Y(x, z), z: at.z0 + z, size, smoke });
+      addFireSites(list, { space: sp.id, x: at.x0 + x, y: at.Y(x, z), z: at.z0 + z, size, smoke, fireY: 0.15 + up, light });
       if (far) for (const site of list) site.far = far;
       this.fires.push(...list);
     },
@@ -239,7 +242,7 @@ export function createCampPart(o) {
           await breathe();
           const look = kitNew();
           kitAt(look, 0, 0, 0, 0, false, prop, mulberry32(seed++ * 7919 + 41));
-          const fit = form && fitKitFarForm(look),
+          const fit = form && fitKitFarForm(look, { byArea: K.farByArea }),
             meshes = kitInstanced(look, spots.length, group);
           for (const mesh of meshes) {
             mesh.name = name;

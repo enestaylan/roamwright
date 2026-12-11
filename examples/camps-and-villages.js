@@ -155,6 +155,7 @@ const campPart = createCampPart({
   farTintedMaterial: () => farClothMat,
   farMeshMaterial: kitMaterials.cloth,
   getEye: () => camera.position,
+  defaults: { farByArea: true }, // far tents keep their canvas's colour, not their dark pegs' and ropes'
 });
 const bank = new GeometryBuilder();
 const posts = new GeometryBuilder();
