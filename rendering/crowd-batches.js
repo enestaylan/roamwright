@@ -38,10 +38,12 @@ import {
 } from './crowd-append.js';
 import { onCardOnly } from './textures.js';
 import { applyCrowdSkinning, bakeCrowdFrame, buildFarCrowdBatches, createCrowdBatch, flushCrowdBatch } from './crowd-skinning.js';
+import { createLookPicker, DEFAULT_BEARERS, DEFAULT_BY_ROLE, DEFAULT_SOLDIER_BEARER, DEFAULT_UNIFORMS } from './crowd-look-picker.js';
 
 const defaultHash = createHash(42);
 
 export { CROWD_POSE_ROWS, foldOf };
+export { createLookPicker, DEFAULT_BEARERS, DEFAULT_BY_ROLE, DEFAULT_SOLDIER_BEARER, DEFAULT_UNIFORMS };
 
 /** Default human skin tone palette (sRGB hex) for instanced crowds. */
 export const DEFAULT_CROWD_SKINS = Object.freeze([0xebb99b, 0xd6a784, 0xbd8a65, 0xa16b4d, 0x895440, 0x673c2b, 0xc09179]);
@@ -71,21 +73,6 @@ export const DEFAULT_CROWD_LOOKS = Object.freeze([
   ['sapper', { garb: 'leather', helm: true, hairStyle: 'cropped', beard: true, w: 1.04, fist: FIREWOOD.r }],
 ]);
 
-/** Default bearer look indices by crowd kind. */
-export const DEFAULT_BEARERS = Object.freeze({ raider: 12, mob: 12, plain: 13 });
-/** Default soldier bearer look index. */
-export const DEFAULT_SOLDIER_BEARER = 11;
-/** Default uniformed look index lists by crowd kind. */
-export const DEFAULT_UNIFORMS = Object.freeze({ trooper: [9], raider: [10] });
-/** Default civilian look index pools by crowd member role. */
-export const DEFAULT_BY_ROLE = Object.freeze({
-  well: [1, 2, 3, 5],
-  sell: [1, 1, 1, 5],
-  buy: [3, 3, 1, 2],
-  talk: [0, 2, 3, 5],
-  wait: [0, 2, 5],
-  carry: [4],
-});
 const ONE_TRIANGLE = {
   position: new Float32Array(9),
   normal: new Int8Array(9),
@@ -131,40 +118,6 @@ export function bakeCrowdWalks(geos, variant, crowdPose) {
     texture.needsUpdate = true;
     return texture;
   });
-}
-
-/**
- * Creates a crowd look picker from generic or world-extended uniform, bearer, and role tables.
- *
- * @param {object} [options]
- * @param {Record<string, number[]>} [options.uniforms=DEFAULT_UNIFORMS] Uniformed look index lists keyed by crowd kind, or by the uniform a crowd wears (`registerCrowd`).
- * @param {Record<string, number>} [options.bearers=DEFAULT_BEARERS] Bearer look indices keyed by crowd kind.
- * @param {number} [options.soldierBearer=DEFAULT_SOLDIER_BEARER] Fallback bearer look index for kinds absent from `bearers`.
- * @param {Record<string, number[]>} [options.byRole=DEFAULT_BY_ROLE] Civilian look index pools keyed by member role.
- * @returns {(group: object, member: object, index: number, pick: Function) => number}
- */
-export function createLookPicker({
-  uniforms = DEFAULT_UNIFORMS,
-  bearers = DEFAULT_BEARERS,
-  soldierBearer = DEFAULT_SOLDIER_BEARER,
-  byRole = DEFAULT_BY_ROLE,
-} = {}) {
-  return function pickLook(group, member, index, pick) {
-    const choices =
-      uniforms[group.uniform ?? group.kind] ||
-      (group.kind === 'camp' || group.kind === 'guard'
-        ? [6]
-        : group.kind === 'sappers'
-          ? [14]
-          : group.kind === 'plain'
-            ? [7]
-            : group.festival
-              ? [8, 8, 0, 5]
-              : group.kind === 'mob'
-                ? [0, 1, 2, 3, 4, 5]
-                : byRole[member.role] || [0, 2, 3, 5]);
-    return member.held ? (bearers[group.kind] ?? soldierBearer) : pick(index, 38, choices);
-  };
 }
 
 /**
@@ -243,37 +196,31 @@ export function createCrowdBatches({
   const dyed = look => ({ c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000e7, ...look });
   const lookSeed = i => 481 + i * 29;
 
+  // The material a pass starts from. A batch's depth drawn first (`colourWrites` false) is depth alone, in the colour
+  // material's side: the same skinning transform (applyCrowdSkinning's depth path, its gl_Position invariant) puts its Z
+  // where the colour draw's falls to the bit, with none of the colour draw's fragment work.
+  function baseMaterial(pass, walk, colourWrites) {
+    if (pass === 'distance') return new THREE.MeshDistanceMaterial();
+    if (pass !== 'colour') return new THREE.MeshDepthMaterial(); // the shadow map's own depth (r187 reads it natively, unpacked)
+    if (colourWrites) return walk && createFarMaterial ? createFarMaterial() : createColourMaterial();
+    const side = materials.get('colour:' + (walk?.uuid ?? ''))?.side ?? materials.get('colour:')?.side ?? THREE.DoubleSide;
+    return new THREE.MeshBasicMaterial({ colorWrite: false, fog: false, side });
+  }
+
   function makeMaterial(pass, walk, colourWrites = true) {
     const distant = !!walk,
-      depth = pass !== 'colour',
-      depthOnly = !depth && !colourWrites;
-    // Depth-only prepasses write Z using the exact same vertex skinning transform (`applyCrowdSkinning(..., depth: true)`)
-    // and `#include <project_vertex>` projection, skipping all cloth/bump/shadow/PBR fragment work.
-    const m = depth
-      ? pass === 'distance'
-        ? new THREE.MeshDistanceMaterial()
-        : new THREE.MeshDepthMaterial() // the shadow map's own depth (r187 reads it natively, unpacked)
-      : depthOnly
-        ? new THREE.MeshBasicMaterial({
-            colorWrite: false,
-            fog: false,
-            side: materials.get('colour:' + (walk?.uuid ?? ''))?.side ?? materials.get('colour:')?.side ?? THREE.DoubleSide,
-          })
-        : distant && createFarMaterial
-          ? createFarMaterial()
-          : createColourMaterial();
-    const compile = m.onBeforeCompile,
+      depthOnly = pass === 'colour' && !colourWrites,
+      m = baseMaterial(pass, walk, colourWrites),
+      compile = m.onBeforeCompile,
       key = m.customProgramCacheKey();
     m.customProgramCacheKey = () => key + (distant ? ':crowd-walk' : ':crowd-rig') + (depthOnly ? ':depth-first' : '');
     m.onBeforeCompile = (shader, r) => {
       compile.call(m, shader, r);
-      applyCrowdSkinning(shader, { poseUniform: poseU, walk, depth: depth || depthOnly, paletteOffset: CROWD_BONES * 3 });
+      applyCrowdSkinning(shader, { poseUniform: poseU, walk, depth: pass !== 'colour' || depthOnly, paletteOffset: CROWD_BONES * 3 });
     };
     return m;
   }
 
-  // A lightweight depth-only material (`colourWrites` false) draws a batch's depth alone, first, with the same vertex
-  // skinning transform as the colour draw so depth matches to the bit while running an empty fragment shader.
   function crowdMaterial(pass = 'colour', walk = null, colourWrites = true) {
     const key = pass + ':' + (walk?.uuid ?? '') + (colourWrites ? '' : ':depth-first');
     if (!materials.has(key)) materials.set(key, makeMaterial(pass, walk, colourWrites));
@@ -281,16 +228,8 @@ export function createCrowdBatches({
   }
 
   function warmFor(mat, casting, first) {
-    const { mesh, first: firstMesh } = createCrowdBatch(
-      scene,
-      crowdGeometry(ONE_TRIANGLE),
-      1,
-      mat,
-      casting,
-      'Crowd near, for the shader compiler',
-      true,
-      first,
-    );
+    const name = 'Crowd near, for the shader compiler',
+      { mesh, first: firstMesh } = createCrowdBatch(scene, crowdGeometry(ONE_TRIANGLE), 1, mat, casting, name, true, first);
     mesh.visible = false;
     if (firstMesh) firstMesh.visible = false;
     return mesh;
