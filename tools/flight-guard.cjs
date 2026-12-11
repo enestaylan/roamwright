@@ -32,7 +32,7 @@ const PERIOD_SLACK = 1.25; // max combined span (in refresh periods) for a sub-1
  * @returns {{ shown: number[], paired: number }}
  */
 // A pass whose trace cannot be read (a presentation count no display could show, a flight window cut short, frames or trace
-// data missing) measured the recording, not the page: the guard flies it once more before it judges anything.
+// data missing) measured the recording, not the page: the guard flies it again, up to three flights, before it judges anything.
 const TRACE_FAULT =
   /excess presentations|incomplete flight window|missing displayed frames|duplicate display timestamps|Chrome dropped trace data|Missing or duplicate flight mark|doubled presentations/;
 function traceFault(err) {
@@ -468,13 +468,16 @@ async function runCityFlights(
         for (const base of pass % 2 ? builds : [...builds].reverse()) {
           const build = base === driver.BASE ? 'candidate' : 'reference';
           if (guard) console.log(`guard: ${build} ${city}${passCount > 1 ? ` pass ${pass} of ${passCount}` : ''} ${base}`);
+          // a trace no display could have shown is flown again, up to three flights in all, before the guard gives up on it
           let result;
-          try {
-            result = await measure(browser, base, city);
-          } catch (err) {
-            if (!guard || !traceFault(err)) throw err;
-            console.log(`guard: ${build} ${city}: its trace could not be read (${err.message}); flown once more`);
-            result = await measure(browser, base, city);
+          for (let flight = 1; ; flight++) {
+            try {
+              result = await measure(browser, base, city);
+              break;
+            } catch (err) {
+              if (!guard || !traceFault(err) || flight >= 3) throw err;
+              console.log(`guard: ${build} ${city}: its trace could not be read (${err.message}); flown once more`);
+            }
           }
           ((base === driver.BASE ? candidate : reference)[city] ??= []).push(result);
         }
