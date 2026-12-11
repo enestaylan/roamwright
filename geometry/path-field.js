@@ -53,9 +53,22 @@ function pathBox(line) {
   return box;
 }
 
+const SECTION_SEGMENTS = 16;
+
+/** Bounds of successive sections of an immutable polyline for repeated distance queries.
+ * The common endpoint belongs to both sections. A short line needs only its outer box.
+ * @param {[number, number][]} line - Ordered X/Z points in world units.
+ */
+export function pathSections(line) {
+  if (line.length <= SECTION_SEGMENTS + 1) return null;
+  const sections = [];
+  for (let i = 0; i < line.length - 1; i += SECTION_SEGMENTS) sections.push(pathBox(line.slice(i, i + SECTION_SEGMENTS + 1)));
+  return sections;
+}
+
 /**
  * Find the closest point on a path strictly inside the search radius.
- * @param {{line: [number, number][], box: ReturnType<typeof pathBox>}} path - Polyline with its current bounds.
+ * @param {{line: [number, number][], box: ReturnType<typeof pathBox>, sections?: ReturnType<typeof pathSections>}} path - Polyline with its current bounds.
  * @param {number} x - Query X in world units.
  * @param {number} z - Query Z in world units.
  * @param {number} reach - Maximum search distance in the same units.
@@ -69,19 +82,30 @@ function nearestPathPoint(path, x, z, reach, near) {
   if (x < bounds[0] - reach || x > bounds[1] + reach || z < bounds[2] - reach || z > bounds[3] + reach) return false;
   let best = reach * reach,
     at = -1;
-  for (let i = 0; i < path.line.length - 1; i++) {
-    const segmentStart = path.line[i],
-      segmentEnd = path.line[i + 1],
-      dx = segmentEnd[0] - segmentStart[0],
-      dz = segmentEnd[1] - segmentStart[1],
-      px = x - segmentStart[0],
-      pz = z - segmentStart[1],
-      segmentFraction = clamp((px * dx + pz * dz) / (dx * dx + dz * dz), 0, 1),
-      distanceSquared = (px - dx * segmentFraction) ** 2 + (pz - dz * segmentFraction) ** 2;
-    if (distanceSquared < best) {
-      best = distanceSquared;
-      at = (i + segmentFraction) / (path.line.length - 1);
-      near.side = dx * pz - dz * px < 0 ? -1 : 1;
+  const count = path.line.length - 1,
+    span = path.sections ? SECTION_SEGMENTS : count;
+  for (let from = 0; from < count; from += span) {
+    const end = Math.min(from + span, count);
+    if (path.sections) {
+      const box = path.sections[from / SECTION_SEGMENTS];
+      const dx = Math.max(box[0] - x, x - box[1], 0);
+      const dz = Math.max(box[2] - z, z - box[3], 0);
+      if (dx * dx + dz * dz > best) continue;
+    }
+    for (let i = from; i < end; i++) {
+      const segmentStart = path.line[i],
+        segmentEnd = path.line[i + 1],
+        dx = segmentEnd[0] - segmentStart[0],
+        dz = segmentEnd[1] - segmentStart[1],
+        px = x - segmentStart[0],
+        pz = z - segmentStart[1],
+        segmentFraction = clamp((px * dx + pz * dz) / (dx * dx + dz * dz), 0, 1),
+        distanceSquared = (px - dx * segmentFraction) ** 2 + (pz - dz * segmentFraction) ** 2;
+      if (distanceSquared < best) {
+        best = distanceSquared;
+        at = (i + segmentFraction) / count;
+        near.side = dx * pz - dz * px < 0 ? -1 : 1;
+      }
     }
   }
   if (at < 0) return false;

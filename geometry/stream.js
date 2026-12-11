@@ -45,6 +45,8 @@ function shutBeyondBanks(bank, first) {
  *   Terrain elevation sampler, extra reach on each bank in metres and optional downstream widening distance.
  * @param {((x: number, z: number) => number) | null} [fadeAt] - Visible share (0–1) along the centreline,
  *   useful where the stream meets a lake.
+ * @param {{murk?:number,spring?:Partial<typeof DEFAULT_SPRING>,gradeSpan?:number}} [options] - Optical depth multiplier, spring shape
+ *   and optional fixed sampling span for beds calibrated to a particular spacing. Otherwise slope uses the surveyed horizontal distance.
  * @returns An owned BufferGeometry with position, flow, current and bank attributes for the stream material.
  * @example
  * ```js
@@ -80,7 +82,10 @@ export function streamGeometry(points, width, surface, bed, banks = null, fadeAt
     if (pointIndex > 0)
       run += Math.hypot(points[pointIndex][0] - points[pointIndex - 1][0], points[pointIndex][1] - points[pointIndex - 1][1]);
     const y = surface(pointIndex / (pointCount - 1)),
-      grade = sstep(0.015, 0.32, (bed[Math.max(pointIndex - 3, 0)] - bed[Math.min(pointIndex + 3, pointCount - 1)]) / 9),
+      above = Math.max(pointIndex - 3, 0),
+      below = Math.min(pointIndex + 3, pointCount - 1),
+      span = options.gradeSpan ?? Math.hypot(points[above][0] - points[below][0], points[above][1] - points[below][1]),
+      grade = span > 0 ? sstep(0.015, 0.32, (bed[above] - bed[below]) / span) : 0,
       share = headShare(run, width, grows, spring),
       rising = sstep(0, spring.fade * width, run) * (fadeAt ? fadeAt(points[pointIndex][0], points[pointIndex][1]) : 1);
     for (let crossIndex = 0; crossIndex < across; crossIndex++) {

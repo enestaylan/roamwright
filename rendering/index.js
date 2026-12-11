@@ -84,6 +84,7 @@ export {
 
 // ── Settlements, houses, fortifications & interiors ──────────────────────
 export { createHouseKitMaterials, createHouseKitMeshes } from './house-kit-meshes.js';
+export { createPackedMaterialWarmer } from './settlement-quarter-warm.js';
 export { createQuarterStream } from './settlement-quarter.js';
 export { createTowns } from './settlement-town.js';
 export { createSettlementApproach } from './settlement-approach.js';
