@@ -49,6 +49,11 @@ export const GROUND_PATCH_DEFAULTS = Object.freeze({
   bankRise: 0.009,
   /** Maximum rim-bank height in metres. */
   bankMost: 0.22,
+  /**
+   * Share of a trodden patch's hoof and foot prints drawn, 0 to 1: none on ground churned by beasts standing about, where
+   * prints on their two grids read from a few metres as a woven mat. Written into the kind code's fraction.
+   */
+  prints: 1,
   /** Minimum length-to-width ratio above which a trodden patch carries wheel ruts. */
   rutsFrom: 1.8,
   /** Square metres of trodden ground per scattered loose stone. */
@@ -188,7 +193,7 @@ export async function drapeGroundPatch(patches, at, rng, x, z, rx, rz, col, opti
   const ruts = trodden ? clamp((long - cfg.rutsFrom) / 1.5, 0, 1) : 0;
   const bearing = long > cfg.rutsFrom ? (rx >= rz ? 0 : Math.PI / 2) : own() * Math.PI;
   const bank = trodden ? Math.min(cfg.bankMost, cfg.bankRise * Math.min(rx, rz)) : 0;
-  const code = GROUND_PATCH_KINDS[kind];
+  const code = trodden ? (1 - clamp(cfg.prints, 0, 1)) * 0.4 : GROUND_PATCH_KINDS[kind];
   const vertex = (px, pz, y, out) => {
     const wx = at.x0 + px;
     const wz = at.z0 + pz;

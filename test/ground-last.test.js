@@ -147,6 +147,19 @@ test('ground-drape builds all patch kinds, scatters pebbles, yields asynchronous
   assert.equal(parent.children[0].renderOrder, 2);
   assert.equal(parent.children[1].renderOrder, 3);
 
+  // a trodden patch's share of prints rides in its kind code's fraction, still read as trodden; other kinds keep their codes
+  const printed = createGroundPatchData(),
+    bare = createGroundPatchData();
+  await drapeGroundPatch(printed, at, mulberry32(5), 0, 0, 6, 5, [0.4, 0.34, 0.26], { fbm: noise.fbm });
+  await drapeGroundPatch(bare, at, mulberry32(5), 0, 0, 6, 5, [0.4, 0.34, 0.26], { fbm: noise.fbm, shape: { prints: 0 } });
+  assert.equal(printed.looks[0], 0);
+  assert.equal(bare.looks[0], 0.4);
+  assert.ok(bare.looks.every((v, i) => i % 4 !== 0 || v === 0.4));
+  assert.ok(GROUND_DRAPE_FRAGMENT.includes('(1.0 - 2.5 * pKind)'));
+  const stained = createGroundPatchData();
+  await drapeGroundPatch(stained, at, mulberry32(5), 0, 0, 4, 4, [0.2, 0.1, 0.1], { kind: 'stain', fbm: noise.fbm, shape: { prints: 0 } });
+  assert.equal(stained.looks[0], GROUND_PATCH_KINDS.stain);
+
   // a wide ground's drape in coarser steps: fewer rings and rim vertices, the same patch
   const fine = drapeKit.groundPatches(),
     coarse = drapeKit.groundPatches();
