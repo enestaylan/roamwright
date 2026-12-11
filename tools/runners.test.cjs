@@ -598,3 +598,50 @@ exit 0
   assert.match(run.stderr, /no script can tap it/);
   assert.match(run.stderr, /tap Open there once/);
 });
+
+test('a measurement asked for here goes to the second Mac when this one is busy and its turns are all free', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-busy-here-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const bin = path.join(root, 'bin');
+  const gameTools = path.join(root, 'game-tools');
+  const log = path.join(root, 'calls');
+  const quote = value => JSON.stringify(value);
+  fs.mkdirSync(bin, { recursive: true });
+  fs.mkdirSync(gameTools, { recursive: true });
+  fs.writeFileSync(path.join(root, 'index.html'), '');
+  fs.writeFileSync(path.join(gameTools, 'probe.cjs'), '');
+  fs.symlinkSync(path.resolve(TOOLS_DIR, '..'), path.join(root, 'roamwright'), 'dir');
+  const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
+  stub('top', "#!/bin/sh\nfor i in 1 2 3; do printf 'CPU usage: 60.0%% user, 30.0%% sys, 10.0%% idle\\n'; done\n");
+  stub('node', `#!/bin/sh\necho node-here >>${quote(log)}\nexit 0\n`);
+  stub('rsync', `#!/bin/sh\necho rsync >>${quote(log)}\nexit 1\n`);
+  const run = taken => {
+    stub('ssh', `#!/bin/sh\ncase "$*" in *turn-held*) echo ${taken} ;; *) exit 0 ;; esac\n`);
+    fs.rmSync(log, { force: true });
+    return spawnSync('sh', [path.join(TOOLS_DIR, 'remote-runner.sh'), 'probe.cjs'], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${bin}:${process.env.PATH}`,
+        TMPDIR: root,
+        RUNNER_TOOLS_DIR: gameTools,
+        RUNNER_REPO: root,
+        RUNNER_MAIN_CHECKOUT: root,
+        RUNNER_SLOT: 'test',
+        RUNNER_OUT: path.join(root, 'out'),
+        RUNNER_QUIET_FILE: path.join(root, 'quiet'),
+        RUNNER_TURN_HERE: 'turn',
+        RUNNER_HOST: 'second-mac',
+        RUNNER_KIND: 'measure',
+        RUNNER_HERE: '1',
+        RUNNER_THERE: '',
+      },
+    });
+  };
+  const free = run(0);
+  assert.match(free.stdout, /this Mac is busy and the second Mac's turns are free: measuring there instead/);
+  assert.doesNotMatch(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '', /node-here/, 'nothing was measured on the busy Mac');
+  const taken = run(2);
+  assert.doesNotMatch(taken.stdout, /measuring there instead/);
+  assert.equal(taken.status, 2, 'with the second Mac taken, the busy Mac still refuses as before');
+});

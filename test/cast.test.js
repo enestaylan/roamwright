@@ -104,6 +104,7 @@ test('releasing a home space stands its actors down and lets their figures go, a
     camera: new THREE.PerspectiveCamera(),
     getElapsed: () => 0,
     getSpace: () => ({ origin: { x: 4, z: 8 }, ground: () => 2 }),
+    resolvePlace: key => ({ fountain: { x: 30, z: -15 } })[key],
     isSpaceBuilt: () => true,
     motion: {
       applyActorLinks: () => {},
@@ -118,11 +119,15 @@ test('releasing a home space stands its actors down and lets their figures go, a
   });
   cast.buildActors({
     keeper: { look: {}, home: { in: 'hall', d: [1, 1] } },
-    gardener: { look: {}, home: { in: 'yard', d: [1, 1] } },
+    gardener: { look: {}, home: { in: 'yard', at: 'fountain', d: [2, 3], look: [5, 3], y: 0.5 } },
   });
   const actor = cast.actors.keeper;
   cast.raiseActor(actor);
-  cast.raiseActor(cast.actors.gardener);
+  const gardener = cast.actors.gardener;
+  cast.raiseActor(gardener);
+  assert.deepEqual([actor.x, actor.z], [5, 9]);
+  assert.deepEqual([gardener.space, gardener.x, gardener.z, gardener.fixY], ['yard', 32, -12, 2.5]);
+  assert.equal(gardener.yaw, Math.PI / 2);
   assert.equal(actor.active, true);
   cast.onSpaceReleased('hall');
   assert.equal(actor.active, false);
@@ -507,11 +512,11 @@ test('a stage given a frame budget raises each body and each near body through i
     plain = makeStage(null);
   assert.notEqual(stage.buildVisibleActor, stage.raiseActor, 'the budgeted raise stands in for the plain one');
   assert.notEqual(stage.buildNearBody, stage.raiseNear, 'and the budgeted near body for its plain one');
-  assert.equal(plain.buildVisibleActor, plain.raiseActor, 'with no budget the plain raises are used');
+  assert.notEqual(plain.buildVisibleActor, plain.raiseActor, 'with no budget a figure in sight is still raised within the upload share');
   assert.equal(plain.buildNearBody, plain.raiseNear);
   stage.buildVisibleActor();
   stage.buildNearBody();
-  assert.deepEqual(tasked, ['raiseActor', 'raiseNear'], 'each raise is one of the budget`s tasks');
+  assert.deepEqual(tasked, ['raiseInSight', 'raiseNear'], 'each raise is one of the budget`s tasks');
 });
 
 test('a cast takes its commands, orders bodies from the workers ahead of the eye, raises them in sight, and lets a scene hold and release them', async () => {
@@ -606,6 +611,78 @@ test('a cast takes its commands, orders bodies from the workers ahead of the eye
   assert.deepEqual(scout.move, { x: 9, z: 9, dur: 2 }, 'and sent walking');
   cast.turnActor(scout, 2.5);
   assert.equal(scout.turn, 2.5, 'and turned');
+});
+
+test('a stage orders the bodies an actor asks for first, and hands what came to the hook that takes the figure', async () => {
+  const raised = [],
+    stage = createCastStage({
+      scene: new THREE.Scene(),
+      buildFigure: (look, seed, near, bodies) => {
+        const group = new THREE.Group(),
+          mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+        group.add(mesh);
+        return { group, hi: mesh, lo: mesh, kind: 'human', height: FIGURE_HEIGHT, nearBuilt: false, bodies };
+      },
+      orderBodies: (look, seed, lods) => {
+        const order = { bodies: null, done: Promise.resolve().then(() => (order.bodies = lods.map(lod => ({ lod })))) };
+        return order;
+      },
+      farLods: actor => (actor.lighter ? [1, 2] : null),
+      onFigureRaised: (actor, bodies) => raised.push([actor.id, bodies?.map(b => b.lod) ?? null]),
+      handOver: { anyFrameDrawn: () => true, heldBytes: () => 0, countHanded() {}, frameFull: () => false },
+    }),
+    actor = id => ({ id, kind: 'human', def: { look: {} }, figureSeed: 1, group: new THREE.Group(), lighter: id === 'far' });
+  const far = actor('far'),
+    plain = actor('plain'),
+    unordered = actor('unordered');
+  stage.orderActor(far, false);
+  stage.orderActor(plain, false);
+  await Promise.all([far.order.done, plain.order.done]);
+  for (const a of [far, plain, unordered]) stage.raiseActor(a, false);
+  assert.deepEqual(raised, [
+    ['far', [1, 2]],
+    ['plain', [1]],
+    ['unordered', null],
+  ]);
+});
+
+test('a figure raised in sight waits for a frame whose upload share is not spent, and counts its bodies against it', () => {
+  let handed = 0;
+  const share = 1000,
+    stage = createCastStage({
+      scene: new THREE.Scene(),
+      buildFigure: () => {
+        const group = new THREE.Group(),
+          geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(150), 3)); // 600 bytes
+        const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial());
+        group.add(mesh);
+        return { group, hi: mesh, lo: mesh, kind: 'human', height: FIGURE_HEIGHT, nearBuilt: false };
+      },
+      handOver: {
+        anyFrameDrawn: () => true,
+        heldBytes: g => g.attributes.position.array.byteLength,
+        countHanded: bytes => (handed += bytes),
+        frameFull: () => handed >= share,
+      },
+    }),
+    actor = id => ({ id, kind: 'human', def: { look: {} }, figureSeed: 1, group: new THREE.Group() }),
+    crowd = ['a', 'b', 'c'].map(actor);
+  for (const a of crowd) stage.buildVisibleActor(a, false);
+  assert.deepEqual(
+    crowd.map(a => !!a.built),
+    [true, true, false],
+    'two fill the share; the third waits',
+  );
+  assert.equal(handed, 1200);
+  handed = 0; // the next frame
+  stage.buildVisibleActor(crowd[2], false);
+  assert.equal(crowd[2].built, true);
+  // a scene's raise is not held back
+  handed = share;
+  const called = actor('called');
+  stage.raiseActor(called, false);
+  assert.equal(called.built, true);
 });
 
 test('room homes settle seated, supine dead, face-down dead, and awake lying poses with normalized seats', () => {

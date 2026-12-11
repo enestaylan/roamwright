@@ -83,6 +83,7 @@ function figureActor(
     def: { look },
     group: f.group,
     backSeat: f.backSeat ?? null,
+    carrySocket: f.carrySocket ?? null,
     root: f.root || null,
     pelvis: f.pelvis || null,
     chest: f.chest || null,

@@ -69,6 +69,7 @@ export function createDragonPose(form = DRAGON) {
     const limp = a.limp,
       strike = a.pose === 'dead' ? 0 : Math.max(a.pose === 'strike' ? 1 : 0, a.fx_ ? a.fx_.reach : 0);
     a.clawing = (a.clawing || 0) + (strike - (a.clawing || 0)) * Math.min(1, dt * 5);
+    if (a.jaw) a.jaw.rotation.x = 0.08 + 0.48 * a.clawing + 0.24 * limp;
     // folded into a stoop as it drops (or as the combat layer drives it down on its mark), flared wide as the claws go in
     const flare = a.clawing * air,
       tuck = Math.max(a.dive, a.fx_ ? a.fx_.tuck || 0 : 0) * (1 - flare),
