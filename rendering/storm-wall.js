@@ -102,8 +102,11 @@ export function stormWallGeometry(options = {}) {
  *   geometry: THREE.BufferGeometry,
  *   noiseTexture: THREE.CanvasTexture,
  *   update: (time: number, day: number, strength?: number) => number,
+ *   setTint: (tint?: [number, number, number]) => void,
  *   dispose: () => void,
- * }} Storm wall handle and zero-allocation per-frame updater returning inside-wall density in `[0, 1]`.
+ * }} Storm wall handle and zero-allocation per-frame updater returning inside-wall density in `[0, 1]`; `setTint` multiplies
+ * the light the wall is lit by with a linear RGB tint from the next update on (a wall that has changed its colour, as when a
+ * storm takes up a different earth), without a new program; `[1, 1, 1]`, or no argument, puts back its palette's own.
  */
 export function createStormWall({
   parent = null,
@@ -209,13 +212,19 @@ export function createStormWall({
   if (layer !== null) mesh.layers.set(layer);
   if (parent) parent.add(mesh);
 
-  const u = mat.uniforms;
+  const u = mat.uniforms,
+    tint = [1, 1, 1];
+  function setTint([r, g, b] = [1, 1, 1]) {
+    tint[0] = r;
+    tint[1] = g;
+    tint[2] = b;
+  }
   function update(time, day, strength = 1) {
     const k = u.uStrength.value + clamp(strength - u.uStrength.value, -0.02, 0.02);
     u.uStrength.value = k;
     u.uTime.value = time;
     u.uLight.value
-      .setRGB(sunR, sunG, sunB)
+      .setRGB(sunR * tint[0], sunG * tint[1], sunB * tint[2])
       .lerp(nightTintColor, moonTint * (1 - day))
       .multiplyScalar(Math.max(nightFloor + (1 - nightFloor) * day, ambientRatio()));
     let inside = 0;
@@ -234,5 +243,5 @@ export function createStormWall({
     noiseTexture.dispose();
   }
 
-  return { mesh, material: mat, geometry: geo, noiseTexture, update, dispose };
+  return { mesh, material: mat, geometry: geo, noiseTexture, update, setTint, dispose };
 }

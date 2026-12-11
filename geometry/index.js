@@ -351,6 +351,7 @@ export { SIEGE_ENGINE, SIEGE_WORKS, barricade, createSiegeProps, ramHousing, ram
 export { RIVERSIDE_PALETTE, createRiversideKit } from './riverside-kit.js';
 export { colonnade, columnStack, plainColumn } from './portico.js';
 export { STEPPE_CAMP, createSteppeCampProps } from './prop-steppe-camp.js';
+export { STONE_TREE, createStoneTreeProps } from './prop-stone-trees.js';
 export { BURNED_QUAY, burnedPier, quayDebris } from './burned-quay.js';
 export { DRY_CONDUIT, conduitRun } from './dry-conduit.js';
 export { TOPPLED_TREE, toppledTree } from './toppled-tree.js';
