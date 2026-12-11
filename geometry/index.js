@@ -122,6 +122,7 @@ export {
 } from './strata-rocks.js';
 export { MESA_CAP, MESA_CLIFF, buildMesaCap, buildMesaCliff } from './strata-mesa.js';
 export { EARTH_FORM, bankRows, layEarthRows, rampRows, ridgeRows } from './earth-forms.js';
+export { KNOLL, KNOLL_PROFILE, knollRings, layKnoll } from './knoll.js';
 export { HILL_RUIN, buildHillRuin } from './ruins-hill.js';
 export { buildStandingStones } from './standing-stones.js';
 export { INCISED_COLUMN, incisedColumnArrays } from './incised-column.js';
