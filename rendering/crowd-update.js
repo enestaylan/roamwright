@@ -24,10 +24,10 @@ export const CROWD_FALL_TILT = 1.5;
 
 const BEAST_TURN = 2.5; // heading ease rate for herd beasts (1/s)
 const PERSON_TURN = 11; // heading ease rate for people (1/s)
-const NEAR = [15.3, 16.5];
+const NEAR = [8.5, 9.5];
 const MEDIUM = [25, 27];
 const LIGHT = [39, 41];
-const NEAR_LENS_CAP = 1.5;
+const NEAR_LENS_CAP = 1.35;
 const MEDIUM_LENS_CAP = 1.85;
 const HERD_AHEAD = 90; // metres beyond draw range to prefetch herd casts while approaching
 const LOOK_AHEAD = 75; // metres within which near look geometries are requested

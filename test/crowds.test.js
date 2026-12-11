@@ -542,12 +542,12 @@ test('shadow-only off-frustum rigged crowd members populate only the shadow prox
   const spaceKit = createSpaces({ id: 'world', ground: () => 0 });
   const crowds = [];
   // Person 0 stands behind the camera (z = +5), outside the frustum, with a low sun behind them casting their shadow forward into view.
-  // Person 1 stands 14 m ahead in view (near at scale 1, medium at scale 0.5).
+  // Person 1 stands 10 m ahead in view (near at scale 1, medium at scale 0.5).
   registerCrowd(
     crowds,
     [
       { ax: 0, az: 5, bx: 0, bz: 5, sp: 0, ph: 0.1, s: 1, role: 'wait' },
-      { ax: 0, az: -14, bx: 0, bz: -14, sp: 0, ph: 0.2, s: 1, role: 'wait' },
+      { ax: 0, az: -10, bx: 0, bz: -10, sp: 0, ph: 0.2, s: 1, role: 'wait' },
     ],
     [0x667788],
     0,
@@ -591,11 +591,11 @@ test('shadow-only off-frustum rigged crowd members populate only the shadow prox
   assert.equal(nearBatch.count, 1, 'off-frustum shadow-only member skips the near colour and depth-first meshes');
   assert.equal(nearBatch.first.count, 1, 'depth-first draws only the in-camera member');
 
-  // Scaling LOD down to 0.5 moves the 14 m in-view member from near to medium, and disabling depthFirst hides first.
+  // Scaling LOD down to 0.5 moves the 10 m in-view member from near to medium, and disabling depthFirst hides first.
   detailScale = 0.5;
   depthFirst = false;
   updater.updateCrowds();
-  assert.equal(nearBatch.count, 0, 'scaled LOD demotes the 14 m member out of near');
+  assert.equal(nearBatch.count, 0, 'scaled LOD demotes the 10 m member out of near');
   assert.equal(medBatch.count, 1, 'and promotes them into medium instead');
   assert.equal(medBatch.first.visible, false, 'depthFirst=false hides the depth-first prepass mesh');
   assert.equal(medBatch.mesh.visible, true, 'colour mesh still draws');

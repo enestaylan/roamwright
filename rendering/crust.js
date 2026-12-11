@@ -1,9 +1,10 @@
-// Cell hash wrapped to a small period before sin() so coordinates far from the origin keep uniform precision.
+// Trig-free 2D cell hash (`fract` on irrational scales keeps uniform precision at arbitrary world coordinates without sin() or mod()).
 export const cellPointGLSL = /* glsl */ `
-      // a cell's number is wrapped before it is hashed: far from the world's middle it ran to tens of thousands, sin() was asked
-      // for the sine of millions, and a graphics card that takes sines quickly and roughly (iOS) laid the cells out in fans and rows
-      const float CELL_WRAP = 289.0;
-      vec2 cellPoint(vec2 cell) { cell = mod(cell, CELL_WRAP); return fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453); }`;
+      vec2 cellPoint(vec2 cell) {
+        vec3 p3 = fract(vec3(cell.xyx) * vec3(0.1031, 0.1030, 0.0973));
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.xx + p3.yz) * p3.zy);
+      }`;
 
 // Derivative-filtered drying plates. Coordinates count plates and warp is a smooth signed vector.
 export const crustGLSL = /* glsl */ `${cellPointGLSL}
@@ -22,6 +23,17 @@ export const crustGLSL = /* glsl */ `${cellPointGLSL}
         }
         return vec4(sqrt(nearestSquared), sqrt(secondSquared), nearestCell);
       }
+      // branchless Voronoi border distance (second - nearest) when the cell id itself is not needed
+      float nearestEdge(vec2 gridPosition) {
+        vec2 cellIndex = floor(gridPosition), cellFraction = fract(gridPosition); float nearestSquared = 9.0, secondSquared = 9.0;
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+          vec2 cellOffset = vec2(float(i), float(j)), pointOffset = cellOffset + cellPoint(cellIndex + cellOffset) - cellFraction; float d2 = dot(pointOffset, pointOffset);
+          float lo = min(nearestSquared, d2);
+          secondSquared = min(secondSquared, max(nearestSquared, d2));
+          nearestSquared = lo;
+        }
+        return sqrt(secondSquared) - sqrt(nearestSquared);
+      }
       // the crust at q (in plates: a plate is about one across), warped by w (-1 to 1, smooth): x its seams, y the plates' curled
       // rims, z the finer seams within a plate
       vec3 crustCracks(vec2 platePosition, vec2 warp) {
@@ -35,8 +47,8 @@ export const crustGLSL = /* glsl */ `${cellPointGLSL}
         float rim = (1.0 - smoothstep(gape, gape + 0.22, edge)) * (1.0 - seam) * (1.0 - smoothstep(0.3, 0.8, blur));
         float fine = 0.0, sBlur = blur * 2.3;
         if (own.y >= 0.45 && seam < 0.999 && sBlur < 0.45) {
-          vec4 finePair = nearestCells(platePosition * 2.3 + 3.7);
-          fine = (1.0 - smoothstep(0.015, 0.045 + sBlur, finePair.y - finePair.x)) * (1.0 - smoothstep(0.15, 0.45, sBlur)) * (1.0 - seam);
+          float fineEdge = nearestEdge(platePosition * 2.3 + 3.7);
+          fine = (1.0 - smoothstep(0.015, 0.045 + sBlur, fineEdge)) * (1.0 - smoothstep(0.15, 0.45, sBlur)) * (1.0 - seam);
         }
         return vec3(seam, rim, fine);
       }`;
