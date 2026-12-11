@@ -65,3 +65,46 @@ export function dustCurtainArrays({
     index: vertexCount > 65535 ? new Uint32Array(idx) : new Uint16Array(idx),
   };
 }
+
+/**
+ * Build one indexed sheet for slender falls that spring from separate ledges.
+ * Each ribbon spreads slightly as it drops. An optional rock-height sampler
+ * keeps its edges outside projecting shelves.
+ * @param {{lip:number[],toe:number[],width:number}[]} streams - XYZ at both ends and lip width in metres.
+ * @param {(x:number,z:number)=>number} [ground] - Minimum visible elevation, in the same local frame as the streams.
+ * @returns {{position:Float32Array,uv:Float32Array,index:Uint16Array|Uint32Array}}
+ */
+export function cascadeArrays(streams, ground = () => -Infinity) {
+  const position = [],
+    uv = [],
+    index = [];
+  for (const { lip, toe, width } of streams) {
+    const dx = toe[0] - lip[0],
+      dz = toe[2] - lip[2],
+      run = Math.hypot(dx, dz);
+    const drop = lip[1] - toe[1],
+      steps = Math.max(4, Math.ceil(run / 2)),
+      base = position.length / 3;
+    const nx = run ? -dz / run : 1,
+      nz = run ? dx / run : 0;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps,
+        half = width * (0.5 + 0.23 * t);
+      for (let side = 0; side < 2; side++) {
+        const offset = (2 * side - 1) * half,
+          x = lip[0] + dx * t + nx * offset,
+          z = lip[2] + dz * t + nz * offset;
+        const y = Math.max(ground(x, z), lip[1] - drop * t * t);
+        position.push(x, y, z);
+        uv.push(side, (y - toe[1]) / Math.max(2, width * 2));
+      }
+      const k = base + 2 * i;
+      if (i) index.push(k - 2, k, k - 1, k - 1, k, k + 1);
+    }
+  }
+  return {
+    position: new Float32Array(position),
+    uv: new Float32Array(uv),
+    index: position.length / 3 > 65535 ? new Uint32Array(index) : new Uint16Array(index),
+  };
+}
