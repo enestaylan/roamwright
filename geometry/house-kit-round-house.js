@@ -2,6 +2,7 @@
 // or a cone. Worker-safe.
 import { TAU } from '../math/scalar.js';
 import { TRS } from './primitives.js';
+import { turfRoundhouse } from './turf-roundhouse.js';
 import { facePut } from './house-kit-frame.js';
 
 const ROUND_SHARE = 0.45; // without a spec `r`, the drum's radius is this share of the footprint's shorter side
@@ -14,6 +15,7 @@ const DOME_RISE = 0.9; // a dome's height over the drum, a share of its radius
  * Makes the house kit's `roundhouse` form, bound to its parts. The form is called as form(kit, house, spec): the spec's `r`
  * (metres; else 0.45 of the shorter of `w` and `d`) is the drum's radius, `h` its height, `found` the foundation under it,
  * `cap` `'dome'` (a dome over a stone ring, `DOME_RISE` of the radius high; a built dome under a style's `dome`) or `'cone'` (a cone `rise` high on an eaves ring),
+ * A `turf` cap gives it rough log walls and a turf roof; `footing` leaves the open boulder ring.
  * `col` the walls' colour and `rc` the cap's. The door faces the front (+z); a style's `material` picks the walls' material
  * as the kit's body does, and its `windowW` and `windowH` bound the windows. Everything goes into the kit's shared buffers.
  * @param {object} o
@@ -31,6 +33,7 @@ export function createRoundHouseForm({ U, kitPush, kitPop, palette, openings, ro
     { kitDoor, kitWindow } = openings,
     { kitFinial } = roofs;
   return function kitRoundHouse(kit, house, s) {
+    if (s.cap === 'turf' || s.cap === 'footing') return turfRoundhouse(kit, house, s, U);
     const { R: rand, st } = house,
       r = s.r ?? Math.min(s.w, s.d) * ROUND_SHARE,
       h = s.h,

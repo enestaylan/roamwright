@@ -44,6 +44,7 @@ const fixtures = [
 const examples = [
   'small-world.html',
   'towns.html',
+  'camps-and-villages.html',
   'town-fittings.html',
   'fortification.html',
   'ships.html',
@@ -290,6 +291,17 @@ try {
             await page.getByRole('button', { name: 'Play movement' }).click();
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             assert.deepEqual(errors, [], kind + ' runs in the motion example');
+          }
+        }
+        if (example === 'camps-and-villages.html') {
+          let previous = captures.at(-1);
+          for (const name of ['Mountain village', 'Ring camp', 'Valley overview']) {
+            const button = page.getByRole('button', { name, exact: true });
+            await button.click();
+            assert.equal(await button.getAttribute('aria-pressed'), 'true', name + ' view activates');
+            const current = await page.screenshot({ style: 'header, footer, aside { visibility: hidden }', timeout: 60000 });
+            assert.ok(!current.equals(previous), name + ' changes the view');
+            previous = current;
           }
         }
         if (example === 'set-pieces.html') {

@@ -163,7 +163,7 @@ export function townMask(frames, x, z, reach = TOWN_MASK_REACH) {
     if (p.outline && (p.inland || p.outlineGround)) {
       // a port walled to an outline keeps its rectangle's mask, which reaches out over its harbour, unless it lays its ground
       // only about its outline
-      m = Math.max(m, sstep(far, near, outsideOutline(p, f.u(x, z), v)));
+      m = Math.max(m, sstep(far, near, outsideOutline(p, f.u(x, z), v, far)));
       continue;
     }
     m = Math.max(

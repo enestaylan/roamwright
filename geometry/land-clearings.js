@@ -40,6 +40,53 @@ export function createClearings({ fade = 80 } = {}) {
   return { set, clearOf };
 }
 
+/**
+ * Strongest cover of axis-aligned elliptical patches at a point. Each patch has
+ * centre x, z and positive radii rx, rz. The cover falls smoothly from 1 at the
+ * inner radius multiplier to 0 at the outer one.
+ * @param {{x:number,z:number,rx:number,rz:number}[]} patches
+ * @param {number} x
+ * @param {number} z
+ * @param {number} inner
+ * @param {number} outer
+ * @returns {number}
+ */
+export function ellipticalCover(patches, x, z, inner, outer) {
+  let cover = 0;
+  for (const patch of patches) {
+    const u = (x - patch.x) / patch.rx;
+    if (Math.abs(u) >= outer) continue;
+    const v = (z - patch.z) / patch.rz;
+    if (Math.abs(v) >= outer) continue;
+    const radius = Math.hypot(u, v);
+    if (radius <= inner) return 1;
+    cover = Math.max(cover, sstep(outer, inner, radius));
+  }
+  return cover;
+}
+
+/**
+ * First ellipse whose scaled interior contains the point, in survey order.
+ * An optional radius field supplies the local multiplier, bounded by outer.
+ * Sample it once, only when an ellipse lies within reach of the point.
+ * @param {{x:number,z:number,rx:number,rz:number}[]} patches
+ * @param {number} x
+ * @param {number} z
+ * @param {number} outer
+ * @param {(x:number,z:number)=>number} [radiusAt]
+ */
+export function firstEllipseAt(patches, x, z, outer, radiusAt) {
+  let radius = radiusAt ? undefined : outer;
+  for (const patch of patches) {
+    const u = (x - patch.x) / patch.rx;
+    if (Math.abs(u) >= outer) continue;
+    const v = (z - patch.z) / patch.rz;
+    if (Math.abs(v) >= outer) continue;
+    radius ??= radiusAt(x, z);
+    if (Math.hypot(u, v) < radius) return patch;
+  }
+}
+
 /** Where rain may wear a land, each as [not at all, wholly], in metres unless said. */
 export const RAIN_REACH = {
   /** Metres the land's higher ground raises the place. */

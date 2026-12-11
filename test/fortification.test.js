@@ -98,6 +98,7 @@ test('city fortification builds round, square, inland, great-wall, court-wall an
 
   for (const [id, extra] of [
     ['round-port', { round: true }],
+    ['low-enclosure', { lowWall: 2, inland: true }],
     ['square-inland', { round: false, inland: true }],
     ['great-capital', { wallWalk: true }],
   ]) {
@@ -133,7 +134,7 @@ test('city fortification builds round, square, inland, great-wall, court-wall an
     const raised = watched.doors.flatMap(d => d.fires).filter(f => f.length === 3);
     if (!extra.wallWalk) assert.ok(raised.length >= 4, `${id}: watch fires on the towers`);
     assert.ok(
-      raised.every(([u, v, y]) => y > watched.Y(u, v) + CITY_WALL.height + 4),
+      raised.every(([u, v, y]) => y > watched.Y(u, v) + (extra.lowWall ? extra.lowWall + 2 : CITY_WALL.height + 4)),
       `${id}: each on its tower's top`,
     );
     assert.ok(
