@@ -101,3 +101,23 @@ test('an unrelated caller still waits while the turn is held', t => {
   const waited = sh(`turn_take ${JSON.stringify(turn)} 1; echo $? $TURN_NESTED`);
   assert.equal(waited.stdout.trim(), '2', 'not nested: it timed out');
 });
+
+test("a turn named by a relative name lives under TMPDIR, not in the caller's folder", t => {
+  const { root } = place(t);
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-cwd-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const r = spawnSync(
+    'sh',
+    [
+      '-c',
+      `. ${JSON.stringify(QUEUE)}; turn_take sim 5 && [ -f ${JSON.stringify(root)}/sim/pid ] && turn_give sim && [ ! -d ${JSON.stringify(root)}/sim ]`,
+    ],
+    {
+      cwd,
+      encoding: 'utf8',
+      env: { ...env, TMPDIR: root },
+    },
+  );
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(fs.readdirSync(cwd), [], "nothing was written in the caller's folder");
+});

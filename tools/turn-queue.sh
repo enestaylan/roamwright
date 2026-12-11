@@ -19,6 +19,15 @@ _turn_now() { perl -MTime::HiRes=time -e 'printf "%017.6f", time'; }
 
 _turn_alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
 
+# A turn named by a bare or relative name lives under $TMPDIR, never in the caller's folder: a turn named `sim` once left
+# sim/pid in a checkout, which stopped its ship.
+_turn_path() {
+  case $1 in
+    /*) echo "$1" ;;
+    *) echo "${TMPDIR:-/tmp}/$1" ;;
+  esac
+}
+
 # 0 when process $2 is process $1 or one of its parents
 _turn_within() {
   _turn_p=$1
@@ -48,7 +57,7 @@ _turn_sweep() {
 }
 
 turn_take() {
-  _turn_dir=$1
+  _turn_dir=$(_turn_path "$1")
   _turn_most=${2:-1800}
   _turn_busy=${3:-}
   _turn_me=${TURN_HOLDER:-$$}
@@ -82,12 +91,14 @@ turn_take() {
 
 turn_give() {
   [ -z "${TURN_NESTED:-}" ] || return 0
-  rm -f "$1/pid"
-  rmdir "$1" 2>/dev/null || true
+  _turn_gone=$(_turn_path "$1")
+  rm -f "$_turn_gone/pid"
+  rmdir "$_turn_gone" 2>/dev/null || true
 }
 
 # How many wait ahead of a new waiter (for a caller's message).
 turn_ahead() {
-  _turn_sweep "$1"
-  ls "$1.queue" 2>/dev/null | grep -c . || true
+  _turn_ahead=$(_turn_path "$1")
+  _turn_sweep "$_turn_ahead"
+  ls "$_turn_ahead.queue" 2>/dev/null | grep -c . || true
 }
