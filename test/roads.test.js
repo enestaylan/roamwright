@@ -3,11 +3,10 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { ROAD_RIBBON, roadRibbon } from '../geometry/road-ribbon.js';
 import { bridgeSpanPath, bridgeSpanPaths, planBridgeFrame, planRoadBridges } from '../geometry/road-bridges.js';
+import { ARCADE_BRIDGE_DEFAULTS, buildArcadeBridge } from '../geometry/arcade-bridge.js';
 import {
-  ARCADE_BRIDGE_DEFAULTS,
   ARCH_BRIDGE_DEFAULTS,
   SEGMENTAL_BRIDGE_DEFAULTS,
-  buildArcadeBridge,
   buildArchBridge,
   buildSegmentalBridge,
   buildStoneBridge,

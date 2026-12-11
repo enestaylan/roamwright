@@ -155,14 +155,14 @@ export { planShoreReeds } from './shore-reeds.js';
 export { roadRibbon } from './road-ribbon.js';
 export { bridgeSpanPath, bridgeSpanPaths, planBridgeFrame, planRoadBridges } from './road-bridges.js';
 export {
-  ARCADE_BRIDGE_DEFAULTS,
   ARCH_BRIDGE_DEFAULTS,
   SEGMENTAL_BRIDGE_DEFAULTS,
-  buildArcadeBridge,
+  bridgeAxes,
   buildArchBridge,
   buildSegmentalBridge,
   buildStoneBridge,
 } from './bridge-masonry.js';
+export { ARCADE_BRIDGE_DEFAULTS, buildArcadeBridge } from './arcade-bridge.js';
 export {
   AVENUE_CEDAR,
   PAVED_ROAD,
