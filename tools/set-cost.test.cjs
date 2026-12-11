@@ -3,15 +3,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { formatSetCostReport, parseSetCostArgs } = require('./set-cost.cjs');
 
-test('set-cost arguments: address, a subset of sets, standalone spaces and the order the declared are raised in', () => {
+test('set-cost arguments: address, a subset of sets, standalone spaces, the order the declared are raised in and a trace file', () => {
   assert.deepEqual(parseSetCostArgs(['location/a', 'x,y', '--spaces=s'], 'location/z'), {
     address: 'location/a',
     only: ['x', 'y'],
     spaces: ['s'],
     order: 'declared',
+    trace: '',
   });
-  assert.deepEqual(parseSetCostArgs([], 'location/z'), { address: 'location/z', only: [], spaces: [], order: 'declared' });
+  assert.deepEqual(parseSetCostArgs([], 'location/z'), { address: 'location/z', only: [], spaces: [], order: 'declared', trace: '' });
   assert.equal(parseSetCostArgs(['--order=reverse'], 'location/z').order, 'reverse');
+  assert.equal(parseSetCostArgs(['--trace=/tmp/raise.json'], 'location/z').trace, '/tmp/raise.json');
 });
 
 test('set-cost report: sets that stood within the frame limit pass', () => {
