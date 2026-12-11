@@ -170,12 +170,14 @@ export function createLookPicker({
 /**
  * Creates a page-scoped instanced crowd batch manager holding cached crowd materials, pose texture,
  * baked distant walks, lazily raised near look batches, and worker look orders. Each batch draws its depth first
- * (`createCrowdBatch`): the colour material with its writes off, one material for the rigged levels and one per walk.
+ * (`createCrowdBatch`): a depth-only `MeshBasicMaterial` with `colorWrite` off sharing `applyCrowdSkinning`'s
+ * `invariant gl_Position` transform, one material for the rigged levels and one per walk.
  *
  * @param {object} config
  * @param {boolean} [config.releaseWalkPixels=false] - Drop baked gait pixels on upload when the world recreates its renderer on context loss.
  * @param {THREE.Object3D} config.scene Scene receiving instanced crowd meshes.
  * @param {() => THREE.Material} [config.createColourMaterial] Factory returning a fresh base colour material to patch with crowd skinning.
+ * @param {(() => THREE.Material)|null} [config.createFarMaterial=null] Optional lighter material factory for distant/remote walk batches (when omitted, `createColourMaterial` is used).
  * @param {(look: object, seed: number, near: boolean, bodies: object[]) => object} config.buildFigure Builds a rigged figure from its far body.
  * @param {(look: object, seed: number, kind: string) => { far: object, figures: object[] }} config.buildCrowdLook Synchronous crowd-look builder.
  * @param {((look: object, seed: number, kind: string) => { done: Promise<any>, bodies?: object })|null} [config.orderCrowdLook=null] Optional worker look orderer.
@@ -201,6 +203,7 @@ export function createCrowdBatches({
   scene,
   releaseWalkPixels = false,
   createColourMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
+  createFarMaterial = null,
   buildFigure,
   buildCrowdLook,
   orderCrowdLook = null,
@@ -242,34 +245,54 @@ export function createCrowdBatches({
 
   function makeMaterial(pass, walk, colourWrites = true) {
     const distant = !!walk,
-      depth = pass !== 'colour';
+      depth = pass !== 'colour',
+      depthOnly = !depth && !colourWrites;
+    // Depth-only prepasses write Z using the exact same vertex skinning transform (`applyCrowdSkinning(..., depth: true)`)
+    // and `#include <project_vertex>` projection, skipping all cloth/bump/shadow/PBR fragment work.
     const m = depth
       ? pass === 'distance'
         ? new THREE.MeshDistanceMaterial()
         : new THREE.MeshDepthMaterial() // the shadow map's own depth (r187 reads it natively, unpacked)
-      : createColourMaterial();
-    if (!colourWrites) m.colorWrite = false;
+      : depthOnly
+        ? new THREE.MeshBasicMaterial({
+            colorWrite: false,
+            fog: false,
+            side: materials.get('colour:' + (walk?.uuid ?? ''))?.side ?? materials.get('colour:')?.side ?? THREE.DoubleSide,
+          })
+        : distant && createFarMaterial
+          ? createFarMaterial()
+          : createColourMaterial();
     const compile = m.onBeforeCompile,
       key = m.customProgramCacheKey();
-    m.customProgramCacheKey = () => key + (distant ? ':crowd-walk' : ':crowd-rig');
+    m.customProgramCacheKey = () => key + (distant ? ':crowd-walk' : ':crowd-rig') + (depthOnly ? ':depth-first' : '');
     m.onBeforeCompile = (shader, r) => {
       compile.call(m, shader, r);
-      applyCrowdSkinning(shader, { poseUniform: poseU, walk, depth, paletteOffset: CROWD_BONES * 3 });
+      applyCrowdSkinning(shader, { poseUniform: poseU, walk, depth: depth || depthOnly, paletteOffset: CROWD_BONES * 3 });
     };
     return m;
   }
 
-  // A colour material that writes no colour (`colourWrites` false) draws a batch's depth alone, first: the same program, so
-  // the depth is the colour draw's own, and no program is compiled or warmed for it.
+  // A lightweight depth-only material (`colourWrites` false) draws a batch's depth alone, first, with the same vertex
+  // skinning transform as the colour draw so depth matches to the bit while running an empty fragment shader.
   function crowdMaterial(pass = 'colour', walk = null, colourWrites = true) {
     const key = pass + ':' + (walk?.uuid ?? '') + (colourWrites ? '' : ':depth-first');
     if (!materials.has(key)) materials.set(key, makeMaterial(pass, walk, colourWrites));
     return materials.get(key);
   }
 
-  function warmFor(mat, casting) {
-    const { mesh } = createCrowdBatch(scene, crowdGeometry(ONE_TRIANGLE), 1, mat, casting, 'Crowd near, for the shader compiler');
+  function warmFor(mat, casting, first) {
+    const { mesh, first: firstMesh } = createCrowdBatch(
+      scene,
+      crowdGeometry(ONE_TRIANGLE),
+      1,
+      mat,
+      casting,
+      'Crowd near, for the shader compiler',
+      true,
+      first,
+    );
     mesh.visible = false;
+    if (firstMesh) firstMesh.visible = false;
     return mesh;
   }
 
@@ -410,7 +433,7 @@ export function createCrowdBatches({
     const mat = crowdMaterial(),
       first = crowdMaterial('colour', null, false),
       casting = [crowdMaterial('depth'), crowdMaterial('distance')];
-    warmFigure ??= warmFor(mat, casting);
+    warmFigure ??= warmFor(mat, casting, first);
     const batches = [],
       variants = looks.map((_entry, i) => (sizes[i] || !i ? makeVariant(i, sizes[i], mat, first, casting) : null));
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
