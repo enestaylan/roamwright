@@ -54,7 +54,7 @@ function slideOf(a) {
       grip: new THREE.Vector3(...put.grip).applyMatrix4(inverse[h ? ITEM_L : ITEM_R]),
     });
   }
-  return (a.slide = { kind: worn.kind, mouth: worn.mouth, tip: worn.tip, hands, on: false });
+  return (a.slide = { kind: worn.kind, mouth: worn.mouth, tip: worn.tip, hands, on: false, support: 0 });
 }
 /**
  * Whether actor a is drawing or sheathing by an act just now, which then shapes its arms and blade each frame (slideBlade).
@@ -85,7 +85,7 @@ function endSlide(a) {
  * Blades drawn and sheathed by the arms of a world's people.
  * @param {object} options
  * @param {function(...*): void} options.reachArm - The figure's arm solver (arm-reach.js createArmReach).
- * @returns {{followAct: Function, endSlide: Function, slideBlade: function(object): void}} slideBlade(a): a frame of actor a's
+ * @returns {{followAct: Function, endSlide: Function, slideBlade: function(object): void, supportBlade: function(object, Function, number): void}} slideBlade(a): a frame of actor a's
  *   drawing or sheathing, once its whole figure is posed and placed.
  */
 function createBladeSlide({ reachArm }) {
@@ -143,7 +143,27 @@ function createBladeSlide({ reachArm }) {
     }
   }
 
-  return { endSlide, followAct, slideBlade };
+  // The rear hand meets a second point on the same hilt once the drawing hand has cleared the sheath.
+  function supportBlade(a, inHand, dt) {
+    const held = a.hold;
+    if (!a.armed || a.mount || a.drop || a.carryingProp || a.act || !a.gripL || a.def?.look.onearm) {
+      if (a.slide) a.slide.support = 0;
+      return;
+    }
+    const slide = slideOf(a),
+      leading = slide?.hands[0];
+    if (!leading) return;
+    slide.support = Math.min(1, slide.support + 4 * dt);
+    const weight = sstep(0, 1, slide.support);
+    a.armR.rotation.z -= 0.46 * weight; // bring the hilt across the chest, within reach of the opposite shoulder
+    _target.copy(leading.grip).z -= held.supportGrip;
+    a.itemR.localToWorld(_target);
+    inHand(a, held.r * a.group.scale.y, _at, true);
+    a.handL.worldToLocal(_at);
+    reachArm(a.armL, a.foreL, a.handL, _at, _o.set(0, 0, 0), _target, -1, weight);
+  }
+
+  return { endSlide, followAct, slideBlade, supportBlade };
 }
 
 export { createBladeSlide, endSlide, followAct };

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createClearings, createRainRule } from '../geometry/land-clearings.js';
+import { createClearings, createRainRule, ellipticalCover, firstEllipseAt } from '../geometry/land-clearings.js';
 import { createLandWaters, LAND_WATERS_SHAPE, riverWalls } from '../geometry/land-waters.js';
 import { createNoise } from '../math/noise.js';
 
@@ -349,4 +349,85 @@ test("a gorge's walls run either side of its line with its water on their left, 
     assert.ok(d < 4, `the water lies on the wall's left (${d} m from the line)`);
   }
   assert.ok(Math.abs(made.levelAt(channel, 0, 0) - 30) < 0.5 && made.levelAt(channel, 2000, 30) < 1, 'its level falls along it');
+});
+
+test('a river with two drops crosses a shelf and enters the lake at its own level', () => {
+  const water = createLandWaters({ vnoise, site: blank() });
+  const shelves = [{ x: lake.x + 104, z: lake.z, y: 18, r: 9 }];
+  water.layOut({
+    rivers: [
+      {
+        ...stream,
+        marks: [
+          [0.2, 19],
+          [0.24, 17],
+          [0.6, 17],
+          [0.66, 14],
+        ],
+      },
+    ],
+    lakes: [{ ...lake, shelves }],
+    sea: 0,
+    fordOf: () => [],
+  });
+  const level = water.channels[0].level;
+  assert.deepEqual([0, 0.2, 0.22, 0.4, 0.63, 1].map(level), [20, 19, 18, 17, 15.5, 14]);
+  assert.ok(water.carve(shelves[0].x, shelves[0].z, 30) > lake.level);
+  water.layOut({ rivers: [], lakes: [{ ...lake, shelves }], sea: 0, fordOf: () => [] });
+  assert.equal(water.carve(shelves[0].x, shelves[0].z, 30), shelves[0].y);
+  assert.ok(water.carve(lake.x + 60, lake.z, 30) < lake.level);
+});
+
+test('raised banks taper towards an alluvial inlet', () => {
+  const bank = inletRise => {
+    const water = createLandWaters({ vnoise, site: blank() });
+    water.layOut({ rivers: [{ ...stream, inletRise, ford: undefined }], lakes: [], sea: 0, fordOf: () => undefined });
+    return z => water.carve(620, z, 2);
+  };
+  const ordinary = bank(undefined),
+    inlet = bank(5);
+  assert.equal(inlet(405), ordinary(405));
+  assert.ok(inlet(730) < ordinary(730));
+  assert.ok(inlet(825) < ordinary(825) - 10);
+});
+
+test('overlapping ellipses retain the strongest cover in their soft margins', () => {
+  const patches = [
+    { x: 0, z: 0, rx: 10, rz: 2 },
+    { x: 12, z: 0, rx: 6, rz: 4 },
+  ];
+  assert.equal(ellipticalCover(patches, 40, 2, 0.5, 1), 0);
+  assert.equal(ellipticalCover(patches, 10, 0, 0.5, 1), 1);
+  assert.equal(ellipticalCover(patches, 0, 1.5, 0.5, 1), 0.5);
+});
+
+test('a variable ellipse boundary is sampled once for overlapping candidates', () => {
+  const first = { x: 0, z: 0, rx: 2, rz: 1 };
+  const second = { x: 1, z: 0, rx: 4, rz: 2 };
+  const patches = [first, second];
+  let samples = 0;
+  const radius = () => {
+    samples++;
+    return 0.65;
+  };
+  assert.equal(firstEllipseAt(patches, 100, 100, 1, radius), undefined);
+  assert.equal(samples, 0);
+  assert.equal(firstEllipseAt(patches, 1.5, 0, 1, radius), second);
+  assert.equal(samples, 1);
+  assert.equal(firstEllipseAt(patches, 0, 0, 1), first);
+  assert.equal(firstEllipseAt([first], 2, 0, 1), undefined);
+});
+
+test('a stream with a narrow valley leaves the cliffs beside it standing', () => {
+  const narrow = { ...river, valley: 40 },
+    site = blank(),
+    made = createLandWaters({ vnoise, site });
+  made.layOut({ rivers: [narrow], lakes: [], sea: 0, fordOf: () => ({ x: 1000, z: 0 }) });
+  const broad = waters(blank());
+  const { at } = acrossRiver(made, 500, 120);
+  assert.ok(made.carve(500, at, 120) < 30, 'its channel is cut');
+  assert.equal(made.carve(500, at + 45, 120), 120, 'a cliff 45 m off is left whole');
+  assert.ok(broad.carve(500, at + 45, 120) < 120, 'where a broad valley would cut it back');
+  made.carve(500, at + 30, 20);
+  assert.ok(site.wet < 0.5, 'its damp ground stays in its valley');
 });

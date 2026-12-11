@@ -67,6 +67,23 @@ test('a fit trims stray vertices, stands on the ground and averages colour', () 
     [0.5, 0.4, 0.3],
   );
   assert.equal(fitFarForm([{ position: [], vertices: 0 }]), null);
+  // by area: a wall of two broad pale triangles and a door of many small dark ones keep the wall's colour from afar
+  const wall = [0, 0, 0, 4, 0, 0, 4, 3, 0, 0, 0, 0, 4, 3, 0, 0, 3, 0],
+    wallColour = Array(6).fill([0.8, 0.7, 0.5]).flat(),
+    door = [],
+    doorColour = [];
+  for (let k = 0; k < 20; k++) {
+    door.push(1, 0, 0.01, 1.1, 0, 0.01, 1, 0.1, 0.01);
+    doorColour.push(0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1);
+  }
+  const models = [
+      { position: wall, color: wallColour, vertices: 6 },
+      { position: door, color: doorColour, vertices: 60 },
+    ],
+    byVertex = fitFarForm(models).color,
+    byArea = fitFarForm(models, { byArea: true }).color;
+  assert.ok(byVertex[0] < 0.25, 'the many vertices of the door darken the mean of vertices');
+  assert.ok(byArea[0] > 0.79 && byArea[0] < 0.8, 'the mean by area is nearly the colour of the wall');
   const m = farFormMatrix({ min: [-1, 0, -2], max: [1, 3, 2] });
   assert.deepEqual([...m], [2, 0, 0, 0, 0, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 1]);
 });

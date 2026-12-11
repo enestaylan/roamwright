@@ -75,13 +75,13 @@ export const SWARM_MANNERS = {
  * @param {() => number} options.random The swarm's seeded random stream, read only here, as the flight is made.
  * @param {[number, number] | null} [options.bow=null] For 'hop': a unit heading [x, z] a hop's arc bows out along (away from the
  *   cliff it perches on).
- * @returns {{ flap: Float32Array, place: (t: number, matrices: Float32Array) => void }} `flap` holds each flier's [phase, beat]:
+ * @returns {{ flap: Float32Array, place: (t: number, matrices: Float32Array, settled?: number) => void }} `flap` holds each flier's [phase, beat]:
  *   beat 1 beating hard, a share of it gliding, below 0 sat with its wings folded. `place(t)` writes every flier's matrix (16
- *   numbers each) for the time t in seconds into `matrices`, and its beat into `flap`.
+ *   numbers each) for the time t in seconds into `matrices`, and its beat into `flap`. For the forage manner, settled (0–1) draws individuals down onto the local y=0 plane.
  */
 export function createSwarmFlight({ count: n, manner, anchors, spread = 1, random: rng, bow = null }) {
   const hop = manner === 'hop',
-    M = SWARM_MANNERS[manner] || SWARM_MANNERS.cloud,
+    M = manner === 'forage' ? SWARM_MANNERS.jitter : SWARM_MANNERS[manner] || SWARM_MANNERS.cloud,
     waves = new Float32Array(n * PARAMS),
     flap = new Float32Array(n * 2),
     legs = hop ? new Float32Array(n * 4) : null, // a hopper's perch it left, the one it goes to, when it set off, how long aloft
@@ -143,7 +143,10 @@ export function createSwarmFlight({ count: n, manner, anchors, spread = 1, rando
     out.y = anchors[from + 1] + (anchors[to + 1] - anchors[from + 1]) * e + Math.sin(Math.PI * u) * len * HOP.rise;
     return k;
   };
-  const placeAll = (t, m) => {
+  // Each forager returns to its own spot on the feeding surface under its anchor.
+  const landing = manner === 'forage' ? new Float32Array(n * 2) : null;
+  if (landing) for (let i = 0; i < landing.length; i++) landing[i] = (rng() - 0.5) * spread;
+  const placeAll = (t, m, settled = 0) => {
     for (let i = 0; i < n; i++) {
       let k = 0;
       if (hop) {
@@ -189,10 +192,23 @@ export function createSwarmFlight({ count: n, manner, anchors, spread = 1, rando
         place.rz = 0;
         if (sat) place.y += SIT.lift;
       }
+      let perched = false;
+      if (landing && settled > 0) {
+        const at = (i % perches) * 3,
+          share = sstep(0, 1, settled * 1.3 - (i % 7) * 0.05);
+        place.x += (anchors[at] + landing[i * 2] - place.x) * share;
+        place.z += (anchors[at + 2] + landing[i * 2 + 1] - place.z) * share;
+        place.y *= 1 - share;
+        place.rx *= 1 - share;
+        place.rz *= 1 - share;
+        const facing = flap[i * 2];
+        place.ry += Math.atan2(Math.sin(facing - place.ry), Math.cos(facing - place.ry)) * share;
+        perched = share > 0.98;
+      }
       place.s = 1;
       placeBankedAt(m, i * 16, place);
       // a hopper beats hard as it sets off and climbs, and glides in; one that sits folds its wings
-      flap[i * 2 + 1] = sat ? -1 : hop ? (k < 0.55 ? 1 : 0.35) : dy < -0.04 * flat - 0.002 ? 0.45 : 1;
+      flap[i * 2 + 1] = sat || perched ? -1 : hop ? (k < 0.55 ? 1 : 0.35) : dy < -0.04 * flat - 0.002 ? 0.45 : 1;
     }
   };
   return { flap, place: placeAll };

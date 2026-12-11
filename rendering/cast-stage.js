@@ -160,11 +160,14 @@ export async function uploadCastMeshes(fresh, handOver, { painted = () => Promis
  * @param {THREE.Object3D} config.scene - Scene receiving raised actor groups.
  * @param {(look: object, seed: number, near: boolean, bodies: ?Array<object>) => object} config.buildFigure - Builds an actor's rigged Three.js figure.
  * @param {(look: object, seed: number, parts?: object) => THREE.BufferGeometry} [config.buildNearBody] - Builds a high-detail skinned geometry when promoting a figure from far-only.
- * @param {(actor: object) => void} [config.onFigureRaised] - Optional hook called immediately after a figure is attached (e.g. strapping shields).
+ * @param {(actor: object, bodies: ?Array<object>) => void} [config.onFigureRaised] - Optional hook called immediately after a figure is attached
+ *   (e.g. strapping shields), with the bodies its order brought (the far one first, then any `farLods` asked for after it).
  * @param {(look: object, seed: number, lods: number[]) => ?object} [config.orderBodies] - Optional worker body orderer (`createBodyOrders().orderBodies`).
  * @param {() => void} [config.readyBodies] - Optional worker preloader (`createBodyOrders().readyBodies`).
  * @param {Iterable<string>} [config.orderedKinds] - Figure kinds eligible for background worker builds (default `['human']`).
  * @param {string} [config.nearOrderKind='human'] - Figure kind that orders its near LOD separately.
+ * @param {(actor: object) => number[] | null} [config.farLods] - The bodies an actor's first order asks for, the far one (lod 1)
+ *   first: a lighter one after it (lod 2) for a figure drawn lighter when farther (`onFigureRaised` is handed them). Null: the far one.
  * @param {(roots: THREE.Object3D | THREE.Object3D[]) => Promise<void>|void} [config.warmShaders] - Shader warm-up hook.
  * @param {() => { skinned: THREE.Material, plain?: THREE.Material } | null} [config.getWarmMaterials] - Supplies materials for {@link warmFigureShaders}.
  * @param {object} [config.handOver] - Frame byte-budget coordinator (`createHandOver`).
@@ -184,6 +187,7 @@ export function createCastStage({
   readyBodies = null,
   orderedKinds = DEFAULT_ORDERED_KINDS,
   nearOrderKind = 'human',
+  farLods = null,
   warmShaders = null,
   getWarmMaterials = null,
   handOver = null,
@@ -221,7 +225,8 @@ export function createCastStage({
       return;
     }
     actor.built = true;
-    const far = actor.order?.bodies?.[0],
+    const bodies = actor.order?.bodies ?? null,
+      far = bodies?.[0],
       nearOne = actor.nearOrder?.bodies?.[0];
     actor.order = null;
     if (nearOne) actor.nearOrder = null;
@@ -229,7 +234,7 @@ export function createCastStage({
     figure.group.visible = actor.group.visible;
     scene.add(figure.group);
     Object.assign(actor, extractFigureParts(figure));
-    if (onFigureRaised) onFigureRaised(actor);
+    if (onFigureRaised) onFigureRaised(actor, bodies);
   }
 
   // Lets figures go with the homes that raised them (createCastManager's onSpaceReleased). Each leaves the scene, and the
@@ -255,7 +260,7 @@ export function createCastStage({
 
   function orderActor(actor, near) {
     if (!orderBodies || !orderedSet.has(actor.kind)) return;
-    if (!actor.built && !actor.order) actor.order = orderBodies(actor.def.look, actor.figureSeed, FAR_BODY);
+    if (!actor.built && !actor.order) actor.order = orderBodies(actor.def.look, actor.figureSeed, farLods?.(actor) ?? FAR_BODY);
     if (actor.kind !== nearOrderKind) return;
     if (near && (!actor.built || !actor.nearBuilt) && !actor.nearOrder) {
       actor.nearOrder = orderBodies(actor.def.look, actor.figureSeed, NEAR_BODY);
@@ -311,7 +316,24 @@ export function createCastStage({
     if (readyBodies) readyBodies();
   }
 
-  const buildVisibleActor = detailBudget ? detailBudget.task(raiseActor) : raiseActor;
+  // A figure raised as it comes into sight goes to the card at its first draw: it waits for a frame whose upload share is not
+  // spent (a land's blocks or a set handed over on an arrival take whole frames), and counts its bodies against the share, so
+  // the cast is not piled onto the heaviest frames and a crowd of figures seen at once spreads over several.
+  function raiseInSight(actor, near = true) {
+    if (!actor.built && handOver?.anyFrameDrawn?.() && handOver.frameFull?.()) return;
+    const was = actor.built;
+    raiseActor(actor, near);
+    if (was || !actor.built || !handOver?.countHanded || !handOver.heldBytes) return;
+    const seen = new Set();
+    actor.group.traverse(o => {
+      if (o.isMesh && o.geometry && !seen.has(o.geometry)) {
+        seen.add(o.geometry);
+        handOver.countHanded(handOver.heldBytes(o.geometry));
+      }
+    });
+  }
+
+  const buildVisibleActor = detailBudget ? detailBudget.task(raiseInSight) : raiseInSight;
   const buildNearBodyTask = detailBudget ? detailBudget.task(raiseNear) : raiseNear;
 
   return {

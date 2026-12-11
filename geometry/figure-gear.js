@@ -18,6 +18,8 @@ const U = plainUnitShapes();
  */
 
 /**
+ * A drawn long hilt may set supportGrip to the distance behind the main hand in figure metres.
+ * An unmounted figure places its other palm there after the draw.
  * How each kind of thing is carried, by a look's `item`. r: the radius the fingers close round; stow: where it is worn until a
  * fighting pose draws it ('hip', 'belt' or 'back'); up: kept upright by the wrist; rest: [upper arm, elbow, shoulder turn] of
  * the carrying arm when the pose leaves it hanging; plant: its foot rests on the ground; both: one in each hand; left: held in

@@ -90,6 +90,17 @@ test('stream banks clip disconnected wet ground on the far side of a bank', () =
   assert.match(waterMat.fragmentShader, /vec3\(0\.9, 0\.85, 0\.8\)/);
 });
 
+test('a stream surveyed at different intervals keeps the same grade at the spring, middle and mouth', () => {
+  function grades(step) {
+    const points = Array.from({ length: 9 }, (_, i) => [0, step * i]);
+    const bed = points.map(([, z]) => 35 - 0.14 * z);
+    const ribbon = streamGeometry(points, 5, t => 35 - 0.14 * step * 8 * t, bed);
+    return [0, 4, 8].map(i => ribbon.getAttribute('aFlow').getZ(i * 9));
+  }
+  assert.deepEqual(grades(2), grades(8));
+  assert.ok(grades(8)[1] > 0 && grades(8)[1] < 1);
+});
+
 test('wake slots follow the nearest visible moving hull and clear on removal', () => {
   const scene = new Scene(),
     nearer = new Object3D(),

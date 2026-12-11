@@ -84,6 +84,7 @@ export {
 
 // ── Settlements, houses, fortifications & interiors ──────────────────────
 export { createHouseKitMaterials, createHouseKitMeshes } from './house-kit-meshes.js';
+export { createPackedMaterialWarmer } from './settlement-quarter-warm.js';
 export { createQuarterStream } from './settlement-quarter.js';
 export { createTowns } from './settlement-town.js';
 export { createSettlementApproach } from './settlement-approach.js';
@@ -105,6 +106,7 @@ export { FIGURE_HEIGHT, RIDER, createFigureAssembler } from './figure-skeleton.j
 export { createJointedFigure } from './jointed-figure.js';
 export { createShields } from './figure-shield.js';
 export { createCastStage, createStandIn, uploadCastMeshes, warmFigureShaders } from './cast-stage.js';
+export { createStillCast } from './cast-still.js';
 export { createNameplateGroups } from './nameplate-groups.js';
 export { actorPlateAnchor, createNameplates, renderNameplateCanvas, wrapSubtitle } from './nameplates.js';
 export { rigHorse } from './animal-horse-figure.js';
@@ -275,3 +277,4 @@ export { pickScreenActor, pickScreenTag } from './screen-pick.js';
 export { createSwingGate } from './swing-gate.js';
 export { POOL_PLANE, createBloodPool } from './blood-pool.js';
 export { MARKET_HOURS_DEFAULTS, createMarketHours, stallDayRank } from './market-hours.js';
+export { createFishFigure, createScorpionFigure } from './swimmer-crawler.js';

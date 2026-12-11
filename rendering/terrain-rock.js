@@ -28,6 +28,39 @@ vec4 terrainRock(sampler2D grain, vec3 worldPosition, vec3 normal, vec3 darkBed,
   return vec4(colour, minor * 0.4 + lamina * 0.12 + broken.g * 0.75 + fine.r * 0.3);
 }`;
 
+// Level-bedded rock for the sheer faces of mesas and buttes: horizontal beds of their own thickness, each its own tone, with
+// a shadowed parting at the foot of each, the beds sagging only a little over hundreds of metres; the grain is
+// terrainRockGLSL's, which must come first. `bedMetres` is a bed's mean thickness. The beds fade to their mean tone before two
+// share a pixel. Returns colour and a relief height, as terrainRock does.
+export const terrainBedsGLSL = /* glsl */ `
+float bedNumber(float bed, float salt) {
+  return fract(sin(bed * 91.37 + salt) * 43758.5453);
+}
+vec4 beddedRock(sampler2D grain, vec3 worldPosition, vec3 normal, vec3 darkBed, vec3 lightBed, vec3 iron, vec3 lime, float bedMetres) {
+  vec2 weights = normal.xz * normal.xz;
+  weights *= weights;
+  float across = weights.x / max(weights.x + weights.y, 0.00001);
+  vec3 broad = rockFaceSample(grain, worldPosition * 0.021, across);
+  vec3 broken = rockFaceSample(grain, worldPosition * 0.13, across);
+  vec3 fine = rockFaceSample(grain, worldPosition * 0.68, across);
+  // a bed's foot lies between a third under and a third over its mean place, so beds run from a third to five thirds as thick
+  float level = (worldPosition.y + (texture2D(grain, worldPosition.xz * 0.0009).r - 0.5) * bedMetres * 0.7) / bedMetres;
+  float bed = floor(level), foot = bed + (bedNumber(bed, 7.1) - 0.5) * 0.66;
+  float next = bed + 1.0 + (bedNumber(bed + 1.0, 7.1) - 0.5) * 0.66;
+  if (level < foot) { bed -= 1.0; foot = bed + (bedNumber(bed, 7.1) - 0.5) * 0.66; }
+  else if (level >= next) { bed += 1.0; foot = next; }
+  float above = (level - foot) * bedMetres;                                   // metres up from the bed's foot
+  float tone = bedNumber(bed, 3.3), stain = bedNumber(bed, 5.9), hard = bedNumber(bed, 1.7);
+  float sharp = 1.0 - smoothstep(0.15, 0.45, fwidth(level));
+  vec3 colour = mix(darkBed, lightBed, mix(0.5, tone, sharp));
+  colour = mix(colour, iron, smoothstep(0.72, 0.95, stain) * 0.5 * sharp);
+  colour = mix(colour, lime, smoothstep(0.86, 1.0, tone) * 0.4 * sharp);
+  float wide = max(fwidth(above), 0.001);
+  float parting = (1.0 - smoothstep(0.12, 0.12 + wide * 1.5 + 0.25, above)) * (1.0 - smoothstep(0.3, 0.9, wide));
+  colour *= (1.0 - 0.32 * parting) * (0.86 + 0.24 * fine.r) * (0.8 + 0.4 * broad.b) * (0.74 + 0.52 * broken.g);
+  return vec4(colour, hard * 0.35 * sharp - parting * 0.5 + broken.g * 0.75 + fine.r * 0.3);
+}`;
+
 // Fragment normal for a scalar height. Derivatives are evaluated across the entire quad before the grazing-angle test.
 export const terrainReliefGLSL = /* glsl */ `
 vec3 terrainReliefNormal(vec3 viewToEye, vec3 normal, float height, float strength, vec2 fadeMetres) {

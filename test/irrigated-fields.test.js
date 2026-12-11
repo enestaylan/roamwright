@@ -49,6 +49,14 @@ describe('createIrrigatedFields', () => {
     assert.equal(rf.seed, IRRIGATED_FIELDS.riverSeed);
   });
 
+  it("brings a town's fields as close to its walls as its plan's fieldsFrom says", () => {
+    // 100 m out past the front wall (v = -z < 0 lies before it): short of the default start, within a closer one
+    assert.equal(irrigated.fieldsAt(0, 100, [cityFrame], Infinity).best, 0);
+    const near = { ...cityFrame, plan: { ...cityFrame.plan, fieldsFrom: [40, 80] } };
+    assert.ok(irrigated.fieldsAt(0, 100, [near], Infinity).best > 0.9);
+    assert.equal(irrigated.fieldsAt(0, 20, [near], Infinity).best, 0);
+  });
+
   it('evaluates garden beds deterministically', () => {
     irrigated.fieldsAt(50, -450, [cityFrame], Infinity);
     const bed = irrigated.gardenBed();

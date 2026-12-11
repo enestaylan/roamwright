@@ -303,7 +303,8 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
   // staff, spear or cane it keeps; 0 for an empty hand, a weapon put away, and what a dead hand has let fall.
   function ownGrip(a, left) {
     const held = a.hold;
-    if (!held || !held.r || a.drop || (!held.both && !!held.left !== left)) return 0;
+    if (!held || !held.r || a.drop) return 0;
+    if (!held.both && !!held.left !== left && !(left && held.supportGrip && !a.mount && !a.def?.look.onearm)) return 0;
     return held.stow && !a.armed ? 0 : held.r;
   }
   // The hands of actor a close on what they hold of their own, or open: called when that changes (a blade drawn or put away, a

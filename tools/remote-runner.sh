@@ -202,6 +202,17 @@ run_measurement_here() {
   MEASURE_HERE=1 run_here "a measurement on the quiet M1" "$@"
 }
 
+# A measurement asked for here waits for this Mac to be quiet; when it is busy and the second Mac's three turns are all free,
+# it is measured there instead of refused, if it carries what it compares (no RUNNER_BASE2 served on this Mac alone): the
+# lane and main of one run stay on one Mac, and the run says where it went.
+if [ "$KIND" = measure ] && [ -n "${RUNNER_HERE:-}" ] && [ -z "${RUNNER_THERE:-}" ] && [ "${1:-}" != "--stop" ] && [ -n "$HOST" ] &&
+  { [ -z "${RUNNER_BASE2:-}" ] || [ -n "${RUNNER_REPO2:-}" ]; } && ! cpu_quiet_here 2>/dev/null; then
+  host_free=$(remote_host "$HOST" "$HOST_FALLBACK") &&
+    taken=$(ssh -o ConnectTimeout=8 -o BatchMode=yes "$host_free" "$SWEEP; $COUNT" 2>/dev/null) && [ "$(echo $taken)" = 0 ] && {
+    echo "$NAME: this Mac is busy and the second Mac's turns are free: measuring there instead"
+    RUNNER_HERE= RUNNER_THERE=1
+  }
+fi
 if [ "$KIND" = measure ] && [ -n "${RUNNER_HERE:-}" ] && [ -z "${RUNNER_THERE:-}" ] && [ "${1:-}" != "--stop" ]; then
   run_measurement_here "$@"
   exit $?

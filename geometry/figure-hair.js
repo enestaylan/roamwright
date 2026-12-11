@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { dim } from '../math/color.js';
 import { lerp, sstep, TAU } from '../math/scalar.js';
-import { OVER, bind, fallShape, farHair } from './figure-hair-far.js';
+import { OVER, bind, fall, fallShape, farHair } from './figure-hair-far.js';
 import { nearFall, nearFallRings, nearTie } from './figure-hair-hangs.js';
 import { growMass, hairPatch, massOf, roundPole, shellOf } from './figure-hair-patch.js';
 import { drawLock, hangLock, layLock } from './hair-locks.js';
@@ -254,7 +254,7 @@ function hairCut(fig) {
     grey = age || (hair[0] > 0.2 && Math.max(hair[0], hair[1], hair[2]) - Math.min(hair[0], hair[1], hair[2]) < 0.1),
     pool = fem ? POOL_WOMAN : grey ? POOL_GREY : POOL_MAN,
     style = L.hairStyle || pool[Math.min(pool.length - 1, (fig.hairPick * pool.length) | 0)];
-  if (style === 'bald' || L.hood || L.helm || (L.skull && !L.hairStyle)) return null;
+  if (style === 'bald' || L.hood || (L.helm && !L.helmHair) || (L.skull && !L.hairStyle)) return null;
   const key = style === 'long' && !fig.kit.evenHair?.(fig) ? 'long' + (1 + Math.min(2, (fig.lengthPick * 3) | 0)) : style, // long hair is varied at the front
     cut = CUTS[key] || CUTS.short,
     line = cut.line || usual,
@@ -310,9 +310,18 @@ function nearHair(fig, head) {
 }
 
 // Grows the hair of a head in its cut (head.cut, from hairCut). Returns the cut's name.
-function growHair(fig, head) {
+function growHair(fig, head, underHelm = false) {
   if (!head.cut) return '';
-  if (fig.lod) farHair(fig, head);
+  if (underHelm) {
+    const { cut } = head.cut;
+    if (!cut.falls) return '';
+    if (fig.lod) fall(fig, cut);
+    else {
+      const patch = { points: [], triangles: [] };
+      nearFall(patch, fallShape(fig, cut).rings, fig.hair, fig.seed & 1023, fig.kit.hash);
+      hairPatch(fig.body, patch.points, patch.triangles);
+    }
+  } else if (fig.lod) farHair(fig, head);
   else nearHair(fig, head);
   return head.cut.key;
 }

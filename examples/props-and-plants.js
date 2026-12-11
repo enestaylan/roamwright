@@ -1,3 +1,4 @@
+import { montaneTree } from 'roamwright/geometry/montane-woods.js';
 import * as THREE from 'three';
 import {
   buildTimberScaffold,
@@ -169,7 +170,10 @@ const plant = (built, x, z, scale = 1) => {
 };
 // The plant kit's trees arcing behind the clearing and beside the pond, each kind in its variants (a second and a third tree of
 // the kind, from its own seed and form), as a wood draws them.
+const uplandTree = (kind, variant) => montaneTree(kind, variant, { ...tints, seed });
 const grove = [
+  [uplandTree('redwood', 1), -32, -39, 0.95],
+  [uplandTree('birch', 0), -15, -12, 1.0],
   [trees.conifer(), -24, -14, 1.1],
   [trees.conifer(1), -31, -22, 1.0],
   [trees.conifer(2), -17, -25, 1.05],

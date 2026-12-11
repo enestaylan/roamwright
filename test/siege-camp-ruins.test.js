@@ -7,6 +7,7 @@ import { createFigureUnitShapes, createUnitShapes } from '../geometry/primitives
 import { FIELD_ARMS, strewArms } from '../geometry/prop-battlefield.js';
 import { SIEGE_WORKS, barricade, ramHousing, ramLog, siegeLadder } from '../geometry/prop-siege.js';
 import { STEPPE_CAMP, createSteppeCampProps } from '../geometry/prop-steppe-camp.js';
+import { STONE_TREE, createStoneTreeProps } from '../geometry/prop-stone-trees.js';
 import { TOPPLED_TREE, toppledTree } from '../geometry/toppled-tree.js';
 import { mulberry32 } from '../math/random.js';
 
@@ -17,7 +18,7 @@ const bytes = b => b.build().attributes.position.array;
 // Builds into fresh builders twice from one seed and once from another; returns the three.
 function thrice(build) {
   return [7, 7, 8].map(seed => {
-    const B = { wood: new GB(), stone: new GB(), rock: new GB(), cloth: new GB(), trim: new GB() };
+    const B = { wood: new GB(), stone: new GB(), rock: new GB(), cloth: new GB(), trim: new GB(), rubble: new GB() };
     build(B, mulberry32(seed));
     return B;
   });
@@ -66,6 +67,37 @@ test("a steppe camp's pieces fill their builders the same from the same stream",
     assert.deepEqual(bytes(a[kind]), bytes(b[kind]));
   }
   assert.equal(STEPPE_CAMP.bone, 0xbdb39c);
+});
+
+test("a petrified forest's trees stand whole or to their break and its logs lie along z, the same from the same stream", () => {
+  const trees = createStoneTreeProps({ shapes: U }),
+    [a, b, c] = thrice((B, R) => {
+      trees.stoneTree(B, R, 7);
+      trees.stoneStump(B, R, 5);
+      trees.stoneLog(B, R, 9);
+    });
+  for (const kind of ['stone', 'rubble']) {
+    assert.ok(a[kind].count > 0, kind);
+    assert.deepEqual(bytes(a[kind]), bytes(b[kind]));
+  }
+  assert.notDeepEqual(bytes(a.stone), bytes(c.stone));
+  const trunk = new GB();
+  trees.stoneStump({ stone: trunk, rubble: new GB() }, mulberry32(7), 4);
+  const standing = trunk.build();
+  standing.computeBoundingBox();
+  assert.ok(standing.boundingBox.max.y > 3.6 && standing.boundingBox.max.y < 5.5, 'a trunk stands to about its break');
+  const log = new GB();
+  trees.stoneLog({ stone: log, rubble: new GB() }, mulberry32(7), 8);
+  const g = log.build();
+  g.computeBoundingBox();
+  assert.ok(g.boundingBox.max.z > 7 && g.boundingBox.min.z > -1 && g.boundingBox.max.y < 1.6, 'a log lies along z, low');
+  const whole = new GB();
+  trees.stoneTree({ stone: whole, rubble: new GB() }, mulberry32(7), 7);
+  const crown = whole.build();
+  crown.computeBoundingBox();
+  assert.ok(crown.boundingBox.max.y > 5 && crown.boundingBox.max.y < 10, 'a whole tree stands about its height');
+  assert.ok(crown.boundingBox.max.x - crown.boundingBox.min.x > 3, 'its crown spreads');
+  assert.equal(STONE_TREE.bands.length, 5);
 });
 
 test('a burned pier, quay debris, a dry conduit and a toppled tree build from a town pass', () => {

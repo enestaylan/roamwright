@@ -1,4 +1,5 @@
 /**
+ * A plan's optional `lowWall` is its enclosure height in metres. It keeps a plain stone coping and square gate towers.
  * Town-frame fortifications: crenellated curtain walls with round or square towers and arched or lintel gates (a plan's
  * `round` gives round towers and arched gates, its `squareTowers` square towers on such a wall), of one masonry or a stone core
  * faced in brick (its `facing`, `fort-wall-face.js`), masoned walled courts with stepped plinths, masonry lifts, putlog holes, counterforts and arched gateways, and arched quay
@@ -14,6 +15,7 @@ import { createHouseKit } from './house-kit.js';
 import { gateFrame } from './land-town-ground.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from './primitives.js';
 import { addRoundTower, CITY_WALL } from './fort-parts.js';
+import { enclosureSide } from './fort-enclosure.js';
 import { wallFace } from './fort-wall-face.js';
 import { createGreatWalls } from './fort-great-walls.js';
 
@@ -167,7 +169,7 @@ export function createCityFortification(options = {}) {
   // A plan's `squareTowers` keeps square towers on a wall whose `round` gives it arched gates and mud brick. Returns the height
   // of the tower's top floor.
   function tower(K, u, v, col, h = WALL_H + 4.2, size = TOWER, deep = 3) {
-    if ((K.p.round || K.p.roundTowers) && !K.p.squareTowers) return roundTower(K, u, v, col, h, size, deep);
+    if ((K.p.round || K.p.roundTowers) && !K.p.squareTowers && !K.p.lowWall) return roundTower(K, u, v, col, h, size, deep);
     const y = K.Y(u, v);
     const face = wallFace(K, col, color);
     K.stone.box(u, y - deep, -v, size, h + deep, size, dim(col, 0.96));
@@ -206,20 +208,21 @@ export function createCityFortification(options = {}) {
     );
   }
 
-  function doorLeaves(K, u, v, y, dir, ang, ajar) {
+  function doorLeaves(K, u, v, y, dir, ang, ajar, height = 5.1) {
     for (const sd of [-1, 1]) {
       if (ajar && sd < 0) {
         const along = (GATE / 2 - 0.3) / 2;
-        K.wood.box(u - dir[0] * along, y, -(v - dir[1] * along), GATE / 2 - 0.3, 5.1, 0.22, color(0x4a3626), ang);
+        K.wood.box(u - dir[0] * along, y, -(v - dir[1] * along), GATE / 2 - 0.3, height, 0.22, color(0x4a3626), ang);
         continue;
       }
       const du = dir[0] * sd * (GATE / 2 - 0.25) - dir[1] * 1.9;
       const dv = dir[1] * sd * (GATE / 2 - 0.25) + dir[0] * 1.9;
-      K.wood.box(u + du, y, -(v + dv), 0.22, 5.1, 3.6, color(0x4a3626), ang);
+      K.wood.box(u + du, y, -(v + dv), 0.22, height, 3.6, color(0x4a3626), ang);
     }
   }
 
   function wallSide(K, a, b, col, gate, skipStart = false) {
+    if (K.p.lowWall) return enclosureSide(K, a, b, col, gate, wallSolid, doorLeaves, tower);
     const gateAt = gate?.at;
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
@@ -258,7 +261,7 @@ export function createCityFortification(options = {}) {
 
   const ownGateMouth = p => ({
     open: GATE / 2,
-    front: TOWER / 2,
+    front: p.lowWall ? 2.2 : TOWER / 2,
     head: p.round || p.roundTowers ? GATE_SPRING + (GATE / 2 - 0.3) * (1 + GATE_POINT) : GATE_HEAD,
   });
 
@@ -273,7 +276,7 @@ export function createCityFortification(options = {}) {
         fires.push([G.u + ou * d - ov * s * across, G.v + ov * d + ou * s * across]);
       }
     const head = K.Y(G.u, G.v) + m.head;
-    K.doors.push({ lamps: [[G.u, G.v, head - GATE_LAMP_DOWN, GATE_LAMP_DOWN, 0]], fires });
+    K.doors.push({ lamps: K.p.lowWall ? [] : [[G.u, G.v, head - GATE_LAMP_DOWN, GATE_LAMP_DOWN, 0]], fires });
   }
 
   function outlineWalls(K) {
