@@ -115,6 +115,12 @@ test('createStormWall builds shader mesh, updates light and inside-wall density,
     camera.position.set(500, 260, 0);
     assert.equal(wall.update(18, 0.5, 1), 0);
 
+    // a whole ring (no end fade) still writes its fade as a float: an integer 0 does not compile in GLSL
+    const ring = createStormWall({ radius: 500, sweep: Math.PI, layers: 2, along: 8, up: 2, endFade: 0 });
+    assert.ok(!/smoothstep\(0\.0, 0[ ,)]/.test(ring.material.fragmentShader));
+    assert.ok(ring.material.fragmentShader.includes('smoothstep(0.0, 0.001,'));
+    ring.dispose();
+
     const geo = stormWallGeometry({ layers: 2, along: 8, up: 2 });
     assert.ok(geo.attributes.aEdge.count === 2 * 9 * 3);
     geo.dispose();
