@@ -54,12 +54,13 @@ export function run(canvas) {
       if (Math.max(...row) - Math.min(...row) < 15 || !pixels.some((v, i) => i % 4 === 2 && v > 0 && v < 254))
         throw Error('Unresolved rock or relief at face ' + [nx, nz]);
     }
-    // Level beds: down a column of a face 30 m high the tone steps from bed to bed; across a row it stays within the grain.
+    // Level beds: down a column of a face 30 m high the tone steps from bed to bed; across a row it stays within the grain. The
+    // beds are 6 m thick, some 6 pixels here: thinner, they would fade to their mean tone as they do far off.
     material.fragmentShader = material.fragmentShader.replace(
       /void main\(\) \{[\s\S]*\}$/,
       `void main() {
         vec3 p = vec3(21003., 41., -17907.) + (vUv.x - 0.5) * 30. * vec3(-faceNormal.z, 0., faceNormal.x) + vec3(0., vUv.y * 30., 0.);
-        vec4 rock = beddedRock(grain, p, faceNormal, vec3(0.2), vec3(0.8), vec3(0.5, 0.3, 0.2), vec3(0.9), 2.5);
+        vec4 rock = beddedRock(grain, p, faceNormal, vec3(0.2), vec3(0.8), vec3(0.5, 0.3, 0.2), vec3(0.9), 6.);
         gl_FragColor = vec4(rock.rgb, 1.);
       }`,
     );
