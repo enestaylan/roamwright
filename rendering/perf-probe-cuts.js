@@ -1,4 +1,5 @@
 import { ShaderChunk } from 'three';
+import { withoutLocalLightLoops } from './local-lights.js';
 
 // Copies of materials with a part of their shader cut out, for the self-measuring probe (`perf-probe.js`) to price that part
 // by turns, and the cuts that split a lit surface material's fragment work into its parts.
@@ -50,9 +51,16 @@ export function shaderCutVariants(meshes, key, { before = keep, after = keep, ve
   return meshes.map(mesh => {
     const own = mesh.material;
     if (!made.has(own)) {
-      const copy = own.clone();
+      const savedUserData = own.userData;
+      own.userData = {};
+      let copy;
+      try {
+        copy = own.clone();
+      } finally {
+        own.userData = savedUserData;
+      }
       copy.defines = { ...own.defines };
-      copy.userData = own.userData;
+      copy.userData = savedUserData;
       change(copy);
       copy.onBeforeCompile = (shader, renderer) => {
         shader.fragmentShader = before(shader.fragmentShader);
@@ -197,13 +205,73 @@ function replaceOneTapShadow(text) {
   return out;
 }
 
+const LEAN_SUN_HEMI_HEAD = /* glsl */ `
+  {
+    vec3 leanIrr = vec3( 0.0 );
+    #if NUM_HEMI_LIGHTS > 0
+      leanIrr += getHemisphereLightIrradiance( hemisphereLights[ 0 ], normal );
+    #endif
+    #if NUM_DIR_LIGHTS > 0`;
+
+const LEAN_SUN_UNSHADOWED = /* glsl */ `
+      leanIrr += directionalLights[ 0 ].color * max( dot( normal, directionalLights[ 0 ].direction ), 0.0 );`;
+
+const LEAN_SUN_ONE_TAP = /* glsl */ `
+      float leanVis = 1.0;
+      #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+        if ( receiveShadow && dot( normal, directionalLights[ 0 ].direction ) > 0.0 ) {
+          DirectionalLightShadow leanNs = directionalLightShadows[ 0 ];
+          leanVis = getShadow( directionalShadowMap[ 0 ], leanNs.shadowMapSize, leanNs.shadowIntensity, leanNs.shadowBias, leanNs.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+        }
+      #endif
+      leanIrr += directionalLights[ 0 ].color * ( max( dot( normal, directionalLights[ 0 ].direction ), 0.0 ) * leanVis );`;
+
+function leanReturnBlock({ shadow = false, fog = false } = {}) {
+  return `${LEAN_SUN_HEMI_HEAD}${shadow ? LEAN_SUN_ONE_TAP : LEAN_SUN_UNSHADOWED}
+    #endif
+    gl_FragColor = vec4( diffuseColor.rgb * leanIrr * RECIPROCAL_PI + totalEmissiveRadiance, diffuseColor.a );
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>${fog ? '\n    #include <fog_fragment>' : ''}
+    return;
+  }`;
+}
+
+function insertAfterNormalBegin(text, block) {
+  return text.replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>\n${block}`);
+}
+
 /**
- * Whole-scene phone-Medium lighting/shadow/relief cut definitions for {@link measureWholeSceneBrdf}.
+ * Whole-scene phone-Medium lighting/shadow/haze cut definitions for {@link measureWholeSceneBrdf}.
  *
  * @returns {Array<[string, string, { before?: Function, after?: Function }]>}
  */
 export function mediumBrdfCuts() {
   return [
+    [
+      'lean sun + hemi + tone/sRGB (no shadow/fog/local)',
+      'up-sun-hemi',
+      { after: text => insertAfterNormalBegin(text, leanReturnBlock()) },
+    ],
+    [
+      'lean sun + hemi + height-haze fog (no shadow/local)',
+      'up-sun-hemi-fog',
+      { after: text => insertAfterNormalBegin(text, leanReturnBlock({ fog: true })) },
+    ],
+    [
+      'lean sun + hemi + 1-tap near shadow (no fog/local)',
+      'up-sun-hemi-1sh',
+      {
+        before: replaceOneTapShadow,
+        after: text => insertAfterNormalBegin(text, leanReturnBlock({ shadow: true })),
+      },
+    ],
+    [
+      'full shader without point & spot light loops',
+      'no-local-loops',
+      {
+        before: text => text.replace('#include <lights_fragment_begin>', withoutLocalLightLoops(ShaderChunk.lights_fragment_begin)),
+      },
+    ],
     ['fast Lambert+Blinn BRDF without PMREM CubeUV IBL', 'fast-brdf', { before: replaceFastBrdf }],
     ['fast BRDF + 1-tap single-cascade shadow', 'fast-brdf-1sh', { before: replaceOneTapShadow }],
     [
@@ -240,10 +308,11 @@ export function mediumBrdfCuts() {
  * @param {import('three').Scene} options.scene
  * @param {import('three').Camera} options.camera
  * @param {(ms: number) => Promise<void>} options.wait
+ * @param {string[] | null} [options.only=null] Optional cut keys to run (defaults to the first four cuts).
  * @param {number} [options.rebuiltMs=2000]
  * @returns {Promise<string[]>}
  */
-export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, wait, rebuiltMs = 2000 }) {
+export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, wait, only = null, rebuiltMs = 2000 }) {
   const meshes = [];
   scene.traverseVisible(o => {
     if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.isMeshStandardMaterial && o.material.colorWrite !== false) {
@@ -254,8 +323,10 @@ export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, 
     wear = list => {
       for (let i = 0; i < meshes.length; i++) meshes[i].material = list[i];
     },
+    allCuts = mediumBrdfCuts(),
+    cuts = only ? allCuts.filter(([, key]) => only.includes(key)) : allCuts.slice(0, 4),
     told = [`${meshes.length} lit standard meshes across whole scene`];
-  for (const [label, key, cut] of mediumBrdfCuts()) {
+  for (const [label, key, cut] of cuts) {
     const copies = shaderCutVariants(meshes, `brdf-${key}`, cut);
     try {
       wear(copies);
