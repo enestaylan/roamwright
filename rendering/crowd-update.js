@@ -24,10 +24,10 @@ export const CROWD_FALL_TILT = 1.5;
 
 const BEAST_TURN = 2.5; // heading ease rate for herd beasts (1/s)
 const PERSON_TURN = 11; // heading ease rate for people (1/s)
-const NEAR = [8.5, 9.5];
+const NEAR = [15.3, 16.5];
 const MEDIUM = [25, 27];
 const LIGHT = [39, 41];
-const NEAR_LENS_CAP = 1.35;
+const NEAR_LENS_CAP = 1.5;
 const MEDIUM_LENS_CAP = 1.85;
 const HERD_AHEAD = 90; // metres beyond draw range to prefetch herd casts while approaching
 const LOOK_AHEAD = 75; // metres within which near look geometries are requested
@@ -255,7 +255,6 @@ export function createCrowdUpdater({
     }
     if (!batch) {
       g.lod = detailLevel(d2 * view.detailInvSq, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP);
-      if (g.fall && g.lod === 3) g.lod = 2; // fallen crowd members stay rigged at medium LOD instead of close-up portrait tessellation
       if (!variant.lod) {
         if (inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens)) batches.wantLook(variant);
         g.lod = 0;

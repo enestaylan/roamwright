@@ -110,8 +110,8 @@ test('crowd batches allocate press meshes only when needed and route press membe
   // With press members, press batches are allocated without depth-first prepass and receive deep/distant press members.
   const crowds = [];
   const members = [
-    { ax: 0, az: -8, bx: 0, bz: -8, sp: 0, ph: 0, s: 1, press: 0, pressShadow: true }, // close open -> near LOD
-    { ax: 0, az: -8, bx: 0, bz: -8, sp: 0, ph: 0, s: 1, press: 1, pressShadow: true }, // close press-1 -> near LOD
+    { ax: 0, az: -15, bx: 0, bz: -15, sp: 0, ph: 0, s: 1, press: 0, pressShadow: true }, // close open -> near LOD
+    { ax: 0, az: -15, bx: 0, bz: -15, sp: 0, ph: 0, s: 1, press: 1, pressShadow: true }, // close press-1 -> near LOD
     { ax: 0, az: -30, bx: 0, bz: -30, sp: 0, ph: 0, s: 1, press: 1, pressShadow: true }, // mid press-1 -> press shadowed
     { ax: 0, az: -20, bx: 0, bz: -20, sp: 0, ph: 0, s: 1, press: 2, pressShadow: false }, // deep press unshadowed -> pressUnshadowed
     { ax: 0, az: -22, bx: 0, bz: -22, sp: 0, ph: 0, s: 1, press: 2, pressShadow: true }, // deep press rim -> press shadowed
@@ -153,7 +153,7 @@ test('crowd batches allocate press meshes only when needed and route press membe
 test('crowdLevel hands a person over at the crowds’ distances, nearer by the preset’s crowd detail', () => {
   const at = (m, scale, previous = 0) => crowdLevel(m * m, previous, 1, scale);
   assert.deepEqual(
-    [8, 20, 30, 45].map(m => at(m, 1)),
+    [10, 20, 30, 45].map(m => at(m, 1)),
     [3, 2, 1, 0],
     'near, medium, light, beyond',
   );
