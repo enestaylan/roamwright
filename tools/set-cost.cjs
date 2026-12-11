@@ -8,7 +8,8 @@
 'use strict';
 
 /**
- * Parses CLI arguments `[address] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>]` for `runSetCost`.
+ * Parses CLI arguments `[address] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>]`
+ * for `runSetCost`.
  * Listed ids are raised in the order listed; otherwise `--order` picks the order of the declared sets: as declared, the
  * last first, or shuffled by a numeric seed (a set that holds only when raised after another shows in another order).
  *
@@ -25,6 +26,7 @@ function parseSetCostArgs(argv, defaultAddress = '') {
     only: onlyRaw ? onlyRaw.split(',').filter(Boolean) : [],
     spaces: spaceRaw ? spaceRaw.split(',').filter(Boolean) : [],
     order: flag('order') || 'declared',
+    trace: flag('trace'),
   };
 }
 
@@ -66,7 +68,7 @@ function formatSetCostReport(rows, { address = '', limitMs = 40 } = {}) {
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} [options]
- * @param {string[]} [options.argv=[]] CLI arguments (`[address] [id,id,...] [--spaces=id,id,...] [--order=...]`).
+ * @param {string[]} [options.argv=[]] CLI arguments (`[address] [id,id,...] [--spaces=id,id,...] [--order=...] [--trace=<file>]`).
  * @param {string} [options.defaultAddress=''] Default route address.
  * @param {number} [options.limitMs=40] Frame-hold failure limit in milliseconds.
  * @param {number} [options.settleMs=6000] Wait after entry so nearby sets finish before measuring.
@@ -80,7 +82,7 @@ async function runSetCost(
   { argv = [], defaultAddress = '', limitMs = 40, settleMs = 6000, pauseMs = 600, closeCardSelector = '#card-x', timeoutMs = 60000 } = {},
 ) {
   const { chromium, shell, BASE, GPU, contract: debug, enter, applyStorage, routeUrl } = driver;
-  const { address, only, spaces, order } = parseSetCostArgs(argv, defaultAddress);
+  const { address, only, spaces, order, trace } = parseSetCostArgs(argv, defaultAddress);
   const browser = await chromium.launch({ executablePath: shell, ...GPU });
   try {
     const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
@@ -89,6 +91,23 @@ async function runSetCost(
     page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 200)));
     await enter(page, routeUrl(address, { base: BASE }), { waitUntil: 'load', direct: true });
     await page.waitForTimeout(settleMs);
+    // a Chromium trace of the raises alone (after the settle), with JS samples, so a held frame can be read in DevTools'
+    // Performance panel or chrome://tracing: which call, shader compile or upload took it
+    if (trace)
+      await browser.startTracing(page, {
+        path: trace,
+        screenshots: false,
+        categories: [
+          'devtools.timeline',
+          'disabled-by-default-devtools.timeline',
+          'disabled-by-default-devtools.timeline.frame',
+          'disabled-by-default-v8.cpu_profiler',
+          'v8.execute',
+          'blink',
+          'gpu',
+          'toplevel',
+        ],
+      });
     const rows = await page.evaluate(
       async ({ d, filter, spaceIds, pause, closeSel, deadline, order }) => {
         const g = window[d];
@@ -176,6 +195,10 @@ async function runSetCost(
       },
       { d: debug, filter: only, spaceIds: spaces, pause: pauseMs, closeSel: closeCardSelector, deadline: timeoutMs, order },
     );
+    if (trace) {
+      await browser.stopTracing();
+      console.log(`trace written to ${trace}`);
+    }
     if (order !== 'declared' && !only.length)
       console.log(
         `raised in ${order === 'reverse' ? 'reverse' : 'shuffled (seed ' + order + ')'} order: ${rows.map(r => r.id).join(', ')}`,
