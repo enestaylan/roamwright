@@ -599,6 +599,13 @@ test('shadow-only off-frustum rigged crowd members populate only the shadow prox
   assert.equal(medBatch.count, 1, 'and promotes them into medium instead');
   assert.equal(medBatch.first.visible, false, 'depthFirst=false hides the depth-first prepass mesh');
   assert.equal(medBatch.mesh.visible, true, 'colour mesh still draws');
+  // A fallen member inside near range stays rigged at medium LOD rather than close-up portrait tessellation.
+  detailScale = 1;
+  depthFirst = true;
+  crowds[0].list[1].fall = 1;
+  updater.updateCrowds();
+  assert.equal(nearBatch.count, 0, 'fallen member caps out of near portrait LOD');
+  assert.equal(medBatch.count, 1, 'fallen member draws in rigged medium LOD');
   batches.dropCrowdBatches();
 });
 

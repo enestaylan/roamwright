@@ -236,6 +236,7 @@ export function createCrowdUpdater({
     }
     if (!batch) {
       g.lod = detailLevel(d2 * view.detailInvSq, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP);
+      if (g.fall && g.lod === 3) g.lod = 2; // fallen crowd members stay rigged at medium LOD instead of close-up portrait tessellation
       if (!variant.lod) {
         if (inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens)) batches.wantLook(variant);
         g.lod = 0;
