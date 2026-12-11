@@ -150,3 +150,20 @@ test('the near-material probe tells its programs, then reads each cut against th
     'only the trials asked for, after the check',
   );
 });
+
+test('mediumBrdfCuts rewrites standard physical lighting, shadow taps, and unlit ceiling cleanly', () => {
+  const cuts = mediumBrdfCuts();
+  assert.equal(cuts.length, 4);
+  const sample =
+    '#include <shadowmap_pars_fragment>\n#include <lights_physical_pars_fragment>\n#include <normal_fragment_maps>\n#include <roughnessmap_fragment>\n#include <lights_fragment_maps>\n#include <lights_fragment_end>';
+  const fast = cuts[0][2].before(sample);
+  assert.ok(fast.includes('RE_Direct_Fast'));
+  assert.ok(!fast.includes('#include <lights_fragment_maps>'));
+  const oneTap = cuts[1][2].before(sample);
+  assert.ok(oneTap.includes('texture( shadowMap, shadowCoord.xyz )'));
+  assert.ok(!oneTap.includes('vogelDiskSample'));
+  const slim = cuts[2][2].before(sample);
+  assert.ok(!slim.includes('#include <normal_fragment_maps>'));
+  const unlit = cuts[3][2].after(sample);
+  assert.ok(unlit.includes('gl_FragColor = vec4(diffuseColor.rgb, diffuseColor.a); return;'));
+});
