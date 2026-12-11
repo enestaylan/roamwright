@@ -24,6 +24,7 @@ export const STILLS = [
   { file: 'land.jpg', path: '/examples/land.html?seed=7' },
   { file: 'props-and-plants.jpg', path: '/examples/props-and-plants.html?seed=42&view=scaffold' },
   { file: 'towns.jpg', path: '/examples/towns.html?seed=7' },
+  { file: 'camps-and-villages.jpg', path: '/examples/camps-and-villages.html?seed=42' },
   { file: 'town-fittings.jpg', path: '/examples/town-fittings.html?seed=42' },
   { file: 'fortification.jpg', path: '/examples/fortification.html?seed=11' },
   { file: 'house-kit.jpg', path: '/examples/house-kit.html?seed=42' },

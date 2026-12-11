@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Camps and villages · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="A sunlit mountain valley with an army tent city in lanes round a central well with standards and horse picket lines, a highland village of round stone-footed timber huts, and a nomad ring camp"
+    ></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/camps-and-villages.js">Source</a>
+        <form method="get">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" step="1" min="-2147483648" max="2147483647" value="42" required />
+          <button type="submit" title="Rebuild camps and village with this seed" aria-label="Rebuild camps and village with this seed">
+            →
+          </button>
+        </form>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Camps and villages</h1>
+        <p>
+          An army tent city in ordered lanes round a stone well with standards, wagons and horse lines, a highland village of round
+          stone-footed huts under conifer slopes, and a nomad ring camp with its herd.
+        </p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="tent-city" aria-pressed="true">Tent city</button>
+          <button type="button" data-view="village" aria-pressed="false">Mountain village</button>
+          <button type="button" data-view="ring-camp" aria-pressed="false">Ring camp</button>
+          <button type="button" data-view="overview" aria-pressed="false">Valley overview</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./camps-and-villages.js"></script>
+  </body>
+</html>

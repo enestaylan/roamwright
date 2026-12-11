@@ -20,9 +20,25 @@ export const SHOWN_IN_PLAY_MS = 1000;
  * its kind's blocks are drawn in.
  */
 export function createBlockWarmer({ loading = () => false, now = () => performance.now() } = {}) {
+  const warm = createPackedMaterialWarmer({ loading, now });
+  return quarter => {
+    for (const batches of [quarter.batches, quarter.arriving, quarter.leaving])
+      for (const [kind, batch] of Object.entries(batches)) {
+        const like = quarter.batches[kind];
+        warm(quarter.group, batch.material, like);
+      }
+  };
+}
+
+/** Prepare a packed vertex-colour mesh's material for its first streamed draw.
+ * Add the returned function's stand-ins to a loaded group before the first frame.
+ * A material keeps the pass flags of its first representative, as quarter blocks do. */
+export function createPackedMaterialWarmer({ loading = () => false, now = () => performance.now() } = {}) {
   const warmed = new WeakSet();
   let speck = null;
-  return function warmBlocks(quarter) {
+  return (group, material, { layers, castShadow = true, receiveShadow = true } = {}) => {
+    if (warmed.has(material)) return;
+    warmed.add(material);
     if (!speck) {
       speck = new THREE.BufferGeometry();
       speck.setAttribute('position', new THREE.Float32BufferAttribute(9, 3));
@@ -30,26 +46,19 @@ export function createBlockWarmer({ loading = () => false, now = () => performan
       speck.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(12), 4, true));
       speck.setAttribute('aTag', new THREE.Float32BufferAttribute(3, 1));
     }
-    for (const batches of [quarter.batches, quarter.arriving, quarter.leaving])
-      for (const [kind, batch] of Object.entries(batches)) {
-        const material = batch.material;
-        if (warmed.has(material)) continue;
-        warmed.add(material);
-        const mesh = new THREE.Mesh(speck, material),
-          like = quarter.batches[kind]; // drawn in the passes the kind's blocks are: its layers (the mirror's or not) and shadow
-        mesh.layers.mask = like.layers.mask;
-        mesh.castShadow = like.castShadow;
-        mesh.receiveShadow = like.receiveShadow;
-        mesh.matrixAutoUpdate = false;
-        mesh.frustumCulled = false; // no bounds worth culling by: drawn, it is drawn wherever the eye is
-        let since = 0;
-        mesh.onAfterRender = () => {
-          if (loading()) return;
-          const at = now();
-          since ||= at;
-          if (at - since > SHOWN_IN_PLAY_MS) mesh.visible = false;
-        };
-        quarter.group.add(mesh);
-      }
+    const mesh = new THREE.Mesh(speck, material);
+    if (layers) mesh.layers.mask = layers.mask;
+    mesh.castShadow = castShadow;
+    mesh.receiveShadow = receiveShadow;
+    mesh.matrixAutoUpdate = false;
+    mesh.frustumCulled = false; // no bounds worth culling by: drawn, it is drawn wherever the eye is
+    let since = 0;
+    mesh.onAfterRender = () => {
+      if (loading()) return;
+      const at = now();
+      since ||= at;
+      if (at - since > SHOWN_IN_PLAY_MS) mesh.visible = false;
+    };
+    group.add(mesh);
   };
 }

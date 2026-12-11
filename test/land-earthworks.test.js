@@ -221,3 +221,27 @@ test('the faces laid on a mound are told once they are adopted', async () => {
   assert.equal((await asked).length, 1);
   assert.equal((await faces.facesOf({ x: 600, z: 0 })).length, 0);
 });
+
+test('a ditched bank with no dyke beyond its ditches gives finite ground across it', () => {
+  const earthworks = createEarthworks({ fbm, vnoise });
+  earthworks.layOut(
+    {
+      roads: [
+        {
+          pts: [
+            [-300, 0],
+            [300, 0],
+          ],
+          w: 8,
+          bank: 2,
+          ditch: 1.2,
+        },
+      ],
+    },
+    base,
+  );
+  for (let z = -40; z <= 40; z += 2) {
+    const y = earthworks.heightAt(0, z, PLAIN);
+    assert.ok(Number.isFinite(y), `ground at ${z} m from the road's middle is ${y}`);
+  }
+});

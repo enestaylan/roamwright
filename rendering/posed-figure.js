@@ -102,32 +102,68 @@ export function posedFigureGeometry(figure, attitude = {}, { headless = false, t
     colour = source.attributes.color,
     bone = source.attributes.skinIndex,
     { x: wide, y: tall, z: deep } = figure.group.scale, // a slender people is narrower for its height
-    positions = [],
-    normals = [],
-    colours = [],
     headed = i => HEAD_BONES.includes(bone.getX(i)),
     hands = [],
     hips = [];
   const index = source.index?.array,
     corners = index?.length ?? at.count;
   const vertex = i => (index ? index[i] : i);
+  // each vertex is posed once, however many corners share it (about six in an indexed mesh): its skinned position, the
+  // direction its normal takes, its colour and whether it is a hand's or the trunk's: the same numbers as at every corner
+  const posed = new Float64Array(at.count * 9),
+    kind = new Uint8Array(at.count); // 0 not yet posed, 1 a hand, 2 the trunk, 3 the rest
+  const pose = v => {
+    if (kind[v]) return;
+    mesh.getVertexPosition(v, _p);
+    _q.fromBufferAttribute(at, v).addScaledVector(_n.fromBufferAttribute(normal, v), 0.01);
+    mesh.applyBoneTransform(v, _q);
+    _q.sub(_p).normalize();
+    const o = v * 9;
+    posed[o] = _p.x * wide;
+    posed[o + 1] = _p.y * tall;
+    posed[o + 2] = _p.z * deep;
+    posed[o + 3] = _q.x;
+    posed[o + 4] = _q.y;
+    posed[o + 5] = _q.z;
+    if (tone) {
+      const shade = 0.6 + 1.3 * (colour.getX(v) + colour.getY(v) + colour.getZ(v)); // darker cloth and hair stay a little darker
+      posed[o + 6] = tone[0] * Math.min(1.25, shade);
+      posed[o + 7] = tone[1] * Math.min(1.25, shade);
+      posed[o + 8] = tone[2] * Math.min(1.25, shade);
+    } else {
+      posed[o + 6] = colour.getX(v);
+      posed[o + 7] = colour.getY(v);
+      posed[o + 8] = colour.getZ(v);
+    }
+    kind[v] = HAND_BONES.includes(bone.getX(v)) ? 1 : TRUNK_BONES.includes(bone.getX(v)) ? 2 : 3;
+  };
+  // written in place: every corner, and the neck's stump of 48 corners when headless
+  const room = (corners + (headless ? 48 : 0)) * 3,
+    positions = new Float64Array(room),
+    normals = new Float64Array(room),
+    colours = new Float64Array(room);
+  let n = 0;
+  const put = (x, y, z, nx, ny, nz, r, g, b) => {
+    positions[n] = x;
+    positions[n + 1] = y;
+    positions[n + 2] = z;
+    normals[n] = nx;
+    normals[n + 1] = ny;
+    normals[n + 2] = nz;
+    colours[n] = r;
+    colours[n + 1] = g;
+    colours[n + 2] = b;
+    n += 3;
+  };
   for (let i = 0; i < corners; i += 3) {
     if (headless && (headed(vertex(i)) || headed(vertex(i + 1)) || headed(vertex(i + 2)))) continue;
     for (let j = i; j < i + 3; j++) {
-      const v = vertex(j);
-      mesh.getVertexPosition(v, _p);
-      _q.fromBufferAttribute(at, v).addScaledVector(_n.fromBufferAttribute(normal, v), 0.01);
-      mesh.applyBoneTransform(v, _q);
-      _q.sub(_p).normalize();
-      const point = [_p.x * wide, _p.y * tall, _p.z * deep];
-      positions.push(...point);
-      if (HAND_BONES.includes(bone.getX(v))) hands.push(point);
-      else if (TRUNK_BONES.includes(bone.getX(v))) hips.push(point);
-      normals.push(_q.x, _q.y, _q.z);
-      if (tone) {
-        const shade = 0.6 + 1.3 * (colour.getX(v) + colour.getY(v) + colour.getZ(v)); // darker cloth and hair stay a little darker
-        colours.push(tone[0] * Math.min(1.25, shade), tone[1] * Math.min(1.25, shade), tone[2] * Math.min(1.25, shade));
-      } else colours.push(colour.getX(v), colour.getY(v), colour.getZ(v));
+      const v = vertex(j),
+        o = v * 9;
+      pose(v);
+      if (kind[v] === 1) hands.push([posed[o], posed[o + 1], posed[o + 2]]);
+      else if (kind[v] === 2) hips.push([posed[o], posed[o + 1], posed[o + 2]]);
+      put(posed[o], posed[o + 1], posed[o + 2], posed[o + 3], posed[o + 4], posed[o + 5], posed[o + 6], posed[o + 7], posed[o + 8]);
     }
   }
   if (headless) {
@@ -142,22 +178,18 @@ export function posedFigureGeometry(figure, attitude = {}, { headless = false, t
           .addScaledVector(side, Math.cos(k * 0.785) * 0.062 * wide)
           .addScaledVector(forward, Math.sin(k * 0.785) * 0.062 * wide);
     for (let k = 0; k < 8; k++)
-      for (const point of [neck, rim(k + 1), rim(k), neck, rim(k), rim(k + 1)]) {
-        positions.push(point.x, point.y, point.z);
-        normals.push(up.x, up.y, up.z);
-        colours.push(0.07, 0.008, 0.008);
-      }
+      for (const point of [neck, rim(k + 1), rim(k), neck, rim(k), rim(k + 1)])
+        put(point.x, point.y, point.z, up.x, up.y, up.z, 0.07, 0.008, 0.008);
   }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions.subarray(0, n), 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals.subarray(0, n), 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours.subarray(0, n), 3));
   geometry.computeBoundingSphere();
   geometry.computeBoundingBox();
   const sole = geometry.boundingBox.min.y,
     soles = [];
-  for (let i = 1; i < positions.length; i += 3)
-    if (positions[i] < sole + SOLE) soles.push([positions[i - 1], positions[i], positions[i + 1]]);
+  for (let i = 1; i < n; i += 3) if (positions[i] < sole + SOLE) soles.push([positions[i - 1], positions[i], positions[i + 1]]);
   geometry.userData.grip = { hands: middle(hands), hips: middle(hips), feet: middle(soles) };
   if (fine) figure.hi.geometry.dispose(); // (without it, the near mesh holds the skeleton's shared empty skin)
   figure.lo.geometry.dispose();

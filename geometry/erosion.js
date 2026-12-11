@@ -6,7 +6,7 @@
 import { lerp, sstep } from '../math/scalar.js';
 
 // Weights in a circular erosion brush sum to one, including a fractional radius.
-function erosionBrush(radius) {
+function erosionBrush(radius, width) {
   const cells = [],
     brushExtent = Math.ceil(radius);
   let sum = 0;
@@ -18,8 +18,13 @@ function erosionBrush(radius) {
         sum += w;
       }
     }
-  for (let weightOffset = 2; weightOffset < cells.length; weightOffset += 3) cells[weightOffset] /= sum;
-  return cells;
+  const offsets = new Float64Array(cells.length / 3),
+    weights = new Float64Array(offsets.length);
+  for (let k = 0; k < offsets.length; k++) {
+    offsets[k] = cells[k * 3 + 1] * width + cells[k * 3];
+    weights[k] = cells[k * 3 + 2] / sum;
+  }
+  return { cells, offsets, weights };
 }
 
 /**
@@ -51,25 +56,18 @@ export function erodeHeightfield(heights, width, mask, random, options) {
   if (!(radius > 0)) throw new RangeError('radius must be positive');
   const last = width - 1,
     start = heights.slice(),
-    brush = erosionBrush(radius);
-  const heightAndGradient = [0, 0, 0]; // height and its slope across and along at a point, worked out by heightGrad
-  // the height at (px, py) in cells, and its gradient, from the four cells round it
-  const heightGrad = (px, py) => {
+    { cells, offsets, weights } = erosionBrush(radius, width),
+    reach = Math.ceil(radius) - 1; // outermost cell with nonzero brush weight
+  const interpolate = (nearLeft, nearRight, farLeft, farRight, u, v) =>
+    nearLeft * (1 - u) * (1 - v) + nearRight * u * (1 - v) + farLeft * (1 - u) * v + farRight * u * v;
+  const heightAt = (px, py) => {
     const i = px | 0,
       j = py | 0,
-      u = px - i,
-      v = py - j,
-      cellIndex = j * width + i,
-      nearLeft = heights[cellIndex],
-      nearRight = heights[cellIndex + 1],
-      farLeft = heights[cellIndex + width],
-      farRight = heights[cellIndex + width + 1];
-    heightAndGradient[0] = nearLeft * (1 - u) * (1 - v) + nearRight * u * (1 - v) + farLeft * (1 - u) * v + farRight * u * v;
-    heightAndGradient[1] = (nearRight - nearLeft) * (1 - v) + (farRight - farLeft) * v;
-    heightAndGradient[2] = (farLeft - nearLeft) * (1 - u) + (farRight - nearRight) * u;
+      k = j * width + i;
+    return interpolate(heights[k], heights[k + 1], heights[k + width], heights[k + width + 1], px - i, py - j);
   };
   const change = (cellIndex, amount) => {
-    const adjustedHeight = heights[cellIndex] + amount * mask[cellIndex];
+    const adjustedHeight = heights[cellIndex] + amount;
     heights[cellIndex] = Math.min(Math.max(adjustedHeight, start[cellIndex] - maxChange), start[cellIndex] + maxChange);
   };
   for (let droplet = 0; droplet < drops; droplet++) {
@@ -86,11 +84,14 @@ export function erodeHeightfield(heights, width, mask, random, options) {
         j = py | 0,
         u = px - i,
         v = py - j,
-        cellIndex = j * width + i;
-      heightGrad(px, py);
-      const previousHeight = heightAndGradient[0];
-      dx = dx * inertia - heightAndGradient[1] * (1 - inertia);
-      dy = dy * inertia - heightAndGradient[2] * (1 - inertia);
+        cellIndex = j * width + i,
+        nearLeft = heights[cellIndex],
+        nearRight = heights[cellIndex + 1],
+        farLeft = heights[cellIndex + width],
+        farRight = heights[cellIndex + width + 1],
+        previousHeight = interpolate(nearLeft, nearRight, farLeft, farRight, u, v);
+      dx = dx * inertia - ((nearRight - nearLeft) * (1 - v) + (farRight - farLeft) * v) * (1 - inertia);
+      dy = dy * inertia - ((farLeft - nearLeft) * (1 - u) + (farRight - nearRight) * u) * (1 - inertia);
       const directionLength = Math.hypot(dx, dy);
       if (directionLength < 1e-6) break; // a hollow: the drop stands and soaks away
       dx /= directionLength;
@@ -98,27 +99,29 @@ export function erodeHeightfield(heights, width, mask, random, options) {
       px += dx;
       py += dy;
       if (px < 1 || py < 1 || px >= last - 1 || py >= last - 1) break;
-      heightGrad(px, py);
-      const fall = previousHeight - heightAndGradient[0], // positive downhill
+      const fall = previousHeight - heightAt(px, py), // positive downhill
         capacity = Math.max(fall * speed * water * capacityFactor, minCapacity);
       if (fall < 0 || carried > capacity) {
         // uphill it fills the hollow it came out of; over its capacity it lays some down: both at the cell it left, by its corners
         const laid = fall < 0 ? Math.min(-fall, carried) : (carried - capacity) * depositRate;
         carried -= laid;
-        change(cellIndex, laid * (1 - u) * (1 - v));
-        change(cellIndex + 1, laid * u * (1 - v));
-        change(cellIndex + width, laid * (1 - u) * v);
-        change(cellIndex + width + 1, laid * u * v);
+        change(cellIndex, laid * (1 - u) * (1 - v) * mask[cellIndex]);
+        change(cellIndex + 1, laid * u * (1 - v) * mask[cellIndex + 1]);
+        change(cellIndex + width, laid * (1 - u) * v * mask[cellIndex + width]);
+        change(cellIndex + width + 1, laid * u * v * mask[cellIndex + width + 1]);
       } else {
         // under its capacity it wears the ground round the cell it left, never deeper than its own fall
-        const worn = Math.min((capacity - carried) * erosionRate, fall);
-        for (let brushOffset = 0; brushOffset < brush.length; brushOffset += 3) {
-          const bi = i + brush[brushOffset],
-            bj = j + brush[brushOffset + 1];
-          if (bi < 0 || bj < 0 || bi > last || bj > last) continue;
-          const brushIndex = bj * width + bi,
-            take = worn * brush[brushOffset + 2] * mask[brushIndex];
-          change(brushIndex, -worn * brush[brushOffset + 2]);
+        const worn = Math.min((capacity - carried) * erosionRate, fall),
+          clipped = i < reach || j < reach || i + reach > last || j + reach > last;
+        for (let k = 0; k < offsets.length; k++) {
+          if (clipped) {
+            const x = i + cells[k * 3],
+              z = j + cells[k * 3 + 1];
+            if (x < 0 || z < 0 || x > last || z > last) continue;
+          }
+          const brushIndex = cellIndex + offsets[k],
+            take = worn * weights[k] * mask[brushIndex];
+          change(brushIndex, -take);
           carried += take;
         }
       }

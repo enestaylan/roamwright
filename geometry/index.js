@@ -41,6 +41,8 @@ export { createUnitShapes, createFigureUnitShapes, goredDomeGeometry } from './p
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { buildChunkArrays, buildFineChunkArrays } from './terrain-chunk-arrays.js';
 export { createLand } from './land.js';
+export { nearestPathPoint, pathBox, pathSections } from './path-field.js';
+export { ellipticalCover, firstEllipseAt } from './land-clearings.js';
 export { createLandSheet } from './land-sheet.js';
 export {
   GROUND_GRAIN_METRES,
@@ -78,6 +80,7 @@ export {
   domeReach,
 } from './cavern-rock.js';
 export { BEDDED_BUTTE_DEFAULTS, ESCARPMENT_CLIFF_DEFAULTS, createBeddedButte, createEscarpmentCliff } from './cliff-sheets.js';
+export { faceAt, faceOpening } from './face-opening.js';
 export { QUARRY_FACE_DEFAULTS, buildQuarryFace, defaultQuarryNoise } from './quarry-face.js';
 export { buildQuarryBenches } from './quarry-pit.js';
 export { buildQuarryDrift, createQuarryDriftRoof } from './quarry-drift.js';
@@ -155,10 +158,12 @@ export { bridgeSpanPath, bridgeSpanPaths, planBridgeFrame, planRoadBridges } fro
 export {
   ARCH_BRIDGE_DEFAULTS,
   SEGMENTAL_BRIDGE_DEFAULTS,
+  bridgeAxes,
   buildArchBridge,
   buildSegmentalBridge,
   buildStoneBridge,
 } from './bridge-masonry.js';
+export { ARCADE_BRIDGE_DEFAULTS, buildArcadeBridge } from './arcade-bridge.js';
 export {
   AVENUE_CEDAR,
   PAVED_ROAD,
@@ -206,7 +211,7 @@ export { createHouseKit } from './house-kit.js';
 export { createPooledKit } from './house-kit-pool.js';
 export { BUILT_DOME, builtDomeForm } from './house-kit-dome.js';
 export { KEEP_LOOK } from './house-kit-keep.js';
-export { layVillage } from './village-layout.js';
+export { HAMLET_DEFAULTS, buildRoundHut, isRoughGround, layHamlet, layVillage, wayThrough } from './village-layout.js';
 export {
   TOWN_CELL,
   districtAt,
@@ -238,6 +243,7 @@ export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
 export { createTownPalace } from './town-palace.js';
 export { createTownTemple, templeFacing } from './town-temple.js';
+export { AMPHITHEATRE_DEFAULTS, buildAmphitheatre } from './amphitheatre.js';
 export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
 export { createKitTowers } from './house-kit-towers.js';
 export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from './banner-line.js';
@@ -322,13 +328,31 @@ export { farCrowdFigure } from './crowd-far.js';
 
 // ── Effects, audio, pacing & runtime ─────────────────────────────────────
 export { STORM_WALL_DEFAULTS, stormWallArrays } from './storm-wall.js';
-export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
+export { DUST_CURTAIN_SHAPE, dustCurtainArrays, cascadeArrays } from './curtain-sheets.js';
 export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';
-export { CAMP_DEFAULTS, RAMPART_DEFAULTS, buildCampRampart, buildTentLines, buildWagonLine } from './camp-layout.js';
+export {
+  CAMP_DEFAULTS,
+  RAMPART_DEFAULTS,
+  RING_CAMP_DEFAULTS,
+  buildArmyCamp,
+  buildCampRampart,
+  buildPicketLine,
+  buildRingCamp,
+  buildScatterCamp,
+  buildTentLines,
+  buildWagonCamp,
+  buildWagonLine,
+  campFootprintStrip,
+  campWalker,
+  createCampGround,
+  inCamp,
+  routeCampLooks,
+} from './camp-layout.js';
 export { SIEGE_ENGINE, SIEGE_WORKS, barricade, createSiegeProps, ramHousing, ramLog, siegeLadder } from './prop-siege.js';
 export { RIVERSIDE_PALETTE, createRiversideKit } from './riverside-kit.js';
 export { colonnade, columnStack, plainColumn } from './portico.js';
 export { STEPPE_CAMP, createSteppeCampProps } from './prop-steppe-camp.js';
+export { STONE_TREE, createStoneTreeProps } from './prop-stone-trees.js';
 export { BURNED_QUAY, burnedPier, quayDebris } from './burned-quay.js';
 export { DRY_CONDUIT, conduitRun } from './dry-conduit.js';
 export { TOPPLED_TREE, toppledTree } from './toppled-tree.js';
@@ -352,4 +376,9 @@ export {
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
 export { buildTimberBay } from './timber-bay.js';
-export { buildTimberDeck } from './timber-deck.js';
+export { buildLogTrack, buildTimberDeck } from './timber-deck.js';
+export { montaneTree } from './montane-woods.js';
+export { createTableland, mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
+export { gradeTrailCells, gradedTrailHeight } from './trail-grade.js';
+export { carvedOutcrop } from './carved-outcrop.js';
+export { buildClayKiln } from './clay-kiln.js';

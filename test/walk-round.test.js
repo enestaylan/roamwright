@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { followRoutine, walkRound } from 'roamwright/motion/crowd-routine.js';
+import {
+  ERRAND_DEFAULTS,
+  assignErrand,
+  assignGateTravellers,
+  assignHarbourPorters,
+  followRoutine,
+  giveSettlementErrands,
+  staffGateTravellers,
+  walkRound,
+} from 'roamwright/motion/crowd-routine.js';
+import { gateFrame } from 'roamwright/geometry/land-town-ground.js';
 
 test('a retraced route visits both ends, holds at its stops, and wraps', () => {
   const points = [
@@ -39,4 +49,90 @@ test('an obstructed segment or endpoint rejects the entire trip without consumin
   const route = walkRound(points, 1, { rng: () => 0.25, size: 2, spread: 4 });
   assert.deepEqual([route.ph, route.s], [2.5, 3]);
   assert.equal(walkRound([points[0]], 1).legs, null);
+});
+
+test('settlement errands assign paired gate travellers and waterfront harbour porters', () => {
+  assert.equal(Object.isFrozen(ERRAND_DEFAULTS), true);
+  const frame = { world: (u, v) => [u, v], u: x => x, v: (_x, z) => z };
+  const makeFolk = () =>
+    Array.from({ length: 24 }, (_, i) => ({
+      ax: (i - 12) * 4,
+      az: (i % 4) * 10,
+      bx: (i - 12) * 4 + 6,
+      bz: (i % 4) * 10,
+      sp: i % 3 === 0 ? 0 : 1,
+      s: 1.02,
+      ph: i * 1.1,
+      home: 0.5,
+      role: 'walk',
+    }));
+  const folk = makeFolk();
+  const plan = { half: 40, depth: 80 };
+  giveSettlementErrands({
+    frame,
+    gates: [
+      { side: 'back', u: 0, ajar: true },
+      { side: 'left', v: 10 },
+    ],
+    landingGate: [8, 36],
+    storeGoods: [
+      { u: -24, v: 20, shop: true },
+      { u: 24, v: 20, shop: true },
+    ],
+    apronGoods: [
+      { u: -20, v: 42, cargo: true },
+      { u: 20, v: 42, cargo: true },
+    ],
+    folk,
+    isBlocked: () => false,
+    gateFrame: gate => gateFrame(plan, gate),
+  });
+  const carriers = folk.filter(g => g.role === 'carry');
+  const gateWaiters = folk.filter(g => g.legs?.length === 3);
+  assert.equal(carriers.length, 2, 'served both ends of the waterfront');
+  assert.equal(gateWaiters.length, 2, 'staffed both the open wall gate and landing gate');
+  // Store-to-store fallback when apron has no cargo, and blocked gate refusal.
+  const storeFolk = makeFolk();
+  assignHarbourPorters({
+    frame,
+    storeGoods: [
+      { u: -20, v: 20, shop: true },
+      { u: 20, v: 20, shop: true },
+    ],
+    apronGoods: [],
+    folk: storeFolk,
+    isBlocked: () => false,
+  });
+  assert.equal(storeFolk.filter(g => g.role === 'carry').length, 1);
+  assert.equal(
+    staffGateTravellers(frame, makeFolk(), () => false, { u: 0, v: 0, out: [0, -1] }),
+    false,
+  );
+  const direct = assignErrand(
+    makeFolk(),
+    walkRound(
+      [
+        { x: 0, z: 0 },
+        { x: 4, z: 0 },
+      ],
+      1,
+    ),
+    'walk',
+    1.5,
+    0.9,
+  );
+  assert.equal(direct.ph, 1.5);
+  assert.equal(direct.home, 0.9);
+  const noGate = makeFolk();
+  assignGateTravellers({
+    frame,
+    gates: [{ side: 'back', u: 0, ajar: true }],
+    folk: noGate,
+    clearAt: () => true,
+    gateFrame: g => gateFrame(plan, g),
+  });
+  assert.equal(
+    noGate.some(g => g.legs),
+    false,
+  );
 });

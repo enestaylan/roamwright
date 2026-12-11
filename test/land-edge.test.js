@@ -159,3 +159,23 @@ test("the grid's height at a place lies on its drawn triangles, and is NaN off t
   assert.ok(Number.isNaN(landEdgeHeightAt(grid, x0 + axis[0] - 1, z0)), 'off the grid');
   assert.equal(landEdgeHeightAt(grid, -1500, z0 + axis[first]), Math.fround(10 - LAND_EDGE_SHAPE.under), 'land past the border');
 });
+
+test('a land border with a fade broadens and lowers its ridges outward and eases to the given ground', () => {
+  // land 10 m up everywhere, with a ridge 400 m high and 120 m wide across the west border at z = 0
+  const ridged = (x, z) => 10 + 390 * Math.max(0, 1 - Math.abs(z) / 60),
+    plain = landEdgeGrid({ sheet, heightAt: ridged, sea: 0 }),
+    faded = landEdgeGrid({ sheet, heightAt: ridged, sea: 0, fade: { over: 2000, to: () => 10 } }),
+    at = (g, x, z) => landEdgeHeightAt(g, x, z);
+  assert.equal(at(plain, -2600, 0), Math.fround(400 - LAND_EDGE_SHAPE.under), 'without a fade the ridge runs on as it is');
+  assert.ok(Math.abs(at(faded, -605, 0) - at(plain, -605, 0)) < 5, 'at the border the two agree');
+  const near = at(faded, -900, 0),
+    far = at(faded, -1800, 0);
+  assert.ok(near < 400 && near > 100, `300 m out the ridge has lowered (${near})`);
+  assert.ok(at(faded, -900, 150) > at(plain, -900, 150), 'and broadened beside it');
+  assert.ok(far < near, `and lowers further out (${far})`);
+  assert.ok(Math.abs(at(faded, -2600, 0) - (10 - LAND_EDGE_SHAPE.under)) < 0.5, 'past `over` it is the given ground');
+  // a wander shifts the stretch averaged along the border, so the ridge bends as it runs out
+  const bent = landEdgeGrid({ sheet, heightAt: ridged, sea: 0, fade: { over: 2000, to: () => 10, wander: () => 1 } });
+  assert.ok(at(bent, -900, -150) > at(bent, -900, 150), 'the ridge has moved toward -z, 300 m out');
+  assert.equal(at(bent, -605, 0) > 300, true, 'and starts where the border has it');
+});

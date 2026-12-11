@@ -54,15 +54,23 @@ export function insideOutline(p, u, v) {
  * @param {object} p - Town plan descriptor with an optional `outline` array.
  * @param {number} u - Town-frame U in metres.
  * @param {number} v - Town-frame V in metres.
+ * @param {number} [limit=Infinity] - Cap the result when farther legs have no influence.
  * @returns {number} Metres outside the wall.
  */
-export function outsideOutline(p, u, v) {
+export function outsideOutline(p, u, v, limit = Infinity) {
   if (!p.outline || insideOutline(p, u, v)) return 0;
-  let nearest = Infinity;
+  let nearest = limit;
   for (const leg of p.outline) {
     const [ax, av] = leg.a,
-      [bx, bv] = leg.b,
-      du = bx - ax,
+      [bx, bv] = leg.b;
+    if (
+      (ax - u >= nearest && bx - u >= nearest) ||
+      (u - ax >= nearest && u - bx >= nearest) ||
+      (av - v >= nearest && bv - v >= nearest) ||
+      (v - av >= nearest && v - bv >= nearest)
+    )
+      continue;
+    const du = bx - ax,
       dv = bv - av,
       t = Math.max(0, Math.min(1, ((u - ax) * du + (v - av) * dv) / (du * du + dv * dv || 1)));
     nearest = Math.min(nearest, Math.hypot(u - ax - du * t, v - av - dv * t));
