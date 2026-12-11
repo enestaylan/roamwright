@@ -80,6 +80,7 @@ export {
   domeReach,
 } from './cavern-rock.js';
 export { BEDDED_BUTTE_DEFAULTS, ESCARPMENT_CLIFF_DEFAULTS, createBeddedButte, createEscarpmentCliff } from './cliff-sheets.js';
+export { faceAt, faceOpening } from './face-opening.js';
 export { QUARRY_FACE_DEFAULTS, buildQuarryFace, defaultQuarryNoise } from './quarry-face.js';
 export { buildQuarryBenches } from './quarry-pit.js';
 export { buildQuarryDrift, createQuarryDriftRoof } from './quarry-drift.js';
