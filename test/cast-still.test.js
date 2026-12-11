@@ -499,6 +499,11 @@ test('a rider is baked with its horse, the horse in a draw of its own layers, an
   assert.equal(H.mesh.parent.parent, null, 'out of the scene with its rider');
   still.wake(rider);
   assert.equal(ridden.mesh.visible, false);
+  H.mesh.visible = false; // got down, its horse not drawn: not to be shown baked on it
+  assert.equal(still.still(rider), false);
+  H.mesh.visible = true;
+  assert.equal(still.still(rider), true);
+  still.wake(rider);
   still.drop(rider);
   assert.equal(still.gatherings.size, 0, 'both draws taken down with it');
 });

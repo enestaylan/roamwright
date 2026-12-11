@@ -149,6 +149,9 @@ export function createStillCast({
     };
   }
 
+  // The horse the actor sits, drawn: what its baked body must have been baked with.
+  const ridden = actor => (actor.mount?.H.mesh?.visible ? actor.mount.H : null);
+
   // Lets go of a baked horse's skins on the page: those the GPU holds at once, the others as it takes them. Its bounds are its
   // mesh's own sphere (rendering/animal-horse-figure.js), so no points need stay.
   function releaseHorse(horse) {
@@ -343,7 +346,7 @@ export function createStillCast({
   // (`far`, `light`: the slots shown together at that level), or null.
   function bakeBodies(actor) {
     const source = actor.stillSource,
-      { horse } = source,
+      horse = source.horse && ridden(actor) === source.horse.H ? source.horse : null,
       began = performance.now(),
       level = (body, light) => {
         const slot = bake(actor, body, light);
@@ -358,7 +361,7 @@ export function createStillCast({
     baked++;
     if (!far) return null;
     if (horse) releaseHorse(horse);
-    const slots = { far, light, at: far[0].at, shown: null };
+    const slots = { far, light, at: far[0].at, shown: null, ridden: horse?.H ?? null };
     gatherings.get(source.key).slots.set(actor, slots);
     return slots;
   }
@@ -433,7 +436,8 @@ export function createStillCast({
       actor.stillKey = actor.stillSource.key;
       slots = bakeBodies(actor);
     }
-    if (!slots) return false;
+    // baked in the saddle or on foot: drawn as itself when it is the other way now (a rider got down, off its horse)
+    if (!slots || slots.ridden !== ridden(actor)) return false;
     showAt(actor, slots);
     release(actor.lo);
     actor.stilled = true;
