@@ -32,6 +32,7 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
   const { sampleGLSL: DOME_PARS, uniforms: domeU } = dome;
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
+    depthFunc: THREE.LessEqualDepth,
     depthWrite: false,
     fog: false,
     uniforms: {
@@ -100,6 +101,7 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
       float aloft(float y){ return smoothstep(${LOWEST}, ${WHOLE}, y); }
       float sentOn(float cosAngle, float anisotropy){ float phaseTerm = 1.0 + anisotropy * anisotropy - 2.0 * anisotropy * cosAngle; return (1.0 - anisotropy * anisotropy) / (phaseTerm * sqrt(phaseTerm)); }
       vec4 clouds(vec3 d, vec3 behind){
+        if (d.y <= ${LOWEST}) return vec4(0.0);
         vec4 dome = cloudDome(d);
         float toLight = dot(d, uCloudDir);
         float once = 0.35 * sentOn(toLight, 0.75) + 0.45 * sentOn(toLight, 0.4) + 0.2 * sentOn(toLight, -0.3);
@@ -119,8 +121,11 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
         vec4 atmosState = vec4(uDay, uLow, uDusk, uDust);
 
         // Light from a source below the horizon (burning city or volcanic glow).
-        vec3 gd = normalize(vec3(uGlowDir.x, 0.0, uGlowDir.z) + 1e-5);
-        float gw = pow(max(dot(normalize(vec3(d.x, 0.0, d.z) + 1e-5), gd), 0.0), 2.5) * pow(1.0 - up, 3.0);
+        float gw = 0.0;
+        if (max(uGlow.r, max(uGlow.g, uGlow.b)) > 0.001) {
+          vec3 gd = normalize(vec3(uGlowDir.x, 0.0, uGlowDir.z) + 1e-5);
+          gw = pow(max(dot(normalize(vec3(d.x, 0.0, d.z) + 1e-5), gd), 0.0), 2.5) * pow(1.0 - up, 3.0);
+        }
         bool hasRidges = uRidges.x > 0.005 && d.y < 0.14;
         vec3 horCol = vec3(0.0);
         if (d.y < 0.0 || hasRidges) horCol = atmosphereHorizon(d, uSunDir, uZenith, uHorizon, uSunCol, atmosState) + uGlow * gw;
@@ -131,12 +136,14 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
 
         // Lens-like Gaussian sun core (~0.0082 rad) plus inner aureole and wide lens halo (drawn behind far ridges & clouds).
         float sunDot = dot(d, uSunDir);
-        float theta2 = max(2.0 * (1.0 - sunDot), 0.0);
-        float core = exp(-theta2 / (2.0 * 0.0082 * 0.0082)) * 10.5;
-        float haloInner = exp(-theta2 / (2.0 * 0.026 * 0.026)) * 1.45;
-        float haloOuter = exp(-theta2 / (2.0 * 0.095 * 0.095)) * 0.24;
         float sunFade = smoothstep(-0.045, 0.012, d.y) * (1.0 - 0.52 * uLow) * (1.0 - 0.78 * uDust) * (1.0 - 0.82 * uWet);
-        col += uSunCol * (core + haloInner + haloOuter) * sunFade;
+        if (sunFade > 0.0 && sunDot > 0.75) {
+          float theta2 = max(2.0 * (1.0 - sunDot), 0.0);
+          float core = exp(-theta2 / (2.0 * 0.0082 * 0.0082)) * 10.5;
+          float haloInner = exp(-theta2 / (2.0 * 0.026 * 0.026)) * 1.45;
+          float haloOuter = exp(-theta2 / (2.0 * 0.095 * 0.095)) * 0.24;
+          col += uSunCol * (core + haloInner + haloOuter) * sunFade;
+        }
 
         // Stars and moon (also occluded cleanly by parallax far ridges and clouds).
         if (uNight > 0.0 && d.y > 0.0) {
@@ -153,15 +160,20 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
           float mtex = 0.75 + 0.25 * vn(d.xy * 60.0 + d.z * 31.0);
           mlit = mdisc * mix(0.03, 1.0, smoothstep(-0.03, 0.09, dot(mn, uSunDir))) * mtex;
         }
-        col += ${moonColorExpr} * (mlit * 2.4 + (pow(md, 220.0) * 0.20 + pow(md, 24.0) * 0.035) * uMoonLit) * (0.25 + 0.75 * uNight) * (1.0 - 0.8 * uDust);
+        float moonHalo = md > 0.25 && uMoonLit > 0.0 ? (pow(md, 220.0) * 0.20 + pow(md, 24.0) * 0.035) * uMoonLit : 0.0;
+        if (mlit > 0.0 || moonHalo > 0.0) {
+          col += ${moonColorExpr} * (mlit * 2.4 + moonHalo) * (0.25 + 0.75 * uNight) * (1.0 - 0.8 * uDust);
+        }
 
         vec4 cl = d.y > 0.0 ? clouds(d, air) : vec4(0.0);
         if (d.y > 0.0) {
-          vec2 across = sheetAt(d) * ${field.textureSize.toFixed(1)};
-          float fine = min(log2(max(length(dFdx(across)), length(dFdy(across)))), 7.0);
-          float high = textureLod(uCloudField, sheetAt(d) * 0.45 + 0.37, max(fine - 1.0, 0.0)).b;
-          float veil = smoothstep(0.5, 0.95, high) * smoothstep(0.1, 0.45, d.y) * smoothstep(0.95, 0.6, uCloud) * 0.26 * (1.0 - 0.6 * uNight);
-          col = mix(col, uCloudLight * (0.8 + 1.2 * pow(sd, 6.0)) + mix(uHorizon, uZenith, 0.3) * 0.6, veil);
+          if (d.y > 0.1 && uCloud < 0.95 && cl.a < 0.999) {
+            vec2 across = sheetAt(d) * ${field.textureSize.toFixed(1)};
+            float fine = min(log2(max(length(dFdx(across)), length(dFdy(across)))), 7.0);
+            float high = textureLod(uCloudField, sheetAt(d) * 0.45 + 0.37, max(fine - 1.0, 0.0)).b;
+            float veil = smoothstep(0.5, 0.95, high) * smoothstep(0.1, 0.45, d.y) * smoothstep(0.95, 0.6, uCloud) * 0.26 * (1.0 - 0.6 * uNight);
+            col = mix(col, uCloudLight * (0.8 + 1.2 * pow(sd, 6.0)) + mix(uHorizon, uZenith, 0.3) * 0.6, veil);
+          }
           col = col * (1.0 - cl.a) + cl.rgb + uGlow * gw * 1.6 * cl.a;
         }
 
@@ -221,7 +233,8 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
   });
   const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), skyMat);
   skyMesh.frustumCulled = false;
-  skyMesh.renderOrder = -1000;
+  // Draw last in the opaque pass at far-plane depth (p.xyww with LessEqualDepth) so hardware early-Z skips pixels covered by terrain and buildings.
+  skyMesh.renderOrder = 1000;
 
   const skyMask = new THREE.Mesh(
     skyMesh.geometry,
