@@ -82,6 +82,38 @@ export function patchGroundPhotographicLight(
     );
 }
 
+const MATTE_LOCAL_LIGHTS_GLSL = acc => `
+        #if NUM_POINT_LIGHTS > 0
+          for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
+            PointLight pl = pointLights[ i ];
+            if ( pl.color != vec3( 0.0 ) ) {
+              vec3 lv = pl.position + vViewPosition;
+              float dist = length( lv );
+              if ( pl.distance <= 0.0 || dist < pl.distance ) {
+                float att = getDistanceAttenuation( dist, pl.distance, pl.decay );
+                ${acc} += saturate( dot( normal, lv / max( dist, 1e-4 ) ) ) * pl.color * att;
+              }
+            }
+          }
+        #endif
+        #if NUM_SPOT_LIGHTS > 0
+          for ( int i = 0; i < NUM_SPOT_LIGHTS; i ++ ) {
+            SpotLight sl = spotLights[ i ];
+            if ( sl.color != vec3( 0.0 ) ) {
+              vec3 lv = sl.position + vViewPosition;
+              float dist = length( lv );
+              if ( sl.distance <= 0.0 || dist < sl.distance ) {
+                vec3 ldir = lv / max( dist, 1e-4 );
+                float spot = getSpotAttenuation( sl.coneCos, sl.penumbraCos, dot( ldir, sl.direction ) );
+                if ( spot > 0.0 ) {
+                  float att = getDistanceAttenuation( dist, sl.distance, sl.decay ) * spot;
+                  ${acc} += saturate( dot( normal, ldir ) ) * sl.color * att;
+                }
+              }
+            }
+          }
+        #endif`;
+
 /**
  * Patches a high-roughness `MeshStandardMaterial` ground shader with a diffuse-only lighting path for performance-aimed devices:
  * keeps ambient, hemisphere, analytical sky/ground environment irradiance (avoiding per-pixel PMREM cube reads), optional sky
@@ -138,38 +170,79 @@ export function patchMatteGroundLight(
             irr += saturate( dot( normal, directionalLights[ i ].direction ) ) * directionalLights[ i ].color;
           }
         }
-        #endif
-        #if NUM_POINT_LIGHTS > 0
-          for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
-            PointLight pl = pointLights[ i ];
-            if ( pl.color != vec3( 0.0 ) ) {
-              vec3 lv = pl.position + vViewPosition;
-              float dist = length( lv );
-              if ( pl.distance <= 0.0 || dist < pl.distance ) {
-                float att = getDistanceAttenuation( dist, pl.distance, pl.decay );
-                irr += saturate( dot( normal, lv / max( dist, 1e-4 ) ) ) * pl.color * att;
-              }
-            }
-          }
-        #endif
-        #if NUM_SPOT_LIGHTS > 0
-          for ( int i = 0; i < NUM_SPOT_LIGHTS; i ++ ) {
-            SpotLight sl = spotLights[ i ];
-            if ( sl.color != vec3( 0.0 ) ) {
-              vec3 lv = sl.position + vViewPosition;
-              float dist = length( lv );
-              if ( sl.distance <= 0.0 || dist < sl.distance ) {
-                vec3 ldir = lv / max( dist, 1e-4 );
-                float spot = getSpotAttenuation( sl.coneCos, sl.penumbraCos, dot( ldir, sl.direction ) );
-                if ( spot > 0.0 ) {
-                  float att = getDistanceAttenuation( dist, sl.distance, sl.decay ) * spot;
-                  irr += saturate( dot( normal, ldir ) ) * sl.color * att;
-                }
-              }
-            }
-          }
-        #endif
+        #endif${MATTE_LOCAL_LIGHTS_GLSL('irr')}
         gl_FragColor = vec4( diffuseColor.rgb * irr * RECIPROCAL_PI + totalEmissiveRadiance, 1.0 );
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+        return;
+      }
+      #include <lights_physical_fragment>`,
+    );
+  if (dropPointShadows) withoutPointLightShadows(shader);
+}
+
+/**
+ * Patches a high-roughness non-metallic `MeshStandardMaterial` architectural or natural surface shader with a per-pixel
+ * diffuse lighting path for performance-aimed devices: keeps bump-mapped normals, ambient, hemisphere, analytical sky/ground
+ * IBL (`uEnvSky`/`uEnvGround`, avoiding per-pixel PMREM cube reads), optional extra night irradiance and local sky occlusion
+ * (`skyOpen(normal)`), directional sun with `sunShadow()` skipped on backfaces, diffuse local point and spot lights, emissive
+ * windows/lamps, tonemapping and fog/haze, while dropping GGX specular, multiscattering and point-light cubemap shadows.
+ *
+ * @param {THREE.WebGLProgramParametersWithUniforms} shader Shader parameters handed to `onBeforeCompile`.
+ * @param {Record<string, { value: unknown }>} uniforms Uniform entries (`uEnvSky`, `uEnvGround` or custom names).
+ * @param {object} [options]
+ * @param {string} [options.envSkyUniform='uEnvSky'] Analytical upper-hemisphere IBL irradiance uniform name.
+ * @param {string} [options.envGroundUniform='uEnvGround'] Analytical lower-hemisphere IBL irradiance uniform name.
+ * @param {string | null} [options.skyOpenExpr=null] Optional local sky-occlusion expression (e.g. `'skyOpen(normal)'`).
+ * @param {string} [options.extraIrradiance=''] Optional GLSL modifying `irradiance` before `skyOpenExpr` (e.g. night wall lift).
+ * @param {boolean} [options.dropPointShadows=true] Strip point-light shadow varyings and reads from the program.
+ */
+export function patchMatteSurfaceLight(
+  shader,
+  uniforms,
+  {
+    envSkyUniform = 'uEnvSky',
+    envGroundUniform = 'uEnvGround',
+    skyOpenExpr = null,
+    extraIrradiance = '',
+    extraOutgoing = '',
+    dropPointShadows = true,
+  } = {},
+) {
+  Object.assign(shader.uniforms, uniforms);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>\nuniform vec3 ${envSkyUniform}, ${envGroundUniform};`)
+    .replace(
+      '#include <lights_physical_fragment>',
+      `{
+        vec3 irradiance = ambientLightColor;
+        #if NUM_HEMI_LIGHTS > 0
+          irradiance += getHemisphereLightIrradiance( hemisphereLights[ 0 ], normal );
+          irradiance += mix( ${envGroundUniform}, ${envSkyUniform}, 0.5 + 0.5 * dot( normal, hemisphereLights[ 0 ].direction ) );
+        #else
+          irradiance += ${envSkyUniform};
+        #endif
+        ${extraIrradiance}
+        ${skyOpenExpr ? `irradiance *= (${skyOpenExpr});` : ''}
+        float sunSeen = 1.0;
+        #if NUM_DIR_LIGHTS > 0
+        {
+          float ndl0 = dot( normal, directionalLights[ 0 ].direction );
+          if ( ndl0 > 0.0 ) {
+            #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
+              sunSeen = receiveShadow ? sunShadow() : 1.0;
+            #endif
+            irradiance += ndl0 * directionalLights[ 0 ].color * sunSeen;
+          }
+          for ( int i = 1; i < NUM_DIR_LIGHTS; i ++ ) {
+            irradiance += saturate( dot( normal, directionalLights[ i ].direction ) ) * directionalLights[ i ].color;
+          }
+        }
+        #endif${MATTE_LOCAL_LIGHTS_GLSL('irradiance')}
+        vec3 outgoingLight = diffuseColor.rgb * irradiance * RECIPROCAL_PI + totalEmissiveRadiance;
+        ${extraOutgoing}
+        gl_FragColor = vec4( outgoingLight, diffuseColor.a );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>

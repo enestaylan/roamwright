@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { DEFAULT_FLOWER_LOOKS, FLOWER_KINDS, TUFT_SHAPE, tuftGeometry as buildTuftGeometry } from '../geometry/plant-tuft.js';
 import { WIND_SWAY_GLSL } from '../motion/wind.js';
 import { clearInstancesInDiscs, createPressedDiscs, pressedDiscsPars, pressedStandingGLSL } from './pressed-cover.js';
-import { thinSurfaceLight } from './surface-light.js';
+import { patchMatteSurfaceLight, thinSurfaceLight } from './surface-light.js';
 
 /**
  * Default shader tuning constants for {@link createTuftMaterial} and {@link createGrassTuft}.
@@ -100,6 +100,8 @@ export function createTuftMaterial(uCam, uR, ringed = false, options = {}) {
     ((sky, sun, glow, where) => thinSurfaceLight({ sky, sun, glow, where, sunlight: 'uSunLight', shadowed: false }));
   const kinds = looks.length;
   const flowerVertex = buildFlowerVertexGLSL(cfg);
+  const matteLight = options.matteLight ?? null;
+  const useMatte = !!(matteLight && (typeof matteLight.enabled === 'function' ? matteLight.enabled() : matteLight.enabled !== false));
 
   const mat = new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide });
   mat.onBeforeCompile = sh => {
@@ -124,16 +126,24 @@ uniform vec4 uFlowerA[${kinds}], uFlowerB[${kinds}]; uniform vec3 uHeart[${kinds
         transformed.y *= mix(0.1, 1.0, stands);
         transformed *= 1.0 - smoothstep(${ringed ? 'aReach.y * 0.55, aReach.y' : 'uR * 0.55, uR'}, gd)${ringed ? ' * (aReach.x > 0.0 ? smoothstep(aReach.x * 0.55, aReach.x, gd) : 1.0)' : ''};`,
       );
+    const tuftThrough = lightThrough(0, 0, cfg.glow, 'clamp(vTip * 1.6, 0.2, 1.0)');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vTip; uniform float uSunLight;')
       .replace('#include <map_fragment>', 'diffuseColor.rgb *= mix(0.62, 1.34, clamp(vTip * 1.6, 0.0, 1.0));')
       .replace(
         '#include <normal_fragment_begin>',
         '#include <normal_fragment_begin>\n normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);',
-      )
-      .replace('#include <opaque_fragment>', lightThrough(0, 0, cfg.glow, 'clamp(vTip * 1.6, 0.2, 1.0)'));
+      );
+    if (useMatte) {
+      patchMatteSurfaceLight(sh, matteLight.uniforms, {
+        extraOutgoing: tuftThrough.replace('#include <opaque_fragment>', ''),
+        dropPointShadows: matteLight.dropPointShadows ?? true,
+      });
+    } else {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', tuftThrough);
+    }
   };
-  mat.customProgramCacheKey = () => 'grass-one-wind-trodden' + (ringed ? '-ringed' : '');
+  mat.customProgramCacheKey = () => 'grass-one-wind-trodden' + (ringed ? '-ringed' : '') + (useMatte ? ':matte' : '');
   return mat;
 }
 
@@ -185,6 +195,7 @@ export function createGrassTuft(options = {}) {
         lightThrough: options.lightThrough,
         shader: cfg,
         flowerUniforms,
+        matteLight: options.matteLight ?? null,
       }),
   };
 }

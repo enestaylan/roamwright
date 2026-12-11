@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ShaderChunk } from 'three';
-import { patchMatteGroundLight, skipUnusedMetallicMultiscattering, thinSurfaceLight } from '../rendering/surface-light.js';
+import {
+  patchMatteGroundLight,
+  patchMatteSurfaceLight,
+  skipUnusedMetallicMultiscattering,
+  thinSurfaceLight,
+} from '../rendering/surface-light.js';
+import { createStrataMaterial } from '../rendering/strata-material.js';
 
 test('patchMatteGroundLight installs diffuse ground lighting, analytical IBL uniforms, and strips point-light shadows', () => {
   const shader = {
@@ -19,6 +25,28 @@ test('patchMatteGroundLight installs diffuse ground lighting, analytical IBL uni
   assert.match(shader.fragmentShader, /irr \*= \(skyOpen\(normal\)\);/);
   assert.match(shader.fragmentShader, /float horVis = \(vHorizonSun\);/);
   assert.match(shader.fragmentShader, /sunShadow\(\)/);
+  assert.match(shader.fragmentShader, /#include <fog_fragment>\s*return;/);
+  assert.doesNotMatch(shader.vertexShader, /NUM_POINT_LIGHT_SHADOWS/);
+  assert.doesNotMatch(shader.fragmentShader, /NUM_POINT_LIGHT_SHADOWS/);
+});
+
+test('patchMatteSurfaceLight installs per-pixel diffuse surface lighting, skips backface sunShadow, and keeps skyOpen and extraIrradiance', () => {
+  const shader = {
+    uniforms: {},
+    vertexShader: '#include <shadowmap_pars_vertex>\n#include <shadowmap_vertex>',
+    fragmentShader:
+      '#include <common>\n#include <shadowmap_pars_fragment>\n#include <lights_physical_fragment>\n#include <lights_fragment_begin>',
+  };
+  const uniforms = { uEnvSky: { value: {} }, uEnvGround: { value: {} } };
+  patchMatteSurfaceLight(shader, uniforms, {
+    skyOpenExpr: 'skyOpen(normal)',
+    extraIrradiance: 'irradiance += vec3(0.1) * uNight;',
+  });
+  assert.strictEqual(shader.uniforms.uEnvSky, uniforms.uEnvSky);
+  assert.strictEqual(shader.uniforms.uEnvGround, uniforms.uEnvGround);
+  assert.match(shader.fragmentShader, /irradiance \+= vec3\(0\.1\) \* uNight;/);
+  assert.match(shader.fragmentShader, /irradiance \*= \(skyOpen\(normal\)\);/);
+  assert.match(shader.fragmentShader, /if \( ndl0 > 0\.0 \)/);
   assert.match(shader.fragmentShader, /#include <fog_fragment>\s*return;/);
   assert.doesNotMatch(shader.vertexShader, /NUM_POINT_LIGHT_SHADOWS/);
   assert.doesNotMatch(shader.fragmentShader, /NUM_POINT_LIGHT_SHADOWS/);
@@ -45,4 +73,40 @@ test('the probe computes metallic multiscattering only when its share can be use
   );
   assert.equal(skipUnusedMetallicMultiscattering(cut), cut, 'applying the cut twice changes nothing');
   assert.throws(() => skipUnusedMetallicMultiscattering('vec3 unknown;'), /not as expected/);
+});
+
+test('createStrataMaterial applies matteLight only when enabled and preserves desktop cache key when off', () => {
+  const palette = {
+    dark: [0.1, 0.1, 0.1],
+    light: [0.5, 0.5, 0.5],
+    iron: [0.4, 0.2, 0.1],
+    shale: [0.2, 0.2, 0.2],
+    dust: [0.4, 0.35, 0.3],
+    lichen: [0.3, 0.35, 0.25],
+    crust: [0.5, 0.3, 0.15],
+    snow: [0.9, 0.9, 0.9],
+  };
+  const base = createStrataMaterial({ texture: null, palette }).material;
+  const off = createStrataMaterial({
+    texture: null,
+    palette,
+    matteLight: { enabled: () => false, uniforms: { uEnvSky: { value: {} }, uEnvGround: { value: {} } } },
+  }).material;
+  const on = createStrataMaterial({
+    texture: null,
+    palette,
+    matteLight: { enabled: () => true, uniforms: { uEnvSky: { value: {} }, uEnvGround: { value: {} } } },
+  }).material;
+  assert.equal(off.customProgramCacheKey(), base.customProgramCacheKey());
+  assert.equal(on.customProgramCacheKey(), base.customProgramCacheKey() + ':matte');
+  const shader = {
+    uniforms: {},
+    vertexShader:
+      '#include <common>\n#include <beginnormal_vertex>\n#include <begin_vertex>\n#include <project_vertex>\n#include <shadowmap_pars_vertex>\n#include <shadowmap_vertex>',
+    fragmentShader:
+      '#include <common>\n#include <color_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>\n#include <shadowmap_pars_fragment>\n#include <lights_physical_fragment>\n#include <lights_fragment_begin>',
+  };
+  on.onBeforeCompile(shader);
+  assert.match(shader.fragmentShader, /uniform vec3 uEnvSky, uEnvGround;/);
+  assert.match(shader.fragmentShader, /#include <fog_fragment>\s*return;/);
 });
