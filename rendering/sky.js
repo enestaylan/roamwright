@@ -20,6 +20,10 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
   const moonDiscOuter = (moonCos - moonFeather).toFixed(5);
   const moonDiscInner = (moonCos + moonFeather).toFixed(5);
   const moonColorExpr = typeof moonColor === 'string' ? moonColor : glslVec3(moonColor);
+  // The highest a far ridge can rise, as a share of its scale: ridgeNoise's four octaves sum to at most RIDGE_CEILING, so
+  // above a layer's top every pixel's ridge mask is exactly zero and the ridge noise need not be read there.
+  const RIDGE_CEILING = [0, 1, 2, 3].reduce((sum, octave) => sum + 0.54 * 0.46 ** octave, 0);
+  const ridgeTop = (floor, height) => ((RIDGE_CEILING - floor) * height + 1e-4).toFixed(5);
   const {
     fieldGLSL: CLOUD_FIELD_PARS,
     dip: DIP,
@@ -126,7 +130,8 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
           vec3 gd = normalize(vec3(uGlowDir.x, 0.0, uGlowDir.z) + 1e-5);
           gw = pow(max(dot(normalize(vec3(d.x, 0.0, d.z) + 1e-5), gd), 0.0), 2.5) * pow(1.0 - up, 3.0);
         }
-        bool hasRidges = uRidges.x > 0.005 && d.y < 0.14;
+        float scaleH = uRidges.z * uRidges.x * (1.0 - 0.65 * uDust), aa = max(fwidth(d.y), 0.0009), ridgeReach = abs(scaleH);
+        bool hasRidges = uRidges.x > 0.005 && d.y < min(0.14, ${ridgeTop(0.28, 0.078)} * ridgeReach + aa);
         vec3 horCol = vec3(0.0);
         if (d.y < 0.0 || hasRidges) horCol = atmosphereHorizon(d, uSunDir, uZenith, uHorizon, uSunCol, atmosState) + uGlow * gw;
         // Below this band the final horizon blend already covers the sun, moon and ridges completely.
@@ -183,33 +188,35 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
           float az = atan(flatD.y, flatD.x);
           // Tangential parallax shift as the viewer crosses the land (stronger on nearer ridges).
           float tang = dot(vec2(-flatD.y, flatD.x), uViewerXZ);
-          float scaleH = uRidges.z * uRidges.x * (1.0 - 0.65 * uDust);
           vec3 ridgeBase = uRidgeTint * (0.18 + 0.82 * uDay + 0.12 * uMoonLit * uNight);
           float sunRim = pow(sd, 5.0) * (0.28 * uLow + 0.22 * uDusk);
 
           // Layer 0 (farthest, haze share 0.86), Layer 1 (middle, haze share 0.58), Layer 2 (nearest, haze share 0.31).
+          // A nearer layer is read only below its own top (ridgeTop): above it its mask is exactly zero.
           float h0 = (ridgeNoise(az * 2.6 + tang * 0.14, uRidges.y + 1.1) - 0.28) * 0.078 * scaleH;
-          float h1 = (ridgeNoise(az * 3.8 + tang * 0.34, uRidges.y + 5.7) - 0.34) * 0.056 * scaleH;
-          float h2 = (ridgeNoise(az * 5.3 + tang * 0.64, uRidges.y + 11.3) - 0.40) * 0.038 * scaleH;
-
-          float aa = max(fwidth(d.y), 0.0009);
           float m0 = 1.0 - smoothstep(h0 - aa, h0 + aa, d.y);
           if (m0 > 0.001) {
             float foot0 = exp(-max(d.y, 0.0) / max(0.014 * uRidges.z, 0.004)) * uRidges.w;
             vec3 c0 = mix(ridgeBase + uSunCol * sunRim * 0.35, horCol, clamp(0.86 + 0.12 * foot0, 0.0, 0.98));
             col = mix(col, c0, m0);
           }
-          float m1 = 1.0 - smoothstep(h1 - aa, h1 + aa, d.y);
-          if (m1 > 0.001) {
-            float foot1 = exp(-max(d.y, 0.0) / max(0.011 * uRidges.z, 0.003)) * uRidges.w;
-            vec3 c1 = mix(ridgeBase + uSunCol * sunRim * 0.22, horCol, clamp(0.58 + 0.30 * foot1, 0.0, 0.95));
-            col = mix(col, c1, m1);
+          if (d.y < ${ridgeTop(0.34, 0.056)} * ridgeReach + aa) {
+            float h1 = (ridgeNoise(az * 3.8 + tang * 0.34, uRidges.y + 5.7) - 0.34) * 0.056 * scaleH;
+            float m1 = 1.0 - smoothstep(h1 - aa, h1 + aa, d.y);
+            if (m1 > 0.001) {
+              float foot1 = exp(-max(d.y, 0.0) / max(0.011 * uRidges.z, 0.003)) * uRidges.w;
+              vec3 c1 = mix(ridgeBase + uSunCol * sunRim * 0.22, horCol, clamp(0.58 + 0.30 * foot1, 0.0, 0.95));
+              col = mix(col, c1, m1);
+            }
           }
-          float m2 = 1.0 - smoothstep(h2 - aa, h2 + aa, d.y);
-          if (m2 > 0.001) {
-            float foot2 = exp(-max(d.y, 0.0) / max(0.008 * uRidges.z, 0.0025)) * uRidges.w;
-            vec3 c2 = mix(ridgeBase + uSunCol * sunRim * 0.12, horCol, clamp(0.31 + 0.48 * foot2, 0.0, 0.92));
-            col = mix(col, c2, m2);
+          if (d.y < ${ridgeTop(0.4, 0.038)} * ridgeReach + aa) {
+            float h2 = (ridgeNoise(az * 5.3 + tang * 0.64, uRidges.y + 11.3) - 0.40) * 0.038 * scaleH;
+            float m2 = 1.0 - smoothstep(h2 - aa, h2 + aa, d.y);
+            if (m2 > 0.001) {
+              float foot2 = exp(-max(d.y, 0.0) / max(0.008 * uRidges.z, 0.0025)) * uRidges.w;
+              vec3 c2 = mix(ridgeBase + uSunCol * sunRim * 0.12, horCol, clamp(0.31 + 0.48 * foot2, 0.0, 0.92));
+              col = mix(col, c2, m2);
+            }
           }
         }
 

@@ -138,6 +138,14 @@ test('createSky derives the moon disc smoothstep from moonRadius and applies moo
   assert.equal(small.mesh.renderOrder, 1000, 'sky draws last in the opaque pass so early-Z skips occluded terrain and buildings');
   assert.equal(small.material.depthFunc, LessEqualDepth);
   assert.match(small.material.fragmentShader, /if \(d\.y <= 0\.02\) return vec4\(0\.0\);/);
+  // Each ridge layer is read only below the highest its four-octave noise can reach (sum of amplitudes 0.9552...).
+  const ceiling = [0, 1, 2, 3].reduce((sum, octave) => sum + 0.54 * 0.46 ** octave, 0);
+  for (const [floor, height] of [
+    [0.28, 0.078],
+    [0.34, 0.056],
+    [0.4, 0.038],
+  ])
+    assert.ok(small.material.fragmentShader.includes(`${((ceiling - floor) * height + 1e-4).toFixed(5)} * ridgeReach + aa`));
   small.dispose();
   large.dispose();
 });

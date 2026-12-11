@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { bakeHorizonAngles, horizonSteps } from '../geometry/horizon-angles.js';
-import { sampleAtmosphereHorizon } from '../rendering/atmosphere.js';
+import { ATMOSPHERE_GLSL, sampleAtmosphereHorizon } from '../rendering/atmosphere.js';
 import { installHeightHaze } from '../rendering/height-haze.js';
 import { patchGroundPhotographicLight } from '../rendering/surface-light.js';
 
@@ -93,4 +93,12 @@ test('horizon steps follow the grid spacing out to the reach, and are used when 
   assert.deepEqual([coarse[0], coarse.length, coarse.at(-1)], [40, 6, 500]);
   const heights = new Float32Array(33 * 33).map((_, k) => (k % 33) * 3);
   assert.deepEqual(bakeHorizonAngles(heights, 33, 33, 5), bakeHorizonAngles(heights, 33, 33, 5, { steps: horizonSteps(5) }));
+});
+
+test('the horizon radiance skips the zenith share and the sun lobes whose weight is zero', () => {
+  const horizon = ATMOSPHERE_GLSL.slice(ATMOSPHERE_GLSL.indexOf('vec3 atmosphereHorizon('));
+  assert.ok(!horizon.includes('pow(up'), 'on the horizon the zenith share pow(0, k) is 0 and is not computed');
+  assert.match(horizon, /atmosphereLobes\(atmosphereHorizonBase\([^;]*, 0\.0, sunCol, state\)/);
+  assert.match(ATMOSPHERE_GLSL, /if \(low > 0\.0\) col \+=/);
+  assert.match(ATMOSPHERE_GLSL, /if \(day > 0\.0\) col \+=/);
 });
