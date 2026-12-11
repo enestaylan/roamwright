@@ -93,9 +93,9 @@ export function createEchelonFlight({
  * @param {{ rate: number, wingPhase: number, memberLag: number, threshold: number, glide: number }} [options.beat] Beat/glide cycle parameters.
  * @param {() => Promise<unknown>} options.order Async loader for the company's shapes (and optional renderer module).
  * @param {(loaded: unknown, total: number) => { group: { visible: boolean }, place: Function, draw: Function }} options.build Builds the company from `order()`'s result.
- * @param {(company: object) => void} [options.onBuild] Called once when the company is constructed (e.g. shader warm-up and scene attach).
+ * @param {(company: object) => void | Promise<void>} [options.onBuild] Called once when the company is constructed (e.g. shader warm-up and scene attach); returned promise is awaited by `prepare`.
  * @param {(wingIndex: number, memberIndex: number, pose: object) => void} [options.onPlace] Optional per-member callback after placement.
- * @returns {{ update: (camera: { position: { x: number, z: number } }, elapsed: number) => void }}
+ * @returns {{ update: (camera: { position: { x: number, z: number } }, elapsed: number) => void, prepare: (x: number, z: number) => Promise<boolean> }}
  */
 export function createEchelonPatrol({
   center,
@@ -118,8 +118,55 @@ export function createEchelonPatrol({
 }) {
   let company = null,
     loaded = null,
-    ordered = false,
-    flight = null;
+    ordered = null,
+    flight = null,
+    built = null;
+
+  function ensureOrdered() {
+    if (!ordered) {
+      ordered = Promise.resolve(order()).then(result => {
+        loaded = result;
+        return result;
+      });
+    }
+    return ordered;
+  }
+
+  function instantiate(origin) {
+    if (company) return built;
+    flight = createEchelonFlight({
+      center: origin,
+      baseY: ground ? ground(origin.x, origin.z) : 0,
+      wings,
+      echelon,
+      speed,
+      gravity,
+      bob,
+      ground,
+      groundClear,
+      ceiling,
+      beat,
+    });
+    company = build(loaded, wings.length * each);
+    loaded = null;
+    built = Promise.resolve(onBuild ? onBuild(company) : undefined);
+    return built;
+  }
+
+  async function prepare(x, z) {
+    const origin = center();
+    if (!origin) return false;
+    const away = Math.hypot(x - origin.x, z - origin.z);
+    if (away >= view) return false;
+    if (company) {
+      await built;
+      return true;
+    }
+    await ensureOrdered();
+    if (!company && loaded) await instantiate(origin);
+    else if (built) await built;
+    return !!company;
+  }
 
   function update(camera, elapsed) {
     const origin = center();
@@ -127,27 +174,9 @@ export function createEchelonPatrol({
     const away = Math.hypot(camera.position.x - origin.x, camera.position.z - origin.z),
       near = away < view;
     if (!company) {
-      if (!ordered && away < view + ahead) {
-        ordered = true;
-        Promise.resolve(order()).then(result => (loaded = result));
-      }
+      if (!ordered && away < view + ahead) ensureOrdered();
       if (!near || !loaded) return;
-      flight = createEchelonFlight({
-        center: origin,
-        baseY: ground ? ground(origin.x, origin.z) : 0,
-        wings,
-        echelon,
-        speed,
-        gravity,
-        bob,
-        ground,
-        groundClear,
-        ceiling,
-        beat,
-      });
-      company = build(loaded, wings.length * each);
-      loaded = null;
-      if (onBuild) onBuild(company);
+      instantiate(origin);
     }
     company.group.visible = near;
     if (!near) return;
@@ -160,5 +189,5 @@ export function createEchelonPatrol({
     company.draw(camera);
   }
 
-  return { update };
+  return { prepare, update };
 }
