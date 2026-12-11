@@ -16,9 +16,9 @@ import { clamp, lerp, TAU } from '../math/scalar.js';
  * to the top; for `top` it is unused (the top's level and its roughness).
  */
 export const KNOLL_PROFILE = Object.freeze([
-  [1.32, 'sand', -0.45],
-  [1.2, 'sand', 0.3],
-  [1.09, 'sand', 0.85],
+  [1.24, 'sand', -0.45],
+  [1.14, 'sand', 0.3],
+  [1.06, 'sand', 0.85],
   [1.0, 'side', 0.12],
   [0.955, 'side', 0.3],
   [0.97, 'side', 0.45],
