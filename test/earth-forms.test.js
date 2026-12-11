@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { GeometryBuilder } from '../index.js';
+import { EARTH_FORM, bankRows, layEarthRows, rampRows, ridgeRows } from '../geometry/earth-forms.js';
+
+// A plain at 2 m with a long low swell across it.
+const ground = (x, z) => 2 + Math.sin(x * 0.05) * 0.8 + z * 0;
+
+test('a ramp falls from its head to its foot, never under the ground, its flanks sunk at their edges', () => {
+  const rows = rampRows({ from: [0, 0], to: [0, 60], wide: [12, 20], level: [10, 2.5], ground });
+  assert.equal(rows.length, EARTH_FORM.rampAlong + 1);
+  const mid = row => row[Math.floor(row.length / 2)];
+  assert.ok(Math.abs(mid(rows[0])[1] - 10) < 1e-9);
+  for (let i = 1; i < rows.length; i++) assert.ok(mid(rows[i])[1] <= mid(rows[i - 1])[1] + 1e-9, 'it never climbs');
+  for (const row of rows) {
+    assert.ok(row[0][1] < ground(row[0][0], row[0][2]), 'the flank is sunk at its edge');
+    for (const p of row.slice(1, -1)) assert.ok(p[1] >= ground(p[0], p[2]), 'the surface stands on the ground');
+  }
+  const head = rows[0],
+    foot = rows.at(-1);
+  assert.ok(
+    Math.hypot(foot[1][0] - foot.at(-2)[0], foot[1][2] - foot.at(-2)[2]) >
+      Math.hypot(head[1][0] - head.at(-2)[0], head[1][2] - head.at(-2)[2]),
+    'it fans out',
+  );
+});
+
+test("a bank's crown runs evenly over the swell and stands over the ground", () => {
+  const rows = bankRows({
+    line: [
+      [0, 0],
+      [300, 0],
+    ],
+    ground,
+    crown: 6,
+    height: 1.5,
+  });
+  const crowns = rows.map(r => r[1][1]);
+  const spread = Math.max(...crowns) - Math.min(...crowns);
+  assert.ok(spread < 1.6, `evened out (${spread.toFixed(2)} m against the swell's 1.6)`);
+  for (const r of rows) assert.ok(r[1][1] >= ground(r[1][0], r[1][2]) + EARTH_FORM.least - 1e-9);
+});
+
+test('a ridge stands along its line and is laid as lit triangles facing up', () => {
+  const rows = ridgeRows({
+    line: [
+      [0, 0],
+      [40, 10],
+      [80, 0],
+    ],
+    ground,
+    height: 3,
+    base: 4,
+  });
+  for (const r of rows) assert.ok(r[1][1] > ground(r[1][0], r[1][2]));
+  const builder = new GeometryBuilder(),
+    laid = layEarthRows(builder, rows, () => [0.5, 0.4, 0.3]);
+  assert.equal(laid, (rows.length - 1) * 2 * 2);
+  assert.equal(builder.p.length, laid * 9);
+  for (let i = 1; i < builder.n.length; i += 3) assert.ok(builder.n[i] >= 0, 'faces up');
+});

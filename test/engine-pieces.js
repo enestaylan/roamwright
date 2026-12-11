@@ -23,6 +23,7 @@ import { buildAshlarWall, buildColumnDrum, buildFlagstones } from 'roamwright/ge
 import { buildRubbleMound } from 'roamwright/geometry/ruins-breach.js';
 import { buildCraterBowl } from 'roamwright/geometry/ruins-crater.js';
 import { buildMesaCap, buildMesaCliff } from 'roamwright/geometry/strata-mesa.js';
+import { layEarthRows, rampRows, ridgeRows } from 'roamwright/geometry/earth-forms.js';
 import { cragRock, createRockShapes, fallenStone } from 'roamwright/geometry/strata-rocks.js';
 import { createShapeBatches, instancedMesh } from 'roamwright/geometry/instances.js';
 import { FLOWER_KINDS, tuftGeometry } from 'roamwright/geometry/plant-tuft.js';
@@ -498,6 +499,26 @@ export async function run(canvas) {
     masonryScene,
   );
   buildMesaCap({ x: 0, z: -18, r: 9 }, 7, { noise: noise.vnoise }).mesh(mStoneMat, masonryScene);
+  const earthForms = new GB(),
+    flat = () => 0,
+    clay = () => [0.42, 0.34, 0.25];
+  layEarthRows(earthForms, rampRows({ from: [9, -12], to: [16, -2], wide: [4, 7], level: [6.8, 0], ground: flat, flank: 2 }), clay);
+  layEarthRows(
+    earthForms,
+    ridgeRows({
+      line: [
+        [-14, -6],
+        [-10, 2],
+        [-13, 9],
+      ],
+      ground: flat,
+      height: 1.6,
+      base: 2,
+      noise: noise.vnoise,
+    }),
+    clay,
+  );
+  earthForms.mesh(mStoneMat, masonryScene);
 
   const shapeBatches = createShapeBatches([cragRock(1, { fbm: noise.fbm }), fallenStone(1, 7, { vnoise: noise.vnoise })], 6);
   shapeBatches.put(TRS(-4, 0.3, 6, 1.4, 1.2, 1.4), [0.65, 0.6, 0.55]);
