@@ -20,8 +20,8 @@ export const STONE_TREE = Object.freeze({
  * @param {object} o
  * @param {object} o.shapes The unit shapes: `taper`, `taper16`, `cyl16` and `rock`.
  * @param {Partial<typeof STONE_TREE>} [o.palette]
- * @returns {{ stoneTree: Function, stoneStump: Function, stoneLog: Function }} `stoneTree(B, R, tall = 7)`, a whole tree about
- *   `tall` metres, its bare crown branching three times; `stoneStump(B, R, tall = 4)`, a trunk broken off `tall` metres up;
+ * @returns {{ stoneTree: Function, stoneStump: Function, stoneLog: Function }} `stoneTree(B, R, tall = 7, forks = 3)`, a whole
+ *   tree about `tall` metres, its bare crown forking `forks` times (fewer for a wood seen whole, at a quarter of the faces at two); `stoneStump(B, R, tall = 4)`, a trunk broken off `tall` metres up;
  *   `stoneLog(B, R, length = 8)`, a trunk lying along z from the origin, cracked into rounds. Each stands at the origin.
  */
 export function createStoneTreeProps({ shapes: U, palette = {} }) {
@@ -72,7 +72,7 @@ export function createStoneTreeProps({ shapes: U, palette = {} }) {
     }
   }
 
-  function stoneTree(B, R, tall = 7) {
+  function stoneTree(B, R, tall = 7, forks = 3) {
     const girth = 0.32 + R() * 0.22,
       bole = tall * (0.45 + R() * 0.15),
       [x, y, z, r] = trunk(B, R, bole, girth),
@@ -82,7 +82,7 @@ export function createStoneTreeProps({ shapes: U, palette = {} }) {
         up = 0.45 + R() * 0.35,
         flat = Math.sqrt(1 - up * up),
         at = k ? [x, y - R() * bole * 0.25, z] : [x, y, z];
-      limb(B, R, at, [Math.cos(a) * flat, up, Math.sin(a) * flat], (tall - bole) * (0.55 + R() * 0.2), r * 0.7, 3);
+      limb(B, R, at, [Math.cos(a) * flat, up, Math.sin(a) * flat], (tall - bole) * (0.55 + R() * 0.2), r * 0.7, forks);
     }
   }
 
