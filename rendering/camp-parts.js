@@ -32,10 +32,14 @@ const _size = new THREE.Vector3();
 const _matrix = new THREE.Matrix4();
 const _tint = new THREE.Color();
 const UNSTRETCHED = [1, 1, 1];
-// A look's far copies drawn as a far prop are tinted by the look's own colour over the far prop's (both by area): a stand of
-// stone trees keeps its grey, and huts of three plasters keep their three from afar though they share one far prop. Kept
-// within twice, so a far prop much darker than its look is not lit past white.
-const farPropTint = (look, own) => look.map((c, i) => Math.min(2, c / Math.max(own[i], 1e-3)));
+// A look's far copies drawn as a far prop are tinted by the look's own colour over the far prop's (both by area), at the far
+// prop's own brightness: a stand of stone trees keeps its grey, and huts of three plasters keep their three hues from afar
+// though they share one far prop, none darkened by a look's dark details (its door, its bare brick) the far prop leaves out.
+function farPropTint(look, own) {
+  const ratio = look.map((c, i) => c / Math.max(own[i], 1e-3)),
+    bright = 0.2126 * ratio[0] + 0.7152 * ratio[1] + 0.0722 * ratio[2];
+  return ratio.map(c => Math.min(2, c / Math.max(bright, 1e-3)));
+}
 
 /**
  * Builds one merged far-form mesh for props stood once each (`place`), yielding every `buildBreath` props.
