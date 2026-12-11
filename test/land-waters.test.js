@@ -417,3 +417,17 @@ test('a variable ellipse boundary is sampled once for overlapping candidates', (
   assert.equal(firstEllipseAt(patches, 0, 0, 1), first);
   assert.equal(firstEllipseAt([first], 2, 0, 1), undefined);
 });
+
+test('a stream with a narrow valley leaves the cliffs beside it standing', () => {
+  const narrow = { ...river, valley: 40 },
+    site = blank(),
+    made = createLandWaters({ vnoise, site });
+  made.layOut({ rivers: [narrow], lakes: [], sea: 0, fordOf: () => ({ x: 1000, z: 0 }) });
+  const broad = waters(blank());
+  const { at } = acrossRiver(made, 500, 120);
+  assert.ok(made.carve(500, at, 120) < 30, 'its channel is cut');
+  assert.equal(made.carve(500, at + 45, 120), 120, 'a cliff 45 m off is left whole');
+  assert.ok(broad.carve(500, at + 45, 120) < 120, 'where a broad valley would cut it back');
+  made.carve(500, at + 30, 20);
+  assert.ok(site.wet < 0.5, 'its damp ground stays in its valley');
+});

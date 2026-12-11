@@ -188,8 +188,10 @@ export function createIrrigatedFields({ noise: vnoise, hash: hash2, shape = {} }
     axes[3] = bz;
   }
   /**
-   * The worked ground at (x, z), into `field`. A frame is a city's: `{ x, z, yaw, plan: { half, depth }, u(x, z), v(x, z) }`, its
-   * middle, facing and its plan's half width and depth, and the metres along its wall and out from it at a point.
+   * The worked ground at (x, z), into `field`. A frame is a city's: `{ x, z, yaw, plan: { half, depth, fieldsFrom? }, u(x, z),
+   * v(x, z) }`, its middle, facing and its plan's half width and depth, and the metres along its wall and out from it at a point.
+   * A plan's optional `fieldsFrom` ([metres, metres] out from its walls) is where its fields begin and are whole, in place of
+   * the shape's `from`: a town with gardens up to its walls.
    *
    * @param {number} x - Metres.
    * @param {number} z - Metres.
@@ -214,7 +216,8 @@ export function createIrrigatedFields({ noise: vnoise, hash: hash2, shape = {} }
       const u = f.u(x, z),
         v = f.v(x, z),
         out = Math.max(Math.abs(u) - p.half, v - p.depth, -v), // metres outside its walls
-        k = sstep(FROM[0], FROM[1], out) * sstep(REACH[1] + wander, REACH[0] + wander, out);
+        from = p.fieldsFrom ?? FROM, // a town whose gardens come closer to its walls says how close
+        k = sstep(from[0], from[1], out) * sstep(REACH[1] + wander, REACH[0] + wander, out);
       if (k > best) {
         best = k;
         // square to the nearest wall: along it, and out from it

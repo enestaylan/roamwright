@@ -31,6 +31,8 @@ import { nearestPathPoint, pathBox, pathSections } from './path-field.js';
  * @property {number} depth - Metres its channel is cut under the water.
  * @property {string} [into] - The id of the lake it runs into; the sea when omitted.
  * @property {Gorge} [gorge] - It runs in a chasm: no ford shallows it, no levee or broad valley is shaped beside it.
+ * @property {number} [valley] - Metres from its line its valley is shaped over, for a stream in a narrow channel between
+ *   cliffs that must not be cut back: {@link LAND_WATERS_SHAPE}'s `reach` when omitted. Not with `gorge`.
  */
 
 /**
@@ -192,7 +194,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
         : t => lerp(r.level[0], r.level[1], 1 - (1 - t) ** 2), // steep where it leaves the hills, slack across the plain
       fords = r.gorge ? [] : [fordOf(r) ?? []].flat(), // a chasm is bridged, never waded
       // how far from its line the river shapes the land: a gorge's tableland reaches out past its walls over its shoulder
-      reach = r.gorge ? Math.max(REACH, r.width * 0.5 + r.gorge.walls + r.gorge.shoulder) : REACH;
+      reach = r.gorge ? Math.max(REACH, r.width * 0.5 + r.gorge.walls + r.gorge.shoulder) : (r.valley ?? REACH);
     // where along the line (0 source, 1 the end of the cut) the mouth lies
     const mouthT = (upstream - 1) / (n - 1);
     return { ...r, line, n, box: pathBox(line), sections: pathSections(line), level, fords, mouth, mouthT, pastStep, reach };
@@ -297,8 +299,8 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       // where the land lies lower than a river's bank (below the hills it comes out of), the river runs on a rise of its own
       // silt, which falls away to the land on either side
       const cut = lerp(bed, bank, sstep(hw * 0.7, hw + 7, near.d)),
-        beside = h < bank ? lerp(bank, h, sstep(hw + LEVEE, REACH - 20, near.d) * sstep(SEA + 0.5, SEA + 2.5, h)) : h, // not where the land is the sea's floor: there its bank is the shore
-        carved = lerp(cut, beside, sstep(hw + 7, REACH - 20, near.d));
+        beside = h < bank ? lerp(bank, h, sstep(hw + LEVEE, c.reach - 20, near.d) * sstep(SEA + 0.5, SEA + 2.5, h)) : h, // not where the land is the sea's floor: there its bank is the shore
+        carved = lerp(cut, beside, sstep(hw + 7, c.reach - 20, near.d));
       // in the lake or the sea its channel runs on into the floor, under the water, so no sill of the shore stands across its mouth
       if (L <= lakeLevel + 0.5 || open > 0.5) {
         h = Math.min(h, Math.max(carved, least));
@@ -306,7 +308,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       }
       // An alluvial inlet loses its raised banks as the current spreads into the lake.
       h = c.inletRise && c.into ? lerp(Math.min(h, carved), carved, sstep(0.5, c.inletRise, L - c.level(1))) : carved;
-      site.wet = Math.max(site.wet, sstep(hw + 120, hw + 12, near.d));
+      site.wet = Math.max(site.wet, sstep(hw + Math.min(120, c.reach - 4), hw + 12, near.d)); // no further than its valley
       if (near.d < hw + 10) {
         site.water = L;
         // a river into the sea, come down nearly to its level, is handed over to the sea's water
@@ -358,7 +360,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       if (nearestPathPoint(c, x, z, REACH, near)) {
         const hw = c.width * 0.5;
         // a gorge's rim is dry land: only the water's foot is waterside
-        wet = Math.max(wet, c.gorge ? sstep(hw + c.gorge.walls, hw, near.d) : sstep(hw + 120, hw + 12, near.d));
+        wet = Math.max(wet, c.gorge ? sstep(hw + c.gorge.walls, hw, near.d) : sstep(hw + Math.min(120, c.reach - 4), hw + 12, near.d));
       }
     return wet;
   }
