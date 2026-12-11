@@ -339,6 +339,24 @@ test('one carries another: the carried keeps to the carrier as they walk, and is
   motion.clearActorLinks();
 });
 
+test('a fitted carry socket keeps the carried torso on its moving limb', () => {
+  const { motion } = pipeline(),
+    host = person(),
+    subject = person();
+  host.carrySocket = new THREE.Object3D();
+  host.handR.add(host.carrySocket);
+  host.carrySocket.position.set(0.18, 0.06, 0.12);
+  host.carrySocket.rotation.set(-1.36, 0.12, -0.18);
+  motion.linkActors(subject, host, 'carry', 0);
+  for (const angle of [-0.3, 0.5]) {
+    host.armR.rotation.x = angle;
+    host.group.position.set(4, 2, -3);
+    motion.applyActorLinks(DT);
+    const torso = subject.group.localToWorld(new THREE.Vector3(0, 0.88, 0));
+    assert.ok(torso.distanceTo(host.carrySocket.getWorldPosition(new THREE.Vector3())) < 1e-6);
+  }
+});
+
 test('carry posture counterbalances weight backward, lowers hips and turns forearms inward', () => {
   const { clock, motion } = pipeline(),
     a = person();

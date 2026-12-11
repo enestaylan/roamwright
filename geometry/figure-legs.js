@@ -43,6 +43,15 @@ const KNEE = -0.46,
     [-0.82, 0.042, 0.048, 0, -0.002], //    the ankle
     [-0.868, 0.042, 0.052, 0, 0.004],
   ],
+  // Bare calf, Achilles tendon and ankle. It grows directly from the knee, with no tucked trouser or boot rim.
+  CALF = [
+    [-0.55, 0.053, 0.06, 0.002, -0.007],
+    [-0.61, 0.055, 0.066, 0.003, -0.016],
+    [-0.68, 0.049, 0.055, 0.002, -0.014],
+    [-0.76, 0.033, 0.042, 0.001, -0.008],
+    [-0.83, 0.032, 0.036, 0.002, -0.003],
+    [-0.868, 0.033, 0.042, 0.002, 0.004],
+  ],
   // The boot's foot, heel to toe: how far before the leg's line, half-width, and how high its top stands off the ground.
   GROUND = -0.934, // the ground under the hip's joint
   SOLE = 0.02, //     how thick the sole is,
@@ -118,14 +127,16 @@ function legCloth(s, rand) {
 }
 // Legs: thigh to ankle in one surface, bending at the knee, the trouser leg tucked into a boot with a foot and a sole.
 function legs(fig) {
-  const { body, w, fem, lx, c2, boot, lod } = fig,
+  const { body, w, fem, lx, boot, lod } = fig,
+    bare = fig.L.barefoot,
+    c2 = bare && fig.L.legs === 'bare' ? fig.skin : fig.c2,
     sole = C(0x09090b),
     girth = legGirth(w, fem),
     top = (fig.trunk.hipX + THIGH_OUT - THIGH_GAP) / 2,
     topX = THIGH_GAP + top - lx, // where the thigh's top has its middle, from the joint (inward is less)
     near = !lod,
-    legRows = near ? refined(LEG, TROUSERS.bands) : LEG,
-    bootRows = near ? refined(BOOT, BOOT_NEAR.bands) : BOOT,
+    legRows = near && !bare ? refined(LEG, TROUSERS.bands) : LEG,
+    bootRows = bare ? CALF : near ? refined(BOOT, BOOT_NEAR.bands) : BOOT,
     rand = mulberry32(fig.seed ^ LEG_SEED);
   for (const [s, upper] of [
     [-1, LEG_L],
@@ -138,8 +149,9 @@ function legs(fig) {
         [-0.01, top, top * THIGH_DEEP, s * topX, THIGH_BACK, c2, upper],
       ];
     for (const [y, rx, rz, out, fwd, low, fine] of legRows) {
+      if (fig.L.legEnd === 'knee' && y < KNEE - 0.015) break;
       const own = sstep(-0.02, THIGH_OWN, y), // the thigh comes down from the hips' width and depth to its own
-        slack = near ? along(TROUSERS.slack, y) : 0,
+        slack = near && !bare ? along(TROUSERS.slack, y) : 0,
         ring = [
           y,
           lerp(top, rx * girth, own) + slack,
@@ -152,12 +164,22 @@ function legs(fig) {
       if (fine) ring.fine = true;
       rings.push(ring);
     }
-    rings.push([TUCK[0], TUCK[1] * girth, TUCK[2] * girth, s * TUCK[3], TUCK[4] * girth, c2, lower]);
-    rings[rings.length - 1].fine = true;
+    if (fig.L.legEnd === 'knee') {
+      rings.push(
+        [KNEE - 0.029, 0.046 * girth, 0.047 * girth, 0, 0.002, fig.skin, lower],
+        [KNEE - 0.036, 0.001, 0.001, 0, 0, fig.skinD, lower],
+      );
+      loft(body, s * lx, HIPS, 0, rings, 12, { joined: true });
+      continue;
+    }
+    if (!bare) {
+      rings.push([TUCK[0], TUCK[1] * girth, TUCK[2] * girth, s * TUCK[3], TUCK[4] * girth, c2, lower]);
+      rings[rings.length - 1].fine = true;
+    }
     for (const [y, rx, rz, out, fwd, fine] of bootRows) {
-      const ring = [y, rx * girth, rz * girth, s * out, fwd * girth, boot, lower];
+      const ring = [y, rx * girth, rz * girth, s * out, fwd * girth, bare ? fig.skin : boot, lower];
       if (fine) ring.fine = true;
-      if (near && y === BOOT_TOP) {
+      if (!bare && near && y === BOOT_TOP) {
         // the boot's top: its leather's thickness, and the top turned down over the leg of the boot
         const [tall, off] = BOOT_NEAR.cuff;
         rings.push(
@@ -170,7 +192,7 @@ function legs(fig) {
       }
       rings.push(ring);
     }
-    const cloth = near ? legCloth(s, rand) : null;
+    const cloth = near && !bare ? legCloth(s, rand) : null;
     loft(body, s * lx, HIPS, 0, rings, 12, {
       joined: true,
       relief: cloth?.relief,
@@ -186,13 +208,13 @@ function legs(fig) {
           }
       },
     });
-    foot(body, s * lx, lower, girth, boot, sole);
+    if (fig.L.legEnd !== 'ankle') foot(body, s * lx, lower, girth, bare ? fig.skin : boot, sole, bare);
   }
 }
 // A boot's foot under the leg at x, on its shin's bone: the upper lofted from heel to toe, flat on a sole that stands a
 // welt's width out round it.
-function foot(body, x, bone, girth, boot, sole) {
-  const floor = GROUND + SOLE,
+function foot(body, x, bone, girth, boot, sole, bare) {
+  const floor = GROUND + (bare ? 0.001 : SOLE),
     wide = 0.4 + 0.6 * girth; // a heavy leg stands on a broader foot, though not as much broader
   body.M = HORIZ; // the upper's rings stand along z: their depth is the foot's height, and falls as y rises
   loft(
@@ -201,7 +223,7 @@ function foot(body, x, bone, girth, boot, sole) {
     0,
     -HIPS,
     FOOT.map(([z, half, high, fine]) => {
-      const ring = [z, half * wide, high / 2, 0, -(floor + high / 2), boot, bone];
+      const ring = [bare && z > 0.12 ? 0.12 + (z - 0.12) * 0.54 : z, half * wide, high / 2, 0, -(floor + high / 2), boot, bone];
       if (fine) ring.fine = true;
       return ring;
     }),
@@ -215,7 +237,27 @@ function foot(body, x, bone, girth, boot, sole) {
       },
     },
   );
+  if (bare) {
+    // Five toes grow from the ball. The great toe is on the inside of each foot.
+    for (let i = 0; i < 5; i++) {
+      const across = Math.sign(x) * (i * 0.017 - 0.03) * wide;
+      const radius = (0.012 - 0.001 * i) * wide;
+      loft(
+        body,
+        x + across,
+        0,
+        -HIPS,
+        [0, 0.3, 0.75, 1].map((t, j) => {
+          const r = radius * [0.72, 1, 0.88, 0.2][j];
+          return [0.128 + t * (0.07 - i * 0.007), r, r, 0, -floor - radius, boot, bone];
+        }),
+        8,
+        { joined: true },
+      );
+    }
+  }
   body.M = null;
+  if (bare) return;
   const half = FOOT[5][1] * wide + WELT,
     edge = (y, k) => [y, half * k, (FOOT_HALF + WELT) * k, 0, FOOT_MID, sole, bone],
     welt = edge(GROUND + SOLE - 0.004, 1);

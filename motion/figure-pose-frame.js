@@ -6,6 +6,7 @@
  * swing of a blade, the small sway of someone standing) is here, and a world's creatures do their own.
  * @module
  */
+import { poseFolds } from './figure-folds.js';
 import { lerp, sstep } from '../math/scalar.js';
 import { restingPostureDrift, solveGarmentDrape, solveListenerPosture, solvePostureTransition } from './biped-posture.js';
 import {
@@ -55,7 +56,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     { rideMount, actions: mountActions } = steps.mount,
     { placeBody, swingCloak } = steps.body,
     { sway } = steps.sway,
-    { slideBlade } = steps.blade;
+    { slideBlade, supportBlade } = steps.blade;
   const flier = a => {
     const creature = creatures[a.kind];
     return !!(creature && creature.flier);
@@ -394,6 +395,8 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     if (a.mounting) placeMounting(a);
     if (a.inScene && (a.mount || a.beside)) mountActions.placeRider(a);
     if (w.act && a.act?.A.contact) a.act.A.contact(a, steps.reachArm, w.act[HAS_LEFT], a.act.t);
+    if (w.held?.supportGrip) supportBlade(a, steps.arms.inHand, dt);
+    if (a.folds) poseFolds(a.folds);
     if (a.slide) slideBlade(a); // a blade coming out of its sheath or going back, along the hand as it now is
   }
 

@@ -196,7 +196,7 @@ export function createEarthworks({ fbm, vnoise, shape = {} }) {
       top,
       edge: road.w / 2 + KERB_OUT,
       ditch: ditched ? road.ditch : 0,
-      dyke: ditched ? road.dyke : 0,
+      dyke: ditched ? (road.dyke ?? 0) : 0, // a ditched road may have no dyke beyond its ditches
       // where its parts begin, in metres from the middle: the ditch's floor, its far side, the dyke's top, its outer side, the plain
       at: [floor, floor + DITCH_FLOOR, dyke, dyke + DYKE_TOP, dyke + DYKE_TOP + DYKE_FOOT],
       dug: DITCH_ENDS, // metres from either end of the road over which its ditches are dug

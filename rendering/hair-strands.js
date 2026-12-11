@@ -1,4 +1,4 @@
-import { HAIR_NEAR, HAIR_FAR, STRANDS } from '../geometry/hair-tags.js';
+import { HAIR_NEAR, HAIR_FAR, SHORT_FUR, STRANDS } from '../geometry/hair-tags.js';
 
 const shaderFloat = value => value.toFixed(4);
 const DEFAULT_HAIR_LOOK = {
@@ -31,9 +31,10 @@ function hairShader(look = {}) {
       { vec2 slope = vec2(dFdx(vSk), dFdy(vSk)) * ${shaderFloat(STRANDS.clumps)};
         if (vSk > ${shaderFloat(HAIR_NEAR - 0.5)}) {
           float thick = length(slope);
+          float nap = vSk >= ${shaderFloat(SHORT_FUR)} ? 0.12 : 1.0;
           gAcross = slope;
-          gSheen = 1.0 - smoothstep(${shaderFloat(cfg.sheen[0])}, ${shaderFloat(cfg.sheen[1])}, length(vViewPosition));
-          gHair = 1.0 - smoothstep(${shaderFloat(cfg.fade[0])}, ${shaderFloat(cfg.fade[1])}, thick);
+          gSheen = nap * (1.0 - smoothstep(${shaderFloat(cfg.sheen[0])}, ${shaderFloat(cfg.sheen[1])}, length(vViewPosition)));
+          gHair = nap * (1.0 - smoothstep(${shaderFloat(cfg.fade[0])}, ${shaderFloat(cfg.fade[1])}, thick));
           diffuseColor.rgb = vec3(${shaderFloat(cfg.even)});
           gH = 0.5;
           if (gHair > 0.0) {

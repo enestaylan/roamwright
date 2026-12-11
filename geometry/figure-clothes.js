@@ -280,6 +280,7 @@ function neckline(fig) {
 // The belt and what is worn below and over the trunk, before the head and arms are built.
 function dressBody(fig) {
   const { L, c1, c2, lod } = fig;
+  if (L.garb === 'skin') return;
   girdle(fig);
   if (fig.robe) {
     skirt(fig, 'robe', c1, L.garb === 'gown' ? c2 : c1, lod ? null : { ...SASH.tails, at: SASH.at, colour: c2 });
@@ -288,7 +289,7 @@ function dressBody(fig) {
       [fig.legView[0], -1],
       [fig.legView[1], 1],
     ])
-      leg.add(U.sph, fig.boot, TRS(s * (0.08 - fig.lx), -0.89, 0.14, 0.09, 0.075, 0.2));
+      if (!L.legEnd) leg.add(U.sph, fig.boot, TRS(s * (0.08 - fig.lx), -0.89, 0.14, 0.09, 0.075, 0.2));
   } else if (L.garb === 'tunic' || L.garb === 'armor') skirt(fig, 'tunic', fig.mail ?? c1);
   else if (L.garb === 'fur') skirt(fig, 'fur', fig.fur);
   else if (L.garb === 'leather' && !lod) skirt(fig, 'jerkin', c1);
