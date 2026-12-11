@@ -50,6 +50,9 @@ export const SHADE_BY_YARD = 0.4;
  * @param {{ random: () => number, plant: (x: number, z: number, size: number) => void }|null} [o.shade] - Shade trees: their
  * stream and how one is planted; none where not given.
  * @param {object} [o.palette] - The yards' colours (`YARD_PALETTE` of `village-yards.js`).
+ * @param {number} [o.plotScale=1] - Scale of the house footprints.
+ * @param {Function} [o.buildHome] - Receives the accepted plot to build its own house and collider in place of the gable.
+ * @param {Function|null} [o.yards=layVillageYards] - Furnishes the accepted plots; null leaves them open.
  * @param {number} [o.salt] - Mixed into each house's seed (the village's x).
  * @returns {{ homes: object[], keepOut: number[][], hens: number[][] }} The houses laid (`{ x, y, z, w, d, rot, side, off, r }`),
  * the circles kept clear (`[x, z, r]`) and, for each yard with a coop, `[x, z, hens, metres they stray]`.
@@ -86,8 +89,8 @@ export function layVillage(o) {
   plots.sort((a, b) => a.d - b.d);
   for (const q of plots) {
     if (homes.length >= c.houses) break;
-    const w = 4.8 + rng() * 2.6,
-      d = 4.4 + rng() * 2,
+    const w = (4.8 + rng() * 2.6) * (o.plotScale ?? 1),
+      d = (4.4 + rng() * 2) * (o.plotScale ?? 1),
       off = q.hw + 2.6 + d / 2 + rng() * 2.5,
       x = q.px - q.uz * q.side * off,
       z = q.pz + q.ux * q.side * off;
@@ -105,36 +108,40 @@ export function layVillage(o) {
       h = 2.8 + rng() * 1.8,
       rot = Math.atan2(-q.uz, q.ux) + (rng() - 0.5) * 0.24,
       lean = (rng() - 0.5) * 0.14;
-    const { style, col, rc, rise, rubble = false, wall = 0 } = o.dress(i, rng);
-    Q.add(
-      {
-        x,
-        y,
-        z,
-        w,
-        d,
-        h,
-        rot,
-        lean,
-        style,
-        form: 'gable',
-        turn: false,
-        rise,
-        chim: i % 3 === 0,
-        col,
-        rc,
-        seed: i * 977 + 3 + salt,
-        streetLit: 0,
-        ruin: 1,
-        rubble,
-      },
-      [
-        town.add('box', x, y - 0.8, z, w, h + 0.8, d, rot, col, 0, lean, wall),
-        ...town.gableRoof(x, y + h - 0.1, z, w, rise, d, rot, rc, col, 0.9, lean * 1.6),
-      ],
-    );
-    addBox(sp, x, z, w / 2, d / 2, rot);
-    homes.push({ x, y, z, w, d, rot, side: -s, off, r: Math.hypot(w, d) / 2 + 3 });
+    const home = { x, y, z, w, d, rot, side: -s, off, r: Math.hypot(w, d) / 2 + 3 };
+    if (o.buildHome) o.buildHome(home, i);
+    else {
+      const { style, col, rc, rise, rubble = false, wall = 0 } = o.dress(i, rng);
+      Q.add(
+        {
+          x,
+          y,
+          z,
+          w,
+          d,
+          h,
+          rot,
+          lean,
+          style,
+          form: 'gable',
+          turn: false,
+          rise,
+          chim: i % 3 === 0,
+          col,
+          rc,
+          seed: i * 977 + 3 + salt,
+          streetLit: 0,
+          ruin: 1,
+          rubble,
+        },
+        [
+          town.add('box', x, y - 0.8, z, w, h + 0.8, d, rot, col, 0, lean, wall),
+          ...town.gableRoof(x, y + h - 0.1, z, w, rise, d, rot, rc, col, 0.9, lean * 1.6),
+        ],
+      );
+      addBox(sp, x, z, w / 2, d / 2, rot);
+    }
+    homes.push(home);
   }
   if (o.shade) plantShade(village);
   // carts, goods and a bench at the crossroads
@@ -145,7 +152,8 @@ export function layVillage(o) {
     o.kit.kitAt(o.builder, x, Y(x, z), z, o.crossRandom() * 6, 0, fn, o.crossRandom);
   }
   o.shore?.(village);
-  layVillageYards(village);
+  const yards = o.yards === undefined ? layVillageYards : o.yards;
+  yards?.(village);
   return { homes, keepOut, hens };
 }
 
