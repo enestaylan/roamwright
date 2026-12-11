@@ -154,6 +154,7 @@ test('createStormWall builds shader mesh, updates light and inside-wall density,
     // A wall brought to nothing at once is not drawn, and eases back up from there; one eased down is hidden once spent.
     wall.setStrength(0);
     assert.equal(wall.mesh.visible, false);
+    assert.equal(wall.mesh.userData.warmWhenEmpty, true, 'warmed while hidden');
     wall.update(23, 1, 1);
     assert.ok(wall.mesh.visible && Math.abs(wall.material.uniforms.uStrength.value - 0.02) < 1e-9);
     wall.setStrength(1);

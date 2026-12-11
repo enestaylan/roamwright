@@ -231,6 +231,7 @@ ${footFade > 0 ? footShader(footFade, footFloor) : ''}
   const mesh = new THREE.Mesh(geo, mat);
   mesh.renderOrder = renderOrder;
   mesh.frustumCulled = false;
+  mesh.userData.warmWhenEmpty = true; // a spent wall is hidden, and its program still compiled with the rest: it may rise again
   if (layer !== null) mesh.layers.set(layer);
   if (parent) parent.add(mesh);
 
