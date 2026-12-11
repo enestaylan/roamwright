@@ -27,16 +27,29 @@ const AO_FS = `/* glsl */ uniform sampler2D tDepth; uniform vec2 uNF, uTan, uPx;
       float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832;
       vec2 dir = vec2(cos(a0), sin(a0));
       const mat2 ROT = mat2(-0.73736724, 0.67549209, -0.67549209, -0.73736724);
+      const mat2 ROT2 = mat2(0.08742572, -0.99617104, 0.99617104, 0.08742572);
       const float RAD[14] = float[14](0.188982, 0.327327, 0.422577, 0.5, 0.566947, 0.626783, 0.681385, 0.731925, 0.779194, 0.823754, 0.866025, 0.906327, 0.944911, 0.981981);
       vec2 srAspect = vec2(sr / uAspect, sr);
-      for (int i = 0; i < 14; i++) {
-        vec2 o = dir * (RAD[i] * srAspect);
-        dir = ROT * dir;
-        vec3 d = vp(uv + o) - P; float dd = dot(d, d);
-        occ += max(dot(N, d) - bias, 0.0) / (dd + 0.0004 + 0.02 * rad * rad) * (1.0 - smoothstep(rad * rad, rad * rad * 4.0, dd));   // what lies within a seventh of the radius counts less: a face's nose and brow made few samples weigh so much that the cheeks were speckled
+      if (dist < 90.0) {
+        for (int i = 0; i < 14; i++) {
+          vec2 o = dir * (RAD[i] * srAspect);
+          dir = ROT * dir;
+          vec3 d = vp(uv + o) - P; float dd = dot(d, d);
+          occ += max(dot(N, d) - bias, 0.0) / (dd + 0.0004 + 0.02 * rad * rad) * (1.0 - smoothstep(rad * rad, rad * rad * 4.0, dd));   // what lies within a seventh of the radius counts less: a face's nose and brow made few samples weigh so much that the cheeks were speckled
+        }
+        occ *= 1.0 / 14.0;
+      } else {
+        // Past 90 m AO is soft and fading out; stepping every second spiral tap preserves full radial and angular coverage at half the depth reads.
+        for (int i = 0; i < 14; i += 2) {
+          vec2 o = dir * (RAD[i] * srAspect);
+          dir = ROT2 * dir;
+          vec3 d = vp(uv + o) - P; float dd = dot(d, d);
+          occ += max(dot(N, d) - bias, 0.0) / (dd + 0.0004 + 0.02 * rad * rad) * (1.0 - smoothstep(rad * rad, rad * rad * 4.0, dd));
+        }
+        occ *= 1.0 / 7.0;
       }
       float reach = sr * dist * 2.0 * uTan.y;             // how far the samples really reach in the world once the screen's cap has bitten (metres)
-      ao = mix(clamp(1.0 - uAO * occ * rad / 14.0 * 2.1, 0.0, 1.0), 1.0, max(smoothstep(120.0, 240.0, dist), 1.0 - smoothstep(0.04, 0.12, reach)));   // under a hand's breadth it would shade a nose's own curve: a face seen close was smeared dark beside the nose
+      ao = mix(clamp(1.0 - uAO * occ * rad * 2.1, 0.0, 1.0), 1.0, max(smoothstep(120.0, 240.0, dist), 1.0 - smoothstep(0.04, 0.12, reach)));   // under a hand's breadth it would shade a nose's own curve: a face seen close was smeared dark beside the nose
       // Four nearer samples resolve local contacts that can fall inside the first spiral tap.
       // Skip subpixel contacts, and vary spacing by depth so the radius remains in world units.
       if (uContact.y > 0.0 && dist > 1.5 && dist < 45.0) {

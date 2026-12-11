@@ -26,9 +26,15 @@ function projectSurfaceVertex(shader, { declarations = '', deformInstance = '', 
 }
 
 // Multiplies the standard material colour and sets the height used for relief.
+// Axis-aligned faces skip zero-weight projections via precomputed screen-space derivatives so flat roofs and vertical walls
+// avoid degenerate anisotropic fetches on axes whose blend weight is zero.
 export const triplanarColor = ({ texture, scale, gain, height }) => `/* glsl */
-      vec3 bw = abs(vLN); bw *= bw; bw /= (bw.x + bw.y + bw.z);
-      vec3 tx = texture2D(${texture}, vL.zy * ${scale}).rgb * bw.x + texture2D(${texture}, vL.xz * ${scale}).rgb * bw.y + texture2D(${texture}, vL.xy * ${scale}).rgb * bw.z;
+      vec3 bw = abs(vLN); bw *= bw; bw = step(0.002, bw) * bw; bw /= max(bw.x + bw.y + bw.z, 1e-6);
+      vec3 tpTri = vL * ${scale}, tpTriX = dFdx(tpTri), tpTriY = dFdy(tpTri);
+      vec3 tx = vec3(0.0);
+      if (bw.x > 0.0) tx += textureGrad(${texture}, tpTri.zy, tpTriX.zy, tpTriY.zy).rgb * bw.x;
+      if (bw.y > 0.0) tx += textureGrad(${texture}, tpTri.xz, tpTriX.xz, tpTriY.xz).rgb * bw.y;
+      if (bw.z > 0.0) tx += textureGrad(${texture}, tpTri.xy, tpTriX.xy, tpTriY.xy).rgb * bw.z;
       ${height} = dot(tx, vec3(0.333));
       diffuseColor.rgb *= tx * ${gain};`;
 

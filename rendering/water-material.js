@@ -162,7 +162,7 @@ export function createWaterMaterials({
       void main(){
         vec3 V = cameraPosition - vW; float dist = max(length(V), 0.001); V /= dist;
         vec2 depthUv = uDepthR.xy + vW.xz * uDepthR.zw;
-        vec3 bed = texture2D(uDepth, depthUv).rgb;
+        vec3 bed = uHasDepth > 0.5 ? texture2D(uDepth, depthUv).rgb : vec3(0.0);
         float dep = mix(vBank.x, bed.r * 10.0 - 2.0, uHasDepth);
         if (uHasDepth > 0.5) {
           // Beyond the baked depth map, hand off smoothly to the vertex depth attribute so coastal sheets extend cleanly to the horizon.
@@ -297,12 +297,14 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
           }
         }
 
-        float lap = dep + 0.17 * sin(uTime * 1.25 + p.x * 0.29 + p.y * 0.21);
-        float breaks = sin(p.x * 0.53 + p.y * 0.73 - uTime * 1.15) * sin(p.y * 0.94 - p.x * 0.32) + 0.33 * gust;
-        float foam = uHasDepth * smoothstep(0.06, 0.22, lap) * (1.0 - smoothstep(0.27, 0.64, lap))
-                   * smoothstep(0.24, 0.74, breaks) * bed.g * (1.0 - bed.b * 0.85) * OW(2.9);
-        #ifdef SEA
-        foam = 0.0;
+        float foam = 0.0;
+        #ifndef SEA
+        if (uHasDepth > 0.5) {
+          float lap = dep + 0.17 * sin(uTime * 1.25 + p.x * 0.29 + p.y * 0.21);
+          float breaks = sin(p.x * 0.53 + p.y * 0.73 - uTime * 1.15) * sin(p.y * 0.94 - p.x * 0.32) + 0.33 * gust;
+          foam = smoothstep(0.06, 0.22, lap) * (1.0 - smoothstep(0.27, 0.64, lap))
+               * smoothstep(0.24, 0.74, breaks) * bed.g * (1.0 - bed.b * 0.85) * OW(2.9);
+        }
         #endif
 
         // Beer-Lambert per-channel volume absorption over slanted optical path waterline / max(V.y, 0.28).
