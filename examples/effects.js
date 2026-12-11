@@ -115,6 +115,8 @@ sites.push(
   { type: 'smoke', x: 38, y: groundAt(38, 16), z: 16, size: 5.5, rate: 6 },
   { type: 'smoke', x: 4, y: groundAt(4, -34), z: -34, size: 3.2, rate: 7 },
   { type: 'mist', x: -26, z: 16, r: 15, size: 7.5, rate: 5 },
+  // dark wisps of its own colour and density creeping before the gateway (the `gateway` view): a mist site's tint and thick
+  { type: 'mist', x: -40, z: 23, r: 4.5, size: 2.2, rate: 3, tint: [0.035, 0.035, 0.045], thick: 3.2 },
 );
 
 createHouseKitMeshes({ materials: createHouseKitMaterials({ doubleSide: true }) }).kitStatic(propKit, worldGroup);
