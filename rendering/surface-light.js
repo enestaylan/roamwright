@@ -70,7 +70,7 @@ export function patchGroundPhotographicLight(
         if (${liftUniform} > 0.001) {
           float liftVis = horVis;
           #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
-            liftVis = ndlGround > 0.0 ? sunSeen : ( receiveShadow && horVis > 0.001 ? sunShadow() * horVis : horVis );
+            liftVis = ndlGround > 0.0 ? sunSeen : ( receiveShadow ? sunShadow() : 1.0 ) * horVis;
           #endif
           float liftTerm = max(${liftUniform} - max(ndlGround, 0.0), 0.0) * RECIPROCAL_PI;
           reflectedLight.directDiffuse += liftTerm * directionalLights[ 0 ].color * material.diffuseContribution * liftVis;
