@@ -47,6 +47,11 @@ const DEFAULT_SHADOW_BATCH_SIZE = 2;
  * @param {() => THREE.WebGLRenderTarget | null} [options.target] Getter for the live scene render target
  *   (`null` when drawing straight to the default framebuffer). Used to format-match the 1x1 pipeline
  *   warm-up target so drivers reuse the compiled native pipeline state.
+ * @param {() => Array<THREE.WebGLRenderTarget | null>} [options.passTargets] Getter for the other live targets the scene
+ *   is drawn into (a planar reflection's, say). A native pipeline is per target format and sample count, so each mesh's
+ *   `(material, layout)` is also warmed into a 1x1 target matching each of these, by material and pass rather than by
+ *   what that pass currently shows: a pass that culls a mesh now (a mirror's bounds) builds its pipeline the first frame
+ *   it draws it otherwise.
  * @param {object} [options.handOver] Optional shared frame byte-budget coordinator (`createHandOver`):
  *   `countHanded`, `frameFull`, `shareLeft`.
  * @param {() => Promise<void>} [options.painted] Resolves after the next painted frame (defaults to `nextFrame`).
@@ -68,6 +73,7 @@ export function createPreShow({
   scene,
   camera,
   target = () => null,
+  passTargets = () => [],
   handOver = null,
   painted = nextFrame,
   layer = RENDER_LAYERS.warmDraw,
@@ -89,6 +95,8 @@ export function createPreShow({
   const drawIntoPixel = createPixelDrawer(renderer);
   let scratchTarget = null;
   let scratchFormatKey = '';
+  const passScratch = new Map(); // format key -> 1x1 target matching one of passTargets()
+  const warmInto = [];
   let scratchScene = null;
   let scratchCamera = null;
   let scratchMaterial = null;
@@ -112,6 +120,29 @@ export function createPreShow({
     return scratchTarget;
   }
 
+  const formatKeyOf = live => {
+    const desc = describeRenderTargetFormat(live);
+    return { desc, samples: live.samples ?? 0, key: `${desc.key}:s${live.samples ?? 0}` };
+  };
+
+  // The 1x1 targets, each with its format key, that a mesh's pipelines are warmed into: the scene target's (only when the
+  // scene draws into a target: a straight-to-screen draw has its own program variant) and one per other pass target format.
+  function warmTargets() {
+    warmInto.length = 0;
+    if (target?.()) warmInto.push({ rt: ensureScratchTarget(), key: scratchFormatKey });
+    const others = passTargets?.() ?? [];
+    for (let i = 0; i < others.length; i++) {
+      const live = others[i];
+      if (!live) continue;
+      const { desc, samples, key } = formatKeyOf(live);
+      if (warmInto.some(t => t.key === key)) continue;
+      let rt = passScratch.get(key);
+      if (!rt) passScratch.set(key, (rt = createMatchingRenderTarget(1, 1, desc, { samples })));
+      warmInto.push({ rt, key });
+    }
+    return warmInto;
+  }
+
   function ensureStandaloneRig() {
     if (scratchScene) return;
     scratchScene = new THREE.Scene();
@@ -127,7 +158,7 @@ export function createPreShow({
     scratchScene.add(scratchMesh);
   }
 
-  function uploadAttachedMesh(mesh, drawCount) {
+  function uploadAttachedMesh(mesh, drawCount, into) {
     const geometry = mesh.geometry;
     const prevStart = geometry.drawRange.start;
     const prevCount = geometry.drawRange.count;
@@ -155,7 +186,6 @@ export function createPreShow({
       }
     });
 
-    const uploadTarget = ensureScratchTarget();
     const prevMatrixAuto = scene.matrixWorldAutoUpdate;
     try {
       for (let i = 0; i < sceneLights.length; i++) sceneLights[i].layers.mask |= warmMask;
@@ -167,7 +197,7 @@ export function createPreShow({
       mesh.updateWorldMatrix(true, false);
       scene.matrixWorldAutoUpdate = false;
       geometry.setDrawRange(0, drawCount);
-      drawIntoPixel(uploadTarget, () => renderer.render(scene, camera));
+      for (let i = 0; i < into.length; i++) drawIntoPixel(into[i], () => renderer.render(scene, camera));
     } finally {
       scene.matrixWorldAutoUpdate = prevMatrixAuto;
       geometry.setDrawRange(prevStart, prevCount);
@@ -332,17 +362,21 @@ export function createPreShow({
         // Only warm a mesh's live pipeline into the offscreen 1x1 scratch target when the live scene also renders
         // into a WebGLRenderTarget. When target() is null (direct-to-screen rendering), drawing into an offscreen RT
         // misses the default-framebuffer shader variant (tone mapping / color space) and compiles a wasted program.
-        if (warmPipelines && item.attached && item.mesh && target?.()) {
-          ensureScratchTarget();
-          const key = `${scratchFormatKey}|${materialKey(item.material)}|${vertexLayoutKey(item.geometry, item.mesh)}`;
-          if (!warmedPipelines.has(key)) {
-            warmedPipelines.add(key);
+        const into = [];
+        if (warmPipelines && item.attached && item.mesh) {
+          const pipeline = `${materialKey(item.material)}|${vertexLayoutKey(item.geometry, item.mesh)}`;
+          for (const { rt, key } of warmTargets()) {
+            if (warmedPipelines.has(`${key}|${pipeline}`)) continue;
+            warmedPipelines.add(`${key}|${pipeline}`);
+            into.push(rt);
+          }
+          if (into.length) {
             const vertexCount = item.geometry.index ? item.geometry.index.count : item.geometry.attributes.position.count;
             drawCount = Math.min(3, vertexCount);
           }
         }
         if (drawCount > 0) {
-          uploadAttachedMesh(item.mesh, drawCount);
+          uploadAttachedMesh(item.mesh, drawCount, into);
         } else {
           // Pure VBO uploads run in the single-object scratch scene to avoid traversing the live scene graph;
           // Three's geometries.update still uploads every attribute on the geometry and runs onUpload callbacks.
@@ -425,6 +459,8 @@ export function createPreShow({
     scratchTarget?.dispose();
     scratchTarget = null;
     scratchFormatKey = '';
+    for (const rt of passScratch.values()) rt.dispose();
+    passScratch.clear();
     scratchMesh?.geometry?.dispose();
     scratchMaterial?.dispose();
     scratchScene = scratchCamera = scratchMaterial = scratchMesh = null;
