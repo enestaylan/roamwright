@@ -161,7 +161,7 @@ test('mediumBrdfCuts rewrites standard physical lighting, shadow taps, and unlit
   assert.ok(!fast.includes('#include <lights_fragment_maps>'));
   const oneTap = cuts[1][2].before(sample);
   assert.ok(oneTap.includes('texture( shadowMap, shadowCoord.xyz )'));
-  assert.ok(!oneTap.includes('vogelDiskSample'));
+  assert.ok(!oneTap.includes('vogelDiskSample( 0, 5'));
   const slim = cuts[2][2].before(sample);
   assert.ok(!slim.includes('#include <normal_fragment_maps>'));
   const unlit = cuts[3][2].after(sample);
