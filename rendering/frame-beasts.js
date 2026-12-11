@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { placeAt, placement } from '../geometry/placement.js';
+import { flushMirrorBounds, growMirrorBounds, initMirrorBounds, resetMirrorBounds } from './mirror-bounds.js';
 
 // ════════════════════════════════════════════════════════════════════════
 //  A host of one creature drawn as instances of a few baked frames: its stance and the moments of its stride
@@ -31,36 +32,9 @@ function instanced(geometry, material, n, group, casts, name, receivesShadow) {
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.setColorAt(0, _white);
   mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
-  mesh.userData.mirrorBounds = new THREE.Sphere(new THREE.Vector3(), -1);
-  mesh.userData._box = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
+  initMirrorBounds(mesh);
   group.add(mesh);
   return mesh;
-}
-
-function flush(mesh) {
-  const count = mesh.count;
-  mesh.visible = count > 0;
-  const bounds = mesh.userData.mirrorBounds,
-    box = mesh.userData._box;
-  if (!count) {
-    bounds.radius = -1;
-    return;
-  }
-  if (box[1] >= box[0]) {
-    const cx = (box[0] + box[1]) * 0.5,
-      cy = (box[2] + box[3]) * 0.5,
-      cz = (box[4] + box[5]) * 0.5;
-    bounds.center.set(cx, cy, cz);
-    bounds.radius = Math.hypot(box[1] - cx, box[3] - cy, box[5] - cz);
-  } else {
-    bounds.radius = -1;
-  }
-  mesh.instanceMatrix.clearUpdateRanges();
-  mesh.instanceMatrix.addUpdateRange(0, count * 16);
-  mesh.instanceColor.clearUpdateRanges();
-  mesh.instanceColor.addUpdateRange(0, count * 3);
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.instanceColor.needsUpdate = true;
 }
 
 /**
@@ -118,9 +92,7 @@ export function createFrameBeasts({
       begin() {
         for (let i = 0; i < all.length; i++) {
           all[i].count = 0;
-          const b = all[i].userData._box;
-          b[0] = b[2] = b[4] = Infinity;
-          b[1] = b[3] = b[5] = -Infinity;
+          resetMirrorBounds(all[i]);
         }
       },
       beast(x, y, z, yaw, speed, travel, tint, size = 1, castsShadow = true) {
@@ -146,17 +118,10 @@ export function createFrameBeasts({
         _place.rx = 0;
         placeAt(mesh.instanceMatrix.array, mesh.count * 16, _place);
         mesh.setColorAt(mesh.count++, tint);
-        const pad = 3 * size,
-          b = mesh.userData._box;
-        if (x - pad < b[0]) b[0] = x - pad;
-        if (x + pad > b[1]) b[1] = x + pad;
-        if (y - 0.5 < b[2]) b[2] = y - 0.5;
-        if (y + 3.5 * size > b[3]) b[3] = y + 3.5 * size;
-        if (z - pad < b[4]) b[4] = z - pad;
-        if (z + pad > b[5]) b[5] = z + pad;
+        growMirrorBounds(mesh, x, y, z, 3 * size, 3.5 * size);
       },
       end() {
-        for (let i = 0; i < all.length; i++) flush(all[i]);
+        for (let i = 0; i < all.length; i++) flushMirrorBounds(all[i]);
       },
     };
   };

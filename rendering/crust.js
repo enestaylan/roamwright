@@ -1,5 +1,7 @@
-// Trig-free 2D cell hash (`fract` on irrational scales keeps uniform precision at arbitrary world coordinates without sin() or mod()).
-// `CELL_WRAP` stays exported in GLSL for callers that wrap cell indices before their own hashes.
+/**
+ * Trig-free 2D cell hash (`fract` on irrational scales keeps uniform precision at arbitrary world coordinates without sin() or mod()).
+ * `CELL_WRAP` stays declared in GLSL for callers that wrap cell indices before their own hashes.
+ */
 export const cellPointGLSL = /* glsl */ `
       const float CELL_WRAP = 289.0;
       vec2 cellPoint(vec2 cell) {
@@ -8,7 +10,9 @@ export const cellPointGLSL = /* glsl */ `
         return fract((p3.xx + p3.yz) * p3.zy);
       }`;
 
-// Derivative-filtered drying plates. Coordinates count plates and warp is a smooth signed vector.
+/**
+ * Derivative-filtered drying crust plates (`crustCracks(platePosition, warp)`). Coordinates count plates and `warp` is a smooth signed vector.
+ */
 export const crustGLSL = /* glsl */ `${cellPointGLSL}
       // the cells nearest q: x and y the nearest two distances, zw the nearest cell
       vec4 nearestCells(vec2 gridPosition) {

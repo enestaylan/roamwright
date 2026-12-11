@@ -1,0 +1,79 @@
+/**
+ * Zero-allocation world-space bounding-sphere helpers (`userData.mirrorBounds`) for dynamic
+ * unculled `InstancedMesh` batches so planar reflection passes can cull them outside the water mask.
+ * @module
+ */
+
+import * as THREE from 'three';
+
+/**
+ * Attaches a reusable `mirrorBounds` sphere and scratch AABB array to a dynamic instanced mesh.
+ *
+ * @param {THREE.InstancedMesh} mesh Dynamic instanced mesh (`frustumCulled = false`).
+ */
+export function initMirrorBounds(mesh) {
+  mesh.userData.mirrorBounds = new THREE.Sphere(new THREE.Vector3(), -1);
+  mesh.userData._box = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
+}
+
+/**
+ * Clears a dynamic instanced mesh's scratch AABB at the start of a frame.
+ *
+ * @param {THREE.InstancedMesh} mesh Dynamic instanced mesh initialized with {@link initMirrorBounds}.
+ */
+export function resetMirrorBounds(mesh) {
+  const b = mesh.userData._box;
+  b[0] = b[2] = b[4] = Infinity;
+  b[1] = b[3] = b[5] = -Infinity;
+}
+
+/**
+ * Expands a dynamic instanced mesh's scratch AABB to enclose one placed instance.
+ *
+ * @param {THREE.InstancedMesh} mesh Dynamic instanced mesh initialized with {@link initMirrorBounds}.
+ * @param {number} x World X in metres.
+ * @param {number} y Ground Y in metres.
+ * @param {number} z World Z in metres.
+ * @param {number} pad Horizontal half-extent in metres.
+ * @param {number} height Top height above `y` in metres.
+ */
+export function growMirrorBounds(mesh, x, y, z, pad, height) {
+  const b = mesh.userData._box;
+  if (x - pad < b[0]) b[0] = x - pad;
+  if (x + pad > b[1]) b[1] = x + pad;
+  if (y - 0.5 < b[2]) b[2] = y - 0.5;
+  if (y + height > b[3]) b[3] = y + height;
+  if (z - pad < b[4]) b[4] = z - pad;
+  if (z + pad > b[5]) b[5] = z + pad;
+}
+
+/**
+ * Commits a dynamic instanced mesh's `mirrorBounds` sphere and partial matrix/color GPU upload ranges.
+ *
+ * @param {THREE.InstancedMesh} mesh Dynamic instanced mesh initialized with {@link initMirrorBounds}.
+ */
+export function flushMirrorBounds(mesh) {
+  const count = mesh.count;
+  mesh.visible = count > 0;
+  const bounds = mesh.userData.mirrorBounds,
+    box = mesh.userData._box;
+  if (!count) {
+    bounds.radius = -1;
+    return;
+  }
+  if (box[1] >= box[0]) {
+    const cx = (box[0] + box[1]) * 0.5,
+      cy = (box[2] + box[3]) * 0.5,
+      cz = (box[4] + box[5]) * 0.5;
+    bounds.center.set(cx, cy, cz);
+    bounds.radius = Math.hypot(box[1] - cx, box[3] - cy, box[5] - cz);
+  } else {
+    bounds.radius = -1;
+  }
+  mesh.instanceMatrix.clearUpdateRanges();
+  mesh.instanceMatrix.addUpdateRange(0, count * 16);
+  mesh.instanceColor.clearUpdateRanges();
+  mesh.instanceColor.addUpdateRange(0, count * 3);
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.instanceColor.needsUpdate = true;
+}

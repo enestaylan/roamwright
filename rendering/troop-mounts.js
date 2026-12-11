@@ -13,6 +13,7 @@ import { sstep } from '../math/scalar.js';
 import { troopArrays } from '../motion/animal-troop-cast.js';
 import { riderLean } from '../motion/figure-mount.js';
 import { poseBinder } from './crowd-herd.js';
+import { flushMirrorBounds, growMirrorBounds, initMirrorBounds, resetMirrorBounds } from './mirror-bounds.js';
 
 /**
  * Default horse pace tiers: `[maxSpeed, posedSpeed, moments]` in metres per second and frames per stride
@@ -77,54 +78,18 @@ function instancedMesh(geo, mat, n, group, casts = true, receivesShadow = true) 
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.setColorAt(0, _white);
   mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
-  mesh.userData.mirrorBounds = new THREE.Sphere(new THREE.Vector3(), -1);
-  mesh.userData._box = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
+  initMirrorBounds(mesh);
   group.add(mesh);
   return mesh;
 }
 
 function resetMesh(mesh) {
   mesh.count = 0;
-  const b = mesh.userData._box;
-  b[0] = b[2] = b[4] = Infinity;
-  b[1] = b[3] = b[5] = -Infinity;
+  resetMirrorBounds(mesh);
 }
 
-function growBounds(mesh, x, y, z, pad, height) {
-  const b = mesh.userData._box;
-  if (x - pad < b[0]) b[0] = x - pad;
-  if (x + pad > b[1]) b[1] = x + pad;
-  if (y - 0.5 < b[2]) b[2] = y - 0.5;
-  if (y + height > b[3]) b[3] = y + height;
-  if (z - pad < b[4]) b[4] = z - pad;
-  if (z + pad > b[5]) b[5] = z + pad;
-}
-
-function flushMesh(mesh) {
-  const count = mesh.count;
-  mesh.visible = count > 0;
-  const bounds = mesh.userData.mirrorBounds,
-    box = mesh.userData._box;
-  if (!count) {
-    bounds.radius = -1;
-    return;
-  }
-  if (box[1] >= box[0]) {
-    const cx = (box[0] + box[1]) * 0.5,
-      cy = (box[2] + box[3]) * 0.5,
-      cz = (box[4] + box[5]) * 0.5;
-    bounds.center.set(cx, cy, cz);
-    bounds.radius = Math.hypot(box[1] - cx, box[3] - cy, box[5] - cz);
-  } else {
-    bounds.radius = -1;
-  }
-  mesh.instanceMatrix.clearUpdateRanges();
-  mesh.instanceMatrix.addUpdateRange(0, count * 16);
-  mesh.instanceColor.clearUpdateRanges();
-  mesh.instanceColor.addUpdateRange(0, count * 3);
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.instanceColor.needsUpdate = true;
-}
+const growBounds = growMirrorBounds;
+const flushMesh = flushMirrorBounds;
 
 /**
  * Creates a page-scoped troop beast, mount, lance, and wagon instancing factory with shared worker-backed
