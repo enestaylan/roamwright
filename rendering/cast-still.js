@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { releaseArray } from '../geometry/geometry-view.js';
 import { HAIR_NEAR } from '../geometry/hair-tags.js';
+import { detached, horseOf, lighterOf, releaseHorse, ridden } from './cast-still-sources.js';
 import { twinMaterial } from './material-lod.js';
 
 // ════════════════════════════════════════════════════════════════════════
@@ -111,7 +112,7 @@ export function createStillCast({
         size: attribute.itemSize,
         normalized: attribute.normalized,
       })),
-      light: lighterOf(bodies?.[1]?.parts, others),
+      light: levelOf ? lighterOf(bodies?.[1]?.parts, others) : null,
       horse: null,
     };
     const horse = actor.mount?.H;
@@ -121,72 +122,6 @@ export function createStillCast({
       if (!actor.stillSource.horse) actor.stillSource = null;
     }
     return !!actor.stillSource;
-  }
-
-  // A horse's far skin laid out as its rider's body is (a skin of its own skeleton, its points unindexed), held until baked;
-  // which of its skins have been drawn is noted, so their arrays may go once it is baked. Null if it cannot be.
-  function horseOf(H, others) {
-    const at = H.far?.attributes;
-    if (!H.mesh?.skeleton || !at?.position?.array || !at.normal?.array || !at.skinIndex?.array || !at.skinWeight?.array) return null;
-    if (others.some(([name, kept]) => at[name]?.array?.constructor !== kept.array.constructor || at[name].itemSize !== kept.itemSize))
-      return null;
-    const mesh = H.mesh,
-      before = mesh.onBeforeRender;
-    mesh.userData.drawnSkins ??= new Set();
-    mesh.onBeforeRender = function (...args) {
-      mesh.userData.drawnSkins.add(mesh.geometry);
-      return before.apply(this, args);
-    };
-    return {
-      mesh,
-      H,
-      position: detached(at.position),
-      normal: detached(at.normal),
-      skinIndex: detached(at.skinIndex),
-      skinWeight: detached(at.skinWeight),
-      index: H.far.index?.array ?? null,
-      others: others.map(([name, kept]) => ({ name, array: at[name].array, size: kept.itemSize, normalized: kept.normalized })),
-    };
-  }
-
-  // The horse the actor sits, drawn: what its baked body must have been baked with.
-  const ridden = actor => (actor.mount?.H.mesh?.visible ? actor.mount.H : null);
-
-  // Lets go of a baked horse's skins on the page: those the GPU holds at once, the others as it takes them. Its bounds are its
-  // mesh's own sphere (rendering/animal-horse-figure.js), so no points need stay.
-  function releaseHorse(horse) {
-    const drawnSkins = horse.mesh.userData.drawnSkins;
-    for (const geometry of new Set([horse.H.near, horse.H.far])) {
-      if (!geometry) continue;
-      const onCard = drawnSkins?.has(geometry);
-      for (const name in geometry.attributes) {
-        const attribute = geometry.attributes[name];
-        if (!attribute.array) continue;
-        if (onCard) releaseArray.call(attribute);
-        else attribute.onUpload(releaseArray);
-      }
-    }
-  }
-
-  // A lighter body's arrays laid out as the far one's are (the same skeleton's bones), or null if they cannot be.
-  function lighterOf(parts, others) {
-    if (!levelOf || !(parts?.position instanceof Float32Array) || !parts.normal || !parts.skinIndex || !parts.skinWeight || !parts.index)
-      return null;
-    const vertices = parts.position.length / 3,
-      attribute = (name, array) =>
-        new THREE.BufferAttribute(array, array.length / vertices, name !== 'skinIndex' && !(array instanceof Float32Array));
-    if (
-      others.some(([name, kept]) => parts[name]?.constructor !== kept.array.constructor || parts[name].length / vertices !== kept.itemSize)
-    )
-      return null;
-    return {
-      position: attribute('position', parts.position),
-      normal: attribute('normal', parts.normal),
-      skinIndex: attribute('skinIndex', parts.skinIndex),
-      skinWeight: attribute('skinWeight', parts.skinWeight),
-      index: parts.index,
-      others: others.map(([name, kept]) => ({ name, array: parts[name], size: kept.itemSize, normalized: kept.normalized })),
-    };
   }
 
   function gatheringFor(key, source, actor) {
@@ -546,8 +481,6 @@ export function createStillCast({
 
   return { keep, still, wake, hide, drop, track, settle, warm, gatherings };
 }
-
-const detached = attribute => new THREE.BufferAttribute(attribute.array, attribute.itemSize, attribute.normalized);
 
 // Where an actor stands and faces, as a key: a body baked here is shown again only while it is still here.
 const placeOf = actor => `${actor.x.toFixed(3)},${actor.y.toFixed(3)},${actor.z.toFixed(3)},${(actor.yaw ?? 0).toFixed(3)}`;
