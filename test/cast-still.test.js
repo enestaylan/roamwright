@@ -159,8 +159,9 @@ test('the cast manager stills an actor resting far at home, and wakes it near, o
       },
     },
     still: {
-      still: a => (calls.push(['still', a.id]), (a.stilled = true)),
+      still: a => (calls.push(['still', a.id]), (a.stillHidden = false), (a.stilled = true)),
       wake: a => (calls.push(['wake', a.id]), (a.stilled = false)),
+      hide: a => (calls.push(['hide', a.id]), (a.stillHidden = true)),
       drop: a => calls.push(['drop', a.id]),
     },
   });
@@ -203,7 +204,11 @@ test('the cast manager stills an actor resting far at home, and wakes it near, o
   calls.length = 0;
   actor.active = false;
   cast.updateActors(0.016);
-  assert.deepEqual(calls, [['wake', 'guard']]);
+  assert.deepEqual(calls, [['hide', 'guard']], 'off stage, hidden, its figure kept out of the scene');
+  calls.length = 0;
+  actor.active = true;
+  cast.updateActors(0.016);
+  assert.deepEqual(calls, [['still', 'guard']], 'back on stage at rest: stilled anew where it stands');
 });
 
 test('no more than the preset allows are drawn near at once, the nearest, and those beyond are stilled', () => {
@@ -516,4 +521,27 @@ test('a rider whose horse’s far skin has gone is drawn as itself', () => {
   H.far.attributes.normal.array = null;
   assert.equal(still.keep(rider), false);
   assert.equal(still.still(rider), false);
+});
+
+test('a stilled actor out of sight is hidden, its figure kept out of the scene, and shown again when it is stilled anew', () => {
+  const scene = new THREE.Scene(),
+    still = stillCast(scene),
+    actor = actorAt(10),
+    stage = new THREE.Group();
+  stage.add(actor.group);
+  still.keep(actor);
+  assert.equal(still.still(actor), true);
+  const [part] = still.gatherings.get('muster').parts;
+  assert.equal(part.mesh.visible, true);
+  still.hide(actor);
+  assert.equal(part.mesh.visible, false, 'its baked body hidden');
+  assert.equal(actor.group.parent, null, 'its figure not put back to be walked');
+  assert.equal(actor.stilled, true);
+  assert.equal(still.still(actor), true);
+  assert.equal(part.mesh.visible, true, 'shown again');
+  still.hide(actor);
+  actor.x += 1; // moved meanwhile: drawn as itself
+  assert.equal(still.still(actor), false);
+  assert.equal(actor.stilled, false);
+  assert.equal(actor.group.parent, stage, 'back in the scene');
 });

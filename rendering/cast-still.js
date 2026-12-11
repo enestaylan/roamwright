@@ -441,6 +441,7 @@ export function createStillCast({
     showAt(actor, slots);
     release(actor.lo);
     actor.stilled = true;
+    actor.stillHidden = false;
     actor.lo.visible = false;
     if (actor.hi) actor.hi.visible = false;
     // out of the scene while it rests: its bones (some fifty a body) are not walked each frame to be moved and drawn
@@ -454,7 +455,7 @@ export function createStillCast({
   // Draws the actor as itself again; its baked body stays in the gathering's draw, hidden, until it is stilled again.
   function wake(actor) {
     if (!actor.stilled) return;
-    actor.stilled = false;
+    actor.stilled = actor.stillHidden = false;
     const slots = gatherings.get(actor.stillKey)?.slots.get(actor);
     if (slots?.shown) for (const slot of slots.shown) show(slot, false);
     if (slots) slots.shown = null;
@@ -463,6 +464,17 @@ export function createStillCast({
       actor.stillParent = null;
     }
     if (actor.lo) actor.lo.visible = !actor.hi?.visible;
+  }
+
+  // Hides a stilled actor's baked body while it is out of sight or out of play, its figure kept out of the scene: hidden there
+  // it would still be walked each frame for where its bones stand. Seen again at rest it is shown (`track`); seen otherwise,
+  // woken.
+  function hide(actor) {
+    if (!actor.stilled) return;
+    const slots = gatherings.get(actor.stillKey)?.slots.get(actor);
+    if (slots?.shown) for (const slot of slots.shown) show(slot, false);
+    if (slots) slots.shown = null;
+    actor.stillHidden = true; // to be stilled anew when seen: it may have been moved meanwhile
   }
 
   // Lets the actor's baked body go with its figure; a draw with none left in it is taken down, and a gathering with none.
@@ -498,7 +510,7 @@ export function createStillCast({
   function track(actor) {
     if (!actor.stilled) return;
     const slots = gatherings.get(actor.stillKey)?.slots.get(actor);
-    if (slots?.light) showAt(actor, slots);
+    if (slots && (slots.light || !slots.shown)) showAt(actor, slots);
   }
 
   // A hidden draw in the gatherings' material, for the start-up's shader warming to compile before any is baked.
@@ -532,7 +544,7 @@ export function createStillCast({
         }
   }
 
-  return { keep, still, wake, drop, track, settle, warm, gatherings };
+  return { keep, still, wake, hide, drop, track, settle, warm, gatherings };
 }
 
 const detached = attribute => new THREE.BufferAttribute(attribute.array, attribute.itemSize, attribute.normalized);

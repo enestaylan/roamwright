@@ -104,9 +104,10 @@ function createHeadlessStage() {
  * @param {Iterable<string>} [config.shadows.unshadedKinds] - Airborne/unshaded kinds omitted from ground contact shadows.
  * @param {Iterable<string>} [config.shadows.wideFootKinds] - Large quadruped/beast kinds given a wider contact shadow footprint.
  * @param {{ still: (actor: object) => boolean, wake: (actor: object) => void, drop: (actor: object) => void, settle?: () => void,
- *   track?: (actor: object) => void } | null} [config.still=null]
+ *   track?: (actor: object) => void, hide?: (actor: object) => void } | null} [config.still=null]
  *   - Draws gathered far bodies as one (`createStillCast`, rendering/cast-still.js): an actor resting at home beyond the near ring
  *   is stilled there and neither posed nor drawn as itself until it is wanted near, moves or is called into a scene.
+ *   Out of sight or out of play it is hidden (`hide`), its figure kept out of the scene, and stilled anew when seen again.
  */
 export function createCastManager({
   stage = createHeadlessStage(),
@@ -372,7 +373,8 @@ export function createCastManager({
     for (let i = 0; i < actorList.length; i++) {
       const a = actorList[i];
       if (!isActorInPlay(a, t, currentSpace, frames, orbitRise)) {
-        if (a.stilled) still.wake(a);
+        // a stilled figure stays out of the scene while it is out of play: not walked each frame for its bones
+        if (a.stilled) (still.hide ?? still.wake)(a);
         if (!a.preparing && a.group.visible) a.group.visible = false;
         a.dist = 1e9;
         continue;
@@ -398,7 +400,7 @@ export function createCastManager({
       if (!a.built) continue;
       if (a.group.visible !== seen) a.group.visible = seen;
       if (!seen) {
-        if (a.stilled) still.wake(a);
+        if (a.stilled) (still.hide ?? still.wake)(a); // and out of sight
         continue;
       }
       emitContactShadow(a, d2);
@@ -408,7 +410,7 @@ export function createCastManager({
         // posed as it rests for a few frames first, so it is baked as it stands and not as it was built
         const resting = atRest(a) && !wantsNear(a, d2, scale);
         a.restFrames = resting ? (a.restFrames ?? 0) + 1 : 0;
-        if (resting && a.restFrames > STILL_AFTER && (a.stilled || still.still(a))) {
+        if (resting && a.restFrames > STILL_AFTER && ((a.stilled && !a.stillHidden) || still.still(a))) {
           still.track?.(a); // shown at the level its distance asks for, as a crowd's person is
           // its near body, not drawn while it rests, is let go (and raised again when it is wanted near)
           if (a.nearLater && a.nearBuilt && !a.inScene) stage.dropNear(a);
