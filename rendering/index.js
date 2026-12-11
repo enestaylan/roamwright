@@ -106,6 +106,7 @@ export { FIGURE_HEIGHT, RIDER, createFigureAssembler } from './figure-skeleton.j
 export { createJointedFigure } from './jointed-figure.js';
 export { createShields } from './figure-shield.js';
 export { createCastStage, createStandIn, uploadCastMeshes, warmFigureShaders } from './cast-stage.js';
+export { createStillCast } from './cast-still.js';
 export { createNameplateGroups } from './nameplate-groups.js';
 export { actorPlateAnchor, createNameplates, renderNameplateCanvas, wrapSubtitle } from './nameplates.js';
 export { rigHorse } from './animal-horse-figure.js';

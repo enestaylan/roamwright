@@ -18,6 +18,10 @@ const DEFAULT_BODY_RANGE = Object.freeze([18.8, 21.2]); // near-mesh enter/leave
 const DEFAULT_NEAR_RAISE = 32; // metres at unit lens within which a near body is ordered/built
 const DEFAULT_NEAR_DROP = 90; // metres at unit lens beyond which an idle near body is disposed
 const DEFAULT_ORBIT_RISE = 9; // metres a circling flier rises and falls
+const NEAR_SLACK = 0.75; // metres an actor already drawn near may stand beyond the cut of the nearest allowed (nearMost)
+const STILL_AFTER = 3; // frames an actor rests, posed, before its far body is stilled with its gathering
+// At rest where it lives: at home, in no scene, going nowhere, holding no one and riding nothing.
+const atRest = a => !!a.home && !a.inScene && !a.move && !a.link && !a.mount && !a.preparing;
 
 const withGrip = (def, leftGrip) => ({
   ...def,
@@ -93,9 +97,14 @@ function createHeadlessStage() {
  * @param {number} [config.sight.nearRaise=32] - Reach (metres at unit lens) within which near geometry is ordered/raised.
  * @param {number} [config.sight.nearDrop=90] - Reach (metres at unit lens) beyond which idle near geometry is disposed.
  * @param {number} [config.sight.orbitRise=9] - Vertical oscillation amplitude (metres) for orbiting frame homes.
+ * @param {number | (() => number)} [config.sight.nearMost=Infinity] - How many actors out of a scene are drawn with near
+ *   bodies at once, the nearest (a preset's own, read each frame when a function); the rest are drawn far.
  * @param {object} [config.shadows] - Per-kind contact shadow categories.
  * @param {Iterable<string>} [config.shadows.unshadedKinds] - Airborne/unshaded kinds omitted from ground contact shadows.
  * @param {Iterable<string>} [config.shadows.wideFootKinds] - Large quadruped/beast kinds given a wider contact shadow footprint.
+ * @param {{ still: (actor: object) => boolean, wake: (actor: object) => void, drop: (actor: object) => void, settle?: () => void } | null} [config.still=null]
+ *   - Draws gathered far bodies as one (`createStillCast`, rendering/cast-still.js): an actor resting at home beyond the near ring
+ *   is stilled there and neither posed nor drawn as itself until it is wanted near, moves or is called into a scene.
  */
 export function createCastManager({
   stage = createHeadlessStage(),
@@ -115,6 +124,7 @@ export function createCastManager({
   idlePoseOf = () => 'idle',
   sight = {},
   shadows = {},
+  still = null,
 }) {
   const actors = {},
     actorList = [],
@@ -127,7 +137,15 @@ export function createCastManager({
     bodyRange = sight.bodyRange ?? DEFAULT_BODY_RANGE,
     nearRaise = sight.nearRaise ?? DEFAULT_NEAR_RAISE,
     nearDrop = sight.nearDrop ?? DEFAULT_NEAR_DROP,
-    orbitRise = sight.orbitRise ?? DEFAULT_ORBIT_RISE;
+    orbitRise = sight.orbitRise ?? DEFAULT_ORBIT_RISE,
+    nearMost = sight.nearMost ?? Infinity;
+  // How far the farthest actor allowed a near body stands, as the last frame found it (nearMost), and their distances
+  let nearCut = Infinity;
+  const seenAt = [];
+  // Wanted near: in a scene, or within the near ring and among the nearest allowed (a little slack for one already near, so
+  // two at about the same distance do not trade bodies frame by frame).
+  const wantsNear = (a, d2, scale) =>
+    a.inScene || (withinDetailRange(d2, a.hi.visible, scale, bodyRange) && a.dist <= nearCut + (a.hi.visible ? NEAR_SLACK : 0));
   const unshadedKinds = new Set(shadows.unshadedKinds ?? []),
     wideFootKinds = new Set(shadows.wideFootKinds ?? []);
 
@@ -181,6 +199,7 @@ export function createCastManager({
       a.active = false;
       a.group.visible = false;
       a.move = null;
+      if (still) still.drop(a);
       dropped.push(a);
     }
     if (dropped.length) stage.dropActors(dropped);
@@ -301,11 +320,11 @@ export function createCastManager({
     } else if (a.nearOrder?.bodies) {
       if (reach > nearDrop) a.nearOrder = a.nearOrder.cast ? a.nearOrder : null;
       else stage.buildNearBody(a);
-    } else if (reach < nearRaise && !pending(a.nearOrder)) stage.buildNearBody(a);
+    } else if (reach < nearRaise && !pending(a.nearOrder) && (a.inScene || a.dist <= nearCut)) stage.buildNearBody(a);
   }
 
   function nearOrFar(a, d2, scale) {
-    const near = a.nearBuilt && (a.inScene || withinDetailRange(d2, a.hi.visible, scale, bodyRange));
+    const near = a.nearBuilt && wantsNear(a, d2, scale);
     if (a.hi.visible !== near) {
       a.hi.visible = near;
       a.lo.visible = !near;
@@ -344,10 +363,14 @@ export function createCastManager({
       currentSpace = getSpaceId(),
       cx = camera.position.x,
       cy = camera.position.y,
-      cz = camera.position.z;
+      cz = camera.position.z,
+      most = typeof nearMost === 'function' ? nearMost() : nearMost,
+      capped = most < Infinity;
+    seenAt.length = 0;
     for (let i = 0; i < actorList.length; i++) {
       const a = actorList[i];
       if (!isActorInPlay(a, t, currentSpace, frames, orbitRise)) {
+        if (a.stilled) still.wake(a);
         if (!a.preparing && a.group.visible) a.group.visible = false;
         a.dist = 1e9;
         continue;
@@ -372,13 +395,30 @@ export function createCastManager({
       }
       if (!a.built) continue;
       if (a.group.visible !== seen) a.group.visible = seen;
-      if (!seen) continue;
+      if (!seen) {
+        if (a.stilled) still.wake(a);
+        continue;
+      }
       emitContactShadow(a, d2);
+      if (capped && a.lo && !a.inScene) seenAt.push(d);
       if (a.nearLater) nearBodyFor(a, reach);
+      if (still && a.lo) {
+        // posed as it rests for a few frames first, so it is baked as it stands and not as it was built
+        const resting = atRest(a) && !wantsNear(a, d2, scale);
+        a.restFrames = resting ? (a.restFrames ?? 0) + 1 : 0;
+        if (resting && a.restFrames > STILL_AFTER && (a.stilled || still.still(a))) {
+          if (a.lo.visible) a.lo.visible = false; // a near body let go far off shows the far one again
+          continue;
+        }
+        if (a.stilled) still.wake(a);
+      }
       if (a.lo) nearOrFar(a, d2, scale);
       motion.poseActor(a, a.castIndex, dt, t);
     }
     motion.applyActorLinks(dt);
+    if (still?.settle) still.settle();
+    nearCut = capped && seenAt.length > most ? seenAt.sort((p, q) => p - q)[Math.max(0, most - 1)] : Infinity;
+    if (most <= 0) nearCut = -1;
   }
 
   return {

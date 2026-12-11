@@ -1,0 +1,283 @@
+import * as THREE from 'three';
+import { releaseArray } from '../geometry/geometry-view.js';
+import { twinMaterial } from './material-lod.js';
+
+// ════════════════════════════════════════════════════════════════════════
+//  A gathered cast's far bodies drawn as one: a muster, a camp's company, the people round a well. Each body that stands at
+//  rest beyond the near ring is baked where its bones leave it (its skin worked out once, as rendering/posed-skin.js does) into
+//  one plain geometry for its gathering, and drawn with the rest in a single draw of the figure material's plain twin, with no
+//  bones to move and no shadow of its own (its foot shade stays). A body that comes near, walks off or is called into a scene
+//  is woken: its triangles leave the draw (its corners in the shared index are folded to one point) and it is drawn and posed
+//  as itself again; when it rests far once more it is shown in the draw where it was baked.
+//  A gathering's draw takes the bodies baked in its first moments; once none has joined for a while it is sealed, cut to the
+//  size it holds and its arrays let go once on the GPU (only its index stays, to hide and show the bodies by). One who joins
+//  later starts another draw for the gathering.
+// ════════════════════════════════════════════════════════════════════════
+const SKINNING = new Set(['position', 'normal', 'skinIndex', 'skinWeight']);
+const FIRST_ROOM = 2, // bodies the size of the first a draw holds room for at first (it grows by doubling while open)
+  SEAL_AFTER = 90; // frames a draw stays open after the last body joined it
+const _blend = new THREE.Matrix4(),
+  _skin = new THREE.Matrix4(),
+  _bone = new THREE.Matrix4(),
+  _place = new THREE.Matrix4(),
+  _normalMatrix = new THREE.Matrix3(),
+  _p = new THREE.Vector3(),
+  _n = new THREE.Vector3(),
+  _box = new THREE.Box3();
+
+/**
+ * The far bodies of gathered actors, drawn as one draw for each gathering. `createCastManager` stills an actor (`still`) when
+ * it rests at home beyond the near ring, wakes it (`wake`) when it is wanted as itself, lets it go (`drop`) with its home and
+ * calls `settle` once a frame; the world keeps each far body's arrays (`keep`) as its figure is raised, before they leave for
+ * the GPU.
+ *
+ * @param {object} config
+ * @param {THREE.Object3D} config.scene - Where each gathering's draw is added.
+ * @param {THREE.Material | (() => THREE.Material)} config.material - The figures' skinned material (or what gives it, when it
+ *   is made later); its plain twin draws the gatherings.
+ * @param {(actor: object) => string | null} config.gatheringOf - The gathering an actor's far body is drawn with, or null
+ *   for one drawn alone as ever.
+ * @param {{ value: THREE.Vector4 } | null} [config.wearUniform] - The figures' wear uniform, cleared for the gatherings'
+ *   draws (the material's `userData.uActorWear` when not given).
+ * @param {number} [config.sealAfter=90] - Frames a gathering's draw takes more bodies after the last that joined it.
+ * @returns {{ keep: (actor: object) => boolean, still: (actor: object) => boolean, wake: (actor: object) => void,
+ *   drop: (actor: object) => void, settle: () => void, gatherings: Map<string, object> }}
+ */
+export function createStillCast({ scene, material, gatheringOf, wearUniform = null, sealAfter = SEAL_AFTER }) {
+  const gatherings = new Map(),
+    base = () => (typeof material === 'function' ? material() : material);
+
+  // Holds the far body's own arrays while they are still here (the GPU takes them at the first draw and they are let go).
+  function keep(actor) {
+    const key = actor.lo ? gatheringOf(actor) : null,
+      geometry = actor.lo?.geometry,
+      at = geometry?.attributes;
+    if (!key || !at?.position?.array || !at.normal?.array || !at.skinIndex?.array || !geometry.index?.array) return false;
+    const others = [];
+    for (const name in at) if (!SKINNING.has(name)) others.push([name, at[name]]);
+    if (others.some(([, attribute]) => !attribute.array)) return false;
+    actor.stillSource = {
+      key,
+      // its own attributes on the same arrays: the GPU's upload lets go of the body's, not of these
+      position: detached(at.position),
+      normal: detached(at.normal),
+      skinIndex: detached(at.skinIndex),
+      skinWeight: detached(at.skinWeight),
+      index: geometry.index.array,
+      others: others.map(([name, attribute]) => ({
+        name,
+        array: attribute.array,
+        size: attribute.itemSize,
+        normalized: attribute.normalized,
+      })),
+    };
+    return true;
+  }
+
+  function gatheringFor(key, source, actor) {
+    let gathering = gatherings.get(key);
+    if (gathering) return gathering;
+    gathering = {
+      key,
+      origin: actor.lo.getWorldPosition(new THREE.Vector3()).round(),
+      layout: source.others.map(({ name, array, size, normalized }) => ({ name, type: array.constructor, size, normalized })),
+      layers: actor.lo.layers.mask,
+      parts: [],
+      slots: new Map(),
+    };
+    gatherings.set(key, gathering);
+    return gathering;
+  }
+
+  // A draw of the gathering's, open to bodies until sealed.
+  function newPart(gathering) {
+    const skinned = base(),
+      wear = wearUniform ?? skinned.userData?.uActorWear ?? null,
+      mesh = new THREE.Mesh(new THREE.BufferGeometry(), twinMaterial(skinned, 'plain'));
+    mesh.name = 'Still cast';
+    mesh.position.copy(gathering.origin);
+    mesh.layers.mask = gathering.layers;
+    mesh.receiveShadow = true;
+    mesh.castShadow = false;
+    mesh.visible = false;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrix();
+    // the wear of the last figure drawn is the material's; these bodies are drawn clean
+    if (wear) mesh.onBeforeRender = () => wear.value.set(0, 0, 0, 0);
+    scene.add(mesh);
+    const part = { gathering, mesh, points: 0, corners: 0, bodies: 0, shown: 0, quiet: 0, open: true, box: new THREE.Box3() };
+    gathering.parts.push(part);
+    return part;
+  }
+
+  // Makes the part's arrays `points` and `corners` long, keeping what is in them; a sealed part's are let go once uploaded.
+  function room(part, points, corners, sealed = false) {
+    const old = part.mesh.geometry,
+      geometry = new THREE.BufferGeometry(),
+      grown = (name, type, size, normalized) => {
+        const array = new type(points * size),
+          before = old.attributes[name]?.array;
+        if (before) array.set(before.subarray(0, part.points * size));
+        const attribute = new THREE.BufferAttribute(array, size, normalized);
+        return sealed ? attribute.onUpload(releaseArray) : attribute;
+      };
+    geometry.setAttribute('position', grown('position', Float32Array, 3, false));
+    geometry.setAttribute('normal', grown('normal', Int8Array, 3, true));
+    for (const { name, type, size, normalized } of part.gathering.layout) geometry.setAttribute(name, grown(name, type, size, normalized));
+    const index = new Uint32Array(corners);
+    if (old.index) index.set(old.index.array.subarray(0, part.corners));
+    geometry.setIndex(new THREE.BufferAttribute(index, 1));
+    geometry.setDrawRange(0, part.corners);
+    geometry.boundingSphere = part.box.isEmpty() ? new THREE.Sphere() : part.box.getBoundingSphere(new THREE.Sphere());
+    part.mesh.geometry = geometry;
+    old.dispose();
+  }
+
+  // Bakes the actor's far body, posed as it stands, into a new slot of its gathering's open draw.
+  function bake(actor) {
+    const source = actor.stillSource,
+      mesh = actor.lo,
+      gathering = gatheringFor(source.key, source, actor);
+    if (source.others.length !== gathering.layout.length) return null;
+    for (let k = 0; k < source.others.length; k++) {
+      const own = source.others[k],
+        kept = gathering.layout[k];
+      if (own.name !== kept.name || own.size !== kept.size || own.array.constructor !== kept.type) return null;
+    }
+    const part = gathering.parts.find(p => p.open) ?? newPart(gathering),
+      count = source.position.count,
+      corners = source.index.length,
+      held = part.mesh.geometry.attributes.position?.count ?? 0;
+    if (!held) room(part, FIRST_ROOM * count, FIRST_ROOM * corners);
+    else if (part.points + count > held || part.corners + corners > part.mesh.geometry.index.count)
+      room(part, Math.max(2 * held, part.points + count), Math.max(2 * part.mesh.geometry.index.count, part.corners + corners));
+    const geometry = part.mesh.geometry,
+      positions = geometry.attributes.position,
+      normals = geometry.attributes.normal,
+      v0 = part.points,
+      i0 = part.corners;
+    actor.group.updateMatrixWorld(true);
+    mesh.skeleton.update();
+    const bones = mesh.skeleton.boneMatrices;
+    _place.makeTranslation(-gathering.origin.x, -gathering.origin.y, -gathering.origin.z).multiply(mesh.matrixWorld);
+    _box.makeEmpty();
+    for (let i = 0; i < count; i++) {
+      const blend = _blend.elements;
+      blend.fill(0);
+      for (let k = 0; k < 4; k++) {
+        const weight = source.skinWeight.getComponent(i, k);
+        if (weight === 0) continue;
+        const offset = source.skinIndex.getComponent(i, k) * 16;
+        for (let e = 0; e < 16; e++) blend[e] += weight * bones[offset + e];
+      }
+      // as three's skinning shader: out of bind space, through the bones, back into the mesh's space; then where it stands
+      _skin.multiplyMatrices(mesh.bindMatrixInverse, _bone.multiplyMatrices(_blend, mesh.bindMatrix)).premultiply(_place);
+      _p.fromBufferAttribute(source.position, i).applyMatrix4(_skin);
+      _box.expandByPoint(_p);
+      _p.toArray(positions.array, (v0 + i) * 3);
+      _normalMatrix.setFromMatrix4(_skin);
+      _n.fromBufferAttribute(source.normal, i).applyMatrix3(_normalMatrix).normalize().multiplyScalar(127).round();
+      normals.array[(v0 + i) * 3] = _n.x;
+      normals.array[(v0 + i) * 3 + 1] = _n.y;
+      normals.array[(v0 + i) * 3 + 2] = _n.z;
+    }
+    for (const { name, array, size } of source.others) {
+      const attribute = geometry.attributes[name];
+      attribute.array.set(array, v0 * size);
+      attribute.addUpdateRange(v0 * size, count * size);
+      attribute.needsUpdate = true;
+    }
+    for (const attribute of [positions, normals]) {
+      attribute.addUpdateRange(v0 * 3, count * 3);
+      attribute.needsUpdate = true;
+    }
+    const indices = new Uint32Array(corners);
+    for (let i = 0; i < corners; i++) indices[i] = source.index[i] + v0;
+    part.points += count;
+    part.corners += corners;
+    part.bodies++;
+    part.quiet = 0;
+    part.box.union(_box);
+    geometry.boundingSphere = part.box.getBoundingSphere(geometry.boundingSphere ?? new THREE.Sphere());
+    geometry.setDrawRange(0, part.corners);
+    const slot = { part, i0, indices, at: placeOf(actor), shown: false };
+    gathering.slots.set(actor, slot);
+    actor.stillSource = null; // baked: its arrays may go
+    return slot;
+  }
+
+  function show(slot, on) {
+    if (slot.shown === on) return;
+    slot.shown = on;
+    const { part } = slot,
+      index = part.mesh.geometry.index;
+    if (on) index.array.set(slot.indices, slot.i0);
+    else index.array.fill(slot.indices[0], slot.i0, slot.i0 + slot.indices.length); // every corner at one point: nothing drawn
+    index.addUpdateRange(slot.i0, slot.indices.length);
+    index.needsUpdate = true;
+    part.shown += on ? 1 : -1;
+    part.mesh.visible = part.shown > 0;
+  }
+
+  // Draws the actor in its gathering instead of as itself; false when it cannot be (no gathering, its arrays gone, or moved
+  // since it was baked and nothing kept to bake it again).
+  function still(actor) {
+    let slot = actor.lo && gatherings.get(actor.stillKey)?.slots.get(actor);
+    if (slot && slot.at !== placeOf(actor)) {
+      drop(actor);
+      slot = null;
+    }
+    if (!slot && actor.stillSource) {
+      actor.stillKey = actor.stillSource.key;
+      slot = bake(actor);
+    }
+    if (!slot) return false;
+    show(slot, true);
+    actor.stilled = true;
+    actor.lo.visible = false;
+    if (actor.hi) actor.hi.visible = false;
+    return true;
+  }
+
+  // Draws the actor as itself again; its baked body stays in the gathering's draw, hidden, until it is stilled again.
+  function wake(actor) {
+    if (!actor.stilled) return;
+    actor.stilled = false;
+    const slot = gatherings.get(actor.stillKey)?.slots.get(actor);
+    if (slot) show(slot, false);
+    if (actor.lo) actor.lo.visible = !actor.hi?.visible;
+  }
+
+  // Lets the actor's baked body go with its figure; a draw with none left in it is taken down, and a gathering with none.
+  function drop(actor) {
+    wake(actor);
+    actor.stillSource = null;
+    const gathering = gatherings.get(actor.stillKey),
+      slot = gathering?.slots.get(actor);
+    if (!slot) return;
+    gathering.slots.delete(actor);
+    const { part } = slot;
+    if (--part.bodies > 0) return;
+    part.mesh.removeFromParent();
+    part.mesh.geometry.dispose();
+    gathering.parts.splice(gathering.parts.indexOf(part), 1);
+    if (!gathering.parts.length) gatherings.delete(gathering.key);
+  }
+
+  // Seals each draw no body has joined for a while: cut to what it holds, its arrays to go once they are on the GPU.
+  function settle() {
+    for (const gathering of gatherings.values())
+      for (const part of gathering.parts)
+        if (part.open && ++part.quiet > sealAfter) {
+          part.open = false;
+          room(part, part.points, part.corners, true);
+        }
+  }
+
+  return { keep, still, wake, drop, settle, gatherings };
+}
+
+const detached = attribute => new THREE.BufferAttribute(attribute.array, attribute.itemSize, attribute.normalized);
+
+// Where an actor stands and faces, as a key: a body baked here is shown again only while it is still here.
+const placeOf = actor => `${actor.x.toFixed(3)},${actor.y.toFixed(3)},${actor.z.toFixed(3)},${(actor.yaw ?? 0).toFixed(3)}`;
