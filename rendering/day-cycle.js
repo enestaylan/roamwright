@@ -141,6 +141,7 @@ export function createDayCycle({
   const _ov = new THREE.Color();
   const _bounce = new THREE.Color();
   const _pmremBounce = new THREE.Color();
+  const _envIndoor = new THREE.Color();
   const _lookDir = new THREE.Vector3();
   const _atmosParams = {
     sunDir: env.sunDir,
@@ -445,6 +446,23 @@ export function createDayCycle({
       _pmremParams.indoorColor = indoorRoom ? hemi.color : null;
       _pmremParams.indoorBlend = indoorRoom ? (sp.env?.amb ? 0.92 : 1 - 0.75 * day) : 0;
       skyPMREM.update(_pmremParams);
+    }
+
+    if (surfaceUniforms?.uEnvSky || surfaceUniforms?.uEnvGround) {
+      const envScale = Math.PI * (scene.environmentIntensity ?? 1);
+      if (surfaceUniforms.uEnvSky) {
+        surfaceUniforms.uEnvSky.value
+          .copy(env.horizon)
+          .lerp(env.zenith, 0.38)
+          .multiplyScalar(envScale * (1 + 0.15 * day));
+        if (indoorRoom) {
+          const blend = sp.env?.amb ? 0.92 : 1 - 0.75 * day;
+          surfaceUniforms.uEnvSky.value.lerp(_envIndoor.copy(hemi.color).multiplyScalar(envScale), blend);
+        }
+      }
+      if (surfaceUniforms.uEnvGround) {
+        surfaceUniforms.uEnvGround.value.copy(hemi.groundColor).multiplyScalar(0.65 * envScale);
+      }
     }
 
     if (surfaceUniforms?.uDamp) surfaceUniforms.uDamp.value = env.damp;

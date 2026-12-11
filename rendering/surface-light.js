@@ -1,3 +1,5 @@
+import { withoutPointLightShadows } from './land-variants.js';
+
 export const wetSurface = ({ dampness, darkening, roughness, sheen }) => `/* glsl */
 if (${dampness} > 0.0) { float up = clamp(dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)), 0.0, 1.0); diffuseColor.rgb *= 1.0 - ${dampness} * ${darkening}; roughnessFactor = mix(roughnessFactor, ${roughness}, ${dampness} * up * ${sheen}); }`;
 
@@ -78,6 +80,104 @@ export function patchGroundPhotographicLight(
       }
       #endif`,
     );
+}
+
+/**
+ * Patches a high-roughness `MeshStandardMaterial` ground shader with a diffuse-only lighting path for performance-aimed devices:
+ * keeps ambient, hemisphere, analytical sky/ground environment irradiance (avoiding per-pixel PMREM cube reads), optional sky
+ * openness, directional sun with `sunShadow()`, optional horizon shadow and low-sun ground lift, and diffuse local point and spot
+ * lights (skipping GGX microfacet specular, multiscattering, and point-light cubemap shadows).
+ *
+ * @param {THREE.WebGLProgramParametersWithUniforms} shader Shader parameters handed to `onBeforeCompile`.
+ * @param {Record<string, { value: unknown }>} uniforms Uniform entries (`uGroundLift`, `uEnvSky`, `uEnvGround` or custom names).
+ * @param {object} [options]
+ * @param {string} [options.liftUniform='uGroundLift'] Low-sun diffuse ground-lift uniform name.
+ * @param {string} [options.envSkyUniform='uEnvSky'] Analytical upper-hemisphere IBL irradiance uniform name.
+ * @param {string} [options.envGroundUniform='uEnvGround'] Analytical lower-hemisphere IBL irradiance uniform name.
+ * @param {string | null} [options.horizonExpr=null] Optional baked horizon-shadow expression (e.g. `'vHorizonSun'`).
+ * @param {string | null} [options.skyOpenExpr=null] Optional local sky-occlusion expression (e.g. `'skyOpen(normal)'`).
+ * @param {boolean} [options.dropPointShadows=true] Strip point-light shadow varyings and reads from the program.
+ */
+export function patchMatteGroundLight(
+  shader,
+  uniforms,
+  {
+    liftUniform = 'uGroundLift',
+    envSkyUniform = 'uEnvSky',
+    envGroundUniform = 'uEnvGround',
+    horizonExpr = null,
+    skyOpenExpr = null,
+    dropPointShadows = true,
+  } = {},
+) {
+  Object.assign(shader.uniforms, uniforms);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>\nuniform float ${liftUniform};\nuniform vec3 ${envSkyUniform}, ${envGroundUniform};`)
+    .replace(
+      '#include <lights_physical_fragment>',
+      `{
+        vec3 irr = ambientLightColor;
+        #if NUM_HEMI_LIGHTS > 0
+          irr += getHemisphereLightIrradiance( hemisphereLights[ 0 ], normal );
+          irr += mix( ${envGroundUniform}, ${envSkyUniform}, 0.5 + 0.5 * dot( normal, hemisphereLights[ 0 ].direction ) );
+        #else
+          irr += ${envSkyUniform};
+        #endif
+        ${skyOpenExpr ? `irr *= (${skyOpenExpr});` : ''}
+        #if NUM_DIR_LIGHTS > 0
+        {
+          float ndl0 = dot( normal, directionalLights[ 0 ].direction );
+          float horVis = ${horizonExpr ? `(${horizonExpr})` : '1.0'};
+          float sunVis = horVis;
+          #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
+            sunVis = ( receiveShadow ? sunShadow() : 1.0 ) * horVis;
+          #endif
+          float sunDiff = max( ndl0, 0.0 ) + max( ${liftUniform} - max( ndl0, 0.0 ), 0.0 );
+          irr += sunDiff * directionalLights[ 0 ].color * sunVis;
+          for ( int i = 1; i < NUM_DIR_LIGHTS; i ++ ) {
+            irr += saturate( dot( normal, directionalLights[ i ].direction ) ) * directionalLights[ i ].color;
+          }
+        }
+        #endif
+        #if NUM_POINT_LIGHTS > 0
+          for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
+            PointLight pl = pointLights[ i ];
+            if ( pl.color != vec3( 0.0 ) ) {
+              vec3 lv = pl.position + vViewPosition;
+              float dist = length( lv );
+              if ( pl.distance <= 0.0 || dist < pl.distance ) {
+                float att = getDistanceAttenuation( dist, pl.distance, pl.decay );
+                irr += saturate( dot( normal, lv / max( dist, 1e-4 ) ) ) * pl.color * att;
+              }
+            }
+          }
+        #endif
+        #if NUM_SPOT_LIGHTS > 0
+          for ( int i = 0; i < NUM_SPOT_LIGHTS; i ++ ) {
+            SpotLight sl = spotLights[ i ];
+            if ( sl.color != vec3( 0.0 ) ) {
+              vec3 lv = sl.position + vViewPosition;
+              float dist = length( lv );
+              if ( sl.distance <= 0.0 || dist < sl.distance ) {
+                vec3 ldir = lv / max( dist, 1e-4 );
+                float spot = getSpotAttenuation( sl.coneCos, sl.penumbraCos, dot( ldir, sl.direction ) );
+                if ( spot > 0.0 ) {
+                  float att = getDistanceAttenuation( dist, sl.distance, sl.decay ) * spot;
+                  irr += saturate( dot( normal, ldir ) ) * sl.color * att;
+                }
+              }
+            }
+          }
+        #endif
+        gl_FragColor = vec4( diffuseColor.rgb * irr * RECIPROCAL_PI + totalEmissiveRadiance, 1.0 );
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+        return;
+      }
+      #include <lights_physical_fragment>`,
+    );
+  if (dropPointShadows) withoutPointLightShadows(shader);
 }
 
 const METALLIC_MULTISCATTERING =
