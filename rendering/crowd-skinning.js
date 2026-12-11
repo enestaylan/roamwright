@@ -140,6 +140,8 @@ export function createCrowdBatch(scene, geometry, max, material, [depth, distanc
   mesh.count = 0;
   mesh.customDepthMaterial = depth;
   mesh.customDistanceMaterial = distance;
+  const bounds = new THREE.Sphere(new THREE.Vector3(), -1);
+  mesh.userData.mirrorBounds = bounds;
   scene.add(mesh);
   let first = null;
   if (depthFirst) {
@@ -161,6 +163,13 @@ export function createCrowdBatch(scene, geometry, max, material, [depth, distanc
     casts,
     casting: [depth, distance],
     depthFirst,
+    bounds,
+    minX: Infinity,
+    maxX: -Infinity,
+    minY: Infinity,
+    maxY: -Infinity,
+    minZ: Infinity,
+    maxZ: -Infinity,
     shadow: null,
     shadowRows: null,
     shadowCount: 0,
@@ -244,6 +253,7 @@ export function growCrowdBatch(scene, batch, newMax) {
   }
   newMesh.count = activeCount;
   newMesh.visible = oldMesh.visible;
+  if (batch.bounds) newMesh.userData.mirrorBounds = batch.bounds;
   scene.add(newMesh);
 
   let newFirst = null;
@@ -331,6 +341,17 @@ export function flushCrowdBatch(batch, depthFirst = true) {
     const drawFirst = depthFirst && count > 0;
     first.count = drawFirst ? count : 0;
     first.visible = drawFirst;
+  }
+  if (batch.bounds) {
+    if (count > 0 && batch.maxX >= batch.minX) {
+      const cx = (batch.minX + batch.maxX) * 0.5,
+        cy = (batch.minY + batch.maxY) * 0.5,
+        cz = (batch.minZ + batch.maxZ) * 0.5;
+      batch.bounds.center.set(cx, cy, cz);
+      batch.bounds.radius = Math.hypot(batch.maxX - cx, batch.maxY - cy, batch.maxZ - cz);
+    } else {
+      batch.bounds.radius = -1;
+    }
   }
   if (count > 0) {
     mesh.instanceMatrix.clearUpdateRanges();

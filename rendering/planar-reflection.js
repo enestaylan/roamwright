@@ -123,11 +123,30 @@ export function createPlanarReflection(options) {
     }
     return false;
   };
-  // Hides, for the mirror's pass alone, every drawn object whose bounds lie wholly outside the mask. Objects that choose
-  // their own pieces for a pass (onBeforeRender) or are never culled are left to themselves.
-  function cullToMask(viewProjection) {
+  // Hides, for the mirror's pass alone, depth-first prepass meshes (colorWrite off: they add no colour and double vertex
+  // submissions in a half-resolution reflection) and, when the water mask is active, every drawn object whose bounds lie
+  // wholly outside the mask. Dynamic unculled batches (crowds, beasts, grass) may supply a world-space Sphere at
+  // `object.userData.mirrorBounds` (negative radius means unbounded) to participate in mask culling.
+  function cullForMirror(viewProjection, useMask) {
     scene.traverseVisible(object => {
-      if (!(object.isMesh || object.isPoints || object.isLine) || !object.frustumCulled || object === mask.mesh) return;
+      if (!(object.isMesh || object.isPoints || object.isLine) || object === mask.mesh) return;
+      const material = object.material;
+      if (material && !Array.isArray(material) && material.colorWrite === false) {
+        object.visible = false;
+        culled.push(object);
+        return;
+      }
+      if (!useMask) return;
+      const mirrorBounds = object.userData?.mirrorBounds;
+      if (mirrorBounds) {
+        if (mirrorBounds.radius < 0) return;
+        const { center, radius } = mirrorBounds;
+        if (sphereShows(viewProjection.elements, center.x, center.y, center.z, radius)) return;
+        object.visible = false;
+        culled.push(object);
+        return;
+      }
+      if (!object.frustumCulled) return;
       const bounds = object.boundingSphere ?? object.geometry?.boundingSphere;
       if (!bounds) return;
       boundingSphere.copy(bounds).applyMatrix4(object.matrixWorld);
@@ -355,8 +374,12 @@ export function createPlanarReflection(options) {
         maskLaid = mask.mesh.visible = layMask(fitted);
         if (maskLaid) {
           reflectionCamera.layers.enable(maskLayer); // put back with the camera's other layers below
-          cullToMask(clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse));
+          cullForMirror(clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse), true);
+        } else {
+          cullForMirror(null, false);
         }
+      } else {
+        cullForMirror(null, false);
       }
       const cameraHeightAboveWater = Math.max(0, cp.y - waterLevel);
       const executeRender = () => {
