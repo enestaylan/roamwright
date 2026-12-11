@@ -44,7 +44,7 @@ function rigHorse(
     mesh = new THREE.SkinnedMesh(near, material);
   bindRig(mesh, rig);
   mesh.castShadow = mesh.receiveShadow = true;
-  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.1, 0.2), 2.6);
+  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.1, 0.2).multiplyScalar(Math.max(1, p.size)), 2.6 * Math.max(1, p.size));
   return { mesh, rig, near, far, seat: SEAT * K, s: new Float32Array(6) };
 }
 

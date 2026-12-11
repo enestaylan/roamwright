@@ -241,7 +241,7 @@ const NO_HANDS = { right: -1, left: -1, bones: BONES };
 function bendingHands(L, hold, joints) {
   if (!L.grip || L.handless) return NO_HANDS;
   const count = handOf(joints).count,
-    left = L.leftGrip || (!!hold && !!hold.r && !!(hold.both || hold.left));
+    left = L.leftGrip || (!!hold && !!hold.r && !!(hold.both || hold.left || (hold.supportGrip && !L.horse && !L.onearm)));
   return { right: BONES, left: left ? BONES + count : -1, bones: BONES + count * (left ? 2 : 1) };
 }
 

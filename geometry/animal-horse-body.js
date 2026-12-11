@@ -13,14 +13,8 @@ import { bard, tackUp } from './animal-horse-tack.js';
 import { EYE, MOUTH, boneUnder, closeCheekAt, closeHeadLength, headSkin, headStations } from './animal-horse-head.js';
 import { BONE, LEGS } from '../motion/quadruped.js';
 
-// ════════════════════════════════════════════════════════════════════════
-//  A horse, built on the four-legged skeleton (motion/quadruped.js): nose to +z, hooves at y 0. The body is laid out in
-//  withers heights (the withers at 1) and scaled to its size: a riding horse stands 1.5 m at the withers, a noble's taller and
-//  finer, a draught horse heavy, with feathered heels, a mule smaller with long ears; a world adds builds of its own (a hardy
-//  pony of the steppe, say) as rows of the same numbers. Its coat's colours are worked out in animal-horse-coat.js, its mane and
-//  tail in animal-horse-hair.js. Arithmetic only, so a pool's workers can build a rider's horse ahead of need;
-//  rendering/animal-horse-figure.js puts it on its bones.
-// ════════════════════════════════════════════════════════════════════════
+// The skeleton faces +z with hooves at y=0. Body stations are in withers heights.
+// Workers build these arrays before the renderer attaches them to the bones.
 const WITHERS = 1.5, // a riding horse's withers, metres
   SEAT = 1.02, // the saddle's seat, in withers heights
   HORN = [0.05, 0.045, 0.04],
@@ -35,7 +29,9 @@ const WITHERS = 1.5, // a riding horse's withers, metres
 // also has chest: the breast's width against a horse's; upright: a short mane standing up off the crest; tuft: a thin tail with its
 // long hair only below; mealy: pale points (muzzle, eyes, belly).
 /** The horse builds the kit knows, by name: `riding`, `fine`, `draught` and `mule`; a world passes rows of its own in
- * `horseBuilds` (geometry/animal-options.js), each the same numbers. */
+ * `horseBuilds` (geometry/animal-options.js), each the same numbers. A build may give the mane and tail
+ * an sRGB `hairColour`, omit the saddle and cloth with `seatless`, and shorten the stirrup leathers by
+ * `stirrupLift` (withers heights). These trappings are only built when requested. */
 export const HORSE_BUILDS = {
   riding: { size: 1, girth: 1, bone: 1, neck: [1, 1, 0.52], head: 1.1, ear: 1.15, mane: 1, tail: 1, feather: 0 },
   fine: { size: 1.05, girth: 0.94, bone: 0.9, neck: [1.08, 0.9, 0.72], head: 1.02, ear: 1.1, mane: 0.9, tail: 1.1, feather: 0 },
@@ -420,6 +416,7 @@ function horseParts(hex, cloth, tack, p, q, marked, options = NO_ANIMAL_OPTIONS,
     coat = { ...(hex === null ? codedCoat(marked) : coatOf(hex, marked)), mealy: p.mealy, fbm: animalNoise(options).fbm },
     S = trunkStations(A, p),
     HM = headMatrix(A, K);
+  if (p.hairColour != null) coat.hair = C(p.hairColour);
   b.sk = [];
   b.sk2 = [];
   b.skw = [];

@@ -58,45 +58,47 @@ function tackUp(b, S, A, p, cloth, q, HM, K) {
       col[2] = cloth[2] * edge * weave;
       col[3] = WOVEN;
     };
-  tube(
-    b,
-    [zF - 0.44, zF - 0.34, zF - 0.2, zF - 0.06, zF + 0.0].map(z => over(S, z, 0.008)),
-    {
-      chain: TRUNK,
-      arc: [-0.62, Math.PI + 0.62],
-      around,
-      sub: fine ? 2 : 1,
-      coat: woven,
-    },
-  );
-  // the saddle: a seat between a pommel and a cantle, and a flap down each side
-  tube(
-    b,
-    [
-      over(S, zF - 0.37, 0.02, 0.07),
-      over(S, zF - 0.33, 0.022, 0.035),
-      over(S, zF - 0.22, 0.022, 0.012),
-      over(S, zF - 0.1, 0.022, 0.03),
-      over(S, zF - 0.06, 0.02, 0.075),
-      over(S, zF - 0.035, 0.012, 0.03),
-    ],
-    {
-      chain: TRUNK,
-      arc: [0.5, Math.PI - 0.5],
-      around: fine ? 12 : 6,
-      sub: fine ? 2 : 1,
-      coat: plain(LEATHER),
-    },
-  );
-  for (const [a0, a1] of [
-    [-0.42, 0.62],
-    [Math.PI - 0.62, Math.PI + 0.42],
-  ])
+  if (!p.seatless) {
     tube(
       b,
-      [zF - 0.3, zF - 0.2, zF - 0.1].map(z => over(S, z, 0.017)),
-      { chain: TRUNK, arc: [a0, a1], around: fine ? 6 : 4, sub: 1, coat: plain(WORN) },
+      [zF - 0.44, zF - 0.34, zF - 0.2, zF - 0.06, zF + 0.0].map(z => over(S, z, 0.008)),
+      {
+        chain: TRUNK,
+        arc: [-0.62, Math.PI + 0.62],
+        around,
+        sub: fine ? 2 : 1,
+        coat: woven,
+      },
     );
+    // the saddle: a seat between a pommel and a cantle, and a flap down each side
+    tube(
+      b,
+      [
+        over(S, zF - 0.37, 0.02, 0.07),
+        over(S, zF - 0.33, 0.022, 0.035),
+        over(S, zF - 0.22, 0.022, 0.012),
+        over(S, zF - 0.1, 0.022, 0.03),
+        over(S, zF - 0.06, 0.02, 0.075),
+        over(S, zF - 0.035, 0.012, 0.03),
+      ],
+      {
+        chain: TRUNK,
+        arc: [0.5, Math.PI - 0.5],
+        around: fine ? 12 : 6,
+        sub: fine ? 2 : 1,
+        coat: plain(LEATHER),
+      },
+    );
+    for (const [a0, a1] of [
+      [-0.42, 0.62],
+      [Math.PI - 0.62, Math.PI + 0.42],
+    ])
+      tube(
+        b,
+        [zF - 0.3, zF - 0.2, zF - 0.1].map(z => over(S, z, 0.017)),
+        { chain: TRUNK, arc: [a0, a1], around: fine ? 6 : 4, sub: 1, coat: plain(WORN) },
+      );
+  }
   // the girth, behind the elbows
   tube(
     b,
@@ -105,14 +107,16 @@ function tackUp(b, S, A, p, cloth, q, HM, K) {
   );
   // stirrups on their leathers
   const side = sectionAt(S, zF - 0.19),
-    out = side[2] - 0.012;
+    out = side[2] - 0.012,
+    lift = p.stirrupLift || 0;
   b.bone = BONE.chest;
   for (const s of [-1, 1]) {
     b.tv = POLISHED;
-    b.add(SHAPES.box, LEATHER, TRS(s * out, 0.52, zF - 0.19, 0.008, 0.33, 0.022));
+    b.add(SHAPES.box, LEATHER, TRS(s * out, 0.52 + lift / 2, zF - 0.19, 0.008, 0.33 - lift, 0.022));
     b.tv = METAL;
-    b.add(SHAPES.box, IRON, TRS(s * out, 0.46, zF - 0.19, 0.06, 0.008, 0.04));
-    for (const e of [-1, 1]) b.add(SHAPES.box, IRON, TRS(s * out + e * 0.028, 0.46, zF - 0.19, 0.007, 0.065, 0.026, 0, 0, -e * 0.22));
+    b.add(SHAPES.box, IRON, TRS(s * out, 0.46 + lift, zF - 0.19, 0.06, 0.008, 0.04));
+    for (const e of [-1, 1])
+      b.add(SHAPES.box, IRON, TRS(s * out + e * 0.028, 0.46 + lift, zF - 0.19, 0.007, 0.065, 0.026, 0, 0, -e * 0.22));
   }
   // the bridle, on the head, and where the reins are buckled to its bit
   const M0 = b.M;

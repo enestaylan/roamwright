@@ -214,3 +214,17 @@ test('the pose: a wingbeat in the air, the legs down and the wings raised on the
     'it stands as high as its legs are long',
   );
 });
+
+test('a hornless long snout has a weighted jaw hinge without changing the other form in the same process', () => {
+  const base = dragonParts(LOOK);
+  const form = { ...DRAGON, head: { ...DRAGON.head, snout: [0.64, 0.48, 1.1, 1.65], fangedJaw: true, horns: false }, backPlates: false };
+  const parts = dragonParts(LOOK, form),
+    material = new THREE.MeshBasicMaterial();
+  const rig = createDragonFigure({ look: LOOK, form, parts, material });
+  assert.ok(rig.jaw.isBone);
+  assert.equal(lastBone(parts[0]), lastBone(base[0]) + 1);
+  assert.deepEqual(dragonParts(LOOK)[0].position, base[0].position);
+  assert.notDeepEqual(parts[0].position, base[0].position);
+  rig.group.traverse(child => child.geometry?.dispose());
+  material.dispose();
+});
