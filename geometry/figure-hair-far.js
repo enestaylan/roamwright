@@ -148,4 +148,4 @@ function farHair(fig, head) {
   tie(fig, head, style);
 }
 
-export { OVER, bind, fallShape, farHair };
+export { OVER, bind, fall, fallShape, farHair };

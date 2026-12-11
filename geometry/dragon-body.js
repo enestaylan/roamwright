@@ -107,27 +107,51 @@ export function dragonParts(look, form = DRAGON) {
   b.bone = m.headBone;
   b.oy = m.head.at[1];
   b.oz = m.head.at[2];
-  b.sculpt(sculptMesh('dragon', 7, snoutFn(...m.head.snout)), hide, accent, null, 1);
+  b.sculpt(sculptMesh('dragon:' + m.head.snout.join(','), 7, snoutFn(...m.head.snout)), hide, accent, null, 1);
   b.oy = b.oz = 0;
   for (const s of [-1, 1]) {
     b.bone = m.headBone;
-    b.add(U.cone6, accent, TRS(s * 0.4, 3.2, 8.5, 0.26, 1.5, 0.26, 0, -1.1, -s * 0.2));
-    b.add(U.sph, [1, 0.8, 0.3], TRS(s * 0.42, 3.0, 9.45, 0.16, 0.13, 0.16));
+    if (m.head.horns !== false)
+      b.add(U.cone6, accent, TRS(s * 0.4, m.head.at[1] + 0.45, m.head.at[2] - 0.4, 0.26, 1.5, 0.26, 0, -1.1, -s * 0.2));
+    b.add(
+      U.sph,
+      [1, 0.8, 0.3],
+      TRS(s * (m.head.snout[0] / 0.75) * 0.42, m.head.at[1] + 0.25, 9.45 + (m.head.at[2] - 8.9), 0.16, 0.13, 0.16),
+    );
+  }
+  if (m.head.fangedJaw) {
+    const [, y, z] = m.head.at,
+      [width, depth, length, muzzle] = m.head.snout;
+    const reach = length * (1 + muzzle);
+    b.bone = m.legBone + 4 * m.hips.length;
+    b.add(U.sph, hide, TRS(0, y - depth * 0.73, z + reach * 0.38, width * 1.34, depth * 0.64, reach * 1.22));
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 8; i++) {
+        const u = i / 8,
+          x = side * width * (0.53 - 0.34 * u);
+        const along = z + reach * (0.03 + u * 0.91);
+        b.bone = m.headBone;
+        b.add(U.cone6, C(0xc8b998), TRS(x, y - depth * (0.61 - 0.15 * u), along, 0.055, i % 3 === 0 ? 0.31 : 0.18, 0.06, 0, Math.PI));
+        b.bone = m.legBone + 4 * m.hips.length;
+        b.add(U.cone6, C(0xb7ac92), TRS(x * 0.96, y - depth * 0.52, along - reach * 0.034, 0.045, 0.16, 0.05));
+      }
+    }
   }
   b.bone = 0;
   m.hips.forEach((hip, i) => dragonLeg(b, hip, m.legBone + i * 4, hide, accent, m.hindSize, m.legLengths, m.sole));
-  for (let i = 1; i < spine.length - 1; i++)
-    for (let k = 0; k < 2; k++) {
-      // the plates along the back, each on the bone under it
-      const a = spine[i],
-        n = spine[i + 1],
-        t = k / 2,
-        z = lerp(a[0], n[0], t),
-        sz = lerp(a[1], n[1], t),
-        w = dragonWeight(z, m.chain);
-      b.bone = w[2] >= 0.5 ? w[0] : w[1];
-      b.add(U.pyr, accent, TRS(0, lerp(a[3] + a[2], n[3] + n[2], t) - 0.1, z, 0.18 + sz * 0.1, 0.25 + sz * 0.3, 0.6));
-    }
+  if (form.backPlates !== false)
+    for (let i = 1; i < spine.length - 1; i++)
+      for (let k = 0; k < 2; k++) {
+        // the plates along the back, each on the bone under it
+        const a = spine[i],
+          n = spine[i + 1],
+          t = k / 2,
+          z = lerp(a[0], n[0], t),
+          sz = lerp(a[1], n[1], t),
+          w = dragonWeight(z, m.chain);
+        b.bone = w[2] >= 0.5 ? w[0] : w[1];
+        b.add(U.pyr, accent, TRS(0, lerp(a[3] + a[2], n[3] + n[2], t) - 0.1, z, 0.18 + sz * 0.1, 0.25 + sz * 0.3, 0.6));
+      }
   b.bone = 0;
   return [b.parts(true), dragonWingParts(-1, hide, accent, form.wings), dragonWingParts(1, hide, accent, form.wings)];
 }

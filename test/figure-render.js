@@ -16,6 +16,8 @@ const LOOK = {
   c2: 0x302010,
   item: 'sword',
   mask: 'plain',
+  limbFolds: [0.075, 0.075, -0.085, -0.085],
+  barefoot: true,
 };
 
 // A person put together from the bodies a figure builder made draws its near mesh and its far one, skinned to one skeleton,

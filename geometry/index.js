@@ -80,6 +80,7 @@ export {
   domeReach,
 } from './cavern-rock.js';
 export { BEDDED_BUTTE_DEFAULTS, ESCARPMENT_CLIFF_DEFAULTS, createBeddedButte, createEscarpmentCliff } from './cliff-sheets.js';
+export { faceAt, faceOpening } from './face-opening.js';
 export { QUARRY_FACE_DEFAULTS, buildQuarryFace, defaultQuarryNoise } from './quarry-face.js';
 export { buildQuarryBenches } from './quarry-pit.js';
 export { buildQuarryDrift, createQuarryDriftRoof } from './quarry-drift.js';
@@ -159,10 +160,12 @@ export { bridgeSpanPath, bridgeSpanPaths, planBridgeFrame, planRoadBridges } fro
 export {
   ARCH_BRIDGE_DEFAULTS,
   SEGMENTAL_BRIDGE_DEFAULTS,
+  bridgeAxes,
   buildArchBridge,
   buildSegmentalBridge,
   buildStoneBridge,
 } from './bridge-masonry.js';
+export { ARCADE_BRIDGE_DEFAULTS, buildArcadeBridge } from './arcade-bridge.js';
 export {
   AVENUE_CEDAR,
   PAVED_ROAD,
@@ -242,6 +245,7 @@ export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
 export { createTownPalace } from './town-palace.js';
 export { createTownTemple, templeFacing } from './town-temple.js';
+export { AMPHITHEATRE_DEFAULTS, buildAmphitheatre } from './amphitheatre.js';
 export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
 export { createKitTowers } from './house-kit-towers.js';
 export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from './banner-line.js';
@@ -300,7 +304,7 @@ export { boneHelm } from './figure-headwear.js';
 export { wallLizardParts } from './wall-lizard.js';
 export { wallLizardPerches, WALL_PERCH_STRIDE } from './wall-lizard-perches.js';
 export { catBodies, catRig } from './animal-cat-body.js';
-export { FLY_LOOK, flyShape } from './flier-shapes.js';
+export { FLY_LOOK, butterflyShape, flyShape, waspShape } from './flier-shapes.js';
 export { addSegmentedTail } from './segmented-tail.js';
 export { membrane } from './membrane.js';
 export {
@@ -375,6 +379,9 @@ export {
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
 export { buildTimberBay } from './timber-bay.js';
 export { buildLogTrack, buildTimberDeck } from './timber-deck.js';
+export { appendCanineHead } from './animal-canine-body.js';
+export { fishBody, fishJoints } from './fish-body.js';
+export { scorpionBody, scorpionLayout } from './scorpion.js';
 export { montaneTree } from './montane-woods.js';
 export { createTableland, mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
 export { gradeTrailCells, gradedTrailHeight } from './trail-grade.js';
