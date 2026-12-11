@@ -193,11 +193,12 @@ export function foliageColorGLSL({ scale }) {
   return `/* glsl */
       vec3 bw = abs(vLN); bw *= bw; bw /= (bw.x + bw.y + bw.z);
       vec3 tp = vL + vSeed;
-      float n = texture2D(uTex, tp.zy * ${scale}).r * bw.x + texture2D(uTex, tp.xz * ${scale}).r * bw.y + texture2D(uTex, tp.xy * ${scale}).r * bw.z;
+      vec2 nf = texture2D(uTex, tp.zy * ${scale}).rg * bw.x + texture2D(uTex, tp.xz * ${scale}).rg * bw.y + texture2D(uTex, tp.xy * ${scale}).rg * bw.z;
+      float n = nf.x;
       gH = n;
       if (vLeaf > 0.5) {
         float rim = 1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal)));
-        float n2 = texture2D(uTex, tp.zy * ${scale} * 2.7).r * bw.x + texture2D(uTex, tp.xz * ${scale} * 2.7).r * bw.y + texture2D(uTex, tp.xy * ${scale} * 2.7).r * bw.z;
+        float n2 = nf.y;
         if (n < rim * rim * 1.05 - 0.1 || n * 0.6 + n2 * 0.4 < 0.2 + rim * 0.12) discard;      // ragged silhouette, and gaps between the leaf sprays
         diffuseColor.rgb *= 0.42 + n * 0.9 + n2 * 0.35;
       } else diffuseColor.rgb *= 0.62 + n * 0.75;`;

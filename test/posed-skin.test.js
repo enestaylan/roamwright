@@ -89,3 +89,43 @@ test('frame beasts draw each beast at its level and moment, as instances', async
   assert.ok(shown.every(child => child.count === 1));
   assert.equal(group.children.length, 2 * 2 * 5);
 });
+
+test('frame beasts support per-level materials, warm each distinct material, and skip receiveShadow on unshadowed meshes when requested', async () => {
+  const { mesh, knee } = stalk();
+  const frames = await bakeStrideFrames({ mesh, root: mesh, moments: 2, pose: (phase, moving) => (knee.rotation.z = moving ? phase : 0) });
+  const nearMat = new THREE.MeshStandardMaterial(),
+    farMat = new THREE.MeshLambertMaterial(),
+    warmed = [],
+    makeBeasts = createFrameBeasts({
+      camera: { position: { x: 0, z: 0 } },
+      material: () => nearMat,
+      warmShaders: m => {
+        warmed.push(m.material);
+        return Promise.resolve();
+      },
+      unshadowedReceivesShadow: false,
+      levels: [
+        { ...frames, stride: 2 },
+        { ...frames, stride: 2, from: 100, material: farMat },
+        { ...frames, stride: 2, from: 220, material: farMat },
+      ],
+    }),
+    group = new THREE.Group(),
+    beasts = makeBeasts(group, 2);
+  await Promise.resolve();
+  assert.ok(beasts.ready());
+  assert.deepEqual(warmed, [nearMat, farMat], 'each distinct material is warmed once');
+  const tint = new THREE.Color(1, 1, 1);
+  beasts.begin();
+  beasts.beast(0, 0, 10, 0, 0, 0, tint, 1, true);
+  beasts.beast(0, 0, 260, 0, 0, 0, tint, 1, false);
+  beasts.end();
+  const shown = group.children.filter(child => child.visible);
+  assert.equal(shown.length, 2);
+  const nearMesh = shown.find(m => m.castShadow),
+    farMesh = shown.find(m => !m.castShadow);
+  assert.strictEqual(nearMesh.material, nearMat);
+  assert.equal(nearMesh.receiveShadow, true);
+  assert.strictEqual(farMesh.material, farMat);
+  assert.equal(farMesh.receiveShadow, false);
+});

@@ -315,6 +315,12 @@ export function createCrowdUpdater({
       batch.rows.array[batch.count * 2] = poseRow;
       batch.rows.array[batch.count * 2 + 1] = g.row;
       batch.count++;
+      if (x - radius < batch.minX) batch.minX = x - radius;
+      if (x + radius > batch.maxX) batch.maxX = x + radius;
+      if (y - 0.25 < batch.minY) batch.minY = y - 0.25;
+      if (y + 2.2 * scale > batch.maxY) batch.maxY = y + 2.2 * scale;
+      if (z - radius < batch.minZ) batch.minZ = z - radius;
+      if (z + radius > batch.maxZ) batch.maxZ = z + radius;
     }
     if (casts && batch.shadowRows) {
       const si = batch.shadowCount++;
@@ -390,6 +396,8 @@ export function createCrowdUpdater({
     for (const batch of batchList) {
       batch.count = 0;
       batch.shadowCount = 0;
+      batch.minX = batch.minY = batch.minZ = Infinity;
+      batch.maxX = batch.maxY = batch.maxZ = -Infinity;
     }
     const now = getTime();
     alarms.expire(now);

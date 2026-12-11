@@ -497,3 +497,51 @@ test('prepare paces custom GPU upload tasks through the shared budget, GPU fence
   assert.deepEqual(deletedSyncs, createdSyncs, 'cleaned up every fence sync');
   preShow.dispose();
 });
+
+test('prepare warms each material and layout into every pass target format, culled by that pass or not', async () => {
+  const renderer = mockRenderer();
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  const liveTarget = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
+  // a mirror's target: same colour format, no multisampling, so its native pipelines are its own
+  const mirrorTarget = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType });
+  const sameAsLive = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+  renderer.setRenderTarget(liveTarget);
+  const preShow = createPreShow({
+    renderer,
+    scene,
+    camera,
+    target: () => liveTarget,
+    passTargets: () => [mirrorTarget, null, sameAsLive],
+    painted: async () => {},
+  });
+  const material = new THREE.MeshStandardMaterial();
+  const group = new THREE.Group();
+  group.visible = false;
+  const a = new THREE.Mesh(makeBoxGeometry(), material),
+    b = new THREE.Mesh(makeBoxGeometry(), material);
+  a.userData.mirrorBounds = { radius: -1 }; // a pass's own culling plays no part in what is warmed
+  group.add(a, b);
+  scene.add(group);
+  await preShow.prepare(group);
+  const warmed = renderer.renders.filter(r => r.drawn[0]?.drawCount === 3);
+  assert.equal(warmed.length, 2, 'one warm draw per distinct target format: the scene target and the mirror target');
+  assert.notEqual(warmed[0].target, warmed[1].target, 'into two different 1x1 targets');
+  assert.equal(warmed[0].target.samples, 4);
+  assert.equal(warmed[1].target.samples, 0);
+  assert.equal(renderer.renders.length, 3, 'the second mesh, same material and layout, only uploads');
+  assert.equal(renderer.getRenderTarget(), liveTarget);
+
+  // with the scene drawn straight to the screen, the mirror's format is still warmed
+  const direct = createPreShow({ renderer, scene, camera, passTargets: () => [mirrorTarget], painted: async () => {} });
+  renderer.renders.length = 0;
+  const c = new THREE.Mesh(makeBoxGeometry(), new THREE.MeshLambertMaterial());
+  group.add(c);
+  await direct.prepare(c);
+  assert.equal(renderer.renders.length, 1);
+  assert.equal(renderer.renders[0].drawn[0].drawCount, 3);
+  assert.equal(renderer.renders[0].target.samples, 0);
+  preShow.dispose();
+  direct.dispose();
+  for (const t of [liveTarget, mirrorTarget, sameAsLive]) t.dispose();
+});

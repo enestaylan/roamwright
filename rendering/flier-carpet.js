@@ -163,6 +163,7 @@ export function createCanineStrideCast(config) {
  * @param {number} [options.swerve] Lateral weave amplitude in metres.
  * @param {number} [options.climbing] Share of climbing creatures.
  * @param {number} [options.climb] Climb lift in metres.
+ * @param {boolean | null} [options.castShadow=null] Optional shadow-casting override across all LOD levels (null uses `levels[k].shadow`).
  * @returns {{ mesh: THREE.Group, flow: (t: number, x0: number, z0: number, yaw: number, ground: (x: number, z: number) => number, speed?: number | null) => void, update: Function }}
  */
 export function createCarpetSwarm({
@@ -184,6 +185,7 @@ export function createCarpetSwarm({
   swerve,
   climbing,
   climb,
+  castShadow = null,
 }) {
   const activeRun = geometry ? { levels: [[geometry]], stride: 1 } : run,
     mesh = new THREE.Group(),
@@ -191,7 +193,11 @@ export function createCarpetSwarm({
       frames.map(geo => {
         const m = new THREE.InstancedMesh(geo, material, count);
         m.frustumCulled = false;
-        m.castShadow = levels[k]?.shadow ?? false;
+        m.castShadow = castShadow !== null ? castShadow : (levels[k]?.shadow ?? false);
+        m.visible = false;
+        m.count = 0;
+        m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        m.userData.mirrorBounds = new THREE.Sphere(new THREE.Vector3(), -1);
         mesh.add(m);
         return m;
       }),
@@ -200,6 +206,7 @@ export function createCarpetSwarm({
     reach = meshes.map((_, k) => levels[k]?.from ?? 0),
     matrices = meshes.map(row => row.map(m => m.instanceMatrix.array)),
     counts = meshes.map(() => new Int32Array(moments)),
+    boundRadius = Math.hypot((length ?? 14) * spread, (width ?? 7) * spread) * 0.75 + 2,
     flight = createCarpetFlight({
       count,
       spread,
@@ -223,12 +230,25 @@ export function createCarpetSwarm({
 
   function flow(t, x0, z0, yaw, ground, speed = null) {
     flight.place(t, x0, z0, yaw, ground, camera.position.x, camera.position.z, matrices, counts, speed);
+    const cy = ground(x0, z0) + 1;
     for (let l = 0; l < meshes.length; l++) {
       const row = meshes[l],
         c = counts[l];
       for (let k = 0; k < moments; k++) {
-        row[k].count = c[k];
-        row[k].instanceMatrix.needsUpdate = true;
+        const m = row[k],
+          n = c[k];
+        m.count = n;
+        m.visible = n > 0;
+        const bounds = m.userData.mirrorBounds;
+        if (n > 0) {
+          bounds.center.set(x0, cy, z0);
+          bounds.radius = boundRadius;
+          m.instanceMatrix.clearUpdateRanges();
+          m.instanceMatrix.addUpdateRange(0, n * 16);
+          m.instanceMatrix.needsUpdate = true;
+        } else {
+          bounds.radius = -1;
+        }
       }
     }
   }

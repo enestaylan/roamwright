@@ -547,3 +547,63 @@ test('of two waters equally in view, the one a world ranks higher for its scenes
   assert.equal(pass.mirror.ownerId, 'east-pond', 'the water ranked twice as high for its scenes takes the mirror');
   pass.dispose();
 });
+
+test('planar reflection hides depth-only prepass meshes and culls dynamic mirrorBounds outside the water mask', () => {
+  const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.25, 2000);
+  camera.position.set(0, 12, 30);
+  camera.lookAt(0, 0, -40);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+
+  const seenDuringRender = {};
+  const renderer = createMockRenderer();
+  const origRender = renderer.render.bind(renderer);
+  const scene = new THREE.Scene();
+
+  const depthPrepass = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshBasicMaterial({ colorWrite: false }));
+  depthPrepass.frustumCulled = false;
+
+  const offMaskBatch = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshBasicMaterial());
+  offMaskBatch.frustumCulled = false;
+  offMaskBatch.userData.mirrorBounds = new THREE.Sphere(new THREE.Vector3(200, 10, -40), 5);
+
+  const onMaskBatch = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshBasicMaterial());
+  onMaskBatch.frustumCulled = false;
+  onMaskBatch.userData.mirrorBounds = new THREE.Sphere(new THREE.Vector3(0, 2, -40), 8);
+
+  const unboundedBatch = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshBasicMaterial());
+  unboundedBatch.frustumCulled = false;
+  unboundedBatch.userData.mirrorBounds = new THREE.Sphere(new THREE.Vector3(200, 10, -40), -1);
+
+  scene.add(depthPrepass, offMaskBatch, onMaskBatch, unboundedBatch);
+
+  renderer.render = (sc, cam) => {
+    seenDuringRender.depthPrepass = depthPrepass.visible;
+    seenDuringRender.offMaskBatch = offMaskBatch.visible;
+    seenDuringRender.onMaskBatch = onMaskBatch.visible;
+    seenDuringRender.unboundedBatch = unboundedBatch.visible;
+    return origRender(sc, cam);
+  };
+
+  const uniforms = makeUniforms(0);
+  const pass = createPlanarReflection({
+    camera,
+    renderer,
+    scene,
+    drawnSize: () => [1280, 720],
+    waterCells: () => [-10, -50, 0, -50],
+    cellSize: 10,
+    scale: 0.5,
+  });
+
+  pass.renderMirror(uniforms, 0, 1, false, 1);
+
+  assert.equal(seenDuringRender.depthPrepass, false, 'depth-only prepass is hidden during the mirror pass');
+  assert.equal(seenDuringRender.offMaskBatch, false, 'dynamic batch outside water mask is culled during the mirror pass');
+  assert.equal(seenDuringRender.onMaskBatch, true, 'dynamic batch overlapping water mask stays visible');
+  assert.equal(seenDuringRender.unboundedBatch, true, 'dynamic batch with negative mirrorBounds radius is not culled');
+
+  assert.equal(depthPrepass.visible, true, 'depth-only prepass visibility is restored after mirror pass');
+  assert.equal(offMaskBatch.visible, true, 'culled dynamic batch visibility is restored after mirror pass');
+  pass.dispose();
+});

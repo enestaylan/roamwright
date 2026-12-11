@@ -123,16 +123,25 @@ export function createPlanarReflection(options) {
     }
     return false;
   };
-  // Hides, for the mirror's pass alone, every drawn object whose bounds lie wholly outside the mask. Objects that choose
-  // their own pieces for a pass (onBeforeRender) or are never culled are left to themselves.
-  function cullToMask(viewProjection) {
+  // Hides, for the mirror's pass alone, depth-first prepass meshes (colorWrite off: they add no colour and double vertex
+  // submissions in a half-resolution reflection) and, while the water mask is laid (`viewProjection` given), every drawn
+  // object whose bounds lie wholly outside it. A dynamic batch that is never culled may give its world-space bounds as a
+  // Sphere at `userData.mirrorBounds` (a negative radius: unbounded) to be judged too.
+  function cullForMirror(viewProjection) {
     scene.traverseVisible(object => {
-      if (!(object.isMesh || object.isPoints || object.isLine) || !object.frustumCulled || object === mask.mesh) return;
-      const bounds = object.boundingSphere ?? object.geometry?.boundingSphere;
-      if (!bounds) return;
-      boundingSphere.copy(bounds).applyMatrix4(object.matrixWorld);
-      const { center, radius } = boundingSphere;
-      if (sphereShows(viewProjection.elements, center.x, center.y, center.z, radius)) return;
+      if (!(object.isMesh || object.isPoints || object.isLine) || object === mask.mesh) return;
+      const material = object.material;
+      if (!(material && !Array.isArray(material) && material.colorWrite === false)) {
+        if (!viewProjection) return;
+        let sphere = object.userData?.mirrorBounds;
+        if (sphere?.radius < 0 || (!sphere && !object.frustumCulled)) return;
+        if (!sphere) {
+          const bounds = object.boundingSphere ?? object.geometry?.boundingSphere;
+          if (!bounds) return;
+          sphere = boundingSphere.copy(bounds).applyMatrix4(object.matrixWorld);
+        }
+        if (sphereShows(viewProjection.elements, sphere.center.x, sphere.center.y, sphere.center.z, sphere.radius)) return;
+      }
       object.visible = false;
       culled.push(object);
     });
@@ -353,11 +362,9 @@ export function createPlanarReflection(options) {
         M.rt.scissorTest = true;
         renderer.setRenderTarget(M.rt);
         maskLaid = mask.mesh.visible = layMask(fitted);
-        if (maskLaid) {
-          reflectionCamera.layers.enable(maskLayer); // put back with the camera's other layers below
-          cullToMask(clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse));
-        }
+        if (maskLaid) reflectionCamera.layers.enable(maskLayer); // put back with the camera's other layers below
       }
+      cullForMirror(maskLaid ? clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse) : null);
       const cameraHeightAboveWater = Math.max(0, cp.y - waterLevel);
       const executeRender = () => {
         renderer.render(scene, reflectionCamera);

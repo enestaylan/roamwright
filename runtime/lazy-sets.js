@@ -24,6 +24,41 @@ export function createBreather({ budgetMs = 6, behindBar = () => false, yieldFra
 }
 
 /**
+ * Keeps what a builder adds to `parent` from being drawn while it is built: `breathe` hides every child added to `parent` since
+ * the veil was made (and still shown) before it waits for the next frame, and `lift()` shows them again once the building is
+ * done, for the caller to warm and hand over. Between two breaths a builder may add a mesh before its programs are compiled; the
+ * frames it gives back would draw it in whichever pass meets it first (a water mirror's, often, at a distance the screen's own
+ * camera does not see it from) and link its programs in that frame. A child added hidden is left as it is.
+ *
+ * @param {{ children: { visible: boolean }[] }} parent The group a builder adds to.
+ * @param {() => Promise<void>} breathe The builder's breather ({@link createBreather}).
+ * @returns {{ breathe: () => Promise<void>, lift: () => void }}
+ */
+export function createBuildVeil(parent, breathe) {
+  const from = parent.children.length,
+    veiled = new Set();
+  const hide = () => {
+    for (let i = from; i < parent.children.length; i++) {
+      const child = parent.children[i];
+      if (child.visible) {
+        child.visible = false;
+        veiled.add(child);
+      }
+    }
+  };
+  return {
+    breathe: async () => {
+      hide();
+      await breathe();
+    },
+    lift: () => {
+      for (const child of veiled) child.visible = true;
+      veiled.clear();
+    },
+  };
+}
+
+/**
  * Sets that are declared when a land is built and raised only when first needed: what a staged scene needs standing at its
  * place (a camp, a ruin, a tower), or anything else too dear to build for a visitor who never goes there. A set is declared with
  * its place and reach and a `load()` that fetches its builder; it is raised the first time someone asks for it (`raise`) or
