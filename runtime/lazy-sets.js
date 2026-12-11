@@ -28,7 +28,9 @@ export function createBreather({ budgetMs = 6, behindBar = () => false, yieldFra
  * the veil was made (and still shown) before it waits for the next frame, and `lift()` shows them again once the building is
  * done, for the caller to warm and hand over. Between two breaths a builder may add a mesh before its programs are compiled; the
  * frames it gives back would draw it in whichever pass meets it first (a water mirror's, often, at a distance the screen's own
- * camera does not see it from) and link its programs in that frame. A child added hidden is left as it is.
+ * camera does not see it from) and link its programs in that frame. A child added hidden is left as it is. Once lifted, the
+ * veil's `breathe` only waits: a builder that goes on after its set stands (a camp raised when the reader reaches its chapter,
+ * parts kept to the book's time) keeps its breather, and what it adds then is drawn as it comes, never hidden for good.
  *
  * @param {{ children: { visible: boolean }[] }} parent The group a builder adds to.
  * @param {() => Promise<void>} breathe The builder's breather ({@link createBreather}).
@@ -37,6 +39,7 @@ export function createBreather({ budgetMs = 6, behindBar = () => false, yieldFra
 export function createBuildVeil(parent, breathe) {
   const from = parent.children.length,
     veiled = new Set();
+  let lifted = false;
   const hide = () => {
     for (let i = from; i < parent.children.length; i++) {
       const child = parent.children[i];
@@ -48,10 +51,11 @@ export function createBuildVeil(parent, breathe) {
   };
   return {
     breathe: async () => {
-      hide();
+      if (!lifted) hide();
       await breathe();
     },
     lift: () => {
+      lifted = true;
       for (const child of veiled) child.visible = true;
       veiled.clear();
     },

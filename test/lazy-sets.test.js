@@ -239,4 +239,11 @@ test('a build veil hides what a builder adds at each breath and shows it again w
     parent.children.map(c => c.visible),
     [true, true, false, true],
   );
+  // after the lift its breaths only wait: what a builder adds later (a camp raised at its chapter) is never hidden
+  const after = { visible: true };
+  parent.children.push(after);
+  await veil.breathe();
+  assert.equal(breaths, 3);
+  assert.equal(after.visible, true);
+  assert.deepEqual(seenAtBreath[2], [true, true, false, true, true]);
 });
