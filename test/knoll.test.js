@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../index.js';
-import { KNOLL_PROFILE, knollRings, layKnoll } from '../geometry/knoll.js';
+import { KNOLL_PROFILE, KNOLL_TIERS, knollRings, layKnoll } from '../geometry/knoll.js';
 
 // A plain at 2 m sloping gently east, and a smooth noise in 0..1.
 const ground = (x, z) => 2 + x * 0.01 + z * 0;
@@ -57,4 +57,26 @@ test('a knoll is laid as triangles lit from outside and above, every corner colo
   let up = 0;
   for (let v = 0; v < position.count; v++) if (Math.hypot(position.getX(v), position.getZ(v)) < 1e-6) up = Math.max(up, normal.getY(v));
   assert.ok(up > 0.9, `the middle faces up (${up.toFixed(2)})`);
+});
+
+test('a lower tier lays a knoll with fewer points round and fewer rings, keeping its sand, its foot, its brow and its middle', () => {
+  const high = knollRings({ x: 0, z: 0, radius, level: 9, ground, noise }),
+    medium = knollRings({ x: 0, z: 0, radius, level: 9, ground, noise, tier: 'medium' }),
+    low = knollRings({ x: 0, z: 0, radius, level: 9, ground, noise, tier: 'low' });
+  assert.equal(high.points.length, KNOLL_PROFILE.length);
+  assert.equal(high.points[0].length, KNOLL_TIERS.high.segments + 1);
+  assert.equal(medium.points[0].length, KNOLL_TIERS.medium.segments + 1);
+  assert.ok(medium.points.length < high.points.length && low.points.length < medium.points.length);
+  for (const k of [medium, low]) {
+    assert.equal(k.parts[0], 'sand');
+    assert.ok(k.parts.includes('side') && k.parts.includes('top'));
+    const brow = k.parts.lastIndexOf('side');
+    assert.equal(k.heights[brow], 1, 'the brow is kept');
+    assert.ok(
+      k.points.at(-1).every(p => Math.hypot(p[0], p[2]) < 1e-9),
+      'the middle is kept',
+    );
+  }
+  // the outer sand ring is the same at every tier where their points meet
+  assert.deepEqual(medium.points[0][0], high.points[0][0]);
 });

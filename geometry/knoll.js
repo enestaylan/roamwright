@@ -35,9 +35,20 @@ export const KNOLL_PROFILE = Object.freeze([
   [0, 'top', 0],
 ]);
 
+/**
+ * The knoll at each quality tier: points round each ring, and the rings of {@link KNOLL_PROFILE} it keeps (their indices).
+ * Below the top tier a knoll seen from a hundred metres and more keeps its outline, its undercut foot and its rough rim with
+ * half the points round and the rings that only round off its side and top left out.
+ */
+export const KNOLL_TIERS = Object.freeze({
+  high: Object.freeze({ segments: 96, rings: Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) }),
+  medium: Object.freeze({ segments: 48, rings: Object.freeze([0, 1, 2, 3, 4, 6, 7, 9, 10, 12, 14, 16]) }),
+  low: Object.freeze({ segments: 32, rings: Object.freeze([0, 2, 3, 4, 6, 9, 10, 13, 16]) }),
+});
+
 /** The knoll's shape, in metres unless said. */
 export const KNOLL = Object.freeze({
-  /** Points round each ring. */
+  /** Points round each ring at the top tier ({@link KNOLL_TIERS}). */
   segments: 96,
   /** The most a side's undercut and knobs reach in or out, as a share of the radius, where they are deepest round it. */
   undercut: 1,
@@ -63,14 +74,18 @@ export const KNOLL = Object.freeze({
  * @param {number} o.level - Its top's height.
  * @param {(x: number, z: number) => number} o.ground - The ground's height at a place.
  * @param {(x: number, z: number, seed: number) => number} o.noise - Smooth noise in 0..1.
- * @param {number} [o.segments=KNOLL.segments]
+ * @param {'high' | 'medium' | 'low'} [o.tier='high'] - Its {@link KNOLL_TIERS} tier: how finely it is laid.
+ * @param {number} [o.segments] - Points round each ring, overriding the tier's.
  * @returns {{ points: number[][][], parts: string[], heights: number[], angles: number[] }} `points[ring][segment]` as
  * `[x, y, z]` (each ring closed by its first point again), each ring's part and profile height, and each segment's bearing.
  */
-export function knollRings({ x, z, radius, level, ground, noise, segments = KNOLL.segments }) {
-  const angles = [],
+export function knollRings({ x, z, radius, level, ground, noise, tier = 'high', segments }) {
+  const kept = KNOLL_TIERS[tier] || KNOLL_TIERS.high,
+    profile = kept.rings.map(k => KNOLL_PROFILE[k]),
+    angles = [],
     foot = [],
     reach = [];
+  segments = segments || kept.segments;
   for (let s = 0; s <= segments; s++) {
     const a = ((s % segments) / segments) * TAU,
       r = radius(a),
@@ -80,8 +95,10 @@ export function knollRings({ x, z, radius, level, ground, noise, segments = KNOL
     foot.push(ground(x + c * r, z + sn * r));
     reach.push(r);
   }
-  const points = KNOLL_PROFILE.map(([share, part, height], ring) =>
-    angles.map((a, s) => {
+  // each ring's noise is drawn by its place in the whole profile, so a tier's rings lie where the top tier's do
+  const points = profile.map(([share, part, height], i) => {
+    const ring = kept.rings[i];
+    return angles.map((a, s) => {
       const c = Math.cos(a),
         sn = Math.sin(a),
         r = reach[s],
@@ -108,12 +125,12 @@ export function knollRings({ x, z, radius, level, ground, noise, segments = KNOL
         y = level + (noise(px * 0.09, pz * 0.09, 411) - 0.42) * 2 * rough;
       }
       return [x + c * r * along, y, z + sn * r * along];
-    }),
-  );
+    });
+  });
   return {
     points,
-    parts: KNOLL_PROFILE.map(p => p[1]),
-    heights: KNOLL_PROFILE.map(p => p[2]),
+    parts: profile.map(p => p[1]),
+    heights: profile.map(p => p[2]),
     angles,
   };
 }
