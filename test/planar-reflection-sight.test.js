@@ -154,3 +154,78 @@ test("the pass is not drawn when none of the water's cells meet the frame", () =
   assert.ok(uniforms.uReflOn.value > 0.9);
   pass.dispose();
 });
+
+test('planar reflection culls flat wide meshes outside the water mask using boundingBox and scissored clears stay tight', () => {
+  const camera = new THREE.PerspectiveCamera(65, 1.6, 0.25, 6000),
+    renderer = createMockRenderer(),
+    scene = new THREE.Scene(),
+    pass = createPlanarReflection({ camera, renderer, scene, drawnSize: () => [800, 500] }),
+    uniforms = makeUniforms(0);
+  camera.position.set(0, 40, 0);
+  camera.lookAt(0, 0, -400);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+
+  // Water only on the far left (-x), none on the right (+x).
+  pass.registerWater({
+    id: 'bay',
+    space: 'land',
+    level: 0,
+    bounds: { minX: -500, maxX: -100, minZ: -600, maxZ: -150 },
+    samplePoints: grid(-450, -150, -200, -550, 50),
+    waterCells: new Float32Array([-300, -400, -220, -400]),
+    cellSize: 80,
+    patchArea: 2500,
+    fadeDistance: [2000, 2600],
+    altitudeFade: [260, 430],
+    uniforms,
+    groundAt: () => -4,
+  });
+
+  // Wide flat mesh on the right (+x) whose bounding sphere would leak across x=0, and a submerged mesh below y=0.
+  const farRight = new THREE.Mesh(new THREE.BoxGeometry(200, 4, 200), new THREE.MeshBasicMaterial());
+  farRight.geometry.computeBoundingBox();
+  farRight.geometry.computeBoundingSphere();
+  farRight.position.set(220, 2, -350);
+  farRight.updateMatrixWorld();
+
+  const submerged = new THREE.Mesh(new THREE.BoxGeometry(100, 4, 100), new THREE.MeshBasicMaterial());
+  submerged.geometry.computeBoundingBox();
+  submerged.geometry.computeBoundingSphere();
+  submerged.position.set(-250, -5, -350);
+  submerged.updateMatrixWorld();
+
+  const aboveBay = new THREE.Mesh(new THREE.BoxGeometry(40, 20, 40), new THREE.MeshBasicMaterial());
+  aboveBay.geometry.computeBoundingBox();
+  aboveBay.geometry.computeBoundingSphere();
+  aboveBay.position.set(-250, 10, -350);
+  aboveBay.updateMatrixWorld();
+
+  scene.add(farRight, submerged, aboveBay);
+  const seenInMirror = {};
+  const origRender = renderer.render;
+  renderer.render = (s, c) => {
+    seenInMirror.farRight = farRight.visible;
+    seenInMirror.submerged = submerged.visible;
+    seenInMirror.aboveBay = aboveBay.visible;
+    origRender(s, c);
+  };
+
+  pass.renderMirror({ activeSpace: 'land', frame: 1 });
+  assert.equal(seenInMirror.farRight, false, 'flat mesh on right is culled by tight AABB against left bay mask');
+  assert.equal(seenInMirror.submerged, false, 'mesh wholly below water level is culled');
+  assert.equal(seenInMirror.aboveBay, true, 'mesh standing above the bay stays visible in the mirror');
+  assert.equal(farRight.visible, true, 'culled meshes are restored after the mirror pass');
+  assert.equal(submerged.visible, true);
+
+  // Second consecutive partial frame clears via scissor rather than full-target clear.
+  let secondClearScissored = null;
+  const origClear = renderer.clear;
+  renderer.clear = () => {
+    secondClearScissored = pass.mirror.rt.scissorTest;
+    origClear();
+  };
+  pass.renderMirror({ activeSpace: 'land', frame: 2 });
+  assert.equal(secondClearScissored, true, 'consecutive partial reflection frames use scissored dirty-rect clear');
+  pass.dispose();
+});

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { geometryView } from '../geometry/builder.js';
 import { lerp } from '../math/scalar.js';
 import { CROWD_POSE_WIDTH } from './crowd-rig.js';
+import { RENDER_LAYERS } from './context.js';
 
 // Texture-backed bone rows and pre-baked motion feed the same meshes in every render pass.
 export function applyCrowdSkinning(shader, { poseUniform, walk = null, depth = false, paletteOffset = 0 }) {
@@ -150,6 +151,7 @@ export function createCrowdBatch(scene, geometry, max, material, [depth, distanc
     first.castShadow = false;
     first.receiveShadow = mesh.receiveShadow;
     first.renderOrder = CROWD_DEPTH_FIRST_ORDER;
+    first.layers.set(RENDER_LAYERS.unmirrored); // depth prepass serves the main pass only, never the planar mirror
     scene.add(first);
   }
   return {
@@ -255,6 +257,7 @@ export function growCrowdBatch(scene, batch, newMax) {
     newFirst.castShadow = false;
     newFirst.receiveShadow = oldFirst.receiveShadow;
     newFirst.renderOrder = oldFirst.renderOrder;
+    newFirst.layers.mask = oldFirst.layers.mask;
     newFirst.count = oldFirst.count;
     newFirst.visible = oldFirst.visible;
     scene.add(newFirst);

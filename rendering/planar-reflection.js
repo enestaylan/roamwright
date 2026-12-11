@@ -78,7 +78,7 @@ export function createPlanarReflection(options) {
   // Where water can show in the mirror's picture: a rectangle for every visible cell, padded as the part is for wave-bent
   // lookups (x0, y0, x1, y1 in the view's own coordinates, -1 to 1).
   const cellRects = new Float32Array(4 * 4096);
-  const { findWaterPart, partPixels, fitToPart, sizeMirror, sphereShows, rectCount } = createWaterFit({
+  const { findWaterPart, partPixels, fitToPart, sizeMirror, objectShows, clearTarget, resetDirtyRect, rectCount } = createWaterFit({
     camera,
     mirror,
     projectCell,
@@ -102,7 +102,6 @@ export function createPlanarReflection(options) {
   const maskTiles = new Uint8Array(TILES_X * TILES_Y);
   let maskLaid = false; // whether this frame's mirror pass is drawn through the mask
   const culled = []; // the objects left out of this frame's mirror pass, to be shown again after it
-  const boundingSphere = new THREE.Sphere();
   const clipMatrix = new THREE.Matrix4();
 
   /**
@@ -123,16 +122,12 @@ export function createPlanarReflection(options) {
     }
     return false;
   };
-  // Hides, for the mirror's pass alone, every drawn object whose bounds lie wholly outside the mask. Objects that choose
-  // their own pieces for a pass (onBeforeRender) or are never culled are left to themselves.
-  function cullToMask(viewProjection) {
+  // Hides, for the mirror's pass alone, every drawn object whose bounds lie wholly outside the mask (or below the water plane).
+  // Objects that choose their own pieces for a pass (onBeforeRender) or are never culled are left to themselves.
+  function cullToMask(viewProjection, waterLevel) {
     scene.traverseVisible(object => {
       if (!(object.isMesh || object.isPoints || object.isLine) || !object.frustumCulled || object === mask.mesh) return;
-      const bounds = object.boundingSphere ?? object.geometry?.boundingSphere;
-      if (!bounds) return;
-      boundingSphere.copy(bounds).applyMatrix4(object.matrixWorld);
-      const { center, radius } = boundingSphere;
-      if (sphereShows(viewProjection.elements, center.x, center.y, center.z, radius)) return;
+      if (objectShows(object, viewProjection, waterLevel)) return;
       object.visible = false;
       culled.push(object);
     });
@@ -273,6 +268,7 @@ export function createPlanarReflection(options) {
     if (matchedRT.sync()) {
       M.rt = matchedRT.target;
       sizeMirror();
+      resetDirtyRect();
     } else if (unseen && frame % hiddenInterval) {
       uniforms.uRefl.value = M.rt.texture;
       return;
@@ -343,19 +339,15 @@ export function createPlanarReflection(options) {
     if (reflectExtraLayer) reflectionCamera.layers.enable(extraLayer);
 
     try {
-      M.rt.scissorTest = false;
-      M.rt.viewport.set(0, 0, M.rt.width, M.rt.height);
-      renderer.setRenderTarget(M.rt);
-      renderer.setClearColor(matchedRT.sentinelColor, 1);
-      renderer.clear();
-      renderer.setClearColor(savedColor, clearAlpha);
-      if (!whole && fitToPart(reflectionCamera.projectionMatrix, M.rt)) {
-        M.rt.scissorTest = true;
+      reflectionCamera.waterLevel = waterLevel;
+      const fittedPart = !whole && fitToPart(reflectionCamera.projectionMatrix, M.rt);
+      clearTarget(renderer, M.rt, matchedRT.sentinelColor, savedColor, clearAlpha, fittedPart);
+      if (fittedPart) {
         renderer.setRenderTarget(M.rt);
         maskLaid = mask.mesh.visible = layMask(fitted);
         if (maskLaid) {
           reflectionCamera.layers.enable(maskLayer); // put back with the camera's other layers below
-          cullToMask(clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse));
+          cullToMask(clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse), waterLevel);
         }
       }
       const cameraHeightAboveWater = Math.max(0, cp.y - waterLevel);
@@ -375,6 +367,7 @@ export function createPlanarReflection(options) {
       if (hook) hook(cameraHeightAboveWater, executeRender);
       else executeRender();
     } finally {
+      reflectionCamera.waterLevel = undefined;
       showCulled();
       maskLaid = mask.mesh.visible = false;
       reflectionCamera.layers.mask = previousLayerMask;
@@ -468,6 +461,7 @@ export function createPlanarReflection(options) {
     mask.mesh.geometry.dispose();
     mask.mesh.material.dispose();
     matchedRT.dispose();
+    resetDirtyRect();
     mirror.rt = mirror.cells = null;
     mirror.on = false;
   }

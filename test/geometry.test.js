@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BoxGeometry, Matrix4, Scene, Vector3 } from 'three';
 import { createNoise, createUnitShapes, GeometryBuilder, geometryOf, mulberry32 } from '../index.js';
-import { sphereOf } from '../geometry/builder.js';
+import { geometryView, sphereOf } from '../geometry/builder.js';
 import { trackWorldMatrices } from '../rendering/world-matrices.js';
 
 test('seeded streams resume at the same sample and tile across texture seams', () => {
@@ -29,6 +29,11 @@ test('packed buffers reconstruct the triangle bounds and normalized colors', () 
   assert.equal(mesh.getAttribute('color').itemSize, 4);
   assert.deepEqual(bounds.slice(0, 3), [2, 1, -1]);
   assert.equal(mesh.boundingSphere.radius, Math.sqrt(6));
+  assert.deepEqual(mesh.boundingBox.min.toArray(), [0, 0, -2]);
+  assert.deepEqual(mesh.boundingBox.max.toArray(), [4, 2, 0]);
+  const view = geometryView(mesh);
+  assert.deepEqual(view.boundingBox.min.toArray(), [0, 0, -2]);
+  assert.deepEqual(view.boundingBox.max.toArray(), [4, 2, 0]);
   const shapes = createUnitShapes();
   assert.ok(shapes.box instanceof BoxGeometry);
   assert.ok(shapes.rock.attributes.normal.count > 0);

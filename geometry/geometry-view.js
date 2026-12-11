@@ -35,14 +35,13 @@ const ATTRIBUTES = { position: 3, normal: 3, color: 3, aTag: 1, skinIndex: 4, sk
   SKIN_BOUNDS = ['position', 'skinIndex', 'skinWeight'];
 
 /**
- * The bounding sphere of points `[x, y, z, ...]`: the centre of their box and the distance of the farthest point, as
- * `[x, y, z, radius]`. Read straight from the array so workers can compute a bound before transferring it.
+ * The axis-aligned bounding box of points `[x, y, z, ...]` as `[minX, minY, minZ, maxX, maxY, maxZ]`.
  *
  * @param {ArrayLike<number>} points
  * @returns {number[]}
  */
-function sphereOf(points) {
-  if (!points.length) return [0, 0, 0, 0];
+function boxOf(points) {
+  if (!points.length) return [0, 0, 0, 0, 0, 0];
   let x0 = Infinity,
     y0 = Infinity,
     z0 = Infinity,
@@ -60,7 +59,20 @@ function sphereOf(points) {
     if (z < z0) z0 = z;
     if (z > z1) z1 = z;
   }
-  const cx = (x0 + x1) * 0.5,
+  return [x0, y0, z0, x1, y1, z1];
+}
+
+/**
+ * The bounding sphere of points `[x, y, z, ...]`: the centre of their box and the distance of the farthest point, as
+ * `[x, y, z, radius]`. Read straight from the array so workers can compute a bound before transferring it.
+ *
+ * @param {ArrayLike<number>} points
+ * @returns {number[]}
+ */
+function sphereOf(points) {
+  if (!points.length) return [0, 0, 0, 0];
+  const [x0, y0, z0, x1, y1, z1] = boxOf(points),
+    cx = (x0 + x1) * 0.5,
     cy = (y0 + y1) * 0.5,
     cz = (z0 + z1) * 0.5;
   let far = 0;
@@ -93,7 +105,24 @@ function geometryOf(parts, sphere = null) {
   }
   if (parts.index) geometry.setIndex(new THREE.BufferAttribute(parts.index, 1).onUpload(releaseArray));
   const points = parts.position;
-  if (!sphere && points instanceof Float32Array && points.length) sphere = sphereOf(points);
+  if (points instanceof Float32Array && points.length) {
+    const [x0, y0, z0, x1, y1, z1] = boxOf(points);
+    geometry.boundingBox = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
+    if (!sphere) {
+      const cx = (x0 + x1) * 0.5,
+        cy = (y0 + y1) * 0.5,
+        cz = (z0 + z1) * 0.5;
+      let far = 0;
+      for (let i = 0; i < points.length; i += 3) {
+        const dx = points[i] - cx,
+          dy = points[i + 1] - cy,
+          dz = points[i + 2] - cz,
+          distanceSquared = dx * dx + dy * dy + dz * dz;
+        if (distanceSquared > far) far = distanceSquared;
+      }
+      sphere = [cx, cy, cz, Math.sqrt(far)];
+    }
+  }
   if (sphere) geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(sphere[0], sphere[1], sphere[2]), sphere[3]);
   else geometry.computeBoundingSphere();
   // Skinned meshes compute bounds on the CPU. Keep their positions, joint indices and weights available, including when shared.
@@ -119,6 +148,7 @@ function geometryView(source) {
   view.setIndex(source.index);
   for (const name in source.attributes) view.setAttribute(name, source.attributes[name]);
   view.boundingSphere = source.boundingSphere.clone();
+  if (source.boundingBox) view.boundingBox = source.boundingBox.clone();
   VIEW_SOURCES.set(view, source);
   return view;
 }
@@ -133,4 +163,4 @@ function viewSource(geometry) {
   return VIEW_SOURCES.get(geometry) ?? null;
 }
 
-export { geometryOf, geometryView, releaseArray, releaseRetainedArrays, retainUploadedArrays, sphereOf, viewSource };
+export { boxOf, geometryOf, geometryView, releaseArray, releaseRetainedArrays, retainUploadedArrays, sphereOf, viewSource };

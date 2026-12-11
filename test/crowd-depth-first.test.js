@@ -9,6 +9,7 @@ import { crowdPose } from '../motion/crowd-pose.js';
 import { createCrowdBatches } from '../rendering/crowd-batches.js';
 import { registerCrowd } from '../rendering/crowd-update.js';
 import { CROWD_DEPTH_FIRST_ORDER, createCrowdBatch, flushCrowdBatch } from '../rendering/crowd-skinning.js';
+import { RENDER_LAYERS } from '../rendering/context.js';
 import { createFigureAssembler } from '../rendering/figure-skeleton.js';
 
 test('a batch given a silent colour material draws its depth first from the same instances', () => {
@@ -26,6 +27,11 @@ test('a batch given a silent colour material draws its depth first from the same
   assert.equal(first.instanceMatrix, mesh.instanceMatrix);
   assert.equal(first.renderOrder, CROWD_DEPTH_FIRST_ORDER);
   assert.ok(first.renderOrder < mesh.renderOrder);
+  const mirrorCam = new THREE.PerspectiveCamera(),
+    mainCam = new THREE.PerspectiveCamera();
+  mainCam.layers.enable(RENDER_LAYERS.unmirrored);
+  assert.equal(first.layers.test(mirrorCam.layers), false, 'depth-first prepass is excluded from planar mirror layer 0');
+  assert.equal(first.layers.test(mainCam.layers), true, 'depth-first prepass stays enabled for the main camera');
   assert.equal(first.castShadow, false);
   assert.equal(first.receiveShadow, mesh.receiveShadow);
   assert.equal(first.customDepthMaterial, undefined);
