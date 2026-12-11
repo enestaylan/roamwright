@@ -1,5 +1,6 @@
 import { MeshStandardMaterial, MeshDepthMaterial, Color } from 'three';
 
+import { patchMatteSurfaceLight } from './surface-light.js';
 import { terrainReliefGLSL } from './terrain-rock.js';
 
 const CLIFF_FRAG_HEAD = `/* glsl */
@@ -57,9 +58,33 @@ vec3 cP, cN; float cHide;
 void cliffMorph() { cP = position; cN = normal; cHide = 0.0; }`;
 const FULL_LIGHT = 'float rockShade(vec2 xz) { return 1.0; }';
 
-export function createStrataMaterial({ texture, palette, snowline = 1e7, shading = FULL_LIGHT, vertex = STATIC_VERTEX, uniforms = {} }) {
+/**
+ * Builds the layered cliff material: rock strata, iron and shale bands, dust, lichen, crust and snow above `snowline`, shaded
+ * by `shading` (GLSL defining `rockShade`) over the vertex frame `vertex` sets up, with a depth material that shares it.
+ *
+ * @param {object} options
+ * @param {import('three').Texture} options.texture Rock detail texture.
+ * @param {Record<string, number[]>} options.palette Colours of the strata (`dark`, `light`, `iron`, `shale`, `dust`, `lichen`, `crust`, `snow`).
+ * @param {number} [options.snowline=1e7] Height above which snow lies.
+ * @param {string} [options.shading] GLSL defining `float rockShade(vec2 xz)`; full light by default.
+ * @param {string} [options.vertex] GLSL setting `cP`, `cN` and `cHide` in `cliffMorph()`; the static frame by default.
+ * @param {object} [options.uniforms={}] Extra uniforms the shading and vertex GLSL read.
+ * @param {{ enabled?: boolean | (() => boolean), uniforms: object, dropPointShadows?: boolean } | null} [options.matteLight=null]
+ *   Opt-in matte diffuse lighting (`patchMatteSurfaceLight`), for devices that trade the specular path for frames.
+ * @returns {{ material: import('three').MeshStandardMaterial, depth: import('three').MeshDepthMaterial }}
+ */
+export function createStrataMaterial({
+  texture,
+  palette,
+  snowline = 1e7,
+  shading = FULL_LIGHT,
+  vertex = STATIC_VERTEX,
+  uniforms = {},
+  matteLight = null,
+}) {
   const head = vertex + '\nvarying vec3 vWP, vWN; varying vec4 vRock; varying float vYY;';
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.93 });
+  const useMatte = !!(matteLight && (typeof matteLight.enabled === 'function' ? matteLight.enabled() : matteLight.enabled !== false));
   const colors = {};
   for (const key of ['dark', 'light', 'iron', 'shale', 'dust', 'lichen', 'crust', 'snow']) {
     const rgb = palette[key];
@@ -78,8 +103,13 @@ export function createStrataMaterial({ texture, palette, snowline = 1e7, shading
       .replace('#include <color_fragment>', CLIFF_FRAG)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62, gSnow);')
       .replace('#include <normal_fragment_maps>', CLIFF_BUMP);
+    if (useMatte) {
+      patchMatteSurfaceLight(shader, matteLight.uniforms, {
+        dropPointShadows: matteLight.dropPointShadows ?? true,
+      });
+    }
   };
-  material.customProgramCacheKey = () => 'strata:' + vertex + ':' + shading;
+  material.customProgramCacheKey = () => 'strata:' + vertex + ':' + shading + (useMatte ? ':matte' : '');
   const depth = new MeshDepthMaterial();
   depth.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);

@@ -20,10 +20,20 @@ test('a dark point or spot light is passed over whole by a test on its uniform c
     // the shadow and cookie reads of the light lie inside the test
     const between = text.slice(opened, call);
     assert.ok(light === 'spotLight' ? between.includes('spotShadowMap[ i ]') : between.includes('getPointShadow('));
+    if (light === 'pointLight') assert.ok(!between.includes('shadowIntensity > 0.0'), 'a dark shadow is read unless the build opts in');
   }
   assert.equal(count(text, '{'), count(text, '}'), 'braces stay balanced');
   installLocalLightCulling(chunks);
   assert.equal(chunks.lights_fragment_begin, text, 'installing twice changes nothing');
+});
+
+test('a build that opts in passes over the point shadow read of a light whose shadow is dark', () => {
+  const chunks = copyOf('lights_fragment_begin');
+  installLocalLightCulling(chunks, { skipDarkPointShadows: true });
+  const text = chunks.lights_fragment_begin;
+  const opened = text.indexOf('pointLight = pointLights[ i ];');
+  const between = text.slice(opened, text.indexOf('getPointShadow(', opened));
+  assert.ok(between.includes('pointLightShadow.shadowIntensity > 0.0'), 'skips point shadow PCF when shadowIntensity is zero');
 });
 
 test('local light culling refuses a lighting chunk it does not know', () => {

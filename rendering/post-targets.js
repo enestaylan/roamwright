@@ -31,7 +31,7 @@ export function packedTarget(width, height, options) {
  * @param {number} samples - Samples a pixel of the scene's target (0: one sample).
  * @param {(target: THREE.WebGLRenderTarget) => object} createComposer - Makes an `EffectComposer` on the target given.
  */
-export function createChainTargets(post, dof, samples, createComposer) {
+export function createChainTargets(post, dof, samples, createComposer, halfResParticles = false) {
   dof.target = packedTarget(2, 2, { depthBuffer: false });
   // Only the scene itself is drawn into a multisampled target (with its depth, read back for ambient occlusion): writing,
   // resolving and reading it is the larger part of post-processing's cost, hence its packed colour.
@@ -50,6 +50,7 @@ export function createChainTargets(post, dof, samples, createComposer) {
     minFilter: THREE.NearestFilter,
     magFilter: THREE.NearestFilter,
   });
+  post.fxRT = halfResParticles ? new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false }) : null;
 }
 
 /**
@@ -65,6 +66,8 @@ export function releaseChain(post, dof, disposeHistory) {
   post.aoRT.dispose();
   post.rayRT.dispose();
   post.maskRT.dispose();
+  post.fxRT?.dispose();
+  post.fxRT = null;
   dof.target.dispose();
   disposeHistory();
 }

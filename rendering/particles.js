@@ -132,7 +132,13 @@ export function createParticleSystem({
   // along the roof's edge (the depth test still hides it there).
   const MEET = /* glsl */ `uniform sampler2D uDepth; uniform vec2 uDepthPx; uniform float uSoft; varying vec2 vSoft;
   float meet(){
-    if (uSoft < 0.5 || vSoft.y <= 0.0) return 1.0;
+    if (uSoft < 0.5) return 1.0;
+    if (uSoft > 1.5) {
+      ivec2 p = clamp(ivec2(gl_FragCoord.xy), ivec2(0), ivec2(1.0 / uDepthPx) - 1);
+      float d = texelFetch(uDepth, p, 0).g;
+      return vSoft.y <= 0.0 ? step(vSoft.x, d + 0.15) : clamp((d - vSoft.x) / vSoft.y, 0.0, 1.0);
+    }
+    if (vSoft.y <= 0.0) return 1.0;
     ivec2 b = ivec2(floor(gl_FragCoord.xy * 0.5 - 0.5)), hi = ivec2(1.0 / uDepthPx) - 1;
     float d = max(max(texelFetch(uDepth, clamp(b, ivec2(0), hi), 0).g, texelFetch(uDepth, clamp(b + ivec2(1, 0), ivec2(0), hi), 0).g),
                   max(texelFetch(uDepth, clamp(b + ivec2(0, 1), ivec2(0), hi), 0).g, texelFetch(uDepth, clamp(b + 1, ivec2(0), hi), 0).g));
@@ -343,7 +349,7 @@ export function createParticleSystem({
           vec3 N = vec3(vUv, sqrt(1.0 - r2)), L = normalize(vLd);
           float sunw = clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0), spec = pow(max(dot(N, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 40.0);
           vec3 col = vCol.rgb * 0.5 * (uSunC * sunw + uSkyC * (0.6 + 0.4 * dot(N, vUd))) + uSunC * spec * 0.12;
-          gl_FragColor = vec4(col * fogT + uFog * (vec3(1.0) - fogT), vCol.a * smoothstep(1.0, 0.6, r2));
+          gl_FragColor = vec4(col * fogT + uFog * (vec3(1.0) - fogT), vCol.a * smoothstep(1.0, 0.6, r2) * (uSoft > 1.5 ? meet() : 1.0));
         } else {
         float r = sqrt(r2), seed = vP.x, k = vP.z, age = vRot.z;
         vec2 q = vec2(vUv.x * vRot.x - vUv.y * vRot.y, vUv.x * vRot.y + vUv.y * vRot.x);
