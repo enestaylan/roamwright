@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ShaderChunk } from 'three';
+import { Color, ShaderChunk } from 'three';
 import {
   patchMatteGroundLight,
   patchMatteSurfaceLight,
   skipUnusedMetallicMultiscattering,
   thinSurfaceLight,
+  updateMatteEnvironment,
 } from '../rendering/surface-light.js';
 import { createStrataMaterial } from '../rendering/strata-material.js';
 
@@ -109,4 +110,19 @@ test('createStrataMaterial applies matteLight only when enabled and preserves de
   on.onBeforeCompile(shader);
   assert.match(shader.fragmentShader, /uniform vec3 uEnvSky, uEnvGround;/);
   assert.match(shader.fragmentShader, /#include <fog_fragment>\s*return;/);
+});
+
+test('updateMatteEnvironment leans the sky term to the zenith by day, pulls it to a room hemisphere and scales the ground', () => {
+  const uniforms = { uEnvSky: { value: new Color() }, uEnvGround: { value: new Color() } };
+  const sky = { horizon: new Color(1, 0, 0), zenith: new Color(0, 0, 1) };
+  const hemi = { color: new Color(0, 1, 0), groundColor: new Color(0.5, 0.5, 0.5) };
+  updateMatteEnvironment(uniforms, sky, hemi, 2, 1, null);
+  const lit = 2 * 1.15;
+  assert.deepEqual(uniforms.uEnvSky.value.toArray(), [0.62 * lit, 0, 0.38 * lit]);
+  assert.deepEqual(uniforms.uEnvGround.value.toArray(), [0.65, 0.65, 0.65]);
+  updateMatteEnvironment(uniforms, sky, hemi, 2, 1, 1);
+  assert.deepEqual(uniforms.uEnvSky.value.toArray(), [0, 2, 0], 'a full indoor pull is the room hemisphere times the scale');
+  const only = { uEnvGround: { value: new Color() } };
+  updateMatteEnvironment(only, sky, hemi, 1, 0, null);
+  assert.deepEqual(only.uEnvGround.value.toArray(), [0.325, 0.325, 0.325], 'a missing sky uniform is skipped');
 });

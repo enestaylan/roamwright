@@ -189,27 +189,21 @@ export async function runSelfProbe(options) {
     const burst = query.has('burst') ? createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') }) : null;
     await wait(settleMs);
     const world = getWorld();
-    try {
-      const legs = await flyProbeRoute({
-        camera,
-        setFly: world.setFly,
-        placePlayer: world.placePlayer,
-        player: world.player,
-        ground: (x, z) => world.space.ground(x, z),
-        legs: routeLegs,
-        wait,
-        nextFrame,
-      });
-      for (const leg of legs) noteLog('note', `probe at ${state.quality}, flown ${leg}`);
-    } finally {
-      burst?.stop();
-    }
+    const legs = await flyProbeRoute({
+      camera,
+      setFly: world.setFly,
+      placePlayer: world.placePlayer,
+      player: world.player,
+      ground: (x, z) => world.space.ground(x, z),
+      legs: routeLegs,
+      wait,
+      nextFrame,
+    }).finally(() => burst?.stop());
+    for (const leg of legs) noteLog('note', `probe at ${state.quality}, flown ${leg}`);
     return;
   }
 
-  if (mode === 'burst') {
-    createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') });
-  }
+  if (mode === 'burst') createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') });
 
   holdQuality(true);
   holdPace(true);

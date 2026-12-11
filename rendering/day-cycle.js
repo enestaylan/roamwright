@@ -13,6 +13,7 @@ import { sampleAtmosphereHorizon } from './atmosphere.js';
 import { DEFAULT_DAY_CYCLE, DEFAULT_DAY_SPACE, DEFAULT_DAY_STATE, createDayCycleState, resolveSkyPalette } from './day-cycle-defaults.js';
 import { createHazeFollower, createSunMoonCycle, moonShine } from './daylight.js';
 import { createShadowSnap, fitOrthographicShadow } from './shadow-alignment.js';
+import { updateMatteEnvironment } from './surface-light.js';
 
 const wrapped = value => value - Math.floor(value);
 
@@ -141,7 +142,6 @@ export function createDayCycle({
   const _ov = new THREE.Color();
   const _bounce = new THREE.Color();
   const _pmremBounce = new THREE.Color();
-  const _envIndoor = new THREE.Color();
   const _lookDir = new THREE.Vector3();
   const _atmosParams = {
     sunDir: env.sunDir,
@@ -449,20 +449,8 @@ export function createDayCycle({
     }
 
     if (surfaceUniforms?.uEnvSky || surfaceUniforms?.uEnvGround) {
-      const envScale = Math.PI * (scene.environmentIntensity ?? 1);
-      if (surfaceUniforms.uEnvSky) {
-        surfaceUniforms.uEnvSky.value
-          .copy(env.horizon)
-          .lerp(env.zenith, 0.38)
-          .multiplyScalar(envScale * (1 + 0.15 * day));
-        if (indoorRoom) {
-          const blend = sp.env?.amb ? 0.92 : 1 - 0.75 * day;
-          surfaceUniforms.uEnvSky.value.lerp(_envIndoor.copy(hemi.color).multiplyScalar(envScale), blend);
-        }
-      }
-      if (surfaceUniforms.uEnvGround) {
-        surfaceUniforms.uEnvGround.value.copy(hemi.groundColor).multiplyScalar(0.65 * envScale);
-      }
+      const indoor = indoorRoom ? (sp.env?.amb ? 0.92 : 1 - 0.75 * day) : null;
+      updateMatteEnvironment(surfaceUniforms, env, hemi, Math.PI * (scene.environmentIntensity ?? 1), day, indoor);
     }
 
     if (surfaceUniforms?.uDamp) surfaceUniforms.uDamp.value = env.damp;

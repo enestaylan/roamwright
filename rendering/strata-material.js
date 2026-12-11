@@ -58,6 +58,21 @@ vec3 cP, cN; float cHide;
 void cliffMorph() { cP = position; cN = normal; cHide = 0.0; }`;
 const FULL_LIGHT = 'float rockShade(vec2 xz) { return 1.0; }';
 
+/**
+ * Builds the layered cliff material: rock strata, iron and shale bands, dust, lichen, crust and snow above `snowline`, shaded
+ * by `shading` (GLSL defining `rockShade`) over the vertex frame `vertex` sets up, with a depth material that shares it.
+ *
+ * @param {object} options
+ * @param {import('three').Texture} options.texture Rock detail texture.
+ * @param {Record<string, number[]>} options.palette Colours of the strata (`dark`, `light`, `iron`, `shale`, `dust`, `lichen`, `crust`, `snow`).
+ * @param {number} [options.snowline=1e7] Height above which snow lies.
+ * @param {string} [options.shading] GLSL defining `float rockShade(vec2 xz)`; full light by default.
+ * @param {string} [options.vertex] GLSL setting `cP`, `cN` and `cHide` in `cliffMorph()`; the static frame by default.
+ * @param {object} [options.uniforms={}] Extra uniforms the shading and vertex GLSL read.
+ * @param {{ enabled?: boolean | (() => boolean), uniforms: object, dropPointShadows?: boolean } | null} [options.matteLight=null]
+ *   Opt-in matte diffuse lighting (`patchMatteSurfaceLight`), for devices that trade the specular path for frames.
+ * @returns {{ material: import('three').MeshStandardMaterial, depth: import('three').MeshDepthMaterial }}
+ */
 export function createStrataMaterial({
   texture,
   palette,

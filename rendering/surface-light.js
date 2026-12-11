@@ -1,3 +1,5 @@
+import { Color } from 'three';
+
 import { withoutPointLightShadows } from './land-variants.js';
 
 export const wetSurface = ({ dampness, darkening, roughness, sheen }) => `/* glsl */
@@ -256,6 +258,31 @@ export function patchMatteSurfaceLight(
 const METALLIC_MULTISCATTERING =
   'computeMultiscattering( material.dfg, material.diffuseColor, material.specularF90, singleScatteringMetallic, multiScatteringMetallic );';
 const GUARDED_METALLIC_MULTISCATTERING = `if ( material.metalness > 0.0 ) ${METALLIC_MULTISCATTERING}`;
+
+const _indoorEnv = new Color();
+
+/**
+ * Sets the analytical irradiance the matte light patches read (`uEnvSky`, `uEnvGround`, whichever the uniforms hold) from the
+ * day's sky: the sky term leans from the horizon toward the zenith and brightens a little by day, and a room blends it toward
+ * its hemisphere colour. Called once a frame by the day cycle; allocates nothing.
+ *
+ * @param {{ uEnvSky?: { value: Color }, uEnvGround?: { value: Color } }} uniforms The shared surface uniforms.
+ * @param {{ horizon: Color, zenith: Color }} sky The day's horizon and zenith colours.
+ * @param {{ color: Color, groundColor: Color }} hemi The hemisphere light (its sky colour for rooms, its ground colour below).
+ * @param {number} scale Irradiance scale (π times the scene's environment intensity).
+ * @param {number} day Daylight, 0 at night to 1 by day.
+ * @param {number | null} indoor How far a room pulls the sky term toward its hemisphere colour, or null out of doors.
+ */
+export function updateMatteEnvironment(uniforms, sky, hemi, scale, day, indoor) {
+  if (uniforms.uEnvSky) {
+    uniforms.uEnvSky.value
+      .copy(sky.horizon)
+      .lerp(sky.zenith, 0.38)
+      .multiplyScalar(scale * (1 + 0.15 * day));
+    if (indoor !== null) uniforms.uEnvSky.value.lerp(_indoorEnv.copy(hemi.color).multiplyScalar(scale), indoor);
+  }
+  if (uniforms.uEnvGround) uniforms.uEnvGround.value.copy(hemi.groundColor).multiplyScalar(0.65 * scale);
+}
 
 /**
  * Skips the metallic multiscattering computation only when a material has no metallic share. At zero metalness its result is
