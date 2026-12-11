@@ -444,6 +444,21 @@ test('carpet swarm casts canine strides in turns identically to sync and distrib
   staticSwarm.flow(2.0, 4, -3, 0, () => 1.0);
   assert.equal(staticSwarm.mesh.children.length, 1);
   assert.equal(staticSwarm.mesh.children[0].count, 15);
+  assert.equal(staticSwarm.mesh.children[0].visible, true);
+  assert.ok(staticSwarm.mesh.children[0].userData.mirrorBounds.radius > 0, 'active swarm maintains mirrorBounds');
+
+  const unshadowedSwarm = createCarpetSwarm({
+    parent,
+    count: 10,
+    geometry: new THREE.BoxGeometry(0.1, 0.1, 0.1),
+    material: mat,
+    camera,
+    spread: 0.4,
+    hash: hash2,
+    castShadow: false,
+  });
+  assert.equal(unshadowedSwarm.mesh.children[0].castShadow, false, 'castShadow override disables shadow casting');
+  assert.equal(unshadowedSwarm.mesh.children[0].visible, false, 'empty swarm mesh starts hidden');
 
   const flight = createCarpetFlight({ count: 8, moments: 2, reach: [0, 5], hash: hash2 });
   const mats = [
