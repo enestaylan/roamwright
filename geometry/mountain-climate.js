@@ -6,7 +6,8 @@ import { lerp, sstep } from '../math/scalar.js';
  * pools follow the wet hollows, while the snow line wanders with local exposure.
  * Slope erosion can expose the underlying rock after this pass.
  * @param {number[]} rgb - The ground colour to blend.
- * @param {object} profile - Peat and snow RGB triples, snowStart and snowFull in metres.
+ * @param {object} profile - Snow RGB triple, snowStart and snowFull in metres; a peat RGB triple where `bog` can be above
+ *   zero (an arid range with no bogs needs none).
  * @param {number} elevation - Ground elevation in metres.
  * @param {number} bog - Marsh extent from zero at the edge to one inside.
  * @param {number} patch - Local continuous noise from zero to one.
@@ -16,8 +17,8 @@ import { lerp, sstep } from '../math/scalar.js';
 export function mountainGround(rgb, profile, elevation, bog, patch, ice = 0) {
   const band = profile.snowFull - profile.snowStart;
   const snow = sstep(profile.snowStart, profile.snowFull, elevation + (patch - 0.5) * band);
-  const peat = bog * (0.48 + sstep(0.4, 0.67, patch) * 0.48);
-  for (let c = 0; c < 3; c++) rgb[c] = lerp(lerp(rgb[c], profile.peat[c], peat), profile.snow[c], snow);
+  const peat = bog > 0 ? bog * (0.48 + sstep(0.4, 0.67, patch) * 0.48) : 0;
+  for (let c = 0; c < 3; c++) rgb[c] = lerp(peat > 0 ? lerp(rgb[c], profile.peat[c], peat) : rgb[c], profile.snow[c], snow);
   if (ice) {
     for (let c = 0; c < 3; c++) rgb[c] = lerp(rgb[c], profile.ice[c] * (0.93 + 0.11 * patch), ice);
   }

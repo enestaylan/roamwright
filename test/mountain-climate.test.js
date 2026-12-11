@@ -23,6 +23,16 @@ test('peat blends at the bog edge; snow above the snowline covers peat and turf 
   assert.equal(mountainRockExposure(profile, 600, 0.5), 1);
 });
 
+test('an arid range with no bogs needs no peat colour', () => {
+  const profile = { snowStart: 400, snowFull: 500, snow: [215, 225, 229] },
+    sand = [190, 138, 96],
+    rgb = [...sand];
+  assert.equal(mountainGround(rgb, profile, 200, 0, 0.5), 0);
+  assert.deepEqual(rgb, sand);
+  assert.equal(mountainGround(rgb, profile, 700, 0, 0.5), 1);
+  assert.deepEqual(rgb, profile.snow);
+});
+
 test('a woodland sample respects mixture, clearing fraction and scale', () => {
   const mix = [
     [0.5, 'birch', 1, 2],
