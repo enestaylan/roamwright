@@ -154,6 +154,71 @@ export function mothShape(look = MOTH_LOOK) {
   return B.geometry();
 }
 
+/** A butterfly with broad scalloped hindwings and club-tipped antennae. Colours are linear; span is in metres. */
+export function butterflyShape({ span, body, wing, hind, band }) {
+  const b = shapeBuilder(),
+    s = span / 2;
+  b.spindle(
+    [
+      [0.3, 0.01],
+      [0.24, 0.065],
+      [0.12, 0.069],
+      [-0.05, 0.06],
+      [-0.25, 0.035],
+      [-0.46, 0.004],
+    ].map(([z, r]) => [z * s, r * s, r * s, 0]),
+    body,
+    6,
+  );
+  for (const side of [-1, 1]) {
+    const xyz = (x, y, z) => [side * x * s, y * s, z * s];
+    b.tri(xyz(0.025, 0.04, 0.25), xyz(0.24, 0.11, 0.59), xyz(0.05, 0.04, 0.22), body);
+    b.tri(xyz(0.21, 0.1, 0.53), xyz(0.27, 0.115, 0.61), xyz(0.25, 0.11, 0.52), body);
+    const contour = points => points.map(([x, z]) => [x * s, z * s]);
+    wingFan(
+      b,
+      side,
+      [0.035 * s, 0.08 * s],
+      contour([
+        [0.045, 0.16],
+        [0.44, 0.49],
+        [0.81, 0.58],
+        [0.96, 0.48],
+        [1, 0.29],
+        [0.97, 0.15],
+        [0.92, 0.12],
+        [0.88, 0.03],
+        [0.7, -0.08],
+        [0.32, -0.12],
+        [0.05, -0.06],
+      ]),
+      x => (x > 0.91 * s ? band : wing),
+      0.04 * s,
+    );
+    wingFan(
+      b,
+      side,
+      [0.035 * s, -0.1 * s],
+      contour([
+        [0.045, -0.045],
+        [0.39, -0.03],
+        [0.73, -0.13],
+        [0.78, -0.27],
+        [0.71, -0.41],
+        [0.62, -0.43],
+        [0.55, -0.51],
+        [0.43, -0.49],
+        [0.33, -0.52],
+        [0.2, -0.43],
+        [0.05, -0.23],
+      ]),
+      () => hind,
+      0.04 * s,
+    );
+  }
+  return b.geometry();
+}
+
 /**
  * A fly's look: `len` its body length in metres, and the linear colours of its `body` (abdomen), `thorax` (and head), and
  * `wing`. The default is a small dark fly.
@@ -216,4 +281,60 @@ export function flyShape(look = FLY_LOOK) {
 export function flierArrays(geometry) {
   const A = geometry.attributes;
   return { position: A.position.array, normal: A.normal.array, color: A.color.array, aW: A.aW.array };
+}
+
+/** A narrow-waisted four-winged insect with a banded abdomen, built at the given body length in metres. */
+export function waspShape({ len, body, band, wing }) {
+  const b = shapeBuilder();
+  const rings = [
+    [0.48, 0.02, 0.02],
+    [0.43, 0.13, 0.1],
+    [0.32, 0.13, 0.1],
+    [0.28, 0.065, 0.065],
+    [0.18, 0.13, 0.14],
+    [0.05, 0.105, 0.11],
+    [-0.055, 0.035, 0.043],
+    [-0.15, 0.1, 0.106],
+    [-0.19, 0.12, 0.12],
+    [-0.26, 0.125, 0.13],
+    [-0.3, 0.117, 0.12],
+    [-0.38, 0.089, 0.095],
+    [-0.41, 0.067, 0.07],
+    [-0.5, 0.003, 0.004],
+  ];
+  b.spindle(
+    rings.map(([z, w, h]) => [z * len, w * len, h * len, 0]),
+    body,
+    8,
+    i => ([1, 7, 9, 11].includes(i) ? band : body),
+  );
+  for (const side of [-1, 1]) {
+    const xy = (x, z) => [x * len, z * len];
+    const xyz = (x, y, z) => [side * x * len, y * len, z * len];
+    // Three bent legs under each side, plus an elbowed antenna pointing forward.
+    for (const z of [0.23, 0.14, 0.058]) {
+      const spread = (0.14 - z) * 1.7;
+      b.tri(xyz(0.068, -0.025, z), xyz(0.215, -0.095, z - spread), xyz(0.08, -0.035, z - 0.028), body);
+      b.tri(xyz(0.199, -0.087, z - spread), xyz(0.262, -0.16, z - spread - 0.045), xyz(0.218, -0.104, z - spread), body);
+    }
+    b.tri(xyz(0.064, 0.058, 0.421), xyz(0.19, 0.14, 0.52), xyz(0.087, 0.062, 0.424), body);
+    b.tri(xyz(0.177, 0.139, 0.51), xyz(0.244, 0.125, 0.61), xyz(0.202, 0.14, 0.52), body);
+    wingFan(
+      b,
+      side,
+      xy(0.06, 0.19),
+      [xy(0.06, 0.22), xy(0.42, 0.21), xy(0.7, 0.03), xy(0.69, -0.053), xy(0.48, -0.085), xy(0.07, 0.115)],
+      () => wing,
+      0.055 * len,
+    );
+    wingFan(
+      b,
+      side,
+      xy(0.06, 0.08),
+      [xy(0.06, 0.1), xy(0.46, -0.06), xy(0.47, -0.13), xy(0.34, -0.14), xy(0.07, 0.045)],
+      () => wing,
+      0.055 * len,
+    );
+  }
+  return b.geometry();
 }

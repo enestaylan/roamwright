@@ -245,6 +245,7 @@ function teeth(fig, head) {
     [SEAM + 4, SEAM - 1.6, HEAD_BONES.head, 4.2],
     [SEAM - 8, SEAM - 0.9, HEAD_BONES.jaw, 5.4],
   ]) {
+    if (bone === HEAD_BONES.jaw && L.head?.jawless) continue;
     const at = (k, y) => {
       const x = lerp(-reach, reach, k / COUNT);
       return [x, y * MM + HY, lipZ(x) - sink * MM - Math.abs(x) * 0.12, 0, 0, 1, dim(tooth, Math.floor(k) % 2 ? 0.9 : 1)];

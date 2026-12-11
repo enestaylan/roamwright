@@ -18,6 +18,11 @@ const DEFAULT_BODY_RANGE = Object.freeze([18.8, 21.2]); // near-mesh enter/leave
 const DEFAULT_NEAR_RAISE = 32; // metres at unit lens within which a near body is ordered/built
 const DEFAULT_NEAR_DROP = 90; // metres at unit lens beyond which an idle near body is disposed
 const DEFAULT_ORBIT_RISE = 9; // metres a circling flier rises and falls
+const NEAR_SLACK = 0.75; // metres an actor already drawn near may stand beyond the cut of the nearest allowed (nearMost)
+const STILL_AFTER = 3; // frames an actor rests, posed, before its far body is stilled with its gathering
+// At rest where it lives: at home, in no scene, going nowhere and holding no one; a rider too, sat still in the saddle (its
+// horse is baked with it), but not one getting up or down or leading a second horse.
+const atRest = a => !!a.home && !a.inScene && !a.move && !a.link && !a.mounting && !a.loose && !a.beside && !a.preparing;
 
 const withGrip = (def, leftGrip) => ({
   ...def,
@@ -93,9 +98,16 @@ function createHeadlessStage() {
  * @param {number} [config.sight.nearRaise=32] - Reach (metres at unit lens) within which near geometry is ordered/raised.
  * @param {number} [config.sight.nearDrop=90] - Reach (metres at unit lens) beyond which idle near geometry is disposed.
  * @param {number} [config.sight.orbitRise=9] - Vertical oscillation amplitude (metres) for orbiting frame homes.
+ * @param {number | (() => number)} [config.sight.nearMost=Infinity] - How many actors out of a scene are drawn with near
+ *   bodies at once, the nearest (a preset's own, read each frame when a function); the rest are drawn far.
  * @param {object} [config.shadows] - Per-kind contact shadow categories.
  * @param {Iterable<string>} [config.shadows.unshadedKinds] - Airborne/unshaded kinds omitted from ground contact shadows.
  * @param {Iterable<string>} [config.shadows.wideFootKinds] - Large quadruped/beast kinds given a wider contact shadow footprint.
+ * @param {{ still: (actor: object) => boolean, wake: (actor: object) => void, drop: (actor: object) => void, settle?: () => void,
+ *   track?: (actor: object) => void, hide?: (actor: object) => void } | null} [config.still=null]
+ *   - Draws gathered far bodies as one (`createStillCast`, rendering/cast-still.js): an actor resting at home beyond the near ring
+ *   is stilled there and neither posed nor drawn as itself until it is wanted near, moves or is called into a scene.
+ *   Out of sight or out of play it is hidden (`hide`), its figure kept out of the scene, and stilled anew when seen again.
  */
 export function createCastManager({
   stage = createHeadlessStage(),
@@ -115,9 +127,11 @@ export function createCastManager({
   idlePoseOf = () => 'idle',
   sight = {},
   shadows = {},
+  still = null,
 }) {
   const actors = {},
     actorList = [],
+    unopenedHomes = new Map(),
     frames = {};
   const orderAhead = sight.orderAhead ?? DEFAULT_ORDER_AHEAD,
     seenWithin = sight.seenWithin ?? DEFAULT_SEEN_WITHIN,
@@ -126,7 +140,15 @@ export function createCastManager({
     bodyRange = sight.bodyRange ?? DEFAULT_BODY_RANGE,
     nearRaise = sight.nearRaise ?? DEFAULT_NEAR_RAISE,
     nearDrop = sight.nearDrop ?? DEFAULT_NEAR_DROP,
-    orbitRise = sight.orbitRise ?? DEFAULT_ORBIT_RISE;
+    orbitRise = sight.orbitRise ?? DEFAULT_ORBIT_RISE,
+    nearMost = sight.nearMost ?? Infinity;
+  // How far the farthest actor allowed a near body stands, as the last frame found it (nearMost), and their distances
+  let nearCut = Infinity;
+  const seenAt = [];
+  // Wanted near: in a scene, or within the near ring and among the nearest allowed (a little slack for one already near, so
+  // two at about the same distance do not trade bodies frame by frame).
+  const wantsNear = (a, d2, scale) =>
+    a.inScene || (withinDetailRange(d2, a.hi.visible, scale, bodyRange) && a.dist <= nearCut + (a.hi.visible ? NEAR_SLACK : 0));
   const unshadedKinds = new Set(shadows.unshadedKinds ?? []),
     wideFootKinds = new Set(shadows.wideFootKinds ?? []);
 
@@ -148,6 +170,11 @@ export function createCastManager({
     frames[name] = frame;
   }
 
+  // A directory can test whether a body stands in the world without enlisting it to answer.
+  function enlistedActor(id) {
+    return Object.prototype.propertyIsEnumerable.call(actors, id) ? actors[id] : null;
+  }
+
   function actorHome(actor) {
     placeActorAtHome(actor, homeOptions);
   }
@@ -156,6 +183,11 @@ export function createCastManager({
     for (let i = 0; i < actorList.length; i++) {
       const a = actorList[i];
       if (a.home?.in === spaceId && !a.inScene) actorHome(a);
+    }
+    const waiting = unopenedHomes.get(spaceId);
+    if (waiting) {
+      for (const openHome of waiting) openHome();
+      unopenedHomes.delete(spaceId);
     }
   }
 
@@ -170,16 +202,19 @@ export function createCastManager({
       a.active = false;
       a.group.visible = false;
       a.move = null;
+      if (still) still.drop(a);
       dropped.push(a);
     }
     if (dropped.length) stage.dropActors(dropped);
   }
 
-  function buildActors(definitions, { hasGrip = () => false, hasLeftGrip = () => false } = {}) {
+  // Deferred single-home and scene-only entries keep direct ID lookup available. Enumeration,
+  // frame updates and picking cover the enlisted bodies. Multi-home actors keep their ordered echoes.
+  function buildActors(definitions, { hasGrip = () => false, hasLeftGrip = () => false, defer = () => false } = {}) {
     let n = 0;
     const echoes = [];
-    const enlist = (id, def, seed, home) => {
-      const a = createCastActor(id, def, stage.standIn(def.look), n++, { hash, defaultRange, defaultSpace: worldSpaceId });
+    const enlist = (id, def, seed, home, index) => {
+      const a = createCastActor(id, def, stage.standIn(def.look), index, { hash, defaultRange, defaultSpace: worldSpaceId });
       a.figureSeed = seed;
       a.home = home;
       actorList.push(a);
@@ -190,7 +225,26 @@ export function createCastManager({
         leftGrip = hasLeftGrip(id, own),
         def = leftGrip || hasGrip(id, own) ? withGrip(own, leftGrip) : own,
         homes = homesOf(def),
-        a = enlist(id, def, actorNameSeed(id), homes[0] || null);
+        home = homes[0] ?? null,
+        index = n++;
+      if (defer(id, def) && homes.length < 2 && (!home || (home.in && !isSpaceBuilt(home.in)))) {
+        let actor;
+        const enlistOnce = () => {
+          if (!actor) {
+            actor = enlist(id, def, actorNameSeed(id), home, index);
+            Object.defineProperty(actors, id, { value: actor, configurable: true, enumerable: true, writable: true });
+            actorHome(actor);
+          }
+          return actor;
+        };
+        Object.defineProperty(actors, id, { configurable: true, get: enlistOnce });
+        if (home) {
+          if (!unopenedHomes.has(home.in)) unopenedHomes.set(home.in, []);
+          unopenedHomes.get(home.in).push(enlistOnce);
+        }
+        continue;
+      }
+      const a = enlist(id, def, actorNameSeed(id), home, index);
       actors[id] = a;
       actorHome(a);
       for (let k = 1; k < homes.length; k++) echoes.push([a, homes[k], k]);
@@ -198,7 +252,7 @@ export function createCastManager({
     if (actorList.some(a => a.active)) stage.warmDefaultPrograms();
     stage.readyWorkerBodies();
     for (const [person, home, k] of echoes) {
-      const e = enlist(person.id + '@' + k, person.def, person.figureSeed, home);
+      const e = enlist(person.id + '@' + k, person.def, person.figureSeed, home, n++);
       e.primary = person;
       actorHome(e);
     }
@@ -222,6 +276,26 @@ export function createCastManager({
   const orderCast = ids => stage.orderCast(actors, ids);
   const prepareCast = ids => stage.prepareCast(actors, ids);
   const releaseCast = ids => stage.releaseCast(actors, ids);
+
+  // A portrait may need a close body that has never stood in this land. Prepare it through the
+  // ordinary worker and upload path, then release its private meshes as soon as the picture is taken.
+  async function withPreviewActor(id, capture) {
+    const actor = actors[id];
+    if (!actor) return '';
+    if (actor.built && (!actor.nearLater || actor.nearBuilt)) return capture(actor);
+    const preview = createCastActor(id, actor.def, stage.standIn(actor.def.look), actor.castIndex, {
+      hash,
+      defaultRange,
+      defaultSpace: worldSpaceId,
+    });
+    preview.figureSeed = actor.figureSeed;
+    try {
+      await stage.prepareCast({ [id]: preview }, [id]);
+      return await capture(preview);
+    } finally {
+      stage.dropActors([preview]);
+    }
+  }
 
   async function raiseInSight() {
     const lens = getDetailLens(),
@@ -249,11 +323,11 @@ export function createCastManager({
     } else if (a.nearOrder?.bodies) {
       if (reach > nearDrop) a.nearOrder = a.nearOrder.cast ? a.nearOrder : null;
       else stage.buildNearBody(a);
-    } else if (reach < nearRaise && !pending(a.nearOrder)) stage.buildNearBody(a);
+    } else if (reach < nearRaise && !pending(a.nearOrder) && (a.inScene || a.dist <= nearCut)) stage.buildNearBody(a);
   }
 
   function nearOrFar(a, d2, scale) {
-    const near = a.nearBuilt && (a.inScene || withinDetailRange(d2, a.hi.visible, scale, bodyRange));
+    const near = a.nearBuilt && wantsNear(a, d2, scale);
     if (a.hi.visible !== near) {
       a.hi.visible = near;
       a.lo.visible = !near;
@@ -292,10 +366,15 @@ export function createCastManager({
       currentSpace = getSpaceId(),
       cx = camera.position.x,
       cy = camera.position.y,
-      cz = camera.position.z;
+      cz = camera.position.z,
+      most = typeof nearMost === 'function' ? nearMost() : nearMost,
+      capped = most < Infinity;
+    seenAt.length = 0;
     for (let i = 0; i < actorList.length; i++) {
       const a = actorList[i];
       if (!isActorInPlay(a, t, currentSpace, frames, orbitRise)) {
+        // a stilled figure stays out of the scene while it is out of play: not walked each frame for its bones
+        if (a.stilled) (still.hide ?? still.wake)(a);
         if (!a.preparing && a.group.visible) a.group.visible = false;
         a.dist = 1e9;
         continue;
@@ -320,13 +399,33 @@ export function createCastManager({
       }
       if (!a.built) continue;
       if (a.group.visible !== seen) a.group.visible = seen;
-      if (!seen) continue;
+      if (!seen) {
+        if (a.stilled) (still.hide ?? still.wake)(a); // and out of sight
+        continue;
+      }
       emitContactShadow(a, d2);
-      if (a.nearLater) nearBodyFor(a, reach);
+      if (capped && a.lo && !a.inScene) seenAt.push(d);
+      if (a.nearLater && !a.stilled) nearBodyFor(a, reach);
+      if (still && a.lo) {
+        // posed as it rests for a few frames first, so it is baked as it stands and not as it was built
+        const resting = atRest(a) && !wantsNear(a, d2, scale);
+        a.restFrames = resting ? (a.restFrames ?? 0) + 1 : 0;
+        if (resting && a.restFrames > STILL_AFTER && ((a.stilled && !a.stillHidden) || still.still(a))) {
+          still.track?.(a); // shown at the level its distance asks for, as a crowd's person is
+          // its near body, not drawn while it rests, is let go (and raised again when it is wanted near)
+          if (a.nearLater && a.nearBuilt && !a.inScene) stage.dropNear(a);
+          if (a.lo.visible) a.lo.visible = false; // a near body let go shows the far one again
+          continue;
+        }
+        if (a.stilled) still.wake(a);
+      }
       if (a.lo) nearOrFar(a, d2, scale);
-      motion.poseActor(a, i, dt, t);
+      motion.poseActor(a, a.castIndex, dt, t);
     }
     motion.applyActorLinks(dt);
+    if (still?.settle) still.settle();
+    nearCut = capped && seenAt.length > most ? seenAt.sort((p, q) => p - q)[Math.max(0, most - 1)] : Infinity;
+    if (most <= 0) nearCut = -1;
   }
 
   return {
@@ -337,6 +436,7 @@ export function createCastManager({
     actors,
     buildActors,
     clearActorLinks: motion.clearActorLinks,
+    enlistedActor,
     onSpaceBuilt,
     onSpaceReleased,
     orderCast,
@@ -349,5 +449,6 @@ export function createCastManager({
     settlePose,
     turnActor,
     updateActors,
+    withPreviewActor,
   };
 }

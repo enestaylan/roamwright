@@ -3,6 +3,8 @@ import { rigHorse } from 'roamwright/rendering/animal-horse-figure.js';
 import { buildCattle } from 'roamwright/rendering/animal-cattle-figure.js';
 import { buildCamel } from 'roamwright/rendering/animal-camel-figure.js';
 import { buildCanine } from 'roamwright/rendering/animal-canine-figure.js';
+import { createFishFigure, createScorpionFigure } from 'roamwright/rendering/swimmer-crawler.js';
+import { swimFish } from 'roamwright/motion/fish-swim.js';
 import { createToadFigure } from 'roamwright/rendering/toad-figure.js';
 import { createLivestockCache } from 'roamwright/rendering/farm-livestock.js';
 import { horsePose } from 'roamwright/motion/animal-bearing.js';
@@ -73,6 +75,47 @@ export function run(canvas) {
     read(sceneOf(dog.group), 'a wolf');
     const toad = createToadFigure({ h: 1 }, skin);
     read(sceneOf(toad.group), 'a toad');
+    const fish = createFishFigure(
+      {
+        length: 2,
+        back: 0x58675b,
+        belly: 0xb5b79e,
+        fin: 0x646751,
+        iris: 0xa89965,
+        sections: [
+          [0.48, 0.002, 0.002, 0.02],
+          [0.32, 0.11, 0.07, 0.02],
+          [0.03, 0.1, 0.085, 0],
+          [-0.23, 0.05, 0.06, 0],
+          [-0.42, 0.008, 0.02, 0],
+        ],
+        mouth: [0.094, -0.02, 0.35, 0.105],
+        eye: [0.09, 0.04, 0.34, 0.014],
+        fins: [
+          [
+            [
+              [0, 0.025, -0.4],
+              [0, 0.14, -0.5],
+            ],
+            [
+              [0, -0.025, -0.4],
+              [0, -0.13, -0.5],
+            ],
+          ],
+        ],
+      },
+      skin,
+    );
+    fish.group.position.y = 1;
+    const fishScene = sceneOf(fish.group);
+    const resting = read(fishScene, 'a swimmer');
+    for (let i = 0; i < 40; i++) swimFish(fish.rig, 1 / 60, 0.7, 0.4, 1);
+    const readFish = read(fishScene, 'a feeding swimmer');
+    if (resting.every((x, i) => x === readFish[i])) throw Error('A feeding swimmer must change silhouette');
+    const scorpion = createScorpionFigure({ length: 1, shell: 0x715336, plate: 0x866941, legs: 0x9f7844, seam: 0x55432c }, skin);
+    scorpion.group.position.y = 0.8;
+    scorpion.step(1 / 30, 0.015, 1);
+    read(sceneOf(scorpion.group), 'a scorpion');
     const livestock = createLivestockCache();
     for (const [label, geo] of [
       ['a cast grazing cow', livestock.cattleGeometry(true, false, 'cow')],

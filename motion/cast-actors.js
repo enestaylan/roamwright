@@ -42,6 +42,7 @@ const NULL_PART_KEYS = [
   'cloakLow',
   'capeL',
   'capeR',
+  'folds',
   'foreL',
   'foreR',
   'shinL',
@@ -94,6 +95,7 @@ export function extractFigureParts(figure) {
   const parts = {
     group: f.group,
     backSeat: f.backSeat ?? null,
+    carrySocket: f.carrySocket ?? null,
     armL: f.armL,
     armR: f.armR,
     height: f.height,
@@ -146,6 +148,7 @@ export function createCastActor(id, def, standIn, index, { hash = DEFAULT_HASH, 
   });
   Object.assign(actor, extractFigureParts(standIn), {
     def,
+    castIndex: index,
     built: false,
     preparing: false,
     order: null,
@@ -287,21 +290,23 @@ export function homeOnFrame(actor, frames, t, orbitRise = DEFAULT_ORBIT_RISE) {
  * Supports resting interior poses (`pose`, `seat`, `awake`, `forward`) settled immediately on placement.
  *
  * @param {object} actor - Cast actor record.
- * @param {object} home - Interior home descriptor `{ in, d, look?, y?, lift?, pose?, seat?, awake?, forward? }`.
+ * @param {object} home - Space home descriptor `{ in, at?, d, look?, y?, lift?, pose?, seat?, awake?, forward? }`. Both offsets count from the named place, or from the space origin when omitted.
  * @param {object} options
  * @param {(spaceId: string) => boolean} options.isSpaceBuilt - Reports whether a space has been built.
  * @param {(spaceId: string) => { origin: { x: number, z: number }, ground: (x: number, z: number) => number }} options.getSpace - Looks up a built space by id.
+ * @param {(key: string) => { x: number, z: number }} [options.resolvePlace] - Locates a named anchor in the built space.
  * @param {((actor: object) => void)|null} [options.takePose=null] - Immediate pose setter from the figure pose pipeline.
  */
-export function placeActorInside(actor, home, { isSpaceBuilt, getSpace, takePose = null }) {
+export function placeActorInside(actor, home, { isSpaceBuilt, getSpace, resolvePlace, takePose = null }) {
   if (!isSpaceBuilt(home.in)) {
     actor.active = false;
     actor.group.visible = false;
     return;
   }
   const sp = getSpace(home.in),
-    x = sp.origin.x + home.d[0],
-    z = sp.origin.z + home.d[1],
+    origin = home.at ? resolvePlace(home.at) : sp.origin,
+    x = origin.x + home.d[0],
+    z = origin.z + home.d[1],
     to = home.look ?? [0, 0];
   actor.space = home.in;
   actor.active = true;
@@ -312,7 +317,7 @@ export function placeActorInside(actor, home, { isSpaceBuilt, getSpace, takePose
   actor.forward = !!home.forward;
   actor.x = x;
   actor.z = z;
-  actor.yaw = Math.atan2(sp.origin.x + to[0] - x, sp.origin.z + to[1] - z);
+  actor.yaw = Math.atan2(origin.x + to[0] - x, origin.z + to[1] - z);
   actor.fixY = home.y === undefined ? null : sp.ground(x, z) + home.y;
   actor.groundLift = home.lift || 0;
   standStill(actor);
@@ -362,7 +367,7 @@ export function placeActorAtHome(
   actor.seat = null;
   actor.turn = NaN;
   atRest(actor);
-  if (h?.in) return placeActorInside(actor, h, { isSpaceBuilt, getSpace, takePose });
+  if (h?.in) return placeActorInside(actor, h, { isSpaceBuilt, getSpace, resolvePlace, takePose });
   if (!h || !isSpaceBuilt(worldSpaceId)) {
     actor.active = false;
     actor.group.visible = false;

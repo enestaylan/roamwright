@@ -12,6 +12,7 @@ export { createPlayer } from './player.js';
 export { createRoadTraffic, ROAD_TRAFFIC } from './road-traffic.js';
 
 // ── Figures, animals & fliers ────────────────────────────────────────────
+export { hangFolds, poseFolds, weightFolds } from './figure-folds.js';
 export { createFigurePose, figureActor } from './figure-pose.js';
 export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
@@ -121,3 +122,6 @@ export { createPropContact } from './prop-contact.js';
 export { createSetMotion } from './set-motion.js';
 export { createScaffoldFall } from './scaffold-fall.js';
 export { createPropRoll } from './prop-roll.js';
+export { bindPlantedLimb, stepPlantedLimb } from './planted-limb.js';
+export { swimFish } from './fish-swim.js';
+export { scorpionGait } from './scorpion-gait.js';
