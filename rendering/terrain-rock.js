@@ -61,18 +61,13 @@ vec4 beddedRock(sampler2D grain, vec3 worldPosition, vec3 normal, vec3 darkBed, 
   return vec4(colour, hard * 0.35 * sharp - parting * 0.5 + broken.g * 0.75 + fine.r * 0.3);
 }`;
 
-// Fragment normal for a scalar height. Beyond fadeMetres.y + 4 m the blend weight is zero across every quad,
-// so derivatives and perturbation are skipped cleanly; inside that range derivatives run across the whole quad
-// before the grazing-angle test.
+// Fragment normal for a scalar height. Derivatives are evaluated across the entire quad before the grazing-angle test.
 export const terrainReliefGLSL = /* glsl */ `
 vec3 terrainReliefNormal(vec3 viewToEye, vec3 normal, float height, float strength, vec2 fadeMetres) {
-  float distSq = dot(viewToEye, viewToEye), limit = fadeMetres.y + 4.0;
-  if (distSq >= limit * limit) return normal;
   vec3 sx = dFdx(-viewToEye), sy = dFdy(-viewToEye);
   float gx = dFdx(height), gy = dFdy(height);
-  float dist = sqrt(distSq);
-  float bump = strength * (1.0 - smoothstep(fadeMetres.x, fadeMetres.y, dist)) *
-    smoothstep(0.06, 0.4, abs(dot(normal, viewToEye / max(dist, 1e-6))));
+  float bump = strength * (1.0 - smoothstep(fadeMetres.x, fadeMetres.y, length(viewToEye))) *
+    smoothstep(0.06, 0.4, abs(dot(normal, normalize(viewToEye))));
   float lx = length(sx), ly = length(sy);
   if (bump > 0.01 && lx > 1e-7 && ly > 1e-7) {
     sx /= lx; sy /= ly;
