@@ -189,6 +189,17 @@ test('the cast manager stills an actor resting far at home, and wakes it near, o
   assert.deepEqual(calls[0], ['wake', 'guard']);
   actor.move = null;
   for (let f = 0; f < 5; f++) cast.updateActors(0.016);
+  // a rider sat still in the saddle rests as one on foot does; one getting up or down does not
+  actor.mount = { y: 1.2, H: {} };
+  for (let f = 0; f < 5; f++) cast.updateActors(0.016);
+  assert.equal(actor.stilled, true, 'a rider at rest is stilled');
+  calls.length = 0;
+  actor.mounting = { t: 0 };
+  cast.updateActors(0.016);
+  assert.deepEqual(calls[0], ['wake', 'guard'], 'and woken to mount or dismount');
+  actor.mounting = null;
+  actor.mount = null;
+  for (let f = 0; f < 5; f++) cast.updateActors(0.016);
   calls.length = 0;
   actor.active = false;
   cast.updateActors(0.016);
@@ -419,4 +430,85 @@ test('a hidden draw in the gatherings’ material is there for the start-up to c
   assert.equal(mesh.visible, false);
   assert.equal(mesh.parent, scene);
   assert.equal(still.warm(), mesh, 'made once');
+});
+
+// A rider's horse for `actorAt`'s body: a skinned slab of its own two bones, on layer 1 as a rider's horse is, its skins
+// unindexed (a near and a far), as rendering/animal-horse-figure.js makes them.
+function horseFor(actor) {
+  const skin = rows => {
+    const geometry = new THREE.BoxGeometry(2, 1, 0.6, 1, rows, 1).translate(0, 1, 0).toNonIndexed(),
+      position = geometry.attributes.position,
+      skinIndex = new Uint16Array(position.count * 4),
+      skinWeight = new Float32Array(position.count * 4);
+    for (let i = 0; i < position.count; i++) {
+      skinIndex[i * 4] = position.getX(i) > 0 ? 1 : 0;
+      skinWeight[i * 4] = 1;
+    }
+    geometry.setAttribute('skinIndex', new THREE.BufferAttribute(skinIndex, 4));
+    geometry.setAttribute('skinWeight', new THREE.BufferAttribute(skinWeight, 4));
+    geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(position.count * 3).fill(0.75), 3));
+    geometry.deleteAttribute('uv');
+    return geometry;
+  };
+  const near = skin(4),
+    far = skin(1),
+    root = new THREE.Bone(),
+    neck = new THREE.Bone();
+  neck.position.x = 1;
+  root.add(neck);
+  const mesh = new THREE.SkinnedMesh(near, new THREE.MeshStandardMaterial());
+  mesh.add(root);
+  mesh.bind(new THREE.Skeleton([root, neck]));
+  mesh.layers.set(1);
+  actor.group.add(mesh);
+  actor.mount = { y: 1.2, H: { mesh, near, far } };
+  return actor.mount.H;
+}
+
+test('a rider is baked with its horse, the horse in a draw of its own layers, and the horse’s skins let go once baked', () => {
+  const scene = new THREE.Scene(),
+    still = stillCast(scene),
+    rider = actorAt(10),
+    H = horseFor(rider);
+  assert.equal(still.keep(rider), true);
+  // the horse has been drawn near, never far
+  H.mesh.onBeforeRender();
+  assert.equal(still.still(rider), true);
+  const { parts } = still.gatherings.get('muster'),
+    ridden = parts.find(p => p.layers === H.mesh.layers.mask),
+    seated = parts.find(p => p.layers === rider.lo.layers.mask);
+  assert.equal(parts.length, 2, 'the rider’s draw and its horse’s');
+  assert.equal(ridden.mesh.layers.mask, H.mesh.layers.mask);
+  assert.deepEqual(
+    ridden.mesh.geometry.groups.map(g => g.count),
+    [H.far.attributes.position.count],
+    'the far skin, unindexed',
+  );
+  assert.deepEqual(
+    seated.mesh.geometry.groups.map(g => g.count),
+    [rider.lo.geometry.index.count],
+  );
+  const points = ridden.mesh.geometry.attributes.position.array,
+    xs = Array.from({ length: points.length / 3 }, (_, i) => points[i * 3] + ridden.mesh.position.x).slice(
+      0,
+      H.far.attributes.position.count,
+    );
+  assert.ok(Math.min(...xs) > 8.9 && Math.max(...xs) < 11.1, 'where it stands under its rider');
+  assert.equal(H.near.attributes.position.array, null, 'its near skin, on the GPU, let go');
+  assert.equal(typeof H.far.attributes.position.onUploadCallback, 'function', 'its far skin let go once the GPU takes it');
+  assert.equal(H.mesh.parent.parent, null, 'out of the scene with its rider');
+  still.wake(rider);
+  assert.equal(ridden.mesh.visible, false);
+  still.drop(rider);
+  assert.equal(still.gatherings.size, 0, 'both draws taken down with it');
+});
+
+test('a rider whose horse’s far skin has gone is drawn as itself', () => {
+  const scene = new THREE.Scene(),
+    still = stillCast(scene),
+    rider = actorAt(10),
+    H = horseFor(rider);
+  H.far.attributes.normal.array = null;
+  assert.equal(still.keep(rider), false);
+  assert.equal(still.still(rider), false);
 });

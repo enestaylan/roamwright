@@ -20,8 +20,9 @@ const DEFAULT_NEAR_DROP = 90; // metres at unit lens beyond which an idle near b
 const DEFAULT_ORBIT_RISE = 9; // metres a circling flier rises and falls
 const NEAR_SLACK = 0.75; // metres an actor already drawn near may stand beyond the cut of the nearest allowed (nearMost)
 const STILL_AFTER = 3; // frames an actor rests, posed, before its far body is stilled with its gathering
-// At rest where it lives: at home, in no scene, going nowhere, holding no one and riding nothing.
-const atRest = a => !!a.home && !a.inScene && !a.move && !a.link && !a.mount && !a.preparing;
+// At rest where it lives: at home, in no scene, going nowhere and holding no one; a rider too, sat still in the saddle (its
+// horse is baked with it), but not one getting up or down or leading a second horse.
+const atRest = a => !!a.home && !a.inScene && !a.move && !a.link && !a.mounting && !a.loose && !a.beside && !a.preparing;
 
 const withGrip = (def, leftGrip) => ({
   ...def,

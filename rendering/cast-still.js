@@ -17,6 +17,8 @@ import { twinMaterial } from './material-lod.js';
 //  Given a lighter body too (`keep`'s bodies), it is baked as well, into the gathering's lighter draws, and the body is shown
 //  in whichever of the two its distance asks for (`levelOf`: as a crowd's person is drawn at that distance); bakes may be
 //  spread over frames (`bakeMs`), a body left as itself until its turn.
+//  A rider is baked with its horse (`actor.mount.H`: its far skin, kept from the horse's raising until it is baked, then let
+//  go with the horse's other skin once the GPU has them), the horse into draws of its own layers beside the rider's.
 // ════════════════════════════════════════════════════════════════════════
 const SKINNING = new Set(['position', 'normal', 'skinIndex', 'skinWeight']);
 const FIRST_ROOM = 2, // bodies the size of the first a draw holds room for at first (it grows by doubling while open)
@@ -110,8 +112,57 @@ export function createStillCast({
         normalized: attribute.normalized,
       })),
       light: lighterOf(bodies?.[1]?.parts, others),
+      horse: null,
     };
-    return true;
+    const horse = actor.mount?.H;
+    if (horse) {
+      actor.stillSource.horse = horseOf(horse, others);
+      // a rider whose horse cannot be baked with it is drawn as itself, as ever
+      if (!actor.stillSource.horse) actor.stillSource = null;
+    }
+    return !!actor.stillSource;
+  }
+
+  // A horse's far skin laid out as its rider's body is (a skin of its own skeleton, its points unindexed), held until baked;
+  // which of its skins have been drawn is noted, so their arrays may go once it is baked. Null if it cannot be.
+  function horseOf(H, others) {
+    const at = H.far?.attributes;
+    if (!H.mesh?.skeleton || !at?.position?.array || !at.normal?.array || !at.skinIndex?.array || !at.skinWeight?.array) return null;
+    if (others.some(([name, kept]) => at[name]?.array?.constructor !== kept.array.constructor || at[name].itemSize !== kept.itemSize))
+      return null;
+    const mesh = H.mesh,
+      before = mesh.onBeforeRender;
+    mesh.userData.drawnSkins ??= new Set();
+    mesh.onBeforeRender = function (...args) {
+      mesh.userData.drawnSkins.add(mesh.geometry);
+      return before.apply(this, args);
+    };
+    return {
+      mesh,
+      H,
+      position: detached(at.position),
+      normal: detached(at.normal),
+      skinIndex: detached(at.skinIndex),
+      skinWeight: detached(at.skinWeight),
+      index: H.far.index?.array ?? null,
+      others: others.map(([name, kept]) => ({ name, array: at[name].array, size: kept.itemSize, normalized: kept.normalized })),
+    };
+  }
+
+  // Lets go of a baked horse's skins on the page: those the GPU holds at once, the others as it takes them. Its bounds are its
+  // mesh's own sphere (rendering/animal-horse-figure.js), so no points need stay.
+  function releaseHorse(horse) {
+    const drawnSkins = horse.mesh.userData.drawnSkins;
+    for (const geometry of new Set([horse.H.near, horse.H.far])) {
+      if (!geometry) continue;
+      const onCard = drawnSkins?.has(geometry);
+      for (const name in geometry.attributes) {
+        const attribute = geometry.attributes[name];
+        if (!attribute.array) continue;
+        if (onCard) releaseArray.call(attribute);
+        else attribute.onUpload(releaseArray);
+      }
+    }
   }
 
   // A lighter body's arrays laid out as the far one's are (the same skeleton's bones), or null if they cannot be.
@@ -153,7 +204,7 @@ export function createStillCast({
   }
 
   // A draw of the gathering's, open to bodies until sealed.
-  function newPart(gathering, light) {
+  function newPart(gathering, light, layers = gathering.layers) {
     const own = drawn(),
       skinned = own ? null : base(),
       wear = own ? null : (wearUniform ?? skinned.userData?.uActorWear ?? null),
@@ -161,7 +212,7 @@ export function createStillCast({
       mesh = new THREE.Mesh(new THREE.BufferGeometry(), [own ?? twinMaterial(skinned, 'plain')]);
     mesh.name = 'Still cast';
     mesh.position.copy(gathering.origin);
-    mesh.layers.mask = gathering.layers;
+    mesh.layers.mask = layers;
     mesh.receiveShadow = true;
     mesh.castShadow = false;
     mesh.visible = false;
@@ -173,6 +224,7 @@ export function createStillCast({
     const part = {
       gathering,
       light,
+      layers,
       mesh,
       slots: [],
       uploading: false,
@@ -211,19 +263,20 @@ export function createStillCast({
     old.dispose();
   }
 
-  // Bakes the actor's far body (or the lighter one), posed as it stands, into a new slot of its gathering's open draw.
-  function bake(actor, source, light) {
-    const mesh = actor.lo,
-      gathering = gatheringFor(actor.stillSource.key, source, actor);
+  // Bakes the actor's far body (or the lighter one, or its horse's skin on `mesh`), posed as it stands, into a new slot of its
+  // gathering's open draw for those layers.
+  function bake(actor, source, light, mesh = actor.lo) {
+    const gathering = gatheringFor(actor.stillSource.key, source, actor),
+      layers = mesh.layers.mask;
     if (source.others.length !== gathering.layout.length) return null;
     for (let k = 0; k < source.others.length; k++) {
       const own = source.others[k],
         kept = gathering.layout[k];
       if (own.name !== kept.name || (!stepped(own.name) && (own.size !== kept.size || own.array.constructor !== kept.type))) return null;
     }
-    const part = gathering.parts.find(p => p.open && p.light === light) ?? newPart(gathering, light),
+    const part = gathering.parts.find(p => p.open && p.light === light && p.layers === layers) ?? newPart(gathering, light, layers),
       count = source.position.count,
-      corners = source.index.length,
+      corners = source.index ? source.index.length : count,
       held = part.mesh.geometry.attributes.position?.count ?? 0;
     if (!held) room(part, FIRST_ROOM * count, FIRST_ROOM * corners);
     else if (part.points + count > held || part.corners + corners > part.mesh.geometry.index.count)
@@ -271,7 +324,8 @@ export function createStillCast({
       attribute.needsUpdate = true;
     }
     const index = geometry.index;
-    for (let i = 0; i < corners; i++) index.array[i0 + i] = source.index[i] + v0;
+    if (source.index) for (let i = 0; i < corners; i++) index.array[i0 + i] = source.index[i] + v0;
+    else for (let i = 0; i < corners; i++) index.array[i0 + i] = i + v0;
     index.addUpdateRange(i0, corners);
     index.needsUpdate = true;
     part.points += count;
@@ -285,22 +339,31 @@ export function createStillCast({
     return slot;
   }
 
-  // Bakes the actor's bodies into its gathering, the lighter too if it has one: its slots (`far`, `light`), or null.
+  // Bakes the actor's bodies into its gathering, the lighter too if it has one and a rider's horse with each: its slots
+  // (`far`, `light`: the slots shown together at that level), or null.
   function bakeBodies(actor) {
     const source = actor.stillSource,
+      { horse } = source,
       began = performance.now(),
-      far = bake(actor, source, false),
-      light = far && source.light ? bake(actor, source.light, true) : null;
+      level = (body, light) => {
+        const slot = bake(actor, body, light);
+        if (!slot || !horse) return slot && [slot];
+        const ridden = bake(actor, horse, light, horse.mesh);
+        return ridden ? [slot, ridden] : (forget([slot]), null);
+      },
+      far = level(source, false),
+      light = far && source.light ? level(source.light, true) : null;
     actor.stillSource = null; // baked: its arrays may go
     baking += performance.now() - began;
     baked++;
     if (!far) return null;
-    const slots = { far, light, at: far.at, shown: null };
+    if (horse) releaseHorse(horse);
+    const slots = { far, light, at: far[0].at, shown: null };
     gatherings.get(source.key).slots.set(actor, slots);
     return slots;
   }
 
-  // The slot the actor's distance asks for: the lighter body's where it has one and is as far as a crowd's person drawn light.
+  // The slots the actor's distance asks for: the lighter body's where it has one and is as far as a crowd's person drawn light.
   function wanted(actor, slots) {
     if (!slots.light) return slots.far;
     actor.stillLevel = levelOf(actor, actor.stillLevel ?? 2);
@@ -309,11 +372,11 @@ export function createStillCast({
 
   // Shows the actor's baked body at the level its distance asks for, hiding the other.
   function showAt(actor, slots) {
-    const slot = wanted(actor, slots);
-    if (slots.shown === slot) return;
-    if (slots.shown) show(slots.shown, false);
-    show(slot, true);
-    slots.shown = slot;
+    const level = wanted(actor, slots);
+    if (slots.shown === level) return;
+    if (slots.shown) for (const slot of slots.shown) show(slot, false);
+    for (const slot of level) show(slot, true);
+    slots.shown = level;
   }
 
   function show(slot, on) {
@@ -389,7 +452,7 @@ export function createStillCast({
     if (!actor.stilled) return;
     actor.stilled = false;
     const slots = gatherings.get(actor.stillKey)?.slots.get(actor);
-    if (slots?.shown) show(slots.shown, false);
+    if (slots?.shown) for (const slot of slots.shown) show(slot, false);
     if (slots) slots.shown = null;
     if (actor.stillParent) {
       if (!actor.group.parent) actor.stillParent.add(actor.group);
@@ -406,9 +469,14 @@ export function createStillCast({
       slots = gathering?.slots.get(actor);
     if (!slots) return;
     gathering.slots.delete(actor);
-    for (const slot of [slots.far, slots.light]) {
-      if (!slot) continue;
-      const { part } = slot;
+    forget([...slots.far, ...(slots.light ?? [])]);
+  }
+
+  // Takes baked slots out of their draws; a draw with none left is taken down, and a gathering with none.
+  function forget(list) {
+    for (const slot of list) {
+      const { part } = slot,
+        { gathering } = part;
       part.slots.splice(part.slots.indexOf(slot), 1);
       if (slot.shown) part.shown--;
       if (part.slots.length) {
@@ -418,8 +486,8 @@ export function createStillCast({
       part.mesh.removeFromParent();
       part.mesh.geometry.dispose();
       gathering.parts.splice(gathering.parts.indexOf(part), 1);
+      if (!gathering.parts.length) gatherings.delete(gathering.key);
     }
-    if (!gathering.parts.length) gatherings.delete(gathering.key);
   }
 
   // Shows a stilled actor at the level its distance now asks for (called each frame it stays stilled).
