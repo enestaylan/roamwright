@@ -316,7 +316,24 @@ export function createCastStage({
     if (readyBodies) readyBodies();
   }
 
-  const buildVisibleActor = detailBudget ? detailBudget.task(raiseActor) : raiseActor;
+  // A figure raised as it comes into sight goes to the card at its first draw: it waits for a frame whose upload share is not
+  // spent (a land's blocks or a set handed over on an arrival take whole frames), and counts its bodies against the share, so
+  // the cast is not piled onto the heaviest frames and a crowd of figures seen at once spreads over several.
+  function raiseInSight(actor, near = true) {
+    if (!actor.built && handOver?.anyFrameDrawn?.() && handOver.frameFull?.()) return;
+    const was = actor.built;
+    raiseActor(actor, near);
+    if (was || !actor.built || !handOver?.countHanded || !handOver.heldBytes) return;
+    const seen = new Set();
+    actor.group.traverse(o => {
+      if (o.isMesh && o.geometry && !seen.has(o.geometry)) {
+        seen.add(o.geometry);
+        handOver.countHanded(handOver.heldBytes(o.geometry));
+      }
+    });
+  }
+
+  const buildVisibleActor = detailBudget ? detailBudget.task(raiseInSight) : raiseInSight;
   const buildNearBodyTask = detailBudget ? detailBudget.task(raiseNear) : raiseNear;
 
   return {
