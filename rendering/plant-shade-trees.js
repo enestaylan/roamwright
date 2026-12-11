@@ -177,6 +177,7 @@ export function createShadeTrees({ ground: terrainHeight, group: worldGroup, lea
     g.setAttribute('color', new THREE.Float32BufferAttribute(G.c, 3));
     g.setAttribute('aLeaf', new THREE.Float32BufferAttribute(G.l, 1));
     g.computeBoundingSphere();
+    g.computeBoundingBox();
     return g;
   }
 
@@ -215,7 +216,9 @@ export function createShadeTrees({ ground: terrainHeight, group: worldGroup, lea
       far.instanceMatrix = near.instanceMatrix;
       far.instanceColor = near.instanceColor;
       near.computeBoundingSphere();
+      if (near.geometry.boundingBox || near.geometry.attributes?.position?.array) near.computeBoundingBox();
       far.boundingSphere = near.boundingSphere;
+      if (near.boundingBox) far.boundingBox = near.boundingBox;
       far.visible = false;
       for (const mesh of [near, far]) {
         mesh.castShadow = mesh === near;

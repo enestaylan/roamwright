@@ -201,13 +201,28 @@ test('planar reflection culls flat wide meshes outside the water mask using boun
   aboveBay.position.set(-250, 10, -350);
   aboveBay.updateMatrixWorld();
 
-  scene.add(farRight, submerged, aboveBay);
+  // Dynamic frustumCulled=false mesh carrying userData.mirrorBox on the right side is also culled.
+  const dynamicCrowd = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+  dynamicCrowd.frustumCulled = false;
+  dynamicCrowd.userData.mirrorBox = new THREE.Box3(new THREE.Vector3(200, 0, -360), new THREE.Vector3(240, 4, -320));
+  dynamicCrowd.updateMatrixWorld();
+
+  // Foreground mesh straddling the camera near plane (z = -60..+40) low on the ground (y = 0..4) projects far below the bay mask.
+  const foreground = new THREE.Mesh(new THREE.BoxGeometry(80, 4, 100), new THREE.MeshBasicMaterial());
+  foreground.geometry.computeBoundingBox();
+  foreground.geometry.computeBoundingSphere();
+  foreground.position.set(0, 2, -10);
+  foreground.updateMatrixWorld();
+
+  scene.add(farRight, submerged, aboveBay, dynamicCrowd, foreground);
   const seenInMirror = {};
   const origRender = renderer.render;
   renderer.render = (s, c) => {
     seenInMirror.farRight = farRight.visible;
     seenInMirror.submerged = submerged.visible;
     seenInMirror.aboveBay = aboveBay.visible;
+    seenInMirror.dynamicCrowd = dynamicCrowd.visible;
+    seenInMirror.foreground = foreground.visible;
     origRender(s, c);
   };
 
@@ -215,8 +230,12 @@ test('planar reflection culls flat wide meshes outside the water mask using boun
   assert.equal(seenInMirror.farRight, false, 'flat mesh on right is culled by tight AABB against left bay mask');
   assert.equal(seenInMirror.submerged, false, 'mesh wholly below water level is culled');
   assert.equal(seenInMirror.aboveBay, true, 'mesh standing above the bay stays visible in the mirror');
+  assert.equal(seenInMirror.dynamicCrowd, false, 'frustumCulled=false mesh with mirrorBox outside mask is culled');
+  assert.equal(seenInMirror.foreground, false, 'near-plane-straddling foreground box below water strip is culled via edge clipping');
   assert.equal(farRight.visible, true, 'culled meshes are restored after the mirror pass');
   assert.equal(submerged.visible, true);
+  assert.equal(dynamicCrowd.visible, true);
+  assert.equal(foreground.visible, true);
 
   // Second consecutive partial frame clears via scissor rather than full-target clear.
   let secondClearScissored = null;

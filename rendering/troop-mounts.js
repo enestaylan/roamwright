@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../geometry/animal-options.js';
 import { geometryView } from '../geometry/builder.js';
+import { updateInstanceMirrorBox } from './planar-water-fit.js';
 import { placeAt, placeBankedAt, placement } from '../geometry/placement.js';
 import { sstep } from '../math/scalar.js';
 import { troopArrays } from '../motion/animal-troop-cast.js';
@@ -85,6 +86,7 @@ function flushMesh(mesh) {
   const count = mesh.count;
   mesh.visible = count > 0;
   if (!count) return;
+  updateInstanceMirrorBox(mesh, count, 5);
   mesh.instanceMatrix.clearUpdateRanges();
   mesh.instanceMatrix.addUpdateRange(0, count * 16);
   mesh.instanceColor.clearUpdateRanges();

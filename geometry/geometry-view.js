@@ -144,6 +144,7 @@ const VIEW_SOURCES = new WeakMap();
  */
 function geometryView(source) {
   if (!source.boundingSphere) source.computeBoundingSphere();
+  if (!source.boundingBox && source.attributes?.position?.array) source.computeBoundingBox();
   const view = new THREE.BufferGeometry();
   view.setIndex(source.index);
   for (const name in source.attributes) view.setAttribute(name, source.attributes[name]);

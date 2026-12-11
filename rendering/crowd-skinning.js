@@ -3,6 +3,7 @@ import { geometryView } from '../geometry/builder.js';
 import { lerp } from '../math/scalar.js';
 import { CROWD_POSE_WIDTH } from './crowd-rig.js';
 import { RENDER_LAYERS } from './context.js';
+import { updateInstanceMirrorBox } from './planar-water-fit.js';
 
 // Texture-backed bone rows and pre-baked motion feed the same meshes in every render pass.
 export function applyCrowdSkinning(shader, { poseUniform, walk = null, depth = false, paletteOffset = 0 }) {
@@ -336,6 +337,7 @@ export function flushCrowdBatch(batch, depthFirst = true) {
     first.visible = drawFirst;
   }
   if (count > 0) {
+    updateInstanceMirrorBox(mesh, count, 3.5);
     mesh.instanceMatrix.clearUpdateRanges();
     mesh.instanceMatrix.addUpdateRange(0, count * 16);
     rows.clearUpdateRanges();

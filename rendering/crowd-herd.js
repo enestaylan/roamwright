@@ -9,6 +9,7 @@ import { geometryOf, releaseArray } from '../geometry/builder.js';
 import { placeAt } from '../geometry/placement.js';
 import { herdArrays } from '../motion/animal-herd-cast.js';
 import { HERD_WALK_SPEED } from '../motion/crowd-herd.js';
+import { updateInstanceMirrorBox } from './planar-water-fit.js';
 
 /** Default herd walking speed (m/s). */
 export const WALK = HERD_WALK_SPEED;
@@ -188,6 +189,7 @@ export function createHerdRenderer({ scene, material, warmShaders = () => Promis
       const count = mesh.count;
       mesh.visible = count > 0;
       if (!count) continue;
+      updateInstanceMirrorBox(mesh, count, 4);
       mesh.instanceMatrix.clearUpdateRanges();
       mesh.instanceMatrix.addUpdateRange(0, count * 16);
       mesh.instanceColor.clearUpdateRanges();

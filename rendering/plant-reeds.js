@@ -97,9 +97,14 @@ export function createReeds({ uTime, uWind }) {
       }
       mesh.computeBoundingSphere();
       mesh.boundingSphere.radius += 1;
+      if (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array) {
+        mesh.computeBoundingBox();
+        mesh.boundingBox.expandByScalar(1);
+      }
       lo.instanceMatrix = mesh.instanceMatrix;
       lo.instanceColor = mesh.instanceColor;
       lo.boundingSphere = mesh.boundingSphere;
+      if (mesh.boundingBox) lo.boundingBox = mesh.boundingBox;
       lo.visible = false;
       mesh.receiveShadow = lo.receiveShadow = true;
       mesh.matrixAutoUpdate = lo.matrixAutoUpdate = false;

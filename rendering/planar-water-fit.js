@@ -9,7 +9,45 @@ const WAVE_X = 0.1,
   WAVE_Y = 0.16,
   IN_FRONT = 0.05,
   WATER_CLIP_MARGIN = 0.25,
-  MASK_CELLS_MOST = 4096;
+  MASK_CELLS_MOST = 4096,
+  BOX_EDGES = [0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7],
+  _bx = new Float64Array(8),
+  _by = new Float64Array(8),
+  _bw = new Float64Array(8);
+
+/**
+ * Updates a reused local-space `mesh.userData.mirrorBox` from the translations of the first `count` instances,
+ * padded by `pad` metres on each axis, so dynamic `frustumCulled = false` instanced meshes can be mirror-mask culled.
+ *
+ * @param {THREE.InstancedMesh} mesh
+ * @param {number} count
+ * @param {number} pad
+ */
+export function updateInstanceMirrorBox(mesh, count, pad) {
+  if (!count) return;
+  const arr = mesh.instanceMatrix.array;
+  let x0 = Infinity,
+    y0 = Infinity,
+    z0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity,
+    z1 = -Infinity;
+  for (let i = 0; i < count; i++) {
+    const o = i * 16,
+      x = arr[o + 12],
+      y = arr[o + 13],
+      z = arr[o + 14];
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+    if (z < z0) z0 = z;
+    if (z > z1) z1 = z;
+  }
+  const box = (mesh.userData.mirrorBox ??= new THREE.Box3());
+  box.min.set(x0 - pad, y0 - pad, z0 - pad);
+  box.max.set(x1 + pad, y1 + pad, z1 + pad);
+}
 
 /** Whether a column-major 4x4 matrix has an identity upper-left 3x3 (pure translation or identity). */
 export const isUnrotated = e =>
@@ -81,22 +119,42 @@ export function boxShows(shows, elements, minX, minY, minZ, maxX, maxY, maxZ) {
     const x = i & 1 ? maxX : minX,
       y = i & 2 ? maxY : minY,
       z = i & 4 ? maxZ : minZ,
-      w = e3 * x + e7 * y + e11 * z + e15;
-    if (w <= IN_FRONT) {
-      if (inFront > 0) return true;
-      continue;
+      cx = e0 * x + e4 * y + e8 * z + e12,
+      cy = e1 * x + e5 * y + e9 * z + e13,
+      cw = e3 * x + e7 * y + e11 * z + e15;
+    _bx[i] = cx;
+    _by[i] = cy;
+    _bw[i] = cw;
+    if (cw > IN_FRONT) {
+      inFront++;
+      const inv = 1 / cw,
+        nx = cx * inv,
+        ny = cy * inv;
+      if (nx < x0) x0 = nx;
+      if (nx > x1) x1 = nx;
+      if (ny < y0) y0 = ny;
+      if (ny > y1) y1 = ny;
     }
-    inFront++;
-    const inv = 1 / w,
-      nx = (e0 * x + e4 * y + e8 * z + e12) * inv,
-      ny = (e1 * x + e5 * y + e9 * z + e13) * inv;
-    if (nx < x0) x0 = nx;
-    if (nx > x1) x1 = nx;
-    if (ny < y0) y0 = ny;
-    if (ny > y1) y1 = ny;
   }
   if (!inFront) return false;
-  if (inFront < 8) return true;
+  if (inFront < 8) {
+    // Box straddles w = IN_FRONT: clip the 12 edges to w = IN_FRONT so foreground boxes outside the water strip still cull.
+    const invFront = 1 / IN_FRONT;
+    for (let k = 0; k < 24; k += 2) {
+      const a = BOX_EDGES[k],
+        b = BOX_EDGES[k + 1],
+        wa = _bw[a],
+        wb = _bw[b];
+      if (wa > IN_FRONT === wb > IN_FRONT) continue;
+      const t = (IN_FRONT - wa) / (wb - wa),
+        nx = (_bx[a] + (_bx[b] - _bx[a]) * t) * invFront,
+        ny = (_by[a] + (_by[b] - _by[a]) * t) * invFront;
+      if (nx < x0) x0 = nx;
+      if (nx > x1) x1 = nx;
+      if (ny < y0) y0 = ny;
+      if (ny > y1) y1 = ny;
+    }
+  }
   return shows(x0, y0, x1, y1);
 }
 
@@ -127,11 +185,9 @@ export function createWaterFit({ camera, mirror, projectCell, cellRects, part, f
     dirtyRect = { valid: false, w: 0, h: 0, x0: 0, y0: 0, x1: 0, y1: 0 };
 
   function objectShows(object, viewProjection, waterLevel) {
-    const box = object.isSkinnedMesh
-      ? null
-      : object.isInstancedMesh
-        ? object.boundingBox
-        : (object.boundingBox ?? object.geometry?.boundingBox);
+    const box =
+      object.userData?.mirrorBox ??
+      (object.isSkinnedMesh ? null : object.isInstancedMesh ? object.boundingBox : (object.boundingBox ?? object.geometry?.boundingBox));
     if (box && !box.isEmpty()) {
       const clipY = waterClipY(object.matrixWorld.elements, waterLevel);
       if (box.max.y < clipY) return false;

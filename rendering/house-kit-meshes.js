@@ -88,6 +88,25 @@ export function createHouseKitMeshes({
     for (const k of KIT_KEYS) B[k].release();
     return kitMeshes(parts, parent, materialOf, pad);
   }
+  // Same meshes as kitStatic, building and releasing one kit kind per breathe() so large sets do not hold a live frame.
+  async function kitStaticPaced(B, parent, breathe = async () => {}, materialOf = ownMaterial, pad = padded) {
+    const out = [];
+    for (const k of KIT_KEYS) {
+      const part = B[k].parts(true, pad);
+      B[k].release();
+      if (!part.position.length) continue;
+      const m = new THREE.Mesh(geometryOf(pad ? padParts(part) : part), materialOf(k));
+      m.castShadow = k !== 'glass' && k !== 'trim' && k !== 'stain';
+      if (m.castShadow) markStill(m);
+      m.receiveShadow = k !== 'stain';
+      if (k === 'stain') m.layers.set(1);
+      m.matrixAutoUpdate = false;
+      parent.add(m);
+      out.push(m);
+      await breathe();
+    }
+    return out;
+  }
   // A kit's arrays (GB.parts, a kind to each of KIT_KEYS) as meshes, one to a kind that has any.
   function kitMeshes(parts, parent, materialOf = ownMaterial, pad = padded) {
     const out = [];
@@ -195,5 +214,5 @@ export function createHouseKitMeshes({
     };
   }
 
-  return { cellPieces, instancedOf, kitInstanced, kitMeshes, kitStatic, materials, pieceSwitch, toCard };
+  return { cellPieces, instancedOf, kitInstanced, kitMeshes, kitStatic, kitStaticPaced, materials, pieceSwitch, toCard };
 }

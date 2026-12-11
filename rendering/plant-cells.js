@@ -39,6 +39,7 @@ function meshTreeBins(bins, shapes, { material, group, drawnAs = {}, sight = () 
       im.receiveShadow = true;
       im.matrixAutoUpdate = false;
       im.computeBoundingSphere();
+      if (im.geometry.boundingBox || im.geometry.attributes?.position?.array) im.computeBoundingBox();
       sight(im, form);
       group.add(im);
       const farModel = Array.isArray(far) ? far[variant] : far;
@@ -86,6 +87,7 @@ function meshBoulders(boulders, { rock, material, group }) {
   rim.castShadow = rim.receiveShadow = true;
   rim.matrixAutoUpdate = false;
   rim.computeBoundingSphere();
+  if (rim.geometry.boundingBox || rim.geometry.attributes?.position?.array) rim.computeBoundingBox();
   group.add(rim);
   return rim;
 }
@@ -112,6 +114,7 @@ function meshCoverCells(placed, models, { group, materialOf, forms = [], sight =
       material = materialOf(form),
       mesh = instancedMesh(near, material, { matrices, colours });
     mesh.computeBoundingSphere();
+    if (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array) mesh.computeBoundingBox();
     if (kind.sight) sight(mesh); // a bush, a hedge or a ledge of rock can stand between a lens and its subject
     mesh.receiveShadow = true;
     const lo = instancedTwin(far, material, mesh);

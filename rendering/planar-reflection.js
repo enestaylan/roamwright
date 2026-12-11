@@ -126,7 +126,8 @@ export function createPlanarReflection(options) {
   // Objects that choose their own pieces for a pass (onBeforeRender) or are never culled are left to themselves.
   function cullToMask(viewProjection, waterLevel) {
     scene.traverseVisible(object => {
-      if (!(object.isMesh || object.isPoints || object.isLine) || !object.frustumCulled || object === mask.mesh) return;
+      if (!(object.isMesh || object.isPoints || object.isLine) || object === mask.mesh) return;
+      if (!object.frustumCulled && !object.userData?.mirrorBox) return;
       if (objectShows(object, viewProjection, waterLevel)) return;
       object.visible = false;
       culled.push(object);

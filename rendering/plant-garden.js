@@ -43,6 +43,7 @@ export function createGardenPlants(options = {}) {
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false;
       mesh.computeBoundingSphere();
+      if (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array) mesh.computeBoundingBox();
       group.add(mesh);
     }
     return group;
