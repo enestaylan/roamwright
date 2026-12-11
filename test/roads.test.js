@@ -4,8 +4,10 @@ import * as THREE from 'three';
 import { ROAD_RIBBON, roadRibbon } from '../geometry/road-ribbon.js';
 import { bridgeSpanPath, bridgeSpanPaths, planBridgeFrame, planRoadBridges } from '../geometry/road-bridges.js';
 import {
+  ARCADE_BRIDGE_DEFAULTS,
   ARCH_BRIDGE_DEFAULTS,
   SEGMENTAL_BRIDGE_DEFAULTS,
+  buildArcadeBridge,
   buildArchBridge,
   buildSegmentalBridge,
   buildStoneBridge,
@@ -504,4 +506,39 @@ test('createRoadTrafficRenderer draws only what its loader can build, and needs 
     system.dispose();
     assert.equal(group.children.length, 0);
   }
+});
+
+test('buildArcadeBridge spans a broad river with equal arches on piers, its deck level and its piers founded below the bed', () => {
+  const bed = x => (Math.abs(x) < 50 ? -3 : -3 + (Math.abs(x) - 50) * 0.4);
+  const colliders = [];
+  const { builder, arches } = buildArcadeBridge(
+    new GB(),
+    { x: 0, z: 0, y: 6, len: 120, w: 4, rot: 0, dx: 1, dz: 0, px: 0, pz: 1 },
+    {
+      ground: bed,
+      spans: 7,
+      random: mulberry32(5),
+      addCollider: (...box) => colliders.push(box),
+    },
+  );
+  assert.equal(arches.length, 7);
+  const span = arches[0].span;
+  assert.ok(Math.abs(span - (120 - ARCADE_BRIDGE_DEFAULTS.pierWidth * 8) / 7) < 1e-9, 'the arches share the length less the piers');
+  for (let k = 1; k < arches.length; k++)
+    assert.ok(Math.abs(arches[k].u - arches[k - 1].u - span - ARCADE_BRIDGE_DEFAULTS.pierWidth) < 1e-9);
+  assert.ok(Math.abs(arches[3].u) < 1e-9, 'an odd count puts an arch at the middle');
+  assert.ok(arches.every(a => a.springing < 6 - ARCADE_BRIDGE_DEFAULTS.deckThickness - ARCADE_BRIDGE_DEFAULTS.rise));
+  const parts = builder.parts(false),
+    pos = parts.position;
+  let low = Infinity,
+    high = -Infinity;
+  for (let i = 1; i < pos.length; i += 3) {
+    low = Math.min(low, pos[i]);
+    high = Math.max(high, pos[i]);
+  }
+  assert.ok(low <= -3 - ARCADE_BRIDGE_DEFAULTS.footDepth + 1e-6, 'piers reach below the bed');
+  assert.ok(Math.abs(high - (6 + ARCADE_BRIDGE_DEFAULTS.parapetHeight + ARCADE_BRIDGE_DEFAULTS.copingHeight)) < 0.05, 'the coping tops it');
+  assert.ok(parts.aTag && parts.aTag.length === pos.length / 3, 'ground-height tags should match vertex count');
+  assert.equal(colliders.length, 2, 'one parapet collider a side');
+  assert.throws(() => buildArcadeBridge(new GB(), { x: 0, z: 0, y: 6, len: 20 }, { spans: 6 }), RangeError);
 });
