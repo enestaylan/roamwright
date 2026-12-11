@@ -1,14 +1,12 @@
 /**
- * Trig-free 2D cell hash (`fract` on irrational scales keeps uniform precision at arbitrary world coordinates without sin() or mod()).
- * `CELL_WRAP` stays declared in GLSL for callers that wrap cell indices before their own hashes.
+ * 2D cell hash (`cellPoint(cell)`, two numbers 0 to 1 for a whole-numbered cell), shared by the crust and by shaders that scatter
+ * one thing to a cell. A cell's number is wrapped (`CELL_WRAP`) before it is hashed: far from the world's middle it ran to tens of
+ * thousands, sin() was asked for the sine of millions, and a graphics card that takes sines quickly and roughly (iOS) laid the
+ * cells out in fans and rows. (A trig-free hash in its place laid prints and plates out along faint straight lines.)
  */
 export const cellPointGLSL = /* glsl */ `
       const float CELL_WRAP = 289.0;
-      vec2 cellPoint(vec2 cell) {
-        vec3 p3 = fract(vec3(cell.xyx) * vec3(0.1031, 0.1030, 0.0973));
-        p3 += dot(p3, p3.yzx + 33.33);
-        return fract((p3.xx + p3.yz) * p3.zy);
-      }`;
+      vec2 cellPoint(vec2 cell) { cell = mod(cell, CELL_WRAP); return fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453); }`;
 
 /**
  * Derivative-filtered drying crust plates (`crustCracks(platePosition, warp)`). Coordinates count plates and `warp` is a smooth signed vector.
@@ -52,7 +50,7 @@ export const crustGLSL = /* glsl */ `${cellPointGLSL}
         float seam = (1.0 - smoothstep(gape * 0.4, gape + blur, edge)) * (1.0 - smoothstep(0.2, 0.6, blur));
         float rim = (1.0 - smoothstep(gape, gape + 0.22, edge)) * (1.0 - seam) * (1.0 - smoothstep(0.3, 0.8, blur));
         float fine = 0.0, sBlur = blur * 2.3;
-        if (own.y >= 0.45 && seam < 0.999 && sBlur < 0.45) {
+        if (own.y >= 0.45 && seam < 1.0 && sBlur < 0.45) {
           float fineEdge = nearestEdge(platePosition * 2.3 + 3.7);
           fine = (1.0 - smoothstep(0.015, 0.045 + sBlur, fineEdge)) * (1.0 - smoothstep(0.15, 0.45, sBlur)) * (1.0 - seam);
         }

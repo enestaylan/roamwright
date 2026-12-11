@@ -33,9 +33,10 @@ const PRINT_AT_GLSL = /* glsl */ `
 
 /**
  * Build the fragment shader snippet for a specific bitmask of ground-patch kinds
- * (`1 = trodden`, `2 = cracked`, `4 = stain`, `8 = litter`). Specialising per mesh drops dead
- * Voronoi/print/needle branches from shaders that never draw them, while distance guards and
- * explicit mip selection (`textureLod`) skip sub-pixel work and anisotropic taps on procedural noise.
+ * (`1 = trodden`, `2 = cracked`, `4 = stain`, `8 = litter`). Specialising per mesh drops the branches of
+ * kinds a mesh never draws; what a kind draws is the same in every variant. The only other skips are of
+ * work whose weight is zero where it is skipped (prints and droppings where they are not seen or not
+ * pressed, needles past the distance they fade out at), so every variant draws what the full shader draws.
  *
  * @param {number} [kinds=15] - Bitmask of kinds present in the mesh (`1..15`).
  * @returns {string} GLSL snippet injected into `#include <color_fragment>`.
@@ -46,75 +47,62 @@ function buildGroundDrapeFragment(kinds = ALL_KINDS) {
   const hasSoak = !!(kinds & 4);
   const hasLeaf = !!(kinds & 8);
   let body = /* glsl */ `
+      float pKind = vLook.x, pOut = vLook.y, pRuts = vLook.z;
+      float soak = ${hasSoak ? 'step(1.5, pKind) - step(2.5, pKind)' : '0.0'};
       vec2 p = vWP.xz;
       float px = length(fwidth(p));                                  // metres a pixel spans here
-      if (diffuseColor.a <= 0.001) discard;
-      float logTex = log2(max(px * float(textureSize(uGrain, 0).x), 1e-4));
-      float pKind = vLook.x, pOut = vLook.y, pRuts = vLook.z;
-      float g1 = grainL(p / 9.0, -3.17), g2 = grainL(p * 0.0187 + 0.37, -5.74);
-      float fineSeen = 1.0 - smoothstep(0.02, 0.06, px);
-      float g0 = fineSeen > 0.001 ? grainL(p * 0.59 + 0.21, -0.76) : 0.5;
+      float g0 = grainN(p * 0.59 + 0.21), g1 = grainN(p / 9.0), g2 = grainN(p * 0.0187 + 0.37), g3 = grainN(p * 0.0026 + 0.11);
+      float fineSeen = 1.0 - smoothstep(0.02, 0.06, px), midSeen = 1.0 - smoothstep(0.06, 0.25, px);
       // the rim: thinned out in clumps that follow the ground's own grain, so it breaks up into the land instead of ending on a line
-      if (diffuseColor.a < 0.999) {
-        float clump = 0.4 * g2 + 0.3 * grainL(p * 0.11 + 0.53, -3.18) + 0.2 * g1 + 0.1 * mix(0.5, g0, fineSeen);
-        diffuseColor.a = smoothstep(clump * 0.75, clump * 0.75 + 0.2 + px * 0.3, diffuseColor.a);
-        if (diffuseColor.a < 0.004) discard;
-      }
-      float g3 = grainL(p * 0.0026 + 0.11, -8.59);
-      float soak = ${hasSoak ? 'step(1.5, pKind) - step(2.5, pKind)' : '0.0'};
+      float clump = 0.4 * g2 + 0.3 * grainN(p * 0.11 + 0.53) + 0.2 * g1 + 0.1 * mix(0.5, g0, fineSeen);
+      diffuseColor.a = smoothstep(clump * 0.75, clump * 0.75 + 0.2 + px * 0.3, diffuseColor.a);
       // colour that varies inside a patch at three scales: paces, a stride, a hand
       diffuseColor.rgb *= (0.86 + 0.28 * g2) * (0.93 + 0.14 * g3) * mix(1.0, 0.84 + 0.32 * g0, fineSeen * (1.0 - 0.6 * soak));
       gTH = (g0 * fineSeen * 0.5 + g1 * 0.3) * (1.0 - soak);`;
   if (hasTrod) {
     body += /* glsl */ `
       if (pKind < 0.5) {
+        vec2 ax = vec2(cos(vLook.w), sin(vLook.w)), across = vec2(-ax.y, ax.x);
         float inner = 1.0 - smoothstep(0.45, 0.8, pOut), bank = smoothstep(0.42, 0.62, pOut) * (1.0 - smoothstep(0.78, 0.95, pOut));
         diffuseColor.rgb *= mix(1.06, 0.92, inner) + 0.05 * bank;      // packed dark where the feet went, loose and paler where it was kicked up
-        float midSeen = 1.0 - smoothstep(0.06, 0.25, px);
-        vec2 ax = vec2(cos(vLook.w), sin(vLook.w)), across = vec2(-ax.y, ax.x);
-        if (midSeen > 0.001) {
-          // scuffs: streaks dragged across the ground along the way the column went, and some across it
-          float sA = grainL(vec2(dot(p, ax) * 0.045, dot(p, across) * 0.8) + 0.13, -1.6);
-          float sB = grainL(vec2(dot(p, across) * 0.06, dot(p, ax) * 0.7) + 0.61, -1.6);
-          float scuff = (smoothstep(0.62, 0.85, sA) + 0.6 * smoothstep(0.66, 0.9, sB)) * midSeen;
-          diffuseColor.rgb *= 1.0 - 0.12 * scuff * inner + 0.05 * scuff * (1.0 - inner);
-          gTH -= scuff * 0.25;
-          // hoof and foot prints, thick where the press was and few at its edges: two scatters on grids that share no lines
-          float printSeen = 1.0 - smoothstep(0.025, 0.07, px);
-          if (printSeen > 0.001 && inner > 0.001) {
-            float press = inner * smoothstep(0.25, 0.75, grainL(p * 0.061 + 0.29, -4.04) * 0.7 + 0.3 * g1);
-            vec2 pr = printAt(p, 0.47, 0.0, press) + printAt(p * mat2(0.8, 0.6, -0.6, 0.8), 0.61, 31.0, press * 0.7);
-            diffuseColor.rgb *= 1.0 - (0.15 * pr.x - 0.05 * pr.y) * printSeen;
-            gTH += (pr.y * 0.45 - pr.x * 0.8) * printSeen;
-          }
-          // droppings trodden flat into the dust, darker spots a hand across
-          if (inner > 0.001) {
-            vec2 dq = p / 1.9, dc = floor(dq); vec2 dp = cellPoint(dc + 17.0);
-            float dung = (1.0 - smoothstep(0.05, 0.09, length(fract(dq) - 0.3 - 0.4 * dp))) * step(dp.x, 0.12) * inner * midSeen;
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.16, 0.1), dung * 0.6);
-          }
+        // scuffs: streaks dragged across the ground along the way the column went, and some across it
+        float sA = grainN(vec2(dot(p, ax) * 0.045, dot(p, across) * 0.8) + 0.13), sB = grainN(vec2(dot(p, across) * 0.06, dot(p, ax) * 0.7) + 0.61);
+        float scuff = (smoothstep(0.62, 0.85, sA) + 0.6 * smoothstep(0.66, 0.9, sB)) * midSeen;
+        diffuseColor.rgb *= 1.0 - 0.12 * scuff * inner + 0.05 * scuff * (1.0 - inner);
+        gTH -= scuff * 0.25;
+        // hoof and foot prints, thick where the press was and few at its edges: two scatters on grids that share no lines, each
+        // print a crescent hollow of its own size and heading with its front wall pushed up; none where none is pressed or seen
+        float press = inner * smoothstep(0.25, 0.75, grainN(p * 0.061 + 0.29) * 0.7 + 0.3 * g1);
+        float printSeen = 1.0 - smoothstep(0.025, 0.07, px);
+        if (press > 0.0 && printSeen > 0.0) {
+          vec2 pr = printAt(p, 0.47, 0.0, press) + printAt(p * mat2(0.8, 0.6, -0.6, 0.8), 0.61, 31.0, press * 0.7);
+          diffuseColor.rgb *= 1.0 - (0.15 * pr.x - 0.05 * pr.y) * printSeen;
+          gTH += (pr.y * 0.45 - pr.x * 0.8) * printSeen;
         }
         // wheel ruts along a track: pairs an axle apart, wandering, each pair fading in and out along its length
-        if (pRuts > 0.01 && inner > 0.001) {
-          float rutFade = 1.0 - smoothstep(0.12, 0.4, px);
-          if (rutFade > 0.001 || midSeen > 0.001) {
-            float alongM = dot(p, ax), acrossM = dot(p, across) + (grainL(vec2(alongM * 0.004, 0.31), -7.97) - 0.5) * 3.0;
-            float lane = floor(acrossM / 5.3), inLane = acrossM - lane * 5.3;
-            float shown = smoothstep(0.35, 0.6, grainL(vec2(alongM * 0.007, lane * 0.37 + 0.2), -7.16)) * pRuts * inner;
-            float w = 0.16 + px * 0.6, rut = (1.0 - smoothstep(w * 0.4, w, abs(inLane - 1.6))) + (1.0 - smoothstep(w * 0.4, w, abs(inLane - 3.3)));
-            float ridge = (1.0 - smoothstep(0.0, 0.5, abs(inLane - 2.45))) * 0.4;
-            rut *= shown * rutFade;
-            diffuseColor.rgb *= 1.0 - 0.2 * rut + 0.04 * ridge * shown;
-            gTH += (ridge * shown * 0.3 - rut * 1.1) * midSeen;
-          }
+        if (pRuts > 0.01) {
+          float alongM = dot(p, ax), acrossM = dot(p, across) + (grainN(vec2(alongM * 0.004, 0.31)) - 0.5) * 3.0;
+          float lane = floor(acrossM / 5.3), inLane = acrossM - lane * 5.3;
+          float shown = smoothstep(0.35, 0.6, grainN(vec2(alongM * 0.007, lane * 0.37 + 0.2))) * pRuts * inner;
+          float w = 0.16 + px * 0.6, rut = (1.0 - smoothstep(w * 0.4, w, abs(inLane - 1.6))) + (1.0 - smoothstep(w * 0.4, w, abs(inLane - 3.3)));
+          float ridge = (1.0 - smoothstep(0.0, 0.5, abs(inLane - 2.45))) * 0.4;
+          rut *= shown * (1.0 - smoothstep(0.12, 0.4, px));
+          diffuseColor.rgb *= 1.0 - 0.2 * rut + 0.04 * ridge * shown;
+          gTH += (ridge * shown * 0.3 - rut * 1.1) * midSeen;
+        }
+        // droppings trodden flat into the dust, darker spots a hand across
+        if (inner * midSeen > 0.0) {
+          vec2 dq = p / 1.9, dc = floor(dq); vec2 dp = cellPoint(dc + 17.0);
+          float dung = (1.0 - smoothstep(0.05, 0.09, length(fract(dq) - 0.3 - 0.4 * dp))) * step(dp.x, 0.12) * inner * midSeen;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.16, 0.1), dung * 0.6);
         }
       }`;
   }
   if (hasDry) {
     body += /* glsl */ `
-      if (pKind > 0.5 && pKind < 1.5 && px * 0.8 < 0.85) {           // a crust dried into plates, their edges curled up and paler
-        vec3 cr = crustCracks(p * 0.8, (vec2(g1, grainL(p / 9.0 + 0.5, -3.17)) - 0.5) * 1.6 + (g0 - 0.5) * 0.4);
-        float fine = fineSeen > 0.001 ? grainL(p * 3.1 + 0.7, 1.63) * fineSeen : 0.0;
+      if (pKind > 0.5 && pKind < 1.5) {                              // a crust dried into plates, their edges curled up and paler
+        vec3 cr = crustCracks(p * 0.8, (vec2(g1, grainN(p / 9.0 + 0.5)) - 0.5) * 1.6 + (g0 - 0.5) * 0.4);
+        float fine = grainN(p * 3.1 + 0.7) * fineSeen;
         diffuseColor.rgb *= 1.0 - 0.3 * cr.x - 0.14 * cr.z + 0.08 * cr.y - 0.05 * fine;
         gTH += cr.y * 0.6 - cr.x * 1.2 - cr.z * 0.5;
       }`;
@@ -157,10 +145,10 @@ function patchKindMask(looks) {
 }
 
 /**
- * Create the transparent, polygon-offset `MeshLambertMaterial` used to render draped ground
- * patches. Matte earth patches do not need GGX specular or IBL multiscattering; Lambert preserves
- * directional/hemisphere lighting, shadows, relief normals, cloud shadows, sky occlusion and fog
- * at a fraction of the fragment cost.
+ * Create the transparent, polygon-offset `MeshStandardMaterial` used to render draped ground
+ * patches. Accepts optional world cloud-shadow, terrain-relief, weather and sky-occlusion hooks.
+ * It stays a standard material: the patches take the sky's light as the ground round them does, which
+ * a Lambert patch does not (it read redder and harder-edged than the grass it lies on).
  *
  * @param {object} [options]
  * @param {THREE.Texture | (() => THREE.Texture)} [options.grainTexture] - Ground detail grain texture or lazy getter.
@@ -172,9 +160,9 @@ function patchKindMask(looks) {
  * @param {string} [options.groundWeather=''] - GLSL snippet injected into `#include <emissivemap_fragment>`.
  * @param {((shader: object) => void) | null} [options.patchShader=null] - Optional post-patch hook (e.g. sky occlusion).
  * @param {string} [options.cacheKey='ground-patch'] - `customProgramCacheKey` value.
- * @param {number} [options.roughness=0.95] - Base surface roughness passed to shared weather snippets.
+ * @param {number} [options.roughness=0.95] - Base surface roughness.
  * @param {number} [options.kinds=15] - Bitmask of patch kinds (`1 trodden | 2 cracked | 4 stain | 8 litter`) compiled into this variant.
- * @returns {THREE.MeshLambertMaterial}
+ * @returns {THREE.MeshStandardMaterial}
  */
 export function createGroundDrapeMaterial(options = {}) {
   const {
@@ -193,10 +181,11 @@ export function createGroundDrapeMaterial(options = {}) {
   const effectiveKinds = kinds & ALL_KINDS || ALL_KINDS;
   const fragmentBody = effectiveKinds === ALL_KINDS ? GROUND_DRAPE_FRAGMENT : buildGroundDrapeFragment(effectiveKinds);
   const fullKey = effectiveKinds === ALL_KINDS ? cacheKey : `${cacheKey}:${effectiveKinds}`;
-  const mat = new THREE.MeshLambertMaterial({
+  const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     transparent: true,
     depthWrite: false,
+    roughness,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
@@ -205,12 +194,8 @@ export function createGroundDrapeMaterial(options = {}) {
     const grain = typeof grainTexture === 'function' ? grainTexture() : grainTexture;
     Object.assign(sh.uniforms, { uGrain: { value: grain }, uDamp, ...cloudUniforms });
     sh.vertexShader = sh.vertexShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nattribute vec4 aLook; varying vec4 vLook; varying vec3 vWP; varying vec3 vDrapeView;',
-      )
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLook = aLook; vWP = (modelMatrix * vec4(position, 1.0)).xyz;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvDrapeView = - mvPosition.xyz;');
+      .replace('#include <common>', '#include <common>\nattribute vec4 aLook; varying vec4 vLook; varying vec3 vWP;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLook = aLook; vWP = (modelMatrix * vec4(position, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
       .replace(
         '#include <common>',
@@ -219,22 +204,20 @@ export function createGroundDrapeMaterial(options = {}) {
       ${cloudShadePars}
       ${groundBumpPars}
       uniform sampler2D uGrain; uniform float uDamp; varying vec4 vLook; varying vec3 vWP;
-      float gTH = 0.0, pRough = 0.0, roughnessFactor = ${roughness.toFixed(2)};
+      float gTH = 0.0, pRough = 0.0;
       ${effectiveKinds & 2 ? CRUST_GLSL : effectiveKinds & 9 ? CELL_POINT_GLSL : ''}
       ${effectiveKinds & 1 ? PRINT_AT_GLSL : ''}
       const float GRAIN_MID = 0.73;                              // the grain map reads 0.62 to 0.84 between its tenth and ninetieth parts: grainN spreads that over 0 to 1
-#define grainN(q) clamp((texture2D(uGrain, q).r - GRAIN_MID) * 4.0 + 0.5, 0.0, 1.0)
-#define grainL(q, bias) clamp((textureLod(uGrain, q, max(0.0, logTex + (bias))).r - GRAIN_MID) * 4.0 + 0.5, 0.0, 1.0)`,
+#define grainN(q) clamp((texture2D(uGrain, q).r - GRAIN_MID) * 4.0 + 0.5, 0.0, 1.0)`,
       )
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + fragmentBody)
+      .replace(
+        '#include <roughnessmap_fragment>',
+        '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + pRough, 0.3, 1.0);',
+      )
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + groundBump)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + groundWeather);
     patchShader?.(sh);
-    // MeshLambertMaterial carries vViewPosition only in vertex; declare vDrapeView ahead of any helper inserted at
-    // #include <common> (such as sky occlusion) and route fragment references through it.
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vDrapeView;')
-      .replaceAll('vViewPosition', 'vDrapeView');
   };
   mat.customProgramCacheKey = () => fullKey;
   return mat;
@@ -265,7 +248,7 @@ export function createGroundDrapeMaterial(options = {}) {
  *   groundPatches: () => { pos: number[], colours: number[], looks: number[], index: number[], bits: number[], mesh: (parent: THREE.Object3D) => { patches: THREE.Mesh | null, bits: THREE.InstancedMesh | null }, meshPaced: (parent: THREE.Object3D, breathe?: () => Promise<void>) => Promise<{ patches: THREE.Mesh | null, bits: THREE.InstancedMesh | null }> },
  *   drape: (patches: object, at: object, rng: () => number, x: number, z: number, rx: number, rz: number, col: readonly [number, number, number], lift?: number, rag?: number, kind?: 'trodden' | 'cracked' | 'stain' | 'litter', breathe?: (() => Promise<void>) | null) => Promise<void>,
  *   drapeShaped: (shape: Partial<typeof import('../geometry/ground-drape.js').GROUND_PATCH_DEFAULTS>) => Function,
- *   patchSurface: (kinds?: number) => THREE.MeshLambertMaterial,
+ *   patchSurface: (kinds?: number) => THREE.MeshStandardMaterial,
  *   pebbleGeometry: () => THREE.BufferGeometry,
  * }}
  */

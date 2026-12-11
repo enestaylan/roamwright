@@ -168,30 +168,18 @@ test('ground-drape builds all patch kinds, scatters pebbles, yields asynchronous
   assert.equal(coarse.pos.length / 3, 1 + 18 * 76);
   assert.equal(patches.mesh(new THREE.Group()).bits.count, patches.bits.length / 8);
 
-  const mat = createGroundDrapeMaterial({
-    patchShader: shader => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <common>',
-        '#include <common>\nvec3 checkEye() { return vViewPosition; }',
-      );
-    },
-  });
-  assert.ok(mat.isMeshLambertMaterial);
+  const mat = createGroundDrapeMaterial();
+  assert.ok(mat.isMeshStandardMaterial);
   const sh = {
     uniforms: {},
-    vertexShader: '#include <common>\nvoid main() {\n#include <begin_vertex>\n#include <project_vertex>\n}',
+    vertexShader: '#include <common>\nvoid main() {\n#include <begin_vertex>\n}',
     fragmentShader:
-      '#include <common>\nvoid main() {\n#include <color_fragment>\n#include <normal_fragment_maps>\n#include <emissivemap_fragment>\n}',
+      '#include <common>\nvoid main() {\n#include <color_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>\n#include <emissivemap_fragment>\n}',
   };
   mat.onBeforeCompile(sh);
   assert.ok(sh.vertexShader.includes('attribute vec4 aLook;'));
-  assert.ok(sh.vertexShader.includes('vDrapeView = - mvPosition.xyz;'));
   assert.ok(sh.fragmentShader.includes(GROUND_DRAPE_FRAGMENT));
-  assert.ok(!sh.fragmentShader.includes('vViewPosition'));
-  assert.ok(
-    sh.fragmentShader.indexOf('varying vec3 vDrapeView;') < sh.fragmentShader.indexOf('vec3 checkEye() { return vDrapeView; }'),
-    'vDrapeView must be declared before helpers inserted at #include <common>',
-  );
+  assert.ok(sh.fragmentShader.includes('roughnessFactor = clamp(roughnessFactor + pRough, 0.3, 1.0);'));
   assert.ok(sh.uniforms.uGrain.value.isTexture);
   assert.equal(mat.customProgramCacheKey(), 'ground-patch');
 
@@ -208,7 +196,8 @@ test('ground-drape builds all patch kinds, scatters pebbles, yields asynchronous
   const trodSh = {
     uniforms: {},
     vertexShader: sh.vertexShader,
-    fragmentShader: '#include <common>\n#include <color_fragment>\n#include <normal_fragment_maps>\n#include <emissivemap_fragment>',
+    fragmentShader:
+      '#include <common>\n#include <color_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>\n#include <emissivemap_fragment>',
   };
   trodMesh.material.onBeforeCompile(trodSh);
   assert.ok(trodSh.fragmentShader.includes('printAt'));
@@ -216,7 +205,8 @@ test('ground-drape builds all patch kinds, scatters pebbles, yields asynchronous
   const drySh = {
     uniforms: {},
     vertexShader: sh.vertexShader,
-    fragmentShader: '#include <common>\n#include <color_fragment>\n#include <normal_fragment_maps>\n#include <emissivemap_fragment>',
+    fragmentShader:
+      '#include <common>\n#include <color_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>\n#include <emissivemap_fragment>',
   };
   dryMesh.material.onBeforeCompile(drySh);
   assert.ok(drySh.fragmentShader.includes('crustCracks('));
