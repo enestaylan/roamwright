@@ -48,20 +48,33 @@ export function growMirrorBounds(mesh, x, y, z, pad, height) {
 }
 
 /**
+ * Shows a dynamic instanced mesh only while it holds instances, and sends the card just the matrices and colours of the
+ * instances placed this frame rather than the whole buffers.
+ *
+ * @param {THREE.InstancedMesh} mesh Dynamic instanced mesh with an `instanceColor` attribute.
+ */
+export function sendPlacedInstances(mesh) {
+  const count = mesh.count;
+  mesh.visible = count > 0;
+  if (!count) return;
+  mesh.instanceMatrix.clearUpdateRanges();
+  mesh.instanceMatrix.addUpdateRange(0, count * 16);
+  mesh.instanceColor.clearUpdateRanges();
+  mesh.instanceColor.addUpdateRange(0, count * 3);
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.instanceColor.needsUpdate = true;
+}
+
+/**
  * Commits a dynamic instanced mesh's `mirrorBounds` sphere and partial matrix/color GPU upload ranges.
  *
  * @param {THREE.InstancedMesh} mesh Dynamic instanced mesh initialized with {@link initMirrorBounds}.
  */
 export function flushMirrorBounds(mesh) {
-  const count = mesh.count;
-  mesh.visible = count > 0;
   const bounds = mesh.userData.mirrorBounds,
     box = mesh.userData._box;
-  if (!count) {
-    bounds.radius = -1;
-    return;
-  }
-  if (box[1] >= box[0]) {
+  sendPlacedInstances(mesh);
+  if (mesh.count && box[1] >= box[0]) {
     const cx = (box[0] + box[1]) * 0.5,
       cy = (box[2] + box[3]) * 0.5,
       cz = (box[4] + box[5]) * 0.5;
@@ -70,10 +83,4 @@ export function flushMirrorBounds(mesh) {
   } else {
     bounds.radius = -1;
   }
-  mesh.instanceMatrix.clearUpdateRanges();
-  mesh.instanceMatrix.addUpdateRange(0, count * 16);
-  mesh.instanceColor.clearUpdateRanges();
-  mesh.instanceColor.addUpdateRange(0, count * 3);
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.instanceColor.needsUpdate = true;
 }
