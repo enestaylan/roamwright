@@ -1,5 +1,7 @@
 // Trig-free 2D cell hash (`fract` on irrational scales keeps uniform precision at arbitrary world coordinates without sin() or mod()).
+// `CELL_WRAP` stays exported in GLSL for callers that wrap cell indices before their own hashes.
 export const cellPointGLSL = /* glsl */ `
+      const float CELL_WRAP = 289.0;
       vec2 cellPoint(vec2 cell) {
         vec3 p3 = fract(vec3(cell.xyx) * vec3(0.1031, 0.1030, 0.0973));
         p3 += dot(p3, p3.yzx + 33.33);
