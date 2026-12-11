@@ -199,7 +199,12 @@ grep -q 'GET /app/main.js[^"]*" 200' "$asked" || {
   echo "sim: the browser did not ask this server for app/main.js: it ran a copy of its own, not this build (run the check again)" >&2
   exit 2
 }
-shot() { xcrun simctl io "$udid" screenshot --type=png "$OUT/$name-$1.png" >/dev/null 2>&1 && echo "sim: still $OUT/$name-$1.png"; }
+# a screenshot the simulator never answers (one hung for two hours on 11 December 2026, holding this Mac's one turn and every
+# lane queued behind it) is given up after a minute; the run goes on without that still
+shot() {
+  perl -e 'alarm shift; exec @ARGV' "${SIM_SHOT_WAIT:-60}" xcrun simctl io "$udid" screenshot --type=png "$OUT/$name-$1.png" >/dev/null 2>&1 &&
+    echo "sim: still $OUT/$name-$1.png" || echo "sim: no still $1 (the simulator did not answer in ${SIM_SHOT_WAIT:-60} s)" >&2
+}
 if [ "$seconds" -gt 15 ]; then
   sleep 9
   shot 15
