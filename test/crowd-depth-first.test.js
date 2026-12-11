@@ -66,6 +66,7 @@ test('every crowd batch draws its depth first with its own program and no colour
   });
   const batches = createCrowdBatches({
     scene,
+    createFarMaterial: () => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
     buildFigure: (look, seed, _near, bodies) => {
       const far = bodies?.[0] || buildBody(look, seed, 1);
       return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
@@ -98,15 +99,32 @@ test('every crowd batch draws its depth first with its own program and no colour
     assert.equal(first.renderOrder, CROWD_DEPTH_FIRST_ORDER);
     assert.equal(first.castShadow, false);
     assert.equal(first.material.colorWrite, false);
-    assert.equal(first.material.customProgramCacheKey(), mesh.material.customProgramCacheKey());
+    assert.ok(first.material.isMeshBasicMaterial, 'depth-first prepass uses lightweight MeshBasicMaterial');
+    assert.ok(first.material.customProgramCacheKey().endsWith(':depth-first'));
     assert.notEqual(first.material, mesh.material);
   }
   const silent = batches.crowdMaterial('colour', null, false),
     colour = batches.crowdMaterial();
   assert.equal(batches.crowdMaterial('colour', null, false), silent);
   assert.equal(silent.colorWrite, false);
+  assert.ok(silent.isMeshBasicMaterial);
   assert.equal(colour.colorWrite, true);
-  assert.equal(silent.customProgramCacheKey(), colour.customProgramCacheKey());
+  assert.ok(colour.isMeshStandardMaterial, 'rigged near crowd uses createColourMaterial');
+  assert.ok(
+    made.find(b => b.mesh.name === 'Crowd distant').mesh.material.isMeshLambertMaterial,
+    'distant walk crowd uses createFarMaterial',
+  );
+  assert.ok(made.find(b => b.mesh.name === 'Crowd remote').mesh.material.isMeshLambertMaterial, 'remote walk crowd uses createFarMaterial');
+  assert.equal(silent.customProgramCacheKey().endsWith(':crowd-rig:depth-first'), true);
+  for (const mat of [silent, colour, made.find(b => b.mesh.name === 'Crowd distant').mesh.material]) {
+    const shader = {
+      uniforms: {},
+      vertexShader: '#include <common>\n#include <color_vertex>\n#include <beginnormal_vertex>\n#include <begin_vertex>',
+      fragmentShader: '',
+    };
+    mat.onBeforeCompile(shader, null);
+    assert.ok(shader.vertexShader.includes('invariant gl_Position;'), 'crowd shader declares invariant gl_Position');
+  }
   batches.dropCrowdBatches();
   for (const { first, mesh } of made) {
     assert.equal(first.parent, null);

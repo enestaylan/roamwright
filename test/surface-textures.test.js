@@ -75,3 +75,14 @@ test('basalt writes distinct stone, grit and runoff channels across its three RG
   assert.ok(diffRG > 100, 'basalt stone and grit channels vary independently');
   assert.ok(diffRB > 100, 'basalt stone and runoff channels vary independently');
 });
+
+test('foliage packs coarse canopy noise in R and distinct 3x fine detail in G', () => {
+  const s = surfaces(19);
+  const pixels = fillPixels({ size: 32, make: s.foliage });
+  let diffRG = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    assert.equal(pixels[i], pixels[i + 2], 'R and B carry the base coarse channel');
+    if (pixels[i] !== pixels[i + 1]) diffRG++;
+  }
+  assert.ok(diffRG > 100, 'G carries distinct fine-scale foliage detail');
+});

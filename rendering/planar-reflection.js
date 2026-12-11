@@ -78,19 +78,20 @@ export function createPlanarReflection(options) {
   // Where water can show in the mirror's picture: a rectangle for every visible cell, padded as the part is for wave-bent
   // lookups (x0, y0, x1, y1 in the view's own coordinates, -1 to 1).
   const cellRects = new Float32Array(4 * 4096);
-  const { findWaterPart, partPixels, fitToPart, sizeMirror, objectShows, clearTarget, resetDirtyRect, rectCount } = createWaterFit({
-    camera,
-    mirror,
-    projectCell,
-    cellRects,
-    part,
-    fitted,
-    drawnSize,
-    minSize,
-    scale,
-    bendAt,
-    smear,
-  });
+  const { findWaterPart, partPixels, fitToPart, sizeMirror, sphereShows, objectShows, clearTarget, resetDirtyRect, rectCount } =
+    createWaterFit({
+      camera,
+      mirror,
+      projectCell,
+      cellRects,
+      part,
+      fitted,
+      drawnSize,
+      minSize,
+      scale,
+      bendAt,
+      smear,
+    });
   const { ensureBodyCells, registerWater, unregisterWater, unregisterSpaceWaters, clearWaters, selectWaterOwner } = createWaterRegistry({
     opts,
     bodies,
@@ -122,13 +123,26 @@ export function createPlanarReflection(options) {
     }
     return false;
   };
-  // Hides, for the mirror's pass alone, every drawn object whose bounds lie wholly outside the mask (or below the water plane).
-  // Objects that choose their own pieces for a pass (onBeforeRender) or are never culled are left to themselves.
-  function cullToMask(viewProjection, waterLevel) {
+  // Hides, for the mirror's pass alone, depth-first prepass meshes (colorWrite off: they add no colour and double vertex
+  // submissions in a half-resolution reflection) and, while the water mask is laid (`viewProjection` given), every drawn
+  // object whose bounds lie wholly outside it or below the water plane. A dynamic batch that is never culled may give its
+  // world-space bounds as a Sphere at `userData.mirrorBounds` (a negative radius: unbounded), or local-space bounds as a Box3
+  // at `userData.mirrorBox`, to be judged too.
+  function cullForMirror(viewProjection, waterLevel) {
     scene.traverseVisible(object => {
       if (!(object.isMesh || object.isPoints || object.isLine) || object === mask.mesh) return;
-      if (!object.frustumCulled && !object.userData?.mirrorBox) return;
-      if (objectShows(object, viewProjection, waterLevel)) return;
+      const material = object.material;
+      if (!(material && !Array.isArray(material) && material.colorWrite === false)) {
+        if (!viewProjection) return;
+        const sphere = object.userData?.mirrorBounds;
+        if (sphere) {
+          if (sphere.radius < 0 || sphereShows(viewProjection.elements, sphere.center.x, sphere.center.y, sphere.center.z, sphere.radius))
+            return;
+        } else {
+          if (!object.frustumCulled && !object.userData?.mirrorBox) return;
+          if (objectShows(object, viewProjection, waterLevel)) return;
+        }
+      }
       object.visible = false;
       culled.push(object);
     });
@@ -346,11 +360,12 @@ export function createPlanarReflection(options) {
       if (fittedPart) {
         renderer.setRenderTarget(M.rt);
         maskLaid = mask.mesh.visible = layMask(fitted);
-        if (maskLaid) {
-          reflectionCamera.layers.enable(maskLayer); // put back with the camera's other layers below
-          cullToMask(clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse), waterLevel);
-        }
+        if (maskLaid) reflectionCamera.layers.enable(maskLayer); // put back with the camera's other layers below
       }
+      cullForMirror(
+        maskLaid ? clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse) : null,
+        waterLevel,
+      );
       const cameraHeightAboveWater = Math.max(0, cp.y - waterLevel);
       const executeRender = () => {
         renderer.render(scene, reflectionCamera);
