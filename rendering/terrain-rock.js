@@ -31,10 +31,14 @@ vec4 terrainRock(sampler2D grain, vec3 worldPosition, vec3 normal, vec3 darkBed,
 // Fragment normal for a scalar height. Derivatives are evaluated across the entire quad before the grazing-angle test.
 export const terrainReliefGLSL = /* glsl */ `
 vec3 terrainReliefNormal(vec3 viewToEye, vec3 normal, float height, float strength, vec2 fadeMetres) {
+  float maxD = fadeMetres.y + 4.0;
+  float dist2 = dot(viewToEye, viewToEye);
+  if (dist2 >= maxD * maxD) return normal;
   vec3 sx = dFdx(-viewToEye), sy = dFdy(-viewToEye);
   float gx = dFdx(height), gy = dFdy(height);
-  float bump = strength * (1.0 - smoothstep(fadeMetres.x, fadeMetres.y, length(viewToEye))) *
-    smoothstep(0.06, 0.4, abs(dot(normal, normalize(viewToEye))));
+  float dist = sqrt(dist2);
+  float bump = strength * (1.0 - smoothstep(fadeMetres.x, fadeMetres.y, dist)) *
+    smoothstep(0.06, 0.4, abs(dot(normal, viewToEye / max(dist, 1e-6))));
   float lx = length(sx), ly = length(sy);
   if (bump > 0.01 && lx > 1e-7 && ly > 1e-7) {
     sx /= lx; sy /= ly;

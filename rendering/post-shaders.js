@@ -25,8 +25,13 @@ const AO_FS = `/* glsl */ uniform sampler2D tDepth; uniform vec2 uNF, uTan, uPx;
       vec3 N = normalize(cross(abs(px.z) < abs(mx.z) ? px : mx, abs(py.z) < abs(my.z) ? py : my));
       float rad = 0.4 + 0.012 * dist, sr = clamp(rad / dist / (2.0 * uTan.y), 3.0 * uPx.y, 0.1), bias = 0.015 + 0.003 * dist, occ = 0.0;
       float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832;
+      vec2 dir = vec2(cos(a0), sin(a0));
+      const mat2 ROT = mat2(-0.73736724, 0.67549209, -0.67549209, -0.73736724);
+      const float RAD[14] = float[14](0.188982, 0.327327, 0.422577, 0.5, 0.566947, 0.626783, 0.681385, 0.731925, 0.779194, 0.823754, 0.866025, 0.906327, 0.944911, 0.981981);
+      vec2 srAspect = vec2(sr / uAspect, sr);
       for (int i = 0; i < 14; i++) {
-        float an = a0 + float(i) * 2.39996; vec2 o = vec2(cos(an) / uAspect, sin(an)) * (sqrt((float(i) + 0.5) / 14.0) * sr);
+        vec2 o = dir * (RAD[i] * srAspect);
+        dir = ROT * dir;
         vec3 d = vp(uv + o) - P; float dd = dot(d, d);
         occ += max(dot(N, d) - bias, 0.0) / (dd + 0.0004 + 0.02 * rad * rad) * (1.0 - smoothstep(rad * rad, rad * rad * 4.0, dd));   // what lies within a seventh of the radius counts less: a face's nose and brow made few samples weigh so much that the cheeks were speckled
       }

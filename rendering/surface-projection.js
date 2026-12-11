@@ -34,14 +34,17 @@ export const triplanarColor = ({ texture, scale, gain, height }) => `/* glsl */
 
 export const surfaceRelief = ({ height, strength, fadeStart, fadeEnd }) => `/* glsl */
         { // relief from the procedural height ${height}, fading with distance
-          float bs = ${strength} * (1.0 - smoothstep(${fadeStart}, ${fadeEnd}, length(vViewPosition)));
-          if (bs > 0.01) {
-            vec3 sgx = dFdx(-vViewPosition), sgy = dFdy(-vViewPosition); float lx = length(sgx), ly = length(sgy);
-            if (lx > 1e-7 && ly > 1e-7) {
-              sgx /= lx; sgy /= ly;
-              vec3 r1 = cross(sgy, normal), r2 = cross(normal, sgx); float det = dot(sgx, r1);
-              vec3 nb = abs(det) * normal - bs * sign(det) * (dFdx(${height}) * r1 + dFdy(${height}) * r2); float l2 = dot(nb, nb);
-              if (l2 > 1e-8) normal = nb * inversesqrt(l2);          // never normalise a zero vector: one bad pixel becomes a black block after bloom
+          float vd2 = dot(vViewPosition, vViewPosition);
+          if (vd2 < (${fadeEnd}) * (${fadeEnd})) {
+            float bs = ${strength} * (1.0 - smoothstep(${fadeStart}, ${fadeEnd}, sqrt(vd2)));
+            if (bs > 0.01) {
+              vec3 sgx = dFdx(-vViewPosition), sgy = dFdy(-vViewPosition); float lx = length(sgx), ly = length(sgy);
+              if (lx > 1e-7 && ly > 1e-7) {
+                sgx /= lx; sgy /= ly;
+                vec3 r1 = cross(sgy, normal), r2 = cross(normal, sgx); float det = dot(sgx, r1);
+                vec3 nb = abs(det) * normal - bs * sign(det) * (dFdx(${height}) * r1 + dFdy(${height}) * r2); float l2 = dot(nb, nb);
+                if (l2 > 1e-8) normal = nb * inversesqrt(l2);          // never normalise a zero vector: one bad pixel becomes a black block after bloom
+              }
             }
           }
         }`;

@@ -274,7 +274,10 @@ export function mossAndLichenGLSL({ scale, moss, tagged = false }) {
         float moss = smoothstep(0.62 - 0.3 * damp, 0.88 - 0.3 * damp, mn) * (0.3 + 0.7 * max(damp, upf * 0.6));   // cushions on tops and ledges, spreading over the damp faces,
         moss = max(moss, joint * smoothstep(0.3, 0.6, mn) * (0.55 + 0.45 * max(damp, upf)));    // lines of it along the joints,
         moss = max(moss, foot * smoothstep(0.2, 0.5, mn + 0.3 * foot)) * body;                  // and a mat of it at the foot
-        float lich = smoothstep(0.08, 0.16, texture2D(uTex, fuv * 0.071 + 0.4).b - texture2D(uTex, fuv * 0.113 + 0.7).b) * (1.0 - upf) * (1.0 - foot) * body;   // pale rosettes on the drier faces
+        float lich = 0.0;
+        if (upf < 1.0 && foot < 1.0 && body > 0.0) {
+          lich = smoothstep(0.08, 0.16, texture2D(uTex, fuv * 0.071 + 0.4).b - texture2D(uTex, fuv * 0.113 + 0.7).b) * (1.0 - upf) * (1.0 - foot) * body;   // pale rosettes on the drier faces
+        }
         vec3 mossC = mix(vec3(0.08, 0.13, 0.02), vec3(0.17, 0.18, 0.05), smoothstep(0.45, 0.9, mn) * (1.0 - damp));   // deep green where wet, drying olive where not
         diffuseColor.rgb = mix(diffuseColor.rgb, mossC * (0.7 + 0.6 * tx.g) / tint, moss * ${moss});
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.32, 0.22) * (0.85 + 0.3 * tx.r) / tint, lich * ${moss} * 0.5); gH -= moss * ${moss} * 0.2; }`;
@@ -293,22 +296,25 @@ export function mossAndLichenGLSL({ scale, moss, tagged = false }) {
  * @returns {string} GLSL snippet appended after `triplanarColor`.
  */
 export function weatheredWallGLSL({ wash = false, dustTint, lampWash = true, gas = 'uMore.y', enabled = null }) {
-  const washOpen = typeof wash === 'string' ? `if (${wash} > 0.5) {` : wash ? '{' : null;
+  const washOpen = typeof wash === 'string' ? `if (${wash} > 0.5 && upr > 0.5) {` : wash ? 'if (upr > 0.5) {' : null;
   const washBlock = washOpen
     ? `
-      ${washOpen} float upr = step(abs(vLN.y), 0.5); vec2 wv = vec2(vL.x + vL.z, vL.y);
+      ${washOpen}
         // limewash worn through in patches a metre or two across, ragged as the moss's (differences of the texture with itself),
         // the render under it greyer and darker, with a shadowed lip where the coat stands proud; more of them near the street
-        float pw = 0.5 + 2.0 * (texture2D(uTex, wv * 0.083 + 0.21).g - texture2D(uTex, wv * 0.061 + 0.58).r)
-                       + 0.45 * (texture2D(uTex, wv * 0.29 + 0.4).r - texture2D(uTex, wv * 0.23 + 0.1).g) + 0.1 * smoothstep(2.4, 0.4, wallHeight);
-        float worn = smoothstep(0.6, 0.64, pw) * upr, lip = smoothstep(0.56, 0.6, pw) * (1.0 - smoothstep(0.6, 0.63, pw)) * upr;
+        float pw = 0.5 + 2.0 * (textureLod(uTex, wv * 0.083 + 0.21, max(0.0, wvLod - 3.5907)).g - textureLod(uTex, wv * 0.061 + 0.58, max(0.0, wvLod - 4.0350)).r)
+                       + 0.45 * (textureLod(uTex, wv * 0.29 + 0.4, max(0.0, wvLod - 1.7859)).r - textureLod(uTex, wv * 0.23 + 0.1, max(0.0, wvLod - 2.1203)).g) + 0.1 * smoothstep(2.4, 0.4, wallHeight);
+        float worn = smoothstep(0.6, 0.64, pw), lip = smoothstep(0.56, 0.6, pw) * (1.0 - smoothstep(0.6, 0.63, pw));
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.7, 0.66, 0.6) * (0.75 + 0.4 * tx.r), worn * 0.85);
         diffuseColor.rgb *= 1.0 - 0.2 * lip;
         // rain runs from sills and eaves: thin dark lines down the face, a few to a metre, fading out down their length
         // (they fade before a line nears a pixel, so a far wall does not stipple)
-        float rn = smoothstep(0.74, 0.88, texture2D(uTex, vec2(wv.x * 1.7, wallHeight * 0.035)).g) * smoothstep(0.0, 0.6, fract(wallHeight / 3.1 + 0.15))
-                 * (1.0 - smoothstep(0.02, 0.05, fwidth(wv.x)));
-        diffuseColor.rgb *= 1.0 - 0.3 * rn * upr; gH -= 0.15 * worn; }`
+        if (wvxW < 0.05) {
+          float rn = smoothstep(0.74, 0.88, textureGrad(uTex, vec2(wv.x * 1.7, wallHeight * 0.035), vec2(wvDx.x * 1.7, wvDx.y * 0.035), vec2(wvDy.x * 1.7, wvDy.y * 0.035)).g)
+                   * smoothstep(0.0, 0.6, fract(wallHeight / 3.1 + 0.15)) * (1.0 - smoothstep(0.02, 0.05, wvxW));
+          diffuseColor.rgb *= 1.0 - 0.3 * rn;
+        }
+        gH -= 0.15 * worn; }`
     : '';
   const lampBlock = lampWash
     ? `      if (uNight > 0.0) { vec2 lm = cityLight(vL.xz + vLN.xz * 1.6);
@@ -318,14 +324,25 @@ export function weatheredWallGLSL({ wash = false, dustTint, lampWash = true, gas
     : '';
   const body = `
       { float upr = step(abs(vLN.y), 0.5);
-        float run = texture2D(uTex, vec2((vL.x + vL.z) * 0.52, vL.y * 0.019)).g;                 // rain runs: narrow across a wall, long down it
-        float lip = texture2D(uTex, vec2(vL.x - vL.z, 0.31) * 0.047).r;                          // damp rises from the ground to an uneven tide line, and greens the foot of the wall
-        float tl = 0.55 + 0.9 * lip + 0.22 * texture2D(uTex, vec2(vL.x - vL.z, 0.7) * 0.41).g;        // the tide line wanders along the wall
-        float damp = (1.0 - smoothstep(tl - 0.16, tl + 0.03, wallHeight)) * upr, salt = (1.0 - smoothstep(0.0, 0.07, abs(wallHeight - tl - 0.02))) * upr;
-        diffuseColor.rgb *= (0.84 + 0.32 * texture2D(uTex, vec2(vL.x + vL.z, vL.y) * 0.0193).r) * (1.0 - 0.3 * smoothstep(2.6, 0.0, wallHeight)) * mix(1.0, 0.8 + 0.42 * run, upr);   // weather stains, grime rising from the street
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.4, 0.45, 0.35) * (0.75 + 0.5 * tx.g), damp * 0.85);    // wet and greened below it, mottled
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.6, 0.55), salt * 0.22); }                                           // a pale fringe of salts where it dries
-${groundDustGradient({ height: 'wallHeight', dustTint })}${washBlock}${lampBlock}`;
+        vec2 wv = vec2(vL.x + vL.z, vL.y), wvDx = dFdx(wv), wvDy = dFdy(wv);
+        float wvxW = abs(wvDx.x) + abs(wvDy.x);
+        float wvLod = log2(max(max(length(wvDx), length(wvDy)) * float(textureSize(uTex, 0).x), 1e-4));
+        float stain = textureLod(uTex, wv * 0.0193, max(0.0, wvLod - 5.6953)).r;
+        diffuseColor.rgb *= (0.84 + 0.32 * stain) * (1.0 - 0.3 * smoothstep(2.6, 0.0, wallHeight));   // weather stains, grime rising from the street
+        if (upr > 0.5) {
+          float run = textureGrad(uTex, vec2(wv.x * 0.52, wv.y * 0.019), vec2(wvDx.x * 0.52, wvDx.y * 0.019), vec2(wvDy.x * 0.52, wvDy.y * 0.019)).g;                 // rain runs: narrow across a wall, long down it
+          diffuseColor.rgb *= 0.8 + 0.42 * run;
+          if (wallHeight < 1.8) {
+            float wallX = vL.x - vL.z;
+            float lip = textureLod(uTex, vec2(wallX, 0.31) * 0.047, max(0.0, wvLod - 4.4112)).r;                          // damp rises from the ground to an uneven tide line, and greens the foot of the wall
+            float tl = 0.55 + 0.9 * lip + 0.22 * textureLod(uTex, vec2(wallX, 0.7) * 0.41, max(0.0, wvLod - 1.2863)).g;        // the tide line wanders along the wall
+            float damp = 1.0 - smoothstep(tl - 0.16, tl + 0.03, wallHeight), salt = 1.0 - smoothstep(0.0, 0.07, abs(wallHeight - tl - 0.02));
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.4, 0.45, 0.35) * (0.75 + 0.5 * tx.g), damp * 0.85);    // wet and greened below it, mottled
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.6, 0.55), salt * 0.22);                                             // a pale fringe of salts where it dries
+          }
+        }
+${groundDustGradient({ height: 'wallHeight', dustTint })}${washBlock}${lampBlock}
+      }`;
   return enabled ? `\n      if (${enabled} > 0.5) {${body}\n      }` : body;
 }
 
