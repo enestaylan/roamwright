@@ -387,3 +387,58 @@ export async function measurePostPasses(sampler, { post, setPost, resize, frames
   resize();
   return `without the smoothing over frames ${unsmoothed}, drawn straight to the screen ${straight}`;
 }
+
+/**
+ * Measures preset-key trial groups (`probe=lows`) sequentially or by alternating turns when `byTurnsMode` is true.
+ *
+ * @param {{ shown: Function, byTurns: Function }} sampler
+ * @param {object} options
+ * @param {Record<string, unknown>} options.own Active preset object to temporarily mutate and restore.
+ * @param {string} options.qualityName Active quality preset name.
+ * @param {Array<[string[], unknown[]]>} options.trials Parsed `[keys, values]` pairs.
+ * @param {(name: string) => void} options.applyQuality Re-applies the active quality preset.
+ * @param {(size: number) => void} [options.setFarShadow] Optional far-shadow size setter.
+ * @param {(ms: number) => Promise<void>} options.wait
+ * @param {number} options.settleMs
+ * @param {number} options.rebuiltMs
+ * @param {number} options.recompiledMs
+ * @param {boolean} [options.byTurnsMode=false] When true, prices each trial by alternating turns against the baseline.
+ * @returns {Promise<string[]>}
+ */
+export async function measureLowTrials(
+  sampler,
+  { own, qualityName, trials, applyQuality, setFarShadow, wait, settleMs, rebuiltMs, recompiledMs, byTurnsMode = false },
+) {
+  const counts = async () => [await sampler.shown(), await sampler.shown(), await sampler.shown()].join(' '),
+    told = byTurnsMode ? [] : [`as it is ${await counts()}`];
+  for (const [keys, values] of trials) {
+    const kept = keys.map(key => own[key]),
+      label = `with ${keys.map((key, at) => `${key} ${values[at]}`).join(', ')}`,
+      applyVals = vals => {
+        keys.forEach((key, at) => (own[key] = vals[at]));
+        applyQuality(qualityName);
+        if (keys[0] === 'farShadow' && setFarShadow) setFarShadow(vals[0]);
+      };
+    if (byTurnsMode) {
+      const waitMs = keys[0] === 'farShadow' ? recompiledMs : rebuiltMs;
+      told.push(
+        `${label} ${await sampler.byTurns(
+          () => applyVals(values),
+          () => applyVals(kept),
+          waitMs,
+        )}`,
+      );
+    } else {
+      applyVals(values);
+      await wait(keys[0] === 'farShadow' ? recompiledMs + settleMs : settleMs);
+      told.push(`${label} ${await counts()}`);
+      keys.forEach((key, at) => (own[key] = kept[at]));
+    }
+  }
+  if (!byTurnsMode) {
+    applyQuality(qualityName);
+    await wait(settleMs);
+    told.push(`as it is again ${await counts()}`);
+  }
+  return told;
+}

@@ -12,6 +12,7 @@ import {
   measureAnisotropicReads,
   measureDimmedLights,
   measureGroundParts,
+  measureLowTrials,
   measureMirror,
   measurePassEveryOther,
   measurePostPasses,
@@ -345,25 +346,18 @@ export async function runSelfProbe(options) {
   }
 
   if (mode === 'lows') {
-    const counts = async () => [await shown(), await shown(), await shown()].join(' '),
-      own = presets[state.quality],
-      told = [`as it is ${await counts()}`],
-      trials = parseLowTrials(query.get('set'), presets, lowGroups);
-    for (const [keys, values] of trials) {
-      const kept = keys.map(key => own[key]);
-      keys.forEach((key, at) => (own[key] = values[at]));
-      applyQuality(state.quality);
-      if (keys[0] === 'farShadow' && setFarShadow) {
-        setFarShadow(values[0]);
-        await wait(recompiledMs);
-      }
-      await wait(settleMs);
-      told.push(`with ${keys.map((key, at) => `${key} ${values[at]}`).join(', ')} ${await counts()}`);
-      keys.forEach((key, at) => (own[key] = kept[at]));
-    }
-    applyQuality(state.quality);
-    await wait(settleMs);
-    told.push(`as it is again ${await counts()}`);
+    const told = await measureLowTrials(sampler, {
+      own: presets[state.quality],
+      qualityName: state.quality,
+      trials: parseLowTrials(query.get('set'), presets, lowGroups),
+      applyQuality,
+      setFarShadow,
+      wait,
+      settleMs,
+      rebuiltMs,
+      recompiledMs,
+      byTurnsMode: requestedTurns > 0,
+    });
     for (const part of told) noteLog('note', `probe at ${state.quality}: ${part}`);
   }
 
