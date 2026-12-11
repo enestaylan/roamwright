@@ -80,6 +80,7 @@ export {
   domeReach,
 } from './cavern-rock.js';
 export { BEDDED_BUTTE_DEFAULTS, ESCARPMENT_CLIFF_DEFAULTS, createBeddedButte, createEscarpmentCliff } from './cliff-sheets.js';
+export { faceAt, faceOpening } from './face-opening.js';
 export { QUARRY_FACE_DEFAULTS, buildQuarryFace, defaultQuarryNoise } from './quarry-face.js';
 export { buildQuarryBenches } from './quarry-pit.js';
 export { buildQuarryDrift, createQuarryDriftRoof } from './quarry-drift.js';
@@ -157,10 +158,12 @@ export { bridgeSpanPath, bridgeSpanPaths, planBridgeFrame, planRoadBridges } fro
 export {
   ARCH_BRIDGE_DEFAULTS,
   SEGMENTAL_BRIDGE_DEFAULTS,
+  bridgeAxes,
   buildArchBridge,
   buildSegmentalBridge,
   buildStoneBridge,
 } from './bridge-masonry.js';
+export { ARCADE_BRIDGE_DEFAULTS, buildArcadeBridge } from './arcade-bridge.js';
 export {
   AVENUE_CEDAR,
   PAVED_ROAD,
@@ -240,6 +243,7 @@ export { createTownLights, distantTownLights } from './town-lights.js';
 export { createCourtyardInn } from './town-courtyard-inn.js';
 export { createTownPalace } from './town-palace.js';
 export { createTownTemple, templeFacing } from './town-temple.js';
+export { AMPHITHEATRE_DEFAULTS, buildAmphitheatre } from './amphitheatre.js';
 export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
 export { createKitTowers } from './house-kit-towers.js';
 export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from './banner-line.js';

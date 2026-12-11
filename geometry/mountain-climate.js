@@ -6,7 +6,8 @@ import { lerp, sstep } from '../math/scalar.js';
  * pools follow the wet hollows, while the snow line wanders with local exposure.
  * Slope erosion can expose the underlying rock after this pass.
  * @param {number[]} rgb - The ground colour to blend.
- * @param {object} profile - Peat and snow RGB triples, snowStart and snowFull in metres.
+ * @param {object} profile - Snow RGB triple, snowStart and snowFull in metres; a peat RGB triple where `bog` can be above
+ *   zero (an arid range with no bogs needs none).
  * @param {number} elevation - Ground elevation in metres.
  * @param {number} bog - Marsh extent from zero at the edge to one inside.
  * @param {number} patch - Local continuous noise from zero to one.
@@ -16,8 +17,8 @@ import { lerp, sstep } from '../math/scalar.js';
 export function mountainGround(rgb, profile, elevation, bog, patch, ice = 0) {
   const band = profile.snowFull - profile.snowStart;
   const snow = sstep(profile.snowStart, profile.snowFull, elevation + (patch - 0.5) * band);
-  const peat = bog * (0.48 + sstep(0.4, 0.67, patch) * 0.48);
-  for (let c = 0; c < 3; c++) rgb[c] = lerp(lerp(rgb[c], profile.peat[c], peat), profile.snow[c], snow);
+  const peat = bog > 0 ? bog * (0.48 + sstep(0.4, 0.67, patch) * 0.48) : 0;
+  for (let c = 0; c < 3; c++) rgb[c] = lerp(peat > 0 ? lerp(rgb[c], profile.peat[c], peat) : rgb[c], profile.snow[c], snow);
   if (ice) {
     for (let c = 0; c < 3; c++) rgb[c] = lerp(rgb[c], profile.ice[c] * (0.93 + 0.11 * patch), ice);
   }
@@ -58,28 +59,39 @@ export function mountainRockExposure(profile, height, slope) {
  * Sample overlapping steps of a tableland, each rising from the surrounding land
  * over a weathered rock apron. The steps add in metres. Distance fields are baked
  * once at the supplied spacing so terrain workers only interpolate the outlines.
- * @param {object[]} benches - Rows with a closed X/Z outline, height, width of the
- * outer apron and inner lip in metres, and optional tilt from west to east (rise/run).
+ * A step may stand on several outlines at once (a field of mesas of one height):
+ * their aprons merge where they meet rather than adding.
+ * @param {object[]} benches - Rows with a closed X/Z outline (or `outlines`, a list
+ * of them), height, width of the outer apron and inner lip in metres, optional tilt
+ * from west to east (rise/run) about `atX`, and optional `scree`: how far its
+ * apron reads as talus, from zero to one.
  * @param {{x: number, z: number, spacing: number, points: number}} frame - Field origin, cell size and square side in samples.
  * @param {(x: number, z: number) => number} weathering - Signed displacement of a rock rim in metres.
- * @returns {(x: number, z: number) => number} Total relief of the benches, in metres.
+ * @returns {((x: number, z: number) => number) & {talus: number}} Total relief of the benches, in metres; its `talus` is,
+ * for the point last sampled, the greatest of the screed benches' `scree` times how far the point lies on that bench's
+ * apron under its cliff (zero on its top and on open ground).
  */
 export function createTableland(benches, frame, weathering) {
   const steps = benches.map(bench => {
     const field = createShoreGrid();
     field.layOutShore(frame.x, frame.z, frame.spacing, frame.points);
-    field.bakeShore([bench.outline]);
+    field.bakeShore(bench.outlines ?? [bench.outline]);
     return { ...bench, distance: field.shoreDistance };
   });
-  return (x, z) => {
-    let height = 0;
+  const height = (x, z) => {
+    let total = 0;
+    height.talus = 0;
     const worn = weathering(x, z);
     for (const step of steps) {
       const d = step.distance(x, z) + worn;
       if (d <= -step.apron) continue;
       const relief = Math.max(0, step.height + (step.tilt ?? 0) * (x - (step.atX ?? frame.x)));
-      height += relief * (0.18 * sstep(-step.apron, 0, d) + 0.82 * sstep(-step.lip, step.lip, d));
+      total += relief * (0.18 * sstep(-step.apron, 0, d) + 0.82 * sstep(-step.lip, step.lip, d));
+      if (step.scree && relief > 0)
+        height.talus = Math.max(height.talus, step.scree * sstep(-step.apron, -step.apron * 0.6, d) * sstep(step.lip, -step.lip, d));
     }
-    return height;
+    return total;
   };
+  height.talus = 0;
+  return height;
 }
