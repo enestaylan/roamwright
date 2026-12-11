@@ -20,6 +20,8 @@ test('a dark point or spot light is passed over whole by a test on its uniform c
     // the shadow and cookie reads of the light lie inside the test
     const between = text.slice(opened, call);
     assert.ok(light === 'spotLight' ? between.includes('spotShadowMap[ i ]') : between.includes('getPointShadow('));
+    if (light === 'pointLight')
+      assert.ok(between.includes('pointLightShadow.shadowIntensity > 0.0'), 'skips point shadow PCF when shadowIntensity is zero');
   }
   assert.equal(count(text, '{'), count(text, '}'), 'braces stay balanced');
   installLocalLightCulling(chunks);

@@ -9,7 +9,7 @@ export function installLocalLightCulling(chunks = ShaderChunk) {
       'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );',
     SHADOW_READ = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getPointShadow(',
     SHADOW_TURNED =
-      'directLight.color *= ( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getPointShadow(';
+      'directLight.color *= ( directLight.visible && receiveShadow && pointLightShadow.shadowIntensity > 0.0 && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getPointShadow(';
   function loopOf(text, from, to) {
     const start = text.indexOf(from),
       end = text.indexOf(to, start);
