@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bindSceneOnlySet, createBreather, createLazySets, createSceneOnlyHost } from '../runtime/lazy-sets.js';
+import { bindSceneOnlySet, createBreather, createBuildVeil, createLazySets, createSceneOnlyHost } from '../runtime/lazy-sets.js';
 
 test('a set is fetched and built once, after the sets it needs, and only when asked for', async () => {
   const order = [],
@@ -212,4 +212,31 @@ test('bindSceneOnlySet and createSceneOnlyHost toggle visibility on exact cues a
   assert.equal(extraGroup.visible, true);
   emit('scene:end');
   assert.equal(extraGroup.visible, false);
+});
+
+test('a build veil hides what a builder adds at each breath and shows it again when lifted', async () => {
+  const before = { visible: true },
+    parent = { children: [before] };
+  let breaths = 0;
+  const seenAtBreath = [];
+  const veil = createBuildVeil(parent, async () => {
+    breaths++;
+    seenAtBreath.push(parent.children.map(c => c.visible));
+  });
+  const shown = { visible: true },
+    hiddenByBuilder = { visible: false };
+  parent.children.push(shown, hiddenByBuilder);
+  await veil.breathe();
+  // what stood before is untouched; the new mesh is hidden while the frame is given back; one added hidden stays as it was
+  assert.deepEqual(seenAtBreath[0], [true, false, false]);
+  const late = { visible: true };
+  parent.children.push(late);
+  await veil.breathe();
+  assert.deepEqual(seenAtBreath[1], [true, false, false, false]);
+  assert.equal(breaths, 2);
+  veil.lift();
+  assert.deepEqual(
+    parent.children.map(c => c.visible),
+    [true, true, false, true],
+  );
 });

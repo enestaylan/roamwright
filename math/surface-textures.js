@@ -161,12 +161,21 @@ export function createSurfaceTextures({ noise: { tfbm, tnoise }, hash2 }) {
     };
 
   // Leaf clusters, as one grey value: bright clumps, dark gaps.
-  const foliage = () => (u, v, o) => {
-    const coarseNoise = tfbm(u, v, 10, 3, 71),
-      mediumNoise = tnoise(u * 34, v * 34, 34, 72),
-      fineNoise = tnoise(u * 90, v * 90, 90, 73);
-    const n = clamp(sstep(0.34, 0.62, coarseNoise) * 0.62 + mediumNoise * 0.3 + fineNoise * 0.16, 0, 1) * 255;
-    o[0] = o[1] = o[2] = n;
+  // Canopy foliage mask: coarse clumping in R (and B), 3x fine spray detail packed in G so triplanar foliage reads
+  // both scales in three texture fetches instead of six.
+  const foliage = () => {
+    const sample = (u, v) => {
+      const coarseNoise = tfbm(u, v, 10, 3, 71),
+        mediumNoise = tnoise(u * 34, v * 34, 34, 72),
+        fineNoise = tnoise(u * 90, v * 90, 90, 73);
+      return clamp(sstep(0.34, 0.62, coarseNoise) * 0.62 + mediumNoise * 0.3 + fineNoise * 0.16, 0, 1) * 255;
+    };
+    return (u, v, o) => {
+      const n = sample(u, v);
+      o[0] = n;
+      o[1] = sample((u * 3) % 1, (v * 3) % 1);
+      o[2] = n;
+    };
   };
 
   // The grain of open ground. alpha(u, v), 0 to 1, when given, is packed into the fourth channel: a shader short of texture
