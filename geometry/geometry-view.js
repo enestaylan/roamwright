@@ -35,23 +35,28 @@ const ATTRIBUTES = { position: 3, normal: 3, color: 3, aTag: 1, skinIndex: 4, sk
   SKIN_BOUNDS = ['position', 'skinIndex', 'skinWeight'];
 
 /**
- * The axis-aligned bounding box of points `[x, y, z, ...]` as `[minX, minY, minZ, maxX, maxY, maxZ]`.
+ * The axis-aligned bounding box of `count` points read every `stride` numbers from `offset` (the defaults read packed
+ * `[x, y, z, ...]`; stride 16 and offset 12 read the translations of instance matrices), written to `out` as
+ * `[minX, minY, minZ, maxX, maxY, maxZ]`. Pass a reused `out` where it runs every frame.
  *
- * @param {ArrayLike<number>} points
- * @returns {number[]}
+ * @param {ArrayLike<number>} values
+ * @param {number[]|Float64Array} [out]
+ * @param {number} [stride=3]
+ * @param {number} [offset=0]
+ * @param {number} [count] Points to read; all that fit by default.
+ * @returns {number[]|Float64Array} `out`
  */
-function boxOf(points) {
-  if (!points.length) return [0, 0, 0, 0, 0, 0];
+function boxOf(values, out = [0, 0, 0, 0, 0, 0], stride = 3, offset = 0, count = Math.floor((values.length - offset) / stride)) {
   let x0 = Infinity,
     y0 = Infinity,
     z0 = Infinity,
     x1 = -Infinity,
     y1 = -Infinity,
     z1 = -Infinity;
-  for (let i = 0; i < points.length; i += 3) {
-    const x = points[i],
-      y = points[i + 1],
-      z = points[i + 2];
+  for (let i = 0, o = offset; i < count; i++, o += stride) {
+    const x = values[o],
+      y = values[o + 1],
+      z = values[o + 2];
     if (x < x0) x0 = x;
     if (x > x1) x1 = x;
     if (y < y0) y0 = y;
@@ -59,7 +64,14 @@ function boxOf(points) {
     if (z < z0) z0 = z;
     if (z > z1) z1 = z;
   }
-  return [x0, y0, z0, x1, y1, z1];
+  if (!(count > 0)) x0 = y0 = z0 = x1 = y1 = z1 = 0;
+  out[0] = x0;
+  out[1] = y0;
+  out[2] = z0;
+  out[3] = x1;
+  out[4] = y1;
+  out[5] = z1;
+  return out;
 }
 
 /**
@@ -67,14 +79,14 @@ function boxOf(points) {
  * `[x, y, z, radius]`. Read straight from the array so workers can compute a bound before transferring it.
  *
  * @param {ArrayLike<number>} points
+ * @param {ArrayLike<number>} [box] Their box from `boxOf`, if already computed.
  * @returns {number[]}
  */
-function sphereOf(points) {
+function sphereOf(points, box = boxOf(points)) {
   if (!points.length) return [0, 0, 0, 0];
-  const [x0, y0, z0, x1, y1, z1] = boxOf(points),
-    cx = (x0 + x1) * 0.5,
-    cy = (y0 + y1) * 0.5,
-    cz = (z0 + z1) * 0.5;
+  const cx = (box[0] + box[3]) * 0.5,
+    cy = (box[1] + box[4]) * 0.5,
+    cz = (box[2] + box[5]) * 0.5;
   let far = 0;
   for (let i = 0; i < points.length; i += 3) {
     const dx = points[i] - cx,
@@ -106,22 +118,9 @@ function geometryOf(parts, sphere = null) {
   if (parts.index) geometry.setIndex(new THREE.BufferAttribute(parts.index, 1).onUpload(releaseArray));
   const points = parts.position;
   if (points instanceof Float32Array && points.length) {
-    const [x0, y0, z0, x1, y1, z1] = boxOf(points);
-    geometry.boundingBox = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
-    if (!sphere) {
-      const cx = (x0 + x1) * 0.5,
-        cy = (y0 + y1) * 0.5,
-        cz = (z0 + z1) * 0.5;
-      let far = 0;
-      for (let i = 0; i < points.length; i += 3) {
-        const dx = points[i] - cx,
-          dy = points[i + 1] - cy,
-          dz = points[i + 2] - cz,
-          distanceSquared = dx * dx + dy * dy + dz * dz;
-        if (distanceSquared > far) far = distanceSquared;
-      }
-      sphere = [cx, cy, cz, Math.sqrt(far)];
-    }
+    const box = boxOf(points);
+    geometry.boundingBox = new THREE.Box3(new THREE.Vector3(box[0], box[1], box[2]), new THREE.Vector3(box[3], box[4], box[5]));
+    sphere ??= sphereOf(points, box);
   }
   if (sphere) geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(sphere[0], sphere[1], sphere[2]), sphere[3]);
   else geometry.computeBoundingSphere();

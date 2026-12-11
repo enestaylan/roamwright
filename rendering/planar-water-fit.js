@@ -4,6 +4,7 @@
  */
 
 import * as THREE from 'three';
+import { boxOf } from '../geometry/geometry-view.js';
 
 const WAVE_X = 0.1,
   WAVE_Y = 0.16,
@@ -13,7 +14,8 @@ const WAVE_X = 0.1,
   BOX_EDGES = [0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7],
   _bx = new Float64Array(8),
   _by = new Float64Array(8),
-  _bw = new Float64Array(8);
+  _bw = new Float64Array(8),
+  _instanceBox = new Float64Array(6);
 
 /**
  * Updates a reused local-space `mesh.userData.mirrorBox` from the translations of the first `count` instances,
@@ -25,28 +27,10 @@ const WAVE_X = 0.1,
  */
 export function updateInstanceMirrorBox(mesh, count, pad) {
   if (!count) return;
-  const arr = mesh.instanceMatrix.array;
-  let x0 = Infinity,
-    y0 = Infinity,
-    z0 = Infinity,
-    x1 = -Infinity,
-    y1 = -Infinity,
-    z1 = -Infinity;
-  for (let i = 0; i < count; i++) {
-    const o = i * 16,
-      x = arr[o + 12],
-      y = arr[o + 13],
-      z = arr[o + 14];
-    if (x < x0) x0 = x;
-    if (x > x1) x1 = x;
-    if (y < y0) y0 = y;
-    if (y > y1) y1 = y;
-    if (z < z0) z0 = z;
-    if (z > z1) z1 = z;
-  }
-  const box = (mesh.userData.mirrorBox ??= new THREE.Box3());
-  box.min.set(x0 - pad, y0 - pad, z0 - pad);
-  box.max.set(x1 + pad, y1 + pad, z1 + pad);
+  const b = boxOf(mesh.instanceMatrix.array, _instanceBox, 16, 12, count),
+    box = (mesh.userData.mirrorBox ??= new THREE.Box3());
+  box.min.set(b[0] - pad, b[1] - pad, b[2] - pad);
+  box.max.set(b[3] + pad, b[4] + pad, b[5] + pad);
 }
 
 /** Whether a column-major 4x4 matrix has an identity upper-left 3x3 (pure translation or identity). */

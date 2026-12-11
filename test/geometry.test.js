@@ -4,6 +4,7 @@ import { BoxGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Scene, Vector3 
 import { createNoise, createUnitShapes, GeometryBuilder, geometryOf, mulberry32 } from '../index.js';
 import { cardOnly } from '../geometry/card-only.js';
 import { geometryView, sphereOf } from '../geometry/builder.js';
+import { boxOf } from '../geometry/geometry-view.js';
 import { createInstanceVisibility } from '../geometry/instance-visibility.js';
 import { trackWorldMatrices } from '../rendering/world-matrices.js';
 
@@ -108,4 +109,15 @@ test('GeometryBuilder does not share a non-indexed cache across clones of an ind
   for (let i = 0; i < secondBuilder.p.length; i++) {
     assert.ok(Math.abs(secondBuilder.p[i]) <= 0.5001, `second clone vertex ${secondBuilder.p[i]} must stay in unit box`);
   }
+});
+
+test('boxOf reads packed points or strided instance translations into a reused box', () => {
+  assert.deepEqual(boxOf([1, 2, 3, -1, 5, 0]), [-1, 2, 0, 1, 5, 3]);
+  const matrices = new Float32Array(32),
+    out = new Float64Array(6);
+  matrices.set([4, -2, 7], 12);
+  matrices.set([-3, 6, 1], 28);
+  assert.equal(boxOf(matrices, out, 16, 12, 2), out);
+  assert.deepEqual([...out], [-3, -2, 1, 4, 6, 7]);
+  assert.deepEqual(boxOf([]), [0, 0, 0, 0, 0, 0]);
 });
