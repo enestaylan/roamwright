@@ -2,15 +2,15 @@
  * An opening into a steep face of a height field (`faceOpening`): a cave's mouth, or a doorway cut in a cliff, laid as a sheet
  * on the face's own surface a hand's breadth out, so nothing of it stands proud of the face whatever the face's shape. From its
  * rim in, the sheet's colours run through `tones` to the dark of its back, its rings set higher toward the middle so the band of
- * the floor is the broadest and the crown a thin overhanging lip; its normals turn in toward the middle, so its floor catches
+ * the floor is the broadest and the crown a thin overhanging lip (where a point of it finds no face, over the top or across a
+ * gully, it keeps the depth of the opening's middle); its normals turn in toward the middle, so its floor catches
  * the light from above, its walls the light from the side and its crown none, as a recess's would. Worker-safe.
  * @module
  */
 
 /**
  * Where a level line at height `y`, run back into the ground from (x, z) against the outward direction (nx, nz), meets the
- * face: marched from `reach` metres out to `reach` metres in, then halved down to a few centimetres. The innermost point tried
- * if it never meets it.
+ * face: marched from `reach` metres out to `reach` metres in, then halved down to a few centimetres.
  * @param {(x: number, z: number) => number} height - The ground, as the face is drawn (its mesh's own triangles).
  * @param {number} x - A point near the face, in metres.
  * @param {number} z
@@ -18,7 +18,8 @@
  * @param {number} nx - The face's outward direction, level and of unit length.
  * @param {number} nz
  * @param {number} [reach=40] - Metres either side of (x, z) to look.
- * @returns {[number, number]} The face's point at that height.
+ * @returns {[number, number] | null} The face's point at that height, or null if the line never meets it there (it runs out
+ *   over the face's top, or across a gully).
  */
 export function faceAt(height, x, z, y, nx, nz, reach = 40) {
   let out = reach,
@@ -30,7 +31,7 @@ export function faceAt(height, x, z, y, nx, nz, reach = 40) {
     }
     out = k;
   }
-  if (inside === null) return [x - nx * reach, z - nz * reach];
+  if (inside === null) return null;
   for (let i = 0; i < 10; i++) {
     const middle = (out + inside) / 2;
     if (height(x + nx * middle, z + nz * middle) >= y) inside = middle;
@@ -53,7 +54,8 @@ export function faceAt(height, x, z, y, nx, nz, reach = 40) {
  * @param {number} opening.w - Metres across.
  * @param {number} opening.h - Metres high.
  * @param {ArrayLike<number>[]} opening.tones - Linear RGB colours from the rim in to the back, at least two.
- * @param {number} [opening.lift=0.25] - Metres out from the face the sheet lies.
+ * @param {number} [opening.lift=0.6] - Metres out from the face the sheet lies: enough to clear the face's creases between
+ *   its points.
  * @param {number} [opening.rings=6] - Rings of triangles from the middle out.
  * @param {number} [opening.sides=24] - Triangles round each ring.
  * @param {number} [opening.rough=0.14] - How far the outline wanders from an ellipse, as a share of its radius.
@@ -62,13 +64,16 @@ export function faceAt(height, x, z, y, nx, nz, reach = 40) {
  * @returns {number} The triangles laid.
  */
 export function faceOpening(builder, height, opening) {
-  const { x, z, y, w, h, tones, lift = 0.25, rings = 6, sides = 24, rough = 0.14, seed = 0, reach = 40 } = opening,
+  const { x, z, y, w, h, tones, lift = 0.6, rings = 6, sides = 24, rough = 0.14, seed = 0, reach = 40 } = opening,
     length = Math.hypot(opening.nx, opening.nz) || 1,
     nx = opening.nx / length,
     nz = opening.nz / length,
     ax = -nz, // across the face
     az = nx,
-    last = tones.length - 1;
+    last = tones.length - 1,
+    // how far along the outward direction the face lies behind (x, z) at the opening's middle, for the points that find none
+    middleFace = faceAt(height, x, z, y + h * 0.18, nx, nz, reach),
+    depth = middleFace ? (middleFace[0] - x) * nx + (middleFace[1] - z) * nz : 0;
   // a vertex r of the way out from the middle (0..1) at angle a round it: [x, y, z, normal x, y, z, red, green, blue]
   const vertex = (r, a) => {
     const wander = 1 + rough * r * (0.6 * Math.sin(3 * a + seed) + 0.4 * Math.sin(5 * a + seed * 1.7)),
@@ -76,7 +81,7 @@ export function faceOpening(builder, height, opening) {
       s = Math.sin(a),
       u = (c * r * wander * w) / 2,
       up = y + (s * r * wander * h) / 2 + (1 - r) * h * 0.18,
-      [fx, fz] = faceAt(height, x + ax * u, z + az * u, up, nx, nz, reach),
+      [fx, fz] = faceAt(height, x + ax * u, z + az * u, up, nx, nz, reach) ?? [x + ax * u + nx * depth, z + az * u + nz * depth],
       // the normal: out of the face in the middle, turned in toward it at the rim, as a recess's walls are
       out = 0.3 + 0.7 * (1 - r),
       mx = nx * out - c * ax * r,
