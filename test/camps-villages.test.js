@@ -237,6 +237,21 @@ test('ring camps, army camps, scatter camps, pickets, wagon forts and staged cam
   part.whenRaised(g => {
     stakeInstances(part, [[0, 0, 0], [0.5, 2, 0], 0.14, [0.4, 0.3, 0.2]], g, { material: mat });
   });
+  const firesBefore = part.fires.length;
+  part.fire(3, 4, 0.3, 0, undefined, { up: 2.5, light: 3 });
+  const torch = part.fires[firesBefore];
+  assert.equal(part.fires.length, firesBefore + 1, 'a fire with no smoke is one site');
+  assert.ok(Math.abs(torch.y - (2 + 0.15 + 2.5)) < 1e-9, 'a raised fire burns at its height over the ground');
+  assert.equal(torch.light, 3);
+  assert.deepEqual([torch.x, torch.z], [13, -6]);
+  // a look whose far form is a simpler prop of its own: built once, stood in a unit box, one far mesh for the looks that share it
+  const tall = (B, _r) => B.stone.box(0, 0, 0, 1, 6, 1, [0.8, 0.78, 0.7]),
+    stub = (B, _r) => B.stone.box(0, 0, 0, 3, 2, 3, [0.8, 0.78, 0.7]);
+  part.many('tallA', tall, 300, 0, 0, stub);
+  part.many('tallB', tall, 310, 0, 0, stub);
+  // one copy stretched by its own size, the others as their look is
+  part.many('wide', stub, 320, 0, 0, 'box');
+  part.many('wide', stub, 330, 0, 0, 'box', [2, 1.5, 1]);
   part.finish(0, 0, 200);
   const fxSites = [];
   let shown = true;
@@ -251,6 +266,45 @@ test('ring camps, army camps, scatter camps, pickets, wagon forts and staged cam
   assert.equal(part.built, true);
   assert.equal(part.group.visible, true);
   assert.ok(fxSites.length > 0 && space.nearGroups.length === 1 && space.ticks.length === 1);
+  const farStubs = [];
+  part.group.traverse(m => {
+    if (m.name !== 'far forms' || !m.geometry) return;
+    m.geometry.computeBoundingBox();
+    const { min, max } = m.geometry.boundingBox;
+    if (Math.abs(max.y - min.y - 1) < 1e-6 && Math.abs(max.x - min.x - 1) < 1e-6 && m.instanceMatrix.count === 2) farStubs.push(m);
+  });
+  assert.equal(farStubs.length, 1, 'the two looks share one far mesh of their far prop, in a unit box');
+  const tint = new THREE.Color();
+  farStubs[0].getColorAt(0, tint);
+  assert.deepEqual(
+    tint.toArray().map(v => +v.toFixed(3)),
+    [1, 1, 1],
+    "a look of its far prop's own colour is not tinted",
+  );
+  const wide = [];
+  part.group.traverse(m => {
+    if (m.name === 'wide') wide.push(m);
+  });
+  assert.ok(wide.length > 0, 'the stretched look stands');
+  const plain = new THREE.Matrix4(),
+    stretched = new THREE.Matrix4(),
+    across = new THREE.Vector3(),
+    up = new THREE.Vector3(),
+    along = new THREE.Vector3();
+  // the window keeps its own copy of the matrices: the look's mesh holds them as they were set
+  wide[0].getMatrixAt(0, plain);
+  wide[0].getMatrixAt(1, stretched);
+  stretched.extractBasis(across, up, along);
+  assert.deepEqual(
+    [across.length(), up.length(), along.length()].map(v => +v.toFixed(6)),
+    [2, 1.5, 1],
+    'a copy stands at its own size',
+  );
+  plain.extractBasis(across, up, along);
+  assert.deepEqual(
+    [across.length(), up.length(), along.length()].map(v => +v.toFixed(6)),
+    [1, 1, 1],
+  );
   space.ticks[0]();
   shown = false;
   apply();
