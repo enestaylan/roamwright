@@ -99,6 +99,35 @@ test('a tilted bench rises from its apron to a continuous plateau', () => {
   assert.equal(height(80, 25), 53);
 });
 
+test('a step on several outlines merges their aprons and reports its talus', () => {
+  const square = (x0, z0) => [
+    [x0, z0],
+    [x0 + 30, z0],
+    [x0 + 30, z0 + 30],
+    [x0, z0 + 30],
+  ];
+  const field = createTableland(
+    [{ outlines: [square(0, 0), square(40, 0)], height: 60, apron: 12, lip: 3, scree: 0.8 }],
+    { x: -40, z: -40, spacing: 1, points: 161 },
+    () => 0,
+  );
+  assert.equal(field(15, 15), 60); // on the first top
+  assert.equal(field.talus, 0);
+  assert.equal(field(55, 15), 60); // on the second
+  const between = field(35, 15); // the gap between them: one apron, not two added
+  assert.ok(between > 0 && between < 60 * 0.18 + 1e-9);
+  assert.ok(field.talus > 0.5 && field.talus <= 0.8);
+  field(-30, 15);
+  assert.equal(field.talus, 0); // past the apron
+  const plain = createTableland(
+    [{ outline: square(0, 0), height: 60, apron: 12, lip: 3 }],
+    { x: -40, z: -40, spacing: 1, points: 161 },
+    () => 0,
+  );
+  plain(-5, 15);
+  assert.equal(plain.talus, 0); // a bench without scree has none
+});
+
 test('a graded tread cuts a spur and meets the uncut shoulder', () => {
   const points = Array.from({ length: 31 }, (_, x) => [x, 10]);
   const cells = gradeTrailCells([{ fine: points, grade: 0.35, w: 2 }], { x0: 0, z0: 0, spacing: 1, stride: 31 }, x =>

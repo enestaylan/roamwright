@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { terrainReliefGLSL, terrainRockGLSL } from 'roamwright/rendering/terrain-rock.js';
+import { terrainBedsGLSL, terrainReliefGLSL, terrainRockGLSL } from 'roamwright/rendering/terrain-rock.js';
 import { talusGLSL } from 'roamwright/rendering/talus.js';
 
 export function run(canvas) {
@@ -20,6 +20,7 @@ export function run(canvas) {
       void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: `uniform sampler2D grain; uniform vec3 faceNormal; varying vec2 vUv;
       ${terrainRockGLSL}
+      ${terrainBedsGLSL}
       ${terrainReliefGLSL}
       ${talusGLSL}
       void main() {
@@ -53,7 +54,29 @@ export function run(canvas) {
       if (Math.max(...row) - Math.min(...row) < 15 || !pixels.some((v, i) => i % 4 === 2 && v > 0 && v < 254))
         throw Error('Unresolved rock or relief at face ' + [nx, nz]);
     }
-    return 'PASS resolved ground grain and relief on axial and diagonal faces at a distant origin';
+    // Level beds: down a column of a face 30 m high the tone steps from bed to bed; across a row it stays within the grain.
+    material.fragmentShader = material.fragmentShader.replace(
+      /void main\(\) \{[\s\S]*\}$/,
+      `void main() {
+        vec3 p = vec3(21003., 41., -17907.) + (vUv.x - 0.5) * 30. * vec3(-faceNormal.z, 0., faceNormal.x) + vec3(0., vUv.y * 30., 0.);
+        vec4 rock = beddedRock(grain, p, faceNormal, vec3(0.2), vec3(0.8), vec3(0.5, 0.3, 0.2), vec3(0.9), 2.5);
+        gl_FragColor = vec4(rock.rgb, 1.);
+      }`,
+    );
+    material.needsUpdate = true;
+    material.uniforms.faceNormal.value.set(1, 0, 0);
+    renderer.render(scene, new THREE.Camera());
+    renderer.readRenderTargetPixels(target, 0, 0, 32, 32, pixels);
+    const tone = (x, y) => pixels[(y * 32 + x) * 4];
+    const rowMeans = Array.from({ length: 32 }, (_, y) => Array.from({ length: 32 }, (_, x) => tone(x, y)).reduce((a, b) => a + b) / 32);
+    if (Math.max(...rowMeans) - Math.min(...rowMeans) < 40) throw Error('No beds up the face');
+    let within = 0;
+    for (let y = 0; y < 32; y++) {
+      const row = Array.from({ length: 32 }, (_, x) => Math.abs(tone(x, y) - rowMeans[y]));
+      within += row.reduce((a, b) => a + b) / 32;
+    }
+    if (within / 32 > 40) throw Error('Beds not level: ' + within / 32);
+    return 'PASS resolved ground grain and relief on axial and diagonal faces at a distant origin; level beds up a face';
   } finally {
     renderer.dispose();
     target.dispose();
