@@ -186,15 +186,17 @@ export function createWaterMaterials({
         float ow0 = OW(0.33), ow1 = OW(0.61), ow2 = OW(1.37), ow3 = OW(2.9), ow4 = OW(6.3);
         vec2 g = wv(p, vec2(0.8, 0.6), 0.33, 1.0, 0.24) * ow0
                + wv(p, vec2(-0.5, 0.866), 0.61, 1.45, 0.13) * ow1
-               + wv(p, vec2(0.2, -0.98), 1.37, 2.2, 0.055) * ow2
-               + wv(p, vec2(-0.93, -0.36), 2.9, 3.0, 0.024) * ow3
-               + wv(p, vec2(0.6, -0.8), 6.3, 4.4, 0.009) * ow4;
+               + wv(p, vec2(0.2, -0.98), 1.37, 2.2, 0.055) * ow2;
+        if (ow3 > 0.0) g += wv(p, vec2(-0.93, -0.36), 2.9, 3.0, 0.024) * ow3;
+        if (ow4 > 0.0) g += wv(p, vec2(0.6, -0.8), 6.3, 4.4, 0.009) * ow4;
         float nearW = 1.0 / (1.0 + dist * 0.03);
         float ow5 = OW(11.0) * nearW, ow6 = OW(17.0) * nearW, ow7 = OW(27.0) * nearW, ow8 = OW(43.0) * nearW;
-        g += wv(p, vec2(0.36, 0.93), 11.0, 5.6, 0.005) * ow5
-           + wv(p, vec2(-0.86, 0.5), 17.0, 7.1, 0.0032) * ow6
-           + wv(p, vec2(0.97, -0.24), 27.0, 9.0, 0.002) * ow7
-           + wv(p, vec2(-0.3, -0.95), 43.0, 12.0, 0.0012) * ow8;
+        if (ow5 > 0.0) {
+          g += wv(p, vec2(0.36, 0.93), 11.0, 5.6, 0.005) * ow5;
+          if (ow6 > 0.0) g += wv(p, vec2(-0.86, 0.5), 17.0, 7.1, 0.0032) * ow6;
+          if (ow7 > 0.0) g += wv(p, vec2(0.97, -0.24), 27.0, 9.0, 0.002) * ow7;
+          if (ow8 > 0.0) g += wv(p, vec2(-0.3, -0.95), 43.0, 12.0, 0.0012) * ow8;
+        }
         float gust = sin(p.x * 0.013 + uTime * 0.05) * sin(p.y * 0.017 - uTime * 0.04) + 0.5 * sin(dot(p, vec2(0.031, -0.022)) + uTime * 0.07);
         float waveScale = (0.5 + 0.6 * smoothstep(-0.8, 0.9, gust)) * (1.0 + 1.3 * uGust)
                         * mix(0.39, 1.0, smoothstep(0.0, 2.9, waterline)) * (1.0 - uHasDepth * bed.b * 0.55);
@@ -266,18 +268,15 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         vec3 skyHorizon = uHorizon + uSunCol * (0.16 * lowSunGlow);
         vec3 sky = mix(skyHorizon, uZenith, pow(clamp(R.y, 0.0, 1.0), 0.5));
         // Analytic far-bank / shoreline band near grazing R.y so non-mirrored lakes, rivers and distant bays still reflect land.
-        float bankNoise = 0.62 * seaNoise(reflDirXZ * 7.5 + vW.xz * 0.0022)
-                        + 0.38 * seaNoise(reflDirXZ * 23.0 - vW.xz * 0.0065 + 4.7);
-        float bankTop = mix(0.013, 0.056, bankNoise) * mix(1.0, 1.3, flow);
         float bankSoft = 0.01 + rough * 0.075;
-        float bankBand = 1.0 - smoothstep(bankTop - bankSoft * 0.5, bankTop + bankSoft, R.y);
-        vec3 bankShade = mix(
-          ${glslVec3(look.bank)} * uLum * clamp(uTint, vec3(0.55), vec3(1.35)),
-          skyHorizon * 0.44,
-          0.46 + 0.24 * smoothstep(140.0, 950.0, dist)
-        );
-        float bankWeight = mix(0.56, 0.7, flow) * (1.0 - 0.35 * smoothstep(550.0, 2400.0, dist));
-        sky = mix(sky, bankShade, bankBand * bankWeight);
+        if (R.y < 0.056 * mix(1.0, 1.3, flow) + bankSoft) {
+          float bankNoise = 0.62 * seaNoise(reflDirXZ * 7.5 + vW.xz * 0.0022) + 0.38 * seaNoise(reflDirXZ * 23.0 - vW.xz * 0.0065 + 4.7);
+          float bankTop = mix(0.013, 0.056, bankNoise) * mix(1.0, 1.3, flow);
+          float bankBand = 1.0 - smoothstep(bankTop - bankSoft * 0.5, bankTop + bankSoft, R.y);
+          vec3 bankShade = mix(${glslVec3(look.bank)} * uLum * clamp(uTint, vec3(0.55), vec3(1.35)), skyHorizon * 0.44, 0.46 + 0.24 * smoothstep(140.0, 950.0, dist));
+          float bankWeight = mix(0.56, 0.7, flow) * (1.0 - 0.35 * smoothstep(550.0, 2400.0, dist));
+          sky = mix(sky, bankShade, bankBand * bankWeight);
+        }
 
         float levelMatch = 1.0 - smoothstep(uReflSpan * 0.4, uReflSpan, abs(vW.y - uReflLevel));
         float reflWeight = uReflOn * levelMatch;

@@ -37,8 +37,29 @@ export function installFarShadowShader({
 }) {
   if (chunks.shadowmap_pars_fragment.includes('float sunShadow()')) throw Error('Far shadow shader already installed');
   const fadeFar = farEdgeFade && farEdgeFade[1] > farEdgeFade[0];
+  const SAMPLE_FAR = /* glsl */ `
+    float sampleFarShadow(vec4 coord, vec3 fc) {
+      DirectionalLightShadow farLight = directionalLightShadows[1];
+      #if defined( SHADOWMAP_TYPE_PCF )
+        // The far cascade spans kilometres at metre-scale texels; for default radii, one hardware
+        // 2x2 PCF comparison lookup avoids five Vogel-disk taps and trig per pixel while staying smooth.
+        if (farLight.shadowRadius <= 1.5) {
+          float fz = fc.z;
+          #ifdef USE_REVERSED_DEPTH_BUFFER
+            fz -= farLight.shadowBias;
+          #else
+            fz += farLight.shadowBias;
+          #endif
+          bool inFrustum = fc.x >= 0.0 && fc.x <= 1.0 && fc.y >= 0.0 && fc.y <= 1.0 && fz <= 1.0;
+          float shadow = inFrustum ? texture(directionalShadowMap[1], vec3(fc.xy, fz)) : 1.0;
+          return mix(1.0, shadow, farLight.shadowIntensity);
+        }
+      #endif
+      return getShadow(directionalShadowMap[1], farLight.shadowMapSize, farLight.shadowIntensity,
+        farLight.shadowBias, farLight.shadowRadius, coord);
+    }`;
   const FAR_VISIBILITY = fadeFar
-    ? /* glsl */ `
+    ? /* glsl */ `${SAMPLE_FAR}
     float farVisibility(vec4 coord) {
       vec3 fc = coord.xyz / coord.w;
       vec2 fEdge = abs(fc.xy - 0.5) * 2.0;
@@ -49,16 +70,11 @@ export function installFarShadowShader({
       #endif
       float fFade = 1.0 - smoothstep(${glslFloat(farEdgeFade[0])}, ${glslFloat(farEdgeFade[1])}, max(max(fEdge.x, fEdge.y), zEdge));
       if (fFade <= 0.0) return 1.0;
-      DirectionalLightShadow farLight = directionalLightShadows[1];
-      float vis = getShadow(directionalShadowMap[1], farLight.shadowMapSize, farLight.shadowIntensity,
-        farLight.shadowBias, farLight.shadowRadius, coord);
-      return mix(1.0, vis, fFade);
+      return mix(1.0, sampleFarShadow(coord, fc), fFade);
     }`
-    : /* glsl */ `
+    : /* glsl */ `${SAMPLE_FAR}
     float farVisibility(vec4 coord) {
-      DirectionalLightShadow farLight = directionalLightShadows[1];
-      return getShadow(directionalShadowMap[1], farLight.shadowMapSize, farLight.shadowIntensity,
-        farLight.shadowBias, farLight.shadowRadius, coord);
+      return sampleFarShadow(coord, coord.xyz / coord.w);
     }`;
   const SUN_SHADOW = /* glsl */ `
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1${FAR_VISIBILITY}
@@ -72,13 +88,16 @@ export function installFarShadowShader({
       float close = getShadow(directionalShadowMap[0], ns.shadowMapSize, ns.shadowIntensity, ns.shadowBias, ns.shadowRadius, nearCoord);
       // A second depth comparison sees only blockers beyond the near camera's first plane. Native
       // comparison samplers support this test without exposing the stored depth.
-      vec4 blockerCoord = farCoord;
-      #ifdef USE_REVERSED_DEPTH_BUFFER
-        blockerCoord.z += farCoord.w * (1.0 - nd.z) * ${NEAR_DEPTH.toFixed(1)} / ${FAR_DEPTH.toFixed(1)};
-      #else
-        blockerCoord.z -= farCoord.w * nd.z * ${NEAR_DEPTH.toFixed(1)} / ${FAR_DEPTH.toFixed(1)};
-      #endif
-      float nearVisibility = min(close, farVisibility(blockerCoord));
+      float nearVisibility = 0.0;
+      if (close > 0.0) {
+        vec4 blockerCoord = farCoord;
+        #ifdef USE_REVERSED_DEPTH_BUFFER
+          blockerCoord.z += farCoord.w * (1.0 - nd.z) * ${NEAR_DEPTH.toFixed(1)} / ${FAR_DEPTH.toFixed(1)};
+        #else
+          blockerCoord.z -= farCoord.w * nd.z * ${NEAR_DEPTH.toFixed(1)} / ${FAR_DEPTH.toFixed(1)};
+        #endif
+        nearVisibility = min(close, farVisibility(blockerCoord));
+      }
       if (inside >= 1.0) return nearVisibility;
       return mix(farVisibility(farCoord), nearVisibility, inside);
     }
@@ -98,9 +117,10 @@ export function installFarShadowShader({
       directionalLight = directionalLights[ i ];
       getDirectionalLightInfo( directionalLight, directLight );
       #if defined( USE_SHADOWMAP ) && UNROLLED_LOOP_INDEX == 0 && NUM_DIR_LIGHT_SHADOWS > 0
-      sunSeen = ( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? sunShadow() : 1.0;
       #ifdef HAS_HORIZON_SUN
-      sunSeen *= vHorizonSun;
+      sunSeen = ( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 && vHorizonSun > 0.001 ) ? sunShadow() * vHorizonSun : vHorizonSun;
+      #else
+      sunSeen = ( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? sunShadow() : 1.0;
       #endif
       directLight.color *= sunSeen;
       #elif defined( HAS_HORIZON_SUN ) && UNROLLED_LOOP_INDEX == 0

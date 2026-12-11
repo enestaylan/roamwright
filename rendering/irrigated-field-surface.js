@@ -231,13 +231,17 @@ export function createIrrigatedFieldSurface({
 
   // The fields under a pixel, in the ground's map_fragment: nothing in it asks the GPU for a derivative.
   const FIELDS = `/* glsl */
-      if (slopes.b > 0.004) {
+      if (slopes.b > 0.004 && length(spanX) + length(spanY) < ${f(SEEN_A[1] + SEEN_B[1])}) {
         // Evaluate the same reach for every city as the ground plan. A strict comparison keeps the first city in a tie.
-        float fWander = (fieldNoise(vWP.xz / ${f(WANDER_SPAN)}, ${WANDER_SEED}) - 0.5) * ${f(2 * WANDER_REACH)};
+        // Defer fWander until a pixel is within a city's or river's reach, and stop once unused sentinel slots start.
+        float fWander = 0.0; bool hasWander = false;
         float fBest = 0.0; int fCi = -1;
         for (int i = 0; i < ${CITIES}; i++) {
+          if (uFieldCity[i].x > 1e8) break;
           vec2 c = cityAt(uFieldCity[i], vWP.xz);
           float outside = max(max(abs(c.x) - uFieldPlan[i].x, c.y - uFieldPlan[i].y), -c.y);
+          if (outside <= ${f(FROM[0])} || outside >= ${f(REACH[1] + WANDER_REACH)}) continue;
+          if (!hasWander) { fWander = (fieldNoise(vWP.xz / ${f(WANDER_SPAN)}, ${WANDER_SEED}) - 0.5) * ${f(2 * WANDER_REACH)}; hasWander = true; }
           float k = smoothstep(${f(FROM[0])}, ${f(FROM[1])}, outside) * (1.0 - smoothstep(${f(REACH[0])} + fWander, ${f(REACH[1])} + fWander, outside));
           if (k > fBest) { fBest = k; fCi = i; }
           if (fBest == 1.0) break;
@@ -251,7 +255,11 @@ export function createIrrigatedFieldSurface({
           else { fAB = c; fAlong = vec2(F.z, -F.w); fOut = vec2(-F.w, -F.z); }
         }
         float fRiverD = slopes.a * ${f(RIVER_FIELDS)};
-        float fRiver = fRiverD < ${f(RIVER[1] + WANDER_REACH)} ? 1.0 - smoothstep(${f(RIVER[0])}, ${f(RIVER[1])} + fWander * 0.5, fRiverD) : 0.0;
+        float fRiver = 0.0;
+        if (fRiverD < ${f(RIVER[1] + WANDER_REACH)}) {
+          if (!hasWander) { fWander = (fieldNoise(vWP.xz / ${f(WANDER_SPAN)}, ${WANDER_SEED}) - 0.5) * ${f(2 * WANDER_REACH)}; hasWander = true; }
+          fRiver = 1.0 - smoothstep(${f(RIVER[0])}, ${f(RIVER[1])} + fWander * 0.5, fRiverD);
+        }
         if (fRiver > fBest || (fBest <= 0.0 && uFieldGrid > 0.5)) { // or a river's, to the land's own grid, or the land's own fields
           fBest = max(fRiver, fBest <= 0.0 && uFieldGrid > 0.5 ? 1.0 : 0.0); fSeed = ${RIVER_SEED}; fAlong = vec2(${f(Math.cos(RIVER_YAW))}, ${f(-Math.sin(RIVER_YAW))}); fOut = vec2(${f(Math.sin(RIVER_YAW))}, ${f(Math.cos(RIVER_YAW))});
           fAB = vec2(dot(vWP.xz, fAlong), dot(vWP.xz, fOut));
