@@ -84,9 +84,6 @@ export function createPreShow({
 
   // Scratch resources reused across uploads to keep steady-state allocations at zero.
   const hiddenAncestors = [];
-  // LODs above the mesh being uploaded, held still for its draw: a level not chosen at the camera's distance would otherwise
-  // be hidden by the LOD's own update inside render() and reach the GPU only on its first real frame.
-  const heldLods = [];
   const sceneLights = [];
   const lightMasks = [];
   const drawIntoPixel = createPixelDrawer(renderer);
@@ -146,10 +143,6 @@ export function createPreShow({
         hiddenAncestors.push(parent);
         parent.visible = true;
       }
-      if (parent.isLOD && parent.autoUpdate) {
-        heldLods.push(parent);
-        parent.autoUpdate = false;
-      }
       if (parent === scene) break;
     }
 
@@ -185,9 +178,7 @@ export function createPreShow({
       camera.layers.mask = prevCameraMask;
       for (let i = 0; i < sceneLights.length; i++) sceneLights[i].layers.mask = lightMasks[i];
       for (let i = 0; i < hiddenAncestors.length; i++) hiddenAncestors[i].visible = false;
-      for (let i = 0; i < heldLods.length; i++) heldLods[i].autoUpdate = true;
       hiddenAncestors.length = 0;
-      heldLods.length = 0;
       sceneLights.length = 0;
       lightMasks.length = 0;
     }
