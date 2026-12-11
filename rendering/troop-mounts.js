@@ -68,23 +68,56 @@ function bindCast(arrays) {
   };
 }
 
-function instancedMesh(geo, mat, n, group, casts = true) {
+function instancedMesh(geo, mat, n, group, casts = true, receivesShadow = true) {
   const mesh = new THREE.InstancedMesh(geometryView(geo), mat, n);
   mesh.frustumCulled = false;
   mesh.castShadow = casts;
-  mesh.receiveShadow = true;
+  mesh.receiveShadow = receivesShadow;
   mesh.count = 0;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.setColorAt(0, _white);
   mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  mesh.userData.mirrorBounds = new THREE.Sphere(new THREE.Vector3(), -1);
+  mesh.userData._box = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
   group.add(mesh);
   return mesh;
+}
+
+function resetMesh(mesh) {
+  mesh.count = 0;
+  const b = mesh.userData._box;
+  b[0] = b[2] = b[4] = Infinity;
+  b[1] = b[3] = b[5] = -Infinity;
+}
+
+function growBounds(mesh, x, y, z, pad, height) {
+  const b = mesh.userData._box;
+  if (x - pad < b[0]) b[0] = x - pad;
+  if (x + pad > b[1]) b[1] = x + pad;
+  if (y - 0.5 < b[2]) b[2] = y - 0.5;
+  if (y + height > b[3]) b[3] = y + height;
+  if (z - pad < b[4]) b[4] = z - pad;
+  if (z + pad > b[5]) b[5] = z + pad;
 }
 
 function flushMesh(mesh) {
   const count = mesh.count;
   mesh.visible = count > 0;
-  if (!count) return;
+  const bounds = mesh.userData.mirrorBounds,
+    box = mesh.userData._box;
+  if (!count) {
+    bounds.radius = -1;
+    return;
+  }
+  if (box[1] >= box[0]) {
+    const cx = (box[0] + box[1]) * 0.5,
+      cy = (box[2] + box[3]) * 0.5,
+      cz = (box[4] + box[5]) * 0.5;
+    bounds.center.set(cx, cy, cz);
+    bounds.radius = Math.hypot(box[1] - cx, box[3] - cy, box[5] - cz);
+  } else {
+    bounds.radius = -1;
+  }
   mesh.instanceMatrix.clearUpdateRanges();
   mesh.instanceMatrix.addUpdateRange(0, count * 16);
   mesh.instanceColor.clearUpdateRanges();
@@ -115,6 +148,7 @@ function flushMesh(mesh) {
  * @param {number} [options.lanceGrip=1.15] Height along the lance from butt to rider's hand in metres.
  * @param {THREE.Color} [options.lanceColor] Ash shaft instance colour.
  * @param {boolean} [options.lanceVertexColors=true] Attach white vertex colours to lance geometry before creating mesh views.
+ * @param {boolean} [options.unshadowedReceivesShadow=true] Whether unshadowed (`castsShadow = false`) meshes receive shadows.
  * @returns {{ makeMounts: Function, makeHerd: Function, makeWagons: Function, orderBeasts: Function }}
  */
 export function createTroopMounts({
@@ -135,6 +169,7 @@ export function createTroopMounts({
   lanceGrip = DEFAULT_LANCE_GRIP,
   lanceColor = DEFAULT_LANCE_COLOR,
   lanceVertexColors = true,
+  unshadowedReceivesShadow = true,
 } = {}) {
   const horseKind = TROOP_MOUNT_KINDS.horse;
   const oxKind = TROOP_MOUNT_KINDS.ox;
@@ -178,7 +213,7 @@ export function createTroopMounts({
       if (!poses) return null;
       const cap = q ? Math.min(n, nearLimit) : n;
       const make = (geo, castsShadow) => {
-        const mesh = instancedMesh(geo, hide, cap, group, castsShadow);
+        const mesh = instancedMesh(geo, hide, cap, group, castsShadow, castsShadow || unshadowedReceivesShadow);
         mesh.name = castsShadow ? name : name + '-unshadowed';
         mesh.visible = false;
         all.push(mesh);
@@ -213,7 +248,7 @@ export function createTroopMounts({
       back,
       ready: () => !!skin(0),
       begin() {
-        for (let i = 0; i < all.length; i++) all[i].count = 0;
+        for (let i = 0; i < all.length; i++) resetMesh(all[i]);
       },
       meshFor(x, z, speed, travel, size, down, castsShadow = true) {
         const dx = x - camera.position.x,
@@ -239,7 +274,12 @@ export function createTroopMounts({
       white = new Float32Array(shaft.attributes.position.count * 3).fill(1);
     if (lanceVertexColors) shaft.setAttribute('color', new THREE.BufferAttribute(white, 3));
     const lanceMat = woodMaterial(),
-      lance = lances ? [instancedMesh(shaft, lanceMat, lances, group, false), instancedMesh(shaft, lanceMat, lances, group, true)] : null;
+      lance = lances
+        ? [
+            instancedMesh(shaft, lanceMat, lances, group, false, unshadowedReceivesShadow),
+            instancedMesh(shaft, lanceMat, lances, group, true, true),
+          ]
+        : null;
     if (!lanceVertexColors) shaft.setAttribute('color', new THREE.BufferAttribute(white, 3));
     const seat = { rise: 0, lean: 0 },
       back = horses.back;
@@ -249,8 +289,8 @@ export function createTroopMounts({
       begin() {
         horses.begin();
         if (lance) {
-          lance[0].count = 0;
-          lance[1].count = 0;
+          resetMesh(lance[0]);
+          resetMesh(lance[1]);
         }
       },
       horse(x, y, z, yaw, speed, travel, coat, size, down, castsShadow = true) {
@@ -269,6 +309,7 @@ export function createTroopMounts({
           placeAt(mesh.instanceMatrix.array, mesh.count * 16, _place);
         }
         mesh.setColorAt(mesh.count++, coats[coat % coats.length]);
+        growBounds(mesh, x, y, z, 2.2 * size, 2.6 * size);
         seat.rise = back.rise * size;
         seat.lean = speed > horseKind.still && !down ? riderLean(back.ph, back.pitch, speed) : 0;
       },
@@ -285,6 +326,7 @@ export function createTroopMounts({
         _place.rx = tilt;
         placeAt(mesh.instanceMatrix.array, mesh.count * 16, _place);
         mesh.setColorAt(mesh.count++, lanceColor);
+        growBounds(mesh, _place.x, _place.y, _place.z, lanceLength, lanceLength);
       },
       end() {
         horses.end();
@@ -311,6 +353,7 @@ export function createTroopMounts({
         _place.rx = 0;
         placeAt(mesh.instanceMatrix.array, mesh.count * 16, _place);
         mesh.setColorAt(mesh.count++, tint);
+        growBounds(mesh, x, y, z, 2.2 * size, 2.4 * size);
       },
       end: oxen.end,
     };

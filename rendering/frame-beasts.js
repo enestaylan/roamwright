@@ -17,13 +17,14 @@ const MOVING = 0.15, // m/s above which a beast draws from its stride's moments
  * @property {THREE.BufferGeometry[]} walk - The moments of one stride, in order.
  * @property {number} stride - Metres one full stride carries the creature at size 1.
  * @property {number} [from=0] - Metres from the camera at which this level takes over from the one before it.
+ * @property {THREE.Material | (() => THREE.Material)} [material] - Optional material (or factory) overriding the host default for this level.
  */
 
-function instanced(geometry, material, n, group, casts, name) {
+function instanced(geometry, material, n, group, casts, name, receivesShadow) {
   const mesh = new THREE.InstancedMesh(geometry, material, n);
   mesh.frustumCulled = false;
   mesh.castShadow = casts;
-  mesh.receiveShadow = true;
+  mesh.receiveShadow = receivesShadow;
   mesh.count = 0;
   mesh.visible = false;
   mesh.name = casts ? name : name + '-unshadowed';
@@ -74,18 +75,44 @@ function flush(mesh) {
  * @param {{ position: { x: number, z: number } }} options.camera - The camera whose distance picks the level.
  * @param {(mesh: THREE.Object3D) => Promise<void>} [options.warmShaders] - Readies a mesh's programs before it is shown.
  * @param {string} [options.name='frame-beasts'] - The meshes' name.
+ * @param {boolean} [options.unshadowedReceivesShadow=true] - Whether the unshadowed (`castsShadow = false`) meshes receive shadows. Set false when `castsShadow = false` marks beasts outside the shadow frustum.
  * @returns {(group: THREE.Object3D, n: number) => { ready: () => boolean, begin: Function, beast: Function, end: Function }}
  */
-export function createFrameBeasts({ levels, material, camera, warmShaders = () => Promise.resolve(), name = 'frame-beasts' }) {
+export function createFrameBeasts({
+  levels,
+  material,
+  camera,
+  warmShaders = () => Promise.resolve(),
+  name = 'frame-beasts',
+  unshadowedReceivesShadow = true,
+}) {
   const from2 = levels.map(level => (level.from || 0) * (level.from || 0));
   return function makeBeasts(group, n) {
-    const mat = material(),
-      all = [],
-      pair = geometry => [instanced(geometry, mat, n, group, false, name), instanced(geometry, mat, n, group, true, name)],
-      drawn = levels.map(level => ({ stand: pair(level.stand), walk: level.walk.map(pair), stride: level.stride }));
+    let defaultMat = null;
+    const all = [],
+      warmByMat = new Map(),
+      resolveMat = levelMat => {
+        if (!levelMat) return (defaultMat ??= material());
+        return typeof levelMat === 'function' ? levelMat() : levelMat;
+      },
+      drawn = levels.map(level => {
+        const mat = resolveMat(level.material),
+          pair = geometry => [
+            instanced(geometry, mat, n, group, false, name, unshadowedReceivesShadow),
+            instanced(geometry, mat, n, group, true, name, true),
+          ],
+          stand = pair(level.stand);
+        if (!warmByMat.has(mat)) warmByMat.set(mat, stand[1]);
+        return { stand, walk: level.walk.map(pair), stride: level.stride };
+      });
     for (const level of drawn) for (const meshes of [level.stand, ...level.walk]) all.push(...meshes);
-    let warm = false;
-    warmShaders(drawn[0].stand[1]).then(() => (warm = true));
+    let warm = false,
+      left = warmByMat.size;
+    for (const mesh of warmByMat.values()) {
+      warmShaders(mesh).then(() => {
+        if (--left === 0) warm = true;
+      });
+    }
     return {
       ready: () => warm,
       begin() {
