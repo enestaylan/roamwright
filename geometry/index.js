@@ -302,7 +302,7 @@ export { boneHelm } from './figure-headwear.js';
 export { wallLizardParts } from './wall-lizard.js';
 export { wallLizardPerches, WALL_PERCH_STRIDE } from './wall-lizard-perches.js';
 export { catBodies, catRig } from './animal-cat-body.js';
-export { FLY_LOOK, flyShape } from './flier-shapes.js';
+export { FLY_LOOK, butterflyShape, flyShape, waspShape } from './flier-shapes.js';
 export { addSegmentedTail } from './segmented-tail.js';
 export { membrane } from './membrane.js';
 export {
@@ -377,6 +377,9 @@ export {
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
 export { buildTimberBay } from './timber-bay.js';
 export { buildLogTrack, buildTimberDeck } from './timber-deck.js';
+export { appendCanineHead } from './animal-canine-body.js';
+export { fishBody, fishJoints } from './fish-body.js';
+export { scorpionBody, scorpionLayout } from './scorpion.js';
 export { montaneTree } from './montane-woods.js';
 export { createTableland, mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
 export { gradeTrailCells, gradedTrailHeight } from './trail-grade.js';

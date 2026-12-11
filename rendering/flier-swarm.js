@@ -122,7 +122,7 @@ const float FOLD = 0.3;`,
  * @param {typeof SWARM_WINGS} [options.wings=SWARM_WINGS] For flying manners: how the kind beats its wings.
  * @param {{ value: number }} [options.time] For flying manners: the clock uniform, in seconds.
  * @param {number} options.count
- * @param {string} options.manner A flying manner (`hover`, `cloud`, `jitter`, `dart`, `hop`) or `'crawl'`.
+ * @param {string} options.manner A flying manner (`hover`, `cloud`, `jitter`, `dart`, `hop`, `forage`) or `'crawl'`.
  * @param {Float32Array | number[]} [options.anchors] For flying manners: anchor positions `[x, y, z, ...]`.
  * @param {number} [options.spread=1]
  * @param {() => number} [options.random] For flying manners: seeded `[0, 1)` RNG stream.
@@ -184,8 +184,8 @@ export function createSwarm({
     mesh.count = 0;
     shape.then(take);
   } else take(shape);
-  const update = t => {
-    flight.place(t, mesh.instanceMatrix.array);
+  const update = (t, settled = 0) => {
+    flight.place(t, mesh.instanceMatrix.array, settled);
     mesh.instanceMatrix.needsUpdate = true;
     flap.needsUpdate = true;
   };

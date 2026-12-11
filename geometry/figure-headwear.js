@@ -256,8 +256,14 @@ function dressHead(fig, head) {
     { hd } = head;
   let cut = '';
   if (L.hood) hood(fig, head);
-  else if (L.helm) helm(fig, head);
-  else if (L.skull && !head.cut && fig.kit.bareSkull)
+  else if (L.helm) {
+    if (L.helmHair) {
+      fig.body.tv = HAIR_FAR;
+      cut = growHair(fig, head, true);
+      fig.body.tv = 0;
+    }
+    helm(fig, head);
+  } else if (L.skull && !head.cut && fig.kit.bareSkull)
     fig.kit.bareSkull(fig, head); // what a skull with no hair of its own wears (createFigureBuilder, bareSkull: boneHelm, say)
   else {
     fig.body.tv = HAIR_FAR;

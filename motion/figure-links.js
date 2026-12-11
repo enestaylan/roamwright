@@ -136,24 +136,26 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
     host.group.updateWorldMatrix(true, false);
 
     // Place the carried figure across the carrier's forearms well clear of the carrier's ribcage.
-    const wx = host.group.position.x + sin * forward,
-      wy = host.group.position.y + lift,
-      wz = host.group.position.z + cos * forward;
+    if (host.carrySocket) {
+      // A fitted attachment on the rig carries the subject at mid-torso.
+      // Its local +Y points towards the head and +Z out through the chest.
+      host.carrySocket.getWorldPosition(_grip);
+      host.carrySocket.getWorldQuaternion(_quat);
+    } else {
+      _grip.set(host.group.position.x + sin * forward, host.group.position.y + lift, host.group.position.z + cos * forward);
+      _axisY.set(0.94, 0.31, -0.14).normalize();
+      _axisZ.set(0.12, 0.78, -0.61).normalize();
+      _axisX.crossVectors(_axisY, _axisZ).normalize();
+      _axisZ.crossVectors(_axisX, _axisY).normalize();
+      _basis.makeBasis(_axisX, _axisY, _axisZ);
+      _quat.setFromRotationMatrix(_basis).premultiply(host.group.quaternion);
+    }
+    const { x: wx, y: wy, z: wz } = _grip;
     subject.x = subject.px = wx;
     subject.y = wy;
     subject.z = subject.pz = wz;
     subject.yaw = host.yaw;
     subject.unconscious = 1;
-
-    // Build an exact right-handed basis in the carrier's local space:
-    // +Y (spine headward) toward carrier's right shoulder (+X) and slightly up;
-    // +Z (chest front) upward and angled slightly back toward carrier's chest.
-    _axisY.set(0.94, 0.31, -0.14).normalize();
-    _axisZ.set(0.12, 0.78, -0.61).normalize();
-    _axisX.crossVectors(_axisY, _axisZ).normalize();
-    _axisZ.crossVectors(_axisX, _axisY).normalize();
-    _basis.makeBasis(_axisX, _axisY, _axisZ);
-    _quat.setFromRotationMatrix(_basis).premultiply(host.group.quaternion);
 
     // Offset along -_axisY so the carried figure's mid-torso (y ~ 0.92 figure units) sits centered at (wx, wy, wz).
     const midOffset = 0.88 * subject.group.scale.y;
@@ -179,6 +181,7 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
     if (subject.head) subject.head.rotation.set(0.16, -0.28, -0.2);
     subject.group.updateMatrixWorld(true);
 
+    if (host.carrySocket) return; // the socket already follows the posed limb
     // Guide carrier's right arm under the shoulders and left arm under the knees.
     _targetR.set(0.22 * hostScale, 0.9 * hostScale, 0.42 * hostScale).applyMatrix4(host.group.matrixWorld);
     _targetL.set(-0.25 * hostScale, 0.82 * hostScale, 0.44 * hostScale).applyMatrix4(host.group.matrixWorld);
