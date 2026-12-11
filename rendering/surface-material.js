@@ -12,7 +12,7 @@ import { garmentShader } from './garment-material.js';
 import { hairShader } from './hair-strands.js';
 import { LOW_LIGHT_REFLECTANCE } from './low-light.js';
 import { skinPatternShader } from './skin-pattern.js';
-import { thinSurfaceLight, wetSurface } from './surface-light.js';
+import { patchMatteSurfaceLight, thinSurfaceLight, wetSurface } from './surface-light.js';
 import { createProjectedMaterial, projectedVaryings, surfaceMicroRoughness, surfaceRelief, triplanarColor } from './surface-projection.js';
 import {
   beddedRockGLSL,
@@ -88,6 +88,9 @@ function defaultSurfaceUniforms() {
  * @param {number} [config.leafGlow=0.45] Forward-scattering sun glow strength on foliage edges.
  * @param {boolean} [config.lampWash=false] Enable city street-lamp map and ambient wash sampling on walls and figures.
  * @param {boolean} [config.shadowedTranslucency=true] Gate backlit sunlight by `sunShadow()` (`installFarShadowShader`).
+ * @param {{ uniforms: Record<string, { value: unknown }>, enabled?: boolean | (() => boolean), minRoughness?: number, dropPointShadows?: boolean } | null} [config.matteLight=null]
+ *   Optional performance-aimed diffuse lighting override (`patchMatteSurfaceLight`) applied to non-skin, non-leaf,
+ *   zero-metalness materials with `roughness >= minRoughness` (default `0.78`). Leave `null` for full PBR + PMREM.
  * @returns {{
  *   surfaceMaterial: (options: object) => THREE.MeshStandardMaterial,
  *   lightThrough: (sky: number, sun: number, glow?: number, where?: string) => string
@@ -110,6 +113,7 @@ export function createSurfaceMaterialFactory({
   leafGlow = DEFAULT_LEAF_GLOW,
   lampWash = false,
   shadowedTranslucency = true,
+  matteLight = null,
 } = {}) {
   const surfU = sharedUniforms ?? defaultSurfaceUniforms();
   const hair = hairShader(hairLook);
@@ -246,7 +250,11 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
     // whose shader text differs: every option read while the text was built is in it. The factory's own configuration is
     // the same for every material it makes and is not in the key.
     const skinTagSteps = o.skin && o.tagSteps ? o.tagSteps.toFixed(1) : '';
+    const matteActive = !!(matteLight && (typeof matteLight.enabled === 'function' ? matteLight.enabled() : matteLight.enabled !== false));
     const lambert = !!o.lambert;
+    // a Lambert material has no standard lighting for the matte patch to replace
+    const useMatte =
+      matteActive && !o.skin && !lambert && parameters.metalness === 0 && parameters.roughness >= (matteLight.minRoughness ?? 0.78);
     const useTranslucency = leaf && o.translucency !== false;
     const useRelief = o.relief !== false;
     const variantSuffix = (lambert ? ':lambert' : '') + (leaf && !useTranslucency ? ':notrans' : '') + (!useRelief ? ':norelief' : '');
@@ -272,7 +280,9 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
                 useLampWall,
                 !!o.night,
               ].join(':') +
-              (lampWash ? '' : ':nolamp')) + variantSuffix;
+              (lampWash ? '' : ':nolamp')) +
+      variantSuffix +
+      (useMatte ? ':matte' : '');
 
     const hasWallTag = triPlain || !!o.tag;
     const mat = createProjectedMaterial(parameters, {
@@ -346,7 +356,15 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
             : ''
         }${o.skin ? '\n' + garment.emissive : ''}`,
         );
-        if (skyOcclusion) {
+        if (useMatte) {
+          if (skyOcclusion) skyOcclusion(sh, '');
+          patchMatteSurfaceLight(sh, matteLight.uniforms, {
+            skyOpenExpr: skyOcclusion ? 'skyOpen(normal)' : null,
+            extraIrradiance: nightIrradiance,
+            extraOutgoing: useTranslucency ? lightThrough(0.4, 0.3, leafGlow).replace('#include <opaque_fragment>', '') : '',
+            dropPointShadows: matteLight.dropPointShadows ?? true,
+          });
+        } else if (skyOcclusion) {
           skyOcclusion(sh, nightIrradiance);
         } else if (nightIrradiance) {
           sh.fragmentShader = sh.fragmentShader.replace(
@@ -354,7 +372,8 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
             `#include <lights_fragment_begin>\n#if defined( RE_IndirectDiffuse )\n  ${nightIrradiance}\n#endif`,
           );
         }
-        if (useTranslucency) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', lightThrough(0.4, 0.3, leafGlow));
+        if (useTranslucency && !useMatte)
+          sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', lightThrough(0.4, 0.3, leafGlow));
         if (o.skin) {
           if (!o.tagSteps) {
             sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${skinPat.color}`);
