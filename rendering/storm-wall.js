@@ -19,6 +19,9 @@ export const STORM_WALL_COLORS = {
   sun: [1, 0.93, 0.82],
 };
 
+// A wall whose strength has eased below this is not drawn: its curtains no longer show.
+const SPENT = 0.002;
+
 const DEFAULT_NOISE_SCALES = [
   [3, 5, 811],
   [6, 5, 823],
@@ -26,6 +29,12 @@ const DEFAULT_NOISE_SCALES = [
 ];
 const glslFloat = n => (Number.isInteger(n) ? `${n}.0` : String(n));
 const glslVec3 = ([r, g, b]) => `vec3(${glslFloat(r)}, ${glslFloat(g)}, ${glslFloat(b)})`;
+// The foot of the curtains, where they meet the ground: over `fade` metres above it a curtain thins raggedly (the billows' noise
+// moves the line up and down) to `floor` of its body, and takes the haze's colour, so it reads as dust churned off the land
+// and never ends in a hard line where its sheet cuts the ground. Uses the fragment's n2 and n3 and its alpha `a`.
+const footShader = (fade, floor) => `
+        float dustFoot = 1.0 - smoothstep(0.0, ${glslFloat(fade)} * (0.45 + 0.9 * n2), vAbove + (n3 - 0.5) * ${glslFloat(fade * 0.35)});
+        a *= mix(1.0, ${glslFloat(floor)}, dustFoot);`;
 
 /**
  * Generates a tileable 3-channel procedural noise CanvasTexture (coarse, medium, and fine fBm) used to tear and billow
@@ -56,14 +65,15 @@ export function stormWallNoise({ tfbm, size = 256, floor = 0.28, span = 0.44, sc
 /**
  * Builds a Three.js `BufferGeometry` for a curved layered storm wall using `stormWallArrays`.
  * @param {object} [options] - Geometry parameters forwarded to `stormWallArrays`.
- * @returns {THREE.BufferGeometry} Indexed geometry with `position`, `uv`, and `aEdge` attributes.
+ * @returns {THREE.BufferGeometry} Indexed geometry with `position`, `uv`, `aEdge` and `aFoot` attributes.
  */
 export function stormWallGeometry(options = {}) {
-  const { position, uv, aEdge, index } = stormWallArrays(options);
+  const { position, uv, aEdge, aFoot, index } = stormWallArrays(options);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setAttribute('aEdge', new THREE.BufferAttribute(aEdge, 2));
+  geo.setAttribute('aFoot', new THREE.BufferAttribute(aFoot, 1));
   geo.setIndex(new THREE.BufferAttribute(index, 1));
   return geo;
 }
@@ -91,6 +101,10 @@ export function stormWallGeometry(options = {}) {
  * @param {number} [options.up=10] - Vertical segments.
  * @param {number} [options.endFade=0.12] - Fraction of arc at each end over which the wall thins and sinks.
  * @param {number} [options.billow=28] - Metres the wall's upper curtains billow in and out.
+ * @param {number} [options.footFade=0] - Metres over the ground across which the curtains thin raggedly into ground-hugging dust
+ *   of the haze colour, so no curtain meets the ground in a hard line seen from low air; 0 keeps a dense foot.
+ * @param {number} [options.footFloor=0.22] - The share of its body a curtain keeps where it meets the ground, with `footFade`.
+ * @param {number} [options.footCurve=1] - Passed to `stormWallArrays`: more packs the vertical rows towards the foot.
  * @param {number} [options.nightFloor=0.05] - Minimum fraction of noon light on a moonless night.
  * @param {number} [options.moonTint=0.55] - Blend weight toward `nightTintColor` at night.
  * @param {{ shade?: [number, number, number], lit?: [number, number, number], haze?: [number, number, number], sun?: [number, number, number] }} [options.colors] - Wall linear RGB palette.
@@ -103,8 +117,11 @@ export function stormWallGeometry(options = {}) {
  *   noiseTexture: THREE.CanvasTexture,
  *   update: (time: number, day: number, strength?: number) => number,
  *   setTint: (tint?: [number, number, number]) => void,
+ *   setStrength: (strength: number) => void,
  *   dispose: () => void,
- * }} Storm wall handle and zero-allocation per-frame updater returning inside-wall density in `[0, 1]`; `setTint` multiplies
+ * }} Storm wall handle and zero-allocation per-frame updater returning inside-wall density in `[0, 1]` (`strength`, 0 to 1, is
+ * eased towards over about fifty updates; a wall eased to nothing is not drawn); `setStrength` sets the strength at once (a
+ * wall that stands or is gone in another moment of a story, not one that rises or falls before the eyes); `setTint` multiplies
  * the light the wall is lit by with a linear RGB tint from the next update on (a wall that has changed its colour, as when a
  * storm takes up a different earth), without a new program; `[1, 1, 1]`, or no argument, puts back its palette's own.
  */
@@ -128,6 +145,9 @@ export function createStormWall({
   up = 10,
   endFade = 0.12,
   billow = 28,
+  footFade = 0,
+  footFloor = 0.22,
+  footCurve = 1,
   nightFloor = 0.05,
   moonTint = 0.55,
   colors = STORM_WALL_COLORS,
@@ -136,7 +156,7 @@ export function createStormWall({
 } = {}) {
   const palette = { ...STORM_WALL_COLORS, ...colors };
   const [sunR, sunG, sunB] = palette.sun;
-  const geo = stormWallGeometry({ x, z, radius, sweep, width, height, ground, layers, along, up });
+  const geo = stormWallGeometry({ x, z, radius, sweep, width, height, ground, layers, along, up, footCurve });
   const noiseTexture = stormWallNoise({ tfbm });
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
@@ -155,10 +175,10 @@ export function createStormWall({
     vertexShader: `/* glsl */
       #include <common>
       #include <fog_pars_vertex>
-      attribute vec2 aEdge; uniform float uTime; uniform vec2 uWind, uCentre;
-      varying vec2 vSt, vEdge; varying float vDist, vFace;
+      attribute vec2 aEdge; attribute float aFoot; uniform float uTime; uniform vec2 uWind, uCentre;
+      varying vec2 vSt, vEdge; varying float vDist, vFace, vAbove;
       void main(){
-        vSt = uv; vEdge = aEdge;
+        vSt = uv; vEdge = aEdge; vAbove = position.y - aFoot;
         vec3 p = position;
         float lift = uv.y * uv.y;
         p.xz += uWind * (lift * 70.0 + sin(uv.x * 3.1 + uTime * 0.21 + uv.y * 4.0) * 14.0 * uv.y);      // the crest leans downwind and billows
@@ -177,7 +197,7 @@ export function createStormWall({
       #include <common>
       #include <fog_pars_fragment>
       uniform float uTime, uStrength; uniform vec3 uLight; uniform sampler2D uNoise;
-      varying vec2 vSt, vEdge; varying float vDist, vFace;
+      varying vec2 vSt, vEdge; varying float vDist, vFace, vAbove;
       void main(){
         float t = uTime;
         float tall = texture2D(uNoise, vec2(vSt.x * 0.045 + vEdge.y * 0.3, 0.3 + t * 0.002)).r;               // how high the wall stands here: towers and saddles along it
@@ -197,9 +217,11 @@ export function createStormWall({
         float body = smoothstep(0.18, 0.62, n + (1.0 - h) * 0.75);                                            // dense at the foot, in rags above
         // where the arc turns edge on to the viewer its curtains fade, raggedly by the billows, or the wall ends in a straight line
         float a = crest * body * smoothstep(0.0, ${endFade}, vEdge.x) * end * smoothstep(12.0, 90.0, vDist) * smoothstep(0.03, 0.4, vFace * (0.4 + 1.2 * n)) * uStrength * (0.3 + 0.24 * vEdge.y);
+${footFade > 0 ? footShader(footFade, footFloor) : ''}
         float lit = smoothstep(0.2, 0.85, n * 0.55 + h * 0.35 + relief * 0.5);                                // the billows' tops catch the light; the hollows under them are in shade
         vec3 col = mix(${glslVec3(palette.shade)}, ${glslVec3(palette.lit)}, lit) * (0.82 + 0.3 * n3) * uLight;
         col = mix(col, ${glslVec3(palette.haze)} * uLight, (1.0 - vEdge.y) * 0.3);                               // the curtains deeper in are paler with the dust before them
+        ${footFade > 0 ? 'col = mix(col, ' + glslVec3(palette.haze) + ' * uLight, dustFoot * 0.55);' : ''}
         gl_FragColor = vec4(col, a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -219,9 +241,14 @@ export function createStormWall({
     tint[1] = g;
     tint[2] = b;
   }
+  function setStrength(strength) {
+    u.uStrength.value = clamp(strength, 0, 1);
+    mesh.visible = u.uStrength.value > SPENT;
+  }
   function update(time, day, strength = 1) {
     const k = u.uStrength.value + clamp(strength - u.uStrength.value, -0.02, 0.02);
     u.uStrength.value = k;
+    mesh.visible = k > SPENT;
     u.uTime.value = time;
     u.uLight.value
       .setRGB(sunR * tint[0], sunG * tint[1], sunB * tint[2])
@@ -243,5 +270,5 @@ export function createStormWall({
     noiseTexture.dispose();
   }
 
-  return { mesh, material: mat, geometry: geo, noiseTexture, update, setTint, dispose };
+  return { mesh, material: mat, geometry: geo, noiseTexture, update, setTint, setStrength, dispose };
 }

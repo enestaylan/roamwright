@@ -22,7 +22,7 @@ import { buildRuinWall } from 'roamwright/geometry/ruins-walls.js';
 import { buildAshlarWall, buildColumnDrum, buildFlagstones } from 'roamwright/geometry/ruins-masonry.js';
 import { buildRubbleMound } from 'roamwright/geometry/ruins-breach.js';
 import { buildCraterBowl } from 'roamwright/geometry/ruins-crater.js';
-import { buildMesaCliff } from 'roamwright/geometry/strata-mesa.js';
+import { buildMesaCap, buildMesaCliff } from 'roamwright/geometry/strata-mesa.js';
 import { cragRock, createRockShapes, fallenStone } from 'roamwright/geometry/strata-rocks.js';
 import { createShapeBatches, instancedMesh } from 'roamwright/geometry/instances.js';
 import { FLOWER_KINDS, tuftGeometry } from 'roamwright/geometry/plant-tuft.js';
@@ -497,6 +497,7 @@ export async function run(canvas) {
     mStoneMat,
     masonryScene,
   );
+  buildMesaCap({ x: 0, z: -18, r: 9 }, 7, { noise: noise.vnoise }).mesh(mStoneMat, masonryScene);
 
   const shapeBatches = createShapeBatches([cragRock(1, { fbm: noise.fbm }), fallenStone(1, 7, { vnoise: noise.vnoise })], 6);
   shapeBatches.put(TRS(-4, 0.3, 6, 1.4, 1.2, 1.4), [0.65, 0.6, 0.55]);
