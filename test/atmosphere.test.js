@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { LessEqualDepth, PerspectiveCamera, ShaderChunk, UniformsLib, Vector2, Vector3 } from 'three';
 import { createFlock } from 'roamwright/rendering/flocks.js';
+import { mulberry32 } from 'roamwright/math/random.js';
 import { createCloudTextures } from 'roamwright/math/cloud-textures.js';
 import { createWind } from 'roamwright/motion/wind.js';
 import { WEATHER_SPELLS, WEATHER_TIMES, createWeather } from 'roamwright/motion/weather.js';
@@ -143,7 +144,7 @@ test('createSky derives the moon disc smoothstep from moonRadius and applies moo
 
 test('createFlock publishes dynamic boundingSphere and mirrorBox once updated', () => {
   const lens = new PerspectiveCamera();
-  const flock = createFlock({ count: 6, color: 0x333333, size: 0.6, kind: 'plain', time: { value: 0 }, lens });
+  const flock = createFlock({ count: 6, color: 0x333333, size: 0.6, kind: 'plain', time: { value: 0 }, lens, random: mulberry32(1) });
   assert.equal(flock.mesh.frustumCulled, false);
   flock.update(100, 40, -200, 30, 12, 1.0);
   assert.equal(flock.mesh.frustumCulled, true);
