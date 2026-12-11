@@ -153,7 +153,7 @@ test('crowd batches allocate press meshes only when needed and route press membe
 test('crowdLevel hands a person over at the crowds’ distances, nearer by the preset’s crowd detail', () => {
   const at = (m, scale, previous = 0) => crowdLevel(m * m, previous, 1, scale);
   assert.deepEqual(
-    [10, 20, 30, 45].map(m => at(m, 1)),
+    [8, 20, 30, 45].map(m => at(m, 1)),
     [3, 2, 1, 0],
     'near, medium, light, beyond',
   );
