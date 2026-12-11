@@ -115,6 +115,19 @@ test('createStormWall builds shader mesh, updates light and inside-wall density,
     camera.position.set(500, 260, 0);
     assert.equal(wall.update(18, 0.5, 1), 0);
 
+    // A tint multiplies the light from the next update on, and no tint puts the palette's own back.
+    camera.position.set(800, 30, 0);
+    wall.update(20, 1, 1);
+    const plain = wall.material.uniforms.uLight.value.clone();
+    wall.setTint([1, 0.6, 0.5]);
+    wall.update(21, 1, 1);
+    const tinted = wall.material.uniforms.uLight.value;
+    assert.ok(Math.abs(tinted.r - plain.r) < 1e-9);
+    assert.ok(Math.abs(tinted.g - plain.g * 0.6) < 1e-9 && Math.abs(tinted.b - plain.b * 0.5) < 1e-9);
+    wall.setTint();
+    wall.update(22, 1, 1);
+    assert.ok(wall.material.uniforms.uLight.value.equals(plain));
+
     // a whole ring (no end fade) still writes its fade as a float: an integer 0 does not compile in GLSL
     const ring = createStormWall({ radius: 500, sweep: Math.PI, layers: 2, along: 8, up: 2, endFade: 0 });
     assert.ok(!/smoothstep\(0\.0, 0[ ,)]/.test(ring.material.fragmentShader));

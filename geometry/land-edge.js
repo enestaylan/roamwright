@@ -44,6 +44,12 @@ export const LAND_EDGE_SHAPE = {
  * @param {(x: number, z: number) => (number | null)} [options.covered] - The height to lay the grid at where another sheet is drawn over it, else null.
  * @param {number} [options.reach=3] - How many times the land's size the grid runs out each way.
  * @param {number} [options.rings=2] - How many of the coarse rings just past the land are drawn fine: more where a far shore must be followed.
+ * @param {{ over: number, to: (x: number, z: number) => number, wander?: (x: number, z: number) => number }} [options.fade] - For a
+ * land whose ground runs to its border at its full height (a range or a plateau cut by the window) rather than settling to a plain
+ * there: a border along land is carried out as the mean of the border either side, over a stretch as wide as the point lies past
+ * it, so its ridges broaden and lower with distance, and eases to `to`'s height by `over` metres out. `wander` (-1 to 1, smooth)
+ * shifts that stretch along the border by up to half the point's distance past it, so the ridges bend as they run out rather
+ * than keep the line of the grid. Without a fade a border along land is carried as it is, which suits a plain and a river's bed.
  * @param {Partial<typeof LAND_EDGE_SHAPE>} [options.shape] - Changes to {@link LAND_EDGE_SHAPE}.
  * @returns {{ axis: number[], n: number, first: number, last: number, height: Float32Array, x0: number, z0: number }} `axis`:
  * each line's offset from the sheet's first edge; `n`: cells to a side; `first` and `last`: the lines on the sheet's edges;
@@ -57,6 +63,7 @@ export function landEdgeGrid({
   covered = () => null,
   reach = 3,
   rings = 2,
+  fade = null,
   shape = {},
 }) {
   const {
@@ -79,18 +86,36 @@ export function landEdgeGrid({
       own = heightAt(cx, cz);
     if (!pastX && !pastZ) return own;
     let low = own,
+      sum = 0,
+      count = 0,
       margin = Infinity; // how much further the nearest sea lies along the border than the point lies past it
+    const shift = fade?.wander ? fade.wander(x, z) * 0.5 : 0; // how far the stretch averaged wanders, as a share of the distance past
     const along = (past, at, toSea) => {
-      for (let k = -ALONG; k <= ALONG; k++) low = Math.min(low, at((k / ALONG) * past));
+      for (let k = -ALONG; k <= ALONG; k++) {
+        low = Math.min(low, at((k / ALONG) * past));
+        const h = at((k / ALONG + shift) * past);
+        sum += h;
+        count++;
+      }
       margin = Math.min(margin, toSea - past);
     };
     // along a north or south edge, and along a west or east edge
     if (pastZ > 0) along(pastZ, s => heightAt(clamp(cx + s, L.x0, L.x0 + L.size), cz), seaAlong(cz > L.z0 ? 1 : 0, cx - L.x0));
     if (pastX > 0) along(pastX, s => heightAt(cx, clamp(cz + s, L.z0, L.z0 + L.size)), seaAlong(cx > L.x0 ? 3 : 2, cz - L.z0));
-    const across = farHeight(x, z); // land the sheet leaves out that lies out there, and its sea's floor
-    if (margin === Infinity) return Math.max(own, across);
-    const bed = low - SHELF[1] * sstep(0, SHELF[0], Math.max(pastX, pastZ));
-    return Math.max(lerp(bed, own, sstep(-COAST_RAMP, COAST_RAMP, margin)), across);
+    const across = farHeight(x, z), // land the sheet leaves out that lies out there, and its sea's floor
+      past = Math.max(pastX, pastZ);
+    // the border's land as carried out to the point: as it is, or, where it or the border beside it stands above the fade's ground,
+    // broadened, lowered and eased to it (a river's bed or a low shore that meets low border is carried as it is)
+    let land = own;
+    const ground = fade ? fade.to(x, z) : 0,
+      mean = count ? sum / count : own;
+    if (fade && Math.max(own, mean) > ground) {
+      const spread = lerp(own, mean, sstep(0, fade.over * 0.4, past));
+      land = Math.max(lerp(spread, ground, sstep(0, fade.over, past)), ground);
+    }
+    if (margin === Infinity) return Math.max(land, across);
+    const bed = low - SHELF[1] * sstep(0, SHELF[0], past);
+    return Math.max(lerp(bed, land, sstep(-COAST_RAMP, COAST_RAMP, margin)), across);
   }
   // The distance in metres along edge `side` of the sheet (0 north, 1 south, 2 west, 3 east) from the point `at` metres along it
   // to the nearest of its points where the sea is (Infinity where there is none): worked out once for every point of each edge,

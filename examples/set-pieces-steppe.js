@@ -2,7 +2,8 @@
  * The steppe camp of the set-pieces example (`examples/set-pieces.js`): yurts of hide and felt in a loose ring round a hearth
  * ring, clan standards before the largest, a line of skulls on poles along the rise behind, plainer yurts further out, a tree
  * the storm threw down at the camp's edge and a dry conduit on piers striding past it (createSteppeCampProps, toppledTree,
- * conduitRun).
+ * conduitRun), and behind the rise a stand of trees long turned to stone, whole, broken and fallen into rounds
+ * (createStoneTreeProps).
  */
 
 import * as THREE from 'three';
@@ -10,6 +11,7 @@ import { GeometryBuilder } from 'roamwright';
 import { conduitRun } from 'roamwright/geometry/dry-conduit.js';
 import { TRS } from 'roamwright/geometry/primitives.js';
 import { createSteppeCampProps } from 'roamwright/geometry/prop-steppe-camp.js';
+import { createStoneTreeProps } from 'roamwright/geometry/prop-stone-trees.js';
 import { toppledTree } from 'roamwright/geometry/toppled-tree.js';
 import { TAU } from 'roamwright/math/scalar.js';
 
@@ -81,6 +83,20 @@ export function buildSteppe({ worldGroup, groundAt, shapes, rng, materials }) {
     solid: () => {},
   };
   toppledTree(K, rng, shapes, x + 22, -(z + 8), 2.4);
+  // the stone trees behind the rise, standing and fallen
+  const stoneTrees = createStoneTreeProps({ shapes }),
+    rubble = B.stone;
+  for (let i = 0; i < 9; i++) {
+    const px = x - 30 + i * 4.5 + (rng() - 0.5) * 2,
+      pz = z - 40 + (rng() - 0.5) * 8;
+    place(px, pz, rng() * TAU, (b, R) =>
+      i % 3 === 2
+        ? stoneTrees.stoneLog({ ...b, rubble }, R, 6 + R() * 4)
+        : i % 3 === 1
+          ? stoneTrees.stoneStump({ ...b, rubble }, R, 2.5 + R() * 3)
+          : stoneTrees.stoneTree({ ...b, rubble }, R, 6 + R() * 3),
+    );
+  }
   const level = groundAt(x + 30, z) + 4.5;
   conduitRun(K, rng, x + 32, -(z - 40), x + 32, -(z + 40), level);
   const meshes = {

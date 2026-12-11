@@ -167,13 +167,16 @@ function selectKth(arr, k, left = 0, right = arr.length - 1) {
 
 /**
  * A model's bounds and colour for its far form: its horizontal extent with the sparse outliers trimmed (guy ropes and pegs
- * round a tent, a pole above a yurt), from the ground (y 0) to its trimmed top, and the mean of its vertices' colours.
+ * round a tent, a pole above a yurt), from the ground (y 0) to its trimmed top, and the mean of its vertices' colours, or, with
+ * `byArea`, of its surface's: a model whose small dark parts (a door, a crown ring, ropes) are many vertices and whose broad
+ * walls are few then keeps the walls' colour from afar.
  * @param {Array<{ position: ArrayLike<number>, color?: ArrayLike<number>, vertices: number }>} models - The model's parts, three
  *   numbers a vertex in its own frame (its foot at y 0), a colour of three numbers a vertex where it has one.
- * @param {{ trim?: number }} [options] - `trim`: the share of vertices left out at each end of each axis (0.03).
+ * @param {{ trim?: number, byArea?: boolean }} [options] - `trim`: the share of vertices left out at each end of each axis
+ *   (0.03); `byArea`: each part's vertices are triangles, three after three, and the colour is their mean weighted by area.
  * @returns {{ min: number[], max: number[], color: number[] } | null} Null for a model without vertices.
  */
-export function fitFarForm(models, { trim = 0.03 } = {}) {
+export function fitFarForm(models, { trim = 0.03, byArea = false } = {}) {
   const total = models.reduce((sum, model) => sum + model.vertices, 0);
   if (!total) return null;
   const xs = new Float32Array(total),
@@ -191,11 +194,29 @@ export function fitFarForm(models, { trim = 0.03 } = {}) {
         xs[filled] = position[j];
         ys[filled] = position[j + 1];
         zs[filled] = position[j + 2];
+        if (byArea) continue;
         r += colours[j];
         g += colours[j + 1];
         b += colours[j + 2];
       }
-      coloured += vertices;
+      if (!byArea) coloured += vertices;
+      else
+        for (let t = 0; t + 2 < vertices; t += 3) {
+          const a = t * 3,
+            ux = position[a + 3] - position[a],
+            uy = position[a + 4] - position[a + 1],
+            uz = position[a + 5] - position[a + 2],
+            vx = position[a + 6] - position[a],
+            vy = position[a + 7] - position[a + 1],
+            vz = position[a + 8] - position[a + 2],
+            area = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2 / 3;
+          for (let q = a; q < a + 9; q += 3) {
+            r += colours[q] * area;
+            g += colours[q + 1] * area;
+            b += colours[q + 2] * area;
+          }
+          coloured += area * 3;
+        }
     } else {
       for (let i = 0, j = 0; i < vertices; i++, j += 3, filled++) {
         xs[filled] = position[j];
