@@ -249,7 +249,7 @@ export function createGreatWalls({
     };
     const n = Math.round(len / TOWER_GAP);
     const G = g?.great ? GREAT : LESSER;
-    const gateAt = g && (g.side === 'back' ? g.u - a[0] : g.v - a[1]);
+    const gateAt = g && (g.side === 'back' || g.side === 'front' ? g.u - a[0] : g.v - a[1]);
     // Keep regular towers clear of a gate's flanking tower flights and interior ground stairs
     const clear = g ? G.width / 2 + G.tower + (g.great ? 46 : 22) : 0;
     let stops = [];
@@ -268,12 +268,16 @@ export function createGreatWalls({
     for (let i = 0; i < blocks.length - 1; i++) curtain(K, side, blocks[i][1] - 0.4, blocks[i + 1][0] + 0.4, col);
   }
 
+  // A port's great walls close on its quay (the sides start 6 m in from it); an inland town's (`p.inland`) run round all four
+  // sides, its front wall at v 0 with corner towers and its gate like the back's.
   function greatWalls(K, rng, col) {
     const p = K.p;
     const gateOn = side => p.gates.find(q => q.side === side);
-    wallSide(K, rng, [-p.half, 6], [-p.half, p.depth], [-1, 0], col, gateOn('left'));
-    wallSide(K, rng, [p.half, 6], [p.half, p.depth], [1, 0], col, gateOn('right'));
+    const front = p.inland ? 0 : 6;
+    wallSide(K, rng, [-p.half, front], [-p.half, p.depth], [-1, 0], col, gateOn('left'));
+    wallSide(K, rng, [p.half, front], [p.half, p.depth], [1, 0], col, gateOn('right'));
     wallSide(K, rng, [-p.half, p.depth], [p.half, p.depth], [0, 1], col, gateOn('back'), true);
+    if (p.inland) wallSide(K, rng, [-p.half, 0], [p.half, 0], [0, -1], col, gateOn('front'), true);
   }
 
   return { battlement, flight, floor, greatGateMouth, greatWalls };
