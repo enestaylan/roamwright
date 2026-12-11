@@ -8,7 +8,8 @@ import { twinMaterial } from './material-lod.js';
 //  one plain geometry for its gathering, and drawn with the rest in a single draw of the figure material's plain twin, with no
 //  bones to move and no shadow of its own (its foot shade stays). A body that comes near, walks off or is called into a scene
 //  is woken: its triangles leave the draw (its corners in the shared index are folded to one point) and it is drawn and posed
-//  as itself again; when it rests far once more it is shown in the draw where it was baked.
+//  as itself again; when it rests far once more it is shown in the draw where it was baked. While stilled its own group is
+//  taken out of the scene, so its bones are neither moved nor walked by the frame.
 //  A gathering's draw takes the bodies baked in its first moments; once none has joined for a while it is sealed, cut to the
 //  size it holds and its arrays let go once on the GPU (only its index stays, to hide and show the bodies by). One who joins
 //  later starts another draw for the gathering.
@@ -236,6 +237,11 @@ export function createStillCast({ scene, material, gatheringOf, wearUniform = nu
     actor.stilled = true;
     actor.lo.visible = false;
     if (actor.hi) actor.hi.visible = false;
+    // out of the scene while it rests: its bones (some fifty a body) are not walked each frame to be moved and drawn
+    if (actor.group?.parent) {
+      actor.stillParent = actor.group.parent;
+      actor.group.removeFromParent();
+    }
     return true;
   }
 
@@ -245,6 +251,10 @@ export function createStillCast({ scene, material, gatheringOf, wearUniform = nu
     actor.stilled = false;
     const slot = gatherings.get(actor.stillKey)?.slots.get(actor);
     if (slot) show(slot, false);
+    if (actor.stillParent) {
+      if (!actor.group.parent) actor.stillParent.add(actor.group);
+      actor.stillParent = null;
+    }
     if (actor.lo) actor.lo.visible = !actor.hi?.visible;
   }
 

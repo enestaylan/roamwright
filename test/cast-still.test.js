@@ -246,3 +246,19 @@ test('a draw no body has joined for a while is sealed to its size, and one who j
   still.drop(first);
   assert.equal(gathering.parts.length, 1, 'the sealed draw went with its last body');
 });
+
+test('a stilled actor is out of the scene until it is woken', () => {
+  const scene = new THREE.Scene(),
+    world = new THREE.Group(),
+    still = stillCast(scene),
+    a = actorAt(2);
+  world.add(a.group);
+  still.keep(a);
+  assert.equal(still.still(a), true);
+  assert.equal(a.group.parent, null, 'its bones are not walked while it rests');
+  still.wake(a);
+  assert.equal(a.group.parent, world);
+  assert.equal(still.still(a), true);
+  still.drop(a);
+  assert.equal(a.group.parent, world, 'given back to its place when let go');
+});
