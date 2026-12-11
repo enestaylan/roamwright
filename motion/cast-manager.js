@@ -102,7 +102,8 @@ function createHeadlessStage() {
  * @param {object} [config.shadows] - Per-kind contact shadow categories.
  * @param {Iterable<string>} [config.shadows.unshadedKinds] - Airborne/unshaded kinds omitted from ground contact shadows.
  * @param {Iterable<string>} [config.shadows.wideFootKinds] - Large quadruped/beast kinds given a wider contact shadow footprint.
- * @param {{ still: (actor: object) => boolean, wake: (actor: object) => void, drop: (actor: object) => void, settle?: () => void } | null} [config.still=null]
+ * @param {{ still: (actor: object) => boolean, wake: (actor: object) => void, drop: (actor: object) => void, settle?: () => void,
+ *   track?: (actor: object) => void } | null} [config.still=null]
  *   - Draws gathered far bodies as one (`createStillCast`, rendering/cast-still.js): an actor resting at home beyond the near ring
  *   is stilled there and neither posed nor drawn as itself until it is wanted near, moves or is called into a scene.
  */
@@ -407,6 +408,7 @@ export function createCastManager({
         const resting = atRest(a) && !wantsNear(a, d2, scale);
         a.restFrames = resting ? (a.restFrames ?? 0) + 1 : 0;
         if (resting && a.restFrames > STILL_AFTER && (a.stilled || still.still(a))) {
+          still.track?.(a); // shown at the level its distance asks for, as a crowd's person is
           // its near body, not drawn while it rests, is let go (and raised again when it is wanted near)
           if (a.nearLater && a.nearBuilt && !a.inScene) stage.dropNear(a);
           if (a.lo.visible) a.lo.visible = false; // a near body let go shows the far one again

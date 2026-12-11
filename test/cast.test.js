@@ -613,6 +613,39 @@ test('a cast takes its commands, orders bodies from the workers ahead of the eye
   assert.equal(scout.turn, 2.5, 'and turned');
 });
 
+test('a stage orders the bodies an actor asks for first, and hands what came to the hook that takes the figure', async () => {
+  const raised = [],
+    stage = createCastStage({
+      scene: new THREE.Scene(),
+      buildFigure: (look, seed, near, bodies) => {
+        const group = new THREE.Group(),
+          mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+        group.add(mesh);
+        return { group, hi: mesh, lo: mesh, kind: 'human', height: FIGURE_HEIGHT, nearBuilt: false, bodies };
+      },
+      orderBodies: (look, seed, lods) => {
+        const order = { bodies: null, done: Promise.resolve().then(() => (order.bodies = lods.map(lod => ({ lod })))) };
+        return order;
+      },
+      farLods: actor => (actor.lighter ? [1, 2] : null),
+      onFigureRaised: (actor, bodies) => raised.push([actor.id, bodies?.map(b => b.lod) ?? null]),
+      handOver: { anyFrameDrawn: () => true, heldBytes: () => 0, countHanded() {}, frameFull: () => false },
+    }),
+    actor = id => ({ id, kind: 'human', def: { look: {} }, figureSeed: 1, group: new THREE.Group(), lighter: id === 'far' });
+  const far = actor('far'),
+    plain = actor('plain'),
+    unordered = actor('unordered');
+  stage.orderActor(far, false);
+  stage.orderActor(plain, false);
+  await Promise.all([far.order.done, plain.order.done]);
+  for (const a of [far, plain, unordered]) stage.raiseActor(a, false);
+  assert.deepEqual(raised, [
+    ['far', [1, 2]],
+    ['plain', [1]],
+    ['unordered', null],
+  ]);
+});
+
 test('room homes settle seated, supine dead, face-down dead, and awake lying poses with normalized seats', () => {
   assert.equal(normalizeSeat(undefined, 'inn'), null);
   assert.deepEqual(normalizeSeat(0.45, 'inn'), { y: 0.45, table: 0, foot: 0, tuckRobe: false, sp: 'inn' });

@@ -311,3 +311,112 @@ test('a gathering may be drawn in a material of its own, its tags in whole steps
   assert.equal(a.lo.geometry.attributes.position.array, null, 'its far body is on the GPU only');
   assert.ok(a.lo.geometry.boundingSphere, 'its bounds kept');
 });
+
+// A lighter body for `actorAt`'s: the same stalk in fewer rows, as the workers hand its arrays over.
+function lighterParts() {
+  const geometry = new THREE.BoxGeometry(0.2, 2, 0.2, 1, 2, 1).translate(0, 1, 0),
+    position = geometry.attributes.position,
+    skinIndex = new Uint16Array(position.count * 4),
+    skinWeight = new Float32Array(position.count * 4);
+  for (let i = 0; i < position.count; i++) {
+    skinIndex[i * 4] = position.getY(i) > 1.01 ? 1 : 0;
+    skinWeight[i * 4] = 1;
+  }
+  return {
+    position: position.array,
+    normal: geometry.attributes.normal.array,
+    color: new Float32Array(position.count * 3).fill(0.25),
+    skinIndex,
+    skinWeight,
+    index: geometry.index.array,
+  };
+}
+
+test('a body with a lighter one is baked both ways and shown at the level its distance asks for', () => {
+  const scene = new THREE.Scene(),
+    level = { value: 1 },
+    seen = [],
+    still = createStillCast({
+      scene,
+      material,
+      gatheringOf: a => a.gathering,
+      levelOf: (actor, previous) => (seen.push(previous), level.value),
+    }),
+    a = actorAt(10),
+    b = actorAt(12),
+    light = lighterParts();
+  assert.equal(still.keep(a, [null, { parts: light }]), true);
+  assert.equal(still.keep(b), true); // b has none: drawn at its far body wherever it stands
+  assert.equal(still.still(a), true);
+  assert.equal(still.still(b), true);
+  const { parts } = still.gatherings.get('muster'),
+    far = parts.find(p => !p.light),
+    lighter = parts.find(p => p.light),
+    farCorners = a.lo.geometry.index.count,
+    lightCorners = light.index.length;
+  assert.equal(parts.length, 2, 'the far draw and the lighter one');
+  assert.ok(lightCorners < farCorners);
+  assert.equal(lighter.mesh.geometry.drawRange.count, lightCorners, 'only a has a lighter body');
+  assert.equal(far.mesh.geometry.drawRange.count, 2 * farCorners);
+  assert.deepEqual(
+    lighter.mesh.geometry.groups.map(g => g.count),
+    [lightCorners],
+    'a far off: its lighter body shown',
+  );
+  assert.deepEqual(
+    far.mesh.geometry.groups.map(g => g.count),
+    [farCorners],
+    'and only b at its far body',
+  );
+  assert.ok(
+    Array.from(lighter.mesh.geometry.attributes.color.array.slice(0, 3)).every(c => c === 0.25),
+    'its own colours',
+  );
+  // nearer, it is shown at its far body, as a crowd's person is at the medium level
+  level.value = 2;
+  still.track(a);
+  assert.equal(lighter.mesh.visible, false);
+  assert.deepEqual(
+    far.mesh.geometry.groups.map(g => g.count),
+    [2 * farCorners],
+  );
+  assert.equal(seen.at(-1), 1, 'the level it had is handed back, for the handover’s slack');
+  // woken, then let go: both its bodies leave
+  still.wake(a);
+  assert.deepEqual(
+    far.mesh.geometry.groups.map(g => g.count),
+    [farCorners],
+  );
+  still.drop(a);
+  assert.equal(still.gatherings.get('muster').parts.length, 1, 'the lighter draw, with no one left in it, is taken down');
+  assert.equal(scene.children.filter(o => o.name === 'Still cast').length, 1);
+});
+
+test('a frame bakes no longer than it is given, one body at least; the rest are stilled on later frames', () => {
+  const scene = new THREE.Scene(),
+    still = createStillCast({ scene, material, gatheringOf: a => a.gathering, bakeMs: 0 }),
+    actors = [actorAt(10), actorAt(12), actorAt(14)];
+  for (const actor of actors) still.keep(actor);
+  assert.deepEqual(
+    actors.map(a => still.still(a)),
+    [true, false, false],
+    'the first bakes, the others wait their turn',
+  );
+  assert.equal(actors[1].lo.visible, true, 'drawn as itself meanwhile');
+  still.settle();
+  assert.equal(still.still(actors[1]), true);
+  assert.equal(still.still(actors[0]), true, 'one already baked is shown again without baking');
+  still.settle();
+  assert.equal(still.still(actors[2]), true);
+});
+
+test('a hidden draw in the gatherings’ material is there for the start-up to compile', () => {
+  const scene = new THREE.Scene(),
+    own = new THREE.MeshLambertMaterial(),
+    still = createStillCast({ scene, material, gatheringOf: a => a.gathering, drawMaterial: () => own }),
+    mesh = still.warm();
+  assert.equal(mesh.material, own);
+  assert.equal(mesh.visible, false);
+  assert.equal(mesh.parent, scene);
+  assert.equal(still.warm(), mesh, 'made once');
+});

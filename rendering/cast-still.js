@@ -14,6 +14,9 @@ import { twinMaterial } from './material-lod.js';
 //  A gathering's draw takes the bodies baked in its first moments; once none has joined for a while it is sealed, cut to the
 //  size it holds and its arrays let go once on the GPU. One who joins later starts another draw for the gathering. A body
 //  baked keeps no copy of its own far body on the page once that has been drawn: only the GPU's.
+//  Given a lighter body too (`keep`'s bodies), it is baked as well, into the gathering's lighter draws, and the body is shown
+//  in whichever of the two its distance asks for (`levelOf`: as a crowd's person is drawn at that distance); bakes may be
+//  spread over frames (`bakeMs`), a body left as itself until its turn.
 // ════════════════════════════════════════════════════════════════════════
 const SKINNING = new Set(['position', 'normal', 'skinIndex', 'skinWeight']);
 const FIRST_ROOM = 2, // bodies the size of the first a draw holds room for at first (it grows by doubling while open)
@@ -47,8 +50,13 @@ const _blend = new THREE.Matrix4(),
  * @param {{ value: THREE.Vector4 } | null} [config.wearUniform] - The figures' wear uniform, cleared for the gatherings'
  *   draws (the material's `userData.uActorWear` when not given).
  * @param {number} [config.sealAfter=90] - Frames a gathering's draw takes more bodies after the last that joined it.
- * @returns {{ keep: (actor: object) => boolean, still: (actor: object) => boolean, wake: (actor: object) => void,
- *   drop: (actor: object) => void, settle: () => void, gatherings: Map<string, object> }}
+ * @param {((actor: object, previous: number) => number) | null} [config.levelOf] - The level a body with a lighter one is
+ *   shown at, as a crowd's (rendering/crowd-update.js, crowdLevel): under 2, the lighter; `previous` is the level it had.
+ * @param {number} [config.bakeMs=Infinity] - Milliseconds of baking a frame (between `settle` calls) may take: one body at
+ *   least; a body that finds them spent is stilled on a later frame.
+ * @returns {{ keep: (actor: object, bodies?: Array<object> | null) => boolean, still: (actor: object) => boolean,
+ *   wake: (actor: object) => void, drop: (actor: object) => void, track: (actor: object) => void, settle: () => void,
+ *   warm: () => THREE.Mesh, gatherings: Map<string, object> }}
  */
 export function createStillCast({
   scene,
@@ -58,14 +66,20 @@ export function createStillCast({
   sealAfter = SEAL_AFTER,
   drawMaterial = null,
   tagSteps = null,
+  levelOf = null,
+  bakeMs = Infinity,
 }) {
+  let baking = 0, // milliseconds of baking this frame
+    baked = 0, // bodies baked this frame
+    warmMesh = null;
   const gatherings = new Map(),
     base = () => (typeof material === 'function' ? material() : material),
     drawn = () => (typeof drawMaterial === 'function' ? drawMaterial() : drawMaterial),
     stepped = name => !!tagSteps && name === 'aTag';
 
-  // Holds the far body's own arrays while they are still here (the GPU takes them at the first draw and they are let go).
-  function keep(actor) {
+  // Holds the far body's own arrays while they are still here (the GPU takes them at the first draw and they are let go), and
+  // the arrays of a lighter body (`bodies[1]`, as the workers built it) until it is baked.
+  function keep(actor, bodies = null) {
     const key = actor.lo ? gatheringOf(actor) : null,
       geometry = actor.lo?.geometry,
       at = geometry?.attributes;
@@ -95,8 +109,30 @@ export function createStillCast({
         size: attribute.itemSize,
         normalized: attribute.normalized,
       })),
+      light: lighterOf(bodies?.[1]?.parts, others),
     };
     return true;
+  }
+
+  // A lighter body's arrays laid out as the far one's are (the same skeleton's bones), or null if they cannot be.
+  function lighterOf(parts, others) {
+    if (!levelOf || !(parts?.position instanceof Float32Array) || !parts.normal || !parts.skinIndex || !parts.skinWeight || !parts.index)
+      return null;
+    const vertices = parts.position.length / 3,
+      attribute = (name, array) =>
+        new THREE.BufferAttribute(array, array.length / vertices, name !== 'skinIndex' && !(array instanceof Float32Array));
+    if (
+      others.some(([name, kept]) => parts[name]?.constructor !== kept.array.constructor || parts[name].length / vertices !== kept.itemSize)
+    )
+      return null;
+    return {
+      position: attribute('position', parts.position),
+      normal: attribute('normal', parts.normal),
+      skinIndex: attribute('skinIndex', parts.skinIndex),
+      skinWeight: attribute('skinWeight', parts.skinWeight),
+      index: parts.index,
+      others: others.map(([name, kept]) => ({ name, array: parts[name], size: kept.itemSize, normalized: kept.normalized })),
+    };
   }
 
   function gatheringFor(key, source, actor) {
@@ -117,7 +153,7 @@ export function createStillCast({
   }
 
   // A draw of the gathering's, open to bodies until sealed.
-  function newPart(gathering) {
+  function newPart(gathering, light) {
     const own = drawn(),
       skinned = own ? null : base(),
       wear = own ? null : (wearUniform ?? skinned.userData?.uActorWear ?? null),
@@ -136,6 +172,7 @@ export function createStillCast({
     scene.add(mesh);
     const part = {
       gathering,
+      light,
       mesh,
       slots: [],
       uploading: false,
@@ -174,18 +211,17 @@ export function createStillCast({
     old.dispose();
   }
 
-  // Bakes the actor's far body, posed as it stands, into a new slot of its gathering's open draw.
-  function bake(actor) {
-    const source = actor.stillSource,
-      mesh = actor.lo,
-      gathering = gatheringFor(source.key, source, actor);
+  // Bakes the actor's far body (or the lighter one), posed as it stands, into a new slot of its gathering's open draw.
+  function bake(actor, source, light) {
+    const mesh = actor.lo,
+      gathering = gatheringFor(actor.stillSource.key, source, actor);
     if (source.others.length !== gathering.layout.length) return null;
     for (let k = 0; k < source.others.length; k++) {
       const own = source.others[k],
         kept = gathering.layout[k];
       if (own.name !== kept.name || (!stepped(own.name) && (own.size !== kept.size || own.array.constructor !== kept.type))) return null;
     }
-    const part = gathering.parts.find(p => p.open) ?? newPart(gathering),
+    const part = gathering.parts.find(p => p.open && p.light === light) ?? newPart(gathering, light),
       count = source.position.count,
       corners = source.index.length,
       held = part.mesh.geometry.attributes.position?.count ?? 0;
@@ -246,9 +282,38 @@ export function createStillCast({
     geometry.setDrawRange(0, part.corners);
     const slot = { part, i0, corners, at: placeOf(actor), shown: false };
     part.slots.push(slot);
-    gathering.slots.set(actor, slot);
-    actor.stillSource = null; // baked: its arrays may go
     return slot;
+  }
+
+  // Bakes the actor's bodies into its gathering, the lighter too if it has one: its slots (`far`, `light`), or null.
+  function bakeBodies(actor) {
+    const source = actor.stillSource,
+      began = performance.now(),
+      far = bake(actor, source, false),
+      light = far && source.light ? bake(actor, source.light, true) : null;
+    actor.stillSource = null; // baked: its arrays may go
+    baking += performance.now() - began;
+    baked++;
+    if (!far) return null;
+    const slots = { far, light, at: far.at, shown: null };
+    gatherings.get(source.key).slots.set(actor, slots);
+    return slots;
+  }
+
+  // The slot the actor's distance asks for: the lighter body's where it has one and is as far as a crowd's person drawn light.
+  function wanted(actor, slots) {
+    if (!slots.light) return slots.far;
+    actor.stillLevel = levelOf(actor, actor.stillLevel ?? 2);
+    return actor.stillLevel < 2 ? slots.light : slots.far;
+  }
+
+  // Shows the actor's baked body at the level its distance asks for, hiding the other.
+  function showAt(actor, slots) {
+    const slot = wanted(actor, slots);
+    if (slots.shown === slot) return;
+    if (slots.shown) show(slots.shown, false);
+    show(slot, true);
+    slots.shown = slot;
   }
 
   function show(slot, on) {
@@ -295,17 +360,18 @@ export function createStillCast({
   // Draws the actor in its gathering instead of as itself; false when it cannot be (no gathering, its arrays gone, or moved
   // since it was baked and nothing kept to bake it again).
   function still(actor) {
-    let slot = actor.lo && gatherings.get(actor.stillKey)?.slots.get(actor);
-    if (slot && slot.at !== placeOf(actor)) {
+    let slots = actor.lo && gatherings.get(actor.stillKey)?.slots.get(actor);
+    if (slots && slots.at !== placeOf(actor)) {
       drop(actor);
-      slot = null;
+      slots = null;
     }
-    if (!slot && actor.stillSource) {
+    if (!slots && actor.stillSource) {
+      if (baked && baking >= bakeMs) return false; // this frame's baking is spent: a later frame's turn
       actor.stillKey = actor.stillSource.key;
-      slot = bake(actor);
+      slots = bakeBodies(actor);
     }
-    if (!slot) return false;
-    show(slot, true);
+    if (!slots) return false;
+    showAt(actor, slots);
     release(actor.lo);
     actor.stilled = true;
     actor.lo.visible = false;
@@ -322,8 +388,9 @@ export function createStillCast({
   function wake(actor) {
     if (!actor.stilled) return;
     actor.stilled = false;
-    const slot = gatherings.get(actor.stillKey)?.slots.get(actor);
-    if (slot) show(slot, false);
+    const slots = gatherings.get(actor.stillKey)?.slots.get(actor);
+    if (slots?.shown) show(slots.shown, false);
+    if (slots) slots.shown = null;
     if (actor.stillParent) {
       if (!actor.group.parent) actor.stillParent.add(actor.group);
       actor.stillParent = null;
@@ -336,21 +403,50 @@ export function createStillCast({
     wake(actor);
     actor.stillSource = null;
     const gathering = gatherings.get(actor.stillKey),
-      slot = gathering?.slots.get(actor);
-    if (!slot) return;
+      slots = gathering?.slots.get(actor);
+    if (!slots) return;
     gathering.slots.delete(actor);
-    const { part } = slot;
-    part.slots.splice(part.slots.indexOf(slot), 1);
-    if (slot.shown) part.shown--;
-    if (part.slots.length) return runs(part);
-    part.mesh.removeFromParent();
-    part.mesh.geometry.dispose();
-    gathering.parts.splice(gathering.parts.indexOf(part), 1);
+    for (const slot of [slots.far, slots.light]) {
+      if (!slot) continue;
+      const { part } = slot;
+      part.slots.splice(part.slots.indexOf(slot), 1);
+      if (slot.shown) part.shown--;
+      if (part.slots.length) {
+        runs(part);
+        continue;
+      }
+      part.mesh.removeFromParent();
+      part.mesh.geometry.dispose();
+      gathering.parts.splice(gathering.parts.indexOf(part), 1);
+    }
     if (!gathering.parts.length) gatherings.delete(gathering.key);
+  }
+
+  // Shows a stilled actor at the level its distance now asks for (called each frame it stays stilled).
+  function track(actor) {
+    if (!actor.stilled) return;
+    const slots = gatherings.get(actor.stillKey)?.slots.get(actor);
+    if (slots?.light) showAt(actor, slots);
+  }
+
+  // A hidden draw in the gatherings' material, for the start-up's shader warming to compile before any is baked.
+  function warm() {
+    if (warmMesh) return warmMesh;
+    const geometry = new THREE.BufferGeometry(),
+      own = drawn();
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(9), 3, true));
+    warmMesh = new THREE.Mesh(geometry, own ?? twinMaterial(base(), 'plain'));
+    warmMesh.name = 'Still cast, for the shader compiler';
+    warmMesh.visible = false;
+    warmMesh.receiveShadow = true;
+    scene.add(warmMesh);
+    return warmMesh;
   }
 
   // Seals each draw no body has joined for a while: cut to what it holds, its arrays to go once they are on the GPU.
   function settle() {
+    baking = baked = 0;
     for (const gathering of gatherings.values())
       for (const part of gathering.parts)
         if (part.open && ++part.quiet > sealAfter) {
@@ -364,7 +460,7 @@ export function createStillCast({
         }
   }
 
-  return { keep, still, wake, drop, settle, gatherings };
+  return { keep, still, wake, drop, track, settle, warm, gatherings };
 }
 
 const detached = attribute => new THREE.BufferAttribute(attribute.array, attribute.itemSize, attribute.normalized);
