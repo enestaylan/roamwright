@@ -41,6 +41,8 @@ export { createUnitShapes, createFigureUnitShapes, goredDomeGeometry } from './p
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { buildChunkArrays, buildFineChunkArrays } from './terrain-chunk-arrays.js';
 export { createLand } from './land.js';
+export { nearestPathPoint, pathBox, pathSections } from './path-field.js';
+export { ellipticalCover, firstEllipseAt } from './land-clearings.js';
 export { createLandSheet } from './land-sheet.js';
 export {
   GROUND_GRAIN_METRES,
@@ -322,7 +324,7 @@ export { farCrowdFigure } from './crowd-far.js';
 
 // ── Effects, audio, pacing & runtime ─────────────────────────────────────
 export { STORM_WALL_DEFAULTS, stormWallArrays } from './storm-wall.js';
-export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
+export { DUST_CURTAIN_SHAPE, dustCurtainArrays, cascadeArrays } from './curtain-sheets.js';
 export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';
 export {
   CAMP_DEFAULTS,
@@ -369,7 +371,12 @@ export {
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
 export { buildTimberBay } from './timber-bay.js';
-export { buildTimberDeck } from './timber-deck.js';
+export { buildLogTrack, buildTimberDeck } from './timber-deck.js';
 export { appendCanineHead } from './animal-canine-body.js';
 export { fishBody, fishJoints } from './fish-body.js';
 export { scorpionBody, scorpionLayout } from './scorpion.js';
+export { montaneTree } from './montane-woods.js';
+export { createTableland, mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
+export { gradeTrailCells, gradedTrailHeight } from './trail-grade.js';
+export { carvedOutcrop } from './carved-outcrop.js';
+export { buildClayKiln } from './clay-kiln.js';

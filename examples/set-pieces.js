@@ -129,6 +129,7 @@ addStillPool(worldGroup, { origin: { x: 2, z: 2 }, y: fy + 3.02, radius: 0.72, s
 
 const waterFalls = createFallingWaterSheets(worldGroup, {
   origin: { x: 2, z: 2 },
+  streams: [{ lip: [1.5, fy + 2.1, 0], toe: [2.06, fy + 0.75, 0], width: 0.17 }],
   cylinders: [
     { topRadius: 1.52, bottomRadius: 1.68, height: 1.36, y: fy + 1.42, segments: 40 },
     { topRadius: 0.76, bottomRadius: 0.84, height: 0.9, y: fy + 2.55, segments: 28 },

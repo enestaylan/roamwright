@@ -664,3 +664,16 @@ test("a style's flower boxes: every house with one at `flowers` 1, none at 0, an
     assert.deepEqual(tended.lit, bare.lit, `seed ${seed}: the same windows lit`);
   }
 });
+
+test('turf roundhouses retain their stone footing after the roof is lost', () => {
+  const kit = createHouseKit({ shapes });
+  const parts = cap => kit.housesFromSpecs([spec('roundhouse', { cap })]).kits;
+  const occupied = parts('turf'),
+    ruin = parts('footing');
+  assertSound(occupied);
+  assertSound(ruin);
+  const count = (p, kind) => p[KIT_KEYS.indexOf(kind)].position.length;
+  assert.ok(count(occupied, 'roof') > 0);
+  assert.equal(count(ruin, 'roof'), 0);
+  assert.ok(count(ruin, 'rubble') > 0);
+});

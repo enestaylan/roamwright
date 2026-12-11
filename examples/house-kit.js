@@ -93,6 +93,7 @@ const layout = [
   { form: 'dome', x: 14, z: 12.5, rot: -2.6, style: 'stone' },
   { form: 'courtyard', x: -3.5, z: 13.5, rot: Math.PI, style: 'town', variant: 1 },
   { form: 'courtyard', x: -21, z: 9, rot: 2.55, style: 'stone', variant: 2 },
+  { form: 'roundhouse', x: -29, z: 4.5, rot: 1.1, style: 'town', cap: 'turf' },
   { form: 'keep', x: 0, z: -38, rot: 0, style: 'stone' }, // the old keep on the rise behind the square, its door toward it
 ];
 const specs = layout.map((item, i) => {
@@ -117,6 +118,7 @@ const specs = layout.map((item, i) => {
     streetLit: true,
     extra: item.extra,
     ...(item.cap ? { cap: item.cap, r: 3.4, h: 5.4 } : {}),
+    ...(item.cap === 'turf' ? { h: 2.8, rise: 2.3, col: linear(0x806748), rc: linear(0x77805b) } : {}),
     ...(item.form === 'keep' ? { w: 17, d: 15, h: 14, found: 2, col: linear(0x8a8478), rc: linear(0x5f6466) } : {}),
     ...(item.variant === 1 ? { court: [4.8, 3.8], wind: [-3.2, 3.2, 0], windH: 3 } : {}),
     ...(item.variant === 2 ? { up: [-2.4, -2, 4, 3.4, 2.5], dome: [2.8, 1.9, 1.5, 0.2], rc: linear(0x3f7a8a), shop: true } : {}),
