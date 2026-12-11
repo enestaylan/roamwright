@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createHouseKit, createUnitShapes } from '../index.js';
+import { createPackedMaterialWarmer, SHOWN_IN_PLAY_MS } from '../rendering/settlement-quarter-warm.js';
 import { createQuarterStream } from '../rendering/settlement-quarter.js';
 
 const shapes = createUnitShapes();
@@ -188,4 +189,29 @@ test('staged arrival keeps active and queued dissolves intact until small parts 
   updateQuarters();
   assert.ok(q.beyond(second), 'the small parts are out of reach');
   assert.equal(second.held, full & ~q.beyond(second), 'only the shell remains after the dissolve');
+});
+
+test('a packed material prepares its live passes once and retires after the loading screen', () => {
+  let loading = true,
+    time = 10;
+  const warm = createPackedMaterialWarmer({ loading: () => loading, now: () => time });
+  const group = new THREE.Group(),
+    material = new THREE.MeshStandardMaterial(),
+    layers = new THREE.Layers();
+  layers.set(1);
+  warm(group, material, { layers, castShadow: false });
+  warm(group, material);
+  assert.equal(group.children.length, 1);
+  const [mesh] = group.children;
+  assert.equal(mesh.layers.mask, layers.mask);
+  assert.equal(mesh.castShadow, false);
+  assert.equal(mesh.geometry.getAttribute('color').itemSize, 4);
+  mesh.onAfterRender();
+  time += SHOWN_IN_PLAY_MS + 1;
+  loading = false;
+  mesh.onAfterRender();
+  assert.ok(mesh.visible);
+  time += SHOWN_IN_PLAY_MS + 1;
+  mesh.onAfterRender();
+  assert.equal(mesh.visible, false);
 });

@@ -98,8 +98,10 @@ test('city fortification builds round, square, inland, great-wall, court-wall an
 
   for (const [id, extra] of [
     ['round-port', { round: true }],
+    ['low-enclosure', { lowWall: 2, inland: true }],
     ['square-inland', { round: false, inland: true }],
     ['great-capital', { wallWalk: true }],
+    ['great-inland', { wallWalk: true, inland: true }],
   ]) {
     const plan = {
       yaw: 0.2,
@@ -133,7 +135,7 @@ test('city fortification builds round, square, inland, great-wall, court-wall an
     const raised = watched.doors.flatMap(d => d.fires).filter(f => f.length === 3);
     if (!extra.wallWalk) assert.ok(raised.length >= 4, `${id}: watch fires on the towers`);
     assert.ok(
-      raised.every(([u, v, y]) => y > watched.Y(u, v) + CITY_WALL.height + 4),
+      raised.every(([u, v, y]) => y > watched.Y(u, v) + (extra.lowWall ? extra.lowWall + 2 : CITY_WALL.height + 4)),
       `${id}: each on its tower's top`,
     );
     assert.ok(
@@ -152,6 +154,29 @@ test('city fortification builds round, square, inland, great-wall, court-wall an
       'in the middle of the side',
     );
   }
+  // an inland town's great walls close on all four sides, its front with its own gate; a port's leave the quay open
+  const greatFront = inland => {
+    const plan = {
+      yaw: 0,
+      half: 80,
+      depth: 140,
+      wall: 0xb0a088,
+      wallWalk: true,
+      inland,
+      gates: [{ side: 'back', u: 0, great: true }, ...(inland ? [{ side: 'front', u: 0, great: true }] : [])],
+    };
+    const decks = [];
+    const K = fort.cityKit(
+      { id: `front-${inland}`, decks, grid: new Map(), ground },
+      townFrame({ id: 'front', plan, x: 0, z: 0, water: 0 }),
+    );
+    fort.cityWalls(K, mulberry32(42));
+    return { stone: K.stone.count, gates: K.doors.length };
+  };
+  const port = greatFront(false),
+    inland = greatFront(true);
+  assert.ok(inland.stone > port.stone * 1.2, 'the inland town has its front wall');
+  assert.equal(inland.gates, port.gates + 1, 'and its gate');
   // a port walled to an outline: a leg marked `open` (its water face) has no wall, and the leg after it starts with a tower
   const walled = open => {
     const plan = {

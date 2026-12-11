@@ -93,7 +93,7 @@ export function createHouseKitMeshes({
     const out = [];
     KIT_KEYS.forEach((k, kind) => {
       if (!parts[kind].position.length) return;
-      const m = new THREE.Mesh(geometryOf(pad ? padParts(parts[kind]) : parts[kind]), materialOf(k));
+      const m = new THREE.Mesh(geometryOf(pad ? padParts(parts[kind]) : parts[kind], parts[kind].sphere), materialOf(k));
       m.castShadow = k !== 'glass' && k !== 'trim' && k !== 'stain';
       if (m.castShadow) markStill(m); // put in place once (still-casters.js)
       m.receiveShadow = k !== 'stain';

@@ -10,7 +10,7 @@ import { CROWD_PRESS_DEFAULTS, markCrowdPress } from '../motion/crowd-press.js';
 import { crowdPose } from '../motion/crowd-pose.js';
 import { createCrowdAlarms } from '../motion/crowd-alarms.js';
 import { createCrowdBatches } from '../rendering/crowd-batches.js';
-import { createCrowdUpdater, registerCrowd } from '../rendering/crowd-update.js';
+import { createCrowdUpdater, crowdLens, crowdLevel, registerCrowd } from '../rendering/crowd-update.js';
 import { createCrowdVisibility } from '../rendering/crowd-visibility.js';
 import { createFigureAssembler } from '../rendering/figure-skeleton.js';
 
@@ -148,4 +148,21 @@ test('crowd batches allocate press meshes only when needed and route press membe
   assert.equal(built.remote.count, 1); // very close press-2 promoted to remote
   assert.equal(built.variants[0].lod[0].count, 2); // close open + close press-1
   batches.dropCrowdBatches();
+});
+
+test('crowdLevel hands a person over at the crowds’ distances, nearer by the preset’s crowd detail', () => {
+  const at = (m, scale, previous = 0) => crowdLevel(m * m, previous, 1, scale);
+  assert.deepEqual(
+    [10, 20, 30, 45].map(m => at(m, 1)),
+    [3, 2, 1, 0],
+    'near, medium, light, beyond',
+  );
+  assert.deepEqual(
+    [10, 20, 30].map(m => at(m, 0.55)),
+    [2, 1, 0],
+    'a phone’s crowd detail brings each nearer',
+  );
+  assert.equal(at(26, 1, 2), 2, 'held medium within its slack');
+  assert.equal(at(26, 1, 1), 1, 'and light where it was light');
+  assert.equal(crowdLens(new THREE.PerspectiveCamera(68)), 1, 'the crowds’ own view is unit magnification');
 });

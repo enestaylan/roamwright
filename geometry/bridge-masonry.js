@@ -1,7 +1,8 @@
 /**
  * Arched stone bridge masonry builders paired with `planRoadBridges`: a full semicircular-arch bridge with dressed
- * voussoirs, string course, coped parapets, parapet piers and splayed wing walls ({@link buildArchBridge}), and a lower
- * segmental-arch stream bridge with splayed wings, end posts and optional parapet colliders ({@link buildSegmentalBridge}).
+ * voussoirs, string course, coped parapets, parapet piers and splayed wing walls ({@link buildArchBridge}), a lower
+ * segmental-arch stream bridge with splayed wings, end posts and optional parapet colliders ({@link buildSegmentalBridge}); the
+ * long many-arched river bridge is `arcade-bridge.js`'s.
  * Ground-height tags (`builder.tg` / `builder.tv`) are populated at footings so moss-aware stone shaders darken damp bases.
  * @module
  */
@@ -115,7 +116,12 @@ export const SEGMENTAL_BRIDGE_DEFAULTS = Object.freeze({
   stoneJitter: 0.12,
 });
 
-function bridgeAxes(frame) {
+/**
+ * A planned bridge frame's axes: its turn, and the world point `at(u, v)` `u` metres along the bridge and `v` across it.
+ * @param {{x: number, z: number, rot?: number, dx?: number, dz?: number, px?: number, pz?: number}} frame Planned bridge frame.
+ * @returns {{rot: number, at: (u: number, v: number) => [number, number]}}
+ */
+export function bridgeAxes(frame) {
   const rot = frame.rot ?? 0,
     dx = frame.dx ?? Math.cos(rot),
     dz = frame.dz ?? -Math.sin(rot),

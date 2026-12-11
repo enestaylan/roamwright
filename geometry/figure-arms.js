@@ -220,6 +220,7 @@ function arms(fig) {
   ]) {
     const lower = s < 0 ? FORE_L : FORE_R,
       one = L.onearm && s === -1,
+      armEnd = L.onearm === 'shoulder' ? -0.042 : ELBOW + 0.06,
       bracer = braced && !one,
       cloth = clothed ? sleeveCloth(cut, bracer, under - 0.012, one ? ELBOW + 0.06 : bracer ? BRACER[0] : wristY, rand) : null,
       wide = cloth && cut.dip && !bracer && !one && !L.handless ? cut : null, // a wide sleeve, open at its end
@@ -230,7 +231,7 @@ function arms(fig) {
         return ring;
       });
     for (const [y, rx, rz, out, fwd, low, fine] of rows) {
-      if (one && y < ELBOW + 0.06) break;
+      if (one && y < armEnd) break;
       const on = braced && y < BRACER[0] ? off : cloth ? cloth.slack(y) : 0,
         back = wide ? cloth.back(y) : 0,
         ring = [
@@ -262,7 +263,7 @@ function arms(fig) {
       rings.push(ring);
     }
     if (one)
-      rings.push([ELBOW + 0.04, 0.02 * girth, 0.02 * girth, 0, 0, sleeve, upper]); // the sleeve closed over what is left of the arm
+      rings.push([L.onearm === 'shoulder' ? armEnd - 0.02 : ELBOW + 0.04, 0.02 * girth, 0.02 * girth, 0, 0, sleeve, upper]); // the sleeve closed over what is left of the arm
     else if (L.handless) {
       const wrist = rings[rings.length - 1];
       for (const [under, share] of STUMP)

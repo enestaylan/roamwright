@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { nearestPathPoint, pathBox, stampPath } from 'roamwright/geometry/path-field.js';
+import { nearestPathPoint, pathBox, pathSections, stampPath } from 'roamwright/geometry/path-field.js';
 import { polyGrid, gridField, polyField } from 'roamwright/geometry/outline-grid.js';
 
 test('bounded path sampling reports segment fraction and side without overwriting a miss', () => {
@@ -17,6 +17,20 @@ test('bounded path sampling reports segment fraction and side without overwritin
   assert.deepEqual(hit, { d: 0.5, t: 0.25, side: 1 });
   assert.equal(nearestPathPoint(path, 3, 4, 2, hit), true);
   assert.deepEqual(hit, { d: 1, t: 0.75, side: -1 });
+});
+test('a long path skips distant sections and preserves distance, ties and misses', () => {
+  const line = Array.from({ length: 71 }, (_, i) => [Math.sin(i / 9) * 20, (i % 35) - 10]);
+  line[16] = line[15];
+  const plain = { line, box: pathBox(line) };
+  const indexed = { ...plain, sections: pathSections(line) };
+  for (let x = -30; x <= 30; x += 3)
+    for (let z = -24; z <= 30; z += 3)
+      for (const reach of [0, 3, 27, Infinity]) {
+        const first = {},
+          second = {};
+        assert.equal(nearestPathPoint(indexed, x, z, reach, first), nearestPathPoint(plain, x, z, reach, second));
+        assert.deepEqual(first, second);
+      }
 });
 test('an outline distance grid survives transfer and reversal', () => {
   const square = [

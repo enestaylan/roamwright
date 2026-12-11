@@ -1,0 +1,97 @@
+import { createShoreGrid } from './shore-grid.js';
+import { lerp, sstep } from '../math/scalar.js';
+
+/**
+ * Tint an upland ground sample in place (RGB bytes before quantization). Peat
+ * pools follow the wet hollows, while the snow line wanders with local exposure.
+ * Slope erosion can expose the underlying rock after this pass.
+ * @param {number[]} rgb - The ground colour to blend.
+ * @param {object} profile - Snow RGB triple, snowStart and snowFull in metres; a peat RGB triple where `bog` can be above
+ *   zero (an arid range with no bogs needs none).
+ * @param {number} elevation - Ground elevation in metres.
+ * @param {number} bog - Marsh extent from zero at the edge to one inside.
+ * @param {number} patch - Local continuous noise from zero to one.
+ * @param {number} [ice] - Coverage of old valley ice below the snowline, shaded by the profile’s ice RGB.
+ * @returns {number} Snow cover, from zero to one, for masking vegetation.
+ */
+export function mountainGround(rgb, profile, elevation, bog, patch, ice = 0) {
+  const band = profile.snowFull - profile.snowStart;
+  const snow = sstep(profile.snowStart, profile.snowFull, elevation + (patch - 0.5) * band);
+  const peat = bog > 0 ? bog * (0.48 + sstep(0.4, 0.67, patch) * 0.48) : 0;
+  for (let c = 0; c < 3; c++) rgb[c] = lerp(peat > 0 ? lerp(rgb[c], profile.peat[c], peat) : rgb[c], profile.snow[c], snow);
+  if (ice) {
+    for (let c = 0; c < 3; c++) rgb[c] = lerp(rgb[c], profile.ice[c] * (0.93 + 0.11 * patch), ice);
+  }
+  return Math.max(snow, ice);
+}
+
+/**
+ * Plant one woodland sample from ordered, cumulative probability bands. The
+ * unassigned tail leaves openings. Scales are multiples of the species model.
+ * @param {Array} mix - Rows [upper probability, species, minimum scale, maximum scale].
+ * @param {number} pick - Independent probability sample in [0,1).
+ * @param {Function} random - Seeded random stream used only when a plant is selected.
+ * @param {Function} put - Receives (species, x, z, scale); checks local terrain and obstacles.
+ * @param {number} x - Sample easting in metres.
+ * @param {number} z - Sample northing in metres.
+ */
+export function placeWoodlandSample(mix, pick, random, put, x, z) {
+  for (const [upper, kind, low, high] of mix) {
+    if (pick >= upper) continue;
+    put(kind, x, z, lerp(low, high, random()));
+    break;
+  }
+}
+
+/**
+ * Fraction of the underlying rock still exposed on a mountainside after snowfall.
+ * Snow can lie on a moderately steep face above the snowline, while cliffs shed it.
+ * @param {{snowStart: number, snowFull: number}} profile - Elevation band in metres.
+ * @param {number} height - Elevation of the sample.
+ * @param {number} slope - Rise per horizontal metre.
+ * @returns {number} Exposure from zero to one.
+ */
+export function mountainRockExposure(profile, height, slope) {
+  return 1 - sstep(profile.snowStart, profile.snowFull, height) * (1 - sstep(0.62, 1.36, slope));
+}
+
+/**
+ * Sample overlapping steps of a tableland, each rising from the surrounding land
+ * over a weathered rock apron. The steps add in metres. Distance fields are baked
+ * once at the supplied spacing so terrain workers only interpolate the outlines.
+ * A step may stand on several outlines at once (a field of mesas of one height):
+ * their aprons merge where they meet rather than adding.
+ * @param {object[]} benches - Rows with a closed X/Z outline (or `outlines`, a list
+ * of them), height, width of the outer apron and inner lip in metres, optional tilt
+ * from west to east (rise/run) about `atX`, and optional `scree`: how far its
+ * apron reads as talus, from zero to one.
+ * @param {{x: number, z: number, spacing: number, points: number}} frame - Field origin, cell size and square side in samples.
+ * @param {(x: number, z: number) => number} weathering - Signed displacement of a rock rim in metres.
+ * @returns {((x: number, z: number) => number) & {talus: number}} Total relief of the benches, in metres; its `talus` is,
+ * for the point last sampled, the greatest of the screed benches' `scree` times how far the point lies on that bench's
+ * apron under its cliff (zero on its top and on open ground).
+ */
+export function createTableland(benches, frame, weathering) {
+  const steps = benches.map(bench => {
+    const field = createShoreGrid();
+    field.layOutShore(frame.x, frame.z, frame.spacing, frame.points);
+    field.bakeShore(bench.outlines ?? [bench.outline]);
+    return { ...bench, distance: field.shoreDistance };
+  });
+  const height = (x, z) => {
+    let total = 0;
+    height.talus = 0;
+    const worn = weathering(x, z);
+    for (const step of steps) {
+      const d = step.distance(x, z) + worn;
+      if (d <= -step.apron) continue;
+      const relief = Math.max(0, step.height + (step.tilt ?? 0) * (x - (step.atX ?? frame.x)));
+      total += relief * (0.18 * sstep(-step.apron, 0, d) + 0.82 * sstep(-step.lip, step.lip, d));
+      if (step.scree && relief > 0)
+        height.talus = Math.max(height.talus, step.scree * sstep(-step.apron, -step.apron * 0.6, d) * sstep(step.lip, -step.lip, d));
+    }
+    return total;
+  };
+  height.talus = 0;
+  return height;
+}

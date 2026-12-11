@@ -28,6 +28,7 @@ import { horseGeometry } from 'roamwright/geometry/animal-horse-body.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
 import { C, TRS } from 'roamwright/geometry/primitives.js';
 import { createProps } from 'roamwright/geometry/props.js';
+import { createStoneTreeProps } from 'roamwright/geometry/prop-stone-trees.js';
 import { sstep } from 'roamwright/math/scalar.js';
 import { initExample } from './stage.js';
 
@@ -155,6 +156,7 @@ const campPart = createCampPart({
   farTintedMaterial: () => farClothMat,
   farMeshMaterial: kitMaterials.cloth,
   getEye: () => camera.position,
+  defaults: { farByArea: true }, // far tents keep their canvas's colour, not their dark pegs' and ropes'
 });
 const bank = new GeometryBuilder();
 const posts = new GeometryBuilder();
@@ -244,6 +246,23 @@ const picketFolk = await buildPicketLine({
     campPart.many(`picket${look}`, (B, r) => props.propLeanTo(B, r, C(CANVAS[look % CANVAS.length], 0.1, r), false), x, z, yaw, 'lean'),
   onStandard: (x, z, yaw) => campPart.put(x, z, yaw, (B, r) => props.propStandard(B, r, 5.8, 1.9, 1.1, BANNER_A, BANNER_B), null),
 });
+// A stand of trees turned to stone beyond the camp, whole within the part's near range and, beyond it, as one bare trunk with
+// its first limbs (a look's far form given as a simpler prop of its own: one far mesh for every look that shares it). Each
+// copy is stretched a little by a size of its own, so three looks stand as two dozen different trees.
+const stoneTrees = createStoneTreeProps({ shapes }),
+  bareTree = (B, r) => stoneTrees.stoneTree(B, r, 7, 0);
+for (let k = 0; k < 24; k++) {
+  const tall = 6 + (k % 3) * 1.5;
+  campPart.many(
+    `stoneTree${k % 3}`,
+    (B, r) => stoneTrees.stoneTree(B, r, tall, 2),
+    70 + (k % 6) * 7,
+    -60 + Math.floor(k / 6) * 8,
+    k,
+    bareTree,
+    [0.85 + ((k * 7) % 5) * 0.08, 0.8 + ((k * 3) % 4) * 0.12, 0.85 + ((k * 5) % 5) * 0.08],
+  );
+}
 campPart.whenRaised(group => {
   bank.mesh(earthMat, group);
   posts.mesh(woodMat, group);
