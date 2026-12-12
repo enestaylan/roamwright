@@ -12,6 +12,14 @@ function makeRecorder(names) {
   return {
     log,
     autoClear: true,
+    clear() {},
+    getClearColor(out) {
+      return out.set(0x112233);
+    },
+    getClearAlpha() {
+      return 0.5;
+    },
+    setClearColor() {},
     setRenderTarget(target) {
       log.push('>' + nameOf(target));
     },
@@ -38,7 +46,7 @@ const composerOf = target => ({
 });
 
 // A chain on a stand-in renderer, with the names its draws are told by.
-function makeChain() {
+function makeChain(extra = {}) {
   const names = new Map(),
     camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 100),
     scene = new THREE.Scene(),
@@ -56,6 +64,7 @@ function makeChain() {
       skyMask,
       createComposer: composerOf,
       getFrame: () => 0,
+      ...extra,
     });
   names.set(scene, 'scene').set(fxScene, 'particles');
   // Names what the chain built: its targets, its quads, and the running picture's and the eye's targets.
@@ -323,6 +332,33 @@ test('particles fade into the scene only over a target of one sample a pixel', (
     pipeline.drawParticles(recorder, null);
     assert.equal(pipeline.sceneDepth.uSoft.value, 0, 'never over the screen');
   }
+});
+
+test('half-resolution particles draw into a half-size target, composite over the scene, and restore material state', () => {
+  const { pipeline, recorder, fxScene } = makeChain({ halfResParticles: true });
+  pipeline.setPost(true, 0, false);
+  pipeline.sizePost(400, 300);
+  assert.ok(pipeline.post.fxRT, 'half-res particle target created');
+  assert.equal(pipeline.post.fxRT.width, 200);
+  assert.equal(pipeline.post.fxRT.height, 150);
+  assert.ok(
+    pipeline.postMaterials().some(([m]) => m === pipeline.post.fxCompMat),
+    'composite material included for warmup',
+  );
+  const alphaMesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ blending: THREE.NormalBlending }));
+  const addMesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ blending: THREE.AdditiveBlending }));
+  fxScene.add(alphaMesh, addMesh);
+  pipeline.drawParticles(recorder, pipeline.post.sceneRT);
+  assert.equal(pipeline.sceneDepth.uSoft.value, 2);
+  assert.equal(alphaMesh.material.blending, THREE.NormalBlending, 'normal blending restored');
+  assert.equal(addMesh.material.blending, THREE.AdditiveBlending, 'additive blending restored');
+  assert.equal(alphaMesh.material.depthTest, true, 'depthTest restored');
+  let disposed = false;
+  pipeline.post.fxRT.dispose = () => {
+    disposed = true;
+  };
+  pipeline.setPost(true, 4, false);
+  assert.equal(disposed, true, 'half-res target disposed on chain rebuild');
 });
 
 test('a packed target holds colour in 32 bits a pixel', () => {

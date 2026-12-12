@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { GB } from '../geometry/builder.js';
 import { TRS, createUnitShapes } from '../geometry/primitives.js';
 import { ploughGear } from '../geometry/prop-plough.js';
+import { posedFigureGeometry } from './posed-figure.js';
 
 const _coat = new THREE.Color();
 
@@ -66,17 +67,40 @@ export function posePloughman(figure, stance = PLOUGHMAN_STANCE) {
 }
 
 /**
- * Build and pose a ploughman figure using a caller-supplied figure builder.
+ * Build and pose a ploughman figure using a caller-supplied figure builder. When `material` is
+ * supplied (and the figure exposes a skinned `lo` mesh), the leaning stance is baked once into
+ * a static `THREE.Mesh` via `posedFigureGeometry` and the temporary rig is disposed — avoiding
+ * mid-flight `SkinnedMesh` builds, bone-texture uploads and skinning shader pipelines for a
+ * motionless background figure.
  *
  * @param {object} options
- * @param {(look: object, seed: number) => object} options.buildFigure - Figure builder returning a posed-rig handle.
+ * @param {(look: object, seed: number, near?: boolean) => object} options.buildFigure - Figure builder returning a posed-rig handle.
  * @param {object} [options.look=DEFAULT_PLOUGHMAN_LOOK] - Figure look descriptor.
  * @param {number} [options.seed=3587] - Deterministic figure seed.
  * @param {typeof PLOUGHMAN_STANCE} [options.stance=PLOUGHMAN_STANCE] - Joint pose overrides.
+ * @param {THREE.Material | null} [options.material=null] - Rigid vertex-coloured material for baking into a static mesh.
  * @returns {THREE.Object3D}
  */
-export function buildPloughman({ buildFigure, look = DEFAULT_PLOUGHMAN_LOOK, seed = 3587, stance = PLOUGHMAN_STANCE }) {
-  return posePloughman(buildFigure(look, seed), stance);
+export function buildPloughman({ buildFigure, look = DEFAULT_PLOUGHMAN_LOOK, seed = 3587, stance = PLOUGHMAN_STANCE, material = null }) {
+  const figure = buildFigure(look, seed, false);
+  if (material && figure?.lo?.isSkinnedMesh) {
+    const geometry = posedFigureGeometry(figure, {
+      arms: [stance.armX, stance.armX],
+      spread: [0, 0],
+      fore: [stance.foreX, stance.foreX],
+      legs: [stance.legLX, stance.legRX],
+      shins: [0, stance.shinRX],
+      lean: stance.rootX,
+      nod: stance.headX,
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(0, 0, stance.z);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrix();
+    return mesh;
+  }
+  return posePloughman(figure, stance);
 }
 
 /**
@@ -94,6 +118,7 @@ export function buildPloughman({ buildFigure, look = DEFAULT_PLOUGHMAN_LOOK, see
  * @param {object} [options.ploughmanLook=DEFAULT_PLOUGHMAN_LOOK] - Look descriptor passed to `buildFigure`.
  * @param {number} [options.ploughmanSeed=3587] - Seed passed to `buildFigure`.
  * @param {typeof PLOUGHMAN_STANCE} [options.ploughmanStance=PLOUGHMAN_STANCE] - Stance angles for the ploughman.
+ * @param {THREE.Material | null} [options.ploughmanMaterial=null] - Optional rigid material; when set, bakes the ploughman into a static mesh instead of a live `SkinnedMesh`.
  * @param {number} [options.seenDistance=PLOUGHMAN_SEEN_DISTANCE] - Camera distance in metres at which the ploughman is built (`0` builds immediately).
  * @param {object} [options.shapes] - Unit shapes passed to `ploughGear` (defaults to `createUnitShapes()`).
  * @param {number | null} [options.layer=1] - Render layer index for gear and oxen (`null` leaves default layer 0).
@@ -110,6 +135,7 @@ export function createPloughTeam({
   ploughmanLook = DEFAULT_PLOUGHMAN_LOOK,
   ploughmanSeed = 3587,
   ploughmanStance = PLOUGHMAN_STANCE,
+  ploughmanMaterial = null,
   seenDistance = PLOUGHMAN_SEEN_DISTANCE,
   shapes = createUnitShapes(),
   layer = 1,
@@ -130,7 +156,16 @@ export function createPloughTeam({
   }
   team.add(pair);
   if (buildFigure) {
-    const mount = () => team.add(buildPloughman({ buildFigure, look: ploughmanLook, seed: ploughmanSeed, stance: ploughmanStance }));
+    const mount = () =>
+      team.add(
+        buildPloughman({
+          buildFigure,
+          look: ploughmanLook,
+          seed: ploughmanSeed,
+          stance: ploughmanStance,
+          material: ploughmanMaterial,
+        }),
+      );
     if (seenDistance <= 0 || !camera) {
       mount();
     } else {

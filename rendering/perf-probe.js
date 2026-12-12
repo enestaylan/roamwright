@@ -186,6 +186,7 @@ export async function runSelfProbe(options) {
   }
 
   if (mode === 'route') {
+    const burst = query.has('burst') ? createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') }) : null;
     await wait(settleMs);
     const world = getWorld();
     const legs = await flyProbeRoute({
@@ -197,14 +198,12 @@ export async function runSelfProbe(options) {
       legs: routeLegs,
       wait,
       nextFrame,
-    });
+    }).finally(() => burst?.stop());
     for (const leg of legs) noteLog('note', `probe at ${state.quality}, flown ${leg}`);
     return;
   }
 
-  if (mode === 'burst') {
-    createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') });
-  }
+  if (mode === 'burst') createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') });
 
   holdQuality(true);
   holdPace(true);

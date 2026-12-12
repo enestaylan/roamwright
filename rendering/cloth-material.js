@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { LOW_LIGHT_REFLECTANCE } from './low-light.js';
-import { thinSurfaceLight } from './surface-light.js';
+import { patchMatteSurfaceLight, thinSurfaceLight } from './surface-light.js';
 
 /**
  * Creates a procedural woven-cloth `MeshStandardMaterial` for architectural awnings, tents, banners, and sails.
@@ -32,9 +32,11 @@ export function createClothMaterial({
   shadowedTranslucency = true,
   roughness = 0.88,
   cacheKey = lampWash ? 'kitcloth-weave-gas-bounce' : 'kitcloth-weave',
+  matteLight = null,
 } = {}) {
   const sky = backlight.sky ?? 0.32;
   const sun = backlight.sun ?? 0.22;
+  const useMatte = !!(matteLight && (typeof matteLight.enabled === 'function' ? matteLight.enabled() : matteLight.enabled !== false));
   const uSunLight = uniforms.uSunLight ?? { value: 1 };
   const uNight = uniforms.uNight ?? { value: 0 };
   const uGas = uniforms.uGas ?? { value: new THREE.Color(1, 0.72, 0.38) };
@@ -132,9 +134,16 @@ export function createClothMaterial({
             }
           }
         }`,
-      )
-      .replace('#include <opaque_fragment>', nightBounce + through);
+      );
+    if (useMatte) {
+      patchMatteSurfaceLight(sh, matteLight.uniforms, {
+        extraOutgoing: nightBounce + through.replace('#include <opaque_fragment>', ''),
+        dropPointShadows: matteLight.dropPointShadows ?? true,
+      });
+    } else {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', nightBounce + through);
+    }
   };
-  material.customProgramCacheKey = () => cacheKey;
+  material.customProgramCacheKey = () => cacheKey + (useMatte ? ':matte' : '');
   return material;
 }

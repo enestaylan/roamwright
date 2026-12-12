@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { DOF_BLUR, DOF_MOST } from './dof.js';
 import { AO_FS, QUAD_VS, RAY_FS } from './post-shaders.js';
-import { drawParticlesOver } from './post-particles.js';
+import { createParticleCompositeMaterial, drawParticlesOver } from './post-particles.js';
 import { disposeFullScreen, fullScreen, quadCamera } from './post-quad.js';
 
 const DOF_EASE = 0.08; // how much of depth of field comes in or goes out a frame
@@ -108,6 +108,8 @@ export function createScenePass(chain, taa) {
   post.rayScene = fullScreen(post.rayMat);
   post.aoScene = fullScreen(post.aoMat);
   post.dofScene = fullScreen(dof.material);
+  post.fxCompMat = post.fxRT ? createParticleCompositeMaterial(post.fxRT.texture) : null;
+  post.fxCompScene = post.fxCompMat ? fullScreen(post.fxCompMat) : null;
   post.aoCam = quadCamera();
   return {
     enabled: true,
@@ -116,7 +118,10 @@ export function createScenePass(chain, taa) {
     renderToScreen: false,
     setSize(w, h) {
       sceneRT.setSize(w, h);
-      for (const target of [post.aoRT, post.rayRT, post.maskRT, dof.target]) target.setSize(Math.ceil(w / 2), Math.ceil(h / 2));
+      const hw = Math.ceil(w / 2),
+        hh = Math.ceil(h / 2);
+      for (const target of [post.aoRT, post.rayRT, post.maskRT, dof.target]) target.setSize(hw, hh);
+      post.fxRT?.setSize(hw, hh);
       sizeHistory(w, h);
       const dofUniforms = dof.material.uniforms;
       dofUniforms.uPx.value.set(1 / w, 1 / h);
@@ -146,6 +151,11 @@ export function createScenePass(chain, taa) {
       disposeFullScreen(post.rayScene);
       disposeFullScreen(post.aoScene);
       disposeFullScreen(post.dofScene);
+      if (post.fxCompMat) {
+        post.fxCompMat.dispose();
+        disposeFullScreen(post.fxCompScene);
+        post.fxCompMat = post.fxCompScene = null;
+      }
     },
   };
 }
