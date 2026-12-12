@@ -12,37 +12,27 @@ export const ATMOSPHERE_GLSL = `/* glsl */
     return exp(-vec3(0.9, 1.0, 1.16) * max(opticalDepth, 0.0));
   }
 
-  // The sun's lobes over a base colour col, up the direction's height (0 on the horizon). A lobe whose weight is zero
-  // adds exactly nothing, so it is skipped: the low-sun lobes at midday, the day lobe at night.
-  vec3 atmosphereLobes(vec3 col, float sd, float up, vec3 sunCol, vec4 state) {
-    float day = state.x, low = state.y, dusk = state.z;
-    col += vec3(1.0, 0.42, 0.14) * dusk * pow(sd, 6.0) * (1.0 - up) * 0.7;
-    if (low > 0.0) col += sunCol * low * (pow(sd, 3.0) * 0.3 + pow(sd, 14.0) * 0.35) * (1.0 - 0.75 * up);
-    if (day > 0.0) col += sunCol * day * (pow(sd, 48.0) * 0.22) * (1.0 - 0.45 * low) * (1.0 - 0.65 * up);
-    return col;
-  }
-
-  vec3 atmosphereHorizonBase(vec3 dir, vec3 sunDir, vec3 zenith, vec3 horizon, float low) {
-    float toSun = dot(dir, sunDir) * 0.5 + 0.5;
-    return mix(mix(horizon, zenith, 0.5 * low), horizon, toSun * toSun);
-  }
-
   // Shared sky radiance along normalized world direction 'dir' (state = vec4(day, low, dusk, dust)).
   // At dir.y == 0 this equals the exact horizon radiance behind distant terrain.
   vec3 atmosphereSky(vec3 dir, vec3 sunDir, vec3 zenith, vec3 horizon, vec3 sunCol, vec4 state) {
     float up = max(dir.y, 0.0);
+    float day = state.x, low = state.y, dusk = state.z;
     float sd = max(dot(dir, sunDir), 0.0);
-    vec3 col = mix(atmosphereHorizonBase(dir, sunDir, zenith, horizon, state.y), zenith, pow(up, mix(0.42, 0.3, state.y)));
-    return atmosphereLobes(col, sd, up, sunCol, state);
+    float toSun = dot(dir, sunDir) * 0.5 + 0.5;
+    vec3 hor = mix(mix(horizon, zenith, 0.5 * low), horizon, toSun * toSun);
+    vec3 col = mix(hor, zenith, pow(up, mix(0.42, 0.3, low)));
+    col += vec3(1.0, 0.42, 0.14) * dusk * pow(sd, 6.0) * (1.0 - up) * 0.7;
+    col += sunCol * low * (pow(sd, 3.0) * 0.3 + pow(sd, 14.0) * 0.35) * (1.0 - 0.75 * up);
+    col += sunCol * day * (pow(sd, 48.0) * 0.22) * (1.0 - 0.45 * low) * (1.0 - 0.65 * up);
+    return col;
   }
 
-  // Exact horizontal haze target along view vector 'viewRay' so opticalDepth -> inf matches atmosphereSky at dir.y = 0
-  // (there the zenith's share, pow(0, k), is 0): height haze reads it on every fogged pixel.
+  // Exact horizontal haze target along view vector 'viewRay' so opticalDepth -> inf matches atmosphereSky at dir.y = 0.
   vec3 atmosphereHorizon(vec3 viewRay, vec3 sunDir, vec3 zenith, vec3 horizon, vec3 sunCol, vec4 state) {
     vec2 horiz = viewRay.xz;
     float lenH = length(horiz);
     vec3 flatDir = lenH > 1e-4 ? vec3(horiz.x / lenH, 0.0, horiz.y / lenH) : vec3(0.0, 0.0, 1.0);
-    return atmosphereLobes(atmosphereHorizonBase(flatDir, sunDir, zenith, horizon, state.y), max(dot(flatDir, sunDir), 0.0), 0.0, sunCol, state);
+    return atmosphereSky(flatDir, sunDir, zenith, horizon, sunCol, state);
   }
 `;
 

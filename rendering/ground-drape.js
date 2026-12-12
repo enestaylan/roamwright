@@ -28,45 +28,35 @@ export const GROUND_DRAPE_FRAGMENT = /* glsl */ `
       float pKind = vLook.x, pOut = vLook.y, pRuts = vLook.z;
       float trod = 1.0 - step(0.5, pKind), dry = step(0.5, pKind) - step(1.5, pKind), soak = step(1.5, pKind) - step(2.5, pKind), leaf = step(2.5, pKind);
       vec2 p = vWP.xz, ax = vec2(cos(vLook.w), sin(vLook.w)), across = vec2(-ax.y, ax.x);
-      vec2 pDx = dFdx(p), pDy = dFdy(p);
-      float px = length(abs(pDx) + abs(pDy));                                  // metres a pixel spans here
-      float pSpan = max(length(pDx), length(pDy)), gSz = float(textureSize(uGrain, 0).x);
+      float px = length(fwidth(p));                                  // metres a pixel spans here
+      float g0 = grainN(p * 0.59 + 0.21), g1 = grainN(p / 9.0), g2 = grainN(p * 0.0187 + 0.37), g3 = grainN(p * 0.0026 + 0.11);
       float fineSeen = 1.0 - smoothstep(0.02, 0.06, px), midSeen = 1.0 - smoothstep(0.06, 0.25, px);
-      float g0 = fineSeen > 0.0 ? grainGrad(p * 0.59 + 0.21, pDx * 0.59, pDy * 0.59) : 0.5;
-      float g1 = grainLod(p / 9.0, 0.1111), g2 = grainLod(p * 0.0187 + 0.37, 0.0187), g3 = grainLod(p * 0.0026 + 0.11, 0.0026);
       // the rim: thinned out in clumps that follow the ground's own grain, so it breaks up into the land instead of ending on a line
-      float clump = 0.4 * g2 + 0.3 * grainLod(p * 0.11 + 0.53, 0.11) + 0.2 * g1 + 0.1 * mix(0.5, g0, fineSeen);
+      float clump = 0.4 * g2 + 0.3 * grainN(p * 0.11 + 0.53) + 0.2 * g1 + 0.1 * mix(0.5, g0, fineSeen);
       diffuseColor.a = smoothstep(clump * 0.75, clump * 0.75 + 0.2 + px * 0.3, diffuseColor.a);
       // colour that varies inside a patch at three scales: paces, a stride, a hand
       diffuseColor.rgb *= (0.86 + 0.28 * g2) * (0.93 + 0.14 * g3) * mix(1.0, 0.84 + 0.32 * g0, fineSeen * (1.0 - 0.6 * soak));
       gTH = (g0 * fineSeen * 0.5 + g1 * 0.3) * (1.0 - soak);
-      if (diffuseColor.a > 0.001) {
       if (trod > 0.5) {
         float inner = 1.0 - smoothstep(0.45, 0.8, pOut), bank = smoothstep(0.42, 0.62, pOut) * (1.0 - smoothstep(0.78, 0.95, pOut));
         diffuseColor.rgb *= mix(1.06, 0.92, inner) + 0.05 * bank;      // packed dark where the feet went, loose and paler where it was kicked up
         // scuffs: streaks dragged across the ground along the way the column went, and some across it
-        if (midSeen > 0.0) {
-          vec2 axD = vec2(dot(pDx, ax), dot(pDy, ax)), acD = vec2(dot(pDx, across), dot(pDy, across));
-          float sA = grainGrad(vec2(dot(p, ax) * 0.045, dot(p, across) * 0.8) + 0.13, vec2(axD.x * 0.045, acD.x * 0.8), vec2(axD.y * 0.045, acD.y * 0.8));
-          float sB = grainGrad(vec2(dot(p, across) * 0.06, dot(p, ax) * 0.7) + 0.61, vec2(acD.x * 0.06, axD.x * 0.7), vec2(acD.y * 0.06, axD.y * 0.7));
-          float scuff = (smoothstep(0.62, 0.85, sA) + 0.6 * smoothstep(0.66, 0.9, sB)) * midSeen;
-          diffuseColor.rgb *= 1.0 - 0.12 * scuff * inner + 0.05 * scuff * (1.0 - inner);
-          gTH -= scuff * 0.25;
-        }
+        float sA = grainN(vec2(dot(p, ax) * 0.045, dot(p, across) * 0.8) + 0.13), sB = grainN(vec2(dot(p, across) * 0.06, dot(p, ax) * 0.7) + 0.61);
+        float scuff = (smoothstep(0.62, 0.85, sA) + 0.6 * smoothstep(0.66, 0.9, sB)) * midSeen;
+        diffuseColor.rgb *= 1.0 - 0.12 * scuff * inner + 0.05 * scuff * (1.0 - inner);
+        gTH -= scuff * 0.25;
         // hoof and foot prints, thick where the press was and few at its edges: two scatters on grids that share no lines, each
         // print a crescent hollow of its own size and heading with its front wall pushed up
+        float press = inner * smoothstep(0.25, 0.75, grainN(p * 0.061 + 0.29) * 0.7 + 0.3 * g1);
+        vec2 pr = printAt(p, 0.47, 0.0, press) + printAt(p * mat2(0.8, 0.6, -0.6, 0.8), 0.61, 31.0, press * 0.7);
         float printSeen = 1.0 - smoothstep(0.025, 0.07, px);
-        if (printSeen > 0.0) {
-          float press = inner * smoothstep(0.25, 0.75, grainLod(p * 0.061 + 0.29, 0.061) * 0.7 + 0.3 * g1);
-          vec2 pr = printAt(p, 0.47, 0.0, press) + printAt(p * mat2(0.8, 0.6, -0.6, 0.8), 0.61, 31.0, press * 0.7);
-          diffuseColor.rgb *= 1.0 - (0.15 * pr.x - 0.05 * pr.y) * printSeen;
-          gTH += (pr.y * 0.45 - pr.x * 0.8) * printSeen;
-        }
+        diffuseColor.rgb *= 1.0 - (0.15 * pr.x - 0.05 * pr.y) * printSeen;
+        gTH += (pr.y * 0.45 - pr.x * 0.8) * printSeen;
         // wheel ruts along a track: pairs an axle apart, wandering, each pair fading in and out along its length
         if (pRuts > 0.01) {
-          float alongM = dot(p, ax), acrossM = dot(p, across) + (grainLod(vec2(alongM * 0.004, 0.31), 0.004) - 0.5) * 3.0;
+          float alongM = dot(p, ax), acrossM = dot(p, across) + (grainN(vec2(alongM * 0.004, 0.31)) - 0.5) * 3.0;
           float lane = floor(acrossM / 5.3), inLane = acrossM - lane * 5.3;
-          float shown = smoothstep(0.35, 0.6, grainLod(vec2(alongM * 0.007, lane * 0.37 + 0.2), 0.007)) * pRuts * inner;
+          float shown = smoothstep(0.35, 0.6, grainN(vec2(alongM * 0.007, lane * 0.37 + 0.2))) * pRuts * inner;
           float w = 0.16 + px * 0.6, rut = (1.0 - smoothstep(w * 0.4, w, abs(inLane - 1.6))) + (1.0 - smoothstep(w * 0.4, w, abs(inLane - 3.3)));
           float ridge = (1.0 - smoothstep(0.0, 0.5, abs(inLane - 2.45))) * 0.4;
           rut *= shown * (1.0 - smoothstep(0.12, 0.4, px));
@@ -74,15 +64,13 @@ export const GROUND_DRAPE_FRAGMENT = /* glsl */ `
           gTH += (ridge * shown * 0.3 - rut * 1.1) * midSeen;
         }
         // droppings trodden flat into the dust, darker spots a hand across
-        if (midSeen > 0.0) {
-          vec2 dq = p / 1.9, dc = floor(dq); vec2 dp = cellPoint(dc + 17.0);
-          float dung = (1.0 - smoothstep(0.05, 0.09, length(fract(dq) - 0.3 - 0.4 * dp))) * step(dp.x, 0.12) * inner * midSeen;
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.16, 0.1), dung * 0.6);
-        }
+        vec2 dq = p / 1.9, dc = floor(dq); vec2 dp = cellPoint(dc + 17.0);
+        float dung = (1.0 - smoothstep(0.05, 0.09, length(fract(dq) - 0.3 - 0.4 * dp))) * step(dp.x, 0.12) * inner * midSeen;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.16, 0.1), dung * 0.6);
       }
       if (dry > 0.5) {                                               // a crust dried into plates, their edges curled up and paler
-        vec3 cr = crustCracks(p * 0.8, (vec2(g1, grainLod(p / 9.0 + 0.5, 0.1111)) - 0.5) * 1.6 + (g0 - 0.5) * 0.4);
-        float fine = fineSeen > 0.0 ? grainGrad(p * 3.1 + 0.7, pDx * 3.1, pDy * 3.1) * fineSeen : 0.0;
+        vec3 cr = crustCracks(p * 0.8, (vec2(g1, grainN(p / 9.0 + 0.5)) - 0.5) * 1.6 + (g0 - 0.5) * 0.4);
+        float fine = grainN(p * 3.1 + 0.7) * fineSeen;
         diffuseColor.rgb *= 1.0 - 0.3 * cr.x - 0.14 * cr.z + 0.08 * cr.y - 0.05 * fine;
         gTH += cr.y * 0.6 - cr.x * 1.2 - cr.z * 0.5;
       }
@@ -91,16 +79,12 @@ export const GROUND_DRAPE_FRAGMENT = /* glsl */ `
         pRough = -0.25 * diffuseColor.a * (1.0 - pOut);
       }
       if (leaf > 0.5) {                                              // fallen needles and twigs, every way, rust and grey on the dark mould
-        float needleSeen = 1.0 - smoothstep(0.012, 0.03, px);
-        if (needleSeen > 0.0) {
-          vec2 q = p / 0.16, ci = floor(q), cf = fract(q); vec2 pick = cellPoint(ci + 41.0);
-          vec2 dir = vec2(cos(pick.x * 6.2832), sin(pick.x * 6.2832)), o = cf - 0.5;
-          float t = clamp(dot(o, dir), -0.42, 0.42), needle = 1.0 - smoothstep(0.03, 0.07, length(o - dir * t));
-          needle *= step(0.25, pick.y) * needleSeen;
-          diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.42, 0.27, 0.15), vec3(0.36, 0.33, 0.27), pick.y), needle * 0.7);
-          gTH += needle * 0.4;
-        }
-      }
+        vec2 q = p / 0.16, ci = floor(q), cf = fract(q); vec2 pick = cellPoint(ci + 41.0);
+        vec2 dir = vec2(cos(pick.x * 6.2832), sin(pick.x * 6.2832)), o = cf - 0.5;
+        float t = clamp(dot(o, dir), -0.42, 0.42), needle = 1.0 - smoothstep(0.03, 0.07, length(o - dir * t));
+        needle *= step(0.25, pick.y) * (1.0 - smoothstep(0.012, 0.03, px));
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.42, 0.27, 0.15), vec3(0.36, 0.33, 0.27), pick.y), needle * 0.7);
+        gTH += needle * 0.4;
       }`;
 
 /**
@@ -168,9 +152,7 @@ export function createGroundDrapeMaterial(options = {}) {
         return vec2((1.0 - smoothstep(0.08, 0.14, r)) * (0.55 + 0.45 * front), smoothstep(0.1, 0.15, r) * (1.0 - smoothstep(0.15, 0.22, r)) * front);
       }
       const float GRAIN_MID = 0.73;                              // the grain map reads 0.62 to 0.84 between its tenth and ninetieth parts: grainN spreads that over 0 to 1
-#define grainN(q) clamp((texture2D(uGrain, q).r - GRAIN_MID) * 4.0 + 0.5, 0.0, 1.0)
-#define grainLod(q, s) clamp((textureLod(uGrain, q, max(0.0, log2(max(pSpan * (s) * gSz, 1.0)))).r - GRAIN_MID) * 4.0 + 0.5, 0.0, 1.0)
-#define grainGrad(q, dx, dy) clamp((textureGrad(uGrain, q, dx, dy).r - GRAIN_MID) * 4.0 + 0.5, 0.0, 1.0)`,
+#define grainN(q) clamp((texture2D(uGrain, q).r - GRAIN_MID) * 4.0 + 0.5, 0.0, 1.0)`,
       )
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + GROUND_DRAPE_FRAGMENT)
       .replace(
