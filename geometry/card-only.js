@@ -8,6 +8,7 @@ import { releaseArray } from './builder.js';
  */
 export function cardOnly(geometry) {
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+  if (!geometry.boundingBox && geometry.attributes?.position?.array) geometry.computeBoundingBox();
   if (geometry.index) geometry.index.onUpload(releaseArray);
   for (const attribute of Object.values(geometry.attributes)) attribute.onUpload(releaseArray);
   return geometry;

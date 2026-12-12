@@ -203,3 +203,49 @@ test('PieceBatch with quadFaces paces shared quadIndex growth during stepAhead b
   assert.ok(stats.copies > 0);
   batch.free();
 });
+
+test('PieceBatch culls flat pieces against a masked mirror camera using tight boundingBox and waterLevel', () => {
+  const { renderer } = createMockGl();
+  const camera = new THREE.PerspectiveCamera(60, 1.6, 0.25, 4000);
+  camera.position.set(0, -40, 0);
+  camera.up.set(0, -1, 0);
+  camera.lookAt(0, 0, -400);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+  // Mirror mask accepts only the upper strip y in [0.1, 0.5] (distant water behind foreground land).
+  camera.shows = (_x0, y0, _x1, y1) => y1 >= 0.1 && y0 <= 0.5;
+  camera.waterLevel = 0;
+
+  const Batch = createPieceBatch({ renderer, camera });
+  const batch = new Batch(new THREE.MeshBasicMaterial());
+
+  // Wide flat foreground city block (y = 2..12, z = -180..-80): its sphere extends to y = -65 and would overlap y >= 0.1,
+  // while its tight AABB projects wholly below y = 0.1 in the upside-down mirror camera.
+  const fg = new THREE.BoxGeometry(140, 10, 100);
+  fg.translate(0, 7, -130);
+  fg.computeBoundingSphere();
+  fg.computeBoundingBox();
+  batch.add(fg);
+
+  // Submerged piece wholly below waterLevel.
+  const sub = new THREE.BoxGeometry(40, 4, 40);
+  sub.translate(0, -6, -400);
+  sub.computeBoundingSphere();
+  sub.computeBoundingBox();
+  batch.add(sub);
+
+  batch.choose(camera);
+  assert.equal(batch.geometry.drawRange.count, -1, 'both foreground-in-front-of-water and submerged pieces are culled');
+  assert.equal(batch.rest, 0);
+
+  // Piece standing at the distant shoreline where its reflection overlaps the water strip (y_ndc > 0.1).
+  const shore = new THREE.BoxGeometry(40, 20, 40);
+  shore.translate(0, 10, -1500);
+  shore.computeBoundingSphere();
+  shore.computeBoundingBox();
+  batch.add(shore);
+
+  batch.choose(camera);
+  assert.ok(batch.geometry.drawRange.count > 0, 'shoreline piece above water whose AABB overlaps the mask is drawn');
+  batch.free();
+});

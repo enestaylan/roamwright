@@ -16,5 +16,7 @@ test("a cart track's ruts are written from the caller's gauge, width and depth",
   const frag = fragmentOf(narrow);
   assert.match(frag, /gauge = 0\.55 \+ \(rn\(vec2\(s \* 0\.05, 5\.1\)\) - 0\.5\) \* 0\.14;/, 'what is not given keeps its default');
   assert.match(frag, /rw = 0\.08 \+ 0\.08 \* ns, deep = 0\.1 \+ 0\.2 \* rn/);
+  assert.match(frag, /if \(near > 0\.0\)/, 'grit texture reads stay guarded past close range');
+  assert.match(frag, /uRoadDamp > 0\.08/, 'puddle noise stays guarded in dry weather');
   assert.notEqual(usual.customProgramCacheKey(), narrow.customProgramCacheKey(), 'two programs, two keys');
 });

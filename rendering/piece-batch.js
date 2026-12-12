@@ -5,33 +5,11 @@ import { createIndexOffsetter } from './index-buffer.js';
 import { createPieceBufferTools } from './piece-batch-buffers.js';
 import { createPieceLifecycle } from './piece-batch-lifecycle.js';
 import { GL_UNSIGNED_INT, INDEX_BYTES } from './piece-batch-pack.js';
+import { boxShows, sphereShowsFor, waterClipY } from './planar-water-fit.js';
 
 // Buffer fit profiles: growth factor, compaction threshold (`use`), and post-pack headroom (`room`).
 const LOOSE = { growth: 1.5, use: 2 / 3, room: 1.2 },
   TIGHT = { growth: 1.2, use: 0.8, room: 1.1 };
-// Whether a piece's bounding sphere can show in a masked camera's picture: its extent in clip coordinates bounded
-// generously, so that a piece near the camera or across its plane always counts.
-function pieceShows(viewer, e, centre, radius) {
-  const w = e[3] * centre.x + e[7] * centre.y + e[11] * centre.z + e[15],
-    wSpan = radius * Math.hypot(e[3], e[7], e[11]),
-    nearest = w - wSpan;
-  if (nearest <= 0.05) return true;
-  const cx = e[0] * centre.x + e[4] * centre.y + e[8] * centre.z + e[12],
-    cy = e[1] * centre.x + e[5] * centre.y + e[9] * centre.z + e[13],
-    xSpan = radius * Math.hypot(e[0], e[4], e[8]),
-    ySpan = radius * Math.hypot(e[1], e[5], e[9]),
-    farthest = w + wSpan,
-    left = cx - xSpan,
-    right = cx + xSpan,
-    low = cy - ySpan,
-    high = cy + ySpan;
-  return viewer.shows(
-    left / (left < 0 ? nearest : farthest),
-    low / (low < 0 ? nearest : farthest),
-    right / (right > 0 ? nearest : farthest),
-    high / (high > 0 ? nearest : farthest),
-  );
-}
 /**
  * Create a mesh class bound to a renderer and its main camera sharing sorting scratch space and WebGL multi-draw.
  * Shadow hooks optionally integrate a static point-shadow cache. Supply static triangle geometry with matching layouts
@@ -152,7 +130,9 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
       this.writtenAhead(vertexStart, vertexCount, start, count);
       if (!geometry.boundingSphere) geometry.computeBoundingSphere();
-      return this.record({ vertexStart, vertexCount, start, count, sphere: geometry.boundingSphere.clone() });
+      if (!geometry.boundingBox && geometry.attributes?.position?.array) geometry.computeBoundingBox();
+      const box = geometry.boundingBox ? geometry.boundingBox.clone() : null;
+      return this.record({ vertexStart, vertexCount, start, count, sphere: geometry.boundingSphere.clone(), box });
     }
     // A piece too large to reach the card in one frame, sent a share at a time: upload() claims its room and returns a ticket,
     // stepUpload(ticket, bytes) writes up to `bytes` more of it, and once all of it is written the piece is recorded like one
@@ -173,6 +153,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       }
       const { vertexStart, start } = this.claim(vertexCount, count);
       if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+      if (!geometry.boundingBox && geometry.attributes?.position?.array) geometry.computeBoundingBox();
       const ticket = { geometry, first, vertexStart, vertexCount, start, count, vertices: 0, indices: 0, id: -1 };
       this.uploads.add(ticket);
       return ticket;
@@ -215,7 +196,8 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       if (ticket.vertices >= vertexCount && (!this.indexed || ticket.indices >= count)) {
         this.uploads.delete(ticket);
         ticket.geometry = null;
-        ticket.id = this.record({ vertexStart, vertexCount, start, count, sphere: geometry.boundingSphere.clone() });
+        const box = geometry.boundingBox ? geometry.boundingBox.clone() : null;
+        ticket.id = this.record({ vertexStart, vertexCount, start, count, sphere: geometry.boundingSphere.clone(), box });
       }
       return wrote;
     }
@@ -298,7 +280,14 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
         );
       gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
       to.writtenAhead(vertexStart, piece.vertexCount, start, piece.count);
-      const moved = to.record({ vertexStart, vertexCount: piece.vertexCount, start, count: piece.count, sphere: piece.sphere });
+      const moved = to.record({
+        vertexStart,
+        vertexCount: piece.vertexCount,
+        start,
+        count: piece.count,
+        sphere: piece.sphere,
+        box: piece.box ?? null,
+      });
       this.remove(id);
       return moved;
     }
@@ -411,12 +400,21 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       const e = _clip.elements;
       // A camera that draws only part of its picture (a mirror masked to its water) says which rectangles of it can show
       // (viewer.shows, in its clip coordinates): a piece whose bounds lie outside them would be rejected pixel by pixel.
-      const masked = typeof viewer.shows === 'function';
+      const masked = typeof viewer.shows === 'function',
+        clipY = masked ? waterClipY(this.matrixWorld.elements, viewer.waterLevel) : -Infinity;
       let seen = 0;
       for (const piece of pieces) {
-        if (!piece || (mesh === this && piece.view) || !piece.shown || !_view.intersectsSphere(piece.sphere)) continue;
+        if (!piece || (mesh === this && piece.view) || !piece.shown) continue;
+        const box = piece.box;
+        if (box ? !_view.intersectsBox(box) : !_view.intersectsSphere(piece.sphere)) continue;
         const centre = piece.sphere.center;
-        if (masked && !pieceShows(viewer, e, centre, piece.sphere.radius)) continue;
+        if (masked) {
+          if (box) {
+            if (box.max.y < clipY) continue;
+            const minY = box.min.y < clipY ? clipY : box.min.y;
+            if (!boxShows(viewer.shows, e, box.min.x, minY, box.min.z, box.max.x, box.max.y, box.max.z)) continue;
+          } else if (!sphereShowsFor(viewer.shows, e, centre.x, centre.y, centre.z, piece.sphere.radius)) continue;
+        }
         piece.depth = e[2] * centre.x + e[6] * centre.y + e[10] * centre.z + e[14];
         _seen[seen++] = piece;
       }

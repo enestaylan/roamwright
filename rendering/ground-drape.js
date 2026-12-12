@@ -245,6 +245,7 @@ export function createGroundDrape(options = {}) {
     const stones = createBitsMesh(n);
     fillBitRange(stones, bits, bitColor, 0, n);
     stones.computeBoundingSphere();
+    if (stones.geometry.boundingBox || stones.geometry.attributes?.position?.array) stones.computeBoundingBox();
     parent.add(stones);
     return stones;
   }
@@ -258,6 +259,7 @@ export function createGroundDrape(options = {}) {
     }
     await breathe();
     stones.computeBoundingSphere();
+    if (stones.geometry.boundingBox || stones.geometry.attributes?.position?.array) stones.computeBoundingBox();
     parent.add(stones);
     return stones;
   }
@@ -270,6 +272,7 @@ export function createGroundDrape(options = {}) {
     geo.setIndex(data.index);
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
+    geo.computeBoundingBox();
     const mesh = new THREE.Mesh(geo, patchSurface());
     mesh.receiveShadow = true;
     mesh.renderOrder = 2;

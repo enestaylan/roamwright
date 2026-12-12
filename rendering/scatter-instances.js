@@ -94,7 +94,10 @@ export function scatterInstances({
         mesh.setColorAt(i, color);
       }
     }
-    if (count > 0) mesh.computeBoundingSphere();
+    if (count > 0) {
+      mesh.computeBoundingSphere();
+      if (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array) mesh.computeBoundingBox();
+    }
     if (parent) parent.add(mesh);
     return mesh;
   });
@@ -382,6 +385,8 @@ export function scatterTreeGrove({
     far.receiveShadow = receiveShadow;
     near.computeBoundingSphere();
     far.computeBoundingSphere();
+    if (near.geometry.boundingBox || near.geometry.attributes?.position?.array) near.computeBoundingBox();
+    if (far.geometry.boundingBox || far.geometry.attributes?.position?.array) far.computeBoundingBox();
     wood.position.set(mid[0], mid[1], mid[2]);
     wood.addLevel(near, 0);
     wood.addLevel(far, nearDistance);
