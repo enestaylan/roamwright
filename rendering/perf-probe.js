@@ -5,6 +5,7 @@ import {
   DEFAULT_PROBE_LEGS,
   createFrameSampler,
   measureScenePlayback,
+  holdStand,
   parseLowTrials,
   parseStandAt,
 } from '../runtime/perf-probe.js';
@@ -217,16 +218,10 @@ export async function runSelfProbe(options) {
     await seekScene(sceneAt);
     holdScene(true);
   } else if (sceneAt !== null) await seekScene(Math.max(0, sceneAt - settleMs / 1000));
+  // stood again through the settling, so a room or pocket that sets its visitor down at its arrival later does not take the eye back
   const stand = parseStandAt(query.get('at'));
-  if (stand) {
-    const world = getWorld();
-    world.setFly(true);
-    world.placePlayer(stand.x, stand.z, stand.yaw);
-    world.player.y = world.space.ground(stand.x, stand.z) + stand.up;
-    world.player.pitch = stand.pitch;
-  }
-
-  await wait(settleMs);
+  if (stand) await holdStand(getWorld(), stand, wait, settleMs);
+  else await wait(settleMs);
 
   if (mode === 'ground' || mode === 'light') {
     const pieces = scene.getObjectsByProperty('name', 'ground'),

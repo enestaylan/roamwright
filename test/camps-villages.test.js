@@ -243,7 +243,10 @@ test('ring camps, army camps, scatter camps, pickets, wagon forts and staged cam
   assert.equal(part.fires.length, firesBefore + 1, 'a fire with no smoke is one site');
   assert.ok(Math.abs(torch.y - (2 + 0.15 + 2.5)) < 1e-9, 'a raised fire burns at its height over the ground');
   assert.equal(torch.light, 3);
+  assert.equal(torch.lift, undefined, 'a fire given no lift leaves its light at its kind’s height');
   assert.deepEqual([torch.x, torch.z], [13, -6]);
+  part.fire(3, 4, 0.6, 0, undefined, { light: 2, lift: 2.4 });
+  assert.equal(part.fires.at(-1).lift, 2.4, 'a fire lifts its light as it is asked');
   // a look whose far form is a simpler prop of its own: built once, stood in a unit box, one far mesh for the looks that share it
   const tall = (B, _r) => B.stone.box(0, 0, 0, 1, 6, 1, [0.8, 0.78, 0.7]),
     stub = (B, _r) => B.stone.box(0, 0, 0, 3, 2, 3, [0.8, 0.78, 0.7]);
