@@ -96,11 +96,17 @@ asked=
 arrived=
 pruned=
 data="${SIM_DATA_DIR:-$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Containers/Data/Application}"
+step="starting the simulator"
 cleanup() {
+  ended=${ended:-$?}
+  # a run that ends early says where and how, so a run that dies leaves a line in its log, not silence
+  [ "$ended" = 0 ] || echo "sim: the run ended while $step (exit $ended${signal:+, $signal})" >&2
   # If the page arrived and Chrome is still open (early failure or interrupt), terminate Chrome before stopping the
-  # server so its tab does not reload into an error page. Leave Chrome running when waiting on an Open tap.
+  # server so its tab does not reload into an error page, and prune its tabs as a finished run does, so the next run on this
+  # simulator does not start by restoring a dead tab. Leave Chrome running when waiting on an Open tap.
   if [ -n "$arrived" ] && [ -z "$pruned" ]; then
     xcrun simctl terminate "$udid" "$CHROME" 2>/dev/null || true
+    [ ! -d "$data" ] || python3 "$TOOLS_DIR/ios-sim-tabs.py" prune --data "$data" --bundle "$CHROME" --port "$port" >/dev/null 2>&1 || true
   fi
   [ -z "$server" ] || kill "$server" 2>/dev/null || true
   [ -z "$asked" ] || rm -f "$asked"
@@ -108,7 +114,10 @@ cleanup() {
   [ -n "$held" ] && rm -f "$QUIET"
   [ -z "$held_turn" ] || turn_give "$turn_dir"
 }
-trap cleanup EXIT INT TERM
+trap 'ended=$?; cleanup' EXIT
+trap 'signal=SIGINT; exit 130' INT
+trap 'signal=SIGTERM; exit 143' TERM
+trap 'signal=SIGHUP; exit 129' HUP
 # the port is checked only once the turn is held: the run before this one serves on it until it ends, so a check before the
 # wait failed every queued run at once
 lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
@@ -184,6 +193,7 @@ wait_arrive() {
 # seconds first. If the restored tab holds a static error page left by a stopped server (or no tab for this port),
 # Chrome never requests it again: open the link in a fresh tab while this run's server is still up, then wait
 # SIM_ARRIVE again before failing.
+step="waiting for Chrome to ask for the page"
 if ! wait_arrive; then
   open_url="$CHROME_SCHEME://localhost:$port/"
   xcrun simctl openurl "$udid" "$open_url" >/dev/null 2>&1 || true
@@ -205,6 +215,7 @@ shot() {
   perl -e 'alarm shift; exec @ARGV' "${SIM_SHOT_WAIT:-60}" xcrun simctl io "$udid" screenshot --type=png "$OUT/$name-$1.png" >/dev/null 2>&1 &&
     echo "sim: still $OUT/$name-$1.png" || echo "sim: no still $1 (the simulator did not answer in ${SIM_SHOT_WAIT:-60} s)" >&2
 }
+step="standing at the page for $seconds s"
 if [ "$seconds" -gt 15 ]; then
   sleep 9
   shot 15
@@ -212,7 +223,9 @@ if [ "$seconds" -gt 15 ]; then
 else
   sleep "$seconds"
 fi
+step="taking the last still"
 shot "$seconds"
+step="waiting for the page's report"
 if [ -n "$report" ]; then
   waited_for=0
   while [ ! -s "$report" ] && [ "$waited_for" -lt 30 ]; do
@@ -236,6 +249,7 @@ if [ -d "$data" ]; then
   python3 "$TOOLS_DIR/ios-sim-tabs.py" prune --data "$data" --bundle "$CHROME" --port "$port" || true
 fi
 pruned=1
+step="reading the page's log"
 python3 - "$data" "$began" "$LOG_KEY" <<'PY'
 import glob, json, os, shutil, sqlite3, sys, tempfile
 
