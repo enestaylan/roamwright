@@ -17,6 +17,8 @@ import { createCleft } from './cleft-plan.js';
 import { insideOutline, outsideOutline } from './town-plan.js';
 
 const TIER_STEP = 12; // metres a terrace's riser takes, where the plan does not say
+const HILL_TOP = 0.74, // the share of its radius a town hill's level top covers, where the plan does not say
+  HILL_SKIRT = 5; // and the height in metres of the low skirt about its foot
 
 // Where a port's water's edge lies along v at u, on its `waterline`: straight between the points, level beyond the ends.
 function edgeAt(line, u) {
@@ -64,10 +66,9 @@ function tiersAt(tiers, v) {
  * @property {{ v: number, h: number, w?: number }[]} [tiers] - A port built up its slope in terraces instead of a steady
  *   rise: at each depth `v` the ground steps up `h` metres over `w` (12 if not given), level between the steps.
  * @property {string} [lake] - The lake a port stands on, where it is not the sea: its harbour is of that water.
- * @property {{ u: number, v: number, h: number, r: number }} [hill] - A hill inside the walls: its top level within about
- *   three quarters of `r` metres of its middle, `h` metres up, falling to the streets at `r` over a skirt 5 m high out to 2.1 `r`.
- * @property {{ u: number, v: number, h: number, r: number }[]} [hills] - More hills inside the walls, each shaped as `hill`
- *   (a town grown together from several, each round a rise of its own).
+ * @property {TownHill} [hill] - A hill inside the walls.
+ * @property {TownHill[]} [hills] - More hills inside the walls, each shaped as `hill` (a town grown together from several, each
+ *   round a rise of its own).
  * @property {{ u: number, v: number, w: number, d: number, terrace?: number }} [keep] - The keep's rectangle, and the height of the terrace under it.
  * @property {{ u: number, v: number, w: number, d: number }} [parade] - A parade ground, white with dust (`site.chalk`).
  * @property {import('./cleft-plan.js').CleftSpec} [cleft] - A cleft harbour cut through a port's ground: the water let in
@@ -80,6 +81,19 @@ function tiersAt(tiers, v) {
  * @property {{ pts: [number, number][], half: number, depth: number }[]} [ditches] - A port's dry ditches before its walls: each
  *   dug `depth` metres down along its [u, v] points, its floor level across the inner half of its `half` width and its sides
  *   rising steeply to the rim (a bridge over it is the town's to build).
+ */
+
+/**
+ * A hill of a town's plan, in metres in its frame: its top level `h` metres up within `top` of `r` of its middle (u, v), its
+ * flank falling from there to the streets at `r`, and a low skirt `skirt` metres high about its foot out to 2.1 `r`. A broad
+ * rise a town has grown over takes a small `top` and no skirt, so its flanks are gentle enough to build on.
+ * @typedef {object} TownHill
+ * @property {number} u - Its middle along the front.
+ * @property {number} v - Its middle inland.
+ * @property {number} h - Its top's height over the streets.
+ * @property {number} r - Its radius to the foot of its flank.
+ * @property {number} [top=0.74] - The share of `r` its level top covers.
+ * @property {number} [skirt=5] - The height of the low skirt about its foot.
  */
 
 /**
@@ -394,9 +408,9 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
 
   // How high a hill of a port's plan raises (u, v): its level top, its flank, and the low skirt about its foot; its outline
   // roughened by noise so it does not read as a circle.
-  function hillAt(hill, x, z, u, v) {
-    const hd = Math.hypot(u - hill.u, v - hill.v) * (0.9 + 0.2 * vnoise(x * 0.016, z * 0.016, 362));
-    return hill.h * sstep(hill.r, hill.r * 0.74, hd) + 5 * sstep(hill.r * 2.1, hill.r, hd);
+  function hillAt({ u: hu, v: hv, h, r, top = HILL_TOP, skirt = HILL_SKIRT }, x, z, u, v) {
+    const hd = Math.hypot(u - hu, v - hv) * (0.9 + 0.2 * vnoise(x * 0.016, z * 0.016, 362));
+    return h * sstep(r, r * top, hd) + skirt * sstep(r * 2.1, r, hd);
   }
 
   // How deep (u, v) lies dug by a port's ditches: their depth along their floors, rising up their sides to nothing at the rim.
