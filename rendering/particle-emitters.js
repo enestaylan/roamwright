@@ -39,7 +39,9 @@ export function createParticleEmitters({ spawn, put, random = Math.random, heart
 
   /**
    * One wisp of mist lying low over a disc of radius `site.r` about (site.x, site.z): broad pale veils, thickest at night (`day`
-   * 0 at night, 1 by day), drifting slowly. `groundAt(x, z)` is the ground's height there. site.size: the wisp's size.
+   * 0 at night, 1 by day), drifting slowly. `groundAt(x, z)` is the ground's height there. site.size: the wisp's size. Optional:
+   * site.tint (its colour, linear RGB: the emitters' mist colour), site.thick (how dense, 1): a dark tint and a thick wisp make the
+   * shadows that creep over a haunted ground, a green one a marsh's reek.
    */
   function mist(site, groundAt, day, pool) {
     const angle = randomValue() * TAU,
@@ -56,12 +58,13 @@ export function createParticleEmitters({ spawn, put, random = Math.random, heart
     spawn.vz = (randomValue() - 0.5) * 0.25;
     spawn.life = 12 + randomValue() * 8;
     spawn.size = site.size * (0.7 + randomValue() * 0.6);
-    spawn.r = brightness * palette.mistTint[0];
-    spawn.g = brightness * palette.mistTint[1];
-    spawn.b = brightness * palette.mistTint[2];
+    const tint = site.tint ?? palette.mistTint;
+    spawn.r = brightness * tint[0];
+    spawn.g = brightness * tint[1];
+    spawn.b = brightness * tint[2];
     spawn.drag = 0.02;
     spawn.grav = 0;
-    spawn.e1 = (0.1 + randomValue() * 0.08) * thick;
+    spawn.e1 = Math.min(1, (0.1 + randomValue() * 0.08) * thick * (site.thick ?? 1));
     spawn.e2 = 0;
     spawn.e3 = 0.12;
     put(pool);

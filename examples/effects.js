@@ -8,7 +8,9 @@ import {
   createParticleNoiseTexture,
   createParticleSystem,
   createSiteSchedule,
+  createPortalVeil,
   createSkyPanorama,
+  createStarSphere,
   scatterInstances,
   scatterTrees,
 } from 'roamwright';
@@ -113,9 +115,52 @@ sites.push(
   { type: 'smoke', x: 38, y: groundAt(38, 16), z: 16, size: 5.5, rate: 6 },
   { type: 'smoke', x: 4, y: groundAt(4, -34), z: -34, size: 3.2, rate: 7 },
   { type: 'mist', x: -26, z: 16, r: 15, size: 7.5, rate: 5 },
+  // dark wisps of its own colour and density creeping before the gateway (the `gateway` view): a mist site's tint and thick
+  { type: 'mist', x: -40, z: 23, r: 4.5, size: 2.2, rate: 3, tint: [0.035, 0.035, 0.045], thick: 3.2 },
 );
 
 createHouseKitMeshes({ materials: createHouseKitMaterials({ doubleSide: true }) }).kitStatic(propKit, worldGroup);
+
+// A stone gateway on the far lip of the mist hollow, its opening filled by a slowly turning veil of grey mist: a gate into
+// another realm. Its jambs and arch are coursed blocks; the veil is one draw (createPortalVeil).
+const GATE = { x: -44, z: 22, width: 5.2, height: 7.4, yaw: 1.1 },
+  gateway = new THREE.Group(),
+  gateStone = new THREE.MeshStandardMaterial({ color: 0x6e6a62, roughness: 0.92 }),
+  block = new THREE.BoxGeometry(1, 1, 1);
+gateway.position.set(GATE.x, groundAt(GATE.x, GATE.z) - 0.2, GATE.z);
+gateway.rotation.y = GATE.yaw;
+for (const side of [-1, 1])
+  for (let course = 0; course < 9; course++) {
+    const stone = new THREE.Mesh(block, gateStone),
+      spring = GATE.height - GATE.width / 2;
+    stone.scale.set(1.3 - (course % 2) * 0.12, spring / 9 - 0.04, 1.5);
+    stone.position.set(side * (GATE.width / 2 + 0.62), (course + 0.5) * (spring / 9), 0);
+    gateway.add(stone);
+  }
+for (let i = 0; i < 11; i++) {
+  const angle = ((i + 0.5) / 11) * Math.PI,
+    stone = new THREE.Mesh(block, gateStone),
+    r = GATE.width / 2 + 0.62;
+  stone.scale.set(1.24, (Math.PI * r) / 11 - 0.05, 1.5);
+  stone.position.set(Math.cos(angle) * r, GATE.height - GATE.width / 2 + Math.sin(angle) * r, 0);
+  stone.rotation.z = angle;
+  gateway.add(stone);
+}
+for (const stone of gateway.children) stone.castShadow = stone.receiveShadow = true;
+const veil = createPortalVeil({ width: GATE.width, height: GATE.height, parent: gateway });
+worldGroup.add(gateway);
+
+// An otherworld's night over the same hills: strange stars, swirls of glowing mist, a sun and a pale world (createStarSphere).
+const strangeSky = createStarSphere({
+  radius: 400,
+  seed: seed + 5,
+  bodies: [
+    { direction: [-0.6, 0.35, -0.7], size: 0.035, color: [1.6, 0.9, 0.5], glow: 1 },
+    { direction: [0.2, 0.42, -0.9], size: 0.07, color: [0.55, 0.62, 0.7] },
+  ],
+});
+strangeSky.mesh.visible = false;
+scene.add(strangeSky.mesh);
 
 // Boulders and pines ringing the hillside behind the camp and misty hollow.
 scatterInstances({
@@ -252,6 +297,7 @@ const views = {
   camp: { eye: [-12, 11.5, 22], target: [14, 2.2, -5] },
   plumes: { eye: [-24, 24, 48], target: [18, 4, 2] },
   hollow: { eye: [-6, 8, 38], target: [-26, 0.5, 16] },
+  gateway: { eye: [-24, 4.5, 33], target: [-44, 4, 21] },
 };
 
 const rig = createOrbitCamera({
@@ -269,6 +315,11 @@ const rig = createOrbitCamera({
 });
 
 document.querySelector('#burst').addEventListener('click', fireBurst);
+const skyBtn = document.querySelector('#strange-sky');
+skyBtn.addEventListener('click', () => {
+  strangeSky.mesh.visible = !strangeSky.mesh.visible;
+  skyBtn.setAttribute('aria-pressed', String(strangeSky.mesh.visible));
+});
 const modeBtn = document.querySelector('#time-mode');
 modeBtn.addEventListener('click', () => {
   cycling = !cycling;
@@ -293,7 +344,15 @@ function stepSim(dt) {
   sun.intensity = 2.4 * daylight;
   sun.color.setRGB(1, 0.65 + 0.3 * daylight, 0.4 + 0.45 * daylight);
   hemi.intensity = 0.22 + 1.05 * daylight;
-  if (!cycling) {
+  veil.update(clock, 0.35 + 0.65 * daylight);
+  strangeSky.update(clock);
+  if (strangeSky.mesh.visible) {
+    // under the strange sky the hills lie in its starlight, and nothing of the day's sky shows behind it
+    sun.intensity = 0.15;
+    hemi.intensity = 0.3;
+    skyColor.setRGB(0.02, 0.02, 0.035);
+    scene.background = skyColor;
+  } else if (!cycling) {
     scene.background = duskSky;
     skyColor.setRGB(0.32, 0.26, 0.28);
   } else {

@@ -9,12 +9,16 @@ import * as THREE from 'three';
 import { markStill } from './still-casters.js';
 
 const WHITE = 1;
+// The tag a piece's vertices carry (`aTag`, read by the kit's weathered surfaces as `position.y - aTag`, its height up a wall): a
+// piece's own position is about its middle, so untagged it reads as the foot of a wall, damp and grimed near black. Tagged this far
+// down it reads as metres up a clean face, its own colour.
+const CLEAN_TAG = -100;
 
 /**
  * Makes the instanced meshes of `remains` under `parent` and empties `remains`. Each mesh stands at `origin` and its instances
  * are placed relative to it, so pieces far from the world's middle keep their precision in single floats. A material that reads
  * vertex colours is given each shape with white vertex colours (a copy of the shape owned by its mesh), so the instance's colour
- * is the piece's.
+ * is the piece's, and a tag (`aTag`) that keeps a weathering surface from reading the piece as a wall's damp foot.
  * @param {ReturnType<import('../geometry/remains.js').createRemains>} remains
  * @param {object} o
  * @param {THREE.Object3D} o.parent
@@ -38,6 +42,7 @@ export function remainsMeshes(
     if (material.vertexColors) {
       shape = geometry.clone();
       shape.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(shape.attributes.position.count * 3).fill(WHITE), 3));
+      shape.setAttribute('aTag', new THREE.Float32BufferAttribute(new Float32Array(shape.attributes.position.count).fill(CLEAN_TAG), 1));
     }
     const mesh = new THREE.InstancedMesh(shape, material, count),
       placed = mesh.instanceMatrix.array;

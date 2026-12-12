@@ -99,7 +99,8 @@ export function stormWallGeometry(options = {}) {
  * @param {number} [options.layers=5] - Concentric curtain sheets.
  * @param {number} [options.along=150] - Segments along the arc.
  * @param {number} [options.up=10] - Vertical segments.
- * @param {number} [options.endFade=0.12] - Fraction of arc at each end over which the wall thins and sinks.
+ * @param {number} [options.endFade=0.12] - Fraction of arc at each end over which the wall thins and sinks (0 for a whole ring,
+ *   whose seam then closes at once).
  * @param {number} [options.billow=28] - Metres the wall's upper curtains billow in and out.
  * @param {number} [options.footFade=0] - Metres over the ground across which the curtains thin raggedly into ground-hugging dust
  *   of the haze colour, so no curtain meets the ground in a hard line seen from low air; 0 keeps a dense foot.
@@ -154,7 +155,8 @@ export function createStormWall({
   renderOrder = 7,
   layer = null,
 } = {}) {
-  const palette = { ...STORM_WALL_COLORS, ...colors };
+  const palette = { ...STORM_WALL_COLORS, ...colors },
+    fade = glslFloat(Math.max(endFade, 0.001)); // a float in the shader, and never an empty smoothstep
   const [sunR, sunG, sunB] = palette.sun;
   const geo = stormWallGeometry({ x, z, radius, sweep, width, height, ground, layers, along, up, footCurve });
   const noiseTexture = stormWallNoise({ tfbm });
@@ -211,12 +213,12 @@ export function createStormWall({
         float m1 = texture2D(uNoise, above * vec2(0.12, 0.5) + vec2(-t * 0.006, 0.0)).r;
         float m2 = texture2D(uNoise, above * vec2(0.37, 1.3) + vec2(-t * 0.014, m1 * 0.25)).g;
         float relief = clamp((n1 * 0.5 + n2 * 0.32) - (m1 * 0.5 + m2 * 0.32), -0.2, 0.2) * 2.5;
-        float end = smoothstep(0.0, ${endFade} * 1.5, vEdge.x + (n2 - 0.5) * ${endFade} * 0.5);                           // the arc's ends thin away and sink, ragged
+        float end = smoothstep(0.0, ${fade} * 1.5, vEdge.x + (n2 - 0.5) * ${fade} * 0.5);                           // the arc's ends thin away and sink, ragged
         float top = (0.42 + 0.56 * tall) * mix(0.3, 1.0, end), h = vSt.y / top;
         float crest = 1.0 - smoothstep(0.62 + 0.3 * n2, 1.0 + 0.12 * n3, h);                                  // torn into plumes at the top
         float body = smoothstep(0.18, 0.62, n + (1.0 - h) * 0.75);                                            // dense at the foot, in rags above
         // where the arc turns edge on to the viewer its curtains fade, raggedly by the billows, or the wall ends in a straight line
-        float a = crest * body * smoothstep(0.0, ${endFade}, vEdge.x) * end * smoothstep(12.0, 90.0, vDist) * smoothstep(0.03, 0.4, vFace * (0.4 + 1.2 * n)) * uStrength * (0.3 + 0.24 * vEdge.y);
+        float a = crest * body * smoothstep(0.0, ${fade}, vEdge.x) * end * smoothstep(12.0, 90.0, vDist) * smoothstep(0.03, 0.4, vFace * (0.4 + 1.2 * n)) * uStrength * (0.3 + 0.24 * vEdge.y);
 ${footFade > 0 ? footShader(footFade, footFloor) : ''}
         float lit = smoothstep(0.2, 0.85, n * 0.55 + h * 0.35 + relief * 0.5);                                // the billows' tops catch the light; the hollows under them are in shade
         vec3 col = mix(${glslVec3(palette.shade)}, ${glslVec3(palette.lit)}, lit) * (0.82 + 0.3 * n3) * uLight;

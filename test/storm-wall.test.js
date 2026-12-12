@@ -151,6 +151,12 @@ test('createStormWall builds shader mesh, updates light and inside-wall density,
     wall.update(22, 1, 1);
     assert.ok(wall.material.uniforms.uLight.value.equals(plain));
 
+    // a whole ring (no end fade) still writes its fade as a float: an integer 0 does not compile in GLSL
+    const ring = createStormWall({ radius: 500, sweep: Math.PI, layers: 2, along: 8, up: 2, endFade: 0 });
+    assert.ok(!/smoothstep\(0\.0, 0[ ,)]/.test(ring.material.fragmentShader));
+    assert.ok(ring.material.fragmentShader.includes('smoothstep(0.0, 0.001,'));
+    ring.dispose();
+
     // A wall brought to nothing at once is not drawn, and eases back up from there; one eased down is hidden once spent.
     wall.setStrength(0);
     assert.equal(wall.mesh.visible, false);

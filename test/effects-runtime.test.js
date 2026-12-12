@@ -112,6 +112,18 @@ test('particle uploads track dirty ranges, wrap and expire', () => {
   assert.deepEqual(spawned[0], [2.0, 0.5, 0.1]);
 });
 
+test('a mist site may carry its own colour and density', () => {
+  const spawn = {},
+    wisps = [],
+    emitters = createParticleEmitters({ spawn, put: () => wisps.push({ ...spawn }), random: () => 0.5 });
+  const ground = () => 0;
+  emitters.mist({ x: 0, z: 0, r: 4, size: 2 }, ground, 1, 'alpha');
+  emitters.mist({ x: 0, z: 0, r: 4, size: 2, tint: [0.05, 0.05, 0.06], thick: 3 }, ground, 1, 'alpha');
+  const [pale, shade] = wisps;
+  assert.ok(pale.r > 0.5 && shade.r < 0.05, 'the tinted wisp takes its own colour');
+  assert.ok(Math.abs(shade.e1 - pale.e1 * 3) < 1e-9, 'and is as much denser as it asks');
+});
+
 test('particle noise is repeatable and varies with the seed', () => {
   const at = fill => {
     const out = new Uint8Array(4);

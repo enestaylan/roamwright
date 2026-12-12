@@ -12,6 +12,7 @@ import { clamp, lerp, sstep } from '../math/scalar.js';
 import { sampleAtmosphereHorizon } from './atmosphere.js';
 import { DEFAULT_DAY_CYCLE, DEFAULT_DAY_SPACE, DEFAULT_DAY_STATE, createDayCycleState, resolveSkyPalette } from './day-cycle-defaults.js';
 import { createHazeFollower, createSunMoonCycle, moonShine } from './daylight.js';
+import { layOwnLight, layOwnSky } from './own-sky.js';
 import { createShadowSnap, fitOrthographicShadow } from './shadow-alignment.js';
 import { updateMatteEnvironment } from './surface-light.js';
 
@@ -46,6 +47,7 @@ export const luminanceOf = color => 0.2126 * color.r + 0.7152 * color.g + 0.0722
  * @param {object} [options.shadow] Directional shadow frustum settings (`range`, `near`, `far`, `distance`, `mapSize`, `bias`, `normalBias`, `focusStep`, `every`).
  * @param {{ strength: number, seed: number, scale: number, mist: number, tint: [number, number, number] } | null} [options.defaultRidges] Fallback far-ridge silhouette descriptor for non-flyable open spaces.
  * @param {() => object} [options.getSpace] Returns the active space/region descriptor (`flyable`, `ground`, `water`, `waterLevel`, `env`, `weather`, `cx`, `cz`, `rim`, `ceiling`, `flightRoom`).
+ *   A space's `env.sky` (own-sky.js's OwnSky) lays a sky of its own over the hour's: an otherworld's grey air, golden glare or green deep.
  * @param {() => { mode?: string, elapsed?: number, frame?: number }} [options.getState] Returns the viewer state (`mode`, `elapsed`, `frame`).
  * @param {(space: object, enclosed: boolean) => object | null} [options.getRidges] Optional override returning the active ridge descriptor for a space.
  * @returns {{
@@ -250,9 +252,13 @@ export function createDayCycle({
       env.sunCol.lerp(sky.dustSun, dust * 0.7);
     }
 
-    const sunI = lightCfg.sunStrength * sstep(-0.04, 0.3, sy) * (1 - 0.8 * wet) * (1 - 0.62 * dust);
+    const own = sp.env?.sky;
+    if (own) layOwnSky(env, own);
+
+    const ownLight = own?.light ?? 1;
+    const sunI = lightCfg.sunStrength * sstep(-0.04, 0.3, sy) * (1 - 0.8 * wet) * (1 - 0.62 * dust) * ownLight;
     const moonUp = sstep(-0.05, 0.25, env.moonDir.y) * moonShine(env.moonLit);
-    const moonI = lightCfg.moonStrength * moonUp * (1 - day) * (1 - 0.85 * wet) * (1 - 0.7 * dust);
+    const moonI = lightCfg.moonStrength * moonUp * (1 - day) * (1 - 0.85 * wet) * (1 - 0.7 * dust) * ownLight;
     if (surfaceUniforms?.uSunLight) surfaceUniforms.uSunLight.value = sunI >= moonI ? 1 : 0;
     if (sunI >= moonI) {
       env.lightDir.copy(env.sunDir);
@@ -296,6 +302,7 @@ export function createDayCycle({
       hemi.groundColor.copy(hemi.color).multiplyScalar(lightCfg.roomBounce);
       if (!sun.castShadow) sun.intensity *= lightCfg.roomUnshadedSun;
     }
+    if (own) ambIntensity = layOwnLight(hemi, own, ambIntensity);
     env.ambIntensity = ambIntensity;
     hemi.intensity = indoorRoom ? ambIntensity * 0.65 : ambIntensity * lerp(0.55, 0.14, day);
     scene.environmentIntensity = indoorRoom ? 0.25 : lerp(1.15, 0.42, day) * (1 - 0.15 * wet);

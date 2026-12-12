@@ -187,6 +187,8 @@ export {
 export { GROUND_CRACK_DEFAULTS, createGroundCrackMaterial, createGroundCracks, groundCrackGeometry } from './ground-cracks.js';
 export { createStormSilhouetteMaterial } from './storm-silhouette.js';
 export { CALM_DOME_DEFAULTS, createCalmDome } from './calm-dome.js';
+export { MOST_SKY_BODIES, STAR_SPHERE_DEFAULTS, createStarSphere, packSkyBodies } from './star-sphere.js';
+export { PORTAL_VEIL_LOOK, createPortalVeil } from './portal-veil.js';
 export { HANGING_CHAIN_DEFAULTS, createHangingChain, defaultChainMaterial, defaultLinkGeometry } from './hanging-chain.js';
 export { TIED_ROPE_DEFAULTS, createTiedRope } from './tied-rope.js';
 export { FALLEN_BEAST_DEFAULTS, placeFallenBeasts } from './camp-layout.js';

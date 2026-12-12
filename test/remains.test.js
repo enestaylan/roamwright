@@ -78,6 +78,8 @@ test('remainsMeshes draws a shape to a mesh, placed about its origin, and emptie
     assert.ok(mesh.isInstancedMesh && mesh.castShadow && mesh.instanceColor);
     assert.equal(mesh.position.x, 1000);
     assert.ok(mesh.geometry.attributes.color, 'a vertex-coloured material reads white vertex colours');
+    const tag = mesh.geometry.attributes.aTag;
+    assert.ok(tag && tag.count === mesh.geometry.attributes.position.count && tag.getX(0) < -50, 'tagged as well up a clean face');
     const m = new THREE.Matrix4();
     mesh.getMatrixAt(0, m);
     assert.ok(Math.abs(m.elements[12] + 1000) < 10, 'instances are placed relative to the origin');
