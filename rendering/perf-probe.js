@@ -273,7 +273,15 @@ export async function runSelfProbe(options) {
     for (const part of told) noteLog('note', `probe at ${state.quality}: ${part}`);
   } else if (mode === 'mediumbrdf') {
     const only = query.get('cuts')?.split(',') ?? null;
-    for (const part of await measureWholeSceneBrdf(sampler, { renderer, scene, camera, wait, only, rebuiltMs }))
+    for (const part of await measureWholeSceneBrdf(sampler, {
+      renderer,
+      scene,
+      camera,
+      wait,
+      only,
+      rebuiltMs,
+      still: query.get('scope') === 'still',
+    }))
       noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'meshlight') {
     const told = await measureNearLightParts(sampler, { renderer, scene, camera, wait, rebuiltMs });
