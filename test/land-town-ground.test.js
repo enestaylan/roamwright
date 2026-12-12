@@ -92,6 +92,17 @@ test('a port has a dug harbour, a quay, climbing streets, a hill and a terrace u
   assert.equal(site.paved, 1, "inside the walls the ground is the town's own");
 });
 
+test('a port grown round several rises raises each of its hills', () => {
+  const ground = createTownGround({ fbm, vnoise, site: blankSite() }),
+    plan = { ...port, hill: null, hills: [port.hill, { u: -120, v: 90, h: 22, r: 40 }] },
+    one = townFrame({ id: 'one', plan: port, x: 0, z: 0, water: 0 }),
+    several = townFrame({ id: 'several', plan, x: 0, z: 0, water: 0 }),
+    at = (f, u, v) => ground.groundAt(f, ...f.world(u, v), 5);
+  assert.equal(at(several, 60, 180), at(one, 60, 180), 'a hill of the list stands as the single hill does');
+  assert.ok(at(several, -120, 90) > at(one, -120, 90) + 20, 'and the second rises where the plan puts it');
+  assert.equal(at(several, 0, 20), at(one, 0, 20), 'the quay between them is left level');
+});
+
 test("a port's water's edge can step off its line, its apron run deeper, and a low shore stand in for its quay", () => {
   const site = blankSite(),
     ground = createTownGround({ fbm, vnoise, site }),

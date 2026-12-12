@@ -64,7 +64,10 @@ function tiersAt(tiers, v) {
  * @property {{ v: number, h: number, w?: number }[]} [tiers] - A port built up its slope in terraces instead of a steady
  *   rise: at each depth `v` the ground steps up `h` metres over `w` (12 if not given), level between the steps.
  * @property {string} [lake] - The lake a port stands on, where it is not the sea: its harbour is of that water.
- * @property {{ u: number, v: number, h: number, r: number }} [hill] - A hill inside the walls.
+ * @property {{ u: number, v: number, h: number, r: number }} [hill] - A hill inside the walls: its top level within about
+ *   three quarters of `r` metres of its middle, `h` metres up, falling to the streets at `r` over a skirt 5 m high out to 2.1 `r`.
+ * @property {{ u: number, v: number, h: number, r: number }[]} [hills] - More hills inside the walls, each shaped as `hill`
+ *   (a town grown together from several, each round a rise of its own).
  * @property {{ u: number, v: number, w: number, d: number, terrace?: number }} [keep] - The keep's rectangle, and the height of the terrace under it.
  * @property {{ u: number, v: number, w: number, d: number }} [parade] - A parade ground, white with dust (`site.chalk`).
  * @property {import('./cleft-plan.js').CleftSpec} [cleft] - A cleft harbour cut through a port's ground: the water let in
@@ -374,10 +377,8 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
       (p.tiers ? tiersAt(p.tiers, v) : p.rise * sstep(60, p.depth, v));
     if (low) g = lerp(g, lerp(f.water - 0.5, g, sstep(-2, p.shore.slope, w)), low); // the beach rising from the water
     g += (fbm(x * 0.011, z * 0.011, 2, 361) - 0.5) * 1.6 * sstep(70, 130, v);
-    if (p.hill) {
-      const hd = Math.hypot(u - p.hill.u, v - p.hill.v) * (0.9 + 0.2 * vnoise(x * 0.016, z * 0.016, 362));
-      g += p.hill.h * sstep(p.hill.r, p.hill.r * 0.74, hd) + 5 * sstep(p.hill.r * 2.1, p.hill.r, hd);
-    }
+    if (p.hill) g += hillAt(p.hill, x, z, u, v);
+    if (p.hills) for (const hill of p.hills) g += hillAt(hill, x, z, u, v);
     if (p.keep.terrace) g += p.keep.terrace * sstep(9, -1, outsideRect(p.keep, u, v));
     if (p.parade) site.chalk = Math.max(site.chalk, sstep(5, -5, outsideRect(p.parade, u, v)));
     if (cut > 0) g = lerp(g, cutBed, cut); // the cleft's sheer sides, dug a little past its rim
@@ -389,6 +390,13 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     }
     const laid = lerp(h, g, sstep(p.half + 150, p.half + 40, au) * sstep(p.depth + 150, p.depth + 40, v));
     return p.ditches ? laid - ditchAt(p.ditches, u, v) : laid;
+  }
+
+  // How high a hill of a port's plan raises (u, v): its level top, its flank, and the low skirt about its foot; its outline
+  // roughened by noise so it does not read as a circle.
+  function hillAt(hill, x, z, u, v) {
+    const hd = Math.hypot(u - hill.u, v - hill.v) * (0.9 + 0.2 * vnoise(x * 0.016, z * 0.016, 362));
+    return hill.h * sstep(hill.r, hill.r * 0.74, hd) + 5 * sstep(hill.r * 2.1, hill.r, hd);
   }
 
   // How deep (u, v) lies dug by a port's ditches: their depth along their floors, rising up their sides to nothing at the rim.
