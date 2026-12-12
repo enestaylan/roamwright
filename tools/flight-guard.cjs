@@ -222,7 +222,8 @@ function routesToFly(routes, argv = [], log = console.log) {
  * profiling pass workloads (`--profile`, `--without=...`). `--trace` also saves the native Chrome trace and page log.
  * `--passes=<n>` flies each route n times on each build against a baseline, each pass on a fresh page and the builds' order
  * reversed every pass (main, lane, lane, main over the first city, lane, main, main, lane over the second, and so on), and the
- * guard judges a leg on every pass (compareFlights). `--missed-slack=<n>` and `--p99-slack-ms=<ms>` give compareFlights its
+ * guard judges a leg on every pass (compareFlights); with several passes, a city with a failing leg is flown once more on both
+ * builds before the guard judges it again. `--missed-slack=<n>` and `--p99-slack-ms=<ms>` give compareFlights its
  * fixed allowances for a noisy machine. `--routes=a,b` flies only those routes (routesToFly).
  *
  * @param {object} driver Page driver from `createPageDriver`.
@@ -451,6 +452,28 @@ async function runCityFlights(
     if (fullChrome) console.log('Flight browser', browser.version(), driver.chromium.executablePath());
     const candidate = {},
       reference = {};
+    // one pass of a city on each build, the build that flies first alternating by city and then by pass, so neither build always
+    // flies first or last on a machine whose load drifts (a city's first flight is its coldest: its programs and files new)
+    const flyPass = async (city, pass, of) => {
+      const referenceFirst = passCount > 1 ? routes.indexOf(city) % 2 === 0 : city === routes[0];
+      const builds = baseline ? (referenceFirst ? [baseline, driver.BASE] : [driver.BASE, baseline]) : [driver.BASE];
+      for (const base of pass % 2 ? builds : [...builds].reverse()) {
+        const build = base === driver.BASE ? 'candidate' : 'reference';
+        if (guard) console.log(`guard: ${build} ${city}${of > 1 ? ` pass ${pass} of ${of}` : ''} ${base}`);
+        // a trace no display could have shown is flown again, up to three flights in all, before the guard gives up on it
+        let result;
+        for (let flight = 1; ; flight++) {
+          try {
+            result = await measure(browser, base, city);
+            break;
+          } catch (err) {
+            if (!guard || !traceFault(err) || flight >= 3) throw err;
+            console.log(`guard: ${build} ${city}: its trace could not be read (${err.message}); flown once more`);
+          }
+        }
+        ((base === driver.BASE ? candidate : reference)[city] ??= []).push(result);
+      }
+    };
     for (const city of snapshotRoute ? [snapshotRoute] : routes) {
       if (without) {
         const trials = city === routes[0] ? [null, without] : [without, null];
@@ -459,33 +482,21 @@ async function runCityFlights(
         assert.deepEqual(results[0].centre, results[1].centre, city + ': different flight routes');
         continue;
       }
-      // A city's first flight is its coldest (its programs and files new to the browser), so with several passes the build that
-      // flies it alternates by city; one pass keeps the reference first over the first city only, as it always was.
-      const referenceFirst = passCount > 1 ? routes.indexOf(city) % 2 === 0 : city === routes[0];
-      const builds = baseline ? (referenceFirst ? [baseline, driver.BASE] : [driver.BASE, baseline]) : [driver.BASE];
-      for (let pass = 1; pass <= passCount; pass++) {
-        // each pass reverses the last one's order, so neither build always flies first or last on a machine whose load drifts
-        for (const base of pass % 2 ? builds : [...builds].reverse()) {
-          const build = base === driver.BASE ? 'candidate' : 'reference';
-          if (guard) console.log(`guard: ${build} ${city}${passCount > 1 ? ` pass ${pass} of ${passCount}` : ''} ${base}`);
-          // a trace no display could have shown is flown again, up to three flights in all, before the guard gives up on it
-          let result;
-          for (let flight = 1; ; flight++) {
-            try {
-              result = await measure(browser, base, city);
-              break;
-            } catch (err) {
-              if (!guard || !traceFault(err) || flight >= 3) throw err;
-              console.log(`guard: ${build} ${city}: its trace could not be read (${err.message}); flown once more`);
-            }
-          }
-          ((base === driver.BASE ? candidate : reference)[city] ??= []).push(result);
-        }
-      }
+      for (let pass = 1; pass <= passCount; pass++) await flyPass(city, pass, passCount);
     }
     if (guard) {
       const warnings = [];
-      const failures = compareFlights(reference, candidate, { routes, gpuPattern, gpuLabel, sharedFloor, ...slacks, warnings });
+      const judge = () => compareFlights(reference, candidate, { routes, gpuPattern, gpuLabel, sharedFloor, ...slacks, warnings });
+      let failures = judge();
+      // a leg that fails on a noisy machine is flown once more on both builds before it is judged: a city whose own reference
+      // passes swing by tens of missed refreshes fails a lane that cannot reach it about as often as it passes one
+      const again = [...new Set(failures.map(failure => failure.split(' ')[0]))].filter(city => routes.includes(city));
+      if (passCount > 1 && again.length) {
+        console.log(`guard: ${again.join(', ')} failed a leg: each flown once more on both builds before the guard judges`);
+        for (const city of again) await flyPass(city, passCount + 1, passCount + 1);
+        warnings.length = 0;
+        failures = judge();
+      }
       // every pass's figures, leg by leg, once compareFlights has found every leg whole
       for (const city of routes)
         for (const [i, direction] of DIRECTIONS.entries()) {
