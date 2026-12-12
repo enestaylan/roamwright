@@ -25,7 +25,8 @@
 #   SIM_CENSUS_CONTRACT  name of the page's contract global to instrument; writes <name>-programs.json through the server
 #   SIM_CENSUS_SETTLE    seconds after ready before the program census is returned (default: 4)
 #   SIM_INIT_SCRIPT      a JavaScript file put into the page before its own scripts (as program-pricer.cjs writes); what it
-#                        posts to /__roamwright-report is written to <name>-report.json
+#                        posts to /__roamwright-report is written to <name>-report.json. A script that names no such post only
+#                        sets the page up (a kept setting, say), and the run waits for no report from it
 set -eu
 TOOLS_DIR=$(dirname "$0")
 REPO="${SIM_REPO:?SIM_REPO is required}"
@@ -134,8 +135,10 @@ if [ -n "$INIT_SCRIPT" ]; then
     exit 2
   }
   init=$INIT_SCRIPT
-  report="$OUT/$name-report.json"
-  rm -f "$report"
+  if grep -q '__roamwright-report' "$INIT_SCRIPT"; then
+    report="$OUT/$name-report.json"
+    rm -f "$report"
+  fi
 elif [ -n "$CENSUS_CONTRACT" ]; then
   init=$(mktemp "${TMPDIR:-/tmp}/roamwright-census.XXXXXX")
   made_init=$init
@@ -289,4 +292,5 @@ for e in entries:
 print(f"LOG: {count['error']} errors, {count['warn']} warnings, {count['perf']} performance problems in this run")
 sys.exit(1 if count["error"] else 0)
 PY
+step="ending, as the page returned no report"
 [ -z "${report_failed:-}" ] || exit 2

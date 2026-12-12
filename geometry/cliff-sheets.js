@@ -1,8 +1,9 @@
 /**
  * Large-scale bedded cliff faces wrapped as continuous creased rock sheets:
  * 1) `createBeddedButte`: a ridge-line limestone butte with stepped beds, a high fissure shelf,
- *    an arched foot cave, a broken skyline with clefts and top knobs, a stepped back slope, a
- *    concave talus apron, async `breathe()` chunking, and flanking outcrop stacks.
+ *    an arched foot cave, a broken skyline with clefts and top knobs, runnels worn down its face
+ *    by old rain, a stepped back slope, a concave talus apron, async `breathe()` chunking, and
+ *    flanking outcrop stacks.
  * 2) `createEscarpmentCliff`: a tall stratified escarpment cliff with scree toe, dipping hard/soft
  *    beds, vertical buttresses and gullies, grassy ledges, a tapering upland plateau, an analytical
  *    floor profile for flyers, and a carved switchback cliff stair (`buildSwitchbackStair`).
@@ -41,6 +42,7 @@ export const BEDDED_BUTTE_DEFAULTS = Object.freeze({
   knobs: 0.08,
   bays: 14,
   streaks: 0.16,
+  runnels: 0,
   nests: 0.4,
   faceShade: 0.9,
   keep: Object.freeze([35, 50]),
@@ -127,6 +129,7 @@ export function createBeddedButte(options = {}) {
     knobs: KNOBS,
     bays: BAYS,
     streaks: STREAKS,
+    runnels: RUNNELS,
     nests: NESTS,
     faceShade: FACE_SHADE,
     keep: KEEP,
@@ -157,6 +160,9 @@ export function createBeddedButte(options = {}) {
     const arch = CAVE.height * Math.sqrt(Math.max(0, 1 - (dz / (CAVE.half + 0.9)) ** 2));
     return CAVE.depth * sstep(CAVE.half + 0.9, CAVE.half, dz) * sstep(arch + 0.5, arch - 0.6, y);
   };
+  // the runnels old rain has worn down the face: channels a few metres wide at uneven spacing, straight down through every bed,
+  // `RUNNELS` metres deep at their middles (none when 0)
+  const runnel = z => (RUNNELS ? sstep(0.5, 0.82, vnoise(z * 0.21, 3.7, 929)) : 0);
   const faceX = (z, bed) => {
     const bays = BAYS * (vnoise(z * 0.017, 5.5, 926) - 0.5) * sstep(KEEP[0] - 5, KEEP[1], Math.abs(z));
     const buttress = 5.5 * (jointed(vnoise(z * 0.05, 3.1, 911), 4) - 0.35) * broken(z);
@@ -164,7 +170,7 @@ export function createBeddedButte(options = {}) {
       (1.6 * (jointed(vnoise(z * 0.17 + bed * 7.1, 1.7, 912), 3) - 0.3) + 1.1 * (jointed(vnoise(z * 0.21, bed * 3.3, 917), 2) - 0.5)) *
       broken(z);
     const cleft = bed >= SHELF_BED ? FISSURE.depth * sstep(FISSURE.half + 1.2, FISSURE.half, Math.abs(z)) : 0;
-    return lerp(CREST_X, 0, plan(z)) + bed * 1.1 + bays + buttress + chipped + cleft;
+    return lerp(CREST_X, 0, plan(z)) + bed * 1.1 + bays + buttress + chipped + cleft + RUNNELS * runnel(z);
   };
 
   async function build(O, ground, breathe = async () => {}) {
@@ -204,7 +210,7 @@ export function createBeddedButte(options = {}) {
       if (r >= FACE_ROWS.length) return dust.map(v => v * (0.9 + 0.2 * vnoise(p[0] * 0.08, z * 0.08, 916)));
       const streak = 1 - STREAKS * sstep(0.45, 0.8, vnoise(z * 0.55, p[1] * 0.025, 918)) * (0.5 + 0.5 * vnoise(z * 0.06, 1.3, 921));
       const nest = 1 - NESTS * sstep(0.8, 0.86, vnoise(z * 0.42, p[1] * 0.5, 920)) * broken(z);
-      const shade = FACE_SHADE * (0.88 + 0.22 * vnoise(z * 0.21, p[1] * 0.21, 916)) * streak * nest;
+      const shade = FACE_SHADE * (0.88 + 0.22 * vnoise(z * 0.21, p[1] * 0.21, 916)) * streak * nest * (1 - 0.3 * runnel(z)); // wet stain down a runnel
       const dark = 1 - 0.9 * sstep(0.6, 4, caveDepth(z, p[1] - footY(z)));
       return color(BED_TONES[FACE_ROWS[r][1]]).map(v => v * shade * dark);
     };

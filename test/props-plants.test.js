@@ -87,6 +87,8 @@ const PROPS = {
   mangonel: (P, B, R) => P.propMangonel(B, R),
   'mangonel cocked': (P, B, R) => P.propMangonel(B, R, true),
   shot: (P, B, R) => P.propShotPile(B, R),
+  'siege tower': (P, B, R) => P.propSiegeTower(B, R),
+  'siege tower neglected': (P, B, R) => P.propSiegeTower(B, R, true, 0.9),
 };
 
 test('every prop builds sound, finite parts, the same from the same seed', () => {
@@ -500,6 +502,25 @@ test('a trebuchet stands on its sills, its arm cocked down behind it or hanging 
   // at rest the long arm stands up over the frame
   assert.ok(rest.top > T.axleHeight + T.armLength * (1 - T.shortShare) * 0.9);
   assert.ok(Math.abs(small.top - cocked.top * 0.5) < 0.1, 'a scale scales the whole engine');
+});
+
+test('a siege tower stands on its wheels to its storeys, a sound one hung with hides, a neglected one bare', () => {
+  const one = world(5),
+    { tower: T } = SIEGE_ENGINE;
+  const sound = reachOf(one, (B, R) => one.props.propSiegeTower(B, R, false)),
+    bare = reachOf(one, (B, R) => one.props.propSiegeTower(B, R, true)),
+    small = reachOf(one, (B, R) => one.props.propSiegeTower(B, R, false, 0.5)),
+    floors = T.storey * T.storeys + T.wheel;
+  assert.ok(sound.bottom > -0.2 && sound.bottom <= 0.01, 'its wheels stand on the ground');
+  assert.ok(sound.top > floors && sound.top < floors + T.bridge + 1.5, 'its posts and drawn-up bridge stand over the top floor');
+  assert.ok(bare.top < sound.top, "a neglected tower's bridge hangs down");
+  assert.ok(Math.abs(small.top - sound.top * 0.5) < 0.2, 'a scale scales the whole tower');
+  const hides = neglected => {
+    const kit = one.houseKit.kitNew();
+    one.houseKit.kitAt(kit, 0, 0, 0, 0, false, (B, R) => one.props.propSiegeTower(B, R, neglected), mulberry32(3));
+    return kit.cloth.parts(true).position.length;
+  };
+  assert.ok(hides(true) < hides(false) / 3, 'a neglected tower has lost most of its hides');
 });
 
 test('a mangonel loosed leans its arm on the stop; cocked, the arm lies back along the frame', () => {
