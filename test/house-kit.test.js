@@ -626,6 +626,11 @@ test('a keep stands on a battered base under a crenellated parapet, its walls pi
   assert.ok(trimOf(flat) > 0 && trimOf(plain) === 0, 'leaves only where there is a door');
   // the same spec builds the same keep
   assert.deepEqual(kit.housesFromSpecs([keep()]).kits, flat.kits);
+  // an old keep's parapet has lost some of its merlons, the same ones each time
+  const stoneOf = built => built.kits[KIT_KEYS.indexOf('stone')].position.length;
+  const broken = kit.housesFromSpecs([keep({ keep: { broken: 0.35 } })]);
+  assert.ok(stoneOf(broken) < stoneOf(flat), 'fewer merlons stand');
+  assert.deepEqual(kit.housesFromSpecs([keep({ keep: { broken: 0.35 } })]).kits, broken.kits);
 });
 
 test('TOWN_HOUSE_METRICS exposes frozen storey and tower dimensions', () => {

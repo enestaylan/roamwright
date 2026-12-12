@@ -7,7 +7,7 @@
  * @module
  */
 
-import { lerp } from '../math/scalar.js';
+import { lerp, sstep as smooth } from '../math/scalar.js';
 import { defaultRockNoise, rockSheet } from './creased-sheet.js';
 import { C as defaultColor } from './primitives.js';
 
@@ -34,6 +34,17 @@ export const SHORE_CLIFF_DEFAULTS = Object.freeze({
   /** The beds' tones, bottom to top in turn; the weed below the tide. */
   tones: Object.freeze([0x4a4843, 0x524f49, 0x45433e, 0x56534c, 0x4d4b45]),
   weed: 0x2f3a30,
+  /** How fast the face's breaking changes from row to row (against 0.43 from column to column): low, and the face is fluted
+   * in upright ribs and runnels; high, and it is broken in ledges. */
+  grain: 0.71,
+  /** Columns along the face over which the beds' tones keep their order before shifting one bed on (0: never shifting). */
+  shift: 11,
+  /** How dark the weathering streaks running down the face go (0: none): darker columns, the same from foot to top. */
+  streaks: 0,
+  /** The share of the face pitted (0: none): pits dented into it and darkened, as a face battered or rotted out. */
+  pocks: 0,
+  /** How deep a pit is dented, metres. */
+  pit: 0.9,
   seed: 1,
 });
 
@@ -87,6 +98,8 @@ export function buildShoreCliff(
     c.water = waterAt(c.x, c.z);
     c.up = c.top >= c.water + o.least && !skip(c.x, c.z);
   }
+  // a column's weathering streak: darker in runs down the face, the same at every height (about a third of the face streaked)
+  const streakOf = i => (o.streaks ? 1 - o.streaks * smooth(0.45, 0.62, noise(i * 0.37 + o.seed * 2.9, 0.5, 814)) : 1);
   let built = 0,
     from = -1;
   for (let i = 0; i <= cols.length; i++) {
@@ -112,7 +125,7 @@ export function buildShoreCliff(
       for (let i = from; i <= to; i++) {
         const c = cols[i],
           bulge = (noise(i * 0.13 + o.seed * 3.3, r * 0.12, 813) - 0.5) * 2 * o.bulge,
-          jag = (noise(i * 0.43 + o.seed * 7.1, r * 0.71, 811) - 0.5) * 2 * o.jag + bulge;
+          jag = (noise(i * 0.43 + o.seed * 7.1, r * o.grain, 811) - 0.5) * 2 * o.jag + bulge;
         const water = c.water;
         let y, out, tone;
         if (r === 0) {
@@ -127,8 +140,12 @@ export function buildShoreCliff(
           const f = (r - 1) / span;
           y = lerp(water + o.tide, c.top, f);
           out = jag * (r === span + 1 ? 0.3 : 1) - o.lean * (y - water);
-          const shade = 0.88 + 0.24 * noise(i * 0.21, r * 1.3 + o.seed, 812);
-          tone = bed(r + ((i / 11) | 0)).map(v => v * shade);
+          let shade = (0.88 + 0.24 * noise(i * 0.21, r * 1.3 + o.seed, 812)) * streakOf(i);
+          if (o.pocks && r <= span && smooth(0.25, 0.85, noise(i * 0.93 + o.seed * 5.7, r * 1.71, 815)) > 1 - o.pocks) {
+            out -= o.pit;
+            shade *= 0.62;
+          }
+          tone = bed(r + (o.shift ? (i / o.shift) | 0 : 0)).map(v => v * shade);
         } else {
           // the lip, back on the land's edge
           y = c.top - 0.3;

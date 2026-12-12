@@ -92,6 +92,28 @@ test('a port has a dug harbour, a quay, climbing streets, a hill and a terrace u
   assert.equal(site.paved, 1, "inside the walls the ground is the town's own");
 });
 
+test('a port grown round several rises raises each of its hills', () => {
+  const ground = createTownGround({ fbm, vnoise, site: blankSite() }),
+    plan = { ...port, hill: null, hills: [port.hill, { u: -120, v: 90, h: 22, r: 40 }] },
+    one = townFrame({ id: 'one', plan: port, x: 0, z: 0, water: 0 }),
+    several = townFrame({ id: 'several', plan, x: 0, z: 0, water: 0 }),
+    at = (f, u, v) => ground.groundAt(f, ...f.world(u, v), 5);
+  assert.equal(at(several, 60, 180), at(one, 60, 180), 'a hill of the list stands as the single hill does');
+  assert.ok(at(several, -120, 90) > at(one, -120, 90) + 20, 'and the second rises where the plan puts it');
+  assert.equal(at(several, 0, 20), at(one, 0, 20), 'the quay between them is left level');
+  const broad = townFrame({
+      id: 'broad',
+      plan: { ...port, hill: null, hills: [{ u: 60, v: 180, h: 15, r: 50, top: 0.3, skirt: 0 }] },
+      x: 0,
+      z: 0,
+      water: 0,
+    }),
+    bare = townFrame({ id: 'bare', plan: { ...port, hill: null }, x: 0, z: 0, water: 0 });
+  assert.ok(at(broad, 60, 180) > at(bare, 60, 180) + 14, 'a broad rise keeps its height at its middle');
+  assert.ok(at(broad, 60, 180 + 30) - at(bare, 60, 210) < at(one, 60, 210) - at(bare, 60, 210) - 3, 'and falls sooner, on a gentler flank');
+  assert.equal(at(broad, 60, 180 + 120), at(bare, 60, 300), 'with no skirt about its foot');
+});
+
 test("a port's water's edge can step off its line, its apron run deeper, and a low shore stand in for its quay", () => {
   const site = blankSite(),
     ground = createTownGround({ fbm, vnoise, site }),
