@@ -95,8 +95,8 @@ export function buildShoreCliff(
     c.water = waterAt(c.x, c.z);
     c.up = c.top >= c.water + o.least && !skip(c.x, c.z);
   }
-  // a column's weathering streak: darker in runs down the face, the same at every height
-  const streakOf = i => (o.streaks ? 1 - o.streaks * smooth(0.5, 0.8, noise(i * 0.37 + o.seed * 2.9, 0.5, 814)) : 1);
+  // a column's weathering streak: darker in runs down the face, the same at every height (about a third of the face streaked)
+  const streakOf = i => (o.streaks ? 1 - o.streaks * smooth(0.45, 0.62, noise(i * 0.37 + o.seed * 2.9, 0.5, 814)) : 1);
   let built = 0,
     from = -1;
   for (let i = 0; i <= cols.length; i++) {
@@ -138,7 +138,7 @@ export function buildShoreCliff(
           y = lerp(water + o.tide, c.top, f);
           out = jag * (r === span + 1 ? 0.3 : 1) - o.lean * (y - water);
           let shade = (0.88 + 0.24 * noise(i * 0.21, r * 1.3 + o.seed, 812)) * streakOf(i);
-          if (o.pocks && r <= span && noise(i * 0.93 + o.seed * 5.7, r * 1.71, 815) > 1 - o.pocks) {
+          if (o.pocks && r <= span && smooth(0.25, 0.85, noise(i * 0.93 + o.seed * 5.7, r * 1.71, 815)) > 1 - o.pocks) {
             out -= o.pit;
             shade *= 0.62;
           }
