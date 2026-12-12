@@ -70,4 +70,9 @@ test('a weathered shore cliff is streaked down its face and pitted, and is the p
   assert.ok(darker > weathered.v.length * 0.1, `parts of it are darker (${darker} of ${weathered.v.length})`);
   const pitted = weathered.v.filter((p, i) => Math.abs(p.z - plain.v[i].z) > 0.5).length;
   assert.ok(pitted > 0, `some of it is dented in (${pitted})`);
+  // a fluted face: its breaking changes slowly up the face, the same face otherwise
+  const fluted = colourKeeper();
+  buildShoreCliff(fluted, line, { top, water: 0, look: { grain: 0.1 } });
+  assert.equal(fluted.v.length, plain.v.length);
+  assert.notDeepEqual(fluted.v, plain.v, 'the grain changes the face');
 });

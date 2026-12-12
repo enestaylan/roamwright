@@ -34,6 +34,9 @@ export const SHORE_CLIFF_DEFAULTS = Object.freeze({
   /** The beds' tones, bottom to top in turn; the weed below the tide. */
   tones: Object.freeze([0x4a4843, 0x524f49, 0x45433e, 0x56534c, 0x4d4b45]),
   weed: 0x2f3a30,
+  /** How fast the face's breaking changes from row to row (against 0.43 from column to column): low, and the face is fluted
+   * in upright ribs and runnels; high, and it is broken in ledges. */
+  grain: 0.71,
   /** Columns along the face over which the beds' tones keep their order before shifting one bed on (0: never shifting). */
   shift: 11,
   /** How dark the weathering streaks running down the face go (0: none): darker columns, the same from foot to top. */
@@ -122,7 +125,7 @@ export function buildShoreCliff(
       for (let i = from; i <= to; i++) {
         const c = cols[i],
           bulge = (noise(i * 0.13 + o.seed * 3.3, r * 0.12, 813) - 0.5) * 2 * o.bulge,
-          jag = (noise(i * 0.43 + o.seed * 7.1, r * 0.71, 811) - 0.5) * 2 * o.jag + bulge;
+          jag = (noise(i * 0.43 + o.seed * 7.1, r * o.grain, 811) - 0.5) * 2 * o.jag + bulge;
         const water = c.water;
         let y, out, tone;
         if (r === 0) {
