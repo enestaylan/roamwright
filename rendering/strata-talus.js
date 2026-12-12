@@ -44,10 +44,12 @@ export function meshTalusStones({ plan, shapes, material, parent, cells, groundT
       );
     }
     mesh.computeBoundingSphere();
+    if (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array) mesh.computeBoundingBox();
     mesh.castShadow = mesh.receiveShadow = true;
     lo.instanceMatrix = mesh.instanceMatrix;
     lo.instanceColor = mesh.instanceColor;
     lo.boundingSphere = mesh.boundingSphere;
+    if (mesh.boundingBox) lo.boundingBox = mesh.boundingBox;
     lo.receiveShadow = true;
     lo.visible = false;
     mesh.matrixAutoUpdate = lo.matrixAutoUpdate = false;

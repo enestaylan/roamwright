@@ -59,6 +59,8 @@ const _cc = new THREE.Color();
  * @param {() => { id: string, ground: (x: number, z: number) => number, colliders?: number }} config.getSpace Returns active space.
  * @param {() => number} [config.getCrowdQuality] Returns crowd density multiplier `(0, 1]`.
  * @param {() => number} [config.getDetailScale] Optional multiplier scaling near/medium/light LOD handover distances (defaults to `1`).
+ * @param {() => number} [config.getMaxLod] Optional cap on rigged crowd LOD tier `0..3` (`3` near, `2` medium, `1` light, `0` distant/remote only; defaults to `3`).
+ * @param {() => number} [config.getRemoteScale] Optional multiplier scaling distant-to-remote and packed-press handover distances (defaults to `1`).
  * @param {() => boolean} [config.getDepthFirst] Optional predicate controlling whether crowd depth-first prepass meshes draw (defaults to `true`).
  * @param {object[]} config.crowds Registered crowd groups array.
  * @param {ReturnType<import('./crowd-batches.js').createCrowdBatches>} config.batches Batch manager.
@@ -110,6 +112,8 @@ export function createCrowdUpdater({
   getSpace,
   getCrowdQuality = () => 1,
   getDetailScale = () => 1,
+  getMaxLod = () => 3,
+  getRemoteScale = () => 1,
   getDepthFirst = () => true,
   crowds,
   batches,
@@ -156,9 +160,12 @@ export function createCrowdUpdater({
     view.posed = 0;
     const lens = detailLens(camera, REFERENCE_FOV),
       detailScale = clamp(getDetailScale(), 0.25, 2),
-      inside = (REMOTE_FROM - REMOTE_EDGE) * lens,
-      outside = (REMOTE_FROM + REMOTE_EDGE) * lens;
+      remoteScale = clamp(getRemoteScale(), 0.1, 2),
+      inside = (REMOTE_FROM - REMOTE_EDGE) * lens * remoteScale,
+      outside = (REMOTE_FROM + REMOTE_EDGE) * lens * remoteScale;
     view.lens = lens;
+    view.maxLod = clamp(Math.floor(getMaxLod()), 0, 3);
+    view.remoteScale = remoteScale;
     view.detailInvSq = 1 / (detailScale * detailScale);
     view.remoteIn = inside * inside;
     view.remoteOut = outside * outside;
@@ -240,7 +247,8 @@ export function createCrowdUpdater({
     const d2 = (x - cp.x) ** 2 + (y + 0.92 * scale - cp.y) ** 2 + (z - cp.z) ** 2;
     let batch = null;
     if (press) {
-      const lens2 = view.lens * view.lens,
+      const pressLens = view.lens * view.remoteScale,
+        lens2 = pressLens * pressLens,
         pressBatch = b.press || remote,
         pressUnshadowed = b.pressUnshadowed || remoteUnshadowed;
       if (press >= 2) {
@@ -254,9 +262,11 @@ export function createCrowdUpdater({
       }
     }
     if (!batch) {
-      g.lod = detailLevel(d2 * view.detailInvSq, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP);
+      g.lod = view.maxLod
+        ? Math.min(view.maxLod, detailLevel(d2 * view.detailInvSq, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP))
+        : 0;
       if (!variant.lod) {
-        if (inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens)) batches.wantLook(variant);
+        if (view.maxLod && inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens)) batches.wantLook(variant);
         g.lod = 0;
       }
       if (inCamera && g.lod && !g.fall && onFootShade) onFootShade(x, y, z, scale, d2);

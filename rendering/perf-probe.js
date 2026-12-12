@@ -12,6 +12,7 @@ import {
   measureAnisotropicReads,
   measureDimmedLights,
   measureGroundParts,
+  measureLowTrials,
   measureMirror,
   measurePassEveryOther,
   measurePostPasses,
@@ -25,6 +26,7 @@ import {
   measureNearMaterialParts,
   visibleParts,
 } from './perf-probe-meshes.js';
+import { measureWholeSceneBrdf, setObjectsDrawn } from './perf-probe-cuts.js';
 import { measureVisibleStalls } from './frame-stalls.js';
 import { measureNearDraws } from './perf-probe-draws.js';
 import { runNearDensityProbe } from './perf-probe-density.js';
@@ -52,6 +54,7 @@ const SETTLE_MS = 12000,
  * @param {{ get: (name: string) => string | null }} options.query Opening URL query parameters (`URLSearchParams`).
  * @param {{ mode: string, quality: string, frame: number }} options.state Live engine state.
  * @param {THREE.Scene} options.scene Active world scene.
+ * @param {THREE.Scene|null} [options.fxScene=null] Optional separate effects/particles scene.
  * @param {THREE.Camera} options.camera Active view camera.
  * @param {THREE.WebGLRenderer} options.renderer Active renderer.
  * @param {object} options.post Post-processing state (`on`, `samples`, `taa`, `scale`, `bloom`, `aoScene`).
@@ -96,6 +99,7 @@ export async function runSelfProbe(options) {
     query,
     state,
     scene,
+    fxScene = null,
     camera,
     renderer,
     post,
@@ -186,6 +190,7 @@ export async function runSelfProbe(options) {
   }
 
   if (mode === 'route') {
+    const burst = query.has('burst') ? createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') }) : null;
     await wait(settleMs);
     const world = getWorld();
     const legs = await flyProbeRoute({
@@ -197,14 +202,12 @@ export async function runSelfProbe(options) {
       legs: routeLegs,
       wait,
       nextFrame,
-    });
+    }).finally(() => burst?.stop());
     for (const leg of legs) noteLog('note', `probe at ${state.quality}, flown ${leg}`);
     return;
   }
 
-  if (mode === 'burst') {
-    createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') });
-  }
+  if (mode === 'burst') createFrameBurst({ renderer, noteLog, observeReplies, measureFence: query.has('fence') });
 
   holdQuality(true);
   holdPace(true);
@@ -273,6 +276,10 @@ export async function runSelfProbe(options) {
       clock,
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}: ${part}`);
+  } else if (mode === 'mediumbrdf') {
+    const only = query.get('cuts')?.split(',') ?? null;
+    for (const part of await measureWholeSceneBrdf(sampler, { renderer, scene, camera, wait, only, rebuiltMs }))
+      noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'meshlight') {
     const told = await measureNearLightParts(sampler, { renderer, scene, camera, wait, rebuiltMs });
     for (const part of told.split('; ')) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
@@ -322,7 +329,7 @@ export async function runSelfProbe(options) {
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'families') {
-    for (const part of await measureMeshFamilies(sampler, scene, query.get('group')))
+    for (const part of await measureMeshFamilies(sampler, scene, query.get('group'), fxScene))
       noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'count' || mode === 'burst') {
     const counts = async () => [await shown(), await shown(), await shown()].join(' ');
@@ -342,25 +349,18 @@ export async function runSelfProbe(options) {
   }
 
   if (mode === 'lows') {
-    const counts = async () => [await shown(), await shown(), await shown()].join(' '),
-      own = presets[state.quality],
-      told = [`as it is ${await counts()}`],
-      trials = parseLowTrials(query.get('set'), presets, lowGroups);
-    for (const [keys, values] of trials) {
-      const kept = keys.map(key => own[key]);
-      keys.forEach((key, at) => (own[key] = values[at]));
-      applyQuality(state.quality);
-      if (keys[0] === 'farShadow' && setFarShadow) {
-        setFarShadow(values[0]);
-        await wait(recompiledMs);
-      }
-      await wait(settleMs);
-      told.push(`with ${keys.map((key, at) => `${key} ${values[at]}`).join(', ')} ${await counts()}`);
-      keys.forEach((key, at) => (own[key] = kept[at]));
-    }
-    applyQuality(state.quality);
-    await wait(settleMs);
-    told.push(`as it is again ${await counts()}`);
+    const told = await measureLowTrials(sampler, {
+      own: presets[state.quality],
+      qualityName: state.quality,
+      trials: parseLowTrials(query.get('set'), presets, lowGroups),
+      applyQuality,
+      setFarShadow,
+      wait,
+      settleMs,
+      rebuiltMs,
+      recompiledMs,
+      byTurnsMode: requestedTurns > 0,
+    });
     for (const part of told) noteLog('note', `probe at ${state.quality}: ${part}`);
   }
 
@@ -376,17 +376,12 @@ export async function runSelfProbe(options) {
     frames = await shown(),
     shadows = renderer.shadowMap,
     { drawn, meshes } = visibleParts(scene),
-    show = on => {
-      for (const child of drawn) child.visible = on;
-    };
+    savedLayers = new Map(),
+    show = on => setObjectsDrawn(drawn, on, savedLayers);
   const shares = await measureScriptShares({ renderer, scene, camera, getFrame: () => state.frame, wait, clock });
   const ground = scene.getObjectsByProperty('name', 'ground'),
-    showGround = on => {
-      for (const piece of ground) piece.visible = on;
-    },
-    showKind = (kind, on) => {
-      for (const mesh of meshes[kind]) mesh.visible = on;
-    },
+    showGround = on => setObjectsDrawn(ground, on, savedLayers),
+    showKind = (kind, on) => setObjectsDrawn(meshes[kind], on, savedLayers),
     hud = hudElement();
   const without = {
     shadowRedraw: await shownWithout(

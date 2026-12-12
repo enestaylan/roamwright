@@ -232,3 +232,36 @@ export function writeWaterDepth(depth, k, water, ground, shelter, inland) {
  * @returns {number} Metres of water.
  */
 export const readWaterDepth = (depth, k) => depth[k * 4] / DEPTH_BYTES_A_METRE - WATER_DEPTH.below;
+
+/**
+ * The depth channel of a water body standing at its own level over part of a land (a flood, a lake raised by a dam, a
+ * sea let into a basin), the land's ground under it read point by point: a grid of `cols` by `rows` points `step` metres apart
+ * from (`x0`, `z0`), four bytes a point as {@link writeWaterDepth} writes them, inland and sheltered. Over the last `shore`
+ * metres inside its edge the water is written as standing a little under the ground, so a sheet laid over the rectangle fades
+ * out there instead of ending in a straight line where the ground lies under the level.
+ * @param {object} options
+ * @param {number} options.x0 - World X of the grid's first column, in metres.
+ * @param {number} options.z0 - World Z of the grid's first row, in metres.
+ * @param {number} options.cols - Points across X.
+ * @param {number} options.rows - Points across Z.
+ * @param {number} options.step - Metres between points.
+ * @param {number} options.level - The water's level.
+ * @param {(x: number, z: number) => number} options.ground - The ground's height at a point.
+ * @param {number} [options.shore=0] - Metres inside the edge over which the water fades out.
+ * @returns {Uint8Array} The channel, `cols * rows * 4` bytes, row by row.
+ */
+export function raisedWaterDepth({ x0, z0, cols, rows, step, level, ground, shore = 0 }) {
+  const depth = new Uint8Array(cols * rows * 4),
+    dry = WATER_DEPTH.below * 0.5; // metres under the ground the faded water is written as standing
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const x = x0 + i * step,
+        z = z0 + j * step,
+        h = ground(x, z),
+        inside = Math.min(i, j, cols - 1 - i, rows - 1 - j) * step,
+        kept = shore > 0 ? clamp(inside / shore, 0, 1) : 1,
+        water = lerp(Math.min(level, h - dry), level, kept);
+      writeWaterDepth(depth, j * cols + i, water, h, 1, true);
+    }
+  return depth;
+}

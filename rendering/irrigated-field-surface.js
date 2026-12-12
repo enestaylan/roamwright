@@ -230,14 +230,20 @@ export function createIrrigatedFieldSurface({
       float lineCover(float d, float reach, float px) { return clamp((min(d + 0.5 * px, reach) - max(d - 0.5 * px, -reach)) / max(px, 1e-3), 0.0, 1.0); }`;
 
   // The fields under a pixel, in the ground's map_fragment: nothing in it asks the GPU for a derivative.
+  // Since fBest <= 1, fReach = fBest * slopes.b cannot exceed slopes.b; guarding by max(0.004, minReach) skips the city/river
+  // search completely on ground too sparse to ever produce parcels or canals.
   const FIELDS = `/* glsl */
-      if (slopes.b > 0.004) {
+      if (slopes.b > ${f(Math.max(0.004, minReach))} && length(spanX) + length(spanY) < ${f(SEEN_A[1] + SEEN_B[1])}) {
         // Evaluate the same reach for every city as the ground plan. A strict comparison keeps the first city in a tie.
-        float fWander = (fieldNoise(vWP.xz / ${f(WANDER_SPAN)}, ${WANDER_SEED}) - 0.5) * ${f(2 * WANDER_REACH)};
+        // Defer fWander until a pixel is within a city's or river's reach, and stop once unused sentinel slots start.
+        float fWander = 0.0; bool hasWander = false;
         float fBest = 0.0; int fCi = -1;
         for (int i = 0; i < ${CITIES}; i++) {
+          if (uFieldCity[i].x > 1e8) break;
           vec2 c = cityAt(uFieldCity[i], vWP.xz);
           float outside = max(max(abs(c.x) - uFieldPlan[i].x, c.y - uFieldPlan[i].y), -c.y);
+          if (outside <= ${f(FROM[0])} || outside >= ${f(REACH[1] + WANDER_REACH)}) continue;
+          if (!hasWander) { fWander = (fieldNoise(vWP.xz / ${f(WANDER_SPAN)}, ${WANDER_SEED}) - 0.5) * ${f(2 * WANDER_REACH)}; hasWander = true; }
           float k = smoothstep(${f(FROM[0])}, ${f(FROM[1])}, outside) * (1.0 - smoothstep(${f(REACH[0])} + fWander, ${f(REACH[1])} + fWander, outside));
           if (k > fBest) { fBest = k; fCi = i; }
           if (fBest == 1.0) break;
@@ -251,7 +257,11 @@ export function createIrrigatedFieldSurface({
           else { fAB = c; fAlong = vec2(F.z, -F.w); fOut = vec2(-F.w, -F.z); }
         }
         float fRiverD = slopes.a * ${f(RIVER_FIELDS)};
-        float fRiver = fRiverD < ${f(RIVER[1] + WANDER_REACH)} ? 1.0 - smoothstep(${f(RIVER[0])}, ${f(RIVER[1])} + fWander * 0.5, fRiverD) : 0.0;
+        float fRiver = 0.0;
+        if (fRiverD < ${f(RIVER[1] + WANDER_REACH)}) {
+          if (!hasWander) { fWander = (fieldNoise(vWP.xz / ${f(WANDER_SPAN)}, ${WANDER_SEED}) - 0.5) * ${f(2 * WANDER_REACH)}; hasWander = true; }
+          fRiver = 1.0 - smoothstep(${f(RIVER[0])}, ${f(RIVER[1])} + fWander * 0.5, fRiverD);
+        }
         if (fRiver > fBest || (fBest <= 0.0 && uFieldGrid > 0.5)) { // or a river's, to the land's own grid, or the land's own fields
           fBest = max(fRiver, fBest <= 0.0 && uFieldGrid > 0.5 ? 1.0 : 0.0); fSeed = ${RIVER_SEED}; fAlong = vec2(${f(Math.cos(RIVER_YAW))}, ${f(-Math.sin(RIVER_YAW))}); fOut = vec2(${f(Math.sin(RIVER_YAW))}, ${f(Math.cos(RIVER_YAW))});
           fAB = vec2(dot(vWP.xz, fAlong), dot(vWP.xz, fOut));
@@ -271,7 +281,6 @@ export function createIrrigatedFieldSurface({
             float fK = smoothstep(fKeep - ${f(KEEP[2])}, fKeep + ${f(KEEP[2])}, fReach) * fWhole;       // how far this parcel is worked,
             float fNet = max(fK, smoothstep(${f(NET[0])}, ${f(NET[1])}, fReach) * fWhole);              // and how far the bunds and canals run here, worked or fallow
             if (fNet > 0.0) {
-              ${prepareGrain}
               float fWidth = ${f(CELL[0])} / fStrips, fAcross = (fIn.x * fStrips - fStrip) * fWidth;
               float fEdge = min(fAcross, fWidth - fAcross), fEnd = min(fIn.y, 1.0 - fIn.y) * ${f(CELL[1])};
               float fRun = floor(fCell.x / ${f(CANAL_RUN)}), fInRun = fCell.x - fRun * ${f(CANAL_RUN)};
@@ -282,6 +291,7 @@ export function createIrrigatedFieldSurface({
               float fSide = min(fEdge - ${f(BUND)}, fFeeder - ${f(VERGE)}), fRowEnd = fEnd - mix(${f(BUND)}, ${f(VERGE)}, fLateral);
               float fCover = fK * fSeen * clamp(fSide / max(fSpanA * ${f(EDGE_SOFT[0])}, ${f(EDGE_SOFT[1])}) + 0.5, 0.0, 1.0) * clamp(fRowEnd / max(fSpanB * ${f(EDGE_SOFT[0])}, ${f(EDGE_SOFT[1])}) + 0.5, 0.0, 1.0);
               if (fCover > 0.004) {
+                ${prepareGrain}
                 float fPick = fieldHash(fId, fC.y, fSeed + 3), fTint = fieldHash(fId, fC.y, fSeed + 4), fDone = fieldHash(fId, fC.y, fSeed + 6);
                 int fUse = int(${useOf} + 0.5);
                 const float FIELD_KIND[${USES.length}] = float[${USES.length}](${KIND_OF});
@@ -293,6 +303,7 @@ export function createIrrigatedFieldSurface({
               }
               // the dry bund between two parcels, trodden pale along its top: a rounded ridge in the relief
               if (fEdge < max(${f(BUND)} + 0.5 * fSpanA, ${f(BUND * 1.8)}) || (fLateral < 0.5 && fEnd < max(${f(BUND)} + 0.5 * fSpanB, ${f(BUND * 1.8)}))) {
+                ${prepareGrain}
                 float fBund = max(lineCover(fEdge, ${f(BUND)}, fSpanA), lineCover(fEnd, ${f(BUND)}, fSpanB) * (1.0 - fLateral)) * fNet * fSeen;
                 float fRidge = max(1.0 - smoothstep(0.0, ${f(BUND * 1.8)}, fEdge), (1.0 - smoothstep(0.0, ${f(BUND * 1.8)}, fEnd)) * (1.0 - fLateral)) * fNet * fSeen;
                 vec3 fDry = ${flat(earth, 0.86)} * (0.8 + 0.3 * d2.r) * (0.84 + 0.3 * grit) * (1.0 + 0.16 * fRidge * fRidge);
@@ -303,6 +314,7 @@ export function createIrrigatedFieldSurface({
               float fLatEnd = mix(${f(NO_CANAL)}, fEnd, fLateral);
               float fCanalD = min(fLatEnd, fFeeder), fCanalPx = fFeeder < fLatEnd ? fSpanA : fSpanB;
               if (fCanalD < max(${f(Math.max(VERGE, BANK, WATER))} + 0.5 * fCanalPx, ${f(Math.max(BANK + 0.4, WATER * 1.2))})) {
+                ${prepareGrain}
                 float fWater = lineCover(fCanalD, ${f(WATER)}, fCanalPx), fBank = lineCover(fCanalD, ${f(BANK)}, fCanalPx), fVerge = lineCover(fCanalD, ${f(VERGE)}, fCanalPx);
                 float fWeeds = smoothstep(0.35, 0.75, 0.6 * smoothstep(0.74, 0.96, d2.g) + 0.4 * smoothstep(0.76, 0.96, fleck));
                 vec3 fGreen = mix(${flat(earth, 0.9)}, ${flat(weeds, 0.9)}, 0.45 + 0.5 * fWeeds) * (0.85 + 0.3 * grit);

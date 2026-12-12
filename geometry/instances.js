@@ -84,6 +84,7 @@ function instancedTwin(geometry, material, mesh) {
   twin.instanceColor = mesh.instanceColor;
   twin.count = mesh.count;
   twin.boundingSphere = mesh.boundingSphere;
+  if (mesh.boundingBox) twin.boundingBox = mesh.boundingBox;
   return twin;
 }
 
@@ -117,6 +118,7 @@ class Copies {
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
     mesh.computeBoundingSphere();
+    if (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array) mesh.computeBoundingBox();
     if (shadow) markStill(mesh);
     this.matrices = this.colours = null;
     if (parent) parent.add(mesh);
@@ -170,7 +172,10 @@ function placeInstances({
   mesh.count = count;
   mesh.castShadow = castShadow;
   mesh.receiveShadow = receiveShadow;
-  if (computeBounds && count > 0) mesh.computeBoundingSphere();
+  if (computeBounds && count > 0) {
+    mesh.computeBoundingSphere();
+    if (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array) mesh.computeBoundingBox();
+  }
   if (parent) parent.add(mesh);
   return mesh;
 }
@@ -207,6 +212,7 @@ export function createShapeBatches(shapes, maxInstances) {
         mesh.receiveShadow = receiveShadow;
         mesh.matrixAutoUpdate = false;
         mesh.computeBoundingSphere();
+        if (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array) mesh.computeBoundingBox();
         if (group) group.add(mesh);
         meshes.push(mesh);
       });

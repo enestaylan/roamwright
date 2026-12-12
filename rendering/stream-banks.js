@@ -51,6 +51,7 @@ export function meshStreamBanks({ plans, stone, log, parent, colours = STREAM_BA
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
     mesh.computeBoundingSphere();
+    if (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array) mesh.computeBoundingBox();
     parent.add(mesh);
     const drift = logs.length / 7;
     if (!drift) continue;
@@ -71,6 +72,7 @@ export function meshStreamBanks({ plans, stone, log, parent, colours = STREAM_BA
     wood.castShadow = wood.receiveShadow = true;
     wood.matrixAutoUpdate = false;
     wood.computeBoundingSphere();
+    if (wood.geometry.boundingBox || wood.geometry.attributes?.position?.array) wood.computeBoundingBox();
     parent.add(wood);
   }
 }

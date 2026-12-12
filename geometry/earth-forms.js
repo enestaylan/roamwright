@@ -1,0 +1,192 @@
+/**
+ * Earth heaped by hand or by water on a land, raised over its ground as meshes of their own: a ramp from a height down onto a
+ * plain (a slump fanning off a mound, a siege ramp, a causeway's approach), a bank a road is carried on along a line (an old
+ * causeway, a dyke), and a ridge along a line (a riverbank, a spoil heap, a gully's side). Each is given as rows of points
+ * across it, laid one after another along it, and turned into lit, coloured triangles by {@link layEarthRows}; the rows reach a
+ * little under the ground at their edges, so the form rises out of the land with no seam. Pure arithmetic, worker-safe.
+ * @module
+ */
+
+import { clamp, lerp } from '../math/scalar.js';
+
+/** The shape of the earth forms, in metres unless said. */
+export const EARTH_FORM = Object.freeze({
+  /** How far under the ground a form's outer edge is laid, so its flank meets the land without a seam. */
+  sink: 0.45,
+  /** A bank's or a ridge's samples along its line. */
+  spacing: 4,
+  /** Metres of line over which a bank's crown evens out the ground's rise and fall. */
+  smooth: 60,
+  /** The least a bank's crown stands over the ground under it. */
+  least: 0.3,
+  /** Rows across a ramp, and pieces along it. */
+  rampAcross: 7,
+  rampAlong: 14,
+});
+
+const unit = (dx, dz) => {
+  const len = Math.hypot(dx, dz) || 1;
+  return [dx / len, dz / len];
+};
+
+/**
+ * The rows of a ramp from a height down to a plain: along the line `from` to `to`, `wide` metres across at each end, its
+ * surface falling from `level[0]` to `level[1]` (steepest at its head, as a slump settles), never under the ground; each side
+ * a flank `flank` metres wide down to the ground.
+ * @param {object} o
+ * @param {[number, number]} o.from - The ramp's head, `[x, z]`.
+ * @param {[number, number]} o.to - Its foot.
+ * @param {[number, number]} o.wide - Its width at the head and at the foot.
+ * @param {[number, number]} o.level - Its surface's height at the head and at the foot.
+ * @param {(x: number, z: number) => number} o.ground - The ground's height at a place.
+ * @param {number} [o.flank=5] - Width of each side's flank.
+ * @param {number} [o.settle=1.25] - How the fall is shared along it: 1 evenly, more steeper at the head.
+ * @returns {number[][][]} Rows from head to foot, each of points `[x, y, z]` from one flank's edge to the other's.
+ */
+export function rampRows({ from, to, wide, level, ground, flank = 5, settle = 1.25 }) {
+  const [ux, uz] = unit(to[0] - from[0], to[1] - from[1]),
+    across = EARTH_FORM.rampAcross,
+    along = EARTH_FORM.rampAlong,
+    rows = [];
+  for (let i = 0; i <= along; i++) {
+    const t = i / along,
+      cx = lerp(from[0], to[0], t),
+      cz = lerp(from[1], to[1], t),
+      half = lerp(wide[0], wide[1], t) / 2,
+      top = lerp(level[0], level[1], t ** (1 / settle)),
+      row = [];
+    for (let j = -1; j <= across; j++) {
+      // j = -1 and j = across are the flanks' outer edges; between, the surface
+      const edge = j === -1 || j === across,
+        s = edge ? (j < 0 ? -1 : 1) * (half + flank) : lerp(-half, half, j / (across - 1)),
+        x = cx - uz * s,
+        z = cz + ux * s,
+        g = ground(x, z);
+      row.push([x, edge ? g - EARTH_FORM.sink : Math.max(top, g + 0.05), z]);
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+// Points every `spacing` metres along a line of `[x, z]` points, each with its unit heading.
+function alongLine(line, spacing) {
+  const out = [];
+  for (let k = 0; k < line.length - 1; k++) {
+    const [ax, az] = line[k],
+      [bx, bz] = line[k + 1],
+      len = Math.hypot(bx - ax, bz - az),
+      [ux, uz] = unit(bx - ax, bz - az),
+      n = Math.max(1, Math.round(len / spacing));
+    for (let i = k ? 1 : 0; i <= n; i++) out.push({ x: ax + (ux * (len * i)) / n, z: az + (uz * (len * i)) / n, ux, uz });
+  }
+  return out;
+}
+
+/**
+ * The rows of a bank carrying a road along a line: its crown `crown` metres wide at `height` over the ground evened out along
+ * the line (so it runs level over small rises and hollows), never less than `least` over the ground, its sides `flank` metres
+ * wide down to the ground.
+ * @param {object} o
+ * @param {[number, number][]} o.line - Its line, `[x, z]` points.
+ * @param {(x: number, z: number) => number} o.ground - The ground's height at a place.
+ * @param {number} o.crown - Width of its level top.
+ * @param {number} o.height - Its crown's height over the ground evened out.
+ * @param {number} [o.flank=4] - Width of each side.
+ * @returns {number[][][]} Rows along the line, each of four points `[x, y, z]`: flank's foot, crown's edge, crown's edge, foot.
+ */
+export function bankRows({ line, ground, crown, height, flank = 4 }) {
+  const points = alongLine(line, EARTH_FORM.spacing),
+    lows = points.map(p => ground(p.x, p.z)),
+    reach = Math.max(1, Math.round(EARTH_FORM.smooth / EARTH_FORM.spacing / 2));
+  return points.map((p, i) => {
+    let sum = 0,
+      count = 0;
+    for (let k = Math.max(0, i - reach); k <= Math.min(points.length - 1, i + reach); k++) {
+      sum += lows[k];
+      count++;
+    }
+    const top = Math.max(sum / count + height, lows[i] + EARTH_FORM.least),
+      at = s => [p.x - p.uz * s, p.z + p.ux * s],
+      half = crown / 2;
+    return [-half - flank, -half, half, half + flank].map((s, j) => {
+      const [x, z] = at(s);
+      return [x, j === 0 || j === 3 ? ground(x, z) - EARTH_FORM.sink : Math.max(top, ground(x, z) + EARTH_FORM.least), z];
+    });
+  });
+}
+
+/**
+ * The rows of a ridge of heaped earth along a line: its crest `height` metres over the ground, rising and falling with
+ * `rough` of itself as `noise` runs along it, its foot `base` metres either side.
+ * @param {object} o
+ * @param {[number, number][]} o.line - Its line, `[x, z]` points.
+ * @param {(x: number, z: number) => number} o.ground - The ground's height at a place.
+ * @param {number} o.height - Its crest's height.
+ * @param {number} o.base - Its half width at the foot.
+ * @param {(x: number, z: number) => number} [o.noise] - Value noise in `[0, 1)`.
+ * @param {number} [o.rough=0.4] - How much of its height the noise moves.
+ * @returns {number[][][]} Rows along the line, each of three points `[x, y, z]`: one foot, the crest, the other foot.
+ */
+export function ridgeRows({ line, ground, height, base, noise = () => 0.5, rough = 0.4 }) {
+  return alongLine(line, EARTH_FORM.spacing).map(p => {
+    const crest = height * (1 - rough + 2 * rough * noise(p.x * 0.05, p.z * 0.05)),
+      lean = (noise(p.x * 0.11 + 7, p.z * 0.11) - 0.5) * base * 0.5;
+    return [-base, lean, base].map((s, j) => {
+      const x = p.x - p.uz * s,
+        z = p.z + p.ux * s;
+      return [x, j === 1 ? ground(x, z) + clamp(crest, 0, height * 2) : ground(x, z) - EARTH_FORM.sink, z];
+    });
+  });
+}
+
+/**
+ * Lay rows of points (from {@link rampRows}, {@link bankRows} or {@link ridgeRows}) into a geometry builder as triangles
+ * lit by their faces, each corner coloured by `tone`.
+ * @param {{ raw: Function }} builder - A `GeometryBuilder`.
+ * @param {number[][][]} rows - Rows of equal length.
+ * @param {(x: number, y: number, z: number, across: number) => number[]} tone - Linear RGB at a corner, `across` its index in its row.
+ * @returns {number} Triangles laid.
+ */
+export function layEarthRows(builder, rows, tone) {
+  let laid = 0;
+  const corner = (p, n, j) => builder.raw(p[0], p[1], p[2], n[0], n[1], n[2], ...tone(p[0], p[1], p[2], j));
+  const triangle = (a, b, c, ja, jb, jc) => {
+    const ux = b[0] - a[0],
+      uy = b[1] - a[1],
+      uz = b[2] - a[2],
+      vx = c[0] - a[0],
+      vy = c[1] - a[1],
+      vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy,
+      ny = uz * vx - ux * vz,
+      nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz);
+    if (len < 1e-9) return;
+    const flip = ny < 0 ? -1 : 1; // every face of heaped earth looks up: wind it so
+    nx *= flip / len;
+    ny *= flip / len;
+    nz *= flip / len;
+    const n = [nx, ny, nz];
+    if (flip > 0) {
+      corner(a, n, ja);
+      corner(b, n, jb);
+      corner(c, n, jc);
+    } else {
+      corner(a, n, ja);
+      corner(c, n, jc);
+      corner(b, n, jb);
+    }
+    laid++;
+  };
+  for (let i = 0; i < rows.length - 1; i++)
+    for (let j = 0; j < rows[i].length - 1; j++) {
+      const a = rows[i][j],
+        b = rows[i][j + 1],
+        c = rows[i + 1][j + 1],
+        d = rows[i + 1][j];
+      triangle(a, b, c, j, j + 1, j + 1);
+      triangle(a, c, d, j, j + 1, j);
+    }
+  return laid;
+}

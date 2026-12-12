@@ -398,3 +398,35 @@ test('frustum culling defers per-instance metadata allocation for cells that sta
   assert.equal(farAway.lod.px, null, 'cell past outer range never allocates per-instance metadata');
   assert.ok(visible.lod.px instanceof Float32Array, 'visible cell allocates per-instance metadata on entry');
 });
+
+test('an instanced cell with a non-instanced far mesh switches whole at near distance even with instanceJitter', () => {
+  const near = new THREE.InstancedMesh(BOX, PALE, 8),
+    lo = new THREE.Mesh(BOX, PALE),
+    matrix = new THREE.Matrix4();
+  for (let k = 0; k < 8; k++) near.setMatrixAt(k, matrix.makeTranslation(150 + k, 0, 0));
+  const cell = { mesh: near, lo, cx: 154, cy: 0, cz: 0, r: 8, near: 84, pad: 4 },
+    cells = [cell],
+    lod = createCellLod({ square: 250, compact: true, instanceJitter: 0.22 }),
+    camera = makeCamera(0, 2, 0, 200, 2, 0, { fov: 60 });
+  lod.batch(cells, new THREE.Group());
+
+  // Beyond near (detail=40, cell distance 154 - 8 = 146 m): hide instanced stones and show merged far mesh.
+  lod.update(cells, 0, 0, 1000, 40, 1, 2, 1, { camera, frustumMargin: 0 });
+  assert.equal(near.visible, false, 'instanced near mesh hides past near distance');
+  assert.equal(lo.visible, true, 'non-instanced far mesh shows past near distance');
+
+  // Within near (camera at x=120, distance 34 - 8 = 26 m < 40 m): show instanced near mesh and hide far mesh.
+  camera.position.set(120, 2, 0);
+  camera.lookAt(200, 2, 0);
+  camera.updateMatrixWorld();
+  lod.update(cells, 120, 0, 1000, 40, 1, 2, 1, { camera, frustumMargin: 0 });
+  assert.equal(near.visible, true, 'instanced near mesh shows within near distance');
+  assert.equal(lo.visible, false, 'non-instanced far mesh hides within near distance');
+
+  // Outside frustum (looking away along -X): hide both.
+  camera.lookAt(0, 2, 0);
+  camera.updateMatrixWorld();
+  lod.update(cells, 120, 0, 1000, 40, 1, 2, 1, { camera, frustumMargin: 0 });
+  assert.equal(near.visible, false, 'near mesh culls outside frustum');
+  assert.equal(lo.visible, false, 'far mesh culls outside frustum');
+});

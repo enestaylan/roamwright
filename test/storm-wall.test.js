@@ -49,6 +49,29 @@ test('stormWallArrays builds indexed concentric curtains conforming to ground', 
   // First vertex sits 8 m below local ground, crest vertex sits height metres above foot.
   assert.ok(arrays.position[1] < 0);
   assert.ok(Math.abs(arrays.position[4 * 3 + 1] - arrays.position[1] - 120) < 1e-4);
+  // Each vertex carries its column's ground, unsunk: 8 m over its foot.
+  assert.equal(arrays.aFoot.length, expectedVerts);
+  assert.ok(Math.abs(arrays.aFoot[0] - arrays.position[1] - 8) < 1e-4);
+});
+
+test('stormWallArrays packs its rows towards the foot with footCurve, and keeps its crest', () => {
+  const even = stormWallArrays({ layers: 1, along: 2, up: 4 }),
+    packed = stormWallArrays({ layers: 1, along: 2, up: 4, footCurve: 2 });
+  assert.ok(Math.abs(packed.position[1 * 3 + 1] - packed.position[1] - 300 / 16) < 1e-4); // the first row a sixteenth up
+  assert.ok(packed.position[1 * 3 + 1] < even.position[1 * 3 + 1]);
+  assert.equal(packed.position[4 * 3 + 1], even.position[4 * 3 + 1]);
+});
+
+test('createStormWall thins its foot into dust only when asked', () => {
+  withCanvasStub(() => {
+    const plain = createStormWall({ layers: 1, along: 4, up: 2 }),
+      dusty = createStormWall({ layers: 1, along: 4, up: 2, footFade: 18 });
+    assert.ok(!plain.material.fragmentShader.includes('dustFoot'));
+    assert.ok(dusty.material.fragmentShader.includes('dustFoot'));
+    assert.equal(dusty.geometry.attributes.aFoot.count, 5 * 3);
+    plain.dispose();
+    dusty.dispose();
+  });
 });
 
 test('stormWallNoise builds a 3-channel repeating CanvasTexture', () => {
@@ -133,6 +156,16 @@ test('createStormWall builds shader mesh, updates light and inside-wall density,
     assert.ok(!/smoothstep\(0\.0, 0[ ,)]/.test(ring.material.fragmentShader));
     assert.ok(ring.material.fragmentShader.includes('smoothstep(0.0, 0.001,'));
     ring.dispose();
+
+    // A wall brought to nothing at once is not drawn, and eases back up from there; one eased down is hidden once spent.
+    wall.setStrength(0);
+    assert.equal(wall.mesh.visible, false);
+    assert.equal(wall.mesh.userData.warmWhenEmpty, true, 'warmed while hidden');
+    wall.update(23, 1, 1);
+    assert.ok(wall.mesh.visible && Math.abs(wall.material.uniforms.uStrength.value - 0.02) < 1e-9);
+    wall.setStrength(1);
+    for (let k = 0; k < 60; k++) wall.update(24 + k, 1, 0);
+    assert.equal(wall.mesh.visible, false);
 
     const geo = stormWallGeometry({ layers: 2, along: 8, up: 2 });
     assert.ok(geo.attributes.aEdge.count === 2 * 9 * 3);

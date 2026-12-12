@@ -307,3 +307,16 @@ test('worker creation limit keeps the available workers usable', async t => {
   assert.equal(await pool.run('echo', 8), 8);
   assert.equal(calls, 3);
 });
+
+test('setIdleMs reschedules an active idle timer to release idle workers sooner', async t => {
+  const pool = createPool({
+    maxWorkers: 2,
+    idleMs: 60000,
+    createWorker: () => endpoint(t, { ping: () => 1 }),
+  });
+  assert.equal(await pool.run('ping'), 1);
+  assert.equal(pool.poolSize(), 1);
+  pool.setIdleMs(15);
+  await new Promise(resolve => setTimeout(resolve, 60));
+  assert.equal(pool.poolSize(), 0, 'idle worker terminated on shortened idle timeout');
+});

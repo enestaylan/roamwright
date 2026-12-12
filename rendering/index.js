@@ -26,6 +26,7 @@ export { createFacadeGlassMaterial, DEFAULT_ROOM_SHADE } from './facade-glass-ma
 export { createStainMaterial } from './stain-material.js';
 export { createLandMaterial, layShader, sheetTexture } from './land-material.js';
 export { landMaterialVariant, patchLandMaterial, withoutPointLightShadows } from './land-variants.js';
+export { patchGroundPhotographicLight, patchMatteGroundLight, patchMatteSurfaceLight } from './surface-light.js';
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';

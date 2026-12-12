@@ -508,6 +508,8 @@ const stormWall = createStormWall({
   along: 90,
   up: 8,
   billow: 16,
+  footFade: 12, // the curtains thin into dust over the ground rather than cut it in a line
+  footCurve: 1.6,
 });
 
 // Daylight and night sky presets.

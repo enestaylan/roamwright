@@ -14,6 +14,7 @@ import { DEFAULT_DAY_CYCLE, DEFAULT_DAY_SPACE, DEFAULT_DAY_STATE, createDayCycle
 import { createHazeFollower, createSunMoonCycle, moonShine } from './daylight.js';
 import { layOwnLight, layOwnSky } from './own-sky.js';
 import { createShadowSnap, fitOrthographicShadow } from './shadow-alignment.js';
+import { updateMatteEnvironment } from './surface-light.js';
 
 const wrapped = value => value - Math.floor(value);
 
@@ -452,6 +453,11 @@ export function createDayCycle({
       _pmremParams.indoorColor = indoorRoom ? hemi.color : null;
       _pmremParams.indoorBlend = indoorRoom ? (sp.env?.amb ? 0.92 : 1 - 0.75 * day) : 0;
       skyPMREM.update(_pmremParams);
+    }
+
+    if (surfaceUniforms?.uEnvSky || surfaceUniforms?.uEnvGround) {
+      const indoor = indoorRoom ? (sp.env?.amb ? 0.92 : 1 - 0.75 * day) : null;
+      updateMatteEnvironment(surfaceUniforms, env, hemi, Math.PI * (scene.environmentIntensity ?? 1), day, indoor);
     }
 
     if (surfaceUniforms?.uDamp) surfaceUniforms.uDamp.value = env.damp;

@@ -221,6 +221,7 @@ export function layRoadAvenue({
   far.customDepthMaterial = handOverShadow(true);
   far.castShadow = far.receiveShadow = true;
   far.computeBoundingSphere();
+  if (far.geometry.boundingBox || far.geometry.attributes?.position?.array) far.computeBoundingBox();
   parent.add(far);
   for (let first = 0; first < trees.length; first += cedarCfg.stretch) {
     const stretchTrees = trees.slice(first, first + cedarCfg.stretch);
@@ -238,6 +239,7 @@ export function layRoadAvenue({
     nearMesh.customDepthMaterial = nearShadow;
     nearMesh.castShadow = nearMesh.receiveShadow = true;
     nearMesh.computeBoundingSphere();
+    if (nearMesh.geometry.boundingBox || nearMesh.geometry.attributes?.position?.array) nearMesh.computeBoundingBox();
     nearMesh.visible = false;
     parent.add(nearMesh);
     nearMeshes.push(nearMesh);

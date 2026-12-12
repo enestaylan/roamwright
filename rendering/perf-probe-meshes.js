@@ -2,7 +2,7 @@
 // measurement for the self-measuring probe (`perf-probe.js`).
 import * as THREE from 'three';
 import { withoutLocalLightLoops } from './local-lights.js';
-import { materialPartCuts, shaderCutVariants } from './perf-probe-cuts.js';
+import { materialPartCuts, setObjectsDrawn, shaderCutVariants } from './perf-probe-cuts.js';
 import { measureGroundParts } from './perf-probe-passes.js';
 import { skipUnusedMetallicMultiscattering } from './surface-light.js';
 
@@ -237,17 +237,20 @@ export function meshGroupName(mesh) {
 
 /**
  * What each family of {@link meshFamilies} costs, by turns against the scene as it is: each family hidden, the heaviest groups
- * of the other meshes ({@link meshGroupName}) hidden one at a time, and the crowds and figures kept but casting no shadows. A family is read by the frames it gives back, so a scene's own crowds and cast are told
- * apart from the land it stands on.
+ * of the other meshes ({@link meshGroupName}) hidden one at a time, optional separate effects scene (`fxScene`), and the crowds
+ * and figures kept but casting no shadows. Hiding masks `layers.mask` as well as `visible` so per-frame visibility updaters
+ * cannot re-enable a hidden family mid-trial.
  *
  * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
  * @param {THREE.Scene} scene
  * @param {string|null} [onlyGroup=null] Measure only this exact {@link meshGroupName}, without the broad family and shadow trials.
+ * @param {THREE.Scene|null} [fxScene=null] Optional separate effects/particles scene to measure when `onlyGroup` is absent.
  * @returns {Promise<string[]>} One line for each by-turns figure, or an explicit miss when `onlyGroup` names nothing visible.
  */
-export async function measureMeshFamilies(sampler, scene, onlyGroup = null) {
+export async function measureMeshFamilies(sampler, scene, onlyGroup = null, fxScene = null) {
   const families = meshFamilies(scene),
-    show = (meshes, on) => meshes.forEach(mesh => (mesh.visible = on)),
+    saved = new Map(),
+    show = (meshes, on) => setObjectsDrawn(meshes, on, saved),
     told = [];
   if (!onlyGroup)
     for (const [name, meshes] of Object.entries(families)) {
@@ -259,6 +262,19 @@ export async function measureMeshFamilies(sampler, scene, onlyGroup = null) {
         )}`,
       );
     }
+  if (!onlyGroup && fxScene) {
+    const fxMeshes = [];
+    fxScene.traverseVisible(node => {
+      if (node.isMesh || node.isPoints || node.isSprite) fxMeshes.push(node);
+    });
+    if (fxMeshes.length)
+      told.push(
+        `without the effects (${fxMeshes.length} items) ${await sampler.byTurns(
+          () => show(fxMeshes, false),
+          () => show(fxMeshes, true),
+        )}`,
+      );
+  }
   // the heaviest groups of what is neither crowd, figure nor ground, each alone: a scene's herds and wagons apart from the plants
   for (const name of ['other instanced', 'other single']) {
     const groups = new Map();

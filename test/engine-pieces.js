@@ -22,7 +22,9 @@ import { buildRuinWall } from 'roamwright/geometry/ruins-walls.js';
 import { buildAshlarWall, buildColumnDrum, buildFlagstones } from 'roamwright/geometry/ruins-masonry.js';
 import { buildRubbleMound } from 'roamwright/geometry/ruins-breach.js';
 import { buildCraterBowl } from 'roamwright/geometry/ruins-crater.js';
-import { buildMesaCliff } from 'roamwright/geometry/strata-mesa.js';
+import { buildMesaCap, buildMesaCliff } from 'roamwright/geometry/strata-mesa.js';
+import { layEarthRows, rampRows, ridgeRows } from 'roamwright/geometry/earth-forms.js';
+import { knollRings, layKnoll } from 'roamwright/geometry/knoll.js';
 import { cragRock, createRockShapes, fallenStone } from 'roamwright/geometry/strata-rocks.js';
 import { createShapeBatches, instancedMesh } from 'roamwright/geometry/instances.js';
 import { FLOWER_KINDS, tuftGeometry } from 'roamwright/geometry/plant-tuft.js';
@@ -497,6 +499,33 @@ export async function run(canvas) {
     mStoneMat,
     masonryScene,
   );
+  buildMesaCap({ x: 0, z: -18, r: 9 }, 7, { noise: noise.vnoise }).mesh(mStoneMat, masonryScene);
+  const earthForms = new GB(),
+    flat = () => 0,
+    clay = () => [0.42, 0.34, 0.25];
+  layEarthRows(earthForms, rampRows({ from: [9, -12], to: [16, -2], wide: [4, 7], level: [6.8, 0], ground: flat, flank: 2 }), clay);
+  layEarthRows(
+    earthForms,
+    ridgeRows({
+      line: [
+        [-14, -6],
+        [-10, 2],
+        [-13, 9],
+      ],
+      ground: flat,
+      height: 1.6,
+      base: 2,
+      noise: noise.vnoise,
+    }),
+    clay,
+  );
+  // a weathered knoll beside them, sand banked at its foot
+  layKnoll(
+    earthForms,
+    knollRings({ x: 20, z: 10, radius: a => 6 + Math.sin(a * 3) * 0.8, level: 3.5, ground: flat, noise: noise.vnoise, segments: 48 }),
+    (x, y, z, part) => (part === 'sand' ? [0.55, 0.45, 0.3] : [0.62, 0.58, 0.5]),
+  );
+  earthForms.mesh(mStoneMat, masonryScene);
 
   const shapeBatches = createShapeBatches([cragRock(1, { fbm: noise.fbm }), fallenStone(1, 7, { vnoise: noise.vnoise })], 6);
   shapeBatches.put(TRS(-4, 0.3, 6, 1.4, 1.2, 1.4), [0.65, 0.6, 0.55]);

@@ -77,23 +77,25 @@ function showWholeObject(lod, cell, at) {
   cell.mesh.visible = lod.place.frustumState !== FRUSTUM_OUTSIDE && lod.place.detailDistance < reachOf(lod, at);
 }
 
-// A cell without per-copy handovers (no jitter, and no impostors): its near mesh within the detail distance, else its far copy
-// (batched, or its own), whole; and thinned past a share of the distance where the cell says how many it holds in full.
+// A cell without per-copy handovers (no jitter and no impostors, or a non-instanced far mesh that can only switch whole): its
+// near mesh within the detail distance, else its far copy (batched, or its own), whole; and thinned past a share of the
+// distance where the cell says how many it holds in full.
 function showCellWhole(lod, cell, at) {
   const { view, place, table, frustum } = lod,
     shown = place.frustumState !== FRUSTUM_OUTSIDE && place.detailDistance < reachOf(lod, at),
+    hasFar = place.hasFar || Boolean(cell.lo),
     nearDistance =
       view.cy === undefined ? place.detailDistance : Math.sqrt(place.horizontalSq + (view.cy - at.cy) ** 2) / view.rangeScale - at.r,
     nearThreshold = Math.min(view.detail, at.near) * Math.min(view.lensScale, lod.nearLensCap),
     wasShown = cell.mesh.visible || at.farCount > 0 || Boolean(cell.lo?.visible),
-    near = frustum.frustumOnly && shown && wasShown ? cell.mesh.visible : !place.hasFar || nearDistance < nearThreshold;
+    near = frustum.frustumOnly && shown && wasShown ? cell.mesh.visible : !hasFar || nearDistance < nearThreshold;
   cell.mesh.visible = shown && near;
   if (cell.lo) cell.lo.visible = shown && !near;
   let count = cell.farN ?? at.total;
   if (cell.full !== undefined) {
     count = Math.max(1, (cell.full * (place.detailDistance < view.distance * lod.thinFrom ? 1 : lod.thinTo) * view.density) | 0);
     cell.mesh.count = count;
-    if (cell.lo) cell.lo.count = count;
+    if (cell.lo?.isInstancedMesh) cell.lo.count = count;
   }
   if (cell.far === undefined) return;
   const farCopies = shown && !near ? count : 0;
@@ -348,6 +350,6 @@ function showCellByInstance(lod, cell, at) {
 export function showCell(lod, cell, at) {
   measureCell(lod, cell, at);
   if (!at.sourceMatrix) showWholeObject(lod, cell, at);
-  else if (!lod.place.hasImp && lod.jitter === 0) showCellWhole(lod, cell, at);
+  else if (!lod.place.hasImp && (lod.jitter === 0 || (cell.lo && !cell.lo.instanceMatrix))) showCellWhole(lod, cell, at);
   else showCellByInstance(lod, cell, at);
 }
