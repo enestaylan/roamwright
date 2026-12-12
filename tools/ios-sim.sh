@@ -49,6 +49,12 @@ udid=$(xcrun simctl list devices available | grep "$DEVICE (" | head -1 | sed -E
   exit 2
 }
 if [ "${1:-}" = --stop ]; then
+  # a run that holds this Mac's turn is using the simulator: shutting it down under that run failed its boot ("Unable to
+  # lookup in current state: Shutting Down", a gate's phone check of 12 December 2026), so it is left to that run
+  if [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ]; then
+    echo "sim: a run holds this Mac's turn and uses the simulator; it is left running"
+    exit 0
+  fi
   xcrun simctl shutdown "$udid" 2>/dev/null || true
   rm -f "$QUIET"
   echo "sim: the simulator is shut down"
@@ -174,6 +180,12 @@ while xcrun simctl list devices | grep "$udid" | grep -q 'Shutting Down'; do
   }
   sleep 2
   waited_for=$((waited_for + 2))
+done
+# a shutdown under way (another process's) cannot be booted through: wait it out, up to a minute
+waited_down=0
+while xcrun simctl list devices | grep "$udid" | grep -q "Shutting Down" && [ "$waited_down" -lt 60 ]; do
+  sleep 1
+  waited_down=$((waited_down + 1))
 done
 xcrun simctl list devices booted | grep -q "$udid" || xcrun simctl boot "$udid"
 xcrun simctl bootstatus "$udid" -b >/dev/null
