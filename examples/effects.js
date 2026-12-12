@@ -380,7 +380,7 @@ function stepSim(dt) {
   hemi.intensity = 0.22 + 1.05 * daylight;
   veil.update(clock, 0.35 + 0.65 * daylight);
   strangeSky.update(clock);
-  lashing.update(dt);
+  lashing.update(clock);
   if (strangeSky.mesh.visible) {
     // under the strange sky the hills lie in its starlight, and nothing of the day's sky shows behind it
     sun.intensity = 0.15;
