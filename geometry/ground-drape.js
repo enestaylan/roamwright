@@ -51,7 +51,9 @@ export const GROUND_PATCH_DEFAULTS = Object.freeze({
   bankMost: 0.22,
   /**
    * Share of a trodden patch's hoof and foot prints drawn, 0 to 1: none on ground churned by beasts standing about, where
-   * prints on their two grids read from a few metres as a woven mat. Written into the kind code's fraction.
+   * prints on their two grids read from a few metres as a woven mat. Below 1 the patch's middle is written as lying further
+   * out (its `aLook.y`), where the shader draws fewer prints: at 0 it is drawn as its loose rim throughout, with no packed
+   * middle, prints or flat dung (its droppings still lie on it as bits). The shader is the same program either way.
    */
   prints: 1,
   /** Minimum length-to-width ratio above which a trodden patch carries wheel ruts. */
@@ -193,7 +195,9 @@ export async function drapeGroundPatch(patches, at, rng, x, z, rx, rz, col, opti
   const ruts = trodden ? clamp((long - cfg.rutsFrom) / 1.5, 0, 1) : 0;
   const bearing = long > cfg.rutsFrom ? (rx >= rz ? 0 : Math.PI / 2) : own() * Math.PI;
   const bank = trodden ? Math.min(cfg.bankMost, cfg.bankRise * Math.min(rx, rz)) : 0;
-  const code = trodden ? (1 - clamp(cfg.prints, 0, 1)) * 0.4 : GROUND_PATCH_KINDS[kind];
+  const code = GROUND_PATCH_KINDS[kind];
+  // where the shader's packed middle ends (rendering/ground-drape.js: its prints fade out from 0.45 of the way out to 0.8)
+  const middleFrom = trodden ? 0.8 * (1 - clamp(cfg.prints, 0, 1)) : 0;
   const vertex = (px, pz, y, out) => {
     const wx = at.x0 + px;
     const wz = at.z0 + pz;
@@ -203,7 +207,7 @@ export async function drapeGroundPatch(patches, at, rng, x, z, rx, rz, col, opti
     const rise = bank * Math.max(0, 1 - ((out - cfg.bankPeak) / cfg.bankWidth) ** 2) ** 2;
     pos.push(wx, y + rise, wz);
     colours.push(col[0] * mottle, col[1] * mottle, col[2] * mottle, thick);
-    looks.push(code, Math.min(out, 1), ruts, bearing);
+    looks.push(code, Math.min(Math.max(out, middleFrom), 1), ruts, bearing);
   };
   vertex(x, z, at.Y(x, z) + lift, 0);
   for (let r = 1; r <= rings; r++) {

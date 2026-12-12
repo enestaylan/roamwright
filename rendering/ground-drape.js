@@ -47,8 +47,7 @@ export const GROUND_DRAPE_FRAGMENT = /* glsl */ `
         gTH -= scuff * 0.25;
         // hoof and foot prints, thick where the press was and few at its edges: two scatters on grids that share no lines, each
         // print a crescent hollow of its own size and heading with its front wall pushed up
-        // a trodden patch's kind code carries the share of its prints drawn: 0 all, 0.4 none
-        float press = inner * smoothstep(0.25, 0.75, grainN(p * 0.061 + 0.29) * 0.7 + 0.3 * g1) * (1.0 - 2.5 * pKind);
+        float press = inner * smoothstep(0.25, 0.75, grainN(p * 0.061 + 0.29) * 0.7 + 0.3 * g1);
         vec2 pr = printAt(p, 0.47, 0.0, press) + printAt(p * mat2(0.8, 0.6, -0.6, 0.8), 0.61, 31.0, press * 0.7);
         float printSeen = 1.0 - smoothstep(0.025, 0.07, px);
         diffuseColor.rgb *= 1.0 - (0.15 * pr.x - 0.05 * pr.y) * printSeen;
