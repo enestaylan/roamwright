@@ -92,7 +92,8 @@ function defaultSurfaceUniforms() {
  *   Optional performance-aimed diffuse lighting override (`patchMatteSurfaceLight`) applied to non-skin, non-leaf,
  *   zero-metalness materials with `roughness >= minRoughness` (default `0.78`). Leave `null` for full PBR + PMREM.
  * @param {{ adopt: Function } | null} [config.leanLit=null] A lean lit switch (`createLeanLit`, lean-lit.js) that adopts every
- *   material but skins and leaves, with its night sky light on walls; drawn as before while the switch is off.
+ *   material but leaves, figures' skins and garments included (their sheen and gloss go, their colour, folds' tint and glow
+ *   stay), with its night sky light on walls; drawn as before while the switch is off.
  * @returns {{
  *   surfaceMaterial: (options: object) => THREE.MeshStandardMaterial,
  *   lightThrough: (sky: number, sun: number, glow?: number, where?: string) => string
@@ -402,8 +403,8 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
       },
     });
     if (actorWearUniform) mat.userData.uActorWear = actorWearUniform;
-    // skins and leaves are seen by their own light (cloth sheen, leaves lit from behind), which the lean program has not
-    if (leanLit && !o.skin && !leaf) leanLit.adopt(mat, { irradiance: nightIrradiance });
+    // leaves are seen lit from behind, which the lean program has not
+    if (leanLit && !leaf) leanLit.adopt(mat, { irradiance: nightIrradiance });
     return mat;
   }
 

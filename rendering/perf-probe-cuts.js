@@ -359,9 +359,7 @@ export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, 
     },
     allCuts = mediumBrdfCuts(),
     cuts = only ? allCuts.filter(([, key]) => only.includes(key)) : allCuts.slice(0, 4),
-    told = [
-      `${meshes.length} lit standard meshes across ${still ? 'the scene, crowds and skinned figures left as they are' : 'whole scene'}`,
-    ];
+    told = [`${meshes.length} lit standard meshes across the scene (${scope})`];
   for (const [label, key, cut] of cuts) {
     const copies = shaderCutVariants(meshes, `brdf-${key}`, cut);
     try {

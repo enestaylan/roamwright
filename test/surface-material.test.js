@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
+import { createLeanLit } from '../rendering/lean-lit.js';
 import { createSurfaceMaterialFactory } from '../rendering/surface-material.js';
 
 function compile(mat) {
@@ -160,4 +161,28 @@ test('every material option that changes the emitted shaders changes the program
     }
   }
   assert.deepEqual(missing, []);
+});
+
+test('a lean lit switch adopts every surface but leaves, skins and garments included, and draws them lean only when on', () => {
+  const leanLit = createLeanLit({ environment: { sky: { value: new THREE.Color() }, ground: { value: new THREE.Color() } } });
+  const { surfaceMaterial } = createSurfaceMaterialFactory({ shadowedTranslucency: false, leanLit });
+  const tex = new THREE.DataTexture(new Uint8Array([180, 180, 180, 255]), 1, 1);
+  const wall = surfaceMaterial({ kind: 'wall', tex, timber: 1, windowW: 1, windowH: 1.4 });
+  const skin = surfaceMaterial({ kind: 'tri', tex, skin: true, folds: [tex, tex], tagSteps: 100 });
+  const leaf = surfaceMaterial({ kind: 'leaf', tex });
+  const fullKeys = [wall, skin, leaf].map(m => m.customProgramCacheKey());
+  assert.doesNotMatch(compile(skin).fragmentShader, /leanSunShadow|vec3 irradiance = ambientLightColor/, 'off: drawn as before');
+  leanLit.set(true);
+  for (const m of [wall, skin]) {
+    assert.match(m.customProgramCacheKey(), /:lean-/);
+    assert.match(compile(m).fragmentShader, /vec3 irradiance = ambientLightColor/);
+  }
+  assert.match(compile(wall).fragmentShader, /irradiance \+= vec3\(/, "the wall's night sky light is in the lean block");
+  assert.equal(leaf.customProgramCacheKey(), fullKeys[2], 'leaves keep their own light');
+  assert.doesNotMatch(compile(leaf).fragmentShader, /vec3 irradiance = ambientLightColor/);
+  leanLit.set(false);
+  assert.deepEqual(
+    [wall, skin, leaf].map(m => m.customProgramCacheKey()),
+    fullKeys,
+  );
 });
