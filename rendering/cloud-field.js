@@ -87,7 +87,7 @@ export function createCloudField({
   const CLOUD_SHADE_PARS = `/* glsl */
   ${CLOUD_FIELD_PARS}
   uniform vec4 uCloudSh;
-  float cloudShade(vec2 xz) { if (uCloudSh.w <= 0.0) return 1.0; return 1.0 - uCloudSh.w * smoothstep(uCloudSh.z, uCloudSh.z + ${SHADOW_EDGE}, cloudField(textureLod(uCloudField, xz * ${SHEET_PER_METRE.toExponential(6)} + uCloudSh.xy, 0.0))); }`;
+  float cloudShade(vec2 xz) { return 1.0 - uCloudSh.w * smoothstep(uCloudSh.z, uCloudSh.z + ${SHADOW_EDGE}, cloudField(texture2D(uCloudField, xz * ${SHEET_PER_METRE.toExponential(6)} + uCloudSh.xy))); }`;
   // The same for a material whose fragment shader has no texture unit to spare for the sheet and whose `map` is the ground's
   // grain, which carries a copy of the field in its alpha. A macro, since Three
   // declares `map` after the place this is spliced in.

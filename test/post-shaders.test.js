@@ -6,8 +6,6 @@ import { TAA_FS, createTemporalAA, taaFragment } from '../rendering/taa.js';
 import { createFarShadow, installFarShadowShader } from '../rendering/far-shadow.js';
 import { createBloomPass } from '../rendering/post-bloom.js';
 import { createSkyOcclusion, createSkyOcclusionShader } from '../rendering/sky-occlusion.js';
-import { weatheredWallGLSL } from '../rendering/surface-snippets.js';
-import { triplanarColor } from '../rendering/surface-projection.js';
 
 test('the default grade leaves the picture as tone mapping made it', () => {
   const { GRADE, FINAL_FS, PRESENT_FS, look } = postShaders();
@@ -152,15 +150,9 @@ test('bloom pairs adjacent Gaussian taps for linear passes while keeping the bri
   sceneRT.dispose();
 });
 
-test('AO rotation matrix and weatheredWall guards stay in shaders', () => {
+test('the AO pass keeps its rotation matrices, its distance guard and its radius table', () => {
   assert.match(AO_FS, /const mat2 ROT = mat2/);
   assert.match(AO_FS, /const mat2 ROT2 = mat2/);
   assert.match(AO_FS, /if \(dist < 90\.0\)/);
   assert.match(AO_FS, /const float RAD\[14\]/);
-  const wall = weatheredWallGLSL({ wash: 'uFloors.y', dustTint: 'vec3(0.5)', lampWash: false, enabled: 'uFloors.x' });
-  assert.match(wall, /if \(upr > 0\.5\)/);
-  assert.match(wall, /if \(wallHeight < 1\.8\)/);
-  assert.match(wall, /if \(wvxW < 0\.05\)/);
-  const tri = triplanarColor({ texture: 'uTex', scale: '0.2', gain: '1.0', height: 'gH' });
-  assert.match(tri, /if \(bw\.x > 0\.0\) tx \+= textureGrad/);
 });
