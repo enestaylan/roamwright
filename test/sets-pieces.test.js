@@ -158,6 +158,19 @@ test('createBeddedButte and createEscarpmentCliff compute heights, ledges, sheet
   });
   assert.ok(breaths > 0 && butteGb.parts(false).position.length > 5000);
 
+  // runnels: none by default; when asked for, channels worn into the face (deeper into the rock, +x) at some places along it
+  // and nowhere out of it, alike through every bed
+  const runnelled = createBeddedButte({ half: 40, ends: 12, height: 20, noise, hash, runnels: 1.5, stacks: [] });
+  const plain = createBeddedButte({ half: 40, ends: 12, height: 20, noise, hash, stacks: [] });
+  let cut = 0;
+  for (let z = -30; z <= 30; z += 0.5) {
+    const d0 = runnelled.faceX(z, 0) - plain.faceX(z, 0),
+      d3 = runnelled.faceX(z, 3) - plain.faceX(z, 3);
+    assert.ok(d0 >= 0 && d0 <= 1.5 + 1e-9 && Math.abs(d0 - d3) < 1e-9);
+    if (d0 > 1) cut++;
+  }
+  assert.ok(cut > 4 && cut < 110, `${cut} samples cut deep`);
+
   const cliff = createEscarpmentCliff({ noise, hash });
   assert.equal(cliff.floorHeight(400, -200, 1), 1);
   assert.ok(cliff.floorHeight(0, -280, 1) > 10);

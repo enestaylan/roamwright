@@ -1,4 +1,4 @@
-// The engines of a siege: a counterweight trebuchet, a torsion mangonel and a pile of their shot, built of squared timber,
+// The engines of a siege: a counterweight trebuchet, a torsion mangonel, a pile of their shot and a wheeled assault tower, built of squared timber,
 // rope and iron into a kit's builders like any prop; and the works at a wall, each where it stands on the ground: ladders,
 // a ram's housing and its log, and barricades across a street's mouth. Worker-safe.
 import { TAU } from '../math/scalar.js';
@@ -25,6 +25,14 @@ export const SIEGE_ENGINE = Object.freeze({
     stopHeight: 2.3, // the padded crossbar a loosed arm strikes
     stopAt: 1.3, // and how far forward of the middle it stands
   }),
+  tower: Object.freeze({
+    foot: 5.2, // the square base, side to side
+    head: 4.2, // and the top storey's square: the frame leans in as it rises
+    storey: 3, // metres between its floors
+    storeys: 4,
+    wheel: 0.75, // the radius of its four solid wheels
+    bridge: 2.6, // the boarding bridge hinged at the top storey's front, drawn up
+  }),
 });
 
 /**
@@ -33,8 +41,11 @@ export const SIEGE_ENGINE = Object.freeze({
  * @param {object} o.shapes - The unit shapes (`createUnitShapes`).
  * @param {object} [o.palette] - The house palette (`hemp`, sRGB hex rope); hemp's default if not given.
  * @returns {object} Builders, each (B, R, ...) into a kit's builders, the engine facing +z (where it throws):
- *   `propTrebuchet(B, R, cocked = true, scale = 1)`, `propMangonel(B, R, cocked = false, scale = 1)` and
- *   `propShotPile(B, R, count = 9, size = 0.5)`, a heap of rough round stones for them.
+ *   `propTrebuchet(B, R, cocked = true, scale = 1)`, `propMangonel(B, R, cocked = false, scale = 1)`,
+ *   `propShotPile(B, R, count = 9, size = 0.5)`, a heap of rough round stones for them, and
+ *   `propSiegeTower(B, R, neglected = false, scale = 1)`, a wheeled assault tower of four storeys, its hide-hung front and
+ *   boarding bridge toward +z; `neglected`, a bare frame left standing too long, its hides rotted away, boards and braces
+ *   sprung, a post split and lashed, its bridge hanging half down.
  */
 export function createSiegeProps({ shapes: U, palette = {} }) {
   const HEMP = palette.hemp ?? C(0x9a8a66);
@@ -164,7 +175,129 @@ export function createSiegeProps({ shapes: U, palette = {} }) {
     }
   }
 
-  return { propMangonel, propShotPile, propTrebuchet };
+  function propSiegeTower(B, R, neglected = false, scale = 1) {
+    const T = SIEGE_ENGINE.tower,
+      s = scale,
+      wood = C(neglected ? 0x7a6a56 : TIMBER, 0.1, R), // timber left out in the sun bleaches grey-buff
+      dark = C(neglected ? 0x6a5a48 : DARK, 0.1, R),
+      hide = C(0x7a5a3c, 0.08, R),
+      iron = C(IRON, 0.05, R),
+      plank = 0.32 * s,
+      height = T.storey * T.storeys * s,
+      wheel = T.wheel * s,
+      deck = wheel + 0.25 * s, // the lowest floor, over the axles
+      top = deck + height,
+      // half the frame's width at a height: its posts lean in from the base's square to the top storey's
+      half = y => (T.foot + (T.head - T.foot) * Math.min(1, Math.max(0, (y - deck) / height))) * s * 0.5;
+    // the wheels on their axles, under the base's two sills
+    for (const z of [-1, 1]) {
+      const az = z * (T.foot * 0.5 - 0.7) * s;
+      B.trim.add(U.cyl6, iron, TRS(-T.foot * 0.5 * s - 0.2 * s, wheel, az, 0.14 * s, T.foot * s + 0.4 * s, 0.14 * s, 0, 0, -Math.PI / 2));
+      for (const x of [-1, 1])
+        B.wood.add(U.cyl16, dark, TRS(x * (T.foot * 0.5 + 0.12) * s, wheel, az, wheel * 2, 0.24 * s, wheel * 2, 0, 0, Math.PI / 2));
+    }
+    for (const x of [-1, 1]) B.wood.box(x * (T.foot * 0.5 - 0.3) * s, deck - 0.3 * s, 0, 0.34 * s, 0.34 * s, T.foot * s, dark);
+    // the four corner posts; on a neglected tower one has split and been left lashed
+    for (const x of [-1, 1])
+      for (const z of [-1, 1]) {
+        const foot = [x * half(deck), deck - 0.3 * s, z * half(deck)],
+          head = [x * half(top), top + 1.1 * s, z * half(top)];
+        if (neglected && x === 1 && z === -1) {
+          const mid = foot.map((v, i) => v + (head[i] - v) * 0.55);
+          beam(B.wood, foot, [mid[0] + 0.12 * s, mid[1], mid[2]], 0.3 * s, wood);
+          beam(B.wood, [mid[0] - 0.05 * s, mid[1] - 0.3 * s, mid[2]], head, 0.26 * s, wood);
+          B.cloth.box(mid[0], mid[1] - 0.25 * s, mid[2], 0.42 * s, 0.5 * s, 0.42 * s, HEMP);
+        } else beam(B.wood, foot, head, 0.3 * s, wood);
+      }
+    // each storey: a frame of beams round its floor, the floor's planks (some gone on a neglected tower), and X braces on
+    // the two sides, a sound tower's back braced too
+    for (let k = 0; k <= T.storeys; k++) {
+      const y = deck + k * T.storey * s,
+        h = half(y),
+        boards = Math.max(1, Math.round((2 * h) / plank));
+      for (const [x, z, w, d] of [
+        [0, -h, 2 * h, 0.22 * s],
+        [0, h, 2 * h, 0.22 * s],
+        [-h, 0, 0.22 * s, 2 * h],
+        [h, 0, 0.22 * s, 2 * h],
+      ])
+        B.wood.box(x, y - 0.22 * s, z, w + 0.2 * s, 0.24 * s, d + 0.2 * s, dark);
+      for (let b = 0; b < boards; b++) {
+        if (neglected && R() < 0.3) continue;
+        B.wood.box(
+          -h + ((b + 0.5) * 2 * h) / boards,
+          y - 0.04 * s,
+          0,
+          (2 * h) / boards - 0.02 * s,
+          0.06 * s,
+          2 * h - 0.2 * s,
+          C(TIMBER, 0.14, R),
+        );
+      }
+      if (k === T.storeys) break;
+      const y1 = y + T.storey * s,
+        h1 = half(y1);
+      for (const side of [-1, 1]) {
+        if (neglected && R() < 0.25) continue; // a sprung brace, fallen away
+        beam(B.wood, [side * h, y, -h], [side * h1, y1 - 0.3 * s, h1], 0.16 * s, dark);
+        beam(B.wood, [side * h, y, h], [side * h1, y1 - 0.3 * s, -h1], 0.16 * s, dark);
+      }
+      if (!neglected) beam(B.wood, [-h, y, -h], [h1, y1 - 0.3 * s, -h1], 0.16 * s, dark);
+    }
+    const h = half(top);
+    if (!neglected) {
+      // the front (+z) and sides hung with wet hides against fire, the top a parapet, the boarding bridge drawn up on ropes
+      for (let k = 1; k <= T.storeys; k++) {
+        const y = deck + (k - 1) * T.storey * s,
+          hk = half(y + T.storey * s * 0.5),
+          tall = T.storey * s * 0.96;
+        B.cloth.box(0, y, hk + 0.1 * s, 2 * hk + 0.1 * s, tall, 0.08 * s, dim(hide, 0.9 + 0.2 * R()));
+        for (const x of [-1, 1]) B.cloth.box(x * (hk + 0.1 * s), y, 0, 0.08 * s, tall, 2 * hk, dim(hide, 0.85 + 0.2 * R()));
+      }
+      B.wood.box(0, top, -h + 0.06 * s, 2 * h, 1.1 * s, 0.12 * s, dark);
+      for (const x of [-1, 1]) B.wood.box(x * (h - 0.06 * s), top, 0, 0.12 * s, 1.1 * s, 2 * h, dark);
+      B.wood.box(0, top, h + 0.2 * s, 2 * h - 0.4 * s, T.bridge * s, 0.16 * s, wood);
+      for (const x of [-1, 1])
+        stick(
+          B.cloth,
+          [x * (h - 0.4 * s), top + T.bridge * s - 0.2 * s, h + 0.25 * s],
+          [x * (h - 0.3 * s), top + 1.1 * s, 0],
+          0.03 * s,
+          HEMP,
+        );
+    } else {
+      // a few rotted hides left on the front, and the bridge hanging half down from its hinge
+      for (let k = 0; k < 3; k++) {
+        if (R() < 0.3) continue;
+        const y = deck + (1 + k) * T.storey * s,
+          hk = half(y);
+        B.cloth.box(
+          (R() - 0.5) * hk,
+          y - T.storey * s * 0.7,
+          hk + 0.1 * s,
+          hk * (0.5 + 0.4 * R()),
+          T.storey * s * (0.4 + 0.3 * R()),
+          0.06 * s,
+          dim(hide, 0.7),
+        );
+      }
+      const fall = 0.7 + 0.4 * R(),
+        reach = T.bridge * s * 0.5;
+      B.wood.box(
+        0,
+        top - Math.sin(fall) * reach - 0.08 * s,
+        h + Math.cos(fall) * reach,
+        2 * h - 0.4 * s,
+        0.16 * s,
+        T.bridge * s,
+        wood,
+        0,
+        fall,
+      );
+    }
+  }
+
+  return { propMangonel, propShotPile, propSiegeTower, propTrebuchet };
 }
 
 /** The timbers, hide and iron of a siege's works at the wall (sRGB hex). */

@@ -337,7 +337,7 @@ buildTentLines({
   buildCookfire: props.propCookfire,
   onFire: (fx, fy, fz) => addFlame(worldGroup, { x: fx, y: fy + 0.25, z: fz, size: 0.3, shapes }),
 });
-// the engines stand out before the gate, throwing along the camp's bearing
+// the engines stand out before the gate, throwing along the camp's bearing, an assault tower beside them
 const before = (across, ahead) => [
   across * Math.cos(siegeTurn) + ahead * Math.sin(siegeTurn),
   -across * Math.sin(siegeTurn) + ahead * Math.cos(siegeTurn),
@@ -347,6 +347,7 @@ for (const [across, ahead, build] of [
   [11, 31, (B, R) => props.propMangonel(B, R, false)],
   [-3, 29, (B, R) => props.propShotPile(B, R, 11)],
   [16, 27, (B, R) => props.propShotPile(B, R, 7, 0.32)],
+  [-26, 26, (B, R) => props.propSiegeTower(B, R)],
 ]) {
   const [px, pz] = before(across, ahead);
   houseKit.kitAt(siegeKit, siegeSpot.x0 + px, siegeSpot.Y(px, pz), siegeSpot.z0 + pz, siegeTurn, false, build, rng);
