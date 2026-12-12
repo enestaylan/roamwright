@@ -77,6 +77,51 @@ test('createPloughTeam and posePloughman build yoked oxen, plough gear and lazy 
   posePloughman(direct);
   assert.equal(direct.armL.rotation.x, PLOUGHMAN_STANCE.armX);
   assert.equal(direct.legL.rotation.x, PLOUGHMAN_STANCE.legLX);
+
+  // Baking with ploughmanMaterial builds a static Mesh (no SkinnedMesh) at seenDistance 0.
+  const makeSkinnedFigure = () => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0, 1, 0, 0.2, 0, 0]), 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([1, 1, 1, 1, 1, 1, 1, 1, 1]), 3));
+    geo.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(12), 4));
+    geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]), 4));
+    const bone = new THREE.Bone(),
+      group = new THREE.Group(),
+      lo = new THREE.SkinnedMesh(geo, new THREE.MeshBasicMaterial());
+    lo.add(bone);
+    lo.bind(new THREE.Skeleton([bone]));
+    group.add(lo);
+    return {
+      group,
+      lo,
+      root: makePart(),
+      armL: makePart(),
+      armR: makePart(),
+      foreL: makePart(),
+      foreR: makePart(),
+      legL: makePart(),
+      legR: makePart(),
+      shinL: makePart(),
+      shinR: makePart(),
+      head: makePart(),
+    };
+  };
+  const rigidMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const bakedTeam = createPloughTeam({
+    oxen,
+    random: mulberry32(42),
+    buildFigure: makeSkinnedFigure,
+    ploughmanMaterial: rigidMat,
+    seenDistance: 0,
+  });
+  const ploughman = bakedTeam.children[2];
+  assert.equal(ploughman.isMesh, true, 'baked ploughman is a static Mesh');
+  assert.equal(ploughman.isSkinnedMesh, undefined, 'baked ploughman is not a SkinnedMesh');
+  assert.equal(ploughman.material, rigidMat);
+  assert.equal(ploughman.position.z, PLOUGHMAN_STANCE.z);
+  ploughman.geometry.dispose();
+  rigidMat.dispose();
   oxen.dispose();
 });
 

@@ -36,6 +36,7 @@ export function createPool({
   let capacity = Number.isFinite(maxWorkers) ? Math.max(1, Math.floor(maxWorkers)) : 1;
   let broken = !elastic && typeof startWorkers !== 'function',
     replyObservers = null,
+    idleDelay = idleMs,
     idle = 0,
     held = 0;
 
@@ -81,7 +82,13 @@ export function createPool({
   }
   function restWhenIdle() {
     clearTimeout(idle);
-    if (slots.length && !held && slots.every(slot => !slot.tasks.length)) idle = setTimeout(rest, idleMs);
+    if (slots.length && !held && slots.every(slot => !slot.tasks.length)) idle = setTimeout(rest, idleDelay);
+  }
+  /** Change how long idle workers stay alive before terminating, rescheduling any active idle wait. */
+  function setIdleMs(ms) {
+    if (!Number.isFinite(ms) || ms < 0) return;
+    idleDelay = ms;
+    restWhenIdle();
   }
   function keepAwake(until) {
     held++;
@@ -215,5 +222,5 @@ export function createPool({
       if (!replyObservers?.size) replyObservers = null;
     };
   }
-  return { keepAwake, observeReplies, pooled, poolSize, prepare, prepareOnce, ready, run, runOnEach, runOrHere, spread };
+  return { keepAwake, observeReplies, pooled, poolSize, prepare, prepareOnce, ready, run, runOnEach, runOrHere, setIdleMs, spread };
 }

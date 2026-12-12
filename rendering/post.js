@@ -118,6 +118,7 @@ export function createPostProcessing({
   bloom = {},
   grade: gradeLook = {},
   shareSpriteSizePrograms = true,
+  halfResParticles = false,
 }) {
   const shaders = postShaders({ bloom, grade: gradeLook, taa });
   const { eyeMaterials } = eyeAdaptation;
@@ -155,6 +156,7 @@ export function createPostProcessing({
     dof,
     eyeAdaptation,
     temporalAA,
+    halfResParticles,
   };
   const drawParticles = (passRenderer, target) => drawParticlesOver(chain, passRenderer, target);
 
@@ -165,7 +167,7 @@ export function createPostProcessing({
     if (taa) makeHistory();
     post.taa = taa;
     post.samples = samples;
-    createChainTargets(post, dof, samples, createComposer);
+    createChainTargets(post, dof, samples, createComposer, halfResParticles);
     post.composer.addPass(createScenePass(chain, taa));
     post.bloom = createBloomPass(shaders, post.sceneRT);
     post.composer.addPass(post.bloom);
@@ -185,6 +187,7 @@ export function createPostProcessing({
     for (const l of post.bloom.levels) list.push([l.hMat, l.h], [l.vMat, l.v]);
     list.push(...eyeMaterials());
     list.push([dof.material, dof.target]);
+    if (post.fxCompMat) list.push([post.fxCompMat, post.sceneRT]);
     if (upscale.low) list.push([upscale.easu, upscale.full], [upscale.rcas, null]);
     return list;
   }
