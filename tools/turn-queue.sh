@@ -21,6 +21,8 @@ _turn_alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
 
 # A turn named by a bare or relative name lives under $TMPDIR, never in the caller's folder: a turn named `sim` once left
 # sim/pid in a checkout, which stopped its ship.
+# Each ticket, and the turn's `for` file while it is held, names the folder the work is for (TURN_FOR, else the caller's own
+# folder), so a dashboard can tell a worktree that waits for the turn, or holds it, from one where nothing happens.
 _turn_path() {
   case $1 in
     /*) echo "$1" ;;
@@ -47,7 +49,7 @@ _turn_sweep() {
   _turn_pid=$(cat "$1/pid" 2>/dev/null)
   if [ -n "$_turn_pid" ]; then
     _turn_alive "$_turn_pid" || {
-      rm -f "$1/pid"
+      rm -f "$1/pid" "$1/for"
       rmdir "$1" 2>/dev/null
     }
   else
@@ -69,15 +71,17 @@ turn_take() {
   fi
   mkdir -p "$_turn_dir.queue"
   _turn_mine="$_turn_dir.queue/$(_turn_now)-$_turn_me"
-  : >"$_turn_mine"
+  _turn_for=${TURN_FOR:-$PWD}
+  echo "$_turn_for" >"$_turn_mine"
   _turn_start=$(date +%s)
   while :; do
     _turn_sweep "$_turn_dir"
-    [ -e "$_turn_mine" ] || : >"$_turn_mine" # swept by a mistaken sweep: keep the place
+    [ -e "$_turn_mine" ] || echo "$_turn_for" >"$_turn_mine" # swept by a mistaken sweep: keep the place
     _turn_first=$(ls "$_turn_dir.queue" 2>/dev/null | sort | head -1)
     if [ "$_turn_dir.queue/$_turn_first" = "$_turn_mine" ] && { [ -z "$_turn_busy" ] || ! eval "$_turn_busy"; } &&
       mkdir "$_turn_dir" 2>/dev/null; then
       echo "$_turn_me" >"$_turn_dir/pid"
+      echo "$_turn_for" >"$_turn_dir/for"
       rm -f "$_turn_mine"
       return 0
     fi
@@ -92,7 +96,7 @@ turn_take() {
 turn_give() {
   [ -z "${TURN_NESTED:-}" ] || return 0
   _turn_gone=$(_turn_path "$1")
-  rm -f "$_turn_gone/pid"
+  rm -f "$_turn_gone/pid" "$_turn_gone/for"
   rmdir "$_turn_gone" 2>/dev/null || true
 }
 
