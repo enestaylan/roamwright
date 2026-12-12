@@ -43,7 +43,7 @@ export { buildChunkArrays, buildFineChunkArrays } from './terrain-chunk-arrays.j
 export { createLand } from './land.js';
 export { nearestPathPoint, pathBox, pathSections } from './path-field.js';
 export { ellipticalCover, firstEllipseAt } from './land-clearings.js';
-export { createLandSheet } from './land-sheet.js';
+export { createLandSheet, raisedWaterDepth } from './land-sheet.js';
 export {
   GROUND_GRAIN_METRES,
   GROUND_SQUARE_SLICES,
@@ -121,7 +121,9 @@ export {
   jointed,
   wornStone,
 } from './strata-rocks.js';
-export { MESA_CLIFF, buildMesaCliff } from './strata-mesa.js';
+export { MESA_CAP, MESA_CLIFF, buildMesaCap, buildMesaCliff } from './strata-mesa.js';
+export { EARTH_FORM, bankRows, layEarthRows, rampRows, ridgeRows } from './earth-forms.js';
+export { KNOLL, KNOLL_PROFILE, knollRings, layKnoll } from './knoll.js';
 export { HILL_RUIN, buildHillRuin } from './ruins-hill.js';
 export { buildStandingStones } from './standing-stones.js';
 export { INCISED_COLUMN, incisedColumnArrays } from './incised-column.js';

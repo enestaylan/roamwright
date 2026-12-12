@@ -1,7 +1,8 @@
 /**
  * Pure typed-array geometry builder for a curved multi-layer storm curtain wall (sandstorm, blizzard, or ash wall):
  * concentric vertical strips following a circular arc with ground-conforming footings, scrolling UVs, and per-vertex
- * arc-end and layer-depth attributes. Worker-safe and free of Three.js.
+ * arc-end, layer-depth and ground-height attributes (so a material can thin the curtains where they meet the ground).
+ * Worker-safe and free of Three.js.
  * @module
  */
 
@@ -13,6 +14,7 @@ export const STORM_WALL_DEFAULTS = {
   footSink: 8,
   uvScale: 210,
   layerUvOffset: 0.37,
+  footCurve: 1,
 };
 
 /**
@@ -31,7 +33,10 @@ export const STORM_WALL_DEFAULTS = {
  * @param {number} [options.footSink=8] - Metres the bottom edge sinks below ground so slopes never expose a gap.
  * @param {number} [options.uvScale=210] - Arc-length metres per U repeat.
  * @param {number} [options.layerUvOffset=0.37] - U phase shift per curtain layer so layers never align.
- * @returns {{ position: Float32Array, uv: Float32Array, aEdge: Float32Array, index: Uint16Array | Uint32Array }} Typed mesh arrays.
+ * @param {number} [options.footCurve=1] - How the vertical rows are spread: 1 evenly, more packs them towards the foot (row j
+ *   of `up` at `(j / up) ** footCurve` of the height), so a curtain thinned near the ground is shaped there finely.
+ * @returns {{ position: Float32Array, uv: Float32Array, aEdge: Float32Array, aFoot: Float32Array, index: Uint16Array | Uint32Array }}
+ *   Typed mesh arrays; `aFoot` is the ground's height under each vertex's column, before the foot is sunk.
  */
 export function stormWallArrays({
   x: cx = 0,
@@ -47,6 +52,7 @@ export function stormWallArrays({
   footSink = STORM_WALL_DEFAULTS.footSink,
   uvScale = STORM_WALL_DEFAULTS.uvScale,
   layerUvOffset = STORM_WALL_DEFAULTS.layerUvOffset,
+  footCurve = STORM_WALL_DEFAULTS.footCurve,
 } = {}) {
   const row = up + 1;
   const vertsPerLayer = (along + 1) * row;
@@ -54,6 +60,7 @@ export function stormWallArrays({
   const position = new Float32Array(totalVerts * 3);
   const uv = new Float32Array(totalVerts * 2);
   const aEdge = new Float32Array(totalVerts * 2);
+  const aFoot = new Float32Array(totalVerts);
   const index = totalVerts > 65535 ? new Uint32Array(layers * along * up * 6) : new Uint16Array(layers * along * up * 6);
   const layerSpan = layers > 1 ? layers - 1 : 1;
 
@@ -61,6 +68,7 @@ export function stormWallArrays({
   let u = 0;
   let e = 0;
   let idx = 0;
+  let f = 0;
   for (let layer = 0; layer < layers; layer++) {
     const r = radius + (layers > 1 ? layer / layerSpan - 0.5 : 0) * width;
     const base = layer * vertsPerLayer;
@@ -70,11 +78,12 @@ export function stormWallArrays({
       const a = (t * 2 - 1) * sweep;
       const x = cx + Math.cos(a) * r;
       const z = cz + Math.sin(a) * r;
-      const foot = Math.max(ground(x, z), 0) - footSink;
+      const land = Math.max(ground(x, z), 0);
+      const foot = land - footSink;
       const stU = (a * r) / uvScale + layer * layerUvOffset;
       const edgeT = Math.min(t, 1 - t);
       for (let j = 0; j <= up; j++) {
-        const v = j / up;
+        const v = (j / up) ** footCurve;
         position[p++] = x;
         position[p++] = foot + v * height;
         position[p++] = z;
@@ -82,6 +91,7 @@ export function stormWallArrays({
         uv[u++] = v;
         aEdge[e++] = edgeT;
         aEdge[e++] = layerShare;
+        aFoot[f++] = land;
         if (i && j) {
           const k = base + i * row + j;
           index[idx++] = k - row - 1;
@@ -94,5 +104,5 @@ export function stormWallArrays({
       }
     }
   }
-  return { position, uv, aEdge, index };
+  return { position, uv, aEdge, aFoot, index };
 }
