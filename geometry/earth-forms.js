@@ -126,16 +126,29 @@ export function bankRows({ line, ground, crown, height, flank = 4 }) {
  * @param {number} o.base - Its half width at the foot.
  * @param {(x: number, z: number) => number} [o.noise] - Value noise in `[0, 1)`.
  * @param {number} [o.rough=0.4] - How much of its height the noise moves.
- * @returns {number[][][]} Rows along the line, each of three points `[x, y, z]`: one foot, the crest, the other foot.
+ * @param {number} [o.across=3] - Points across each row, odd: three lays two flat faces from foot to crest; more lay a rounded
+ *   swell whose every point stands its share of the crest over the ground under it, so a broad ridge follows the land it
+ *   rises from and dies into it at its feet, rather than spanning it.
+ * @returns {number[][][]} Rows along the line, each of `across` points `[x, y, z]` from one foot over the crest to the other.
  */
-export function ridgeRows({ line, ground, height, base, noise = () => 0.5, rough = 0.4 }) {
+export function ridgeRows({ line, ground, height, base, noise = () => 0.5, rough = 0.4, across = 3 }) {
   return alongLine(line, EARTH_FORM.spacing).map(p => {
     const crest = height * (1 - rough + 2 * rough * noise(p.x * 0.05, p.z * 0.05)),
-      lean = (noise(p.x * 0.11 + 7, p.z * 0.11) - 0.5) * base * 0.5;
-    return [-base, lean, base].map((s, j) => {
-      const x = p.x - p.uz * s,
-        z = p.z + p.ux * s;
-      return [x, j === 1 ? ground(x, z) + clamp(crest, 0, height * 2) : ground(x, z) - EARTH_FORM.sink, z];
+      lean = (noise(p.x * 0.11 + 7, p.z * 0.11) - 0.5) * base * 0.5,
+      top = clamp(crest, 0, height * 2),
+      at = s => [p.x - p.uz * s, p.z + p.ux * s];
+    if (across <= 3)
+      return [-base, lean, base].map((s, j) => {
+        const [x, z] = at(s);
+        return [x, j === 1 ? ground(x, z) + top : ground(x, z) - EARTH_FORM.sink, z];
+      });
+    const half = (across - 1) / 2;
+    return Array.from({ length: across }, (_, j) => {
+      const t = (j - half) / half, // -1 at one foot, 0 at the crest, 1 at the other
+        s = t <= 0 ? lean + (lean + base) * t : lean + (base - lean) * t,
+        [x, z] = at(s),
+        rise = Math.cos((Math.PI / 2) * t) ** 2; // a swell rounded at its crest and easing into the ground at its feet
+      return [x, j === 0 || j === across - 1 ? ground(x, z) - EARTH_FORM.sink : ground(x, z) + top * rise, z];
     });
   });
 }
