@@ -59,3 +59,22 @@ test('a ridge stands along its line and is laid as lit triangles facing up', () 
   assert.equal(builder.p.length, laid * 9);
   for (let i = 1; i < builder.n.length; i += 3) assert.ok(builder.n[i] >= 0, 'faces up');
 });
+
+test('a broad ridge laid with more points across follows the ground under it and swells to its crest', () => {
+  const line = [
+      [0, 0],
+      [80, 0],
+    ],
+    narrow = ridgeRows({ line, ground, height: 3, base: 20 }),
+    broad = ridgeRows({ line, ground, height: 3, base: 20, across: 9 });
+  assert.equal(narrow[0].length, 3);
+  assert.equal(broad[0].length, 9);
+  assert.equal(broad.length, narrow.length);
+  for (const row of broad) {
+    assert.ok(row[0][1] < ground(row[0][0], row[0][2]) && row[8][1] < ground(row[8][0], row[8][2]), 'its feet are sunk');
+    const over = row.map(p => p[1] - ground(p[0], p[2]));
+    for (let j = 1; j < 8; j++) assert.ok(over[j] >= 0, 'every point between stands on the ground');
+    assert.ok(Math.abs(over[4] - 3) < 1e-9, 'the crest stands its height over the ground');
+    assert.ok(over[2] < over[4] && over[6] < over[4] && over[1] < over[2], 'it swells to the crest');
+  }
+});
