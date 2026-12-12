@@ -188,7 +188,7 @@ test('mediumBrdfCuts rewrites lean upward lighting, local-light removal, shadow 
   const stock = THREE.ShaderLib.standard.fragmentShader;
   assert.match(cuts.get('lean').before(stock), /leanSunShadow\(\)[\s\S]*#include <fog_fragment>[\s\S]*return;/);
   const clear = cuts.get('lean-clear').before(stock);
-  assert.doesNotMatch(clear.slice(clear.indexOf('vec3 leanLight'), clear.indexOf('return;')), /fog_fragment/);
+  assert.doesNotMatch(clear.slice(clear.indexOf('vec3 irradiance = ambientLightColor'), clear.indexOf('return;')), /fog_fragment/);
   assert.match(cuts.get('lean-full').before(stock), /\*= sunShadow\(\)/);
   assert.doesNotMatch(cuts.get('lean-relief').before(stock), /leanGeometryNormal/);
 });

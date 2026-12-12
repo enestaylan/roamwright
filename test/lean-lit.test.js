@@ -48,7 +48,7 @@ test('the lean block lights by sun, sky and lamps, finishes the colour and retur
 
 test('the rewrite puts the lean block before the stock light and keeps the colour and finish ahead of it', () => {
   const text = leanLitFragment(STANDARD);
-  const lean = text.indexOf('vec3 leanLight'),
+  const lean = text.indexOf('vec3 irradiance = ambientLightColor'),
     stock = text.indexOf('#include <lights_physical_fragment>');
   assert.ok(lean > text.indexOf('#include <emissivemap_fragment>'));
   assert.ok(lean < stock);
@@ -69,7 +69,7 @@ test('an adopted material is drawn by its own program until the switch is on, an
   assert.equal(lean.adopt(material), material);
   assert.equal(material.customProgramCacheKey(), 'surface');
   const own = compiled(material).fragmentShader;
-  assert.doesNotMatch(own, /leanLight/);
+  assert.doesNotMatch(own, /leanSunShadow/);
   assert.match(own, /OWN_LIGHT/);
 
   const versionBefore = material.version;
@@ -80,7 +80,7 @@ test('an adopted material is drawn by its own program until the switch is on, an
   const shader = compiled(material);
   // the material's finish runs before the lean block, its own light after the lean block's return
   const text = shader.fragmentShader;
-  assert.ok(text.indexOf('totalEmissiveRadiance += vec3(0.1);') < text.indexOf('vec3 leanLight'));
+  assert.ok(text.indexOf('totalEmissiveRadiance += vec3(0.1);') < text.indexOf('vec3 irradiance = ambientLightColor'));
   assert.ok(text.indexOf('return;') < text.indexOf('OWN_LIGHT'));
   assert.equal(shader.uniforms.uLeanEnvSky, sky);
   assert.equal(shader.uniforms.uLeanEnvGround, ground);

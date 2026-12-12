@@ -85,6 +85,8 @@ const SUN_VISIBILITY = {
  * @param {object} [options] {@link LEAN_LIT_DEFAULTS}, and:
  * @param {boolean} [options.environment=false] Adds the analytic environment (`uLeanEnvSky` toward the hemisphere's sky,
  *   `uLeanEnvGround` toward its ground) to the ambient light.
+ * @param {string} [options.irradiance=''] A material's own GLSL adding to the sky's `irradiance` before the sun's (a wall's
+ *   night sky, say), the same statements its matte light takes.
  * @returns {string} GLSL for the body of `main`, in place of `lights_physical_fragment`.
  */
 export function leanLightBlock({
@@ -92,41 +94,47 @@ export function leanLightBlock({
   localLights = LEAN_LIT_DEFAULTS.localLights,
   fog = LEAN_LIT_DEFAULTS.fog,
   environment = false,
+  irradiance = '',
 } = {}) {
   if (!SHADOW_MODES.includes(shadow)) throw new RangeError(`lean-lit: no shadow mode ${shadow}`);
   return /* glsl */ `{
-        vec3 leanLight = ambientLightColor;
+        vec3 irradiance = ambientLightColor;
         #if NUM_HEMI_LIGHTS > 0
-          leanLight += getHemisphereLightIrradiance( hemisphereLights[ 0 ], normal );${
+          irradiance += getHemisphereLightIrradiance( hemisphereLights[ 0 ], normal );${
             environment
               ? `
-          leanLight += mix( ${GROUND_UNIFORM}, ${SKY_UNIFORM}, 0.5 + 0.5 * dot( normal, hemisphereLights[ 0 ].direction ) );`
+          irradiance += mix( ${GROUND_UNIFORM}, ${SKY_UNIFORM}, 0.5 + 0.5 * dot( normal, hemisphereLights[ 0 ].direction ) );`
               : ''
           }
         #endif${
           environment
             ? `
         #if NUM_HEMI_LIGHTS == 0
-          leanLight += ${SKY_UNIFORM};
+          irradiance += ${SKY_UNIFORM};
         #endif`
+            : ''
+        }${
+          irradiance
+            ? `
+        ${irradiance}`
             : ''
         }
         #if NUM_DIR_LIGHTS > 0
         {
           float leanSun = max( dot( normal, directionalLights[ 0 ].direction ), 0.0 );
           if ( leanSun > 0.0 ) {${SUN_VISIBILITY[shadow]}
-            leanLight += leanSun * directionalLights[ 0 ].color;
+            irradiance += leanSun * directionalLights[ 0 ].color;
           }
           // a further directional light (a moon) as plain diffuse light; one dimmed to black costs a comparison
           for ( int i = 1; i < NUM_DIR_LIGHTS; i ++ ) {
-            if ( directionalLights[ i ].color != vec3( 0.0 ) ) leanLight += saturate( dot( normal, directionalLights[ i ].direction ) ) * directionalLights[ i ].color;
+            if ( directionalLights[ i ].color != vec3( 0.0 ) ) irradiance += saturate( dot( normal, directionalLights[ i ].direction ) ) * directionalLights[ i ].color;
           }
         }
-        #endif${localLights ? diffuseLocalLights('leanLight') : ''}
+        #endif${localLights ? diffuseLocalLights('irradiance') : ''}
         #ifdef OPAQUE
           diffuseColor.a = 1.0;
         #endif
-        gl_FragColor = vec4( diffuseColor.rgb * leanLight * RECIPROCAL_PI + totalEmissiveRadiance, diffuseColor.a );
+        gl_FragColor = vec4( diffuseColor.rgb * irradiance * RECIPROCAL_PI + totalEmissiveRadiance, diffuseColor.a );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>${fog ? '\n        #include <fog_fragment>' : ''}
         #include <premultiplied_alpha_fragment>
@@ -175,11 +183,12 @@ export function leanLitFragment(text, options = {}) {
  *   world updates each frame; without them the lean program has only the ambient and hemisphere lights.
  * @param {boolean} [options.enabled=false] Whether the switch starts on.
  * @returns {{
- *   adopt: <M extends import('three').Material>(material: M) => M,
+ *   adopt: <M extends import('three').Material>(material: M, own?: { irradiance?: string }) => M,
  *   set: (on: boolean, roots?: import('three').Object3D[]) => boolean,
  *   enabled: () => boolean,
  *   key: string,
- * }} `adopt` wraps a material's patch and program key (once; a material with no physical lighting is drawn as before);
+ * }} `adopt` wraps a material's patch and program key (once; a material with no physical lighting is drawn as before),
+ *   with the material's own sky light (`irradiance`, see {@link leanLightBlock}), which its program key must already part;
  *   `set` turns the switch, marks every adopted material and every material drawn under `roots` for a new program, and
  *   says whether it changed; `enabled` reads it; `key` is the suffix the lean programs' keys carry.
  */
@@ -190,14 +199,15 @@ export function createLeanLit({ environment = null, enabled = false, ...parts } 
   const adopted = new Set();
   let on = !!enabled;
 
-  function adopt(material) {
+  function adopt(material, { irradiance = '' } = {}) {
     if (adopted.has(material) || !material.isMeshStandardMaterial) return material;
     adopted.add(material);
+    const lean = irradiance ? { ...options, irradiance } : options;
     const ownCompile = material.onBeforeCompile,
       ownKey = material.customProgramCacheKey;
     material.onBeforeCompile = function (shader, renderer) {
       if (!on) return ownCompile.call(this, shader, renderer);
-      shader.fragmentShader = leanLitFragment(shader.fragmentShader, options);
+      shader.fragmentShader = leanLitFragment(shader.fragmentShader, lean);
       if (environment) {
         shader.uniforms[SKY_UNIFORM] = environment.sky;
         shader.uniforms[GROUND_UNIFORM] = environment.ground;
