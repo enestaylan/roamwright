@@ -5,11 +5,11 @@
  * perturbation and multi-tap shadow filtering.
  *
  * On a phone the cost of a near lit surface is its fragment program as a whole, not any one part of it: measured on the
- * iPhone simulator, leaving out any single part gained 0 to 3 frames a second, while the whole lean program gained 9 to 14 at a
- * battle's heaviest beat. So the lean program is one rewrite of the stock lighting, applied to a material's shader around its
- * own patch: before it, on the stock template, so the material's colour and finish (lit windows, lamp wash, cloud shade, rain)
- * still run and its own lighting patches land in code that is never reached; after it, to drop what that code would still
- * have made the program declare.
+ * iPhone simulator, leaving out any single part gained 0 to 3 frames a second, while the whole lean program, over every lit
+ * mesh of a heavy beat (figures and crowds the most of it), gained 3 to 7. So the lean program is one rewrite of the stock
+ * lighting, applied to a material's shader around its own patch: before it, on the stock template, so the material's colour
+ * and finish (lit windows, lamp wash, cloud shade, rain) still run and its own lighting patches land in code that is never
+ * reached; after it, to drop what that code would still have made the program declare.
  *
  * A material is adopted once (`createLeanLit().adopt`); the switch (`set`) picks the lean or the material's own program for
  * every adopted material and every variant made from one (`material-lod.js` reads a base's patch and key when it compiles),
@@ -21,7 +21,8 @@ import { withoutPointLightShadows } from './land-variants.js';
 import { diffuseLocalLights } from './surface-light.js';
 
 /**
- * The lean program's parts, each a choice measured on the phone:
+ * The lean program's parts, each a choice measured on the phone (the defaults: at a town raid's heaviest beat by day the
+ * full shadow cost 3 frames a second over the one-tap and relief 4; fog cost 0 to 2 by day and by night):
  * - `shadow`: `'one-tap'` reads the sun's near shadow map once through the hardware comparison (four texels filtered), and the
  *   far map (a second shadowed directional light, `far-shadow.js`) once beyond it; `'full'` keeps `sunShadow()` (every tap of
  *   both maps; needs `installFarShadowShader`); `'none'` draws no sun shadow.
