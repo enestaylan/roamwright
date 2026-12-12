@@ -23,6 +23,8 @@ import { createGroundMarks } from 'roamwright/rendering/ground-marks.js';
 import { createSmokeShadows } from 'roamwright/rendering/smoke-shadows.js';
 import { FLAME_KINDS, createFlameSources } from 'roamwright/rendering/flame-sources.js';
 import { perspectivePointScale } from 'roamwright/rendering/viewport.js';
+import { createSkyBodies } from 'roamwright/rendering/sky-bodies.js';
+import { createLashingChains } from 'roamwright/rendering/lashing-chains.js';
 import { initExample } from './stage.js';
 
 const { canvas, renderer, camera, scene, worldGroup, fxScene, seed, random, noise, hash, shapes } = initExample({
@@ -162,6 +164,20 @@ const strangeSky = createStarSphere({
 strangeSky.mesh.visible = false;
 scene.add(strangeSky.mesh);
 
+// A second sun and two worlds over the day's own sky (createSkyBodies): a small blue sun high, a great magenta-lit world low.
+const twinSuns = createSkyBodies({
+  bodies: [
+    { direction: [0.15, 1, 0.2], size: 0.022, color: [1.1, 1.45, 2.4], glow: 1 },
+    { direction: [-0.7, 0.4, -0.5], size: 0.07, color: [0.7, 0.34, 0.56] },
+    { direction: [0.35, 0.3, -0.9], size: 0.03, color: [0.66, 0.66, 0.7] },
+  ],
+});
+twinSuns.mesh.visible = false;
+scene.add(twinSuns.mesh);
+
+// Chains of black iron lashing down out of the sky onto the hills and drawing back up (createLashingChains), dust where they land.
+const lashing = createLashingChains({ parent: scene, chains: 6, links: 40, linkLength: 1.4, onStrike: at => dustAt(at) });
+
 // Boulders and pines ringing the hillside behind the camp and misty hollow.
 scatterInstances({
   geometries: [shapes.rock.clone().scale(1.4, 0.9, 1)],
@@ -269,6 +285,12 @@ function fireBurst() {
   }
 }
 
+// Where a lashing chain lands: a burst of dust and a scar on the ground.
+function dustAt(at) {
+  bursts.burst('dust', at[0], at[1] + 0.5, at[2], 40, 2, 4);
+  marks.addMark('earth', at[0], at[1], at[2], 2.4);
+}
+
 const duskSky = createSkyPanorama(noise, {
   zenith: [0.09, 0.14, 0.27],
   horizon: [0.58, 0.4, 0.31],
@@ -315,6 +337,18 @@ const rig = createOrbitCamera({
 });
 
 document.querySelector('#burst').addEventListener('click', fireBurst);
+const sunsBtn = document.querySelector('#twin-suns');
+sunsBtn.addEventListener('click', () => {
+  twinSuns.mesh.visible = !twinSuns.mesh.visible;
+  sunsBtn.setAttribute('aria-pressed', String(twinSuns.mesh.visible));
+});
+document.querySelector('#lash').addEventListener('click', () => {
+  for (let k = 0; k < 3; k++) {
+    const x = -10 + Math.random() * 40,
+      z = -20 + Math.random() * 30;
+    lashing.strike([x + 8, 70, z - 30], [x, groundAt(x, z), z], [Math.random() - 0.5, 0, Math.random() - 0.5]);
+  }
+});
 const skyBtn = document.querySelector('#strange-sky');
 skyBtn.addEventListener('click', () => {
   strangeSky.mesh.visible = !strangeSky.mesh.visible;
@@ -346,6 +380,7 @@ function stepSim(dt) {
   hemi.intensity = 0.22 + 1.05 * daylight;
   veil.update(clock, 0.35 + 0.65 * daylight);
   strangeSky.update(clock);
+  lashing.update(clock);
   if (strangeSky.mesh.visible) {
     // under the strange sky the hills lie in its starlight, and nothing of the day's sky shows behind it
     sun.intensity = 0.15;
