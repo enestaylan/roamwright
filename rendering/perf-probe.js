@@ -280,7 +280,7 @@ export async function runSelfProbe(options) {
       wait,
       only,
       rebuiltMs,
-      still: query.get('scope') === 'still',
+      scope: query.get('scope') ?? 'all',
     }))
       noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'meshlight') {

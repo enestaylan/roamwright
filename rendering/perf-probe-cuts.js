@@ -339,14 +339,16 @@ export function mediumBrdfCuts() {
  * @param {import('three').Camera} options.camera
  * @param {(ms: number) => Promise<void>} options.wait
  * @param {string[] | null} [options.only=null] Optional cut keys to run (defaults to the first four cuts).
- * @param {boolean} [options.still=false] Leaves crowds and skinned figures as they are, cutting only the still meshes.
+ * @param {'all' | 'still' | 'surfaces'} [options.scope='all'] Which lit meshes are cut: all, the still ones (crowds and skinned
+ *   figures left as they are), or the still ones but the ground (meshes named `ground`).
  * @param {number} [options.rebuiltMs=2000]
  * @returns {Promise<string[]>}
  */
-export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, wait, only = null, rebuiltMs = 2000, still = false }) {
+export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, wait, only = null, rebuiltMs = 2000, scope = 'all' }) {
   const meshes = [];
   scene.traverseVisible(o => {
-    if (still && (o.isSkinnedMesh || o.name.startsWith('Crowd'))) return;
+    if (scope !== 'all' && (o.isSkinnedMesh || o.name.startsWith('Crowd'))) return;
+    if (scope === 'surfaces' && o.name === 'ground') return;
     if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.isMeshStandardMaterial && o.material.colorWrite !== false) {
       meshes.push(o);
     }
