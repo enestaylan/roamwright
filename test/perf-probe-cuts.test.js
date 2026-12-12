@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { materialPartCuts, shaderCutVariants } from '../rendering/perf-probe-cuts.js';
+import { materialPartCuts, mediumBrdfCuts, shaderCutVariants } from '../rendering/perf-probe-cuts.js';
 import { measureNearMaterialParts } from '../rendering/perf-probe-meshes.js';
 
 // A material patched as the projected surface materials are: its colour stage in place of the stock map, a relief after the
@@ -149,4 +149,39 @@ test('the near-material probe tells its programs, then reads each cut against th
     ],
     'only the trials asked for, after the check',
   );
+});
+
+test('mediumBrdfCuts rewrites lean upward lighting, local-light removal, shadow taps, and unlit ceiling cleanly', () => {
+  const cuts = new Map(mediumBrdfCuts().map(([, key, cut]) => [key, cut]));
+  assert.equal(cuts.size, 10);
+  const sample =
+    '#include <shadowmap_pars_fragment>\n#include <lights_physical_pars_fragment>\n#include <normal_fragment_begin>\n#include <normal_fragment_maps>\n#include <roughnessmap_fragment>\n#include <emissivemap_fragment>\n#include <lights_fragment_begin>\n#include <lights_fragment_maps>\n#include <lights_fragment_end>\n#include <aomap_fragment>';
+  const sunHemi = cuts.get('up-sun-hemi').after(sample);
+  assert.ok(sunHemi.includes('getHemisphereLightIrradiance'));
+  assert.ok(!sunHemi.includes('#include <fog_fragment>'));
+  const sunHemiFog = cuts.get('up-sun-hemi-fog').after(sample);
+  assert.ok(sunHemiFog.includes('#include <fog_fragment>'));
+  const sunHemi1Sh = cuts.get('up-sun-hemi-1sh').after(cuts.get('up-sun-hemi-1sh').before(sample));
+  assert.ok(sunHemi1Sh.includes('directionalShadowMap[ 0 ]'));
+  assert.ok(!sunHemi1Sh.includes('vogelDiskSample( 0, 5'));
+  const noLocal = cuts.get('no-local-loops').before(sample);
+  assert.ok(!noLocal.includes('getPointLightInfo'));
+  assert.ok(!noLocal.includes('getSpotLightInfo'));
+  assert.ok(noLocal.includes('NUM_DIR_LIGHTS'));
+  const noEmissive = cuts.get('no-emissive').before(sample);
+  assert.ok(!noEmissive.includes('#include <emissivemap_fragment>'));
+  assert.ok(noEmissive.includes('#include <lights_fragment_begin>'));
+  const noLightEnd = cuts.get('no-light-end').before(sample);
+  assert.ok(!noLightEnd.includes('#include <lights_fragment_end>'));
+  assert.ok(!noLightEnd.includes('#include <aomap_fragment>'));
+  const fast = cuts.get('fast-brdf').before(sample);
+  assert.ok(fast.includes('RE_Direct_Fast'));
+  assert.ok(!fast.includes('#include <lights_fragment_maps>'));
+  const oneTap = cuts.get('fast-brdf-1sh').before(sample);
+  assert.ok(oneTap.includes('texture( shadowMap, shadowCoord.xyz )'));
+  assert.ok(!oneTap.includes('vogelDiskSample( 0, 5'));
+  const slim = cuts.get('fast-brdf-slim').before(sample);
+  assert.ok(!slim.includes('#include <normal_fragment_maps>'));
+  const unlit = cuts.get('all-unlit').after(sample);
+  assert.ok(unlit.includes('gl_FragColor = vec4(diffuseColor.rgb, diffuseColor.a); return;'));
 });

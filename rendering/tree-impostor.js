@@ -357,9 +357,12 @@ export function createTreeImpostorBatch(atlas, options = {}) {
   } else {
     mesh.frustumCulled = false;
   }
+  if (options.box) mesh.boundingBox = options.box.clone();
 
-  // Keep slot 0 as a zero-scale sentinel (`count = 1`) while empty so shader warmup compiles this mesh at startup.
-  mesh.count = 1;
+  // Keep slot 0 zero-scaled and mark warmWhenEmpty so shader warmup compiles this mesh without drawing empty batches every frame.
+  mesh.userData.warmWhenEmpty = true;
+  mesh.count = 0;
+  mesh.visible = false;
   let activeCount = 0;
 
   function setInstance(slot, x, y, z, scaleX, scaleY, yaw, species, hash, r = 1, g = 1, b = 1) {
@@ -412,16 +415,11 @@ export function createTreeImpostorBatch(atlas, options = {}) {
   function commit(count) {
     activeCount = clamp(count | 0, 0, capacity);
     if (activeCount === 0) {
-      posData[3] = 0;
-      metaData[0] = 0;
-      mesh.count = 1;
-      for (const attr of [posAttr, metaAttr]) {
-        attr.clearUpdateRanges();
-        attr.addUpdateRange(0, attr.itemSize);
-        attr.needsUpdate = true;
-      }
+      mesh.count = 0;
+      mesh.visible = false;
       return;
     }
+    mesh.visible = true;
     mesh.count = activeCount;
     for (const attr of [posAttr, metaAttr, colorAttr]) {
       attr.clearUpdateRanges();

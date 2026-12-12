@@ -9,6 +9,7 @@ import { geometryOf, releaseArray } from '../geometry/builder.js';
 import { placeAt } from '../geometry/placement.js';
 import { herdArrays } from '../motion/animal-herd-cast.js';
 import { HERD_WALK_SPEED } from '../motion/crowd-herd.js';
+import { updateInstanceMirrorBox } from './planar-water-fit.js';
 import { sendPlacedInstances } from './mirror-bounds.js';
 
 /** Default herd walking speed (m/s). */
@@ -185,7 +186,10 @@ export function createHerdRenderer({ scene, material, warmShaders = () => Promis
   }
 
   function herdEnd(h) {
-    for (const mesh of h.all) sendPlacedInstances(mesh);
+    for (const mesh of h.all) {
+      if (mesh.count) updateInstanceMirrorBox(mesh, mesh.count, 4);
+      sendPlacedInstances(mesh);
+    }
   }
 
   // Instance buffers belong to this herd; pose geometry and materials are shared with the others.

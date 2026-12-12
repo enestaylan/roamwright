@@ -269,6 +269,8 @@ function flockFlight({ mesh, birds, flap, size, lens, bird, soar, silent, calls,
     gap = calls?.gap ?? [4, 12];
   let last = null,
     nextCall = 0;
+  const flockSphere = new THREE.Sphere(),
+    mirrorBox = new THREE.Box3();
   place.s = size;
   // A bird nearer the lens than `clear` metres is pushed out along the line from it to that distance.
   function keepFromLens(p) {
@@ -318,8 +320,18 @@ function flockFlight({ mesh, birds, flap, size, lens, bird, soar, silent, calls,
       }
       const first = last === null,
         deltaSeconds = first ? 0 : Math.min(0.1, Math.max(0, t - last)),
-        bob = Math.min(BOB, BOB_SHARE * height);
+        bob = Math.min(BOB, BOB_SHARE * height),
+        pad = SPAN * size,
+        reachXZ = radius * 1.45 + pad,
+        reachY = height + bob + pad;
       last = t;
+      flockSphere.center.set(cx, cy, cz);
+      flockSphere.radius = Math.hypot(reachXZ, reachY);
+      mesh.boundingSphere = flockSphere;
+      mirrorBox.min.set(cx - reachXZ, cy - reachY, cz - reachXZ);
+      mirrorBox.max.set(cx + reachXZ, cy + reachY, cz + reachXZ);
+      mesh.userData.mirrorBox = mirrorBox;
+      mesh.frustumCulled = true;
       for (let i = 0; i < n; i++) {
         const flockMember = birds[i],
           r = radius * flockMember.r,

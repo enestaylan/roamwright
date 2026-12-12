@@ -90,6 +90,7 @@ export function mergedGroup(sources, geometries, { name, castShadow, sourceTrian
     geometry = mergeCompatibleGeometries(geometries);
   for (const copy of geometries) copy.dispose();
   geometry.computeBoundingSphere();
+  geometry.computeBoundingBox();
   const mesh = new THREE.Mesh(geometry, first.material);
   mesh.name = name;
   mesh.castShadow = castShadow;

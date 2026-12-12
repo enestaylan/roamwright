@@ -166,6 +166,8 @@ export function createStrataCliffs({
     geo.setIndex(new THREE.BufferAttribute(index, 1));
     geo.computeBoundingSphere();
     geo.boundingSphere.radius += 8;
+    geo.computeBoundingBox();
+    geo.boundingBox.expandByScalar(8);
     if (releaseAfterUpload) {
       for (const attribute of Object.values(geo.attributes)) attribute.onUpload(releaseArray);
       geo.index.onUpload(releaseArray);

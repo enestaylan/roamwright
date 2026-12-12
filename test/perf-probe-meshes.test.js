@@ -152,6 +152,30 @@ test('a group of meshes goes by its own name, its parent name, or else its progr
   assert.equal(meshGroupName(bare), 'strata:');
 });
 
+test('family hiding clears layers.mask so per-frame visibility updaters cannot re-enable a hidden family, and measures fxScene', async () => {
+  const { scene, crowd } = familyScene(),
+    fxScene = new THREE.Scene(),
+    fx = new THREE.Points(geometry(3), new THREE.PointsMaterial());
+  crowd.layers.set(2);
+  fxScene.add(fx);
+  const masks = [];
+  const sampler = {
+    async byTurns(change, back) {
+      change();
+      crowd.visible = true; // simulates crowd-skinning.js overwriting visible every frame
+      masks.push([crowd.layers.mask, fx.layers.mask]);
+      back();
+      return '60 against 45';
+    },
+  };
+  const told = await measureMeshFamilies(sampler, scene, null, fxScene);
+  assert.ok(told.some(line => line.startsWith('without the effects (1 items)')));
+  assert.equal(masks[0][0], 0, 'crowd layers.mask stays 0 while hidden even when visible is reset');
+  assert.equal(masks[5][1], 0, 'fxScene items are masked while hidden');
+  assert.equal(crowd.layers.mask, 1 << 2, 'original crowd layer mask is restored');
+  assert.equal(fx.layers.mask, 1, 'original fx layer mask is restored');
+});
+
 test('the near-light probe leaves multi-material meshes to their own groups', async () => {
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(),

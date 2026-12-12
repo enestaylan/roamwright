@@ -3,10 +3,144 @@
  * @module
  */
 
+import * as THREE from 'three';
+import { boxOf } from '../geometry/geometry-view.js';
+
 const WAVE_X = 0.1,
   WAVE_Y = 0.16,
   IN_FRONT = 0.05,
-  MASK_CELLS_MOST = 4096;
+  WATER_CLIP_MARGIN = 0.25,
+  MASK_CELLS_MOST = 4096,
+  BOX_EDGES = [0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7],
+  _bx = new Float64Array(8),
+  _by = new Float64Array(8),
+  _bw = new Float64Array(8),
+  _instanceBox = new Float64Array(6);
+
+/**
+ * Updates a reused local-space `mesh.userData.mirrorBox` from the translations of the first `count` instances,
+ * padded by `pad` metres on each axis, so dynamic `frustumCulled = false` instanced meshes can be mirror-mask culled.
+ *
+ * @param {THREE.InstancedMesh} mesh
+ * @param {number} count
+ * @param {number} pad
+ */
+export function updateInstanceMirrorBox(mesh, count, pad) {
+  if (!count) return;
+  const b = boxOf(mesh.instanceMatrix.array, _instanceBox, 16, 12, count),
+    box = (mesh.userData.mirrorBox ??= new THREE.Box3());
+  box.min.set(b[0] - pad, b[1] - pad, b[2] - pad);
+  box.max.set(b[3] + pad, b[4] + pad, b[5] + pad);
+}
+
+/** Whether a column-major 4x4 matrix has an identity upper-left 3x3 (pure translation or identity). */
+export const isUnrotated = e =>
+  e[0] === 1 && e[1] === 0 && e[2] === 0 && e[4] === 0 && e[5] === 1 && e[6] === 0 && e[8] === 0 && e[9] === 0 && e[10] === 1;
+
+/** World-to-local lower Y clip height for an unrotated mesh under a water plane, or `-Infinity` if inapplicable. */
+export function waterClipY(matrixElements, waterLevel) {
+  return waterLevel !== undefined && isUnrotated(matrixElements) ? waterLevel - WATER_CLIP_MARGIN - matrixElements[13] : -Infinity;
+}
+
+/**
+ * Whether a bounding sphere at `(x, y, z)` with `radius` can overlap any unmasked tile reported by `shows`.
+ */
+export function sphereShowsFor(shows, elements, x, y, z, radius) {
+  const w = elements[3] * x + elements[7] * y + elements[11] * z + elements[15],
+    wSpan = radius * Math.hypot(elements[3], elements[7], elements[11]),
+    nearest = w - wSpan;
+  if (nearest <= IN_FRONT) return true;
+  const cx = elements[0] * x + elements[4] * y + elements[8] * z + elements[12],
+    cy = elements[1] * x + elements[5] * y + elements[9] * z + elements[13],
+    xSpan = radius * Math.hypot(elements[0], elements[4], elements[8]),
+    ySpan = radius * Math.hypot(elements[1], elements[5], elements[9]),
+    farthest = w + wSpan,
+    left = cx - xSpan,
+    right = cx + xSpan,
+    low = cy - ySpan,
+    high = cy + ySpan;
+  return shows(
+    left / (left < 0 ? nearest : farthest),
+    low / (low < 0 ? nearest : farthest),
+    right / (right > 0 ? nearest : farthest),
+    high / (high > 0 ? nearest : farthest),
+  );
+}
+
+/**
+ * Whether an axis-aligned box transformed by column-major clip matrix `elements` can overlap any unmasked tile
+ * reported by `shows(x0, y0, x1, y1)` in clip coordinates (-1..1). Projects all 8 corners without allocating.
+ *
+ * @param {(x0: number, y0: number, x1: number, y1: number) => boolean} shows Mask tile overlap test.
+ * @param {ArrayLike<number>} elements Column-major 4x4 clip matrix (`projection * view * model`).
+ * @param {number} minX
+ * @param {number} minY
+ * @param {number} minZ
+ * @param {number} maxX
+ * @param {number} maxY
+ * @param {number} maxZ
+ * @returns {boolean}
+ */
+export function boxShows(shows, elements, minX, minY, minZ, maxX, maxY, maxZ) {
+  const e0 = elements[0],
+    e1 = elements[1],
+    e3 = elements[3],
+    e4 = elements[4],
+    e5 = elements[5],
+    e7 = elements[7],
+    e8 = elements[8],
+    e9 = elements[9],
+    e11 = elements[11],
+    e12 = elements[12],
+    e13 = elements[13],
+    e15 = elements[15];
+  let x0 = Infinity,
+    x1 = -Infinity,
+    y0 = Infinity,
+    y1 = -Infinity,
+    inFront = 0;
+  for (let i = 0; i < 8; i++) {
+    const x = i & 1 ? maxX : minX,
+      y = i & 2 ? maxY : minY,
+      z = i & 4 ? maxZ : minZ,
+      cx = e0 * x + e4 * y + e8 * z + e12,
+      cy = e1 * x + e5 * y + e9 * z + e13,
+      cw = e3 * x + e7 * y + e11 * z + e15;
+    _bx[i] = cx;
+    _by[i] = cy;
+    _bw[i] = cw;
+    if (cw > IN_FRONT) {
+      inFront++;
+      const inv = 1 / cw,
+        nx = cx * inv,
+        ny = cy * inv;
+      if (nx < x0) x0 = nx;
+      if (nx > x1) x1 = nx;
+      if (ny < y0) y0 = ny;
+      if (ny > y1) y1 = ny;
+    }
+  }
+  if (!inFront) return false;
+  if (inFront < 8) {
+    // Box straddles w = IN_FRONT: clip the 12 edges to w = IN_FRONT so foreground boxes outside the water strip still cull.
+    const invFront = 1 / IN_FRONT;
+    for (let k = 0; k < 24; k += 2) {
+      const a = BOX_EDGES[k],
+        b = BOX_EDGES[k + 1],
+        wa = _bw[a],
+        wb = _bw[b];
+      if (wa > IN_FRONT === wb > IN_FRONT) continue;
+      const t = (IN_FRONT - wa) / (wb - wa),
+        nx = (_bx[a] + (_bx[b] - _bx[a]) * t) * invFront,
+        ny = (_by[a] + (_by[b] - _by[a]) * t) * invFront;
+      if (nx < x0) x0 = nx;
+      if (nx > x1) x1 = nx;
+      if (ny < y0) y0 = ny;
+      if (ny > y1) y1 = ny;
+    }
+  }
+  return shows(x0, y0, x1, y1);
+}
 
 /**
  * Create projection/scissor helpers for one planar reflection pass.
@@ -28,27 +162,80 @@ const WAVE_X = 0.1,
 export function createWaterFit({ camera, mirror, projectCell, cellRects, part, fitted, drawnSize, minSize, scale, bendAt, smear }) {
   let cellRectCount = 0;
 
-  // Whether a sphere can show in the mirror: its picture bounded generously, so a sphere near the camera or plane always counts.
-  function sphereShows(elements, x, y, z, radius) {
-    const w = elements[3] * x + elements[7] * y + elements[11] * z + elements[15],
-      wSpan = radius * Math.hypot(elements[3], elements[7], elements[11]),
-      nearest = w - wSpan;
-    if (nearest <= IN_FRONT) return true;
-    const cx = elements[0] * x + elements[4] * y + elements[8] * z + elements[12],
-      cy = elements[1] * x + elements[5] * y + elements[9] * z + elements[13],
-      xSpan = radius * Math.hypot(elements[0], elements[4], elements[8]),
-      ySpan = radius * Math.hypot(elements[1], elements[5], elements[9]),
-      farthest = w + wSpan,
-      left = cx - xSpan,
-      right = cx + xSpan,
-      low = cy - ySpan,
-      high = cy + ySpan;
-    return mirror.cam.shows(
-      left / (left < 0 ? nearest : farthest),
-      low / (low < 0 ? nearest : farthest),
-      right / (right > 0 ? nearest : farthest),
-      high / (high > 0 ? nearest : farthest),
-    );
+  const sphereShows = (elements, x, y, z, radius) => sphereShowsFor(mirror.cam.shows, elements, x, y, z, radius);
+
+  const objectClip = new THREE.Matrix4(),
+    boundingSphere = new THREE.Sphere(),
+    dirtyRect = { valid: false, w: 0, h: 0, x0: 0, y0: 0, x1: 0, y1: 0 };
+
+  function objectShows(object, viewProjection, waterLevel) {
+    const box =
+      object.userData?.mirrorBox ??
+      (object.isSkinnedMesh ? null : object.isInstancedMesh ? object.boundingBox : (object.boundingBox ?? object.geometry?.boundingBox));
+    if (box && !box.isEmpty()) {
+      const clipY = waterClipY(object.matrixWorld.elements, waterLevel);
+      if (box.max.y < clipY) return false;
+      const minY = box.min.y < clipY ? clipY : box.min.y;
+      objectClip.multiplyMatrices(viewProjection, object.matrixWorld);
+      return boxShows(mirror.cam.shows, objectClip.elements, box.min.x, minY, box.min.z, box.max.x, box.max.y, box.max.z);
+    }
+    const bounds = object.boundingSphere ?? object.geometry?.boundingSphere;
+    if (!bounds) return true;
+    boundingSphere.copy(bounds).applyMatrix4(object.matrixWorld);
+    const { center, radius } = boundingSphere;
+    return sphereShows(viewProjection.elements, center.x, center.y, center.z, radius);
+  }
+
+  function resetDirtyRect() {
+    dirtyRect.valid = false;
+  }
+
+  function clearTarget(renderer, target, sentinelColor, savedColor, clearAlpha, fittedPart) {
+    if (fittedPart && dirtyRect.valid && dirtyRect.w === target.width && dirtyRect.h === target.height) {
+      const px0 = target.scissor.x,
+        py0 = target.scissor.y,
+        px1 = px0 + target.scissor.z,
+        py1 = py0 + target.scissor.w,
+        ux0 = Math.max(0, Math.min(dirtyRect.x0, px0)),
+        uy0 = Math.max(0, Math.min(dirtyRect.y0, py0)),
+        ux1 = Math.min(target.width, Math.max(dirtyRect.x1, px1)),
+        uy1 = Math.min(target.height, Math.max(dirtyRect.y1, py1));
+      target.scissor.set(ux0, uy0, ux1 - ux0, uy1 - uy0);
+      target.scissorTest = true;
+      renderer.setRenderTarget(target);
+      renderer.setClearColor(sentinelColor, 1);
+      renderer.clear();
+      renderer.setClearColor(savedColor, clearAlpha);
+      target.scissor.set(px0, py0, px1 - px0, py1 - py0);
+      dirtyRect.x0 = px0;
+      dirtyRect.y0 = py0;
+      dirtyRect.x1 = px1;
+      dirtyRect.y1 = py1;
+      return;
+    }
+    const px0 = target.scissor.x,
+      py0 = target.scissor.y,
+      pw = target.scissor.z,
+      ph = target.scissor.w;
+    target.scissorTest = false;
+    if (!fittedPart) target.viewport.set(0, 0, target.width, target.height);
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(sentinelColor, 1);
+    renderer.clear();
+    renderer.setClearColor(savedColor, clearAlpha);
+    if (fittedPart) {
+      target.scissor.set(px0, py0, pw, ph);
+      target.scissorTest = true;
+      dirtyRect.valid = true;
+      dirtyRect.w = target.width;
+      dirtyRect.h = target.height;
+      dirtyRect.x0 = px0;
+      dirtyRect.y0 = py0;
+      dirtyRect.x1 = px0 + pw;
+      dirtyRect.y1 = py0 + ph;
+    } else {
+      dirtyRect.valid = false;
+    }
   }
 
   // Finds where the water can show in the mirror's picture (the union of its cells' rectangles, padded, in `part`) and
@@ -150,5 +337,15 @@ export function createWaterFit({ camera, mirror, projectCell, cellRects, part, f
     if (mirror.rt) mirror.rt.setSize(Math.max(minSize, Math.round(width * scale)), Math.max(minSize, Math.round(height * scale)));
   }
 
-  return { findWaterPart, partPixels, fitToPart, sizeMirror, sphereShows, rectCount: () => cellRectCount };
+  return {
+    findWaterPart,
+    partPixels,
+    fitToPart,
+    sizeMirror,
+    sphereShows,
+    objectShows,
+    clearTarget,
+    resetDirtyRect,
+    rectCount: () => cellRectCount,
+  };
 }

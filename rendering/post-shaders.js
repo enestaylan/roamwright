@@ -25,13 +25,31 @@ const AO_FS = `/* glsl */ uniform sampler2D tDepth; uniform vec2 uNF, uTan, uPx;
       vec3 N = normalize(cross(abs(px.z) < abs(mx.z) ? px : mx, abs(py.z) < abs(my.z) ? py : my));
       float rad = 0.4 + 0.012 * dist, sr = clamp(rad / dist / (2.0 * uTan.y), 3.0 * uPx.y, 0.1), bias = 0.015 + 0.003 * dist, occ = 0.0;
       float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832;
-      for (int i = 0; i < 14; i++) {
-        float an = a0 + float(i) * 2.39996; vec2 o = vec2(cos(an) / uAspect, sin(an)) * (sqrt((float(i) + 0.5) / 14.0) * sr);
-        vec3 d = vp(uv + o) - P; float dd = dot(d, d);
-        occ += max(dot(N, d) - bias, 0.0) / (dd + 0.0004 + 0.02 * rad * rad) * (1.0 - smoothstep(rad * rad, rad * rad * 4.0, dd));   // what lies within a seventh of the radius counts less: a face's nose and brow made few samples weigh so much that the cheeks were speckled
+      vec2 dir = vec2(cos(a0), sin(a0));
+      const mat2 ROT = mat2(-0.73736724, 0.67549209, -0.67549209, -0.73736724);
+      const mat2 ROT2 = mat2(0.08742572, -0.99617104, 0.99617104, 0.08742572);
+      const float RAD[14] = float[14](0.188982, 0.327327, 0.422577, 0.5, 0.566947, 0.626783, 0.681385, 0.731925, 0.779194, 0.823754, 0.866025, 0.906327, 0.944911, 0.981981);
+      vec2 srAspect = vec2(sr / uAspect, sr);
+      if (dist < 90.0) {
+        for (int i = 0; i < 14; i++) {
+          vec2 o = dir * (RAD[i] * srAspect);
+          dir = ROT * dir;
+          vec3 d = vp(uv + o) - P; float dd = dot(d, d);
+          occ += max(dot(N, d) - bias, 0.0) / (dd + 0.0004 + 0.02 * rad * rad) * (1.0 - smoothstep(rad * rad, rad * rad * 4.0, dd));   // what lies within a seventh of the radius counts less: a face's nose and brow made few samples weigh so much that the cheeks were speckled
+        }
+        occ *= 1.0 / 14.0;
+      } else {
+        // Past 90 m AO is soft and fading out; stepping every second spiral tap preserves full radial and angular coverage at half the depth reads.
+        for (int i = 0; i < 14; i += 2) {
+          vec2 o = dir * (RAD[i] * srAspect);
+          dir = ROT2 * dir;
+          vec3 d = vp(uv + o) - P; float dd = dot(d, d);
+          occ += max(dot(N, d) - bias, 0.0) / (dd + 0.0004 + 0.02 * rad * rad) * (1.0 - smoothstep(rad * rad, rad * rad * 4.0, dd));
+        }
+        occ *= 1.0 / 7.0;
       }
       float reach = sr * dist * 2.0 * uTan.y;             // how far the samples really reach in the world once the screen's cap has bitten (metres)
-      ao = mix(clamp(1.0 - uAO * occ * rad / 14.0 * 2.1, 0.0, 1.0), 1.0, max(smoothstep(120.0, 240.0, dist), 1.0 - smoothstep(0.04, 0.12, reach)));   // under a hand's breadth it would shade a nose's own curve: a face seen close was smeared dark beside the nose
+      ao = mix(clamp(1.0 - uAO * occ * rad * 2.1, 0.0, 1.0), 1.0, max(smoothstep(120.0, 240.0, dist), 1.0 - smoothstep(0.04, 0.12, reach)));   // under a hand's breadth it would shade a nose's own curve: a face seen close was smeared dark beside the nose
       // Four nearer samples resolve local contacts that can fall inside the first spiral tap.
       // Skip subpixel contacts, and vary spacing by depth so the radius remains in world units.
       if (uContact.y > 0.0 && dist > 1.5 && dist < 45.0) {
@@ -79,7 +97,7 @@ const BLOOM = Object.freeze({
 /** The blur of one bloom level, keeping only what is brighter than the bloom's threshold where it reads the scene. */
 const blurFragment = bloom => {
   const BLUR_TAPS = Math.max(...bloom.kernels);
-  return `/* glsl */ uniform sampler2D tSrc; uniform vec2 uStep; uniform float uK[${BLUR_TAPS}]; uniform int uTaps; uniform bool uBright; uniform float uBloomCap;
+  return `/* glsl */ uniform sampler2D tSrc; uniform vec2 uStep; uniform float uK[${BLUR_TAPS}], uOff[${BLUR_TAPS}]; uniform int uTaps; uniform bool uBright; uniform float uBloomCap;
   varying vec2 vUv; ${SANE}
   vec3 src(vec2 uv){
     if (uBright) {
@@ -93,7 +111,7 @@ const blurFragment = bloom => {
     }
     return texture2D(tSrc, uv).rgb; }
   void main(){ float ws = uK[0]; vec3 s = src(vUv) * ws;
-    for (int i = 1; i < ${BLUR_TAPS}; i++) { if (i >= uTaps) break; vec2 o = uStep * float(i); s += (src(vUv + o) + src(vUv - o)) * uK[i]; ws += 2.0 * uK[i]; }
+    for (int i = 1; i < ${BLUR_TAPS}; i++) { if (i >= uTaps) break; vec2 o = uStep * uOff[i]; s += (src(vUv + o) + src(vUv - o)) * uK[i]; ws += 2.0 * uK[i]; }
     gl_FragColor = vec4(s / ws, 1.0); }`;
 };
 
@@ -186,12 +204,13 @@ const finalFragment = (
 ${DOF_MIX}
     c = mix(c, soft, softShare);
     if (uAO > 0.0) {
-      // Nine depth-weighted taps smooth the half-size occlusion without speckling curved surfaces.
+      // Four depth-weighted taps across the bracketing half-size texels smooth occlusion cleanly along edges.
       if (z < 240.0) {
-        vec2 g = floor(vUv / uHp), o = vUv / uHp - g - 0.5; float aoS = 0.0, wS = 0.0;
-        for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) {
+        vec2 p = vUv / uHp - 0.5, g = floor(p), f = p - g; float aoS = 0.0, wS = 0.0;
+        for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {
           vec2 sm = texture2D(tAO, (g + vec2(float(i), float(j)) + 0.5) * uHp).rg;
-          float w = max(0.0, 1.5 - abs(float(i) - o.x)) * max(0.0, 1.5 - abs(float(j) - o.y)) / (0.004 + abs(sm.g - z) / z) + 1e-5;
+          float wx = i == 0 ? 1.0 - f.x : f.x, wy = j == 0 ? 1.0 - f.y : f.y;
+          float w = wx * wy / (0.004 + abs(sm.g - z) / z) + 1e-5;
           aoS += sm.r * w; wS += w;
         }
         shade = 0.3 + 0.7 * mix(aoS / wS, 1.0, smoothstep(1.5, 5.0, max(c.r, max(c.g, c.b))));

@@ -1,7 +1,31 @@
 import { ShaderChunk } from 'three';
+import { withoutLocalLightLoops } from './local-lights.js';
 
 // Copies of materials with a part of their shader cut out, for the self-measuring probe (`perf-probe.js`) to price that part
 // by turns, and the cuts that split a lit surface material's fragment work into its parts.
+
+/**
+ * Hides or restores objects for a probe trial by clearing both `visible` and `layers.mask`. Per-frame updaters
+ * (crowds, herds, cell LOD, grass patches) overwrite `visible = count > 0` every frame; masking layers to 0 keeps
+ * them out of main and shadow passes until restored.
+ *
+ * @param {import('three').Object3D[]} objects Objects whose draw visibility is toggled.
+ * @param {boolean} on True to restore visibility and original layer masks, false to hide.
+ * @param {Map<import('three').Object3D, number>} saved Stores original `layers.mask` per hidden object.
+ */
+export function setObjectsDrawn(objects, on, saved) {
+  for (let i = 0; i < objects.length; i++) {
+    const object = objects[i];
+    object.visible = on;
+    if (!on) {
+      if (!saved.has(object)) saved.set(object, object.layers.mask);
+      object.layers.mask = 0;
+    } else if (saved.has(object)) {
+      object.layers.mask = saved.get(object);
+      saved.delete(object);
+    }
+  }
+}
 
 const keep = text => text;
 
@@ -27,9 +51,16 @@ export function shaderCutVariants(meshes, key, { before = keep, after = keep, ve
   return meshes.map(mesh => {
     const own = mesh.material;
     if (!made.has(own)) {
-      const copy = own.clone();
+      const savedUserData = own.userData;
+      own.userData = {};
+      let copy;
+      try {
+        copy = own.clone();
+      } finally {
+        own.userData = savedUserData;
+      }
       copy.defines = { ...own.defines };
-      copy.userData = own.userData;
+      copy.userData = savedUserData;
       change(copy);
       copy.onBeforeCompile = (shader, renderer) => {
         shader.fragmentShader = before(shader.fragmentShader);
@@ -123,4 +154,206 @@ export function materialPartCuts({ samplers = ['map'] } = {}) {
     ['without its discards', 'uncut', { after: text => text.replace(/\bdiscard\s*;/g, '{}') }],
     ['in medium precision', 'mediump', { change: copy => (copy.precision = 'mediump') }],
   ];
+}
+
+const FAST_RE_DIRECT = /* glsl */ `
+void RE_Direct_Fast( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  float dotNL = saturate( dot( geometryNormal, directLight.direction ) );
+  vec3 irradiance = dotNL * directLight.color;
+  reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
+  vec3 halfDir = normalize( directLight.direction + geometryViewDir );
+  float dotNH = saturate( dot( geometryNormal, halfDir ) );
+  float shininess = mix( 48.0, 4.0, material.roughness );
+  float spec = pow( dotNH, shininess ) * ( 1.0 - material.roughness * 0.85 ) * 0.22;
+  reflectedLight.directSpecular += irradiance * material.specularColorBlended * spec;
+}
+void RE_IndirectDiffuse_Fast( const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
+}
+void RE_IndirectSpecular_Fast( const in vec3 radiance, const in vec3 irradiance, const in vec3 clearcoatRadiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution ) * 0.15;
+}
+#undef RE_Direct
+#undef RE_IndirectDiffuse
+#undef RE_IndirectSpecular
+#define RE_Direct RE_Direct_Fast
+#define RE_IndirectDiffuse RE_IndirectDiffuse_Fast
+#define RE_IndirectSpecular RE_IndirectSpecular_Fast
+`;
+
+const ONE_TAP_SHADOW = /* glsl */ `
+  if ( frustumTest ) {
+    shadow = texture( shadowMap, shadowCoord.xyz );
+  }
+`;
+
+function replaceFastBrdf(text) {
+  return text
+    .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${FAST_RE_DIRECT}`)
+    .replace('#include <lights_fragment_maps>', '');
+}
+
+function replaceOneTapShadow(text) {
+  let out = replaceFastBrdf(text);
+  const pcfStart = ShaderChunk.shadowmap_pars_fragment;
+  if (out.includes('#include <shadowmap_pars_fragment>')) {
+    const slimShadow = pcfStart
+      .replace(/if \( frustumTest \) \{[\s\S]*?\* 0\.2;\s*\}/, ONE_TAP_SHADOW)
+      .replace(/float nearVisibility = min\(close, farVisibility\(blockerCoord\)\);/, 'float nearVisibility = close;');
+    out = out.replace('#include <shadowmap_pars_fragment>', slimShadow);
+  }
+  return out;
+}
+
+const LEAN_SUN_HEMI_HEAD = /* glsl */ `
+  {
+    vec3 leanIrr = vec3( 0.0 );
+    #if NUM_HEMI_LIGHTS > 0
+      leanIrr += getHemisphereLightIrradiance( hemisphereLights[ 0 ], normal );
+    #endif
+    #if NUM_DIR_LIGHTS > 0`;
+
+const LEAN_SUN_UNSHADOWED = /* glsl */ `
+      leanIrr += directionalLights[ 0 ].color * max( dot( normal, directionalLights[ 0 ].direction ), 0.0 );`;
+
+const LEAN_SUN_ONE_TAP = /* glsl */ `
+      float leanVis = 1.0;
+      #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+        if ( receiveShadow && dot( normal, directionalLights[ 0 ].direction ) > 0.0 ) {
+          DirectionalLightShadow leanNs = directionalLightShadows[ 0 ];
+          leanVis = getShadow( directionalShadowMap[ 0 ], leanNs.shadowMapSize, leanNs.shadowIntensity, leanNs.shadowBias, leanNs.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+        }
+      #endif
+      leanIrr += directionalLights[ 0 ].color * ( max( dot( normal, directionalLights[ 0 ].direction ), 0.0 ) * leanVis );`;
+
+function leanReturnBlock({ shadow = false, fog = false } = {}) {
+  return `${LEAN_SUN_HEMI_HEAD}${shadow ? LEAN_SUN_ONE_TAP : LEAN_SUN_UNSHADOWED}
+    #endif
+    gl_FragColor = vec4( diffuseColor.rgb * leanIrr * RECIPROCAL_PI + totalEmissiveRadiance, diffuseColor.a );
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>${fog ? '\n    #include <fog_fragment>' : ''}
+    return;
+  }`;
+}
+
+function insertAfterNormalBegin(text, block) {
+  return text.replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>\n${block}`);
+}
+
+/**
+ * Whole-scene phone-Medium lighting/shadow/haze cut definitions for {@link measureWholeSceneBrdf}.
+ *
+ * @returns {Array<[string, string, { before?: Function, after?: Function }]>}
+ */
+export function mediumBrdfCuts() {
+  return [
+    [
+      'lean sun + hemi + tone/sRGB (no shadow/fog/local)',
+      'up-sun-hemi',
+      { after: text => insertAfterNormalBegin(text, leanReturnBlock()) },
+    ],
+    [
+      'lean sun + hemi + height-haze fog (no shadow/local)',
+      'up-sun-hemi-fog',
+      { after: text => insertAfterNormalBegin(text, leanReturnBlock({ fog: true })) },
+    ],
+    [
+      'lean sun + hemi + 1-tap near shadow (no fog/local)',
+      'up-sun-hemi-1sh',
+      {
+        before: replaceOneTapShadow,
+        after: text => insertAfterNormalBegin(text, leanReturnBlock({ shadow: true })),
+      },
+    ],
+    [
+      'full shader without point & spot light loops',
+      'no-local-loops',
+      {
+        before: text => text.replace('#include <lights_fragment_begin>', withoutLocalLightLoops(ShaderChunk.lights_fragment_begin)),
+      },
+    ],
+    [
+      // removed before the material's own patch, so what it hangs on the emissive step (cloud shade, wet sheen, lamp wash, glow) goes too
+      'full shader without the emissive step and what materials add to it',
+      'no-emissive',
+      { before: text => text.replace('#include <emissivemap_fragment>', '') },
+    ],
+    [
+      'full shader without the physical light end (indirect light, ambient occlusion)',
+      'no-light-end',
+      { before: text => text.replace('#include <lights_fragment_end>', '').replace('#include <aomap_fragment>', '') },
+    ],
+    ['fast Lambert+Blinn BRDF without PMREM CubeUV IBL', 'fast-brdf', { before: replaceFastBrdf }],
+    ['fast BRDF + 1-tap single-cascade shadow', 'fast-brdf-1sh', { before: replaceOneTapShadow }],
+    [
+      'fast BRDF + 1-tap shadow + no relief/micro-roughness',
+      'fast-brdf-slim',
+      {
+        before: text =>
+          replaceOneTapShadow(text)
+            .replace('#include <normal_fragment_maps>', '')
+            .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness;'),
+      },
+    ],
+    [
+      'all lit materials unlit (diffuseColor ceiling)',
+      'all-unlit',
+      {
+        after: text =>
+          text.replace(
+            '#include <roughnessmap_fragment>',
+            'gl_FragColor = vec4(diffuseColor.rgb, diffuseColor.a); return;\n#include <roughnessmap_fragment>',
+          ),
+      },
+    ],
+  ];
+}
+
+/**
+ * Prices whole-scene shading cuts across every visible single-material `MeshStandardMaterial` mesh in `scene`
+ * (crowds, figures, ground, instanced and single meshes together) by alternating turns against the originals.
+ *
+ * @param {{ byTurns: Function }} sampler
+ * @param {object} options
+ * @param {import('three').WebGLRenderer | null} options.renderer
+ * @param {import('three').Scene} options.scene
+ * @param {import('three').Camera} options.camera
+ * @param {(ms: number) => Promise<void>} options.wait
+ * @param {string[] | null} [options.only=null] Optional cut keys to run (defaults to the first four cuts).
+ * @param {number} [options.rebuiltMs=2000]
+ * @returns {Promise<string[]>}
+ */
+export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, wait, only = null, rebuiltMs = 2000 }) {
+  const meshes = [];
+  scene.traverseVisible(o => {
+    if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.isMeshStandardMaterial && o.material.colorWrite !== false) {
+      meshes.push(o);
+    }
+  });
+  const worn = meshes.map(m => m.material),
+    wear = list => {
+      for (let i = 0; i < meshes.length; i++) meshes[i].material = list[i];
+    },
+    allCuts = mediumBrdfCuts(),
+    cuts = only ? allCuts.filter(([, key]) => only.includes(key)) : allCuts.slice(0, 4),
+    told = [`${meshes.length} lit standard meshes across whole scene`];
+  for (const [label, key, cut] of cuts) {
+    const copies = shaderCutVariants(meshes, `brdf-${key}`, cut);
+    try {
+      wear(copies);
+      if (renderer) renderer.compile(scene, camera);
+      await wait(rebuiltMs);
+      wear(worn);
+      told.push(
+        `${label} ${await sampler.byTurns(
+          () => wear(copies),
+          () => wear(worn),
+        )}`,
+      );
+    } finally {
+      wear(worn);
+      for (const m of new Set(copies)) m.dispose();
+    }
+  }
+  return told;
 }

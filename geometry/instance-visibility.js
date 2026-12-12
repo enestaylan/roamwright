@@ -6,6 +6,7 @@ export function createInstanceVisibility(mesh) {
   const attributes = [mesh.instanceMatrix];
   if (mesh.instanceColor) attributes.push(mesh.instanceColor);
   if (!mesh.boundingSphere) mesh.computeBoundingSphere();
+  if (!mesh.boundingBox && (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array)) mesh.computeBoundingBox();
   return function show(id, visible) {
     if (!Number.isInteger(id) || id < 0 || id >= logicalIds.length) throw new RangeError('Unknown instance id');
     const from = slots[id];

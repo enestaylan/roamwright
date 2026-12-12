@@ -318,9 +318,13 @@ test('perf probe helpers compute medians, turn comparisons, stand-at, low trials
   assert.equal(parseStandAt(''), null);
 
   const presets = { low: { shadow: 0, grass: 0, treeDist: 800, treeDensity: 0.5, treeHi: -1e9 } };
-  assert.deepEqual(parseLowTrials('grass:18;treeHi:20', presets), [
+  assert.deepEqual(parseLowTrials('grass:18;treeHi:20;drawScale:0.6,worldScale:1', presets), [
     [['grass'], [18]],
     [['treeHi'], [20]],
+    [
+      ['drawScale', 'worldScale'],
+      [0.6, 1],
+    ],
   ]);
   assert.deepEqual(parseLowTrials('', presets, [['shadow'], ['treeDist', 'treeDensity']]), [
     [['shadow'], [0]],
