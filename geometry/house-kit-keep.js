@@ -15,7 +15,8 @@ import { litAt } from './house-kit-openings.js';
  * width and height; `window`, a window's of the top row; `reveal`, how deep each opening is set into the wall; `parapet`, from the
  * wall head to the merlons' tops; `corbel`, how far the parapet stands out over the walls on its corbels; `door`, the great door's
  * width and the height of its arch's springing, or null for none; `steps`, the wide low steps before it; `roof`, 'flat' (leads
- * behind the parapet) or 'dome' (the style's built dome rising behind it); `dome`, that dome's radius as a share of the shorter side.
+ * behind the parapet) or 'dome' (the style's built dome rising behind it); `dome`, that dome's radius as a share of the shorter side;
+ * `broken`, the share of its merlons fallen from an old or battered parapet (the same ones for the same keep).
  */
 export const KEEP_LOOK = Object.freeze({
   talus: 0.2,
@@ -32,7 +33,14 @@ export const KEEP_LOOK = Object.freeze({
   steps: 3,
   roof: 'flat',
   dome: 0.43,
+  broken: 0,
 });
+
+// Whether a merlon of a keep is one of its fallen: a number in [0, 1) the same for the same face, merlon and keep.
+const fallen = (face, k, w, d) => {
+  const t = Math.sin(face * 12.9898 + k * 78.233 + w * 3.17 + d * 1.37) * 43758.5453;
+  return t - Math.floor(t);
+};
 
 const BELOW_GROUND = 1.2, // metres the walls and base go below the lowest ground under them, so a slope never shows a gap
   BREAST = 1.0, // the parapet's breast wall under its merlons
@@ -167,7 +175,8 @@ export function createKeepForm({ U, palette, domes, archOpening }) {
         merlons = Math.max(2, Math.floor(len / MERLON_STEP));
       put(kit.stone, U.box, stone, 0, h, out, len, BREAST, PARAPET_THICK);
       put(kit.stone, U.box, trim, 0, h + BREAST, out, len + 0.04, 0.08, PARAPET_THICK + 0.06);
-      for (let k = 0; k < merlons; k++)
+      for (let k = 0; k < merlons; k++) {
+        if (look.broken && fallen(f, k, w, d) < look.broken) continue; // a merlon fallen
         put(
           kit.stone,
           U.box,
@@ -179,6 +188,7 @@ export function createKeepForm({ U, palette, domes, archOpening }) {
           look.parapet - BREAST - 0.08,
           PARAPET_THICK,
         );
+      }
     }
     talus(kit, w, d, foot, top, look.batter * (top - foot), door ? 2 * half : 0, base);
     // The roof: a walk of leads inside the parapet, and a dome rising behind it where asked.

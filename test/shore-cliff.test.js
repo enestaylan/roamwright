@@ -52,3 +52,22 @@ test("a cliff along a river reads the river's level along it", () => {
   assert.ok(Math.abs(foot(0) - (10 - SHORE_CLIFF_DEFAULTS.depth)) < 2, `its foot is under the water where it is high (${foot(0)})`);
   assert.ok(Math.abs(foot(140) - (3 - SHORE_CLIFF_DEFAULTS.depth)) < 2, `and where it has fallen (${foot(140)})`);
 });
+
+test('a weathered shore cliff is streaked down its face and pitted, and is the plain one where it asks for neither', () => {
+  const colourKeeper = () => {
+    const v = [];
+    return { v, raw: (x, y, z, nx, ny, nz, r, g, b) => v.push({ x, y, z, r, g, b }) };
+  };
+  const plain = colourKeeper(),
+    unasked = colourKeeper(),
+    weathered = colourKeeper();
+  buildShoreCliff(plain, line, { top, water: 0 });
+  buildShoreCliff(unasked, line, { top, water: 0, look: { streaks: 0, pocks: 0 } });
+  buildShoreCliff(weathered, line, { top, water: 0, look: { streaks: 0.5, pocks: 0.2, shift: 0 } });
+  assert.deepEqual(unasked.v, plain.v, 'no streaks and no pits leave the face as it was');
+  assert.equal(weathered.v.length, plain.v.length, 'the same face');
+  const darker = weathered.v.filter((p, i) => p.r < plain.v[i].r * 0.9).length;
+  assert.ok(darker > weathered.v.length * 0.1, `parts of it are darker (${darker} of ${weathered.v.length})`);
+  const pitted = weathered.v.filter((p, i) => Math.abs(p.z - plain.v[i].z) > 0.5).length;
+  assert.ok(pitted > 0, `some of it is dented in (${pitted})`);
+});
