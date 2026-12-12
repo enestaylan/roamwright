@@ -239,10 +239,11 @@ export function createCampPart(o) {
       raising.push(step);
     },
     // A fire at (x, z) of the spot frame: `far` the distance it is still seen from at night; `up` metres over the ground its
-    // flames burn (a torch's head on its pole), `light` its own strength (`createFlameSources`), when given.
-    fire(x, z, size = 0.4, smoke = 0.7, far = undefined, { up = 0, light } = {}) {
+    // flames burn (a torch's head on its pole), `light` its own strength (`createFlameSources`) and `lift` its light's height over
+    // the flames, when given: a light lifted higher lights those sat close round the fire less hotly, and what stands off it as much.
+    fire(x, z, size = 0.4, smoke = 0.7, far = undefined, { up = 0, light, lift } = {}) {
       const list = [];
-      addFireSites(list, { space: sp.id, x: at.x0 + x, y: at.Y(x, z), z: at.z0 + z, size, smoke, fireY: 0.15 + up, light });
+      addFireSites(list, { space: sp.id, x: at.x0 + x, y: at.Y(x, z), z: at.z0 + z, size, smoke, fireY: 0.15 + up, light, lift });
       if (far) for (const site of list) site.far = far;
       this.fires.push(...list);
     },

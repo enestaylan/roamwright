@@ -249,7 +249,8 @@ export function createCastManager({
       actorHome(a);
       for (let k = 1; k < homes.length; k++) echoes.push([a, homes[k], k]);
     }
-    if (actorList.some(a => a.active)) stage.warmDefaultPrograms();
+    const active = actorList.filter(a => a.active);
+    if (active.length) stage.warmDefaultPrograms(active);
     stage.readyWorkerBodies();
     for (const [person, home, k] of echoes) {
       const e = enlist(person.id + '@' + k, person.def, person.figureSeed, home, n++);

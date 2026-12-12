@@ -14,6 +14,7 @@ import {
   measureScenePlayback,
   median,
   parseLowTrials,
+  holdStand,
   parseStandAt,
   summarizeRouteLeg,
 } from '../runtime/perf-probe.js';
@@ -402,4 +403,29 @@ test('scene probe measures whole playback, its slowest complete window, and fitt
   assert.equal(logs.length, 4);
   assert.match(logs[1][1], /5\.0-10\.0s: 30\.0 FPS/);
   assert.match(logs[3][1], /whole: 48\.5 FPS.*slowest 5\.0-10\.0s at 30\.0 FPS.*presets medium > low.*world scales 0\.80 > 0\.60/);
+});
+
+test('holdStand keeps the eye where ?at= asked when the world sets its visitor down at an arrival later', async () => {
+  const player = { x: 0, z: 0, y: 0, yaw: 0, pitch: 0 },
+    world = {
+      flying: false,
+      setFly(on) {
+        this.flying = on;
+      },
+      placePlayer(x, z, yaw) {
+        Object.assign(player, { x, z, yaw });
+      },
+      player,
+      space: { ground: () => 3 },
+    };
+  let waited = 0;
+  // a pocket opening mid-settle: its arrival puts the visitor back at its door
+  const wait = async ms => {
+    waited += ms;
+    if (waited === 500) Object.assign(player, { x: 900, z: 900, y: 0, pitch: 0 });
+  };
+  await holdStand(world, parseStandAt('10,20,1.5,3,-0.1'), wait, 1000);
+  assert.deepEqual([player.x, player.z, player.y, player.yaw, player.pitch], [10, 20, 4.5, 3, -0.1]);
+  assert.equal(world.flying, true);
+  assert.equal(waited, 1000);
 });

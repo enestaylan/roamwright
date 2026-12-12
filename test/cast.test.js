@@ -219,6 +219,7 @@ test('createCastManager + createCastStage lifecycle: echoes, LOD hysteresis, nea
   let handed = 0;
   let paints = 0;
   const warmed = [];
+  const warmKinds = [];
   const shades = [];
   const linked = [];
 
@@ -249,7 +250,10 @@ test('createCastManager + createCastStage lifecycle: echoes, LOD hysteresis, nea
       warmed.push(roots);
       return Promise.resolve();
     },
-    getWarmMaterials: () => ({ skinned: new THREE.MeshBasicMaterial(), plain: new THREE.MeshBasicMaterial() }),
+    getWarmMaterials: active => {
+      warmKinds.push(active.map(a => a.kind).sort());
+      return { skinned: new THREE.MeshBasicMaterial(), plain: new THREE.MeshBasicMaterial() };
+    },
     handOver,
     painted: () => {
       paints++;
@@ -302,6 +306,7 @@ test('createCastManager + createCastStage lifecycle: echoes, LOD hysteresis, nea
   assert.equal(cast.actorList.length, 3);
   assert.equal(cast.actors.captain.def.look.grip, true);
   assert.equal(warmed.length, 1);
+  assert.deepEqual(warmKinds, [['human', 'wyvern']]); // handed the actors active at the start-up, by kind
 
   const echo = cast.actorList.find(a => a.primary === cast.actors.captain);
   assert.equal(echo.active, false);
@@ -440,6 +445,19 @@ test('warmFigureShaders attaches smooth-shaded position and normal attributes', 
   assert.equal(seen.children.length, 2);
   assert.ok(seen.children[0].geometry.getAttribute('position'));
   assert.ok(seen.children[0].geometry.getAttribute('normal'));
+});
+
+test('warmFigureShaders links only the variants it is handed', () => {
+  const seen = [];
+  warmFigureShaders(g => seen.push(g), null, new THREE.MeshBasicMaterial());
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].children.length, 1);
+  assert.equal(seen[0].children[0].isSkinnedMesh, undefined);
+  assert.equal(
+    warmFigureShaders(g => seen.push(g), null, null),
+    undefined,
+  );
+  assert.equal(seen.length, 1);
 });
 
 test('uploadCastMeshes no-ops before first frame is drawn', async () => {

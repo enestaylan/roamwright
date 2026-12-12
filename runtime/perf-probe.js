@@ -41,6 +41,33 @@ export function formatTurnsResult(changed, own) {
 }
 
 /**
+ * Stands the eye where `?at=` asked and keeps it there while the world settles: a world that opens a room or pocket of its own
+ * may set its visitor down at the arrival after the probe first stood, and the probe would then measure the arrival instead.
+ * Places at once, then again every `everyMs` until `ms` have passed.
+ *
+ * @param {{ setFly: (on: boolean) => void, placePlayer: (x: number, z: number, yaw: number) => void,
+ *   player: { y: number, pitch: number }, space: { ground: (x: number, z: number) => number } }} world
+ * @param {{ x: number, z: number, up: number, yaw: number, pitch: number }} stand From {@link parseStandAt}.
+ * @param {(ms: number) => Promise<void>} wait
+ * @param {number} ms How long the world settles.
+ * @param {number} [everyMs=250]
+ * @returns {Promise<void>}
+ */
+export async function holdStand(world, stand, wait, ms, everyMs = 250) {
+  const place = () => {
+    world.setFly(true);
+    world.placePlayer(stand.x, stand.z, stand.yaw);
+    world.player.y = world.space.ground(stand.x, stand.z) + stand.up;
+    world.player.pitch = stand.pitch;
+  };
+  place();
+  for (let left = ms; left > 0; left -= everyMs) {
+    await wait(Math.min(everyMs, left));
+    place();
+  }
+}
+
+/**
  * Parses a `?at=x,z,up,yaw,pitch` query value into numeric placement coordinates.
  * Returns `null` when `asked` is empty.
  *

@@ -46,21 +46,25 @@ export function createStandIn(
 /**
  * Compiles the common skinned and rigid figure shader programs (including shadow casters)
  * using a zero-vertex geometry carrying `position` and `normal` attributes, matching
- * Three.js smooth-shaded program keys without building a full actor first.
+ * Three.js smooth-shaded program keys without building a full actor first. Either material may be
+ * left out, so a cast that is never skinned (or never rigid) links no program it will not draw.
  *
  * @param {(root: THREE.Object3D) => Promise<void>|void} warmShaders - Shader warmer callback.
- * @param {THREE.Material} skinnedMaterial - Shared skinned figure material.
+ * @param {?THREE.Material} skinnedMaterial - Shared skinned figure material, or null to compile no skinned program.
  * @param {THREE.Material} [plainMaterial] - Optional rigid twin material for unskinned props/parts.
  * @returns {Promise<void>|void}
  */
 export function warmFigureShaders(warmShaders, skinnedMaterial, plainMaterial = null) {
+  if (!skinnedMaterial && !plainMaterial) return;
   const warmGeo = new THREE.BufferGeometry();
   warmGeo.setAttribute('position', new THREE.Float32BufferAttribute(0, 3));
   warmGeo.setAttribute('normal', new THREE.Float32BufferAttribute(0, 3));
-  const programs = new THREE.Group(),
-    body = new THREE.SkinnedMesh(warmGeo, skinnedMaterial);
-  body.castShadow = true;
-  programs.add(body);
+  const programs = new THREE.Group();
+  if (skinnedMaterial) {
+    const body = new THREE.SkinnedMesh(warmGeo, skinnedMaterial);
+    body.castShadow = true;
+    programs.add(body);
+  }
   if (plainMaterial) {
     const plain = new THREE.Mesh(warmGeo, plainMaterial);
     plain.castShadow = true;
@@ -169,7 +173,9 @@ export async function uploadCastMeshes(fresh, handOver, { painted = () => Promis
  * @param {(actor: object) => number[] | null} [config.farLods] - The bodies an actor's first order asks for, the far one (lod 1)
  *   first: a lighter one after it (lod 2) for a figure drawn lighter when farther (`onFigureRaised` is handed them). Null: the far one.
  * @param {(roots: THREE.Object3D | THREE.Object3D[]) => Promise<void>|void} [config.warmShaders] - Shader warm-up hook.
- * @param {() => { skinned: THREE.Material, plain?: THREE.Material } | null} [config.getWarmMaterials] - Supplies materials for {@link warmFigureShaders}.
+ * @param {(active: object[]) => { skinned?: ?THREE.Material, plain?: ?THREE.Material } | null} [config.getWarmMaterials] - Supplies
+ *   materials for {@link warmFigureShaders}, handed the actors active at the start-up (each with its `kind`), so a world compiles
+ *   only the variants its figures are drawn with; null warms nothing.
  * @param {object} [config.handOver] - Frame byte-budget coordinator (`createHandOver`).
  * @param {() => Promise<void>} [config.painted] - Resolves after the next browser paint.
  * @param {() => Promise<void>} [config.nextFrame] - Resolves on the next animation frame.
@@ -305,11 +311,11 @@ export function createCastStage({
     await uploadCastMeshes(fresh, handOver, { painted, emptyGeometry });
   }
 
-  function warmDefaultPrograms() {
+  function warmDefaultPrograms(active = []) {
     if (!warmShaders || !getWarmMaterials) return;
-    const mats = getWarmMaterials();
+    const mats = getWarmMaterials(active);
     if (!mats) return;
-    warmFigureShaders(warmShaders, mats.skinned, mats.plain || null);
+    warmFigureShaders(warmShaders, mats.skinned || null, mats.plain || null);
   }
 
   function readyWorkerBodies() {
