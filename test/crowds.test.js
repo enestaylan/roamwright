@@ -567,6 +567,8 @@ test('shadow-only off-frustum rigged crowd members populate only the shadow prox
 
   const visibility = createCrowdVisibility();
   let detailScale = 1;
+  let maxLod = 3;
+  let remoteScale = 1;
   let depthFirst = true;
   const updater = createCrowdUpdater({
     camera,
@@ -575,6 +577,8 @@ test('shadow-only off-frustum rigged crowd members populate only the shadow prox
     getLightDir: () => ({ x: 0, y: 0.2, z: 0.98 }),
     getSpace: () => spaceKit.worldSpace,
     getDetailScale: () => detailScale,
+    getMaxLod: () => maxLod,
+    getRemoteScale: () => remoteScale,
     getDepthFirst: () => depthFirst,
     crowds,
     batches,
@@ -599,6 +603,23 @@ test('shadow-only off-frustum rigged crowd members populate only the shadow prox
   assert.equal(medBatch.count, 1, 'and promotes them into medium instead');
   assert.equal(medBatch.first.visible, false, 'depthFirst=false hides the depth-first prepass mesh');
   assert.equal(medBatch.mesh.visible, true, 'colour mesh still draws');
+
+  // Capping maxLod to 1 demotes rigged members to light; capping to 0 + remoteScale 0.1 moves them to remote without dropping anyone.
+  detailScale = 1;
+  maxLod = 1;
+  updater.updateCrowds();
+  const [, , lightBatch] = batches.batches.variants[0].lod;
+  assert.equal(nearBatch.count, 0, 'maxLod=1 keeps members out of near');
+  assert.equal(medBatch.count, 0, 'maxLod=1 keeps members out of medium');
+  assert.equal(lightBatch.count, 1, 'maxLod=1 places close in-view member in light');
+  maxLod = 0;
+  remoteScale = 0.1;
+  camera.fov = 68;
+  camera.updateProjectionMatrix();
+  updater.updateCrowds();
+  assert.equal(lightBatch.count, 0, 'maxLod=0 skips rigged tiers');
+  assert.equal(batches.batches.remote.count, 1, 'remoteScale=0.1 promotes the 14 m member into remote (>10 m)');
+  assert.equal(batches.batches.distant.count, 1, 'the 5 m member stays in distant (<10 m)');
   batches.dropCrowdBatches();
 });
 
