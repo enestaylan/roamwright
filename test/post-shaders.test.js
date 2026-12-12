@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { BLOOM, GRADE_LOOK, postShaders } from '../rendering/post-shaders.js';
+import { AO_FS, BLOOM, GRADE_LOOK, postShaders } from '../rendering/post-shaders.js';
 import { TAA_FS, createTemporalAA, taaFragment } from '../rendering/taa.js';
 import { createFarShadow, installFarShadowShader } from '../rendering/far-shadow.js';
+import { createBloomPass } from '../rendering/post-bloom.js';
 import { createSkyOcclusion, createSkyOcclusionShader } from '../rendering/sky-occlusion.js';
 
 test('the default grade leaves the picture as tone mapping made it', () => {
@@ -122,4 +123,36 @@ test("the TAA program reads the last frame back at this frame's texel and blends
   for (const needed of ['tHistory', 'uReproj', 'uJit', 'gl_FragCoord'])
     assert.match(TAA_FS, new RegExp(`\\b${needed}\\b`), `${needed} is in the program`);
   assert.match(TAA_FS, /texture2D\(\s*tHistory/);
+});
+
+test('bloom pairs adjacent Gaussian taps for linear passes while keeping the bright pass at texel centres', () => {
+  const shaders = postShaders();
+  const sceneRT = new THREE.WebGLRenderTarget(16, 16);
+  const bloom = createBloomPass(shaders, sceneRT);
+  const firstH = bloom.levels[0].hMat.uniforms;
+  const firstV = bloom.levels[0].vMat.uniforms;
+  assert.deepEqual(firstH.uOff.value, [0, 1, 2], 'bright pass stays at integer texel offsets');
+  assert.equal(firstH.uTaps.value, 3);
+  assert.equal(firstV.uTaps.value, 2, '3-tap linear pass pairs offsets 1 and 2 into one bilinear tap');
+  // Every linear level preserves the exact discrete Gaussian sum and first moment of its paired taps.
+  for (let i = 0; i < bloom.levels.length; i++) {
+    const k = shaders.bloom.kernels[i];
+    const u = bloom.levels[i].vMat.uniforms;
+    const raw = Array.from({ length: k }, (_, j) => (0.39894 * Math.exp((-0.5 * j * j) / (k * k))) / k);
+    const rawSum = raw[0] + 2 * raw.slice(1).reduce((a, b) => a + b, 0);
+    const pairSum = u.uK.value[0] + 2 * u.uK.value.slice(1).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(rawSum - pairSum) < 1e-12, `level ${i} weight sum preserved`);
+    const rawMoment = raw.reduce((a, w, j) => a + w * j, 0);
+    const pairMoment = u.uK.value.reduce((a, w, j) => a + w * u.uOff.value[j], 0);
+    assert.ok(Math.abs(rawMoment - pairMoment) < 1e-12, `level ${i} first moment preserved`);
+  }
+  bloom.dispose();
+  sceneRT.dispose();
+});
+
+test('the AO pass keeps its rotation matrices, its distance guard and its radius table', () => {
+  assert.match(AO_FS, /const mat2 ROT = mat2/);
+  assert.match(AO_FS, /const mat2 ROT2 = mat2/);
+  assert.match(AO_FS, /if \(dist < 90\.0\)/);
+  assert.match(AO_FS, /const float RAD\[14\]/);
 });

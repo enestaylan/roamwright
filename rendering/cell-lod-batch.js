@@ -106,6 +106,7 @@ function addFarBatch(lod, { lo, casts, cells: list }, parent, cache) {
   }
   mesh.matrixAutoUpdate = false;
   mesh.computeBoundingSphere();
+  if (geometry.boundingBox || geometry.attributes?.position?.array) mesh.computeBoundingBox();
   parent.add(mesh);
   lod.batches.push(mesh);
 }
@@ -150,12 +151,15 @@ function addImpostorBatch(lod, list, tallest, parent) {
     minZ = Math.min(minZ, rec.cz - rec.r);
     maxZ = Math.max(maxZ, rec.cz + rec.r);
   }
-  const center = new THREE.Vector3((minX + maxX) * 0.5, (minY + maxY) * 0.5, (minZ + maxZ) * 0.5),
-    radius = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * 0.5 + tallest * 2,
+  const pad = tallest * 2,
+    center = new THREE.Vector3((minX + maxX) * 0.5, (minY + maxY) * 0.5, (minZ + maxZ) * 0.5),
+    radius = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * 0.5 + pad,
+    box = new THREE.Box3(new THREE.Vector3(minX - pad, minY - pad, minZ - pad), new THREE.Vector3(maxX + pad, maxY + pad, maxZ + pad)),
     batch = createTreeImpostorBatch(lod.activeAtlas, {
       capacity,
       material: lod.sharedImpostorMaterial,
       bounds: new THREE.Sphere(center, radius),
+      box,
     }),
     index = lod.impostorBatches.length;
   for (const cell of list) {

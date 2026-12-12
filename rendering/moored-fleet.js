@@ -44,7 +44,10 @@ function showLevel(meshes, count) {
   for (const m of meshes) {
     m.count = count;
     m.visible = count > 0;
-    if (count) m.computeBoundingSphere();
+    if (count) {
+      m.computeBoundingSphere();
+      if (m.geometry.boundingBox || m.geometry.attributes?.position?.array) m.computeBoundingBox();
+    }
   }
   meshes[0].instanceMatrix.needsUpdate = meshes[0].instanceColor.needsUpdate = true;
 }

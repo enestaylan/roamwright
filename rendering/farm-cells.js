@@ -72,9 +72,11 @@ export function scatterFarmLots({ lots, shapes, material, ground, parent, cover,
       mesh.setColorAt(i, _tint.setHex(tint));
     }
     mesh.computeBoundingSphere();
+    if (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array) mesh.computeBoundingBox();
     lo.instanceMatrix = mesh.instanceMatrix;
     lo.instanceColor = mesh.instanceColor;
     lo.boundingSphere = mesh.boundingSphere;
+    if (mesh.boundingBox) lo.boundingBox = mesh.boundingBox;
     lo.visible = false;
     mesh.castShadow = true;
     mesh.receiveShadow = lo.receiveShadow = true;

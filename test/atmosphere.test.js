@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Vector2, Vector3, UniformsLib, ShaderChunk } from 'three';
+import { LessEqualDepth, PerspectiveCamera, ShaderChunk, UniformsLib, Vector2, Vector3 } from 'three';
+import { createFlock } from 'roamwright/rendering/flocks.js';
+import { mulberry32 } from 'roamwright/math/random.js';
 import { createCloudTextures } from 'roamwright/math/cloud-textures.js';
 import { createWind } from 'roamwright/motion/wind.js';
 import { WEATHER_SPELLS, WEATHER_TIMES, createWeather } from 'roamwright/motion/weather.js';
@@ -133,6 +135,28 @@ test('createSky derives the moon disc smoothstep from moonRadius and applies moo
   assert.notEqual(small.material.fragmentShader, large.material.fragmentShader);
   assert.match(small.material.fragmentShader, /vec3\(0\.95, 0\.85, 0\.7\)/);
   assert.match(large.material.fragmentShader, /smoothstep\(0\.99844, 0\.99906, md\)/);
+  assert.equal(small.mesh.renderOrder, 1000, 'sky draws last in the opaque pass so early-Z skips occluded terrain and buildings');
+  assert.equal(small.material.depthFunc, LessEqualDepth);
+  assert.match(small.material.fragmentShader, /if \(d\.y <= 0\.02\) return vec4\(0\.0\);/);
+  // Each ridge layer is read only below the highest its four-octave noise can reach (sum of amplitudes 0.9552...).
+  const ceiling = [0, 1, 2, 3].reduce((sum, octave) => sum + 0.54 * 0.46 ** octave, 0);
+  for (const [floor, height] of [
+    [0.28, 0.078],
+    [0.34, 0.056],
+    [0.4, 0.038],
+  ])
+    assert.ok(small.material.fragmentShader.includes(`${((ceiling - floor) * height + 1e-4).toFixed(5)} * ridgeReach + aa`));
   small.dispose();
   large.dispose();
+});
+
+test('createFlock publishes dynamic boundingSphere and mirrorBox once updated', () => {
+  const lens = new PerspectiveCamera();
+  const flock = createFlock({ count: 6, color: 0x333333, size: 0.6, kind: 'plain', time: { value: 0 }, lens, random: mulberry32(1) });
+  assert.equal(flock.mesh.frustumCulled, false);
+  flock.update(100, 40, -200, 30, 12, 1.0);
+  assert.equal(flock.mesh.frustumCulled, true);
+  assert.equal(flock.mesh.boundingSphere.center.x, 100);
+  assert.ok(flock.mesh.boundingSphere.radius > 30);
+  assert.ok(flock.mesh.userData.mirrorBox.min.x < 100 && flock.mesh.userData.mirrorBox.max.x > 100);
 });

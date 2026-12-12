@@ -69,6 +69,7 @@ export function createPenFlocks({
       if (!copies) continue;
       const near = instancedMesh(geometryView(shapes[pose * 2]), material, copies);
       near.computeBoundingSphere();
+      if (near.geometry.boundingBox || near.geometry.attributes?.position?.array) near.computeBoundingBox();
       const far = instancedTwin(geometryView(shapes[pose * 2 + 1]), material, near);
       near.name = far.name = grazing ? names[1] : names[0];
       near.castShadow = true;

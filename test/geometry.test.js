@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BoxGeometry, Matrix4, Scene, Vector3 } from 'three';
+import { BoxGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Scene, Vector3 } from 'three';
 import { createNoise, createUnitShapes, GeometryBuilder, geometryOf, mulberry32 } from '../index.js';
-import { sphereOf } from '../geometry/builder.js';
+import { cardOnly } from '../geometry/card-only.js';
+import { geometryView, sphereOf } from '../geometry/builder.js';
+import { boxOf } from '../geometry/geometry-view.js';
+import { createInstanceVisibility } from '../geometry/instance-visibility.js';
 import { trackWorldMatrices } from '../rendering/world-matrices.js';
 
 test('seeded streams resume at the same sample and tile across texture seams', () => {
@@ -29,6 +32,19 @@ test('packed buffers reconstruct the triangle bounds and normalized colors', () 
   assert.equal(mesh.getAttribute('color').itemSize, 4);
   assert.deepEqual(bounds.slice(0, 3), [2, 1, -1]);
   assert.equal(mesh.boundingSphere.radius, Math.sqrt(6));
+  assert.deepEqual(mesh.boundingBox.min.toArray(), [0, 0, -2]);
+  assert.deepEqual(mesh.boundingBox.max.toArray(), [4, 2, 0]);
+  const view = geometryView(mesh);
+  assert.deepEqual(view.boundingBox.min.toArray(), [0, 0, -2]);
+  assert.deepEqual(view.boundingBox.max.toArray(), [4, 2, 0]);
+  const raw = cardOnly(new BoxGeometry(2, 4, 6));
+  assert.deepEqual(raw.boundingBox.min.toArray(), [-1, -2, -3]);
+  assert.deepEqual(raw.boundingBox.max.toArray(), [1, 2, 3]);
+  const inst = new InstancedMesh(geometryView(new BoxGeometry(2, 2, 2)), new MeshBasicMaterial(), 1);
+  inst.setMatrixAt(0, new Matrix4().makeTranslation(10, 5, -3));
+  createInstanceVisibility(inst);
+  assert.deepEqual(inst.boundingBox.min.toArray(), [9, 4, -4]);
+  assert.deepEqual(inst.boundingBox.max.toArray(), [11, 6, -2]);
   const shapes = createUnitShapes();
   assert.ok(shapes.box instanceof BoxGeometry);
   assert.ok(shapes.rock.attributes.normal.count > 0);
@@ -93,4 +109,15 @@ test('GeometryBuilder does not share a non-indexed cache across clones of an ind
   for (let i = 0; i < secondBuilder.p.length; i++) {
     assert.ok(Math.abs(secondBuilder.p[i]) <= 0.5001, `second clone vertex ${secondBuilder.p[i]} must stay in unit box`);
   }
+});
+
+test('boxOf reads packed points or strided instance translations into a reused box', () => {
+  assert.deepEqual(boxOf([1, 2, 3, -1, 5, 0]), [-1, 2, 0, 1, 5, 3]);
+  const matrices = new Float32Array(32),
+    out = new Float64Array(6);
+  matrices.set([4, -2, 7], 12);
+  matrices.set([-3, 6, 1], 28);
+  assert.equal(boxOf(matrices, out, 16, 12, 2), out);
+  assert.deepEqual([...out], [-3, -2, 1, 4, 6, 7]);
+  assert.deepEqual(boxOf([]), [0, 0, 0, 0, 0, 0]);
 });

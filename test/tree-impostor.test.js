@@ -186,9 +186,11 @@ test('8-heading tree impostor atlas captures real geometry headings, view normal
   assert.ok(mockShader.fragmentShader.includes('evaluateAnalyticSpecies'), 'impostor fragment shader includes analytic species silhouette');
   assert.ok(mockShader.fragmentShader.includes('fwidth(rawAlpha)'), 'impostor fragment shader sharpens alpha with fwidth');
 
-  // Verify batch warmup sentinel and matrix packing.
+  // Verify batch warmup flag, empty visibility, and matrix packing.
   const batch = createTreeImpostorBatch(atlas, { capacity: 8, material });
-  assert.equal(batch.mesh.count, 1, 'empty batch keeps one zero-scale warmup sentinel');
+  assert.equal(batch.mesh.count, 0, 'empty batch stays at count 0 and relies on warmWhenEmpty');
+  assert.equal(batch.mesh.visible, false, 'empty batch is hidden until committed with instances');
+  assert.equal(batch.mesh.userData.warmWhenEmpty, true, 'empty batch opts into shader warmup');
   assert.equal(batch.count, 0);
   const m = new THREE.Matrix4().makeScale(1.2, 1.3, 1.2).setPosition(10, 4, -20),
     col = new Float32Array([0.9, 1.05, 0.88]);
@@ -196,10 +198,12 @@ test('8-heading tree impostor atlas captures real geometry headings, view normal
   batch.commit(1);
   assert.equal(batch.count, 1);
   assert.equal(batch.mesh.count, 1);
+  assert.equal(batch.mesh.visible, true);
   batch.setLensScale(2.5);
   assert.ok(Math.abs(material.userData.impostorUniforms.uImpLens.value.x - 0.4) < 1e-6);
   batch.commit(0);
-  assert.equal(batch.mesh.count, 1, 'resetting to zero restores zero-scale sentinel without dropping program');
+  assert.equal(batch.mesh.count, 0, 'resetting to zero hides the empty batch with zero draw calls');
+  assert.equal(batch.mesh.visible, false);
   batch.dispose();
   material.dispose();
   onCardOnly(atlas.texture);

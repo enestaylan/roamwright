@@ -19,10 +19,29 @@ import { packedTarget } from './post-targets.js';
  */
 
 // The blur of one direction, `kernelSize` taps to a side, with the cap on brightness shared by every level; the first keeps
-// only the bright part of what it reads.
+// only the bright part of what it reads, so it steps texel by texel, while the linear passes pair adjacent taps in hardware.
 function createBlur(shaders, kernelSize, first, capUniform) {
-  const coeff = [];
-  for (let j = 0; j < kernelSize; j++) coeff.push((0.39894 * Math.exp((-0.5 * j * j) / (kernelSize * kernelSize))) / kernelSize);
+  const raw = [];
+  for (let j = 0; j < kernelSize; j++) raw.push((0.39894 * Math.exp((-0.5 * j * j) / (kernelSize * kernelSize))) / kernelSize);
+  const coeff = [raw[0]],
+    offsets = [0];
+  if (first) {
+    for (let j = 1; j < kernelSize; j++) {
+      coeff.push(raw[j]);
+      offsets.push(j);
+    }
+  } else {
+    for (let j = 1; j < kernelSize; j += 2) {
+      if (j + 1 < kernelSize) {
+        const w = raw[j] + raw[j + 1];
+        coeff.push(w);
+        offsets.push((j * raw[j] + (j + 1) * raw[j + 1]) / w);
+      } else {
+        coeff.push(raw[j]);
+        offsets.push(j);
+      }
+    }
+  }
   return new THREE.ShaderMaterial({
     depthTest: false,
     depthWrite: false,
@@ -32,7 +51,8 @@ function createBlur(shaders, kernelSize, first, capUniform) {
       tSrc: { value: null },
       uStep: { value: new THREE.Vector2() },
       uK: { value: coeff },
-      uTaps: { value: kernelSize },
+      uOff: { value: offsets },
+      uTaps: { value: coeff.length },
       uBright: { value: first },
       uBloomCap: capUniform,
     },

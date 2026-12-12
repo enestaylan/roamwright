@@ -148,10 +148,13 @@ export function createStreetLamps({
   }
   panes.matrixAutoUpdate = mantles.matrixAutoUpdate = false;
   panes.computeBoundingSphere();
+  panes.computeBoundingBox();
   mantles.computeBoundingSphere();
+  mantles.computeBoundingBox();
   posts.castShadow = true;
   posts.matrixAutoUpdate = false;
   posts.computeBoundingSphere();
+  if (posts.geometry.boundingBox || posts.geometry.attributes?.position?.array) posts.computeBoundingBox();
   const points = createLightPoints({
     positions: pos,
     seeds,
