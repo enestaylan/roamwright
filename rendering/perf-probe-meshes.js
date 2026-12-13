@@ -262,12 +262,12 @@ const FAR_CROWD = /^Crowd (distant|remote|press)/;
 /**
  * What each family of {@link meshFamilies} costs, by turns against the scene as it is: each family hidden, the far crowd
  * batches alone, the heaviest groups of the other meshes ({@link meshGroupName}) hidden one at a time, an optional separate
- * effects scene (`fxScene`), the crowds and figures kept but casting no shadows, and the shadow maps not drawn again. Hiding
+ * effects scene (`fxScene`), each family kept but casting no shadows, and the shadow maps not drawn again. Hiding
  * masks `layers.mask` as well as `visible` so per-frame visibility updaters cannot re-enable a hidden family mid-trial.
  *
  * Each figure is told as its trial ends, so a run cut short by its time keeps what it measured. Trials go by name for `only`:
  * a family's name (`crowds`, `figures`, `ground`, `other instanced`, `other single`), `far crowds`, `effects`, `groups`
- * (the heaviest other groups), `casting` (no shadows from crowds and figures), `held` (the crowds' and figures' per-frame
+ * (the heaviest other groups), `casting` (each family casting no shadow), `held` (the crowds' and figures' per-frame
  * uploads held back while they are drawn as before) and `redraw` (no shadow map drawn again).
  *
  * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
@@ -335,7 +335,7 @@ export async function measureMeshFamilies(
         await leftOut(`${name} ${group} (${meshes.length} meshes, ${shortCount(triangles)} triangles)`, meshes);
     }
   if (runs('casting'))
-    for (const name of ['crowds', 'figures']) {
+    for (const name of Object.keys(families)) {
       const casting = families[name].filter(mesh => mesh.castShadow),
         cast = on => casting.forEach(mesh => (mesh.castShadow = on));
       if (casting.length)
