@@ -133,6 +133,31 @@ test('a whirl of dust rises round its column, and turns as its turn is moved on'
   assert.ok(Math.abs(Math.atan2(Math.sin(turned - first - 1.5), Math.cos(turned - first - 1.5))) < 0.3);
 });
 
+test('a pall of dust hangs broad and long, slow to settle, and is the wind`s', () => {
+  const spawn = {},
+    puffs = [],
+    bursts = createParticleBursts({
+      spawn,
+      put(pool) {
+        for (const field of SPAWN_FIELDS) assert.ok(Number.isFinite(spawn[field]), `${field} of a particle`);
+        puffs.push({ pool, ...spawn });
+      },
+      pools: { alpha: 'alpha', additive: 'additive' },
+      groundColor: soil,
+      random: seeded(5),
+    });
+  bursts.pall(0, 1, 0, 8, 6, 2);
+  assert.equal(puffs.length, 8);
+  for (const p of puffs) {
+    assert.equal(p.pool, 'alpha');
+    assert.ok(p.size > 3 && p.size < 7.5, 'about its size across');
+    assert.ok(p.vy > 0.9 && p.grav > -0.2, 'thrown up, and slow to settle');
+    assert.ok(p.life >= 7 && p.e3 > 0.5, 'long carried by the wind');
+    assert.ok(p.e1 < 0, 'lit as the dust of the ground');
+    assert.ok(Math.hypot(p.x, p.z) <= 1.8);
+  }
+});
+
 test('a flame source has its kind`s strength, a fire the more the larger, and flickers smoothly', () => {
   const flames = createFlameSources();
   const small = flames.sourceOf({ x: 3, y: 1, z: 4, size: 0.3 }, 'fire', 1.1),

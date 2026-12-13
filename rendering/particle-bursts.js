@@ -56,7 +56,7 @@ const SMOKE_GREY = 0.1,
  * @param {string[]} [options.flashless=['earth']] Colours whose bursts light nothing round them.
  * @param {() => number} [options.share] The share of the particles asked for that are made, for a quality setting (1: all).
  * @param {() => number} [options.random=Math.random]
- * @returns {{ burst: Function, darkPuff: Function, whirl: Function }}
+ * @returns {{ burst: Function, darkPuff: Function, whirl: Function, pall: Function }}
  */
 export function createParticleBursts({
   spawn,
@@ -409,12 +409,43 @@ export function createParticleBursts({
       spawn.g = Math.min(_soil[1] * k, 1);
       spawn.b = Math.min(_soil[2] * k, 1);
       spawn.grav = 0.6; // warm air carries it on up
-      spawn.e1 = -(0.22 + rnd() * 0.16);
+      spawn.e1 = -(0.3 + rnd() * 0.16);
       spawn.e2 = 0;
       spawn.e3 = 0.7;
       put(pools.alpha);
     }
   }
 
-  return { burst, darkPuff, whirl };
+  /**
+   * Dust raised into a hanging pall, as a running herd or a marching host raises it: `n` broad puffs at (x, y, z), each about
+   * `size` metres across, thrown up at about `rise` metres a second, slow to settle and long carried by the wind, so that a stream
+   * of them laid along a herd's path hangs over it as one cloud and rolls away downwind once the herd has passed or stopped.
+   */
+  function pall(x, y, z, n, size, rise) {
+    n = Math.ceil(n * share());
+    groundColor(x, z, _soil);
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * TAU,
+        k = DUST_PALE * (1.05 + rnd() * 0.15);
+      spawn.x = x + Math.cos(a) * size * 0.3 * rnd();
+      spawn.y = y + rnd() * size * 0.25;
+      spawn.z = z + Math.sin(a) * size * 0.3 * rnd();
+      spawn.vx = Math.cos(a) * rise * 0.4;
+      spawn.vy = rise * (0.5 + rnd() * 0.7);
+      spawn.vz = Math.sin(a) * rise * 0.4;
+      spawn.life = 7 + rnd() * 4;
+      spawn.size = size * (0.6 + rnd() * 0.6);
+      spawn.drag = 0.55;
+      spawn.r = Math.min(_soil[0] * k, 1);
+      spawn.g = Math.min(_soil[1] * k, 1);
+      spawn.b = Math.min(_soil[2] * k, 1);
+      spawn.grav = -0.08; // the finest of it hangs
+      spawn.e1 = -(0.34 + rnd() * 0.18);
+      spawn.e2 = 0;
+      spawn.e3 = 0.8;
+      put(pools.alpha);
+    }
+  }
+
+  return { burst, darkPuff, whirl, pall };
 }

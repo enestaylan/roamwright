@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { placeAt, placement } from '../geometry/placement.js';
 import { SCENE_HORSE_IDLE } from '../motion/horse-action.js';
 import { horsePose } from '../motion/animal-bearing.js';
-import { HERD_RUN_CUE_KINDS, HERD_RUN_KIND, herdRunAt, herdRunState } from '../motion/herd-run.js';
+import { HERD_RUN_CUE_KINDS, herdRunAt, herdRunState } from '../motion/herd-run.js';
 import { poseBinder } from './crowd-herd.js';
 import { updateInstanceMirrorBox } from './planar-water-fit.js';
 import { sendPlacedInstances } from './mirror-bounds.js';
@@ -88,7 +88,7 @@ export function bindRunLook(arrays) {
  * @param {number} [config.dustRate] Dust callbacks a second.
  * @param {number} [config.dustSpeed] Metres a second above which a beast throws up dust.
  * @returns {{ group: THREE.Group, state: object, update: (t: number, dt: number, eye: { x: number, z: number }) => void,
- *   dispose: () => void, figuresShown: () => number }}
+ *   dispose: () => void, figuresShown: () => number, prepareFigures: () => void }}
  */
 export function createHerdRunRenderer(config) {
   const o = { ...HERD_RUN_DRAW_DEFAULTS, ...config },
@@ -168,15 +168,17 @@ export function createHerdRunRenderer(config) {
   // The live full figures, built when first needed: each slot keeps a figure of each look it has drawn, and the beast it draws.
   const figures = [];
   for (let k = 0; k < o.figures; k++) figures.push({ byLook: new Map(), H: null, beast: -1, cue: { kind: 'idle', time: 0 } });
-  const shared = new Map(); // one skin for each look's figures
+  const shared = new Map(), // one skin for each look's figures
+    spare = new Map(); // a look's figure built ahead (`prepareFigures`), not yet in a slot
   function figureFor(slot, kind) {
     const L = looks[kind];
     if (!L.figure) return null;
     let H = slot.byLook.get(L.look);
     if (!H) {
-      H = L.figure(shared.get(L.look) ?? null);
+      H = spare.get(L.look) ?? L.figure(shared.get(L.look) ?? null);
+      spare.delete(L.look);
       if (!shared.has(L.look)) shared.set(L.look, H);
-      group.add(H.mesh);
+      if (!H.mesh.parent) group.add(H.mesh);
       slot.byLook.set(L.look, H);
     }
     if (slot.H && slot.H !== H) slot.H.mesh.visible = false;
@@ -255,6 +257,7 @@ export function createHerdRunRenderer(config) {
       drawInstance(i, seen, speed);
     }
     poseFigures(t, dt);
+    for (const H of spare.values()) H.mesh.visible = false;
     for (let k = 0; k < allMeshes.length; k++) {
       const mesh = allMeshes[k];
       if (mesh.count) updateInstanceMirrorBox(mesh, mesh.count, MIRROR_PAD);
@@ -350,6 +353,18 @@ export function createHerdRunRenderer(config) {
     group.removeFromParent();
   }
 
+  // One figure of each look built ahead and shown in the group, so that its skin and program are ready before the herd is seen
+  // (a caller warms the group's programs after this); the first update hides those not in use.
+  function prepareFigures() {
+    for (const L of looks) {
+      if (!L.figure || shared.has(L.look)) continue;
+      const H = L.figure(null);
+      shared.set(L.look, H);
+      spare.set(L.look, H);
+      group.add(H.mesh);
+    }
+  }
+
   const figuresShown = () => figures.reduce((count, slot) => count + (slot.beast >= 0 ? 1 : 0), 0);
-  return { group, state, update, dispose, figuresShown, kinds: HERD_RUN_KIND };
+  return { group, state, update, dispose, figuresShown, prepareFigures };
 }

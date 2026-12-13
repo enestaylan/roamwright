@@ -78,12 +78,14 @@ test('every beast halts at its place in the ring, facing its centre, by the halt
   assert.ok(herdRunStill(run) < PLAN.haltAt + 2 && herdRunStill(run) > PLAN.haltAt - 2);
 });
 
-test('no two beasts of a run come closer than a body apart on the way in or at the halt', () => {
-  const run = planHerdRun(PLAN),
-    state = herdRunState(run);
-  for (const t of [0, 8, 16, 24, 28, 29.5, 30.5, 34]) {
-    herdRunAt(run, t, state);
-    assert.ok(closest(state, run.count) > 1.4, `at ${t} s two beasts are ${closest(state, run.count)} m apart`);
+test('no two beasts of a run come closer than a body apart on the way in or at the halt, ragged ranks or ruled', () => {
+  for (const jitter of [0, 0.5]) {
+    const run = planHerdRun({ ...PLAN, ring: { ...PLAN.ring, jitter } }),
+      state = herdRunState(run);
+    for (const t of [0, 8, 16, 24, 28, 29.5, 30.5, 34]) {
+      herdRunAt(run, t, state);
+      assert.ok(closest(state, run.count) > 1.4, `jitter ${jitter}, at ${t} s two beasts are ${closest(state, run.count)} m apart`);
+    }
   }
 });
 

@@ -24,7 +24,7 @@ export const HERD_RUN_CUE_KINDS = Object.freeze(['idle', 'buck', 'toss']);
 export const HERD_RUN_DEFAULTS = Object.freeze({
   seed: 1,
   centre: [0, 0],
-  ring: Object.freeze({ inner: 60, ranks: 3, rankGap: 4, spacing: 2.2, foalRoom: 1.2 }),
+  ring: Object.freeze({ inner: 60, ranks: 3, rankGap: 4, spacing: 2.2, foalRoom: 1.2, jitter: 0 }),
   from: Object.freeze([Object.freeze({ bearing: 0, pull: 0.5 })]), // where the streams come from, as bearings from the centre
   start: 500, // how far beyond the formation's outer rank each beast is when it sets out
   haltAt: 40, // the moment the herd halts
@@ -66,9 +66,10 @@ const bezierSlope = (p0, p1, p2, p3, u) => {
  * @param {object} [options]
  * @param {number} [options.seed] Seed of the plan.
  * @param {number[]} [options.centre] The formation's centre, [x, z] in metres.
- * @param {{ inner?: number, ranks?: number, rankGap?: number, spacing?: number, foalRoom?: number }} [options.ring] The
- *   formation: a ring of `ranks` ranks facing its centre, the innermost `inner` metres out, the ranks `rankGap` apart, each grown
- *   beast `spacing` metres from its neighbour along a rank and a mare with a foal `foalRoom` more.
+ * @param {{ inner?: number, ranks?: number, rankGap?: number, spacing?: number, foalRoom?: number, jitter?: number }} [options.ring]
+ *   The formation: a ring of `ranks` ranks facing its centre, the innermost `inner` metres out, the ranks `rankGap` apart, each
+ *   grown beast `spacing` metres from its neighbour along a rank and a mare with a foal `foalRoom` more; each place moved in or
+ *   out by up to `jitter` of half the gap between ranks (0 to 1), so the ranks stand ragged rather than ruled.
  * @param {{ bearing: number, pull?: number }[]} [options.from] The streams the herd comes in by: each a bearing from the centre
  *   (radians, 0 toward +z, a quarter turn toward +x) and how far its beasts' first run follows it rather than their own line in
  *   (`pull`, 0 to 1). Each beast takes the stream nearest its place.
@@ -108,7 +109,14 @@ export function planHerdRun(options = {}) {
         // a mare stands off the middle of her place, away from the side her foal stands at
         middle = along + width / 2 + (foal ? (foalSide * ring.foalRoom) / 2 : 0);
       if (along + width > round) break;
-      slots.push({ radius, angle: turn + (middle / round) * TAU, stallion, foal, foalSide, rank });
+      slots.push({
+        radius: radius + (R() - 0.5) * ring.rankGap * ring.jitter,
+        angle: turn + (middle / round) * TAU,
+        stallion,
+        foal,
+        foalSide,
+        rank,
+      });
       along += width;
     }
   }
