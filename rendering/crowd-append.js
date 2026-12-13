@@ -236,17 +236,19 @@ export function applyAppendedBatches({
   }
 
   activeBatches.pressCount += addedPressCount;
-  if (activeBatches.pressCount > 0 && fars.length > 2) {
+  // the press pair holds a row for each pressed member, or for every member where any far figure may be drawn there
+  const pressRows = activeBatches.farPress ? totalPeople : activeBatches.pressCount;
+  if (pressRows > 0 && fars.length > 2) {
     if (!activeBatches.hasPress) {
       bakeWalksOnce(fars);
-      const pressCap = growCrowdCapacity(0, activeBatches.pressCount);
+      const pressCap = growCrowdCapacity(0, pressRows);
       const [pressUnshadowed, press] = createFarCrowdPair(scene, fars[2], walkTextures[2], pressCap, crowdMaterial, 'Crowd press', false);
       activeBatches.press = press;
       activeBatches.pressUnshadowed = pressUnshadowed;
       activeBatches.batches.push(press, pressUnshadowed);
       activeBatches.hasPress = true;
-    } else if (activeBatches.pressCount > activeBatches.press.capacity) {
-      const nextPressCap = growCrowdCapacity(activeBatches.press.capacity, activeBatches.pressCount);
+    } else if (pressRows > activeBatches.press.capacity) {
+      const nextPressCap = growCrowdCapacity(activeBatches.press.capacity, pressRows);
       growCrowdBatch(scene, activeBatches.press, nextPressCap);
       growCrowdBatch(scene, activeBatches.pressUnshadowed, nextPressCap);
     }

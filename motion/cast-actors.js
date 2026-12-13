@@ -162,6 +162,8 @@ export function createCastActor(id, def, standIn, index, { hash = DEFAULT_HASH, 
     plateA: 0,
     plateBeside: false,
     dist: 0,
+    // whether the actor's figure draws into the shadow maps (the cast manager's `sight.castWithin` turns it off far off)
+    castsShadow: true,
     sx: 0,
     sy: 0,
     ph: 0,

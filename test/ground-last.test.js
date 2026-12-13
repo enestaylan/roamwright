@@ -138,6 +138,12 @@ test('ground-drape builds all patch kinds, scatters pebbles, yields asynchronous
   assert.ok(pebble.attributes.normal.count === pebble.attributes.position.count);
   assert.ok(pebble.attributes.color.count === pebble.attributes.position.count);
 
+  // a lean lit switch adopts the patches' material once, when it is first made
+  const adopted = [],
+    leanKit = createGroundDrape({ fbm: noise.fbm, leanLit: { adopt: m => (adopted.push(m), m) } });
+  assert.equal(leanKit.patchSurface(), leanKit.patchSurface());
+  assert.deepEqual(adopted, [leanKit.patchSurface()]);
+
   const drapeKit = createGroundDrape({ fbm: noise.fbm });
   const patches = drapeKit.groundPatches();
   await drapeKit.drape(patches, at, mulberry32(102), 0, 0, 14, 10, [0.4, 0.35, 0.28], 0.04, 0.12, 'trodden');
