@@ -19,7 +19,8 @@ const MOVING = 0.15, // metres a second above which a beast is drawn from its pa
   FIRST_ROOM = 32, // instances a pose's mesh has room for before it first grows
   KEEP2 = 1.15 * 1.15, // a full figure keeps its beast until it is this much further (squared) than its reach
   BODY_REACH = 1.6, // metres ahead and behind where the ground is read for a beast's slope, as a share of its scale
-  MIRROR_PAD = 4; // metres round the instances' places in the mirror's culling box
+  MIRROR_PAD = 4, // metres round the instances' places in the mirror's culling box
+  STILL_RANGES = 48; // a still mesh's changed places sent up one by one up to this many, else all at once
 
 /** What a herd run is drawn with when a caller gives nothing else. */
 export const HERD_RUN_DRAW_DEFAULTS = Object.freeze({
@@ -89,6 +90,8 @@ export function bindRunLook(arrays) {
  * @param {number} [config.dustRate] Dust callbacks a second.
  * @param {number} [config.dustSpeed] Metres a second above which a beast throws up dust.
  * @param {number} [config.viewMargin] Metres round a beast within which it counts as in view, when `update` is given a view.
+ * A beast standing still (halted, its ground read, no cue) is written once into a still mesh of its level and left there,
+ * so a halted herd costs only the check that each still stands; it leaves on moving, a cue, a change of level or the view.
  * @returns {{ group: THREE.Group, state: object, update: (t: number, dt: number, eye: { x: number, z: number }, view?: THREE.Frustum) => void,
  *   dispose: () => void, figuresShown: () => number, prepareFigures: () => void }}
  */
@@ -127,6 +130,22 @@ export function createHerdRunRenderer(config) {
     for (const mesh of pair) group.add(mesh);
     return pair;
   };
+  // A beast standing still keeps its place in one of these from frame to frame: it is written once when it comes to stand and
+  // left alone until it moves, takes a cue, changes level or leaves the view, so a halted herd costs nothing per beast to draw
+  // but the check that it still stands. `stills` holds them by number; `stillOf` is the one a beast stands in (or -1), and
+  // `stillSlot` its place there.
+  const stills = [],
+    stillOf = new Int32Array(n).fill(-1),
+    stillSlot = new Int32Array(n);
+  function stillMesh(geo, casts) {
+    const mesh = poseMesh(geo, material, FIRST_ROOM, casts);
+    mesh.userData.still = true;
+    mesh.userData.owner = new Int32Array(FIRST_ROOM);
+    mesh.userData.changed = [];
+    group.add(mesh);
+    stills.push(mesh);
+    return stills.length - 1;
+  }
   const drawing = looks.map(L => {
     if (drawn.has(L.look)) return drawn.get(L.look);
     const levels = L.look.levels.map((level, k) => {
@@ -134,6 +153,8 @@ export function createHerdRunRenderer(config) {
         mesh = geo => meshesOf(geo, !far, far);
       return {
         stand: mesh(level.stand),
+        // standing still, in meshes of their own that keep what was placed in them from frame to frame (`stillAt`)
+        still: [stillMesh(level.stand, !far), ...(far ? [stillMesh(level.stand, true)] : [])],
         paces: level.paces.map(p => ({ frames: p.frames.map(mesh), stride: p.stride })),
         upTo: level.upTo,
         cues: level.cues.map(c => ({ seconds: c.seconds, frames: c.frames.map(mesh), kind: c.kind })),
@@ -150,7 +171,7 @@ export function createHerdRunRenderer(config) {
     return entry;
   });
   const allMeshes = [];
-  group.traverse(m => m.isInstancedMesh && allMeshes.push(m));
+  group.traverse(m => m.isInstancedMesh && !m.userData.still && allMeshes.push(m));
 
   // A pose's mesh grown to twice its room, keeping what was placed in it this frame (rare: a herd grows into its need early on).
   function grown(pair, which) {
@@ -210,18 +231,93 @@ export function createHerdRunRenderer(config) {
   const reach2 = o.figureReach * o.figureReach,
     shadow2 = o.shadowReach * o.shadowReach;
 
-  // Places beast i at the ground, sloped along its line, on the mesh `pair[which]` of its pose.
-  function placeBeast(i, pair, which, tint) {
-    let mesh = pair[which];
-    if (mesh.count === mesh.instanceMatrix.count) mesh = grown(pair, which);
+  // Writes beast i at the ground, sloped along its line, into place `slot` of `mesh`.
+  function write(mesh, slot, i, tint) {
     place.x = state.x[i];
     place.y = y[i];
     place.z = state.z[i];
     place.s = scale[i];
     place.ry = state.yaw[i];
     place.rx = tip[i];
-    placeAt(mesh.instanceMatrix.array, mesh.count * 16, place);
-    mesh.setColorAt(mesh.count++, tint);
+    placeAt(mesh.instanceMatrix.array, slot * 16, place);
+    mesh.setColorAt(slot, tint);
+  }
+  // Places beast i on the mesh `pair[which]` of its pose, for this frame.
+  function placeBeast(i, pair, which, tint) {
+    let mesh = pair[which];
+    if (mesh.count === mesh.instanceMatrix.count) mesh = grown(pair, which);
+    write(mesh, mesh.count++, i, tint);
+  }
+  // Beast i standing in still mesh `s`: kept where it is if it stands there already, else written in once.
+  function stillAt(i, s) {
+    if (stillOf[i] === s) return;
+    if (stillOf[i] >= 0) unstill(i);
+    let mesh = stills[s];
+    if (mesh.count === mesh.instanceMatrix.count) mesh = grownStill(s);
+    const slot = mesh.count++;
+    write(mesh, slot, i, tints[tintOf[i]]);
+    mesh.userData.owner[slot] = i;
+    mesh.userData.changed.push(slot);
+    stillOf[i] = s;
+    stillSlot[i] = slot;
+  }
+  // Beast i out of its still mesh: the last in that mesh takes its place.
+  function unstill(i) {
+    const mesh = stills[stillOf[i]],
+      slot = stillSlot[i],
+      last = --mesh.count,
+      owner = mesh.userData.owner;
+    stillOf[i] = -1;
+    if (slot === last) return;
+    const j = owner[last],
+      m = mesh.instanceMatrix.array,
+      c = mesh.instanceColor.array;
+    m.copyWithin(slot * 16, last * 16, last * 16 + 16);
+    c.copyWithin(slot * 3, last * 3, last * 3 + 3);
+    owner[slot] = j;
+    stillSlot[j] = slot;
+    mesh.userData.changed.push(slot);
+  }
+  function grownStill(s) {
+    const old = stills[s],
+      mesh = poseMesh(old.geometry, material, old.instanceMatrix.count * 2, old.castShadow);
+    mesh.instanceMatrix.array.set(old.instanceMatrix.array);
+    mesh.instanceColor.array.set(old.instanceColor.array);
+    mesh.count = old.count;
+    mesh.userData.still = true;
+    mesh.userData.owner = new Int32Array(old.instanceMatrix.count * 2);
+    mesh.userData.owner.set(old.userData.owner);
+    mesh.userData.changed = [];
+    mesh.userData.all = true; // a new buffer: everything goes up
+    group.add(mesh);
+    old.removeFromParent();
+    old.dispose();
+    stills[s] = mesh;
+    return mesh;
+  }
+  // Sends up only what changed in a still mesh this frame.
+  function sendStill(mesh) {
+    const changed = mesh.userData.changed;
+    mesh.visible = mesh.count > 0;
+    if (!changed.length && !mesh.userData.all) return;
+    const matrix = mesh.instanceMatrix,
+      colour = mesh.instanceColor;
+    matrix.clearUpdateRanges();
+    colour.clearUpdateRanges();
+    if (mesh.userData.all || changed.length > STILL_RANGES) {
+      matrix.addUpdateRange(0, Math.max(mesh.count, 1) * 16);
+      colour.addUpdateRange(0, Math.max(mesh.count, 1) * 3);
+    } else
+      for (const slot of changed) {
+        if (slot >= mesh.count) continue;
+        matrix.addUpdateRange(slot * 16, 16);
+        colour.addUpdateRange(slot * 3, 3);
+      }
+    matrix.needsUpdate = true;
+    colour.needsUpdate = true;
+    if (mesh.count) updateInstanceMirrorBox(mesh, mesh.count, MIRROR_PAD);
+    changed.length = 0;
+    mesh.userData.all = false;
   }
 
   // A beast outside the view given to `update` (a frustum, its margin round it) is not placed: a herd spread over a valley
@@ -235,7 +331,10 @@ export function createHerdRunRenderer(config) {
     const ex = eye.x,
       ez = eye.z;
     for (let i = 0; i < n; i++) {
-      if (!state.shown[i]) continue;
+      if (!state.shown[i]) {
+        if (stillOf[i] >= 0) unstill(i);
+        continue;
+      }
       const x = state.x[i],
         z = state.z[i],
         speed = state.speed[i];
@@ -253,14 +352,20 @@ export function createHerdRunRenderer(config) {
         seen = dx * dx + dz * dz;
       // a beast drawn as a full figure keeps it while near; others nearest the eye are offered a free one
       const f = figureOf[i];
-      if (f >= 0 && seen < reach2 * KEEP2) continue;
+      if (f >= 0 && seen < reach2 * KEEP2) {
+        if (stillOf[i] >= 0) unstill(i);
+        continue;
+      }
       if (f >= 0) {
         figures[f].beast = -1;
         figureOf[i] = -1;
       }
       if (view) {
         inView.center.set(x, y[i] + 1, z);
-        if (!view.intersectsSphere(inView)) continue;
+        if (!view.intersectsSphere(inView)) {
+          if (stillOf[i] >= 0) unstill(i);
+          continue;
+        }
       }
       if (seen < reach2 && looks[run.kind[i]].figure) offer(i, seen);
       drawInstance(i, seen, speed);
@@ -272,6 +377,7 @@ export function createHerdRunRenderer(config) {
       if (mesh.count) updateInstanceMirrorBox(mesh, mesh.count, MIRROR_PAD);
       sendPlacedInstances(mesh);
     }
+    for (let s = 0; s < stills.length; s++) sendStill(stills[s]);
     throwDust(dt, ex, ez);
   }
 
@@ -297,7 +403,11 @@ export function createHerdRunRenderer(config) {
       const pace = level.paces[p],
         strides = state.travel[i] / (pace.stride * scale[i]);
       placeBeast(i, pace.frames[Math.floor((strides - Math.floor(strides)) * pace.frames.length)], which, tint);
+    } else if (settled[i] && speed === 0) {
+      stillAt(i, level.still[which]);
+      return;
     } else placeBeast(i, level.stand, which, tint);
+    if (stillOf[i] >= 0) unstill(i);
   }
 
   // Free slots take the nearest candidates; each figure is set where its beast is and posed on its bones.
@@ -354,7 +464,7 @@ export function createHerdRunRenderer(config) {
   }
 
   function dispose() {
-    for (const mesh of allMeshes) {
+    for (const mesh of [...allMeshes, ...stills]) {
       mesh.removeFromParent();
       mesh.dispose();
     }

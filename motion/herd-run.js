@@ -235,6 +235,8 @@ export function herdRunState(run) {
     shown: new Uint8Array(n),
     cue: new Uint8Array(n),
     cueTime: new Float32Array(n),
+    // 1 where the place, line and stride last worked out are those of the halt, which stay so: only its cues are worked out again
+    halted: new Uint8Array(n),
     moving: 0, // how many beasts are moving at the moment last worked out
   };
 }
@@ -305,6 +307,11 @@ export function herdRunAt(run, t, out) {
   const { adults, curve } = run;
   let moving = 0;
   for (let i = 0; i < adults; i++) {
+    if (out.halted[i] && t >= run.halt[i]) {
+      out.speed[i] = 0;
+      cueAt(run, out, i, t, false, run.kind[i] === HERD_RUN_KIND.stallion);
+      continue;
+    }
     const d = travelled(run, i, t),
       c = i * 8,
       u = paramAt(run, i, d),
@@ -336,11 +343,13 @@ export function herdRunAt(run, t, out) {
     out.speed[i] = speed;
     out.travel[i] = d + run.phase[i];
     out.shown[i] = t > run.setOut[i] ? 1 : 0;
+    out.halted[i] = halted ? 1 : 0;
     if (speed > 0) moving++;
     cueAt(run, out, i, t, speed > 0, run.kind[i] === HERD_RUN_KIND.stallion);
   }
   // A foal at its mother's flank, a little behind her shoulder, matching her speed; it stands at her side when she halts.
   for (let f = adults; f < run.count; f++) {
+    if (out.halted[f] && out.halted[run.mother[f]]) continue; // it stands where it stood
     const m = run.mother[f],
       yaw = out.yaw[m],
       side = run.side[f] * run.flank,
@@ -353,6 +362,7 @@ export function herdRunAt(run, t, out) {
     out.shown[f] = out.shown[m];
     out.cue[f] = HERD_RUN_CUE.none;
     out.cueTime[f] = 0;
+    out.halted[f] = out.halted[m];
     if (out.speed[f] > 0) moving++;
   }
   out.moving = moving;

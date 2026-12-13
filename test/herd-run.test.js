@@ -243,3 +243,35 @@ test('a herd run is drawn from instances, with full figures for the nearest few'
   assert.ok(seen > run.count * 0.1 && seen < run.count * 0.5, `${seen} of ${run.count} placed`);
   herd.dispose();
 });
+
+test('a halted beast is written once and left alone until it moves again', () => {
+  const arrays = runArrays(INPUT),
+    look = bindRunLook(arrays),
+    material = new THREE.MeshBasicMaterial(),
+    run = planHerdRun({ ...PLAN, toss: { halted: 0 } }), // no tosses once still, so every halted beast stands
+    grown = { look, size: 1, spread: 0.1, figure: null },
+    herd = createHerdRunRenderer({ run, looks: [grown, grown, grown], material, ground: () => 2, figures: 0 }),
+    eye = { x: PLAN.centre[0], z: PLAN.centre[1] },
+    stills = () => herd.group.children.filter(m => m.isInstancedMesh && m.userData.still && m.count),
+    still = herdRunStill(run) + 2;
+  herd.update(still, 1 / 60, eye);
+  herd.update(still + 0.1, 1 / 60, eye); // the ground read, every beast settles into the still meshes
+  const meshes = stills();
+  assert.equal(
+    meshes.reduce((sum, m) => sum + m.count, 0),
+    run.count,
+  );
+  // mark a place in each: an update that rewrote it would put the beast's own matrix back
+  const versions = meshes.map(m => m.instanceMatrix.version);
+  for (const m of meshes) m.instanceMatrix.array[12] = 12345;
+  herd.update(still + 0.2, 1 / 60, eye);
+  herd.update(still + 0.3, 1 / 60, eye);
+  for (const [k, m] of meshes.entries()) {
+    assert.equal(m.instanceMatrix.array[12], 12345, 'a halted beast is not written again');
+    assert.equal(m.instanceMatrix.version, versions[k], 'nothing is sent up again');
+  }
+  // played back to the gallop, every beast leaves the still meshes for its paces
+  herd.update(PLAN.haltAt - 6, 1 / 60, eye);
+  assert.equal(stills().length, 0);
+  herd.dispose();
+});
