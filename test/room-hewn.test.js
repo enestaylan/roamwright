@@ -48,7 +48,7 @@ test('passageAt finds the floor, the width and the height along the stations', (
 
 test('a hewn passage is sound geometry, its rock facing into it', () => {
   const R = build(),
-    stone = R.B.stone,
+    stone = R.B.rock,
     { position, normal, color } = stone.parts(false);
   assert.ok(position.length > 0 && position.length % 9 === 0);
   for (const array of [position, normal, color]) for (const v of array) assert.ok(Number.isFinite(v));
@@ -78,7 +78,7 @@ test('a hewn passage is sound geometry, its rock facing into it', () => {
 
 test('niches are cut back into the walls, and the rock round the passage blocks light and bars the way', () => {
   const R = build(),
-    { position } = R.B.stone.parts(false);
+    { position } = R.B.rock.parts(false);
   let deepest = 0;
   for (let i = 0; i < position.length; i += 3) {
     const x = position[i] - 100,

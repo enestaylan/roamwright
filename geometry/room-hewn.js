@@ -166,7 +166,7 @@ export function createRoomHewn({ hash = createHash(), noise = defaultRockNoise()
       rows.push(row);
       shades.push(shade);
     }
-    rockSheet(R.B.stone, rows, shades, { inside: WALLS_INSIDE });
+    rockSheet(R.B.rock, rows, shades, { inside: WALLS_INSIDE });
     floor(R, frames, stretches, rock, wet, ragged, seed);
     for (const [end, f, ahead] of [
       ['start', frames[0], -1],
@@ -258,7 +258,7 @@ export function createRoomHewn({ hash = createHash(), noise = defaultRockNoise()
           half = lerp(a.half, b.half, t),
           col = dim(rock, 0.72 + 0.3 * hash(i, k, seed)),
           lean = (hash(k, i, seed + 1) - 0.5) * 0.05;
-        put(R.B.stone, R, a.x + dx * t, tread - 0.9, a.z + dz * t, 2 * half + 0.1, 0.9, run + 0.04, col, turn + lean);
+        put(R.B.rock, R, a.x + dx * t, tread - 0.9, a.z + dz * t, 2 * half + 0.1, 0.9, run + 0.04, col, turn + lean);
       }
     });
     const across = 6;
@@ -288,7 +288,7 @@ export function createRoomHewn({ hash = createHash(), noise = defaultRockNoise()
         rows.push(row);
         shades.push(shade);
       }
-      if (run.length > 1) rockSheet(R.B.stone, rows, shades, { inside: FLOOR_INSIDE });
+      if (run.length > 1) rockSheet(R.B.rock, rows, shades, { inside: FLOOR_INSIDE });
       first = last + 1;
     }
   }
@@ -300,7 +300,7 @@ export function createRoomHewn({ hash = createHash(), noise = defaultRockNoise()
       edge = rows.map(row => row[i]),
       middle = edge.map(() => boss),
       tones = shades.map(shade => shade[i]);
-    rockSheet(R.B.stone, ahead > 0 ? [edge, middle] : [middle, edge], [tones, tones.map(t => dim(t, 0.8))], {
+    rockSheet(R.B.rock, ahead > 0 ? [edge, middle] : [middle, edge], [tones, tones.map(t => dim(t, 0.8))], {
       inside: END_INSIDE,
     });
   }
