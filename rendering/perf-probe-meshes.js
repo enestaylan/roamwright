@@ -235,6 +235,27 @@ export function meshGroupName(mesh) {
   return key.startsWith('onBeforeCompile') ? material.type : key.split(/\s/)[0].split(':').slice(0, 2).join(':') || mesh.type;
 }
 
+// What a mesh sends the card anew each frame: an instanced mesh's per-copy attributes and a skinned mesh's bone texture.
+function sentEachFrame(meshes) {
+  const sent = new Set();
+  for (const mesh of meshes) {
+    if (mesh.isInstancedMesh) {
+      sent.add(mesh.instanceMatrix);
+      for (const attribute of Object.values(mesh.geometry.attributes)) if (attribute.isInstancedBufferAttribute) sent.add(attribute);
+    }
+    if (mesh.isSkinnedMesh && mesh.skeleton?.boneTexture) sent.add(mesh.skeleton.boneTexture);
+  }
+  return [...sent];
+}
+
+// Holds what is sent each frame (`sentEachFrame`) from the card, or lets it go: an own `needsUpdate` that ignores being set
+// shadows the prototype's setter (which counts a version up) until it is deleted.
+function holdUploads(sent, held) {
+  for (const thing of sent)
+    if (held) Object.defineProperty(thing, 'needsUpdate', { configurable: true, set() {}, get: () => false });
+    else delete thing.needsUpdate;
+}
+
 // The far crowd batches (`crowd-skinning.js`): the baked distant, remote and packed press figures, apart from the rigged near ones
 const FAR_CROWD = /^Crowd (distant|remote|press)/;
 
@@ -246,7 +267,8 @@ const FAR_CROWD = /^Crowd (distant|remote|press)/;
  *
  * Each figure is told as its trial ends, so a run cut short by its time keeps what it measured. Trials go by name for `only`:
  * a family's name (`crowds`, `figures`, `ground`, `other instanced`, `other single`), `far crowds`, `effects`, `groups`
- * (the heaviest other groups), `casting` (no shadows from crowds and figures) and `redraw` (no shadow map drawn again).
+ * (the heaviest other groups), `casting` (no shadows from crowds and figures), `held` (the crowds' and figures' per-frame
+ * uploads held back while they are drawn as before) and `redraw` (no shadow map drawn again).
  *
  * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
  * @param {THREE.Scene} scene
@@ -324,6 +346,20 @@ export async function measureMeshFamilies(
           )}`,
         );
     }
+  if (runs('held')) {
+    // drawn as before but sent to the card no more: what a frame's uploads of the crowds' per-figure rows and the figures' bones
+    // cost apart from drawing them
+    for (const name of ['crowds', 'figures']) {
+      const sent = sentEachFrame(families[name]);
+      if (sent.length)
+        note(
+          `the ${name}' ${sent.length} per-frame uploads held ${await sampler.byTurns(
+            () => holdUploads(sent, true),
+            () => holdUploads(sent, false),
+          )}`,
+        );
+    }
+  }
   if (renderer && runs('redraw')) {
     const shadows = renderer.shadowMap;
     note(

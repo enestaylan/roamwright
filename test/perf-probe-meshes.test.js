@@ -97,7 +97,8 @@ test('each family is left out by turns and given back as it was, and the crowds 
       },
     };
   const told = await measureMeshFamilies(sampler, scene);
-  assert.equal(told.length, 9);
+  assert.equal(told.length, 10);
+  assert.match(told[9], /^the crowds' 1 per-frame uploads held/);
   assert.match(told[5], /^without the other instanced MeshBasicMaterial \(1 meshes, 3 triangles\)/);
   assert.match(told[0], /^without the crowds \(1 meshes\) 60 against 55$/);
   assert.match(told[8], /^the 1 figures meshes casting no shadow/);
@@ -111,6 +112,7 @@ test('each family is left out by turns and given back as it was, and the crowds 
     'true,true,true,true',
     'true,true,false,true',
     'true,true,true,false',
+    'true,true,true,true',
   ]);
   assert.equal(crowd.visible && figure.visible && crowd.castShadow && figure.castShadow, true);
 });
@@ -165,6 +167,27 @@ test('each family figure is told as its trial ends, only the trials named run, a
   assert.deepEqual(heard, ['measured 0', told[0], 'measured 2', told[1]]);
   assert.deepEqual(redrawn, [true, false]);
   assert.equal(renderer.shadowMap.autoUpdate, true);
+});
+
+test('the held trial keeps the crowds per-frame rows from the card while it runs, and lets them go after', async () => {
+  const { scene, crowd } = familyScene(),
+    seen = [];
+  const sampler = {
+    async byTurns(change, back) {
+      change();
+      const before = crowd.instanceMatrix.version;
+      crowd.instanceMatrix.needsUpdate = true;
+      seen.push(crowd.instanceMatrix.version - before);
+      back();
+      return '60 against 58';
+    },
+  };
+  const told = await measureMeshFamilies(sampler, scene, null, null, { only: ['held'] });
+  assert.deepEqual(told, ["the crowds' 1 per-frame uploads held 60 against 58"]);
+  assert.deepEqual(seen, [0]);
+  const before = crowd.instanceMatrix.version;
+  crowd.instanceMatrix.needsUpdate = true;
+  assert.equal(crowd.instanceMatrix.version, before + 1, 'sent again once let go');
 });
 
 test('a group of meshes goes by its own name, its parent name, or else its program name', () => {
