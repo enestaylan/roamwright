@@ -100,6 +100,11 @@ function createHeadlessStage() {
  * @param {number} [config.sight.orbitRise=9] - Vertical oscillation amplitude (metres) for orbiting frame homes.
  * @param {number | (() => number)} [config.sight.nearMost=Infinity] - How many actors out of a scene are drawn with near
  *   bodies at once, the nearest (a preset's own, read each frame when a function); the rest are drawn far.
+ * @param {readonly [number, number] | null | (() => readonly [number, number] | null)} [config.sight.sceneBodyRange=null] - Where
+ *   an actor in a scene is drawn with its near body: within this enter/leave hysteresis (metres at unit lens, widened by a
+ *   zoomed camera as `bodyRange` is), its far body beyond (a preset's own, read each frame when a function). `null`, the
+ *   default, draws a scene's whole cast near at any distance; a phone's preset gives the far ranks of a scene's cast their far
+ *   bodies, which show the same there.
  * @param {object} [config.shadows] - Per-kind contact shadow categories.
  * @param {Iterable<string>} [config.shadows.unshadedKinds] - Airborne/unshaded kinds omitted from ground contact shadows.
  * @param {Iterable<string>} [config.shadows.wideFootKinds] - Large quadruped/beast kinds given a wider contact shadow footprint.
@@ -141,14 +146,21 @@ export function createCastManager({
     nearRaise = sight.nearRaise ?? DEFAULT_NEAR_RAISE,
     nearDrop = sight.nearDrop ?? DEFAULT_NEAR_DROP,
     orbitRise = sight.orbitRise ?? DEFAULT_ORBIT_RISE,
-    nearMost = sight.nearMost ?? Infinity;
+    nearMost = sight.nearMost ?? Infinity,
+    sceneBodyRange = sight.sceneBodyRange ?? null;
+  const sceneRange = () => (typeof sceneBodyRange === 'function' ? sceneBodyRange() : sceneBodyRange);
   // How far the farthest actor allowed a near body stands, as the last frame found it (nearMost), and their distances
   let nearCut = Infinity;
   const seenAt = [];
-  // Wanted near: in a scene, or within the near ring and among the nearest allowed (a little slack for one already near, so
-  // two at about the same distance do not trade bodies frame by frame).
-  const wantsNear = (a, d2, scale) =>
-    a.inScene || (withinDetailRange(d2, a.hi.visible, scale, bodyRange) && a.dist <= nearCut + (a.hi.visible ? NEAR_SLACK : 0));
+  // Wanted near: in a scene (within its own range where a preset gives one), or within the near ring and among the nearest
+  // allowed (a little slack for one already near, so two at about the same distance do not trade bodies frame by frame).
+  function wantsNear(a, d2, scale) {
+    if (a.inScene) {
+      const range = sceneRange();
+      return !range || withinDetailRange(d2, a.hi.visible, scale, range);
+    }
+    return withinDetailRange(d2, a.hi.visible, scale, bodyRange) && a.dist <= nearCut + (a.hi.visible ? NEAR_SLACK : 0);
+  }
   const unshadedKinds = new Set(shadows.unshadedKinds ?? []),
     wideFootKinds = new Set(shadows.wideFootKinds ?? []);
 
