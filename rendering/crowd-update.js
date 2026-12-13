@@ -65,6 +65,10 @@ const _cc = new THREE.Color();
  *   are by a zoomed camera) within which a person or beast casts a sun shadow; one farther is drawn in its batch outside the
  *   shadow map. A phone's preset keeps the shadow pass to the figures near enough for their shadow to show (defaults to
  *   `Infinity`: every figure in the shadow frustum casts).
+ * @param {() => number} [config.getPressFrom] Optional metres from the camera (at the crowds' reference lens, widened as theirs
+ *   are by a zoomed camera) beyond which a person in the remote tier is drawn in the packed press form, a few dozen triangles,
+ *   where a figure is a few pixels tall. Needs the batches allocated with `farPress` (otherwise ignored); defaults to
+ *   `Infinity`: the press form only for members a crowd marks as pressed.
  * @param {() => boolean} [config.getDepthFirst] Optional predicate controlling whether crowd depth-first prepass meshes draw (defaults to `true`).
  * @param {object[]} config.crowds Registered crowd groups array.
  * @param {ReturnType<import('./crowd-batches.js').createCrowdBatches>} config.batches Batch manager.
@@ -119,6 +123,7 @@ export function createCrowdUpdater({
   getMaxLod = () => 3,
   getRemoteScale = () => 1,
   getCastWithin = () => Infinity,
+  getPressFrom = () => Infinity,
   getDepthFirst = () => true,
   crowds,
   batches,
@@ -149,6 +154,7 @@ export function createCrowdUpdater({
     remoteIn: 0,
     remoteOut: 0,
     castWithinSq: Infinity,
+    pressFromSq: Infinity,
   };
   const here = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, travel: 0, head: 0, rest: 0, seen: 0, focus: undefined };
   const motion = crowdMotion();
@@ -187,6 +193,8 @@ export function createCrowdUpdater({
     view.remoteOut = outside * outside;
     const castWithin = getCastWithin() * lens;
     view.castWithinSq = castWithin * castWithin;
+    const pressFrom = getPressFrom() * lens;
+    view.pressFromSq = pressFrom * pressFrom;
     if (view.shadows) visibility.updateShadowFrame(currentLight, cp.x, currentSpace.ground(cp.x, cp.z), cp.z);
     visibility.updateFrustum(camera);
     view.reflect = shouldReflect(camera, visibility.view);
@@ -299,7 +307,19 @@ export function createCrowdUpdater({
       }
       if (inCamera && g.lod && !g.fall && onFootShade) onFootShade(x, y, z, scale, d2);
       g.remote = !g.lod && d2 > (g.remote ? view.remoteIn : view.remoteOut);
-      batch = g.lod ? variant.lod[3 - g.lod] : g.remote ? (casts ? remote : remoteUnshadowed) : casts ? distant : unshadowed;
+      batch = g.lod
+        ? variant.lod[3 - g.lod]
+        : g.remote
+          ? b.farPress && d2 > view.pressFromSq
+            ? casts
+              ? b.press
+              : b.pressUnshadowed
+            : casts
+              ? remote
+              : remoteUnshadowed
+          : casts
+            ? distant
+            : unshadowed;
     }
     const drawColour = inCamera || !batch.shadowRows;
     g.dir = easeHeading(g.dir, here.yaw, t - g.lastSeen, PERSON_TURN);
