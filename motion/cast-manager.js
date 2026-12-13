@@ -19,6 +19,7 @@ const DEFAULT_NEAR_RAISE = 32; // metres at unit lens within which a near body i
 const DEFAULT_NEAR_DROP = 90; // metres at unit lens beyond which an idle near body is disposed
 const DEFAULT_ORBIT_RISE = 9; // metres a circling flier rises and falls
 const NEAR_SLACK = 0.75; // metres an actor already drawn near may stand beyond the cut of the nearest allowed (nearMost)
+const SCENE_BODY_LEAVE = 1.125; // a single-number scene body range is left this much further out than it is entered
 const STILL_AFTER = 3; // frames an actor rests, posed, before its far body is stilled with its gathering
 // At rest where it lives: at home, in no scene, going nowhere and holding no one; a rider too, sat still in the saddle (its
 // horse is baked with it), but not one getting up or down or leading a second horse.
@@ -100,11 +101,11 @@ function createHeadlessStage() {
  * @param {number} [config.sight.orbitRise=9] - Vertical oscillation amplitude (metres) for orbiting frame homes.
  * @param {number | (() => number)} [config.sight.nearMost=Infinity] - How many actors out of a scene are drawn with near
  *   bodies at once, the nearest (a preset's own, read each frame when a function); the rest are drawn far.
- * @param {readonly [number, number] | null | (() => readonly [number, number] | null)} [config.sight.sceneBodyRange=null] - Where
- *   an actor in a scene is drawn with its near body: within this enter/leave hysteresis (metres at unit lens, widened by a
- *   zoomed camera as `bodyRange` is), its far body beyond (a preset's own, read each frame when a function). `null`, the
- *   default, draws a scene's whole cast near at any distance; a phone's preset gives the far ranks of a scene's cast their far
- *   bodies, which show the same there.
+ * @param {number | readonly [number, number] | null | (() => number | readonly [number, number] | null)} [config.sight.sceneBodyRange=null]
+ *   - Where an actor in a scene is drawn with its near body: within this enter/leave hysteresis (metres at unit lens, widened
+ *   by a zoomed camera as `bodyRange` is; a single number enters there and leaves an eighth further), its far body beyond (a
+ *   preset's own, read each frame when a function). `null` or `Infinity`, the default, draws a scene's whole cast near at any
+ *   distance; a phone's preset gives the far ranks of a scene's cast their far bodies, which show the same there.
  * @param {number | (() => number)} [config.sight.castWithin=Infinity] - Metres (at unit lens, widened by a zoomed camera) within
  *   which an actor's figure casts a sun shadow; beyond it its meshes draw into no shadow map (a preset's own, read each frame
  *   when a function). A phone's preset keeps the shadow pass to the people near enough for their shadow to show.
@@ -152,7 +153,15 @@ export function createCastManager({
     nearMost = sight.nearMost ?? Infinity,
     sceneBodyRange = sight.sceneBodyRange ?? null,
     castWithin = sight.castWithin ?? Infinity;
-  const sceneRange = () => (typeof sceneBodyRange === 'function' ? sceneBodyRange() : sceneBodyRange);
+  const sceneEdges = [0, 0]; // a single-number range's two edges, kept here so a frame allocates none
+  function sceneRange() {
+    const range = typeof sceneBodyRange === 'function' ? sceneBodyRange() : sceneBodyRange;
+    if (typeof range !== 'number') return range;
+    if (range === Infinity) return null;
+    sceneEdges[0] = range;
+    sceneEdges[1] = range * SCENE_BODY_LEAVE;
+    return sceneEdges;
+  }
   // How far the farthest actor allowed a near body stands, as the last frame found it (nearMost), and their distances
   let nearCut = Infinity;
   const seenAt = [];

@@ -80,6 +80,9 @@ test('given a scene body range, an actor in a scene is drawn far beyond it and n
   // a preset's range read each frame, given as a function; none while it gives none
   assert.deepEqual(await sceneActorDrawn({ sceneBodyRange: () => [30, 34] }, [10, 60]), ['near', 'far']);
   assert.deepEqual(await sceneActorDrawn({ sceneBodyRange: () => null }, [10, 60]), ['near', 'near']);
+  // a single number enters there and leaves an eighth further; Infinity is all of it near
+  assert.deepEqual(await sceneActorDrawn({ sceneBodyRange: 24 }, [10, 26, 28, 25, 23]), ['near', 'near', 'far', 'far', 'near']);
+  assert.deepEqual(await sceneActorDrawn({ sceneBodyRange: Infinity }, [10, 200]), ['near', 'near']);
 });
 
 test('given a cast distance, an actor beyond it draws into no shadow map, and casts again within it', async () => {
