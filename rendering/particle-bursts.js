@@ -56,7 +56,7 @@ const SMOKE_GREY = 0.1,
  * @param {string[]} [options.flashless=['earth']] Colours whose bursts light nothing round them.
  * @param {() => number} [options.share] The share of the particles asked for that are made, for a quality setting (1: all).
  * @param {() => number} [options.random=Math.random]
- * @returns {{ burst: Function, darkPuff: Function }}
+ * @returns {{ burst: Function, darkPuff: Function, whirl: Function }}
  */
 export function createParticleBursts({
   spawn,
@@ -382,5 +382,39 @@ export function createParticleBursts({
     }
   }
 
-  return { burst, darkPuff };
+  /**
+   * Dust drawn up into a turning column, as a herd's or a storm's dust corkscrews skyward: `n` puffs at the foot of a column at
+   * (x, y, z), `radius` metres across there, each thrown up at `rise` metres a second and round the column, the faster the wider;
+   * the column widens as it climbs and the wind takes it. Called again and again with `turn` (radians) moved on each time, the
+   * puffs born at each turn climb in a helix, and the column corkscrews.
+   */
+  function whirl(x, y, z, n, radius, rise, turn) {
+    n = Math.ceil(n * share());
+    groundColor(x, z, _soil);
+    for (let i = 0; i < n; i++) {
+      const a = turn + (i / n) * TAU + (rnd() - 0.5) * 0.4,
+        r = radius * (0.7 + 0.3 * rnd()),
+        round = rise * (0.45 + 0.25 * rnd()), // round the column, the way it turns
+        k = DUST_PALE * (0.9 + rnd() * 0.2);
+      spawn.x = x + Math.cos(a) * r;
+      spawn.y = y + rnd() * radius * 0.2;
+      spawn.z = z + Math.sin(a) * r;
+      spawn.vx = -Math.sin(a) * round + Math.cos(a) * rise * 0.12;
+      spawn.vy = rise * (0.8 + 0.4 * rnd());
+      spawn.vz = Math.cos(a) * round + Math.sin(a) * rise * 0.12;
+      spawn.life = 4.5 + rnd() * 2.5;
+      spawn.size = radius * (0.7 + rnd() * 0.5);
+      spawn.drag = 0.35;
+      spawn.r = Math.min(_soil[0] * k, 1);
+      spawn.g = Math.min(_soil[1] * k, 1);
+      spawn.b = Math.min(_soil[2] * k, 1);
+      spawn.grav = 0.6; // warm air carries it on up
+      spawn.e1 = -(0.22 + rnd() * 0.16);
+      spawn.e2 = 0;
+      spawn.e3 = 0.7;
+      put(pools.alpha);
+    }
+  }
+
+  return { burst, darkPuff, whirl };
 }

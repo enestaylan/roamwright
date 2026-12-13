@@ -1,4 +1,9 @@
-/** Scene cues laid over the ordinary quadruped gait. Distances in a pose are relative to the horse's leg length. @module */
+/**
+ * Scene cues laid over the ordinary quadruped gait: a rear, a founder, a stamp, a buck and a head toss. Distances in a pose are
+ * relative to the horse's leg length. A buck and a toss are laid over any pace, so a running herd's stallions can buck and fling
+ * their heads as they go.
+ * @module
+ */
 import { clamp, lerp, sstep, TAU } from '../math/scalar.js';
 import { BONE } from './quadruped.js';
 
@@ -8,9 +13,15 @@ export const SCENE_HORSE_IDLE = Object.freeze({ kind: 'idle', time: 0 });
 export const HORSE_REAR_SECONDS = 2.1;
 /** Seconds from the start of a stamp to the forefoot settling. */
 export const HORSE_STAMP_SECONDS = 0.46;
+/** Seconds from the start of a buck to the hind hooves back on the ground. */
+export const HORSE_BUCK_SECONDS = 0.9;
+/** Seconds from the start of a head toss to the head carried as before. */
+export const HORSE_TOSS_SECONDS = 0.8;
 
 const REAR_UP = 1,
-  STAMP_PERIOD = 21;
+  STAMP_PERIOD = 21,
+  BUCK_TILT = 0.36, // radians the barrel pitches forward over the forehand at the height of a buck
+  TOSS_NECK = 0.95; // radians the neck is flung up and back at the height of a toss
 
 /**
  * Folds or lifts the appropriate feet before the quadruped IK pass. Writes into its reusable manner record.
@@ -44,6 +55,33 @@ export function poseHorseAction(manner, rig, action, timeSeconds, still) {
     }
     for (let i = 2; i < 4; i++) manner.legs[i].w *= 1 - lift;
     return -0.51 * lift;
+  }
+  if (action.kind === 'buck') {
+    // The weight goes onto the forehand, the rump is thrown up over it and both hinds lash out behind, then come down.
+    const lift = sstep(0.1, 0.38, time) * (1 - sstep(0.5, HORSE_BUCK_SECONDS, time)),
+      tilt = BUCK_TILT * lift,
+      root = rig.joints[BONE.root],
+      fore = (rig.legs[0].fz + rig.legs[1].fz) / 2;
+    // The barrel turns about the fore hooves: the root rises as it swings up behind them.
+    manner.pitch = tilt;
+    manner.dz = (fore - root[2]) * (1 - Math.cos(tilt)) + 0.06 * length * lift;
+    manner.dy += (fore - root[2]) * Math.sin(tilt) * 0.85 - root[1] * (1 - Math.cos(tilt));
+    manner.roll *= 1 - lift;
+    for (let i = 2; i < 4; i++) {
+      const foot = manner.legs[i],
+        kick = lift * (1 - (i - 2) * 0.1);
+      foot.w = sstep(0, 0.3, lift);
+      foot.y = 0.75 * length * kick;
+      foot.z = rig.legs[i].fz - 0.62 * length * kick;
+      foot.a3 = 0.55 * kick;
+      foot.a4 = 0.25 * kick;
+    }
+    return 0.3 * lift;
+  }
+  if (action.kind === 'toss') {
+    // The head flung up and back and carried down again, over whatever the legs are doing.
+    const fling = sstep(0, 0.22, time) * (1 - sstep(0.3, HORSE_TOSS_SECONDS, time));
+    return -TOSS_NECK * fling;
   }
   if (action.kind === 'founder') {
     const knees = sstep(0, 0.65, time),

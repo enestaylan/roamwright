@@ -101,6 +101,38 @@ test('a burst makes the share of its particles the caller allows, and takes a wo
   assert.ok(Math.max(...colours) > 2, 'the named colour is used');
 });
 
+test('a whirl of dust rises round its column, and turns as its turn is moved on', () => {
+  const spawn = {},
+    puffs = [],
+    bursts = createParticleBursts({
+      spawn,
+      put(pool) {
+        for (const field of SPAWN_FIELDS) assert.ok(Number.isFinite(spawn[field]), `${field} of a particle`);
+        puffs.push({ pool, ...spawn });
+      },
+      pools: { alpha: 'alpha', additive: 'additive' },
+      groundColor: soil,
+      random: seeded(11),
+    });
+  bursts.whirl(10, 2, -5, 6, 3, 4, 0);
+  assert.equal(puffs.length, 6);
+  for (const p of puffs) {
+    assert.equal(p.pool, 'alpha');
+    assert.ok(p.vy > 2 && p.grav > 0, 'it climbs');
+    assert.ok(p.e1 < 0, 'lit as the dust of the ground');
+    const r = Math.hypot(p.x - 10, p.z + 5),
+      // its way round the column: the same turn for every puff
+      round = (-(p.z + 5) * p.vx + (p.x - 10) * p.vz) / r;
+    assert.ok(r > 1.5 && r < 3.2);
+    assert.ok(round > 0);
+  }
+  const first = Math.atan2(puffs[0].z + 5, puffs[0].x - 10);
+  puffs.length = 0;
+  bursts.whirl(10, 2, -5, 1, 3, 4, 1.5);
+  const turned = Math.atan2(puffs[0].z + 5, puffs[0].x - 10);
+  assert.ok(Math.abs(Math.atan2(Math.sin(turned - first - 1.5), Math.cos(turned - first - 1.5))) < 0.3);
+});
+
 test('a flame source has its kind`s strength, a fire the more the larger, and flickers smoothly', () => {
   const flames = createFlameSources();
   const small = flames.sourceOf({ x: 3, y: 1, z: 4, size: 0.3 }, 'fire', 1.1),

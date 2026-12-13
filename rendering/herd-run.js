@@ -1,0 +1,355 @@
+/**
+ * Draws a running herd (motion/herd-run.js) of thousands of beasts cheaply: the few nearest the eye as live full figures on their
+ * bones, the next nearest from the middle skin's baked poses, and the rest of the herd from the far skin's, gathered light on a
+ * grid (motion/animal-run-cast.js casts them), each pose an instanced mesh. Allocates nothing in a frame once its meshes have
+ * grown to the herd's need, and adds no program: the instances use the world's own herd material.
+ * @module
+ */
+
+import * as THREE from 'three';
+import { placeAt, placement } from '../geometry/placement.js';
+import { SCENE_HORSE_IDLE } from '../motion/horse-action.js';
+import { horsePose } from '../motion/animal-bearing.js';
+import { HERD_RUN_CUE_KINDS, HERD_RUN_KIND, herdRunAt, herdRunState } from '../motion/herd-run.js';
+import { poseBinder } from './crowd-herd.js';
+import { updateInstanceMirrorBox } from './planar-water-fit.js';
+import { sendPlacedInstances } from './mirror-bounds.js';
+
+const MOVING = 0.15, // metres a second above which a beast is drawn from its paces
+  FIRST_ROOM = 32, // instances a pose's mesh has room for before it first grows
+  KEEP2 = 1.15 * 1.15, // a full figure keeps its beast until it is this much further (squared) than its reach
+  BODY_REACH = 1.6, // metres ahead and behind where the ground is read for a beast's slope, as a share of its scale
+  MIRROR_PAD = 4; // metres round the instances' places in the mirror's culling box
+
+/** What a herd run is drawn with when a caller gives nothing else. */
+export const HERD_RUN_DRAW_DEFAULTS = Object.freeze({
+  figures: 6, // live full figures at most
+  figureReach: 30, // metres within which a beast may be a full figure
+  shadowReach: 160, // metres within which a far-skin beast casts a shadow
+  dustRate: 0, // dust callbacks a second over the whole herd (with `onDust`)
+  dustSpeed: 5, // metres a second above which a beast throws up dust
+});
+
+// An instanced mesh for one pose, with room for `room` instances, hidden until something is placed in it.
+function poseMesh(geo, material, room, casts) {
+  const mesh = new THREE.InstancedMesh(geo, material, room);
+  mesh.frustumCulled = false; // a herd spreads far past its pose's bounds
+  mesh.castShadow = casts;
+  mesh.receiveShadow = true;
+  mesh.count = 0;
+  mesh.visible = false;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.setColorAt(0, new THREE.Color(1, 1, 1));
+  mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  mesh.name = casts ? 'herd run' : 'herd run unshadowed';
+  return mesh;
+}
+
+/**
+ * Binds a look's cast arrays (`runArrays`) as geometries, once; every herd of that look draws from them.
+ * @param {object} arrays What `runArrays` returned.
+ * @returns {object} The look's levels, each with its standing pose, paces and cues as geometries.
+ */
+export function bindRunLook(arrays) {
+  return {
+    levels: arrays.levels.map(level => {
+      const bind = poseBinder(level),
+        paces = level.paces.map(p => ({ frames: p.frames.map(bind), stride: p.stride, speed: p.speed }));
+      return {
+        stand: bind(level.stand),
+        paces,
+        // a pace is drawn up to the speed halfway (by ratio) to the next one
+        upTo: paces.map((p, i) => (i + 1 < paces.length ? Math.sqrt(p.speed * paces[i + 1].speed) : Infinity)),
+        cues: level.cues.map(c => ({ kind: c.kind, seconds: c.seconds, frames: c.frames.map(bind) })),
+        from: level.from,
+        most: level.most,
+      };
+    }),
+    figure: arrays.figure ?? null,
+  };
+}
+
+/**
+ * Creates the drawing of one herd run.
+ * @param {object} config
+ * @param {object} config.run The plan (`planHerdRun`).
+ * @param {object[]} config.looks By `HERD_RUN_KIND` (mare, stallion, foal), each `{ look, size, spread, figure }`: the bound look
+ *   (`bindRunLook`), the beasts' scale and how much it varies, and a maker of a live full figure (`() => H`, `runFigure`) or none.
+ * @param {THREE.Material} config.material The instanced herd material (tinted by each instance's colour).
+ * @param {(x: number, z: number) => number} config.ground Ground height in metres.
+ * @param {THREE.Color[]} [config.tints] Each beast's tint, picked by its index.
+ * @param {number} [config.seed=1] Seed of each beast's tint and scale.
+ * @param {number} [config.figures] Live full figures at most (`HERD_RUN_DRAW_DEFAULTS`).
+ * @param {number} [config.figureReach] Metres within which a beast may be a full figure.
+ * @param {number} [config.shadowReach] Metres within which a far-skin beast casts a shadow.
+ * @param {(x: number, y: number, z: number, speed: number, yaw: number, seen: number) => void} [config.onDust] Called for
+ *   running beasts in turn, `dustRate` times a second over the herd, with `seen` the squared metres from the eye: the world
+ *   throws up its dust there.
+ * @param {number} [config.dustRate] Dust callbacks a second.
+ * @param {number} [config.dustSpeed] Metres a second above which a beast throws up dust.
+ * @returns {{ group: THREE.Group, state: object, update: (t: number, dt: number, eye: { x: number, z: number }) => void,
+ *   dispose: () => void, figuresShown: () => number }}
+ */
+export function createHerdRunRenderer(config) {
+  const o = { ...HERD_RUN_DRAW_DEFAULTS, ...config },
+    { run, looks, material, ground } = o,
+    tints = o.tints ?? [new THREE.Color(1, 1, 1)],
+    group = new THREE.Group(),
+    state = herdRunState(run),
+    n = run.count,
+    scale = new Float32Array(n),
+    tintOf = new Uint8Array(n),
+    y = new Float32Array(n),
+    tip = new Float32Array(n),
+    settled = new Uint8Array(n), // halted with its ground and slope read
+    figureOf = new Int16Array(n).fill(-1), // the full figure a beast is drawn as, or -1
+    place = placement();
+  group.name = 'herd run';
+  let seed = o.seed ?? 1;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let i = 0; i < n; i++) {
+    const L = looks[run.kind[i]];
+    scale[i] = L.size * (1 + (rnd() - 0.5) * L.spread);
+    tintOf[i] = Math.floor(rnd() * tints.length);
+  }
+
+  // Each look's poses as instanced meshes: per level, its standing pose, paces' moments and cues' moments; a far level's beasts
+  // within the shadow reach go to a twin that casts.
+  const drawn = new Map();
+  const meshesOf = (geo, casts, twin) => {
+    const pair = [poseMesh(geo, material, FIRST_ROOM, casts)];
+    if (twin) pair.push(poseMesh(geo, material, FIRST_ROOM, true));
+    for (const mesh of pair) group.add(mesh);
+    return pair;
+  };
+  const drawing = looks.map(L => {
+    if (drawn.has(L.look)) return drawn.get(L.look);
+    const levels = L.look.levels.map((level, k) => {
+      const far = k > 0,
+        mesh = geo => meshesOf(geo, !far, far);
+      return {
+        stand: mesh(level.stand),
+        paces: level.paces.map(p => ({ frames: p.frames.map(mesh), stride: p.stride })),
+        upTo: level.upTo,
+        cues: level.cues.map(c => ({ seconds: c.seconds, frames: c.frames.map(mesh), kind: c.kind })),
+        from2: level.from * level.from,
+        most: level.most,
+        drawn: 0,
+        lastIndex: -1,
+      };
+    });
+    // a cue by its number in HERD_RUN_CUE, at each level
+    for (const level of levels) level.byCue = HERD_RUN_CUE_KINDS.map(kind => level.cues.find(c => c.kind === kind) ?? null);
+    const entry = { levels };
+    drawn.set(L.look, entry);
+    return entry;
+  });
+  const allMeshes = [];
+  group.traverse(m => m.isInstancedMesh && allMeshes.push(m));
+
+  // A pose's mesh grown to twice its room, keeping what was placed in it this frame (rare: a herd grows into its need early on).
+  function grown(pair, which) {
+    const old = pair[which],
+      mesh = poseMesh(old.geometry, material, old.instanceMatrix.count * 2, old.castShadow);
+    mesh.instanceMatrix.array.set(old.instanceMatrix.array);
+    mesh.instanceColor.array.set(old.instanceColor.array);
+    mesh.count = old.count;
+    group.add(mesh);
+    old.removeFromParent();
+    old.dispose();
+    allMeshes[allMeshes.indexOf(old)] = mesh;
+    pair[which] = mesh;
+    return mesh;
+  }
+
+  // The live full figures, built when first needed: each slot keeps a figure of each look it has drawn, and the beast it draws.
+  const figures = [];
+  for (let k = 0; k < o.figures; k++) figures.push({ byLook: new Map(), H: null, beast: -1, cue: { kind: 'idle', time: 0 } });
+  const shared = new Map(); // one skin for each look's figures
+  function figureFor(slot, kind) {
+    const L = looks[kind];
+    if (!L.figure) return null;
+    let H = slot.byLook.get(L.look);
+    if (!H) {
+      H = L.figure(shared.get(L.look) ?? null);
+      if (!shared.has(L.look)) shared.set(L.look, H);
+      group.add(H.mesh);
+      slot.byLook.set(L.look, H);
+    }
+    if (slot.H && slot.H !== H) slot.H.mesh.visible = false;
+    slot.H = H;
+    return H;
+  }
+  // the nearest beasts that are no figure yet, as candidates for a free slot: their indices and squared distances
+  const candidates = new Int32Array(o.figures),
+    candidateSeen = new Float32Array(o.figures);
+  let candidateCount = 0;
+  const offer = (i, seen) => {
+    if (candidateCount < o.figures) {
+      candidates[candidateCount] = i;
+      candidateSeen[candidateCount++] = seen;
+      return;
+    }
+    let worst = 0;
+    for (let k = 1; k < candidateCount; k++) if (candidateSeen[k] > candidateSeen[worst]) worst = k;
+    if (seen < candidateSeen[worst]) {
+      candidates[worst] = i;
+      candidateSeen[worst] = seen;
+    }
+  };
+
+  let dustCursor = 0,
+    dustOwed = 0;
+  const reach2 = o.figureReach * o.figureReach,
+    shadow2 = o.shadowReach * o.shadowReach;
+
+  // Places beast i at the ground, sloped along its line, on the mesh `pair[which]` of its pose.
+  function placeBeast(i, pair, which, tint) {
+    let mesh = pair[which];
+    if (mesh.count === mesh.instanceMatrix.count) mesh = grown(pair, which);
+    place.x = state.x[i];
+    place.y = y[i];
+    place.z = state.z[i];
+    place.s = scale[i];
+    place.ry = state.yaw[i];
+    place.rx = tip[i];
+    placeAt(mesh.instanceMatrix.array, mesh.count * 16, place);
+    mesh.setColorAt(mesh.count++, tint);
+  }
+
+  function update(t, dt, eye) {
+    herdRunAt(run, t, state);
+    for (let k = 0; k < allMeshes.length; k++) allMeshes[k].count = 0;
+    for (const entry of drawing) for (const level of entry.levels) level.drawn = 0;
+    candidateCount = 0;
+    const ex = eye.x,
+      ez = eye.z;
+    for (let i = 0; i < n; i++) {
+      if (!state.shown[i]) continue;
+      const x = state.x[i],
+        z = state.z[i],
+        speed = state.speed[i];
+      if (!settled[i]) {
+        // the ground under it and its slope along its line, read once it stands
+        const reach = BODY_REACH * scale[i],
+          sx = Math.sin(state.yaw[i]) * reach,
+          sz = Math.cos(state.yaw[i]) * reach;
+        y[i] = ground(x, z);
+        tip[i] = Math.atan2(ground(x - sx, z - sz) - ground(x + sx, z + sz), 2 * reach) * 0.8;
+        if (speed === 0 && t > run.setOut[run.mother[i] >= 0 ? run.mother[i] : i] + 1) settled[i] = 1;
+      }
+      const dx = x - ex,
+        dz = z - ez,
+        seen = dx * dx + dz * dz;
+      // a beast drawn as a full figure keeps it while near; others nearest the eye are offered a free one
+      const f = figureOf[i];
+      if (f >= 0 && seen < reach2 * KEEP2) continue;
+      if (f >= 0) {
+        figures[f].beast = -1;
+        figureOf[i] = -1;
+      }
+      if (seen < reach2 && looks[run.kind[i]].figure) offer(i, seen);
+      drawInstance(i, seen, speed);
+    }
+    poseFigures(t, dt);
+    for (let k = 0; k < allMeshes.length; k++) {
+      const mesh = allMeshes[k];
+      if (mesh.count) updateInstanceMirrorBox(mesh, mesh.count, MIRROR_PAD);
+      sendPlacedInstances(mesh);
+    }
+    throwDust(dt, ex, ez);
+  }
+
+  // Beast i drawn from the baked poses of the level its distance and the levels' caps give it.
+  function drawInstance(i, seen, speed) {
+    const entry = drawing[run.kind[i]],
+      levels = entry.levels,
+      last = levels.length - 1;
+    let k = last;
+    while (k > 0 && seen < levels[k].from2) k--;
+    while (k < last && levels[k].drawn >= levels[k].most) k++;
+    const level = levels[k];
+    level.drawn++;
+    const which = k > 0 && seen < shadow2 ? 1 : 0,
+      cue = state.cue[i] ? level.byCue[state.cue[i]] : null,
+      tint = tints[tintOf[i]];
+    if (cue) {
+      const frame = Math.min(cue.frames.length - 1, Math.floor((state.cueTime[i] / cue.seconds) * cue.frames.length));
+      placeBeast(i, cue.frames[frame], which, tint);
+    } else if (speed > MOVING) {
+      let p = 0;
+      while (p < level.paces.length - 1 && speed > level.upTo[p]) p++;
+      const pace = level.paces[p],
+        strides = state.travel[i] / (pace.stride * scale[i]);
+      placeBeast(i, pace.frames[Math.floor((strides - Math.floor(strides)) * pace.frames.length)], which, tint);
+    } else placeBeast(i, level.stand, which, tint);
+  }
+
+  // Free slots take the nearest candidates; each figure is set where its beast is and posed on its bones.
+  function poseFigures(t, dt) {
+    for (let c = 0; c < candidateCount; c++) {
+      let slot = -1;
+      for (let k = 0; k < figures.length && slot < 0; k++) if (figures[k].beast < 0) slot = k;
+      if (slot < 0) break;
+      const i = candidates[c],
+        H = figureFor(figures[slot], run.kind[i]);
+      if (!H) continue;
+      figures[slot].beast = i;
+      figureOf[i] = slot;
+      H.rig.px = null; // put down somewhere new: its feet go with it,
+      H.rig.v = state.speed[i] / scale[i]; // and it is already going at the beast's pace (in its own body's units)
+    }
+    for (let k = 0; k < figures.length; k++) {
+      const slot = figures[k],
+        i = slot.beast;
+      if (!slot.H) continue;
+      slot.H.mesh.visible = i >= 0;
+      if (i < 0) continue;
+      const mesh = slot.H.mesh,
+        cue = state.cue[i];
+      mesh.position.set(state.x[i], y[i], state.z[i]);
+      mesh.rotation.set(0, state.yaw[i], 0);
+      mesh.scale.setScalar(scale[i]);
+      mesh.updateMatrixWorld(true);
+      let action = SCENE_HORSE_IDLE;
+      if (cue) {
+        slot.cue.kind = HERD_RUN_CUE_KINDS[cue];
+        slot.cue.time = state.cueTime[i];
+        action = slot.cue;
+      }
+      horsePose(slot.H, dt, t, state.speed[i], null, ground, action);
+    }
+  }
+
+  // Dust from running beasts in turn, so the whole herd throws it up over a few seconds without a cost per beast each frame.
+  function throwDust(dt, ex, ez) {
+    if (!o.onDust || !o.dustRate) return;
+    dustOwed += o.dustRate * dt;
+    let tries = 0;
+    while (dustOwed >= 1 && tries++ < n) {
+      dustCursor = (dustCursor + 97) % n; // a stride prime to most herds, so neighbours are not taken together
+      const i = dustCursor;
+      if (!state.shown[i] || state.speed[i] < o.dustSpeed) continue;
+      dustOwed -= 1;
+      const dx = state.x[i] - ex,
+        dz = state.z[i] - ez;
+      o.onDust(state.x[i], y[i], state.z[i], state.speed[i], state.yaw[i], dx * dx + dz * dz);
+    }
+    if (tries >= n) dustOwed = 0; // nothing running: owe nothing
+  }
+
+  function dispose() {
+    for (const mesh of allMeshes) {
+      mesh.removeFromParent();
+      mesh.dispose();
+    }
+    for (const slot of figures) for (const H of slot.byLook.values()) H.mesh.removeFromParent();
+    group.removeFromParent();
+  }
+
+  const figuresShown = () => figures.reduce((count, slot) => count + (slot.beast >= 0 ? 1 : 0), 0);
+  return { group, state, update, dispose, figuresShown, kinds: HERD_RUN_KIND };
+}
