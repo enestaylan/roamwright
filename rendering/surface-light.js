@@ -84,7 +84,14 @@ export function patchGroundPhotographicLight(
     );
 }
 
-const MATTE_LOCAL_LIGHTS_GLSL = acc => `
+/**
+ * GLSL adding every point and spot light as plain diffuse light (no specular, no shadow) to the irradiance `acc`, each light
+ * skipped whole while dimmed to black and beyond its reach.
+ *
+ * @param {string} acc Name of the `vec3` irradiance the lights are added to.
+ * @returns {string}
+ */
+export const diffuseLocalLights = acc => `
         #if NUM_POINT_LIGHTS > 0
           for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
             PointLight pl = pointLights[ i ];
@@ -172,7 +179,7 @@ export function patchMatteGroundLight(
             irr += saturate( dot( normal, directionalLights[ i ].direction ) ) * directionalLights[ i ].color;
           }
         }
-        #endif${MATTE_LOCAL_LIGHTS_GLSL('irr')}
+        #endif${diffuseLocalLights('irr')}
         gl_FragColor = vec4( diffuseColor.rgb * irr * RECIPROCAL_PI + totalEmissiveRadiance, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -241,7 +248,7 @@ export function patchMatteSurfaceLight(
             irradiance += saturate( dot( normal, directionalLights[ i ].direction ) ) * directionalLights[ i ].color;
           }
         }
-        #endif${MATTE_LOCAL_LIGHTS_GLSL('irradiance')}
+        #endif${diffuseLocalLights('irradiance')}
         vec3 outgoingLight = diffuseColor.rgb * irradiance * RECIPROCAL_PI + totalEmissiveRadiance;
         ${extraOutgoing}
         gl_FragColor = vec4( outgoingLight, diffuseColor.a );

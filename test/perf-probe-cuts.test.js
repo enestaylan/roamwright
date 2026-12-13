@@ -153,7 +153,7 @@ test('the near-material probe tells its programs, then reads each cut against th
 
 test('mediumBrdfCuts rewrites lean upward lighting, local-light removal, shadow taps, and unlit ceiling cleanly', () => {
   const cuts = new Map(mediumBrdfCuts().map(([, key, cut]) => [key, cut]));
-  assert.equal(cuts.size, 10);
+  assert.equal(cuts.size, 15);
   const sample =
     '#include <shadowmap_pars_fragment>\n#include <lights_physical_pars_fragment>\n#include <normal_fragment_begin>\n#include <normal_fragment_maps>\n#include <roughnessmap_fragment>\n#include <emissivemap_fragment>\n#include <lights_fragment_begin>\n#include <lights_fragment_maps>\n#include <lights_fragment_end>\n#include <aomap_fragment>';
   const sunHemi = cuts.get('up-sun-hemi').after(sample);
@@ -184,4 +184,11 @@ test('mediumBrdfCuts rewrites lean upward lighting, local-light removal, shadow 
   assert.ok(!slim.includes('#include <normal_fragment_maps>'));
   const unlit = cuts.get('all-unlit').after(sample);
   assert.ok(unlit.includes('gl_FragColor = vec4(diffuseColor.rgb, diffuseColor.a); return;'));
+  // the lean program's trials rewrite the stock template, each with its own parts
+  const stock = THREE.ShaderLib.standard.fragmentShader;
+  assert.match(cuts.get('lean').before(stock), /leanSunShadow\(\)[\s\S]*#include <fog_fragment>[\s\S]*return;/);
+  const clear = cuts.get('lean-clear').before(stock);
+  assert.doesNotMatch(clear.slice(clear.indexOf('vec3 irradiance = ambientLightColor'), clear.indexOf('return;')), /fog_fragment/);
+  assert.match(cuts.get('lean-full').before(stock), /\*= sunShadow\(\)/);
+  assert.doesNotMatch(cuts.get('lean-relief').before(stock), /leanGeometryNormal/);
 });

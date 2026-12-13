@@ -1,4 +1,6 @@
 import { ShaderChunk } from 'three';
+import { withoutPointLightShadows } from './land-variants.js';
+import { leanLitFragment } from './lean-lit.js';
 import { withoutLocalLightLoops } from './local-lights.js';
 
 // Copies of materials with a part of their shader cut out, for the self-measuring probe (`perf-probe.js`) to price that part
@@ -240,6 +242,22 @@ function insertAfterNormalBegin(text, block) {
   return text.replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>\n${block}`);
 }
 
+// The lean lit program (lean-lit.js) and its parts, each a trial by itself: what each part it keeps costs beside the rest
+function leanLitCuts() {
+  const lean = (label, key, options) => [
+    `lean program: ${label}`,
+    key,
+    { before: text => leanLitFragment(text, options), compile: shader => withoutPointLightShadows(shader) },
+  ];
+  return [
+    lean('one-tap shadow, local lights, fog', 'lean', {}),
+    lean('one-tap shadow, local lights, no fog', 'lean-clear', { fog: false }),
+    lean('full sun shadow, local lights, fog', 'lean-full', { shadow: 'full' }),
+    lean('no sun shadow, local lights, fog', 'lean-unshadowed', { shadow: 'none' }),
+    lean('one-tap shadow, local lights, fog, relief', 'lean-relief', { relief: true }),
+  ];
+}
+
 /**
  * Whole-scene phone-Medium lighting/shadow/haze cut definitions for {@link measureWholeSceneBrdf}.
  *
@@ -306,6 +324,7 @@ export function mediumBrdfCuts() {
           ),
       },
     ],
+    ...leanLitCuts(),
   ];
 }
 
@@ -320,12 +339,16 @@ export function mediumBrdfCuts() {
  * @param {import('three').Camera} options.camera
  * @param {(ms: number) => Promise<void>} options.wait
  * @param {string[] | null} [options.only=null] Optional cut keys to run (defaults to the first four cuts).
+ * @param {'all' | 'still' | 'surfaces'} [options.scope='all'] Which lit meshes are cut: all, the still ones (crowds and skinned
+ *   figures left as they are), or the still ones but the ground (meshes named `ground`).
  * @param {number} [options.rebuiltMs=2000]
  * @returns {Promise<string[]>}
  */
-export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, wait, only = null, rebuiltMs = 2000 }) {
+export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, wait, only = null, rebuiltMs = 2000, scope = 'all' }) {
   const meshes = [];
   scene.traverseVisible(o => {
+    if (scope !== 'all' && (o.isSkinnedMesh || o.name.startsWith('Crowd'))) return;
+    if (scope === 'surfaces' && o.name === 'ground') return;
     if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.isMeshStandardMaterial && o.material.colorWrite !== false) {
       meshes.push(o);
     }
@@ -336,7 +359,7 @@ export async function measureWholeSceneBrdf(sampler, { renderer, scene, camera, 
     },
     allCuts = mediumBrdfCuts(),
     cuts = only ? allCuts.filter(([, key]) => only.includes(key)) : allCuts.slice(0, 4),
-    told = [`${meshes.length} lit standard meshes across whole scene`];
+    told = [`${meshes.length} lit standard meshes across the scene (${scope})`];
   for (const [label, key, cut] of cuts) {
     const copies = shaderCutVariants(meshes, `brdf-${key}`, cut);
     try {
