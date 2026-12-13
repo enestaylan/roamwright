@@ -28,6 +28,7 @@ export const HERD_RUN_DRAW_DEFAULTS = Object.freeze({
   shadowReach: 160, // metres within which a far-skin beast casts a shadow
   dustRate: 0, // dust callbacks a second over the whole herd (with `onDust`)
   dustSpeed: 5, // metres a second above which a beast throws up dust
+  viewMargin: 6, // metres round a beast within which it counts as in view (its shadow falls that far)
 });
 
 // An instanced mesh for one pose, with room for `room` instances, hidden until something is placed in it.
@@ -87,7 +88,8 @@ export function bindRunLook(arrays) {
  *   throws up its dust there.
  * @param {number} [config.dustRate] Dust callbacks a second.
  * @param {number} [config.dustSpeed] Metres a second above which a beast throws up dust.
- * @returns {{ group: THREE.Group, state: object, update: (t: number, dt: number, eye: { x: number, z: number }) => void,
+ * @param {number} [config.viewMargin] Metres round a beast within which it counts as in view, when `update` is given a view.
+ * @returns {{ group: THREE.Group, state: object, update: (t: number, dt: number, eye: { x: number, z: number }, view?: THREE.Frustum) => void,
  *   dispose: () => void, figuresShown: () => number, prepareFigures: () => void }}
  */
 export function createHerdRunRenderer(config) {
@@ -222,7 +224,10 @@ export function createHerdRunRenderer(config) {
     mesh.setColorAt(mesh.count++, tint);
   }
 
-  function update(t, dt, eye) {
+  // A beast outside the view given to `update` (a frustum, its margin round it) is not placed: a herd spread over a valley
+  // draws only what the camera can see, so a shot of something else costs its vertices nothing.
+  const inView = new THREE.Sphere(new THREE.Vector3(), o.viewMargin);
+  function update(t, dt, eye, view = null) {
     herdRunAt(run, t, state);
     for (let k = 0; k < allMeshes.length; k++) allMeshes[k].count = 0;
     for (const entry of drawing) for (const level of entry.levels) level.drawn = 0;
@@ -252,6 +257,10 @@ export function createHerdRunRenderer(config) {
       if (f >= 0) {
         figures[f].beast = -1;
         figureOf[i] = -1;
+      }
+      if (view) {
+        inView.center.set(x, y[i] + 1, z);
+        if (!view.intersectsSphere(inView)) continue;
       }
       if (seen < reach2 && looks[run.kind[i]].figure) offer(i, seen);
       drawInstance(i, seen, speed);

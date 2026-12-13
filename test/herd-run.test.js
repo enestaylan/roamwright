@@ -230,5 +230,16 @@ test('a herd run is drawn from instances, with full figures for the nearest few'
   assert.equal(count(), run.count - 3);
   for (const mesh of herd.group.children)
     if (mesh.isInstancedMesh && mesh.count) assert.equal(mesh.instanceMatrix.array[mesh.count * 16 - 3], 2);
+  // given a view, only the beasts it can see are placed: a camera at the centre looking along +x sees about half the ring
+  const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.5, 2000);
+  camera.position.set(PLAN.centre[0], 5, PLAN.centre[1]);
+  camera.lookAt(PLAN.centre[0] + 100, 5, PLAN.centre[1]);
+  camera.updateMatrixWorld();
+  const view = new THREE.Frustum().setFromProjectionMatrix(
+    new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+  );
+  herd.update(still + 0.3, 1 / 60, { x: PLAN.centre[0], z: PLAN.centre[1] }, view);
+  const seen = count();
+  assert.ok(seen > run.count * 0.1 && seen < run.count * 0.5, `${seen} of ${run.count} placed`);
   herd.dispose();
 });
