@@ -235,78 +235,104 @@ export function meshGroupName(mesh) {
   return key.startsWith('onBeforeCompile') ? material.type : key.split(/\s/)[0].split(':').slice(0, 2).join(':') || mesh.type;
 }
 
+// The far crowd batches (`crowd-skinning.js`): the baked distant, remote and packed press figures, apart from the rigged near ones
+const FAR_CROWD = /^Crowd (distant|remote|press)/;
+
 /**
- * What each family of {@link meshFamilies} costs, by turns against the scene as it is: each family hidden, the heaviest groups
- * of the other meshes ({@link meshGroupName}) hidden one at a time, optional separate effects scene (`fxScene`), and the crowds
- * and figures kept but casting no shadows. Hiding masks `layers.mask` as well as `visible` so per-frame visibility updaters
- * cannot re-enable a hidden family mid-trial.
+ * What each family of {@link meshFamilies} costs, by turns against the scene as it is: each family hidden, the far crowd
+ * batches alone, the heaviest groups of the other meshes ({@link meshGroupName}) hidden one at a time, an optional separate
+ * effects scene (`fxScene`), the crowds and figures kept but casting no shadows, and the shadow maps not drawn again. Hiding
+ * masks `layers.mask` as well as `visible` so per-frame visibility updaters cannot re-enable a hidden family mid-trial.
+ *
+ * Each figure is told as its trial ends, so a run cut short by its time keeps what it measured. Trials go by name for `only`:
+ * a family's name (`crowds`, `figures`, `ground`, `other instanced`, `other single`), `far crowds`, `effects`, `groups`
+ * (the heaviest other groups), `casting` (no shadows from crowds and figures) and `redraw` (no shadow map drawn again).
  *
  * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
  * @param {THREE.Scene} scene
  * @param {string|null} [onlyGroup=null] Measure only this exact {@link meshGroupName}, without the broad family and shadow trials.
  * @param {THREE.Scene|null} [fxScene=null] Optional separate effects/particles scene to measure when `onlyGroup` is absent.
+ * @param {object} [options]
+ * @param {(line: string) => void} [options.tell] Told each line as its trial ends.
+ * @param {string[]|null} [options.only=null] The trials to run, by name; all when `null`.
+ * @param {{ shadowMap: { autoUpdate: boolean } }|null} [options.renderer=null] The renderer, for the `redraw` trial (skipped
+ *   without one).
  * @returns {Promise<string[]>} One line for each by-turns figure, or an explicit miss when `onlyGroup` names nothing visible.
  */
-export async function measureMeshFamilies(sampler, scene, onlyGroup = null, fxScene = null) {
+export async function measureMeshFamilies(
+  sampler,
+  scene,
+  onlyGroup = null,
+  fxScene = null,
+  { tell = () => {}, only = null, renderer = null } = {},
+) {
   const families = meshFamilies(scene),
     saved = new Map(),
     show = (meshes, on) => setObjectsDrawn(meshes, on, saved),
-    told = [];
-  if (!onlyGroup)
-    for (const [name, meshes] of Object.entries(families)) {
-      if (!meshes.length) continue;
-      told.push(
-        `without the ${name} (${meshes.length} meshes) ${await sampler.byTurns(
-          () => show(meshes, false),
-          () => show(meshes, true),
-        )}`,
-      );
-    }
-  if (!onlyGroup && fxScene) {
+    told = [],
+    runs = name => !onlyGroup && (!only || only.includes(name)),
+    note = line => {
+      told.push(line);
+      tell(line);
+    };
+  const leftOut = async (label, meshes) =>
+    note(
+      `without the ${label} ${await sampler.byTurns(
+        () => show(meshes, false),
+        () => show(meshes, true),
+      )}`,
+    );
+  for (const [name, meshes] of Object.entries(families))
+    if (meshes.length && runs(name)) await leftOut(`${name} (${meshes.length} meshes)`, meshes);
+  const far = families.crowds.filter(mesh => FAR_CROWD.test(mesh.name));
+  if (far.length && runs('far crowds')) {
+    const triangles = far.reduce((sum, mesh) => sum + meshWeight(mesh).triangles, 0);
+    await leftOut(`far crowds (${far.length} meshes, ${shortCount(triangles)} triangles)`, far);
+  }
+  if (fxScene && runs('effects')) {
     const fxMeshes = [];
     fxScene.traverseVisible(node => {
       if (node.isMesh || node.isPoints || node.isSprite) fxMeshes.push(node);
     });
-    if (fxMeshes.length)
-      told.push(
-        `without the effects (${fxMeshes.length} items) ${await sampler.byTurns(
-          () => show(fxMeshes, false),
-          () => show(fxMeshes, true),
-        )}`,
-      );
+    if (fxMeshes.length) await leftOut(`effects (${fxMeshes.length} items)`, fxMeshes);
   }
   // the heaviest groups of what is neither crowd, figure nor ground, each alone: a scene's herds and wagons apart from the plants
-  for (const name of ['other instanced', 'other single']) {
-    const groups = new Map();
-    for (const mesh of families[name]) {
-      const group = meshGroupName(mesh),
-        row = groups.get(group) ?? groups.set(group, { meshes: [], triangles: 0 }).get(group);
-      row.meshes.push(mesh);
-      row.triangles += meshWeight(mesh).triangles;
+  if (onlyGroup || !only || only.includes('groups'))
+    for (const name of ['other instanced', 'other single']) {
+      const groups = new Map();
+      for (const mesh of families[name]) {
+        const group = meshGroupName(mesh),
+          row = groups.get(group) ?? groups.set(group, { meshes: [], triangles: 0 }).get(group);
+        row.meshes.push(mesh);
+        row.triangles += meshWeight(mesh).triangles;
+      }
+      const ranked = [...groups].sort((a, b) => b[1].triangles - a[1].triangles),
+        heaviest = onlyGroup ? ranked.filter(([group]) => group === onlyGroup) : ranked.slice(0, HEAVIEST_GROUPS);
+      for (const [group, { meshes, triangles }] of heaviest)
+        await leftOut(`${name} ${group} (${meshes.length} meshes, ${shortCount(triangles)} triangles)`, meshes);
     }
-    const ranked = [...groups].sort((a, b) => b[1].triangles - a[1].triangles),
-      heaviest = onlyGroup ? ranked.filter(([group]) => group === onlyGroup) : ranked.slice(0, HEAVIEST_GROUPS);
-    for (const [group, { meshes, triangles }] of heaviest)
-      told.push(
-        `without the ${name} ${group} (${meshes.length} meshes, ${shortCount(triangles)} triangles) ${await sampler.byTurns(
-          () => show(meshes, false),
-          () => show(meshes, true),
-        )}`,
-      );
-  }
-  if (!onlyGroup)
+  if (runs('casting'))
     for (const name of ['crowds', 'figures']) {
       const casting = families[name].filter(mesh => mesh.castShadow),
         cast = on => casting.forEach(mesh => (mesh.castShadow = on));
       if (casting.length)
-        told.push(
+        note(
           `the ${casting.length} ${name} meshes casting no shadow ${await sampler.byTurns(
             () => cast(false),
             () => cast(true),
           )}`,
         );
     }
-  if (onlyGroup && !told.length) told.push(`no visible group named ${onlyGroup} among the other meshes`);
+  if (renderer && runs('redraw')) {
+    const shadows = renderer.shadowMap;
+    note(
+      `the shadow maps not drawn again ${await sampler.byTurns(
+        () => (shadows.autoUpdate = false),
+        () => (shadows.autoUpdate = true),
+      )}`,
+    );
+  }
+  if (onlyGroup && !told.length) note(`no visible group named ${onlyGroup} among the other meshes`);
   return told;
 }
 

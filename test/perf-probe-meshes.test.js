@@ -135,6 +135,38 @@ test('one named other-mesh group can be measured without the broad trials, and a
   assert.equal(calls, 2);
 });
 
+test('each family figure is told as its trial ends, only the trials named run, and the far crowds and shadow redraw have their own', async () => {
+  const { scene } = familyScene(),
+    far = new THREE.InstancedMesh(geometry(6), new THREE.MeshBasicMaterial(), 5),
+    renderer = { shadowMap: { autoUpdate: true } },
+    heard = [],
+    redrawn = [];
+  far.name = 'Crowd remote outside shadow map';
+  scene.add(far);
+  const sampler = {
+    async byTurns(change, back) {
+      change();
+      redrawn.push(renderer.shadowMap.autoUpdate);
+      back();
+      heard.push(`measured ${heard.length}`);
+      return '60 against 50';
+    },
+  };
+  const told = await measureMeshFamilies(sampler, scene, null, null, {
+    tell: line => heard.push(line),
+    only: ['far crowds', 'redraw'],
+    renderer,
+  });
+  assert.deepEqual(told, [
+    'without the far crowds (1 meshes, 10 triangles) 60 against 50',
+    'the shadow maps not drawn again 60 against 50',
+  ]);
+  // each line reached the teller right after its own trial, not all at the end
+  assert.deepEqual(heard, ['measured 0', told[0], 'measured 2', told[1]]);
+  assert.deepEqual(redrawn, [true, false]);
+  assert.equal(renderer.shadowMap.autoUpdate, true);
+});
+
 test('a group of meshes goes by its own name, its parent name, or else its program name', () => {
   const material = new THREE.MeshStandardMaterial(),
     parent = new THREE.Group(),
