@@ -61,6 +61,10 @@ const _cc = new THREE.Color();
  * @param {() => number} [config.getDetailScale] Optional multiplier scaling near/medium/light LOD handover distances (defaults to `1`).
  * @param {() => number} [config.getMaxLod] Optional cap on rigged crowd LOD tier `0..3` (`3` near, `2` medium, `1` light, `0` distant/remote only; defaults to `3`).
  * @param {() => number} [config.getRemoteScale] Optional multiplier scaling distant-to-remote and packed-press handover distances (defaults to `1`).
+ * @param {() => number} [config.getCastWithin] Optional metres from the camera (at the crowds' reference lens, widened as theirs
+ *   are by a zoomed camera) within which a person or beast casts a sun shadow; one farther is drawn in its batch outside the
+ *   shadow map. A phone's preset keeps the shadow pass to the figures near enough for their shadow to show (defaults to
+ *   `Infinity`: every figure in the shadow frustum casts).
  * @param {() => boolean} [config.getDepthFirst] Optional predicate controlling whether crowd depth-first prepass meshes draw (defaults to `true`).
  * @param {object[]} config.crowds Registered crowd groups array.
  * @param {ReturnType<import('./crowd-batches.js').createCrowdBatches>} config.batches Batch manager.
@@ -114,6 +118,7 @@ export function createCrowdUpdater({
   getDetailScale = () => 1,
   getMaxLod = () => 3,
   getRemoteScale = () => 1,
+  getCastWithin = () => Infinity,
   getDepthFirst = () => true,
   crowds,
   batches,
@@ -133,7 +138,18 @@ export function createCrowdUpdater({
   onFootShade = null,
   onMemberSeen = null,
 }) {
-  const view = { t: 0, dt: 0, shadows: false, reflect: false, posed: 0, lens: 1, detailInvSq: 1, remoteIn: 0, remoteOut: 0 };
+  const view = {
+    t: 0,
+    dt: 0,
+    shadows: false,
+    reflect: false,
+    posed: 0,
+    lens: 1,
+    detailInvSq: 1,
+    remoteIn: 0,
+    remoteOut: 0,
+    castWithinSq: Infinity,
+  };
   const here = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, travel: 0, head: 0, rest: 0, seen: 0, focus: undefined };
   const motion = crowdMotion();
   const place = placement();
@@ -169,9 +185,17 @@ export function createCrowdUpdater({
     view.detailInvSq = 1 / (detailScale * detailScale);
     view.remoteIn = inside * inside;
     view.remoteOut = outside * outside;
+    const castWithin = getCastWithin() * lens;
+    view.castWithinSq = castWithin * castWithin;
     if (view.shadows) visibility.updateShadowFrame(currentLight, cp.x, currentSpace.ground(cp.x, cp.z), cp.z);
     visibility.updateFrustum(camera);
     view.reflect = shouldReflect(camera, visibility.view);
+  }
+
+  // whether a figure at this point is near enough the camera to cast (`getCastWithin`)
+  function castsNear(x, y, z) {
+    const cp = camera.position;
+    return (x - cp.x) ** 2 + (y - cp.y) ** 2 + (z - cp.z) ** 2 <= view.castWithinSq;
   }
 
   const followRoutine = g => routineAt(g, view.t, here, headAtHalt);
@@ -181,7 +205,10 @@ export function createCrowdUpdater({
       t = view.t,
       radius = 2.1 * g.s,
       mid = y + 0.8 * g.s,
-      casts = view.shadows && visibility.castsShadow(x, mid, z, radius, currentLight, currentShadowRange, currentShadowFar);
+      casts =
+        view.shadows &&
+        castsNear(x, mid, z) &&
+        visibility.castsShadow(x, mid, z, radius, currentLight, currentShadowRange, currentShadowFar);
     if (!visibility.inView(x, mid, z, radius, view.reflect, casts, currentLight, currentWater)) return;
     g.dir = easeHeading(g.dir, here.yaw, t - g.lastSeen, BEAST_TURN);
     g.lastSeen = t;
@@ -241,6 +268,7 @@ export function createCrowdUpdater({
       casts =
         view.shadows &&
         (press < 2 || (crowdPressShadow && g.pressShadow)) &&
+        castsNear(x, y + 0.92 * scale, z) &&
         visibility.castsShadow(x, y + 0.92 * scale, z, radius, currentLight, currentShadowRange, currentShadowFar);
     if (!visibility.inView(x, y + 0.92 * scale, z, radius, view.reflect, casts, currentLight, currentWater)) return;
     const inCamera = visibility.inCamera !== false;
