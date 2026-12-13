@@ -187,6 +187,10 @@ export function createGroundDrapeMaterial(options = {}) {
  * @param {(() => THREE.Material) | null} [options.bitsMaterial] - Factory for the transparent stone/dropping material ordered over patches.
  * @param {Function} [options.transform] - Transform matrix helper (`TRS`).
  * @param {string} [options.cacheKey='ground-patch'] - Shader program cache key.
+ * @param {{ adopt: (material: THREE.MeshStandardMaterial) => THREE.MeshStandardMaterial } | null} [options.leanLit=null] - A lean
+ *   lit switch (`createLeanLit`, lean-lit.js) that adopts the patches' material when it is made: while the switch is on (a
+ *   performance preset's), a drape is lit by the lean program, its colour, prints and weather as before, without the physical
+ *   lighting and relief; with none, or the switch off, it is drawn as ever.
  * @param {Partial<typeof import('../geometry/ground-drape.js').GROUND_PATCH_DEFAULTS>} [options.shape] - Overrides to `GROUND_PATCH_DEFAULTS`.
  * @returns {{
  *   groundPatches: () => { pos: number[], colours: number[], looks: number[], index: number[], bits: number[], mesh: (parent: THREE.Object3D) => { patches: THREE.Mesh | null, bits: THREE.InstancedMesh | null }, meshPaced: (parent: THREE.Object3D, breathe?: () => Promise<void>) => Promise<{ patches: THREE.Mesh | null, bits: THREE.InstancedMesh | null }> },
@@ -197,13 +201,17 @@ export function createGroundDrapeMaterial(options = {}) {
  * }}
  */
 export function createGroundDrape(options = {}) {
-  const { fbm = defaultFbm(), bitsMaterial = null, transform = defaultTransform, shape } = options;
+  const { fbm = defaultFbm(), bitsMaterial = null, transform = defaultTransform, shape, leanLit = null } = options;
   const bitColor = new THREE.Color();
   let patchMat = null;
   let pebble = null;
 
   function patchSurface() {
-    return (patchMat ??= createGroundDrapeMaterial(options));
+    if (!patchMat) {
+      patchMat = createGroundDrapeMaterial(options);
+      leanLit?.adopt(patchMat);
+    }
+    return patchMat;
   }
 
   function pebbleGeometry() {
