@@ -15,27 +15,22 @@ import { easeHeading, followRoutine as routineAt } from '../motion/crowd-routine
 import { trekToWater } from '../motion/crowd-water.js';
 import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS, CROWD_POSE_WIDTH } from './crowd-rig.js';
 import { flushCrowdBatch } from './crowd-skinning.js';
-import { detailLevel, detailLens } from './detail-range.js';
+import { crowdLens, crowdTier } from './crowd-levels.js';
 
 export { registerCrowd, registerCrowdPaced } from './crowd-register.js';
+export { crowdLens, crowdLevel } from './crowd-levels.js';
 
 /** Pitch tilt (radians) of a fallen figure at `fall = 1` (face-up) or `-1` (face-down). */
 export const CROWD_FALL_TILT = 1.5;
 
 const BEAST_TURN = 2.5; // heading ease rate for herd beasts (1/s)
 const PERSON_TURN = 11; // heading ease rate for people (1/s)
-const NEAR = [15.3, 16.5];
-const MEDIUM = [25, 27];
-const LIGHT = [39, 41];
-const NEAR_LENS_CAP = 1.5;
-const MEDIUM_LENS_CAP = 1.85;
 const HERD_AHEAD = 90; // metres beyond draw range to prefetch herd casts while approaching
 const LOOK_AHEAD = 75; // metres within which near look geometries are requested
 const REMOTE_FROM = 95;
 const REMOTE_EDGE = 5;
 const PRESS_FRONT = 18; // metres within which a press-1 front rank promotes to close skinned detail
 const PRESS_CLOSE = 11; // metres within which a press-2 deep member promotes from packed press to remote
-const REFERENCE_FOV = 68;
 const FITS_A_FRAME = 60;
 const POSE_ROW_COMPONENTS = CROWD_POSE_WIDTH * 4; // floats in one row of the RGBA float pose texture
 const _cc = new THREE.Color();
@@ -88,25 +83,6 @@ const _cc = new THREE.Color();
  * @param {((x: number, y: number, z: number, s: number, d2: number) => void)|null} [config.onFootShade=null] Optional contact shadow callback for nearby people.
  * @param {((plate: any, x: number, y: number, z: number, r: number) => void)|null} [config.onMemberSeen=null] Optional nameplate/label visibility callback.
  */
-/**
- * The level a crowd draws a person at, `d2` square metres from a camera whose magnification is `lens` (`crowdLens`): 3 near,
- * 2 medium (the far body), 1 light, 0 beyond (the crowds' shared walker), at the handover distances the crowds use, scaled by
- * the preset's `detailScale` as theirs are. For other figures drawn as a crowd's are (rendering/cast-still.js).
- *
- * @param {number} d2 Squared distance from the camera, in square metres.
- * @param {number} previous The level last chosen (the handover's slack), or 0.
- * @param {number} lens The camera's magnification against the crowds' reference view (`crowdLens`).
- * @param {number} [detailScale=1] The preset's crowd detail (`createCrowdUpdater`'s `getDetailScale`).
- * @returns {number}
- */
-export function crowdLevel(d2, previous, lens, detailScale = 1) {
-  const scale = clamp(detailScale, 0.25, 2);
-  return detailLevel(d2 / (scale * scale), previous, lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP);
-}
-
-/** The camera's magnification as the crowds reckon it, for {@link crowdLevel}. */
-export const crowdLens = camera => detailLens(camera, REFERENCE_FOV);
-
 export function createCrowdUpdater({
   camera,
   renderer = null,
@@ -180,7 +156,7 @@ export function createCrowdUpdater({
     view.t = now;
     view.shadows = getShadowsEnabled();
     view.posed = 0;
-    const lens = detailLens(camera, REFERENCE_FOV),
+    const lens = crowdLens(camera),
       detailScale = clamp(getDetailScale(), 0.25, 2),
       remoteScale = clamp(getRemoteScale(), 0.1, 2),
       inside = (REMOTE_FROM - REMOTE_EDGE) * lens * remoteScale,
@@ -298,9 +274,7 @@ export function createCrowdUpdater({
       }
     }
     if (!batch) {
-      g.lod = view.maxLod
-        ? Math.min(view.maxLod, detailLevel(d2 * view.detailInvSq, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP))
-        : 0;
+      g.lod = view.maxLod ? Math.min(view.maxLod, crowdTier(d2 * view.detailInvSq, g.lod, view.lens)) : 0;
       if (!variant.lod) {
         if (view.maxLod && inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens)) batches.wantLook(variant);
         g.lod = 0;

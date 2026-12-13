@@ -1,15 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import {
-  measureMeshFamilies,
-  measureNearLightParts,
-  meshFamilies,
-  meshGroupName,
-  meshWeight,
-  nearUninstancedMeshes,
-  visibleParts,
-} from '../rendering/perf-probe-meshes.js';
+import { measureMeshFamilies, meshFamilies } from '../rendering/perf-probe-families.js';
+import { measureNearLightParts, meshGroupName, meshWeight, nearUninstancedMeshes, visibleParts } from '../rendering/perf-probe-meshes.js';
 
 function geometry(corners, { indexed = false, copies = 1, drawn } = {}) {
   const shape = new THREE.BufferGeometry();

@@ -20,13 +20,8 @@ import {
   measureScriptShares,
   measureWithMoreCalls,
 } from './perf-probe-passes.js';
-import {
-  measureMeshFamilies,
-  measureMeshKinds,
-  measureNearLightParts,
-  measureNearMaterialParts,
-  visibleParts,
-} from './perf-probe-meshes.js';
+import { measureMeshKinds, measureNearLightParts, measureNearMaterialParts, visibleParts } from './perf-probe-meshes.js';
+import { measureMeshFamilies } from './perf-probe-families.js';
 import { measureWholeSceneBrdf, setObjectsDrawn } from './perf-probe-cuts.js';
 import { measureVisibleStalls } from './frame-stalls.js';
 import { measureNearDraws } from './perf-probe-draws.js';
@@ -332,13 +327,9 @@ export async function runSelfProbe(options) {
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'families') {
-    // each line told as its trial ends, so a run cut at its time keeps what it measured
-    await measureMeshFamilies(sampler, scene, query.get('group'), fxScene, {
-      tell: part => noteLog('note', `probe at ${state.quality}, by turns: ${part}`),
-      only: query.get('only')?.split(',') ?? null,
-      renderer,
-      heaviest: Number(query.get('heaviest')) || undefined,
-    });
+    const tell = part => noteLog('note', `probe at ${state.quality}, by turns: ${part}`), // told as each trial ends
+      [only, heaviest] = [query.get('only')?.split(',') ?? null, Number(query.get('heaviest')) || undefined];
+    await measureMeshFamilies(sampler, scene, query.get('group'), fxScene, { tell, only, renderer, heaviest });
   } else if (mode === 'count' || mode === 'burst') {
     const counts = async () => [await shown(), await shown(), await shown()].join(' ');
     noteLog(
