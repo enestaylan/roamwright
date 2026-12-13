@@ -105,6 +105,9 @@ function createHeadlessStage() {
  *   zoomed camera as `bodyRange` is), its far body beyond (a preset's own, read each frame when a function). `null`, the
  *   default, draws a scene's whole cast near at any distance; a phone's preset gives the far ranks of a scene's cast their far
  *   bodies, which show the same there.
+ * @param {number | (() => number)} [config.sight.castWithin=Infinity] - Metres (at unit lens, widened by a zoomed camera) within
+ *   which an actor's figure casts a sun shadow; beyond it its meshes draw into no shadow map (a preset's own, read each frame
+ *   when a function). A phone's preset keeps the shadow pass to the people near enough for their shadow to show.
  * @param {object} [config.shadows] - Per-kind contact shadow categories.
  * @param {Iterable<string>} [config.shadows.unshadedKinds] - Airborne/unshaded kinds omitted from ground contact shadows.
  * @param {Iterable<string>} [config.shadows.wideFootKinds] - Large quadruped/beast kinds given a wider contact shadow footprint.
@@ -147,7 +150,8 @@ export function createCastManager({
     nearDrop = sight.nearDrop ?? DEFAULT_NEAR_DROP,
     orbitRise = sight.orbitRise ?? DEFAULT_ORBIT_RISE,
     nearMost = sight.nearMost ?? Infinity,
-    sceneBodyRange = sight.sceneBodyRange ?? null;
+    sceneBodyRange = sight.sceneBodyRange ?? null,
+    castWithin = sight.castWithin ?? Infinity;
   const sceneRange = () => (typeof sceneBodyRange === 'function' ? sceneBodyRange() : sceneBodyRange);
   // How far the farthest actor allowed a near body stands, as the last frame found it (nearMost), and their distances
   let nearCut = Infinity;
@@ -339,6 +343,16 @@ export function createCastManager({
     } else if (reach < nearRaise && !pending(a.nearOrder) && (a.inScene || a.dist <= nearCut)) stage.buildNearBody(a);
   }
 
+  // An actor's meshes draw into the shadow maps or not; a mesh made to cast none (`castShadow` false when first switched) never does.
+  function castFrom(a, casts) {
+    a.castsShadow = casts;
+    a.group.traverse(o => {
+      if (!o.isMesh) return;
+      o.userData.castsOwn ??= o.castShadow;
+      o.castShadow = casts && o.userData.castsOwn;
+    });
+  }
+
   function nearOrFar(a, d2, scale) {
     const near = a.nearBuilt && wantsNear(a, d2, scale);
     if (a.hi.visible !== near) {
@@ -381,7 +395,8 @@ export function createCastManager({
       cy = camera.position.y,
       cz = camera.position.z,
       most = typeof nearMost === 'function' ? nearMost() : nearMost,
-      capped = most < Infinity;
+      capped = most < Infinity,
+      castLimit = typeof castWithin === 'function' ? castWithin() : castWithin;
     seenAt.length = 0;
     for (let i = 0; i < actorList.length; i++) {
       const a = actorList[i];
@@ -417,6 +432,8 @@ export function createCastManager({
         continue;
       }
       emitContactShadow(a, d2);
+      const casts = d <= castLimit * scale;
+      if (a.castsShadow !== casts) castFrom(a, casts);
       if (capped && a.lo && !a.inScene) seenAt.push(d);
       if (a.nearLater && !a.stilled) nearBodyFor(a, reach);
       if (still && a.lo) {

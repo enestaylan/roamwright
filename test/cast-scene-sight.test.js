@@ -6,8 +6,8 @@ import { createCastManager } from '../motion/cast-manager.js';
 import { createCastStage } from '../rendering/cast-stage.js';
 import { FIGURE_HEIGHT } from '../index.js';
 
-// One actor, built near, called into a scene; the camera then stands `metres` off along z, and the body drawn is read.
-async function sceneActorDrawn(sight, distances) {
+// One actor, built near, called into a scene; the camera then stands `metres` off along z, and `read` tells what is drawn.
+async function sceneActorDrawn(sight, distances, read = herald => (herald.hi.visible ? 'near' : 'far')) {
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.2, 1000),
     geometry = corners => {
@@ -23,6 +23,7 @@ async function sceneActorDrawn(sight, distances) {
         lo = new THREE.Mesh(geometry(30), new THREE.MeshBasicMaterial());
       hi.visible = near;
       lo.visible = !near;
+      hi.castShadow = lo.castShadow = true;
       group.add(hi, lo);
       return { group, hi, lo, kind: 'human', height: FIGURE_HEIGHT, nearBuilt: !!near };
     },
@@ -64,7 +65,7 @@ async function sceneActorDrawn(sight, distances) {
     camera.position.set(0, 1.7, metres);
     elapsed += 1;
     cast.updateActors(0.016);
-    drawn.push(herald.hi.visible ? 'near' : 'far');
+    drawn.push(read(herald));
   }
   return drawn;
 }
@@ -79,4 +80,10 @@ test('given a scene body range, an actor in a scene is drawn far beyond it and n
   // a preset's range read each frame, given as a function; none while it gives none
   assert.deepEqual(await sceneActorDrawn({ sceneBodyRange: () => [30, 34] }, [10, 60]), ['near', 'far']);
   assert.deepEqual(await sceneActorDrawn({ sceneBodyRange: () => null }, [10, 60]), ['near', 'near']);
+});
+
+test('given a cast distance, an actor beyond it draws into no shadow map, and casts again within it', async () => {
+  const casting = herald => [herald.hi.castShadow, herald.lo.castShadow].join();
+  assert.deepEqual(await sceneActorDrawn({}, [10, 200], casting), ['true,true', 'true,true']);
+  assert.deepEqual(await sceneActorDrawn({ castWithin: () => 30 }, [10, 60, 20], casting), ['true,true', 'false,false', 'true,true']);
 });
