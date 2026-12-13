@@ -257,6 +257,7 @@ const FAR_CROWD = /^Crowd (distant|remote|press)/;
  * @param {string[]|null} [options.only=null] The trials to run, by name; all when `null`.
  * @param {{ shadowMap: { autoUpdate: boolean } }|null} [options.renderer=null] The renderer, for the `redraw` trial (skipped
  *   without one).
+ * @param {number} [options.heaviest=3] How many of the heaviest other groups of each kind the `groups` trial measures.
  * @returns {Promise<string[]>} One line for each by-turns figure, or an explicit miss when `onlyGroup` names nothing visible.
  */
 export async function measureMeshFamilies(
@@ -264,7 +265,7 @@ export async function measureMeshFamilies(
   scene,
   onlyGroup = null,
   fxScene = null,
-  { tell = () => {}, only = null, renderer = null } = {},
+  { tell = () => {}, only = null, renderer = null, heaviest = HEAVIEST_GROUPS } = {},
 ) {
   const families = meshFamilies(scene),
     saved = new Map(),
@@ -307,8 +308,8 @@ export async function measureMeshFamilies(
         row.triangles += meshWeight(mesh).triangles;
       }
       const ranked = [...groups].sort((a, b) => b[1].triangles - a[1].triangles),
-        heaviest = onlyGroup ? ranked.filter(([group]) => group === onlyGroup) : ranked.slice(0, HEAVIEST_GROUPS);
-      for (const [group, { meshes, triangles }] of heaviest)
+        measured = onlyGroup ? ranked.filter(([group]) => group === onlyGroup) : ranked.slice(0, heaviest);
+      for (const [group, { meshes, triangles }] of measured)
         await leftOut(`${name} ${group} (${meshes.length} meshes, ${shortCount(triangles)} triangles)`, meshes);
     }
   if (runs('casting'))

@@ -44,7 +44,7 @@ const SETTLE_MS = 12000,
 
 /**
  * Self-measuring page probe for browsers external tools cannot drive (such as mobile simulators). Reads `?probe[=mode]`, `at`,
- * `sceneAt`, `still`, `held`, `then`, `set` and `only`, isolates costs in displayed frames per second and writes findings to `noteLog`.
+ * `sceneAt`, `still`, `held`, `then`, `set`, `only` and `heaviest`, isolates costs in displayed frames per second and writes findings to `noteLog`.
  * Modes: `route` (flown frame gaps), `ground` / `light`, `passes`, `count`, `burst`, `lows`, `stalls`, `meshes`, `families`
  * (each family left out by turns, each line told as it ends; `only` names its trials), `meshlight`, `meshmaterial`, `vertices` (vertex outputs and sub-pixel density), `density`
  * (one-pixel simplification and frustum-retaining geometry trials), `draws`, and `scene` (a whole scene's windows; `held` keeps
@@ -337,6 +337,7 @@ export async function runSelfProbe(options) {
       tell: part => noteLog('note', `probe at ${state.quality}, by turns: ${part}`),
       only: query.get('only')?.split(',') ?? null,
       renderer,
+      heaviest: Number(query.get('heaviest')) || undefined,
     });
   } else if (mode === 'count' || mode === 'burst') {
     const counts = async () => [await shown(), await shown(), await shown()].join(' ');
