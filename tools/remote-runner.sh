@@ -108,10 +108,10 @@ run_here() {
     echo "$NAME: no headless shell on this Mac (install via 'npx @puppeteer/browsers install chrome-headless-shell@stable' or set ${ENV_PREFIX}_SHELL)" >&2
     return 2
   }
-  TURN_HERE="${TMPDIR:-/tmp}/$TURN_HERE_NAME"
+  TURN_HERE=$(_turn_path "$TURN_HERE_NAME")
   # first come, first served (turn-queue.sh): a run waits its place behind the runs that asked before it
   ahead=$(turn_ahead "$TURN_HERE")
-  [ "$ahead" = 0 ] && [ ! -d "$TURN_HERE" ] || echo "$NAME: waiting for this Mac's turn ($ahead ahead in the queue)"
+  [ "$ahead" = 0 ] && ! turn_held "$TURN_HERE" || echo "$NAME: waiting for this Mac's turn ($ahead ahead in the queue)"
   turn_take "$TURN_HERE" "${RUNNER_TURN_WAIT:-1800}" || {
     echo "$NAME: this Mac's one turn did not come free in ${RUNNER_TURN_WAIT:-1800} s"
     return 2
@@ -122,13 +122,13 @@ run_here() {
   # The simulator's quiet file and this directory are two names for the same turn. Wait for both before any GPU work; a live
   # Chromium process left backgrounded by a finished run is not itself work and must not hold the page out for ever.
   n=0
-  until [ ! -e "$QUIET_FILE" ]; do
+  while quiet_held "$QUIET_FILE"; do
     n=$((n + 1))
     [ $n -gt 300 ] && {
       echo "$NAME: this Mac's quiet file did not clear in ten minutes"
       return 2
     }
-    sleep 2
+    sleep "${TURN_POLL:-2}"
   done
   if [ -n "${MEASURE_HERE:-}" ]; then
     booted=$(xcrun simctl list devices booted) || return 2
@@ -194,7 +194,7 @@ EOF2
 
 # Used when choosing between Macs: do not wait for this one here, just decline it if another run already owns its turn.
 quiet_here() {
-  [ ! -e "$QUIET_FILE" ] && [ ! -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ] && [ "$(turn_ahead "${TMPDIR:-/tmp}/$TURN_HERE_NAME")" = 0 ] || return 1
+  ! quiet_held "$QUIET_FILE" && ! turn_held "$TURN_HERE_NAME" && [ "$(turn_ahead "$TURN_HERE_NAME")" = 0 ] || return 1
   cpu_quiet_here
 }
 
@@ -233,9 +233,12 @@ if [ "$KIND" = measure ] && [ -z "${RUNNER_THERE:-}" ]; then
     } ;;
   esac
 fi
-if [ "$KIND" = look ] && [ -z "${RUNNER_THERE:-}" ] && [ ! -e "$QUIET_FILE" ]; then
-  taken=$(ssh -o ConnectTimeout=8 -o BatchMode=yes "$HOST" "$SWEEP; $COUNT" 2>/dev/null) || taken=none
-  [ -n "${RUNNER_HERE:-}" ] && taken=asked
+if [ "$KIND" = look ] && [ -z "${RUNNER_THERE:-}" ] && { [ -n "${RUNNER_HERE:-}" ] || ! quiet_held "$QUIET_FILE"; }; then
+  if [ -n "${RUNNER_HERE:-}" ]; then
+    taken=asked
+  else
+    taken=$(ssh -o ConnectTimeout=8 -o BatchMode=yes "$HOST" "$SWEEP; $COUNT" 2>/dev/null) || taken=none
+  fi
   case "$(echo $taken)" in
     asked)
       run_here "as asked (RUNNER_HERE)" "$@"
@@ -356,7 +359,7 @@ ssh "$HOST" "
     $HOLD_TURNS
   else
     $TAKE_TURN
-    trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$' ~/$WORK_DIR/turn-'\$TURN'.pid; rmdir ~/$WORK_DIR/turn-'\$TURN' 2>/dev/null' EXIT INT TERM
+    trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$'; $RELEASE_TURN' EXIT INT TERM
   fi
   mkdir -p ~/$WORK_DIR/tmp/run-\$\$
   cd ~/$WORK/tools && rm -rf ../out && mkdir -p ../out

@@ -42,6 +42,8 @@ CENSUS_CONTRACT="${SIM_CENSUS_CONTRACT:-}"
 CENSUS_SETTLE="${SIM_CENSUS_SETTLE:-4}"
 INIT_SCRIPT="${SIM_INIT_SCRIPT:-}"
 arrive="${SIM_ARRIVE:-30}"
+. "$TOOLS_DIR/turn-queue.sh"
+turn_dir=$(_turn_path "$TURN_HERE_NAME")
 
 udid=$(xcrun simctl list devices available | grep "$DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 [ -n "$udid" ] || {
@@ -51,12 +53,13 @@ udid=$(xcrun simctl list devices available | grep "$DEVICE (" | head -1 | sed -E
 if [ "${1:-}" = --stop ]; then
   # a run that holds this Mac's turn is using the simulator: shutting it down under that run failed its boot ("Unable to
   # lookup in current state: Shutting Down", a gate's phone check of 12 December 2026), so it is left to that run
-  if [ -d "${TMPDIR:-/tmp}/$TURN_HERE_NAME" ]; then
+  if turn_held "$turn_dir"; then
     echo "sim: a run holds this Mac's turn and uses the simulator; it is left running"
     exit 0
   fi
   xcrun simctl shutdown "$udid" 2>/dev/null || true
-  rm -f "$QUIET"
+  quiet_held "$QUIET" || true
+  quiet_give "$QUIET"
   echo "sim: the simulator is shut down"
   exit 0
 fi
@@ -73,29 +76,27 @@ entry="r=$address&mute${4:+&q=$4}${5:+&$5}${CENSUS_CONTRACT:+&census}"
 # same turn as the remote runner and holds it for its whole lifetime. A backgrounded simulator Chromium is not work; only a
 # Mac headless browser's process outside the turn is a busy test beside the quiet file. A sequential batch already holds
 # both locks and must not wait on itself.
-. "$(dirname "$0")/turn-queue.sh"
 busy_here() {
-  [ -e "$QUIET" ] || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
+  quiet_held "$QUIET" || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
 }
 mkdir -p "$OUT" "$(dirname "$QUIET")"
 port=${SIM_PORT:-8764}
-turn_dir="${TMPDIR:-/tmp}/$TURN_HERE_NAME"
 held_turn=
 held=
 if [ -n "${SIM_TURN_HELD:-}" ]; then
-  [ -d "$turn_dir" ] && [ -e "$QUIET" ] || {
+  turn_held "$turn_dir" && quiet_held "$QUIET" || {
     echo "sim: SIM_TURN_HELD is set, but the turn or quiet file is missing" >&2
     exit 2
   }
 else
   ahead=$(turn_ahead "$turn_dir")
-  [ "$ahead" = 0 ] && [ ! -d "$turn_dir" ] || echo "sim: waiting for this Mac's turn ($ahead ahead in the queue, up to ${SIM_WAIT:-1800} s)" >&2
+  [ "$ahead" = 0 ] && ! turn_held "$turn_dir" || echo "sim: waiting for this Mac's turn ($ahead ahead in the queue, up to ${SIM_WAIT:-1800} s)" >&2
   turn_take "$turn_dir" "${SIM_WAIT:-1800}" busy_here || {
     echo "sim: this Mac's turn did not come free in ${SIM_WAIT:-1800} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
     exit 2
   }
   held_turn=1
-  : >"$QUIET"
+  quiet_take "$QUIET"
   held=1
 fi
 server=
@@ -118,7 +119,7 @@ cleanup() {
   [ -z "$server" ] || kill "$server" 2>/dev/null || true
   [ -z "$asked" ] || rm -f "$asked"
   [ -z "${made_init:-}" ] || rm -f "$made_init"
-  [ -n "$held" ] && rm -f "$QUIET"
+  [ -z "$held" ] || quiet_give "$QUIET"
   [ -z "$held_turn" ] || turn_give "$turn_dir"
 }
 trap 'ended=$?; cleanup' EXIT
