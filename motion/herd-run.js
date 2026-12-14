@@ -42,6 +42,7 @@ export const HERD_RUN_DEFAULTS = Object.freeze({
 const SAMPLES = 8, // pieces of each beast's curve kept to walk it at an even speed
   WANDER_WAVE = 140, // metres of one drift to the side and back
   WANDER_CALM = 70, // metres before the halt over which the drift dies away
+  STRAIGHT_FINISH = 20, // last metres on the curve without sideways drift
   ARRIVE_PULL = 0.42, // how much of its line a beast's last curve takes to come in square to its place
   FOAL_BEHIND = 0.5; // how far behind its mother's shoulder a foal runs, as a share of the flank distance
 
@@ -326,20 +327,32 @@ export function herdRunAt(run, t, out) {
       z3 = curve[c + 7],
       tx = bezierSlope(x0, x1, x2, x3, u),
       tz = bezierSlope(z0, z1, z2, z3, u),
-      norm = Math.hypot(tx, tz) || 1,
-      // a slow drift to one side and back, calm as it sets out and gone before it pulls up
       left = total - d,
-      drift =
-        run.wander[i * 2] * Math.sin((d / WANDER_WAVE) * TAU + run.wander[i * 2 + 1]) * sstep(0, 40, d) * sstep(0, WANDER_CALM, left - 20),
-      lean = (run.wander[i * 2] * Math.cos((d / WANDER_WAVE) * TAU + run.wander[i * 2 + 1]) * TAU) / WANDER_WAVE,
-      calm = sstep(0, 40, d) * sstep(0, WANDER_CALM, left - 20),
-      sideX = tz / norm,
-      sideZ = -tx / norm,
       halted = t >= run.halt[i],
       speed = halted ? 0 : t <= run.setOut[i] ? 0 : Math.min(run.pace[i], run.braking * (run.halt[i] - t));
-    out.x[i] = bezier(x0, x1, x2, x3, u) + sideX * drift;
-    out.z[i] = bezier(z0, z1, z2, z3, u) + sideZ * drift;
-    out.yaw[i] = Math.atan2(tx / norm + sideX * lean * calm, tz / norm + sideZ * lean * calm);
+    let x = bezier(x0, x1, x2, x3, u),
+      z = bezier(z0, z1, z2, z3, u),
+      facingX = tx,
+      facingZ = tz;
+    // The approach ends on the curve itself. Once the sideways drift has died out the braking ranks need only its tangent.
+    if (left > STRAIGHT_FINISH && d > 0 && run.wander[i * 2]) {
+      const norm = Math.hypot(tx, tz) || 1,
+        sideX = tz / norm,
+        sideZ = -tx / norm,
+        phase = (d / WANDER_WAVE) * TAU + run.wander[i * 2 + 1],
+        rise = sstep(0, 40, d),
+        fall = sstep(0, WANDER_CALM, left - STRAIGHT_FINISH),
+        drift = run.wander[i * 2] * Math.sin(phase) * rise * fall,
+        lean = (run.wander[i * 2] * Math.cos(phase) * TAU) / WANDER_WAVE,
+        calm = rise * fall;
+      x += sideX * drift;
+      z += sideZ * drift;
+      facingX = tx / norm + sideX * lean * calm;
+      facingZ = tz / norm + sideZ * lean * calm;
+    }
+    out.x[i] = x;
+    out.z[i] = z;
+    out.yaw[i] = Math.atan2(facingX, facingZ);
     out.speed[i] = speed;
     out.travel[i] = d + run.phase[i];
     out.shown[i] = t > run.setOut[i] ? 1 : 0;
