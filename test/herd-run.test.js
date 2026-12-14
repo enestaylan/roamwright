@@ -287,3 +287,35 @@ test('a halted beast is written once and left alone until it moves again', () =>
   }
   herd.dispose();
 });
+
+test('braking beasts share one moving draw per body level and join the still draw as they stop', () => {
+  const arrays = runArrays({ ...INPUT, atlas: true }),
+    look = bindRunLook(arrays),
+    body = { look, size: 1, spread: 0, figure: null },
+    run = planHerdRun(PLAN),
+    herd = createHerdRunRenderer({
+      run,
+      looks: [body, body, body],
+      figures: 0,
+      material: new THREE.MeshStandardMaterial(),
+      ground: () => 0,
+      coarsestFrom: 90,
+      shadowReach: 30,
+    }),
+    eye = { x: PLAN.centre[0], y: 230, z: PLAN.centre[1] };
+  for (const time of [PLAN.haltAt - 3, PLAN.haltAt, PLAN.haltAt + 0.15]) {
+    herd.update(time, 1 / 60, eye);
+    const moving = herd.group.children.filter(m => m.visible && !m.userData.still);
+    assert.equal(moving.length, 1, 'one body draw from above, including when ranks brake at different speeds');
+    const mesh = moving[0],
+      frames = mesh.geometry.attributes.runFrame;
+    assert.equal(mesh.geometry.index, look.levels.at(-1).stand.index);
+    assert.equal(mesh.castShadow, false);
+    assert.ok(new Set(frames.array.subarray(0, mesh.count)).size > 1, 'beasts in the same draw take different frames');
+    const standing = herd.group.children.reduce((sum, m) => sum + (m.userData.still ? m.count : 0), 0);
+    assert.equal(mesh.count + standing, run.count);
+    if (time >= PLAN.haltAt) assert.ok(standing > 0 && mesh.count > 0);
+  }
+  herd.update(herdRunStill(run) + 1, 1 / 60, eye);
+  herd.dispose();
+});

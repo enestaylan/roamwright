@@ -1,8 +1,7 @@
 /**
  * Draws a running herd (motion/herd-run.js) of thousands of beasts cheaply: the few nearest the eye as live full figures on their
  * bones, the next nearest from the middle skin's baked poses, and the rest of the herd from the far skin's, gathered light on a
- * grid (motion/animal-run-cast.js casts them), each pose an instanced mesh. Allocates nothing in a frame once its meshes have
- * grown to the herd's need, and adds no program: the instances use the world's own herd material.
+ * grid (motion/animal-run-cast.js casts them). Each moving beast reads its pose from its level's vertex texture.
  * @module
  */
 
@@ -11,6 +10,9 @@ import { placeAt, placement } from '../geometry/placement.js';
 import { SCENE_HORSE_IDLE } from '../motion/horse-action.js';
 import { horsePose } from '../motion/animal-bearing.js';
 import { HERD_RUN_CUE_KINDS, herdRunAt, herdRunState } from '../motion/herd-run.js';
+import { packRunLevel } from '../motion/run-pose-atlas.js';
+import { disposeRunFrames, runFrameGeometry, runPoseMaterials } from './herd-run-poses.js';
+import { onCardOnly } from './textures.js';
 import { poseBinder } from './crowd-herd.js';
 import { updateInstanceMirrorBox } from './planar-water-fit.js';
 import { sendPlacedInstances } from './mirror-bounds.js';
@@ -26,6 +28,7 @@ const MOVING = 0.15, // metres a second above which a beast is drawn from its pa
 export const HERD_RUN_DRAW_DEFAULTS = Object.freeze({
   figures: 6, // live full figures at most
   figureReach: 30, // metres within which a beast may be a full figure
+  coarsestFrom: Infinity, // metres beyond which only the coarsest skin is needed
   shadowReach: 160, // metres within which a far-skin beast casts a shadow
   dustRate: 0, // dust callbacks a second over the whole herd (with `onDust`)
   dustSpeed: 5, // metres a second above which a beast throws up dust
@@ -54,15 +57,20 @@ function poseMesh(geo, material, room, casts) {
  */
 export function bindRunLook(arrays) {
   return {
-    levels: arrays.levels.map(level => {
-      const bind = poseBinder(level),
-        paces = level.paces.map(p => ({ frames: p.frames.map(bind), stride: p.stride, speed: p.speed }));
+    levels: arrays.levels.map(source => {
+      const level = source.atlas ? source : packRunLevel(source),
+        { data, width, height, vertices } = level.atlas,
+        texture = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.FloatType),
+        { paces, cues } = level;
+      onCardOnly(texture);
+      texture.needsUpdate = true;
       return {
-        stand: bind(level.stand),
+        stand: poseBinder(level)(level.stand),
+        texture,
+        vertices,
         paces,
-        // a pace is drawn up to the speed halfway (by ratio) to the next one
+        cues,
         upTo: paces.map((p, i) => (i + 1 < paces.length ? Math.sqrt(p.speed * paces[i + 1].speed) : Infinity)),
-        cues: level.cues.map(c => ({ kind: c.kind, seconds: c.seconds, frames: c.frames.map(bind) })),
         from: level.from,
         most: level.most,
       };
@@ -83,6 +91,7 @@ export function bindRunLook(arrays) {
  * @param {number} [config.seed=1] Seed of each beast's tint and scale.
  * @param {number} [config.figures] Live full figures at most (`HERD_RUN_DRAW_DEFAULTS`).
  * @param {number} [config.figureReach] Metres within which a beast may be a full figure.
+ * @param {number} [config.coarsestFrom] Metres beyond which moving and standing beasts use the coarsest level.
  * @param {number} [config.shadowReach] Metres within which a far-skin beast casts a shadow.
  * @param {(x: number, y: number, z: number, speed: number, yaw: number, seen: number) => void} [config.onDust] Called for
  *   running beasts in turn, `dustRate` times a second over the herd, with `seen` the squared metres from the eye: the world
@@ -92,7 +101,7 @@ export function bindRunLook(arrays) {
  * @param {number} [config.viewMargin] Metres round a beast within which it counts as in view, when `update` is given a view.
  * A beast standing still (halted, its ground read, no cue) is written once into a still mesh of its level and left there,
  * so a halted herd costs only the check that each still stands; it leaves on moving, a cue, a change of level or the view.
- * @returns {{ group: THREE.Group, state: object, update: (t: number, dt: number, eye: { x: number, z: number }, view?: THREE.Frustum) => void,
+ * @returns {{ group: THREE.Group, state: object, update: (t: number, dt: number, eye: { x: number, y?: number, z: number }, view?: THREE.Frustum) => void,
  *   dispose: () => void, figuresShown: () => number, prepareFigures: () => void }}
  */
 export function createHerdRunRenderer(config) {
@@ -121,15 +130,15 @@ export function createHerdRunRenderer(config) {
     tintOf[i] = Math.floor(rnd() * tints.length);
   }
 
-  // Each look's poses as instanced meshes: per level, its standing pose, paces' moments and cues' moments; a far level's beasts
-  // within the shadow reach go to a twin that casts.
-  const drawn = new Map();
-  const meshesOf = (geo, casts, twin) => {
-    const pair = [poseMesh(geo, material, FIRST_ROOM, casts)];
-    if (twin) pair.push(poseMesh(geo, material, FIRST_ROOM, true));
-    for (const mesh of pair) group.add(mesh);
-    return pair;
-  };
+  const drawn = new Map(),
+    allMeshes = [];
+  function movingMesh(level, materials, room) {
+    const mesh = poseMesh(runFrameGeometry(level.stand, room), materials.surface, room, false);
+    mesh.customDepthMaterial = materials.depth;
+    mesh.customDistanceMaterial = materials.distance;
+    group.add(mesh);
+    return mesh;
+  }
   // A beast standing still keeps its place in one of these from frame to frame: it is written once when it comes to stand and
   // left alone until it moves, takes a cue, changes level or leaves the view, so a halted herd costs nothing per beast to draw
   // but the check that it still stands. `stills` holds them by number; `stillOf` is the one a beast stands in (or -1), and
@@ -150,14 +159,19 @@ export function createHerdRunRenderer(config) {
     if (drawn.has(L.look)) return drawn.get(L.look);
     const levels = L.look.levels.map((level, k) => {
       const far = k > 0,
-        mesh = geo => meshesOf(geo, !far, far);
+        materials = runPoseMaterials(material, level),
+        moving = movingMesh(level, materials, FIRST_ROOM),
+        slot = allMeshes.push(moving) - 1;
       return {
-        stand: mesh(level.stand),
+        body: level,
+        materials,
+        moving,
+        slot,
         // standing still, in meshes of their own that keep what was placed in them from frame to frame (`stillAt`)
         still: [stillMesh(level.stand, !far), ...(far ? [stillMesh(level.stand, true)] : [])],
-        paces: level.paces.map(p => ({ frames: p.frames.map(mesh), stride: p.stride })),
+        paces: level.paces,
         upTo: level.upTo,
-        cues: level.cues.map(c => ({ seconds: c.seconds, frames: c.frames.map(mesh), kind: c.kind })),
+        cues: level.cues,
         from2: level.from * level.from,
         most: level.most,
         drawn: 0,
@@ -170,22 +184,19 @@ export function createHerdRunRenderer(config) {
     drawn.set(L.look, entry);
     return entry;
   });
-  const allMeshes = [];
-  group.traverse(m => m.isInstancedMesh && !m.userData.still && allMeshes.push(m));
-
-  // A pose's mesh grown to twice its room, keeping what was placed in it this frame (rare: a herd grows into its need early on).
-  function grown(pair, which) {
-    const old = pair[which],
-      mesh = poseMesh(old.geometry, material, old.instanceMatrix.count * 2, old.castShadow);
+  // Growth preserves the beasts already placed in this frame and their shadow membership.
+  function growMoving(level) {
+    const old = level.moving,
+      mesh = movingMesh(level.body, level.materials, old.instanceMatrix.count * 2);
     mesh.instanceMatrix.array.set(old.instanceMatrix.array);
     mesh.instanceColor.array.set(old.instanceColor.array);
+    mesh.geometry.attributes.runFrame.array.set(old.geometry.attributes.runFrame.array);
+    mesh.castShadow = old.castShadow;
     mesh.count = old.count;
-    group.add(mesh);
     old.removeFromParent();
+    disposeRunFrames(old.geometry);
     old.dispose();
-    allMeshes[allMeshes.indexOf(old)] = mesh;
-    pair[which] = mesh;
-    return mesh;
+    return (allMeshes[level.slot] = level.moving = mesh);
   }
 
   // The live full figures, built when first needed: each slot keeps a figure of each look it has drawn, and the beast it draws.
@@ -229,6 +240,7 @@ export function createHerdRunRenderer(config) {
   let dustCursor = 0,
     dustOwed = 0;
   const reach2 = o.figureReach * o.figureReach,
+    coarsest2 = o.coarsestFrom * o.coarsestFrom,
     shadow2 = o.shadowReach * o.shadowReach;
 
   // Writes beast i at the ground, sloped along its line, into place `slot` of `mesh`.
@@ -242,10 +254,11 @@ export function createHerdRunRenderer(config) {
     placeAt(mesh.instanceMatrix.array, slot * 16, place);
     mesh.setColorAt(slot, tint);
   }
-  // Places beast i on the mesh `pair[which]` of its pose, for this frame.
-  function placeBeast(i, pair, which, tint) {
-    let mesh = pair[which];
-    if (mesh.count === mesh.instanceMatrix.count) mesh = grown(pair, which);
+  function placeBeast(i, level, frame, casts, tint) {
+    let mesh = level.moving;
+    if (mesh.count === mesh.instanceMatrix.count) mesh = growMoving(level);
+    mesh.geometry.attributes.runFrame.array[mesh.count] = casts ? frame : -1 - frame;
+    if (casts) mesh.castShadow = true;
     write(mesh, mesh.count++, i, tint);
   }
   // Beast i standing in still mesh `s`: kept where it is if it stands there already, else written in once.
@@ -325,7 +338,10 @@ export function createHerdRunRenderer(config) {
   const inView = new THREE.Sphere(new THREE.Vector3(), o.viewMargin);
   function update(t, dt, eye, view = null) {
     herdRunAt(run, t, state);
-    for (let k = 0; k < allMeshes.length; k++) allMeshes[k].count = 0;
+    for (const mesh of allMeshes) {
+      mesh.count = 0;
+      mesh.castShadow = false;
+    }
     for (const entry of drawing) for (const level of entry.levels) level.drawn = 0;
     candidateCount = 0;
     const ex = eye.x,
@@ -350,7 +366,8 @@ export function createHerdRunRenderer(config) {
       }
       const dx = x - ex,
         dz = z - ez,
-        seen = dx * dx + dz * dz;
+        dy = eye.y == null ? 0 : y[i] - eye.y,
+        seen = dx * dx + dz * dz + dy * dy;
       // a beast drawn as a full figure keeps it while near; others nearest the eye are offered a free one
       const f = figureOf[i];
       if (f >= 0 && seen < reach2 * KEEP2) {
@@ -375,7 +392,13 @@ export function createHerdRunRenderer(config) {
     for (const H of spare.values()) H.mesh.visible = false;
     for (let k = 0; k < allMeshes.length; k++) {
       const mesh = allMeshes[k];
-      if (mesh.count) updateInstanceMirrorBox(mesh, mesh.count, MIRROR_PAD);
+      if (mesh.count) {
+        const frames = mesh.geometry.attributes.runFrame;
+        frames.clearUpdateRanges();
+        frames.addUpdateRange(0, mesh.count);
+        frames.needsUpdate = true;
+        updateInstanceMirrorBox(mesh, mesh.count, MIRROR_PAD);
+      }
       sendPlacedInstances(mesh);
     }
     for (let s = 0; s < stills.length; s++) sendStill(stills[s]);
@@ -388,7 +411,7 @@ export function createHerdRunRenderer(config) {
       levels = entry.levels,
       last = levels.length - 1;
     let k = last;
-    while (k > 0 && seen < levels[k].from2) k--;
+    while (k > 0 && seen < coarsest2 && seen < levels[k].from2) k--;
     while (k < last && levels[k].drawn >= levels[k].most) k++;
     const level = levels[k];
     level.drawn++;
@@ -397,17 +420,17 @@ export function createHerdRunRenderer(config) {
       tint = tints[tintOf[i]];
     if (cue) {
       const frame = Math.min(cue.frames.length - 1, Math.floor((state.cueTime[i] / cue.seconds) * cue.frames.length));
-      placeBeast(i, cue.frames[frame], which, tint);
+      placeBeast(i, level, cue.frames[frame], k === 0 || which === 1, tint);
     } else if (speed > MOVING) {
       let p = 0;
       while (p < level.paces.length - 1 && speed > level.upTo[p]) p++;
       const pace = level.paces[p],
         strides = state.travel[i] / (pace.stride * scale[i]);
-      placeBeast(i, pace.frames[Math.floor((strides - Math.floor(strides)) * pace.frames.length)], which, tint);
+      placeBeast(i, level, pace.frames[Math.floor((strides - Math.floor(strides)) * pace.frames.length)], k === 0 || which === 1, tint);
     } else if (settled[i] && speed === 0) {
       stillAt(i, level.still[which]);
       return;
-    } else placeBeast(i, level.stand, which, tint);
+    } else placeBeast(i, level, 0, k === 0 || which === 1, tint);
     if (stillOf[i] >= 0) unstill(i);
   }
 
@@ -465,6 +488,12 @@ export function createHerdRunRenderer(config) {
   }
 
   function dispose() {
+    for (const mesh of allMeshes) {
+      disposeRunFrames(mesh.geometry);
+      mesh.material.dispose();
+      mesh.customDepthMaterial.dispose();
+      mesh.customDistanceMaterial.dispose();
+    }
     for (const mesh of [...allMeshes, ...stills]) {
       mesh.removeFromParent();
       mesh.dispose();

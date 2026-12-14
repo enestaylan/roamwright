@@ -3,6 +3,7 @@ import { buildOf, horseParts } from '../geometry/animal-horse-body.js';
 import { gatherPlan, gatherWith } from '../geometry/grid-gather.js';
 import { rigHorse } from '../rendering/animal-horse-figure.js';
 import { castBeast, horsePose, strideFrames } from './animal-bearing.js';
+import { packRunLevel } from './run-pose-atlas.js';
 import { packPose, skinArrays, weldOf } from './animal-herd-cast.js';
 
 // ════════════════════════════════════════════════════════════════════════
@@ -61,6 +62,7 @@ function cueFrames(H, kind, speed, seconds, n, cast) {
  *   middle skin or 1 the far one, `cell` metres of the grid the far skin is gathered on (none to keep it whole), `from` metres
  *   off beyond which it is drawn, `most` how many it draws at once (the rest go on to the next level).
  * @param {number[]} [input.detail=[1, 0]] The middle and far skins' detail (0 far, 1 between, 2 near).
+ * @param {boolean} [input.atlas=false] Pack each level's pace and cue frames into a transferable vertex texture.
  * @param {boolean} [input.figure=false] Also the full figure's skins (`rigHorse`'s parts, near and middle).
  * @param {import('../geometry/animal-options.js').AnimalKitOptions} [options]
  */
@@ -95,6 +97,7 @@ function runArrays(input, options = NO_ANIMAL_OPTIONS) {
       most: l.most ?? Infinity,
     })),
   };
+  if (input.atlas) out.levels = out.levels.map(packRunLevel);
   if (figure) out.figure = horseParts(coat, NO_CLOTH, false, buildOf(build, options), 2, marked, options);
   return out;
 }
