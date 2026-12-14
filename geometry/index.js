@@ -96,14 +96,26 @@ export {
   iceFacet,
 } from './ice-cliff.js';
 export {
+  FROZEN_QUADRUPED_PRESETS,
   buildBurstIceBlocks,
   buildFallenIceBlocks,
   buildFrozenFigure,
   buildFrozenFigures,
+  buildFrozenHerd,
+  buildFrozenQuadruped,
   buildIceBlock,
   buildPuddleIce,
 } from './ice-shards.js';
-export { ICE_FLOE_DEFAULTS, buildIceFloes, planIceFloes } from './ice-floes.js';
+export { ICE_CREVASSE_DEFAULTS, buildIceCrevasse, crevasseWallSkin } from './ice-crevasse.js';
+export {
+  FREEZE_SHEET_DEFAULTS,
+  ICE_FLOE_DEFAULTS,
+  buildFreezingSheet,
+  buildIceFloes,
+  freezeShareAt,
+  planFreezingWater,
+  planIceFloes,
+} from './ice-floes.js';
 export { ROOT_TIP_SHARE, buildRootTube, growRootBranch, rootRadius } from './plant-roots.js';
 export { planTalusStones } from './strata-talus.js';
 export {

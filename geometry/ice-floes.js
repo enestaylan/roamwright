@@ -9,7 +9,7 @@
  */
 
 import { mulberry32 } from '../math/random.js';
-import { lerp, TAU } from '../math/scalar.js';
+import { clamp, lerp, sstep, TAU } from '../math/scalar.js';
 import { C as defaultColor } from './primitives.js';
 
 /** Defaults of the floes: metres, counts, shares and sRGB hex colours. */
@@ -162,4 +162,181 @@ export function buildIceFloes(builder, floes, { level = 0, look = {}, color = de
     }
   }
   return triangles;
+}
+
+/** Defaults for a timed freezing still-water sheet ({@link planFreezingWater}, {@link buildFreezingSheet}). */
+export const FREEZE_SHEET_DEFAULTS = Object.freeze({
+  sectors: 24,
+  floeCount: 28,
+  sheetThickness: 0.14,
+  sheetTone: 0xd8e4ea,
+  rimTone: 0xe6eff3,
+  leadTone: 0x89a9b8,
+  sideTone: 0x678391,
+  jitter: 0.04,
+});
+
+/**
+ * Evaluates a smooth timed freeze share in `[0, 1]` from elapsed seconds `elapsed`.
+ * @param {number} elapsed - Elapsed time in seconds.
+ * @param {object} [options]
+ * @param {number} [options.start=0] - Time in seconds when freezing begins.
+ * @param {number} [options.duration=18] - Seconds from open water (`0`) to fully sealed ice (`1`).
+ * @param {boolean} [options.ease=true] - Apply smoothstep easing to the freeze ramp.
+ * @returns {number} Freeze share in `[0, 1]`.
+ */
+export function freezeShareAt(elapsed, { start = 0, duration = 18, ease = true } = {}) {
+  const linear = duration <= 0 ? (elapsed >= start ? 1 : 0) : clamp((elapsed - start) / duration, 0, 1);
+  return ease ? sstep(0, 1, linear) : linear;
+}
+
+/**
+ * Plans a deterministic freezing still-water basin (shore-fast perimeter contour and interior floes
+ * with staggered birth thresholds) so {@link buildFreezingSheet} grows smoothly from `freeze = 0`
+ * (open water) through rim ice and coalescing floes to `freeze = 1` (a sealed ice sheet).
+ *
+ * @param {object} [options]
+ * @param {[number, number]} [options.center=[0, 0]] - Basin centre `[x, z]` in metres.
+ * @param {number} [options.radius=18] - Basin radius along X in metres.
+ * @param {number} [options.radiusZ] - Optional basin radius along Z in metres (defaults to `radius`).
+ * @param {number} [options.sectors=FREEZE_SHEET_DEFAULTS.sectors] - Radial contour resolution.
+ * @param {number} [options.floeCount=FREEZE_SHEET_DEFAULTS.floeCount] - Number of interior floes that nucleate and expand.
+ * @param {number} [options.seed=41] - Seed for shoreline irregularity and floe placement.
+ * @returns {{ center: [number, number], radiusX: number, radiusZ: number, outline: Array<[number, number]>, floes: Array<IceFloe & { birth: number }> }}
+ */
+export function planFreezingWater({
+  center = [0, 0],
+  radius = 18,
+  radiusZ = radius,
+  sectors = FREEZE_SHEET_DEFAULTS.sectors,
+  floeCount = FREEZE_SHEET_DEFAULTS.floeCount,
+  seed = 41,
+} = {}) {
+  const rng = mulberry32(seed),
+    [cx, cz] = center,
+    n = Math.max(8, sectors),
+    outline = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU,
+      wobble = 0.88 + 0.2 * (0.5 + 0.5 * Math.sin(a * 3 + seed) * 0.6 + rng() * 0.4);
+    outline.push([cx + Math.cos(a) * radius * wobble, cz + Math.sin(a) * radiusZ * wobble]);
+  }
+  const placed = planIceFloes({
+    count: floeCount,
+    size: [Math.max(0.8, Math.min(radius, radiusZ) * 0.08), Math.max(2.2, Math.min(radius, radiusZ) * 0.24)],
+    gap: 0.35,
+    random: rng,
+    place: r => {
+      const ang = r() * TAU,
+        rad = Math.sqrt(r()) * 0.78;
+      return [cx + Math.cos(ang) * radius * rad, cz + Math.sin(ang) * radiusZ * rad];
+    },
+  });
+  // Floes nearer the shore nucleate earlier than floes in the middle of the lake
+  const floes = placed.map(f => {
+    const radialShare = clamp(Math.hypot((f.x - cx) / radius, (f.z - cz) / radiusZ), 0, 1);
+    return { ...f, birth: clamp((1 - radialShare) * 0.52 + rng() * 0.14, 0.04, 0.68) };
+  });
+  return { center: [cx, cz], radiusX: radius, radiusZ, outline, floes };
+}
+
+/**
+ * Emits freezing still-water ice geometry for a given `freeze` share in `[0, 1]` into `builder`:
+ * - `0`: emits 0 triangles (open water),
+ * - `(0, 1)`: grows a jagged shore-fast rim ice shelf inward from the basin edge and nucleates/expands
+ *   interior floes (via {@link buildIceFloes}) until they bridge across the water,
+ * - `1`: seals the entire basin with a continuous faceted, snow-dusted ice sheet.
+ *
+ * @param {object} builder - Geometry builder (`GB` or any `{ raw }` sink).
+ * @param {ReturnType<typeof planFreezingWater>} plan - Basin plan from {@link planFreezingWater}.
+ * @param {number} freeze - Freeze progress in `[0, 1]` (see {@link freezeShareAt}).
+ * @param {object} [options]
+ * @param {number | ((x: number, z: number) => number)} [options.level=0] - Still-water surface height in metres.
+ * @param {Partial<typeof FREEZE_SHEET_DEFAULTS>} [options.look] - Overrides to {@link FREEZE_SHEET_DEFAULTS}.
+ * @param {(hex: number, jitter?: number, random?: () => number) => number[]} [options.color] - sRGB hex to linear colour.
+ * @returns {{ triangles: number, activeFloes: number, sealed: boolean }}
+ */
+export function buildFreezingSheet(builder, plan, freeze, { level = 0, look = {}, color = defaultColor } = {}) {
+  const share = clamp(freeze, 0, 1);
+  if (share <= 1e-4) return { triangles: 0, activeFloes: 0, sealed: false };
+
+  const o = { ...FREEZE_SHEET_DEFAULTS, ...look },
+    levelAt = typeof level === 'function' ? level : () => level,
+    [cx, cz] = plan.center,
+    outline = plan.outline,
+    n = outline.length,
+    sheetTone = color(o.sheetTone),
+    rimTone = color(o.rimTone),
+    leadTone = color(o.leadTone),
+    sideTone = color(o.sideTone),
+    sealed = share >= 0.999;
+
+  let triangles = 0;
+  const emitTri = (a, b, c, tone) => {
+    const ux = b[0] - a[0],
+      uy = b[1] - a[1],
+      uz = b[2] - a[2],
+      vx = c[0] - a[0],
+      vy = c[1] - a[1],
+      vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy,
+      ny = uz * vx - ux * vz,
+      nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len;
+    ny /= len;
+    nz /= len;
+    for (const p of [a, b, c]) builder.raw(p[0], p[1], p[2], nx, ny, nz, tone[0], tone[1], tone[2]);
+    triangles++;
+  };
+
+  // Shore-fast rim shelf creeps inward as `share` rises, meeting at the basin centre when `sealed`
+  const innerFrac = sealed ? 0 : clamp(1 - Math.pow(share, 1.15) * 0.92, 0.06, 0.96),
+    topLift = o.sheetThickness * (0.45 + 0.55 * share),
+    botDrop = 0.28,
+    centerY = levelAt(cx, cz) + topLift;
+
+  for (let i = 0; i < n; i++) {
+    const p0 = outline[i],
+      p1 = outline[(i + 1) % n],
+      y0 = levelAt(p0[0], p0[1]),
+      y1 = levelAt(p1[0], p1[1]),
+      outer0 = [p0[0], y0 + topLift * 0.9, p0[1]],
+      outer1 = [p1[0], y1 + topLift * 0.9, p1[1]];
+
+    if (sealed) {
+      const mid0 = [lerp(cx, p0[0], 0.52), lerp(centerY, y0 + topLift, 0.52) + 0.02 * ((i % 2) - 0.5), lerp(cz, p0[1], 0.52)],
+        mid1 = [lerp(cx, p1[0], 0.52), lerp(centerY, y1 + topLift, 0.52) + 0.02 * (((i + 1) % 2) - 0.5), lerp(cz, p1[1], 0.52)],
+        hub = [cx, centerY + 0.03, cz];
+      emitTri(hub, mid1, mid0, sheetTone);
+      emitTri(mid0, mid1, outer1, rimTone);
+      emitTri(mid0, outer1, outer0, rimTone);
+    } else {
+      const in0 = [lerp(cx, p0[0], innerFrac), y0 + topLift * 0.62, lerp(cz, p0[1], innerFrac)],
+        in1 = [lerp(cx, p1[0], innerFrac), y1 + topLift * 0.62, lerp(cz, p1[1], innerFrac)],
+        bot0 = [in0[0], y0 - botDrop, in0[2]],
+        bot1 = [in1[0], y1 - botDrop, in1[2]];
+      // Frosted shore collar and thin leading freeze lip
+      emitTri(outer0, outer1, in1, rimTone);
+      emitTri(outer0, in1, in0, leadTone);
+      emitTri(in0, in1, bot1, sideTone);
+      emitTri(in0, bot1, bot0, sideTone);
+    }
+  }
+
+  // Nucleate and expand interior ice floes until the sheet seals over them
+  const active = [];
+  if (!sealed) {
+    for (const f of plan.floes) {
+      if (share <= f.birth) continue;
+      const growth = sstep(f.birth, Math.min(1, f.birth + 0.48), share);
+      const r = f.r * (0.35 + 0.9 * growth);
+      active.push({ x: f.x, z: f.z, r, yaw: f.yaw, seed: f.seed });
+    }
+    if (active.length) {
+      triangles += buildIceFloes(builder, active, { level, color });
+    }
+  }
+
+  return { triangles, activeFloes: active.length, sealed };
 }
