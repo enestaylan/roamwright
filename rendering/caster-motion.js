@@ -57,7 +57,7 @@ export function createCasterMotion({ scene, elapsed, listInterval = 2, skinnedRa
         sample = { matrix: o.matrixWorld.clone(), version: -1, count: 0, sum: 0 };
         cached.set(o, sample);
       }
-      const version = o.instanceMatrix.version;
+      const version = (o.instanceMatrix.data ?? o.instanceMatrix).version;
       if (moved || sample.version !== version || sample.count !== o.count || !sample.matrix.equals(o.matrixWorld)) {
         sample.version = version;
         sample.count = o.count;
@@ -71,11 +71,13 @@ export function createCasterMotion({ scene, elapsed, listInterval = 2, skinnedRa
   // One mesh's share: its instances within reach, each by its place in the world (by the mesh's own matrix, mostly none) and turn.
   function shareOf(o, w, x, y, z, reach) {
     if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-    const instanceMatrices = o.instanceMatrix.array,
+    const matrix = o.instanceMatrix,
+      instanceMatrices = matrix.array,
+      stride = matrix.data?.stride ?? 16,
       r = reach + o.geometry.boundingSphere.radius;
     let sum = 0;
     for (let k = 0; k < o.count; k++) {
-      const j = k * 16,
+      const j = k * stride + (matrix.offset ?? 0),
         px = instanceMatrices[j + 12],
         py = instanceMatrices[j + 13],
         pz = instanceMatrices[j + 14],
