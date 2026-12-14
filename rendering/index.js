@@ -14,6 +14,7 @@ export {
 } from './target-format.js';
 export { createPipelineWarmup } from './warm-pipelines.js';
 export { collectSubtreeTextures, createPreShow, geometryByteSize, textureByteSize } from './pre-show.js';
+export { createShadowCasterCulling } from './shadow-caster-bounds.js';
 export { createShadowReveal } from './shadow-reveal.js';
 export { createDaylightSky, createSkyPanorama, createSkyTexture } from './daylight-sky.js';
 export { bindKeyboardOrbit, createOrbitCamera } from './orbit-camera.js';
@@ -107,6 +108,7 @@ export { createShipMeshes } from './ship-meshes.js';
 export { FIGURE_HEIGHT, RIDER, createFigureAssembler } from './figure-skeleton.js';
 export { createJointedFigure } from './jointed-figure.js';
 export { createShields } from './figure-shield.js';
+export { createBoneAtlas } from './bone-atlas.js';
 export { createCastStage, createStandIn, uploadCastMeshes, warmFigureShaders } from './cast-stage.js';
 export { createStillCast } from './cast-still.js';
 export { createNameplateGroups } from './nameplate-groups.js';
@@ -135,6 +137,7 @@ export { createFrameBeasts } from './frame-beasts.js';
 // ── Crowds ───────────────────────────────────────────────────────────────
 export { createCrowdVisibility } from './crowd-visibility.js';
 export { createHerdRenderer, createHerdSkins } from './crowd-herd.js';
+export { HERD_RUN_DRAW_DEFAULTS, bindRunLook, createHerdRunRenderer } from './herd-run.js';
 export {
   DEFAULT_BEARERS,
   DEFAULT_BY_ROLE,

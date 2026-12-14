@@ -10,7 +10,7 @@ function run(steady, start, seconds, gap) {
   return { now, drawn };
 }
 
-function page({ own = 0.8, least = 0.6 } = {}) {
+function page({ own = 0.8, least = 0.6, ...options } = {}) {
   const page = { scale: own, fitHeld: false, notes: [], time: 0 };
   page.steady = createSteadyFrames({
     ownScale: () => own,
@@ -23,6 +23,7 @@ function page({ own = 0.8, least = 0.6 } = {}) {
     clock: () => page.time,
     settleMs: 1000,
     stepSettleMs: 200,
+    ...options,
   });
   return page;
 }
@@ -94,4 +95,63 @@ test('a held pace draws every refresh at the preset`s own size, and other modes 
   });
   run(off, 0, 10, 1000 / 20);
   assert.equal(idle.scale, 1);
+});
+
+// A page whose frames show `rate(scale)` a second at the world's share of each side drawn now, for `seconds`.
+function runAt(p, start, seconds, rate) {
+  let now = start;
+  for (const end = start + seconds * 1000; now < end; now += 1000 / rate(p.scale)) {
+    p.time = now;
+    p.steady.frame(now);
+  }
+  return now;
+}
+
+const promptRecovery = { kept: 48, fullSeconds: 3, growMs: 4000, nextGrowMs: 0, retryMs: [6000, 45000, 120000, 300000] };
+
+test('a world that shrank for a passing load grows back to its own size within seconds once the view fits', () => {
+  const p = page({ getRecovery: () => promptRecovery });
+  let now = run(p.steady, 0, 4, 1000 / 40).now; // a scene's first seconds: far short
+  assert.equal(p.scale, 0.6, 'the least at once');
+  now = runAt(p, now, 30, () => 60); // then the view fits a refresh at any size
+  assert.equal(p.scale, 0.8, 'back to its own: ' + JSON.stringify(p.notes));
+  assert.equal(p.steady.pace.halved, false);
+});
+
+test('a world that fits only part of the way grows to the largest size that holds, and tries the next later', () => {
+  const p = page({ getRecovery: () => promptRecovery }),
+    rate = scale => (scale > 0.71 ? 52 : 60); // the view holds sixty up to 0.7 of each side
+  let now = run(p.steady, 0, 4, 1000 / 40).now;
+  now = runAt(p, now, 40, rate);
+  assert.equal(p.scale, 0.7, JSON.stringify(p.notes));
+  const tries = p.notes.filter(([what, scale]) => what === 'scale' && scale === 0.75).length;
+  runAt(p, now, 40, rate);
+  assert.ok(
+    p.notes.filter(([what, scale]) => what === 'scale' && scale === 0.75).length <= tries + 1,
+    'a failed size is tried later and later',
+  );
+});
+
+test('a halved rate goes back to every refresh where the view is short of sixty but not uneven', () => {
+  const p = page({ own: 1, least: 1, getRecovery: () => promptRecovery });
+  let { now } = run(p.steady, 0, 5, 1000 / 40); // a passing load: halved
+  assert.equal(p.steady.pace.halved, true);
+  ({ now } = run(p.steady, now, 15, 1000 / 50)); // the view's own rate, short but even enough
+  assert.equal(p.steady.pace.halved, false, JSON.stringify(p.notes));
+  assert.ok(p.notes.some(n => n[0] === 'full'));
+});
+
+test('reapplying a preset picks up its recovery settings, including the original thresholds when no override is present', () => {
+  let recovery;
+  const p = page({ own: 1, least: 1, getRecovery: () => recovery });
+  let now = 0;
+  for (const policy of [undefined, promptRecovery, undefined]) {
+    recovery = policy;
+    p.time = now;
+    p.steady.presetChanged();
+    now = runAt(p, now, 5, () => 40);
+    assert.equal(p.steady.pace.halved, true);
+    now = runAt(p, now, 25, () => 50);
+    assert.equal(p.steady.pace.halved, !policy);
+  }
 });

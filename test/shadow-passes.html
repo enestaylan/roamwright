@@ -8,6 +8,7 @@
 <script type="module">
   import * as T from 'three';
   import {createStaticPointShadow} from '../rendering/static-point-shadow.js';
+  import {createShadowCasterCulling} from '../rendering/shadow-caster-bounds.js';
   import {installShadowDepth} from '../rendering/shadow-depth.js';
   import {markStill} from '../rendering/still-casters.js';
   import {createFarShadow,installFarShadowShader} from '../rendering/far-shadow.js';
@@ -144,6 +145,32 @@
     const direction=new T.Vector3(3,5,3).normalize();
     sun.position.copy(direction).multiplyScalar(8); sun.shadow.mapSize.set(32,32);
     scene.add(sun);
+    const separated = new T.InstancedMesh(geometry,surface,2);
+    geometry.computeBoundingBox();
+    separated.castShadow=true;
+    const at=new T.Matrix4();
+    separated.setMatrixAt(0,at.makeTranslation(-100,1,0));
+    separated.setMatrixAt(1,at.makeTranslation(100,1,0));
+    separated.computeBoundingSphere();
+    scene.add(separated);
+    const cull=createShadowCasterCulling(sun);
+    let drawn=0;
+    separated.onAfterShadow=(_r,_o,_c,shadowCamera)=>{if (shadowCamera===sun.shadow.camera) drawn++;};
+    for (const x of [100,1]) {
+      separated.setMatrixAt(1,at.makeTranslation(x,1,0));
+      separated.instanceMatrix.needsUpdate=true;
+      drawn=0;
+      const reference=pixels();
+      check(drawn===1,'wide batch did not reach the reference shadow pass');
+      cull(true);
+      drawn=0;
+      const bounded=pixels();
+      check(drawn===(x===100?0:1),'wrong instance batch in the bounded shadow');
+      check(bounded.every((v,i)=>v===reference[i]),'caster boxes changed the image');
+      cull(false);
+    }
+    scene.remove(separated);
+    separated.dispose();
     for (const radius of [0, .5, 1, 2]) {
       sun.shadow.radius=radius;
       sun.shadow.intensity=.7;

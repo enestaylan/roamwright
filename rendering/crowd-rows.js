@@ -176,3 +176,27 @@ export function rowsAtOnce(steps) {
   while (!r.done) r = steps.next();
   return r.value;
 }
+
+/**
+ * Upload the touched prefix of pose rows. Three sends one call per update range, so a contiguous prefix
+ * without pending tint ranges uses a temporarily shorter image. A new or restored GPU texture needs its full size.
+ */
+export function uploadCrowdPoses(renderer, texture, posed) {
+  const image = texture.image;
+  const fold = image.width / CROWD_POSE_WIDTH; // members' rows to a row of texels (crowd-batches.js, foldOf)
+  if (renderer?.properties?.get(texture).__webglTexture) {
+    if (!posed) return; // on the card, and nothing to send
+    const posedRows = Math.ceil(posed / fold);
+    if (texture.updateRanges.length > 0) {
+      const rowFloats = image.width * 4;
+      for (let r = 0; r < posedRows; r++) texture.addUpdateRange(r * rowFloats, rowFloats);
+    } else {
+      image.height = posedRows;
+    }
+  } else {
+    const rows = image.data.length / (image.width * 4);
+    if (!posed && image.height === rows) return; // nothing to send, and the image already says every row
+    image.height = rows;
+  }
+  texture.needsUpdate = true;
+}
