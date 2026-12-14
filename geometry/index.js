@@ -213,6 +213,8 @@ export { createHouseKit } from './house-kit.js';
 export { createPooledKit } from './house-kit-pool.js';
 export { BUILT_DOME, builtDomeForm } from './house-kit-dome.js';
 export { KEEP_LOOK } from './house-kit-keep.js';
+export { LONGHOUSE_DEFAULTS, buildLonghouseHearth, createLonghouseForm } from './house-kit-longhouse.js';
+export { BEEHIVE_STORE, buildBeehiveStore, buildBeehiveStoreRow } from './beehive-store.js';
 export { HAMLET_DEFAULTS, buildRoundHut, isRoughGround, layHamlet, layVillage, wayThrough } from './village-layout.js';
 export {
   TOWN_CELL,
@@ -256,7 +258,18 @@ export { alongRim, createTownGarden } from './town-garden.js';
 export { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from './plant-garden.js';
 export { DATE_PALM, fallenPalmFrond, palmParts } from './plant-palm.js';
 export { createWallRuns } from './wall-runs.js';
-export { addBattlement, addMerlonRow, addPortcullis, addRadialMerlons, addRampDeck, addRoundTower, wallGateFrames } from './fort-parts.js';
+export {
+  PALISADE_DEFAULTS,
+  addBattlement,
+  addMerlonRow,
+  addPortcullis,
+  addRadialMerlons,
+  addRampDeck,
+  addRoundTower,
+  buildLogPalisade,
+  planVillagePalisade,
+  wallGateFrames,
+} from './fort-parts.js';
 export { createGreatWalls, greatGateMouth } from './fort-great-walls.js';
 export { CITY_WALL, createCityFortification } from './fort-city-walls.js';
 export { FOOTING, isFaced, wallFace } from './fort-wall-face.js';

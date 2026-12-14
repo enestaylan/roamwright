@@ -6,6 +6,7 @@ import { clamp, TAU } from '../math/scalar.js';
 import { C, TRS } from './primitives.js';
 import { facePut } from './house-kit-frame.js';
 import { kitSoot } from './house-kit-marks.js';
+import { createLonghouseForm } from './house-kit-longhouse.js';
 import { createRoundHouseForm } from './house-kit-round-house.js';
 
 /**
@@ -23,7 +24,8 @@ import { createRoundHouseForm } from './house-kit-round-house.js';
  * @returns {object} The forms by name: `gable` (the default: a body under a pitched roof, its ridge across the front unless
  * `turn`; a style's `yardClutter` stacks logs and a barrel by it), `hip` (a pyramid roof and two chimneys), `body` (a corniced
  * body, its roof left to the caller), `flat` (a parapet, and a roof room with washing unless the style's roof is `bareRoof`),
- * `round` (a round stone tower), `roundhouse` (a low round house under a dome or cone: `house-kit-round-house.js`), `tower`
+ * `round` (a round stone tower), `roundhouse` (a low round house under a dome or cone: `house-kit-round-house.js`), `longhouse`
+ * (a pitched timber-and-stone long hall with overhanging eaves and hanging slot: `house-kit-longhouse.js`), `tower`
  * (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin` (broken walls, fallen beams and rubble:
  * genHouse builds it for any spec whose `ruin` is under 1).
  */
@@ -302,6 +304,7 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     flat: kitFlatRoofed,
     round: kitRound,
     roundhouse: createRoundHouseForm({ U, kitPush, kitPop, palette, openings, roofs, domes }),
+    longhouse: createLonghouseForm({ U, palette, openings }),
     tower: kitTower,
     dome: kitDomed,
     ruin: kitRuin,
