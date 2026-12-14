@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
+import { WebGLAttributes } from 'three/src/renderers/webgl/WebGLAttributes.js';
 import { HORSE_BUCK_SECONDS, HORSE_TOSS_SECONDS, poseHorseAction } from '../motion/horse-action.js';
 import { HERD_RUN_CUE, HERD_RUN_KIND, herdRunAt, herdRunState, herdRunStill, planHerdRun } from '../motion/herd-run.js';
 import { bakeHerdRunGround, herdRunGroundReader, visitHerdRunLooks } from '../motion/herd-run-ground.js';
@@ -236,7 +237,7 @@ test('a herd run is drawn from instances, with full figures for the nearest few'
   assert.equal(herd.figuresShown(), 3);
   assert.equal(count(), run.count - 3);
   for (const mesh of herd.group.children)
-    if (mesh.isInstancedMesh && mesh.count) assert.equal(mesh.instanceMatrix.array[mesh.count * 16 - 3], 2);
+    if (mesh.isInstancedMesh && mesh.count) assert.equal(mesh.getMatrixAt(mesh.count - 1, new THREE.Matrix4()).elements[13], 2);
   // given a view, only the beasts it can see are placed: a camera at the centre looking along +x sees about half the ring
   const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.5, 2000);
   camera.position.set(PLAN.centre[0], 5, PLAN.centre[1]);
@@ -264,20 +265,20 @@ test('a halted beast is written once and left alone until it moves again', () =>
     stills = () => herd.group.children.filter(m => m.isInstancedMesh && m.userData.still && m.count),
     still = herdRunStill(run) + 2;
   herd.update(still, 1 / 60, eye);
-  herd.update(still + 0.1, 1 / 60, eye); // every beast settles into the still meshes
+  for (let i = 0; i < Math.ceil(run.count / 32); i++) herd.update(still, 1 / 60, eye); // drain the handover after this seek
   const meshes = stills();
   assert.equal(
     meshes.reduce((sum, m) => sum + m.count, 0),
     run.count,
   );
   // mark a place in each: an update that rewrote it would put the beast's own matrix back
-  const versions = meshes.map(m => m.instanceMatrix.version);
+  const versions = meshes.map(m => m.instanceMatrix.data.version);
   for (const m of meshes) m.instanceMatrix.array[12] = 12345;
   herd.update(still + 0.2, 1 / 60, eye);
   herd.update(still + 0.3, 1 / 60, eye);
   for (const [k, m] of meshes.entries()) {
     assert.equal(m.instanceMatrix.array[12], 12345, 'a halted beast is not written again');
-    assert.equal(m.instanceMatrix.version, versions[k], 'nothing is sent up again');
+    assert.equal(m.instanceMatrix.data.version, versions[k], 'nothing is sent up again');
   }
   // played back to the gallop, every beast leaves the still meshes for its paces and uses the contacts at its running spot
   herd.update(PLAN.haltAt - 6, 1 / 60, eye);
@@ -334,6 +335,108 @@ test('braking beasts share one moving draw per body level and join the still dra
     herd.group.children.every(m => prepared.has(m)),
     'the standing ranks fit the original buffers',
   );
+  herd.dispose();
+});
+
+test('each standing draw uploads at most one buffer span per frame, even when the handover is spread out', () => {
+  const run = planHerdRun({ ...PLAN, toss: { halted: 0 } }),
+    look = bindRunLook(runArrays(INPUT)),
+    body = { look, size: 1, spread: 0 },
+    tints = [new THREE.Color(0x123456), new THREE.Color(0xfedcba)],
+    herd = createHerdRunRenderer({
+      run,
+      looks: [body, body, body],
+      tints,
+      figures: 0,
+      material: new THREE.MeshStandardMaterial(),
+      coarsestFrom: 1,
+      maxStillJoins: 13,
+      ground: () => 2,
+    }),
+    eye = { x: 0, y: 1000, z: 0 },
+    matrix = new THREE.Matrix4(),
+    colour = new THREE.Color(),
+    poses = new Map();
+  let uploads = 0,
+    changedFrames = 0,
+    partialFrames = 0;
+  const gpu = WebGLAttributes({
+    createBuffer: () => ({}),
+    bindBuffer() {},
+    bufferData() {
+      uploads++;
+    },
+    bufferSubData() {
+      uploads++;
+    },
+  });
+  function checkUploads(mesh) {
+    uploads = 0;
+    gpu.update(mesh.instanceMatrix, 0);
+    gpu.update(mesh.instanceColor, 0);
+    assert.ok(uploads <= 1, 'matrix and tint share one physical upload');
+    changedFrames += uploads;
+  }
+  function draw(t, view) {
+    herd.update(t, 1 / 60, eye, view);
+    let standing = 0,
+      total = 0;
+    const seen = new Set();
+    for (const mesh of herd.group.children) {
+      if (!mesh.visible) continue;
+      total += mesh.count;
+      if (mesh.userData.still) {
+        checkUploads(mesh);
+        standing += mesh.count;
+      }
+      for (let slot = 0; slot < mesh.count; slot++) {
+        mesh.getMatrixAt(slot, matrix);
+        mesh.getColorAt(slot, colour);
+        const key = matrix.elements[12] + ',' + matrix.elements[14];
+        assert.ok(!seen.has(key), 'each visible beast is drawn once');
+        seen.add(key);
+        const tint = colour.getHex();
+        if (poses.has(key)) assert.equal(tint, poses.get(key));
+        else poses.set(key, tint);
+        assert.equal(matrix.elements[13], 2);
+        if (!mesh.userData.still)
+          assert.ok([0, -1].includes(mesh.geometry.attributes.runFrame.getX(slot)), 'waiting beasts use the standing pose');
+      }
+    }
+    if (standing && standing < total) partialFrames++;
+    return { standing, total };
+  }
+  const end = herdRunStill(run) + 1;
+  let result = draw(end);
+  assert.equal(result.standing, 13);
+  assert.equal(result.total, run.count);
+  const half = { intersectsSphere: sphere => sphere.center.x < PLAN.centre[0] };
+  for (let i = 0; i < Math.ceil(run.count / 13) + 2; i++) result = draw(end, half);
+  assert.ok(result.total > 0 && result.total < run.count);
+  assert.equal(result.standing, result.total);
+  for (let i = 0; i < Math.ceil(run.count / 13) + 2; i++) result = draw(end);
+  assert.equal(result.standing, run.count);
+  assert.equal(result.total, run.count);
+  assert.ok(changedFrames > 2 && partialFrames > 2, 'both partial uploads and delayed joins were exercised');
+  // Play the staggered halt continuously after the backward seek, with both shadowed and unshadowed batches.
+  let previous = 0;
+  for (let t = PLAN.haltAt - 2; t <= end; t += 1 / 60) {
+    herd.update(t, 1 / 60, { x: PLAN.centre[0] + 70, z: PLAN.centre[1] });
+    let standing = 0,
+      total = 0;
+    for (const mesh of herd.group.children) {
+      if (!mesh.visible) continue;
+      if (mesh.userData.still) {
+        checkUploads(mesh);
+        standing += mesh.count;
+      }
+      total += mesh.count;
+    }
+    assert.equal(total, run.count);
+    assert.ok(standing - previous <= 13);
+    previous = standing;
+  }
+  assert.equal(previous, run.count);
   herd.dispose();
 });
 
