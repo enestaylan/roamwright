@@ -117,7 +117,7 @@ case "${1:-}" in
       "${PREFIX}_BASE=" \
       "${PREFIX}_BASE2=" \
       "${PREFIX}_EXTRA=" \
-      "$RUNNER" "$FLIGHT_SCRIPT" --chrome --smoke ${GUARD_SMOKE_ARGS:-} ${GUARD_ROUTES:+"--routes=$GUARD_ROUTES"}
+      "$RUNNER" "$FLIGHT_SCRIPT" --chrome --smoke ${GUARD_BUDGET:+"--budget=$GUARD_BUDGET"} ${GUARD_SMOKE_ARGS:-} ${GUARD_ROUTES:+"--routes=$GUARD_ROUTES"}
     ;;
   '' | keep) ;;
   *)

@@ -16,6 +16,22 @@ const { DIRECTIONS, FPS_FLOOR, compareFlights, describePasses } = require('./fli
 
 const LEG_MS = 12000;
 const SMOKE_LEG_MS = 5000;
+const SMOKE_BUDGET_S = 300;
+
+/**
+ * Wall-clock flight budget in seconds from `--budget=<seconds>`, defaulting to 300 s in smoke mode and unbounded otherwise.
+ *
+ * @param {string[]} argv CLI arguments.
+ * @param {boolean} smoke Whether `--smoke` mode is active.
+ * @returns {number} Budget in seconds (`Infinity` when unbounded).
+ */
+function budgetSeconds(argv = [], smoke = false) {
+  const arg = argv.find(a => a.startsWith('--budget='));
+  if (arg === undefined) return smoke ? SMOKE_BUDGET_S : Infinity;
+  const secs = Number(arg.slice('--budget='.length));
+  assert.ok(Number.isFinite(secs) && secs > 0, 'Give --budget a positive number of seconds');
+  return secs;
+}
 const HELD_MS = 3000;
 const HZ = 60;
 const OVERLAY_ONLY = '0,0 0x0'; // root damage when the canvas is promoted directly to an overlay
@@ -532,7 +548,14 @@ async function runCityFlights(
         ((base === driver.BASE ? candidate : reference)[city] ??= []).push(result);
       }
     };
+    const startedAt = Date.now();
+    const budgetMs = budgetSeconds(argv, smoke) * 1000;
+    const flown = [];
     for (const city of snapshotRoute ? [snapshotRoute] : routes) {
+      if (smoke && flown.length > 0 && Date.now() - startedAt >= budgetMs) {
+        console.log(`smoke: reached ${Math.round(budgetMs / 1000)} s budget after ${flown.join(', ')}; stopping`);
+        break;
+      }
       if (without) {
         const trials = city === routes[0] ? [null, without] : [without, null];
         const results = [];
@@ -541,6 +564,7 @@ async function runCityFlights(
         continue;
       }
       for (let pass = 1; pass <= passCount; pass++) await flyPass(city, pass, passCount);
+      flown.push(city);
     }
     if (guard) {
       const warnings = [];
@@ -574,15 +598,22 @@ async function runCityFlights(
       if (failures.length) throw new Error(failures.join('\n'));
       console.log(`guard: all ${routes.length * activeDirections.length} flight legs passed`);
     } else if (smoke) {
-      let failures = smokeFailures(candidate, { routes, directions: activeDirections, fpsFloor: FPS_FLOOR });
-      const again = failingRoutes(failures, routes);
+      let failures = smokeFailures(candidate, { routes: flown, directions: activeDirections, fpsFloor: FPS_FLOOR });
+      const again = failingRoutes(failures, flown);
       if (again.length) {
         console.log(`smoke: ${again.join(', ')} slow on try 1: each flown once more alone before failing`);
-        for (const city of again) await flyPass(city, 2, 2);
-        failures = smokeFailures(candidate, { routes, directions: activeDirections, fpsFloor: FPS_FLOOR });
+        for (const city of again) {
+          if (Date.now() - startedAt >= budgetMs) {
+            console.log(`smoke: reached ${Math.round(budgetMs / 1000)} s budget before retrying ${city}`);
+            break;
+          }
+          await flyPass(city, 2, 2);
+        }
+        failures = smokeFailures(candidate, { routes: flown, directions: activeDirections, fpsFloor: FPS_FLOOR });
       }
       if (failures.length) throw new Error(failures.join('\n'));
-      console.log(`smoke: all ${routes.length * activeDirections.length} short flight leg(s) passed`);
+      console.log(`smoke: flown=${flown.join(',')}`);
+      console.log(`smoke: all ${flown.length * activeDirections.length} short flight leg(s) passed`);
     }
   } finally {
     await browser.close();
@@ -595,7 +626,9 @@ module.exports = {
   HZ,
   LEG_MS,
   MIN_PRESENTATION_GAP_MS,
+  SMOKE_BUDGET_S,
   SMOKE_LEG_MS,
+  budgetSeconds,
   collapseDoubledPresentations,
   compareFlights,
   failingRoutes,

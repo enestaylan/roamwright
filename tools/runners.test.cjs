@@ -396,7 +396,19 @@ fi
   );
   const run = spawnSync(
     'python3',
-    [path.join(TOOLS_DIR, 'phone-guard.py'), '--baseline', baseline, '--sim', sim, '--places', 'location/harbour', '--only', '--smoke'],
+    [
+      path.join(TOOLS_DIR, 'phone-guard.py'),
+      '--baseline',
+      baseline,
+      '--sim',
+      sim,
+      '--port',
+      '18764',
+      '--places',
+      'location/harbour',
+      '--only',
+      '--smoke',
+    ],
     { encoding: 'utf8' },
   );
   assert.equal(run.status, 0, run.stdout + run.stderr);
@@ -408,6 +420,42 @@ fi
     'only harbour was measured, not citadel',
   );
   assert.deepEqual(calls, ['location/harbour 15 probe=count', 'location/harbour 35 probe=route', 'location/harbour 35 probe=route']);
+
+  // Verify --budget stops after elapsed time instead of running remaining places.
+  fs.writeFileSync(callsLog, '');
+  const slowSim = path.join(tmp, 'slow-sim.sh');
+  fs.writeFileSync(
+    slowSim,
+    `#!/bin/sh
+[ "$1" = --stop ] && exit 0
+printf '%s %s\\n' "$1" "$5" >> ${JSON.stringify(callsLog)}
+sleep 1.1
+echo "LOG note probe at harbour, medium: 58 58 58 frames shown"
+`,
+    { mode: 0o755 },
+  );
+  const budgeted = spawnSync(
+    'python3',
+    [
+      path.join(TOOLS_DIR, 'phone-guard.py'),
+      '--baseline',
+      baseline,
+      '--sim',
+      slowSim,
+      '--port',
+      '18764',
+      '--places',
+      'location/harbour,location/citadel',
+      '--only',
+      '--smoke',
+      '--budget',
+      '1',
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(budgeted.status, 0, budgeted.stdout + budgeted.stderr);
+  assert.match(budgeted.stdout, /reached 1 s budget/);
+  assert.deepEqual(fs.readFileSync(callsLog, 'utf8').trim().split('\n'), ['location/harbour probe=count']);
 });
 
 test('ios-sim.sh checks its port only after it holds the turn, so a queued run waits instead of failing on the run before', () => {

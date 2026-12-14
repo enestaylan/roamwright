@@ -6,7 +6,9 @@ const fs = require('fs'),
   path = require('path');
 const { stringifyYaml } = require('./yaml.cjs');
 const {
+  SMOKE_BUDGET_S,
   SMOKE_LEG_MS,
+  budgetSeconds,
   collapseDoubledPresentations,
   compareFlights,
   failingRoutes,
@@ -501,4 +503,9 @@ test('smoke flight evaluates one short leg and retries a slow route once before 
   assert.deepEqual(failingRoutes(firstFail, ['harbour', 'citadel']), ['harbour']);
   assert.deepEqual(smokeFailures({ harbour: [slowPass, fastPass], citadel: [fastPass] }, { routes: ['harbour', 'citadel'] }), []);
   assert.equal(smokeFailures({ harbour: [slowPass, slowPass], citadel: [fastPass] }, { routes: ['harbour', 'citadel'] }).length, 1);
+
+  assert.equal(budgetSeconds(['--smoke'], true), SMOKE_BUDGET_S);
+  assert.equal(budgetSeconds(['--guard'], false), Infinity);
+  assert.equal(budgetSeconds(['--smoke', '--budget=180'], true), 180);
+  assert.throws(() => budgetSeconds(['--budget=0'], true), /positive number of seconds/);
 });

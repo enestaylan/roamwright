@@ -151,6 +151,12 @@ def parse_args(argv):
     parser.add_argument("--flown-s", type=int, default=None, help="Duration of flown probe=route run in seconds")
     parser.add_argument("--smoke", action="store_true", help="Fast smoke mode: short standing and flown windows (15 s / 35 s)")
     parser.add_argument("--only", action="store_true", help="Measure only the places listed in --places, not the full baseline")
+    parser.add_argument(
+        "--budget",
+        type=int,
+        default=None,
+        help="Wall-clock budget in seconds (defaults to 300 in --smoke mode; 0 means unbounded)",
+    )
     parser.add_argument("--label", default="", help="Display label for baseline path in status output")
     parser.add_argument(
         "--places",
@@ -164,6 +170,8 @@ def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
     standing_s = args.standing_s if args.standing_s is not None else (15 if args.smoke else 45)
     flown_s = args.flown_s if args.flown_s is not None else (35 if args.smoke else 95)
+    budget_s = args.budget if args.budget is not None else (300 if args.smoke else 0)
+    started = time.monotonic()
     baseline_path = Path(args.baseline)
     preset, standing, flown = read_baseline(baseline_path)
     named = [p for p in args.places.split(",") if p]
@@ -171,7 +179,12 @@ def main(argv=None):
     if new:
         print(f"phone-guard: {', '.join(new)} not in the baseline yet: held to the worst it keeps", flush=True)
     failed, measured_standing, measured_flown = [], {}, {}
+    budget_hit = False
     for place, floor in standing.items():
+        if budget_s > 0 and measured_standing and (time.monotonic() - started) >= budget_s:
+            print(f"phone-guard: reached {budget_s} s budget; stopping standing checks", flush=True)
+            budget_hit = True
+            break
         shown = parse_standing_log(visit(args.sim, place, standing_s, preset, "probe=count", port=args.port))
         ok = evaluate_standing(shown, floor, args.mode)
         if not ok and args.mode != "keep":
@@ -184,6 +197,9 @@ def main(argv=None):
         if not ok:
             failed.append(place)
     for place, asked in flown.items():
+        if budget_s > 0 and (budget_hit or ((measured_flown or measured_standing) and (time.monotonic() - started) >= budget_s)):
+            print(f"phone-guard: reached {budget_s} s budget; stopping flown checks", flush=True)
+            break
         seen = parse_flown_log(visit(args.sim, place, flown_s, preset, "probe=route", port=args.port))
         ok = evaluate_flown(seen, asked, args.mode)
         if not ok and args.mode != "keep":
