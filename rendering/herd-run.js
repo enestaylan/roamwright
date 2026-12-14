@@ -10,12 +10,11 @@ import { placeAt, placement } from '../geometry/placement.js';
 import { SCENE_HORSE_IDLE } from '../motion/horse-action.js';
 import { horsePose } from '../motion/animal-bearing.js';
 import { HERD_RUN_CUE_KINDS, herdRunAt, herdRunState } from '../motion/herd-run.js';
-import { packRunLevel } from '../motion/run-pose-atlas.js';
 import { disposeRunFrames, runFrameGeometry, runPoseMaterials } from './herd-run-poses.js';
-import { onCardOnly } from './textures.js';
-import { poseBinder } from './crowd-herd.js';
 import { updateInstanceMirrorBox } from './planar-water-fit.js';
 import { sendPlacedInstances } from './mirror-bounds.js';
+
+export { bindRunLook } from './herd-run-poses.js';
 
 const MOVING = 0.15, // metres a second above which a beast is drawn from its paces
   FIRST_ROOM = 32, // instances a batch has room for before it first grows
@@ -48,35 +47,6 @@ function poseMesh(geo, material, room, casts) {
   mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
   mesh.name = casts ? 'herd run' : 'herd run unshadowed';
   return mesh;
-}
-
-/**
- * Binds a look's cast arrays (`runArrays`) as geometries, once; every herd of that look draws from them.
- * @param {object} arrays What `runArrays` returned.
- * @returns {object} Each level's standing geometry, vertex texture and frame indices for its paces and cues.
- */
-export function bindRunLook(arrays) {
-  return {
-    levels: arrays.levels.map(source => {
-      const level = source.atlas ? source : packRunLevel(source),
-        { data, width, height, vertices } = level.atlas,
-        texture = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.FloatType),
-        { paces, cues } = level;
-      onCardOnly(texture);
-      texture.needsUpdate = true;
-      return {
-        stand: poseBinder(level)(level.stand),
-        texture,
-        vertices,
-        paces,
-        cues,
-        upTo: paces.map((p, i) => (i + 1 < paces.length ? Math.sqrt(p.speed * paces[i + 1].speed) : Infinity)),
-        from: level.from,
-        most: level.most,
-      };
-    }),
-    figure: arrays.figure ?? null,
-  };
 }
 
 /**

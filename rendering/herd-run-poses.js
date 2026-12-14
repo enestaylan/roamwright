@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { packRunLevel } from '../motion/run-pose-atlas.js';
+import { onCardOnly } from './textures.js';
+import { poseBinder } from './crowd-herd.js';
 
 // All instances in a body level share this table. A negative frame number also keeps that beast out of shadow passes.
 const declarations = /* glsl */ `
@@ -53,4 +56,33 @@ export function disposeRunFrames(geo) {
   geo.setIndex(null);
   for (const name of Object.keys(geo.attributes)) if (name !== 'runFrame') geo.deleteAttribute(name);
   geo.dispose();
+}
+
+/**
+ * Binds a look's cast arrays (`runArrays`) as geometries, once; every herd of that look draws from them.
+ * @param {object} arrays What `runArrays` returned.
+ * @returns {object} Each level's standing geometry, vertex texture and frame indices for its paces and cues.
+ */
+export function bindRunLook(arrays) {
+  return {
+    levels: arrays.levels.map(source => {
+      const level = source.atlas ? source : packRunLevel(source),
+        { data, width, height, vertices } = level.atlas,
+        texture = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.FloatType),
+        { paces, cues } = level;
+      onCardOnly(texture);
+      texture.needsUpdate = true;
+      return {
+        stand: poseBinder(level)(level.stand),
+        texture,
+        vertices,
+        paces,
+        cues,
+        upTo: paces.map((p, i) => (i + 1 < paces.length ? Math.sqrt(p.speed * paces[i + 1].speed) : Infinity)),
+        from: level.from,
+        most: level.most,
+      };
+    }),
+    figure: arrays.figure ?? null,
+  };
 }
