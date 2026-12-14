@@ -377,9 +377,77 @@ export function keepCleft(plan, cleft) {
 }
 
 /**
+ * Keeps a navigable canal network's water and embankments free of houses, lanes and street paving.
+ * @param {object} plan - Town plan from `townPlan`.
+ * @param {Array<{ pts: Array<[number, number]>, width?: number, wallWidth?: number, margin?: number, halfWidth?: number }>} canals - Canal reaches in town coordinates.
+ * @returns {void}
+ */
+export function keepCanals(plan, canals) {
+  for (const canal of canals ?? []) {
+    const pts = canal.pts ?? [];
+    const reach = canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.margin ?? 1.5);
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [u0, v0] = pts[i];
+      const [u1, v1] = pts[i + 1];
+      const len = Math.hypot(u1 - u0, v1 - v0);
+      if (len < 0.01) continue;
+      stampRect(plan, (u0 + u1) / 2, (v0 + v1) / 2, len / 2 + reach, reach, (u1 - u0) / len, (v1 - v0) / len, KEPT);
+    }
+  }
+}
+
+// Returns true when any sample along segment a -> b falls inside a canal's exclusion corridor.
+function crossesCanal(canals, a, b, w) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const samples = Math.max(2, Math.ceil(len / 2));
+  for (const canal of canals) {
+    const pts = canal.pts ?? [];
+    const reach = (canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.margin ?? 1.5)) + w / 2;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [c0, d0] = pts[i];
+      const [c1, d1] = pts[i + 1];
+      const cl = Math.hypot(c1 - c0, d1 - d0);
+      if (cl < 0.01) continue;
+      const cu = (c1 - c0) / cl;
+      const cv = (d1 - d0) / cl;
+      for (let k = 0; k <= samples; k++) {
+        const u = a[0] + (b[0] - a[0]) * (k / samples) - c0;
+        const v = a[1] + (b[1] - a[1]) * (k / samples) - d0;
+        const t = Math.max(0, Math.min(cl, u * cu + v * cv));
+        if (Math.hypot(u - cu * t, v - cv * t) < reach) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function clipPolylineFromCanals(canals, pts, w) {
+  const pieces = [];
+  let piece = [pts[0]];
+  let len = 0;
+  const close = () => {
+    if (piece.length > 1 && len >= LEAST_LANE) pieces.push(piece);
+  };
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    if (crossesCanal(canals, a, b, w)) {
+      close();
+      piece = [b];
+      len = 0;
+    } else {
+      piece.push(b);
+      len += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    }
+  }
+  close();
+  return pieces;
+}
+
+/**
  * Lays out a walled town's occupancy grid: reserved areas, perimeter wall margins, paved squares, arterial streets, and
- * wandering district lanes clipped clear of street frontages.
- * @param {object} p - City plan descriptor (`{ half, depth, inland?, town: { margin, kept, squares, streets, districts } }`).
+ * wandering district lanes clipped clear of street frontages (and optional navigable canals in `p.canals`).
+ * @param {object} p - City plan descriptor (`{ half, depth, inland?, canals?, town: { margin, kept, squares, streets, districts } }`).
  * @param {() => number} rng - Seeded random generator.
  * @param {Array<object>} [open=[]] - Additional open/reserved rectangles `{ u, v, w, d, paved? }` kept clear of houses.
  * @returns {object} Populated town plan.
@@ -404,28 +472,32 @@ export function layTown(p, rng, open = []) {
     stampLine(plan, s.pts, s.w, s.earth ? LANE : STREET);
     plan.lines.push({ ...s, kind: 'street' });
   }
+  if (p.canals?.length) keepCanals(plan, p.canals);
   for (const d of t.districts) {
     for (const lane of districtLanes(plan, rng, d)) {
       const w = d.lane * (0.85 + rng() * 0.3);
-      for (const pts of lanePieces(t.streets, lane, w)) {
-        for (let i = 0; i + 1 < pts.length; i++) {
-          const [u0, v0] = pts[i];
-          const [u1, v1] = pts[i + 1];
-          const len = Math.hypot(u1 - u0, v1 - v0);
-          stampRect(
-            plan,
-            (u0 + u1) / 2,
-            (v0 + v1) / 2,
-            len / 2 + w / 2,
-            w / 2,
-            (u1 - u0) / len,
-            (v1 - v0) / len,
-            d.cobbled ? STREET : LANE,
-            -1,
-            true,
-          );
+      for (const piece of lanePieces(t.streets, lane, w)) {
+        const cleanPieces = p.canals?.length ? clipPolylineFromCanals(p.canals, piece, w) : [piece];
+        for (const pts of cleanPieces) {
+          for (let i = 0; i + 1 < pts.length; i++) {
+            const [u0, v0] = pts[i];
+            const [u1, v1] = pts[i + 1];
+            const len = Math.hypot(u1 - u0, v1 - v0);
+            stampRect(
+              plan,
+              (u0 + u1) / 2,
+              (v0 + v1) / 2,
+              len / 2 + w / 2,
+              w / 2,
+              (u1 - u0) / len,
+              (v1 - v0) / len,
+              d.cobbled ? STREET : LANE,
+              -1,
+              true,
+            );
+          }
+          plan.lines.push({ pts, w, kind: 'lane', district: d.id });
         }
-        plan.lines.push({ pts, w, kind: 'lane', district: d.id });
       }
     }
   }

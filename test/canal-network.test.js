@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { mulberry32 } from '../math/random.js';
+import { GB } from '../geometry/builder.js';
+import { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCanalNetwork } from '../geometry/canal-network.js';
+import { townFrame } from '../geometry/land-town-ground.js';
+import { TOWN_CELL, keepCanals, layTown } from '../geometry/town-plan.js';
+import { townLots } from '../geometry/town-lots.js';
+
+const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
+
+test('canalReachRuns splits polylines cleanly at bends, max step and requested chainages', () => {
+  const pts = [
+    [0, 0],
+    [40, 0],
+    [40, 30],
+  ];
+  const runs = canalReachRuns(pts, { step: 12, breaks: [15, 55] });
+  assert.ok(runs.every(r => r.len <= 12 + 1e-9));
+  assert.ok(
+    near(
+      runs.reduce((sum, r) => sum + r.len, 0),
+      70,
+    ),
+  );
+  assert.ok(runs.some(r => near(r.s1, 15)));
+  assert.ok(runs.some(r => near(r.s1, 55)));
+
+  const sMid = canalSampleAt(pts, 50);
+  assert.ok(near(sMid.u, 40) && near(sMid.v, 10));
+  assert.ok(near(sMid.du, 0) && near(sMid.dv, 1));
+  assert.ok(near(sMid.nu, -1) && near(sMid.nv, 0));
+});
+
+test('buildCanalNetwork builds cut canals, rings, stairs, locks, street and high bridges, galleries, bulges and still water', () => {
+  const grey = new GB();
+  const wood = new GB();
+  const iron = new GB();
+  const solids = [];
+  const K = {
+    f: townFrame({ id: 'canal-city', plan: { yaw: 0.2 }, x: 100, z: 200 }),
+    Y: () => 6,
+    grey,
+    wood,
+    iron,
+    orders: [],
+    sp: { decks: [] },
+    solid: (...b) => solids.push(b),
+  };
+
+  const { buildCanalNetwork } = createCanalNetwork();
+  const out = buildCanalNetwork(K, {
+    seed: 11,
+    canals: [
+      {
+        id: 'main',
+        pts: [
+          [-50, 20],
+          [10, 20],
+          [50, 40],
+        ],
+        width: 9,
+        freeboard: 2.4,
+        ringStep: 8,
+        locks: [{ s: 32, length: 16, drop: 1.8 }],
+        stairs: [{ s: 14, side: 1 }],
+        bridges: [{ s: 52, width: 6.4 }],
+        highBridges: [{ s: 78, height: 11.5, width: 3.2 }],
+        galleries: [{ s0: 6, s1: 24, side: -1, tiers: 2 }],
+        bulges: [{ s: 64, side: 1, protrude: 1.0 }],
+      },
+    ],
+  });
+
+  assert.equal(K.orders.length, 1);
+  assert.equal(K.orders[0].mat, 'pool');
+  assert.equal(K.orders[0].shadow, false);
+  assert.equal(K.orders[0].mesh, out.water);
+  assert.ok(grey.count > 0 && wood.count > 0 && iron.count > 0 && out.water.count > 0);
+  assert.equal(out.locks.length, 1);
+  assert.ok(near(out.locks[0].upperY - out.locks[0].lowerY, 1.8));
+  assert.equal(out.bridges.length, 1);
+  assert.equal(out.highBridges.length, 1);
+  assert.ok(out.highBridges[0].deckY >= 6 + 11.5 - 1e-6);
+  assert.ok(solids.length > 4);
+  assert.ok(out.decks.length >= 6, 'lock footwalks, water stairs, street bridge, high bridge and gallery decks');
+
+  // Canal water stands below street level (Y = 6) and steps down past the lock
+  const wParts = out.water.parts(false);
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 1; i < wParts.position.length; i += 3) {
+    const y = wParts.position[i];
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  assert.ok(maxY < 6, `canal water (${maxY}) must sit below street level (6)`);
+  assert.ok(maxY - minY > CANAL_NETWORK.bedDepth + 1.2, 'water drops across the stepped lock');
+  for (const b of [grey, wood, iron, out.water]) {
+    const p = b.parts(false);
+    assert.ok(p.position.every(Number.isFinite));
+    assert.ok(p.normal.every(Number.isFinite));
+  }
+});
+
+test('town-plan keepCanals and layTown keep lots and lanes off canal water without changing towns without canals', () => {
+  const basePlan = {
+    half: 80,
+    depth: 120,
+    inland: true,
+    town: {
+      margin: 6,
+      kept: [],
+      squares: [{ u: 0, v: 60, w: 18, d: 18 }],
+      streets: [
+        {
+          pts: [
+            [-60, 60],
+            [60, 60],
+          ],
+          w: 6,
+        },
+        {
+          pts: [
+            [0, 10],
+            [0, 110],
+          ],
+          w: 6,
+        },
+      ],
+      districts: [
+        { id: 'west', u0: -70, u1: -4, v0: 10, v1: 110, lane: 3.4, spacing: 26, cobbled: true },
+        { id: 'east', u0: 4, u1: 70, v0: 10, v1: 110, lane: 3.4, spacing: 26, cobbled: true },
+      ],
+    },
+  };
+
+  // Identical when p.canals is omitted
+  const a = layTown(basePlan, mulberry32(42));
+  const b = layTown(basePlan, mulberry32(42));
+  assert.deepEqual(a.cells, b.cells);
+
+  // With a canal cutting along u = 28, water cells stay KEPT and zero house lots land on the canal
+  const canals = [
+    {
+      pts: [
+        [28, 8],
+        [28, 112],
+      ],
+      width: 9,
+      wallWidth: 1.2,
+      margin: 1.5,
+    },
+  ];
+  const withCanal = layTown({ ...basePlan, canals }, mulberry32(42));
+  for (let v = 14; v <= 106; v += 4) {
+    assert.equal(withCanal.at(28, v), TOWN_CELL.KEPT, `canal centreline at v=${v} stays KEPT even across streets`);
+  }
+  const lots = townLots(withCanal, mulberry32(99));
+  const footprints = canalFootprints(canals);
+  const half = footprints[0].halfWidth;
+  assert.ok(lots.length > 0, 'lots are still placed outside the canal');
+  for (const lot of lots) {
+    assert.ok(Math.abs(lot.u - 28) > half - 0.5, `lot at u=${lot.u} must not sit in the canal corridor`);
+  }
+
+  // Standalone keepCanals stamps KEPT cleanly
+  keepCanals(a, canals);
+  assert.equal(a.at(28, 50), TOWN_CELL.KEPT);
+});
