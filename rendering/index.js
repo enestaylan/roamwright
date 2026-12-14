@@ -137,6 +137,7 @@ export { createFrameBeasts } from './frame-beasts.js';
 // ── Crowds ───────────────────────────────────────────────────────────────
 export { createCrowdVisibility } from './crowd-visibility.js';
 export { createHerdRenderer, createHerdSkins } from './crowd-herd.js';
+export { HERD_RUN_DRAW_DEFAULTS, bindRunLook, createHerdRunRenderer } from './herd-run.js';
 export {
   DEFAULT_BEARERS,
   DEFAULT_BY_ROLE,

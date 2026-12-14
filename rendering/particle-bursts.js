@@ -56,7 +56,7 @@ const SMOKE_GREY = 0.1,
  * @param {string[]} [options.flashless=['earth']] Colours whose bursts light nothing round them.
  * @param {() => number} [options.share] The share of the particles asked for that are made, for a quality setting (1: all).
  * @param {() => number} [options.random=Math.random]
- * @returns {{ burst: Function, darkPuff: Function }}
+ * @returns {{ burst: Function, darkPuff: Function, whirl: Function, pall: Function }}
  */
 export function createParticleBursts({
   spawn,
@@ -382,5 +382,70 @@ export function createParticleBursts({
     }
   }
 
-  return { burst, darkPuff };
+  /**
+   * Dust drawn up into a turning column, as a herd's or a storm's dust corkscrews skyward: `n` puffs at the foot of a column at
+   * (x, y, z), `radius` metres across there, each thrown up at `rise` metres a second and round the column, the faster the wider;
+   * the column widens as it climbs and the wind takes it. Called again and again with `turn` (radians) moved on each time, the
+   * puffs born at each turn climb in a helix, and the column corkscrews.
+   */
+  function whirl(x, y, z, n, radius, rise, turn) {
+    n = Math.ceil(n * share());
+    groundColor(x, z, _soil);
+    for (let i = 0; i < n; i++) {
+      const a = turn + (i / n) * TAU + (rnd() - 0.5) * 0.4,
+        r = radius * (0.7 + 0.3 * rnd()),
+        round = rise * (0.45 + 0.25 * rnd()), // round the column, the way it turns
+        k = DUST_PALE * (0.9 + rnd() * 0.2);
+      spawn.x = x + Math.cos(a) * r;
+      spawn.y = y + rnd() * radius * 0.2;
+      spawn.z = z + Math.sin(a) * r;
+      spawn.vx = -Math.sin(a) * round + Math.cos(a) * rise * 0.12;
+      spawn.vy = rise * (0.8 + 0.4 * rnd());
+      spawn.vz = Math.cos(a) * round + Math.sin(a) * rise * 0.12;
+      spawn.life = 4.5 + rnd() * 2.5;
+      spawn.size = radius * (0.7 + rnd() * 0.5);
+      spawn.drag = 0.35;
+      spawn.r = Math.min(_soil[0] * k, 1);
+      spawn.g = Math.min(_soil[1] * k, 1);
+      spawn.b = Math.min(_soil[2] * k, 1);
+      spawn.grav = 0.6; // warm air carries it on up
+      spawn.e1 = -(0.3 + rnd() * 0.16);
+      spawn.e2 = 0;
+      spawn.e3 = 0.7;
+      put(pools.alpha);
+    }
+  }
+
+  /**
+   * Dust raised into a hanging pall, as a running herd or a marching host raises it: `n` broad puffs at (x, y, z), each about
+   * `size` metres across, thrown up at about `rise` metres a second, slow to settle and long carried by the wind, so that a stream
+   * of them laid along a herd's path hangs over it as one cloud and rolls away downwind once the herd has passed or stopped.
+   */
+  function pall(x, y, z, n, size, rise) {
+    n = Math.ceil(n * share());
+    groundColor(x, z, _soil);
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * TAU,
+        k = DUST_PALE * (1.05 + rnd() * 0.15);
+      spawn.x = x + Math.cos(a) * size * 0.3 * rnd();
+      spawn.y = y + rnd() * size * 0.25;
+      spawn.z = z + Math.sin(a) * size * 0.3 * rnd();
+      spawn.vx = Math.cos(a) * rise * 0.4;
+      spawn.vy = rise * (0.5 + rnd() * 0.7);
+      spawn.vz = Math.sin(a) * rise * 0.4;
+      spawn.life = 7 + rnd() * 4;
+      spawn.size = size * (0.6 + rnd() * 0.6);
+      spawn.drag = 0.55;
+      spawn.r = Math.min(_soil[0] * k, 1);
+      spawn.g = Math.min(_soil[1] * k, 1);
+      spawn.b = Math.min(_soil[2] * k, 1);
+      spawn.grav = -0.08; // the finest of it hangs
+      spawn.e1 = -(0.34 + rnd() * 0.18);
+      spawn.e2 = 0;
+      spawn.e3 = 0.8;
+      put(pools.alpha);
+    }
+  }
+
+  return { burst, darkPuff, whirl, pall };
 }

@@ -22,6 +22,18 @@ export { visitSkinnedVertices } from './skin-vertices.js';
 export { caninePose } from './animal-canine-bearing.js';
 export { catPose } from './animal-cat-bearing.js';
 export { herdArrays } from './animal-herd-cast.js';
+export { bakeHerdRunGround } from './herd-run-ground.js';
+export { cueFrames, runArrays, runFigure } from './animal-run-cast.js';
+export {
+  HERD_RUN_CUE,
+  HERD_RUN_CUE_KINDS,
+  HERD_RUN_DEFAULTS,
+  HERD_RUN_KIND,
+  herdRunAt,
+  herdRunState,
+  herdRunStill,
+  planHerdRun,
+} from './herd-run.js';
 export { CRAWLER_PACK_DEFAULTS, WALL_CRAWLER_DEFAULTS, createCrawlerPackMotion, createWallCrawlerMotion } from './crawler-pack.js';
 export { createCrawlFlight } from './flier-swarm-flight.js';
 export { CARPET_DEFAULTS, createCarpetFlight } from './flier-carpet-flight.js';
