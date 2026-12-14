@@ -8,8 +8,25 @@
 import { dim } from '../math/color.js';
 import { mulberry32 } from '../math/random.js';
 import { clamp, lerp, TAU } from '../math/scalar.js';
-import { wallGateFrames } from './fort-parts.js';
 import { C, TRS, defaultUnitShapes } from './primitives.js';
+
+// Projects each gate onto its nearest palisade leg, returning snapped coordinates, tangent and outward normal.
+function snapPalisadeGates(wall, gates) {
+  return gates.map(gate => {
+    let best = null;
+    for (let i = 0; i < wall.length - 1; i++) {
+      const [ax, az] = wall[i],
+        [bx, bz] = wall[i + 1],
+        length = Math.hypot(bx - ax, bz - az) || 1,
+        ux = (bx - ax) / length,
+        uz = (bz - az) / length,
+        t = Math.max(0, Math.min(length, (gate.x - ax) * ux + (gate.z - az) * uz)),
+        d = Math.hypot(ax + ux * t - gate.x, az + uz * t - gate.z);
+      if (!best || d < best.d) best = { d, leg: i, t, x: ax + ux * t, z: az + uz * t, ux, uz, nx: uz, nz: -ux };
+    }
+    return { ...gate, ...best };
+  });
+}
 
 /** Default log palisade proportions (metres) and weathered timber sRGB hex tones. */
 export const PALISADE_DEFAULTS = Object.freeze({
@@ -195,7 +212,7 @@ export function buildLogPalisade(builder, options) {
     rng = mulberry32(opts.seed ?? 19),
     shapes = opts.shapes ?? defaultUnitShapes(),
     railCol = C(opts.railColor, 0.08, rng),
-    snappedGates = points.length >= 2 ? wallGateFrames(points, opts.gates ?? []) : [],
+    snappedGates = points.length >= 2 ? snapPalisadeGates(points, opts.gates ?? []) : [],
     gateOut = [],
     decks = [],
     solids = [];
