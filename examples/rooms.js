@@ -169,6 +169,36 @@ async function hall() {
   return space;
 }
 
+function cellar() {
+  const R = kit.startRoom('cellar', { x: 100, z: 0 });
+  const stations = [
+    { x: 0, z: 3, floor: 0, half: 1.85, height: 3.3, damp: 0.8 },
+    { x: 0, z: -3, floor: 0, half: 1.85, height: 3.3, damp: 0.6 },
+    { x: 0, z: -5, floor: 0, half: 1, height: 2.6 },
+    { x: 0, z: -10, floor: 2.8, half: 1, height: 2.6, steps: 15 },
+    { x: 0, z: -12, floor: 2.8, half: 1, height: 2.6 },
+  ];
+  const niches = [-1, 1].map(side => ({ along: 4, side, sill: 1, wide: 1.4, high: 1, deep: 0.6 }));
+  kit.hewnPassage(R, { stations, niches, closed: { start: true, end: true }, seed });
+  for (const side of [-1, 1]) {
+    kit.jug(R, side * 2, 1, -0.7);
+    kit.candle(R, side * 1.98, 1, -1.3);
+    kit.barrel(R, side * 1.3, 0, -2.5);
+  }
+  kit.hangingLantern(R, 0, 2.4, -2, 3.3);
+  kit.hangingLantern(R, 0, 4.8, -10.6, 5.4);
+  R.maxTopY = 5.5;
+  return finish(R, {
+    name: 'Rock cellar',
+    spawn: { x: 0.35, z: 2.5, yaw: 0 },
+    bx: 2.5,
+    bz: 8,
+    cz: -4.5,
+    ground: (x, z) => kit.passageAt(stations, x, z)?.floor ?? 0,
+    ceiling: (x, z) => kit.passageAt(stations, x, z)?.height ?? 3.3,
+  });
+}
+
 const spaces = [];
 const finish = (R, def) =>
   finishRoom(R, def, {
@@ -177,7 +207,7 @@ const finish = (R, def) =>
     warm: async group => renderer.compile(group, camera),
     updateLight: (runtime, dt) => updateRoomLight(runtime, dt, sky),
   });
-const rooms = { small: await smallRoom(), hall: await hall() };
+const rooms = { small: await smallRoom(), hall: await hall(), cellar: await cellar() };
 
 // Real engine fire inside the small room's hearth, using the fire site emitted by kit.hearth().
 const noiseTexture = createParticleNoiseTexture({ noise, size: 128 });
@@ -231,6 +261,10 @@ function enter(name) {
     camera.position.set(-2.35, 1.48, 2.02);
     controls.target.set(narrow ? 0.15 : 0.75, 1.08, -1.65);
     roomFill.position.set(1.2, 2.1, 0.2);
+  } else if (name === 'cellar') {
+    camera.position.set(s.x, 1.55, s.z);
+    controls.target.set(space.cx, 1.42, 0);
+    roomFill.position.set(space.cx, 2.3, -1.9);
   } else {
     camera.position.set(s.x, 2.2, s.z);
     controls.target.set(space.cx, 2.6, space.cz);
@@ -247,7 +281,8 @@ const urlParams = new URL(location.href).searchParams;
 let night = urlParams.has('night');
 hourBtn.addEventListener('click', () => setHour((night = !night)));
 setHour(night);
-enter(urlParams.get('room') === 'hall' ? 'hall' : 'small');
+const initialRoom = urlParams.get('room');
+enter(Object.hasOwn(rooms, initialRoom) ? initialRoom : 'small');
 
 function resize() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));

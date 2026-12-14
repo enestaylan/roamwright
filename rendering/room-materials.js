@@ -77,13 +77,14 @@ export function windowGlassMaterial(sky, { backlight = 0, condensation = false, 
 /**
  * Makes the materials of a world's rooms, shared by every room: make them once.
  * @param {object} [options]
- * @param {{ stone?: THREE.Material, wood?: THREE.Material, cloth?: THREE.Material, plain?: THREE.Material }} [options.shared] -
- * The world's own materials for these surfaces, copied before the room's light is added to them.
+ * @param {{ stone?: THREE.Material, rock?: THREE.Material, wood?: THREE.Material, cloth?: THREE.Material, plain?: THREE.Material }} [options.shared] -
+ * The world's own materials for these surfaces, copied before the room's light is added to them: `rock` the living rock a
+ * passage is cut through (its dressed `stone` where the world gives none).
  * @param {{ plaster?: () => THREE.Material, polished?: () => THREE.Material }} [options.own] - Makers of materials for rooms alone
  * (a limewash, polished stone), which the room's light is added to in place; each is made in its turn, after the copies.
  * @param {{ uSky: { value: THREE.Color }, uNight: { value: number } }} [options.sky] - The world's uniforms of the sky's colour
  * and of the night, which the windows' glass reads.
- * @returns {object} `{ uniforms, stone, wood, cloth, plain, plaster, polished, metal, glass, flame }`: `uniforms` what every one
+ * @returns {object} `{ uniforms, stone, rock, wood, cloth, plain, plaster, polished, metal, glass, flame }`: `uniforms` what every one
  * of them reads of the room's light (`createInteriorLightUniforms`), written each frame by `updateRoomLight`.
  */
 export function createRoomMaterials({
@@ -97,6 +98,7 @@ export function createRoomMaterials({
     made = (name, roughness) => patchInteriorMaterial(own[name] ? own[name]() : plainSurface(roughness), uniforms);
   const materials = { uniforms };
   materials.stone = copied('stone');
+  materials.rock = shared.rock ? copied('rock') : materials.stone;
   materials.wood = copied('wood');
   materials.cloth = copied('cloth');
   materials.plain = copied('plain');
@@ -109,7 +111,7 @@ export function createRoomMaterials({
   materials.glass = windowGlassMaterial(sky);
   materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(FLAME_GAIN, FLAME_GAIN, FLAME_GAIN) }); // its hue in its vertex colour
   // Mark shared across rooms (in a WeakSet, not on userData) so releasing one room's meshes leaves compiled programs warm.
-  for (const key of ['stone', 'wood', 'cloth', 'plain', 'plaster', 'polished', 'metal', 'glass', 'flame']) {
+  for (const key of ['stone', 'rock', 'wood', 'cloth', 'plain', 'plaster', 'polished', 'metal', 'glass', 'flame']) {
     markSharedMaterial(materials[key]);
   }
   return materials;
