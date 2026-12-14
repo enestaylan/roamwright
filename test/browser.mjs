@@ -300,9 +300,28 @@ try {
             assert.deepEqual(errors, [], kind + ' runs in the motion example');
           }
         }
+        if (example === 'towns.html') {
+          let previous = captures.at(-1);
+          for (const name of ['Canal quarter', 'Sinking wing']) {
+            const button = page.getByRole('button', { name, exact: true });
+            await button.click();
+            assert.equal(await button.getAttribute('aria-pressed'), 'true', name + ' view activates');
+            const current = await page.screenshot({ style: 'header, footer, aside { visibility: hidden }', timeout: 60000 });
+            assert.ok(!current.equals(previous), name + ' changes the view');
+            previous = current;
+          }
+        }
+        if (example === 'ships.html') {
+          let previous = captures.at(-1);
+          const button = page.getByRole('button', { name: 'Longboat', exact: true });
+          await button.click();
+          assert.equal(await button.getAttribute('aria-pressed'), 'true', 'Longboat view activates');
+          const current = await page.screenshot({ style: 'header, footer, aside { visibility: hidden }', timeout: 60000 });
+          assert.ok(!current.equals(previous), 'Longboat changes the view');
+        }
         if (example === 'camps-and-villages.html') {
           let previous = captures.at(-1);
-          for (const name of ['Mountain village', 'Ring camp', 'Valley overview']) {
+          for (const name of ['Mountain village', 'Ring camp', 'Longhouse village', 'Valley overview']) {
             const button = page.getByRole('button', { name, exact: true });
             await button.click();
             assert.equal(await button.getAttribute('aria-pressed'), 'true', name + ' view activates');
@@ -313,7 +332,16 @@ try {
         }
         if (example === 'set-pieces.html') {
           let previous = captures.at(-1);
-          for (const name of ['Quarry pit', 'Ore tubs & tips', 'Ploughs', 'Siege lines', 'Aftermath', 'Steppe camp']) {
+          for (const name of [
+            'Ice crevasse',
+            'Freezing water',
+            'Quarry pit',
+            'Ore tubs & tips',
+            'Ploughs',
+            'Siege lines',
+            'Aftermath',
+            'Steppe camp',
+          ]) {
             const button = page.getByRole('button', { name, exact: true });
             await button.click();
             assert.equal(await button.getAttribute('aria-pressed'), 'true', name + ' view activates');

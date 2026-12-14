@@ -682,3 +682,37 @@ test('turf roundhouses retain their stone footing after the roof is lost', () =>
   assert.equal(count(ruin, 'roof'), 0);
   assert.ok(count(ruin, 'rubble') > 0);
 });
+
+test('unfinished dome option builds exposed ribs, partial shell and timber scaffold without altering finished domes', () => {
+  const kit = createHouseKit({
+    shapes,
+    styles: {
+      domed: {
+        material: 'stone',
+        storey: 3.2,
+        timber: 0,
+        jetty: 0,
+        shutters: 0,
+        shops: 0,
+        balconies: 0,
+        windowW: 0.9,
+        windowH: 1.4,
+        frame: 0x3b2c1e,
+        door: 0x2c2016,
+        trim: 0xa89c86,
+        dome: { rise: 0.9, laid: 'stone' },
+      },
+    },
+  });
+  const count = (p, kind) => p[KIT_KEYS.indexOf(kind)].position.length;
+  const finishedA = kit.housesFromSpecs([spec('dome', { style: 'domed', w: 12, d: 12, h: 7, seed: 5 })]).kits;
+  const finishedB = kit.housesFromSpecs([spec('dome', { style: 'domed', w: 12, d: 12, h: 7, seed: 5 })]).kits;
+  assert.deepEqual(finishedA[0].position, finishedB[0].position);
+
+  const unfinished = kit.housesFromSpecs([
+    spec('dome', { style: 'domed', w: 12, d: 12, h: 7, seed: 5, domeUnfinished: { share: 0.48, ribs: 12, scaffold: true } }),
+  ]).kits;
+  assertSound(unfinished);
+  assert.ok(count(unfinished, 'wood') > count(finishedA, 'wood'), 'mason scaffold adds timber around the dome');
+  assert.ok(count(unfinished, 'stone') > count(finishedA, 'stone'), 'exposed ribs add stone geometry');
+});

@@ -26,6 +26,7 @@ import { litShare } from 'roamwright/math/lit-share.js';
 import { sstep } from 'roamwright/math/scalar.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
 import { initExample } from './stage.js';
+import { CANAL_QUARTER, buildCanalQuarter, canalQuarterGround } from './towns-canal.js';
 
 const { canvas, renderer, camera, scene, worldGroup, seed, random, noise, hash, shapes } = initExample({
   fallbackSeed: 7,
@@ -50,7 +51,7 @@ function ground(x, z) {
   const hills =
     valley * (14 * noise.fbm(x * 0.008, z * 0.008, 4, 19) + 6 * noise.ridged(x * 0.005, z * 0.005, 3, 29)) +
     0.45 * Math.sin(x * 0.015) * Math.cos(z * 0.014) * sstep(10, 45, fromRoad);
-  return hills;
+  return canalQuarterGround(x, z, hills);
 }
 
 // Rolling meadow ground with worn roadside verges.
@@ -270,6 +271,10 @@ const wallMesh = new THREE.Mesh(stone.build(), new THREE.MeshStandardMaterial({ 
 wallMesh.castShadow = wallMesh.receiveShadow = true;
 worldGroup.add(wallMesh);
 
+// Navigable canal quarter (cut canals, mooring rings, lock, street & high tower bridges, tiered galleries,
+// bulging old stonework) and a subsiding palace wing with an unfinished scaffolded dome and leaning tower.
+const canalQuarter = buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, shapes, seed });
+
 // Trees framing the pastures around the village.
 scatterTrees({
   parent: worldGroup,
@@ -288,6 +293,7 @@ scatterTrees({
     return Math.abs(z - roadZ(x)) < 26 ||
       Math.hypot(x - 118, z - 22) < 22 ||
       Math.hypot(x - COMPOUND.x, z - COMPOUND.z) < COMPOUND.r + 4 ||
+      Math.hypot(x - CANAL_QUARTER.x, z - CANAL_QUARTER.z) < 72 ||
       Math.hypot(x + 42, z - 34) < 34
       ? null
       : [x, z];
@@ -371,7 +377,9 @@ const views = {
   compound: { eye: [118, 26, -18], target: [160, 2, -62] },
   terrace: { eye: [-190, 30, -44], target: [-224, 4, -58] },
   burned: { eye: [184, 10, 26], target: [216, 3, 4] },
+  ...canalQuarter.views,
 };
+const requestedView = params.get('view');
 
 const flyBtn = document.querySelector('#fly');
 let flying = false,
@@ -385,7 +393,7 @@ const rig = createOrbitCamera({
   renderer,
   scene,
   views,
-  initialView: 'street',
+  initialView: Object.hasOwn(views, requestedView) ? requestedView : 'street',
   groundAt: ground,
   minClearance: 2,
   minDistance: 8,
