@@ -328,3 +328,25 @@ test('braking beasts share one moving draw per body level and join the still dra
   );
   herd.dispose();
 });
+
+test('gathered run atlas indices reproduce every posed corner and its coat', t => {
+  t.mock.method(Math, 'random', () => 0.375);
+  const input = { ...INPUT, levels: [{ skin: 1, from: 0, cell: 0.8 }], figure: false },
+    [original] = runArrays(input).levels,
+    [packed] = runArrays({ ...input, atlas: true }).levels,
+    { index, atlas } = packed,
+    poses = [original.stand, ...original.paces.flatMap(p => p.frames), ...original.cues.flatMap(c => c.frames)];
+  assert.ok(atlas.vertices < index.length);
+  for (let i = 0; i < index.length; i++) {
+    const j = index[i];
+    assert.equal(packed.aTag[j], original.aTag[i]);
+    assert.deepEqual(packed.color.subarray(j * 3, j * 3 + 3), original.color.subarray(i * 3, i * 3 + 3));
+    for (let f = 0; f < poses.length; f++) {
+      const { position, normal } = poses[f],
+        offset = 4 * (f * atlas.vertices + j);
+      assert.deepEqual(atlas.data.subarray(offset, offset + 3), position.subarray(i * 3, i * 3 + 3));
+      const n = i * 3;
+      assert.equal(atlas.data[offset + 3], normal[n] + 128 + (normal[n + 1] + 128) * 256 + (normal[n + 2] + 128) * 65536);
+    }
+  }
+});

@@ -87,6 +87,9 @@ function runArrays(input, options = NO_ANIMAL_OPTIONS) {
       return { frames, stride, speed };
     }),
     cued = cues.map(({ kind, speed, seconds, moments }) => ({ kind, seconds, frames: cueFrames(H, kind, speed, seconds, moments, cast) }));
+  // Gathered corners in the same cell move together. Match their normals, colours, tags and bone weights too so an
+  // indexed draw can reuse a posed vertex without changing a seam or any frame of the completed cast.
+  if (input.atlas) for (let i = 0; i < levels.length; i++) if (plans[i]) welds[i] = weldOf(gatherWith(plans[i], skins[levels[i].skin]));
   const out = {
     levels: levels.map((l, k) => ({
       ...skinArrays(null, stand[k], welds[k]),
