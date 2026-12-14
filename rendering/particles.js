@@ -394,6 +394,7 @@ export function createParticleSystem({
     mesh.frustumCulled = false;
     mesh.renderOrder = additive ? additiveOrder : alphaOrder;
     mesh.layers.set(layer);
+    mesh.userData.warmWhenEmpty = true;
     scene.add(mesh);
     return {
       cap: capacity,
