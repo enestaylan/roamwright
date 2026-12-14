@@ -156,11 +156,19 @@ scatterTrees({
   sample: () => [(random() - 0.5) * 260, 44 + random() * 95],
 });
 
-// All four presets moored stern-on to the stone quay.
-let x = -38;
-for (const spec of [SHIP_PRESETS.rowingBoat, SHIP_PRESETS.cog, SHIP_PRESETS.threeMaster, SHIP_PRESETS.galley]) {
+// All five presets moored stern-on to the stone quay.
+let x = -46;
+let longboatX = -28;
+for (const [name, spec] of [
+  ['rowingBoat', SHIP_PRESETS.rowingBoat],
+  ['longboat', SHIP_PRESETS.longboat],
+  ['cog', SHIP_PRESETS.cog],
+  ['threeMaster', SHIP_PRESETS.threeMaster],
+  ['galley', SHIP_PRESETS.galley],
+]) {
   const ship = buildShip(oneOf({ ...spec, lateenYard: YARD_STOWED }, random), { riding: true });
-  x += spec.beam * 2 + 4.5;
+  x += spec.beam * 2 + 3.6;
+  if (name === 'longboat') longboatX = x;
   ship.group.position.set(x, 0, 2.5);
   if (ship.set && ship.furl) ship.set.visible = !(ship.furl.visible = true);
   ship.group.traverse(o => {
@@ -170,7 +178,7 @@ for (const spec of [SHIP_PRESETS.rowingBoat, SHIP_PRESETS.cog, SHIP_PRESETS.thre
     }
   });
   worldGroup.add(ship.group);
-  x += spec.beam * 2 + 4.5;
+  x += spec.beam * 2 + 3.6;
 }
 
 // Two boats sailing a visible loop just offshore across the bay.
@@ -218,10 +226,12 @@ createDaylightSky({
 });
 
 const views = {
-  harbour: { eye: [-44, 15.5, -42], target: [8, 5.2, 8] },
+  harbour: { eye: [-44, 15.5, -42], target: [4, 5.2, 8] },
+  longboat: { eye: [longboatX - 14, 5.4, -14], target: [longboatX + 1.5, 2.4, 2.5] },
   quayside: { eye: [52, 8.5, 16], target: [-6, 5.5, 4] },
   sailing: { eye: [36, 12, -16], target: [-8, 4, -56] },
 };
+const requestedView = new URLSearchParams(location.search).get('view');
 
 const rig = createOrbitCamera({
   camera,
@@ -229,7 +239,7 @@ const rig = createOrbitCamera({
   renderer,
   scene,
   views,
-  initialView: 'harbour',
+  initialView: Object.hasOwn(views, requestedView) ? requestedView : 'harbour',
   groundAt: (px, pz) => Math.max(0, groundAt(px, pz)),
   minClearance: 2,
   minDistance: 10,
