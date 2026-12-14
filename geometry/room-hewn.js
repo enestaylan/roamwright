@@ -106,6 +106,7 @@ export function createRoomHewn({ hash = createHash(), noise = defaultRockNoise()
    * @param {{ start?: boolean, end?: boolean }} [o.closed] - Which ends a face of rock closes.
    * @param {number} [o.ragged] - Metres the rock stands proud of or falls back from its cut (0.12).
    * @param {number} [o.tone] - The rock's sRGB hex; `damp` the wet rock's.
+   * @param {number} [o.damp] - The wet rock's sRGB hex.
    * @param {number} [o.seed] - The noise's salt.
    */
   function hewnPassage(R, { stations, niches = [], closed = {}, ragged = 0.12, tone = ROCK, damp = DAMP, seed = 7301 }) {
@@ -300,9 +301,13 @@ export function createRoomHewn({ hash = createHash(), noise = defaultRockNoise()
       edge = rows.map(row => row[i]),
       middle = edge.map(() => boss),
       tones = shades.map(shade => shade[i]);
-    rockSheet(R.B.rock, ahead > 0 ? [edge, middle] : [middle, edge], [tones, tones.map(t => dim(t, 0.8))], {
+    // Join the wall feet below the floor too, or the fan leaves a triangular opening at ankle height.
+    const centre = tones.map(t => dim(t, 0.8));
+    rockSheet(R.B.rock, ahead > 0 ? [edge, middle] : [middle, edge], ahead > 0 ? [tones, centre] : [centre, tones], {
       inside: END_INSIDE,
+      wrap: true,
     });
+    bar(R, f.x + f.rz * ahead * WALL_BAR, f.z - f.rx * ahead * WALL_BAR, f.half + WALL_BAR, WALL_BAR, Math.atan2(f.rz, -f.rx));
   }
 
   // The rock round a passage blocks the baked light, as boxes over its roof, under its floor and beside its walls every
@@ -342,8 +347,11 @@ export function createRoomHewn({ hash = createHash(), noise = defaultRockNoise()
           );
       }
       for (const side of [-1, 1]) {
-        const half = (a.half + b.half) / 2 + WALL_BAR;
-        bar(R, (a.x + b.x) / 2 + rx * side * half, (a.z + b.z) / 2 + rz * side * half, WALL_BAR, length / 2, turn);
+        // Follow a widening wall all the way to its ends, keeping the barrier out of the wider opening.
+        const half = (a.half + b.half) / 2 + WALL_BAR,
+          change = side * (b.half - a.half),
+          wallTurn = Math.atan2(dx + rx * change, dz + rz * change);
+        bar(R, (a.x + b.x) / 2 + rx * side * half, (a.z + b.z) / 2 + rz * side * half, WALL_BAR, Math.hypot(length, change) / 2, wallTurn);
       }
     }
   }
@@ -354,7 +362,7 @@ export function createRoomHewn({ hash = createHash(), noise = defaultRockNoise()
 function nicheAt(niches, side, along, up) {
   for (let i = 0; i < niches.length; i++) {
     const n = niches[i];
-    if (n.side === side && Math.abs(along - n.along) <= n.wide / 2 && up >= n.sill && up <= n.sill + n.high) return n;
+    if (n.side === side && Math.abs(along - n.along) <= n.wide / 2 + 1e-8 && up >= n.sill && up <= n.sill + n.high) return n;
   }
   return null;
 }

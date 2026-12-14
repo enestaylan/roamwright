@@ -88,7 +88,9 @@ test('niches are cut back into the walls, and the rock round the passage blocks 
   }
   assert.ok(deepest > 0.35, `the left niche reaches ${deepest.toFixed(2)} m back`);
   assert.ok(R.occluders.length >= 4 * 19, 'blocks of rock every two metres');
-  assert.equal(R.solid.length, 2 * (STATIONS.length - 1), 'a bar along each wall of each stretch');
+  assert.equal(R.solid.length, 2 * (STATIONS.length - 1) + 1, 'both walls and the closed end');
+  assert.equal(R.solid[0].z, 9.8, 'the end barrier starts where the passage ends');
+  assert.notEqual(R.solid[5].rot, R.solid[3].rot, 'the barrier turns with the widening wall');
   // fifty steps, each a box of twelve triangles
   assert.ok(position.length / 9 > 50 * 12);
 });
@@ -99,4 +101,11 @@ test('passageAt fills the object it is given', () => {
   assert.equal(got, out);
   assert.equal(out.floor, 0);
   assert.equal(out.segment, 3);
+});
+
+test('the closed end meets the floor across the full passage and faces the walker', () => {
+  const floorJoin = [...triangles(build().B.rock)].find(
+    ({ p }) => p.every(v => v[2] <= 10) && p.some(v => v[0] < 99.5 && v[1] < 0) && p.some(v => v[0] > 100.5 && v[1] < 0),
+  );
+  assert.ok(floorJoin && floorJoin.n[2] > 0);
 });
