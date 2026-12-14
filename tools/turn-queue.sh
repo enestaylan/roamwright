@@ -2,12 +2,17 @@
 # ios-sim.sh and a world's batch scripts). The turn is the directory <dir> (made atomically by mkdir, so a tool that only
 # checks `[ -d <dir> ]` still sees it), holding the holder's process id in <dir>/pid. Waiters queue in <dir>.queue/ by
 # ticket (<arrival time>-<pid>): only the oldest live ticket may take the turn, so a waiter is never overtaken by one that
-# came later, however their polls fall. A holder or a waiter whose process has ended is swept at once; a live holder keeps
-# the turn however long it runs. A turn with no pid file (taken by an older tool) is freed after 20 minutes, as before.
+# came later, however their polls fall. A holder or a waiter whose process has ended is swept at once with a one-line
+# notice on stderr; a live holder keeps the turn however long it runs. A turn with no pid file (taken by an older tool)
+# is freed after 20 minutes, as before.
 #
 #   . <engine>/tools/turn-queue.sh
 #   turn_take <dir> [most seconds, default 1800] [busy command]   # 0 holding the turn, 2 if it did not come in time
 #   turn_give <dir>
+#   turn_held <dir>                                               # 0 when a live holder holds <dir> (sweeps dead first)
+#   quiet_take <file> [pid]                                       # atomically writes holder pid into a quiet lock file
+#   quiet_held <file>                                             # 0 when held by a live holder (sweeps dead with notice)
+#   quiet_give <file> [pid]                                       # removes <file> unless another live holder owns it
 #
 # The busy command, when given, must also be false before the turn is taken (another kind of work this Mac is doing).
 # TURN_HOLDER names the holder's pid when it is not this shell ($$), e.g. a batch's parent.
@@ -17,7 +22,18 @@
 
 _turn_now() { perl -MTime::HiRes=time -e 'printf "%017.6f", time'; }
 
-_turn_alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
+_turn_alive() {
+  case ${1:-} in
+    '' | 0 | *[!0-9]*) return 1 ;;
+  esac
+  kill -0 "$1" 2>/dev/null
+}
+
+_turn_read_pid() {
+  _turn_rp=
+  [ -f "$1" ] && read -r _turn_rp _ <"$1" 2>/dev/null || true
+  printf '%s' "$_turn_rp"
+}
 
 # A turn named by a bare or relative name lives under $TMPDIR, never in the caller's folder: a turn named `sim` once left
 # sim/pid in a checkout, which stopped its ship.
@@ -43,19 +59,71 @@ _turn_within() {
 _turn_sweep() {
   for _turn_ticket in "$1.queue"/*; do
     [ -e "$_turn_ticket" ] || continue
-    _turn_alive "${_turn_ticket##*-}" || rm -f "$_turn_ticket"
+    _turn_tpid=${_turn_ticket##*-}
+    if ! _turn_alive "$_turn_tpid"; then
+      rm "$_turn_ticket" 2>/dev/null && echo "removed a stale $_turn_ticket left by pid $_turn_tpid" >&2
+    fi
   done
   [ -d "$1" ] || return 0
-  _turn_pid=$(cat "$1/pid" 2>/dev/null)
+  _turn_pid=$(_turn_read_pid "$1/pid")
   if [ -n "$_turn_pid" ]; then
-    _turn_alive "$_turn_pid" || {
-      rm -f "$1/pid" "$1/for"
-      rmdir "$1" 2>/dev/null
-    }
+    if ! _turn_alive "$_turn_pid"; then
+      if [ "$(_turn_read_pid "$1/pid")" = "$_turn_pid" ]; then
+        rm -f "$1/pid" "$1/for"
+        rmdir "$1" 2>/dev/null && echo "removed a stale $1 left by pid $_turn_pid" >&2
+      fi
+    fi
   else
-    find "$1" -maxdepth 0 -mmin +20 -exec rmdir {} \; 2>/dev/null
+    if [ -n "$(find "$1" -maxdepth 0 -mmin +20 2>/dev/null)" ]; then
+      rmdir "$1" 2>/dev/null && echo "removed a stale $1 left by pid unknown" >&2
+    fi
   fi
   return 0
+}
+
+turn_held() {
+  _turn_check=$(_turn_path "$1")
+  _turn_sweep "$_turn_check"
+  [ -d "$_turn_check" ]
+}
+
+quiet_take() {
+  _quiet_file=$1
+  _quiet_me=${2:-${TURN_HOLDER:-$$}}
+  mkdir -p "$(dirname "$_quiet_file")"
+  _quiet_tmp="$_quiet_file.tmp.$$"
+  printf '%s\n' "$_quiet_me" >"$_quiet_tmp" && mv -f "$_quiet_tmp" "$_quiet_file"
+}
+
+quiet_held() {
+  _quiet_file=$1
+  [ -e "$_quiet_file" ] || return 1
+  _quiet_pid=$(_turn_read_pid "$_quiet_file")
+  if [ -n "$_quiet_pid" ]; then
+    if _turn_alive "$_quiet_pid"; then
+      return 0
+    fi
+    if [ "$(_turn_read_pid "$_quiet_file")" = "$_quiet_pid" ] && rm "$_quiet_file" 2>/dev/null; then
+      echo "removed a stale $_quiet_file left by pid $_quiet_pid" >&2
+    fi
+    return 1
+  fi
+  if [ -n "$(find "$_quiet_file" -maxdepth 0 -mmin +20 2>/dev/null)" ]; then
+    rm "$_quiet_file" 2>/dev/null && echo "removed a stale $_quiet_file left by pid unknown" >&2
+    return 1
+  fi
+  return 0
+}
+
+quiet_give() {
+  _quiet_file=$1
+  _quiet_me=${2:-${TURN_HOLDER:-$$}}
+  [ -e "$_quiet_file" ] || return 0
+  _quiet_cur=$(_turn_read_pid "$_quiet_file")
+  if [ -n "$_quiet_cur" ] && [ "$_quiet_cur" != "$_quiet_me" ] && _turn_alive "$_quiet_cur"; then
+    return 0
+  fi
+  rm -f "$_quiet_file"
 }
 
 turn_take() {
@@ -64,7 +132,7 @@ turn_take() {
   _turn_busy=${3:-}
   _turn_me=${TURN_HOLDER:-$$}
   TURN_NESTED=
-  _turn_held=$(cat "$_turn_dir/pid" 2>/dev/null)
+  _turn_held=$(_turn_read_pid "$_turn_dir/pid")
   if _turn_alive "$_turn_held" && _turn_within "$_turn_me" "$_turn_held"; then
     TURN_NESTED=1
     return 0
@@ -96,6 +164,10 @@ turn_take() {
 turn_give() {
   [ -z "${TURN_NESTED:-}" ] || return 0
   _turn_gone=$(_turn_path "$1")
+  _turn_cur=$(_turn_read_pid "$_turn_gone/pid")
+  if [ -n "$_turn_cur" ] && [ "$_turn_cur" != "${TURN_HOLDER:-$$}" ] && _turn_alive "$_turn_cur"; then
+    return 0
+  fi
   rm -f "$_turn_gone/pid" "$_turn_gone/for"
   rmdir "$_turn_gone" 2>/dev/null || true
 }

@@ -187,7 +187,7 @@ ssh "$HOST" "
   $ENV_THERE
   $SWEEP
   $TAKE_TURN
-  trap 'rm -f ~/$WORK_DIR/turn-'\$TURN'.pid; rmdir ~/$WORK_DIR/turn-'\$TURN' 2>/dev/null' EXIT HUP INT TERM
+  trap '$RELEASE_TURN' EXIT HUP INT TERM
   find ~/$BUILDS/passed -type f -mtime +30 -delete 2>/dev/null
   cd ~/$DIR || exit 1
   $PW_ENV_THERE
