@@ -149,6 +149,23 @@ test('flight lifts from a deck, respects water and room ceilings and follows act
   assert.equal(a.player.y, 3.7);
 });
 
+test('a jumper stays below the roof of a low room and lands back on its raised floor', () => {
+  const s = createSpaces({ id: 'room', ground: () => 5, roofHeight: () => 2.2, flightRoom: 0.35 });
+  const a = createPlayer(s, { eye: 1.7 });
+  a.place(0, 0);
+  a.input.jump = true;
+  ticks(a, 1);
+  a.input.jump = false;
+  let peak = a.player.y;
+  for (let i = 0; i < 60; i++) {
+    ticks(a, 1);
+    peak = Math.max(peak, a.player.y);
+  }
+  assert.ok(Math.abs(peak - 6.85) < 1e-9);
+  assert.equal(a.player.y, 6.7);
+  assert.equal(a.player.grounded, true);
+});
+
 test('a separate flight envelope provides its own speed, floor and landing bounds', () => {
   const s = createSpaces({
     id: 'platform',

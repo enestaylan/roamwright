@@ -10,11 +10,12 @@ import { GB } from './builder.js';
 import { TRS } from './primitives.js';
 
 /**
- * The surfaces a room is built of, one geometry builder each, by the material it is drawn with: `stone`, `wood`, `plaster`,
+ * The surfaces a room is built of, one geometry builder each, by the material it is drawn with: `stone`, `rock` (the living
+ * rock a passage is cut through), `wood`, `plaster`,
  * `cloth`, `metal`, `polished` (polished stone), `glass` (a window's panes, lit by the sky beyond) and `flame` (a flame's or
  * a globe's glow, drawn unlit).
  */
-export const ROOM_SURFACES = Object.freeze(['stone', 'wood', 'plaster', 'cloth', 'metal', 'polished', 'glass', 'flame']);
+export const ROOM_SURFACES = Object.freeze(['stone', 'rock', 'wood', 'plaster', 'cloth', 'metal', 'polished', 'glass', 'flame']);
 
 /**
  * Starts a room: its builders by surface, and the lists its builders fill as it is laid out.

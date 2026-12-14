@@ -279,6 +279,7 @@ export { TERRACE_DEFAULTS, createTerraceFrame, planTerrace, wallAt } from './for
 export { createTerraceWall } from './fort-terrace-wall.js';
 export { createTerraceGates } from './fort-terrace-gates.js';
 export { createRoomKit } from './room-kit.js';
+export { passageAt } from './room-hewn.js';
 export { HALL_OLD_STONE_TONE, HALL_STONE_TONE, HALL_WALL_THICKNESS, createStoneHalls } from './room-halls.js';
 
 // ── Vessels ──────────────────────────────────────────────────────────────
