@@ -89,6 +89,7 @@ export function createHerdRunRenderer(config) {
     figureOf = new Int16Array(n).fill(-1), // the full figure a beast is drawn as, or -1
     place = placement();
   group.name = 'herd run';
+  const population = new Map();
   let seed = o.seed ?? 1;
   const rnd = () => {
     seed = (seed * 16807) % 2147483647;
@@ -96,6 +97,7 @@ export function createHerdRunRenderer(config) {
   };
   for (let i = 0; i < n; i++) {
     const L = looks[run.kind[i]];
+    population.set(L.look, (population.get(L.look) ?? 0) + 1);
     scale[i] = L.size * (1 + (rnd() - 0.5) * L.spread);
     tintOf[i] = Math.floor(rnd() * tints.length);
   }
@@ -116,10 +118,10 @@ export function createHerdRunRenderer(config) {
   const stills = [],
     stillOf = new Int32Array(n).fill(-1),
     stillSlot = new Int32Array(n);
-  function stillMesh(geo, casts) {
-    const mesh = poseMesh(geo, material, FIRST_ROOM, casts);
+  function stillMesh(geo, casts, room = FIRST_ROOM) {
+    const mesh = poseMesh(geo, material, room, casts);
     mesh.userData.still = true;
-    mesh.userData.owner = new Int32Array(FIRST_ROOM);
+    mesh.userData.owner = new Int32Array(room);
     mesh.userData.changed = [];
     group.add(mesh);
     stills.push(mesh);
@@ -129,8 +131,10 @@ export function createHerdRunRenderer(config) {
     if (drawn.has(L.look)) return drawn.get(L.look);
     const levels = L.look.levels.map((level, k) => {
       const far = k > 0,
+        // A distant view can put this look's whole population into one draw, then its standing draw as the ranks stop.
+        room = Number.isFinite(o.coarsestFrom) && k === L.look.levels.length - 1 ? Math.max(1, population.get(L.look) ?? 0) : FIRST_ROOM,
         materials = runPoseMaterials(material, level),
-        moving = movingMesh(level, materials, FIRST_ROOM),
+        moving = movingMesh(level, materials, room),
         slot = allMeshes.push(moving) - 1;
       return {
         body: level,
@@ -138,7 +142,7 @@ export function createHerdRunRenderer(config) {
         moving,
         slot,
         // standing still, in meshes of their own that keep what was placed in them from frame to frame (`stillAt`)
-        still: [stillMesh(level.stand, !far), ...(far ? [stillMesh(level.stand, true)] : [])],
+        still: [stillMesh(level.stand, !far, room), ...(far ? [stillMesh(level.stand, true)] : [])],
         paces: level.paces,
         upTo: level.upTo,
         cues: level.cues,

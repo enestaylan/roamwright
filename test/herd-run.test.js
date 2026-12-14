@@ -302,9 +302,14 @@ test('braking beasts share one moving draw per body level and join the still dra
       coarsestFrom: 90,
       shadowReach: 30,
     }),
-    eye = { x: PLAN.centre[0], y: 230, z: PLAN.centre[1] };
+    eye = { x: PLAN.centre[0], y: 230, z: PLAN.centre[1] },
+    prepared = new Set(herd.group.children);
   for (const time of [PLAN.haltAt - 3, PLAN.haltAt, PLAN.haltAt + 0.15]) {
     herd.update(time, 1 / 60, eye);
+    assert.ok(
+      herd.group.children.every(m => prepared.has(m)),
+      'the overhead view and the halt reuse the prepared buffers',
+    );
     const moving = herd.group.children.filter(m => m.visible && !m.userData.still);
     assert.equal(moving.length, 1, 'one body draw from above, including when ranks brake at different speeds');
     const mesh = moving[0],
@@ -317,5 +322,9 @@ test('braking beasts share one moving draw per body level and join the still dra
     if (time >= PLAN.haltAt) assert.ok(standing > 0 && mesh.count > 0);
   }
   herd.update(herdRunStill(run) + 1, 1 / 60, eye);
+  assert.ok(
+    herd.group.children.every(m => prepared.has(m)),
+    'the standing ranks fit the original buffers',
+  );
   herd.dispose();
 });
