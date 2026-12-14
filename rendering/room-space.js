@@ -76,6 +76,7 @@ export async function finishRoom(R, def, world) {
   await bakeRoomMeshesAsync(
     [
       { gb: B.stone, material: M.stone },
+      { gb: B.rock, material: M.rock ?? M.stone },
       { gb: B.wood, material: M.wood },
       { gb: B.plaster, material: M.plaster },
       { gb: B.cloth, material: def.linen ? M.cloth : M.plain },

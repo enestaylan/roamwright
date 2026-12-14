@@ -240,6 +240,13 @@ try {
         if (example === 'knowledge-graph.html') await page.waitForFunction(() => document.querySelector('.kg-status')?.hidden);
         // the canvas fills the page: a page shot skips Playwright's wait for a live canvas to hold still, which a busy Mac fails
         captures.push(await page.screenshot({ style: 'header, footer, aside { visibility: hidden }', timeout: 60000 }));
+        if (example === 'rooms.html') {
+          const cellar = page.getByRole('button', { name: 'Rock cellar', exact: true });
+          await cellar.click();
+          assert.equal(await cellar.getAttribute('aria-pressed'), 'true');
+          const shot = await page.screenshot({ style: 'header, footer, aside { visibility: hidden }', timeout: 60000 });
+          assert.ok(!shot.equals(captures.at(-1)), 'the rock cellar replaces the small room');
+        }
         if (example === 'props-and-plants.html') {
           const view = page.getByRole('button', { name: 'Scaffold', exact: true });
           await view.click();
