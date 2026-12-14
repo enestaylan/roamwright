@@ -445,17 +445,18 @@ export function createFarCrowdPair(scene, far, walk, cap, crowdMaterial, label, 
 }
 
 /**
- * Allocates distant, remote, and (when `pressCount > 0`) press far crowd batch pairs, appends them to `batches`,
- * and returns the named batch handles.
+ * Allocates distant, remote, and (when `pressCapacity > 0`) press far crowd batch pairs, appends them to `batches`,
+ * and returns the named batch handles. `pressCapacity` is the rows the press pair holds: the pressed members, or every member
+ * where far figures may be drawn in the press form (`createCrowdBatches`' `farPress`).
  */
-export function buildFarCrowdBatches(scene, fars, walkTextures, people, pressCount, crowdMaterial, batches) {
+export function buildFarCrowdBatches(scene, fars, walkTextures, people, pressCapacity, crowdMaterial, batches) {
   const [unshadowed, distant] = createFarCrowdPair(scene, fars[0], walkTextures[0], people, crowdMaterial, 'Crowd distant', true);
   const [remoteUnshadowed, remote] = createFarCrowdPair(scene, fars[1], walkTextures[1], people, crowdMaterial, 'Crowd remote', true);
   batches.push(distant, unshadowed, remote, remoteUnshadowed);
-  const hasPress = fars.length > 2 && pressCount > 0;
+  const hasPress = fars.length > 2 && pressCapacity > 0;
   // Packed press crowds skip the depth-first prepass so dense gatherings do not double their vertex submissions.
   const [pressUnshadowed, press] = hasPress
-    ? createFarCrowdPair(scene, fars[2], walkTextures[2], pressCount, crowdMaterial, 'Crowd press', false)
+    ? createFarCrowdPair(scene, fars[2], walkTextures[2], pressCapacity, crowdMaterial, 'Crowd press', false)
     : [remoteUnshadowed, remote];
   if (hasPress) batches.push(press, pressUnshadowed);
   return { distant, unshadowed, remote, remoteUnshadowed, press, pressUnshadowed };

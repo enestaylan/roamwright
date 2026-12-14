@@ -1,15 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import {
-  measureMeshFamilies,
-  measureNearLightParts,
-  meshFamilies,
-  meshGroupName,
-  meshWeight,
-  nearUninstancedMeshes,
-  visibleParts,
-} from '../rendering/perf-probe-meshes.js';
+import { measureMeshFamilies, meshFamilies } from '../rendering/perf-probe-families.js';
+import { measureNearLightParts, meshGroupName, meshWeight, nearUninstancedMeshes, visibleParts } from '../rendering/perf-probe-meshes.js';
 
 function geometry(corners, { indexed = false, copies = 1, drawn } = {}) {
   const shape = new THREE.BufferGeometry();
@@ -97,7 +90,8 @@ test('each family is left out by turns and given back as it was, and the crowds 
       },
     };
   const told = await measureMeshFamilies(sampler, scene);
-  assert.equal(told.length, 9);
+  assert.equal(told.length, 10);
+  assert.match(told[9], /^the crowds' 1 per-frame uploads held/);
   assert.match(told[5], /^without the other instanced MeshBasicMaterial \(1 meshes, 3 triangles\)/);
   assert.match(told[0], /^without the crowds \(1 meshes\) 60 against 55$/);
   assert.match(told[8], /^the 1 figures meshes casting no shadow/);
@@ -111,6 +105,7 @@ test('each family is left out by turns and given back as it was, and the crowds 
     'true,true,true,true',
     'true,true,false,true',
     'true,true,true,false',
+    'true,true,true,true',
   ]);
   assert.equal(crowd.visible && figure.visible && crowd.castShadow && figure.castShadow, true);
 });
@@ -133,6 +128,59 @@ test('one named other-mesh group can be measured without the broad trials, and a
   assert.equal(calls, 2);
   assert.deepEqual(await measureMeshFamilies(sampler, scene, 'not here'), ['no visible group named not here among the other meshes']);
   assert.equal(calls, 2);
+});
+
+test('each family figure is told as its trial ends, only the trials named run, and the far crowds and shadow redraw have their own', async () => {
+  const { scene } = familyScene(),
+    far = new THREE.InstancedMesh(geometry(6), new THREE.MeshBasicMaterial(), 5),
+    renderer = { shadowMap: { autoUpdate: true } },
+    heard = [],
+    redrawn = [];
+  far.name = 'Crowd remote outside shadow map';
+  scene.add(far);
+  const sampler = {
+    async byTurns(change, back) {
+      change();
+      redrawn.push(renderer.shadowMap.autoUpdate);
+      back();
+      heard.push(`measured ${heard.length}`);
+      return '60 against 50';
+    },
+  };
+  const told = await measureMeshFamilies(sampler, scene, null, null, {
+    tell: line => heard.push(line),
+    only: ['far crowds', 'redraw'],
+    renderer,
+  });
+  assert.deepEqual(told, [
+    'without the far crowds (1 meshes, 10 triangles) 60 against 50',
+    'the shadow maps not drawn again 60 against 50',
+  ]);
+  // each line reached the teller right after its own trial, not all at the end
+  assert.deepEqual(heard, ['measured 0', told[0], 'measured 2', told[1]]);
+  assert.deepEqual(redrawn, [true, false]);
+  assert.equal(renderer.shadowMap.autoUpdate, true);
+});
+
+test('the held trial keeps the crowds per-frame rows from the card while it runs, and lets them go after', async () => {
+  const { scene, crowd } = familyScene(),
+    seen = [];
+  const sampler = {
+    async byTurns(change, back) {
+      change();
+      const before = crowd.instanceMatrix.version;
+      crowd.instanceMatrix.needsUpdate = true;
+      seen.push(crowd.instanceMatrix.version - before);
+      back();
+      return '60 against 58';
+    },
+  };
+  const told = await measureMeshFamilies(sampler, scene, null, null, { only: ['held'] });
+  assert.deepEqual(told, ["the crowds' 1 per-frame uploads held 60 against 58"]);
+  assert.deepEqual(seen, [0]);
+  const before = crowd.instanceMatrix.version;
+  crowd.instanceMatrix.needsUpdate = true;
+  assert.equal(crowd.instanceMatrix.version, before + 1, 'sent again once let go');
 });
 
 test('a group of meshes goes by its own name, its parent name, or else its program name', () => {

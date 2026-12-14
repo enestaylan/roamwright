@@ -20,13 +20,8 @@ import {
   measureScriptShares,
   measureWithMoreCalls,
 } from './perf-probe-passes.js';
-import {
-  measureMeshFamilies,
-  measureMeshKinds,
-  measureNearLightParts,
-  measureNearMaterialParts,
-  visibleParts,
-} from './perf-probe-meshes.js';
+import { measureMeshKinds, measureNearLightParts, measureNearMaterialParts, visibleParts } from './perf-probe-meshes.js';
+import { measureMeshFamilies } from './perf-probe-families.js';
 import { measureWholeSceneBrdf, setObjectsDrawn } from './perf-probe-cuts.js';
 import { measureVisibleStalls } from './frame-stalls.js';
 import { measureNearDraws } from './perf-probe-draws.js';
@@ -44,9 +39,9 @@ const SETTLE_MS = 12000,
 
 /**
  * Self-measuring page probe for browsers external tools cannot drive (such as mobile simulators). Reads `?probe[=mode]`, `at`,
- * `sceneAt`, `still`, `held`, `then` and `set`, isolates costs in displayed frames per second and writes findings to `noteLog`.
+ * `sceneAt`, `still`, `held`, `then`, `set`, `only` and `heaviest`, isolates costs in displayed frames per second and writes findings to `noteLog`.
  * Modes: `route` (flown frame gaps), `ground` / `light`, `passes`, `count`, `burst`, `lows`, `stalls`, `meshes`, `families`
- * (each family left out by turns), `meshlight`, `meshmaterial`, `vertices` (vertex outputs and sub-pixel density), `density`
+ * (each family left out by turns, each line told as it ends; `only` names its trials), `meshlight`, `meshmaterial`, `vertices` (vertex outputs and sub-pixel density), `density`
  * (one-pixel simplification and frustum-retaining geometry trials), `draws`, and `scene` (a whole scene's windows; `held` keeps
  * its opening preset and world scale). A positive `turns` overrides the turn-about pair count. `cuts` selects `meshmaterial`,
  * `vertices` (`census` alone skips vertex trials) or `density` trials (`simplify,frustum`); `trials=static,snapshot,cache` selects `draws` trials (the control always runs).
@@ -332,8 +327,9 @@ export async function runSelfProbe(options) {
     });
     for (const part of told) noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
   } else if (mode === 'families') {
-    for (const part of await measureMeshFamilies(sampler, scene, query.get('group'), fxScene))
-      noteLog('note', `probe at ${state.quality}, by turns: ${part}`);
+    const tell = part => noteLog('note', `probe at ${state.quality}, by turns: ${part}`), // told as each trial ends
+      [only, heaviest] = [query.get('only')?.split(',') ?? null, Number(query.get('heaviest')) || undefined];
+    await measureMeshFamilies(sampler, scene, query.get('group'), fxScene, { tell, only, renderer, heaviest });
   } else if (mode === 'count' || mode === 'burst') {
     const counts = async () => [await shown(), await shown(), await shown()].join(' ');
     noteLog(
