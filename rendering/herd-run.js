@@ -338,6 +338,7 @@ export function createHerdRunRenderer(config) {
       const x = state.x[i],
         z = state.z[i],
         speed = state.speed[i];
+      if (speed > 0) settled[i] = 0; // moving again (e.g. a seek back before the halt): read the ground anew
       if (!settled[i]) {
         // the ground under it and its slope along its line, read once it stands
         const reach = BODY_REACH * scale[i],

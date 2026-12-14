@@ -250,7 +250,8 @@ test('a halted beast is written once and left alone until it moves again', () =>
     material = new THREE.MeshBasicMaterial(),
     run = planHerdRun({ ...PLAN, toss: { halted: 0 } }), // no tosses once still, so every halted beast stands
     grown = { look, size: 1, spread: 0.1, figure: null },
-    herd = createHerdRunRenderer({ run, looks: [grown, grown, grown], material, ground: () => 2, figures: 0 }),
+    ground = (x, z) => x * 0.01 + z * 0.005 + 2,
+    herd = createHerdRunRenderer({ run, looks: [grown, grown, grown], material, ground, figures: 0 }),
     eye = { x: PLAN.centre[0], z: PLAN.centre[1] },
     stills = () => herd.group.children.filter(m => m.isInstancedMesh && m.userData.still && m.count),
     still = herdRunStill(run) + 2;
@@ -270,8 +271,19 @@ test('a halted beast is written once and left alone until it moves again', () =>
     assert.equal(m.instanceMatrix.array[12], 12345, 'a halted beast is not written again');
     assert.equal(m.instanceMatrix.version, versions[k], 'nothing is sent up again');
   }
-  // played back to the gallop, every beast leaves the still meshes for its paces
+  // played back to the gallop, every beast leaves the still meshes for its paces and reads the ground at its running spot
   herd.update(PLAN.haltAt - 6, 1 / 60, eye);
   assert.equal(stills().length, 0);
+  const running = herd.group.children.filter(m => m.isInstancedMesh && !m.userData.still && m.count);
+  assert.ok(running.length > 0);
+  for (const m of running) {
+    const a = m.instanceMatrix.array;
+    for (let k = 0; k < m.count; k++) {
+      const gx = a[k * 16 + 12],
+        gy = a[k * 16 + 13],
+        gz = a[k * 16 + 14];
+      assert.ok(Math.abs(gy - ground(gx, gz)) < 1e-4, 'running beast stands on the ground at its new spot');
+    }
+  }
   herd.dispose();
 });
