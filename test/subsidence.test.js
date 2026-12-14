@@ -9,7 +9,7 @@ const near = (a, b, eps = 1e-5) => Math.abs(a - b) < eps;
 
 test('subsidenceRotation is orthonormal and settlePoint sinks and tilts accurately', () => {
   const m = subsidenceRotation([1, 0], 0.2);
-  // Determinant = 1 and row norms = 1
+  // Orthonormal rotation rows each have unit length
   for (let r = 0; r < 3; r++) {
     assert.ok(near(Math.hypot(m[r * 3], m[r * 3 + 1], m[r * 3 + 2]), 1));
   }

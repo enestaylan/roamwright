@@ -335,7 +335,7 @@ function alongStreet(streets, a, b, w) {
   return false;
 }
 
-function lanePieces(streets, pts, w) {
+function lanePieces(streets, pts, w, skip) {
   const pieces = [];
   let piece = [pts[0]];
   let len = 0;
@@ -345,7 +345,7 @@ function lanePieces(streets, pts, w) {
   for (let i = 0; i + 1 < pts.length; i++) {
     const a = pts[i];
     const b = pts[i + 1];
-    if (alongStreet(streets, a, b, w)) {
+    if (alongStreet(streets, a, b, w) || skip?.(a, b)) {
       close();
       piece = [b];
       len = 0;
@@ -398,50 +398,26 @@ export function keepCanals(plan, canals) {
 
 // Returns true when any sample along segment a -> b falls inside a canal's exclusion corridor.
 function crossesCanal(canals, a, b, w) {
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const samples = Math.max(2, Math.ceil(len / 2));
+  const samples = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
   for (const canal of canals) {
-    const pts = canal.pts ?? [];
-    const reach = (canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.margin ?? 1.5)) + w / 2;
+    const pts = canal.pts ?? [],
+      reach = (canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.margin ?? 1.5)) + w / 2;
     for (let i = 0; i + 1 < pts.length; i++) {
-      const [c0, d0] = pts[i];
-      const [c1, d1] = pts[i + 1];
-      const cl = Math.hypot(c1 - c0, d1 - d0);
+      const [c0, d0] = pts[i],
+        [c1, d1] = pts[i + 1],
+        cl = Math.hypot(c1 - c0, d1 - d0);
       if (cl < 0.01) continue;
-      const cu = (c1 - c0) / cl;
-      const cv = (d1 - d0) / cl;
+      const cu = (c1 - c0) / cl,
+        cv = (d1 - d0) / cl;
       for (let k = 0; k <= samples; k++) {
-        const u = a[0] + (b[0] - a[0]) * (k / samples) - c0;
-        const v = a[1] + (b[1] - a[1]) * (k / samples) - d0;
-        const t = Math.max(0, Math.min(cl, u * cu + v * cv));
+        const u = a[0] + (b[0] - a[0]) * (k / samples) - c0,
+          v = a[1] + (b[1] - a[1]) * (k / samples) - d0,
+          t = Math.max(0, Math.min(cl, u * cu + v * cv));
         if (Math.hypot(u - cu * t, v - cv * t) < reach) return true;
       }
     }
   }
   return false;
-}
-
-function clipPolylineFromCanals(canals, pts, w) {
-  const pieces = [];
-  let piece = [pts[0]];
-  let len = 0;
-  const close = () => {
-    if (piece.length > 1 && len >= LEAST_LANE) pieces.push(piece);
-  };
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const a = pts[i];
-    const b = pts[i + 1];
-    if (crossesCanal(canals, a, b, w)) {
-      close();
-      piece = [b];
-      len = 0;
-    } else {
-      piece.push(b);
-      len += Math.hypot(b[0] - a[0], b[1] - a[1]);
-    }
-  }
-  close();
-  return pieces;
 }
 
 /**
@@ -476,28 +452,26 @@ export function layTown(p, rng, open = []) {
   for (const d of t.districts) {
     for (const lane of districtLanes(plan, rng, d)) {
       const w = d.lane * (0.85 + rng() * 0.3);
-      for (const piece of lanePieces(t.streets, lane, w)) {
-        const cleanPieces = p.canals?.length ? clipPolylineFromCanals(p.canals, piece, w) : [piece];
-        for (const pts of cleanPieces) {
-          for (let i = 0; i + 1 < pts.length; i++) {
-            const [u0, v0] = pts[i];
-            const [u1, v1] = pts[i + 1];
-            const len = Math.hypot(u1 - u0, v1 - v0);
-            stampRect(
-              plan,
-              (u0 + u1) / 2,
-              (v0 + v1) / 2,
-              len / 2 + w / 2,
-              w / 2,
-              (u1 - u0) / len,
-              (v1 - v0) / len,
-              d.cobbled ? STREET : LANE,
-              -1,
-              true,
-            );
-          }
-          plan.lines.push({ pts, w, kind: 'lane', district: d.id });
+      const skip = p.canals?.length ? (a, b) => crossesCanal(p.canals, a, b, w) : null;
+      for (const pts of lanePieces(t.streets, lane, w, skip)) {
+        for (let i = 0; i + 1 < pts.length; i++) {
+          const [u0, v0] = pts[i];
+          const [u1, v1] = pts[i + 1];
+          const len = Math.hypot(u1 - u0, v1 - v0);
+          stampRect(
+            plan,
+            (u0 + u1) / 2,
+            (v0 + v1) / 2,
+            len / 2 + w / 2,
+            w / 2,
+            (u1 - u0) / len,
+            (v1 - v0) / len,
+            d.cobbled ? STREET : LANE,
+            -1,
+            true,
+          );
         }
+        plan.lines.push({ pts, w, kind: 'lane', district: d.id });
       }
     }
   }

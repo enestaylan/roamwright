@@ -9,6 +9,8 @@ import {
   planVillagePalisade,
 } from 'roamwright';
 
+import { C } from 'roamwright/geometry/primitives.js';
+
 export const LONGHOUSE_VILLAGE = { x: 114, z: 108 };
 
 /**
@@ -22,7 +24,7 @@ export function buildLonghouseVillage({ worldGroup, groundAt, houseKit, kitMeshe
 
   const rng = mulberry32(seed * 67 + 19);
   const { x: cx, z: cz } = LONGHOUSE_VILLAGE;
-  const linear = hex => new THREE.Color(hex).toArray();
+  const linear = hex => C(hex);
 
   // Longhouse village kit (great hall + three clan longhouses)
   const lhKit = houseKit.kitNew();

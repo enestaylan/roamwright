@@ -120,7 +120,7 @@ function buildSnowBridge(snow, sample, halfW, topY, br, decks, vnoise) {
       crown = arch * (1 - tn * tn),
       col = [];
     for (let r = 0; r <= vRows; r++) {
-      // r=0..vRows wraps from -ux to +ux so (nx) x (ux) = +Y upward normals across the snow bridge crown
+      // Row index wraps from -ux to +ux so the cross product faces upward across the snow bridge crown
       const v = r / vRows,
         angle = v * Math.PI,
         along = -Math.cos(angle) * (bw * 0.5 * pinch),

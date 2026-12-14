@@ -146,7 +146,7 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
   );
   const lots = townLots(plan, mulberry32(seed + 43));
   const kit = houseKit.kitNew();
-  const linear = hex => new THREE.Color(hex).toArray();
+  const linear = hex => C(hex);
   const walls = [0xd6cbb6, 0xcabca0, 0xddd4c2, 0xbdb098];
   const roofs = [0x6e4f40, 0x5c4c44, 0x7c533c, 0x4e5456];
   const rng = mulberry32(seed + 47);
