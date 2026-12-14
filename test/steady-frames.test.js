@@ -50,7 +50,7 @@ test('a rate a little short shrinks the world a step at a time, and holds the fi
 });
 
 test('an uneven rate takes the least world at once, then every other refresh', () => {
-  const p = page({ retryMs: [20000] });
+  const p = page();
   let { now } = run(p.steady, 0, 5, 1000 / 40);
   assert.equal(p.scale, 0.6, 'the least at once');
   ({ now } = run(p.steady, now, 6, 1000 / 40));
@@ -107,8 +107,10 @@ function runAt(p, start, seconds, rate) {
   return now;
 }
 
+const promptRecovery = { kept: 48, fullSeconds: 3, growMs: 4000, nextGrowMs: 0, retryMs: [6000, 45000, 120000, 300000] };
+
 test('a world that shrank for a passing load grows back to its own size within seconds once the view fits', () => {
-  const p = page();
+  const p = page({ getRecovery: () => promptRecovery });
   let now = run(p.steady, 0, 4, 1000 / 40).now; // a scene's first seconds: far short
   assert.equal(p.scale, 0.6, 'the least at once');
   now = runAt(p, now, 30, () => 60); // then the view fits a refresh at any size
@@ -117,7 +119,7 @@ test('a world that shrank for a passing load grows back to its own size within s
 });
 
 test('a world that fits only part of the way grows to the largest size that holds, and tries the next later', () => {
-  const p = page(),
+  const p = page({ getRecovery: () => promptRecovery }),
     rate = scale => (scale > 0.71 ? 52 : 60); // the view holds sixty up to 0.7 of each side
   let now = run(p.steady, 0, 4, 1000 / 40).now;
   now = runAt(p, now, 40, rate);
@@ -131,10 +133,25 @@ test('a world that fits only part of the way grows to the largest size that hold
 });
 
 test('a halved rate goes back to every refresh where the view is short of sixty but not uneven', () => {
-  const p = page({ own: 1, least: 1 });
+  const p = page({ own: 1, least: 1, getRecovery: () => promptRecovery });
   let { now } = run(p.steady, 0, 5, 1000 / 40); // a passing load: halved
   assert.equal(p.steady.pace.halved, true);
   ({ now } = run(p.steady, now, 15, 1000 / 50)); // the view's own rate, short but even enough
   assert.equal(p.steady.pace.halved, false, JSON.stringify(p.notes));
   assert.ok(p.notes.some(n => n[0] === 'full'));
+});
+
+test('reapplying a preset picks up its recovery settings, including the original thresholds when no override is present', () => {
+  let recovery;
+  const p = page({ own: 1, least: 1, getRecovery: () => recovery });
+  let now = 0;
+  for (const policy of [undefined, promptRecovery, undefined]) {
+    recovery = policy;
+    p.time = now;
+    p.steady.presetChanged();
+    now = runAt(p, now, 5, () => 40);
+    assert.equal(p.steady.pace.halved, true);
+    now = runAt(p, now, 25, () => 50);
+    assert.equal(p.steady.pace.halved, !policy);
+  }
 });

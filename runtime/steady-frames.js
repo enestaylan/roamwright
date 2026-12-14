@@ -5,12 +5,11 @@
  *
  * - The world is drawn smaller inside the picture and upscaled to it, a step at a time down to the preset's least, where the
  *   full rate is only a little short: pixels are the one cost that can be given up in the middle of a visit with nothing
- *   appearing or going. It is drawn larger again a step at a time, tried soon after it shrank (`growMs`: a drop is most often
- *   a passing load, as a scene's first seconds) and taken back at once if the rate does not hold. Each larger step that held
- *   is followed by the next as soon as the full rate holds again, so a view that fits regains its size within seconds.
+ *   appearing or going. It is drawn larger again a step at a time, after a delay and taken back if the rate does not hold. A preset can
+ *   try a larger step sooner after a passing load, then take successive steps while the full rate holds.
  * - Where even the least world shows fewer than `uneven` frames a second, every other refresh is drawn: the same view at an even
  *   half rate, every frame standing two refreshes, reads as smooth. Every refresh is tried again after a while, and kept
- *   wherever it is not uneven (`kept`, by default `uneven`): a view whose steady rate is above it is never held at the half.
+ *   when the measured rate reaches `kept`.
  *
  * Each try that fails waits longer before the next, so that a heavy place is not tried over and over. A quality fit goes on
  * choosing the preset; it is kept from stepping down (`holdFit`) while a smaller world can still mend the rate, and while frames
@@ -32,15 +31,17 @@
  * @param {() => number} [options.clock] Milliseconds, as `frame` is given them.
  * @param {number} [options.short=56] Fewer frames than this shown in a second do not hold the full rate.
  * @param {number} [options.uneven=48] Fewer than this are too uneven to leave: the least world at once, then the half rate.
- * @param {number} [options.kept=uneven] A try at every refresh is kept only if it shows this many.
+ * @param {number} [options.kept=54] A try at every refresh is kept only if it shows this many.
  * @param {number} [options.full=59] The full rate is held where this many are shown.
- * @param {number} [options.fullSeconds=3] Such seconds in a row before the world is tried a step larger.
+ * @param {number} [options.fullSeconds=5] Such seconds in a row before the world is tried a step larger.
  * @param {number} [options.slowSeconds=2] Seconds in a row under `short` before the world shrinks, and under `uneven` before the
  *   rate is halved.
  * @param {number} [options.trialSeconds=2] Seconds a try at every refresh, or at a larger world, must hold to be kept.
  * @param {number[]} [options.retryMs] How long the halved rate, or the smaller world after a larger one failed, stands before
  *   each next try.
- * @param {number} [options.growMs=4000] How long a world that shrank, with no larger try failed since, stands before the first.
+ * @param {() => { kept?: number, fullSeconds?: number, retryMs?: number[], growMs?: number, nextGrowMs?: number } | undefined}
+ *   [options.getRecovery] Optional settings for the current preset, read at startup and on preset changes. `growMs` delays
+ *   the first try larger after shrinking, and `nextGrowMs` delays the next step after a success. Both default to `retryMs[0]`.
  * @param {number} [options.step=0.05] The share of each side the world gives up or takes back at a time.
  * @param {number} [options.stepSettleMs=1500] Frames are not judged this long after the world's size was changed here.
  * @param {number} [options.settleMs=6000] Nor this long after the mode, the preset or the picture's size changes.
@@ -61,19 +62,23 @@ export function createSteadyFrames({
   clock = () => performance.now(),
   short = 56,
   uneven = 48,
-  kept = uneven,
+  kept = 54,
   full = 59,
-  fullSeconds = 3,
+  fullSeconds = 5,
   slowSeconds = 2,
   trialSeconds = 2,
-  retryMs = [6000, 45000, 120000, 300000],
-  growMs = 4000,
+  retryMs = [20000, 45000, 120000, 300000],
+  getRecovery,
   step = 0.05,
   stepSettleMs = 1500,
   settleMs = 6000,
   halfGapMs = 29,
   awayMs = 500,
 }) {
+  function readRecovery() {
+    return { kept, fullSeconds, retryMs, ...getRecovery?.() };
+  }
+  let recovery = readRecovery();
   const pace = {
     halved: false,
     drawnAt: 0, // when the last frame was drawn
@@ -102,6 +107,7 @@ export function createSteadyFrames({
   }
   /** A preset newly applied draws the world at its own size, and is tried at every refresh. */
   function presetChanged() {
+    recovery = readRecovery();
     pace.scale = pace.grown = pace.grows = 0;
     pace.halved = false;
     pace.trial = pace.tries = 0;
@@ -112,7 +118,7 @@ export function createSteadyFrames({
     if (!pace.sizing) settle();
   }
 
-  const backoff = tries => retryMs[Math.min(tries, retryMs.length - 1)];
+  const backoff = tries => recovery.retryMs[Math.min(tries, recovery.retryMs.length - 1)];
   const own = () => ownScale() || 1; // the share of each side the preset draws the world at
   const drawnAt = () => pace.scale || own();
   // The least the world may be drawn at under this preset: never more than its own size.
@@ -138,7 +144,7 @@ export function createSteadyFrames({
   // soon (`growMs`); after a larger world failed, later and later.
   function shrink(now, shown) {
     const scale = shown < uneven ? least() : Math.max(least(), Math.round((drawnAt() - step) * 100) / 100);
-    pace.growAt = now + (pace.grows ? backoff(pace.grows) : growMs);
+    pace.growAt = now + (pace.grows ? backoff(pace.grows) : (recovery.growMs ?? backoff(0)));
     pace.grown = 0;
     drawAt(scale, now, shown);
   }
@@ -163,7 +169,7 @@ export function createSteadyFrames({
     const shown = (pace.frames * 1000) / span;
     pace.from = now;
     pace.frames = 0;
-    pace.slow = shown < (pace.trial ? kept : uneven) ? pace.slow + 1 : 0;
+    pace.slow = shown < (pace.trial ? recovery.kept : uneven) ? pace.slow + 1 : 0;
     pace.short = shown < short ? pace.short + 1 : 0;
     pace.full = shown >= full ? pace.full + 1 : 0;
     const smaller = drawnAt() > least(); // the world can still give a step
@@ -181,13 +187,13 @@ export function createSteadyFrames({
         pace.grows++; // the larger world did not hold: back at once, and longer until the next try
         shrink(now, shown);
       } else if (--pace.grown === 0) {
-        pace.grows = 0; // it held: the next step larger as soon as the full rate holds again
-        pace.growAt = now;
+        pace.grows = 0;
+        pace.growAt = now + (recovery.nextGrowMs ?? backoff(0));
       }
     } else if (smaller ? pace.short >= slowSeconds : pace.slow >= slowSeconds) {
       if (smaller) shrink(now, shown);
       else halve(now, shown);
-    } else if (pace.full >= fullSeconds && pace.scale && pace.scale < own() && now >= pace.growAt) {
+    } else if (pace.full >= recovery.fullSeconds && pace.scale && pace.scale < own() && now >= pace.growAt) {
       pace.grown = trialSeconds;
       drawAt(Math.min(own(), Math.round((pace.scale + step) * 100) / 100), now, shown);
     }
