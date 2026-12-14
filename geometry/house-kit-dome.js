@@ -120,13 +120,14 @@ export function createKitDome({ U, kitPush, kitPop, palette, kitFinial }) {
         radial = 16,
         rings = 5;
 
-      // Partial dome shell built up to `share` with stepped, unfinished masonry courses at its top rim
+      // Partial dome shell built up to `share` with stepped, unfinished masonry courses at its top rim.
+      // Reversed azimuth `(1 - u)` ensures outward-facing (+radial) normals on the dome exterior.
       sampleSurface(
         surface,
         radial,
         rings,
         (u, v) => {
-          const az = u * TAU,
+          const az = (1 - u) * TAU,
             gore = Math.floor(u * radial),
             stepEdge = share + 0.08 * ((gore % 3) - 1) * (1 - share),
             lat = v * clamp(stepEdge, 0.14, 0.9) * (Math.PI / 2),
@@ -134,7 +135,7 @@ export function createKitDome({ U, kitPush, kitPop, palette, kitFinial }) {
             yy = base + r * k * Math.sin(lat);
           return [x + Math.sin(az) * rr, yy, z + Math.cos(az) * rr];
         },
-        (_u, v) => dim(col, 0.92 + 0.08 * v),
+        (_u, v) => dim(col, 0.94 + 0.08 * v),
       );
 
       // Exposed meridian ribs rising past the partial shell to an open unfinished compression ring
@@ -165,45 +166,47 @@ export function createKitDome({ U, kitPush, kitPop, palette, kitFinial }) {
         }
       }
 
-      // Timber mason's scaffold from prop-scaffold.js ringing the unfinished rim and centering inside
+      // Timber mason's scaffold from prop-scaffold.js seated on the roof corners around the drum and inside the open shell
       if (unfin.scaffold !== false && kit.wood) {
         const rand = unfin.random ?? mulberry32(Math.round((r * 100 + base * 10) | 0) || 17),
-          scafSides = clamp(Math.round(r * 0.75), 3, 6),
-          scafR = r + 0.95,
-          scafLen = clamp(((TAU * scafR) / scafSides) * 0.62, 2.8, 6.2),
-          scafH = Math.max(2.6, r * k * Math.min(0.88, share + 0.28));
+          drumDrop = unfin.drumHeight ?? 0.9,
+          scafSides = 4,
+          scafR = r + 0.55,
+          scafLen = clamp(r * 0.72, 2.2, 4.2),
+          scafH = Math.max(2.6, r * k * Math.min(0.84, share + 0.25)) + drumDrop;
         for (let i = 0; i < scafSides; i++) {
-          const az = (i * TAU) / scafSides;
-          kitPush(x + Math.sin(az) * scafR, base, z + Math.cos(az) * scafR, az);
+          // Place bays at the 4 diagonal corners so every scaffold leg stands squarely on the building's roof deck
+          const az = ((i + 0.5) * TAU) / scafSides;
+          kitPush(x + Math.sin(az) * scafR, base - drumDrop, z + Math.cos(az) * scafR, az);
           buildPoleScaffold(kit.wood, {
             axis: 'x',
             length: scafLen,
-            depth: 1.3,
-            bays: Math.max(1, Math.round(scafLen / 2.2)),
-            baseY: -0.1,
+            depth: 1.0,
+            bays: Math.max(1, Math.round(scafLen / 2.0)),
+            baseY: -0.15,
             poleHeight: scafH,
-            poleSpread: 0.7,
-            levels: Math.max(1, Math.min(3, Math.floor(scafH / 2.1))),
-            deckSpacing: Math.max(1.6, scafH / Math.max(2, Math.floor(scafH / 2.1) + 1)),
+            poleSpread: 0.5,
+            levels: Math.max(1, Math.min(3, Math.floor(scafH / 2.0))),
+            deckSpacing: Math.max(1.6, scafH / Math.max(2, Math.floor(scafH / 2.0) + 1)),
             random: rand,
             shapes: U,
           });
           kitPop();
         }
         // Central timber working tower inside the open dome shell
-        if (r >= 2.6) {
+        if (r >= 2.4) {
           buildPoleScaffold(kit.wood, {
             axis: 'x',
             x,
             z,
-            length: Math.min(r * 0.8, 3.6),
-            depth: Math.min(r * 0.7, 2.8),
+            length: Math.min(r * 0.78, 3.4),
+            depth: Math.min(r * 0.68, 2.6),
             bays: 1,
-            baseY: base - 0.1,
-            poleHeight: crownY - base + 0.6,
-            poleSpread: 0.5,
-            levels: Math.max(1, Math.min(3, Math.floor((crownY - base) / 2.2))),
-            deckSpacing: 2.2,
+            baseY: base - 0.15,
+            poleHeight: crownY - base + 0.55,
+            poleSpread: 0.45,
+            levels: Math.max(1, Math.min(3, Math.floor((crownY - base) / 2.0))),
+            deckSpacing: 2.0,
             random: rand,
             shapes: U,
           });
@@ -270,10 +273,12 @@ export function createKitDome({ U, kitPush, kitPop, palette, kitFinial }) {
     walls.add(U.cyl16, trim, TRS(0, y, 0, r * 2 + 0.3, COLLAR, r * 2 + 0.3));
     const unfinished = o.unfinished ?? o.look?.unfinished ?? s?.domeUnfinished ?? false;
     if (unfinished) {
+      const drumH = o.drum !== false ? form.drum + COLLAR : COLLAR;
       return domeCap(kit, 0, 0, y + COLLAR - 0.04, r, o.colour, {
         ...cap,
         ribColour: trim,
-        unfinished: typeof unfinished === 'object' ? { random: house.R, ...unfinished } : { random: house.R },
+        unfinished:
+          typeof unfinished === 'object' ? { random: house.R, drumHeight: drumH, ...unfinished } : { random: house.R, drumHeight: drumH },
       });
     }
     const top = domeCap(kit, 0, 0, y + COLLAR - 0.04, r, o.colour, cap);

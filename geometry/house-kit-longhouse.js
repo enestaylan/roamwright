@@ -28,8 +28,8 @@ export const LONGHOUSE_DEFAULTS = Object.freeze({
   boneColor: 0xcbc2ae,
   shieldColors: Object.freeze([0x6b4f3a, 0x4f5a4a, 0x6c4238, 0x5c5346, 0x3f4a52]),
   ironColor: 0x2a2a2d,
-  barkColor: 0x3e3228,
-  ridgeColor: 0x26211e,
+  barkColor: 0x5c4c3d,
+  ridgeColor: 0x3f342b,
 });
 
 // Adds a curved pale bone arch/rib piece hanging beneath the eaves overhang along side `sg` (-1 or +1).
@@ -176,17 +176,17 @@ export function createLonghouseForm({ U, palette, openings }) {
         kit.roof.add(U.box, shade, TRS(rx, ry, 0, tierSpan + 0.16, thick, roofLen, 0, 0, -sg * pitchAng));
       }
       if (roofKind === 'bark') {
-        // Horizontal weighted poles clamping down the bark roof slabs
+        // Horizontal weighted poles clamping down the bark roof slabs (endpoint-to-endpoint so centred on Z = 0)
         for (const frac of [0.25, 0.62]) {
           const rx = sg * lerp(slopeRun, 0, frac),
             ry = lerp(h - (rise / hw) * (eaves + 0.15), h + rise, frac) + 0.14;
-          kit.wood.add(U.cyl6, dim(timCol, 0.82), TRS(rx, ry, 0, 0.13, roofLen * 0.98, 0.13, 0, Math.PI / 2));
+          stick(kit.wood, [rx, ry, -roofLen * 0.49], [rx, ry, roofLen * 0.49], 0.08, dim(timCol, 0.86), U.cyl6);
         }
       }
     }
 
-    // Prominent dark ridgepole projecting past both gables + central smoke louvre over the hall
-    kit.wood.add(U.cyl6, ridgeCol, TRS(0, h + rise + 0.16, 0, 0.28, roofLen + 0.9, 0.28, 0, Math.PI / 2));
+    // Prominent dark ridgepole projecting slightly past both gables + central smoke louvre over the hall
+    stick(kit.wood, [0, h + rise + 0.16, -(roofLen * 0.5 + 0.45)], [0, h + rise + 0.16, roofLen * 0.5 + 0.45], 0.15, ridgeCol, U.cyl6);
     const louvreLen = Math.min(3.4, length * 0.22);
     kit.wood.box(0, h + rise - 0.12, 0, 1.3, 0.68, louvreLen, dim(timCol, 0.8));
     kit.roof.box(0, h + rise + 0.52, 0, 1.75, 0.14, louvreLen + 0.45, dim(roofCol, 0.92));
@@ -323,7 +323,8 @@ export function buildLonghouseHearth(target, options = {}) {
     iron.box(x, y + 0.06, ez, 0.07, 0.62, 0.07, ironCol);
     iron.box(x, y + 0.08, ez, 0.44, 0.06, 0.07, ironCol);
   }
-  iron.add(U.cyl6, ironCol, TRS(x, y + 0.62, z, 0.045, length - kerbW * 2 - 0.3, 0.045, 0, Math.PI / 2));
+  const spitHalf = Math.max(0.4, hl - kerbW - 0.18);
+  stick(iron, [x, y + 0.62, z - spitHalf], [x, y + 0.62, z + spitHalf], 0.026, ironCol, U.cyl6);
 
   const fireSite = lit
     ? { space, type: 'fire', x, y: y + 0.26, z, rate: 1.0, size: 0.72, hot: 1, soot: 0.35, lift: 1.4, light: 1.1 }

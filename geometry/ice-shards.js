@@ -456,7 +456,8 @@ export function buildFrozenHerd(builder, options) {
       yFrac = lerp(yRange[0], yRange[1], random()),
       sample = wallSampleAt(s, side, yFrac),
       emerges = random() < protrudeShare,
-      buried = emerges ? -0.15 - random() * 0.35 : 0.25 + random() * 0.95,
+      // Foreground beasts break slightly out of the ice face (heads, antlers, shoulders projecting); deeper beasts sit embedded
+      buried = emerges ? -0.08 + random() * 0.18 : 0.3 + random() * 0.85,
       px = sample.x - sample.nx * buried,
       pz = sample.z - sample.nz * buried,
       faceAng = Math.atan2(sample.nx, sample.nz) + (random() - 0.5) * 0.55,

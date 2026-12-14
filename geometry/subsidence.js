@@ -363,7 +363,8 @@ export function buildSubsidence(target, options) {
       segs,
       profileSteps,
       (u, v) => {
-        const idx = Math.round(u * segs) % segs,
+        // Traverse perimeter in reverse (1 - u) so outward `v` produces upward (+Y) berm normals
+        const idx = (segs - (Math.round(u * segs) % segs)) % segs,
           pt = ring[idx],
           heave = wobble[idx],
           dist = innerOff + v * sw,
@@ -402,8 +403,8 @@ export function buildSubsidence(target, options) {
         aOut = [a.x + a.nx * outerReach, wLevel, a.z + a.nz * outerReach],
         bOut = [b.x + b.nx * outerReach, wLevel, b.z + b.nz * outerReach],
         bIn = [b.x + b.nx * innerInset, wLevel, b.z + b.nz * innerInset];
-      // Flat upward-facing water surface quad (2 triangles)
-      for (const p of [aIn, bOut, aOut, aIn, bIn, bOut]) {
+      // Flat upward-facing water surface quad (2 triangles, CCW from +Y)
+      for (const p of [aIn, aOut, bOut, aIn, bOut, bIn]) {
         water.raw(p[0], p[1], p[2], 0, 1, 0, wCol[0], wCol[1], wCol[2]);
       }
       // Shallow water skirt dropping slightly below grade so steep terrain never leaks under the rim

@@ -65,12 +65,22 @@ function sampleCrevasseLine(pts, step) {
       z: seg.a[1] + seg.uz * t,
       ux: seg.ux,
       uz: seg.uz,
-      // Right-hand perpendicular in XZ
       nx: -seg.uz,
       nz: seg.ux,
     });
   }
-  return { total, samples };
+  // Smooth tangents & normals across polyline bends so the outer ice-sheet apron never folds over itself
+  const smooth = samples.map((sp, i) => {
+    const prev = samples[Math.max(0, i - 2)],
+      next = samples[Math.min(samples.length - 1, i + 2)],
+      dx = next.x - prev.x,
+      dz = next.z - prev.z,
+      len = Math.hypot(dx, dz) || 1,
+      ux = dx / len,
+      uz = dz / len;
+    return { ...sp, ux, uz, nx: -uz, nz: ux };
+  });
+  return { total, samples: smooth };
 }
 
 /**
@@ -110,16 +120,16 @@ function buildSnowBridge(snow, sample, halfW, topY, br, decks, vnoise) {
       crown = arch * (1 - tn * tn),
       col = [];
     for (let r = 0; r <= vRows; r++) {
-      // r=0..vRows wraps top face (0..2) and curved soffit edge (3..4)
+      // r=0..vRows wraps from -ux to +ux so (nx) x (ux) = +Y upward normals across the snow bridge crown
       const v = r / vRows,
-        angle = v * Math.PI, // top half-oval cross-section
-        along = Math.cos(angle) * (bw * 0.5 * pinch),
-        lipDrop = Math.sin(angle) > 0.01 ? 0 : -thick * (0.65 + 0.55 * tn * tn),
-        rough = 0.18 * (vnoise(sample.s + along * 0.4, xc * 0.35, 841) - 0.5),
+        angle = v * Math.PI,
+        along = -Math.cos(angle) * (bw * 0.5 * pinch),
+        edgeY = r === 0 || r === vRows ? -thick * 0.55 : Math.sin(angle) * 0.32,
+        rough = 0.16 * (vnoise(sample.s + along * 0.4, xc * 0.35, 841) - 0.5),
         wx = sample.x + sample.nx * xc + sample.ux * along,
         wz = sample.z + sample.nz * xc + sample.uz * along,
-        wy = topY - drop + crown + (r === 0 || r === vRows ? -thick * 0.55 : lipDrop + Math.sin(angle) * 0.24) + rough,
-        skin = [0.92 - 0.12 * Math.abs(tn), 0.12, 0.06];
+        wy = topY - drop + crown + edgeY + rough,
+        skin = [0.94 - 0.1 * Math.abs(tn), 0.14, 0.05];
       col.push([[wx, wy, wz], skin]);
     }
     grid.push(col);
@@ -130,7 +140,7 @@ function buildSnowBridge(snow, sample, halfW, topY, br, decks, vnoise) {
     for (let r = 0; r < vRows; r++) emitGridCell(snow, origin, grid, i, r);
   }
 
-  // Underside vault soffit closing the bottom of the snow bridge so looking up from the crevasse floor reads solid
+  // Side fascia walls & underside vault soffit closing the snow bridge solidly from above and below
   const soffit = [];
   for (let i = 0; i <= uCols; i++) {
     const u = i / uCols,
@@ -138,21 +148,29 @@ function buildSnowBridge(snow, sample, halfW, topY, br, decks, vnoise) {
       tn = (u - 0.5) * 2,
       pinch = 1 - 0.26 * (1 - tn * tn),
       crown = arch * (1 - tn * tn),
-      botY = topY - drop + crown - thick * (0.65 + 0.55 * tn * tn),
+      botY = topY - drop + crown - thick * (0.65 + 0.45 * tn * tn),
+      lipY = topY - drop + crown - thick * 0.55,
       col = [];
-    for (const edge of [1, -1]) {
+    for (const [edge, yVal] of [
+      [1, lipY],
+      [1, botY],
+      [-1, botY],
+      [-1, lipY],
+    ]) {
       const along = edge * (bw * 0.5 * pinch),
         wx = sample.x + sample.nx * xc + sample.ux * along,
         wz = sample.z + sample.nz * xc + sample.uz * along;
       col.push([
-        [wx, botY, wz],
-        [0.55, 0.28, 0.22],
+        [wx, yVal, wz],
+        [0.58, 0.32, 0.2],
       ]);
     }
     soffit.push(col);
   }
   computeGridNormals(soffit);
-  for (let i = 0; i < uCols; i++) emitGridCell(snow, origin, soffit, i, 0);
+  for (let i = 0; i < uCols; i++) {
+    for (let r = 0; r < 3; r++) emitGridCell(snow, origin, soffit, i, r);
+  }
 
   // Two walkable ramp decks meeting at the snow-bridge crown
   const midY = topY - drop + arch + 0.22,
@@ -262,8 +280,8 @@ export function buildIceCrevasse(into, options = {}) {
       grid.push(col);
     }
 
-    // Reverse row order on side = -1 so outward normals always face into the crevasse & upward on the ice sheet
-    const ordered = side > 0 ? grid : grid.map(col => col.slice().reverse());
+    // Reverse row order on side = +1 so outward normals always face into the crevasse & upward (+Y) on both ice sheets
+    const ordered = side < 0 ? grid : grid.map(col => col.slice().reverse());
     computeGridNormals(ordered);
     for (let i = 0; i < ordered.length - 1; i++) {
       for (let r = 0; r < ordered[i].length - 1; r++) {
@@ -272,7 +290,7 @@ export function buildIceCrevasse(into, options = {}) {
     }
   }
 
-  // Dark wet cavern/seabed floor spanning between the lower wall bases
+  // Dark wet cavern/seabed floor spanning between the lower wall bases (+rHalf -> -lHalf faces upward +Y)
   const floorCol = C(opts.floorColor),
     floorGrid = [];
   for (let i = 0; i < samples.length; i++) {
@@ -283,7 +301,7 @@ export function buildIceCrevasse(into, options = {}) {
       col = [];
     for (let r = 0; r <= 3; r++) {
       const u = r / 3,
-        off = lerp(-lHalf, rHalf, u),
+        off = lerp(rHalf, -lHalf, u),
         fx = sp.x + sp.nx * off,
         fz = sp.z + sp.nz * off,
         bump = 0.35 * (vnoise(fx * 0.25, fz * 0.25, 835) - 0.5),
@@ -300,20 +318,25 @@ export function buildIceCrevasse(into, options = {}) {
     for (let r = 0; r < 3; r++) emitGridCell(floor, origin, floorGrid, i, r);
   }
 
-  // Optional crystalline basal ice/salt pillars standing under the undercut cavern ledges
+  // Optional crystalline basal ice/salt pillars tucked under the undercut cavern ledges
   if (opts.pillars && opts.pillarCount > 0) {
     for (let k = 0; k < opts.pillarCount; k++) {
-      const frac = lerp(0.1, 0.9, (k + 0.2 + rng() * 0.6) / opts.pillarCount),
+      const frac = lerp(0.12, 0.88, (k + 0.25 + rng() * 0.5) / opts.pillarCount),
         idx = Math.min(samples.length - 1, Math.floor(frac * (samples.length - 1))),
         sp = samples[idx],
         side = k % 2 === 0 ? 1 : -1,
-        half = wallHalfAt(sp, side, 0.08) - (0.6 + rng() * 1.4),
+        half = wallHalfAt(sp, side, 0.08) - (0.3 + rng() * 0.7),
         px = sp.x + sp.nx * half * side,
         pz = sp.z + sp.nz * half * side,
-        py = groundAt(sp.x, sp.z) - opts.depth - 0.5,
-        pr = 0.45 + rng() * 0.55,
-        ph = opts.depth * (0.42 + rng() * 0.38);
-      pillarGb.add(shapes.cyl6, [0.45, 0.38, 0.35], TRS(px, py, pz, pr * 2, ph, pr * 2, rng() * TAU, (rng() - 0.5) * 0.08));
+        py = groundAt(sp.x, sp.z) - opts.depth - 0.4,
+        pr = 0.35 + rng() * 0.42,
+        ph = opts.depth * (0.32 + rng() * 0.28);
+      pillarGb.add(shapes.taper ?? shapes.cyl6, [0.55, 0.35, 0.28], TRS(px, py, pz, pr * 2, ph, pr * 2, rng() * TAU, (rng() - 0.5) * 0.06));
+      pillarGb.add(
+        shapes.cone16 ?? shapes.taper,
+        [0.62, 0.28, 0.2],
+        TRS(px, py + ph - 0.1, pz, pr * 1.45, 0.9 + rng() * 0.8, pr * 1.45, rng() * TAU),
+      );
     }
   }
 

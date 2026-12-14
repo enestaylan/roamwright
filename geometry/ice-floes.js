@@ -267,7 +267,6 @@ export function buildFreezingSheet(builder, plan, freeze, { level = 0, look = {}
     n = outline.length,
     sheetTone = color(o.sheetTone),
     rimTone = color(o.rimTone),
-    leadTone = color(o.leadTone),
     sideTone = color(o.sideTone),
     sealed = share >= 0.999;
 
@@ -308,19 +307,24 @@ export function buildFreezingSheet(builder, plan, freeze, { level = 0, look = {}
       const mid0 = [lerp(cx, p0[0], 0.52), lerp(centerY, y0 + topLift, 0.52) + 0.02 * ((i % 2) - 0.5), lerp(cz, p0[1], 0.52)],
         mid1 = [lerp(cx, p1[0], 0.52), lerp(centerY, y1 + topLift, 0.52) + 0.02 * (((i + 1) % 2) - 0.5), lerp(cz, p1[1], 0.52)],
         hub = [cx, centerY + 0.03, cz];
+      // Outline runs clockwise in XZ from +Y, so (hub, mid1, mid0) and (mid0, outer1, mid1) face upward (+Y)
       emitTri(hub, mid1, mid0, sheetTone);
       emitTri(mid0, mid1, outer1, rimTone);
       emitTri(mid0, outer1, outer0, rimTone);
     } else {
-      const in0 = [lerp(cx, p0[0], innerFrac), y0 + topLift * 0.62, lerp(cz, p0[1], innerFrac)],
-        in1 = [lerp(cx, p1[0], innerFrac), y1 + topLift * 0.62, lerp(cz, p1[1], innerFrac)],
+      // Organic jagged shore-fast rim edge (same frosted tone on both quad triangles so no radial striping appears)
+      const jag0 = clamp(innerFrac * (0.88 + 0.22 * Math.sin(i * 2.1 + 0.5) * Math.cos(i * 1.3)), 0.05, 0.97),
+        jag1 = clamp(innerFrac * (0.88 + 0.22 * Math.sin(((i + 1) % n) * 2.1 + 0.5) * Math.cos(((i + 1) % n) * 1.3)), 0.05, 0.97),
+        in0 = [lerp(cx, p0[0], jag0), y0 + topLift * 0.62, lerp(cz, p0[1], jag0)],
+        in1 = [lerp(cx, p1[0], jag1), y1 + topLift * 0.62, lerp(cz, p1[1], jag1)],
         bot0 = [in0[0], y0 - botDrop, in0[2]],
-        bot1 = [in1[0], y1 - botDrop, in1[2]];
-      // Frosted shore collar and thin leading freeze lip
-      emitTri(outer0, outer1, in1, rimTone);
-      emitTri(outer0, in1, in0, leadTone);
-      emitTri(in0, in1, bot1, sideTone);
-      emitTri(in0, bot1, bot0, sideTone);
+        bot1 = [in1[0], y1 - botDrop, in1[2]],
+        collarTone = i % 2 === 0 ? rimTone : sheetTone;
+      // Frosted shore collar and thin leading freeze lip facing upward (+Y) and inward toward open water
+      emitTri(outer0, in1, outer1, collarTone);
+      emitTri(outer0, in0, in1, collarTone);
+      emitTri(in0, bot1, in1, sideTone);
+      emitTri(in0, bot0, bot1, sideTone);
     }
   }
 
