@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { createShadowCasterCulling } from '../rendering/shadow-caster-bounds.js';
 import { measureMeshFamilies, meshFamilies } from '../rendering/perf-probe-families.js';
 import { measureNearLightParts, meshGroupName, meshWeight, nearUninstancedMeshes, visibleParts } from '../rendering/perf-probe-meshes.js';
 
@@ -91,7 +92,7 @@ test('each family is left out by turns and given back as it was, and the crowds 
     };
   const told = await measureMeshFamilies(sampler, scene);
   assert.equal(told.length, 10);
-  assert.match(told[9], /^the crowds' 1 per-frame uploads held/);
+  assert.match(told[9], /^the crowds' 1 per-frame instance uploads held/);
   assert.match(told[5], /^without the other instanced MeshBasicMaterial \(1 meshes, 3 triangles\)/);
   assert.match(told[0], /^without the crowds \(1 meshes\) 60 against 55$/);
   assert.match(told[8], /^the 1 figures meshes casting no shadow/);
@@ -176,11 +177,40 @@ test('the held trial keeps the crowds per-frame rows from the card while it runs
     },
   };
   const told = await measureMeshFamilies(sampler, scene, null, null, { only: ['held'] });
-  assert.deepEqual(told, ["the crowds' 1 per-frame uploads held 60 against 58"]);
+  assert.deepEqual(told, ["the crowds' 1 per-frame instance uploads held 60 against 58"]);
   assert.deepEqual(seen, [0]);
   const before = crowd.instanceMatrix.version;
   crowd.instanceMatrix.needsUpdate = true;
   assert.equal(crowd.instanceMatrix.version, before + 1, 'sent again once let go');
+});
+
+test('the held trial holds apart the data textures a family’s compiled programs read, as a crowd’s pose rows', async () => {
+  const { scene, crowd, figure } = familyScene();
+  crowd.material = new THREE.MeshBasicMaterial(); // a crowd's own program, apart from the figure's
+  const pose = new THREE.DataTexture(new Float32Array(16), 2, 2),
+    bones = new THREE.DataTexture(new Float32Array(16), 2, 2),
+    compiled = new Map([[crowd.material, { uniforms: { uCrowdPose: { value: pose }, plain: { value: 1 } } }]]),
+    renderer = { shadowMap: { autoUpdate: true }, properties: { get: material => compiled.get(material) } },
+    seen = [];
+  figure.skeleton = { boneTexture: bones };
+  const sampler = {
+    async byTurns(change, back) {
+      change();
+      const before = [pose.version, bones.version];
+      pose.needsUpdate = bones.needsUpdate = true;
+      seen.push([pose.version - before[0], bones.version - before[1]].join());
+      back();
+      return '60 against 57';
+    },
+  };
+  const told = await measureMeshFamilies(sampler, scene, null, null, { only: ['held'], renderer });
+  assert.deepEqual(told, [
+    "the crowds' 1 per-frame instance uploads held 60 against 57",
+    "the crowds' 1 data textures held 60 against 57",
+    "the figures' 1 data textures held 60 against 57",
+  ]);
+  // the instance rows' trial leaves the textures alone; each texture trial holds its own family's texture only
+  assert.deepEqual(seen, ['1,1', '0,1', '1,0']);
 });
 
 test('a group of meshes goes by its own name, its parent name, or else its program name', () => {
@@ -235,4 +265,24 @@ test('the near-light probe leaves multi-material meshes to their own groups', as
   assert.equal(nearUninstancedMeshes(scene, camera).length, 2, 'the density set includes a multi-material mesh');
   const report = await measureNearLightParts({ byTurns: async () => 'unchanged' }, { renderer: null, scene, camera, wait: async () => {} });
   assert.match(report, /the 1 near meshes/);
+});
+
+test('a caster-bounds trial restores both lights when the sampler stops early', async () => {
+  const scene = new THREE.Scene(),
+    a = new THREE.DirectionalLight(),
+    b = new THREE.DirectionalLight();
+  a.castShadow = b.castShadow = true;
+  scene.add(a, b);
+  const first = createShadowCasterCulling(a),
+    second = createShadowCasterCulling(b);
+  first(true);
+  const sampler = {
+    async byTurns(enable) {
+      enable();
+      throw new Error('sampling stopped');
+    },
+  };
+  await assert.rejects(measureMeshFamilies(sampler, scene, null, null, { only: ['shadow bounds'] }), /sampling stopped/);
+  assert.equal(first(false), true);
+  assert.equal(second(false), false);
 });

@@ -13,7 +13,8 @@ import { headAtHalt, peckAt } from '../motion/crowd-herd.js';
 import { crowdMotion } from '../motion/crowd-pose.js';
 import { easeHeading, followRoutine as routineAt } from '../motion/crowd-routine.js';
 import { trekToWater } from '../motion/crowd-water.js';
-import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS, CROWD_POSE_WIDTH } from './crowd-rig.js';
+import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';
+import { uploadCrowdPoses } from './crowd-rows.js';
 import { flushCrowdBatch } from './crowd-skinning.js';
 import { crowdLens, crowdTier } from './crowd-levels.js';
 
@@ -32,7 +33,6 @@ const REMOTE_EDGE = 5;
 const PRESS_FRONT = 18; // metres within which a press-1 front rank promotes to close skinned detail
 const PRESS_CLOSE = 11; // metres within which a press-2 deep member promotes from packed press to remote
 const FITS_A_FRAME = 60;
-const POSE_ROW_COMPONENTS = CROWD_POSE_WIDTH * 4; // floats in one row of the RGBA float pose texture
 const _cc = new THREE.Color();
 
 /**
@@ -54,6 +54,7 @@ const _cc = new THREE.Color();
  * @param {() => { id: string, ground: (x: number, z: number) => number, colliders?: number }} config.getSpace Returns active space.
  * @param {() => number} [config.getCrowdQuality] Returns crowd density multiplier `(0, 1]`.
  * @param {() => number} [config.getDetailScale] Optional multiplier scaling near/medium/light LOD handover distances (defaults to `1`).
+ * @param {() => boolean} [config.getStaggerLightPoses] Pose alternate light-tier rows each update. Newly visible rows always pose (default false).
  * @param {() => number} [config.getMaxLod] Optional cap on rigged crowd LOD tier `0..3` (`3` near, `2` medium, `1` light, `0` distant/remote only; defaults to `3`).
  * @param {() => number} [config.getRemoteScale] Optional multiplier scaling distant-to-remote and packed-press handover distances (defaults to `1`).
  * @param {() => number} [config.getCastWithin] Optional metres from the camera (at the crowds' reference lens, widened as theirs
@@ -97,6 +98,7 @@ export function createCrowdUpdater({
   getCrowdQuality = () => 1,
   getDetailScale = () => 1,
   getMaxLod = () => 3,
+  getStaggerLightPoses = () => false,
   getRemoteScale = () => 1,
   getCastWithin = () => Infinity,
   getPressFrom = () => Infinity,
@@ -143,6 +145,12 @@ export function createCrowdUpdater({
     currentShadowFar = 520,
     currentFrame = 0;
 
+  // Packed rows change owners as figures enter or leave the rigged tiers. Remember only last update's light rows.
+  const lightOwners = [];
+  let staggerLight = false,
+    poseTextureId = -1,
+    poseParity = 0;
+
   function viewFrame() {
     const cp = camera.position;
     currentSpace = getSpace();
@@ -152,6 +160,12 @@ export function createCrowdUpdater({
     currentShadowFar = getShadowFar();
     currentFrame = getFrame();
     const now = getTime();
+    staggerLight = getStaggerLightPoses();
+    const textureId = batches.poseTexture?.id;
+    if (!staggerLight || textureId !== poseTextureId || now < view.t || now - view.t > 0.05) lightOwners.length = 0;
+    else if (lightOwners.length > view.posed) lightOwners.length = view.posed;
+    poseTextureId = textureId;
+    poseParity ^= 1;
     view.dt = Math.min(0.1, Math.max(0, now - view.t));
     view.t = now;
     view.shadows = getShadowsEnabled();
@@ -303,19 +317,26 @@ export function createCrowdUpdater({
     let poseRow;
     if (g.lod) {
       poseRow = view.posed++;
-      motion.t = t;
-      motion.phase = phase;
-      motion.speed = speed;
-      motion.ground = 0;
-      if (speed > 0 && (g.ground === undefined || g.onGround)) gradeAhead(g);
-      motion.focus = focus;
-      motion.x = x;
-      motion.z = z;
-      motion.yaw = g.dir;
-      motion.kind = kind;
-      motion.stage = alarms.stage;
-      motion.alarm = alarms.agitationAt(x, z, t);
-      crowdPose(g, variant, poseRow, motion, batches.poseTexture.image.data);
+      let reuse = false;
+      if (staggerLight) {
+        reuse = g.lod === 1 && (poseRow & 1) === poseParity && lightOwners[poseRow] === g.row;
+        lightOwners[poseRow] = g.lod === 1 ? g.row : -1;
+      }
+      if (!reuse) {
+        motion.t = t;
+        motion.phase = phase;
+        motion.speed = speed;
+        motion.ground = 0;
+        if (speed > 0 && (g.ground === undefined || g.onGround)) gradeAhead(g);
+        motion.focus = focus;
+        motion.x = x;
+        motion.z = z;
+        motion.yaw = g.dir;
+        motion.kind = kind;
+        motion.stage = alarms.stage;
+        motion.alarm = alarms.agitationAt(x, z, t);
+        crowdPose(g, variant, poseRow, motion, batches.poseTexture.image.data);
+      }
     } else {
       const still = CROWD_FAR_STILLS.indexOf(focus),
         clip = still >= 0 ? CROWD_FAR_SIT : speed < 0.06 ? 0 : speed < 1 ? 1 : speed < 1.55 ? 2 : speed < 2.3 ? 3 : 4;
@@ -377,34 +398,6 @@ export function createCrowdUpdater({
       }
     }
     view.t = was;
-  }
-
-  // Asks for the first `posed` rows of the pose texture to be uploaded: the rows the figures posed this frame were written
-  // to, from the first. The rest (everyone's tints, the rows of people far away or out of view) is not sent.
-  //
-  // Three.js uploads a data texture in one call, as high as its image says it is, and each update range as a call of its own,
-  // one a row. So the image is told it is `posed` rows tall, and the block goes up in one call. The card keeps the whole
-  // texture. It is made when the texture is first drawn and made again if the context is restored, both as high as the image
-  // then says: until the card holds the texture (it does not yet, or no longer), the image says every row.
-  function uploadPoses(posed) {
-    const texture = batches.poseTexture,
-      image = texture.image;
-    const fold = image.width / CROWD_POSE_WIDTH; // members' rows to a row of texels (crowd-batches.js, foldOf)
-    if (renderer?.properties?.get(texture).__webglTexture) {
-      if (!posed) return; // on the card, and nothing to send
-      const posedRows = Math.ceil(posed / fold);
-      if (texture.updateRanges.length > 0) {
-        const rowFloats = POSE_ROW_COMPONENTS * fold;
-        for (let r = 0; r < posedRows; r++) texture.addUpdateRange(r * rowFloats, rowFloats);
-      } else {
-        image.height = posedRows;
-      }
-    } else {
-      const rows = image.data.length / (POSE_ROW_COMPONENTS * fold);
-      if (!posed && image.height === rows) return; // nothing to send, and the image already says every row
-      image.height = rows;
-    }
-    texture.needsUpdate = true;
   }
 
   /**
@@ -480,7 +473,7 @@ export function createCrowdUpdater({
     }
     const depthFirst = getDepthFirst();
     for (const batch of batchList) flushCrowdBatch(batch, depthFirst);
-    uploadPoses(view.posed);
+    uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
     batches.raiseWantedLook();
   }
 

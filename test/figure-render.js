@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createFigureBuilder } from 'roamwright/geometry/figure-body.js';
 import { geometryOf } from 'roamwright/geometry/builder.js';
 import { createFigureAssembler } from 'roamwright/rendering/figure-skeleton.js';
+import { createBoneAtlas } from 'roamwright/rendering/bone-atlas.js';
 import { createShields } from 'roamwright/rendering/figure-shield.js';
 
 const SIZE = 96;
@@ -79,5 +80,44 @@ export function run(canvas) {
   });
   const shielded = sides[0].blue > sides[1].blue ? sides[0] : sides[1];
   if (shielded.blue < 10) throw new Error(`The shield is not drawn: ${JSON.stringify(shielded)}`);
+  const other = assembleFigure(LOOK, 'human', geo(buildBody(LOOK, 8, 1)), geo(buildBody(LOOK, 8, 0)));
+  other.group.position.x = -0.55;
+  figure.group.position.x = 0.55;
+  other.armL.rotation.z = 1;
+  scene.add(other.group);
+  camera.position.set(0, 1.1, 4.2);
+  camera.lookAt(0, 0.95, 0);
+  let pose = 0;
+  const pixels = () => {
+    const bytes = new Uint8Array(SIZE * SIZE * 4);
+    renderer.render(scene, camera);
+    renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, bytes);
+    return bytes;
+  };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshLambertMaterial({ color: 0xd0d0d0 }));
+  ground.rotation.x = -Math.PI / 2;
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(3, 5, 4);
+  sun.castShadow = true;
+  scene.add(ground, sun, new THREE.AmbientLight(0xffffff, 0.5));
+  camera.position.set(0, 2.8, 4.2);
+  camera.lookAt(0, 0.65, 0);
+  renderer.shadowMap.enabled = true;
+  const unshadowed = pixels();
+  ground.receiveShadow = true;
+  const reference = pixels();
+  if (reference.every((value, i) => value === unshadowed[i])) throw new Error('The figures cast no shadows in the atlas comparison');
+
+  const atlas = createBoneAtlas([figure.group, other.group], () => pose);
+  const checkPixels = (actual, expected) => {
+    if (actual.some((value, i) => value !== expected[i])) throw new Error('Atlas skin differs from its ordinary bone texture');
+  };
+  checkPixels(pixels(), reference);
+  pose++;
+  other.armL.rotation.z = -1;
+  const moved = pixels();
+  if (moved.every((value, i) => value === reference[i])) throw new Error('Second atlas skeleton did not move');
+  atlas.dispose();
+  checkPixels(pixels(), moved);
   return `PASS near ${near.drawn} px, far ${far.drawn} px, its shield ${shielded.blue} px`;
 }

@@ -1,9 +1,10 @@
 /**
  * The per-family cost probe (`?probe=families`): a scene's visible meshes sorted into families, and each family, the far crowd
- * batches, the heaviest other groups, the shadow casters, the per-frame uploads and the shadow maps' redraw priced by turns.
+ * batches, the heaviest other groups, the shadow casters, the per-frame uploads and the shadow maps' redraw priced by turns. Request `only=shadow bounds` for rigid caster culling alone.
  * @module
  */
 
+import { createShadowCasterCulling } from './shadow-caster-bounds.js';
 import { setObjectsDrawn } from './perf-probe-cuts.js';
 import { meshGroupName, meshWeight, shortCount } from './perf-probe-meshes.js';
 
@@ -32,17 +33,23 @@ export function meshFamilies(scene) {
 
 const HEAVIEST_GROUPS = 3; // groups of the other instanced and the other single meshes measured alone
 
-// What a mesh sends the card anew each frame: an instanced mesh's per-copy attributes and a skinned mesh's bone texture.
-function sentEachFrame(meshes) {
-  const sent = new Set();
+// What a family sends the card anew each frame, in two kinds: the per-copy attributes of its instanced meshes (`rows`), and
+// the data textures its programs read (`textures`): a skinned mesh's bone texture, and any data texture among the uniforms
+// the renderer compiled for a mesh's material (a crowd's pose rows, which no mesh or material holds itself). A data texture
+// that is not written again each frame costs nothing to hold.
+function sentEachFrame(meshes, renderer) {
+  const rows = new Set(),
+    textures = new Set();
   for (const mesh of meshes) {
     if (mesh.isInstancedMesh) {
-      sent.add(mesh.instanceMatrix);
-      for (const attribute of Object.values(mesh.geometry.attributes)) if (attribute.isInstancedBufferAttribute) sent.add(attribute);
+      rows.add(mesh.instanceMatrix);
+      for (const attribute of Object.values(mesh.geometry.attributes)) if (attribute.isInstancedBufferAttribute) rows.add(attribute);
     }
-    if (mesh.isSkinnedMesh && mesh.skeleton?.boneTexture) sent.add(mesh.skeleton.boneTexture);
+    if (mesh.isSkinnedMesh && mesh.skeleton?.boneTexture) textures.add(mesh.skeleton.boneTexture);
+    const uniforms = renderer?.properties?.get(mesh.material)?.uniforms;
+    if (uniforms) for (const uniform of Object.values(uniforms)) if (uniform?.value?.isDataTexture) textures.add(uniform.value);
   }
-  return [...sent];
+  return { rows: [...rows], textures: [...textures] };
 }
 
 // Holds what is sent each frame (`sentEachFrame`) from the card, or lets it go: an own `needsUpdate` that ignores being set
@@ -65,7 +72,7 @@ const FAR_CROWD = /^Crowd (distant|remote|press)/;
  * Each figure is told as its trial ends, so a run cut short by its time keeps what it measured. Trials go by name for `only`:
  * a family's name (`crowds`, `figures`, `ground`, `other instanced`, `other single`), `far crowds`, `effects`, `groups`
  * (the heaviest other groups), `casting` (each family casting no shadow), `held` (the crowds' and figures' per-frame
- * uploads held back while they are drawn as before) and `redraw` (no shadow map drawn again).
+ * instance rows, and apart from them their data textures, held back while they are drawn as before) and `redraw` (no shadow map drawn again).
  *
  * @param {{ byTurns: Function }} sampler Frame sampler from `createFrameSampler`.
  * @param {THREE.Scene} scene
@@ -74,8 +81,8 @@ const FAR_CROWD = /^Crowd (distant|remote|press)/;
  * @param {object} [options]
  * @param {(line: string) => void} [options.tell] Told each line as its trial ends.
  * @param {string[]|null} [options.only=null] The trials to run, by name; all when `null`.
- * @param {{ shadowMap: { autoUpdate: boolean } }|null} [options.renderer=null] The renderer, for the `redraw` trial (skipped
- *   without one).
+ * @param {{ shadowMap: { autoUpdate: boolean }, properties?: { get: (material: object) => object } }|null} [options.renderer=null]
+ *   The renderer, for the `redraw` trial (skipped without one) and the compiled uniforms the `held` trial reads.
  * @param {number} [options.heaviest=3] How many of the heaviest other groups of each kind the `groups` trial measures.
  * @returns {Promise<string[]>} One line for each by-turns figure, or an explicit miss when `onlyGroup` names nothing visible.
  */
@@ -143,18 +150,45 @@ export async function measureMeshFamilies(
           )}`,
         );
     }
-  if (runs('held')) {
-    // drawn as before but sent to the card no more: what a frame's uploads of the crowds' per-figure rows and the figures' bones
-    // cost apart from drawing them
-    for (const name of ['crowds', 'figures']) {
-      const sent = sentEachFrame(families[name]);
-      if (sent.length)
+  // Requested explicitly: price tight rigid bounds on the directional lights without extending the normal family sweep.
+  if (!onlyGroup && only?.includes('shadow bounds')) {
+    const switches = [];
+    scene.traverseVisible(light => {
+      if (light.isDirectionalLight && light.castShadow) {
+        const toggle = createShadowCasterCulling(light);
+        switches.push({ toggle, previous: toggle(false) });
+      }
+    });
+    const set = enabled => switches.forEach(({ toggle }) => toggle(enabled));
+    if (switches.length) {
+      try {
         note(
-          `the ${name}' ${sent.length} per-frame uploads held ${await sampler.byTurns(
-            () => holdUploads(sent, true),
-            () => holdUploads(sent, false),
+          `rigid caster boxes on ${switches.length} directional lights ${await sampler.byTurns(
+            () => set(true),
+            () => set(false),
           )}`,
         );
+      } finally {
+        for (const { toggle, previous } of switches) toggle(previous);
+      }
+    } else note('no active directional shadows for the caster bounds trial');
+  }
+  if (runs('held')) {
+    // drawn as before but sent to the card no more: what a frame's uploads of the crowds' per-figure rows and pose textures and
+    // the figures' bones cost apart from drawing them, each kind alone
+    for (const name of ['crowds', 'figures']) {
+      const { rows, textures } = sentEachFrame(families[name], renderer);
+      for (const [sent, what] of [
+        [rows, 'per-frame instance uploads'],
+        [textures, 'data textures'],
+      ])
+        if (sent.length)
+          note(
+            `the ${name}' ${sent.length} ${what} held ${await sampler.byTurns(
+              () => holdUploads(sent, true),
+              () => holdUploads(sent, false),
+            )}`,
+          );
     }
   }
   if (renderer && runs('redraw')) {
