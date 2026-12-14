@@ -127,10 +127,16 @@ test('RUNNER_PRIORITY takes the next freed remote turn ahead of waiting normal c
   const normal = start('normal');
   await new Promise(r => setTimeout(r, 150));
   const prio = start('priority', { RUNNER_PRIORITY: '1' });
-  await new Promise(r => setTimeout(r, 200));
+  const prioDir = path.join(w, 'turn-priority');
+  for (let i = 0; i < 200 && (!fs.existsSync(prioDir) || fs.readdirSync(prioDir).length === 0); i++) {
+    await new Promise(r => setTimeout(r, 50));
+  }
+  assert.ok(fs.existsSync(prioDir) && fs.readdirSync(prioDir).length === 1, 'priority ticket registered before freeing a turn');
   // Free just one slot: the priority caller must take it while the normal caller yields until a slot frees after priority.
   holders[0].kill();
-  await new Promise(r => setTimeout(r, 250));
+  for (let i = 0; i < 200 && (!fs.existsSync(log) || !fs.readFileSync(log, 'utf8').includes('priority')); i++) {
+    await new Promise(r => setTimeout(r, 50));
+  }
   holders[1].kill();
   assert.deepEqual(await Promise.all([normal, prio]), [0, 0]);
   assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['priority', 'normal']);
