@@ -178,8 +178,15 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     const m = Math.min(w, d) * 0.92;
     kit.stone.box(0, h - 0.05, 0, w + 0.4, 0.3, d + 0.4, house.trim);
     kit.wall.box(0, h + 0.25, 0, w - 0.3, 0.4, d - 0.3, s.col);
-    if (house.st.dome) {
-      domes.builtDome(kit, house, s, { r: m * 0.47, y: h + 0.45, look: house.st.dome, colour: s.rc, stone: !!s.domeStone });
+    if (house.st.dome || s.domeUnfinished) {
+      domes.builtDome(kit, house, s, {
+        r: m * 0.47,
+        y: h + 0.45,
+        look: house.st.dome ?? {},
+        colour: s.rc,
+        stone: !!s.domeStone,
+        unfinished: s.domeUnfinished,
+      });
       return;
     }
     kit.stone.add(U.cyl16, house.trim, TRS(0, h + 0.6, 0, m * 0.98, 1.0, m * 0.98));

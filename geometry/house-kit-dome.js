@@ -3,9 +3,13 @@
 // glazed tile or limewashed plaster, and a lantern or finial at the crown. A look may make its smaller domes a house's low
 // saucer. Shared by the courtyard house's roof dome (house-kit-courtyard-roof.js), the domed building (house-kit-forms.js)
 // and the round house (house-kit-round-house.js); a town's far houses read the same form (town-houses.js). Worker-safe.
+import { dim } from '../math/color.js';
+import { mulberry32 } from '../math/random.js';
 import { clamp, TAU } from '../math/scalar.js';
 import { C, TRS } from './primitives.js';
 import { facePut } from './house-kit-frame.js';
+import { buildPoleScaffold } from './prop-scaffold.js';
+import { sampleSurface } from './sampled-surface.js';
 
 const RIB_STEPS = 6, // the pieces of a rib from the dome's foot to its crown; in a lean kit (the kit frame's kitNew) fewer
   LEAN_RIB_STEPS = 3,
@@ -106,6 +110,109 @@ export function createKitDome({ U, kitPush, kitPop, palette, kitFinial }) {
 
   function domeCap(kit, x, z, base, r, col, o = {}) {
     const k = o.rise ?? 1;
+    if (o.unfinished) {
+      const unfin = typeof o.unfinished === 'object' ? o.unfinished : {},
+        share = clamp(unfin.share ?? 0.52, 0.16, 0.85),
+        ribCount = unfin.ribs ?? clamp(Math.round(r * 2.1), 8, 16),
+        ribCol = unfin.ribColour ?? o.ribColour ?? dim(col, 0.9),
+        surface = kit[o.surface ?? 'roof'],
+        steps = kit.lean ? LEAN_RIB_STEPS : RIB_STEPS + 2,
+        radial = 16,
+        rings = 5;
+
+      // Partial dome shell built up to `share` with stepped, unfinished masonry courses at its top rim
+      sampleSurface(
+        surface,
+        radial,
+        rings,
+        (u, v) => {
+          const az = u * TAU,
+            gore = Math.floor(u * radial),
+            stepEdge = share + 0.08 * ((gore % 3) - 1) * (1 - share),
+            lat = v * clamp(stepEdge, 0.14, 0.9) * (Math.PI / 2),
+            rr = r * Math.cos(lat),
+            yy = base + r * k * Math.sin(lat);
+          return [x + Math.sin(az) * rr, yy, z + Math.cos(az) * rr];
+        },
+        (_u, v) => dim(col, 0.92 + 0.08 * v),
+      );
+
+      // Exposed meridian ribs rising past the partial shell to an open unfinished compression ring
+      const crownLat = Math.PI * 0.44,
+        crownY = base + r * k * Math.sin(crownLat),
+        ribLatStep = crownLat / steps;
+      for (let q = 0; q < ribCount; q++) {
+        const az = (q * TAU) / ribCount;
+        for (let i = 0; i < steps; i++) {
+          const t = (i + 0.5) * ribLatStep,
+            rr = (r + 0.06) * Math.cos(t),
+            yy = base + (r + 0.06) * k * Math.sin(t);
+          kit.stone.add(
+            U.box,
+            ribCol,
+            TRS(x + Math.sin(az) * rr, yy, z + Math.cos(az) * rr, 0.16, 0.18, r * ribLatStep + 0.08, az, -(t + Math.PI / 2)),
+          );
+        }
+      }
+      // Open upper compression ring & intermediate tie ring bracing the exposed ribs
+      for (const lat of [crownLat, Math.min(crownLat * 0.72, share * (Math.PI / 2) + 0.18)]) {
+        const ringR = (r + 0.05) * Math.cos(lat),
+          ringY = base + (r + 0.05) * k * Math.sin(lat),
+          segLen = (TAU * ringR) / ribCount + 0.06;
+        for (let q = 0; q < ribCount; q++) {
+          const az = ((q + 0.5) * TAU) / ribCount;
+          kit.stone.add(U.box, ribCol, TRS(x + Math.sin(az) * ringR, ringY, z + Math.cos(az) * ringR, segLen, 0.16, 0.18, az));
+        }
+      }
+
+      // Timber mason's scaffold from prop-scaffold.js ringing the unfinished rim and centering inside
+      if (unfin.scaffold !== false && kit.wood) {
+        const rand = unfin.random ?? mulberry32(Math.round((r * 100 + base * 10) | 0) || 17),
+          scafSides = clamp(Math.round(r * 0.75), 3, 6),
+          scafR = r + 0.95,
+          scafLen = clamp(((TAU * scafR) / scafSides) * 0.62, 2.8, 6.2),
+          scafH = Math.max(2.6, r * k * Math.min(0.88, share + 0.28));
+        for (let i = 0; i < scafSides; i++) {
+          const az = (i * TAU) / scafSides;
+          kitPush(x + Math.sin(az) * scafR, base, z + Math.cos(az) * scafR, az);
+          buildPoleScaffold(kit.wood, {
+            axis: 'x',
+            length: scafLen,
+            depth: 1.3,
+            bays: Math.max(1, Math.round(scafLen / 2.2)),
+            baseY: -0.1,
+            poleHeight: scafH,
+            poleSpread: 0.7,
+            levels: Math.max(1, Math.min(3, Math.floor(scafH / 2.1))),
+            deckSpacing: Math.max(1.6, scafH / Math.max(2, Math.floor(scafH / 2.1) + 1)),
+            random: rand,
+            shapes: U,
+          });
+          kitPop();
+        }
+        // Central timber working tower inside the open dome shell
+        if (r >= 2.6) {
+          buildPoleScaffold(kit.wood, {
+            axis: 'x',
+            x,
+            z,
+            length: Math.min(r * 0.8, 3.6),
+            depth: Math.min(r * 0.7, 2.8),
+            bays: 1,
+            baseY: base - 0.1,
+            poleHeight: crownY - base + 0.6,
+            poleSpread: 0.5,
+            levels: Math.max(1, Math.min(3, Math.floor((crownY - base) / 2.2))),
+            deckSpacing: 2.2,
+            random: rand,
+            shapes: U,
+          });
+        }
+      }
+
+      return crownY;
+    }
+
     kit[o.surface ?? 'roof'].add(o.shape ?? U.dome16, col, TRS(x, base, z, r * 2, r * 2 * k, r * 2));
     if (o.ribs) {
       const steps = kit.lean ? LEAN_RIB_STEPS : RIB_STEPS;
@@ -161,6 +268,14 @@ export function createKitDome({ U, kitPush, kitPop, palette, kitFinial }) {
       y += form.drum;
     }
     walls.add(U.cyl16, trim, TRS(0, y, 0, r * 2 + 0.3, COLLAR, r * 2 + 0.3));
+    const unfinished = o.unfinished ?? o.look?.unfinished ?? s?.domeUnfinished ?? false;
+    if (unfinished) {
+      return domeCap(kit, 0, 0, y + COLLAR - 0.04, r, o.colour, {
+        ...cap,
+        ribColour: trim,
+        unfinished: typeof unfinished === 'object' ? { random: house.R, ...unfinished } : { random: house.R },
+      });
+    }
     const top = domeCap(kit, 0, 0, y + COLLAR - 0.04, r, o.colour, cap);
     if (!form.lantern) {
       finial(kit, top - 0.05, clamp(r * 0.3, 0.7, 1.2));
