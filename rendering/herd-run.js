@@ -18,7 +18,7 @@ import { updateInstanceMirrorBox } from './planar-water-fit.js';
 import { sendPlacedInstances } from './mirror-bounds.js';
 
 const MOVING = 0.15, // metres a second above which a beast is drawn from its paces
-  FIRST_ROOM = 32, // instances a pose's mesh has room for before it first grows
+  FIRST_ROOM = 32, // instances a batch has room for before it first grows
   KEEP2 = 1.15 * 1.15, // a full figure keeps its beast until it is this much further (squared) than its reach
   BODY_REACH = 1.6, // metres ahead and behind where the ground is read for a beast's slope, as a share of its scale
   MIRROR_PAD = 4, // metres round the instances' places in the mirror's culling box
@@ -35,7 +35,7 @@ export const HERD_RUN_DRAW_DEFAULTS = Object.freeze({
   viewMargin: 6, // metres round a beast within which it counts as in view (its shadow falls that far)
 });
 
-// An instanced mesh for one pose, with room for `room` instances, hidden until something is placed in it.
+// An instanced herd batch, with room for `room` instances, hidden until something is placed in it.
 function poseMesh(geo, material, room, casts) {
   const mesh = new THREE.InstancedMesh(geo, material, room);
   mesh.frustumCulled = false; // a herd spreads far past its pose's bounds
@@ -53,7 +53,7 @@ function poseMesh(geo, material, room, casts) {
 /**
  * Binds a look's cast arrays (`runArrays`) as geometries, once; every herd of that look draws from them.
  * @param {object} arrays What `runArrays` returned.
- * @returns {object} The look's levels, each with its standing pose, paces and cues as geometries.
+ * @returns {object} Each level's standing geometry, vertex texture and frame indices for its paces and cues.
  */
 export function bindRunLook(arrays) {
   return {
