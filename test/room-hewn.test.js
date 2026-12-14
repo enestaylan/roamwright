@@ -89,7 +89,7 @@ test('niches are cut back into the walls, and the rock round the passage blocks 
   assert.ok(deepest > 0.35, `the left niche reaches ${deepest.toFixed(2)} m back`);
   assert.ok(R.occluders.length >= 4 * 19, 'blocks of rock every two metres');
   assert.equal(R.solid.length, 2 * (STATIONS.length - 1) + 1, 'both walls and the closed end');
-  assert.equal(R.solid[0].z, 9.8, 'the end barrier starts where the passage ends');
+  assert.ok(Math.abs(R.solid[0].z - 9.8) < 1e-9, 'the end barrier starts where the passage ends');
   assert.notEqual(R.solid[5].rot, R.solid[3].rot, 'the barrier turns with the widening wall');
   // fifty steps, each a box of twelve triangles
   assert.ok(position.length / 9 > 50 * 12);
