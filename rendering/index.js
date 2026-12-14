@@ -107,6 +107,7 @@ export { createShipMeshes } from './ship-meshes.js';
 export { FIGURE_HEIGHT, RIDER, createFigureAssembler } from './figure-skeleton.js';
 export { createJointedFigure } from './jointed-figure.js';
 export { createShields } from './figure-shield.js';
+export { createBoneAtlas } from './bone-atlas.js';
 export { createCastStage, createStandIn, uploadCastMeshes, warmFigureShaders } from './cast-stage.js';
 export { createStillCast } from './cast-still.js';
 export { createNameplateGroups } from './nameplate-groups.js';
