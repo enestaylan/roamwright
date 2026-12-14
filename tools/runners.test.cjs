@@ -365,6 +365,51 @@ test('phone-guard.py parses baselines, extracts probe metrics, evaluates floors,
   assert.deepEqual(flownAsked['location/cove'], { least: 48, over100: 1, over50: 3 });
 });
 
+test('phone-guard.py --only scopes to named places, --smoke shortens windows, and a slow place retries once alone', t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-phone-guard-retry-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const baseline = path.join(tmp, 'phone-baseline.yaml');
+  fs.writeFileSync(
+    baseline,
+    '# header\npreset: medium\nstanding:\n  location/harbour: 55\n  location/citadel: 55\nflown:\n  location/harbour: { least: 48, over100: 1, over50: 2 }\n  location/citadel: { least: 48, over100: 1, over50: 2 }\n',
+  );
+  const callsLog = path.join(tmp, 'calls.log');
+  const sim = path.join(tmp, 'sim.sh');
+  // Mock simulator: first flown call for harbour is slow (40 fps), second flown call is fast (54 fps); standing passes.
+  fs.writeFileSync(
+    sim,
+    `#!/bin/sh
+[ "$1" = --stop ] && exit 0
+printf '%s %s %s\\n' "$1" "$2" "$5" >> ${JSON.stringify(callsLog)}
+n=$(grep -c "^$1 .* $5$" ${JSON.stringify(callsLog)} || echo 0)
+if [ "$5" = "probe=count" ]; then
+  echo "LOG note probe at harbour, medium: 58 58 58 frames shown"
+elif [ "$n" = 1 ]; then
+  echo "LOG note probe route"
+  echo "LOG note flown leg1: 40 frames a second, 5 stood over 25 ms, 3 over 50, 0 over 100"
+else
+  echo "LOG note probe route"
+  echo "LOG note flown leg1: 54 frames a second, 1 stood over 25 ms, 0 over 50, 0 over 100"
+fi
+`,
+    { mode: 0o755 },
+  );
+  const run = spawnSync(
+    'python3',
+    [path.join(TOOLS_DIR, 'phone-guard.py'), '--baseline', baseline, '--sim', sim, '--places', 'location/harbour', '--only', '--smoke'],
+    { encoding: 'utf8' },
+  );
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /retrying once alone/);
+  assert.match(run.stdout, /every place holds its baseline/);
+  const calls = fs.readFileSync(callsLog, 'utf8').trim().split('\n');
+  assert.ok(
+    calls.every(line => line.startsWith('location/harbour ')),
+    'only harbour was measured, not citadel',
+  );
+  assert.deepEqual(calls, ['location/harbour 15 probe=count', 'location/harbour 35 probe=route', 'location/harbour 35 probe=route']);
+});
+
 test('ios-sim.sh checks its port only after it holds the turn, so a queued run waits instead of failing on the run before', () => {
   const text = fs.readFileSync(path.join(TOOLS_DIR, 'ios-sim.sh'), 'utf8');
   const held = text.indexOf('held=1');

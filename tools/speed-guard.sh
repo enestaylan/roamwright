@@ -8,6 +8,7 @@
 #   sh speed-guard.sh keep                             # fixed-view measurement and rewrite baseline
 #   sh speed-guard.sh m1 <reference-build-URL>         # moving-flight comparison on local Mac
 #   sh speed-guard.sh remote <reference checkout>      # moving-flight comparison on the remote Mac, both builds served there
+#   sh speed-guard.sh smoke                            # fast single-pass short-leg smoke flight on the sampled GUARD_ROUTES
 #   sh speed-guard.sh shared <reference-build-URL>     # run both local flight check and remote fixed-view guard
 #
 # `remote` flies this checkout's build against the reference checkout's (both built), each served from the remote Mac's work
@@ -102,9 +103,25 @@ case "${1:-}" in
       "$RUNNER" "$FLIGHT_SCRIPT" --chrome --guard "--passes=${GUARD_REMOTE_PASSES:-2}" \
       "--missed-slack=${GUARD_REMOTE_MISSED_SLACK:-10}" "--p99-slack-ms=${GUARD_REMOTE_P99_SLACK_MS:-4}" ${GUARD_REMOTE_FLIGHT_ARGS:-} ${GUARD_ROUTES:+"--routes=$GUARD_ROUTES"}
     ;;
+  smoke)
+    [ -f "$ROOT/index.html" ] || {
+      echo "$NAME: run make build in this checkout first" >&2
+      exit 2
+    }
+    exec env \
+      "${PREFIX}_KIND=measure" \
+      "${PREFIX}_SLOT=${GUARD_REMOTE_SLOT:-guard-smoke}" \
+      "${PREFIX}_PORT=${GUARD_REMOTE_PORT:-8795}" \
+      "${PREFIX}_REPO=$ROOT" \
+      "${PREFIX}_PW_CARRY=1" \
+      "${PREFIX}_BASE=" \
+      "${PREFIX}_BASE2=" \
+      "${PREFIX}_EXTRA=" \
+      "$RUNNER" "$FLIGHT_SCRIPT" --chrome --smoke ${GUARD_SMOKE_ARGS:-} ${GUARD_ROUTES:+"--routes=$GUARD_ROUTES"}
+    ;;
   '' | keep) ;;
   *)
-    echo "usage: $NAME.sh [keep | m1 <reference-build-URL> | remote <reference checkout> | shared <reference-build-URL>]" >&2
+    echo "usage: $NAME.sh [keep | m1 <reference-build-URL> | remote <reference checkout> | smoke | shared <reference-build-URL>]" >&2
     exit 2
     ;;
 esac

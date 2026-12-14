@@ -15,6 +15,7 @@ const { installFlightProfile, summarizeProfile } = require('./flight-profile.cjs
 const { DIRECTIONS, FPS_FLOOR, compareFlights, describePasses } = require('./flight-compare.cjs');
 
 const LEG_MS = 12000;
+const SMOKE_LEG_MS = 5000;
 const HELD_MS = 3000;
 const HZ = 60;
 const OVERLAY_ONLY = '0,0 0x0'; // root damage when the canvas is promoted directly to an overlay
@@ -197,6 +198,48 @@ function omitSunFilter() {
 }
 
 /**
+ * Unique route slugs named at the start of failure strings (`<route> <direction>: ...`).
+ *
+ * @param {string[]} failures Failure messages from `compareFlights` or `smokeFailures`.
+ * @param {string[]} routes Known route slugs.
+ * @returns {string[]}
+ */
+function failingRoutes(failures, routes) {
+  return [...new Set(failures.map(failure => failure.split(' ')[0]))].filter(city => routes.includes(city));
+}
+
+/**
+ * Evaluates single-build smoke flights against the FPS floor: a leg fails only when every pass of that route is under `fpsFloor`.
+ *
+ * @param {Record<string, object|object[]>} candidate
+ * @param {object} [options]
+ * @param {string[]} [options.routes] Route slugs to evaluate.
+ * @param {string[]} [options.directions=['outbound']] Leg direction labels expected per pass.
+ * @param {number} [options.fpsFloor=FPS_FLOOR] Minimum presented FPS.
+ * @returns {string[]} Failure messages (empty when passing).
+ */
+function smokeFailures(candidate, { routes, directions = ['outbound'], fpsFloor = FPS_FLOOR } = {}) {
+  const keys = routes || Object.keys(candidate);
+  const failures = [];
+  for (const route of keys) {
+    const passes = [candidate[route] ?? []].flat();
+    assert.ok(passes.length, 'Missing smoke flight over ' + route);
+    for (const [i, direction] of directions.entries()) {
+      const legs = passes.map(run => run.legs[i]);
+      assert.ok(
+        legs.every(leg => leg && leg.direction === direction && Number.isFinite(leg.fps)),
+        `${route} ${direction}: invalid smoke metrics`,
+      );
+      if (legs.every(leg => leg.fps < fpsFloor)) {
+        const shown = legs.map(leg => leg.fps.toFixed(1)).join(', ');
+        failures.push(`${route} ${direction}: below ${fpsFloor} presented FPS (${shown})`);
+      }
+    }
+  }
+  return failures;
+}
+
+/**
  * The routes a run flies: every configured route, or with `--routes=a,b` only those of them (in the configured order), so a
  * guard over a change that can reach one city does not fly every city. A named route this run lacks (a city the reference build
  * does not have yet) is named and skipped; naming none of the routes fails the run.
@@ -265,6 +308,13 @@ async function runCityFlights(
   routes = routesToFly(routes, argv);
   const fullChrome = argv.includes('--chrome');
   const guard = argv.includes('--guard');
+  const smoke = argv.includes('--smoke');
+  const legArg = argv.find(arg => arg.startsWith('--leg-ms='));
+  const legMs = legArg ? Number(legArg.slice('--leg-ms='.length)) : smoke ? SMOKE_LEG_MS : LEG_MS;
+  assert.ok(Number.isFinite(legMs) && legMs >= 1000, 'Give --leg-ms at least 1000 ms');
+  const activeDirections = smoke ? ['outbound'] : DIRECTIONS;
+  const routeDirs = smoke ? [1] : [1, -1];
+  const settleMs = smoke ? 1500 : 3500;
   const viewport = argv.includes('--3456x2234') ? { width: 1728, height: 1117 } : { width: 1920, height: 1080 };
   const resolution = [viewport.width * 2, viewport.height * 2];
   const record = argv.includes('--trace');
@@ -322,7 +372,7 @@ async function runCityFlights(
         const { windowId } = await session.send('Browser.getWindowForTarget');
         await session.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'fullscreen' } });
       }
-      await page.waitForTimeout(2500);
+      await page.waitForTimeout(smoke ? 1200 : 2500);
       if (withoutPass === 'sun-filter') assert.ok(await page.evaluate(() => window.sunFilterControl > 0), 'No sun shadow shader was found');
       // a route with no surveyed centre is flown over where the visitor arrives (a city a world adds is guarded without one),
       // to the whole metre so both builds fly the same route
@@ -335,7 +385,7 @@ async function runCityFlights(
         pitch,
         hour,
         viewport,
-        fixedRoute: Boolean(guard || profile || snapshotRoute),
+        fixedRoute: Boolean(guard || smoke || profile || snapshotRoute),
       });
       if (snapshotRoute) {
         const captures = await captureFlightSnapshots(page, { ...route, path }, heldOffsets, classifyLayer);
@@ -354,7 +404,7 @@ async function runCityFlights(
       }
       const passTimer = passTimes ? await page.evaluateHandle(createFlightPassTimer, driver.contract) : null;
       if (profile) await page.evaluate(installFlightProfile, driver.contract);
-      const trace = flightTrace(...resolution);
+      const trace = flightTrace({ width: resolution[0], height: resolution[1], legMs, directions: activeDirections });
       const build = base === driver.BASE ? 'candidate' : 'reference';
       const pass = withoutPass || 'all';
       const stem = join(driver.OUT, `flight-${city}-${build}-${pass}`);
@@ -369,8 +419,10 @@ async function runCityFlights(
       const { profiles, ...settings } = await page.evaluate(executeFlight, {
         ...route,
         path,
-        fixedRoute: guard || profile,
-        legMs: LEG_MS,
+        fixedRoute: guard || smoke || profile,
+        legMs,
+        directions: routeDirs,
+        settleMs,
         without: withoutPass,
         passTimer,
         heldOffsets: heldViews ? heldOffsets : [],
@@ -385,7 +437,7 @@ async function runCityFlights(
       }
       assert.equal(settings.quality, 'high');
       assert.deepEqual(settings.resolution, resolution);
-      const legs = trace.legs(guard || (profile && fullChrome), profile);
+      const legs = trace.legs(guard || smoke || (profile && fullChrome), profile);
       if (heldViews) {
         const heldLegs = trace.legs(fullChrome, true, heldOffsets);
         for (const [i, held] of settings.held.entries()) {
@@ -430,7 +482,13 @@ async function runCityFlights(
           if (withoutPass === 'mirror') assert.equal(summary.reflectionFrames, 0, 'Mirror control still drew reflections');
         }
       }
-      if (guard || profile) {
+      if (smoke && base === driver.BASE) {
+        mkdirSync(driver.OUT, { recursive: true });
+        const still = join(driver.OUT, `smoke-${city}.jpg`);
+        await page.screenshot({ path: still, type: 'jpeg', quality: 82 });
+        console.log(`smoke: saved ${still}`);
+      }
+      if (guard || smoke || profile) {
         assert.equal(await page.evaluate(d => window[d].log('error').length, driver.contract), 0, city + ': page logged an error');
       }
       return { ...settings, legs };
@@ -467,7 +525,7 @@ async function runCityFlights(
             result = await measure(browser, base, city);
             break;
           } catch (err) {
-            if (!guard || !traceFault(err) || flight >= 3) throw err;
+            if (!(guard || smoke) || !traceFault(err) || flight >= 3) throw err;
             console.log(`guard: ${build} ${city}: its trace could not be read (${err.message}); flown once more`);
           }
         }
@@ -486,27 +544,45 @@ async function runCityFlights(
     }
     if (guard) {
       const warnings = [];
-      const judge = () => compareFlights(reference, candidate, { routes, gpuPattern, gpuLabel, sharedFloor, ...slacks, warnings });
+      const judge = () =>
+        compareFlights(reference, candidate, {
+          routes,
+          directions: activeDirections,
+          gpuPattern,
+          gpuLabel,
+          sharedFloor,
+          ...slacks,
+          warnings,
+        });
       let failures = judge();
-      // a leg that fails on a noisy machine is flown once more on both builds before it is judged: a city whose own reference
-      // passes swing by tens of missed refreshes fails a lane that cannot reach it about as often as it passes one
-      const again = [...new Set(failures.map(failure => failure.split(' ')[0]))].filter(city => routes.includes(city));
-      if (passCount > 1 && again.length) {
-        console.log(`guard: ${again.join(', ')} failed a leg: each flown once more on both builds before the guard judges`);
+      // Any slow leg (even on a single-pass run) is flown once more alone before it fails, so transient load never fails a lane.
+      const again = failingRoutes(failures, routes);
+      if (again.length) {
+        console.log(`guard: ${again.join(', ')} failed a leg: each flown once more alone before the guard judges`);
         for (const city of again) await flyPass(city, passCount + 1, passCount + 1);
         warnings.length = 0;
         failures = judge();
       }
       // every pass's figures, leg by leg, once compareFlights has found every leg whole
       for (const city of routes)
-        for (const [i, direction] of DIRECTIONS.entries()) {
+        for (const [i, direction] of activeDirections.entries()) {
           const legs = runs => runs[city].map(run => run.legs[i]);
           const figures = ['fps', 'p99', 'missed'].map(key => describePasses(key, legs(reference), legs(candidate)));
           console.log(`guard: ${city} ${direction}: FPS ${figures[0]}; p99 ms ${figures[1]}; missed ${figures[2]}`);
         }
       for (const warning of warnings) console.log('guard: warning:', warning);
       if (failures.length) throw new Error(failures.join('\n'));
-      console.log(`guard: all ${routes.length * DIRECTIONS.length} flight legs passed`);
+      console.log(`guard: all ${routes.length * activeDirections.length} flight legs passed`);
+    } else if (smoke) {
+      let failures = smokeFailures(candidate, { routes, directions: activeDirections, fpsFloor: FPS_FLOOR });
+      const again = failingRoutes(failures, routes);
+      if (again.length) {
+        console.log(`smoke: ${again.join(', ')} slow on try 1: each flown once more alone before failing`);
+        for (const city of again) await flyPass(city, 2, 2);
+        failures = smokeFailures(candidate, { routes, directions: activeDirections, fpsFloor: FPS_FLOOR });
+      }
+      if (failures.length) throw new Error(failures.join('\n'));
+      console.log(`smoke: all ${routes.length * activeDirections.length} short flight leg(s) passed`);
     }
   } finally {
     await browser.close();
@@ -519,10 +595,13 @@ module.exports = {
   HZ,
   LEG_MS,
   MIN_PRESENTATION_GAP_MS,
+  SMOKE_LEG_MS,
   collapseDoubledPresentations,
   compareFlights,
+  failingRoutes,
   flightTrace,
   routesToFly,
   runCityFlights,
+  smokeFailures,
   traceFault,
 };

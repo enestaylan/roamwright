@@ -5,7 +5,16 @@ const fs = require('fs'),
   os = require('os'),
   path = require('path');
 const { stringifyYaml } = require('./yaml.cjs');
-const { collapseDoubledPresentations, compareFlights, flightTrace, routesToFly, traceFault } = require('./flight-guard.cjs');
+const {
+  SMOKE_LEG_MS,
+  collapseDoubledPresentations,
+  compareFlights,
+  failingRoutes,
+  flightTrace,
+  routesToFly,
+  smokeFailures,
+  traceFault,
+} = require('./flight-guard.cjs');
 const { summarizeProfile } = require('./flight-profile.cjs');
 const { compareSpeedGuardFiles } = require('./speed-guard.cjs');
 const { parseFramePartsArgs } = require('./frame-parts.cjs');
@@ -463,4 +472,33 @@ test('--routes flies only the named routes, in the configured order, skips a rou
   );
   assert.match(said[0], /pale not flown/);
   assert.throws(() => routesToFly(routes, ['--routes=pale']), /--routes names pale, none among the routes/);
+});
+
+test('smoke flight evaluates one short leg and retries a slow route once before failing', () => {
+  const list = [
+    { name: 'city.start.1', ts: 0 },
+    { name: 'city.end.1', ts: SMOKE_LEG_MS * 1000 },
+  ];
+  const frames = Math.round((SMOKE_LEG_MS * 60) / 1000);
+  for (let i = 0; i < frames; i++) {
+    const ts = Math.round((i * 1e6) / 60);
+    list.push(
+      { ts, name: 'DisplayScheduler::BeginFrame', args: { args: { interval_us: 16667 } } },
+      { ts, name: 'DirectRenderer::DrawFrame ProcessForOverlays', args: { root_damage_rect: '0,0 3840x2160' } },
+      { ts, name: 'Display::FrameDisplayed' },
+    );
+  }
+  const trace = flightTrace({ width: 3840, height: 2160, legMs: SMOKE_LEG_MS, directions: ['outbound'] });
+  trace.collect({ value: list });
+  const legs = trace.legs(true);
+  assert.equal(legs.length, 1);
+  assert.equal(legs[0].direction, 'outbound');
+  assert.equal(legs[0].fps, 60);
+
+  const slowPass = { legs: [{ direction: 'outbound', fps: 42, p99: 28, missed: 30 }] };
+  const fastPass = { legs: [{ direction: 'outbound', fps: 60, p99: 16.7, missed: 0 }] };
+  const firstFail = smokeFailures({ harbour: [slowPass], citadel: [fastPass] }, { routes: ['harbour', 'citadel'] });
+  assert.deepEqual(failingRoutes(firstFail, ['harbour', 'citadel']), ['harbour']);
+  assert.deepEqual(smokeFailures({ harbour: [slowPass, fastPass], citadel: [fastPass] }, { routes: ['harbour', 'citadel'] }), []);
+  assert.equal(smokeFailures({ harbour: [slowPass, slowPass], citadel: [fastPass] }, { routes: ['harbour', 'citadel'] }).length, 1);
 });
