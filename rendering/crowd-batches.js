@@ -149,6 +149,9 @@ export function bakeCrowdWalks(geos, variant, crowdPose) {
  * @param {(kind: string) => boolean} [config.hasFirewood=carriesFirewood] Predicate for whether a look carries firewood.
  * @param {(kind: string) => number} [config.carryBendOf] Forearm bend (radians) for left-hand carried items (`0` if none).
  * @param {{ task: (step: Function) => Function } | null} [config.budget=null] Optional shared frame budget (`createFrameBudget`) pacing look installations.
+ * @param {boolean | (() => boolean)} [config.farPress=false] Allocate the packed press batches for every member (not only those a
+ *   crowd marks as pressed), so the updater's `getPressFrom` may draw any far figure in the press form. A performance preset's
+ *   choice, read at each build when a function: the press pair then holds as many rows as the far batches.
  * @param {((texture: THREE.Texture) => void) | null} [config.uploadTexture=null] Sends a texture to the card now (the renderer's
  *   `initTexture`): with it, `sendPoses` sends a planned pose texture a band of rows at a time before the batches are swapped.
  */
@@ -175,9 +178,11 @@ export function createCrowdBatches({
   hasFirewood = carriesFirewood,
   carryBendOf = kind => (kind === 'basket' ? -0.68 : kind === 'sack' ? -0.16 : 0),
   budget = null,
+  farPress = false,
   uploadTexture = null,
   bandBytes: defaultBandBytes = 4 << 20,
 }) {
+  const pressForEveryone = () => (typeof farPress === 'function' ? farPress() : farPress);
   const resolveLook = pickLook ?? createLookPicker({ uniforms, bearers, soldierBearer, byRole }),
     rowOptions = { looks, resolveLook, hash, palettesByKind, pickSkinHair, skins, hair },
     resolveBandBytes = () => (typeof defaultBandBytes === 'function' ? defaultBandBytes() : defaultBandBytes),
@@ -376,9 +381,11 @@ export function createCrowdBatches({
     const batches = [],
       variants = looks.map((_entry, i) => (sizes[i] || !i ? makeVariant(i, sizes[i], mat, first, casting) : null));
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
-    const hasPress = fars.length > 2 && pressCount > 0;
+    const everyone = pressForEveryone(),
+      pressCapacity = everyone ? people : pressCount,
+      hasPress = fars.length > 2 && pressCapacity > 0;
     bakeWalksOnce(hasPress ? fars : fars.slice(0, 2));
-    const farBatches = buildFarCrowdBatches(scene, fars, walkTextures, people, pressCount, crowdMaterial, batches);
+    const farBatches = buildFarCrowdBatches(scene, fars, walkTextures, people, pressCapacity, crowdMaterial, batches);
     if (!rows.sent) poseTexture.needsUpdate = true;
     activeBatches = {
       groupCount: allGroups.length,
@@ -390,6 +397,8 @@ export function createCrowdBatches({
       poseCapacityRows: height,
       poseFold: fold,
       hasPress,
+      // every member has a row in the press pair, so any far figure may be drawn there (`getPressFrom`)
+      farPress: everyone && hasPress,
       mat,
       first,
       casting,
@@ -434,6 +443,10 @@ export function createCrowdBatches({
     },
     get poseTexture() {
       return poseTexture;
+    },
+    /** Whether the next build allocates the press batches for every member (`config.farPress`). */
+    get farPress() {
+      return pressForEveryone();
     },
     appendCrowdBatches,
     bakeWalksOnce,

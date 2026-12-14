@@ -15,27 +15,22 @@ import { easeHeading, followRoutine as routineAt } from '../motion/crowd-routine
 import { trekToWater } from '../motion/crowd-water.js';
 import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS, CROWD_POSE_WIDTH } from './crowd-rig.js';
 import { flushCrowdBatch } from './crowd-skinning.js';
-import { detailLevel, detailLens } from './detail-range.js';
+import { crowdLens, crowdTier } from './crowd-levels.js';
 
 export { registerCrowd, registerCrowdPaced } from './crowd-register.js';
+export { crowdLens, crowdLevel } from './crowd-levels.js';
 
 /** Pitch tilt (radians) of a fallen figure at `fall = 1` (face-up) or `-1` (face-down). */
 export const CROWD_FALL_TILT = 1.5;
 
 const BEAST_TURN = 2.5; // heading ease rate for herd beasts (1/s)
 const PERSON_TURN = 11; // heading ease rate for people (1/s)
-const NEAR = [15.3, 16.5];
-const MEDIUM = [25, 27];
-const LIGHT = [39, 41];
-const NEAR_LENS_CAP = 1.5;
-const MEDIUM_LENS_CAP = 1.85;
 const HERD_AHEAD = 90; // metres beyond draw range to prefetch herd casts while approaching
 const LOOK_AHEAD = 75; // metres within which near look geometries are requested
 const REMOTE_FROM = 95;
 const REMOTE_EDGE = 5;
 const PRESS_FRONT = 18; // metres within which a press-1 front rank promotes to close skinned detail
 const PRESS_CLOSE = 11; // metres within which a press-2 deep member promotes from packed press to remote
-const REFERENCE_FOV = 68;
 const FITS_A_FRAME = 60;
 const POSE_ROW_COMPONENTS = CROWD_POSE_WIDTH * 4; // floats in one row of the RGBA float pose texture
 const _cc = new THREE.Color();
@@ -61,6 +56,14 @@ const _cc = new THREE.Color();
  * @param {() => number} [config.getDetailScale] Optional multiplier scaling near/medium/light LOD handover distances (defaults to `1`).
  * @param {() => number} [config.getMaxLod] Optional cap on rigged crowd LOD tier `0..3` (`3` near, `2` medium, `1` light, `0` distant/remote only; defaults to `3`).
  * @param {() => number} [config.getRemoteScale] Optional multiplier scaling distant-to-remote and packed-press handover distances (defaults to `1`).
+ * @param {() => number} [config.getCastWithin] Optional metres from the camera (at the crowds' reference lens, widened as theirs
+ *   are by a zoomed camera) within which a person or beast casts a sun shadow; one farther is drawn in its batch outside the
+ *   shadow map. A phone's preset keeps the shadow pass to the figures near enough for their shadow to show (defaults to
+ *   `Infinity`: every figure in the shadow frustum casts).
+ * @param {() => number} [config.getPressFrom] Optional metres from the camera (at the crowds' reference lens, widened as theirs
+ *   are by a zoomed camera) beyond which a person in the remote tier is drawn in the packed press form, a few dozen triangles,
+ *   where a figure is a few pixels tall. Needs the batches allocated with `farPress` (otherwise ignored); defaults to
+ *   `Infinity`: the press form only for members a crowd marks as pressed.
  * @param {() => boolean} [config.getDepthFirst] Optional predicate controlling whether crowd depth-first prepass meshes draw (defaults to `true`).
  * @param {object[]} config.crowds Registered crowd groups array.
  * @param {ReturnType<import('./crowd-batches.js').createCrowdBatches>} config.batches Batch manager.
@@ -80,25 +83,6 @@ const _cc = new THREE.Color();
  * @param {((x: number, y: number, z: number, s: number, d2: number) => void)|null} [config.onFootShade=null] Optional contact shadow callback for nearby people.
  * @param {((plate: any, x: number, y: number, z: number, r: number) => void)|null} [config.onMemberSeen=null] Optional nameplate/label visibility callback.
  */
-/**
- * The level a crowd draws a person at, `d2` square metres from a camera whose magnification is `lens` (`crowdLens`): 3 near,
- * 2 medium (the far body), 1 light, 0 beyond (the crowds' shared walker), at the handover distances the crowds use, scaled by
- * the preset's `detailScale` as theirs are. For other figures drawn as a crowd's are (rendering/cast-still.js).
- *
- * @param {number} d2 Squared distance from the camera, in square metres.
- * @param {number} previous The level last chosen (the handover's slack), or 0.
- * @param {number} lens The camera's magnification against the crowds' reference view (`crowdLens`).
- * @param {number} [detailScale=1] The preset's crowd detail (`createCrowdUpdater`'s `getDetailScale`).
- * @returns {number}
- */
-export function crowdLevel(d2, previous, lens, detailScale = 1) {
-  const scale = clamp(detailScale, 0.25, 2);
-  return detailLevel(d2 / (scale * scale), previous, lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP);
-}
-
-/** The camera's magnification as the crowds reckon it, for {@link crowdLevel}. */
-export const crowdLens = camera => detailLens(camera, REFERENCE_FOV);
-
 export function createCrowdUpdater({
   camera,
   renderer = null,
@@ -114,6 +98,8 @@ export function createCrowdUpdater({
   getDetailScale = () => 1,
   getMaxLod = () => 3,
   getRemoteScale = () => 1,
+  getCastWithin = () => Infinity,
+  getPressFrom = () => Infinity,
   getDepthFirst = () => true,
   crowds,
   batches,
@@ -133,7 +119,19 @@ export function createCrowdUpdater({
   onFootShade = null,
   onMemberSeen = null,
 }) {
-  const view = { t: 0, dt: 0, shadows: false, reflect: false, posed: 0, lens: 1, detailInvSq: 1, remoteIn: 0, remoteOut: 0 };
+  const view = {
+    t: 0,
+    dt: 0,
+    shadows: false,
+    reflect: false,
+    posed: 0,
+    lens: 1,
+    detailInvSq: 1,
+    remoteIn: 0,
+    remoteOut: 0,
+    castWithinSq: Infinity,
+    pressFromSq: Infinity,
+  };
   const here = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, travel: 0, head: 0, rest: 0, seen: 0, focus: undefined };
   const motion = crowdMotion();
   const place = placement();
@@ -158,7 +156,7 @@ export function createCrowdUpdater({
     view.t = now;
     view.shadows = getShadowsEnabled();
     view.posed = 0;
-    const lens = detailLens(camera, REFERENCE_FOV),
+    const lens = crowdLens(camera),
       detailScale = clamp(getDetailScale(), 0.25, 2),
       remoteScale = clamp(getRemoteScale(), 0.1, 2),
       inside = (REMOTE_FROM - REMOTE_EDGE) * lens * remoteScale,
@@ -169,9 +167,19 @@ export function createCrowdUpdater({
     view.detailInvSq = 1 / (detailScale * detailScale);
     view.remoteIn = inside * inside;
     view.remoteOut = outside * outside;
+    const castWithin = getCastWithin() * lens;
+    view.castWithinSq = castWithin * castWithin;
+    const pressFrom = getPressFrom() * lens;
+    view.pressFromSq = pressFrom * pressFrom;
     if (view.shadows) visibility.updateShadowFrame(currentLight, cp.x, currentSpace.ground(cp.x, cp.z), cp.z);
     visibility.updateFrustum(camera);
     view.reflect = shouldReflect(camera, visibility.view);
+  }
+
+  // whether a figure at this point is near enough the camera to cast (`getCastWithin`)
+  function castsNear(x, y, z) {
+    const cp = camera.position;
+    return (x - cp.x) ** 2 + (y - cp.y) ** 2 + (z - cp.z) ** 2 <= view.castWithinSq;
   }
 
   const followRoutine = g => routineAt(g, view.t, here, headAtHalt);
@@ -181,7 +189,10 @@ export function createCrowdUpdater({
       t = view.t,
       radius = 2.1 * g.s,
       mid = y + 0.8 * g.s,
-      casts = view.shadows && visibility.castsShadow(x, mid, z, radius, currentLight, currentShadowRange, currentShadowFar);
+      casts =
+        view.shadows &&
+        castsNear(x, mid, z) &&
+        visibility.castsShadow(x, mid, z, radius, currentLight, currentShadowRange, currentShadowFar);
     if (!visibility.inView(x, mid, z, radius, view.reflect, casts, currentLight, currentWater)) return;
     g.dir = easeHeading(g.dir, here.yaw, t - g.lastSeen, BEAST_TURN);
     g.lastSeen = t;
@@ -241,6 +252,7 @@ export function createCrowdUpdater({
       casts =
         view.shadows &&
         (press < 2 || (crowdPressShadow && g.pressShadow)) &&
+        castsNear(x, y + 0.92 * scale, z) &&
         visibility.castsShadow(x, y + 0.92 * scale, z, radius, currentLight, currentShadowRange, currentShadowFar);
     if (!visibility.inView(x, y + 0.92 * scale, z, radius, view.reflect, casts, currentLight, currentWater)) return;
     const inCamera = visibility.inCamera !== false;
@@ -262,16 +274,26 @@ export function createCrowdUpdater({
       }
     }
     if (!batch) {
-      g.lod = view.maxLod
-        ? Math.min(view.maxLod, detailLevel(d2 * view.detailInvSq, g.lod, view.lens, NEAR, MEDIUM, LIGHT, NEAR_LENS_CAP, MEDIUM_LENS_CAP))
-        : 0;
+      g.lod = view.maxLod ? Math.min(view.maxLod, crowdTier(d2 * view.detailInvSq, g.lod, view.lens)) : 0;
       if (!variant.lod) {
         if (view.maxLod && inCamera && (g.lod || d2 < LOOK_AHEAD * LOOK_AHEAD * view.lens * view.lens)) batches.wantLook(variant);
         g.lod = 0;
       }
       if (inCamera && g.lod && !g.fall && onFootShade) onFootShade(x, y, z, scale, d2);
       g.remote = !g.lod && d2 > (g.remote ? view.remoteIn : view.remoteOut);
-      batch = g.lod ? variant.lod[3 - g.lod] : g.remote ? (casts ? remote : remoteUnshadowed) : casts ? distant : unshadowed;
+      batch = g.lod
+        ? variant.lod[3 - g.lod]
+        : g.remote
+          ? b.farPress && d2 > view.pressFromSq
+            ? casts
+              ? b.press
+              : b.pressUnshadowed
+            : casts
+              ? remote
+              : remoteUnshadowed
+          : casts
+            ? distant
+            : unshadowed;
     }
     const drawColour = inCamera || !batch.shadowRows;
     g.dir = easeHeading(g.dir, here.yaw, t - g.lastSeen, PERSON_TURN);
