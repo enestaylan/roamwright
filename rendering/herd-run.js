@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { placeAt, placement } from '../geometry/placement.js';
 import { SCENE_HORSE_IDLE } from '../motion/horse-action.js';
 import { horsePose } from '../motion/animal-bearing.js';
+import { bakeHerdRunGround, herdRunGroundReader, visitHerdRunLooks } from '../motion/herd-run-ground.js';
 import { HERD_RUN_CUE_KINDS, herdRunAt, herdRunState } from '../motion/herd-run.js';
 import { disposeRunFrames, runFrameGeometry, runPoseMaterials } from './herd-run-poses.js';
 import { updateInstanceMirrorBox } from './planar-water-fit.js';
@@ -19,7 +20,6 @@ export { bindRunLook } from './herd-run-poses.js';
 const MOVING = 0.15, // metres a second above which a beast is drawn from its paces
   FIRST_ROOM = 32, // instances a batch has room for before it first grows
   KEEP2 = 1.15 * 1.15, // a full figure keeps its beast until it is this much further (squared) than its reach
-  BODY_REACH = 1.6, // metres ahead and behind where the ground is read for a beast's slope, as a share of its scale
   MIRROR_PAD = 4, // metres round the instances' places in the mirror's culling box
   STILL_RANGES = 48; // a still mesh's changed places sent up one by one up to this many, else all at once
 
@@ -56,7 +56,8 @@ function poseMesh(geo, material, room, casts) {
  * @param {object[]} config.looks By `HERD_RUN_KIND` (mare, stallion, foal), each `{ look, size, spread, figure }`: the bound look
  *   (`bindRunLook`), the beasts' scale and how much it varies, and a maker of a live full figure (`() => H`, `runFigure`) or none.
  * @param {THREE.Material} config.material The instanced herd material (tinted by each instance's colour).
- * @param {(x: number, z: number) => number} config.ground Ground height in metres.
+ * @param {(x: number, z: number) => number} [config.ground] Static terrain height for callers baking the profile here.
+ * @param {object} [config.groundProfile] Worker-baked tracks from bakeHerdRunGround. The current root heights are in state.y.
  * @param {THREE.Color[]} [config.tints] Each beast's tint, picked by its index.
  * @param {number} [config.seed=1] Seed of each beast's tint and scale.
  * @param {number} [config.figures] Live full figures at most (`HERD_RUN_DRAW_DEFAULTS`).
@@ -76,31 +77,27 @@ function poseMesh(geo, material, room, casts) {
  */
 export function createHerdRunRenderer(config) {
   const o = { ...HERD_RUN_DRAW_DEFAULTS, ...config },
-    { run, looks, material, ground } = o,
+    { run, looks, material } = o,
     tints = o.tints ?? [new THREE.Color(1, 1, 1)],
     group = new THREE.Group(),
     state = herdRunState(run),
     n = run.count,
     scale = new Float32Array(n),
     tintOf = new Uint8Array(n),
-    y = new Float32Array(n),
-    tip = new Float32Array(n),
+    profile = herdRunGroundReader(o.groundProfile ?? bakeHerdRunGround(run, o.ground, looks, o.seed), n),
+    { y, pitch: tip } = profile,
     settled = new Uint8Array(n), // halted with its ground and slope read
     figureOf = new Int16Array(n).fill(-1), // the full figure a beast is drawn as, or -1
     place = placement();
   group.name = 'herd run';
   const population = new Map();
-  let seed = o.seed ?? 1;
-  const rnd = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-  for (let i = 0; i < n; i++) {
-    const L = looks[run.kind[i]];
-    population.set(L.look, (population.get(L.look) ?? 0) + 1);
-    scale[i] = L.size * (1 + (rnd() - 0.5) * L.spread);
-    tintOf[i] = Math.floor(rnd() * tints.length);
-  }
+  state.y = y;
+  visitHerdRunLooks(run, looks, o.seed ?? 1, (i, size, tint) => {
+    const look = looks[run.kind[i]].look;
+    population.set(look, (population.get(look) ?? 0) + 1);
+    scale[i] = size;
+    tintOf[i] = Math.floor(tint * tints.length);
+  });
 
   const drawn = new Map(),
     allMeshes = [];
@@ -328,15 +325,9 @@ export function createHerdRunRenderer(config) {
       const x = state.x[i],
         z = state.z[i],
         speed = state.speed[i];
-      if (speed > 0) settled[i] = 0; // moving again (e.g. a seek back before the halt): read the ground anew
-      if (!settled[i]) {
-        // the ground under it and its slope along its line, read once it stands
-        const reach = BODY_REACH * scale[i],
-          sx = Math.sin(state.yaw[i]) * reach,
-          sz = Math.cos(state.yaw[i]) * reach;
-        y[i] = ground(x, z);
-        tip[i] = Math.atan2(ground(x - sx, z - sz) - ground(x + sx, z + sz), 2 * reach) * 0.8;
-        if (speed === 0 && t > run.setOut[run.mother[i] >= 0 ? run.mother[i] : i] + 1) settled[i] = 1;
+      if (!settled[i] || !state.halted[i]) {
+        profile.read(i, state.halted[i] ? Infinity : state.travel[i] - run.phase[i]);
+        settled[i] = state.halted[i];
       }
       const dx = x - ex,
         dz = z - ez,
@@ -409,6 +400,8 @@ export function createHerdRunRenderer(config) {
   }
 
   // Free slots take the nearest candidates; each figure is set where its beast is and posed on its bones.
+  let hoofX, hoofY, hoofZ, gradeX, gradeZ;
+  const hoofGround = (x, z) => hoofY + (x - hoofX) * gradeX + (z - hoofZ) * gradeZ;
   function poseFigures(t, dt) {
     for (let c = 0; c < candidateCount; c++) {
       let slot = -1;
@@ -440,7 +433,16 @@ export function createHerdRunRenderer(config) {
         slot.cue.time = state.cueTime[i];
         action = slot.cue;
       }
-      horsePose(slot.H, dt, t, state.speed[i], null, ground, action);
+      const sin = Math.sin(state.yaw[i]),
+        cos = Math.cos(state.yaw[i]),
+        along = -Math.tan(tip[i] / 0.8),
+        across = Math.tan(profile.bank[i]);
+      hoofX = state.x[i];
+      hoofY = y[i];
+      hoofZ = state.z[i];
+      gradeX = along * sin + across * cos;
+      gradeZ = along * cos - across * sin;
+      horsePose(slot.H, dt, t, state.speed[i], null, hoofGround, action);
     }
   }
 

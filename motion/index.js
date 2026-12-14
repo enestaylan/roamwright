@@ -22,6 +22,7 @@ export { visitSkinnedVertices } from './skin-vertices.js';
 export { caninePose } from './animal-canine-bearing.js';
 export { catPose } from './animal-cat-bearing.js';
 export { herdArrays } from './animal-herd-cast.js';
+export { bakeHerdRunGround } from './herd-run-ground.js';
 export { cueFrames, runArrays, runFigure } from './animal-run-cast.js';
 export {
   HERD_RUN_CUE,

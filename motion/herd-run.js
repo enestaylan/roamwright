@@ -270,6 +270,72 @@ function paramAt(run, i, d) {
   return (k - 1 + f) / SAMPLES;
 }
 
+function adultAt(run, i, d, out) {
+  const curve = run.curve,
+    c = i * 8,
+    u = paramAt(run, i, d),
+    total = run.lengths[i * (SAMPLES + 1) + SAMPLES],
+    x0 = curve[c],
+    z0 = curve[c + 1],
+    x1 = curve[c + 2],
+    z1 = curve[c + 3],
+    x2 = curve[c + 4],
+    z2 = curve[c + 5],
+    x3 = curve[c + 6],
+    z3 = curve[c + 7],
+    tx = bezierSlope(x0, x1, x2, x3, u),
+    tz = bezierSlope(z0, z1, z2, z3, u),
+    left = total - d;
+  let x = bezier(x0, x1, x2, x3, u),
+    z = bezier(z0, z1, z2, z3, u),
+    facingX = tx,
+    facingZ = tz;
+  // The approach ends on the curve itself. Once the sideways drift has died out the braking ranks need only its tangent.
+  if (left > STRAIGHT_FINISH && d > 0 && run.wander[i * 2]) {
+    const norm = Math.hypot(tx, tz) || 1,
+      sideX = tz / norm,
+      sideZ = -tx / norm,
+      phase = (d / WANDER_WAVE) * TAU + run.wander[i * 2 + 1],
+      rise = sstep(0, 40, d),
+      fall = sstep(0, WANDER_CALM, left - STRAIGHT_FINISH),
+      drift = run.wander[i * 2] * Math.sin(phase) * rise * fall,
+      lean = (run.wander[i * 2] * Math.cos(phase) * TAU) / WANDER_WAVE,
+      calm = rise * fall;
+    x += sideX * drift;
+    z += sideZ * drift;
+    facingX = tx / norm + sideX * lean * calm;
+    facingZ = tz / norm + sideZ * lean * calm;
+  }
+  out.x[i] = x;
+  out.z[i] = z;
+  out.yaw[i] = Math.atan2(facingX, facingZ);
+}
+
+function flankAt(run, f, m, out) {
+  const yaw = out.yaw[m],
+    side = run.side[f] * run.flank,
+    back = run.flank * FOAL_BEHIND;
+  out.x[f] = out.x[m] + Math.cos(yaw) * side - Math.sin(yaw) * back;
+  out.z[f] = out.z[m] - Math.sin(yaw) * side - Math.cos(yaw) * back;
+  out.yaw[f] = yaw;
+}
+
+/** Length in metres of one animal's planned approach, measured along the adult's curve for a following foal. */
+export function herdRunLength(run, i) {
+  const adult = run.mother[i] < 0 ? i : run.mother[i];
+  return run.lengths[adult * (SAMPLES + 1) + SAMPLES];
+}
+
+/** Writes one animal's x, z and yaw at a distance along its approach, using the same curved path and flank as playback. */
+export function herdRunPathAt(run, i, distance, out) {
+  const m = run.mother[i];
+  if (m < 0) adultAt(run, i, distance, out);
+  else {
+    adultAt(run, m, distance, out);
+    flankAt(run, i, m, out);
+  }
+}
+
 // The cue beast i is in at second t, written to out: a stallion's bucks and anyone's tosses come in windows of their own seeds.
 function cueAt(run, out, i, t, moving, stallion) {
   out.cue[i] = HERD_RUN_CUE.none;
@@ -305,7 +371,7 @@ function cueAt(run, out, i, t, moving, stallion) {
  * @returns {ReturnType<typeof herdRunState>} `out`.
  */
 export function herdRunAt(run, t, out) {
-  const { adults, curve } = run;
+  const { adults } = run;
   let moving = 0;
   for (let i = 0; i < adults; i++) {
     if (out.halted[i] && t >= run.halt[i]) {
@@ -314,45 +380,9 @@ export function herdRunAt(run, t, out) {
       continue;
     }
     const d = travelled(run, i, t),
-      c = i * 8,
-      u = paramAt(run, i, d),
-      total = run.lengths[i * (SAMPLES + 1) + SAMPLES],
-      x0 = curve[c],
-      z0 = curve[c + 1],
-      x1 = curve[c + 2],
-      z1 = curve[c + 3],
-      x2 = curve[c + 4],
-      z2 = curve[c + 5],
-      x3 = curve[c + 6],
-      z3 = curve[c + 7],
-      tx = bezierSlope(x0, x1, x2, x3, u),
-      tz = bezierSlope(z0, z1, z2, z3, u),
-      left = total - d,
       halted = t >= run.halt[i],
       speed = halted ? 0 : t <= run.setOut[i] ? 0 : Math.min(run.pace[i], run.braking * (run.halt[i] - t));
-    let x = bezier(x0, x1, x2, x3, u),
-      z = bezier(z0, z1, z2, z3, u),
-      facingX = tx,
-      facingZ = tz;
-    // The approach ends on the curve itself. Once the sideways drift has died out the braking ranks need only its tangent.
-    if (left > STRAIGHT_FINISH && d > 0 && run.wander[i * 2]) {
-      const norm = Math.hypot(tx, tz) || 1,
-        sideX = tz / norm,
-        sideZ = -tx / norm,
-        phase = (d / WANDER_WAVE) * TAU + run.wander[i * 2 + 1],
-        rise = sstep(0, 40, d),
-        fall = sstep(0, WANDER_CALM, left - STRAIGHT_FINISH),
-        drift = run.wander[i * 2] * Math.sin(phase) * rise * fall,
-        lean = (run.wander[i * 2] * Math.cos(phase) * TAU) / WANDER_WAVE,
-        calm = rise * fall;
-      x += sideX * drift;
-      z += sideZ * drift;
-      facingX = tx / norm + sideX * lean * calm;
-      facingZ = tz / norm + sideZ * lean * calm;
-    }
-    out.x[i] = x;
-    out.z[i] = z;
-    out.yaw[i] = Math.atan2(facingX, facingZ);
+    adultAt(run, i, d, out);
     out.speed[i] = speed;
     out.travel[i] = d + run.phase[i];
     out.shown[i] = t > run.setOut[i] ? 1 : 0;
@@ -363,13 +393,8 @@ export function herdRunAt(run, t, out) {
   // A foal at its mother's flank, a little behind her shoulder, matching her speed; it stands at her side when she halts.
   for (let f = adults; f < run.count; f++) {
     if (out.halted[f] && out.halted[run.mother[f]]) continue; // it stands where it stood
-    const m = run.mother[f],
-      yaw = out.yaw[m],
-      side = run.side[f] * run.flank,
-      back = run.flank * FOAL_BEHIND;
-    out.x[f] = out.x[m] + Math.cos(yaw) * side - Math.sin(yaw) * back;
-    out.z[f] = out.z[m] - Math.sin(yaw) * side - Math.cos(yaw) * back;
-    out.yaw[f] = yaw;
+    const m = run.mother[f];
+    flankAt(run, f, m, out);
     out.speed[f] = out.speed[m];
     out.travel[f] = out.travel[m] - run.phase[m] + run.phase[f];
     out.shown[f] = out.shown[m];

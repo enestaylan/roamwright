@@ -3,6 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { HORSE_BUCK_SECONDS, HORSE_TOSS_SECONDS, poseHorseAction } from '../motion/horse-action.js';
 import { HERD_RUN_CUE, HERD_RUN_KIND, herdRunAt, herdRunState, herdRunStill, planHerdRun } from '../motion/herd-run.js';
+import { bakeHerdRunGround, herdRunGroundReader, visitHerdRunLooks } from '../motion/herd-run-ground.js';
 import { runArrays, runFigure } from '../motion/animal-run-cast.js';
 import { bindRunLook, createHerdRunRenderer } from '../rendering/herd-run.js';
 
@@ -203,18 +204,24 @@ test('a herd run is drawn from instances, with full figures for the nearest few'
     material = new THREE.MeshBasicMaterial(),
     run = planHerdRun(PLAN),
     grown = { look, size: 1, spread: 0.1, figure: share => runFigure(arrays, INPUT, material, undefined, share) },
-    dust = [],
-    herd = createHerdRunRenderer({
+    dust = [];
+  let terrainReads = 0;
+  const herd = createHerdRunRenderer({
       run,
       looks: [grown, grown, { look, size: 0.6, spread: 0.1, figure: null }],
       material,
-      ground: () => 2,
+      ground: () => {
+        terrainReads++;
+        return 2;
+      },
       figures: 3,
       figureReach: 25,
       onDust: (x, y, z, speed) => dust.push(speed),
       dustRate: 120,
     }),
     count = () => herd.group.children.reduce((n, m) => n + (m.isInstancedMesh && m.visible ? m.count : 0), 0);
+  const preparedReads = terrainReads;
+  assert.ok(preparedReads > 0);
   herd.update(20, 1 / 60, { x: 0, z: 0 });
   let shown = 0;
   for (let i = 0; i < run.count; i++) shown += herd.state.shown[i];
@@ -241,6 +248,7 @@ test('a herd run is drawn from instances, with full figures for the nearest few'
   herd.update(still + 0.3, 1 / 60, { x: PLAN.centre[0], z: PLAN.centre[1] }, view);
   const seen = count();
   assert.ok(seen > run.count * 0.1 && seen < run.count * 0.5, `${seen} of ${run.count} placed`);
+  assert.equal(terrainReads, preparedReads, 'live feet, dust, moving and standing bodies use the prepared contacts');
   herd.dispose();
 });
 
@@ -256,7 +264,7 @@ test('a halted beast is written once and left alone until it moves again', () =>
     stills = () => herd.group.children.filter(m => m.isInstancedMesh && m.userData.still && m.count),
     still = herdRunStill(run) + 2;
   herd.update(still, 1 / 60, eye);
-  herd.update(still + 0.1, 1 / 60, eye); // the ground read, every beast settles into the still meshes
+  herd.update(still + 0.1, 1 / 60, eye); // every beast settles into the still meshes
   const meshes = stills();
   assert.equal(
     meshes.reduce((sum, m) => sum + m.count, 0),
@@ -271,7 +279,7 @@ test('a halted beast is written once and left alone until it moves again', () =>
     assert.equal(m.instanceMatrix.array[12], 12345, 'a halted beast is not written again');
     assert.equal(m.instanceMatrix.version, versions[k], 'nothing is sent up again');
   }
-  // played back to the gallop, every beast leaves the still meshes for its paces and reads the ground at its running spot
+  // played back to the gallop, every beast leaves the still meshes for its paces and uses the contacts at its running spot
   herd.update(PLAN.haltAt - 6, 1 / 60, eye);
   assert.equal(stills().length, 0);
   const running = herd.group.children.filter(m => m.isInstancedMesh && !m.userData.still && m.count);
@@ -282,7 +290,7 @@ test('a halted beast is written once and left alone until it moves again', () =>
       const gx = a[k * 16 + 12],
         gy = a[k * 16 + 13],
         gz = a[k * 16 + 14];
-      assert.ok(Math.abs(gy - ground(gx, gz)) < 1e-4, 'running beast stands on the ground at its new spot');
+      assert.ok(Math.abs(gy - ground(gx, gz)) < 0.01, 'running beast stands on the ground at its new spot');
     }
   }
   herd.dispose();
@@ -347,6 +355,38 @@ test('gathered run atlas indices reproduce every posed corner and its coat', t =
       assert.deepEqual(atlas.data.subarray(offset, offset + 3), position.subarray(i * 3, i * 3 + 3));
       const n = i * 3;
       assert.equal(atlas.data[offset + 3], normal[n] + 128 + (normal[n + 1] + 128) * 256 + (normal[n + 2] + 128) * 65536);
+    }
+  }
+});
+
+test('planned heights and pitches follow each curved track and foal flank within one centimetre, including seeks and settle', () => {
+  const run = planHerdRun({ ...PLAN, ring: { inner: 8, ranks: 2, spacing: 3 }, start: 70, wander: 6, foals: 0.8 }),
+    state = herdRunState(run),
+    looks = [
+      { size: 1.1, spread: 0.2 },
+      { size: 1.2, spread: 0.1 },
+      { size: 0.65, spread: 0.15 },
+    ],
+    scale = new Float32Array(run.count),
+    seed = 93;
+  visitHerdRunLooks(run, looks, seed, (i, v) => {
+    scale[i] = v;
+  });
+  const ground = (x, z) => 3 + 0.1 * x + 0.15 * z + 0.08 * Math.abs(x + z - 12) + 0.7 * Math.sin(x * 0.3) * Math.cos(z * 0.16);
+  const table = bakeHerdRunGround(run, ground, looks, seed),
+    reader = herdRunGroundReader(table, run.count);
+  for (const t of [...Array.from({ length: 541 }, (_, i) => 16 + i / 30), 50, 22.12, 25.87, 51]) {
+    herdRunAt(run, t, state);
+    for (let i = 0; i < run.count; i++) {
+      const x = state.x[i],
+        z = state.z[i],
+        reach = 1.6 * scale[i],
+        sx = reach * Math.sin(state.yaw[i]),
+        sz = reach * Math.cos(state.yaw[i]);
+      reader.read(i, state.halted[i] ? Infinity : state.travel[i] - run.phase[i]);
+      const pitch = 0.8 * Math.atan2(ground(x - sx, z - sz) - ground(x + sx, z + sz), 2 * reach);
+      assert.ok(Math.abs(reader.y[i] - ground(x, z)) < 0.01);
+      assert.ok(reach * Math.abs(reader.pitch[i] - pitch) < 0.01);
     }
   }
 });
