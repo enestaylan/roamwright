@@ -54,6 +54,7 @@ const _cc = new THREE.Color();
  * @param {() => { id: string, ground: (x: number, z: number) => number, colliders?: number }} config.getSpace Returns active space.
  * @param {() => number} [config.getCrowdQuality] Returns crowd density multiplier `(0, 1]`.
  * @param {() => number} [config.getDetailScale] Optional multiplier scaling near/medium/light LOD handover distances (defaults to `1`).
+ * @param {() => boolean} [config.getStaggerLightPoses] Pose alternate light-tier rows each update. Newly visible rows always pose (default false).
  * @param {() => number} [config.getMaxLod] Optional cap on rigged crowd LOD tier `0..3` (`3` near, `2` medium, `1` light, `0` distant/remote only; defaults to `3`).
  * @param {() => number} [config.getRemoteScale] Optional multiplier scaling distant-to-remote and packed-press handover distances (defaults to `1`).
  * @param {() => number} [config.getCastWithin] Optional metres from the camera (at the crowds' reference lens, widened as theirs
@@ -97,6 +98,7 @@ export function createCrowdUpdater({
   getCrowdQuality = () => 1,
   getDetailScale = () => 1,
   getMaxLod = () => 3,
+  getStaggerLightPoses = () => false,
   getRemoteScale = () => 1,
   getCastWithin = () => Infinity,
   getPressFrom = () => Infinity,
@@ -143,6 +145,12 @@ export function createCrowdUpdater({
     currentShadowFar = 520,
     currentFrame = 0;
 
+  // Packed rows change owners as figures enter or leave the rigged tiers. Remember only last update's light rows.
+  const lightOwners = [];
+  let staggerLight = false,
+    poseTextureId = -1,
+    poseParity = 0;
+
   function viewFrame() {
     const cp = camera.position;
     currentSpace = getSpace();
@@ -152,6 +160,12 @@ export function createCrowdUpdater({
     currentShadowFar = getShadowFar();
     currentFrame = getFrame();
     const now = getTime();
+    staggerLight = getStaggerLightPoses();
+    const textureId = batches.poseTexture?.id;
+    if (!staggerLight || textureId !== poseTextureId || now < view.t || now - view.t > 0.05) lightOwners.length = 0;
+    else if (lightOwners.length > view.posed) lightOwners.length = view.posed;
+    poseTextureId = textureId;
+    poseParity ^= 1;
     view.dt = Math.min(0.1, Math.max(0, now - view.t));
     view.t = now;
     view.shadows = getShadowsEnabled();
@@ -303,19 +317,26 @@ export function createCrowdUpdater({
     let poseRow;
     if (g.lod) {
       poseRow = view.posed++;
-      motion.t = t;
-      motion.phase = phase;
-      motion.speed = speed;
-      motion.ground = 0;
-      if (speed > 0 && (g.ground === undefined || g.onGround)) gradeAhead(g);
-      motion.focus = focus;
-      motion.x = x;
-      motion.z = z;
-      motion.yaw = g.dir;
-      motion.kind = kind;
-      motion.stage = alarms.stage;
-      motion.alarm = alarms.agitationAt(x, z, t);
-      crowdPose(g, variant, poseRow, motion, batches.poseTexture.image.data);
+      let reuse = false;
+      if (staggerLight) {
+        reuse = g.lod === 1 && (poseRow & 1) === poseParity && lightOwners[poseRow] === g.row;
+        lightOwners[poseRow] = g.lod === 1 ? g.row : -1;
+      }
+      if (!reuse) {
+        motion.t = t;
+        motion.phase = phase;
+        motion.speed = speed;
+        motion.ground = 0;
+        if (speed > 0 && (g.ground === undefined || g.onGround)) gradeAhead(g);
+        motion.focus = focus;
+        motion.x = x;
+        motion.z = z;
+        motion.yaw = g.dir;
+        motion.kind = kind;
+        motion.stage = alarms.stage;
+        motion.alarm = alarms.agitationAt(x, z, t);
+        crowdPose(g, variant, poseRow, motion, batches.poseTexture.image.data);
+      }
     } else {
       const still = CROWD_FAR_STILLS.indexOf(focus),
         clip = still >= 0 ? CROWD_FAR_SIT : speed < 0.06 ? 0 : speed < 1 ? 1 : speed < 1.55 ? 2 : speed < 2.3 ? 3 : 4;

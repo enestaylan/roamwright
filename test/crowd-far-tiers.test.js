@@ -14,7 +14,7 @@ import { createFigureAssembler } from '../rendering/figure-skeleton.js';
 
 // People standing in the open straight ahead of the camera at the given distances, batched and drawn once; `updater` and
 // `manager` are passed to the updater and the batch manager. Returns the batches as built and drawn.
-function standing(distances, { updater = {}, manager = {}, press = false } = {}) {
+function standing(distances, { updater = {}, manager = {}, press = false, afterFrame } = {}) {
   const scene = new THREE.Scene(),
     { buildBody, kit } = createFigureBuilder(),
     { assembleFigure } = createFigureAssembler({
@@ -49,7 +49,7 @@ function standing(distances, { updater = {}, manager = {}, press = false } = {})
   camera.position.set(0, 1.7, 0);
   camera.lookAt(0, 1.7, -30);
   camera.updateMatrixWorld();
-  createCrowdUpdater({
+  const { updateCrowds } = createCrowdUpdater({
     camera,
     getTime: () => 1,
     getShadowsEnabled: () => true,
@@ -61,7 +61,9 @@ function standing(distances, { updater = {}, manager = {}, press = false } = {})
     alarms: createCrowdAlarms(),
     crowdPose,
     ...updater,
-  }).updateCrowds();
+  });
+  updateCrowds();
+  afterFrame?.(updateCrowds, crowds[0].list, batches);
   const counts = Object.fromEntries(
     ['distant', 'unshadowed', 'remote', 'remoteUnshadowed', 'press', 'pressUnshadowed'].map(name => [name, built[name].count]),
   );
@@ -104,4 +106,42 @@ test('without the press pair held for everyone the press distance is ignored, an
   assert.equal(plain.farPress, false);
   assert.equal(plain.counts.remoteUnshadowed, 3);
   assert.equal(plain.counts.pressUnshadowed, 3, 'the press handles stand for the remote batches when no press pair is made');
+});
+
+test('light poses alternate only while their packed rows belong to the same visible people', () => {
+  let stagger = false,
+    time = 1;
+  const sampled = [];
+  standing([5, 30, 32, 34], {
+    updater: {
+      getTime: () => time,
+      getStaggerLightPoses: () => stagger,
+      crowdPose: (g, variant, row, motion, data) => {
+        sampled.push(g.row);
+        crowdPose(g, variant, row, motion, data);
+      },
+    },
+    afterFrame(update, members, batches) {
+      function frame(dt = 1 / 60) {
+        time += dt;
+        sampled.length = 0;
+        update();
+        return [...sampled];
+      }
+      assert.deepEqual(frame(), [0, 1, 2, 3], 'default poses every tier every frame');
+      stagger = true;
+      assert.deepEqual(frame(), [0, 1, 2, 3], 'first enabled frame seeds every row');
+      const first = frame();
+      const next = frame();
+      assert.deepEqual(new Set([first.join(), next.join()]), new Set(['0,1,3', '0,2']));
+      assert.equal(batches.batches.variants[0].lod[2].count, 3, 'all light bodies still draw');
+
+      members[0].ax = members[0].bx = 500;
+      assert.deepEqual(frame(), [1, 2, 3], 'removing the first person changes every packed row owner');
+      assert.deepEqual(frame(0.2), [1, 2, 3], 'refresh all poses after a gap in updates');
+      assert.deepEqual(frame(-2), [1, 2, 3], 'refresh on a backwards seek');
+      stagger = false;
+      assert.deepEqual(frame(), [1, 2, 3], 'switching the preset restores full pose rate immediately');
+    },
+  });
 });
