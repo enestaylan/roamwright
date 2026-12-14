@@ -16,6 +16,7 @@ import { bar, barRound, occludeRoom, onWall, panel, put, shape, startRoom, wallB
 import { createRoomFurniture } from './room-furniture.js';
 import { createRoomHangings } from './room-hangings.js';
 import { createRoomHearth } from './room-hearth.js';
+import { createRoomHewn } from './room-hewn.js';
 import { createRoomOpenings } from './room-openings.js';
 import { createRoomStairs } from './room-stairs.js';
 import { createRoomSurfaces } from './room-surfaces.js';
@@ -34,7 +35,7 @@ import { createRoomSurfaces } from './room-surfaces.js';
  * `doorLeaf`), its lights (`flame`, `candle`, `chain`, `hangingLamp`, `hangingLantern`, `brazier`, `censer`, `wallTorch`,
  * `wallCresset`, `wallSconce`, `candleLedge`, `hearth`), its hangings (`wallHanging`, `curtain`, `poleBanner`, `wallBanner`,
  * `wallPegs`), its dome (`dome`, `ceilingRound`), stairs (`stairFlight`, `stairBalustrade`, `flightHeight`, `spiralStair`),
- * an arcade (`arcade`, `pointedArch`, `lattice`) and furniture (`table`, `bench`, `stool`, `chair`, `barrel`, `tankard`,
+ * passages cut through rock (`hewnPassage`, `passageAt`), an arcade (`arcade`, `pointedArch`, `lattice`) and furniture (`table`, `bench`, `stool`, `chair`, `barrel`, `tankard`,
  * `jug`, `bottle`, `books`, `shelves`, `cards`, `rug`, `turn`).
  */
 export function createRoomKit({ shapes = createUnitShapes(), hash = createHash(), addSite = () => {} } = {}) {
@@ -57,6 +58,7 @@ export function createRoomKit({ shapes = createUnitShapes(), hash = createHash()
     ...createRoomHearth({ shapes, addSite }),
     ...createRoomDome({ shapes, hash, tiles: surfaces.tiles }),
     ...createRoomStairs({ shapes, hash }),
+    ...createRoomHewn({ hash }),
     ...createRoomArcade({ shapes }),
     ...createRoomFurniture({ shapes, hash }),
   };

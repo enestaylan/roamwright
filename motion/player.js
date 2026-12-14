@@ -197,6 +197,15 @@ export function createPlayer(spatial, options = {}) {
         player.y = eyes;
         player.vy = 0;
         player.grounded = true;
+      } else if (space.flightRoom !== undefined && space.roofHeight) {
+        // A jump under a low roof needs the same headroom as flight. Use the actual
+        // roof here, since a room can separately limit how high a flyer may go.
+        const clearance = space.roofHeight(player.x, player.z) - eye - space.flightRoom;
+        const top = eyes + Math.max(0, clearance);
+        if (player.y > top) {
+          player.y = top;
+          player.vy = Math.min(0, player.vy);
+        }
       }
     }
     const pace = Math.hypot(player.vx, player.vz);
