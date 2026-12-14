@@ -14,6 +14,7 @@ export {
 } from './target-format.js';
 export { createPipelineWarmup } from './warm-pipelines.js';
 export { collectSubtreeTextures, createPreShow, geometryByteSize, textureByteSize } from './pre-show.js';
+export { createShadowCasterCulling } from './shadow-caster-bounds.js';
 export { createShadowReveal } from './shadow-reveal.js';
 export { createDaylightSky, createSkyPanorama, createSkyTexture } from './daylight-sky.js';
 export { bindKeyboardOrbit, createOrbitCamera } from './orbit-camera.js';

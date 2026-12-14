@@ -1,9 +1,10 @@
 /**
  * The per-family cost probe (`?probe=families`): a scene's visible meshes sorted into families, and each family, the far crowd
- * batches, the heaviest other groups, the shadow casters, the per-frame uploads and the shadow maps' redraw priced by turns.
+ * batches, the heaviest other groups, the shadow casters, the per-frame uploads and the shadow maps' redraw priced by turns. Request `only=shadow bounds` for rigid caster culling alone.
  * @module
  */
 
+import { createShadowCasterCulling } from './shadow-caster-bounds.js';
 import { setObjectsDrawn } from './perf-probe-cuts.js';
 import { meshGroupName, meshWeight, shortCount } from './perf-probe-meshes.js';
 
@@ -149,6 +150,26 @@ export async function measureMeshFamilies(
           )}`,
         );
     }
+  // Requested explicitly: price tight rigid bounds on the near sun without extending the normal family sweep.
+  if (!onlyGroup && only?.includes('shadow bounds')) {
+    const switches = [];
+    scene.traverseVisible(light => {
+      if (light.isDirectionalLight && light.castShadow) switches.push(createShadowCasterCulling(light));
+    });
+    const set = enabled => switches.forEach(toggle => toggle(enabled));
+    if (switches.length) {
+      try {
+        note(
+          `rigid caster boxes on ${switches.length} directional lights ${await sampler.byTurns(
+            () => set(true),
+            () => set(false),
+          )}`,
+        );
+      } finally {
+        set(false);
+      }
+    } else note('no active directional shadows for the caster bounds trial');
+  }
   if (runs('held')) {
     // drawn as before but sent to the card no more: what a frame's uploads of the crowds' per-figure rows and pose textures and
     // the figures' bones cost apart from drawing them, each kind alone
