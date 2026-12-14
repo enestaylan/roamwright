@@ -5,12 +5,12 @@ const switches = new WeakMap();
 /**
  * Refine one directional light's sphere culling with the geometry boxes of rigid casters. A merged mesh can miss the
  * shadow volume even when its sphere intersects it. A batch of instances can straddle the volume with no copy inside.
- * Each light has one switch. Call it with true to enable or false to restore the light's original frustum test.
+ * Each light has one switch. Call it with true to enable or false to restore the light's original frustum test. The switch returns its previous setting.
  *
  * Uses existing local geometry boxes and current instance matrices, including after repacking. Meshes with their own
  * bounds, shadow behaviour, deformation or unavailable buffers keep their ordinary test. No other pass is changed.
  * @param {THREE.DirectionalLight} light
- * @returns {(enabled: boolean) => void}
+ * @returns {(enabled: boolean) => boolean}
  */
 export function createShadowCasterCulling(light) {
   if (switches.has(light)) return switches.get(light);
@@ -50,6 +50,7 @@ export function createShadowCasterCulling(light) {
     return false;
   }
   const setEnabled = enabled => {
+    const previous = !!original;
     if (enabled && !original) {
       ownTest = Object.hasOwn(frustum, 'intersectsObject');
       original = frustum.intersectsObject;
@@ -59,6 +60,7 @@ export function createShadowCasterCulling(light) {
       else delete frustum.intersectsObject;
       original = undefined;
     }
+    return previous;
   };
   switches.set(light, setEnabled);
   return setEnabled;

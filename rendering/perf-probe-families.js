@@ -150,13 +150,16 @@ export async function measureMeshFamilies(
           )}`,
         );
     }
-  // Requested explicitly: price tight rigid bounds on the near sun without extending the normal family sweep.
+  // Requested explicitly: price tight rigid bounds on the directional lights without extending the normal family sweep.
   if (!onlyGroup && only?.includes('shadow bounds')) {
     const switches = [];
     scene.traverseVisible(light => {
-      if (light.isDirectionalLight && light.castShadow) switches.push(createShadowCasterCulling(light));
+      if (light.isDirectionalLight && light.castShadow) {
+        const toggle = createShadowCasterCulling(light);
+        switches.push({ toggle, previous: toggle(false) });
+      }
     });
-    const set = enabled => switches.forEach(toggle => toggle(enabled));
+    const set = enabled => switches.forEach(({ toggle }) => toggle(enabled));
     if (switches.length) {
       try {
         note(
@@ -166,7 +169,7 @@ export async function measureMeshFamilies(
           )}`,
         );
       } finally {
-        set(false);
+        for (const { toggle, previous } of switches) toggle(previous);
       }
     } else note('no active directional shadows for the caster bounds trial');
   }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { createShadowCasterCulling } from '../rendering/shadow-caster-bounds.js';
 import { measureMeshFamilies, meshFamilies } from '../rendering/perf-probe-families.js';
 import { measureNearLightParts, meshGroupName, meshWeight, nearUninstancedMeshes, visibleParts } from '../rendering/perf-probe-meshes.js';
 
@@ -264,4 +265,24 @@ test('the near-light probe leaves multi-material meshes to their own groups', as
   assert.equal(nearUninstancedMeshes(scene, camera).length, 2, 'the density set includes a multi-material mesh');
   const report = await measureNearLightParts({ byTurns: async () => 'unchanged' }, { renderer: null, scene, camera, wait: async () => {} });
   assert.match(report, /the 1 near meshes/);
+});
+
+test('a caster-bounds trial restores both lights when the sampler stops early', async () => {
+  const scene = new THREE.Scene(),
+    a = new THREE.DirectionalLight(),
+    b = new THREE.DirectionalLight();
+  a.castShadow = b.castShadow = true;
+  scene.add(a, b);
+  const first = createShadowCasterCulling(a),
+    second = createShadowCasterCulling(b);
+  first(true);
+  const sampler = {
+    async byTurns(enable) {
+      enable();
+      throw new Error('sampling stopped');
+    },
+  };
+  await assert.rejects(measureMeshFamilies(sampler, scene, null, null, { only: ['shadow bounds'] }), /sampling stopped/);
+  assert.equal(first(false), true);
+  assert.equal(second(false), false);
 });
