@@ -135,7 +135,6 @@ export function createHerdRunRenderer(config) {
         from2: level.from * level.from,
         most: level.most,
         drawn: 0,
-        lastIndex: -1,
       };
     });
     // a cue by its number in HERD_RUN_CUE, at each level
@@ -167,6 +166,12 @@ export function createHerdRunRenderer(config) {
   for (let k = 0; k < o.figures; k++) figures.push({ byLook: new Map(), H: null, beast: -1, cue: { kind: 'idle', time: 0 } });
   const shared = new Map(), // one skin for each look's figures
     spare = new Map(); // a look's figure built ahead (`prepareFigures`), not yet in a slot
+  function releaseFigure(i) {
+    const slot = figureOf[i];
+    if (slot < 0) return;
+    figures[slot].beast = -1;
+    figureOf[i] = -1;
+  }
   function figureFor(slot, kind) {
     const L = looks[kind];
     if (!L.figure) return null;
@@ -182,9 +187,10 @@ export function createHerdRunRenderer(config) {
     slot.H = H;
     return H;
   }
-  // the nearest beasts that are no figure yet, as candidates for a free slot: their indices and squared distances
+  // Defer drawing the few nearest candidates until we know which live slots are free. Otherwise a beast is
+  // drawn twice on the frame it becomes a full figure, including on a cut straight to the standing ranks.
   const candidates = new Int32Array(o.figures),
-    candidateSeen = new Float32Array(o.figures);
+    candidateSeen = new Float64Array(o.figures);
   let candidateCount = 0;
   const offer = (i, seen) => {
     if (candidateCount < o.figures) {
@@ -195,9 +201,11 @@ export function createHerdRunRenderer(config) {
     let worst = 0;
     for (let k = 1; k < candidateCount; k++) if (candidateSeen[k] > candidateSeen[worst]) worst = k;
     if (seen < candidateSeen[worst]) {
+      const displaced = candidates[worst];
+      drawInstance(displaced, candidateSeen[worst], state.speed[displaced]);
       candidates[worst] = i;
       candidateSeen[worst] = seen;
-    }
+    } else drawInstance(i, seen, state.speed[i]);
   };
 
   let dustCursor = 0,
@@ -256,6 +264,7 @@ export function createHerdRunRenderer(config) {
       ez = eye.z;
     for (let i = 0; i < n; i++) {
       if (!state.shown[i]) {
+        releaseFigure(i);
         stills.leave(i);
         continue;
       }
@@ -271,14 +280,9 @@ export function createHerdRunRenderer(config) {
         dy = eye.y == null ? 0 : y[i] - eye.y,
         seen = dx * dx + dz * dz + dy * dy;
       // a beast drawn as a full figure keeps it while near; others nearest the eye are offered a free one
-      const f = figureOf[i];
-      if (f >= 0 && seen < reach2 * KEEP2) {
-        stills.leave(i);
-        continue;
-      }
-      if (f >= 0) {
-        figures[f].beast = -1;
-        figureOf[i] = -1;
+      if (figureOf[i] >= 0) {
+        if (seen < reach2 * KEEP2) continue;
+        releaseFigure(i);
       }
       if (view) {
         inView.center.set(x, y[i] + 1, z);
@@ -287,11 +291,11 @@ export function createHerdRunRenderer(config) {
           continue;
         }
       }
-      if (seen < reach2 && looks[run.kind[i]].figure) offer(i, seen);
-      drawInstance(i, seen, speed);
+      if (figures.length && seen < reach2 && looks[run.kind[i]].figure) offer(i, seen);
+      else drawInstance(i, seen, speed);
     }
-    stills.join(joinLimit, placementOf, tintFor, waitStanding, MIRROR_PAD);
     poseFigures(t, dt);
+    stills.join(joinLimit, placementOf, tintFor, waitStanding, MIRROR_PAD);
     for (const H of spare.values()) H.mesh.visible = false;
     for (let k = 0; k < allMeshes.length; k++) {
       const mesh = allMeshes[k];
@@ -344,10 +348,13 @@ export function createHerdRunRenderer(config) {
     for (let c = 0; c < candidateCount; c++) {
       let slot = -1;
       for (let k = 0; k < figures.length && slot < 0; k++) if (figures[k].beast < 0) slot = k;
-      if (slot < 0) break;
       const i = candidates[c],
-        H = figureFor(figures[slot], run.kind[i]);
-      if (!H) continue;
+        H = slot < 0 ? null : figureFor(figures[slot], run.kind[i]);
+      if (!H) {
+        drawInstance(i, candidateSeen[c], state.speed[i]);
+        continue;
+      }
+      stills.leave(i);
       figures[slot].beast = i;
       figureOf[i] = slot;
       H.rig.px = null; // put down somewhere new: its feet go with it,

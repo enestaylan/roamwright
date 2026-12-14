@@ -233,11 +233,14 @@ test('a herd run is drawn from instances, with full figures for the nearest few'
   herd.update(still, 1 / 60, { x: 0, z: 0 });
   const at = { x: herd.state.x[0], z: herd.state.z[0] };
   herd.update(still + 0.1, 1 / 60, at);
+  assert.equal(count() + herd.figuresShown(), run.count, 'each new full figure leaves its instance on the same frame');
   herd.update(still + 0.2, 1 / 60, at);
   assert.equal(herd.figuresShown(), 3);
   assert.equal(count(), run.count - 3);
   for (const mesh of herd.group.children)
     if (mesh.isInstancedMesh && mesh.count) assert.equal(mesh.getMatrixAt(mesh.count - 1, new THREE.Matrix4()).elements[13], 2);
+  herd.update(Math.min(...run.setOut) - 1, 1 / 60, at);
+  assert.equal(count() + herd.figuresShown(), 0, 'seeking before the run clears full figures too');
   // given a view, only the beasts it can see are placed: a camera at the centre looking along +x sees about half the ring
   const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.5, 2000);
   camera.position.set(PLAN.centre[0], 5, PLAN.centre[1]);
