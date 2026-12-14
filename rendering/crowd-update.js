@@ -13,7 +13,8 @@ import { headAtHalt, peckAt } from '../motion/crowd-herd.js';
 import { crowdMotion } from '../motion/crowd-pose.js';
 import { easeHeading, followRoutine as routineAt } from '../motion/crowd-routine.js';
 import { trekToWater } from '../motion/crowd-water.js';
-import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS, CROWD_POSE_WIDTH } from './crowd-rig.js';
+import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';
+import { uploadCrowdPoses } from './crowd-rows.js';
 import { flushCrowdBatch } from './crowd-skinning.js';
 import { crowdLens, crowdTier } from './crowd-levels.js';
 
@@ -32,7 +33,6 @@ const REMOTE_EDGE = 5;
 const PRESS_FRONT = 18; // metres within which a press-1 front rank promotes to close skinned detail
 const PRESS_CLOSE = 11; // metres within which a press-2 deep member promotes from packed press to remote
 const FITS_A_FRAME = 60;
-const POSE_ROW_COMPONENTS = CROWD_POSE_WIDTH * 4; // floats in one row of the RGBA float pose texture
 const _cc = new THREE.Color();
 
 /**
@@ -400,34 +400,6 @@ export function createCrowdUpdater({
     view.t = was;
   }
 
-  // Asks for the first `posed` rows of the pose texture to be uploaded: the rows the figures posed this frame were written
-  // to, from the first. The rest (everyone's tints, the rows of people far away or out of view) is not sent.
-  //
-  // Three.js uploads a data texture in one call, as high as its image says it is, and each update range as a call of its own,
-  // one a row. So the image is told it is `posed` rows tall, and the block goes up in one call. The card keeps the whole
-  // texture. It is made when the texture is first drawn and made again if the context is restored, both as high as the image
-  // then says: until the card holds the texture (it does not yet, or no longer), the image says every row.
-  function uploadPoses(posed) {
-    const texture = batches.poseTexture,
-      image = texture.image;
-    const fold = image.width / CROWD_POSE_WIDTH; // members' rows to a row of texels (crowd-batches.js, foldOf)
-    if (renderer?.properties?.get(texture).__webglTexture) {
-      if (!posed) return; // on the card, and nothing to send
-      const posedRows = Math.ceil(posed / fold);
-      if (texture.updateRanges.length > 0) {
-        const rowFloats = POSE_ROW_COMPONENTS * fold;
-        for (let r = 0; r < posedRows; r++) texture.addUpdateRange(r * rowFloats, rowFloats);
-      } else {
-        image.height = posedRows;
-      }
-    } else {
-      const rows = image.data.length / (POSE_ROW_COMPONENTS * fold);
-      if (!posed && image.height === rows) return; // nothing to send, and the image already says every row
-      image.height = rows;
-    }
-    texture.needsUpdate = true;
-  }
-
   /**
    * Updates all active crowds and herds for the current frame and flushes GPU instance/pose buffers.
    */
@@ -501,7 +473,7 @@ export function createCrowdUpdater({
     }
     const depthFirst = getDepthFirst();
     for (const batch of batchList) flushCrowdBatch(batch, depthFirst);
-    uploadPoses(view.posed);
+    uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
     batches.raiseWantedLook();
   }
 
