@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { DOF_BLUR, DOF_MOST } from './dof.js';
 import { AO_FS, QUAD_VS, RAY_FS } from './post-shaders.js';
-import { createParticleCompositeMaterial, drawParticlesOver } from './post-particles.js';
+import { createParticleCompositeMaterial, drawParticlesOver, particlesShown } from './post-particles.js';
 import { disposeFullScreen, fullScreen, quadCamera } from './post-quad.js';
 
 const DOF_EASE = 0.08; // how much of depth of field comes in or goes out a frame
@@ -44,14 +44,15 @@ function createShaftMaterial(maskTexture) {
 }
 
 // Ambient occlusion at half size, from the scene's depth, with the final pass's view of the lens.
-function drawOcclusion(chain, passRenderer, finalUniforms) {
+// When `aoStrength` is 0 (occlusion disabled, e.g. phone Medium), writes linear depth alone in one tap for soft particles.
+function drawOcclusion(chain, passRenderer, finalUniforms, aoStrength = finalUniforms.uAO.value) {
   const { post } = chain,
     occlusionUniforms = post.aoMat.uniforms;
   occlusionUniforms.uPx.value.copy(finalUniforms.uPx.value);
   occlusionUniforms.uTan.value.copy(finalUniforms.uTan.value);
   occlusionUniforms.uAspect.value = finalUniforms.uAspect.value;
-  occlusionUniforms.uAO.value = finalUniforms.uAO.value;
-  occlusionUniforms.uContact.value.y = chain.contactStrength();
+  occlusionUniforms.uAO.value = aoStrength;
+  occlusionUniforms.uContact.value.y = aoStrength > 0 ? chain.contactStrength() : 0;
   passRenderer.setRenderTarget(post.aoRT);
   passRenderer.render(post.aoScene, post.aoCam);
 }
@@ -136,10 +137,13 @@ export function createScenePass(chain, taa) {
       passRenderer.render(chain.scene, chain.camera);
       finalUniforms.uPx.value.set(1 / sceneRT.width, 1 / sceneRT.height);
       finalUniforms.uHp.value.set(1 / post.aoRT.width, 1 / post.aoRT.height);
-      drawOcclusion(chain, passRenderer, finalUniforms);
+      const wantAO = post.aoEnabled !== false && finalUniforms.uAO.value > 0;
+      if (wantAO) drawOcclusion(chain, passRenderer, finalUniforms, finalUniforms.uAO.value);
+      else if (particlesShown(chain.fxScene)) drawOcclusion(chain, passRenderer, finalUniforms, 0);
       drawParticlesOver(chain, passRenderer, sceneRT);
       if (taa) steadyLens();
-      adaptEye(passRenderer, sceneRT.texture);
+      const eyeEvery = Math.max(1, post.eyeEvery | 0);
+      if (eye.last === 0 || eyeEvery <= 1 || chain.getFrame() % eyeEvery === 0) adaptEye(passRenderer, sceneRT.texture);
       finalUniforms.tEye.value = eye.level;
       finalUniforms.uEye.value.x = chain.expectedLogLuminance();
       drawFocus(chain, passRenderer);

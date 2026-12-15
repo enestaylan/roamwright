@@ -18,7 +18,7 @@
  */
 
 import { withoutPointLightShadows } from './land-variants.js';
-import { diffuseLocalLights } from './surface-light.js';
+import { diffuseLocalLights, ONE_TAP_SHADOW_GLSL } from './surface-light.js';
 
 /**
  * The lean program's parts, each a choice measured on the phone (the defaults: at a town raid's heaviest beat by day the
@@ -41,31 +41,6 @@ export const LEAN_LIT_DEFAULTS = Object.freeze({
 const SHADOW_MODES = ['one-tap', 'full', 'none'];
 const SKY_UNIFORM = 'uLeanEnvSky',
   GROUND_UNIFORM = 'uLeanEnvGround';
-
-// One hardware-filtered comparison of a directional shadow map, with Three's bias and intensity, and full light outside it.
-const ONE_TAP_SHADOW_GLSL = /* glsl */ `
-#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( SHADOWMAP_TYPE_PCF )
-  float leanShadowTap( sampler2DShadow map, DirectionalLightShadow s, vec4 coord ) {
-    vec3 p = coord.xyz / coord.w;
-    #ifdef USE_REVERSED_DEPTH_BUFFER
-      p.z -= s.shadowBias;
-    #else
-      p.z += s.shadowBias;
-    #endif
-    if ( p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0 ) return -1.0;
-    return mix( 1.0, texture( map, p ), s.shadowIntensity );
-  }
-  float leanSunShadow() {
-    float near = leanShadowTap( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ], vDirectionalShadowCoord[ 0 ] );
-    #if NUM_DIR_LIGHT_SHADOWS > 1 && defined( HAS_SUN_SHADOW )
-      // past the near map, the far cascade (far-shadow.js) once
-      if ( near < 0.0 ) near = leanShadowTap( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ], vDirectionalShadowCoord[ 1 ] );
-    #endif
-    return near < 0.0 ? 1.0 : near;
-  }
-  #define LEAN_SUN_SHADOW 1
-#endif
-`;
 
 const SUN_VISIBILITY = {
   'one-tap': /* glsl */ `
@@ -200,15 +175,17 @@ export function createLeanLit({ environment = null, enabled = false, ...parts } 
   const adopted = new Set();
   let on = !!enabled;
 
-  function adopt(material, { irradiance = '' } = {}) {
+  function adopt(material, { irradiance = '', plainColor = false } = {}) {
     if (adopted.has(material) || !material.isMeshStandardMaterial) return material;
     adopted.add(material);
     const lean = irradiance ? { ...options, irradiance } : options;
+    const suffix = key + (plainColor ? ':plain' : '');
     const ownCompile = material.onBeforeCompile,
       ownKey = material.customProgramCacheKey;
     material.onBeforeCompile = function (shader, renderer) {
       if (!on) return ownCompile.call(this, shader, renderer);
       shader.fragmentShader = leanLitFragment(shader.fragmentShader, lean);
+      if (plainColor) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', '');
       if (environment) {
         shader.uniforms[SKY_UNIFORM] = environment.sky;
         shader.uniforms[GROUND_UNIFORM] = environment.ground;
@@ -218,7 +195,7 @@ export function createLeanLit({ environment = null, enabled = false, ...parts } 
       withoutPointLightShadows(shader);
     };
     material.customProgramCacheKey = function () {
-      return ownKey.call(this) + (on ? key : '');
+      return ownKey.call(this) + (on ? suffix : '');
     };
     return material;
   }

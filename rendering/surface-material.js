@@ -367,6 +367,7 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
             extraIrradiance: nightIrradiance,
             extraOutgoing: useTranslucency ? lightThrough(0.4, 0.3, leafGlow).replace('#include <opaque_fragment>', '') : '',
             dropPointShadows: matteLight.dropPointShadows ?? true,
+            oneTapShadow: !!matteLight.oneTapShadow,
           });
         } else if (skyOcclusion) {
           skyOcclusion(sh, nightIrradiance);
@@ -404,7 +405,7 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
     });
     if (actorWearUniform) mat.userData.uActorWear = actorWearUniform;
     // leaves are seen lit from behind, which the lean program has not
-    if (leanLit && !leaf) leanLit.adopt(mat, { irradiance: nightIrradiance });
+    if (leanLit && !leaf) leanLit.adopt(mat, { irradiance: nightIrradiance, plainColor: !!o.leanPlain });
     return mat;
   }
 

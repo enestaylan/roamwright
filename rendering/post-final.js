@@ -80,8 +80,9 @@ function createFinalMaterial(chain, taa) {
       tDepth: { value: sceneRT.depthTexture },
       tAO: { value: post.aoRT.texture },
       tRay: { value: post.rayRT.texture },
-      ...Object.fromEntries(post.bloom.levels.map((l, i) => ['tBloom' + i, { value: l.v.texture }])),
-      uBloomW: { value: post.bloom.weights },
+      tBloom0: { value: post.bloom.levels[0].v.texture },
+      tBloomWide: { value: post.bloom.combined },
+      uBloomW0: { value: post.bloom.weights[0] },
       uSun: { value: new THREE.Vector2(0.5, 0.5) },
       uRay: { value: 0 },
       uAspect: { value: 1 },
@@ -130,14 +131,20 @@ export function createFinalPass(chain, taa, upscale, present) {
     uniforms: finalMat.uniforms,
     setSize() {}, // sized with the rest by sizePost
     render(passRenderer) {
-      if (taa) {
-        passRenderer.setRenderTarget(historyInto());
-        passRenderer.render(finalScene, post.aoCam);
-        present.uniforms.tSrc.value = historyNow().texture;
+      const savedAO = finalMat.uniforms.uAO.value;
+      if (post.aoEnabled === false) finalMat.uniforms.uAO.value = 0;
+      try {
+        if (taa) {
+          passRenderer.setRenderTarget(historyInto());
+          passRenderer.render(finalScene, post.aoCam);
+          present.uniforms.tSrc.value = historyNow().texture;
+        }
+        passRenderer.setRenderTarget(upscale.low); // the screen, where the world is drawn at its size
+        passRenderer.render(taa ? presentScene : finalScene, post.aoCam);
+        if (upscale.low) drawUpscale(upscale, passRenderer, upscaleQuads, post.aoCam);
+      } finally {
+        finalMat.uniforms.uAO.value = savedAO;
       }
-      passRenderer.setRenderTarget(upscale.low); // the screen, where the world is drawn at its size
-      passRenderer.render(taa ? presentScene : finalScene, post.aoCam);
-      if (upscale.low) drawUpscale(upscale, passRenderer, upscaleQuads, post.aoCam);
     },
     dispose() {
       finalMat.dispose();

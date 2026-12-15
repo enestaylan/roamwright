@@ -15,13 +15,14 @@ const RAY_FS = `/* glsl */ uniform sampler2D tMask; uniform vec2 uSun; uniform f
     gl_FragColor = vec4(acc / 30.0, 0.0, 0.0, 1.0); }`;
 
 // Ambient occlusion from the depth buffer alone: corners, eaves, doorways and the ground under things darken. Stored with the depth it was taken at.
+// When uAO is 0 (occlusion disabled, e.g. on phones), writes linear depth alone in a single tap so soft particles still read post.aoRT.g.
 const AO_FS = `/* glsl */ uniform sampler2D tDepth; uniform vec2 uNF, uTan, uPx; uniform float uAspect, uAO; uniform vec2 uContact; varying vec2 vUv;
-  vec3 vp(vec2 uv){ uv = (floor(uv / uPx) + 0.5) * uPx;      // every lookup is moved onto the centre of a depth texel, so the position and the depth it is built from always belong together (otherwise thin dark lines cross flat ground, worst on phones)
+  vec3 vp(vec2 uv, vec2 invPx){ uv = (floor(uv * invPx) + 0.5) * uPx;      // every lookup is moved onto the centre of a depth texel, so the position and the depth it is built from always belong together (otherwise thin dark lines cross flat ground, worst on phones)
     float z = uNF.x * uNF.y / ((uNF.y - uNF.x) * texture2D(tDepth, uv).x - uNF.y); return vec3((uv * 2.0 - 1.0) * uTan * -z, z); }
-  void main(){ vec2 uv = (floor(vUv / uPx) + 0.5) * uPx;      // a half-size pixel's centre is the corner of four depth texels: step onto one, or rounding picks a different one from row to row and draws lines
-    vec3 P = vp(uv); float dist = -P.z, ao = 1.0;
-    if (dist < 240.0) {
-      vec3 px = vp(uv + vec2(uPx.x, 0.0)) - P, mx = P - vp(uv - vec2(uPx.x, 0.0)), py = vp(uv + vec2(0.0, uPx.y)) - P, my = P - vp(uv - vec2(0.0, uPx.y));
+  void main(){ vec2 invPx = 1.0 / uPx, uv = (floor(vUv * invPx) + 0.5) * uPx;      // a half-size pixel's centre is the corner of four depth texels: step onto one, or rounding picks a different one from row to row and draws lines
+    vec3 P = vp(uv, invPx); float dist = -P.z, ao = 1.0;
+    if (uAO > 0.0 && dist < 240.0) {
+      vec3 px = vp(uv + vec2(uPx.x, 0.0), invPx) - P, mx = P - vp(uv - vec2(uPx.x, 0.0), invPx), py = vp(uv + vec2(0.0, uPx.y), invPx) - P, my = P - vp(uv - vec2(0.0, uPx.y), invPx);
       vec3 N = normalize(cross(abs(px.z) < abs(mx.z) ? px : mx, abs(py.z) < abs(my.z) ? py : my));
       float rad = 0.4 + 0.012 * dist, sr = clamp(rad / dist / (2.0 * uTan.y), 3.0 * uPx.y, 0.1), bias = 0.015 + 0.003 * dist, occ = 0.0;
       float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832;
@@ -34,7 +35,7 @@ const AO_FS = `/* glsl */ uniform sampler2D tDepth; uniform vec2 uNF, uTan, uPx;
         for (int i = 0; i < 14; i++) {
           vec2 o = dir * (RAD[i] * srAspect);
           dir = ROT * dir;
-          vec3 d = vp(uv + o) - P; float dd = dot(d, d);
+          vec3 d = vp(uv + o, invPx) - P; float dd = dot(d, d);
           occ += max(dot(N, d) - bias, 0.0) / (dd + 0.0004 + 0.02 * rad * rad) * (1.0 - smoothstep(rad * rad, rad * rad * 4.0, dd));   // what lies within a seventh of the radius counts less: a face's nose and brow made few samples weigh so much that the cheeks were speckled
         }
         occ *= 1.0 / 14.0;
@@ -43,7 +44,7 @@ const AO_FS = `/* glsl */ uniform sampler2D tDepth; uniform vec2 uNF, uTan, uPx;
         for (int i = 0; i < 14; i += 2) {
           vec2 o = dir * (RAD[i] * srAspect);
           dir = ROT2 * dir;
-          vec3 d = vp(uv + o) - P; float dd = dot(d, d);
+          vec3 d = vp(uv + o, invPx) - P; float dd = dot(d, d);
           occ += max(dot(N, d) - bias, 0.0) / (dd + 0.0004 + 0.02 * rad * rad) * (1.0 - smoothstep(rad * rad, rad * rad * 4.0, dd));
         }
         occ *= 1.0 / 7.0;
@@ -54,14 +55,14 @@ const AO_FS = `/* glsl */ uniform sampler2D tDepth; uniform vec2 uNF, uTan, uPx;
       // Skip subpixel contacts, and vary spacing by depth so the radius remains in world units.
       if (uContact.y > 0.0 && dist > 1.5 && dist < 45.0) {
         float r = uContact.x, screenRadius = min(r / (dist * 2.0 * uTan.y), 0.06);
-        float pixels = screenRadius / uPx.y;
+        float pixels = screenRadius * invPx.y;
         if (pixels > 1.5) {
           float contact = 0.0;
           vec2 direction = vec2(0.923880, 0.382683);
           for (int j = 0; j < 4; j++) {
             vec2 dUV = direction * vec2(1.0 / uAspect, 1.0) * screenRadius;
             direction = vec2(-direction.y, direction.x);
-            vec3 delta = vp(uv + dUV) - P;
+            vec3 delta = vp(uv + dUV, invPx) - P;
             float separation = length(delta);
             float horizon = clamp((dot(N, delta) - r * 0.045) / max(separation, r * 0.12), 0.0, 1.0);
             contact += horizon * (1.0 - smoothstep(r * 0.4, r * 2.0, separation));
@@ -76,7 +77,13 @@ const AO_FS = `/* glsl */ uniform sampler2D tDepth; uniform vec2 uNF, uTan, uPx;
 // Additive blending can overflow the half-float buffer; one infinite or invalid pixel would be smeared by bloom into a black square,
 // so both the bloom's input and the final pass make every pixel finite and cap it.
 const SANE =
-  'vec3 sane(vec3 sampleColor){ if (!(sampleColor.r >= 0.0)) sampleColor.r = 0.0; if (!(sampleColor.g >= 0.0)) sampleColor.g = 0.0; if (!(sampleColor.b >= 0.0)) sampleColor.b = 0.0; return min(sampleColor, vec3(48.0)); }';
+  'vec3 sane(vec3 sampleColor){ return vec3(sampleColor.r >= 0.0 ? min(sampleColor.r, 48.0) : 0.0, sampleColor.g >= 0.0 ? min(sampleColor.g, 48.0) : 0.0, sampleColor.b >= 0.0 ? min(sampleColor.b, 48.0) : 0.0); }';
+
+// Combines the four wide bloom levels (1..4) at quarter resolution so the full-resolution final pass reads two textures instead of five.
+const BLOOM_COMBINE_FS = `/* glsl */ uniform sampler2D tBloom1, tBloom2, tBloom3, tBloom4; uniform vec3 uBloomW[5]; varying vec2 vUv;
+  void main(){
+    gl_FragColor = vec4(uBloomW[1] * texture2D(tBloom1, vUv).rgb + uBloomW[2] * texture2D(tBloom2, vUv).rgb
+      + uBloomW[3] * texture2D(tBloom3, vUv).rgb + uBloomW[4] * texture2D(tBloom4, vUv).rgb, 1.0); }`;
 
 // Bloom: what is brighter than BLOOM.threshold is blurred at five sizes, from half the frame down to a thirty-second, each level blurred
 // across and then down with a wider Gaussian (the same blur and weights as Three's UnrealBloomPass), and the final pass adds the five.
@@ -170,20 +177,21 @@ const STEADY = `/* glsl */
     if (uFresh > 0.5) { gl_FragColor = vec4(squash(c * ex), 1.0); return; }
     float gain = shade * (1.0 - softShare) * ex;
     vec3 lift = toYCoCg((soft * softShare * shade + rays + bloom) * ex), y = toYCoCg(min(raw, vec3(48.0))), m1 = y, m2 = y * y;
-    y = toYCoCg(sane(texture2D(tScene, vUv - vec2(uPx.x, 0.0)).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texture2D(tScene, vUv + vec2(uPx.x, 0.0)).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texture2D(tScene, vUv - vec2(0.0, uPx.y)).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texture2D(tScene, vUv + vec2(0.0, uPx.y)).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texture2D(tScene, vUv - uPx).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texture2D(tScene, vUv + uPx).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texture2D(tScene, vUv + vec2(uPx.x, -uPx.y)).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texture2D(tScene, vUv + vec2(-uPx.x, uPx.y)).rgb)); m1 += y; m2 += y * y;
+    ivec2 nbLo = max(fc - 1, ivec2(0)), nbHi = min(fc + 1, lim);
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, fc.y), 0).rgb)); m1 += y; m2 += y * y;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, fc.y), 0).rgb)); m1 += y; m2 += y * y;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
+    y = toYCoCg(sane(texelFetch(tScene, nbLo, 0).rgb)); m1 += y; m2 += y * y;
+    y = toYCoCg(sane(texelFetch(tScene, nbHi, 0).rgb)); m1 += y; m2 += y * y;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
     vec3 mean = m1 / 9.0, spread = sqrt(max(m2 / 9.0 - mean * mean, 0.0));
     gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth), 1.0);`;
 const finalFragment = (
   gradeText,
   taaText,
-) => `/* glsl */ uniform sampler2D tScene, tDepth, tAO, tRay, tBloom0, tBloom1, tBloom2, tBloom3, tBloom4; uniform vec3 uBloomW[5]; uniform vec2 uSun, uNF, uTan, uPx, uHp; uniform float uRay, uAspect, uAO, uExposure, uTime; uniform vec3 uRayCol; uniform sampler2D tEye, tDof; uniform vec3 uEye; uniform vec4 uDof; varying vec2 vUv;
+) => `/* glsl */ uniform sampler2D tScene, tDepth, tAO, tRay, tBloom0, tBloomWide; uniform vec3 uBloomW0; uniform vec2 uSun, uNF, uTan, uPx, uHp; uniform float uRay, uAspect, uAO, uExposure, uTime; uniform vec3 uRayCol; uniform sampler2D tEye, tDof; uniform vec3 uEye; uniform vec4 uDof; varying vec2 vUv;
   float eyeEx = 1.0;
   ${SANE}
   ${gradeText}
@@ -198,9 +206,10 @@ const finalFragment = (
     // the eye: a part of how far the metered brightness lies from what the hour leads one to expect (uEye: expected log2 brightness,
     // the part, and how far either way at most, in stops), so a dark room opens it and a bright sky closes it
     eyeEx = exp2(clamp(uEye.y * (uEye.x - texture2D(tEye, vec2(0.5)).r), -uEye.z, uEye.z));
-    vec3 c = texture2D(tScene, vUv).rgb; if (!(c.r >= 0.0)) c.r = 0.0; if (!(c.g >= 0.0)) c.g = 0.0; if (!(c.b >= 0.0)) c.b = 0.0;
+    ivec2 fc = ivec2(gl_FragCoord.xy), lim = textureSize(tScene, 0) - 1;
+    vec3 c = texelFetch(tScene, fc, 0).rgb; if (!(c.r >= 0.0)) c.r = 0.0; if (!(c.g >= 0.0)) c.g = 0.0; if (!(c.b >= 0.0)) c.b = 0.0;
     vec3 raw = c, soft = vec3(0.0), rays = vec3(0.0); float softShare = 0.0, shade = 1.0;   // the scene's light; depth of field, occlusion, the shafts
-    float depth = texture2D(tDepth, vUv).x, z = -uNF.x * uNF.y / ((uNF.y - uNF.x) * depth - uNF.y);
+    float depth = texelFetch(tDepth, fc, 0).x, z = -uNF.x * uNF.y / ((uNF.y - uNF.x) * depth - uNF.y);
 ${DOF_MIX}
     c = mix(c, soft, softShare);
     if (uAO > 0.0) {
@@ -223,8 +232,7 @@ ${DOF_MIX}
       rays = uRayCol * (0.6 * (1.0 - exp(-sh * 1.2)));     // soft-capped, so facing a low sun gives a glow with shafts in it, not a white-out
     }
     c = min(c + rays, vec3(48.0));
-    vec3 bloom = uBloomW[0] * texture2D(tBloom0, vUv).rgb + uBloomW[1] * texture2D(tBloom1, vUv).rgb + uBloomW[2] * texture2D(tBloom2, vUv).rgb
-      + uBloomW[3] * texture2D(tBloom3, vUv).rgb + uBloomW[4] * texture2D(tBloom4, vUv).rgb;
+    vec3 bloom = uBloomW0 * texture2D(tBloom0, vUv).rgb + texture2D(tBloomWide, vUv).rgb;
     c += bloom;
 #ifdef TAA
 ${STEADY}
@@ -252,14 +260,21 @@ const presentFragment =
   ${SHARPEN}
   ${ACES}
   ${SQUASH}
-  vec3 at(float x, float y){ return texture2D(tSrc, vUv + vec2(x, y) * uPx).rgb; }
   void main(){
-    vec3 c = at(0.0, 0.0);
-    if (uSharp > 0.0) c = sharpen(at(0.0, 1.0), at(-1.0, 0.0), c, at(1.0, 0.0), at(0.0, -1.0), uSharp);
+    ivec2 fc = ivec2(gl_FragCoord.xy), lim = textureSize(tSrc, 0) - 1;
+    vec3 c = texelFetch(tSrc, fc, 0).rgb;
+    if (uSharp > 0.0) c = sharpen(
+      texelFetch(tSrc, ivec2(fc.x, min(fc.y + 1, lim.y)), 0).rgb,
+      texelFetch(tSrc, ivec2(max(fc.x - 1, 0), fc.y), 0).rgb,
+      c,
+      texelFetch(tSrc, ivec2(min(fc.x + 1, lim.x), fc.y), 0).rgb,
+      texelFetch(tSrc, ivec2(fc.x, max(fc.y - 1, 0)), 0).rgb,
+      uSharp
+    );
     c = gradeTail(acesCurve(unsquash(c)), vUv);
     ${ENCODE}
     gl_FragColor = vec4(c + ${DITHER}, 1.0);
-    gl_FragDepth = texture2D(tDepth, vUv).x; }`;
+    gl_FragDepth = texelFetch(tDepth, fc, 0).x; }`;
 
 // The upscale's first half, edge-adaptive (as FSR 1's EASU): twelve texels round the sample, weighted by a windowed Lanczos-2 that is
 // stretched along the edge the four nearest texels show and narrowed across it, then held within those four, so it neither blurs nor rings.
@@ -341,4 +356,4 @@ function postShaders({ bloom = {}, grade = {}, taa = {} } = {}) {
   };
 }
 
-export { AO_FS, BLOOM, DOF_COC, EASU_FS, GRADE_LOOK, QUAD_VS, RAY_FS, RCAS_FS, postShaders };
+export { AO_FS, BLOOM, BLOOM_COMBINE_FS, DOF_COC, EASU_FS, GRADE_LOOK, QUAD_VS, RAY_FS, RCAS_FS, postShaders };

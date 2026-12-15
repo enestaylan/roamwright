@@ -397,7 +397,7 @@ test("a sea's shelter and water colour are written from the caller's figures", (
   const wakes = createWakes({ slots: 1 });
   const rect = new THREE.Vector4(0.5, 0.5, 0.01, 0.01);
   const plain = seaParameters({ moleCount: 1, quayCount: 1, moleReach: 1.5, moleWidth: 6 });
-  assert.match(plain, /r > M\.z \+ 240\.0\) continue;/, 'the default shelter');
+  assert.match(plain, /rMax = M\.z \+ 240\.0;/, 'the default shelter');
   const pars = seaParameters({
     moleCount: 2,
     quayCount: 3,
@@ -406,7 +406,7 @@ test("a sea's shelter and water colour are written from the caller's figures", (
     shelter: { reach: 90, among: 40, behind: 0.5 },
   });
   assert.match(pars, /uMole\[2\], uMoleF\[2\], uQuay\[3\]/);
-  assert.match(pars, /r > M\.z \+ 90\.0\) continue;/);
+  assert.match(pars, /rMax = M\.z \+ 90\.0;/);
   assert.match(pars, /smoothstep\(M\.z \+ 90\.0, M\.z \+ 40\.0, r\)/);
   assert.match(pars, /mix\(1\.0, 0\.5, smoothstep\(0\.0, 0\.1, pastMouth\)\)/, 'what is not given keeps its default');
   assert.match(pars, /abs\(r - M\.z\) - 4\.0/, 'half the wall');
@@ -417,7 +417,7 @@ test("a sea's shelter and water colour are written from the caller's figures", (
   assert.match(frag, /seaTransmittance = exp\(-vec3\(0\.3, 0\.1, 0\.05\) \* opticalPath\)/);
   assert.match(frag, /mix\(uDeep, vec3\(0\.02, 0\.1, 0\.2\) \* uLum, seaTransmittance\)/);
   assert.match(frag, /vec3\(0\.2, 0\.2, 0\.2\) \* uLum, surf \* 0\.45\)/);
-  assert.match(frag, /1\.0 - dot\(exp\(-vec3\(0\.3, 0\.1, 0\.05\) \* opticalPath\)/, 'the opacity absorbs as the colour does');
+  assert.match(frag, /1\.0 - dot\(seaTransmittance, vec3\(0\.2, 0\.5, 0\.3\)\)/, 'the opacity reuses seaTransmittance');
 });
 
 test('planar reflection matches a supplied scene target format and picks an unsigned HDR clear sentinel', () => {

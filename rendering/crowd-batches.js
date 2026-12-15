@@ -217,8 +217,8 @@ export function createCrowdBatches({
       depthOnly = pass === 'colour' && !colourWrites,
       m = baseMaterial(pass, walk, colourWrites),
       compile = m.onBeforeCompile,
-      key = m.customProgramCacheKey();
-    m.customProgramCacheKey = () => key + (distant ? ':crowd-walk' : ':crowd-rig') + (depthOnly ? ':depth-first' : '');
+      ownKey = m.customProgramCacheKey;
+    m.customProgramCacheKey = () => ownKey.call(m) + (distant ? ':crowd-walk' : ':crowd-rig') + (depthOnly ? ':depth-first' : '');
     m.onBeforeCompile = (shader, r) => {
       compile.call(m, shader, r);
       applyCrowdSkinning(shader, { poseUniform: poseU, walk, depth: pass !== 'colour' || depthOnly, paletteOffset: CROWD_BONES * 3 });
@@ -312,7 +312,7 @@ export function createCrowdBatches({
       mesh.geometry.dispose();
       mesh.dispose();
     }
-    poseTexture.dispose();
+    poseTexture?.dispose();
     poseTexture = null;
     poseU.value = null;
     activeBatches = null;
@@ -362,6 +362,24 @@ export function createCrowdBatches({
     rows ??= rowsAtOnce(crowdRows(allGroups));
     dropCrowdBatches();
     const { people, fold, data, sizes, members, lookOf, paces, strides, pressCount = 0 } = rows;
+    if (!people) {
+      // Standalone realms with no human crowds skip pose textures, walk baking and the 9 crowd shader programs.
+      activeBatches = {
+        groupCount: allGroups.length,
+        groups: allGroups.slice(),
+        people: 0,
+        pressCount: 0,
+        sizes: Uint32Array.from(sizes),
+        poseCapacity: 0,
+        poseCapacityRows: 0,
+        poseFold: 1,
+        hasPress: false,
+        farPress: false,
+        variants: looks.map(() => null),
+        batches: [],
+      };
+      return activeBatches;
+    }
     for (let row = 0; row < people; row++) {
       const g = members[row];
       g.look = lookOf[row];
