@@ -167,6 +167,7 @@ function flatSkirt(centerX, centerZ, size, segments, reach) {
 
 // The skirt's first ring takes the square's normals, so no seam shows where they meet.
 function matchEdge(skirt, square, boundary) {
+  if (!square) return;
   const normals = skirt.attributes.normal,
     edge = square.attributes.normal;
   for (let i = 0; i < boundary.length; i++) normals.copyAt(i, edge, boundary[i]);
@@ -176,7 +177,7 @@ function matchEdge(skirt, square, boundary) {
  * The ground round a square of ground ({@link groundSquareGeometry}'s `square`) out to `reach` metres from its middle: square
  * rings growing outwards, the first on the square's own edge (the same points, heights and normals, so no seam shows), shaped
  * and coloured by the same functions. Few triangles (rings by eight times `segments`).
- * @param {object} options As {@link groundSquareGeometry}, with `square` (its geometry) and `reach` (metres from the middle).
+ * @param {object} options As {@link groundSquareGeometry}, with optional `square` (omit for a built rim without a ground mesh) and `reach` (metres from the middle).
  * @returns {THREE.BufferGeometry}
  */
 export function groundSkirtGeometry({ square, centerX, centerZ, size, segments, reach, heightAt, tint }) {

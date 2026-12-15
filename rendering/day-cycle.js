@@ -320,7 +320,15 @@ export function createDayCycle({
 
     let lowHaze = 1;
     if (sp.flyable && scene.fog && 'density' in scene.fog) {
-      scene.fog.density = (sp.env ? sp.env.fog : hazeCfg.fogDensity) * (1 + 1.2 * wet + 1.3 * env.rain) * (1 + hazeCfg.dustThick * dust);
+      let density = (sp.env?.fog ?? hazeCfg.fogDensity) * (1 + 1.2 * wet + 1.3 * env.rain) * (1 + hazeCfg.dustThick * dust);
+      // A small realm's fog lies near its ground. Limit the optical depth looking straight down
+      // as the viewer climbs, while preserving the authored air at street level and in every shot.
+      if (sp.flight && mode !== 'scene') {
+        const height = Math.max(0, camera.position.y - (sp.origin?.y ?? 0) - 12);
+        const depth = (density * height) / 0.72;
+        density /= Math.sqrt(1 + depth * depth);
+      }
+      scene.fog.density = density;
       const pulse = hazeCfg.dawnHaze;
       if (pulse && (!pulse.active || pulse.active(sp))) {
         lowHaze +=

@@ -140,7 +140,7 @@ export function createPlayer(spatial, options = {}) {
       player.vy = 0;
     }
     const ceiling = resolveFlightCeiling(space, floor, eye, player.x, player.z, flightDefaults);
-    if (space.flightRoom !== undefined) {
+    if (space.flightRoom !== undefined && space.ceiling) {
       if (collide(player.x, player.z, radius)) {
         player.x = hit.x;
         player.z = hit.z;
@@ -236,7 +236,7 @@ export function createPlayer(spatial, options = {}) {
     player.x = x;
     player.z = z;
     player.vx = player.vy = player.vz = 0;
-    const ground = space.ground(x, z),
+    const ground = input.fly && space.flight?.ground ? space.flight.ground(x, z) : space.ground(x, z),
       floor = input.fly && space.water ? Math.max(ground, space.waterLevel) : ground;
     const floorEye = floor + eye;
     player.y = input.fly ? Math.min(floorEye + arrivalHeight, resolveFlightCeiling(space, floorEye, eye, x, z, flightDefaults)) : floorEye;

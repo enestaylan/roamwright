@@ -61,6 +61,9 @@ test('a square of ground is shaped, coloured and lit alike at once and in slices
 test("a skirt runs the square on to its reach, its first ring on the square's edge with the square's normals", async () => {
   const ground = groundSquareGeometry(square);
   const skirt = groundSkirtGeometry({ ...square, square: ground, reach: 2000 });
+  const rim = groundSkirtGeometry({ ...square, reach: 2000 });
+  assert.deepEqual(rim.attributes.position.array, skirt.attributes.position.array);
+  assert.ok(rim.attributes.normal.array.every(Number.isFinite));
   const box = new THREE.Box3().setFromBufferAttribute(skirt.attributes.position);
   assert.ok(box.max.x >= square.centerX + 2000 && box.min.z <= square.centerZ - 2000, 'out to its reach at least');
   // every vertex of the square's edge is under a point of the skirt with the same normal

@@ -11,10 +11,15 @@ import { cellKey } from '../math/cell-key.js';
  * is underground or inside an enclosed sub-level.
  *
  * @param {{ flyable?: boolean, canFly?: () => boolean } | null | undefined} space
+ * @param {{x: number, y: number, z: number}} [position] Eye position for a takeoff beneath a local roof.
  * @returns {boolean}
  */
-export function isFlyableSpace(space) {
+export function isFlyableSpace(space, position) {
   if (!space?.flyable) return false;
+  if (position && space.roofHeight) {
+    const roof = space.roofHeight(position.x, position.z);
+    if (Number.isFinite(roof) && position.y < space.ground(position.x, position.z) + roof) return false;
+  }
   return typeof space.canFly === 'function' ? Boolean(space.canFly()) : true;
 }
 

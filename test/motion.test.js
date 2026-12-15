@@ -237,6 +237,13 @@ test('flyable spaces honour optional flight speed, explicit ceilings, canFly, an
   ticks(a, 120);
   assert.equal(a.player.y, 12);
 
+  const yard = { ...under, ground: () => 2, roofHeight: x => (x > 0 ? 4 : Infinity), flight: { ground: x => (x > 0 ? 6 : 2) } };
+  assert.equal(isFlyableSpace(yard, { x: 1, y: 3, z: 0 }), false);
+  assert.equal(isFlyableSpace(yard, { x: -1, y: 3, z: 0 }), true);
+  s.useSpace(yard);
+  a.place(1, 0);
+  assert.equal(a.player.y, 27.7);
+
   // Localized roof (Infinity outside a tunnel) allows open-sky flight outside and caps inside.
   const gate = {
     id: 'gate',
