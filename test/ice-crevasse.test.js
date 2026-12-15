@@ -186,3 +186,30 @@ test('clear ice keeps the sampled face over a recessed wall, sealed at the lip a
     }
   }
 });
+
+test('a basal recess widens only its wall, attachments and floor, leaving the lip in place', () => {
+  const build = undercut => {
+    const floor = new GB();
+    const { wallSampleAt } = buildIceCrevasse(
+      { solid: new GB(), floor },
+      {
+        pts: [
+          [0, 0],
+          [40, 0],
+        ],
+        step: 2,
+        wallRows: 10,
+        pillars: false,
+        undercut,
+      },
+    );
+    return { at: (s, side, y) => wallSampleAt(s, side, y).z, edge: Math.max(...floor.parts(false).position.filter((_, i) => i % 3 === 2)) };
+  };
+  const flat = build(0),
+    cove = build((s, side, f) => (s >= 12 && s <= 28 && side === 1 && f < 0.5 ? 18 : 0));
+  assert.equal(cove.at(20, 1, 0.2), flat.at(20, 1, 0.2) + 18);
+  assert.equal(cove.at(20, 1, 1), flat.at(20, 1, 1));
+  assert.equal(cove.at(20, -1, 0.2), flat.at(20, -1, 0.2));
+  assert.equal(cove.at(6, 1, 0.2), flat.at(6, 1, 0.2));
+  assert.ok(cove.edge > flat.edge + 16);
+});

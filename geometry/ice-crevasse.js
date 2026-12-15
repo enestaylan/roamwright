@@ -203,7 +203,7 @@ function buildSnowBridge(snow, sample, halfW, topY, br, decks, vnoise) {
  * @param {number} [options.paneDepth=2.2] - Depth of clear ice in metres.
  * @param {number} [options.step=ICE_CREVASSE_DEFAULTS.step] - Longitudinal sampling step in metres.
  * @param {number} [options.bands=ICE_CREVASSE_DEFAULTS.bands] - Number of horizontal ice strata bands on the walls.
- * @param {number} [options.undercut=ICE_CREVASSE_DEFAULTS.undercut] - Basal undercut carve depth near the cavern floor, metres.
+ * @param {number | ((s: number, side: number, yFrac: number) => number)} [options.undercut=ICE_CREVASSE_DEFAULTS.undercut] - Depth in metres of the basal cut or a wall recess by chainage, side and height fraction (0 at the foot, 1 at the rim). Return zero at the rim.
  * @param {(x: number, z: number) => number} [options.groundAt] - Ice-sheet surface elevation `(x, z) => y` (defaults to `0`).
  * @param {Array<{ s: number, width?: number, arch?: number, thick?: number, drop?: number }>} [options.bridges=[]] - Snow bridges spanning the crevasse.
  * @param {boolean} [options.pillars=true] - Scatter crystalline basal pillars along the cavern walls.
@@ -245,7 +245,10 @@ export function buildIceCrevasse(into, options = {}) {
       baseHalf = widthFn(sample.s, sample.t) * 0.5 * (0.25 + 0.75 * endTaper),
       wallJag = 1.35 * (vnoise(sample.s * 0.09, yFrac * 3.1 + side * 7.3, 821) - 0.5),
       ledge = 0.45 * Math.sin(yFrac * opts.bands * TAU) * (1 - yFrac),
-      basalCut = opts.undercut * Math.pow(clamp(1 - yFrac * 2.2, 0, 1), 1.6);
+      basalCut =
+        typeof opts.undercut === 'function'
+          ? opts.undercut(sample.s, side, yFrac)
+          : opts.undercut * Math.pow(clamp(1 - yFrac * 2.2, 0, 1), 1.6);
     return Math.max(1.2, baseHalf + wallJag + ledge + basalCut);
   };
 
