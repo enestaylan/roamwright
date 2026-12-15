@@ -20,6 +20,24 @@ test('the grid runs out three times the land each way, fine along it and coarse 
   assert.ok(landEdgeGrid({ sheet, heightAt, sea: 0, rings: 4 }).n > n, 'more fine rings where a far shore must be followed');
 });
 
+test('the outer grid follows steep border profiles to the requested tolerance', () => {
+  const land = { ...sheet, spacing: 2 },
+    ridge = (x, z) => Math.max(0, 30 - Math.abs(z + 594) * 6) * (1 - (x - land.x0) / land.size),
+    tolerance = 2,
+    coarse = landEdgeGrid({ sheet: land, heightAt: ridge, sea: 0 }),
+    refined = landEdgeGrid({ sheet: land, heightAt: ridge, sea: 0, shape: { edgeTolerance: tolerance } });
+  assert.equal(coarse.axis.includes(6), false);
+  assert.equal(refined.axis.includes(6), true);
+  assert.equal(refined.axis[refined.first], 0);
+  assert.equal(refined.axis[refined.last], land.size);
+  assert.deepEqual(refined.axis.slice(0, refined.first), coarse.axis.slice(0, coarse.first));
+  for (let offset = 0; offset < land.size; offset += land.spacing) {
+    const z = land.z0 + offset,
+      height = landEdgeHeightAt(refined, land.x0 - 1e-6, z);
+    assert.ok(Math.abs(height + LAND_EDGE_SHAPE.under - ridge(land.x0, z)) <= tolerance + 1e-4);
+  }
+});
+
 test("the border's ground is carried outward, and sinks to the sea's floor where the sea meets the border", () => {
   const { axis, n, first, last, height } = grid,
     at = (x, z) => {

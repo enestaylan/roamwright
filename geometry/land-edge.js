@@ -29,6 +29,8 @@ export const LAND_EDGE_SHAPE = {
   shelf: [300, 20],
   /** How many times closer the grid's lines are along the land and in the rings just past it than far out (a twelfth of the land apart). */
   fine: 8,
+  /** Refine the grid where a border chord misses the sheet's samples by more than this height. */
+  edgeTolerance: Infinity,
   /** The outer land lies this far under the border's own ground, so the land's own mesh covers the seam. */
   under: 0.4,
 };
@@ -73,6 +75,7 @@ export function landEdgeGrid({
     coastRamp: COAST_RAMP,
     shelf: SHELF,
     fine: FINE,
+    edgeTolerance,
     under: UNDER,
   } = { ...LAND_EDGE_SHAPE, ...shape };
   let edges = null; // for each edge of the sheet, the distance along it from each of its points to the nearest sea
@@ -154,10 +157,11 @@ export function landEdgeGrid({
     for (let i = 0; i < reach * 12 + 1 - rings; i++) axis.push(size + rings * step + i * step);
     return axis;
   }
-  const axis = outerAxis(L.size, reach, rings),
-    n = axis.length - 1,
+  const coarseAxis = outerAxis(L.size, reach, rings),
     first = reach * 12 - rings + FINE * rings, // the first line on the sheet's edge
-    last = first + 12 * FINE, //      and the last
+    axis = Number.isFinite(edgeTolerance) ? refineBorderAxis(coarseAxis, L, heightAt, edgeTolerance) : coarseAxis,
+    n = axis.length - 1,
+    last = axis.indexOf(L.size),
     height = new Float32Array((n + 1) * (n + 1));
   for (let j = 0; j <= n; j++)
     for (let i = 0; i <= n; i++) {
@@ -168,6 +172,44 @@ export function landEdgeGrid({
       height[j * (n + 1) + i] = hidden ? NaN : laid !== null ? laid : heightPast(x, z) - UNDER;
     }
   return { axis, n, first, last, height, x0: L.x0, z0: L.z0 };
+}
+
+// Sample all four edges on the terrain's own grid so the outer triangles follow steep cuts that a broad chord can miss.
+function refineBorderAxis(axis, { x0, z0, size, spacing }, heightAt, tolerance) {
+  const border = [
+    offset => heightAt(x0 + offset, z0),
+    offset => heightAt(x0 + offset, z0 + size),
+    offset => heightAt(x0, z0 + offset),
+    offset => heightAt(x0 + size, z0 + offset),
+  ];
+  const refined = [axis[0]];
+  function append(start, end) {
+    let error = tolerance,
+      split = start;
+    for (const sample of border) {
+      const from = sample(start),
+        to = sample(end);
+      for (let offset = (Math.floor(start / spacing) + 1) * spacing; offset < end; offset += spacing) {
+        const miss = Math.abs(sample(offset) - lerp(from, to, (offset - start) / (end - start)));
+        if (miss <= error) continue;
+        error = miss;
+        split = offset;
+      }
+    }
+    if (split > start) {
+      append(start, split);
+      append(split, end);
+    } else {
+      refined.push(end);
+    }
+  }
+  for (let i = 1; i < axis.length; i++) {
+    const start = axis[i - 1],
+      end = axis[i];
+    if (start >= 0 && end <= size) append(start, end);
+    else refined.push(end);
+  }
+  return refined;
 }
 
 /**
