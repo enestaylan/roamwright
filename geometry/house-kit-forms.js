@@ -386,9 +386,9 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     // Layered reed-thatch hipped roof in weathered straw/reed tones with overhanging eaves and lashed wind-poles.
     const rise = s.rise;
     const tiers = [
-      { y: h - 0.14, pad: 1.04, rh: rise * 0.5, col: dim(s.rc, 0.82) },
-      { y: h + rise * 0.14, pad: 0.56, rh: rise * 0.66, col: s.rc },
-      { y: h + rise * 0.4, pad: 0.06, rh: rise * 0.6, col: dim(s.rc, 1.07) },
+      { y: h - 0.14, pad: 0.96, rh: rise * 0.52, col: dim(s.rc, 0.8) },
+      { y: h + rise * 0.12, pad: 0.62, rh: rise * 0.68, col: dim(s.rc, 0.94) },
+      { y: h + rise * 0.32, pad: 0.24, rh: rise * 0.68, col: dim(s.rc, 1.05) },
     ];
     for (const t of tiers) {
       kit.wood.add(U.pyr, t.col, TRS(0, t.y, 0, w + t.pad, t.rh, d + t.pad));

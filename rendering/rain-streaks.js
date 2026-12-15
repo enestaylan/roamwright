@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 const DEFAULT_BOX = Object.freeze([30, 20, 30]); // camera-centred rain volume in metres (x, y, z)
-const DEFAULT_OPACITY = 0.58; // peak streak opacity so hard rain reads cleanly against dark or bright skies
+const DEFAULT_OPACITY = 0.48; // peak streak opacity so hard rain reads cleanly against dark or bright skies
 const DEFAULT_WIND_SCALE = 1.4; // slant factor applied to horizontal wind velocity
 
 /**
@@ -13,7 +13,7 @@ const DEFAULT_WIND_SCALE = 1.4; // slant factor applied to horizontal wind veloc
  * @param {{ uWind: { value: THREE.Vector3 }, uWindDrift: { value: THREE.Vector2 } }} options.windUniforms - Shared wind shader uniforms.
  * @param {() => number} [options.random=Math.random] - Uniform [0, 1) generator for deterministic drop distribution.
  * @param {[number, number, number]} [options.box=[30, 20, 30]] - Wrapping volume dimensions (metres) around the camera.
- * @param {number} [options.opacity=0.58] - Peak streak opacity at full rain intensity (0–1).
+ * @param {number} [options.opacity=0.48] - Peak streak opacity at full rain intensity (0–1).
  * @param {number} [options.windScale=1.4] - Multiplier on horizontal wind velocity when slanting streaks.
  * @returns {{ mesh: THREE.Mesh, color: THREE.Color, update: (eye: THREE.Vector3, seconds: number, intensity: number, density?: number) => void }}
  */
@@ -61,15 +61,15 @@ export function createRainStreaks({
         vec3 c = uCam + rel, dir = normalize(fall);
         vec3 side = normalize(cross(dir, normalize(-rel + vec3(0.0, 0.0, 0.001))));
         float d = length(rel);
-        float w = 0.016 + d * 0.0016;
-        float len = (0.85 + 0.55 * aOff.w) * (0.75 + 0.35 * uRain);
+        float w = 0.011 + d * 0.0012;
+        float len = (0.78 + 0.48 * aOff.w) * (0.75 + 0.35 * uRain);
         vec3 wp = c + side * position.x * w + dir * position.y * len;
         float rMax = uBox.x * 0.5;
         float yMax = uBox.y * 0.5;
         vA = step(fract(aOff.w * 7.31), uRain * 1.05)
           * (1.0 - smoothstep(rMax * 0.58, rMax, length(rel.xz)))
           * (1.0 - smoothstep(yMax * 0.62, yMax, abs(rel.y)))
-          * smoothstep(0.55, 1.8, d);
+          * smoothstep(1.1, 2.6, d);
         vUv = position.xy + vec2(0.5, 0.0);
         gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
       }`,
