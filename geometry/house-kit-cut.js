@@ -3,7 +3,6 @@
 import { sphereOf } from './builder.js';
 import { cutBuilderCells } from './builder-cells.js';
 import { KIT_KEYS } from './house-kit-frame.js';
-import { indexParts } from './index-parts.js';
 
 const SMALL = 0.75; // metres, measured on the part's longest axis
 /**
@@ -16,11 +15,7 @@ const SMALL = 0.75; // metres, measured on the part's longest axis
  * @returns {Array<Array<{small: boolean, parts: object, sphere: object}>>} A list of cells to each of {@link KIT_KEYS}.
  */
 export const cutKit = (B, cs, smallApart = true, indexed = false) =>
-  KIT_KEYS.map(k => {
-    const cells = cutBuilderCells(B[k], cs, smallApart && k !== 'glass' && k !== 'stain' ? SMALL : 0);
-    if (indexed) for (const cell of cells) cell.parts = indexParts(cell.parts);
-    return cells;
-  });
+  KIT_KEYS.map(k => cutBuilderCells(B[k], cs, smallApart && k !== 'glass' && k !== 'stain' ? SMALL : 0, indexed));
 /**
  * Kits already gathered by cells (one kit's arrays to a cell, each in {@link KIT_KEYS}'s order) in {@link cutKit}'s shape, nothing set apart as small.
  * @param {Array<object[]>} kits - Each cell's arrays, a kind to each.

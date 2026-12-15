@@ -1,10 +1,12 @@
 import { sphereOf } from './builder.js';
+import { indexParts } from './index-parts.js';
 
 // Set builder.pb = [] before adding unindexed, unskinned geometry. Partition whole
 // parts by their x-z bounds centres, separating parts smaller than smallSize on every
 // axis. Preserve first-encounter order within each cell and among the cells.
 // The result owns compact position, normal, colour and optional scalar tag arrays.
-export function cutBuilderCells(builder, cellSize, smallSize = 0) {
+// With indexed, weld identical records locally after computing each cell's bounds.
+export function cutBuilderCells(builder, cellSize, smallSize = 0, indexed = false) {
   if (!Number.isFinite(cellSize) || cellSize <= 0) throw new RangeError('Cell size must be positive and finite');
   if (!builder.pb || builder.indexed || builder.sk) throw new TypeError('Expected marked, unindexed static geometry');
   const starts = builder.pb,
@@ -45,6 +47,7 @@ export function cutBuilderCells(builder, cellSize, smallSize = 0) {
       if (tg) for (let i = from / 3, k = at / 3; i < to / 3; i++) parts.aTag[k++] = tg[i];
       at += to - from;
     }
-    return { small, parts, sphere: sphereOf(parts.position) };
+    const sphere = sphereOf(parts.position);
+    return { small, parts: indexed ? indexParts(parts) : parts, sphere };
   });
 }
