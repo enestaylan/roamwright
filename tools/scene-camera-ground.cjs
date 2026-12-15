@@ -15,6 +15,7 @@ const DEFAULT_VERBS = Object.freeze({
   anchor: 'anchor',
   place: 'place',
   move: 'move',
+  state: 'state',
 });
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -185,6 +186,7 @@ function collapseViolationSpans(violations, stepSeconds) {
  * @param {number} [options.minHeight=1.2] Minimum required clearance above ground in metres.
  * @param {number} [options.lowMinHeight=0.4] Minimum required clearance above ground for deliberate low-marked rows in metres (never below 0).
  * @param {boolean} [options.respectLensFloor=true] Honour an explicit `event.lensFloor` when lower than `minHeight` (still refusing underground eyes).
+ * @param {(stateName: string | null) => void} [options.onState] Optional space-state switcher called on `'state'` steps and reset with `null` after the scene.
  * @param {Partial<typeof DEFAULT_VERBS>} [options.verbs] Optional step verb overrides.
  * @returns {object} Per-scene clearance result.
  */
@@ -197,6 +199,7 @@ function checkSceneCameraGround(
     minHeight = DEFAULT_MIN_HEIGHT,
     lowMinHeight = DEFAULT_LOW_MIN_HEIGHT,
     respectLensFloor = true,
+    onState = null,
     verbs = DEFAULT_VERBS,
   },
 ) {
@@ -226,100 +229,132 @@ function checkSceneCameraGround(
     };
   }
 
-  const opening = resolveAnchor(event, null);
-  if (!opening) {
+  const anchorVerb = verbs.anchor ?? DEFAULT_VERBS.anchor;
+  const stateVerb = verbs.state ?? DEFAULT_VERBS.state;
+  const sortedSteps = [...(event.steps ?? [])].sort((a, b) => a[0] - b[0]);
+  const stateChanges = [];
+  for (let i = 0; i < sortedSteps.length; i++) {
+    const step = sortedSteps[i];
+    if (step[1] === stateVerb && typeof step[2] === 'string') stateChanges.push([step[0], step[2]]);
+  }
+
+  let currentState = null;
+  const applyStateAt = t => {
+    if (!onState || !stateChanges.length) return;
+    let nextState = null;
+    for (let i = 0; i < stateChanges.length && stateChanges[i][0] <= t; i++) nextState = stateChanges[i][1];
+    if (nextState !== currentState) {
+      currentState = nextState;
+      onState(nextState);
+    }
+  };
+
+  try {
+    applyStateAt(0);
+    const opening = resolveAnchor(event, null);
+    if (!opening) {
+      return {
+        id,
+        dur,
+        samples: 0,
+        threshold,
+        minClearance: Infinity,
+        minAt: 0,
+        skipped: true,
+        reason: `unresolved anchor ${event.at ?? '(none)'}`,
+        violations: [],
+        spans: [],
+        ok: true,
+      };
+    }
+
+    const anchors = [[0, opening]];
+    for (let i = 0; i < sortedSteps.length; i++) {
+      const step = sortedSteps[i];
+      if (step[1] !== anchorVerb) continue;
+      applyStateAt(step[0]);
+      const shifted = resolveAnchor(event, step[2]);
+      if (shifted) anchors.push([step[0], shifted]);
+    }
+
+    const timestamps = [];
+    for (let n = 0; ; n++) {
+      const t = +(n * stepSeconds).toFixed(6);
+      if (t > dur + 1e-6) break;
+      timestamps.push(Math.min(t, dur));
+    }
+    if (!timestamps.length || Math.abs(timestamps[timestamps.length - 1] - dur) > 1e-4) timestamps.push(dur);
+
+    const violations = [];
+    let minClearance = Infinity;
+    let minAt = 0;
+    for (let i = 0; i < timestamps.length; i++) {
+      const t = timestamps[i];
+      applyStateAt(t);
+      let ai = 0;
+      while (ai + 1 < anchors.length && anchors[ai + 1][0] <= t) ai++;
+      const origin = event.camOn ? sampleCarriedOrigin(event, t, anchors[ai][1], sortedSteps, verbs) : anchors[ai][1];
+      const eye = sampleCameraEye(keys, t, origin);
+      const groundY = groundAt(eye.x, eye.z);
+      const clearance = eye.y - groundY;
+      const low = isCameraSampleLow(keys, t);
+      const required = low ? lowThreshold : threshold;
+      if (clearance < minClearance) {
+        minClearance = clearance;
+        minAt = t;
+      }
+      if (clearance < required) {
+        violations.push({
+          t: +t.toFixed(2),
+          eyeY: +eye.y.toFixed(2),
+          groundY: +groundY.toFixed(2),
+          clearance: +clearance.toFixed(2),
+          threshold: +required.toFixed(2),
+          low,
+          x: +eye.x.toFixed(1),
+          z: +eye.z.toFixed(1),
+        });
+      }
+    }
+
+    const spans = collapseViolationSpans(violations, stepSeconds);
     return {
       id,
       dur,
-      samples: 0,
+      samples: timestamps.length,
       threshold,
-      minClearance: Infinity,
-      minAt: 0,
-      skipped: true,
-      reason: `unresolved anchor ${event.at ?? '(none)'}`,
-      violations: [],
-      spans: [],
-      ok: true,
+      minClearance: Number.isFinite(minClearance) ? +minClearance.toFixed(2) : Infinity,
+      minAt: +minAt.toFixed(2),
+      skipped: false,
+      reason: '',
+      violations,
+      spans,
+      ok: violations.length === 0,
     };
+  } finally {
+    if (onState && currentState !== null) onState(null);
   }
-
-  const anchorVerb = verbs.anchor ?? DEFAULT_VERBS.anchor;
-  const sortedSteps = [...(event.steps ?? [])].sort((a, b) => a[0] - b[0]);
-  const anchors = [[0, opening]];
-  for (let i = 0; i < sortedSteps.length; i++) {
-    const step = sortedSteps[i];
-    if (step[1] !== anchorVerb) continue;
-    const shifted = resolveAnchor(event, step[2]);
-    if (shifted) anchors.push([step[0], shifted]);
-  }
-
-  const timestamps = [];
-  for (let n = 0; ; n++) {
-    const t = +(n * stepSeconds).toFixed(6);
-    if (t > dur + 1e-6) break;
-    timestamps.push(Math.min(t, dur));
-  }
-  if (!timestamps.length || Math.abs(timestamps[timestamps.length - 1] - dur) > 1e-4) timestamps.push(dur);
-
-  const violations = [];
-  let minClearance = Infinity;
-  let minAt = 0;
-  for (let i = 0; i < timestamps.length; i++) {
-    const t = timestamps[i];
-    let ai = 0;
-    while (ai + 1 < anchors.length && anchors[ai + 1][0] <= t) ai++;
-    const origin = event.camOn ? sampleCarriedOrigin(event, t, anchors[ai][1], sortedSteps, verbs) : anchors[ai][1];
-    const eye = sampleCameraEye(keys, t, origin);
-    const groundY = groundAt(eye.x, eye.z);
-    const clearance = eye.y - groundY;
-    const low = isCameraSampleLow(keys, t);
-    const required = low ? lowThreshold : threshold;
-    if (clearance < minClearance) {
-      minClearance = clearance;
-      minAt = t;
-    }
-    if (clearance < required) {
-      violations.push({
-        t: +t.toFixed(2),
-        eyeY: +eye.y.toFixed(2),
-        groundY: +groundY.toFixed(2),
-        clearance: +clearance.toFixed(2),
-        threshold: +required.toFixed(2),
-        low,
-        x: +eye.x.toFixed(1),
-        z: +eye.z.toFixed(1),
-      });
-    }
-  }
-
-  const spans = collapseViolationSpans(violations, stepSeconds);
-  return {
-    id,
-    dur,
-    samples: timestamps.length,
-    threshold,
-    minClearance: Number.isFinite(minClearance) ? +minClearance.toFixed(2) : Infinity,
-    minAt: +minAt.toFixed(2),
-    skipped: false,
-    reason: '',
-    violations,
-    spans,
-    ok: violations.length === 0,
-  };
 }
 
 /**
  * Runs camera-ground clearance checks across a list of scenes with optional `only` and `skip` filters.
  *
  * @param {object[]} scenes Scene event definitions for one land.
- * @param {object} options Same options as `checkSceneCameraGround`, plus optional `only` and `skip` id lists.
+ * @param {object} options Same options as `checkSceneCameraGround`, plus optional `only`, `skip`, `beforeScene`, and `afterScene`.
  * @returns {{ results: object[], failed: object[], checked: number, skipped: number, samples: number, ok: boolean }}
  */
-function checkCatalogCameraGround(scenes, { only = [], skip = [], ...options }) {
+function checkCatalogCameraGround(scenes, { only = [], skip = [], beforeScene = null, afterScene = null, ...options }) {
   const onlySet = only.length ? new Set(only) : null;
   const skipSet = skip.length ? new Set(skip) : null;
   const selected = scenes.filter(ev => (!onlySet || onlySet.has(ev.id)) && (!skipSet || !skipSet.has(ev.id)));
-  const results = selected.map(ev => checkSceneCameraGround(ev, options));
+  const results = selected.map(ev => {
+    beforeScene?.(ev);
+    try {
+      return checkSceneCameraGround(ev, options);
+    } finally {
+      afterScene?.(ev);
+    }
+  });
   const failed = results.filter(r => !r.ok);
   const skipped = results.filter(r => r.skipped).length;
   const samples = results.reduce((sum, r) => sum + r.samples, 0);

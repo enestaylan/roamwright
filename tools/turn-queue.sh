@@ -17,6 +17,8 @@
 # The busy command, when given, must also be false before the turn is taken (another kind of work this Mac is doing).
 # TURN_HOLDER names the holder's pid when it is not this shell ($$), e.g. a batch's parent.
 # TURN_POLL sets the seconds between looks (default 2).
+# TURN_PRIORITY, when non-empty, puts the caller ahead of normal waiters (prefix 0- sorted in the C locale) so urgent runs
+# take the next turn without interrupting a live holder; multiple priority waiters still go first-come.
 # A caller whose own process, or one of its parents, already holds the turn goes on inside that turn (turn_take returns 0
 # at once and sets TURN_NESTED=1; its turn_give then leaves the turn to the holder) rather than queue behind itself.
 
@@ -138,14 +140,16 @@ turn_take() {
     return 0
   fi
   mkdir -p "$_turn_dir.queue"
-  _turn_mine="$_turn_dir.queue/$(_turn_now)-$_turn_me"
+  _turn_prefix=
+  [ -z "${TURN_PRIORITY:-}" ] || _turn_prefix="0-"
+  _turn_mine="$_turn_dir.queue/${_turn_prefix}$(_turn_now)-$_turn_me"
   _turn_for=${TURN_FOR:-$PWD}
   echo "$_turn_for" >"$_turn_mine"
   _turn_start=$(date +%s)
   while :; do
     _turn_sweep "$_turn_dir"
     [ -e "$_turn_mine" ] || echo "$_turn_for" >"$_turn_mine" # swept by a mistaken sweep: keep the place
-    _turn_first=$(ls "$_turn_dir.queue" 2>/dev/null | sort | head -1)
+    _turn_first=$(ls "$_turn_dir.queue" 2>/dev/null | LC_ALL=C sort | head -1)
     if [ "$_turn_dir.queue/$_turn_first" = "$_turn_mine" ] && { [ -z "$_turn_busy" ] || ! eval "$_turn_busy"; } &&
       mkdir "$_turn_dir" 2>/dev/null; then
       echo "$_turn_me" >"$_turn_dir/pid"
@@ -176,5 +180,9 @@ turn_give() {
 turn_ahead() {
   _turn_ahead=$(_turn_path "$1")
   _turn_sweep "$_turn_ahead"
-  ls "$_turn_ahead.queue" 2>/dev/null | grep -c . || true
+  if [ -n "${TURN_PRIORITY:-}" ]; then
+    ls "$_turn_ahead.queue" 2>/dev/null | grep -c '^0-' || true
+  else
+    ls "$_turn_ahead.queue" 2>/dev/null | grep -c . || true
+  fi
 }

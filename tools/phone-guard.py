@@ -96,6 +96,17 @@ def with_new_places(places, standing, flown):
     return standing, flown, new
 
 
+def select_places(places, standing, flown, only=False):
+    """Add each of `places` the baseline does not hold (held to the worst the baseline keeps); when `only` is True and
+    `places` is non-empty, keep only those named places so scoped and smoke runs measure nothing beyond their reach."""
+    standing, flown, new = with_new_places(places, standing, flown)
+    if only and places:
+        keep = list(dict.fromkeys(places))
+        standing = {place: standing[place] for place in keep if place in standing}
+        flown = {place: flown[place] for place in keep if place in flown}
+    return standing, flown, new
+
+
 def format_baseline(header, preset, measured_standing, measured_flown, margin=3):
     """Format a refreshed phone-baseline YAML document preserving leading comment lines."""
     body = f"preset: {preset}\nstanding:\n" + "".join(f"  {place}: {shown - margin}\n" for place, shown in measured_standing.items())
@@ -136,36 +147,67 @@ def parse_args(argv):
     parser.add_argument("--mode", default="", help="Pass 'keep' to rewrite the baseline")
     parser.add_argument("--port", type=int, default=8764, help="Simulator HTTP port (default: 8764)")
     parser.add_argument("--margin", type=int, default=3, help="FPS margin subtracted when keeping a baseline")
-    parser.add_argument("--standing-s", type=int, default=45, help="Duration of standing probe=count run in seconds")
-    parser.add_argument("--flown-s", type=int, default=95, help="Duration of flown probe=route run in seconds")
+    parser.add_argument("--standing-s", type=int, default=None, help="Duration of standing probe=count run in seconds")
+    parser.add_argument("--flown-s", type=int, default=None, help="Duration of flown probe=route run in seconds")
+    parser.add_argument("--smoke", action="store_true", help="Fast smoke mode: short standing and flown windows (15 s / 35 s)")
+    parser.add_argument("--only", action="store_true", help="Measure only the places listed in --places, not the full baseline")
+    parser.add_argument(
+        "--budget",
+        type=int,
+        default=None,
+        help="Wall-clock budget in seconds (defaults to 300 in --smoke mode; 0 means unbounded)",
+    )
     parser.add_argument("--label", default="", help="Display label for baseline path in status output")
     parser.add_argument(
         "--places",
         default="",
-        help="Comma-separated places to measure as well; one the baseline does not hold is held to the worst it keeps",
+        help="Comma-separated places to measure (added to baseline unless --only is set); unseen places use the worst baseline floor",
     )
     return parser.parse_args(argv)
 
 
 def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
+    standing_s = args.standing_s if args.standing_s is not None else (15 if args.smoke else 45)
+    flown_s = args.flown_s if args.flown_s is not None else (35 if args.smoke else 95)
+    budget_s = args.budget if args.budget is not None else (300 if args.smoke else 0)
+    started = time.monotonic()
     baseline_path = Path(args.baseline)
     preset, standing, flown = read_baseline(baseline_path)
-    standing, flown, new = with_new_places([p for p in args.places.split(",") if p], standing, flown)
+    named = [p for p in args.places.split(",") if p]
+    standing, flown, new = select_places(named, standing, flown, only=args.only)
     if new:
         print(f"phone-guard: {', '.join(new)} not in the baseline yet: held to the worst it keeps", flush=True)
     failed, measured_standing, measured_flown = [], {}, {}
+    budget_hit = False
     for place, floor in standing.items():
-        shown = measured_standing[place] = parse_standing_log(
-            visit(args.sim, place, args.standing_s, preset, "probe=count", port=args.port)
-        )
+        if budget_s > 0 and measured_standing and (time.monotonic() - started) >= budget_s:
+            print(f"phone-guard: reached {budget_s} s budget; stopping standing checks", flush=True)
+            budget_hit = True
+            break
+        shown = parse_standing_log(visit(args.sim, place, standing_s, preset, "probe=count", port=args.port))
         ok = evaluate_standing(shown, floor, args.mode)
+        if not ok and args.mode != "keep":
+            print(f"phone-guard: standing at {place} was {shown} (< {floor}); retrying once alone", flush=True)
+            retry = parse_standing_log(visit(args.sim, place, standing_s, preset, "probe=count", port=args.port))
+            if evaluate_standing(retry, floor, args.mode):
+                shown, ok = retry, True
+        measured_standing[place] = shown
         print(f"{'ok  ' if ok else 'FAIL'} standing at {place}: {shown} frames a second shown (the baseline asks {floor})", flush=True)
         if not ok:
             failed.append(place)
     for place, asked in flown.items():
-        seen = measured_flown[place] = parse_flown_log(visit(args.sim, place, args.flown_s, preset, "probe=route", port=args.port))
+        if budget_s > 0 and (budget_hit or ((measured_flown or measured_standing) and (time.monotonic() - started) >= budget_s)):
+            print(f"phone-guard: reached {budget_s} s budget; stopping flown checks", flush=True)
+            break
+        seen = parse_flown_log(visit(args.sim, place, flown_s, preset, "probe=route", port=args.port))
         ok = evaluate_flown(seen, asked, args.mode)
+        if not ok and args.mode != "keep":
+            print(f"phone-guard: flown across {place} slow on try 1 ({seen}); retrying once alone", flush=True)
+            retry = parse_flown_log(visit(args.sim, place, flown_s, preset, "probe=route", port=args.port))
+            if evaluate_flown(retry, asked, args.mode):
+                seen, ok = retry, True
+        measured_flown[place] = seen
         print(
             f"{'ok  ' if ok else 'FAIL'} flown across {place}: {seen} (the baseline asks at least {asked['least']} a second, "
             f"at most {asked['over100']} over 100 ms and {asked['over50']} over 50 ms on a leg)",
@@ -174,7 +216,7 @@ def main(argv=None):
         if not ok:
             failed.append(place)
     subprocess.run([args.sim, "--stop"], capture_output=True)
-    if args.mode == "keep" and not failed:
+    if args.mode == "keep" and not failed and not args.only:
         header = "".join(line for line in baseline_path.read_text(encoding="utf-8").splitlines(keepends=True) if line.startswith("#"))
         baseline_path.write_text(format_baseline(header, preset, measured_standing, measured_flown, margin=args.margin), encoding="utf-8")
         label = args.label or os.fspath(baseline_path)

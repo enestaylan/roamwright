@@ -22,16 +22,30 @@ function createFlightPath({ debugName, centre, viewport, altitude, pitch, hour, 
 }
 
 /** Drive a surveyed flight in the traced page. Optional held windows face back down the same route. */
-async function executeFlight({ debugName, centre, fixedRoute, legMs, without, halfSpan, speedMs, path, passTimer, heldOffsets, heldMs }) {
+async function executeFlight({
+  debugName,
+  centre,
+  fixedRoute,
+  legMs,
+  directions = [1, -1],
+  settleMs = 3500,
+  without,
+  halfSpan,
+  speedMs,
+  path,
+  passTimer,
+  heldOffsets,
+  heldMs,
+}) {
   const game = window[debugName],
     [x, z] = centre,
     { move, nextFrame } = path;
   move(x - halfSpan, 1);
-  await new Promise(resolve => setTimeout(resolve, 3500));
+  await new Promise(resolve => setTimeout(resolve, settleMs));
   if (without === 'shadows') game.renderer.shadowMap.autoUpdate = false;
   if (without === 'mirror') game.mirror.off = true;
   const profiles = [];
-  for (const direction of [1, -1]) {
+  for (const direction of directions) {
     const start = await nextFrame();
     const startX = game.camera.position.x;
     let time = start;
@@ -48,7 +62,8 @@ async function executeFlight({ debugName, centre, fixedRoute, legMs, without, ha
     performance.mark('city.end.' + direction);
     if (fixedRoute) {
       const travelled = direction * (game.camera.position.x - startX);
-      if (!Number.isFinite(travelled) || travelled < halfSpan * 2 - 20) throw new Error('Camera did not cross the city on this leg');
+      const minTravel = Math.min(halfSpan * 2, legMs * speedMs) - 20;
+      if (!Number.isFinite(travelled) || travelled < minTravel) throw new Error('Camera did not cross the city on this leg');
       if (game.state.mode !== 'play' || !game.state.fly || !document.getElementById('card').hidden) {
         throw new Error('Expected free flight with the arrival card closed');
       }

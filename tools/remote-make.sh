@@ -17,7 +17,7 @@
 # Playwright's browsers stay inside the work folder; a browser the copy's Playwright needs is sent from this Mac's cache.
 #
 # Configuration (the names remote-runner.sh takes where they mean the same):
-#   RUNNER_NAME, RUNNER_HOST, RUNNER_HOST_FALLBACK, RUNNER_WORK_DIR, RUNNER_SLOT
+#   RUNNER_NAME, RUNNER_HOST, RUNNER_HOST_FALLBACK, RUNNER_WORK_DIR, RUNNER_SLOT, RUNNER_PRIORITY
 #   REMOTE_MAKE_ENGINE     the engine's folder name in a world's checkout (default: roamwright)
 #   REMOTE_MAKE_BACK       outputs copied back when the make wrote them, and never sent (default: index.html app vendor)
 #   REMOTE_MAKE_PASS       names of environment variables passed to the make with their values here
@@ -186,8 +186,14 @@ ssh "$HOST" "
   echo \"$NAME: on \$(hostname -s) ($HOST), ~/$DIR, load \$(sysctl -n vm.loadavg 2>/dev/null)\"
   $ENV_THERE
   $SWEEP
+  _rw_done=0
+  _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; $RELEASE_TURN; }
+  trap '_rw_clean' EXIT
+  trap '_rw_clean; exit 129' HUP
+  trap '_rw_clean; exit 130' INT
+  trap '_rw_clean; exit 143' TERM
+  $WATCH_PARENT
   $TAKE_TURN
-  trap '$RELEASE_TURN' EXIT HUP INT TERM
   find ~/$BUILDS/passed -type f -mtime +30 -delete 2>/dev/null
   cd ~/$DIR || exit 1
   $PW_ENV_THERE
@@ -202,8 +208,12 @@ ssh "$HOST" "
     done
   fi
   exit \$made
-"
+" </dev/null &
+_ssh=$!
+trap 'kill "$_ssh" 2>/dev/null; wait "$_ssh" 2>/dev/null; exit 143' HUP INT TERM
+wait "$_ssh"
 STATUS=$?
+trap - HUP INT TERM
 
 # ── Back: the outputs the make wrote, and every pass recorded there ──────────────────────────────────────────────────────
 # each line of made/ is "d <folder>" or "f <file>"
