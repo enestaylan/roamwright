@@ -315,6 +315,12 @@ test('optional inland turbidity leaves clear water byte-identical and hides the 
   assert.match(turbid.fragmentShader, /pow\(1\.0 - NoV, 5\.0\) \* uTurbidity\.y/);
   assert.match(turbid.fragmentShader, /opacity = max\(opacity, smoothstep\(uTurbidity\.w, uTurbidity\.z, waterline\)\)/);
   assert.notEqual(turbid.customProgramCacheKey(), clear.customProgramCacheKey(), 'turbid and clear programs cannot share a cache entry');
+  const minified = waterMat.clone();
+  minified.fragmentShader = waterMat.fragmentShader.replaceAll('0.28', '.28');
+  assert.doesNotThrow(
+    () => tintedWater(minified, [1, 1, 1], { opaqueDepth: 0.18, clearEdge: 0.025 }),
+    'accepts shortened zero literals in shipped shaders',
+  );
   assert.throws(() => tintedWater(waterMat, [1, 1, 1], { opaqueDepth: 0.1, clearEdge: 0.1 }), RangeError);
 });
 
