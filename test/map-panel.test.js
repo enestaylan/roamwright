@@ -324,7 +324,8 @@ test('paintSpaceSheet renders procedural ground, compact mini-maps zoom in, and 
     },
   };
   const space = {
-    ground: (x, z) => 2 - Math.hypot(x, z) * 0.05,
+    ground: () => -20, // the visitor is underground but the chart still shows the surface
+    mapGround: (x, z) => 2 - Math.hypot(x, z) * 0.05,
     mapTint: (_x, _z, h) => (h > 0 ? [180, 160, 120] : [80, 90, 95]),
     waterLevel: 0,
   };

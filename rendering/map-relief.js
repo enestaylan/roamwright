@@ -336,7 +336,7 @@ const DEFAULT_SPACE_TINT = Object.freeze([156, 144, 118]);
  * `ground(x, z)` rather than pre-baked terrain grids. Samples heights and colours across a square
  * of `size` metres starting at `(x0, z0)` without retaining the temporary arrays after upload.
  *
- * @param {object} space Space descriptor (`ground`, optional `mapTint`, `waterLevel`, `water`).
+ * @param {object} space Space descriptor (`ground`, optional `mapGround` for multi-level spaces, `mapTint`, `waterLevel`).
  * @param {boolean} shaded True for hillshaded terrain colours, false for parchment mode.
  * @param {object} options
  * @param {number} options.x0 West edge of the sampled square, in metres.
@@ -361,7 +361,7 @@ export function paintSpaceSheet(
   const step = size / (n - 1);
   const heights = new Float32Array(n * n);
   const colors = new Uint8Array(n * n * 3);
-  const ground = typeof space.ground === 'function' ? space.ground : () => 0;
+  const ground = space.mapGround ?? space.ground ?? (() => 0);
   const level = Number.isFinite(waterLevel) ? waterLevel : Number.isFinite(space.waterLevel) ? space.waterLevel : -Infinity;
 
   for (let j = 0, k = 0; j < n; j++) {
