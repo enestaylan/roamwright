@@ -188,10 +188,19 @@ export function terrainChunks(
     for (let i = 0; i < h.chunks.length; i++) if (h.chunks[i].lod > h.level) return false;
     return true;
   };
-  const desiredLod = (chunk, position, low) => {
+  const groundUnder = position => {
+    if (land.groundAt) return Math.max(0, land.groundAt(position.x, position.z));
+    const { heights, stride, spacing, x0, z0 } = land;
+    if (!heights || !stride || !spacing) return 0;
+    const gx = Math.max(0, Math.min(stride - 1, Math.round((position.x - x0) / spacing))),
+      gz = Math.max(0, Math.min(stride - 1, Math.round((position.z - z0) / spacing)));
+    return Math.max(0, heights[gz * stride + gx]);
+  };
+  const desiredLod = (chunk, position, low, eyeGround) => {
     const dx = Math.max(Math.abs(position.x - chunk.cx) - width * 0.5, 0),
       dz = Math.max(Math.abs(position.z - chunk.cz) - width * 0.5, 0);
-    const viewDistance = Math.hypot(dx, dz, Math.max(0, position.y - altitudeStart) * altitudeWeight);
+    // Measure altitude above the ground under the viewer (at least sea level) so standing on a high plateau keeps LOD 0 underfoot.
+    const viewDistance = Math.hypot(dx, dz, Math.max(0, position.y - eyeGround - altitudeStart) * altitudeWeight);
     const fine = low && Math.hypot(dx, dz) < fineRange;
     return fine
       ? -1
@@ -229,13 +238,14 @@ export function terrainChunks(
       }
     }
     // Re-evaluate a few chunks per frame; put at most one at another level per frame. The fine level is drawn only near the eye.
-    const low = !!land.relief && position.y < land.groundAt(position.x, position.z) + fineHeight;
+    const eyeGround = groundUnder(position),
+      low = !!land.relief && position.y < land.groundAt(position.x, position.z) + fineHeight;
     let built = false;
     const count = force ? chunks.length : checksPerFrame;
     for (let n = 0; n < count; n++) {
       const chunk = chunks[chunkCursor];
       chunkCursor = (chunkCursor + 1) % chunks.length;
-      const want = desiredLod(chunk, position, low);
+      const want = desiredLod(chunk, position, low, eyeGround);
       chunk.wanted = want;
       if (want === chunk.lod || (built && !force)) continue;
       if (want < 0 && runFine) {
@@ -266,11 +276,12 @@ export function terrainChunks(
    */
   const prepareAt = async (position, { budgetMs = 4, yieldFrame = defaultYield, now = () => performance.now(), warm = null } = {}) => {
     for (let i = 0; i < held.length; i++) if (!held[i].chunks) holdUnder(held[i]);
-    const low = !!land.relief && position.y < land.groundAt(position.x, position.z) + fineHeight;
+    const eyeGround = groundUnder(position),
+      low = !!land.relief && position.y < land.groundAt(position.x, position.z) + fineHeight;
     const due = [];
     for (let i = 0; i < chunks.length; i++) {
       const chunk = chunks[i];
-      const want = desiredLod(chunk, position, low);
+      const want = desiredLod(chunk, position, low, eyeGround);
       chunk.wanted = want;
       if (want !== chunk.lod) {
         const dx = position.x - chunk.cx,
