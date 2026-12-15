@@ -262,7 +262,7 @@ test('a chain built anew releases every material, quad geometry and target it ow
     THREE.Scene.prototype.add = originalAdd;
   }
   assert.equal(geometries.size, 8, 'the fixture reaches every post-processing quad');
-  const materials = new Set([post.aoMat, post.rayMat, post.final.material]),
+  const materials = new Set([post.aoMat, post.rayMat, post.final.material, post.bloom.combineMat]),
     targets = new Set([
       post.sceneRT,
       post.aoRT,
@@ -373,6 +373,7 @@ test('bloomEvery and eyeEvery skip intermediate frames while drawing first frame
   let frame = 0;
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
   const scene = new THREE.Scene();
+  const fxScene = new THREE.Scene();
   const skyMask = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.ShaderMaterial({ uniforms: { tDepth: { value: null }, uPx: { value: new THREE.Vector2() } } }),
@@ -382,7 +383,7 @@ test('bloomEvery and eyeEvery skip intermediate frames while drawing first frame
   const pipeline = createPostProcessing({
     camera,
     scene,
-    fxScene: new THREE.Scene(),
+    fxScene,
     skyMask,
     renderer: {},
     createComposer: composerOf,
@@ -449,4 +450,17 @@ test('bloomEvery and eyeEvery skip intermediate frames while drawing first frame
   scenePass.render(recorder);
   assert.ok(rendersNoAO < renders - rendersBeforeAO, 'disabling aoEnabled skips the occlusion draw');
   assert.equal(pipeline.post.final.uniforms.uAO.value, 0.8, 'preserves caller uAO uniform');
+  assert.equal(
+    pipeline.post.final.uniforms.tBloomWide.value,
+    pipeline.post.bloom.combined,
+    'final pass reads combined quarter-res wide bloom',
+  );
+  // When particles are visible while AO is disabled, aoRT still receives a 1-tap depth-only pass (uAO = 0) so soft particles fade cleanly
+  const smoke = new THREE.Mesh();
+  smoke.visible = true;
+  fxScene.add(smoke);
+  pipeline.post.aoEnabled = false;
+  scenePass.render(recorder);
+  assert.equal(pipeline.post.aoMat.uniforms.uAO.value, 0, 'visible particles with aoEnabled=false write linear depth with uAO=0');
+  fxScene.remove(smoke);
 });

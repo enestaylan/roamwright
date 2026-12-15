@@ -51,7 +51,7 @@ export function createParticleCompositeMaterial(texture) {
 }
 
 // Whether any particle is alive (empty pools have their visibility turned off).
-function particlesShown(fxScene) {
+export function particlesShown(fxScene) {
   const list = fxScene.children;
   for (let i = 0; i < list.length; i++) if (list[i].visible) return true;
   return false;

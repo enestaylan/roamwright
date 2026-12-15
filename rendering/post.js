@@ -197,6 +197,7 @@ export function createPostProcessing({
     ];
     if (post.taa) list.push([present, upscale.low]);
     for (const l of post.bloom.levels) list.push([l.hMat, l.h], [l.vMat, l.v]);
+    list.push([post.bloom.combineMat, post.bloom.levels[1].h]);
     list.push(...eyeMaterials());
     list.push([dof.material, dof.target]);
     if (post.fxCompMat) list.push([post.fxCompMat, post.sceneRT]);

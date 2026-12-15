@@ -162,7 +162,7 @@ export function createWaterMaterials({
       void main(){
         vec3 V = cameraPosition - vW; float dist = max(length(V), 0.001); V /= dist;
         vec2 depthUv = uDepthR.xy + vW.xz * uDepthR.zw;
-        vec3 bed = uHasDepth > 0.5 ? texture2D(uDepth, depthUv).rgb : vec3(0.0);
+        vec4 bed4 = uHasDepth > 0.5 ? texture2D(uDepth, depthUv) : vec4(0.0, 0.0, 0.0, 1.0); vec3 bed = bed4.rgb;
         float dep = mix(vBank.x, bed.r * 10.0 - 2.0, uHasDepth);
         if (uHasDepth > 0.5) {
           // Beyond the baked depth map, hand off smoothly to the vertex depth attribute so coastal sheets extend cleanly to the horizon.
@@ -175,18 +175,15 @@ export function createWaterMaterials({
         float waterline = max(dep, 0.0);
         float opticalPath = waterline / max(V.y, 0.28);
         float flow = clamp(length(vCurrent), 0.0, 1.0);
-        vec2 p = vW.xz;
-        p += 1.7 * vec2(
-          sin(p.y * 0.071 + uTime * 0.09) + 0.6 * sin(p.y * 0.23 - p.x * 0.11),
-          cos(p.x * 0.063 - uTime * 0.07) + 0.6 * cos(p.x * 0.19 + p.y * 0.13)
-        );
+        vec2 p = vW.xz + 1.7 * vec2(sin(vW.z * 0.071 + uTime * 0.09) + 0.6 * sin(vW.z * 0.23 - vW.x * 0.11), cos(vW.x * 0.063 - uTime * 0.07) + 0.6 * cos(vW.x * 0.19 + vW.z * 0.13));
         // Pixel footprint on the water plane: octaves finer than the pixel attenuate out of N while folding their variance into rough2.
         float fp = max(dist * 0.0016 / max(V.y, 0.04), max(length(dFdx(vW.xz)), length(dFdy(vW.xz))));
         #define OW(f) (1.0 - smoothstep(1.5, 3.6, fp * f))
         float ow0 = OW(0.33), ow1 = OW(0.61), ow2 = OW(1.37), ow3 = OW(2.9), ow4 = OW(6.3);
-        vec2 g = wv(p, vec2(0.8, 0.6), 0.33, 1.0, 0.24) * ow0
-               + wv(p, vec2(-0.5, 0.866), 0.61, 1.45, 0.13) * ow1
-               + wv(p, vec2(0.2, -0.98), 1.37, 2.2, 0.055) * ow2;
+        vec2 g = vec2(0.0);
+        if (ow0 > 0.0) g += wv(p, vec2(0.8, 0.6), 0.33, 1.0, 0.24) * ow0;
+        if (ow1 > 0.0) g += wv(p, vec2(-0.5, 0.866), 0.61, 1.45, 0.13) * ow1;
+        if (ow2 > 0.0) g += wv(p, vec2(0.2, -0.98), 1.37, 2.2, 0.055) * ow2;
         if (ow3 > 0.0) g += wv(p, vec2(-0.93, -0.36), 2.9, 3.0, 0.024) * ow3;
         if (ow4 > 0.0) g += wv(p, vec2(0.6, -0.8), 6.3, 4.4, 0.009) * ow4;
         float nearW = 1.0 / (1.0 + dist * 0.03);
@@ -287,12 +284,13 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
             vec2 reflUv = rc.xy / rc.w + N.xz * vec2(0.11, 0.18) * bend;
             float contactSharp = mix(1.0, smoothstep(0.0, 1.4, waterline), uHasDepth);
             float smearY = clamp((rough * 0.2 + length(N.xz) * 0.13) * (0.35 + 0.9 * (1.0 - NoV)) * contactSharp, 0.0012, ${REFLECTION_SMEAR_MOST});
-            vec3 reflSum = vec3(0.0);
-            float reflValid = 0.0;
-            accumulateReflTap(reflUv, -0.75 * smearY, 0.18, reflSum, reflValid);
-            accumulateReflTap(reflUv, -0.25 * smearY, 0.32, reflSum, reflValid);
-            accumulateReflTap(reflUv, 0.25 * smearY, 0.32, reflSum, reflValid);
-            accumulateReflTap(reflUv, 0.75 * smearY, 0.18, reflSum, reflValid);
+            vec3 reflSum = vec3(0.0); float reflValid = 0.0;
+            if (smearY < 0.0022) {
+              accumulateReflTap(reflUv, -0.35 * smearY, 0.5, reflSum, reflValid); accumulateReflTap(reflUv, 0.35 * smearY, 0.5, reflSum, reflValid);
+            } else {
+              accumulateReflTap(reflUv, -0.75 * smearY, 0.18, reflSum, reflValid); accumulateReflTap(reflUv, -0.25 * smearY, 0.32, reflSum, reflValid);
+              accumulateReflTap(reflUv, 0.25 * smearY, 0.32, reflSum, reflValid); accumulateReflTap(reflUv, 0.75 * smearY, 0.18, reflSum, reflValid);
+            }
             if (reflValid > 0.0) sky = mix(sky, reflSum / reflValid, reflWeight);
           }
         }
@@ -307,14 +305,12 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         }
         #endif
 
-        // Beer-Lambert per-channel volume absorption over slanted optical path waterline / max(V.y, 0.28).
-        vec3 bedTransmittance = exp(-${glslVec3(look.absorption)} * opticalPath);
-        float shallow = 1.0 - smoothstep(0.0, 4.2, waterline);
-        vec3 silt = mix(${glslVec3(look.siltDark)}, ${glslVec3(look.siltLight)}, bed.g);
-        vec3 body = mix(uDeep, silt * uLum + uDeep * 0.55, bedTransmittance);
-        body = mix(body, ${glslVec3(look.stream)} * uLum, flow * 0.82 * exp(-opticalPath * 0.24));
+        float shallow = 1.0 - smoothstep(0.0, 4.2, waterline); vec3 body;
         #ifdef SEA
         ${seaBody(seaWater)}
+        #else
+        vec3 bedTransmittance = exp(-${glslVec3(look.absorption)} * opticalPath), silt = mix(${glslVec3(look.siltDark)}, ${glslVec3(look.siltLight)}, bed.g);
+        body = mix(mix(uDeep, silt * uLum + uDeep * 0.55, bedTransmittance), ${glslVec3(look.stream)} * uLum, flow * 0.82 * exp(-opticalPath * 0.24));
         #endif
         body *= uTint;
         float lit = cloudShade(vW.xz);
@@ -338,13 +334,15 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         vec3 col = mix(body, sky, fres) + sunGlitter + ${glslVec3(look.foam)} * (foam * 0.47 + currentFleck * 0.47) * uLum;
         col = mix(col, ${glslVec3(look.rapid)} * uLum, rapid * 0.86);
 
-        float opacity = mix(0.14, 0.94, 1.0 - dot(bedTransmittance, vec3(0.22, 0.5, 0.28)));
         #ifdef SEA
+        float opacity;
         ${seaOpacity(seaWater)}
+        #else
+        float opacity = mix(0.14, 0.94, 1.0 - dot(bedTransmittance, vec3(0.22, 0.5, 0.28)));
         #endif
         float edge = mix(1.0, smoothstep(-0.11, 0.21, dep), uHasDepth);
         #ifdef SEA
-        if (vW.y < uLevel + 0.5) edge *= texture2D(uDepth, depthUv).a;
+        if (vW.y < uLevel + 0.5) edge *= bed4.a;
         #endif
         float riverEdge = min(vBank.y, 1.0) * smoothstep(0.1, 1.0, vBank.x) * mix(1.0, 0.83, flow * shallow);
         gl_FragColor = vec4(col, mix(opacity, 1.0, max(max(fres, foam * 0.45), rapid)) * edge * riverEdge);

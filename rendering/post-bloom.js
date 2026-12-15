@@ -4,7 +4,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { QUAD_VS } from './post-shaders.js';
+import { BLOOM_COMBINE_FS, QUAD_VS } from './post-shaders.js';
 import { disposeFullScreen, fullScreen, quadCamera } from './post-quad.js';
 import { packedTarget } from './post-targets.js';
 
@@ -91,6 +91,18 @@ export function createBloomPass(shaders, sceneRT, { getFrame = () => 0, getEvery
   });
   const baseWeights = levelWeights(shaders.bloom);
   const weights = baseWeights.map(w => new THREE.Vector3(w, w, w));
+  // Combine the four wide bloom levels (1..4) at quarter resolution into the already-allocated `levels[1].h` target once the
+  // blur loop finishes, so the full-resolution final pass reads two bloom textures instead of five with zero extra targets.
+  const combineMat = new THREE.ShaderMaterial({
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: QUAD_VS,
+    fragmentShader: BLOOM_COMBINE_FS,
+    uniforms: {
+      ...Object.fromEntries(levels.slice(1).map((l, i) => ['tBloom' + (i + 1), { value: l.v.texture }])),
+      uBloomW: { value: weights },
+    },
+  });
   return {
     enabled: true,
     needsSwap: false,
@@ -101,6 +113,8 @@ export function createBloomPass(shaders, sceneRT, { getFrame = () => 0, getEvery
     baseWeights,
     cap: capUniform,
     dazzle: dazzleState,
+    combineMat,
+    combined: levels[1].h.texture,
     setDazzle(dazzleAmount) {
       const dz = Math.max(0, dazzleAmount);
       dazzleState.value = dz;
@@ -143,9 +157,13 @@ export function createBloomPass(shaders, sceneRT, { getFrame = () => 0, getEvery
         passRenderer.render(quad, cam);
         from = l.v.texture;
       }
+      mesh.material = combineMat;
+      passRenderer.setRenderTarget(levels[1].h);
+      passRenderer.render(quad, cam);
     },
     dispose() {
       disposeFullScreen(quad);
+      combineMat.dispose();
       for (const l of levels) {
         l.h.dispose();
         l.v.dispose();
