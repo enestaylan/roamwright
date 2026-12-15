@@ -115,6 +115,28 @@ export function createDayCycle({
     focus: { x: 0, z: 0, r: 0, frame: -9 },
   };
   let fitted = 0;
+  const baseFar = camera.far;
+  let fogFarCfg = null;
+  let fogFarApplied = false;
+
+  /**
+   * Optional fog-extinction far-plane culling for flyable outdoor spaces. When `cfg` is set, `camera.far` is tightened
+   * in quantized steps to `extinction / effectiveFogDensity` (widened smoothly with camera elevation for height-haze) so
+   * geometry completely dissolved in exponential fog is frustum-culled without clipping visible landmarks or the sky dome.
+   * Pass `null` to disable and restore the camera's original far plane.
+   *
+   * @param {{ extinction?: number, min?: number, max?: number, step?: number, heightScale?: number } | null} cfg
+   */
+  function setFogFar(cfg) {
+    fogFarCfg = cfg;
+    if (!cfg && fogFarApplied) {
+      if (camera.far !== baseFar) {
+        camera.far = baseFar;
+        camera.updateProjectionMatrix();
+      }
+      fogFarApplied = false;
+    }
+  }
 
   function fitShadowCamera(r = shadowCfg.range) {
     fitted = r;
@@ -330,6 +352,26 @@ export function createDayCycle({
           pulse.duskGain * Math.exp(-(((t - pulse.duskHour) / pulse.duskWidth) ** 2));
       }
     }
+    if (fogFarCfg) {
+      if (sp.flyable && scene.fog && scene.fog.density > 0) {
+        const above = Math.max(0, camera.position.y - (sp.waterLevel ?? 0));
+        const effDensity = scene.fog.density * Math.exp(-above * (fogFarCfg.heightScale ?? 0.0015));
+        const step = fogFarCfg.step ?? 100;
+        const raw = (fogFarCfg.extinction ?? 2.7) / Math.max(effDensity, 1e-6);
+        const targetFar = clamp(Math.round(raw / step) * step, fogFarCfg.min ?? 1800, fogFarCfg.max ?? baseFar);
+        if (camera.far !== targetFar) {
+          camera.far = targetFar;
+          camera.updateProjectionMatrix();
+        }
+        fogFarApplied = true;
+      } else if (fogFarApplied) {
+        if (camera.far !== baseFar) {
+          camera.far = baseFar;
+          camera.updateProjectionMatrix();
+        }
+        fogFarApplied = false;
+      }
+    }
     const mist = sp.flyable && sp.weather ? sp.weather.mist : null;
     if (hazeCfg.setMist) hazeCfg.setMist(mist ? sp.waterLevel : 0, mist ? mist.depth : 1, mist ? mist.thick * env.mist : 0);
 
@@ -491,6 +533,7 @@ export function createDayCycle({
     glow,
     shadowCfg,
     fitShadowCamera,
+    setFogFar,
     openLight,
     update,
     dispose,
