@@ -56,7 +56,8 @@ export function paintMiniMap(
   if (canvas.width !== px) canvas.width = canvas.height = px; // the canvas follows the size the page gives it, at the screen's density
   const g = canvas.getContext('2d'),
     S = canvas.width,
-    R = shown * metresPerPixel;
+    baseR = shown * metresPerPixel,
+    R = note === null && land?.size ? Math.min(baseR, Math.max(40, land.size * 0.45)) : baseR;
   if (note !== null) {
     g.fillStyle = GROUND;
     g.fillRect(0, 0, S, S);

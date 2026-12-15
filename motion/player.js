@@ -4,6 +4,7 @@
  */
 
 import { clamp } from '../math/scalar.js';
+import { resolveFlightCeiling, resolveFlightEnvelope } from './spaces.js';
 
 /**
  * A first-person controller for a createSpaces registry. Distances are metres,
@@ -57,6 +58,17 @@ export function createPlayer(spatial, options = {}) {
   const player = { x: 0, y: eye, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: restingPitch, grounded: true, bob: 0, moved: 0, ...start };
   const input = { right: 0, forward: 0, up: 0, run: false, jump: false, fly: false };
   const { collide, hit, overhead } = spatial;
+  const flightDefaults = {
+    fly,
+    flyFast,
+    flyBounded,
+    flyBoundedFast,
+    flightMargin,
+    flightCeiling,
+    flightHeadroom,
+    flightBoost,
+  };
+  const flightScratch = { cx: 0, cz: 0, bx: 0, bz: 0, span: 0, speed: 0, fastSpeed: 0, ground: null };
 
   function canStand(space, nx, nz, dirx, dirz) {
     const feet = player.y - eye,
@@ -96,10 +108,8 @@ export function createPlayer(spatial, options = {}) {
   }
 
   function flyStep(space, deltaSeconds, mx, mz, sinYaw, cosYaw) {
-    const flight = space.flight;
-    let speed = input.run ? flyBoundedFast : flyBounded;
-    if (space.flyable) speed = input.run ? flyFast : fly;
-    else if (flight?.speed !== undefined) speed = input.run ? flight.speed * flightBoost : flight.speed;
+    const env = resolveFlightEnvelope(space, flightDefaults, flightScratch);
+    const speed = input.run ? env.fastSpeed : env.speed;
 
     const cosPitch = Math.cos(player.pitch),
       sinPitch = Math.sin(player.pitch);
@@ -114,18 +124,14 @@ export function createPlayer(spatial, options = {}) {
     player.x += player.vx * deltaSeconds;
     player.y += player.vy * deltaSeconds;
     player.z += player.vz * deltaSeconds;
-    const cx = flight?.cx ?? space.cx,
-      cz = flight?.cz ?? space.cz;
-    const bx = flight?.bx ?? (space.bx ?? space.bound) + flightMargin,
-      bz = flight?.bz ?? (space.bz ?? space.bound) + flightMargin;
-    player.x = clamp(player.x, cx - bx, cx + bx);
-    player.z = clamp(player.z, cz - bz, cz + bz);
+    player.x = clamp(player.x, env.cx - env.bx, env.cx + env.bx);
+    player.z = clamp(player.z, env.cz - env.bz, env.cz + env.bz);
     const outside = overhead.keepOut(player.x, player.y, player.z);
     if (outside) {
       player.x = outside[0];
       player.z = outside[1];
     }
-    const under = flight?.ground ? flight.ground(player.x, player.z) : space.ground(player.x, player.z);
+    const under = env.ground(player.x, player.z);
     const floor =
       Math.max(under, space.water ? space.waterLevel : -Infinity, overhead.ground(player.x, player.z, previousFeet + flightFloorProbe)) +
       eye;
@@ -133,11 +139,8 @@ export function createPlayer(spatial, options = {}) {
       player.y = floor;
       player.vy = 0;
     }
-    let ceiling = space.flyable
-      ? Math.max(flightCeiling, floor + flightHeadroom)
-      : Math.max(floor, flight?.ceiling ?? floor + flightHeadroom);
+    const ceiling = resolveFlightCeiling(space, floor, eye, player.x, player.z, flightDefaults);
     if (space.flightRoom !== undefined) {
-      ceiling = Math.max(floor, floor - eye + space.ceiling(player.x, player.z) - space.flightRoom);
       if (collide(player.x, player.z, radius)) {
         player.x = hit.x;
         player.z = hit.z;
@@ -235,7 +238,8 @@ export function createPlayer(spatial, options = {}) {
     player.vx = player.vy = player.vz = 0;
     const ground = space.ground(x, z),
       floor = input.fly && space.water ? Math.max(ground, space.waterLevel) : ground;
-    player.y = floor + eye + (input.fly ? arrivalHeight : 0);
+    const floorEye = floor + eye;
+    player.y = input.fly ? Math.min(floorEye + arrivalHeight, resolveFlightCeiling(space, floorEye, eye, x, z, flightDefaults)) : floorEye;
     player.grounded = !input.fly;
     if (yaw !== undefined) {
       player.yaw = yaw;

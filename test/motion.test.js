@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PerspectiveCamera } from 'three';
 import { createPlayer } from '../motion/player.js';
-import { createSpaces, deckTop } from '../motion/spaces.js';
+import { createSpaces, deckTop, isFlyableSpace, resolveFlightCeiling, resolveFlightEnvelope, spaceFlightExtent } from '../motion/spaces.js';
 
 function ticks(controller, frames) {
   for (let i = 0; i < frames; i++) controller.update(1 / 60);
@@ -188,4 +188,68 @@ test('a separate flight envelope provides its own speed, floor and landing bound
   ticks(a, 1);
   assert.equal(a.player.x, 2);
   assert.equal(a.player.y, 4.5);
+});
+
+test('flyable spaces honour optional flight speed, explicit ceilings, canFly, and arrival clamping', () => {
+  let underground = false;
+  const s = createSpaces({
+    id: 'isle',
+    flyable: true,
+    canFly: () => !underground,
+    cx: 10,
+    cz: -20,
+    bx: 60,
+    bz: 80,
+    ground: () => 0,
+    flight: { cx: 10, cz: -20, bx: 120, bz: 150, speed: 15 },
+  });
+  assert.equal(isFlyableSpace(s.worldSpace), true);
+  underground = true;
+  assert.equal(isFlyableSpace(s.worldSpace), false);
+  underground = false;
+
+  const extent = spaceFlightExtent(s.worldSpace, 20);
+  assert.deepEqual(extent, { cx: 10, cz: -20, bx: 120, bz: 150, span: 300 });
+
+  const env = resolveFlightEnvelope(s.worldSpace, { fly: 46, flyFast: 150, flightBoost: 3 });
+  assert.equal(env.speed, 15);
+  assert.equal(env.fastSpeed, 45);
+  assert.equal(resolveFlightCeiling(s.worldSpace, 2, 1.7, 10, -20, { flightCeiling: 600, flightHeadroom: 100 }), 600);
+
+  // Explicit physical ceiling (e.g. underwater river surface) caps both flight and aerial arrival.
+  const under = {
+    id: 'riverbed',
+    flyable: true,
+    cx: 0,
+    cz: 0,
+    bx: 30,
+    bz: 50,
+    ground: () => 0,
+    flight: { cx: 0, cz: 0, bx: 40, bz: 60, ceiling: 12, speed: 10 },
+    grid: new Map(),
+  };
+  s.useSpace(under);
+  const a = createPlayer(s, { eye: 1.7, arrivalHeight: 20, flightCeiling: 600, flightHeadroom: 100 });
+  a.input.fly = true;
+  a.place(0, 0, 0);
+  assert.equal(a.player.y, 12);
+  a.input.up = 1;
+  ticks(a, 120);
+  assert.equal(a.player.y, 12);
+
+  // Localized roof (Infinity outside a tunnel) allows open-sky flight outside and caps inside.
+  const gate = {
+    id: 'gate',
+    flyable: true,
+    cx: 0,
+    cz: 0,
+    bx: 40,
+    bz: 60,
+    ground: () => 0,
+    flightRoom: 0.35,
+    ceiling: (x, z) => (Math.abs(x) < 3 && z > 10 && z < 30 ? 3.4 : Infinity),
+    grid: new Map(),
+  };
+  assert.equal(resolveFlightCeiling(gate, 1.7, 1.7, 0, 20, { flightCeiling: 600, flightHeadroom: 100 }), 3.05);
+  assert.equal(resolveFlightCeiling(gate, 1.7, 1.7, 0, 0, { flightCeiling: 600, flightHeadroom: 100 }), 600);
 });

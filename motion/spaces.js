@@ -5,6 +5,100 @@
 
 import { cellKey } from '../math/cell-key.js';
 
+/**
+ * Whether a space currently allows free flight. A space declares `flyable: true` for open-sky lands and
+ * outdoor realms; an optional `canFly()` predicate lets multi-level spaces disable flight while the visitor
+ * is underground or inside an enclosed sub-level.
+ *
+ * @param {{ flyable?: boolean, canFly?: () => boolean } | null | undefined} space
+ * @returns {boolean}
+ */
+export function isFlyableSpace(space) {
+  if (!space?.flyable) return false;
+  return typeof space.canFly === 'function' ? Boolean(space.canFly()) : true;
+}
+
+/**
+ * Horizontal flight bounds of a space (`cx`, `cz`, `bx`, `bz`, and square `span`), taking `space.flight`
+ * when declared and falling back to the space's walking bounds plus `flightMargin`.
+ *
+ * @param {object} space Space descriptor (`cx`, `cz`, `bx`, `bz`, `bound`, `flight`).
+ * @param {number} [flightMargin=0] Margin added around walking bounds when `space.flight` omits `bx`/`bz`.
+ * @param {object} [out] Optional scratch object written in place.
+ * @returns {{ cx: number, cz: number, bx: number, bz: number, span: number }}
+ */
+export function spaceFlightExtent(space, flightMargin = 0, out = {}) {
+  const flight = space?.flight;
+  const cx = flight?.cx ?? space?.cx ?? 0;
+  const cz = flight?.cz ?? space?.cz ?? 0;
+  const bx = flight?.bx ?? (space?.bx ?? space?.bound ?? Infinity) + flightMargin;
+  const bz = flight?.bz ?? (space?.bz ?? space?.bound ?? Infinity) + flightMargin;
+  out.cx = cx;
+  out.cz = cz;
+  out.bx = bx;
+  out.bz = bz;
+  out.span = Math.max(bx, bz) * 2;
+  return out;
+}
+
+/**
+ * Resolves a space's flight speed, horizontal bounds and floor sampler into `out` with no allocations.
+ * When `space.flight.speed` is set it governs cruise speed even on flyable spaces so compact outdoor
+ * realms fly smoothly without overshooting; open lands without `flight.speed` use `fly` and `flyFast`.
+ *
+ * @param {object} space Space descriptor.
+ * @param {object} [defaults] Player motion defaults (`fly`, `flyFast`, `flyBounded`, `flyBoundedFast`,
+ *   `flightMargin`, `flightBoost`).
+ * @param {object} [out] Optional scratch record written in place.
+ * @returns {{ cx: number, cz: number, bx: number, bz: number, span: number, speed: number, fastSpeed: number, ground: (x: number, z: number) => number }}
+ */
+export function resolveFlightEnvelope(space, defaults = {}, out = {}) {
+  const { fly = 10, flyFast = 20, flyBounded = fly, flyBoundedFast = flyFast, flightMargin = 0, flightBoost = 2 } = defaults;
+  spaceFlightExtent(space, flightMargin, out);
+  const flight = space?.flight;
+  if (flight?.speed !== undefined) {
+    out.speed = flight.speed;
+    out.fastSpeed = flight.speed * flightBoost;
+  } else if (space?.flyable) {
+    out.speed = fly;
+    out.fastSpeed = flyFast;
+  } else {
+    out.speed = flyBounded;
+    out.fastSpeed = flyBoundedFast;
+  }
+  out.ground = flight?.ground ?? space?.ground ?? (() => 0);
+  return out;
+}
+
+/**
+ * Resolves the maximum eye height a flyer may reach at `(x, z)` above `floor`.
+ * Flyable spaces rise to `flightCeiling` (or `floor + flightHeadroom` over high terrain) unless
+ * `space.flight.ceiling` sets an explicit physical lid (such as an underwater surface). Any finite
+ * local roof (`space.flightRoom` with `space.ceiling(x, z)`) caps the eye height beneath that roof.
+ *
+ * @param {object} space Space descriptor.
+ * @param {number} floor Minimum eye height at `(x, z)` (ground/water/overhead + `eye`).
+ * @param {number} eye Eye height above feet in metres.
+ * @param {number} x World X coordinate.
+ * @param {number} z World Z coordinate.
+ * @param {object} [defaults] Ceiling defaults (`flightCeiling`, `flightHeadroom`).
+ * @returns {number}
+ */
+export function resolveFlightCeiling(space, floor, eye, x, z, defaults = {}) {
+  const { flightCeiling = Infinity, flightHeadroom = 50 } = defaults;
+  const flight = space?.flight;
+  let ceiling = space?.flyable
+    ? flight?.ceiling !== undefined
+      ? Math.max(floor, flight.ceiling)
+      : Math.max(flightCeiling, floor + flightHeadroom)
+    : Math.max(floor, flight?.ceiling ?? floor + flightHeadroom);
+  if (space?.flightRoom !== undefined && typeof space.ceiling === 'function') {
+    const roof = space.ceiling(x, z);
+    if (Number.isFinite(roof)) ceiling = Math.min(ceiling, Math.max(floor, floor - eye + roof - space.flightRoom));
+  }
+  return ceiling;
+}
+
 /** Highest rotated rectangular deck at a point. k is rise per unit of local z. */
 export function deckTop(list, x, z) {
   let best = -Infinity;

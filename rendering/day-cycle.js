@@ -319,7 +319,7 @@ export function createDayCycle({
     }
 
     let lowHaze = 1;
-    if (sp.flyable && scene.fog) {
+    if (sp.flyable && scene.fog && 'density' in scene.fog) {
       scene.fog.density = (sp.env ? sp.env.fog : hazeCfg.fogDensity) * (1 + 1.2 * wet + 1.3 * env.rain) * (1 + hazeCfg.dustThick * dust);
       const pulse = hazeCfg.dawnHaze;
       if (pulse && (!pulse.active || pulse.active(sp))) {
@@ -369,7 +369,7 @@ export function createDayCycle({
           cloudCfg.getWindDrift ? cloudCfg.getWindDrift() : null,
           env.sunDir,
           u.uCloud.value,
-          sp.flyable ? sstep(0.0, 0.2, sy) * (1 - wet) * (1 - dust) : 0,
+          sp.flyable && !sp.env?.sky ? sstep(0.0, 0.2, sy) * (1 - wet) * (1 - dust) : 0,
         );
       }
       if (cloudCfg.overhead) {

@@ -252,7 +252,7 @@ export {
 } from './map-glyphs.js';
 export { createMapLabelSet, spacedCaps, turnAlongLine } from './map-labels.js';
 export { paintMapPick, paintMapVisitor } from './map-signs.js';
-export { createAtlasRelief, paintTerrainSheet } from './map-relief.js';
+export { createAtlasRelief, paintSpaceSheet, paintTerrainSheet } from './map-relief.js';
 export { bindMapInput, fitMapCanvas } from './map-input.js';
 export { lineMissesView, paintLandSheet } from './map-land-sheet.js';
 export { harbourDecks, landOverWater, nameMapWorks, paintMapWorks, roadHeadingNear } from './map-works.js';
