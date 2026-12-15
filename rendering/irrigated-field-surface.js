@@ -202,7 +202,7 @@ export function createIrrigatedFieldSurface({
   // The declarations and helpers the fields need in the fragment shader's head: the cities' frames, a coordinate hash and value
   // noise in whole numbers as the page has them, and the share of a pixel a thin band covers.
   const FIELD_PARS = `/* glsl */
-      uniform vec4 uFieldCity[${CITIES}]; uniform vec2 uFieldPlan[${CITIES}]; uniform vec2 uWindDrift; uniform vec3 uSky; uniform float uFieldGrid; uniform float uFieldRainfed;
+      uniform vec4 uFieldCity[${CITIES}]; uniform vec4 uFieldPlan[${CITIES}]; uniform vec2 uWindDrift; uniform vec3 uSky; uniform float uFieldGrid; uniform float uFieldRainfed;
       float gWater = 0.0;                                         // how far the pixel is a canal's water
       float fieldHash(int ix, int iz, int seed) {                 // a coordinate hash, to the bit, as the page's
         uint h = uint(ix) * 374761393u + uint(iz) * 668265263u + uint(seed + ${WORLD_SEED}) * 1442695041u;
@@ -242,9 +242,9 @@ export function createIrrigatedFieldSurface({
           if (uFieldCity[i].x > 1e8) break;
           vec2 c = cityAt(uFieldCity[i], vWP.xz);
           float outside = max(max(abs(c.x) - uFieldPlan[i].x, c.y - uFieldPlan[i].y), -c.y);
-          if (outside <= ${f(FROM[0])} || outside >= ${f(REACH[1] + WANDER_REACH)}) continue;
+          if (outside <= uFieldPlan[i].z || outside >= ${f(REACH[1] + WANDER_REACH)}) continue;
           if (!hasWander) { fWander = (fieldNoise(vWP.xz / ${f(WANDER_SPAN)}, ${WANDER_SEED}) - 0.5) * ${f(2 * WANDER_REACH)}; hasWander = true; }
-          float k = smoothstep(${f(FROM[0])}, ${f(FROM[1])}, outside) * (1.0 - smoothstep(${f(REACH[0])} + fWander, ${f(REACH[1])} + fWander, outside));
+          float k = smoothstep(uFieldPlan[i].z, uFieldPlan[i].w, outside) * (1.0 - smoothstep(${f(REACH[0])} + fWander, ${f(REACH[1])} + fWander, outside));
           if (k > fBest) { fBest = k; fCi = i; }
           if (fBest == 1.0) break;
         }
@@ -348,10 +348,11 @@ export function createIrrigatedFieldSurface({
   // headlands for canals, no flooded basins).
   function uniforms(frames, { windDrift, sky, grid = false, rainfed = false }) {
     const city = Array.from({ length: CITIES }, () => new THREE.Vector4(NOWHERE, NOWHERE, 1, 0)),
-      plan = Array.from({ length: CITIES }, () => new THREE.Vector2(0, 0));
+      plan = Array.from({ length: CITIES }, () => new THREE.Vector4(0, 0, FROM[0], FROM[1]));
     frames.forEach((frame, i) => {
+      const from = frame.plan.fieldsFrom ?? FROM;
       city[i].set(frame.x, frame.z, Math.cos(frame.yaw), Math.sin(frame.yaw));
-      plan[i].set(frame.plan.half, frame.plan.depth);
+      plan[i].set(frame.plan.half, frame.plan.depth, from[0], from[1]);
     });
     return {
       uFieldCity: { value: city },
