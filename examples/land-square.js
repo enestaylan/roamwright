@@ -32,7 +32,17 @@ export function buildGroundSquareShowcase({ worldGroup, fbm, vnoise }) {
     ];
   };
   const square = groundSquareGeometry({ centerX: cx, centerZ: cz, size: 280, segments: 96, heightAt, tint });
-  const surround = groundSkirtGeometry({ centerX: cx, centerZ: cz, size: 280, segments: 96, heightAt, tint, square, reach: 640 });
+  const surround = groundSkirtGeometry({
+    centerX: cx,
+    centerZ: cz,
+    size: 280,
+    segments: 96,
+    heightAt,
+    tint,
+    square,
+    reach: 640,
+    landscape: { seed: 55, relief: 40, range: 65, valley: 55 },
+  });
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0 });
   const inner = new THREE.Mesh(square, mat);
   inner.receiveShadow = true;

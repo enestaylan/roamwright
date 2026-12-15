@@ -26,10 +26,11 @@ function joinRings(indices, offset, inner, outer) {
  * @param {number} options.size Width of the inner square.
  * @param {number} options.segments Cells per side of the inner square.
  * @param {number} options.reach Minimum outer radius, measured to a side.
+ * @param {boolean} [options.relief] Resolve hills with roughly square cells, coarsening beyond the near slopes.
  * @param {number} [options.growth] Fixed radius ratio for a regular grid with the same sample count on every ring.
  * @returns {{positions: Float32Array, indices: Uint16Array | Uint32Array, boundary: Uint32Array}} Transferable buffers.
  */
-export function terrainExtension({ centerX = 0, centerZ = 0, size, segments, reach, growth }) {
+export function terrainExtension({ centerX = 0, centerZ = 0, size, segments, reach, growth, relief = false }) {
   const half = size / 2;
   if (
     ![centerX, centerZ, size, reach].every(Number.isFinite) ||
@@ -52,6 +53,14 @@ export function terrainExtension({ centerX = 0, centerZ = 0, size, segments, rea
     rings.push({ radius, count, start: vertices });
     vertices += count;
     if (radius >= reach) break;
+    // The relief grid has a bounded angular resolution. Its step grows with distance,
+    // retaining shorter wavelengths near the set without tessellating the horizon at that cost.
+    if (relief && growth === undefined) {
+      const target = radius < 700 ? 76 : radius < 1900 ? 60 : 36;
+      cells = Math.max(target, Math.ceil(cells * 0.65));
+      radius *= 1 + 2 / cells;
+      continue;
+    }
     // Step out by two cell widths. Keep enough samples on the far rings to model broad hills.
     radius *= growth ?? 1 + Math.min(0.3, 4 / cells);
     if (growth === undefined && cells > 20) cells = Math.max(20, Math.ceil(cells * 0.7));

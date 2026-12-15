@@ -77,6 +77,8 @@ export { meshSprings } from './stream-springs.js';
 export { layRoads } from './road-ribbons.js';
 export { DEFAULT_TRAFFIC_OXEN, OXEN_DRAWING, createRoadTrafficRenderer } from './road-traffic.js';
 export { createAvenueHandover, farRoadPavingMaterial, layPavedRoad, layRoadAvenue } from './paved-road.js';
+export { landscapeCover } from './landscape-cover.js';
+export { landscapeGrainGLSL, panelAtlasGLSL } from './landscape-grain.js';
 export { PAVED_GROUND_LIMITS, createPavedGroundMaterial } from './paved-ground.js';
 export { TUFT_SHADER, createGrassTuft, createTuftMaterial } from './plant-tuft.js';
 export { createTrailMarks, trailMarksGLSL } from './land-trail-surface.js';
