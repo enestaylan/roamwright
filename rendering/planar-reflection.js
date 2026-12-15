@@ -365,6 +365,7 @@ export function createPlanarReflection(options) {
         maskLaid = mask.mesh.visible = layMask(fitted);
         if (maskLaid) reflectionCamera.layers.enable(maskLayer); // put back with the camera's other layers below
       }
+      if (uniforms.uReflMaxDist) uniforms.uReflMaxDist.value = maskLaid && bodyMaxCellDistance > 0 ? bodyMaxCellDistance : 0;
       cullForMirror(
         maskLaid ? clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse) : null,
         waterLevel,

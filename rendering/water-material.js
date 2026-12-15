@@ -105,6 +105,7 @@ export function createWaterMaterials({
         uReflOn: { value: 0 },
         uReflLevel: { value: level }, // elevation of the water body currently holding the planar mirror
         uReflSpan: { value: 0.65 }, // vertical tolerance in metres around uReflLevel
+        uReflMaxDist: { value: 0 }, // horizontal fade cutoff when the reflection target is cell-masked (0: no distance fade)
         uDepthR: { value: depthRect.clone() }, // depth map UV transform: uv = xy + world.xz * zw
         uLevel: { value: level }, // still-water elevation into which a stream ribbon fades
         uRain: { value: 0 }, // local rainfall intensity in [0, 1]
@@ -123,7 +124,7 @@ export function createWaterMaterials({
         #include <fog_vertex>
       }`,
     fragmentShader: `/* glsl */
-      uniform float uTime, uHasDepth, uLum, uReflOn, uReflLevel, uReflSpan, uGust;
+      uniform float uTime, uHasDepth, uLum, uReflOn, uReflLevel, uReflSpan, uReflMaxDist, uGust;
       uniform vec3 uSunDir, uSunCol, uHorizon, uZenith, uDeep;
       uniform sampler2D uDepth, uRefl;
       uniform mat4 uReflM;
@@ -176,6 +177,7 @@ export function createWaterMaterials({
           float pastEdge = smoothstep(0.0, 300.0, max(pastUv.x / invSpan.x, pastUv.y / invSpan.y));
           dep = mix(dep, vBank.x, pastEdge);
           bed.gb *= 1.0 - pastEdge;
+          bed4.a = mix(bed4.a, 1.0, pastEdge);
         }
         float waterline = max(dep, 0.0);
         float opticalPath = waterline / max(V.y, 0.28);
@@ -281,7 +283,8 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         }
 
         float levelMatch = 1.0 - smoothstep(uReflSpan * 0.4, uReflSpan, abs(vW.y - uReflLevel));
-        float reflWeight = uReflOn * levelMatch;
+        float distFade = uReflMaxDist > 0.0 ? 1.0 - smoothstep(uReflMaxDist * 0.5, uReflMaxDist * 0.88, dist) : 1.0;
+        float reflWeight = uReflOn * levelMatch * distFade;
         if (reflWeight > 0.01) {
           vec4 rc = uReflM * vec4(vW, 1.0);
           if (rc.w > 0.0001) {

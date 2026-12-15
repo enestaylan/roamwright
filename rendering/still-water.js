@@ -6,7 +6,7 @@
  * @module
  */
 
-import { sstep } from '../math/scalar.js';
+import { clamp, sstep } from '../math/scalar.js';
 import { partSheet, waterPlane } from './water-material.js';
 
 /** How still water meets its shore and the rivers that run into it. In a lake's radii unless said: its shore lies at about one. */
@@ -141,6 +141,79 @@ export function intoSea(still, points, shape = {}, shore = null) {
     return { still, fadeAt: (x, z) => sstep(at + shoreFade[1], at + shoreFade[0], (x - bx) * headingX + (z - bz) * headingZ) };
   }
   return { still, fadeAt: (x, z) => sstep(seaFade, 0, (x - bx) * headingX + (z - bz) * headingZ) };
+}
+
+/**
+ * A river that leaves a land's window high above the sea rather than entering a lake or the sea: fades out cleanly
+ * over the final `fade` metres along its last heading, without extending past its last point.
+ * @param {[number, number][]} points - The river's line, source to end: at least two points.
+ * @param {number} [fade=STILL_WATER_SHAPE.seaFade] - Metres before the last point over which the ribbon fades out.
+ * @returns {{ fadeAt: (x: number, z: number) => number }}
+ */
+export function intoEdge(points, fade = STILL_WATER_SHAPE.seaFade) {
+  const [ax, az] = points[points.length - 2],
+    [bx, bz] = points[points.length - 1],
+    step = Math.hypot(bx - ax, bz - az) || 1,
+    headingX = (bx - ax) / step,
+    headingZ = (bz - az) / step;
+  return { fadeAt: (x, z) => sstep(0, fade, -((x - bx) * headingX + (z - bz) * headingZ)) };
+}
+
+/**
+ * Carries an upland river past a land sheet's edge across the sloping outer terrain: keeps every in-sheet point at its own
+ * elevation, extends along the final heading in `step`-metre increments hugging `ground(x, z)` strictly downhill so the water
+ * never floats into the air, and over the final `fade` metres gently sinks `sink` metres below the outer terrain while fading
+ * out to zero opacity.
+ * @param {[number, number][]} points - The river's in-sheet line, source to last in-sheet point (at least two points).
+ * @param {(t: number) => number} surface - Surface elevation along `points`, `t` in `[0, 1]`.
+ * @param {object} options
+ * @param {(x: number, z: number) => number} options.ground - Ground elevation at `(x, z)` across both inner and outer land.
+ * @param {number} [options.depth=3] - River depth in metres (`bed = surface - depth`).
+ * @param {number} [options.step=40] - Spacing in metres between extended outer points.
+ * @param {number} [options.run=1600] - Total extension past the last in-sheet point, in metres.
+ * @param {number} [options.sink=1.8] - Metres below outer ground that the ribbon sinks to over its final `fade` stretch.
+ * @param {number} [options.fade=650] - Final stretch in metres over which the ribbon sinks under ground and fades out.
+ * @returns {{ points: [number, number][], surface: (t: number) => number, bed: number[], fadeAt: (x: number, z: number) => number }}
+ */
+export function streamPastEdge(points, surface, { ground, depth = 3, step = 40, run = 1600, sink = 1.8, fade = 650 }) {
+  const n = points.length,
+    [ax, az] = points[n - 2],
+    [bx, bz] = points[n - 1],
+    seg = Math.hypot(bx - ax, bz - az) || 1,
+    hx = (bx - ax) / seg,
+    hz = (bz - az) / seg,
+    steps = Math.max(1, Math.round(run / step)),
+    outPoints = points.slice(),
+    levels = points.map((_, i) => surface(i / (n - 1))),
+    beds = levels.map(y => y - depth);
+  let prev = levels[n - 1];
+  for (let i = 1; i <= steps; i++) {
+    const d = (i / steps) * run,
+      px = bx + hx * d,
+      pz = bz + hz * d,
+      g = ground(px, pz),
+      follow = Number.isFinite(g) ? Math.min(prev, g + 0.14) : prev;
+    prev = follow;
+    const drop = sink * sstep(Math.max(0, run - fade), run, d),
+      y = follow - drop;
+    outPoints.push([px, pz]);
+    levels.push(y);
+    beds.push(y - depth);
+  }
+  const last = outPoints.length - 1;
+  return {
+    points: outPoints,
+    surface: t => {
+      const u = clamp(t, 0, 1) * last,
+        i = Math.min(last - 1, Math.floor(u));
+      return levels[i] + (levels[i + 1] - levels[i]) * (u - i);
+    },
+    bed: beds,
+    fadeAt: (x, z) => {
+      const along = (x - bx) * hx + (z - bz) * hz;
+      return along <= run - fade ? 1 : sstep(run, run - fade, along);
+    },
+  };
 }
 
 /**
