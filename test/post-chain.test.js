@@ -464,3 +464,59 @@ test('bloomEvery and eyeEvery skip intermediate frames while drawing first frame
   assert.equal(pipeline.post.aoMat.uniforms.uAO.value, 0, 'visible particles with aoEnabled=false write linear depth with uAO=0');
   fxScene.remove(smoke);
 });
+
+test('fastUpscale fuses TAA present and upscaling into one screen pass without upscale targets', () => {
+  const { pipeline } = makeChain({ fastUpscale: true }),
+    { post } = pipeline;
+  pipeline.setPost(true, 0, true);
+  post.scale = 0.8;
+  pipeline.sizePost(1000, 500);
+  assert.deepEqual(pipeline.upscaleTargets(), [null, null], 'fastUpscale with TAA allocates neither low nor full target');
+  const materials = pipeline.postMaterials(),
+    toScreen = materials.filter(([, target]) => target === null);
+  assert.equal(toScreen.length, 1, 'exactly one screen pass in postMaterials');
+  assert.ok(toScreen[0][0].fragmentShader.includes('texture2D(tSrc, vUv)'), 'screen pass reads linear filtered history');
+  const targets = [];
+  const recorder = {
+    setRenderTarget(target) {
+      targets.push(target);
+    },
+    render() {},
+  };
+  post.final.render(recorder);
+  assert.equal(targets.length, 2, 'only TAA final into history + single fused screen pass');
+  assert.equal(targets[0], pipeline.temporalAA.historyNow(), 'first pass writes running picture');
+  assert.equal(targets[1], null, 'second pass writes directly to screen');
+  // At full scale, present switches back to full-size texelFetch
+  post.scale = 1;
+  pipeline.sizePost(1000, 500);
+  const fullScreen = pipeline.postMaterials().filter(([, target]) => target === null);
+  assert.equal(fullScreen.length, 1);
+  assert.ok(fullScreen[0][0].fragmentShader.includes('texelFetch(tSrc'), 'full scale uses texelFetch present');
+});
+
+test('fastUpscale without TAA allocates a single linear-filtered low target and skips EASU', () => {
+  const { pipeline } = makeChain({ fastUpscale: true }),
+    { post } = pipeline;
+  pipeline.setPost(true, 0, false);
+  post.scale = 0.75;
+  pipeline.sizePost(800, 600);
+  const [low, full] = pipeline.upscaleTargets();
+  assert.ok(low, 'low target allocated when TAA is off');
+  assert.equal(full, null, 'full target omitted in fastUpscale');
+  assert.equal(low.texture.magFilter, THREE.LinearFilter, 'low target uses linear filtering for direct RCAS');
+  const targets = [];
+  post.final.render({
+    setRenderTarget(target) {
+      targets.push(target);
+    },
+    render() {},
+  });
+  assert.deepEqual(targets, [low, null], 'final renders to low then RCAS directly to screen');
+  let released = 0;
+  low.addEventListener('dispose', () => released++);
+  post.scale = 1;
+  pipeline.sizePost(800, 600);
+  assert.deepEqual(pipeline.upscaleTargets(), [null, null]);
+  assert.equal(released, 1, 'low target disposed at full scale');
+});

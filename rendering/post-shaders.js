@@ -276,6 +276,30 @@ const presentFragment =
     gl_FragColor = vec4(c + ${DITHER}, 1.0);
     gl_FragDepth = texelFetch(tDepth, fc, 0).x; }`;
 
+// The single-pass upscale with temporal anti-aliasing (`fastUpscale`): reads the filtered running picture directly,
+// sharpens it within its four screen-pixel neighbours, tone-maps, grades and encodes onto the screen with its depth,
+// skipping both intermediate upscale targets and the edge-adaptive pass.
+const presentUpscaleFragment =
+  gradeText => `/* glsl */ uniform sampler2D tSrc, tDepth; uniform vec2 uPx; uniform float uSharp, uTime; varying vec2 vUv;
+  ${gradeText}
+  ${SHARPEN}
+  ${ACES}
+  ${SQUASH}
+  void main(){
+    vec3 c = texture2D(tSrc, vUv).rgb;
+    if (uSharp > 0.0) c = sharpen(
+      texture2D(tSrc, vUv + vec2(0.0, uPx.y)).rgb,
+      texture2D(tSrc, vUv - vec2(uPx.x, 0.0)).rgb,
+      c,
+      texture2D(tSrc, vUv + vec2(uPx.x, 0.0)).rgb,
+      texture2D(tSrc, vUv - vec2(0.0, uPx.y)).rgb,
+      uSharp
+    );
+    c = gradeTail(acesCurve(unsquash(c)), vUv);
+    ${ENCODE}
+    gl_FragColor = vec4(c + ${DITHER}, 1.0);
+    gl_FragDepth = texture2D(tDepth, vUv).x; }`;
+
 // The upscale's first half, edge-adaptive (as FSR 1's EASU): twelve texels round the sample, weighted by a windowed Lanczos-2 that is
 // stretched along the edge the four nearest texels show and narrowed across it, then held within those four, so it neither blurs nor rings.
 // Works on the graded picture, where steps of light are as the eye sees them.
@@ -353,6 +377,7 @@ function postShaders({ bloom = {}, grade = {}, taa = {} } = {}) {
     GRADE: gradeText,
     FINAL_FS: finalFragment(gradeText, taaText),
     PRESENT_FS: presentFragment(gradeText),
+    PRESENT_UPSCALE_FS: presentUpscaleFragment(gradeText),
   };
 }
 

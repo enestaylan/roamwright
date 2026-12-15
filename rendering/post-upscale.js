@@ -13,24 +13,29 @@ const SHARPEN_STOPS = 0.25;
 /**
  * The upscale's two passes and their targets.
  * @typedef {object} Upscale
- * @property {THREE.WebGLRenderTarget | null} low - The graded picture at the drawn size, while the world is drawn smaller.
- * @property {THREE.WebGLRenderTarget | null} full - The picture after the first pass, at the screen's size, while it is.
+ * @property {THREE.WebGLRenderTarget | null} low - The graded picture at the drawn size, while the world is drawn smaller (omitted in `fast` mode with TAA, which upscales directly from the running picture).
+ * @property {THREE.WebGLRenderTarget | null} full - The picture after the first pass, at the screen's size, while it is (omitted in `fast` mode).
+ * @property {boolean} fast - When true, skip the edge-adaptive intermediate pass and upscale in one filtered sharpening pass.
+ * @property {boolean} smaller - Whether the world is currently drawn smaller than the screen.
  * @property {THREE.ShaderMaterial} easu - The first pass: the edge-adaptive upscale.
  * @property {THREE.ShaderMaterial} rcas - The second pass: sharpening, onto the screen.
  */
 
-const upscaleTarget = () =>
-  new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+const upscaleTarget = (filter = THREE.NearestFilter) =>
+  new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false, minFilter: filter, magFilter: filter });
 
 /**
  * Make the upscale's two passes, with no targets until the world is drawn smaller.
  * @param {{ value: number }} uTime - The clock the chain's grading shares, which the sharpening's dither reads.
+ * @param {{ fast?: boolean }} [options] - Set `fast: true` for single-pass linear+RCAS upscaling (no `full` target, and no `low` target when TAA is on).
  * @returns {Upscale}
  */
-export function createUpscale(uTime) {
+export function createUpscale(uTime, { fast = false } = {}) {
   return {
     low: null,
     full: null,
+    fast: !!fast,
+    smaller: false,
     easu: new THREE.ShaderMaterial({
       depthTest: false,
       depthWrite: false,
@@ -61,38 +66,53 @@ export function createUpscale(uTime) {
  * @param {number} drawnHeight - Pixels down.
  * @param {number} width - Pixels across the screen.
  * @param {number} height - Pixels down.
+ * @param {{ taa?: boolean }} [options] - Whether temporal anti-aliasing is active (in `fast` mode, TAA upscales directly from its running picture without allocating `low`).
  */
-export function sizeUpscale(upscale, drawnWidth, drawnHeight, width, height) {
+export function sizeUpscale(upscale, drawnWidth, drawnHeight, width, height, { taa = false } = {}) {
   const smaller = drawnWidth < width || drawnHeight < height;
-  if (smaller !== !!upscale.low) {
-    if (smaller) {
-      upscale.low = upscaleTarget();
-      upscale.full = upscaleTarget();
-    } else {
+  upscale.smaller = smaller;
+  const needLow = smaller && (!upscale.fast || !taa);
+  const needFull = smaller && !upscale.fast;
+  if (needLow !== !!upscale.low) {
+    if (needLow) upscale.low = upscaleTarget(upscale.fast ? THREE.LinearFilter : THREE.NearestFilter);
+    else {
       upscale.low.dispose();
-      upscale.full.dispose();
-      upscale.low = upscale.full = null;
+      upscale.low = null;
     }
   }
-  if (!smaller) return;
+  if (needFull !== !!upscale.full) {
+    if (needFull) upscale.full = upscaleTarget();
+    else {
+      upscale.full.dispose();
+      upscale.full = null;
+    }
+  }
+  if (!needLow) return;
   upscale.low.setSize(drawnWidth, drawnHeight);
-  upscale.full.setSize(width, height);
-  upscale.easu.uniforms.tSrc.value = upscale.low.texture;
-  upscale.easu.uniforms.uSrcSize.value.set(drawnWidth, drawnHeight);
-  upscale.rcas.uniforms.tSrc.value = upscale.full.texture;
+  if (upscale.full) {
+    upscale.full.setSize(width, height);
+    upscale.easu.uniforms.tSrc.value = upscale.low.texture;
+    upscale.easu.uniforms.uSrcSize.value.set(drawnWidth, drawnHeight);
+    upscale.rcas.uniforms.tSrc.value = upscale.full.texture;
+  } else {
+    upscale.rcas.uniforms.tSrc.value = upscale.low.texture;
+  }
   upscale.rcas.uniforms.uPx.value.set(1 / width, 1 / height);
 }
 
 /**
- * Bring the picture in `upscale.low` up to the screen: upscaled into `upscale.full`, then sharpened onto the screen.
+ * Bring the picture in `upscale.low` up to the screen: upscaled into `upscale.full`, then sharpened onto the screen
+ * (or sharpened directly from `upscale.low` in `fast` mode).
  * @param {Upscale} upscale - The upscale, sized for a world drawn smaller.
  * @param {THREE.WebGLRenderer} passRenderer - The renderer to draw with.
  * @param {{ easu: THREE.Scene, rcas: THREE.Scene }} quads - The full-screen quads of the two passes.
  * @param {THREE.Camera} camera - The camera the quads are drawn through.
  */
 export function drawUpscale(upscale, passRenderer, quads, camera) {
-  passRenderer.setRenderTarget(upscale.full);
-  passRenderer.render(quads.easu, camera);
+  if (upscale.full) {
+    passRenderer.setRenderTarget(upscale.full);
+    passRenderer.render(quads.easu, camera);
+  }
   passRenderer.setRenderTarget(null);
   passRenderer.render(quads.rcas, camera);
 }

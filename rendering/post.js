@@ -119,6 +119,7 @@ export function createPostProcessing({
   grade: gradeLook = {},
   shareSpriteSizePrograms = true,
   halfResParticles = false,
+  fastUpscale = false,
 }) {
   const shaders = postShaders({ bloom, grade: gradeLook, taa });
   const { eyeMaterials } = eyeAdaptation;
@@ -139,8 +140,9 @@ export function createPostProcessing({
     eyeEvery: 1,
   };
   const grade = createGrade(shaders.look);
-  const upscale = createUpscale(grade.uTime);
+  const upscale = createUpscale(grade.uTime, { fast: fastUpscale });
   const present = createPresentMaterial(shaders, grade);
+  const presentUpscale = fastUpscale ? createPresentMaterial(shaders, grade, { upscale: true }) : null;
   const { overlay, drawnAtFullSize, drawOverlay } = createOverlay({
     renderer,
     camera,
@@ -183,7 +185,7 @@ export function createPostProcessing({
     post.composer.addPass(createScenePass(chain, taa));
     post.bloom = createBloomPass(shaders, post.sceneRT, { getFrame, getEvery: () => post.bloomEvery });
     post.composer.addPass(post.bloom);
-    post.final = createFinalPass(chain, taa, upscale, present);
+    post.final = createFinalPass(chain, taa, upscale, present, presentUpscale);
     post.composer.addPass(post.final);
   }
   // The materials of the passes after the scene, each with the target it is drawn into (null: the screen), for warming their
@@ -195,13 +197,19 @@ export function createPostProcessing({
       [post.rayMat, post.rayRT],
       [post.final.material, post.taa ? historyNow() : upscale.low],
     ];
-    if (post.taa) list.push([present, upscale.low]);
+    if (post.taa) {
+      if (fastUpscale && upscale.smaller && presentUpscale) list.push([presentUpscale, null]);
+      else list.push([present, upscale.low]);
+    }
     for (const l of post.bloom.levels) list.push([l.hMat, l.h], [l.vMat, l.v]);
     list.push([post.bloom.combineMat, post.bloom.levels[1].h]);
     list.push(...eyeMaterials());
     list.push([dof.material, dof.target]);
     if (post.fxCompMat) list.push([post.fxCompMat, post.sceneRT]);
-    if (upscale.low) list.push([upscale.easu, upscale.full], [upscale.rcas, null]);
+    if (upscale.low) {
+      if (upscale.full) list.push([upscale.easu, upscale.full]);
+      list.push([upscale.rcas, null]);
+    }
     return list;
   }
   function setPost(on, samples, taa) {
@@ -217,8 +225,10 @@ export function createPostProcessing({
     post.drawn = [w, h];
     grade.uScreenPx.value.set(1 / width, 1 / height);
     for (const pass of post.composer.passes) pass.setSize(w, h);
-    sizePresent(present, w, h, w < width || h < height);
-    sizeUpscale(upscale, w, h, width, height);
+    const smaller = w < width || h < height;
+    sizePresent(present, w, h, smaller);
+    if (presentUpscale) sizePresent(presentUpscale, w, h, smaller, width, height, true);
+    sizeUpscale(upscale, w, h, width, height, { taa: post.taa });
   }
   // The upscale's targets while they exist, for the reckoning of memory.
   const upscaleTargets = () => [upscale.low, upscale.full];
