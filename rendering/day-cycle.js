@@ -477,11 +477,7 @@ export function createDayCycle({
   }
 
   function dispose() {
-    scene.remove(hemi);
-    scene.remove(sun);
-    scene.remove(sun.target);
-    scene.remove(glow);
-    scene.remove(glow.target);
+    scene.remove(hemi, sun, sun.target, glow, glow.target);
   }
 
   return {
