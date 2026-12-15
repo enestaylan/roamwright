@@ -205,6 +205,8 @@ test("a cliff's face is laid over the mesh, ribbed, and stood on", () => {
   assert.ok(over > 0.5, `ribs and the sharp brow stand over the mesh (${over})`);
   assert.equal(faces.heightAt(-110, 0), -Infinity, 'no face on the side that is no cliff');
   assert.equal(faces.heightAt(600, 0), -Infinity);
+  assert.equal(faces.heightAt(NaN, 0), -Infinity, 'a place that is not a number lies on no face');
+  assert.equal(faces.heightAt(110, NaN), -Infinity);
   faces.forget();
   assert.equal(faces.faces.length, 0);
 });
