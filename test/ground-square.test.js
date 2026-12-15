@@ -5,8 +5,10 @@ import { SRGB2LIN } from '../math/color.js';
 import {
   GROUND_GRAIN_METRES,
   GROUND_SQUARE_SLICES,
+  groundGeometryFromArrays,
   groundSkirtGeometry,
   groundSkirtGeometryAsync,
+  groundSquareArrays,
   groundSquareGeometry,
   groundSquareGeometryAsync,
   shadeGroundPoints,
@@ -74,4 +76,31 @@ test("a skirt runs the square on to its reach, its first ring on the square's ed
   for (const normal of edgeNormals) assert.ok(skirtNormals.has(normal));
   const inSlices = await groundSkirtGeometryAsync({ ...square, square: ground, reach: 2000, breathe: async () => {} });
   assert.deepEqual(inSlices.attributes.position.array, skirt.attributes.position.array);
+});
+
+test('worker-ready ground arrays wrap back to the exact square and skirt geometries', () => {
+  const expectedSquare = groundSquareGeometry(square);
+  const expectedSkirt = groundSkirtGeometry({ ...square, square: expectedSquare, reach: 2000 });
+
+  const withoutSkirt = groundSquareArrays(square);
+  assert.equal(withoutSkirt.skirt, null);
+  const plain = groundGeometryFromArrays(withoutSkirt.square);
+  for (const name of ['position', 'normal', 'uv', 'color']) {
+    const actual = plain.attributes[name].array,
+      expected = expectedSquare.attributes[name].array;
+    assert.equal(actual.length, expected.length, `square ${name}`);
+    for (let i = 0; i < actual.length; i++) assert.ok(near(actual[i], expected[i], 2e-5), `square ${name} ${i}`);
+  }
+  assert.deepEqual(plain.index.array, expectedSquare.index.array, 'square index');
+
+  const withSkirt = groundSquareArrays({ ...square, reach: 2000 });
+  assert.ok(withSkirt.skirt, 'skirt arrays built when reach exceeds half the size');
+  const wrappedSkirt = groundGeometryFromArrays(withSkirt.skirt);
+  for (const name of ['position', 'normal', 'uv', 'color']) {
+    const actual = wrappedSkirt.attributes[name].array,
+      expected = expectedSkirt.attributes[name].array;
+    assert.equal(actual.length, expected.length, `skirt ${name}`);
+    for (let i = 0; i < actual.length; i++) assert.ok(near(actual[i], expected[i], 2e-5), `skirt ${name} ${i}`);
+  }
+  assert.deepEqual(wrappedSkirt.index.array, expectedSkirt.index.array, 'skirt index');
 });
