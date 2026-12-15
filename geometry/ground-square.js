@@ -176,7 +176,7 @@ function matchEdge(skirt, square, boundary) {
 /**
  * The ground round a square of ground ({@link groundSquareGeometry}'s `square`) out to `reach` metres from its middle: square
  * rings growing outwards, the first on the square's own edge (the same points, heights and normals, so no seam shows), shaped
- * and coloured by the same functions. Few triangles (rings by eight times `segments`).
+ * and coloured by the same functions. Fewer cells per ring as the distance grows.
  * @param {object} options As {@link groundSquareGeometry}, with optional `square` (omit for a built rim without a ground mesh) and `reach` (metres from the middle).
  * @returns {THREE.BufferGeometry}
  */
