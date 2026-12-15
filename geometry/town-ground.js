@@ -6,13 +6,14 @@
  */
 
 import { packCellMask } from './cell-mask.js';
-import { SQUARE, STREET, insideOutline } from './town-plan.js';
+import { SQUARE, STREET, insideOutline, stampLine } from './town-plan.js';
 
 const DEFAULT_LAMP_RADIUS = 6; // lantern ground-pool radius, metres
 
 /**
  * Paints a town's ground map and packed paving bitmask from its occupancy grid and lantern/brazier coordinates.
- * @param {object} plan - Town plan from `layTown`.
+ * @param {object} plan - Town plan from `layTown`. Optional `town.paving` strips `{pts, w}` lay paving
+ *   along polylines of width `w` metres without reserving lots or adding pedestrian routes.
  * @param {object} frame - Town coordinate frame (passed through on the returned record).
  * @param {Array<[number, number]>} lamps - Lantern and brazier `[u, v]` positions in town-frame metres.
  * @param {object} [options] - Optional falloff radius.
@@ -31,6 +32,12 @@ export function paintTown(plan, frame, lamps, { lampRadius = DEFAULT_LAMP_RADIUS
   const raw = new Uint8Array(nu * nv);
   const data = new Uint8Array(nu * nv * 4);
   for (let i = 0; i < nu * nv; i++) raw[i] = cells[i] === STREET || cells[i] === SQUARE ? 255 : 0;
+  if (plan.town?.paving) {
+    // A quay or forecourt runs right up to the surrounding buildings, across
+    // both occupied and reserved cells. Keep their owners and access intact.
+    const surface = { index: plan.index, cells: raw };
+    for (const { pts, w } of plan.town.paving) stampLine(surface, pts, w, 255);
+  }
   for (const k of plan.kept) {
     if (!k.paved) continue;
     for (let v = Math.max(0, Math.floor(k.v - k.d / 2)); v < Math.min(nv, k.v + k.d / 2); v++) {

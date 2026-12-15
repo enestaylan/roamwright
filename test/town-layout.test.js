@@ -207,6 +207,38 @@ test('planned town pipeline lays streets, lots, houses, works, night lights, cou
   assert.ok(atlas.paving.bits instanceof Uint8Array && atlas.paving.bits.length > 0);
 });
 
+test('paving follows a bend across a reserved yard without changing the street plan', () => {
+  const plan = layTown(SAMPLE_PLAN, mulberry32(1234));
+  const cells = plan.cells.slice();
+  const yard = plan.index(-55, 55);
+  assert.equal(paintTown(plan, {}, []).data[4 * yard], 0);
+  plan.town = {
+    ...plan.town,
+    paving: [
+      {
+        pts: [
+          [-62, 48],
+          [-55, 55],
+          [-47, 51],
+        ],
+        w: 6,
+      },
+    ],
+  };
+  const { data, paving } = paintTown(plan, {}, []);
+  for (const [x, z] of [
+    [-59, 51],
+    [-55, 55],
+    [-49, 52],
+  ]) {
+    const i = plan.index(x, z);
+    assert.equal(data[4 * i], 255);
+    assert.ok(paving.bits[i >> 3] & (1 << (i & 7)));
+  }
+  assert.equal(data[4 * plan.index(-55, 64)], 0);
+  assert.deepEqual(plan.cells, cells);
+});
+
 test('district styles choose courtyard lots and house specifications', () => {
   const fewCourts = townLots(layTown(SAMPLE_PLAN, mulberry32(1337)), mulberry32(1337), {
     styles: { default: { court: 0 } },
