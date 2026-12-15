@@ -220,6 +220,21 @@ test('servers.sh tracks active runs, respects keep markers, and purges idle slot
   assert.ok(fs.existsSync(path.join(work, 'pw')));
 });
 
+test('remote-runner.sh says which step failed before its tool starts, so no check log is ever empty', () => {
+  const text = fs.readFileSync(path.join(TOOLS_DIR, 'remote-runner.sh'), 'utf8');
+  const start = text.indexOf('send_build "$REPO" "$WORK"');
+  const started = text.indexOf('load \\$(sysctl -n vm.loadavg)');
+  assert.ok(start > 0 && started > start, 'the steps before the host line are where they were');
+  const before = text.slice(start, started);
+  assert.doesNotMatch(before, /\|\| exit 1/, 'a step there exits only through step_failed, which names it');
+  assert.match(before, /writing the site here/);
+  assert.doesNotMatch(
+    before,
+    /SITE_SCRIPT" "\$REPO\/index\.html" "\$SITE\/\$SITE_SUBDIR" >\/dev\/null 2>&1/,
+    "the site writer's error is kept",
+  );
+});
+
 test('remote-runner.sh rejects invalid slot names and missing required config', () => {
   const runner = path.join(TOOLS_DIR, 'remote-runner.sh');
   const bad = spawnSync('sh', [runner], {

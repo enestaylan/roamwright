@@ -279,6 +279,11 @@ if [ -n "$REPO2" ]; then
   }
   BASE2="http://localhost:$PORT2/"
 fi
+# step_failed <what>: a step before the tool starts that failed says which, so a check's log is never empty on a failure
+step_failed() {
+  echo "$NAME: $1 failed (host $HOST, slot $SLOT): nothing ran" >&2
+  exit 1
+}
 # send_build <checkout> <its slot folder there>: the built page, its libraries and the server that serves them
 send_build() {
   serve_script=$(serve_of "$1") || return 1
@@ -286,8 +291,8 @@ send_build() {
     rsync -az "$1/index.html" "$serve_script" "$HOST:$2/serve/" && rsync -az --delete "$1/vendor/" "$HOST:$2/serve/vendor/" || return 1
   if [ -d "$1/app" ]; then rsync -az --delete "$1/app/" "$HOST:$2/serve/app/"; else ssh "$HOST" "rm -rf $2/serve/app"; fi
 }
-send_build "$REPO" "$WORK" || exit 1
-[ -z "$REPO2" ] || send_build "$REPO2" "$WORK_DIR/$SLOT2" || exit 1
+send_build "$REPO" "$WORK" || step_failed "sending the built page, its libraries and server ($REPO)"
+[ -z "$REPO2" ] || send_build "$REPO2" "$WORK_DIR/$SLOT2" || step_failed "sending the second build ($REPO2)"
 if [ -n "$SITED" ] && [ -n "${RUNNER_SITE_BUILT:-}" ]; then
   # The site is written there, from the copy of the checkout remote-make.sh built in RUNNER_SITE_BUILT, never here: that copy
   # must hold the page served, or the site would be another build's.
@@ -303,8 +308,13 @@ if [ -n "$SITED" ] && [ -n "${RUNNER_SITE_BUILT:-}" ]; then
   }
 elif [ -n "$SITED" ]; then
   SITE="$(mktemp -d "${TMPDIR:-/tmp}/${NAME}-site.XXXXXX")"
-  node "$REPO/$SITE_SCRIPT" "$REPO/index.html" "$SITE/$SITE_SUBDIR" >/dev/null 2>&1 || exit 1
-  rsync -az --delete "$SITE/$SITE_SUBDIR/" "$HOST:$WORK/serve/$SITE_SUBDIR/"
+  node "$REPO/$SITE_SCRIPT" "$REPO/index.html" "$SITE/$SITE_SUBDIR" >"$SITE.log" 2>&1 || {
+    tail -5 "$SITE.log" >&2
+    rm -rf "$SITE" "$SITE.log"
+    step_failed "writing the site here ($SITE_SCRIPT, its last lines above)"
+  }
+  rm -f "$SITE.log"
+  rsync -az --delete "$SITE/$SITE_SUBDIR/" "$HOST:$WORK/serve/$SITE_SUBDIR/" || step_failed "sending the site"
   rm -rf "$SITE"
 fi
 # A lab page that imports the world's source modules (not the built page) needs those folders served beside it; every other
@@ -312,18 +322,18 @@ fi
 case " $SOURCE_TOOLS " in
   *" ${1##*/} "*)
     for dir in $SOURCE_DIRS; do
-      ssh "$HOST" "mkdir -p $WORK/serve/$dir" && rsync -az --delete "$REPO/$dir/" "$HOST:$WORK/serve/$dir/" || exit 1
+      ssh "$HOST" "mkdir -p $WORK/serve/$dir" && rsync -az --delete "$REPO/$dir/" "$HOST:$WORK/serve/$dir/" || step_failed "sending the source folder $dir"
     done
     ;;
 esac
-rsync -az --delete --include='*.cjs' --exclude='*' "$TOOLS/" "$HOST:$WORK/tools/" || exit 1
+rsync -az --delete --include='*.cjs' --exclude='*' "$TOOLS/" "$HOST:$WORK/tools/" || step_failed "sending the world's tools"
 ENGINE_TOOLS="$(mktemp -d "${TMPDIR:-/tmp}/${NAME}-engine-tools.XXXXXX")"
 carry_engine_tools "$ENGINE_TOOLS" && rsync -az --delete "$ENGINE_TOOLS/node_modules/" "$HOST:$WORK/tools/node_modules/"
 carried=$?
 rm -rf "$ENGINE_TOOLS"
-[ "$carried" = 0 ] || exit 1
-[ -n "${RUNNER_EXTRA:-}" ] && { rsync -az --include='*.cjs' --exclude='*' "$RUNNER_EXTRA/" "$HOST:$WORK/tools/" || exit 1; }
-rsync -az "$ENGINE_TOOLS_DIR/servers.sh" "$HOST:$WORK_DIR/servers.sh" || exit 1
+[ "$carried" = 0 ] || step_failed "carrying the engine's tools"
+[ -n "${RUNNER_EXTRA:-}" ] && { rsync -az --include='*.cjs' --exclude='*' "$RUNNER_EXTRA/" "$HOST:$WORK/tools/" || step_failed "sending RUNNER_EXTRA's tools"; }
+rsync -az "$ENGINE_TOOLS_DIR/servers.sh" "$HOST:$WORK_DIR/servers.sh" || step_failed "sending servers.sh"
 # The Playwright the tools drive there: the work folder's own, or with RUNNER_PW_CARRY=1 this Mac's (<ENV>_PW, the package or its
 # playwright-core) and its Chromium builds, sent once, for a tool that needs the same browser on both Macs (Chrome for Testing).
 PW_THERE="\$HOME/$WORK_DIR/pw/playwright-core"
@@ -338,7 +348,7 @@ if [ -n "${RUNNER_PW_CARRY:-}" ]; then
   pw_version=$(sed -nE 's/^  "version": "([^"]+)".*/\1/p' "$PW_HERE/package.json")
   browsers=$(browser_folders <"$PW_HERE/browsers.json")
   ssh "$HOST" "mkdir -p ~/$WORK_DIR/pw/browsers" && rsync -az --delete "$PW_HERE/" "$HOST:$WORK_DIR/pw/playwright-core-$pw_version/" &&
-    carry_browsers "$HOST" "$WORK_DIR/pw/browsers" $browsers || exit 1
+    carry_browsers "$HOST" "$WORK_DIR/pw/browsers" $browsers || step_failed "carrying Playwright and its browsers"
   PW_THERE="\$HOME/$WORK_DIR/pw/playwright-core-$pw_version"
   shell_folder=$(printf '%s\n' $browsers | grep '^chromium_headless_shell-' | head -1)
   SHELL_THERE="\$HOME/$WORK_DIR/pw/browsers/$shell_folder/chrome-headless-shell-mac-arm64/chrome-headless-shell"
