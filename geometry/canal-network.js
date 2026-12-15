@@ -15,7 +15,9 @@ import { clamp, lerp, TAU } from '../math/scalar.js';
 import { GB } from './builder.js';
 import { buildCanalGalleries, buildCanalHighBridge, buildCanalLock, buildCanalStreetBridge } from './canal-structures.js';
 import { addRampDeck } from './fort-parts.js';
-import { C as defaultColor, stick } from './primitives.js';
+import { C as defaultColor, defaultUnitShapes, stick, TRS } from './primitives.js';
+import { createShipKit } from './ship-kit.js';
+import { SHIP_PRESETS } from './ship-presets.js';
 
 /** Default proportions (metres) and weathered muted sRGB hex tones for a town canal network. */
 export const CANAL_NETWORK = Object.freeze({
@@ -185,13 +187,48 @@ function addMooringRing(iron, u, v, y, nx, nz, ang, ironCol) {
  * @returns {{ buildCanalNetwork: Function, canalReachRuns: Function, canalSampleAt: Function }}
  */
 export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) {
+  let ships;
+  // Canal boats stow their rig ashore. A berth is on the centreline, on a straight reach clear
+  // of stairs and bridges. Leave room for the projecting strakes, stem and steering oar.
+  const boat = { ...SHIP_PRESETS.rowingBoat, masts: [], sail: null };
+  function berthBoat(wood, canal, berth, waterY, rng) {
+    const { u, v, ang, s } = canalSampleAt(canal.pts, berth.s),
+      reach = polylineSegments(canal.pts).segs.find(seg => seg.s0 < s && s < seg.s1);
+    if (!reach) return;
+    let room = Math.min(s - reach.s0, reach.s1 - s);
+    for (const lock of canal.locks ?? []) {
+      const half = (lock.length ?? CANAL_NETWORK.lockLength) / 2,
+        // The mitre gates project upstream of each sill.
+        inset = (canal.width ?? CANAL_NETWORK.width) * 0.5 * Math.tan(lock.gateAngle ?? 0.34);
+      for (const sill of [lock.s - half, lock.s + half]) room = Math.min(room, s < sill ? sill - inset - s : s - sill);
+    }
+    const scale = Math.min(
+      (berth.length ?? boat.len) / boat.len,
+      ((canal.width ?? CANAL_NETWORK.width) * 0.32) / boat.beam,
+      ((canal.bedDepth ?? CANAL_NETWORK.bedDepth) * 0.65) / boat.draught,
+      room / (boat.L * 1.3),
+    );
+    if (scale <= 0) return;
+    ships ??= createShipKit({ shapes: defaultUnitShapes() });
+    const parent = wood.M,
+      frame = TRS(u, waterY, -v, 1, 1, 1, ang + Math.PI / 2).clone();
+    if (parent) frame.premultiply(parent);
+    wood.M = frame;
+    try {
+      ships.shipInBuilders({ wood, trim: wood, cloth: wood }, frame, rng, boat, boat.len * scale);
+    } finally {
+      wood.M = parent;
+    }
+  }
+
   /**
    * Builds a navigable canal network into town kit `K` (`K.Y`, `K.grey`, `K.wood`, `K.f`, `K.sp.decks`,
    * `K.solid`, `K.orders`). Water is emitted into a single builder ordered as `{ mesh, mat: 'pool', shadow: false }`.
    *
    * @param {object} K - Town kit (or compatible builder bundle).
    * @param {object} spec - Network specification.
-   * @param {Array<object>} spec.canals - Canal reaches.
+   * @param {Array<object>} spec.canals - Canal reaches. Optional `boats: [{s, length?}]` on clear straight
+   *   stretches put open boats at chainage s (metres), fitted to the channel and its local water level.
    * @param {Array<object>} [spec.highBridges] - Network-level elevated bridges.
    * @param {number} [spec.seed=7] - Seed for stone/timber colour variation.
    * @returns {{ canals: object[], water: object, decks: object[], locks: object[], bridges: object[], highBridges: object[] }}
@@ -401,6 +438,8 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
         lockSummaries.push(buildCanalLock(ctx, canal, lk, runningWaterY));
         runningWaterY -= lk.drop ?? CANAL_NETWORK.lockDrop;
       }
+      for (const boat of canal.boats ?? [])
+        berthBoat(wood, canal, boat, waterLevelAt(baseWaterY, locks, boat.s), mulberry32((spec.seed ?? 7) + boat.s));
       for (const st of canal.stairs ?? []) buildWaterStairs(canal, st, waterLevelAt(baseWaterY, locks, st.s));
       for (const br of canal.bridges ?? [])
         bridgeSummaries.push(buildCanalStreetBridge(ctx, canal, br, waterLevelAt(baseWaterY, locks, br.s)));

@@ -74,13 +74,26 @@ export function buildCanalLock(ctx, canal, lk, baseWaterY) {
       for (const hFrac of [0.3, 0.62, 0.88]) {
         iron.box(lu, g.sillY + gateH * hFrac, -lv, leafLen * 0.94, 0.09, 0.32, ironCol, leafAng);
       }
+      // The walkway rides on the leaves. A straight crossing between the hinges would
+      // hang over the water, detached from both halves of the gate at their meeting point.
+      const top = streetY + 0.3,
+        dx = Math.cos(leafAng),
+        dv = Math.sin(leafAng),
+        railU = lu - side * dv * 0.43,
+        railV = lv + side * dx * 0.43;
+      wood.box(lu, top - 0.16, -lv, leafLen, 0.16, 1.05, dim(woodCol, 1.25), leafAng);
+      recordDeck(lu, lv, leafLen / 2, 0.525, leafAng, top, 'wood');
+      for (const t of [-0.46, 0, 0.46]) {
+        iron.box(railU + t * dx * leafLen, top, -railV - t * dv * leafLen, 0.08, 0.98, 0.08, ironCol, leafAng);
+      }
+      wood.box(railU, top + 0.96, -railV, leafLen, 0.1, 0.11, woodCol, leafAng);
       const beamLen = 3.2,
-        bu = hu - Math.cos(leafAng) * (beamLen * 0.45),
-        bv = hv - Math.sin(leafAng) * (beamLen * 0.45);
-      wood.box(bu, streetY + 0.35, -bv, beamLen, 0.24, 0.24, dim(woodCol, 0.96), leafAng);
+        bu = hu - dx * (beamLen * 0.45),
+        bv = hv - dv * (beamLen * 0.45);
+      iron.box(hu, g.sillY, -hv, 0.4, top + 0.55 - g.sillY, 0.4, ironCol, leafAng);
+      wood.box(bu, top + 0.18, -bv, beamLen, 0.24, 0.24, dim(woodCol, 0.96), leafAng);
+      iron.box(hu - dx * 2.8, top + 0.1, -hv + dv * 2.8, 0.45, 0.4, 0.4, ironCol, leafAng);
     }
-    wood.box(g.u, streetY + 0.08, -g.v, 1.15, 0.14, w + wallW * 1.4, dim(woodCol, 1.04), sample.ang);
-    recordDeck(g.u, g.v, 0.58, w * 0.5 + wallW * 0.7, sample.ang, streetY + 0.22, 'wood');
   }
   return { s: lk.s, u: sample.u, v: sample.v, upperY, lowerY, length };
 }

@@ -168,3 +168,44 @@ test('town-plan keepCanals and layTown keep lots and lanes off canal water witho
   keepCanals(a, canals);
   assert.equal(a.at(28, 50), TOWN_CELL.KEPT);
 });
+
+test('canal boats clear masonry and the bed with their keel below and their gunwale above the local waterline', () => {
+  const { buildCanalNetwork } = createCanalNetwork();
+  for (const [s, waterY] of [
+    [10, 3],
+    [32, 2],
+    [60, 1],
+  ]) {
+    const wood = new GB();
+    const canal = {
+      pts: [
+        [0, 0],
+        [45, 0],
+        [45, 30],
+      ],
+      width: 2.5,
+      bedDepth: 1,
+      waterY: 3,
+      locks: [{ s: 32, length: 14, drop: 2 }],
+    };
+    const draw = boats => buildCanalNetwork({ grey: new GB(), wood, iron: new GB(), Y: () => 5.4 }, { canals: [{ ...canal, boats }] });
+    draw([]);
+    const without = wood.count;
+    draw([{ s, length: 12 }]);
+    const { u, v, nu, nv } = canalSampleAt(canal.pts, s);
+    let bottom = Infinity,
+      top = -Infinity,
+      beam = 0;
+    for (let i = without * 2; i < wood.count; i += 3) {
+      const x = wood.positions[i],
+        y = wood.positions[i + 1],
+        z = wood.positions[i + 2];
+      beam = Math.max(beam, Math.abs((x - u) * nu + (-z - v) * nv));
+      bottom = Math.min(bottom, y);
+      top = Math.max(top, y);
+    }
+    assert.ok(beam > 0.5 && beam < canal.width / 2, 'half beam ' + beam);
+    assert.ok(bottom > waterY - canal.bedDepth && bottom < waterY && top > waterY, [bottom, waterY, top].join(' '));
+    assert.equal(wood.M, null);
+  }
+});

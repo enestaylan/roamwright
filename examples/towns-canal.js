@@ -75,6 +75,7 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
     freeboard: 2.35,
     waterY: TERRACE_Y - 2.35,
     ringStep: 7.5,
+    boats: [{ s: 23, length: 7.2 }, { s: 44, length: 5.6 }, { s: 76 }],
     locks: [{ s: 44, length: 14, drop: 1.25 }],
     stairs: [
       { s: 18, side: 1 },
@@ -156,7 +157,7 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
     const wx = CANAL_QUARTER.x + lot.u;
     const wz = CANAL_QUARTER.z + (32 - lot.v);
     // Keep the east subsidence plaza and the canal camera corridor clear of foreground house roofs
-    if (wx > 22 && wz > CANAL_QUARTER.z + 10) continue;
+    if (wx > 12 && wz > CANAL_QUARTER.z + 10) continue;
     if (wx < -12 && wz > CANAL_QUARTER.z + 4) continue;
     if (Math.abs(wz - CANAL_QUARTER.z) < 12.5) continue;
     const h = 5.8 + (i % 3) * 2.4;
@@ -207,7 +208,7 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
 
   // Adjacent wing built into its own kit so `buildSubsidence` settles it cleanly with sheared joint, clay skirt and water ring
   const wingKit = houseKit.kitNew();
-  const wingX = palX + 11.4;
+  const wingX = palX + 10.95;
   const wingZ = palZ;
   houseKit.genHouse(wingKit, {
     x: wingX,
@@ -234,9 +235,9 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
     { builders: wingKit, ground: subGround, stone: subStone, orders: subOrders },
     {
       footprint: { x: wingX, z: wingZ, width: 10.6, depth: 10.0 },
-      depth: 1.55,
+      depth: 1.65,
       axis: [0, 1],
-      angle: 0.115,
+      angle: 0.175,
       joint: { a: [palX + 6.25, palZ - 4.7], b: [palX + 6.25, palZ + 4.7], height: 6.8, stoneColor: 0xbcb098 },
       groundAt: ground,
       seed: seed + 103,
@@ -264,8 +265,8 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
     {
       footprint: { x: towerX, z: towerZ, radius: 3.1 },
       depth: 0.65,
-      axis: [0.35, 0.94],
-      angle: 0.1,
+      axis: [0, -1],
+      angle: 0.165,
       joint: null,
       water: false,
       groundAt: ground,
@@ -283,12 +284,12 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
   return {
     views: {
       canal: {
-        eye: [CANAL_QUARTER.x - 36, TERRACE_Y + 11.5, CANAL_QUARTER.z + 16],
-        target: [CANAL_QUARTER.x + 14, TERRACE_Y + 3.0, CANAL_QUARTER.z - 2],
+        eye: [CANAL_QUARTER.x - 45, TERRACE_Y + 8.2, CANAL_QUARTER.z + 7],
+        target: [CANAL_QUARTER.x - 6, TERRACE_Y + 2.2, CANAL_QUARTER.z - 2],
       },
       subsidence: {
-        eye: [palX - 4, palY + 13.5, palZ + 39],
-        target: [palX + 1, palY + 6.0, palZ],
+        eye: [palX + 3, palY + 2, palZ + 40],
+        target: [palX - 1.5, palY + 7.5, palZ],
       },
     },
   };
