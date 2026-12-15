@@ -8,12 +8,12 @@ export const landscapeGrainGLSL = /* glsl */ `
 vec3 landscapeGrain(sampler2D grain, vec2 metres, out vec3 fine, out vec3 middle) {
   mat2 turn = mat2(0.79864, 0.60182, -0.60182, 0.79864);
   vec2 slope = turn * metres;
-  vec2 patch = vec2(texture2D(grain, slope * 0.001163).r,
+  vec2 drift = vec2(texture2D(grain, slope * 0.001163).r,
                     texture2D(grain, metres * 0.00271 + 0.41).g) - 0.69;
-  vec2 bend = slope + patch * 49.0;
+  vec2 bend = slope + drift * 49.0;
   middle = texture2D(grain, bend * 0.0151).rgb;
   fine = texture2D(grain, (turn * bend + (middle.r - 0.69) * vec2(3.6, -2.7)) / 9.0).rgb;
-  return fine * middle * 2.3 * clamp(1.0 + dot(patch, vec2(1.14, 0.77)), 0.68, 1.32);
+  return fine * middle * 2.3 * clamp(1.0 + dot(drift, vec2(1.14, 0.77)), 0.68, 1.32);
 }
 `;
 
