@@ -38,6 +38,7 @@ import { SIEGE_WORKS, barricade, ramHousing, ramLog, siegeLadder } from 'roamwri
 import { createProps } from 'roamwright/geometry/props.js';
 import { buildAftermath } from './set-pieces-aftermath.js';
 import { buildField } from './set-pieces-field.js';
+import { CREVASSE, buildIceSetPieces, iceZoneUnderlay } from './set-pieces-ice.js';
 import { buildSteppe } from './set-pieces-steppe.js';
 import { buildWorks, quarryUnderlay, quayBasinHeight, WORKS } from './set-pieces-works.js';
 import { initExample } from './stage.js';
@@ -58,7 +59,7 @@ const floorHigh = new THREE.Color(0x9a8364);
 const floorMesh = createHeightfieldMesh({
   size: 560,
   segs: 120,
-  heightAt: (x, z) => quarryUnderlay(x, z, groundAt(x, z)),
+  heightAt: (x, z) => iceZoneUnderlay(x, z, quarryUnderlay(x, z, groundAt(x, z))),
   colorAt: (_x, y, _z, _up, out) => out.copy(floorLow).lerp(floorHigh, Math.min(1, Math.max(0, y * 0.8))),
   roughness: 0.94,
 });
@@ -400,6 +401,17 @@ const aftermath = await buildAftermath({
 // and a dry conduit on piers ──
 const steppe = buildSteppe({ worldGroup, groundAt, shapes, rng, materials: { wood: woodMat, stone: stoneMat } });
 
+// ── 10. Glacial crevasse with banded walls, snow bridges and entombed quadruped herd + timed freezing tarn ──
+const icePieces = buildIceSetPieces({
+  worldGroup,
+  groundAt,
+  iceMaterials: { opaque: iceOpaque, clear: iceClear },
+  poolMat,
+  noise,
+  shapes,
+  seed,
+});
+
 // ── Camera viewpoints and animation loop ──
 const VIEWS = {
   outcrops: { eye: [14, 7.2, 20], target: [1, 3.8, -8] },
@@ -411,6 +423,7 @@ const VIEWS = {
   field: field.view,
   aftermath: aftermath.view,
   steppe: steppe.view,
+  ...icePieces.views,
   ...works.views,
 };
 const requestedView = new URLSearchParams(location.search).get('view');
@@ -425,6 +438,7 @@ createOrbitCamera({
   groundAt: (x, z) => {
     if (Math.hypot(x - grottoX, z - grottoZ) < 18) return grottoFloor;
     if (Math.hypot(x - WORKS.x, z - WORKS.z) < 69) return works.floorAt(x, z);
+    if (Math.hypot(x - CREVASSE.x, z - CREVASSE.z) < 42) return icePieces.floorAt(x, z);
     return groundAt(x, z);
   },
   minClearance: 1.5,
@@ -439,6 +453,7 @@ function frameLoop(ms) {
   waterFalls.setTime(t);
   dustCurtain.update(t, 0.85, 0.9);
   works.update(t);
+  icePieces.update(t);
   field.update(camera.position);
   renderer.render(scene, camera);
   requestAnimationFrame(frameLoop);

@@ -1,14 +1,14 @@
 /**
  * Vessels any world on water might have, as specs for the ship kit (createShipKit): a one-masted cargo boat, an open rowing and
- * sailing boat, a three-masted ship, and a galley under oars. A world adds its own kinds beside them, or builds from its own
- * table alone; these are starting points, in metres in the ship's frame (middle on the waterline, bow to -z, starboard +x),
- * colours as sRGB hex.
+ * sailing boat, a shallow-draught clinker longboat under oars and a single square sail, a three-masted ship, and a galley under
+ * oars. A world adds its own kinds beside them, or builds from its own table alone; these are starting points, in metres in the
+ * ship's frame (middle on the waterline, bow to -z, starboard +x), colours as sRGB hex.
  * @module
  */
 
 /**
  * The kit's presets, by name.
- * @type {Record<'cog' | 'rowingBoat' | 'threeMaster' | 'galley', object>}
+ * @type {Record<'cog' | 'rowingBoat' | 'longboat' | 'threeMaster' | 'galley', object>}
  */
 export const SHIP_PRESETS = {
   // A beamy cargo boat, clinker-built: one mast with a square sail, a deckhouse aft and a hatch over her hold.
@@ -55,6 +55,29 @@ export const SHIP_PRESETS = {
     masts: [{ z: -1.1, height: 3.8, rig: 'lateen', yard: [5.6, 0.95, 0.8] }],
     oars: { banks: [0.54], n: 1, z: 0.55, gap: 0, reach: [0.8, 1.9] },
     gear: ['tiller', 'oars', 'nets'],
+  },
+  // A shallow-draught double-ended clinker longboat: high curved stems, open rowing thwarts, one square-rigged mast and a bank of oars a side.
+  longboat: {
+    len: 17,
+    L: 8.5,
+    beam: 1.9,
+    draught: 0.55,
+    waist: 0.28,
+    rail: 0.62,
+    sheer: [0.85, 0.78],
+    rake: [0.16, 0.14],
+    stern: 'pointed',
+    build: 'clinker',
+    strakes: 8,
+    open: true,
+    thwarts: [-0.52, -0.34, -0.16, 0.02, 0.2, 0.38, 0.56],
+    hull: 0x4f4338,
+    deckTone: 0x766652,
+    paint: [0, 0, 0x3a342e],
+    sail: 0xc4b9a0,
+    masts: [{ z: -0.4, height: 10.4, rig: 'square', yards: [[0.84, 3.8, 5.8]] }],
+    oars: { banks: [0.68], n: 7, z: -4.4, gap: 1.45, reach: [1.1, 2.7] },
+    gear: ['steering', 'sweeps', 'anchors', 'fenders', 'coils'],
   },
   // A deep-sea ship, carvel-built: a forecastle and a raised quarterdeck, three square-rigged masts, a crow's nest at the main.
   threeMaster: {

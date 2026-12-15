@@ -46,7 +46,7 @@ export const PLAIN_HOUSE_STYLE = Object.freeze({
  *
  * A house's spec: `{ x, y, z, w, d, h, rot, style, form, col, rc, seed, rise, turn, chim, streetLit, ruin, lean, n, ... }` (metres,
  * radians, linear colours `col` for its walls and `rc` its roof, `seed` its random stream). `form` names a form: `gable`
- * (the default), `hip`, `body`, `flat`, `round`, `tower`, `dome`, `courtyard`, `keep` (an old stronghold's great tower on a
+ * (the default), `hip`, `body`, `flat`, `round`, `roundhouse`, `longhouse`, `tower`, `dome`, `courtyard`, `keep` (an old stronghold's great tower on a
  * battered base, few deep openings, a crenellated parapet and leads or a dome: house-kit-keep.js, its look the spec's `keep`), or
  * one of `forms`; a spec whose `ruin` is
  * under 1 is built as a ruin. `build` names one of `builds` (built in place of a house: street clutter, or `minaret`, a slender

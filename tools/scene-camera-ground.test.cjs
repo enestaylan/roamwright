@@ -274,3 +274,46 @@ test('checkCatalogCameraGround filters by only/skip and formats deterministic te
 
   assert.equal(collapseViolationSpans([], 0.5).length, 0);
 });
+
+test('checkSceneCameraGround replays state steps via onState and restores default state afterward', () => {
+  let active = 'surface';
+  const transitions = [];
+  const groundAt = () => (active === 'cavern' ? -20 : 25);
+  const resolveAnchor = () => ({ x: 0, y: 25, z: 0 });
+  const scene = {
+    id: 'cavern_cut',
+    dur: 6,
+    steps: [[3, 'state', 'cavern']],
+    cam: [
+      [0, 0, 2, 0, 0, 1, 5, 1],
+      [2.5, 0, 2, 0, 0, 1, 5, 0],
+      // eye is y = 25 + (-43) = -18, which is +2 m above cavern floor (-20)
+      [3, 0, -43, 0, 0, -44, 5, 1],
+      [6, 0, -43, 0, 0, -44, 5, 0],
+    ],
+  };
+  const result = checkSceneCameraGround(scene, {
+    groundAt,
+    resolveAnchor,
+    onState: next => {
+      active = next ?? 'surface';
+      transitions.push(next);
+    },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.minClearance, 2);
+  assert.equal(active, 'surface');
+  assert.deepEqual(transitions, ['cavern', null]);
+
+  const hooks = [];
+  checkCatalogCameraGround([scene], {
+    groundAt,
+    resolveAnchor,
+    beforeScene: ev => hooks.push(`before:${ev.id}`),
+    afterScene: ev => hooks.push(`after:${ev.id}`),
+    onState: next => {
+      active = next ?? 'surface';
+    },
+  });
+  assert.deepEqual(hooks, ['before:cavern_cut', 'after:cavern_cut']);
+});

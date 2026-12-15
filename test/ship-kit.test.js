@@ -253,3 +253,19 @@ test('ship meshes raise a ship and her pulling oars from the page', async () => 
   });
   assert.ok(checked >= 3);
 });
+
+test('longboat preset builds a shallow double-ended clinker hull with one mast and oar banks', () => {
+  const spec = SHIP_PRESETS.longboat;
+  assert.ok(spec, 'longboat preset exists');
+  assert.equal(spec.stern, 'pointed');
+  assert.equal(spec.build, 'clinker');
+  assert.equal(spec.masts.length, 1);
+  assert.ok(spec.draught < 0.8, 'shallow draught');
+  const ports = oarPorts(spec, shipLines(spec));
+  assert.equal(ports.length, spec.oars.n * 2, 'oar bank along both sides');
+  const meshes = createShipMeshes({ kit: createShipKit() });
+  const built = meshes.buildShip(spec, { moving: true });
+  const oars = meshes.raiseOars(built.group, spec, built.lines);
+  assert.ok(oars && typeof oars.pull === 'function');
+  oars.pull(0.3);
+});
