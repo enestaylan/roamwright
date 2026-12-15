@@ -1,32 +1,57 @@
 // Generic streamed-set frame-hold audit built on a Roamwright page driver: raises each declared lazy set
-// on a land in turn while the visitor stands still, measures the longest animation frame held during each build,
-// and fails if any set exceeds the frame-hold limit (ms), throws (a page error while it rose: the run stops there, naming it),
-// or does not stand within its deadline (it is recorded as timed out and the next set is raised).
+// on one or more lands in turn inside a single browser while the visitor stands still, measures the longest
+// animation frame held during each build, and fails if any set exceeds the frame-hold limit (ms), throws (a page
+// error while it rose: the run stops that land there, naming it), or does not stand within its deadline.
+// With `--compare=<addr:id,id;...>`, verifies only the named sets against a reference build (`<ENV>_BASE2`) in
+// the same browser (reference, candidate, reference), failing only sets that newly hold on the candidate.
 //
 //   const { runSetCost } = require('roamwright/tools/set-cost.cjs');
 //   const ok = await runSetCost(driver, { defaultAddress: 'location/harbour', argv: process.argv.slice(2) });
 'use strict';
 
 /**
- * Parses CLI arguments `[address] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>]`
+ * Parses CLI arguments `[address[,address2,...]] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>] [--compare=<addr:id,id;...>]`
  * for `runSetCost`.
- * Listed ids are raised in the order listed; otherwise `--order` picks the order of the declared sets: as declared, the
- * last first, or shuffled by a numeric seed (a set that holds only when raised after another shows in another order).
+ * Comma-separated addresses share one browser launch and context. Listed ids are raised in the order listed; otherwise
+ * `--order` picks the order of the declared sets: as declared, the last first, or shuffled by a numeric seed.
  *
  * @param {string[]} argv Raw CLI arguments (excluding `node` and script path).
  * @param {string} [defaultAddress=''] Fallback address when none is passed.
- * @returns {{ address: string, only: string[], spaces: string[], order: string }}
+ * @returns {{ address: string, addresses: string[], only: string[], spaces: string[], order: string, trace: string,
+ *   compare: Array<{ address: string, only: string[] }> }}
  */
 function parseSetCostArgs(argv, defaultAddress = '') {
   const flag = name => argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? '';
-  const [address = defaultAddress, onlyRaw = ''] = argv.filter(arg => !arg.startsWith('--'));
+  const [addressRaw = defaultAddress, onlyRaw = ''] = argv.filter(arg => !arg.startsWith('--'));
+  const addresses = addressRaw ? addressRaw.split(',').filter(Boolean) : [];
   const spaceRaw = flag('spaces');
+  const compareRaw = flag('compare');
+  const compare = compareRaw
+    ? compareRaw
+        .split(';')
+        .map(part => part.trim())
+        .filter(Boolean)
+        .map(part => {
+          const sep = part.indexOf(':');
+          if (sep === -1) return { address: part, only: [] };
+          return {
+            address: part.slice(0, sep),
+            only: part
+              .slice(sep + 1)
+              .split(',')
+              .filter(Boolean),
+          };
+        })
+        .filter(entry => entry.address)
+    : [];
   return {
-    address,
+    address: addresses[0] ?? '',
+    addresses,
     only: onlyRaw ? onlyRaw.split(',').filter(Boolean) : [],
     spaces: spaceRaw ? spaceRaw.split(',').filter(Boolean) : [],
     order: flag('order') || 'declared',
     trace: flag('trace'),
+    compare,
   };
 }
 
@@ -61,154 +86,324 @@ function formatSetCostReport(rows, { address = '', limitMs = 40 } = {}) {
 }
 
 /**
- * Raises every declared lazy set on `address` (or the subset in `only`, in its order) and reports frame-hold times. With `--spaces`, it also times each standalone space's first build and its leave-and-rebuild.
- * A raise that has not settled within `timeoutMs` is recorded as timed out and the next set is raised; a page error (an
- * uncaught error or rejection) while a set rises is recorded against that set and ends the run there, so that a builder
- * that throws inside a frame or a timer, and never settles its promise, fails in seconds and is named.
+ * Compares candidate and reference (two runs) measurements for sets that held on an initial pass.
+ * A set fails only when it threw, timed out, or held again on the candidate while holding in neither reference run.
+ *
+ * @param {Array<{ address: string, candidate: Array<object>, ref: Array<Array<object>> }>} results
+ * @param {object} [options]
+ * @param {number} [options.limitMs=40] Longest acceptable frame in milliseconds.
+ * @returns {{ entries: Array<{ address: string, heldCandidate: string[], heldRef: string[], newly: string[], failed: boolean }>,
+ *   lines: string[], failed: boolean }}
+ */
+function formatSetCompareReport(results, { limitMs = 40 } = {}) {
+  const entries = [];
+  const lines = [];
+  let failed = false;
+  for (const item of results) {
+    const cand = item.candidate || [];
+    const refRows = (item.ref || []).flat();
+    const heldCandidate = [...new Set(cand.filter(r => r.ms > limitMs).map(r => r.id))].sort();
+    const heldRef = [...new Set(refRows.filter(r => r.ms > limitMs).map(r => r.id))].sort();
+    const refSet = new Set(heldRef);
+    const threw = cand.filter(r => r.error);
+    const timedOut = cand.filter(r => r.timedOut && !r.error);
+    const newly = heldCandidate.filter(id => !refSet.has(id));
+    const entryFailed = threw.length + timedOut.length + newly.length > 0;
+    if (entryFailed) failed = true;
+    entries.push({ address: item.address, heldCandidate, heldRef, newly, failed: entryFailed });
+    lines.push(
+      `compare ${item.address}: held on candidate: ${heldCandidate.join(' ')} | on reference, in either of two runs: ${heldRef.join(' ')}`,
+    );
+    for (const r of threw) lines.push(`FAILED: PAGE ERROR on ${item.address} as ${r.id} was raised: ${r.error}`);
+    if (timedOut.length)
+      lines.push(`FAILED: ${item.address}: ${timedOut.map(r => r.id).join(', ')} did not answer before the deadline (timed out)`);
+    if (newly.length) {
+      lines.push(
+        `FAILED: ${item.address}: ${newly.join(', ')} newly held a frame (twice on the candidate, in neither of two runs on the reference): give the builder breaths between its parts`,
+      );
+    } else if (!entryFailed) {
+      lines.push(`OK: ${item.address}: no set newly holds a frame`);
+    }
+  }
+  return { entries, lines, failed };
+}
+
+/**
+ * Measures declared lazy sets (or `only` / `spaces`) on one route inside an existing page, waiting on smooth animation
+ * frames instead of fixed multi-second sleeps.
+ *
+ * @param {object} driver Page driver from `createPageDriver`.
+ * @param {object} page Playwright page instance reused across lands.
+ * @param {object} options Measurement options for this land.
+ * @returns {Promise<Array<{ id: string, ms: number, took: number, stood: boolean, timedOut?: boolean, error?: string }>>}
+ */
+async function measureAddress(
+  driver,
+  page,
+  { base, address, only, spaces, order, settleMs, pauseMs, closeCardSelector, timeoutMs, freshBlank = false },
+) {
+  const { contract: debug, enter, routeUrl } = driver;
+  if (freshBlank) await page.goto('about:blank');
+  // Avoid cache-busting query timestamps across lands so the browser keeps HTTP, V8 bytecode and shader caches warm.
+  await enter(page, routeUrl(address, { base, bust: false }), { waitUntil: 'domcontentloaded', direct: true });
+  return page.evaluate(
+    async ({ d, filter, spaceIds, settle, pause, closeSel, deadline, order }) => {
+      const g = window[d];
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const frame = () => new Promise(requestAnimationFrame);
+      const SMOOTH_MS = 30;
+      // Waits for a short floor then consecutive smooth animation frames (capped at maxMs) rather than sleeping blindly.
+      const waitSmooth = async (minMs, maxMs, smoothNeeded) => {
+        const start = performance.now();
+        if (minMs > 0) await wait(minMs);
+        let last = await frame();
+        let streak = 0;
+        while (performance.now() - start < maxMs) {
+          const now = await frame();
+          const dt = now - last;
+          last = now;
+          if (dt <= SMOOTH_MS) {
+            if (++streak >= smoothNeeded) return;
+          } else {
+            streak = 0;
+          }
+        }
+      };
+
+      g.holdQuality(true);
+      document.querySelector(closeSel)?.click();
+      // Skip the post-entry settle when a land declares no lazy sets and no standalone spaces were requested.
+      if (g.sets.declared().length > 0 || spaceIds.length > 0) {
+        await waitSmooth(Math.min(300, settle), settle, 6);
+      }
+
+      const out = [];
+      let threw = false;
+      const measure = async (id, raise, suffix = '') => {
+        await waitSmooth(Math.min(32, pause), pause, 3);
+        let last = await frame();
+        let longest = 0;
+        let going = true;
+        let error = null;
+        const onError = e => {
+          const reason = e.error ?? e.reason ?? e.message;
+          error ??= String(reason?.message ?? reason ?? 'an error').slice(0, 200);
+        };
+        addEventListener('error', onError);
+        addEventListener('unhandledrejection', onError);
+        const began = performance.now();
+        let stood = false;
+        const raised = Promise.resolve()
+          .then(raise)
+          .then(
+            ok => (stood = !!ok),
+            e => onError({ error: e }),
+          )
+          .finally(() => (going = false));
+        try {
+          while (going && !error && performance.now() - began < deadline) {
+            const t = await frame();
+            longest = Math.max(longest, t - last);
+            last = t;
+          }
+          if (!going) await raised;
+        } finally {
+          removeEventListener('error', onError);
+          removeEventListener('unhandledrejection', onError);
+        }
+        const row = { id: id + suffix, ms: Math.round(longest), took: Math.round(performance.now() - began), stood };
+        if (error) {
+          row.error = error;
+          threw = true;
+        } else if (going) row.timedOut = true;
+        out.push(row);
+      };
+
+      // Seeded stream for a shuffled order (mulberry32), so an order that held can be raised again.
+      let seed = Number(order) >>> 0;
+      const random = () => {
+        seed = (seed + 0x6d2b79f5) >>> 0;
+        let t = seed;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      if (filter.length)
+        for (const id of filter) {
+          if (threw) break;
+          if (g.sets.declared().some(s => s.id === id)) await measure(id, () => g.sets.raise(id));
+        }
+      else if (!spaceIds.length)
+        while (!threw) {
+          // A set may declare others as the land fills in, so query declared sets afresh each turn.
+          const left = g.sets.declared().filter(s => !out.some(r => r.id === s.id));
+          if (!left.length) break;
+          const next =
+            order === 'declared' ? left[0] : order === 'reverse' ? left[left.length - 1] : left[Math.floor(random() * left.length)];
+          await measure(next.id, () => g.sets.raise(next.id));
+        }
+      for (const id of threw ? [] : spaceIds) {
+        if (typeof g.enterVision !== 'function' || typeof g.leaveVision !== 'function')
+          throw new Error('this page has no standalone-space journey');
+        await measure(id, () => g.enterVision(id).then(() => g.space.id === id));
+        g.leaveVision();
+        for (let i = 0; i < 3600 && !g.space.flyable; i++) await wait(50);
+        await measure(id, () => g.enterVision(id).then(() => g.space.id === id), ' (rebuild)');
+        g.leaveVision();
+        for (let i = 0; i < 3600 && !g.space.flyable; i++) await wait(50);
+      }
+      return out;
+    },
+    {
+      d: debug,
+      filter: only,
+      spaceIds: spaces,
+      settle: settleMs,
+      pause: pauseMs,
+      closeSel: closeCardSelector,
+      deadline: timeoutMs,
+      order,
+    },
+  );
+}
+
+/**
+ * Raises every declared lazy set on one or more addresses (or the subset in `only`, in its order) inside one browser
+ * launch and reports frame-hold times. With `--compare`, runs targeted verification against `<ENV>_BASE2` (reference,
+ * candidate, reference) for only the specified held set ids per address.
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} [options]
- * @param {string[]} [options.argv=[]] CLI arguments (`[address] [id,id,...] [--spaces=id,id,...] [--order=...] [--trace=<file>]`).
+ * @param {string[]} [options.argv=[]] CLI arguments (`[address[,...]] [id,id,...] [--spaces=...] [--order=...] [--trace=<file>] [--compare=...]`).
  * @param {string} [options.defaultAddress=''] Default route address.
  * @param {number} [options.limitMs=40] Frame-hold failure limit in milliseconds.
- * @param {number} [options.settleMs=6000] Wait after entry so nearby sets finish before measuring.
- * @param {number} [options.pauseMs=600] Cooldown between consecutive set builds.
+ * @param {number} [options.settleMs=4000] Maximum wait after entry for smooth arrival frames before measuring.
+ * @param {number} [options.pauseMs=600] Maximum cooldown between consecutive set builds while waiting for smooth frames.
  * @param {string} [options.closeCardSelector='#card-x'] Optional arrival card close button id/selector.
  * @param {number} [options.timeoutMs=60000] How long a set's raise may take before it is recorded as timed out.
- * @returns {Promise<boolean>} True when no set exceeded `limitMs`, timed out or threw.
+ * @returns {Promise<boolean>} True when no set exceeded `limitMs` (or newly held in `--compare` mode), timed out or threw.
  */
 async function runSetCost(
   driver,
-  { argv = [], defaultAddress = '', limitMs = 40, settleMs = 6000, pauseMs = 600, closeCardSelector = '#card-x', timeoutMs = 60000 } = {},
+  { argv = [], defaultAddress = '', limitMs = 40, settleMs = 4000, pauseMs = 600, closeCardSelector = '#card-x', timeoutMs = 60000 } = {},
 ) {
-  const { chromium, shell, BASE, GPU, contract: debug, enter, applyStorage, routeUrl } = driver;
-  const { address, only, spaces, order, trace } = parseSetCostArgs(argv, defaultAddress);
+  const { chromium, shell, BASE, GPU, env, applyStorage, printLog, closeBrowser } = driver;
+  const { addresses, only, spaces, order, trace, compare } = parseSetCostArgs(argv, defaultAddress);
   const browser = await chromium.launch({ executablePath: shell, ...GPU });
   try {
-    const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
-    await applyStorage(ctx, { quality: 'high', muted: '1' });
-    const page = await ctx.newPage();
-    page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 200)));
-    await enter(page, routeUrl(address, { base: BASE }), { waitUntil: 'load', direct: true });
-    await page.waitForTimeout(settleMs);
-    // a Chromium trace of the raises alone (after the settle), with JS samples, so a held frame can be read in DevTools'
-    // Performance panel or chrome://tracing: which call, shader compile or upload took it
-    if (trace)
-      await browser.startTracing(page, {
-        path: trace,
-        screenshots: false,
-        categories: [
-          'devtools.timeline',
-          'disabled-by-default-devtools.timeline',
-          'disabled-by-default-devtools.timeline.frame',
-          'disabled-by-default-v8.cpu_profiler',
-          'v8.execute',
-          'blink',
-          'gpu',
-          'toplevel',
-        ],
-      });
-    const rows = await page.evaluate(
-      async ({ d, filter, spaceIds, pause, closeSel, deadline, order }) => {
-        const g = window[d];
-        const wait = ms => new Promise(r => setTimeout(r, ms));
-        const frame = () => new Promise(requestAnimationFrame);
-        const out = [];
-        let threw = false;
-        // Raises one set and records its longest frame. It stops waiting when the raise settles, when a page error is
-        // thrown (a builder failing in a frame or a timer never settles its promise), or at the deadline.
-        const measure = async (id, raise, suffix = '') => {
-          await wait(pause);
-          let last = await frame();
-          let longest = 0;
-          let going = true;
-          let error = null;
-          const onError = e => {
-            const reason = e.error ?? e.reason ?? e.message;
-            error ??= String(reason?.message ?? reason ?? 'an error').slice(0, 200);
-          };
-          addEventListener('error', onError);
-          addEventListener('unhandledrejection', onError);
-          const began = performance.now();
-          let stood = false;
-          const raised = Promise.resolve()
-            .then(raise)
-            .then(
-              ok => (stood = !!ok),
-              e => onError({ error: e }),
-            )
-            .finally(() => (going = false));
-          try {
-            while (going && !error && performance.now() - began < deadline) {
-              const t = await frame();
-              longest = Math.max(longest, t - last);
-              last = t;
-            }
-            if (!going) await raised;
-          } finally {
-            removeEventListener('error', onError);
-            removeEventListener('unhandledrejection', onError);
-          }
-          const row = { id: id + suffix, ms: Math.round(longest), took: Math.round(performance.now() - began), stood };
-          if (error) {
-            row.error = error;
-            threw = true;
-          } else if (going) row.timedOut = true;
-          out.push(row);
-        };
-        g.holdQuality(true);
-        document.querySelector(closeSel)?.click();
-        // a seeded stream for a shuffled order (mulberry32), so an order that held can be raised again
-        let seed = Number(order) >>> 0;
-        const random = () => {
-          seed = (seed + 0x6d2b79f5) >>> 0;
-          let t = seed;
-          t = Math.imul(t ^ (t >>> 15), t | 1);
-          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-        if (filter.length)
-          for (const id of filter) {
-            if (threw) break;
-            if (g.sets.declared().some(s => s.id === id)) await measure(id, () => g.sets.raise(id));
-          }
-        else if (!spaceIds.length)
-          while (!threw) {
-            // the declared sets not yet raised; a set may declare others as the land fills in, so asked afresh each turn
-            const left = g.sets.declared().filter(s => !out.some(r => r.id === s.id));
-            if (!left.length) break;
-            const next =
-              order === 'declared' ? left[0] : order === 'reverse' ? left[left.length - 1] : left[Math.floor(random() * left.length)];
-            await measure(next.id, () => g.sets.raise(next.id));
-          }
-        for (const id of threw ? [] : spaceIds) {
-          if (typeof g.enterVision !== 'function' || typeof g.leaveVision !== 'function')
-            throw new Error('this page has no standalone-space journey');
-          await measure(id, () => g.enterVision(id).then(() => g.space.id === id));
-          g.leaveVision();
-          for (let i = 0; i < 3600 && !g.space.flyable; i++) await wait(50);
-          await measure(id, () => g.enterVision(id).then(() => g.space.id === id), ' (rebuild)');
-          g.leaveVision();
-          for (let i = 0; i < 3600 && !g.space.flyable; i++) await wait(50);
-        }
-        return out;
-      },
-      { d: debug, filter: only, spaceIds: spaces, pause: pauseMs, closeSel: closeCardSelector, deadline: timeoutMs, order },
-    );
-    if (trace) {
-      await browser.stopTracing();
-      console.log(`trace written to ${trace}`);
+    const newBoundPage = async () => {
+      const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
+      await applyStorage(ctx, { quality: 'high', muted: '1' });
+      const page = await ctx.newPage();
+      page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 200)));
+      return page;
+    };
+
+    if (compare.length) {
+      const base2 = process.env[env + '_BASE2'];
+      if (!base2) throw new Error(`--compare requires ${env}_BASE2 (a reference build server)`);
+      // One page inside one context: different ports give candidate and reference separate IndexedDB caches
+      // while ensuring only one WebGL land ever draws at a time.
+      const page = await newBoundPage();
+      const results = [];
+      let loaded = false;
+      for (const item of compare) {
+        const ref1 = await measureAddress(driver, page, {
+          base: base2,
+          address: item.address,
+          only: item.only,
+          spaces: [],
+          order: 'declared',
+          settleMs,
+          pauseMs,
+          closeCardSelector,
+          timeoutMs,
+          freshBlank: loaded,
+        });
+        loaded = true;
+        const lane = await measureAddress(driver, page, {
+          base: BASE,
+          address: item.address,
+          only: item.only,
+          spaces: [],
+          order: 'declared',
+          settleMs,
+          pauseMs,
+          closeCardSelector,
+          timeoutMs,
+          freshBlank: true,
+        });
+        if (typeof printLog === 'function') await printLog(page);
+        const ref2 = await measureAddress(driver, page, {
+          base: base2,
+          address: item.address,
+          only: item.only,
+          spaces: [],
+          order: 'declared',
+          settleMs,
+          pauseMs,
+          closeCardSelector,
+          timeoutMs,
+          freshBlank: true,
+        });
+        results.push({ address: item.address, candidate: lane, ref: [ref1, ref2] });
+      }
+      const report = formatSetCompareReport(results, { limitMs });
+      for (const line of report.lines) console.log(line);
+      return !report.failed;
     }
-    if (order !== 'declared' && !only.length)
-      console.log(
-        `raised in ${order === 'reverse' ? 'reverse' : 'shuffled (seed ' + order + ')'} order: ${rows.map(r => r.id).join(', ')}`,
-      );
-    const report = formatSetCostReport(rows, { address, limitMs });
-    for (const line of report.lines) console.log(line);
-    return !report.failed;
+
+    const page = await newBoundPage();
+    let anyFailed = false;
+    for (let i = 0; i < addresses.length; i++) {
+      const addr = addresses[i];
+      if (addresses.length > 1) console.log(`--- ${addr} ---`);
+      if (trace && i === 0) {
+        await browser.startTracing(page, {
+          path: trace,
+          screenshots: false,
+          categories: [
+            'devtools.timeline',
+            'disabled-by-default-devtools.timeline',
+            'disabled-by-default-devtools.timeline.frame',
+            'disabled-by-default-v8.cpu_profiler',
+            'v8.execute',
+            'blink',
+            'gpu',
+            'toplevel',
+          ],
+        });
+      }
+      const rows = await measureAddress(driver, page, {
+        base: BASE,
+        address: addr,
+        only,
+        spaces,
+        order,
+        settleMs,
+        pauseMs,
+        closeCardSelector,
+        timeoutMs,
+        freshBlank: i > 0,
+      });
+      if (trace && i === addresses.length - 1) {
+        await browser.stopTracing();
+        console.log(`trace written to ${trace}`);
+      }
+      if (order !== 'declared' && !only.length)
+        console.log(
+          `raised in ${order === 'reverse' ? 'reverse' : 'shuffled (seed ' + order + ')'} order: ${rows.map(r => r.id).join(', ')}`,
+        );
+      const report = formatSetCostReport(rows, { address: addr, limitMs });
+      for (const line of report.lines) console.log(line);
+      if (report.failed) anyFailed = true;
+      // Print this land's page log before navigating to the next land (browser.close() prints the final land's log).
+      if (i < addresses.length - 1 && typeof printLog === 'function') await printLog(page);
+    }
+    return !anyFailed;
   } finally {
-    await browser.close();
+    await (typeof closeBrowser === 'function' ? closeBrowser(browser) : browser.close());
   }
 }
 
-module.exports = { parseSetCostArgs, formatSetCostReport, runSetCost };
+module.exports = { parseSetCostArgs, formatSetCostReport, formatSetCompareReport, runSetCost };

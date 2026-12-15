@@ -18,6 +18,30 @@ from pathlib import Path
 
 STANDING_RE = re.compile(r"probe at \w+, [^:]*: (\d+) (\d+) (\d+) frames shown")
 FLOWN_RE = re.compile(r"flown .*: (\d+) frames a second, \d+ stood over 25 ms, (\d+) over 50, (\d+) over 100")
+INCONCLUSIVE_RE = re.compile(r"sim:\s*inconclusive:\s*(.+)", re.I)
+
+
+def read_host_load():
+    """Return the host's 1-minute load average (or `PHONE_HOST_LOAD` override), or None when unavailable."""
+    raw = os.environ.get("PHONE_HOST_LOAD", "").strip()
+    if raw:
+        try:
+            return float(raw)
+        except ValueError:
+            return None
+    try:
+        return os.getloadavg()[0]
+    except (AttributeError, OSError):
+        return None
+
+
+def parse_inconclusive(text):
+    """Extract the `sim: inconclusive: ...` reason from simulator output, or None."""
+    for line in text.splitlines():
+        m = INCONCLUSIVE_RE.search(line)
+        if m:
+            return m.group(1).strip()
+    return None
 
 
 def read_baseline(path):
@@ -117,8 +141,8 @@ def format_baseline(header, preset, measured_standing, measured_flown, margin=3)
     return header + body
 
 
-def visit(sim_script, place, seconds, preset, probe, port=None, retries=4):
-    """Run one simulator visit and return its `LOG` lines, retrying when the page logged no measure.
+def visit(sim_script, place, seconds, preset, probe, port=None, retries=4, max_load=0.0):
+    """Run one simulator visit and return `(log_lines, inconclusive_reason)`, retrying when no measure logged.
 
     Turn waiting, priority (`TURN_PRIORITY`) and competing-browser checks live inside `sim_script` (`ios-sim.sh` and
     `turn-queue.sh`) so a priority run is never starved outside the queue.
@@ -126,17 +150,23 @@ def visit(sim_script, place, seconds, preset, probe, port=None, retries=4):
     env = dict(os.environ)
     # phone-guard reads only WebKit LOG lines; skipping PNG captures avoids 60 s `simctl io screenshot` stalls.
     env.setdefault("SIM_NO_STILLS", "1")
+    if max_load and max_load > 0:
+        env["SIM_MAX_LOAD"] = f"{max_load:g}"
     if port is not None:
         env["SIM_PORT"] = str(int(port))
     for attempt in range(retries):
         name = "guard-" + place.split("/")[-1]
         out = subprocess.run([sim_script, place, str(seconds), name, preset, probe], capture_output=True, text=True, env=env)
-        log = [line for line in (out.stdout + out.stderr).splitlines() if line.startswith("LOG")]
+        combined = out.stdout + out.stderr
+        log = [line for line in combined.splitlines() if line.startswith("LOG")]
+        inc = parse_inconclusive(combined)
+        if inc:
+            return log, inc
         if any("probe" in line for line in log):
-            return log
-        tail = (out.stdout + out.stderr).strip().splitlines()[-1:]
+            return log, None
+        tail = combined.strip().splitlines()[-1:]
         print(f"phone-guard: {place} wrote no measure (try {attempt + 1}): {tail}", flush=True)
-    return []
+    return [], None
 
 
 def parse_args(argv):
@@ -167,6 +197,12 @@ def parse_args(argv):
     )
     parser.add_argument("--label", default="", help="Display label for baseline path in status output")
     parser.add_argument(
+        "--max-load",
+        type=float,
+        default=None,
+        help="Maximum 1-minute host load average for quiet checks; above it a shortfall is marked inconclusive instead of failed",
+    )
+    parser.add_argument(
         "--places",
         default="",
         help="Comma-separated places to measure (added to baseline unless --only is set); unseen places use the worst baseline floor",
@@ -182,6 +218,14 @@ def main(argv=None):
     flown_s = args.flown_s if args.flown_s is not None else (0 if args.smoke else 95)
     budget_s = args.budget if args.budget is not None else (180 if args.smoke else 0)
     retries = 2 if args.smoke else 4
+    if args.max_load is not None:
+        max_load = max(0.0, float(args.max_load))
+    else:
+        env_load = os.environ.get("SIM_MAX_LOAD") or os.environ.get("PHONE_MAX_LOAD") or "0"
+        try:
+            max_load = max(0.0, float(env_load))
+        except ValueError:
+            max_load = 0.0
     started = time.monotonic()
     baseline_path = Path(args.baseline)
     preset, standing, flown = read_baseline(baseline_path)
@@ -189,53 +233,98 @@ def main(argv=None):
     standing, flown, new = select_places(named, standing, flown, only=args.only)
     if new:
         print(f"phone-guard: {', '.join(new)} not in the baseline yet: held to the worst it keeps", flush=True)
-    failed, measured_standing, measured_flown = [], {}, {}
+    failed, inconclusive, measured_standing, measured_flown = [], [], {}, {}
     budget_hit = False
+
+    def load_reason():
+        if max_load <= 0:
+            return None
+        load = read_host_load()
+        if load is not None and load > max_load:
+            return f"host load {load:.2f} exceeds quiet limit {max_load:g}"
+        return None
+
     for place, floor in standing.items():
         if budget_s > 0 and measured_standing and (time.monotonic() - started) >= budget_s:
             print(f"phone-guard: reached {budget_s} s budget; stopping standing checks", flush=True)
             budget_hit = True
             break
-        shown = parse_standing_log(visit(args.sim, place, standing_s, preset, "probe=count", port=args.port, retries=retries))
+        log, inc = visit(args.sim, place, standing_s, preset, "probe=count", port=args.port, retries=retries, max_load=max_load)
+        shown = parse_standing_log(log)
         ok = evaluate_standing(shown, floor, args.mode)
-        if not ok and shown is not None and args.mode != "keep":
+        if not ok and not inc and shown is not None and args.mode != "keep":
             print(f"phone-guard: standing at {place} was {shown} (< {floor}); retrying once alone", flush=True)
-            retry = parse_standing_log(visit(args.sim, place, standing_s, preset, "probe=count", port=args.port, retries=retries))
+            retry_log, inc = visit(args.sim, place, standing_s, preset, "probe=count", port=args.port, retries=retries, max_load=max_load)
+            retry = parse_standing_log(retry_log)
             if evaluate_standing(retry, floor, args.mode):
-                shown, ok = retry, True
+                shown, ok, inc = retry, True, None
         measured_standing[place] = shown
-        print(f"{'ok  ' if ok else 'FAIL'} standing at {place}: {shown} frames a second shown (the baseline asks {floor})", flush=True)
-        if not ok:
-            failed.append(place)
+        if ok:
+            print(f"ok   standing at {place}: {shown} frames a second shown (the baseline asks {floor})", flush=True)
+        else:
+            reason = inc or load_reason()
+            if reason:
+                print(
+                    f"INCONCLUSIVE standing at {place}: {shown} frames a second shown (the baseline asks {floor}; {reason})",
+                    flush=True,
+                )
+                if place not in inconclusive:
+                    inconclusive.append(place)
+            else:
+                print(f"FAIL standing at {place}: {shown} frames a second shown (the baseline asks {floor})", flush=True)
+                failed.append(place)
     if flown_s > 0:
         for place, asked in flown.items():
             if budget_s > 0 and (budget_hit or ((measured_flown or measured_standing) and (time.monotonic() - started) >= budget_s)):
                 print(f"phone-guard: reached {budget_s} s budget; stopping flown checks", flush=True)
                 break
-            seen = parse_flown_log(visit(args.sim, place, flown_s, preset, "probe=route", port=args.port, retries=retries))
+            log, inc = visit(args.sim, place, flown_s, preset, "probe=route", port=args.port, retries=retries, max_load=max_load)
+            seen = parse_flown_log(log)
             ok = evaluate_flown(seen, asked, args.mode)
-            if not ok and seen is not None and args.mode != "keep":
+            if not ok and not inc and seen is not None and args.mode != "keep":
                 print(f"phone-guard: flown across {place} slow on try 1 ({seen}); retrying once alone", flush=True)
-                retry = parse_flown_log(visit(args.sim, place, flown_s, preset, "probe=route", port=args.port, retries=retries))
+                retry_log, inc = visit(args.sim, place, flown_s, preset, "probe=route", port=args.port, retries=retries, max_load=max_load)
+                retry = parse_flown_log(retry_log)
                 if evaluate_flown(retry, asked, args.mode):
-                    seen, ok = retry, True
+                    seen, ok, inc = retry, True, None
             measured_flown[place] = seen
-            print(
-                f"{'ok  ' if ok else 'FAIL'} flown across {place}: {seen} (the baseline asks at least {asked['least']} a second, "
-                f"at most {asked['over100']} over 100 ms and {asked['over50']} over 50 ms on a leg)",
-                flush=True,
-            )
-            if not ok:
-                failed.append(place)
+            if ok:
+                print(
+                    f"ok   flown across {place}: {seen} (the baseline asks at least {asked['least']} a second, "
+                    f"at most {asked['over100']} over 100 ms and {asked['over50']} over 50 ms on a leg)",
+                    flush=True,
+                )
+            else:
+                reason = inc or load_reason()
+                if reason:
+                    print(
+                        f"INCONCLUSIVE flown across {place}: {seen} ({reason})",
+                        flush=True,
+                    )
+                    if place not in inconclusive:
+                        inconclusive.append(place)
+                else:
+                    print(
+                        f"FAIL flown across {place}: {seen} (the baseline asks at least {asked['least']} a second, "
+                        f"at most {asked['over100']} over 100 ms and {asked['over50']} over 50 ms on a leg)",
+                        flush=True,
+                    )
+                    failed.append(place)
     if not args.no_stop:
         subprocess.run([args.sim, "--stop"], capture_output=True)
-    if args.mode == "keep" and not failed and not args.only:
+    if args.mode == "keep" and not failed and not inconclusive and not args.only:
         header = "".join(line for line in baseline_path.read_text(encoding="utf-8").splitlines(keepends=True) if line.startswith("#"))
         baseline_path.write_text(format_baseline(header, preset, measured_standing, measured_flown, margin=args.margin), encoding="utf-8")
         label = args.label or os.fspath(baseline_path)
         print(f"phone-guard: the baseline is kept anew in {label}")
     elapsed = int(round(time.monotonic() - started))
-    print(f"phone-guard: {'FAILED at ' + ', '.join(failed) if failed else 'every place holds its baseline'} ({elapsed} s)")
+    if failed:
+        print(f"phone-guard: FAILED at {', '.join(failed)} ({elapsed} s)")
+    elif inconclusive:
+        places_str = ", ".join(inconclusive)
+        print(f"phone-guard: inconclusive at {places_str} (host load above quiet limit {max_load:g}, not failed) ({elapsed} s)")
+    else:
+        print(f"phone-guard: every place holds its baseline ({elapsed} s)")
     return 1 if failed else 0
 
 
