@@ -175,3 +175,132 @@ test('a dead priority waiter is swept and does not block normal waiters', t => {
   assert.equal(sh(`turn_take ${JSON.stringify(turn)} 10 && turn_give ${JSON.stringify(turn)}`).status, 0);
   assert.deepEqual(fs.readdirSync(turn + '.queue'), []);
 });
+
+test('a 3-run batch yields to a priority waiter after run 1 and finishes ahead of later normal waiters', async t => {
+  const { root, turn } = place(t);
+  const quiet = path.join(root, 'quiet');
+  const log = path.join(root, 'order');
+  const run1Started = path.join(root, 'run1-started');
+  const releaseRun1 = path.join(root, 'release-run1');
+  const queueDir = turn + '.queue';
+
+  const waitFor = async (check, label) => {
+    const deadline = Date.now() + 10000;
+    while (Date.now() < deadline) {
+      if (check()) return;
+      await sleep(25);
+    }
+    throw new Error(`timed out waiting for ${label}`);
+  };
+
+  const batchScript = `
+    set -eu
+    . ${JSON.stringify(QUEUE)}
+    busy() { quiet_held ${JSON.stringify(quiet)}; }
+    turn_take ${JSON.stringify(turn)} 20 busy
+    quiet_take ${JSON.stringify(quiet)}
+    trap 'quiet_give ${JSON.stringify(quiet)}; turn_give ${JSON.stringify(turn)}' EXIT
+    for i in 1 2 3; do
+      if [ "$i" -gt 1 ] && turn_priority_waiting ${JSON.stringify(turn)}; then
+        echo batch-yield >>${JSON.stringify(log)}
+        turn_yield ${JSON.stringify(turn)} 20 busy ${JSON.stringify(quiet)}
+      fi
+      echo "batch-$i" >>${JSON.stringify(log)}
+      if [ "$i" = 1 ]; then
+        : >${JSON.stringify(run1Started)}
+        until [ -f ${JSON.stringify(releaseRun1)} ]; do sleep 0.02; done
+      else
+        sleep 0.05
+      fi
+    done
+  `;
+  const batchProc = new Promise(resolve => spawn('sh', ['-c', batchScript], { env }).on('exit', resolve));
+  await waitFor(() => fs.existsSync(run1Started), 'batch run 1 start');
+
+  // A normal waiter queues first during run 1, followed by a priority waiter.
+  const waiterScript = (name, extraEnv = {}) => {
+    const script = `
+      set -eu
+      . ${JSON.stringify(QUEUE)}
+      busy() { quiet_held ${JSON.stringify(quiet)}; }
+      turn_take ${JSON.stringify(turn)} 20 busy
+      quiet_take ${JSON.stringify(quiet)}
+      echo ${name} >>${JSON.stringify(log)}
+      sleep 0.15
+      quiet_give ${JSON.stringify(quiet)}
+      turn_give ${JSON.stringify(turn)}
+    `;
+    return new Promise(resolve => spawn('sh', ['-c', script], { env: { ...env, ...extraEnv } }).on('exit', resolve));
+  };
+
+  const normalProc = waiterScript('normal-after');
+  await waitFor(() => fs.existsSync(queueDir) && fs.readdirSync(queueDir).length >= 1, 'normal waiter ticket');
+  await sleep(20);
+  const prioProc = waiterScript('prio-gate', { TURN_PRIORITY: '1' });
+  await waitFor(() => fs.existsSync(queueDir) && fs.readdirSync(queueDir).length >= 2, 'priority waiter ticket');
+  fs.writeFileSync(releaseRun1, '');
+
+  assert.deepEqual(await Promise.all([batchProc, normalProc, prioProc]), [0, 0, 0]);
+  assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), [
+    'batch-1',
+    'batch-yield',
+    'prio-gate',
+    'batch-2',
+    'batch-3',
+    'normal-after',
+  ]);
+  assert.ok(!fs.existsSync(turn), 'turn released at end');
+  assert.ok(!fs.existsSync(quiet), 'quiet lock released at end');
+  assert.deepEqual(fs.readdirSync(queueDir), [], 'queue empty at end');
+});
+
+test('priority holders, nested holders, and dead priority tickets do not cause a yield', t => {
+  const { root, turn } = place(t);
+  const quiet = path.join(root, 'quiet');
+  const queueDir = turn + '.queue';
+
+  // 1. A dead priority ticket is swept and turn_priority_waiting returns 1.
+  fs.mkdirSync(queueDir, { recursive: true });
+  fs.writeFileSync(path.join(queueDir, `0-0000000001.000000-${deadPid()}`), '');
+  const deadCheck = sh(`turn_priority_waiting ${JSON.stringify(turn)}; echo $?`);
+  assert.equal(deadCheck.stdout.trim(), '1');
+  assert.deepEqual(fs.readdirSync(queueDir), []);
+
+  // 2. A priority holder (TURN_PRIORITY=1) never yields even when a live priority waiter is queued.
+  const live = spawn('sleep', ['30']);
+  t.after(() => live.kill());
+  const prioDirect = spawnSync(
+    'sh',
+    [
+      '-c',
+      `set -eu
+       . ${JSON.stringify(QUEUE)}
+       turn_take ${JSON.stringify(turn)} 5
+       quiet_take ${JSON.stringify(quiet)}
+       : >${JSON.stringify(queueDir)}/0-0000000003.000000-${live.pid}
+       turn_yield ${JSON.stringify(turn)} 1 '' ${JSON.stringify(quiet)}
+       [ "$(cat ${JSON.stringify(turn)}/pid)" = "$$" ]
+       [ -f ${JSON.stringify(quiet)} ]
+       quiet_give ${JSON.stringify(quiet)}
+       turn_give ${JSON.stringify(turn)}
+       rm -f ${JSON.stringify(queueDir)}/0-0000000003.000000-${live.pid}`,
+    ],
+    { encoding: 'utf8', env: { ...env, TURN_PRIORITY: '1' } },
+  );
+  assert.equal(prioDirect.status, 0, prioDirect.stderr);
+
+  // 3. A nested holder (TURN_NESTED=1) never yields.
+  const nestedDirect = sh(
+    `set -eu
+     turn_take ${JSON.stringify(turn)} 5
+     quiet_take ${JSON.stringify(quiet)}
+     : >${JSON.stringify(queueDir)}/0-0000000004.000000-${live.pid}
+     sh -c '. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 2; [ "$TURN_NESTED" = 1 ]; turn_yield ${JSON.stringify(turn)} 1 "" ${JSON.stringify(quiet)}'
+     [ "$(cat ${JSON.stringify(turn)}/pid)" = "$$" ]
+     [ -f ${JSON.stringify(quiet)} ]
+     quiet_give ${JSON.stringify(quiet)}
+     turn_give ${JSON.stringify(turn)}`,
+  );
+  assert.equal(nestedDirect.status, 0, nestedDirect.stderr);
+  live.kill();
+});
