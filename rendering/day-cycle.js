@@ -328,7 +328,7 @@ export function createDayCycle({
           pulse.duskGain * Math.exp(-(((t - pulse.duskHour) / pulse.duskWidth) ** 2));
       }
     }
-    fogFar.update(sp, scene.fog);
+    fogFar.update(sp, scene.fog, day);
     const mist = sp.flyable && sp.weather ? sp.weather.mist : null;
     if (hazeCfg.setMist) hazeCfg.setMist(mist ? sp.waterLevel : 0, mist ? mist.depth : 1, mist ? mist.thick * env.mist : 0);
 

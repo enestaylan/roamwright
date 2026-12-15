@@ -156,7 +156,7 @@ export function createTuftPatch({ camera, scene, currentSpace, density, tuftGeom
       }
       material.dispose();
     }
-    return { update, refresh, release };
+    return { update, refresh, release, meshes: patches.map(patch => patch.mesh) };
   }
   return { tuftPatch };
 }

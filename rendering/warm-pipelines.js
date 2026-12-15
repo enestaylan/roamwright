@@ -93,42 +93,11 @@ function programIds(programs) {
 }
 
 /**
- * Create the pipeline warm-up of one scene.
+ * Create the pipeline warm-up of one scene: queues one representative per linked (target format,
+ * program, vertex layout) or full-screen pass, warms them into a 1x1 scissor of the live target
+ * (either fence-paced or immediately when `immediate: true`), and flushes remaining pipelines on demand.
  *
- * @param {object} options
- * @param {THREE.WebGLRenderer} options.renderer The renderer the scene is drawn with.
- * @param {THREE.Scene} options.scene The scene whose first frame is prepared.
- * @param {THREE.Scene[]} [options.extraScenes=[]] Additional scenes drawn into `target` (such as an effects scene).
- * @param {THREE.Camera} options.camera The camera the first frame is drawn with.
- * @param {() => THREE.WebGLRenderTarget | null} options.target Read at each enqueue and draw: the target the scene's frame
- *   is drawn into (`null`: the screen). The pipelines are built for its attachment formats, so they must be the frame's own.
- * @param {(program: object) => void} [options.useProgram] Looks a program's uniforms up before its first draw (a
- *   synchronous round trip, made while the card is idle); without it Three does it inside the draw.
- * @param {() => void} [options.place] Places the scene's world matrices before objects are picked by the view, for a scene
- *   that keeps its own matrices rather than Three's automatic ones.
- * @param {number} [options.layer=RENDER_LAYERS.warmDraw] The layer lent, for the length of one draw, to the object drawn
- *   and to the lights the view sees.
- * @returns {{
- *   enqueue: (options?: object) => number,
- *   enqueuePasses: (entries: Array<[THREE.Material, THREE.WebGLRenderTarget | null]>) => number,
- *   flush: (options?: object) => number,
- *   stop: () => void,
- *   dispose: () => void,
- *   readonly busy: boolean,
- * }}
- *   `enqueue({ view = camera, cull = true })` queues one representative of every linked (target format, program, vertex
- *   layout) the scene shows (only those the view's frustum reaches, when `cull`) and hands them over from now on; it says
- *   how many it queued.
- *   `enqueuePasses(entries)` queues one full-screen quad draw per linked (target format, program) from `[material, target]`
- *   pairs (for post-processing passes such as `postMaterials()`).
- *   `flush({ view = camera, includeInFrustum = false })` stops the asynchronous queue and synchronously submits one 1x1
- *   draw for every queued pass and every remaining linked (target format, program, vertex layout) that the first real frame
- *   would not draw on its own (out-of-frustum visible meshes, `warmWhenEmpty` meshes, or zero-range staged uploads; plus
- *   in-frustum meshes when `includeInFrustum` is true), so a following render + GPU drain compiles their pipelines behind
- *   the loading bar instead of mid-play.
- *   `stop()` drops what is queued: nothing more is drawn once the draw in flight has been passed by the card.
- *   `dispose()` stops the pass and releases its internal full-screen quad geometry.
- *   `busy` says whether a draw is queued or in flight.
+ * @param {object} options Renderer, scene, extraScenes, camera, target getter, optional `useProgram`, `place`, and `layer`.
  */
 export function createPipelineWarmup({
   renderer,
@@ -311,26 +280,48 @@ export function createPipelineWarmup({
     cardPassed().then(handNext);
   }
 
-  function startPump() {
+  // Drains every currently queued item in one burst without waiting on an earlier fence (used behind a loading bar).
+  function drainNow() {
+    while (queue.length) {
+      burst.length = 0;
+      while (burst.length < burstSize && queue.length) {
+        const item = queue.shift();
+        const ready = item.kind === 'pass' ? item.material && item.material.visible !== false : warmable(item.object);
+        if (ready) burst.push(item);
+      }
+      if (!burst.length) break;
+      if (useProgram) {
+        for (let i = 0; i < burst.length; i++) {
+          const programs = burst[i].programs;
+          for (let j = 0; j < programs.length; j++) useProgram(programs[j]);
+        }
+      }
+      for (let i = 0; i < burst.length; i++) {
+        const item = burst[i];
+        if (item.kind === 'pass') handOverPass(item);
+        else handOverObject(item);
+      }
+      burst.length = 0;
+    }
+    gl ??= renderer.getContext();
+    gl.flush();
+  }
+
+  function startPump(immediate = false) {
     if (!queue.length) return;
     stopped = false;
+    if (immediate) {
+      drainNow();
+      return;
+    }
     if (!running) {
       running = true;
       handNext();
     }
   }
 
-  /**
-   * Queue one representative of every linked (target format, program, vertex layout) the scene shows and hand them over.
-   *
-   * @param {object} [options]
-   * @param {THREE.Camera} [options.view=camera] The view whose lights and layers the first frame is drawn with.
-   * @param {boolean} [options.cull=true] Queue only what the view's frustum reaches; without it, everything the scene shows.
-   * @param {number} [options.batch=1] Maximum draws submitted before waiting on a fence; higher values keep the card busy
-   *   across a long main-thread task, with all uniform lookups in a burst run before any draw is submitted.
-   * @returns {number} How many combinations were queued.
-   */
-  function enqueue({ view = camera, cull = true, batch = 1 } = {}) {
+  /** Queue one representative of every linked (target format, program, vertex layout) the scene shows. */
+  function enqueue({ view = camera, cull = true, batch = 1, immediate = false } = {}) {
     burstSize = Math.max(1, batch | 0);
     place?.();
     const formats = targetFormatKey(target());
@@ -357,20 +348,12 @@ export function createPipelineWarmup({
         count++;
       });
     }
-    startPump();
+    startPump(immediate);
     return count;
   }
 
-  /**
-   * Queue one full-screen quad draw per linked (target format, program) from `[material, target]` entries (such as
-   * `postMaterials()`).
-   *
-   * @param {Array<[THREE.Material, THREE.WebGLRenderTarget | null]>} entries Pass materials paired with their targets.
-   * @param {object} [options]
-   * @param {number} [options.batch=1] Maximum draws submitted per fence.
-   * @returns {number} How many pass pipelines were queued.
-   */
-  function enqueuePasses(entries, { batch = 1 } = {}) {
+  /** Queue one full-screen quad draw per linked (target format, program) from `[material, target]` entries. */
+  function enqueuePasses(entries, { batch = 1, immediate = false } = {}) {
     burstSize = Math.max(1, batch | 0);
     let count = 0;
     for (let i = 0; i < entries.length; i++) {
@@ -384,7 +367,7 @@ export function createPipelineWarmup({
       queue.push({ kind: 'pass', material, into, programs, key });
       count++;
     }
-    startPump();
+    startPump(immediate);
     return count;
   }
 
