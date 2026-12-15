@@ -8,6 +8,7 @@ import { FOAM_GLSL, SEA_WAVES, pileRowsGlsl, seaBody, seaOpacity } from './sea-s
 import { RAIN_GLSL, RAIN_PARS } from './rain-rings.js';
 import { STREAM_FLOW_GLSL } from './stream-flow.js';
 import { glslVec3 } from './glsl-literal.js';
+import { WATER_REFLECTION_TAP } from './water-reflection-taps.js';
 import { DEEP, FAR } from '../geometry/stream.js';
 
 /** Default linear RGB colours and Beer-Lambert absorption for open water and streams. */
@@ -154,17 +155,7 @@ export function createWaterMaterials({
         float d = length(q), amp = smoothstep(0.04, 0.45, d) * (1.0 - smoothstep(0.4, range, d));
         return q * stretch * (amp * cos(d * 8.0 - uTime * 3.1 + phase) / max(d, 0.04));
       }
-      void accumulateReflTap(vec2 baseUv, float offsetY, float weight, inout vec3 sumColor, inout float sumWeight) {
-        vec2 edge = smoothstep(uReflPart.xy, uReflPart.xy + 0.02, baseUv) *
-          (1.0 - smoothstep(uReflPart.zw - 0.02, uReflPart.zw, baseUv));
-        float covered = edge.x * edge.y;
-        vec3 tap = texture2D(uRefl, clamp(baseUv + vec2(0.0, offsetY), 0.003, 0.997)).rgb;
-        if (covered > 0.0 && tap.r >= 0.0 && tap.g >= 0.0 && tap.b >= 0.0 && tap.r < 200.0 && tap.g < 200.0 && tap.b < 200.0) {
-          // Outside the mirror's picture there is no reflection to clamp and stretch: fade to the analytic sky instead.
-          sumColor += min(tap, vec3(24.0)) * weight * covered;
-          sumWeight += weight * covered;
-        }
-      }
+      ${WATER_REFLECTION_TAP}
       void main(){
         vec3 V = cameraPosition - vW; float dist = max(length(V), 0.001); V /= dist;
         vec2 depthUv = uDepthR.xy + vW.xz * uDepthR.zw;
