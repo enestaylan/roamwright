@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
+import { buildChunkArrays } from '../geometry/terrain-chunk-arrays.js';
 import { terrainChunks } from '../geometry/terrain-chunks.js';
 
 function makeLand(gridChunks = 4, cells = 8, spacing = 10) {
@@ -18,6 +19,20 @@ function makeLand(gridChunks = 4, cells = 8, spacing = 10) {
     normals: new Float32Array(count * 3).map((_, i) => (i % 3 === 1 ? 1 : 0)),
   };
 }
+
+test('only skirts on the outside of the sheet can extend into adjoining land', () => {
+  const land = { ...makeLand(), borderSkirt: 30 };
+  const { positions } = buildChunkArrays(land, 0, 0, 0, 1);
+  const width = land.cells + 3;
+  const point = (column, row) => [...positions.slice((row * width + column) * 3, (row * width + column + 1) * 3)];
+  assert.deepEqual(point(0, 0), [-30, -5, -30]);
+  assert.deepEqual(point(1, 1), [0, 0, 0]);
+  assert.deepEqual(point(0, 1), [-30, -5, 0]);
+  assert.deepEqual(point(width - 1, 1), [80, -5, 0]);
+  assert.deepEqual(point(1, width - 1), [0, -5, 80]);
+  const interior = buildChunkArrays(land, 1, 1, 0, 1);
+  assert.deepEqual(interior, buildChunkArrays(makeLand(), 1, 1, 0, 1));
+});
 
 test('terrainChunks.prepareAt refines nearest chunks first across frames and leaves zero work for update(true)', async () => {
   const land = makeLand(4, 8, 25);
