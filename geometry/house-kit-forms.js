@@ -25,9 +25,10 @@ import { createRoundHouseForm } from './house-kit-round-house.js';
  * `turn`; a style's `yardClutter` stacks logs and a barrel by it), `hip` (a pyramid roof and two chimneys), `body` (a corniced
  * body, its roof left to the caller), `flat` (a parapet, and a roof room with washing unless the style's roof is `bareRoof`),
  * `round` (a round stone tower), `roundhouse` (a low round house under a dome or cone: `house-kit-round-house.js`), `longhouse`
- * (a pitched timber-and-stone long hall with overhanging eaves and hanging slot: `house-kit-longhouse.js`), `tower`
- * (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin` (broken walls, fallen beams and rubble:
- * genHouse builds it for any spec whose `ruin` is under 1).
+ * (a pitched timber-and-stone long hall with overhanging eaves and hanging slot: `house-kit-longhouse.js`), `shack`
+ * (a single-storey woven-reed or wattle hut on a timber-banked sill under a layered reed-thatch hip roof, with no stone
+ * masonry or chimneys), `tower` (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin` (broken walls,
+ * fallen beams and rubble: genHouse builds it for any spec whose `ruin` is under 1).
  */
 export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody, domes }) {
   const { windowLight: WARM, black: BLACK, cloths: CLOTHS } = palette,
@@ -304,6 +305,99 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     }
   }
 
+  // A woven-reed shack: timber corner posts, vertical bundled-reed walls bound with horizontal withies over a low banked earth-and-timber sill,
+  // a simple low wooden doorway on the front face, and a thick layered reed-thatch hip roof with overhanging eaves (no stone masonry or chimneys).
+  function kitShack(kit, house, s, opts) {
+    const { R: rand } = house;
+    const { w, d, h } = s;
+    const fd = opts?.found || 0;
+    const hw = w / 2,
+      hd = d / 2;
+    const sill = 0.52; // low banked earth-and-pole base under the reed panels, keeping sloping ground sealed without a stone plinth
+    const wallH = Math.max(0.8, h - sill);
+    const doorW = Math.min(0.86, w * 0.28),
+      doorH = Math.min(1.66, wallH - 0.18);
+    const baseCol = dim(s.col, 0.48),
+      backCol = dim(s.col, 0.72),
+      poleCol = dim(s.col, 0.54),
+      withyCol = dim(s.col, 0.62),
+      doorCol = dim(house.tim, 0.52);
+
+    // Dark banked earth-and-timber base skirt reaching below grade on slopes, and a shadowed reed backing inside the outer bundles.
+    kit.wood.box(0, -1.8 - fd, 0, w + 0.08, 1.8 + fd + sill, d + 0.08, baseCol);
+    kit.wood.box(0, sill - 0.02, 0, w - 0.04, wallH + 0.02, d - 0.04, backCol);
+
+    // Rough timber corner posts and top eaves wall-plates.
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        kit.wood.add(U.cyl6, poleCol, TRS(sx * (hw - 0.02), -0.4 - fd, sz * (hd - 0.02), 0.14, h + 0.42 + fd, 0.14));
+      }
+    }
+    for (const sz of [-1, 1]) kit.wood.box(0, h - 0.1, sz * hw * 0 + sz * hd, w + 0.08, 0.1, 0.1, poleCol);
+    for (const sx of [-1, 1]) kit.wood.box(sx * hw, h - 0.1, 0, 0.1, 0.1, d + 0.08, poleCol);
+
+    // Vertical bundled reeds along all four faces, varied in weathered straw/reed tone, leaving the front doorway clear.
+    const reedStep = 0.16;
+    const nx = Math.max(6, Math.round((w - 0.24) / reedStep));
+    for (const sz of [-1, 1]) {
+      const z = sz * (hd + 0.015);
+      for (let i = 0; i < nx; i++) {
+        const x = -hw + 0.12 + ((i + 0.5) / nx) * (w - 0.24);
+        const inDoor = sz > 0 && Math.abs(x) < doorW * 0.52;
+        const y0 = inDoor ? sill + doorH : sill;
+        const rh = h - y0;
+        if (rh < 0.12) continue;
+        const shade = 0.84 + ((i * 37 + (sz > 0 ? 11 : 3)) % 7) * 0.048 + (rand() - 0.5) * 0.06;
+        const dia = 0.095 + ((i + (sz > 0 ? 1 : 0)) % 3) * 0.014;
+        kit.wood.add(U.cyl6, dim(s.col, shade), TRS(x, y0, z, dia, rh, dia));
+      }
+      // Horizontal lashed withies binding the reed panels.
+      for (const frac of [0.18, 0.52, 0.84]) {
+        const y = sill + wallH * frac;
+        if (sz > 0 && y < sill + doorH + 0.04) {
+          const span = (w - doorW) / 2 - 0.1;
+          if (span > 0.2) {
+            for (const sx of [-1, 1]) kit.wood.box(sx * (doorW / 2 + span / 2 + 0.04), y, sz * (hd + 0.05), span, 0.055, 0.045, withyCol);
+          }
+        } else {
+          kit.wood.box(0, y, sz * (hd + 0.05), w - 0.08, 0.055, 0.045, withyCol);
+        }
+      }
+    }
+    const nz = Math.max(6, Math.round((d - 0.24) / reedStep));
+    for (const sx of [-1, 1]) {
+      const x = sx * (hw + 0.015);
+      for (let i = 0; i < nz; i++) {
+        const z = -hd + 0.12 + ((i + 0.5) / nz) * (d - 0.24);
+        const shade = 0.84 + ((i * 29 + (sx > 0 ? 5 : 13)) % 7) * 0.048 + (rand() - 0.5) * 0.06;
+        const dia = 0.095 + ((i + (sx > 0 ? 1 : 0)) % 3) * 0.014;
+        kit.wood.add(U.cyl6, dim(s.col, shade), TRS(x, sill, z, dia, wallH, dia));
+      }
+      for (const frac of [0.18, 0.52, 0.84]) {
+        kit.wood.box(sx * (hw + 0.05), sill + wallH * frac, 0, 0.045, 0.055, d - 0.08, withyCol);
+      }
+    }
+
+    // Simple low timber doorway on the front (+z) face, framed by poles with a dark recessed plank-and-hide leaf.
+    kit.wood.box(0, sill, hd - 0.01, doorW - 0.06, doorH, 0.06, doorCol);
+    for (const sx of [-1, 1]) kit.wood.box(sx * (doorW / 2 + 0.04), sill, hd + 0.03, 0.08, doorH + 0.06, 0.1, poleCol);
+    kit.wood.box(0, sill + doorH + 0.01, hd + 0.04, doorW + 0.22, 0.09, 0.12, poleCol);
+
+    // Layered reed-thatch hipped roof in weathered straw/reed tones with overhanging eaves and lashed wind-poles.
+    const rise = s.rise;
+    const tiers = [
+      { y: h - 0.14, pad: 0.96, rh: rise * 0.52, col: dim(s.rc, 0.8) },
+      { y: h + rise * 0.12, pad: 0.62, rh: rise * 0.68, col: dim(s.rc, 0.94) },
+      { y: h + rise * 0.32, pad: 0.24, rh: rise * 0.68, col: dim(s.rc, 1.05) },
+    ];
+    for (const t of tiers) {
+      kit.wood.add(U.pyr, t.col, TRS(0, t.y, 0, w + t.pad, t.rh, d + t.pad));
+    }
+    // Ridge cap and lashed wind-poles across the thatch peak.
+    const ridgeLen = Math.max(0.55, Math.abs(w - d) * 0.65 + 0.4);
+    kit.wood.box(0, h + rise - 0.06, 0, w >= d ? ridgeLen : 0.12, 0.11, w >= d ? 0.12 : ridgeLen, poleCol);
+  }
+
   return {
     gable: kitGabled,
     hip: (kit, house, s, opts) => kitHipped(kit, house, s, opts, true),
@@ -312,6 +406,7 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     round: kitRound,
     roundhouse: createRoundHouseForm({ U, kitPush, kitPop, palette, openings, roofs, domes }),
     longhouse: createLonghouseForm({ U, palette, openings }),
+    shack: kitShack,
     tower: kitTower,
     dome: kitDomed,
     ruin: kitRuin,
