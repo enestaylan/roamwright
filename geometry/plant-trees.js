@@ -21,6 +21,7 @@ import { createBroadleaf } from './plant-broadleaf.js';
  *   variant share its proportions and its seed stream, and variants differ in proportion and arrangement, not in detail. Variant
  *   zero is the kit's own tree; later variants cycle through the kind's forms (three to a kind), each from its own seed stream,
  *   so a wood can draw several trees of one kind. Cedars are about fourteen metres tall.
+ *   Use `cedar(variant, { crownOnly: true })` atop an existing bole for a living leader without roots or basal limbs.
  */
 export function createTrees({ hash: hash2, barkTint, crownBlob, crownTint, seed = 0 }) {
   const { broadleaf } = createBroadleaf({ barkTint, crownBlob, crownTint });
@@ -408,7 +409,7 @@ export function createTrees({ hash: hash2, barkTint, crownBlob, crownTint, seed 
   // A cedar of dry uplands: a stout bole that keeps its girth high up, a few great limbs reaching out nearly level, and on them
   // broad, flat plates of dark needles in tiers, widest below, with sky between them; an old tree's top spreads flat instead of
   // running to a point. About fourteen metres tall. Its far version keeps the bole, the limbs and a plate at each limb's end.
-  function cedar(variant = 0) {
+  function cedar(variant = 0, { crownOnly = false } = {}) {
     const near = shapeParts(),
       far = shapeParts(),
       R = mulberry32(seed + 377 + variant * 1013),
@@ -422,7 +423,7 @@ export function createTrees({ hash: hash2, barkTint, crownBlob, crownTint, seed 
       addShape(near, LIMB_NEAR, limbBetween(a, b, r), bark, 0);
       addShape(far, LIMB_FAR, limbBetween(a, b, r), bark, 0);
     }
-    cedarFoot(near, far, R, bark);
+    if (!crownOnly) cedarFoot(near, far, R, bark);
     const TIERS = 5;
     for (let k = 0; k < TIERS; k++) {
       const t = k / (TIERS - 1),

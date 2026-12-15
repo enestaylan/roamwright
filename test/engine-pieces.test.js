@@ -308,6 +308,14 @@ test('every tree builder returns { near, far } with bytes identical to recorded 
   const park = trees.acacia();
   const cedar0 = trees.cedar(0);
   const cedar1 = trees.cedar(1);
+  const crown = trees.cedar(0, { crownOnly: true });
+  for (const level of ['near', 'far']) {
+    const { p, l } = crown[level];
+    assert.ok(l.includes(1) && p.length < cedar0[level].p.length);
+    for (let i = 0; i < p.length; i += 3) {
+      if (p[i + 1] < 1) assert.ok(Math.hypot(p[i], p[i + 2]) < 0.7, 'no flared roots on an elevated crown');
+    }
+  }
 
   for (const [name, built] of Object.entries({ oak, pine, burnt, thorn, park, cedar0, cedar1 })) {
     assert.ok(built.near && built.far, `${name} returns { near, far }`);
