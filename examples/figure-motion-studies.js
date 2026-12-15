@@ -53,6 +53,7 @@ export function figureStudies({ actor, motion, buildArcher, stage, material, gro
     motion.clearActorLinks();
     props.clear();
     if (archer) archer.group.visible = false;
+    actor.drawn = false;
     actor.pose = 'idle';
     actor.act = actor.move = null;
     motion.setAfoot(actor, 'beside');
@@ -69,12 +70,12 @@ export function figureStudies({ actor, motion, buildArcher, stage, material, gro
     actor.pose = 'idle';
     const mounted = kind === 'drink' || kind === 'kick' || kind === 'beheading';
     motion.setAfoot(actor, mounted ? false : 'beside');
-    if (kind === 'holdBow' || kind === 'shoulderCarry' || kind === 'drag' || kind === 'rideBack') {
+    if (kind === 'holdBow' || kind === 'shoulderCarry' || kind === 'drag' || kind === 'ankleDrag' || kind === 'rideBack') {
       archer ??= buildArcher();
       archer.active = true;
       archer.group.visible = true;
       archer.x = actor.x - 0.65;
-      archer.z = actor.z + 0.3;
+      archer.z = actor.z + (kind === 'ankleDrag' ? -0.9 : 0.3);
       archer.yaw = actor.yaw;
       archer.pose = kind === 'holdBow' ? 'shoot' : kind === 'rideBack' ? 'sit' : 'lie';
       motion.takePose(archer);
@@ -90,6 +91,7 @@ export function figureStudies({ actor, motion, buildArcher, stage, material, gro
         motion.linkActors(archer, { active: true, built: true, space: archer.space, yaw: horse.yaw, backSeat: seat }, kind, 2);
       } else if (kind !== 'holdBow') {
         actor.pose = kind === 'drag' ? 'crouch' : 'idle';
+        if (kind === 'ankleDrag') actor.drawn = true;
         motion.linkActors(archer, actor, kind, 1.25);
       }
       return;
@@ -118,7 +120,7 @@ export function figureStudies({ actor, motion, buildArcher, stage, material, gro
       released = true;
       props.throwProp('cloak', actor.x + 0.95, ground(actor.x, actor.z) + 0.1, actor.z, 0.65);
     }
-    if (!released && (study === 'drag' || study === 'shoulderCarry') && elapsed >= 1.4) {
+    if (!released && (study === 'drag' || study === 'ankleDrag' || study === 'shoulderCarry') && elapsed >= 1.4) {
       released = true;
       const back = study === 'drag',
         distance = back ? -1.8 : 2.4;

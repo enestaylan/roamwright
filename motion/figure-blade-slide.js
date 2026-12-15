@@ -146,7 +146,7 @@ function createBladeSlide({ reachArm }) {
   // The rear hand meets a second point on the same hilt once the drawing hand has cleared the sheath.
   function supportBlade(a, inHand, dt) {
     const held = a.hold;
-    if (!a.armed || a.mount || a.drop || a.carryingProp || a.act || !a.gripL || a.def?.look.onearm) {
+    if (!a.armed || a.mount || a.drop || a.carryingProp || a.hosting?.kind === 'ankleDrag' || a.act || !a.gripL || a.def?.look.onearm) {
       if (a.slide) a.slide.support = 0;
       return;
     }
