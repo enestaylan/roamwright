@@ -7,7 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const QUEUE = path.join(__dirname, 'turn-queue.sh');
-const env = { ...process.env, TURN_POLL: '0.1' };
+const env = { ...process.env, TURN_POLL: '0.1', TURN_PRIORITY: '' };
 const sh = script => spawnSync('sh', ['-c', `. ${JSON.stringify(QUEUE)}; ${script}`], { encoding: 'utf8', env });
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const deadPid = () => {
