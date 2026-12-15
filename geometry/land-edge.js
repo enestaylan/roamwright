@@ -29,6 +29,8 @@ export const LAND_EDGE_SHAPE = {
   shelf: [300, 20],
   /** How many times closer the grid's lines are along the land and in the rings just past it than far out (a twelfth of the land apart). */
   fine: 8,
+  /** Refine the grid where a border chord misses the sheet's samples by more than this height. */
+  edgeTolerance: Infinity,
   /** The outer land lies this far under the border's own ground, so the land's own mesh covers the seam. */
   under: 0.4,
 };
@@ -44,10 +46,11 @@ export const LAND_EDGE_SHAPE = {
  * @param {(x: number, z: number) => (number | null)} [options.covered] - The height to lay the grid at where another sheet is drawn over it, else null.
  * @param {number} [options.reach=3] - How many times the land's size the grid runs out each way.
  * @param {number} [options.rings=2] - How many of the coarse rings just past the land are drawn fine: more where a far shore must be followed.
- * @param {{ over: number, to: (x: number, z: number) => number, wander?: (x: number, z: number) => number }} [options.fade] - For a
+ * @param {{ over: number, spread?: number, to: (x: number, z: number) => number, wander?: (x: number, z: number) => number }} [options.fade] - For a
  * land whose ground runs to its border at its full height (a range or a plateau cut by the window) rather than settling to a plain
  * there: a border along land is carried out as the mean of the border either side, over a stretch as wide as the point lies past
- * it, so its ridges broaden and lower with distance, and eases to `to`'s height by `over` metres out. `wander` (-1 to 1, smooth)
+ * it, so its ridges broaden and lower with distance, and eases to `to`'s height by `over` metres out (`spread` metres over which
+ * the border cross-section blends into that broadened mean, defaulting to `over * 0.4`). `wander` (-1 to 1, smooth)
  * shifts that stretch along the border by up to half the point's distance past it, so the ridges bend as they run out rather
  * than keep the line of the grid. Without a fade a border along land is carried as it is, which suits a plain and a river's bed.
  * @param {Partial<typeof LAND_EDGE_SHAPE>} [options.shape] - Changes to {@link LAND_EDGE_SHAPE}.
@@ -72,6 +75,7 @@ export function landEdgeGrid({
     coastRamp: COAST_RAMP,
     shelf: SHELF,
     fine: FINE,
+    edgeTolerance,
     under: UNDER,
   } = { ...LAND_EDGE_SHAPE, ...shape };
   let edges = null; // for each edge of the sheet, the distance along it from each of its points to the nearest sea
@@ -110,7 +114,7 @@ export function landEdgeGrid({
     const ground = fade ? fade.to(x, z) : 0,
       mean = count ? sum / count : own;
     if (fade && Math.max(own, mean) > ground) {
-      const spread = lerp(own, mean, sstep(0, fade.over * 0.4, past));
+      const spread = lerp(own, mean, sstep(0, fade.spread ?? fade.over * 0.4, past));
       land = Math.max(lerp(spread, ground, sstep(0, fade.over, past)), ground);
     }
     if (margin === Infinity) return Math.max(land, across);
@@ -153,10 +157,11 @@ export function landEdgeGrid({
     for (let i = 0; i < reach * 12 + 1 - rings; i++) axis.push(size + rings * step + i * step);
     return axis;
   }
-  const axis = outerAxis(L.size, reach, rings),
-    n = axis.length - 1,
+  const coarseAxis = outerAxis(L.size, reach, rings),
     first = reach * 12 - rings + FINE * rings, // the first line on the sheet's edge
-    last = first + 12 * FINE, //      and the last
+    axis = Number.isFinite(edgeTolerance) ? refineBorderAxis(coarseAxis, L, heightAt, edgeTolerance) : coarseAxis,
+    n = axis.length - 1,
+    last = axis.indexOf(L.size),
     height = new Float32Array((n + 1) * (n + 1));
   for (let j = 0; j <= n; j++)
     for (let i = 0; i <= n; i++) {
@@ -167,6 +172,44 @@ export function landEdgeGrid({
       height[j * (n + 1) + i] = hidden ? NaN : laid !== null ? laid : heightPast(x, z) - UNDER;
     }
   return { axis, n, first, last, height, x0: L.x0, z0: L.z0 };
+}
+
+// Sample all four edges on the terrain's own grid so the outer triangles follow steep cuts that a broad chord can miss.
+function refineBorderAxis(axis, { x0, z0, size, spacing }, heightAt, tolerance) {
+  const border = [
+    offset => heightAt(x0 + offset, z0),
+    offset => heightAt(x0 + offset, z0 + size),
+    offset => heightAt(x0, z0 + offset),
+    offset => heightAt(x0 + size, z0 + offset),
+  ];
+  const refined = [axis[0]];
+  function append(start, end) {
+    let error = tolerance,
+      split = start;
+    for (const sample of border) {
+      const from = sample(start),
+        to = sample(end);
+      for (let offset = (Math.floor(start / spacing) + 1) * spacing; offset < end; offset += spacing) {
+        const miss = Math.abs(sample(offset) - lerp(from, to, (offset - start) / (end - start)));
+        if (miss <= error) continue;
+        error = miss;
+        split = offset;
+      }
+    }
+    if (split > start) {
+      append(start, split);
+      append(split, end);
+    } else {
+      refined.push(end);
+    }
+  }
+  for (let i = 1; i < axis.length; i++) {
+    const start = axis[i - 1],
+      end = axis[i];
+    if (start >= 0 && end <= size) append(start, end);
+    else refined.push(end);
+  }
+  return refined;
 }
 
 /**

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
+import { buildChunkArrays } from '../geometry/terrain-chunk-arrays.js';
 import { terrainChunks } from '../geometry/terrain-chunks.js';
 
 function makeLand(gridChunks = 4, cells = 8, spacing = 10) {
@@ -18,6 +19,20 @@ function makeLand(gridChunks = 4, cells = 8, spacing = 10) {
     normals: new Float32Array(count * 3).map((_, i) => (i % 3 === 1 ? 1 : 0)),
   };
 }
+
+test('only skirts on the outside of the sheet can extend into adjoining land', () => {
+  const land = { ...makeLand(), borderSkirt: 30 };
+  const { positions } = buildChunkArrays(land, 0, 0, 0, 1);
+  const width = land.cells + 3;
+  const point = (column, row) => [...positions.slice((row * width + column) * 3, (row * width + column + 1) * 3)];
+  assert.deepEqual(point(0, 0), [-30, -5, -30]);
+  assert.deepEqual(point(1, 1), [0, 0, 0]);
+  assert.deepEqual(point(0, 1), [-30, -5, 0]);
+  assert.deepEqual(point(width - 1, 1), [80, -5, 0]);
+  assert.deepEqual(point(1, width - 1), [0, -5, 80]);
+  const interior = buildChunkArrays(land, 1, 1, 0, 1);
+  assert.deepEqual(interior, buildChunkArrays(makeLand(), 1, 1, 0, 1));
+});
 
 test('terrainChunks.prepareAt refines nearest chunks first across frames and leaves zero work for update(true)', async () => {
   const land = makeLand(4, 8, 25);
@@ -99,4 +114,37 @@ test('terrainChunks.prepareAt warms newly created material batches', async () =>
   assert.ok(rebuilt > 0);
   assert.equal(warmed.length, 1);
   assert.equal(warmed[0].material, matBed);
+});
+
+test('terrainChunks measures altitude above ground so standing on a high plateau keeps LOD 0 underfoot', () => {
+  const land = makeLand(2, 16, 10);
+  land.heights.fill(920);
+  const parent = new THREE.Group();
+  const camera = new THREE.PerspectiveCamera();
+  const material = new THREE.MeshStandardMaterial();
+  // Compare standing 2 m above a 920 m plateau against standing 2 m above a sea-level plain: both must keep LOD 0 underfoot.
+  const collectCounts = (landSheet, initialPosition) => {
+    const counts = [];
+    terrainChunks(new THREE.Group(), landSheet, material, {
+      camera,
+      createBatch: () => {
+        const group = new THREE.Group();
+        group.add = (_geometry, _start, count) => {
+          counts.push(count);
+          return counts.length;
+        };
+        group.remove = () => {};
+        return group;
+      },
+      distances: [300, 600, 1000],
+      initialPosition,
+    });
+    return counts;
+  };
+  const seaLevel = makeLand(2, 16, 10);
+  const seaCounts = collectCounts(seaLevel, { x: 80, y: 2, z: 80 });
+  const plateauCounts = collectCounts(land, { x: 80, y: 922, z: 80 });
+  const highCounts = collectCounts(land, { x: 80, y: 1820, z: 80 });
+  assert.equal(plateauCounts[0], seaCounts[0], 'nearest chunk on a 920 m plateau matches sea-level LOD 0 when eye is 2 m above ground');
+  assert.ok(highCounts[0] < plateauCounts[0], 'high flight above the plateau still coarsens LOD');
 });

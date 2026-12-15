@@ -114,3 +114,33 @@ test("a river's line is carried on into still water until it is over it, at the 
   // the shape may be changed
   assert.equal(streamIntoStill(river, level, intoLake({ ...lake, x: 5000 }), { mouthMost: 250 }).points.length, river.length + 2);
 });
+
+test('a river leaving a land edge fades out over its final stretch without extending past its end', async () => {
+  const { intoEdge } = await import('../rendering/still-water.js');
+  const edge = intoEdge(river, 150);
+  assert.equal(edge.fadeAt(500, -300), 0, 'gone at the last point');
+  assert.equal(edge.fadeAt(600, -300), 0, 'still gone past the last point');
+  assert.equal(edge.fadeAt(350, -300), 1, 'whole at the fade distance upstream');
+  assert.equal(edge.fadeAt(425, -300), sstep(0, 150, 75), 'smoothly faded halfway along the final stretch');
+});
+
+test('streamPastEdge extends an upland river downhill across outer ground and sinks it under the terrain while fading out', async () => {
+  const { streamPastEdge } = await import('../rendering/still-water.js');
+  const slope = x => Math.max(20, 360 - Math.max(0, x - 500) * 0.25);
+  const line = streamPastEdge(river, t => 500 - 140 * t, {
+    ground: x => slope(x),
+    depth: 3.5,
+    step: 50,
+    run: 400,
+    sink: 2,
+    fade: 200,
+  });
+  assert.equal(line.points.length, river.length + 8, 'adds extended outer points');
+  assert.equal(line.surface(0), 500, 'preserves source elevation');
+  const endY = line.surface(1),
+    endX = line.points[line.points.length - 1][0];
+  assert.ok(endY < slope(endX) - 1.5, 'final point sinks smoothly below outer ground');
+  assert.equal(line.fadeAt(500, -300), 1, 'full opacity at the in-sheet end');
+  assert.equal(line.fadeAt(endX, -300), 0, 'faded completely at the far outer end');
+  for (let i = 1; i < line.bed.length; i++) assert.ok(line.bed[i] <= line.bed[i - 1] + 1e-6, 'never climbs uphill');
+});
