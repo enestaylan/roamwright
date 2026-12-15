@@ -437,7 +437,11 @@ export function createCrowdUpdater({
       c.near = true;
       const count = Math.ceil(c.list.length * crowdShare),
         away = getAwayShare(c);
-      if (!refreshMass && c.allMass && !c.herd && !c.bodyPlate && c.lastAway === away) continue;
+      if (!refreshMass && c.allMass && !c.herd && c.lastAway === away) {
+        if (c.bodyPlate && onMemberSeen && c.bodyPlate.height > 0)
+          onMemberSeen(c.bodyPlate, c.bodyPlate.x, c.bodyPlate.y, c.bodyPlate.z, c.bodyPlate.height);
+        continue;
+      }
       groupNonMass = false;
       for (let i = 0; i < count; i++) {
         const g = c.list[i],
@@ -464,7 +468,7 @@ export function createCrowdUpdater({
         else drawPerson(g, c.kind, c.press || 0, c.pressShadow !== false);
       }
       if (refreshMass) {
-        c.allMass = active.farMass && !c.herd && !c.bodyPlate && !groupNonMass && count > 0;
+        c.allMass = active.farMass && !c.herd && !groupNonMass && count > 0;
         c.lastAway = away;
       }
       if (c.herd) herds.herdEnd(c.herd);
