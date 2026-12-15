@@ -23,6 +23,13 @@
 #   SIM_SERVE_SCRIPT     relative path to server script supporting SERVE_ENTRY (default: scripts/serve.py)
 #   SIM_WAIT             seconds this run waits its place in the queue for the turn before giving up (default: 1800)
 #   SIM_TURN_HELD        set when the caller already holds the turn directory for a sequential batch (the directory is required)
+#   SIM_MAX_LOAD         maximum 1-minute host load average allowed for a quiet measurement (`probe=`, `at=`, `SIM_MEASURE=1`,
+#                        `SIM_CENSUS_CONTRACT`); when host load stays above it after SIM_LOAD_WAIT, logs `sim: inconclusive`
+#                        and exits 0 instead of failing on noisy numbers (default: 0, disabled)
+#   SIM_LOAD_WAIT        seconds to wait while holding the turn for host load to fall to SIM_MAX_LOAD (default: 20)
+#   SIM_LOAD_POLL        seconds between host load polls during SIM_LOAD_WAIT (default: 2)
+#   SIM_MEASURE          non-empty: treat this visit as a performance measurement subject to SIM_MAX_LOAD
+#   SIM_HOST_LOAD        override host 1-minute load average reading (for tests)
 #   SIM_NO_STILLS        non-empty: skip PNG screenshots (for log-only guards so a sluggish simulator screenshot never adds 60 s)
 #   SIM_CENSUS_CONTRACT  name of the page's contract global to instrument; writes <name>-programs.json through the server
 #   SIM_CENSUS_SETTLE    seconds after ready before the program census is returned (default: 4)
@@ -52,6 +59,22 @@ turn_dir=$(_turn_path "$TURN_HERE_NAME")
 # Mac headless browser's process outside the turn is a busy test beside the quiet file.
 busy_here() {
   quiet_held "$QUIET" || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
+}
+
+_sim_host_load() {
+  if [ -n "${SIM_HOST_LOAD:-}" ]; then
+    printf '%s\n' "$SIM_HOST_LOAD"
+    return 0
+  fi
+  if command -v sysctl >/dev/null 2>&1; then
+    sysctl -n vm.loadavg 2>/dev/null | awk '{ print $2 }'
+  elif [ -r /proc/loadavg ]; then
+    awk '{ print $1 }' /proc/loadavg
+  fi
+}
+
+_sim_load_over() {
+  awk -v load="$1" -v limit="$2" 'BEGIN { exit !(limit > 0 && load > limit) }' 2>/dev/null
 }
 
 # --with-turn holds one unbroken turn for its whole command (e.g. a gate's phone guard) and never yields to other waiters.
@@ -173,6 +196,31 @@ trap 'ended=$?; cleanup' EXIT
 trap 'signal=SIGINT; exit 130' INT
 trap 'signal=SIGTERM; exit 143' TERM
 trap 'signal=SIGHUP; exit 129' HUP
+is_measure=
+if [ -n "${SIM_MEASURE:-}" ] || [ -n "$CENSUS_CONTRACT" ]; then
+  is_measure=1
+else
+  case "&${5:-}" in
+    *"&probe"* | *"&at="*) is_measure=1 ;;
+  esac
+fi
+max_load="${SIM_MAX_LOAD:-0}"
+if [ -n "$is_measure" ] && awk -v l="$max_load" 'BEGIN { exit !(l > 0) }' 2>/dev/null; then
+  step="checking host load before measuring"
+  load_wait="${SIM_LOAD_WAIT:-20}"
+  load_poll="${SIM_LOAD_POLL:-2}"
+  load_start=$(date +%s)
+  host_load=$(_sim_host_load)
+  while [ -n "$host_load" ] && _sim_load_over "$host_load" "$max_load"; do
+    [ $(($(date +%s) - load_start)) -lt "$load_wait" ] || break
+    sleep "$load_poll"
+    host_load=$(_sim_host_load)
+  done
+  if [ -n "$host_load" ] && _sim_load_over "$host_load" "$max_load"; then
+    echo "sim: inconclusive: host load $host_load exceeds quiet limit $max_load (not failed; rerun when the host is quiet)"
+    exit 0
+  fi
+fi
 # the port is checked only once the turn is held: the run before this one serves on it until it ends, so a check before the
 # wait failed every queued run at once
 lsof -tiTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && {
@@ -355,3 +403,9 @@ sys.exit(1 if count["error"] else 0)
 PY
 step="ending, as the page returned no report"
 [ -z "${report_failed:-}" ] || exit 2
+if [ -n "$is_measure" ] && awk -v l="$max_load" 'BEGIN { exit !(l > 0) }' 2>/dev/null; then
+  end_load=$(_sim_host_load)
+  if [ -n "$end_load" ] && _sim_load_over "$end_load" "$max_load"; then
+    echo "sim: inconclusive: host load rose to $end_load during measurement (quiet limit $max_load; not failed)"
+  fi
+fi
