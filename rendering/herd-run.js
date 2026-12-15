@@ -43,6 +43,7 @@ function poseMesh(geo, material, room, casts) {
   mesh.receiveShadow = true;
   mesh.count = 0;
   mesh.visible = false;
+  mesh.userData.warmWhenEmpty = true;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.setColorAt(0, new THREE.Color(1, 1, 1));
   mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -128,7 +129,10 @@ export function createHerdRunRenderer(config) {
         moving,
         slot,
         // standing still, in meshes of their own that keep what was placed in them from frame to frame
-        still: [stills.add(level.stand, !far, room), ...(far ? [stills.add(level.stand, true, FIRST_ROOM)] : [])],
+        still: [
+          stills.add(level.stand, !far, room),
+          ...(far ? [stills.add(level.stand, true, Number.isFinite(o.coarsestFrom) ? Math.min(room, 512) : FIRST_ROOM)] : []),
+        ],
         paces: level.paces,
         upTo: level.upTo,
         cues: level.cues,

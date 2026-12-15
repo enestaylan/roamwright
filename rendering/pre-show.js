@@ -179,6 +179,7 @@ export function createPreShow({
     const prevStart = geometry.drawRange.start;
     const prevCount = geometry.drawRange.count;
     const prevVisible = mesh.visible;
+    const prevInstCount = mesh.isInstancedMesh ? mesh.count : 0;
     const prevCulled = mesh.frustumCulled;
     const prevCast = mesh.castShadow;
     const prevMask = mesh.layers.mask;
@@ -208,6 +209,7 @@ export function createPreShow({
       camera.layers.mask = warmMask;
       mesh.layers.mask |= warmMask;
       mesh.visible = true;
+      if (mesh.isInstancedMesh && mesh.count === 0 && mesh.userData?.warmWhenEmpty) mesh.count = 1;
       mesh.frustumCulled = false;
       mesh.castShadow = false;
       mesh.updateWorldMatrix(true, false);
@@ -218,6 +220,7 @@ export function createPreShow({
       scene.matrixWorldAutoUpdate = prevMatrixAuto;
       geometry.setDrawRange(prevStart, prevCount);
       mesh.visible = prevVisible;
+      if (mesh.isInstancedMesh) mesh.count = prevInstCount;
       mesh.frustumCulled = prevCulled;
       mesh.castShadow = prevCast;
       mesh.layers.mask = prevMask;

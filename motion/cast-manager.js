@@ -316,7 +316,7 @@ export function createCastManager({
     });
     preview.figureSeed = actor.figureSeed;
     try {
-      await stage.prepareCast({ [id]: preview }, [id]);
+      await stage.prepareCast({ [id]: preview }, [id], { warm: false });
       return await capture(preview);
     } finally {
       stage.dropActors([preview]);

@@ -113,8 +113,18 @@ export function createCrowdLifecycle({
       farFigures.push(farCrowdFigure('press', head ? { head } : undefined));
   }
 
+  function hasPeople() {
+    for (let i = 0; i < crowds.length; i++) if (!crowds[i].beasts && crowds[i].list.length > 0) return true;
+    return false;
+  }
+
   function batchCrowds() {
     if (batchManager.batches?.groupCount === crowds.length) return batchManager.batches;
+    if (!hasPeople()) {
+      const built = batchManager.buildCrowdBatches([], crowds);
+      batchManager.setBatches(built);
+      return built;
+    }
     prepareCrowds();
     ensurePressFigure();
     const views = farFigures.map(geometryView),
@@ -131,6 +141,10 @@ export function createCrowdLifecycle({
   async function batchCrowdsPaced(breathe = async () => {}, slice = 1000) {
     const pauseUpload = yieldUpload ?? breathe;
     while (batchManager.batches?.groupCount !== crowds.length) {
+      if (!hasPeople()) {
+        batchManager.setBatches(batchManager.buildCrowdBatches([], crowds));
+        continue;
+      }
       prepareCrowds();
       const groups = crowds.slice();
       if (batchManager.canAppend?.(groups) && batchManager.crowdRowsAppend && batchManager.appendCrowdBatches) {

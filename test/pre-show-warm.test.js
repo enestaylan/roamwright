@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
+import { createCrowdBatches } from '../rendering/crowd-batches.js';
+import { createCrowdLifecycle } from '../rendering/crowd-lifecycle.js';
+import { herdRunStills } from '../rendering/herd-run-stills.js';
+import { createPortraitStudio } from '../rendering/portrait-studio.js';
 import { createPreShow } from '../rendering/pre-show.js';
 import { createShaderWarmup } from '../rendering/shader-warmup.js';
 import { createPipelineWarmup } from '../rendering/warm-pipelines.js';
@@ -174,5 +178,206 @@ test('createShaderWarmup fires onReady when programs finish linking while not de
   assert.equal(readyCalls, 1, 'notifies onReady once newly linked program completes');
   warmup.dispose();
   mesh.geometry.dispose();
+  mat.dispose();
+});
+
+test('createPreShow warms empty InstancedMesh marked warmWhenEmpty and restores count to 0', async () => {
+  const renderer = createMockRenderer();
+  let drawnCount = -1;
+  const origRender = renderer.render.bind(renderer);
+  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial(), 4);
+  inst.count = 0;
+  inst.userData.warmWhenEmpty = true;
+  renderer.render = (scene, camera) => {
+    origRender(scene, camera);
+    scene.traverse(o => {
+      if (o === inst) drawnCount = o.count;
+    });
+  };
+  const scene = new THREE.Scene();
+  const liveTarget = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType });
+  const preShow = createPreShow({
+    renderer,
+    scene,
+    camera: new THREE.PerspectiveCamera(),
+    target: () => liveTarget,
+    painted: async () => {},
+  });
+  const root = new THREE.Group();
+  root.add(inst);
+  scene.add(root);
+  await preShow.prepare(root);
+  assert.equal(drawnCount, 1, 'temporarily lifts empty warmWhenEmpty InstancedMesh count to 1 during pre-show upload');
+  assert.equal(inst.count, 0, 'restores count to 0 after upload');
+  preShow.dispose();
+  liveTarget.dispose();
+  inst.geometry.dispose();
+  inst.material.dispose();
+});
+
+test('createPortraitStudio matchScene mirrors world lights/fog/env and getCachedAsync restores actor before awaiting', async () => {
+  const worldScene = new THREE.Scene();
+  worldScene.fog = new THREE.FogExp2(0x8899aa, 0.002);
+  const fakeEnv = new THREE.Texture();
+  worldScene.environment = fakeEnv;
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.castShadow = true;
+  const glow = new THREE.DirectionalLight(0xff7733, 0);
+  const farSun = new THREE.DirectionalLight(0x000000, 0);
+  farSun.castShadow = true;
+  const hemi = new THREE.HemisphereLight(0xaabbcc, 0x332211, 1);
+  const pt = new THREE.PointLight(0xffaa66, 1, 12);
+  pt.castShadow = true;
+  const sp = new THREE.SpotLight(0x99aaff, 0, 20);
+  worldScene.add(sun, glow, farSun, hemi, pt, sp);
+
+  let resolveCompile;
+  let capturedStudioScene = null;
+  let target = null;
+  const clearColor = new THREE.Color();
+  let clearAlpha = 1;
+  const renderer = {
+    shadowMap: { enabled: true, autoUpdate: true, needsUpdate: true },
+    getRenderTarget: () => target,
+    getActiveCubeFace: () => 0,
+    getActiveMipmapLevel: () => 0,
+    setRenderTarget(t) {
+      target = t;
+    },
+    getClearColor: out => out.copy(clearColor),
+    getClearAlpha: () => clearAlpha,
+    setClearColor(c, a = 1) {
+      clearColor.set(c);
+      clearAlpha = a;
+    },
+    clear() {},
+    compileAsync(sc) {
+      capturedStudioScene = sc;
+      return new Promise(r => {
+        resolveCompile = r;
+      });
+    },
+    render(sc) {
+      capturedStudioScene = sc;
+      sc.traverse(o => {
+        if (o.isLight && o.castShadow && o.shadow && !o.shadow.map) o.shadow.map = { dispose() {} };
+      });
+    },
+    readRenderTargetPixels(_t, _x, _y, _w, _h, out) {
+      out.fill(255);
+    },
+  };
+
+  const actorParent = new THREE.Group();
+  const group = new THREE.Group();
+  const head = new THREE.Object3D();
+  group.add(head);
+  actorParent.add(group);
+  const actor = { group, head };
+
+  const fakeHost = {
+    document: {
+      createElement() {
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => ({
+            createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+            putImageData() {},
+            createRadialGradient: () => ({ addColorStop() {} }),
+            fillRect() {},
+            drawImage() {},
+          }),
+          toDataURL: () => 'data:image/webp;base64,ok',
+        };
+      },
+    },
+  };
+
+  const studio = createPortraitStudio({ renderer, matchScene: worldScene, size: 8, host: fakeHost });
+  const pending = studio.getCachedAsync('npc', actor);
+  assert.equal(actor.group.parent, actorParent, 'restores actor to world parent before awaiting compileAsync');
+  assert.ok(capturedStudioScene, 'mounted studio scene for async compile');
+  assert.equal(capturedStudioScene.fog?.isFogExp2, true, 'mirrors FogExp2 with density 0');
+  assert.equal(capturedStudioScene.fog.density, 0);
+  assert.equal(capturedStudioScene.environment, fakeEnv, 'mirrors world environment');
+  assert.equal(capturedStudioScene.environmentIntensity, 0, 'zeroes environment contribution in studio');
+
+  let dirCount = 0,
+    dirShadow = 0,
+    ptCount = 0,
+    ptShadow = 0,
+    spCount = 0;
+  capturedStudioScene.traverse(o => {
+    if (!o.visible) return;
+    if (o.isDirectionalLight) {
+      dirCount++;
+      if (o.castShadow) {
+        dirShadow++;
+        assert.equal(o.shadow.intensity, 0);
+        assert.equal(o.shadow.mapSize.x, 1);
+      }
+    } else if (o.isPointLight) {
+      ptCount++;
+      if (o.castShadow) {
+        ptShadow++;
+        assert.equal(o.shadow.intensity, 0);
+      }
+    } else if (o.isSpotLight) {
+      spCount++;
+    }
+  });
+  assert.equal(dirCount, 3, 'matches 3 directional lights');
+  assert.equal(dirShadow, 2, 'matches 2 directional shadow casters');
+  assert.equal(ptCount, 1, 'matches 1 point light');
+  assert.equal(ptShadow, 1, 'matches 1 point shadow caster');
+  assert.equal(spCount, 1, 'matches 1 spot light');
+
+  resolveCompile();
+  const url = await pending;
+  assert.equal(url, 'data:image/webp;base64,ok');
+  assert.equal(renderer.shadowMap.autoUpdate, true, 'restores renderer shadowMap.autoUpdate');
+  studio.dispose();
+  fakeEnv.dispose();
+});
+
+test('crowd lifecycle and batches skip rig baking when zero people exist', () => {
+  const parent = new THREE.Group();
+  let buildFigureCalls = 0;
+  let pressCalls = 0;
+  const batchesApi = createCrowdBatches({
+    parent,
+    buildFigure: () => {
+      buildFigureCalls++;
+      return {};
+    },
+    buildMaterial: () => new THREE.MeshStandardMaterial(),
+    createCrowdPose: () => ({}),
+  });
+  const lifecycle = createCrowdLifecycle({
+    crowds: [],
+    batchManager: batchesApi,
+    prepareCrowds: () => {
+      throw new Error('prepareCrowds should not run for empty crowds');
+    },
+  });
+  const built = lifecycle.batchCrowds();
+  assert.equal(built.people, 0);
+  assert.equal(built.batches.length, 0);
+  assert.equal(batchesApi.poseTexture, null);
+  assert.equal(buildFigureCalls, 0);
+  assert.equal(pressCalls, 0);
+  batchesApi.dropCrowdBatches();
+});
+
+test('herdRunStills marks StandingMesh warmWhenEmpty', () => {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial();
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+  const stills = herdRunStills({ count: 2, adults: 2, halt: new Float32Array([1, 2]), mother: new Int32Array([-1, -1]) }, g, mat);
+  stills.add(geo, true, 8);
+  assert.equal(g.children[0].userData.warmWhenEmpty, true);
+  g.children[0].geometry.dispose();
+  geo.dispose();
   mat.dispose();
 });

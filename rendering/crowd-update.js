@@ -473,7 +473,7 @@ export function createCrowdUpdater({
     }
     const depthFirst = getDepthFirst();
     for (const batch of batchList) flushCrowdBatch(batch, depthFirst);
-    uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
+    if (batches.poseTexture) uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
     batches.raiseWantedLook();
   }
 
