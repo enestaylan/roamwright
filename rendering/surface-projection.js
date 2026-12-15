@@ -26,9 +26,13 @@ function projectSurfaceVertex(shader, { declarations = '', deformInstance = '', 
 }
 
 // Multiplies the standard material colour and sets the height used for relief.
+// Each instance samples from its own place on the tile, sideways only (vSeed is 0 off instancing): instances project from
+// their own origin, so a piece a few centimetres thick would otherwise read one sliver of texture at the tile's origin, where
+// a texture's seam (a plank joint, a mortar line) is most likely to fall, and draw it dark from end to end.
 export const triplanarColor = ({ texture, scale, gain, height }) => `/* glsl */
       vec3 bw = abs(vLN); bw *= bw; bw /= (bw.x + bw.y + bw.z);
-      vec3 tx = texture2D(${texture}, vL.zy * ${scale}).rgb * bw.x + texture2D(${texture}, vL.xz * ${scale}).rgb * bw.y + texture2D(${texture}, vL.xy * ${scale}).rgb * bw.z;
+      vec3 tq = vL + vec3(vSeed, 0.0, vSeed * 0.618);
+      vec3 tx = texture2D(${texture}, tq.zy * ${scale}).rgb * bw.x + texture2D(${texture}, tq.xz * ${scale}).rgb * bw.y + texture2D(${texture}, tq.xy * ${scale}).rgb * bw.z;
       ${height} = dot(tx, vec3(0.333));
       diffuseColor.rgb *= tx * ${gain};`;
 
