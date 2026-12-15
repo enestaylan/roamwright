@@ -371,7 +371,11 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
         const half = (lk.length ?? CANAL_NETWORK.lockLength) * 0.5;
         breaks.push(lk.s - half, lk.s + half);
       }
-      for (const br of canal.bridges ?? []) breaks.push(br.s);
+      const crossings = (canal.bridges ?? []).map(br => {
+        const half = (br.width ?? CANAL_NETWORK.bridgeWidth) / 2;
+        breaks.push(br.s - half, br.s + half);
+        return { s: br.s, half };
+      });
       for (const st of canal.stairs ?? []) breaks.push(st.s);
 
       const runs = canalReachRuns(canal.pts, { step: canal.step ?? CANAL_NETWORK.step, breaks }),
@@ -393,7 +397,8 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
 
         const inLock = locks.some(lk => Math.abs(midS - lk.s) < (lk.length ?? CANAL_NETWORK.lockLength) * 0.5 - 1e-3);
         if (!inLock) {
-          const across = w * 0.5 + wallW * 0.5,
+          const crossing = crossings.some(br => Math.abs(midS - br.s) < br.half),
+            across = w * 0.5 + wallW * 0.5,
             nu = -run.dv,
             nv = run.du;
           for (const side of [-1, 1]) {
@@ -401,9 +406,9 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
               wv = run.v + nv * across * side;
             stone.box(wu, footY, -wv, len, wetTop - footY, wallW + 0.08, dim(wetCol, 0.9 + rng() * 0.12), run.ang);
             if (streetY > wetTop) stone.box(wu, wetTop, -wv, len, streetY - wetTop, wallW, dim(stoneCol, 0.92 + rng() * 0.12), run.ang);
-            stone.box(wu, streetY, -wv, len + 0.04, CANAL_NETWORK.copingHeight, copingW, copingCol, run.ang);
+            if (!crossing) stone.box(wu, streetY, -wv, len + 0.04, CANAL_NETWORK.copingHeight, copingW, copingCol, run.ang);
           }
-          solid(run.u, run.v, run.len * 0.5, w * 0.5, run.ang);
+          if (!crossing) solid(run.u, run.v, run.len * 0.5, w * 0.5, run.ang);
         }
 
         if (ringStep > 0 && !inLock) {

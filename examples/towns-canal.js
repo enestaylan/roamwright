@@ -284,12 +284,12 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
   return {
     views: {
       canal: {
-        eye: [CANAL_QUARTER.x - 45, TERRACE_Y + 8.2, CANAL_QUARTER.z + 7],
-        target: [CANAL_QUARTER.x - 6, TERRACE_Y + 2.2, CANAL_QUARTER.z - 2],
+        eye: [CANAL_QUARTER.x - 50, TERRACE_Y + 8.8, CANAL_QUARTER.z + 9],
+        target: [CANAL_QUARTER.x - 6, TERRACE_Y + 0.4, CANAL_QUARTER.z - 2],
       },
       subsidence: {
-        eye: [palX + 3, palY + 2, palZ + 40],
-        target: [palX - 1.5, palY + 7.5, palZ],
+        eye: [palX - 10, palY + 2, palZ + 46],
+        target: [palX - 2.5, palY + 7.8, palZ],
       },
     },
   };

@@ -118,24 +118,24 @@ export function buildCanalStreetBridge(ctx, canal, br, waterY) {
     span = w + wallW * 1.6,
     crownY = streetY + rise * 0.65,
     crossAng = sample.ang + Math.PI / 2,
-    segs = 11,
+    segs = 12,
     segLen = span / segs,
     footY = waterY - (canal.bedDepth ?? CANAL_NETWORK.bedDepth) - 0.6;
 
   for (const side of [-1, 1]) {
     const au = sample.u + sample.nu * (w * 0.5 + wallW * 0.65) * side,
       av = sample.v + sample.nv * (w * 0.5 + wallW * 0.65) * side;
-    stone.box(au, footY, -av, wallW * 1.4, streetY - footY + 0.15, bw + 0.6, dim(stoneCol, 0.9), crossAng);
+    stone.box(au, footY, -av, wallW * 1.4, streetY - footY, bw + 0.6, dim(stoneCol, 0.9), crossAng);
   }
 
   for (let i = 0; i < segs; i++) {
     const f0 = (i + 0.5) / segs - 0.5,
       t = f0 * 2,
-      archY = streetY - 0.45 + rise * (1 - t * t),
-      roadY = lerp(streetY, crownY, 1 - t * t),
+      roadY = lerp(streetY, crownY, 1 - Math.abs(t)),
+      archY = Math.min(roadY - 0.55, crownY - 0.55 - rise * t * t),
       su = sample.u + sample.nu * (f0 * span),
       sv = sample.v + sample.nv * (f0 * span),
-      spandrelH = Math.max(0.45, roadY - archY);
+      spandrelH = roadY - archY - 0.18;
     stone.box(su, archY, -sv, segLen + 0.08, spandrelH, bw, dim(stoneCol, 0.93 + 0.07 * (i % 2)), crossAng);
     for (const face of [-1, 1]) {
       const fu = su + sample.du * (bw * 0.5 + 0.06) * face,
@@ -146,6 +146,25 @@ export function buildCanalStreetBridge(ctx, canal, br, waterY) {
       stone.box(pu, roadY, -pv, segLen + 0.06, parapetH, 0.42, dim(stoneCol, 0.98), crossAng);
       stone.box(pu, roadY + parapetH, -pv, segLen + 0.1, 0.14, 0.54, copingCol, crossAng);
     }
+  }
+  // Match the two walkable ramps exactly. Rolling a bottom-seated slab moves its top
+  // centre sideways, so offset the foot to put the two upper edges together at the crown.
+  for (const side of [-1, 1]) {
+    const slope = -side * Math.atan2(crownY - streetY, span / 2),
+      thickness = 0.32,
+      along = (side * span) / 4 + thickness * Math.sin(slope);
+    stone.box(
+      sample.u + sample.nu * along,
+      (streetY + crownY) / 2 - thickness * Math.cos(slope),
+      -sample.v - sample.nv * along,
+      Math.hypot(span / 2, crownY - streetY),
+      thickness,
+      bw,
+      copingCol,
+      crossAng,
+      0,
+      slope,
+    );
   }
   for (const face of [-1, 1]) {
     solid(sample.u + sample.du * (bw * 0.5 - 0.22) * face, sample.v + sample.dv * (bw * 0.5 - 0.22) * face, span * 0.5, 0.3, crossAng);

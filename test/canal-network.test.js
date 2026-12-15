@@ -209,3 +209,36 @@ test('canal boats clear masonry and the bed with their keel below and their gunw
     assert.equal(wood.M, null);
   }
 });
+
+test('the stone street bridge meets the walkable slopes at the crown and both banks', () => {
+  const grey = new GB();
+  const { bridges } = createCanalNetwork().buildCanalNetwork(
+    { grey, Y: () => 3 },
+    {
+      canals: [
+        {
+          pts: [
+            [-20, 0],
+            [20, 0],
+          ],
+          bridges: [{ s: 20 }],
+        },
+      ],
+    },
+  );
+  const { span, crownY } = bridges[0],
+    p = grey.positions;
+  const ends = new Set();
+  for (let i = 0; i < grey.count; i += 3) {
+    const x = Math.abs(p[i]);
+    // Sample the clear lane and the outer edges of the slabs, excluding the raised parapets.
+    if ((x > 2.6 && !near(x, 3.1)) || Math.abs(p[i + 2]) > span / 2 + 1e-5) continue;
+    const top = crownY - ((crownY - 3) * Math.abs(p[i + 2]) * 2) / span;
+    assert.ok(p[i + 1] <= top + 1e-5, 'paving stays underfoot');
+    if (near(p[i + 1], top, 1e-5)) ends.add(Math.round(p[i + 2]));
+  }
+  assert.deepEqual(
+    [...ends].sort((a, b) => a - b),
+    [-Math.round(span / 2), 0, Math.round(span / 2)],
+  );
+});

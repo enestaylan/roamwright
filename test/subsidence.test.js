@@ -65,6 +65,11 @@ test('buildSubsidence settles a sinking wing with sheared joint, clay skirt and 
   assert.ok(ground.count > 0, 'squeezed clay berm emitted');
   assert.ok(stone.count > 0, 'sheared crack & rubble emitted');
   assert.ok(res.water.count > 0, 'standing water ring emitted');
+  const p = res.water.positions;
+  for (let i = 0; i < res.water.count; i += 9) {
+    const ny = (p[i + 5] - p[i + 2]) * (p[i + 6] - p[i]) - (p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]);
+    assert.ok(ny > 0, 'standing water faces up when seen from above');
+  }
 
   // Same call leans a tall round tower seaward without a neighbour joint or water ring
   const tower = new GB();
