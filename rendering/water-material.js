@@ -410,10 +410,49 @@ function waterVariant(material) {
   return variant;
 }
 
-/** Create a variant with its own linear RGB tint. Lighting, wave and wake uniforms stay linked to the original. */
-export function tintedWater(material, tint) {
+/**
+ * Create a variant with its own linear RGB tint. Lighting, wave and wake uniforms stay linked to the original.
+ * Optional inland turbidity strengthens absorption from `clearEdge` to `opaqueDepth`, fully hides the bed at that depth,
+ * and scales sky reflection. The unoptioned variant keeps the source shader byte-identical.
+ * @param {THREE.ShaderMaterial} material - Water material to specialize.
+ * @param {[number, number, number]} tint - Linear RGB body multiplier.
+ * @param {{ absorption?: number, reflection?: number, opaqueDepth?: number, clearEdge?: number } | null} [turbidity]
+ *   Absorption multiplier beyond the edge, sky-reflection scale (0–1), and the metre depths bounding the clearer shoreline.
+ */
+export function tintedWater(material, tint, turbidity = null) {
   const variant = waterVariant(material);
   variant.uniforms.uTint = { value: new THREE.Color(...tint) };
+  if (!turbidity) return variant;
+  const { absorption = 12, reflection = 0.2, opaqueDepth = 0.5, clearEdge = 0.05 } = turbidity;
+  if (!(absorption > 0) || !(reflection >= 0 && reflection <= 1) || !(clearEdge >= 0 && opaqueDepth > clearEdge))
+    throw new RangeError('Turbidity needs positive absorption, reflection in [0, 1], and opaqueDepth greater than clearEdge');
+  variant.uniforms.uTurbidity = { value: new THREE.Vector4(absorption, reflection, opaqueDepth, clearEdge) };
+  const replace = (before, after) => {
+    if (!variant.fragmentShader.includes(before)) throw new Error(`Water shader no longer contains: ${before}`);
+    variant.fragmentShader = variant.fragmentShader.replace(before, after);
+  };
+  replace('uniform vec3 uTint;', 'uniform vec3 uTint;\nuniform vec4 uTurbidity;');
+  replace(
+    'float opticalPath = waterline / max(V.y, 0.28);',
+    `float opticalPath = waterline / max(V.y, 0.28);
+        #ifndef SEA
+        opticalPath *= mix(1.0, uTurbidity.x, smoothstep(uTurbidity.w, uTurbidity.z, waterline));
+        #endif`,
+  );
+  replace(
+    'float fres = WATER_F0 + (grazingMax - WATER_F0) * pow(1.0 - NoV, 5.0);',
+    'float fres = WATER_F0 + (grazingMax - WATER_F0) * pow(1.0 - NoV, 5.0) * uTurbidity.y;',
+  );
+  replace(
+    'gl_FragColor = vec4(col, mix(opacity, 1.0, max(max(fres, foam * 0.45), rapid)) * edge * riverEdge);',
+    `#ifndef SEA
+        opacity = max(opacity, smoothstep(uTurbidity.w, uTurbidity.z, waterline));
+        #endif
+        gl_FragColor = vec4(col, mix(opacity, 1.0, max(max(fres, foam * 0.45), rapid)) * edge * riverEdge);`,
+  );
+  const baseKey = variant.customProgramCacheKey.bind(variant),
+    key = `${absorption}:${reflection}:${opaqueDepth}:${clearEdge}`;
+  variant.customProgramCacheKey = () => `${baseKey()}:turbid:${key}`;
   return variant;
 }
 
