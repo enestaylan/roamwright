@@ -649,6 +649,31 @@ test('ios-sim.sh --with-turn holds one turn with SIM_TURN_HELD=1 and TURN_PRIORI
   assert.deepEqual(order, ['holder-start', 'holder-end', 'priority', 'normal']);
   assert.ok(!fs.existsSync(turn), 'turn directory clean after priority test');
   assert.ok(!fs.existsSync(quiet), 'quiet lock clean after priority test');
+
+  // 3. A gate holding the turn with --with-turn never yields between its steps when another priority waiter arrives.
+  const gateLog = path.join(tmp, 'gate.log');
+  const gateStep1 = path.join(tmp, 'gate-step1');
+  const gateScript = `
+    set -eu
+    TURN_PRIORITY=1 sh ${JSON.stringify(iosSim)} --with-turn sh -c '
+      echo gate-1 >> ${JSON.stringify(gateLog)}
+      : > ${JSON.stringify(gateStep1)}
+      sleep 0.5
+      echo gate-2 >> ${JSON.stringify(gateLog)}
+      sleep 0.2
+      echo gate-3 >> ${JSON.stringify(gateLog)}
+    ' &
+    g=$!
+    until [ -f ${JSON.stringify(gateStep1)} ]; do sleep 0.02; done
+    TURN_PRIORITY=1 sh ${JSON.stringify(iosSim)} --with-turn sh -c 'echo prio-2 >> ${JSON.stringify(gateLog)}' &
+    p=$!
+    wait "$g" "$p"
+  `;
+  const gateRes = spawnSync('sh', ['-c', gateScript], { encoding: 'utf8', env });
+  assert.equal(gateRes.status, 0, gateRes.stdout + gateRes.stderr);
+  assert.deepEqual(fs.readFileSync(gateLog, 'utf8').trim().split('\n'), ['gate-1', 'gate-2', 'gate-3', 'prio-2']);
+  assert.ok(!fs.existsSync(turn), 'turn directory clean after --with-turn non-yield test');
+  assert.ok(!fs.existsSync(quiet), 'quiet lock clean after --with-turn non-yield test');
 });
 
 test('ios-sim.sh checks its port only after it holds the turn, so a queued run waits instead of failing on the run before', () => {

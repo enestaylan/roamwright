@@ -10,6 +10,8 @@
 #   turn_take <dir> [most seconds, default 1800] [busy command]   # 0 holding the turn, 2 if it did not come in time
 #   turn_give <dir>
 #   turn_held <dir>                                               # 0 when a live holder holds <dir> (sweeps dead first)
+#   turn_priority_waiting <dir>                                   # 0 when a live priority waiter (TURN_PRIORITY) is queued
+#   turn_yield <dir> [most seconds] [busy command] [quiet...]     # yield held turn to queued priority waiters, keeping place
 #   quiet_take <file> [pid]                                       # atomically writes holder pid into a quiet lock file
 #   quiet_held <file>                                             # 0 when held by a live holder (sweeps dead with notice)
 #   quiet_give <file> [pid]                                       # removes <file> unless another live holder owns it
@@ -142,7 +144,9 @@ turn_take() {
   mkdir -p "$_turn_dir.queue"
   _turn_prefix=
   [ -z "${TURN_PRIORITY:-}" ] || _turn_prefix="0-"
-  _turn_mine="$_turn_dir.queue/${_turn_prefix}$(_turn_now)-$_turn_me"
+  _turn_at=${TURN_REQUEUE_AT:-$(_turn_now)}
+  TURN_REQUEUE_AT=
+  _turn_mine="$_turn_dir.queue/${_turn_prefix}${_turn_at}-$_turn_me"
   _turn_for=${TURN_FOR:-$PWD}
   echo "$_turn_for" >"$_turn_mine"
   _turn_start=$(date +%s)
@@ -155,6 +159,7 @@ turn_take() {
       echo "$_turn_me" >"$_turn_dir/pid"
       echo "$_turn_for" >"$_turn_dir/for"
       rm -f "$_turn_mine"
+      TURN_ACQUIRED_AT=$_turn_at
       return 0
     fi
     [ $(($(date +%s) - _turn_start)) -lt "$_turn_most" ] || {
@@ -185,4 +190,49 @@ turn_ahead() {
   else
     ls "$_turn_ahead.queue" 2>/dev/null | grep -c . || true
   fi
+}
+
+# 0 when a live priority waiter (TURN_PRIORITY, prefix 0-) is queued for <dir> (sweeps dead tickets first).
+turn_priority_waiting() {
+  _turn_pw=$(_turn_path "$1")
+  _turn_sweep "$_turn_pw"
+  [ -d "$_turn_pw.queue" ] || return 1
+  for _turn_pt in "$_turn_pw.queue"/0-*; do
+    [ -e "$_turn_pt" ] && return 0
+  done
+  return 1
+}
+
+# Release a held turn (and any quiet lock files) between runs of a batch when a priority waiter is queued, then
+# re-queue with the original arrival timestamp so this holder keeps its place ahead of later non-priority waiters.
+# Nested holders and priority holders never yield.
+turn_yield() {
+  [ -z "${TURN_NESTED:-}" ] || return 0
+  [ -z "${TURN_PRIORITY:-}" ] || return 0
+  _turn_ydir=$(_turn_path "$1")
+  _turn_ymost=${2:-1800}
+  _turn_ybusy=${3:-}
+  if [ $# -ge 3 ]; then
+    shift 3
+  else
+    shift $#
+  fi
+  turn_priority_waiting "$_turn_ydir" || return 0
+  _turn_yme=${TURN_HOLDER:-$$}
+  _turn_yat=${TURN_ACQUIRED_AT:-$(_turn_now)}
+  _turn_yfor=${TURN_FOR:-$PWD}
+  mkdir -p "$_turn_ydir.queue"
+  # Place the re-queue ticket before releasing the turn so no normal waiter can slip ahead even if the priority
+  # waiter finishes before turn_take starts polling.
+  echo "$_turn_yfor" >"$_turn_ydir.queue/${_turn_yat}-$_turn_yme"
+  for _turn_yq in "$@"; do
+    [ -n "$_turn_yq" ] && quiet_give "$_turn_yq" "$_turn_yme"
+  done
+  turn_give "$_turn_ydir"
+  TURN_REQUEUE_AT=$_turn_yat
+  turn_take "$_turn_ydir" "$_turn_ymost" "$_turn_ybusy" || return $?
+  for _turn_yq in "$@"; do
+    [ -n "$_turn_yq" ] && quiet_take "$_turn_yq" "$_turn_yme"
+  done
+  return 0
 }
