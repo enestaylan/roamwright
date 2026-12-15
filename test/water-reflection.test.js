@@ -284,6 +284,12 @@ test('water materials include LEAN roughness, two-lobe glitter, Beer-Lambert bod
   assert.match(frag, /sunCore[\s\S]*sunSkirt/, 'computes two-lobe Gaussian sun glitter');
   assert.match(frag, /bedTransmittance\s*=\s*exp\(/, 'models Beer-Lambert per-channel absorption');
   assert.match(frag, /accumulateReflTap[\s\S]*accumulateReflTap/, 'samples planar reflection with 4-tap vertical smear');
+  assert.match(
+    frag,
+    /sumWeight \+= weight \* covered/,
+    'weights taps by their coverage of the mirror texture instead of stretching its border',
+  );
+  assert.match(frag, /reflWeight \* reflValid/, 'falls back to the analytic sky by the share of taps outside the mirror picture');
   assert.match(frag, /bankBand/, 'blends noisy dark far-bank band on grazing sky reflection');
 
   const depth = new THREE.DataTexture(new Uint8Array([200, 120, 40, 255]), 1, 1);
@@ -346,9 +352,15 @@ test('the mirror masks its picture to the visible water cells and cuts a near ce
 
   // The far cell lies in the upper half of the picture; only the near cell's cut corner reaches below it. Had the near
   // cell's corners outside the picture counted, the part would run to the bottom edge.
-  const { scissor, height } = { scissor: pass.mirror.rt.scissor, height: pass.mirror.rt.height };
+  const { scissor, width, height } = { scissor: pass.mirror.rt.scissor, width: pass.mirror.rt.width, height: pass.mirror.rt.height };
   assert.ok(pass.mirror.rt.scissorTest, 'the pass is fitted to a part');
   assert.ok(scissor.y > 0 || scissor.w < height, 'the part is smaller than the picture');
+  const rounded = value => +value.toFixed(6);
+  assert.deepEqual(
+    uniforms.uReflPart.value.toArray().map(rounded),
+    [scissor.x / width, scissor.y / height, (scissor.x + scissor.z) / width, (scissor.y + scissor.w) / height].map(rounded),
+    'water receives the valid mirror rectangle in UV coordinates',
+  );
   pass.dispose();
   assert.equal(scene.children.includes(mask), false, 'dispose takes the mask out of the scene');
 });
@@ -374,7 +386,7 @@ test('rows of piles are written into the water shader only when asked for, with 
   };
   const { waterMat, streamMat } = createWaterMaterials({ depthRect: rect, level: 0, seaParameters: pars, wakes, pileRows });
   const frag = waterMat.fragmentShader;
-  assert.match(frag, /uniform vec4 uPileRows\[2\], uDepthR;/);
+  assert.match(frag, /uniform vec4 uPileRows\[2\], uDepthR, uReflPart;/);
   assert.match(frag, /for \(int i = 0; i < 2; i\+\+\)/);
   assert.match(frag, /abs\(q\.y\) > 7\.0 \|\| q\.x < -5\.0 \|\| q\.x > 30\.0/);
   assert.match(frag, /floor\(\(q\.x - 2\.0\) \/ 4\.5 \+ 0\.5\), 0\.0, 6\.0\)/, 'the last pair is pairs - 1');
