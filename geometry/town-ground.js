@@ -14,6 +14,7 @@ const DEFAULT_LAMP_RADIUS = 6; // lantern ground-pool radius, metres
  * Paints a town's ground map and packed paving bitmask from its occupancy grid and lantern/brazier coordinates.
  * @param {object} plan - Town plan from `layTown`. Optional `town.paving` strips `{pts, w}` lay paving
  *   along polylines of width `w` metres without reserving lots or adding pedestrian routes.
+ *   Excavated canal beds cut through these strips.
  * @param {object} frame - Town coordinate frame (passed through on the returned record).
  * @param {Array<[number, number]>} lamps - Lantern and brazier `[u, v]` positions in town-frame metres.
  * @param {object} [options] - Optional falloff radius.
@@ -32,11 +33,16 @@ export function paintTown(plan, frame, lamps, { lampRadius = DEFAULT_LAMP_RADIUS
   const raw = new Uint8Array(nu * nv);
   const data = new Uint8Array(nu * nv * 4);
   for (let i = 0; i < nu * nv; i++) raw[i] = cells[i] === STREET || cells[i] === SQUARE ? 255 : 0;
-  if (plan.town?.paving) {
+  if (plan.town?.paving?.length) {
     // A quay or forecourt runs right up to the surrounding buildings, across
     // both occupied and reserved cells. Keep their owners and access intact.
     const surface = { index: plan.index, cells: raw };
     for (const { pts, w } of plan.town.paving) stampLine(surface, pts, w, 255);
+    // The unlined channel floor can be seen through shallow water. Leave
+    // a metre under the coping for the filter kernel on either side.
+    for (const { pts, width, cutY } of p.canals ?? []) {
+      if (cutY != null && width > 0) stampLine(surface, pts, width + 2, 0);
+    }
   }
   for (const k of plan.kept) {
     if (!k.paved) continue;

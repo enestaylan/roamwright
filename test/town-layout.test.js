@@ -236,6 +236,22 @@ test('paving follows a bend across a reserved yard without changing the street p
     assert.ok(paving.bits[i >> 3] & (1 << (i & 7)));
   }
   assert.equal(data[4 * plan.index(-55, 64)], 0);
+  plan.p = {
+    ...plan.p,
+    canals: [
+      {
+        pts: [
+          [-55, 45],
+          [-55, 65],
+        ],
+        width: 4,
+        cutY: 0,
+      },
+    ],
+  };
+  const cut = paintTown(plan, {}, []);
+  assert.equal(cut.data[4 * yard], 0);
+  assert.equal(cut.data[4 * plan.index(-49, 52)], 255);
   assert.deepEqual(plan.cells, cells);
 });
 
