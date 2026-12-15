@@ -33,7 +33,17 @@ export { diffuseLocalLights, patchGroundPhotographicLight, patchMatteGroundLight
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
-export { STILL_WATER_SHAPE, intoEdge, intoLake, intoSea, lakeSheet, outOfLake, seaShore, streamIntoStill } from './still-water.js';
+export {
+  STILL_WATER_SHAPE,
+  intoEdge,
+  intoLake,
+  intoSea,
+  lakeSheet,
+  outOfLake,
+  seaShore,
+  streamIntoStill,
+  streamPastEdge,
+} from './still-water.js';
 export { bakeSeaPlume } from './sea-plume.js';
 export { createSimpleWater } from './water-simple.js';
 export {
