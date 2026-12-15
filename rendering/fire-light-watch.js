@@ -100,6 +100,7 @@ export function createFireLightWatch({
   stirs = null,
   count = 5,
   shadowMaps = { low: 0, medium: 256, high: 512 },
+  shadowSize = null,
   shadowReach = 14,
   shadowDusk = SHADOW_DUSK,
   poolDefines = null,
@@ -133,7 +134,7 @@ export function createFireLightWatch({
   }
   function fitShadow(preset) {
     const L = budget.lights[0],
-      size = shadowMaps[preset] ?? 0;
+      size = (shadowSize ? shadowSize(preset) : shadowMaps[preset]) ?? 0;
     if (L.castShadow !== size > 0) L.castShadow = size > 0;
     if (size && L.shadow.mapSize.x !== size) {
       L.shadow.mapSize.set(size, size);

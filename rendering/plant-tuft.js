@@ -138,12 +138,14 @@ uniform vec4 uFlowerA[${kinds}], uFlowerB[${kinds}]; uniform vec3 uHeart[${kinds
       patchMatteSurfaceLight(sh, matteLight.uniforms, {
         extraOutgoing: tuftThrough.replace('#include <opaque_fragment>', ''),
         dropPointShadows: matteLight.dropPointShadows ?? true,
+        oneTapShadow: !!matteLight.oneTapShadow,
       });
     } else {
       sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', tuftThrough);
     }
   };
-  mat.customProgramCacheKey = () => 'grass-one-wind-trodden' + (ringed ? '-ringed' : '') + (useMatte ? ':matte' : '');
+  mat.customProgramCacheKey = () =>
+    'grass-one-wind-trodden' + (ringed ? '-ringed' : '') + (useMatte ? (matteLight.oneTapShadow ? ':matte:one-tap' : ':matte') : '');
   return mat;
 }
 
