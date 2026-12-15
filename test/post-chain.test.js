@@ -415,30 +415,30 @@ test('bloomEvery and eyeEvery skip intermediate frames while drawing first frame
   bloomPass.render(recorder);
   assert.equal(adaptCalls, 1, 'eye adapts on first frame');
   assert.ok(renders > beforeBloom0, 'bloom draws on first frame');
-  // Frame 1: both eye (every 4) and bloom (every 2) skip
+  // Frame 1: bloom draws on phase 1 (staggered off shadow frame 0), eye skips (phase 2)
   frame = 1;
   scenePass.render(recorder);
   const beforeBloom1 = renders;
   bloomPass.render(recorder);
   assert.equal(adaptCalls, 1, 'eye skips frame 1');
-  assert.equal(renders, beforeBloom1, 'bloom skips frame 1');
-  // Frame 2: bloom redraws, eye still skips
+  assert.ok(renders > beforeBloom1, 'bloom redraws on staggered phase 1');
+  // Frame 2: bloom skips (phase 1), eye redraws on staggered phase 2
   frame = 2;
   scenePass.render(recorder);
   const beforeBloom2 = renders;
   bloomPass.render(recorder);
-  assert.equal(adaptCalls, 1, 'eye skips frame 2');
-  assert.ok(renders > beforeBloom2, 'bloom redraws on frame 2');
-  // Resize forces bloom to redraw even on an odd frame
-  frame = 3;
-  bloomPass.setSize(32, 16);
-  const beforeBloom3 = renders;
-  bloomPass.render(recorder);
-  assert.ok(renders > beforeBloom3, 'bloom redraws immediately after resize');
-  // Frame 4: eye redraws
+  assert.equal(adaptCalls, 2, 'eye adapts on staggered phase 2');
+  assert.equal(renders, beforeBloom2, 'bloom skips frame 2');
+  // Resize forces bloom to redraw even on an off-phase frame
   frame = 4;
+  bloomPass.setSize(32, 16);
+  const beforeBloom4 = renders;
+  bloomPass.render(recorder);
+  assert.ok(renders > beforeBloom4, 'bloom redraws immediately after resize');
+  // Frame 6: eye redraws on its next staggered phase (6 % 4 === 2)
+  frame = 6;
   scenePass.render(recorder);
-  assert.equal(adaptCalls, 2, 'eye adapts again on frame 4');
+  assert.equal(adaptCalls, 3, 'eye adapts again on frame 6');
   // Disabling AO skips the occlusion draw and temporarily zeroes uAO during final pass
   pipeline.post.aoEnabled = false;
   pipeline.post.final.uniforms.uAO.value = 0.8;
