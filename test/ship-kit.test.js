@@ -71,6 +71,25 @@ test('a fleet vessel is indexed, furled and lit, and the same spec builds the sa
   assert.deepEqual(kit.shipParts(SHIP_PRESETS.threeMaster).wood.position, again.wood.position);
 });
 
+test("a mast's own sail colour dyes its canvas alone, and the vessel's stands for a mast without one", () => {
+  const kit = createShipKit(),
+    spec = SHIP_PRESETS.threeMaster,
+    plain = kit.shipParts(spec),
+    same = kit.shipParts({ ...spec, masts: spec.masts.map(m => ({ ...m, sail: spec.sail })) }),
+    dyed = kit.shipParts({ ...spec, masts: spec.masts.map((m, i) => (i === 1 ? { ...m, sail: 0x802010 } : m)) });
+  assert.deepEqual(same.set.color, plain.set.color, "the vessel's colour given to each mast changes nothing");
+  assert.deepEqual(dyed.set.position, plain.set.position, 'the canvas keeps its shape');
+  let changed = 0,
+    redder = 0;
+  for (let i = 0; i < plain.set.color.length; i += 3)
+    if (dyed.set.color[i] !== plain.set.color[i]) {
+      changed++;
+      if (dyed.set.color[i] > dyed.set.color[i + 2]) redder++;
+    }
+  assert.ok(changed > 0 && changed < plain.set.color.length / 3, "only one mast's canvas changes");
+  assert.equal(redder, changed, "it takes the mast's colour");
+});
+
 test('a lateen yard is built apart in both poses, and stowed along a boat at rest', () => {
   const kit = createShipKit();
   const yards = kit.lateenYardParts({ ...SHIP_PRESETS.rowingBoat, lateenYard: YARD_APART });
