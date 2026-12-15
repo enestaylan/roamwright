@@ -54,6 +54,7 @@ busy_here() {
   quiet_held "$QUIET" || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
 }
 
+# --with-turn holds one unbroken turn for its whole command (e.g. a gate's phone guard) and never yields to other waiters.
 if [ "${1:-}" = --with-turn ]; then
   shift
   [ $# -ge 1 ] || {
