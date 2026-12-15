@@ -120,8 +120,9 @@ export function createPostProcessing({
   shareSpriteSizePrograms = true,
   halfResParticles = false,
   fastUpscale = false,
+  raySteps = 30,
 }) {
-  const shaders = postShaders({ bloom, grade: gradeLook, taa });
+  const shaders = postShaders({ bloom, grade: gradeLook, taa, raySteps });
   const { eyeMaterials } = eyeAdaptation;
   const { dof } = depthOfField;
   const { disposeHistory, historyNow, makeHistory } = temporalAA;

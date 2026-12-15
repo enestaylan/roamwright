@@ -156,3 +156,34 @@ test('the AO pass keeps its rotation matrices, its distance guard and its radius
   assert.match(AO_FS, /if \(dist < 90\.0\)/);
   assert.match(AO_FS, /const float RAD\[14\]/);
 });
+
+test('taa.fast uses a 5-tap cross neighbourhood and 1-tap history/depth, and raySteps scales shaft taps', () => {
+  const full = postShaders();
+  const fast = postShaders({ taa: { fast: true }, raySteps: 16 });
+  assert.match(full.FINAL_FS, /m1 \/ 9\.0/, 'default TAA uses 9-tap 3x3 neighbourhood');
+  assert.match(fast.FINAL_FS, /m1 \* 0\.2/, 'fast TAA uses 5-tap cross neighbourhood');
+  assert.doesNotMatch(fast.FINAL_FS, /for \(int k = 0; k < 4; k\+\+\)/, 'fast TAA skips 4-corner depth dilation');
+  assert.match(
+    fast.FINAL_FS,
+    /lastAt\(vec2 uv\)\{ return max\(texture2D\(tHistory, uv\)\.rgb, 0\.0\); \}/,
+    'fast TAA uses single linear tap',
+  );
+  assert.match(full.RAY_FS, /i < 30/, 'default shaft pass uses 30 taps');
+  assert.match(fast.RAY_FS, /i < 16/, 'custom raySteps scales shaft loop');
+});
+
+test('bloom supports custom startDivisor and fewer levels for compact performance chains', () => {
+  const compact = postShaders({ bloom: { startDivisor: 4, kernels: [3, 5, 7], factors: [1.0, 0.72, 0.44] } });
+  assert.equal(compact.bloom.startDivisor, 4);
+  assert.match(compact.BLOOM_COMBINE_FS, /uniform vec3 uBloomW\[3\]/);
+  assert.doesNotMatch(compact.BLOOM_COMBINE_FS, /tBloom3/);
+  const sceneRT = new THREE.WebGLRenderTarget(64, 32);
+  const bloom = createBloomPass(compact, sceneRT);
+  bloom.setSize(640, 320);
+  assert.equal(bloom.levels.length, 3);
+  assert.deepEqual(bloom.levels[0].size, [160, 80], 'level 0 starts at quarter resolution');
+  assert.deepEqual(bloom.levels[1].size, [80, 40]);
+  assert.deepEqual(bloom.levels[2].size, [40, 20]);
+  bloom.dispose();
+  sceneRT.dispose();
+});

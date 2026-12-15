@@ -9,6 +9,10 @@ import { glslFloat, glslVec3 } from './glsl-literal.js';
 const QUAD_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
 // Light shafts: open sky round the sun is smeared away from it. The supplied sky mask is 0 for open sky, the cover for cloud, 1 for solid things.
+const rayFragment = (steps = 30) => `/* glsl */ uniform sampler2D tMask; uniform vec2 uSun; uniform float uAspect; varying vec2 vUv;
+  void main(){ vec2 dv = (uSun - vUv) / ${steps.toFixed(1)}, uv = vUv + dv * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); float acc = 0.0, w = 1.0;
+    for (int i = 0; i < ${steps}; i++) { uv += dv; vec2 q = (uv - uSun) * vec2(uAspect, 1.0); acc += clamp(1.0 - texture2D(tMask, clamp(uv, 0.001, 0.999)).x, 0.0, 1.0) * exp(-dot(q, q) * 9.0) * w; w *= ${Math.pow(0.96, 30 / steps).toFixed(4)}; }
+    gl_FragColor = vec4(acc / ${steps.toFixed(1)}, 0.0, 0.0, 1.0); }`;
 const RAY_FS = `/* glsl */ uniform sampler2D tMask; uniform vec2 uSun; uniform float uAspect; varying vec2 vUv;
   void main(){ vec2 dv = (uSun - vUv) / 30.0, uv = vUv + dv * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); float acc = 0.0, w = 1.0;
     for (int i = 0; i < 30; i++) { uv += dv; vec2 q = (uv - uSun) * vec2(uAspect, 1.0); acc += clamp(1.0 - texture2D(tMask, clamp(uv, 0.001, 0.999)).x, 0.0, 1.0) * exp(-dot(q, q) * 9.0) * w; w *= 0.96; }
@@ -79,11 +83,20 @@ const AO_FS = `/* glsl */ uniform sampler2D tDepth; uniform vec2 uNF, uTan, uPx;
 const SANE =
   'vec3 sane(vec3 sampleColor){ return vec3(sampleColor.r >= 0.0 ? min(sampleColor.r, 48.0) : 0.0, sampleColor.g >= 0.0 ? min(sampleColor.g, 48.0) : 0.0, sampleColor.b >= 0.0 ? min(sampleColor.b, 48.0) : 0.0); }';
 
-// Combines the four wide bloom levels (1..4) at quarter resolution so the full-resolution final pass reads two textures instead of five.
+// Combines the wide bloom levels (1..n-1) at the second level's resolution so the full-resolution final pass reads two textures instead of n.
 const BLOOM_COMBINE_FS = `/* glsl */ uniform sampler2D tBloom1, tBloom2, tBloom3, tBloom4; uniform vec3 uBloomW[5]; varying vec2 vUv;
   void main(){
     gl_FragColor = vec4(uBloomW[1] * texture2D(tBloom1, vUv).rgb + uBloomW[2] * texture2D(tBloom2, vUv).rgb
       + uBloomW[3] * texture2D(tBloom3, vUv).rgb + uBloomW[4] * texture2D(tBloom4, vUv).rgb, 1.0); }`;
+
+const bloomCombineFragment = levelCount => {
+  if (levelCount === 5) return BLOOM_COMBINE_FS;
+  const samplers = Array.from({ length: levelCount - 1 }, (_, i) => `tBloom${i + 1}`).join(', ');
+  const terms = Array.from({ length: levelCount - 1 }, (_, i) => `uBloomW[${i + 1}] * texture2D(tBloom${i + 1}, vUv).rgb`).join(' + ');
+  return `/* glsl */ uniform sampler2D ${samplers}; uniform vec3 uBloomW[${levelCount}]; varying vec2 vUv;
+  void main(){
+    gl_FragColor = vec4(${terms}, 1.0); }`;
+};
 
 // Bloom: what is brighter than BLOOM.threshold is blurred at five sizes, from half the frame down to a thirty-second, each level blurred
 // across and then down with a wider Gaussian (the same blur and weights as Three's UnrealBloomPass), and the final pass adds the five.
@@ -98,6 +111,7 @@ const BLOOM = Object.freeze({
   threshold: 1.35,
   knee: 0.2,
   cap: 7.5,
+  startDivisor: 2,
   kernels: [3, 5, 7, 9, 11],
   factors: [1.0, 0.8, 0.6, 0.4, 0.2],
 });
@@ -188,9 +202,22 @@ const STEADY = `/* glsl */
     y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
     vec3 mean = m1 / 9.0, spread = sqrt(max(m2 / 9.0 - mean * mean, 0.0));
     gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth), 1.0);`;
+const STEADY_FAST = `/* glsl */
+    float ex = uExposure * eyeEx / 0.6;
+    if (uFresh > 0.5) { gl_FragColor = vec4(squash(c * ex), 1.0); return; }
+    float gain = shade * (1.0 - softShare) * ex;
+    vec3 lift = toYCoCg((soft * softShare * shade + rays + bloom) * ex), y = toYCoCg(min(raw, vec3(48.0))), m1 = y, m2 = y * y;
+    ivec2 nbLo = max(fc - 1, ivec2(0)), nbHi = min(fc + 1, lim);
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, fc.y), 0).rgb)); m1 += y; m2 += y * y;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, fc.y), 0).rgb)); m1 += y; m2 += y * y;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
+    vec3 mean = m1 * 0.2, spread = sqrt(max(m2 * 0.2 - mean * mean, 0.0));
+    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth), 1.0);`;
 const finalFragment = (
   gradeText,
   taaText,
+  fastTaa = false,
 ) => `/* glsl */ uniform sampler2D tScene, tDepth, tAO, tRay, tBloom0, tBloomWide; uniform vec3 uBloomW0; uniform vec2 uSun, uNF, uTan, uPx, uHp; uniform float uRay, uAspect, uAO, uExposure, uTime; uniform vec3 uRayCol; uniform sampler2D tEye, tDof; uniform vec3 uEye; uniform vec4 uDof; varying vec2 vUv;
   float eyeEx = 1.0;
   ${SANE}
@@ -235,7 +262,7 @@ ${DOF_MIX}
     vec3 bloom = uBloomW0 * texture2D(tBloom0, vUv).rgb + texture2D(tBloomWide, vUv).rgb;
     c += bloom;
 #ifdef TAA
-${STEADY}
+${fastTaa ? STEADY_FAST : STEADY}
 #else
     c = gradeTail(aces(c), vUv);
     ${ENCODE}
@@ -365,7 +392,7 @@ const RCAS_FS = `/* glsl */ uniform sampler2D tSrc, tDepth; uniform vec2 uPx; un
  * @param {Partial<typeof BLOOM>} [options.bloom] Replaces any of {@link BLOOM}'s figures.
  * @param {Partial<typeof GRADE_LOOK>} [options.grade] Replaces any of {@link GRADE_LOOK}'s figures.
  */
-function postShaders({ bloom = {}, grade = {}, taa = {} } = {}) {
+function postShaders({ bloom = {}, grade = {}, taa = {}, raySteps = 30 } = {}) {
   const bloomFigures = { ...BLOOM, ...bloom },
     look = { ...GRADE_LOOK, ...grade },
     gradeText = gradeGlsl(look),
@@ -374,8 +401,10 @@ function postShaders({ bloom = {}, grade = {}, taa = {} } = {}) {
     bloom: bloomFigures,
     look,
     BLUR_FS: blurFragment(bloomFigures),
+    BLOOM_COMBINE_FS: bloomCombineFragment(bloomFigures.kernels.length),
     GRADE: gradeText,
-    FINAL_FS: finalFragment(gradeText, taaText),
+    RAY_FS: raySteps === 30 ? RAY_FS : rayFragment(raySteps),
+    FINAL_FS: finalFragment(gradeText, taaText, !!taa.fast),
     PRESENT_FS: presentFragment(gradeText),
     PRESENT_UPSCALE_FS: presentUpscaleFragment(gradeText),
   };

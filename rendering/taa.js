@@ -166,13 +166,14 @@ function taaFragment({
   keepSlide = TAA_DEFAULTS.keepSlide,
   clipStill = TAA_DEFAULTS.clipStill,
   clipMoving = TAA_DEFAULTS.clipMoving,
+  fast = false,
 } = {}) {
-  return `/* glsl */ uniform sampler2D tHistory; uniform mat4 uReproj; uniform vec2 uJit; uniform float uFresh, uStill; ${SQUASH}
-  vec3 toYCoCg(vec3 rgbColor){ return vec3(0.25 * rgbColor.r + 0.5 * rgbColor.g + 0.25 * rgbColor.b, 0.5 * rgbColor.r - 0.5 * rgbColor.b, -0.25 * rgbColor.r + 0.5 * rgbColor.g - 0.25 * rgbColor.b); }
-  vec3 fromYCoCg(vec3 lumaChroma){ return vec3(lumaChroma.x + lumaChroma.y - lumaChroma.z, lumaChroma.x + lumaChroma.z, lumaChroma.x - lumaChroma.y - lumaChroma.z); }
-  // where this pixel's point stood in the last frame's picture: carried by the nearest of five depths round it, so an edge moves
-  // with what stands in front of it
-  vec2 lastUv(vec2 uv, float d){
+  const reproj = fast
+    ? `vec2 lastUv(vec2 uv, float d){
+    vec2 ndc = uv * 2.0 - 1.0 - uJit;
+    vec4 h = uReproj * vec4(ndc, d * 2.0 - 1.0, 1.0);
+    return uv + (h.xy / h.w - ndc) * 0.5; }`
+    : `vec2 lastUv(vec2 uv, float d){
     vec2 at = uv;
     for (int k = 0; k < 4; k++) {
       vec2 o = uv + vec2(k < 2 ? -1.0 : 1.0, k == 0 || k == 2 ? -1.0 : 1.0) * uPx; float e = texture2D(tDepth, o).x;
@@ -180,16 +181,25 @@ function taaFragment({
     }
     vec2 ndc = at * 2.0 - 1.0 - uJit;                    // where the point would stand without this frame's offset
     vec4 h = uReproj * vec4(ndc, d * 2.0 - 1.0, 1.0);
-    return uv + (h.xy / h.w - ndc) * 0.5; }
-  // the last picture at uv, by a Catmull-Rom spline from five filtered lookups: one filtered lookup would soften it a little more each frame
-  vec3 lastAt(vec2 uv){
+    return uv + (h.xy / h.w - ndc) * 0.5; }`;
+  const historySample = fast
+    ? `vec3 lastAt(vec2 uv){ return max(texture2D(tHistory, uv).rgb, 0.0); }`
+    : `vec3 lastAt(vec2 uv){
     vec2 p = uv / uPx, t1 = floor(p - 0.5) + 0.5, f = p - t1;
     vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f);
     vec2 w12 = w1 + w2, t0 = (t1 - 1.0) * uPx, t3 = (t1 + 2.0) * uPx, t12 = (t1 + w2 / w12) * uPx;
     vec3 s = texture2D(tHistory, vec2(t12.x, t0.y)).rgb * (w12.x * w0.y) + texture2D(tHistory, vec2(t0.x, t12.y)).rgb * (w0.x * w12.y)
       + texture2D(tHistory, t12).rgb * (w12.x * w12.y) + texture2D(tHistory, vec2(t3.x, t12.y)).rgb * (w3.x * w12.y)
       + texture2D(tHistory, vec2(t12.x, t3.y)).rgb * (w12.x * w3.y);
-    return max(s / (w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y), 0.0); }
+    return max(s / (w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y), 0.0); }`;
+  return `/* glsl */ uniform sampler2D tHistory; uniform mat4 uReproj; uniform vec2 uJit; uniform float uFresh, uStill; ${SQUASH}
+  vec3 toYCoCg(vec3 rgbColor){ return vec3(0.25 * rgbColor.r + 0.5 * rgbColor.g + 0.25 * rgbColor.b, 0.5 * rgbColor.r - 0.5 * rgbColor.b, -0.25 * rgbColor.r + 0.5 * rgbColor.g - 0.25 * rgbColor.b); }
+  vec3 fromYCoCg(vec3 lumaChroma){ return vec3(lumaChroma.x + lumaChroma.y - lumaChroma.z, lumaChroma.x + lumaChroma.z, lumaChroma.x - lumaChroma.y - lumaChroma.z); }
+  // where this pixel's point stood in the last frame's picture: carried by the nearest of five depths round it, so an edge moves
+  // with what stands in front of it
+  ${reproj}
+  // the last picture at uv, by a Catmull-Rom spline from five filtered lookups: one filtered lookup would soften it a little more each frame
+  ${historySample}
   vec3 steady(vec3 cur, vec3 mean, vec3 spread, float depth){
     vec3 now = squash(cur);
     if (uFresh > 0.5) return now;

@@ -33,12 +33,12 @@ function createOcclusionMaterial(chain, depthTexture) {
 }
 
 // The pass that casts light shafts from the sun across the sky mask.
-function createShaftMaterial(maskTexture) {
+function createShaftMaterial(maskTexture, fragmentShader = RAY_FS) {
   return new THREE.ShaderMaterial({
     depthTest: false,
     depthWrite: false,
     vertexShader: QUAD_VS,
-    fragmentShader: RAY_FS,
+    fragmentShader,
     uniforms: { tMask: { value: maskTexture }, uSun: { value: new THREE.Vector2(0.5, 0.5) }, uAspect: { value: 1 } },
   });
 }
@@ -104,7 +104,7 @@ export function createScenePass(chain, taa) {
   mask.tDepth.value = sceneRT.depthTexture;
   post.maskScene = new THREE.Scene();
   post.maskScene.add(skyMask);
-  post.rayMat = createShaftMaterial(post.maskRT.texture);
+  post.rayMat = createShaftMaterial(post.maskRT.texture, chain.shaders.RAY_FS);
   post.aoMat = createOcclusionMaterial(chain, sceneRT.depthTexture);
   post.rayScene = fullScreen(post.rayMat);
   post.aoScene = fullScreen(post.aoMat);
