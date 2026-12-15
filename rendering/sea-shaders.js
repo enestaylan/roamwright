@@ -10,13 +10,19 @@ export const FOAM_GLSL = `/* glsl */
       // foam's lace, 0 to 1: threads of foam round holes of clear water, gathered in patches tens of metres across; once the
       // threads would be finer than a pixel, the share of the water they cover (px: metres to a pixel)
       float seaLace(vec2 waterPosition, float elapsedTime, float metresPerPixel) {
-        vec2 coarsePosition = waterPosition * 0.55 + vec2(0.07, 0.04) * elapsedTime;
-        float coarseNoise = seaNoise(coarsePosition + 1.6 * vec2(seaNoise(coarsePosition * 0.43 - 0.03 * elapsedTime), seaNoise(coarsePosition * 0.43 + 5.2)));
-        float fineNoise = seaNoise(waterPosition * 1.7 - vec2(0.05, 0.11) * elapsedTime);
         // a thread is about a tenth of a metre wide, the finer net's a third of that: each fades to its share of the water
-        // while it is still a pixel or two wide, or it crawls and sparkles as the foam drifts
-        float coarse = mix(0.2, smoothstep(0.72, 0.93, 1.0 - abs(2.0 * coarseNoise - 1.0)), 1.0 - smoothstep(0.03, 0.1, metresPerPixel));
-        float fine = mix(0.08, smoothstep(0.78, 0.95, 1.0 - abs(2.0 * fineNoise - 1.0)), 1.0 - smoothstep(0.01, 0.035, metresPerPixel));
+        // while it is still a pixel or two wide, or it crawls and sparkles as the foam drifts; skip the noise once faded out
+        float coarse = 0.2;
+        if (metresPerPixel < 0.1) {
+          vec2 coarsePosition = waterPosition * 0.55 + vec2(0.07, 0.04) * elapsedTime;
+          float coarseNoise = seaNoise(coarsePosition + 1.6 * vec2(seaNoise(coarsePosition * 0.43 - 0.03 * elapsedTime), seaNoise(coarsePosition * 0.43 + 5.2)));
+          coarse = mix(0.2, smoothstep(0.72, 0.93, 1.0 - abs(2.0 * coarseNoise - 1.0)), 1.0 - smoothstep(0.03, 0.1, metresPerPixel));
+        }
+        float fine = 0.08;
+        if (metresPerPixel < 0.035) {
+          float fineNoise = seaNoise(waterPosition * 1.7 - vec2(0.05, 0.11) * elapsedTime);
+          fine = mix(0.08, smoothstep(0.78, 0.95, 1.0 - abs(2.0 * fineNoise - 1.0)), 1.0 - smoothstep(0.01, 0.035, metresPerPixel));
+        }
         float gathered = mix(0.35, 1.0, smoothstep(0.3, 0.7, seaNoise(waterPosition * 0.09 + 3.1)));
         return max(coarse, 0.7 * fine) * gathered;
       }`;
@@ -70,9 +76,12 @@ export const seaParameters = ({ moleCount, quayCount, moleReach, moleWidth, shel
       vec3 seaWalls(vec2 p) {
         float d = 1e4, open = 1.0, among = 0.0;
         for (int i = 0; i < ${moleCount}; i++) {
-          vec4 M = uMole[i], F = uMoleF[i];                        // centre x, z, radius, mouth; the city's turn (sin, cos), half the mouth's angle, in use
-          vec2 rel = p - M.xy; float r = length(rel);
-          if (F.w < 0.5 || r > M.z + ${glslFloat(reach)}) continue;
+          vec4 F = uMoleF[i];                        // the city's turn (sin, cos), half the mouth's angle, in use
+          if (F.w < 0.5) continue;
+          vec4 M = uMole[i];                         // centre x, z, radius, mouth
+          vec2 rel = p - M.xy; float rMax = M.z + ${glslFloat(reach)};
+          if (dot(rel, rel) > rMax * rMax) continue;
+          float r = length(rel);
           float a = atan(dot(rel, vec2(F.y, -F.x)), dot(rel, F.xy));   // radians round from straight out to sea
           if (abs(a) > ${moleReach.toFixed(2)}) continue;
           among = max(among, smoothstep(M.z + ${glslFloat(reach)}, M.z + ${glslFloat(among)}, r));
@@ -81,7 +90,10 @@ export const seaParameters = ({ moleCount, quayCount, moleReach, moleWidth, shel
           if (r < M.z) open *= mix(1.0, ${glslFloat(behind)}, smoothstep(0.0, ${glslFloat(mouthEdge)}, pastMouth));   // behind the mole, but for what comes in by its mouth
         }
         for (int i = 0; i < ${quayCount}; i++) {
-          vec4 Q = uQuay[i]; vec2 ab = Q.zw - Q.xy, ap = p - Q.xy;
+          vec4 Q = uQuay[i];
+          vec2 lo = min(Q.xy, Q.zw) - 62.0, hi = max(Q.xy, Q.zw) + 62.0;
+          if (p.x < lo.x || p.x > hi.x || p.y < lo.y || p.y > hi.y) continue;
+          vec2 ab = Q.zw - Q.xy, ap = p - Q.xy;
           d = min(d, length(ap - ab * clamp(dot(ap, ab) / dot(ab, ab), 0.0, 1.0)));
         }
         return vec3(max(d, 0.0), open, among);
@@ -97,9 +109,14 @@ export const SEA_WAVES = `/* glsl */
         float exposed = mix(clamp(1.0 - bed.b * 1.15, 0.0, 1.0), 1.0, walls.z) * walls.y;   // the bed's B is sheltered water (0.84 at most): a harbour lies still
         float setH = swellSet(sq, uTime), offshore = smoothstep(5.0, 7.8, dep);
         // offshore, two trains of long swell running before the wind
-        vec2 swell2 = mat2(0.9, 0.435, -0.435, 0.9) * uSwellDir;
-        float owSwell0 = OW(0.074), owSwell1 = OW(0.11);
-        g += (wv(sq, -uSwellDir, 0.074, 0.85, 0.34 * setH) * owSwell0 + wv(sq, -swell2, 0.11, 1.04, 0.18) * owSwell1) * offshore * exposed;
+        float owSwell0 = OW(0.074), owSwell1 = OW(0.11), swellW = offshore * exposed;
+        if (swellW > 0.0) {
+          if (owSwell0 > 0.0) g += wv(sq, -uSwellDir, 0.074, 0.85, 0.34 * setH) * (owSwell0 * swellW);
+          if (owSwell1 > 0.0) {
+            vec2 swell2 = mat2(0.9, 0.435, -0.435, 0.9) * uSwellDir;
+            g += wv(sq, -swell2, 0.11, 1.04, 0.18) * (owSwell1 * swellW);
+          }
+        }
         // over the shoals the crests follow the depth, closing up as it shallows: the phase is SHOAL_K times its root, which
         // spaces them as waves are spaced over a steady slope. Offshore and in still water none of this is worked out.
         float shoals = (1.0 - offshore) * exposed, surf = 0.0, white = 0.0, seaLaceK = 0.0;
@@ -317,8 +334,8 @@ export const seaBody = (water = {}) => {
  * @param {Partial<SeaWater>} [water]
  * @returns {string}
  */
-export const seaOpacity = (water = {}) => `/* glsl */
-        opacity = mix(0.06, 0.95, 1.0 - dot(exp(-${glslVec3({ ...SEA_WATER, ...water }.absorption)} * opticalPath), vec3(0.2, 0.5, 0.3)));
+export const seaOpacity = () => `/* glsl */
+        opacity = mix(0.06, 0.95, 1.0 - dot(seaTransmittance, vec3(0.2, 0.5, 0.3)));
         opacity = mix(opacity, 1.0, smoothstep(6.0, 7.8, waterline));`;
 
 const glslStretch = ([along, across]) =>

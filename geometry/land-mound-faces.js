@@ -311,14 +311,15 @@ export function createMoundFaces({ vnoise, hash2, earthworks, shape = {} }) {
     return laying.then(() => faces.filter(f => f.m.x === m.x && f.m.z === m.z));
   }
   // The height of a tel's face at (x, z), or -Infinity where none is laid: the rows of the two columns either side, read at the
-  // place's distance from the tel's middle.
+  // place's distance from the tel's middle. A place that is not a number lies on no face: the bounds are asked so that NaN fails
+  // them, or its column (columns[NaN]) would be read as if it were laid.
   function heightAt(x, z) {
     for (let f = 0; f < faces.length; f++) {
       const face = faces[f],
         dx = x - face.m.x,
         dz = z - face.m.z,
         dd = dx * dx + dz * dz;
-      if (dd < face.near * face.near || dd > face.far * face.far) continue;
+      if (!(dd >= face.near * face.near && dd <= face.far * face.far)) continue;
       let a = Math.atan2(dz, dx) - face.a0;
       a -= TAU * Math.floor(a / TAU);
       const u = a / face.step,

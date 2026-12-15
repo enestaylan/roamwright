@@ -18,6 +18,7 @@ class StandingMesh extends THREE.InstancedMesh {
     this.castShadow = casts;
     this.receiveShadow = true;
     this.visible = false;
+    this.userData.warmWhenEmpty = true;
     this.name = casts ? 'herd run' : 'herd run unshadowed';
   }
 

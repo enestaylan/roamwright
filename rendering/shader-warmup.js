@@ -59,6 +59,8 @@ const shadowSide = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];
  *   calls inside the polling timer and hands ready programs to `scheduleUse` instead so one program initializes per frame.
  * @param {(program: object) => void} [options.scheduleUse] Queues one ready program for frame-paced initialization when
  *   `deferUse()` is true.
+ * @param {() => void} [options.onReady] Called after a polling tick reports one or more newly linked programs ready while
+ *   not deferred (e.g. behind a loading bar), so callers can stream newly ready pipelines onto the GPU immediately.
  * @param {number} [options.pollIntervalMs=10] Milliseconds between checks of the programs still linking.
  * @returns {object} The scene, shadow and post-pass warm-ups, their incremental form, and their disposal.
  */
@@ -70,6 +72,7 @@ export function createShaderWarmup({
   useProgram,
   deferUse = () => false,
   scheduleUse,
+  onReady,
   pollIntervalMs = 10,
 }) {
   const target = new THREE.WebGLRenderTarget(1, 1);
@@ -82,12 +85,14 @@ export function createShaderWarmup({
   function poll() {
     const live = new Set(renderer.info.programs);
     const deferred = deferUse();
+    let newlyReady = false;
     for (const entry of pending) {
       for (const program of entry.programs) {
         if (!live.has(program)) entry.programs.delete(program);
         else if (ready.has(program) || program.isReady()) {
           if (!ready.has(program)) {
             ready.add(program);
+            newlyReady = true;
             // Before frames are drawn, initialize behind remaining links; once live, hand off to frame-paced initialization
             // so a wave of newly linked programs never holds a frame inside the timer callback.
             if (deferred) scheduleUse?.(program);
@@ -100,6 +105,7 @@ export function createShaderWarmup({
       pending.delete(entry);
       entry.finish();
     }
+    if (newlyReady && !deferred) onReady?.();
     timer = pending.size ? setTimeout(poll, pollIntervalMs) : undefined;
   }
 

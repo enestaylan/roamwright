@@ -262,7 +262,7 @@ test('a chain built anew releases every material, quad geometry and target it ow
     THREE.Scene.prototype.add = originalAdd;
   }
   assert.equal(geometries.size, 8, 'the fixture reaches every post-processing quad');
-  const materials = new Set([post.aoMat, post.rayMat, post.final.material]),
+  const materials = new Set([post.aoMat, post.rayMat, post.final.material, post.bloom.combineMat]),
     targets = new Set([
       post.sceneRT,
       post.aoRT,
@@ -367,4 +367,100 @@ test('a packed target holds colour in 32 bits a pixel', () => {
   assert.equal(target.texture.format, THREE.RGBFormat);
   assert.equal(target.texture.type, THREE.HalfFloatType);
   assert.equal(target.depthBuffer, false);
+});
+
+test('bloomEvery and eyeEvery skip intermediate frames while drawing first frame and after resize', () => {
+  let frame = 0;
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+  const scene = new THREE.Scene();
+  const fxScene = new THREE.Scene();
+  const skyMask = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({ uniforms: { tDepth: { value: null }, uPx: { value: new THREE.Vector2() } } }),
+  );
+  let adaptCalls = 0;
+  const eye = { level: new THREE.Texture(), last: 0 };
+  const pipeline = createPostProcessing({
+    camera,
+    scene,
+    fxScene,
+    skyMask,
+    renderer: {},
+    createComposer: composerOf,
+    getFrame: () => frame,
+    eyeAdaptation: {
+      eye,
+      adaptEye: () => {
+        adaptCalls++;
+        eye.last = 1;
+      },
+      eyeMaterials: () => [],
+    },
+  });
+  pipeline.setPost(true, 0, false);
+  pipeline.sizePost(64, 32);
+  pipeline.post.bloomEvery = 2;
+  pipeline.post.eyeEvery = 4;
+  const recorder = makeRecorder(new Map());
+  let renders = 0;
+  const baseRender = recorder.render.bind(recorder);
+  recorder.render = s => {
+    renders++;
+    baseRender(s);
+  };
+  const [scenePass, bloomPass] = pipeline.post.composer.passes;
+  // Frame 0: first draw always runs both eye and bloom
+  scenePass.render(recorder);
+  const beforeBloom0 = renders;
+  bloomPass.render(recorder);
+  assert.equal(adaptCalls, 1, 'eye adapts on first frame');
+  assert.ok(renders > beforeBloom0, 'bloom draws on first frame');
+  // Frame 1: both eye (every 4) and bloom (every 2) skip
+  frame = 1;
+  scenePass.render(recorder);
+  const beforeBloom1 = renders;
+  bloomPass.render(recorder);
+  assert.equal(adaptCalls, 1, 'eye skips frame 1');
+  assert.equal(renders, beforeBloom1, 'bloom skips frame 1');
+  // Frame 2: bloom redraws, eye still skips
+  frame = 2;
+  scenePass.render(recorder);
+  const beforeBloom2 = renders;
+  bloomPass.render(recorder);
+  assert.equal(adaptCalls, 1, 'eye skips frame 2');
+  assert.ok(renders > beforeBloom2, 'bloom redraws on frame 2');
+  // Resize forces bloom to redraw even on an odd frame
+  frame = 3;
+  bloomPass.setSize(32, 16);
+  const beforeBloom3 = renders;
+  bloomPass.render(recorder);
+  assert.ok(renders > beforeBloom3, 'bloom redraws immediately after resize');
+  // Frame 4: eye redraws
+  frame = 4;
+  scenePass.render(recorder);
+  assert.equal(adaptCalls, 2, 'eye adapts again on frame 4');
+  // Disabling AO skips the occlusion draw and temporarily zeroes uAO during final pass
+  pipeline.post.aoEnabled = false;
+  pipeline.post.final.uniforms.uAO.value = 0.8;
+  const rendersBeforeNoAO = renders;
+  scenePass.render(recorder);
+  const rendersNoAO = renders - rendersBeforeNoAO;
+  pipeline.post.aoEnabled = true;
+  const rendersBeforeAO = renders;
+  scenePass.render(recorder);
+  assert.ok(rendersNoAO < renders - rendersBeforeAO, 'disabling aoEnabled skips the occlusion draw');
+  assert.equal(pipeline.post.final.uniforms.uAO.value, 0.8, 'preserves caller uAO uniform');
+  assert.equal(
+    pipeline.post.final.uniforms.tBloomWide.value,
+    pipeline.post.bloom.combined,
+    'final pass reads combined quarter-res wide bloom',
+  );
+  // When particles are visible while AO is disabled, aoRT still receives a 1-tap depth-only pass (uAO = 0) so soft particles fade cleanly
+  const smoke = new THREE.Mesh();
+  smoke.visible = true;
+  fxScene.add(smoke);
+  pipeline.post.aoEnabled = false;
+  scenePass.render(recorder);
+  assert.equal(pipeline.post.aoMat.uniforms.uAO.value, 0, 'visible particles with aoEnabled=false write linear depth with uAO=0');
+  fxScene.remove(smoke);
 });

@@ -56,6 +56,7 @@ const _cc = new THREE.Color();
  * @param {() => number} [config.getDetailScale] Optional multiplier scaling near/medium/light LOD handover distances (defaults to `1`).
  * @param {() => boolean} [config.getStaggerLightPoses] Pose alternate light-tier rows each update. Newly visible rows always pose (default false).
  * @param {() => number} [config.getMaxLod] Optional cap on rigged crowd LOD tier `0..3` (`3` near, `2` medium, `1` light, `0` distant/remote only; defaults to `3`).
+ * @param {() => number} [config.getMaxRigged] Optional soft cap on rigged crowd members posed per frame; smoothly tightens detail distance when exceeded (defaults to `Infinity`).
  * @param {() => number} [config.getRemoteScale] Optional multiplier scaling distant-to-remote and packed-press handover distances (defaults to `1`).
  * @param {() => number} [config.getCastWithin] Optional metres from the camera (at the crowds' reference lens, widened as theirs
  *   are by a zoomed camera) within which a person or beast casts a sun shadow; one farther is drawn in its batch outside the
@@ -98,6 +99,7 @@ export function createCrowdUpdater({
   getCrowdQuality = () => 1,
   getDetailScale = () => 1,
   getMaxLod = () => 3,
+  getMaxRigged = () => Infinity,
   getStaggerLightPoses = () => false,
   getRemoteScale = () => 1,
   getCastWithin = () => Infinity,
@@ -148,6 +150,7 @@ export function createCrowdUpdater({
   // Packed rows change owners as figures enter or leave the rigged tiers. Remember only last update's light rows.
   const lightOwners = [];
   let staggerLight = false,
+    riggedScale = 1,
     poseTextureId = -1,
     poseParity = 0;
 
@@ -171,7 +174,8 @@ export function createCrowdUpdater({
     view.shadows = getShadowsEnabled();
     view.posed = 0;
     const lens = crowdLens(camera),
-      detailScale = clamp(getDetailScale(), 0.25, 2),
+      maxRigged = getMaxRigged(),
+      detailScale = clamp(getDetailScale(), 0.25, 2) * (Number.isFinite(maxRigged) ? riggedScale : 1),
       remoteScale = clamp(getRemoteScale(), 0.1, 2),
       inside = (REMOTE_FROM - REMOTE_EDGE) * lens * remoteScale,
       outside = (REMOTE_FROM + REMOTE_EDGE) * lens * remoteScale;
@@ -473,7 +477,11 @@ export function createCrowdUpdater({
     }
     const depthFirst = getDepthFirst();
     for (const batch of batchList) flushCrowdBatch(batch, depthFirst);
-    uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
+    if (batches.poseTexture) uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
+    const maxRigged = getMaxRigged();
+    if (!Number.isFinite(maxRigged)) riggedScale = 1;
+    else if (view.posed > maxRigged) riggedScale = clamp(riggedScale * Math.sqrt(maxRigged / view.posed), 0.55, 1);
+    else if (riggedScale < 1 && view.posed < maxRigged * 0.85) riggedScale = Math.min(1, riggedScale * 1.06);
     batches.raiseWantedLook();
   }
 

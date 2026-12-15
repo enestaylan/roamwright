@@ -43,6 +43,10 @@ function warmable(object) {
   const material = object.material;
   if (!material || material.visible === false) return false;
   if (warmDrawRange(object.geometry) === false) return false;
+  if (object.geometry?.isInstancedBufferGeometry) {
+    if (object.geometry.instanceCount > 0) return true;
+    return !!object.userData?.warmWhenEmpty;
+  }
   if (!object.isInstancedMesh) return true;
   if (object.count > 0) return true;
   return !!object.userData?.warmWhenEmpty && (object.instanceMatrix?.count ?? 0) > 0;
@@ -94,6 +98,7 @@ function programIds(programs) {
  * @param {object} options
  * @param {THREE.WebGLRenderer} options.renderer The renderer the scene is drawn with.
  * @param {THREE.Scene} options.scene The scene whose first frame is prepared.
+ * @param {THREE.Scene[]} [options.extraScenes=[]] Additional scenes drawn into `target` (such as an effects scene).
  * @param {THREE.Camera} options.camera The camera the first frame is drawn with.
  * @param {() => THREE.WebGLRenderTarget | null} options.target Read at each enqueue and draw: the target the scene's frame
  *   is drawn into (`null`: the screen). The pipelines are built for its attachment formats, so they must be the frame's own.
@@ -125,7 +130,16 @@ function programIds(programs) {
  *   `dispose()` stops the pass and releases its internal full-screen quad geometry.
  *   `busy` says whether a draw is queued or in flight.
  */
-export function createPipelineWarmup({ renderer, scene, camera, target, useProgram, place, layer = RENDER_LAYERS.warmDraw }) {
+export function createPipelineWarmup({
+  renderer,
+  scene,
+  extraScenes = [],
+  camera,
+  target,
+  useProgram,
+  place,
+  layer = RENDER_LAYERS.warmDraw,
+}) {
   const nextTask = createNextTask(); // checks a fence on the next task without a nested setTimeout floor
   const warmMask = 1 << layer;
   let gl = null; // the context, taken at the first draw: until then the renderer may still be a stand-in
@@ -193,22 +207,25 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
   // Hands the card one scene object into a pixel of the target, with the view and the scene's lights lent to the warm
   // layer for the length of the draw, and everything put back after it.
   function handOverObject(item) {
-    const { object, view } = item;
+    const { object, view, rootScene = scene } = item;
     if (!warmable(object)) return false;
     const into = target();
-    lightsStillShow(view);
+    if (rootScene === scene) lightsStillShow(view);
     const viewMask = view.layers.mask;
     const objectMask = object.layers.mask;
     const culled = object.frustumCulled;
     const wasVisible = object.visible;
     const wasCount = object.isInstancedMesh ? object.count : 0;
     const geometry = object.geometry;
+    const wasInstanceCount = geometry.isInstancedBufferGeometry ? geometry.instanceCount : 0;
     const warmRange = warmDrawRange(geometry);
     const prevStart = geometry.drawRange.start;
     const prevCount = geometry.drawRange.count;
-    for (let i = 0; i < lights.length; i++) {
-      lightMasks[i] = lights[i].layers.mask;
-      lights[i].layers.mask |= warmMask;
+    if (rootScene === scene) {
+      for (let i = 0; i < lights.length; i++) {
+        lightMasks[i] = lights[i].layers.mask;
+        lights[i].layers.mask |= warmMask;
+      }
     }
     view.layers.mask = warmMask;
     object.layers.mask |= warmMask;
@@ -216,10 +233,11 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
     if (object.userData?.warmWhenEmpty) {
       object.visible = true;
       if (object.isInstancedMesh && object.count === 0) object.count = 1;
+      if (geometry.isInstancedBufferGeometry && geometry.instanceCount === 0) geometry.instanceCount = 1;
     }
     if (warmRange) geometry.setDrawRange(warmRange.start, warmRange.count);
     try {
-      drawIntoPixel(into, () => renderer.render(scene, view));
+      drawIntoPixel(into, () => renderer.render(rootScene, view));
     } finally {
       if (warmRange) geometry.setDrawRange(prevStart, prevCount);
       view.layers.mask = viewMask;
@@ -227,7 +245,8 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
       object.frustumCulled = culled;
       object.visible = wasVisible;
       if (object.isInstancedMesh) object.count = wasCount;
-      for (let i = 0; i < lights.length; i++) lights[i].layers.mask = lightMasks[i];
+      if (geometry.isInstancedBufferGeometry) geometry.instanceCount = wasInstanceCount;
+      if (rootScene === scene) for (let i = 0; i < lights.length; i++) lights[i].layers.mask = lightMasks[i];
     }
     return true;
   }
@@ -322,17 +341,22 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
     }
     collectLights(view);
     let count = 0;
-    traverseWarmable(scene, object => {
-      if (!warmable(object) || !object.layers.test(view.layers)) return;
-      if (cull && object.frustumCulled && !frustum.intersectsObject(object)) return;
-      const programs = linkedPrograms(renderer, object.material);
-      if (!programs) return;
-      const key = formats + '|' + programIds(programs) + '|' + vertexLayout(object.geometry, object);
-      if (drawn.has(key)) return; // queued already, or handed over
-      drawn.add(key);
-      queue.push({ kind: 'object', object, view, programs, key });
-      count++;
-    });
+    const roots = extraScenes.length ? [scene, ...extraScenes] : [scene];
+    for (let s = 0; s < roots.length; s++) {
+      const rootScene = roots[s];
+      if (!rootScene) continue;
+      traverseWarmable(rootScene, object => {
+        if (!warmable(object) || !object.layers.test(view.layers)) return;
+        if (cull && object.frustumCulled && !frustum.intersectsObject(object)) return;
+        const programs = linkedPrograms(renderer, object.material);
+        if (!programs) return;
+        const key = formats + '|' + programIds(programs) + '|' + vertexLayout(object.geometry, object);
+        if (drawn.has(key)) return; // queued already, or handed over
+        drawn.add(key);
+        queue.push({ kind: 'object', object, view, rootScene, programs, key });
+        count++;
+      });
+    }
     startPump();
     return count;
   }
@@ -398,24 +422,30 @@ export function createPipelineWarmup({ renderer, scene, camera, target, useProgr
     collectLights(view);
     const inFrameKeys = new Set();
     const pending = new Map();
-    traverseWarmable(scene, object => {
-      if (!warmable(object) || !object.layers.test(view.layers)) return;
-      const programs = linkedPrograms(renderer, object.material);
-      if (!programs) return;
-      const key = formats + '|' + programIds(programs) + '|' + vertexLayout(object.geometry, object);
-      if (drawn.has(key)) return;
-      const drawnByFirstFrame =
-        object.visible !== false &&
-        (!object.isInstancedMesh || object.count > 0) &&
-        object.geometry.drawRange.count > 0 &&
-        (!object.frustumCulled || frustum.intersectsObject(object));
-      if (!includeInFrustum && drawnByFirstFrame) {
-        inFrameKeys.add(key);
-        pending.delete(key);
-        return;
-      }
-      if (!inFrameKeys.has(key) && !pending.has(key)) pending.set(key, { kind: 'object', object, view, programs, key });
-    });
+    const roots = extraScenes.length ? [scene, ...extraScenes] : [scene];
+    for (let s = 0; s < roots.length; s++) {
+      const rootScene = roots[s];
+      if (!rootScene) continue;
+      traverseWarmable(rootScene, object => {
+        if (!warmable(object) || !object.layers.test(view.layers)) return;
+        const programs = linkedPrograms(renderer, object.material);
+        if (!programs) return;
+        const key = formats + '|' + programIds(programs) + '|' + vertexLayout(object.geometry, object);
+        if (drawn.has(key)) return;
+        const drawnByFirstFrame =
+          object.visible !== false &&
+          (!object.isInstancedMesh || object.count > 0) &&
+          (!object.geometry.isInstancedBufferGeometry || object.geometry.instanceCount > 0) &&
+          object.geometry.drawRange.count > 0 &&
+          (!object.frustumCulled || frustum.intersectsObject(object));
+        if (!includeInFrustum && drawnByFirstFrame) {
+          inFrameKeys.add(key);
+          pending.delete(key);
+          return;
+        }
+        if (!inFrameKeys.has(key) && !pending.has(key)) pending.set(key, { kind: 'object', object, view, rootScene, programs, key });
+      });
+    }
     const toDraw = queuedPasses;
     for (const item of pending.values()) {
       drawn.add(item.key);

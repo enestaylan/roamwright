@@ -288,7 +288,7 @@ export function createCastStage({
     for (const id of ids) if (actorsById[id]?.nearOrder) actorsById[id].nearOrder.cast = false;
   }
 
-  async function prepareCast(actorsById, ids) {
+  async function prepareCast(actorsById, ids, { warm = true } = {}) {
     const ordered = orderCast(actorsById, ids);
     if (ordered) await ordered;
     const fresh = [];
@@ -305,7 +305,7 @@ export function createCastStage({
       a.group.visible = false;
       fresh.push([a, wasVisible]);
     }
-    if (!fresh.length) return;
+    if (!fresh.length || !warm) return;
     const groups = fresh.map(([a]) => a.group);
     if (warmShaders) await warmShaders(groups);
     await uploadCastMeshes(fresh, handOver, { painted, emptyGeometry });
