@@ -4,7 +4,7 @@
  * the waterline, stepped locks with mitre gates and balance beams, arched stone street bridges, elevated
  * high footbridges spanning between tower pairs, optional tiered viewing galleries along a reach, and
  * protruding older stonework stubs where a canal cut an older street grid. All water surfaces go into one
- * still-water builder ordered as `{ mesh, mat: 'pool', shadow: false }` (no new material or program).
+ * sheet ordered with the town's pool material by default.
  * Worker-safe: pure geometry builders with no DOM, WebGL or Three.js imports.
  * @module
  */
@@ -227,7 +227,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
 
   /**
    * Builds a navigable canal network into town kit `K` (`K.Y`, `K.grey`, `K.wood`, `K.f`, `K.sp.decks`,
-   * `K.solid`, `K.orders`). Water is emitted into a single builder ordered as `{ mesh, mat: 'pool', shadow: false }`.
+   * `K.solid`, `K.orders`). Water is emitted into a single sheet without shadows.
    *
    * @param {object} K - Town kit (or compatible builder bundle).
    * @param {object} spec - Network specification.
@@ -237,6 +237,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
    *   `closedStart` or `closedEnd`. At junctions omit the wall, rings and towpath over `openings: [{s0,s1,side?}]`
    *   (chainages in metres, side +1 left or -1 right looking downstream, omit for both).
    * @param {number} [spec.streetY] - Height of the streets at the trench rim for a graded town.
+   * @param {string} [spec.waterMaterial='pool'] - Order material key. Use the receiving river's material for open mouths.
    * @param {Array<object>} [spec.highBridges] - Network-level elevated bridges.
    * @param {number} [spec.seed=7] - Seed for stone/timber colour variation.
    * @returns {{ canals: object[], water: object, decks: object[], locks: object[], bridges: object[], highBridges: object[] }}
@@ -412,7 +413,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
           wetTop = Math.min(streetY, waterY + 0.65);
 
         course(stone, 0, w, footY, bedY, bedCol);
-        course(water, 0, w, bedY, waterY, waterCol, gateInset(run.s0), gateInset(run.s1));
+        course(water, 0, w, waterY, waterY, waterCol, gateInset(run.s0), gateInset(run.s1));
         if (!i && canal.closedStart) canalEnd(ctx, run, -1, w, wallW, towpath, footY, streetY);
         if (i === runs.length - 1 && canal.closedEnd) canalEnd(ctx, run, 1, w, wallW, towpath, footY, streetY);
         const open = side => gaps.some(g => (!g.side || g.side === side) && midS >= g.s0 && midS < g.s1);
@@ -489,7 +490,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
       if (res) highBridgeSummaries.push(res);
     }
 
-    if (K.orders) K.orders.push({ mesh: water, mat: 'pool', shadow: false });
+    if (K.orders) K.orders.push({ mesh: water, mat: spec.waterMaterial ?? 'pool', shadow: false });
     return {
       canals: canalSummaries,
       water,

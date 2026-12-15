@@ -10,7 +10,7 @@ function face(builder, a, b, c, d, nx, ny, nz, color) {
 }
 
 /** Courses along one reach, positioned by signed offset to the left of the channel.
- * Returns a builder for a solid strip between two offsets, from bottom to top. */
+ * Equal bottom and top give a sheet without vertical faces at open mouths. */
 export function canalCourse(runs, index) {
   const run = runs[index],
     start = mitre(runs[index - 1], run),
@@ -28,18 +28,19 @@ export function canalCourse(runs, index) {
     }
     const lo = centre - width / 2,
       hi = centre + width / 2;
-    if (!start && !end && !startInset && !endInset) {
+    if (top !== bottom && !start && !end && !startInset && !endInset) {
       builder.box(run.u - run.dv * centre, bottom, -run.v - run.du * centre, run.len, top - bottom, width, color, run.ang);
       return;
     }
     const rim = [
-        edge(run.a, start, lo, top, startInset),
-        edge(run.b, end, lo, top, endInset),
-        edge(run.b, end, hi, top, endInset),
-        edge(run.a, start, hi, top, startInset),
-      ],
-      foot = rim.map(([x, , z]) => [x, bottom, z]);
+      edge(run.a, start, lo, top, startInset),
+      edge(run.b, end, lo, top, endInset),
+      edge(run.b, end, hi, top, endInset),
+      edge(run.a, start, hi, top, startInset),
+    ];
     face(builder, ...rim, 0, 1, 0, color);
+    if (top === bottom) return;
+    const foot = rim.map(([x, , z]) => [x, bottom, z]);
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4,
         dx = rim[j][0] - rim[i][0],

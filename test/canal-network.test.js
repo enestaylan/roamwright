@@ -91,11 +91,12 @@ test('buildCanalNetwork builds cut canals, rings, stairs, locks, street and high
   let maxY = -Infinity;
   for (let i = 1; i < wParts.position.length; i += 3) {
     const y = wParts.position[i];
+    assert.equal(wParts.normal[i], 1, 'no vertical faces in the water at the mouth or between reaches');
     if (y < minY) minY = y;
     if (y > maxY) maxY = y;
   }
   assert.ok(maxY < 6, `canal water (${maxY}) must sit below street level (6)`);
-  assert.ok(maxY - minY > CANAL_NETWORK.bedDepth + 1.2, 'water drops across the stepped lock');
+  assert.ok(near(maxY - minY, 1.8), 'the surface drops by the full height of the lock');
   for (const b of [grey, wood, iron, out.water]) {
     const p = b.parts(false);
     assert.ok(p.position.every(Number.isFinite));
