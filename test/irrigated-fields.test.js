@@ -118,16 +118,28 @@ describe('createIrrigatedFieldSurface', () => {
     assert.ok(surface.fields.includes('if (fSeen > 0.0)'));
     assert.ok(surface.water.includes('gWater'));
 
-    const u = surface.uniforms([{ x: 10, z: -20, yaw: 0.5, plan: { half: 80, depth: 120 } }], {
-      windDrift: { value: new THREE.Vector2() },
-      sky: { value: new THREE.Color(0x88aacc) },
-    });
+    const u = surface.uniforms(
+      [
+        { x: 10, z: -20, yaw: 0.5, plan: { half: 80, depth: 120 } },
+        { x: 500, z: 300, yaw: 0, plan: { half: 100, depth: 150, fieldsFrom: [60, 120] } },
+      ],
+      {
+        windDrift: { value: new THREE.Vector2() },
+        sky: { value: new THREE.Color(0x88aacc) },
+      },
+    );
     assert.equal(u.uFieldCity.value.length, 4);
     assert.equal(u.uFieldCity.value[0].x, 10);
     assert.equal(u.uFieldCity.value[0].y, -20);
-    assert.equal(u.uFieldCity.value[1].x, 1e9);
+    assert.equal(u.uFieldCity.value[2].x, 1e9);
     assert.equal(u.uFieldPlan.value[0].x, 80);
     assert.equal(u.uFieldPlan.value[0].y, 120);
+    assert.equal(u.uFieldPlan.value[0].z, IRRIGATED_FIELDS.from[0]);
+    assert.equal(u.uFieldPlan.value[0].w, IRRIGATED_FIELDS.from[1]);
+    assert.equal(u.uFieldPlan.value[1].z, 60);
+    assert.equal(u.uFieldPlan.value[1].w, 120);
+    assert.ok(surface.pars.includes('uniform vec4 uFieldPlan[4]'));
+    assert.ok(surface.fields.includes('smoothstep(uFieldPlan[i].z, uFieldPlan[i].w, outside)'));
   });
 });
 
