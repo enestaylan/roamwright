@@ -209,3 +209,38 @@ test('an inland town stands on the land as it lies', () => {
   ground.groundAt(f, ...f.world(0, -6), 33.5);
   assert.ok(site.paved > 0.5, 'the apron before its front gate');
 });
+
+test('inland street grades keep river beds, and canal cuts end inside their retaining walls', () => {
+  const site = blankSite(),
+    { groundAt } = createTownGround({ fbm, vnoise, site }),
+    pts = [
+      [-30, 60],
+      [0, 60],
+      [0, 100],
+    ],
+    plan = {
+      ...inland,
+      streetY: 8,
+      tiers: [{ v: 130, h: 4 }],
+      canals: [
+        { pts, width: 12, cutY: 3, overdig: 2 },
+        { pts, width: 60 },
+      ],
+    },
+    f = townFrame({ id: 'town', plan, x: 10, z: 20, water: 0 }),
+    at = (u, v, h = 17) => groundAt(f, ...f.world(u, v), h);
+  assert.equal(at(-10, 80), 8);
+  assert.equal(at(50, 146), 12);
+  assert.equal(at(50, 120), 8);
+  assert.equal(at(300, 80), 17);
+  assert.equal(at(-29, 67), 3);
+  assert.equal(at(-29, 69), 8);
+  assert.equal(at(-33, 60), 8);
+  assert.equal(at(7, 74), 3);
+  assert.equal(at(0, 101), 3);
+  assert.equal(at(0, 103), 8);
+  site.water = 5;
+  assert.equal(at(0, 60, 1), 1);
+  assert.equal(at(45, 55, 4), 4);
+  assert.equal(at(45, 55, 6), 8);
+});

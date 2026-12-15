@@ -49,7 +49,12 @@ function tiersAt(tiers, v) {
  * @property {number} yaw - The frame's turn about Y, in radians.
  * @property {number} half - Half the town's width along `u`.
  * @property {number} depth - Its depth along `v`.
- * @property {boolean} [inland] - Stands on the land as it lies, with no quay.
+ * @property {boolean} [inland] - Stands on the land as it lies, with no quay, unless graded to `streetY`.
+ * @property {number} [streetY] - Inland street elevation in metres before tiers. The grade blends out beyond the
+ *   perimeter and down to a river or lake bank. Existing submerged ground stays below the water.
+ * @property {{ pts: [number, number][], width: number, cutY?: number, overdig?: number }[]} [canals] - Inland canals.
+ *   Where `cutY` is given, excavate to that level beneath the canal lining. Extend the cut `overdig` metres
+ *   (default 0) into each bank and end wall to leave room for the ground mesh's sloping triangles.
  * @property {{ side: 'back' | 'front' | 'left' | 'right', u?: number, v?: number, at?: [number, number], out?: [number, number] }[]} gates - Each
  *   gate's wall, and where along it; an outline town gives each gate's exact place `at` and its unit way out `out`.
  * @property {{ a: [number, number], b: [number, number], gate?: string }[]} [outline] - An irregular wall instead of the frame's
@@ -63,7 +68,7 @@ function tiersAt(tiers, v) {
  *   in order along `u`, the edge straight between them and level with the end ones beyond them (a quay stepped forward and back).
  * @property {{ slope: number, keep?: [number, number] }} [shore] - A low shore in place of a quay wall: the ground falls to the
  *   water over `slope` metres and the bed shelves gently off it, except along `keep` ([u0, u1]), where a landing keeps its quay.
- * @property {{ v: number, h: number, w?: number }[]} [tiers] - A port built up its slope in terraces instead of a steady
+ * @property {{ v: number, h: number, w?: number }[]} [tiers] - A town built up its slope in terraces instead of a steady
  *   rise: at each depth `v` the ground steps up `h` metres over `w` (12 if not given), level between the steps.
  * @property {string} [lake] - The lake a port stands on, where it is not the sea: its harbour is of that water.
  * @property {TownHill} [hill] - A hill inside the walls.
@@ -353,6 +358,56 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
   }
   // How far along u a port's low shore runs (1) rather than the landing it keeps (0).
   const lowShore = (shore, u) => (shore.keep ? 1 - sstep(4, -4, Math.max(shore.keep[0] - u, u - shore.keep[1])) : 1);
+  // Compile the cuts once per plan. Even a short run of canal would otherwise charge the entire
+  // surrounding plain a projection onto every segment. Only points inside its bounds need the distance.
+  const trenches = new WeakMap();
+  function canalGround(canals, u, v, h) {
+    let cuts = trenches.get(canals);
+    if (!cuts) {
+      cuts = [];
+      for (const { pts, width, cutY, overdig = 0 } of canals) {
+        if (cutY == null) continue;
+        const end = overdig + 0.5,
+          half = width / 2 + end;
+        for (let i = 1; i < pts.length; i++) {
+          const [x, y] = pts[i - 1],
+            [b, c] = pts[i],
+            length = Math.hypot(b - x, c - y);
+          if (!length) continue;
+          const pad = half;
+          cuts.push({
+            x,
+            y,
+            du: (b - x) / length,
+            dv: (c - y) / length,
+            length,
+            half,
+            cutY,
+            start: i === 1 ? end : half,
+            finish: i === pts.length - 1 ? end : half,
+            left: Math.min(x, b) - pad,
+            right: Math.max(x, b) + pad,
+            front: Math.min(y, c) - pad,
+            back: Math.max(y, c) + pad,
+          });
+        }
+      }
+      trenches.set(canals, cuts);
+    }
+    const original = h;
+    for (const c of cuts) {
+      if (u < c.left || u > c.right || v < c.front || v > c.back || h <= c.cutY) continue;
+      const x = u - c.x,
+        y = v - c.y,
+        along = x * c.du + y * c.dv,
+        across = Math.abs(y * c.du - x * c.dv),
+        past = Math.max(-along, along - c.length),
+        distance = past > 0 ? Math.sqrt(past * past + across * across) : across,
+        edge = Math.min(along + c.start, c.length + c.finish - along, c.half - distance);
+      if (edge > 0) h = Math.min(h, lerp(original, c.cutY, sstep(0, 1, edge)));
+    }
+    return h;
+  }
   // A city's ground: deep water off the quay, a level apron behind it, then the streets climbing inland, its hill if it has
   // one and the terrace its keep stands on if it has one; a parade ground is white with dust (site.chalk). An inland town stands
   // on the land as it lies, its walls and houses stepping with it: only what lies on its ground is the town's. A port's
@@ -367,7 +422,13 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     if (au > p.half + beyond || v > p.depth + beyond || v < (p.inland ? -160 : -260)) return h;
     if (p.inland) {
       aboutTown(f, u, v, au < p.half && v > 0 && v < p.depth && insideOutline(p, u, v));
-      return h;
+      if (p.streetY != null) {
+        const outside = p.outline ? outsideOutline(p, u, v) : Math.max(au - p.half, -v, v - p.depth),
+          grade = p.streetY + (p.tiers ? tiersAt(p.tiers, v) : 0),
+          dry = site.water > f.water ? sstep(site.water, site.water + 0.9, h) : 1;
+        h = lerp(h, grade, dry * sstep(OUTLINE_FAR, OUTLINE_NEAR, outside));
+      }
+      return p.canals ? canalGround(p.canals, u, v, h) : h;
     }
     const w = p.waterline ? v - edgeAt(p.waterline, u) : v, // metres inland of the water's edge
       low = p.shore ? lowShore(p.shore, u) : 0,
