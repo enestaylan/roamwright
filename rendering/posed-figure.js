@@ -77,11 +77,13 @@ export const FIGURE_ATTITUDES = {
  * @param {FigureAttitude} [attitude={}] - How its bones are set.
  * @param {object} [options]
  * @param {boolean} [options.headless=false] - Leave the head out, with a dark stump where it was.
+ * @param {boolean} [options.headOnly=false] - Keep only the head, cut where `headless` cuts and closed by the same dark stump,
+ *   moved so the middle of its cut neck is at the origin (a severed head, to be piled or set down by that point).
  * @param {number[] | null} [options.tone=null] - Linear RGB to paint the whole figure in, keeping its shading (a statue).
  * @param {boolean} [options.fine=false] - Bake the near mesh instead of the far one.
  * @returns {THREE.BufferGeometry}
  */
-export function posedFigureGeometry(figure, attitude = {}, { headless = false, tone = null, fine = false } = {}) {
+export function posedFigureGeometry(figure, attitude = {}, { headless = false, headOnly = false, tone = null, fine = false } = {}) {
   const mesh = fine ? figure.hi : figure.lo,
     { arms = [0, 0], spread = [0.05, -0.05], fore = [0, 0], legs = [0, 0], shins = [0, 0], lean = 0, nod = 0 } = attitude;
   figure.armL.rotation.set(arms[0], 0, spread[0]);
@@ -137,8 +139,9 @@ export function posedFigureGeometry(figure, attitude = {}, { headless = false, t
     }
     kind[v] = HAND_BONES.includes(bone.getX(v)) ? 1 : TRUNK_BONES.includes(bone.getX(v)) ? 2 : 3;
   };
-  // written in place: every corner, and the neck's stump of 48 corners when headless
-  const room = (corners + (headless ? 48 : 0)) * 3,
+  // written in place: every corner, and the neck's stump of 48 corners when the head is cut from the body
+  const cut = headless || headOnly,
+    room = (corners + (cut ? 48 : 0)) * 3,
     positions = new Float64Array(room),
     normals = new Float64Array(room),
     colours = new Float64Array(room);
@@ -157,6 +160,7 @@ export function posedFigureGeometry(figure, attitude = {}, { headless = false, t
   };
   for (let i = 0; i < corners; i += 3) {
     if (headless && (headed(vertex(i)) || headed(vertex(i + 1)) || headed(vertex(i + 2)))) continue;
+    if (headOnly && !(headed(vertex(i)) && headed(vertex(i + 1)) && headed(vertex(i + 2)))) continue;
     for (let j = i; j < i + 3; j++) {
       const v = vertex(j),
         o = v * 9;
@@ -166,8 +170,8 @@ export function posedFigureGeometry(figure, attitude = {}, { headless = false, t
       put(posed[o], posed[o + 1], posed[o + 2], posed[o + 3], posed[o + 4], posed[o + 5], posed[o + 6], posed[o + 7], posed[o + 8]);
     }
   }
-  if (headless) {
-    // the stump of the neck: a dark disc where the head was
+  if (cut) {
+    // the stump of the neck: a dark disc where the head was, or under the head that was cut away, facing out of the cut
     const neck = figure.head.getWorldPosition(_p).clone(),
       up = _q.set(0, 1, 0).transformDirection(figure.head.matrixWorld).clone(),
       side = new THREE.Vector3(1, 0, 0).transformDirection(figure.head.matrixWorld),
@@ -177,9 +181,16 @@ export function posedFigureGeometry(figure, attitude = {}, { headless = false, t
           .clone()
           .addScaledVector(side, Math.cos(k * 0.785) * 0.062 * wide)
           .addScaledVector(forward, Math.sin(k * 0.785) * 0.062 * wide);
+    if (headOnly) up.negate(); // the cut faces down, out of the head
     for (let k = 0; k < 8; k++)
       for (const point of [neck, rim(k + 1), rim(k), neck, rim(k), rim(k + 1)])
         put(point.x, point.y, point.z, up.x, up.y, up.z, 0.07, 0.008, 0.008);
+    if (headOnly)
+      for (let i = 0; i < n; i += 3) {
+        positions[i] -= neck.x;
+        positions[i + 1] -= neck.y;
+        positions[i + 2] -= neck.z;
+      }
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions.subarray(0, n), 3));

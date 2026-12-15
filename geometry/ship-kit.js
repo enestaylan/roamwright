@@ -62,7 +62,8 @@ const partsOf = gb => (gb?.count ? gb.parts(!gb.wide) : null);
 /**
  * Makes a ship kit. A spec holds a vessel's lines (see `shipLines`), and:
  * `len` her length (metres, for scaling), `hull`, `deckTone` and `sail` (hex colours; `sail` null for none), `masts`
- * (`{ z, height, rig: 'square' | 'lateen', yards?, nest?, yard?: [length, sling share, angle] }`), `gear` (any of 'capstan',
+ * (`{ z, height, rig: 'square' | 'lateen', yards?, nest?, yard?: [length, sling share, angle], sail? }`, `sail` a mast's own
+ * sail colour over the vessel's), `gear` (any of 'capstan',
  * 'windlass', 'tiller', 'binnacle', 'steering', 'anchors', 'fenders', 'oars', 'sweeps', 'nets', 'colours', 'lanterns',
  * 'bowsprit', 'casks', 'coils'), `oars` (see `oarPorts`), `hatch`, `cabin`, `open` (an open boat), `rags` (sails rotted on
  * their yards), `lateenYard` ('hoisted', 'stowed' or 'apart').

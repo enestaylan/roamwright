@@ -5,6 +5,7 @@
 #
 # Usage:
 #   sh ios-sim.sh [address] [seconds] [name] [preset] [probe]
+#   sh ios-sim.sh --with-turn <command...>
 #   sh ios-sim.sh --stop
 #
 # Config environment variables (set by a world's thin wrapper):
@@ -22,6 +23,7 @@
 #   SIM_SERVE_SCRIPT     relative path to server script supporting SERVE_ENTRY (default: scripts/serve.py)
 #   SIM_WAIT             seconds this run waits its place in the queue for the turn before giving up (default: 1800)
 #   SIM_TURN_HELD        set when the caller already holds the turn directory for a sequential batch (the directory is required)
+#   SIM_NO_STILLS        non-empty: skip PNG screenshots (for log-only guards so a sluggish simulator screenshot never adds 60 s)
 #   SIM_CENSUS_CONTRACT  name of the page's contract global to instrument; writes <name>-programs.json through the server
 #   SIM_CENSUS_SETTLE    seconds after ready before the program census is returned (default: 4)
 #   SIM_INIT_SCRIPT      a JavaScript file put into the page before its own scripts (as program-pricer.cjs writes); what it
@@ -44,6 +46,56 @@ INIT_SCRIPT="${SIM_INIT_SCRIPT:-}"
 arrive="${SIM_ARRIVE:-30}"
 . "$TOOLS_DIR/turn-queue.sh"
 turn_dir=$(_turn_path "$TURN_HERE_NAME")
+
+# One page at a time on this Mac, first come first served (turn-queue.sh): this run takes its place in the queue for the
+# same turn as the remote runner and holds it for its whole lifetime. A backgrounded simulator Chromium is not work; only a
+# Mac headless browser's process outside the turn is a busy test beside the quiet file.
+busy_here() {
+  quiet_held "$QUIET" || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
+}
+
+if [ "${1:-}" = --with-turn ]; then
+  shift
+  [ $# -ge 1 ] || {
+    echo "sim: --with-turn needs a command to run" >&2
+    exit 2
+  }
+  mkdir -p "$(dirname "$QUIET")"
+  held_turn=
+  held=
+  if [ -n "${SIM_TURN_HELD:-}" ]; then
+    turn_held "$turn_dir" && quiet_held "$QUIET" || {
+      echo "sim: SIM_TURN_HELD is set, but the turn or quiet file is missing" >&2
+      exit 2
+    }
+  else
+    ahead=$(turn_ahead "$turn_dir")
+    [ "$ahead" = 0 ] && ! turn_held "$turn_dir" || echo "sim: waiting for this Mac's turn ($ahead ahead in the queue, up to ${SIM_WAIT:-1800} s)" >&2
+    turn_take "$turn_dir" "${SIM_WAIT:-1800}" busy_here || {
+      echo "sim: this Mac's turn did not come free in ${SIM_WAIT:-1800} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
+      exit 2
+    }
+    held_turn=1
+    quiet_take "$QUIET"
+    held=1
+  fi
+  _sim_child=
+  _sim_clean() {
+    [ -z "$_sim_child" ] || kill "$_sim_child" 2>/dev/null || true
+    [ -z "$held" ] || quiet_give "$QUIET"
+    [ -z "$held_turn" ] || turn_give "$turn_dir"
+  }
+  trap '_sim_clean' EXIT
+  trap '_sim_clean; exit 130' INT
+  trap '_sim_clean; exit 143' TERM
+  trap '_sim_clean; exit 129' HUP
+  SIM_TURN_HELD=1 SIM_QUIET_FILE="$QUIET" SIM_TURN_HERE="$TURN_HERE_NAME" "$@" &
+  _sim_child=$!
+  rc=0
+  wait "$_sim_child" || rc=$?
+  _sim_child=
+  exit "$rc"
+fi
 
 udid=$(xcrun simctl list devices available | grep "$DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 [ -n "$udid" ] || {
@@ -72,13 +124,7 @@ entry="r=$address&mute${4:+&q=$4}${5:+&$5}${CENSUS_CONTRACT:+&census}"
   echo "sim: no built page in $REPO: run make build there first" >&2
   exit 2
 }
-# One page at a time on this Mac, first come first served (turn-queue.sh): this run takes its place in the queue for the
-# same turn as the remote runner and holds it for its whole lifetime. A backgrounded simulator Chromium is not work; only a
-# Mac headless browser's process outside the turn is a busy test beside the quiet file. A sequential batch already holds
-# both locks and must not wait on itself.
-busy_here() {
-  quiet_held "$QUIET" || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
-}
+# A sequential batch or --with-turn wrapper already holds both locks and must not wait on itself.
 mkdir -p "$OUT" "$(dirname "$QUIET")"
 port=${SIM_PORT:-8764}
 held_turn=
@@ -228,6 +274,7 @@ grep -q 'GET /app/main.js[^"]*" 200' "$asked" || {
 # a screenshot the simulator never answers (one hung for two hours on 11 December 2026, holding this Mac's one turn and every
 # lane queued behind it) is given up after a minute; the run goes on without that still
 shot() {
+  [ -z "${SIM_NO_STILLS:-}" ] || return 0
   perl -e 'alarm shift; exec @ARGV' "${SIM_SHOT_WAIT:-60}" xcrun simctl io "$udid" screenshot --type=png "$OUT/$name-$1.png" >/dev/null 2>&1 &&
     echo "sim: still $OUT/$name-$1.png" || echo "sim: no still $1 (the simulator did not answer in ${SIM_SHOT_WAIT:-60} s)" >&2
 }

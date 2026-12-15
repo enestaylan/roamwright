@@ -76,6 +76,21 @@ test('a headless figure loses its head for a dark stump, and a statue is one ton
   }
 });
 
+test('a severed head is the head alone, its cut neck at the origin and closed by the dark stump', () => {
+  const head = posedFigureGeometry(figure(), {}, { headOnly: true }),
+    { min, max } = box(head);
+  assert.ok(min.y > -0.05 && min.y < 0.01, 'nothing hangs below the cut');
+  assert.ok(max.y > 0.18 && max.y < 0.35, 'only a head’s height above it: the body is gone');
+  assert.ok(Math.abs(min.x + max.x) < 0.04, 'the head over the cut, side to side');
+  const { color, normal } = head.attributes,
+    last = color.count - 1;
+  assert.deepEqual(
+    [color.getX(last), color.getY(last), color.getZ(last)].map(v => +v.toFixed(3)),
+    [0.07, 0.008, 0.008],
+  );
+  assert.ok(normal.getY(last) < -0.9, 'the cut faces down');
+});
+
 test('the near mesh is finer than the far one, and both are disposed once baked', () => {
   const near = figure(LOOK, true),
     disposed = [];
