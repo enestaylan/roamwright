@@ -42,7 +42,7 @@ const spec = (form, extra = {}) => ({
 
 test('a house kit with nothing passed but its shapes builds every form, build and extra', () => {
   const kit = createHouseKit({ shapes });
-  const forms = ['gable', 'hip', 'body', 'flat', 'round', 'tower', 'dome', 'courtyard', 'nothing such'];
+  const forms = ['gable', 'hip', 'body', 'flat', 'round', 'shack', 'tower', 'dome', 'courtyard', 'nothing such'];
   const specs = [
     ...forms.map((form, i) =>
       spec(form, {
@@ -715,4 +715,17 @@ test('unfinished dome option builds exposed ribs, partial shell and timber scaff
   assertSound(unfinished);
   assert.ok(count(unfinished, 'wood') > count(finishedA, 'wood'), 'mason scaffold adds timber around the dome');
   assert.ok(count(unfinished, 'stone') > count(finishedA, 'stone'), 'exposed ribs add stone geometry');
+});
+
+test('a reed shack builds walls and thatch roof in wood with no stone, rubble, slate or glass', () => {
+  const kit = createHouseKit({ shapes });
+  const { kits } = kit.housesFromSpecs([
+    spec('shack', { w: 3.9, d: 3.2, h: 2.59, rise: 1.24, n: 1, rubble: true, col: [0.55, 0.45, 0.3], rc: [0.6, 0.52, 0.36] }),
+  ]);
+  assertSound(kits);
+  const count = kind => kits[KIT_KEYS.indexOf(kind)].position.length;
+  assert.ok(count('wood') > 900, 'shack builds bundled reed walls, withies, doorway and layered thatch roof');
+  for (const kind of ['stone', 'rubble', 'roof', 'glass', 'wall']) {
+    assert.equal(count(kind), 0, `shack must not emit ${kind} masonry or roof geometry`);
+  }
 });
