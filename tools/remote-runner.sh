@@ -30,6 +30,7 @@
 #                         RUNNER_PORT2 (default the port plus 100), and named to the tool as <ENV>_BASE2 (remote Mac only)
 #   RUNNER_PW_CARRY       1: the tool drives this Mac's Playwright (<ENV>_PW) and its Chromium builds on the remote Mac, sent once
 #   RUNNER_PRIORITY       non-empty: take the next turn on either Mac ahead of normal callers (running turns still finish)
+#   RUNNER_GATE_DIR       optional local gate-marker directory: non-priority callers wait while a live gate holds it
 #   RUNNER_BASE / RUNNER_BASE2 / RUNNER_BENCH / RUNNER_KEEP / RUNNER_THERE / RUNNER_HERE / RUNNER_HELD / RUNNER_KIND
 ENGINE_TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"
 . "$ENGINE_TOOLS_DIR/remote-host.sh"
@@ -60,9 +61,16 @@ HERE_LOAD="${RUNNER_HERE_LOAD:-3}"
 WORK="$WORK_DIR/$SLOT"
 
 TURN_PRIORITY="${TURN_PRIORITY:-${RUNNER_PRIORITY:-}}"
-export TURN_PRIORITY
+TURN_GATE_DIR="${TURN_GATE_DIR:-${RUNNER_GATE_DIR:-}}"
+TURN_LABEL="${TURN_LABEL:-$NAME}"
+export TURN_PRIORITY TURN_GATE_DIR TURN_LABEL
 . "$ENGINE_TOOLS_DIR/turns.sh"
 . "$ENGINE_TOOLS_DIR/turn-queue.sh"
+
+# Non-priority runs hold before touching either Mac while a live gate is running.
+if [ "${1:-}" != "--stop" ] && [ -z "${RUNNER_PRIORITY:-}" ] && [ -z "${TURN_PRIORITY:-}" ] && [ -n "$TURN_GATE_DIR" ]; then
+  gate_wait "$TURN_GATE_DIR" "$NAME"
+fi
 
 SITED=
 [ "${1:-}" = "--site" ] && {

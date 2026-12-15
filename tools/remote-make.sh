@@ -17,7 +17,7 @@
 # Playwright's browsers stay inside the work folder; a browser the copy's Playwright needs is sent from this Mac's cache.
 #
 # Configuration (the names remote-runner.sh takes where they mean the same):
-#   RUNNER_NAME, RUNNER_HOST, RUNNER_HOST_FALLBACK, RUNNER_WORK_DIR, RUNNER_SLOT, RUNNER_PRIORITY
+#   RUNNER_NAME, RUNNER_HOST, RUNNER_HOST_FALLBACK, RUNNER_WORK_DIR, RUNNER_SLOT, RUNNER_PRIORITY, RUNNER_GATE_DIR
 #   REMOTE_MAKE_ENGINE     the engine's folder name in a world's checkout (default: roamwright)
 #   REMOTE_MAKE_BACK       outputs copied back when the make wrote them, and never sent (default: index.html app vendor)
 #   REMOTE_MAKE_PASS       names of environment variables passed to the make with their values here
@@ -54,6 +54,10 @@ BUILDS=$WORK_DIR/build
 DIR=$BUILDS/$SLOT
 RUNNER_WORK_DIR=$WORK_DIR RUNNER_NAME=$NAME RUNNER_TURN_TRIES=$((${REMOTE_MAKE_TURN_WAIT:-1800} / 2))
 . "$TOOLS_DIR/turns.sh"
+. "$TOOLS_DIR/turn-queue.sh"
+if [ -z "${RUNNER_PRIORITY:-}" ] && [ -z "${TURN_PRIORITY:-}" ] && [ -n "${RUNNER_GATE_DIR:-}" ]; then
+  gate_wait "$RUNNER_GATE_DIR" "$NAME"
+fi
 
 # quote <value>: one word for the remote shell, whatever it holds
 quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
@@ -152,6 +156,7 @@ done
 browsers_json=$(ssh -o BatchMode=yes "$HOST" "
   set -u
   $ENV_THERE
+  $WAIT_GATE
   printf '#!/bin/sh\necho \"git: not run on this Mac; what a make needs from git is computed where git is (remote-make.sh)\" >&2\nexit 128\n' >~/$BUILDS/bin/git && chmod +x ~/$BUILDS/bin/git
   cd ~/$DIR || exit 1
   # an engine laid over node_modules by an earlier run and not sent this time: install the lock's again

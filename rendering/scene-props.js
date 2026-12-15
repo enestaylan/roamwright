@@ -197,6 +197,11 @@ export function createSceneProps({
     return props[name];
   }
 
+  function clearRoll(p) {
+    p.roll = null;
+    p.rollRest = 0;
+  }
+
   function show(name, x, y, z, s = 1) {
     const p = propOf(name);
     p.obj.position.set(x, y, z);
@@ -204,8 +209,7 @@ export function createSceneProps({
     if (p.obj.userData.rollRadius) p.obj.quaternion.identity();
     p.obj.visible = true;
     p.tw = null;
-    p.roll = null;
-    p.rollRest = 0;
+    clearRoll(p);
     p.s = s;
     letGo(p);
   }
@@ -225,14 +229,12 @@ export function createSceneProps({
     const p = propOf(name);
     letGo(p);
     p.tw = null;
-    p.roll = null;
-    p.rollRest = 0;
+    clearRoll(p);
   }
 
   function holdInHand(name, actor, s = 1, seconds = 0, how) {
     const p = propOf(name);
-    p.roll = null;
-    p.rollRest = 0;
+    clearRoll(p);
     if (seconds && p.obj.visible) {
       if (how === 'catch' && p.hand) {
         const start = p.obj.position.clone();
@@ -283,8 +285,7 @@ export function createSceneProps({
     p.obj.userData.tie(list);
     p.obj.visible = true;
     p.tw = null;
-    p.roll = null;
-    p.rollRest = 0;
+    clearRoll(p);
     letGo(p);
   }
 
@@ -293,8 +294,7 @@ export function createSceneProps({
     if (!p) return;
     p.obj.visible = false;
     p.tw = null;
-    p.roll = null;
-    p.rollRest = 0;
+    clearRoll(p);
     p.light?.release();
     p.light = null;
     if (p.replaces) {
@@ -317,8 +317,7 @@ export function createSceneProps({
     const p = propOf(name),
       o = p.obj;
     letGo(p);
-    p.roll = null;
-    p.rollRest = 0;
+    clearRoll(p);
     p.tw = { x0: o.position.x, y0: o.position.y, z0: o.position.z, s0: o.scale.x, x, y, z, s, t: 0, dur };
   }
 
@@ -352,8 +351,7 @@ export function createSceneProps({
     const start = p.obj.position.clone(),
       end = _vecScratch.set(x, y, z).clone();
     letGo(p);
-    p.roll = null;
-    p.rollRest = 0;
+    clearRoll(p);
     p.tw = { start, end, tumble: true, dropToGround, t: 0, dur: Math.max(0.1, dur) };
   }
 
@@ -370,17 +368,18 @@ export function createSceneProps({
 
   function lay(name, x, y, z, yaw, seconds) {
     const p = propOf(name);
-    p.roll = null;
-    p.rollRest = 0;
-    p.contact = createPropContact(
-      p,
-      seconds,
-      {
-        at: _vecScratch.set(x, y, z).clone(),
-        turn: _quatScratch.setFromAxisAngle(UP, yaw).clone(),
-      },
-      contactHelpers,
-    );
+    clearRoll(p);
+    if (!p.obj.visible) {
+      // A hidden prop placed directly starts visible at its resting mark.
+      p.obj.position.set(x, y, z);
+      p.obj.quaternion.setFromAxisAngle(UP, yaw);
+      p.obj.visible = true;
+      p.tw = null;
+      if (!p.hand) return letGo(p);
+    }
+    const at = _vecScratch.set(x, y, z).clone(),
+      turn = _quatScratch.setFromAxisAngle(UP, yaw).clone();
+    p.contact = createPropContact(p, seconds, { at, turn }, contactHelpers);
   }
 
   function update(dt) {
