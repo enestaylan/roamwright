@@ -11,10 +11,11 @@ const SMALL = 0.75; // metres, measured on the part's longest axis
  * @param {object} B - A filled kit whose builders were made with part marks (`pb = []` on each kind before filling).
  * @param {number} cs - The cells' side, in metres.
  * @param {boolean} [smallApart=true] - Whether small parts go in cells of their own.
+ * @param {boolean} [indexed=false] - Share matching vertex records within each cell, keeping triangle order and bounds.
  * @returns {Array<Array<{small: boolean, parts: object, sphere: object}>>} A list of cells to each of {@link KIT_KEYS}.
  */
-export const cutKit = (B, cs, smallApart = true) =>
-  KIT_KEYS.map(k => cutBuilderCells(B[k], cs, smallApart && k !== 'glass' && k !== 'stain' ? SMALL : 0));
+export const cutKit = (B, cs, smallApart = true, indexed = false) =>
+  KIT_KEYS.map(k => cutBuilderCells(B[k], cs, smallApart && k !== 'glass' && k !== 'stain' ? SMALL : 0, indexed));
 /**
  * Kits already gathered by cells (one kit's arrays to a cell, each in {@link KIT_KEYS}'s order) in {@link cutKit}'s shape, nothing set apart as small.
  * @param {Array<object[]>} kits - Each cell's arrays, a kind to each.

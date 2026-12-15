@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
+import { batchCells } from '../rendering/cell-batch.js';
 import { createPieceBatch, TIGHT } from '../rendering/piece-batch.js';
 import { quadIndexFor } from '../rendering/quad-index.js';
 import { quadIndices } from '../geometry/quad-parts.js';
+import { GB } from '../geometry/builder.js';
+import { cutBuilderCells } from '../geometry/builder-cells.js';
 
 function createMockGl() {
   let nextId = 1;
@@ -85,6 +88,27 @@ function quadGeometry(vertices) {
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1);
   return geometry;
 }
+
+test('static cells reserve one index buffer but draw only the blocks within each camera', () => {
+  const { renderer } = createMockGl();
+  const camera = new THREE.PerspectiveCamera();
+  const Batch = createPieceBatch({ renderer, camera });
+  const stone = new GB();
+  stone.pb = [];
+  for (const x of [0, 50]) stone.box(x, 0, -6, 2, 2, 2, [0.5, 0.5, 0.5]);
+  const batch = batchCells(Batch, new THREE.MeshBasicMaterial(), cutBuilderCells(stone, 10, 0, true));
+  assert.deepEqual(batch.room, { vertices: 48, indices: 72 });
+  for (const [x, start] of [
+    [0, 0],
+    [50, 36],
+  ]) {
+    camera.position.x = x;
+    camera.updateMatrixWorld();
+    batch.choose(camera);
+    assert.deepEqual(batch.geometry.drawRange, { start, count: 36 });
+    assert.equal(batch.rest, 0);
+  }
+});
 
 test('tended PieceBatch never oscillates between pack and ahead growth for TIGHT or LOOSE fits', () => {
   const { renderer, stats } = createMockGl();

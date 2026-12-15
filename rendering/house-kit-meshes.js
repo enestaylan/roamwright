@@ -6,6 +6,8 @@ import { KIT_KEYS } from '../geometry/house-kit-frame.js';
 import { markStill } from './still-casters.js';
 import { whiteInstanceColor } from './material-lod.js';
 import { createHandOver } from '../runtime/hand-over.js';
+import { reserveCellBatch } from './cell-batch.js';
+import { INDEX_BYTES } from './piece-batch-pack.js';
 
 const SYNC_HAND_OVER = createHandOver({ painted: () => Promise.resolve(), frameShare: () => Infinity });
 
@@ -144,8 +146,6 @@ export function createHouseKitMeshes({
   // frame take once the world is drawn, and all at once while the page is still loading behind its bar, where pacing would
   // only lengthen the wait. The promise gives what the steps return.
   const toCard = (steps, signal) => (worldDrawn() ? paced(steps, signal) : Promise.resolve(drain(steps, signal)));
-  // The bytes of a geometry's arrays
-  const bytesOf = geometry => heldBytes(geometry) + (geometry.index?.array.byteLength ?? 0);
   // Each batch.add() runs one staging bufferData + copyBufferSubData per vertex attribute; weighting each cell keeps
   // many small cells from piling hundreds of GPU buffer commands into a single live frame.
   const CELL_COMMAND_BYTES = 256 << 10,
@@ -168,8 +168,7 @@ export function createHouseKitMeshes({
       for (const small of [false, true]) {
         const own = cells.filter(c => c.small === small);
         if (!own.length) continue;
-        const vertices = own.reduce((sum, c) => sum + c.parts.position.length / 3, 0),
-          batch = new PieceBatch(materialOf(k), vertices);
+        const batch = reserveCellBatch(PieceBatch, materialOf(k), own);
         batch.castShadow = !small && k !== 'glass' && k !== 'trim' && k !== 'stain';
         batch.receiveShadow = k !== 'stain';
         if (k === 'stain' || small) batch.layers.set(1);
@@ -179,15 +178,18 @@ export function createHouseKitMeshes({
       }
       for (const c of cells) {
         const geometry = geometryOf(padded ? padParts(c.parts) : c.parts, c.sphere),
-          bytes = bytesOf(geometry),
+          // A cell can arrive with short indices. Multi-draw offsets them into a 32-bit buffer.
+          attributes = heldBytes(geometry) - (geometry.index?.array.byteLength ?? 0),
+          bytes = attributes + (geometry.index?.count ?? 0) * INDEX_BYTES,
           verts = geometry.attributes.position.count,
-          bpv = verts ? bytes / verts : 0,
+          bpv = verts ? attributes / verts : 0,
           batch = batches[c.small],
-          heldBefore = batch.held?.vertices ?? 0;
+          heldBefore = batch.held?.vertices ?? 0,
+          indicesBefore = batch.held?.indices ?? 0;
         // Before a first cell triggers a large whole-batch GPU buffer allocation on a frame that already ran prior steps,
         // give the frame back so the allocation runs cleanly on a fresh frame instead of piling onto earlier uploads.
         if (anyYielded && heldBefore === 0 && shareLeft && batch.room?.vertices) {
-          const estAlloc = batch.room.vertices * bpv,
+          const estAlloc = batch.room.vertices * bpv + batch.room.indices * INDEX_BYTES,
             left = shareLeft();
           if (estAlloc >= ALLOC_YIELD_MIN && left < estAlloc) yield left;
         }
@@ -199,6 +201,7 @@ export function createHouseKitMeshes({
         }
         let cost = bytes + CELL_COMMAND_BYTES;
         if (heldAfter > heldBefore) cost += (heldAfter - heldBefore) * bpv;
+        if (batch.held?.indices > indicesBefore) cost += (batch.held.indices - indicesBefore) * INDEX_BYTES;
         anyYielded = true;
         yield cost;
       }

@@ -272,7 +272,7 @@ wallMesh.castShadow = wallMesh.receiveShadow = true;
 worldGroup.add(wallMesh);
 
 // Navigable canal quarter (cut canals, mooring rings, lock, street & high tower bridges, tiered galleries,
-// bulging old stonework) and a subsiding palace wing with an unfinished scaffolded dome and leaning tower.
+// bulging old stonework) and a subsiding palace wing with an unfinished dome in a working masonry yard.
 const canalQuarter = buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, shapes, seed });
 
 // Trees framing the pastures around the village.

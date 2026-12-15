@@ -381,6 +381,21 @@ test('a kit is cut into cells that hold all its parts', () => {
   assert.equal(cells.length, KIT_KEYS.length);
   const inCells = cells.flat().reduce((sum, c) => sum + c.parts.position.length / 3, 0);
   assert.equal(inCells, whole);
+  const indexed = cutKit(B, 16, true, true).flat();
+  assert.ok(vertexCount(indexed.map(c => c.parts)) < whole);
+  const original = cells.flat();
+  assert.equal(indexed.length, original.length);
+  for (const [i, { parts, small, sphere }] of indexed.entries()) {
+    assert.equal(small, original[i].small);
+    assert.deepEqual(sphere, original[i].sphere);
+    for (const [key, values] of Object.entries(original[i].parts)) {
+      const stride = values.length / parts.index.length;
+      assert.deepEqual(
+        values.map((_, j) => parts[key][parts.index[Math.floor(j / stride)] * stride + (j % stride)]),
+        values,
+      );
+    }
+  }
 });
 
 test("a courtyard house's door stands in one of its front's bays", () => {

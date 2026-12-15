@@ -13,6 +13,7 @@
  */
 
 import { clamp, lerp, sstep } from '../math/scalar.js';
+import { createCanalGround } from './canal-plan.js';
 import { createCleft } from './cleft-plan.js';
 import { insideOutline, outsideOutline } from './town-plan.js';
 
@@ -49,7 +50,14 @@ function tiersAt(tiers, v) {
  * @property {number} yaw - The frame's turn about Y, in radians.
  * @property {number} half - Half the town's width along `u`.
  * @property {number} depth - Its depth along `v`.
- * @property {boolean} [inland] - Stands on the land as it lies, with no quay.
+ * @property {boolean} [inland] - Stands on the land as it lies, with no quay, unless graded to `streetY`.
+ * @property {number} [streetY] - Inland street elevation in metres before tiers. The grade blends out beyond the
+ *   perimeter and down to a river or lake bank. Existing submerged ground stays below the water.
+ * @property {{ u: number, v: number, ru: number, rv: number, depth: number }[]} [sinks] - Depressions in the
+ *   street grade, with elliptical radii and depth measured in metres. The rim joins the street at its own slope.
+ * @property {{ pts: [number, number][], width: number, cutY?: number, overdig?: number }[]} [canals] - Inland canals.
+ *   Where `cutY` is given, excavate to that level beneath the canal lining. Extend the cut `overdig` metres
+ *   (default 0) into each bank and end wall to leave room for the ground mesh's sloping triangles.
  * @property {{ side: 'back' | 'front' | 'left' | 'right', u?: number, v?: number, at?: [number, number], out?: [number, number] }[]} gates - Each
  *   gate's wall, and where along it; an outline town gives each gate's exact place `at` and its unit way out `out`.
  * @property {{ a: [number, number], b: [number, number], gate?: string }[]} [outline] - An irregular wall instead of the frame's
@@ -63,7 +71,7 @@ function tiersAt(tiers, v) {
  *   in order along `u`, the edge straight between them and level with the end ones beyond them (a quay stepped forward and back).
  * @property {{ slope: number, keep?: [number, number] }} [shore] - A low shore in place of a quay wall: the ground falls to the
  *   water over `slope` metres and the bed shelves gently off it, except along `keep` ([u0, u1]), where a landing keeps its quay.
- * @property {{ v: number, h: number, w?: number }[]} [tiers] - A port built up its slope in terraces instead of a steady
+ * @property {{ v: number, h: number, w?: number }[]} [tiers] - A town built up its slope in terraces instead of a steady
  *   rise: at each depth `v` the ground steps up `h` metres over `w` (12 if not given), level between the steps.
  * @property {string} [lake] - The lake a port stands on, where it is not the sea: its harbour is of that water.
  * @property {TownHill} [hill] - A hill inside the walls.
@@ -101,6 +109,7 @@ function tiersAt(tiers, v) {
  * @typedef {object} TownFrame
  * @property {string} id - The town's name in its land's data.
  * @property {TownPlan} plan - Its plan.
+ * @property {{left:number, right:number, front:number, back:number}} [outlineBounds] - Extents of the wall in town coordinates.
  * @property {number} yaw - The frame's turn.
  * @property {number} x - World X of the frame's origin (the middle of its front).
  * @property {number} z - World Z of the frame's origin.
@@ -123,9 +132,18 @@ function tiersAt(tiers, v) {
 export function townFrame({ id, plan, x: ox, z: oz, water }) {
   const c = Math.cos(plan.yaw),
     s = Math.sin(plan.yaw);
+  // Both the broad grading mask and the narrow worn strip sample the whole
+  // land. Most samples are well beyond even the most distant wall.
+  let outlineBounds;
+  if (plan.outline) {
+    const us = plan.outline.flatMap(({ a, b }) => [a[0], b[0]]),
+      vs = plan.outline.flatMap(({ a, b }) => [a[1], b[1]]);
+    outlineBounds = { left: Math.min(...us), right: Math.max(...us), front: Math.min(...vs), back: Math.max(...vs) };
+  }
   return {
     id,
     plan,
+    outlineBounds,
     yaw: plan.yaw,
     x: ox,
     z: oz,
@@ -180,7 +198,10 @@ export function townMask(frames, x, z, reach = TOWN_MASK_REACH) {
     if (p.outline && (p.inland || p.outlineGround)) {
       // a port walled to an outline keeps its rectangle's mask, which reaches out over its harbour, unless it lays its ground
       // only about its outline
-      m = Math.max(m, sstep(far, near, outsideOutline(p, f.u(x, z), v, far)));
+      const u = f.u(x, z),
+        b = f.outlineBounds;
+      if (b && (b.left - u >= far || u - b.right >= far || b.front - v >= far || v - b.back >= far)) continue;
+      m = Math.max(m, sstep(far, near, outsideOutline(p, u, v, far)));
       continue;
     }
     m = Math.max(
@@ -353,6 +374,7 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
   }
   // How far along u a port's low shore runs (1) rather than the landing it keeps (0).
   const lowShore = (shore, u) => (shore.keep ? 1 - sstep(4, -4, Math.max(shore.keep[0] - u, u - shore.keep[1])) : 1);
+  const canalGround = createCanalGround();
   // A city's ground: deep water off the quay, a level apron behind it, then the streets climbing inland, its hill if it has
   // one and the terrace its keep stands on if it has one; a parade ground is white with dust (site.chalk). An inland town stands
   // on the land as it lies, its walls and houses stepping with it: only what lies on its ground is the town's. A port's
@@ -367,7 +389,20 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     if (au > p.half + beyond || v > p.depth + beyond || v < (p.inland ? -160 : -260)) return h;
     if (p.inland) {
       aboutTown(f, u, v, au < p.half && v > 0 && v < p.depth && insideOutline(p, u, v));
-      return h;
+      if (p.streetY != null) {
+        const outside = p.outline ? outsideOutline(p, u, v) : Math.max(au - p.half, -v, v - p.depth),
+          dry = site.water > f.water ? sstep(site.water, site.water + 0.9, h) : 1;
+        let grade = p.streetY + (p.tiers ? tiersAt(p.tiers, v) : 0);
+        if (p.sinks)
+          for (const sink of p.sinks) {
+            const du = u - sink.u,
+              dv = v - sink.v;
+            if (Math.abs(du) < sink.ru && Math.abs(dv) < sink.rv)
+              grade -= sink.depth * sstep(1, 0.22, Math.hypot(du / sink.ru, dv / sink.rv));
+          }
+        h = lerp(h, grade, dry * sstep(OUTLINE_FAR, OUTLINE_NEAR, outside));
+      }
+      return p.canals ? canalGround(p.canals, u, v, h) : h;
     }
     const w = p.waterline ? v - edgeAt(p.waterline, u) : v, // metres inland of the water's edge
       low = p.shore ? lowShore(p.shore, u) : 0,

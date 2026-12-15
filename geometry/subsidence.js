@@ -404,16 +404,16 @@ export function buildSubsidence(target, options) {
         bOut = [b.x + b.nx * outerReach, wLevel, b.z + b.nz * outerReach],
         bIn = [b.x + b.nx * innerInset, wLevel, b.z + b.nz * innerInset];
       // Flat upward-facing water surface quad (2 triangles, CCW from +Y)
-      for (const p of [aIn, aOut, bOut, aIn, bOut, bIn]) {
+      for (const p of [aIn, bOut, aOut, aIn, bIn, bOut]) {
         water.raw(p[0], p[1], p[2], 0, 1, 0, wCol[0], wCol[1], wCol[2]);
       }
       // Shallow water skirt dropping slightly below grade so steep terrain never leaks under the rim
       if (wDepth > 0 && target.ground) {
         const dark = dim(wCol, 0.55);
-        for (const p of [aIn, aOut, bOut]) {
+        for (const p of [aIn, bOut, aOut]) {
           target.ground.raw(p[0], wLevel - wDepth, p[2], 0, 1, 0, dark[0], dark[1], dark[2]);
         }
-        for (const p of [aIn, bOut, bIn]) {
+        for (const p of [aIn, bIn, bOut]) {
           target.ground.raw(p[0], wLevel - wDepth, p[2], 0, 1, 0, dark[0], dark[1], dark[2]);
         }
       }
