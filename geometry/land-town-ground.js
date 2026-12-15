@@ -52,6 +52,8 @@ function tiersAt(tiers, v) {
  * @property {boolean} [inland] - Stands on the land as it lies, with no quay, unless graded to `streetY`.
  * @property {number} [streetY] - Inland street elevation in metres before tiers. The grade blends out beyond the
  *   perimeter and down to a river or lake bank. Existing submerged ground stays below the water.
+ * @property {{ u: number, v: number, ru: number, rv: number, depth: number }[]} [sinks] - Depressions in the
+ *   street grade, with elliptical radii and depth measured in metres. The rim joins the street at its own slope.
  * @property {{ pts: [number, number][], width: number, cutY?: number, overdig?: number }[]} [canals] - Inland canals.
  *   Where `cutY` is given, excavate to that level beneath the canal lining. Extend the cut `overdig` metres
  *   (default 0) into each bank and end wall to leave room for the ground mesh's sloping triangles.
@@ -424,8 +426,15 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
       aboutTown(f, u, v, au < p.half && v > 0 && v < p.depth && insideOutline(p, u, v));
       if (p.streetY != null) {
         const outside = p.outline ? outsideOutline(p, u, v) : Math.max(au - p.half, -v, v - p.depth),
-          grade = p.streetY + (p.tiers ? tiersAt(p.tiers, v) : 0),
           dry = site.water > f.water ? sstep(site.water, site.water + 0.9, h) : 1;
+        let grade = p.streetY + (p.tiers ? tiersAt(p.tiers, v) : 0);
+        if (p.sinks)
+          for (const sink of p.sinks) {
+            const du = u - sink.u,
+              dv = v - sink.v;
+            if (Math.abs(du) < sink.ru && Math.abs(dv) < sink.rv)
+              grade -= sink.depth * sstep(1, 0.22, Math.hypot(du / sink.ru, dv / sink.rv));
+          }
         h = lerp(h, grade, dry * sstep(OUTLINE_FAR, OUTLINE_NEAR, outside));
       }
       return p.canals ? canalGround(p.canals, u, v, h) : h;

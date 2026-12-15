@@ -244,3 +244,16 @@ test('inland street grades keep river beds, and canal cuts end inside their reta
   assert.equal(at(45, 55, 4), 4);
   assert.equal(at(45, 55, 6), 8);
 });
+
+test('a sunken plot follows the local tier and rejoins both axes of a rotated street', () => {
+  const { groundAt } = createTownGround({ fbm, vnoise, site: blankSite() });
+  const plan = { ...inland, streetY: 14, tiers: [{ v: 60, h: 2 }], sinks: [{ u: 28, v: 105, ru: 18, rv: 9, depth: 4 }] };
+  const f = townFrame({ id: 'town', plan, x: 30, z: 40, water: 0 });
+  const at = (u, v) => groundAt(f, ...f.world(u, v), 1);
+  assert.equal(at(28, 105), 12);
+  assert.equal(at(46, 105), 16);
+  assert.equal(at(28, 96), 16);
+  assert.equal(at(42, 112), 16);
+  assert.ok(at(37, 105) > 12 && at(37, 105) < 16);
+  assert.ok(Math.abs(at(37, 105) - at(28, 109.5)) < 1e-9);
+});
