@@ -139,6 +139,8 @@ export function installFarShadowShader({
  * @param {number} [options.spanDivisions=FAR_SHADOW_DEFAULTS.spanDivisions] Sub-divisions of the shadow span when sampling relief.
  * @param {number} [options.minElevationSin=FAR_SHADOW_DEFAULTS.minElevationSin] Minimum light elevation sine before clamping depth.
  * @param {number} [options.lowMargin=FAR_SHADOW_DEFAULTS.lowMargin] Extra margin below sampled terrain floor, in metres.
+ * @param {number | null} [options.layers=null] Optional single layer index for the far shadow pass (e.g. `0` to exclude unmirrored fine detail on layer 1); `null` inherits the main camera's layer mask.
+ * @param {((object: THREE.Object3D) => boolean) | null} [options.exclude=null] Optional predicate returning true for visible meshes omitted from the coarse far shadow pass (e.g. skinned figures or crowds smaller than a far-map texel).
  */
 export function createFarShadow({
   scene,
@@ -152,6 +154,8 @@ export function createFarShadow({
   spanDivisions = FAR_SHADOW_DEFAULTS.spanDivisions,
   minElevationSin = FAR_SHADOW_DEFAULTS.minElevationSin,
   lowMargin = FAR_SHADOW_DEFAULTS.lowMargin,
+  layers = null,
+  exclude = null,
 }) {
   const FAR_DEPTH = FAR.lift + FAR.back - 1;
   const farSun = new THREE.DirectionalLight(0x000000, 0);
@@ -162,6 +166,7 @@ export function createFarShadow({
   farSun.shadow.normalBias = FAR.normalBias;
   farSun.shadow.camera.near = 1;
   farSun.shadow.camera.far = FAR_DEPTH + 1;
+  farSun.shadow.camera.userData.farShadow = true;
   scene.add(farSun);
   scene.add(farSun.target);
 
@@ -236,6 +241,7 @@ export function createFarShadow({
   emptyCamera.updateProjectionMatrix();
   emptyCamera.updateMatrixWorld();
   const prevViewport = new THREE.Vector4();
+  const excluded = [];
 
   /**
    * Renders only `targetLight`'s shadow map into its shadow target (without drawing the main scene or post passes).
@@ -247,11 +253,20 @@ export function createFarShadow({
    * @param {THREE.Light[]} [otherShadowLights=[]] Other shadow-casting lights whose maps should not update in this pass.
    * @param {THREE.WebGLRenderTarget | null} [target=null] Existing scene render target whose programs are already compiled.
    * @param {boolean} [force=false] When true, renders even if `targetLight.shadow.needsUpdate` is false.
+   * @param {{ layers?: number | null, exclude?: ((object: THREE.Object3D) => boolean) | null }} [filter] Optional layer and object filter for the pass.
    * @returns {boolean} True when `targetLight`'s shadow map was rendered.
    */
-  function renderLightShadow(renderer, targetLight, otherShadowLights = [], target = null, force = false) {
-    if (!targetLight?.castShadow || !targetLight.shadow || (!force && !targetLight.shadow.needsUpdate)) return false;
-    emptyCamera.layers.mask = camera.layers.mask;
+  function renderLightShadow(renderer, targetLight, otherShadowLights = [], target = null, force = false, filter = null) {
+    if (
+      renderer?.shadowMap?.enabled === false ||
+      !targetLight?.castShadow ||
+      !targetLight.shadow ||
+      (!force && !targetLight.shadow.needsUpdate)
+    )
+      return false;
+    const passLayer = filter?.layers ?? null;
+    if (passLayer !== null) emptyCamera.layers.set(passLayer);
+    else emptyCamera.layers.mask = camera.layers.mask;
     const previousTarget = renderer.getRenderTarget(),
       face = renderer.getActiveCubeFace(),
       level = renderer.getActiveMipmapLevel(),
@@ -266,6 +281,16 @@ export function createFarShadow({
       light.shadow.autoUpdate = false;
       light.shadow.needsUpdate = false;
     }
+    const skip = filter?.exclude ?? null;
+    excluded.length = 0;
+    if (skip) {
+      scene.traverseVisible(object => {
+        if (object.castShadow && skip(object)) {
+          object.castShadow = false;
+          excluded.push(object);
+        }
+      });
+    }
     try {
       targetLight.shadow.autoUpdate = false;
       targetLight.shadow.needsUpdate = true;
@@ -275,6 +300,8 @@ export function createFarShadow({
       renderer.render(scene, emptyCamera);
       targetLight.shadow.needsUpdate = false;
     } finally {
+      for (let i = 0; i < excluded.length; i++) excluded[i].castShadow = true;
+      excluded.length = 0;
       targetLight.shadow.autoUpdate = targetAuto;
       for (let i = 0; i < saved.length; i += 3) {
         saved[i].shadow.autoUpdate = saved[i + 1];
@@ -287,6 +314,8 @@ export function createFarShadow({
     return true;
   }
 
+  const farFilter = layers !== null || exclude ? { layers, exclude } : null;
+
   /**
    * Renders only the far shadow map into its shadow target (without drawing the main scene or post passes).
    *
@@ -296,7 +325,7 @@ export function createFarShadow({
    * @returns {boolean} True when the far shadow map was rendered.
    */
   function renderShadow(renderer, otherShadowLights = [], target = null) {
-    return renderLightShadow(renderer, farSun, otherShadowLights, target, false);
+    return renderLightShadow(renderer, farSun, otherShadowLights, target, false, farFilter);
   }
 
   function dispose() {
