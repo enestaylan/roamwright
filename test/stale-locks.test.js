@@ -338,12 +338,17 @@ test('turns.sh: remote turns record "<pid> <host>", block while live, and sweep 
     RUNNER_HOLD_WAIT: '10',
   };
 
-  // Child takes turn-held and all 3 turns via HOLD_TURNS, staying alive.
-  const holder = spawn('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$HOLD_TURNS"; exec sleep 30`], {
+  // Child takes turn-held and all 3 turns via HOLD_TURNS, staying alive as a runner shell.
+  const holder = spawn('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$HOLD_TURNS"; sleep 30; true`], {
     env,
+    detached: true,
     stdio: 'ignore',
   });
-  t.after(() => holder.kill('SIGKILL'));
+  t.after(() => {
+    try {
+      process.kill(-holder.pid, 'SIGKILL');
+    } catch {}
+  });
   await waitFor(() => fs.existsSync(path.join(work, 'turn-3.pid')) && fs.readFileSync(path.join(work, 'turn-3.pid'), 'utf8').trim() !== '');
 
   // Verify each remote pid file holds "<pid> <host>".
@@ -360,7 +365,7 @@ test('turns.sh: remote turns record "<pid> <host>", block while live, and sweep 
 
   // Kill the holder with -9 mid-wait; waiter must sweep the stale remote locks and acquire a turn within 5 s.
   const started = Date.now();
-  holder.kill('SIGKILL');
+  process.kill(-holder.pid, 'SIGKILL');
   await waitExit(holder);
   const done = await waitExit(waiter);
   assert.equal(done.status, 0, done.stderr + done.stdout);
@@ -409,13 +414,18 @@ HOME=${quote(home)} exec sh -c "$*"
   stub('node', '#!/bin/sh\necho ran-remote-probe\nexit 0\n');
 
   // Leave a stale turn-held on the remote host from a child killed with -9.
-  const holder = spawn('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$HOLD_TURNS"; exec /bin/sleep 30`], {
+  const holder = spawn('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$HOLD_TURNS"; /bin/sleep 30; true`], {
     env: { ...process.env, HOME: home, RUNNER_WORK_DIR: 'rw-work', RUNNER_TURN_POLL: '0.1' },
+    detached: true,
     stdio: 'ignore',
   });
-  t.after(() => holder.kill('SIGKILL'));
+  t.after(() => {
+    try {
+      process.kill(-holder.pid, 'SIGKILL');
+    } catch {}
+  });
   await waitFor(() => fs.existsSync(path.join(work, 'turn-3.pid')) && fs.readFileSync(path.join(work, 'turn-3.pid'), 'utf8').trim() !== '');
-  holder.kill('SIGKILL');
+  process.kill(-holder.pid, 'SIGKILL');
   await waitExit(holder);
 
   const started = Date.now();

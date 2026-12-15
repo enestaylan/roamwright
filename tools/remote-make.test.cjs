@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -198,4 +198,80 @@ test('remote-host.sh names the Chromium folders a Playwright browsers.json asks 
   const run = spawnSync('sh', ['-c', '. "$1/remote-host.sh"; browser_folders', '--', TOOLS_DIR], { input: json, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   assert.deepEqual(run.stdout.trim().split('\n'), ['chromium-1255', 'chromium_headless_shell-1255']);
+});
+
+test('remote-make.sh ends the remote make and frees its turn within 5 s when the local side is killed', async t => {
+  const { there, tree } = rig(t);
+  const bin = path.join(path.dirname(there), 'bin');
+  const makePidFile = path.join(path.dirname(there), 'make.pid');
+  const sshPidFile = path.join(path.dirname(there), 'ssh.pid');
+  const stub = (name, text) => fs.writeFileSync(path.join(bin, name), '#!/bin/sh\n' + text, { mode: 0o755 });
+  // Fake ssh spawns the remote command in its own process group so killing local ssh leaves it orphaned unless watched.
+  stub(
+    'ssh',
+    'while [ $# -gt 0 ]; do case $1 in -o) shift 2 ;; -*) shift ;; *) break ;; esac; done\nshift\n' +
+      `case "$*" in *turn-1*) echo $$ >"${sshPidFile}" ;; esac\n` +
+      'cd "$HOME_THERE" || exit 1\n' +
+      'HOME="$HOME_THERE" perl -e \'setpgrp(0, 0); exec @ARGV\' -- sh -c "$*" &\n' +
+      'child=$!\nwait "$child"\n',
+  );
+  stub('make', `echo $$ >"${makePidFile}"\n/bin/sleep 60\n`);
+
+  const child = spawn('sh', [path.join(TOOLS_DIR, 'remote-make.sh'), tree, 'build'], {
+    stdio: 'ignore',
+    env: {
+      ...process.env,
+      PATH: `${bin}:${process.env.PATH}`,
+      HOME_THERE: there,
+      GIT_COMMON: path.join(path.dirname(there), 'git-common'),
+      RUNNER_NAME: 'make-test',
+      RUNNER_HOST: 'mac2',
+      RUNNER_WORK_DIR: 'work',
+      RUNNER_SLOT: 's1',
+      REMOTE_MAKE_PATH: bin,
+      RUNNER_WATCH_POLL: '0.2',
+    },
+  });
+  t.after(() => child.kill('SIGKILL'));
+
+  const turnPidFile = path.join(there, 'work', 'turn-1.pid');
+  const waitFor = async (check, ms = 10000) => {
+    const deadline = Date.now() + ms;
+    while (Date.now() < deadline) {
+      if (check()) return;
+      await new Promise(r => setTimeout(r, 40));
+    }
+    throw new Error('timed out waiting for condition');
+  };
+  const isAlive = pid => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  await waitFor(() => fs.existsSync(makePidFile) && fs.existsSync(turnPidFile));
+  const remotePid = Number(fs.readFileSync(turnPidFile, 'utf8').trim().split(/\s+/)[0]);
+  const makePid = Number(fs.readFileSync(makePidFile, 'utf8').trim());
+  const fakeSshPid = Number(fs.readFileSync(sshPidFile, 'utf8').trim());
+  t.after(() => {
+    for (const p of [remotePid, makePid, fakeSshPid]) {
+      try {
+        process.kill(-p, 'SIGKILL');
+      } catch {}
+      try {
+        process.kill(p, 'SIGKILL');
+      } catch {}
+    }
+  });
+
+  const started = Date.now();
+  child.kill('SIGKILL');
+  try {
+    process.kill(fakeSshPid, 'SIGKILL');
+  } catch {}
+  await new Promise(resolve => child.once('exit', resolve));
+  await waitFor(() => !isAlive(remotePid) && !isAlive(makePid) && !fs.existsSync(path.join(there, 'work', 'turn-1')), 5000);
+  assert.ok(Date.now() - started < 5000, 'remote make ended and freed turn-1 within 5 s');
 });
