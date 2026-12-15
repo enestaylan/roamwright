@@ -404,7 +404,7 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
     });
     if (actorWearUniform) mat.userData.uActorWear = actorWearUniform;
     // leaves are seen lit from behind, which the lean program has not
-    if (leanLit && !leaf) leanLit.adopt(mat, { irradiance: nightIrradiance });
+    if (leanLit && !leaf) leanLit.adopt(mat, { irradiance: nightIrradiance, plainColor: !!o.leanPlain });
     return mat;
   }
 

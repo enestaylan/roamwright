@@ -69,14 +69,18 @@ function levelWeights(bloom) {
  * @param {ReturnType<import('./post-shaders.js').postShaders>} shaders - The chain's shaders and their figures: the blur's text
  *   (`BLUR_FS`) and the bloom's `kernels`, `factors`, `strength`, `radius` and `cap`.
  * @param {THREE.WebGLRenderTarget} sceneRT - The scene's target, which the first level reads.
+ * @param {object} [options]
+ * @param {() => number} [options.getFrame] Returns the current frame index for cadence skipping.
+ * @param {() => number} [options.getEvery] Redraws bloom every Nth frame (`1` draws every frame; first frame and resizes always draw).
  * @returns {object} The pass, for the composer, with its `levels` ({@link BloomLevel}), the `weights` the final pass reads (one
  *   vector a level) and the `baseWeights` they come from, the `cap` on brightness and the `dazzle` as uniforms, and
  *   `setDazzle(amount)`, which widens the low levels for the glare of bright daylight.
  */
-export function createBloomPass(shaders, sceneRT) {
+export function createBloomPass(shaders, sceneRT, { getFrame = () => 0, getEvery = () => 1 } = {}) {
   const quad = fullScreen(null),
     mesh = quad.children[0],
     cam = quadCamera();
+  let drawn = false;
   const target = () => packedTarget(2, 2, { depthBuffer: false });
   const capUniform = { value: shaders.bloom.cap };
   const dazzleState = { value: 0 };
@@ -108,6 +112,7 @@ export function createBloomPass(shaders, sceneRT) {
       }
     },
     setSize(w, h) {
+      drawn = false;
       let x = Math.round(w / 2),
         y = Math.round(h / 2);
       for (const l of levels) {
@@ -119,6 +124,9 @@ export function createBloomPass(shaders, sceneRT) {
       }
     },
     render(passRenderer) {
+      const every = Math.max(1, getEvery() | 0);
+      if (drawn && every > 1 && getFrame() % every !== 0) return;
+      drawn = true;
       let from = sceneRT.texture;
       for (const l of levels) {
         let u = l.hMat.uniforms;

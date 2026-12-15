@@ -130,14 +130,20 @@ export function createFinalPass(chain, taa, upscale, present) {
     uniforms: finalMat.uniforms,
     setSize() {}, // sized with the rest by sizePost
     render(passRenderer) {
-      if (taa) {
-        passRenderer.setRenderTarget(historyInto());
-        passRenderer.render(finalScene, post.aoCam);
-        present.uniforms.tSrc.value = historyNow().texture;
+      const savedAO = finalMat.uniforms.uAO.value;
+      if (post.aoEnabled === false) finalMat.uniforms.uAO.value = 0;
+      try {
+        if (taa) {
+          passRenderer.setRenderTarget(historyInto());
+          passRenderer.render(finalScene, post.aoCam);
+          present.uniforms.tSrc.value = historyNow().texture;
+        }
+        passRenderer.setRenderTarget(upscale.low); // the screen, where the world is drawn at its size
+        passRenderer.render(taa ? presentScene : finalScene, post.aoCam);
+        if (upscale.low) drawUpscale(upscale, passRenderer, upscaleQuads, post.aoCam);
+      } finally {
+        finalMat.uniforms.uAO.value = savedAO;
       }
-      passRenderer.setRenderTarget(upscale.low); // the screen, where the world is drawn at its size
-      passRenderer.render(taa ? presentScene : finalScene, post.aoCam);
-      if (upscale.low) drawUpscale(upscale, passRenderer, upscaleQuads, post.aoCam);
     },
     dispose() {
       finalMat.dispose();

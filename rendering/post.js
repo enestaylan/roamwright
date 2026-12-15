@@ -125,7 +125,19 @@ export function createPostProcessing({
   const { dof } = depthOfField;
   const { disposeHistory, historyNow, makeHistory } = temporalAA;
   const sceneDepth = createSceneDepth();
-  const post = { composer: null, bloom: null, final: null, on: false, samples: -1, taa: false, scale: 1, drawn: [1, 1] };
+  const post = {
+    composer: null,
+    bloom: null,
+    final: null,
+    on: false,
+    samples: -1,
+    taa: false,
+    scale: 1,
+    drawn: [1, 1],
+    aoEnabled: true,
+    bloomEvery: 1,
+    eyeEvery: 1,
+  };
   const grade = createGrade(shaders.look);
   const upscale = createUpscale(grade.uTime);
   const present = createPresentMaterial(shaders, grade);
@@ -169,7 +181,7 @@ export function createPostProcessing({
     post.samples = samples;
     createChainTargets(post, dof, samples, createComposer, halfResParticles);
     post.composer.addPass(createScenePass(chain, taa));
-    post.bloom = createBloomPass(shaders, post.sceneRT);
+    post.bloom = createBloomPass(shaders, post.sceneRT, { getFrame, getEvery: () => post.bloomEvery });
     post.composer.addPass(post.bloom);
     post.final = createFinalPass(chain, taa, upscale, present);
     post.composer.addPass(post.final);

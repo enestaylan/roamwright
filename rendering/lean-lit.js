@@ -200,15 +200,17 @@ export function createLeanLit({ environment = null, enabled = false, ...parts } 
   const adopted = new Set();
   let on = !!enabled;
 
-  function adopt(material, { irradiance = '' } = {}) {
+  function adopt(material, { irradiance = '', plainColor = false } = {}) {
     if (adopted.has(material) || !material.isMeshStandardMaterial) return material;
     adopted.add(material);
     const lean = irradiance ? { ...options, irradiance } : options;
+    const suffix = key + (plainColor ? ':plain' : '');
     const ownCompile = material.onBeforeCompile,
       ownKey = material.customProgramCacheKey;
     material.onBeforeCompile = function (shader, renderer) {
       if (!on) return ownCompile.call(this, shader, renderer);
       shader.fragmentShader = leanLitFragment(shader.fragmentShader, lean);
+      if (plainColor) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', '');
       if (environment) {
         shader.uniforms[SKY_UNIFORM] = environment.sky;
         shader.uniforms[GROUND_UNIFORM] = environment.ground;
@@ -218,7 +220,7 @@ export function createLeanLit({ environment = null, enabled = false, ...parts } 
       withoutPointLightShadows(shader);
     };
     material.customProgramCacheKey = function () {
-      return ownKey.call(this) + (on ? key : '');
+      return ownKey.call(this) + (on ? suffix : '');
     };
     return material;
   }

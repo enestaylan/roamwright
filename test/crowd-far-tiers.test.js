@@ -145,3 +145,29 @@ test('light poses alternate only while their packed rows belong to the same visi
     },
   });
 });
+
+test('getMaxRigged smoothly tightens crowd detail distance when dense ranks exceed the rigged budget', () => {
+  let maxRigged = 3;
+  const distances = [8, 14, 20, 26, 32, 38];
+  standing(distances, {
+    updater: { getMaxRigged: () => maxRigged },
+    afterFrame(update, _members, batches) {
+      for (let i = 0; i < 6; i++) update();
+      const rigged = batches.batches.variants[0].lod.reduce((sum, b) => sum + b.count, 0);
+      assert.ok(rigged < distances.length && rigged >= 1, `expected rigged count tightened below ${distances.length}, got ${rigged}`);
+      assert.equal(
+        rigged +
+          batches.batches.distant.count +
+          batches.batches.unshadowed.count +
+          batches.batches.remote.count +
+          batches.batches.remoteUnshadowed.count,
+        distances.length,
+        'every member remains drawn',
+      );
+      maxRigged = Infinity;
+      update();
+      const restored = batches.batches.variants[0].lod.reduce((sum, b) => sum + b.count, 0);
+      assert.equal(restored, distances.length, 'removing the budget restores full rigged distance immediately');
+    },
+  });
+});
