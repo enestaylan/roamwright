@@ -1,17 +1,36 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { formatSetCostReport, parseSetCostArgs } = require('./set-cost.cjs');
+const { formatSetCompareReport, formatSetCostReport, parseSetCostArgs } = require('./set-cost.cjs');
 
-test('set-cost arguments: address, a subset of sets, standalone spaces, the order the declared are raised in and a trace file', () => {
+test('set-cost arguments: single and multi-address, subset of sets, standalone spaces, order, trace, and compare', () => {
   assert.deepEqual(parseSetCostArgs(['location/a', 'x,y', '--spaces=s'], 'location/z'), {
     address: 'location/a',
+    addresses: ['location/a'],
     only: ['x', 'y'],
     spaces: ['s'],
     order: 'declared',
     trace: '',
+    compare: [],
   });
-  assert.deepEqual(parseSetCostArgs([], 'location/z'), { address: 'location/z', only: [], spaces: [], order: 'declared', trace: '' });
+  assert.deepEqual(parseSetCostArgs([], 'location/z'), {
+    address: 'location/z',
+    addresses: ['location/z'],
+    only: [],
+    spaces: [],
+    order: 'declared',
+    trace: '',
+    compare: [],
+  });
+  assert.deepEqual(parseSetCostArgs(['location/a,location/b,location/c'], 'location/z').addresses, [
+    'location/a',
+    'location/b',
+    'location/c',
+  ]);
+  assert.deepEqual(parseSetCostArgs(['--compare=location/a:x,y;location/b:z'], 'location/z').compare, [
+    { address: 'location/a', only: ['x', 'y'] },
+    { address: 'location/b', only: ['z'] },
+  ]);
   assert.equal(parseSetCostArgs(['--order=reverse'], 'location/z').order, 'reverse');
   assert.equal(parseSetCostArgs(['--trace=/tmp/raise.json'], 'location/z').trace, '/tmp/raise.json');
 });
@@ -56,4 +75,40 @@ test('set-cost report: a set that threw fails it as a page error, named, and is 
   );
   assert.match(r.lines[0], /hall {2}THREW no group {2}HELD$/);
   assert.ok(r.lines.includes('FAILED: PAGE ERROR as hall was raised: no group'));
+});
+
+test('set-cost compare report: fails only sets that held on candidate and in neither reference run', () => {
+  const clean = formatSetCompareReport([
+    {
+      address: 'location/a',
+      candidate: [
+        { id: 's1', ms: 17, took: 300, stood: true },
+        { id: 's2', ms: 65, took: 400, stood: true },
+      ],
+      ref: [
+        [
+          { id: 's1', ms: 17, took: 300, stood: true },
+          { id: 's2', ms: 58, took: 410, stood: true },
+        ],
+        [
+          { id: 's1', ms: 17, took: 290, stood: true },
+          { id: 's2', ms: 20, took: 390, stood: true },
+        ],
+      ],
+    },
+  ]);
+  assert.equal(clean.failed, false);
+  assert.deepEqual(clean.entries[0].newly, []);
+  assert.ok(clean.lines.some(l => l.includes('OK: location/a: no set newly holds a frame')));
+
+  const regressed = formatSetCompareReport([
+    {
+      address: 'location/a',
+      candidate: [{ id: 's1', ms: 72, took: 300, stood: true }],
+      ref: [[{ id: 's1', ms: 17, took: 300, stood: true }], [{ id: 's1', ms: 20, took: 280, stood: true }]],
+    },
+  ]);
+  assert.equal(regressed.failed, true);
+  assert.deepEqual(regressed.entries[0].newly, ['s1']);
+  assert.ok(regressed.lines.some(l => l.startsWith('FAILED: location/a: s1 newly held a frame')));
 });

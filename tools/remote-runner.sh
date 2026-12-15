@@ -121,7 +121,8 @@ run_here() {
   }
   TMP_HERE=
   SERVER_HERE=
-  trap 'kill "$SERVER_HERE" 2>/dev/null; rm -rf "$TMP_HERE"; turn_give "$TURN_HERE"' EXIT INT TERM
+  SERVER2_HERE=
+  trap 'kill "$SERVER_HERE" "$SERVER2_HERE" 2>/dev/null; rm -rf "$TMP_HERE"; turn_give "$TURN_HERE"' EXIT INT TERM
   # The simulator's quiet file and this directory are two names for the same turn. Wait for both before any GPU work; a live
   # Chromium process left backgrounded by a finished run is not itself work and must not hold the page out for ever.
   n=0
@@ -156,6 +157,14 @@ run_here() {
   serve_here=$(serve_of "$REPO") || return 2
   (cd "$SERVED" && exec python3 "$serve_here" "$PORT_HERE") >/dev/null 2>&1 &
   SERVER_HERE=$!
+  BASE2_HERE="${RUNNER_BASE2:-}"
+  if [ -n "${RUNNER_REPO2:-}" ]; then
+    PORT2_HERE=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+    serve_here2=$(serve_of "$RUNNER_REPO2") || return 2
+    (cd "$RUNNER_REPO2" && exec python3 "$serve_here2" "$PORT2_HERE") >/dev/null 2>&1 &
+    SERVER2_HERE=$!
+    BASE2_HERE="http://localhost:$PORT2_HERE/"
+  fi
   sleep 1
   mkdir -p "$OUT" "$TMP_HERE/tools" && cp "$TOOLS"/*.cjs "$TMP_HERE/tools/"
   carry_engine_tools "$TMP_HERE/tools" || return 2
@@ -166,7 +175,7 @@ run_here() {
       "${ENV_PREFIX}_SHELL=$SHELL_HERE" \
       "${ENV_PREFIX}_OUT=$OUT" \
       "${ENV_PREFIX}_BASE=$BASE_HERE" \
-      "${ENV_PREFIX}_BASE2=${RUNNER_BASE2:-}" \
+      "${ENV_PREFIX}_BASE2=$BASE2_HERE" \
       "${ENV_PREFIX}_BENCH=" \
       node "$@"
   )
