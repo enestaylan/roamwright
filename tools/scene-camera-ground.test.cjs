@@ -317,3 +317,29 @@ test('checkSceneCameraGround replays state steps via onState and restores defaul
   });
   assert.deepEqual(hooks, ['before:cavern_cut', 'after:cavern_cut']);
 });
+
+test('checkSceneCameraGround resolves the opening anchor before a state step at 0 s', () => {
+  let active = 'deck';
+  const groundAt = () => (active === 'sunk' ? -6 : 1.5);
+  const resolveAnchor = () => ({ x: 0, y: groundAt(0, 0), z: 0 });
+  const scene = {
+    id: 'sunk_open',
+    dur: 4,
+    steps: [[0, 'state', 'sunk']],
+    // eye is y = 1.5 + (-1) = 0.5 from the deck's anchor, 6.5 m over the sunk floor (-6)
+    cam: [
+      [0, 0, -1, 0, 0, -1, 5, 1],
+      [4, 0, -1, 0, 0, -1, 5, 0],
+    ],
+  };
+  const result = checkSceneCameraGround(scene, {
+    groundAt,
+    resolveAnchor,
+    onState: next => {
+      active = next ?? 'deck';
+    },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.minClearance, 6.5);
+  assert.equal(active, 'deck');
+});

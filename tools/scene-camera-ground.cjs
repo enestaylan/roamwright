@@ -250,8 +250,10 @@ function checkSceneCameraGround(
   };
 
   try {
-    applyStateAt(0);
+    // The opening anchor stands in the space as the scene finds it: a director resolves it before the script runs, so a
+    // state step at 0 s raises its state only after the anchor is placed.
     const opening = resolveAnchor(event, null);
+    applyStateAt(0);
     if (!opening) {
       return {
         id,

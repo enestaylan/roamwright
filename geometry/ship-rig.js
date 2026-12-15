@@ -22,6 +22,8 @@ const RATLINE_GAP = 0.42; // metres between the rungs of rope a sailor climbs
 const HOISTED = 'hoisted',
   STOWED = 'stowed',
   APART = 'apart';
+// A mast's own sail colour where it has one (a ship refitted with canvas taken from other vessels), else the vessel's.
+const sailOf = (spec, m) => m.sail ?? spec.sail;
 
 /**
  * Makes the rig builder, with the seeded hash that shades its cloths and the unit shapes its spars and ropes are cut from.
@@ -87,7 +89,7 @@ export function createShipRig({ hash = createHash(), shapes = createUnitShapes()
       tall = m.height > 13,
       topY = y0 + m.height * (tall ? 0.62 : 0.92),
       wood = C(SPAR),
-      cloth = C(spec.sail),
+      cloth = C(sailOf(spec, m)),
       thick = clamp(m.height / 40, 0.16, 0.62);
     const cylinder = far ? shapes.cyl6 : shapes.cyl16,
       lowerHeight = tall ? m.height * 0.62 : m.height;
@@ -190,7 +192,7 @@ export function createShipRig({ hash = createHash(), shapes = createUnitShapes()
       };
     canvas(gb, COLS, ROWS, at, (i, j) => {
       const seam = !far && i > 0 && i < COLS && i % 2 === 0 ? 0.88 : 1;
-      return dim(clothTone(C(spec.sail), i, j, ROWS, m.z), seam);
+      return dim(clothTone(C(sailOf(spec, m)), i, j, ROWS, m.z), seam);
     });
     if (!far) {
       for (let i = 0; i < COLS; i++) stick(gb, at(i, ROWS), at(i + 1, ROWS), 0.014, HEMP);
@@ -267,7 +269,7 @@ export function createShipRig({ hash = createHash(), shapes = createUnitShapes()
       { aside, heel, after } = stowedLines(lines, m, spec),
       wood = C(SPAR);
     stick(spar, heel, after, 0.07, wood);
-    furledAlong(furl, heel, after, dim(C(spec.sail), 0.72), far);
+    furledAlong(furl, heel, after, dim(C(sailOf(spec, m)), 0.72), far);
     if (far) return;
     for (const z of [heel[2], lines.L * 0.73]) yardRest(spar, lines, spec, aside, z, wood);
     // gaskets round spar and sail, a loop over the spar, down each side and under the bundle, of rod without its ends (hidden
@@ -305,7 +307,7 @@ export function createShipRig({ hash = createHash(), shapes = createUnitShapes()
     const { spar, rig, set, setOther, furl } = parts,
       { y0, len, head, tack, peak } = lateenLines(lines, m),
       pose = spec.lateenYard ?? HOISTED,
-      cloth = C(spec.sail);
+      cloth = C(sailOf(spec, m));
     stick(spar, [0, y0 - 0.3, m.z], head, 0.1 + m.height * 0.012, C(SPAR), far ? shapes.cyl6 : shapes.taper);
     if (pose === STOWED) stowedYard(parts, spec, lines, m, far);
     else {
