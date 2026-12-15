@@ -100,12 +100,18 @@ function editDistance(a, b) {
 function nearestAct(name, actions) {
   let nearest = null;
   let distance = Infinity;
+  let extendsName = false;
   const sought = String(name).toLowerCase();
   for (const action of actions) {
-    const d = editDistance(sought, action.toLowerCase());
-    if (d < distance) {
+    const candidate = action.toLowerCase();
+    const d = editDistance(sought, candidate);
+    const extendsSought = candidate.startsWith(sought) || sought.startsWith(candidate);
+    // A longer form of the same act is more useful than a shorter, unrelated word a single edit closer.
+    const score = d - (extendsSought ? 2 : 0);
+    if (score < distance || (score === distance && extendsSought && !extendsName)) {
       nearest = action;
-      distance = d;
+      distance = score;
+      extendsName = extendsSought;
     }
   }
   return nearest;

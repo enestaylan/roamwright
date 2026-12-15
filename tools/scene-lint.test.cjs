@@ -288,7 +288,7 @@ test('lintScene rejects a pose used as an act and suggests the pose verb', () =>
       [2, 'act', 'a', 'reachDown'],
     ],
   };
-  const options = { actorActions: () => ['bow', 'reachDown'], actorPoses: () => ['reach'] };
+  const options = { actorActions: () => ['bow', 'punch', 'reachDown'], actorPoses: () => ['reach'] };
   const findings = lintScene(scene, options).filter(f => f.kind === 'ACT');
   assert.equal(findings.length, 1, 'the real act beside the bad cue should pass');
   assert.match(findings[0].text, /cue 1 \(a\) uses pose 'reach' as an act; use 'pose' instead/);
