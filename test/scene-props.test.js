@@ -316,3 +316,50 @@ test('a worn prop follows a turned joint until thrown, settles and can be worn a
   props.clear();
   assert.equal(props.props.garment.bone, null);
 });
+
+test('laying a hidden prop shows it at its resting pose while laying a held prop transfers from hand to ground', () => {
+  const bowl = new Group(),
+    flask = new Group(),
+    actor = { x: 1, y: 0, z: 2, yaw: 0, def: { look: {} } };
+  let bowlTicks = 0,
+    opened = 0;
+  bowl.userData.tick = () => bowlTicks++;
+  const registry = createSceneProps({
+    makers: { bowl: () => bowl, flask: () => flask },
+    inHand: (a, _radius, out) => out.set(a.x, a.y + 1.1, a.z),
+    openHand: () => opened++,
+  });
+
+  // Hidden prop placed directly by lay() draws at its resting mark without a prior show/hold.
+  registry.lay('bowl', 3, 0.2, -4, 0.8, 1);
+  assert.equal(bowl.visible, true);
+  assert.deepEqual(bowl.position.toArray(), [3, 0.2, -4]);
+  const expectedBowl = new Group();
+  expectedBowl.rotation.y = 0.8;
+  assert.ok(bowl.quaternion.angleTo(expectedBowl.quaternion) < 1e-6);
+  registry.update(0.1);
+  assert.equal(bowlTicks, 1);
+  assert.equal(bowl.visible, true);
+  assert.deepEqual(bowl.position.toArray(), [3, 0.2, -4]);
+
+  // Held prop laid down still moves through hand contact and releases at transfer.
+  registry.inHand('flask', actor);
+  registry.update(0.1);
+  assert.deepEqual(flask.position.toArray(), [1, 1.1, 2]);
+  registry.lay('flask', 5, 0.05, -2, 1.2, 1);
+  registry.update(0.2);
+  assert.equal(opened, 0);
+  assert.equal(registry.props.flask.hand, actor);
+  assert.deepEqual(flask.position.toArray(), [1, 1.1, 2]);
+  registry.update(0.4);
+  assert.equal(opened, 1);
+  assert.equal(registry.props.flask.hand, null);
+  assert.equal(flask.visible, true);
+  assert.deepEqual(flask.position.toArray(), [5, 0.05, -2]);
+  const expectedFlask = new Group();
+  expectedFlask.rotation.y = 1.2;
+  assert.ok(flask.quaternion.angleTo(expectedFlask.quaternion) < 1e-6);
+  registry.update(0.5);
+  assert.equal(registry.props.flask.contact, null);
+  assert.equal(flask.visible, true);
+});
