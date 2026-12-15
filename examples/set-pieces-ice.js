@@ -23,7 +23,7 @@ export function iceZoneUnderlay(x, z, baseY) {
   // Crevasse trench centred at CREVASSE along X
   const cx = x - CREVASSE.x,
     cz = z - CREVASSE.z,
-    inCrev = (1 - sstep(34, 48, Math.abs(cx))) * (1 - sstep(7, 15, Math.abs(cz)));
+    inCrev = (1 - sstep(34, 48, Math.abs(cx))) * (1 - sstep(11, 18, Math.abs(cz)));
   if (inCrev > 1e-4) y -= inCrev * 18;
   // Shallow recessed tarn basin at FREEZE_TARN
   const td = Math.hypot((x - FREEZE_TARN.x) / 18, (z - FREEZE_TARN.z) / 14),
@@ -47,6 +47,7 @@ export function buildIceSetPieces({ worldGroup, groundAt, iceMaterials, poolMat,
     snow: new GeometryBuilder(),
     floor: new GeometryBuilder(),
     pillars: new GeometryBuilder(),
+    pane: new GeometryBuilder(),
   };
   const crevasse = buildIceCrevasse(crevInto, {
     pts: [
@@ -71,28 +72,33 @@ export function buildIceSetPieces({ worldGroup, groundAt, iceMaterials, poolMat,
     shapes,
   });
 
-  // Entombed stampeding herd of antlered deer, wolves and horses along the far crevasse wall,
+  // Entombed stampeding herd of antlered deer and wolves along the far crevasse wall,
   // with foreground beasts breaking out of the banded ice wall so antlers, heads and forelegs read crisply
   const herdGb = new GeometryBuilder();
-  buildFrozenHerd(herdGb, {
-    wallSampleAt: crevasse.wallSampleAt,
-    s0: 14,
-    s1: 58,
-    side: 1,
-    count: 18,
-    kinds: ['deer', 'deer', 'deer', 'wolf', 'horse'],
-    yRange: [0.34, 0.82],
-    protrudeShare: 0.78,
-    fleshHex: 0x262a30,
-    depthsHex: 0x2d5870,
-    random: mulberry32(seed + 79),
-    shapes,
-  });
+  const random = mulberry32(seed + 79);
+  for (const [s0, yRange] of [
+    [13, [0.22, 0.32]],
+    [11, [0.46, 0.55]],
+    [14, [0.68, 0.79]],
+  ]) {
+    buildFrozenHerd(herdGb, {
+      wallSampleAt: crevasse.wallSampleAt,
+      s0,
+      s1: 59,
+      count: 7,
+      kinds: ['deer', 'deer', 'wolf', 'deer', 'deer', 'deer', 'deer'],
+      yRange,
+      protrudeShare: 0.65,
+      random,
+      shapes,
+    });
+  }
 
   const floorMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.08 });
   const herdMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.06 });
   crevInto.solid.mesh(iceMaterials.opaque, group).receiveShadow = false;
   crevInto.snow.mesh(iceMaterials.opaque, group);
+  crevInto.pane.mesh(iceMaterials.clear, group, false);
   crevInto.pillars.mesh(iceMaterials.clear, group, false);
   crevInto.floor.mesh(floorMat, group);
   herdGb.mesh(herdMat, group);
@@ -153,8 +159,8 @@ export function buildIceSetPieces({ worldGroup, groundAt, iceMaterials, poolMat,
     },
     views: {
       crevasse: {
-        eye: [CREVASSE.x - 16, crevSurfaceY + 5.8, CREVASSE.z - 12],
-        target: [CREVASSE.x + 12, crevSurfaceY - 4.2, CREVASSE.z + 6],
+        eye: [CREVASSE.x - 6, crevSurfaceY - 4.8, CREVASSE.z - 4.7],
+        target: [CREVASSE.x + 1, crevSurfaceY - 7.1, CREVASSE.z + 6],
       },
       freeze: {
         eye: [FREEZE_TARN.x - 18, tarnY + 10.5, FREEZE_TARN.z + 23],

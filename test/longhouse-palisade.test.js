@@ -88,6 +88,41 @@ test('house kit longhouse builds shingle and bark roofs, bays, eaves hangings an
   assert.notEqual(kitBark.wood.count, kitShingle.wood.count);
 });
 
+test('a high stone base leaves the door clear and the gable stays beneath the shingles', () => {
+  const { kitNew, genHouse } = createHouseKit({
+    shapes: createUnitShapes(),
+    styles: { stone: { material: 'stone', frame: 0x453123, door: 0x473b32, trim: 0x998875 } },
+  });
+  const kit = kitNew();
+  genHouse(kit, {
+    form: 'longhouse',
+    style: 'stone',
+    w: 12,
+    d: 22,
+    h: 4,
+    rise: 6,
+    stoneBase: 1.4,
+    x: 0,
+    y: 0,
+    z: 0,
+    rot: 0,
+    seed: 32,
+    col: C(0x887760),
+    rc: C(0x625344),
+  });
+  const p = kit.stone.parts(false).position;
+  let peak = false;
+  for (let i = 0; i < p.length; i += 3) {
+    const x = Math.abs(p[i]),
+      y = p[i + 1],
+      z = p[i + 2];
+    if (x > 5 && y < 2) assert.ok(z <= 11, 'plinth flush with doorway');
+    if (y > 4) assert.ok(y <= 10 - x + 0.001, 'no projecting gable corners');
+    if (y === 10 && z === 11) peak = true;
+  }
+  assert.ok(peak);
+});
+
 test('buildLonghouseHearth builds a central room hearthstone and registers a fire site', () => {
   const sites = [];
   const room = {
@@ -102,6 +137,16 @@ test('buildLonghouseHearth builds a central room hearthstone and registers a fir
   assertFiniteBuilder(room.B.stone, 'hearth stone');
   assertFiniteBuilder(room.B.wood, 'hearth logs');
   assertFiniteBuilder(room.B.metal, 'hearth iron');
+});
+
+test('the corbelled shell faces outwards from plinth to cap', () => {
+  const brick = new GB();
+  buildBeehiveStore({ brick, stone: new GB() }, { door: false, yaw: 0.39 });
+  const { position, normal } = brick.parts(false);
+  assert.ok(position.length > 0);
+  for (let i = 0; i < position.length; i += 3) {
+    assert.ok(position[i] * normal[i] + position[i + 2] * normal[i + 2] > 0);
+  }
 });
 
 test('beehive store builds single chambers and segmented rows seated on sloped ground', () => {
