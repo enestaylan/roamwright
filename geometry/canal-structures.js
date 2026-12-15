@@ -8,6 +8,10 @@
 import { dim } from '../math/color.js';
 import { lerp } from '../math/scalar.js';
 import { addRampDeck } from './fort-parts.js';
+import { createCourtyardParts } from './house-kit-courtyard-parts.js';
+import { plainUnitShapes, TRS } from './primitives.js';
+
+let towerArch;
 
 /**
  * Builds a stepped canal lock chamber with masonry cheeks, stepped upper sill, two pairs of mitre
@@ -235,30 +239,59 @@ export function buildCanalHighBridge(ctx, hb, canal = null) {
     bw = hb.width ?? CANAL_NETWORK.highBridgeWidth,
     parapetH = hb.parapet ?? CANAL_NETWORK.highBridgeParapet,
     archRise = hb.archRise ?? Math.min(2.6, span * 0.16),
-    segs = Math.max(7, Math.round(span / 1.8)),
-    segLen = span / segs;
+    clear = hb.towers === false ? span : Math.max(0.1, span - (hb.towers?.width ?? CANAL_NETWORK.highBridgeTowerWidth)),
+    segs = Math.max(7, Math.round(clear / 1.8)),
+    segLen = clear / segs;
 
   if (hb.towers !== false) {
     const tw = hb.towers?.width ?? CANAL_NETWORK.highBridgeTowerWidth,
-      th = hb.towers?.height ?? (hb.height ?? CANAL_NETWORK.highBridgeHeight) + 5.5;
-    for (const end of [a, b]) {
-      const ey = groundAt(end[0], end[1]);
-      stone.box(end[0], ey - 1.5, -end[1], tw + 0.5, 2.7, tw + 0.5, dim(stoneCol, 0.86), ang);
-      stone.box(end[0], ey + 1.2, -end[1], tw, th - 1.2, tw, dim(stoneCol, 0.94), ang);
-      for (const bandY of [deckY - 1.4, deckY + 3.4]) {
-        if (bandY < ey + th - 0.6) stone.box(end[0], bandY, -end[1], tw + 0.34, 0.24, tw + 0.34, copingCol, ang);
+      radius = Math.min(bw * 0.39, tw * 0.31),
+      pier = tw / 2 - radius,
+      spring = deckY + 2.6,
+      crown = spring + radius + 0.65;
+    // A road runs right through each tower. Keep the piers solid and give carts
+    // the same clear width through the arch as the deck under it.
+    towerArch ??= createCourtyardParts({ U: plainUnitShapes(), palette: {} }).archOpening;
+    for (const [u, v] of [a, b]) {
+      const ey = groundAt(u, v),
+        top = Math.max(crown, ey + (hb.towers?.height ?? (hb.height ?? CANAL_NETWORK.highBridgeHeight) + 5.5)),
+        put = (gb, geo, col, x, y, out, w, h, d, roll = 0) =>
+          gb.add(geo, col, TRS(u + x * nx + out * ux, y, -v - x * nv - out * uv, w, h, d, ang + Math.PI / 2, 0, roll));
+      stone.box(u, ey - 1.5, -v, tw + 0.5, 2.7, tw + 0.5, dim(stoneCol, 0.86), ang);
+      stone.box(u, ey + 1.2, -v, tw, deckY - ey - 1.2, tw, dim(stoneCol, 0.94), ang);
+      for (const side of [-1, 1]) {
+        const across = side * (radius + pier / 2),
+          x = u + nx * across,
+          z = v + nv * across;
+        stone.box(x, deckY - 0.02, -z, tw, spring - deckY + 0.04, pier, stoneCol, ang);
+        stone.box(x, spring - 0.18, -z, tw + 0.2, 0.21, pier + 0.15, copingCol, ang);
+        solid(x, z, tw / 2, pier / 2, ang);
+        // Narrow stair lights on each face, with a projecting sill.
+        for (let y = ey + 3; y < deckY - 2.6; y += 3.4) {
+          for (const [du, dv, turn] of [
+            [ux, uv, ang],
+            [nx, nv, ang + Math.PI / 2],
+          ]) {
+            const edge = (side * tw) / 2;
+            stone.box(u + du * edge, y, -v - dv * edge, 0.12, 1.45, 0.56, dim(stoneCol, 0.19), turn);
+            stone.box(u + du * edge, y - 0.16, -v - dv * edge, 0.42, 0.18, 0.96, copingCol, turn);
+          }
+        }
       }
-      stone.box(end[0], ey + th - 0.4, -end[1], tw + 0.55, 0.45, tw + 0.55, copingCol, ang);
-      stone.box(end[0], deckY + 0.05, -end[1], tw + 0.08, 2.4, Math.min(bw * 0.65, tw * 0.55), [0.04, 0.04, 0.045], ang);
-      solid(end[0], end[1], tw * 0.5, tw * 0.5, ang);
+      towerArch(stone, stone, put, stoneCol, copingCol, 0, spring, radius, 0, tw, 0, tw / 2, top);
+      for (const band of [ey + 1.15, deckY - 1.4, top - 0.55]) stone.box(u, band, -v, tw + 0.38, 0.24, tw + 0.38, copingCol, ang);
+      stone.box(u, top - 0.15, -v, tw + 0.68, 0.32, tw + 0.68, dim(copingCol, 0.94), ang);
+      stone.box(u, top + 0.17, -v, tw - 0.24, 0.65, tw - 0.24, stoneCol, ang);
+      stone.box(u, top + 0.82, -v, tw + 0.12, 0.18, tw + 0.12, copingCol, ang);
+      recordDeck(u, v, tw / 2, radius, ang, deckY);
     }
   }
 
   for (let i = 0; i < segs; i++) {
     const f0 = (i + 0.5) / segs - 0.5,
       t = f0 * 2,
-      su = midU + ux * (f0 * span),
-      sv = midV + uv * (f0 * span),
+      su = midU + ux * (f0 * clear),
+      sv = midV + uv * (f0 * clear),
       soffitY = deckY - 0.45 - archRise * (t * t),
       spandrelH = Math.max(0.45, deckY - soffitY);
     stone.box(su, soffitY, -sv, segLen + 0.08, spandrelH, bw, dim(stoneCol, 0.95 + 0.05 * (i % 2)), ang);
@@ -270,7 +303,7 @@ export function buildCanalHighBridge(ctx, hb, canal = null) {
       stone.box(pu, deckY + parapetH - 0.14, -pv, segLen + 0.06, 0.14, 0.36, copingCol, ang);
     }
   }
-  recordDeck(midU, midV, span * 0.5, bw * 0.5 - 0.32, ang, deckY, 'stone');
+  recordDeck(midU, midV, clear * 0.5, bw * 0.5 - 0.32, ang, deckY, 'stone');
   return { a, b, deckY, width: bw, span };
 }
 

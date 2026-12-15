@@ -284,3 +284,22 @@ test('a graded canal turns without a hole, closes blind ends and opens just one 
     assert.ok(hits >= 2, 'both water surfaces meet at the mitre');
   }
 });
+
+test('an elevated crossing continues through both tower arches at deck height', () => {
+  const grey = new GB(),
+    solids = [],
+    f = townFrame({ id: 'quay', plan: { yaw: 0 }, x: 0, z: 0, water: 0 });
+  const {
+    highBridges: [{ deckY }],
+    decks,
+  } = createCanalNetwork().buildCanalNetwork(
+    { grey, f, sp: { decks: [] }, solid: (...args) => solids.push(args) },
+    { streetY: 4, canals: [], highBridges: [{ a: [-16, 0], b: [16, 0], width: 5, height: 13, towers: { width: 6 } }] },
+  );
+  assert.equal(deckY, 17);
+  assert.equal(solids.length, 4);
+  for (const [, v, , half] of solids) assert.ok(Math.abs(v) - half > 1.5);
+  for (let x = -19; x <= 19; x++) assert.ok(decks.some(d => Math.abs(x - d.x) <= d.hx && d.y === deckY));
+  const p = grey.parts(false).position;
+  for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 2]) < 1.5) assert.ok(p[i + 1] <= deckY || p[i + 1] > deckY + 2.3);
+});
