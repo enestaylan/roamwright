@@ -104,8 +104,7 @@ export function createWhereabouts({
     if (!isLocationShown(loc)) return false;
     const sp = getSpace();
     if ((loc.space ?? defaultSpaceId) !== sp.id) return false;
-    if (sp.flyable) {
-      if (loc.x === undefined) return false;
+    if (loc.x !== undefined) {
       placeAt.x = loc.x;
       placeAt.z = loc.z;
       return true;
@@ -162,7 +161,7 @@ export function createWhereabouts({
       if (custom !== null && custom !== undefined) return custom;
     }
     if (!sp.flyable) return sp.name ?? '';
-    return landPlaceName(x, z);
+    return landPlaceName(x, z) || (sp.name ?? '');
   }
 
   function findAnchor(x, z, name) {

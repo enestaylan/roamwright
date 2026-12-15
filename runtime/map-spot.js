@@ -49,6 +49,7 @@ export function findLandAtAtlas(lands, x, y) {
   let best = null;
   let least = Infinity;
   for (const land of lands) {
+    if (typeof land.fromAtlas !== 'function') continue;
     const [lx, lz] = land.fromAtlas(x, y);
     const off = landOffCentre(land, lx, lz);
     if (isOnLand(land, lx, lz) && off < least) {

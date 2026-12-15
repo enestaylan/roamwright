@@ -1,6 +1,18 @@
 import { clamp } from '../math/scalar.js';
 
 /**
+ * Keep a compact landscape visible from above. Preserve the local fog through the first 12 metres,
+ * then limit vertical optical depth to 0.72 so the distant horizon still fades into the air.
+ * @param {number} density Exponential fog density at ground level.
+ * @param {number} height Eye height above the local datum in metres.
+ * @returns {number} Fog density for the current view.
+ */
+export function flightFogDensity(density, height) {
+  const depth = (density * Math.max(0, height - 12)) / 0.72;
+  return density / Math.sqrt(1 + depth * depth);
+}
+
+/**
  * Quantized exponential-fog far-plane clipper for flyable outdoor spaces.
  * Tightens `camera.far` to `extinction / effectiveFogDensity` (widened smoothly with camera elevation
  * for height-haze) so geometry wholly dissolved in fog is frustum-culled without clipping visible

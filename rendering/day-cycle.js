@@ -13,7 +13,7 @@ import { sampleAtmosphereHorizon } from './atmosphere.js';
 import { DEFAULT_DAY_CYCLE, DEFAULT_DAY_SPACE, DEFAULT_DAY_STATE, createDayCycleState, resolveSkyPalette } from './day-cycle-defaults.js';
 import { createHazeFollower, createSunMoonCycle, moonShine } from './daylight.js';
 import { layOwnLight, layOwnSky } from './own-sky.js';
-import { createFogFarClipper } from './fog-far.js';
+import { createFogFarClipper, flightFogDensity } from './fog-far.js';
 import { createShadowSnap, fitOrthographicShadow } from './shadow-alignment.js';
 import { updateMatteEnvironment } from './surface-light.js';
 
@@ -319,8 +319,9 @@ export function createDayCycle({
     }
 
     let lowHaze = 1;
-    if (sp.flyable && scene.fog) {
-      scene.fog.density = (sp.env ? sp.env.fog : hazeCfg.fogDensity) * (1 + 1.2 * wet + 1.3 * env.rain) * (1 + hazeCfg.dustThick * dust);
+    if (sp.flyable && scene.fog && 'density' in scene.fog) {
+      const density = (sp.env?.fog ?? hazeCfg.fogDensity) * (1 + 1.2 * wet + 1.3 * env.rain) * (1 + hazeCfg.dustThick * dust);
+      scene.fog.density = sp.flight && mode !== 'scene' ? flightFogDensity(density, camera.position.y - (sp.origin?.y ?? 0)) : density;
       const pulse = hazeCfg.dawnHaze;
       if (pulse && (!pulse.active || pulse.active(sp))) {
         lowHaze +=
@@ -369,7 +370,7 @@ export function createDayCycle({
           cloudCfg.getWindDrift ? cloudCfg.getWindDrift() : null,
           env.sunDir,
           u.uCloud.value,
-          sp.flyable ? sstep(0.0, 0.2, sy) * (1 - wet) * (1 - dust) : 0,
+          sp.flyable && !sp.env?.sky ? sstep(0.0, 0.2, sy) * (1 - wet) * (1 - dust) : 0,
         );
       }
       if (cloudCfg.overhead) {

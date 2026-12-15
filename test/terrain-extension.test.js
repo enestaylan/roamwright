@@ -35,3 +35,39 @@ test('large resolutions retain indices past 65535 and invalid dimensions are rej
     assert.throws(() => terrainExtension({ ...options, ...overrides }), RangeError);
   }
 });
+
+test('graded rings keep the edge, cover the annulus exactly and avoid long radial triangles', () => {
+  for (const segments of [91, 288]) {
+    const options = { size: 180, segments, reach: 4500 };
+    const { positions, indices, boundary } = terrainExtension(options);
+    const fixed = terrainExtension({ ...options, growth: 1.3 });
+    assert.deepEqual(boundary, fixed.boundary);
+    assert.deepEqual(positions.slice(0, 3 * boundary.length), fixed.positions.slice(0, 3 * boundary.length));
+    assert.ok(positions.length < fixed.positions.length);
+    let area = 0;
+    const edges = new Set();
+    for (let i = 0; i < indices.length; i += 3) {
+      const a = indices[i] * 3,
+        b = indices[i + 1] * 3,
+        c = indices[i + 2] * 3;
+      const twice =
+        (positions[b + 2] - positions[a + 2]) * (positions[c] - positions[a]) -
+        (positions[b] - positions[a]) * (positions[c + 2] - positions[a + 2]);
+      assert.ok(twice > 0);
+      area += twice / 2;
+      for (const [u, v] of [
+        [a, b],
+        [b, c],
+        [c, a],
+      ]) {
+        const length2 = (positions[u] - positions[v]) ** 2 + (positions[u + 2] - positions[v + 2]) ** 2;
+        assert.ok(length2 < 12 * twice, 'longest side stays within twelve altitudes');
+        if (!edges.delete(v + ',' + u)) edges.add(u + ',' + v);
+      }
+    }
+    const radius = -positions.at(-3);
+    assert.ok(radius >= options.reach);
+    assert.ok(Math.abs(area - (4 * radius ** 2 - options.size ** 2)) < 1e-4);
+    assert.equal(edges.size, boundary.length + 4 * 20, 'only the inner and outer rings are open');
+  }
+});
