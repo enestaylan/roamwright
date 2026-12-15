@@ -68,6 +68,56 @@ test('createFarShadow.update returns whether it scheduled a redraw and respects 
   far.dispose();
 });
 
+test('createFarShadow.renderShadow applies layer and exclude filters and restores castShadow', () => {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  camera.layers.enable(1);
+  const coarse = new THREE.Mesh();
+  coarse.castShadow = true;
+  const small = new THREE.Mesh();
+  small.castShadow = true;
+  small.userData.tiny = true;
+  scene.add(coarse, small);
+  const far = createFarShadow({
+    scene,
+    camera,
+    direction: new THREE.Vector3(0.4, 0.8, 0.4).normalize(),
+    ground: () => 0,
+    config: { range: 400, lead: 0.4, step: 50, turn: 0.9999, every: 2, lift: 1000, back: 1000, above: 80, bias: 1, normalBias: 2 },
+    mapSize: 512,
+    layers: 0,
+    exclude: object => !!object.userData.tiny,
+  });
+  assert.equal(far.light.shadow.camera.userData.farShadow, true);
+  far.update(0.016);
+  let renderedMask = null;
+  let smallCastDuringRender = null;
+  const renderer = {
+    autoClear: true,
+    shadowMap: { enabled: true },
+    getRenderTarget: () => null,
+    getActiveCubeFace: () => 0,
+    getActiveMipmapLevel: () => 0,
+    getViewport: target => target.set(0, 0, 800, 600),
+    setViewport: () => {},
+    setRenderTarget: () => {},
+    render: (_sc, cam) => {
+      renderedMask = cam.layers.mask;
+      smallCastDuringRender = small.castShadow;
+    },
+  };
+  assert.equal(far.renderShadow(renderer), true);
+  assert.equal(renderedMask, 1, 'far shadow pass draws layer 0 only');
+  assert.equal(smallCastDuringRender, false, 'excluded mesh castShadow disabled during far pass');
+  assert.equal(small.castShadow, true, 'excluded mesh castShadow restored after far pass');
+  assert.equal(coarse.castShadow, true);
+  // Disabled shadowMap skips rendering
+  far.light.shadow.needsUpdate = true;
+  renderer.shadowMap.enabled = false;
+  assert.equal(far.renderShadow(renderer), false);
+  far.dispose();
+});
+
 test('createSkyOcclusion.update defers after first bake and reports isPending between heights and openness passes', () => {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera();

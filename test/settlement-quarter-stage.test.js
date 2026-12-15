@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createHouseKit, createUnitShapes } from '../index.js';
-import { createPackedMaterialWarmer, SHOWN_IN_PLAY_MS } from '../rendering/settlement-quarter-warm.js';
+import { createBlockWarmer, createPackedMaterialWarmer, SHOWN_IN_PLAY_MS } from '../rendering/settlement-quarter-warm.js';
 import { createQuarterStream } from '../rendering/settlement-quarter.js';
 
 const shapes = createUnitShapes();
@@ -214,4 +214,39 @@ test('a packed material prepares its live passes once and retires after the load
   time += SHOWN_IN_PLAY_MS + 1;
   mesh.onAfterRender();
   assert.equal(mesh.visible, false);
+});
+
+test('createPackedMaterialWarmer supports custom layouts and zero-scale instanced stand-ins', () => {
+  const warm = createPackedMaterialWarmer({ loading: () => true });
+  const group = new THREE.Group();
+  const customGeo = new THREE.BufferGeometry();
+  customGeo.setAttribute('position', new THREE.Float32BufferAttribute(9, 3));
+  customGeo.setAttribute('aLook', new THREE.Float32BufferAttribute(12, 4));
+  const patchMat = new THREE.MeshStandardMaterial({ transparent: true });
+  const bitsMat = new THREE.MeshStandardMaterial({ transparent: true });
+
+  warm(group, patchMat, { geometry: customGeo, castShadow: false });
+  warm(group, bitsMat, { geometry: customGeo, instanced: true, instanceColor: true });
+
+  assert.equal(group.children.length, 2);
+  assert.equal(group.children[0].geometry, customGeo);
+  assert.equal(group.children[0].castShadow, false);
+  const inst = group.children[1];
+  assert.equal(inst.isInstancedMesh, true);
+  assert.equal(inst.count, 1);
+  assert.ok(inst.instanceColor);
+  assert.equal(inst.instanceMatrix.array[0], 0);
+});
+
+test('createBlockWarmer uses the packed speck geometry even when a batch mesh holds an empty geometry', () => {
+  const warmQuarter = createBlockWarmer({ loading: () => true });
+  const group = new THREE.Group();
+  const emptyBatch = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial());
+  emptyBatch.castShadow = false;
+  warmQuarter({ group, batches: { glass: emptyBatch }, arriving: {}, leaving: {} });
+  assert.equal(group.children.length, 1);
+  const [standIn] = group.children;
+  assert.notEqual(standIn.geometry, emptyBatch.geometry);
+  assert.ok(standIn.geometry.getAttribute('normal'));
+  assert.equal(standIn.castShadow, false);
 });

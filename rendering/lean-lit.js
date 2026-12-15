@@ -71,8 +71,15 @@ export function leanLightBlock({
   fog = LEAN_LIT_DEFAULTS.fog,
   environment = false,
   irradiance = '',
+  translucency = 0,
 } = {}) {
   if (!SHADOW_MODES.includes(shadow)) throw new RangeError(`lean-lit: no shadow mode ${shadow}`);
+  const backlit =
+    translucency > 0
+      ? `
+          float leanBack = max( dot( -normal, directionalLights[ 0 ].direction ), 0.0 );
+          if ( leanBack > 0.0 ) irradiance += leanBack * ${translucency.toFixed(2)} * directionalLights[ 0 ].color;`
+      : '';
   return /* glsl */ `{
         vec3 irradiance = ambientLightColor;
         #if NUM_HEMI_LIGHTS > 0
@@ -100,7 +107,7 @@ export function leanLightBlock({
           float leanSun = max( dot( normal, directionalLights[ 0 ].direction ), 0.0 );
           if ( leanSun > 0.0 ) {${SUN_VISIBILITY[shadow]}
             irradiance += leanSun * directionalLights[ 0 ].color;
-          }
+          }${backlit}
           // a further directional light (a moon) as plain diffuse light; one dimmed to black costs a comparison
           for ( int i = 1; i < NUM_DIR_LIGHTS; i ++ ) {
             if ( directionalLights[ i ].color != vec3( 0.0 ) ) irradiance += saturate( dot( normal, directionalLights[ i ].direction ) ) * directionalLights[ i ].color;
@@ -175,13 +182,16 @@ export function createLeanLit({ environment = null, enabled = false, ...parts } 
   const adopted = new Set();
   let on = !!enabled;
 
-  function adopt(material, { irradiance = '', plainColor = false } = {}) {
+  function adopt(material, { irradiance = '', plainColor = false, translucency = 0 } = {}) {
     if (adopted.has(material) || !material.isMeshStandardMaterial) return material;
     adopted.add(material);
-    const lean = irradiance ? { ...options, irradiance } : options;
-    const suffix = key + (plainColor ? ':plain' : '');
+    const lean = irradiance || translucency > 0 ? { ...options, irradiance, translucency } : options;
+    const suffix = key + (plainColor ? ':plain' : '') + (translucency > 0 ? `:back${translucency.toFixed(2)}` : '');
     const ownCompile = material.onBeforeCompile,
-      ownKey = material.customProgramCacheKey;
+      ownKey = material.customProgramCacheKey,
+      // Capture the prototype cache key before replacing onBeforeCompile so unpatched materials keep sharing
+      // Three's stock program key when the lean switch is off.
+      stockKey = !Object.hasOwn(material, 'customProgramCacheKey') ? ownKey.call(material) : null;
     material.onBeforeCompile = function (shader, renderer) {
       if (!on) return ownCompile.call(this, shader, renderer);
       shader.fragmentShader = leanLitFragment(shader.fragmentShader, lean);
@@ -195,7 +205,7 @@ export function createLeanLit({ environment = null, enabled = false, ...parts } 
       withoutPointLightShadows(shader);
     };
     material.customProgramCacheKey = function () {
-      return ownKey.call(this) + (on ? suffix : '');
+      return (stockKey ?? ownKey.call(this)) + (on ? suffix : '');
     };
     return material;
   }

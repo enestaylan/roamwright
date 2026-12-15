@@ -13,17 +13,13 @@ import { sampleAtmosphereHorizon } from './atmosphere.js';
 import { DEFAULT_DAY_CYCLE, DEFAULT_DAY_SPACE, DEFAULT_DAY_STATE, createDayCycleState, resolveSkyPalette } from './day-cycle-defaults.js';
 import { createHazeFollower, createSunMoonCycle, moonShine } from './daylight.js';
 import { layOwnLight, layOwnSky } from './own-sky.js';
+import { createFogFarClipper } from './fog-far.js';
 import { createShadowSnap, fitOrthographicShadow } from './shadow-alignment.js';
 import { updateMatteEnvironment } from './surface-light.js';
 
 const wrapped = value => value - Math.floor(value);
 
-/**
- * Computes Rec. 709 relative luminance for a linear RGB `THREE.Color`.
- *
- * @param {THREE.Color} color Linear RGB colour.
- * @returns {number} Luminance weight.
- */
+/** Computes Rec. 709 relative luminance for a linear RGB `THREE.Color`. */
 export const luminanceOf = color => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
 
 /**
@@ -115,6 +111,7 @@ export function createDayCycle({
     focus: { x: 0, z: 0, r: 0, frame: -9 },
   };
   let fitted = 0;
+  const fogFar = createFogFarClipper(camera);
 
   function fitShadowCamera(r = shadowCfg.range) {
     fitted = r;
@@ -330,6 +327,7 @@ export function createDayCycle({
           pulse.duskGain * Math.exp(-(((t - pulse.duskHour) / pulse.duskWidth) ** 2));
       }
     }
+    fogFar.update(sp, scene.fog);
     const mist = sp.flyable && sp.weather ? sp.weather.mist : null;
     if (hazeCfg.setMist) hazeCfg.setMist(mist ? sp.waterLevel : 0, mist ? mist.depth : 1, mist ? mist.thick * env.mist : 0);
 
@@ -491,6 +489,7 @@ export function createDayCycle({
     glow,
     shadowCfg,
     fitShadowCamera,
+    setFogFar: fogFar.set,
     openLight,
     update,
     dispose,

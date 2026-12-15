@@ -43,6 +43,7 @@ test('the lean block lights by sun, sky and lamps, finishes the colour and retur
   assert.doesNotMatch(leanLightBlock({ localLights: false }), /pointLights/);
   assert.doesNotMatch(leanLightBlock({ fog: false }), /fog_fragment/);
   assert.match(leanLightBlock({ environment: true }), /uLeanEnvSky/);
+  assert.match(leanLightBlock({ translucency: 0.3 }), /leanBack \* 0\.30/);
   assert.throws(() => leanLightBlock({ shadow: 'soft' }), RangeError);
 });
 
@@ -68,6 +69,11 @@ test('an adopted material is drawn by its own program until the switch is on, an
   const material = lean.adopt(patchedMaterial());
   assert.equal(lean.adopt(material), material);
   assert.equal(material.customProgramCacheKey(), 'surface');
+  // Unpatched standard materials keep Three's stock cache key while the lean switch is off.
+  const stock = new THREE.MeshStandardMaterial();
+  const stockKey = stock.customProgramCacheKey();
+  lean.adopt(stock);
+  assert.equal(stock.customProgramCacheKey(), stockKey);
   const own = compiled(material).fragmentShader;
   assert.doesNotMatch(own, /leanSunShadow/);
   assert.match(own, /OWN_LIGHT/);

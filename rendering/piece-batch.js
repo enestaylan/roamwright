@@ -95,6 +95,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.rest = 0;
       this.restTriangles = 0;
       this.pointShadow = true; // whether it casts in a point light's shadow as well as directional shadows
+      this.farShadow = true; // whether it casts into the coarse far directional shadow cascade
       this.changes = 0; // how many times a piece was added, let go, shown or hidden: a cached point shadow tracks this revision
       this.ahead = null; // larger buffers being filled a little each frame (tend), until they take the present ones' place
       this.packing = null; // compacted buffers being filled a little each frame (tendPack), until they replace fragmented ones
@@ -480,7 +481,8 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.chooseShadow(shadowCamera, drawnWith, this, this.pieces);
     }
     chooseShadow(shadowCamera, drawnWith, mesh, pieces) {
-      if (!drawnWith.isMeshDistanceMaterial || (this.pointShadow && !(isStill(mesh) && keptAway(mesh, this.changes)))) {
+      const skipFar = shadowCamera.userData?.farShadow && !this.farShadow;
+      if (!skipFar && (!drawnWith.isMeshDistanceMaterial || (this.pointShadow && !(isStill(mesh) && keptAway(mesh, this.changes))))) {
         this.choose(shadowCamera, mesh, pieces);
         return;
       }

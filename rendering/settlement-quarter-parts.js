@@ -17,8 +17,10 @@ export function dressQuarterBatch(mesh, kind) {
   mesh.castShadow = castsShadow(kind);
   mesh.receiveShadow = kind !== 'stain';
   mesh.matrixAutoUpdate = false;
-  if (!outOfMirror(kind)) return;
-  mesh.layers.disable(0); // drawn on layer 1 alone, which the mirror leaves out (keeping a still caster's mark)
+  const fine = outOfMirror(kind);
+  if ('farShadow' in mesh) mesh.farShadow = !fine;
+  if (!fine) return;
+  mesh.layers.disable(0); // drawn on layer 1 alone, which the mirror and coarse far shadow leave out (keeping a still caster's mark)
   mesh.layers.enable(1);
 }
 

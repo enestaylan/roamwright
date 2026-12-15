@@ -12,6 +12,8 @@ import { drawUpscale } from './post-upscale.js';
 
 // the sharpening of the running picture where there is no upscale (taa.js), from 0 to 1
 const STEADY_SHARPEN = 0.5;
+// the sharpening of the single-pass fast upscale (matches RCAS's 0.25-stop setting)
+const FAST_UPSCALE_SHARPEN = Math.pow(2, -0.25);
 
 /**
  * Make the grade's uniforms, shared by the final and present passes and the names drawn after them, none graded yet.
@@ -30,22 +32,22 @@ export function createGrade(look) {
 
 /**
  * Make the present pass, which grades the running picture of temporal anti-aliasing onto the screen (or into the upscale's
- * first target).
- * @param {ReturnType<import('./post-shaders.js').postShaders>} shaders - The chain's shaders: the present pass's text
- *   (`PRESENT_FS`).
+ * first target). Pass `{ upscale: true }` for the single-pass filtered upscale variant used by `fastUpscale`.
+ * @param {ReturnType<import('./post-shaders.js').postShaders>} shaders - The chain's shaders (`PRESENT_FS`, `PRESENT_UPSCALE_FS`).
  * @param {import('./post.js').PostGrade} grade - The grade's uniforms, shared with the final pass.
+ * @param {{ upscale?: boolean }} [options]
  * @returns {THREE.ShaderMaterial}
  */
-export function createPresentMaterial(shaders, grade) {
+export function createPresentMaterial(shaders, grade, { upscale = false } = {}) {
   return new THREE.ShaderMaterial({
     depthFunc: THREE.AlwaysDepth,
     vertexShader: QUAD_VS,
-    fragmentShader: shaders.PRESENT_FS,
+    fragmentShader: upscale ? shaders.PRESENT_UPSCALE_FS : shaders.PRESENT_FS,
     uniforms: {
       tSrc: { value: null },
       tDepth: { value: null },
       uPx: { value: new THREE.Vector2(1, 1) },
-      uSharp: { value: STEADY_SHARPEN },
+      uSharp: { value: upscale ? FAST_UPSCALE_SHARPEN : STEADY_SHARPEN },
       uVig: grade.uVig,
       uSat: grade.uSat,
       uTime: grade.uTime,
@@ -55,13 +57,21 @@ export function createPresentMaterial(shaders, grade) {
 
 /**
  * Size the present pass for a world drawn at `drawnWidth` x `drawnHeight` pixels. It sharpens the running picture only where
- * there is no upscale, which sharpens for itself.
+ * there is no separate upscale pass; in `fastUpscale` mode it sharpens directly at screen pixel spacing.
  * @param {THREE.ShaderMaterial} present - The present pass.
  * @param {number} drawnWidth - Pixels across the world is drawn at.
  * @param {number} drawnHeight - Pixels down.
  * @param {boolean} smaller - Whether the world is drawn smaller than the screen.
+ * @param {number} [width=drawnWidth] - Pixels across the screen.
+ * @param {number} [height=drawnHeight] - Pixels down.
+ * @param {boolean} [fastUpscale=false] - Whether this material is the single-pass filtered upscale.
  */
-export function sizePresent(present, drawnWidth, drawnHeight, smaller) {
+export function sizePresent(present, drawnWidth, drawnHeight, smaller, width = drawnWidth, height = drawnHeight, fastUpscale = false) {
+  if (fastUpscale && smaller) {
+    present.uniforms.uPx.value.set(1 / width, 1 / height);
+    present.uniforms.uSharp.value = FAST_UPSCALE_SHARPEN;
+    return;
+  }
   present.uniforms.uPx.value.set(1 / drawnWidth, 1 / drawnHeight);
   present.uniforms.uSharp.value = smaller ? 0 : STEADY_SHARPEN;
 }
@@ -111,17 +121,20 @@ function createFinalMaterial(chain, taa) {
  * @param {boolean} taa - Whether the final pass keeps a running picture for temporal anti-aliasing.
  * @param {import('./post-upscale.js').Upscale} upscale - The upscale, which the pass draws through while its targets exist.
  * @param {THREE.ShaderMaterial} present - The present pass (`createPresentMaterial`).
+ * @param {THREE.ShaderMaterial | null} [presentUpscale=null] - Optional single-pass filtered present material for `fastUpscale`.
  * @returns {object} The pass, for the composer, with its `material` and that material's `uniforms`, which the host sets for
  *   the lens, the sun and the light (`uTan`, `uAspect`, `uSun`, `uRay`, `uRayCol`, `uAO`, `uExposure`).
  */
-export function createFinalPass(chain, taa, upscale, present) {
+export function createFinalPass(chain, taa, upscale, present, presentUpscale = null) {
   const { post } = chain,
     { historyInto, historyNow } = chain.temporalAA,
     finalMat = createFinalMaterial(chain, taa),
     finalScene = fullScreen(finalMat),
     presentScene = fullScreen(present),
+    presentUpscaleScene = presentUpscale ? fullScreen(presentUpscale) : null,
     upscaleQuads = { easu: fullScreen(upscale.easu), rcas: fullScreen(upscale.rcas) };
   upscale.rcas.uniforms.tDepth.value = present.uniforms.tDepth.value = post.sceneRT.depthTexture;
+  if (presentUpscale) presentUpscale.uniforms.tDepth.value = post.sceneRT.depthTexture;
   return {
     enabled: true,
     needsSwap: false,
@@ -137,6 +150,13 @@ export function createFinalPass(chain, taa, upscale, present) {
         if (taa) {
           passRenderer.setRenderTarget(historyInto());
           passRenderer.render(finalScene, post.aoCam);
+          const useFast = upscale.fast && upscale.smaller && presentUpscaleScene;
+          if (useFast) {
+            presentUpscale.uniforms.tSrc.value = historyNow().texture;
+            passRenderer.setRenderTarget(null);
+            passRenderer.render(presentUpscaleScene, post.aoCam);
+            return;
+          }
           present.uniforms.tSrc.value = historyNow().texture;
         }
         passRenderer.setRenderTarget(upscale.low); // the screen, where the world is drawn at its size
@@ -150,6 +170,7 @@ export function createFinalPass(chain, taa, upscale, present) {
       finalMat.dispose();
       disposeFullScreen(finalScene);
       disposeFullScreen(presentScene);
+      if (presentUpscaleScene) disposeFullScreen(presentUpscaleScene);
       disposeFullScreen(upscaleQuads.easu);
       disposeFullScreen(upscaleQuads.rcas);
     },

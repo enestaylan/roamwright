@@ -97,7 +97,7 @@ export function createBloomPass(shaders, sceneRT, { getFrame = () => 0, getEvery
     depthTest: false,
     depthWrite: false,
     vertexShader: QUAD_VS,
-    fragmentShader: BLOOM_COMBINE_FS,
+    fragmentShader: shaders.BLOOM_COMBINE_FS ?? BLOOM_COMBINE_FS,
     uniforms: {
       ...Object.fromEntries(levels.slice(1).map((l, i) => ['tBloom' + (i + 1), { value: l.v.texture }])),
       uBloomW: { value: weights },
@@ -127,14 +127,15 @@ export function createBloomPass(shaders, sceneRT, { getFrame = () => 0, getEvery
     },
     setSize(w, h) {
       drawn = false;
-      let x = Math.round(w / 2),
-        y = Math.round(h / 2);
+      const div = Math.max(1, shaders.bloom.startDivisor ?? 2);
+      let x = Math.max(1, Math.round(w / div)),
+        y = Math.max(1, Math.round(h / div));
       for (const l of levels) {
         l.h.setSize(x, y);
         l.v.setSize(x, y);
         l.size = [x, y];
-        x = Math.round(x / 2);
-        y = Math.round(y / 2);
+        x = Math.max(1, Math.round(x / 2));
+        y = Math.max(1, Math.round(y / 2));
       }
     },
     render(passRenderer) {

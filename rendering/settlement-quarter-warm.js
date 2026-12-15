@@ -25,28 +25,64 @@ export function createBlockWarmer({ loading = () => false, now = () => performan
     for (const batches of [quarter.batches, quarter.arriving, quarter.leaving])
       for (const [kind, batch] of Object.entries(batches)) {
         const like = quarter.batches[kind];
-        warm(quarter.group, batch.material, like);
+        warm(quarter.group, batch.material, {
+          layers: like?.layers,
+          castShadow: like?.castShadow,
+          receiveShadow: like?.receiveShadow,
+        });
       }
   };
 }
 
-/** Prepare a packed vertex-colour mesh's material for its first streamed draw.
- * Add the returned function's stand-ins to a loaded group before the first frame.
- * A material keeps the pass flags of its first representative, as quarter blocks do. */
+/**
+ * Prepare a material for its first streamed draw with a zero-area triangle stand-in matching the
+ * target vertex layout. Add the returned function's stand-ins to a loaded group before the first
+ * frame. A material keeps the pass flags of its first representative, as quarter blocks do.
+ *
+ * @param {object} [o]
+ * @param {() => boolean} [o.loading] - Whether the world is still behind its loading screen.
+ * @param {() => number} [o.now] - Clock in milliseconds.
+ * @returns {(group: THREE.Object3D, material: THREE.Material, options?: {
+ *   layers?: THREE.Layers,
+ *   castShadow?: boolean,
+ *   receiveShadow?: boolean,
+ *   geometry?: THREE.BufferGeometry | null,
+ *   instanced?: boolean,
+ *   instanceColor?: boolean,
+ * }) => void}
+ */
 export function createPackedMaterialWarmer({ loading = () => false, now = () => performance.now() } = {}) {
   const warmed = new WeakSet();
   let speck = null;
-  return (group, material, { layers, castShadow = true, receiveShadow = true } = {}) => {
+  let zeroMatrix = null;
+  let white = null;
+  return (
+    group,
+    material,
+    { layers, castShadow = true, receiveShadow = true, geometry = null, instanced = false, instanceColor = false } = {},
+  ) => {
     if (warmed.has(material)) return;
     warmed.add(material);
-    if (!speck) {
+    if (!geometry && !speck) {
       speck = new THREE.BufferGeometry();
       speck.setAttribute('position', new THREE.Float32BufferAttribute(9, 3));
       speck.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12), 4, true));
       speck.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(12), 4, true));
       speck.setAttribute('aTag', new THREE.Float32BufferAttribute(3, 1));
     }
-    const mesh = new THREE.Mesh(speck, material);
+    const geo = geometry ?? speck;
+    let mesh;
+    if (instanced) {
+      mesh = new THREE.InstancedMesh(geo, material, 1);
+      zeroMatrix ??= new THREE.Matrix4().makeScale(0, 0, 0);
+      mesh.setMatrixAt(0, zeroMatrix);
+      if (instanceColor) {
+        white ??= new THREE.Color(1, 1, 1);
+        mesh.setColorAt(0, white);
+      }
+    } else {
+      mesh = new THREE.Mesh(geo, material);
+    }
     if (layers) mesh.layers.mask = layers.mask;
     mesh.castShadow = castShadow;
     mesh.receiveShadow = receiveShadow;

@@ -217,3 +217,23 @@ test("a space's own sky lays its colours over the hour's and dims the sun by its
   cycle.update(0.05);
   assert.deepEqual(cycle.env.zenith.toArray(), plainZenith.toArray(), 'a space without its own sky keeps the hour’s');
 });
+
+test('setFogFar tightens camera.far to fog extinction in quantized steps and restores base far when cleared', () => {
+  const { space, cycle, camera } = makeFixture();
+  const baseFar = camera.far;
+  space.flyable = true;
+  space.env = { fog: 0.00108 };
+  cycle.setFogFar({ extinction: 2.7, min: 1800, max: baseFar, step: 100 });
+  cycle.update(0.05);
+  assert.equal(camera.far, 2500, 'tightens far plane to quantized extinction distance (2.7 / 0.00108 = 2500 m)');
+  // Non-flyable space restores base far plane
+  space.flyable = false;
+  cycle.update(0.05);
+  assert.equal(camera.far, baseFar, 'non-flyable space restores base camera.far');
+  // Re-entering flyable space re-applies, and setFogFar(null) restores immediately
+  space.flyable = true;
+  cycle.update(0.05);
+  assert.equal(camera.far, 2500);
+  cycle.setFogFar(null);
+  assert.equal(camera.far, baseFar, 'clearing fogFar restores base camera.far');
+});
