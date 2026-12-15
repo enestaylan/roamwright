@@ -303,3 +303,33 @@ test('an elevated crossing continues through both tower arches at deck height', 
   const p = grey.parts(false).position;
   for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 2]) < 1.5) assert.ok(p[i + 1] <= deckY || p[i + 1] > deckY + 2.3);
 });
+
+test('lock water steps at the gate leaves all the way to their meeting point', () => {
+  const { water } = createCanalNetwork().buildCanalNetwork(
+    { grey: new GB(), Y: () => 8 },
+    {
+      canals: [
+        {
+          pts: [
+            [0, 0],
+            [80, 0],
+          ],
+          width: 12,
+          waterY: 5,
+          locks: [{ s: 40, length: 20, drop: 2 }],
+        },
+      ],
+    },
+  );
+  const { position: p, normal: n } = water.parts(false),
+    centre = [];
+  for (let i = 0; i < p.length; i += 3) if (n[i + 1] === 1 && Math.abs(p[i + 2]) < 0.01) centre.push([p[i], p[i + 1]]);
+  for (const [s, y] of [
+    [30, 5],
+    [50, 4],
+  ]) {
+    const tip = s - 6 * Math.tan(0.34);
+    for (const level of [y, y - 1]) assert.ok(centre.some(([x, h]) => near(x, tip, 1e-5) && h === level));
+    assert.ok(!centre.some(([x, h]) => near(x, s) && h === y));
+  }
+});

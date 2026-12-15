@@ -393,6 +393,13 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
         firstPt = canal.pts[0] ?? [0, 0],
         baseWaterY = canal.waterY ?? groundAt(firstPt[0], firstPt[1]) - freeboard;
 
+      const gateInset = s => {
+        for (const lk of locks) {
+          const half = (lk.length ?? CANAL_NETWORK.lockLength) * 0.5;
+          if (Math.abs(Math.abs(s - lk.s) - half) < 1e-4) return w * 0.5 * Math.tan(lk.gateAngle ?? 0.34);
+        }
+        return 0;
+      };
       let nextRing = ringStep * 0.5;
       for (let i = 0; i < runs.length; i++) {
         const run = runs[i],
@@ -405,7 +412,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
           wetTop = Math.min(streetY, waterY + 0.65);
 
         course(stone, 0, w, footY, bedY, bedCol);
-        course(water, 0, w, bedY, waterY, waterCol);
+        course(water, 0, w, bedY, waterY, waterCol, gateInset(run.s0), gateInset(run.s1));
         if (!i && canal.closedStart) canalEnd(ctx, run, -1, w, wallW, towpath, footY, streetY);
         if (i === runs.length - 1 && canal.closedEnd) canalEnd(ctx, run, 1, w, wallW, towpath, footY, streetY);
         const open = side => gaps.some(g => (!g.side || g.side === side) && midS >= g.s0 && midS < g.s1);

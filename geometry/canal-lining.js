@@ -15,17 +15,29 @@ export function canalCourse(runs, index) {
   const run = runs[index],
     start = mitre(runs[index - 1], run),
     end = -mitre(run, runs[index + 1]);
-  function edge(point, slope, offset, y) {
-    return [point[0] + (slope * run.du - run.dv) * offset, y, -point[1] - (slope * run.dv + run.du) * offset];
+  function edge(point, slope, offset, y, inset) {
+    const along = slope * offset - (offset === 0 ? inset : 0);
+    return [point[0] + run.du * along - run.dv * offset, y, -point[1] - run.dv * along - run.du * offset];
   }
-  return (builder, centre, width, bottom, top, color) => {
+  function strip(builder, centre, width, bottom, top, color, startInset = 0, endInset = 0) {
+    // Water levels change at the two mitred leaves, not across the straight sill.
+    // Two half-width strips meet at the upstream point of the gate.
+    if ((startInset || endInset) && centre === 0) {
+      for (const side of [-1, 1]) strip(builder, (side * width) / 4, width / 2, bottom, top, color, startInset, endInset);
+      return;
+    }
     const lo = centre - width / 2,
       hi = centre + width / 2;
-    if (!start && !end) {
+    if (!start && !end && !startInset && !endInset) {
       builder.box(run.u - run.dv * centre, bottom, -run.v - run.du * centre, run.len, top - bottom, width, color, run.ang);
       return;
     }
-    const rim = [edge(run.a, start, lo, top), edge(run.b, end, lo, top), edge(run.b, end, hi, top), edge(run.a, start, hi, top)],
+    const rim = [
+        edge(run.a, start, lo, top, startInset),
+        edge(run.b, end, lo, top, endInset),
+        edge(run.b, end, hi, top, endInset),
+        edge(run.a, start, hi, top, startInset),
+      ],
       foot = rim.map(([x, , z]) => [x, bottom, z]);
     face(builder, ...rim, 0, 1, 0, color);
     for (let i = 0; i < 4; i++) {
@@ -35,7 +47,8 @@ export function canalCourse(runs, index) {
         len = Math.hypot(dx, dz);
       if (len) face(builder, foot[i], foot[j], rim[j], rim[i], -dz / len, 0, dx / len, color);
     }
-  };
+  }
+  return strip;
 }
 
 /** Finish a blind end, with a walkable return across the full width of the cut. */
