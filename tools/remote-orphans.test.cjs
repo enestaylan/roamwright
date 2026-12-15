@@ -9,6 +9,7 @@ const test = require('node:test');
 const TOOLS = __dirname;
 const TURNS = path.join(TOOLS, 'turns.sh');
 const RUNNER = path.join(TOOLS, 'remote-runner.sh');
+const REMOTE_GATE = path.join(TOOLS, 'remote-gate.sh');
 
 const isAlive = pid => {
   try {
@@ -213,4 +214,145 @@ wait "$child"
   await waitExit(waiter);
   await waitFor(() => !isAlive(waiterRemotePid) && !fs.existsSync(path.join(prioDir, String(waiterRemotePid))), 5000);
   assert.ok(Date.now() - startedWait < 5000, 'remote waiter ended and cleared turn-priority within 5 s of SIGKILL');
+});
+
+test('turns.sh: turn-gate holds normal callers without timing out, logs wait/resume, sweeps stale gates, and renices running normal turns', async t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-turn-gate-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const work = path.join(home, 'w');
+  const gateDir = path.join(work, 'turn-gate');
+  fs.mkdirSync(gateDir, { recursive: true });
+  const baseEnv = { ...process.env, HOME: home, RUNNER_WORK_DIR: 'w', RUNNER_TURN_POLL: '0.1', RUNNER_TURN_TRIES: '3' };
+
+  // Stale gate marker is swept immediately.
+  const dead = Number(spawnSync('sh', ['-c', 'echo $$'], { encoding: 'utf8' }).stdout.trim());
+  fs.writeFileSync(path.join(gateDir, 'stale'), `${dead} remote-box\n`);
+
+  // Live gate holder shell whose argv matches _turns_alive (contains /w/ and turn-gate).
+  const gateShell = spawn('sh', ['-c', '/bin/sleep 30; true # /w/ turn-gate'], { detached: true, stdio: 'ignore' });
+  const runningNormal = spawn('sh', ['-c', '/bin/sleep 30; true # /w/ turn-1'], { detached: true, stdio: 'ignore' });
+  const runningPrio = spawn('sh', ['-c', '/bin/sleep 30; true # /w/ turn-2'], { detached: true, stdio: 'ignore' });
+  t.after(() => {
+    killGroup(gateShell.pid);
+    killGroup(runningNormal.pid);
+    killGroup(runningPrio.pid);
+  });
+  fs.writeFileSync(path.join(gateDir, 'live-gate'), `${gateShell.pid} remote-box\n`);
+  fs.mkdirSync(path.join(work, 'turn-1'));
+  fs.writeFileSync(path.join(work, 'turn-1.pid'), `${runningNormal.pid} remote-box normal\n`);
+  fs.mkdirSync(path.join(work, 'turn-2'));
+  fs.writeFileSync(path.join(work, 'turn-2.pid'), `${runningPrio.pid} remote-box priority\n`);
+
+  // GATE_RENICE renices running normal turn but leaves priority turn untouched.
+  const niceOf = pid => Number(spawnSync('ps', ['-o', 'nice=', '-p', String(pid)], { encoding: 'utf8' }).stdout.trim());
+  const prioNiceBefore = niceOf(runningPrio.pid);
+  const reniceRes = spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$SWEEP"; eval "$GATE_RENICE"`], {
+    encoding: 'utf8',
+    env: { ...baseEnv, RUNNER_PRIORITY: '1' },
+  });
+  assert.equal(reniceRes.status, 0, reniceRes.stderr);
+  assert.ok(!fs.existsSync(path.join(gateDir, 'stale')), 'stale gate file swept');
+  assert.ok(niceOf(runningNormal.pid) >= 15, `expected normal turn nice >= 15, got ${niceOf(runningNormal.pid)}`);
+  assert.equal(niceOf(runningPrio.pid), prioNiceBefore, 'priority turn must not be reniced');
+
+  // COUNT reports 3 for normal callers while gate is live, and actual count (2) for priority callers.
+  const countNormal = spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$COUNT"`], { encoding: 'utf8', env: baseEnv });
+  const countPrio = spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$COUNT"`], {
+    encoding: 'utf8',
+    env: { ...baseEnv, RUNNER_PRIORITY: '1' },
+  });
+  assert.equal(countNormal.stdout.trim(), '3');
+  assert.equal(countPrio.stdout.trim(), '2');
+
+  // Priority TAKE_TURN succeeds immediately on turn-3 despite active turn-gate.
+  const prioTake = spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$TAKE_TURN"; echo got=$TURN; eval "$RELEASE_TURN"`], {
+    encoding: 'utf8',
+    env: { ...baseEnv, RUNNER_PRIORITY: '1' },
+  });
+  assert.equal(prioTake.status, 0, prioTake.stderr + prioTake.stdout);
+  assert.match(prioTake.stdout, /got=3/);
+
+  // Normal TAKE_TURN with RUNNER_TURN_TRIES=3 (0.3 s normal timeout) waits >0.7 s while gate is active without failing, then resumes.
+  const normalGot = path.join(home, 'normal-got');
+  let normalErr = '';
+  const normalProc = spawn(
+    'sh',
+    ['-c', `. ${JSON.stringify(TURNS)}; eval "$TAKE_TURN"; echo got=$TURN >${JSON.stringify(normalGot)}; eval "$RELEASE_TURN"`],
+    { env: { ...baseEnv, RUNNER_NAME: 'm5' } },
+  );
+  normalProc.stderr.on('data', d => {
+    normalErr += d.toString();
+  });
+  t.after(() => normalProc.kill('SIGKILL'));
+
+  await new Promise(resolve => setTimeout(resolve, 700));
+  assert.ok(!fs.existsSync(normalGot), 'normal caller must stay held while turn-gate is live');
+  killGroup(gateShell.pid);
+  assert.equal(await waitExit(normalProc), 0, normalErr);
+  assert.match(fs.readFileSync(normalGot, 'utf8'), /got=3/);
+  assert.match(normalErr, /m5: waiting for a running gate to finish on the second Mac/);
+  assert.match(normalErr, /m5: waited \d+ s for a running gate; resuming/);
+});
+
+test('remote-gate.sh acquires turn-gate, prints READY, renices normal turns, and releases when owner exits or on SIGTERM', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-remote-gate-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const home = path.join(root, 'remote-home');
+  const work = path.join(home, 'rw-work');
+  const bin = path.join(root, 'bin');
+  fs.mkdirSync(work, { recursive: true });
+  fs.mkdirSync(bin, { recursive: true });
+
+  // Fake ssh running the remote shell locally under HOME=remote-home.
+  fs.writeFileSync(
+    path.join(bin, 'ssh'),
+    `#!/bin/sh
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) shift 2 ;;
+    -*) shift ;;
+    *) shift; break ;;
+  esac
+done
+HOME=${JSON.stringify(home)} exec sh -c "$*"
+`,
+    { mode: 0o755 },
+  );
+
+  const runningNormal = spawn('sh', ['-c', '/bin/sleep 30; true # /rw-work/ turn-1'], { detached: true, stdio: 'ignore' });
+  const owner = spawn('sleep', ['30']);
+  t.after(() => {
+    killGroup(runningNormal.pid);
+    owner.kill('SIGKILL');
+  });
+  fs.mkdirSync(path.join(work, 'turn-1'));
+  fs.writeFileSync(path.join(work, 'turn-1.pid'), `${runningNormal.pid} remote-box normal\n`);
+
+  const gateFile = path.join(work, 'turn-gate', 'lane-1');
+  let out = '';
+  const keeper = spawn('sh', [REMOTE_GATE, String(owner.pid), 'lane-1'], {
+    env: {
+      ...process.env,
+      PATH: `${bin}:${process.env.PATH}`,
+      RUNNER_HOST: 'fake-mac',
+      RUNNER_WORK_DIR: 'rw-work',
+      RUNNER_GATE_POLL: '0.1',
+      RUNNER_WATCH_POLL: '0.2',
+    },
+  });
+  keeper.stdout.on('data', d => {
+    out += d.toString();
+  });
+  t.after(() => keeper.kill('SIGKILL'));
+
+  await waitFor(() => out.includes('READY') && fs.existsSync(gateFile), 5000);
+  const nice = Number(spawnSync('ps', ['-o', 'nice=', '-p', String(runningNormal.pid)], { encoding: 'utf8' }).stdout.trim());
+  assert.ok(nice >= 15, `expected remote-gate to renice normal turn >= 15, got ${nice}`);
+
+  // When the owner PID exits (even abruptly), remote-gate releases turn-gate/lane-1 promptly.
+  const started = Date.now();
+  owner.kill('SIGKILL');
+  assert.equal(await waitExit(keeper), 0);
+  await waitFor(() => !fs.existsSync(gateFile), 5000);
+  assert.ok(Date.now() - started < 5000, 'turn-gate released within 5 s of owner exit');
 });
