@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { geometryOf } from '../geometry/geometry-view.js';
 import { BatchRuns } from './batch-runs.js';
 import { checkQuadGeometry, quadIndexFor } from './quad-index.js';
 import { createIndexOffsetter } from './index-buffer.js';
@@ -73,19 +72,6 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
   }
 
   return class PieceBatch extends THREE.Mesh {
-    /** Upload a static cutBuilderCells result at load time. Each pass culls the cells independently. */
-    static fromCells(material, cells) {
-      let vertices = 0,
-        indices = 0;
-      for (const { parts } of cells) {
-        vertices += parts.position.length / 3;
-        indices += parts.index?.length ?? 0;
-      }
-      const batch = new this(material, vertices, indices);
-      for (const { parts, sphere } of cells) batch.add(geometryOf(parts, sphere));
-      return batch;
-    }
-
     // vertices, indices: how many to make room for at first (a batch that is filled once says exactly how many); fit: LOOSE or TIGHT
     constructor(material, vertices = 0, indices = 0, fit = LOOSE, quadFaces = false) {
       super(new THREE.BufferGeometry(), material);

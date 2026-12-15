@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
+import { batchCells } from '../rendering/cell-batch.js';
 import { createPieceBatch, TIGHT } from '../rendering/piece-batch.js';
 import { quadIndexFor } from '../rendering/quad-index.js';
 import { quadIndices } from '../geometry/quad-parts.js';
@@ -95,7 +96,7 @@ test('static cells reserve one index buffer but draw only the blocks within each
   const stone = new GB();
   stone.pb = [];
   for (const x of [0, 50]) stone.box(x, 0, -6, 2, 2, 2, [0.5, 0.5, 0.5]);
-  const batch = Batch.fromCells(new THREE.MeshBasicMaterial(), cutBuilderCells(stone, 10, 0, true));
+  const batch = batchCells(Batch, new THREE.MeshBasicMaterial(), cutBuilderCells(stone, 10, 0, true));
   assert.deepEqual(batch.room, { vertices: 48, indices: 72 });
   for (const [x, start] of [
     [0, 0],

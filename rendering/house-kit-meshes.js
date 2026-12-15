@@ -6,6 +6,7 @@ import { KIT_KEYS } from '../geometry/house-kit-frame.js';
 import { markStill } from './still-casters.js';
 import { whiteInstanceColor } from './material-lod.js';
 import { createHandOver } from '../runtime/hand-over.js';
+import { reserveCellBatch } from './cell-batch.js';
 import { INDEX_BYTES } from './piece-batch-pack.js';
 
 const SYNC_HAND_OVER = createHandOver({ painted: () => Promise.resolve(), frameShare: () => Infinity });
@@ -167,9 +168,7 @@ export function createHouseKitMeshes({
       for (const small of [false, true]) {
         const own = cells.filter(c => c.small === small);
         if (!own.length) continue;
-        const vertices = own.reduce((sum, c) => sum + c.parts.position.length / 3, 0),
-          indices = own.reduce((sum, c) => sum + (c.parts.index?.length ?? 0), 0),
-          batch = new PieceBatch(materialOf(k), vertices, indices);
+        const batch = reserveCellBatch(PieceBatch, materialOf(k), own);
         batch.castShadow = !small && k !== 'glass' && k !== 'trim' && k !== 'stain';
         batch.receiveShadow = k !== 'stain';
         if (k === 'stain' || small) batch.layers.set(1);
