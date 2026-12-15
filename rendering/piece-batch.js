@@ -481,12 +481,8 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.chooseShadow(shadowCamera, drawnWith, this, this.pieces);
     }
     chooseShadow(shadowCamera, drawnWith, mesh, pieces) {
-      if (shadowCamera.userData?.farShadow && !this.farShadow) {
-        this.geometry.setDrawRange(0, -1);
-        this.rest = 0;
-        return;
-      }
-      if (!drawnWith.isMeshDistanceMaterial || (this.pointShadow && !(isStill(mesh) && keptAway(mesh, this.changes)))) {
+      const skipFar = shadowCamera.userData?.farShadow && !this.farShadow;
+      if (!skipFar && (!drawnWith.isMeshDistanceMaterial || (this.pointShadow && !(isStill(mesh) && keptAway(mesh, this.changes))))) {
         this.choose(shadowCamera, mesh, pieces);
         return;
       }
