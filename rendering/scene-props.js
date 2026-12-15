@@ -372,6 +372,17 @@ export function createSceneProps({
     const p = propOf(name);
     p.roll = null;
     p.rollRest = 0;
+    if (!p.obj.visible) {
+      // A prop placed directly without prior show/hold starts visible at its resting mark.
+      p.obj.position.set(x, y, z);
+      p.obj.quaternion.setFromAxisAngle(UP, yaw);
+      p.obj.visible = true;
+      p.tw = null;
+      if (!p.hand) {
+        letGo(p);
+        return;
+      }
+    }
     p.contact = createPropContact(
       p,
       seconds,
