@@ -42,6 +42,32 @@ test('set-cost report: sets that stood within the frame limit pass', () => {
   assert.match(r.lines[0], /20 ms longest frame, raised in +900 ms {2}camp$/);
 });
 
+test('set-cost report: a shared material variant the land did not warm fails, named with its mesh variant', () => {
+  const r = formatSetCostReport(
+    [
+      {
+        id: 'palms',
+        ms: 17,
+        took: 500,
+        stood: true,
+        unwarmed: [{ signature: 'standard:flora', instanced: true, instanceColor: false }],
+      },
+    ],
+    { address: 'location/a' },
+  );
+  assert.equal(r.failed, true);
+  assert.deepEqual(
+    r.unwarmed.map(x => x.id),
+    ['palms'],
+  );
+  assert.match(r.lines[0], /palms {2}UNWARMED$/);
+  assert.ok(
+    r.lines.includes(
+      'FAILED: palms reused a land material through an unwarmed program: standard:flora (instanced mesh, no instance colour)',
+    ),
+  );
+});
+
 test('set-cost report: a set that timed out fails it, named, with no frame held', () => {
   const r = formatSetCostReport(
     [
@@ -77,7 +103,7 @@ test('set-cost report: a set that threw fails it as a page error, named, and is 
   assert.ok(r.lines.includes('FAILED: PAGE ERROR as hall was raised: no group'));
 });
 
-test('set-cost compare report: fails only sets that held on candidate and in neither reference run', () => {
+test('set-cost compare report: flags new frame holds and unwarmed shared material variants', () => {
   const clean = formatSetCompareReport([
     {
       address: 'location/a',
@@ -104,11 +130,16 @@ test('set-cost compare report: fails only sets that held on candidate and in nei
   const regressed = formatSetCompareReport([
     {
       address: 'location/a',
-      candidate: [{ id: 's1', ms: 72, took: 300, stood: true }],
+      candidate: [
+        { id: 's1', ms: 72, took: 300, stood: true },
+        { id: 'palms', ms: 17, took: 300, stood: true, unwarmed: [{ signature: 'standard:flora' }] },
+      ],
       ref: [[{ id: 's1', ms: 17, took: 300, stood: true }], [{ id: 's1', ms: 20, took: 280, stood: true }]],
     },
   ]);
   assert.equal(regressed.failed, true);
   assert.deepEqual(regressed.entries[0].newly, ['s1']);
+  assert.deepEqual(regressed.entries[0].unwarmedCandidate, ['palms']);
   assert.ok(regressed.lines.some(l => l.startsWith('FAILED: location/a: s1 newly held a frame')));
+  assert.ok(regressed.lines.includes('FAILED: location/a: palms reused a land material through an unwarmed program'));
 });
