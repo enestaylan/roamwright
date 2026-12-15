@@ -6,6 +6,7 @@
  * @module
  */
 
+import { canalHalfWidth } from './canal-plan.js';
 import { createCleft } from './cleft-plan.js';
 
 /** Cell occupancy code: unbuilt free ground. */
@@ -390,7 +391,7 @@ export function keepCleft(plan, cleft) {
 export function keepCanals(plan, canals) {
   for (const canal of canals ?? []) {
     const pts = canal.pts ?? [];
-    const reach = canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.towpath ?? 0) + (canal.margin ?? 1.5);
+    const reach = canalHalfWidth(canal);
     for (let i = 0; i + 1 < pts.length; i++) {
       const [u0, v0] = pts[i];
       const [u1, v1] = pts[i + 1];

@@ -13,6 +13,7 @@ import { dim } from '../math/color.js';
 import { mulberry32 } from '../math/random.js';
 import { clamp, lerp, TAU } from '../math/scalar.js';
 import { GB } from './builder.js';
+import { CANAL_PLAN, canalHalfWidth } from './canal-plan.js';
 import { canalCourse, canalEnd } from './canal-lining.js';
 import { buildCanalGalleries, buildCanalHighBridge, buildCanalLock, buildCanalStreetBridge } from './canal-structures.js';
 import { addRampDeck } from './fort-parts.js';
@@ -22,15 +23,13 @@ import { SHIP_PRESETS } from './ship-presets.js';
 
 /** Default proportions (metres) and weathered muted sRGB hex tones for a town canal network. */
 export const CANAL_NETWORK = Object.freeze({
-  width: 9,
-  wallWidth: 1.15,
+  ...CANAL_PLAN,
   copingWidth: 1.36,
   copingHeight: 0.22,
   freeboard: 2.3,
   bedDepth: 1.7,
   footSink: 1.1,
   step: 10,
-  margin: 1.5,
   ringStep: 8,
   ringHeight: 0.85,
   bridgeWidth: 6.2,
@@ -147,14 +146,7 @@ export function canalReachRuns(pts, { step = CANAL_NETWORK.step, breaks = [] } =
  * @returns {Array<{ pts: Array<[number, number]>, halfWidth: number }>}
  */
 export function canalFootprints(canals) {
-  return (canals ?? []).map(c => ({
-    pts: c.pts,
-    halfWidth:
-      (c.width ?? CANAL_NETWORK.width) / 2 +
-      (c.wallWidth ?? CANAL_NETWORK.wallWidth) +
-      (c.towpath ?? 0) +
-      (c.margin ?? CANAL_NETWORK.margin),
-  }));
+  return (canals ?? []).map(c => ({ pts: c.pts, halfWidth: canalHalfWidth(c) }));
 }
 
 function addMooringRing(iron, u, v, y, nx, nz, ang, ironCol) {

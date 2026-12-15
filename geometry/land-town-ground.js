@@ -13,6 +13,7 @@
  */
 
 import { clamp, lerp, sstep } from '../math/scalar.js';
+import { createCanalGround } from './canal-plan.js';
 import { createCleft } from './cleft-plan.js';
 import { insideOutline, outsideOutline } from './town-plan.js';
 
@@ -360,56 +361,7 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
   }
   // How far along u a port's low shore runs (1) rather than the landing it keeps (0).
   const lowShore = (shore, u) => (shore.keep ? 1 - sstep(4, -4, Math.max(shore.keep[0] - u, u - shore.keep[1])) : 1);
-  // Compile the cuts once per plan. Even a short run of canal would otherwise charge the entire
-  // surrounding plain a projection onto every segment. Only points inside its bounds need the distance.
-  const trenches = new WeakMap();
-  function canalGround(canals, u, v, h) {
-    let cuts = trenches.get(canals);
-    if (!cuts) {
-      cuts = [];
-      for (const { pts, width, cutY, overdig = 0 } of canals) {
-        if (cutY == null) continue;
-        const end = overdig + 0.5,
-          half = width / 2 + end;
-        for (let i = 1; i < pts.length; i++) {
-          const [x, y] = pts[i - 1],
-            [b, c] = pts[i],
-            length = Math.hypot(b - x, c - y);
-          if (!length) continue;
-          const pad = half;
-          cuts.push({
-            x,
-            y,
-            du: (b - x) / length,
-            dv: (c - y) / length,
-            length,
-            half,
-            cutY,
-            start: i === 1 ? end : half,
-            finish: i === pts.length - 1 ? end : half,
-            left: Math.min(x, b) - pad,
-            right: Math.max(x, b) + pad,
-            front: Math.min(y, c) - pad,
-            back: Math.max(y, c) + pad,
-          });
-        }
-      }
-      trenches.set(canals, cuts);
-    }
-    const original = h;
-    for (const c of cuts) {
-      if (u < c.left || u > c.right || v < c.front || v > c.back || h <= c.cutY) continue;
-      const x = u - c.x,
-        y = v - c.y,
-        along = x * c.du + y * c.dv,
-        across = Math.abs(y * c.du - x * c.dv),
-        past = Math.max(-along, along - c.length),
-        distance = past > 0 ? Math.sqrt(past * past + across * across) : across,
-        edge = Math.min(along + c.start, c.length + c.finish - along, c.half - distance);
-      if (edge > 0) h = Math.min(h, lerp(original, c.cutY, sstep(0, 1, edge)));
-    }
-    return h;
-  }
+  const canalGround = createCanalGround();
   // A city's ground: deep water off the quay, a level apron behind it, then the streets climbing inland, its hill if it has
   // one and the terrace its keep stands on if it has one; a parade ground is white with dust (site.chalk). An inland town stands
   // on the land as it lies, its walls and houses stepping with it: only what lies on its ground is the town's. A port's
