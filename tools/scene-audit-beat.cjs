@@ -48,13 +48,13 @@ function describeError(error) {
  * @param {string[]} argv Raw CLI arguments.
  * @param {object} [options]
  * @param {Record<string, string>} [options.landAliases] Optional map from CLI alias to canonical land id.
- * @returns {{ list: boolean, lands: string[], only: string[], beats: number[], rows: number }}
+ * @returns {{ list: boolean, allowParallel: boolean, lands: string[], only: string[], beats: number[], rows: number, sample: number, seed: string, avoid: string[], lastSampleFile: string }}
  */
 function parseAuditArgs(argv, { landAliases = {} } = {}) {
   const flags = argv.filter(a => a.startsWith('--'));
-  const unknown = flags.filter(f => !/^--(lands|only|beats|rows|list)(=|$)/.test(f));
+  const unknown = flags.filter(f => !/^--(lands|only|beats|rows|list|allow-parallel|sample|seed|avoid|last-sample-file)(=|$)/.test(f));
   if (unknown.length) throw new Error(`unknown option ${unknown.join(', ')}`);
-  const bare = flags.filter(f => f !== '--list' && !f.includes('='));
+  const bare = flags.filter(f => f !== '--list' && f !== '--allow-parallel' && !f.includes('='));
   if (bare.length) throw new Error(`${bare.join(', ')} wants a value, as --only=scene1,scene2`);
   const valueOf = name => {
     const flag = flags.find(f => f.startsWith(`--${name}=`));
@@ -65,12 +65,22 @@ function parseAuditArgs(argv, { landAliases = {} } = {}) {
     throw new Error('--beats wants fractions of a scene between 0 and 1, as 0.1,0.35,0.6,0.85');
   }
   const rows = Number(valueOf('rows')) || ROWS_PER_SHEET;
+  const rawSample = valueOf('sample');
+  const sample = rawSample ? Number(rawSample) : 0;
+  if (rawSample && (!Number.isInteger(sample) || sample < 1)) {
+    throw new Error('--sample wants a positive integer, as --sample=3');
+  }
   return {
     list: flags.includes('--list'),
+    allowParallel: flags.includes('--allow-parallel'),
     lands: splitList(valueOf('lands')).map(land => landAliases[land] ?? land),
     only: splitList(valueOf('only')),
     beats: [...beats].sort((a, b) => a - b),
     rows: Math.max(1, Math.floor(rows)),
+    sample,
+    seed: valueOf('seed') || 'default',
+    avoid: splitList(valueOf('avoid')),
+    lastSampleFile: valueOf('last-sample-file'),
   };
 }
 
