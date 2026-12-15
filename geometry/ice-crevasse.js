@@ -193,12 +193,13 @@ function buildSnowBridge(snow, sample, halfW, topY, br, decks, vnoise) {
  * `pane` builder for a wall with visible inclusions. The sampler follows the exposed skin,
  * with opaque ice recessed behind it and meeting it again along the edges.
  *
- * @param {object} into - Destination geometry builders: `{ solid, snow?, floor?, pillars?, pane? }`.
+ * @param {object} into - Destination geometry builders: `{ solid, snow?, floor?, pillars?, pane?, sheet? }`.
  * @param {object} [options]
  * @param {Array<[number, number]>} [options.pts] - Centreline polyline `[x, z]` in metres (defaults to a 72 m S-curve).
  * @param {number | ((s: number, t: number) => number)} [options.width=ICE_CREVASSE_DEFAULTS.width] - Crevasse width in metres (or function of chainage).
  * @param {number} [options.depth=ICE_CREVASSE_DEFAULTS.depth] - Wall drop from top sheet to floor in metres.
  * @param {number} [options.sheetReach=ICE_CREVASSE_DEFAULTS.sheetReach] - Surrounding ice-sheet apron width beyond each rim, metres.
+ * @param {(x: number, z: number) => number[]} [options.sheetSkin] - Vertex colours for a separate `into.sheet` apron, sampled in world coordinates.
  * @param {-1 | 1} [options.paneSide=1] - Wall to back with clear ice when a pane builder is supplied.
  * @param {number} [options.paneDepth=2.2] - Depth of clear ice in metres.
  * @param {number} [options.step=ICE_CREVASSE_DEFAULTS.step] - Longitudinal sampling step in metres.
@@ -273,6 +274,7 @@ export function buildIceCrevasse(into, options = {}) {
   // Build both opposing sheer banded ice walls + surrounding fractured ice sheet aprons
   for (const side of [-1, 1]) {
     const grid = [],
+      sheet = into.sheet ? [] : null,
       pane = into.pane && side === opts.paneSide ? [] : null;
     for (const sp of samples) {
       const col = [],
@@ -294,22 +296,22 @@ export function buildIceCrevasse(into, options = {}) {
         col.push([point, skin]);
       }
       // Surrounding snow-crusted ice sheet rolling away from the crevasse rim
-      for (let c = 1; c <= opts.sheetCols; c++) {
+      const apron = sheet ? [] : col;
+      if (sheet) sheet.push(apron);
+      for (let c = sheet ? 0 : 1; c <= opts.sheetCols; c++) {
         const f = c / opts.sheetCols,
           dist = rimHalf + f * opts.sheetReach,
           wx = sp.x + sp.nx * dist * side,
           wz = sp.z + sp.nz * dist * side,
           swell = 0.65 * (vnoise(wx * 0.07, wz * 0.07, 831) - 0.5) * f,
           wy = groundAt(wx, wz) + swell;
-        col.push([
-          [wx, wy, wz],
-          [0.92, 0.14, 0.04],
-        ]);
+        apron.push([[wx, wy, wz], sheet && opts.sheetSkin ? opts.sheetSkin(wx, wz) : [0.92, 0.14, 0.04]]);
       }
       grid.push(col);
     }
 
     emitSurface(solid, grid, side);
+    if (sheet) emitSurface(into.sheet, sheet, side);
     if (pane) emitSurface(into.pane, pane, side);
   }
 

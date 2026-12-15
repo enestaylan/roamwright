@@ -213,3 +213,34 @@ test('a basal recess widens only its wall, attachments and floor, leaving the li
   assert.equal(cove.at(6, 1, 0.2), flat.at(6, 1, 0.2));
   assert.ok(cove.edge > flat.edge + 16);
 });
+
+test('a separate apron takes a local skin and meets both rims without reversing its top', () => {
+  const sheet = new GB();
+  const { wallSampleAt } = buildIceCrevasse(
+    { solid: new GB(), sheet },
+    {
+      pts: [
+        [0, 0],
+        [40, 0],
+      ],
+      step: 2,
+      pillars: false,
+      groundAt: (x, z) => 0.12 * x + 0.06 * z,
+      sheetSkin: (x, z) => [0.35, x / 40, z > 0 ? 1 : 0],
+    },
+  );
+  const { position, normal, color } = sheet.parts(false);
+  for (const side of [-1, 1]) {
+    const { x, y, z } = wallSampleAt(20, side, 1);
+    let found = false;
+    for (let i = 0; i < position.length; i += 3) {
+      assert.ok(normal[i + 1] > 0);
+      if (Math.hypot(position[i] - x, position[i + 1] - y, position[i + 2] - z) < 1e-4) {
+        assert.equal(color[i + 1], 0.5);
+        assert.equal(color[i + 2], side > 0 ? 1 : 0);
+        found = true;
+      }
+    }
+    assert.ok(found);
+  }
+});
