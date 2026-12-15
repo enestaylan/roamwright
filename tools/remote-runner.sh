@@ -337,7 +337,7 @@ fi
 ARGS=""
 for a in "$@"; do ARGS="$ARGS '$(printf '%s' "$a" | sed "s/'/'\\\\''/g")'"; done
 # the slots' servers are let go together when the run ends (servers.sh done)
-LET_GO="sh ~/$WORK_DIR/servers.sh done $SLOT '\$\$';${SLOT2:+ sh ~/$WORK_DIR/servers.sh done $SLOT2 '\$\$';}"
+LET_GO="sh ~/$WORK_DIR/servers.sh done $SLOT \$\$;${SLOT2:+ sh ~/$WORK_DIR/servers.sh done $SLOT2 \$\$;}"
 ssh "$HOST" "
   echo \"$NAME: on \$(hostname -s) ($HOST), slot $SLOT${SLOT2:+ beside $SLOT2}, load \$(sysctl -n vm.loadavg)\"
   # serve <slot> <port>: the slot's server, started unless it already runs there
@@ -349,7 +349,7 @@ ssh "$HOST" "
       serves=\$(lsof -a -p \$held -d cwd -Fn 2>/dev/null | grep '^n' | cut -c2-)
       [ \"\$serves\" = \"\$HOME/$WORK_DIR/\$1/serve\" ] || { echo \"$NAME: port \$2 is held by a server of \$serves, not slot \$1's: take a free port, or stop that server if it is a stale one of this project\"; exit 1; }
     else
-      nohup python3 serve.py \$2 </dev/null >/dev/null 2>&1 & sleep 1
+      (perl -MPOSIX=setsid -e 'setsid(); exec @ARGV' -- python3 serve.py \$2 </dev/null >/dev/null 2>&1 &); sleep 1
     fi
   }
   [ -n \"${RUNNER_KEEP:-}\" ] && mkdir -p ~/$WORK && touch ~/$WORK/keep
@@ -357,11 +357,22 @@ ssh "$HOST" "
   serve $SLOT $PORT
   ${SLOT2:+serve $SLOT2 $PORT2}
   $SWEEP
+  _rw_done=0
   if [ $KIND = measure ] && [ -z \"${RUNNER_HELD:-}\" ]; then
-    trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$'; $RELEASE_HOLD' EXIT INT TERM
+    _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-\$\$; $RELEASE_HOLD; }
+    trap '_rw_clean' EXIT
+    trap '_rw_clean; exit 129' HUP
+    trap '_rw_clean; exit 130' INT
+    trap '_rw_clean; exit 143' TERM
+    $WATCH_PARENT
     $HOLD_TURNS
   else
-    trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$'; $RELEASE_TURN' EXIT INT TERM
+    _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-\$\$; $RELEASE_TURN; }
+    trap '_rw_clean' EXIT
+    trap '_rw_clean; exit 129' HUP
+    trap '_rw_clean; exit 130' INT
+    trap '_rw_clean; exit 143' TERM
+    $WATCH_PARENT
     $TAKE_TURN
   fi
   mkdir -p ~/$WORK_DIR/tmp/run-\$\$
@@ -375,8 +386,12 @@ ssh "$HOST" "
     \"${ENV_PREFIX}_BASE2=$BASE2\" \
     \"${ENV_PREFIX}_BENCH=${RUNNER_BENCH:-}\" \
     node $ARGS
-"
+" </dev/null &
+_ssh=$!
+trap 'kill "$_ssh" 2>/dev/null; wait "$_ssh" 2>/dev/null; exit 143' HUP INT TERM
+wait "$_ssh"
 STATUS=$?
+trap - HUP INT TERM
 mkdir -p "$OUT" && rsync -az "$HOST:$WORK/out/" "$OUT/" 2>/dev/null
 [ -z "${RUNNER_KEEP:-}" ] && ssh -o BatchMode=yes "$HOST" "sh ~/$WORK_DIR/servers.sh clean $SLOT${SLOT2:+; sh ~/$WORK_DIR/servers.sh clean $SLOT2}" >/dev/null 2>&1 || true
 exit $STATUS

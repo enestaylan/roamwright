@@ -42,6 +42,14 @@ test('TAKE_TURN takes a free turn with its pid and fails when none comes free', 
     );
   assert.match(take(1).stdout, /turn=1/);
   assert.ok(fs.existsSync(path.join(home, 'w', 'turn-1.pid')));
+  // turn-1's shell above exited, so replace its pid with a live runner shell (turn-2/3 are fresh unowned locks)
+  const live1 = spawn('sh', ['-c', 'sleep 30; true # /w/ turn-1'], { detached: true, stdio: 'ignore' });
+  t.after(() => {
+    try {
+      process.kill(-live1.pid, 'SIGKILL');
+    } catch {}
+  });
+  fs.writeFileSync(path.join(home, 'w', 'turn-1.pid'), `${live1.pid} test\n`);
   fs.mkdirSync(path.join(home, 'w', 'turn-2'));
   fs.mkdirSync(path.join(home, 'w', 'turn-3'));
   const none = take(0);
@@ -62,17 +70,32 @@ test('a measurement holds the Mac: looks go elsewhere or wait uncounted, the hol
       env: { ...process.env, HOME: home },
       timeout: extra.timeout || 20000,
     });
-  // A running look holds turn 2 (its pid is this test's, alive).
+  // A running look holds turn 2 (its pid is a live runner shell).
+  const lookHolder = spawn('sh', ['-c', 'sleep 30; true # /w/ turn-2'], { detached: true, stdio: 'ignore' });
+  t.after(() => {
+    try {
+      process.kill(-lookHolder.pid, 'SIGKILL');
+    } catch {}
+  });
   fs.mkdirSync(path.join(w, 'turn-2'));
-  fs.writeFileSync(path.join(w, 'turn-2.pid'), String(process.pid));
+  fs.writeFileSync(path.join(w, 'turn-2.pid'), `${lookHolder.pid} test\n`);
   assert.equal(sh('sh -c "$COUNT"').stdout.trim(), '1');
   // While a measurement holds the Mac, COUNT says all three are taken so a look that may run on either Mac goes to the other.
+  const measHolder = spawn('sh', ['-c', 'sleep 30; true # /w/ turn-held'], { detached: true, stdio: 'ignore' });
+  t.after(() => {
+    try {
+      process.kill(-measHolder.pid, 'SIGKILL');
+    } catch {}
+  });
   fs.mkdirSync(path.join(w, 'turn-held'));
-  fs.writeFileSync(path.join(w, 'turn-held.pid'), String(process.pid));
+  fs.writeFileSync(path.join(w, 'turn-held.pid'), `${measHolder.pid} test\n`);
   assert.equal(sh('sh -c "$COUNT"').stdout.trim(), '3');
   // A look that must run here waits through the hold without spending its tries (none here): it does not fail early.
   const waiting = sh('sh -c "$TAKE_TURN; echo turn=\\$TURN"', { vars: 'RUNNER_TURN_TRIES=0', timeout: 3000 });
   assert.equal(waiting.status, null, 'TAKE_TURN kept waiting while the Mac was held');
+  try {
+    process.kill(-measHolder.pid, 'SIGKILL');
+  } catch {}
   fs.rmSync(path.join(w, 'turn-held'), { recursive: true });
   fs.rmSync(path.join(w, 'turn-held.pid'));
   // A measurement whose wait runs out frees the hold and the turns it took, never the running look's turn 2.
@@ -82,6 +105,9 @@ test('a measurement holds the Mac: looks go elsewhere or wait uncounted, the hol
   assert.ok(!fs.existsSync(path.join(w, 'turn-held')) && !fs.existsSync(path.join(w, 'turn-1')) && !fs.existsSync(path.join(w, 'turn-3')));
   assert.ok(fs.existsSync(path.join(w, 'turn-2')), 'the running look keeps its turn');
   // Once the look ends, the measurement holds the Mac and all three turns with its pid, and lets go of them at its end.
+  try {
+    process.kill(-lookHolder.pid, 'SIGKILL');
+  } catch {}
   fs.rmSync(path.join(w, 'turn-2'), { recursive: true });
   fs.rmSync(path.join(w, 'turn-2.pid'));
   const held = sh('trap "$RELEASE_HOLD" EXIT; eval "$HOLD_TURNS"; ls ~/w | tr "\\n" " "', { vars: 'RUNNER_HOLD_WAIT=2' });
@@ -101,10 +127,14 @@ test('RUNNER_PRIORITY takes the next freed remote turn ahead of waiting normal c
   const w = path.join(home, 'w');
   const log = path.join(home, 'order');
   fs.mkdirSync(w);
-  // Fill all three turns with live holders so both normal and priority callers must wait.
+  // Fill all three turns with live runner-shell holders so both normal and priority callers must wait.
   const holders = [1, 2, 3].map(n => {
-    const p = spawn('sleep', ['30']);
-    t.after(() => p.kill());
+    const p = spawn('sh', ['-c', `sleep 30; true # /w/ turn-${n}`], { detached: true, stdio: 'ignore' });
+    t.after(() => {
+      try {
+        process.kill(-p.pid, 'SIGKILL');
+      } catch {}
+    });
     fs.mkdirSync(path.join(w, `turn-${n}`));
     fs.writeFileSync(path.join(w, `turn-${n}.pid`), `${p.pid} test\n`);
     return p;
@@ -133,11 +163,11 @@ test('RUNNER_PRIORITY takes the next freed remote turn ahead of waiting normal c
   }
   assert.ok(fs.existsSync(prioDir) && fs.readdirSync(prioDir).length === 1, 'priority ticket registered before freeing a turn');
   // Free just one slot: the priority caller must take it while the normal caller yields until a slot frees after priority.
-  holders[0].kill();
+  process.kill(-holders[0].pid, 'SIGKILL');
   for (let i = 0; i < 200 && (!fs.existsSync(log) || !fs.readFileSync(log, 'utf8').includes('priority')); i++) {
     await new Promise(r => setTimeout(r, 50));
   }
-  holders[1].kill();
+  process.kill(-holders[1].pid, 'SIGKILL');
   assert.deepEqual(await Promise.all([normal, prio]), [0, 0]);
   assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['priority', 'normal']);
 
