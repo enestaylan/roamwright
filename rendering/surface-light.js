@@ -2,6 +2,35 @@ import { Color } from 'three';
 
 import { withoutPointLightShadows } from './land-variants.js';
 
+/**
+ * GLSL snippet declaring `leanShadowTap` and `leanSunShadow` for a single hardware-filtered comparison of the
+ * near (and optional far) directional shadow map; guarded by `#ifndef LEAN_SUN_SHADOW` so it may be included safely
+ * alongside `lean-lit.js`.
+ */
+export const ONE_TAP_SHADOW_GLSL = /* glsl */ `
+#if !defined( LEAN_SUN_SHADOW ) && defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( SHADOWMAP_TYPE_PCF )
+  float leanShadowTap( sampler2DShadow map, DirectionalLightShadow s, vec4 coord ) {
+    vec3 p = coord.xyz / coord.w;
+    #ifdef USE_REVERSED_DEPTH_BUFFER
+      p.z -= s.shadowBias;
+    #else
+      p.z += s.shadowBias;
+    #endif
+    if ( p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0 ) return -1.0;
+    return mix( 1.0, texture( map, p ), s.shadowIntensity );
+  }
+  float leanSunShadow() {
+    float near = leanShadowTap( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ], vDirectionalShadowCoord[ 0 ] );
+    #if NUM_DIR_LIGHT_SHADOWS > 1 && defined( HAS_SUN_SHADOW )
+      // past the near map, the far cascade (far-shadow.js) once
+      if ( near < 0.0 ) near = leanShadowTap( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ], vDirectionalShadowCoord[ 1 ] );
+    #endif
+    return near < 0.0 ? 1.0 : near;
+  }
+  #define LEAN_SUN_SHADOW 1
+#endif
+`;
+
 export const wetSurface = ({ dampness, darkening, roughness, sheen }) => `/* glsl */
 if (${dampness} > 0.0) { float up = clamp(dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)), 0.0, 1.0); diffuseColor.rgb *= 1.0 - ${dampness} * ${darkening}; roughnessFactor = mix(roughnessFactor, ${roughness}, ${dampness} * up * ${sheen}); }`;
 
@@ -138,6 +167,7 @@ export const diffuseLocalLights = acc => `
  * @param {string | null} [options.horizonExpr=null] Optional baked horizon-shadow expression (e.g. `'vHorizonSun'`).
  * @param {string | null} [options.skyOpenExpr=null] Optional local sky-occlusion expression (e.g. `'skyOpen(normal)'`).
  * @param {boolean} [options.dropPointShadows=true] Strip point-light shadow varyings and reads from the program.
+ * @param {boolean} [options.oneTapShadow=false] Sample the sun shadow map with a single hardware-filtered comparison tap instead of multi-tap PCF.
  */
 export function patchMatteGroundLight(
   shader,
@@ -149,11 +179,21 @@ export function patchMatteGroundLight(
     horizonExpr = null,
     skyOpenExpr = null,
     dropPointShadows = true,
+    oneTapShadow = false,
   } = {},
 ) {
   Object.assign(shader.uniforms, uniforms);
+  const shadowExpr = oneTapShadow ? 'leanSunShadow()' : 'sunShadow()';
+  const shadowGuard = oneTapShadow
+    ? 'defined( LEAN_SUN_SHADOW )'
+    : 'defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )';
+  const injectOneTap = oneTapShadow && !shader.fragmentShader.includes('leanSunShadow(');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>\nuniform float ${liftUniform};\nuniform vec3 ${envSkyUniform}, ${envGroundUniform};`)
+    .replace(
+      '#include <clipping_planes_pars_fragment>',
+      injectOneTap ? `#include <clipping_planes_pars_fragment>\n${ONE_TAP_SHADOW_GLSL}` : '#include <clipping_planes_pars_fragment>',
+    )
     .replace(
       '#include <lights_physical_fragment>',
       `{
@@ -170,8 +210,8 @@ export function patchMatteGroundLight(
           float ndl0 = dot( normal, directionalLights[ 0 ].direction );
           float horVis = ${horizonExpr ? `(${horizonExpr})` : '1.0'};
           float sunVis = horVis;
-          #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
-            sunVis = ( receiveShadow ? sunShadow() : 1.0 ) * horVis;
+          #if ${shadowGuard}
+            sunVis = ( receiveShadow ? ${shadowExpr} : 1.0 ) * horVis;
           #endif
           float sunDiff = max( ndl0, 0.0 ) + max( ${liftUniform} - max( ndl0, 0.0 ), 0.0 );
           irr += sunDiff * directionalLights[ 0 ].color * sunVis;
@@ -206,6 +246,7 @@ export function patchMatteGroundLight(
  * @param {string | null} [options.skyOpenExpr=null] Optional local sky-occlusion expression (e.g. `'skyOpen(normal)'`).
  * @param {string} [options.extraIrradiance=''] Optional GLSL modifying `irradiance` before `skyOpenExpr` (e.g. night wall lift).
  * @param {boolean} [options.dropPointShadows=true] Strip point-light shadow varyings and reads from the program.
+ * @param {boolean} [options.oneTapShadow=false] Sample the sun shadow map with a single hardware-filtered comparison tap instead of multi-tap PCF.
  */
 export function patchMatteSurfaceLight(
   shader,
@@ -217,11 +258,21 @@ export function patchMatteSurfaceLight(
     extraIrradiance = '',
     extraOutgoing = '',
     dropPointShadows = true,
+    oneTapShadow = false,
   } = {},
 ) {
   Object.assign(shader.uniforms, uniforms);
+  const shadowExpr = oneTapShadow ? 'leanSunShadow()' : 'sunShadow()';
+  const shadowGuard = oneTapShadow
+    ? 'defined( LEAN_SUN_SHADOW )'
+    : 'defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )';
+  const injectOneTap = oneTapShadow && !shader.fragmentShader.includes('leanSunShadow(');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>\nuniform vec3 ${envSkyUniform}, ${envGroundUniform};`)
+    .replace(
+      '#include <clipping_planes_pars_fragment>',
+      injectOneTap ? `#include <clipping_planes_pars_fragment>\n${ONE_TAP_SHADOW_GLSL}` : '#include <clipping_planes_pars_fragment>',
+    )
     .replace(
       '#include <lights_physical_fragment>',
       `{
@@ -239,8 +290,8 @@ export function patchMatteSurfaceLight(
         {
           float ndl0 = dot( normal, directionalLights[ 0 ].direction );
           if ( ndl0 > 0.0 ) {
-            #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
-              sunSeen = receiveShadow ? sunShadow() : 1.0;
+            #if ${shadowGuard}
+              sunSeen = receiveShadow ? ${shadowExpr} : 1.0;
             #endif
             irradiance += ndl0 * directionalLights[ 0 ].color * sunSeen;
           }

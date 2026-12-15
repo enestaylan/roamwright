@@ -37,6 +37,7 @@ export function createClothMaterial({
   const sky = backlight.sky ?? 0.32;
   const sun = backlight.sun ?? 0.22;
   const useMatte = !!(matteLight && (typeof matteLight.enabled === 'function' ? matteLight.enabled() : matteLight.enabled !== false));
+  const useOneTap = !!(useMatte && matteLight.oneTapShadow);
   const uSunLight = uniforms.uSunLight ?? { value: 1 };
   const uNight = uniforms.uNight ?? { value: 0 };
   const uGas = uniforms.uGas ?? { value: new THREE.Color(1, 0.72, 0.38) };
@@ -48,7 +49,7 @@ export function createClothMaterial({
     sky,
     sun,
     sunlight: shadowedTranslucency ? 'sunSeen * uSunLight' : 'uSunLight',
-    shadowed: shadowedTranslucency,
+    shadowed: shadowedTranslucency && !useOneTap,
   });
 
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness });
@@ -98,7 +99,20 @@ export function createClothMaterial({
       .replace('#include <common>', commonDecl)
       .replace(
         '#include <map_fragment>',
-        `/* glsl */
+        useMatte
+          ? `/* glsl */
+#include <map_fragment>
+        {
+          float closeFade = 1.0 - smoothstep(10.0, 42.0, length(vViewPosition));
+          if (closeFade > 0.0) {
+            vec3 bw = abs(vClothN); bw *= bw; bw /= max(bw.x + bw.y + bw.z, 1e-4);
+            vec3 weave = texture2D(uClothTex, vWc.zy * 2.35).rgb * bw.x + texture2D(uClothTex, vWc.xz * 2.35).rgb * bw.y + texture2D(uClothTex, vWc.xy * 2.35).rgb * bw.z;
+            vec3 crumple = texture2D(uClothCrumple, vWc.zy * 0.44).rgb * bw.x + texture2D(uClothCrumple, vWc.xz * 0.44).rgb * bw.y + texture2D(uClothCrumple, vWc.xy * 0.44).rgb * bw.z;
+            gClothH = mix(0.5, dot(weave, vec3(0.333)) * 0.55 + crumple.b * 0.45, closeFade);
+            diffuseColor.rgb *= mix(1.0, (0.72 + 0.52 * dot(weave, vec3(0.333))) * (0.86 + 0.26 * crumple.b), closeFade * 0.85);
+          }
+        }`
+          : `/* glsl */
 #include <map_fragment>
         {
           vec3 bw = abs(vClothN); bw *= bw; bw /= max(bw.x + bw.y + bw.z, 1e-4);
@@ -117,7 +131,9 @@ export function createClothMaterial({
       )
       .replace(
         '#include <normal_fragment_maps>',
-        `/* glsl */
+        useOneTap
+          ? '#include <normal_fragment_maps>'
+          : `/* glsl */
 #include <normal_fragment_maps>
         {
           float clothRelief = 2.6 * (1.0 - smoothstep(10.0, 36.0, length(vViewPosition)));
@@ -139,11 +155,12 @@ export function createClothMaterial({
       patchMatteSurfaceLight(sh, matteLight.uniforms, {
         extraOutgoing: nightBounce + through.replace('#include <opaque_fragment>', ''),
         dropPointShadows: matteLight.dropPointShadows ?? true,
+        oneTapShadow: useOneTap,
       });
     } else {
       sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', nightBounce + through);
     }
   };
-  material.customProgramCacheKey = () => cacheKey + (useMatte ? ':matte' : '');
+  material.customProgramCacheKey = () => cacheKey + (useMatte ? (useOneTap ? ':matte:one-tap' : ':matte') : '');
   return material;
 }

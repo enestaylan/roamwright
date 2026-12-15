@@ -53,6 +53,29 @@ test('patchMatteSurfaceLight installs per-pixel diffuse surface lighting, skips 
   assert.doesNotMatch(shader.fragmentShader, /NUM_POINT_LIGHT_SHADOWS/);
 });
 
+test('patchMatteGroundLight and patchMatteSurfaceLight use one-tap leanSunShadow when oneTapShadow is true', () => {
+  const make = () => ({
+    uniforms: {},
+    vertexShader: '#include <shadowmap_pars_vertex>\n#include <shadowmap_vertex>',
+    fragmentShader:
+      '#include <common>\n#include <clipping_planes_pars_fragment>\n#include <shadowmap_pars_fragment>\n#include <lights_physical_fragment>\n#include <lights_fragment_begin>',
+  });
+  const uniforms = { uGroundLift: { value: 0.2 }, uEnvSky: { value: {} }, uEnvGround: { value: {} } };
+  const ground = make();
+  patchMatteGroundLight(ground, uniforms, { oneTapShadow: true });
+  assert.match(ground.fragmentShader, /float leanSunShadow\(\)/);
+  assert.match(ground.fragmentShader, /leanSunShadow\(\)/);
+  assert.doesNotMatch(ground.fragmentShader, /sunShadow\(\)/);
+  const surf = make();
+  patchMatteSurfaceLight(surf, uniforms, { oneTapShadow: true });
+  assert.match(surf.fragmentShader, /float leanSunShadow\(\)/);
+  assert.match(surf.fragmentShader, /leanSunShadow\(\)/);
+  assert.doesNotMatch(surf.fragmentShader, /sunShadow\(\)/);
+  // Applying patchMatteSurfaceLight after leanLit already declared leanSunShadow must not duplicate the function definition.
+  patchMatteSurfaceLight(surf, uniforms, { oneTapShadow: true });
+  assert.equal(surf.fragmentShader.match(/float leanSunShadow\(\)/g).length, 1);
+});
+
 test('light through a thin surface reads the sun shadow only when asked, and then for its sunlit and glowing shares', () => {
   const open = thinSurfaceLight({ sky: 0.4, sun: 0.3, glow: 0.45, sunlight: 'uSunLight' }),
     shaded = thinSurfaceLight({ sky: 0.4, sun: 0.3, glow: 0.45, sunlight: 'uSunLight', shadowed: true });

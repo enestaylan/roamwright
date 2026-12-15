@@ -63,6 +63,7 @@ const DEFAULT_SHADOW_BATCH_SIZE = 2;
  * @returns {{
  *   prepare: (roots: THREE.Object3D | THREE.Object3D[], options?: object) => Promise<{ textures: number, geometries: number, bytes: number }>,
  *   reveal: (roots: THREE.Object3D | THREE.Object3D[], options?: object) => { done: Promise<void>, cancel: () => void, finish: () => void },
+ *   warm: (signal?: AbortSignal) => Promise<void>,
  *   markUploaded: (resource: THREE.BufferGeometry | THREE.Texture) => void,
  *   isUploaded: (resource: THREE.BufferGeometry | THREE.Texture) => boolean,
  *   dispose: () => void,
@@ -153,9 +154,24 @@ export function createPreShow({
       vertexShader: 'void main(){gl_Position=vec4(0.0);}',
       fragmentShader: 'precision lowp float;void main(){gl_FragColor=vec4(0.0);}',
     });
-    scratchMesh = new THREE.Mesh(new THREE.BufferGeometry(), scratchMaterial);
+    const dummyGeo = new THREE.BufferGeometry();
+    dummyGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    scratchMesh = new THREE.Mesh(dummyGeo, scratchMaterial);
     scratchMesh.frustumCulled = false;
     scratchScene.add(scratchMesh);
+  }
+
+  // Compiles and warms the standalone VBO-upload RawShaderMaterial into the 1x1 scratch target behind the loading bar,
+  // so the first streamed geometry upload in flight never triggers a late shader compile or pipeline build.
+  async function warm(signal) {
+    ensureStandaloneRig();
+    const uploadTarget = ensureScratchTarget();
+    if (!compiledStandalone.has(scratchMaterial)) {
+      compiledStandalone.add(scratchMaterial);
+      await compileOnTarget(renderer, uploadTarget, scratchScene, scratchCamera);
+      signal?.throwIfAborted();
+    }
+    drawIntoPixel(uploadTarget, () => renderer.render(scratchScene, scratchCamera));
   }
 
   function uploadAttachedMesh(mesh, drawCount, into) {
@@ -163,6 +179,7 @@ export function createPreShow({
     const prevStart = geometry.drawRange.start;
     const prevCount = geometry.drawRange.count;
     const prevVisible = mesh.visible;
+    const prevInstCount = mesh.isInstancedMesh ? mesh.count : 0;
     const prevCulled = mesh.frustumCulled;
     const prevCast = mesh.castShadow;
     const prevMask = mesh.layers.mask;
@@ -192,16 +209,18 @@ export function createPreShow({
       camera.layers.mask = warmMask;
       mesh.layers.mask |= warmMask;
       mesh.visible = true;
+      if (mesh.isInstancedMesh && mesh.count === 0 && mesh.userData?.warmWhenEmpty) mesh.count = 1;
       mesh.frustumCulled = false;
       mesh.castShadow = false;
       mesh.updateWorldMatrix(true, false);
       scene.matrixWorldAutoUpdate = false;
       geometry.setDrawRange(0, drawCount);
-      for (let i = 0; i < into.length; i++) drawIntoPixel(into[i], () => renderer.render(scene, camera));
+      drawIntoPixel(into, () => renderer.render(scene, camera));
     } finally {
       scene.matrixWorldAutoUpdate = prevMatrixAuto;
       geometry.setDrawRange(prevStart, prevCount);
       mesh.visible = prevVisible;
+      if (mesh.isInstancedMesh) mesh.count = prevInstCount;
       mesh.frustumCulled = prevCulled;
       mesh.castShadow = prevCast;
       mesh.layers.mask = prevMask;
@@ -376,7 +395,14 @@ export function createPreShow({
           }
         }
         if (drawCount > 0) {
-          uploadAttachedMesh(item.mesh, drawCount, into);
+          // Warm at most one render-target pipeline per frame so multi-target builds (main + mirror) never stack in one frame.
+          for (let t = 0; t < into.length; t++) {
+            if (t > 0) {
+              fence.mark();
+              await yieldFrame();
+            }
+            uploadAttachedMesh(item.mesh, drawCount, into[t]);
+          }
         } else {
           // Pure VBO uploads run in the single-object scratch scene to avoid traversing the live scene graph;
           // Three's geometries.update still uploads every attribute on the geometry and runs onUpload callbacks.
@@ -467,5 +493,5 @@ export function createPreShow({
     warmedPipelines.clear();
   }
 
-  return { prepare, reveal, markUploaded, isUploaded, dispose };
+  return { prepare, reveal, warm, markUploaded, isUploaded, dispose };
 }

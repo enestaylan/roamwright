@@ -106,10 +106,12 @@ export function createStrataMaterial({
     if (useMatte) {
       patchMatteSurfaceLight(shader, matteLight.uniforms, {
         dropPointShadows: matteLight.dropPointShadows ?? true,
+        oneTapShadow: !!matteLight.oneTapShadow,
       });
     }
   };
-  material.customProgramCacheKey = () => 'strata:' + vertex + ':' + shading + (useMatte ? ':matte' : '');
+  material.customProgramCacheKey = () =>
+    'strata:' + vertex + ':' + shading + (useMatte ? (matteLight.oneTapShadow ? ':matte:one-tap' : ':matte') : '');
   const depth = new MeshDepthMaterial();
   depth.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);

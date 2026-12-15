@@ -103,3 +103,30 @@ test('a lambert material is left as it is, and set marks the materials drawn und
   assert.equal(lean.enabled(), true);
   assert.throws(() => createLeanLit({ shadow: 'soft' }), RangeError);
 });
+
+test('plainColor strips map_fragment only when leanLit is active and parts the program key', () => {
+  const lean = createLeanLit();
+  const mat = new THREE.MeshStandardMaterial();
+  mat.customProgramCacheKey = () => 'crowd-surface';
+  mat.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= vec3(0.5);');
+  };
+  lean.adopt(mat, { plainColor: true });
+  const offShader = {
+    fragmentShader: '#include <clipping_planes_pars_fragment>\n#include <map_fragment>\n#include <lights_physical_fragment>',
+    uniforms: {},
+  };
+  mat.onBeforeCompile(offShader, null);
+  assert.ok(offShader.fragmentShader.includes('vec3(0.5)'), 'map patch stays when lean is off');
+  assert.equal(mat.customProgramCacheKey(), 'crowd-surface');
+
+  lean.set(true);
+  const onShader = {
+    vertexShader: '',
+    fragmentShader: '#include <clipping_planes_pars_fragment>\n#include <map_fragment>\n#include <lights_physical_fragment>',
+    uniforms: {},
+  };
+  mat.onBeforeCompile(onShader, null);
+  assert.ok(!onShader.fragmentShader.includes('vec3(0.5)'), 'map patch omitted when lean and plainColor are active');
+  assert.ok(mat.customProgramCacheKey().endsWith(':plain'), 'plainColor parts the program cache key');
+});
