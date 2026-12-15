@@ -304,3 +304,102 @@ test('priority holders, nested holders, and dead priority tickets do not cause a
   assert.equal(nestedDirect.status, 0, nestedDirect.stderr);
   live.kill();
 });
+
+test('gate_wait and turn_take hold non-priority callers without timing out while a gate runs, log wait/resume, and let priority callers through', async t => {
+  const { root, turn } = place(t);
+  const gates = path.join(root, 'gates');
+  fs.mkdirSync(gates);
+  const gateHolder = spawn('sleep', ['30']);
+  t.after(() => gateHolder.kill());
+  fs.writeFileSync(path.join(gates, 'active-gate'), `${gateHolder.pid}\n`);
+  // Stale gate marker must be swept without holding.
+  fs.writeFileSync(path.join(gates, 'stale-gate'), `${deadPid()}\n`);
+
+  // Priority caller passes straight through even while the gate is live.
+  const prio = spawnSync(
+    'sh',
+    [
+      '-c',
+      `. ${JSON.stringify(QUEUE)}; gate_wait ${JSON.stringify(gates)} gate; turn_take ${JSON.stringify(turn)} 1 && turn_give ${JSON.stringify(turn)}`,
+    ],
+    { encoding: 'utf8', env: { ...env, TURN_PRIORITY: '1', TURN_GATE_DIR: gates } },
+  );
+  assert.equal(prio.status, 0, prio.stderr);
+
+  // Non-priority turn_take with a tiny 1 s timeout waits past 1.3 s while the gate lives, never times out, and resumes cleanly.
+  const log = path.join(root, 'resumed');
+  let stderr = '';
+  const normal = new Promise(resolve => {
+    const child = spawn(
+      'sh',
+      [
+        '-c',
+        `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 1 && { echo resumed >${JSON.stringify(log)}; turn_give ${JSON.stringify(turn)}; }`,
+      ],
+      { env: { ...env, TURN_GATE_DIR: gates, TURN_LABEL: 'lane-job' } },
+    );
+    child.stderr.on('data', d => {
+      stderr += d.toString();
+    });
+    child.on('exit', resolve);
+  });
+
+  await sleep(1300);
+  assert.ok(!fs.existsSync(log), 'non-priority caller must stay held while gate is live');
+  gateHolder.kill();
+  assert.equal(await normal, 0, stderr);
+  assert.equal(fs.readFileSync(log, 'utf8').trim(), 'resumed');
+  assert.match(stderr, /lane-job: waiting for a running gate to finish/);
+  assert.match(stderr, /lane-job: waited \d+ s for a running gate; resuming/);
+  assert.ok(!fs.existsSync(path.join(gates, 'stale-gate')), 'stale gate marker swept');
+});
+
+test('turn_priority_waiting triggers turn_yield when a gate starts, and gate_renice_local renices non-priority running jobs', async t => {
+  const { root, turn } = place(t);
+  const gates = path.join(root, 'gates');
+  const jobs = path.join(root, 'jobs');
+  fs.mkdirSync(gates);
+  fs.mkdirSync(jobs);
+
+  // 1. turn_priority_waiting sees a live gate even with no 0-* ticket queued.
+  const gateHolder = spawn('sleep', ['30']);
+  t.after(() => gateHolder.kill());
+  fs.writeFileSync(path.join(gates, 'g1'), `${gateHolder.pid}\n`);
+  const waiting = spawnSync('sh', ['-c', `. ${JSON.stringify(QUEUE)}; turn_priority_waiting ${JSON.stringify(turn)}; echo $?`], {
+    encoding: 'utf8',
+    env: { ...env, TURN_GATE_DIR: gates },
+  });
+  assert.equal(waiting.stdout.trim(), '0', 'active gate makes turn_priority_waiting return 0');
+  gateHolder.kill();
+
+  // 2. gate_renice_local raises niceness on a normal local turn holder and a registered job, but skips priority turns.
+  const normalJob = spawn('sleep', ['30']);
+  const normalTurnProc = spawn('sleep', ['30']);
+  const prioTurnProc = spawn('sleep', ['30']);
+  t.after(() => {
+    normalJob.kill();
+    normalTurnProc.kill();
+    prioTurnProc.kill();
+  });
+  fs.writeFileSync(path.join(jobs, 'make-1'), `${normalJob.pid}\n`);
+  fs.writeFileSync(path.join(jobs, 'make-dead'), `${deadPid()}\n`);
+  fs.mkdirSync(turn);
+  fs.writeFileSync(path.join(turn, 'pid'), `${normalTurnProc.pid}\n`);
+  fs.writeFileSync(path.join(turn, 'kind'), 'normal\n');
+
+  const rn = sh(`gate_renice_local ${JSON.stringify(turn)} ${JSON.stringify(jobs)} 15`);
+  assert.equal(rn.status, 0, rn.stderr);
+  const niceOf = pid => Number(spawnSync('ps', ['-o', 'nice=', '-p', String(pid)], { encoding: 'utf8' }).stdout.trim());
+  assert.ok(niceOf(normalJob.pid) >= 15, `expected normal job nice >= 15, got ${niceOf(normalJob.pid)}`);
+  assert.ok(niceOf(normalTurnProc.pid) >= 15, `expected normal turn nice >= 15, got ${niceOf(normalTurnProc.pid)}`);
+  assert.ok(!fs.existsSync(path.join(jobs, 'make-dead')), 'dead job file swept');
+
+  // Priority turn must not be reniced.
+  const prioTurn = path.join(root, 'prio-turn');
+  fs.mkdirSync(prioTurn);
+  fs.writeFileSync(path.join(prioTurn, 'pid'), `${prioTurnProc.pid}\n`);
+  fs.writeFileSync(path.join(prioTurn, 'kind'), 'priority\n');
+  const beforeNice = niceOf(prioTurnProc.pid);
+  sh(`gate_renice_local ${JSON.stringify(prioTurn)} '' 15`);
+  assert.equal(niceOf(prioTurnProc.pid), beforeNice, 'priority turn must not be reniced');
+});
