@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildIceFloes, ICE_FLOE_DEFAULTS, planIceFloes } from '../geometry/ice-floes.js';
+import {
+  ICE_FLOE_DEFAULTS,
+  buildFreezingSheet,
+  buildIceFloes,
+  freezeShareAt,
+  planFreezingWater,
+  planIceFloes,
+} from '../geometry/ice-floes.js';
 import { mulberry32 } from '../math/random.js';
 
 // A builder that keeps every vertex it is given.
@@ -59,4 +66,31 @@ test('a floe is a slab on the water: its top over it, its sides on under it, the
   }
   const up = a.v.filter(p => p.ny > 0.9).length;
   assert.ok(up > a.v.length * 0.3 && a.v.every(p => p.ny > -0.35), 'its faces look up and out, none down');
+});
+
+test('timed freezing still water progresses from open water through rim ice and floes to a sealed ice sheet', () => {
+  assert.equal(freezeShareAt(0, { start: 5, duration: 20 }), 0);
+  assert.equal(freezeShareAt(25, { start: 5, duration: 20 }), 1);
+  assert.ok(freezeShareAt(15, { start: 5, duration: 20 }) > 0.4 && freezeShareAt(15, { start: 5, duration: 20 }) < 0.6);
+
+  const plan = planFreezingWater({ center: [10, -5], radius: 16, radiusZ: 12, floeCount: 22, seed: 31 });
+  assert.ok(plan.outline.length >= 24 && plan.floes.length > 8);
+
+  const open = keeper();
+  const r0 = buildFreezingSheet(open, plan, 0, { level: 3 });
+  assert.equal(r0.triangles, 0);
+  assert.equal(r0.sealed, false);
+
+  const early = keeper();
+  const rEarly = buildFreezingSheet(early, plan, 0.35, { level: 3 });
+  const late = keeper();
+  const rLate = buildFreezingSheet(late, plan, 0.78, { level: 3 });
+  assert.ok(rEarly.triangles > 0 && rLate.activeFloes >= rEarly.activeFloes);
+  assert.equal(rLate.sealed, false);
+
+  const sealed = keeper();
+  const rSealed = buildFreezingSheet(sealed, plan, 1, { level: 3 });
+  assert.equal(rSealed.sealed, true);
+  assert.ok(rSealed.triangles > 0);
+  assert.ok(sealed.v.every(p => Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z) && p.ny > 0.8));
 });

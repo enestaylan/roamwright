@@ -1,7 +1,7 @@
 /**
  * Glacial ice shards, fallen and burst ice blocks, brittle frost puddles, and entombed silhouette
- * figures accompanying {@link module:geometry/ice-cliff}. Pure geometry assembly into `GB` builders;
- * worker-safe.
+ * figures and animal-kit quadruped herds accompanying {@link module:geometry/ice-cliff}. Pure geometry
+ * assembly into `GB` builders; worker-safe.
  * @module
  */
 
@@ -9,7 +9,10 @@ import * as THREE from 'three';
 import { mulberry32 } from '../math/random.js';
 import { lerp, TAU } from '../math/scalar.js';
 import { iceFacet } from './ice-cliff.js';
+import { FROZEN_QUADRUPED_PRESETS, buildFrozenHerd, buildFrozenQuadruped } from './ice-herds.js';
 import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes as defaultShapes, stick as defaultStick } from './primitives.js';
+
+export { FROZEN_QUADRUPED_PRESETS, buildFrozenHerd, buildFrozenQuadruped };
 
 const _at = new THREE.Vector3();
 const _frame = new THREE.Matrix4();
@@ -182,8 +185,10 @@ export function buildFrozenFigure(builder, random, x, y, z, flesh, options = {})
 }
 
 /**
- * Scatter entombed silhouette figures suspended behind the clear-ice window of an ice cliff, tinted
- * deeper blue with burial depth and kept clear of the central plug opening.
+ * Scatter entombed silhouette figures (or animal-kit quadrupeds when `options.kind` or `options.kinds` is set)
+ * suspended behind the clear-ice window of an ice cliff, tinted deeper blue with burial depth and kept clear
+ * of the central plug opening. When `options.kind` and `options.kinds` are omitted, output is bit-identical
+ * to the original humanoid silhouette scatter.
  *
  * @param {ReturnType<import('./ice-cliff.js').createIceCliffField>} field - Ice cliff surface field.
  * @param {import('./builder.js').GB} builder - Destination geometry builder.
@@ -191,6 +196,10 @@ export function buildFrozenFigure(builder, random, x, y, z, flesh, options = {})
  * @param {(x: number, z: number) => number} ground - Local ground elevation sampler `(x, z) => y` in metres.
  * @param {() => number} [random] - Deterministic PRNG in `[0, 1)`.
  * @param {object} [options]
+ * @param {string | object} [options.kind] - Single quadruped preset/spec for all silhouettes.
+ * @param {Array<string | object>} [options.kinds] - Pool of quadruped presets/specs sampled per silhouette.
+ * @param {number} [options.heading] - Optional shared charging yaw in radians for quadruped herds.
+ * @param {number} [options.count] - Override silhouette count (defaults to `field.cfg.bodies`).
  * @param {Function} [options.color] - Linear RGB colour helper (`C`).
  * @param {object} [options.shapes] - Unit shapes containing `sph` and `head`.
  * @param {Function} [options.transform] - Transform matrix helper (`TRS`).
@@ -202,20 +211,25 @@ export function buildFrozenFigures(field, builder, origin, ground, random = mulb
   const { clearAt, faceZ, depthAt } = field;
   const flesh = color(fleshHex);
   const depths = color(depthsHex);
-  for (let made = 0, tries = 0; made < BODIES && tries < 400; tries++) {
+  const targetCount = options.count ?? BODIES;
+  const quadruped = Boolean(options.kind || options.kinds?.length);
+  for (let made = 0, tries = 0; made < targetCount && tries < 400; tries++) {
     const x = CLEAR.x + (random() * 2 - 1) * CLEAR.rx * 0.85;
     const y = 0.9 + random() * (CLEAR.y + CLEAR.ry - 1.6);
     const deep = 0.3 + random() * 0.6;
     if (clearAt(x, y) < 0.22 || (Math.abs(x - PLUG.x) < PLUG.half + 1.8 && y < PLUG.top + 1.4)) continue;
-    buildFrozenFigure(
-      builder,
-      random,
-      origin.x + x,
-      ground(x, 0) + y,
-      origin.z + faceZ(x, y) - depthAt(x, y) * deep,
-      flesh.map((v, k) => lerp(v, depths[k], deep * 0.85)),
-      options,
-    );
+    const tint = flesh.map((v, k) => lerp(v, depths[k], deep * 0.85));
+    if (quadruped) {
+      const chosen = options.kinds?.length ? options.kinds[Math.floor(random() * options.kinds.length)] : options.kind;
+      const yaw = options.heading != null ? options.heading + (random() - 0.5) * 0.35 : random() * TAU;
+      buildFrozenQuadruped(builder, random, origin.x + x, ground(x, 0) + y, origin.z + faceZ(x, y) - depthAt(x, y) * deep, tint, {
+        ...options,
+        kind: chosen,
+        yaw,
+      });
+    } else {
+      buildFrozenFigure(builder, random, origin.x + x, ground(x, 0) + y, origin.z + faceZ(x, y) - depthAt(x, y) * deep, tint, options);
+    }
     made++;
   }
 }

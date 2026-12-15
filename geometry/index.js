@@ -96,14 +96,26 @@ export {
   iceFacet,
 } from './ice-cliff.js';
 export {
+  FROZEN_QUADRUPED_PRESETS,
   buildBurstIceBlocks,
   buildFallenIceBlocks,
   buildFrozenFigure,
   buildFrozenFigures,
+  buildFrozenHerd,
+  buildFrozenQuadruped,
   buildIceBlock,
   buildPuddleIce,
 } from './ice-shards.js';
-export { ICE_FLOE_DEFAULTS, buildIceFloes, planIceFloes } from './ice-floes.js';
+export { ICE_CREVASSE_DEFAULTS, buildIceCrevasse, crevasseWallSkin } from './ice-crevasse.js';
+export {
+  FREEZE_SHEET_DEFAULTS,
+  ICE_FLOE_DEFAULTS,
+  buildFreezingSheet,
+  buildIceFloes,
+  freezeShareAt,
+  planFreezingWater,
+  planIceFloes,
+} from './ice-floes.js';
 export { ROOT_TIP_SHARE, buildRootTube, growRootBranch, rootRadius } from './plant-roots.js';
 export { planTalusStones } from './strata-talus.js';
 export {
@@ -213,6 +225,8 @@ export { createHouseKit } from './house-kit.js';
 export { createPooledKit } from './house-kit-pool.js';
 export { BUILT_DOME, builtDomeForm } from './house-kit-dome.js';
 export { KEEP_LOOK } from './house-kit-keep.js';
+export { LONGHOUSE_DEFAULTS, buildLonghouseHearth, createLonghouseForm } from './house-kit-longhouse.js';
+export { BEEHIVE_STORE, buildBeehiveStore, buildBeehiveStoreRow } from './beehive-store.js';
 export { HAMLET_DEFAULTS, buildRoundHut, isRoughGround, layHamlet, layVillage, wayThrough } from './village-layout.js';
 export {
   TOWN_CELL,
@@ -224,6 +238,7 @@ export {
   stampArea,
   stampDisc,
   stampLine,
+  keepCanals,
   keepCleft,
   stampRect,
   townPlan,
@@ -250,11 +265,24 @@ export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towe
 export { createKitTowers } from './house-kit-towers.js';
 export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from './banner-line.js';
 export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
+export { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCanalNetwork } from './canal-network.js';
+export { SUBSIDENCE_DEFAULTS, buildSubsidence, settleBuilder, settlePoint, subsidenceRotation } from './subsidence.js';
 export { alongRim, createTownGarden } from './town-garden.js';
 export { createGardenPlantShapes, createPlantList, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from './plant-garden.js';
 export { DATE_PALM, fallenPalmFrond, palmParts } from './plant-palm.js';
 export { createWallRuns } from './wall-runs.js';
-export { addBattlement, addMerlonRow, addPortcullis, addRadialMerlons, addRampDeck, addRoundTower, wallGateFrames } from './fort-parts.js';
+export {
+  PALISADE_DEFAULTS,
+  addBattlement,
+  addMerlonRow,
+  addPortcullis,
+  addRadialMerlons,
+  addRampDeck,
+  addRoundTower,
+  buildLogPalisade,
+  planVillagePalisade,
+  wallGateFrames,
+} from './fort-parts.js';
 export { createGreatWalls, greatGateMouth } from './fort-great-walls.js';
 export { CITY_WALL, createCityFortification } from './fort-city-walls.js';
 export { FOOTING, isFaced, wallFace } from './fort-wall-face.js';

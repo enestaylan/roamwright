@@ -31,6 +31,7 @@ import { createProps } from 'roamwright/geometry/props.js';
 import { createStoneTreeProps } from 'roamwright/geometry/prop-stone-trees.js';
 import { sstep } from 'roamwright/math/scalar.js';
 import { initExample } from './stage.js';
+import { LONGHOUSE_VILLAGE, buildLonghouseVillage } from './camps-longhouse.js';
 
 const {
   canvas,
@@ -59,13 +60,14 @@ function groundAt(x, z) {
   const cityFlat = 1 - sstep(52, 92, Math.hypot(x - CITY.x, z - CITY.z));
   const villageFlat = 1 - sstep(42, 82, Math.hypot(x - VILLAGE.x, z - VILLAGE.z));
   const ringFlat = 1 - sstep(38, 72, Math.hypot(x - RING.x, z - RING.z));
+  const longhouseFlat = 1 - sstep(36, 72, Math.hypot(x - LONGHOUSE_VILLAGE.x, z - LONGHOUSE_VILLAGE.z));
   const slope = sstep(40, 210, x - z * 0.65) * 18;
   const hills =
     sstep(75, 220, Math.hypot(x, z)) * (11 * noise.fbm(x * 0.007, z * 0.007, 4, 17) + 4.5 * noise.ridged(x * 0.005, z * 0.005, 3, 29));
   const swell = 0.55 * Math.sin(x * 0.018) * Math.cos(z * 0.016);
   const raw = slope + hills + swell;
-  const bench = 5.4 * villageFlat;
-  return raw * (1 - 0.85 * Math.max(cityFlat, ringFlat) - 0.78 * villageFlat) + bench;
+  const bench = 5.4 * villageFlat + 1.8 * longhouseFlat;
+  return raw * Math.max(0.08, 1 - 0.85 * Math.max(cityFlat, ringFlat, longhouseFlat) - 0.78 * villageFlat) + bench;
 }
 
 const grassCol = new THREE.Color(0x6d7d4d),
@@ -357,6 +359,18 @@ addHorseLine(ringOut.horseSpots, worldGroup);
 addCrowd(ringOut.folk, [0x82644a, 0x6e523a, 0x9c8668, 0x5a463a], RING.x, RING.z, 260, 'camp');
 addCrowd(ringOut.herd, [0xffffff, 0xe0d2c0, 0xc2b29e], ringOut.pasture[0], ringOut.pasture[1], 280, 'herd', herdSkins.herdLook('cow'));
 
+// ── 4. Palisaded longhouse village with overhanging eaves, beehive brick stores and roofed gate tunnel ──
+const longhouseOut = buildLonghouseVillage({
+  worldGroup,
+  groundAt,
+  houseKit,
+  kitMeshes,
+  props,
+  addCrowd,
+  shapes,
+  seed,
+});
+
 // Valley conifers and oaks framing the highland village and surrounding hills, clear of all three settlements.
 const treeRng = mulberry32(seed * 17 + 11);
 scatterTrees({
@@ -375,6 +389,7 @@ scatterTrees({
     if (Math.hypot(x - CITY.x, z - CITY.z) < 84) return null;
     if (Math.hypot(x - VILLAGE.x, z - VILLAGE.z) < 46) return null;
     if (Math.hypot(x - RING.x, z - RING.z) < 56) return null;
+    if (Math.hypot(x - LONGHOUSE_VILLAGE.x, z - LONGHOUSE_VILLAGE.z) < longhouseOut.radius + 8) return null;
     if (Math.hypot(x - ringOut.pasture[0], z - ringOut.pasture[1]) < 36) return null;
     return [x, z];
   },
@@ -392,6 +407,7 @@ scatterTussocks({
       z = (grassRng() - 0.5) * 440;
     if (Math.hypot(x - CITY.x, z - CITY.z) < 58) return null;
     if (Math.hypot(x - RING.x, z - RING.z) < 32) return null;
+    if (Math.hypot(x - LONGHOUSE_VILLAGE.x, z - LONGHOUSE_VILLAGE.z) < longhouseOut.radius + 4) return null;
     return [x, z];
   },
 });
@@ -409,6 +425,7 @@ const VIEWS = {
     eye: [RING.x - 74, groundAt(RING.x - 74, RING.z + 44) + 15, RING.z + 44],
     target: [RING.x + 2, groundAt(RING.x, RING.z) + 2.2, RING.z - 4],
   },
+  longhouse: longhouseOut.view,
   overview: {
     eye: [-6, 118, 206],
     target: [4, 4, -18],

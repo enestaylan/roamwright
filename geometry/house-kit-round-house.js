@@ -65,8 +65,16 @@ export function createRoundHouseForm({ U, kitPush, kitPop, palette, openings, ro
           });
         kitPop();
       }
-    if (s.cap === 'dome' && st.dome && domes) {
-      domes.builtDome(kit, house, s, { r, y: h - 0.08, look: st.dome, colour: s.rc, stone: !!s.domeStone, drum: false });
+    if (s.cap === 'dome' && (st.dome || s.domeUnfinished) && domes) {
+      domes.builtDome(kit, house, s, {
+        r,
+        y: h - 0.08,
+        look: st.dome ?? {},
+        colour: s.rc,
+        stone: !!s.domeStone,
+        drum: false,
+        unfinished: s.domeUnfinished,
+      });
     } else if (s.cap === 'dome') {
       kit.stone.add(U.cyl16, house.trim, TRS(0, h - 0.25, 0, r * 2 + 0.3, 0.45, r * 2 + 0.3));
       kit.cloth.add(U.dome16, s.rc, TRS(0, h + 0.18, 0, r * 2, r * 2 * DOME_RISE, r * 2));
