@@ -1,5 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const test = require('node:test');
 const {
   DEFAULT_BEATS,
@@ -15,26 +18,65 @@ const {
   parseAuditArgs,
   stillName,
 } = require('./scene-audit-beat.cjs');
+const {
+  collectReverseImports,
+  deterministicSample,
+  readLastSample,
+  resolveReachableFiles,
+  sampleAuditByKit,
+  writeLastSample,
+} = require('./scene-audit-sample.cjs');
 const { failedAuditResult, formatAuditRow, printAuditSummary } = require('./scene-audit-sheet.cjs');
 const { TimedOut, within } = require('./scene-audit.cjs');
 
 test('parseAuditArgs, beatTimes, stillName, and flag classifiers are deterministic', () => {
   assert.deepEqual(parseAuditArgs([]), {
     list: false,
+    allowParallel: false,
     lands: [],
     only: [],
     beats: DEFAULT_BEATS,
     rows: 20,
+    sample: 0,
+    seed: 'default',
+    avoid: [],
+    lastSampleFile: '',
   });
   assert.deepEqual(
-    parseAuditArgs(['--lands=northland,coast', '--only=a,b', '--beats=0.8,0.2', '--rows=10', '--list'], {
-      landAliases: { northland: 'north' },
-    }),
-    { list: true, lands: ['north', 'coast'], only: ['a', 'b'], beats: [0.2, 0.8], rows: 10 },
+    parseAuditArgs(
+      [
+        '--lands=northland,coast',
+        '--only=a,b',
+        '--beats=0.8,0.2',
+        '--rows=10',
+        '--sample=3',
+        '--seed=abc123',
+        '--avoid=c,d',
+        '--last-sample-file=/tmp/last',
+        '--allow-parallel',
+        '--list',
+      ],
+      {
+        landAliases: { northland: 'north' },
+      },
+    ),
+    {
+      list: true,
+      allowParallel: true,
+      lands: ['north', 'coast'],
+      only: ['a', 'b'],
+      beats: [0.2, 0.8],
+      rows: 10,
+      sample: 3,
+      seed: 'abc123',
+      avoid: ['c', 'd'],
+      lastSampleFile: '/tmp/last',
+    },
   );
   assert.throws(() => parseAuditArgs(['--unknown=1']), /unknown option/);
   assert.throws(() => parseAuditArgs(['--only']), /wants a value/);
   assert.throws(() => parseAuditArgs(['--beats=0,1']), /between 0 and 1/);
+  assert.throws(() => parseAuditArgs(['--sample=0']), /positive integer/);
 
   assert.deepEqual(beatTimes(60, [0.1, 0.35, 0.6, 0.85]), [6, 21, 36, 51]);
   assert.equal(stillName('harbour', 12.5), 'harbour-12_5.jpg');
@@ -198,4 +240,101 @@ test('formatAuditRow, printAuditSummary, and within handle results and timeouts'
   );
   assert.ok(lines.some(l => l.includes('FAILED: 1 scenes')));
   await assert.rejects(() => within(10, 'slow op', new Promise(() => {})), TimedOut);
+});
+
+test('sampleAuditByKit caps per changed kit, avoids last gate sample, and bounds multi-kit totals', t => {
+  const catalog = Array.from({ length: 20 }, (_, i) => `scene_${String(i + 1).padStart(2, '0')}`);
+
+  // Single changed kit with large pool: at most 3 scenes, deterministic for the same seed.
+  const first = sampleAuditByKit({
+    catalog,
+    kitGroups: [{ kit: 'world/harbour', ids: catalog.slice(0, 10) }],
+    perKit: 3,
+    seed: 'commit-a',
+  });
+  assert.equal(first.mode, 'sampled');
+  assert.equal(first.ids.length, 3);
+  assert.deepEqual(
+    first.ids,
+    sampleAuditByKit({
+      catalog,
+      kitGroups: [{ kit: 'world/harbour', ids: catalog.slice(0, 10) }],
+      perKit: 3,
+      seed: 'commit-a',
+    }).ids,
+  );
+
+  // Next gate with lastSample set: never repeats the previous sample (even with the same seed!).
+  const second = sampleAuditByKit({
+    catalog,
+    kitGroups: [{ kit: 'world/harbour', ids: catalog.slice(0, 10) }],
+    perKit: 3,
+    seed: 'commit-a',
+    lastSample: first.ids,
+  });
+  assert.equal(second.ids.length, 3);
+  assert.equal(second.ids.filter(id => first.ids.includes(id)).length, 0, 'fresh pool >= 3 must have zero overlap with last gate sample');
+
+  // Small pool (4 items, limit 3): cannot be disjoint from 3 avoided items, but still never repeats the exact set.
+  const smallFirst = deterministicSample(catalog.slice(0, 4), 3, 's1', 'k', []);
+  const smallSecond = deterministicSample(catalog.slice(0, 4), 3, 's1', 'k', smallFirst);
+  assert.equal(smallSecond.length, 3);
+  assert.notDeepEqual(smallSecond, smallFirst, 'small pool must swap in the unused item');
+
+  // Overlapping kits reuse already-picked scenes; disjoint kits cap at maxTotal round-robin.
+  const overlap = sampleAuditByKit({
+    catalog,
+    kitGroups: [
+      { kit: 'kit-narrow', ids: catalog.slice(0, 3) },
+      { kit: 'kit-broad', ids: catalog },
+    ],
+    perKit: 3,
+    maxTotal: 9,
+    seed: 's2',
+  });
+  assert.deepEqual(overlap.ids, catalog.slice(0, 3), 'broad kit must reuse the 3 scenes already picked by narrow kit');
+
+  const multi = sampleAuditByKit({
+    catalog,
+    kitGroups: [
+      { kit: 'k1', ids: catalog.slice(0, 5) },
+      { kit: 'k2', ids: catalog.slice(5, 10) },
+      { kit: 'k3', ids: catalog.slice(10, 15) },
+      { kit: 'k4', ids: catalog.slice(15, 20) },
+    ],
+    perKit: 3,
+    maxTotal: 8,
+    seed: 's3',
+  });
+  assert.equal(multi.ids.length, 8);
+  for (const entry of multi.kits) {
+    assert.ok(entry.picked.length >= 2, `each kit must stay represented under maxTotal cap (${entry.kit})`);
+    assert.ok(entry.picked.length <= 3, `each kit must stay <= perKit (${entry.kit})`);
+  }
+
+  // All candidates covered by lane's own run -> covered mode (empty ids).
+  const covered = sampleAuditByKit({
+    catalog,
+    kitGroups: [{ kit: 'kit-one', ids: ['scene_01', 'scene_02'] }],
+    exclude: ['scene_01', 'scene_02'],
+  });
+  assert.equal(covered.mode, 'covered');
+  assert.deepEqual(covered.ids, []);
+
+  // Round-trip state file and reverse import graph.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-audit-sample-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const stateFile = path.join(tmp, 'nested', 'last-sample');
+  writeLastSample(stateFile, second.ids);
+  assert.deepEqual(readLastSample(stateFile), second.ids);
+
+  fs.mkdirSync(path.join(tmp, 'src', 'kits'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'src', 'kits', 'beam.js'), 'export const beam = 1;\n');
+  fs.writeFileSync(path.join(tmp, 'src', 'hall.js'), "import { beam } from './kits/beam.js';\nexport const hall = beam;\n");
+  fs.writeFileSync(path.join(tmp, 'src', 'registry.js'), "export const load = () => import('./hall.js');\n");
+  const { importers } = collectReverseImports(path.join(tmp, 'src'));
+  const reached = resolveReachableFiles(['kits/beam.js'], importers);
+  assert.ok(reached.has('kits/beam.js'));
+  assert.ok(reached.has('hall.js'));
+  assert.ok(reached.has('registry.js'));
 });
