@@ -1,16 +1,17 @@
 /**
- * Entombed quadruped silhouettes and stampeding frozen herds ({@link buildFrozenQuadruped},
+ * Entombed quadruped forms and stampeding frozen herds ({@link buildFrozenQuadruped},
  * {@link buildFrozenHerd}) compatible with animal-kit proportions (`deer`, `wolf`, `horse`, `cattle`,
  * `hound`, or custom specs). Pure geometry assembly into `GB` builders; worker-safe.
  * @module
  */
 
+import { tube } from './animal-skin.js';
 import { mulberry32 } from '../math/random.js';
 import { clamp, lerp, TAU } from '../math/scalar.js';
 import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes as defaultShapes, stick as defaultStick } from './primitives.js';
 
 /**
- * Generic quadruped silhouette proportions (metres / scale factors) compatible with the animal kit
+ * Generic quadruped proportions (metres / scale factors) compatible with the animal kit
  * (`deer`, `wolf`, `horse`, `cattle`, `hound`) for embedding frozen beasts or stampeding herds in ice.
  */
 export const FROZEN_QUADRUPED_PRESETS = Object.freeze({
@@ -67,7 +68,7 @@ export const FROZEN_QUADRUPED_PRESETS = Object.freeze({
 });
 
 /**
- * Emit an articulated quadruped silhouette frozen in mid-stride (or bounding/charging) at `(x, y, z)`.
+ * Emit an articulated quadruped frozen in mid-stride (or bounding/charging) at `(x, y, z)`.
  * Accepts either a preset name in {@link FROZEN_QUADRUPED_PRESETS} or a custom animal-kit proportion object.
  *
  * @param {import('./builder.js').GB} builder - Destination geometry builder.
@@ -75,7 +76,7 @@ export const FROZEN_QUADRUPED_PRESETS = Object.freeze({
  * @param {number} x - World X in metres.
  * @param {number} y - World Y in metres (body centre / belly height).
  * @param {number} z - World Z in metres.
- * @param {[number, number, number]} flesh - Linear RGB silhouette tint.
+ * @param {[number, number, number]} flesh - Linear RGB coat tint.
  * @param {object} [options]
  * @param {string | object} [options.kind='deer'] - Preset name or custom proportions.
  * @param {number} [options.yaw] - Facing yaw in radians (local `+z` forward).
@@ -83,9 +84,9 @@ export const FROZEN_QUADRUPED_PRESETS = Object.freeze({
  * @param {number} [options.roll] - Roll tilt in radians.
  * @param {number} [options.scale=1] - Extra size multiplier.
  * @param {number} [options.stride] - Gallop/run stride phase in `[0, TAU)`.
- * @param {object} [options.shapes] - Unit shapes containing `sph` and `head`.
+ * @param {object} [options.shapes] - Unit shapes containing `sph`, `cone6` and `taper`.
  * @param {Function} [options.transform] - Transform matrix helper (`TRS`).
- * @param {Function} [options.stickFn] - Tapered limb helper (`stick`).
+ * @param {Function} [options.stickFn] - Antler, horn, ear and tail helper (`stick`).
  */
 export function buildFrozenQuadruped(builder, random, x, y, z, flesh, options = {}) {
   const shapes = options.shapes ?? defaultShapes(),
@@ -101,90 +102,148 @@ export function buildFrozenQuadruped(builder, random, x, y, z, flesh, options = 
     roll = options.roll ?? (random() - 0.5) * 0.24,
     phase = options.stride ?? random() * TAU;
 
+  const halfL = spec.length * 0.5,
+    depth = spec.depth,
+    [neckLen, neckR, neckUp] = spec.neck,
+    [headW, headH, headL] = spec.head,
+    rump = -halfL * 0.75,
+    chest = halfL * 0.72,
+    pollY = 0.09 + neckLen * (0.25 + neckUp * 0.75),
+    pollZ = chest + neckLen * (0.95 - neckUp * 0.35),
+    previous = builder.M,
+    previousTag = builder.tv;
   builder.M = transform(x, y, z, sc, sc, sc, yaw, pitch, roll).clone();
+  if (previous) builder.M.premultiply(previous);
 
-  const halfL = (spec.length ?? 1.25) * 0.5,
-    depth = spec.depth ?? 0.34,
-    legLen = spec.leg ?? 0.72,
-    [neckLen, neckR, neckUp] = Array.isArray(spec.neck) ? spec.neck : [0.42, 0.14, 0.45],
-    [headW, headH, headL] = Array.isArray(spec.head) ? spec.head : [0.2, 0.16, 0.3],
-    rump = [0, 0.04, -halfL * 0.82],
-    chest = [0, 0.08, halfL * 0.82],
-    neckTop = [0, chest[1] + neckLen * (0.25 + neckUp * 0.75), chest[2] + neckLen * (0.95 - neckUp * 0.35)],
-    headAt = [0, neckTop[1] + headH * 0.12, neckTop[2] + headL * 0.42];
+  // Loft the skin with the animated animal kit, baking the running pose into the mesh.
+  // Pale frost along the back and throat keep the silhouette legible in blue shadow.
+  const skin = (stations, around, base, xOffset = 0) => {
+    tube(builder, stations, {
+      x: xOffset,
+      chain: [0],
+      sub: 1,
+      around,
+      coat(col, x, y, z, nx, ny, nz, a, v) {
+        const frost = 0.045 * Math.max(0, ny) + 0.025 * Math.abs(nx);
+        const shade = xOffset && v > 0.78 ? 0.38 : 0.88 + ny * 0.24;
+        for (let i = 0; i < 3; i++) col[i] = base[i] * shade + frost;
+        col[3] = 0;
+      },
+    });
+  };
+  const mark = flesh.map(v => v * 0.18),
+    bib = flesh.map(v => v * 1.22 + 0.075),
+    horn = flesh.map(v => v * 0.75 + 0.12);
+  skin(
+    [
+      [0.04, -halfL, 0, 0, 0, 0],
+      [0.05, rump, depth * 0.48, depth * 0.62, depth * 0.5, 0],
+      [0.045, rump * 0.45, depth * 0.44, depth * 0.52, depth * 0.46, 0],
+      [0.03, 0.06, depth * 0.52, depth * 0.57, depth * 0.64, 0],
+      [0.06, chest, depth * 0.54, depth * 0.68, depth * 0.76, 0],
+      [0.07, halfL, depth * 0.28, depth * 0.4, depth * 0.41, 0],
+      [0.08, halfL + 0.04, 0, 0, 0, 0],
+    ],
+    10,
+    flesh,
+  );
+  skin(
+    [
+      [0.08, chest, neckR * 1.24, neckR * 1.35, neckR * 1.53, 0],
+      [lerp(0.08, pollY, 0.5), lerp(chest, pollZ, 0.5), neckR, neckR * 1.16, neckR * 1.4, 0],
+      [pollY, pollZ, neckR * 0.68, neckR * 0.75, neckR * 0.8, 0],
+    ],
+    8,
+    bib,
+  );
+  skin(
+    [
+      [pollY, pollZ - headL * 0.28, 0, 0, 0, 0],
+      [pollY, pollZ, headW * 0.49, headH * 0.78, headH * 0.64, 0],
+      [pollY, pollZ + headL * 0.28, headW * 0.48, headH * 0.57, headH * 0.64, 0],
+      [pollY - headH * 0.24, pollZ + headL * 0.66, headW * 0.34, headH * 0.32, headH * 0.44, 0],
+      [pollY - headH * 0.32, pollZ + headL * 0.86, headW * 0.27, headH * 0.29, headH * 0.38, 0],
+      [pollY - headH * 0.32, pollZ + headL * 0.9, 0, 0, 0, 0],
+    ],
+    8,
+    flesh,
+  );
+  builder.add(shapes.sph, mark, transform(0, pollY - headH * 0.27, pollZ + headL * 0.86, headW * 0.56, headH * 0.46, headL * 0.2));
 
-  stickFn(builder, rump, chest, depth * 0.62, flesh);
-  builder.add(shapes.sph, flesh, transform(chest[0], chest[1] - 0.02, chest[2], depth * 0.92, depth * 0.96, depth * 1.1));
-  builder.add(shapes.sph, flesh, transform(rump[0], rump[1], rump[2], depth * 0.84, depth * 0.9, depth * 1.0));
-  stickFn(builder, chest, neckTop, neckR, flesh);
-  builder.add(shapes.head ?? shapes.sph, flesh, transform(headAt[0], headAt[1], headAt[2], headW, headH, headL));
-  stickFn(builder, headAt, [0, headAt[1] - headH * 0.15, headAt[2] + headL * 0.52], headW * 0.34, flesh);
+  const rack = spec.antlers && spec.antlers * (0.85 + random() * 0.3);
+  for (const side of [-1, 1]) {
+    builder.add(shapes.sph, mark, transform(side * headW * 0.44, pollY + headH * 0.14, pollZ + headL * 0.24, 0.039, 0.043, 0.051));
+    const ear = spec.ears ?? 0.11;
+    stickFn(
+      builder,
+      [side * headW * 0.24, pollY + headH * 0.34, pollZ],
+      [side * headW * 0.56, pollY + headH * 0.34 + ear, pollZ - ear * 0.62],
+      0.072,
+      bib,
+      shapes.cone6,
+    );
 
-  if (spec.ears) {
-    for (const side of [-1, 1]) {
-      stickFn(
-        builder,
-        [side * headW * 0.36, headAt[1] + headH * 0.36, headAt[2] - headL * 0.22],
-        [side * headW * 0.52, headAt[1] + headH * 0.36 + spec.ears, headAt[2] - headL * 0.28],
-        0.028,
+    if (rack) {
+      // Sweep the beams back before they fork, keeping daylight between the brow and crown tines.
+      const point = (w, h, d) => [side * (headW * 0.22 + rack * w), pollY + headH * 0.49 + rack * h, pollZ + rack * d],
+        root = point(0, 0, 0),
+        bend = point(0.24, 0.34, -0.35),
+        crown = point(0.42, 0.68, -0.45);
+      stickFn(builder, root, bend, 0.061, horn, shapes.taper);
+      stickFn(builder, bend, crown, 0.046, horn, shapes.taper);
+      stickFn(builder, crown, point(0.48, 0.96, -0.28), 0.043, horn, shapes.cone6);
+      stickFn(builder, crown, point(0.4, 0.86, -0.53), 0.036, horn, shapes.cone6);
+      stickFn(builder, bend, point(0.32, 0.69, -0.11), 0.043, horn, shapes.cone6);
+      stickFn(builder, root, point(0.15, 0.24, 0.38), 0.046, horn, shapes.cone6);
+    }
+    if (spec.horns) {
+      const base = [side * headW * 0.4, pollY + headH * 0.4, pollZ],
+        bend = [base[0] + side * spec.horns * 0.66, base[1] + spec.horns * 0.18, pollZ + spec.horns * 0.14];
+      stickFn(builder, base, bend, 0.092, horn, shapes.taper);
+      stickFn(builder, bend, [side * spec.horns * 1.12, base[1] + spec.horns * 0.56, pollZ + spec.horns * 0.32], 0.061, horn, shapes.cone6);
+    }
+
+    // Stagger paired hooves. The foreleg folds back at its knee and the hind leg reaches
+    // forward below its hock, even at full extension.
+    for (const fore of [true, false]) {
+      const swing = Math.sin(phase + side * (fore ? 0.52 : 0.38)),
+        start = fore ? chest : rump,
+        upper = fore ? 0.65 + swing * 0.58 : -0.29 - swing * 0.58,
+        lower = fore ? upper - 0.72 + swing * 0.4 : upper + 0.56,
+        jointY = -0.04 - Math.cos(upper) * spec.leg * 0.47,
+        jointZ = start + Math.sin(upper) * spec.leg * 0.47,
+        footY = jointY - Math.cos(lower) * spec.leg * 0.5,
+        footZ = jointZ + Math.sin(lower) * spec.leg * 0.5,
+        muscle = depth * (fore ? 0.28 : 0.37);
+      skin(
+        [
+          [0.13, start, 0, 0, 0, 0],
+          [0.01, start, muscle * 0.8, muscle, muscle, 0],
+          [lerp(0, jointY, 0.46), lerp(start, jointZ, 0.46) + (fore ? -0.03 : 0.09), muscle * 0.68, muscle * 0.81, muscle * 0.9, 0],
+          [jointY, jointZ, depth * 0.13, depth * 0.15, depth * 0.14, 0],
+          [lerp(jointY, footY, 0.73), lerp(jointZ, footZ, 0.73), depth * 0.08, depth * 0.09, depth * 0.09, 0],
+          [footY, footZ, depth * 0.13, depth * 0.17, depth * 0.11, 0],
+          [footY - 0.043, footZ + 0.027, depth * 0.12, depth * 0.16, depth * 0.12, 0],
+          [footY - 0.066, footZ + 0.051, 0, 0, 0, 0],
+        ],
+        6,
         flesh,
+        side * depth * 0.33,
       );
     }
   }
-
-  if (spec.antlers) {
-    const aLen = spec.antlers * (0.85 + random() * 0.3);
-    for (const side of [-1, 1]) {
-      const base = [side * headW * 0.3, headAt[1] + headH * 0.42, headAt[2] - headL * 0.12],
-        mid = [side * (headW * 0.7 + aLen * 0.34), base[1] + aLen * 0.52, base[2] - aLen * 0.22],
-        tip = [side * (headW * 0.9 + aLen * 0.56), base[1] + aLen * 0.96, base[2] + aLen * 0.12],
-        brow = [side * (headW * 0.5 + aLen * 0.18), base[1] + aLen * 0.32, base[2] + aLen * 0.38],
-        tine = [side * (headW * 0.85 + aLen * 0.48), base[1] + aLen * 0.78, base[2] - aLen * 0.02];
-      stickFn(builder, base, mid, 0.028, flesh);
-      stickFn(builder, mid, tip, 0.02, flesh);
-      stickFn(builder, base, brow, 0.018, flesh);
-      stickFn(builder, mid, tine, 0.016, flesh);
-    }
-  }
-
-  if (spec.horns) {
-    for (const side of [-1, 1]) {
-      const base = [side * headW * 0.45, headAt[1] + headH * 0.35, headAt[2] - headL * 0.1],
-        mid = [side * (headW * 0.5 + spec.horns * 0.65), base[1] + spec.horns * 0.18, base[2] + spec.horns * 0.14],
-        tip = [side * (headW * 0.45 + spec.horns * 0.88), base[1] + spec.horns * 0.56, base[2] + spec.horns * 0.32];
-      stickFn(builder, base, mid, 0.036, flesh);
-      stickFn(builder, mid, tip, 0.02, flesh);
-    }
-  }
-
   if (spec.tail) {
-    stickFn(builder, rump, [0, rump[1] - spec.tail * 0.25 + (random() - 0.5) * 0.15, rump[2] - spec.tail * 0.95], 0.042, flesh);
+    stickFn(
+      builder,
+      [0, 0.09, rump],
+      [0, 0.04 - spec.tail * 0.45 + (random() - 0.5) * 0.15, -halfL - spec.tail * 0.8],
+      depth * 0.34,
+      bib,
+      shapes.taper,
+    );
   }
-
-  const upperL = legLen * 0.52,
-    lowerL = legLen * 0.48,
-    footR = Math.max(0.035, depth * 0.14);
-  for (const side of [-1, 1]) {
-    const fSwing = Math.sin(phase + (side > 0 ? 0.35 : -0.35)) * 0.65 + 0.18,
-      shoulder = [side * depth * 0.36, chest[1] - depth * 0.24, chest[2] - 0.06],
-      knee = [shoulder[0], shoulder[1] - Math.cos(fSwing) * upperL, shoulder[2] + Math.sin(fSwing) * upperL],
-      foreBend = fSwing - 0.42,
-      hoofF = [knee[0], knee[1] - Math.cos(foreBend) * lowerL, knee[2] + Math.sin(foreBend) * lowerL];
-    stickFn(builder, shoulder, knee, depth * 0.19, flesh);
-    stickFn(builder, knee, hoofF, depth * 0.13, flesh);
-    builder.add(shapes.sph, flesh, transform(hoofF[0], hoofF[1], hoofF[2], footR, footR, footR * 1.4));
-
-    const hSwing = -Math.sin(phase + (side > 0 ? 0.5 : -0.15)) * 0.62 - 0.15,
-      hip = [side * depth * 0.34, rump[1] - depth * 0.18, rump[2] + 0.04],
-      hock = [hip[0], hip[1] - Math.cos(hSwing) * upperL, hip[2] + Math.sin(hSwing) * upperL],
-      hindBend = hSwing + 0.35,
-      hoofH = [hock[0], hock[1] - Math.cos(hindBend) * lowerL, hock[2] + Math.sin(hindBend) * lowerL];
-    stickFn(builder, hip, hock, depth * 0.22, flesh);
-    stickFn(builder, hock, hoofH, depth * 0.14, flesh);
-    builder.add(shapes.sph, flesh, transform(hoofH[0], hoofH[1], hoofH[2], footR, footR, footR * 1.4));
-  }
-
-  builder.M = null;
+  builder.M = previous;
+  builder.tv = previousTag;
 }
 
 /**
@@ -202,8 +261,8 @@ export function buildFrozenQuadruped(builder, random, x, y, z, flesh, options = 
  * @param {Array<string | object>} [options.kinds=['deer', 'deer', 'deer', 'wolf']] - Quadruped kinds in the herd.
  * @param {[number, number]} [options.yRange] - Vertical band `[minFrac, maxFrac]` along wall height.
  * @param {number} [options.protrudeShare=0.35] - Share of foreground beasts partially emerging out of the ice face.
- * @param {number} [options.fleshHex=0x1b1e23] - Base silhouette sRGB hex.
- * @param {number} [options.depthsHex=0x234c64] - Deep-ice tint sRGB hex.
+ * @param {number} [options.fleshHex=0x93745e] - Base coat sRGB hex.
+ * @param {number} [options.depthsHex=0x659db7] - Deep-ice tint sRGB hex.
  * @param {() => number} [options.random] - Seeded PRNG.
  * @returns {Array<{ x: number, y: number, z: number, kind: string | object, buried: number }>}
  */
@@ -217,8 +276,8 @@ export function buildFrozenHerd(builder, options) {
     kinds = ['deer', 'deer', 'deer', 'wolf'],
     yRange = [0.18, 0.65],
     protrudeShare = 0.35,
-    fleshHex = 0x1b1e23,
-    depthsHex = 0x234c64,
+    fleshHex = 0x93745e,
+    depthsHex = 0x659db7,
     random = mulberry32(43),
     color = defaultColor,
   } = options;
@@ -231,11 +290,13 @@ export function buildFrozenHerd(builder, options) {
       yFrac = lerp(yRange[0], yRange[1], random()),
       sample = wallSampleAt(s, side, yFrac),
       emerges = random() < protrudeShare,
-      buried = emerges ? -0.08 + random() * 0.18 : 0.3 + random() * 0.85,
+      // Even in the front rank, keep the hips in the ice. Deeper animals take
+      // on the colour of the ice and show through the clear pane.
+      buried = emerges ? -0.065 + random() * 0.25 : 0.34 + random() * 0.46,
       px = sample.x - sample.nx * buried,
       pz = sample.z - sample.nz * buried,
-      faceAng = Math.atan2(sample.nx, sample.nz) + (random() - 0.5) * 0.55,
-      depthTint = clamp((buried + 0.3) / 1.4, 0, 1),
+      faceAng = sample.ang + side * (0.36 + random() * 0.58),
+      depthTint = clamp((buried + 0.065) / 0.865, 0, 1),
       tint = flesh.map((v, k) => lerp(v, depths[k], depthTint * 0.8)),
       kind = kinds[i % kinds.length];
 

@@ -21,6 +21,8 @@ export const ICE_CREVASSE_DEFAULTS = Object.freeze({
   sheetReach: 22,
   step: 2,
   wallRows: 12,
+  paneSide: 1,
+  paneDepth: 2.2,
   sheetCols: 4,
   bands: 7,
   undercut: 2.1,
@@ -187,14 +189,18 @@ function buildSnowBridge(snow, sample, halfW, topY, br, decks, vnoise) {
 }
 
 /**
- * Builds a glacial crevasse cut through an ice sheet into `into` (`{ solid, snow?, floor?, pillars? }`).
+ * Builds a glacial crevasse cut through an ice sheet into `into`. Supply a separate clear-ice
+ * `pane` builder for a wall with visible inclusions. The sampler follows the exposed skin,
+ * with opaque ice recessed behind it and meeting it again along the edges.
  *
- * @param {object} into - Destination geometry builders: `{ solid, snow?, floor?, pillars? }` (missing slots fall back to `solid`).
+ * @param {object} into - Destination geometry builders: `{ solid, snow?, floor?, pillars?, pane? }`.
  * @param {object} [options]
  * @param {Array<[number, number]>} [options.pts] - Centreline polyline `[x, z]` in metres (defaults to a 72 m S-curve).
  * @param {number | ((s: number, t: number) => number)} [options.width=ICE_CREVASSE_DEFAULTS.width] - Crevasse width in metres (or function of chainage).
  * @param {number} [options.depth=ICE_CREVASSE_DEFAULTS.depth] - Wall drop from top sheet to floor in metres.
  * @param {number} [options.sheetReach=ICE_CREVASSE_DEFAULTS.sheetReach] - Surrounding ice-sheet apron width beyond each rim, metres.
+ * @param {-1 | 1} [options.paneSide=1] - Wall to back with clear ice when a pane builder is supplied.
+ * @param {number} [options.paneDepth=2.2] - Depth of clear ice in metres.
  * @param {number} [options.step=ICE_CREVASSE_DEFAULTS.step] - Longitudinal sampling step in metres.
  * @param {number} [options.bands=ICE_CREVASSE_DEFAULTS.bands] - Number of horizontal ice strata bands on the walls.
  * @param {number} [options.undercut=ICE_CREVASSE_DEFAULTS.undercut] - Basal undercut carve depth near the cavern floor, metres.
@@ -243,26 +249,46 @@ export function buildIceCrevasse(into, options = {}) {
     return Math.max(1.2, baseHalf + wallJag + ledge + basalCut);
   };
 
+  const rimHeight = (sp, side) => {
+    const offset = wallHalfAt(sp, side, 1) * side;
+    return groundAt(sp.x + sp.nx * offset, sp.z + sp.nz * offset);
+  };
+  const wallPoint = (sp, side, fraction, top) => {
+    const offset = wallHalfAt(sp, side, fraction) * side;
+    return [sp.x + sp.nx * offset, lerp(top - opts.depth - opts.bury, top, fraction), sp.z + sp.nz * offset];
+  };
+
+  const emitSurface = (builder, grid, side) => {
+    // Row order sets the winding towards the opening on both sides.
+    if (side > 0) for (const col of grid) col.reverse();
+    computeGridNormals(grid);
+    for (let i = 0; i < grid.length - 1; i++) {
+      for (let r = 0; r < grid[i].length - 1; r++) emitGridCell(builder, origin, grid, i, r);
+    }
+  };
+
   // Build both opposing sheer banded ice walls + surrounding fractured ice sheet aprons
   for (const side of [-1, 1]) {
-    const grid = [];
-    for (let i = 0; i < samples.length; i++) {
-      const sp = samples[i],
-        col = [],
+    const grid = [],
+      pane = into.pane && side === opts.paneSide ? [] : null;
+    for (const sp of samples) {
+      const col = [],
         rimHalf = wallHalfAt(sp, side, 1),
-        rimX = sp.x + sp.nx * rimHalf * side,
-        rimZ = sp.z + sp.nz * rimHalf * side,
-        rimY = groundAt(rimX, rimZ),
-        floorY = rimY - opts.depth;
-
-      // Sheer banded wall rows from buried floor footing (yFrac = 0) to rim lip (yFrac = 1)
+        rimY = rimHeight(sp, side);
+      const front = pane ? [] : null;
+      if (pane) pane.push(front);
       for (let r = 0; r <= opts.wallRows; r++) {
-        const yFrac = r / opts.wallRows,
-          half = wallHalfAt(sp, side, yFrac),
-          wx = sp.x + sp.nx * half * side,
-          wz = sp.z + sp.nz * half * side,
-          wy = lerp(floorY - opts.bury, rimY, yFrac);
-        col.push([[wx, wy, wz], crevasseWallSkin(sp.s, yFrac, opts.bands, vnoise)]);
+        const f = r / opts.wallRows,
+          point = wallPoint(sp, side, f, rimY),
+          skin = crevasseWallSkin(sp.s, f, opts.bands, vnoise);
+        if (front) {
+          // Most of the frost and sediment lies in the older ice behind the clear layer.
+          front.push([point.slice(), [skin[0] * 0.36, skin[1] * 0.12, skin[2] * 0.28]]);
+          const depth = side * opts.paneDepth * sstep(0, 0.14, Math.min(f, 1 - f, sp.t, 1 - sp.t));
+          point[0] += sp.nx * depth;
+          point[2] += sp.nz * depth;
+        }
+        col.push([point, skin]);
       }
       // Surrounding snow-crusted ice sheet rolling away from the crevasse rim
       for (let c = 1; c <= opts.sheetCols; c++) {
@@ -280,14 +306,23 @@ export function buildIceCrevasse(into, options = {}) {
       grid.push(col);
     }
 
-    // Reverse row order on side = +1 so outward normals always face into the crevasse & upward (+Y) on both ice sheets
-    const ordered = side < 0 ? grid : grid.map(col => col.slice().reverse());
-    computeGridNormals(ordered);
-    for (let i = 0; i < ordered.length - 1; i++) {
-      for (let r = 0; r < ordered[i].length - 1; r++) {
-        emitGridCell(solid, origin, ordered, i, r);
+    emitSurface(solid, grid, side);
+    if (pane) emitSurface(into.pane, pane, side);
+  }
+
+  // Close the tapered ends on the exact edge rows. Even the narrowest tip still has
+  // finite width, so without these faces a viewer down on the floor sees out of the ice.
+  for (const sp of [samples[0], samples[samples.length - 1]]) {
+    const ends = [-1, 1].map(side => {
+      const col = [],
+        rimY = rimHeight(sp, side);
+      for (let r = 0; r <= opts.wallRows; r++) {
+        const f = r / opts.wallRows;
+        col.push([wallPoint(sp, side, f, rimY), crevasseWallSkin(sp.s, f, opts.bands, vnoise)]);
       }
-    }
+      return col;
+    });
+    emitSurface(solid, ends, sp.s === 0 ? 1 : -1);
   }
 
   // Dark wet cavern/seabed floor spanning between the lower wall bases (+rHalf -> -lHalf faces upward +Y)
@@ -313,10 +348,7 @@ export function buildIceCrevasse(into, options = {}) {
     }
     floorGrid.push(col);
   }
-  computeGridNormals(floorGrid);
-  for (let i = 0; i < floorGrid.length - 1; i++) {
-    for (let r = 0; r < 3; r++) emitGridCell(floor, origin, floorGrid, i, r);
-  }
+  emitSurface(floor, floorGrid, -1);
 
   // Optional crystalline basal ice/salt pillars tucked under the undercut cavern ledges
   if (opts.pillars && opts.pillarCount > 0) {
@@ -330,12 +362,23 @@ export function buildIceCrevasse(into, options = {}) {
         pz = sp.z + sp.nz * half * side,
         py = groundAt(sp.x, sp.z) - opts.depth - 0.4,
         pr = 0.35 + rng() * 0.42,
-        ph = opts.depth * (0.32 + rng() * 0.28);
-      pillarGb.add(shapes.taper ?? shapes.cyl6, [0.55, 0.35, 0.28], TRS(px, py, pz, pr * 2, ph, pr * 2, rng() * TAU, (rng() - 0.5) * 0.06));
+        ph = opts.depth * (0.32 + rng() * 0.28),
+        yaw = rng() * TAU,
+        tilt = (rng() - 0.5) * 0.06;
+      pillarGb.add(shapes.taper ?? shapes.cyl6, [0.55, 0.35, 0.28], TRS(px, py, pz, pr * 2, ph, pr * 2, yaw, tilt));
       pillarGb.add(
         shapes.cone16 ?? shapes.taper,
         [0.62, 0.28, 0.2],
-        TRS(px, py + ph - 0.1, pz, pr * 1.45, 0.9 + rng() * 0.8, pr * 1.45, rng() * TAU),
+        TRS(
+          px + Math.sin(yaw) * Math.sin(tilt) * ph,
+          py + Math.cos(tilt) * ph - 0.04,
+          pz + Math.cos(yaw) * Math.sin(tilt) * ph,
+          pr * 1.19,
+          0.9 + rng() * 0.8,
+          pr * 1.19,
+          yaw,
+          tilt,
+        ),
       );
     }
   }
@@ -350,24 +393,30 @@ export function buildIceCrevasse(into, options = {}) {
     builtBridges.push(buildSnowBridge(snow, best, halfW, topY, br, decks, vnoise));
   }
 
-  // Helper returning exact wall surface point & inward-into-crevasse normal for embedding entombed herds
+  // Match emitGridCell's triangle diagonal, reversed on the positive wall. Reconstruct just three
+  // vertices per placement so callers can keep the sampler without retaining the two mesh grids.
   const wallSampleAt = (s, side = 1, yFrac = 0.5) => {
-    const targetS = clamp(s, 0, total);
-    let best = samples[0];
-    for (const sp of samples) if (Math.abs(sp.s - targetS) < Math.abs(best.s - targetS)) best = sp;
-    const half = wallHalfAt(best, side, yFrac),
-      wx = best.x + best.nx * half * side,
-      wz = best.z + best.nz * half * side,
-      topY = groundAt(wx, wz),
-      wy = lerp(topY - opts.depth, topY, yFrac);
-    return {
-      x: wx,
-      y: wy,
-      z: wz,
-      nx: -best.nx * side,
-      nz: -best.nz * side,
-      ang: Math.atan2(best.ux, best.uz),
-    };
+    const last = samples.length - 1,
+      column = clamp(s / total, 0, 1) * last,
+      i = Math.min(Math.floor(column), last - 1),
+      row = clamp(side < 0 ? yFrac : 1 - yFrac, 0, 1) * opts.wallRows,
+      r = Math.min(Math.floor(row), opts.wallRows - 1),
+      u = column - i,
+      v = row - r,
+      f0 = (side < 0 ? r : opts.wallRows - r) / opts.wallRows,
+      f1 = (side < 0 ? r + 1 : opts.wallRows - r - 1) / opts.wallRows,
+      left = samples[i],
+      right = samples[i + 1],
+      y0 = rimHeight(left, side),
+      y1 = rimHeight(right, side),
+      a = wallPoint(left, side, f0, y0),
+      c = wallPoint(right, side, f1, y1),
+      b = u > v ? wallPoint(right, side, f0, y1) : wallPoint(left, side, f1, y0),
+      axis = k => a[k] * (1 - Math.max(u, v)) + b[k] * Math.abs(u - v) + c[k] * Math.min(u, v),
+      dx = lerp(left.ux, right.ux, u),
+      dz = lerp(left.uz, right.uz, u),
+      scale = side / Math.hypot(dx, dz);
+    return { x: axis(0), y: axis(1), z: axis(2), nx: dz * scale, nz: -dx * scale, ang: Math.atan2(dx, dz) };
   };
 
   return { totalLength: total, bridges: builtBridges, decks, wallSampleAt };

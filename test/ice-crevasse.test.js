@@ -107,3 +107,82 @@ test('entombed quadruped silhouettes support every animal preset, custom specs, 
   );
   assertFinite(herdWall, 'crevasse entombed herd');
 });
+
+test('wall attachments follow the actual triangles on both sides, including the buried foot and sloping rim', () => {
+  const solid = new GB();
+  const { wallSampleAt } = buildIceCrevasse(
+    { solid },
+    {
+      pts: [
+        [0, 0],
+        [12, 0],
+      ],
+      step: 3,
+      wallRows: 4,
+      sheetCols: 1,
+      groundAt: (x, z) => x * 0.22 + z * 0.13,
+      bridges: [],
+      pillars: false,
+    },
+  );
+  // Centroids are inside opposite triangles, away from grid points. The positive wall
+  // runs from sheet to floor, so its first row is the apron and the fractions run down.
+  for (const side of [-1, 1]) {
+    for (const r of [0, 3]) {
+      const row = side < 0 ? r : 4 - r;
+      const cell = (side < 0 ? 0 : 4 * 5) + 5 + row;
+      for (const tri of [0, 1]) {
+        const first = cell * 18 + tri * 9,
+          fraction = (r + (side < 0 ? 1 + tri : 2 - tri) / 3) / 4,
+          point = wallSampleAt(3 + (2 - tri), side, fraction);
+        for (const [axis, value] of [point.x, point.y, point.z].entries()) {
+          const j = first + axis;
+          const centroid = (solid.p[j] + solid.p[j + 3] + solid.p[j + 6]) / 3;
+          assert.ok(Math.abs(value - centroid) < 1e-5, `side ${side}, axis ${axis} at ${value} should meet ${centroid}`);
+        }
+        assert.equal(point.nz, -side);
+      }
+    }
+  }
+});
+
+test('a running animal has a continuous chest, a shaded coat and a bounded static mesh', () => {
+  const gb = new GB();
+  buildFrozenQuadruped(gb, mulberry32(42), 0, 0, 0, [0.26, 0.16, 0.12], { kind: 'deer', yaw: 0, pitch: 0, roll: 0, stride: 1.4 });
+  const ribs = [];
+  for (let i = 0; i < gb.count; i += 3) if (Math.abs(gb.p[i + 2]) < 0.1) ribs.push(gb.p[i]);
+  assert.ok(Math.max(...ribs) - Math.min(...ribs) > 0.38, 'the ribcage has volume between shoulder and rump');
+  assert.ok(Math.max(...gb.c) - Math.min(...gb.c) > 0.25, 'light bib and dark markings');
+  assert.ok(gb.count / 9 < 1000, 'one static deer stays below the original silhouette budget');
+});
+
+test('clear ice keeps the sampled face over a recessed wall, sealed at the lip and foot', () => {
+  for (const side of [-1, 1]) {
+    const solid = new GB(),
+      pane = new GB();
+    const { wallSampleAt } = buildIceCrevasse(
+      { solid, pane },
+      {
+        pts: [
+          [0, 0],
+          [20, 0],
+        ],
+        step: 2,
+        wallRows: 4,
+        paneSide: side,
+        paneDepth: 2,
+        pillars: false,
+      },
+    );
+    for (const f of [0, 0.5, 1]) {
+      const { x, y, z } = wallSampleAt(10, side, f);
+      const at = (mesh, depth) => {
+        for (let i = 0; i < mesh.count; i += 3)
+          if (Math.abs(mesh.p[i] - x) + Math.abs(mesh.p[i + 1] - y) + Math.abs(mesh.p[i + 2] - z - side * depth) < 1e-5) return true;
+        return false;
+      };
+      assert.ok(at(pane, 0));
+      assert.ok(at(solid, f === 0.5 ? 2 : 0));
+    }
+  }
+});
