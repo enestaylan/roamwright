@@ -53,6 +53,7 @@ test('lintCatalog filters by errorsOnly and formats deterministic text and JSON 
   const clean = {
     id: 'quiet',
     dur: 10,
+    marker: [0, 0],
     cast: { a: { p: [0, 0] } },
     steps: [[1, 'move', 'a', 3, 0, 1]], // RUN warning only, not an error
     cam: [
@@ -78,6 +79,7 @@ test('lintScene checks beat-timed captionAt validity, beat ties, and hard scene-
   const untimed = {
     id: 'untimed_break',
     dur: 60,
+    marker: [0, 0],
     cast: { a: { p: [0, 0] } },
     steps: [
       [1, 'move', 'a', 2, 0, 2],
@@ -260,4 +262,59 @@ test('lintMarkers and lintCatalog flag markers closer than clearance in the same
   });
   assert.equal(map.get('indoor_b'), undefined, '3 m apart in an indoor space with minApart 2 should pass');
   assert.equal(map.get('indoor_c')?.length, 1, '0.5 m apart in an indoor space should fail MARKER');
+});
+
+test('lintScene rejects an unknown act and names its cue and nearest valid act', () => {
+  const scene = {
+    id: 'misspelled_act',
+    dur: 5,
+    cast: { a: { p: [0, 0] } },
+    steps: [[1, 'act', 'a', 'reachDwn']],
+  };
+  const options = { actorActions: () => ['bow', 'reachDown'], actorPoses: () => ['reach'] };
+  const findings = lintScene(scene, options).filter(f => f.kind === 'ACT');
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].text, /cue 1 \(a\) names unknown act 'reachDwn'; nearest valid act 'reachDown'/);
+  assert.equal(lintCatalog([scene], { ...options, errorsOnly: true }).hasErrors, true);
+});
+
+test('lintScene rejects a pose used as an act and suggests the pose verb', () => {
+  const scene = {
+    id: 'pose_as_act',
+    dur: 5,
+    cast: { a: { p: [0, 0] } },
+    steps: [
+      [1, 'act', 'a', 'reach'],
+      [2, 'act', 'a', 'reachDown'],
+    ],
+  };
+  const options = { actorActions: () => ['bow', 'reachDown'], actorPoses: () => ['reach'] };
+  const findings = lintScene(scene, options).filter(f => f.kind === 'ACT');
+  assert.equal(findings.length, 1, 'the real act beside the bad cue should pass');
+  assert.match(findings[0].text, /cue 1 \(a\) uses pose 'reach' as an act; use 'pose' instead/);
+  assert.match(findings[0].text, /nearest valid act 'reachDown'/);
+});
+
+test('lintMarkers rejects a scene offered without finite marker coordinates', () => {
+  const scene = { id: 'unmarked', dur: 5, cast: {}, steps: [] };
+  const result = lintCatalog([scene], { errorsOnly: true });
+  assert.equal(result.hasErrors, true);
+  assert.equal(result.report[0].found.length, 1);
+  assert.match(result.report[0].found[0].text, /no finite two-coordinate marker/);
+});
+
+test('lintCatalog rejects an offered marker whose scene does not exist', () => {
+  const scene = { id: 'real_scene', dur: 5, marker: [0, 0], cast: {}, steps: [] };
+  const orphan = lintCatalog([scene], {
+    offeredMarkers: [{ id: 'empty_plaza', scene: 'missing_scene' }],
+    errorsOnly: true,
+  });
+  assert.equal(orphan.hasErrors, true);
+  assert.equal(orphan.report.length, 2);
+  assert.equal(orphan.report[1].id, 'marker:empty_plaza');
+  assert.match(orphan.report[1].found[0].text, /names unknown scene 'missing_scene'/);
+
+  const resolved = lintCatalog([scene], { offeredMarkers: [{ id: 'plaza', scene: 'real_scene' }] });
+  assert.equal(resolved.report.length, 1, 'a resolved offered marker adds no catalogue row');
+  assert.equal(resolved.hasErrors, false);
 });
