@@ -55,8 +55,9 @@ const _blend = new THREE.Matrix4(),
  * @param {number} [config.sealAfter=90] - Frames a gathering's draw takes more bodies after the last that joined it.
  * @param {((actor: object, previous: number) => number) | null} [config.levelOf] - The level a body with a lighter one is
  *   shown at, as a crowd's (rendering/crowd-update.js, crowdLevel): under 2, the lighter; `previous` is the level it had.
- * @param {number} [config.bakeMs=Infinity] - Milliseconds of baking a frame (between `settle` calls) may take: one body at
+ * @param {number | (() => number)} [config.bakeMs=Infinity] - Milliseconds of baking a frame (between `settle` calls) may take (or a callback returning the current budget): one body at
  *   least; a body that finds them spent is stilled on a later frame.
+ * @param {(() => boolean) | null} [config.sealNow=null] - When returning true during `settle()`, seal open draws immediately (e.g. behind an arrival veil so trimming and GPU upload finish before reveal).
  * @returns {{ keep: (actor: object, bodies?: Array<object> | null) => boolean, still: (actor: object) => boolean,
  *   wake: (actor: object) => void, drop: (actor: object) => void, track: (actor: object) => void, settle: () => void,
  *   warm: () => THREE.Mesh, gatherings: Map<string, object> }}
@@ -71,6 +72,7 @@ export function createStillCast({
   tagSteps = null,
   levelOf = null,
   bakeMs = Infinity,
+  sealNow = null,
 }) {
   let baking = 0, // milliseconds of baking this frame
     baked = 0, // bodies baked this frame
@@ -78,6 +80,7 @@ export function createStillCast({
   const gatherings = new Map(),
     base = () => (typeof material === 'function' ? material() : material),
     drawn = () => (typeof drawMaterial === 'function' ? drawMaterial() : drawMaterial),
+    bakeLimit = typeof bakeMs === 'function' ? bakeMs : () => bakeMs,
     stepped = name => !!tagSteps && name === 'aTag';
 
   // Holds the far body's own arrays while they are still here (the GPU takes them at the first draw and they are let go), and
@@ -367,7 +370,7 @@ export function createStillCast({
       slots = null;
     }
     if (!slots && actor.stillSource) {
-      if (baked && baking >= bakeMs) return false; // this frame's baking is spent: a later frame's turn
+      if (baked && baking >= bakeLimit()) return false; // this frame's baking is spent: a later frame's turn
       actor.stillKey = actor.stillSource.key;
       slots = bakeBodies(actor);
     }
@@ -468,7 +471,7 @@ export function createStillCast({
     baking = baked = 0;
     for (const gathering of gatherings.values())
       for (const part of gathering.parts)
-        if (part.open && ++part.quiet > sealAfter) {
+        if (part.open && (sealNow?.() || ++part.quiet > sealAfter)) {
           part.open = false;
           room(part, part.points, part.corners, true);
           part.uploading = true;
