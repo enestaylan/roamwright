@@ -39,6 +39,15 @@ test('press far crowd geometry is lighter than remote and keeps valid crowd attr
   assert.equal(pressGeo.attributes.position.count, pressArr.position.length / 3);
   assert.ok(pressGeo.attributes.aPalette && pressGeo.attributes.aJoints && pressGeo.attributes.aWeight);
   pressGeo.dispose();
+
+  const massArr = farCrowdArrays('mass');
+  assert.ok(massArr.index.length > 0);
+  assert.ok(massArr.index.length / 3 <= 30, `expected <= 30 tris for mass silhouette, got ${massArr.index.length / 3}`);
+  assert.ok(massArr.index.length < pressArr.index.length / 3);
+  const massGeo = farCrowdFigure('mass');
+  assert.equal(massGeo.attributes.position.count, massArr.position.length / 3);
+  assert.ok(massGeo.attributes.aPalette && massGeo.attributes.aJoints && massGeo.attributes.aWeight);
+  massGeo.dispose();
 });
 
 test('markCrowdPress classifies radial gatherings, linear ranks, and flat tiers', () => {

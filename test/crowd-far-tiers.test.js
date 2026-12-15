@@ -14,7 +14,7 @@ import { createFigureAssembler } from '../rendering/figure-skeleton.js';
 
 // People standing in the open straight ahead of the camera at the given distances, batched and drawn once; `updater` and
 // `manager` are passed to the updater and the batch manager. Returns the batches as built and drawn.
-function standing(distances, { updater = {}, manager = {}, press = false, afterFrame } = {}) {
+function standing(distances, { updater = {}, manager = {}, press = false, mass = false, afterFrame } = {}) {
   const scene = new THREE.Scene(),
     { buildBody, kit } = createFigureBuilder(),
     { assembleFigure } = createFigureAssembler({
@@ -43,7 +43,12 @@ function standing(distances, { updater = {}, manager = {}, press = false, afterF
     'city',
     { groundAt: () => 0 },
   );
-  const fars = [farCrowdFigure('distant'), farCrowdFigure('remote'), ...(press ? [farCrowdFigure('press')] : [])];
+  const fars = [
+    farCrowdFigure('distant'),
+    farCrowdFigure('remote'),
+    ...(press || mass ? [farCrowdFigure('press')] : []),
+    ...(mass ? [farCrowdFigure('mass')] : []),
+  ];
   const built = batches.buildCrowdBatches(fars, crowds);
   const camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.2, 1000);
   camera.position.set(0, 1.7, 0);
@@ -65,9 +70,19 @@ function standing(distances, { updater = {}, manager = {}, press = false, afterF
   updateCrowds();
   afterFrame?.(updateCrowds, crowds[0].list, batches);
   const counts = Object.fromEntries(
-    ['distant', 'unshadowed', 'remote', 'remoteUnshadowed', 'press', 'pressUnshadowed'].map(name => [name, built[name].count]),
+    ['distant', 'unshadowed', 'remote', 'remoteUnshadowed', 'press', 'pressUnshadowed', 'mass', 'massUnshadowed'].map(name => [
+      name,
+      built[name].count,
+    ]),
   );
-  const shape = { counts, farPress: built.farPress, pressRows: built.press.capacity, people: built.people };
+  const shape = {
+    counts,
+    farPress: built.farPress,
+    farMass: built.farMass,
+    pressRows: built.press.capacity,
+    massRows: built.mass.capacity,
+    people: built.people,
+  };
   batches.dropCrowdBatches();
   return shape;
 }
@@ -104,8 +119,46 @@ test('with the press pair held for everyone, a remote person past the press dist
 test('without the press pair held for everyone the press distance is ignored, and no press batch is made', () => {
   const plain = standing([110, 160, 220], { updater: { getPressFrom: () => 150, getCastWithin: () => 0 }, press: true });
   assert.equal(plain.farPress, false);
+  assert.equal(plain.farMass, false);
   assert.equal(plain.counts.remoteUnshadowed, 3);
   assert.equal(plain.counts.pressUnshadowed, 3, 'the press handles stand for the remote batches when no press pair is made');
+  assert.equal(plain.counts.massUnshadowed, 3, 'the mass handles fall back to press/remote when no mass pair is made');
+});
+
+test('with farMass enabled, distant remote ranks past massFrom route to the minimal mass batch', () => {
+  const far = standing([110, 140, 200, 280], {
+    manager: { farPress: true, farMass: true },
+    updater: { getPressFrom: () => 125, getMassFrom: () => 180, getCastWithin: () => 0 },
+    press: true,
+    mass: true,
+  });
+  assert.equal(far.farPress, true);
+  assert.equal(far.farMass, true);
+  assert.equal(far.massRows, far.people);
+  assert.equal(far.counts.remoteUnshadowed, 1);
+  assert.equal(far.counts.pressUnshadowed, 1);
+  assert.equal(far.counts.massUnshadowed, 2);
+});
+
+test('getMassEvery reuses distant Crowd mass GPU buffers across paced frames and refreshes on cadence', () => {
+  standing([200, 260], {
+    manager: { farPress: true, farMass: true },
+    updater: { getPressFrom: () => 120, getMassFrom: () => 160, getMassEvery: () => 3, getCastWithin: () => 0 },
+    press: true,
+    mass: true,
+    afterFrame(update, _members, batches) {
+      const massMesh = batches.batches.massUnshadowed.mesh;
+      const v0 = massMesh.instanceMatrix.version;
+      assert.equal(massMesh.count, 2);
+      update();
+      assert.equal(massMesh.instanceMatrix.version, v0, 'skips dynamic VBO upload on paced frame 1');
+      assert.equal(massMesh.count, 2, 'keeps drawing all distant mass instances');
+      update();
+      assert.equal(massMesh.instanceMatrix.version, v0, 'skips dynamic VBO upload on paced frame 2');
+      update();
+      assert.equal(massMesh.instanceMatrix.version, v0 + 1, 're-uploads on refresh cadence frame 3');
+    },
+  });
 });
 
 test('light poses alternate only while their packed rows belong to the same visible people', () => {

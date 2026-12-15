@@ -69,6 +69,8 @@ export function createTuftPatch({ camera, scene, currentSpace, density, tuftGeom
         geometry.setAttribute('aFlower', flower);
         if (reach) geometry.setAttribute('aReach', reach);
         mesh.setColorAt(0, _colour.setRGB(1, 1, 1));
+        mesh.count = 0;
+        mesh.userData.warmWhenEmpty = true;
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
         mesh.frustumCulled = false;

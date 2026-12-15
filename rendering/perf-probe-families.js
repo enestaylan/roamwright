@@ -60,8 +60,8 @@ function holdUploads(sent, held) {
     else delete thing.needsUpdate;
 }
 
-// The far crowd batches (`crowd-skinning.js`): the baked distant, remote and packed press figures, apart from the rigged near ones
-const FAR_CROWD = /^Crowd (distant|remote|press)/;
+// The far crowd batches (`crowd-skinning.js`): the baked distant, remote, packed press and mass figures, apart from the rigged near ones
+const FAR_CROWD = /^Crowd (distant|remote|press|mass)/;
 
 /**
  * What each family of {@link meshFamilies} costs, by turns against the scene as it is: each family hidden, the far crowd

@@ -122,38 +122,34 @@ export function bakeCrowdWalks(geos, variant, crowdPose) {
 
 /**
  * Creates a page-scoped instanced crowd batch manager holding cached crowd materials, pose texture,
- * baked distant walks, lazily raised near look batches, and worker look orders. Each batch draws its depth first
- * (`createCrowdBatch`): a depth-only `MeshBasicMaterial` with `colorWrite` off sharing `applyCrowdSkinning`'s
- * `invariant gl_Position` transform, one material for the rigged levels and one per walk.
+ * baked distant walks, lazily raised near look batches, and worker look orders.
  *
  * @param {object} config
- * @param {boolean} [config.releaseWalkPixels=false] - Drop baked gait pixels on upload when the world recreates its renderer on context loss.
+ * @param {boolean} [config.releaseWalkPixels=false] - Drop baked gait pixels on upload when the renderer recreates on context loss.
  * @param {THREE.Object3D} config.scene Scene receiving instanced crowd meshes.
- * @param {() => THREE.Material} [config.createColourMaterial] Factory returning a fresh base colour material to patch with crowd skinning.
- * @param {(() => THREE.Material)|null} [config.createFarMaterial=null] Optional lighter material factory for distant/remote walk batches (when omitted, `createColourMaterial` is used).
- * @param {(look: object, seed: number, near: boolean, bodies: object[]) => object} config.buildFigure Builds a rigged figure from its far body.
- * @param {(look: object, seed: number, kind: string) => { far: object, figures: object[] }} config.buildCrowdLook Synchronous crowd-look builder.
+ * @param {() => THREE.Material} [config.createColourMaterial] Factory returning a fresh base colour material.
+ * @param {(() => THREE.Material)|null} [config.createFarMaterial=null] Optional lighter material factory for far walk batches.
+ * @param {(look: object, seed: number, near: boolean, bodies: object[]) => object} config.buildFigure Builds a rigged figure.
+ * @param {(look: object, seed: number, kind: string) => { far: object, figures: object[] }} config.buildCrowdLook Synchronous look builder.
  * @param {((look: object, seed: number, kind: string) => { done: Promise<any>, bodies?: object })|null} [config.orderCrowdLook=null] Optional worker look orderer.
  * @param {Function} config.crowdPose Crowd poser function used for baking distant walk clips.
- * @param {Array<[string, object]>} [config.looks=DEFAULT_CROWD_LOOKS] Look table `[kindName, figureLookSpec]`; a look's `h` scales every member wearing it.
+ * @param {Array<[string, object]>} [config.looks=DEFAULT_CROWD_LOOKS] Look table `[kindName, figureLookSpec]`.
  * @param {number[]} [config.skins=DEFAULT_CROWD_SKINS] Default skin hex palette.
  * @param {number[]} [config.hair=DEFAULT_CROWD_HAIR] Default hair hex palette.
- * @param {Record<string, { skins?: number[], hair?: number[] }>|null} [config.palettesByKind=null] Optional per-crowd-kind skin/hair palette overrides.
+ * @param {Record<string, { skins?: number[], hair?: number[] }>|null} [config.palettesByKind=null] Optional per-kind palette overrides.
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] Seeded 2D hash for look and palette picking.
- * @param {Record<string, number[]>} [config.uniforms=DEFAULT_UNIFORMS] Uniformed look index lists keyed by crowd kind (used when `pickLook` is omitted).
- * @param {Record<string, number>} [config.bearers=DEFAULT_BEARERS] Bearer look indices keyed by crowd kind (used when `pickLook` is omitted).
- * @param {number} [config.soldierBearer=DEFAULT_SOLDIER_BEARER] Fallback bearer look index (used when `pickLook` is omitted).
- * @param {Record<string, number[]>} [config.byRole=DEFAULT_BY_ROLE] Civilian look index pools keyed by member role (used when `pickLook` is omitted).
- * @param {((group: object, member: object, index: number, pick: Function) => number)|null} [config.pickLook=null] Optional custom look picker overriding table-based lookup.
- * @param {((group: object, member: object, index: number, pick: Function) => [number, number])|null} [config.pickSkinHair=null] Optional custom `[skinHex, hairHex]` picker overriding `palettesByKind`/`skins`/`hair`.
+ * @param {Record<string, number[]>} [config.uniforms=DEFAULT_UNIFORMS] Uniformed look index lists keyed by crowd kind.
+ * @param {Record<string, number>} [config.bearers=DEFAULT_BEARERS] Bearer look indices keyed by crowd kind.
+ * @param {number} [config.soldierBearer=DEFAULT_SOLDIER_BEARER] Fallback bearer look index.
+ * @param {Record<string, number[]>} [config.byRole=DEFAULT_BY_ROLE] Civilian look index pools keyed by member role.
+ * @param {((group: object, member: object, index: number, pick: Function) => number)|null} [config.pickLook=null] Optional custom look picker.
+ * @param {((group: object, member: object, index: number, pick: Function) => [number, number])|null} [config.pickSkinHair=null] Optional custom `[skinHex, hairHex]` picker.
  * @param {(kind: string) => boolean} [config.hasFirewood=carriesFirewood] Predicate for whether a look carries firewood.
- * @param {(kind: string) => number} [config.carryBendOf] Forearm bend (radians) for left-hand carried items (`0` if none).
- * @param {{ task: (step: Function) => Function } | null} [config.budget=null] Optional shared frame budget (`createFrameBudget`) pacing look installations.
- * @param {boolean | (() => boolean)} [config.farPress=false] Allocate the packed press batches for every member (not only those a
- *   crowd marks as pressed), so the updater's `getPressFrom` may draw any far figure in the press form. A performance preset's
- *   choice, read at each build when a function: the press pair then holds as many rows as the far batches.
- * @param {((texture: THREE.Texture) => void) | null} [config.uploadTexture=null] Sends a texture to the card now (the renderer's
- *   `initTexture`): with it, `sendPoses` sends a planned pose texture a band of rows at a time before the batches are swapped.
+ * @param {(kind: string) => number} [config.carryBendOf] Forearm bend (radians) for left-hand carried items.
+ * @param {{ task: (step: Function) => Function } | null} [config.budget=null] Optional shared frame budget pacing look installs.
+ * @param {boolean | (() => boolean)} [config.farPress=false] Allocate packed press batches for every member (`getPressFrom`).
+ * @param {boolean | (() => boolean)} [config.farMass=false] Allocate minimal distant mass batches for every member (`getMassFrom`).
+ * @param {((texture: THREE.Texture) => void) | null} [config.uploadTexture=null] Optional texture uploader for banded pose uploads.
  */
 export function createCrowdBatches({
   scene,
@@ -179,10 +175,12 @@ export function createCrowdBatches({
   carryBendOf = kind => (kind === 'basket' ? -0.68 : kind === 'sack' ? -0.16 : 0),
   budget = null,
   farPress = false,
+  farMass = false,
   uploadTexture = null,
   bandBytes: defaultBandBytes = 4 << 20,
 }) {
   const pressForEveryone = () => (typeof farPress === 'function' ? farPress() : farPress);
+  const massForEveryone = () => (typeof farMass === 'function' ? farMass() : farMass);
   const resolveLook = pickLook ?? createLookPicker({ uniforms, bearers, soldierBearer, byRole }),
     rowOptions = { looks, resolveLook, hash, palettesByKind, pickSkinHair, skins, hair },
     resolveBandBytes = () => (typeof defaultBandBytes === 'function' ? defaultBandBytes() : defaultBandBytes),
@@ -375,6 +373,8 @@ export function createCrowdBatches({
         poseFold: 1,
         hasPress: false,
         farPress: false,
+        hasMass: false,
+        farMass: false,
         variants: looks.map(() => null),
         batches: [],
       };
@@ -400,10 +400,13 @@ export function createCrowdBatches({
       variants = looks.map((_entry, i) => (sizes[i] || !i ? makeVariant(i, sizes[i], mat, first, casting) : null));
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
     const everyone = pressForEveryone(),
+      massEveryone = massForEveryone(),
       pressCapacity = everyone ? people : pressCount,
-      hasPress = fars.length > 2 && pressCapacity > 0;
-    bakeWalksOnce(hasPress ? fars : fars.slice(0, 2));
-    const farBatches = buildFarCrowdBatches(scene, fars, walkTextures, people, pressCapacity, crowdMaterial, batches);
+      massCapacity = massEveryone ? people : 0,
+      hasPress = fars.length > 2 && pressCapacity > 0,
+      hasMass = fars.length > 3 && massCapacity > 0;
+    bakeWalksOnce(hasMass ? fars : hasPress ? fars.slice(0, 3) : fars.slice(0, 2));
+    const farBatches = buildFarCrowdBatches(scene, fars, walkTextures, people, pressCapacity, crowdMaterial, batches, massCapacity);
     if (!rows.sent) poseTexture.needsUpdate = true;
     activeBatches = {
       groupCount: allGroups.length,
@@ -415,8 +418,9 @@ export function createCrowdBatches({
       poseCapacityRows: height,
       poseFold: fold,
       hasPress,
-      // every member has a row in the press pair, so any far figure may be drawn there (`getPressFrom`)
       farPress: everyone && hasPress,
+      hasMass,
+      farMass: massEveryone && hasMass,
       mat,
       first,
       casting,
@@ -465,6 +469,10 @@ export function createCrowdBatches({
     /** Whether the next build allocates the press batches for every member (`config.farPress`). */
     get farPress() {
       return pressForEveryone();
+    },
+    /** Whether the next build allocates the minimal distant mass batches for every member (`config.farMass`). */
+    get farMass() {
+      return massForEveryone();
     },
     appendCrowdBatches,
     bakeWalksOnce,

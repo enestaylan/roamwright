@@ -240,7 +240,7 @@ export function applyAppendedBatches({
   const pressRows = activeBatches.farPress ? totalPeople : activeBatches.pressCount;
   if (pressRows > 0 && fars.length > 2) {
     if (!activeBatches.hasPress) {
-      bakeWalksOnce(fars);
+      bakeWalksOnce(fars.slice(0, 3));
       const pressCap = growCrowdCapacity(0, pressRows);
       const [pressUnshadowed, press] = createFarCrowdPair(scene, fars[2], walkTextures[2], pressCap, crowdMaterial, 'Crowd press', false);
       activeBatches.press = press;
@@ -251,6 +251,21 @@ export function applyAppendedBatches({
       const nextPressCap = growCrowdCapacity(activeBatches.press.capacity, pressRows);
       growCrowdBatch(scene, activeBatches.press, nextPressCap);
       growCrowdBatch(scene, activeBatches.pressUnshadowed, nextPressCap);
+    }
+  }
+  if (activeBatches.farMass && totalPeople > 0 && fars.length > 3) {
+    if (!activeBatches.hasMass) {
+      bakeWalksOnce(fars);
+      const massCap = growCrowdCapacity(0, totalPeople);
+      const [massUnshadowed, mass] = createFarCrowdPair(scene, fars[3], walkTextures[3], massCap, crowdMaterial, 'Crowd mass', false);
+      activeBatches.mass = mass;
+      activeBatches.massUnshadowed = massUnshadowed;
+      activeBatches.batches.push(mass, massUnshadowed);
+      activeBatches.hasMass = true;
+    } else if (totalPeople > activeBatches.mass.capacity) {
+      const nextMassCap = growCrowdCapacity(activeBatches.mass.capacity, totalPeople);
+      growCrowdBatch(scene, activeBatches.mass, nextMassCap);
+      growCrowdBatch(scene, activeBatches.massUnshadowed, nextMassCap);
     }
   }
 

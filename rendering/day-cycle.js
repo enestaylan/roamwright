@@ -108,6 +108,7 @@ export function createDayCycle({
     range: shadowInit.range,
     far: shadowInit.far,
     every: shadowInit.every,
+    nightEvery: shadowInit.nightEvery ?? shadowInit.every,
     focus: { x: 0, z: 0, r: 0, frame: -9 },
   };
   let fitted = 0;
@@ -471,7 +472,8 @@ export function createDayCycle({
     const z = focused ? f.z : camera.position.z;
     snapToTexels(sun.target.position, x, sp.ground(x, z), z, env.lightDir, (r * 2) / sun.shadow.mapSize.x);
     sun.position.copy(sun.target.position).addScaledVector(env.lightDir, shadowInit.distance);
-    if (shadowCfg.every > 1) sun.shadow.needsUpdate = !sun.shadow.map || frame % shadowCfg.every === 0;
+    const every = day < 0.05 && shadowCfg.nightEvery > shadowCfg.every ? shadowCfg.nightEvery : shadowCfg.every;
+    if (every > 1) sun.shadow.needsUpdate = !sun.shadow.map || frame % every === 0;
   }
 
   function dispose() {

@@ -85,6 +85,53 @@ test('preShow.warm compiles standalone RawShaderMaterial once and warms its scra
   preShow.dispose();
 });
 
+test('preShow.warm overlaps compileAsync and waits for beforeDraw before issuing the scratch draw', async () => {
+  const renderer = createMockRenderer();
+  let releaseBeforeDraw;
+  const beforeDraw = new Promise(resolve => {
+    releaseBeforeDraw = resolve;
+  });
+  const preShow = createPreShow({
+    renderer,
+    scene: new THREE.Scene(),
+    camera: new THREE.PerspectiveCamera(),
+    target: () => null,
+    painted: async () => {},
+  });
+
+  const pending = preShow.warm(undefined, { beforeDraw });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(renderer.compileAsyncCalls.length, 1, 'compileAsync starts immediately before beforeDraw resolves');
+  assert.equal(renderer.renders.length, 0, 'scratch draw waits until beforeDraw resolves');
+  releaseBeforeDraw();
+  await pending;
+  assert.equal(renderer.renders.length, 1, 'scratch draw runs once beforeDraw resolves');
+  preShow.dispose();
+});
+
+test('preShow.warm compileOnly compiles asynchronously without drawing until warm() runs later', async () => {
+  const renderer = createMockRenderer();
+  const preShow = createPreShow({
+    renderer,
+    scene: new THREE.Scene(),
+    camera: new THREE.PerspectiveCamera(),
+    target: () => null,
+    painted: async () => {},
+  });
+
+  await preShow.warm(undefined, { compileOnly: true });
+  assert.equal(renderer.compileAsyncCalls.length, 1, 'compileOnly runs compileAsync');
+  assert.equal(renderer.renders.length, 0, 'compileOnly skips the scratch draw');
+
+  await preShow.warm();
+  assert.equal(renderer.compileAsyncCalls.length, 1, 'second warm reuses compiled standalone material');
+  assert.equal(renderer.renders.length, 1, 'second warm executes the scratch draw once');
+
+  await preShow.warm();
+  assert.equal(renderer.renders.length, 1, 'repeated warm calls do not re-draw');
+  preShow.dispose();
+});
+
 test('preShow.prepare yields a frame between warming distinct pass targets for one mesh', async () => {
   const renderer = createMockRenderer();
   const scene = new THREE.Scene();
