@@ -471,8 +471,8 @@ if [ "$1" = --stop ]; then
   echo "STOP" >> ${JSON.stringify(callsLog)}
   exit 0
 fi
-printf '%s %s %s\\n' "$1" "$2" "$5" >> ${JSON.stringify(callsLog)}
-n=$(grep -c "^$1 .* $5$" ${JSON.stringify(callsLog)} || echo 0)
+printf '%s %s %s %s\\n' "$1" "$2" "$5" "\${SIM_NO_STILLS:-0}" >> ${JSON.stringify(callsLog)}
+n=$(grep -c "^$1 .* $5 " ${JSON.stringify(callsLog)} || echo 0)
 if [ "$5" = "probe=count" ]; then
   if [ "$n" = 1 ]; then
     echo "LOG note probe at harbour, medium: 40 40 40 frames shown"
@@ -512,7 +512,7 @@ fi
     calls.every(line => line.startsWith('location/harbour ')),
     'only harbour was measured, not citadel, and --no-stop skipped --stop',
   );
-  assert.deepEqual(calls, ['location/harbour 45 probe=count', 'location/harbour 45 probe=count']);
+  assert.deepEqual(calls, ['location/harbour 45 probe=count 1', 'location/harbour 45 probe=count 1']);
 
   // Without --smoke, full mode runs standing (45 s) AND flown (95 s) and calls --stop.
   fs.writeFileSync(callsLog, '');
@@ -523,9 +523,9 @@ fi
   );
   assert.equal(full.status, 0, full.stdout + full.stderr);
   assert.deepEqual(fs.readFileSync(callsLog, 'utf8').trim().split('\n'), [
-    'location/harbour 45 probe=count',
-    'location/harbour 45 probe=count',
-    'location/harbour 95 probe=route',
+    'location/harbour 45 probe=count 1',
+    'location/harbour 45 probe=count 1',
+    'location/harbour 95 probe=route 1',
     'STOP',
   ]);
 

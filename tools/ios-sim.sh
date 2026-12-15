@@ -23,6 +23,7 @@
 #   SIM_SERVE_SCRIPT     relative path to server script supporting SERVE_ENTRY (default: scripts/serve.py)
 #   SIM_WAIT             seconds this run waits its place in the queue for the turn before giving up (default: 1800)
 #   SIM_TURN_HELD        set when the caller already holds the turn directory for a sequential batch (the directory is required)
+#   SIM_NO_STILLS        non-empty: skip PNG screenshots (for log-only guards so a sluggish simulator screenshot never adds 60 s)
 #   SIM_CENSUS_CONTRACT  name of the page's contract global to instrument; writes <name>-programs.json through the server
 #   SIM_CENSUS_SETTLE    seconds after ready before the program census is returned (default: 4)
 #   SIM_INIT_SCRIPT      a JavaScript file put into the page before its own scripts (as program-pricer.cjs writes); what it
@@ -273,6 +274,7 @@ grep -q 'GET /app/main.js[^"]*" 200' "$asked" || {
 # a screenshot the simulator never answers (one hung for two hours on 11 December 2026, holding this Mac's one turn and every
 # lane queued behind it) is given up after a minute; the run goes on without that still
 shot() {
+  [ -z "${SIM_NO_STILLS:-}" ] || return 0
   perl -e 'alarm shift; exec @ARGV' "${SIM_SHOT_WAIT:-60}" xcrun simctl io "$udid" screenshot --type=png "$OUT/$name-$1.png" >/dev/null 2>&1 &&
     echo "sim: still $OUT/$name-$1.png" || echo "sim: no still $1 (the simulator did not answer in ${SIM_SHOT_WAIT:-60} s)" >&2
 }

@@ -123,9 +123,10 @@ def visit(sim_script, place, seconds, preset, probe, port=None, retries=4):
     Turn waiting, priority (`TURN_PRIORITY`) and competing-browser checks live inside `sim_script` (`ios-sim.sh` and
     `turn-queue.sh`) so a priority run is never starved outside the queue.
     """
-    env = None
+    env = dict(os.environ)
+    # phone-guard reads only WebKit LOG lines; skipping PNG captures avoids 60 s `simctl io screenshot` stalls.
+    env.setdefault("SIM_NO_STILLS", "1")
     if port is not None:
-        env = dict(os.environ)
         env["SIM_PORT"] = str(int(port))
     for attempt in range(retries):
         name = "guard-" + place.split("/")[-1]
