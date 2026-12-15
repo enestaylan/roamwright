@@ -314,6 +314,38 @@ test('an elevated crossing continues through both tower arches at deck height', 
   for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 2]) < 1.5) assert.ok(p[i + 1] <= deckY || p[i + 1] > deckY + 2.3);
 });
 
+test('a canal with a natural bed has no masonry sill at the mouth', () => {
+  const grey = new GB(),
+    orders = [];
+  createCanalNetwork().buildCanalNetwork(
+    { grey, orders, Y: () => 6 },
+    {
+      linedBed: false,
+      waterMaterial: 'river',
+      canals: [
+        {
+          pts: [
+            [0, 0],
+            [42, 0],
+          ],
+          width: 10,
+          ringStep: 0,
+        },
+      ],
+    },
+  );
+  assert.equal(orders[0].mat, 'river');
+  const { position, normal } = grey.parts(false);
+  let walls = 0;
+  for (let i = 0; i < position.length; i += 3) {
+    if (normal[i + 1] === 1) {
+      assert.ok(Math.abs(position[i + 2]) > 4.8);
+      walls++;
+    }
+  }
+  assert.ok(walls > 0);
+});
+
 test('lock water steps at the gate leaves all the way to their meeting point', () => {
   const { water } = createCanalNetwork().buildCanalNetwork(
     { grey: new GB(), Y: () => 8 },

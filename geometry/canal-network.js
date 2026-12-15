@@ -238,6 +238,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
    *   (chainages in metres, side +1 left or -1 right looking downstream, omit for both).
    * @param {number} [spec.streetY] - Height of the streets at the trench rim for a graded town.
    * @param {string} [spec.waterMaterial='pool'] - Order material key. Use the receiving river's material for open mouths.
+   * @param {boolean} [spec.linedBed=true] - Omit the masonry floor where the terrain already supplies the channel bed.
    * @param {Array<object>} [spec.highBridges] - Network-level elevated bridges.
    * @param {number} [spec.seed=7] - Seed for stone/timber colour variation.
    * @returns {{ canals: object[], water: object, decks: object[], locks: object[], bridges: object[], highBridges: object[] }}
@@ -412,7 +413,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
           streetY = Math.max(groundAt(run.a[0], run.a[1]), groundAt(run.b[0], run.b[1]), waterY + freeboard),
           wetTop = Math.min(streetY, waterY + 0.65);
 
-        course(stone, 0, w, footY, bedY, bedCol);
+        if (spec.linedBed !== false) course(stone, 0, w, footY, bedY, bedCol);
         course(water, 0, w, waterY, waterY, waterCol, gateInset(run.s0), gateInset(run.s1));
         if (!i && canal.closedStart) canalEnd(ctx, run, -1, w, wallW, towpath, footY, streetY);
         if (i === runs.length - 1 && canal.closedEnd) canalEnd(ctx, run, 1, w, wallW, towpath, footY, streetY);
