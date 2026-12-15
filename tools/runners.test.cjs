@@ -342,12 +342,12 @@ esac\nexit 0\n`,
   assert.ok(!fs.existsSync(quiet));
 });
 
-test('browser waits match process names, never a waiting shell that quotes the browser name', () => {
-  for (const file of ['ios-sim.sh', 'phone-guard.py']) {
-    const text = fs.readFileSync(path.join(TOOLS_DIR, file), 'utf8');
-    assert.doesNotMatch(text, /pgrep\s+-\w*f\w*\s+['"]?Google Chrome for Testing/, file);
-    assert.match(text, /pgrep -x 'Google Chrome for Testing'/, file);
-  }
+test('browser waits match process names in ios-sim.sh and phone-guard.py delegates busy waits to the turn queue', () => {
+  const simText = fs.readFileSync(path.join(TOOLS_DIR, 'ios-sim.sh'), 'utf8');
+  assert.doesNotMatch(simText, /pgrep\s+-\w*f\w*\s+['"]?Google Chrome for Testing/, 'ios-sim.sh');
+  assert.match(simText, /pgrep -x 'Google Chrome for Testing'/, 'ios-sim.sh');
+  const guardText = fs.readFileSync(path.join(TOOLS_DIR, 'phone-guard.py'), 'utf8');
+  assert.doesNotMatch(guardText, /pgrep\s/, 'phone-guard.py must not poll browsers outside turn-queue.sh');
 });
 
 test('speed-guard.sh dispatches m1 and shared modes cleanly and validates arguments', t => {
@@ -453,7 +453,7 @@ test('phone-guard.py parses baselines, extracts probe metrics, evaluates floors,
   assert.deepEqual(flownAsked['location/cove'], { least: 48, over100: 1, over50: 3 });
 });
 
-test('phone-guard.py --only scopes to named places, --smoke shortens windows, and a slow place retries once alone', t => {
+test('phone-guard.py --only scopes to named places, --smoke skips flown, and a slow place retries once alone (but not None)', t => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-phone-guard-retry-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const baseline = path.join(tmp, 'phone-baseline.yaml');
@@ -463,18 +463,22 @@ test('phone-guard.py --only scopes to named places, --smoke shortens windows, an
   );
   const callsLog = path.join(tmp, 'calls.log');
   const sim = path.join(tmp, 'sim.sh');
-  // Mock simulator: first flown call for harbour is slow (40 fps), second flown call is fast (54 fps); standing passes.
+  // Mock simulator: first standing call for harbour is slow (40 fps), second standing call is fast (58 fps).
   fs.writeFileSync(
     sim,
     `#!/bin/sh
-[ "$1" = --stop ] && exit 0
+if [ "$1" = --stop ]; then
+  echo "STOP" >> ${JSON.stringify(callsLog)}
+  exit 0
+fi
 printf '%s %s %s\\n' "$1" "$2" "$5" >> ${JSON.stringify(callsLog)}
 n=$(grep -c "^$1 .* $5$" ${JSON.stringify(callsLog)} || echo 0)
 if [ "$5" = "probe=count" ]; then
-  echo "LOG note probe at harbour, medium: 58 58 58 frames shown"
-elif [ "$n" = 1 ]; then
-  echo "LOG note probe route"
-  echo "LOG note flown leg1: 40 frames a second, 5 stood over 25 ms, 3 over 50, 0 over 100"
+  if [ "$n" = 1 ]; then
+    echo "LOG note probe at harbour, medium: 40 40 40 frames shown"
+  else
+    echo "LOG note probe at harbour, medium: 58 58 58 frames shown"
+  fi
 else
   echo "LOG note probe route"
   echo "LOG note flown leg1: 54 frames a second, 1 stood over 25 ms, 0 over 50, 0 over 100"
@@ -496,6 +500,7 @@ fi
       'location/harbour',
       '--only',
       '--smoke',
+      '--no-stop',
     ],
     { encoding: 'utf8' },
   );
@@ -505,9 +510,55 @@ fi
   const calls = fs.readFileSync(callsLog, 'utf8').trim().split('\n');
   assert.ok(
     calls.every(line => line.startsWith('location/harbour ')),
-    'only harbour was measured, not citadel',
+    'only harbour was measured, not citadel, and --no-stop skipped --stop',
   );
-  assert.deepEqual(calls, ['location/harbour 15 probe=count', 'location/harbour 35 probe=route', 'location/harbour 35 probe=route']);
+  assert.deepEqual(calls, ['location/harbour 45 probe=count', 'location/harbour 45 probe=count']);
+
+  // Without --smoke, full mode runs standing (45 s) AND flown (95 s) and calls --stop.
+  fs.writeFileSync(callsLog, '');
+  const full = spawnSync(
+    'python3',
+    [path.join(TOOLS_DIR, 'phone-guard.py'), '--baseline', baseline, '--sim', sim, '--places', 'location/harbour', '--only'],
+    { encoding: 'utf8' },
+  );
+  assert.equal(full.status, 0, full.stdout + full.stderr);
+  assert.deepEqual(fs.readFileSync(callsLog, 'utf8').trim().split('\n'), [
+    'location/harbour 45 probe=count',
+    'location/harbour 45 probe=count',
+    'location/harbour 95 probe=route',
+    'STOP',
+  ]);
+
+  // A visit that logs no measure fails after its smoke retries (2) without triggering another solo retry loop.
+  fs.writeFileSync(callsLog, '');
+  const emptySim = path.join(tmp, 'empty-sim.sh');
+  fs.writeFileSync(
+    emptySim,
+    `#!/bin/sh
+[ "$1" = --stop ] && exit 0
+printf '%s %s\\n' "$1" "$5" >> ${JSON.stringify(callsLog)}
+echo "LOG: 0 errors, 0 warnings, 0 performance problems in this run"
+`,
+    { mode: 0o755 },
+  );
+  const emptyRun = spawnSync(
+    'python3',
+    [
+      path.join(TOOLS_DIR, 'phone-guard.py'),
+      '--baseline',
+      baseline,
+      '--sim',
+      emptySim,
+      '--places',
+      'location/harbour',
+      '--only',
+      '--smoke',
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(emptyRun.status, 1, 'missing measure must fail');
+  assert.doesNotMatch(emptyRun.stdout, /retrying once alone/, 'None must not trigger solo retry');
+  assert.equal(fs.readFileSync(callsLog, 'utf8').trim().split('\n').length, 2, 'smoke retries at most twice when no measure is logged');
 
   // Verify --budget stops after elapsed time instead of running remaining places.
   fs.writeFileSync(callsLog, '');
@@ -544,6 +595,60 @@ echo "LOG note probe at harbour, medium: 58 58 58 frames shown"
   assert.equal(budgeted.status, 0, budgeted.stdout + budgeted.stderr);
   assert.match(budgeted.stdout, /reached 1 s budget/);
   assert.deepEqual(fs.readFileSync(callsLog, 'utf8').trim().split('\n'), ['location/harbour probe=count']);
+});
+
+test('ios-sim.sh --with-turn holds one turn with SIM_TURN_HELD=1 and TURN_PRIORITY=1 jumps ahead of normal waiters', t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-sim-with-turn-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const bin = path.join(tmp, 'bin');
+  fs.mkdirSync(bin, { recursive: true });
+  fs.writeFileSync(path.join(bin, 'pgrep'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  const quiet = path.join(tmp, 'quiet-here');
+  const turn = path.join(tmp, 'turn-here');
+  const orderLog = path.join(tmp, 'order.log');
+  const env = {
+    ...process.env,
+    PATH: `${bin}:${process.env.PATH}`,
+    SIM_REPO: tmp,
+    SIM_OUT: path.join(tmp, 'out'),
+    SIM_QUIET_FILE: quiet,
+    SIM_TURN_HERE: turn,
+    SIM_WAIT: '10',
+    TURN_POLL: '0.05',
+    TURN_PRIORITY: '',
+  };
+  const iosSim = path.join(TOOLS_DIR, 'ios-sim.sh');
+
+  // 1. Holds turn + quiet lock across inner command, preserves exit code, and releases both on exit.
+  const holdRes = spawnSync(
+    'sh',
+    [iosSim, '--with-turn', 'sh', '-c', 'test "$SIM_TURN_HELD" = 1 && test -d "$SIM_TURN_HERE" && test -f "$SIM_QUIET_FILE" && exit 7'],
+    { encoding: 'utf8', env },
+  );
+  assert.equal(holdRes.status, 7, holdRes.stderr);
+  assert.ok(!fs.existsSync(turn), 'turn directory released on exit');
+  assert.ok(!fs.existsSync(quiet), 'quiet lock released on exit');
+
+  // 2. While a holder runs (a lane's Chrome), a priority --with-turn run takes the next turn ahead of an earlier normal waiter.
+  // Each contender runs in its own `sh -c` process so each has its own PID (POSIX subshells share $$).
+  const script = `
+    set -eu
+    sh -c '. ${JSON.stringify(path.join(TOOLS_DIR, 'turn-queue.sh'))}; turn_take ${JSON.stringify(turn)} 10; quiet_take ${JSON.stringify(quiet)}; echo "holder-start" >> ${JSON.stringify(orderLog)}; sleep 0.6; echo "holder-end" >> ${JSON.stringify(orderLog)}; quiet_give ${JSON.stringify(quiet)}; turn_give ${JSON.stringify(turn)}' &
+    h=$!
+    until [ -f ${JSON.stringify(quiet)} ]; do sleep 0.02; done
+    TURN_PRIORITY= sh ${JSON.stringify(iosSim)} --with-turn sh -c 'echo normal >> ${orderLog}' &
+    n=$!
+    sleep 0.15
+    TURN_PRIORITY=1 sh ${JSON.stringify(iosSim)} --with-turn sh -c 'echo priority >> ${orderLog}' &
+    p=$!
+    wait "$h" "$n" "$p"
+  `;
+  const prioRes = spawnSync('sh', ['-c', script], { encoding: 'utf8', env });
+  assert.equal(prioRes.status, 0, prioRes.stdout + prioRes.stderr);
+  const order = fs.readFileSync(orderLog, 'utf8').trim().split('\n');
+  assert.deepEqual(order, ['holder-start', 'holder-end', 'priority', 'normal']);
+  assert.ok(!fs.existsSync(turn), 'turn directory clean after priority test');
+  assert.ok(!fs.existsSync(quiet), 'quiet lock clean after priority test');
 });
 
 test('ios-sim.sh checks its port only after it holds the turn, so a queued run waits instead of failing on the run before', () => {
