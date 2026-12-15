@@ -178,4 +178,8 @@ test('a land border with a fade broadens and lowers its ridges outward and eases
   const bent = landEdgeGrid({ sheet, heightAt: ridged, sea: 0, fade: { over: 2000, to: () => 10, wander: () => 1 } });
   assert.ok(at(bent, -900, -150) > at(bent, -900, 150), 'the ridge has moved toward -z, 300 m out');
   assert.equal(at(bent, -605, 0) > 300, true, 'and starts where the border has it');
+  // a shorter `spread` broadens a sharp scarp sooner past the border without lowering the far fade distance
+  const broader = landEdgeGrid({ sheet, heightAt: ridged, sea: 0, fade: { over: 2000, spread: 250, to: () => 10 } });
+  assert.ok(at(broader, -750, 0) < at(faded, -750, 0), 'shorter spread lowers the ridge crest sooner past the border');
+  assert.ok(at(broader, -750, 90) > at(faded, -750, 90), 'and spreads its flank wider beside it');
 });

@@ -100,3 +100,36 @@ test('terrainChunks.prepareAt warms newly created material batches', async () =>
   assert.equal(warmed.length, 1);
   assert.equal(warmed[0].material, matBed);
 });
+
+test('terrainChunks measures altitude above ground so standing on a high plateau keeps LOD 0 underfoot', () => {
+  const land = makeLand(2, 16, 10);
+  land.heights.fill(920);
+  const parent = new THREE.Group();
+  const camera = new THREE.PerspectiveCamera();
+  const material = new THREE.MeshStandardMaterial();
+  // Compare standing 2 m above a 920 m plateau against standing 2 m above a sea-level plain: both must keep LOD 0 underfoot.
+  const collectCounts = (landSheet, initialPosition) => {
+    const counts = [];
+    terrainChunks(new THREE.Group(), landSheet, material, {
+      camera,
+      createBatch: () => {
+        const group = new THREE.Group();
+        group.add = (_geometry, _start, count) => {
+          counts.push(count);
+          return counts.length;
+        };
+        group.remove = () => {};
+        return group;
+      },
+      distances: [300, 600, 1000],
+      initialPosition,
+    });
+    return counts;
+  };
+  const seaLevel = makeLand(2, 16, 10);
+  const seaCounts = collectCounts(seaLevel, { x: 80, y: 2, z: 80 });
+  const plateauCounts = collectCounts(land, { x: 80, y: 922, z: 80 });
+  const highCounts = collectCounts(land, { x: 80, y: 1820, z: 80 });
+  assert.equal(plateauCounts[0], seaCounts[0], 'nearest chunk on a 920 m plateau matches sea-level LOD 0 when eye is 2 m above ground');
+  assert.ok(highCounts[0] < plateauCounts[0], 'high flight above the plateau still coarsens LOD');
+});

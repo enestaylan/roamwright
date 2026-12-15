@@ -44,10 +44,11 @@ export const LAND_EDGE_SHAPE = {
  * @param {(x: number, z: number) => (number | null)} [options.covered] - The height to lay the grid at where another sheet is drawn over it, else null.
  * @param {number} [options.reach=3] - How many times the land's size the grid runs out each way.
  * @param {number} [options.rings=2] - How many of the coarse rings just past the land are drawn fine: more where a far shore must be followed.
- * @param {{ over: number, to: (x: number, z: number) => number, wander?: (x: number, z: number) => number }} [options.fade] - For a
+ * @param {{ over: number, spread?: number, to: (x: number, z: number) => number, wander?: (x: number, z: number) => number }} [options.fade] - For a
  * land whose ground runs to its border at its full height (a range or a plateau cut by the window) rather than settling to a plain
  * there: a border along land is carried out as the mean of the border either side, over a stretch as wide as the point lies past
- * it, so its ridges broaden and lower with distance, and eases to `to`'s height by `over` metres out. `wander` (-1 to 1, smooth)
+ * it, so its ridges broaden and lower with distance, and eases to `to`'s height by `over` metres out (`spread` metres over which
+ * the border cross-section blends into that broadened mean, defaulting to `over * 0.4`). `wander` (-1 to 1, smooth)
  * shifts that stretch along the border by up to half the point's distance past it, so the ridges bend as they run out rather
  * than keep the line of the grid. Without a fade a border along land is carried as it is, which suits a plain and a river's bed.
  * @param {Partial<typeof LAND_EDGE_SHAPE>} [options.shape] - Changes to {@link LAND_EDGE_SHAPE}.
@@ -110,7 +111,7 @@ export function landEdgeGrid({
     const ground = fade ? fade.to(x, z) : 0,
       mean = count ? sum / count : own;
     if (fade && Math.max(own, mean) > ground) {
-      const spread = lerp(own, mean, sstep(0, fade.over * 0.4, past));
+      const spread = lerp(own, mean, sstep(0, fade.spread ?? fade.over * 0.4, past));
       land = Math.max(lerp(spread, ground, sstep(0, fade.over, past)), ground);
     }
     if (margin === Infinity) return Math.max(land, across);
