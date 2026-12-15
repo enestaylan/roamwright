@@ -203,3 +203,98 @@ export function layEarthRows(builder, rows, tone) {
     }
   return laid;
 }
+
+/**
+ * Turns one or more row strips (from {@link rampRows}, {@link bankRows}, {@link ridgeRows} or custom strips) into indexed
+ * mesh arrays with smooth area-weighted normals (wound upward) and world-space UVs scaled by `grain`, ready for a ground
+ * shader that paints laid earth with the terrain's own colour, cover and grain.
+ * @param {number[][][][]} rowsList - List of row strips, each strip an array of equal-length rows of `[x, y, z]` points.
+ * @param {{ grain?: number }} [options] - `grain`: metres per UV repeat (matches `GROUND_CHUNKS.textureMetres`).
+ * @returns {{ position: Float32Array, normal: Float32Array, uv: Float32Array, index: Uint32Array }}
+ */
+export function earthRowArrays(rowsList, { grain = 9 } = {}) {
+  let vertCount = 0,
+    triCount = 0;
+  for (const rows of rowsList) {
+    if (!rows || rows.length < 2 || rows[0].length < 2) continue;
+    const cols = rows[0].length;
+    vertCount += rows.length * cols;
+    triCount += (rows.length - 1) * (cols - 1) * 2;
+  }
+  const position = new Float32Array(vertCount * 3),
+    normal = new Float32Array(vertCount * 3),
+    uv = new Float32Array(vertCount * 2),
+    index = new Uint32Array(triCount * 3),
+    invGrain = 1 / grain;
+  let vOff = 0,
+    iOff = 0;
+  const addTri = (ia, ib, ic) => {
+    const ax = position[ia * 3],
+      ay = position[ia * 3 + 1],
+      az = position[ia * 3 + 2],
+      ux = position[ib * 3] - ax,
+      uy = position[ib * 3 + 1] - ay,
+      uz = position[ib * 3 + 2] - az,
+      vx = position[ic * 3] - ax,
+      vy = position[ic * 3 + 1] - ay,
+      vz = position[ic * 3 + 2] - az;
+    let nx = uy * vz - uz * vy,
+      ny = uz * vx - ux * vz,
+      nz = ux * vy - uy * vx;
+    if (nx * nx + ny * ny + nz * nz < 1e-18) return;
+    if (ny < 0) {
+      nx = -nx;
+      ny = -ny;
+      nz = -nz;
+      const t = ib;
+      ib = ic;
+      ic = t;
+    }
+    index[iOff++] = ia;
+    index[iOff++] = ib;
+    index[iOff++] = ic;
+    for (const k of [ia, ib, ic]) {
+      normal[k * 3] += nx;
+      normal[k * 3 + 1] += ny;
+      normal[k * 3 + 2] += nz;
+    }
+  };
+  for (const rows of rowsList) {
+    if (!rows || rows.length < 2 || rows[0].length < 2) continue;
+    const cols = rows[0].length,
+      base = vOff;
+    for (let i = 0; i < rows.length; i++)
+      for (let j = 0; j < cols; j++) {
+        const p = rows[i][j],
+          v = vOff++;
+        position[v * 3] = p[0];
+        position[v * 3 + 1] = p[1];
+        position[v * 3 + 2] = p[2];
+        uv[v * 2] = p[0] * invGrain;
+        uv[v * 2 + 1] = p[2] * invGrain;
+      }
+    for (let i = 0; i < rows.length - 1; i++)
+      for (let j = 0; j < cols - 1; j++) {
+        const a = base + i * cols + j,
+          b = a + 1,
+          c = a + cols + 1,
+          d = a + cols;
+        addTri(a, b, c);
+        addTri(a, c, d);
+      }
+  }
+  for (let v = 0; v < vertCount; v++) {
+    const k = v * 3,
+      len = Math.hypot(normal[k], normal[k + 1], normal[k + 2]);
+    if (len > 1e-9) {
+      normal[k] /= len;
+      normal[k + 1] /= len;
+      normal[k + 2] /= len;
+    } else {
+      normal[k] = 0;
+      normal[k + 1] = 1;
+      normal[k + 2] = 0;
+    }
+  }
+  return { position, normal, uv, index: iOff === index.length ? index : index.subarray(0, iOff) };
+}
