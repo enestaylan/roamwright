@@ -58,7 +58,7 @@ function chunkArrays(positions, normals, colors, uv, m, bedY, horizon0, horizon1
  * Sample one level-of-detail chunk's grid, with skirts below its edges to hide cracks between resolutions.
  * A land may draw its mesh lower at some points (`sunkAt(k)`, metres), under an overlaid higher-resolution mesh.
  * Every returned typed array can be transferred to the page without copying.
- * @param {object} land - Heightfield arrays and optional `normalAt`/`sunkAt` callbacks.
+ * @param {object} land - Heightfield arrays and optional `normalAt`/`sunkAt` callbacks and `borderSkirt` (metres).
  * @param {number} ci - Chunk column.
  * @param {number} cj - Chunk row.
  * @param {number} lod - Level of detail; each level halves the sampled points.
@@ -66,10 +66,16 @@ function chunkArrays(positions, normals, colors, uv, m, bedY, horizon0, horizon1
  * @returns {object} Terrain attributes, indices and `[start, count, materialIndex]` groups.
  */
 export function buildChunkArrays(land, ci, cj, lod, textureMetres) {
-  const { cells, stride, spacing, x0, z0, heights, colors, bedY, sunkAt, horizon } = land;
+  const { cells, stride, spacing, x0, z0, heights, colors, bedY, sunkAt, horizon, borderSkirt = 0 } = land;
   const step = 1 << lod,
     n = cells / step,
-    m = n + 3;
+    m = n + 3,
+    lastChunk = (stride - 1) / cells - 1;
+  // An adjoining outer mesh can rise through an inclined skirt, leaving a slope in place of a visible vertical lip.
+  const west = ci === 0 ? -borderSkirt : 0,
+    east = ci === lastChunk ? borderSkirt : 0,
+    north = cj === 0 ? -borderSkirt : 0,
+    south = cj === lastChunk ? borderSkirt : 0;
   const positions = new Float32Array(m * m * 3),
     normals = new Float32Array(m * m * 3),
     chunkColors = new Float32Array(m * m * 3),
@@ -79,15 +85,17 @@ export function buildChunkArrays(land, ci, cj, lod, textureMetres) {
   let p = 0;
   for (let row = 0; row < m; row++) {
     const jj = clamp(row - 1, 0, n),
-      sb = row === 0 || row === m - 1;
+      sb = row === 0 || row === m - 1,
+      dz = row === 0 ? north : row === m - 1 ? south : 0;
     for (let column = 0; column < m; column++, p++) {
       const ii = clamp(column - 1, 0, n),
         skirt = sb || column === 0 || column === m - 1;
       const gi = ci * cells + ii * step,
         gj = cj * cells + jj * step,
         k = gj * stride + gi;
-      const x = x0 + gi * spacing,
-        z = z0 + gj * spacing;
+      const dx = column === 0 ? west : column === m - 1 ? east : 0,
+        x = x0 + gi * spacing + dx,
+        z = z0 + gj * spacing + dz;
       positions[p * 3] = x;
       positions[p * 3 + 1] = heights[k] - (skirt ? 5 + 5 * lod : 0) - (sunkAt ? sunkAt(k) : 0);
       positions[p * 3 + 2] = z;
