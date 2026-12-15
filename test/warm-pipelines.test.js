@@ -513,3 +513,28 @@ test('flush warms zero-range staged meshes, warmWhenEmpty meshes, and out-of-fru
   stagedGeo.dispose();
   behindGeo.dispose();
 });
+
+test('enqueue with immediate: true submits newly linked pipelines without waiting for an earlier fence', async t => {
+  const f = fixtures(t);
+  const warm = createPipelineWarmup({
+    renderer: f.renderer,
+    scene: f.scene,
+    camera: f.camera,
+    target: () => f.target,
+    place: () => f.scene.updateMatrixWorld(),
+  });
+  // First burst leaves an in-flight fence pending.
+  assert.equal(warm.enqueue({ batch: 1 }), 3);
+  assert.equal(f.renderer.renders.length, 1);
+  // Immediate enqueue drains remaining queued items right away without waiting for f.renderer.pass().
+  const lateGeo = new THREE.PlaneGeometry(1, 1);
+  lateGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(lateGeo.attributes.position.count * 3), 3));
+  const late = new THREE.Mesh(lateGeo, f.ground.material);
+  f.scene.add(late);
+  assert.equal(warm.enqueue({ batch: 4, immediate: true }), 1);
+  assert.equal(f.renderer.renders.length, 4, 'immediate enqueue drained remaining and newly added pipelines');
+  f.renderer.pass();
+  await f.settle();
+  warm.dispose();
+  late.geometry.dispose();
+});

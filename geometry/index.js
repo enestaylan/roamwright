@@ -47,8 +47,10 @@ export { createLandSheet, raisedWaterDepth } from './land-sheet.js';
 export {
   GROUND_GRAIN_METRES,
   GROUND_SQUARE_SLICES,
+  groundGeometryFromArrays,
   groundSkirtGeometry,
   groundSkirtGeometryAsync,
+  groundSquareArrays,
   groundSquareGeometry,
   groundSquareGeometryAsync,
   shadeGroundPoints,

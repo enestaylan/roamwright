@@ -337,8 +337,9 @@ export function growCrowdBatch(scene, batch, newMax) {
  *
  * @param {object} batch Crowd batch created by `createCrowdBatch`.
  * @param {boolean} [depthFirst=true] Whether the depth-first prepass mesh draws this frame.
+ * @param {boolean} [mirror=true] Whether planar water reflection may read `mesh.userData.mirrorBox` this frame.
  */
-export function flushCrowdBatch(batch, depthFirst = true) {
+export function flushCrowdBatch(batch, depthFirst = true, mirror = true) {
   const { mesh, first, rows, count, shadow, shadowRows } = batch;
   mesh.count = count;
   mesh.visible = count > 0;
@@ -359,7 +360,7 @@ export function flushCrowdBatch(batch, depthFirst = true) {
     }
   }
   if (count > 0) {
-    updateInstanceMirrorBox(mesh, count, 3.5);
+    if (mirror) updateInstanceMirrorBox(mesh, count, 3.5);
     mesh.instanceMatrix.clearUpdateRanges();
     mesh.instanceMatrix.addUpdateRange(0, count * 16);
     rows.clearUpdateRanges();
@@ -445,11 +446,11 @@ export function createFarCrowdPair(scene, far, walk, cap, crowdMaterial, label, 
 }
 
 /**
- * Allocates distant, remote, and (when `pressCapacity > 0`) press far crowd batch pairs, appends them to `batches`,
- * and returns the named batch handles. `pressCapacity` is the rows the press pair holds: the pressed members, or every member
- * where far figures may be drawn in the press form (`createCrowdBatches`' `farPress`).
+ * Allocates distant, remote, and (when `pressCapacity > 0` / `massCapacity > 0`) press and mass far crowd batch pairs,
+ * appends them to `batches`, and returns the named batch handles. `pressCapacity` is the rows the press pair holds;
+ * `massCapacity` is the rows the minimal distant mass pair holds (`createCrowdBatches`' `farMass`).
  */
-export function buildFarCrowdBatches(scene, fars, walkTextures, people, pressCapacity, crowdMaterial, batches) {
+export function buildFarCrowdBatches(scene, fars, walkTextures, people, pressCapacity, crowdMaterial, batches, massCapacity = 0) {
   const [unshadowed, distant] = createFarCrowdPair(scene, fars[0], walkTextures[0], people, crowdMaterial, 'Crowd distant', true);
   const [remoteUnshadowed, remote] = createFarCrowdPair(scene, fars[1], walkTextures[1], people, crowdMaterial, 'Crowd remote', true);
   batches.push(distant, unshadowed, remote, remoteUnshadowed);
@@ -459,5 +460,40 @@ export function buildFarCrowdBatches(scene, fars, walkTextures, people, pressCap
     ? createFarCrowdPair(scene, fars[2], walkTextures[2], pressCapacity, crowdMaterial, 'Crowd press', false)
     : [remoteUnshadowed, remote];
   if (hasPress) batches.push(press, pressUnshadowed);
-  return { distant, unshadowed, remote, remoteUnshadowed, press, pressUnshadowed };
+  const hasMass = fars.length > 3 && massCapacity > 0;
+  const [massUnshadowed, mass] = hasMass
+    ? createFarCrowdPair(scene, fars[3], walkTextures[3], massCapacity, crowdMaterial, 'Crowd mass', false)
+    : [pressUnshadowed, press];
+  if (hasMass) batches.push(mass, massUnshadowed);
+  return { distant, unshadowed, remote, remoteUnshadowed, press, pressUnshadowed, mass, massUnshadowed };
+}
+
+/** Tracks when distant `Crowd mass` GPU buffers may be reused (`every > 1`) versus rebuilt immediately. */
+export function createMassPacer() {
+  const lastPos = new THREE.Vector3(NaN, NaN, NaN),
+    lastDir = new THREE.Vector3(),
+    curDir = new THREE.Vector3();
+  let left = 0,
+    lastSpace = null,
+    lastSig = 0,
+    lastFov = 0,
+    lastGroups = -1;
+  return function shouldRefresh(every, camera, groups, spaceId, sig, force) {
+    if (every <= 1) return ((left = 0), true);
+    camera.getWorldDirection(curDir);
+    // Only force early refresh on camera cuts (>8 m, >16 deg, >2 deg FOV); smooth pans stay on cadence inside the padded frustum.
+    const cp = camera.position,
+      moved = cp.distanceToSquared(lastPos) > 64 || curDir.dot(lastDir) < 0.96 || Math.abs((camera.fov || 0) - lastFov) > 2;
+    if (force || moved || groups !== lastGroups || spaceId !== lastSpace || sig !== lastSig || --left <= 0) {
+      lastPos.copy(cp);
+      lastDir.copy(curDir);
+      lastFov = camera.fov || 0;
+      lastGroups = groups;
+      lastSpace = spaceId;
+      lastSig = sig;
+      left = force && every > 3 ? every - 1 : every; // stagger steady rebuilds off shadow/bloom/eye frames
+      return true;
+    }
+    return false;
+  };
 }

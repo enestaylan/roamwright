@@ -34,40 +34,11 @@ const DEFAULT_TEXTURES_PER_FRAME = 1;
 const DEFAULT_SHADOW_BATCH_SIZE = 2;
 
 /**
- * Create a paced GPU pre-show coordinator bound to one renderer and scene.
+ * Create a paced GPU pre-show coordinator bound to one renderer and scene: uploads textures and
+ * vertex buffers across frames within a shared byte budget, warms native pipelines in 1x1 format-
+ * matched scratch targets, and staggers `castShadow` enablement on reveal.
  *
- * Uploads hidden subtrees' textures and vertex buffers across frames within a shared byte budget,
- * optionally warms native render pipelines in a 1x1 format-matched offscreen target so no live
- * pixel is touched, and staggers `castShadow` enablement when a subtree is revealed.
- *
- * @param {object} options
- * @param {THREE.WebGLRenderer} options.renderer Active WebGL renderer.
- * @param {THREE.Scene} options.scene Main scene whose lights are used when warming live materials.
- * @param {THREE.Camera} options.camera Camera used for scene-attached pre-upload draws.
- * @param {() => THREE.WebGLRenderTarget | null} [options.target] Getter for the live scene render target
- *   (`null` when drawing straight to the default framebuffer). Used to format-match the 1x1 pipeline
- *   warm-up target so drivers reuse the compiled native pipeline state.
- * @param {() => Array<THREE.WebGLRenderTarget | null>} [options.passTargets] Getter for the other live targets the scene
- *   is drawn into (a planar reflection's, say). A native pipeline is per target format and sample count, so each mesh's
- *   `(material, layout)` is also warmed into a 1x1 target matching each of these, by material and pass rather than by
- *   what that pass currently shows: a pass that culls a mesh now (a mirror's bounds) builds its pipeline the first frame
- *   it draws it otherwise.
- * @param {object} [options.handOver] Optional shared frame byte-budget coordinator (`createHandOver`):
- *   `countHanded`, `frameFull`, `shareLeft`.
- * @param {() => Promise<void>} [options.painted] Resolves after the next painted frame (defaults to `nextFrame`).
- * @param {number} [options.layer=RENDER_LAYERS.warmDraw] Layer temporarily lent to one mesh and scene lights during upload.
- * @param {number} [options.maxBytesPerFrame=4e6] Fallback per-frame upload byte budget when `handOver` is omitted.
- * @param {number} [options.maxMeshesPerFrame=2] Default maximum meshes uploaded per frame.
- * @param {number} [options.maxTexturesPerFrame=1] Default maximum textures initialized per frame.
- * @param {number} [options.shadowBatchSize=2] Default shadow-casting meshes enabled per frame in `reveal`.
- * @returns {{
- *   prepare: (roots: THREE.Object3D | THREE.Object3D[], options?: object) => Promise<{ textures: number, geometries: number, bytes: number }>,
- *   reveal: (roots: THREE.Object3D | THREE.Object3D[], options?: object) => { done: Promise<void>, cancel: () => void, finish: () => void },
- *   warm: (signal?: AbortSignal) => Promise<void>,
- *   markUploaded: (resource: THREE.BufferGeometry | THREE.Texture) => void,
- *   isUploaded: (resource: THREE.BufferGeometry | THREE.Texture) => boolean,
- *   dispose: () => void,
- * }}
+ * @param {object} options Renderer, scene, camera, target/passTargets getters, handOver budget, and per-frame caps.
  */
 export function createPreShow({
   renderer,
@@ -88,6 +59,7 @@ export function createPreShow({
   const uploadedTextures = new WeakSet();
   const warmedPipelines = new Set();
   const compiledStandalone = new WeakSet();
+  let warmedStandalone = false;
 
   // Scratch resources reused across uploads to keep steady-state allocations at zero.
   const hiddenAncestors = [];
@@ -163,7 +135,9 @@ export function createPreShow({
 
   // Compiles and warms the standalone VBO-upload RawShaderMaterial into the 1x1 scratch target behind the loading bar,
   // so the first streamed geometry upload in flight never triggers a late shader compile or pipeline build.
-  async function warm(signal) {
+  // Pass `compileOnly: true` during early loading steps to compile asynchronously without issuing a mid-compile draw,
+  // then call `warm()` again once scene compiles finish to execute the 1x1 scratch draw once.
+  async function warm(signal, { beforeDraw = null, compileOnly = false } = {}) {
     ensureStandaloneRig();
     const uploadTarget = ensureScratchTarget();
     if (!compiledStandalone.has(scratchMaterial)) {
@@ -171,6 +145,12 @@ export function createPreShow({
       await compileOnTarget(renderer, uploadTarget, scratchScene, scratchCamera);
       signal?.throwIfAborted();
     }
+    if (compileOnly || warmedStandalone) return;
+    if (beforeDraw) {
+      await beforeDraw;
+      signal?.throwIfAborted();
+    }
+    warmedStandalone = true;
     drawIntoPixel(uploadTarget, () => renderer.render(scratchScene, scratchCamera));
   }
 
@@ -490,6 +470,7 @@ export function createPreShow({
     scratchMesh?.geometry?.dispose();
     scratchMaterial?.dispose();
     scratchScene = scratchCamera = scratchMaterial = scratchMesh = null;
+    warmedStandalone = false;
     warmedPipelines.clear();
   }
 

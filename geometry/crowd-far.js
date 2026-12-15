@@ -23,7 +23,8 @@ let cutsCache = null;
  * Detail-level presets for far crowd figures:
  * - `'distant'`: full silhouette seen past ~40 m.
  * - `'remote'`: reduced ring/segment mesh (~1/3 the triangles) seen past ~95 m.
- * - `'press'`: ultra-light silhouette (~92 triangles) for figures standing deep in a packed crowd press.
+ * - `'press'`: ultra-light silhouette (~116 triangles) for figures standing deep in a packed crowd press.
+ * - `'mass'`: minimal 3D silhouette (~24 triangles) for distant crowd masses where limbs are sub-pixel.
  */
 export function farCrowdCuts() {
   if (!cutsCache) {
@@ -48,6 +49,11 @@ export function farCrowdCuts() {
         arm: 3,
         leg: 3,
         head: new THREE.IcosahedronGeometry(0.5, 0),
+      },
+      mass: {
+        mass: true,
+        body: 3,
+        head: 3,
       },
     };
   }
@@ -137,9 +143,41 @@ function buildPressCrowd(cut, { dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS }
   return g;
 }
 
+function buildMassCrowd(cut, { dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS } = {}) {
+  const g = new GB();
+  g.sk = [];
+  g.sk2 = [];
+  g.skw = [];
+  g.tg = [];
+  const cloth = C(dyeColor),
+    lower = C(pantsColor),
+    hair = C(0x0000b2),
+    skin = [0.88, 0.85, 0.81];
+  // Minimal 3D silhouette (~24 tris) for distant ranks where limbs are sub-pixel, keeping height, shoulder width,
+  // tunic/lower/skin/hair palette channels, and root/leg/head bones so walks and kneeling poses bake identically.
+  loft(
+    g,
+    0,
+    0,
+    0,
+    [
+      limbRing(0.02, 0.15, 0.11, 0, lower, 7, 9, 0.5),
+      limbRing(0.84, 0.19, 0.135, 0, cloth, 0, 6, 0.72),
+      limbRing(1.46, 0.24, 0.125, 0, cloth, 0),
+    ],
+    cut.body,
+  );
+  g.tv = 1;
+  loft(g, 0, 0, 0, [limbRing(1.52, 0.07, 0.068, 0, skin, 1), limbRing(1.7, 0.095, 0.098, 0.005, skin, 1)], cut.head);
+  g.tv = 0;
+  loft(g, 0, 0, 0, [limbRing(1.69, 0.102, 0.105, -0.006, hair, 1), limbRing(1.81, 0.036, 0.04, -0.012, hair, 1)], cut.head);
+  return g;
+}
+
 function buildFarCrowd(level, { head = HEAD_PRESETS.man, dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS } = {}) {
   const U = plainUnitShapes();
   const cut = farCrowdCuts()[level];
+  if (cut.mass) return buildMassCrowd(cut, { dyeColor, pantsColor });
   if (cut.packed) return buildPressCrowd(cut, { dyeColor, pantsColor });
   const shoe = bootUpper(cut.end),
     g = new GB();
@@ -220,9 +258,9 @@ function buildFarCrowd(level, { head = HEAD_PRESETS.man, dyeColor = CROWD_DYE, p
 }
 
 /**
- * Builds the welded typed-array set for a faraway crowd figure (`'distant'`, `'remote'`, or `'press'`).
+ * Builds the welded typed-array set for a faraway crowd figure (`'distant'`, `'remote'`, `'press'`, or `'mass'`).
  *
- * @param {'distant'|'remote'|'press'} [level='distant'] Detail level.
+ * @param {'distant'|'remote'|'press'|'mass'} [level='distant'] Detail level.
  * @param {object} [options]
  * @param {object} [options.head=HEAD_PRESETS.man] Head sculpt preset.
  * @param {number} [options.dyeColor=CROWD_DYE] Tunic marker colour.
@@ -234,9 +272,9 @@ export function farCrowdArrays(level = 'distant', options = {}) {
 }
 
 /**
- * Builds the welded `THREE.BufferGeometry` for a faraway crowd figure (`'distant'`, `'remote'`, or `'press'`).
+ * Builds the welded `THREE.BufferGeometry` for a faraway crowd figure (`'distant'`, `'remote'`, `'press'`, or `'mass'`).
  *
- * @param {'distant'|'remote'|'press'} [level='distant'] Detail level.
+ * @param {'distant'|'remote'|'press'|'mass'} [level='distant'] Detail level.
  * @param {object} [options] Forwarded to `farCrowdArrays`.
  * @returns {THREE.BufferGeometry}
  */

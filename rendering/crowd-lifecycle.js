@@ -107,10 +107,12 @@ export function createCrowdLifecycle({
     return null;
   }
 
-  // the press form, where a crowd presses or where far figures may be drawn in it (the manager's `farPress`)
+  // the press and distant mass forms, where a crowd presses or where far figures may be drawn in them
   function ensurePressFigure() {
-    if (farFigures.length < 3 && (batchManager.farPress || hasPressCrowd()))
-      farFigures.push(farCrowdFigure('press', head ? { head } : undefined));
+    const farOptions = head ? { head } : undefined;
+    if (farFigures.length < 3 && (batchManager.farPress || batchManager.farMass || hasPressCrowd()))
+      farFigures.push(farCrowdFigure('press', farOptions));
+    if (farFigures.length < 4 && batchManager.farMass) farFigures.push(farCrowdFigure('mass', farOptions));
   }
 
   function hasPeople() {

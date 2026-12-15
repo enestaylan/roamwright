@@ -15,7 +15,7 @@ import { easeHeading, followRoutine as routineAt } from '../motion/crowd-routine
 import { trekToWater } from '../motion/crowd-water.js';
 import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';
 import { uploadCrowdPoses } from './crowd-rows.js';
-import { flushCrowdBatch } from './crowd-skinning.js';
+import { createMassPacer, flushCrowdBatch } from './crowd-skinning.js';
 import { crowdLens, crowdTier } from './crowd-levels.js';
 
 export { registerCrowd, registerCrowdPaced } from './crowd-register.js';
@@ -39,51 +39,7 @@ const _cc = new THREE.Color();
  * Creates a zero-allocation per-frame crowd updater bound to a world's camera, renderer,
  * clock, spaces, batches, visibility tester, alarms, poser, and herd renderer.
  *
- * @param {object} config
- * @param {THREE.PerspectiveCamera} config.camera Active camera.
- * @param {{ shadowMap?: { enabled: boolean }, properties?: { get: (texture: object) => object } }} [config.renderer] Renderer: asked
- *   whether its shadow map is on, and whether the card holds the pose texture yet. A renderer that does not say (or none at
- *   all) has the pose texture sent whole, as it always was.
- * @param {() => number} config.getTime Returns elapsed clock time in seconds.
- * @param {() => number} [config.getFrame] Returns current frame counter.
- * @param {() => boolean} [config.getShadowsEnabled] Returns true when directional shadows are active.
- * @param {() => { x: number, y: number, z: number }} config.getLightDir Returns unit direction toward the directional light.
- * @param {() => number} [config.getWaterLevel] Returns water surface height Y (metres).
- * @param {() => number} [config.getShadowRange] Returns shadow frustum half-extent (metres).
- * @param {() => number} [config.getShadowFar] Returns shadow frustum far depth (metres).
- * @param {() => { id: string, ground: (x: number, z: number) => number, colliders?: number }} config.getSpace Returns active space.
- * @param {() => number} [config.getCrowdQuality] Returns crowd density multiplier `(0, 1]`.
- * @param {() => number} [config.getDetailScale] Optional multiplier scaling near/medium/light LOD handover distances (defaults to `1`).
- * @param {() => boolean} [config.getStaggerLightPoses] Pose alternate light-tier rows each update. Newly visible rows always pose (default false).
- * @param {() => number} [config.getMaxLod] Optional cap on rigged crowd LOD tier `0..3` (`3` near, `2` medium, `1` light, `0` distant/remote only; defaults to `3`).
- * @param {() => number} [config.getMaxRigged] Optional soft cap on rigged crowd members posed per frame; smoothly tightens detail distance when exceeded (defaults to `Infinity`).
- * @param {() => number} [config.getRemoteScale] Optional multiplier scaling distant-to-remote and packed-press handover distances (defaults to `1`).
- * @param {() => number} [config.getCastWithin] Optional metres from the camera (at the crowds' reference lens, widened as theirs
- *   are by a zoomed camera) within which a person or beast casts a sun shadow; one farther is drawn in its batch outside the
- *   shadow map. A phone's preset keeps the shadow pass to the figures near enough for their shadow to show (defaults to
- *   `Infinity`: every figure in the shadow frustum casts).
- * @param {() => number} [config.getPressFrom] Optional metres from the camera (at the crowds' reference lens, widened as theirs
- *   are by a zoomed camera) beyond which a person in the remote tier is drawn in the packed press form, a few dozen triangles,
- *   where a figure is a few pixels tall. Needs the batches allocated with `farPress` (otherwise ignored); defaults to
- *   `Infinity`: the press form only for members a crowd marks as pressed.
- * @param {() => boolean} [config.getDepthFirst] Optional predicate controlling whether crowd depth-first prepass meshes draw (defaults to `true`).
- * @param {object[]} config.crowds Registered crowd groups array.
- * @param {ReturnType<import('./crowd-batches.js').createCrowdBatches>} config.batches Batch manager.
- * @param {ReturnType<import('./crowd-visibility.js').createCrowdVisibility>} config.visibility Frustum/shadow visibility helper.
- * @param {ReturnType<import('../motion/crowd-alarms.js').createCrowdAlarms>} config.alarms Alarm and stage watch helper.
- * @param {Function} config.crowdPose Crowd poser function.
- * @param {((g: object, sp: object) => void)|null} [config.fitWalk=null] Collider walk-fit function (`createWalkFit`).
- * @param {{ orderHerd: Function, raiseHerd: Function, herdBegin: Function, herdBeast: Function, herdEnd: Function }|null} [config.herds=null] Herd manager.
- * @param {(crowd: object) => number} [config.getAwayShare] Share `[0, 1]` of crowd members indoors at the current hour.
- * @param {() => number} [config.getMarketAway] Share `[0, 1]` of market workers absent at the current hour.
- * @param {() => boolean} [config.isTwilight] True during twilight windows (when twilight crews are active).
- * @param {() => boolean} [config.isClockTurned] True on a frame where the time-of-day clock jumped.
- * @param {(lead: number, trips: number) => number} [config.getWaterShare] Current herd water-trek share `[0, 1]`.
- * @param {(camera: THREE.Camera, view: THREE.Frustum) => boolean} [config.shouldReflect] True when planar reflection may show crowds.
- * @param {(crowd: object) => boolean} [config.isGateOpen] Optional gate predicate for conditional crowds (e.g. festivals).
- * @param {() => { x: number, z: number }|null} [config.getWatchTarget] Optional active focal target that crowds turn to watch.
- * @param {((x: number, y: number, z: number, s: number, d2: number) => void)|null} [config.onFootShade=null] Optional contact shadow callback for nearby people.
- * @param {((plate: any, x: number, y: number, z: number, r: number) => void)|null} [config.onMemberSeen=null] Optional nameplate/label visibility callback.
+ * @param {object} config Dependencies, LOD/culling getters (`getMassFrom`, `getMassEvery`, etc.), and crowd registries.
  */
 export function createCrowdUpdater({
   camera,
@@ -104,6 +60,8 @@ export function createCrowdUpdater({
   getRemoteScale = () => 1,
   getCastWithin = () => Infinity,
   getPressFrom = () => Infinity,
+  getMassFrom = () => Infinity,
+  getMassEvery = () => 1,
   getDepthFirst = () => true,
   crowds,
   batches,
@@ -135,6 +93,7 @@ export function createCrowdUpdater({
     remoteOut: 0,
     castWithinSq: Infinity,
     pressFromSq: Infinity,
+    massFromSq: Infinity,
   };
   const here = { x: 0, y: 0, z: 0, yaw: 0, speed: 0, travel: 0, head: 0, rest: 0, seen: 0, focus: undefined };
   const motion = crowdMotion();
@@ -149,10 +108,14 @@ export function createCrowdUpdater({
 
   // Packed rows change owners as figures enter or leave the rigged tiers. Remember only last update's light rows.
   const lightOwners = [];
+  const massPacer = createMassPacer();
   let staggerLight = false,
     riggedScale = 1,
     poseTextureId = -1,
-    poseParity = 0;
+    poseParity = 0,
+    refreshMass = true,
+    massPad = 0,
+    groupNonMass = false;
 
   function viewFrame() {
     const cp = camera.position;
@@ -189,6 +152,8 @@ export function createCrowdUpdater({
     view.castWithinSq = castWithin * castWithin;
     const pressFrom = getPressFrom() * lens;
     view.pressFromSq = pressFrom * pressFrom;
+    const massFrom = getMassFrom() * lens;
+    view.massFromSq = massFrom * massFrom;
     if (view.shadows) visibility.updateShadowFrame(currentLight, cp.x, currentSpace.ground(cp.x, cp.z), cp.z);
     visibility.updateFrustum(camera);
     view.reflect = shouldReflect(camera, visibility.view);
@@ -272,15 +237,17 @@ export function createCrowdUpdater({
         (press < 2 || (crowdPressShadow && g.pressShadow)) &&
         castsNear(x, y + 0.92 * scale, z) &&
         visibility.castsShadow(x, y + 0.92 * scale, z, radius, currentLight, currentShadowRange, currentShadowFar);
-    if (!visibility.inView(x, y + 0.92 * scale, z, radius, view.reflect, casts, currentLight, currentWater)) return;
-    const inCamera = visibility.inCamera !== false;
     const d2 = (x - cp.x) ** 2 + (y + 0.92 * scale - cp.y) ** 2 + (z - cp.z) ** 2;
+    const pad = b.farMass && d2 > view.massFromSq ? massPad : 0;
+    if (!visibility.inView(x, y + 0.92 * scale, z, radius + pad, view.reflect, casts, currentLight, currentWater)) return;
+    const inCamera = visibility.inCamera !== false;
     let batch = null;
     if (press) {
       const pressLens = view.lens * view.remoteScale,
         lens2 = pressLens * pressLens,
-        pressBatch = b.press || remote,
-        pressUnshadowed = b.pressUnshadowed || remoteUnshadowed;
+        useMass = b.farMass && d2 > view.massFromSq,
+        pressBatch = useMass ? b.mass : b.press || remote,
+        pressUnshadowed = useMass ? b.massUnshadowed : b.pressUnshadowed || remoteUnshadowed;
       if (press >= 2) {
         g.lod = 0;
         g.remote = true;
@@ -302,17 +269,24 @@ export function createCrowdUpdater({
       batch = g.lod
         ? variant.lod[3 - g.lod]
         : g.remote
-          ? b.farPress && d2 > view.pressFromSq
+          ? b.farMass && d2 > view.massFromSq
             ? casts
-              ? b.press
-              : b.pressUnshadowed
-            : casts
-              ? remote
-              : remoteUnshadowed
+              ? b.mass
+              : b.massUnshadowed
+            : b.farPress && d2 > view.pressFromSq
+              ? casts
+                ? b.press
+                : b.pressUnshadowed
+              : casts
+                ? remote
+                : remoteUnshadowed
           : casts
             ? distant
             : unshadowed;
     }
+    const isMass = b.farMass && (batch === b.mass || batch === b.massUnshadowed);
+    if (!isMass) groupNonMass = true;
+    else if (!refreshMass) return;
     const drawColour = inCamera || !batch.shadowRows;
     g.dir = easeHeading(g.dir, here.yaw, t - g.lastSeen, PERSON_TURN);
     g.lastSeen = t;
@@ -412,12 +386,6 @@ export function createCrowdUpdater({
     if (!active) return;
     const { batches: batchList } = active,
       cp = camera.position;
-    for (const batch of batchList) {
-      batch.count = 0;
-      batch.shadowCount = 0;
-      batch.minX = batch.minY = batch.minZ = Infinity;
-      batch.maxX = batch.maxY = batch.maxZ = -Infinity;
-    }
     const now = getTime();
     alarms.expire(now);
     const watch = getWatchTarget();
@@ -427,7 +395,26 @@ export function createCrowdUpdater({
     const marketGone = getMarketAway(),
       lamping = isTwilight(),
       turned = isClockTurned(),
-      crowdShare = getCrowdQuality();
+      crowdShare = getCrowdQuality(),
+      massEvery = active.farMass ? Math.max(1, Math.floor(getMassEvery())) : 1;
+    let stateSig = (Math.round(crowdShare * 100) << 1) | (lamping ? 1 : 0) | 0;
+    let hasUnsettled = false;
+    for (let group = 0; group < active.groupCount; group++) {
+      const c = crowds[group],
+        inReg = c.space === currentSpace.id && Math.hypot(cp.x - c.cx, cp.z - c.cz) < c.range && isGateOpen(c),
+        first = c.list[0];
+      if (inReg && first && first.out < 0) hasUnsettled = true;
+      stateSig = (stateSig * 31 + (inReg ? 1 : 0) + (first?.role ? first.role.length * 2 : 0)) | 0;
+    }
+    refreshMass = massPacer(massEvery, camera, active.groupCount, currentSpace.id, stateSig, turned || hasUnsettled);
+    massPad = massEvery > 1 ? 14 : 0;
+    for (const batch of batchList) {
+      if (!refreshMass && (batch === active.mass || batch === active.massUnshadowed)) continue;
+      batch.count = 0;
+      batch.shadowCount = 0;
+      batch.minX = batch.minY = batch.minZ = Infinity;
+      batch.maxX = batch.maxY = batch.maxZ = -Infinity;
+    }
     for (let group = 0; group < active.groupCount; group++) {
       const c = crowds[group];
       const distance = c.space === currentSpace.id ? Math.hypot(cp.x - c.cx, cp.z - c.cz) : Infinity;
@@ -443,12 +430,19 @@ export function createCrowdUpdater({
       if (!inRegion) {
         if (c.herd) herds.herdEnd(c.herd);
         c.near = false;
+        c.allMass = false;
         continue;
       }
       const snap = !c.near || turned;
       c.near = true;
       const count = Math.ceil(c.list.length * crowdShare),
         away = getAwayShare(c);
+      if (!refreshMass && c.allMass && !c.herd && c.lastAway === away) {
+        if (c.bodyPlate && onMemberSeen && c.bodyPlate.height > 0)
+          onMemberSeen(c.bodyPlate, c.bodyPlate.x, c.bodyPlate.y, c.bodyPlate.z, c.bodyPlate.height);
+        continue;
+      }
+      groupNonMass = false;
       for (let i = 0; i < count; i++) {
         const g = c.list[i],
           wanted = g.twilight ? lamping : (g.home === undefined || g.home >= away) && (g.market < 0 || g.market >= marketGone);
@@ -473,10 +467,17 @@ export function createCrowdUpdater({
         if (c.herd) drawBeast(c.herd, g);
         else drawPerson(g, c.kind, c.press || 0, c.pressShadow !== false);
       }
+      if (refreshMass) {
+        c.allMass = active.farMass && !c.herd && !groupNonMass && count > 0;
+        c.lastAway = away;
+      }
       if (c.herd) herds.herdEnd(c.herd);
     }
     const depthFirst = getDepthFirst();
-    for (const batch of batchList) flushCrowdBatch(batch, depthFirst);
+    for (const batch of batchList) {
+      if (!refreshMass && (batch === active.mass || batch === active.massUnshadowed)) continue;
+      flushCrowdBatch(batch, depthFirst, view.reflect);
+    }
     if (batches.poseTexture) uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
     const maxRigged = getMaxRigged();
     if (!Number.isFinite(maxRigged)) riggedScale = 1;

@@ -426,6 +426,35 @@ test('a frame bakes no longer than it is given, one body at least; the rest are 
   assert.equal(still.still(actors[2]), true);
 });
 
+test('a dynamic bake budget and sealNow seal open gatherings immediately during veiled arrivals', () => {
+  let limit = 0,
+    sealing = false;
+  const scene = new THREE.Scene(),
+    still = createStillCast({
+      scene,
+      material,
+      gatheringOf: a => a.gathering,
+      bakeMs: () => limit,
+      sealNow: () => sealing,
+      sealAfter: 90,
+    }),
+    actors = [actorAt(0), actorAt(2)];
+  for (const a of actors) still.keep(a);
+  assert.deepEqual(
+    actors.map(a => still.still(a)),
+    [true, false],
+    'tight dynamic budget defers the second body',
+  );
+  limit = Infinity;
+  still.settle();
+  assert.equal(still.still(actors[1]), true, 'uncapped dynamic budget bakes remaining bodies in one frame');
+  const [part] = still.gatherings.get('muster').parts;
+  assert.equal(part.open, true);
+  sealing = true;
+  still.settle();
+  assert.equal(part.open, false, 'sealNow seals open gatherings before reveal');
+});
+
 test('a hidden draw in the gatherings’ material is there for the start-up to compile', () => {
   const scene = new THREE.Scene(),
     own = new THREE.MeshLambertMaterial(),

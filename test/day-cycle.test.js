@@ -237,3 +237,36 @@ test('setFogFar tightens camera.far to fog extinction in quantized steps and res
   cycle.setFogFar(null);
   assert.equal(camera.far, baseFar, 'clearing fogFar restores base camera.far');
 });
+
+test('setFogFar applies groundMin and nightMax near ground while keeping aerial reach, and shadowCfg.nightEvery paces night shadows', () => {
+  const { space, state, cycle, camera } = makeFixture();
+  const baseFar = camera.far;
+  space.flyable = true;
+  space.env = { fog: 0.0025 };
+  cycle.env.flow = false;
+  cycle.env.time = 0.5; // noon
+  camera.position.set(0, 5, 0);
+  cycle.setFogFar({ extinction: 2.5, min: 1800, groundMin: 1100, nightMax: 750, max: 5000, step: 100 });
+  cycle.update(0.05);
+  assert.equal(camera.far, 1100, 'groundMin allows tighter far plane near the ground in daytime');
+  camera.position.set(0, 80, 0);
+  cycle.update(0.05);
+  assert.equal(camera.far, 1800, 'aerial height restores min horizon reach');
+  // Night at ground level clamps to nightMax
+  cycle.env.time = 0.0;
+  camera.position.set(0, 5, 0);
+  cycle.update(0.05);
+  assert.equal(camera.far, 750, 'nightMax clamps far plane at ground level under night darkness');
+  // shadowCfg.nightEvery paces directional shadows slower at night
+  cycle.sun.shadow.map = {};
+  cycle.shadowCfg.every = 4;
+  cycle.shadowCfg.nightEvery = 12;
+  state.frame = 4;
+  cycle.update(0.05);
+  assert.equal(cycle.sun.shadow.needsUpdate, false, 'skips frame 4 at night under nightEvery=12');
+  state.frame = 12;
+  cycle.update(0.05);
+  assert.equal(cycle.sun.shadow.needsUpdate, true, 'updates on frame 12 at night under nightEvery=12');
+  cycle.setFogFar(null);
+  assert.equal(camera.far, baseFar);
+});

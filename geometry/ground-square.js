@@ -6,8 +6,10 @@
  * @module
  */
 import * as THREE from 'three';
-import { SRGB2LIN } from '../math/color.js';
+import { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints } from './ground-square-arrays.js';
 import { terrainExtension } from './terrain-extension.js';
+
+export { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints };
 
 /** How much is done between two breaths of the async forms. */
 export const GROUND_SQUARE_SLICES = Object.freeze({
@@ -16,37 +18,6 @@ export const GROUND_SQUARE_SLICES = Object.freeze({
   /** Triangles summed into the vertex normals per breath. */
   triangles: 32768,
 });
-
-/** Metres of ground one repeat of the grain coordinates covers. */
-export const GROUND_GRAIN_METRES = 9;
-
-/**
- * Shapes vertices [from, to) of a ground laid out flat: each vertex's height from `heightAt(x, z)`, its grain coordinates (x and z
- * over {@link GROUND_GRAIN_METRES}) and its linear colour from `tint(x, z, height)`, given in sRGB 0 to 255.
- * @param {Float32Array} positions Vertex positions [x, y, z, ...]; each y is written.
- * @param {Float32Array} uvs Grain coordinates [u, v, ...], written.
- * @param {Float32Array} colors Linear colours [r, g, b, ...], written.
- * @param {number} from First vertex.
- * @param {number} to One past the last vertex.
- * @param {(x: number, z: number) => number} heightAt Height in metres.
- * @param {(x: number, z: number, height: number) => number[]} tint sRGB colour [r, g, b], 0 to 255 (clamped and floored).
- */
-export function shadeGroundPoints(positions, uvs, colors, from, to, heightAt, tint) {
-  for (let v = from; v < to; v++) {
-    const i = v * 3,
-      k = v * 2,
-      x = positions[i],
-      z = positions[i + 2],
-      h = heightAt(x, z),
-      c = tint(x, z, h);
-    positions[i + 1] = h;
-    uvs[k] = x / GROUND_GRAIN_METRES;
-    uvs[k + 1] = z / GROUND_GRAIN_METRES;
-    colors[i] = SRGB2LIN[Math.max(0, Math.min(255, c[0] | 0))];
-    colors[i + 1] = SRGB2LIN[Math.max(0, Math.min(255, c[1] | 0))];
-    colors[i + 2] = SRGB2LIN[Math.max(0, Math.min(255, c[2] | 0))];
-  }
-}
 
 /**
  * Vertex normals of an indexed triangle mesh on flat arrays (the same area-weighted sum as Three's `computeVertexNormals`),
@@ -227,5 +198,20 @@ export async function groundSkirtGeometryAsync({ square, centerX, centerZ, size,
   await breathe();
   await computeNormalsAsync(geometry, breathe);
   matchEdge(geometry, square, boundary);
+  return geometry;
+}
+
+/**
+ * Wraps a typed-array pack returned by {@link groundSquareArrays} back into a `THREE.BufferGeometry`.
+ * @param {{ position: Float32Array, normal: Float32Array, uv: Float32Array, color: Float32Array, index: ArrayLike<number> | null }} arrays
+ * @returns {THREE.BufferGeometry}
+ */
+export function groundGeometryFromArrays({ position, normal, uv, color, index }) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geometry.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  if (index) geometry.setIndex(new THREE.BufferAttribute(index, 1));
   return geometry;
 }

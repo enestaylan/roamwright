@@ -72,11 +72,12 @@ function levelWeights(bloom) {
  * @param {object} [options]
  * @param {() => number} [options.getFrame] Returns the current frame index for cadence skipping.
  * @param {() => number} [options.getEvery] Redraws bloom every Nth frame (`1` draws every frame; first frame and resizes always draw).
+ * @param {number} [options.phase=1] Frame phase offset when `every > 1`, staggered off frame 0 so bloom does not collide with paced shadows.
  * @returns {object} The pass, for the composer, with its `levels` ({@link BloomLevel}), the `weights` the final pass reads (one
  *   vector a level) and the `baseWeights` they come from, the `cap` on brightness and the `dazzle` as uniforms, and
  *   `setDazzle(amount)`, which widens the low levels for the glare of bright daylight.
  */
-export function createBloomPass(shaders, sceneRT, { getFrame = () => 0, getEvery = () => 1 } = {}) {
+export function createBloomPass(shaders, sceneRT, { getFrame = () => 0, getEvery = () => 1, phase = 1 } = {}) {
   const quad = fullScreen(null),
     mesh = quad.children[0],
     cam = quadCamera();
@@ -140,7 +141,7 @@ export function createBloomPass(shaders, sceneRT, { getFrame = () => 0, getEvery
     },
     render(passRenderer) {
       const every = Math.max(1, getEvery() | 0);
-      if (drawn && every > 1 && getFrame() % every !== 0) return;
+      if (drawn && every > 1 && getFrame() % every !== phase % every) return;
       drawn = true;
       let from = sceneRT.texture;
       for (const l of levels) {

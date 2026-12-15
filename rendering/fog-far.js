@@ -32,17 +32,23 @@ export function createFogFarClipper(camera) {
     if (!cfg) restore();
   }
 
-  function update(space, fog) {
+  function update(space, fog, day = 1) {
     if (!cfg) return;
     if (!space?.flyable || !fog || !(fog.density > 0)) {
       restore();
       return;
     }
     const above = Math.max(0, camera.position.y - (space.waterLevel ?? 0));
+    const groundY = typeof space.ground === 'function' ? space.ground(camera.position.x, camera.position.z) : 0;
+    const overGround = Math.max(0, camera.position.y - groundY);
     const effDensity = fog.density * Math.exp(-above * (cfg.heightScale ?? 0.0015));
     const step = cfg.step ?? 100;
     const raw = (cfg.extinction ?? 2.7) / Math.max(effDensity, 1e-6);
-    const targetFar = clamp(Math.round(raw / step) * step, cfg.min ?? 1800, cfg.max ?? baseFar);
+    const maxFar = cfg.max ?? baseFar;
+    const nightCap = cfg.nightMax && day < 0.05 && overGround < 40 ? cfg.nightMax : maxFar;
+    const minFar = cfg.groundMin && overGround < 35 ? cfg.groundMin : (cfg.min ?? 1800);
+    const cap = Math.min(maxFar, nightCap);
+    const targetFar = clamp(Math.round(raw / step) * step, Math.min(minFar, cap), cap);
     if (camera.far !== targetFar) {
       camera.far = targetFar;
       camera.updateProjectionMatrix();

@@ -142,8 +142,9 @@ export function createScenePass(chain, taa) {
       else if (particlesShown(chain.fxScene)) drawOcclusion(chain, passRenderer, finalUniforms, 0);
       drawParticlesOver(chain, passRenderer, sceneRT);
       if (taa) steadyLens();
-      const eyeEvery = Math.max(1, post.eyeEvery | 0);
-      if (eye.last === 0 || eyeEvery <= 1 || chain.getFrame() % eyeEvery === 0) adaptEye(passRenderer, sceneRT.texture);
+      const eyeEvery = Math.max(1, post.eyeEvery | 0),
+        eyePhase = eyeEvery > 2 ? 2 : 1;
+      if (eye.last === 0 || eyeEvery <= 1 || chain.getFrame() % eyeEvery === eyePhase) adaptEye(passRenderer, sceneRT.texture);
       finalUniforms.tEye.value = eye.level;
       finalUniforms.uEye.value.x = chain.expectedLogLuminance();
       drawFocus(chain, passRenderer);
