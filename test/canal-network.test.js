@@ -129,8 +129,8 @@ test('town-plan keepCanals and layTown keep lots and lanes off canal water witho
         },
       ],
       districts: [
-        { id: 'west', u0: -70, u1: -4, v0: 10, v1: 110, lane: 3.4, spacing: 26, cobbled: true },
-        { id: 'east', u0: 4, u1: 70, v0: 10, v1: 110, lane: 3.4, spacing: 26, cobbled: true },
+        { id: 'west', u0: -70, u1: -4, v0: 10, v1: 110, lane: 3.4, lanes: 22, alleys: 24, crook: 4, cobbled: true },
+        { id: 'east', u0: 4, u1: 70, v0: 10, v1: 110, lane: 3.4, lanes: 22, alleys: 24, crook: 4, cobbled: true },
       ],
     },
   };
@@ -155,6 +155,15 @@ test('town-plan keepCanals and layTown keep lots and lanes off canal water witho
   const withCanal = layTown({ ...basePlan, canals }, mulberry32(42));
   for (let v = 14; v <= 106; v += 4) {
     assert.equal(withCanal.at(28, v), TOWN_CELL.KEPT, `canal centreline at v=${v} stays KEPT even across streets`);
+  }
+  const lanes = withCanal.lines.filter(l => l.kind === 'lane');
+  assert.ok(lanes.length > 0);
+  for (const line of lanes) {
+    for (let i = 1; i < line.pts.length; i++) {
+      const [u, v] = line.pts[i - 1],
+        [x, y] = line.pts[i];
+      for (let j = 0; j <= 20; j++) assert.notEqual(withCanal.at(u + ((x - u) * j) / 20, v + ((y - v) * j) / 20), TOWN_CELL.KEPT);
+    }
   }
   const lots = townLots(withCanal, mulberry32(99));
   const footprints = canalFootprints(canals);
