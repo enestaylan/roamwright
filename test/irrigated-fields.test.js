@@ -130,7 +130,7 @@ describe('createIrrigatedFieldSurface', () => {
     const u = surface.uniforms(
       [
         { x: 10, z: -20, yaw: 0.5, plan: { half: 80, depth: 120 } },
-        { x: 400, z: 200, yaw: 0, plan: { half: 90, depth: 140, fieldsReach: [200, 290] } },
+        { x: 500, z: 300, yaw: 0, plan: { half: 100, depth: 150, fieldsFrom: [60, 120], fieldsReach: [200, 290] } },
       ],
       {
         windDrift: { value: new THREE.Vector2() },
@@ -143,10 +143,17 @@ describe('createIrrigatedFieldSurface', () => {
     assert.equal(u.uFieldCity.value[2].x, 1e9);
     assert.equal(u.uFieldPlan.value[0].x, 80);
     assert.equal(u.uFieldPlan.value[0].y, 120);
-    assert.equal(u.uFieldPlan.value[0].z, IRRIGATED_FIELDS.reach[0]);
-    assert.equal(u.uFieldPlan.value[0].w, IRRIGATED_FIELDS.reach[1]);
-    assert.equal(u.uFieldPlan.value[1].z, 200);
-    assert.equal(u.uFieldPlan.value[1].w, 290);
+    assert.equal(u.uFieldPlan.value[0].z, IRRIGATED_FIELDS.from[0]);
+    assert.equal(u.uFieldPlan.value[0].w, IRRIGATED_FIELDS.from[1]);
+    assert.equal(u.uFieldPlan.value[1].z, 60);
+    assert.equal(u.uFieldPlan.value[1].w, 120);
+    assert.equal(u.uFieldReach.value[0].x, IRRIGATED_FIELDS.reach[0]);
+    assert.equal(u.uFieldReach.value[0].y, IRRIGATED_FIELDS.reach[1]);
+    assert.equal(u.uFieldReach.value[1].x, 200);
+    assert.equal(u.uFieldReach.value[1].y, 290);
+    assert.ok(surface.pars.includes('uniform vec4 uFieldPlan[4]'));
+    assert.ok(surface.pars.includes('uniform vec2 uFieldReach[4]'));
+    assert.ok(surface.fields.includes('smoothstep(uFieldPlan[i].z, uFieldPlan[i].w, outside)'));
   });
 });
 

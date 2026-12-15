@@ -202,7 +202,7 @@ export function createIrrigatedFieldSurface({
   // The declarations and helpers the fields need in the fragment shader's head: the cities' frames, a coordinate hash and value
   // noise in whole numbers as the page has them, and the share of a pixel a thin band covers.
   const FIELD_PARS = `/* glsl */
-      uniform vec4 uFieldCity[${CITIES}]; uniform vec4 uFieldPlan[${CITIES}]; uniform vec2 uWindDrift; uniform vec3 uSky; uniform float uFieldGrid; uniform float uFieldRainfed;
+      uniform vec4 uFieldCity[${CITIES}]; uniform vec4 uFieldPlan[${CITIES}]; uniform vec2 uFieldReach[${CITIES}]; uniform vec2 uWindDrift; uniform vec3 uSky; uniform float uFieldGrid; uniform float uFieldRainfed;
       float gWater = 0.0;                                         // how far the pixel is a canal's water
       float fieldHash(int ix, int iz, int seed) {                 // a coordinate hash, to the bit, as the page's
         uint h = uint(ix) * 374761393u + uint(iz) * 668265263u + uint(seed + ${WORLD_SEED}) * 1442695041u;
@@ -241,13 +241,13 @@ export function createIrrigatedFieldSurface({
         for (int i = 0; i < ${CITIES}; i++) {
           if (uFieldCity[i].x > 1e8) break;
           vec2 c = cityAt(uFieldCity[i], vWP.xz);
-          vec4 plan = uFieldPlan[i];
-          float outside = max(max(abs(c.x) - plan.x, c.y - plan.y), -c.y);
-          float reachScale = plan.w / ${f(REACH[1])};
-          if (outside <= ${f(FROM[0])} || outside >= plan.w + ${f(WANDER_REACH)} * reachScale) continue;
+          float outside = max(max(abs(c.x) - uFieldPlan[i].x, c.y - uFieldPlan[i].y), -c.y);
+          vec2 reach = uFieldReach[i];
+          float reachScale = reach.y / ${f(REACH[1])};
+          if (outside <= uFieldPlan[i].z || outside >= reach.y + ${f(WANDER_REACH)} * reachScale) continue;
           if (!hasWander) { fWander = (fieldNoise(vWP.xz / ${f(WANDER_SPAN)}, ${WANDER_SEED}) - 0.5) * ${f(2 * WANDER_REACH)}; hasWander = true; }
           float w = fWander * reachScale;
-          float k = smoothstep(${f(FROM[0])}, ${f(FROM[1])}, outside) * (1.0 - smoothstep(plan.z + w, plan.w + w, outside));
+          float k = smoothstep(uFieldPlan[i].z, uFieldPlan[i].w, outside) * (1.0 - smoothstep(reach.x + w, reach.y + w, outside));
           if (k > fBest) { fBest = k; fCi = i; }
           if (fBest == 1.0) break;
         }
@@ -351,15 +351,19 @@ export function createIrrigatedFieldSurface({
   // headlands for canals, no flooded basins).
   function uniforms(frames, { windDrift, sky, grid = false, rainfed = false }) {
     const city = Array.from({ length: CITIES }, () => new THREE.Vector4(NOWHERE, NOWHERE, 1, 0)),
-      plan = Array.from({ length: CITIES }, () => new THREE.Vector4(0, 0, REACH[0], REACH[1]));
+      plan = Array.from({ length: CITIES }, () => new THREE.Vector4(0, 0, FROM[0], FROM[1])),
+      reach = Array.from({ length: CITIES }, () => new THREE.Vector2(REACH[0], REACH[1]));
     frames.forEach((frame, i) => {
+      const from = frame.plan.fieldsFrom ?? FROM,
+        end = frame.plan.fieldsReach ?? REACH;
       city[i].set(frame.x, frame.z, Math.cos(frame.yaw), Math.sin(frame.yaw));
-      const reach = frame.plan.fieldsReach ?? REACH;
-      plan[i].set(frame.plan.half, frame.plan.depth, reach[0], reach[1]);
+      plan[i].set(frame.plan.half, frame.plan.depth, from[0], from[1]);
+      reach[i].set(end[0], end[1]);
     });
     return {
       uFieldCity: { value: city },
       uFieldPlan: { value: plan },
+      uFieldReach: { value: reach },
       uWindDrift: windDrift,
       uSky: sky,
       uFieldGrid: { value: grid ? 1 : 0 },
