@@ -10,8 +10,11 @@
 #   turn_take <dir> [most seconds, default 1800] [busy command]   # 0 holding the turn, 2 if it did not come in time
 #   turn_give <dir>
 #   turn_held <dir>                                               # 0 when a live holder holds <dir> (sweeps dead first)
-#   turn_priority_waiting <dir>                                   # 0 when a live priority waiter (TURN_PRIORITY) is queued
-#   turn_yield <dir> [most seconds] [busy command] [quiet...]     # yield held turn to queued priority waiters, keeping place
+#   turn_priority_waiting <dir>                                   # 0 when a live priority waiter (TURN_PRIORITY) or active gate is present
+#   turn_yield <dir> [most seconds] [busy command] [quiet...]     # yield held turn to queued priority waiters or active gate, keeping place
+#   gate_held <dir>                                               # 0 when any live gate marker exists in <dir> (sweeps dead first)
+#   gate_wait <dir> [label]                                       # wait while a gate holds <dir> (no-op with TURN_PRIORITY; never times out)
+#   gate_renice_local <turn-dir> [jobs-dir] [nice]                # renice running non-priority local turn + registered job trees (default +15)
 #   quiet_take <file> [pid]                                       # atomically writes holder pid into a quiet lock file
 #   quiet_held <file>                                             # 0 when held by a live holder (sweeps dead with notice)
 #   quiet_give <file> [pid]                                       # removes <file> unless another live holder owns it
@@ -73,7 +76,7 @@ _turn_sweep() {
   if [ -n "$_turn_pid" ]; then
     if ! _turn_alive "$_turn_pid"; then
       if [ "$(_turn_read_pid "$1/pid")" = "$_turn_pid" ]; then
-        rm -f "$1/pid" "$1/for"
+        rm -f "$1/pid" "$1/for" "$1/kind"
         rmdir "$1" 2>/dev/null && echo "removed a stale $1 left by pid $_turn_pid" >&2
       fi
     fi
@@ -89,6 +92,83 @@ turn_held() {
   _turn_check=$(_turn_path "$1")
   _turn_sweep "$_turn_check"
   [ -d "$_turn_check" ]
+}
+
+# 0 when any live gate marker file exists in <dir> (sweeps dead or >20 min unowned markers with a notice on stderr).
+gate_held() {
+  _gate_dir=${1:-}
+  [ -n "$_gate_dir" ] && [ -d "$_gate_dir" ] || return 1
+  _gate_live=0
+  for _gate_f in "$_gate_dir"/*; do
+    [ -f "$_gate_f" ] || continue
+    _gate_pid=$(_turn_read_pid "$_gate_f")
+    if [ -n "$_gate_pid" ]; then
+      if _turn_alive "$_gate_pid"; then
+        _gate_live=1
+      elif [ "$(_turn_read_pid "$_gate_f")" = "$_gate_pid" ] && rm "$_gate_f" 2>/dev/null; then
+        echo "removed a stale $_gate_f left by pid $_gate_pid" >&2
+      fi
+    elif [ -n "$(find "$_gate_f" -maxdepth 0 -mmin +20 2>/dev/null)" ]; then
+      rm "$_gate_f" 2>/dev/null && echo "removed a stale $_gate_f left by pid unknown" >&2
+    else
+      _gate_live=1
+    fi
+  done
+  [ "$_gate_live" = 1 ]
+}
+
+# Non-priority callers wait while a live gate holds <dir> without timing out, logging wait and resume notices to stderr.
+gate_wait() {
+  [ -z "${TURN_PRIORITY:-}" ] || return 0
+  _gw_dir=${1:-}
+  _gw_label=${2:-${TURN_LABEL:-turn}}
+  [ -n "$_gw_dir" ] || return 0
+  gate_held "$_gw_dir" || return 0
+  _gw_began=$(date +%s)
+  echo "$_gw_label: waiting for a running gate to finish" >&2
+  while gate_held "$_gw_dir"; do
+    sleep "${TURN_POLL:-2}"
+  done
+  _gw_waited=$(($(date +%s) - _gw_began))
+  echo "$_gw_label: waited ${_gw_waited} s for a running gate; resuming" >&2
+  return 0
+}
+
+_turn_renice_tree() {
+  _rt_root=$1
+  _rt_nice=${2:-15}
+  _turn_alive "$_rt_root" || return 0
+  _rt_pids=$(ps -Ao pid=,ppid= 2>/dev/null | awk -v r="$_rt_root" '{ par[$1] = $2; a[++n] = $1 } END { print r; for (i = 1; i <= n; i++) { x = a[i]; if (x == r) continue; c = x; while (c > 1) { if (c == r) { print x; break } c = par[c] } } }')
+  for _rt_p in $_rt_pids; do
+    [ "$_rt_p" = "$$" ] || renice "+$_rt_nice" -p "$_rt_p" >/dev/null 2>&1 || true
+  done
+}
+
+# Renice running non-priority local turn holder (if any) and every registered local job in <jobs-dir> (sweeping dead files).
+gate_renice_local() {
+  _gr_turn=${1:-}
+  _gr_jobs=${2:-}
+  _gr_nice=${3:-15}
+  if [ -n "$_gr_turn" ]; then
+    _gr_tpath=$(_turn_path "$_gr_turn")
+    _turn_sweep "$_gr_tpath"
+    if [ -d "$_gr_tpath" ] && [ "$(cat "$_gr_tpath/kind" 2>/dev/null)" != priority ]; then
+      _gr_tp=$(_turn_read_pid "$_gr_tpath/pid")
+      [ -z "$_gr_tp" ] || _turn_renice_tree "$_gr_tp" "$_gr_nice"
+    fi
+  fi
+  if [ -n "$_gr_jobs" ] && [ -d "$_gr_jobs" ]; then
+    for _gr_f in "$_gr_jobs"/*; do
+      [ -f "$_gr_f" ] || continue
+      _gr_p=$(_turn_read_pid "$_gr_f")
+      if [ -n "$_gr_p" ] && _turn_alive "$_gr_p"; then
+        _turn_renice_tree "$_gr_p" "$_gr_nice"
+      else
+        rm -f "$_gr_f" 2>/dev/null || true
+      fi
+    done
+  fi
+  return 0
 }
 
 quiet_take() {
@@ -150,14 +230,31 @@ turn_take() {
   _turn_for=${TURN_FOR:-$PWD}
   echo "$_turn_for" >"$_turn_mine"
   _turn_start=$(date +%s)
+  _turn_gw_began=
   while :; do
     _turn_sweep "$_turn_dir"
     [ -e "$_turn_mine" ] || echo "$_turn_for" >"$_turn_mine" # swept by a mistaken sweep: keep the place
+    if [ -z "${TURN_PRIORITY:-}" ] && [ -n "${TURN_GATE_DIR:-}" ] && gate_held "$TURN_GATE_DIR"; then
+      if [ -z "$_turn_gw_began" ]; then
+        _turn_gw_began=$(date +%s)
+        echo "${TURN_LABEL:-turn}: waiting for a running gate to finish" >&2
+      fi
+      sleep "${TURN_POLL:-2}"
+      continue
+    fi
+    if [ -n "$_turn_gw_began" ]; then
+      _turn_gw_now=$(date +%s)
+      _turn_gw_dur=$((_turn_gw_now - _turn_gw_began))
+      _turn_start=$((_turn_start + _turn_gw_dur))
+      echo "${TURN_LABEL:-turn}: waited ${_turn_gw_dur} s for a running gate; resuming" >&2
+      _turn_gw_began=
+    fi
     _turn_first=$(ls "$_turn_dir.queue" 2>/dev/null | LC_ALL=C sort | head -1)
     if [ "$_turn_dir.queue/$_turn_first" = "$_turn_mine" ] && { [ -z "$_turn_busy" ] || ! eval "$_turn_busy"; } &&
       mkdir "$_turn_dir" 2>/dev/null; then
       echo "$_turn_me" >"$_turn_dir/pid"
       echo "$_turn_for" >"$_turn_dir/for"
+      if [ -n "${TURN_PRIORITY:-}" ]; then echo priority; else echo normal; fi >"$_turn_dir/kind"
       rm -f "$_turn_mine"
       TURN_ACQUIRED_AT=$_turn_at
       return 0
@@ -177,7 +274,7 @@ turn_give() {
   if [ -n "$_turn_cur" ] && [ "$_turn_cur" != "${TURN_HOLDER:-$$}" ] && _turn_alive "$_turn_cur"; then
     return 0
   fi
-  rm -f "$_turn_gone/pid" "$_turn_gone/for"
+  rm -f "$_turn_gone/pid" "$_turn_gone/for" "$_turn_gone/kind"
   rmdir "$_turn_gone" 2>/dev/null || true
 }
 
@@ -192,10 +289,13 @@ turn_ahead() {
   fi
 }
 
-# 0 when a live priority waiter (TURN_PRIORITY, prefix 0-) is queued for <dir> (sweeps dead tickets first).
+# 0 when a live priority waiter (TURN_PRIORITY, prefix 0-) is queued for <dir> or a live gate holds TURN_GATE_DIR.
 turn_priority_waiting() {
   _turn_pw=$(_turn_path "$1")
   _turn_sweep "$_turn_pw"
+  if [ -n "${TURN_GATE_DIR:-}" ] && gate_held "$TURN_GATE_DIR"; then
+    return 0
+  fi
   [ -d "$_turn_pw.queue" ] || return 1
   for _turn_pt in "$_turn_pw.queue"/0-*; do
     [ -e "$_turn_pt" ] && return 0
