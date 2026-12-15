@@ -595,6 +595,40 @@ echo "LOG note probe at harbour, medium: 58 58 58 frames shown"
   assert.equal(budgeted.status, 0, budgeted.stdout + budgeted.stderr);
   assert.match(budgeted.stdout, /reached 1 s budget/);
   assert.deepEqual(fs.readFileSync(callsLog, 'utf8').trim().split('\n'), ['location/harbour probe=count']);
+
+  // A host still loud after one visit came back inconclusive for load is not visited again: one load wait, not one a place.
+  fs.writeFileSync(callsLog, '');
+  const loudSim = path.join(tmp, 'loud-sim.sh');
+  fs.writeFileSync(
+    loudSim,
+    `#!/bin/sh
+[ "$1" = --stop ] && exit 0
+printf '%s %s\\n' "$1" "$5" >> ${JSON.stringify(callsLog)}
+echo "sim: inconclusive: host load 9.00 exceeds quiet limit 3 (not failed; rerun when the host is quiet)"
+`,
+    { mode: 0o755 },
+  );
+  const loudRun = spawnSync(
+    'python3',
+    [
+      path.join(TOOLS_DIR, 'phone-guard.py'),
+      '--baseline',
+      baseline,
+      '--sim',
+      loudSim,
+      '--places',
+      'location/harbour,location/citadel',
+      '--only',
+      '--max-load',
+      '3',
+      '--no-stop',
+    ],
+    { encoding: 'utf8', env: { ...process.env, PHONE_HOST_LOAD: '9' } },
+  );
+  assert.equal(loudRun.status, 0, loudRun.stdout + loudRun.stderr);
+  assert.deepEqual(fs.readFileSync(callsLog, 'utf8').trim().split('\n'), ['location/harbour probe=count']);
+  assert.equal((loudRun.stdout.match(/not visited: the host stayed loud/g) || []).length, 3);
+  assert.match(loudRun.stdout, /inconclusive at location\/harbour, location\/citadel/);
 });
 
 test('ios-sim.sh --with-turn holds one turn with SIM_TURN_HELD=1 and TURN_PRIORITY=1 jumps ahead of normal waiters', t => {

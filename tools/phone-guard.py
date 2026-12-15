@@ -244,12 +244,34 @@ def main(argv=None):
             return f"host load {load:.2f} exceeds quiet limit {max_load:g}"
         return None
 
+    # Once a visit has come back inconclusive for host load, each later visit would wait out the simulator's own load wait
+    # (SIM_LOAD_WAIT) only to say the same: while the host stays loud, the rest are marked inconclusive without a visit, so a
+    # busy host costs one wait, not one per place (20 places at 25 s held a gate 500 s and cut its next checks at the budget).
+    loud = {"seen": False}
+
+    def still_loud():
+        if not loud["seen"]:
+            return None
+        reason = load_reason()
+        return f"{reason} (not visited: the host stayed loud)" if reason else None
+
+    def note_loud(inc):
+        if inc and "quiet limit" in inc:
+            loud["seen"] = True
+
     for place, floor in standing.items():
         if budget_s > 0 and measured_standing and (time.monotonic() - started) >= budget_s:
             print(f"phone-guard: reached {budget_s} s budget; stopping standing checks", flush=True)
             budget_hit = True
             break
+        skip = still_loud()
+        if skip:
+            print(f"INCONCLUSIVE standing at {place}: None frames a second shown ({skip})", flush=True)
+            measured_standing[place] = None
+            inconclusive.append(place)
+            continue
         log, inc = visit(args.sim, place, standing_s, preset, "probe=count", port=args.port, retries=retries, max_load=max_load)
+        note_loud(inc)
         shown = parse_standing_log(log)
         ok = evaluate_standing(shown, floor, args.mode)
         if not ok and not inc and shown is not None and args.mode != "keep":
@@ -278,7 +300,15 @@ def main(argv=None):
             if budget_s > 0 and (budget_hit or ((measured_flown or measured_standing) and (time.monotonic() - started) >= budget_s)):
                 print(f"phone-guard: reached {budget_s} s budget; stopping flown checks", flush=True)
                 break
+            skip = still_loud()
+            if skip:
+                print(f"INCONCLUSIVE flown across {place}: None ({skip})", flush=True)
+                measured_flown[place] = None
+                if place not in inconclusive:
+                    inconclusive.append(place)
+                continue
             log, inc = visit(args.sim, place, flown_s, preset, "probe=route", port=args.port, retries=retries, max_load=max_load)
+            note_loud(inc)
             seen = parse_flown_log(log)
             ok = evaluate_flown(seen, asked, args.mode)
             if not ok and not inc and seen is not None and args.mode != "keep":
