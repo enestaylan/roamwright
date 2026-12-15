@@ -229,7 +229,8 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
   function heldItems(a, w) {
     const held = w.held,
       pose = a.cur,
-      twoHandTask = a.carryingProp || !!a.hosting || !!HANDS_BUSY_POSE[a.pose];
+      // One-handed trailing drags leave the carrier's other hand free to keep its drawn or held weapon.
+      twoHandTask = a.carryingProp || (!!a.hosting && a.hosting.kind !== 'ankleDrag') || !!HANDS_BUSY_POSE[a.pose];
     if (held) {
       const trunk = pose[TRUNK] - pose[LIE] * BODY_DOWN;
       if (held.bow) {

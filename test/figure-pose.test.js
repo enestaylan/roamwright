@@ -568,6 +568,68 @@ test('a moving carrier supports a shoulder load, a trailing body, and a rider at
   assert.equal(host.hosting, null);
 });
 
+test('an ankleDrag carrier walks forward with one hand gripping the ankle, keeps a weapon in the other hand, and slides the body supine on sloped ground', () => {
+  const slope = (x, z) => 0.12 * z;
+  const { motion, clock } = pipeline({ ground: slope });
+  const armedHost = person({ ...LOOK, item: 'sword' }, { x: 0, z: 2, yaw: 0 });
+  const subject = person(LOOK, { x: 0, z: 0.4, pose: 'lie' });
+  const pair = [armedHost, subject];
+  armedHost.drawn = true;
+  play(motion, pair, 0.5, clock);
+  motion.linkActors(subject, armedHost, 'ankleDrag', 0.4);
+  assert.equal(subject.link.left, true, 'armed right-handed carrier uses its free left hand');
+  armedHost.move = motion.newMove(armedHost, 0, 5.2, 2.4);
+  play(motion, pair, 1.4, clock);
+  assert.equal(armedHost.armed, true, 'the sword stays drawn in the carrier’s other hand while dragging');
+  assert.ok(armedHost.itemR.scale.x > 0.5, 'drawn blade remains visible');
+
+  const handL = world(armedHost.handL),
+    heldFoot = world(subject.footL),
+    freeFoot = world(subject.footR),
+    pelvis = world(subject.pelvis),
+    chest = world(subject.chest),
+    head = world(subject.head),
+    handSubL = world(subject.handL),
+    handSubR = world(subject.handR);
+
+  assert.ok(handL.distanceTo(heldFoot) < 0.16, `left hand grips left ankle (dist=${handL.distanceTo(heldFoot).toFixed(3)})`);
+  assert.ok(heldFoot.z < armedHost.z && heldFoot.z > pelvis.z + 0.3, 'held ankle trails behind carrier ahead of pelvis');
+  assert.ok(pelvis.z > head.z + 0.5, 'head trails behind pelvis along the path');
+  // Face up: subject local +Z points upward in world Y.
+  const chestFront = new THREE.Vector3(0, 0, 1).transformDirection(subject.group.matrixWorld);
+  assert.ok(chestFront.y > 0.75, `subject lies on its back (chestFront.y=${chestFront.y.toFixed(3)})`);
+  // Grounded sliding contact on sloped ground: pelvis, chest, head, free foot and trailing hands neither float nor sink.
+  for (const [name, pt, minOff, maxOff] of [
+    ['pelvis', pelvis, 0.04, 0.25],
+    ['chest', chest, 0.04, 0.25],
+    ['head', head, 0.04, 0.3],
+    ['freeFoot', freeFoot, 0.03, 0.28],
+    ['handSubL', handSubL, 0.01, 0.3],
+    ['handSubR', handSubR, 0.01, 0.3],
+  ]) {
+    const clearance = pt.y - slope(pt.x, pt.z);
+    assert.ok(
+      clearance >= minOff && clearance <= maxOff,
+      `${name} ground clearance=${clearance.toFixed(3)} outside [${minOff}, ${maxOff}]`,
+    );
+  }
+  assert.ok(heldFoot.y > freeFoot.y + 0.3, 'held ankle is lifted by the carrier while free leg trails on the ground');
+
+  motion.unlinkActor(subject);
+  assert.equal(subject.link, null);
+  assert.equal(armedHost.hosting, null);
+
+  // An unarmed carrier defaults to its right hand holding the subject’s right ankle.
+  const unarmed = person({ ...LOOK, item: null }, { x: 2, z: 2, yaw: Math.PI / 2 });
+  const body = person(LOOK, { x: 0.4, z: 2, pose: 'lie' });
+  play(motion, [unarmed, body], 0.3, clock);
+  motion.linkActors(body, unarmed, 'ankleDrag', 0);
+  assert.equal(body.link.left, false, 'unarmed carrier defaults to right hand');
+  play(motion, [unarmed, body], 0.4, clock);
+  assert.ok(world(unarmed.handR).distanceTo(world(body.footR)) < 0.16, 'right hand grips right ankle');
+  motion.clearActorLinks();
+});
+
 test('a tunic or cloaked sitter with tuckRobe folds forward clear of a chair back, and a face-down corpse keeps thighs flat', () => {
   const { motion, clock } = pipeline(),
     sitter = person({ ...LOOK, garb: 'tunic', cloak: 0x8a2824 }),
