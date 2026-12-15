@@ -57,6 +57,15 @@ describe('createIrrigatedFields', () => {
     assert.equal(irrigated.fieldsAt(0, 20, [near], Infinity).best, 0);
   });
 
+  it("limits a town's field reach to its plan's fieldsReach", () => {
+    // 400 m out past the back wall (v = -z = 580, out = 400): inside default reach, outside a tighter reach
+    assert.ok(irrigated.fieldsAt(0, -580, [cityFrame], Infinity).best > 0.9);
+    const tight = { ...cityFrame, plan: { ...cityFrame.plan, fieldsReach: [160, 260] } };
+    assert.equal(irrigated.fieldsAt(0, -580, [tight], Infinity).best, 0);
+    // 200 m out (v = 380): still worked under the tighter reach
+    assert.ok(irrigated.fieldsAt(0, -380, [tight], Infinity).best > 0.3);
+  });
+
   it('evaluates garden beds deterministically', () => {
     irrigated.fieldsAt(50, -450, [cityFrame], Infinity);
     const bed = irrigated.gardenBed();
@@ -118,16 +127,26 @@ describe('createIrrigatedFieldSurface', () => {
     assert.ok(surface.fields.includes('if (fSeen > 0.0)'));
     assert.ok(surface.water.includes('gWater'));
 
-    const u = surface.uniforms([{ x: 10, z: -20, yaw: 0.5, plan: { half: 80, depth: 120 } }], {
-      windDrift: { value: new THREE.Vector2() },
-      sky: { value: new THREE.Color(0x88aacc) },
-    });
+    const u = surface.uniforms(
+      [
+        { x: 10, z: -20, yaw: 0.5, plan: { half: 80, depth: 120 } },
+        { x: 400, z: 200, yaw: 0, plan: { half: 90, depth: 140, fieldsReach: [200, 290] } },
+      ],
+      {
+        windDrift: { value: new THREE.Vector2() },
+        sky: { value: new THREE.Color(0x88aacc) },
+      },
+    );
     assert.equal(u.uFieldCity.value.length, 4);
     assert.equal(u.uFieldCity.value[0].x, 10);
     assert.equal(u.uFieldCity.value[0].y, -20);
-    assert.equal(u.uFieldCity.value[1].x, 1e9);
+    assert.equal(u.uFieldCity.value[2].x, 1e9);
     assert.equal(u.uFieldPlan.value[0].x, 80);
     assert.equal(u.uFieldPlan.value[0].y, 120);
+    assert.equal(u.uFieldPlan.value[0].z, IRRIGATED_FIELDS.reach[0]);
+    assert.equal(u.uFieldPlan.value[0].w, IRRIGATED_FIELDS.reach[1]);
+    assert.equal(u.uFieldPlan.value[1].z, 200);
+    assert.equal(u.uFieldPlan.value[1].w, 290);
   });
 });
 
