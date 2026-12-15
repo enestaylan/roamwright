@@ -29,6 +29,7 @@
 #   RUNNER_REPO2          a second checkout whose build is served beside the first, on RUNNER_SLOT2 (default <slot>main) and
 #                         RUNNER_PORT2 (default the port plus 100), and named to the tool as <ENV>_BASE2 (remote Mac only)
 #   RUNNER_PW_CARRY       1: the tool drives this Mac's Playwright (<ENV>_PW) and its Chromium builds on the remote Mac, sent once
+#   RUNNER_PRIORITY       non-empty: take the next turn on either Mac ahead of normal callers (running turns still finish)
 #   RUNNER_BASE / RUNNER_BASE2 / RUNNER_BENCH / RUNNER_KEEP / RUNNER_THERE / RUNNER_HERE / RUNNER_HELD / RUNNER_KIND
 ENGINE_TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"
 . "$ENGINE_TOOLS_DIR/remote-host.sh"
@@ -58,6 +59,8 @@ TURN_HERE_NAME="${RUNNER_TURN_HERE:-roamwright-turn-here}"
 HERE_LOAD="${RUNNER_HERE_LOAD:-3}"
 WORK="$WORK_DIR/$SLOT"
 
+TURN_PRIORITY="${TURN_PRIORITY:-${RUNNER_PRIORITY:-}}"
+export TURN_PRIORITY
 . "$ENGINE_TOOLS_DIR/turns.sh"
 . "$ENGINE_TOOLS_DIR/turn-queue.sh"
 
@@ -358,8 +361,8 @@ ssh "$HOST" "
     trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$'; $RELEASE_HOLD' EXIT INT TERM
     $HOLD_TURNS
   else
-    $TAKE_TURN
     trap 'cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-'\$\$'; $RELEASE_TURN' EXIT INT TERM
+    $TAKE_TURN
   fi
   mkdir -p ~/$WORK_DIR/tmp/run-\$\$
   cd ~/$WORK/tools && rm -rf ../out && mkdir -p ../out

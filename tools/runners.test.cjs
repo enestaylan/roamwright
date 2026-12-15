@@ -95,6 +95,64 @@ test('a measurement holds the Mac: looks go elsewhere or wait uncounted, the hol
   assert.ok(!fs.existsSync(path.join(w, 'turn-held')));
 });
 
+test('RUNNER_PRIORITY takes the next freed remote turn ahead of waiting normal callers and sweeps dead priority tickets', async t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-prio-turn-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const w = path.join(home, 'w');
+  const log = path.join(home, 'order');
+  fs.mkdirSync(w);
+  // Fill all three turns with live holders so both normal and priority callers must wait.
+  const holders = [1, 2, 3].map(n => {
+    const p = spawn('sleep', ['30']);
+    t.after(() => p.kill());
+    fs.mkdirSync(path.join(w, `turn-${n}`));
+    fs.writeFileSync(path.join(w, `turn-${n}.pid`), `${p.pid} test\n`);
+    return p;
+  });
+  const baseEnv = { ...process.env, HOME: home, RUNNER_WORK_DIR: 'w', RUNNER_TURN_POLL: '0.1', RUNNER_TURN_TRIES: '50' };
+  const start = (label, extraEnv = {}) =>
+    new Promise(resolve => {
+      const child = spawn(
+        'sh',
+        [
+          '-c',
+          `. "$1/turns.sh"; trap "$RELEASE_TURN" EXIT INT TERM; eval "$TAKE_TURN"; echo ${label} >> ${JSON.stringify(log)}; sleep 0.35`,
+          '--',
+          TOOLS_DIR,
+        ],
+        { env: { ...baseEnv, ...extraEnv } },
+      );
+      child.on('exit', resolve);
+    });
+  const normal = start('normal');
+  await new Promise(r => setTimeout(r, 150));
+  const prio = start('priority', { RUNNER_PRIORITY: '1' });
+  const prioDir = path.join(w, 'turn-priority');
+  for (let i = 0; i < 200 && (!fs.existsSync(prioDir) || fs.readdirSync(prioDir).length === 0); i++) {
+    await new Promise(r => setTimeout(r, 50));
+  }
+  assert.ok(fs.existsSync(prioDir) && fs.readdirSync(prioDir).length === 1, 'priority ticket registered before freeing a turn');
+  // Free just one slot: the priority caller must take it while the normal caller yields until a slot frees after priority.
+  holders[0].kill();
+  for (let i = 0; i < 200 && (!fs.existsSync(log) || !fs.readFileSync(log, 'utf8').includes('priority')); i++) {
+    await new Promise(r => setTimeout(r, 50));
+  }
+  holders[1].kill();
+  assert.deepEqual(await Promise.all([normal, prio]), [0, 0]);
+  assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['priority', 'normal']);
+
+  // A dead priority ticket is swept by SWEEP so it never stalls normal callers.
+  fs.mkdirSync(path.join(w, 'turn-priority'), { recursive: true });
+  fs.writeFileSync(path.join(w, 'turn-priority', '999999'), '999999 test\n');
+  const swept = spawnSync('sh', ['-c', '. "$1/turns.sh"; eval "$SWEEP"', '--', TOOLS_DIR], {
+    encoding: 'utf8',
+    env: baseEnv,
+  });
+  assert.equal(swept.status, 0);
+  assert.match(swept.stderr, /removed a stale .*turn-priority\/999999 left by pid 999999/);
+  assert.ok(!fs.existsSync(path.join(w, 'turn-priority', '999999')));
+});
+
 test('remote-runner.sh holds the Mac for a measurement with HOLD_TURNS and frees it with RELEASE_HOLD', () => {
   const text = fs.readFileSync(path.join(TOOLS_DIR, 'remote-runner.sh'), 'utf8');
   const measure = text.slice(text.indexOf('if [ $KIND = measure ] && [ -z \\"${RUNNER_HELD'), text.indexOf('$TAKE_TURN'));

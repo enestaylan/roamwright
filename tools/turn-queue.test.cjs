@@ -121,3 +121,57 @@ test("a turn named by a relative name lives under TMPDIR, not in the caller's fo
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(fs.readdirSync(cwd), [], "nothing was written in the caller's folder");
 });
+
+test('a priority waiter takes the next turn ahead of queued normal waiters without interrupting the holder', async t => {
+  const { root, turn } = place(t);
+  const log = path.join(root, 'order');
+  const queueDir = turn + '.queue';
+  fs.mkdirSync(turn);
+  const holder = spawn('sleep', ['30']);
+  t.after(() => holder.kill());
+  fs.writeFileSync(path.join(turn, 'pid'), String(holder.pid));
+  const waitForCount = async count => {
+    const deadline = Date.now() + 10000;
+    while (Date.now() < deadline) {
+      if (fs.existsSync(queueDir) && fs.readdirSync(queueDir).length >= count) return;
+      await sleep(30);
+    }
+    throw new Error(`expected ${count} queued tickets in ${queueDir}`);
+  };
+  const waiters = [];
+  const startWaiter = (name, extraEnv = {}) => {
+    const script = `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 30 && { echo ${name} >>${JSON.stringify(log)}; sleep 0.2; turn_give ${JSON.stringify(turn)}; }`;
+    waiters.push(new Promise(resolve => spawn('sh', ['-c', script], { env: { ...env, ...extraEnv } }).on('exit', resolve)));
+  };
+  startWaiter('normal-1');
+  await waitForCount(1);
+  await sleep(20); // ensure distinct microsecond timestamp ordering
+  startWaiter('normal-2');
+  await waitForCount(2);
+  await sleep(20);
+  // Priority waiters arrive after both normal waiters, yet must run first (FIFO among themselves) once the live holder ends.
+  startWaiter('prio-1', { TURN_PRIORITY: '1' });
+  await waitForCount(3);
+  await sleep(20);
+  startWaiter('prio-2', { TURN_PRIORITY: '1' });
+  await waitForCount(4);
+  // While the holder is alive, turn_ahead for a priority caller counts only priority tickets (2), not normal ones (4).
+  const aheadPrio = spawnSync('sh', ['-c', `. ${JSON.stringify(QUEUE)}; turn_ahead ${JSON.stringify(turn)}`], {
+    encoding: 'utf8',
+    env: { ...env, TURN_PRIORITY: '1' },
+  });
+  assert.equal(aheadPrio.stdout.trim(), '2');
+  assert.ok(!fs.existsSync(log), 'the live holder was not interrupted');
+  holder.kill();
+  assert.deepEqual(await Promise.all(waiters), [0, 0, 0, 0]);
+  assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['prio-1', 'prio-2', 'normal-1', 'normal-2']);
+  assert.deepEqual(fs.readdirSync(queueDir), []);
+});
+
+test('a dead priority waiter is swept and does not block normal waiters', t => {
+  const { turn } = place(t);
+  fs.mkdirSync(turn + '.queue');
+  fs.writeFileSync(path.join(turn + '.queue', `0-0000000001.000000-${deadPid()}`), '');
+  assert.equal(sh(`turn_take ${JSON.stringify(turn)} 10 && turn_give ${JSON.stringify(turn)}`).status, 0);
+  assert.deepEqual(fs.readdirSync(turn + '.queue'), []);
+});

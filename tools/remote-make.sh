@@ -17,7 +17,7 @@
 # Playwright's browsers stay inside the work folder; a browser the copy's Playwright needs is sent from this Mac's cache.
 #
 # Configuration (the names remote-runner.sh takes where they mean the same):
-#   RUNNER_NAME, RUNNER_HOST, RUNNER_HOST_FALLBACK, RUNNER_WORK_DIR, RUNNER_SLOT
+#   RUNNER_NAME, RUNNER_HOST, RUNNER_HOST_FALLBACK, RUNNER_WORK_DIR, RUNNER_SLOT, RUNNER_PRIORITY
 #   REMOTE_MAKE_ENGINE     the engine's folder name in a world's checkout (default: roamwright)
 #   REMOTE_MAKE_BACK       outputs copied back when the make wrote them, and never sent (default: index.html app vendor)
 #   REMOTE_MAKE_PASS       names of environment variables passed to the make with their values here
@@ -186,8 +186,8 @@ ssh "$HOST" "
   echo \"$NAME: on \$(hostname -s) ($HOST), ~/$DIR, load \$(sysctl -n vm.loadavg 2>/dev/null)\"
   $ENV_THERE
   $SWEEP
-  $TAKE_TURN
   trap '$RELEASE_TURN' EXIT HUP INT TERM
+  $TAKE_TURN
   find ~/$BUILDS/passed -type f -mtime +30 -delete 2>/dev/null
   cd ~/$DIR || exit 1
   $PW_ENV_THERE
