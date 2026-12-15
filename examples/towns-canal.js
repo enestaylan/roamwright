@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { GeometryBuilder, buildSubsidence, createCanalNetwork, layTown, mulberry32, townLots } from 'roamwright';
-import { addRoundTower } from 'roamwright/geometry/fort-parts.js';
+import { GeometryBuilder, buildSubsidence, createCanalNetwork, mulberry32 } from 'roamwright';
+import { createHarbourProps } from 'roamwright/geometry/prop-harbour.js';
+import { buildPoleScaffold } from 'roamwright/geometry/prop-scaffold.js';
 import { townFrame } from 'roamwright/geometry/land-town-ground.js';
 import { C } from 'roamwright/geometry/primitives.js';
 import { sstep } from 'roamwright/math/scalar.js';
@@ -16,8 +17,8 @@ export function canalQuarterGround(x, z, baseY) {
   const lx = x - CANAL_QUARTER.x,
     lz = z - CANAL_QUARTER.z,
     // Blend toward terrace height within the quarter footprint
-    inX = 1 - sstep(56, 78, Math.abs(lx)),
-    inZ = 1 - sstep(38, 58, Math.abs(lz)),
+    inX = 1 - sstep(64, 82, Math.abs(lx)),
+    inZ = 1 - sstep(43, 59, Math.abs(lz)),
     terrace = inX * inZ;
   if (terrace <= 1e-4) return baseY;
   let y = baseY * (1 - terrace) + TERRACE_Y * terrace;
@@ -32,8 +33,7 @@ export function canalQuarterGround(x, z, baseY) {
 /**
  * Builds the canal quarter (cut navigable canal, lined masonry walls, mooring rings, water stairs,
  * stepped lock, arched street bridge, high tower-to-tower footbridge, tiered viewing galleries,
- * bulging older masonry, canal-side houses) and the subsiding palace wing + unfinished dome +
- * leaning tower beside it.
+ * bulging older masonry, canal-side houses) and the building works around a subsiding palace wing.
  */
 export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, shapes, seed }) {
   const group = new THREE.Group();
@@ -72,6 +72,8 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
     ],
     width: 9.2,
     wallWidth: 1.2,
+    closedStart: true,
+    closedEnd: true,
     freeboard: 2.35,
     waterY: TERRACE_Y - 2.35,
     ringStep: 7.5,
@@ -101,90 +103,93 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
   for (const order of orders) order.mesh.mesh(poolMat, canalGroup, false);
   group.add(canalGroup);
 
-  // Use town-plan.js with `canals` to place waterfront houses strictly off the canal corridor
-  const plan = layTown(
-    {
-      half: 52,
-      depth: 64,
-      inland: true,
-      canals: [
-        {
-          ...canalSpec,
-          pts: [
-            [-48, 32],
-            [48, 32],
-          ],
-          margin: 2.4,
-        },
-      ],
-      town: {
-        margin: 4,
-        kept: [
-          { u: 0, v: 32, w: 96, d: 15 },
-          { u: 34, v: 32, w: 18, d: 24 },
-        ],
-        squares: [],
-        streets: [
-          {
-            pts: [
-              [-44, 18],
-              [44, 18],
-            ],
-            w: 4.5,
-          },
-          {
-            pts: [
-              [-44, 46],
-              [44, 46],
-            ],
-            w: 4.5,
-          },
-        ],
-        districts: [{ id: 'canal', u0: -48, u1: 48, v0: 6, v1: 58, lane: 3.4, spacing: 26, cobbled: true }],
-      },
-    },
-    mulberry32(seed + 41),
-  );
-  const lots = townLots(plan, mulberry32(seed + 43));
+  // The roadway crosses the canal at x=16. Keep the bridge approaches and
+  // the viewing galleries open, with party walls between the shop fronts.
   const kit = houseKit.kitNew();
-  const linear = hex => C(hex);
-  const walls = [0xd6cbb6, 0xcabca0, 0xddd4c2, 0xbdb098];
-  const roofs = [0x6e4f40, 0x5c4c44, 0x7c533c, 0x4e5456];
   const rng = mulberry32(seed + 47);
-
-  for (let i = 0; i < Math.min(18, lots.length); i++) {
-    const lot = lots[i];
-    const wx = CANAL_QUARTER.x + lot.u;
-    const wz = CANAL_QUARTER.z + (32 - lot.v);
-    // Keep the east subsidence plaza and the canal camera corridor clear of foreground house roofs
-    if (wx > 12 && wz > CANAL_QUARTER.z + 10) continue;
-    if (wx < -12 && wz > CANAL_QUARTER.z + 4) continue;
-    if (Math.abs(wz - CANAL_QUARTER.z) < 12.5) continue;
-    const h = 5.8 + (i % 3) * 2.4;
-    houseKit.genHouse(kit, {
-      x: wx,
-      y: ground(wx, wz),
-      z: wz,
-      w: Math.min(9.5, lot.w),
-      d: Math.min(8.5, lot.d),
-      h,
-      n: Math.round(h / 3),
-      rot: wz > CANAL_QUARTER.z ? Math.PI : 0,
-      form: i % 5 === 0 ? 'tower' : i % 3 === 0 ? 'hip' : 'gable',
-      style: 'camp',
-      col: linear(walls[i % walls.length]),
-      rc: linear(roofs[i % roofs.length]),
-      rise: 2.4 + rng() * 1.1,
-      seed: (rng() * 1e9) | 0,
-      party: [0, 0, 0],
-      found: 0.8,
-    });
-  }
-
-  // ── Subsidence showcase: upright pavilion with an unfinished dome, a sinking sheared wing, and a leaning tower ──
-  const palX = CANAL_QUARTER.x + 36;
+  const walls = [0xd6cbb6, 0xb18671, 0xc6987e, 0xbdb098];
+  const roofs = [0x865945, 0x685044, 0x7c533c, 0x596164];
+  const palX = CANAL_QUARTER.x + 30;
   const palZ = CANAL_QUARTER.z + 25;
-  const palY = ground(palX, palZ);
+  const palY = TERRACE_Y + 0.05;
+  function terrace(left, right, z, count) {
+    const width = (right - left) / count;
+    for (let i = 0; i < count; ++i) {
+      const n = 2 + Math.floor(rng() * 3);
+      houseKit.genHouse(kit, {
+        x: CANAL_QUARTER.x + left + (i + 0.5) * width,
+        y: palY,
+        z: CANAL_QUARTER.z + z,
+        w: width - 0.1,
+        d: 7 + rng(),
+        h: n * 3,
+        n,
+        rot: z > 0 ? Math.PI : 0,
+        form: rng() < 0.4 ? 'hip' : 'gable',
+        style: 'camp',
+        col: C(walls[Math.floor(rng() * walls.length)]),
+        rc: C(roofs[Math.floor(rng() * roofs.length)]),
+        rise: 2.1 + rng(),
+        seed: (rng() * 1e9) | 0,
+        party: [0, i ? 12 : 0, i + 1 < count ? 12 : 0],
+        found: 0.8,
+      });
+    }
+  }
+  terrace(-53, -16, -17, 4);
+  terrace(-14, 10, -14, 3);
+  terrace(21, 54, -18, 4);
+  terrace(-54, 10, -31, 7);
+  terrace(21, 54, -31, 4);
+  terrace(-54, -12, 15, 5);
+  terrace(-10, 9, 15, 2);
+  terrace(-54, 8, 28, 7);
+  terrace(22, 53, 11.7, 4);
+  terrace(51, 63, 0, 1);
+  terrace(54, 63, 12, 1);
+  terrace(54, 63, 22, 1);
+  terrace(54, 63, 32, 1);
+  terrace(54, 63, -10, 1);
+
+  // A continuous bed below the staggered courses hides the cut through
+  // the meadow. Only the upper faces of the flags need drawing.
+  const yard = new GeometryBuilder();
+  for (const side of [-1, 1]) {
+    yard.box(0, TERRACE_Y - 1, side * 23.8, 128, 1.025, 36, C(0x736860));
+    for (let row = 0; row < 45; row++) {
+      const z = side === 1 ? 5.8 + row * 0.8 : -6.6 - row * 0.8;
+      for (let i = -64 - (row % 2); i < 64; i += 2) {
+        const col = C(row < 4 ? 0xb0a08e : 0x9d9083, 0.09, rng);
+        const x = Math.max(-64, i),
+          right = Math.min(64, i + 2) - 0.025;
+        for (const [a, b] of [
+          [x, z],
+          [x, z + 0.78],
+          [right, z],
+          [right, z],
+          [x, z + 0.78],
+          [right, z + 0.78],
+        ])
+          yard.raw(a, palY, b, 0, 1, 0, ...col);
+      }
+    }
+    yard.box(side * 56.6, TERRACE_Y - 1, 0, 14.8, 1.05, 11.6, C(0x9c8e7f));
+  }
+  yard.mesh(stoneMat, canalGroup);
+  const { propCrane } = createHarbourProps({ shapes });
+  houseKit.kitAt(kit, palX - 14, palY, palZ + 6, Math.PI / 2, false, B => propCrane(B, rng, true));
+  houseKit.kitAt(kit, palX, palY, palZ, 0, false, B => {
+    buildPoleScaffold(B.wood, { axis: 'z', x: -7.6, length: 12, bays: 4, levels: 4, poleHeight: 11, random: rng, shapes });
+    for (const [x, z] of [
+      [-16, -2],
+      [-10, 8],
+      [-12, 2],
+      [2, 10],
+    ])
+      for (let row = 0; row < 3; row++)
+        for (let i = 0; i < 4 - row; i++)
+          B.stone.box(x + i + row / 2, row * 0.44, z, 0.97, 0.44, 1.2, C(0xb6a68f, 0.14, rng), rng() * 0.06);
+  });
 
   // Central pavilion crowned by an unfinished dome (exposed ribs, partial shell, timber mason's scaffold)
   houseKit.genHouse(kit, {
@@ -193,14 +198,14 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
     z: palZ,
     w: 12.5,
     d: 12.5,
-    h: 7.4,
-    n: 2,
+    h: 13,
+    n: 4,
     rot: Math.PI,
     form: 'dome',
     domeUnfinished: { share: 0.46, ribs: 12, scaffold: true },
     style: 'camp',
-    col: linear(0xd6cbb4),
-    rc: linear(0x7c7468),
+    col: C(0xd6cbb4),
+    rc: C(0x7c7468),
     seed: seed + 101,
     party: [0, 0, 0],
     found: 1.0,
@@ -208,21 +213,21 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
 
   // Adjacent wing built into its own kit so `buildSubsidence` settles it cleanly with sheared joint, clay skirt and water ring
   const wingKit = houseKit.kitNew();
-  const wingX = palX + 10.95;
+  const wingX = palX + 11.65;
   const wingZ = palZ;
   houseKit.genHouse(wingKit, {
     x: wingX,
     y: palY,
     z: wingZ,
-    w: 10.2,
+    w: 13.2,
     d: 9.6,
-    h: 6.4,
-    n: 2,
+    h: 12,
+    n: 4,
     rot: Math.PI,
     form: 'flat',
     style: 'camp',
-    col: linear(0xcec2aa),
-    rc: linear(0x7c7364),
+    col: C(0xcec2aa),
+    rc: C(0x7c7364),
     seed: seed + 102,
     party: [0, 0, 0],
     found: 1.8,
@@ -234,49 +239,18 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
   buildSubsidence(
     { builders: wingKit, ground: subGround, stone: subStone, orders: subOrders },
     {
-      footprint: { x: wingX, z: wingZ, width: 10.6, depth: 10.0 },
+      footprint: { x: wingX, z: wingZ, width: 13.2, depth: 10.0 },
       depth: 1.65,
       axis: [0, 1],
       angle: 0.175,
-      joint: { a: [palX + 6.25, palZ - 4.7], b: [palX + 6.25, palZ + 4.7], height: 6.8, stoneColor: 0xbcb098 },
-      groundAt: ground,
+      joint: { a: [palX + 6.25, palZ - 4.7], b: [palX + 6.25, palZ + 4.7], height: 12, stoneColor: 0xbcb098 },
+      groundAt: () => palY,
       seed: seed + 103,
-    },
-  );
-
-  // A slender coastal-style round tower leaning noticeably via the exact same `buildSubsidence` call
-  const towerGb = new GeometryBuilder();
-  const towerX = palX - 16.5;
-  const towerZ = palZ + 5.5;
-  const towerY = ground(towerX, towerZ);
-  addRoundTower(towerGb, {
-    x: towerX,
-    y: towerY,
-    z: towerZ,
-    diameter: 5.4,
-    height: 17.5,
-    deep: 2.5,
-    color: C(0xc2b69e),
-    cylinder: shapes.cyl16,
-    loops: 6,
-  });
-  buildSubsidence(
-    { builders: towerGb, ground: subGround },
-    {
-      footprint: { x: towerX, z: towerZ, radius: 3.1 },
-      depth: 0.65,
-      axis: [0, -1],
-      angle: 0.165,
-      joint: null,
-      water: false,
-      groundAt: ground,
-      seed: seed + 104,
     },
   );
 
   kitStatic(kit, group);
   kitStatic(wingKit, group);
-  towerGb.mesh(stoneMat, group);
   subStone.mesh(stoneMat, group);
   subGround.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }), group);
   for (const order of subOrders) order.mesh.mesh(poolMat, group, false);
@@ -288,8 +262,8 @@ export function buildCanalQuarter({ worldGroup, ground, houseKit, kitStatic, sha
         target: [CANAL_QUARTER.x - 6, TERRACE_Y + 0.4, CANAL_QUARTER.z - 2],
       },
       subsidence: {
-        eye: [palX - 10, palY + 2, palZ + 46],
-        target: [palX - 2.5, palY + 7.8, palZ],
+        eye: [palX + 1, palY + 2, palZ + 38],
+        target: [palX + 1, palY + 9.2, palZ],
       },
     },
   };
