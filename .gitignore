@@ -6,3 +6,5 @@ node_modules/
 /.venv/
 /.ruff_cache/
 /.prettier-cache/
+__pycache__/
+*.py[cod]
