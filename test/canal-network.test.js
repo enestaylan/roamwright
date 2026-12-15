@@ -242,3 +242,45 @@ test('the stone street bridge meets the walkable slopes at the crown and both ba
     [-Math.round(span / 2), 0, Math.round(span / 2)],
   );
 });
+
+test('a graded canal turns without a hole, closes blind ends and opens just one bank at a junction', () => {
+  const grey = new GB(),
+    iron = new GB(),
+    f = townFrame({ id: 'basin', plan: { yaw: 0 }, x: 0, z: 0, water: 0 }),
+    canal = {
+      pts: [
+        [0, 0],
+        [60, 0],
+        [60, 60],
+      ],
+      width: 8,
+      wallWidth: 1,
+      towpath: 3,
+      waterY: 2,
+      ringStep: 10,
+      step: 15,
+      closedStart: true,
+      closedEnd: true,
+      openings: [{ s0: 10, s1: 30, side: 1 }],
+    },
+    { water, decks } = createCanalNetwork().buildCanalNetwork(
+      { grey, iron, f, Y: () => 0, sp: { decks: [] } },
+      { streetY: 6, canals: [canal] },
+    );
+  assert.equal(canalFootprints([canal])[0].halfWidth, 9.5);
+  assert.ok(decks.every(d => d.y === 6));
+  assert.ok(decks.some(d => d.x < 0) && decks.some(d => d.z < -60));
+  assert.ok(!decks.some(d => d.x > 10 && d.x < 30 && d.z < 0));
+  assert.ok(decks.some(d => d.x > 10 && d.x < 30 && d.z > 0));
+  for (const b of [grey, iron]) {
+    const p = b.parts(false).position;
+    for (let i = 0; i < p.length; i += 3)
+      assert.ok(!(p[i] > 10.01 && p[i] < 29.99 && p[i + 1] > 2 && p[i + 2] < -3.9), 'open bank is clear');
+  }
+  const { position: p, normal: n } = water.parts(false);
+  for (const side of [-4, 4]) {
+    let hits = 0;
+    for (let i = 0; i < p.length; i += 3) if (n[i + 1] === 1 && near(p[i], 60 - side) && near(p[i + 2], -side)) hits++;
+    assert.ok(hits >= 2, 'both water surfaces meet at the mitre');
+  }
+});

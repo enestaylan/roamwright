@@ -385,7 +385,7 @@ export function keepCleft(plan, cleft) {
 export function keepCanals(plan, canals) {
   for (const canal of canals ?? []) {
     const pts = canal.pts ?? [];
-    const reach = canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.margin ?? 1.5);
+    const reach = canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.towpath ?? 0) + (canal.margin ?? 1.5);
     for (let i = 0; i + 1 < pts.length; i++) {
       const [u0, v0] = pts[i];
       const [u1, v1] = pts[i + 1];
@@ -401,7 +401,8 @@ function crossesCanal(canals, a, b, w) {
   const samples = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
   for (const canal of canals) {
     const pts = canal.pts ?? [],
-      reach = (canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.margin ?? 1.5)) + w / 2;
+      reach =
+        (canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.towpath ?? 0) + (canal.margin ?? 1.5)) + w / 2;
     for (let i = 0; i + 1 < pts.length; i++) {
       const [c0, d0] = pts[i],
         [c1, d1] = pts[i + 1],

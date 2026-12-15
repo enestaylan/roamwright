@@ -1,0 +1,61 @@
+// Along a bend, two square-cut runs leave a wedge of bare trench on the outside. Cut
+// both ends on the angle bisector, from the bed right up to the coping.
+function mitre(a, b) {
+  if (!a || !b) return 0;
+  return (a.du * b.dv - a.dv * b.du) / Math.max(0.01, 1 + a.du * b.du + a.dv * b.dv);
+}
+
+function face(builder, a, b, c, d, nx, ny, nz, color) {
+  for (const p of [a, b, c, a, c, d]) builder.raw(...p, nx, ny, nz, ...color);
+}
+
+/** Courses along one reach, positioned by signed offset to the left of the channel.
+ * Returns a builder for a solid strip between two offsets, from bottom to top. */
+export function canalCourse(runs, index) {
+  const run = runs[index],
+    start = mitre(runs[index - 1], run),
+    end = -mitre(run, runs[index + 1]);
+  function edge(point, slope, offset, y) {
+    return [point[0] + (slope * run.du - run.dv) * offset, y, -point[1] - (slope * run.dv + run.du) * offset];
+  }
+  return (builder, centre, width, bottom, top, color) => {
+    const lo = centre - width / 2,
+      hi = centre + width / 2;
+    if (!start && !end) {
+      builder.box(run.u - run.dv * centre, bottom, -run.v - run.du * centre, run.len, top - bottom, width, color, run.ang);
+      return;
+    }
+    const rim = [edge(run.a, start, lo, top), edge(run.b, end, lo, top), edge(run.b, end, hi, top), edge(run.a, start, hi, top)],
+      foot = rim.map(([x, , z]) => [x, bottom, z]);
+    face(builder, ...rim, 0, 1, 0, color);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4,
+        dx = rim[j][0] - rim[i][0],
+        dz = rim[j][2] - rim[i][2],
+        len = Math.hypot(dx, dz);
+      if (len) face(builder, foot[i], foot[j], rim[j], rim[i], -dz / len, 0, dx / len, color);
+    }
+  };
+}
+
+/** Finish a blind end, with a walkable return across the full width of the cut. */
+export function canalEnd(ctx, run, side, width, wall, towpath, footY, streetY) {
+  const { stone, stoneCol, copingCol, recordDeck, CANAL_NETWORK } = ctx,
+    [u, v] = side < 0 ? run.a : run.b,
+    depth = wall + towpath,
+    span = width + depth * 2,
+    x = u + (run.du * side * depth) / 2,
+    y = v + (run.dv * side * depth) / 2;
+  stone.box(x, footY, -y, depth, streetY - footY, span, stoneCol, run.ang);
+  stone.box(
+    u + (run.du * side * wall) / 2,
+    streetY,
+    -v - (run.dv * side * wall) / 2,
+    wall,
+    CANAL_NETWORK.copingHeight,
+    width + wall * 2,
+    copingCol,
+    run.ang,
+  );
+  recordDeck(x, y, depth / 2, span / 2, run.ang, streetY);
+}
