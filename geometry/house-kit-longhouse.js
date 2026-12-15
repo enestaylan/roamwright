@@ -100,8 +100,9 @@ export function createLonghouseForm({ U, palette, openings }) {
       boneCol = C(LONGHOUSE_DEFAULTS.boneColor, 0.08, rand),
       ironCol = C(LONGHOUSE_DEFAULTS.ironColor);
 
-    // Grounded stone plinth and optional stone dwarf-wall base
-    kit.stone.box(0, -found - 1.2, 0, width + 0.5, found + 1.2 + Math.max(0.25, stoneBase), length + 0.5, house.plinth);
+    // Keep the front flush with the gable. The projecting side and rear
+    // ledges would otherwise bury the door up to the top of the stonework.
+    kit.stone.box(0, -found - 1.2, -0.125, width + 0.5, found + 1.2 + Math.max(0.25, stoneBase), length + 0.25, house.plinth);
 
     // Main timber or stone-and-timber body walls above the base
     const timberY = Math.max(0.2, stoneBase),
@@ -133,18 +134,9 @@ export function createLonghouseForm({ U, palette, openings }) {
       }
     }
 
-    // Gable end triangles (+z front entrance, -z rear) with recessed timber porch at front
-    const gableSteps = 5;
+    // Follow the roof slope exactly, including on steep, wide gables.
+    wallBuilder.add(U.gable, dim(wallCol, 0.92), TRS(0, h, 0, width, rise, length));
     for (const end of [-1, 1]) {
-      const gz = end * hd;
-      for (let k = 0; k < gableSteps; k++) {
-        const f0 = k / gableSteps,
-          f1 = (k + 1) / gableSteps,
-          stepW = width * (1 - (f0 + f1) * 0.5),
-          stepY = h + f0 * rise,
-          stepH = (rise / gableSteps) * 1.04;
-        wallBuilder.box(0, stepY, gz - end * 0.14, stepW, stepH, 0.32, dim(wallCol, 0.96 - 0.05 * f0));
-      }
       // Heavy crossed verge-boards framing each gable overhang
       const gzOut = end * (hd + gableOver * 0.88),
         eavesDrop = (rise / hw) * eaves;
@@ -206,7 +198,7 @@ export function createLonghouseForm({ U, palette, openings }) {
           if (wantBones) {
             addEavesBone(kit, U, sg * (hw + eaves * 0.46), eavesY, bz, sg, 0.9 + rand() * 0.35, boneCol, rand);
           }
-          if (wantShields) {
+          if (wantShields && (i + (sg > 0 ? 0 : 1)) % 2 !== 0) {
             const sc = C(LONGHOUSE_DEFAULTS.shieldColors[(rand() * LONGHOUSE_DEFAULTS.shieldColors.length) | 0], 0.12, rand);
             addWallShield(
               kit,
@@ -230,10 +222,14 @@ export function createLonghouseForm({ U, palette, openings }) {
         // Chaotic braided arch of hung trophies & bleached bones over the front gable entrance
         const archR = clamp(width * 0.16, 0.95, 1.45),
           archY = Math.min(2.35, h - 0.4);
+        let previous;
         for (let k = 0; k < 7; k++) {
           const a = (k / 6) * Math.PI,
             ax = Math.cos(a) * archR,
             ay = archY + Math.sin(a) * archR * 0.55;
+          const joint = [ax, ay, hd + 0.1];
+          if (previous) stick(kit.wood, previous, joint, 0.28, timCol);
+          previous = joint;
           kit.stone.add(U.cyl6, dim(boneCol, 0.85 + rand() * 0.2), TRS(ax, ay, hd + 0.22, 0.09, 0.52, 0.09, 0, 0, a - Math.PI / 2));
         }
       }

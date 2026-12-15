@@ -104,6 +104,9 @@ export function buildBeehiveStore(target, options = {}) {
         band = 0.92 + 0.09 * (course % 2) - 0.08 * (1 - v) + 0.05 * Math.sin(u * TAU * 3 + course);
       return dim(bCol, band);
     },
+    // The rings run from +Z toward +X as the courses rise. Keep the
+    // brick face outside when drawn with a single-sided material.
+    { flip: true },
   );
 
   // Masonry vent collar and weathered stone cap at the beehive crown

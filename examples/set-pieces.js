@@ -405,7 +405,7 @@ const steppe = buildSteppe({ worldGroup, groundAt, shapes, rng, materials: { woo
 const icePieces = buildIceSetPieces({
   worldGroup,
   groundAt,
-  iceMaterials: { opaque: iceOpaque, clear: iceClear },
+  iceMaterials: { opaque: iceOpaque, clear: createIceMaterial({ sheet: iceSheet, glow: 0.14, clear: true, thin: 0.09 }) },
   poolMat,
   noise,
   shapes,
