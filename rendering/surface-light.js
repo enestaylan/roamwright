@@ -2,7 +2,11 @@ import { Color } from 'three';
 
 import { withoutPointLightShadows } from './land-variants.js';
 
-// One hardware-filtered comparison of a directional shadow map, with Three's bias and intensity, and full light outside it.
+/**
+ * GLSL snippet declaring `leanShadowTap` and `leanSunShadow` for a single hardware-filtered comparison of the
+ * near (and optional far) directional shadow map; guarded by `#ifndef LEAN_SUN_SHADOW` so it may be included safely
+ * alongside `lean-lit.js`.
+ */
 export const ONE_TAP_SHADOW_GLSL = /* glsl */ `
 #if !defined( LEAN_SUN_SHADOW ) && defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( SHADOWMAP_TYPE_PCF )
   float leanShadowTap( sampler2DShadow map, DirectionalLightShadow s, vec4 coord ) {

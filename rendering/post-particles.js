@@ -50,7 +50,11 @@ export function createParticleCompositeMaterial(texture) {
   });
 }
 
-// Whether any particle is alive (empty pools have their visibility turned off).
+/**
+ * Whether any particle pool in `fxScene` currently has live visible particles.
+ * @param {THREE.Scene} fxScene - Particle overlay scene.
+ * @returns {boolean}
+ */
 export function particlesShown(fxScene) {
   const list = fxScene.children;
   for (let i = 0; i < list.length; i++) if (list[i].visible) return true;
