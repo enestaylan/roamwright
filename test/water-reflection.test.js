@@ -607,3 +607,49 @@ test('planar reflection hides depth-only prepass meshes and culls dynamic mirror
   assert.equal(offMaskBatch.visible, true, 'culled dynamic batch visibility is restored after mirror pass');
   pass.dispose();
 });
+
+test('cell-masked planar reflection sets uReflMaxDist and water shader blends depth alpha past the sheet edge', () => {
+  const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.25, 4000);
+  camera.position.set(0, 20, 40);
+  camera.lookAt(0, 0, -200);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+
+  const renderer = createMockRenderer();
+  const scene = new THREE.Scene();
+  const uniforms = { ...makeUniforms(0), uReflMaxDist: { value: 0 } };
+  const pass = createPlanarReflection({
+    camera,
+    renderer,
+    scene,
+    drawnSize: () => [1280, 720],
+    maxCellDistance: 2600,
+  });
+  pass.registerWater({
+    id: 'sea',
+    space: 'land',
+    level: 0,
+    bounds: { minX: -200, maxX: 200, minZ: -300, maxZ: 50 },
+    samplePoints: gridSamples(-120, 120, -240, 0, 40),
+    patchArea: 1600,
+    waterCells: new Float32Array([-80, -160, 0, -160, -80, -80, 0, -80]),
+    cellSize: 80,
+    uniforms,
+  });
+
+  pass.renderMirror({ activeSpace: 'land', frame: 1 });
+  assert.equal(uniforms.uReflMaxDist.value, 2600, 'cell-masked body exports maxCellDistance for smooth reflection fade');
+
+  const wakes = createWakes();
+  const { waterMat } = createWaterMaterials({
+    depthRect: new THREE.Vector4(0.5, 0.5, 0.001, 0.001),
+    level: 0,
+    seaParameters: seaParameters({ moleCount: 1, quayCount: 1, moleReach: 1.5, moleWidth: 6 }),
+    wakes,
+  });
+  assert.equal(waterMat.uniforms.uReflMaxDist.value, 0, 'water material defaults uReflMaxDist to 0 (no extra distance fade)');
+  assert.match(waterMat.fragmentShader, /uReflMaxDist/, 'fragment shader reads uReflMaxDist');
+  assert.match(waterMat.fragmentShader, /bed4\.a = mix\(bed4\.a, 1\.0, pastEdge\)/, 'sea mask fades to open water past depth map edge');
+  pass.dispose();
+  waterMat.dispose();
+});

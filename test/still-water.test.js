@@ -114,3 +114,12 @@ test("a river's line is carried on into still water until it is over it, at the 
   // the shape may be changed
   assert.equal(streamIntoStill(river, level, intoLake({ ...lake, x: 5000 }), { mouthMost: 250 }).points.length, river.length + 2);
 });
+
+test('a river leaving a land edge fades out over its final stretch without extending past its end', async () => {
+  const { intoEdge } = await import('../rendering/still-water.js');
+  const edge = intoEdge(river, 150);
+  assert.equal(edge.fadeAt(500, -300), 0, 'gone at the last point');
+  assert.equal(edge.fadeAt(600, -300), 0, 'still gone past the last point');
+  assert.equal(edge.fadeAt(350, -300), 1, 'whole at the fade distance upstream');
+  assert.equal(edge.fadeAt(425, -300), sstep(0, 150, 75), 'smoothly faded halfway along the final stretch');
+});

@@ -144,6 +144,22 @@ export function intoSea(still, points, shape = {}, shore = null) {
 }
 
 /**
+ * A river that leaves a land's window high above the sea rather than entering a lake or the sea: fades out cleanly
+ * over the final `fade` metres along its last heading, without extending past its last point.
+ * @param {[number, number][]} points - The river's line, source to end: at least two points.
+ * @param {number} [fade=STILL_WATER_SHAPE.seaFade] - Metres before the last point over which the ribbon fades out.
+ * @returns {{ fadeAt: (x: number, z: number) => number }}
+ */
+export function intoEdge(points, fade = STILL_WATER_SHAPE.seaFade) {
+  const [ax, az] = points[points.length - 2],
+    [bx, bz] = points[points.length - 1],
+    step = Math.hypot(bx - ax, bz - az) || 1,
+    headingX = (bx - ax) / step,
+    headingZ = (bz - az) / step;
+  return { fadeAt: (x, z) => sstep(0, fade, -((x - bx) * headingX + (z - bz) * headingZ)) };
+}
+
+/**
  * A river's line carried on into still water (a lake, or the sea). The river's channel is carved below the still water's level near
  * its mouth, so the still water's sheet lies in it too: the line runs on past the river's end, along its last heading, until it is
  * over the still water (where `into.fadeAt` is 0), at most `mouthMost` metres. Along the river's own line the water is at the
