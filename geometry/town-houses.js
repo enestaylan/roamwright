@@ -321,7 +321,7 @@ export function createTownHouses({
     if (s.form === 'dome') {
       const r = Math.min(s.w, s.d) * 0.46;
       ids.push(town.add('dome', x, y + s.h, z, r * 2, r * 2, r * 2, rot, s.rc));
-    } else if (s.form === 'hip') {
+    } else if (s.form === 'hip' || s.form === 'shack') {
       ids.push(town.add('pyr', x, y + s.h, z, s.w + HIP_OVERHANG, s.rise, s.d + HIP_OVERHANG, rot, s.rc));
     } else {
       const ry = s.turn ? rot + Math.PI / 2 : rot;
