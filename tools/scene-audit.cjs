@@ -21,6 +21,7 @@ const {
   stillName,
 } = require('./scene-audit-beat.cjs');
 const { failedAuditResult, formatAuditRow, printAuditSummary, saveAuditReport, writeAuditSheets } = require('./scene-audit-sheet.cjs');
+const { deterministicSample, readLastSample, writeLastSample } = require('./scene-audit-sample.cjs');
 const {
   fadeLiftedInPage,
   readProblemsInPage,
@@ -119,7 +120,7 @@ async function runSceneAudit(
   } = {},
 ) {
   const args = parseAuditArgs(argv, { landAliases });
-  const allowParallel = Boolean(process.env[driver.env + '_ALLOW_PARALLEL']);
+  const allowParallel = args.allowParallel || Boolean(process.env[driver.env + '_ALLOW_PARALLEL']);
   const others = allowParallel ? [] : otherHeadlessChrome();
   if (others.length) {
     console.error(
@@ -386,7 +387,7 @@ async function runSceneAudit(
   try {
     await launchBrowser();
     const catalog = await readCatalog();
-    const selected = catalog.filter(
+    let selected = catalog.filter(
       s => (!args.lands.length || args.lands.includes(landOf(s))) && (!args.only.length || args.only.includes(s.id)),
     );
     const unknownIds = args.only.filter(id => !catalog.some(s => s.id === id));
@@ -401,6 +402,19 @@ async function runSceneAudit(
         `no scene matches ${args.lands.length ? `lands ${args.lands.join(',')} ` : ''}${args.only.length ? `ids ${args.only.join(',')}` : ''}`,
       );
       return 2;
+    }
+    if (args.sample > 0 && selected.length > args.sample) {
+      const avoid = [...new Set([...args.avoid, ...readLastSample(args.lastSampleFile)])];
+      const picked = new Set(
+        deterministicSample(
+          selected.map(s => s.id),
+          args.sample,
+          args.seed,
+          'audit',
+          avoid,
+        ),
+      );
+      selected = selected.filter(s => picked.has(s.id));
     }
     for (const scene of selected) scene.land = landOf(scene);
     const lands = landOrder.filter(land => selected.some(s => s.land === land));
@@ -464,6 +478,12 @@ async function runSceneAudit(
     }
     report.wall = (Date.now() - began) / 60000;
     saveAuditReport(driver.OUT, report);
+    if (args.lastSampleFile) {
+      writeLastSample(
+        args.lastSampleFile,
+        selected.map(s => s.id),
+      );
+    }
     printAuditSummary(report, driver.OUT);
     return report.scenes.some(r => r.status !== 'ok' || r.flags.includes(PAGE_ERROR)) ? 1 : 0;
   } finally {
