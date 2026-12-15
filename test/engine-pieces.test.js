@@ -263,14 +263,15 @@ test('createHouseKitMaterials and createHouseKitMeshes work with default materia
     frameShare: () => 4e6,
   });
   class StubBatch extends THREE.Group {
-    constructor(_mat, vertices) {
+    constructor(_mat, vertices, indices) {
       super();
-      this.room = { vertices, indices: 0 };
+      this.room = { vertices, indices };
       this.held = { vertices: 0, indices: 0 };
       this.ids = 0;
     }
     add(geometry) {
       if (!this.held.vertices) this.held.vertices = Math.max(this.room.vertices, geometry.attributes.position.count);
+      this.held.indices = this.room.indices;
       return this.ids++;
     }
   }
@@ -292,6 +293,18 @@ test('createHouseKitMaterials and createHouseKitMeshes work with default materia
   const cellBatches = await cellMesher.toCard(cellMesher.cellPieces(emptyCells, cellGroup));
   assert.equal(cellBatches.length, 2);
   assert.ok(batchPaints >= 2, `expected multi-frame pacing across cells and batch allocations, got ${batchPaints} paints`);
+  const indexed = KIT_KEYS.map(() => []);
+  for (let i = 0; i < 2; i++) {
+    const cell = makeCell(4);
+    cell.parts.index = new Uint16Array([0, 1, 2, 2, 1, 3]);
+    indexed[0].push(cell);
+  }
+  const steps = cellMesher.cellPieces(indexed, new THREE.Group());
+  const first = steps.next().value,
+    second = steps.next().value;
+  const [batch] = steps.next().value;
+  assert.deepEqual(batch.room, { vertices: 8, indices: 12 });
+  assert.equal(first - second, 8 * 18 + 12 * 4);
 });
 
 test('every tree builder returns { near, far } with bytes identical to recorded baseline', () => {

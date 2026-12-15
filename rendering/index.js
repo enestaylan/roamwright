@@ -87,6 +87,7 @@ export {
 } from './farm-plough.js';
 
 // ── Settlements, houses, fortifications & interiors ──────────────────────
+export { batchCells, reserveCellBatch } from './cell-batch.js';
 export { createHouseKitMaterials, createHouseKitMeshes } from './house-kit-meshes.js';
 export { createPackedMaterialWarmer } from './settlement-quarter-warm.js';
 export { createQuarterStream } from './settlement-quarter.js';

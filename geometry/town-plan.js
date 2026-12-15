@@ -6,7 +6,9 @@
  * @module
  */
 
+import { canalHalfWidth } from './canal-plan.js';
 import { createCleft } from './cleft-plan.js';
+import { paintInterior } from './town-interior.js';
 
 /** Cell occupancy code: unbuilt free ground. */
 export const FREE = 0;
@@ -131,8 +133,7 @@ export function townPlan(p) {
     },
     index,
   };
-  if (p.outline)
-    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) if (!insideOutline(p, i + 0.5 - p.half, j + 0.5)) cells[j * nu + i] = KEPT;
+  if (p.outline) paintInterior(result, cells, KEPT, FREE);
   return result;
 }
 
@@ -236,6 +237,11 @@ export function stampArea(plan, area, code) {
  * @returns {boolean}
  */
 export function rectFree(plan, cu, cv, hu, hv, du, dv) {
+  return rectClear(plan, cu, cv, hu, hv, du, dv, false);
+}
+
+// Lots need empty land. A lane may cross other ways but must clear reserved ground.
+function rectClear(plan, cu, cv, hu, hv, du, dv, lane) {
   const r = Math.hypot(hu, hv) + 1;
   for (let v = Math.floor(cv - r); v <= cv + r; v++) {
     const { from, to } = rowSpan(cu, cv, hu, hv, du, dv, v);
@@ -246,7 +252,7 @@ export function rectFree(plan, cu, cv, hu, hv, du, dv) {
       const b = -x * dv + y * du;
       if (Math.abs(a) > hu || Math.abs(b) > hv) continue;
       const i = plan.index(u + 0.5, v + 0.5);
-      if (i < 0 || plan.cells[i] !== FREE) return false;
+      if (i < 0 || (lane ? plan.cells[i] === KEPT : plan.cells[i] !== FREE)) return false;
     }
   }
   return true;
@@ -385,7 +391,7 @@ export function keepCleft(plan, cleft) {
 export function keepCanals(plan, canals) {
   for (const canal of canals ?? []) {
     const pts = canal.pts ?? [];
-    const reach = canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.margin ?? 1.5);
+    const reach = canalHalfWidth(canal);
     for (let i = 0; i + 1 < pts.length; i++) {
       const [u0, v0] = pts[i];
       const [u1, v1] = pts[i + 1];
@@ -396,28 +402,11 @@ export function keepCanals(plan, canals) {
   }
 }
 
-// Returns true when any sample along segment a -> b falls inside a canal's exclusion corridor.
-function crossesCanal(canals, a, b, w) {
-  const samples = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
-  for (const canal of canals) {
-    const pts = canal.pts ?? [],
-      reach = (canal.halfWidth ?? (canal.width ?? 9) / 2 + (canal.wallWidth ?? 1.15) + (canal.margin ?? 1.5)) + w / 2;
-    for (let i = 0; i + 1 < pts.length; i++) {
-      const [c0, d0] = pts[i],
-        [c1, d1] = pts[i + 1],
-        cl = Math.hypot(c1 - c0, d1 - d0);
-      if (cl < 0.01) continue;
-      const cu = (c1 - c0) / cl,
-        cv = (d1 - d0) / cl;
-      for (let k = 0; k <= samples; k++) {
-        const u = a[0] + (b[0] - a[0]) * (k / samples) - c0,
-          v = a[1] + (b[1] - a[1]) * (k / samples) - d0,
-          t = Math.max(0, Math.min(cl, u * cu + v * cv));
-        if (Math.hypot(u - cu * t, v - cv * t) < reach) return true;
-      }
-    }
-  }
-  return false;
+// The grid includes square end caps, tower sites and landings. Testing the full footprint
+// here keeps walkers on the stamped path even where a canal turns away from a bank.
+function crossesReserve(plan, [u0, v0], [u1, v1], w) {
+  const len = Math.hypot(u1 - u0, v1 - v0);
+  return len === 0 || !rectClear(plan, (u0 + u1) / 2, (v0 + v1) / 2, (len + w) / 2, w / 2, (u1 - u0) / len, (v1 - v0) / len, true);
 }
 
 /**
@@ -452,7 +441,7 @@ export function layTown(p, rng, open = []) {
   for (const d of t.districts) {
     for (const lane of districtLanes(plan, rng, d)) {
       const w = d.lane * (0.85 + rng() * 0.3);
-      const skip = p.canals?.length ? (a, b) => crossesCanal(p.canals, a, b, w) : null;
+      const skip = p.canals?.length ? (a, b) => crossesReserve(plan, a, b, w) : null;
       for (const pts of lanePieces(t.streets, lane, w, skip)) {
         for (let i = 0; i + 1 < pts.length; i++) {
           const [u0, v0] = pts[i];

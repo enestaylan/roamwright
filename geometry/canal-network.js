@@ -4,7 +4,7 @@
  * the waterline, stepped locks with mitre gates and balance beams, arched stone street bridges, elevated
  * high footbridges spanning between tower pairs, optional tiered viewing galleries along a reach, and
  * protruding older stonework stubs where a canal cut an older street grid. All water surfaces go into one
- * still-water builder ordered as `{ mesh, mat: 'pool', shadow: false }` (no new material or program).
+ * sheet ordered with the town's pool material by default.
  * Worker-safe: pure geometry builders with no DOM, WebGL or Three.js imports.
  * @module
  */
@@ -13,21 +13,23 @@ import { dim } from '../math/color.js';
 import { mulberry32 } from '../math/random.js';
 import { clamp, lerp, TAU } from '../math/scalar.js';
 import { GB } from './builder.js';
+import { CANAL_PLAN, canalHalfWidth } from './canal-plan.js';
+import { canalCourse, canalEnd } from './canal-lining.js';
 import { buildCanalGalleries, buildCanalHighBridge, buildCanalLock, buildCanalStreetBridge } from './canal-structures.js';
 import { addRampDeck } from './fort-parts.js';
-import { C as defaultColor, stick } from './primitives.js';
+import { C as defaultColor, defaultUnitShapes, stick, TRS } from './primitives.js';
+import { createShipKit } from './ship-kit.js';
+import { SHIP_PRESETS } from './ship-presets.js';
 
 /** Default proportions (metres) and weathered muted sRGB hex tones for a town canal network. */
 export const CANAL_NETWORK = Object.freeze({
-  width: 9,
-  wallWidth: 1.15,
+  ...CANAL_PLAN,
   copingWidth: 1.36,
   copingHeight: 0.22,
   freeboard: 2.3,
   bedDepth: 1.7,
   footSink: 1.1,
   step: 10,
-  margin: 1.5,
   ringStep: 8,
   ringHeight: 0.85,
   bridgeWidth: 6.2,
@@ -52,7 +54,6 @@ export const CANAL_NETWORK = Object.freeze({
   waterColor: 0x2b565a,
 });
 
-const LAP = 0.24;
 const RING_SEGMENTS = 8;
 
 function polylineSegments(pts) {
@@ -141,14 +142,11 @@ export function canalReachRuns(pts, { step = CANAL_NETWORK.step, breaks = [] } =
 
 /**
  * Extracts exclusion corridors `{ pts, halfWidth }` for `town-plan.js` `keepCanals`.
- * @param {Array<{ pts: Array<[number, number]>, width?: number, wallWidth?: number, margin?: number }>} canals
+ * @param {Array<{ pts: Array<[number, number]>, width?: number, wallWidth?: number, towpath?: number, margin?: number }>} canals
  * @returns {Array<{ pts: Array<[number, number]>, halfWidth: number }>}
  */
 export function canalFootprints(canals) {
-  return (canals ?? []).map(c => ({
-    pts: c.pts,
-    halfWidth: (c.width ?? CANAL_NETWORK.width) / 2 + (c.wallWidth ?? CANAL_NETWORK.wallWidth) + (c.margin ?? CANAL_NETWORK.margin),
-  }));
+  return (canals ?? []).map(c => ({ pts: c.pts, halfWidth: canalHalfWidth(c) }));
 }
 
 function addMooringRing(iron, u, v, y, nx, nz, ang, ironCol) {
@@ -185,13 +183,54 @@ function addMooringRing(iron, u, v, y, nx, nz, ang, ironCol) {
  * @returns {{ buildCanalNetwork: Function, canalReachRuns: Function, canalSampleAt: Function }}
  */
 export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) {
+  let ships;
+  // Canal boats stow their rig ashore. A berth is on the centreline, on a straight reach clear
+  // of stairs and bridges. Leave room for the projecting strakes, stem and steering oar.
+  const boat = { ...SHIP_PRESETS.rowingBoat, masts: [], sail: null };
+  function berthBoat(wood, canal, berth, waterY, rng) {
+    const { u, v, ang, s } = canalSampleAt(canal.pts, berth.s),
+      reach = polylineSegments(canal.pts).segs.find(seg => seg.s0 < s && s < seg.s1);
+    if (!reach) return;
+    let room = Math.min(s - reach.s0, reach.s1 - s);
+    for (const lock of canal.locks ?? []) {
+      const half = (lock.length ?? CANAL_NETWORK.lockLength) / 2,
+        // The mitre gates project upstream of each sill.
+        inset = (canal.width ?? CANAL_NETWORK.width) * 0.5 * Math.tan(lock.gateAngle ?? 0.34);
+      for (const sill of [lock.s - half, lock.s + half]) room = Math.min(room, s < sill ? sill - inset - s : s - sill);
+    }
+    const scale = Math.min(
+      (berth.length ?? boat.len) / boat.len,
+      ((canal.width ?? CANAL_NETWORK.width) * 0.32) / boat.beam,
+      ((canal.bedDepth ?? CANAL_NETWORK.bedDepth) * 0.65) / boat.draught,
+      room / (boat.L * 1.3),
+    );
+    if (scale <= 0) return;
+    ships ??= createShipKit({ shapes: defaultUnitShapes() });
+    const parent = wood.M,
+      frame = TRS(u, waterY, -v, 1, 1, 1, ang + Math.PI / 2).clone();
+    if (parent) frame.premultiply(parent);
+    wood.M = frame;
+    try {
+      ships.shipInBuilders({ wood, trim: wood, cloth: wood }, frame, rng, boat, boat.len * scale);
+    } finally {
+      wood.M = parent;
+    }
+  }
+
   /**
    * Builds a navigable canal network into town kit `K` (`K.Y`, `K.grey`, `K.wood`, `K.f`, `K.sp.decks`,
-   * `K.solid`, `K.orders`). Water is emitted into a single builder ordered as `{ mesh, mat: 'pool', shadow: false }`.
+   * `K.solid`, `K.orders`). Water is emitted into a single sheet without shadows.
    *
    * @param {object} K - Town kit (or compatible builder bundle).
    * @param {object} spec - Network specification.
-   * @param {Array<object>} spec.canals - Canal reaches.
+   * @param {Array<object>} spec.canals - Canal reaches. Optional `boats: [{s, length?}]` on clear straight
+   *   stretches put open boats at chainage s (metres), fitted to the channel and its local water level.
+   *   A `towpath` adds that many metres of walkable masonry behind both walls. Close blind ends with
+   *   `closedStart` or `closedEnd`. At junctions omit the wall, rings and towpath over `openings: [{s0,s1,side?}]`
+   *   (chainages in metres, side +1 left or -1 right looking downstream, omit for both).
+   * @param {number} [spec.streetY] - Height of the streets at the trench rim for a graded town.
+   * @param {string} [spec.waterMaterial='pool'] - Order material key. Use the receiving river's material for open mouths.
+   * @param {boolean} [spec.linedBed=true] - Omit the masonry floor where the terrain already supplies the channel bed.
    * @param {Array<object>} [spec.highBridges] - Network-level elevated bridges.
    * @param {number} [spec.seed=7] - Seed for stone/timber colour variation.
    * @returns {{ canals: object[], water: object, decks: object[], locks: object[], bridges: object[], highBridges: object[] }}
@@ -229,7 +268,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
       addedDecks.push(deck);
     };
     const solid = (u, v, hu, hv, ang) => K.solid?.(u, v, hu, hv, ang);
-    const groundAt = (u, v) => (K.Y ? K.Y(u, v) : 0);
+    const groundAt = (u, v) => spec.streetY ?? (K.Y ? K.Y(u, v) : 0);
 
     const ctx = {
       CANAL_NETWORK,
@@ -329,45 +368,66 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
         bedD = canal.bedDepth ?? CANAL_NETWORK.bedDepth,
         ringStep = canal.ringStep ?? CANAL_NETWORK.ringStep,
         locks = [...(canal.locks ?? [])].sort((a, b) => a.s - b.s),
+        towpath = canal.towpath ?? 0,
+        gaps = canal.openings ?? [],
         breaks = [];
+      for (const gap of gaps) breaks.push(gap.s0, gap.s1);
       for (const lk of locks) {
         const half = (lk.length ?? CANAL_NETWORK.lockLength) * 0.5;
         breaks.push(lk.s - half, lk.s + half);
       }
-      for (const br of canal.bridges ?? []) breaks.push(br.s);
+      const crossings = (canal.bridges ?? []).map(br => {
+        const half = (br.width ?? CANAL_NETWORK.bridgeWidth) / 2 + 0.06; // clear the projecting parapet cap
+        breaks.push(br.s - half, br.s + half);
+        return { s: br.s, half };
+      });
       for (const st of canal.stairs ?? []) breaks.push(st.s);
 
       const runs = canalReachRuns(canal.pts, { step: canal.step ?? CANAL_NETWORK.step, breaks }),
         firstPt = canal.pts[0] ?? [0, 0],
         baseWaterY = canal.waterY ?? groundAt(firstPt[0], firstPt[1]) - freeboard;
 
+      const gateInset = s => {
+        for (const lk of locks) {
+          const half = (lk.length ?? CANAL_NETWORK.lockLength) * 0.5;
+          if (Math.abs(Math.abs(s - lk.s) - half) < 1e-4) return w * 0.5 * Math.tan(lk.gateAngle ?? 0.34);
+        }
+        return 0;
+      };
       let nextRing = ringStep * 0.5;
-      for (const run of runs) {
-        const midS = (run.s0 + run.s1) * 0.5,
+      for (let i = 0; i < runs.length; i++) {
+        const run = runs[i],
+          course = canalCourse(runs, i),
+          midS = (run.s0 + run.s1) * 0.5,
           waterY = waterLevelAt(baseWaterY, locks, midS),
           bedY = waterY - bedD,
           footY = bedY - CANAL_NETWORK.footSink,
           streetY = Math.max(groundAt(run.a[0], run.a[1]), groundAt(run.b[0], run.b[1]), waterY + freeboard),
-          len = run.len + LAP,
           wetTop = Math.min(streetY, waterY + 0.65);
 
-        stone.box(run.u, footY, -run.v, len, bedY - footY, w + wallW * 2, bedCol, run.ang);
-        water.box(run.u, bedY, -run.v, len, waterY - bedY, w, waterCol, run.ang);
+        if (spec.linedBed !== false) course(stone, 0, w, footY, bedY, bedCol);
+        course(water, 0, w, waterY, waterY, waterCol, gateInset(run.s0), gateInset(run.s1));
+        if (!i && canal.closedStart) canalEnd(ctx, run, -1, w, wallW, towpath, footY, streetY);
+        if (i === runs.length - 1 && canal.closedEnd) canalEnd(ctx, run, 1, w, wallW, towpath, footY, streetY);
+        const open = side => gaps.some(g => (!g.side || g.side === side) && midS >= g.s0 && midS < g.s1);
 
         const inLock = locks.some(lk => Math.abs(midS - lk.s) < (lk.length ?? CANAL_NETWORK.lockLength) * 0.5 - 1e-3);
-        if (!inLock) {
-          const across = w * 0.5 + wallW * 0.5,
-            nu = -run.dv,
-            nv = run.du;
-          for (const side of [-1, 1]) {
-            const wu = run.u + nu * across * side,
-              wv = run.v + nv * across * side;
-            stone.box(wu, footY, -wv, len, wetTop - footY, wallW + 0.08, dim(wetCol, 0.9 + rng() * 0.12), run.ang);
-            if (streetY > wetTop) stone.box(wu, wetTop, -wv, len, streetY - wetTop, wallW, dim(stoneCol, 0.92 + rng() * 0.12), run.ang);
-            stone.box(wu, streetY, -wv, len + 0.04, CANAL_NETWORK.copingHeight, copingW, copingCol, run.ang);
+        const crossing = crossings.some(br => Math.abs(midS - br.s) < br.half);
+        for (const side of [-1, 1]) {
+          if (open(side)) continue;
+          const across = ((w + wallW) * side) / 2;
+          if (!inLock) {
+            course(stone, across, wallW, footY, wetTop, dim(wetCol, 0.9 + rng() * 0.12));
+            if (streetY > wetTop) course(stone, across, wallW, wetTop, streetY, dim(stoneCol, 0.92 + rng() * 0.12));
+            if (!crossing) course(stone, across, copingW, streetY, streetY + CANAL_NETWORK.copingHeight, copingCol);
           }
-          solid(run.u, run.v, run.len * 0.5, w * 0.5, run.ang);
+          if (towpath) {
+            const offset = (w / 2 + wallW + towpath / 2) * side;
+            course(stone, offset, towpath, footY, streetY, dim(stoneCol, 0.94 + rng() * 0.09));
+            recordDeck(run.u - run.dv * offset, run.v + run.du * offset, run.len / 2, towpath / 2, run.ang, streetY);
+          }
         }
+        if (!inLock && !crossing) solid(run.u, run.v, run.len * 0.5, w * 0.5, run.ang);
 
         if (ringStep > 0 && !inLock) {
           while (nextRing <= run.s1) {
@@ -379,6 +439,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
                 nv = run.du,
                 ringY = Math.min(streetY - 0.35, waterY + (canal.ringHeight ?? CANAL_NETWORK.ringHeight));
               for (const side of [-1, 1]) {
+                if (open(side)) continue;
                 addMooringRing(
                   iron,
                   ru + nu * (w * 0.5) * side,
@@ -401,6 +462,8 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
         lockSummaries.push(buildCanalLock(ctx, canal, lk, runningWaterY));
         runningWaterY -= lk.drop ?? CANAL_NETWORK.lockDrop;
       }
+      for (const boat of canal.boats ?? [])
+        berthBoat(wood, canal, boat, waterLevelAt(baseWaterY, locks, boat.s), mulberry32((spec.seed ?? 7) + boat.s));
       for (const st of canal.stairs ?? []) buildWaterStairs(canal, st, waterLevelAt(baseWaterY, locks, st.s));
       for (const br of canal.bridges ?? [])
         bridgeSummaries.push(buildCanalStreetBridge(ctx, canal, br, waterLevelAt(baseWaterY, locks, br.s)));
@@ -420,7 +483,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
       if (res) highBridgeSummaries.push(res);
     }
 
-    if (K.orders) K.orders.push({ mesh: water, mat: 'pool', shadow: false });
+    if (K.orders) K.orders.push({ mesh: water, mat: spec.waterMaterial ?? 'pool', shadow: false });
     return {
       canals: canalSummaries,
       water,

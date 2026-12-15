@@ -91,11 +91,12 @@ test('buildCanalNetwork builds cut canals, rings, stairs, locks, street and high
   let maxY = -Infinity;
   for (let i = 1; i < wParts.position.length; i += 3) {
     const y = wParts.position[i];
+    assert.equal(wParts.normal[i], 1, 'no vertical faces in the water at the mouth or between reaches');
     if (y < minY) minY = y;
     if (y > maxY) maxY = y;
   }
   assert.ok(maxY < 6, `canal water (${maxY}) must sit below street level (6)`);
-  assert.ok(maxY - minY > CANAL_NETWORK.bedDepth + 1.2, 'water drops across the stepped lock');
+  assert.ok(near(maxY - minY, 1.8), 'the surface drops by the full height of the lock');
   for (const b of [grey, wood, iron, out.water]) {
     const p = b.parts(false);
     assert.ok(p.position.every(Number.isFinite));
@@ -129,8 +130,8 @@ test('town-plan keepCanals and layTown keep lots and lanes off canal water witho
         },
       ],
       districts: [
-        { id: 'west', u0: -70, u1: -4, v0: 10, v1: 110, lane: 3.4, spacing: 26, cobbled: true },
-        { id: 'east', u0: 4, u1: 70, v0: 10, v1: 110, lane: 3.4, spacing: 26, cobbled: true },
+        { id: 'west', u0: -70, u1: -4, v0: 10, v1: 110, lane: 3.4, lanes: 22, alleys: 24, crook: 4, cobbled: true },
+        { id: 'east', u0: 4, u1: 70, v0: 10, v1: 110, lane: 3.4, lanes: 22, alleys: 24, crook: 4, cobbled: true },
       ],
     },
   };
@@ -156,6 +157,15 @@ test('town-plan keepCanals and layTown keep lots and lanes off canal water witho
   for (let v = 14; v <= 106; v += 4) {
     assert.equal(withCanal.at(28, v), TOWN_CELL.KEPT, `canal centreline at v=${v} stays KEPT even across streets`);
   }
+  const lanes = withCanal.lines.filter(l => l.kind === 'lane');
+  assert.ok(lanes.length > 0);
+  for (const line of lanes) {
+    for (let i = 1; i < line.pts.length; i++) {
+      const [u, v] = line.pts[i - 1],
+        [x, y] = line.pts[i];
+      for (let j = 0; j <= 20; j++) assert.notEqual(withCanal.at(u + ((x - u) * j) / 20, v + ((y - v) * j) / 20), TOWN_CELL.KEPT);
+    }
+  }
   const lots = townLots(withCanal, mulberry32(99));
   const footprints = canalFootprints(canals);
   const half = footprints[0].halfWidth;
@@ -167,4 +177,201 @@ test('town-plan keepCanals and layTown keep lots and lanes off canal water witho
   // Standalone keepCanals stamps KEPT cleanly
   keepCanals(a, canals);
   assert.equal(a.at(28, 50), TOWN_CELL.KEPT);
+});
+
+test('canal boats clear masonry and the bed with their keel below and their gunwale above the local waterline', () => {
+  const { buildCanalNetwork } = createCanalNetwork();
+  for (const [s, waterY] of [
+    [10, 3],
+    [32, 2],
+    [60, 1],
+  ]) {
+    const wood = new GB();
+    const canal = {
+      pts: [
+        [0, 0],
+        [45, 0],
+        [45, 30],
+      ],
+      width: 2.5,
+      bedDepth: 1,
+      waterY: 3,
+      locks: [{ s: 32, length: 14, drop: 2 }],
+    };
+    const draw = boats => buildCanalNetwork({ grey: new GB(), wood, iron: new GB(), Y: () => 5.4 }, { canals: [{ ...canal, boats }] });
+    draw([]);
+    const without = wood.count;
+    draw([{ s, length: 12 }]);
+    const { u, v, nu, nv } = canalSampleAt(canal.pts, s);
+    let bottom = Infinity,
+      top = -Infinity,
+      beam = 0;
+    for (let i = without * 2; i < wood.count; i += 3) {
+      const x = wood.positions[i],
+        y = wood.positions[i + 1],
+        z = wood.positions[i + 2];
+      beam = Math.max(beam, Math.abs((x - u) * nu + (-z - v) * nv));
+      bottom = Math.min(bottom, y);
+      top = Math.max(top, y);
+    }
+    assert.ok(beam > 0.5 && beam < canal.width / 2, 'half beam ' + beam);
+    assert.ok(bottom > waterY - canal.bedDepth && bottom < waterY && top > waterY, [bottom, waterY, top].join(' '));
+    assert.equal(wood.M, null);
+  }
+});
+
+test('the stone street bridge meets the walkable slopes at the crown and both banks', () => {
+  const grey = new GB();
+  const { bridges } = createCanalNetwork().buildCanalNetwork(
+    { grey, Y: () => 3 },
+    {
+      canals: [
+        {
+          pts: [
+            [-20, 0],
+            [20, 0],
+          ],
+          bridges: [{ s: 20 }],
+        },
+      ],
+    },
+  );
+  const { span, crownY } = bridges[0],
+    p = grey.positions;
+  const ends = new Set();
+  for (let i = 0; i < grey.count; i += 3) {
+    const x = Math.abs(p[i]);
+    // Sample the clear lane and the outer edges of the slabs, excluding the raised parapets.
+    if ((x > 2.6 && !near(x, 3.1)) || Math.abs(p[i + 2]) > span / 2 + 1e-5) continue;
+    const top = crownY - ((crownY - 3) * Math.abs(p[i + 2]) * 2) / span;
+    assert.ok(p[i + 1] <= top + 1e-5, 'paving stays underfoot');
+    if (near(p[i + 1], top, 1e-5)) ends.add(Math.round(p[i + 2]));
+  }
+  assert.deepEqual(
+    [...ends].sort((a, b) => a - b),
+    [-Math.round(span / 2), 0, Math.round(span / 2)],
+  );
+});
+
+test('a graded canal turns without a hole, closes blind ends and opens just one bank at a junction', () => {
+  const grey = new GB(),
+    iron = new GB(),
+    f = townFrame({ id: 'basin', plan: { yaw: 0 }, x: 0, z: 0, water: 0 }),
+    canal = {
+      pts: [
+        [0, 0],
+        [60, 0],
+        [60, 60],
+      ],
+      width: 8,
+      wallWidth: 1,
+      towpath: 3,
+      waterY: 2,
+      ringStep: 10,
+      step: 15,
+      closedStart: true,
+      closedEnd: true,
+      openings: [{ s0: 10, s1: 30, side: 1 }],
+    },
+    { water, decks } = createCanalNetwork().buildCanalNetwork(
+      { grey, iron, f, Y: () => 0, sp: { decks: [] } },
+      { streetY: 6, canals: [canal] },
+    );
+  assert.equal(canalFootprints([canal])[0].halfWidth, 9.5);
+  assert.ok(decks.every(d => d.y === 6));
+  assert.ok(decks.some(d => d.x < 0) && decks.some(d => d.z < -60));
+  assert.ok(!decks.some(d => d.x > 10 && d.x < 30 && d.z < 0));
+  assert.ok(decks.some(d => d.x > 10 && d.x < 30 && d.z > 0));
+  for (const b of [grey, iron]) {
+    const p = b.parts(false).position;
+    for (let i = 0; i < p.length; i += 3)
+      assert.ok(!(p[i] > 10.01 && p[i] < 29.99 && p[i + 1] > 2 && p[i + 2] < -3.9), 'open bank is clear');
+  }
+  const { position: p, normal: n } = water.parts(false);
+  for (const side of [-4, 4]) {
+    let hits = 0;
+    for (let i = 0; i < p.length; i += 3) if (n[i + 1] === 1 && near(p[i], 60 - side) && near(p[i + 2], -side)) hits++;
+    assert.ok(hits >= 2, 'both water surfaces meet at the mitre');
+  }
+});
+
+test('an elevated crossing continues through both tower arches at deck height', () => {
+  const grey = new GB(),
+    solids = [],
+    f = townFrame({ id: 'quay', plan: { yaw: 0 }, x: 0, z: 0, water: 0 });
+  const {
+    highBridges: [{ deckY }],
+    decks,
+  } = createCanalNetwork().buildCanalNetwork(
+    { grey, f, sp: { decks: [] }, solid: (...args) => solids.push(args) },
+    { streetY: 4, canals: [], highBridges: [{ a: [-16, 0], b: [16, 0], width: 5, height: 13, towers: { width: 6 } }] },
+  );
+  assert.equal(deckY, 17);
+  assert.equal(solids.length, 4);
+  for (const [, v, , half] of solids) assert.ok(Math.abs(v) - half > 1.5);
+  for (let x = -19; x <= 19; x++) assert.ok(decks.some(d => Math.abs(x - d.x) <= d.hx && d.y === deckY));
+  const p = grey.parts(false).position;
+  for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 2]) < 1.5) assert.ok(p[i + 1] <= deckY || p[i + 1] > deckY + 2.3);
+});
+
+test('a canal with a natural bed has no masonry sill at the mouth', () => {
+  const grey = new GB(),
+    orders = [];
+  createCanalNetwork().buildCanalNetwork(
+    { grey, orders, Y: () => 6 },
+    {
+      linedBed: false,
+      waterMaterial: 'river',
+      canals: [
+        {
+          pts: [
+            [0, 0],
+            [42, 0],
+          ],
+          width: 10,
+          ringStep: 0,
+        },
+      ],
+    },
+  );
+  assert.equal(orders[0].mat, 'river');
+  const { position, normal } = grey.parts(false);
+  let walls = 0;
+  for (let i = 0; i < position.length; i += 3) {
+    if (normal[i + 1] === 1) {
+      assert.ok(Math.abs(position[i + 2]) > 4.8);
+      walls++;
+    }
+  }
+  assert.ok(walls > 0);
+});
+
+test('lock water steps at the gate leaves all the way to their meeting point', () => {
+  const { water } = createCanalNetwork().buildCanalNetwork(
+    { grey: new GB(), Y: () => 8 },
+    {
+      canals: [
+        {
+          pts: [
+            [0, 0],
+            [80, 0],
+          ],
+          width: 12,
+          waterY: 5,
+          locks: [{ s: 40, length: 20, drop: 2 }],
+        },
+      ],
+    },
+  );
+  const { position: p, normal: n } = water.parts(false),
+    centre = [];
+  for (let i = 0; i < p.length; i += 3) if (n[i + 1] === 1 && Math.abs(p[i + 2]) < 0.01) centre.push([p[i], p[i + 1]]);
+  for (const [s, y] of [
+    [30, 5],
+    [50, 4],
+  ]) {
+    const tip = s - 6 * Math.tan(0.34);
+    for (const level of [y, y - 1]) assert.ok(centre.some(([x, h]) => near(x, tip, 1e-5) && h === level));
+    assert.ok(!centre.some(([x, h]) => near(x, s) && h === y));
+  }
 });
