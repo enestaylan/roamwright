@@ -139,6 +139,16 @@ test('buildLonghouseHearth builds a central room hearthstone and registers a fir
   assertFiniteBuilder(room.B.metal, 'hearth iron');
 });
 
+test('the corbelled shell faces outwards from plinth to cap', () => {
+  const brick = new GB();
+  buildBeehiveStore({ brick, stone: new GB() }, { door: false, yaw: 0.39 });
+  const { position, normal } = brick.parts(false);
+  assert.ok(position.length > 0);
+  for (let i = 0; i < position.length; i += 3) {
+    assert.ok(position[i] * normal[i] + position[i + 2] * normal[i + 2] > 0);
+  }
+});
+
 test('beehive store builds single chambers and segmented rows seated on sloped ground', () => {
   const brick = new GB();
   const stone = new GB();
