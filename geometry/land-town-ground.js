@@ -109,6 +109,7 @@ function tiersAt(tiers, v) {
  * @typedef {object} TownFrame
  * @property {string} id - The town's name in its land's data.
  * @property {TownPlan} plan - Its plan.
+ * @property {{left:number, right:number, front:number, back:number}} [outlineBounds] - Extents of the wall in town coordinates.
  * @property {number} yaw - The frame's turn.
  * @property {number} x - World X of the frame's origin (the middle of its front).
  * @property {number} z - World Z of the frame's origin.
@@ -131,9 +132,18 @@ function tiersAt(tiers, v) {
 export function townFrame({ id, plan, x: ox, z: oz, water }) {
   const c = Math.cos(plan.yaw),
     s = Math.sin(plan.yaw);
+  // Both the broad grading mask and the narrow worn strip sample the whole
+  // land. Most samples are well beyond even the most distant wall.
+  let outlineBounds;
+  if (plan.outline) {
+    const us = plan.outline.flatMap(({ a, b }) => [a[0], b[0]]),
+      vs = plan.outline.flatMap(({ a, b }) => [a[1], b[1]]);
+    outlineBounds = { left: Math.min(...us), right: Math.max(...us), front: Math.min(...vs), back: Math.max(...vs) };
+  }
   return {
     id,
     plan,
+    outlineBounds,
     yaw: plan.yaw,
     x: ox,
     z: oz,
@@ -188,7 +198,10 @@ export function townMask(frames, x, z, reach = TOWN_MASK_REACH) {
     if (p.outline && (p.inland || p.outlineGround)) {
       // a port walled to an outline keeps its rectangle's mask, which reaches out over its harbour, unless it lays its ground
       // only about its outline
-      m = Math.max(m, sstep(far, near, outsideOutline(p, f.u(x, z), v, far)));
+      const u = f.u(x, z),
+        b = f.outlineBounds;
+      if (b && (b.left - u >= far || u - b.right >= far || b.front - v >= far || v - b.back >= far)) continue;
+      m = Math.max(m, sstep(far, near, outsideOutline(p, u, v, far)));
       continue;
     }
     m = Math.max(

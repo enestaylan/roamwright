@@ -6,7 +6,8 @@
  */
 
 import { packCellMask } from './cell-mask.js';
-import { SQUARE, STREET, insideOutline, stampLine } from './town-plan.js';
+import { paintInterior } from './town-interior.js';
+import { SQUARE, STREET, stampLine } from './town-plan.js';
 
 const DEFAULT_LAMP_RADIUS = 6; // lantern ground-pool radius, metres
 
@@ -69,9 +70,10 @@ export function paintTown(plan, frame, lamps, { lampRadius = DEFAULT_LAMP_RADIUS
       const paved = sum / n;
       data[k] = paved;
       data[k + 1] = 255 - paved;
-      data[k + 3] = insideOutline(p, i + 0.5 - p.half, j + 0.5) ? 255 : 0;
+      if (!p.outline) data[k + 3] = 255;
     }
   }
+  if (p.outline) paintInterior(plan, data, 0, 255, 4, 3);
   for (const [lu, lv] of lamps) {
     const ci = Math.floor(lu + p.half);
     const cj = Math.floor(lv);

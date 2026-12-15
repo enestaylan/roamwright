@@ -8,6 +8,7 @@
 
 import { canalHalfWidth } from './canal-plan.js';
 import { createCleft } from './cleft-plan.js';
+import { paintInterior } from './town-interior.js';
 
 /** Cell occupancy code: unbuilt free ground. */
 export const FREE = 0;
@@ -132,8 +133,7 @@ export function townPlan(p) {
     },
     index,
   };
-  if (p.outline)
-    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) if (!insideOutline(p, i + 0.5 - p.half, j + 0.5)) cells[j * nu + i] = KEPT;
+  if (p.outline) paintInterior(result, cells, KEPT, FREE);
   return result;
 }
 
