@@ -110,6 +110,8 @@ test('a blade out in a fight stays in the fist through a fall and death, and is 
   a.pose = 'dead';
   play([a], 1);
   assert.equal(a.itemR.parent, stage, 'dead, the hand lets it fall');
+  const lying = new THREE.Vector3(0, 0, 1).applyQuaternion(a.itemR.getWorldQuaternion(new THREE.Quaternion()));
+  assert.ok(Math.abs(lying.y) < 0.1, 'and it lies flat beside the body, not stood on its point');
   a.pose = 'kneel';
   play([a], 1);
   assert.notEqual(a.itemR.parent, stage, 'risen, it is taken up again');

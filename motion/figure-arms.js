@@ -428,7 +428,7 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
         a.group.position.y + 0.06,
         a.group.position.z + Math.cos(r) * DROPPED_AT,
       );
-      it.rotation.set(Math.PI / 2, 0, a.yaw + 2.4 * a.seed, 'YXZ');
+      it.rotation.set(0, a.yaw + 2.4 * a.seed, 0, 'YXZ'); // flat on the ground: what is held runs along its bone's z
     } else {
       const d = a.drop;
       it.visible = true; // taken up by another in a scene, it is its owner's again
