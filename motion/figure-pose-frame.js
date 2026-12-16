@@ -253,6 +253,8 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     if (a.worn) {
       const seatKneel = Math.max(w.seated, w.kneeling ? Math.max(0, w.legsOff - w.seated) : 0);
       a.worn.rotation.x = a.gearSwings ? (seatKneel > 0.02 ? Math.max(a.gearX, _skirtPitch[i]) : a.gearX) * (1 - supine) : _skirtPitch[i];
+      // face down, what hangs at the belt (a scabbard at the hip) is laid toward the ground like the cape, not stood up off the back
+      a.worn.rotation.x += _drape.capeFaceDown * supine;
     }
     if (_drape.seatedKneeSpread > 0.002 && a.legL && a.legR) {
       a.legL.rotation.z -= _drape.seatedKneeSpread;

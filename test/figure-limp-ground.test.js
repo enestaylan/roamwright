@@ -185,15 +185,16 @@ test('bodies on the ground: prone arms along it, legs down a mound, fallen crowd
     ['prone', 24],
     ['dead', 27],
   ]) {
-    const c = person({ ...LOOK, cloak: 0x443322 }, { x, z: 0 });
+    const c = person(SWORD, { x, z: 0 });
     c.forward = pose === 'dead';
     c.pose = pose;
     flat.play([c], 3);
     assert.equal(c.fall, -1);
-    const [back, hip, cloak, hem, left, right] = topOf(c, [c.chest, c.pelvis, c.cloak, c.cloakLow, c.capeL, c.capeR]),
+    const [back, hip, cloak, hem, left, right, belt] = topOf(c, [c.chest, c.pelvis, c.cloak, c.cloakLow, c.capeL, c.capeR, c.worn]),
       body = Math.max(back, hip),
       top = Math.max(cloak, hem, left, right);
     assert.ok(top < body + 0.09, `${pose}: the cloak on the back: ${top.toFixed(2)} over ${body.toFixed(2)}`);
+    assert.ok(belt < body + 0.09, `${pose}: the scabbard at the hip lies down: ${belt.toFixed(2)} over ${body.toFixed(2)}`);
   }
   // over the brow of a mound the legs bend down until the heels are on the ground again
   const crest = 0.71,
