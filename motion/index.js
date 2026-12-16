@@ -64,6 +64,7 @@ export {
   easeHeading,
   followRoutine,
   giveSettlementErrands,
+  routeNear,
   staffGateTravellers,
   walkRound,
 } from './crowd-routine.js';

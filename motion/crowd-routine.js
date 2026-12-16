@@ -162,6 +162,34 @@ export function followRoutine(walker, t, at, headAtHalt) {
   return true;
 }
 
+// Whether the line from (ax, az) to (bx, bz) comes within r of (x, z).
+function lineNear(ax, az, bx, bz, x, z, r) {
+  const dx = bx - ax,
+    dz = bz - az,
+    run = dx * dx + dz * dz,
+    u = run > 0 ? Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / run)) : 0;
+  return (ax + dx * u - x) ** 2 + (az + dz * u - z) ** 2 < r * r;
+}
+
+/**
+ * Whether a walker's routine ever brings them within `r` metres of (x, z), read as followRoutine reads it: any leg of a timed
+ * loop, a ring's circle, a pacer's line or a stander's spot. A stage that keeps a crowd off it asks once per member, not each
+ * frame, so someone whose way crosses it is kept off it the whole time rather than vanishing at its edge.
+ *
+ * @param {object} walker A routine record (`walkRound`, `pacer`, `stander`).
+ * @param {number} x
+ * @param {number} z
+ * @param {number} r Metres.
+ * @returns {boolean}
+ */
+export function routeNear(walker, x, z, r) {
+  if (walker.legs) return walker.legs.some(l => lineNear(l.x0, l.z0, l.x0 + l.dx, l.z0 + l.dz, x, z, r));
+  if (!walker.speed && walker.r) return Math.abs(Math.hypot(walker.ax - x, walker.az - z) - walker.r) < r;
+  const bx = walker.dx === undefined ? (walker.bx ?? walker.ax) : walker.ax + walker.dx,
+    bz = walker.dz === undefined ? (walker.bz ?? walker.az) : walker.az + walker.dz;
+  return lineNear(walker.ax, walker.az, bx, bz, x, z, r);
+}
+
 /**
  * Fits routines to the walls round them. A builder lays a walker's way, or a stander's spot, from its plan of streets; the houses
  * and stalls there may be built later. A stander inside a collider is set outside it, and a walker's way ends a little short of
