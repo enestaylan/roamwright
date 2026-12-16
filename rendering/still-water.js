@@ -1,7 +1,8 @@
 /**
  * A land's still water where it meets its shore and the rivers that run into it: a lake's sheet of water for the open-water
  * material (`water-material.js`), fading under its shore; and a river's ribbon where it runs into a lake, or into the sea,
- * carried on past the river's end over the still water until it has faded out. The ribbon's line and levels are made here; its
+ * carried on past the river's end over the still water until it has faded out, or on from both its ends to the rim of the land
+ * past the sheet's edge. The ribbon's line and levels are made here; its
  * geometry by `streamGeometry` (`geometry/stream.js`), which takes them.
  * @module
  */
@@ -213,6 +214,58 @@ export function streamPastEdge(points, surface, { ground, depth = 3, step = 40, 
       const along = (x - bx) * hx + (z - bz) * hz;
       return along <= run - fade ? 1 : sstep(run, run - fade, along);
     },
+  };
+}
+
+/**
+ * A river's ribbon carried straight on from both its ends to the rim of the land past a land sheet's edge: for a river that
+ * leaves its window on either side across a plain, where the land past the edge carries its valley on as it was, so its first
+ * and last points must run square to the edges they cross. Each run follows the heading the river leaves its end by, at the
+ * level of that end (the valley it lies in is carried on level), and the ribbon is let go over the last `fade` metres before
+ * each rim, where the far haze has taken it.
+ * @param {[number, number][]} points - The river's line, source to mouth: at least two.
+ * @param {(t: number) => number} level - The river's water level at `t` from 0 (source) to 1 (mouth).
+ * @param {object} options
+ * @param {number | [number, number]} options.run - Metres of straight run from each end: one number for both, or the source's and the mouth's.
+ * @param {number} [options.step=40] - Metres between the points of a run.
+ * @param {number} [options.fade=600] - Metres before each rim over which the ribbon is let go.
+ * @returns {{ points: [number, number][], surface: (t: number) => number, bed: number[], fadeAt: (x: number, z: number) => number }} A ribbon's
+ *   line, surface, bed and visible share at a place (1 to 0), for `streamGeometry`.
+ */
+export function streamToRim(points, level, { run, step = 40, fade = 600 }) {
+  const count = points.length,
+    [sourceRun, mouthRun] = Array.isArray(run) ? run : [run, run],
+    [ax, az] = points[0],
+    [bx, bz] = points[1],
+    [cx, cz] = points[count - 2],
+    [dx, dz] = points[count - 1],
+    inLength = Math.hypot(bx - ax, bz - az) || 1,
+    outLength = Math.hypot(dx - cx, dz - cz) || 1,
+    // upstream from the source, and downstream from the mouth
+    backX = (ax - bx) / inLength,
+    backZ = (az - bz) / inLength,
+    onX = (dx - cx) / outLength,
+    onZ = (dz - cz) / outLength,
+    backs = Math.max(0, Math.round(sourceRun / step)),
+    ons = Math.max(0, Math.round(mouthRun / step)),
+    line = [];
+  for (let k = backs; k >= 1; k--) line.push([ax + backX * step * k, az + backZ * step * k]);
+  for (const point of points) line.push(point);
+  for (let k = 1; k <= ons; k++) line.push([dx + onX * step * k, dz + onZ * step * k]);
+  const last = line.length - 1,
+    surface = t => level(clamp((t * last - backs) / (count - 1), 0, 1)),
+    // the visible share of a ribbon at a place `along` metres out from an end it runs on from: whole until its last `fade` metres,
+    // and whole past an end that has no run (the river's own line, let go nowhere)
+    letGo = (x, z, px, pz, hx, hz, metres) => {
+      if (!(metres > 0)) return 1;
+      const along = (x - px) * hx + (z - pz) * hz;
+      return along <= metres - fade ? 1 : sstep(metres, metres - fade, along);
+    };
+  return {
+    points: line,
+    surface,
+    bed: line.map((_, at) => surface(at / last)),
+    fadeAt: (x, z) => Math.min(letGo(x, z, ax, az, backX, backZ, sourceRun), letGo(x, z, dx, dz, onX, onZ, mouthRun)),
   };
 }
 
