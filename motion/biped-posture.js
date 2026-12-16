@@ -33,6 +33,68 @@ const _slopeOut = {
   headRoll: 0,
 };
 
+// What separates ground a body could lie on from a step it lies against: the rise from one sample under the body to the next
+// is steeper than a scree slope's (RESTABLE_RISE metres of rise to a metre of run between them) and at least LEAST_STEP metres.
+// A stair and a low ledge are still lain on; the face of a wall, a parapet or a table is not.
+const RESTABLE_RISE = 1.2,
+  LEAST_STEP = 0.45,
+  // where the samples that read the ground under a lying body lie along it, as shares of its length from its feet
+  ALONG = [0.42, 0.55, 0.72, 1],
+  isStep = (rise, run) => rise > Math.max(run * RESTABLE_RISE, LEAST_STEP);
+
+// The ground at a sample, where it lies on from the ground at the sample before it; where it rises in a step, that ground
+// before it: the body keeps to what it could lie on.
+function lyingOn(groundAt, x, z, before, run) {
+  const y = groundAt(x, z);
+  return isStep(y - before, run) ? before : y;
+}
+
+/**
+ * Whether the ground rises in a step within a body's length on the side it falls towards (a wall, a parapet, a ledge: what a
+ * body lies against, not on), read at the samples `solveRecumbentSlope` takes along the body.
+ *
+ * @param {(x: number, z: number) => number} groundAt Ground height sampler `(x, z) => y`.
+ * @param {number} x The body's origin, its feet, in metres.
+ * @param {number} z
+ * @param {number} yaw Facing yaw in radians.
+ * @param {number} fallSign `1` the head falls behind the origin, `-1` ahead of it.
+ * @param {number} bodyLengthMetres Head-to-heel span in metres.
+ * @returns {boolean}
+ */
+export function stepAhead(groundAt, x, z, yaw, fallSign, bodyLengthMetres) {
+  const dirX = -fallSign * Math.sin(yaw),
+    dirZ = -fallSign * Math.cos(yaw);
+  let last = groundAt(x, z),
+    from = 0;
+  for (let i = 0; i < ALONG.length; i++) {
+    const dist = bodyLengthMetres * ALONG[i],
+      y = groundAt(x + dirX * dist, z + dirZ * dist);
+    if (isStep(y - last, dist - from)) return true;
+    last = y;
+    from = dist;
+  }
+  return false;
+}
+
+/**
+ * The side a body goes down on: the one it was given, unless the ground rises in a step within its length there and not on the
+ * other side, where it goes down the other way (a body lies beside a wall, not up its face). Where neither side has room it
+ * keeps its side and `solveRecumbentSlope` lies it as flat as the ground before the step allows.
+ *
+ * @param {(x: number, z: number) => number} groundAt Ground height sampler `(x, z) => y`.
+ * @param {number} x The body's origin, its feet, in metres.
+ * @param {number} z
+ * @param {number} yaw Facing yaw in radians.
+ * @param {number} fallSign The side it was given: `1` on its back, `-1` on its front.
+ * @param {number} bodyLengthMetres Head-to-heel span in metres.
+ * @returns {number} `fallSign` or `-fallSign`.
+ */
+export function fallSideWithRoom(groundAt, x, z, yaw, fallSign, bodyLengthMetres) {
+  return stepAhead(groundAt, x, z, yaw, fallSign, bodyLengthMetres) && !stepAhead(groundAt, x, z, yaw, -fallSign, bodyLengthMetres)
+    ? -fallSign
+    : fallSign;
+}
+
 const _crawlOut = {
   pitch: 0,
   roll: 0,
@@ -257,7 +319,9 @@ export function naturalEyelidClosure({
 
 /**
  * Fits a recumbent (lying or fallen) body to uneven terrain by sampling feet, hip, mid-torso, head,
- * and shoulder ground elevations so neither heels nor shoulders hover like a rigid plank over curved slopes.
+ * and shoulder ground elevations so neither heels nor shoulders hover like a rigid plank over curved slopes. Each sample is read
+ * from the one before it towards the body's middle, and where the ground rises in a step (a wall, a parapet, a table's top) the
+ * sample keeps the ground before it: a body lies against a step, never up it. Where there is no step every value is as it was.
  *
  * @param {(x: number, z: number) => number} groundAt Ground height sampler `(x, z) => y`.
  * @param {number} x Foot/origin world X in metres.
@@ -271,21 +335,23 @@ export function naturalEyelidClosure({
 export function solveRecumbentSlope(groundAt, x, z, yaw, fallSign, bodyLengthMetres, bodyWidthMetres, out = _slopeOut) {
   const dirX = -fallSign * Math.sin(yaw);
   const dirZ = -fallSign * Math.cos(yaw);
-  const hipDist = bodyLengthMetres * 0.42;
-  const chestDist = bodyLengthMetres * 0.72;
+  const hipDist = bodyLengthMetres * ALONG[0];
+  const chestDist = bodyLengthMetres * ALONG[2];
   const headX = x + dirX * bodyLengthMetres;
   const headZ = z + dirZ * bodyLengthMetres;
+  const midDist = bodyLengthMetres * ALONG[1];
+  const midX = x + dirX * midDist;
+  const midZ = z + dirZ * midDist;
   const feetY = groundAt(x, z);
-  const hipY = groundAt(x + dirX * hipDist, z + dirZ * hipDist);
-  const chestY = groundAt(x + dirX * chestDist, z + dirZ * chestDist);
-  const headY = groundAt(headX, headZ);
-  const midX = x + dirX * bodyLengthMetres * 0.55;
-  const midZ = z + dirZ * bodyLengthMetres * 0.55;
-  const leftY = groundAt(midX - dirZ * bodyWidthMetres, midZ + dirX * bodyWidthMetres);
-  const rightY = groundAt(midX + dirZ * bodyWidthMetres, midZ - dirX * bodyWidthMetres);
+  const hipY = lyingOn(groundAt, x + dirX * hipDist, z + dirZ * hipDist, feetY, hipDist);
+  const midY = lyingOn(groundAt, midX, midZ, hipY, midDist - hipDist);
+  const chestY = lyingOn(groundAt, x + dirX * chestDist, z + dirZ * chestDist, midY, chestDist - midDist);
+  const headY = lyingOn(groundAt, headX, headZ, chestY, bodyLengthMetres - chestDist);
+  const leftY = lyingOn(groundAt, midX - dirZ * bodyWidthMetres, midZ + dirX * bodyWidthMetres, midY, bodyWidthMetres);
+  const rightY = lyingOn(groundAt, midX + dirZ * bodyWidthMetres, midZ - dirX * bodyWidthMetres, midY, bodyWidthMetres);
   const headHalf = bodyWidthMetres * 0.45;
-  const headLeftY = groundAt(headX - dirZ * headHalf, headZ + dirX * headHalf);
-  const headRightY = groundAt(headX + dirZ * headHalf, headZ - dirX * headHalf);
+  const headLeftY = lyingOn(groundAt, headX - dirZ * headHalf, headZ + dirX * headHalf, headY, headHalf);
+  const headRightY = lyingOn(groundAt, headX + dirZ * headHalf, headZ - dirX * headHalf, headY, headHalf);
 
   const upperY = 0.55 * chestY + 0.45 * headY;
   const pitch = Math.atan2(upperY - feetY, bodyLengthMetres * 0.86);

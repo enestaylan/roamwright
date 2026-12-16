@@ -243,6 +243,7 @@ export function normalizeSeat(seat, spaceId) {
 export function settleCastPose(actor, takePose) {
   takePose(actor);
   actor.fall = actor.forward || actor.pose === 'prone' ? -1 : 1;
+  actor.fallSided = false;
   actor.unconscious = actor.pose === 'dead' || ((actor.pose === 'lie' || actor.pose === 'prone') && !actor.awake) ? 1 : 0;
   atRest(actor);
 }
@@ -326,6 +327,7 @@ export function placeActorInside(actor, home, { isSpaceBuilt, getSpace, resolveP
   if (takePose && actor.cur) settleCastPose(actor, takePose);
   else {
     actor.fall = actor.forward || actor.pose === 'prone' ? -1 : 1;
+    actor.fallSided = false;
     actor.unconscious = actor.pose === 'dead' || ((actor.pose === 'lie' || actor.pose === 'prone') && !actor.awake) ? 1 : 0;
   }
 }

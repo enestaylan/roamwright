@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { lerp } from '../math/scalar.js';
 import { solveCollapseBiomechanics, stepCloakBillow } from './action-dynamics.js';
-import { solveRecumbentSlope } from './biped-posture.js';
+import { fallSideWithRoom, solveRecumbentSlope } from './biped-posture.js';
 import { horseUnderRider } from './figure-mount.js';
 import { LIE, TRUNK } from './figure-pose-table.js';
 
@@ -147,8 +147,16 @@ function createFigureBodyPlace({
       pose = a.cur,
       lie = pose[LIE],
       size = w.size;
-    if (lie < FALL_STARTS) a.fall = a.forward || a.pose === 'prone' ? -1 : 1; // which way a body goes down is settled as it starts to
+    if (lie < FALL_STARTS) {
+      a.fall = a.forward || a.pose === 'prone' ? -1 : 1; // which way a body goes down is settled as it starts to
+      a.fallSided = false;
+    }
     if (w.human && lie > LYING) {
+      if (w.grounded && !a.fallSided) {
+        // once a body is going down it takes the side with room: read once a fall, never for a figure on its feet
+        a.fall = fallSideWithRoom(ground, a.x, a.z, a.yaw, a.fall, BODY_LENGTH * size);
+        a.fallSided = true;
+      }
       const col = solveCollapseBiomechanics(lie, a.poseSpeed[LIE], a.fall, a.seed, _collapse),
         pitchShare = col.trunkPitchShare;
       let pitch = 0,

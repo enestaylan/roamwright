@@ -7,6 +7,7 @@ import {
   solveListenerPosture,
   solvePostureTransition,
   solveRecumbentSlope,
+  stepAhead,
 } from '../motion/biped-posture.js';
 
 test('solvePostureTransition pitches trunk forward when rising from a seat or kneel', () => {
@@ -64,4 +65,32 @@ test('biped posture drift, listener shares and garment drape accept caller scale
   const heavy = solveGarmentDrape(1, 0, 0, 1, 0, false, {}, { cloakSeated: 0.3, capeSpreadSeated: 0.25 });
   assert.ok(Math.abs(heavy.cloakPitch - 0.3) < 1e-9);
   assert.ok(Math.abs(heavy.capeSpread - 0.25) < 1e-9);
+});
+
+test('a wall or a ledge under a lying body is a step, not a slope: the body keeps to ground it could rest on', () => {
+  // flat ground, and the top of a wall standing three metres up a metre behind the origin
+  const wall = (x, z) => (z <= -1 ? 3 : 0);
+  const towards = solveRecumbentSlope(wall, 0, 0, 0, 1, 1.7, 0.35, {});
+  assert.ok(Math.abs(towards.pitch) < 1e-9, `lying towards the wall: pitched ${towards.pitch}`);
+  assert.ok(Math.abs(towards.baseY) < 0.05, `lying towards the wall: raised ${towards.baseY}`);
+  assert.equal(solveRecumbentSlope(wall, 0, 0, 0, -1, 1.7, 0.35, {}).pitch, 0, 'lying away from it: flat');
+  // a wall the body lies along, on one side of it
+  const beside = (x, z) => (x >= 0.5 ? 3 : 0);
+  assert.equal(solveRecumbentSlope(beside, 0, 0, 0, 1, 1.7, 0.35, {}).roll, 0, 'not rolled up the wall at its side');
+  // ground a body could rest on is followed as it always was: slopes to forty-five degrees, and a stair
+  for (const slope of [0.25, 0.577, 1]) {
+    const onSlope = solveRecumbentSlope((x, z) => -slope * z, 0, 0, 0, 1, 1.7, 0.35, {});
+    assert.ok(Math.abs(onSlope.pitch - Math.atan(slope)) < 0.02, `slope ${slope}: pitched ${onSlope.pitch}`);
+  }
+  const stair = solveRecumbentSlope((x, z) => 0.18 * Math.ceil(-z / 0.3), 0, 0, 0, 1, 1.7, 0.35, {});
+  assert.ok(stair.pitch > 0.4, `a stair is climbed: pitched ${stair.pitch}`);
+  // and where a step lies is told apart from where it does not
+  assert.equal(stepAhead(wall, 0, 0, 0, 1, 1.7), true, "a wall within a body's length behind");
+  assert.equal(stepAhead(wall, 0, 0, 0, -1, 1.7), false, 'nothing ahead');
+  assert.equal(stepAhead(beside, 0, 0, 0, 1, 1.7), false, 'a wall at the side is not under the body');
+  assert.equal(
+    stepAhead((x, z) => -z, 0, 0, 0, 1, 1.7),
+    false,
+    'a slope is not a step',
+  );
 });
