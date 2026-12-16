@@ -1018,6 +1018,8 @@ test('ios-sim.sh marks a measurement inconclusive instead of failing when host l
   fs.mkdirSync(repo, { recursive: true });
   fs.writeFileSync(path.join(repo, 'index.html'), '');
   const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
+  // A headless browser elsewhere on this Mac (a gate's browser checks, another lane) must not hold this test's turn.
+  stub('pgrep', '#!/bin/sh\nexit 1\n');
   stub(
     'xcrun',
     `#!/bin/sh
@@ -1101,4 +1103,60 @@ echo "LOG note probe at harbour, medium: 40 41 42 frames shown"
   );
   assert.equal(quietFail.status, 1, quietFail.stdout + quietFail.stderr);
   assert.match(quietFail.stdout, /FAIL standing at location\/harbour: 41/);
+});
+
+test('servers.sh staging leases block concurrent clean until unstaged or expired, and protect build', t => {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-servers-stage-'));
+  t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+  const servers = path.join(TOOLS_DIR, 'servers.sh');
+  const env = { ...process.env, RUNNER_WORK_DIR: work, RUNNER_STAGE_TTL: '60' };
+
+  fs.mkdirSync(path.join(work, '94sw2', 'tools'), { recursive: true });
+  assert.equal(spawnSync('sh', [servers, 'stage', '94sw2', 'tok-1'], { env }).status, 0);
+  // Concurrent clean must NOT purge a slot held by an active staging lease.
+  assert.equal(spawnSync('sh', [servers, 'clean', '94sw2'], { env }).status, 0);
+  assert.ok(fs.existsSync(path.join(work, '94sw2', 'tools')), 'staging lease keeps slot alive against concurrent clean');
+
+  // Once unstaged, clean removes the idle slot.
+  assert.equal(spawnSync('sh', [servers, 'unstage', '94sw2', 'tok-1'], { env }).status, 0);
+  assert.equal(spawnSync('sh', [servers, 'clean', '94sw2'], { env }).status, 0);
+  assert.ok(!fs.existsSync(path.join(work, '94sw2')), 'unstaged idle slot is purged by clean');
+
+  // Expired staging lease is swept and does not wedge clean forever.
+  fs.mkdirSync(path.join(work, '94sw2', 'tools'), { recursive: true });
+  assert.equal(spawnSync('sh', [servers, 'stage', '94sw2', 'tok-stale'], { env }).status, 0);
+  const old = new Date(Date.now() - 120 * 1000);
+  fs.utimesSync(path.join(work, '94sw2', 'staging', 'tok-stale'), old, old);
+  assert.equal(spawnSync('sh', [servers, 'clean', '94sw2'], { env }).status, 0);
+  assert.ok(!fs.existsSync(path.join(work, '94sw2')), 'expired staging lease is swept');
+
+  // Reserved 'build' directory is never deleted by stop or clean.
+  fs.mkdirSync(path.join(work, 'build', 'cache'), { recursive: true });
+  assert.equal(spawnSync('sh', [servers, 'stop', 'build'], { env }).status, 0);
+  assert.ok(fs.existsSync(path.join(work, 'build', 'cache')));
+});
+
+test('turns.sh RELEASE_TURN frees the turn a run holds, unyielded or after a yield, and prints nothing in sh or zsh', t => {
+  const shells = ['sh', 'zsh'].filter(sh => spawnSync(sh, ['-c', 'true']).status === 0);
+  for (const shell of shells) {
+    for (const yielded of [false, true]) {
+      const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-release-'));
+      t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+      const w = path.join(home, 'w');
+      // the run took turn 2; a yield gave turn 2 up (another run's now, or gone) and resumed on turn 3 (tmp/run-<pid>/turn)
+      const script = [
+        `. "$1/turns.sh"; TURN=2; mkdir -p ~/w/turn-2 ~/w/turn-3 ~/w/tmp/run-$$`,
+        yielded ? 'echo "$$ here" >~/w/turn-3.pid; echo 3 >~/w/tmp/run-$$/turn' : 'echo "$$ here" >~/w/turn-2.pid',
+        'eval "$RELEASE_TURN"',
+      ].join('; ');
+      const run = spawnSync(shell, ['-c', script, '--', TOOLS_DIR], {
+        encoding: 'utf8',
+        env: { ...process.env, HOME: home, RUNNER_WORK_DIR: 'w' },
+      });
+      assert.equal(run.status, 0, run.stderr);
+      assert.equal(run.stderr, '', `${shell}${yielded ? ' after a yield' : ''}: nothing on stderr`);
+      const freed = yielded ? 'turn-3' : 'turn-2';
+      assert.ok(!fs.existsSync(path.join(w, freed)) && !fs.existsSync(path.join(w, `${freed}.pid`)), `${shell}: ${freed} freed`);
+    }
+  }
 });

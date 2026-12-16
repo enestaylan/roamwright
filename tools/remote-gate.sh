@@ -85,9 +85,11 @@ FEEDER=$!
 ssh -o BatchMode=yes -o ConnectTimeout=8 "$HOST" "
   _rg_file=~/$WORK_DIR/turn-gate/$TOKEN
   _rg_done=0
+  _rg_renicer=
   _rg_clean() {
     [ \"\$_rg_done\" = 1 ] && return 0
     _rg_done=1
+    [ -n \"\$_rg_renicer\" ] && kill \"\$_rg_renicer\" 2>/dev/null || true
     $STOP_WATCH
     p=; [ -f \"\$_rg_file\" ] && read -r p _ <\"\$_rg_file\" 2>/dev/null
     [ \"\$p\" = \"\$\$\" ] && rm -f \"\$_rg_file\"
@@ -102,6 +104,8 @@ ssh -o BatchMode=yes -o ConnectTimeout=8 "$HOST" "
   mkdir -p ~/$WORK_DIR/turn-gate || exit 1
   printf '%s %s\n' \$\$ \"\$(hostname -s)\" >\"\$_rg_file\"
   $GATE_RENICE
+  (while sleep ${RUNNER_GATE_RENICE_POLL:-5}; do $GATE_RENICE; done) </dev/null >/dev/null 2>&1 &
+  _rg_renicer=\$!
   echo READY
   cat >/dev/null
 " <"$FIFO" &
