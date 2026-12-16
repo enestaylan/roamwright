@@ -256,8 +256,9 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
         // seated, the blade points down at the floor by the knee: the wrist turns what it can, the hilt turns in the fist for the rest
         let turn = 0;
         if (w.seatBlade) {
-          // a held blade points plumb down when the hand's whole pitch (trunk, arm, elbow, wrist and the turn in the fist) is nil
-          const need = -w.bladeLean - (trunk + w.armR + w.foreR);
+          // a held blade runs out of the fist along its bone's z, so it points plumb down when the hand's whole pitch (trunk, arm,
+          // elbow, wrist and the turn in the fist) is a quarter turn
+          const need = Math.PI / 2 - w.bladeLean - (trunk + w.armR + w.foreR);
           wrist = lerp(wrist, clamp(need, -WRIST_REACH, WRIST_REACH), w.seated);
           turn = (need - wrist) * w.seated;
         }

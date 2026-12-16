@@ -130,7 +130,7 @@ test('a seat with a blade holds it drawn in the right fist, point down to the fl
   play([a], 3);
   assert.ok(a.armed && a.itemR.scale.x > 0.5, 'drawn');
   const q = a.itemR.getWorldQuaternion(new THREE.Quaternion()),
-    blade = new THREE.Vector3(0, -1, 0).applyQuaternion(q), // a held blade runs along its bone's -y
+    blade = new THREE.Vector3(0, 0, 1).applyQuaternion(q), // a held blade runs out of the fist along its bone's z
     tip = world(a.itemR).addScaledVector(blade, 0.9);
   assert.ok(blade.y < -0.5 && blade.z > 0, `point down and before the fist: ${blade.toArray()}`);
   assert.ok(Math.abs(blade.x) < 0.2, 'plumb across the body');
