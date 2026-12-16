@@ -269,3 +269,57 @@ test('longboat preset builds a shallow double-ended clinker hull with one mast a
   assert.ok(oars && typeof oars.pull === 'function');
   oars.pull(0.3);
 });
+
+test('transom hulls emit unit normals everywhere and close clinker stern corners flush with the shell', () => {
+  const kit = createShipKit();
+  for (const [name, spec] of Object.entries(SHIP_PRESETS)) {
+    const lines = shipLines(spec);
+    for (const far of [false, true]) {
+      const { wood } = kit.shipParts(spec, { far });
+      const scale = wood.normal instanceof Int8Array ? 127 : 1;
+      const p = wood.position,
+        n = wood.normal;
+      for (let i = 0; i < p.length; i += 9) {
+        if (Math.min(p[i + 2], p[i + 5], p[i + 8]) < lines.L - 0.1) continue;
+        const ux = p[i + 3] - p[i],
+          uy = p[i + 4] - p[i + 1],
+          uz = p[i + 5] - p[i + 2];
+        const vx = p[i + 6] - p[i],
+          vy = p[i + 7] - p[i + 1],
+          vz = p[i + 8] - p[i + 2];
+        if (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) < 1e-8) continue;
+        for (let v = 0; v < 9; v += 3) {
+          const len = Math.hypot(n[i + v], n[i + v + 1], n[i + v + 2]) / scale;
+          assert.ok(Math.abs(len - 1) < 0.03, `${name} (far=${far}): non-unit stern normal ${len}`);
+        }
+      }
+    }
+  }
+  // A clinker transom hull's stern corners must meet the side shell at every strake lap without a gap.
+  const spec = { ...SHIP_PRESETS.cog, cabin: null, gear: [] };
+  const lines = shipLines(spec);
+  const { wood } = kit.shipParts(spec);
+  const scale = wood.normal instanceof Int8Array ? 127 : 1;
+  const thick = 0.012 * spec.beam;
+  const rows = spec.strakes * 2;
+  for (let j = 0; j <= rows; j++) {
+    const v = (Math.floor(j / 2) + (j % 2) * 0.78) / spec.strakes;
+    const out = j % 2 === 0 && j > 0 && j < rows ? thick : 0;
+    const [fx, fy, fz] = lines.frame(lines.L, v);
+    const tx = fx + out;
+    let found = false;
+    for (let i = 0; i < wood.position.length; i += 3) {
+      if (
+        Math.abs(wood.normal[i] / scale) < 0.05 &&
+        wood.normal[i + 2] / scale > 0.9 &&
+        Math.abs(wood.position[i] - tx) < 1e-4 &&
+        Math.abs(wood.position[i + 1] - fy) < 1e-4 &&
+        Math.abs(wood.position[i + 2] - fz) < 1e-4
+      ) {
+        found = true;
+        break;
+      }
+    }
+    assert.ok(found, `transom corner meets clinker shell at row ${j} (${tx.toFixed(3)}, ${fy.toFixed(3)}, ${fz.toFixed(3)})`);
+  }
+});
