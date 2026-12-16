@@ -8,6 +8,7 @@ import { FOAM_GLSL, SEA_WAVES, pileRowsGlsl, seaBody, seaOpacity } from './sea-s
 import { RAIN_GLSL, RAIN_PARS } from './rain-rings.js';
 import { STREAM_FLOW_GLSL } from './stream-flow.js';
 import { glslVec3 } from './glsl-literal.js';
+import { applyWaterTurbidity } from './water-turbidity.js';
 import { DEEP, FAR } from '../geometry/stream.js';
 
 /** Default linear RGB colours and Beer-Lambert absorption for open water and streams. */
@@ -396,10 +397,9 @@ function cloneWaterMaterial(source, shareAll = false) {
 
 function trackWaterVariant(source, variant) {
   const list = source._waterMaterials;
-  if (list) {
-    variant._waterMaterials = list;
-    list.push(variant);
-  }
+  if (!list) return;
+  variant._waterMaterials = list;
+  list.push(variant);
 }
 
 // Preserve the live lighting, clock and wake uniforms when specializing a water material.
@@ -410,11 +410,11 @@ function waterVariant(material) {
   return variant;
 }
 
-/** Create a variant with its own linear RGB tint. Lighting, wave and wake uniforms stay linked to the original. */
-export function tintedWater(material, tint) {
+/** Create a variant with its own linear RGB tint and optional inland turbidity (`applyWaterTurbidity`). */
+export function tintedWater(material, tint, turbidity = null) {
   const variant = waterVariant(material);
   variant.uniforms.uTint = { value: new THREE.Color(...tint) };
-  return variant;
+  return turbidity ? applyWaterTurbidity(variant, turbidity) : variant;
 }
 
 /** Create a flowing stream variant with level and steep riffle speeds in metres per second. */
