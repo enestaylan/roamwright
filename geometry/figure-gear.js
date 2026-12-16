@@ -23,7 +23,8 @@ const U = plainUnitShapes();
  * How each kind of thing is carried, by a look's `item`. r: the radius the fingers close round; stow: where it is worn until a
  * fighting pose draws it ('hip', 'belt' or 'back'); up: kept upright by the wrist; rest: [upper arm, elbow, shoulder turn] of
  * the carrying arm when the pose leaves it hanging; plant: its foot rests on the ground; both: one in each hand; left: held in
- * the left hand; flat: laid on the open palm; bow: an archer's.
+ * the left hand; flat: laid on the open palm; bow: an archer's; bare: a blade carried bare and never put away, with no scabbard
+ * or sling to put it in (a world's own kind, by its holds).
  * @type {Object<string, object>}
  */
 const HOLD = {
@@ -306,7 +307,10 @@ function heldGear(fig) {
       backZ = -(trunk.reach(BACK_AT[0], -1, 1, BACK_AT[1]) + (L.cloak ? 0.07 : 0.025)); // and behind the shoulder blades, over a cloak if one is worn
     weapon(inHand(1, R, ITEM_R), R, false);
     if (hold.both) weapon(inHand(-1, R, ITEM_L), R, false);
-    if (hold.stow === 'hip') {
+    if (hold.bare) {
+      // carried bare: nothing is worn to put it in, and it never goes back
+      fig.sheaths = null;
+    } else if (hold.stow === 'hip') {
       // a scabbard at the left hip; the hilt shows in it until the sword is drawn
       const M = aimedFrame(-hipX, 1.045, 0.03, -0.1, -0.9, -0.42, 1, 0, 0),
         len = blade[0],

@@ -25,9 +25,13 @@ function createFigureOwnGear({ blade, dropInto }) {
   // out of its sheath along its length, or goes back in, as the hand takes it (figure-blade-slide.js).
   function wornBlade(a, w, held, handsBusy = false) {
     // a fighter struck down keeps the blade that was out in the fist, on a knee, on the ground and dead (dropItem lays it down
-    // and gives it back on rising); only one who leaves the fight on their feet puts it away
+    // and gives it back on rising); only one who leaves the fight on their feet puts it away, and a blade carried bare (its hold's
+    // `bare`) is never put away, though it is out of sight while both hands carry something
     const kept = a.armed && STRUCK_DOWN[a.pose],
-      armed = !handsBusy && !a.gearTaken && (a.drawn || a.pose === 'guard' || a.pose === 'strike' || !!w.blow || !!kept || w.seatBlade);
+      armed =
+        !handsBusy &&
+        !a.gearTaken &&
+        (held.bare || a.drawn || a.pose === 'guard' || a.pose === 'strike' || !!w.blow || !!kept || w.seatBlade);
     if (armed !== a.armed) showBlade(a, held, armed);
     followAct(a);
   }

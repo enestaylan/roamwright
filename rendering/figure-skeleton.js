@@ -301,7 +301,7 @@ function assembleFigure(own, L, kind, far, near) {
     hair: far.hs,
     hairBone: far.hs ? bone[HAIR] : null, // what of their hair hangs below the nape swings on it,
     bow: hold && hold.bow ? { grip: new THREE.Vector3(...bowGripOf(far.sx, hold)), up: bone[STRING_UP], down: bone[STRING_DOWN] } : null, // an archer's
-    gearSwings: L.item === 'satchel' || !!(hold && (hold.stow === 'hip' || hold.stow === 'belt')), // and what hangs at the belt on the belt's
+    gearSwings: L.item === 'satchel' || !!(hold && !hold.bare && (hold.stow === 'hip' || hold.stow === 'belt')), // and what hangs at the belt on the belt's
     nearBuilt: !!near,
     face: far.lidA
       ? {

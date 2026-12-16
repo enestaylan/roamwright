@@ -174,11 +174,13 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
         recTurnL = 1.42 * recumbent;
         recTurnR = -1.42 * recumbent;
       } else if (a.pose === 'lie') {
-        // spent or resting on the ground: one hand resting flat across the stomach, the other slack beside the hip
+        // spent or resting on the ground: one hand resting flat across the stomach, the other slack on the ground beside the hip
+        // (the upper arm along the side, the elbow barely bent: not raised off the ground toward the sky)
         w.armL = lerp(w.armL, -0.12, recumbent);
         foreL = lerp(foreL, -1.18, recumbent);
         recTurnL = 1.38 * recumbent;
-        foreR = lerp(foreR, -0.45, recumbent);
+        w.armR = lerp(w.armR, DEAD_ARM, recumbent);
+        foreR = lerp(foreR, -0.18, recumbent);
         recTurnR = 0.35 * recumbent;
       } else if (a.pose === 'dead') {
         // fallen in death: the arms lie on the ground the body lies on, a little out from the sides, the elbows barely bent.

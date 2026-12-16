@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createFigureAssembler, createFigureBuilder, createFigurePose, figureActor, geometryOf } from '../index.js';
+import { FIGURE_BLADES, FIGURE_HOLDS } from '../geometry/figure-gear.js';
 import { fallenPose } from '../motion/crowd-poses.js';
 
 const DT = 1 / 60;
@@ -208,6 +209,20 @@ test('bodies on the ground: prone arms along it, legs down a mound, fallen crowd
     flat.play([b], 3);
     for (const foot of [b.footL, b.footR]) assert.ok(world(foot).y < 0.13, `${pose}: a heel on the ground: ${world(foot).y.toFixed(2)}`);
   }
+  // lying on the back awake, one hand rests across the stomach and the other lies on the ground by the hip, neither raised
+  for (const [seed, x] of [
+    [0.1, 66],
+    [0.9, 68],
+  ]) {
+    const l = person(LOOK, { x, z: 0 });
+    l.seed = seed;
+    l.pose = 'lie';
+    l.awake = true;
+    flat.play([l], 3);
+    const chest = world(l.chest).y;
+    assert.ok(world(l.handR).y < 0.15, `lying: the slack hand on the ground: ${world(l.handR).y.toFixed(2)}`);
+    assert.ok(world(l.handL).y < chest + 0.22, `lying: the other across the body: ${world(l.handL).y.toFixed(2)}`);
+  }
   // over the brow of a mound the legs bend down until the heels are on the ground again
   const crest = 0.71,
     mound = (x, z) => 0.5 - 0.6 * (z + crest) ** 2,
@@ -284,4 +299,41 @@ test('gear taken from a figure is gone from its hands, its sheath and the ground
   a.pose = 'idle';
   play([a], 0.5);
   assert.ok(a.itemR.parent !== stage && a.sheath.scale.x === 1, 'risen, it is put away again');
+});
+
+test('a blade carried bare has no scabbard: it is out in the hand standing, seated and in a fight, and falls only from a dead hand', () => {
+  const bare = createFigureBuilder({
+    holds: { ...FIGURE_HOLDS, bareBlade: { ...FIGURE_HOLDS.sword, bare: 1 } },
+    blades: { ...FIGURE_BLADES, bareBlade: FIGURE_BLADES.sword },
+  });
+  const look = { ...SWORD, item: 'bareBlade' },
+    body = b => ({ ...b, geo: geometryOf(b.parts) }),
+    built = createFigureAssembler({ material, holds: bare.kit.holds }).assembleFigure(
+      look,
+      'human',
+      body(bare.buildBody(look, 7, 1)),
+      body(bare.buildBody(look, 7, 0)),
+    ),
+    a = figureActor(built, { look, x: 70, z: 0 });
+  a.group.position.set(a.x, 0, a.z);
+  stage.add(a.group);
+  assert.equal(a.sheaths, null, 'nothing worn to put it in');
+  assert.ok(!a.gearSwings, 'and nothing hangs at the belt');
+  const plain = person({ ...SWORD, item: null }, { x: 70, z: 0 });
+  assert.equal(topOf(a, [a.worn])[0], topOf(plain, [plain.worn])[0], 'no scabbard is built: the belt is as an unarmed one’s');
+  stage.remove(plain.group);
+  const { play } = pipeline();
+  play([a], 0.5);
+  assert.ok(a.armed && a.itemR.scale.x > 0.5 && a.openR.scale.x < 0.01, 'out in the closed fist from the start');
+  a.pose = 'sit';
+  a.seat = { y: 0.59 };
+  play([a], 2);
+  assert.ok(a.armed && a.itemR.scale.x > 0.5, 'still out when seated');
+  a.seat = null;
+  a.pose = 'dead';
+  play([a], 1);
+  assert.equal(a.itemR.parent, stage, 'a dead hand lets it fall');
+  a.pose = 'idle';
+  play([a], 1);
+  assert.ok(a.itemR.parent !== stage && a.itemR.scale.x > 0.5, 'risen, it is in the hand again, not put away');
 });
