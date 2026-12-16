@@ -7,6 +7,7 @@ const _slopeOut = {
   pitch: 0,
   roll: 0,
   kneeRelax: 0,
+  legDrop: 0,
   chestPitch: 0,
   headPitch: 0,
   headRoll: 0,
@@ -19,6 +20,7 @@ const RESTABLE_RISE = 1.2,
   LEAST_STEP = 0.45,
   // where the samples that read the ground under a lying body lie along it, as shares of its length from its feet
   ALONG = [0.42, 0.55, 0.72, 1],
+  LEG_SHARE = 0.52, // the legs' share of a body's length, hip to heel
   isStep = (rise, run) => rise > Math.max(run * RESTABLE_RISE, LEAST_STEP);
 
 // The ground at a sample, where it lies on from the ground at the sample before it; where it rises in a step, that ground
@@ -126,6 +128,9 @@ export function solveRecumbentSlope(groundAt, x, z, yaw, fallSign, bodyLengthMet
   const support = Math.max(0.6 * hipY + 0.4 * chestY - lineMid, -0.14);
   out.baseY = feetY + 0.65 * support;
   out.kneeRelax = clamp((hipY - feetY) * 0.45, 0, 0.35);
+  // The body is lifted onto the ground under its hips and chest: the legs bend down at the hips until the heels lie on the ground
+  // under them again (over the brow of a mound, down a bank), or up where the ground under the hips is the lower.
+  out.legDrop = clamp(Math.atan2(0.65 * support, bodyLengthMetres * LEG_SHARE), -0.25, 0.6);
 
   // Bend the upper spine and neck along curved terrain so shoulders and skull conform to local slope breaks.
   const upperSlope = Math.atan2(headY - hipY, Math.max(0.2, bodyLengthMetres * 0.58));

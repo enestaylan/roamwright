@@ -38,7 +38,7 @@ function createFigureBodyPlace({
   clock = NO_CLOCK,
   creatures = NO_CREATURES,
 }) {
-  const _recumbent = { baseY: 0, pitch: 0, roll: 0, kneeRelax: 0 },
+  const _recumbent = { baseY: 0, pitch: 0, roll: 0, kneeRelax: 0, legDrop: 0, chestPitch: 0, headPitch: 0, headRoll: 0 },
     _collapse = {
       trunkPitchShare: 0,
       hipCollapseDrop: 0,

@@ -197,6 +197,8 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     w.swap = w.talking && !w.sitting && w.held && w.held.plant;
     w.still = !!(a.def.look?.skull || still(a));
     w.look = w.listener = w.groundConform = w.cadence = null;
+    w.seatBlade = false; // a seat's drawn blade, point down by the knee (figure-seat.js), and how far it leans from plumb
+    w.bladeLean = 0;
     return w;
   }
   // The pose's targets for this frame: on a seat or a knee, or with an arm that carries something held up instead of hanging
@@ -365,11 +367,14 @@ function createFigurePoseFrame(steps, { creatures, still }) {
       legs(a, w);
       if (w.groundConform) {
         if (w.groundConform.mode === 1) a.root.rotation.z += w.groundConform.crawlRoll;
-        else if (w.groundConform.mode === 2 && w.groundConform.kneeRelax > 0.01) {
-          const relax = w.groundConform.kneeRelax * sstep(0.35, 0.9, pose[LIE]);
-          a.legL.rotation.x -= relax * 0.55;
+        else if (w.groundConform.mode === 2) {
+          const down = sstep(0.35, 0.9, pose[LIE]),
+            relax = w.groundConform.kneeRelax * down,
+            // the legs bend at the hips toward the ground the body lies on (behind it on the back, before it on the face)
+            drop = w.groundConform.legDrop * down * a.fall;
+          a.legL.rotation.x += drop - relax * 0.55;
           a.shinL.rotation.x += relax;
-          a.legR.rotation.x -= relax * 0.45;
+          a.legR.rotation.x += drop - relax * 0.45;
           a.shinR.rotation.x += relax * 0.85;
         }
       }

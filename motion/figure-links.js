@@ -15,12 +15,15 @@
  * @module
  */
 import * as THREE from 'three';
-import { ankleDragLeft, placeBodyLink } from './figure-body-links.js';
+import { ankleDragLeft, hangArms, placeBodyLink } from './figure-body-links.js';
 import { clamp, sstep } from '../math/scalar.js';
 
 const SHOULDER_GRIP = 0.042, // metres: the radius a hand closes on at a shoulder, a waist, and a carried body
   WAIST_GRIP = 0.035,
   CARRY_GRIP = 0.048;
+// The links that pose their subject's arms (hanging limp, trailing, or on a rider's waist), and those whose host grips with both hands.
+const POSES_SUBJECT_ARMS = { carry: true, shoulderCarry: true, drag: true, ankleDrag: true, pillion: true },
+  HOST_BOTH_HANDS = { carry: true, drag: true, holdBack: true };
 /**
  * The links between a world's people.
  * @param {object} options
@@ -31,7 +34,8 @@ const SHOULDER_GRIP = 0.042, // metres: the radius a hand closes on at a shoulde
  *   'pillion', 'holdBack', 'climbArm', 'cradle', 'rideBack', 'drag', 'ankleDrag', 'shoulderCarry' or 'travois', which `partner`
  *   helps draw; a climb takes `duration` seconds), kept as `subject.link` and `host.hosting`; setDown(subject, x, y, z, yaw, seconds): rests a
  *   travois's head end at a point; unlinkActor(actor): releases any link it is in, as subject or host; clearActorLinks(); applyActorLinks(dt):
- *   each frame, after the cast is posed, places and poses each linked pair that is active, built and in one space.
+ *   each frame, after the cast is posed, places and poses each linked pair that is active, built and in one space; holdsArm(arm):
+ *   whether a link poses that upper arm each frame (carried bodies hang limp, carriers' hands grip).
  */
 function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
   const { closeHand, inHand, openHand } = hands;
@@ -129,6 +133,20 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
     link.rest = { x, y, z, yaw, at: link.elapsed, seconds: Math.max(0.05, seconds) };
   }
 
+  // Whether a link poses this upper arm every frame, after the cast is posed: a carried body's limp arms, the hands a carrier, a
+  // dragger or a restrainer grips with, a pillion rider's on the waist. A reach a world makes from its own frame step (a set's)
+  // would fight the link for it, frame by frame, so createFigurePose's reachArm leaves such an arm to the link.
+  function holdsArm(arm) {
+    for (let i = 0; i < activeLinks.length; i++) {
+      const { host, kind, subject } = activeLinks[i];
+      if (POSES_SUBJECT_ARMS[kind] && (arm === subject.armL || arm === subject.armR)) return true;
+      if (HOST_BOTH_HANDS[kind] && !(kind === 'carry' && host.carrySocket) && (arm === host.armL || arm === host.armR)) return true;
+      if (kind === 'shoulderCarry' && arm === host.armR) return true;
+      if (kind === 'ankleDrag' && arm === (activeLinks[i].left ? host.armL : host.armR)) return true;
+    }
+    return false;
+  }
+
   function clearActorLinks() {
     while (activeLinks.length) unlinkActor(activeLinks[activeLinks.length - 1].subject);
   }
@@ -179,14 +197,9 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
       if (subject.footL) subject.footL.rotation.set(0.38, 0, 0);
       if (subject.footR) subject.footR.rotation.set(0.42, 0, 0);
     }
-    if (subject.armL && subject.foreL) {
-      subject.armL.rotation.set(-0.22, 1.15, -0.1);
-      subject.foreL.rotation.x = -1.25;
-      subject.armR.rotation.set(-0.12, -0.35, 0.16);
-      subject.foreR.rotation.x = -0.82;
-    }
     if (subject.head) subject.head.rotation.set(0.16, -0.28, -0.2);
     subject.group.updateMatrixWorld(true);
+    hangArms(subject, host, 1);
 
     if (host.carrySocket) return; // the socket already follows the posed limb
     // Guide carrier's right arm under the shoulders and left arm under the knees.
@@ -331,7 +344,7 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
     }
   }
 
-  return { applyActorLinks, clearActorLinks, linkActors, setDown, unlinkActor };
+  return { applyActorLinks, clearActorLinks, holdsArm, linkActors, setDown, unlinkActor };
 }
 
 export { createFigureLinks };

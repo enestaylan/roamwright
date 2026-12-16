@@ -1,0 +1,230 @@
+// Bodies carried limp, bodies on the ground, blades kept through a fall and held seated, and a left hand that takes hold.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { createFigureAssembler, createFigureBuilder, createFigurePose, figureActor, geometryOf } from '../index.js';
+import { fallenPose } from '../motion/crowd-poses.js';
+
+const DT = 1 / 60;
+const LOOK = { garb: 'tunic', h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short' };
+const SWORD = { ...LOOK, item: 'sword', cloak: 0x443322 };
+const material = new THREE.MeshStandardMaterial();
+const { kit, buildBody } = createFigureBuilder();
+const { assembleFigure } = createFigureAssembler({ material, holds: kit.holds });
+const bodies = new Map(),
+  stage = new THREE.Scene();
+function person(look = LOOK, at = {}) {
+  const key = JSON.stringify(look),
+    geo = body => ({ ...body, geo: geometryOf(body.parts) });
+  if (!bodies.has(key)) bodies.set(key, [geo(buildBody(look, 7, 1)), geo(buildBody(look, 7, 0))]);
+  const [far, near] = bodies.get(key),
+    a = figureActor(assembleFigure(look, 'human', far, near), { look, ...at });
+  a.group.position.set(a.x, 0, a.z);
+  stage.add(a.group);
+  return a;
+}
+function pipeline(ground) {
+  const clock = { t: 0 },
+    motion = createFigurePose({ clock: () => clock.t, random: () => 0.5, ground });
+  const play = (cast, seconds) => {
+    for (let s = 0; s < Math.round(seconds / DT); s++) {
+      clock.t += DT;
+      cast.forEach((a, i) => {
+        motion.travel(a, DT);
+        motion.poseActor(a, i, DT, clock.t);
+      });
+      motion.applyActorLinks(DT);
+    }
+  };
+  return { motion, play };
+}
+const world = (o, at = new THREE.Vector3()) => (o.updateWorldMatrix(true, false), at.setFromMatrixPosition(o.matrixWorld));
+// How far a bone lies in front of the host, along the way it faces (metres; less than 0 is behind it).
+const ahead = (host, o) => {
+  const p = world(o);
+  return (p.x - host.group.position.x) * Math.sin(host.yaw) + (p.z - host.group.position.z) * Math.cos(host.yaw);
+};
+
+test('a body over the shoulder hangs limp: trunk and arms down the back, head low, legs down the front', () => {
+  const { motion, play } = pipeline();
+  const host = person(LOOK, { x: 0, z: 0, yaw: 0.6 }),
+    body = person(SWORD, { x: 0.6, z: 0.2 });
+  body.pose = 'dead';
+  play([host, body], 2);
+  motion.linkActors(body, host, 'shoulderCarry', 0);
+  play([host, body], 1);
+  const pelvis = world(body.pelvis);
+  assert.ok(world(body.head).y < pelvis.y - 0.4, 'the head hangs well below the hips');
+  assert.ok(ahead(host, body.head) < -0.2, 'the head is behind the bearer');
+  assert.ok(ahead(host, body.chest) < -0.12, 'the trunk lies against the back, not in it');
+  for (const [arm, hand] of [
+    [body.armL, body.handL],
+    [body.armR, body.handR],
+  ]) {
+    assert.ok(world(hand).y < world(arm).y - 0.45, 'each arm hangs straight down from its shoulder');
+    assert.ok(ahead(host, hand) < -0.15, 'down the bearer’s back');
+  }
+  for (const knee of [body.shinL, body.shinR]) assert.ok(ahead(host, knee) > 0.08, 'the legs hang down the front');
+  // a world's own reach (a set's frame step) cannot take a limp arm away from the link
+  const before = body.armL.quaternion.clone();
+  motion.reachArm(body.armL, body.foreL, body.handL, new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(0, 5, 0), -1, 1);
+  assert.ok(body.armL.quaternion.angleTo(before) < 1e-6, 'the linked arm is left to the link');
+  const free = person(LOOK, { x: 3, z: 3 });
+  play([free], 0.2);
+  const rest = free.armR.quaternion.clone();
+  motion.reachArm(free.armR, free.foreR, free.handR, new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(3, 3, 3.5), 1, 1);
+  assert.ok(free.armR.quaternion.angleTo(rest) > 0.1, 'an arm in no link still reaches');
+  motion.clearActorLinks();
+});
+
+test('a body cradled in the arms or dragged by the shoulders lets its arms hang', () => {
+  const { motion, play } = pipeline();
+  for (const kind of ['carry', 'drag']) {
+    const host = person(LOOK, { x: 5, z: 0 }),
+      body = person(LOOK, { x: 5.5, z: 0 });
+    body.pose = 'dead';
+    play([host, body], 2);
+    motion.linkActors(body, host, kind, 0);
+    play([host, body], 1);
+    for (const [arm, hand] of [
+      [body.armL, body.handL],
+      [body.armR, body.handR],
+    ])
+      assert.ok(world(hand).y < world(arm).y - 0.4, `${kind}: the hand hangs below its shoulder`);
+    motion.clearActorLinks();
+  }
+});
+
+test('a blade out in a fight stays in the fist through a fall and death, and is in it again on rising', () => {
+  const { play } = pipeline();
+  const a = person(SWORD, { x: 9, z: 0 });
+  play([a], 0.5);
+  assert.ok(a.itemR.scale.x < 0.01, 'sheathed at first');
+  a.pose = 'guard';
+  play([a], 1);
+  for (const pose of ['kneel', 'lie']) {
+    a.pose = pose;
+    play([a], 1);
+    assert.ok(a.armed && a.itemR.scale.x > 0.5 && a.sheath.scale.x < 0.01, `${pose}: the blade still in the fist`);
+  }
+  a.pose = 'dead';
+  play([a], 1);
+  assert.equal(a.itemR.parent, stage, 'dead, the hand lets it fall');
+  a.pose = 'kneel';
+  play([a], 1);
+  assert.notEqual(a.itemR.parent, stage, 'risen, it is taken up again');
+  assert.ok(a.itemR.scale.x > 0.5 && a.openR.scale.x < 0.01, 'in the closed fist');
+  a.pose = 'idle';
+  play([a], 1);
+  assert.ok(a.itemR.scale.x < 0.01 && a.sheath.scale.x === 1, 'put away on the feet');
+  a.pose = 'dead';
+  play([a], 1);
+  assert.notEqual(a.itemR.parent, stage, 'a blade still in its sheath stays there on a dead body');
+});
+
+test('a seat with a blade holds it drawn in the right fist, point down to the floor beside the knee', () => {
+  const { play } = pipeline();
+  const a = person(SWORD, { x: 12, z: 0 });
+  a.pose = 'sit';
+  a.seat = { y: 0.59, blade: true };
+  play([a], 3);
+  assert.ok(a.armed && a.itemR.scale.x > 0.5, 'drawn');
+  const q = a.itemR.getWorldQuaternion(new THREE.Quaternion()),
+    blade = new THREE.Vector3(0, -1, 0).applyQuaternion(q), // a held blade runs along its bone's -y
+    tip = world(a.itemR).addScaledVector(blade, 0.9);
+  assert.ok(blade.y < -0.5 && blade.z > 0, `point down and before the fist: ${blade.toArray()}`);
+  assert.ok(Math.abs(blade.x) < 0.2, 'plumb across the body');
+  assert.ok(Math.abs(tip.y) < 0.2, `the point near the floor: ${tip.y}`);
+  assert.ok(world(a.handR).x - world(a.shinR).x > 0.06, 'the fist beside the knee, not over it');
+  a.seat = { y: 0.59 };
+  play([a], 2);
+  assert.ok(a.itemR.scale.x < 0.01 && a.itemR.rotation.x === 0, 'a plain seat puts it away, square in the hand');
+});
+
+test('bodies on the ground: prone arms along it, legs down a mound, fallen crowd arms on it', () => {
+  // prone, the arms flung ahead lie along the ground, not in it
+  const flat = pipeline();
+  const p = person(LOOK, { x: 20, z: 0 });
+  p.pose = 'prone';
+  flat.play([p], 3);
+  for (const hand of [p.handL, p.handR]) {
+    const y = world(hand).y;
+    assert.ok(y > -0.01 && y < 0.14, `a prone hand on the ground: ${y}`);
+  }
+  // over the brow of a mound the legs bend down until the heels are on the ground again
+  const crest = 0.71,
+    mound = (x, z) => 0.5 - 0.6 * (z + crest) ** 2,
+    hill = pipeline(mound);
+  const d = person(LOOK, { x: 30, z: 0 }),
+    level = person(LOOK, { x: 34, z: 0 });
+  d.pose = level.pose = 'dead';
+  hill.play([d], 3);
+  flat.play([level], 3);
+  for (const side of ['footL', 'footR']) {
+    const at = world(d[side]),
+      over = at.y - mound(at.x, at.z);
+    assert.ok(over < world(level[side]).y + 0.03, `a heel as near the mound as on level ground: ${over}`);
+  }
+  // a fallen crowd figure's arms lie out on the ground, the elbows nearly straight
+  const bones = Array.from({ length: 17 }, () => new THREE.Object3D()),
+    head = new THREE.Object3D();
+  for (const fall of [1, -1]) {
+    fallenPose(bones, head, { ph: 0.37, vary: 0.6, fall }, 1);
+    for (const [arm, fore] of [
+      [2, 3],
+      [4, 5],
+    ]) {
+      assert.ok(Math.abs(bones[arm].rotation.x) < 0.15, 'the upper arm in the body’s plane');
+      assert.ok(Math.abs(bones[fore].rotation.x) < 0.4, 'the elbow barely bent');
+    }
+  }
+});
+
+test('an act of the left arm alone closes the left hand on what it takes hold of', () => {
+  const clock = { t: 0 },
+    motion = createFigurePose({
+      clock: () => clock.t,
+      random: () => 0.5,
+      acts: { hold: [2, 'left', [[0.3, { la: -1.4, fl: -0.3 }]], null, [0.1, 0.9, 0.04]] },
+    });
+  const a = person({ ...LOOK, grip: true, leftGrip: true }, { x: 40 });
+  const step = seconds => {
+    for (let s = 0; s < Math.round(seconds / DT); s++) {
+      clock.t += DT;
+      motion.poseActor(a, 0, DT, clock.t);
+    }
+  };
+  step(0.2);
+  assert.ok(motion.startAct(a, 'hold'));
+  step(1);
+  assert.ok(a.gripL.r > 0 && !(a.gripR.r > 0), 'the left hand is closed, the right not');
+  step(1.5);
+  assert.ok(!(a.gripL.r > 0), 'and opens when the act is over');
+});
+
+test('gear taken from a figure is gone from its hands, its sheath and the ground, and given back is as it was', () => {
+  const { motion, play } = pipeline();
+  const a = person(SWORD, { x: 50, z: 0 });
+  play([a], 0.5);
+  motion.takeGear(a);
+  a.pose = 'guard';
+  play([a], 1);
+  assert.ok(a.itemR.scale.x < 0.01 && a.sheath.scale.x < 0.01, 'no blade drawn, none worn');
+  motion.giveGear(a);
+  play([a], 0.5);
+  assert.ok(a.armed && a.itemR.scale.x > 0.5, 'given back, it is drawn for the fight');
+  a.pose = 'idle';
+  play([a], 0.5);
+  assert.ok(a.sheath.scale.x === 1, 'and worn again after');
+  a.pose = 'guard';
+  play([a], 0.5);
+  a.pose = 'dead';
+  play([a], 0.5);
+  motion.takeGear(a);
+  play([a], 0.2);
+  assert.ok(a.itemR.parent === stage && a.itemR.scale.x < 0.01, 'what a dead hand let fall is taken from the ground');
+  motion.giveGear(a);
+  a.pose = 'idle';
+  play([a], 0.5);
+  assert.ok(a.itemR.parent !== stage && a.sheath.scale.x === 1, 'risen, it is put away again');
+});

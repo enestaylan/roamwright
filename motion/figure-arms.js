@@ -39,7 +39,8 @@ const BY_THE_GROUP = a => a.group.parent;
  * @returns {object} recoilArms, gestureArms, actArms, blowArms, swingArms, forearms, heldItems and placeArms (the pipeline's
  *   steps, each (a, w, ...)); closeHand(a, r, atOnce, left): closes a hand whose fingers bend round a thing of radius r
  *   (metres) a scene has put in it, returning whether it could; openHand(a, left); inHand(a, r, out, left): the middle of a
- *   hand's grip in world metres, into `out`.
+ *   hand's grip in world metres, into `out`; takeGear(a) and giveGear(a): its own gear, in the hands, put away or let fall,
+ *   taken from it and given back.
  */
 function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInto = BY_THE_GROUP }) {
   const { onTable, seatedArms } = seat,
@@ -70,15 +71,18 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     w.lean += gesture[LEAN];
     w.twist += gesture[TWIST];
   }
-  // Something done once has the arms it names while it lasts, and adds to the trunk; the right hand closes on what the act has
-  // it take hold of (another's wrist), and lets go when the act does.
+  // Something done once has the arms it names while it lasts, and adds to the trunk; the hand of the act closes on what the act
+  // has it take hold of (another's wrist, another's arm): the left hand for an act of the left arm alone, else the right; and
+  // lets go when the act does.
   function actArms(a, w, dt) {
-    const act = (w.act = w.human && a.act ? actOf(a, dt) : null),
+    const left = !!a.act && a.act.A.left === 1 && a.act.A.right === 0,
+      act = (w.act = w.human && a.act ? actOf(a, dt) : null),
       grasp = act ? act[GRASP] : 0;
     if (grasp !== a.grasp) {
+      if (a.grasp) openHand(a, a.graspLeft);
       a.grasp = grasp;
-      if (grasp) closeHand(a, grasp, false);
-      else openHand(a);
+      a.graspLeft = left;
+      if (grasp) closeHand(a, grasp, false, left);
     }
     if (!act) return;
     w.armL = lerp(w.armL, act[LA], act[HAS_LEFT]);
@@ -184,6 +188,13 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
         foreR = lerp(foreR, -0.28 + 0.12 * a.seed, recumbent);
         recTurnL = -0.22 * recumbent;
         recTurnR = 0.26 * recumbent;
+      } else if (a.pose === 'prone') {
+        // face down, the arms flung out ahead over the head and lying along the ground, not driven down into it
+        const ahead = -Math.PI - 1.5 * DEAD_ARM * (a.fall || -1); // down from the shoulder, which the chest holds off the ground
+        w.armL = lerp(w.armL, ahead, recumbent);
+        w.armR = lerp(w.armR, ahead, recumbent);
+        foreL = lerp(foreL, -0.03 - 0.05 * a.seed, recumbent); // an elbow bent over the head lifts the hand off the ground
+        foreR = lerp(foreR, -0.07 + 0.04 * a.seed, recumbent);
       }
     }
     w.foreL = foreL;
@@ -204,7 +215,7 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     a.armL.rotation.y = turnL;
     a.armR.rotation.y = turnR;
     a.handL.rotation.y = flatL ? 0 : seated * WRIST_IN;
-    a.handR.rotation.y = flatR ? 0 : -seated * WRIST_IN * (1 - 0.75 * a.speech);
+    a.handR.rotation.y = flatR || w.seatBlade ? 0 : -seated * WRIST_IN * (1 - 0.75 * a.speech); // a fist on a hilt stands thumb up
     a.foreL.rotation.x = w.foreL;
     a.foreR.rotation.x = w.foreR;
   }
@@ -223,7 +234,9 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
       embrace: true,
       read: true,
       write: true,
-    };
+    },
+    // the poses a fighter is struck down into, blade in hand: wounded on the feet, on a knee, on the ground, dead
+    STRUCK_DOWN = { slump: true, wounded: true, kneel: true, lie: true, prone: true, dead: true };
   // The wrist keeps an upright thing upright; weapons come out for a fight and go back afterwards; carried equipment clears out of
   // the way when both hands carry a prop or person; what a hand held falls when its owner dies; and the fingers close on what the hand holds.
   function heldItems(a, w) {
@@ -239,8 +252,18 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
         wornBlade(a, w, held, twoHandTask);
         const atRest = a.armed && !w.blow && a.pose !== 'guard' && a.pose !== 'strike';
         a.wrist += ((a.pose === 'guard' ? GUARD_WRIST : atRest ? LOWERED_WRIST : 0) - a.wrist) * w.easeK;
-        const wrist = w.blow ? lerp(a.wrist, w.blow.wrist, w.blow.w) : a.wrist; // a blow cocks the blade back and snaps it through
+        let wrist = w.blow ? lerp(a.wrist, w.blow.wrist, w.blow.w) : a.wrist; // a blow cocks the blade back and snaps it through
+        // seated, the blade points down at the floor by the knee: the wrist turns what it can, the hilt turns in the fist for the rest
+        let turn = 0;
+        if (w.seatBlade) {
+          // a held blade points plumb down when the hand's whole pitch (trunk, arm, elbow, wrist and the turn in the fist) is nil
+          const need = -w.bladeLean - (trunk + w.armR + w.foreR);
+          wrist = lerp(wrist, clamp(need, -WRIST_REACH, WRIST_REACH), w.seated);
+          turn = (need - wrist) * w.seated;
+        }
+        if (turn !== a.itemR.rotation.x && !a.slide?.on) a.itemR.rotation.x = turn;
         a.handR.rotation.x = wrist;
+        a.handR.rotation.z = w.seatBlade ? -w.outR * w.seated : 0; // and stands plumb across the body, the arm being out
         if (held.both) a.handL.rotation.x = wrist;
         if (a.sheath && a.sheaths?.kind === 'hip') a.sheath.rotation.x = w.kneeling ? -0.32 : 0; // tilt hip scabbard clear of kneeling floor
       } else {
@@ -262,7 +285,14 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
       }
       if (w.restArm === LEFT && held.rest[2]) a.armL.rotation.y = held.rest[2] * w.holding;
     }
-    if (a.itemR && (a.pose === 'dead') !== !!a.drop) dropItem(a);
+    // a blade still in its sheath stays there on a dead body: only what is in the hand falls
+    if (a.itemR && (a.pose === 'dead' ? !a.drop && (!held || !held.stow || a.armed) : !!a.drop)) dropItem(a);
+    if (a.gearTaken) {
+      // what was taken from them (takeGear) is gone: from the hands, from the sheath, from the ground where a dead hand let it fall
+      if (a.itemR) a.itemR.scale.setScalar(STOWED);
+      if (a.itemL) a.itemL.scale.setScalar(STOWED);
+      if (a.sheath) a.sheath.scale.setScalar(STOWED);
+    }
     if (a.shield) shieldArm(a, w);
     // Empty bending hands take gesture shapes: flat palm for stay/behold, index out with flat thumb for point, fingers spread for cast.
     const actShape = w.act ? HAND_SHAPES[w.act[HAND_SHAPE]] : 'open';
@@ -277,7 +307,10 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
   // A blade comes out for a fight and goes back after it, in the hand or put away at once; drawn or put away by an act, it comes
   // out of its sheath along its length, or goes back in, as the hand takes it (figure-blade-slide.js).
   function wornBlade(a, w, held, handsBusy = false) {
-    const armed = !handsBusy && (a.drawn || a.pose === 'guard' || a.pose === 'strike' || !!w.blow);
+    // a fighter struck down keeps the blade that was out in the fist, on a knee, on the ground and dead (dropItem lays it down
+    // and gives it back on rising); only one who leaves the fight on their feet puts it away
+    const kept = a.armed && STRUCK_DOWN[a.pose],
+      armed = !handsBusy && !a.gearTaken && (a.drawn || a.pose === 'guard' || a.pose === 'strike' || !!w.blow || !!kept || w.seatBlade);
     if (armed !== a.armed) showBlade(a, held, armed);
     followAct(a);
   }
@@ -304,7 +337,7 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
   // staff, spear or cane it keeps; 0 for an empty hand, a weapon put away, and what a dead hand has let fall.
   function ownGrip(a, left) {
     const held = a.hold;
-    if (!held || !held.r || a.drop) return 0;
+    if (!held || !held.r || a.drop || a.gearTaken) return 0;
     if (!held.both && !!held.left !== left && !(left && held.supportGrip && !a.mount && !a.def?.look.onearm)) return 0;
     return held.stow && !a.armed ? 0 : held.r;
   }
@@ -369,14 +402,20 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     }
     shieldHeld(a, k);
   }
-  // What a hand held falls when its owner dies and lies on the ground beside the body; when the figure stands again (a scene starts
-  // over), it is back in the hand as it was.
+  // What a hand held falls when its owner dies and lies on the ground beside the body; when the figure rises again (on a knee, to
+  // its feet, or a scene starts over), it is back in the hand as it was: a blade that was out is out again, the fingers round it.
   const DROPPED_AT = 0.75; // metres from the body
   function dropItem(a) {
     const it = a.itemR;
     endSlide(a);
     if (!a.drop) {
-      a.drop = { parent: it.parent, p: it.position.clone(), q: it.quaternion.clone(), s: it.scale.clone() };
+      a.drop = {
+        parent: it.parent,
+        p: it.position.clone(),
+        q: it.quaternion.clone(),
+        s: it.scale.clone(),
+        open: a.openR ? a.openR.scale.x : 1,
+      };
       dropInto(a).attach(it);
       gripOwn(a); // the dead hand opens
       showOpenFingers(a.openR, true);
@@ -396,10 +435,23 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
       it.position.copy(d.p);
       it.quaternion.copy(d.q);
       it.scale.copy(d.s);
+      showOpenFingers(a.openR, d.open > STOWED);
       a.drop = null;
-      a.armed = undefined;
       gripOwn(a);
     }
+  }
+  // A figure's own gear (what its hands hold, what it wears put away, what its dead hand let fall) taken from it, and given back.
+  function takeGear(a) {
+    a.gearTaken = true;
+    gripOwn(a);
+  }
+  function giveGear(a) {
+    if (!a.gearTaken) return;
+    a.gearTaken = false;
+    if (a.sheath) a.sheath.scale.setScalar(1);
+    if (a.drop && a.itemR) a.itemR.scale.setScalar(1);
+    a.armed = undefined; // the blade's place, hand or sheath, is found again on the next frame
+    gripOwn(a);
   }
   const HANGING = [0.9, 0.4]; // radians an upper arm is forward or back of hanging: from the first it begins to hang by the side, from the second it does
   // The upper arms take what the frame has made of them (a flier's wings are carried by its own motion). An
@@ -451,7 +503,21 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     return wrist ? wrist.getWorldPosition(out) : out.copy(a.group.position);
   }
 
-  return { actArms, blowArms, closeHand, forearms, gestureArms, heldItems, inHand, openHand, placeArms, recoilArms, swingArms };
+  return {
+    actArms,
+    blowArms,
+    closeHand,
+    forearms,
+    gestureArms,
+    giveGear,
+    heldItems,
+    inHand,
+    openHand,
+    placeArms,
+    recoilArms,
+    swingArms,
+    takeGear,
+  };
 }
 
 export { LEFT, RIGHT, SPEAR_GUARD, createFigureArms };
