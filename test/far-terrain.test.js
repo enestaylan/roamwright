@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createFarTerrain } from '../geometry/far-terrain.js';
+import { createFarTerrain, FAR_TERRAIN_KINDS } from '../geometry/far-terrain.js';
 import { groundSkirtGeometry, groundSkirtGeometryAsync, groundSquareArrays, groundSquareGeometry } from '../geometry/ground-square.js';
 
 const ground = Object.freeze([105, 88, 79]);
@@ -12,7 +12,7 @@ const grid = {
   reach: 9000,
   heightAt: () => 4,
   tint: () => ground,
-  landscape: { seed: 11, relief: 92, valley: 83, dunes: 11, fracture: 32 },
+  landscape: { kind: 'mountains', seed: 11, relief: 92, range: 210, valley: 83, dunes: 11, fracture: 24 },
 };
 
 test('a seeded landscape keeps the authored ground and preserves sea and shore', () => {
@@ -33,9 +33,83 @@ test('a seeded landscape keeps the authored ground and preserves sea and shore',
     heights.push(h);
     colours.add(land.tint(x, -480, h).map(Math.round).join(','));
   }
-  assert.ok(Math.max(...heights) - Math.min(...heights) > 80);
-  assert.ok(colours.size > 80);
+  assert.ok(Math.max(...heights) - Math.min(...heights) > 40);
+  assert.ok(colours.size > 60);
   assert.notEqual(land.heightAt(200, -900), createFarTerrain(grid, { ...grid.landscape, seed: 12 }).heightAt(200, -900));
+});
+
+test('plain profile keeps low relief and eroded mountains avoid needle slopes on coarse outer rings', () => {
+  assert.ok(FAR_TERRAIN_KINDS.plain.relief < 20);
+  const plain = createFarTerrain(grid, { kind: 'plain', seed: 7 });
+  let minH = Infinity,
+    maxH = -Infinity;
+  for (let x = -2200; x <= 2200; x += 90) {
+    for (let z = -2200; z <= 2200; z += 90) {
+      const h = plain.heightAt(grid.centerX + x, grid.centerZ + z);
+      if (h < minH) minH = h;
+      if (h > maxH) maxH = h;
+    }
+  }
+  assert.ok(maxH - minH < 45, `plain relief stayed gentle (span ${(maxH - minH).toFixed(1)} m)`);
+
+  // Check outer-ring triangle slopes on a mountain skirt to confirm distance anti-aliasing removes needle spikes.
+  const skirt = groundSkirtGeometry({
+    ...grid,
+    size: 400,
+    segments: 120,
+    reach: 6000,
+    landscape: { kind: 'mountains', seed: 931, relief: 95, range: 240, scale: 420, valley: 150 },
+  });
+  const pos = skirt.attributes.position.array,
+    idx = skirt.index.array;
+  let maxOuterSlope = 0;
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i] * 3,
+      b = idx[i + 1] * 3,
+      c = idx[i + 2] * 3;
+    const dist = Math.hypot((pos[a] + pos[b] + pos[c]) / 3 - grid.centerX, (pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3 - grid.centerZ);
+    if (dist < 1800) continue;
+    for (const [u, v] of [
+      [a, b],
+      [b, c],
+      [c, a],
+    ]) {
+      const horiz = Math.hypot(pos[u] - pos[v], pos[u + 2] - pos[v + 2]);
+      if (horiz > 1) {
+        const slope = Math.abs(pos[u + 1] - pos[v + 1]) / horiz;
+        if (slope > maxOuterSlope) maxOuterSlope = slope;
+      }
+    }
+  }
+  assert.ok(maxOuterSlope < 0.85, `outer mountain slopes stay eroded and smooth (max ${maxOuterSlope.toFixed(2)})`);
+});
+
+test('directional ranges rise on the chosen bearing while river and road carve and tint the plain', () => {
+  const dirLand = createFarTerrain(grid, {
+    kind: 'plain',
+    seed: 19,
+    relief: 10,
+    range: 180,
+    rangeBearing: 0,
+    rangeArc: 1.2,
+    river: { bearing: 0, offset: 360, width: 50, meander: 0, depth: 4, color: 0x204070 },
+  });
+  // Sample along +Z (bearing 0) vs -Z (opposite): the range rises along +Z only.
+  let sumPos = 0,
+    sumNeg = 0;
+  for (let k = 0; k < 10; k++) {
+    const d = 2200 + k * 240;
+    sumPos += dirLand.heightAt(grid.centerX, grid.centerZ + d);
+    sumNeg += dirLand.heightAt(grid.centerX, grid.centerZ - d);
+  }
+  assert.ok(sumPos / 10 - sumNeg / 10 > 30, 'range rises strongly on rangeBearing side');
+
+  // River bed dips below flanking banks and shifts tint blue.
+  const bankH = dirLand.heightAt(grid.centerX + 540, grid.centerZ - 600);
+  const bedH = dirLand.heightAt(grid.centerX + 360, grid.centerZ - 600);
+  const bedTint = dirLand.tint(grid.centerX + 360, grid.centerZ - 600, bedH);
+  assert.ok(bedH < bankH, 'river carves below flanking bank');
+  assert.ok(bedTint[2] > bedTint[0], 'river tint shifts toward water blue');
 });
 
 test('relief keeps matching rings, normals and bounded vertex counts through the worker and sliced paths', async () => {
@@ -56,7 +130,7 @@ test('relief keeps matching rings, normals and bounded vertex counts through the
   }
 });
 
-test('clumps sit on triangles and respect instance and distance limits', async () => {
+test('clumps sit on triangles and respect instance, distance and cover limits', async () => {
   const { landscapeCover } = await import('../rendering/landscape-cover.js');
   const { SphereGeometry, MeshBasicMaterial, Matrix4 } = await import('three');
   const shape = new SphereGeometry(),
@@ -71,4 +145,5 @@ test('clumps sit on triangles and respect instance and distance limits', async (
     assert.ok(m.elements[13] <= 4 && m.elements[13] > 3.45);
   }
   assert.equal(landscapeCover(plane, shape, mat, { ...options, clearance: 190 }), null);
+  assert.equal(landscapeCover(plane, shape, mat, { ...options, cover: () => 0 }), null);
 });
