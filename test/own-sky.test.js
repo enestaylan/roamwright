@@ -20,3 +20,21 @@ test("a space's own light tints the hemisphere and scales the ambient strength",
   assert.deepEqual(hemi.color.toArray(), [1, 1, 1]);
   assert.equal(layOwnLight(hemi, {}, 3), 3);
 });
+
+test('an own sky with followHour fades smoothly as daylight drops to night', () => {
+  const own = { zenith: [0.5, 0.5, 0.5], horizon: [0.6, 0.6, 0.6], ambient: [0.8, 0.8, 0.8], ambientLight: 1.5, followHour: true };
+  const dayEnv = { zenith: new THREE.Color(0, 0, 1), horizon: new THREE.Color(0, 0, 1), sunCol: new THREE.Color(1, 1, 1) };
+  layOwnSky(dayEnv, own, 1);
+  assert.deepEqual(dayEnv.zenith.toArray(), [0.5, 0.5, 0.5]);
+  const nightEnv = {
+    zenith: new THREE.Color(0.01, 0.02, 0.04),
+    horizon: new THREE.Color(0.02, 0.03, 0.05),
+    sunCol: new THREE.Color(1, 1, 1),
+  };
+  layOwnSky(nightEnv, own, 0);
+  assert.deepEqual(nightEnv.zenith.toArray(), [0.01, 0.02, 0.04], 'night sky stays untouched at day=0');
+  const hemi = new THREE.HemisphereLight(0x102030, 0x050505, 1);
+  const nightAmb = layOwnLight(hemi, own, 0.7, 0);
+  assert.equal(nightAmb, 0.7);
+  assert.equal(hemi.color.getHex(), 0x102030);
+});
