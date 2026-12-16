@@ -207,21 +207,16 @@ test('city fortification builds round, square, inland, great-wall, court-wall an
   assert.equal(open.doors.length, 1, 'its gate is in its back leg');
   assert.deepEqual(greatGateMouth({ great: true }), { open: 3.75, front: 7.35, head: 6.1 });
   assert.deepEqual(greatGateMouth({ great: false }), { open: 3, front: 5.6, head: 5 });
-  // Hanging gate lanterns keep rider clearance under lower lintel gates while tall arched gates keep their full drop.
-  for (const [label, opts, minDrop, maxDrop] of [
-    ['square lintel', { inland: true }, 1.2, 1.5],
-    ['round arch', { round: true, inland: true }, 3.5, 3.7],
+  // Hanging gate lanterns keep >=4.2 m rider clearance under lower lintel gates while arched gates keep full drop.
+  for (const [opts, lo, hi] of [
+    [{ inland: true }, 1.2, 1.5],
+    [{ round: true, inland: true }, 3.5, 3.7],
   ]) {
     const plan = { yaw: 0, half: 60, depth: 100, wall: 0x807e73, gates: [{ side: 'front', u: 0 }], ...opts };
-    const K = fort.cityKit(
-      { id: `clear-${label}`, decks: [], grid: new Map(), ground },
-      townFrame({ id: 'c', plan, x: 0, z: 0, water: 0 }),
-    );
+    const K = fort.cityKit({ id: 'clear', decks: [], grid: new Map(), ground }, townFrame({ id: 'c', plan, x: 0, z: 0, water: 0 }));
     fort.cityWalls(K, mulberry32(42));
     const [u, v, y, chain] = K.doors[0].lamps[0];
-    const clearance = y - K.Y(u, v);
-    assert.ok(clearance >= 4.2 - 1e-6, `${label}: lantern clearance ${clearance} >= 4.2 m`);
-    assert.ok(chain >= minDrop && chain <= maxDrop, `${label}: chain drop ${chain}`);
+    assert.ok(y - K.Y(u, v) >= 4.2 - 1e-6 && chain >= lo && chain <= hi);
   }
 });
 
