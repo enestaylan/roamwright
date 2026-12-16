@@ -447,7 +447,8 @@ export function tintedWater(material, tint, turbidity = null) {
   );
   replace(
     /gl_FragColor\s*=\s*vec4\(col,\s*mix\(opacity,[^;]+;/,
-    `#ifndef SEA
+    `
+#ifndef SEA
         opacity = max(opacity, smoothstep(uTurbidity.w, uTurbidity.z, waterline));
         #endif
 
