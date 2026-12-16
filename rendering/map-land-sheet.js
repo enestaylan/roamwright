@@ -210,6 +210,7 @@ function paintVisitor(g, T, L, names, o) {
  * Paints a land's sheet into a 2D context.
  *
  * The land gives `x0`, `z0`, `size` (its square in metres), `base` (its shaded sheet, a canvas; none while unbuilt),
+ * optional `extras` (`{ base, flat?, x0, z0, size }[]`, surrounding or adjacent terrain sheets drawn beneath `base`),
  * `rivers` (`{ fine, w }`, points `[x, z]` and width in metres), `roads` (`{ fine }`), and `locations` (`{ x, z, name,
  * kind }`, kind one of `'city'`, `'landmark'` (with `enter` for a building that can be entered, `iso` for one named at any
  * zoom), `'region'` (with `zoom`, the zoom from which it is named) or `'district'`). Layers named in `layers` show:
@@ -303,6 +304,13 @@ export function paintLandSheet(g, view, options) {
   if (!land.base) {
     drawMapNote(g, unbuilt, w, h, u, { font });
     return;
+  }
+  if (land.extras) {
+    for (let i = 0; i < land.extras.length; i++) {
+      const ex = land.extras[i],
+        img = L.terrain || mini || !ex.flat ? ex.base : ex.flat;
+      if (img) g.drawImage(img, T.X(ex.x0), T.Z(ex.z0), ex.size * k, ex.size * k);
+    }
   }
   g.drawImage(L.terrain || mini || !plain ? land.base : plain(land), T.X(land.x0), T.Z(land.z0), land.size * k, land.size * k);
   paintLines(g, land, T, L, view);

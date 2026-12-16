@@ -188,3 +188,15 @@ test('a basin laid out again starts afresh', () => {
   made.layOut({ ...plan, mesas: [{ ...plan.mesas[0], x: -1490 }] });
   assert.equal(made.mapMesas.length, 0, 'a mesa past the western edge is not on the land');
 });
+
+test('the western far edge flattens dunes into sand without spawning a salt-pan band', () => {
+  const { made } = basin();
+  const westEdge = plan.west - plan.beyond + 10;
+  for (const z of [-150, 0, 150]) {
+    const t = made.shoreAt(westEdge, z);
+    assert.ok(t > 2, 'deep inside the basin Z-band');
+    made.groundAt(westEdge, z, t, 40, 0);
+    assert.ok(made.ground.sand > 0.9, 'the far western edge remains sandy rather than bare gravel');
+    assert.equal(made.ground.salt, 0, 'no artificial salt pan forms along the western border');
+  }
+});

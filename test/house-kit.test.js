@@ -424,6 +424,30 @@ test('a pooled kit with no workers builds its houses on the page, in their place
   );
 });
 
+test('a pooled kit yields between kinds when given a breather and calls kitMeshesPaced', async () => {
+  const kit = createHouseKit({ shapes });
+  let breaths = 0,
+    usedPaced = false;
+  const breathe = async () => {
+    breaths++;
+  };
+  const PooledKit = createPooledKit({
+    houseKit: kit,
+    pool: { pooled: () => false, ready() {}, runOrHere: () => assert.fail() },
+    kitMeshes: () => assert.fail('should use kitMeshesPaced when breathe is given'),
+    kitMeshesPaced: async (parts, parent, b) => {
+      usedPaced = true;
+      await b();
+      return parts.map(p => (parent.add(new Group()), p));
+    },
+  });
+  const pooledKit = new PooledKit();
+  kit.genHouse(pooledKit.kit, spec('gable'));
+  await pooledKit.mesh(new Group(), breathe);
+  assert.equal(usedPaced, true);
+  assert.ok(breaths >= 10, `expected breaths across kit kinds, got ${breaths}`);
+});
+
 test('a house takes every option its builders read, and each one alone makes it another house or notes something more of it', () => {
   const kit = createHouseKit({ shapes });
   const col = (r, g, b) => [r, g, b];

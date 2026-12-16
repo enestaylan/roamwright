@@ -188,10 +188,12 @@ export function createIrrigatedFields({ noise: vnoise, hash: hash2, shape = {} }
     axes[3] = bz;
   }
   /**
-   * The worked ground at (x, z), into `field`. A frame is a city's: `{ x, z, yaw, plan: { half, depth, fieldsFrom? }, u(x, z),
-   * v(x, z) }`, its middle, facing and its plan's half width and depth, and the metres along its wall and out from it at a point.
-   * A plan's optional `fieldsFrom` ([metres, metres] out from its walls) is where its fields begin and are whole, in place of
-   * the shape's `from`: a town with gardens up to its walls.
+   * The worked ground at (x, z), into `field`. A frame is a city's: `{ x, z, yaw, plan: { half, depth, fieldsFrom?, fieldsReach? },
+   * u(x, z), v(x, z) }`, its middle, facing and its plan's half width and depth, and the metres along its wall and out from it at a
+   * point. A plan's optional `fieldsFrom` ([metres, metres] out from its walls) is where its fields begin and are whole, in place
+   * of the shape's `from`: a town with gardens up to its walls. Its optional `fieldsReach` ([metres, metres] out from its walls)
+   * is where its fields begin to thin and end, in place of the shape's `reach`, scaling the edge wander in step: an inland town on
+   * an arid plain whose fields do not reach as far out as a great port's.
    *
    * @param {number} x - Metres.
    * @param {number} z - Metres.
@@ -211,13 +213,16 @@ export function createIrrigatedFields({ noise: vnoise, hash: hash2, shape = {} }
     for (let i = 0; i < frames.length; i++) {
       const f = frames[i],
         p = f.plan,
-        far = p.half + p.depth + FRAME_REACH;
+        reach = p.fieldsReach ?? REACH, // a town on an arid plain says how far its fields reach out from its walls
+        reachScale = reach[1] / REACH[1],
+        far = p.half + p.depth + Math.max(FRAME_REACH, reach[1] + WANDER_REACH * reachScale);
       if (Math.abs(x - f.x) > far || Math.abs(z - f.z) > far) continue;
       const u = f.u(x, z),
         v = f.v(x, z),
         out = Math.max(Math.abs(u) - p.half, v - p.depth, -v), // metres outside its walls
         from = p.fieldsFrom ?? FROM, // a town whose gardens come closer to its walls says how close
-        k = sstep(from[0], from[1], out) * sstep(REACH[1] + wander, REACH[0] + wander, out);
+        w = wander * reachScale,
+        k = sstep(from[0], from[1], out) * sstep(reach[1] + w, reach[0] + w, out);
       if (k > best) {
         best = k;
         // square to the nearest wall: along it, and out from it
