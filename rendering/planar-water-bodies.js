@@ -246,9 +246,21 @@ export function sampleRiver({ points, width, levelAt }, options = {}) {
   };
 }
 
+// Whether water shows anywhere in the cell of half-width `half` round (x, z): at its middle or one of its corners.
+function wetCell(groundAt, x, z, half, wet) {
+  return (
+    groundAt(x, z) < wet ||
+    groundAt(x - half, z - half) < wet ||
+    groundAt(x + half, z - half) < wet ||
+    groundAt(x - half, z + half) < wet ||
+    groundAt(x + half, z + half) < wet
+  );
+}
+
 /**
- * Open water over a rectangle: points every `step` metres, each the middle of a cell, leaving out those where the ground (when
- * given) stands at or above the water.
+ * Open water over a rectangle: points every `step` metres, each the middle of a cell, leaving out the cells where the ground
+ * (when given) stands at or above the water at the middle and at every corner. A cell on a shore, its middle on the sand, is
+ * kept: left out, the water off a beach would go unmirrored in cell-sized squares beside the mirrored water past them.
  * @param {object} options
  * @param {number} options.minX Lowest x of the rectangle, in metres.
  * @param {number} options.maxX Highest x, in metres.
@@ -265,7 +277,7 @@ export function sampleRectangle({ minX, maxX, minZ, maxZ, level, step = 32, grou
     cells = [];
   for (let x = minX; x <= maxX; x += step) {
     for (let z = minZ; z <= maxZ; z += step) {
-      if (groundAt && groundAt(x, z) >= level - wetMargin) continue;
+      if (groundAt && !wetCell(groundAt, x, z, step * 0.5, level - wetMargin)) continue;
       samples.push(x, z);
       cells.push(x - step * 0.5, z - step * 0.5);
     }

@@ -7,9 +7,12 @@ import {
   assignHarbourPorters,
   followRoutine,
   giveSettlementErrands,
+  keptOffStage,
+  routeNear,
   staffGateTravellers,
   walkRound,
 } from 'roamwright/motion/crowd-routine.js';
+import { pacer, stander } from 'roamwright/motion/crowd-stander.js';
 import { gateFrame } from 'roamwright/geometry/land-town-ground.js';
 
 test('a retraced route visits both ends, holds at its stops, and wraps', () => {
@@ -135,4 +138,28 @@ test('settlement errands assign paired gate travellers and waterfront harbour po
     noGate.some(g => g.legs),
     false,
   );
+});
+
+test('routeNear: a stage keeps off whoever paces across it, stands on it or walks a leg through it', () => {
+  const rng = () => 0.5;
+  assert.equal(routeNear(pacer(-50, 0, 50, 0, 1.2, undefined, rng), 0, 5, 6), true, 'the line passes 5 m from the stage');
+  assert.equal(routeNear(pacer(-50, 0, 50, 0, 1.2, undefined, rng), 0, 9, 6), false);
+  assert.equal(routeNear(pacer(10, 0, 50, 0, 1.2, undefined, rng), 0, 0, 6), false, 'the line ends short of the stage');
+  assert.equal(routeNear(stander(3, 3, 0, rng), 0, 0, 6), true);
+  assert.equal(routeNear(stander(30, 3, 0, rng), 0, 0, 6), false);
+  const loop = walkRound(
+    [
+      { x: -40, z: 20 },
+      { x: 40, z: 20 },
+      { x: 40, z: -2 },
+    ],
+    1.3,
+  );
+  assert.equal(routeNear(loop, 0, 0, 6), false, 'neither leg comes within 6 m');
+  assert.equal(routeNear(loop, 36, 0, 6), true, 'the second leg passes the stage');
+  const walker = pacer(-50, 0, 50, 0, 1.2, undefined, rng),
+    stage = { x: 0, z: 5, r: 6 };
+  assert.equal(keptOffStage(walker, stage), true);
+  assert.equal(walker.clearing, stage, 'the answer is kept for that stage');
+  assert.equal(keptOffStage(walker, { x: 0, z: 9, r: 6 }), false, 'a new stage is asked afresh');
 });
