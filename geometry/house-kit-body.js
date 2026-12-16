@@ -2,9 +2,10 @@
 import { dim } from '../math/color.js';
 import { pickR } from '../math/random.js';
 import { clamp } from '../math/scalar.js';
-import { C } from './primitives.js';
+import { C, TRS, without } from './primitives.js';
 import { facePut } from './house-kit-frame.js';
 
+const STOREY_BAND = 0.07; // metres a storey band stands out from the wall it rings
 const FLOWER_SHARE = 0.3; // the share of houses with a flower box under a first-floor window, where the style does not say
 
 /**
@@ -17,7 +18,9 @@ const FLOWER_SHARE = 0.3; // the share of houses with a flower box under a first
  * building w by d and h high (metres); o: `n` storeys, `plain`, `timber`, `party` (how high neighbours cover its back, +x and
  * -x sides), `found` (metres of foundation under its front), `arch`, `center`, `shop`, `noBal`, `lite`, `doorCol`, `door`,
  * `sideSkip`, `skip` (the share of windows left out on every face, front and back too: a tower's few openings), `bay` (a
- * loading bay: a cart door in the front, a loft door with a hoist beam in the top storey above it). Returns { n, sh, jet,
+ * loading bay: a cart door in the front, a loft door with a hoist beam in the top storey above it), `hollow` (no floor between
+ * its storeys, and no jetty: a building whose inside the world raises itself, a stair climbing through a trapdoor or a hall
+ * open to the roof, shows that inside through the storey lines). Returns { n, sh, jet,
  * timber, hd, hw }: storeys, storey height, jetty, whether framed, and its top half-sizes. Where the house keeps `openings`
  * (an array), each window, door and shop front laid is pushed to it, five numbers a piece: its wall's placer (`facePut`),
  * metres along the wall, its head's height, its width and its storey's top.
@@ -26,6 +29,14 @@ export function createHouseKitBody({ U, palette, openings }) {
   const WARM = palette.windowLight,
     { kitDoor, kitShop, kitWindow } = openings;
   const NO_PARTY = [0, 0, 0]; // a house's party walls: how high its neighbours cover its back, its +x side and its -x side
+  let openStoreys = null; // a hollow building's storey shells, made with the first one: the ground's without its top, the middle ones open both ways
+  // One storey's walls from y up sh, w by d: closed, or for a hollow building of n storeys open where storey meets storey.
+  function storeyBox(B, hollow, i, n, x, y, w, sh, d, color) {
+    if (!hollow) return B.box(x, y, 0, w, sh, d, color);
+    openStoreys ??= { ground: without(U.box, '+y'), middle: without(U.box, '+y', '-y') };
+    const shape = i === 0 ? openStoreys.ground : i === n - 1 ? U.boxFootless : openStoreys.middle;
+    return B.add(shape, color, TRS(x, y, 0, w, sh, d));
+  }
   // A loading bay's loft door under the eaves: an opening behind two shutter leaves standing open, a sill, and a hoist beam
   // over it with its pulley. u, y0: its centre along the face and the floor of its storey; lw, lh: its opening (metres).
   function kitLoft(kit, house, put, u, y0, lw, lh) {
@@ -41,8 +52,10 @@ export function createHouseKitBody({ U, palette, openings }) {
   function kitBody(kit, house, w, d, h, o = {}) {
     const { R: rand, st, col } = house,
       n = o.n || Math.max(1, Math.round(h / st.storey)),
-      sh = h / n;
-    const jet = !o.plain && n > 1 && rand() < st.jetty ? 0.24 + rand() * 0.14 : 0,
+      sh = h / n,
+      hollow = !!o.hollow && n > 1;
+    const rolledJet = !o.plain && n > 1 && rand() < st.jetty ? 0.24 + rand() * 0.14 : 0,
+      jet = hollow ? 0 : rolledJet, // a jetty's overhang would stand open underneath a hollow storey; rolled all the same, so the stream runs on
       rolled = !o.plain && n > 1 && rand() < st.timber, // drawn even where the spec says, so the house's stream runs on as it always did
       timber = o.timber === undefined ? rolled : !o.plain && n > 1 && o.timber;
     // a house of rubble stone is built of it to the eaves, unless its upper storeys are framed
@@ -61,9 +74,9 @@ export function createHouseKitBody({ U, palette, openings }) {
         NS = 10;
       for (const sg of [-1, 1]) {
         kit.stone.box(sg * px, -2.4 - fd, 0, pw + 0.13, 3.0 + fd, d + 0.26, house.plinth);
-        G.box(sg * px, 0, 0, pw, sh, d, gcol);
+        storeyBox(G, hollow, 0, n, sg * px, 0, pw, sh, d, gcol);
       }
-      G.box(0, ah, 0, aw, sh - ah, d, gcol);
+      storeyBox(G, hollow, 0, n, 0, ah, aw, sh - ah, d, gcol);
       for (let q = 0; q < NS; q++) {
         // the arch itself: spandrels on both fronts and the soffit between them
         const a0 = (Math.PI * q) / NS,
@@ -120,12 +133,12 @@ export function createHouseKitBody({ U, palette, openings }) {
       }
     } else {
       kit.stone.box(0, -2.4 - fd, 0, w + 0.26, 3.0 + fd, d + 0.26, house.plinth);
-      G.box(0, 0, 0, w, sh, d, gcol);
+      storeyBox(G, hollow, 0, n, 0, 0, w, sh, d, gcol);
     }
     for (let i = 1; i < n; i++) {
       const j = jet * i,
         ew = jet ? 0.08 * i : 0;
-      UP.box(0, i * sh, 0, w + ew * 2, sh, d + j * 2, col);
+      storeyBox(UP, hollow, i, n, 0, i * sh, w + ew * 2, sh, d + j * 2, col);
       if (jet)
         for (const sg of [1, -1]) {
           kit.wood.box(0, i * sh - 0.2, sg * (d / 2 + j - 0.1), w + ew * 2 + 0.08, 0.24, 0.26, house.tim);
@@ -133,7 +146,13 @@ export function createHouseKitBody({ U, palette, openings }) {
           for (let k = 0; k <= nj; k++)
             kit.wood.box((k / nj - 0.5) * (w - 0.3), i * sh - 0.44, sg * (d / 2 + j - 0.32), 0.17, 0.26, 0.6, house.tim);
         }
-      else if (!timber) kit.stone.box(0, i * sh - 0.09, 0, w + 0.14, 0.18, d + 0.14, house.trim);
+      else if (!timber && !hollow) kit.stone.box(0, i * sh - 0.09, 0, w + 0.14, 0.18, d + 0.14, house.trim);
+      else if (!timber)
+        for (const sg of [-1, 1]) {
+          // a hollow building's storey band only rings its walls, standing out from them as the solid one does
+          kit.stone.box(0, i * sh - 0.09, sg * (d / 2 + STOREY_BAND / 2), w + STOREY_BAND * 2, 0.18, STOREY_BAND, house.trim);
+          kit.stone.box(sg * (w / 2 + STOREY_BAND / 2), i * sh - 0.09, 0, STOREY_BAND, 0.18, d, house.trim);
+        }
     }
     const dc0 = (rand() * 16) | 0,
       doorCol = o.doorCol ?? dc0,

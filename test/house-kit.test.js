@@ -87,6 +87,26 @@ test('a house kit with nothing passed but its shapes builds every form, build an
   for (const windows of lit) for (const w of windows) assert.equal(w.filter(Number.isFinite).length, 5);
 });
 
+test('a hollow house has no floor between its storeys, where a closed one has one at each', () => {
+  const kit = createHouseKit({ shapes });
+  // the level faces over the middle of its footprint, above the plinth and under the eaves
+  const floors = extra => {
+    const house = spec('gable', { rot: 0, n: 3, h: 9, party: [0, 0, 0], ...extra });
+    let level = 0;
+    for (const p of kit.housesFromSpecs([house]).kits)
+      for (let t = 0; t < p.position.length; t += 9) {
+        if (Math.abs(p.normal[t + 1]) < 0.99) continue;
+        const x = (p.position[t] + p.position[t + 3] + p.position[t + 6]) / 3 - house.x,
+          y = (p.position[t + 1] + p.position[t + 4] + p.position[t + 7]) / 3 - house.y,
+          z = (p.position[t + 2] + p.position[t + 5] + p.position[t + 8]) / 3 - house.z;
+        if (Math.abs(x) < house.w / 2 - 0.5 && Math.abs(z) < house.d / 2 - 0.5 && y > 0.7 && y < house.h - 0.5) level++;
+      }
+    return level;
+  };
+  assert.ok(floors({}) > 0, 'a closed house is floored at its storey lines');
+  assert.equal(floors({ hollow: true }), 0);
+});
+
 test('a low round house builds under a dome or a cone, inside its lot but for its door, into the shared kit', () => {
   const kit = createHouseKit({ shapes });
   for (const cap of ['dome', 'cone']) {

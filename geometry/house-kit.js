@@ -167,6 +167,7 @@ export function createHouseKit({
       doorCol: s.doorCol,
       timber: s.timber,
       bay: s.loadingBay,
+      hollow: s.hollow,
       skip: s.skip, // the share of its windows left out, on every face and on its sides (a hall's few openings)
       sideSkip: s.sideSkip,
     };
