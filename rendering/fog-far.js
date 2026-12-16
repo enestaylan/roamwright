@@ -17,12 +17,15 @@ export function flightFogDensity(density, height) {
  * Tightens `camera.far` to `extinction / effectiveFogDensity` (widened smoothly with camera elevation
  * for height-haze) so geometry wholly dissolved in fog is frustum-culled without clipping visible
  * landmarks or a far-projected sky dome, and restores the camera's original far plane when cleared
- * or on non-flyable spaces.
+ * or on non-flyable spaces. `clip()` gives the far plane it holds (0 while it holds none), for the haze to fade the world
+ * into itself before the plane (height-haze.js `setClip`): where `max` draws the plane in short of the fog's own reach, the
+ * world would otherwise end in a straight edge against the sky.
  *
  * @param {import('three').PerspectiveCamera} camera Active scene camera.
  * @returns {{
  *   set: (cfg: { extinction?: number, min?: number, max?: number, step?: number, heightScale?: number } | null) => void,
- *   update: (space: { flyable?: boolean, waterLevel?: number }, fog: { density?: number } | null) => void
+ *   update: (space: { flyable?: boolean, waterLevel?: number }, fog: { density?: number } | null) => void,
+ *   clip: () => number
  * }}
  */
 export function createFogFarClipper(camera) {
@@ -68,5 +71,7 @@ export function createFogFarClipper(camera) {
     applied = true;
   }
 
-  return { set, update };
+  const clip = () => (applied ? camera.far : 0);
+
+  return { set, update, clip };
 }
