@@ -8,6 +8,7 @@ import { FOAM_GLSL, SEA_WAVES, pileRowsGlsl, seaBody, seaOpacity } from './sea-s
 import { RAIN_GLSL, RAIN_PARS } from './rain-rings.js';
 import { STREAM_FLOW_GLSL } from './stream-flow.js';
 import { glslVec3 } from './glsl-literal.js';
+import { applyWaterTurbidity } from './water-turbidity.js';
 import { DEEP, FAR } from '../geometry/stream.js';
 
 /** Default linear RGB colours and Beer-Lambert absorption for open water and streams. */
@@ -396,10 +397,9 @@ function cloneWaterMaterial(source, shareAll = false) {
 
 function trackWaterVariant(source, variant) {
   const list = source._waterMaterials;
-  if (list) {
-    variant._waterMaterials = list;
-    list.push(variant);
-  }
+  if (!list) return;
+  variant._waterMaterials = list;
+  list.push(variant);
 }
 
 // Preserve the live lighting, clock and wake uniforms when specializing a water material.
@@ -410,54 +410,11 @@ function waterVariant(material) {
   return variant;
 }
 
-/**
- * Create a variant with its own linear RGB tint. Lighting, wave and wake uniforms stay linked to the original.
- * Optional inland turbidity strengthens absorption from `clearEdge` to `opaqueDepth`, fully hides the bed at that depth,
- * and scales sky reflection. The unoptioned variant keeps the source shader byte-identical.
- * @param {THREE.ShaderMaterial} material - Water material to specialize.
- * @param {[number, number, number]} tint - Linear RGB body multiplier.
- * @param {{ absorption?: number, reflection?: number, opaqueDepth?: number, clearEdge?: number } | null} [turbidity]
- *   Absorption multiplier beyond the edge, sky-reflection scale (0–1), and the metre depths bounding the clearer shoreline.
- */
+/** Create a variant with its own linear RGB tint and optional inland turbidity (`applyWaterTurbidity`). */
 export function tintedWater(material, tint, turbidity = null) {
   const variant = waterVariant(material);
   variant.uniforms.uTint = { value: new THREE.Color(...tint) };
-  if (!turbidity) return variant;
-  const { absorption = 12, reflection = 0.2, opaqueDepth = 0.5, clearEdge = 0.05 } = turbidity;
-  if (!(absorption > 0) || !(reflection >= 0 && reflection <= 1) || !(clearEdge >= 0 && opaqueDepth > clearEdge))
-    throw new RangeError('Turbidity needs positive absorption, reflection in [0, 1], and opaqueDepth greater than clearEdge');
-  variant.uniforms.uTurbidity = { value: new THREE.Vector4(absorption, reflection, opaqueDepth, clearEdge) };
-  const replace = (pattern, after) => {
-    const found = typeof pattern === 'string' ? variant.fragmentShader.includes(pattern) : pattern.test(variant.fragmentShader);
-    if (!found) throw new Error(`Water shader no longer contains: ${pattern}`);
-    variant.fragmentShader = variant.fragmentShader.replace(pattern, after);
-  };
-  replace(/uniform\s+vec3\s+uTint\s*;/, 'uniform vec3 uTint;\nuniform vec4 uTurbidity;');
-  replace(
-    /float\s+opticalPath\s*=\s*waterline\s*\/\s*max\(V\.y,[^;]+;/,
-    `float opticalPath = waterline / max(V.y, 0.28);
-        #ifndef SEA
-        opticalPath *= mix(1.0, uTurbidity.x, smoothstep(uTurbidity.w, uTurbidity.z, waterline));
-        #endif
-`,
-  );
-  replace(
-    /float\s+fres\s*=\s*WATER_F0\s*\+\s*\(grazingMax\s*-\s*WATER_F0\)\s*\*\s*pow\([^;]+;/,
-    'float fres = WATER_F0 + (grazingMax - WATER_F0) * pow(1.0 - NoV, 5.0) * uTurbidity.y;',
-  );
-  replace(
-    /gl_FragColor\s*=\s*vec4\(col,\s*mix\(opacity,[^;]+;/,
-    `
-#ifndef SEA
-        opacity = max(opacity, smoothstep(uTurbidity.w, uTurbidity.z, waterline));
-        #endif
-
-        gl_FragColor = vec4(col, mix(opacity, 1.0, max(max(fres, foam * 0.45), rapid)) * edge * riverEdge);`,
-  );
-  // All four turbidity terms are uniforms, so every turbid water variant shares one compiled program.
-  const baseKey = variant.customProgramCacheKey.bind(variant);
-  variant.customProgramCacheKey = () => `${baseKey()}:turbid`;
-  return variant;
+  return turbidity ? applyWaterTurbidity(variant, turbidity) : variant;
 }
 
 /** Create a flowing stream variant with level and steep riffle speeds in metres per second. */
