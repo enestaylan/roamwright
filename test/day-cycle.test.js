@@ -218,6 +218,29 @@ test("a space's own sky lays its colours over the hour's and dims the sun by its
   assert.deepEqual(cycle.env.zenith.toArray(), plainZenith.toArray(), 'a space without its own sky keeps the hour’s');
 });
 
+test('bounded outdoor fog keeps the ground in view aloft without changing shots or larger lands', () => {
+  const { scene, camera, state, space, cycle } = makeFixture();
+  space.env = { fog: 0.04 };
+  space.flight = { bx: 120, bz: 120 };
+  space.origin = { y: 80 };
+  camera.position.y = 89;
+  cycle.update(0);
+  assert.equal(scene.fog.density, 0.04);
+  camera.position.y = 600;
+  cycle.update(0);
+  assert.ok(scene.fog.density * 520 < 0.8);
+  state.mode = 'scene';
+  cycle.update(0);
+  assert.equal(scene.fog.density, 0.04);
+  state.mode = 'play';
+  delete space.flight;
+  cycle.update(0);
+  assert.equal(scene.fog.density, 0.04);
+  scene.fog = new THREE.Fog(0, 1, 20);
+  cycle.update(0);
+  assert.equal(scene.fog.density, undefined);
+});
+
 test('setFogFar tightens camera.far to fog extinction in quantized steps and restores base far when cleared', () => {
   const { space, cycle, camera } = makeFixture();
   const baseFar = camera.far;

@@ -1,9 +1,10 @@
 // Generic streamed-set frame-hold audit built on a Roamwright page driver: raises each declared lazy set
 // on one or more lands in turn inside a single browser while the visitor stands still, measures the longest
 // animation frame held during each build, and fails if any set exceeds the frame-hold limit (ms), throws (a page
-// error while it rose: the run stops that land there, naming it), or does not stand within its deadline.
+// error while it rose: the run stops that land there, naming it), does not stand within its deadline, or reuses a land
+// material through a program variant the land did not warm.
 // With `--compare=<addr:id,id;...>`, verifies only the named sets against a reference build (`<ENV>_BASE2`) in
-// the same browser (reference, candidate, reference), failing only sets that newly hold on the candidate.
+// the same browser (reference, candidate, reference), failing sets that newly hold or reuse an unwarmed land material.
 //
 //   const { runSetCost } = require('roamwright/tools/set-cost.cjs');
 //   const ok = await runSetCost(driver, { defaultAddress: 'location/harbour', argv: process.argv.slice(2) });
@@ -71,18 +72,27 @@ function formatSetCostReport(rows, { address = '', limitMs = 40 } = {}) {
   const sorted = [...rows].sort((a, b) => b.ms - a.ms);
   const lines = sorted.map(r => {
     const why = r.error ? '  THREW ' + r.error : r.timedOut ? '  TIMED OUT' : r.stood ? '' : '  (not fetched)';
-    return `${String(r.ms).padStart(5)} ms longest frame, raised in ${String(r.took).padStart(5)} ms  ${r.id}${why}${r.ms > limitMs ? '  HELD' : ''}`;
+    return `${String(r.ms).padStart(5)} ms longest frame, raised in ${String(r.took).padStart(5)} ms  ${r.id}${why}${r.ms > limitMs ? '  HELD' : ''}${r.unwarmed?.length ? '  UNWARMED' : ''}`;
   });
   const held = sorted.filter(r => r.ms > limitMs),
     timedOut = sorted.filter(r => r.timedOut && !r.error),
-    threw = sorted.filter(r => r.error);
+    threw = sorted.filter(r => r.error),
+    unwarmed = sorted.filter(r => r.unwarmed?.length);
   lines.push(`${sorted.length} sets raised on ${address}: ${held.length} held a frame over ${limitMs} ms`);
   for (const r of threw) lines.push(`FAILED: PAGE ERROR as ${r.id} was raised: ${r.error}`);
   if (timedOut.length) lines.push(`FAILED: ${timedOut.map(r => r.id).join(', ')} did not answer before the deadline (timed out)`);
   if (held.length) {
     lines.push(`FAILED: ${held.map(r => r.id).join(', ')} held a frame: give the builder breaths between its parts`);
   }
-  return { sorted, held, timedOut, threw, lines, failed: held.length + timedOut.length + threw.length > 0 };
+  for (const r of unwarmed) {
+    const variants = r.unwarmed
+      .map(
+        v => `${v.signature} (${v.instanced ? 'instanced' : 'plain'} mesh, ${v.instanceColor ? 'instance colour' : 'no instance colour'})`,
+      )
+      .join('; ');
+    lines.push(`FAILED: ${r.id} reused a land material through an unwarmed program: ${variants}`);
+  }
+  return { sorted, held, timedOut, threw, unwarmed, lines, failed: held.length + timedOut.length + threw.length + unwarmed.length > 0 };
 }
 
 /**
@@ -103,20 +113,23 @@ function formatSetCompareReport(results, { limitMs = 40 } = {}) {
     const cand = item.candidate || [];
     const refRows = (item.ref || []).flat();
     const heldCandidate = [...new Set(cand.filter(r => r.ms > limitMs).map(r => r.id))].sort();
+    const unwarmedCandidate = [...new Set(cand.filter(r => r.unwarmed?.length).map(r => r.id))].sort();
     const heldRef = [...new Set(refRows.filter(r => r.ms > limitMs).map(r => r.id))].sort();
     const refSet = new Set(heldRef);
     const threw = cand.filter(r => r.error);
     const timedOut = cand.filter(r => r.timedOut && !r.error);
     const newly = heldCandidate.filter(id => !refSet.has(id));
-    const entryFailed = threw.length + timedOut.length + newly.length > 0;
+    const entryFailed = threw.length + timedOut.length + newly.length + unwarmedCandidate.length > 0;
     if (entryFailed) failed = true;
-    entries.push({ address: item.address, heldCandidate, heldRef, newly, failed: entryFailed });
+    entries.push({ address: item.address, heldCandidate, heldRef, newly, unwarmedCandidate, failed: entryFailed });
     lines.push(
       `compare ${item.address}: held on candidate: ${heldCandidate.join(' ')} | on reference, in either of two runs: ${heldRef.join(' ')}`,
     );
     for (const r of threw) lines.push(`FAILED: PAGE ERROR on ${item.address} as ${r.id} was raised: ${r.error}`);
     if (timedOut.length)
       lines.push(`FAILED: ${item.address}: ${timedOut.map(r => r.id).join(', ')} did not answer before the deadline (timed out)`);
+    if (unwarmedCandidate.length)
+      lines.push(`FAILED: ${item.address}: ${unwarmedCandidate.join(', ')} reused a land material through an unwarmed program`);
     if (newly.length) {
       lines.push(
         `FAILED: ${item.address}: ${newly.join(', ')} newly held a frame (twice on the candidate, in neither of two runs on the reference): give the builder breaths between its parts`,
@@ -177,10 +190,48 @@ async function measureAddress(
         await waitSmooth(Math.min(300, settle), settle, 6);
       }
 
+      // A lazy set may bring materials of its own. What it may not do is reuse one of the land's materials through a
+      // mesh variant the land did not already warm: that links and builds a pipeline in the visible frame. Keep this
+      // baseline for every set so an earlier set cannot hide the same gap in a later one. Clones have no shared identity,
+      // so compare the material fields that identify a clone too; mesh instancing and colour deliberately stay outside the
+      // signature because those are the variant differences this audit is meant to catch.
+      const materialSignature = m =>
+        [
+          m.type,
+          m.customProgramCacheKey?.() ?? '',
+          m.vertexColors,
+          m.flatShading,
+          m.side,
+          m.transparent,
+          m.roughness,
+          m.metalness,
+          m.color?.getHex(),
+          !!m.map,
+          !!m.normalMap,
+          !!m.roughnessMap,
+          !!m.metalnessMap,
+          !!m.emissiveMap,
+          !!m.alphaMap,
+        ].join(':');
+      const land = g.space?.group && g.renderer?.properties && g.renderer?.info?.programs ? g.space : null,
+        landMaterials = new Set(),
+        landSignatures = new Set(),
+        landPrograms = new Set(land ? g.renderer.info.programs : []);
+      if (land)
+        land.group.traverse(o => {
+          if (!o.isMesh) return;
+          for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+            if (!m) continue;
+            landMaterials.add(m);
+            landSignatures.add(materialSignature(m));
+          }
+        });
+
       const out = [];
       let threw = false;
       const measure = async (id, raise, suffix = '') => {
         await waitSmooth(Math.min(32, pause), pause, 3);
+        const childCount = land && g.space === land ? land.group.children.length : 0;
         let last = await frame();
         let longest = 0;
         let going = true;
@@ -212,6 +263,25 @@ async function measureAddress(
           removeEventListener('unhandledrejection', onError);
         }
         const row = { id: id + suffix, ms: Math.round(longest), took: Math.round(performance.now() - began), stood };
+        if (land && g.space === land) {
+          const unwarmed = [],
+            seen = new Set();
+          for (const root of land.group.children.slice(childCount))
+            root.traverse(o => {
+              if (!o.isMesh) return;
+              for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+                if (!m || (!landMaterials.has(m) && !landSignatures.has(materialSignature(m)))) continue;
+                const program = g.renderer.properties.get(m).currentProgram;
+                if (!program || landPrograms.has(program)) continue;
+                const signature = materialSignature(m),
+                  key = `${signature}:${!!o.isInstancedMesh}:${!!o.instanceColor}`;
+                if (seen.has(key)) continue;
+                seen.add(key);
+                unwarmed.push({ signature, instanced: !!o.isInstancedMesh, instanceColor: !!o.instanceColor });
+              }
+            });
+          if (unwarmed.length) row.unwarmed = unwarmed;
+        }
         if (error) {
           row.error = error;
           threw = true;

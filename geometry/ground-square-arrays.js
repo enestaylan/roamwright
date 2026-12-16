@@ -5,6 +5,7 @@
  * @module
  */
 import { SRGB2LIN } from '../math/color.js';
+import { createFarTerrain } from './far-terrain.js';
 import { terrainExtension } from './terrain-extension.js';
 
 /** Metres of ground one repeat of the grain coordinates covers. */
@@ -196,17 +197,20 @@ function buildPack(positions, indices, heightAt, tint, normalOverride = null) {
  * @param {number} options.centerZ Its middle, z in metres.
  * @param {number} options.size Metres a side.
  * @param {number} options.segments Cells a side.
+ * @param {object} [options.landscape] Relief and palette options for {@link createFarTerrain}.
  * @param {number} [options.reach=0] Metres from the middle for the outer skirt (omitted when `reach <= size / 2`).
  * @param {(x: number, z: number) => number} options.heightAt Height in metres.
  * @param {(x: number, z: number, height: number) => number[]} options.tint sRGB colour, 0 to 255.
  * @returns {{ square: { position: Float32Array, normal: Float32Array, uv: Float32Array, color: Float32Array, index: Uint16Array | Uint32Array }, skirt: { position: Float32Array, normal: Float32Array, uv: Float32Array, color: Float32Array, index: Uint16Array | Uint32Array } | null }}
  */
-export function groundSquareArrays({ centerX, centerZ, size, segments, reach = 0, heightAt, tint }) {
+export function groundSquareArrays(options) {
+  const { centerX, centerZ, size, segments, reach = 0, heightAt, tint, landscape } = options;
   const { positions, indices } = flatSquareArrays(centerX, centerZ, size, segments);
   const square = buildPack(positions, indices, heightAt, tint, p => computeGridNormalsFlat(p, segments, size / segments));
   if (reach <= size / 2) return { square, skirt: null };
-  const ext = terrainExtension({ centerX, centerZ, size, segments, reach });
-  const skirt = buildPack(ext.positions, ext.indices, heightAt, tint);
+  const ext = terrainExtension({ centerX, centerZ, size, segments, reach, relief: !!landscape });
+  const far = landscape ? createFarTerrain(options, landscape) : options;
+  const skirt = buildPack(ext.positions, ext.indices, far.heightAt, far.tint);
   // Copy the square's edge normals onto the skirt's first ring so no seam shows where they meet.
   const { boundary } = ext;
   for (let i = 0; i < boundary.length; i++) {

@@ -15,6 +15,8 @@ import { sheetMaxZoom, sheetMinZoom } from '../runtime/map-view.js';
 import { lineMissesView, paintLandSheet } from '../rendering/map-land-sheet.js';
 import { firstNames, landSwatches, mapLegendRow, mapLegendRows } from '../rendering/map-legend.js';
 import { paintMiniMap } from '../rendering/map-mini.js';
+import { paintSpaceSheet } from '../rendering/map-relief.js';
+import { findLandAtAtlas } from '../runtime/map-spot.js';
 import { harbourDecks, landOverWater, roadHeadingNear } from '../rendering/map-works.js';
 import { createMapPanel } from '../rendering/map-panel.js';
 
@@ -299,4 +301,61 @@ test('the panel picks a mark, zooms on a counted mark, offers a spot elsewhere, 
   assert.equal(state.sel, null);
   panel.update(0.016);
   assert.equal(painted.at(-1)[0], 'world');
+});
+
+test('paintSpaceSheet renders procedural ground, compact mini-maps zoom in, and findLandAtAtlas skips unframed sheets', () => {
+  let imageData = null;
+  const host = {
+    document: {
+      createElement() {
+        return {
+          width: 0,
+          height: 0,
+          getContext() {
+            return {
+              createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+              putImageData(img) {
+                imageData = img;
+              },
+            };
+          },
+        };
+      },
+    },
+  };
+  const space = {
+    ground: () => -20, // the visitor is underground but the chart still shows the surface
+    mapGround: (x, z) => 2 - Math.hypot(x, z) * 0.05,
+    mapTint: (_x, _z, h) => (h > 0 ? [180, 160, 120] : [80, 90, 95]),
+    waterLevel: 0,
+  };
+  const canvas = paintSpaceSheet(space, true, { x0: -100, z0: -100, size: 200, stride: 16, host });
+  assert.equal(canvas.width, 16);
+  assert.equal(imageData.data.length, 16 * 16 * 4);
+  // Centre pixel is above water (warm earth), corner pixel is underwater (blue-tinted).
+  const mid = (8 * 16 + 8) * 4;
+  assert.ok(imageData.data[mid] > imageData.data[mid + 2]);
+  assert.ok(imageData.data[2] > imageData.data[0]);
+
+  // Compact space scales mini-map radius down so the chart fills the dial.
+  const view = {};
+  const miniCanvas = { clientWidth: 118, width: 0, height: 0, getContext: () => countingContext() };
+  const compactRim = paintMiniMap(miniCanvas, view, {
+    centre: { x: 0, z: 0, yaw: 0 },
+    land: { id: 'camp', size: 200 },
+    paintSheet: () => {},
+    host: { devicePixelRatio: 1 },
+  });
+  assert.equal(compactRim, 90);
+
+  // findLandAtAtlas ignores sheets without fromAtlas.
+  const hit = findLandAtAtlas(
+    [
+      { id: 'camp', x0: -100, z0: -100, size: 200 },
+      { id: 'main', x0: 0, z0: 0, size: 100, fromAtlas: (x, y) => [x, y] },
+    ],
+    50,
+    50,
+  );
+  assert.equal(hit.id, 'main');
 });

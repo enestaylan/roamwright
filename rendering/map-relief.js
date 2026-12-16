@@ -328,3 +328,72 @@ export function paintTerrainSheet(land, shaded, { noise, parchment, water, water
   ctx.putImageData(img, 0, 0);
   return canvas;
 }
+
+const DEFAULT_SPACE_TINT = Object.freeze([156, 144, 118]);
+
+/**
+ * Paints a 2D hillshaded or parchment chart for a procedural space whose terrain is given by
+ * `ground(x, z)` rather than pre-baked terrain grids. Samples heights and colours across a square
+ * of `size` metres starting at `(x0, z0)` without retaining the temporary arrays after upload.
+ *
+ * @param {object} space Space descriptor (`ground`, optional `mapGround` for multi-level spaces, `mapTint`, `waterLevel`).
+ * @param {boolean} shaded True for hillshaded terrain colours, false for parchment mode.
+ * @param {object} options
+ * @param {number} options.x0 West edge of the sampled square, in metres.
+ * @param {number} options.z0 North edge of the sampled square, in metres.
+ * @param {number} options.size Side length of the sampled square, in metres.
+ * @param {number} [options.stride=128] Samples along each axis.
+ * @param {(x: number, z: number, h: number) => ReadonlyArray<number>} [options.tint] Colour sampler (sRGB 0..255).
+ * @param {number|null} [options.waterLevel] Water elevation in metres; defaults to `space.waterLevel` when finite.
+ * @param {(x: number, y: number, salt: number) => number} [options.noise] 2D value noise for parchment mottling.
+ * @param {ReadonlyArray<number>} [options.parchment]
+ * @param {ReadonlyArray<number>} [options.water]
+ * @param {ReadonlyArray<number>} [options.waterPlain]
+ * @param {object} [options.host=globalThis]
+ * @returns {HTMLCanvasElement}
+ */
+export function paintSpaceSheet(
+  space,
+  shaded,
+  { x0, z0, size, stride = 128, tint = space.mapTint, waterLevel, noise, parchment, water, waterPlain, host = globalThis },
+) {
+  const n = Math.max(8, stride | 0);
+  const step = size / (n - 1);
+  const heights = new Float32Array(n * n);
+  const colors = new Uint8Array(n * n * 3);
+  const ground = space.mapGround ?? space.ground ?? (() => 0);
+  const level = Number.isFinite(waterLevel) ? waterLevel : Number.isFinite(space.waterLevel) ? space.waterLevel : -Infinity;
+
+  for (let j = 0, k = 0; j < n; j++) {
+    const z = z0 + j * step;
+    for (let i = 0; i < n; i++, k++) {
+      const x = x0 + i * step;
+      const h = ground(x, z);
+      heights[k] = Number.isFinite(h) ? h : 0;
+      const rgb = tint ? tint(x, z, heights[k]) : DEFAULT_SPACE_TINT;
+      const o = k * 3;
+      colors[o] = Math.max(0, Math.min(255, rgb[0] | 0));
+      colors[o + 1] = Math.max(0, Math.min(255, rgb[1] | 0));
+      colors[o + 2] = Math.max(0, Math.min(255, rgb[2] | 0));
+    }
+  }
+
+  const twoStep = step * 2;
+  const sampled = {
+    colors,
+    stride: n,
+    normal(k, out) {
+      const i = k % n;
+      const j = (k / n) | 0;
+      const hx = heights[j * n + Math.min(n - 1, i + 1)] - heights[j * n + Math.max(0, i - 1)];
+      const hz = heights[Math.min(n - 1, j + 1) * n + i] - heights[Math.max(0, j - 1) * n + i];
+      const inv = 1 / Math.hypot(-hx, twoStep, -hz);
+      out[0] = -hx * inv;
+      out[1] = twoStep * inv;
+      out[2] = -hz * inv;
+      return out;
+    },
+    depth: k => (Number.isFinite(level) ? level - heights[k] : 0),
+  };
+  return paintTerrainSheet(sampled, shaded, { noise, parchment, water, waterPlain, host });
+}

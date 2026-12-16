@@ -156,11 +156,14 @@ export function createPlaceNames({
     return [loc.range ?? range, nearest, loc.h ?? h, size, pr];
   }
 
+  const isRelativeLocation = loc => loc.x === undefined && !!loc.off;
+
   function nameable(loc) {
     const landId = loc.space ?? defaultSpaceId;
     if (!isBuilt(landId)) return false;
     const own = getSpaces()[landId];
-    return own.flyable ? !!(tagStyles[loc.kind] && loc.x !== undefined) : !!(smallTagStyles[loc.kind] && loc.off);
+    if (isRelativeLocation(loc)) return !!(smallTagStyles[loc.kind] && own?.origin);
+    return !!(own?.flyable && tagStyles[loc.kind] && loc.x !== undefined);
   }
 
   function drawTag(t) {
@@ -201,7 +204,7 @@ export function createPlaceNames({
   function makeTag(loc) {
     const land = loc.space ?? defaultSpaceId;
     const own = getSpaces()[land];
-    const small = !own.flyable;
+    const small = !own.flyable || isRelativeLocation(loc);
     const T = tagKind(loc, small);
     const c = host.document.createElement('canvas');
     c.width = 512;

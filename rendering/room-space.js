@@ -29,7 +29,7 @@ const defaultFrameYield = () =>
  * @param {object} R - The room, laid out.
  * @param {object} def - The room's definition, in its own frame: `name`, `intro`, `spawn` `{ x, z, yaw }` (and optionally `up`,
  * `pitch`), `spawns` (its other ways in, by name), the half extents a visitor may move in (`bx`, `bz` round `cx`, `cz`),
- * `ceiling(x, z)` (metres over the floor), `ground(x, z)` (a floor at 0 if none), `flightHeight` (the most a flyer may rise),
+ * `ceiling(x, z)` (metres over the floor), `ground(x, z)` (a floor at 0 if none), `flight` (an outdoor yard with a flight floor over the roof),
  * `indoor`, `linen` (its cloth drawn as woven cloth rather than plain), and `arrive(name)` and `tick(dt)` of its own.
  * @param {object} world - What the world binds: `materials` (`createRoomMaterials`, made once), `register(space)` (returns the
  * space as the world keeps it), `warm(group)` (a promise kept once the group's shaders are compiled), `updateLight(runtime, dt)`
@@ -130,7 +130,9 @@ export async function finishRoom(R, def, world) {
       }
       return false;
     },
-    ceiling: def.flightHeight == null ? roofHeight : (x, z) => Math.min(roofHeight(x, z), def.flightHeight),
+    // A yard and its building share one space. The roof limits jumps inside and supports
+    // flight above the building. Never pull a passing flyer down into the room.
+    ...(def.flight ? { flyable: true, flight: def.flight } : { ceiling: roofHeight }),
     flightRoom,
     spawn: inRoom(def.spawn),
     spawns: def.spawns && Object.fromEntries(Object.entries(def.spawns).map(([k, s]) => [k, inRoom(s)])), // its other ways in
