@@ -11,7 +11,7 @@ import { placeAt, placement } from '../geometry/placement.js';
 import { holdAt } from '../motion/crowd-hold.js';
 import { headAtHalt, peckAt } from '../motion/crowd-herd.js';
 import { crowdMotion } from '../motion/crowd-pose.js';
-import { easeHeading, followRoutine as routineAt, routeNear } from '../motion/crowd-routine.js';
+import { easeHeading, keptOffStage, followRoutine as routineAt } from '../motion/crowd-routine.js';
 import { trekToWater } from '../motion/crowd-water.js';
 import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';
 import { uploadCrowdPoses } from './crowd-rows.js';
@@ -169,14 +169,6 @@ export function createCrowdUpdater({
   }
 
   const followRoutine = g => routineAt(g, view.t, here, headAtHalt);
-  // Whether a member's routine crosses the stage kept clear, asked once per member and stage.
-  const keptOff = (g, stage) => {
-    if (g.clearing !== stage) {
-      g.clearing = stage;
-      g.cleared = routeNear(g, stage.x, stage.z, stage.r);
-    }
-    return g.cleared;
-  };
 
   function drawBeast(herd, g) {
     const { x, y, z } = here,
@@ -457,7 +449,7 @@ export function createCrowdUpdater({
       groupNonMass = false;
       for (let i = 0; i < count; i++) {
         const g = c.list[i];
-        if (clearing && keptOff(g, clearing)) {
+        if (clearing && keptOffStage(g, clearing)) {
           g.out = 0;
           continue;
         }

@@ -191,6 +191,21 @@ export function routeNear(walker, x, z, r) {
 }
 
 /**
+ * Whether a walker is kept off a stage `{ x, z, r }` (see `routeNear`), worked out once per walker and stage object and kept
+ * on the walker (`clearing`, `cleared`).
+ * @param {object} walker A crowd member with a routine.
+ * @param {{ x: number, z: number, r: number }} stage The ground kept clear.
+ * @returns {boolean}
+ */
+export function keptOffStage(walker, stage) {
+  if (walker.clearing !== stage) {
+    walker.clearing = stage;
+    walker.cleared = routeNear(walker, stage.x, stage.z, stage.r);
+  }
+  return walker.cleared;
+}
+
+/**
  * Fits routines to the walls round them. A builder lays a walker's way, or a stander's spot, from its plan of streets; the houses
  * and stalls there may be built later. A stander inside a collider is set outside it, and a walker's way ends a little short of
  * the first wall on it (or runs the other way from its start, where that is longer).

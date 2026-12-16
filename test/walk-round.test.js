@@ -7,6 +7,7 @@ import {
   assignHarbourPorters,
   followRoutine,
   giveSettlementErrands,
+  keptOffStage,
   routeNear,
   staffGateTravellers,
   walkRound,
@@ -156,4 +157,9 @@ test('routeNear: a stage keeps off whoever paces across it, stands on it or walk
   );
   assert.equal(routeNear(loop, 0, 0, 6), false, 'neither leg comes within 6 m');
   assert.equal(routeNear(loop, 36, 0, 6), true, 'the second leg passes the stage');
+  const walker = pacer(-50, 0, 50, 0, 1.2, undefined, rng),
+    stage = { x: 0, z: 5, r: 6 };
+  assert.equal(keptOffStage(walker, stage), true);
+  assert.equal(walker.clearing, stage, 'the answer is kept for that stage');
+  assert.equal(keptOffStage(walker, { x: 0, z: 9, r: 6 }), false, 'a new stage is asked afresh');
 });

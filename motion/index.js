@@ -64,6 +64,7 @@ export {
   easeHeading,
   followRoutine,
   giveSettlementErrands,
+  keptOffStage,
   routeNear,
   staffGateTravellers,
   walkRound,
