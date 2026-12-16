@@ -247,11 +247,34 @@ export function createEarthworks({ fbm, vnoise, shape = {} }) {
   }
   // The banked roads of the land laid out that have ditches.
   const ditchedBanks = () => banks.filter(b => b.ditch);
+  // A dry ravine or gorge cut down into the plain along a polyline (`q.line`): floor `q.depth` under the plain, `q.half`
+  // half-wide, its walls rising to the plain over `q.wall` metres. `q.mouth` tapers the start down from the plain; `q.headwall`
+  // closes the far end steeply as a blind canyon wall.
+  function ravineOf(q) {
+    const line = spacedCurve(q.line, 8),
+      n = line.length,
+      step = Math.hypot(line[1][0] - line[0][0], line[1][1] - line[0][1]);
+    return { ...q, line, n, step, length: step * (n - 1), box: pathBox(line), reach: q.half + q.wall + 4 };
+  }
+  function ravineOn(q, x, z, h) {
+    if (!nearestPathPoint(q, x, z, q.reach, near)) return h;
+    const s = near.t * q.length,
+      d = near.d + (q.wander ?? 1.4) * (vnoise(x * 0.045, z * 0.045, 383) - 0.5),
+      entry = q.mouth ? sstep(0, q.mouth, s) : 1,
+      head = q.headwall ? sstep(0, q.headwall, q.length - s) : 1,
+      cut = q.depth * entry * head,
+      side = sstep(q.half + q.wall, q.half, d);
+    if (cut <= 0 || side <= 0) return h;
+    const rim = side * entry * head;
+    work.bare = Math.max(work.bare, rim * sstep(q.half, q.half + q.wall * 0.65, d) * 0.75);
+    work.cut = Math.max(work.cut, rim * sstep(q.half + q.wall, q.half + q.wall * 0.25, d) * 0.65);
+    return h - cut * side;
+  }
   // Takes the earthworks of a land from its data S. base(x, z): the height of the ground without them. A tel's top is level,
   // at the ground under its middle lifted by its height.
   function layOut(S, base) {
     mounds = (S.mounds ?? []).map(m => (m.kind === 'tel' ? { ...m, top: base(m.x, m.z) + m.h } : m));
-    hollows = S.hollows ?? [];
+    hollows = (S.hollows ?? []).map(q => (q.line ? ravineOf(q) : q));
     banks = S.roads.filter(r => r.bank).map(r => bankOf(r, base));
   }
   // How far round from the cliff side of a tel a bearing lies, 1 on the cliff and 0 clear of it.
@@ -380,6 +403,10 @@ export function createEarthworks({ fbm, vnoise, shape = {} }) {
   function heightAt(x, z, h) {
     work.paved = work.turf = work.bare = work.tel = work.cut = work.ditch = 0;
     for (const q of hollows) {
+      if (q.line) {
+        h = ravineOn(q, x, z, h);
+        continue;
+      }
       if (q.benches) {
         h = pitOn(q, x, z, h);
         continue;

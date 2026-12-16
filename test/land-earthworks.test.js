@@ -247,3 +247,39 @@ test('a ditched bank with no dyke beyond its ditches gives finite ground across 
     assert.ok(Number.isFinite(y), `ground at ${z} m from the road's middle is ${y}`);
   }
 });
+
+test('a ravine hollow carves a sunken floor below the plain with sloped mouth and blind headwall', () => {
+  const earthworks = createEarthworks({ fbm, vnoise });
+  earthworks.layOut(
+    {
+      roads: [],
+      hollows: [
+        {
+          line: [
+            [0, 120],
+            [0, 0],
+            [0, -120],
+          ],
+          half: 5,
+          wall: 10,
+          depth: 8,
+          mouth: 60,
+          headwall: 12,
+        },
+      ],
+    },
+    base,
+  );
+  const floor = earthworks.heightAt(0, 0, PLAIN);
+  const mouthStart = earthworks.heightAt(0, 120, PLAIN);
+  const mouthMid = earthworks.heightAt(0, 90, PLAIN);
+  const headEnd = earthworks.heightAt(0, -120, PLAIN);
+  const outside = earthworks.heightAt(30, 0, PLAIN);
+  assert.ok(floor < PLAIN - 7.5, `ravine floor lies below plain (${floor} vs ${PLAIN})`);
+  assert.equal(mouthStart, PLAIN, 'mouth start meets the plain');
+  assert.ok(mouthMid < PLAIN - 2 && mouthMid > floor + 2, 'mouth slopes smoothly into the ravine');
+  assert.equal(headEnd, PLAIN, 'blind headwall closes back to the plain');
+  assert.equal(outside, PLAIN, 'plain beyond the ravine walls is untouched');
+  earthworks.heightAt(9, 0, PLAIN);
+  assert.ok(earthworks.work.cut > 0.1 && earthworks.work.bare > 0.1, 'walls and rim expose weathered rock');
+});
