@@ -54,6 +54,7 @@ const FIGURE_POSES = {
   read: [0, 0, 0.05, -0.05, 0.02, 0, 0, 0, 0],
   write: [0, 0, 0.05, -0.05, 0.04, 0, 0, 0, 0],
   warm: [0, 0, 0.05, -0.05, 0.04, 0, 0, 0.1, -0.1],
+  fold: [0, 0, 0.05, -0.05, 0, 0, 0, 0, 0], // standing with the arms folded across the chest (figure-gestures.js)
   embrace: [0, 0, 0.05, -0.05, 0.02, 0, 0, 0.08, -0.08],
   rest: [0, 0, 0.05, -0.05, -0.18, 0, -0.8, -0.62, -0.62], // sitting on the ground, knees up
   crouch: [0, 0, 0.05, -0.05, 0.42, 0, -0.42, -0.5, -0.1], // down on the haunches

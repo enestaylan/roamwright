@@ -376,15 +376,19 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
   const HANGING = [0.9, 0.4]; // radians an upper arm is forward or back of hanging: from the first it begins to hang by the side, from the second it does
   // The upper arms take what the frame has made of them (a flier's wings are carried by its own motion). An
   // arm that hangs by the side of someone on their feet in a robe stands out from it at least as far as the robe needs for the
-  // hand to hang clear of the skirt (figure-clothes.js, robeClear). An arm turned about z comes in toward the body by plus for the
-  // left arm and minus for the right.
+  // hand to hang clear of the skirt (figure-skirts.js, skirtClear); an arm an act or a blow has taken goes where they send it, across
+  // the body if need be. An arm turned about z comes in toward the body by plus for the left arm and minus for the right.
   function placeArms(a, w) {
     if (!a.armL || flier(a)) return;
     let outL = w.outL,
       outR = w.outR;
     if (a.armClear && w.onFeet > FELT) {
-      outL = Math.min(outL, -a.armClear * w.onFeet * sstep(HANGING[0], HANGING[1], Math.abs(w.armL)));
-      outR = Math.max(outR, a.armClear * w.onFeet * sstep(HANGING[0], HANGING[1], Math.abs(w.armR)));
+      const { act, blow } = w,
+        hitL = blow ? blow.w * blow.lw : 0,
+        freeL = (act ? 1 - act[HAS_LEFT] : 1) * (1 - hitL),
+        freeR = (act ? 1 - act[HAS_RIGHT] : 1) * (blow ? 1 - blow.w : 1);
+      outL = lerp(outL, Math.min(outL, -a.armClear * w.onFeet * sstep(HANGING[0], HANGING[1], Math.abs(w.armL))), freeL);
+      outR = lerp(outR, Math.max(outR, a.armClear * w.onFeet * sstep(HANGING[0], HANGING[1], Math.abs(w.armR))), freeR);
     }
     // Seated broad or rotund builds clear their torso and belly instead of letting the sit pose's inward arm angle pinch them slim.
     if (w.seated > FELT && !w.act && a.kind === 'human') {

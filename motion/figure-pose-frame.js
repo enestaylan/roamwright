@@ -318,7 +318,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
           ? 'seated'
           : w.kneeling
             ? 'kneeling'
-            : a.pose === 'idle' || a.pose === 'talk' || a.pose === 'lean' || a.pose === 'warm'
+            : a.pose === 'idle' || a.pose === 'talk' || a.pose === 'lean' || a.pose === 'warm' || a.pose === 'fold'
               ? 'standing'
               : 'disabled'
         : 'disabled';

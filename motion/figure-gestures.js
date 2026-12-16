@@ -81,7 +81,8 @@ const SPOKEN = [
   FREQ_SPOKEN = 5.6, // and one made while speaking, which flows from the last
   FREQ_HABIT = 4.4, // and a habit of someone at ease, which is in no hurry
   GUARD_WEAVE = 0.07, // how far a guard's arm drifts, up and down and at the elbow
-  GUARD_ELBOW = -1.02; // and how far its elbow is bent beyond a hanging arm's
+  GUARD_ELBOW = -1.02, // and how far its elbow is bent beyond a hanging arm's
+  FOLDED = [-0.42, -1.72, 0.06, 1.35, -0.36, -1.84, -0.1, -1.5]; // the pose `fold`, as a habit's arms are given
 // What someone standing at ease does with the hands now and then:
 // [left upper arm, left elbow, left out, left turn, right upper arm, right elbow, right out, right turn, nod]
 const HABITS = [
@@ -406,6 +407,18 @@ function createFigureGestures({ hash = createHash() } = {}) {
       _to[FR] -= 0.1 * rub * Math.sin(t * 9);
       _to[LEAN] = 0.1;
       _to[NOD] = 0.12;
+    } else if (pose === 'fold') {
+      // the arms folded across the chest, each hand tucked against the other arm at the elbow, the right forearm over the left
+      _to[LA] = FOLDED[0];
+      _to[FL] = FOLDED[1];
+      _to[LZ] = FOLDED[2];
+      _to[LY] = FOLDED[3];
+      _to[RA] = FOLDED[4];
+      _to[FR] = FOLDED[5];
+      _to[RZ] = FOLDED[6];
+      _to[RY] = FOLDED[7];
+      _to[NOD] = 0.04;
+      freq = FREQ_HABIT;
     } else if (pose === 'embrace') {
       // the arms round another, the head beside theirs
       bothArms(-1.25, -1.05, 0.1, 0.95);

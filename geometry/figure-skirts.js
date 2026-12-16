@@ -143,7 +143,7 @@ const SKIRT_SIDES = 28,
   };
 // A near body's skirt: more sides and closer rings (metres apart at most) for its folds, and a hem with its thickness, turned up
 // inside ([how far below the hem's line its edge is, how far up inside the cloth is seen, how thick]); a short skirt's folds are
-// so much shallower at the sides, where the hands hang beside it (a robe's wearer holds the arms clear instead: robeClear).
+// so much shallower at the sides, where the hands hang beside it (a robe's wearer holds the arms clear instead: skirtClear).
 const SKIRT_NEAR = { sides: 32, step: 0.075, hem: [0.004, 0.012, 0.007], shade: 0.46, inside: 0.55, crease: 0.75, sidesFlat: 0.7 },
   SKIRT_SEED = 0x5c1a7e5,
   PLEATS_OUT = 1.45; // how far out a skirt's folds reach at its hem, of their depth (pleat: two waves, the second at 0.45)
@@ -262,28 +262,32 @@ function skirt(fig, kind, cloth, hem = cloth, tails = null) {
     },
   });
 }
-// How far out from the side (radians) a robe's wearer holds an arm that hangs at rest, so that the hand hangs clear of the skirt
-// instead of in it: the arm hangs from the shoulder at sx, and the robe's widest pleat over the heights the hand hangs at (from
-// the wrist to the fingertips, metres below the shoulder) stands further out than that on a woman's hips, and as far on a man's.
+// How far out from the side (radians) the wearer of a skirt (`kind`: a robe's, a tunic's, a fur coat's) holds an arm that hangs
+// at rest, so that the hand hangs clear of the skirt instead of in it: the arm hangs from the shoulder at sx, and the skirt's
+// widest pleat over the heights the hand hangs at (from the wrist to the fingertips, metres below the shoulder) can stand
+// further out than that: a robe's on a woman's hips, and any skirt on broad hips. A hand below the hem hangs clear of it.
 const HAND_HANGS = [0.64, 0.68, 0.72, 0.76], // the wrist, the palm and the fingers, below the shoulder
   PALM_HALF = 0.02, //                         half the palm's thickness, across the arm
   SLEEVE_HALF = 0.03, //                       half the width of a robe's sleeve at the wrist (figure-arms.js), wider than the hand in it
   CLOTH_GAP = 0.008; //                        and the hand's least distance from the cloth
-function robeClear(fig) {
-  const { rings } = SKIRTS.robe,
+function skirtClear(fig, kind) {
+  const { rings } = SKIRTS[kind],
     wide = fig.trunk.hipGirth,
-    count = rings.length; // the skirt's rings after the one under the belt: the pleats deepen by ring
+    count = rings.length, // the skirt's rings after the one under the belt: the pleats deepen by ring
+    sleeve = kind === 'robe' ? SLEEVE_HALF : PALM_HALF,
+    sides = rings[count - 1][0] > 0.1 ? 1 - SKIRT_NEAR.sidesFlat : 1; // a short skirt's folds are shallower at the sides
   let clear = 0;
   for (const d of HAND_HANGS) {
     const y = SHOULDERS - d;
+    if (y < rings[count - 1][0]) continue;
     let i = 1;
     while (i < count - 1 && rings[i][0] > y) i++;
     const [y0, r0] = rings[i - 1],
       [y1, r1] = rings[i],
       u = clamp((y0 - y) / (y0 - y1), 0, 1),
       v = (i + u) / count, // as the skirt's loft counts its rings (the first is the trunk's under the belt)
-      cloth = lerp(r0, r1, u) * wide * (1 + foldsOut('robe', v)); // its widest fold, as a near body has them
-    clear = Math.max(clear, Math.asin(clamp((cloth + (d === HAND_HANGS[0] ? SLEEVE_HALF : PALM_HALF) + CLOTH_GAP - fig.sx) / d, 0, 1)));
+      cloth = lerp(r0, r1, u) * wide * (1 + foldsOut(kind, v) * sides); // its widest fold at the side, as a near body has them
+    clear = Math.max(clear, Math.asin(clamp((cloth + (d === HAND_HANGS[0] ? sleeve : PALM_HALF) + CLOTH_GAP - fig.sx) / d, 0, 1)));
   }
   return clear;
 }
@@ -303,4 +307,4 @@ function skirtUnder(fig, kind, y, under) {
   under.half = Math.max(under.half, lerp(r0[1], r1[1], t) * fig.trunk.hipGirth * out);
 }
 
-export { rotted, tatter, SKIRTS, robeClear, skirt, skirtUnder };
+export { rotted, tatter, SKIRTS, skirtClear, skirt, skirtUnder };
