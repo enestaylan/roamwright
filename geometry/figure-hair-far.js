@@ -15,10 +15,17 @@ const OVER = [1.045, 1.02, 1.035]; // a layer of hair that lies close on the sku
 
 // The fall of long hair down the back: rings of [height above the ground, half-width, half-depth, middle fore and aft] from
 // above the ears down, and the height it ends at.
+// How much further behind this trunk's back lies at a height than that of a build of depth 1, which the fall's rings down the
+// back are shaped for (figure-trunk.js: a broad or rotund build is deep too, not a board). The fall moves back with it and lies
+// over the back as it does on a build of 1. A build no deeper than 1 is not moved at all.
+const deeper = (trunk, y) => (trunk.depth > 1 ? trunk.at(y).zb * (1 - 1 / trunk.depth) : 0);
+
 function fallShape(fig, cut) {
-  const { HY } = fig,
+  const { HY, trunk } = fig,
     k = cut.thick || 1,
     end = cut.falls + (fig.hairPick - 0.5) * 0.2,
+    // the rings down the back, moved behind the back as this trunk is made
+    down = ([y, rx, rz, cz]) => [y, rx, rz, cz - deeper(trunk, y)],
     rings = [
       [HY + 0.04, 0.082 * k, 0.098, -0.006],
       [HY - 0.07, 0.088 * k, 0.096, -0.014],
@@ -29,7 +36,7 @@ function fallShape(fig, cut) {
             [end, 0.108 * k, 0.058, -0.062],
           ]
         : [[end, 0.098 * k, 0.094, -0.02]]), // a fall that ends above the shoulders
-    ];
+    ].map((ring, i) => (i < 2 ? ring : down(ring)));
   return { rings, end };
 }
 

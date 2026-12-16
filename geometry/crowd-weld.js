@@ -23,7 +23,7 @@ import {
   TOE_L,
   TOE_R,
 } from '../motion/figure-bones.js';
-import { HAIR_NEAR } from './hair-tags.js';
+import { HAIR_NEAR, isHair } from './hair-tags.js';
 import { TAG_STEPS } from './garment-tags.js';
 import { chestShare } from './figure-skin.js';
 
@@ -123,11 +123,28 @@ export function crowdArrays(body, extras = null) {
         green = c[j + 1],
         b = c[j + 2];
       const marked = tag === 1 ? 2 : green === 0 && r > 4 && Math.abs(r - b) < 2 ? 1 : r === 0 && green === 0 && b > 4 ? 3 : 0;
-      // Brows mix a little of the hair marker into skin: route them to the hair tint slot, a shade darker.
-      const brow = !marked && !tag && b > r * 1.45 && Math.abs(r - green) < 12,
-        slot = brow ? 3 : marked;
+      // The hair marker in the skin's grey reads as red and green equal (the grey is the same in both) and much more blue than
+      // red (only the marker adds blue). A brow takes a little of the marker, and so does hair by its tag that carries some of
+      // the grey (a lock's root, a thin beard's stubble): both are hair still, and take the hair's tint.
+      const inGrey = b > r * 1.45 && Math.abs(r - green) < 12,
+        brow = !marked && !tag && inGrey,
+        strand = !marked && isHair(tag) && inGrey,
+        slot = brow || strand ? 3 : marked;
       const shade = slot === 2 ? 0.84 : slot === 1 ? 0.86 : tag === 2 ? 1.24 : 1;
-      const rgb = slot === 1 ? Math.min(255, Math.round(r / shade)) : brow ? BROW_SHADE : slot === 3 ? b : 0;
+      // Skin that carries some of the marker (the shadow of a hairline, of a beard's edge) keeps the skin's own share of the
+      // colour as its shade, its red: the marker has none of that, and its blue would dye the skin violet. Shading and a flush
+      // keep a skin's blue at or below its red.
+      const shadow = slot === 2 && b > r,
+        rgb =
+          slot === 1
+            ? Math.min(255, Math.round(r / shade))
+            : brow
+              ? BROW_SHADE
+              : slot === 3
+                ? b
+                : shadow
+                  ? Math.min(255, Math.round(r / shade))
+                  : 0;
       const cr = rgb || Math.min(255, Math.round(r / shade)),
         cg = rgb || Math.min(255, Math.round(green / shade)),
         cb = rgb || Math.min(255, Math.round(b / shade));
