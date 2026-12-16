@@ -251,9 +251,9 @@ export function createDayCycle({
     }
 
     const own = sp.env?.sky;
-    if (own) layOwnSky(env, own);
+    if (own) layOwnSky(env, own, day);
 
-    const ownLight = own?.light ?? 1;
+    const ownLight = own?.followHour ? lerp(1, own.light ?? 1, day) : (own?.light ?? 1);
     const sunI = lightCfg.sunStrength * sstep(-0.04, 0.3, sy) * (1 - 0.8 * wet) * (1 - 0.62 * dust) * ownLight;
     const moonUp = sstep(-0.05, 0.25, env.moonDir.y) * moonShine(env.moonLit);
     const moonI = lightCfg.moonStrength * moonUp * (1 - day) * (1 - 0.85 * wet) * (1 - 0.7 * dust) * ownLight;
@@ -300,7 +300,7 @@ export function createDayCycle({
       hemi.groundColor.copy(hemi.color).multiplyScalar(lightCfg.roomBounce);
       if (!sun.castShadow) sun.intensity *= lightCfg.roomUnshadedSun;
     }
-    if (own) ambIntensity = layOwnLight(hemi, own, ambIntensity);
+    if (own) ambIntensity = layOwnLight(hemi, own, ambIntensity, day);
     env.ambIntensity = ambIntensity;
     hemi.intensity = indoorRoom ? ambIntensity * 0.65 : ambIntensity * lerp(0.55, 0.14, day);
     scene.environmentIntensity = indoorRoom ? 0.25 : lerp(1.15, 0.42, day) * (1 - 0.15 * wet);

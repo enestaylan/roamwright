@@ -82,14 +82,26 @@ export function createShipHull({ hash = createHash(), shapes = createUnitShapes(
     }
   }
 
-  // The transom: boards across her stern between the last stations, with the master's windows where she has a cabin aft.
+  // The transom: boards across her stern between the last stations, matching the shell's strake steps so clinker laps and
+  // curved hull lines close watertight at the corners, with the master's windows where she has a cabin aft.
   function transom(gb, spec, lines) {
     const { L } = lines,
       tone = C(spec.hull),
-      n = spec.far ? 3 : spec.strakes;
-    for (let k = 0; k < n; k++) {
-      const a = lines.frame(L, k / n),
-        d = lines.frame(L, (k + 1) / n),
+      S = spec.far ? 3 : spec.strakes,
+      clinker = spec.build === 'clinker' && !spec.far,
+      edge = clinker ? 0.78 : 0.94,
+      thick = clinker ? 0.012 * spec.beam : 0,
+      rows = spec.far ? S : S * 2,
+      vOf = j => (spec.far ? j / S : (Math.floor(j / 2) + (j % 2) * edge) / S),
+      corner = j => {
+        const p = lines.frame(L, vOf(j)),
+          out = clinker && j % 2 === 0 && j > 0 && j < rows ? thick : 0;
+        return [p[0] + out, p[1], p[2]];
+      };
+    for (let j = 0; j < rows; j++) {
+      const a = corner(j),
+        d = corner(j + 1),
+        k = spec.far ? j : j >> 1,
         c = dim(a[1] < 0 ? mix(tone, TAR, 0.6) : mix(tone, BLEACH, 0.15), 0.8 + 0.25 * hash(k, 9, 213));
       quad(gb, [a[0], a[1], a[2]], [d[0], d[1], d[2]], [-d[0], d[1], d[2]], [-a[0], a[1], a[2]], c);
     }
@@ -106,19 +118,33 @@ export function createShipHull({ hash = createHash(), shapes = createUnitShapes(
     }
   }
 
-  // A quad between four points, facing the way its corners turn.
-  function quad(gb, a, b, c, d, col) {
+  // The way three corners turn, as a unit vector, or null where they lie on one line and have no face.
+  function facing(a, b, c) {
     const ux = b[0] - a[0],
       uy = b[1] - a[1],
       uz = b[2] - a[2],
-      vx = d[0] - a[0],
-      vy = d[1] - a[1],
-      vz = d[2] - a[2],
+      vx = c[0] - a[0],
+      vy = c[1] - a[1],
+      vz = c[2] - a[2],
       nx = uy * vz - uz * vy,
       ny = uz * vx - ux * vz,
       nz = ux * vy - uy * vx,
-      l = Math.hypot(nx, ny, nz) || 1;
-    for (const p of [a, b, c, a, c, d]) gb.raw(p[0], p[1], p[2], nx / l, ny / l, nz / l, col[0], col[1], col[2]);
+      l = Math.hypot(nx, ny, nz);
+    return l < 1e-9 ? null : [nx / l, ny / l, nz / l];
+  }
+
+  // A quad between four points, facing as one board turns with its whole outline (a face that bends a little across its
+  // diagonal keeps one shade). Where the outline gives no turn (the transom's bottom row, whose fourth corner is its first
+  // again along the keel) its first triangle's turn stands in, and a triangle with no area is left out rather than drawn with
+  // no normal.
+  function quad(gb, a, b, c, d, col) {
+    const n = facing(a, b, d) ?? facing(a, b, c);
+    if (!n) return;
+    for (const [p, q] of [
+      [b, c],
+      [c, d],
+    ])
+      if (facing(a, p, q)) for (const v of [a, p, q]) gb.raw(v[0], v[1], v[2], n[0], n[1], n[2], col[0], col[1], col[2]);
   }
 
   // A run of timber along her side at height y over the water (a wale), or along the rail (u given), standing `out` proud.

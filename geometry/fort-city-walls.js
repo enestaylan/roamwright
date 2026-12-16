@@ -31,6 +31,7 @@ const GATE_HEAD = CITY_WALL.gateHead; // lintel passage clearance height on a sq
 const GATE_FIRE_OUT = 1.8; // brazier distance beyond gate towers in metres
 const GATE_FIRE_SIDE = 1.2; // brazier lateral offset outside passage edges in metres
 const GATE_LAMP_DOWN = 3.6; // lantern chain drop under passage crown in metres
+const GATE_LAMP_CLEAR = 4.2; // minimum headroom above paving under a hanging gate lantern, metres
 const COURT_FIRE_SIDE = 1.6;
 const COURT_FIRE_OUT = 2.2;
 const COURT_LAMP = 3.3;
@@ -276,7 +277,9 @@ export function createCityFortification(options = {}) {
         fires.push([G.u + ou * d - ov * s * across, G.v + ov * d + ou * s * across]);
       }
     const head = K.Y(G.u, G.v) + m.head;
-    K.doors.push({ lamps: K.p.lowWall ? [] : [[G.u, G.v, head - GATE_LAMP_DOWN, GATE_LAMP_DOWN, 0]], fires });
+    // Keep hanging gate lanterns clear of walkers, riders and carts under lower lintel gates.
+    const drop = Math.min(GATE_LAMP_DOWN, Math.max(0.6, m.head - GATE_LAMP_CLEAR));
+    K.doors.push({ lamps: K.p.lowWall ? [] : [[G.u, G.v, head - drop, drop, 0]], fires });
   }
 
   function outlineWalls(K) {
