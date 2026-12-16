@@ -196,6 +196,18 @@ test('bodies on the ground: prone arms along it, legs down a mound, fallen crowd
     assert.ok(top < body + 0.09, `${pose}: the cloak on the back: ${top.toFixed(2)} over ${body.toFixed(2)}`);
     assert.ok(belt < body + 0.09, `${pose}: the scabbard at the hip lies down: ${belt.toFixed(2)} over ${body.toFixed(2)}`);
   }
+  // on the back, dead or lying, a knee drawn up keeps its heel on the ground
+  for (const [pose, seed, x] of [
+    ['dead', 0.2, 60],
+    ['dead', 0.8, 62],
+    ['lie', 0.5, 64],
+  ]) {
+    const b = person(LOOK, { x, z: 0 });
+    b.seed = seed;
+    b.pose = pose;
+    flat.play([b], 3);
+    for (const foot of [b.footL, b.footR]) assert.ok(world(foot).y < 0.13, `${pose}: a heel on the ground: ${world(foot).y.toFixed(2)}`);
+  }
   // over the brow of a mound the legs bend down until the heels are on the ground again
   const crest = 0.71,
     mound = (x, z) => 0.5 - 0.6 * (z + crest) ** 2,

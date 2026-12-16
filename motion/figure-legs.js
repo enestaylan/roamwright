@@ -9,7 +9,7 @@
 import { solveCollapseBiomechanics } from './action-dynamics.js';
 import { clamp, lerp, sstep } from '../math/scalar.js';
 import { BEND, LL, LR, SHIFT, SINK } from './figure-gestures.js';
-import { HIPS as HIP } from './figure-bones.js';
+import { HIPS as HIP, SHANK, THIGH } from './figure-bones.js';
 import { HIPS, LIE, THIGH_L, THIGH_R, TRUNK } from './figure-pose-table.js';
 
 const POSTURE_RATE = 4.5, // how fast a figure settles into or out of a seat, a kneel or a climb, a second
@@ -107,6 +107,8 @@ function createFigureLegs({ motionOf, stride, seat }) {
   // A foot's turn at the ankle when its owner is not on their feet: flat on the floor before a seat or planted before a knee
   // on the ground (`level`: the turn that levels the sole under this shin), in a stirrup, up on its toes behind that knee (the
   // right one), fallen forward lying down.
+  // How far a knee bends for the heel to come back to the hip's own height under a thigh raised `thigh` (less is raised).
+  const heelDown = thigh => (thigh < 0 ? -thigh + Math.asin(Math.min(1, (THIGH * Math.sin(-thigh)) / SHANK)) : 0);
   function restingFoot(a, w, level, lie, left) {
     const kneel = w.kneeling ? w.legsOff - w.seated : 0,
       free = w.legsFree ? w.legsOff : 0,
@@ -156,6 +158,11 @@ function createFigureLegs({ motionOf, stride, seat }) {
         recumbentSplay = 0.14 * recumbent;
       } else if (a.pose === 'lie') {
         recumbentSplay = 0.07 * recumbent;
+      }
+      if (a.fall >= 0) {
+        // on the back, a knee drawn up sets its heel on the ground again: the shin comes down as far as the thigh went up
+        shinL = lerp(shinL, Math.max(shinL, heelDown(thighL)), recumbent);
+        shinR = lerp(shinR, Math.max(shinR, heelDown(thighR)), recumbent);
       }
     }
     if (gait) {
