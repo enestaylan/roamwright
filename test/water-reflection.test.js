@@ -299,6 +299,33 @@ test('water materials include LEAN roughness, two-lobe glitter, Beer-Lambert bod
   assert.ok(waterMaterials.includes(tinted) && waterMaterials.includes(riffled));
 });
 
+test('optional inland turbidity leaves clear water byte-identical and hides the bed with little sky reflection', () => {
+  const wakes = createWakes({ slots: 1 }),
+    rect = new THREE.Vector4(0.5, 0.5, 0.01, 0.01),
+    pars = seaParameters({ moleCount: 1, quayCount: 1, moleReach: 1.5, moleWidth: 6 });
+  const { waterMat } = createWaterMaterials({ depthRect: rect, level: 0, seaParameters: pars, wakes }),
+    clear = tintedWater(waterMat, [1, 1, 1]),
+    turbid = tintedWater(waterMat, [14, 1.9, 0.45], { absorption: 18, reflection: 0.12, opaqueDepth: 0.18, clearEdge: 0.025 });
+
+  assert.equal(clear.fragmentShader, waterMat.fragmentShader, 'an unturbid variant keeps the exact source shader');
+  assert.equal(clear.uniforms.uTurbidity, undefined);
+  assert.deepEqual(turbid.uniforms.uTurbidity.value.toArray(), [18, 0.12, 0.18, 0.025]);
+  assert.match(turbid.fragmentShader, /uniform vec4 uTurbidity/);
+  assert.match(turbid.fragmentShader, /opticalPath \*= mix\(1\.0, uTurbidity\.x, smoothstep\(uTurbidity\.w, uTurbidity\.z, waterline\)\)/);
+  assert.match(turbid.fragmentShader, /pow\(1\.0 - NoV, 5\.0\) \* uTurbidity\.y/);
+  assert.match(turbid.fragmentShader, /opacity = max\(opacity, smoothstep\(uTurbidity\.w, uTurbidity\.z, waterline\)\)/);
+  assert.notEqual(turbid.customProgramCacheKey(), clear.customProgramCacheKey(), 'turbid and clear programs cannot share a cache entry');
+  const muddy = tintedWater(waterMat, [10, 2, 0.5], { absorption: 8, reflection: 0.3, opaqueDepth: 0.4, clearEdge: 0.05 });
+  assert.equal(muddy.customProgramCacheKey(), turbid.customProgramCacheKey(), 'turbid variants share one compiled program via uniforms');
+  const minified = waterMat.clone();
+  minified.fragmentShader = waterMat.fragmentShader.replaceAll('0.28', '.28');
+  assert.doesNotThrow(
+    () => tintedWater(minified, [1, 1, 1], { opaqueDepth: 0.18, clearEdge: 0.025 }),
+    'accepts shortened zero literals in shipped shaders',
+  );
+  assert.throws(() => tintedWater(waterMat, [1, 1, 1], { opaqueDepth: 0.1, clearEdge: 0.1 }), RangeError);
+});
+
 test('the mirror masks its picture to the visible water cells and cuts a near cell to what the camera sees', () => {
   const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.25, 3000);
   camera.position.set(0, 30, 0);
