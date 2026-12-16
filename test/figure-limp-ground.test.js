@@ -142,7 +142,42 @@ test('a seat with a blade holds it drawn in the right fist, point down to the fl
   a.seat = { y: 0.59 };
   play([a], 2);
   assert.ok(a.itemR.scale.x < 0.01 && a.itemR.rotation.x === 0, 'a plain seat puts it away, square in the hand');
+  // the scabbard at the hip, the blade in it or out, lies back from the hip at the seat's height: never stood on the floor
+  // beside the knee like a second blade
+  for (const seat of [{ y: 0.59 }, { y: 0.59, blade: true }]) {
+    a.seat = seat;
+    play([a], 2);
+    const scabbard = spanOf(a, a.worn);
+    assert.ok(scabbard.low > 0.3, `seated, the scabbard off the floor: ${scabbard.low.toFixed(2)}`);
+    assert.ok(scabbard.ahead < ahead(a, a.shinL) - 0.2, `and not run down beside the knee: ${scabbard.ahead.toFixed(2)}`);
+  }
 });
+
+// The lowest point of the skin bone carries most of, and how far its farthest point lies in front of the figure (metres).
+function spanOf(a, bone) {
+  a.group.updateMatrixWorld(true);
+  const v = new THREE.Vector3(),
+    span = { low: Infinity, ahead: -Infinity };
+  a.group.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    o.skeleton.update();
+    const { position, skinIndex, skinWeight } = o.geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      let most = 0,
+        on = null;
+      for (let j = 0; j < 4; j++)
+        if (skinWeight.getComponent(i, j) > most) {
+          most = skinWeight.getComponent(i, j);
+          on = o.skeleton.bones[skinIndex.getComponent(i, j)];
+        }
+      if (on !== bone) continue;
+      o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld);
+      span.low = Math.min(span.low, v.y);
+      span.ahead = Math.max(span.ahead, (v.x - a.group.position.x) * Math.sin(a.yaw) + (v.z - a.group.position.z) * Math.cos(a.yaw));
+    }
+  });
+  return span;
+}
 
 // The highest point of the skin each bone carries most of (metres), across the figure's meshes.
 function topOf(a, bones) {
