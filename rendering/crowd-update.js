@@ -11,7 +11,7 @@ import { placeAt, placement } from '../geometry/placement.js';
 import { holdAt } from '../motion/crowd-hold.js';
 import { headAtHalt, peckAt } from '../motion/crowd-herd.js';
 import { crowdMotion } from '../motion/crowd-pose.js';
-import { easeHeading, followRoutine as routineAt } from '../motion/crowd-routine.js';
+import { easeHeading, keptOffStage, followRoutine as routineAt } from '../motion/crowd-routine.js';
 import { trekToWater } from '../motion/crowd-water.js';
 import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';
 import { uploadCrowdPoses } from './crowd-rows.js';
@@ -40,6 +40,8 @@ const _cc = new THREE.Color();
  * clock, spaces, batches, visibility tester, alarms, poser, and herd renderer.
  *
  * @param {object} config Dependencies, LOD/culling getters (`getMassFrom`, `getMassEvery`, etc.), and crowd registries.
+ *   `getClearing(crowd)` may give a stage `{ x, z, r }` (a new object for each stage) that keeps that crowd off it: whoever's
+ *   routine comes within `r` metres of it is out at once while it stands, and comes back only out of view once it is gone.
  */
 export function createCrowdUpdater({
   camera,
@@ -78,6 +80,7 @@ export function createCrowdUpdater({
   shouldReflect = () => false,
   isGateOpen = () => true,
   getWatchTarget = () => null,
+  getClearing = () => null,
   onFootShade = null,
   onMemberSeen = null,
 }) {
@@ -436,16 +439,21 @@ export function createCrowdUpdater({
       const snap = !c.near || turned;
       c.near = true;
       const count = Math.ceil(c.list.length * crowdShare),
-        away = getAwayShare(c);
-      if (!refreshMass && c.allMass && !c.herd && c.lastAway === away) {
+        away = getAwayShare(c),
+        clearing = getClearing(c);
+      if (!refreshMass && c.allMass && !c.herd && c.lastAway === away && c.lastClearing === clearing) {
         if (c.bodyPlate && onMemberSeen && c.bodyPlate.height > 0)
           onMemberSeen(c.bodyPlate, c.bodyPlate.x, c.bodyPlate.y, c.bodyPlate.z, c.bodyPlate.height);
         continue;
       }
       groupNonMass = false;
       for (let i = 0; i < count; i++) {
-        const g = c.list[i],
-          wanted = g.twilight ? lamping : (g.home === undefined || g.home >= away) && (g.market < 0 || g.market >= marketGone);
+        const g = c.list[i];
+        if (clearing && keptOffStage(g, clearing)) {
+          g.out = 0;
+          continue;
+        }
+        const wanted = g.twilight ? lamping : (g.home === undefined || g.home >= away) && (g.market < 0 || g.market >= marketGone);
         if (!wanted && g.out === 0) continue;
         if (fitWalk && g.fit !== currentSpace.colliders && fits > 0) {
           fitWalk(g, currentSpace);
@@ -470,6 +478,7 @@ export function createCrowdUpdater({
       if (refreshMass) {
         c.allMass = active.farMass && !c.herd && !groupNonMass && count > 0;
         c.lastAway = away;
+        c.lastClearing = clearing;
       }
       if (c.herd) herds.herdEnd(c.herd);
     }
