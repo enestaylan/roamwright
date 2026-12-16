@@ -93,6 +93,7 @@ export { MINE_PROPS_DEFAULTS, createMineProps } from './prop-mine.js';
 export {
   ICE_CLIFF_DEFAULTS,
   buildIceCliffSheet,
+  buildIceCliffSheetPaced,
   buildIceHollow,
   computeGridNormals,
   createIceCliffField,

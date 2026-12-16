@@ -208,22 +208,44 @@ export function createIceCliffField(options = {}) {
  * @param {{ solid: object, pane: object, plug: object, teeth: object }} into - Destination builders.
  */
 export function buildIceCliffSheet(field, origin, ground, random, into) {
+  for (const _ of iceCliffSheetStages(field, origin, ground, random, into)) {
+    // Synchronous callers consume all columns in the current frame.
+  }
+}
+
+/**
+ * Build the same outer sheet while giving the renderer time between batches of columns.
+ *
+ * @param {ReturnType<typeof createIceCliffField>} field - Ice cliff surface field.
+ * @param {{ x: number, z: number }} origin - Cliff world origin.
+ * @param {(x: number, z: number) => number} ground - Local ground elevation sampler in metres.
+ * @param {() => number} random - Deterministic PRNG in `[0, 1)`.
+ * @param {{ solid: object, pane: object, plug: object, teeth: object }} into - Destination builders.
+ * @param {() => Promise<void>} breathe - Yield to the renderer when the frame budget is spent.
+ */
+export async function buildIceCliffSheetPaced(field, origin, ground, random, into, breathe) {
+  for (const _ of iceCliffSheetStages(field, origin, ground, random, into)) await breathe();
+}
+
+function* iceCliffSheetStages(field, origin, ground, random, into) {
   const { cfg, vnoise, blocky, plan, rise, heightAt, clearAt, inPlug, faceZ, skinAt } = field;
   const { half: HALF, bury: BURY, bow: BOW, top: TOP, back: BACK, step: STEP, ups: UPS, topRows: TOP_ROWS, backRows: BACK_ROWS } = cfg;
   const columns = [];
   for (let x = -HALF; x <= HALF + 1e-6; x += STEP) columns.push(x);
   const rows = UPS.length + TOP_ROWS + BACK_ROWS;
   const footAt = x => ground(x, -BOW * (1 - plan(x)));
-  const grid = computeGridNormals(
-    columns.map(x => {
-      const foot = footAt(x);
-      const h = heightAt(x);
-      const top = foot + h;
-      const brow = faceZ(x, h);
-      const far = brow - TOP * plan(x) - 1;
-      const end = far - BACK * plan(x) - 2;
-      const crust = [0.95, 0.15, 0];
-      return Array.from({ length: rows }, (_, r) => {
+  const columnsPerBatch = 16;
+  const grid = [];
+  for (const x of columns) {
+    const foot = footAt(x);
+    const h = heightAt(x);
+    const top = foot + h;
+    const brow = faceZ(x, h);
+    const far = brow - TOP * plan(x) - 1;
+    const end = far - BACK * plan(x) - 2;
+    const crust = [0.95, 0.15, 0];
+    grid.push(
+      Array.from({ length: rows }, (_, r) => {
         if (r < UPS.length) {
           const y = -BURY + (h + BURY) * UPS[r];
           return [[x, foot + y, faceZ(x, y)], skinAt(x, y, Math.max(h, 1))];
@@ -234,11 +256,15 @@ export function buildIceCliffSheet(field, origin, ground, random, into) {
         }
         const t = (r - UPS.length - TOP_ROWS + 1) / BACK_ROWS;
         return [[x, lerp(top, ground(x, end) - BURY, 0.45 * t + 0.55 * blocky(t, 3)), lerp(far, end, t)], crust];
-      });
-    }),
-  );
+      }),
+    );
+    if (grid.length % columnsPerBatch === 0) yield;
+  }
+  computeGridNormals(grid);
+  yield;
   const NEAR = 0.06;
-  grid.forEach((column, i) => {
+  for (let i = 0; i < grid.length; i++) {
+    const column = grid[i];
     const x = columns[i];
     const h = heightAt(x);
     for (let r = 1; r < UPS.length - 1; r++) {
@@ -247,9 +273,10 @@ export function buildIceCliffSheet(field, origin, ground, random, into) {
       const len = Math.hypot(n[0], n[1], n[2]);
       column[r][2] = [n[0] / len, n[1] / len, n[2] / len];
     }
-  });
+    if ((i + 1) % columnsPerBatch === 0) yield;
+  }
   const plugged = new Set();
-  for (let i = 0; i < columns.length - 1; i++)
+  for (let i = 0; i < columns.length - 1; i++) {
     for (let r = 0; r < rows - 1; r++) {
       const x = columns[i] + STEP / 2;
       const y = r < UPS.length - 1 ? -BURY + (heightAt(x) + BURY) * (UPS[r] + UPS[r + 1]) * 0.5 : 1e3;
@@ -257,6 +284,8 @@ export function buildIceCliffSheet(field, origin, ground, random, into) {
       if (clear && inPlug(x, y)) plugged.add(i + ',' + r);
       emitGridCell(clear ? (inPlug(x, y) ? into.plug : into.pane) : into.solid, origin, grid, i, r);
     }
+    if ((i + 1) % columnsPerBatch === 0) yield;
+  }
   const sharp = [0.3, 0.1, 0.5];
   for (const key of plugged) {
     const [i, r] = key.split(',').map(Number);

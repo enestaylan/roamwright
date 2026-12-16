@@ -31,6 +31,7 @@ import {
   buildFrozenFigures,
   buildIceBlock,
   buildIceCliffSheet,
+  buildIceCliffSheetPaced,
   buildIceHollow,
   buildOutcrop,
   buildPuddleIce,
@@ -181,7 +182,7 @@ test('createBeddedButte and createEscarpmentCliff compute heights, ledges, sheet
   assert.ok(stairGb.parts(false).position.length > 0);
 });
 
-test('ice cliff field, builders, puddle ice and procedural ice material work standalone', () => {
+test('ice cliff field, builders, puddle ice and procedural ice material work standalone', async () => {
   assert.ok(ICE_CLIFF_DEFAULTS.tall > 0 && ICE_SHADER_PARTS.surface.includes('uIceSheet'));
   const field = createIceCliffField({ half: 16, ends: 5, tall: 12, step: 1, bodies: 4 });
   const origin = { x: 0, z: 0 };
@@ -189,6 +190,13 @@ test('ice cliff field, builders, puddle ice and procedural ice material work sta
   const make = () => new GeometryBuilder();
   const into = { solid: make(), pane: make(), plug: make(), teeth: make(), deep: make(), socket: make(), veils: [make(), make()] };
   buildIceCliffSheet(field, origin, flatGround, rng, into);
+  const paced = { solid: make(), pane: make(), plug: make(), teeth: make() };
+  let breaths = 0;
+  await buildIceCliffSheetPaced(field, origin, flatGround, mulberry32(42), paced, async () => {
+    breaths++;
+  });
+  assert.ok(breaths > 1);
+  for (const layer of Object.keys(paced)) assert.deepEqual(paced[layer].parts(false), into[layer].parts(false));
   buildIceHollow(field, origin, flatGround, into);
   buildFallenIceBlocks(field, into.solid, origin, flatGround, rng, { count: 12 });
   buildBurstIceBlocks(field, into.solid, origin, flatGround, rng, { count: 8 });
