@@ -380,6 +380,17 @@ const FIGURE_ACTS = {
  */
 const STEP_BACK = { recoil: 0.7, struck: 0.32, flinch: 0.3, stumble: 0.65 },
   ANSWER = { punch: ['struck', 0.36], give: ['take', 0.3] };
+// Poses that hold a figure to its place (a seat, the ground it kneels or lies on, the frame it hangs from): an act that would
+// drive it back moves only its body there.
+const ROOTED = new Set(['sit', 'sittalk', 'kneel', 'lie', 'dead', 'prone', 'crucified', 'suspended']);
+/**
+ * How far act `name` carries actor `a` back, in metres: STEP_BACK's distance, or none when `a` sits (on a seat or a horse),
+ * kneels, lies or hangs, so that a seated figure flinches and recoils in place instead of walking out of its chair.
+ * @param {object} a - The actor (`pose`, and `mount` when it rides).
+ * @param {string} name - The act's name.
+ * @returns {number} Metres (0 for an act that drives nobody back).
+ */
+const stepBackOf = (a, name) => (a.mount || ROOTED.has(a.pose) ? 0 : STEP_BACK[name] || 0);
 
 /**
  * Starts act `name` for actor a, after `delay` seconds. A blade is drawn from where it is worn, and an archer looses an arrow.
@@ -465,4 +476,4 @@ function actOf(a, dt) {
   return _now;
 }
 
-export { ANSWER, FIGURE_ACTS, GRASP, HAND_SHAPE, HAND_SHAPES, HAS_LEFT, HAS_RIGHT, STEP_BACK, actOf, defineAct, startAct };
+export { ANSWER, FIGURE_ACTS, GRASP, HAND_SHAPE, HAND_SHAPES, HAS_LEFT, HAS_RIGHT, STEP_BACK, actOf, defineAct, startAct, stepBackOf };
