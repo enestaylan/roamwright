@@ -18,16 +18,15 @@ function hexLinear(hex, scale = 1) {
   return [srgbToLinear(((hex >> 16) & 255) * scale), srgbToLinear(((hex >> 8) & 255) * scale), srgbToLinear((hex & 255) * scale)];
 }
 
-// Growable flat-shaded geometry packer writing straight into typed arrays.
 function createPacker(initialQuads = 2048) {
   let capV = initialQuads * 4,
-    capI = initialQuads * 6;
+    capI = initialQuads * 6,
+    vc = 0,
+    ic = 0;
   let pos = new Float32Array(capV * 3),
     norm = new Float32Array(capV * 3),
     col = new Float32Array(capV * 3),
     idx = new Uint32Array(capI);
-  let vc = 0,
-    ic = 0;
 
   function grow(needV, needI) {
     if (vc + needV > capV) {
@@ -50,7 +49,7 @@ function createPacker(initialQuads = 2048) {
     }
   }
 
-  function pushVert(x, y, z, nx, ny, nz, r, g, b) {
+  function pushVert(x, y, z, nx, ny, nz, c) {
     const o = vc * 3;
     pos[o] = x;
     pos[o + 1] = y;
@@ -58,56 +57,41 @@ function createPacker(initialQuads = 2048) {
     norm[o] = nx;
     norm[o + 1] = ny;
     norm[o + 2] = nz;
-    col[o] = r;
-    col[o + 1] = g;
-    col[o + 2] = b;
+    col[o] = c[0];
+    col[o + 1] = c[1];
+    col[o + 2] = c[2];
     return vc++;
   }
 
-  // Emit a flat-shaded triangle with vertices in counter-clockwise outward order.
-  function tri(ax, ay, az, bx, by, bz, cx, cy, cz, c0, c1 = c0, c2 = c0) {
-    grow(3, 3);
+  function faceNormal(ax, ay, az, bx, by, bz, cx, cy, cz) {
     const ux = bx - ax,
       uy = by - ay,
       uz = bz - az,
       vx = cx - ax,
       vy = cy - ay,
       vz = cz - az;
-    let nx = uy * vz - uz * vy,
+    const nx = uy * vz - uz * vy,
       ny = uz * vx - ux * vz,
       nz = ux * vy - uy * vx;
-    const len = Math.hypot(nx, ny, nz) || 1;
-    nx /= len;
-    ny /= len;
-    nz /= len;
-    const i0 = pushVert(ax, ay, az, nx, ny, nz, c0[0], c0[1], c0[2]);
-    const i1 = pushVert(bx, by, bz, nx, ny, nz, c1[0], c1[1], c1[2]);
-    const i2 = pushVert(cx, cy, cz, nx, ny, nz, c2[0], c2[1], c2[2]);
-    idx[ic++] = i0;
-    idx[ic++] = i1;
-    idx[ic++] = i2;
+    const inv = 1 / (Math.hypot(nx, ny, nz) || 1);
+    return [nx * inv, ny * inv, nz * inv];
   }
 
-  // Emit a flat-shaded quad (a, b, c, d in CCW outward order).
+  function tri(ax, ay, az, bx, by, bz, cx, cy, cz, c0, c1 = c0, c2 = c0) {
+    grow(3, 3);
+    const [nx, ny, nz] = faceNormal(ax, ay, az, bx, by, bz, cx, cy, cz);
+    idx[ic++] = pushVert(ax, ay, az, nx, ny, nz, c0);
+    idx[ic++] = pushVert(bx, by, bz, nx, ny, nz, c1);
+    idx[ic++] = pushVert(cx, cy, cz, nx, ny, nz, c2);
+  }
+
   function quad(ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, ca, cb = ca, cc = ca, cd = ca) {
     grow(4, 6);
-    const ux = bx - ax,
-      uy = by - ay,
-      uz = bz - az,
-      vx = cx - ax,
-      vy = cy - ay,
-      vz = cz - az;
-    let nx = uy * vz - uz * vy,
-      ny = uz * vx - ux * vz,
-      nz = ux * vy - uy * vx;
-    const len = Math.hypot(nx, ny, nz) || 1;
-    nx /= len;
-    ny /= len;
-    nz /= len;
-    const i0 = pushVert(ax, ay, az, nx, ny, nz, ca[0], ca[1], ca[2]);
-    const i1 = pushVert(bx, by, bz, nx, ny, nz, cb[0], cb[1], cb[2]);
-    const i2 = pushVert(cx, cy, cz, nx, ny, nz, cc[0], cc[1], cc[2]);
-    const i3 = pushVert(dx, dy, dz, nx, ny, nz, cd[0], cd[1], cd[2]);
+    const [nx, ny, nz] = faceNormal(ax, ay, az, bx, by, bz, cx, cy, cz);
+    const i0 = pushVert(ax, ay, az, nx, ny, nz, ca);
+    const i1 = pushVert(bx, by, bz, nx, ny, nz, cb);
+    const i2 = pushVert(cx, cy, cz, nx, ny, nz, cc);
+    const i3 = pushVert(dx, dy, dz, nx, ny, nz, cd);
     idx[ic++] = i0;
     idx[ic++] = i1;
     idx[ic++] = i2;
@@ -117,41 +101,47 @@ function createPacker(initialQuads = 2048) {
   }
 
   function finish() {
-    const position = pos.slice(0, vc * 3);
-    const normal = norm.slice(0, vc * 3);
-    const color = col.slice(0, vc * 3);
     const index = vc <= 65535 ? new Uint16Array(idx.subarray(0, ic)) : idx.slice(0, ic);
-    return { position, normal, color, index, vertices: vc, triangles: ic / 3 };
+    return {
+      position: pos.slice(0, vc * 3),
+      normal: norm.slice(0, vc * 3),
+      color: col.slice(0, vc * 3),
+      index,
+      vertices: vc,
+      triangles: ic / 3,
+    };
   }
 
   return { tri, quad, finish };
 }
 
 // Emit one building mass (4 vertical walls with subtle street-level AO + pitched/hipped/flat roof).
+// Orient long axis along local X by rotating 90 degrees when d > w so roof geometry needs one branch.
 function emitBuilding(pack, x, y0, z, w, d, h, rot, wallHex, roofHex, roofStyle, roofRise, shade) {
-  const hw = w * 0.5,
-    hd = d * 0.5,
-    c = Math.cos(rot),
-    s = Math.sin(rot);
+  const swap = d > w;
+  const bw = swap ? d : w,
+    bd = swap ? w : d,
+    angle = swap ? rot + Math.PI * 0.5 : rot;
+  const hw = bw * 0.5,
+    hd = bd * 0.5,
+    c = Math.cos(angle),
+    s = Math.sin(angle);
   const wx = (lx, lz) => x + lx * c - lz * s;
   const wz = (lx, lz) => z + lx * s + lz * c;
   const yTop = y0 + h;
-  const wallLow = hexLinear(wallHex, shade * 0.78);
-  const wallHigh = hexLinear(wallHex, shade);
-  const roofCol = hexLinear(roofHex, shade * 1.03);
-  const roofPeak = hexLinear(roofHex, shade * 1.12);
+  const wallLow = hexLinear(wallHex, shade * 0.78),
+    wallHigh = hexLinear(wallHex, shade),
+    roofCol = hexLinear(roofHex, shade * 1.03),
+    roofPeak = hexLinear(roofHex, shade * 1.12);
 
-  // Corner coordinates around footprint in CCW order viewed from above: (-hw, +hd), (+hw, +hd), (+hw, -hd), (-hw, -hd)
   const x0 = wx(-hw, hd),
-    z0 = wz(-hw, hd);
-  const x1 = wx(hw, hd),
-    z1 = wz(hw, hd);
-  const x2 = wx(hw, -hd),
-    z2 = wz(hw, -hd);
-  const x3 = wx(-hw, -hd),
+    z0 = wz(-hw, hd),
+    x1 = wx(hw, hd),
+    z1 = wz(hw, hd),
+    x2 = wx(hw, -hd),
+    z2 = wz(hw, -hd),
+    x3 = wx(-hw, -hd),
     z3 = wz(-hw, -hd);
-
-  // Four walls (outward-facing CCW)
   pack.quad(x0, y0, z0, x1, y0, z1, x1, yTop, z1, x0, yTop, z0, wallLow, wallLow, wallHigh, wallHigh);
   pack.quad(x1, y0, z1, x2, y0, z2, x2, yTop, z2, x1, yTop, z1, wallLow, wallLow, wallHigh, wallHigh);
   pack.quad(x2, y0, z2, x3, y0, z3, x3, yTop, z3, x2, yTop, z2, wallLow, wallLow, wallHigh, wallHigh);
@@ -162,61 +152,28 @@ function emitBuilding(pack, x, y0, z, w, d, h, rot, wallHex, roofHex, roofStyle,
     return;
   }
 
-  // Slight eave overhang so roofs read crisply from above.
   const ew = hw + 0.45,
-    ed = hd + 0.45;
+    ed = hd + 0.45,
+    yPeak = yTop + roofRise;
   const rx0 = wx(-ew, ed),
-    rz0 = wz(-ew, ed);
-  const rx1 = wx(ew, ed),
-    rz1 = wz(ew, ed);
-  const rx2 = wx(ew, -ed),
-    rz2 = wz(ew, -ed);
-  const rx3 = wx(-ew, -ed),
+    rz0 = wz(-ew, ed),
+    rx1 = wx(ew, ed),
+    rz1 = wz(ew, ed),
+    rx2 = wx(ew, -ed),
+    rz2 = wz(ew, -ed),
+    rx3 = wx(-ew, -ed),
     rz3 = wz(-ew, -ed);
-  const yPeak = yTop + roofRise;
-
-  if (roofStyle === 'gable') {
-    const alongX = w >= d;
-    if (alongX) {
-      const px0 = wx(-ew, 0),
-        pz0 = wz(-ew, 0),
-        px1 = wx(ew, 0),
-        pz1 = wz(ew, 0);
-      pack.quad(rx0, yTop, rz0, rx1, yTop, rz1, px1, yPeak, pz1, px0, yPeak, pz0, roofCol, roofCol, roofPeak, roofPeak);
-      pack.quad(rx2, yTop, rz2, rx3, yTop, rz3, px0, yPeak, pz0, px1, yPeak, pz1, roofCol, roofCol, roofPeak, roofPeak);
-      pack.tri(rx1, yTop, rz1, rx2, yTop, rz2, px1, yPeak, pz1, wallHigh);
-      pack.tri(rx3, yTop, rz3, rx0, yTop, rz0, px0, yPeak, pz0, wallHigh);
-    } else {
-      const px0 = wx(0, ed),
-        pz0 = wz(0, ed),
-        px1 = wx(0, -ed),
-        pz1 = wz(0, -ed);
-      pack.quad(rx1, yTop, rz1, rx2, yTop, rz2, px1, yPeak, pz1, px0, yPeak, pz0, roofCol, roofCol, roofPeak, roofPeak);
-      pack.quad(rx3, yTop, rz3, rx0, yTop, rz0, px0, yPeak, pz0, px1, yPeak, pz1, roofCol, roofCol, roofPeak, roofPeak);
-      pack.tri(rx0, yTop, rz0, rx1, yTop, rz1, px0, yPeak, pz0, wallHigh);
-      pack.tri(rx2, yTop, rz2, rx3, yTop, rz3, px1, yPeak, pz1, wallHigh);
-    }
-    return;
-  }
-
-  // Hipped roof: ridge runs along the longer horizontal axis.
-  const ridgeHalf = Math.max(0.2, Math.abs(w - d) * 0.38);
-  const alongX = w >= d;
-  const px0 = alongX ? wx(-ridgeHalf, 0) : wx(0, ridgeHalf);
-  const pz0 = alongX ? wz(-ridgeHalf, 0) : wz(0, ridgeHalf);
-  const px1 = alongX ? wx(ridgeHalf, 0) : wx(0, -ridgeHalf);
-  const pz1 = alongX ? wz(ridgeHalf, 0) : wz(0, -ridgeHalf);
-  if (alongX) {
-    pack.quad(rx0, yTop, rz0, rx1, yTop, rz1, px1, yPeak, pz1, px0, yPeak, pz0, roofCol, roofCol, roofPeak, roofPeak);
-    pack.quad(rx2, yTop, rz2, rx3, yTop, rz3, px0, yPeak, pz0, px1, yPeak, pz1, roofCol, roofCol, roofPeak, roofPeak);
-    pack.tri(rx1, yTop, rz1, rx2, yTop, rz2, px1, yPeak, pz1, roofCol, roofCol, roofPeak);
-    pack.tri(rx3, yTop, rz3, rx0, yTop, rz0, px0, yPeak, pz0, roofCol, roofCol, roofPeak);
-  } else {
-    pack.quad(rx1, yTop, rz1, rx2, yTop, rz2, px1, yPeak, pz1, px0, yPeak, pz0, roofCol, roofCol, roofPeak, roofPeak);
-    pack.quad(rx3, yTop, rz3, rx0, yTop, rz0, px0, yPeak, pz0, px1, yPeak, pz1, roofCol, roofCol, roofPeak, roofPeak);
-    pack.tri(rx0, yTop, rz0, rx1, yTop, rz1, px0, yPeak, pz0, roofCol, roofCol, roofPeak);
-    pack.tri(rx2, yTop, rz2, rx3, yTop, rz3, px1, yPeak, pz1, roofCol, roofCol, roofPeak);
-  }
+  const ridgeHalf = roofStyle === 'gable' ? ew : Math.max(0.2, (bw - bd) * 0.38);
+  const px0 = wx(-ridgeHalf, 0),
+    pz0 = wz(-ridgeHalf, 0),
+    px1 = wx(ridgeHalf, 0),
+    pz1 = wz(ridgeHalf, 0);
+  const endCol = roofStyle === 'gable' ? wallHigh : roofCol;
+  const endPeak = roofStyle === 'gable' ? wallHigh : roofPeak;
+  pack.quad(rx0, yTop, rz0, rx1, yTop, rz1, px1, yPeak, pz1, px0, yPeak, pz0, roofCol, roofCol, roofPeak, roofPeak);
+  pack.quad(rx2, yTop, rz2, rx3, yTop, rz3, px0, yPeak, pz0, px1, yPeak, pz1, roofCol, roofCol, roofPeak, roofPeak);
+  pack.tri(rx1, yTop, rz1, rx2, yTop, rz2, px1, yPeak, pz1, endCol, endCol, endPeak);
+  pack.tri(rx3, yTop, rz3, rx0, yTop, rz0, px0, yPeak, pz0, endCol, endCol, endPeak);
 }
 
 // Emit an octagonal bastion or skyline tower with a conical cap.
