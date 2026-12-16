@@ -438,7 +438,8 @@ export function tintedWater(material, tint, turbidity = null) {
     `float opticalPath = waterline / max(V.y, 0.28);
         #ifndef SEA
         opticalPath *= mix(1.0, uTurbidity.x, smoothstep(uTurbidity.w, uTurbidity.z, waterline));
-        #endif`,
+        #endif
+`,
   );
   replace(
     /float\s+fres\s*=\s*WATER_F0\s*\+\s*\(grazingMax\s*-\s*WATER_F0\)\s*\*\s*pow\([^;]+;/,
@@ -449,6 +450,7 @@ export function tintedWater(material, tint, turbidity = null) {
     `#ifndef SEA
         opacity = max(opacity, smoothstep(uTurbidity.w, uTurbidity.z, waterline));
         #endif
+
         gl_FragColor = vec4(col, mix(opacity, 1.0, max(max(fres, foam * 0.45), rapid)) * edge * riverEdge);`,
   );
   const baseKey = variant.customProgramCacheKey.bind(variant),
