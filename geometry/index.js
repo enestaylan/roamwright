@@ -58,7 +58,8 @@ export {
   shapeGroundGeometryAsync,
   vertexNormalsInSlices,
 } from './ground-square.js';
-export { createFarTerrain } from './far-terrain.js';
+export { cityRingArrays, cityRingGeometry, createCityRing } from './city-ring.js';
+export { createFarTerrain, FAR_TERRAIN_KINDS } from './far-terrain.js';
 export { createLandWaters, LAND_WATERS_SHAPE, riverWalls } from './land-waters.js';
 export { createEarthworks } from './land-earthworks.js';
 export { createDitchedGround } from './land-ditches.js';
