@@ -5,6 +5,7 @@
 // target on a first visit. Drawn here, those are built behind the screen. A second into play the triangles are hidden: a quarter
 // raised later has its pipelines built already, or built as its first block is.
 import * as THREE from 'three';
+import { vertexLayoutKey } from './pixel-draw.js';
 
 /** Milliseconds of play the warming triangles are still drawn for. */
 export const SHOWN_IN_PLAY_MS = 1000;
@@ -37,7 +38,7 @@ export function createBlockWarmer({ loading = () => false, now = () => performan
 /**
  * Prepare a material for its first streamed draw with a zero-area triangle stand-in matching the
  * target vertex layout. Add the returned function's stand-ins to a loaded group before the first
- * frame. A material keeps the pass flags of its first representative, as quarter blocks do.
+ * frame. Each material and vertex layout keeps the pass flags of its first representative.
  *
  * @param {object} [o]
  * @param {() => boolean} [o.loading] - Whether the world is still behind its loading screen.
@@ -52,7 +53,7 @@ export function createBlockWarmer({ loading = () => false, now = () => performan
  * }) => void}
  */
 export function createPackedMaterialWarmer({ loading = () => false, now = () => performance.now() } = {}) {
-  const warmed = new WeakSet();
+  const warmed = new WeakMap();
   let speck = null;
   let zeroMatrix = null;
   let white = null;
@@ -61,8 +62,6 @@ export function createPackedMaterialWarmer({ loading = () => false, now = () => 
     material,
     { layers, castShadow = true, receiveShadow = true, geometry = null, instanced = false, instanceColor = false } = {},
   ) => {
-    if (warmed.has(material)) return;
-    warmed.add(material);
     if (!geometry && !speck) {
       speck = new THREE.BufferGeometry();
       speck.setAttribute('position', new THREE.Float32BufferAttribute(9, 3));
@@ -71,6 +70,11 @@ export function createPackedMaterialWarmer({ loading = () => false, now = () => 
       speck.setAttribute('aTag', new THREE.Float32BufferAttribute(3, 1));
     }
     const geo = geometry ?? speck;
+    const layout = vertexLayoutKey(geo, { isInstancedMesh: instanced, instanceColor });
+    let layouts = warmed.get(material);
+    if (!layouts) warmed.set(material, (layouts = new Set()));
+    if (layouts.has(layout)) return;
+    layouts.add(layout);
     let mesh;
     if (instanced) {
       mesh = new THREE.InstancedMesh(geo, material, 1);
