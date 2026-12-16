@@ -21,6 +21,10 @@ const RESTABLE_RISE = 1.2,
   // where the samples that read the ground under a lying body lie along it, as shares of its length from its feet
   ALONG = [0.42, 0.55, 0.72, 1],
   LEG_SHARE = 0.52, // the legs' share of a body's length, hip to heel
+  // where along the body the shoulders' line (0.55 chest, 0.45 head) and the support under it (0.6 hips, 0.4 chest) are read:
+  // the support is set against the feet-to-shoulders line at its own share, so a plain slope gives none
+  UPPER_SHARE = 0.55 * ALONG[2] + 0.45 * ALONG[3],
+  SUPPORT_SHARE = 0.6 * ALONG[0] + 0.4 * ALONG[2],
   isStep = (rise, run) => rise > Math.max(run * RESTABLE_RISE, LEAST_STEP);
 
 // The ground at a sample, where it lies on from the ground at the sample before it; where it rises in a step, that ground
@@ -119,12 +123,12 @@ export function solveRecumbentSlope(groundAt, x, z, yaw, fallSign, bodyLengthMet
   const headRightY = lyingOn(groundAt, headX + dirZ * headHalf, headZ - dirX * headHalf, headY, headHalf);
 
   const upperY = 0.55 * chestY + 0.45 * headY;
-  const pitch = Math.atan2(upperY - feetY, bodyLengthMetres * 0.86);
+  const pitch = Math.atan2(upperY - feetY, bodyLengthMetres * UPPER_SHARE);
   const roll = Math.atan2(rightY - leftY, 2 * bodyWidthMetres);
   out.pitch = pitch;
   out.roll = roll === 0 ? 0 : roll;
   // Settle onto the supporting pelvis/ribcage contact rather than floating above concave dips or sinking into mounds.
-  const lineMid = 0.5 * (feetY + upperY);
+  const lineMid = feetY + ((upperY - feetY) * SUPPORT_SHARE) / UPPER_SHARE;
   const support = Math.max(0.6 * hipY + 0.4 * chestY - lineMid, -0.14);
   out.baseY = feetY + 0.65 * support;
   out.kneeRelax = clamp((hipY - feetY) * 0.45, 0, 0.35);

@@ -21,7 +21,7 @@ import { arms, shoulderOf } from './figure-arms.js';
 import { legs } from './figure-legs.js';
 import { dressBody } from './figure-clothes.js';
 import { addCloak } from './figure-cloak.js';
-import { SKIRTS, robeClear } from './figure-skirts.js';
+import { SKIRTS, skirtClear } from './figure-skirts.js';
 import { FIGURE_BLADES, FIGURE_HOLDS, FIGURE_SLINGS, heldGear, looseBlade, wornItems } from './figure-gear.js';
 import { shareSkin, tagBodyFur } from './figure-skin.js';
 
@@ -231,7 +231,13 @@ function buildBody(kit, L, seed, lod) {
     sx,
     lx,
     robe,
-    clear: robe ? robeClear(fig) : 0,
+    clear: robe
+      ? skirtClear(fig, 'robe')
+      : L.garb === 'tunic' || L.garb === 'armor'
+        ? skirtClear(fig, 'tunic')
+        : L.garb === 'fur'
+          ? skirtClear(fig, 'fur')
+          : 0,
     sheaths: fig.sheaths || null,
     lidA: head.lidA,
     eyeP: head.eyeP,

@@ -56,7 +56,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     { rideMount, actions: mountActions } = steps.mount,
     { placeBody, swingCloak } = steps.body,
     { sway } = steps.sway,
-    { slideBlade, supportBlade } = steps.blade;
+    { slideBlade, supportBlade, supportSpear } = steps.blade;
   const flier = a => {
     const creature = creatures[a.kind];
     return !!(creature && creature.flier);
@@ -198,7 +198,9 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     w.swap = w.talking && !w.sitting && w.held && w.held.plant;
     w.still = !!(a.def.look?.skull || still(a));
     w.look = w.listener = w.groundConform = w.cadence = null;
-    w.seatBlade = false; // a seat's drawn blade, point down by the knee (figure-seat.js), and how far it leans from plumb
+    w.seatBlade = false; // a seat's drawn blade, point down by the knee (figure-seat.js), whether both fists hold it, and how far it leans from plumb
+    w.bladeBoth = false;
+    w.turnInL = w.turnInR = 0;
     w.bladeLean = 0;
     return w;
   }
@@ -316,7 +318,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
           ? 'seated'
           : w.kneeling
             ? 'kneeling'
-            : a.pose === 'idle' || a.pose === 'talk' || a.pose === 'lean' || a.pose === 'warm'
+            : a.pose === 'idle' || a.pose === 'talk' || a.pose === 'lean' || a.pose === 'warm' || a.pose === 'fold'
               ? 'standing'
               : 'disabled'
         : 'disabled';
@@ -406,6 +408,12 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     if (a.inScene && (a.mount || a.beside)) mountActions.placeRider(a);
     if (w.act && a.act?.A.contact) a.act.A.contact(a, steps.reachArm, w.act[HAS_LEFT], a.act.t);
     if (w.held?.supportGrip) supportBlade(a, steps.arms.inHand, dt);
+    else if (w.human && a.def?.look?.item === 'spear' && a.itemR)
+      supportSpear(
+        a,
+        a.drop || a.mount || a.carryingProp || (w.act && w.act[HAS_LEFT] > 0.01) ? 0 : a.couch * (w.blow ? 1 - w.blow.w : 1),
+        steps.arms,
+      );
     if (a.folds) poseFolds(a.folds);
     if (a.slide) slideBlade(a); // a blade coming out of its sheath or going back, along the hand as it now is
   }
