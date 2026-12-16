@@ -54,10 +54,11 @@ export function terrainExtension({ centerX = 0, centerZ = 0, size, segments, rea
     vertices += count;
     if (radius >= reach) break;
     // The relief grid has a bounded angular resolution. Its step grows with distance,
-    // retaining shorter wavelengths near the set without tessellating the horizon at that cost.
+    // retaining smooth ridges near the set and enough samples on the horizon rings to avoid
+    // aliasing broad slopes into sharp triangles while staying well within 16-bit indices.
     if (relief && growth === undefined) {
-      const target = radius < 700 ? 76 : radius < 1900 ? 60 : 36;
-      cells = Math.max(target, Math.ceil(cells * 0.65));
+      const target = radius < 800 ? 76 : radius < 2400 ? 64 : 48;
+      cells = Math.max(target, Math.ceil(cells * 0.7));
       radius *= 1 + 2 / cells;
       continue;
     }
