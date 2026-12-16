@@ -2,7 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEEP, FAR } from '../geometry/stream.js';
 import { sstep } from '../math/scalar.js';
-import { STILL_WATER_SHAPE, intoLake, intoSea, lakeSheet, outOfLake, seaShore, streamIntoStill } from '../rendering/still-water.js';
+import {
+  STILL_WATER_SHAPE,
+  intoLake,
+  intoSea,
+  lakeSheet,
+  outOfLake,
+  seaShore,
+  streamIntoStill,
+  streamToRim,
+} from '../rendering/still-water.js';
 
 const lake = { x: 1000, z: -300, rx: 400, rz: 200, level: 5 },
   // a river running east in steps of 100 m, falling from 40 m to 10 m, ending 500 m short of the lake's middle
@@ -143,4 +152,40 @@ test('streamPastEdge extends an upland river downhill across outer ground and si
   assert.equal(line.fadeAt(500, -300), 1, 'full opacity at the in-sheet end');
   assert.equal(line.fadeAt(endX, -300), 0, 'faded completely at the far outer end');
   for (let i = 1; i < line.bed.length; i++) assert.ok(line.bed[i] <= line.bed[i - 1] + 1e-6, 'never climbs uphill');
+});
+
+test('a river leaving its sheet on both sides is carried on from each end to the rim of the land past it, level, and let go there', () => {
+  const river = [
+      [0, 0],
+      [100, 0],
+      [200, 0],
+    ],
+    level = t => 10 - 4 * t,
+    line = streamToRim(river, level, { run: 1000, step: 100, fade: 300 });
+  assert.equal(line.points.length, 10 + river.length + 10, 'a run of ten points back from the source and ten on from the mouth');
+  assert.deepEqual(line.points[10], [0, 0], 'the source keeps its place after its run');
+  assert.deepEqual(line.points[0], [-1000, 0], 'the run back from the source follows its heading out');
+  assert.deepEqual(line.points.at(-1), [1200, 0], 'and the run on from the mouth');
+  assert.equal(line.surface(0), 10, 'the source’s run lies at the source’s level');
+  assert.equal(line.surface(12 / 22), 6, 'the mouth’s own point at its own');
+  assert.equal(line.surface(1), 6, 'and its run at the mouth’s level');
+  assert.ok(Math.abs(line.surface(11 / 22) - 8) < 1e-9, 'the river’s own reach keeps its fall');
+  assert.deepEqual(
+    line.bed,
+    line.points.map((_, at) => line.surface(at / 22)),
+    'the bed is the surface: the runs are slack',
+  );
+  assert.equal(line.fadeAt(0, 0), 1, 'whole at the source');
+  assert.equal(line.fadeAt(-500, 0), 1, 'and over the first stretch of its run');
+  assert.equal(line.fadeAt(-800, 0), sstep(1000, 700, 800), 'let go over the last 300 m before the rim');
+  assert.equal(line.fadeAt(-1000, 0), 0, 'gone at the rim');
+  assert.equal(line.fadeAt(200, 0), 1, 'whole at the mouth');
+  assert.equal(line.fadeAt(1050, 0), 0.5, 'and let go the same way before the far rim');
+  const own = streamToRim(river, level, { run: [0, 500], step: 100, fade: 100 });
+  assert.equal(own.points.length, river.length + 5, 'each end has its own run: none back from the source here');
+  assert.deepEqual(own.points.slice(0, 3), river);
+  assert.equal(own.fadeAt(0, 0), 1, 'a place on the river is whole');
+  assert.equal(own.fadeAt(650, 0), 0.5);
+  assert.equal(own.fadeAt(300, 0), 1, 'a run’s letting go reaches nothing on the other side of the river');
+  assert.equal(own.fadeAt(-3000, 0), 1, 'and an end with no run lets nothing go');
 });
