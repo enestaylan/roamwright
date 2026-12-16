@@ -45,9 +45,15 @@ const HOOD_OPEN = [0.66, 0.74, -0.1], // half its width and height, as shares of
     o.z -= HOOD_BACK[1] * behind;
   };
 
+// A deep cowl's opening is in its shadow: a dark hollow over the face, set forward of it as far as the cowl reaches past the
+// brow, so what is under it is seen only as darkness. COWL: how far out from the skull the hollow lies, as a share, how far
+// forward it is moved (metres), and how much of the cloth's own colour is left in its dark.
+const COWL = [1.12, 0.02, 0.12],
+  cowlShape = capFn(COWL[0], COWL[0], COWL[0], 0, COWL[1], 0.3, null, { skull: SKULL.skull });
+
 // A hood over the head and shoulders, open at the face: cloth laid over the skull, hanging to the shoulders in folds that run
 // down and back, its rim drawn in against the brow and cheeks and open under the chin (the cape it falls onto is worn on the
-// body: figure-clothes.js, mantle).
+// body: figure-clothes.js, mantle). With `cowl`, it is drawn deep and the face is lost in its shadow.
 function hood(fig, head) {
   const { L, HY, body, lod } = fig,
     cloth = C(L.hood === true ? L.cloak || L.c1 : L.hood);
@@ -60,6 +66,10 @@ function hood(fig, head) {
     HY + 0.004,
   );
   body.tv = 0;
+  if (L.cowl) {
+    const dark = cloth.map(c => c * COWL[2]);
+    head.hd.sc(sculptMesh('cowl', 9, cowlShape), dark, dark, (x, y, z) => !(hoodMargin(x, y, z) < 0.12 && z > 0), HY + 0.004);
+  }
 }
 
 // A helmet: a skull-cap with a brim, a nasal bar and cheek plates; with `helm: 'grille'`, a grilled face-guard in place of the

@@ -222,3 +222,29 @@ test("a fur look's pelt colours the mantle over its shoulders alone, and without
   assert.ok(changed.mantle > 100, `mantle vertices recoloured: ${changed.mantle}`);
   assert.equal(changed.skirt, 0);
 });
+
+test('a deep cowl hides the face in its shadow: what is seen first from before the head is dark, where a hood shows the face', () => {
+  const { buildBody } = createFigureBuilder(),
+    HOOD = { ...LOOK, garb: 'robe', hood: 0x6a6058, cloak: 0x6a6058, hairStyle: 'bald' };
+  // the frontmost point of the head (the top fifth of the figure) and its colour's brightness, as a share of white
+  const front = body => {
+    const p = body.parts.position,
+      c = body.parts.color,
+      scale = c instanceof Uint8Array ? 255 : 1;
+    let top = -Infinity;
+    for (let i = 1; i < p.length; i += 3) top = Math.max(top, p[i]);
+    let at = -1;
+    for (let i = 0; i < p.length; i += 3) if (p[i + 1] > top * 0.8 && Math.abs(p[i]) < 0.03 && (at < 0 || p[i + 2] > p[at + 2])) at = i;
+    const stride = c.length / (p.length / 3);
+    return { z: p[at + 2], light: (c[(at / 3) * stride] + c[(at / 3) * stride + 1] + c[(at / 3) * stride + 2]) / (3 * scale) };
+  };
+  const hooded = buildBody(HOOD, 7, 0),
+    cowled = buildBody({ ...HOOD, cowl: true }, 7, 0);
+  assert.ok(vertices(cowled) > vertices(hooded), 'a cowl draws its hollow');
+  assert.ok(cowled.parts.position.every(Number.isFinite));
+  const face = front(hooded),
+    hollow = front(cowled);
+  assert.ok(face.light > 0.3, `a hood shows the face (${face.light.toFixed(2)})`);
+  assert.ok(hollow.z >= face.z, 'the cowl reaches past the face');
+  assert.ok(hollow.light < 0.1, `and what is before the face is its dark (${hollow.light.toFixed(2)})`);
+});
