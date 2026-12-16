@@ -1257,3 +1257,28 @@ exit 0
   assert.match(wiped.stderr, /slot folder .*tools.*missing/);
   assert.doesNotMatch(wiped.stdout + wiped.stderr, /uv_cwd/);
 });
+
+test('turns.sh RELEASE_TURN frees the turn a run holds, unyielded or after a yield, and prints nothing in sh or zsh', t => {
+  const shells = ['sh', 'zsh'].filter(sh => spawnSync(sh, ['-c', 'true']).status === 0);
+  for (const shell of shells) {
+    for (const yielded of [false, true]) {
+      const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-release-'));
+      t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+      const w = path.join(home, 'w');
+      // the run took turn 2; a yield gave turn 2 up (another run's now, or gone) and resumed on turn 3 (tmp/run-<pid>/turn)
+      const script = [
+        `. "$1/turns.sh"; TURN=2; mkdir -p ~/w/turn-2 ~/w/turn-3 ~/w/tmp/run-$$`,
+        yielded ? 'echo "$$ here" >~/w/turn-3.pid; echo 3 >~/w/tmp/run-$$/turn' : 'echo "$$ here" >~/w/turn-2.pid',
+        'eval "$RELEASE_TURN"',
+      ].join('; ');
+      const run = spawnSync(shell, ['-c', script, '--', TOOLS_DIR], {
+        encoding: 'utf8',
+        env: { ...process.env, HOME: home, RUNNER_WORK_DIR: 'w' },
+      });
+      assert.equal(run.status, 0, run.stderr);
+      assert.equal(run.stderr, '', `${shell}${yielded ? ' after a yield' : ''}: nothing on stderr`);
+      const freed = yielded ? 'turn-3' : 'turn-2';
+      assert.ok(!fs.existsSync(path.join(w, freed)) && !fs.existsSync(path.join(w, `${freed}.pid`)), `${shell}: ${freed} freed`);
+    }
+  }
+});
