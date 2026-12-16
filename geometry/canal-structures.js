@@ -102,6 +102,10 @@ export function buildCanalLock(ctx, canal, lk, baseWaterY) {
   return { s: lk.s, u: sample.u, v: sample.v, upperY, lowerY, length };
 }
 
+/** Metres a street bridge's spandrel stops short of its paving: each of the deck's twelve slabs slopes where its spandrel is level,
+ * so the stone beside the slabs stays under them; the parapet is seated that far down into it. */
+const SPANDREL_SEAT = 0.18;
+
 /**
  * Builds an arched stone street bridge spanning a canal reach at chainage `br.s`.
  * @param {object} ctx - Shared canal-network build context.
@@ -124,7 +128,8 @@ export function buildCanalStreetBridge(ctx, canal, br, waterY) {
     crossAng = sample.ang + Math.PI / 2,
     segs = 12,
     segLen = span / segs,
-    footY = waterY - (canal.bedDepth ?? CANAL_NETWORK.bedDepth) - 0.6;
+    footY = waterY - (canal.bedDepth ?? CANAL_NETWORK.bedDepth) - 0.6,
+    seat = SPANDREL_SEAT;
 
   for (const side of [-1, 1]) {
     const au = sample.u + sample.nu * (w * 0.5 + wallW * 0.65) * side,
@@ -139,15 +144,17 @@ export function buildCanalStreetBridge(ctx, canal, br, waterY) {
       archY = Math.min(roadY - 0.55, crownY - 0.55 - rise * t * t),
       su = sample.u + sample.nu * (f0 * span),
       sv = sample.v + sample.nv * (f0 * span),
-      spandrelH = roadY - archY - 0.18;
+      spandrelH = roadY - archY - seat;
     stone.box(su, archY, -sv, segLen + 0.08, spandrelH, bw, dim(stoneCol, 0.93 + 0.07 * (i % 2)), crossAng);
     for (const face of [-1, 1]) {
       const fu = su + sample.du * (bw * 0.5 + 0.06) * face,
         fv = sv + sample.dv * (bw * 0.5 + 0.06) * face;
-      stone.box(fu, archY - 0.08, -fv, segLen * 0.9, 0.36, 0.22, dim(copingCol, 0.94 + 0.08 * (i % 2)), crossAng);
+      // the ring of the arch: a course of coping stone along the soffit, standing a little proud of the spandrel's face and seated in it
+      stone.box(fu, archY, -fv, segLen + 0.06, 0.36, 0.22, dim(copingCol, 0.94 + 0.08 * (i % 2)), crossAng);
       const pu = su + sample.du * (bw * 0.5 - 0.22) * face,
         pv = sv + sample.dv * (bw * 0.5 - 0.22) * face;
-      stone.box(pu, roadY, -pv, segLen + 0.06, parapetH, 0.42, dim(stoneCol, 0.98), crossAng);
+      // the parapet stands on the spandrel, its foot that deep in the course under the paving
+      stone.box(pu, roadY - seat, -pv, segLen + 0.06, parapetH + seat, 0.42, dim(stoneCol, 0.98), crossAng);
       stone.box(pu, roadY + parapetH, -pv, segLen + 0.1, 0.14, 0.54, copingCol, crossAng);
     }
   }
