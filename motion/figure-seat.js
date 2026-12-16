@@ -46,7 +46,7 @@ const FLOOR_SEAT = 0.44, // the height of a seat where none is given, and of the
   LIFTED_CUP = 0.035, // how much higher a hand holding something up is carried
   REINS_UP = 0.1, // how much higher and further forward than on the thighs a rider's hands hold the reins
   REINS_FORWARD = 0.12,
-  BLADE_FIST = [0.1, 0.02], // a seat's blade: the fist over the knee, and before it
+  BLADE_FIST = [0.3, -0.04], // a seat's blade: the fist over the knee, and before it
   BLADE_REACH = 0.98, // and the fist to the point of a one-handed blade
   BLADE_OUT = 0.2; // radians the arm holding it stands out from the side
 // Sitting cross-legged (a seat's `cross`): the hips on the seat, each thigh forward and out with its knee a little above the
