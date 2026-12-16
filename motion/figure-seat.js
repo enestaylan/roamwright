@@ -48,7 +48,9 @@ const FLOOR_SEAT = 0.44, // the height of a seat where none is given, and of the
   REINS_FORWARD = 0.12,
   BLADE_FIST = [0.3, -0.04], // a seat's blade: the fist over the knee, and before it
   BLADE_REACH = 1.05, // and the fist to the point of a one-handed blade
-  BLADE_OUT = 0.2; // radians the arm holding it stands out from the side
+  BLADE_OUT = 0.2, // radians the arm holding it stands out from the side
+  BOTH_FISTS_APART = 0.1, // a blade held in both fists: the left fist on the hilt this far over the right
+  BOTH_FISTS_IN = 0.9; // and the most either upper arm turns in to bring its fist to the middle
 // Sitting cross-legged (a seat's `cross`): the hips on the seat, each thigh forward and out with its knee a little above the
 // seat, and the knees folded so the shins cross in front at the ankles, one shin over the other, the feet pointed and tucked
 // under the other knee. In figure units from the middle of the hips (+x right, +y up, +z forward), with the left hip joint
@@ -117,7 +119,8 @@ const FLAT = () => 0,
  * @param {function(object): boolean} [options.seatHere] - Whether a seat an actor was given (`a.seat`: { y: its height in
  *   metres, table: the height of a table before it, if any, foot: the height of a footrest the feet are set on (a throne's
  *   footstool), if any, tuckRobe: whether to gather a long robe forward, cross: whether to sit cross-legged on it, the legs
- *   folded on the seat, blade: whether to hold a worn blade drawn in the right fist, point down by the right knee }) is in the
+ *   folded on the seat, blade: whether to hold a worn blade drawn in the right fist, point down by the right knee, or 'both' to
+ *   hold it in both fists, the left over the right on its hilt, point down between the feet }) is in the
  *   place being shown; every seat is, by default.
  * @returns {object} seatTarget(a, w, t) and kneelTarget(a, w, footGround): the pose's targets for this frame on a seat (a
  *   stool, a horse: `a.mount`) or on one knee, with `a.joints` solved; groundUnderKnee(a, size): the ground under a kneeling
@@ -211,16 +214,22 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
       leftFwd = rightFwd = lapZ + REINS_FORWARD;
     }
     w.seatBlade = !!(seat && seat.blade && !a.mount);
+    w.bladeBoth = w.seatBlade && seat.blade === 'both';
     if (w.seatBlade) {
       // a drawn blade held point down by the right knee: the fist on the hilt just over the knee, the blade leaning forward from it
-      // until its point rests on the floor the feet are on
+      // until its point rests on the floor the feet are on; held in both fists, the left closes on the hilt over the right
       const kneeY = hipY - THIGH * thighCos,
         fistY = kneeY + BLADE_FIST[0];
       rightUp = fistY - shoulderY;
       rightFwd = THIGH * Math.sin(thighAngle) + BLADE_FIST[1] - shoulderZ;
+      if (w.bladeBoth) {
+        leftUp = rightUp + BOTH_FISTS_APART;
+        leftFwd = rightFwd;
+      }
       w.bladeLean = Math.acos(clamp((fistY - (seat.foot ? seat.foot / size : 0)) / BLADE_REACH, 0, 1));
     }
-    if (a.pose === 'sittalk') {
+    // whoever speaks lifts the right hand, unless it holds a blade point down: then the fist stays on the hilt
+    if (a.pose === 'sittalk' && !w.seatBlade) {
       rightUp += 0.15 + Math.sin(t * 2.4 + a.phase) * 0.06;
       rightFwd += Math.cos(t * 1.7 + a.phase) * 0.05 - 0.04;
     }
@@ -278,14 +287,20 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
   function seatedArms(a, w, lean, freeL = 1, freeR = 1) {
     const joints = a.joints,
       seatedL = w.seated * freeL,
-      seatedR = w.seated * freeR;
+      seatedR = w.seated * freeR,
+      // both fists on a blade's hilt in the middle, between the knees: each upper arm turns in about its own line until the
+      // forearm, standing forward of it as far as the elbow bends, brings the fist over the middle from its shoulder
+      side = w.bladeBoth ? Math.abs(a.armR?.position.x || 0) : 0,
+      inward = elbow => Math.asin(clamp(side / Math.max(FOREARM * Math.sin(elbow), side), 0, Math.sin(BOTH_FISTS_IN)));
     let solved = armIK(joints[HAND_L_FWD], joints[HAND_L_UP]);
     w.armL = lerp(w.armL, -solved[0] - lean, seatedL);
     w.foreL = lerp(w.foreL, -solved[1], seatedL);
+    w.turnInL = w.bladeBoth ? inward(solved[1]) * seatedL : 0;
     solved = armIK(joints[HAND_R_FWD], joints[HAND_R_UP]);
     w.armR = lerp(w.armR, -solved[0] - lean, seatedR);
     w.foreR = lerp(w.foreR, -solved[1], seatedR);
-    if (w.seatBlade) w.outR = lerp(w.outR, BLADE_OUT, seatedR); // the fist beside the knee, the blade clear of the leg
+    w.turnInR = w.bladeBoth ? inward(solved[1]) * seatedR : 0;
+    if (w.seatBlade && !w.bladeBoth) w.outR = lerp(w.outR, BLADE_OUT, seatedR); // the fist beside the knee, the blade clear of the leg
   }
   // How far each seated forearm lies on the table (0 to 1).
   const onTable = (a, left) => a.joints[left ? TABLE_L : TABLE_R];

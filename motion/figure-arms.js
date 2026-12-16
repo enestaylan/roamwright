@@ -5,6 +5,7 @@
  * (figure-pose.js). Angles are radians, lengths figure units unless named metres.
  * @module
  */
+import { Quaternion, Vector3 } from 'three';
 import { clamp, lerp, sstep } from '../math/scalar.js';
 import { FL, FR, LA, LEAN, LY, LZ, RA, RY, RZ, TWIST } from './figure-gestures.js';
 import { GRASP, HAND_SHAPE, HAND_SHAPES, HAS_LEFT, HAS_RIGHT, actOf } from './figure-acts.js';
@@ -202,8 +203,11 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     }
     w.foreL = foreL;
     w.foreR = foreR;
-    // an act has the arms it names even in the saddle or on a seat: the seat keeps only the rest
-    if (seated > FELT) seatedArms(a, w, a.cur[TRUNK], act ? 1 - act[HAS_LEFT] : 1, act ? 1 - act[HAS_RIGHT] : 1);
+    // an act has the arms it names even in the saddle or on a seat: the seat keeps only the rest, and a fist on a seated blade's
+    // hilt stays on it (a flinch or a shake moves the body and the free hand, never the blade across the face)
+    const keepL = w.bladeBoth,
+      keepR = w.seatBlade;
+    if (seated > FELT) seatedArms(a, w, a.cur[TRUNK], act && !keepL ? 1 - act[HAS_LEFT] : 1, act && !keepR ? 1 - act[HAS_RIGHT] : 1);
     const look = a.def?.look,
       girthBulk = look ? Math.max(0, (look.w || 1) - 1) * 0.14 + Math.max(0, (look.belly || 0) - 0.03) * 1.1 : 0,
       tableTurnScale = 1 - clamp(girthBulk * 1.5, 0, 0.42),
@@ -212,12 +216,13 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     let turnL = seated * onTable(a, true) * (0.42 + a.seed * 0.2) * tableTurnScale + (gesture ? gesture[LY] : 0) + recTurnL,
       turnR = -seated * onTable(a, false) * (0.5 - a.seed * 0.2) * tableTurnScale + (gesture ? gesture[RY] : 0) + recTurnR;
     if (act) {
-      turnL = lerp(turnL, act[LY], act[HAS_LEFT]);
-      turnR = lerp(turnR, act[RY], act[HAS_RIGHT]);
+      if (!keepL) turnL = lerp(turnL, act[LY], act[HAS_LEFT]);
+      if (!keepR) turnR = lerp(turnR, act[RY], act[HAS_RIGHT]);
     }
-    a.armL.rotation.y = turnL;
-    a.armR.rotation.y = turnR;
-    a.handL.rotation.y = flatL ? 0 : seated * WRIST_IN;
+    // both fists on a seated blade's hilt: each upper arm turns in to bring its fist to the middle (figure-seat.js)
+    a.armL.rotation.y = w.bladeBoth ? w.turnInL : turnL;
+    a.armR.rotation.y = w.bladeBoth ? -w.turnInR : turnR;
+    a.handL.rotation.y = flatL || keepL ? 0 : seated * WRIST_IN;
     a.handR.rotation.y = flatR || w.seatBlade ? 0 : -seated * WRIST_IN * (1 - 0.75 * a.speech); // a fist on a hilt stands thumb up
     a.foreL.rotation.x = w.foreL;
     a.foreR.rotation.x = w.foreR;
@@ -237,6 +242,17 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
       read: true,
       write: true,
     };
+  // Both fists on a seated blade's hilt, the arms turned in to the middle: the hilt turns in the fists as far as it needs for the
+  // blade to stand point down before the body, leaning forward as the seat has it (figure-seat.js), whatever the arms' turn.
+  const _fist = new Quaternion(),
+    _down = new Vector3(),
+    ALONG = new Vector3(0, 0, 1); // a held blade runs out of the fist along its bone's z
+  function plumbInFists(a, w) {
+    _fist.identity();
+    for (let bone = a.itemR.parent; bone && bone !== a.group; bone = bone.parent) _fist.premultiply(bone.quaternion);
+    _down.set(0, -Math.cos(w.bladeLean), Math.sin(w.bladeLean)).applyQuaternion(_fist.invert());
+    a.itemR.quaternion.setFromUnitVectors(ALONG, _down.lerp(ALONG, 1 - w.seated).normalize());
+  }
   // The wrist keeps an upright thing upright; weapons come out for a fight and go back afterwards; carried equipment clears out of
   // the way when both hands carry a prop or person; what a hand held falls when its owner dies; and the fingers close on what the hand holds.
   function heldItems(a, w) {
@@ -262,10 +278,12 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
           wrist = lerp(wrist, clamp(need, -WRIST_REACH, WRIST_REACH), w.seated);
           turn = (need - wrist) * w.seated;
         }
-        if (turn !== a.itemR.rotation.x && !a.slide?.on) a.itemR.rotation.x = turn;
         a.handR.rotation.x = wrist;
         a.handR.rotation.z = w.seatBlade ? -w.outR * w.seated : 0; // and stands plumb across the body, the arm being out
-        if (held.both) a.handL.rotation.x = wrist;
+        if (held.both || w.bladeBoth) a.handL.rotation.x = wrist;
+        if (w.bladeBoth && !a.slide?.on) plumbInFists(a, w);
+        else if ((turn !== a.itemR.rotation.x || a.itemR.rotation.y || a.itemR.rotation.z) && !a.slide?.on)
+          a.itemR.rotation.set(turn, 0, 0);
         if (a.sheath && a.sheaths?.kind === 'hip') a.sheath.rotation.x = w.kneeling ? -0.32 : 0; // tilt hip scabbard clear of kneeling floor
       } else {
         // Clear permanently held crossbows, staffs, mugs, or books while the hands carry a scene prop or another character.

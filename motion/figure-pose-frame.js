@@ -198,7 +198,9 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     w.swap = w.talking && !w.sitting && w.held && w.held.plant;
     w.still = !!(a.def.look?.skull || still(a));
     w.look = w.listener = w.groundConform = w.cadence = null;
-    w.seatBlade = false; // a seat's drawn blade, point down by the knee (figure-seat.js), and how far it leans from plumb
+    w.seatBlade = false; // a seat's drawn blade, point down by the knee (figure-seat.js), whether both fists hold it, and how far it leans from plumb
+    w.bladeBoth = false;
+    w.turnInL = w.turnInR = 0;
     w.bladeLean = 0;
     return w;
   }
