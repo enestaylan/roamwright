@@ -3,6 +3,7 @@ import test from 'node:test';
 import { mulberry32 } from '../math/random.js';
 import { GB } from '../geometry/builder.js';
 import { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCanalNetwork } from '../geometry/canal-network.js';
+import { buildCanalStreetBridge } from '../geometry/canal-structures.js';
 import { townFrame } from '../geometry/land-town-ground.js';
 import { TOWN_CELL, keepCanals, layTown } from '../geometry/town-plan.js';
 import { townLots } from '../geometry/town-lots.js';
@@ -251,6 +252,47 @@ test('the stone street bridge meets the walkable slopes at the crown and both ba
     [...ends].sort((a, b) => a - b),
     [-Math.round(span / 2), 0, Math.round(span / 2)],
   );
+});
+
+test('street bridge masonry courses touch the spandrel along the full span', () => {
+  const masonry = [];
+  const width = 7;
+  buildCanalStreetBridge(
+    {
+      CANAL_NETWORK,
+      canalSampleAt,
+      stone: { box: (x, y, z, length, height, depth) => masonry.push({ x, y, z, length, height, depth }) },
+      stoneCol: [0.5, 0.5, 0.5],
+      copingCol: [0.6, 0.6, 0.6],
+      groundAt: () => 3,
+      solid: () => {},
+      decks: [],
+      addedDecks: [],
+    },
+    {
+      pts: [
+        [-20, 0],
+        [20, 0],
+      ],
+    },
+    { s: 20, width },
+    0,
+  );
+  const spandrels = masonry.filter(piece => piece.depth === width && piece.x === 0 && piece.length < 3);
+  assert.equal(spandrels.length, 12);
+  for (const spandrel of spandrels) {
+    const courses = masonry.filter(piece => piece.z === spandrel.z);
+    const parapets = courses.filter(piece => piece.depth === 0.42);
+    const ring = courses.filter(piece => piece.depth === 0.22);
+    assert.equal(parapets.length, 2);
+    assert.equal(ring.length, 2);
+    for (const parapet of parapets) assert.ok(near(parapet.y, spandrel.y + spandrel.height));
+    for (const course of ring) {
+      assert.ok(near(course.y, spandrel.y));
+      assert.ok(Math.abs(course.x) - course.depth / 2 < width / 2);
+      assert.ok(course.length >= spandrel.length - 0.02 - 1e-6);
+    }
+  }
 });
 
 test('a graded canal turns without a hole, closes blind ends and opens just one bank at a junction', () => {
