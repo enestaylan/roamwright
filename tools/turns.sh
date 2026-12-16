@@ -51,5 +51,8 @@ fi
 # RELEASE_HOLD  frees only what this shell took of the hold and the three turns (each pid file checked), so a measurement
 #               that exits part way through its wait never frees a turn a running look owns.
 RELEASE_HOLD="rm -f ~/$_turns_work/turn-priority/\$\$ 2>/dev/null; rmdir ~/$_turns_work/turn-priority 2>/dev/null || true; for t in 1 2 3 held; do p=; read -r p _ <~/$_turns_work/turn-\$t.pid 2>/dev/null; [ \"\$p\" = \"\$\$\" ] && rm -f ~/$_turns_work/turn-\$t.pid && rmdir ~/$_turns_work/turn-\$t 2>/dev/null; done; true"
-# RELEASE_TURN  frees only the single turn ($TURN) this shell took, leaving any other holder's turn untouched.
-RELEASE_TURN="rm -f ~/$_turns_work/turn-priority/\$\$ 2>/dev/null; rmdir ~/$_turns_work/turn-priority 2>/dev/null || true; if [ -n \"\${TURN:-}\" ]; then p=; read -r p _ <~/$_turns_work/turn-\$TURN.pid 2>/dev/null; [ \"\$p\" = \"\$\$\" ] && rm -f ~/$_turns_work/turn-\$TURN.pid && rmdir ~/$_turns_work/turn-\$TURN 2>/dev/null; fi; true"
+# RELEASE_TURN  frees only the single turn ($TURN, or the updated turn recorded in tmp/run-$$/turn after a cooperative yield)
+#               this shell took, leaving any other holder's turn untouched. Each pid file is read once, in braces: zsh (the
+#               build Mac's shell) prints a missing file's error past a trailing 2>/dev/null, and a yielded run's first turn
+#               may be gone.
+RELEASE_TURN="rm -f ~/$_turns_work/turn-priority/\$\$ 2>/dev/null; rmdir ~/$_turns_work/turn-priority 2>/dev/null || true; _rt=\${TURN:-}; [ -f ~/$_turns_work/tmp/run-\$\$/turn ] && { read -r _rt _ <~/$_turns_work/tmp/run-\$\$/turn; } 2>/dev/null; _ro=\${TURN:-}; [ \"\$_ro\" = \"\$_rt\" ] && _ro=; for _k in \$_rt \$_ro; do p=; { read -r p _ <~/$_turns_work/turn-\$_k.pid; } 2>/dev/null; [ \"\$p\" = \"\$\$\" ] && rm -f ~/$_turns_work/turn-\$_k.pid && rmdir ~/$_turns_work/turn-\$_k 2>/dev/null; done; true"

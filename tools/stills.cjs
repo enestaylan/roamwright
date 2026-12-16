@@ -328,22 +328,24 @@ async function sweepLand(
     'console',
     m => (m.type() === 'error' || m.type() === 'warning') && said.push(m.type().toUpperCase() + ' ' + m.text().slice(0, 300)),
   );
-  await driver.enter(page, driver.routeUrl(address));
-  await page.waitForTimeout(3500);
+  const canvasId = driver.canvasSelector.replace(/^#/, '');
+  const prepareLand = async () => {
+    await driver.enter(page, driver.routeUrl(address));
+    await page.waitForTimeout(3500);
+    await page.evaluate(
+      ([d, cId, hr]) => {
+        const app = window[d];
+        for (const el of document.body.children) if (el.id !== cId) el.style.visibility = 'hidden';
+        app.holdQuality(true);
+        app.env.flow = false;
+        if (hr !== '') app.env.time = +hr;
+      },
+      [driver.contract, canvasId, hourText],
+    );
+  };
+  await prepareLand();
   const standAt = typeof at === 'function' ? await at(page) : at;
   const coords = Array.isArray(standAt) ? standAt : String(standAt).split(',').map(Number);
-
-  const canvasId = driver.canvasSelector.replace(/^#/, '');
-  await page.evaluate(
-    ([d, cId, hr]) => {
-      const app = window[d];
-      for (const el of document.body.children) if (el.id !== cId) el.style.visibility = 'hidden';
-      app.holdQuality(true);
-      app.env.flow = false;
-      if (hr !== '') app.env.time = +hr;
-    },
-    [driver.contract, canvasId, hourText],
-  );
 
   const centre =
     coords.length === 2 && coords.every(Number.isFinite)
@@ -357,6 +359,9 @@ async function sweepLand(
 
   const stills = [];
   for (const stand of stands) {
+    if (stills.length && driver.yieldIfGate && (await driver.yieldIfGate({ page })).yielded) {
+      await prepareLand();
+    }
     for (const [quarter, dx, dz] of quarters) {
       await page.evaluate(
         ({ d, x, z, up, reach, dx, dz }) => {
