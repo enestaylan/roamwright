@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints } from './ground-square-arrays.js';
+import { createFarTerrain } from './far-terrain.js';
 import { terrainExtension } from './terrain-extension.js';
 
 export { GROUND_GRAIN_METRES, groundSquareArrays, shadeGroundPoints };
@@ -157,16 +158,18 @@ export async function groundSquareGeometryAsync({ centerX, centerZ, size, segmen
 }
 
 // The skirt's flat rings round the square, and the square's vertex under each of its first ring's points.
-function flatSkirt(centerX, centerZ, size, segments, reach) {
-  const { positions, indices, boundary } = terrainExtension({ centerX, centerZ, size, segments, reach }),
+function flatSkirt(options) {
+  const { positions, indices, boundary } = terrainExtension({ ...options, relief: !!options.landscape }),
     geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setIndex(new THREE.BufferAttribute(indices, 1));
-  return { geometry, boundary };
+  const { heightAt, tint } = options.landscape ? createFarTerrain(options, options.landscape) : options;
+  return { geometry, boundary, heightAt, tint };
 }
 
 // The skirt's first ring takes the square's normals, so no seam shows where they meet.
 function matchEdge(skirt, square, boundary) {
+  if (!square) return;
   const normals = skirt.attributes.normal,
     edge = square.attributes.normal;
   for (let i = 0; i < boundary.length; i++) normals.copyAt(i, edge, boundary[i]);
@@ -175,12 +178,14 @@ function matchEdge(skirt, square, boundary) {
 /**
  * The ground round a square of ground ({@link groundSquareGeometry}'s `square`) out to `reach` metres from its middle: square
  * rings growing outwards, the first on the square's own edge (the same points, heights and normals, so no seam shows), shaped
- * and coloured by the same functions. Few triangles (rings by eight times `segments`).
- * @param {object} options As {@link groundSquareGeometry}, with `square` (its geometry) and `reach` (metres from the middle).
+ * and coloured by the same functions or blended into a seeded landscape beyond the edge. Fewer cells per ring as the distance grows.
+ * @param {object} options As {@link groundSquareGeometry}, with optional `square` (omit for a built rim without a ground mesh) and `reach` (metres from the middle).
+ * @param {object} [options.landscape] Relief and palette options for {@link createFarTerrain}.
  * @returns {THREE.BufferGeometry}
  */
-export function groundSkirtGeometry({ square, centerX, centerZ, size, segments, reach, heightAt, tint }) {
-  const { geometry, boundary } = flatSkirt(centerX, centerZ, size, segments, reach);
+export function groundSkirtGeometry(options) {
+  const { square } = options;
+  const { geometry, boundary, heightAt, tint } = flatSkirt(options);
   shapeGroundGeometry(geometry, heightAt, tint);
   geometry.computeVertexNormals();
   matchEdge(geometry, square, boundary);
@@ -192,8 +197,9 @@ export function groundSkirtGeometry({ square, centerX, centerZ, size, segments, 
  * @param {object} options As {@link groundSkirtGeometry}, with `breathe` (gives a frame back).
  * @returns {Promise<THREE.BufferGeometry>}
  */
-export async function groundSkirtGeometryAsync({ square, centerX, centerZ, size, segments, reach, heightAt, tint, breathe }) {
-  const { geometry, boundary } = flatSkirt(centerX, centerZ, size, segments, reach);
+export async function groundSkirtGeometryAsync(options) {
+  const { square, breathe } = options;
+  const { geometry, boundary, heightAt, tint } = flatSkirt(options);
   await shapeGroundGeometryAsync(geometry, heightAt, tint, breathe);
   await breathe();
   await computeNormalsAsync(geometry, breathe);

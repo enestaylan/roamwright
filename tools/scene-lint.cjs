@@ -2,8 +2,8 @@
 // Walks a scene's timed step array, camera keys, narration captions, and catalog marker positions
 // to flag out-of-order steps or camera keys, overlapping/too-close scene markers, impossible
 // walking/riding speeds, sliding moves, out-of-reach hand actions, long strike run-ins, empty
-// carry poses, overlapping standing actors, mid-scene hour shifts, distant or fast cameras,
-// over-fast caption reading speeds, and cues past the scene's duration.
+// carry poses, unknown acts or poses used as acts, missing/orphaned markers, overlapping standing actors,
+// mid-scene hour shifts, distant or fast cameras, over-fast caption reading speeds, and cues past the scene's duration.
 //
 //   const { lintCatalog, lintMarkers, formatLintReport, parseSceneLintArgs } = require('roamwright/tools/scene-lint.cjs');
 //
@@ -42,7 +42,7 @@ const DEFAULT_LIMITS = Object.freeze({
 
 /** Default finding kinds treated as hard errors (exit 1 when present). */
 const DEFAULT_ERRORS = Object.freeze(
-  new Set(['FAST', 'SLIDE', 'REACH', 'EMPTY', 'OVERLAP', 'HOUR', 'LATE', 'HORSE', 'CAPTIME', 'ORDER', 'MARKER']),
+  new Set(['FAST', 'SLIDE', 'REACH', 'EMPTY', 'ACT', 'OVERLAP', 'HOUR', 'LATE', 'HORSE', 'CAPTIME', 'ORDER', 'MARKER']),
 );
 const HORSE_CUES = new Set(['rear', 'stamp', 'founder', 'bolt', 'lead', 'hold', 'throw', 'body']);
 
@@ -84,6 +84,39 @@ function parseSceneLintArgs(argv) {
   };
 }
 
+// Case-insensitive edit distance catches misspelled camel-case acts without making the suggested spelling lowercase.
+function editDistance(a, b) {
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+function nearestAct(name, actions) {
+  let nearest = null;
+  let distance = Infinity;
+  let extendsName = false;
+  const sought = String(name).toLowerCase();
+  for (const action of actions) {
+    const candidate = action.toLowerCase();
+    const d = editDistance(sought, candidate);
+    const extendsSought = candidate.startsWith(sought) || sought.startsWith(candidate);
+    // A longer form of the same act is more useful than a shorter, unrelated word a single edit closer.
+    const score = d - (extendsSought ? 2 : 0);
+    if (score < distance || (score === distance && extendsSought && !extendsName)) {
+      nearest = action;
+      distance = score;
+      extendsName = extendsSought;
+    }
+  }
+  return nearest;
+}
+
 /**
  * Lints a single scene script for physically impossible motions, camera violations, and caption pacing.
  *
@@ -91,11 +124,13 @@ function parseSceneLintArgs(argv) {
  * @param {object} [options]
  * @param {(id: string, cast: object) => boolean} [options.isOnFoot] Returns true when the cast member is on foot (default: always true).
  * @param {(id: string) => string | undefined} [options.actorKind] Returns a non-human creature kind if applicable (default: undefined).
+ * @param {(id: string, cast: object) => Iterable<string>} [options.actorActions] Act names the actor can play; omitted disables act-name checks.
+ * @param {(id: string, cast: object) => Iterable<string>} [options.actorPoses] Pose names the actor can hold; omitted disables pose-as-act diagnostics.
  * @param {Partial<typeof DEFAULT_LIMITS>} [options.limits] Threshold overrides.
  * @param {Partial<typeof DEFAULT_VERBS>} [options.verbs] World-specific verb names and hand-reach table.
  * @returns {Array<{ kind: string, t: number, text: string }>}
  */
-function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, limits = {}, verbs = {} } = {}) {
+function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, actorActions, actorPoses, limits = {}, verbs = {} } = {}) {
   const cfg = { ...DEFAULT_LIMITS, ...limits };
   const v = { ...DEFAULT_VERBS, ...verbs, handReach: { ...DEFAULT_VERBS.handReach, ...(verbs.handReach || {}) } };
   const moveVerbs = new Set(v.move);
@@ -107,6 +142,7 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
   const say = (kind, t, text) => found.push({ kind, t, text });
   const cast = event.cast ?? {};
   const rawSteps = event.steps ?? [];
+  const cueNumbers = new Map(rawSteps.map((step, i) => [step, i + 1]));
   for (let i = 1; i < rawSteps.length; i++) {
     const prevT = rawSteps[i - 1][0];
     const currT = rawSteps[i][0];
@@ -181,9 +217,23 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
       }
       at[who] = to;
       busy[who] = t + s[5];
-    } else if (verb === v.act && typeof s[4] === 'string' && v.handReach[s[3]] && known) {
-      const far = apart(who, s[4]);
-      if (far > v.handReach[s[3]]) say('REACH', t, `${who} is to ${s[3]} ${s[4]} from ${far.toFixed(1)} m away`);
+    } else if (verb === v.act) {
+      if (actorActions) {
+        const actions = [...actorActions(who, cast)];
+        const name = s[3];
+        if (!actions.includes(name)) {
+          const poses = actorPoses ? new Set(actorPoses(who, cast)) : new Set();
+          const nearest = nearestAct(name, actions);
+          const suggestion = nearest ? `nearest valid act '${nearest}'` : 'no valid acts are defined';
+          if (poses.has(name))
+            say('ACT', t, `cue ${cueNumbers.get(s)} (${who}) uses pose '${name}' as an act; use 'pose' instead (${suggestion})`);
+          else say('ACT', t, `cue ${cueNumbers.get(s)} (${who}) names unknown act '${name}'; ${suggestion}`);
+        }
+      }
+      if (typeof s[4] === 'string' && v.handReach[s[3]] && known) {
+        const far = apart(who, s[4]);
+        if (far > v.handReach[s[3]]) say('REACH', t, `${who} is to ${s[3]} ${s[4]} from ${far.toFixed(1)} m away`);
+      }
     } else if (verb === v.prop && s[3] === v.propHand) {
       const giver = Object.keys(holds).find(id => holds[id] === who);
       if (giver && s[6] && known) {
@@ -453,19 +503,6 @@ function defaultMarkerOf(event) {
  */
 function lintMarkers(scenes, { markerOf = defaultMarkerOf, limits = {}, only = [] } = {}) {
   const cfg = { ...DEFAULT_LIMITS, ...limits };
-  const bySpace = new Map();
-  for (const entry of scenes) {
-    const event = entry && entry.event ? entry.event : entry;
-    const pos = markerOf ? markerOf(event) : null;
-    if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.z)) continue;
-    const key = pos.space ?? 'default';
-    let list = bySpace.get(key);
-    if (!list) {
-      list = [];
-      bySpace.set(key, list);
-    }
-    list.push({ id: event.id, x: pos.x, z: pos.z, minApart: pos.minApart });
-  }
   const selected = only.length ? new Set(only) : null;
   const findings = new Map();
   const add = (id, text) => {
@@ -476,6 +513,24 @@ function lintMarkers(scenes, { markerOf = defaultMarkerOf, limits = {}, only = [
     }
     list.push({ kind: 'MARKER', t: 0, text });
   };
+  const bySpace = new Map();
+  for (const entry of scenes) {
+    const event = entry && entry.event ? entry.event : entry;
+    const validMarker = event && Array.isArray(event.marker) && event.marker.length >= 2 && event.marker.slice(0, 2).every(Number.isFinite);
+    if (!validMarker) {
+      if (!selected || selected.has(event?.id)) add(event?.id ?? 'unknown scene', 'scene has no finite two-coordinate marker');
+      continue;
+    }
+    const pos = markerOf ? markerOf(event) : null;
+    if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.z)) continue;
+    const key = pos.space ?? 'default';
+    let list = bySpace.get(key);
+    if (!list) {
+      list = [];
+      bySpace.set(key, list);
+    }
+    list.push({ id: event.id, x: pos.x, z: pos.z, minApart: pos.minApart });
+  }
   for (const list of bySpace.values()) {
     for (let i = 0; i < list.length; i++) {
       const a = list[i];
@@ -505,14 +560,29 @@ function lintMarkers(scenes, { markerOf = defaultMarkerOf, limits = {}, only = [
  * @param {Set<string>} [options.errors=DEFAULT_ERRORS] Finding kinds that fail the check.
  * @param {(id: string, cast: object) => boolean} [options.isOnFoot] Passed through to `lintScene`.
  * @param {(id: string) => string | undefined} [options.actorKind] Passed through to `lintScene`.
+ * @param {(id: string, cast: object) => Iterable<string>} [options.actorActions] Passed through to `lintScene`.
+ * @param {(id: string, cast: object) => Iterable<string>} [options.actorPoses] Passed through to `lintScene`.
  * @param {(event: object) => { space: string, x: number, z: number, minApart?: number } | null} [options.markerOf] Passed through to `lintMarkers`.
+ * @param {Array<{ id: string, scene: string }>} [options.offeredMarkers=[]] Place markers and the scene each opens.
  * @param {Partial<typeof DEFAULT_LIMITS>} [options.limits] Passed through to `lintScene` and `lintMarkers`.
  * @param {Partial<typeof DEFAULT_VERBS>} [options.verbs] Passed through to `lintScene`.
  * @returns {{ report: Array<{ id: string, n: number, dur: number, found: Array<{ kind: string, t: number, text: string }> }>, hasErrors: boolean }}
  */
 function lintCatalog(
   scenes,
-  { only = [], errorsOnly = false, errors = DEFAULT_ERRORS, isOnFoot, actorKind, markerOf, limits, verbs } = {},
+  {
+    only = [],
+    errorsOnly = false,
+    errors = DEFAULT_ERRORS,
+    isOnFoot,
+    actorKind,
+    actorActions,
+    actorPoses,
+    markerOf,
+    offeredMarkers = [],
+    limits,
+    verbs,
+  } = {},
 ) {
   const unwrap = entry => (entry && entry.event ? entry.event : entry);
   const all = scenes.map(unwrap);
@@ -522,10 +592,20 @@ function lintCatalog(
     id: event.id,
     n: i + 1,
     dur: event.dur,
-    found: [...lintScene(event, { isOnFoot, actorKind, limits, verbs }), ...(markerFindings.get(event.id) ?? [])].filter(
-      f => !errorsOnly || errors.has(f.kind),
-    ),
+    found: [
+      ...lintScene(event, { isOnFoot, actorKind, actorActions, actorPoses, limits, verbs }),
+      ...(markerFindings.get(event.id) ?? []),
+    ].filter(f => !errorsOnly || errors.has(f.kind)),
   }));
+  const sceneIds = new Set(all.map(event => event.id));
+  for (const marker of offeredMarkers) {
+    if (sceneIds.has(marker.scene)) continue;
+    if (only.length && !only.includes(marker.id) && !only.includes(marker.scene)) continue;
+    const found = [{ kind: 'MARKER', t: 0, text: `offered marker '${marker.id}' names unknown scene '${marker.scene}'` }].filter(
+      f => !errorsOnly || errors.has(f.kind),
+    );
+    if (found.length) report.push({ id: `marker:${marker.id}`, n: report.length + 1, dur: 0, found });
+  }
   const hasErrors = report.some(r => r.found.some(f => errors.has(f.kind)));
   return { report, hasErrors };
 }

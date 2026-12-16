@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import { landscapeGrainGLSL } from './landscape-grain.js';
 import { createNoise } from '../math/noise.js';
 import { createHash } from '../math/random.js';
 import { createSurfaceTextures, fillPixels } from '../math/surface-textures.js';
@@ -80,8 +81,8 @@ function buildPavingGLSL({ rings, strips, pools }) {
       // where the cobbles between the blocks are broken up, beaten earth shows through
       float earth = kind > 1.5 ? smoothstep(0.45, 0.75, texture2D(map, lp * 0.023).g + 0.4 * uFill.y) * uFill.y : 0.0;
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.86, 0.76) * (0.8 + 0.4 * speck), earth);
-      vec3 g1 = texture2D(map, vWP.xz / 9.0).rgb, g2 = texture2D(map, vWP.xz * 0.019 + 0.37).rgb;   // the broad grain every ground has
-      diffuseColor.rgb *= mix(vec3(1.0), g1 * g2 * 2.3, 0.55 + 0.45 * fade);
+      vec3 g1, g2;
+      diffuseColor.rgb *= mix(vec3(1.0), landscapeGrain(map, vWP.xz, g1, g2), 0.55 + 0.45 * fade);
       // a stone's crown: flags flat with worn arrises, cobbles domed; the joints sit lower
       float inside = clamp(gapM / (0.5 * min(sz.x, sz.y)), 0.0, 1.0);
       float crown = kind > 1.5 ? 0.014 * (1.0 - (1.0 - inside) * (1.0 - inside)) : 0.004 * smoothstep(0.0, 0.05, gapM);
@@ -212,7 +213,7 @@ export function createPavedGroundMaterial({
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nvarying vec3 vWP; uniform vec2 uPaveO; uniform vec4 uRing[${cap.rings}], uStripA[${cap.strips}], uStripB[${cap.strips}], uPools[${cap.pools}], uFill;\nfloat pvH = 0.0, pvRough = 0.9, pvWet = 0.0, pvPool = 0.0;`,
+        `#include <common>\n${landscapeGrainGLSL}\nvarying vec3 vWP; uniform vec2 uPaveO; uniform vec4 uRing[${cap.rings}], uStripA[${cap.strips}], uStripB[${cap.strips}], uPools[${cap.pools}], uFill;\nfloat pvH = 0.0, pvRough = 0.9, pvWet = 0.0, pvPool = 0.0;`,
       )
       .replace('#include <map_fragment>', pavingGLSL)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n      roughnessFactor = pvRough;')
