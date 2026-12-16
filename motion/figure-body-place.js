@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { lerp } from '../math/scalar.js';
 import { solveCollapseBiomechanics, stepCloakBillow } from './action-dynamics.js';
-import { fallSideWithRoom, solveRecumbentSlope } from './biped-posture.js';
+import { fallSideWithRoom, solveRecumbentSlope } from './biped-lie-ground.js';
 import { horseUnderRider } from './figure-mount.js';
 import { LIE, TRUNK } from './figure-pose-table.js';
 

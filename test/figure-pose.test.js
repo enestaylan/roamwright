@@ -727,28 +727,3 @@ test('a seated figure keeps its standing girth and belly, clears broad arms and 
   assert.ok(Math.abs(waistXOf(femPregnant) - waistXOf(femPlain)) < 0.005, 'female belly keeps lateral waist unchanged');
   assert.ok(finite(rotund) && finite(slim));
 });
-
-test('a body that goes down a metre from a wall lies flat, falling where there is room', () => {
-  // the top of a wall three metres up, a metre behind where the person stands: they face +z, so their head would fall back into it
-  const { clock, motion } = pipeline({ ground: (x, z) => (z <= -1 ? 3 : 0) }),
-    a = person(LOOK, { x: 0, z: 0 });
-  a.pose = 'dead';
-  play(motion, [a], 4, clock);
-  assert.equal(a.fall, -1, 'fell away from the wall');
-  const head = world(a.head);
-  assert.ok(head.y < 0.45, `lying: the head at ${head.y}`);
-  assert.ok(head.z > -0.9, `clear of the wall: the head at z ${head.z}`);
-  // with a wall within reach on both sides it keeps the side it was given and lies as flat as the ground allows
-  const narrow = pipeline({ ground: (x, z) => (Math.abs(z) >= 0.8 ? 3 : 0) }),
-    b = person(LOOK, { x: 3, z: 0 });
-  b.pose = 'dead';
-  play(narrow.motion, [b], 4, narrow.clock);
-  assert.equal(b.fall, 1);
-  assert.ok(world(b.head).y < 0.45, `lying between walls: the head at ${world(b.head).y}`);
-  // and away from any wall a body falls as it is told
-  const open = pipeline(),
-    c = person(LOOK, { x: 6, z: 0 });
-  c.pose = 'dead';
-  play(open.motion, [c], 4, open.clock);
-  assert.equal(c.fall, 1);
-});

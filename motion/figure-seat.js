@@ -7,7 +7,8 @@
  * @module
  */
 import { clamp, lerp } from '../math/scalar.js';
-import { restingPostureDrift, solveCrawlSlope, solveRecumbentSlope } from './biped-posture.js';
+import { solveCrawlSlope, solveRecumbentSlope } from './biped-lie-ground.js';
+import { restingPostureDrift } from './biped-posture.js';
 import { solveTwoBone } from '../math/two-bone.js';
 import {
   ANKLE,

@@ -6,9 +6,8 @@ import {
   solveGarmentDrape,
   solveListenerPosture,
   solvePostureTransition,
-  solveRecumbentSlope,
-  stepAhead,
 } from '../motion/biped-posture.js';
+import { solveRecumbentSlope, stepAhead } from '../motion/biped-lie-ground.js';
 
 test('solvePostureTransition pitches trunk forward when rising from a seat or kneel', () => {
   const idle = solvePostureTransition(0, 0, 0, 0, 0.4, {});

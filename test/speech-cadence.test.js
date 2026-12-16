@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { solveCrawlSlope, solveGarmentDrape, solveListenerPosture, solveRecumbentSlope } from '../motion/biped-posture.js';
+import { solveCrawlSlope, solveRecumbentSlope } from '../motion/biped-lie-ground.js';
+import { solveGarmentDrape, solveListenerPosture } from '../motion/biped-posture.js';
 import { compileSpeechCadence, createSpeechSchedule, sampleSpeechCadence } from '../motion/speech-cadence.js';
 
 test('compileSpeechCadence distinguishes open, wide, and rounded vowels with clause pauses', () => {
