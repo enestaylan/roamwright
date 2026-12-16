@@ -288,16 +288,33 @@ if [ -n "$REPO2" ]; then
   BASE2="http://localhost:$PORT2/"
 fi
 # step_failed <what>: a step before the tool starts that failed says which, so a check's log is never empty on a failure
+STAGE_TOKEN=
+release_stage() {
+  [ -n "${STAGE_TOKEN:-}" ] || return 0
+  _st=$STAGE_TOKEN
+  STAGE_TOKEN=
+  ssh -o BatchMode=yes -o ConnectTimeout=5 "$HOST" "sh ~/$WORK_DIR/servers.sh unstage $SLOT $_st${SLOT2:+; sh ~/$WORK_DIR/servers.sh unstage $SLOT2 $_st}" >/dev/null 2>&1 || true
+}
 step_failed() {
+  release_stage
   echo "$NAME: $1 failed (host $HOST, slot $SLOT): nothing ran" >&2
   exit 1
 }
+# Validate rsync sources locally before touching the remote slot, so an empty or unbuilt tree fails immediately with a clear reason.
+[ -f "$REPO/index.html" ] || step_failed "finding the built page ($REPO/index.html missing)"
+[ -z "$REPO2" ] || [ -f "$REPO2/index.html" ] || step_failed "finding the second built page ($REPO2/index.html missing)"
+[ -d "$TOOLS" ] && [ -n "$(find "$TOOLS" -maxdepth 1 -name '*.cjs' -print -quit 2>/dev/null)" ] || step_failed "finding the world's tools ($TOOLS has no *.cjs files)"
+# Install servers.sh and register a staging lease on each slot BEFORE creating/syncing files so no concurrent cleanup can wipe the slot mid-staging.
+ssh "$HOST" "mkdir -p ~/$WORK_DIR/tmp" && rsync -az "$ENGINE_TOOLS_DIR/servers.sh" "$HOST:$WORK_DIR/servers.sh" || step_failed "sending servers.sh"
+STAGE_TOKEN="s-$$-$(perl -MTime::HiRes=time -e 'printf "%d", int(time * 1000)')"
+ssh "$HOST" "sh ~/$WORK_DIR/servers.sh stage $SLOT $STAGE_TOKEN${SLOT2:+ && sh ~/$WORK_DIR/servers.sh stage $SLOT2 $STAGE_TOKEN}" || step_failed "staging slot $SLOT"
+trap 'release_stage; exit 143' HUP INT TERM
 # send_build <checkout> <its slot folder there>: the built page, its libraries and the server that serves them
 send_build() {
   serve_script=$(serve_of "$1") || return 1
-  ssh "$HOST" "mkdir -p ~/$WORK_DIR/tmp $2/serve $2/tools" &&
+  ssh "$HOST" "mkdir -p ~/$WORK_DIR/tmp ~/$2/serve ~/$2/tools ~/$2/out" &&
     rsync -az "$1/index.html" "$serve_script" "$HOST:$2/serve/" && rsync -az --delete "$1/vendor/" "$HOST:$2/serve/vendor/" || return 1
-  if [ -d "$1/app" ]; then rsync -az --delete "$1/app/" "$HOST:$2/serve/app/"; else ssh "$HOST" "rm -rf $2/serve/app"; fi
+  if [ -d "$1/app" ]; then rsync -az --delete "$1/app/" "$HOST:$2/serve/app/"; else ssh "$HOST" "rm -rf ~/$2/serve/app"; fi
 }
 send_build "$REPO" "$WORK" || step_failed "sending the built page, its libraries and server ($REPO)"
 [ -z "$REPO2" ] || send_build "$REPO2" "$WORK_DIR/$SLOT2" || step_failed "sending the second build ($REPO2)"
@@ -306,11 +323,13 @@ if [ -n "$SITED" ] && [ -n "${RUNNER_SITE_BUILT:-}" ]; then
   # must hold the page served, or the site would be another build's.
   there=$(ssh "$HOST" "cksum <~/$RUNNER_SITE_BUILT/index.html" 2>/dev/null)
   [ -n "$there" ] && [ "$there" = "$(cksum <"$REPO/index.html")" ] || {
+    release_stage
     echo "$NAME: ~/$RUNNER_SITE_BUILT on $HOST did not build this page: build it there first (remote-make.sh)" >&2
     exit 1
   }
   ssh "$HOST" "cd ~/$RUNNER_SITE_BUILT && rm -rf ~/$WORK/serve/$SITE_SUBDIR &&
     PATH=\$HOME/${RUNNER_SITE_BUILT%/*}/bin:/opt/homebrew/bin:\$PATH node $SITE_SCRIPT index.html ~/$WORK/serve/$SITE_SUBDIR >/dev/null" || {
+    release_stage
     echo "$NAME: the site could not be written there ($SITE_SCRIPT in ~/$RUNNER_SITE_BUILT)" >&2
     exit 1
   }
@@ -330,7 +349,7 @@ fi
 case " $SOURCE_TOOLS " in
   *" ${1##*/} "*)
     for dir in $SOURCE_DIRS; do
-      ssh "$HOST" "mkdir -p $WORK/serve/$dir" && rsync -az --delete "$REPO/$dir/" "$HOST:$WORK/serve/$dir/" || step_failed "sending the source folder $dir"
+      ssh "$HOST" "mkdir -p ~/$WORK/serve/$dir" && rsync -az --delete "$REPO/$dir/" "$HOST:$WORK/serve/$dir/" || step_failed "sending the source folder $dir"
     done
     ;;
 esac
@@ -341,7 +360,6 @@ carried=$?
 rm -rf "$ENGINE_TOOLS"
 [ "$carried" = 0 ] || step_failed "carrying the engine's tools"
 [ -n "${RUNNER_EXTRA:-}" ] && { rsync -az --include='*.cjs' --exclude='*' "$RUNNER_EXTRA/" "$HOST:$WORK/tools/" || step_failed "sending RUNNER_EXTRA's tools"; }
-rsync -az "$ENGINE_TOOLS_DIR/servers.sh" "$HOST:$WORK_DIR/servers.sh" || step_failed "sending servers.sh"
 # The Playwright the tools drive there: the work folder's own, or with RUNNER_PW_CARRY=1 this Mac's (<ENV>_PW, the package or its
 # playwright-core) and its Chromium builds, sent once, for a tool that needs the same browser on both Macs (Chrome for Testing).
 PW_THERE="\$HOME/$WORK_DIR/pw/playwright-core"
@@ -350,6 +368,7 @@ if [ -n "${RUNNER_PW_CARRY:-}" ]; then
   eval "PW_HERE=\"\${${ENV_PREFIX}_PW:-}\""
   [ -f "$PW_HERE/../playwright-core/browsers.json" ] && PW_HERE=$(cd "$PW_HERE/../playwright-core" && pwd)
   [ -f "$PW_HERE/browsers.json" ] || {
+    release_stage
     echo "$NAME: RUNNER_PW_CARRY needs ${ENV_PREFIX}_PW naming this Mac's Playwright" >&2
     exit 2
   }
@@ -361,49 +380,57 @@ if [ -n "${RUNNER_PW_CARRY:-}" ]; then
   shell_folder=$(printf '%s\n' $browsers | grep '^chromium_headless_shell-' | head -1)
   SHELL_THERE="\$HOME/$WORK_DIR/pw/browsers/$shell_folder/chrome-headless-shell-mac-arm64/chrome-headless-shell"
 fi
+TOOL_FILE=$(printf '%s' "${1:-}" | sed "s/'/'\\\\''/g")
 ARGS=""
 for a in "$@"; do ARGS="$ARGS '$(printf '%s' "$a" | sed "s/'/'\\\\''/g")'"; done
 # the slots' servers are let go together when the run ends (servers.sh done)
-LET_GO="sh ~/$WORK_DIR/servers.sh done $SLOT \$\$;${SLOT2:+ sh ~/$WORK_DIR/servers.sh done $SLOT2 \$\$;}"
+LET_GO="sh ~/$WORK_DIR/servers.sh done $SLOT \$\$; sh ~/$WORK_DIR/servers.sh unstage $SLOT $STAGE_TOKEN;${SLOT2:+ sh ~/$WORK_DIR/servers.sh done $SLOT2 \$\$; sh ~/$WORK_DIR/servers.sh unstage $SLOT2 $STAGE_TOKEN;}"
 ssh "$HOST" "
   echo \"$NAME: on \$(hostname -s) ($HOST), slot $SLOT${SLOT2:+ beside $SLOT2}, load \$(sysctl -n vm.loadavg)\"
-  # serve <slot> <port>: the slot's server, started unless it already runs there
-  serve() {
-    cd ~/$WORK_DIR/\$1/serve || exit 1
-    sh ~/$WORK_DIR/servers.sh use \$1 \$\$
-    held=\$(lsof -tiTCP:\$2 -sTCP:LISTEN 2>/dev/null | head -1)
-    if [ -n \"\$held\" ]; then
-      serves=\$(lsof -a -p \$held -d cwd -Fn 2>/dev/null | grep '^n' | cut -c2-)
-      [ \"\$serves\" = \"\$HOME/$WORK_DIR/\$1/serve\" ] || { echo \"$NAME: port \$2 is held by a server of \$serves, not slot \$1's: take a free port, or stop that server if it is a stale one of this project\"; exit 1; }
-    else
-      (perl -MPOSIX=setsid -e 'setsid(); exec @ARGV' -- python3 serve.py \$2 </dev/null >/dev/null 2>&1 &); sleep 1
-    fi
-  }
+  # Register live ownership before releasing the staging lease so no cleanup window exists between staging and running.
+  sh ~/$WORK_DIR/servers.sh use $SLOT \$\$ && sh ~/$WORK_DIR/servers.sh unstage $SLOT $STAGE_TOKEN
+  ${SLOT2:+sh ~/$WORK_DIR/servers.sh use $SLOT2 \$\$ && sh ~/$WORK_DIR/servers.sh unstage $SLOT2 $STAGE_TOKEN}
   [ -n \"${RUNNER_KEEP:-}\" ] && mkdir -p ~/$WORK && touch ~/$WORK/keep
-  sh ~/$WORK_DIR/servers.sh sweep
-  serve $SLOT $PORT
-  ${SLOT2:+serve $SLOT2 $PORT2}
-  $SWEEP
   _rw_done=0
   if [ $KIND = measure ] && [ -z \"${RUNNER_HELD:-}\" ]; then
-    _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-\$\$; $RELEASE_HOLD; }
-    trap '_rw_clean' EXIT
-    trap '_rw_clean; exit 129' HUP
-    trap '_rw_clean; exit 130' INT
-    trap '_rw_clean; exit 143' TERM
-    $WATCH_PARENT
+    _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR 2>/dev/null || cd; $LET_GO rm -rf ~/$WORK_DIR/tmp/run-\$\$; $RELEASE_HOLD; }
+  else
+    _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR 2>/dev/null || cd; $LET_GO rm -rf ~/$WORK_DIR/tmp/run-\$\$; $RELEASE_TURN; }
+  fi
+  trap '_rw_clean' EXIT
+  trap '_rw_clean; exit 129' HUP
+  trap '_rw_clean; exit 130' INT
+  trap '_rw_clean; exit 143' TERM
+  $WATCH_PARENT
+  # serve <slot> <port>: the slot's server, started in a subshell so this shell never sits inside a slot subfolder
+  serve() {
+    (
+      cd ~/$WORK_DIR/\$1/serve || exit 1
+      held=\$(lsof -tiTCP:\$2 -sTCP:LISTEN 2>/dev/null | head -1)
+      if [ -n \"\$held\" ]; then
+        serves=\$(lsof -a -p \$held -d cwd -Fn 2>/dev/null | grep '^n' | cut -c2-)
+        [ \"\$serves\" = \"\$HOME/$WORK_DIR/\$1/serve\" ] || { echo \"$NAME: port \$2 is held by a server of \$serves, not slot \$1's: take a free port, or stop that server if it is a stale one of this project\"; exit 1; }
+      else
+        (perl -MPOSIX=setsid -e 'setsid(); exec @ARGV' -- python3 serve.py \$2 </dev/null >/dev/null 2>&1 &); sleep 1
+      fi
+    )
+  }
+  sh ~/$WORK_DIR/servers.sh sweep
+  serve $SLOT $PORT || exit 1
+  ${SLOT2:+serve $SLOT2 $PORT2 || exit 1}
+  $SWEEP
+  if [ $KIND = measure ] && [ -z \"${RUNNER_HELD:-}\" ]; then
     $HOLD_TURNS
   else
-    _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR && $LET_GO rm -rf ~/$WORK_DIR/tmp/run-\$\$; $RELEASE_TURN; }
-    trap '_rw_clean' EXIT
-    trap '_rw_clean; exit 129' HUP
-    trap '_rw_clean; exit 130' INT
-    trap '_rw_clean; exit 143' TERM
-    $WATCH_PARENT
     $TAKE_TURN
   fi
+  if [ ! -d ~/$WORK/serve ] || [ ! -d ~/$WORK/tools ] || { [ -n '$TOOL_FILE' ] && [ ! -f ~/$WORK/tools/'$TOOL_FILE' ]; }; then
+    echo \"$NAME: slot folder ~/$WORK/tools or serve missing before tool start (host $HOST, slot $SLOT)\" >&2
+    exit 1
+  fi
   mkdir -p ~/$WORK_DIR/tmp/run-\$\$
-  cd ~/$WORK/tools && rm -rf ../out && mkdir -p ../out
+  cd ~/$WORK/tools || { echo \"$NAME: slot folder ~/$WORK/tools missing (host $HOST, slot $SLOT)\" >&2; exit 1; }
+  rm -rf ../out && mkdir -p ../out || exit 1
   TMPDIR=\$HOME/$WORK_DIR/tmp/run-\$\$ PATH=/opt/homebrew/bin:\$PATH PLAYWRIGHT_BROWSERS_PATH=\$HOME/$WORK_DIR/pw/browsers \
     env \
     \"${ENV_PREFIX}_PW=$PW_THERE\" \
@@ -415,10 +442,11 @@ ssh "$HOST" "
     node $ARGS
 " </dev/null &
 _ssh=$!
-trap 'kill "$_ssh" 2>/dev/null; wait "$_ssh" 2>/dev/null; exit 143' HUP INT TERM
+trap 'kill "$_ssh" 2>/dev/null; wait "$_ssh" 2>/dev/null; release_stage; exit 143' HUP INT TERM
 wait "$_ssh"
 STATUS=$?
 trap - HUP INT TERM
-mkdir -p "$OUT" && rsync -az "$HOST:$WORK/out/" "$OUT/" 2>/dev/null
+STAGE_TOKEN=
+mkdir -p "$OUT" && rsync -az "$HOST:$WORK/out/" "$OUT/" >/dev/null 2>&1 || true
 [ -z "${RUNNER_KEEP:-}" ] && ssh -o BatchMode=yes "$HOST" "sh ~/$WORK_DIR/servers.sh clean $SLOT${SLOT2:+; sh ~/$WORK_DIR/servers.sh clean $SLOT2}" >/dev/null 2>&1 || true
 exit $STATUS
