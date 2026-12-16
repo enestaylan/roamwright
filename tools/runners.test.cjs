@@ -1018,6 +1018,8 @@ test('ios-sim.sh marks a measurement inconclusive instead of failing when host l
   fs.mkdirSync(repo, { recursive: true });
   fs.writeFileSync(path.join(repo, 'index.html'), '');
   const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
+  // A headless browser elsewhere on this Mac (a gate's browser checks, another lane) must not hold this test's turn.
+  stub('pgrep', '#!/bin/sh\nexit 1\n');
   stub(
     'xcrun',
     `#!/bin/sh
