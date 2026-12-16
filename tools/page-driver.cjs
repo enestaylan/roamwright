@@ -12,6 +12,7 @@
 const fs = require('fs'),
   os = require('os'),
   path = require('path');
+const { yieldRemoteTurn } = require('./remote-yield.cjs');
 
 function npxCached(name) {
   const root = path.join(os.homedir(), '.npm', '_npx');
@@ -42,7 +43,7 @@ function npxCached(name) {
  * @param {string} [options.canvasSelector='#c'] CSS selector of the WebGL canvas element.
  * @returns {{ chromium: object, shell: string, BASE: string, OUT: string, GPU: object, env: string, debug: string, contract: string,
  *   storagePrefix: string, canvasSelector: string, titleId: string, startId: string, crossingClass: string, printLog: Function, installCuts: Function, longRun: Function,
- *   enter: Function, routeUrl: Function, clearView: Function, closeBrowser: Function, applyStorage: Function }}
+ *   yieldIfGate: Function, enter: Function, routeUrl: Function, clearView: Function, closeBrowser: Function, applyStorage: Function }}
  */
 function createPageDriver({
   env = 'ROAMWRIGHT',
@@ -177,15 +178,32 @@ function createPageDriver({
   // Mac's graphics card busy for an hour. A run is stopped after <ENV>_MOST_S seconds (30 minutes unless set); a long run says
   // so itself (longRun).
   let stopAt = 0;
-  function longRun(seconds) {
+  let stopSeconds = 0;
+  let stopDeadline = 0;
+  function scheduleLongRun(delayMs, secondsLabel) {
     clearTimeout(stopAt);
+    stopDeadline = Date.now() + delayMs;
     stopAt = setTimeout(() => {
-      console.error(`FAILED: the run passed ${seconds} s and was stopped (${env}_MOST_S sets the limit)`);
+      console.error(`FAILED: the run passed ${secondsLabel} s and was stopped (${env}_MOST_S sets the limit)`);
       process.exit(3);
-    }, seconds * 1000);
+    }, delayMs);
     stopAt.unref();
   }
+  function longRun(seconds) {
+    stopSeconds = seconds;
+    scheduleLongRun(seconds * 1000, seconds);
+  }
   longRun(+process.env[env + '_MOST_S'] || 1800);
+
+  // Yields the remote turn when a priority gate or waiter arrives, extending longRun's deadline by the waited time.
+  async function yieldIfGate(options = {}) {
+    const res = await yieldRemoteTurn(options);
+    if (res.yielded && res.waitedMs > 0 && stopDeadline > 0) {
+      const remaining = Math.max(1000, stopDeadline - Date.now() + res.waitedMs);
+      scheduleLongRun(remaining, stopSeconds);
+    }
+    return res;
+  }
 
   // Opens `url` (when given), waits for the title screen or a direct crossing, clicks the start button if needed, and
   // waits until `window[contract].state.mode === 'play'`. Pass `url = null` after `page.reload()` to reuse the current page.
@@ -194,7 +212,10 @@ function createPageDriver({
     url,
     { waitUntil = 'domcontentloaded', titledMs = 120000, readyMs = 180000, button = startId, direct = false, polling } = {},
   ) {
-    if (url != null) await page.goto(url, waitUntil ? { waitUntil } : undefined);
+    if (url != null) {
+      await yieldIfGate({ page });
+      await page.goto(url, waitUntil ? { waitUntil } : undefined);
+    }
     if (!direct) {
       const waitOptions = polling ? { timeout: titledMs, polling } : { timeout: titledMs };
       await page.waitForFunction(
@@ -274,6 +295,7 @@ function createPageDriver({
     printLog,
     installCuts,
     longRun,
+    yieldIfGate,
     enter,
     routeUrl,
     clearView,

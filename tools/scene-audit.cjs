@@ -455,6 +455,13 @@ async function runSceneAudit(
       }
       const results = [];
       for (const scene of scenes) {
+        if (!landLost && driver.yieldIfGate && page && (await driver.yieldIfGate({ page })).yielded) {
+          try {
+            await ensureLand(land);
+          } catch (error) {
+            landLost = `land could not be reloaded after gate yield: ${describeError(error)}`;
+          }
+        }
         if (landLost) {
           const result = failedAuditResult(scene, landLost);
           report.scenes.push(result);
