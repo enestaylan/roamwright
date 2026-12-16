@@ -21,10 +21,10 @@
  * where it plays (`active`, `inScene`, `space`, `built`, `primary`); and what the pipeline keeps on it from frame to frame, made
  * with these starting values: `phase`, `seed` and `breath` (its own draws), `weightRate`, `blinkIn`, `joints` (eight 0s),
  * `expression` (four 0s), `legsOff`, `seated`, `standing`, `armed`, `holding`, `speech`, `wrist`, `couch`, `shieldUp`, `hip`
- * (NaN), `feet` and `footGround` (null), `cloakAt` (0.05), `act`, `grasp`, `ges`, `gesDraw`, `slide` (undefined), `fall` (1),
+ * (NaN), `feet` and `footGround` (null), `cloakAt` (0.05), `act`, `grasp`, `ges`, `gesDraw`, `slide` (undefined), `fall` (1, the side a body goes down on),
  * `headYaw`, `headPitch`, `headYawV`, `headPitchV`, `headWait`, `lookYaw`, `lookPitch`, `eyeYaw`, `eyePitch`, `hairX`, `hairXV`,
  * `hairZ`, `hairZV`, `gearX`, `gearXV`, `fwdWas`, `bowPull`, `loosed`, `hooked`, `bowHum`, `mounting`, `beside`, `effort`,
- * `shoulders`, `unconscious`, `link`, `hosting`, `carryingProp` (0, false or null unless said). figureActor makes one.
+ * `fallSided` (whether that side has been read against the ground for room), `shoulders`, `unconscious`, `link`, `hosting`, `carryingProp` (0, false or null unless said). figureActor makes one.
  * @module
  */
 import { createArmReach } from './arm-reach.js';
@@ -195,6 +195,7 @@ function figureActor(
     gesDraw: null,
     slide: undefined,
     fall: 1,
+    fallSided: false,
     headYaw: 0,
     headPitch: 0,
     headYawV: 0,

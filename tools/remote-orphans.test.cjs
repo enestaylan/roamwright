@@ -138,14 +138,19 @@ test('turns.sh: SWEEP takes back turns and turn-held whose "<pid> <host>" names 
 
 test('remote-runner.sh: killing the local side ends the remote run and frees turn-held, turns and waiters within 5 s', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-orphan-runner-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const slot = path.basename(root);
+  const leakedSlot = path.join(process.cwd(), 'rw-work', slot);
+  t.after(() => {
+    fs.rmSync(root, { recursive: true, force: true });
+    assert.ok(!fs.existsSync(leakedSlot), `the test slot escaped the temporary home: ${leakedSlot}`);
+  });
   const home = path.join(root, 'remote-home');
   const work = path.join(home, 'rw-work');
   const bin = path.join(root, 'bin');
   const gameTools = path.join(root, 'game-tools');
   const sshPidFile = path.join(root, 'ssh.pid');
   const nodePidFile = path.join(root, 'node.pid');
-  for (const dir of [path.join(work, 'test', 'serve'), path.join(work, 'test', 'tools'), bin, gameTools]) {
+  for (const dir of [path.join(work, slot, 'serve'), path.join(work, slot, 'tools'), bin, gameTools]) {
     fs.mkdirSync(dir, { recursive: true });
   }
   fs.copyFileSync(path.join(TOOLS, 'servers.sh'), path.join(work, 'servers.sh'));
@@ -157,7 +162,7 @@ test('remote-runner.sh: killing the local side ends the remote run and frees tur
   const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
   // Real node runs probe.cjs on the remote side (remote-runner.sh puts /opt/homebrew/bin first on PATH).
   fs.writeFileSync(
-    path.join(work, 'test', 'tools', 'probe.cjs'),
+    path.join(work, slot, 'tools', 'probe.cjs'),
     `require('node:fs').writeFileSync(${quote(nodePidFile)}, String(process.pid)); setTimeout(() => {}, 60000);\n`,
   );
   const remoteShell = fs.existsSync('/bin/zsh') ? '/bin/zsh' : 'sh';
@@ -194,7 +199,7 @@ wait "$child"
     RUNNER_MAIN_CHECKOUT: root,
     RUNNER_WORK_DIR: 'rw-work',
     RUNNER_HOST: 'remote-box',
-    RUNNER_SLOT: 'test',
+    RUNNER_SLOT: slot,
     RUNNER_OUT: path.join(root, 'out'),
     RUNNER_QUIET_FILE: path.join(root, 'quiet'),
     RUNNER_TURN_HERE: path.join(root, 'turn'),
@@ -202,9 +207,11 @@ wait "$child"
     RUNNER_TURN_POLL: '0.1',
     RUNNER_WATCH_POLL: '0.2',
   };
+  // The fake SSH and rsync inherit the runner's cwd instead of starting in a login directory.
+  const runnerOptions = { cwd: home, stdio: 'ignore' };
 
   // Case 1: SIGKILL kills local runner and fake ssh without signaling the remote process group at all.
-  const run = spawn('sh', [RUNNER, 'probe.cjs'], { env: { ...baseEnv, RUNNER_KIND: 'measure' }, stdio: 'ignore' });
+  const run = spawn('sh', [RUNNER, 'probe.cjs'], { ...runnerOptions, env: { ...baseEnv, RUNNER_KIND: 'measure' } });
   t.after(() => run.kill('SIGKILL'));
   await waitFor(() => fs.existsSync(nodePidFile) && fs.existsSync(path.join(work, 'turn-3.pid')));
   const remotePid = Number(fs.readFileSync(path.join(work, 'turn-held.pid'), 'utf8').trim().split(/\s+/)[0]);
@@ -234,7 +241,7 @@ wait "$child"
 
   // Case 2: SIGTERM on remote-runner.sh forwards to ssh and frees a look turn within 5 s.
   fs.rmSync(nodePidFile, { force: true });
-  const look = spawn('sh', [RUNNER, 'probe.cjs'], { env: { ...baseEnv, RUNNER_KIND: 'look' }, stdio: 'ignore' });
+  const look = spawn('sh', [RUNNER, 'probe.cjs'], { ...runnerOptions, env: { ...baseEnv, RUNNER_KIND: 'look' } });
   t.after(() => look.kill('SIGKILL'));
   await waitFor(() => fs.existsSync(nodePidFile) && fs.existsSync(path.join(work, 'turn-1.pid')));
   const lookRemotePid = Number(fs.readFileSync(path.join(work, 'turn-1.pid'), 'utf8').trim().split(/\s+/)[0]);
@@ -253,8 +260,8 @@ wait "$child"
   fs.rmSync(sshPidFile, { force: true });
   const prioDir = path.join(work, 'turn-priority');
   const waiter = spawn('sh', [RUNNER, 'probe.cjs'], {
+    ...runnerOptions,
     env: { ...baseEnv, RUNNER_KIND: 'look', RUNNER_PRIORITY: '1', RUNNER_TURN_POLL: '2' },
-    stdio: 'ignore',
   });
   t.after(() => waiter.kill('SIGKILL'));
   await waitFor(() => fs.existsSync(prioDir) && fs.readdirSync(prioDir).length === 1 && fs.existsSync(sshPidFile));

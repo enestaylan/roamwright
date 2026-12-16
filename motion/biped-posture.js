@@ -23,22 +23,6 @@ const _driftOut = {
   handRightForward: 0,
 };
 
-const _slopeOut = {
-  baseY: 0,
-  pitch: 0,
-  roll: 0,
-  kneeRelax: 0,
-  chestPitch: 0,
-  headPitch: 0,
-  headRoll: 0,
-};
-
-const _crawlOut = {
-  pitch: 0,
-  roll: 0,
-  hipOffset: 0,
-};
-
 const _listenerOut = {
   trunkTwist: 0,
   trunkLean: 0,
@@ -253,89 +237,6 @@ export function naturalEyelidClosure({
   const blinkMerged = Math.max(awake, clamp(blink, 0, 1));
   const raw = lerp(blinkMerged, 1, clamp(unconscious, 0, 1));
   return raw * raw * (3 - 2 * raw);
-}
-
-/**
- * Fits a recumbent (lying or fallen) body to uneven terrain by sampling feet, hip, mid-torso, head,
- * and shoulder ground elevations so neither heels nor shoulders hover like a rigid plank over curved slopes.
- *
- * @param {(x: number, z: number) => number} groundAt Ground height sampler `(x, z) => y`.
- * @param {number} x Foot/origin world X in metres.
- * @param {number} z Foot/origin world Z in metres.
- * @param {number} yaw Facing yaw in radians.
- * @param {number} fallSign `1` lying on back (head behind origin), `-1` face-down (head ahead of origin).
- * @param {number} bodyLengthMetres Head-to-heel span in metres.
- * @param {number} bodyWidthMetres Half-shoulder span in metres.
- * @param {object} [out] Optional output object.
- */
-export function solveRecumbentSlope(groundAt, x, z, yaw, fallSign, bodyLengthMetres, bodyWidthMetres, out = _slopeOut) {
-  const dirX = -fallSign * Math.sin(yaw);
-  const dirZ = -fallSign * Math.cos(yaw);
-  const hipDist = bodyLengthMetres * 0.42;
-  const chestDist = bodyLengthMetres * 0.72;
-  const headX = x + dirX * bodyLengthMetres;
-  const headZ = z + dirZ * bodyLengthMetres;
-  const feetY = groundAt(x, z);
-  const hipY = groundAt(x + dirX * hipDist, z + dirZ * hipDist);
-  const chestY = groundAt(x + dirX * chestDist, z + dirZ * chestDist);
-  const headY = groundAt(headX, headZ);
-  const midX = x + dirX * bodyLengthMetres * 0.55;
-  const midZ = z + dirZ * bodyLengthMetres * 0.55;
-  const leftY = groundAt(midX - dirZ * bodyWidthMetres, midZ + dirX * bodyWidthMetres);
-  const rightY = groundAt(midX + dirZ * bodyWidthMetres, midZ - dirX * bodyWidthMetres);
-  const headHalf = bodyWidthMetres * 0.45;
-  const headLeftY = groundAt(headX - dirZ * headHalf, headZ + dirX * headHalf);
-  const headRightY = groundAt(headX + dirZ * headHalf, headZ - dirX * headHalf);
-
-  const upperY = 0.55 * chestY + 0.45 * headY;
-  const pitch = Math.atan2(upperY - feetY, bodyLengthMetres * 0.86);
-  const roll = Math.atan2(rightY - leftY, 2 * bodyWidthMetres);
-  out.pitch = pitch;
-  out.roll = roll === 0 ? 0 : roll;
-  // Settle onto the supporting pelvis/ribcage contact rather than floating above concave dips or sinking into mounds.
-  const lineMid = 0.5 * (feetY + upperY);
-  const support = Math.max(0.6 * hipY + 0.4 * chestY - lineMid, -0.14);
-  out.baseY = feetY + 0.65 * support;
-  out.kneeRelax = clamp((hipY - feetY) * 0.45, 0, 0.35);
-
-  // Bend the upper spine and neck along curved terrain so shoulders and skull conform to local slope breaks.
-  const upperSlope = Math.atan2(headY - hipY, Math.max(0.2, bodyLengthMetres * 0.58));
-  const neckSlope = Math.atan2(headY - chestY, Math.max(0.15, bodyLengthMetres * 0.28));
-  const headRoll = Math.atan2(headRightY - headLeftY, Math.max(0.1, 2 * headHalf));
-  out.chestPitch = fallSign * clamp(upperSlope - pitch, -0.28, 0.28) * 0.55;
-  out.headPitch = fallSign * clamp(neckSlope - pitch, -0.32, 0.32) * 0.65;
-  out.headRoll = clamp(headRoll - out.roll, -0.24, 0.24) * 0.6;
-  return out;
-}
-
-/**
- * Aligns a crawling or four-point kneeling figure (`crawl`) to local terrain pitch and roll
- * between planted knees and hands with zero allocations.
- *
- * @param {(x: number, z: number) => number} groundAt Ground height sampler `(x, z) => y`.
- * @param {number} x Origin world X in metres.
- * @param {number} z Origin world Z in metres.
- * @param {number} yaw Facing yaw in radians.
- * @param {number} spanMetres Fore-and-aft distance between knees and planted hands in metres.
- * @param {number} widthMetres Half-shoulder lateral span in metres.
- * @param {typeof _crawlOut} [out] Optional output object.
- */
-export function solveCrawlSlope(groundAt, x, z, yaw, spanMetres, widthMetres, out = _crawlOut) {
-  const fwdX = Math.sin(yaw);
-  const fwdZ = Math.cos(yaw);
-  const rearDist = spanMetres * 0.36;
-  const foreDist = spanMetres * 0.64;
-  const centerY = groundAt(x, z);
-  const kneesY = groundAt(x - fwdX * rearDist, z - fwdZ * rearDist);
-  const handsY = groundAt(x + fwdX * foreDist, z + fwdZ * foreDist);
-  const leftY = groundAt(x - fwdZ * widthMetres, z + fwdX * widthMetres);
-  const rightY = groundAt(x + fwdZ * widthMetres, z - fwdX * widthMetres);
-
-  out.pitch = clamp(Math.atan2(handsY - kneesY, Math.max(0.2, spanMetres)), -0.48, 0.48);
-  const roll = clamp(Math.atan2(rightY - leftY, Math.max(0.15, 2 * widthMetres)), -0.34, 0.34);
-  out.roll = roll === 0 ? 0 : roll;
-  out.hipOffset = clamp(0.45 * kneesY + 0.55 * handsY - centerY, -0.18, 0.22);
-  return out;
 }
 
 /**
