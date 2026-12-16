@@ -141,6 +141,32 @@ test('a seat with a blade holds it drawn in the right fist, point down to the fl
   assert.ok(a.itemR.scale.x < 0.01 && a.itemR.rotation.x === 0, 'a plain seat puts it away, square in the hand');
 });
 
+// The highest point of the skin each bone carries most of (metres), across the figure's meshes.
+function topOf(a, bones) {
+  a.group.updateMatrixWorld(true);
+  const v = new THREE.Vector3(),
+    top = bones.map(() => -Infinity);
+  a.group.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    o.skeleton.update();
+    const { position, skinIndex, skinWeight } = o.geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      let most = 0,
+        bone = null;
+      for (let j = 0; j < 4; j++)
+        if (skinWeight.getComponent(i, j) > most) {
+          most = skinWeight.getComponent(i, j);
+          bone = o.skeleton.bones[skinIndex.getComponent(i, j)];
+        }
+      const k = bones.indexOf(bone);
+      if (k < 0) continue;
+      o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld);
+      top[k] = Math.max(top[k], v.y);
+    }
+  });
+  return top;
+}
+
 test('bodies on the ground: prone arms along it, legs down a mound, fallen crowd arms on it', () => {
   // prone, the arms flung ahead lie along the ground, not in it
   const flat = pipeline();
@@ -151,6 +177,13 @@ test('bodies on the ground: prone arms along it, legs down a mound, fallen crowd
     const y = world(hand).y;
     assert.ok(y > -0.01 && y < 0.14, `a prone hand on the ground: ${y}`);
   }
+  // face down, a cloak lies along the back it hangs over instead of standing off it like a shell
+  const c = person({ ...LOOK, cloak: 0x443322 }, { x: 24, z: 0 });
+  c.pose = 'prone';
+  flat.play([c], 3);
+  const [back, hip, cloak, hem] = topOf(c, [c.chest, c.pelvis, c.cloak, c.cloakLow]),
+    body = Math.max(back, hip);
+  assert.ok(Math.max(cloak, hem) < body + 0.09, `the cloak on the back: ${Math.max(cloak, hem).toFixed(2)} over ${body.toFixed(2)}`);
   // over the brow of a mound the legs bend down until the heels are on the ground again
   const crest = 0.71,
     mound = (x, z) => 0.5 - 0.6 * (z + crest) ** 2,

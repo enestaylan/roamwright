@@ -152,7 +152,7 @@ export const LISTENER_POSTURE_SHARES = Object.freeze({
  */
 export const DEFAULT_GARMENT_DRAPE = Object.freeze({
   supineSettle: 0.008,
-  proneSettle: 0.025,
+  proneSettle: -0.1, // face down, the cloak's pitch lays it along the back it hangs over instead of standing off it
   cloakSeated: 0.14,
   cloakKneel: 0.18,
   cloakLowSeated: 0.58,
