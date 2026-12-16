@@ -52,6 +52,22 @@ test('solveRecumbentSlope follows curved terrain without floating over dips', ()
   assert.equal(sloped.roll, 0);
 });
 
+test('a body on a plain slope lies along it: neither end lifted off it, the legs straight, up the slope or down it', () => {
+  for (const slope of [0.3, -0.3, 0.6])
+    for (const fall of [1, -1]) {
+      const ground = (x, z) => -slope * z * fall,
+        lie = solveRecumbentSlope(ground, 0, 0, 0, fall, 1.7, 0.35, {});
+      assert.ok(Math.abs(lie.baseY) < 1e-9, `slope ${slope} fall ${fall}: feet raised ${lie.baseY}`);
+      assert.ok(Math.abs(lie.legDrop) < 1e-9, `slope ${slope} fall ${fall}: legs bent ${lie.legDrop}`);
+      assert.ok(Math.abs(lie.pitch - Math.atan(slope)) < 1e-9, `slope ${slope} fall ${fall}: pitched ${lie.pitch}`);
+    }
+  // over the brow of a mound the body still rests on its hips and chest, the legs bent down to the ground
+  const mound = (x, z) => -Math.abs(z + 0.8) * 0.4,
+    brow = solveRecumbentSlope(mound, 0, 0, 0, 1, 1.7, 0.35, {}),
+    lift = brow.baseY - mound(0, 0);
+  assert.ok(lift > 0.05 && brow.legDrop > 0.05, `over a brow: raised ${lift}, legs ${brow.legDrop}`);
+});
+
 test('biped posture drift, listener shares and garment drape accept caller scales and drape config', () => {
   const calm = restingPostureDrift(5.2, 0.5, 'custom', {}, { custom: { body: 0.5, hand: 0 } });
   const lively = restingPostureDrift(5.2, 0.5, 'custom', {}, { custom: { body: 1, hand: 1 } });
