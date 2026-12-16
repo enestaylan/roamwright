@@ -393,15 +393,17 @@ ssh "$HOST" "
   [ -n \"${RUNNER_KEEP:-}\" ] && mkdir -p ~/$WORK && touch ~/$WORK/keep
   _rw_done=0
   if [ $KIND = measure ] && [ -z \"${RUNNER_HELD:-}\" ]; then
-    _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR 2>/dev/null || cd; $LET_GO rm -rf ~/$WORK_DIR/tmp/run-\$\$; $RELEASE_HOLD; }
+    _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR 2>/dev/null || cd; $LET_GO $RELEASE_HOLD; rm -rf ~/$WORK_DIR/tmp/run-\$\$; }
   else
-    _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR 2>/dev/null || cd; $LET_GO rm -rf ~/$WORK_DIR/tmp/run-\$\$; $RELEASE_TURN; }
+    _rw_clean() { [ \"\$_rw_done\" = 1 ] && return 0; _rw_done=1; $STOP_WATCH; cd ~/$WORK_DIR 2>/dev/null || cd; $LET_GO $RELEASE_TURN; rm -rf ~/$WORK_DIR/tmp/run-\$\$; }
   fi
   trap '_rw_clean' EXIT
   trap '_rw_clean; exit 129' HUP
   trap '_rw_clean; exit 130' INT
   trap '_rw_clean; exit 143' TERM
   $WATCH_PARENT
+  # Hold non-priority runs before starting the HTTP server when a priority gate is already active on this host.
+  $WAIT_GATE
   # serve <slot> <port>: the slot's server, started in a subshell so this shell never sits inside a slot subfolder
   serve() {
     (
@@ -429,6 +431,11 @@ ssh "$HOST" "
     exit 1
   fi
   mkdir -p ~/$WORK_DIR/tmp/run-\$\$
+  if [ $KIND = measure ] && [ -z \"${RUNNER_HELD:-}\" ]; then
+    printf 'held\n' >~/$WORK_DIR/tmp/run-\$\$/turn
+  else
+    printf '%s\n' \"\${TURN:-}\" >~/$WORK_DIR/tmp/run-\$\$/turn
+  fi
   cd ~/$WORK/tools || { echo \"$NAME: slot folder ~/$WORK/tools missing (host $HOST, slot $SLOT)\" >&2; exit 1; }
   rm -rf ../out && mkdir -p ../out || exit 1
   TMPDIR=\$HOME/$WORK_DIR/tmp/run-\$\$ PATH=/opt/homebrew/bin:\$PATH PLAYWRIGHT_BROWSERS_PATH=\$HOME/$WORK_DIR/pw/browsers \
@@ -439,6 +446,12 @@ ssh "$HOST" "
     \"${ENV_PREFIX}_BASE=${RUNNER_BASE:-http://localhost:$PORT/}\" \
     \"${ENV_PREFIX}_BASE2=$BASE2\" \
     \"${ENV_PREFIX}_BENCH=${RUNNER_BENCH:-}\" \
+    \"ROAMWRIGHT_TURN_WORK=$([ -z "${RUNNER_PRIORITY:-}" ] && [ -z "${TURN_PRIORITY:-}" ] && printf '%s' "\$HOME/$WORK_DIR")\" \
+    \"ROAMWRIGHT_TURN_PID=\$\$\" \
+    \"ROAMWRIGHT_TURN_FILE=\$HOME/$WORK_DIR/tmp/run-\$\$/turn\" \
+    \"ROAMWRIGHT_TURN_KIND=$KIND\" \
+    \"ROAMWRIGHT_TURN_NAME=$NAME\" \
+    \"ROAMWRIGHT_TURN_POLL=${RUNNER_TURN_POLL:-2}\" \
     node $ARGS
 " </dev/null &
 _ssh=$!
