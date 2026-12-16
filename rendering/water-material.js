@@ -454,9 +454,9 @@ export function tintedWater(material, tint, turbidity = null) {
 
         gl_FragColor = vec4(col, mix(opacity, 1.0, max(max(fres, foam * 0.45), rapid)) * edge * riverEdge);`,
   );
-  const baseKey = variant.customProgramCacheKey.bind(variant),
-    key = `${absorption}:${reflection}:${opaqueDepth}:${clearEdge}`;
-  variant.customProgramCacheKey = () => `${baseKey()}:turbid:${key}`;
+  // All four turbidity terms are uniforms, so every turbid water variant shares one compiled program.
+  const baseKey = variant.customProgramCacheKey.bind(variant);
+  variant.customProgramCacheKey = () => `${baseKey()}:turbid`;
   return variant;
 }
 

@@ -315,6 +315,8 @@ test('optional inland turbidity leaves clear water byte-identical and hides the 
   assert.match(turbid.fragmentShader, /pow\(1\.0 - NoV, 5\.0\) \* uTurbidity\.y/);
   assert.match(turbid.fragmentShader, /opacity = max\(opacity, smoothstep\(uTurbidity\.w, uTurbidity\.z, waterline\)\)/);
   assert.notEqual(turbid.customProgramCacheKey(), clear.customProgramCacheKey(), 'turbid and clear programs cannot share a cache entry');
+  const muddy = tintedWater(waterMat, [10, 2, 0.5], { absorption: 8, reflection: 0.3, opaqueDepth: 0.4, clearEdge: 0.05 });
+  assert.equal(muddy.customProgramCacheKey(), turbid.customProgramCacheKey(), 'turbid variants share one compiled program via uniforms');
   const minified = waterMat.clone();
   minified.fragmentShader = waterMat.fragmentShader.replaceAll('0.28', '.28');
   assert.doesNotThrow(
