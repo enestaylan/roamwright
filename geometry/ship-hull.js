@@ -118,8 +118,8 @@ export function createShipHull({ hash = createHash(), shapes = createUnitShapes(
     }
   }
 
-  // A triangle facing the way its corners turn; skips degenerate zero-area triangles (such as the transom's bottom tip at x = 0).
-  function tri(gb, a, b, c, col) {
+  // The way three corners turn, as a unit vector, or null where they lie on one line and have no face.
+  function facing(a, b, c) {
     const ux = b[0] - a[0],
       uy = b[1] - a[1],
       uz = b[2] - a[2],
@@ -130,14 +130,21 @@ export function createShipHull({ hash = createHash(), shapes = createUnitShapes(
       ny = uz * vx - ux * vz,
       nz = ux * vy - uy * vx,
       l = Math.hypot(nx, ny, nz);
-    if (l < 1e-9) return;
-    for (const p of [a, b, c]) gb.raw(p[0], p[1], p[2], nx / l, ny / l, nz / l, col[0], col[1], col[2]);
+    return l < 1e-9 ? null : [nx / l, ny / l, nz / l];
   }
 
-  // A quad between four points, facing the way its corners turn.
+  // A quad between four points, facing as one board turns with its whole outline (a face that bends a little across its
+  // diagonal keeps one shade). Where the outline gives no turn (the transom's bottom row, whose fourth corner is its first
+  // again along the keel) its first triangle's turn stands in, and a triangle with no area is left out rather than drawn with
+  // no normal.
   function quad(gb, a, b, c, d, col) {
-    tri(gb, a, b, c, col);
-    tri(gb, a, c, d, col);
+    const n = facing(a, b, d) ?? facing(a, b, c);
+    if (!n) return;
+    for (const [p, q] of [
+      [b, c],
+      [c, d],
+    ])
+      if (facing(a, p, q)) for (const v of [a, p, q]) gb.raw(v[0], v[1], v[2], n[0], n[1], n[2], col[0], col[1], col[2]);
   }
 
   // A run of timber along her side at height y over the water (a wale), or along the rail (u given), standing `out` proud.
