@@ -79,6 +79,12 @@ test('a rectangle of water leaves out the ground standing through it', () => {
   ]);
   assert.deepEqual(pairs(water.waterCells)[0], [-25, -25], 'each point the middle of its cell');
   assert.equal(sampleRectangle({ minX: 0, maxX: 10, minZ: 0, maxZ: 10, level: 0, groundAt: () => 5 }), null);
+  // a shore through the middle of a cell: the water off the beach keeps its cell
+  const shore = sampleRectangle({ minX: 0, maxX: 100, minZ: 0, maxZ: 0, level: 1, step: 50, groundAt: x => (x > 40 ? 2 : 0) });
+  assert.deepEqual(pairs(shore.samplePoints), [
+    [0, 0],
+    [50, 0],
+  ]);
 });
 
 test("a space's water sheets: by material and span, clipped to its reach", () => {

@@ -3,6 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { bakeHorizonAngles, horizonSteps } from '../geometry/horizon-angles.js';
 import { sampleAtmosphereHorizon } from '../rendering/atmosphere.js';
+import { createFogFarClipper } from '../rendering/fog-far.js';
 import { installHeightHaze } from '../rendering/height-haze.js';
 import { patchGroundPhotographicLight } from '../rendering/surface-light.js';
 
@@ -78,6 +79,29 @@ test('installHeightHaze and patchGroundPhotographicLight wire shared atmosphere 
     assert.equal(shader.uniforms.uGroundLift, uLift);
     assert.ok(shader.fragmentShader.includes('material.specularColor *='));
     assert.ok(shader.fragmentShader.includes('liftTerm'));
+  } finally {
+    haze.dispose();
+  }
+});
+
+test('a far plane drawn in by the fog clipper is handed to the haze, which fades the world out before it', () => {
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 30000),
+    clipper = createFogFarClipper(camera),
+    haze = installHeightHaze();
+  try {
+    assert.equal(clipper.clip(), 0);
+    clipper.set({ extinction: 2.5, min: 1800, max: 5000 });
+    camera.position.set(0, 600, 0);
+    clipper.update({ flyable: true, waterLevel: 0, ground: () => 0 }, { density: 0.0002 });
+    assert.equal(clipper.clip(), 5000);
+    haze.setClip(clipper.clip());
+    assert.equal(haze.hazeData[32], 5000);
+    assert.ok(THREE.ShaderChunk.fog_fragment.includes('uHaze[8].x'));
+    assert.ok(THREE.ShaderChunk.fog_pars_fragment.includes('uHaze[9]'));
+    clipper.update({ flyable: false }, { density: 0.0002 });
+    assert.equal([clipper.clip(), camera.far].join(), '0,30000');
+    haze.setClip();
+    assert.equal(haze.hazeData[32], 0);
   } finally {
     haze.dispose();
   }
