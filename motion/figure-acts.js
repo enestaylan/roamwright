@@ -53,8 +53,8 @@ const _now = new Float32Array(PARTS + 4);
  * @param {Array<[number, Object<string, number>]>} moments - [share of the time, { part: value }], the parts named la, ra,
  *   lz, rz, fl, fr, ly, ry, lean, nod, turn, tilt, twist, sink, shift, shrug, bend (figure-gestures.js).
  * @param {?[number, function(object): void]} [cue] - [share of the time, what happens to the actor then].
- * @param {?[number, number, number]} [grasp] - [from, to, radius]: between these shares of the time the right hand is closed
- *   on something of that radius (metres), which it lets go after.
+ * @param {?[number, number, number]} [grasp] - [from, to, radius]: between these shares of the time the act's hand (the left
+ *   for an act of the left arm alone, else the right) is closed on something of that radius (metres), which it lets go after.
  * @param {?{out: number, at: number[]}} [slide] - For an act that draws a blade out of its sheath along its length (out: 1)
  *   or puts it back (out: -1): when the hand reaches, has the hilt, has the blade out (or home) and is the act's own again, as
  *   shares of the time (at: [from, grip, out, free]; figure-blade-slide.js).

@@ -285,6 +285,7 @@ export function readyPose(b, head, g, t, walking) {
   b[16].rotation.x = -lead * 0.9;
 }
 
+const FALLEN_ARM = 0.07; // radians a fallen body's upper arms lie behind its trunk: on the ground it lies on
 /**
  * Uneven fallen casualty sprawl blended onto the current pose as `g.fall` increases.
  * @param {object[]} b Crowd rig bones.
@@ -302,18 +303,22 @@ export function fallenPose(b, head, g, blend) {
   head.rotation.y = lerp(head.rotation.y, (0.55 + 0.35 * Math.abs(s2)) * (s1 >= 0 ? 1 : -1), blend);
   head.rotation.z = lerp(head.rotation.z, 0.18 * s2, blend);
 
+  // The arms lie on the ground the body lies on, flung out from the sides by different amounts, the elbows barely bent: a little
+  // behind the trunk on the back and before it on the face. (Forward of the trunk with the elbows bent, a body on its back held its
+  // forearms up in the air.)
+  const ground = faceDown ? -FALLEN_ARM : FALLEN_ARM;
   b[2].rotation.set(
-    lerp(b[2].rotation.x, -0.35 - 0.55 * Math.abs(s1), blend),
+    lerp(b[2].rotation.x, ground, blend),
     lerp(b[2].rotation.y, 0.25 * s2, blend),
-    lerp(b[2].rotation.z, -0.55 - 0.65 * g.vary, blend),
+    lerp(b[2].rotation.z, -0.3 - 0.95 * g.vary, blend),
   );
-  b[3].rotation.x = lerp(b[3].rotation.x, -0.45 - 0.75 * Math.abs(s2), blend);
+  b[3].rotation.x = lerp(b[3].rotation.x, -0.08 - 0.22 * Math.abs(s2), blend);
   b[4].rotation.set(
-    lerp(b[4].rotation.x, -0.25 - 0.8 * g.vary, blend),
+    lerp(b[4].rotation.x, ground * 1.3, blend),
     lerp(b[4].rotation.y, -0.2 * s1, blend),
-    lerp(b[4].rotation.z, 0.45 + 0.75 * Math.abs(s1), blend),
+    lerp(b[4].rotation.z, 0.25 + 1.05 * Math.abs(s1), blend),
   );
-  b[5].rotation.x = lerp(b[5].rotation.x, -0.3 - 0.85 * g.vary, blend);
+  b[5].rotation.x = lerp(b[5].rotation.x, -0.1 - 0.24 * g.vary, blend);
 
   const drawLeft = s1 > 0;
   const kneeBend = 0.35 + 0.75 * g.vary;

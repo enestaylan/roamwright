@@ -154,6 +154,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
       cloakPitch: 0,
       cloakLowPitch: 0,
       capeSpread: 0,
+      capeFaceDown: 0,
       capeBackFloor: 0,
       skirtRearPitch: 0,
       seatedKneeSpread: 0,
@@ -197,6 +198,8 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     w.swap = w.talking && !w.sitting && w.held && w.held.plant;
     w.still = !!(a.def.look?.skull || still(a));
     w.look = w.listener = w.groundConform = w.cadence = null;
+    w.seatBlade = false; // a seat's drawn blade, point down by the knee (figure-seat.js), and how far it leans from plumb
+    w.bladeLean = 0;
     return w;
   }
   // The pose's targets for this frame: on a seat or a knee, or with an arm that carries something held up instead of hanging
@@ -238,16 +241,20 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     }
     if (a.capeL && !a.mounting) {
       if (_drape.capeBackFloor > 0.01) a.capeL.rotation.x = Math.max(a.capeL.rotation.x, _drape.capeBackFloor);
+      if (_drape.capeFaceDown) a.capeL.rotation.x += _drape.capeFaceDown * supine;
       a.capeL.rotation.z -= _drape.capeSpread;
     }
     if (a.capeR && !a.mounting) {
       if (_drape.capeBackFloor > 0.01) a.capeR.rotation.x = Math.max(a.capeR.rotation.x, _drape.capeBackFloor);
+      if (_drape.capeFaceDown) a.capeR.rotation.x += _drape.capeFaceDown * supine;
       a.capeR.rotation.z += _drape.capeSpread;
     }
     _skirtPitch[i] += (_drape.skirtRearPitch - _skirtPitch[i]) * Math.min(1, dt * 7.5);
     if (a.worn) {
       const seatKneel = Math.max(w.seated, w.kneeling ? Math.max(0, w.legsOff - w.seated) : 0);
       a.worn.rotation.x = a.gearSwings ? (seatKneel > 0.02 ? Math.max(a.gearX, _skirtPitch[i]) : a.gearX) * (1 - supine) : _skirtPitch[i];
+      // face down, what hangs at the belt (a scabbard at the hip) is laid toward the ground like the cape, not stood up off the back
+      a.worn.rotation.x += _drape.capeFaceDown * supine;
     }
     if (_drape.seatedKneeSpread > 0.002 && a.legL && a.legR) {
       a.legL.rotation.z -= _drape.seatedKneeSpread;
@@ -365,11 +372,14 @@ function createFigurePoseFrame(steps, { creatures, still }) {
       legs(a, w);
       if (w.groundConform) {
         if (w.groundConform.mode === 1) a.root.rotation.z += w.groundConform.crawlRoll;
-        else if (w.groundConform.mode === 2 && w.groundConform.kneeRelax > 0.01) {
-          const relax = w.groundConform.kneeRelax * sstep(0.35, 0.9, pose[LIE]);
-          a.legL.rotation.x -= relax * 0.55;
+        else if (w.groundConform.mode === 2) {
+          const down = sstep(0.35, 0.9, pose[LIE]),
+            relax = w.groundConform.kneeRelax * down,
+            // the legs bend at the hips toward the ground the body lies on (behind it on the back, before it on the face)
+            drop = w.groundConform.legDrop * down * a.fall;
+          a.legL.rotation.x += drop - relax * 0.55;
           a.shinL.rotation.x += relax;
-          a.legR.rotation.x -= relax * 0.45;
+          a.legR.rotation.x += drop - relax * 0.45;
           a.shinR.rotation.x += relax * 0.85;
         }
       }

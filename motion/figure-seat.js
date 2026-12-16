@@ -45,7 +45,10 @@ const FLOOR_SEAT = 0.44, // the height of a seat where none is given, and of the
   HAND_ON_TABLE = 0.362, // how far beyond the elbow the hand reaches along the table
   LIFTED_CUP = 0.035, // how much higher a hand holding something up is carried
   REINS_UP = 0.1, // how much higher and further forward than on the thighs a rider's hands hold the reins
-  REINS_FORWARD = 0.12;
+  REINS_FORWARD = 0.12,
+  BLADE_FIST = [0.3, -0.04], // a seat's blade: the fist over the knee, and before it
+  BLADE_REACH = 1.05, // and the fist to the point of a one-handed blade
+  BLADE_OUT = 0.2; // radians the arm holding it stands out from the side
 // Sitting cross-legged (a seat's `cross`): the hips on the seat, each thigh forward and out with its knee a little above the
 // seat, and the knees folded so the shins cross in front at the ankles, one shin over the other, the feet pointed and tucked
 // under the other knee. In figure units from the middle of the hips (+x right, +y up, +z forward), with the left hip joint
@@ -114,7 +117,7 @@ const FLAT = () => 0,
  * @param {function(object): boolean} [options.seatHere] - Whether a seat an actor was given (`a.seat`: { y: its height in
  *   metres, table: the height of a table before it, if any, foot: the height of a footrest the feet are set on (a throne's
  *   footstool), if any, tuckRobe: whether to gather a long robe forward, cross: whether to sit cross-legged on it, the legs
- *   folded on the seat }) is in the
+ *   folded on the seat, blade: whether to hold a worn blade drawn in the right fist, point down by the right knee }) is in the
  *   place being shown; every seat is, by default.
  * @returns {object} seatTarget(a, w, t) and kneelTarget(a, w, footGround): the pose's targets for this frame on a seat (a
  *   stool, a horse: `a.mount`) or on one knee, with `a.joints` solved; groundUnderKnee(a, size): the ground under a kneeling
@@ -135,8 +138,8 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
       handRightForward: 0,
     },
     _crawlSlope = { pitch: 0, roll: 0, hipOffset: 0 },
-    _recSlope = { baseY: 0, pitch: 0, roll: 0, kneeRelax: 0, chestPitch: 0, headPitch: 0, headRoll: 0 },
-    _groundConform = { mode: 0, crawlPitch: 0, crawlRoll: 0, chestPitch: 0, headPitch: 0, headRoll: 0, kneeRelax: 0 };
+    _recSlope = { baseY: 0, pitch: 0, roll: 0, kneeRelax: 0, legDrop: 0, chestPitch: 0, headPitch: 0, headRoll: 0 },
+    _groundConform = { mode: 0, crawlPitch: 0, crawlRoll: 0, chestPitch: 0, headPitch: 0, headRoll: 0, kneeRelax: 0, legDrop: 0 };
   const SETTLED = 0.02; // a figure less seated than this takes its seated arms at once instead of easing to them
   const placedSeat = a => (a.seat && seatHere(a.seat) ? a.seat : null);
   // Settles a seated figure (on a seat, a stool, a horse) onto its seat: hips at seat height, thighs and shins solved so that
@@ -207,6 +210,16 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
       leftUp = rightUp = lapY + REINS_UP;
       leftFwd = rightFwd = lapZ + REINS_FORWARD;
     }
+    w.seatBlade = !!(seat && seat.blade && !a.mount);
+    if (w.seatBlade) {
+      // a drawn blade held point down by the right knee: the fist on the hilt just over the knee, the blade leaning forward from it
+      // until its point rests on the floor the feet are on
+      const kneeY = hipY - THIGH * thighCos,
+        fistY = kneeY + BLADE_FIST[0];
+      rightUp = fistY - shoulderY;
+      rightFwd = THIGH * Math.sin(thighAngle) + BLADE_FIST[1] - shoulderZ;
+      w.bladeLean = Math.acos(clamp((fistY - (seat.foot ? seat.foot / size : 0)) / BLADE_REACH, 0, 1));
+    }
     if (a.pose === 'sittalk') {
       rightUp += 0.15 + Math.sin(t * 2.4 + a.phase) * 0.06;
       rightFwd += Math.cos(t * 1.7 + a.phase) * 0.05 - 0.04;
@@ -272,6 +285,7 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
     solved = armIK(joints[HAND_R_FWD], joints[HAND_R_UP]);
     w.armR = lerp(w.armR, -solved[0] - lean, seatedR);
     w.foreR = lerp(w.foreR, -solved[1], seatedR);
+    if (w.seatBlade) w.outR = lerp(w.outR, BLADE_OUT, seatedR); // the fist beside the knee, the blade clear of the leg
   }
   // How far each seated forearm lies on the table (0 to 1).
   const onTable = (a, left) => a.joints[left ? TABLE_L : TABLE_R];
@@ -296,6 +310,7 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
     _groundConform.headPitch = 0;
     _groundConform.headRoll = 0;
     _groundConform.kneeRelax = 0;
+    _groundConform.legDrop = 0;
     if (!w.human || !w.grounded) return null;
     if (a.pose === 'crawl') {
       solveCrawlSlope(ground, a.x, a.z, a.yaw, CRAWL_SPAN * w.size, CRAWL_WIDTH * w.size, _crawlSlope);
@@ -313,6 +328,7 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
       _groundConform.headPitch = _recSlope.headPitch;
       _groundConform.headRoll = _recSlope.headRoll;
       _groundConform.kneeRelax = _recSlope.kneeRelax;
+      _groundConform.legDrop = _recSlope.legDrop;
     }
     return target;
   }

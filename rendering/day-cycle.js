@@ -35,7 +35,7 @@ export const luminanceOf = color => 0.2126 * color.r + 0.7152 * color.g + 0.0722
  * @param {object | null} [options.surfaceUniforms=null] Shared surface uniform bag (`uSunLight`, `uNightSky`, `uGroundLift`, `uHorizonLight`, `uSky`, `uDamp`, `uDust`).
  * @param {(env: object, dt: number, hour: number) => void} [options.weather] Optional per-frame weather stepper updating `env.wet`, `env.rain`, `env.damp`, `env.dust`, `env.mist`, `env.cloud`.
  * @param {object} [options.clouds] Cloud field/dome hooks (`overhead`, `place`, `updateDome`, `getWindDrift`) and thresholds (`sheetSpan`, `lift`, `closedSky`, `fewer`, `sun`, `dusk`, `moon`, `lastSun`, `dustHides`).
- * @param {object} [options.haze] Height-haze hooks (`setHaze`, `setMist`) and parameters (`fixedHeight`, `followSeconds`, `cutDistance`, `fogDensity`, `dustThick`, `nearFree`, `dawnHaze`).
+ * @param {object} [options.haze] Height-haze hooks (`setHaze`, `setMist`, `setClip`) and parameters (`fixedHeight`, `followSeconds`, `cutDistance`, `fogDensity`, `dustThick`, `nearFree`, `dawnHaze`).
  * @param {object} [options.clock] Clock settings (`start`, `startDay`, `dayLength`, `nightRate`, `clockTurn`, `sceneGlide`, `lunarMonth`).
  * @param {object} [options.orbit] Sun/moon orbital geometry (`sunRise`, `sunOffset`, `sunTilt`, `moonEast`, `moonRise`, `moonOffset`, `moonTilt`).
  * @param {Record<string, [number, number, number] | THREE.Color>} [options.palette] Linear RGB sky, light, overcast, and dust palette overrides.
@@ -330,6 +330,7 @@ export function createDayCycle({
       }
     }
     fogFar.update(sp, scene.fog, day);
+    if (hazeCfg.setClip) hazeCfg.setClip(fogFar.clip());
     const mist = sp.flyable && sp.weather ? sp.weather.mist : null;
     if (hazeCfg.setMist) hazeCfg.setMist(mist ? sp.waterLevel : 0, mist ? mist.depth : 1, mist ? mist.thick * env.mist : 0);
 
