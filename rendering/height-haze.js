@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { ATMOSPHERE_GLSL } from './atmosphere.js';
 
 let active = false;
+// The shares of the far plane's distance between which the world fades into the haze when the plane is drawn in (setClip).
+const CLIP_FADE = [0.78, 0.97];
 // Install before compiling fog-enabled materials. Fog uniforms share one typed array per Three.js runtime.
 export function installHeightHaze({
   sunLobe: SUN_LOBE = 6,
@@ -12,7 +14,7 @@ export function installHeightHaze({
   nearFreeMetres = 35,
 } = {}) {
   if (active) throw new Error('Height haze is already installed on this Three.js instance');
-  // 8 vec4 slots (32 floats):
+  // 9 vec4 slots (36 floats):
   // Slot 0: sunDir.xyz, baseHeight
   // Slot 1: awayOrZenith.rgb, falloff
   // Slot 2: sunwardOrSunCol.rgb, lowHaze
@@ -21,7 +23,8 @@ export function installHeightHaze({
   // Slot 5: glow.rgb, nearFreeMetres
   // Slot 6: glowDir.xz, directExposure, useSharedAtmosphere
   // Slot 7: day, low, dusk, dust
-  const hazeData = new Float32Array(32);
+  // Slot 8: clip (metres from the eye where the far plane cuts the world; 0 when it does not), unused x3
+  const hazeData = new Float32Array(36);
   hazeData[23] = nearFreeMetres;
   const hazeUniform = { value: hazeData };
   const originals = new Map();
@@ -47,7 +50,7 @@ export function installHeightHaze({
   #ifdef USE_FOG
     uniform vec3 fogColor; varying float vFogDepth; varying vec3 vFogTo;
     #ifdef FOG_EXP2
-      uniform float fogDensity; uniform vec4 uHaze[8];
+      uniform float fogDensity; uniform vec4 uHaze[9];
       ${ATMOSPHERE_GLSL}
       float hazeBelow(float y, float fall) { return y < 0.0 ? y : (1.0 - exp(-y * fall)) / fall; }
       vec3 acesFog(vec3 x) {
@@ -82,6 +85,9 @@ export function installHeightHaze({
       }
       float fogOpticalDepth = fogD * fogD + fogLow;
       vec3 fogTrans = atmosphereTransmittance(fogOpticalDepth);
+      // Where the far plane is drawn in short of the haze's own reach, the world fades into the haze before the plane cuts it,
+      // so its last edge is never a straight line against the sky. The fade is by distance, which reaches the plane first.
+      if (uHaze[8].x > 0.0) fogTrans *= 1.0 - smoothstep(uHaze[8].x * ${CLIP_FADE[0].toFixed(2)}, uHaze[8].x * ${CLIP_FADE[1].toFixed(2)}, fogReach);
       vec3 fogHue;
       if (uHaze[6].w > 0.5) {
         fogHue = atmosphereHorizon(vFogTo, uHaze[0].xyz, uHaze[1].rgb, fogColor, uHaze[2].rgb, uHaze[7]);
@@ -153,6 +159,15 @@ export function installHeightHaze({
     }
   }
 
+  /**
+   * Tells the haze where the far plane now cuts the world (`camera.far`, in metres), so what lies near it fades into the
+   * haze first; 0 (or nothing) when the far plane is not drawn in.
+   * @param {number} [clip=0]
+   */
+  function setClip(clip = 0) {
+    hazeData[32] = clip > 0 ? clip : 0;
+  }
+
   function setMist(level, depth, thick) {
     hazeData[16] = level;
     hazeData[17] = 1 / Math.max(depth, 1e-3);
@@ -172,5 +187,5 @@ export function installHeightHaze({
     }
     active = false;
   }
-  return { setHaze, setMist, hazeData, dispose };
+  return { setHaze, setMist, setClip, hazeData, dispose };
 }
