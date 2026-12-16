@@ -232,3 +232,58 @@ test('atlas relief generation and terrain pixel shading are deterministic', () =
   assert.equal(spacedCaps('north'), 'N O R T H');
   assert.ok(Math.abs(turnAlongLine(10, 0, 0, 0)) < 1e-9);
 });
+
+test('paintLandSheet draws optional surrounding extras beneath the main land sheet', async () => {
+  const { paintLandSheet } = await import('../rendering/map-land-sheet.js');
+  const drawn = [];
+  const g = new Proxy(
+    {
+      drawImage(img, x, y, w, h) {
+        drawn.push({ img, x, y, w, h });
+      },
+      measureText: () => ({ width: 20 }),
+    },
+    {
+      get(target, prop) {
+        return prop in target ? target[prop] : () => {};
+      },
+    },
+  );
+  const outer = { id: 'outer' },
+    outerFlat = { id: 'outer-flat' },
+    beyond = { id: 'beyond' },
+    main = { id: 'main' },
+    mainFlat = { id: 'main-flat' };
+  const land = {
+    id: 'test',
+    x0: 1000,
+    z0: -500,
+    size: 1000,
+    base: main,
+    extras: [
+      { base: outer, flat: outerFlat, x0: 0, z0: -1500, size: 3000 },
+      { base: beyond, x0: 500, z0: -500, size: 500 },
+    ],
+    rivers: [],
+    roads: [],
+    locations: [],
+  };
+  paintLandSheet(g, { land, x0: 800, z0: -500, k: 0.5, w: 200, h: 200, u: 2, mini: true }, { layers: { terrain: true }, hits: [] });
+  assert.deepEqual(
+    drawn.map(d => d.img.id),
+    ['outer', 'beyond', 'main'],
+    'mini-map draws outer, beyond, then main base in order',
+  );
+  assert.equal(drawn[1].x, (500 - 800) * 0.5);
+  drawn.length = 0;
+  paintLandSheet(
+    g,
+    { land, x0: 800, z0: -500, k: 0.5, w: 200, h: 200, u: 2, mini: false },
+    { layers: { terrain: false }, hits: [], plain: () => mainFlat },
+  );
+  assert.deepEqual(
+    drawn.map(d => d.img.id),
+    ['outer-flat', 'beyond', 'main-flat'],
+    'parchment mode uses flat extras where present',
+  );
+});
