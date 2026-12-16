@@ -22,13 +22,14 @@ import { createNoise } from '../math/noise.js';
  * @param {number} [options.clearance] Minimum distance to the centre in metres.
  * @param {number} [options.reach] Maximum distance in metres.
  * @param {number} [options.color] Packed sRGB colour.
+ * @param {(dx:number, dz:number, height:number)=>number} [options.cover] Optional local land mask; triangles below 0.45 are skipped.
  * @returns {THREE.InstancedMesh|null} Static cover, or null for an empty area.
  */
 export function landscapeCover(
   surface,
   shape,
   material,
-  { centerX, centerZ, seed = 15, count = 400, radius = 4, aspect = 0.7, bearing = 0, clearance = 0, reach = 780, color = 0x777567 },
+  { centerX, centerZ, seed = 15, count = 400, radius = 4, aspect = 0.7, bearing = 0, clearance = 0, reach = 780, color = 0x777567, cover },
 ) {
   const rng = mulberry32(seed),
     { vnoise } = createNoise(seed);
@@ -43,6 +44,7 @@ export function landscapeCover(
       dz = p[a + 2] - centerZ;
     const d = dx * dx + dz * dz;
     if (d < clearance * clearance || d > reach * reach || vnoise(dx / 53, dz / 49, 91) < 0.58) continue;
+    if (cover && cover(dx, dz, p[a + 1]) < 0.45) continue;
     selected[n++] = face;
   }
   if (!n) return null;
