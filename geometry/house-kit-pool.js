@@ -24,11 +24,12 @@ export const isPlain = spec => !Object.values(spec).some(value => typeof value =
  * @param {object} o.pool - The worker pool: `pooled()` (whether there are workers), `ready(job)` (start them on a job),
  * `runOrHere(job, args, here)` (run it on a worker, or call `here` on the page where none can).
  * @param {(parts: object[], parent: object) => object[]} o.kitMeshes - Makes a kit's arrays meshes (`createHouseKitMeshes`).
+ * @param {(parts: object[], parent: object, breathe: () => Promise<void>) => Promise<object[]>} [o.kitMeshesPaced] - Paced mesh builder used when `mesh(parent, breathe)` is given a breather.
  * @param {string} [o.job='houses'] - The workers' job name.
- * @returns {Function} The PooledKit class: `new PooledKit()` holds a fresh `kit`; `mesh(parent)` promises its meshes under
- * parent; `parts()` promises each kind's arrays with the pool's houses in their places (the kit is let go).
+ * @returns {Function} The PooledKit class: `new PooledKit()` holds a fresh `kit`; `mesh(parent, breathe)` promises its meshes under
+ * parent; `parts(breathe)` promises each kind's arrays with the pool's houses in their places (the kit is let go).
  */
-export function createPooledKit({ houseKit, pool, kitMeshes, job = 'houses' }) {
+export function createPooledKit({ houseKit, pool, kitMeshes, kitMeshesPaced = null, job = 'houses' }) {
   const { kitFrame, kitNew, tagKit, housesFromSpecs, addLitWindows, litWindowCount } = houseKit,
     { pooled, ready, runOrHere } = pool;
   return class PooledKit {
@@ -49,14 +50,21 @@ export function createPooledKit({ houseKit, pool, kitMeshes, job = 'houses' }) {
     }
     // The kit's meshes, one to a kind, under parent (as kitStatic makes them); the promise is kept once they stand.
     async mesh(parent, breathe = null) {
-      const built = await this.parts();
-      if (breathe) await breathe();
+      const built = await this.parts(breathe);
+      if (breathe) {
+        await breathe();
+        if (kitMeshesPaced) return kitMeshesPaced(built, parent, breathe);
+      }
       return kitMeshes(built, parent);
     }
     // Each kind's arrays (GB.parts), in KIT_KEYS's order, with the pool's houses in their places; the kit is let go.
-    async parts() {
-      const own = KIT_KEYS.map(k => this.kit[k].parts(true));
-      for (const k of KIT_KEYS) this.kit[k].release();
+    async parts(breathe = null) {
+      const own = [];
+      for (const k of KIT_KEYS) {
+        own.push(this.kit[k].parts(true));
+        this.kit[k].release();
+        if (breathe) await breathe();
+      }
       if (!this.sent.length) return own;
       const specs = this.sent.map(s => s.spec),
         frames = this.sent.map(s => s.frame),
@@ -66,6 +74,7 @@ export function createPooledKit({ houseKit, pool, kitMeshes, job = 'houses' }) {
         () => ({ specs, frames }),
         () => housesFromSpecs(specs, frames),
       );
+      if (breathe) await breathe();
       for (let i = this.sent.length - 1; i >= 0; i--) addLitWindows(built.lit[i], this.sent[i].lit); // the last first, so the places noted before it hold
       return insertPartGroups(own, built.kits, at, built.ends);
     }

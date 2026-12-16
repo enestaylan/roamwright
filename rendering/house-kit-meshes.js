@@ -68,7 +68,7 @@ export function createHouseKitMaterials({
  * @param {object} [o.handOver] The renderer's hand-over (`createHandOver`): `paced`, `drain` and `heldBytes`; defaults to a synchronous hand-over.
  * @param {boolean} [o.padded=false] Pad three-byte compact normal and colour arrays of static kit meshes and cells to four bytes per vertex, matching padded settlement-quarter blocks so both share one WebGL program per material.
  * @returns {object} `materials` (the resolved material map), `kitStatic(kit, parent, materialOf, pad)`, `kitMeshes(parts, parent, materialOf, pad)`,
- * `instancedOf(meshes, n, group)`, `kitInstanced(kit, n, group)`, `cellPieces(cellsOfKinds, parent, far, detail, materialOf)`,
+ * `kitMeshesPaced(parts, parent, breathe, materialOf, pad)`, `instancedOf(meshes, n, group)`, `kitInstanced(kit, n, group)`, `cellPieces(cellsOfKinds, parent, far, detail, materialOf)`,
  * `pieceSwitch(batch, id)`, and `toCard(steps, signal)`.
  */
 export function createHouseKitMeshes({
@@ -123,6 +123,24 @@ export function createHouseKitMeshes({
       parent.add(m);
       out.push(m);
     });
+    return out;
+  }
+  // Same meshes as kitMeshes, yielding via breathe() after each non-empty kit kind so large pooled sets never hold a live frame.
+  async function kitMeshesPaced(parts, parent, breathe = async () => {}, materialOf = ownMaterial, pad = padded) {
+    const out = [];
+    for (let kind = 0; kind < KIT_KEYS.length; kind++) {
+      const k = KIT_KEYS[kind];
+      if (!parts[kind].position.length) continue;
+      const m = new THREE.Mesh(geometryOf(pad ? padParts(parts[kind]) : parts[kind], parts[kind].sphere), materialOf(k));
+      m.castShadow = k !== 'glass' && k !== 'trim' && k !== 'stain';
+      if (m.castShadow) markStill(m);
+      m.receiveShadow = k !== 'stain';
+      if (k === 'stain') m.layers.set(1);
+      m.matrixAutoUpdate = false;
+      parent.add(m);
+      out.push(m);
+      await breathe();
+    }
     return out;
   }
   // Meshes (a kit's, as kitStatic makes them) as instanced meshes of up to n under group, drawn from both sides and casting
@@ -217,5 +235,5 @@ export function createHouseKitMeshes({
     };
   }
 
-  return { cellPieces, instancedOf, kitInstanced, kitMeshes, kitStatic, kitStaticPaced, materials, pieceSwitch, toCard };
+  return { cellPieces, instancedOf, kitInstanced, kitMeshes, kitMeshesPaced, kitStatic, kitStaticPaced, materials, pieceSwitch, toCard };
 }

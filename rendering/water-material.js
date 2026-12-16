@@ -8,6 +8,7 @@ import { FOAM_GLSL, SEA_WAVES, pileRowsGlsl, seaBody, seaOpacity } from './sea-s
 import { RAIN_GLSL, RAIN_PARS } from './rain-rings.js';
 import { STREAM_FLOW_GLSL } from './stream-flow.js';
 import { glslVec3 } from './glsl-literal.js';
+import { WATER_REFLECTION_TAP } from './water-reflection-taps.js';
 import { applyWaterTurbidity } from './water-turbidity.js';
 import { DEEP, FAR } from '../geometry/stream.js';
 
@@ -102,6 +103,7 @@ export function createWaterMaterials({
         uLum: { value: 1 },
         uRefl: { value: null },
         uReflM: { value: new THREE.Matrix4() },
+        uReflPart: { value: new THREE.Vector4(0, 0, 1, 1) }, // UV rectangle the fitted mirror actually drew
         uReflOn: { value: 0 },
         uReflLevel: { value: level }, // elevation of the water body currently holding the planar mirror
         uReflSpan: { value: 0.65 }, // vertical tolerance in metres around uReflLevel
@@ -128,7 +130,7 @@ export function createWaterMaterials({
       uniform vec3 uSunDir, uSunCol, uHorizon, uZenith, uDeep;
       uniform sampler2D uDepth, uRefl;
       uniform mat4 uReflM;
-      uniform vec4 ${pileRows ? `uPileRows[${pileRows.rows}], ` : ''}uDepthR;
+      uniform vec4 ${pileRows ? `uPileRows[${pileRows.rows}], ` : ''}uDepthR, uReflPart;
       uniform float uLevel;
       uniform vec3 uTint;
       varying vec3 vW, vFlow; varying vec2 vCurrent; varying vec4 vBank;
@@ -154,13 +156,7 @@ export function createWaterMaterials({
         float d = length(q), amp = smoothstep(0.04, 0.45, d) * (1.0 - smoothstep(0.4, range, d));
         return q * stretch * (amp * cos(d * 8.0 - uTime * 3.1 + phase) / max(d, 0.04));
       }
-      void accumulateReflTap(vec2 baseUv, float offsetY, float weight, inout vec3 sumColor, inout float sumWeight) {
-        vec3 tap = texture2D(uRefl, clamp(baseUv + vec2(0.0, offsetY), 0.003, 0.997)).rgb;
-        if (tap.r >= 0.0 && tap.g >= 0.0 && tap.b >= 0.0 && tap.r < 200.0 && tap.g < 200.0 && tap.b < 200.0) {
-          sumColor += min(tap, vec3(24.0)) * weight;
-          sumWeight += weight;
-        }
-      }
+      ${WATER_REFLECTION_TAP}
       void main(){
         vec3 V = cameraPosition - vW; float dist = max(length(V), 0.001); V /= dist;
         vec2 depthUv = uDepthR.xy + vW.xz * uDepthR.zw;
@@ -295,7 +291,7 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
               accumulateReflTap(reflUv, -0.75 * smearY, 0.18, reflSum, reflValid); accumulateReflTap(reflUv, -0.25 * smearY, 0.32, reflSum, reflValid);
               accumulateReflTap(reflUv, 0.25 * smearY, 0.32, reflSum, reflValid); accumulateReflTap(reflUv, 0.75 * smearY, 0.18, reflSum, reflValid);
             }
-            if (reflValid > 0.0) sky = mix(sky, reflSum / reflValid, reflWeight);
+            if (reflValid > 0.0) sky = mix(sky, reflSum / reflValid, reflWeight * reflValid);
           }
         }
 

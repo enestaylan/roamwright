@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../index.js';
-import { EARTH_FORM, bankRows, layEarthRows, rampRows, ridgeRows } from '../geometry/earth-forms.js';
+import { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, rampRows, ridgeRows } from '../geometry/earth-forms.js';
 
 // A plain at 2 m with a long low swell across it.
 const ground = (x, z) => 2 + Math.sin(x * 0.05) * 0.8 + z * 0;
@@ -77,4 +77,45 @@ test('a broad ridge laid with more points across follows the ground under it and
     assert.ok(Math.abs(over[4] - 3) < 1e-9, 'the crest stands its height over the ground');
     assert.ok(over[2] < over[4] && over[6] < over[4] && over[1] < over[2], 'it swells to the crest');
   }
+});
+
+test('earthRowArrays merges row strips into smooth upward-wound indexed geometry with world UVs', () => {
+  const a = ridgeRows({
+      line: [
+        [0, 0],
+        [40, 0],
+      ],
+      ground,
+      height: 3,
+      base: 10,
+      across: 5,
+    }),
+    b = ridgeRows({
+      line: [
+        [0, 30],
+        [40, 30],
+      ],
+      ground,
+      height: 2,
+      base: 8,
+      across: 5,
+    }),
+    arrays = earthRowArrays([a, b], { grain: 10 });
+  const expectedVerts = (a.length + b.length) * 5;
+  assert.equal(arrays.position.length, expectedVerts * 3);
+  assert.equal(arrays.normal.length, expectedVerts * 3);
+  assert.equal(arrays.uv.length, expectedVerts * 2);
+  assert.equal(arrays.index.length, (a.length - 1 + (b.length - 1)) * 4 * 2 * 3);
+  for (let i = 0; i < expectedVerts; i++) {
+    const nx = arrays.normal[i * 3],
+      ny = arrays.normal[i * 3 + 1],
+      nz = arrays.normal[i * 3 + 2];
+    assert.ok(Math.abs(Math.hypot(nx, ny, nz) - 1) < 1e-5, 'unit normal');
+    assert.ok(ny > 0, 'faces up');
+    assert.ok(Math.abs(arrays.uv[i * 2] - arrays.position[i * 3] / 10) < 1e-5, 'world-space U');
+    assert.ok(Math.abs(arrays.uv[i * 2 + 1] - arrays.position[i * 3 + 2] / 10) < 1e-5, 'world-space V');
+  }
+  const empty = earthRowArrays([]);
+  assert.equal(empty.position.length, 0);
+  assert.equal(empty.index.length, 0);
 });

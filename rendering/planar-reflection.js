@@ -273,6 +273,7 @@ export function createPlanarReflection(options) {
       cp = camera.position;
     const effectiveStrength = M.off ? 0 : strength;
     uniforms.uReflOn.value = effectiveStrength;
+    if (uniforms.uReflPart) uniforms.uReflPart.value.set(0, 0, 1, 1);
     if (uniforms.uReflLevel) uniforms.uReflLevel.value = waterLevel;
     if (uniforms.uReflSpan) uniforms.uReflSpan.value = bodyLevelSpan;
     M.on = effectiveStrength > 0.01;
@@ -356,6 +357,8 @@ export function createPlanarReflection(options) {
     try {
       reflectionCamera.waterLevel = waterLevel;
       const fittedPart = !whole && fitToPart(reflectionCamera.projectionMatrix, M.rt);
+      if (fittedPart && uniforms.uReflPart)
+        uniforms.uReflPart.value.set((fitted.x0 + 1) * 0.5, (fitted.y0 + 1) * 0.5, (fitted.x1 + 1) * 0.5, (fitted.y1 + 1) * 0.5);
       clearTarget(renderer, M.rt, matchedRT.sentinelColor, savedColor, clearAlpha, fittedPart);
       if (fittedPart) {
         renderer.setRenderTarget(M.rt);
