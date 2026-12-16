@@ -21,10 +21,10 @@
  * where it plays (`active`, `inScene`, `space`, `built`, `primary`); and what the pipeline keeps on it from frame to frame, made
  * with these starting values: `phase`, `seed` and `breath` (its own draws), `weightRate`, `blinkIn`, `joints` (eight 0s),
  * `expression` (four 0s), `legsOff`, `seated`, `standing`, `armed`, `holding`, `speech`, `wrist`, `couch`, `shieldUp`, `hip`
- * (NaN), `feet` and `footGround` (null), `cloakAt` (0.05), `act`, `grasp`, `ges`, `gesDraw`, `slide` (undefined), `fall` (1, the side a body goes down on),
+ * (NaN), `feet` and `footGround` (null), `cloakAt` (0.05), `act`, `grasp`, `graspLeft`, `ges`, `gesDraw`, `slide` (undefined), `fall` (1, the side a body goes down on),
  * `headYaw`, `headPitch`, `headYawV`, `headPitchV`, `headWait`, `lookYaw`, `lookPitch`, `eyeYaw`, `eyePitch`, `hairX`, `hairXV`,
  * `hairZ`, `hairZV`, `gearX`, `gearXV`, `fwdWas`, `bowPull`, `loosed`, `hooked`, `bowHum`, `mounting`, `beside`, `effort`,
- * `fallSided` (whether that side has been read against the ground for room), `shoulders`, `unconscious`, `link`, `hosting`, `carryingProp` (0, false or null unless said). figureActor makes one.
+ * `fallSided` (whether that side has been read against the ground for room), `shoulders`, `unconscious`, `link`, `hosting`, `carryingProp`, `gearTaken` (0, false or null unless said). figureActor makes one.
  * @module
  */
 import { createArmReach } from './arm-reach.js';
@@ -191,6 +191,7 @@ function figureActor(
     cloakLowAt: 0,
     cloakLowV: 0,
     grasp: 0,
+    graspLeft: false,
     ges: null,
     gesDraw: null,
     slide: undefined,
@@ -227,6 +228,7 @@ function figureActor(
     hosting: null,
     carryingProp: false,
     sceneItemStored: false,
+    gearTaken: false,
   };
 }
 
@@ -274,7 +276,8 @@ function figureActor(
  *   Lead takes an actor and optional across offset (metres). Hold releases the lead. Throw and body wait for a lethal strike
  *   unless the rider is already dead or a recovery pose is supplied. Throw and founder take side (-1 or 1) and outcome
  *   (the rider's landing pose). Body may take headless. Link the figures with linkActors, setDown, unlinkActor,
- *   clearActorLinks (figure-links.js); closeHand, openHand, inHand (figure-arms.js); reachArm.
+ *   clearActorLinks (figure-links.js); closeHand, openHand, inHand, takeGear, giveGear (figure-arms.js); reachArm, which leaves an arm a link poses
+ *   to the link.
  */
 function createFigurePose({
   ground = FLAT,
@@ -360,8 +363,13 @@ function createFigurePose({
     },
     closeHand: arms.closeHand,
     openHand: arms.openHand,
+    takeGear: arms.takeGear,
+    giveGear: arms.giveGear,
     inHand: arms.inHand,
-    reachArm,
+    // A world's own reach (from a set's frame step, after the links) leaves alone an arm a link poses: a carried body hangs limp.
+    reachArm(arm, fore, hand, rest, grip, target, side, weight) {
+      if (!links.holdsArm(arm)) reachArm(arm, fore, hand, rest, grip, target, side, weight);
+    },
   };
 }
 

@@ -31,7 +31,15 @@ const TRAVOIS_HEAD = 2.55,
   ANKLE_HAND_DOWN = 0.62,
   ANKLE_HAND_BACK = 0.3,
   ANKLE_HAND_OUT = 0.08,
-  ANKLE_MAX_HIP_LIFT = 1.05;
+  ANKLE_MAX_HIP_LIFT = 1.05,
+  // A body over the shoulder: how far it is bowed over from upright (radians), how much more its back rounds over the shoulder,
+  // the way its thighs lie down the bearer's front (forward of the bearer, and down), its head's nod and its feet's droop.
+  SHOULDER_BOW = 2.5,
+  SHOULDER_CHEST = 0.22,
+  SHOULDER_THIGH = [0.42, 0.91],
+  SHOULDER_KNEE = 0.12,
+  SHOULDER_HEAD = 0.3,
+  LIMP_FOOT = 0.5;
 
 /**
  * Picks which hand of a carrier grips a trailing ankle: the left hand when the right holds an active weapon or item
@@ -210,14 +218,41 @@ function handOn(host, subjectBone, left, guide, weight) {
   guide(host, left, grip, weight, 0.04);
 }
 
-// A carried figure tips across the shoulder, but the cloak hanging from the neck keeps its weight.
-function hangCloth(bone, weight) {
+// Turns a limb or a cloth so that it lies along a world direction (unit `dir`), by `weight`: its bone hangs along its own -y
+// (figure-bones.js), so the turn that takes its present -y to `dir`, in its parent's frame, is added to its own.
+function pointLimb(bone, dir, weight) {
   if (!bone) return;
   bone.parent.getWorldQuaternion(parentTurn);
-  gravity.copy(down).applyQuaternion(parentTurn.invert());
+  gravity.copy(dir).applyQuaternion(parentTurn.invert());
   clothDown.copy(down).applyQuaternion(bone.quaternion);
   ease.setFromUnitVectors(clothDown, gravity).multiply(bone.quaternion);
   bone.quaternion.slerp(ease, weight);
+}
+
+// A carried figure tips across the shoulder, but the cloak hanging from the neck keeps its weight.
+const hangCloth = (bone, weight) => pointLimb(bone, down, weight);
+
+// A body carried limp lets its arms hang where its weight takes them: straight down from the shoulders, a little out from the
+// one carrying it so that they fall clear of the carrier, the elbows nearly straight. Whatever pose the body was in before (on
+// its back, its arms out on the ground) is not held up in the air.
+const LIMP_AWAY = 0.3, // how far a limp arm falls out from the carrier, against straight down
+  LIMP_ELBOW = -0.16; // the little an elbow stays bent, hanging
+export function hangArms(subject, host, weight) {
+  for (let side = 0; side < 2; side++) {
+    const arm = side ? subject.armR : subject.armL,
+      fore = side ? subject.foreR : subject.foreL;
+    if (!arm || !fore) continue;
+    arm.getWorldPosition(chest);
+    host.group.getWorldPosition(heel);
+    offset.set(chest.x - heel.x, 0, chest.z - heel.z);
+    const apart = offset.length();
+    if (apart > 1e-4) offset.multiplyScalar(LIMP_AWAY / apart);
+    offset.y = -1;
+    pointLimb(arm, offset.normalize(), weight);
+    fore.rotation.x = lerp(fore.rotation.x, LIMP_ELBOW, weight);
+    fore.rotation.z = lerp(fore.rotation.z, 0, weight);
+    arm.updateMatrixWorld(true);
+  }
 }
 
 /**
@@ -261,14 +296,26 @@ export function placeBodyLink(link, ground, guide) {
   if (!host.armR) return;
   if (kind === 'shoulderCarry') {
     host.armR.localToWorld(anchor.set(0, 0.065, -0.055));
-    facing.setFromEuler(rotation.set(1.83, host.yaw, -0.07, 'YXZ'));
-    // Both legs hang behind the bearer while the torso folds over the shoulder.
-    subject.legL.rotation.x = -0.86;
-    subject.legR.rotation.x = -1.04;
-    subject.shinL.rotation.x = 0.91;
-    subject.shinR.rotation.x = 1.05;
-    subject.chest.rotation.x += 0.44 * weight;
+    // Folded at the hips over the bearer's shoulder, belly down on it: turned to face back the way the bearer walks and bowed over
+    // until the trunk hangs head down behind the bearer's back, while the legs hang down the bearer's front, nearly straight,
+    // where the bearer's arm holds them.
+    facing.setFromEuler(rotation.set(SHOULDER_BOW, host.yaw + Math.PI, -0.07, 'YXZ'));
+    subject.chest.rotation.x += SHOULDER_CHEST * weight;
     align(subject, subject.pelvis, weight, link);
+    subject.group.updateMatrixWorld(true);
+    offset.set(Math.sin(host.yaw) * SHOULDER_THIGH[0], -SHOULDER_THIGH[1], Math.cos(host.yaw) * SHOULDER_THIGH[0]).normalize();
+    for (let side = 0; side < 2; side++) {
+      const leg = side ? subject.legR : subject.legL,
+        shin = side ? subject.shinR : subject.shinL,
+        foot = side ? subject.footR : subject.footL;
+      if (!leg || !shin) continue;
+      pointLimb(leg, offset, weight);
+      shin.rotation.x = lerp(shin.rotation.x, SHOULDER_KNEE, weight);
+      if (foot) foot.rotation.x = lerp(foot.rotation.x, LIMP_FOOT, weight);
+    }
+    if (subject.head) subject.head.rotation.x = lerp(subject.head.rotation.x, SHOULDER_HEAD, weight);
+    subject.group.updateMatrixWorld(true);
+    hangArms(subject, host, weight);
     hangCloth(subject.cloak, 0.72 * weight);
     hangCloth(subject.cloakLow, 0.92 * weight);
     handOn(host, subject.shinR, false, guide, weight);
@@ -291,5 +338,6 @@ export function placeBodyLink(link, ground, guide) {
     align(subject, subject.chest, weight, link);
     handOn(host, subject.armL, true, guide, weight);
     handOn(host, subject.armR, false, guide, weight);
+    hangArms(subject, host, weight);
   }
 }
