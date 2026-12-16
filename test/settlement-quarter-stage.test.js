@@ -222,16 +222,18 @@ test('createPackedMaterialWarmer supports custom layouts and zero-scale instance
   const customGeo = new THREE.BufferGeometry();
   customGeo.setAttribute('position', new THREE.Float32BufferAttribute(9, 3));
   customGeo.setAttribute('aLook', new THREE.Float32BufferAttribute(12, 4));
-  const patchMat = new THREE.MeshStandardMaterial({ transparent: true });
-  const bitsMat = new THREE.MeshStandardMaterial({ transparent: true });
+  const material = new THREE.MeshStandardMaterial({ transparent: true });
 
-  warm(group, patchMat, { geometry: customGeo, castShadow: false });
-  warm(group, bitsMat, { geometry: customGeo, instanced: true, instanceColor: true });
+  warm(group, material, { geometry: customGeo, castShadow: false });
+  warm(group, material, { geometry: customGeo.clone(), castShadow: false });
+  warm(group, material, { geometry: customGeo, instanced: true });
+  warm(group, material, { geometry: customGeo, instanced: true, instanceColor: true });
 
-  assert.equal(group.children.length, 2);
+  assert.equal(group.children.length, 3);
   assert.equal(group.children[0].geometry, customGeo);
   assert.equal(group.children[0].castShadow, false);
-  const inst = group.children[1];
+  assert.equal(group.children[1].instanceColor, null);
+  const inst = group.children[2];
   assert.equal(inst.isInstancedMesh, true);
   assert.equal(inst.count, 1);
   assert.ok(inst.instanceColor);
