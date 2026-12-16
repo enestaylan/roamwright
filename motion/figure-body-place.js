@@ -69,23 +69,25 @@ function createFigureBodyPlace({
     };
 
   const FORWARD_SHARE = 0.2;
-  function followArm(cape, arm, clearFront, seated) {
+  function followArm(cape, arm, clearFront, seated, lying) {
     if (!cape) return;
-    const x = arm.rotation.x;
+    const x = arm.rotation.x,
+      free = 1 - lying; // a body on the ground lies on its cloak, or under it: the arms flung out no longer lift its sides
     // Sweep cape sides slightly back when carrying a load, prop, or person so cloth never cuts through carried items,
     // and damp inward forearm yaw while seated so a cloak keeps its shoulder breadth instead of pinching across the chest.
     cape.rotation.set(
-      clearFront ? Math.max(0.16, x) : x < 0 ? x * FORWARD_SHARE : x,
-      arm.rotation.y * (1 - seated * 0.85),
-      arm.rotation.z * (1 - seated * 0.5),
+      (clearFront ? Math.max(0.16, x) : x < 0 ? x * FORWARD_SHARE : x) * free,
+      arm.rotation.y * (1 - seated * 0.85) * free,
+      arm.rotation.z * (1 - seated * 0.5) * free,
     );
   }
   // A cloak has its own weight across three axes: it lags a start, swings past a stop, billows sideways in turns and crosswinds,
   // wraps slightly around spinning shoulders, and ripples at the lower hem.
   function swingCloak(a, w, dt) {
     const clearFront = a.pose === 'carry' || a.carryingProp || !!a.hosting;
-    followArm(a.capeL, a.armL, clearFront, w.seated);
-    followArm(a.capeR, a.armR, clearFront, w.seated);
+    const lying = Math.min(1, Math.max(0, (a.cur[LIE] - 0.25) / 0.6));
+    followArm(a.capeL, a.armL, clearFront, w.seated, lying);
+    followArm(a.capeR, a.armR, clearFront, w.seated, lying);
     if (!a.cloak) return;
 
     const pose = a.cur,

@@ -179,13 +179,22 @@ test('bodies on the ground: prone arms along it, legs down a mound, fallen crowd
     const y = world(hand).y;
     assert.ok(y > -0.01 && y < 0.14, `a prone hand on the ground: ${y}`);
   }
-  // face down, a cloak lies along the back it hangs over instead of standing off it like a shell
-  const c = person({ ...LOOK, cloak: 0x443322 }, { x: 24, z: 0 });
-  c.pose = 'prone';
-  flat.play([c], 3);
-  const [back, hip, cloak, hem] = topOf(c, [c.chest, c.pelvis, c.cloak, c.cloakLow]),
-    body = Math.max(back, hip);
-  assert.ok(Math.max(cloak, hem) < body + 0.09, `the cloak on the back: ${Math.max(cloak, hem).toFixed(2)} over ${body.toFixed(2)}`);
+  // face down (prone, or fallen dead on the face with the arms flung out), a cloak lies along the back it hangs over instead of
+  // standing off it like a shell
+  for (const [pose, x] of [
+    ['prone', 24],
+    ['dead', 27],
+  ]) {
+    const c = person({ ...LOOK, cloak: 0x443322 }, { x, z: 0 });
+    c.forward = pose === 'dead';
+    c.pose = pose;
+    flat.play([c], 3);
+    assert.equal(c.fall, -1);
+    const [back, hip, cloak, hem, left, right] = topOf(c, [c.chest, c.pelvis, c.cloak, c.cloakLow, c.capeL, c.capeR]),
+      body = Math.max(back, hip),
+      top = Math.max(cloak, hem, left, right);
+    assert.ok(top < body + 0.09, `${pose}: the cloak on the back: ${top.toFixed(2)} over ${body.toFixed(2)}`);
+  }
   // over the brow of a mound the legs bend down until the heels are on the ground again
   const crest = 0.71,
     mound = (x, z) => 0.5 - 0.6 * (z + crest) ** 2,

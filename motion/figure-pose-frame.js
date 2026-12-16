@@ -154,6 +154,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
       cloakPitch: 0,
       cloakLowPitch: 0,
       capeSpread: 0,
+      capeFaceDown: 0,
       capeBackFloor: 0,
       skirtRearPitch: 0,
       seatedKneeSpread: 0,
@@ -240,10 +241,12 @@ function createFigurePoseFrame(steps, { creatures, still }) {
     }
     if (a.capeL && !a.mounting) {
       if (_drape.capeBackFloor > 0.01) a.capeL.rotation.x = Math.max(a.capeL.rotation.x, _drape.capeBackFloor);
+      if (_drape.capeFaceDown) a.capeL.rotation.x += _drape.capeFaceDown * supine;
       a.capeL.rotation.z -= _drape.capeSpread;
     }
     if (a.capeR && !a.mounting) {
       if (_drape.capeBackFloor > 0.01) a.capeR.rotation.x = Math.max(a.capeR.rotation.x, _drape.capeBackFloor);
+      if (_drape.capeFaceDown) a.capeR.rotation.x += _drape.capeFaceDown * supine;
       a.capeR.rotation.z += _drape.capeSpread;
     }
     _skirtPitch[i] += (_drape.skirtRearPitch - _skirtPitch[i]) * Math.min(1, dt * 7.5);

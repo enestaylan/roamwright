@@ -38,6 +38,7 @@ const _drapeOut = {
   cloakPitch: 0,
   cloakLowPitch: 0,
   capeSpread: 0,
+  capeFaceDown: 0,
   capeBackFloor: 0,
   skirtRearPitch: 0,
   seatedKneeSpread: 0,
@@ -147,7 +148,7 @@ export const LISTENER_POSTURE_SHARES = Object.freeze({
 
 /**
  * Default garment drape parameters for seated, kneeling, and recumbent biped postures:
- * `supineSettle`/`proneSettle` are body-height drop offsets in metres, cloak/cape/skirt entries are
+ * `supineSettle`/`proneSettle` pitch the cloak of a body lying on its back or face; cloak/cape/skirt entries are
  * hinge rotations in radians, and `kneeSpread*` entries are hip-spread angles in radians.
  */
 export const DEFAULT_GARMENT_DRAPE = Object.freeze({
@@ -160,6 +161,7 @@ export const DEFAULT_GARMENT_DRAPE = Object.freeze({
   capeSpreadSeated: 0.14,
   capeSpreadKneel: 0.12,
   capeSpreadRecumbent: 0.24,
+  capeFaceDown: -0.6, // face down, the cape's sides are laid along the back from the shoulders, not spread off it
   capeBackSeated: 0.14,
   capeBackKneel: 0.11,
   skirtSeated: Object.freeze([0.58, 0.56]),
@@ -340,7 +342,7 @@ export function solveGarmentDrape(
   const cloakLowKneel = drape.cloakLowKneel ?? DEFAULT_GARMENT_DRAPE.cloakLowKneel;
   const capeSpreadSeated = drape.capeSpreadSeated ?? DEFAULT_GARMENT_DRAPE.capeSpreadSeated;
   const capeSpreadKneel = drape.capeSpreadKneel ?? DEFAULT_GARMENT_DRAPE.capeSpreadKneel;
-  const capeSpreadRecumbent = drape.capeSpreadRecumbent ?? DEFAULT_GARMENT_DRAPE.capeSpreadRecumbent;
+  const capeSpreadRecumbent = fallSign >= 0 ? (drape.capeSpreadRecumbent ?? DEFAULT_GARMENT_DRAPE.capeSpreadRecumbent) : 0;
   const capeBackSeated = drape.capeBackSeated ?? DEFAULT_GARMENT_DRAPE.capeBackSeated;
   const capeBackKneel = drape.capeBackKneel ?? DEFAULT_GARMENT_DRAPE.capeBackKneel;
   const skirtSeated = drape.skirtSeated ?? DEFAULT_GARMENT_DRAPE.skirtSeated;
@@ -351,6 +353,7 @@ export function solveGarmentDrape(
 
   out.cloakPitch = lerp(seatW * cloakSeated + kneelW * cloakKneel, supineSettle, recumbent);
   out.cloakLowPitch = lerp(seatW * cloakLowSeated + kneelW * cloakLowKneel, supineSettle * 0.5, recumbent);
+  out.capeFaceDown = fallSign < 0 ? (drape.capeFaceDown ?? DEFAULT_GARMENT_DRAPE.capeFaceDown) : 0;
   out.capeSpread = seatW * capeSpreadSeated + kneelW * capeSpreadKneel + recumbent * capeSpreadRecumbent;
   out.capeBackFloor = seatW * capeBackSeated + kneelW * capeBackKneel;
   out.skirtRearPitch =
