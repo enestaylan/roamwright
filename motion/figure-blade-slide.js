@@ -28,6 +28,10 @@ const _sheath = new THREE.Matrix4(), // scratch
   _pq = new THREE.Quaternion(),
   _turn = new THREE.Quaternion(),
   ONE = new THREE.Vector3(1, 1, 1),
+  PALM = new THREE.Vector3(0, -0.068, 0.012), // the middle of an open palm from the wrist, where no fingers close
+  SPEAR_SUPPORT = 0.3, // how far up a spear's shaft from the fist the rear hand holds it in guard: a forearm's length
+  SUPPORT_CLOSED = 0.5, // the share of the guard from which the rear hand is closed on the shaft
+  FELT = 0.01,
   NONE = new THREE.Quaternion();
 
 // The record of actor a's blades coming out and going back, made the first time it draws or sheathes by an act: for each hand that
@@ -163,7 +167,27 @@ function createBladeSlide({ reachArm }) {
     reachArm(a.armL, a.foreL, a.handL, _at, _o.set(0, 0, 0), _target, -1, weight);
   }
 
-  return { endSlide, followAct, slideBlade, supportBlade };
+  // A spear held in guard (figure-arms.js, spearHeld) by as much as `weight`: the rear hand reaches up the shaft a forearm's length
+  // from the fist and closes on it, and lets go as the guard does.
+  function supportSpear(a, weight, hands) {
+    const on = weight > SUPPORT_CLOSED;
+    if (on !== !!a.spearSupport) {
+      a.spearSupport = on;
+      if (on) hands.closeHand(a, a.hold.r, false, true);
+      else hands.openHand(a, true);
+    }
+    if (weight <= FELT || !a.foreL) return;
+    a.itemR.updateWorldMatrix(true, false);
+    _target.set(0, 0, SPEAR_SUPPORT).applyMatrix4(a.itemR.matrixWorld);
+    a.armL.parent.updateWorldMatrix(true, false);
+    if (a.gripL) {
+      hands.inHand(a, a.hold.r * a.group.scale.y, _at, true);
+      a.handL.worldToLocal(_at);
+      reachArm(a.armL, a.foreL, a.handL, _at, _o.set(0, 0, 0), _target, -1, weight);
+    } else reachArm(a.armL, a.foreL, a.handL, _o.set(0, 0, 0), PALM, _target, -1, weight);
+  }
+
+  return { endSlide, followAct, slideBlade, supportBlade, supportSpear };
 }
 
 export { createBladeSlide, endSlide, followAct };

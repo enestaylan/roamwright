@@ -18,14 +18,16 @@ import { STOWED_SCALE as STOWED, createFigureOwnGear } from './figure-own-gear.j
 const LEFT = 0,
   RIGHT = 1;
 /**
- * A spear's fighting guard, as a row of a fight's blows: the right arm forward, out from the side, its elbow; the shaft's
- * pitch (0 level, more dips the point; here a little up, at the foe's chest); the trunk's twist (the left shoulder towards
- * the foe), its lean, the hips lowered and shifted; the left arm forward, out from the side and its elbow, the hand well up
- * the shaft. The right hand is held back by the hip, the left a forearm's length ahead of it on the shaft. Radians, and figure
- * units for the hips.
+ * A spear's fighting guard, as a row of a fight's blows: the right arm forward, out from the side (less is in toward the
+ * body), its elbow; the shaft's pitch (0 level, more dips the point; here up, at the foe's chest); the trunk's twist (the left
+ * shoulder towards the foe), its lean, the hips lowered and shifted; the left arm forward, out from the side and its elbow (the
+ * rear hand then reaches the shaft itself: figure-blade-slide.js, supportSpear). The right fist is held in by the hip, and the
+ * shaft runs from it up and across the body, under the left shoulder, so the left hand closes on it a forearm's length ahead.
+ * Radians, and figure units for the hips.
  * @type {number[]}
  */
-const SPEAR_GUARD = [0.1, -0.1, -0.75, -0.1, -0.3, 0.06, -0.06, 0, -0.4, -0.25, -0.45],
+const SPEAR_GUARD = [0.1, -0.4, -0.75, -0.2, -0.3, 0.06, -0.06, 0, -0.4, -0.25, -0.45],
+  SPEAR_ACROSS = -0.45, // how far a guard turns the shaft in the fist across the body, toward the left shoulder
   UPRIGHT = -Math.PI / 2; // the pitch of a shaft held upright
 const BY_THE_GROUP = a => a.group.parent;
 /**
@@ -340,10 +342,10 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
       a.foreL.rotation.x = w.foreL;
     }
     let pitch = lerp(UPRIGHT * (1 - a.cur[LIE]), SPEAR_GUARD[3], k),
-      across = 0;
+      across = SPEAR_ACROSS * g;
     if (blow) {
       pitch = lerp(pitch, blow.wrist, blow.w * k);
-      across = blow.across * blow.w * k;
+      across += blow.across * blow.w * k;
     }
     const need = pitch - (trunk + w.armR + w.foreR),
       wrist = clamp(need, -WRIST_REACH, WRIST_REACH);
@@ -376,8 +378,8 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
   const HANGING = [0.9, 0.4]; // radians an upper arm is forward or back of hanging: from the first it begins to hang by the side, from the second it does
   // The upper arms take what the frame has made of them (a flier's wings are carried by its own motion). An
   // arm that hangs by the side of someone on their feet in a robe stands out from it at least as far as the robe needs for the
-  // hand to hang clear of the skirt (figure-skirts.js, skirtClear); an arm an act or a blow has taken goes where they send it, across
-  // the body if need be. An arm turned about z comes in toward the body by plus for the left arm and minus for the right.
+  // hand to hang clear of the skirt (figure-skirts.js, skirtClear); an arm an act, a blow or a spear's guard has taken goes where
+  // they send it, across the body if need be. An arm turned about z comes in toward the body by plus for the left arm and minus for the right.
   function placeArms(a, w) {
     if (!a.armL || flier(a)) return;
     let outL = w.outL,
@@ -385,8 +387,9 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     if (a.armClear && w.onFeet > FELT) {
       const { act, blow } = w,
         hitL = blow ? blow.w * blow.lw : 0,
-        freeL = (act ? 1 - act[HAS_LEFT] : 1) * (1 - hitL),
-        freeR = (act ? 1 - act[HAS_RIGHT] : 1) * (blow ? 1 - blow.w : 1);
+        held = 1 - a.couch, // a spear's guard holds both arms where it puts them
+        freeL = (act ? 1 - act[HAS_LEFT] : 1) * (1 - hitL) * held,
+        freeR = (act ? 1 - act[HAS_RIGHT] : 1) * (blow ? 1 - blow.w : 1) * held;
       outL = lerp(outL, Math.min(outL, -a.armClear * w.onFeet * sstep(HANGING[0], HANGING[1], Math.abs(w.armL))), freeL);
       outR = lerp(outR, Math.max(outR, a.armClear * w.onFeet * sstep(HANGING[0], HANGING[1], Math.abs(w.armR))), freeR);
     }
