@@ -39,6 +39,60 @@ const waitFor = async (check, ms = 5000) => {
 
 const waitExit = child => new Promise(resolve => child.once('exit', resolve));
 
+// Fakes the M5 for remote-runner.sh: ssh runs each command in sh with HOME at home, rsync copies its sources under home
+// (afterCopy is shell run after each copy, $rel naming the destination under home), and lsof and python3 find nothing.
+const fakeRemote = (bin, home, afterCopy = '') => {
+  const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
+  stub(
+    'ssh',
+    `#!/bin/sh
+while [ $# -gt 0 ]; do
+  case "$1" in -o) shift 2 ;; -*) shift ;; *) shift; break ;; esac
+done
+HOME=${JSON.stringify(home)} exec sh -c "$*"
+`,
+  );
+  stub(
+    'rsync',
+    `#!/bin/sh
+args=""
+for a in "$@"; do
+  case "$a" in -*) continue ;; esac
+  args="$args $(printf '%s' "$a")"
+done
+set -- $args
+[ $# -ge 2 ] || exit 0
+eval "dest=\\$$#"
+case "$dest" in
+  *:*)
+    rel="\${dest#*:}"
+    dst="${home}/$rel"
+    case "$rel" in
+      */)
+        mkdir -p "$dst"
+        i=1
+        while [ "$i" -lt "$#" ]; do
+          eval "src=\\$$i"
+          if [ -d "$src" ]; then cp -R "\${src%/}/." "$dst/" 2>/dev/null || true
+          elif [ -f "$src" ]; then cp "$src" "$dst/" 2>/dev/null || true
+          fi
+          i=$((i + 1))
+        done
+        ;;
+      *)
+        mkdir -p "$(dirname "$dst")"
+        cp "$1" "$dst" 2>/dev/null || true
+        ;;
+    esac
+${afterCopy}    ;;
+esac
+exit 0
+`,
+  );
+  stub('lsof', '#!/bin/sh\nexit 1\n');
+  stub('python3', '#!/bin/sh\nexit 0\n');
+};
+
 test('turns.sh: SWEEP takes back turns and turn-held whose "<pid> <host>" names a dead pid or a live non-runner process', t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-stale-reused-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
@@ -355,4 +409,182 @@ HOME=${JSON.stringify(home)} exec sh -c "$*"
   assert.equal(await waitExit(keeper), 0);
   await waitFor(() => !fs.existsSync(gateFile), 5000);
   assert.ok(Date.now() - started < 5000, 'turn-gate released within 5 s of owner exit');
+});
+
+test('remote-runner.sh + remote-yield.cjs: non-priority browser tools yield mid-run to a gate, free their turn, and resume cleanly; priority tools never yield', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-remote-yield-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const home = path.join(root, 'remote-home');
+  const work = path.join(home, 'rw-work');
+  const bin = path.join(root, 'bin');
+  const gameTools = path.join(root, 'game-tools');
+  const eventsLog = path.join(root, 'events.log');
+  const step1Done = path.join(root, 'step1-done');
+  const allowStep2 = path.join(root, 'allow-step2');
+  for (const dir of [work, bin, gameTools, path.join(root, 'vendor')]) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(root, 'index.html'), '<html></html>\n');
+  fs.symlinkSync(path.resolve(TOOLS, '..'), path.join(root, 'roamwright'), 'dir');
+
+  // Tool simulating a 2-step browser run that yields between steps via remote-yield.cjs.
+  fs.writeFileSync(
+    path.join(gameTools, 'multi.cjs'),
+    `const fs = require('node:fs');
+const { yieldRemoteTurn } = require('roamwright/tools/remote-yield.cjs');
+const fakePage = {
+  goto: async url => fs.appendFileSync(${JSON.stringify(eventsLog)}, 'goto:' + url + '\\n'),
+};
+(async () => {
+  fs.appendFileSync(${JSON.stringify(eventsLog)}, 'step1:work=' + (process.env.ROAMWRIGHT_TURN_WORK ? 'yes' : 'no') + '\\n');
+  fs.writeFileSync(${JSON.stringify(step1Done)}, '1');
+  while (!fs.existsSync(${JSON.stringify(allowStep2)})) await new Promise(r => setTimeout(r, 25));
+  const y = await yieldRemoteTurn({ page: fakePage });
+  fs.appendFileSync(${JSON.stringify(eventsLog)}, 'step2:yielded=' + y.yielded + ':turn=' + y.turn + '\\n');
+})();
+`,
+  );
+
+  fakeRemote(bin, home);
+
+  const baseEnv = {
+    ...process.env,
+    PATH: `${bin}:${process.env.PATH}`,
+    TMPDIR: root,
+    RUNNER_TOOLS_DIR: gameTools,
+    RUNNER_REPO: root,
+    RUNNER_MAIN_CHECKOUT: root,
+    RUNNER_WORK_DIR: 'rw-work',
+    RUNNER_HOST: 'fake-box',
+    RUNNER_SLOT: 'lane1',
+    RUNNER_PORT: '9101',
+    RUNNER_OUT: path.join(root, 'out'),
+    RUNNER_THERE: '1',
+    RUNNER_KIND: 'look',
+    RUNNER_TURN_POLL: '0.05',
+    RUNNER_PRIORITY: '',
+    TURN_PRIORITY: '',
+    RUNNER_GATE_DIR: path.join(root, 'local-gates'),
+  };
+
+  // 1. Start a non-priority multi-step tool; once step 1 holds turn-1, start a live gate in turn-gate/.
+  let laneErr = '';
+  const lane = spawn('sh', [RUNNER, 'multi.cjs'], { env: baseEnv });
+  lane.stderr.on('data', d => {
+    laneErr += d.toString();
+  });
+  t.after(() => lane.kill('SIGKILL'));
+
+  await waitFor(() => fs.existsSync(step1Done) && fs.existsSync(path.join(work, 'turn-1')), 5000);
+  // Activate remote gate and release step 1 to reach its yield boundary.
+  const gateHolder = spawn('sh', ['-c', 'sleep 30; true # /rw-work/ turn-gate'], { detached: true, stdio: 'ignore' });
+  t.after(() => killGroup(gateHolder.pid));
+  fs.mkdirSync(path.join(work, 'turn-gate'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'turn-gate', 'g1'), `${gateHolder.pid} fake-box\n`);
+  fs.writeFileSync(allowStep2, '1');
+
+  // Lane must navigate page to about:blank and release turn-1 while the gate lives.
+  await waitFor(() => !fs.existsSync(path.join(work, 'turn-1')) && laneErr.includes('yielding remote turn to a running gate'), 5000);
+  // Hold turn-1 with another live turn so the resumed lane must re-acquire turn-2 (proving RELEASE_TURN tracks the new turn).
+  const occupy1 = spawn('sh', ['-c', 'sleep 30; true # /rw-work/ turn-1'], { detached: true, stdio: 'ignore' });
+  t.after(() => killGroup(occupy1.pid));
+  fs.mkdirSync(path.join(work, 'turn-1'));
+  fs.writeFileSync(path.join(work, 'turn-1.pid'), `${occupy1.pid} fake-box priority\n`);
+
+  // Release gate: lane resumes on turn-2, finishes cleanly, and RELEASE_TURN cleans up turn-2 (leaving occupy1's turn-1 intact).
+  killGroup(gateHolder.pid);
+  fs.rmSync(path.join(work, 'turn-gate', 'g1'), { force: true });
+  assert.equal(await waitExit(lane), 0, laneErr);
+  const events = fs.readFileSync(eventsLog, 'utf8').trim().split('\n');
+  assert.deepEqual(events, ['step1:work=yes', 'goto:about:blank', 'step2:yielded=true:turn=2']);
+  assert.match(laneErr, /waited \d+ s for a running gate; resuming/);
+  assert.ok(!fs.existsSync(path.join(work, 'turn-2')), 'RELEASE_TURN cleaned up the re-acquired turn-2 on exit');
+  assert.ok(fs.existsSync(path.join(work, 'turn-1')), 'other holder turn-1 left untouched');
+
+  // 2. Priority run never gets ROAMWRIGHT_TURN_WORK and never yields even while turn-gate is live.
+  fs.writeFileSync(eventsLog, '');
+  fs.rmSync(step1Done, { force: true });
+  const gate2 = spawn('sh', ['-c', 'sleep 30; true # /rw-work/ turn-gate'], { detached: true, stdio: 'ignore' });
+  t.after(() => killGroup(gate2.pid));
+  fs.writeFileSync(path.join(work, 'turn-gate', 'g2'), `${gate2.pid} fake-box\n`);
+  const prio = spawnSync('sh', [RUNNER, 'multi.cjs'], {
+    encoding: 'utf8',
+    env: { ...baseEnv, RUNNER_SLOT: 'gate1', RUNNER_PORT: '9102', RUNNER_PRIORITY: '1', TURN_PRIORITY: '1' },
+  });
+  assert.equal(prio.status, 0, prio.stdout + prio.stderr);
+  assert.deepEqual(fs.readFileSync(eventsLog, 'utf8').trim().split('\n'), ['step1:work=no', 'step2:yielded=false:turn=']);
+});
+
+test('remote-runner.sh protects staged slots from concurrent clean, validates rsync sources, and reports missing tools cleanly', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-slot-race-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const remoteHome = path.join(root, 'remote-home');
+  const work = path.join(remoteHome, 'rw-work');
+  const bin = path.join(root, 'bin');
+  const gameTools = path.join(root, 'game-tools');
+  const out = path.join(root, 'out');
+  fs.mkdirSync(work, { recursive: true });
+  fs.mkdirSync(bin, { recursive: true });
+  fs.mkdirSync(gameTools, { recursive: true });
+  fs.symlinkSync(path.resolve(TOOLS, '..'), path.join(root, 'roamwright'), 'dir');
+
+  // Fake ssh runs commands against remoteHome; fake rsync copies into it and can fire a concurrent clean or wipe the tools.
+  fakeRemote(
+    bin,
+    remoteHome,
+    `# Simulate a concurrent slot cleanup racing right after tools rsync before ssh starts!
+    if [ "\${TEST_RACE_CLEAN:-0}" = 1 ] && [ "$rel" = "rw-work/94sw2/tools/" ] && [ -f "${work}/servers.sh" ]; then
+      RUNNER_WORK_DIR="${work}" sh "${work}/servers.sh" clean 94sw2
+    fi
+    # Optionally wipe tools right before node runs to verify clean error (never uv_cwd ENOENT).
+    if [ "\${TEST_WIPE_TOOLS:-0}" = 1 ] && [ "$rel" = "rw-work/94sw2/tools/" ]; then
+      rm -rf "${work}/94sw2/tools"
+    fi
+`,
+  );
+
+  const baseEnv = {
+    ...process.env,
+    PATH: `${bin}:${process.env.PATH}`,
+    TMPDIR: root,
+    RUNNER_TOOLS_DIR: gameTools,
+    RUNNER_REPO: root,
+    RUNNER_MAIN_CHECKOUT: root,
+    RUNNER_WORK_DIR: 'rw-work',
+    RUNNER_HOST: 'fake-box',
+    RUNNER_SLOT: '94sw2',
+    RUNNER_PORT: '9494',
+    RUNNER_OUT: out,
+    RUNNER_THERE: '1',
+    RUNNER_KIND: 'look',
+    RUNNER_TURN_POLL: '0.05',
+  };
+
+  // 1. Missing built page (index.html) fails immediately via step_failed before touching remote host.
+  const noBuild = spawnSync('sh', [path.join(TOOLS, 'remote-runner.sh'), 'probe.cjs'], { encoding: 'utf8', env: baseEnv });
+  assert.equal(noBuild.status, 1);
+  assert.match(noBuild.stderr, /index\.html missing/);
+
+  // 2. Empty tools folder fails immediately via step_failed.
+  fs.writeFileSync(path.join(root, 'index.html'), '<html></html>\n');
+  fs.mkdirSync(path.join(root, 'vendor'), { recursive: true });
+  const noTools = spawnSync('sh', [path.join(TOOLS, 'remote-runner.sh'), 'probe.cjs'], { encoding: 'utf8', env: baseEnv });
+  assert.equal(noTools.status, 1);
+  assert.match(noTools.stderr, /no \*\.cjs files/);
+
+  // 3. Concurrent `servers.sh clean 94sw2` during staging must NOT delete the staged slot; tool runs cleanly.
+  fs.writeFileSync(path.join(gameTools, 'probe.cjs'), 'console.log("PROBE_OK:" + process.cwd());\n');
+  const raced = spawnSync('sh', [path.join(TOOLS, 'remote-runner.sh'), 'probe.cjs'], {
+    encoding: 'utf8',
+    env: { ...baseEnv, TEST_RACE_CLEAN: '1' },
+  });
+  assert.equal(raced.status, 0, raced.stdout + raced.stderr);
+  assert.match(raced.stdout, /PROBE_OK:.*94sw2\/tools/);
+
+  // 4. If tools/ is externally wiped before tool start, remote-runner exits cleanly with a clear message (never uv_cwd ENOENT).
+  const wiped = spawnSync('sh', [path.join(TOOLS, 'remote-runner.sh'), 'probe.cjs'], {
+    encoding: 'utf8',
+    env: { ...baseEnv, TEST_WIPE_TOOLS: '1' },
+  });
+  assert.equal(wiped.status, 1);
+  assert.match(wiped.stderr, /slot folder .*tools.*missing/);
+  assert.doesNotMatch(wiped.stdout + wiped.stderr, /uv_cwd/);
 });

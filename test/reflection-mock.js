@@ -46,6 +46,7 @@ export function makeUniforms(level = 0) {
   return {
     uRefl: { value: null },
     uReflM: { value: new THREE.Matrix4() },
+    uReflPart: { value: new THREE.Vector4(0, 0, 1, 1) },
     uReflOn: { value: 0 },
     uReflLevel: { value: level },
     uReflSpan: { value: 0.65 },

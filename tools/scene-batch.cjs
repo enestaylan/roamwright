@@ -97,6 +97,10 @@ async function runSceneBatch(driver, { argv = [], routeFor, quality = 'high' } =
   );
 
   for (const spec of specs) {
+    if (driver.yieldIfGate && (await driver.yieldIfGate({ page })).yielded) {
+      bootDone = false;
+      currentRoute = null;
+    }
     const { id, times } = parseSceneSpec(spec);
     const meta = catalog[id];
     if (!meta) throw new Error(`Unknown event id '${id}'`);
