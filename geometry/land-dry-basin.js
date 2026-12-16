@@ -259,15 +259,16 @@ export function createDryBasin({ fbm, vnoise, dunes, shape = {} }) {
   // The sea's bed at (x, z), `shore` of the way in (1 at its edge): a level floor the wadis run out onto, and on it sand and rock.
   function seaBed(x, z, shore) {
     const far = sstep(WEST - basin.beyond, WEST - basin.beyond + 600, x), // the desert is drawn only so far west: it levels out before that
-      heart = sstep(1.05, 2.2, shore) * far,
+      inward = sstep(1.05, 2.2, shore),
+      heart = inward * far,
       lie = fbm(x * 0.0052, z * 0.0052, 2, 875),
-      pan = sstep(0.44, 0.6, lie) * sstep(0.6, 0.15, heart), // salt pans lie in the hollows round the bed's edge
+      pan = sstep(0.44, 0.6, lie) * sstep(0.6, 0.15, inward), // salt pans lie in the hollows round the bed's edge, not along the west sheet border
       floor = cutWadis(x, z, basin.floor + 1.6 * (0.6 - lie) * (1 - pan));
     outcrops(x, z, far);
     dunes.at(x, z, heart);
     const sandRise = Math.max(dune.rise * (1 - rock.swept), rock.ramp),
       bare = sstep(0, 1.2, rock.rise - sandRise),
-      sand = Math.max(dune.sand * (1 - rock.swept), sstep(0.2, 1.5, rock.ramp)) * (1 - bare),
+      sand = Math.max(lerp(inward, dune.sand, far) * (1 - rock.swept), sstep(0.2, 1.5, rock.ramp)) * (1 - bare),
       rise = Math.max(sandRise, rock.rise);
     ground.sand = sand;
     ground.rock = bare;
