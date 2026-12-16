@@ -14,6 +14,7 @@ export { createRoadTraffic, ROAD_TRAFFIC } from './road-traffic.js';
 // ── Figures, animals & fliers ────────────────────────────────────────────
 export { hangFolds, poseFolds, weightFolds } from './figure-folds.js';
 export { createFigurePose, figureActor } from './figure-pose.js';
+export { restOnSide } from './figure-rest.js';
 export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
 export { horsePose } from './animal-bearing.js';
