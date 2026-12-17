@@ -23,7 +23,7 @@ const flat = () => 2,
   grass = () => ({ r: 0.2, g: 0.35, b: 0.15 }),
   readers = { ground: flat, soil: sand, verge: grass };
 
-test('a road is a ribbon five vertices across that follows the ground and fades out at its ends', () => {
+test('a road is a ribbon with columns along its travelled way that follows the ground and fades out at its ends', () => {
   const road = {
       pts: [
         [0, 0],
@@ -37,24 +37,27 @@ test('a road is a ribbon five vertices across that follows the ground and fades 
     },
     ribbon = roadRibbon(road, readers),
     n = spacedCurve(road.pts, ROAD_RIBBON.spacing).length,
-    m = ROAD_RIBBON.across.length;
-  assert.equal(ribbon.position.length, n * m * 3);
+    m = ROAD_RIBBON.across.length + 2;
+  assert.equal(ribbon.position.length, n * m * 3, 'on plain ground a row every spacing');
   assert.equal(ribbon.color.length, n * m * 4);
   assert.equal(ribbon.road.length, n * m * 4);
   assert.equal(ribbon.verge.length, n * m * 3);
   assert.ok(ribbon.normal.every(v => v === 0 || v === 1));
   assert.equal(ribbon.index.length, (n - 1) * (m - 1) * 6, 'two triangles to a cell, wound to face up');
-  const half = road.w * 0.5 + ROAD_RIBBON.verge;
+  const hw = road.w * 0.5,
+    half = hw + ROAD_RIBBON.verge,
+    offsets = [-half, ...ROAD_RIBBON.across.map(s => s * hw), half];
   for (let j = 0; j < m; j++) {
-    assert.ok(Math.abs(ribbon.road[j * 4] - ROAD_RIBBON.across[j] * half) < 1e-6, 'the offset across, from the half width and the verge');
-    assert.ok(Math.abs(ribbon.position[j * 3 + 1] - (flat() + ROAD_RIBBON.over)) < 1e-6, 'a hand’s breadth over the ground');
+    assert.ok(Math.abs(ribbon.road[j * 4] - offsets[j]) < 1e-6, 'the offset across: the edges, then the travelled way');
+    assert.ok(Math.abs(ribbon.position[j * 3 + 1] - (flat() + ROAD_RIBBON.over)) < 1e-6, 'on the ground');
     assert.equal(ribbon.road[j * 4 + 2], road.w * 0.5);
     assert.equal(ribbon.road[j * 4 + 3], Math.fround(road.crown), 'the crown, kept as a 32-bit float');
     assert.deepEqual([...ribbon.color.slice(j * 4, j * 4 + 3)], [0.4, 0.3, 0.2].map(Math.fround), 'the soil');
     assert.deepEqual([...ribbon.verge.slice(j * 3, j * 3 + 3)], [0.2, 0.35, 0.15].map(Math.fround), 'the verge');
   }
   // the ends fade out and the middle is whole
-  const cover = i => ribbon.color[(i * m + 2) * 4 + 3];
+  const middle = m >> 1,
+    cover = i => ribbon.color[(i * m + middle) * 4 + 3];
   assert.equal(cover(0), 0);
   assert.equal(cover(n - 1), 0);
   assert.equal(cover(n >> 1), 1);
@@ -63,11 +66,66 @@ test('a road is a ribbon five vertices across that follows the ground and fades 
   const paved = roadRibbon({ ...road, surface: {}, fadeStart: 0, fadeEnd: 0 }, readers);
   assert.equal(paved.road[0], Math.fround(-(road.w * 0.5 + ROAD_RIBBON.surfaceVerge)));
   assert.equal(paved.color[3], 0, 'no soil at the edge of a laid surface');
-  assert.equal(paved.color[(2 * m + 2) * 4 + 3], 1);
+  assert.equal(paved.color[(2 * m + middle) * 4 + 3], 1);
   // the ground is followed: a dip in the middle of the road is drawn
   let dips = 0;
   roadRibbon(road, { ...readers, ground: (x, z) => (dips++, x < 0 ? 9 : 2) });
   assert.ok(dips >= n * m);
+});
+
+// The height of a ribbon's triangles straight under (x, z), or null off it.
+function ribbonHeightAt(ribbon, x, z) {
+  const p = ribbon.position,
+    ix = ribbon.index;
+  for (let t = 0; t < ix.length; t += 3) {
+    const [a, b, c] = [ix[t] * 3, ix[t + 1] * 3, ix[t + 2] * 3];
+    const d = (p[b + 2] - p[c + 2]) * (p[a] - p[c]) + (p[c] - p[b]) * (p[a + 2] - p[c + 2]);
+    if (!d) continue;
+    const l1 = ((p[b + 2] - p[c + 2]) * (x - p[c]) + (p[c] - p[b]) * (z - p[c + 2])) / d,
+      l2 = ((p[c + 2] - p[a + 2]) * (x - p[c]) + (p[a] - p[c]) * (z - p[c + 2])) / d,
+      l3 = 1 - l1 - l2;
+    if (l1 >= -1e-6 && l2 >= -1e-6 && l3 >= -1e-6) return l1 * p[a + 1] + l2 * p[b + 1] + l3 * p[c + 1];
+  }
+  return null;
+}
+
+test('a figure standing on a road has its soles on the drawn road, where the ground bends under it as well', () => {
+  // a track winding down a chute: the ground falls along it, hollows across it and ripples underfoot
+  const chute = (x, z) => 40 - 0.12 * x + 0.035 * z * z + 0.6 * Math.sin(x / 7) * Math.cos(z / 5) + 0.25 * Math.sin(x / 2.3 + z);
+  const road = {
+      pts: [
+        [0, -6],
+        [30, 2],
+        [60, -3],
+        [90, 4],
+      ],
+      w: 3,
+    },
+    ribbon = roadRibbon(road, { ...readers, ground: chute }),
+    line = spacedCurve(road.pts, 0.5),
+    rand = mulberry32(7);
+  let worst = 0,
+    stood = 0;
+  for (const [i, p] of line.entries()) {
+    if (i === 0 || i === line.length - 1) continue;
+    // a figure anywhere on the travelled way, its soles on the ground it stands on (as every figure stands)
+    const q = line[i + 1],
+      l = Math.hypot(q[0] - p[0], q[1] - p[1]),
+      off = (rand() * 2 - 1) * road.w * 0.5,
+      x = p[0] - ((q[1] - p[1]) / l) * off,
+      z = p[1] + ((q[0] - p[0]) / l) * off,
+      drawn = ribbonHeightAt(ribbon, x, z);
+    if (drawn === null) continue;
+    stood++;
+    worst = Math.max(worst, Math.abs(drawn - chute(x, z)));
+  }
+  assert.ok(stood > 150, 'figures stood all along the road');
+  assert.ok(worst <= 0.02, `soles within 2 cm of the drawn road (worst ${worst.toFixed(3)} m)`);
+  // rows are laid closer only where the ground bends: plain ground keeps a row every spacing
+  const plain = roadRibbon(road, readers),
+    m = ROAD_RIBBON.across.length + 2;
+  assert.equal(plain.position.length / 3 / m, spacedCurve(road.pts, ROAD_RIBBON.spacing).length);
+  assert.ok(ribbon.position.length > plain.position.length);
 });
 
 test('roads are laid as meshes under a parent, each with the earth or its own surface', () => {
