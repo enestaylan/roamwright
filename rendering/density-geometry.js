@@ -1,5 +1,6 @@
 // Disposable geometry copies for the density-pricing probe. Snapshot and GPU-readback ownership stays with that probe.
 import * as THREE from 'three';
+import { attributeOver, attributeStore } from '../geometry/geometry-view.js';
 import { clusterTriangleMesh } from '../geometry/vertex-cluster.js';
 import { drawnGeometry, sourceArrays } from './drawn-mesh-merge.js';
 import { mergeCompatibleGeometries } from './static-mesh-merge.js';
@@ -7,7 +8,7 @@ import { mergeCompatibleGeometries } from './static-mesh-merge.js';
 /** Returns a snapshot's typed-array part record without copying it; the simplified result owns every array it returns. */
 export function geometryParts(geometry) {
   const parts = {};
-  for (const [name, attribute] of Object.entries(geometry.attributes)) parts[name] = attribute.array;
+  for (const [name, attribute] of Object.entries(geometry.attributes)) parts[name] = attributeStore(attribute).array;
   if (geometry.index) parts.index = geometry.index.array;
   return parts;
 }
@@ -16,7 +17,7 @@ export function geometryParts(geometry) {
 export function geometryWithParts(source, parts) {
   const geometry = new THREE.BufferGeometry();
   for (const [name, attribute] of Object.entries(source.attributes))
-    geometry.setAttribute(name, new THREE.BufferAttribute(parts[name], attribute.itemSize, attribute.normalized));
+    geometry.setAttribute(name, attributeOver(parts[name], attributeStore(attribute).width, attribute.itemSize, attribute.normalized));
   geometry.setIndex(new THREE.BufferAttribute(parts.index, 1));
   geometry.computeBoundingSphere();
   return geometry;

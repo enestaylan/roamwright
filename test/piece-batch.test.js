@@ -3,9 +3,10 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { batchCells } from '../rendering/cell-batch.js';
 import { createPieceBatch, TIGHT } from '../rendering/piece-batch.js';
+import { bufferOf } from '../rendering/piece-batch-pack.js';
 import { quadIndexFor } from '../rendering/quad-index.js';
 import { quadIndices } from '../geometry/quad-parts.js';
-import { GB } from '../geometry/builder.js';
+import { GB, geometryOf } from '../geometry/builder.js';
 import { cutBuilderCells } from '../geometry/builder-cells.js';
 
 function createMockGl() {
@@ -272,4 +273,41 @@ test('PieceBatch culls flat pieces against a masked mirror camera using tight bo
   batch.choose(camera);
   assert.ok(batch.geometry.drawRange.count > 0, 'shoreline piece above water whose AABB overlaps the mask is drawn');
   batch.free();
+});
+
+test('a padded colour keeps four bytes to a vertex on the card and draws as three components through growth and packing', () => {
+  const { renderer, buffers } = createMockGl();
+  const Batch = createPieceBatch({ renderer, camera: new THREE.PerspectiveCamera() });
+  const piece = shade => {
+    const stone = new GB();
+    stone.box(0, 0, 0, 2, 2, 2, [shade, 0.5, 0.25]);
+    return geometryOf(stone.parts(true, true));
+  };
+  const batch = new Batch(new THREE.MeshStandardMaterial({ vertexColors: true }), 0, 0, TIGHT, true);
+  batch.tend();
+  const ids = [];
+  for (let i = 0; i < 40; i++) ids.push(batch.add(piece(i / 40)));
+  for (let i = 0; i < 30; i++) batch.remove(ids[i]);
+  for (let frame = 0; frame < 60; frame++) {
+    batch.tend(2e6);
+    batch.tendPack(2e6);
+  }
+  const colour = batch.geometry.attributes.color;
+  assert.equal(colour.isInterleavedBufferAttribute, true);
+  assert.equal(colour.itemSize, 3);
+  assert.equal(colour.normalized, true);
+  assert.equal(colour.data.isGLBufferAttribute, true);
+  assert.equal(colour.data.itemSize, 4);
+  assert.equal(batch.geometry.attributes.normal.isGLBufferAttribute, true);
+  assert.equal(batch.geometry.attributes.normal.itemSize, 4);
+  // every piece still held reads back its own padded bytes, alpha included
+  const held = buffers.get(colour.data.buffer).bytes;
+  for (let i = 30; i < 40; i++) {
+    const { vertexStart, vertexCount } = batch.pieces[ids[i]] ?? {};
+    const expected = piece(i / 40).attributes.color.data.array;
+    assert.deepEqual([...held.subarray(vertexStart * 4, (vertexStart + vertexCount) * 4)], [...expected]);
+  }
+  const owned = [...Object.values(batch.geometry.attributes)].map(bufferOf);
+  batch.free();
+  for (const buffer of owned) assert.equal(buffers.get(buffer).deleted, true);
 });

@@ -1,6 +1,15 @@
 import * as THREE from 'three';
 import { BatchRuns } from './batch-runs.js';
-import { AHEAD_AT, AHEAD_BYTES, createPiecePackTools, GL_TYPE, GL_UNSIGNED_INT, INDEX_BYTES, packRoom } from './piece-batch-pack.js';
+import {
+  AHEAD_AT,
+  AHEAD_BYTES,
+  batchAttribute,
+  bufferOf,
+  createPiecePackTools,
+  GL_UNSIGNED_INT,
+  INDEX_BYTES,
+  packRoom,
+} from './piece-batch-pack.js';
 
 const PACK_LEAST = 65536,
   AHEAD_LEAST = PACK_LEAST,
@@ -113,8 +122,8 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
         for (const [name, type, itemSize] of batch.layout) {
           const bpv = itemSize * type.BYTES_PER_ELEMENT,
             span = written[i + 1] * bpv;
-          gl.bindBuffer(gl.COPY_READ_BUFFER, old.attributes[name].buffer);
-          gl.bindBuffer(gl.COPY_WRITE_BUFFER, geometry.attributes[name].buffer);
+          gl.bindBuffer(gl.COPY_READ_BUFFER, bufferOf(old.attributes[name]));
+          gl.bindBuffer(gl.COPY_WRITE_BUFFER, bufferOf(geometry.attributes[name]));
           gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, written[i] * bpv, written[i] * bpv, span);
           bytes += span;
         }
@@ -134,15 +143,14 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
     const gl = renderer.getContext(),
       ahead = batch.ahead;
     if (ahead.made < batch.layout.length) {
-      const [name, type, itemSize, normalized] = batch.layout[ahead.made++],
+      const entry = batch.layout[ahead.made++],
+        [name, type, itemSize] = entry,
         allocBytes = ahead.vertices * itemSize * type.BYTES_PER_ELEMENT,
         buffer = gl.createBuffer();
       gl.bindBuffer(gl.COPY_WRITE_BUFFER, buffer);
       gl.bufferData(gl.COPY_WRITE_BUFFER, allocBytes, gl.STATIC_DRAW);
       gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
-      const attribute = new THREE.GLBufferAttribute(buffer, GL_TYPE.get(type), itemSize, type.BYTES_PER_ELEMENT, ahead.vertices);
-      attribute.normalized = normalized;
-      ahead.geometry.setAttribute(name, attribute);
+      ahead.geometry.setAttribute(name, batchAttribute(buffer, entry, ahead.vertices));
       return Math.min(bytes, allocBytes);
     }
     if (batch.indexed && !ahead.indexMade) {
@@ -163,8 +171,8 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
       const [name, type, itemSize] = batch.layout[ahead.attribute],
         all = ahead.length * itemSize * type.BYTES_PER_ELEMENT,
         share = Math.min(left, all - ahead.copied);
-      gl.bindBuffer(gl.COPY_READ_BUFFER, batch.geometry.attributes[name].buffer);
-      gl.bindBuffer(gl.COPY_WRITE_BUFFER, ahead.geometry.attributes[name].buffer);
+      gl.bindBuffer(gl.COPY_READ_BUFFER, bufferOf(batch.geometry.attributes[name]));
+      gl.bindBuffer(gl.COPY_WRITE_BUFFER, bufferOf(ahead.geometry.attributes[name]));
       if (share > 0) gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, ahead.copied, ahead.copied, share);
       ahead.copied += share;
       copied += share;
@@ -387,19 +395,18 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
     const gl = renderer.getContext(),
       old = batch.geometry;
     batch.geometry = new THREE.BufferGeometry();
-    for (const [name, type, itemSize, normalized] of batch.layout) {
-      const bytes = itemSize * type.BYTES_PER_ELEMENT,
+    for (const entry of batch.layout) {
+      const [name, type, itemSize] = entry,
+        bytes = itemSize * type.BYTES_PER_ELEMENT,
         buffer = gl.createBuffer();
       gl.bindBuffer(gl.COPY_WRITE_BUFFER, buffer);
       gl.bufferData(gl.COPY_WRITE_BUFFER, vertices * bytes, gl.STATIC_DRAW);
       if (batch.held.vertices) {
-        gl.bindBuffer(gl.COPY_READ_BUFFER, old.attributes[name].buffer);
+        gl.bindBuffer(gl.COPY_READ_BUFFER, bufferOf(old.attributes[name]));
         copy(gl, bytes);
         gl.bindBuffer(gl.COPY_READ_BUFFER, null);
       }
-      const attribute = new THREE.GLBufferAttribute(buffer, GL_TYPE.get(type), itemSize, type.BYTES_PER_ELEMENT, vertices);
-      attribute.normalized = normalized;
-      batch.geometry.setAttribute(name, attribute);
+      batch.geometry.setAttribute(name, batchAttribute(buffer, entry, vertices));
     }
     if (batch.indexed) {
       const buffer = gl.createBuffer();
