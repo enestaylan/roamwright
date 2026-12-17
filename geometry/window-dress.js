@@ -102,8 +102,16 @@ export function windowDress(key) {
   };
 }
 
-/** How a far house's facade lays its windows: `grid` (no detailed version known), as a courtyard house or as a body house. */
-export const DRESS_LAYOUT = Object.freeze({ grid: 0, courtyard: 1, body: 2 });
+/**
+ * How a far house's facade lays its windows: `grid` (no detailed version known), as a courtyard house, as a body house, or as
+ * a room on a courtyard house's roof.
+ */
+export const DRESS_LAYOUT = Object.freeze({ grid: 0, courtyard: 1, body: 2, room: 3 });
+/**
+ * A room on a courtyard house's roof: the part its rolls are keyed by (dressKey; the house's blocks and faces take 0..5), and the
+ * shares of its front window's screen and of its side windows left out.
+ */
+export const ROOF_ROOM = Object.freeze({ part: 8, screens: 0.4, sideSkip: 0.5 });
 /** No door on any face. */
 export const NO_DOOR_FACE = 7;
 

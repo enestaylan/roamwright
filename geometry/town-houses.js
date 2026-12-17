@@ -16,6 +16,7 @@ import { PITCHED_DEFAULTS } from './town-pitched.js';
 import { burnHouse } from './town-burned.js';
 import { builtDomeForm } from './house-kit-dome.js';
 import { TOWN_HOUSE_METRICS } from './house-kit-frame.js';
+import { ROOF_ROOM } from './window-dress.js';
 
 export { TOWN_HOUSE_METRICS };
 
@@ -73,7 +74,8 @@ const DEFAULT_STYLES = {
  * @param {Function} [options.galleryParts] - Roof sleeping-gallery solid parts helper (`galleryParts`).
  * @param {(spec: object, part: number, floor: number) => number[] | null} [options.dressOf] - The window dressing of a far wall of a house
  * (the house kit's `farDress`: its far version then shows the windows its near build lays), `part` 0 its main block or front
- * wing, 1 its back wing, 2 its +x wing, 3 its -x wing, `floor` the metres from the far wall's foot to the house's floor;
+ * wing, 1 its back wing, 2 its +x wing, 3 its -x wing, ROOF_ROOM.part the room on its roof (window-dress.js), `floor` the
+ * metres from the far wall's foot to the house's floor (the room's own);
  * none, the facade's own grid.
  * @returns {{
  *   shapeHouse: Function,
@@ -374,7 +376,9 @@ export function createTownHouses({
     if (s.up) {
       const [ux, uz, uw, ud, uh] = s.up;
       const [px, pz] = at(ux, uz);
-      ids.push(town.add('box', px, y + s.h, pz, uw, uh + 0.45, ud, rot, s.col));
+      ids.push(
+        town.add('box', px, y + s.h, pz, uw, uh + TOWN_HOUSE_METRICS.roomParapet, ud, rot, s.col, 0, 0, 0, dressOf(s, ROOF_ROOM.part, 0)),
+      );
     }
     if (s.shade) {
       const [px, pz] = at(s.shade.x ?? 0, s.shade.z);

@@ -18,6 +18,7 @@ export const KIT_KEYS = Object.freeze(['wall', 'stone', 'wood', 'roof', 'glass',
 export const TOWN_HOUSE_METRICS = Object.freeze({
   storey: 3.05,
   parapet: 0.85,
+  roomParapet: 0.45, // a room on a flat roof stands its own lower parapet
   towerShare: 0.8,
   towerLift: 3,
   towerCorbels: 1.15,

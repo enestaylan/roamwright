@@ -15,7 +15,7 @@ import { createHouseKitExtras } from './house-kit-extras.js';
 import { createCourtyardParts } from './house-kit-courtyard-parts.js';
 import { createCourtyardRoof } from './house-kit-courtyard-roof.js';
 import { courtCover, createCourtyardHouse } from './house-kit-courtyard.js';
-import { DRESS_LAYOUT, dressKey, NO_DOOR_FACE, packFarDress, windowDress } from './window-dress.js';
+import { DRESS_LAYOUT, dressKey, NO_DOOR_FACE, packFarDress, ROOF_ROOM, windowDress } from './window-dress.js';
 import { createKitDome } from './house-kit-dome.js';
 import { createKitTowers } from './house-kit-towers.js';
 import { createKeepForm } from './house-kit-keep.js';
@@ -200,6 +200,9 @@ export function createHouseKit({
         floor,
         storeys: s.n ?? 1,
       };
+    if (formOf(s.form) === forms.courtyard && part === ROOF_ROOM.part)
+      return packFarDress({ ...common, layout: DRESS_LAYOUT.room, storeys: 1, doorFace: 0 });
+    if (part === ROOF_ROOM.part) return null; // only a courtyard house builds a room on its roof near
     if (formOf(s.form) === forms.courtyard) {
       const cover = courtCover([0, ...(s.party ?? [0, 0, 0])], s.h, s.court ? part : -1);
       return packFarDress({
@@ -218,9 +221,9 @@ export function createHouseKit({
     return packFarDress({
       ...common,
       layout: DRESS_LAYOUT.body,
-      doorFace: 0,
+      doorFace: s.arch ? NO_DOOR_FACE : 0, // a carriage arch takes the ground floor of the front: no door or shop there
       doorBay: body.doorCol,
-      shop: body.shop,
+      shop: body.shop && !s.arch,
       wood: st.material === 'wood',
       blank: party.reduce((bits, c, f) => (c > top - 0.4 ? bits | (2 << f) : bits), 0),
       shareA: s.sideSkip ?? 0.4,

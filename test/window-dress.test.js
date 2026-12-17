@@ -9,6 +9,7 @@ import {
   dressRoll,
   NO_DOOR_FACE,
   packFarDress,
+  ROOF_ROOM,
   rollUnder,
   shareStep,
   unpackFarDress,
@@ -137,6 +138,18 @@ test("a courtyard house's far walls carry its seed, shutters, storeys, door and 
     'back, -x, front, +x: what faces the court',
   );
   assert.equal(kit.farDress({ ...s, ruin: 0.5 }), null, 'a ruin is dressed as none');
+  // a room on the roof: its far box dressed as the room, keyed by its own part, its floor at its foot
+  added.length = 0;
+  const r = court({ up: [1, -1, 4, 3, 2.6] });
+  farHouse(town, r, r.x, r.y, r.z, r.rot);
+  const room = added.find(a => a[0] === 'box' && a[12] && unpackFarDress(a[12]).layout === DRESS_LAYOUT.room);
+  assert.ok(room, 'the room on the roof is dressed');
+  const rd = unpackFarDress(room[12]);
+  assert.deepEqual([rd.key, rd.floor, rd.storeys, rd.doorFace], [dressKey(r.seed, ROOF_ROOM.part), 0, 1, 0]);
+  assert.equal(kit.farDress({ ...r, form: 'gable' }, ROOF_ROOM.part), null, 'only a courtyard house builds the room near');
+  // a body house with a carriage arch through its ground floor has no door or shop on its front
+  const arched = unpackFarDress(kit.farDress({ ...r, form: 'gable', up: null, arch: true, shop: true }));
+  assert.deepEqual([arched.layout, arched.doorFace, arched.shop], [DRESS_LAYOUT.body, NO_DOOR_FACE, false]);
 });
 
 test('a house chooses its windows by its rolls: the same seed the same windows, its shutters in the shell', () => {

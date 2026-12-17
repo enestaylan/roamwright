@@ -502,7 +502,7 @@ test('a house takes every option its builders read, and each one alone makes it 
     [{ ...town, turn: true, chim: true, chimAt: [1.2, 0.8], rise: 3.2, w: 9, d: 6 }, 'chim'],
     [{ ...town, turn: true, chim: true, chimAt: [1.2, 0.8], rise: 3.2, w: 9, d: 6 }, 'chimAt'],
     [{ ...town, arch: true, w: 8, n: 3, shop: true, rise: 2.4 }, 'arch'],
-    [{ ...town, arch: true, w: 8, n: 3, shop: true, rise: 2.4 }, 'shop'],
+    [{ ...town, w: 8, n: 3, shop: true, rise: 2.4 }, 'shop'], // (a carriage arch takes the ground floor of its fronts: no shop there)
     [{ ...town, form: 'body', party: [6, 3, 0], streetLit: true }, 'streetLit'],
     [{ ...town, form: 'body', party: [6, 3, 0], streetLit: true }, 'party'],
     [{ ...town, form: 'flat', col2: col(0.8, 0.7, 0.6), h: 6.2 }, 'col2'],
@@ -510,7 +510,7 @@ test('a house takes every option its builders read, and each one alone makes it 
     [{ ...town, form: 'tower', h: 14, rise: 3.5, skip: 0.7 }, 'skip'],
     [{ ...town, form: 'flat', n: 4, w: 16, h: 12.2, skip: 0.6 }, 'skip'],
     [{ ...town, form: 'hip', n: 3, w: 8, d: 14, h: 9.2, rise: 2.4, sideSkip: 0.9 }, 'sideSkip'],
-    [{ ...town, h: 11, lean: 0.03, doorCol: 2, lite: true }, 'doorCol'],
+    [{ ...town, h: 11, lean: 0.03, doorCol: 1, lite: true }, 'doorCol'], // (this house's own roll puts its door in column 2)
     [{ ...town, h: 11, lean: 0.03, doorCol: 2, lite: true }, 'lite'],
     [{ ...town, rubble: true, timber: false, n: 2, litP: 0.9 }, 'litP'],
     [{ ...town, rubble: true, timber: false, n: 2, litP: 0.9 }, 'timber'],
