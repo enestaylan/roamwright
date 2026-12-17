@@ -140,8 +140,12 @@ export function createCrowdLifecycle({
 
   // The same, the members' rows planned `slice` at a time with a breath between (a land's tens of thousands planned at once held
   // a frame 33-50 ms), then swapped or appended in place; a crowd added meanwhile is batched with the rest by planning again.
+  // An append is committed a step at a time too (`appendCrowdSteps`: a far batch grown, a far form's walk baked, a look's
+  // batches raised), a breath between: committed at once, a set's few people held a frame for every batch they made grow.
   async function batchCrowdsPaced(breathe = async () => {}, slice = 1000) {
     const pauseUpload = yieldUpload ?? breathe;
+    // whether the registry no longer begins with the groups planned: a space was let go, and its crowds with it
+    const regrouped = groups => crowds.length < groups.length || groups.some((c, i) => c !== crowds[i]);
     while (batchManager.batches?.groupCount !== crowds.length) {
       if (!hasPeople()) {
         batchManager.setBatches(batchManager.buildCrowdBatches([], crowds));
@@ -149,21 +153,32 @@ export function createCrowdLifecycle({
       }
       prepareCrowds();
       const groups = crowds.slice();
-      if (batchManager.canAppend?.(groups) && batchManager.crowdRowsAppend && batchManager.appendCrowdBatches) {
-        const added = groups.slice(batchManager.batches.groupCount),
-          steps = batchManager.crowdRowsAppend(added, slice);
+      if (batchManager.canAppend?.(groups) && batchManager.crowdRowsAppend && batchManager.appendCrowdSteps) {
+        const planned = batchManager.batches,
+          plannedCount = planned.groupCount,
+          // the batches the rows were planned on: rebuilt, dropped or appended to by another caller meanwhile, plan again
+          moved = () => batchManager.batches !== planned || planned.groupCount !== plannedCount,
+          steps = batchManager.crowdRowsAppend(groups.slice(plannedCount), slice);
         let r = steps.next();
         for (; !r.done; r = steps.next()) await breathe();
-        if (groups.length !== crowds.length || groups.some((c, i) => c !== crowds[i])) continue;
+        if (regrouped(groups) || moved()) continue;
         const sent = batchManager.sendPoseAppend?.(r.value);
         if (sent) for (let band = sent.next(); !band.done; band = sent.next()) await pauseUpload();
-        if (groups.length !== crowds.length || groups.some((c, i) => c !== crowds[i])) {
+        if (regrouped(groups) || moved()) {
           r.value.texture?.dispose();
           continue;
         }
-        await breathe();
         ensurePressFigure();
-        batchManager.setBatches(batchManager.appendCrowdBatches(farFigures.map(geometryView), crowds, r.value));
+        await breathe();
+        // `groups`, not the registry: a crowd added while the commit steps is left to the next round of this loop
+        const commit = batchManager.appendCrowdSteps(farFigures.map(geometryView), groups, r.value);
+        let c = commit.next();
+        for (; !c.done; c = commit.next()) await breathe();
+        if (!c.value) {
+          r.value.texture?.dispose();
+          continue;
+        }
+        batchManager.setBatches(c.value);
         continue;
       }
       const steps = batchManager.crowdRows(groups, slice);
@@ -172,7 +187,7 @@ export function createCrowdLifecycle({
       // its pose texture sent to the card a band at a time, while the batches standing still draw
       const sent = batchManager.sendPoses?.(r.value);
       if (sent) for (let band = sent.next(); !band.done; band = sent.next()) await pauseUpload();
-      if (groups.length !== crowds.length || groups.some((c, i) => c !== crowds[i])) {
+      if (groups.length !== crowds.length || regrouped(groups)) {
         r.value.texture?.dispose();
         continue;
       }

@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { geometryOf } from '../geometry/builder.js';
+import { farCrowdFigure } from '../geometry/crowd-far.js';
+import { createCrowdLookBuilder } from '../geometry/crowd-look.js';
+import { createFigureBuilder } from '../geometry/figure-body.js';
+import { crowdPose } from '../motion/crowd-pose.js';
+import { createCrowdBatches } from '../rendering/crowd-batches.js';
+import { createCrowdLifecycle } from '../rendering/crowd-lifecycle.js';
+import { rowsAtOnce } from '../rendering/crowd-rows.js';
+import { registerCrowd } from '../rendering/crowd-update.js';
+import { createFigureAssembler } from '../rendering/figure-skeleton.js';
+
+const { buildBody, kit } = createFigureBuilder();
+const { assembleFigure } = createFigureAssembler({
+  material: () => new THREE.MeshStandardMaterial({ vertexColors: true }),
+  holds: kit.holds,
+});
+const buildFigure = (look, seed, _near, bodies) => {
+  const far = bodies?.[0] || buildBody(look, seed, 1);
+  return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
+};
+const people = (n, offset = 0) =>
+  Array.from({ length: n }, (_, i) => ({ ax: offset + i, az: 0, bx: offset + i + 1, bz: 0, sp: 1.1, ph: i / n, s: 1 }));
+const fars = () => [farCrowdFigure('distant'), farCrowdFigure('remote'), farCrowdFigure('press')];
+
+// A town of `townSize` standing, and a set of `setSize` pressed troopers (a look of their own) joining it: enough to outgrow
+// every far batch, bake the press form's walk and make its pair.
+function townAndSet(townSize, setSize) {
+  const scene = new THREE.Scene(),
+    crowds = [],
+    added = [];
+  const add = scene.add.bind(scene);
+  scene.add = (...objects) => {
+    added.push(...objects);
+    return add(...objects);
+  };
+  const manager = createCrowdBatches({
+    scene,
+    buildFigure,
+    buildCrowdLook: createCrowdLookBuilder({ buildBody }),
+    crowdPose,
+    pickLook: c => (c.kind === 'trooper' ? 9 : 0),
+  });
+  registerCrowd(crowds, people(townSize), [0x667788], 0, 0, 120, 'city', { groundAt: () => 0 });
+  manager.setBatches(manager.buildCrowdBatches(fars().slice(0, 2), crowds));
+  registerCrowd(crowds, people(setSize, 1e5), [0x884433], 0, 0, 120, 'trooper', { groundAt: () => 0, press: 2 });
+  added.length = 0;
+  return { scene, crowds, manager, added };
+}
+
+test('appendCrowdSteps commits a step at a time: the crowd stands as it was until the last step, which matches the one-shot append', () => {
+  const once = townAndSet(3000, 2500),
+    stepped = townAndSet(3000, 2500);
+  const planOnce = rowsAtOnce(once.manager.crowdRowsAppend(once.crowds.slice(1)));
+  once.manager.appendCrowdBatches(fars(), once.crowds, planOnce);
+
+  const { manager, crowds, added } = stepped,
+    active = manager.batches,
+    joining = crowds[1].list,
+    rowBefore = joining[0].row,
+    labels = [];
+  const steps = manager.appendCrowdSteps(fars(), crowds, rowsAtOnce(manager.crowdRowsAppend(crowds.slice(1))));
+  let r = steps.next();
+  for (; !r.done; r = steps.next()) {
+    labels.push(r.value);
+    // a frame drawn here walks the groups committed and draws their members only
+    assert.equal(active.groupCount, 1, `after ${r.value}: the set's crowd is not walked yet`);
+    assert.equal(active.people, 3000, `after ${r.value}: its people are not counted yet`);
+    assert.equal(joining[0].row, rowBefore, `after ${r.value}: no member has its row yet`);
+    // and each step made room for one far batch (its colour, depth-first and shadow meshes), or one far form's pair
+    assert.ok(added.length <= 3, `${r.value} added ${added.length} meshes in one step`);
+    added.length = 0;
+  }
+  assert.deepEqual(labels, ['distant', 'unshadowed', 'remote', 'remoteUnshadowed', 'press walk', 'press']);
+  assert.equal(r.value, active, 'the active batches are appended to in place');
+
+  const a = once.manager.batches;
+  for (const key of ['groupCount', 'people', 'pressCount', 'poseCapacity', 'poseFold', 'hasPress']) assert.equal(active[key], a[key], key);
+  for (const name of ['distant', 'unshadowed', 'remote', 'remoteUnshadowed', 'press', 'pressUnshadowed'])
+    assert.equal(active[name].capacity, a[name].capacity, name + ' capacity');
+  assert.deepEqual([...active.sizes], [...a.sizes]);
+  assert.deepEqual(
+    joining.map(g => [g.row, g.look, g.pace, g.stride]),
+    once.crowds[1].list.map(g => [g.row, g.look, g.pace, g.stride]),
+  );
+  assert.deepEqual(manager.poseTexture.image.data, once.manager.poseTexture.image.data, 'the same pose rows');
+  once.manager.dropCrowdBatches();
+  manager.dropCrowdBatches();
+});
+
+test('appendCrowdSteps gives up, touching nothing more, when the batches are rebuilt between two steps', () => {
+  const { manager, crowds, added } = townAndSet(600, 400),
+    plan = rowsAtOnce(manager.crowdRowsAppend(crowds.slice(1))),
+    steps = manager.appendCrowdSteps(fars(), crowds, plan),
+    old = manager.batches,
+    rowBefore = crowds[1].list[0].row;
+  assert.equal(steps.next().value, 'distant');
+  manager.setBatches(manager.buildCrowdBatches(fars().slice(0, 2), crowds.slice(0, 1)));
+  added.length = 0;
+  const r = steps.next();
+  assert.deepEqual(r, { done: true, value: null });
+  assert.equal(added.length, 0, 'no batch grown after the rebuild');
+  assert.equal(old.unshadowed.capacity, 600, 'the abandoned batches were not grown further');
+  assert.equal(crowds[1].list[0].row, rowBefore, 'no member joined');
+  manager.dropCrowdBatches();
+});
+
+test('batchCrowdsPaced keeps every stretch between two breaths within a frame budget while a set joins a town', async () => {
+  const BUDGET_MS = 16; // a frame at 60 Hz: no step of the plan, the upload or the commit may take it whole
+  const { manager, crowds } = townAndSet(20000, 12000);
+  const lifecycle = createCrowdLifecycle({ batchManager: manager, crowds, yieldUpload: async () => {} });
+  lifecycle.prepareCrowds();
+  let last = performance.now(),
+    longest = 0,
+    breaths = 0;
+  const breathe = async () => {
+    const now = performance.now();
+    longest = Math.max(longest, now - last);
+    breaths++;
+    last = performance.now();
+  };
+  const people = manager.batches.people;
+  await lifecycle.batchCrowdsPaced(breathe, 1000);
+  longest = Math.max(longest, performance.now() - last);
+  assert.equal(manager.batches.people, people + 12000);
+  assert.equal(manager.batches.groupCount, 2);
+  assert.ok(breaths >= 12 + 7, `${breaths} breaths: the plan's slices and each step of the commit`);
+  assert.ok(longest < BUDGET_MS, `the longest stretch without a breath took ${longest.toFixed(1)} ms`);
+  manager.dropCrowdBatches();
+});

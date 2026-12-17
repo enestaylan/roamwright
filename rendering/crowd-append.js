@@ -153,31 +153,122 @@ export function* sendPoseAppendPlan(activeBatches, poseTexture, plan, uploadText
   plan.sent = true;
 }
 
+// The far batch pairs every member has a row in, grown together when the crowd outgrows them.
+const FAR_BATCHES = ['distant', 'unshadowed', 'remote', 'remoteUnshadowed'];
+// A look's batches keep room for a few more of its wearers than it has, so the next set's few do not grow them again.
+const LOOK_HEADROOM = { minHeadroom: 64, maxHeadroom: 1024 };
+
+// Grows `names` of `activeBatches` to hold `needed` instances, one batch a step: each grow allocates and copies the batch's
+// instance buffers and is uploaded whole by the next frame that draws it, so two in one frame stack both.
+function* growBatches(scene, activeBatches, names, needed) {
+  const nextCap = growCrowdCapacity(activeBatches[names[0]].capacity, needed);
+  for (const name of names) {
+    growCrowdBatch(scene, activeBatches[name], nextCap);
+    yield name;
+  }
+}
+
+// Adds or grows one far form drawn as a pair (press or mass): its walk baked in one step, the pair made in the next.
+function* farPairSteps({ scene, activeBatches, fars, walkTextures, crowdMaterial, bakeWalksOnce }, form, rows) {
+  const has = form === 'press' ? 'hasPress' : 'hasMass',
+    unshadowed = form + 'Unshadowed';
+  if (!activeBatches[has]) {
+    bakeWalksOnce(form === 'press' ? fars.slice(0, 3) : fars);
+    yield form + ' walk';
+    const at = form === 'press' ? 2 : 3,
+      label = form === 'press' ? 'Crowd press' : 'Crowd mass';
+    const [pairUnshadowed, pair] = createFarCrowdPair(
+      scene,
+      fars[at],
+      walkTextures[at],
+      growCrowdCapacity(0, rows),
+      crowdMaterial,
+      label,
+      false,
+    );
+    activeBatches[form] = pair;
+    activeBatches[unshadowed] = pairUnshadowed;
+    activeBatches.batches.push(pair, pairUnshadowed);
+    activeBatches[has] = true;
+    yield form;
+  } else if (rows > activeBatches[form].capacity) yield* growBatches(scene, activeBatches, [form, unshadowed], rows);
+}
+
 /**
- * Commits an incremental crowd append onto `activeBatches` in place, returning the (possibly replaced)
- * active pose texture. Existing members retain their rows and poses; existing `InstancedMesh` batches
- * are reused whenever their capacity suffices.
+ * Commits an incremental crowd append onto `activeBatches` in place, a step at a time: a generator that yields after each
+ * heavy part, so a caller that breathes between steps never runs a whole commit in one frame. The parts are a far batch
+ * grown (one per step), a press or mass form's walk baked and its pair made, and a look's batches raised or grown (one look
+ * per step); its return value is the (possibly replaced) active pose texture, or `null` when `isCurrent()` turned false
+ * between two steps (the batches were rebuilt or dropped meanwhile: nothing more is done to them, and the plan is left
+ * uncommitted).
+ *
+ * Until the last step every frame drawn in between sees the crowd as it was: the steps only make room (capacity a
+ * committed member never needs, or batches no committed member draws in), and the members, their rows, the pose texture,
+ * the counts and `groupCount` (which bounds what the per-frame update walks) are committed together in the last one.
+ * Existing members retain their rows and poses; existing `InstancedMesh` batches are reused whenever their capacity suffices.
  */
-export function applyAppendedBatches({
-  scene,
-  activeBatches,
-  poseTexture,
-  poseU,
-  fars,
-  allGroups,
-  plan,
-  looks,
-  figures,
-  walkTextures,
-  uploadTexture,
-  bandBytes,
-  bakeWalksOnce,
-  crowdMaterial,
-  makeVariant,
-  makeLookBatches,
-  raiseLook,
-}) {
+export function* appendBatchSteps(context) {
+  const {
+    activeBatches,
+    poseTexture,
+    poseU,
+    fars,
+    allGroups,
+    plan,
+    looks,
+    figures,
+    uploadTexture,
+    bandBytes,
+    makeVariant,
+    makeLookBatches,
+    raiseLook,
+    isCurrent = () => true,
+  } = context;
   const { startRow, addedPeople, totalPeople, addedSizes, members, lookOf, paces, strides, tints, addedPressCount } = plan;
+  // a step that would act on batches no longer active is never run
+  const stillCurrent = function* (steps) {
+    for (let r = steps.next(); !r.done; r = steps.next()) {
+      yield r.value;
+      if (!isCurrent()) return false;
+    }
+    return true;
+  };
+
+  if (totalPeople > activeBatches.distant.capacity) {
+    if (!(yield* stillCurrent(growBatches(context.scene, activeBatches, FAR_BATCHES, totalPeople)))) return null;
+  }
+  // the press pair holds a row for each pressed member, or for every member where any far figure may be drawn there
+  const pressCount = activeBatches.pressCount + addedPressCount,
+    pressRows = activeBatches.farPress ? totalPeople : pressCount;
+  if (pressRows > 0 && fars.length > 2 && !(yield* stillCurrent(farPairSteps(context, 'press', pressRows)))) return null;
+  if (activeBatches.farMass && totalPeople > 0 && fars.length > 3 && !(yield* stillCurrent(farPairSteps(context, 'mass', totalPeople))))
+    return null;
+
+  const sizes = Uint32Array.from(activeBatches.sizes);
+  for (let i = 0; i < looks.length; i++) {
+    if (!addedSizes[i]) continue;
+    sizes[i] += addedSizes[i];
+    let v = activeBatches.variants[i];
+    if (!v) {
+      // a look no committed member wears: its variant and batches stand unused until the last step
+      v = makeVariant(i, sizes[i], activeBatches.mat, activeBatches.first, activeBatches.casting);
+      activeBatches.variants[i] = v;
+      if (!figures[i]) continue;
+      raiseLook(v, activeBatches.batches);
+    } else {
+      v.size = sizes[i];
+      if (!v.lod) continue;
+      if (!v.lod.length) v.lod = makeLookBatches(v, activeBatches.batches, growCrowdCapacity(0, v.size, LOOK_HEADROOM));
+      else if (v.size > v.lod[0].capacity) {
+        const nextLookCap = growCrowdCapacity(v.lod[0].capacity, v.size, LOOK_HEADROOM);
+        for (const batch of v.lod) growCrowdBatch(context.scene, batch, nextLookCap);
+      } else continue;
+    }
+    yield 'look ' + i;
+    if (!isCurrent()) return null;
+  }
+
+  // the last step: the members join, with their rows and the pose texture that holds them
   for (let k = 0; k < addedPeople; k++) {
     const g = members[k];
     g.look = lookOf[k];
@@ -187,7 +278,6 @@ export function applyAppendedBatches({
     g.pace = paces[k];
     g.stride = strides[k];
   }
-
   let nextPoseTexture = poseTexture;
   if (addedPeople > 0) {
     if (plan.texture) {
@@ -206,7 +296,7 @@ export function applyAppendedBatches({
             y0 = Math.floor(startRow / fold),
             y1 = Math.floor((totalPeople - 1) / fold) + 1;
           for (const _band of sendPoseRows(nextPoseTexture, y0, y1, activeBatches.poseCapacityRows, uploadTexture, bandBytes)) {
-            // drain synchronously when appendCrowdBatches is called without prior pacing
+            // drain synchronously: a plan not sent ahead (an unpaced append) is sent with its commit
           }
         } else {
           nextPoseTexture.image.height = activeBatches.poseCapacityRows;
@@ -225,71 +315,9 @@ export function applyAppendedBatches({
       activeBatches.poseFold = grown.fold;
     }
   }
-
   activeBatches.people = totalPeople;
-  if (totalPeople > activeBatches.distant.capacity) {
-    const nextFarCap = growCrowdCapacity(activeBatches.distant.capacity, totalPeople);
-    growCrowdBatch(scene, activeBatches.distant, nextFarCap);
-    growCrowdBatch(scene, activeBatches.unshadowed, nextFarCap);
-    growCrowdBatch(scene, activeBatches.remote, nextFarCap);
-    growCrowdBatch(scene, activeBatches.remoteUnshadowed, nextFarCap);
-  }
-
-  activeBatches.pressCount += addedPressCount;
-  // the press pair holds a row for each pressed member, or for every member where any far figure may be drawn there
-  const pressRows = activeBatches.farPress ? totalPeople : activeBatches.pressCount;
-  if (pressRows > 0 && fars.length > 2) {
-    if (!activeBatches.hasPress) {
-      bakeWalksOnce(fars.slice(0, 3));
-      const pressCap = growCrowdCapacity(0, pressRows);
-      const [pressUnshadowed, press] = createFarCrowdPair(scene, fars[2], walkTextures[2], pressCap, crowdMaterial, 'Crowd press', false);
-      activeBatches.press = press;
-      activeBatches.pressUnshadowed = pressUnshadowed;
-      activeBatches.batches.push(press, pressUnshadowed);
-      activeBatches.hasPress = true;
-    } else if (pressRows > activeBatches.press.capacity) {
-      const nextPressCap = growCrowdCapacity(activeBatches.press.capacity, pressRows);
-      growCrowdBatch(scene, activeBatches.press, nextPressCap);
-      growCrowdBatch(scene, activeBatches.pressUnshadowed, nextPressCap);
-    }
-  }
-  if (activeBatches.farMass && totalPeople > 0 && fars.length > 3) {
-    if (!activeBatches.hasMass) {
-      bakeWalksOnce(fars);
-      const massCap = growCrowdCapacity(0, totalPeople);
-      const [massUnshadowed, mass] = createFarCrowdPair(scene, fars[3], walkTextures[3], massCap, crowdMaterial, 'Crowd mass', false);
-      activeBatches.mass = mass;
-      activeBatches.massUnshadowed = massUnshadowed;
-      activeBatches.batches.push(mass, massUnshadowed);
-      activeBatches.hasMass = true;
-    } else if (totalPeople > activeBatches.mass.capacity) {
-      const nextMassCap = growCrowdCapacity(activeBatches.mass.capacity, totalPeople);
-      growCrowdBatch(scene, activeBatches.mass, nextMassCap);
-      growCrowdBatch(scene, activeBatches.massUnshadowed, nextMassCap);
-    }
-  }
-
-  for (let i = 0; i < looks.length; i++) {
-    if (!addedSizes[i]) continue;
-    activeBatches.sizes[i] += addedSizes[i];
-    let v = activeBatches.variants[i];
-    if (!v) {
-      v = makeVariant(i, activeBatches.sizes[i], activeBatches.mat, activeBatches.first, activeBatches.casting);
-      activeBatches.variants[i] = v;
-      if (figures[i]) raiseLook(v, activeBatches.batches);
-      continue;
-    }
-    v.size = activeBatches.sizes[i];
-    if (v.lod) {
-      if (!v.lod.length) {
-        v.lod = makeLookBatches(v, activeBatches.batches, growCrowdCapacity(0, v.size, { minHeadroom: 64, maxHeadroom: 1024 }));
-      } else if (v.size > v.lod[0].capacity) {
-        const nextLookCap = growCrowdCapacity(v.lod[0].capacity, v.size, { minHeadroom: 64, maxHeadroom: 1024 });
-        for (const batch of v.lod) growCrowdBatch(scene, batch, nextLookCap);
-      }
-    }
-  }
-
+  activeBatches.pressCount = pressCount;
+  activeBatches.sizes = sizes;
   activeBatches.groupCount = allGroups.length;
   activeBatches.groups = allGroups.slice();
   return nextPoseTexture;
