@@ -274,16 +274,8 @@ export { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCa
 export { SUBSIDENCE_DEFAULTS, buildSubsidence, settleBuilder, settlePoint, subsidenceRotation } from './subsidence.js';
 export { alongRim, createTownGarden } from './town-garden.js';
 export { createGardenPlantShapes, createPlantList, GARDEN_PLANT_CARDS, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from './plant-garden.js';
-export {
-  addLeafCards,
-  LEAF_CARD_BASE,
-  LEAF_CARD_TILES,
-  LEAF_CARD_VERTEX_GLSL,
-  leafCardAtlas,
-  leafCardCode,
-  leafCardCoverage,
-  leafCardUv,
-} from './leaf-cards.js';
+export { LEAF_CARD_TILES, leafCardAtlas, leafCardCoverage } from './leaf-atlas.js';
+export { addLeafCards, LEAF_CARD_BASE, LEAF_CARD_VERTEX_GLSL, LEAF_CLUMPS, leafCardCode, leafCardUv } from './leaf-cards.js';
 export { DATE_PALM, fallenPalmFrond, palmParts } from './plant-palm.js';
 export { createWallRuns } from './wall-runs.js';
 export {

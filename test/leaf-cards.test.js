@@ -2,15 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { shapeParts } from '../geometry/foliage.js';
-import {
-  addLeafCards,
-  LEAF_CARD_BASE,
-  LEAF_CARD_TILES,
-  leafCardAtlas,
-  leafCardCode,
-  leafCardCoverage,
-  leafCardUv,
-} from '../geometry/leaf-cards.js';
+import { LEAF_CARD_TILES, leafCardAtlas, leafCardCoverage } from '../geometry/leaf-atlas.js';
+import { addLeafCards, LEAF_CARD_BASE, leafCardCode, leafCardUv } from '../geometry/leaf-cards.js';
 import { TRS } from '../geometry/primitives.js';
 import { createWind } from '../motion/wind.js';
 import { leafCardCutout, leafCardTexture } from '../rendering/leaf-card-texture.js';

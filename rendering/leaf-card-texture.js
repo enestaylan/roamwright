@@ -1,10 +1,11 @@
 /**
- * The leaf atlas (`leafCardAtlas`, geometry/leaf-cards.js) as one shared texture: two bytes a texel (tone, coverage), its
+ * The leaf atlas (`leafCardAtlas`, geometry/leaf-atlas.js) as one shared texture: two bytes a texel (tone, coverage), its
  * coverage-keeping mipmaps uploaded as made, so every leaf material of a page samples one texture.
  * @module
  */
 import * as THREE from 'three';
-import { LEAF_CARD_VERTEX_GLSL, leafCardAtlas } from '../geometry/leaf-cards.js';
+import { leafCardAtlas } from '../geometry/leaf-atlas.js';
+import { LEAF_CARD_VERTEX_GLSL } from '../geometry/leaf-cards.js';
 
 let texture = null;
 /**

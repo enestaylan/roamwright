@@ -5,7 +5,8 @@
 
 import * as THREE from 'three';
 import { TAU, clamp } from '../math/scalar.js';
-import { LEAF_CARD_BASE, leafCardCoverage, leafCardUv } from '../geometry/leaf-cards.js';
+import { leafCardCoverage } from '../geometry/leaf-atlas.js';
+import { LEAF_CARD_BASE, leafCardUv } from '../geometry/leaf-cards.js';
 
 const DEFAULT_HEADINGS = 8;
 const DEFAULT_TILE_SIZE = 64;
