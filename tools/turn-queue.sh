@@ -21,6 +21,8 @@
 #   quiet_take <file> [pid]                                       # atomically writes holder pid into a quiet lock file
 #   quiet_held <file>                                             # 0 when held by a live holder (sweeps dead with notice)
 #   quiet_give <file> [pid]                                       # removes <file> unless another live holder owns it
+#   quiet_pause <state-dir> <most seconds> <holder pid> <pid...>  # SIGSTOPs exactly these processes for a quiet measurement
+#   quiet_resume <state-dir>                                      # SIGCONTs every process quiet_pause stopped
 #
 # The busy command, when given, must also be false before the turn is taken (another kind of work this Mac is doing).
 # TURN_HOLDER names the holder's pid when it is not this shell ($$), e.g. a batch's parent.
@@ -404,4 +406,45 @@ turn_run_yielding() {
     fi
     echo "${TURN_LABEL:-turn}: a gate or a priority run asked for this Mac $(($(date +%s) - _turn_rbegan)) s into the run: it stopped and gave the turn, and runs again from the start once that run ends" >&2
   done
+}
+
+# A measurement that needs this Mac quiet stops other work for the minute or two it measures, rather than waiting for a load
+# that never falls while lanes build and test: the caller picks the processes (its own world knows which are whose) and
+# quiet_pause SIGSTOPs exactly those, recording each in <state-dir>/pids. A detached guard SIGCONTs every one of them when
+# the holder's process ends, when <most seconds> pass, or when quiet_resume removes <state-dir>, whichever comes first, so a
+# measurement killed mid-way never leaves another's work stopped. Called again with the same <state-dir> it adds processes
+# (a second pass catches children spawned before their parents stopped) under the guard already running. This shell and
+# its parents are never stopped. SIGCONT to a process that runs already is harmless, so resuming twice is safe.
+#   quiet_pause <state-dir> <most seconds> <holder pid> <pid...>   # prints how many it stopped
+#   quiet_resume <state-dir>
+quiet_pause() {
+  _qp_state=$1 _qp_most=$2 _qp_holder=$3
+  shift 3
+  mkdir -p "$_qp_state"
+  _qp_mine=$(ps -Ao pid=,ppid= 2>/dev/null | awk -v me="$$" '{ par[$1] = $2 } END { c = me; while (c > 1) { print c; c = par[c] } }')
+  _qp_n=0
+  for _qp_p in "$@"; do
+    case $_qp_p in '' | *[!0-9]*) continue ;; esac
+    printf '%s\n' $_qp_mine | grep -qx "$_qp_p" && continue
+    grep -qx "$_qp_p" "$_qp_state/pids" 2>/dev/null && continue
+    # recorded before the stop, so no process can be left stopped and unrecorded
+    printf '%s\n' "$_qp_p" >>"$_qp_state/pids"
+    kill -STOP "$_qp_p" 2>/dev/null && _qp_n=$((_qp_n + 1))
+  done
+  if mkdir "$_qp_state/guard" 2>/dev/null; then
+    perl -e 'setpgrp(0, 0); exec @ARGV or die $!' -- sh -c '
+      state=$1 most=$2 holder=$3 began=$(date +%s)
+      while [ -d "$state" ] && kill -0 "$holder" 2>/dev/null && [ $(($(date +%s) - began)) -lt "$most" ]; do sleep 1; done
+      [ ! -f "$state/pids" ] || while read -r p; do kill -CONT "$p" 2>/dev/null; done <"$state/pids"
+      rm -rf "$state"
+    ' quiet-guard "$_qp_state" "$_qp_most" "$_qp_holder" </dev/null >/dev/null 2>&1 &
+  fi
+  echo "$_qp_n"
+}
+
+quiet_resume() {
+  _qr_state=$1
+  [ -d "$_qr_state" ] || return 0
+  [ ! -f "$_qr_state/pids" ] || while read -r _qr_p; do kill -CONT "$_qr_p" 2>/dev/null || true; done <"$_qr_state/pids"
+  rm -rf "$_qr_state"
 }

@@ -618,7 +618,7 @@ echo "LOG note probe at harbour, medium: 58 58 58 frames shown"
   assert.match(budgeted.stdout, /reached 1 s budget/);
   assert.deepEqual(fs.readFileSync(callsLog, 'utf8').trim().split('\n'), ['location/harbour probe=count']);
 
-  // A host still loud after one visit came back inconclusive for load is not visited again: one load wait, not one a place.
+  // A host still busy after one visit came back inconclusive for it is not visited again: one quiet wait, not one a place.
   fs.writeFileSync(callsLog, '');
   const loudSim = path.join(tmp, 'loud-sim.sh');
   fs.writeFileSync(
@@ -626,7 +626,7 @@ echo "LOG note probe at harbour, medium: 58 58 58 frames shown"
     `#!/bin/sh
 [ "$1" = --stop ] && exit 0
 printf '%s %s\\n' "$1" "$5" >> ${JSON.stringify(callsLog)}
-echo "sim: inconclusive: host load 9.00 exceeds quiet limit 3 (not failed; rerun when the host is quiet)"
+echo "sim: inconclusive: only 20% of the host's CPU free, under the quiet floor 75% (not failed; rerun when the host is quiet)"
 `,
     { mode: 0o755 },
   );
@@ -641,11 +641,11 @@ echo "sim: inconclusive: host load 9.00 exceeds quiet limit 3 (not failed; rerun
       '--places',
       'location/harbour,location/citadel',
       '--only',
-      '--max-load',
-      '3',
+      '--min-free-cpu',
+      '75',
       '--no-stop',
     ],
-    { encoding: 'utf8', env: { ...process.env, PHONE_HOST_LOAD: '9' } },
+    { encoding: 'utf8', env: { ...process.env, HOST_CPU_FREE: '20' } },
   );
   assert.equal(loudRun.status, 0, loudRun.stdout + loudRun.stderr);
   assert.deepEqual(fs.readFileSync(callsLog, 'utf8').trim().split('\n'), ['location/harbour probe=count']);
@@ -1015,7 +1015,7 @@ test('a measurement asked for here goes to the second Mac when this one is busy 
   assert.equal(taken.status, 2, 'with the second Mac taken, the busy Mac still refuses as before');
 });
 
-test('ios-sim.sh marks a measurement inconclusive instead of failing when host load exceeds SIM_MAX_LOAD', t => {
+test('ios-sim.sh marks a measurement inconclusive instead of failing when less CPU is free than SIM_MIN_FREE_CPU', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-sim-load-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const bin = path.join(root, 'bin');
@@ -1052,19 +1052,19 @@ exit 0
       SIM_TURN_HERE: 'turn',
       SIM_PORT: '9877',
       SIM_WAIT: '5',
-      SIM_MAX_LOAD: '3',
-      SIM_LOAD_WAIT: '0',
-      SIM_HOST_LOAD: '7.5',
+      SIM_MIN_FREE_CPU: '75',
+      SIM_QUIET_WAIT: '0',
+      HOST_CPU_FREE: '40',
     },
   });
   assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.match(run.stdout, /sim: inconclusive: host load 7\.5 exceeds quiet limit 3/);
-  assert.ok(!fs.existsSync(log), 'simulator must not be launched when host load already exceeds SIM_MAX_LOAD');
+  assert.match(run.stdout, /sim: inconclusive: only 40% of the host's CPU free, under the quiet floor 75%/);
+  assert.ok(!fs.existsSync(log), 'simulator must not be launched when the CPU is already too busy');
   assert.ok(!fs.existsSync(turn), 'turn lock must be released after inconclusive exit');
   assert.ok(!fs.existsSync(quiet), 'quiet lock must be released after inconclusive exit');
 });
 
-test('phone-guard.py marks noisy runs inconclusive on high host load without failing or rewriting baselines', t => {
+test('phone-guard.py marks noisy runs inconclusive on a busy host without failing or rewriting baselines', t => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-phone-guard-load-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const baseline = path.join(tmp, 'phone-baseline.yaml');
@@ -1077,7 +1077,7 @@ test('phone-guard.py marks noisy runs inconclusive on high host load without fai
     `#!/bin/sh
 if [ "$1" = --stop ]; then exit 0; fi
 if [ "\${SIM_MODE:-}" = inconclusive ]; then
-  echo "sim: inconclusive: host load 6.4 exceeds quiet limit \${SIM_MAX_LOAD:-3} (not failed)"
+  echo "sim: inconclusive: only 30% of the host's CPU free, under the quiet floor \${SIM_MIN_FREE_CPU:-75}% (not failed)"
   exit 0
 fi
 echo "LOG note probe at harbour, medium: 40 41 42 frames shown"
@@ -1087,7 +1087,7 @@ echo "LOG note probe at harbour, medium: 40 41 42 frames shown"
   // 1. Simulator reports inconclusive: exit 0, logged INCONCLUSIVE, baseline untouched even in keep mode.
   const inc = spawnSync(
     'python3',
-    [path.join(TOOLS_DIR, 'phone-guard.py'), '--baseline', baseline, '--sim', sim, '--smoke', '--max-load', '3', '--mode', 'keep'],
+    [path.join(TOOLS_DIR, 'phone-guard.py'), '--baseline', baseline, '--sim', sim, '--smoke', '--min-free-cpu', '75', '--mode', 'keep'],
     { encoding: 'utf8', env: { ...process.env, SIM_MODE: 'inconclusive' } },
   );
   assert.equal(inc.status, 0, inc.stdout + inc.stderr);
@@ -1095,20 +1095,20 @@ echo "LOG note probe at harbour, medium: 40 41 42 frames shown"
   assert.match(inc.stdout, /phone-guard: inconclusive at location\/harbour/);
   assert.equal(fs.readFileSync(baseline, 'utf8'), orig, 'keep mode must not overwrite baseline from inconclusive run');
 
-  // 2. Low FPS with host load above --max-load: marked INCONCLUSIVE, exit 0.
+  // 2. Low FPS with less CPU free than --min-free-cpu: marked INCONCLUSIVE, exit 0.
   const loaded = spawnSync(
     'python3',
-    [path.join(TOOLS_DIR, 'phone-guard.py'), '--baseline', baseline, '--sim', sim, '--smoke', '--max-load', '3'],
-    { encoding: 'utf8', env: { ...process.env, SIM_MODE: 'slow', PHONE_HOST_LOAD: '5.5' } },
+    [path.join(TOOLS_DIR, 'phone-guard.py'), '--baseline', baseline, '--sim', sim, '--smoke', '--min-free-cpu', '75'],
+    { encoding: 'utf8', env: { ...process.env, SIM_MODE: 'slow', HOST_CPU_FREE: '55' } },
   );
   assert.equal(loaded.status, 0, loaded.stdout + loaded.stderr);
-  assert.match(loaded.stdout, /INCONCLUSIVE standing at location\/harbour.*host load 5\.50 exceeds quiet limit 3/);
+  assert.match(loaded.stdout, /INCONCLUSIVE standing at location\/harbour.*only 55% of the host's CPU free, under the quiet floor 75%/);
 
-  // 3. Low FPS with quiet host load below --max-load: real FAIL, exit 1.
+  // 3. Low FPS on a quiet host: real FAIL, exit 1.
   const quietFail = spawnSync(
     'python3',
-    [path.join(TOOLS_DIR, 'phone-guard.py'), '--baseline', baseline, '--sim', sim, '--smoke', '--max-load', '3'],
-    { encoding: 'utf8', env: { ...process.env, SIM_MODE: 'slow', PHONE_HOST_LOAD: '1.2' } },
+    [path.join(TOOLS_DIR, 'phone-guard.py'), '--baseline', baseline, '--sim', sim, '--smoke', '--min-free-cpu', '75'],
+    { encoding: 'utf8', env: { ...process.env, SIM_MODE: 'slow', HOST_CPU_FREE: '92' } },
   );
   assert.equal(quietFail.status, 1, quietFail.stdout + quietFail.stderr);
   assert.match(quietFail.stdout, /FAIL standing at location\/harbour: 41/);

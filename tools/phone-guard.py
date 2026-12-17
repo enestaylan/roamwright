@@ -21,17 +21,20 @@ FLOWN_RE = re.compile(r"flown .*: (\d+) frames a second, \d+ stood over 25 ms, (
 INCONCLUSIVE_RE = re.compile(r"sim:\s*inconclusive:\s*(.+)", re.I)
 
 
-def read_host_load():
-    """Return the host's 1-minute load average (or `PHONE_HOST_LOAD` override), or None when unavailable."""
-    raw = os.environ.get("PHONE_HOST_LOAD", "").strip()
-    if raw:
-        try:
-            return float(raw)
-        except ValueError:
-            return None
+SIM_PROCESSES = r"CoreSimulator|Simulator\.app|launchd_sim"
+
+
+def read_host_free():
+    """Return the percent of the host's CPU free beside the simulator (`host-cpu.sh`; `HOST_CPU_FREE` stands in), or None."""
     try:
-        return os.getloadavg()[0]
-    except (AttributeError, OSError):
+        out = subprocess.run(
+            ["sh", str(Path(__file__).with_name("host-cpu.sh"))],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "HOST_CPU_EXCLUDE": SIM_PROCESSES},
+        )
+        return float(out.stdout.strip()) if out.returncode == 0 and out.stdout.strip() else None
+    except (OSError, ValueError):
         return None
 
 
@@ -141,7 +144,7 @@ def format_baseline(header, preset, measured_standing, measured_flown, margin=3)
     return header + body
 
 
-def visit(sim_script, place, seconds, preset, probe, port=None, retries=4, max_load=0.0):
+def visit(sim_script, place, seconds, preset, probe, port=None, retries=4, min_free=0.0):
     """Run one simulator visit and return `(log_lines, inconclusive_reason)`, retrying when no measure logged.
 
     Turn waiting, priority (`TURN_PRIORITY`) and competing-browser checks live inside `sim_script` (`ios-sim.sh` and
@@ -150,8 +153,8 @@ def visit(sim_script, place, seconds, preset, probe, port=None, retries=4, max_l
     env = dict(os.environ)
     # phone-guard reads only WebKit LOG lines; skipping PNG captures avoids 60 s `simctl io screenshot` stalls.
     env.setdefault("SIM_NO_STILLS", "1")
-    if max_load and max_load > 0:
-        env["SIM_MAX_LOAD"] = f"{max_load:g}"
+    if min_free and min_free > 0:
+        env["SIM_MIN_FREE_CPU"] = f"{min_free:g}"
     if port is not None:
         env["SIM_PORT"] = str(int(port))
     for attempt in range(retries):
@@ -197,10 +200,10 @@ def parse_args(argv):
     )
     parser.add_argument("--label", default="", help="Display label for baseline path in status output")
     parser.add_argument(
-        "--max-load",
+        "--min-free-cpu",
         type=float,
         default=None,
-        help="Maximum 1-minute host load average for quiet checks; above it a shortfall is marked inconclusive instead of failed",
+        help="Percent of the host's CPU that must be free beside the simulator for quiet checks; with less, a shortfall is marked inconclusive instead of failed",
     )
     parser.add_argument(
         "--places",
@@ -218,14 +221,13 @@ def main(argv=None):
     flown_s = args.flown_s if args.flown_s is not None else (0 if args.smoke else 95)
     budget_s = args.budget if args.budget is not None else (180 if args.smoke else 0)
     retries = 2 if args.smoke else 4
-    if args.max_load is not None:
-        max_load = max(0.0, float(args.max_load))
+    if args.min_free_cpu is not None:
+        min_free = max(0.0, float(args.min_free_cpu))
     else:
-        env_load = os.environ.get("SIM_MAX_LOAD") or os.environ.get("PHONE_MAX_LOAD") or "0"
         try:
-            max_load = max(0.0, float(env_load))
+            min_free = max(0.0, float(os.environ.get("SIM_MIN_FREE_CPU") or "0"))
         except ValueError:
-            max_load = 0.0
+            min_free = 0.0
     started = time.monotonic()
     baseline_path = Path(args.baseline)
     preset, standing, flown = read_baseline(baseline_path)
@@ -236,27 +238,27 @@ def main(argv=None):
     failed, inconclusive, measured_standing, measured_flown = [], [], {}, {}
     budget_hit = False
 
-    def load_reason():
-        if max_load <= 0:
+    def busy_reason():
+        if min_free <= 0:
             return None
-        load = read_host_load()
-        if load is not None and load > max_load:
-            return f"host load {load:.2f} exceeds quiet limit {max_load:g}"
+        free = read_host_free()
+        if free is not None and free < min_free:
+            return f"only {free:g}% of the host's CPU free, under the quiet floor {min_free:g}%"
         return None
 
-    # Once a visit has come back inconclusive for host load, each later visit would wait out the simulator's own load wait
-    # (SIM_LOAD_WAIT) only to say the same: while the host stays loud, the rest are marked inconclusive without a visit, so a
+    # Once a visit has come back inconclusive for a busy host, each later visit would wait out the simulator's own quiet wait
+    # (SIM_QUIET_WAIT) only to say the same: while the host stays loud, the rest are marked inconclusive without a visit, so a
     # busy host costs one wait, not one per place (20 places at 25 s held a gate 500 s and cut its next checks at the budget).
     loud = {"seen": False}
 
     def still_loud():
         if not loud["seen"]:
             return None
-        reason = load_reason()
+        reason = busy_reason()
         return f"{reason} (not visited: the host stayed loud)" if reason else None
 
     def note_loud(inc):
-        if inc and "quiet limit" in inc:
+        if inc and "quiet floor" in inc:
             loud["seen"] = True
 
     for place, floor in standing.items():
@@ -270,13 +272,13 @@ def main(argv=None):
             measured_standing[place] = None
             inconclusive.append(place)
             continue
-        log, inc = visit(args.sim, place, standing_s, preset, "probe=count", port=args.port, retries=retries, max_load=max_load)
+        log, inc = visit(args.sim, place, standing_s, preset, "probe=count", port=args.port, retries=retries, min_free=min_free)
         note_loud(inc)
         shown = parse_standing_log(log)
         ok = evaluate_standing(shown, floor, args.mode)
         if not ok and not inc and shown is not None and args.mode != "keep":
             print(f"phone-guard: standing at {place} was {shown} (< {floor}); retrying once alone", flush=True)
-            retry_log, inc = visit(args.sim, place, standing_s, preset, "probe=count", port=args.port, retries=retries, max_load=max_load)
+            retry_log, inc = visit(args.sim, place, standing_s, preset, "probe=count", port=args.port, retries=retries, min_free=min_free)
             retry = parse_standing_log(retry_log)
             if evaluate_standing(retry, floor, args.mode):
                 shown, ok, inc = retry, True, None
@@ -284,7 +286,7 @@ def main(argv=None):
         if ok:
             print(f"ok   standing at {place}: {shown} frames a second shown (the baseline asks {floor})", flush=True)
         else:
-            reason = inc or load_reason()
+            reason = inc or busy_reason()
             if reason:
                 print(
                     f"INCONCLUSIVE standing at {place}: {shown} frames a second shown (the baseline asks {floor}; {reason})",
@@ -307,13 +309,13 @@ def main(argv=None):
                 if place not in inconclusive:
                     inconclusive.append(place)
                 continue
-            log, inc = visit(args.sim, place, flown_s, preset, "probe=route", port=args.port, retries=retries, max_load=max_load)
+            log, inc = visit(args.sim, place, flown_s, preset, "probe=route", port=args.port, retries=retries, min_free=min_free)
             note_loud(inc)
             seen = parse_flown_log(log)
             ok = evaluate_flown(seen, asked, args.mode)
             if not ok and not inc and seen is not None and args.mode != "keep":
                 print(f"phone-guard: flown across {place} slow on try 1 ({seen}); retrying once alone", flush=True)
-                retry_log, inc = visit(args.sim, place, flown_s, preset, "probe=route", port=args.port, retries=retries, max_load=max_load)
+                retry_log, inc = visit(args.sim, place, flown_s, preset, "probe=route", port=args.port, retries=retries, min_free=min_free)
                 retry = parse_flown_log(retry_log)
                 if evaluate_flown(retry, asked, args.mode):
                     seen, ok, inc = retry, True, None
@@ -325,7 +327,7 @@ def main(argv=None):
                     flush=True,
                 )
             else:
-                reason = inc or load_reason()
+                reason = inc or busy_reason()
                 if reason:
                     print(
                         f"INCONCLUSIVE flown across {place}: {seen} ({reason})",
@@ -352,7 +354,7 @@ def main(argv=None):
         print(f"phone-guard: FAILED at {', '.join(failed)} ({elapsed} s)")
     elif inconclusive:
         places_str = ", ".join(inconclusive)
-        print(f"phone-guard: inconclusive at {places_str} (host load above quiet limit {max_load:g}, not failed) ({elapsed} s)")
+        print(f"phone-guard: inconclusive at {places_str} (less than {min_free:g}% of the host's CPU free, not failed) ({elapsed} s)")
     else:
         print(f"phone-guard: every place holds its baseline ({elapsed} s)")
     return 1 if failed else 0

@@ -464,3 +464,53 @@ test('turn_run_yielding runs a priority holder’s command once, as is, whoever 
   assert.equal(r.stdout, 'out\n');
   assert.equal(r.stderr, 'err\n');
 });
+
+// A process's state letter from ps: T while stopped.
+const stateOf = pid =>
+  String(spawnSync('ps', ['-o', 'stat=', '-p', String(pid)]).stdout)
+    .trim()
+    .charAt(0);
+const waitFor = async (ok, ms = 5000) => {
+  for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (ok()) return true;
+  return ok();
+};
+
+test('quiet_pause stops exactly the processes named, never its own shell, and quiet_resume lets them all go on', async t => {
+  const { root } = place(t);
+  const state = path.join(root, 'paused');
+  const a = spawn('sleep', ['30']),
+    b = spawn('sleep', ['30']),
+    other = spawn('sleep', ['30']);
+  t.after(() => [a, b, other].forEach(p => p.kill('SIGKILL')));
+  const run = sh(
+    `quiet_pause ${JSON.stringify(state)} 60 $$ ${a.pid} ${b.pid} $$ notapid; quiet_pause ${JSON.stringify(state)} 60 $$ ${a.pid}`,
+  );
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(run.stdout.trim().split('\n'), ['2', '0'], 'the second call adds none twice, and the caller is never stopped');
+  assert.equal(stateOf(a.pid), 'T');
+  assert.equal(stateOf(b.pid), 'T');
+  assert.notEqual(stateOf(other.pid), 'T', 'a process not named runs on');
+  assert.equal(sh(`quiet_resume ${JSON.stringify(state)}`).status, 0);
+  assert.ok(await waitFor(() => stateOf(a.pid) !== 'T' && stateOf(b.pid) !== 'T'), 'both run again');
+  assert.ok(!fs.existsSync(state), 'the record goes with the resume');
+});
+
+test('a quiet holder that dies, or outstays its most seconds, never leaves the processes it stopped stopped', async t => {
+  const { root } = place(t);
+  const victim = spawn('sleep', ['30']),
+    late = spawn('sleep', ['30']);
+  t.after(() => [victim, late].forEach(p => p.kill('SIGKILL')));
+  // the holder: a shell that pauses the victim and dies without resuming it
+  const held = path.join(root, 'held');
+  const holder = sh(`sh -c '. ${QUEUE}; quiet_pause ${held} 60 $$ ${victim.pid} >/dev/null' `);
+  assert.equal(holder.status, 0, holder.stderr);
+  assert.ok(await waitFor(() => stateOf(victim.pid) !== 'T'), 'the guard resumes it once its holder has ended');
+  assert.ok(await waitFor(() => !fs.existsSync(held)));
+  // a live holder that outstays its most seconds
+  const capped = path.join(root, 'capped');
+  const keeper = spawn('sleep', ['30']);
+  t.after(() => keeper.kill('SIGKILL'));
+  assert.equal(sh(`quiet_pause ${capped} 1 ${keeper.pid} ${late.pid}`).stdout.trim(), '1');
+  assert.equal(stateOf(late.pid), 'T');
+  assert.ok(await waitFor(() => stateOf(late.pid) !== 'T', 6000), 'resumed after its most seconds though the holder lives');
+});
