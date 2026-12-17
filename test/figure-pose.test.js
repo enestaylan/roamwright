@@ -768,7 +768,7 @@ test('a seated figure keeps its standing girth and belly, clears broad arms and 
   assert.ok(finite(rotund) && finite(slim));
 });
 
-test('a stooped figure walks bent at the waist and knees, its head a third of a metre lower; it stands as it was after', () => {
+test('a stooped figure walks bent at the waist and knees, its head nearly half a metre lower; it stands as it was after', () => {
   const { motion, clock } = pipeline(),
     upright = person(LOOK, { x: 0, z: 0 }),
     stooped = person(LOOK, { x: 3, z: 0 });
@@ -777,7 +777,7 @@ test('a stooped figure walks bent at the waist and knees, its head a third of a 
   stooped.move = motion.newMove(stooped, 3, 4, 3);
   play(motion, [upright, stooped], 1.6, clock);
   const head = a => world(a.head).y;
-  assert.ok(head(upright) - head(stooped) > 0.3, `the stoop takes ${(head(upright) - head(stooped)).toFixed(2)} m off the head`);
+  assert.ok(head(upright) - head(stooped) > 0.45, `the stoop takes ${(head(upright) - head(stooped)).toFixed(2)} m off the head`);
   assert.ok(stooped.z > 1, 'and it walks on');
   for (const foot of [stooped.footL, stooped.footR]) assert.ok(world(foot).y < 0.25, 'its feet on the ground');
   stooped.pose = 'idle';

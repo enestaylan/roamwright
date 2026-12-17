@@ -463,8 +463,8 @@ function createFigureGestures({ hash = createHash() } = {}) {
       freq = 12;
     } else if (pose === 'stoop') {
       // bent at the waist and the knees under a low ceiling, the head lifted to see ahead
-      _to[BEND] = 0.9;
-      _to[SINK] = -0.18;
+      _to[BEND] = 1.2;
+      _to[SINK] = -0.26;
       _to[NOD] = -0.5;
       _to[FL] = -0.2 * a.seed;
       _to[FR] = -0.2 * (1 - a.seed);
