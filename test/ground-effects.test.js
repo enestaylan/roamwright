@@ -51,7 +51,7 @@ test('every kind of burst fills finite particles into the pool it belongs to', (
     flash: (x, y, z, tint, strength, seconds) => flashes.push({ tint, strength, seconds }),
     random: seeded(7),
   });
-  for (const kind of ['blood', 'flies', 'dust', 'ash', 'mud', 'smoke', 'spray', 'darkSmoke', 'darkFire']) {
+  for (const kind of ['blood', 'flies', 'dust', 'ash', 'mud', 'smoke', 'spray', 'vapour', 'darkSmoke', 'darkFire']) {
     put.length = 0;
     bursts.burst(kind, 0, 1, 0, 12, 1, 2);
     assert.ok(put.length >= 12, kind);
@@ -222,6 +222,31 @@ test('a pall of dust hangs broad and long, slow to settle, and is the wind`s', (
     assert.ok(p.e1 < 0, 'lit as the dust of the ground');
     assert.ok(Math.hypot(p.x, p.z) <= 1.8);
   }
+});
+
+test('vapour is pale and thin, rises slowly, and is lit evenly so it never reads dark at night', () => {
+  const spawn = {},
+    puffs = [],
+    bursts = createParticleBursts({
+      spawn,
+      put(pool) {
+        puffs.push({ pool, ...spawn });
+      },
+      pools: { alpha: 'alpha', additive: 'additive' },
+      groundColor: soil,
+      random: seeded(11),
+    });
+  bursts.burst('vapour', 0, 1.2, 0, 10, 0.5);
+  assert.equal(puffs.length, 10);
+  for (const p of puffs) {
+    assert.equal(p.pool, 'alpha', 'lit, not light');
+    assert.ok(Math.min(p.r, p.g, p.b) > 0.65, 'near white, far paler than smoke');
+    assert.ok(p.e1 < 0 && p.e1 > -0.3, 'thin, and lit evenly as dust is: no dark heart');
+    assert.ok(p.e3 < 0, 'marked as vapour, drawn no darker than its floor');
+    assert.ok(p.grav > 0 && p.vy > 0 && p.vy < 1, 'rising slowly, as warm air does');
+    assert.ok(p.life > 1 && p.life < 4 && p.size < 0.5, 'a small wisp, gone in a few seconds');
+  }
+  assert.equal(BURST_SPEEDS.vapour, 0.5);
 });
 
 test('a flame source has its kind`s strength, a fire the more the larger, and flickers smoothly', () => {

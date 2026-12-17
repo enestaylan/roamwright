@@ -32,6 +32,11 @@ const SMOKE_GREY = 0.1,
   DUST_PALE = 1.12,
   ASH_TINT = [0.22, 0.21, 0.2],
   _soil = [0, 0, 0];
+// Vapour (breath, steam off a lathered horse or a hot spring): a pale near-white (linear albedo, a little cool), lit evenly as the
+// dust is, never with smoke's dense dark heart, so by night it reads as pale wisps in the moon and firelight, never as dark balls;
+// thin, so a breath shows what stands behind it.
+const VAPOUR = [0.78, 0.8, 0.84],
+  VAPOUR_THIN = 0.2;
 
 /**
  * The speed, in metres a second, a burst of each kind of stuff is thrown out at when it is given none: a blow's blood, a
@@ -47,6 +52,7 @@ export const BURST_SPEEDS = Object.freeze({
   mud: 4,
   smoke: 3,
   spray: 4,
+  vapour: 0.5,
   darkSmoke: 1.5,
   fire: 2.5,
   darkFire: 1.2,
@@ -54,11 +60,11 @@ export const BURST_SPEEDS = Object.freeze({
 
 /**
  * Bursts: what is thrown out at a point in one moment, for a particle system such as `createParticleSystem`: blood, a swarm of
- * flies thrown apart, dust and ash in the colour of the ground they rise from, mud flecks, smoke, water spray, a fireball, dark
+ * flies thrown apart, dust and ash in the colour of the ground they rise from, mud flecks, smoke, water spray, pale vapour, a fireball, dark
  * smoke, dark fire (`createDarkFire`: it burns black and gives no light), and bursts of coloured light with their sparks. Each
  * fills the system's `spawn` record and hands it over with `put(pool)`, once per particle; nothing is allocated.
  *
- * A burst's kind is one of `blood`, `flies`, `dust`, `ash`, `mud`, `smoke`, `spray`, `darkSmoke`, `fire`, `darkFire`, or the name
+ * A burst's kind is one of `blood`, `flies`, `dust`, `ash`, `mud`, `smoke`, `spray`, `vapour`, `darkSmoke`, `fire`, `darkFire`, or the name
  * of a colour in `glows` (an unknown name is `white`). Given no speed, a burst is thrown at its kind's `BURST_SPEEDS`; a burst of light
  * given none, or a count of 0, is only its flash: its bright core and the light it throws round it.
  *
@@ -170,6 +176,10 @@ export function createParticleBursts({
     }
     if (kind === 'spray') {
       spraySplash(x, y, z, n, size, speed);
+      return;
+    }
+    if (kind === 'vapour') {
+      vapourBurst(x, y, z, n, size, speed);
       return;
     }
     if (lit && flash && !flashless.has(kind) && size >= SPARK_BURST) flashOf(kind, x, y, z, size);
@@ -302,6 +312,35 @@ export function createParticleBursts({
       spawn.grav = -1.5;
       spawn.e1 = 0.3;
       spawn.e3 = 0.3;
+      put(pools.alpha);
+    }
+  }
+
+  // Vapour breathed or steaming off something warm in cold air: soft pale wisps that leave a body `size` across at `speed`, rise
+  // slowly as warm air does, swell, thin and are gone in a few seconds, and lean with the wind. Its opacity is given as a negative
+  // e1, which lights it evenly, as dust is lit, and its wind's hold as a negative e3, which keeps it from falling below the system's
+  // `vapourFloor` (see `createParticleSystem`): the night's fires light no particle, and its pale white must hold at night.
+  function vapourBurst(x, y, z, n, size, speed) {
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * TAU,
+        sp = speed * (0.4 + rnd() * 0.8),
+        k = 0.92 + rnd() * 0.16;
+      spawn.x = x + (rnd() - 0.5) * size * 0.5;
+      spawn.y = y + rnd() * size * 0.25;
+      spawn.z = z + (rnd() - 0.5) * size * 0.5;
+      spawn.vx = Math.cos(a) * sp * 0.5;
+      spawn.vy = sp * (0.5 + rnd() * 0.5);
+      spawn.vz = Math.sin(a) * sp * 0.5;
+      spawn.life = 1.6 + rnd() * 1.6;
+      spawn.size = size * (0.25 + rnd() * 0.2);
+      spawn.r = VAPOUR[0] * k;
+      spawn.g = VAPOUR[1] * k;
+      spawn.b = VAPOUR[2] * k;
+      spawn.drag = 1.4;
+      spawn.grav = 0.35; // warm air carries it up
+      spawn.e1 = -VAPOUR_THIN * (0.8 + rnd() * 0.5);
+      spawn.e2 = 0;
+      spawn.e3 = -0.6;
       put(pools.alpha);
     }
   }
