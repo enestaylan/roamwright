@@ -310,6 +310,24 @@ test('still pools, flames, fire sites, placeInstances, spot frame and camp layou
   });
   assert.equal(inst.count, 2);
   assert.ok(inst.instanceColor && inst.boundingSphere);
+  // tinted: white copies unless put tints them, so an untinted mesh shares its material's instance-coloured program
+  const white = placeInstances({
+    geometry: box,
+    material: shared,
+    capacity: 3,
+    tinted: true,
+    place(put) {
+      put(TRS(0, 0, 0, 1, 1, 1));
+      put(TRS(1, 0, 0, 1, 1, 1), [0.5, 0.4, 0.3]);
+    },
+  });
+  assert.ok(white.instanceColor);
+  assert.deepEqual([...white.instanceColor.array.slice(0, 3)], [1, 1, 1]);
+  assert.ok(Math.abs(white.instanceColor.array[3] - 0.5) < 1e-6);
+  assert.equal(
+    placeInstances({ geometry: box, material: shared, capacity: 1, place: put => put(TRS(0, 0, 0, 1, 1, 1)) }).instanceColor,
+    null,
+  );
 
   const spot = createSpotFrame({
     ground: flatGround,

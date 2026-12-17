@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createHash } from '../math/random.js';
+import { whiteInstanceColor } from '../rendering/material-lod.js';
 import { markStill } from '../rendering/still-casters.js';
 import { geometryView } from './builder.js';
 
@@ -143,6 +144,9 @@ export { Copies, instanceArrays, instancedMesh, instancedTwin, placeInstances, p
  * @param {boolean} [options.castShadow=true] - Whether the instanced mesh casts shadows.
  * @param {boolean} [options.receiveShadow=true] - Whether the instanced mesh receives shadows.
  * @param {boolean} [options.computeBounds=true] - Whether to call `computeBoundingSphere()` after filling.
+ * @param {boolean} [options.tinted=false] - Give every copy a colour, white unless `put` tints it, even when none is tinted:
+ *   the mesh is then drawn by the one program (and shadow program) its material's tinted instanced meshes are, instead of a
+ *   variant of its own without instance colours, one program fewer to build on a first visit where both are drawn.
  * @returns {THREE.InstancedMesh}
  */
 function placeInstances({
@@ -154,8 +158,10 @@ function placeInstances({
   castShadow = true,
   receiveShadow = true,
   computeBounds = true,
+  tinted = false,
 }) {
   const mesh = new THREE.InstancedMesh(geometry, material, capacity);
+  if (tinted) whiteInstanceColor(mesh);
   const color = new THREE.Color();
   let count = 0;
   const put = (matrix, tint) => {
