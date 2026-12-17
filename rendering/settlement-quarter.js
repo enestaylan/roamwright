@@ -215,8 +215,8 @@ export function createQuarterStream({
     // block is wanted in goes by its distance from the viewer (cx, cz); which is nearest and farthest, by its distance from where a
     // moving viewer will be (lx, lz), so that a flyer's budget goes to the blocks ahead before those left behind.
     // A viewer at rest (still) keeps no margins: a block holds what is within reach, and while the budget binds, a shell is begun
-    // for no block farther than the nearest such block of every quarter (shellFloor), the farthest shell of every quarter giving
-    // way to it (updateQuarters), so that what the card holds is the same whatever way the viewer came and however fast blocks were built.
+    // for no block farther than the nearest such block of every quarter (shellFloor), and the farthest shell of all quarters gives
+    // way to it (settleBudget), so that what the card holds is the same whatever way the viewer came and however fast blocks were built.
     nearest(cx, cz, lx = cx, lz = cz, moving = false, still = false) {
       const budgetBytes = reach.far?.bytes,
         effectiveBytes = blockBytes + pendingBytes,
