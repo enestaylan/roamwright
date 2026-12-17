@@ -443,3 +443,56 @@ test("a river's dry bank is one side of one stretch of it, and only near it", ()
   made.layOut({ rivers: [river], lakes: [], sea: 0, fordOf: () => undefined });
   assert.equal(made.onDryBank(700, 260, 600), false, 'a river without one has no dry bank');
 });
+
+test('a river that steps down eases the step over its valley side in ledges of rock and holds its water at the lip', () => {
+  // a river level at 100 m to a brink at x 500, then 60 m lower beyond it, across land that slopes down with it
+  const falls = (stepEase, site = blank()) => {
+    const made = createLandWaters({ vnoise, site });
+    made.layOut({
+      rivers: [
+        {
+          pts: [
+            [0, 0],
+            [500, 0],
+            [1000, 0],
+          ],
+          level: [100, 30],
+          marks: [
+            [0.5, 100],
+            [0.51, 40],
+          ],
+          width: 20,
+          depth: 2,
+          into: 'none',
+          stepEase,
+        },
+      ],
+      lakes: [],
+      sea: 0,
+      fordOf: () => [],
+    });
+    return made;
+  };
+  const land = x => 120 - x * 0.12; // above the water everywhere but just past the brink
+  const wall = made => {
+    // the steepest the valley side falls along the river 80 m from it, across the brink
+    let steepest = 0;
+    for (let x = 400; x < 640; x += 2) steepest = Math.max(steepest, made.carve(x, 80, land(x)) - made.carve(x + 2, 80, land(x + 2)));
+    return steepest / 2;
+  };
+  const sheer = falls(false),
+    eased = falls(true);
+  assert.ok(wall(sheer) > 2, `a step straight across the valley (${wall(sheer)})`);
+  assert.ok(wall(eased) < wall(sheer) / 3, `eased: ${wall(eased)} against ${wall(sheer)}`);
+  // the bank beside the water above the brink stands over the water, so the lip holds it
+  for (let x = 470; x <= 498; x += 4) assert.ok(eased.carve(x, 14, land(x)) > 100, `bank at ${x}`);
+  // and the eased side is broken rock: ledges, with level benches between them, not one smooth slope
+  let benches = 0,
+    run = 0;
+  for (let x = 480; x < 580; x += 2) {
+    const level = Math.abs(eased.carve(x, 80, land(x)) - eased.carve(x + 2, 80, land(x + 2))) < 0.3;
+    run = level ? run + 1 : 0;
+    if (run === 3) benches++;
+  }
+  assert.ok(benches >= 2, `benches on the eased side: ${benches}`);
+});

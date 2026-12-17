@@ -30,8 +30,13 @@ test('sight bounds respect space, active count, trunk and crown dimensions', () 
   index.add('b', mesh, 0.8, 0.05);
   assert.equal(index.obstructed('a', from, to, 0), true);
   assert.equal(index.obstructed('b', from, to, 0), false);
+  assert.equal(index.around('a', { x: 0.2, y: 3, z: 0.1 }), true);
+  assert.equal(index.around('a', { x: 2.5, y: 3, z: 0 }), false);
+  assert.equal(index.around('a', { x: 2.5, y: 3, z: 0 }, 2), true);
+  assert.equal(index.around('b', { x: 0.2, y: 1, z: 0 }), false);
   mesh.count = 0;
   assert.equal(index.obstructed('a', from, to, 0), false);
+  assert.equal(index.around('a', { x: 0.2, y: 3, z: 0.1 }), false);
   index.clear('a');
   mesh.count = 1;
   assert.equal(index.obstructed('a', from, to, 0), false);

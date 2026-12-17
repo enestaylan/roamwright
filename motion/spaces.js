@@ -78,7 +78,9 @@ export function resolveFlightEnvelope(space, defaults = {}, out = {}) {
 /**
  * Resolves the maximum eye height a flyer may reach at `(x, z)` above `floor`.
  * Flyable spaces rise to `flightCeiling` (or `floor + flightHeadroom` over high terrain) unless
- * `space.flight.ceiling` sets an explicit physical lid (such as an underwater surface). Any finite
+ * `space.flight.ceiling` sets an explicit physical lid (such as an underwater surface). A flyable space's
+ * `space.flight.relief(x, z)`, the highest ground near `(x, z)` (`createReliefField` in `motion/flight-relief.js`), lifts
+ * the ceiling to `flightHeadroom` over that ground's eye height, so a flyer down in a gorge can rise clear of its walls. Any finite
  * local roof (`space.flightRoom` with `space.ceiling(x, z)`) caps the eye height beneath that roof.
  *
  * @param {object} space Space descriptor.
@@ -95,7 +97,7 @@ export function resolveFlightCeiling(space, floor, eye, x, z, defaults = {}) {
   let ceiling = space?.flyable
     ? flight?.ceiling !== undefined
       ? Math.max(floor, flight.ceiling)
-      : Math.max(flightCeiling, floor + flightHeadroom)
+      : Math.max(flightCeiling, floor + flightHeadroom, flight?.relief ? flight.relief(x, z) + eye + flightHeadroom : -Infinity)
     : Math.max(floor, flight?.ceiling ?? floor + flightHeadroom);
   if (space?.flightRoom !== undefined && typeof space.ceiling === 'function') {
     const roof = space.ceiling(x, z);
