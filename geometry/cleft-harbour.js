@@ -118,16 +118,16 @@ function lookOf(look) {
  * @param {(u: number, v: number) => number} options.ground - The town's ground at (u, v) of its frame, the cut dug.
  * @param {number} options.water - The water's level.
  * @param {Partial<typeof CLEFT_HARBOUR_DEFAULTS>} [options.look] - As buildCleftHarbour's.
- * @returns {number[][][]} A row of knots [x, y, z] in the kit's space (x = u, z = -v) for each rope across the cut, from its
- *   mouth to its apex, each from its left rim to its right; none for a `net` of null.
+ * @returns {ReturnType<typeof netPlan>} Each crossing of the nets with its knots [x, y, z] in the kit's space (x = u, z = -v),
+ *   from the cut's mouth to its apex, each from its left rim to its right (cleft-rigging.js); no rows for a `net` of null.
  */
-export function cleftNetKnots(cut, { ground, water, look = {} }) {
+export function cleftNet(cut, { ground, water, look = {} }) {
   const cleft = cut.measure ? cut : createCleft(cut),
     o = lookOf(look);
-  if (!o.net) return [];
+  if (!o.net) return { rows: [], across: 0 };
   const rimEdge = cleft.edge(cleft.ledge, o.faceStep),
     tops = rimEdge.map(p => ground(p.u + p.nu * o.topReach, p.v + p.nv * o.topReach));
-  return netPlan(cleft, o, rimEdge, tops, water + o.ledgeHeight).rows.map(row => row.knots);
+  return netPlan(cleft, o, rimEdge, tops, water + o.ledgeHeight);
 }
 
 /**

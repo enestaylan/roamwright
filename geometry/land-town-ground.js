@@ -115,6 +115,18 @@ function tiersAt(tiers, v) {
  * @property {number} r - Its radius to the foot of its flank.
  * @property {number} [top=0.74] - The share of `r` its level top covers.
  * @property {number} [skirt=5] - The height of the low skirt about its foot.
+ * @property {HillScarp} [scarp] - A line across the hill beyond which it stands lower, so a rock face can stand in the step.
+ */
+
+/**
+ * A scarp across a town hill, in its frame: past the line through `at` square to `out` (a unit direction), the hill keeps only
+ * `keep` of its height, falling to it over `run` metres. The step it leaves is for a cliff to stand in (the land's cells are
+ * too coarse for a sheer face), with the hill's own lower flank running up to its foot.
+ * @typedef {object} HillScarp
+ * @property {[number, number]} at - A point (u, v) on the line.
+ * @property {[number, number]} out - The way across the line to the lower side.
+ * @property {number} keep - The share of the hill's height kept past it.
+ * @property {number} run - Metres over which the hill falls to that.
  */
 
 /**
@@ -472,9 +484,14 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
 
   // How high a hill of a port's plan raises (u, v): its level top, its flank, and the low skirt about its foot; its outline
   // roughened by noise so it does not read as a circle.
-  function hillAt({ u: hu, v: hv, h, r, top = HILL_TOP, skirt = HILL_SKIRT }, x, z, u, v) {
+  function hillAt({ u: hu, v: hv, h, r, top = HILL_TOP, skirt = HILL_SKIRT, scarp }, x, z, u, v) {
     const hd = Math.hypot(u - hu, v - hv) * (0.9 + 0.2 * vnoise(x * 0.016, z * 0.016, 362));
-    return h * sstep(r, r * top, hd) + skirt * sstep(r * 2.1, r, hd);
+    let rise = h * sstep(r, r * top, hd);
+    if (scarp) {
+      const past = (u - scarp.at[0]) * scarp.out[0] + (v - scarp.at[1]) * scarp.out[1];
+      rise *= 1 - (1 - scarp.keep) * sstep(0, scarp.run, past);
+    }
+    return rise + skirt * sstep(r * 2.1, r, hd);
   }
 
   // How deep (u, v) lies dug by a port's ditches: their depth along their floors, rising up their sides to nothing at the rim.

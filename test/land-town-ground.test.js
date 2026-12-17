@@ -192,6 +192,18 @@ test('outside a gate lie its apron, its tracks and its grounds', () => {
   assert.equal(ask(-260, 150).yard, 0, 'the other gate has no ground');
 });
 
+test('a hill with a scarp stands lower past its line, and as it was short of it', () => {
+  const site = blankSite(),
+    ground = createTownGround({ fbm, vnoise, site }),
+    scarped = { ...port, hill: { ...port.hill, scarp: { at: [70, 180], out: [1, 0], keep: 0.3, run: 3 } } },
+    whole = townFrame({ id: 'whole', plan: port, x: 0, z: 0, water: 0 }),
+    cut = townFrame({ id: 'cut', plan: scarped, x: 0, z: 0, water: 0 }),
+    at = (f, u, v) => ground.groundAt(f, ...f.world(u, v), 5);
+  assert.equal(at(cut, 60, 180), at(whole, 60, 180), 'short of the line the hill is whole');
+  assert.ok(at(cut, 76, 180) < at(whole, 76, 180) - 8, 'past it the hill keeps a share of its height');
+  assert.ok(at(cut, 76, 180) > at(whole, 140, 180) + 2, 'and its lower flank still runs up to the step');
+});
+
 test("a gate's own tracks leave the way out along it, away from the gate", () => {
   const site = blankSite(),
     ground = createTownGround({ fbm, vnoise, site }),

@@ -1,9 +1,10 @@
 /**
  * The rigging of a cleft harbour (cleft-harbour.js): broad nets slung from rim to rim over the water, and the people who live
- * on them. Thick hawsers cross the cut at intervals and a net of lighter cord is knotted between them, cords across the cut
- * and along it, its edges tied along both rims; the whole sags across the span and droops again between the hawsers, so it
- * reads as rope hanging under its own weight. On the hawsers lie plank platforms with huts of weathered boards under roofs of hides, or lean-to sheds; slack
- * sway-lines run down from the net to the mooring rings in the faces, and a few lines hang straight down to the water.
+ * on them. Heavy hawsers cross the cut square to it at even intervals, each sagging in one curve from rim to rim, with ropes
+ * along both rims between them; the net between two hawsers is a sheet ({@link netSheets}) that droops further, most in the
+ * middle of the cut, to be drawn with a net texture rather than built cord by cord. On the hawsers lie plank platforms with huts
+ * of weathered boards under roofs of hides, or lean-to sheds; slack sway-lines run down from the hawsers to the mooring rings in
+ * the faces below them, and a few lines hang straight down to the water.
  *
  * {@link netPlan} works out where every knot hangs (the same for building and for a scene that hangs things on the net);
  * {@link buildRigging} builds it into one geometry builder. Worker-safe; deterministic for a seed.
@@ -68,8 +69,9 @@ function slackLine(builder, a, b, sag, r, colour) {
 /**
  * Where a cleft's nets hang: the rims' points paired across the cut about every `mesh` metres along it, where both rims stand
  * high enough over the water, and each crossing's knots from its left rim to its right. A crossing a low rim leaves out ends a
- * sweep of net, and the next begins a new one. In each sweep every `hawser`-th crossing (and its first and last) is a hawser
- * that sags only with the span; the net between two hawsers droops further, most in the middle of the cut.
+ * sweep of net, and the next begins a new one. In each sweep every `hawser`-th crossing from its first is a hawser that sags
+ * only with the span, so the hawsers stand evenly; a sweep ends at its last hawser. The net between two hawsers droops further,
+ * most in the middle of the cut.
  * @param {import('./cleft-plan.js').Cleft} cleft - The cleft.
  * @param {object} o - The harbour's look (cleft-harbour.js, its defaults under it).
  * @param {import('./cleft-plan.js').CleftEdgePoint[]} rimEdge - The rim, a point every `faceStep` metres.
@@ -116,9 +118,9 @@ export function netPlan(cleft, o, rimEdge, tops, ledgeTop) {
     while (start > 0 && crossings[start - 1].sweep === c.sweep) start--;
     while (end + 1 < crossings.length && crossings[end + 1].sweep === c.sweep) end++;
     const step = (k - start) % hawser,
-      isHawser = step === 0 || k === end,
+      isHawser = step === 0,
       // the share of the way from the hawser before to the next: the net droops most halfway between them
-      between = isHawser ? 0 : step / Math.min(hawser, end - (k - step)),
+      between = step / hawser,
       a = rimEdge[c.a],
       b = rimEdge[c.b],
       span = spanOf(c),
@@ -132,9 +134,69 @@ export function netPlan(cleft, o, rimEdge, tops, ledgeTop) {
         -lerp(a.v, b.v, t),
       ]);
     }
-    return { a: c.a, b: c.b, along: c.along, sweep: c.sweep, hawser: isHawser, knots };
+    return {
+      a: c.a,
+      b: c.b,
+      along: c.along,
+      sweep: c.sweep,
+      hawser: isHawser,
+      knots,
+      last: start + Math.floor((end - start) / hawser) * hawser,
+    };
   });
-  return { rows, across };
+  // each sweep ends at its last hawser, and a sweep of one hawser carries no net
+  const kept = rows.filter((row, k) => k <= row.last);
+  return {
+    rows: kept.filter(row => kept.some(other => other.sweep === row.sweep && other !== row)).map(({ last: _last, ...row }) => row),
+    across,
+  };
+}
+
+/**
+ * The sheets of net between each sweep's hawsers: for every sweep a grid through its rows' knots, with each point's distance
+ * in metres across the cut along its row (`u`) and along the cut from the sweep's first row (`v`), so a net texture can be laid
+ * on it at its own mesh. Positions are as the knots give them (a caller may move the knots into its world first).
+ * @param {{ rows: { sweep: number, knots: number[][] }[] }} plan - A net plan ({@link netPlan}), its knots in any one space.
+ * @returns {{ position: Float32Array, uv: Float32Array, index: Uint32Array }[]} One grid of triangles per sweep.
+ */
+export function netSheets({ rows }) {
+  const sweeps = [];
+  for (const row of rows) {
+    const sweep = sweeps.at(-1)?.id === row.sweep ? sweeps.at(-1) : sweeps[sweeps.push({ id: row.sweep, rows: [] }) - 1];
+    sweep.rows.push(row.knots);
+  }
+  return sweeps
+    .filter(s => s.rows.length > 1)
+    .map(({ rows: grid }) => {
+      const width = grid[0].length,
+        position = new Float32Array(grid.length * width * 3),
+        uv = new Float32Array(grid.length * width * 2),
+        index = new Uint32Array((grid.length - 1) * (width - 1) * 6);
+      let along = 0,
+        n = 0;
+      grid.forEach((knots, r) => {
+        if (r) {
+          const mid = width >> 1;
+          along += Math.hypot(...[0, 1, 2].map(c => knots[mid][c] - grid[r - 1][mid][c]));
+        }
+        let across = 0;
+        knots.forEach((p, j) => {
+          if (j) across += Math.hypot(...[0, 1, 2].map(c => p[c] - knots[j - 1][c]));
+          const k = r * width + j;
+          position.set(p, k * 3);
+          uv[k * 2] = across;
+          uv[k * 2 + 1] = along;
+        });
+        if (r)
+          for (let j = 0; j + 1 < width; j++) {
+            const a = (r - 1) * width + j,
+              b = a + width;
+            index.set([a, b, a + 1, a + 1, b, b + 1], n);
+            n += 6;
+          }
+      });
+      return { position, uv, index };
+    });
 }
 
 /**
@@ -156,12 +218,11 @@ export function buildRigging(wood, plan, o, { waterEdge, water, rng }, color, tr
   rows.forEach((row, k) => {
     const next = rows[k + 1],
       K = row.knots;
-    // across the cut: a hawser, or the net's cord
-    for (let j = 0; j < across; j++) rope(wood, K[j], K[j + 1], row.hawser ? hawserRope : radius, row.hawser ? ropeColour : cord);
+    // the hawsers across the cut (the net between them is a sheet: netSheets)
+    if (row.hawser) for (let j = 0; j < across; j++) rope(wood, K[j], K[j + 1], hawserRope, ropeColour);
     if (!next || next.sweep !== row.sweep) return;
     const N = next.knots;
-    // along it to the next crossing, knot to knot, and the net's edges tied along both rims
-    for (let j = 1; j < across; j++) rope(wood, K[j], N[j], radius, cord);
+    // the net's edges tied along both rims
     rope(wood, K[0], N[0], hawserRope, ropeColour);
     rope(wood, K[across], N[across], hawserRope, ropeColour);
   });
@@ -184,10 +245,12 @@ export function buildRigging(wood, plan, o, { waterEdge, water, rng }, color, tr
       platforms++;
     }
   // sway-lines from the net down to the rings in the faces, slack; one in three a line hanging straight to near the water
-  for (let l = 0; l < o.lines && rows.length > 2; l++) {
-    const row = rows[1 + Math.floor(rng() * (rows.length - 2))],
-      t = rng(),
-      j = Math.round((t < 0.5 ? t * 0.6 : 0.4 + t * 0.6) * across),
+  const hawsers = rows.filter(row => row.hawser);
+  for (let l = 0; l < o.lines && hawsers.length; l++) {
+    // from a hawser, in its own crossing: a sway-line from near its end down to the ring below that end, or a line straight down
+    const row = hawsers[Math.floor(rng() * hawsers.length)],
+      leftEnd = rng() < 0.5,
+      j = l % 3 === 2 ? 2 + Math.floor(rng() * (across - 3)) : leftEnd ? 1 : across - 1,
       knot = row.knots[j];
     if (l % 3 === 2) {
       const end = [knot[0], water + 2.5 + rng() * 4, knot[2]];
