@@ -7,9 +7,10 @@ import * as THREE from 'three';
 import { FOAM_GLSL, SEA_WAVES, pileRowsGlsl, seaBody, seaOpacity } from './sea-shaders.js';
 import { RAIN_GLSL, RAIN_PARS } from './rain-rings.js';
 import { STREAM_FLOW_GLSL } from './stream-flow.js';
-import { glslVec3 } from './glsl-literal.js';
+import { glslFloat, glslVec3 } from './glsl-literal.js';
 import { WATER_REFLECTION_TAP } from './water-reflection-taps.js';
 import { applyWaterTurbidity } from './water-turbidity.js';
+import { windWavesGlsl } from './water-waves.js';
 import { DEEP, FAR } from '../geometry/stream.js';
 
 /** Default linear RGB colours and Beer-Lambert absorption for open water and streams. */
@@ -28,6 +29,9 @@ export const DEFAULT_WATER_LOOK = Object.freeze({
 // draws for by the same figures (reflectionBendAt and REFLECTION_SMEAR, for createPlanarReflection's bendAt and smear).
 const REFLECTION_BEND_FALLOFF = 0.02,
   REFLECTION_SMEAR_MOST = 0.038;
+// The roughness (slope variance over the floor) at which the glitter counts as wholly unresolved: about two thirds of the
+// wind waves' own variance, as at a few hundred metres.
+const UNRESOLVED_ROUGH2 = 0.012;
 /** The share of a wave's bend close by that is left at `distance` metres from the eye. */
 export const reflectionBendAt = distance => 1 / (1 + distance * REFLECTION_BEND_FALLOFF);
 /** The lookup's smear either way, in the mirror camera's clip coordinates (-1 to 1): its outermost tap. */
@@ -178,31 +182,16 @@ export function createWaterMaterials({
         // Pixel footprint on the water plane: octaves finer than the pixel attenuate out of N while folding their variance into rough2.
         float fp = max(dist * 0.0016 / max(V.y, 0.04), max(length(dFdx(vW.xz)), length(dFdy(vW.xz))));
         #define OW(f) (1.0 - smoothstep(1.5, 3.6, fp * f))
-        float ow0 = OW(0.33), ow1 = OW(0.61), ow2 = OW(1.37), ow3 = OW(2.9), ow4 = OW(6.3);
-        vec2 g = vec2(0.0);
-        if (ow0 > 0.0) g += wv(p, vec2(0.8, 0.6), 0.33, 1.0, 0.24) * ow0;
-        if (ow1 > 0.0) g += wv(p, vec2(-0.5, 0.866), 0.61, 1.45, 0.13) * ow1;
-        if (ow2 > 0.0) g += wv(p, vec2(0.2, -0.98), 1.37, 2.2, 0.055) * ow2;
-        if (ow3 > 0.0) g += wv(p, vec2(-0.93, -0.36), 2.9, 3.0, 0.024) * ow3;
-        if (ow4 > 0.0) g += wv(p, vec2(0.6, -0.8), 6.3, 4.4, 0.009) * ow4;
-        float nearW = 1.0 / (1.0 + dist * 0.03);
-        float ow5 = OW(11.0) * nearW, ow6 = OW(17.0) * nearW, ow7 = OW(27.0) * nearW, ow8 = OW(43.0) * nearW;
-        if (ow5 > 0.0) {
-          g += wv(p, vec2(0.36, 0.93), 11.0, 5.6, 0.005) * ow5;
-          if (ow6 > 0.0) g += wv(p, vec2(-0.86, 0.5), 17.0, 7.1, 0.0032) * ow6;
-          if (ow7 > 0.0) g += wv(p, vec2(0.97, -0.24), 27.0, 9.0, 0.002) * ow7;
-          if (ow8 > 0.0) g += wv(p, vec2(-0.3, -0.95), 43.0, 12.0, 0.0012) * ow8;
-        }
-        float gust = sin(p.x * 0.013 + uTime * 0.05) * sin(p.y * 0.017 - uTime * 0.04) + 0.5 * sin(dot(p, vec2(0.031, -0.022)) + uTime * 0.07);
+${windWavesGlsl()}
+        // Wind gusts darkening patches of water: three slanted trains at no simple ratio (a product of an x and a z wave
+        // laid a checkerboard of calm and rough squares, plain from altitude).
+        float gust = 0.55 * (sin(dot(p, vec2(0.0131, 0.0047)) + uTime * 0.05) + sin(dot(p, vec2(-0.0063, 0.0152)) - uTime * 0.04))
+                   + 0.45 * sin(dot(p, vec2(0.031, -0.022)) + uTime * 0.07);
         float waveScale = (0.5 + 0.6 * smoothstep(-0.8, 0.9, gust)) * (1.0 + 1.3 * uGust)
                         * mix(0.39, 1.0, smoothstep(0.0, 2.9, waterline)) * (1.0 - uHasDepth * bed.b * 0.55);
         g *= waveScale;
-        // LEAN sub-pixel wave slope variance from attenuated octaves: 0.5 * (freq * amp)^2 * (1 - ow^2).
-        float extraRough2 = (0.00314 * (1.0 - ow0 * ow0) + 0.00314 * (1.0 - ow1 * ow1)
-                           + 0.00284 * (1.0 - ow2 * ow2) + 0.00242 * (1.0 - ow3 * ow3)
-                           + 0.00161 * (1.0 - ow4 * ow4) + 0.00151 * (1.0 - ow5 * ow5)
-                           + 0.00148 * (1.0 - ow6 * ow6) + 0.00146 * (1.0 - ow7 * ow7)
-                           + 0.00133 * (1.0 - ow8 * ow8)) * (waveScale * waveScale);
+        // LEAN: the slope variance of the waves the pixel cannot resolve, scaled as their slopes are.
+        float extraRough2 = windVar * (waveScale * waveScale);
         float currentFleck = 0.0, rapid = 0.0;
         if (flow > 0.01) {
           vec2 downstream = vCurrent / flow, transverse = vec2(-downstream.y, downstream.x);
@@ -240,7 +229,9 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         #endif
         ${WAKE_GLSL}
         ${RAIN_GLSL}
-        float fade = 1.0 / (1.0 + dist * 0.011);
+        // Resolved slopes ease into roughness with distance (the pixel filter does most of it): slowly, so the glitter stays
+        // broken into the glints of the waves well out, rather than a solid path a few tens of metres from the eye.
+        float fade = 1.0 / (1.0 + dist * 0.004);
         vec2 resolvedSlope = g * fade;
         vec3 N = normalize(vec3(-resolvedSlope.x, 1.0, -resolvedSlope.y));
         // Combine LEAN filtered-octave slope variance with screen-space Toksvig slope derivatives and a clean roughness floor.
@@ -316,19 +307,24 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         float lit = cloudShade(vW.xz);
         body *= lit;
 
-        // Two-lobe Gaussian sun glitter (narrow glint core + wider shimmer skirt), energy-conserved by 1 / rough2.
+        // Two-lobe Gaussian sun glitter (narrow glint core + wider shimmer skirt), energy-conserved by 1 / rough2. Where the
+        // waves are resolved (near the eye) the light breaks into the glints they make, so the skirt's haze is mostly left
+        // out and a glint may burn white; where they are not (afar) the glitter is their average, a soft path widening with
+        // the roughness, held under a soft knee so a low sun on a river is a bright sheen, never a white blob.
         vec3 halfRaw = V + uSunDir;
         vec3 H = halfRaw / max(length(halfRaw), 1e-4);
         float NoH = max(dot(N, H), 0.0);
         float tan2H = (1.0 - NoH * NoH) / max(NoH * NoH, 1e-4);
-        float coreVar = rough2 * 0.65 + 0.00055;
+        float unresolved = clamp((rough2 - ROUGH2_FLOOR) * ${glslFloat(Number((1 / UNRESOLVED_ROUGH2).toFixed(3)))}, 0.0, 1.0);
+        float coreVar = max(rough2 - 0.0016, 0.0) * 0.65 + 0.0008;   // near the eye a glint is a thin crescent of a resolved wave
         float skirtVar = rough2 * 5.8 + 0.016;
         float sunCore = exp(-tan2H / coreVar) * (0.019 / coreVar);
-        float sunSkirt = exp(-tan2H / skirtVar) * (0.0042 / skirtVar);
+        float sunSkirt = exp(-tan2H / skirtVar) * (0.0042 / skirtVar) * mix(0.2, 1.0, unresolved);
         float fresSun = WATER_F0 + (1.0 - WATER_F0) * pow(1.0 - max(dot(V, H), 0.0), 5.0);
         float smithMask = 1.0 / max(NoV + sqrt(rough2 + NoV * NoV), 0.22);
         float sunGate = smoothstep(-0.02, 0.09, uSunDir.y) * (lit * lit * lit);
-        float glitterTerm = min((sunCore + sunSkirt) * min(fresSun / WATER_F0, 3.0) * smithMask, 16.0);
+        float glitterRaw = (sunCore + sunSkirt) * min(fresSun / WATER_F0, 3.0) * smithMask;
+        float glitterTerm = glitterRaw / (1.0 + glitterRaw / mix(10.0, 2.2, unresolved));
         vec3 sunGlitter = uSunCol * (sunGate * glitterTerm);
 
         vec3 col = mix(body, sky, fres) + sunGlitter + ${glslVec3(look.foam)} * (foam * 0.47 + currentFleck * 0.47) * uLum;
