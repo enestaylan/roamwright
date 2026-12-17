@@ -23,6 +23,9 @@
 #   SIM_SERVE_SCRIPT     relative path to server script supporting SERVE_ENTRY (default: scripts/serve.py)
 #   SIM_WAIT             seconds this run waits its place in the queue for the turn before giving up (default: 1800)
 #   SIM_TURN_HELD        set when the caller already holds the turn directory for a sequential batch (the directory is required)
+#                        A run that takes the turn itself without TURN_PRIORITY stops mid-page when a gate or a priority run
+#                        asks for this Mac, waits for it and runs the page again (turn-queue.sh turn_run_yielding); its
+#                        output is printed when the page that finished ends.
 #   SIM_MAX_LOAD         maximum 1-minute host load average allowed for a quiet measurement (`probe=`, `at=`, `SIM_MEASURE=1`,
 #                        `SIM_CENSUS_CONTRACT`); when host load stays above it after SIM_LOAD_WAIT, logs `sim: inconclusive`
 #                        and exits 0 instead of failing on noisy numbers (default: 0, disabled)
@@ -95,10 +98,13 @@ if [ "${1:-}" = --with-turn ]; then
   else
     ahead=$(turn_ahead "$turn_dir")
     [ "$ahead" = 0 ] && ! turn_held "$turn_dir" || echo "sim: waiting for this Mac's turn ($ahead ahead in the queue, up to ${SIM_WAIT:-1800} s)" >&2
+    _sim_queued=$(date +%s)
     turn_take "$turn_dir" "${SIM_WAIT:-1800}" busy_here || {
       echo "sim: this Mac's turn did not come free in ${SIM_WAIT:-1800} s: one page at a time (raise SIM_WAIT to wait longer)" >&2
       exit 2
     }
+    # how long the turn took, for a caller's timing (a gate's check line says it)
+    echo "sim: queued $(($(date +%s) - _sim_queued)) s for this Mac's turn" >&2
     held_turn=1
     quiet_take "$QUIET"
     held=1
@@ -168,6 +174,17 @@ else
   held_turn=1
   quiet_take "$QUIET"
   held=1
+  # A run that is not a gate's gives this Mac to a gate or a priority run the moment one asks, mid-page, and runs again
+  # after it (turn_run_yielding): the page itself runs as a child inside this run's turn.
+  if [ -z "${TURN_PRIORITY:-}" ]; then
+    trap '[ -z "${TURN_RUN_PID:-}" ] || _turn_stop_tree "$TURN_RUN_PID"; quiet_give "$QUIET"; turn_give "$turn_dir"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+    rc=0
+    turn_run_yielding "$turn_dir" "${SIM_WAIT:-1800}" busy_here "$QUIET" env SIM_TURN_HELD=1 sh "$0" "$@" || rc=$?
+    exit "$rc"
+  fi
 fi
 server=
 asked=

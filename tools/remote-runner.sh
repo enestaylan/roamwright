@@ -146,7 +146,7 @@ run_here() {
   TMP_HERE=
   SERVER_HERE=
   SERVER2_HERE=
-  trap 'kill "$SERVER_HERE" "$SERVER2_HERE" 2>/dev/null; rm -rf "$TMP_HERE"; turn_give "$TURN_HERE"' EXIT INT TERM
+  trap '[ -z "${TURN_RUN_PID:-}" ] || _turn_stop_tree "$TURN_RUN_PID"; kill "$SERVER_HERE" "$SERVER2_HERE" 2>/dev/null; rm -rf "$TMP_HERE"; turn_give "$TURN_HERE"' EXIT INT TERM
   # The simulator's quiet file and this directory are two names for the same turn. Wait for both before any GPU work; a live
   # Chromium process left backgrounded by a finished run is not itself work and must not hold the page out for ever.
   n=0
@@ -194,15 +194,16 @@ run_here() {
   carry_engine_tools "$TMP_HERE/tools" || return 2
   [ -n "${RUNNER_EXTRA:-}" ] && cp "$RUNNER_EXTRA"/*.cjs "$TMP_HERE/tools/"
   echo "$NAME: on this Mac (the M1 Max), $1"
-  (
-    cd "$TMP_HERE/tools" && shift && env \
-      "${ENV_PREFIX}_SHELL=$SHELL_HERE" \
-      "${ENV_PREFIX}_OUT=$OUT" \
-      "${ENV_PREFIX}_BASE=$BASE_HERE" \
-      "${ENV_PREFIX}_BASE2=$BASE2_HERE" \
-      "${ENV_PREFIX}_BENCH=" \
-      node "$@"
-  )
+  shift
+  # A run that is not a gate's gives this Mac to a gate or a priority run the moment one asks and runs again after it
+  # (turn-queue.sh turn_run_yielding); its output follows when the run that finished ends.
+  turn_run_yielding "$TURN_HERE" "${RUNNER_TURN_WAIT:-1800}" "" "" sh -c 'cd "$1" && shift && exec env "$@"' run-here "$TMP_HERE/tools" \
+    "${ENV_PREFIX}_SHELL=$SHELL_HERE" \
+    "${ENV_PREFIX}_OUT=$OUT" \
+    "${ENV_PREFIX}_BASE=$BASE_HERE" \
+    "${ENV_PREFIX}_BASE2=$BASE2_HERE" \
+    "${ENV_PREFIX}_BENCH=" \
+    node "$@"
 }
 
 # Checks the processor only. Browser processes are coordinated by the turn and quiet file, not by their names: a simulator

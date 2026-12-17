@@ -12,6 +12,9 @@
 #   turn_held <dir>                                               # 0 when a live holder holds <dir> (sweeps dead first)
 #   turn_priority_waiting <dir>                                   # 0 when a live priority waiter (TURN_PRIORITY) or active gate is present
 #   turn_yield <dir> [most seconds] [busy command] [quiet...]     # yield held turn to queued priority waiters or active gate, keeping place
+#   turn_run_yielding <dir> <most seconds> <busy command> <quiet> <command...>
+#                                                                 # run a command in a held turn; a priority waiter or gate stops it
+#                                                                 # at once, it yields (keeping place) and runs again from the start
 #   gate_held <dir>                                               # 0 when any live gate marker exists in <dir> (sweeps dead first)
 #   gate_wait <dir> [label]                                       # wait while a gate holds <dir> (no-op with TURN_PRIORITY; never times out)
 #   gate_renice_local <turn-dir> [jobs-dir] [nice]                # renice running non-priority local turn + registered job trees (default +15)
@@ -335,4 +338,70 @@ turn_yield() {
     [ -n "$_turn_yq" ] && quiet_take "$_turn_yq" "$_turn_yme"
   done
   return 0
+}
+
+# Stops a process and every process under it: TERM to the process first (its trap is then pending), then to its descendants
+# (so a foreground child such as a long sleep ends and the trap runs); waits up to 10 s for it to end, then KILLs what is left.
+_turn_stop_tree() {
+  _turn_st=$1
+  _turn_alive "$_turn_st" || return 0
+  _turn_stk=$(ps -Ao pid=,ppid= 2>/dev/null | awk -v r="$_turn_st" '{ par[$1] = $2; a[++n] = $1 } END { for (i = 1; i <= n; i++) { x = a[i]; if (x == r) continue; c = x; while (c > 1) { if (c == r) { print x; break } c = par[c] } } }')
+  kill -TERM "$_turn_st" 2>/dev/null || true
+  for _turn_sp in $_turn_stk; do kill -TERM "$_turn_sp" 2>/dev/null || true; done
+  _turn_si=0
+  while [ "$_turn_si" -lt 100 ] && _turn_alive "$_turn_st"; do
+    sleep 0.1
+    _turn_si=$((_turn_si + 1))
+  done
+  _turn_alive "$_turn_st" || return 0
+  for _turn_sp in $_turn_stk; do kill -KILL "$_turn_sp" 2>/dev/null || true; done
+  kill -KILL "$_turn_st" 2>/dev/null || true
+}
+
+# Runs a command inside the turn this caller holds and gives the turn to a gate or a priority waiter the moment one asks,
+# rather than at the next boundary between runs (a 290 s simulator probe held a gate's phone check that long): the
+# command's whole tree is stopped, the turn is yielded keeping this holder's place (turn_yield, with <quiet> given back
+# and taken again; "" for none), and the command runs again from the start once the turn is back. Only the run that
+# finished prints its output, its stdout and stderr kept apart. Priority and nested holders run the command once, as is.
+# The running command's pid is in $TURN_RUN_PID (for a caller's own trap to stop it).
+#   turn_run_yielding <dir> <most seconds> <busy command> <quiet> <command...>   # the command's exit; 2 if the turn did not come back
+turn_run_yielding() {
+  _turn_rdir=$1 _turn_rmost=$2 _turn_rbusy=$3 _turn_rquiet=$4
+  shift 4
+  if [ -n "${TURN_NESTED:-}" ] || [ -n "${TURN_PRIORITY:-}" ]; then
+    _turn_rrc=0
+    "$@" || _turn_rrc=$?
+    return "$_turn_rrc"
+  fi
+  _turn_rout=$(mktemp "${TMPDIR:-/tmp}/turn-run.XXXXXX")
+  _turn_rerr="$_turn_rout.err"
+  while :; do
+    # a waiter already there goes first
+    turn_yield "$_turn_rdir" "$_turn_rmost" "$_turn_rbusy" "$_turn_rquiet" || {
+      rm -f "$_turn_rout" "$_turn_rerr"
+      return 2
+    }
+    "$@" </dev/null >"$_turn_rout" 2>"$_turn_rerr" &
+    TURN_RUN_PID=$!
+    _turn_rbegan=$(date +%s)
+    _turn_rstopped=
+    while _turn_alive "$TURN_RUN_PID"; do
+      if turn_priority_waiting "$_turn_rdir"; then
+        _turn_stop_tree "$TURN_RUN_PID"
+        _turn_rstopped=1
+        break
+      fi
+      sleep "${TURN_POLL:-2}"
+    done
+    _turn_rrc=0
+    wait "$TURN_RUN_PID" 2>/dev/null || _turn_rrc=$?
+    TURN_RUN_PID=
+    if [ -z "$_turn_rstopped" ]; then
+      cat "$_turn_rout"
+      cat "$_turn_rerr" >&2
+      rm -f "$_turn_rout" "$_turn_rerr"
+      return "$_turn_rrc"
+    fi
+    echo "${TURN_LABEL:-turn}: a gate or a priority run asked for this Mac $(($(date +%s) - _turn_rbegan)) s into the run: it stopped and gave the turn, and runs again from the start once that run ends" >&2
+  done
 }
