@@ -421,7 +421,10 @@ quiet_pause() {
   _qp_state=$1 _qp_most=$2 _qp_holder=$3
   shift 3
   mkdir -p "$_qp_state"
-  _qp_mine=$(ps -Ao pid=,ppid= 2>/dev/null | awk -v me="$$" '{ par[$1] = $2 } END { c = me; while (c > 1) { print c; c = par[c] } }')
+  # this shell and its parents, and the guard and its children (a caller that picks processes by folder can name the guard)
+  _qp_mine=$(ps -Ao pid=,ppid= 2>/dev/null | awk -v me="$$" -v guard="$(cat "$_qp_state/guard/pid" 2>/dev/null)" '
+    { par[$1] = $2 } guard != "" && ($1 == guard || $2 == guard) { print $1 }
+    END { c = me; while (c > 1) { print c; c = par[c] } }')
   _qp_n=0
   for _qp_p in "$@"; do
     case $_qp_p in '' | *[!0-9]*) continue ;; esac
@@ -432,12 +435,13 @@ quiet_pause() {
     kill -STOP "$_qp_p" 2>/dev/null && _qp_n=$((_qp_n + 1))
   done
   if mkdir "$_qp_state/guard" 2>/dev/null; then
-    perl -e 'setpgrp(0, 0); exec @ARGV or die $!' -- sh -c '
+    (cd / && exec perl -e 'setpgrp(0, 0); exec @ARGV or die $!' -- sh -c '
       state=$1 most=$2 holder=$3 began=$(date +%s)
       while [ -d "$state" ] && kill -0 "$holder" 2>/dev/null && [ $(($(date +%s) - began)) -lt "$most" ]; do sleep 1; done
       [ ! -f "$state/pids" ] || while read -r p; do kill -CONT "$p" 2>/dev/null; done <"$state/pids"
       rm -rf "$state"
-    ' quiet-guard "$_qp_state" "$_qp_most" "$_qp_holder" </dev/null >/dev/null 2>&1 &
+    ' quiet-guard "$_qp_state" "$_qp_most" "$_qp_holder" </dev/null >/dev/null 2>&1) &
+    echo "$!" >"$_qp_state/guard/pid"
   fi
   echo "$_qp_n"
 }

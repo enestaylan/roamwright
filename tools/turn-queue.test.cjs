@@ -482,11 +482,14 @@ test('quiet_pause stops exactly the processes named, never its own shell, and qu
     b = spawn('sleep', ['30']),
     other = spawn('sleep', ['30']);
   t.after(() => [a, b, other].forEach(p => p.kill('SIGKILL')));
+  // the second call names its own guard and the guard's children too, as a caller picking processes by folder can
   const run = sh(
-    `quiet_pause ${JSON.stringify(state)} 60 $$ ${a.pid} ${b.pid} $$ notapid; quiet_pause ${JSON.stringify(state)} 60 $$ ${a.pid}`,
+    `quiet_pause ${JSON.stringify(state)} 60 $$ ${a.pid} ${b.pid} $$ notapid; g=$(cat ${JSON.stringify(state)}/guard/pid); quiet_pause ${JSON.stringify(state)} 60 $$ ${a.pid} $g $(pgrep -P $g); echo "$g"`,
   );
   assert.equal(run.status, 0, run.stderr);
-  assert.deepEqual(run.stdout.trim().split('\n'), ['2', '0'], 'the second call adds none twice, and the caller is never stopped');
+  const [first, second, guard] = run.stdout.trim().split('\n');
+  assert.deepEqual([first, second], ['2', '0'], 'the second call adds none twice, stops not its guard, and the caller is never stopped');
+  assert.notEqual(stateOf(Number(guard)), 'T', 'the guard runs on');
   assert.equal(stateOf(a.pid), 'T');
   assert.equal(stateOf(b.pid), 'T');
   assert.notEqual(stateOf(other.pid), 'T', 'a process not named runs on');
