@@ -211,6 +211,7 @@ export { PORTAL_VEIL_LOOK, createPortalVeil } from './portal-veil.js';
 export { HANGING_CHAIN_DEFAULTS, createHangingChain, defaultChainMaterial, defaultLinkGeometry } from './hanging-chain.js';
 export { LASHING_CHAINS_DEFAULTS, createLashingChains, lashPhase, lashPoint } from './lashing-chains.js';
 export { TIED_ROPE_DEFAULTS, createTiedRope } from './tied-rope.js';
+export { WATCHING_EYES, createWatchingEyes } from './watching-eyes.js';
 export { FALLEN_BEAST_DEFAULTS, placeFallenBeasts } from './camp-layout.js';
 export { createPracticalFlame, createSceneLights } from './scene-lights.js';
 export { createPerfBox } from './perf-box.js';

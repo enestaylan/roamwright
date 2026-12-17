@@ -62,3 +62,26 @@ test("a figure's hips are used where it has them, and the material and drawing f
   assert.equal(mesh.frustumCulled, false);
   assert.equal(mesh.castShadow, true);
 });
+
+test('a line held in the hand runs from the hand to a point it is made fast to', () => {
+  const rope = createTiedRope({ hold: 'hand', slack: 1.01 });
+  const holder = figure(0, 0);
+  holder.pelvis = new THREE.Object3D();
+  holder.pelvis.position.set(0, 1, 0);
+  holder.handR = new THREE.Object3D();
+  holder.handR.position.set(0.3, 2.5, 0.1);
+  holder.group.add(holder.pelvis, holder.handR);
+  holder.group.updateMatrixWorld(true);
+  const rail = new THREE.Vector3(4, 6, -1);
+  rope.userData.tie([rail, holder]);
+  rope.userData.tick();
+  const positions = rope.children[0].geometry.attributes.position,
+    ring = r => {
+      const c = new THREE.Vector3();
+      for (let k = 0; k < radialSegments; k++)
+        c.add(new THREE.Vector3().fromBufferAttribute(positions, r * radialSegments + k).divideScalar(radialSegments));
+      return c;
+    };
+  assert.ok(ring(0).distanceTo(rail) < 1e-3, 'from the fixed point, as it is');
+  assert.ok(ring(spanSegments).distanceTo(new THREE.Vector3(0.3, 4.5, 0.1)) < 1e-3, 'to the hand, not the hips');
+});
