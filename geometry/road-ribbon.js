@@ -56,6 +56,31 @@ function ribbonRows(line, every, heights, fit) {
   return rows;
 }
 
+/**
+ * The arrays of one road: a ribbon that lies on the ground, wider than the travelled way so its edge can fade into the verge.
+ * Its vertices stand on `readers.ground` (lifted only by `over`), its columns are close across the travelled way and its rows
+ * close up where the ground bends, so a figure standing on that same ground has its soles on the drawn road (within 2 cm); a
+ * world draws its roads and stands its people on one height reader. The surface is drawn in the shader, in metres along and
+ * across the road (the `road` attribute); the ribbon carries the soil's colour with its coverage as alpha, and the verge's
+ * colour beside it. A road that runs out into open ground (`fadeEnd`, in metres) fades over its last stretch instead of
+ * stopping square; `fadeStart` does the same at its first. Pure arithmetic, for the page or a worker.
+ *
+ * @param {object} r - The road: `pts` its line as `[x, z]` points in metres, `w` its travelled width in metres, `crown` how
+ *   much grass grows on its crown (0 to 1), and `fadeStart` and `fadeEnd` in metres; `surface` truthy when a laid surface
+ *   covers the middle (a material is the caller's).
+ * @param {object} readers
+ * @param {(x: number, z: number) => number} readers.ground - The height of the ground at a place, in metres: the same reader
+ *   the world's figures stand on.
+ * @param {(x: number, z: number) => { r: number, g: number, b: number }} readers.soil - The colour of the soil the road is cut
+ *   through at a place, linear.
+ * @param {(x: number, z: number) => { r: number, g: number, b: number }} readers.verge - The colour of the ground a little
+ *   beyond the verge at a place, linear.
+ * @param {object} [options]
+ * @param {Partial<typeof ROAD_RIBBON>} [options.shape] - Changes to {@link ROAD_RIBBON}.
+ * @returns {{ position: Float32Array, normal: Float32Array, color: Float32Array, road: Float32Array, verge: Float32Array, index: number[] }}
+ *   `position` and `normal` (up) by threes; `color` by fours (`r, g, b, coverage`); `road` by fours (`offset across in metres,
+ *   metres along, half the travelled width, crown`); `verge` by threes; and the triangles' indices, wound to face up.
+ */
 export function roadRibbon(r, readers, options = {}) {
   const { ground, soil, verge } = readers,
     { shape = {} } = options;
