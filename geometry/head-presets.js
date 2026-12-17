@@ -1,5 +1,5 @@
 /**
- * The kinds of human head a figure's face is varied from (`HEAD_PRESETS`: man, woman, heavy, skull), and the skull that caps,
+ * The kinds of human head a figure's face is varied from (`HEAD_PRESETS`: man, woman, child, heavy, skull), and the skull that caps,
  * helmets, hoods and hair lie over (`SKULL`). A world adds heads of its own peoples beside these (figure-body.js, `heads`).
  * @module
  */
@@ -54,6 +54,28 @@ const HEAD_PRESETS = {
     tilt: 0.35,
     slope: 0.3,
     fold: 0.6,
+  },
+  // a child's: a small nose and chin under a high, round forehead, full cheeks, large eyes and a soft brow
+  child: {
+    jaw: 0.05,
+    chin: 0.5,
+    chinW: 0.78,
+    nose: 0.6,
+    noseW: 0.84,
+    noseL: 0.76,
+    bridge: -0.7,
+    brow: 0.1,
+    socket: 0.55,
+    cheek: 1.28,
+    hollow: 0,
+    lips: 1.02,
+    mouthW: 0.84,
+    eye: 1.2,
+    tilt: 0.1,
+    slope: 0.1,
+    fold: 0.15,
+    wide: 1.03,
+    tall: 0.96,
   },
   heavy: {
     jaw: 1,

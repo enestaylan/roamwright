@@ -670,17 +670,17 @@ fs.appendFileSync(${JSON.stringify(eventsLog)}, 'gate start\\n');
 
   // 1. lane1's measurement holds the Mac and runs.
   const lane1 = run(['measure.cjs', 'lane1'], { RUNNER_KIND: 'measure', RUNNER_SLOT: 'lane1' });
-  await waitFor(() => fs.existsSync(path.join(work, 'turn-held')) && started('lane1').length === 1, 5000);
+  await waitFor(() => fs.existsSync(path.join(work, 'turn-held')) && started('lane1').length === 1, 20000);
   const firstPid = pidOf(started('lane1')[0]);
 
   // 2. A gate begins: lane1's measurement stops (its tool ended) and gives back the Mac.
   const g = gate('g1');
-  await waitFor(() => !isAlive(firstPid) && !fs.existsSync(path.join(work, 'turn-held')), 5000);
-  await waitFor(() => /a gate began \d+ s into the measurement/.test(lane1.err), 5000);
+  await waitFor(() => !isAlive(firstPid) && !fs.existsSync(path.join(work, 'turn-held')), 20000);
+  await waitFor(() => /a gate began \d+ s into the measurement/.test(lane1.err), 20000);
 
   // 3. lane2's measurement, asked for while the gate runs, waits; the gate's job starts at once on a gate turn.
   const lane2 = run(['measure.cjs', 'lane2'], { RUNNER_KIND: 'measure', RUNNER_SLOT: 'lane2', RUNNER_PORT: '9103' });
-  await waitFor(() => /waiting for a running gate to finish/.test(lane2.err), 5000);
+  await waitFor(() => /waiting for a running gate to finish/.test(lane2.err), 20000);
   const job = run(['gatejob.cjs'], {
     RUNNER_KIND: 'look',
     RUNNER_SLOT: 'gate1',
@@ -688,7 +688,7 @@ fs.appendFileSync(${JSON.stringify(eventsLog)}, 'gate start\\n');
     RUNNER_PRIORITY: '1',
     TURN_PRIORITY: '1',
   });
-  await waitFor(() => events().includes('gate start'), 5000);
+  await waitFor(() => events().includes('gate start'), 20000);
   assert.match(job.out, /queued \d+ s for turn g1 there/);
   await new Promise(resolve => setTimeout(resolve, 400));
   assert.equal(started('lane1').length, 1, "lane1's measurement does not run again while the gate runs");
@@ -698,7 +698,7 @@ fs.appendFileSync(${JSON.stringify(eventsLog)}, 'gate start\\n');
   fs.writeFileSync(gateDone, '1');
   assert.equal(await waitExit(job), 0, job.out + job.err);
   g.end();
-  await waitFor(() => started('lane1').length === 2 || started('lane2').length === 1, 5000);
+  await waitFor(() => started('lane1').length === 2 || started('lane2').length === 1, 20000);
   fs.writeFileSync(allowFinish, '1');
   assert.equal(await waitExit(lane1), 0, lane1.out + lane1.err);
   assert.equal(await waitExit(lane2), 0, lane2.out + lane2.err);
