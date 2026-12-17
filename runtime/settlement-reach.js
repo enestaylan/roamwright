@@ -15,9 +15,12 @@ export const KEEP_SHARE = 0.3;
  * `within(quarter, block)`, the kinds within reach of a block: its shell by its distance from the viewer (`block.d`), its small
  * parts by its distance from where a moving viewer will be (`block.rank`), so that a flyer's card holds the small parts of the
  * blocks it is coming to rather than those it is leaving (a quarter's `shellD` and `smallD` are those reaches, in metres);
- * `wanted(quarter, block)`, the kinds to build a block in: those within reach that it lacks (`block.held`) and, in a lean
+ * `wanted(quarter, block, keep)`, the kinds to build a block in: those within reach that it lacks (`block.held`) and, in a lean
  * quarter, its whole shell again where the one it holds is the wrong one (lean within the near reach, full once beyond keeping
- * it); `beyond(quarter, block)`, the kinds a block has gone beyond keeping (`quarter.nearD`: the near reach).
+ * it); `beyond(quarter, block, keep)`, the kinds a block has gone beyond keeping (`quarter.nearD`: the near reach). `keep` (1 if
+ * not given) scales the margins kept beyond each reach: 0 for a viewer at rest, where what a block holds is then what is within
+ * reach of where the viewer stands, whatever way it came (the kept margins depend on the way: a block passed on the way holds
+ * small parts a block never passed lacks).
  */
 export function blockReach(kinds) {
   const SMALL = kinds.reduce((bits, k, i) => (k === 'trim' || k === 'cloth' ? bits | (1 << i) : bits), 0),
@@ -26,17 +29,18 @@ export function blockReach(kinds) {
   function within(q, c) {
     return c.d < q.shellD ? (c.rank < q.smallD ? ALL : SHELL) : 0;
   }
-  function wanted(q, c) {
+  function wanted(q, c, keep = 1) {
     const reach = within(q, c);
     if (q.lean && c.held & SHELL) {
       if (reach === ALL && c.lean) return ALL;
-      if (reach === SHELL && !c.lean && c.rank > q.smallD + KEEP) return SHELL;
+      if (reach === SHELL && !c.lean && c.rank >= q.smallD + KEEP * keep) return SHELL;
     }
     return reach & ~c.held;
   }
-  function beyond(q, c) {
-    if (c.d > q.shellD + KEEP + KEEP_SHARE * (q.shellD - q.nearD)) return ALL;
-    return c.rank > q.smallD + KEEP ? SMALL : 0;
+  // with no margin kept, a block holds no kind `within` does not give it (its reaches end where `within`'s do)
+  function beyond(q, c, keep = 1) {
+    if (c.d >= q.shellD + keep * (KEEP + KEEP_SHARE * (q.shellD - q.nearD))) return ALL;
+    return c.rank >= q.smallD + KEEP * keep ? SMALL : 0;
   }
   return { SMALL, ALL, SHELL, KEEP, within, wanted, beyond };
 }

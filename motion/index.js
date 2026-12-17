@@ -7,6 +7,7 @@
 export { createSpaces, isFlyableSpace, resolveFlightCeiling, resolveFlightEnvelope, spaceFlightExtent } from './spaces.js';
 export { createTriangleHeightField } from './triangle-height-field.js';
 export { createPlayer } from './player.js';
+export { createViewerRest } from './viewer-rest.js';
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { createRoadTraffic, ROAD_TRAFFIC } from './road-traffic.js';
