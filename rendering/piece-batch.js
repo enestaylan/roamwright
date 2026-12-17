@@ -404,7 +404,8 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       const masked = typeof viewer.shows === 'function',
         clipY = masked ? waterClipY(this.matrixWorld.elements, viewer.waterLevel) : -Infinity;
       let seen = 0;
-      for (const piece of pieces) {
+      // A camera at a point that is not a number sees nothing (its frustum passes all, and NaN depth keys name no piece).
+      for (const piece of e.every(Number.isFinite) ? pieces : []) {
         if (!piece || (mesh === this && piece.view) || !piece.shown) continue;
         const box = piece.box;
         if (box ? !_view.intersectsBox(box) : !_view.intersectsSphere(piece.sphere)) continue;
