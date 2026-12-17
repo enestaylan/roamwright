@@ -48,6 +48,10 @@ test('scene script helpers resolve heights, positions, continuous walks, prop ri
   applyBurstWear({ hero: {} }, actors, 'dark', [4, 1, -2], 4, -2, 2, wear, true);
   assert.equal(wearCalls.length, 2);
   assert.ok(wearCalls[1][4] > 0.4, 'a dark burst that burns scorches');
+  applyBurstWear({ hero: {} }, actors, 'darkFire', [4, 1, -2], 4, -2, 2, wear);
+  assert.equal(wearCalls.length, 2, 'dark fire scorches only when its step says it burns');
+  applyBurstWear({ hero: {} }, actors, 'darkFire', [4, 1, -2], 4, -2, 2, wear, true);
+  assert.ok(wearCalls[2][4] > 0.4, 'dark fire that burns scorches');
 });
 
 test('scene zones resolve anchors, collect distinct pre-stream zones and compute caption indices', async () => {

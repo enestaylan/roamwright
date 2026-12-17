@@ -110,13 +110,14 @@ export function stepRidesProp(steps, step) {
  * Applies blood splatter, blast scorch, or dust wear to active cast members near a scripted burst.
  * @param {Record<string, object> | null | undefined} cast Scene cast definition map.
  * @param {Record<string, object>} actors Actor table by id.
- * @param {string} kind Burst kind (`'blood'`, `'fire'`, `'dark'`, `'violet'`, `'earth'`, `'dust'`, etc.).
+ * @param {string} kind Burst kind (`'blood'`, `'fire'`, `'dark'`, `'darkFire'`, `'violet'`, `'earth'`, `'dust'`, etc.).
  * @param {any} targetSpec Burst target spec (actor id or position).
  * @param {number} x Burst world X coordinate.
  * @param {number} z Burst world Z coordinate.
  * @param {number} [size] Burst radius scale (default `1`).
  * @param {(actor: object, dust: number, sweat: number, blood: number, scorch: number) => void} [addWear] Wear accumulator callback.
- * @param {boolean} [burns] Whether a `'dark'` burst burns: darkness that only comes and goes scorches nobody (default `false`).
+ * @param {boolean} [burns] Whether a `'dark'` or `'darkFire'` burst burns: darkness that only comes and goes, or dark fire that
+ *   only flickers over its caster, scorches nobody (default `false`).
  */
 export function applyBurstWear(cast, actors, kind, targetSpec, x, z, size = 1, addWear = () => {}, burns = false) {
   if (!cast) return;
@@ -131,7 +132,7 @@ export function applyBurstWear(cast, actors, kind, targetSpec, x, z, size = 1, a
     }
     return;
   }
-  const scorchBlast = kind === 'fire' || kind === 'violet' || (kind === 'dark' && burns),
+  const scorchBlast = kind === 'fire' || kind === 'violet' || ((kind === 'dark' || kind === 'darkFire') && burns),
     dustBlast = kind === 'earth' || kind === 'dust';
   if (!scorchBlast && !dustBlast) return;
   const reach = Math.max(3, size * 2.4);
