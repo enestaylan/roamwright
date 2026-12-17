@@ -135,18 +135,22 @@ const SQUARE = [2, 2.5], // the section's power at the waist and at the chest: 2
 // `arm` the arm's half-width and half-depth at the shoulder (figure-arms.js), which the shoulders' caps cover; `lod` is the
 // body's level of detail (0 the near one).
 const _bones = [0, 0, 0];
-function trunkOf({ w, fem, bare, belly, gather = 0, span = 0, seed = 0 }, sx, [armR, armDeep], lod) {
+// A starved body (`gaunt`, 0 to 1): the waist and belly drawn in under the ribs, the hips narrower, and the bones standing
+// out under the skin: breastbone, spine and shoulder blades in deeper relief, a hollow under the ribs.
+const STARVED = { waist: 0.16, hip: 0.07, relief: 1.4, wasted: 0.6, hollow: 0.022, hollowY: 1.08, hollowTall: 0.08 };
+function trunkOf({ w, fem, bare, belly, gaunt = 0, gather = 0, span = 0, seed = 0 }, sx, [armR, armDeep], lod) {
   const sw = (fem ? 0.9 : 1) * w,
     paunch = belly ?? Math.min(PAUNCH.most, PAUNCH.rate * Math.max(0, w - PAUNCH.from)),
     corpulence = !fem ? Math.max(0, paunch - PAUNCH.most) : 0, // rotund non-pregnant girth fills out waist, flanks and lower ribs
     depth = 0.4 + 0.6 * w + corpulence * PAUNCH.deep, // how deep the trunk is, front to back, for its breadth: a broad or rotund build is deep too, not a board
     neckY = NECK_Y + NECK_CLIMB * Math.max(0, sw - 1),
     girth = [
-      girthOf(w, HIP_RATE) * (fem ? 1.07 : 1) + corpulence * PAUNCH.hip,
-      girthOf(w, RIB_RATE) * (fem ? 0.86 : 1) + corpulence * PAUNCH.waist,
+      (girthOf(w, HIP_RATE) * (fem ? 1.07 : 1) + corpulence * PAUNCH.hip) * (1 - STARVED.hip * gaunt),
+      (girthOf(w, RIB_RATE) * (fem ? 0.86 : 1) + corpulence * PAUNCH.waist) * (1 - STARVED.waist * gaunt),
       (fem ? 0.9 : 1) * girthOf(w, RIB_RATE) + corpulence * PAUNCH.chest,
     ],
-    muscle = bare ? BARE : CLOTHED,
+    muscle = (bare ? BARE : CLOTHED) * (1 - STARVED.wasted * gaunt), // the chest's muscle wasted,
+    skeleton = (bare ? BARE : CLOTHED) * (1 + STARVED.relief * gaunt), // and the bones under it standing out
     paunchY = PAUNCH.y - PAUNCH.sag * paunch,
     paunchTall = PAUNCH.tall * (1 + PAUNCH.spread * paunch),
     paunchTallUp = paunchTall * (1 + PAUNCH.upper * corpulence),
@@ -317,14 +321,14 @@ function trunkOf({ w, fem, bare, belly, gather = 0, span = 0, seed = 0 }, sx, [a
     if (s > 0) {
       const chest = fem
         ? BREAST.deep * depth * bell(u, BREAST.at, BREAST.wide) * bell(y, BREAST.y, y < BREAST.y ? BREAST.below : BREAST.above)
-        : muscle *
-          (PEC.deep * depth * bell(u, PEC.at, PEC.wide) * sstep(PEC.low, PEC.full, y) * sstep(PEC.top, PEC.full + 0.03, y) -
-            STERNUM.deep * bell(x, 0, STERNUM.wide) * sstep(PEC.low, PEC.full, y) * sstep(PEC.top, PEC.full, y));
-      p[2] += (chest + paunch * bell(u, 0, 0.75) * bell(y, paunchY, y > paunchY ? paunchTallUp : paunchTall)) * s * k;
+        : muscle * PEC.deep * depth * bell(u, PEC.at, PEC.wide) * sstep(PEC.low, PEC.full, y) * sstep(PEC.top, PEC.full + 0.03, y) -
+          skeleton * STERNUM.deep * bell(x, 0, STERNUM.wide) * sstep(PEC.low, PEC.full, y) * sstep(PEC.top, PEC.full, y);
+      const hollow = gaunt * STARVED.hollow * bell(u, 0, 0.8) * bell(y, STARVED.hollowY, STARVED.hollowTall);
+      p[2] += (chest + paunch * bell(u, 0, 0.75) * bell(y, paunchY, y > paunchY ? paunchTallUp : paunchTall) - hollow) * s * k;
     } else if (s < 0) {
       const high = sstep(SPINE.low, SPINE.low + 0.08, y) * sstep(SPINE.top, SPINE.top - 0.06, y),
         out =
-          muscle *
+          skeleton *
             (BLADE.deep * depth * bell(u, BLADE.at, BLADE.wide) * bell(y, BLADE.y, BLADE.tall) -
               SPINE.deep * bell(x, 0, SPINE.wide) * high) +
           SEAT.deep * depth * (fem ? 1.3 : 1) * bell(x / hipX, SEAT.at, SEAT.wide) * bell(y, SEAT.y, y < SEAT.y ? SEAT.below : SEAT.above);

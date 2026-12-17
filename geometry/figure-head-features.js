@@ -261,10 +261,13 @@ function teeth(fig, head) {
   body.M = null;
 }
 
+const BANDAGE_LINEN = 0xd8cdb4; // an unbleached linen bandage
+
 // The neck: a column from the collar up into the skull that turns with the head, with the two muscles that run from behind the
-// ears to the pit of the throat, and the throat between them; darker under the jaw, and corded with age.
+// ears to the pit of the throat, and the throat between them; darker under the jaw, and corded with age. A look's `bandage`
+// winds a band of cloth round it.
 function neck(fig) {
-  const { body, skin, fem, w, age } = fig,
+  const { body, skin, fem, w, age, L } = fig,
     k = (fem ? 0.85 : 1) * (0.8 + 0.2 * w),
     ring = (y, rx, rz, cz, shade, bone, other, weight) => [y, rx * k, rz * k, 0, cz, dim(skin, shade), bone, other, weight],
     soft = (v, at, wide) => Math.exp(-((v - at) * (v - at)) / (wide * wide)),
@@ -301,6 +304,25 @@ function neck(fig) {
   );
   body.tv = 0;
   body.tagCol = tagged;
+  if (L.bandage) {
+    // a bandage wound round the throat (the look's `bandage`: true for linen, or its colour), a little proud of the neck
+    const cloth = C(L.bandage === true ? BANDAGE_LINEN : L.bandage),
+      band = (y, rx, rz, bone, other, weight) => [y, rx * k, rz * k, 0, -0.013, cloth, bone, other, weight];
+    loft(
+      body,
+      0,
+      0,
+      0,
+      [
+        band(1.52, 0.066, 0.063, 0),
+        band(1.527, 0.0715, 0.0685, 0),
+        band(1.562, 0.068, 0.0675, 0, HEAD_BONES.head, 0.7),
+        band(1.586, 0.0665, 0.0675, HEAD_BONES.head, 0, 0.65),
+        band(1.593, 0.0605, 0.064, HEAD_BONES.head, 0, 0.65),
+      ],
+      16,
+    );
+  }
 }
 
 export { browsAndLashes, ear, eyeballs, neck, oneEye, teeth };

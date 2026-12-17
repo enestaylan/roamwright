@@ -73,7 +73,7 @@ const FINE = true,
 // Half the width and half the depth of a look's arm at the shoulder, which the trunk's cap is sized for (the deltoid's round;
 // the arm's own rings lie inside it).
 const SHOULDER = [0.0585, 0.064],
-  shoulderOf = ({ w, fem, bare }) => SHOULDER.map(r => r * armGirth(w, fem) * (bare ? 1 : SLEEVE));
+  shoulderOf = ({ w, fem, bare, gaunt = 0 }) => SHOULDER.map(r => r * armGirth(w, fem, gaunt) * (bare ? 1 : SLEEVE));
 
 // How a sleeve of cloth hangs on a near body's arm (the far bodies' sleeves keep the arm's own line, a little larger): how far
 // it stands off the arm at heights below the shoulder's joint (metres), where it creases at the elbow, how it falls down the
@@ -198,7 +198,7 @@ function shoulderWing(body, x, capY, domeR, domeDeep, upper, colour) {
 function arms(fig) {
   const { body, L, fem, w, skin, sx, hold, leather, trunk, lod } = fig,
     sleeve = L.bare ? skin : fig.shirt,
-    girth = armGirth(w, fem),
+    girth = armGirth(w, fem, fig.gaunt),
     worn = L.bare ? 1 : SLEEVE,
     braced = L.garb === 'armor' || L.garb === 'leather',
     fore = braced ? leather : sleeve,

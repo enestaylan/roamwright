@@ -259,13 +259,30 @@ function tusks(fig, head, size) {
   body.M = null;
 }
 
-// Puts on the head what the look names: a hood, a helmet or hair, and a hat over it; a beard; tusks, horns, antlers (a scar is the
+// A hood slipped back off the head (the look's `hoodDown`): its cloth lies in a loose roll round the back and sides of the neck,
+// on the cape it belongs to, the hair bare above it.
+function fallenHood(fig) {
+  const { body, L, w, fem } = fig,
+    cloth = C(L.hood === true ? L.cloak || L.c1 : L.hood),
+    k = (fem ? 0.85 : 1) * (0.8 + 0.2 * w),
+    roll = (y, rx, rz, cz) => [y, rx * k, rz * k, 0, cz, cloth, 0];
+  loft(
+    body,
+    0,
+    0,
+    0,
+    [roll(1.445, 0.118, 0.11, -0.02), roll(1.48, 0.13, 0.128, -0.04), roll(1.52, 0.114, 0.12, -0.058), roll(1.548, 0.084, 0.098, -0.068)],
+    18,
+  );
+}
+
+// Puts on the head what the look names: a hood (up, or slipped back off it), a helmet or hair, and a hat over it; a beard; tusks, horns, antlers (a scar is the
 // face's own, head-shape.js). Returns the cut of the hair.
 function dressHead(fig, head) {
   const { L, HY } = fig,
     { hd } = head;
   let cut = '';
-  if (L.hood) hood(fig, head);
+  if (L.hood && !L.hoodDown) hood(fig, head);
   else if (L.helm) {
     if (L.helmHair) {
       fig.body.tv = HAIR_FAR;
@@ -280,6 +297,7 @@ function dressHead(fig, head) {
     cut = growHair(fig, head);
     fig.body.tv = 0;
   }
+  if (L.hood && L.hoodDown) fallenHood(fig);
   if (L.hat) hat(fig, head);
   if (L.beard) {
     fig.body.tv = HAIR_FAR;
