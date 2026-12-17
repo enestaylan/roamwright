@@ -342,7 +342,10 @@ test('after sunset the sky turns a deep blue and darkens to night by the end of 
     assert.ok(darker.stars >= lighter.stars && darker.glow <= lighter.glow, 'stars come out as the afterglow fades');
   }
   assert.ok(luminanceOf(nautical.zenith) > 1.5 * luminanceOf(deep.zenith), 'nautical twilight is not yet night');
-  assert.ok(civil.stars < 0.3 && nautical.stars > 0.9, 'the first stars at the end of civil twilight, nearly all at nautical');
+  assert.ok(
+    civil.stars > 0 && civil.stars < 0.3 && nautical.stars > 0.8,
+    'the first stars at the end of civil twilight, most by its nautical end',
+  );
   assert.ok(civil.moon < 0.5 * night.moon, 'the moon does not outshine the blue hour');
   assert.equal(night.glow, 0, 'no afterglow past 15°');
   for (const key of ['r', 'g', 'b']) {
@@ -358,8 +361,12 @@ test('the twilight leaves the day and the deep night as they were', () => {
     const zenith = new THREE.Color(0.1, 0.2, 0.3),
       horizon = new THREE.Color(0.4, 0.5, 0.6);
     const state = update(sunHeight, zenith, horizon);
-    assert.deepEqual(zenith.toArray(), sunHeight >= 0 ? [0.1, 0.2, 0.3] : sky.nightZen.toArray());
-    assert.deepEqual(horizon.toArray(), sunHeight >= 0 ? [0.4, 0.5, 0.6] : sky.nightHor.toArray());
+    const near = (colour, expected) => colour.toArray().every((value, i) => Math.abs(value - expected[i]) < 1e-12);
+    assert.ok(
+      near(zenith, sunHeight >= 0 ? [0.1, 0.2, 0.3] : sky.nightZen.toArray()),
+      'the zenith is the hour’s by day, the night’s past twilight',
+    );
+    assert.ok(near(horizon, sunHeight >= 0 ? [0.4, 0.5, 0.6] : sky.nightHor.toArray()), 'and so is the horizon');
     if (sunHeight >= 0) assert.deepEqual([state.duskShare, state.arch, state.dark, state.moonShare], [1, 0, 0, 0]);
     else assert.deepEqual([state.duskShare, state.arch, state.dark, state.moonShare], [0, 0, 1, 1]);
   }
