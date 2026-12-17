@@ -54,3 +54,29 @@ test('a warp swells the arms, the right more, hunches and writhes the trunk, and
   assert.equal(a.warp, 0);
   assert.deepEqual(a.foreR.scale.toArray(), [1, 1, 1]);
 });
+
+test("a look's knobs push out along the warped arms and go when the warp passes", () => {
+  const plain = actor(),
+    knobbed = { ...actor(), def: { look: { knobs: { count: 6, colour: 0x39363c } } } };
+  knobbed.foreR.position.y = knobbed.foreL.position.y = -0.3;
+  for (const a of [plain, knobbed]) a.warpTo = 1;
+  const meshes = bone => bone.children.filter(c => c.isMesh);
+  frame(plain, 0);
+  frame(knobbed, 0);
+  assert.equal(meshes(plain.armR).length, 0, 'none on a look without them');
+  assert.equal(meshes(knobbed.armR).length, 1, 'grown on the upper arm');
+  assert.equal(meshes(knobbed.foreR).length, 1, 'and on the forearm');
+  const knob = meshes(knobbed.armR)[0],
+    early = knob.scale.x;
+  for (let t = 0; t < 6; t += 1 / 30) frame(knobbed, t);
+  assert.ok(knob.visible, 'drawn once the warp is under way');
+  assert.ok(knob.scale.x > early + 0.2, `pushed further out as it warps (${early} -> ${knob.scale.x})`);
+  knob.geometry.computeBoundingBox();
+  const { min, max } = knob.geometry.boundingBox;
+  assert.ok(max.y <= 0 && min.y > -0.31, 'along the bone, within its length');
+  knobbed.warpTo = 0;
+  for (let t = 6; t < 20; t += 1 / 30) frame(knobbed, t);
+  assert.equal(knobbed.warp, 0);
+  assert.ok(!knob.visible, 'gone again');
+  assert.equal(meshes(knobbed.armR).length, 1, 'grown once');
+});
