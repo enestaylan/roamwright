@@ -684,6 +684,33 @@ test('an armDrag carrier walks forward holding one wrist low behind the hip; the
   assert.equal(subject.link, null);
 });
 
+test('a wristsDrag swimmer tows a body through water by both wrists in one hand, both its arms over its head', () => {
+  const { motion, clock } = pipeline();
+  const host = person({ ...LOOK, item: null }, { x: 0, z: 2, yaw: 0, pose: 'swim' }),
+    subject = person(LOOK, { x: 0, z: 0.4, pose: 'dead' });
+  host.fixY = -0.5;
+  subject.fixY = -0.7;
+  const pair = [host, subject];
+  play(motion, pair, 0.5, clock);
+  motion.linkActors(subject, host, 'wristsDrag', 0.4);
+  host.move = motion.newMove(host, 0, 5.2, 4);
+  play(motion, pair, 1.4, clock);
+  const hand = world(host.handR),
+    wristL = world(subject.handL),
+    wristR = world(subject.handR),
+    head = world(subject.head),
+    pelvis = world(subject.pelvis);
+  assert.ok(hand.distanceTo(wristL) < 0.16, `the hand holds one wrist (dist=${hand.distanceTo(wristL).toFixed(3)})`);
+  assert.ok(hand.distanceTo(wristR) < 0.2, `and the other beside it (dist=${hand.distanceTo(wristR).toFixed(3)})`);
+  assert.ok(head.z > pelvis.z + 0.3 && head.z < host.z, 'the body trails head first behind the swimmer');
+  for (const [name, pt] of [
+    ['pelvis', pelvis],
+    ['head', head],
+  ])
+    assert.ok(Math.abs(pt.y - host.fixY) < 0.45, `${name} floats at the swimmer's level (y=${pt.y.toFixed(3)})`);
+  motion.clearActorLinks();
+});
+
 test('a tunic or cloaked sitter with tuckRobe folds forward clear of a chair back, and a face-down corpse keeps thighs flat', () => {
   const { motion, clock } = pipeline(),
     sitter = person({ ...LOOK, garb: 'tunic', cloak: 0x8a2824 }),

@@ -190,6 +190,28 @@ test('the pose: a wingbeat in the air, the legs down and the wings raised on the
     striking.limbs.every(L => L.joints[0].rotation.x < -0.8),
     'and its legs are thrown forward',
   );
+  // the pose 'skim' keeps the wing a pace over the water: not lifted onto its feet, legs tucked, the wings spread and stroking shallow
+  const skimming = flying(DRAGON);
+  skimming.pose = 'skim';
+  const lifts = run(pose, skimming, 120, 1),
+    stroke = [];
+  for (let f = 0; f < 120; f++) {
+    pose(skimming, 1 / 60, 2 + f / 60, 1);
+    stroke.push(skimming.armL.rotation.z);
+  }
+  assert.ok(Math.max(...lifts.map(Math.abs)) < 0.3, 'it is not stood up on its feet');
+  assert.ok(
+    skimming.limbs.every(L => L.joints[0].rotation.x > 0.8),
+    'its legs lie tucked',
+  );
+  assert.ok(Math.max(...stroke) - Math.min(...stroke) < 0.4 && Math.abs(Math.max(...stroke)) < 0.3, 'its wings spread, stroking shallow');
+  // carrying something, its forefeet hang down under it and its hind feet stay tucked
+  skimming.hosting = {};
+  run(pose, skimming, 60, 1);
+  assert.ok(
+    skimming.limbs.every(L => (L.hind ? L.joints[0].rotation.x > 0.8 : L.joints[0].rotation.x < 0.4)),
+    'its forefeet hang down',
+  );
   // killed in the air: it rolls over and over as it falls, its wings streaming up, until it lies still
   const dead = flying(DRAGON);
   dead.pose = 'dead';

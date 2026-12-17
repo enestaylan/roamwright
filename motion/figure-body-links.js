@@ -40,6 +40,7 @@ const TRAVOIS_HEAD = 2.55,
   ARM_SHOULDER_REST = 0.12,
   ARM_MAX_TRUNK_LIFT = 0.42,
   ARM_TRUNK_SHARE = 0.4,
+  WRISTS_APART = 0.06, // between two wrists held in one hand
   // A body over the shoulder: how far it is bowed over from upright (radians), how much more its back rounds over the shoulder,
   // the way its thighs lie down the bearer's front (forward of the bearer, and down), its head's nod and its feet's droop.
   SHOULDER_BOW = 2.5,
@@ -53,7 +54,7 @@ const TRAVOIS_HEAD = 2.55,
  * The links in which one hand of a carrier drags a body by a limb, its other hand left free (for a weapon, say).
  * @type {Object<string, boolean>}
  */
-export const ONE_HAND_DRAGS = Object.freeze({ ankleDrag: true, armDrag: true });
+export const ONE_HAND_DRAGS = Object.freeze({ ankleDrag: true, armDrag: true, wristsDrag: true });
 
 /**
  * Picks which hand of a carrier grips a trailing ankle or arm: the left hand when the right holds an active weapon or item
@@ -181,7 +182,8 @@ const _shoulder = new Vector3(),
   _hand = new Vector3();
 function placeArmDrag(link, ground, guide) {
   const { host, subject } = link;
-  const left = link.left ?? ankleDragLeft(host);
+  const left = link.left ?? ankleDragLeft(host),
+    both = link.kind === 'wristsDrag'; // both wrists in the one hand
   const armBone = left ? host.armL : host.armR,
     // the subject lies head to the carrier, turned about: its arm on the carrier's hand's side is its other one
     heldArm = left ? subject.armR : subject.armL,
@@ -253,7 +255,7 @@ function placeArmDrag(link, ground, guide) {
     subject.head.rotation.y = lerp(subject.head.rotation.y, side * 0.25, weight);
   }
   // the free arm trails loose beside the body on the ground
-  if (freeArm && freeFore) {
+  if (freeArm && freeFore && !both) {
     freeArm.rotation.x = lerp(freeArm.rotation.x, 0.1, weight);
     freeArm.rotation.y = lerp(freeArm.rotation.y, 0, weight);
     freeArm.rotation.z = lerp(freeArm.rotation.z, side * 0.35, weight);
@@ -268,6 +270,14 @@ function placeArmDrag(link, ground, guide) {
   subject.group.updateMatrixWorld(true);
   // the held arm reaches up over the head to the carrier's hand, and the carrier's hand closes on its wrist
   guide(subject, !left, _hand, weight, 0.035);
+  if (both) {
+    // the other wrist crossed beside it in the same hand, a little to the far side
+    _hand.x += side * cos * WRISTS_APART * s;
+    _hand.z -= side * sin * WRISTS_APART * s;
+    guide(subject, left, _hand, weight, 0.035);
+    _hand.x -= side * cos * WRISTS_APART * s;
+    _hand.z += side * sin * WRISTS_APART * s;
+  }
   handOn(host, heldHand, left, guide, weight);
   const cape = left ? host.capeL : host.capeR;
   if (cape) cape.rotation.x = Math.max(cape.rotation.x, 0.45 * weight);
@@ -406,7 +416,7 @@ export function placeBodyLink(link, ground, guide) {
   }
   if (kind === 'travois') return placeTravois(link, ground);
   if (kind === 'ankleDrag') return placeAnkleDrag(link, ground, guide);
-  if (kind === 'armDrag') return placeArmDrag(link, ground, guide);
+  if (kind === 'armDrag' || kind === 'wristsDrag') return placeArmDrag(link, ground, guide);
   if (!host.armR) return;
   if (kind === 'shoulderCarry') {
     host.armR.localToWorld(anchor.set(0, 0.065, -0.055));

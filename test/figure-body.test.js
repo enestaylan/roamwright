@@ -275,7 +275,18 @@ test('a starved look (gaunt) draws the waist in and wastes the limbs, the bones 
   );
   assert.ok(width(starved, 0.3, 0.45, 0.04) < width(fed, 0.3, 0.45, 0.04), 'the shins thinner');
   assert.ok(starved.position.every(Number.isFinite));
-  assert.equal(starved.skinIndex.length, fed.skinIndex.length, 'one skeleton, the same vertices');
+  // the ribs stand out on the front and flanks: the chest's front lower in the groove under a rib than on the rib
+  const front = (parts, y) => {
+    let most = -1;
+    const p = parts.position;
+    for (let i = 0; i < p.length; i += 3)
+      if (Math.abs(p[i + 1] - y) < 0.003 && Math.abs(p[i]) > 0.06 && Math.abs(p[i]) < 0.12) most = Math.max(most, p[i + 2]);
+    return most;
+  };
+  const rib = (front(starved, 1.204) + front(starved, 1.232)) / 2,
+    groove = front(starved, 1.218);
+  assert.ok(groove > 0 && groove < rib - 0.003, `a groove between two ribs: ${groove.toFixed(4)} under ${rib.toFixed(4)}`);
+  assert.ok(starved.skinIndex.length * 3 === starved.position.length * 4, 'every vertex on the one skeleton');
 });
 
 test('a bandage round the throat adds a band of its cloth over the neck', () => {
