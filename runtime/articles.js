@@ -11,6 +11,17 @@ import { defaultSlug } from './url-router.js';
 export const ARTICLE_LINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
 /**
+ * The encyclopedia's address for a place's article: the place's own page (`location/<name>`, an address a world travels to)
+ * under `wiki/`, which a world opens as a page to read. A world names no glossary section `location`.
+ *
+ * @param {string} placePath The place's page, `location/<name>`.
+ * @returns {string} `wiki/location/<name>`.
+ */
+export function placeArticlePath(placePath) {
+  return 'wiki/' + placePath;
+}
+
+/**
  * Splits plain-text article markup into sections of paragraphs.
  *
  * Lines starting with `## ` begin titled sections; paragraphs are separated by blank lines and
@@ -91,7 +102,9 @@ export function collectArticleLinks(entry, resolveLink) {
  * link resolver and world data accessors.
  *
  * A place page (`location/<name>`) carries its own article (`placeArticles`, by place id), else the
- * article of the glossary term its name resolves to: a place and a term of one name are one subject.
+ * article of the glossary term its name resolves to: a place and a term of one name are one subject. Its article is read at
+ * `wiki/location/<name>` (`placeArticlePath`), which `findEntry` takes too. Every entry's `article` is the address the
+ * encyclopedia opens it at: a place's `wiki/location/<name>`, any other its `path`.
  *
  * @param {object} options
  * @param {() => Promise<{ personArticles: Record<string, string>, termArticles: Record<string, Record<string, string>>,
@@ -103,9 +116,9 @@ export function collectArticleLinks(entry, resolveLink) {
  *   Returns the world's character table keyed by character id.
  * @param {() => Array<{ id: string, title: string, intro?: string, terms: Array<[string, string, object?]> }>} options.getSections
  *   Returns the glossary sections and their term tuples `[name, lede, meta]`.
- * @param {(segment: string) => ({ id: string, name: string, lede: string } | null | undefined)} [options.findPlace]
- *   Resolves the name segment of a `location/` path to the place its page shows (by id, display name and
- *   description); without it no place has an article.
+ * @param {(segment: string) => ({ id: string, name: string, lede: string, kind?: string } | null | undefined)} [options.findPlace]
+ *   Resolves the name segment of a `location/` path to the place its page shows (by id, display name, description and
+ *   optional kind, which the entry carries as `placeKind`); without it no place has an article.
  * @param {(text: string) => string} [options.slug=defaultSlug] Slugifier matching route paths.
  * @returns {{ load: () => Promise<void>, hasLoaded: () => boolean,
  *   findEntry: (path: string) => object | null,
@@ -139,6 +152,7 @@ export function createArticleCatalog({ load, resolveLink, getCharacters, getSect
   function findEntry(path) {
     if (!texts) throw new Error('findEntry: the articles are not loaded (loadArticles)');
     const [kind, a, b] = path.split('/');
+    if (kind === 'wiki' && a === 'location') return findEntry('location/' + (b ?? ''));
     if (kind === 'person') {
       const target = resolveLink(a ?? '');
       if (target?.kind !== 'person') return null;
@@ -147,6 +161,7 @@ export function createArticleCatalog({ load, resolveLink, getCharacters, getSect
       return {
         kind,
         path: target.path,
+        article: target.path,
         name: character.name,
         id: art?.id ?? target.id,
         lede: character.desc,
@@ -159,11 +174,14 @@ export function createArticleCatalog({ load, resolveLink, getCharacters, getSect
       const own = texts.placeArticles?.[place.id];
       const term = own ? null : resolveLink(place.name);
       const shared = term?.kind === 'term' ? findEntry(term.path) : null;
+      const placePath = 'location/' + slug(place.name);
       return {
         kind: 'place',
-        path: 'location/' + slug(place.name),
+        path: placePath,
+        article: placeArticlePath(placePath),
         name: place.name,
         id: place.id,
+        placeKind: place.kind,
         lede: place.lede,
         sections: own ? parseArticle(own) : (shared?.sections ?? []),
       };
@@ -178,6 +196,7 @@ export function createArticleCatalog({ load, resolveLink, getCharacters, getSect
     return {
       kind: 'term',
       path,
+      article: path,
       name,
       section,
       lede,

@@ -303,6 +303,28 @@ test('the panel picks a mark, zooms on a counted mark, offers a spot elsewhere, 
   assert.equal(painted.at(-1)[0], 'world');
 });
 
+test("the card offers a pick's article where it has one, and reading it hands the pick to the world", () => {
+  const button = () => {
+    const el = { hidden: true, on: {} };
+    el.addEventListener = (type, fn) => (el.on[type] = fn);
+    el.removeEventListener = type => delete el.on[type];
+    return el;
+  };
+  const card = { root: { hidden: true }, name: {}, kind: {}, desc: {}, go: button(), read: button(), close: button() };
+  const read = [];
+  const panel = createMapPanel({ host: { requestAnimationFrame: fn => fn() } });
+  panel.attach({ card }, { canGo: () => true, goLabel: () => 'Go', canRead: sel => !!sel.page, read: sel => read.push(sel.page) });
+  panel.bind();
+  panel.select({ name: 'Hall', kind: 'Place', page: 'place/hall' });
+  assert.equal(card.read.hidden, false);
+  card.read.on.click();
+  assert.deepEqual(read, ['place/hall']);
+  panel.select({ name: 'spot', kind: 'Ground' });
+  assert.equal(card.read.hidden, true, 'a spot of ground has no article');
+  panel.dispose();
+  assert.equal(card.read.on.click, undefined);
+});
+
 test('paintSpaceSheet renders procedural ground, compact mini-maps zoom in, and findLandAtAtlas skips unframed sheets', () => {
   let imageData = null;
   const host = {
