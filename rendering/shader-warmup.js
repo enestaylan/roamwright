@@ -62,7 +62,7 @@ const shadowSide = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];
  * @param {() => void} [options.onReady] Called after a polling tick reports one or more newly linked programs ready while
  *   not deferred (e.g. behind a loading bar), so callers can stream newly ready pipelines onto the GPU immediately.
  * @param {number} [options.pollIntervalMs=10] Milliseconds between checks of the programs still linking.
- * @returns {object} The scene, shadow and post-pass warm-ups, their incremental form, and their disposal.
+ * @returns {object} The scene, shadow and post-pass warm-ups, their incremental and sliced forms, and their disposal.
  */
 export function createShaderWarmup({
   renderer,
@@ -170,6 +170,58 @@ export function createShaderWarmup({
   function compiled(root, view = camera, lit = root) {
     const objects = representatives(root);
     return begin(visit => objects.forEach(visit), root, view, lit);
+  }
+
+  // Whether `object` still hangs under `root` (a slice compiled later skips what a step built meanwhile took away).
+  function under(object, root) {
+    for (let o = object; o; o = o.parent) if (o === root) return true;
+    return false;
+  }
+
+  /**
+   * The same as `compiled`, handed to the driver a slice at a time: each slice prepares representatives for at most `budgetMs`
+   * (into `into`, the target the programs will draw into, set again for each slice), and `pause()` gives the thread back between
+   * two slices, so the whole scene's programs never hold one task (a land's took 100 ms and more behind its loading bar, which
+   * stood still meanwhile). Kept once every program has linked.
+   *
+   * @param {THREE.Object3D} root
+   * @param {THREE.Camera} [view]
+   * @param {THREE.Object3D} [lit] The scene whose lights the programs are compiled with.
+   * @param {THREE.WebGLRenderTarget | null} [into]
+   * @param {{ budgetMs?: number, pause?: () => Promise<unknown>, now?: () => number }} [pacing]
+   * @returns {Promise<void>}
+   */
+  async function compiledPaced(
+    root,
+    view = camera,
+    lit = root,
+    into = null,
+    { budgetMs = 8, pause = () => new Promise(resolve => setTimeout(resolve, 0)), now = () => performance.now() } = {},
+  ) {
+    const objects = representatives(root),
+      linked = [];
+    let i = 0;
+    while (i < objects.length) {
+      const began = now();
+      linked.push(
+        withTarget(into, () =>
+          begin(
+            visit => {
+              while (i < objects.length) {
+                const object = objects[i++];
+                if (under(object, root)) visit(object);
+                if (now() - began >= budgetMs) break;
+              }
+            },
+            root,
+            view,
+            lit,
+          ),
+        ),
+      );
+      if (i < objects.length) await pause();
+    }
+    await Promise.all(linked);
   }
 
   async function compiledInTurn(root, view = camera, lit = scene, into = null, signal) {
@@ -295,5 +347,14 @@ export function createShaderWarmup({
     for (const twin of twins.values()) twin.dispose();
     twins.clear();
   }
-  return { compiled, compiledInTurn, compilingNow: () => pending.size > 0, warmStandIns, warmShadowPass, warmPostPasses, dispose };
+  return {
+    compiled,
+    compiledInTurn,
+    compiledPaced,
+    compilingNow: () => pending.size > 0,
+    warmStandIns,
+    warmShadowPass,
+    warmPostPasses,
+    dispose,
+  };
 }
