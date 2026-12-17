@@ -767,3 +767,38 @@ test('a seated figure keeps its standing girth and belly, clears broad arms and 
   assert.ok(Math.abs(waistXOf(femPregnant) - waistXOf(femPlain)) < 0.005, 'female belly keeps lateral waist unchanged');
   assert.ok(finite(rotund) && finite(slim));
 });
+
+test('a stooped figure walks bent at the waist and knees, its head a third of a metre lower; it stands as it was after', () => {
+  const { motion, clock } = pipeline(),
+    upright = person(LOOK, { x: 0, z: 0 }),
+    stooped = person(LOOK, { x: 3, z: 0 });
+  stooped.pose = 'stoop';
+  upright.move = motion.newMove(upright, 0, 4, 3);
+  stooped.move = motion.newMove(stooped, 3, 4, 3);
+  play(motion, [upright, stooped], 1.6, clock);
+  const head = a => world(a.head).y;
+  assert.ok(head(upright) - head(stooped) > 0.3, `the stoop takes ${(head(upright) - head(stooped)).toFixed(2)} m off the head`);
+  assert.ok(stooped.z > 1, 'and it walks on');
+  for (const foot of [stooped.footL, stooped.footR]) assert.ok(world(foot).y < 0.25, 'its feet on the ground');
+  stooped.pose = 'idle';
+  play(motion, [upright, stooped], 2.2, clock);
+  assert.ok(Math.abs(head(upright) - head(stooped)) < 0.06, 'upright again');
+});
+
+test('a swimmer lies slanted low in the water: shoulders and the top of the chest just over its face, the legs trailing under', () => {
+  const { motion, clock } = pipeline(),
+    swimmer = person(LOOK, { x: 0, z: 0 }),
+    water = 1.5;
+  swimmer.fixY = water;
+  swimmer.pose = 'swim';
+  swimmer.move = motion.newMove(swimmer, 0, 3, 3, water);
+  play(motion, [swimmer], 1.5, clock);
+  const shoulder = world(swimmer.armL).y,
+    head = world(swimmer.head),
+    pelvis = world(swimmer.pelvis),
+    feet = (world(swimmer.footL).y + world(swimmer.footR).y) / 2;
+  assert.ok(shoulder > water - 0.05 && shoulder < water + 0.35, `shoulders at the face of the water: ${(shoulder - water).toFixed(2)}`);
+  assert.ok(head.y > water + 0.1, 'the head above it');
+  assert.ok(pelvis.y < water - 0.15 && feet < pelvis.y, 'the hips under it, the feet lower still');
+  assert.ok(head.z > pelvis.z + 0.3, 'the body slants forward along the way it swims');
+});

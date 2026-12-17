@@ -13,7 +13,7 @@ import { clamp } from '../math/scalar.js';
  * length and its barrel's half width, and the share of an overlap undone in a second. */
 const BODY_SPACING = Object.freeze({ radius: 0.24, horseHalfLength: 0.8, horseRadius: 0.42, rate: 14 });
 // Poses whose bodies are not on their feet or are held against another's on purpose: left out of the spacing altogether.
-const UNSPACED_POSES = new Set(['embrace', 'lie', 'dead', 'prone', 'crawl', 'climb', 'suspended', 'bound', 'crucified']);
+const UNSPACED_POSES = new Set(['embrace', 'lie', 'dead', 'prone', 'crawl', 'climb', 'swim', 'suspended', 'bound', 'crucified']);
 // Poses that hold a body to its place (a seat, a knee): it is not pushed, though others are pushed from it.
 const HELD_POSES = new Set(['sit', 'sittalk', 'kneel', 'rest']);
 const LYING = 0.5, // a body further down than this (figure-pose-table.js LIE) lies on the ground
