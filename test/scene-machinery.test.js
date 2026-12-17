@@ -21,6 +21,11 @@ test('scene script helpers resolve heights, positions, continuous walks, prop ri
   const actors = { hero: { x: 4, y: 1, z: -2, height: 1.8, active: true, wear: new THREE.Vector4() } };
   resolveScenePos('hero', { x: 0, y: 0, z: 0 }, actors, ground, named, null, out);
   assert.deepEqual(out, { x: 4, y: 1 + 1.8 * 0.72, z: -2 });
+  actors.hero.yaw = Math.PI / 2; // facing +x
+  resolveScenePos('hero:eyes', { x: 0, y: 0, z: 0 }, actors, ground, named, null, out);
+  assert.ok(Math.abs(out.x - 4.1) < 1e-9 && Math.abs(out.z + 2) < 1e-9, 'just before the eyes, along the facing');
+  assert.ok(Math.abs(out.y - (1 + 1.8 * 0.93)) < 1e-9, 'at eye height');
+  delete actors.hero.yaw;
   resolveScenePos([10, ['ground', 1], 0], { x: 0, y: 0, z: 0 }, actors, ground, named, null, out);
   assert.deepEqual(out, { x: 10, y: 3, z: 0 });
 
@@ -37,6 +42,12 @@ test('scene script helpers resolve heights, positions, continuous walks, prop ri
   applyBurstWear({ hero: {} }, actors, 'fire', [4, 1, -2], 4, -2, 2, (a, d, s, b, sc) => wearCalls.push([a, d, s, b, sc]));
   assert.equal(wearCalls.length, 1);
   assert.ok(wearCalls[0][4] > 0.4);
+  const wear = (a, d, s, b, sc) => wearCalls.push([a, d, s, b, sc]);
+  applyBurstWear({ hero: {} }, actors, 'dark', [4, 1, -2], 4, -2, 2, wear);
+  assert.equal(wearCalls.length, 1, 'darkness that comes and goes scorches nobody');
+  applyBurstWear({ hero: {} }, actors, 'dark', [4, 1, -2], 4, -2, 2, wear, true);
+  assert.equal(wearCalls.length, 2);
+  assert.ok(wearCalls[1][4] > 0.4, 'a dark burst that burns scorches');
 });
 
 test('scene zones resolve anchors, collect distinct pre-stream zones and compute caption indices', async () => {
