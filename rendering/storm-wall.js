@@ -106,6 +106,9 @@ export function stormWallGeometry(options = {}) {
  *   of the haze colour, so no curtain meets the ground in a hard line seen from low air; 0 keeps a dense foot.
  * @param {number} [options.footFloor=0.22] - The share of its body a curtain keeps where it meets the ground, with `footFade`.
  * @param {number} [options.footCurve=1] - Passed to `stormWallArrays`: more packs the vertical rows towards the foot.
+ * @param {[number, number]} [options.nearFade=[12, 90]] - Metres from the eye over which a curtain fades in: none of it nearer than
+ *   the first, all of it past the second. The default keeps a flight through the wall from meeting flat sheets; a world whose
+ *   people stand at the wall's foot brings it nearer, so the wall stands before them opaque and not as a thin haze.
  * @param {number} [options.nightFloor=0.05] - Minimum fraction of noon light on a moonless night.
  * @param {number} [options.moonTint=0.55] - Blend weight toward `nightTintColor` at night.
  * @param {{ shade?: [number, number, number], lit?: [number, number, number], haze?: [number, number, number], sun?: [number, number, number] }} [options.colors] - Wall linear RGB palette.
@@ -149,6 +152,7 @@ export function createStormWall({
   footFade = 0,
   footFloor = 0.22,
   footCurve = 1,
+  nearFade = [12, 90],
   nightFloor = 0.05,
   moonTint = 0.55,
   colors = STORM_WALL_COLORS,
@@ -218,7 +222,7 @@ export function createStormWall({
         float crest = 1.0 - smoothstep(0.62 + 0.3 * n2, 1.0 + 0.12 * n3, h);                                  // torn into plumes at the top
         float body = smoothstep(0.18, 0.62, n + (1.0 - h) * 0.75);                                            // dense at the foot, in rags above
         // where the arc turns edge on to the viewer its curtains fade, raggedly by the billows, or the wall ends in a straight line
-        float a = crest * body * smoothstep(0.0, ${fade}, vEdge.x) * end * smoothstep(12.0, 90.0, vDist) * smoothstep(0.03, 0.4, vFace * (0.4 + 1.2 * n)) * uStrength * (0.3 + 0.24 * vEdge.y);
+        float a = crest * body * smoothstep(0.0, ${fade}, vEdge.x) * end * smoothstep(${glslFloat(nearFade[0])}, ${glslFloat(nearFade[1])}, vDist) * smoothstep(0.03, 0.4, vFace * (0.4 + 1.2 * n)) * uStrength * (0.3 + 0.24 * vEdge.y);
 ${footFade > 0 ? footShader(footFade, footFloor) : ''}
         float lit = smoothstep(0.2, 0.85, n * 0.55 + h * 0.35 + relief * 0.5);                                // the billows' tops catch the light; the hollows under them are in shade
         vec3 col = mix(${glslVec3(palette.shade)}, ${glslVec3(palette.lit)}, lit) * (0.82 + 0.3 * n3) * uLight;
