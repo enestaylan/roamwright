@@ -131,12 +131,15 @@ export function stormWallGeometry(options = {}) {
  *   update: (time: number, day: number, strength?: number) => number,
  *   setTint: (tint?: [number, number, number]) => void,
  *   setStrength: (strength: number) => void,
+ *   setRise: (rise: number) => void,
  *   dispose: () => void,
  * }} Storm wall handle and zero-allocation per-frame updater returning inside-wall density in `[0, 1]` (`strength`, 0 to 1, is
  * eased towards over about fifty updates; a wall eased to nothing is not drawn); `setStrength` sets the strength at once (a
  * wall that stands or is gone in another moment of a story, not one that rises or falls before the eyes); `setTint` multiplies
  * the light the wall is lit by with a linear RGB tint from the next update on (a wall that has changed its colour, as when a
- * storm takes up a different earth), without a new program; `[1, 1, 1]`, or no argument, puts back its palette's own.
+ * storm takes up a different earth), without a new program; `[1, 1, 1]`, or no argument, puts back its palette's own;
+ * `setRise` stands the wall to that share of its built `height` from the next frame on (1 as built, 2 twice as tall: a storm
+ * that towers up as it comes, eased by whoever calls it), its foot where it was.
  */
 export function createStormWall({
   parent = null,
@@ -186,16 +189,18 @@ export function createStormWall({
       uCentre: { value: new THREE.Vector2(x, z) }, // a curtain seen edge on fades, or it shows as a flat sheet
       uLight: { value: new THREE.Color() },
       uStrength: { value: 1 },
+      uRise: { value: 1 }, // the share of its built height it stands to (setRise)
       uNoise: { value: noiseTexture },
     },
     vertexShader: `/* glsl */
       #include <common>
       #include <fog_pars_vertex>
-      attribute vec2 aEdge; attribute float aFoot; uniform float uTime; uniform vec2 uWind, uCentre;
+      attribute vec2 aEdge; attribute float aFoot; uniform float uTime, uRise; uniform vec2 uWind, uCentre;
       varying vec2 vSt, vEdge; varying float vDist, vFace, vAbove;
       void main(){
-        vSt = uv; vEdge = aEdge; vAbove = position.y - aFoot;
+        vSt = uv; vEdge = aEdge; vAbove = (position.y - aFoot) * uRise;
         vec3 p = position;
+        p.y = aFoot + vAbove;                                                                                  // risen or sunk from its built height
         float lift = uv.y * uv.y;
         p.xz += uWind * (lift * 70.0 + sin(uv.x * 3.1 + uTime * 0.21 + uv.y * 4.0) * 14.0 * uv.y);      // the crest leans downwind and billows
         vec3 across = normalize(vec3(position.x - uCentre.x, 0.0, position.z - uCentre.y));                    // the curtain faces out from the arc's middle
@@ -259,6 +264,9 @@ ${nearBody ? nearBodyShader(nearBody) : ''}
     tint[1] = g;
     tint[2] = b;
   }
+  function setRise(rise) {
+    u.uRise.value = Math.max(0, rise);
+  }
   function setStrength(strength) {
     u.uStrength.value = clamp(strength, 0, 1);
     mesh.visible = u.uStrength.value > SPENT;
@@ -275,7 +283,8 @@ ${nearBody ? nearBodyShader(nearBody) : ''}
     let inside = 0;
     if (camera) {
       const off = Math.abs(Math.hypot(camera.position.x - x, camera.position.z - z) - radius);
-      inside = sstep(width * 0.9, width * 0.25, off) * sstep(height, height * 0.6, camera.position.y) * k;
+      const tall = height * u.uRise.value;
+      inside = sstep(width * 0.9, width * 0.25, off) * sstep(tall, tall * 0.6, camera.position.y) * k;
     }
     if (onInside) onInside(inside);
     return inside;
@@ -288,5 +297,5 @@ ${nearBody ? nearBodyShader(nearBody) : ''}
     noiseTexture.dispose();
   }
 
-  return { mesh, material: mat, geometry: geo, noiseTexture, update, setTint, setStrength, dispose };
+  return { mesh, material: mat, geometry: geo, noiseTexture, update, setTint, setStrength, setRise, dispose };
 }
