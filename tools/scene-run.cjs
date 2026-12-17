@@ -365,7 +365,7 @@ async function watchScenes(driver, { argv = [], routeFor, tileWidth = 480, tileH
 
   const report = [];
   for (const { scene, visit } of visits) {
-    if (driver.yieldIfGate && (await driver.yieldIfGate({ page })).yielded) {
+    if (driver.yieldTurn && (await driver.yieldTurn({ page })).yielded) {
       route = null;
     }
     const to = routeForScene(scene, routeFor);

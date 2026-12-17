@@ -1,8 +1,9 @@
-// Cooperative remote-turn yielding for headless browser tools running under remote-runner.sh.
-// When a priority gate (turn-gate/) or priority waiter (turn-priority/) arrives on the remote host while a
-// non-priority browser tool holds a turn, the tool navigates its active page to about:blank (freeing the GPU),
-// releases its remote turn, waits without timing out until the gate finishes, and re-acquires a free turn before
-// resuming. Priority runs never receive ROAMWRIGHT_TURN_WORK and never yield.
+// Cooperative remote-turn yielding for headless browser looks running under remote-runner.sh.
+// When a priority measurement waits for the remote host to fall quiet (its ticket in turn-priority/) while a non-priority
+// look holds a turn, the look navigates its active page to about:blank (freeing the GPU), releases its remote turn, waits
+// without timing out until the measurement has the Mac and is done, and re-acquires a free turn before resuming. A gate's
+// own looks take gate turns and never ask a look to yield, so a running gate alone never stops one. Priority runs and
+// measurements never receive ROAMWRIGHT_TURN_WORK and never yield (the runner stops and reruns a measurement a gate meets).
 'use strict';
 
 const fs = require('node:fs');
@@ -62,14 +63,14 @@ function dirHasLiveMarker(dirPath) {
 }
 
 /**
- * Reports whether a live priority gate (`turn-gate/`) or priority waiter (`turn-priority/`) is active on the remote host.
+ * Reports whether a live priority measurement waits for the remote host (a ticket in `turn-priority/`).
  *
  * @param {string} workDir Absolute path to the remote runner work directory.
- * @returns {boolean} True when a live gate or priority waiter is present.
+ * @returns {boolean} True when a live priority waiter is present.
  */
-function hasLiveGateOrPriority(workDir) {
+function hasPriorityWaiter(workDir) {
   if (!workDir) return false;
-  return dirHasLiveMarker(path.join(workDir, 'turn-gate')) || dirHasLiveMarker(path.join(workDir, 'turn-priority'));
+  return dirHasLiveMarker(path.join(workDir, 'turn-priority'));
 }
 
 function releaseOneTurn(workDir, turnKey, ownerPid) {
@@ -86,29 +87,24 @@ function releaseOneTurn(workDir, turnKey, ownerPid) {
 }
 
 /**
- * Releases the remote turn(s) currently held by the parent remote shell so a priority gate can use all turns immediately.
+ * Releases the remote turn currently held by the parent remote shell so a waiting priority measurement can take the Mac.
  *
  * @param {string} workDir Absolute path to the remote runner work directory.
  * @param {object} options Ownership details for the held turn.
  * @param {number|string} options.pid Remote shell PID recorded in `turn-*.pid`.
- * @param {string} [options.turnFile] Path to the file holding the current turn key (`1`..`3` or `held`).
- * @param {string} [options.kind='look'] Turn kind (`look` or `measure`).
+ * @param {string} [options.turnFile] Path to the file holding the current turn key (`1`..`3`).
  */
-function releaseRemoteTurn(workDir, { pid, turnFile = '', kind = 'look' } = {}) {
+function releaseRemoteTurn(workDir, { pid, turnFile = '' } = {}) {
   const ownerPid = Number(pid);
   if (!workDir || !ownerPid) return;
-  if (kind === 'measure') {
-    for (const k of ['1', '2', '3', 'held']) releaseOneTurn(workDir, k, ownerPid);
-  } else {
-    let cur = '';
-    if (turnFile) {
-      try {
-        cur = fs.readFileSync(turnFile, 'utf8').trim();
-      } catch {}
-    }
-    const keys = cur ? [cur] : ['1', '2', '3'];
-    for (const k of keys) releaseOneTurn(workDir, k, ownerPid);
+  let cur = '';
+  if (turnFile) {
+    try {
+      cur = fs.readFileSync(turnFile, 'utf8').trim();
+    } catch {}
   }
+  const keys = cur ? [cur] : ['1', '2', '3'];
+  for (const k of keys) releaseOneTurn(workDir, k, ownerPid);
   if (turnFile) {
     try {
       fs.writeFileSync(turnFile, '');
@@ -135,37 +131,21 @@ function tryClaimTurn(workDir, turnKey, ownerPid, host) {
 }
 
 /**
- * Waits until no live gate or priority waiter holds the remote host, then re-acquires a free turn for the parent shell.
+ * Waits until no priority measurement waits for or holds the remote host, then re-acquires a free turn for the parent shell.
  *
  * @param {string} workDir Absolute path to the remote runner work directory.
  * @param {object} options Ownership and polling details.
  * @param {number|string} options.pid Remote shell PID recorded in `turn-*.pid`.
  * @param {string} [options.turnFile] Path to the file updated with the acquired turn key so shell cleanup frees it.
- * @param {string} [options.kind='look'] Turn kind (`look` or `measure`).
  * @param {number} [options.pollMs=2000] Milliseconds between polls while waiting.
- * @returns {Promise<string>} Acquired turn key (`1`, `2`, `3`, or `held`).
+ * @returns {Promise<string>} Acquired turn key (`1`, `2` or `3`).
  */
-async function acquireRemoteTurn(workDir, { pid, turnFile = '', kind = 'look', pollMs = 2000 } = {}) {
+async function acquireRemoteTurn(workDir, { pid, turnFile = '', pollMs = 2000 } = {}) {
   const ownerPid = Number(pid);
   const host = os.hostname().split('.')[0] || 'remote';
   const stepMs = Math.max(25, Number(pollMs) || 2000);
-  if (kind === 'measure') {
-    for (;;) {
-      if (!hasLiveGateOrPriority(workDir) && tryClaimTurn(workDir, 'held', ownerPid, host)) break;
-      await sleep(stepMs);
-    }
-    for (const k of ['1', '2', '3']) {
-      while (!tryClaimTurn(workDir, k, ownerPid, host)) await sleep(stepMs);
-    }
-    if (turnFile) {
-      try {
-        fs.writeFileSync(turnFile, 'held\n');
-      } catch {}
-    }
-    return 'held';
-  }
   for (;;) {
-    if (!hasLiveGateOrPriority(workDir) && !fs.existsSync(path.join(workDir, 'turn-held'))) {
+    if (!hasPriorityWaiter(workDir) && !fs.existsSync(path.join(workDir, 'turn-held'))) {
       for (const k of ['1', '2', '3']) {
         if (tryClaimTurn(workDir, k, ownerPid, host)) {
           if (turnFile) {
@@ -182,8 +162,8 @@ async function acquireRemoteTurn(workDir, { pid, turnFile = '', kind = 'look', p
 }
 
 /**
- * Yields the current remote turn when a priority gate or priority waiter is active, freeing the GPU and waiting until
- * the gate ends before re-acquiring a free turn. No-op for priority runs or when no gate is active.
+ * Yields the current remote turn while a priority measurement waits for the Mac, freeing the GPU and waiting until it is
+ * done before re-acquiring a free turn. No-op for priority runs and measurements, or when no priority measurement waits.
  *
  * @param {object} [options]
  * @param {object} [options.page] Active Playwright page navigated to `about:blank` before releasing the turn.
@@ -192,7 +172,6 @@ async function acquireRemoteTurn(workDir, { pid, turnFile = '', kind = 'look', p
  * @param {string} [options.workDir] Override for `ROAMWRIGHT_TURN_WORK`.
  * @param {number|string} [options.pid] Override for `ROAMWRIGHT_TURN_PID`.
  * @param {string} [options.turnFile] Override for `ROAMWRIGHT_TURN_FILE`.
- * @param {string} [options.kind] Override for `ROAMWRIGHT_TURN_KIND`.
  * @param {string} [options.name] Override for `ROAMWRIGHT_TURN_NAME`.
  * @param {number} [options.pollMs] Override for `ROAMWRIGHT_TURN_POLL` (in milliseconds).
  * @param {Function} [options.log] Logger for wait/resume lines (defaults to `process.stderr.write`).
@@ -201,11 +180,10 @@ async function acquireRemoteTurn(workDir, { pid, turnFile = '', kind = 'look', p
 async function yieldRemoteTurn(options = {}) {
   const workDir = options.workDir ?? process.env.ROAMWRIGHT_TURN_WORK ?? '';
   const pid = options.pid ?? process.env.ROAMWRIGHT_TURN_PID ?? '';
-  if (!workDir || !pid || !hasLiveGateOrPriority(workDir)) {
+  if (!workDir || !pid || !hasPriorityWaiter(workDir)) {
     return { yielded: false, waitedMs: 0, turn: '' };
   }
   const turnFile = options.turnFile ?? process.env.ROAMWRIGHT_TURN_FILE ?? '';
-  const kind = options.kind ?? process.env.ROAMWRIGHT_TURN_KIND ?? 'look';
   const name = options.name ?? process.env.ROAMWRIGHT_TURN_NAME ?? 'runner';
   const envPoll = Number(process.env.ROAMWRIGHT_TURN_POLL);
   const pollMs = options.pollMs ?? (Number.isFinite(envPoll) && envPoll > 0 ? Math.round(envPoll * 1000) : 2000);
@@ -217,18 +195,18 @@ async function yieldRemoteTurn(options = {}) {
     await options.page.goto('about:blank').catch(() => {});
   }
 
-  releaseRemoteTurn(workDir, { pid, turnFile, kind });
-  log(`${name}: yielding remote turn to a running gate`);
+  releaseRemoteTurn(workDir, { pid, turnFile });
+  log(`${name}: yielding remote turn to a waiting priority measurement`);
   const began = Date.now();
-  const turn = await acquireRemoteTurn(workDir, { pid, turnFile, kind, pollMs });
+  const turn = await acquireRemoteTurn(workDir, { pid, turnFile, pollMs });
   const waitedMs = Date.now() - began;
-  log(`${name}: waited ${Math.round(waitedMs / 1000)} s for a running gate; resuming`);
+  log(`${name}: waited ${Math.round(waitedMs / 1000)} s for a priority measurement; resuming`);
   if (options.onResume) await options.onResume();
   return { yielded: true, waitedMs, turn };
 }
 
 module.exports = {
-  hasLiveGateOrPriority,
+  hasPriorityWaiter,
   releaseRemoteTurn,
   acquireRemoteTurn,
   yieldRemoteTurn,

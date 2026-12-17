@@ -359,7 +359,7 @@ async function sweepLand(
 
   const stills = [];
   for (const stand of stands) {
-    if (stills.length && driver.yieldIfGate && (await driver.yieldIfGate({ page })).yielded) {
+    if (stills.length && driver.yieldTurn && (await driver.yieldTurn({ page })).yielded) {
       await prepareLand();
     }
     for (const [quarter, dx, dz] of quarters) {
