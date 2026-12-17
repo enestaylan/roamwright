@@ -630,6 +630,46 @@ test('an ankleDrag carrier walks forward with one hand gripping the ankle, keeps
   motion.clearActorLinks();
 });
 
+test('an armDrag carrier walks forward holding one wrist low behind the hip; the body slides on its back head first, that arm over its head', () => {
+  const slope = (x, z) => 0.08 * z;
+  const { motion, clock } = pipeline({ ground: slope });
+  const host = person({ ...LOOK, item: null }, { x: 0, z: 2, yaw: 0 });
+  const subject = person(LOOK, { x: 0, z: 0.4, pose: 'lie' });
+  const pair = [host, subject];
+  play(motion, pair, 0.5, clock);
+  motion.linkActors(subject, host, 'armDrag', 0.4);
+  assert.equal(subject.link.left, false, 'an unarmed carrier drags with its right hand');
+  host.move = motion.newMove(host, 0, 5.2, 2.4);
+  play(motion, pair, 1.4, clock);
+
+  const hand = world(host.handR),
+    wrist = world(subject.handL),
+    shoulder = world(subject.armL),
+    head = world(subject.head),
+    pelvis = world(subject.pelvis),
+    footL = world(subject.footL),
+    footR = world(subject.footR);
+  assert.ok(hand.distanceTo(wrist) < 0.16, `the carrier's hand holds the wrist (dist=${hand.distanceTo(wrist).toFixed(3)})`);
+  // head first: the held hand, then the shoulder and head, then the hips, then the feet trail along the path
+  assert.ok(wrist.z < host.z && wrist.z > shoulder.z + 0.3, 'the held wrist trails the carrier, ahead of the shoulder');
+  assert.ok(head.z > pelvis.z + 0.3 && pelvis.z > Math.max(footL.z, footR.z), 'head foremost, the feet trailing last');
+  const front = new THREE.Vector3(0, 0, 1).transformDirection(subject.group.matrixWorld);
+  assert.ok(front.y > 0.75, `the body lies on its back (front.y=${front.y.toFixed(3)})`);
+  // the arm is stretched from the lifted shoulder up to the hand; the hips and heels slide on the ground
+  assert.ok(wrist.y > shoulder.y + 0.15, 'the held arm rises from the shoulder to the hand');
+  for (const [name, pt, low, high] of [
+    ['pelvis', pelvis, 0.03, 0.3],
+    ['footL', footL, 0.0, 0.3],
+    ['footR', footR, 0.0, 0.3],
+    ['shoulder', shoulder, 0.05, 0.55],
+  ]) {
+    const clearance = pt.y - slope(pt.x, pt.z);
+    assert.ok(clearance >= low && clearance <= high, `${name} ground clearance=${clearance.toFixed(3)} outside [${low}, ${high}]`);
+  }
+  motion.clearActorLinks();
+  assert.equal(subject.link, null);
+});
+
 test('a tunic or cloaked sitter with tuckRobe folds forward clear of a chair back, and a face-down corpse keeps thighs flat', () => {
   const { motion, clock } = pipeline(),
     sitter = person({ ...LOOK, garb: 'tunic', cloak: 0x8a2824 }),

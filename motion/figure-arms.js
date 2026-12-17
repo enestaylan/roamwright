@@ -10,6 +10,7 @@ import { clamp, lerp, sstep } from '../math/scalar.js';
 import { FL, FR, LA, LEAN, LY, LZ, RA, RY, RZ, TWIST } from './figure-gestures.js';
 import { GRASP, HAND_SHAPE, HAND_SHAPES, HAS_LEFT, HAS_RIGHT, actOf } from './figure-acts.js';
 import { LIE, TRUNK } from './figure-pose-table.js';
+import { ONE_HAND_DRAGS } from './figure-body-links.js';
 import { shieldHeld } from '../rendering/figure-shield.js';
 import { easeGrip, gripOn, gripPlace, gripShape } from './figure-grip.js';
 import { STOWED_SCALE as STOWED, createFigureOwnGear } from './figure-own-gear.js';
@@ -261,7 +262,7 @@ function createFigureArms({ gestureOf, seat, blade, flier = () => false, dropInt
     const held = w.held,
       pose = a.cur,
       // One-handed trailing drags leave the carrier's other hand free to keep its drawn or held weapon.
-      twoHandTask = a.carryingProp || (!!a.hosting && a.hosting.kind !== 'ankleDrag') || !!HANDS_BUSY_POSE[a.pose];
+      twoHandTask = a.carryingProp || (!!a.hosting && !ONE_HAND_DRAGS[a.hosting.kind]) || !!HANDS_BUSY_POSE[a.pose];
     if (held) {
       const trunk = pose[TRUNK] - pose[LIE] * BODY_DOWN;
       if (held.bow) {
