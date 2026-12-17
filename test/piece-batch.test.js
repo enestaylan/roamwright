@@ -110,6 +110,31 @@ test('static cells reserve one index buffer but draw only the blocks within each
   }
 });
 
+test('a camera at a point that is not a number draws nothing and throws nowhere, its shadow pass included', () => {
+  const { renderer } = createMockGl();
+  const camera = new THREE.PerspectiveCamera();
+  const Batch = createPieceBatch({ renderer, camera });
+  const stone = new GB();
+  stone.pb = [];
+  for (const x of [0, 50]) stone.box(x, 0, -6, 2, 2, 2, [0.5, 0.5, 0.5]);
+  const batch = batchCells(Batch, new THREE.MeshBasicMaterial(), cutBuilderCells(stone, 10, 0, true));
+  for (const bad of [NaN, Infinity]) {
+    const viewer = new THREE.PerspectiveCamera();
+    viewer.position.set(bad, 2, 4);
+    viewer.updateMatrixWorld();
+    assert.doesNotThrow(() => batch.choose(viewer));
+    assert.deepEqual(batch.geometry.drawRange, { start: 0, count: -1 });
+    assert.equal(batch.rest, 0);
+    assert.doesNotThrow(() => batch.chooseShadow(viewer, new THREE.MeshBasicMaterial(), batch, batch.pieces));
+    assert.equal(batch.rest, 0);
+  }
+  // and a sound camera afterwards still draws what it sees
+  camera.position.set(0, 0, 0);
+  camera.updateMatrixWorld();
+  batch.choose(camera);
+  assert.deepEqual(batch.geometry.drawRange, { start: 0, count: 36 });
+});
+
 test('tended PieceBatch never oscillates between pack and ahead growth for TIGHT or LOOSE fits', () => {
   const { renderer, stats } = createMockGl();
   const Batch = createPieceBatch({ renderer, camera: new THREE.PerspectiveCamera() });

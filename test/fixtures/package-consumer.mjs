@@ -556,6 +556,7 @@ assert.equal(typeof createShapeBatches, 'function');
 import {
   buildQuarrelGeometry,
   collectSceneZones,
+  createBladeBurn,
   createBladeTrailPool,
   createEnergyBeams,
   createProjectilePool,
@@ -573,6 +574,7 @@ import {
   resolveSceneAnchor,
   resolveScenePos,
 } from 'roamwright';
+assert.equal(typeof createBladeBurn, 'function');
 assert.equal(typeof createBladeTrailPool, 'function');
 assert.equal(typeof createSceneCombat, 'function');
 assert.equal(typeof fellMount, 'function');
