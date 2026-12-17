@@ -61,14 +61,6 @@ const glslVec3 = ([r, g, b]) => `vec3(${glslFloat(r)}, ${glslFloat(g)}, ${glslFl
  */
 export function createCloudBank({
   parent = null,
-  x = 0,
-  z = 0,
-  radius = CLOUD_BANK_DEFAULTS.radius,
-  base = CLOUD_BANK_DEFAULTS.base,
-  depth = CLOUD_BANK_DEFAULTS.depth,
-  count = CLOUD_BANK_DEFAULTS.count,
-  size = CLOUD_BANK_DEFAULTS.size,
-  seed = CLOUD_BANK_DEFAULTS.seed,
   opacity = 0.92,
   spread = 1.6,
   near = 0.6,
@@ -80,10 +72,12 @@ export function createCloudBank({
   moonTint = 0.55,
   renderOrder = 7,
   layer = null,
+  ...shape // x, z, radius, base, depth, count, size and seed: cloudBankPuffs's
 } = {}) {
-  const palette = { ...CLOUD_BANK_COLORS, ...colors },
+  const { base = CLOUD_BANK_DEFAULTS.base, depth = CLOUD_BANK_DEFAULTS.depth } = shape,
+    palette = { ...CLOUD_BANK_COLORS, ...colors },
     [sunR, sunG, sunB] = palette.sun,
-    puffs = cloudBankPuffs({ x, z, radius, base, depth, count, size, seed }),
+    puffs = cloudBankPuffs(shape),
     geometry = new THREE.InstancedBufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
