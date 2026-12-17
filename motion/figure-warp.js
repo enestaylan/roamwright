@@ -43,7 +43,7 @@ const SPENT = 0.002; // a warp this small has passed: the body is put back as it
  */
 const KNOBS = { from: 0.15, to: 0.9, upper: 0.55, left: 0.6, size: 0.42, round: [0.17, 0.15], sink: 0.72, out: 0.5, show: 0.03 };
 const knobMaterials = new Map(); // one material for each colour of knob
-const UNIT_KNOB = new THREE.IcosahedronGeometry(1, 1).toNonIndexed();
+const UNIT_KNOB = new THREE.IcosahedronGeometry(1, 1); // a polyhedron is built non-indexed already
 
 // The knobs along one bone, `length` long, as one mesh: `n` of them, turned round the bone in a draw of their own.
 function knobMesh(n, length, round, colour, seed) {
