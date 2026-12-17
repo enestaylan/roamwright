@@ -225,6 +225,27 @@ test('createHarbourKit builds quayside masonry, quay deck, timber piers and work
   assert.ok(moored.length > 6);
   assert.ok(moored.every(m => (m.fishing ? m.len >= 5 && m.len < 7 : m.len >= 6 && m.len < 9)));
   assert.equal(HARBOUR_WATERFRONT.pileStep, 4.5);
+
+  // an island in the anchorage: the riders keep off it, each drawn as before and only those inside moved to its rim
+  const ridersOf = keepOff => {
+    moored.length = 0;
+    harbour.harbourGear(houseKit.kitNew(), mulberry32(19), frame, -120, 100, 2.6, 0, { half: 120, stairX: -55, riders: 40, keepOff });
+    return moored.filter(m => m.fishing === null);
+  };
+  const free = ridersOf([]),
+    kept = ridersOf([[0, 120, 50]]);
+  assert.ok(
+    free.some(m => Math.hypot(m.x, m.z - 120) < 50),
+    'some riders would lie on the island',
+  );
+  assert.ok(
+    kept.every(m => Math.hypot(m.x, m.z - 120) > 50 - 1e-6),
+    'none does',
+  );
+  kept.forEach((m, k) => {
+    if (Math.hypot(free[k].x, free[k].z - 120) >= 50)
+      assert.deepEqual([m.x, m.z, m.yaw, m.len], [free[k].x, free[k].z, free[k].yaw, free[k].len]);
+  });
 });
 
 test('the stem, both projecting shoulders and a split parapet meet their floors in a turned harbour', () => {

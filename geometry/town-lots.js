@@ -1,11 +1,14 @@
 /**
- * Walled-town building-lot subdivision: places shoulder-to-shoulder lots along arterial streets, covered market lanes,
- * and secondary lanes, fills interior pockets with courtyard or small back lots turned toward the nearest way, optionally
- * opens the outermost ordinary lots in compact towns, and probes each lot's four neighbours for party-wall coverage.
- * Worker-safe.
+ * Walled-town building-lot subdivision: places shoulder-to-shoulder lots along arterial streets, canal quays, covered
+ * market lanes and secondary lanes, fills interior pockets with courtyard or small back lots squared to the nearest way and
+ * turned toward it, optionally opens the outermost ordinary lots in compact towns, and probes each lot's four neighbours for
+ * party-wall coverage. No lot presses into another lot, a way, a canal's reserve, a square or kept ground by more than a
+ * party wall's touch: each is checked exactly against its neighbours as well as on the occupancy grid. Worker-safe.
  * @module
  */
 
+import { rectanglePenetration } from '../math/rectangles.js';
+import { canalHalfWidth } from './canal-plan.js';
 import { FREE, HOUSE, LANE, SQUARE, STREET, districtAt, rectFree, stampRect } from './town-plan.js';
 import { compoundLots } from './town-compound.js';
 
@@ -20,23 +23,157 @@ const COURT_SIZES = [
 ];
 const BACK_LOT = [7, 9];
 const DEFAULT_STYLE = { court: 0.25 };
+// The grid is tested at its 1-metre cells' centres, which lets a turned lot's corner reach most of a metre into the lot or
+// the way beside it: every lot is also checked exactly, and may press no further than this into anything (metres). Lots in a
+// row share their party walls exactly, so they touch and pass.
+const PRESS = 0.1;
+const BUCKET = 24; // metres a side of the buckets lots and ways are filed in for the exact check
+const WAY_REACH = 40; // metres a back lot looks for the way it is squared to; past it, it is squared to the town's frame
+
+// Lots and ways as turned rectangles `{ u, v, au, av, hw, hd }`, filed by bucket over the circle round each.
+function createBuckets() {
+  const cells = new Map();
+  const keyOf = (i, j) => (i + 32768) * 65536 + (j + 32768);
+  const span = (x, r) => [Math.floor((x - r) / BUCKET), Math.floor((x + r) / BUCKET)];
+  return {
+    add(rect) {
+      const r = Math.hypot(rect.hw, rect.hd),
+        [i0, i1] = span(rect.u, r),
+        [j0, j1] = span(rect.v, r);
+      for (let i = i0; i <= i1; i++)
+        for (let j = j0; j <= j1; j++) {
+          const key = keyOf(i, j),
+            cell = cells.get(key);
+          if (cell) cell.push(rect);
+          else cells.set(key, [rect]);
+        }
+    },
+    // Whether `test` holds for any rectangle filed within `r` of (u, v).
+    some(u, v, r, test) {
+      const [i0, i1] = span(u, r),
+        [j0, j1] = span(v, r);
+      for (let i = i0; i <= i1; i++)
+        for (let j = j0; j <= j1; j++) {
+          const cell = cells.get(keyOf(i, j));
+          if (cell) for (const rect of cell) if (test(rect)) return true;
+        }
+      return false;
+    },
+  };
+}
+
+// A leg of a way from a to b, `half` wide either side, run on past both ends by `cap` (as the grid stamps it).
+function legRect([u0, v0], [u1, v1], half, cap) {
+  const len = Math.hypot(u1 - u0, v1 - v0);
+  if (len < 0.01) return null;
+  return { u: (u0 + u1) / 2, v: (v0 + v1) / 2, au: (u1 - u0) / len, av: (v1 - v0) / len, hw: len / 2 + cap, hd: half };
+}
+
+// An axis-square area of the plan (a square or kept ground); a round one is left to the grid.
+const areaRect = ({ u, v, w, d, r }) => (r ? null : { u, v, au: 1, av: 0, hw: w / 2, hd: d / 2 });
+
+// What every lot is checked against and squared to: the plan's streets, lanes and canal reserves (`ways`, which back lots
+// look to), its squares and kept grounds (`blocks`), and the lots placed so far (`placed`).
+function lotContext(plan, lots) {
+  const ways = [];
+  for (const line of plan.lines)
+    for (let i = 0; i + 1 < line.pts.length; i++) ways.push(legRect(line.pts[i], line.pts[i + 1], line.w / 2, line.w / 2));
+  for (const canal of plan.p.canals ?? []) {
+    const reach = canalHalfWidth(canal);
+    for (let i = 0; i + 1 < canal.pts.length; i++) ways.push(legRect(canal.pts[i], canal.pts[i + 1], reach, reach));
+  }
+  const ctx = { plan, lots, ways: createBuckets(), blocks: createBuckets(), placed: createBuckets() };
+  for (const rect of ways) if (rect) ctx.ways.add(rect);
+  for (const area of [...plan.squares, ...plan.kept]) {
+    const rect = areaRect(area);
+    if (rect) ctx.blocks.add(rect);
+  }
+  return ctx;
+}
+
+// A lot as a turned rectangle: its width runs across its door-facing unit vector (du, dv).
+const lotRect = ({ u, v, w, d, du, dv }) => ({ u, v, au: -dv, av: du, hw: w / 2, hd: d / 2 });
+
+// Whether a lot presses into a way, a square, kept ground or a lot already placed by more than a party wall's touch.
+function presses(ctx, rect) {
+  const r = Math.hypot(rect.hw, rect.hd),
+    hit = other => rectanglePenetration(rect, other) > PRESS;
+  return ctx.ways.some(rect.u, rect.v, r, hit) || ctx.blocks.some(rect.u, rect.v, r, hit) || ctx.placed.some(rect.u, rect.v, r, hit);
+}
+
+// Where a lot stands, hashed to [0, 1): which lots a town leaves open is chosen from their places, never from its random stream.
+const lotHash = lot => {
+  const h = Math.sin(lot.u * 12.9898 + lot.v * 78.233) * 43758.5453;
+  return h - Math.floor(h);
+};
+// The same, drawn otherwise: which back lots keep a town's older grid (`town.oldGrid`).
+const gridHash = (u, v) => {
+  const h = Math.sin(u * 39.3468 + v * 11.1351) * 24634.6345;
+  return h - Math.floor(h);
+};
+
+// The nearest way to (u, v) within WAY_REACH: the unit vector from there toward it and how far it is, or null.
+function towardWay(ctx, u, v) {
+  let best = WAY_REACH,
+    toward = null;
+  ctx.ways.some(u, v, WAY_REACH, way => {
+    const x = u - way.u,
+      y = v - way.v,
+      along = x * way.au + y * way.av,
+      across = y * way.au - x * way.av,
+      gap = Math.hypot(Math.max(Math.abs(along) - way.hw, 0), Math.max(Math.abs(across) - way.hd, 0));
+    if (gap < best) {
+      best = gap;
+      // the way's normal (-av, au), pointing from the lot's side across to the way
+      const side = across < 0 ? 1 : -1;
+      toward = [-way.av * side, way.au * side];
+    }
+    return false;
+  });
+  return toward && { toward, gap: best };
+}
 
 function stampLot(plan, { u, v, w, d, du, dv }, index) {
   stampRect(plan, u, v, w / 2 - 0.1, d / 2 - 0.1, -dv, du, HOUSE, index);
 }
 
-function addLot(plan, lots, lot, reserved = false) {
-  const { u, v, w, d, du, dv } = lot;
-  // Local frontage axis (au, av) runs perpendicular to the door-facing unit vector (du, dv).
-  const au = -dv;
-  const av = du;
-  if (!reserved && !rectFree(plan, u, v, w / 2 - 0.35, d / 2 - 0.35, au, av)) return false;
+function addLot(ctx, lot, reserved = false) {
+  const { plan, lots } = ctx,
+    rect = lotRect(lot);
+  if (!reserved && (!rectFree(plan, lot.u, lot.v, rect.hw - 0.35, rect.hd - 0.35, rect.au, rect.av) || presses(ctx, rect))) return false;
   stampLot(plan, lot, lots.length);
   lots.push(lot);
+  ctx.placed.add(rect);
   return true;
 }
 
-function rowAlong(plan, rng, line, lots) {
+// A back lot's place is found on a coarse scan: where it presses on what stands by, it is tried again moved a little along its
+// frontage or back from its front (metres, in the lot's own frame), and stands at the first place that is clear.
+const NUDGES = [
+  [0, 0],
+  [0.7, 0],
+  [-0.7, 0],
+  [0, -0.7],
+  [0.7, -0.7],
+  [-0.7, -0.7],
+  [1.4, 0],
+  [-1.4, 0],
+  [0, -1.4],
+];
+function addNudged(ctx, lot) {
+  const { u, v, du, dv } = lot;
+  for (const [a, b] of NUDGES) {
+    lot.u = u - dv * a + du * b;
+    lot.v = v + du * a + dv * b;
+    if (addLot(ctx, lot)) return true;
+  }
+  lot.u = u;
+  lot.v = v;
+  return false;
+}
+
+function rowAlong(ctx, rng, line) {
+  const plan = ctx.plan;
   const kind = line.kind;
   const [w0, w1] = LOT_W[kind];
   const [d0, d1] = LOT_D[kind];
@@ -47,31 +184,40 @@ function rowAlong(plan, rng, line, lots) {
     const tu = (u1 - u0) / len;
     const tv = (v1 - v0) / len;
     for (const side of [-1, 1]) {
+      const nu = -tv * side;
+      const nv = tu * side;
       let s = rng() * 2;
       while (s < len - 2) {
         const w = Math.min(w0 + rng() * (w1 - w0), len - s);
         const d = d0 + rng() * (d1 - d0);
-        const out = line.w / 2 + GAP + d / 2;
-        const nu = -tv * side;
-        const nv = tu * side;
-        const u = u0 + tu * (s + w / 2) + nu * out;
-        const v = v0 + tv * (s + w / 2) + nv * out;
-        if (
-          w > 4.2 &&
-          addLot(plan, lots, {
+        // Where the full lot presses on a bend's next leg or a lot already standing, a shallower or narrower one may still fit.
+        let placed = 0;
+        for (const [lw, ld] of [
+          [w, d],
+          [w, d0],
+          [w * 0.6, d],
+          [w * 0.6, d0],
+        ]) {
+          const out = line.w / 2 + GAP + ld / 2;
+          const u = u0 + tu * (s + lw / 2) + nu * out;
+          const v = v0 + tv * (s + lw / 2) + nv * out;
+          const lot = {
             u,
             v,
-            w,
-            d,
+            w: lw,
+            d: ld,
             du: -nu,
             dv: -nv,
             faces: line.souk ? 'souk' : kind,
             district: districtAt(plan, u, v).id,
             street: line.id,
-          })
-        )
-          s += w;
-        else s += 1.5;
+          };
+          if (lw > 4.2 && addLot(ctx, lot)) {
+            placed = lw;
+            break;
+          }
+        }
+        s += placed || 1.5;
       }
     }
   }
@@ -103,8 +249,12 @@ function terraceSides(lots, lot) {
   });
 }
 
-function fillBehind(plan, rng, lots, styles) {
-  const p = plan.p;
+function fillBehind(ctx, rng, styles) {
+  const plan = ctx.plan,
+    p = plan.p,
+    older = plan.town.oldGrid,
+    // its facing in the town's frame, where yaw 0 is the frame's own (-v)
+    grid = older && { ...older, toward: [-Math.sin(older.yaw), -Math.cos(older.yaw)] };
   const ways = [STREET, LANE, SQUARE];
   for (let v = 8; v < p.depth - 8; v += 3) {
     for (let u = -p.half + 8; u < p.half - 8; u += 3) {
@@ -117,14 +267,20 @@ function fillBehind(plan, rng, lots, styles) {
         const dd = d * (0.9 + rng() * 0.2);
         const cu = u + ww / 2 - 1;
         const cv = v + dd / 2 - 1;
+        // Squared to the nearest way and turned toward it first, then along it either way, then away; with none near, to
+        // the town's frame. Here and there a lot standing back from its way keeps the town's older grid (`oldGrid`).
+        const way = towardWay(ctx, cu, cv),
+          old = grid && (!way || way.gap > grid.back) && gridHash(cu, cv) < grid.share;
+        const [nu, nv] = old ? grid.toward : (way?.toward ?? [0, -1]);
         let best = null;
-        for (const [du, dv] of [
-          [0, -1],
-          [1, 0],
-          [-1, 0],
-          [0, 1],
+        for (const [du, dv, across] of [
+          [nu, nv, true],
+          [-nv, nu, false],
+          [nv, -nu, false],
+          [-nu, -nv, true],
         ]) {
-          const lot = { u: cu, v: cv, w: du ? dd : ww, d: du ? ww : dd, du, dv, faces: 'court', district: district.id };
+          const lot = { u: cu, v: cv, w: across ? ww : dd, d: across ? dd : ww, du, dv, faces: 'court', district: district.id };
+          if (old) lot.older = true;
           const front = frontOf(plan, lot);
           if (ways.includes(front)) {
             best = lot;
@@ -132,7 +288,7 @@ function fillBehind(plan, rng, lots, styles) {
           }
           if (!best && front === FREE) best = lot;
         }
-        if (best && addLot(plan, lots, best)) {
+        if (best && addNudged(ctx, best)) {
           best.court = w > BACK_LOT[0] + 1 && rng() < style.court * 1.6;
           break;
         }
@@ -154,11 +310,6 @@ function openOuterLots(plan, lots, ground) {
   });
 }
 
-// Where a lot stands, hashed to [0, 1): which lots a town leaves open is chosen from their places, never from its random stream.
-const lotHash = lot => {
-  const h = Math.sin(lot.u * 12.9898 + lot.v * 78.233) * 43758.5453;
-  return h - Math.floor(h);
-};
 // Leaves all but `keep` of the built lots open (yards and gardens): the back lots first, then those of a compound's ring, a
 // street's frontage last, each rank in an order hashed from where the lots stand; then rebuilds the occupancy as openOuterLots does.
 function keepLots(plan, lots, keep, ground) {
@@ -175,24 +326,30 @@ function keepLots(plan, lots, keep, ground) {
 /**
  * Subdivides a laid-out town plan into building lots along its streets, market lanes, secondary lanes, and interior
  * pockets, probing each lot's four neighbours and tagging its frontage type.
- * @param {object} plan - Populated town plan from `layTown`.
+ * @param {object} plan - Populated town plan from `layTown`. Its `town.oldGrid` `{ yaw, share, back }`, where given, keeps a
+ *   hashed `share` of the back lots standing more than `back` metres from their way squared to an older street grid turned
+ *   `yaw` radians from the town's frame (the buildings of an older town standing among the new).
  * @param {() => number} rng - Seeded random generator.
  * @param {object} [options] - District styles and frontage overrides.
  * @param {object} [options.frontages] - Optional `{ streets?, blocks?, districts? }` frontage rules.
  * @param {Record<string, { court: number }>} [options.styles] - Per-district courtyard probability table.
  * @param {number} [options.keep] - How many lots to build at most: the rest are left open as yards and gardens, the back
  *   lots first and a street's frontage last, chosen by where they stand so the town's random stream is unchanged.
- * @returns {Array<object>} Placed lots `{ u, v, w, d, du, dv, faces, district, street?, court?, open?, around, frontage }`.
+ * @returns {Array<object>} Placed lots `{ u, v, w, d, du, dv, faces, district, street?, court?, older?, open?, around, frontage }`.
  */
 export function townLots(plan, rng, { frontages = null, styles = null, keep = Infinity } = {}) {
   const lots = [];
+  const ctx = lotContext(plan, lots);
   const ground = plan.town.compactHousing || keep < Infinity ? plan.cells.slice() : null;
-  for (const line of plan.lines) if (line.kind === 'street' && !line.souk) rowAlong(plan, rng, line, lots);
-  for (const line of plan.lines) if (line.souk) rowAlong(plan, rng, { ...line, kind: 'lane' }, lots);
-  for (const line of plan.lines) if (line.kind === 'lane') rowAlong(plan, rng, line, lots);
-  fillBehind(plan, rng, lots, styles);
+  // Houses front the canals first: a street's row along each bank, out at the canal's reserve.
+  for (const canal of plan.p.canals ?? [])
+    rowAlong(ctx, rng, { id: canal.id, pts: canal.pts, w: canalHalfWidth(canal) * 2, kind: 'street' });
+  for (const line of plan.lines) if (line.kind === 'street' && !line.souk) rowAlong(ctx, rng, line);
+  for (const line of plan.lines) if (line.souk) rowAlong(ctx, rng, { ...line, kind: 'lane' });
+  for (const line of plan.lines) if (line.kind === 'lane') rowAlong(ctx, rng, line);
+  fillBehind(ctx, rng, styles);
   // A compound's own circle is reserved first, so only its inward-facing lots may build there.
-  for (const lot of compoundLots(plan, rng)) addLot(plan, lots, lot, true);
+  for (const lot of compoundLots(plan, rng)) addLot(ctx, lot, true);
   if (plan.town.compactHousing) openOuterLots(plan, lots, ground);
   if (keep < Infinity) keepLots(plan, lots, keep, ground);
   lots.forEach((lot, i) => {
