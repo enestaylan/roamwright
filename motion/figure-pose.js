@@ -160,6 +160,8 @@ function figureActor(
     act: null,
     seat: null,
     mood: null,
+    warp: 0, // how far a power has wrenched the body out of its shape, and how far it is going (figure-warp.js)
+    warpTo: 0,
     watch: null,
     lookAt: null,
     recoil: 0,

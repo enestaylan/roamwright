@@ -15,6 +15,7 @@ export { createRoadTraffic, ROAD_TRAFFIC } from './road-traffic.js';
 export { hangFolds, poseFolds, weightFolds } from './figure-folds.js';
 export { createFigurePose, figureActor } from './figure-pose.js';
 export { restOnSide } from './figure-rest.js';
+export { WARP, warpFigure } from './figure-warp.js';
 export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
 export { BODY_SPACING, createBodySpacing } from './body-spacing.js';
