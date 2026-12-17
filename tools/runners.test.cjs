@@ -900,7 +900,9 @@ exit 0
       SIM_DATA_DIR: data,
       SIM_PORT: '9876',
       SIM_WAIT: '1',
-      SIM_ARRIVE: '2',
+      // a page run now runs inside its turn's yielding watcher, which polls beside it: the stub sleep makes each
+      // second 20 ms, so give the fake server's reply more of them
+      SIM_ARRIVE: '25',
     },
   });
   assert.equal(run.status, 0, run.stderr + run.stdout);

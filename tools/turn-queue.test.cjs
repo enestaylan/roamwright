@@ -403,3 +403,64 @@ test('turn_priority_waiting triggers turn_yield when a gate starts, and gate_ren
   sh(`gate_renice_local ${JSON.stringify(prioTurn)} '' 15`);
   assert.equal(niceOf(prioTurnProc.pid), beforeNice, 'priority turn must not be reniced');
 });
+
+test('turn_run_yielding stops its command the moment a priority waiter asks, lets it run, and runs the command again whole', async t => {
+  const { root, turn } = place(t);
+  const log = path.join(root, 'order');
+  const tries = path.join(root, 'tries');
+  const queueDir = turn + '.queue';
+  // The command: its first try waits (a long simulator page), and is ended only by the waiter's arrival; its second runs
+  // through. Each try prints a line, and only the finished one's should reach the holder's output.
+  const command = path.join(root, 'page.sh');
+  fs.writeFileSync(
+    command,
+    `n=$(( $(cat ${JSON.stringify(tries)} 2>/dev/null || echo 0) + 1 ))\necho $n >${JSON.stringify(tries)}\necho try-$n\necho try-$n >>${JSON.stringify(log)}\n[ $n -gt 1 ] || sleep 30\n`,
+  );
+  let out = '',
+    err = '';
+  const holder = spawn(
+    'sh',
+    [
+      '-c',
+      `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 30 && { turn_run_yielding ${JSON.stringify(turn)} 30 '' '' sh ${JSON.stringify(command)}; rc=$?; turn_give ${JSON.stringify(turn)}; exit $rc; }`,
+    ],
+    { env: { ...env, TURN_LABEL: 'holder' } },
+  );
+  holder.stdout.on('data', chunk => (out += chunk));
+  holder.stderr.on('data', chunk => (err += chunk));
+  const holderDone = new Promise(resolve => holder.on('exit', resolve));
+  t.after(() => holder.kill());
+  const deadline = Date.now() + 10000;
+  while (!fs.existsSync(tries) && Date.now() < deadline) await sleep(30);
+  const priority = new Promise(resolve =>
+    spawn(
+      'sh',
+      [
+        '-c',
+        `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 30 && { echo priority >>${JSON.stringify(log)}; turn_give ${JSON.stringify(turn)}; }`,
+      ],
+      { env: { ...env, TURN_PRIORITY: '1' } },
+    ).on('exit', resolve),
+  );
+  assert.deepEqual(await Promise.all([holderDone, priority]), [0, 0], err);
+  assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['try-1', 'priority', 'try-2']);
+  assert.equal(out, 'try-2\n', 'only the finished try printed its output');
+  assert.match(err, /^holder: a gate or a priority run asked for this Mac \d+ s into the run: it stopped and gave the turn/m);
+  assert.ok(!fs.existsSync(turn), 'the turn was given back');
+  assert.deepEqual(fs.readdirSync(queueDir), []);
+});
+
+test('turn_run_yielding runs a priority holder’s command once, as is, whoever waits', t => {
+  const { turn } = place(t);
+  const r = spawnSync(
+    'sh',
+    [
+      '-c',
+      `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 5 && turn_run_yielding ${JSON.stringify(turn)} 5 '' '' sh -c 'echo out; echo err >&2; exit 3'`,
+    ],
+    { encoding: 'utf8', env: { ...env, TURN_PRIORITY: '1' } },
+  );
+  assert.equal(r.status, 3);
+  assert.equal(r.stdout, 'out\n');
+  assert.equal(r.stderr, 'err\n');
+});
