@@ -29,7 +29,8 @@ const _m = new THREE.Matrix4(),
  * @param {object} options
  * @param {number} options.radius - The shaft's radius, metres.
  * @param {number} options.height - The shaft's height, metres.
- * @param {THREE.Material} options.material - What the chunks are drawn with (per-chunk colour is set as instance colour).
+ * @param {THREE.Material} options.material - What the chunks are drawn with: per-chunk colour is set as instance colour, over a
+ *   white vertex colour (so a material that reads vertex colours draws them too).
  * @param {number[]} [options.colours=[0xcfc6b5]] - Colours drawn at random for the chunks.
  * @param {number} [options.seed=1] - Seed of the chunks' sizes, places and falls.
  * @param {Partial<typeof CRUMBLE>} [options.look] - Overrides of CRUMBLE.
@@ -52,6 +53,7 @@ function createCrumble({ radius, height, material, colours = [0xcfc6b5], seed = 
     spin = new Float32Array(n),
     left = new Float32Array(n),
     colour = new THREE.Color();
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count * 3).fill(1), 3));
   let longest = 0;
   for (let i = 0; i < n; i++) {
     const a = rand() * Math.PI * 2,
