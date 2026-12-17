@@ -123,10 +123,12 @@ run_here() {
   # first come, first served (turn-queue.sh): a run waits its place behind the runs that asked before it
   ahead=$(turn_ahead "$TURN_HERE")
   [ "$ahead" = 0 ] && ! turn_held "$TURN_HERE" || echo "$NAME: waiting for this Mac's turn ($ahead ahead in the queue)"
+  queued_from=$(date +%s)
   turn_take "$TURN_HERE" "${RUNNER_TURN_WAIT:-1800}" || {
     echo "$NAME: this Mac's one turn did not come free in ${RUNNER_TURN_WAIT:-1800} s"
     return 2
   }
+  echo "$NAME: queued $(($(date +%s) - queued_from)) s for this Mac's turn"
   TMP_HERE=
   SERVER_HERE=
   SERVER2_HERE=
@@ -402,6 +404,8 @@ ssh "$HOST" "
   trap '_rw_clean; exit 130' INT
   trap '_rw_clean; exit 143' TERM
   $WATCH_PARENT
+  # How long the run queued there (a gate, a measurement, the turns), printed once it holds its turn, for a caller's timing.
+  _rw_queued=\$(date +%s)
   # Hold non-priority runs before starting the HTTP server when a priority gate is already active on this host.
   $WAIT_GATE
   # serve <slot> <port>: the slot's server, started in a subshell so this shell never sits inside a slot subfolder
@@ -426,6 +430,7 @@ ssh "$HOST" "
   else
     $TAKE_TURN
   fi
+  echo \"$NAME: queued \$((\$(date +%s) - _rw_queued)) s for turn \${TURN:-held} there\"
   if [ ! -d ~/$WORK/serve ] || [ ! -d ~/$WORK/tools ] || { [ -n '$TOOL_FILE' ] && [ ! -f ~/$WORK/tools/'$TOOL_FILE' ]; }; then
     echo \"$NAME: slot folder ~/$WORK/tools or serve missing before tool start (host $HOST, slot $SLOT)\" >&2
     exit 1
