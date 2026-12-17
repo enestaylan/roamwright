@@ -187,3 +187,23 @@ test('a beacon stands short near the eye only where crowding asks it to', () => 
   assert.ok(!plain.vertexShader.includes('tall'));
   assert.match(short.vertexShader, /mix\(6\.5, tall, smoothstep\(40\.0, 240\.0, eye\)\)/);
 });
+
+test('a beacon given a look of its own goes out with distance and height over its foot, and shares it with its like', () => {
+  const options = { camera: new PerspectiveCamera(), ground: () => 0, heightProbe: async () => 0, time: { value: 0 }, night: { value: 0 } };
+  const beacons = createWaypointBeacons({ ...options, fades: { strength: 0.6 } }),
+    white = new Color(0xffffff),
+    door = { gone: [150, 400], aloft: [20, 60] };
+  const plain = beacons.beacon(white),
+    first = beacons.beacon(white, null, door),
+    second = beacons.beacon(white, 3, { ...door });
+  assert.notEqual(plain.material, first.material);
+  assert.equal(first.material, second.material, 'one material for every beacon with the same colour and look');
+  const shader = first.material.fragmentShader;
+  assert.match(shader, /\* \(1\.0 - smoothstep\(150\.0, 400\.0, vD\)\) \* \(1\.0 - smoothstep\(20\.0, 60\.0, vAloft\)\);/);
+  assert.match(shader, /\* 0\.6 \*/, 'what the look does not give is the shared look');
+  assert.ok(!plain.material.fragmentShader.includes('vAloft)'), 'the shared look never goes out');
+  assert.match(first.material.vertexShader, /vAloft = cameraPosition\.y - modelMatrix\[3\]\.y;/);
+  const onlyHigh = beacons.beaconMaterial(white, { aloft: [10, 30] }).fragmentShader;
+  assert.doesNotMatch(onlyHigh, /1\.0 - smoothstep\([^)]*, vD\)/, 'a look without `gone` keeps every distance');
+  assert.match(onlyHigh, /\(1\.0 - smoothstep\(10\.0, 30\.0, vAloft\)\)/);
+});

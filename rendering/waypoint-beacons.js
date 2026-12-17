@@ -4,7 +4,8 @@
  * rim of a basin it stands in, so that it shows from outside; under a roof it is as tall as it is given. Near the eye they
  * give the place room: a beacon close by stands short, rising to its height with distance, and of those in the open near
  * the eye only a few, apart from one another on the screen, are drawn at once, the rest narrowing away until the view
- * moves (beacons far off, as from the air, are all drawn).
+ * moves (beacons far off, as from the air, are all drawn). A beacon may be given a look of its own, one that goes out
+ * altogether with distance and as the eye rises over its foot, so that from the air a skyline of them reads as the town.
  * @module
  */
 
@@ -21,6 +22,9 @@ import { glslFloat } from './glsl-literal.js';
  * @property {number} farLeft - The share left beyond `far`.
  * @property {number} strength - Its brightness at full.
  * @property {number} night - The share it loses at night.
+ * @property {[number, number]} [gone] - From the eye: over this span it goes out altogether (none by default).
+ * @property {[number, number]} [aloft] - The eye's height over its foot: over this span it goes out altogether (none by
+ *   default), so it is found on foot and not seen from the air.
  */
 /** The default {@link BeaconFades}. */
 export const BEACON_FADES = Object.freeze({ near: [5, 20], foot: [3, 14], far: [60, 420], farLeft: 0.85, strength: 0.7, night: 0.45 });
@@ -112,9 +116,13 @@ export function createWaypointBeacons({
 
   // The shared look: bright at the foot, fading up the pillar with a slow ripple; it fades as it is walked up to (from inside,
   // looking up, it was a white wedge across the picture), thins with distance and dims at night, so it never owns the skyline.
-  function beaconMaterial(color) {
-    const key = color.getHexString();
-    if (!materials.has(key))
+  // `own` is a look of its own (a part of {@link BeaconFades} over the shared one), shared by every beacon given the same.
+  const span = (name, value) => `(1.0 - smoothstep(${glslFloat(value[0])}, ${glslFloat(value[1])}, ${name}))`;
+  function beaconMaterial(color, own = null) {
+    const key = color.getHexString() + (own ? JSON.stringify(own) : '');
+    if (!materials.has(key)) {
+      const look = own ? { ...fade, ...own } : fade,
+        out = [look.gone && span('vD', look.gone), look.aloft && span('vAloft', look.aloft)].filter(Boolean);
       materials.set(
         key,
         new THREE.ShaderMaterial({
@@ -124,9 +132,9 @@ export function createWaypointBeacons({
           side: THREE.DoubleSide,
           fog: false,
           uniforms: { uCol: { value: color.clone() }, uTime: time, uNight: night },
-          // vAxis: how far the viewer stands from the pillar's foot, on the ground
+          // vAxis: how far the viewer stands from the pillar's foot, on the ground; vAloft: how high over it
           // near the eye it stands only so tall (its own height is its y scale), rising to that height with distance
-          vertexShader: /* glsl */ `varying vec2 vUv; varying float vD, vAxis;
+          vertexShader: /* glsl */ `varying vec2 vUv; varying float vD, vAxis, vAloft;
         void main(){ vUv = uv; float y = position.y;${
           short
             ? `
@@ -136,23 +144,26 @@ export function createWaypointBeacons({
         }
           float wide = max(1.0, length((modelViewMatrix * vec4(0.0, y, 0.0, 1.0)).xyz) / ${WIDEN_FROM.toFixed(1)});
           vec4 mv = modelViewMatrix * vec4(position.x * wide, y, position.z * wide, 1.0); vD = length(mv.xyz);
-          vAxis = distance(cameraPosition.xz, modelMatrix[3].xz); gl_Position = projectionMatrix * mv; }`,
-          fragmentShader: /* glsl */ `uniform vec3 uCol; uniform float uTime, uNight; varying vec2 vUv; varying float vD, vAxis;
+          vAxis = distance(cameraPosition.xz, modelMatrix[3].xz); vAloft = cameraPosition.y - modelMatrix[3].y;
+          gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: /* glsl */ `uniform vec3 uCol; uniform float uTime, uNight; varying vec2 vUv; varying float vD, vAxis, vAloft;
         void main(){ float a = pow(1.0 - vUv.y, 1.25) * (0.55 + 0.45 * sin(vUv.y * 16.0 - uTime * 2.6 + vUv.x * 6.283));
-          a *= smoothstep(${glslFloat(fade.near[0])}, ${glslFloat(fade.near[1])}, vD) * smoothstep(${glslFloat(fade.foot[0])}, ${glslFloat(fade.foot[1])}, vAxis) * mix(1.0, ${glslFloat(fade.farLeft)}, smoothstep(${glslFloat(fade.far[0])}, ${glslFloat(fade.far[1])}, vD)) * ${glslFloat(fade.strength)} * (1.0 - ${glslFloat(fade.night)} * uNight);
+          a *= smoothstep(${glslFloat(look.near[0])}, ${glslFloat(look.near[1])}, vD) * smoothstep(${glslFloat(look.foot[0])}, ${glslFloat(look.foot[1])}, vAxis) * mix(1.0, ${glslFloat(look.farLeft)}, smoothstep(${glslFloat(look.far[0])}, ${glslFloat(look.far[1])}, vD)) * ${glslFloat(look.strength)} * (1.0 - ${glslFloat(look.night)} * uNight)${out.map(o => ` * ${o}`).join('')};
           gl_FragColor = vec4(uCol * a, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
         }),
       );
+    }
     return materials.get(key);
   }
 
   // A beacon of `color` (a THREE.Color, its parts may pass 1) with its foot at the origin of its parent. Under a roof it is
   // `under` metres tall and stays so; under the open sky, where its foot stands at (x, y, z) in the world, it finds its height.
-  function beacon(color, under = null) {
-    const mesh = new THREE.Mesh(geometry, beaconMaterial(color));
+  // `own` is a look of its own, as for `beaconMaterial`.
+  function beacon(color, under = null, own = null) {
+    const mesh = new THREE.Mesh(geometry, beaconMaterial(color, own));
     mesh.scale.y = under ?? HEIGHT;
     if (under === null) {
       beacons.push({ mesh, want: HEIGHT, found: false, rim: -1 });
