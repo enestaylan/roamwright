@@ -263,7 +263,13 @@ test('dust and falling-water curtains build geometries, materials and updaters',
 
   const fw = createFallingWaterMaterial();
   assert.equal(fw.customProgramCacheKey(), 'falling-water');
+  assert.equal(fw.emissive.getHex(), 0);
   fw.dispose();
+  // broken white water: matte, lit by its own white
+  const white = createFallingWaterMaterial({ color: 0xffffff, foam: 1 });
+  assert.equal(white.roughness, 1);
+  assert.ok(white.emissive.r > 0.3 && white.emissive.r < 0.4);
+  white.dispose();
   const sheets = createFallingWaterSheets(group, {
     cylinders: [{ topRadius: 1, bottomRadius: 1.1, height: 1.2, y: 1 }],
     rings: [{ innerRadius: 1, outerRadius: 1.3, y: 0.4 }],
