@@ -8,6 +8,7 @@ import * as THREE from 'three';
 
 /**
  * Default linear RGB sky, sun, moon, hemisphere ambient, ground bounce, overcast, and blown-dust palette.
+ * `blueZen` and `blueHor` are the zenith and the horizon away from the afterglow early in civil twilight (twilight.js).
  */
 export const DEFAULT_SKY_PALETTE = {
   dayZen: [0.1, 0.27, 0.68],
@@ -16,6 +17,8 @@ export const DEFAULT_SKY_PALETTE = {
   nightHor: [0.016, 0.028, 0.048],
   duskZen: [0.17, 0.15, 0.34],
   duskHor: [1.0, 0.44, 0.16],
+  blueZen: [0.05, 0.1, 0.3],
+  blueHor: [0.15, 0.17, 0.3],
   goldHor: [0.98, 0.66, 0.34],
   sunNoon: [1.0, 0.95, 0.86],
   sunLow: [1.0, 0.46, 0.17],
@@ -65,6 +68,7 @@ export const DEFAULT_DAY_CYCLE = {
     moonStrength: 0.95,
     moonDark: 0.72,
     moonBlue: 0.25,
+    twilightFill: 1.5,
     noonLight: 3.3,
     fullMoonNight: 0.87,
     roomNight: 0.3,
