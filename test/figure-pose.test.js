@@ -802,3 +802,20 @@ test('a swimmer lies slanted low in the water: shoulders and the top of the ches
   assert.ok(pelvis.y < water - 0.15 && feet < pelvis.y, 'the hips under it, the feet lower still');
   assert.ok(head.z > pelvis.z + 0.3, 'the body slants forward along the way it swims');
 });
+
+test('both hands close on a planted grip, one over the other, and let go when it is released', () => {
+  const { motion, clock } = pipeline(),
+    a = person(LOOK, { x: 0, z: 0 });
+  a.yaw = 0;
+  const hilt = new THREE.Vector3(0.05, 0.95, 0.42);
+  motion.gripAt(a, hilt.x, hilt.y, hilt.z, 0.4);
+  play(motion, [a], 1.2, clock);
+  const left = world(a.handL, new THREE.Vector3()),
+    right = world(a.handR, new THREE.Vector3());
+  assert.ok(left.distanceTo(hilt) < 0.1, `the left hand on the grip: ${left.distanceTo(hilt).toFixed(3)} m off`);
+  assert.ok(Math.hypot(right.x - hilt.x, right.z - hilt.z) < 0.1 && right.y < left.y, 'the right hand under it');
+  motion.releaseGrip(a);
+  play(motion, [a], 1.5, clock);
+  assert.ok(world(a.handL, new THREE.Vector3()).distanceTo(hilt) > 0.2, 'let go, the hands hang again');
+  assert.ok(finite(a));
+});

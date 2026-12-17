@@ -12,6 +12,8 @@
  * - 'pillion': `subject` rides astride the croup behind a mounted `host`, holding `host`'s waist.
  * - 'holdBack': `host` braces behind or beside `subject`, gripping `subject`'s shoulders or arms.
  * - 'climbArm': a small creature `subject` climbs along `host`'s forearm to the knuckles; 'cradle': it sits cradled in both arms.
+ * One person can also hold a fixed point with both hands (gripAt): the hilt of a sword driven into the ground, a stake, a
+ * spar; the hands close one above the other on it while the body keeps its pose.
  * They are kept once a frame right after each actor's pose is solved, with no allocation in the frame. Lengths are metres
  * unless named figure units; angles radians.
  * @module
@@ -22,7 +24,9 @@ import { clamp, sstep } from '../math/scalar.js';
 
 const SHOULDER_GRIP = 0.042, // metres: the radius a hand closes on at a shoulder, a waist, and a carried body
   WAIST_GRIP = 0.035,
-  CARRY_GRIP = 0.048;
+  CARRY_GRIP = 0.048,
+  PLANTED_GRIP = 0.022, // a hilt's or a haft's radius
+  PLANTED_SPAN = 0.095; // metres between the two hands on a planted grip, one above the other, at full size
 // The links that pose their subject's arms (hanging limp, trailing, or on a rider's waist), and those whose host grips with both hands.
 const POSES_SUBJECT_ARMS = { carry: true, shoulderCarry: true, drag: true, ankleDrag: true, armDrag: true, pillion: true },
   HOST_BOTH_HANDS = { carry: true, drag: true, holdBack: true };
@@ -37,11 +41,14 @@ const POSES_SUBJECT_ARMS = { carry: true, shoulderCarry: true, drag: true, ankle
  *   helps draw; a climb takes `duration` seconds), kept as `subject.link` and `host.hosting`; setDown(subject, x, y, z, yaw, seconds): rests a
  *   travois's head end at a point; unlinkActor(actor): releases any link it is in, as subject or host; clearActorLinks(); applyActorLinks(dt):
  *   each frame, after the cast is posed, places and poses each linked pair that is active, built and in one space; holdsArm(arm):
- *   whether a link poses that upper arm each frame (carried bodies hang limp, carriers' hands grip).
+ *   whether a link poses that upper arm each frame (carried bodies hang limp, carriers' hands grip); gripAt(actor, x, y, z, seconds):
+ *   both hands close on a fixed world point over `seconds`, the left hand there and the right just under it, until
+ *   releaseGrip(actor).
  */
 function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
   const { closeHand, inHand, openHand } = hands;
-  const activeLinks = [];
+  const activeLinks = [],
+    planted = []; // the people holding a fixed point with both hands
   const _zero = new THREE.Vector3(),
     _grip = new THREE.Vector3(),
     _targetL = new THREE.Vector3(),
@@ -139,6 +146,7 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
   // dragger or a restrainer grips with, a pillion rider's on the waist. A reach a world makes from its own frame step (a set's)
   // would fight the link for it, frame by frame, so createFigurePose's reachArm leaves such an arm to the link.
   function holdsArm(arm) {
+    for (let i = 0; i < planted.length; i++) if (arm === planted[i].armL || arm === planted[i].armR) return true;
     for (let i = 0; i < activeLinks.length; i++) {
       const { host, kind, subject } = activeLinks[i];
       if (POSES_SUBJECT_ARMS[kind] && (arm === subject.armL || arm === subject.armR)) return true;
@@ -151,6 +159,39 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
 
   function clearActorLinks() {
     while (activeLinks.length) unlinkActor(activeLinks[activeLinks.length - 1].subject);
+    while (planted.length) releaseGrip(planted[planted.length - 1]);
+  }
+
+  function gripAt(actor, x, y, z, duration = 0.5) {
+    if (!actor) return;
+    const g = (actor.planted ??= { at: new THREE.Vector3(), elapsed: 0, duration: 0 });
+    g.at.set(x, y, z);
+    g.elapsed = 0;
+    g.duration = duration;
+    if (!planted.includes(actor)) planted.push(actor);
+    closeHand(actor, PLANTED_GRIP, false, true);
+    closeHand(actor, PLANTED_GRIP, false, false);
+  }
+
+  function releaseGrip(actor) {
+    const i = planted.indexOf(actor);
+    if (i < 0) return;
+    planted.splice(i, 1);
+    openHand(actor, true);
+    openHand(actor, false);
+  }
+
+  // Both hands on a planted grip, the left over the right, eased on over the grip's seconds.
+  function applyPlanted(a, dt) {
+    const g = a.planted;
+    g.elapsed += dt;
+    const weight = g.duration ? sstep(0, g.duration, g.elapsed) : 1;
+    a.group.updateWorldMatrix(true, true);
+    _targetL.copy(g.at);
+    _targetR.copy(g.at);
+    _targetR.y -= PLANTED_SPAN * a.group.scale.y;
+    guideActorHand(a, true, _targetL, weight, PLANTED_GRIP);
+    guideActorHand(a, false, _targetR, weight, PLANTED_GRIP);
   }
 
   function applyCarry(link) {
@@ -344,9 +385,13 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
       else if (link.kind === 'holdBack') applyHoldBack(link);
       else if (link.kind === 'climbArm' || link.kind === 'cradle') applyClimbArm(link);
     }
+    for (let i = 0; i < planted.length; i++) {
+      const a = planted[i];
+      if (a.active && a.built && a.group.visible) applyPlanted(a, dt);
+    }
   }
 
-  return { applyActorLinks, clearActorLinks, holdsArm, linkActors, setDown, unlinkActor };
+  return { applyActorLinks, clearActorLinks, gripAt, holdsArm, linkActors, releaseGrip, setDown, unlinkActor };
 }
 
 export { createFigureLinks };
