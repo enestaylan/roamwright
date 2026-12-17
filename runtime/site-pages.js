@@ -274,26 +274,35 @@ export function createSitePages({
       { label: 'Nearby', items: loc ? nearby(loc) : [] },
     ];
 
-    for (const v of visions) {
+    // A place page reads like a term's: its article's text, and the pages the article names.
+    const placePage = (path, name, desc, links) => {
+      const entry = includeArticles && findEntry ? findEntry(path) : null;
       add(
         'Places',
+        path,
+        name,
+        desc,
+        [...links, { label: 'Named here', items: entry ? entryLinks(entry) : [] }],
+        entry?.sections.length ? entryText(entry) : null,
+      );
+    };
+
+    for (const v of visions)
+      placePage(
         visionPath(v.id),
         visionName(v.id),
         v.desc,
         atPlace(e => e.space === v.id),
       );
-    }
 
     for (const loc of locations) {
-      if (loc.name && loc.desc) {
-        add(
-          'Places',
+      if (loc.name && loc.desc)
+        placePage(
           placePath(loc),
           loc.name,
           loc.desc,
           atPlace(e => e.at && placeOf(e.at) === loc, loc),
         );
-      }
     }
 
     for (const [id, c] of people) {

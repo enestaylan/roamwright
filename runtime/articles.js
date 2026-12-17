@@ -1,6 +1,6 @@
 /**
  * Plain-text encyclopedia article parser, link extractor, plain-text formatter, and lazy-loaded
- * article catalog for people and glossary terms. Worker-safe: world data and `[[link]]` resolvers
+ * article catalog for people, glossary terms and places. Worker-safe: world data and `[[link]]` resolvers
  * enter via parameters.
  * @module
  */
@@ -87,25 +87,32 @@ export function collectArticleLinks(entry, resolveLink) {
 }
 
 /**
- * Creates a lazy-loaded catalog of person and glossary-term articles backed by a caller-supplied
+ * Creates a lazy-loaded catalog of person, glossary-term and place articles backed by a caller-supplied
  * link resolver and world data accessors.
  *
+ * A place page (`location/<name>`) carries its own article (`placeArticles`, by place id), else the
+ * article of the glossary term its name resolves to: a place and a term of one name are one subject.
+ *
  * @param {object} options
- * @param {() => Promise<{ personArticles: Record<string, string>, termArticles: Record<string, Record<string, string>> }>} options.load
- *   Async loader returning `{ personArticles, termArticles }`. Invoked at most once.
+ * @param {() => Promise<{ personArticles: Record<string, string>, termArticles: Record<string, Record<string, string>>,
+ *   placeArticles?: Record<string, string> }>} options.load
+ *   Async loader returning `{ personArticles, termArticles, placeArticles }`. Invoked at most once.
  * @param {(name: string) => ({ kind: string, path: string, name: string, id?: string } | null | undefined)} options.resolveLink
  *   Resolves a link name or slug into a target descriptor.
  * @param {() => Record<string, { name?: string, desc?: string }>} options.getCharacters
  *   Returns the world's character table keyed by character id.
  * @param {() => Array<{ id: string, title: string, intro?: string, terms: Array<[string, string, object?]> }>} options.getSections
  *   Returns the glossary sections and their term tuples `[name, lede, meta]`.
+ * @param {(segment: string) => ({ id: string, name: string, lede: string } | null | undefined)} [options.findPlace]
+ *   Resolves the name segment of a `location/` path to the place its page shows (by id, display name and
+ *   description); without it no place has an article.
  * @param {(text: string) => string} [options.slug=defaultSlug] Slugifier matching route paths.
  * @returns {{ load: () => Promise<void>, hasLoaded: () => boolean,
  *   findEntry: (path: string) => object | null,
  *   entryText: (entry: object) => string,
  *   entryLinks: (entry: object) => Array<{ path: string }> }}
  */
-export function createArticleCatalog({ load, resolveLink, getCharacters, getSections, slug = defaultSlug }) {
+export function createArticleCatalog({ load, resolveLink, getCharacters, getSections, findPlace = () => null, slug = defaultSlug }) {
   let texts = null;
   let fetching = null;
 
@@ -144,6 +151,21 @@ export function createArticleCatalog({ load, resolveLink, getCharacters, getSect
         id: art?.id ?? target.id,
         lede: character.desc,
         sections: art ? parseArticle(art.text) : [],
+      };
+    }
+    if (kind === 'location') {
+      const place = findPlace(a ?? '');
+      if (!place) return null;
+      const own = texts.placeArticles?.[place.id];
+      const term = own ? null : resolveLink(place.name);
+      const shared = term?.kind === 'term' ? findEntry(term.path) : null;
+      return {
+        kind: 'place',
+        path: 'location/' + slug(place.name),
+        name: place.name,
+        id: place.id,
+        lede: place.lede,
+        sections: own ? parseArticle(own) : (shared?.sections ?? []),
       };
     }
     if (kind !== 'wiki' || !b) return null;
