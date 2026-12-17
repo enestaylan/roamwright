@@ -20,7 +20,7 @@
  * blow of a fight's, { w, lw, ra, la, outR, outL, tw, lean, foreR, foreL, wrist, across, turn, nod, sink, shift, cover, busy });
  * where it plays (`active`, `inScene`, `space`, `built`, `primary`); and what the pipeline keeps on it from frame to frame, made
  * with these starting values: `phase`, `seed` and `breath` (its own draws), `weightRate`, `blinkIn`, `joints` (eight 0s),
- * `expression` (four 0s), `legsOff`, `seated`, `standing`, `armed`, `holding`, `speech`, `wrist`, `couch`, `spearSupport` (false), `shieldUp`, `hip`
+ * `expression` (five 0s), `legsOff`, `seated`, `standing`, `armed`, `holding`, `speech`, `wrist`, `couch`, `spearSupport` (false), `shieldUp`, `hip`
  * (NaN), `feet` and `footGround` (null), `cloakAt` (0.05), `act`, `grasp`, `graspLeft`, `ges`, `gesDraw`, `slide` (undefined), `fall` (1, the side a body goes down on),
  * `headYaw`, `headPitch`, `headYawV`, `headPitchV`, `headWait`, `lookYaw`, `lookPitch`, `eyeYaw`, `eyePitch`, `hairX`, `hairXV`,
  * `hairZ`, `hairZV`, `gearX`, `gearXV`, `fwdWas`, `bowPull`, `loosed`, `hooked`, `bowHum`, `mounting`, `beside`, `effort`,
@@ -172,7 +172,7 @@ function figureActor(
     weightRate,
     blinkIn,
     joints: [0, 0, 0, 0, 0, 0, 0, 0],
-    expression: [0, 0, 0, 0],
+    expression: [0, 0, 0, 0, 0],
     legsOff: 0,
     seated: 0,
     standing: 0,
