@@ -78,3 +78,42 @@ test('transparent or unordered content and singleton groups are not merged', () 
   parent.updateMatrixWorld(true);
   assert.deepEqual(mergeDrawnMeshes({ renderer, meshes: [first, second, singleton], snapshots, parent }), []);
 });
+
+test('a padded colour on the card is read back four bytes to a vertex and merged as a padded colour', () => {
+  const { renderer } = gpuFixture(),
+    gl = renderer.getContext(),
+    material = new THREE.MeshBasicMaterial({ vertexColors: true }),
+    bytes = new Uint8Array([10, 20, 30, 255, 40, 50, 60, 255, 70, 80, 90, 255, 100, 110, 120, 255]),
+    buffer = {};
+  gl.UNSIGNED_BYTE = 5121;
+  gl.getBufferSubData = (target, offset, destination) => destination.set(bytes); // the colour is the only buffer read back
+  // the batch's view of a padded colour: four bytes stored to a vertex, three drawn (piece-batch-pack.js, batchAttribute)
+  const view = new THREE.InterleavedBufferAttribute(undefined, 3, 0, true);
+  view.data = new THREE.GLBufferAttribute(buffer, gl.UNSIGNED_BYTE, 4, 1, 4);
+  const cpu = new THREE.BufferGeometry();
+  cpu.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0], 3));
+  cpu.setAttribute('color', view);
+  cpu.setIndex([0, 1, 2, 0, 2, 3]);
+  const mesh = new THREE.Mesh(cpu, material),
+    other = new THREE.Mesh(cpu, material),
+    parent = new THREE.Group();
+  parent.add(mesh, other);
+  parent.updateMatrixWorld(true);
+  const groups = mergeDrawnMeshes({
+    renderer,
+    meshes: [mesh, other],
+    snapshots: new Map([
+      [mesh, [[3, 3]]],
+      [other, [[0, 3]]],
+    ]),
+    parent,
+  });
+  assert.equal(groups.length, 1);
+  const colour = groups[0].mesh.geometry.getAttribute('color');
+  assert.equal(colour.itemSize, 3);
+  assert.equal(colour.data.stride, 4);
+  assert.deepEqual(
+    [...colour.data.array],
+    [10, 20, 30, 255, 70, 80, 90, 255, 100, 110, 120, 255, 10, 20, 30, 255, 40, 50, 60, 255, 70, 80, 90, 255],
+  );
+});

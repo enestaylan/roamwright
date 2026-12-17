@@ -244,7 +244,9 @@ test('createHouseKitMaterials and createHouseKitMeshes work with default materia
   const paddedGroup = new THREE.Group();
   const paddedMeshes = paddedMesher.kitMeshes(kits, paddedGroup);
   assert.equal(paddedMeshes.length, meshes.length);
-  assert.equal(paddedMeshes[0].geometry.attributes.color.itemSize, 4);
+  // padded: four bytes to a vertex on the card, a three-component colour to the shader
+  assert.equal(paddedMeshes[0].geometry.attributes.color.itemSize, 3);
+  assert.equal(paddedMeshes[0].geometry.attributes.color.data.stride, 4);
   assert.equal(paddedMeshes[0].geometry.attributes.normal.itemSize, 4);
 
   function* sampleSteps() {

@@ -32,7 +32,8 @@ function releaseArray() {
 // What a geometry made by a builder is made of, in order, with the numbers to a vertex of each; a skinned mesh reads the
 // positions and the two skin attributes to find its bounds.
 const ATTRIBUTES = { position: 3, normal: 3, color: 3, aTag: 1, skinIndex: 4, skinWeight: 4 },
-  SKIN_BOUNDS = ['position', 'skinIndex', 'skinWeight'];
+  SKIN_BOUNDS = ['position', 'skinIndex', 'skinWeight'],
+  PADDED_STRIDE = 4; // bytes to a vertex of a padded normal or colour
 
 /**
  * The axis-aligned bounding box of `count` points read every `stride` numbers from `offset` (the defaults read packed
@@ -99,8 +100,49 @@ function sphereOf(points, box = boxOf(points)) {
 }
 
 /**
- * A geometry of the arrays a builder filled. Byte normals, colours and skin weights are read as fractions; a padded normal or
- * colour has four numbers to a vertex (the fourth a colour's opaque alpha, which Three.js reads as vertex alpha).
+ * A padded colour (four bytes to a vertex, the fourth an opaque alpha the builder wrote) as the three-component colour it is
+ * drawn as: a view of each vertex's first three bytes at a four-byte stride. The card reads the buffer as it is stored (no
+ * driver copy for an unaligned stride), and Three.js sees three components: a four-component colour would make the
+ * material's program a vertex-alpha variant (`USE_COLOR_ALPHA`) of its own, beside the program every three-component colour
+ * mesh of the same material draws with.
+ *
+ * @param {Uint8Array} bytes Four bytes to a vertex.
+ * @returns {THREE.InterleavedBufferAttribute}
+ */
+function paddedColour(bytes) {
+  return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(bytes, PADDED_STRIDE), 3, 0, true);
+}
+
+/**
+ * What an attribute keeps its numbers in: the interleaved buffer (or buffer attribute) a view such as {@link paddedColour}
+ * reads, or the attribute itself. Its `array` holds `width` numbers to a vertex, of which the attribute draws `itemSize`.
+ *
+ * @param {THREE.BufferAttribute | THREE.InterleavedBufferAttribute | THREE.GLBufferAttribute} attribute
+ * @returns {{ store: object, array: ArrayLike<number> | null, width: number }}
+ */
+function attributeStore(attribute) {
+  const store = attribute.isInterleavedBufferAttribute ? attribute.data : attribute;
+  return { store, array: store.array ?? null, width: store.isInterleavedBuffer ? store.stride : store.itemSize };
+}
+
+/**
+ * An attribute drawing `itemSize` numbers of each vertex's `width` in `array`: an ordinary attribute where it draws them all,
+ * otherwise a view of the first `itemSize` at a stride of `width` (as {@link paddedColour} is).
+ *
+ * @param {ArrayLike<number>} array
+ * @param {number} width Numbers stored to a vertex.
+ * @param {number} itemSize Numbers drawn of them.
+ * @param {boolean} normalized
+ * @returns {THREE.BufferAttribute | THREE.InterleavedBufferAttribute}
+ */
+function attributeOver(array, width, itemSize, normalized) {
+  if (width === itemSize) return new THREE.BufferAttribute(array, itemSize, normalized);
+  return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(array, width), itemSize, 0, normalized);
+}
+
+/**
+ * A geometry of the arrays a builder filled. Byte normals, colours and skin weights are read as fractions; a padded normal has
+ * four numbers to a vertex (the card reads the first three), and a padded colour is drawn through {@link paddedColour}.
  *
  * @param {object} parts Attribute arrays in the builder's layout.
  * @param {number[]|null} [sphere] Bounding sphere as `[x, y, z, radius]`, if already computed.
@@ -112,8 +154,9 @@ function geometryOf(parts, sphere = null) {
   for (const name in ATTRIBUTES) {
     const array = parts[name],
       size = vertices ? array?.length / vertices : ATTRIBUTES[name];
-    if (array)
-      geometry.setAttribute(name, new THREE.BufferAttribute(array, size, name !== 'skinIndex' && !(array instanceof Float32Array)));
+    if (!array) continue;
+    if (name === 'color' && size === PADDED_STRIDE && array instanceof Uint8Array) geometry.setAttribute(name, paddedColour(array));
+    else geometry.setAttribute(name, new THREE.BufferAttribute(array, size, name !== 'skinIndex' && !(array instanceof Float32Array)));
   }
   if (parts.index) geometry.setIndex(new THREE.BufferAttribute(parts.index, 1).onUpload(releaseArray));
   const points = parts.position;
@@ -126,7 +169,7 @@ function geometryOf(parts, sphere = null) {
   else geometry.computeBoundingSphere();
   // Skinned meshes compute bounds on the CPU. Keep their positions, joint indices and weights available, including when shared.
   for (const name in geometry.attributes)
-    if (!(parts.skinIndex && SKIN_BOUNDS.includes(name))) geometry.attributes[name].onUpload(releaseArray);
+    if (!(parts.skinIndex && SKIN_BOUNDS.includes(name))) attributeStore(geometry.attributes[name]).store.onUpload(releaseArray);
   return geometry;
 }
 
@@ -163,4 +206,16 @@ function viewSource(geometry) {
   return VIEW_SOURCES.get(geometry) ?? null;
 }
 
-export { boxOf, geometryOf, geometryView, releaseArray, releaseRetainedArrays, retainUploadedArrays, sphereOf, viewSource };
+export {
+  attributeOver,
+  attributeStore,
+  boxOf,
+  geometryOf,
+  geometryView,
+  paddedColour,
+  releaseArray,
+  releaseRetainedArrays,
+  retainUploadedArrays,
+  sphereOf,
+  viewSource,
+};

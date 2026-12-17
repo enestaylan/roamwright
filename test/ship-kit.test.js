@@ -268,7 +268,8 @@ test('ship meshes raise a ship and her pulling oars from the page', async () => 
   let checked = 0;
   paddedShip.group.traverse(child => {
     if (!child.isMesh) return;
-    assert.equal(child.geometry.attributes.color.itemSize, 4);
+    assert.equal(child.geometry.attributes.color.itemSize, 3);
+    assert.equal(child.geometry.attributes.color.data.stride, 4);
     assert.equal(child.geometry.attributes.normal.itemSize, 4);
     checked++;
   });

@@ -14,6 +14,10 @@ import { crustGLSL as CRUST_GLSL } from './crust.js';
 import { defaultGrainTexture } from './paved-ground.js';
 import { terrainReliefGLSL } from './terrain-rock.js';
 
+// Draw orders: the patches among transparent things; the stones late among solid ones, after the ground they lie on (most of
+// what lies under its surface is hidden before it is shaded), where they stood when they were drawn as transparent.
+const PATCH_ORDER = 2,
+  BITS_ORDER = 3;
 const DEFAULT_GROUND_BUMP = 'normal = terrainReliefNormal(vViewPosition, normal, gTH, 7.0, vec2(8.0, 46.0));';
 
 let fallbackFbm = null;
@@ -170,7 +174,9 @@ export function createGroundDrapeMaterial(options = {}) {
 /**
  * Create a world-bound ground-drape toolkit that lazily builds its shared patch material and pebble
  * geometry on first mesh upload, gathers multiple draped patches into one mesh, and renders loose
- * stones and droppings in a companion `InstancedMesh` ordered right after the patches. A gathering's `mesh(parent)` gives both
+ * stones and droppings in a companion `InstancedMesh` drawn solid: the patches are transparent and write no depth, so they are
+ * drawn after every solid thing and the stones stand over them, without a transparent program of their own (an opaque
+ * material's program has `OPAQUE` defined, a transparent one's not). A gathering's `mesh(parent)` gives both
  * (the stones to draw only near, where the patches are wide: rendering/instance-window.js). `drapeShaped(shape)` gives a drape
  * of other proportions, sharing the toolkit's material (wider rings and rim steps for wide grounds mostly seen from afar).
  *
@@ -184,7 +190,8 @@ export function createGroundDrapeMaterial(options = {}) {
  * @param {string} [options.groundBump] - Terrain-relief normal snippet.
  * @param {string} [options.groundWeather] - Cloud/wetness fragment snippet.
  * @param {((shader: object) => void) | null} [options.patchShader] - Optional shader post-patch hook.
- * @param {(() => THREE.Material) | null} [options.bitsMaterial] - Factory for the transparent stone/dropping material ordered over patches.
+ * @param {(() => THREE.Material) | null} [options.bitsMaterial] - Factory for the solid, vertex-coloured stone/dropping material (one
+ *   with a colour to each instance).
  * @param {Function} [options.transform] - Transform matrix helper (`TRS`).
  * @param {string} [options.cacheKey='ground-patch'] - Shader program cache key.
  * @param {{ adopt: (material: THREE.MeshStandardMaterial) => THREE.MeshStandardMaterial } | null} [options.leanLit=null] - A lean
@@ -205,6 +212,7 @@ export function createGroundDrape(options = {}) {
   const bitColor = new THREE.Color();
   let patchMat = null;
   let pebble = null;
+  let bitsMat = null;
 
   function patchSurface() {
     if (!patchMat) {
@@ -219,11 +227,11 @@ export function createGroundDrape(options = {}) {
   }
 
   function createBitsMesh(n) {
-    const mat = bitsMaterial ? bitsMaterial() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, transparent: true });
+    const mat = bitsMaterial ? bitsMaterial() : (bitsMat ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 }));
     const stones = new THREE.InstancedMesh(pebbleGeometry(), mat, n);
     stones.castShadow = stones.receiveShadow = true;
     stones.matrixAutoUpdate = false;
-    stones.renderOrder = 3;
+    stones.renderOrder = BITS_ORDER;
     return stones;
   }
 
@@ -283,7 +291,7 @@ export function createGroundDrape(options = {}) {
     geo.computeBoundingBox();
     const mesh = new THREE.Mesh(geo, patchSurface());
     mesh.receiveShadow = true;
-    mesh.renderOrder = 2;
+    mesh.renderOrder = PATCH_ORDER;
     mesh.matrixAutoUpdate = false;
     return mesh;
   }

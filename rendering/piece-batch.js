@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import { attributeStore } from '../geometry/geometry-view.js';
 import { BatchRuns } from './batch-runs.js';
 import { checkQuadGeometry, quadIndexFor } from './quad-index.js';
 import { createIndexOffsetter } from './index-buffer.js';
 import { createPieceBufferTools } from './piece-batch-buffers.js';
 import { createPieceLifecycle } from './piece-batch-lifecycle.js';
-import { GL_UNSIGNED_INT, INDEX_BYTES } from './piece-batch-pack.js';
+import { bufferOf, GL_UNSIGNED_INT, INDEX_BYTES, layoutOf } from './piece-batch-pack.js';
 import { boxShows, sphereShowsFor, waterClipY } from './planar-water-fit.js';
 
 // Buffer fit profiles: growth factor, compaction threshold (`use`), and post-pack headroom (`room`).
@@ -85,7 +86,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.used = { vertices: 0, indices: 0 }; // and what the pieces fill
       this.vertexRuns = new BatchRuns();
       this.indexRuns = new BatchRuns();
-      this.layout = null; // [name, array type, item size, normalized] of each attribute, from the first piece
+      this.layout = null; // [name, array type, numbers stored to a vertex, normalized, numbers drawn] of each attribute (layoutOf)
       this.indexed = false; // an indexed batch's only index store is its GPU buffer, including while it grows or packs
       this.pieces = []; // by id: { vertexStart, vertexCount, start, count, sphere, shown, depth }, or null where one was removed
       this.views = new Map(); // child meshes drawing pieces with alternate materials from these same buffers
@@ -113,18 +114,13 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
         gl = renderer.getContext();
       if (this.quadFaces) checkQuadGeometry(geometry, first, count);
       if (!this.layout) {
-        this.layout = Object.entries(geometry.attributes).map(([name, attribute]) => [
-          name,
-          attribute.array.constructor,
-          attribute.itemSize,
-          attribute.normalized,
-        ]);
+        this.layout = layoutOf(geometry);
         if (index) this.indexed = true;
       }
       const { vertexStart, start } = this.claim(vertexCount, count);
       for (const [name, , itemSize] of this.layout) {
-        const array = geometry.attributes[name].array;
-        gl.bindBuffer(gl.COPY_WRITE_BUFFER, this.geometry.attributes[name].buffer);
+        const { array } = attributeStore(geometry.attributes[name]);
+        gl.bindBuffer(gl.COPY_WRITE_BUFFER, bufferOf(this.geometry.attributes[name]));
         stage(gl, array, vertexStart * itemSize * array.BYTES_PER_ELEMENT, false);
       }
       if (index) this.writeIndices(start, count, index.array, first, vertexStart);
@@ -144,12 +140,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       const vertexCount = geometry.attributes.position.count;
       if (this.quadFaces) checkQuadGeometry(geometry, first, count);
       if (!this.layout) {
-        this.layout = Object.entries(geometry.attributes).map(([name, attribute]) => [
-          name,
-          attribute.array.constructor,
-          attribute.itemSize,
-          attribute.normalized,
-        ]);
+        this.layout = layoutOf(geometry);
         if (geometry.index) this.indexed = true;
       }
       const { vertexStart, start } = this.claim(vertexCount, count);
@@ -170,8 +161,8 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
         const from = ticket.vertices,
           n = Math.min(vertexCount - from, Math.max(1, Math.floor(bytes / vertexBytes)));
         for (const [name, , itemSize] of this.layout) {
-          const array = geometry.attributes[name].array;
-          gl.bindBuffer(gl.COPY_WRITE_BUFFER, this.geometry.attributes[name].buffer);
+          const { array } = attributeStore(geometry.attributes[name]);
+          gl.bindBuffer(gl.COPY_WRITE_BUFFER, bufferOf(this.geometry.attributes[name]));
           stage(
             gl,
             array.subarray(from * itemSize, (from + n) * itemSize),
@@ -259,8 +250,8 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       const { vertexStart, start } = to.claim(piece.vertexCount, piece.count);
       for (const [name, type, itemSize] of this.layout) {
         const bytes = itemSize * type.BYTES_PER_ELEMENT;
-        gl.bindBuffer(gl.COPY_READ_BUFFER, this.geometry.attributes[name].buffer);
-        gl.bindBuffer(gl.COPY_WRITE_BUFFER, to.geometry.attributes[name].buffer);
+        gl.bindBuffer(gl.COPY_READ_BUFFER, bufferOf(this.geometry.attributes[name]));
+        gl.bindBuffer(gl.COPY_WRITE_BUFFER, bufferOf(to.geometry.attributes[name]));
         gl.copyBufferSubData(
           gl.COPY_READ_BUFFER,
           gl.COPY_WRITE_BUFFER,
@@ -389,7 +380,7 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     // Frees a geometry's buffers on the card, whether or not Three has drawn from them yet
     discard(geometry) {
       const gl = renderer.getContext();
-      for (const name in geometry.attributes) gl.deleteBuffer(geometry.attributes[name].buffer);
+      for (const name in geometry.attributes) gl.deleteBuffer(bufferOf(geometry.attributes[name]));
       if (this.quadFaces) quadIndex.release(geometry);
       if (geometry.index) gl.deleteBuffer(geometry.index.buffer);
       geometry.dispose();
@@ -404,7 +395,8 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       const masked = typeof viewer.shows === 'function',
         clipY = masked ? waterClipY(this.matrixWorld.elements, viewer.waterLevel) : -Infinity;
       let seen = 0;
-      for (const piece of pieces) {
+      // A camera at a point that is not a number sees nothing (its frustum passes all, and NaN depth keys name no piece).
+      for (const piece of e.every(Number.isFinite) ? pieces : []) {
         if (!piece || (mesh === this && piece.view) || !piece.shown) continue;
         const box = piece.box;
         if (box ? !_view.intersectsBox(box) : !_view.intersectsSphere(piece.sphere)) continue;

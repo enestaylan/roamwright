@@ -3,9 +3,10 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { batchCells } from '../rendering/cell-batch.js';
 import { createPieceBatch, TIGHT } from '../rendering/piece-batch.js';
+import { bufferOf } from '../rendering/piece-batch-pack.js';
 import { quadIndexFor } from '../rendering/quad-index.js';
 import { quadIndices } from '../geometry/quad-parts.js';
-import { GB } from '../geometry/builder.js';
+import { GB, geometryOf } from '../geometry/builder.js';
 import { cutBuilderCells } from '../geometry/builder-cells.js';
 
 function createMockGl() {
@@ -108,6 +109,31 @@ test('static cells reserve one index buffer but draw only the blocks within each
     assert.deepEqual(batch.geometry.drawRange, { start, count: 36 });
     assert.equal(batch.rest, 0);
   }
+});
+
+test('a camera at a point that is not a number draws nothing and throws nowhere, its shadow pass included', () => {
+  const { renderer } = createMockGl();
+  const camera = new THREE.PerspectiveCamera();
+  const Batch = createPieceBatch({ renderer, camera });
+  const stone = new GB();
+  stone.pb = [];
+  for (const x of [0, 50]) stone.box(x, 0, -6, 2, 2, 2, [0.5, 0.5, 0.5]);
+  const batch = batchCells(Batch, new THREE.MeshBasicMaterial(), cutBuilderCells(stone, 10, 0, true));
+  for (const bad of [NaN, Infinity]) {
+    const viewer = new THREE.PerspectiveCamera();
+    viewer.position.set(bad, 2, 4);
+    viewer.updateMatrixWorld();
+    assert.doesNotThrow(() => batch.choose(viewer));
+    assert.deepEqual(batch.geometry.drawRange, { start: 0, count: -1 });
+    assert.equal(batch.rest, 0);
+    assert.doesNotThrow(() => batch.chooseShadow(viewer, new THREE.MeshBasicMaterial(), batch, batch.pieces));
+    assert.equal(batch.rest, 0);
+  }
+  // and a sound camera afterwards still draws what it sees
+  camera.position.set(0, 0, 0);
+  camera.updateMatrixWorld();
+  batch.choose(camera);
+  assert.deepEqual(batch.geometry.drawRange, { start: 0, count: 36 });
 });
 
 test('tended PieceBatch never oscillates between pack and ahead growth for TIGHT or LOOSE fits', () => {
@@ -272,4 +298,41 @@ test('PieceBatch culls flat pieces against a masked mirror camera using tight bo
   batch.choose(camera);
   assert.ok(batch.geometry.drawRange.count > 0, 'shoreline piece above water whose AABB overlaps the mask is drawn');
   batch.free();
+});
+
+test('a padded colour keeps four bytes to a vertex on the card and draws as three components through growth and packing', () => {
+  const { renderer, buffers } = createMockGl();
+  const Batch = createPieceBatch({ renderer, camera: new THREE.PerspectiveCamera() });
+  const piece = shade => {
+    const stone = new GB();
+    stone.box(0, 0, 0, 2, 2, 2, [shade, 0.5, 0.25]);
+    return geometryOf(stone.parts(true, true));
+  };
+  const batch = new Batch(new THREE.MeshStandardMaterial({ vertexColors: true }), 0, 0, TIGHT, true);
+  batch.tend();
+  const ids = [];
+  for (let i = 0; i < 40; i++) ids.push(batch.add(piece(i / 40)));
+  for (let i = 0; i < 30; i++) batch.remove(ids[i]);
+  for (let frame = 0; frame < 60; frame++) {
+    batch.tend(2e6);
+    batch.tendPack(2e6);
+  }
+  const colour = batch.geometry.attributes.color;
+  assert.equal(colour.isInterleavedBufferAttribute, true);
+  assert.equal(colour.itemSize, 3);
+  assert.equal(colour.normalized, true);
+  assert.equal(colour.data.isGLBufferAttribute, true);
+  assert.equal(colour.data.itemSize, 4);
+  assert.equal(batch.geometry.attributes.normal.isGLBufferAttribute, true);
+  assert.equal(batch.geometry.attributes.normal.itemSize, 4);
+  // every piece still held reads back its own padded bytes, alpha included
+  const held = buffers.get(colour.data.buffer).bytes;
+  for (let i = 30; i < 40; i++) {
+    const { vertexStart, vertexCount } = batch.pieces[ids[i]] ?? {};
+    const expected = piece(i / 40).attributes.color.data.array;
+    assert.deepEqual([...held.subarray(vertexStart * 4, (vertexStart + vertexCount) * 4)], [...expected]);
+  }
+  const owned = [...Object.values(batch.geometry.attributes)].map(bufferOf);
+  batch.free();
+  for (const buffer of owned) assert.equal(buffers.get(buffer).deleted, true);
 });
