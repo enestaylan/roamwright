@@ -29,6 +29,8 @@ export function createHeightProbe(renderer, scene, { layer, size, above, below, 
   let target, depthMaterial;
   const clear = new THREE.Color();
   const prevLayers = [];
+  // What can be stood on: a solid surface that is seen. A mesh that writes no colour (a mask laying depth for a pass of its
+  // own, a depth-first twin) is no surface, and warming it here would only build a depth program no measure draws.
   function solidMesh(object) {
     const material = Array.isArray(object.material) ? object.material[0] : object.material;
     return (
@@ -37,6 +39,7 @@ export function createHeightProbe(renderer, scene, { layer, size, above, below, 
       material &&
       !material.transparent &&
       material.depthWrite !== false &&
+      material.colorWrite !== false &&
       material.visible !== false
     );
   }
