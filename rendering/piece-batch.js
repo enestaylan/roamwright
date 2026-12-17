@@ -10,6 +10,12 @@ import { boxShows, sphereShowsFor, waterClipY } from './planar-water-fit.js';
 // Buffer fit profiles: growth factor, compaction threshold (`use`), and post-pack headroom (`room`).
 const LOOSE = { growth: 1.5, use: 2 / 3, room: 1.2 },
   TIGHT = { growth: 1.2, use: 0.8, room: 1.1 };
+// True when all sixteen numbers of a matrix are finite: a sum of them is NaN or infinite as soon as one of them is.
+const finiteMatrix = e => {
+  let sum = 0;
+  for (let i = 0; i < 16; i++) sum += e[i];
+  return Number.isFinite(sum);
+};
 /**
  * Create a mesh class bound to a renderer and its main camera sharing sorting scratch space and WebGL multi-draw.
  * Shadow hooks optionally integrate a static point-shadow cache. Supply static triangle geometry with matching layouts
@@ -399,6 +405,14 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
     choose(viewer, mesh = this, pieces = this.pieces) {
       _view.setFromProjectionMatrix(_clip.multiplyMatrices(viewer.projectionMatrix, viewer.matrixWorldInverse).multiply(this.matrixWorld));
       const e = _clip.elements;
+      // A camera placed at a point that is not a number (NaN or infinite) sees nothing: its frustum passes every piece and
+      // every depth key is NaN, which would name no piece to draw.
+      if (!finiteMatrix(e)) {
+        this.geometry.setDrawRange(0, -1);
+        this.rest = 0;
+        this.restTriangles = 0;
+        return;
+      }
       // A camera that draws only part of its picture (a mirror masked to its water) says which rectangles of it can show
       // (viewer.shows, in its clip coordinates): a piece whose bounds lie outside them would be rejected pixel by pixel.
       const masked = typeof viewer.shows === 'function',
