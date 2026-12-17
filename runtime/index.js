@@ -99,6 +99,7 @@ export {
 } from './articles.js';
 export { createArticlePageRenderer, escapeHtml, renderArticleParagraph } from './article-page.js';
 export { createJourneyStore } from './journey.js';
+export { SET_DOWN_DEFAULTS, placeSetDown } from './place-set-down.js';
 export { createSitePages, pageCard, slugify } from './site-pages.js';
 export {
   COMPASS_CARDINALS,
