@@ -318,3 +318,30 @@ test('lintCatalog rejects an offered marker whose scene does not exist', () => {
   assert.equal(resolved.report.length, 1, 'a resolved offered marker adds no catalogue row');
   assert.equal(resolved.hasErrors, false);
 });
+
+test('lintScene flags a standing pose on a body that is down, but not a rise, a move first, or a pose kept on the ground', () => {
+  const scene = {
+    id: 'down_scene',
+    dur: 30,
+    cast: { a: { p: [0, 0], pose: 'kneel' }, b: { p: [4, 0] }, c: { p: [8, 0] }, d: { p: [12, 0] } },
+    steps: [
+      [1, 'pose', 'a', 'talk'], // RISE: speaks from the knee and stands
+      [2, 'pose', 'b', 'crouch'],
+      [3, 'pose', 'b', 'idle'], // rises on purpose
+      [4, 'pose', 'b', 'reach'],
+      [5, 'pose', 'c', 'lie'],
+      [6, 'move', 'c', 9, 0, 2], // moved: up on its feet to walk
+      [9, 'pose', 'c', 'point'],
+      [10, 'pose', 'd', 'prone'],
+      [11, 'mood', 'd', 'pain'],
+      [12, 'pose', 'd', 'guard'], // RISE
+    ],
+    cam: [],
+  };
+  const rises = lintScene(scene).filter(f => f.kind === 'RISE');
+  assert.deepEqual(
+    rises.map(f => f.t),
+    [1, 12],
+  );
+  assert.match(rises[0].text, /a takes the standing pose 'talk' while down \('kneel'\)/);
+});

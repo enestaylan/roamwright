@@ -536,3 +536,21 @@ test('a separate rigid canine head needs no limb geometry or skin weights', asyn
     assert.equal(parts.skinWeight, undefined);
   }
 });
+
+test('a canine thrown on its back lies on it, its paws up in the air over its belly, and rights itself after', () => {
+  const dog = buildCanine({ breed: 'wolf', h: 0.7 }, null),
+    a = { rig: dog.rig, pose: 'supine', seed: 0.3, x: 0, y: 0, z: 0, yaw: 0, group: dog.group, cur: null, speed: 0, fixY: null };
+  const ground = () => 0,
+    at = new Vector3(),
+    height = bone => (bone.updateWorldMatrix(true, false), at.setFromMatrixPosition(bone.matrixWorld).y),
+    paws = () => LEGS.map(k => height(dog.rig.bones[k + 3]));
+  let t = 0;
+  for (; t < 3; t += 1 / 30) caninePose(a, 1 / 30, t, null, ground);
+  const root = height(dog.rig.bones[0]);
+  assert.ok(root > 0.05 && root < 0.3, `the body low on the ground: ${root.toFixed(2)}`);
+  for (const paw of paws()) assert.ok(paw > root + 0.05, `a paw up over the belly: ${paw.toFixed(2)} over ${root.toFixed(2)}`);
+  assert.ok(dog.rig.bones.every(b => b.position.toArray().every(Number.isFinite)));
+  a.pose = 'guard';
+  for (const end = t + 3; t < end; t += 1 / 30) caninePose(a, 1 / 30, t, null, ground);
+  for (const paw of paws()) assert.ok(paw < height(dog.rig.bones[0]) - 0.1, 'on its feet again');
+});

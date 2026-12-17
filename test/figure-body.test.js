@@ -248,3 +248,67 @@ test('a deep cowl hides the face in its shadow: what is seen first from before t
   assert.ok(hollow.z >= face.z, 'the cowl reaches past the face');
   assert.ok(hollow.light < 0.1, `and what is before the face is its dark (${hollow.light.toFixed(2)})`);
 });
+
+test('a starved look (gaunt) draws the waist in and wastes the limbs, the bones in deeper relief, on the same skeleton', () => {
+  const { buildBody } = createFigureBuilder();
+  const bare = { ...LOOK, bare: true, legs: 'bare', barefoot: true };
+  // the body's half-width in a band of heights, from its positions
+  const width = (parts, lo, hi, outside = 0) => {
+    let most = 0;
+    const p = parts.position;
+    for (let i = 0; i < p.length; i += 3)
+      if (p[i + 1] > lo && p[i + 1] < hi && Math.abs(p[i]) >= outside) most = Math.max(most, Math.abs(p[i]));
+    return most;
+  };
+  const fed = buildBody(bare, 7, 0).parts,
+    starved = buildBody({ ...bare, gaunt: 1 }, 7, 0).parts;
+  // how far the belly stands before the spine's line, under the ribs
+  const belly = parts => {
+    let most = 0;
+    const p = parts.position;
+    for (let i = 0; i < p.length; i += 3) if (p[i + 1] > 1.03 && p[i + 1] < 1.1 && Math.abs(p[i]) < 0.06) most = Math.max(most, p[i + 2]);
+    return most;
+  };
+  assert.ok(
+    belly(starved) < belly(fed) - 0.01,
+    `the belly drawn in under the ribs: ${belly(starved).toFixed(3)} against ${belly(fed).toFixed(3)}`,
+  );
+  assert.ok(width(starved, 0.3, 0.45, 0.04) < width(fed, 0.3, 0.45, 0.04), 'the shins thinner');
+  assert.ok(starved.position.every(Number.isFinite));
+  // the ribs stand out on the front and flanks: the chest's front lower in the groove under a rib than on the rib
+  const front = (parts, y) => {
+    let most = -1;
+    const p = parts.position;
+    for (let i = 0; i < p.length; i += 3)
+      if (Math.abs(p[i + 1] - y) < 0.003 && Math.abs(p[i]) > 0.06 && Math.abs(p[i]) < 0.12) most = Math.max(most, p[i + 2]);
+    return most;
+  };
+  const rib = (front(starved, 1.204) + front(starved, 1.232)) / 2,
+    groove = front(starved, 1.218);
+  assert.ok(groove > 0 && groove < rib - 0.003, `a groove between two ribs: ${groove.toFixed(4)} under ${rib.toFixed(4)}`);
+  assert.ok(starved.skinIndex.length * 3 === starved.position.length * 4, 'every vertex on the one skeleton');
+});
+
+test('a bandage round the throat adds a band of its cloth over the neck', () => {
+  const { buildBody } = createFigureBuilder();
+  const plain = buildBody(LOOK, 7, 0).parts,
+    bound = buildBody({ ...LOOK, bandage: 0xd0c4a8 }, 7, 0).parts;
+  assert.ok(bound.position.length > plain.position.length, 'more surface');
+  assert.ok(bound.position.every(Number.isFinite));
+  assert.equal(bound.skinIndex.length * 3, bound.position.length * 4, 'every vertex bound to the skeleton');
+});
+
+test('a hood slipped back (hoodDown) bares the hair and lies round the neck', () => {
+  const { buildBody } = createFigureBuilder();
+  const top = parts => {
+    let most = -Infinity;
+    for (let i = 1; i < parts.position.length; i += 3) most = Math.max(most, parts.position[i]);
+    return most;
+  };
+  const up = buildBody({ ...LOOK, hood: true, cloak: 0x333333 }, 7, 0).parts,
+    down = buildBody({ ...LOOK, hood: true, cloak: 0x333333, hoodDown: true }, 7, 0).parts,
+    bare = buildBody({ ...LOOK, cloak: 0x333333 }, 7, 0).parts;
+  assert.ok(top(down) < top(up) - 0.005, 'nothing stands over the head as a hood does');
+  assert.ok(Math.abs(top(down) - top(bare)) < 0.01, 'the hair is as it is bare-headed');
+  assert.ok(down.position.every(Number.isFinite));
+});
