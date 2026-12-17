@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { releaseArray, releaseRetainedArrays, retainUploadedArrays } from '../geometry/geometry-view.js';
+import { paddedColour, releaseArray, releaseRetainedArrays, retainUploadedArrays } from '../geometry/geometry-view.js';
 import { mergeStaticMeshes } from '../rendering/static-mesh-merge.js';
 
 function triangle(x = 0) {
@@ -134,4 +134,28 @@ test('partial ranges, custom hooks, children, groups and non-static mesh kinds s
   parent.add(grouped, skinned);
   parent.updateMatrixWorld(true);
   assert.deepEqual(mergeStaticMeshes([eligible, partial, hooked, withChild, grouped, skinned]), []);
+});
+
+test('padded colours merge as padded colours: four bytes to a vertex kept, three drawn', () => {
+  const parent = new THREE.Group(),
+    material = new THREE.MeshBasicMaterial({ vertexColors: true }),
+    padded = (x, shade) => {
+      const geometry = triangle(x);
+      geometry.setAttribute('color', paddedColour(new Uint8Array([shade, 0, 0, 255, 0, shade, 0, 255, 0, 0, shade, 255])));
+      return geometry;
+    },
+    plain = placed(triangle(20), material, parent),
+    first = placed(padded(0, 200), material, parent),
+    second = placed(padded(5, 100), material, parent, 5);
+  parent.updateMatrixWorld(true);
+  const groups = mergeStaticMeshes([first, second, plain]);
+  // a padded colour and a three-byte one are laid out apart, so they never merge into one buffer
+  assert.equal(groups.length, 1);
+  const colour = groups[0].mesh.geometry.getAttribute('color');
+  assert.equal(colour.itemSize, 3);
+  assert.equal(colour.data.stride, 4);
+  assert.deepEqual(
+    [...colour.data.array],
+    [200, 0, 0, 255, 0, 200, 0, 255, 0, 0, 200, 255, 100, 0, 0, 255, 0, 100, 0, 255, 0, 0, 100, 255],
+  );
 });

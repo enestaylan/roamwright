@@ -66,7 +66,7 @@ export function createHouseKitMaterials({
  * @param {() => boolean} [o.worldDrawn] Whether the world has been drawn yet: until it has, steps written to the card
  * run all at once (behind a loading bar) rather than paced.
  * @param {object} [o.handOver] The renderer's hand-over (`createHandOver`): `paced`, `drain` and `heldBytes`; defaults to a synchronous hand-over.
- * @param {boolean} [o.padded=false] Pad three-byte compact normal and colour arrays of static kit meshes and cells to four bytes per vertex, matching padded settlement-quarter blocks so both share one WebGL program per material.
+ * @param {boolean} [o.padded=false] Pad three-byte compact normal and colour arrays of static kit meshes and cells to four bytes per vertex, as settlement-quarter blocks are, so the card reads them at four-byte strides (a padded colour draws through the same program as a three-byte one: `paddedColour` of geometry-view.js).
  * @returns {object} `materials` (the resolved material map), `kitStatic(kit, parent, materialOf, pad)`, `kitMeshes(parts, parent, materialOf, pad)`,
  * `kitMeshesPaced(parts, parent, breathe, materialOf, pad)`, `instancedOf(meshes, n, group)`, `kitInstanced(kit, n, group)`, `cellPieces(cellsOfKinds, parent, far, detail, materialOf)`,
  * `pieceSwitch(batch, id)`, and `toCard(steps, signal)`.
@@ -158,7 +158,7 @@ export function createHouseKitMeshes({
       return many;
     });
   }
-  // A filled kit as instanced meshes of up to n under group (instancedOf); kept unpadded so instanced props share 3-byte colour programs with other instanced meshes.
+  // A filled kit as instanced meshes of up to n under group (instancedOf), from unpadded arrays.
   const kitInstanced = (B, n, group) => instancedOf(kitStatic(B, new THREE.Group(), undefined, false), n, group);
   // Runs steps that write to the card (cellPieces, or a place's near detail made of them): no faster than the hand-over lets a
   // frame take once the world is drawn, and all at once while the page is still loading behind its bar, where pacing would

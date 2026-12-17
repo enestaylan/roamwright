@@ -205,7 +205,9 @@ test('a packed material prepares its live passes once and retires after the load
   const [mesh] = group.children;
   assert.equal(mesh.layers.mask, layers.mask);
   assert.equal(mesh.castShadow, false);
-  assert.equal(mesh.geometry.getAttribute('color').itemSize, 4);
+  // laid out as a padded block's colour: four bytes to a vertex, three drawn
+  assert.equal(mesh.geometry.getAttribute('color').itemSize, 3);
+  assert.equal(mesh.geometry.getAttribute('color').data.stride, 4);
   mesh.onAfterRender();
   time += SHOWN_IN_PLAY_MS + 1;
   loading = false;

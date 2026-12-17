@@ -2,6 +2,7 @@
 // against the same triangles drawn as fewer submissions. A diagnostic, not a production path: on a phone draw calls hardly
 // count, so nothing is merged for a phone's sake.
 import * as THREE from 'three';
+import { attributeOver, attributeStore } from '../geometry/geometry-view.js';
 
 function fullGeometry(mesh) {
   const geometry = mesh.geometry,
@@ -15,7 +16,10 @@ function fullGeometry(mesh) {
 /** A string describing the exact attribute constructors, sizes and normalization a compatible merge must preserve. */
 export function geometryMergeLayout(geometry) {
   return Object.entries(geometry.attributes)
-    .map(([name, attribute]) => `${name}:${attribute.array.constructor.name}:${attribute.itemSize}:${attribute.normalized}`)
+    .map(([name, attribute]) => {
+      const { array, width } = attributeStore(attribute);
+      return `${name}:${array.constructor.name}:${width}:${attribute.itemSize}:${attribute.normalized}`;
+    })
     .sort()
     .join('|');
 }
@@ -48,15 +52,19 @@ export function mergeCompatibleGeometries(geometries) {
     merged = new THREE.BufferGeometry(),
     vertices = geometries.reduce((sum, geometry) => sum + geometry.getAttribute('position').count, 0);
   for (const [name, firstAttribute] of Object.entries(first.attributes)) {
-    const length = geometries.reduce((sum, geometry) => sum + geometry.getAttribute(name).array.length, 0),
-      array = new firstAttribute.array.constructor(length);
+    const stored = geometry => attributeStore(geometry.getAttribute(name)).array,
+      length = geometries.reduce((sum, geometry) => sum + stored(geometry).length, 0),
+      array = new (stored(first).constructor)(length);
     let offset = 0;
     for (const geometry of geometries) {
-      const source = geometry.getAttribute(name).array;
+      const source = stored(geometry);
       array.set(source, offset);
       offset += source.length;
     }
-    merged.setAttribute(name, new THREE.BufferAttribute(array, firstAttribute.itemSize, firstAttribute.normalized));
+    merged.setAttribute(
+      name,
+      attributeOver(array, attributeStore(firstAttribute).width, firstAttribute.itemSize, firstAttribute.normalized),
+    );
   }
   if (first.index) {
     const length = geometries.reduce((sum, geometry) => sum + geometry.index.count, 0),
