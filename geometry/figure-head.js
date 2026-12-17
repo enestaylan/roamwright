@@ -292,7 +292,7 @@ function buildHead(fig) {
       )
       .multiply(new THREE.Matrix4().makeTranslation(0, -HY, 0)),
     cut = hairCut(fig),
-    hidden = L.hood || L.helm,
+    hidden = (L.hood && !L.hoodDown) || L.helm,
     exposed = !hidden && (L.hairStyle === 'bald' || cut?.style === 'balding' || cut?.style === 'cropped'),
     baseGrid = lod > 1 ? FACE_LIGHT : lod ? FACE_LO : H.oneEye ? FACE_ONE : fig.age > 0.45 ? FACE_OLD : FACE,
     grid = !lod && exposed ? withSkullDetail(baseGrid) : baseGrid,

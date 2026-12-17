@@ -40,6 +40,9 @@ const LA = 0,
   BEND = 18,
   PARTS = 19;
 
+// Poses whose own gesture goes on while their figure moves (a load carried, hands and knees, a swim, a stoop); others walk.
+const KEPT_WALKING = { carry: true, crawl: true, climb: true, guard: true, swim: true, stoop: true };
+
 // Per-channel spring frequency multipliers: trunk leads, shoulders follow, elbows and forearm/wrist turns trail slightly.
 const CHANNEL_SCALE = new Float32Array([
   0.98, // LA
@@ -151,7 +154,7 @@ function createFigureGestures({ hash = createHash() } = {}) {
   function gestureOf(a, t, dt, other, walking) {
     const g = (a.ges ??= new Float32Array(PARTS)),
       d = drawsOf(a),
-      pose = walking && a.pose !== 'carry' && a.pose !== 'crawl' && a.pose !== 'climb' && a.pose !== 'guard' ? 'walk' : a.pose;
+      pose = walking && !KEPT_WALKING[a.pose] ? 'walk' : a.pose;
     if (a.feet === null && Number.isNaN(a.hip)) d.vel.fill(0);
     let freq = FREQ;
     _to.fill(0);
@@ -445,6 +448,26 @@ function createFigureGestures({ hash = createHash() } = {}) {
       _to[RA] = -0.75;
       _to[FR] = -1.2;
       _to[NOD] = -0.2;
+    } else if (pose === 'swim') {
+      // a breaststroke: both arms reach ahead and sweep out and back to the chest, the legs kick under; the head held up to
+      // look ahead over the water
+      const going = walking || a.move ? 1 : 0.35,
+        beat = Math.sin(t * (1.6 + 0.8 * going) + a.seed * 9);
+      _to[LA] = _to[RA] = 0.55 * beat * going + 0.2 * (1 - going);
+      _to[LZ] = 0.35 + 0.25 * beat;
+      _to[RZ] = -_to[LZ];
+      _to[FL] = _to[FR] = -0.3 - 0.35 * Math.max(0, beat);
+      _to[LL] = 0.3 * Math.sin(t * 5.2 + a.seed * 4);
+      _to[LR] = -_to[LL];
+      _to[NOD] = -0.85;
+      freq = 12;
+    } else if (pose === 'stoop') {
+      // bent at the waist and the knees under a low ceiling, the head lifted to see ahead
+      _to[BEND] = 1.2;
+      _to[SINK] = -0.26;
+      _to[NOD] = -0.5;
+      _to[FL] = -0.2 * a.seed;
+      _to[FR] = -0.2 * (1 - a.seed);
     } else if (pose === 'crawl' || pose === 'climb') {
       // hand over hand, and the opposite knee with each: over the ground, or up a wall, a ladder or a rope
       const going = walking || a.move ? 1 : 0,

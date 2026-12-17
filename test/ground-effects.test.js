@@ -225,6 +225,29 @@ test('ground marks keep a hidden first instance, lie on the ground and stop at t
   assert.ok(GROUND_MARKS.earth.decal === false && GROUND_MARKS.earth.rubble);
 });
 
+test('a kind marked onlyBurning marks the ground only when the blow burns', () => {
+  const scene = new Scene();
+  const marks = createGroundMarks({
+    parent: scene,
+    ground: () => 0,
+    groundColor: soil,
+    noise: createNoise(5).tfbm,
+    rubble: { geometry: new BoxGeometry(1, 1, 1), material: new MeshBasicMaterial() },
+    kinds: { ...GROUND_MARKS, gloom: { color: [0.01, 0.01, 0.012], spread: 1.3, rubble: true, onlyBurning: true } },
+    random: seeded(7),
+  });
+  withCanvas(() => marks.build());
+  const [decals, , , rubble] = scene.children;
+  marks.addMark('gloom', 0, 1, 0, 1.2);
+  assert.equal(decals.count, 1, 'darkness that comes and goes leaves no stain');
+  assert.equal(rubble.count, 1, 'and throws no stones');
+  marks.addMark('gloom', 0, 1, 0, 1.2, true);
+  assert.equal(decals.count, 2, 'a burning one scorches');
+  assert.ok(rubble.count > 1, 'and throws stones');
+  marks.addMark('scorch', 2, 1, 0, 1.2);
+  assert.equal(decals.count, 3, 'a kind not marked onlyBurning needs no word');
+});
+
 test('smoke shadows take the columns that matter, lean from the sun and are gone when it does not cast', () => {
   const scene = new Scene();
   const shadows = createSmokeShadows({ parent: scene, noise: createNoise(5).tfbm, columns: 2 });

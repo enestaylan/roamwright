@@ -8,6 +8,7 @@ import { createHash } from '../math/random.js';
 import { withinDetailRange } from '../rendering/detail-range.js';
 import { FIGURE_HEIGHT, RIDER } from '../rendering/figure-skeleton.js';
 import { pending } from '../runtime/figure-orders.js';
+import { createBodySpacing } from './body-spacing.js';
 import { actorNameSeed, createCastActor, homesOf, isActorInPlay, placeActorAtHome, placeCastActor, settleCastPose } from './cast-actors.js';
 
 const DEFAULT_HASH = createHash(0);
@@ -117,6 +118,8 @@ function createHeadlessStage() {
  *   - Draws gathered far bodies as one (`createStillCast`, rendering/cast-still.js): an actor resting at home beyond the near ring
  *   is stilled there and neither posed nor drawn as itself until it is wanted near, moves or is called into a scene.
  *   Out of sight or out of play it is hidden (`hide`), its figure kept out of the scene, and stilled anew when seen again.
+ * @param {{ space: (actors: object[], dt: number) => number } | null} [config.spacing] - Eases apart a scene's bodies that come
+ *   too close each frame (`createBodySpacing`, body-spacing.js, by default); null leaves them where they are put.
  */
 export function createCastManager({
   stage = createHeadlessStage(),
@@ -137,6 +140,7 @@ export function createCastManager({
   sight = {},
   shadows = {},
   still = null,
+  spacing = createBodySpacing(),
 }) {
   const actors = {},
     actorList = [],
@@ -407,6 +411,8 @@ export function createCastManager({
       capped = most < Infinity,
       castLimit = typeof castWithin === 'function' ? castWithin() : castWithin;
     seenAt.length = 0;
+    // a scene's bodies that have come too close are eased apart before they walk on (body-spacing.js)
+    if (spacing) spacing.space(actorList, dt);
     for (let i = 0; i < actorList.length; i++) {
       const a = actorList[i];
       if (!isActorInPlay(a, t, currentSpace, frames, orbitRise)) {

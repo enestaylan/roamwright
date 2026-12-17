@@ -126,7 +126,8 @@ const FLAT = () => 0,
  *   stool, a horse: `a.mount`) or on one knee, with `a.joints` solved; groundUnderKnee(a, size): the ground under a kneeling
  *   figure's forward foot (and into `a.y` under its knee); crossedLeg(a, left): a cross-legged sitter's leg; seatedArms(a, w, lean, freeL, freeR) (freeL, freeR: each arm's share left to the seat, 1 by default; an act takes the rest); onTable(a, left); kneeOf(a, left);
  *   freeKnees(a, thighL, thighR); conformGroundPosture(a, w, target) and groundConformState(): a
- *   crawler's or a lying body's fit to the slope under it.
+ *   crawler's, a lying body's or a ground sitter's fit to the slope under it; groundSeatFit(x, z, yaw, y, size, out): a ground
+ *   sitter's lift for its seat (figure units) and its legs' turn to its heels (radians), into out { hipOffset, legsTurn }.
  */
 function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
   const _seatDrift = {
@@ -312,11 +313,33 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
     a.joints[KNEE_R] = clamp(-thighR, 0, 1.6) * 1.05;
   }
 
-  // Fits crawling (`crawl`) and recumbent (`dead`, `lie`, `prone`) limbs and spine to curved/sloped terrain under the figure.
+  // Fits crawling (`crawl`) and recumbent (`dead`, `lie`, `prone`) limbs and spine to curved/sloped terrain under the figure,
+  // and a figure sitting on the ground (`rest`) to the ground under its seat and its heels.
   const CRAWL_SPAN = 0.82,
     CRAWL_WIDTH = 0.28,
     RECUMBENT_LENGTH = 1.7,
-    RECUMBENT_WIDTH = 0.35;
+    RECUMBENT_WIDTH = 0.35,
+    // Sitting on the ground, in figure units from the figure's origin along its facing: where the buttocks rest (behind) and
+    // where the heels do (ahead); how far a slope may lift or drop the seat, and turn the legs down or up to the heels (radians).
+    GROUND_SEAT_BACK = 0.2,
+    GROUND_HEELS_AHEAD = 0.5,
+    GROUND_SEAT_RISE = 0.3,
+    GROUND_LEGS_TURN = 0.6;
+  // How far a figure sitting on the ground (`rest`) is lifted for the ground under its seat, in figure units, and how far its
+  // thighs turn down for the ground falling away under its heels (up for ground rising), radians: both 0 on flat ground.
+  // Every length scales with the figure, so a tall figure sits like a short one.
+  function groundSeatFit(x, z, yaw, y, size, out) {
+    const sin = Math.sin(yaw),
+      cos = Math.cos(yaw),
+      back = GROUND_SEAT_BACK * size,
+      ahead = GROUND_HEELS_AHEAD * size,
+      seatY = ground(x - sin * back, z - cos * back),
+      heelY = ground(x + sin * ahead, z + cos * ahead);
+    out.hipOffset = clamp((seatY - y) / size, -GROUND_SEAT_RISE, GROUND_SEAT_RISE);
+    out.legsTurn = clamp(Math.atan2(seatY - heelY, back + ahead), -GROUND_LEGS_TURN, GROUND_LEGS_TURN);
+    return out;
+  }
+  const _groundSeat = { hipOffset: 0, legsTurn: 0 };
   function conformGroundPosture(a, w, target) {
     _groundConform.mode = 0;
     _groundConform.crawlPitch = 0;
@@ -334,6 +357,14 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
       _groundConform.mode = 1;
       _groundConform.crawlPitch = _crawlSlope.pitch;
       _groundConform.crawlRoll = _crawlSlope.roll;
+      return target;
+    }
+    if (a.pose === 'rest' && a.cur[LIE] < 0.2) {
+      groundSeatFit(a.x, a.z, a.yaw, a.y, w.size, _groundSeat);
+      if (target === w.stance) target = editable(target);
+      target[HIPS] += _groundSeat.hipOffset;
+      target[THIGH_L] += _groundSeat.legsTurn;
+      target[THIGH_R] += _groundSeat.legsTurn;
       return target;
     }
     if (a.cur[LIE] > 0.2) {
@@ -354,6 +385,7 @@ function createFigureSeat({ ground = FLAT, seatHere = ANY_SEAT } = {}) {
 
   return {
     conformGroundPosture,
+    groundSeatFit,
     freeKnees,
     groundConformState,
     groundUnderKnee,

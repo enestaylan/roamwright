@@ -2,7 +2,9 @@
  * A rope tying people together at the waist, one to the next: from each one's hips to the next one's, hanging slack between
  * them, and going with them as they move. One tube for the whole rope, its points worked out again each tick into the same
  * arrays ({@link module:geometry/sagging-tube}). A figure is read as the engine's actors are: its hips (`pelvis`) where it has
- * them, else its ground position (`x`, `z`, `group.position.y`) and `height`, and the way it faces (`yaw`).
+ * them, else its ground position (`x`, `z`, `group.position.y`) and `height`, and the way it faces (`yaw`). A rope held in the
+ * hand (`hold: 'hand'`) runs from each figure's right hand (`handR`) instead, where it has one. A fixed point (a
+ * `THREE.Vector3` in the world) may be tied in among the people: a line made fast to a rail, or running down into the water.
  * @module
  */
 import * as THREE from 'three';
@@ -27,6 +29,8 @@ export const TIED_ROPE_DEFAULTS = Object.freeze({
   waist: 1.06,
   /** Metres before the hips a knot is tied. */
   knot: 0.12,
+  /** Where a figure has the rope: 'hips' (tied about the waist) or 'hand' (held in the right hand). */
+  hold: 'hips',
   /** The rope's linear colour [r, g, b]. */
   colour: Object.freeze([0.5, 0.42, 0.29]),
   /** The darker of the twist's two strands, as a share of the colour. */
@@ -42,7 +46,7 @@ export const TIED_ROPE_DEFAULTS = Object.freeze({
  * @returns {THREE.Group} The rope; its one mesh casts shadows and is never culled (it is wherever its people are).
  */
 export function createTiedRope(options = {}) {
-  const { most, spanSegments, radialSegments, radius, slack, extraLength, waist, knot, colour, strandShade, roughness } = {
+  const { most, spanSegments, radialSegments, radius, slack, extraLength, waist, knot, hold, colour, strandShade, roughness } = {
     ...TIED_ROPE_DEFAULTS,
     ...options,
   };
@@ -90,6 +94,14 @@ export function createTiedRope(options = {}) {
     for (let i = 0; i < tied.length; i++) {
       const one = tied[i],
         at = ends[i];
+      if (one.isVector3) {
+        at.copy(one);
+        continue;
+      }
+      if (hold === 'hand' && one.handR) {
+        one.handR.getWorldPosition(at);
+        continue;
+      }
       if (one.pelvis) one.pelvis.getWorldPosition(at);
       else at.set(one.x, one.group.position.y + (waist * one.height) / FIGURE_HEIGHT, one.z);
       at.x += Math.sin(one.yaw) * knot;

@@ -277,7 +277,7 @@ function figureActor(
  *   Lead takes an actor and optional across offset (metres). Hold releases the lead. Throw and body wait for a lethal strike
  *   unless the rider is already dead or a recovery pose is supplied. Throw and founder take side (-1 or 1) and outcome
  *   (the rider's landing pose). Body may take headless. Link the figures with linkActors, setDown, unlinkActor,
- *   clearActorLinks (figure-links.js); closeHand, openHand, inHand, takeGear, giveGear (figure-arms.js); reachArm, which leaves an arm a link poses
+ *   clearActorLinks, and hold a fixed point with both hands with gripAt, releaseGrip (figure-links.js); closeHand, openHand, inHand, takeGear, giveGear (figure-arms.js); reachArm, which leaves an arm a link poses
  *   to the link.
  */
 function createFigurePose({
@@ -334,6 +334,8 @@ function createFigurePose({
       steps.mount.actions.poseLeads();
     },
     clearActorLinks: links.clearActorLinks,
+    gripAt: links.gripAt,
+    releaseGrip: links.releaseGrip,
     linkActors: links.linkActors,
     setDown: links.setDown,
     unlinkActor: links.unlinkActor,

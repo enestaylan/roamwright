@@ -38,18 +38,20 @@ const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b
 export function createShipHull({ hash = createHash(), shapes = createUnitShapes() } = {}) {
   // What a strake of her side looks like at a height: tarred and grown with weed below the water, a green band at the
   // waterline and a dark wet band over it, greyed by the weather the higher it stands, each plank its own shade, scraped
-  // pale where fenders rub; `lap` is the tarred seam between strakes.
+  // pale where fenders rub; `lap` is the tarred seam between strakes. A spec's `weather` (1 when not given) scales the greying
+  // and the scrapes: a hull of a wood black through, which sun and salt cannot pale, gives a small one.
   function plankColour(spec, tone, k, butt, y, lap) {
     const wear = 0.93 + 0.12 * hash(k, butt, 211),
+      weather = spec.weather ?? 1,
       [p0, p1, paint] = spec.paint ?? [-1, -1, 0],
       painted = spec.strakes - 1 - k >= p0 && spec.strakes - 1 - k <= p1,
-      weathered = mix(tone, BLEACH, 0.18 + 0.22 * sstep(0, spec.strakes, k));
+      weathered = mix(tone, BLEACH, (0.18 + 0.22 * sstep(0, spec.strakes, k)) * weather);
     let c;
     if (y < -0.06) c = mix(mix(tone, TAR, 0.55), WEED, 0.35 + 0.4 * sstep(-0.1, -1.2, y));
     else if (y < 0.1) c = mix(SLIME, tone, sstep(-0.06, 0.1, y) * 0.6);
     else c = dim(painted ? mix(C(paint), BLEACH, 0.12) : weathered, 0.72 + 0.28 * sstep(0.1, WET + 0.3, y));
     c = lap ? mix(c, TAR, 0.45) : dim(c, wear);
-    return y > 0.1 && y < 0.6 && hash(butt, k, 219) < 0.25 ? mix(c, BLEACH, 0.3) : c; // scrapes where she has lain against quays
+    return y > 0.1 && y < 0.6 && hash(butt, k, 219) < 0.25 ? mix(c, BLEACH, 0.3 * weather) : c; // scrapes where she has lain against quays
   }
 
   // Her shell: both sides lofted through the stations, two rows to a strake (the plank's face and its lapped or caulked edge).
@@ -102,7 +104,7 @@ export function createShipHull({ hash = createHash(), shapes = createUnitShapes(
       const a = corner(j),
         d = corner(j + 1),
         k = spec.far ? j : j >> 1,
-        c = dim(a[1] < 0 ? mix(tone, TAR, 0.6) : mix(tone, BLEACH, 0.15), 0.8 + 0.25 * hash(k, 9, 213));
+        c = dim(a[1] < 0 ? mix(tone, TAR, 0.6) : mix(tone, BLEACH, 0.15 * (spec.weather ?? 1)), 0.8 + 0.25 * hash(k, 9, 213));
       quad(gb, [a[0], a[1], a[2]], [d[0], d[1], d[2]], [-d[0], d[1], d[2]], [-a[0], a[1], a[2]], c);
     }
     if (!spec.windows || spec.far) return;
@@ -283,7 +285,7 @@ export function createShipHull({ hash = createHash(), shapes = createUnitShapes(
     const low = Math.min(lines.deck(z - 0.01), lines.deck(z + 0.01)),
       high = Math.max(lines.deck(z - 0.01), lines.deck(z + 0.01));
     if (high - low < 0.2) return;
-    const tone = mix(C(spec.hull), BLEACH, 0.2),
+    const tone = mix(C(spec.hull), BLEACH, 0.2 * (spec.weather ?? 1)),
       toWaist = z < 0 ? 1 : -1,
       face = z + toWaist * 0.04,
       reach = y => lines.inner(face, y) - 0.04,
@@ -328,7 +330,7 @@ export function createShipHull({ hash = createHash(), shapes = createUnitShapes(
       const x0 = ends[i],
         x1 = ends[i + 1];
       if (x1 - x0 < 0.2) continue;
-      gb.box((x0 + x1) / 2, rail, z, x1 - x0, 0.08, 0.12, mix(tone, BLEACH, 0.3)); // the breast rail, broken where a gangway comes up
+      gb.box((x0 + x1) / 2, rail, z, x1 - x0, 0.08, 0.12, mix(tone, BLEACH, 0.3 * (spec.weather ?? 1))); // the breast rail, broken where a gangway comes up
       const posts = Math.max(1, Math.round((x1 - x0) / 0.8));
       for (let k = 0; k <= posts; k++) gb.box(lerp(x0 + 0.05, x1 - 0.05, k / posts), high, z, 0.08, rail - high, 0.08, dim(tone, 0.85)); // its stanchions
     }
@@ -363,7 +365,7 @@ export function createShipHull({ hash = createHash(), shapes = createUnitShapes(
       if (z1 - z0 < 0.01) continue;
       const zm = (z0 + z1) / 2,
         d0 = lines.deck(zm),
-        inner = dim(mix(tone, BLEACH, 0.15), 0.85 + 0.2 * hash(i, 3, 212));
+        inner = dim(mix(tone, BLEACH, 0.15 * (spec.weather ?? 1)), 0.85 + 0.2 * hash(i, 3, 212));
       for (const s of [-1, 1]) {
         // the inner face follows her side as it leans out at the ends: from just under the deck to the rail
         const within = (z, u, dy) => {
@@ -384,7 +386,16 @@ export function createShipHull({ hash = createHash(), shapes = createUnitShapes(
         }
       }
     }
-    alongSide(hull, lines, -L, L, z => lines.frame(z, 1), 0.13 * Math.min(1, spec.rail), mix(tone, BLEACH, 0.35), -0.03); // the cap rail, worn pale by hands
+    alongSide(
+      hull,
+      lines,
+      -L,
+      L,
+      z => lines.frame(z, 1),
+      0.13 * Math.min(1, spec.rail),
+      mix(tone, BLEACH, 0.35 * (spec.weather ?? 1)),
+      -0.03,
+    ); // the cap rail, worn pale by hands
   }
 
   // The bottom of an open boat at height y, from stem to stern and out to her planking: her shell is drawn from outside only,

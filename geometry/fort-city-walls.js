@@ -296,7 +296,7 @@ export function createCityFortification(options = {}) {
         gate = p.gates.find(one => one.side === leg.gate);
       let at;
       if (gate?.at) at = Math.max(0, Math.min(length, ((gate.at[0] - ax) * dx + (gate.at[1] - av) * dv) / length));
-      wallSide(K, leg.a, leg.b, col, gate && { at, ajar: gate.ajar }, i > 0 && !p.outline[i - 1].open);
+      wallSide(K, leg.a, leg.b, col, gate && { at, ajar: gate.ajar, side: gate.side }, i > 0 && !p.outline[i - 1].open);
     }
   }
 
@@ -306,7 +306,7 @@ export function createCityFortification(options = {}) {
     const front = p.inland ? 0 : 6;
     const gate = (side, at) => {
       const g = p.gates.find(one => one.side === side);
-      return g && { at: at(g), ajar: g.ajar };
+      return g && { at: at(g), ajar: g.ajar, side: g.side };
     };
     for (const g of p.gates) noteGate(K, g, p.wallWalk ? greatGateMouth(g) : ownGateMouth(p));
     if (p.outline) return outlineWalls(K);

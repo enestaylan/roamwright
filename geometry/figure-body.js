@@ -113,6 +113,7 @@ function buildBody(kit, L, seed, lod) {
   body.skw = [];
   body.tg = [];
   const w = L.w || 1,
+    gaunt = L.gaunt || 0, // starved: 0 to 1 (figure-trunk.js, figure-limbs.js)
     fem = L.fem ?? L.garb === 'gown',
     { skin, shade, lips, sheen } = skinOf(L, fem, kit.skinTone);
   body.tagCol = skin;
@@ -133,7 +134,7 @@ function buildBody(kit, L, seed, lod) {
     sx = 0.172 * sw + 0.03,
     lx = 0.085 * w + 0.012,
     worn = L.bare ? null : (WORN[L.garb] ?? WORN.cloth),
-    trunk = trunkOf({ w, fem, bare: L.bare, belly: L.belly, seed, ...worn }, sx, shoulderOf({ w, fem, bare: L.bare }), lod);
+    trunk = trunkOf({ w, fem, bare: L.bare, belly: L.belly, gaunt, seed, ...worn }, sx, shoulderOf({ w, fem, bare: L.bare, gaunt }), lod);
   const rand = mulberry32(seed), // this person's own run of chances: their face is drawn from it,
     styled = mulberry32(seed ^ 0x9e3779b9); //   and their hair from another, so that a change to one leaves the other be
   const fur = C(L.fur ?? 0x5a4632);
@@ -160,6 +161,7 @@ function buildBody(kit, L, seed, lod) {
     leather: C(0x2c2018),
     fem,
     w,
+    gaunt,
     sw,
     sx,
     HY: NECK_TOP,

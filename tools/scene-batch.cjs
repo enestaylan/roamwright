@@ -97,7 +97,7 @@ async function runSceneBatch(driver, { argv = [], routeFor, quality = 'high' } =
   );
 
   for (const spec of specs) {
-    if (driver.yieldIfGate && (await driver.yieldIfGate({ page })).yielded) {
+    if (driver.yieldTurn && (await driver.yieldTurn({ page })).yielded) {
       bootDone = false;
       currentRoute = null;
     }

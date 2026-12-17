@@ -119,7 +119,7 @@ function makeRig(joints, feet, options) {
   };
 }
 
-const _free = { dy: 0, dz: 0, pitch: 0, roll: 0, hips: 0, chest: 0, legs: null };
+const _free = { dy: 0, dz: 0, pitch: 0, roll: 0, flip: 0, hips: 0, chest: 0, legs: null };
 
 // Diagonal leg partner index (fore-left <-> hind-right, fore-right <-> hind-left) so wheeling steps never lift two hooves on one side.
 const DIAGONAL_PARTNER = [3, 2, 1, 0];
@@ -127,6 +127,8 @@ const DIAGONAL_PARTNER = [3, 2, 1, 0];
 // Moves a beast's body and legs forward by deltaSeconds. The placement describes where it stands: { x, y, z, yaw, s: its size, ground: (x, z) => height, or null on a
 // floor }. The optional pose describes its posture: { dy, dz, pitch, roll, hips, chest } shift and turn the body (a crouch, a sit), and legs[k], where
 // given, takes a foot off the ground to a place of its own: { y, z, a3, a4, w } in the body's frame (a leap, a beast lying down).
+// flip (0 to 1) turns the body over about its root onto its back, the legs going with it: they are solved as if it stood, so
+// the feet the legs hold go up over it (a beast thrown on its back); dy lowers it to lie on its back.
 function stepRig(rig, placement, deltaSeconds, pose = _free) {
   const s = placement.s,
     sin = Math.sin(placement.yaw),
@@ -281,7 +283,7 @@ function stepRig(rig, placement, deltaSeconds, pose = _free) {
   rig.y = banked ? rootY * cosBank - joints[0][1] : rootY - joints[0][1];
   bones[0].position.set(banked ? -rootY * sinBank : 0, banked ? rootY * cosBank : rootY, rootZ);
   bones[0].rotation.x = pitch;
-  bones[0].rotation.z = banked ? bank : 0;
+  bones[0].rotation.z = (banked ? bank : 0) + Math.PI * (pose.flip || 0);
   bones[BONE.chest].rotation.x = chest;
   bones[BONE.hips].rotation.x = hips;
   for (let k = 0; k < 4; k++) {

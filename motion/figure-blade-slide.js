@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { sstep } from '../math/scalar.js';
 import { ITEM_L, ITEM_R, STOWED } from './figure-bones.js';
+import { ONE_HAND_DRAGS } from './figure-body-links.js';
 const _sheath = new THREE.Matrix4(), // scratch
   _held = new THREE.Matrix4(),
   _inv = new THREE.Matrix4(),
@@ -150,7 +151,7 @@ function createBladeSlide({ reachArm }) {
   // The rear hand meets a second point on the same hilt once the drawing hand has cleared the sheath.
   function supportBlade(a, inHand, dt) {
     const held = a.hold;
-    if (!a.armed || a.mount || a.drop || a.carryingProp || a.hosting?.kind === 'ankleDrag' || a.act || !a.gripL || a.def?.look.onearm) {
+    if (!a.armed || a.mount || a.drop || a.carryingProp || ONE_HAND_DRAGS[a.hosting?.kind] || a.act || !a.gripL || a.def?.look.onearm) {
       if (a.slide) a.slide.support = 0;
       return;
     }

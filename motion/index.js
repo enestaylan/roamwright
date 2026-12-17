@@ -17,6 +17,7 @@ export { createFigurePose, figureActor } from './figure-pose.js';
 export { restOnSide } from './figure-rest.js';
 export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
+export { BODY_SPACING, createBodySpacing } from './body-spacing.js';
 export { horsePose } from './animal-bearing.js';
 export { forgetStillHorses, readyStillHorses, stillHorse } from './animal-horse-still.js';
 export { visitSkinnedVertices } from './skin-vertices.js';
