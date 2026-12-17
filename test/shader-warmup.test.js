@@ -90,3 +90,61 @@ test('deferUse skips synchronous useProgram inside poll and hands ready programs
   assert.deepEqual(scheduled, [firstProgram, secondProgram], 'ready programs are forwarded to scheduleUse');
   warmup.dispose();
 });
+
+test('compiledPaced prepares the scene a slice at a time, into its target each time, and skips what was taken away', async () => {
+  const { renderer, scene, linked } = fixture();
+  for (const name of ['third', 'fourth', 'fifth']) {
+    const mesh = scene.children[0].clone();
+    mesh.material = new THREE.MeshStandardMaterial({ name });
+    mesh.name = name;
+    scene.add(mesh);
+  }
+  const into = { name: 'scene target' },
+    slices = [];
+  let clock = 0,
+    target = null;
+  renderer.getRenderTarget = () => target;
+  renderer.getActiveCubeFace = () => 0;
+  renderer.getActiveMipmapLevel = () => 0;
+  renderer.setRenderTarget = t => (target = t);
+  const compile = renderer.compile;
+  renderer.compile = group => {
+    const names = [];
+    slices.push({ names, target });
+    return compile({
+      traverse: visit =>
+        group.traverse(object => {
+          names.push(object.name);
+          clock += 3; // each program 3 ms of the thread
+          visit(object);
+        }),
+    });
+  };
+  const warmup = createShaderWarmup({ renderer, scene, camera: new THREE.PerspectiveCamera(), pollIntervalMs: 1 });
+  let pauses = 0;
+  const done = warmup.compiledPaced(scene, undefined, scene, into, {
+    budgetMs: 5,
+    now: () => clock,
+    pause: async () => {
+      if (++pauses === 1) scene.remove(scene.getObjectByName('fourth')); // a step took it away meanwhile
+    },
+  });
+  await new Promise(resolve => setTimeout(resolve, 5));
+  for (const program of renderer.info.programs) linked.add(program);
+  await done;
+  assert.deepEqual(
+    slices.map(s => s.names),
+    [
+      ['first', 'second'],
+      ['third', 'fifth'],
+    ],
+    'two programs a slice (5 ms each), the one taken away not compiled',
+  );
+  assert.ok(
+    slices.every(s => s.target === into),
+    'each slice compiled into the target its programs draw into',
+  );
+  assert.equal(target, null, 'the target restored after each slice');
+  assert.equal(pauses, 1);
+  warmup.dispose();
+});
