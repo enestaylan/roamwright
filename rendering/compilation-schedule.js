@@ -4,6 +4,10 @@
  * flag to `beginCompiles` and submit shader programs together. During play, omit
  * the flag to follow the application's incremental schedule. The roots can be one
  * subtree or several disjoint subtrees that share a lighting environment.
+ * `beginWarm()`, which starts the scene's compiles while the next loading step runs, calls
+ * `beginCompiles(scene, false, false, undefined, true)`: its last argument asks for them a slice at a
+ * time (a shader warm-up's `compiledPaced`), so no one task holds the whole scene's; the programs it
+ * added are put to use once they have linked.
  */
 export function createCompilationSchedule({ renderer, scene, beginCompiles, putToUse, useProgram, timeoutMs = 20000, onError = () => {} }) {
   let warmed = false;
@@ -14,10 +18,10 @@ export function createCompilationSchedule({ renderer, scene, beginCompiles, putT
     if (warmed) return;
     const known = new Set(programs());
     try {
-      const done = beginCompiles(scene, warmed);
-      const added = addedSince(known);
+      // sliced, its programs are added as it goes: those it added are known once it is done
+      const done = beginCompiles(scene, warmed, false, undefined, true);
       return Promise.resolve(done)
-        .then(() => putToUse(added.filter(program => programs().includes(program))))
+        .then(() => putToUse(addedSince(known)))
         .catch(onError);
     } catch (error) {
       onError(error);

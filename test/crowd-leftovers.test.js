@@ -289,6 +289,14 @@ test('createCrowdLifecycle appends incrementally in batchCrowds and batchCrowdsP
       active.groups = all.slice();
       return active;
     },
+    *appendCrowdSteps(_fars, all, plan) {
+      yield 'distant';
+      yield 'look 0';
+      events.push(['steps', all.length, plan.added]);
+      active.groupCount = all.length;
+      active.groups = all.slice();
+      return active;
+    },
     dropCrowdBatches() {
       active = null;
       events.push(['drop']);
@@ -307,15 +315,17 @@ test('createCrowdLifecycle appends incrementally in batchCrowds and batchCrowdsP
   lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'b');
   lifecycle.batchCrowds();
   lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'b');
-  await lifecycle.batchCrowdsPaced(async () => {}, 2);
-  assert.equal(uploadYields, 1, 'yieldUpload used for pose append band');
+  let breaths = 0;
+  await lifecycle.batchCrowdsPaced(async () => breaths++, 2);
+  assert.equal(uploadYields, 3, 'a frame given back after the pose append band and after each of the two steps of the commit');
+  assert.equal(breaths, 4, 'a breath after the plan, after its pose rows, either side of the press form, none in the commit');
   assert.equal(lifecycle.releaseSpace('b'), 2);
   assert.deepEqual(events, [
     ['build', 1],
     ['set', 1],
     ['append', 2, 1],
     ['set', 2],
-    ['append', 3, 1],
+    ['steps', 3, 1],
     ['set', 3],
     ['build', 1],
     ['set', 1],
