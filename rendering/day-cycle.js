@@ -8,12 +8,13 @@
 import * as THREE from 'three';
 import { acesToColor } from '../math/color.js';
 import { approachPhase } from '../math/periodic.js';
-import { clamp, lerp, sstep } from '../math/scalar.js';
+import { lerp, sstep } from '../math/scalar.js';
 import { sampleAtmosphereHorizon } from './atmosphere.js';
 import { DEFAULT_DAY_CYCLE, DEFAULT_DAY_SPACE, DEFAULT_DAY_STATE, createDayCycleState, resolveSkyPalette } from './day-cycle-defaults.js';
 import { createHazeFollower, createSunMoonCycle, moonShine } from './daylight.js';
 import { layOwnLight, layOwnSky } from './own-sky.js';
 import { createFogFarClipper, flightFogDensity } from './fog-far.js';
+import { layRidges, spaceRidges } from './far-ridges.js';
 import { createShadowSnap, fitOrthographicShadow } from './shadow-alignment.js';
 import { updateMatteEnvironment } from './surface-light.js';
 import { createTwilight } from './twilight.js';
@@ -413,21 +414,7 @@ export function createDayCycle({
 
     if (u) {
       const enclosed = indoorRoom || !!sp.flightRoom || !!sp.ceiling;
-      const ridges = getRidges
-        ? getRidges(sp, enclosed)
-        : enclosed
-          ? null
-          : sp.flyable
-            ? sp.env?.ridges
-            : (sp.env?.ridges ?? defaultRidges);
-      if (ridges) {
-        const lensBoost = mode === 'scene' ? 1 + 0.16 * clamp((56 - camera.fov) / 32, 0, 1) : 1;
-        u.uRidges.value.set(ridges.strength * lensBoost, ridges.seed, ridges.scale, ridges.mist);
-        u.uRidgeTint.value.setRGB(ridges.tint[0], ridges.tint[1], ridges.tint[2]);
-        u.uViewerXZ.value.set(camera.position.x / 6000, camera.position.z / 6000);
-      } else {
-        u.uRidges.value.set(0, 0, 1, 0);
-      }
+      layRidges(u, getRidges ? getRidges(sp, enclosed) : spaceRidges(sp, enclosed, defaultRidges), camera, mode === 'scene');
     }
 
     _atmosParams.sunDir = env.sunDir;
