@@ -22,6 +22,8 @@ import {
   townLots,
 } from '../index.js';
 import { townFrame } from '../geometry/land-town-ground.js';
+import { rectanglePenetration } from '../math/rectangles.js';
+import { alignmentGap, alignmentOf, townBlocks } from '../geometry/town-blocks.js';
 
 const shapes = createUnitShapes(createNoise(11).fbm);
 const houseKit = createHouseKit({ shapes });
@@ -524,4 +526,109 @@ test('a town told to keep fewer lots leaves the rest open, back lots first, with
   assert.equal(kept.filter(lot => !lot.open).length, keep, 'exactly as many built as asked');
   const opened = kept.filter((lot, i) => lot.open && !all[i].open);
   assert.ok(opened.filter(lot => lot.street).length < opened.length / 2, 'back lots are opened before street frontages');
+});
+
+test("lots press into no other lot, way, canal reserve, square or kept ground, front their canals and stand to their blocks' grids", () => {
+  // the sample town turned off its frame's axes by a diagonal street and a canal, with an older grid among its back lots
+  const plan = {
+    ...SAMPLE_PLAN,
+    canals: [
+      {
+        id: 'cut',
+        width: 8,
+        towpath: 3,
+        margin: 4,
+        pts: [
+          [-100, 20],
+          [100, 60],
+        ],
+      },
+    ],
+    town: {
+      ...SAMPLE_PLAN.town,
+      oldGrid: { yaw: 0.5, share: 0.5 },
+      streets: [
+        ...SAMPLE_PLAN.town.streets,
+        {
+          id: 'slant',
+          w: 7,
+          pts: [
+            [-100, 170],
+            [40, 100],
+          ],
+        },
+      ],
+      districts: SAMPLE_PLAN.town.districts.map(d => ({ ...d, lanes: 70, alleys: 80 })), // room behind the fronts for back lots
+    },
+  };
+  const laid = layTown(plan, mulberry32(9)),
+    lots = townLots(laid, mulberry32(9)),
+    rect = ({ u, v, w, d, du, dv }) => ({ u, v, au: -dv, av: du, hw: w / 2, hd: d / 2 }),
+    rects = lots.map(rect);
+  const leg = ([u0, v0], [u1, v1], half) => {
+    const len = Math.hypot(u1 - u0, v1 - v0);
+    return { u: (u0 + u1) / 2, v: (v0 + v1) / 2, au: (u1 - u0) / len, av: (v1 - v0) / len, hw: len / 2 + half, hd: half };
+  };
+  const ways = laid.lines.flatMap(l => l.pts.slice(1).map((b, i) => leg(l.pts[i], b, l.w / 2)));
+  ways.push(leg(...plan.canals[0].pts, 4 + 1.15 + 3 + 4));
+  const areas = [...laid.squares, ...laid.kept].filter(a => !a.r).map(({ u, v, w, d }) => ({ u, v, au: 1, av: 0, hw: w / 2, hd: d / 2 }));
+  rects.forEach((a, i) => {
+    for (let j = i + 1; j < rects.length; j++)
+      if (!lots[i].ring || !lots[j].ring) assert.ok(rectanglePenetration(a, rects[j]) <= 0.1, `lots ${i} and ${j}`);
+    for (const b of [...ways, ...areas]) assert.ok(rectanglePenetration(a, b) <= 0.1, `lot ${i} on a way`);
+  });
+  assert.ok(lots.filter(lot => lot.street === 'cut').length >= 10, 'houses front the canal');
+  // each lot squared to a street's or the canal's leg (the block's alignment), or a lane row to its block's: none to a
+  // way of its own between, so neighbours stand square to each other
+  const square = (a, b) => {
+    const turn = Math.abs(Math.atan2(a.au * b.av - a.av * b.au, a.au * b.au + a.av * b.av)) % (Math.PI / 2);
+    return Math.min(turn, Math.PI / 2 - turn) < 1e-9;
+  };
+  const frontages = laid.lines.filter(l => l.kind === 'street').flatMap(l => l.pts.slice(1).map((b, i) => leg(l.pts[i], b, 1)));
+  frontages.push(leg(...plan.canals[0].pts, 1));
+  const back = lots.filter(lot => lot.faces === 'court');
+  assert.ok(back.length > 20);
+  for (const lot of lots.filter(lot => !lot.ring && !lot.older))
+    assert.ok(frontages.some(b => square(rect(lot), b)) || square(rect(lot), { au: 1, av: 0 }), 'squared to a frontage');
+  const turn = lot => Math.atan2(lot.dv, lot.du);
+  let near = 0,
+    off = 0;
+  const newer = lots.filter(lot => !lot.older);
+  newer.forEach((a, i) =>
+    newer.slice(i + 1).forEach(b => {
+      if (Math.hypot(a.u - b.u, a.v - b.v) >= 15) return;
+      const d = Math.abs(turn(a) - turn(b)) % (Math.PI / 2);
+      near++;
+      off += Math.min(d, Math.PI / 2 - d) > 0.14;
+    }),
+  );
+  assert.ok(off < near * 0.15, `${off} of ${near} neighbouring lots turned to each other`);
+  // the older grid keeps whole small blocks: its lots together, all square to it
+  const older = lots.filter(lot => lot.older);
+  assert.ok(older.length > 5, `${older.length} lots keep the older grid`);
+  for (const lot of older) assert.ok(square(rect(lot), { au: Math.cos(-0.5), av: Math.sin(-0.5) }), 'squared to the older grid');
+  const lone = older.filter(lot => !older.some(other => other !== lot && Math.hypot(other.u - lot.u, other.v - lot.v) < 15));
+  assert.ok(lone.length <= older.length * 0.1, `${lone.length} of ${older.length} older lots stand alone`);
+});
+
+test('a town plan is cut into blocks by its streets, each squared to its longest frontages, the town over', () => {
+  assert.ok(Math.abs(alignmentGap(0.1, Math.PI / 2 - 0.1) - 0.2) < 1e-12, 'a quarter turn apart is square');
+  assert.ok(Math.abs(alignmentOf(-1, 0)) < 1e-12 && Math.abs(alignmentOf(0, 1)) < 1e-12);
+  const laid = layTown(SAMPLE_PLAN, mulberry32(1337)),
+    blocks = townBlocks(
+      laid,
+      laid.lines.filter(l => l.kind === 'street'),
+    );
+  // either side of the avenue, a block of its own, squared to it
+  const main = laid.lines.find(l => l.id === 'avenue');
+  const left = blocks.sideBlock(main.pts, 0, 1, main.w, 40),
+    right = blocks.sideBlock(main.pts, 0, -1, main.w, 40);
+  assert.ok(left >= 0 && right >= 0 && left !== right);
+  assert.ok(blocks.blockAt(0.5, 46) < 0, 'the street itself is no block');
+  const along = alignmentOf(main.pts[1][0] - main.pts[0][0], main.pts[1][1] - main.pts[0][1]);
+  for (const block of [left, right]) {
+    assert.ok(alignmentGap(blocks.alignment(block, along + 0.1), along) < 1e-12, 'a frontage a little off is squared to it');
+    assert.ok(alignmentGap(blocks.alignment(block, along + 0.6), along + 0.6) < 1e-12, 'one far off keeps its own');
+    assert.ok(blocks.size(block) > 100);
+  }
 });

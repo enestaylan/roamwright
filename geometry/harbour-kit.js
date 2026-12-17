@@ -281,7 +281,9 @@ export function createHarbourKit(options = {}) {
   // moored alongside and vessels riding at anchor offshore. `fishing` and `riding` are the boats' lengths in metres, [least,
   // spread] (a lake's smaller craft); `anchorage`, how far out the riding vessels lie, [least, spread]; `alongside`, metres
   // between the boats moored along the quay, [least, spread] (a crowded quay's are close); `riders`, how many ride at anchor;
-  // `edge`, where the quay's edge lies along the frame's inland axis (a quay run set forward of or back from the line).
+  // `keepOff`, discs of water the riders keep off, `[along, out, radius]` in metres (an island or a reef in the anchorage: a
+  // rider drawn inside one is moved out to its rim); `edge`, where the quay's edge lies along the frame's inland axis (a quay
+  // run set forward of or back from the line).
   function harbourGear(
     kit,
     rng,
@@ -299,6 +301,7 @@ export function createHarbourKit(options = {}) {
       riding = [11, 8],
       alongside = [26, 34],
       riders = 6,
+      keepOff = [],
       edge = 0,
     },
   ) {
@@ -332,8 +335,18 @@ export function createHarbourKit(options = {}) {
     };
     for (let x = x0 + 14; x < x1 - 14; x += alongside[0] + rng() * alongside[1])
       if (!spare(x)) ride(x, 5.6 + rng() * 1.2, sea, Math.PI / 2, fishing[0] + rng() * fishing[1], rng() < 0.5, true);
-    for (let k = 0; k < riders; k++)
-      ride(x0 + rng() * (x1 - x0), anchorage[0] + rng() * anchorage[1], sea, rng() * 6.28, riding[0] + rng() * riding[1], true);
+    for (let k = 0; k < riders; k++) {
+      let x = x0 + rng() * (x1 - x0),
+        z = anchorage[0] + rng() * anchorage[1];
+      for (const [cx, cz, r] of keepOff) {
+        const d = Math.hypot(x - cx, z - cz);
+        if (d >= r) continue;
+        const out = d > 0.01 ? r / d : 0;
+        x = out ? cx + (x - cx) * out : cx;
+        z = out ? cz + (z - cz) * out : cz - r; // drawn on its middle: to the rim on the quay's side
+      }
+      ride(x, z, sea, rng() * 6.28, riding[0] + rng() * riding[1], true);
+    }
     return goods;
   }
 
