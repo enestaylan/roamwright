@@ -84,9 +84,13 @@ export function parseRoutePath(path, slugFn = defaultSlug) {
  * @param {number} [options.pollMs=250] Milliseconds between address-bar sync polls.
  * @param {object} [options.host=globalThis] Host exposing `location`, `history`, `document`, `window`, `performance`, `setInterval`, `clearInterval`, `setTimeout`.
  * @returns {{ startPath: string | null, forgetAddress: () => void, shownPath: () => string,
- *   start: (crossing?: boolean) => () => void, follow: (path: string, options?: { afterArrival?: boolean }) => void }}
+ *   start: (crossing?: boolean) => () => void, follow: (path: string, options?: { afterArrival?: boolean }) => void,
+ *   sync: () => void }}
  *   `follow(path)` goes to `path` at once and holds the address bar on it for the settle window (a page shown before any world
  *   is entered); with `afterArrival` it is followed as a deep link is, on the first active poll after the arrival delay.
+ *   `sync()` writes the address bar now for what is shown, as the poll would on its next tick: call it after a click changed the
+ *   view at once (a page opened from a panel), so the address changes in the same task as the view. A settle window does not
+ *   delay it and runs on; a deep link still to arrive, or a world not active, leaves the address as it is.
  */
 export function createUrlRouter({
   basePath,
@@ -150,14 +154,7 @@ export function createUrlRouter({
         return;
       }
       if (perf.now() < state.heldUntil || isTransitioning()) return;
-      const p = getCurrentPath();
-      const mode = consumeHistoryMode();
-      if (p !== state.shown) {
-        state.shown = p;
-        if (mode.push) hist?.pushState?.(mode.state, '', state.base + p);
-        else hist?.replaceState?.(mode.state, '', state.base + p);
-        if (doc) doc.title = getTitle(p);
-      }
+      write();
     }, pollMs);
 
     const handlePop = () => {
@@ -185,5 +182,23 @@ export function createUrlRouter({
     onNavigate(path);
   }
 
-  return { startPath, forgetAddress, shownPath, start, follow };
+  // Writes what is shown unless the address bar already holds it: a new step of history when the next update is one.
+  function write() {
+    const p = getCurrentPath();
+    const mode = consumeHistoryMode();
+    if (p === state.shown) return;
+    state.shown = p;
+    if (mode.push) hist?.pushState?.(mode.state, '', state.base + p);
+    else hist?.replaceState?.(mode.state, '', state.base + p);
+    if (doc) doc.title = getTitle(p);
+  }
+
+  // For a view a click changed at once: written in the same task as the view, not on the poll's next tick nor after a settle
+  // window (which runs on). A deep link still to arrive is left to arrive.
+  function sync() {
+    if (!isActive() || state.pending !== null) return;
+    write();
+  }
+
+  return { startPath, forgetAddress, shownPath, start, follow, sync };
 }
