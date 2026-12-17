@@ -16,6 +16,7 @@ import { layOwnLight, layOwnSky } from './own-sky.js';
 import { createFogFarClipper, flightFogDensity } from './fog-far.js';
 import { createShadowSnap, fitOrthographicShadow } from './shadow-alignment.js';
 import { updateMatteEnvironment } from './surface-light.js';
+import { createTwilight } from './twilight.js';
 
 const wrapped = value => value - Math.floor(value);
 
@@ -39,7 +40,8 @@ export const luminanceOf = color => 0.2126 * color.r + 0.7152 * color.g + 0.0722
  * @param {object} [options.clock] Clock settings (`start`, `startDay`, `dayLength`, `nightRate`, `clockTurn`, `sceneGlide`, `lunarMonth`).
  * @param {object} [options.orbit] Sun/moon orbital geometry (`sunRise`, `sunOffset`, `sunTilt`, `moonEast`, `moonRise`, `moonOffset`, `moonTilt`).
  * @param {Record<string, [number, number, number] | THREE.Color>} [options.palette] Linear RGB sky, light, overcast, and dust palette overrides.
- * @param {object} [options.lighting] Light intensities and indoor scaling (`sunStrength`, `moonStrength`, `moonDark`, `moonBlue`, `noonLight`, `fullMoonNight`, `roomNight`, `roomBounce`, `roomUnshadedSun`, `sceneNightAmbient`).
+ * @param {object} [options.lighting] Light intensities and indoor scaling (`sunStrength`, `moonStrength`, `moonDark`, `moonBlue`, `twilightFill`, `noonLight`, `fullMoonNight`, `roomNight`, `roomBounce`, `roomUnshadedSun`, `sceneNightAmbient`).
+ * @param {object} [options.twilight] Twilight shaping after sunset and before sunrise (twilight.js `DEFAULT_TWILIGHT`).
  * @param {object} [options.shadow] Directional shadow frustum settings (`range`, `near`, `far`, `distance`, `mapSize`, `bias`, `normalBias`, `focusStep`, `every`).
  * @param {{ strength: number, seed: number, scale: number, mist: number, tint: [number, number, number] } | null} [options.defaultRidges] Fallback far-ridge silhouette descriptor for non-flyable open spaces.
  * @param {() => object} [options.getSpace] Returns the active space/region descriptor (`flyable`, `ground`, `water`, `waterLevel`, `env`, `weather`, `cx`, `cz`, `rim`, `ceiling`, `flightRoom`).
@@ -75,6 +77,7 @@ export function createDayCycle({
   palette = {},
   lighting = {},
   shadow = {},
+  twilight = {},
   defaultRidges = DEFAULT_DAY_CYCLE.defaultRidges,
   getSpace = () => DEFAULT_DAY_SPACE,
   getState = () => DEFAULT_DAY_STATE,
@@ -88,6 +91,7 @@ export function createDayCycle({
   const shadowInit = { ...DEFAULT_DAY_CYCLE.shadow, ...shadow };
   const sky = resolveSkyPalette(palette);
   const env = createDayCycleState(clockCfg);
+  const { update: layTwilight } = createTwilight(sky, twilight);
 
   const hemi = new THREE.HemisphereLight(0xbfd4ff, 0x6b5c48, 1);
   scene.add(hemi);
@@ -236,6 +240,11 @@ export function createDayCycle({
       .lerp(sky.goldHor, low * 0.8)
       .lerp(sky.duskHor, dusk * 0.78 * sstep(-0.3, 0.0, sy));
     env.sunCol.copy(sky.sunLow).lerp(sky.sunNoon, sstep(0.08, 0.6, sy));
+    // After sunset the sky's own light: a deep blue, lighter toward the afterglow, fading to night by astronomical twilight's
+    // end. The sky, its reflection and the haze see the glow and low-sun shading the twilight leaves (skyDusk, skyLow).
+    const tw = layTwilight(sy, env.zenith, env.horizon);
+    const skyDusk = dusk * tw.duskShare;
+    const skyLow = Math.max(low, tw.arch);
 
     const wet = env.wet;
     if (wet > 0) {
@@ -256,7 +265,8 @@ export function createDayCycle({
     const ownLight = own?.followHour ? lerp(1, own.light ?? 1, day) : (own?.light ?? 1);
     const sunI = lightCfg.sunStrength * sstep(-0.04, 0.3, sy) * (1 - 0.8 * wet) * (1 - 0.62 * dust) * ownLight;
     const moonUp = sstep(-0.05, 0.25, env.moonDir.y) * moonShine(env.moonLit);
-    const moonI = lightCfg.moonStrength * moonUp * (1 - day) * (1 - 0.85 * wet) * (1 - 0.7 * dust) * ownLight;
+    // the moon's light tells only as the twilight's own fades: in the blue hour the sky outshines it
+    const moonI = lightCfg.moonStrength * moonUp * tw.moonShare * (1 - day) * (1 - 0.85 * wet) * (1 - 0.7 * dust) * ownLight;
     if (surfaceUniforms?.uSunLight) surfaceUniforms.uSunLight.value = sunI >= moonI ? 1 : 0;
     if (sunI >= moonI) {
       env.lightDir.copy(env.sunDir);
@@ -276,6 +286,8 @@ export function createDayCycle({
 
     let ambIntensity = lerp(0.7, 0.95, day) * (1 - 0.22 * low) + (mode === 'scene' ? lightCfg.sceneNightAmbient * (1 - day) : 0);
     ambIntensity *= lerp(lightCfg.moonDark + (1 - lightCfg.moonDark) * moonUp, 1, day);
+    // the twilight sky's own soft light, which the moon's takes over as the sky darkens
+    ambIntensity += lightCfg.twilightFill * tw.under * (1 - tw.moonShare);
     hemi.color.lerp(sky.moon, lightCfg.moonBlue * moonUp * (1 - day));
     if (wet > 0) {
       hemi.color.lerp(sky.ovAmb, wet * 0.7 * day);
@@ -343,10 +355,10 @@ export function createDayCycle({
       u.uZenith.value.copy(env.zenith);
       u.uHorizon.value.copy(env.horizon);
       u.uSunCol.value.copy(env.sunCol);
-      u.uNight.value = env.night;
-      u.uDusk.value = dusk;
+      u.uNight.value = tw.dark;
+      u.uDusk.value = skyDusk;
       u.uDay.value = day;
-      u.uLow.value = low;
+      u.uLow.value = skyLow;
       u.uTime.value = elapsed;
       u.uCloud.value = cloudThreshold;
       u.uWet.value = wet;
@@ -423,8 +435,8 @@ export function createDayCycle({
     _atmosParams.horizon = env.horizon;
     _atmosParams.sunCol = env.sunCol;
     _atmosParams.day = day;
-    _atmosParams.low = low;
-    _atmosParams.dusk = dusk;
+    _atmosParams.low = skyLow;
+    _atmosParams.dusk = skyDusk;
     camera.getWorldDirection(_lookDir);
     sampleAtmosphereHorizon(_lookDir.x, _lookDir.z, _atmosParams, env.fog);
     if (surfaceUniforms?.uSky) surfaceUniforms.uSky.value.copy(env.fog).multiplyScalar(0.55);
@@ -437,8 +449,8 @@ export function createDayCycle({
       _hazeAtmos.glowDir = u ? u.uGlowDir.value : null;
       _hazeAtmos.directExposure = env.direct ? exposure : 0;
       _hazeAtmos.day = day;
-      _hazeAtmos.low = low;
-      _hazeAtmos.dusk = dusk;
+      _hazeAtmos.low = skyLow;
+      _hazeAtmos.dusk = skyDusk;
       _hazeAtmos.dust = dust;
       hazeCfg.setHaze(env.sunDir, hazeBase(dt, sp), !!sp.flyable, env.zenith, env.sunCol, lowHaze, sp.cx, sp.cz, sp.rim, _hazeAtmos);
     }

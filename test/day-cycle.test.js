@@ -3,6 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { createDayCycle, luminanceOf } from '../rendering/day-cycle.js';
 import { DEFAULT_SKY_PALETTE, resolveSkyPalette } from '../rendering/day-cycle-defaults.js';
+import { createTwilight } from '../rendering/twilight.js';
 
 function makeFixture(extra = {}) {
   const scene = new THREE.Scene();
@@ -292,4 +293,74 @@ test('setFogFar applies groundMin and nightMax near ground while keeping aerial 
   assert.equal(cycle.sun.shadow.needsUpdate, true, 'updates on frame 12 at night under nightEvery=12');
   cycle.setFogFar(null);
   assert.equal(camera.far, baseFar);
+});
+
+test('after sunset the sky turns a deep blue and darkens to night by the end of astronomical twilight', () => {
+  const skyMaterial = {
+    uniforms: Object.fromEntries(
+      ['uNight', 'uDusk', 'uDay', 'uLow', 'uMoonLit', 'uTime', 'uCloud', 'uWet', 'uDust', 'uThin'].map(key => [key, { value: 0 }]),
+    ),
+  };
+  for (const key of ['uSunDir', 'uMoonDir', 'uCloudDir', 'uGlowDir']) skyMaterial.uniforms[key] = { value: new THREE.Vector3() };
+  for (const key of ['uZenith', 'uHorizon', 'uSunCol', 'uCloudLight', 'uGlow', 'uRidgeTint'])
+    skyMaterial.uniforms[key] = { value: new THREE.Color() };
+  skyMaterial.uniforms.uCloudAt = { value: new THREE.Vector2() };
+  skyMaterial.uniforms.uViewerXZ = { value: new THREE.Vector2() };
+  skyMaterial.uniforms.uRidges = { value: new THREE.Vector4() };
+  const { cycle } = makeFixture({ skyMaterial, orbit: { sunRise: 1, sunOffset: 0, sunTilt: 0 } });
+  const u = skyMaterial.uniforms;
+  cycle.env.flow = false;
+  cycle.env.days = 14.75; // the moon full and opposite the sun
+  // with the sun on a vertical circle, its depth in degrees is 360 x the time past sunset
+  const at = depth => {
+    cycle.env.time = 0.75 + depth / 360;
+    cycle.update(0.05);
+    return {
+      zenith: cycle.env.zenith.clone(),
+      horizon: cycle.env.horizon.clone(),
+      stars: u.uNight.value,
+      glow: u.uDusk.value,
+      moon: cycle.sun.intensity,
+    };
+  };
+  const sunset = at(-0.01),
+    blue = at(4),
+    civil = at(6),
+    nautical = at(12),
+    night = at(18.5),
+    deep = at(40);
+  const blueness = c => c.b / (c.r + c.g + c.b);
+  assert.ok(blueness(blue.zenith) > blueness(sunset.zenith), 'the zenith is bluer in the blue hour than at sunset');
+  assert.ok(blue.zenith.b > 0.15, 'and still bright');
+  assert.ok(blue.horizon.b > blue.horizon.r * 0.9, 'the horizon away from the afterglow has turned from orange to blue');
+  for (const [lighter, darker] of [
+    [blue, civil],
+    [civil, nautical],
+    [nautical, night],
+  ]) {
+    assert.ok(luminanceOf(darker.zenith) < luminanceOf(lighter.zenith), 'the sky darkens all through twilight');
+    assert.ok(darker.stars >= lighter.stars && darker.glow <= lighter.glow, 'stars come out as the afterglow fades');
+  }
+  assert.ok(luminanceOf(nautical.zenith) > 1.5 * luminanceOf(deep.zenith), 'nautical twilight is not yet night');
+  assert.ok(civil.stars < 0.3 && nautical.stars > 0.9, 'the first stars at the end of civil twilight, nearly all at nautical');
+  assert.ok(civil.moon < 0.5 * night.moon, 'the moon does not outshine the blue hour');
+  assert.equal(night.glow, 0, 'no afterglow past 15°');
+  for (const key of ['r', 'g', 'b']) {
+    assert.ok(Math.abs(night.zenith[key] - deep.zenith[key]) < 1e-9, 'astronomical night is the night sky');
+    assert.ok(Math.abs(night.horizon[key] - deep.horizon[key]) < 1e-9);
+  }
+});
+
+test('the twilight leaves the day and the deep night as they were', () => {
+  const sky = resolveSkyPalette();
+  const { update } = createTwilight(sky);
+  for (const sunHeight of [0.6, 0.2, 0.02, 0, -0.32, -0.9]) {
+    const zenith = new THREE.Color(0.1, 0.2, 0.3),
+      horizon = new THREE.Color(0.4, 0.5, 0.6);
+    const state = update(sunHeight, zenith, horizon);
+    assert.deepEqual(zenith.toArray(), sunHeight >= 0 ? [0.1, 0.2, 0.3] : sky.nightZen.toArray());
+    assert.deepEqual(horizon.toArray(), sunHeight >= 0 ? [0.4, 0.5, 0.6] : sky.nightHor.toArray());
+    if (sunHeight >= 0) assert.deepEqual([state.duskShare, state.arch, state.dark, state.moonShare], [1, 0, 0, 0]);
+    else assert.deepEqual([state.duskShare, state.arch, state.dark, state.moonShare], [0, 0, 1, 1]);
+  }
 });
