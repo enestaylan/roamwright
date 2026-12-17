@@ -110,23 +110,35 @@ test('appendCrowdSteps gives up, touching nothing more, when the batches are reb
 test('batchCrowdsPaced keeps every stretch between two breaths within a frame budget while a set joins a town', async () => {
   const BUDGET_MS = 16; // a frame at 60 Hz: no step of the plan, the upload or the commit may take it whole
   const { manager, crowds } = townAndSet(20000, 12000);
-  const lifecycle = createCrowdLifecycle({ batchManager: manager, crowds, yieldUpload: async () => {} });
-  lifecycle.prepareCrowds();
   let last = performance.now(),
     longest = 0,
-    breaths = 0;
-  const breathe = async () => {
-    const now = performance.now();
-    longest = Math.max(longest, now - last);
-    breaths++;
+    breaths = 0,
+    frames = 0;
+  // the stretch of work since the last breath or frame given back
+  const since = () => {
+    longest = Math.max(longest, performance.now() - last);
     last = performance.now();
+  };
+  const lifecycle = createCrowdLifecycle({
+    batchManager: manager,
+    crowds,
+    yieldUpload: async () => {
+      since();
+      frames++;
+    },
+  });
+  lifecycle.prepareCrowds();
+  const breathe = async () => {
+    since();
+    breaths++;
   };
   const people = manager.batches.people;
   await lifecycle.batchCrowdsPaced(breathe, 1000);
   longest = Math.max(longest, performance.now() - last);
   assert.equal(manager.batches.people, people + 12000);
   assert.equal(manager.batches.groupCount, 2);
-  assert.ok(breaths >= 12 + 7, `${breaths} breaths: the plan's slices and each step of the commit`);
+  assert.ok(breaths >= 12, `${breaths} breaths: one after each slice of the plan`);
+  assert.equal(frames, 6, `${frames} frames given back: one after each step of the commit`);
   assert.ok(longest < BUDGET_MS, `the longest stretch without a breath took ${longest.toFixed(1)} ms`);
   manager.dropCrowdBatches();
 });

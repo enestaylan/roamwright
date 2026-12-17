@@ -141,7 +141,8 @@ export function createCrowdLifecycle({
   // The same, the members' rows planned `slice` at a time with a breath between (a land's tens of thousands planned at once held
   // a frame 33-50 ms), then swapped or appended in place; a crowd added meanwhile is batched with the rest by planning again.
   // An append is committed a step at a time too (`appendCrowdSteps`: a far batch grown, a far form's walk baked, a look's
-  // batches raised), a breath between: committed at once, a set's few people held a frame for every batch they made grow.
+  // batches raised), a frame given back after each (`yieldUpload`, else a breath): each step leaves buffers the next drawn
+  // frame sends to the card whole, so two steps in one frame would send both there.
   async function batchCrowdsPaced(breathe = async () => {}, slice = 1000) {
     const pauseUpload = yieldUpload ?? breathe;
     // whether the registry no longer begins with the groups planned: a space was let go, and its crowds with it
@@ -173,7 +174,7 @@ export function createCrowdLifecycle({
         // `groups`, not the registry: a crowd added while the commit steps is left to the next round of this loop
         const commit = batchManager.appendCrowdSteps(farFigures.map(geometryView), groups, r.value);
         let c = commit.next();
-        for (; !c.done; c = commit.next()) await breathe();
+        for (; !c.done; c = commit.next()) await pauseUpload();
         if (!c.value) {
           r.value.texture?.dispose();
           continue;

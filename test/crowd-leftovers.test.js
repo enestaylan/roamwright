@@ -317,8 +317,8 @@ test('createCrowdLifecycle appends incrementally in batchCrowds and batchCrowdsP
   lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'b');
   let breaths = 0;
   await lifecycle.batchCrowdsPaced(async () => breaths++, 2);
-  assert.equal(uploadYields, 1, 'yieldUpload used for pose append band');
-  assert.equal(breaths, 4, 'a breath after the plan, before the commit, and after each of its two steps');
+  assert.equal(uploadYields, 3, 'a frame given back after the pose append band and after each of the two steps of the commit');
+  assert.equal(breaths, 2, 'a breath after the plan and before the commit');
   assert.equal(lifecycle.releaseSpace('b'), 2);
   assert.deepEqual(events, [
     ['build', 1],
