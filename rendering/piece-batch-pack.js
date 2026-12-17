@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { attributeStore } from '../geometry/geometry-view.js';
 import { BatchRuns } from './batch-runs.js';
 
 export const GL_TYPE = new Map([
@@ -12,6 +13,45 @@ export const GL_UNSIGNED_INT = 5125,
   AHEAD_AT = 0.85,
   // Leave a tended batch safely below AHEAD_AT after compaction (~79% full) so packing never immediately triggers growth.
   TENDED_PACK_ROOM = 1.26;
+
+/**
+ * A batch's layout, from the first geometry written to it: for each attribute `[name, array type, numbers stored to a vertex,
+ * normalized, numbers drawn]`. A padded colour stores four numbers and draws three (`paddedColour` of geometry-view.js).
+ *
+ * @param {THREE.BufferGeometry} geometry
+ * @returns {Array<[string, Function, number, boolean, number]>}
+ */
+export function layoutOf(geometry) {
+  return Object.entries(geometry.attributes).map(([name, attribute]) => {
+    const { array, width } = attributeStore(attribute);
+    return [name, array.constructor, width, attribute.normalized, attribute.itemSize];
+  });
+}
+
+/**
+ * The attribute a batch draws from `buffer`, holding `vertices` vertices laid out as `entry` of {@link layoutOf} says: the
+ * buffer as it is, or a view of the numbers drawn where fewer are drawn than stored.
+ *
+ * @param {WebGLBuffer} buffer
+ * @param {[string, Function, number, boolean, number]} entry
+ * @param {number} vertices
+ * @returns {THREE.GLBufferAttribute | THREE.InterleavedBufferAttribute}
+ */
+export function batchAttribute(buffer, [, type, itemSize, normalized, drawn], vertices) {
+  const stored = new THREE.GLBufferAttribute(buffer, GL_TYPE.get(type), itemSize, type.BYTES_PER_ELEMENT, vertices);
+  stored.normalized = normalized;
+  if (drawn === itemSize) return stored;
+  // The view is made empty and given the buffer after: Three's constructor reads its data's array (for reading numbers on the
+  // page), and a buffer that lives only on the card has none.
+  const view = new THREE.InterleavedBufferAttribute(undefined, drawn, 0, normalized);
+  view.data = stored;
+  return view;
+}
+
+/** The buffer on the card under a batch's attribute (made by {@link batchAttribute}). */
+export function bufferOf(attribute) {
+  return (attribute.isInterleavedBufferAttribute ? attribute.data : attribute).buffer;
+}
 
 /**
  * Target headroom multiplier for compacting `batch`: tended batches keep enough room to stay below
@@ -71,15 +111,14 @@ export function createPiecePackTools({ renderer, offsetIndices, quadIndex }) {
       packing = batch.packing;
     if (!packing || bytes <= 0) return 0;
     if (packing.made < batch.layout.length) {
-      const [name, type, itemSize, normalized] = batch.layout[packing.made++],
+      const entry = batch.layout[packing.made++],
+        [name, type, itemSize] = entry,
         allocBytes = packing.vertices * itemSize * type.BYTES_PER_ELEMENT,
         buffer = gl.createBuffer();
       gl.bindBuffer(gl.COPY_WRITE_BUFFER, buffer);
       gl.bufferData(gl.COPY_WRITE_BUFFER, allocBytes, gl.STATIC_DRAW);
       gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
-      const attribute = new THREE.GLBufferAttribute(buffer, GL_TYPE.get(type), itemSize, type.BYTES_PER_ELEMENT, packing.vertices);
-      attribute.normalized = normalized;
-      packing.geometry.setAttribute(name, attribute);
+      packing.geometry.setAttribute(name, batchAttribute(buffer, entry, packing.vertices));
       return Math.min(bytes, allocBytes);
     }
     if (batch.indexed && !packing.indexMade) {
@@ -98,8 +137,8 @@ export function createPiecePackTools({ renderer, offsetIndices, quadIndex }) {
     while (left > 0 && packing.attrIdx < batch.layout.length) {
       const [name, type, itemSize] = batch.layout[packing.attrIdx],
         bpv = itemSize * type.BYTES_PER_ELEMENT;
-      gl.bindBuffer(gl.COPY_READ_BUFFER, batch.geometry.attributes[name].buffer);
-      gl.bindBuffer(gl.COPY_WRITE_BUFFER, packing.geometry.attributes[name].buffer);
+      gl.bindBuffer(gl.COPY_READ_BUFFER, bufferOf(batch.geometry.attributes[name]));
+      gl.bindBuffer(gl.COPY_WRITE_BUFFER, bufferOf(packing.geometry.attributes[name]));
       while (left > 0 && packing.pieceIdx < packing.plan.length) {
         const entry = packing.plan[packing.pieceIdx++],
           span = entry.piece.vertexCount * bpv;

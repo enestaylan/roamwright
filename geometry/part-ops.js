@@ -21,7 +21,7 @@ export function padded(bytes, count, fourth) {
 
 /**
  * Pad three-byte compact normal and colour arrays in `parts` to four bytes per vertex (opaque alpha 255)
- * so GPU buffers align on four-byte strides and share vertex-alpha programs with padded settlement blocks.
+ * so GPU buffers align on four-byte strides (a geometry draws a padded colour as three components: `paddedColour` of geometry-view.js).
  * Already padded or float arrays are returned unchanged.
  *
  * @param {object} parts Typed-array part record from `GB.parts()`.

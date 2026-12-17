@@ -35,7 +35,7 @@ const runHere = (job, inputOf, here) => Promise.resolve().then(here);
  *   worker pool, or `here()` on the page where there is none (as `createPool().runOrHere`). The page by default.
  * @param {string} [options.job] - The pool's job that answers `{ spec, options }` with `kit.shipParts(spec, options)`.
  * @param {boolean} [options.padded=false] - Pad compact byte normals and colours on static ship meshes to 4 bytes per vertex
- *   so they align on 4-byte GPU strides and share vertex-alpha programs with padded settlement blocks.
+ *   so they align on 4-byte GPU strides, as padded settlement blocks do.
  * @returns {{ buildShip: Function, orderShip: Function, shipOf: Function, raiseOars: Function }} buildShip(spec, options) a
  *   ship now; orderShip(spec, options) the promise of her, built by the pool; shipOf(spec, options, parts) one from her arrays;
  *   raiseOars(parent, spec, lines) her oars to pull. A ship is `{ group, set, setOther, furl, yard, stow, half, lines,

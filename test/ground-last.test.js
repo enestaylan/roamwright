@@ -152,6 +152,12 @@ test('ground-drape builds all patch kinds, scatters pebbles, yields asynchronous
   assert.equal(parent.children.length, 2);
   assert.equal(parent.children[0].renderOrder, 2);
   assert.equal(parent.children[1].renderOrder, 3);
+  // the patches are transparent and write no depth; the stones are solid (no transparent program of their own) and every
+  // gathering's stones share one material
+  assert.equal(parent.children[0].material.transparent, true);
+  assert.equal(parent.children[0].material.depthWrite, false);
+  assert.equal(parent.children[1].material.transparent, false);
+  assert.equal(patches.mesh(new THREE.Group()).bits.material, parent.children[1].material);
 
   // a trodden patch with no prints is written as lying out past its packed middle, its kind code and the shader as ever
   const printed = createGroundPatchData(),
