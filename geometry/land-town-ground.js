@@ -58,8 +58,10 @@ function tiersAt(tiers, v) {
  * @property {{ pts: [number, number][], width: number, cutY?: number, overdig?: number }[]} [canals] - Inland canals.
  *   Where `cutY` is given, excavate to that level beneath the canal lining. Extend the cut `overdig` metres
  *   (default 0) into each bank and end wall to leave room for the ground mesh's sloping triangles.
- * @property {{ side: 'back' | 'front' | 'left' | 'right', u?: number, v?: number, at?: [number, number], out?: [number, number] }[]} gates - Each
- *   gate's wall, and where along it; an outline town gives each gate's exact place `at` and its unit way out `out`.
+ * @property {{ side: 'back' | 'front' | 'left' | 'right', u?: number, v?: number, at?: [number, number], out?: [number, number], tracks?: GateTrack[] }[]} gates - Each
+ *   gate's wall, and where along it; an outline town gives each gate's exact place `at` and its unit way out `out`. A gate
+ *   may give its own worn `tracks`, branching off the way out where the land has a road to leave; without them the
+ *   shape's `trackFan` fans from the gate itself.
  * @property {{ a: [number, number], b: [number, number], gate?: string }[]} [outline] - An irregular wall instead of the frame's
  *   rectangle: its legs in order round the town, each naming the gate's `side` it carries. Nothing is built or paved outside it.
  * @property {boolean} [roundTowers] - Round towers and arched gates on a wall that is otherwise the ordinary curtain.
@@ -89,6 +91,17 @@ function tiersAt(tiers, v) {
  * @property {{ pts: [number, number][], half: number, depth: number }[]} [ditches] - A port's dry ditches before its walls: each
  *   dug `depth` metres down along its [u, v] points, its floor level across the inner half of its `half` width and its sides
  *   rising steeply to the rim (a bridge over it is the town's to build).
+ */
+
+/**
+ * A track worn off a gate's way out: it leaves the way `from` metres out of the gate, bending away from it over about `bend`
+ * metres (it meets the way along it, as a path meets a road) until it runs at `bearing` radians off straight out (positive to
+ * the left of the way out, as the shape's `trackFan` turns), and fades out `reach` metres from the gate.
+ * @typedef {object} GateTrack
+ * @property {number} bearing - Radians off straight out, once it has bent away.
+ * @property {number} [from=0] - Metres out of the gate where it leaves the way.
+ * @property {number} [bend=0] - Metres over which it bends away from the way.
+ * @property {number} [reach] - Metres out of the gate where it has faded (the shape's `trackReach`).
  */
 
 /**
@@ -297,6 +310,7 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     const [gu, gv, ou, ov] = gateAt(p, gate),
       out = (u - gu) * ou + (v - gv) * ov,
       across = (u - gu) * ov - (v - gv) * ou;
+    if (gate.tracks) return ownTracks(gate.tracks, gu, gv, out, across);
     if (out < 8 || out > TRACK_REACH) return 0;
     let on = 0;
     TRACK_FAN.forEach((bearing, i) => {
@@ -305,6 +319,21 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
       on = Math.max(on, sstep(5.5, 2, off)); // a band of trampled ground some paces wide, no narrower than the bake's spacing
     });
     return on * sstep(TRACK_REACH, TRACK_REACH * 0.55, out) * sstep(8, 22, out);
+  }
+  // How far a place `out` metres out of a gate at (gu, gv) and `across` the way lies on one of the gate's own tracks, 0..1:
+  // each leaves the way where it says, bending off it so that it meets the way along it rather than at an angle.
+  function ownTracks(tracks, gu, gv, out, across) {
+    let on = 0;
+    tracks.forEach(({ bearing, from = 0, bend = 0, reach = TRACK_REACH }, i) => {
+      const run = out - from;
+      if (run < 0 || out > reach) return;
+      const away = (Math.tan(bearing) * run * run) / (run + bend || 1), // level with the way where it leaves, then at its bearing
+        wander = 7 * Math.sin(out * 0.027 + gu * 0.11 + gv * 0.07 + i * 2.1) * sstep(10, 60, run),
+        off = Math.abs(across - away - wander) * Math.cos(bearing),
+        fade = sstep(reach, from + (reach - from) * 0.55, out) * sstep(from + 4, from + 16, out);
+      on = Math.max(on, sstep(5.5, 2, off) * fade);
+    });
+    return on;
   }
   // How far (u, v) lies on one of the grounds outside a gate (`gateGrounds`): beaten bare by the
   // beasts and people that use it, its edge ragged, 0..1.
