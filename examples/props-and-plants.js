@@ -28,6 +28,7 @@ import { geometryOf } from 'roamwright/geometry/builder.js';
 import { PLAIN_GRASS, tussockGeometry } from 'roamwright/geometry/plant-tussock.js';
 import { createReeds } from 'roamwright/rendering/plant-reeds.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/heightfield.js';
+import { leafCardCutout } from 'roamwright/rendering/leaf-card-texture.js';
 import { readSeed } from './stage.js';
 import { buildHandPropTable } from './props-and-plants-table.js';
 
@@ -156,10 +157,10 @@ for (let i = 0; i < 6; i++) {
 stook(builder => props.haycock(builder, false), -20.5, 11);
 const propTable = buildHandPropTable({ worldGroup, ground, shapes });
 
-const tints = createPlantTints({ fbm, vnoise, hash });
+const tints = createPlantTints({ vnoise, hash });
 const trees = createTrees({ hash, ...tints, seed });
 const { shrubParts } = createShrubs({ hash, ...tints });
-const leafy = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, side: THREE.DoubleSide });
+const leafy = leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, side: THREE.DoubleSide }));
 const plant = (built, x, z, scale = 1) => {
   const mesh = new THREE.Mesh(partsGeometry(built.near), leafy);
   mesh.position.set(x, ground(x, z) - 0.08, z);

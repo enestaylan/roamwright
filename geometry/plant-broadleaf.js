@@ -1,21 +1,21 @@
 // An oak-like broadleaf about eight metres tall, near and far, and its arrays for a worker to hand over. Worker-safe.
 import { clamp, lerp, TAU } from '../math/scalar.js';
 import { mulberry32 } from '../math/random.js';
-import { C, TRS } from './primitives.js';
-import { addLimb, addShape, partsArrays, shapeParts } from './foliage.js';
+import { TRS } from './primitives.js';
+import { addLimb, partsArrays, shapeParts } from './foliage.js';
+import { addLeafCards } from './leaf-cards.js';
 import { between, direction, lifted, moved } from './plant-shrub.js';
 
 /**
  * The broadleaf bound to the kit's tints.
  * @param {object} o
  * @param {Function} o.barkTint - The kit's bark tint (`createPlantTints`).
- * @param {Function} o.crownBlob - The kit's crown lump (`createPlantTints`).
  * @param {Function} o.crownTint - The kit's foliage tint (`createPlantTints`).
  * @returns {{broadleaf: Function, broadleafArrays: Function}} `broadleaf(variant = 0)`: `{ near, far }` parts for
  *   `partsGeometry`, its foot at the origin; `broadleafArrays(variant = 0)`: the near tree as transferable arrays
  *   (`partsArrays`). Variant zero is the original tree; later variants grow from their own scaffold seeds.
  */
-export function createBroadleaf({ barkTint, crownBlob, crownTint }) {
+export function createBroadleaf({ barkTint, crownTint }) {
   // ════════════════════════════════════════════════════════════════════════
   //  The broadleaf of woods and meadows, an oak-like tree about eight metres tall. A grey-brown trunk, leaning a
   //  little and flared into roots at its foot, forks at three metres into scaffold boughs (one leaving lower and nearly level, as
@@ -32,9 +32,10 @@ export function createBroadleaf({ barkTint, crownBlob, crownTint }) {
     BROAD_CROWN_REACH = 4.4, // and how far it spreads from the trunk
     CLUMP_UNDERSIDE = 0.7, // a clump's underside drawn in flatter than its top, as layered leaves are
     FAR_CLUMP_GROWS = 1.15, // a far bough's single clump, beyond the spread of the clumps it stands for
-    ROSETTE_REACH = 0.65, // metres from a leaf rosette's heart to its long leaves' tips
-    ROSETTE_POINTS = 8, // leaves round a rosette, long and short by turns
-    CLUMP_RING = 3; // rosettes round the sides of each clump at a bough's or a branch's end
+    NEAR_CARD = 0.75, // metres across a near tree's leaf card: a twig's spray of leaves
+    NEAR_DENSITY = 1.3, // its cards, as a share of the kit's fill: a full crown, with sky in its gaps
+    FAR_CARD = 2.1, // and a far tree's, which stands for several, so that it keeps the near tree's outline and its gaps
+    FAR_DENSITY = 0.75; // the far tree's cards, as a share of the kit's fill
   // A broadleaf's forms, by variant: how many scaffold boughs rise from the fork besides the leader, and how far its boughs and
   // branches reach (a share of the kit's first). The first is the oak-like tree; the second is open, with fewer, longer boughs;
   // the third is a close, rounder crown of short boughs. The far tree reads the same form.
@@ -44,13 +45,6 @@ export function createBroadleaf({ barkTint, crownBlob, crownTint }) {
     { boughs: 6, span: 0.88 },
   ];
 
-  // A clump of leaves: a lumpy crown blob with a flatter underside.
-  function leafClump(seed, detail) {
-    const g = crownBlob(seed, detail),
-      a = g.attributes.position.array;
-    for (let i = 1; i < a.length; i += 3) if (a[i] < 0) a[i] *= CLUMP_UNDERSIDE;
-    return g;
-  }
   // How light the foliage is at [x, y, z] in the tree: darker low and within the crown, lighter on its sunlit top and outer edge.
   function broadLight(x, y, z) {
     const up = clamp((y - BROAD_CROWN_FOOT) / BROAD_CROWN_SPAN, 0, 1),
@@ -64,73 +58,15 @@ export function createBroadleaf({ barkTint, crownBlob, crownTint }) {
     out[2] *= light * (1 - 0.18 * (light - 0.9));
   }
 
-  // A rosette of leaves at `at`, facing `facing` (unit length): a ragged star of `points` leaves round a dark heart, long and short
-  // by turns, the long ones hanging, `reach` metres across from heart to tip. Its leaves are wide wedges sharing their edges, so it
-  // reads as a fan of foliage breaking a clump's outline (a narrow leaf alone, that far out, reads as a thorn). Written on both
-  // faces, so a material that draws front faces only shows it from either side. `colour` is its linear [r, g, b].
-  function addLeafRosette(parts, at, facing, reach, points, colour, random) {
-    const f = facing,
-      ref = Math.abs(f[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0],
-      e1 = [ref[1] * f[2] - ref[2] * f[1], ref[2] * f[0] - ref[0] * f[2], ref[0] * f[1] - ref[1] * f[0]],
-      l1 = Math.hypot(e1[0], e1[1], e1[2]);
-    for (let i = 0; i < 3; i++) e1[i] /= l1;
-    const e2 = [f[1] * e1[2] - f[2] * e1[1], f[2] * e1[0] - f[0] * e1[2], f[0] * e1[1] - f[1] * e1[0]], // e1 × e2 = f: a turn from e1 to e2 runs counter-clockwise seen from the way it faces
-      turn = random() * TAU,
-      rim = [];
-    for (let k = 0; k < points; k++) {
-      const t = turn + ((k + (random() - 0.5) * 0.6) / points) * TAU,
-        long = k % 2 === 0,
-        out = [0, 1, 2].map(i => e1[i] * Math.cos(t) + e2[i] * Math.sin(t)),
-        span = reach * (long ? 0.85 + 0.3 * random() : 0.5 + 0.2 * random()),
-        lift = reach * (long ? -(0.12 + 0.3 * random()) : 0.08),
-        way = out.map((value, i) => f[i] + value * 0.8),
-        size = Math.hypot(way[0], way[1], way[2]);
-      rim.push({
-        p: at.map((value, i) => value + out[i] * span + f[i] * lift),
-        n: way.map(value => value / size),
-        shade: long ? 1.05 + 0.2 * random() : 0.75,
-      });
-    }
-    const heart = at.map((value, i) => value + f[i] * reach * 0.15),
-      put = (p, n, shade, side) => {
-        parts.p.push(p[0], p[1], p[2]);
-        parts.n.push(n[0] * side, n[1] * side, n[2] * side);
-        parts.c.push(colour[0] * shade, colour[1] * shade, colour[2] * shade);
-        parts.l.push(1);
-      };
-    for (let k = 0; k < points; k++) {
-      const a = rim[k],
-        b = rim[(k + 1) % points];
-      put(heart, f, 0.6, 1);
-      put(a.p, a.n, a.shade, 1);
-      put(b.p, b.n, b.shade, 1);
-      put(heart, f, 0.6, -1); // the back face, wound the other way
-      put(b.p, b.n, b.shade * 0.85, -1);
-      put(a.p, a.n, a.shade * 0.85, -1);
-    }
-  }
-
-  // Where the broadleaf's limbs, clumps and leaf sprays stand. `R` draws the shape both versions share; `fine` draws what only the
-  // near one carries (roots, twigs and their clumps, sprays), so the far tree keeps the near one's boughs and crown.
+  // Where the broadleaf's limbs and clumps of leaves stand. `R` draws the shape both versions share; `fine` draws what only the
+  // near one carries (roots, twigs and their clumps), so the far tree keeps the near one's boughs and crown.
   function broadleafPlan(variant = 0) {
     const { boughs, span } = BROAD_FORMS[variant % BROAD_FORMS.length],
       R = mulberry32(4242 + variant * 1013),
       fine = mulberry32(4243 + variant * 1013),
       rf = (least, most) => lerp(least, most, R()),
       limbs = [], // [from, to, foot radius, tip radius, rank: 0 trunk, 1 bough, 2 branch, 3 twig or root]
-      clumps = [], // { at, size, flat, turn, hex, bough, rank: 1 a bough's or branch's end, 3 a twig's }
-      sprays = []; // { at, facing, hex }
-    // leaf sprays standing out of a clump's outer surface, so its outline breaks into leaves: one facing out and, unless `count`
-    // says one, one facing up
-    const spraysOver = (c, count = 2) => {
-      const aside = Math.hypot(c.at[0] - fork[0], c.at[2] - fork[2]) || 1,
-        outX = (c.at[0] - fork[0]) / aside,
-        outZ = (c.at[2] - fork[2]) / aside;
-      for (let k = 0; k < count; k++) {
-        const way = k ? [outX * 0.5, 0.87, outZ * 0.5] : [outX * 0.94, 0.34, outZ * 0.94]; // unit length, both
-        sprays.push({ at: moved(c.at, way, c.size * 0.4 * (k ? c.flat : 1)), facing: way, hex: c.hex });
-      }
-    };
+      clumps = []; // { at, size, flat, turn, hex, bough, rank: 1 a bough's or branch's end, 3 a twig's }
     const leanWay = R() * TAU,
       lean = rf(0.2, 0.4),
       knee = [Math.sin(leanWay) * lean * 0.35, 1.5, Math.cos(leanWay) * lean * 0.35],
@@ -175,7 +111,6 @@ export function createBroadleaf({ barkTint, crownBlob, crownTint }) {
         tip[1] += reach * (j === 0 ? 0.04 : 0.15); // a branch arches up at its end
         limbs.push([at, tip, 0.06, 0.025, 2]);
         clump(tip, rf(1.5, 2.1), i, 1);
-        spraysOver(clumps[clumps.length - 1]);
         const twigFrom = between(at, tip, 0.45 + fine() * 0.2),
           twig = moved(twigFrom, direction(way - side * (0.8 + 0.4 * fine()), rise * 0.8 + fine() * 0.3), 0.8 + 0.5 * fine());
         limbs.push([twigFrom, twig, 0.025, 0.01, 3]);
@@ -188,7 +123,6 @@ export function createBroadleaf({ barkTint, crownBlob, crownTint }) {
           bough: i,
           rank: 3,
         });
-        spraysOver(clumps[clumps.length - 1], 1);
       }
     }
     for (let k = 0; k < 3; k++) {
@@ -204,43 +138,37 @@ export function createBroadleaf({ barkTint, crownBlob, crownTint }) {
         rank: 2,
       });
     }
-    for (const c of clumps) {
-      if (c.rank !== 1) continue;
-      // a ring of rosettes round each clump's sides, facing out from its own middle, so its whole surface breaks into leaves
-      const turn = fine() * TAU;
-      for (let k = 0; k < CLUMP_RING; k++) {
-        const a = turn + (k / CLUMP_RING) * TAU + (fine() - 0.5) * 0.8,
-          rise = (fine() - 0.3) * 0.6,
-          way = [Math.cos(a) * Math.cos(rise), Math.sin(rise), Math.sin(a) * Math.cos(rise)];
-        sprays.push({
-          at: [c.at[0] + way[0] * c.size * 0.42, c.at[1] + way[1] * c.size * c.flat * 0.42, c.at[2] + way[2] * c.size * 0.42],
-          facing: way,
-          hex: c.hex,
-        });
-      }
-    }
-    return { limbs, clumps, sprays, boughs, variant };
+    return { limbs, clumps, boughs, variant };
   }
 
   // A broadleaf: its near version, or with `far` its far one, which keeps the trunk and the boughs and gathers each bough's
-  // clumps into one, a fifth of the near tree's triangles.
+  // clumps into one of larger, fewer cards. Every card's normal leans out from the crown's middle, so near and far the crown is
+  // lit as one mass.
   function buildBroadleaf(far, plan = broadleafPlan()) {
     const parts = shapeParts(),
       bark = barkTint(BROAD_BARK),
-      { limbs, clumps, sprays, boughs, variant } = plan,
-      sides = far ? [5, 3, 0, 0] : [8, 6, 4, 3];
+      { limbs, clumps, boughs } = plan,
+      sides = far ? [5, 3, 0, 0] : [8, 6, 4, 3],
+      crown = clumps.filter(c => c.rank === 1),
+      heart = [0, 1, 2].map(k => crown.reduce((sum, c) => sum + c.at[k], 0) / crown.length);
     for (const [from, to, foot, tip, rank] of limbs) if (sides[rank]) addLimb(parts, from, to, foot, tip, sides[rank], bark);
-    const putClump = (at, size, flat, turn, hex, seed, detail) => {
+    const putClump = (at, size, flat, turn, hex, seed) => {
       const tint = crownTint(hex);
-      addShape(
+      addLeafCards(
         parts,
-        far ? crownBlob(seed, detail) : leafClump(seed, detail), // far off a flat underside reads as a mushroom's cap
         TRS(at[0], at[1], at[2], size, size * flat, size, turn),
         (x, y, z, out) => {
           tint(x, y, z, out);
           lit(out, broadLight(at[0] + x * size, at[1] + y * size * flat, at[2] + z * size)); // where this vertex stands in the tree, near enough
         },
-        1,
+        {
+          seed,
+          leaf: 'broad',
+          card: far ? FAR_CARD : NEAR_CARD,
+          density: far ? FAR_DENSITY : NEAR_DENSITY,
+          flat: CLUMP_UNDERSIDE,
+          crown: heart,
+        },
       );
     };
     if (far) {
@@ -248,26 +176,13 @@ export function createBroadleaf({ barkTint, crownBlob, crownTint }) {
         const own = clumps.filter(c => c.bough === bough && c.rank === 1),
           at = [0, 1, 2].map(k => own.reduce((sum, c) => sum + c.at[k], 0) / own.length),
           spread = Math.max(...own.map(c => Math.hypot(c.at[0] - at[0], c.at[2] - at[2]) + c.size * 0.5));
-        putClump(at, spread * 2 * FAR_CLUMP_GROWS, 0.8, own[0].turn, own[0].hex, 300 + bough, 0);
+        putClump(at, spread * 2 * FAR_CLUMP_GROWS, 0.8, own[0].turn, own[0].hex, 300 + bough);
       }
       // and one great clump at the crown's heart, so that far off it is a dome and never a ring of lumps
-      const crown = clumps.filter(c => c.rank === 1),
-        heart = [0, 1, 2].map(k => crown.reduce((sum, c) => sum + c.at[k], 0) / crown.length);
-      putClump(heart, BROAD_CROWN_REACH * 1.5, 0.75, 0, BROAD_GREENS[4], 310, 0);
+      putClump(heart, BROAD_CROWN_REACH * 1.5, 0.75, 0, BROAD_GREENS[4], 310);
       return parts;
     }
-    clumps.forEach((c, n) => putClump(c.at, c.size, c.flat, c.turn, c.hex, 1 + n, c.rank === 1 ? 1 : 0));
-    const random = mulberry32(4244 + variant * 1013),
-      colour = [0, 0, 0];
-    sprays.forEach(({ at, facing, hex }) => {
-      const green = C(hex),
-        light = broadLight(at[0], at[1], at[2]) * 1.05;
-      colour[0] = green[0];
-      colour[1] = green[1];
-      colour[2] = green[2];
-      lit(colour, light);
-      addLeafRosette(parts, at, facing, ROSETTE_REACH, ROSETTE_POINTS, colour, random);
-    });
+    clumps.forEach((c, n) => putClump(c.at, c.size, c.flat, c.turn, c.hex, 1 + n));
     return parts;
   }
 

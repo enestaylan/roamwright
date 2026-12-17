@@ -5,6 +5,7 @@ import { lerp, TAU } from '../math/scalar.js';
 import { mulberry32 } from '../math/random.js';
 import { C, TRS } from './primitives.js';
 import { addShape, shapeParts } from './foliage.js';
+import { addLeafCards } from './leaf-cards.js';
 import { createBroadleaf } from './plant-broadleaf.js';
 /**
  * The kit's trees bound to a world's hash, seed and the kit's tints.
@@ -13,7 +14,6 @@ import { createBroadleaf } from './plant-broadleaf.js';
  * @param {object} o
  * @param {Function} o.hash - A seeded integer hash (`createHash`), which mottles needles and char.
  * @param {Function} o.barkTint - The kit's bark tint (`createPlantTints`).
- * @param {Function} o.crownBlob - The kit's crown lump (`createPlantTints`).
  * @param {Function} o.crownTint - The kit's foliage tint (`createPlantTints`).
  * @param {number} [o.seed=0] - The world's seed: the burnt, thorn, acacia and cedar trees grow from streams counted from it.
  * @returns {{broadleaf: Function, conifer: Function, burntTree: Function, thornTree: Function, acacia: Function, cedar: Function}}
@@ -23,11 +23,19 @@ import { createBroadleaf } from './plant-broadleaf.js';
  *   so a wood can draw several trees of one kind. Cedars are about fourteen metres tall.
  *   Use `cedar(variant, { crownOnly: true })` atop an existing bole for a living leader without roots or basal limbs.
  */
-export function createTrees({ hash: hash2, barkTint, crownBlob, crownTint, seed = 0 }) {
-  const { broadleaf } = createBroadleaf({ barkTint, crownBlob, crownTint });
+export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
+  const { broadleaf } = createBroadleaf({ barkTint, crownTint });
   const LIMB_NEAR = new THREE.CylinderGeometry(0.62, 1, 1, 7, 1, true).translate(0, 0.5, 0), // a limb of radius 1 at its foot, a metre long
     LIMB_FAR = new THREE.CylinderGeometry(0.62, 1, 1, 4, 1, true).translate(0, 0.5, 0),
     FAR_PLATE = new THREE.Vector3(1.3, 1, 1.3), // a far cedar's plates, one to a limb, stand for the near tree's three
+    // the leaf cards of each kind's clumps, near and far: the atlas tile, metres across a card, and how thickly they fill a
+    // clump (a far card stands for several near ones, so a far crown keeps the near one's outline with fewer of them)
+    THORN_LEAVES = { leaf: 'narrow', card: 0.55, density: 1.3 },
+    THORN_FAR = { leaf: 'narrow', card: 1, density: 0.9 },
+    ACACIA_LEAVES = { leaf: 'narrow', card: 0.75, density: 1.3, flat: 0.6, droop: 0.15 },
+    ACACIA_FAR = { leaf: 'narrow', card: 1.4, density: 0.9, flat: 0.6, droop: 0.15 },
+    CEDAR_NEEDLES = { leaf: 'needle', card: 1.2, density: 1.3, flat: 0.8, droop: 0.1 },
+    CEDAR_FAR = { leaf: 'needle', card: 2.2, density: 1, flat: 0.8, droop: 0.1 },
     _up = new THREE.Vector3(0, 1, 0),
     _dir = new THREE.Vector3();
   // The matrix that sets a limb (its foot at the origin, standing up y, `radius` at its foot) from point a to point b.
@@ -325,8 +333,8 @@ export function createTrees({ hash: hash2, barkTint, crownBlob, crownTint, seed 
           angle = TAU * R(),
           tint = crownTint(leaves[(i + j) % 4]);
         const m = TRS(x, y, z, w, w * (0.43 + 0.23 * R()), w * (0.83 + R() * 0.32), angle, 0.11);
-        addShape(near, crownBlob(52 + i * 4 + j), m, tint, 1);
-        if (j % 2 === 0) addShape(far, crownBlob(52 + i * 4 + j, 0), m, tint, 1);
+        addLeafCards(near, m, tint, { ...THORN_LEAVES, seed: 52 + i * 4 + j });
+        if (j % 2 === 0) addLeafCards(far, m, tint, { ...THORN_FAR, seed: 52 + i * 4 + j });
       }
     }
     return { near, far };
@@ -367,13 +375,13 @@ export function createTrees({ hash: hash2, barkTint, crownBlob, crownTint, seed 
         branch(end, tip, 0.07, j === 1);
         const w = 2.5 + R() * 1.3,
           m = TRS(tip[0], tip[1] + 0.2, tip[2], w, w * (0.36 + 0.12 * R()), w * (0.85 + 0.3 * R()), TAU * R(), 0.05);
-        addShape(near, crownBlob(140 + i * 3 + j), m, crownTint(leaves[(i + j) % 4]), 1);
-        if (j !== 1) addShape(far, crownBlob(140 + i * 3 + j, 0), m, crownTint(leaves[(i + j) % 4]), 1);
+        addLeafCards(near, m, crownTint(leaves[(i + j) % 4]), { ...ACACIA_LEAVES, seed: 140 + i * 3 + j });
+        if (j !== 1) addLeafCards(far, m, crownTint(leaves[(i + j) % 4]), { ...ACACIA_FAR, seed: 140 + i * 3 + j });
       }
       const w = 3.4 + R(),
         m = TRS(end[0] * 0.6, end[1] + 0.7, end[2] * 0.6, w, w * 0.34, w * 0.9, TAU * R(), 0.04); // the upper tier, set in from the lower
-      addShape(near, crownBlob(160 + i), m, crownTint(leaves[(i + 2) % 4]), 1);
-      addShape(far, crownBlob(160 + i, 0), m, crownTint(leaves[(i + 2) % 4]), 1);
+      addLeafCards(near, m, crownTint(leaves[(i + 2) % 4]), { ...ACACIA_LEAVES, seed: 160 + i });
+      addLeafCards(far, m, crownTint(leaves[(i + 2) % 4]), { ...ACACIA_FAR, seed: 160 + i });
     }
     return { near, far };
   }
@@ -423,7 +431,8 @@ export function createTrees({ hash: hash2, barkTint, crownBlob, crownTint, seed 
       addShape(near, LIMB_NEAR, limbBetween(a, b, r), bark, 0);
       addShape(far, LIMB_FAR, limbBetween(a, b, r), bark, 0);
     }
-    if (!crownOnly) cedarFoot(near, far, R, bark);
+    // the foot from a stream of its own, so a crown alone (crownOnly) is the whole cedar's crown, card for card
+    if (!crownOnly) cedarFoot(near, far, mulberry32(seed + 389 + variant * 1013), bark);
     const TIERS = 5;
     for (let k = 0; k < TIERS; k++) {
       const t = k / (TIERS - 1),
@@ -452,9 +461,12 @@ export function createTrees({ hash: hash2, barkTint, crownBlob, crownTint, seed 
               a + (R() - 0.5) * 0.5,
               (R() - 0.5) * 0.08,
             );
-          addShape(near, crownBlob(180 + k * 12 + i * 3 + f * 2, 0), m, crownTint(needles[(k + i) % 4]), 1);
+          addLeafCards(near, m, crownTint(needles[(k + i) % 4]), { ...CEDAR_NEEDLES, seed: 180 + k * 12 + i * 3 + f * 2 });
           if (f === 1)
-            addShape(far, crownBlob(180 + k * 12 + i * 3 + f * 2, 0), m.clone().scale(FAR_PLATE), crownTint(needles[(k + i) % 4]), 1);
+            addLeafCards(far, m.clone().scale(FAR_PLATE), crownTint(needles[(k + i) % 4]), {
+              ...CEDAR_FAR,
+              seed: 180 + k * 12 + i * 3 + f * 2,
+            });
         }
       }
     }
@@ -462,7 +474,8 @@ export function createTrees({ hash: hash2, barkTint, crownBlob, crownTint, seed 
       const a = (i / 3) * TAU + R(),
         w = 2.8 + R(),
         m = TRS(bole[0] + Math.cos(a) * 1.1, bole[1] + 0.2 + R() * 0.4, bole[2] + Math.sin(a) * 1.1, w, w * 0.3, w * 0.8, a);
-      for (const parts of [near, far]) addShape(parts, crownBlob(230 + i, 0), m, crownTint(needles[i % 4]), 1);
+      addLeafCards(near, m, crownTint(needles[i % 4]), { ...CEDAR_NEEDLES, seed: 230 + i });
+      addLeafCards(far, m, crownTint(needles[i % 4]), { ...CEDAR_FAR, seed: 230 + i });
     }
     return { near, far };
   }

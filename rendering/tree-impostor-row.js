@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { TAU, clamp } from '../math/scalar.js';
+import { LEAF_CARD_BASE, leafCardCoverage, leafCardUv } from '../geometry/leaf-cards.js';
 
 const DEFAULT_HEADINGS = 8;
 const DEFAULT_TILE_SIZE = 64;
@@ -198,6 +199,11 @@ function inspectPrototype(entry) {
   };
 }
 
+const _uv0 = [0, 0],
+  _uv1 = [0, 0],
+  _uv2 = [0, 0],
+  CARD_COVERED = 0.5; // the leaf atlas's coverage a card's texel needs, as the shader tests it
+
 // Orthographically rasterizes one prototype at heading angle `theta` into supersampled scratch buffers.
 function rasterizeHeading(spec, theta, margin, capSize, depthBuf, lumBuf, nxBuf, nyBuf, hitBuf) {
   depthBuf.fill(-Infinity);
@@ -249,6 +255,13 @@ function rasterizeHeading(spec, theta, margin, capSize, depthBuf, lumBuf, nxBuf,
     const area = (sx1 - sx0) * (sy2 - sy0) - (sy1 - sy0) * (sx2 - sx0);
     const isLeaf = leaves ? leaves[i0] + leaves[i1] + leaves[i2] > 1.0 : (p0y + p1y + p2y) / 3 > yMin + height * 0.4;
     if (Math.abs(area) < 1e-5) continue;
+    // a leaf card is cut out of the leaf atlas as the shader cuts it (geometry/leaf-cards.js), so far crowns keep its gaps
+    const isCard =
+      !!leaves &&
+      leaves[i0] > LEAF_CARD_BASE - 0.5 &&
+      leafCardUv(leaves[i0], _uv0) &&
+      leafCardUv(leaves[i1], _uv1) &&
+      leafCardUv(leaves[i2], _uv2);
 
     const minX = Math.max(0, Math.floor(Math.min(sx0, sx1, sx2))),
       maxX = Math.min(capSize - 1, Math.ceil(Math.max(sx0, sx1, sx2))),
@@ -323,11 +336,16 @@ function rasterizeHeading(spec, theta, margin, capSize, depthBuf, lumBuf, nxBuf,
           nz = -nz;
         }
 
+        if (isCard) {
+          const u = w0 * _uv0[0] + w1 * _uv1[0] + w2 * _uv2[0],
+            v = w0 * _uv0[1] + w1 * _uv1[1] + w2 * _uv2[1];
+          if (leafCardCoverage(u, v) < CARD_COVERED) continue;
+        }
         if (isLeaf) {
           // Perforate grazing leaf-blob rims like the 3D foliage shader so crowns keep airy sky gaps.
           const rim = 1 - nz,
             leafNoise = hashCoords2D(px + tri * 3, py + tri * 7, 911);
-          if (leafNoise < rim * rim * 0.52 - 0.08) continue;
+          if (!isCard && leafNoise < rim * rim * 0.52 - 0.08) continue;
 
           // Blend geometric normal with volumetric crown normal so sunward and shaded sides separate cleanly.
           const wx = w0 * r0x + w1 * r1x + w2 * r2x,

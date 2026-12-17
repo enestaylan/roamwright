@@ -7,9 +7,11 @@
  */
 
 import * as THREE from 'three';
+import { LEAF_CARD_VERTEX_GLSL } from '../geometry/leaf-cards.js';
 import { WIND_SWAY_GLSL } from '../motion/wind.js';
 import { garmentShader } from './garment-material.js';
 import { hairShader } from './hair-strands.js';
+import { leafCardTexture } from './leaf-card-texture.js';
 import { LOW_LIGHT_REFLECTANCE } from './low-light.js';
 import { skinPatternShader } from './skin-pattern.js';
 import { patchMatteSurfaceLight, thinSurfaceLight, wetSurface } from './surface-light.js';
@@ -234,7 +236,10 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
       uniforms.uCloudField = cloudUniforms.uCloudField;
       uniforms.uCloudSh = cloudUniforms.uCloudSh;
     }
-    if (leaf) uniforms.uSunLight = surfU.uSunLight;
+    if (leaf) {
+      uniforms.uSunLight = surfU.uSunLight;
+      uniforms.uLeafCards = { value: leafCardTexture() };
+    }
     let actorWearUniform = null;
     if (o.skin) {
       uniforms.uFolds = { value: o.folds[0] };
@@ -295,14 +300,24 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
       uniforms,
       vertex: {
         declarations:
-          (leaf ? '\nattribute float aLeaf; varying float vLeaf; uniform float uTime; uniform vec3 uWind;' + WIND_SWAY_GLSL : '') +
+          (leaf
+            ? '\nattribute float aLeaf; varying float vLeaf; varying vec3 vCard; uniform float uTime; uniform vec3 uWind;' +
+              WIND_SWAY_GLSL +
+              LEAF_CARD_VERTEX_GLSL
+            : '') +
           (hasWallTag ? '\nattribute float aTag; varying float vWy;' : '') +
           (o.skin ? '\nattribute float aTag; varying float vSk;' + (o.tagSteps ? '' : skinPat.vertexDeclarations) : '') +
           (useLamp ? '\nuniform sampler2D uLampMap; uniform vec4 uLampR; uniform float uNight; varying float vLamp;' : ''),
+        // a plant sways in the wind with its height; a leaf card flutters besides, each corner on its own beat, as much as the
+        // wind blows (none in a calm)
         deformInstance: leaf
-          ? 'transformed.xz += aLeaf * windSway(instanceMatrix[3].xyz, position.y, 0.004, 0.008, position.y * 0.6);'
+          ? `transformed.xz += min(aLeaf, 1.0) * windSway(instanceMatrix[3].xyz, position.y, 0.004, 0.008, position.y * 0.6);
+          if (aLeaf > 1.5) {
+            float beat = dot(position, vec3(1.7, 2.3, 1.3)) + instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.17;
+            transformed += vec3(sin(uTime * 4.1 + beat), sin(uTime * 3.3 + beat * 1.3), cos(uTime * 3.7 + beat)) * (0.03 * min(length(uWind.xy), 2.0) * (0.5 + uWind.z));
+          }`
           : '',
-        assign: `${leaf ? ' vLeaf = aLeaf;' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${
+        assign: `${leaf ? ' vLeaf = min(aLeaf, 1.0); vCard = leafCardOf(aLeaf);' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${
           o.skin ? (o.tagSteps ? ` vSk = aTag / ${o.tagSteps.toFixed(1)};` : skinPat.vertexAssign) : ''
         }${
           useLamp
@@ -319,7 +334,7 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
         (hasCloudShade ? cloudShadeGLSL : '') +
         `\nuniform sampler2D uTex; uniform float uNight, uNightSky, uDamp;${lampWash ? ' uniform vec3 uGas;' : ''} uniform vec4 uLook, uMore, uFloors; ` +
         projectedVaryings +
-        (leaf ? ' varying float vLeaf; uniform float uSunLight;' : '') +
+        (leaf ? ' varying float vLeaf; varying vec3 vCard; uniform float uSunLight; uniform sampler2D uLeafCards;' : '') +
         (hasWallTag ? ' varying float vWy;' : '') +
         (useLamp ? ' varying float vLamp;' : '') +
         (useCityLight ? ' uniform sampler2D uLampMap;' : '') +

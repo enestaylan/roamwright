@@ -9,7 +9,7 @@ import { clamp } from '../math/scalar.js';
 /**
  * Create a wind field with a slowly varying heading and gust strength. The
  * returned wind state and uniforms keep their identity across updates. Bind the
- * uniforms to materials once, then call `update(elapsedSeconds, squall)` per frame.
+ * uniforms to materials once, then call `update(elapsedSeconds, squall, calm)` per frame.
  * @param {object} [options] - Prevailing wind and its variation.
  * @param {number} [options.speed] - Base speed in metres per second.
  * @param {number} [options.direction] - Heading in radians from +X toward +Z.
@@ -28,8 +28,10 @@ export function createWind({ speed: BREEZE = 1, swing: SWING = 0.16, direction: 
   /**
    * @param {number} elapsedSeconds - Total elapsed simulation time in seconds. Drift advances by at most 0.25 seconds per update.
    * @param {number} squall - Squall strength from 0 to 1. Pass zero for fair weather.
+   * @param {boolean} [calm=false] - A dead calm, for a scene held still: the shaders' wind (`uWind`) falls to nothing, so
+   *   no plant sways nor leaf flutters, and nothing drifts; `wind` keeps the air's own state for sound and weather.
    */
-  function updateWind(elapsedSeconds, squall) {
+  function updateWind(elapsedSeconds, squall, calm = false) {
     const heading = QUARTER + SWING * Math.sin(elapsedSeconds * 0.071),
       gustStrength = clamp(
         0.5 +
@@ -43,9 +45,13 @@ export function createWind({ speed: BREEZE = 1, swing: SWING = 0.16, direction: 
     wind.z = Math.sin(heading);
     wind.gust = Math.max(gustStrength, squall);
     wind.speed = BREEZE * (0.75 + 0.5 * gustStrength) * (1 + SQUALL * squall);
-    windU.uWind.value.set(wind.x * wind.speed, wind.z * wind.speed, wind.gust);
     const deltaSeconds = Math.min(0.25, Math.max(0, elapsedSeconds - lastT)); // a long pause carries nothing far
     lastT = elapsedSeconds;
+    if (calm) {
+      windU.uWind.value.set(0, 0, 0);
+      return;
+    }
+    windU.uWind.value.set(wind.x * wind.speed, wind.z * wind.speed, wind.gust);
     windU.uWindDrift.value.x += wind.x * wind.speed * deltaSeconds;
     windU.uWindDrift.value.y += wind.z * wind.speed * deltaSeconds;
   }
