@@ -87,9 +87,9 @@ export function createDragonFigure({ look, form = DRAGON, material, parts, kind 
     B[m.headBone].add(jaw);
     B.push(jaw);
   }
-  // what its fore claws close on: a socket under the body between the forefeet, its +y along the body towards the head and its
-  // +z down, so a body carried there (figure-links.js 'carry') lies along its belly, face down
-  const fore = m.hips.filter(hip => !hip[3]),
+  // what its fore claws close on (a two-legged form's, its only feet): a socket under the body between those feet, its +y along
+  // the body towards the head and its +z down, so a body carried there (figure-links.js 'carry') lies along its belly, face down
+  const fore = m.hips.some(hip => !hip[3]) ? m.hips.filter(hip => !hip[3]) : m.hips,
     carrySocket = new THREE.Object3D();
   carrySocket.position.set(
     0,
