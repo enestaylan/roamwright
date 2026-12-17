@@ -107,6 +107,17 @@ test('settlement errands assign paired gate travellers and waterfront harbour po
     isBlocked: () => false,
   });
   assert.equal(storeFolk.filter(g => g.role === 'carry').length, 1);
+  // an apron holding only nets and gear: its porters carry from those to the stores
+  const gearFolk = makeFolk();
+  assignHarbourPorters({
+    frame,
+    storeGoods: [{ u: -20, v: 20, shop: true }],
+    apronGoods: [{ u: 0, v: -10, cargo: false }],
+    folk: gearFolk,
+    isBlocked: () => false,
+  });
+  const [porter] = gearFolk.filter(g => g.role === 'carry');
+  assert.ok(porter, 'a porter walks from the gear to the store');
   assert.equal(
     staffGateTravellers(frame, makeFolk(), () => false, { u: 0, v: 0, out: [0, -1] }),
     false,

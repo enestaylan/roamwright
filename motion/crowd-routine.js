@@ -403,7 +403,8 @@ export function assignGateTravellers({ frame, gates = [], landingGate = null, fo
 }
 
 /**
- * Assigns harbour porters carrying loads between placed cargo piles (or opposite-end shops when no apron cargo exists)
+ * Assigns harbour porters carrying loads between placed cargo piles (the apron's nets and gear where it holds no cargo, or
+ * opposite-end shops when there is no apron)
  * and waterfront stores, kneeling at pickup and drop-off while clearing colliders and stockpiles.
  * @param {object} o
  * @param {{ world: (u: number, v: number) => number[], u: (x: number, z: number) => number, v: (x: number, z: number) => number }} o.frame
@@ -423,13 +424,16 @@ export function assignHarbourPorters({ frame, storeGoods, apronGoods = [], folk,
         v = frame.v(x, z);
       return stock.every(p => (u - p.u) ** 2 + (v - p.v) ** 2 >= K.stockRadius ** 2);
     },
-    used = new Set();
+    used = new Set(),
+    cargo = apronGoods.filter(p => p.cargo);
   // Serve one shop at either end of the waterfront.
   for (const reverse of [false, true]) {
     const shops = reverse ? storeGoods.slice().reverse() : storeGoods;
     for (const dest of shops) {
       if (!dest.shop || used.has(dest)) continue;
-      const loads = apronGoods.length ? apronGoods.filter(p => p.cargo) : shops.filter(p => p.shop);
+      // the quay's cargo piles; where its apron holds only nets and gear, those; with no apron, the shops at the other end
+      const loads = (cargo.length ? cargo : apronGoods).slice();
+      if (!loads.length) loads.push(...shops.filter(p => p.shop));
       loads.sort((a, b) => Math.hypot(a.u - dest.u, a.v - dest.v) - Math.hypot(b.u - dest.u, b.v - dest.v));
       let served = false;
       for (const load of loads) {
