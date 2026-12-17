@@ -54,7 +54,7 @@ function world(seed, options = {}) {
     horse: (B, x, y, z) => B.wood.box(x, y + 0.8, z, 0.5, 1.2, 1.8, C(0x5a4030)),
     ...options,
   });
-  const tints = createPlantTints({ fbm, vnoise, hash });
+  const tints = createPlantTints({ vnoise, hash });
   return {
     houseKit,
     props,
@@ -338,8 +338,6 @@ test('a world tints its bark and crowns where it stands', () => {
   const drift = [0, 0, 0];
   tints.standColourDrift(120, -80, 0.5, drift);
   for (const v of drift) assert.ok(Number.isFinite(v));
-  const blob = tints.crownBlob(3.7);
-  assert.ok(blob.attributes.position.count > 0);
 });
 
 test('broadleaf and tree builders use the caller’s crown tint', () => {

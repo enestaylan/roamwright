@@ -46,6 +46,7 @@ import { buildRiverside, STRAND } from './town-fittings-riverside.js';
 import { buildSandQuarter, SAND } from './town-fittings-sand.js';
 import { buildCivicOutskirts, CIVIC } from './town-fittings-civic.js';
 import { buildOutskirtsShowcase, OUTSKIRTS } from './town-fittings-outskirts.js';
+import { leafCardCutout } from 'roamwright/rendering/leaf-card-texture.js';
 import { initExample } from './stage.js';
 
 const { canvas, renderer, camera, scene, worldGroup, seed, noise, hash, shapes } = initExample({
@@ -121,8 +122,8 @@ const townWorks = createTownWorks({
     well: props.propWell,
   },
 });
-const tints = createPlantTints({ fbm: noise.fbm, vnoise: noise.vnoise, hash });
-const gardenPlants = createGardenPlants({ crownBlob: tints.crownBlob, crownTint: tints.crownTint });
+const tints = createPlantTints({ vnoise: noise.vnoise, hash });
+const gardenPlants = createGardenPlants({ crownTint: tints.crownTint });
 const townGarden = createTownGarden({
   shapes,
   color: C,
@@ -398,12 +399,11 @@ for (const order of K.orders) {
 const treeKit = createTrees({
   hash,
   barkTint: tints.barkTint,
-  crownBlob: tints.crownBlob,
   crownTint: tints.crownTint,
   seed,
 });
 const treeGeo = partsGeometry(treeKit.acacia().near);
-const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+const treeMat = leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
 const treeMesh = new THREE.InstancedMesh(treeGeo, treeMat, palms.length);
 palms.forEach(([u, v, scale = 1, y], i) => {
   const [px, pz] = frame.world(u, v);

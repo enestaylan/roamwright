@@ -312,7 +312,7 @@ test('createHouseKitMaterials and createHouseKitMeshes work with default materia
 test('every tree builder returns { near, far } with bytes identical to recorded baseline', () => {
   const noise = createNoise(42);
   const hash = createSeedHash(42);
-  const tints = createPlantTints({ fbm: noise.fbm, vnoise: noise.vnoise, hash });
+  const tints = createPlantTints({ vnoise: noise.vnoise, hash });
   const { broadleaf, broadleafArrays } = createBroadleaf(tints);
   const trees = createTrees({ hash, ...tints, seed: 42 });
 
@@ -326,7 +326,7 @@ test('every tree builder returns { near, far } with bytes identical to recorded 
   const crown = trees.cedar(0, { crownOnly: true });
   for (const level of ['near', 'far']) {
     const { p, l } = crown[level];
-    assert.ok(l.includes(1) && p.length < cedar0[level].p.length);
+    assert.ok(l.some(leaf => leaf >= 1) && p.length < cedar0[level].p.length);
     for (let i = 0; i < p.length; i += 3) {
       if (p[i + 1] < 1) assert.ok(Math.hypot(p[i], p[i + 2]) < 0.7, 'no flared roots on an elevated crown');
     }
@@ -336,18 +336,21 @@ test('every tree builder returns { near, far } with bytes identical to recorded 
     assert.ok(built.near && built.far, `${name} returns { near, far }`);
     assert.ok(built.far.p.length > 0 && built.far.p.length < built.near.p.length, `${name} far is lighter than near`);
   }
-  assert.equal(digest(oak.near), '7fb835464f236b0b11fdfc3b');
-  assert.equal(digest(oak.far), '225d40b292c4c58ba1a4ad53');
-  assert.equal(digest(trees.broadleaf().near), '7fb835464f236b0b11fdfc3b');
-  assert.equal(digest(broadleafArrays()), '7f6146b90d8dd5e2909248f9');
+  // recorded anew when the leafy crowns became leaf cards (geometry/leaf-cards.js) in place of solid lumps, and the cedar's foot
+  // took a stream of its own; the pine and the burnt tree have no leaves and are as they were. Recorded again when the cards
+  // came in sprays of smaller leaves with cupped normals, and a broadleaf's near cards grew smaller and its heart thinner
+  assert.equal(digest(oak.near), '66d8d4264003c787d5e04e26');
+  assert.equal(digest(oak.far), '4c72427b6b95a61c1faff50c');
+  assert.equal(digest(trees.broadleaf().near), '66d8d4264003c787d5e04e26');
+  assert.equal(digest(broadleafArrays()), '4d6e87a58daabe5f218d2bfd');
   assert.equal(digest(pine.near), '0b9ce01b5dd94fae51d5d9ce');
   assert.equal(digest(pine.far), 'e46336bb2bf0490d48730d9d');
   assert.equal(digest(burnt.near), '1d87f06a069dfd52f1b9c694');
   assert.equal(digest(burnt.far), 'd992ba82a44f57400ccd8b16');
-  assert.equal(digest(thorn), '9e45c86f949df8819c4cd745');
-  assert.equal(digest(park), '07f4272cdd029ba9a169f04a');
-  assert.equal(digest(cedar0), '85dd86ce21fcf501c359a2a0');
-  assert.equal(digest(cedar1), '86e6d34fc7ffddb2d1e2e32b');
+  assert.equal(digest(thorn), '8c0c01426205543453df6005');
+  assert.equal(digest(park), 'a58cffeb10e0eb36f242dc9c');
+  assert.equal(digest(cedar0), 'ee202b382ad05b06669b3401');
+  assert.equal(digest(cedar1), '63acace9f3ccdcf77ac8cd19');
 });
 
 test('stillMesh keeps matrixAutoUpdate enabled by default so moved meshes update automatically', () => {

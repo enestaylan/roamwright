@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { RENDER_LAYERS } from '../rendering/context.js';
-import { installShadowDepth } from '../rendering/shadow-depth.js';
+import { addShadowCut, installShadowDepth } from '../rendering/shadow-depth.js';
 import { createStillCasters, stillCastersFor, STILL_LAYER } from '../rendering/still-casters.js';
 
 test('instance sphere offsets, nonuniform transforms, light changes and custom materials', () => {
@@ -68,4 +68,45 @@ test('still casters isolate state per renderer and support overriding layer numb
   assert.equal(custom.keptAway(mesh, 42), true);
   assert.equal(custom.keptAway(mesh, 99), false);
   assert.ok(Number.isNaN(custom.still.sum));
+});
+
+test('a material naming a shadow cut casts through one shared cut depth material a kind, plain meshes included', () => {
+  const active = {},
+    hooks = installShadowDepth(active),
+    patched = [];
+  addShadowCut('test-cut', material => {
+    patched.push(material);
+    material.customProgramCacheKey = () => 'test-cut';
+  });
+  const colour = new THREE.MeshStandardMaterial();
+  colour.userData.shadowCut = 'test-cut';
+  const twin = colour.clone(); // the name survives a clone (material-lod's twins)
+  const geometry = new THREE.BoxGeometry(),
+    tinted = new THREE.InstancedMesh(geometry, colour, 2),
+    other = new THREE.InstancedMesh(geometry, twin, 2),
+    plain = new THREE.Mesh(geometry, colour),
+    uncut = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial(), 2),
+    depth = new THREE.MeshDepthMaterial(),
+    camera = new THREE.OrthographicCamera();
+  tinted.setColorAt(0, new THREE.Color(1, 0, 0));
+  const cast = mesh => {
+    mesh.onBeforeShadow(active, null, null, camera, geometry, depth);
+    const used = mesh.customDepthMaterial;
+    mesh.onAfterShadow(active, null, null, camera, geometry, depth);
+    return used;
+  };
+  try {
+    const a = cast(tinted),
+      b = cast(other),
+      c = cast(plain),
+      d = cast(uncut);
+    assert.ok(a && b && c && d);
+    assert.notEqual(a, b, 'a tinted and an untinted batch: two kinds');
+    assert.ok([a, b, c].every(m => patched.includes(m) && m.userData.keepsShape));
+    assert.ok(!patched.includes(d) && !d.userData.keepsShape, 'a material naming no cut keeps the plain shared depth');
+    assert.equal(cast(new THREE.InstancedMesh(geometry, colour, 1)), b, 'shared by every batch of a kind');
+    assert.equal(patched.length, 3);
+  } finally {
+    hooks.dispose();
+  }
 });
