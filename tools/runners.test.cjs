@@ -165,11 +165,8 @@ test('RUNNER_PRIORITY takes a gate turn at once though the lanes hold all three,
   await new Promise(r => setTimeout(r, 150));
   const prio = start('priority', 'trap "$RELEASE_HOLD" EXIT INT TERM; eval "$HOLD_TURNS"', { RUNNER_PRIORITY: '1' });
   const prioDir = path.join(w, 'turn-priority');
-  for (
-    let i = 0;
-    i < 200 && (!fs.existsSync(prioDir) || fs.readdirSync(prioDir).length === 0) && !fs.existsSync(path.join(w, 'turn-held'));
-    i++
-  ) {
+  // Wait for the hold itself, not its ticket: under load the ticket comes well before the hold.
+  for (let i = 0; i < 400 && !fs.existsSync(path.join(w, 'turn-held')); i++) {
     await new Promise(r => setTimeout(r, 50));
   }
   assert.ok(fs.existsSync(path.join(w, 'turn-held')), 'the priority measurement holds the Mac');
@@ -685,11 +682,11 @@ test('ios-sim.sh --with-turn holds one turn with SIM_TURN_HELD=1 and TURN_PRIORI
   assert.ok(!fs.existsSync(turn), 'turn directory released on exit');
   assert.ok(!fs.existsSync(quiet), 'quiet lock released on exit');
 
-  // 2. While a holder runs (a lane's Chrome), a priority --with-turn run takes the next turn ahead of an earlier normal waiter.
+  // 2. While a holder runs (a lane's Chrome) until both waiters have queued (a fixed wait failed under load), a priority --with-turn run takes the next turn ahead of an earlier normal waiter.
   // Each contender runs in its own `sh -c` process so each has its own PID (POSIX subshells share $$).
   const script = `
     set -eu
-    sh -c '. ${JSON.stringify(path.join(TOOLS_DIR, 'turn-queue.sh'))}; turn_take ${JSON.stringify(turn)} 10; quiet_take ${JSON.stringify(quiet)}; echo "holder-start" >> ${JSON.stringify(orderLog)}; sleep 0.6; echo "holder-end" >> ${JSON.stringify(orderLog)}; quiet_give ${JSON.stringify(quiet)}; turn_give ${JSON.stringify(turn)}' &
+    sh -c '. ${JSON.stringify(path.join(TOOLS_DIR, 'turn-queue.sh'))}; turn_take ${JSON.stringify(turn)} 10; quiet_take ${JSON.stringify(quiet)}; echo "holder-start" >> ${JSON.stringify(orderLog)}; i=0; until [ "$(ls ${JSON.stringify(turn + '.queue')} 2>/dev/null | grep -c .)" -ge 2 ] && ls ${JSON.stringify(turn + '.queue')} | grep -q "^0-" || [ $i -ge 1000 ]; do sleep 0.02; i=$((i + 1)); done; echo "holder-end" >> ${JSON.stringify(orderLog)}; quiet_give ${JSON.stringify(quiet)}; turn_give ${JSON.stringify(turn)}' &
     h=$!
     until [ -f ${JSON.stringify(quiet)} ]; do sleep 0.02; done
     TURN_PRIORITY= sh ${JSON.stringify(iosSim)} --with-turn sh -c 'echo normal >> ${orderLog}' &
