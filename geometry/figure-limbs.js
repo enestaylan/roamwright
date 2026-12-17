@@ -13,8 +13,10 @@ import { clamp, lerp } from '../math/scalar.js';
 // carries.
 const HEAVY = 1.3,
   limbGirth = (w, k) => (w <= 1 ? 1 - k * (1 - w) : 1 + 0.85 * (Math.min(w, HEAVY) - 1) + 0.4 * Math.max(0, w - HEAVY));
-const armGirth = (w, fem) => (fem ? 0.86 : 1) * limbGirth(w, 0.22),
-  legGirth = (w, fem) => (fem ? 0.94 : 1) * limbGirth(w, 0.2),
+// A starved body's limbs (`gaunt`, 0 to 1) are wasted to sticks: thinner by up to LIMB_WASTE.
+const LIMB_WASTE = 0.4,
+  armGirth = (w, fem, gaunt = 0) => (fem ? 0.86 : 1) * limbGirth(w, 0.22) * (1 - LIMB_WASTE * gaunt),
+  legGirth = (w, fem, gaunt = 0) => (fem ? 0.94 : 1) * limbGirth(w, 0.2) * (1 - LIMB_WASTE * gaunt),
   // how much larger than a man's a build's hands are, as its forearm is: the hand is built at a man's size and its bone scaled
   // (figure-skeleton.js), or a giant had a man's hands at the end of his arms
   handGirth = w => limbGirth(w, 0.22);

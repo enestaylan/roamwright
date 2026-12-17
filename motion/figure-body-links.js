@@ -1,7 +1,7 @@
 /** Paired figure placement after both skeletons have been posed. Distances are in unscaled figure units. */
 import { Euler, Quaternion, Vector3 } from 'three';
 import { angleDiff, clamp, lerp, sstep } from '../math/scalar.js';
-import { SHANK, THIGH } from './figure-bones.js';
+import { FOREARM, HIPS, PALM, SHANK, SHOULDERS, THIGH, UPPER_ARM } from './figure-bones.js';
 
 const rotation = new Euler(0, 0, 0, 'YXZ'),
   facing = new Quaternion(),
@@ -32,6 +32,15 @@ const TRAVOIS_HEAD = 2.55,
   ANKLE_HAND_BACK = 0.3,
   ANKLE_HAND_OUT = 0.08,
   ANKLE_MAX_HIP_LIFT = 1.05,
+  // A one-handed drag by one arm, in figure units: the arm's reach from the shoulder to the middle of the palm (kept a little
+  // bent), the shoulders' height over the hips, how high the shoulders lying on the ground are, the most the trunk is lifted off
+  // the ground toward the hand (radians), and how much of the hand's height the trunk takes (the arm takes the rest).
+  ARM_REACH = (UPPER_ARM + FOREARM + PALM) * 0.96,
+  ARM_BACK_SPAN = SHOULDERS - HIPS,
+  ARM_SHOULDER_REST = 0.12,
+  ARM_MAX_TRUNK_LIFT = 0.42,
+  ARM_TRUNK_SHARE = 0.4,
+  WRISTS_APART = 0.06, // between two wrists held in one hand
   // A body over the shoulder: how far it is bowed over from upright (radians), how much more its back rounds over the shoulder,
   // the way its thighs lie down the bearer's front (forward of the bearer, and down), its head's nod and its feet's droop.
   SHOULDER_BOW = 2.5,
@@ -42,7 +51,13 @@ const TRAVOIS_HEAD = 2.55,
   LIMP_FOOT = 0.5;
 
 /**
- * Picks which hand of a carrier grips a trailing ankle: the left hand when the right holds an active weapon or item
+ * The links in which one hand of a carrier drags a body by a limb, its other hand left free (for a weapon, say).
+ * @type {Object<string, boolean>}
+ */
+export const ONE_HAND_DRAGS = Object.freeze({ ankleDrag: true, armDrag: true, wristsDrag: true });
+
+/**
+ * Picks which hand of a carrier grips a trailing ankle or arm: the left hand when the right holds an active weapon or item
  * (and the carrier has a left arm), otherwise the right hand.
  * @param {object} host - The carrier actor.
  * @returns {boolean} True to grip with the left hand, false for the right.
@@ -160,6 +175,114 @@ function placeAnkleDrag(link, ground, guide) {
   if (cape) cape.rotation.x = Math.max(cape.rotation.x, 0.45 * weight);
 }
 
+// One-handed drag by an arm: the carrier walks forward with one hand low behind the hip holding one wrist; the subject lies on
+// its back along the path, head foremost, that arm stretched up over its head to the hand, the shoulders lifted a little off
+// the ground and the hips and legs sliding behind.
+const _shoulder = new Vector3(),
+  _hand = new Vector3();
+function placeArmDrag(link, ground, guide) {
+  const { host, subject } = link;
+  const left = link.left ?? ankleDragLeft(host),
+    both = link.kind === 'wristsDrag'; // both wrists in the one hand
+  const armBone = left ? host.armL : host.armR,
+    // the subject lies head to the carrier, turned about: its arm on the carrier's hand's side is its other one
+    heldArm = left ? subject.armR : subject.armL,
+    heldFore = left ? subject.foreR : subject.foreL,
+    heldHand = left ? subject.handR : subject.handL,
+    freeArm = left ? subject.armL : subject.armR,
+    freeFore = left ? subject.foreL : subject.foreR;
+  if (!armBone || !heldArm || !heldFore || !heldHand) return;
+  const hostScale = host.group.scale.y,
+    s = subject.group.scale.y,
+    side = left ? -1 : 1,
+    sin = Math.sin(host.yaw),
+    cos = Math.cos(host.yaw),
+    weight = link.duration ? sstep(0, link.duration, link.elapsed) : 1;
+
+  host.group.updateWorldMatrix(true, true);
+  armBone.getWorldPosition(anchor);
+  // the carrier's hand low behind the hip, as for an ankle
+  anchor.x += -sin * ANKLE_HAND_BACK * hostScale + side * cos * ANKLE_HAND_OUT * hostScale;
+  anchor.z += -cos * ANKLE_HAND_BACK * hostScale - side * sin * ANKLE_HAND_OUT * hostScale;
+  anchor.y -= ANKLE_HAND_DOWN * hostScale;
+  const fixedY = host.fixY,
+    groundAt = (x, z) => fixedY ?? ground(x, z);
+  anchor.y = Math.max(anchor.y, groundAt(anchor.x, anchor.z) + ARM_SHOULDER_REST * s);
+  _hand.copy(anchor);
+
+  // The shoulders trail the hand by the arm's reach, raised by a share of the hand's height over them; the trunk then slopes down
+  // from the shoulders to the hips on the ground behind.
+  const reach = ARM_REACH * s,
+    span = ARM_BACK_SPAN * s;
+  let back = reach,
+    shoulderY = 0,
+    trunk = 0;
+  for (let k = 0; k < 2; k++) {
+    const sx = anchor.x - sin * back,
+      sz = anchor.z - cos * back,
+      rest = groundAt(sx, sz) + ARM_SHOULDER_REST * s,
+      lift = clamp((anchor.y - rest) * ARM_TRUNK_SHARE, 0, span * Math.sin(ARM_MAX_TRUNK_LIFT));
+    shoulderY = rest + lift;
+    const rise = clamp(anchor.y - shoulderY, -reach * 0.9, reach * 0.9);
+    back = Math.sqrt(reach * reach - rise * rise);
+    const hx = sx - sin * span,
+      hz = sz - cos * span,
+      hipY = groundAt(hx, hz) + ANKLE_BACK_REST * s;
+    trunk = clamp(Math.asin(clamp((shoulderY - hipY) / span, -0.6, 0.9)), -0.45, ARM_MAX_TRUNK_LIFT + 0.2);
+  }
+  _shoulder.set(anchor.x - sin * back, shoulderY, anchor.z - cos * back);
+
+  // Face up, head foremost (turned about from the carrier), its head end raised by the trunk's lift.
+  facing.setFromEuler(rotation.set(-Math.PI / 2 + trunk, host.yaw + Math.PI, 0, 'YXZ'));
+  for (const [leg, shin, foot, out] of [
+    [subject.legL, subject.shinL, subject.footL, 0.1],
+    [subject.legR, subject.shinR, subject.footR, -0.12],
+  ]) {
+    if (!leg || !shin) continue;
+    // the hips bend by the trunk's lift, so that the legs lie along the ground behind
+    leg.rotation.x = lerp(leg.rotation.x, -Math.max(0, trunk), weight);
+    leg.rotation.z = lerp(leg.rotation.z, out, weight);
+    shin.rotation.x = lerp(shin.rotation.x, 0.12, weight);
+    if (foot) foot.rotation.x = lerp(foot.rotation.x, 0.4, weight);
+  }
+  if (subject.chest) {
+    subject.chest.rotation.x = lerp(subject.chest.rotation.x, 0, weight);
+    subject.chest.rotation.z = lerp(subject.chest.rotation.z, 0, weight);
+  }
+  // the head hangs back from the lifted shoulders, turned a little from the held arm
+  if (subject.head) {
+    subject.head.rotation.x = lerp(subject.head.rotation.x, -0.3, weight);
+    subject.head.rotation.y = lerp(subject.head.rotation.y, side * 0.25, weight);
+  }
+  // the free arm trails loose beside the body on the ground
+  if (freeArm && freeFore && !both) {
+    freeArm.rotation.x = lerp(freeArm.rotation.x, 0.1, weight);
+    freeArm.rotation.y = lerp(freeArm.rotation.y, 0, weight);
+    freeArm.rotation.z = lerp(freeArm.rotation.z, side * 0.35, weight);
+    freeFore.rotation.x = lerp(freeFore.rotation.x, -0.35, weight);
+  }
+  if (subject.cloak) subject.cloak.rotation.x = lerp(subject.cloak.rotation.x, 0.04, weight);
+  if (subject.cloakLow) subject.cloakLow.rotation.x = lerp(subject.cloakLow.rotation.x, 0.04, weight);
+
+  anchor.copy(_shoulder);
+  subject.group.updateMatrixWorld(true);
+  align(subject, heldArm, weight, link);
+  subject.group.updateMatrixWorld(true);
+  // the held arm reaches up over the head to the carrier's hand, and the carrier's hand closes on its wrist
+  guide(subject, !left, _hand, weight, 0.035);
+  if (both) {
+    // the other wrist crossed beside it in the same hand, a little to the far side
+    _hand.x += side * cos * WRISTS_APART * s;
+    _hand.z -= side * sin * WRISTS_APART * s;
+    guide(subject, left, _hand, weight, 0.035);
+    _hand.x -= side * cos * WRISTS_APART * s;
+    _hand.z += side * sin * WRISTS_APART * s;
+  }
+  handOn(host, heldHand, left, guide, weight);
+  const cape = left ? host.capeL : host.capeR;
+  if (cape) cape.rotation.x = Math.max(cape.rotation.x, 0.45 * weight);
+}
+
 // The subject lies on its back on a travois, head foremost: the head end between the bearers' shoulders, or easing to where it
 // is set down, and the tail on the ground behind, which fixes the frame's tilt.
 function placeTravois(link, ground) {
@@ -256,7 +379,7 @@ export function hangArms(subject, host, weight) {
 }
 
 /**
- * Places a linked figure on a shoulder, dragged by the shoulders or by one ankle, on a travois, or astride a back. A mount supplies
+ * Places a linked figure on a shoulder, dragged by the shoulders, by one ankle or by one arm, on a travois, or astride a back. A mount supplies
  * a backSeat Object3D at the seat surface. A positive duration eases a pickup or climb from the subject's current position, zero starts
  * already aboard.
  */
@@ -293,6 +416,7 @@ export function placeBodyLink(link, ground, guide) {
   }
   if (kind === 'travois') return placeTravois(link, ground);
   if (kind === 'ankleDrag') return placeAnkleDrag(link, ground, guide);
+  if (kind === 'armDrag' || kind === 'wristsDrag') return placeArmDrag(link, ground, guide);
   if (!host.armR) return;
   if (kind === 'shoulderCarry') {
     host.armR.localToWorld(anchor.set(0, 0.065, -0.055));

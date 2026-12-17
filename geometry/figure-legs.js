@@ -131,7 +131,7 @@ function legs(fig) {
     bare = fig.L.barefoot,
     c2 = bare && fig.L.legs === 'bare' ? fig.skin : fig.c2,
     sole = C(0x09090b),
-    girth = legGirth(w, fem),
+    girth = legGirth(w, fem, fig.gaunt),
     top = (fig.trunk.hipX + THIGH_OUT - THIGH_GAP) / 2,
     topX = THIGH_GAP + top - lx, // where the thigh's top has its middle, from the joint (inward is less)
     near = !lod,

@@ -70,12 +70,19 @@ export function figureStudies({ actor, motion, buildArcher, stage, material, gro
     actor.pose = 'idle';
     const mounted = kind === 'drink' || kind === 'kick' || kind === 'beheading';
     motion.setAfoot(actor, mounted ? false : 'beside');
-    if (kind === 'holdBow' || kind === 'shoulderCarry' || kind === 'drag' || kind === 'ankleDrag' || kind === 'rideBack') {
+    if (
+      kind === 'holdBow' ||
+      kind === 'shoulderCarry' ||
+      kind === 'drag' ||
+      kind === 'ankleDrag' ||
+      kind === 'armDrag' ||
+      kind === 'rideBack'
+    ) {
       archer ??= buildArcher();
       archer.active = true;
       archer.group.visible = true;
       archer.x = actor.x - 0.65;
-      archer.z = actor.z + (kind === 'ankleDrag' ? -0.9 : 0.3);
+      archer.z = actor.z + (kind === 'ankleDrag' || kind === 'armDrag' ? -0.9 : 0.3);
       archer.yaw = actor.yaw;
       archer.pose = kind === 'holdBow' ? 'shoot' : kind === 'rideBack' ? 'sit' : 'lie';
       motion.takePose(archer);
@@ -120,7 +127,7 @@ export function figureStudies({ actor, motion, buildArcher, stage, material, gro
       released = true;
       props.throwProp('cloak', actor.x + 0.95, ground(actor.x, actor.z) + 0.1, actor.z, 0.65);
     }
-    if (!released && (study === 'drag' || study === 'ankleDrag' || study === 'shoulderCarry') && elapsed >= 1.4) {
+    if (!released && (study === 'drag' || study === 'ankleDrag' || study === 'armDrag' || study === 'shoulderCarry') && elapsed >= 1.4) {
       released = true;
       const back = study === 'drag',
         distance = back ? -1.8 : 2.4;

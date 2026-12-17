@@ -9,7 +9,11 @@ const DIVE = [6, 16], // metres a second of fall over which a dragon going down 
   // how it holds its wings folded in a stoop (shoulders swept back and down along the flanks, elbow and wrist folded, the fingers
   // closed together), and flared to brake as it strikes (raised high and spread forward, the fingers fanned a little past their rest)
   STOOP_WING = { lift: 0.12, sweep: -0.75, elbow: 1.25, wrist: 1.45, close: 0.92 },
-  FLARE_WING = { lift: 0.95, sweep: 0.3, spread: 0.08 };
+  FLARE_WING = { lift: 0.95, sweep: 0.3, spread: 0.08 },
+  // skimming low on the wing (the pose 'skim', near the ground or water): the wings held spread a little over level and stroking
+  // shallow, and a forefoot's share of its reach held down under it while it carries something
+  SKIM_WING = { lift: 0.08, stroke: 0.14 },
+  CARRY_REACH = 0.55;
 
 // How a dragon holds itself in its path: it turns over a few wingbeats, rolls into the turn, and noses up or down as it climbs
 // or stoops. A blow (a.jolt, set by what struck it) rears it back and rocks it; killed in the air, it rolls over and over as it
@@ -50,7 +54,9 @@ function attitude(a, dt, t, air) {
  * and returns how far to lift its body. In the air the legs lie tucked back along the belly and the root of the tail, claws
  * trailing; they come down as it nears the ground, stand on it once it is down (wings held high over the back), and are thrown
  * forward, claws open, when it strikes (the pose 'strike', or a stoop the combat layer drives: `a.fx_.reach` and `a.fx_.tuck`).
- * Dead, it falls with its wings streaming up and its legs loose. The pose's state is kept on the figure (its smoothed turning,
+ * In the pose 'skim' it keeps the wing however low it goes, skimming level over ground or water with its wings spread and stroking
+ * shallow, its legs tucked; while it carries something (`a.hosting`) its forefeet hang down under it. Dead, it falls with its wings
+ * streaming up and its legs loose. The pose's state is kept on the figure (its smoothed turning,
  * pitch, bank and the rest), so one figure is one dragon's.
  * @param {typeof DRAGON} [form=DRAGON] - The dragons' proportions, the same their figures were built with.
  * @returns {(a: object, dt: number, t: number, alt: number) => number} `dragonPose(a, dt, t, alt)`: `a` the figure
@@ -63,7 +69,10 @@ export function createDragonPose(form = DRAGON) {
   const { landRun, stand, legPose, fingerFan } = dragonMeasures(form);
   return function dragonPose(a, dt, t, alt) {
     const h = a.group.scale.y,
-      air = sstep(0, landRun * h, alt - stand * h),
+      flying = a.pose === 'skim',
+      low = 1 - sstep(0, landRun * h, alt - stand * h),
+      air = flying ? 1 : 1 - low,
+      skim = flying ? low : 0,
       wp = t * 2.6 + a.phase * 0.01;
     attitude(a, dt, t, air);
     const limp = a.limp,
@@ -76,7 +85,7 @@ export function createDragonPose(form = DRAGON) {
       power = air * (1 - limp) * (1 - 0.6 * a.jolt) * (1 - tuck); // how much of the wingbeat is in the wings
     // the wings: the stroke, the tips sweeping and twisting a beat behind it, the hand folding back and the fingers closing on the upstroke
     const held = lerp(1.05 + Math.sin(t * 0.7 + a.phase) * 0.04, 1.2 + Math.sin(t * 9 + a.phase) * 0.1, limp), // raised at rest; streaming up in a fall
-      beat = lerp(held, 0.15 + Math.sin(wp) * 0.55, power),
+      beat = lerp(held, lerp(0.15 + Math.sin(wp) * 0.55, SKIM_WING.lift + Math.sin(wp) * SKIM_WING.stroke, skim), power),
       lift = lerp(lerp(beat, STOOP_WING.lift, tuck), FLARE_WING.lift, flare),
       sweep = lerp(lerp(lerp(-0.25, Math.sin(wp - 0.9) * 0.22, power), STOOP_WING.sweep, tuck), FLARE_WING.sweep, flare),
       twist = Math.cos(wp) * 0.16 * power,
@@ -102,17 +111,19 @@ export function createDragonPose(form = DRAGON) {
       a.neck[j].rotation.x = -Math.sin(wp - j * 0.4) * 0.03 * power - a.pit * 0.15 + a.aimPitch / 3 - 0.14 * limp * air;
       a.neck[j].rotation.y = Math.sin(t * 0.6 + a.phase + j * 0.5) * 0.06 + a.bank * 0.12 + a.aimYaw / 3;
     }
-    const tucked = sstep(0.3, 1, air) * (1 - 0.55 * limp);
+    const tucked = sstep(0.3, 1, air) * (1 - 0.55 * limp),
+      carrying = a.hosting && air > 0.5 ? CARRY_REACH : 0;
     for (const L of a.limbs) {
       const onFeet = legPose.stand[L.hind],
         inAir = legPose.tuck[L.hind],
-        onReach = legPose.reach[L.hind];
-      for (let j = 0; j < 4; j++) L.joints[j].rotation.x = lerp(lerp(onFeet[j], inAir[j], tucked), onReach[j], a.clawing);
+        onReach = legPose.reach[L.hind],
+        reach = Math.max(a.clawing, L.hind ? 0 : carrying);
+      for (let j = 0; j < 4; j++) L.joints[j].rotation.x = lerp(lerp(onFeet[j], inAir[j], tucked), onReach[j], reach);
       // trailing legs ride the beat a little, and lie in under the body
       L.joints[1].rotation.x += Math.sin(wp - 1.2 - L.hind) * 0.05 * tucked;
       L.joints[0].rotation.z = -L.side * 0.1 * tucked * (1 - a.clawing);
     }
-    return Math.max(0, stand * h - alt) + Math.sin(t * 2.6) * 0.8 * power;
+    return (flying ? 0 : Math.max(0, stand * h - alt)) + Math.sin(t * 2.6) * 0.8 * power * (1 - 0.75 * skim);
   };
 }
 
