@@ -108,10 +108,10 @@ export function windowDress(key) {
  */
 export const DRESS_LAYOUT = Object.freeze({ grid: 0, courtyard: 1, body: 2, room: 3 });
 /**
- * A room on a courtyard house's roof: the part its rolls are keyed by (dressKey; the house's blocks and faces take 0..5), and the
- * shares of its front window's screen and of its side windows left out.
+ * A room on a courtyard house's roof: the part its rolls are keyed by (dressKey; the house's blocks and faces take 0..5), the
+ * shares of its front window's screen and of its side windows left out, and the low parapet its far box stands over its walls.
  */
-export const ROOF_ROOM = Object.freeze({ part: 8, screens: 0.4, sideSkip: 0.5 });
+export const ROOF_ROOM = Object.freeze({ part: 8, screens: 0.4, sideSkip: 0.5, parapet: 0.45 });
 /** No door on any face. */
 export const NO_DOOR_FACE = 7;
 
