@@ -25,12 +25,21 @@ test('without one, the visitor stands short of the place on the way from the way
 
 test('a district is stood in, keeping the way-in facing and resting pitch', () => {
   const at = placeSetDown({ place: { x: 3, z: 4 }, from, height: 6, stoodIn: true });
-  assert.deepEqual(at, { x: 3, z: 4, yaw: 0.3, pitch: undefined });
+  assert.deepEqual(at, { x: 3, z: 4, yaw: 0.3, pitch: undefined, walk: false });
 });
 
-test('in flight the visitor looks down at the place', () => {
+test('in flight the visitor looks down at a tall place', () => {
   const at = placeSetDown({ place: { x: 0, z: 0 }, arrive: { x: 0, z: 30 }, from, height: 12, flying: true });
   near(at.pitch, -Math.atan2(SET_DOWN_DEFAULTS.flightDrop, 30));
+  assert.equal(at.walk, false);
+});
+
+test('a place no higher than a storey is met on foot, even by a visitor who flew in', () => {
+  const room = placeSetDown({ place: { x: 0, z: 0 }, arrive: { x: 0, z: 16 }, from, height: SET_DOWN_DEFAULTS.roomHeight, flying: true }),
+    onIt = placeSetDown({ place: { x: 0, z: 0 }, arrive: { x: 0.2, z: 0 }, from, height: 1, flying: true });
+  assert.equal(room.walk, true);
+  near(room.pitch, Math.atan2(SET_DOWN_DEFAULTS.roomHeight / 2 - SET_DOWN_DEFAULTS.eye, 16)); // level eyes, not looking down
+  assert.deepEqual([onIt.walk, onIt.pitch], [true, undefined]);
 });
 
 test('a spot in a wall is cleared before the facing is taken, and tuning replaces the defaults', () => {
