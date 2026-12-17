@@ -8,11 +8,13 @@ import { sstep, TAU } from '../math/scalar.js';
 
 const FALL_LONG = 0.35,
   // A long fall parts into locks: LOCKS of them across its half turn, each standing out of the sheet by up to LOCK_RELIEF of its
-  // round more as it hangs further down, its crown lit and the parting between it and the next in shade, and its tip hanging up
-  // to LOCK_TIP metres below the partings at the hem, so the fall reads as hair and not as one sheet, the palest hair most of all.
-  LOCKS = 9,
-  LOCK_RELIEF = 0.05,
-  LOCK_TIP = 0.06;
+  // round more as it hangs further down, its crown lit and the parting between it and the next in shade (LOCK_SHADE darker),
+  // and its tip hanging up to LOCK_TIP metres below the partings at the hem, each lock to a length of its own, so the fall reads
+  // as hair and not as one sheet, the palest hair most of all.
+  LOCKS = 7,
+  LOCK_RELIEF = 0.09,
+  LOCK_SHADE = 0.4,
+  LOCK_TIP = 0.11;
 // The fall under the long locks: a sheet round the back of the head and neck from where the locks leave the head (the mass
 // of the hair is drawn in under it: figure-hair.js), parting into locks down its length and ragged at its hem, each strip's shade
 // by `hash`.
@@ -21,13 +23,15 @@ function nearFall(patch, rings, colour, salt, hash) {
     A1 = TAU - 0.1,
     long = Math.min(1, (rings[0][0] - rings[rings.length - 1][0]) / FALL_LONG),
     turn = (LOCKS * TAU) / (A1 - A0),
-    lock = a => 0.5 + 0.5 * Math.cos((a - A0) * turn + salt * 0.21); // 1 on a lock's crown, 0 at the parting between two
+    phase = a => (a - A0) * turn + salt * 0.21,
+    lock = a => 0.5 + 0.5 * Math.cos(phase(a)), // 1 on a lock's crown, 0 at the parting between two
+    reach = a => 0.45 + 0.75 * hash(Math.round(phase(a) / TAU), 7, salt); // how far this lock's tip hangs, of LOCK_TIP
   hang(
     patch,
     rings.map(r => [r[0], r[1], r[2], 0, r[3]]),
     {
       rows: 9,
-      sides: 36,
+      sides: 42,
       a0: A0,
       a1: A1,
       colour,
@@ -38,8 +42,8 @@ function nearFall(patch, rings, colour, salt, hash) {
           (0.015 * Math.cos(a * 9 + salt) * (0.4 + v) +
             0.012 * v * Math.cos(a * 5 - salt) +
             LOCK_RELIEF * (lock(a) - 0.5) * sstep(0.1, 0.6, v)),
-      hem: a => long * (0.02 + 0.03 * (0.5 + 0.5 * Math.sin(a * 6 + salt * 0.37)) + LOCK_TIP * lock(a) ** 2),
-      tone: (v, a) => (0.9 + 0.12 * hash(Math.round(a * 5), 3, salt)) * (1 - 0.2 * (1 - lock(a)) * sstep(0.05, 0.5, v)),
+      hem: a => long * (0.02 + 0.03 * (0.5 + 0.5 * Math.sin(a * 6 + salt * 0.37)) + LOCK_TIP * reach(a) * lock(a) ** 2),
+      tone: (v, a) => (0.9 + 0.12 * hash(Math.round(a * 5), 3, salt)) * (1 - LOCK_SHADE * (1 - lock(a)) ** 1.5 * sstep(0.05, 0.45, v)),
     },
   );
 }
