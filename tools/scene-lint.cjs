@@ -73,6 +73,12 @@ const DEFAULT_VERBS = Object.freeze({
   strike: ['attack', 'spring', 'duel'],
   // [t, 'burst', kind, where, count, size, speed]
   burst: 'burst',
+  // Poses that put a body down (on a knee, its haunches or the ground), the poses it rises into on purpose, and the standing
+  // poses that stand it up to do them: one of those on a body that is down, with no move or rise between, stands it up unasked
+  // (to speak or reach from the ground, a scene keeps the pose and gives a look, a mood or an act).
+  downPoses: ['kneel', 'crouch', 'lie', 'dead', 'prone'],
+  riseTo: ['idle', 'walk'],
+  standingPoses: ['talk', 'reach', 'point', 'cast', 'guard', 'strike', 'fold', 'aim', 'shoot', 'carry', 'embrace', 'read', 'write'],
 });
 
 /**
@@ -155,6 +161,10 @@ function lintScene(
   const propDropVerbs = new Set(v.propDrop);
   const strikeVerbs = new Set(v.strike);
   const flatPoses = new Set(v.flatPoses);
+  const downPoses = new Set(v.downPoses),
+    riseTo = new Set(v.riseTo),
+    standingPoses = new Set(v.standingPoses);
+  const down = {}; // the pose that put each of the cast down, until they rise or are moved
 
   const found = [];
   const say = (kind, t, text) => found.push({ kind, t, text });
@@ -180,6 +190,7 @@ function lintScene(
     at[id] = cast[id].p ? [cast[id].p[0], cast[id].p[1]] : null;
     shown[id] = !cast[id].hide;
     pose[id] = cast[id].pose ?? 'idle';
+    if (downPoses.has(pose[id])) down[id] = pose[id];
     if (cast[id].couple) coupled.add(id).add(cast[id].couple[0]);
   }
   const apart = (a, b) => (at[a] && at[b] ? Math.hypot(at[a][0] - at[b][0], at[a][1] - at[b][1]) : NaN);
@@ -215,6 +226,10 @@ function lintScene(
       if (options.speed !== undefined && (!Number.isFinite(options.speed) || options.speed <= 0 || options.speed > cfg.gallop))
         say('FAST', t, `${who}'s horse is sent at ${options.speed} m/s`);
     } else if (verb === v.pose) {
+      if (down[who] && standingPoses.has(s[3]))
+        say('RISE', t, `${who} takes the standing pose '${s[3]}' while down ('${down[who]}'): it stands up unasked`);
+      if (downPoses.has(s[3])) down[who] = s[3];
+      else if (riseTo.has(s[3]) || standingPoses.has(s[3])) delete down[who];
       pose[who] = s[3];
       if (s[3] === v.carryPose && !holds[who] && !coupled.has(who)) say('EMPTY', t, `${who} carries a load, with nothing in the hands`);
     } else if (verb === v.hour && !s[3]) {
@@ -237,6 +252,7 @@ function lintScene(
       }
       at[who] = to;
       busy[who] = t + s[5];
+      delete down[who];
     } else if (verb === v.act) {
       if (actorActions) {
         const actions = [...actorActions(who, cast)];

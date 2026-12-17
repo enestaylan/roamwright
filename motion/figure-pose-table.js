@@ -59,6 +59,11 @@ const FIGURE_POSES = {
   rest: [0, 0, 0.05, -0.05, -0.18, 0, -0.8, -0.62, -0.62], // sitting on the ground, knees up
   crouch: [0, 0, 0.05, -0.05, 0.42, 0, -0.42, -0.5, -0.1], // down on the haunches
   crawl: [-1.3, -1.3, 0.05, -0.05, 1.25, 0, 0.17, -1.25, -1.25], // on hands and knees
+  // swimming: the body slanted low in the water, the arms reaching ahead, the legs trailing in line and kicking (figure-gestures.js);
+  // the origin is the water's face, so the shoulders and the top of the chest ride just above it
+  swim: [-2.15, -2.15, 0.22, -0.22, 0.85, 0, -0.8, 0.22, 0.22],
+  // walking or standing bent under a low ceiling: the trunk bent at the waist, the knees bent (figure-gestures.js)
+  stoop: [0, 0, 0.05, -0.05, 0.04, 0, 0, 0, 0],
   climb: [-2.5, -2.5, 0.08, -0.08, 0.05, 0, 0, 0, 0], // hands above the head on a wall, a ladder or a rope
   lie: [-0.32, -0.36, -0.16, 0.16, 0, 1, 0, -0.06, -0.14], // lying on the back, alive or laid out on a bier
   prone: [-2.1, -2.45, -0.45, 0.35, 0, 1, 0, 0.05, 0.18], // face down, the arms flung out ahead
@@ -75,7 +80,7 @@ const FIGURE_POSES = {
  * Poses whose legs do not stand (a climber's, a crawler's, one held or bound off the ground): the gesture moves them.
  * @type {Object<string, boolean>}
  */
-const LEGS_FREE = { crawl: true, climb: true, suspended: true, bound: true, crucified: true };
+const LEGS_FREE = { crawl: true, climb: true, swim: true, suspended: true, bound: true, crucified: true };
 /**
  * The targets of an actor's pose, as the table has them (`idle`'s for a pose it does not name).
  * @param {{pose: string}} a - The actor.

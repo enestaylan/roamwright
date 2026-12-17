@@ -644,6 +644,73 @@ test('an ankleDrag carrier walks forward with one hand gripping the ankle, keeps
   motion.clearActorLinks();
 });
 
+test('an armDrag carrier walks forward holding one wrist low behind the hip; the body slides on its back head first, that arm over its head', () => {
+  const slope = (x, z) => 0.08 * z;
+  const { motion, clock } = pipeline({ ground: slope });
+  const host = person({ ...LOOK, item: null }, { x: 0, z: 2, yaw: 0 });
+  const subject = person(LOOK, { x: 0, z: 0.4, pose: 'lie' });
+  const pair = [host, subject];
+  play(motion, pair, 0.5, clock);
+  motion.linkActors(subject, host, 'armDrag', 0.4);
+  assert.equal(subject.link.left, false, 'an unarmed carrier drags with its right hand');
+  host.move = motion.newMove(host, 0, 5.2, 2.4);
+  play(motion, pair, 1.4, clock);
+
+  const hand = world(host.handR),
+    wrist = world(subject.handL),
+    shoulder = world(subject.armL),
+    head = world(subject.head),
+    pelvis = world(subject.pelvis),
+    footL = world(subject.footL),
+    footR = world(subject.footR);
+  assert.ok(hand.distanceTo(wrist) < 0.16, `the carrier's hand holds the wrist (dist=${hand.distanceTo(wrist).toFixed(3)})`);
+  // head first: the held hand, then the shoulder and head, then the hips, then the feet trail along the path
+  assert.ok(wrist.z < host.z && wrist.z > shoulder.z + 0.3, 'the held wrist trails the carrier, ahead of the shoulder');
+  assert.ok(head.z > pelvis.z + 0.3 && pelvis.z > Math.max(footL.z, footR.z), 'head foremost, the feet trailing last');
+  const front = new THREE.Vector3(0, 0, 1).transformDirection(subject.group.matrixWorld);
+  assert.ok(front.y > 0.75, `the body lies on its back (front.y=${front.y.toFixed(3)})`);
+  // the arm is stretched from the lifted shoulder up to the hand; the hips and heels slide on the ground
+  assert.ok(wrist.y > shoulder.y + 0.15, 'the held arm rises from the shoulder to the hand');
+  for (const [name, pt, low, high] of [
+    ['pelvis', pelvis, 0.03, 0.3],
+    ['footL', footL, 0.0, 0.3],
+    ['footR', footR, 0.0, 0.3],
+    ['shoulder', shoulder, 0.05, 0.55],
+  ]) {
+    const clearance = pt.y - slope(pt.x, pt.z);
+    assert.ok(clearance >= low && clearance <= high, `${name} ground clearance=${clearance.toFixed(3)} outside [${low}, ${high}]`);
+  }
+  motion.clearActorLinks();
+  assert.equal(subject.link, null);
+});
+
+test('a wristsDrag swimmer tows a body through water by both wrists in one hand, both its arms over its head', () => {
+  const { motion, clock } = pipeline();
+  const host = person({ ...LOOK, item: null }, { x: 0, z: 2, yaw: 0, pose: 'swim' }),
+    subject = person(LOOK, { x: 0, z: 0.4, pose: 'dead' });
+  host.fixY = -0.5;
+  subject.fixY = -0.7;
+  const pair = [host, subject];
+  play(motion, pair, 0.5, clock);
+  motion.linkActors(subject, host, 'wristsDrag', 0.4);
+  host.move = motion.newMove(host, 0, 5.2, 4);
+  play(motion, pair, 1.4, clock);
+  const hand = world(host.handR),
+    wristL = world(subject.handL),
+    wristR = world(subject.handR),
+    head = world(subject.head),
+    pelvis = world(subject.pelvis);
+  assert.ok(hand.distanceTo(wristL) < 0.16, `the hand holds one wrist (dist=${hand.distanceTo(wristL).toFixed(3)})`);
+  assert.ok(hand.distanceTo(wristR) < 0.2, `and the other beside it (dist=${hand.distanceTo(wristR).toFixed(3)})`);
+  assert.ok(head.z > pelvis.z + 0.3 && head.z < host.z, 'the body trails head first behind the swimmer');
+  for (const [name, pt] of [
+    ['pelvis', pelvis],
+    ['head', head],
+  ])
+    assert.ok(Math.abs(pt.y - host.fixY) < 0.45, `${name} floats at the swimmer's level (y=${pt.y.toFixed(3)})`);
+  motion.clearActorLinks();
+});
+
 test('a tunic or cloaked sitter with tuckRobe folds forward clear of a chair back, and a face-down corpse keeps thighs flat', () => {
   const { motion, clock } = pipeline(),
     sitter = person({ ...LOOK, garb: 'tunic', cloak: 0x8a2824 }),
@@ -740,4 +807,56 @@ test('a seated figure keeps its standing girth and belly, clears broad arms and 
   };
   assert.ok(Math.abs(waistXOf(femPregnant) - waistXOf(femPlain)) < 0.005, 'female belly keeps lateral waist unchanged');
   assert.ok(finite(rotund) && finite(slim));
+});
+
+test('a stooped figure walks bent at the waist and knees, its head nearly half a metre lower; it stands as it was after', () => {
+  const { motion, clock } = pipeline(),
+    upright = person(LOOK, { x: 0, z: 0 }),
+    stooped = person(LOOK, { x: 3, z: 0 });
+  stooped.pose = 'stoop';
+  upright.move = motion.newMove(upright, 0, 4, 3);
+  stooped.move = motion.newMove(stooped, 3, 4, 3);
+  play(motion, [upright, stooped], 1.6, clock);
+  const head = a => world(a.head).y;
+  assert.ok(head(upright) - head(stooped) > 0.45, `the stoop takes ${(head(upright) - head(stooped)).toFixed(2)} m off the head`);
+  assert.ok(stooped.z > 1, 'and it walks on');
+  for (const foot of [stooped.footL, stooped.footR]) assert.ok(world(foot).y < 0.25, 'its feet on the ground');
+  stooped.pose = 'idle';
+  play(motion, [upright, stooped], 2.2, clock);
+  assert.ok(Math.abs(head(upright) - head(stooped)) < 0.06, 'upright again');
+});
+
+test('a swimmer lies slanted low in the water: shoulders and the top of the chest just over its face, the legs trailing under', () => {
+  const { motion, clock } = pipeline(),
+    swimmer = person(LOOK, { x: 0, z: 0 }),
+    water = 1.5;
+  swimmer.fixY = water;
+  swimmer.pose = 'swim';
+  swimmer.move = motion.newMove(swimmer, 0, 3, 3, water);
+  play(motion, [swimmer], 1.5, clock);
+  const shoulder = world(swimmer.armL).y,
+    head = world(swimmer.head),
+    pelvis = world(swimmer.pelvis),
+    feet = (world(swimmer.footL).y + world(swimmer.footR).y) / 2;
+  assert.ok(shoulder > water - 0.05 && shoulder < water + 0.35, `shoulders at the face of the water: ${(shoulder - water).toFixed(2)}`);
+  assert.ok(head.y > water + 0.1, 'the head above it');
+  assert.ok(pelvis.y < water - 0.15 && feet < pelvis.y, 'the hips under it, the feet lower still');
+  assert.ok(head.z > pelvis.z + 0.3, 'the body slants forward along the way it swims');
+});
+
+test('both hands close on a planted grip, one over the other, and let go when it is released', () => {
+  const { motion, clock } = pipeline(),
+    a = person(LOOK, { x: 0, z: 0 });
+  a.yaw = 0;
+  const hilt = new THREE.Vector3(0.05, 0.95, 0.42);
+  motion.gripAt(a, hilt.x, hilt.y, hilt.z, 0.4);
+  play(motion, [a], 1.2, clock);
+  const left = world(a.handL, new THREE.Vector3()),
+    right = world(a.handR, new THREE.Vector3());
+  assert.ok(left.distanceTo(hilt) < 0.1, `the left hand on the grip: ${left.distanceTo(hilt).toFixed(3)} m off`);
+  assert.ok(Math.hypot(right.x - hilt.x, right.z - hilt.z) < 0.1 && right.y < left.y, 'the right hand under it');
+  motion.releaseGrip(a);
+  play(motion, [a], 1.5, clock);
+  assert.ok(world(a.handL, new THREE.Vector3()).distanceTo(hilt) > 0.2, 'let go, the hands hang again');
+  assert.ok(finite(a));
 });

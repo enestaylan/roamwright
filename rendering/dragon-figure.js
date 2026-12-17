@@ -21,9 +21,10 @@ import { skinAboutMesh } from './skin-about-mesh.js';
  * @param {string} [options.kind='dragon'] - The kind its figure reports to whoever places it.
  * @returns {{ group: THREE.Group, armL: THREE.Bone, armR: THREE.Bone, elbowL: THREE.Bone, elbowR: THREE.Bone,
  *   wristL: THREE.Bone, wristR: THREE.Bone, fingersL: THREE.Bone[], fingersR: THREE.Bone[], neck: THREE.Bone[],
- *   tail: THREE.Bone[], limbs: object[], height: number, kind: string }} Its group, the bones a pose turns (each wing's shoulder,
+ *   tail: THREE.Bone[], limbs: object[], carrySocket: THREE.Object3D, height: number, kind: string }} Its group, the bones a pose
+ *   turns (each wing's shoulder,
  *   elbow, wrist and fingers; the three of the neck from its root outwards, the four of the tail from its root back; each leg's
- *   `{ joints, hind, side }`), its standing height in metres, and its kind.
+ *   `{ joints, hind, side }`), the socket its fore claws carry a body in, its standing height in metres, and its kind.
  */
 export function createDragonFigure({ look, form = DRAGON, material, parts, kind = 'dragon' }) {
   const m = dragonMeasures(form),
@@ -86,6 +87,17 @@ export function createDragonFigure({ look, form = DRAGON, material, parts, kind 
     B[m.headBone].add(jaw);
     B.push(jaw);
   }
+  // what its fore claws close on (a two-legged form's, its only feet): a socket under the body between those feet, its +y along
+  // the body towards the head and its +z down, so a body carried there (figure-links.js 'carry') lies along its belly, face down
+  const fore = m.hips.some(hip => !hip[3]) ? m.hips.filter(hip => !hip[3]) : m.hips,
+    carrySocket = new THREE.Object3D();
+  carrySocket.position.set(
+    0,
+    fore[0][1] - (m.legLengths[0] + m.legLengths[1]) * 0.9,
+    fore.reduce((sum, hip) => sum + hip[2], 0) / fore.length,
+  );
+  carrySocket.rotation.x = Math.PI / 2;
+  B[0].add(carrySocket);
   body.add(B[0]);
   body.updateMatrixWorld(true);
   body.bind(new THREE.Skeleton(B));
@@ -111,6 +123,7 @@ export function createDragonFigure({ look, form = DRAGON, material, parts, kind 
     neck: m.neck.map((z, i) => B[1 + i]),
     tail: m.tail.map((z, j) => B[m.tailBone + j]),
     limbs,
+    carrySocket,
     height: m.height * size,
     kind,
   };
