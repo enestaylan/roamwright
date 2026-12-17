@@ -1,4 +1,5 @@
 import { TAU } from '../math/scalar.js';
+import { createDarkFire } from './particle-dark-fire.js';
 import { SPARK_BURST, createLightBursts } from './particle-light-bursts.js';
 
 /**
@@ -48,16 +49,17 @@ export const BURST_SPEEDS = Object.freeze({
   spray: 4,
   darkSmoke: 1.5,
   fire: 2.5,
+  darkFire: 1.2,
 });
 
 /**
  * Bursts: what is thrown out at a point in one moment, for a particle system such as `createParticleSystem`: blood, a swarm of
  * flies thrown apart, dust and ash in the colour of the ground they rise from, mud flecks, smoke, water spray, a fireball, dark
- * smoke, and bursts of coloured light with their sparks. Each fills the system's `spawn` record and hands it over with
- * `put(pool)`, once per particle; nothing is allocated.
+ * smoke, dark fire (`createDarkFire`: it burns black and gives no light), and bursts of coloured light with their sparks. Each
+ * fills the system's `spawn` record and hands it over with `put(pool)`, once per particle; nothing is allocated.
  *
- * A burst's kind is one of `blood`, `flies`, `dust`, `ash`, `mud`, `smoke`, `spray`, `darkSmoke`, `fire`, or the name of a colour
- * in `glows` (an unknown name is `white`). Given no speed, a burst is thrown at its kind's `BURST_SPEEDS`; a burst of light
+ * A burst's kind is one of `blood`, `flies`, `dust`, `ash`, `mud`, `smoke`, `spray`, `darkSmoke`, `fire`, `darkFire`, or the name
+ * of a colour in `glows` (an unknown name is `white`). Given no speed, a burst is thrown at its kind's `BURST_SPEEDS`; a burst of light
  * given none, or a count of 0, is only its flash: its bright core and the light it throws round it.
  *
  * @param {object} options
@@ -90,7 +92,8 @@ export function createParticleBursts({
 }) {
   const rnd = random,
     flashless = new Set(flashlessNames),
-    light = createLightBursts({ spawn, put, pools, glows, random });
+    light = createLightBursts({ spawn, put, pools, glows, random }),
+    darkFire = createDarkFire({ spawn, put, pools, random });
 
   /**
    * Throws out `n` particles of a kind at (x, y, z), `size` metres across, at `speed` metres a second (left out: the kind's
@@ -134,6 +137,10 @@ export function createParticleBursts({
     }
     if (kind === 'darkSmoke') {
       darkSmoke(x, y, z, n, size, speed);
+      return;
+    }
+    if (kind === 'darkFire') {
+      darkFire(x, y, z, n, size, speed); // lit, not light: no flash
       return;
     }
     if (kind === 'dust') {

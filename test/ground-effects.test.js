@@ -51,7 +51,7 @@ test('every kind of burst fills finite particles into the pool it belongs to', (
     flash: (x, y, z, tint, strength, seconds) => flashes.push({ tint, strength, seconds }),
     random: seeded(7),
   });
-  for (const kind of ['blood', 'flies', 'dust', 'ash', 'mud', 'smoke', 'spray', 'darkSmoke']) {
+  for (const kind of ['blood', 'flies', 'dust', 'ash', 'mud', 'smoke', 'spray', 'darkSmoke', 'darkFire']) {
     put.length = 0;
     bursts.burst(kind, 0, 1, 0, 12, 1, 2);
     assert.ok(put.length >= 12, kind);
@@ -104,6 +104,40 @@ test('a burst given no speed is thrown at its kind`s own, and a burst of light g
   assert.equal(flashes.length, 1, 'it flashes');
   assert.ok(put.length > 0 && put.length < 30, 'its core, not its motes');
   assert.ok(put.every(speed => speed === 0));
+});
+
+test('dark fire burns black: lit tongues licking up and threads whipped round, no light and no flash', () => {
+  const spawn = {},
+    made = [],
+    flashes = [];
+  const bursts = createParticleBursts({
+    spawn,
+    put(pool) {
+      made.push({ pool, ...spawn });
+    },
+    pools: { alpha: 'alpha', additive: 'additive' },
+    groundColor: soil,
+    flash: () => flashes.push(1),
+    random: seeded(5),
+  });
+  bursts.burst('darkFire', 0, 1, 0, 20, 1.2);
+  assert.equal(made.length, 60, 'twenty tongues and forty threads');
+  assert.ok(
+    made.every(p => p.pool === 'alpha' && Math.max(p.r, p.g, p.b) < 0.05 && p.e2 <= 0),
+    'near black, lit, no glow under it',
+  );
+  assert.equal(flashes.length, 0, 'it lights nothing round it');
+  const tongues = made.filter(p => p.e2 === 0),
+    threads = made.filter(p => p.e2 === -1);
+  assert.equal(tongues.length, 20);
+  assert.ok(
+    tongues.every(p => p.vy > 0 && p.grav > 0),
+    'tongues lick up',
+  );
+  assert.ok(
+    threads.every(p => Math.hypot(p.x, p.z) > 0.3 && Math.abs(p.vx * p.x + p.vz * p.z) < 1e-9),
+    'threads run round the body, not out from it',
+  );
 });
 
 test('a burst makes the share of its particles the caller allows, and takes a world`s own colours', () => {
