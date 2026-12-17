@@ -39,6 +39,13 @@ test('parseArrivalArgs parses addresses, jumps, screen, and flags', () => {
   assert.equal(emulated.phone, true);
   assert.equal(emulated.quality, 'medium');
   assert.equal(parseArrivalArgs(['--phone', '--quality=high', 'location/harbour']).quality, 'high');
+
+  const fresh = parseArrivalArgs(['--fresh=7', '--parallel', 'location/harbour']);
+  assert.deepEqual(fresh.targets, [{ mode: 'address', address: 'location/harbour', label: 'location/harbour' }]);
+  assert.equal(fresh.renewal.fresh, true);
+  assert.equal(fresh.renewal.start, 7);
+  assert.equal(fresh.renewal.parallel, true);
+  assert.equal(parseArrivalArgs(['location/harbour']).renewal.fresh, false);
 });
 
 test('summarizeFrameGaps computes max, maxShown, p95, and over-threshold frames', () => {

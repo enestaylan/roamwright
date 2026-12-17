@@ -238,7 +238,8 @@ export const readWaterDepth = (depth, k) => depth[k * 4] / DEPTH_BYTES_A_METRE -
  * sea let into a basin), the land's ground under it read point by point: a grid of `cols` by `rows` points `step` metres apart
  * from (`x0`, `z0`), four bytes a point as {@link writeWaterDepth} writes them, inland and sheltered. Over the last `shore`
  * metres inside its edge the water is written as standing a little under the ground, so a sheet laid over the rectangle fades
- * out there instead of ending in a straight line where the ground lies under the level.
+ * out there instead of ending in a straight line where the ground lies under the level. A side given no shore is left open, for
+ * a water laid as two sheets side by side (a fine one where it is seen near, a coarse one beyond): neither fades where they meet.
  * @param {object} options
  * @param {number} options.x0 - World X of the grid's first column, in metres.
  * @param {number} options.z0 - World Z of the grid's first row, in metres.
@@ -247,19 +248,28 @@ export const readWaterDepth = (depth, k) => depth[k * 4] / DEPTH_BYTES_A_METRE -
  * @param {number} options.step - Metres between points.
  * @param {number} options.level - The water's level.
  * @param {(x: number, z: number) => number} options.ground - The ground's height at a point.
- * @param {number} [options.shore=0] - Metres inside the edge over which the water fades out.
+ * @param {number | { west?: number, east?: number, north?: number, south?: number }} [options.shore=0] - Metres inside the
+ *   edge over which the water fades out: one for every side, or each side its own (west the grid's first column, north its first
+ *   row), a side left out or 0 being open.
  * @returns {Uint8Array} The channel, `cols * rows * 4` bytes, row by row.
  */
 export function raisedWaterDepth({ x0, z0, cols, rows, step, level, ground, shore = 0 }) {
   const depth = new Uint8Array(cols * rows * 4),
-    dry = WATER_DEPTH.below * 0.5; // metres under the ground the faded water is written as standing
+    dry = WATER_DEPTH.below * 0.5, // metres under the ground the faded water is written as standing
+    side = typeof shore === 'number' ? { west: shore, east: shore, north: shore, south: shore } : shore,
+    // how much of the water is kept at `metres` inside a side whose shore is `width` metres
+    keep = (metres, width) => (width > 0 ? clamp(metres / width, 0, 1) : 1);
   for (let j = 0; j < rows; j++)
     for (let i = 0; i < cols; i++) {
       const x = x0 + i * step,
         z = z0 + j * step,
         h = ground(x, z),
-        inside = Math.min(i, j, cols - 1 - i, rows - 1 - j) * step,
-        kept = shore > 0 ? clamp(inside / shore, 0, 1) : 1,
+        kept = Math.min(
+          keep(i * step, side.west),
+          keep((cols - 1 - i) * step, side.east),
+          keep(j * step, side.north),
+          keep((rows - 1 - j) * step, side.south),
+        ),
         water = lerp(Math.min(level, h - dry), level, kept);
       writeWaterDepth(depth, j * cols + i, water, h, 1, true);
     }
