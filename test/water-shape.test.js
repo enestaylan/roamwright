@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { waterPlane, waterShape } from '../rendering/water-material.js';
+import { waterPlane } from '../rendering/water-material.js';
+import { waterShape } from '../rendering/water-shape.js';
 
 // The area of each face of a sheet seen from above, signed: positive when the face looks up.
 function faces(geometry) {
