@@ -369,6 +369,7 @@ export function placeActorAtHome(
   actor.range = defaultRange;
   actor.lookAt = null;
   actor.seat = null;
+  actor.sinkIn = 0; // home on firm ground, whatever soft ground a scene had it tread
   actor.turn = NaN;
   atRest(actor);
   if (h?.in) return placeActorInside(actor, h, { isSpaceBuilt, getSpace, resolvePlace, takePose });

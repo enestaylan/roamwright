@@ -15,7 +15,7 @@
  * `itemR`/`itemL`, `openR`/`openL`, `gripR`/`gripL`, `hairBone`, `lid`, `jaw`, `face`, `bow`, `shield`, `hi`, `mount`: { y: the
  * saddle's height, H: the horse }, `hold`, `sheaths`, `robe`, `armClear`, `gearSwings`, `itemSize`, `lidA`, `lx`, `height`,
  * `kind`); who it is (`id`, `def.look`); where it is and how it goes (`x`, `y`, `z`, `yaw`, `fixY`: a height a scene holds it at,
- * or null on the ground; `move`, `turn`, `spin`, `speed`, `fwd`, `side`, `slope`, `px`, `pz`); its pose (`pose`, `cur` and
+ * or null on the ground; `sinkIn`: metres its feet go down into soft ground, snow or mud, under the ground's height (0); `move`, `turn`, `spin`, `speed`, `fwd`, `side`, `slope`, `px`, `pz`); its pose (`pose`, `cur` and
  * `poseSpeed`: nine numbers each, `act`, `seat`, `mood`, `watch`, `lookAt`, `recoil`, `forward`, `awake`, `drawn`, `fx_`: a
  * blow of a fight's, { w, lw, ra, la, outR, outL, tw, lean, foreR, foreL, wrist, across, turn, nod, sink, shift, cover, busy });
  * where it plays (`active`, `inScene`, `space`, `built`, `primary`); and what the pipeline keeps on it from frame to frame, made
@@ -144,6 +144,7 @@ function figureActor(
     z,
     yaw,
     fixY: null,
+    sinkIn: 0,
     move: null,
     turn: NaN,
     spin: 0,

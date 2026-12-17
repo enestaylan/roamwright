@@ -108,14 +108,15 @@ export function createBipedStride({ rig, foot, pace, ground }) {
     GROUND_FRESH = 30; // and lookups it is kept for at most, so that a floor raised under someone standing still is found
   // The ground at (x, z) under foot k (0 left, 1 right; 2 and 3 under their toes) of actor a, looked up again only once the foot
   // has moved (or now and then): a planted or standing foot keeps its height, and no number is made for the garbage each frame
-  // (a.footGround: x, z, y and the lookups since, a spot).
+  // (a.footGround: x, z, y and the lookups since, a spot). A foot in soft ground (a.sinkIn, metres: snow, mud) treads that far
+  // under its surface, so that the legs go down into it rather than walking on top.
   function groundUnder(actor, k, x, z) {
     const g = actor.footGround || (actor.footGround = new Float64Array(16).fill(NaN)),
       i = k * 4;
     if (!(Math.abs(x - g[i]) <= GROUND_KEPT && Math.abs(z - g[i + 1]) <= GROUND_KEPT && g[i + 3] < GROUND_FRESH)) {
       g[i] = x;
       g[i + 1] = z;
-      g[i + 2] = ground(x, z);
+      g[i + 2] = ground(x, z) - (actor.sinkIn || 0);
       g[i + 3] = 0;
     }
     g[i + 3]++;
