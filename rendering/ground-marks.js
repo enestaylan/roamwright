@@ -5,8 +5,9 @@ import { pixelTexture } from './textures.js';
 
 /**
  * The marks a blow or a burst may leave on the ground, by kind: the decal's linear colour, how far it spreads for the burst's
- * size, `decal: false` for one that leaves no stain, and `rubble: true` for one that throws stones about. A world passes its own
- * table to `createGroundMarks`.
+ * size, `decal: false` for one that leaves no stain, `rubble: true` for one that throws stones about, and `onlyBurning: true`
+ * for one laid only when the caller says the blow burns (a kind that mostly comes and goes, such as darkness, and scorches the
+ * ground only now and then). A world passes its own table to `createGroundMarks`.
  */
 export const GROUND_MARKS = {
   scorch: { color: [0.012, 0.01, 0.009], spread: 1.5, rubble: true },
@@ -62,7 +63,8 @@ function createPrintPool(slots) {
  *   in 0 to 1 (`createNoise(seed).tfbm`), for the ragged edges of the marks' textures.
  * @param {{ geometry: THREE.BufferGeometry, material: THREE.Material }} [options.rubble] A stone and its material (one that
  *   takes an instance's colour); without it no stones are thrown.
- * @param {Record<string, { color: number[], spread: number, decal?: boolean, rubble?: boolean }>} [options.kinds=GROUND_MARKS]
+ * @param {Record<string, { color: number[], spread: number, decal?: boolean, rubble?: boolean, onlyBurning?: boolean }>}
+ *   [options.kinds=GROUND_MARKS]
  * @param {number} [options.marks=64] Stains kept at most; further ones are not laid until `clear()`.
  * @param {number} [options.stones=200] Stones kept at most.
  * @param {number} [options.printSlots=96] Prints of each kind kept; the oldest is overwritten.
@@ -275,10 +277,13 @@ export function createGroundMarks({
     tickPrintPool(scars.hooves, dt);
   }
 
-  /** Leaves a mark of a kind where a blow or a burst of `size` metres landed, if that is near the ground. */
-  function addMark(kind, x, y, z, size) {
+  /**
+   * Leaves a mark of a kind where a blow or a burst of `size` metres landed, if that is near the ground. `burns` says the blow
+   * burns: a kind marked `onlyBurning` is laid only then.
+   */
+  function addMark(kind, x, y, z, size, burns = false) {
     const c = kinds[kind];
-    if (!c || !scars.mesh) return;
+    if (!c || !scars.mesh || (c.onlyBurning && !burns)) return;
     const g = ground(x, z);
     if (y - g > 2.4 || y - g < -1.5) return;
     if (c.decal !== false && scars.n < scars.cap) {
