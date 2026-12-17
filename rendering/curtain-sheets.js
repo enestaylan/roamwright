@@ -35,6 +35,7 @@ export const FALLING_WATER_DEFAULTS = Object.freeze({
   roughness: 0.1,
   metalness: 0,
   opacity: 0.42,
+  foam: 0,
   cacheKey: 'falling-water',
   renderOrder: 6,
 });
@@ -164,7 +165,8 @@ export function createDustCurtain(options = {}) {
 
 /**
  * Create a glossy, transparent falling-water `MeshStandardMaterial` whose alpha breaks into downward
- * streaming strands driven by `time.value` (seconds).
+ * streaming strands driven by `time.value` (seconds). A geometry's optional `aFade` attribute (0 to 1, 1 where absent) says
+ * how far its water has come on, as {@link cascadeArrays}' `fade` does where a river's falls come on over its surface.
  *
  * @param {object} [options]
  * @param {{ value: number }} [options.time] - Elapsed time uniform handle in seconds.
@@ -172,6 +174,9 @@ export function createDustCurtain(options = {}) {
  * @param {number} [options.roughness=FALLING_WATER_DEFAULTS.roughness] - Surface roughness.
  * @param {number} [options.metalness=FALLING_WATER_DEFAULTS.metalness] - Metallic factor.
  * @param {number} [options.opacity=FALLING_WATER_DEFAULTS.opacity] - Base sheet opacity.
+ * @param {number} [options.foam=FALLING_WATER_DEFAULTS.foam] - 0 to 1: how far the water is broken white, as a river's falls are
+ *   over rock: its strands broader and closer, the sheet nearly whole between them and lit by its own white, so it reads white
+ *   from every side rather than as a glassy veil.
  * @param {string} [options.cacheKey=FALLING_WATER_DEFAULTS.cacheKey] - `customProgramCacheKey` value.
  * @returns {THREE.MeshStandardMaterial}
  */
@@ -181,30 +186,37 @@ export function createFallingWaterMaterial({
   roughness = FALLING_WATER_DEFAULTS.roughness,
   metalness = FALLING_WATER_DEFAULTS.metalness,
   opacity = FALLING_WATER_DEFAULTS.opacity,
+  foam = FALLING_WATER_DEFAULTS.foam,
   cacheKey = FALLING_WATER_DEFAULTS.cacheKey,
 } = {}) {
   const mat = new THREE.MeshStandardMaterial({
     color,
-    roughness,
+    roughness: roughness + (1 - roughness) * foam,
     metalness,
     transparent: true,
     opacity,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  mat.emissive.set(color).multiplyScalar(0.35 * foam);
+  mat.defaultAttributeValues = { aFade: [1] }; // whole where a sheet's geometry says nothing of coming on
+  const broken = { value: foam };
   mat.onBeforeCompile = sh => {
     sh.uniforms.uFall = time;
+    sh.uniforms.uFoam = broken;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vFall;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFall = uv;');
+      .replace('#include <common>', '#include <common>\nvarying vec2 vFall;\nattribute float aFade;\nvarying float vFade;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFall = uv;\nvFade = aFade;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vFall;\nuniform float uFall;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 vFall;\nvarying float vFade;\nuniform float uFall, uFoam;')
       .replace(
         '#include <alphatest_fragment>',
         `/* glsl */
-      float strand = smoothstep(0.2, 0.95, 0.5 + 0.5 * sin(vFall.x * 211.0 + sin(vFall.x * 37.0) * 3.0));
+      float strand = smoothstep(0.2, 0.95, 0.5 + 0.5 * sin(vFall.x * mix(211.0, 70.0, uFoam) + sin(vFall.x * 37.0) * 3.0));
       float run = fract(vFall.y * 2.6 + uFall * 1.7 + sin(vFall.x * 91.0) * 0.4);
-      diffuseColor.a *= (0.2 + 0.8 * strand) * (0.4 + 0.6 * smoothstep(0.0, 0.6, run));
+      float body = mix(0.2, 0.78, uFoam);
+      diffuseColor.a *= (body + (1.0 - body) * strand) * (mix(0.4, 0.85, uFoam) + mix(0.6, 0.15, uFoam) * smoothstep(0.0, 0.6, run))
+        * smoothstep(0.0, 1.0, vFade + 0.35 * (strand - 0.5) * (1.0 - vFade));
       #include <alphatest_fragment>`,
       );
   };
@@ -225,6 +237,7 @@ export function createFallingWaterMaterial({
  * @param {(x:number,z:number)=>number} [options.ground] - Lower surface for the ribbons.
  * @param {number} [options.renderOrder=FALLING_WATER_DEFAULTS.renderOrder] - Mesh `renderOrder`.
  * @param {string} [options.cacheKey=FALLING_WATER_DEFAULTS.cacheKey] - Shader program cache key.
+ * @param {number} [options.color] - The water's colour; `roughness`, `metalness`, `opacity` and `foam` as {@link createFallingWaterMaterial} takes them.
  * @returns {{ meshes: THREE.Mesh[], material: THREE.MeshStandardMaterial, setTime: (t: number) => void, dispose: () => void }}
  */
 export function createFallingWaterSheets(
@@ -241,10 +254,11 @@ export function createFallingWaterSheets(
     roughness,
     metalness,
     opacity,
+    foam,
   } = {},
 ) {
   const time = { value: 0 };
-  const material = createFallingWaterMaterial({ time, color, roughness, metalness, opacity, cacheKey });
+  const material = createFallingWaterMaterial({ time, color, roughness, metalness, opacity, foam, cacheKey });
   const geometries = [
     ...cylinders.map(({ topRadius, bottomRadius, height, y, segments = 32 }) =>
       new THREE.CylinderGeometry(topRadius, bottomRadius, height, segments, 1, true).translate(0, y, 0),
@@ -254,10 +268,11 @@ export function createFallingWaterSheets(
     ),
   ];
   if (streams.length) {
-    const { position, uv, index } = cascadeArrays(streams, ground);
+    const { position, uv, fade, index } = cascadeArrays(streams, ground);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setAttribute('aFade', new THREE.BufferAttribute(fade, 1));
     geo.setIndex(new THREE.BufferAttribute(index, 1));
     geo.computeVertexNormals();
     geometries.push(geo);

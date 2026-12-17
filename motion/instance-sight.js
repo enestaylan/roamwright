@@ -87,5 +87,29 @@ export function createInstanceSight({ widthFraction = 0.7, nearSubject = 0.6 } =
     }
     return false;
   }
-  return { add: addSightPlants, obstructed: plantInTheWay, clear: spaceId => bySpace.delete(spaceId) };
+  // True if a lens at p (x, y, z) stands within `room` metres of a plant of space `spaceId`: inside or against its crown, or its
+  // trunk. A still taken from there shows the inside of the crown, a few lumps of leaves filling the picture.
+  function plantAround(spaceId, p, room = 0) {
+    const list = bySpace.get(spaceId);
+    if (!list) return false;
+    for (let k = 0; k < list.length; k++) {
+      const { mesh, body } = list[k],
+        s = mesh.boundingSphere;
+      if (Math.hypot(s.center.x - p.x, s.center.y - p.y, s.center.z - p.z) > s.radius + room) continue; // the batch is nowhere near
+      const matrices = mesh.instanceMatrix.array;
+      for (let i = 0; i < mesh.count * 16; i += 16) {
+        const wide = Math.hypot(matrices[i], matrices[i + 1], matrices[i + 2]),
+          tall = Math.hypot(matrices[i + 4], matrices[i + 5], matrices[i + 6]),
+          aside = Math.hypot(
+            matrices[i + 12] + matrices[i] * body.x + matrices[i + 8] * body.z - p.x,
+            matrices[i + 14] + matrices[i + 2] * body.x + matrices[i + 10] * body.z - p.z,
+          ),
+          rise = p.y - matrices[i + 13];
+        if (aside < body.r * wide + room && rise + room > body.from * tall && rise - room < body.top * tall) return true;
+        if (aside < body.trunk * wide + room && rise - room < body.from * tall && rise + room > 0) return true;
+      }
+    }
+    return false;
+  }
+  return { add: addSightPlants, obstructed: plantInTheWay, around: plantAround, clear: spaceId => bySpace.delete(spaceId) };
 }

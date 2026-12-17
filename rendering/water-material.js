@@ -197,7 +197,10 @@ ${windWavesGlsl()}
           vec2 downstream = vCurrent / flow, transverse = vec2(-downstream.y, downstream.x);
           float owFlow = OW(3.6);
           #ifdef STREAM_RIFFLES
-          vec4 motion = streamFlow(vFlow, vBank.w, dep, uTime * mix(uStreamSpeed.x, uStreamSpeed.y, vFlow.z), dist, fp);
+          // the level and the steep water each run at their own speed, and between them the two are blended rather than one
+          // pattern run at a blended speed, which would shear it ever finer across the change as time goes on
+          vec4 motion = vFlow.z < 0.999 ? streamFlow(vFlow, vBank.w, dep, uTime * uStreamSpeed.x, dist, fp) : vec4(0.0);
+          if (vFlow.z > 0.001) motion = mix(motion, streamFlow(vFlow, vBank.w, dep, uTime * uStreamSpeed.y, dist, fp), vFlow.z);
           g = mix(downstream * motion.y + transverse * motion.x, g, 0.22);
           currentFleck = motion.z;
           rapid = motion.w;
@@ -409,7 +412,8 @@ export function tintedWater(material, tint, turbidity = null) {
   return turbidity ? applyWaterTurbidity(variant, turbidity) : variant;
 }
 
-/** Create a flowing stream variant with level and steep riffle speeds in metres per second. */
+/** Create a flowing stream variant with level and steep riffle speeds in metres per second; where a stream steepens the two
+ * patterns are blended, so no seam opens across it however long the water has run. */
 export function rippledStream(material, { speed, rapidSpeed = speed }) {
   const variant = waterVariant(material);
   variant.defines = { ...variant.defines, STREAM_RIFFLES: '' };

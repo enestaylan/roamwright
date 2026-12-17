@@ -144,6 +144,15 @@ test('a falling ribbon joins both ledges and clears the intervening rock', () =>
   assert.equal(position[1], 20);
   assert.equal(position.at(-2), 0);
   assert.equal(index.length, 30);
+  // a river's falls slide level over its water to the edge, then curve over it
+  const slid = cascadeArrays([{ lip: [0, 20, 0], toe: [20, 0, 0], width: 1, brink: 0.4 }]).position;
+  for (let i = 0; i < slid.length; i += 3) if (slid[i] <= 8) assert.equal(slid[i + 1], 20);
+  assert.ok(slid[7 * 6 + 1] < 20 && slid.at(-2) === 0);
+  // coming on faint and narrower, whole and at its width by the edge
+  const across = row => Math.abs(slid[row * 6 + 2] - slid[row * 6 + 5]),
+    { fade } = cascadeArrays([{ lip: [0, 20, 0], toe: [20, 0, 0], width: 1, brink: 0.4 }]);
+  assert.ok(across(0) < 0.6 && Math.abs(across(4) - 1) < 1e-9);
+  assert.ok(fade[0] === 0 && fade[8] === 1 && fade.at(-1) === 1);
 });
 
 test('a graded crossing keeps its shallow channel below water', () => {
