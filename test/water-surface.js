@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createWakes } from 'roamwright/rendering/wakes.js';
 import { createWaterMaterials, landWater, rippledStream, sheetDepths, waterPlane } from 'roamwright/rendering/water-material.js';
+import { waterShape } from 'roamwright/rendering/water-shape.js';
 import { bakeSeaPlume } from 'roamwright/rendering/sea-plume.js';
 import { seaParameters } from 'roamwright/rendering/sea-shaders.js';
 import { createPlanarReflection } from 'roamwright/rendering/planar-reflection.js';
@@ -125,6 +126,20 @@ export function run(canvas) {
   renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, plumePixels);
   if (!plumePixels.some((value, i) => i % 4 === 0 && value > clearPixels[i] + 4)) throw Error('sediment missing from sea');
   if (renderer.info.programs.length !== programs || renderer.info.render.calls !== 1) throw Error('plume changed the sea program or draws');
+  // a sheet cut to a shoreline (a cove in its south edge) draws with the same program, in one call
+  const shaped = waterShape([
+    [-5, -5],
+    [5, -5],
+    [5, 2],
+    [0, 0.5],
+    [-5, 2],
+  ]);
+  surface.geometry = shaped;
+  renderer.render(scene, camera);
+  if (renderer.info.programs.length !== programs || renderer.info.render.calls !== 1 || renderer.getContext().getError())
+    throw Error('shoreline sheet changed the sea program or draws');
+  shaped.dispose();
+  surface.geometry = stained;
   // Subtract the clear frame at each time so moving waves alone cannot pass as moving sediment.
   sea.uniforms.uTime.value = 24;
   const laterDifference = new Uint8Array(clearPixels.length);
