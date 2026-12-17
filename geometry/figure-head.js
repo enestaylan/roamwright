@@ -30,7 +30,7 @@ const MM = 0.001,
 // a woman's of that people where there is one.
 function ownHead(HEADS, L, fem, build, age, rv) {
   const people = L.people && (HEADS[L.people + (fem ? 'Woman' : '')] ? L.people + (fem ? 'Woman' : '') : HEADS[L.people] ? L.people : ''),
-    kind = L.skull ? 'skull' : people || (L.tusks || L.horns ? 'heavy' : fem ? 'woman' : 'man'),
+    kind = L.skull ? 'skull' : L.child ? 'child' : people || (L.tusks || L.horns ? 'heavy' : fem ? 'woman' : 'man'),
     H = { ...HEADS[kind] };
   if (kind !== 'skull') {
     H.jaw = clamp(H.jaw + rv(-0.25, 0.3), 0, 1.15);
@@ -51,7 +51,7 @@ function ownHead(HEADS, L, fem, build, age, rv) {
     H.eyeGap = rv(0.96, 1.04);
     H.age = age;
     H.fat = Math.max(0, build - 1.12) * (L.garb === 'fur' || L.garb === 'armor' || people ? 0.5 : 1.7);
-    if (H.fat) H.hollow = 0;
+    if (H.fat || kind === 'child') H.hollow = 0; // a child's cheeks are full
   }
   if (L.scar) H.scar = Array.isArray(L.scar) ? L.scar : SCAR;
   if (L.wound) H.wound = L.wound;

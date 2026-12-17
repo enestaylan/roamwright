@@ -3,9 +3,11 @@ import { clamp, lerp } from '../math/scalar.js';
 
 /**
  * Samples a nonempty camera track at a time in seconds. Keys in increasing time order contain
- * [seconds, x, y, z, lookX, lookY, lookZ, cut?, verticalFov?, low?]. A cut holds the previous key
- * until its timestamp. Setting `low` to `'low'`, `true`, or `{ low: true }` marks a deliberate low
- * shot (down to 0.4 m above ground). Writes the source key, destination key and eased fraction into `out`.
+ * [seconds, x, y, z, lookX, lookY, lookZ, cut?, verticalFov?, flags?]. A cut holds the previous key
+ * until its timestamp. Setting `flags` to `'low'`, `true`, or `{ low: true }` marks a deliberate low
+ * shot (down to 0.4 m above ground); `{ headroom: false }` (with `low` or alone) keeps the aim where it is
+ * written, unlifted for the head of anyone standing near it (a close shot of someone lying down beside a
+ * standing figure). Writes the source key, destination key and eased fraction into `out`.
  */
 export function cameraKeyAt(keys, t, out) {
   if (keys.length === 1) {
@@ -33,7 +35,8 @@ export function cameraKeyAt(keys, t, out) {
  * must write its current world position into `out`.
  *
  * Call the sampler with (keys, seconds, origin, position, aim, trackState?). It writes into both
- * output vectors (and optional `trackState` metadata describing active motion, cuts and custom lenses)
+ * output vectors (and optional `trackState` metadata describing active motion, cuts, custom lenses, a low shot
+ * (`lowShot`) and whether the shot keeps headroom for standing heads near its aim (`keepHeadroom`))
  * and returns the source lens in degrees, interpolating when both keys specify one.
  * An omitted source lens leaves the application's default framing in control.
  *
@@ -55,6 +58,11 @@ export function createCameraTrackSampler(resolveTarget) {
     return flag === 'low' || flag === true || Boolean(flag && typeof flag === 'object' && flag.low);
   }
 
+  function dropsHeadroom(row) {
+    const flag = row?.[9];
+    return Boolean(flag && typeof flag === 'object' && flag.headroom === false);
+  }
+
   return function sample(keys, seconds, origin, position, aim, trackState) {
     const { src, dst, u } = cameraKeyAt(keys, seconds, key);
     position.set(origin.x + lerp(src[1], dst[1], u), origin.y + lerp(src[2], dst[2], u), origin.z + lerp(src[3], dst[3], u));
@@ -68,6 +76,7 @@ export function createCameraTrackSampler(resolveTarget) {
       trackState.namedTarget = typeof src[4] === 'string' ? src[4] : dst !== src && typeof dst[4] === 'string' ? dst[4] : null;
       trackState.explicitLens = Boolean(src[8] || (dst !== src && dst[8]));
       trackState.lowShot = Boolean(isLowRow(src) || (dst !== src && isLowRow(dst)));
+      trackState.keepHeadroom = !(dropsHeadroom(src) || (dst !== src && dropsHeadroom(dst)));
       let sinceCut = Infinity;
       for (let k = keys.length - 1; k >= 1; k--) {
         if (keys[k][7] && keys[k][0] <= seconds) {

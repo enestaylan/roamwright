@@ -7,6 +7,7 @@
 export { createSpaces, isFlyableSpace, resolveFlightCeiling, resolveFlightEnvelope, spaceFlightExtent } from './spaces.js';
 export { createTriangleHeightField } from './triangle-height-field.js';
 export { createPlayer } from './player.js';
+export { createViewerRest } from './viewer-rest.js';
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { createRoadTraffic, ROAD_TRAFFIC } from './road-traffic.js';
@@ -15,6 +16,7 @@ export { createRoadTraffic, ROAD_TRAFFIC } from './road-traffic.js';
 export { hangFolds, poseFolds, weightFolds } from './figure-folds.js';
 export { createFigurePose, figureActor } from './figure-pose.js';
 export { restOnSide } from './figure-rest.js';
+export { KNOBS, WARP, warpFigure } from './figure-warp.js';
 export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
 export { BODY_SPACING, createBodySpacing } from './body-spacing.js';

@@ -7,6 +7,44 @@ const castsShadow = kind => kind !== 'glass' && kind !== 'trim' && kind !== 'sta
 const outOfMirror = kind => kind === 'wood' || kind === 'trim' || kind === 'cloth' || kind === 'stain';
 
 /**
+ * The block of a quarter a house's spec falls in (cells `quarter.cs` metres square), made the first time one does.
+ * Its fields: d, metres from the viewer when last looked at; rank, from where the viewer will be (nearest); held, a bit for
+ * each kind of the kit built (KIT_KEYS's order); lean, its shell built lean; pieces, [batch, id, kind, triangles, bytes] of each
+ * built kind that has any; fading, its own meshes while what was built last dissolves in; replaced, the town's simple houses
+ * under it hidden; bytes, their charge against the streaming budget.
+ *
+ * @param {object} quarter A quarter (`cs`, `cells`, `list`).
+ * @param {{ x: number, z: number }} spec A house's spec.
+ * @returns {object} The block.
+ */
+export function cellOf(quarter, spec) {
+  const cs = quarter.cs,
+    gx = Math.floor(spec.x / cs),
+    gz = Math.floor(spec.z / cs),
+    k = gx + ':' + gz;
+  let c = quarter.cells.get(k);
+  if (c) return c;
+  c = {
+    quarter,
+    specs: [],
+    ids: [],
+    x: (gx + 0.5) * cs,
+    z: (gz + 0.5) * cs,
+    d: 0,
+    rank: 0,
+    held: 0,
+    lean: false,
+    pieces: [],
+    fading: null,
+    replaced: false,
+    bytes: 0,
+  };
+  quarter.cells.set(k, c);
+  quarter.list.push(c);
+  return c;
+}
+
+/**
  * Configure shadow casting, receiving, matrix caching, and reflection-layer membership for a
  * settlement quarter batch mesh.
  *
