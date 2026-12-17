@@ -192,6 +192,7 @@ export { createFireLightWatch } from './fire-light-watch.js';
 export { createEffectsFrame, syncEffectsUniforms } from './effects-frame.js';
 export { createRippleRingMaterial, createWaterRises, fishGeometry } from './effects-water-rises.js';
 export { STORM_WALL_COLORS, createStormWall, stormWallGeometry, stormWallNoise } from './storm-wall.js';
+export { CLOUD_BANK_COLORS, createCloudBank } from './cloud-bank.js';
 export {
   DUST_CURTAIN_DEFAULTS,
   FALLING_WATER_DEFAULTS,
