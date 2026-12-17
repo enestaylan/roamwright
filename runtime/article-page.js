@@ -1,6 +1,6 @@
 /**
- * HTML renderer for person and glossary-term encyclopedia pages with interactive `[[link]]`
- * buttons, faction accent colours, portrait chips, and scene cross-references.
+ * HTML renderer for person, glossary-term and place encyclopedia pages with interactive `[[link]]`
+ * buttons, faction accent colours, portrait chips, scene cross-references, and a place's way there.
  * Worker-safe: produces plain HTML strings with no DOM or Three.js dependencies.
  * @module
  */
@@ -55,6 +55,18 @@ export function renderArticleParagraph(text, resolveLink) {
  * @param {string} [options.seenInLabel='Seen in'] Footer heading label for scenes featuring a person.
  * @param {string} [options.findLabel='Find'] Button label for locating a character in the world.
  * @param {string} [options.emptyNotice='A longer article is still being written.'] Fallback notice when an entry has no sections.
+ * @param {string} [options.placesLabel='Places'] Back-button label and default kicker of a place's page.
+ * @param {(entry: object) => string} [options.getPlaceKicker] A place page's kicker (its kind, where it lies).
+ * @param {(entry: object) => Array<{ n: number, title: string }>} [options.getScenesAt] The scenes played at a place.
+ * @param {string} [options.scenesHereLabel='Scenes here'] Footer heading of a place's scenes.
+ * @param {(entry: object) => Array<{ kind: string, name: string, id?: string }>} [options.entryLinks] What a place's article
+ *   names (`createArticleCatalog`'s `entryLinks`), shown under it as one row: a person as a portrait chip.
+ * @param {string} [options.namedHereLabel='Named here'] Footer heading of what a place's article names.
+ * @param {string} [options.travelLabel='Go there'] A place page's button that travels to the place (`data-travel` holds the
+ *   place's own address, `entry.path`).
+ * @param {(entry: object) => boolean} [options.hasMapSpot] True when a place can be shown on the world's map (a button with
+ *   `data-map` holding the place's address).
+ * @param {string} [options.mapLabel='Show on the map'] That button's label.
  * @returns {{ renderParagraph: (text: string) => string, renderPersonChip: (id: string) => string, renderEntryPage: (entry: object) => string }}
  */
 export function createArticlePageRenderer({
@@ -72,6 +84,15 @@ export function createArticlePageRenderer({
   seenInLabel = 'Seen in',
   findLabel = 'Find',
   emptyNotice = 'A longer article is still being written.',
+  placesLabel = 'Places',
+  getPlaceKicker = () => placesLabel,
+  getScenesAt = () => [],
+  scenesHereLabel = 'Scenes here',
+  entryLinks = () => [],
+  namedHereLabel = 'Named here',
+  travelLabel = 'Go there',
+  hasMapSpot = () => false,
+  mapLabel = 'Show on the map',
 }) {
   const renderParagraph = text => renderArticleParagraph(text, resolveLink);
 
@@ -87,23 +108,44 @@ export function createArticlePageRenderer({
     return Object.keys(characters).filter(id => characters[id].name === name);
   }
 
+  const sceneButton = ev => `<button class="wscene" data-scene="${ev.n}"><i>${formatSceneMark(ev)}</i>${escapeHtml(ev.title)}</button>`;
+  const footer = (label, items) => (items.length ? `<footer><b>${label}</b><div class="prow">${items.join('')}</div></footer>` : '');
+  // What a place's article names, one button each: a person with a page as their chip, anything else by its name.
+  const namedButton = target =>
+    target.kind === 'person' && target.id && getCharacters()[target.id]
+      ? renderPersonChip(target.id)
+      : `<button class="wnamed k-${target.kind}" data-go="${escapeHtml(target.name)}">${escapeHtml(target.name)}</button>`;
+
+  // The kicker, the line under the name and the way back: a person's, a term's or a place's.
+  function headOf(entry, character, faction) {
+    if (entry.kind === 'person') return { kicker: getSubtitle(character, faction.label), line: character.role, back: peopleLabel };
+    if (entry.kind === 'place') return { kicker: getPlaceKicker(entry), line: '', back: placesLabel };
+    return {
+      kicker: entry.section.title + (entry.book ? ' · ' + bookTitles[entry.book] : ''),
+      line: entry.also ? alsoPrefix + entry.also : '',
+      back: entry.section.title,
+    };
+  }
+
   function renderEntryPage(entry) {
     const characters = getCharacters();
     const factions = getFactions();
-    const character = entry.id && characters[entry.id];
+    const character = entry.kind !== 'place' && entry.id && characters[entry.id];
     const faction = character && factions[character.faction];
-    const kicker =
-      entry.kind === 'person'
-        ? getSubtitle(character, faction.label)
-        : entry.section.title + (entry.book ? ' · ' + bookTitles[entry.book] : '');
-    const line = entry.kind === 'person' ? character.role : entry.also ? alsoPrefix + entry.also : '';
+    const { kicker, line, back } = headOf(entry, character, faction);
     const face = character ? renderPortrait(entry.id, character.name) : '';
-    const find = character && hasWorldActor(entry.id) ? `<button class="btn sm" data-find="${entry.id}">${findLabel}</button>` : '';
-    const back = entry.kind === 'person' ? peopleLabel : entry.section.title;
+    const place = entry.kind === 'place';
+    const acts = place
+      ? `<span class="wacts"><button class="btn sm" data-travel="${escapeHtml(entry.path)}">${travelLabel}</button>${
+          hasMapSpot(entry) ? `<button class="btn sm" data-map="${escapeHtml(entry.path)}">${mapLabel}</button>` : ''
+        }</span>`
+      : character && hasWorldActor(entry.id)
+        ? `<button class="btn sm" data-find="${entry.id}">${findLabel}</button>`
+        : '';
 
-    let html = `<article class="wpage"${faction ? ` style="--c:${faction.color}"` : ''}>
+    let html = `<article class="wpage${place ? ' wplace' : ''}"${faction ? ` style="--c:${faction.color}"` : ''}>
     <button class="wback" data-back>‹ ${escapeHtml(back)}</button>
-    <div class="whead">${face}<div><small>${escapeHtml(kicker)}</small><h3>${escapeHtml(entry.name)}</h3>${line ? `<p>${escapeHtml(line)}</p>` : ''}</div>${find}</div>
+    <div class="whead">${face}<div><small>${escapeHtml(kicker)}</small><h3>${escapeHtml(entry.name)}</h3>${line ? `<p>${escapeHtml(line)}</p>` : ''}</div>${acts}</div>
     <p class="wlede">${renderParagraph(entry.lede)}</p>`;
 
     for (const section of entry.sections) {
@@ -111,16 +153,16 @@ export function createArticlePageRenderer({
     }
     if (!entry.sections.length) html += `<p class="wsoon">${emptyNotice}</p>`;
 
+    if (place) {
+      html += footer(scenesHereLabel, getScenesAt(entry).map(sceneButton));
+      html += footer(namedHereLabel, entryLinks(entry).map(namedButton));
+      return html + '</article>';
+    }
     const ids = entry.kind === 'person' ? idsOf(entry.name) : [];
     const scenes = getEvents().filter(ev => ids.some(id => ev.who.includes(id)));
     const who = entry.kind === 'term' ? entry.who.filter(id => characters[id] && id !== entry.id) : [];
-
-    if (scenes.length) {
-      html += `<footer><b>${seenInLabel}</b><div class="prow">${scenes.map(ev => `<button class="wscene" data-scene="${ev.n}"><i>${formatSceneMark(ev)}</i>${escapeHtml(ev.title)}</button>`).join('')}</div></footer>`;
-    }
-    if (who.length) {
-      html += `<footer><b>${peopleLabel}</b><div class="prow">${who.map(renderPersonChip).join('')}</div></footer>`;
-    }
+    html += footer(seenInLabel, scenes.map(sceneButton));
+    html += footer(peopleLabel, who.map(renderPersonChip));
     return html + '</article>';
   }
 
