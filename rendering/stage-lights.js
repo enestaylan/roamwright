@@ -58,6 +58,7 @@ export function createStageLights({
     rimRise: 0.12,
     rimSpread: 0.35, // the width its cone takes in at the players, as a share of the lens's distance, at least rimLeast metres
     rimLeast: 1.6,
+    rimSoft: 0.9, // its cone fading out over this share of its angle, so the pool it throws on the ground past them has no edge
     rimAside: 0.7, // and to one side, as a share of how far behind
     rimCut: 1.4, // it reaches this many times its distance to them, fading before
     bounce: 0.45, // the warm light thrown back by a fire behind the players: this share of the fire's own light on them,
@@ -105,6 +106,7 @@ export function createStageLights({
     rim.target.position.copy(l);
     const dist = rim.position.distanceTo(l);
     rim.angle = Math.atan(Math.max(T.rimLeast, reach * T.rimSpread) / dist);
+    rim.penumbra = T.rimSoft;
     rim.distance = dist * T.rimCut;
     const warmShare = clamp(flameRim * 1.15, 0, 0.85);
     rimTint.copy(moonColor).lerp(fire.color || flameColor, warmShare);
