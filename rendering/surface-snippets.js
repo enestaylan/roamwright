@@ -211,8 +211,8 @@ export function facadeColorGLSL({
           float timber = mix(0.22, max(max(post, rail), brace), smoothstep(0.2, 0.09, max(ax, ay))) * framed;   // finer than a pixel: the frame's share of the wall
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.042, 0.026) * (0.75 + 0.5 * gH), timber); gH += timber * 0.3;
         }
-        if (dLay == 1u) {${courtyardWindowsGLSL.replace('${winWeight}', winWeight)}
-        } else if (halfW > 1.3) {${uniformRuin ? `\n          float isRuin = step(${windows}, 0.0);` : ''}
+${uniformRuin ? `        float isRuin = step(${windows}, 0.0);\n` : ''}        if (dLay == 1u) {${courtyardWindowsGLSL.replace('${winWeight}', winWeight)}
+        } else if (halfW > 1.3) {
           vec2 gq = vec2(gx, wy / storeyH); vec2 cell = floor(gq), fq = fract(gq);
           float r = fract(sin(dot(cell + floor(vSeed * 13.0), vec2(12.9898, 78.233))) * 43758.5453);
           int ik = int(cell.x), ir = int(cell.y);

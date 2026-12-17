@@ -66,3 +66,45 @@ test('releasing one town removes its registry entry, placements and meshes but k
   assert.ok(shapes.box.attributes.position);
   assert.equal(otherPart.geometry.attributes.position, shapes.box.attributes.position);
 });
+
+test("a far wall hidden behind its near house leaves the others' window dressing on their own walls", () => {
+  const shapes = Object.fromEntries(
+    TOWN_PARTS.map(kind => [
+      kind,
+      new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3)),
+    ]),
+  );
+  const { Town } = createTowns({
+    shapes,
+    farMaterial: () => new THREE.MeshBasicMaterial(),
+    gableMaterial: () => new THREE.MeshBasicMaterial(),
+  });
+  const material = new THREE.MeshBasicMaterial(),
+    town = new Town(material, material),
+    parent = new THREE.Group();
+  const ids = [1, 2, 3].map(k => town.add('box', k * 10, 0, 0, 4, 5, 6, 0, [1, 1, 1], 0, 0, 0, [k, k, k, k]));
+  town.build(parent);
+  const mesh = town.meshes[0],
+    dress = mesh.geometry.attributes.aDress,
+    matrix = new THREE.Matrix4(),
+    at = new THREE.Vector3();
+  // each drawn wall's dressing, by where its instance stands
+  const drawn = () =>
+    Array.from({ length: mesh.count }, (_, i) => {
+      mesh.getMatrixAt(i, matrix);
+      return [at.setFromMatrixPosition(matrix).x, dress.array[i * 4]];
+    }).sort((a, b) => a[0] - b[0]);
+  town.hide([ids[0]], true);
+  assert.deepEqual(drawn(), [
+    [20, 2],
+    [30, 3],
+  ]);
+  town.hide([ids[0]], false);
+  town.hide([ids[1]], true);
+  assert.deepEqual(drawn(), [
+    [10, 1],
+    [30, 3],
+  ]);
+  assert.ok(dress.version > 0, 'the moved dressing is sent again');
+  Town.releaseParent(parent);
+});
