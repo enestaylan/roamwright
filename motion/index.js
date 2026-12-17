@@ -5,6 +5,7 @@
 
 // ── Spaces & player motion ───────────────────────────────────────────────
 export { createSpaces, isFlyableSpace, resolveFlightCeiling, resolveFlightEnvelope, spaceFlightExtent } from './spaces.js';
+export { RELIEF_CELL, createReliefField } from './flight-relief.js';
 export { createTriangleHeightField } from './triangle-height-field.js';
 export { createPlayer } from './player.js';
 
