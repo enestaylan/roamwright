@@ -109,24 +109,16 @@ test('appendCrowdSteps gives up, touching nothing more, when the batches are reb
 
 test('batchCrowdsPaced keeps every stretch between two breaths within a frame budget while a set joins a town', async () => {
   const BUDGET_MS = 16; // a frame at 60 Hz: no step of the plan, the upload or the commit may take it whole
-  // the thread's own time (process.cpuUsage), so a Mac busy with other work does not lengthen a stretch
-  const cpuMs = () => {
-    const { user, system } = process.cpuUsage();
-    return (user + system) / 1000;
-  };
   async function join() {
     const { manager, crowds } = townAndSet(20000, 12000);
     let last = 0,
-      longest = 0,
       breaths = 0,
       frames = 0;
     const stretches = [];
     // the stretch of work since the last breath or frame given back
     const since = kind => {
-      const took = cpuMs() - last;
-      stretches.push(kind + (breaths + frames) + ':' + took.toFixed(1));
-      longest = Math.max(longest, took);
-      last = cpuMs();
+      stretches.push({ kind: kind + (breaths + frames), took: performance.now() - last });
+      last = performance.now();
     };
     const lifecycle = createCrowdLifecycle({
       batchManager: manager,
@@ -138,7 +130,7 @@ test('batchCrowdsPaced keeps every stretch between two breaths within a frame bu
     });
     lifecycle.prepareCrowds(); // the far figures and their walks, made when the land was shaped, before any set rises
     const people = manager.batches.people;
-    last = cpuMs();
+    last = performance.now();
     await lifecycle.batchCrowdsPaced(async () => {
       since('b');
       breaths++;
@@ -147,12 +139,22 @@ test('batchCrowdsPaced keeps every stretch between two breaths within a frame bu
     assert.equal(manager.batches.people, people + 12000);
     assert.equal(manager.batches.groupCount, 2);
     manager.dropCrowdBatches();
-    return { longest, breaths, frames, stretches };
+    return { breaths, frames, stretches };
   }
-  // twice, the better kept: a collection of the garbage the first left can land in any one stretch
-  const runs = [await join(), await join()],
-    { longest, breaths, frames, stretches } = runs[0].longest < runs[1].longest ? runs[0] : runs[1];
+  // The same join three times, the same stretches each time: each stretch's shortest of the three is its own work, as a
+  // collection of garbage or a busy Mac lengthens one stretch of one run, never the same stretch in all three.
+  const runs = [await join(), await join(), await join()],
+    { breaths, frames } = runs[0];
+  assert.ok(
+    runs.every(r => r.stretches.length === runs[0].stretches.length),
+    'the same steps each run',
+  );
+  const own = runs[0].stretches.map((s, i) => ({ kind: s.kind, took: Math.min(...runs.map(r => r.stretches[i].took)) })),
+    longest = Math.max(...own.map(s => s.took));
   assert.ok(breaths >= 12, `${breaths} breaths: one after each slice of the plan`);
   assert.ok(frames >= 6, `${frames} frames given back: one after each step of the commit, and the grown pose rows' copy`);
-  assert.ok(longest < BUDGET_MS, `the longest stretch without a breath took ${longest.toFixed(1)} ms: ${stretches.join(' ')}`);
+  assert.ok(
+    longest < BUDGET_MS,
+    `the longest stretch without a breath took ${longest.toFixed(1)} ms: ${own.map(s => s.kind + ':' + s.took.toFixed(1)).join(' ')}`,
+  );
 });
