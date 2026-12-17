@@ -1,6 +1,7 @@
 // First-draw pipeline audit: records every framebuffer format, every (program, target format) pair first drawn
 // after entry, and every long frame (> 40 ms) with its new (program, target, VAO) draws. Supports `--fresh`,
-// `--all-pairs`, `--finish`, `--profile` (via cpu-profile.cjs), and `--trace`.
+// `--all-pairs`, `--finish`, `--profile` (via cpu-profile.cjs), `--trace`, and `--screen=WxH` (the page's size, 1280x720
+// unless given: a frame that waits on the card only at a large size shows only there).
 'use strict';
 const path = require('path');
 const fs = require('node:fs');
@@ -266,7 +267,9 @@ async function runFirstDraws(driver, { argv = [] } = {}) {
 
   const renewShaders = await loadRenewShaders();
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const screen = /^--screen=(\d+)x(\d+)$/.exec(argv.find(word => word.startsWith('--screen=')) ?? ''),
+    viewport = screen ? { width: +screen[1], height: +screen[2] } : { width: 1280, height: 720 };
+  const ctx = await browser.newContext({ viewport });
   await ctx.addInitScript(renewShaders, { salt: renewal.fresh ? saltFor(renewal, 0) : 0 });
   if (argv.includes('--outputs')) {
     try {
