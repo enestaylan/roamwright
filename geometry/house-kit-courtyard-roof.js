@@ -6,6 +6,7 @@ import { TAU } from '../math/scalar.js';
 import { C, TRS } from './primitives.js';
 import { blockFaces } from './house-kit-courtyard-parts.js';
 import { facePut } from './house-kit-frame.js';
+import { DRESS_SALT, dressKey, ROOF_ROOM, windowDress } from './window-dress.js';
 
 const RIBS = 12,
   DRUM = 0.75; // a dome's drum on a house; a palace's hall raises its dome higher
@@ -200,19 +201,23 @@ export function createCourtyardRoof({ U, kitPush, kitPop, palette, parts, domes 
   }
 
   // A room on the roof, set back from the front: its walls, a door onto the terrace and a window, and a low parapet of its own.
+  // Its windows' choices are its rolls (window-dress.js, the house's ROOF_ROOM part), which its far box paints the same.
   function roofRoom(kit, look, up, h) {
-    const [x, z, w, d, rh] = up;
+    const [x, z, w, d, rh] = up,
+      dress = windowDress(dressKey(look.house.seed, ROOF_ROOM.part));
     kit.wall.box(x, h, z, w, rh, d, dim(look.render, 1.02));
     const faces = blockFaces(x, z, w, d);
     kitPush(0, h, 0);
     courtyardDoor(kit, faces[0], -w * 0.2, { ...look, w: 0.95, h: 2.0, benches: false, lamp: null });
     courtyardWindow(kit, faces[0], w * 0.25, 1.05, 0.55, 0.7, {
       ...look,
-      lit: look.R() < look.litP ? WARM[2] : null,
-      screen: look.R() < 0.4,
+      lit: dress.under(0, 0, 0, DRESS_SALT.lit, look.litP) ? WARM[2] : null,
+      screen: dress.under(0, 0, 0, DRESS_SALT.screen, ROOF_ROOM.screens),
       dry: true,
     });
-    for (const f of [2, 3]) if (look.R() < 0.5) courtyardWindow(kit, faces[f], 0, 1.1, 0.45, 0.6, { ...look, lit: null, dry: true });
+    for (const f of [2, 3])
+      if (!dress.under(f, 0, 0, DRESS_SALT.skip, ROOF_ROOM.sideSkip))
+        courtyardWindow(kit, faces[f], 0, 1.1, 0.45, 0.6, { ...look, lit: null, dry: true });
     kitPop();
     kitPush(x, 0, z);
     parapet(kit, look.house, w, d, h + rh, { render: look.render, ph: 0.45, spoutFaces: [], faces, timber: look.timber });
