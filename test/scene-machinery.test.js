@@ -214,6 +214,12 @@ test('coverage, shots and props validate sightlines, tremor, headroom, handoffs 
   };
   shots.shoot(d, { dur: 30, coverage: false, cam: [[0, 0, 2, 6, 0, 1.4, 0, 1]] }, 0.05);
   assert.equal(fovs.length, 1);
+  // a close shot low on something by a standing figure is lifted for the head, unless its row turns headroom off
+  const aimOf = flags => {
+    shots.shoot(d, { dur: 30, coverage: false, cam: [[0, 0, 1.5, 3, 0, 1.1, 0, 1, 34, flags]] }, 0.05);
+    return d.l.y;
+  };
+  assert.ok(aimOf(undefined) > aimOf({ headroom: false }) + 0.05);
 
   const scene = new THREE.Scene();
   const crate = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());

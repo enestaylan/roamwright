@@ -118,17 +118,25 @@ test('articles catalog and article page renderer parse sections, links, plain te
     ['captain-alder', { kind: 'person', path: 'person/captain-alder', name: 'Captain Alder', id: 'alder' }],
     ['alder', { kind: 'person', path: 'person/captain-alder', name: 'Captain Alder', id: 'alder' }],
     ['northport', { kind: 'term', path: 'wiki/places/northport', name: 'Northport' }],
+    ['the-lighthouse', { kind: 'place', path: 'location/the-lighthouse', name: 'The Lighthouse' }],
   ]);
+  // two place pages: the lighthouse has an article of its own, Northport's page shares the term's
+  const placePages = {
+    'the-lighthouse': { id: 'light', name: 'The Lighthouse', lede: 'A white tower on the point.' },
+    northport: { id: 'port', name: 'Northport', lede: 'The harbour town.' },
+  };
   const resolveLink = name => targets.get(slugify(name)) ?? null;
 
   const catalog = createArticleCatalog({
     load: async () => ({
       personArticles: { alder: '## Service\nGuards [[Northport|the harbour]] alongside [[Mira|Unknown]].' },
       termArticles: { places: { northport: 'Built by [[Captain Alder]] on the bay.' } },
+      placeArticles: { light: '## The lamp\nKept lit by [[Mira Vance|the surveyor]] for ships bound to [[Northport]].' },
     }),
     resolveLink,
     getCharacters: () => characters,
     getSections: () => wikiSections,
+    findPlace: segment => placePages[segment] ?? null,
     slug: slugify,
   });
 
@@ -148,6 +156,23 @@ test('articles catalog and article page renderer parse sections, links, plain te
   const termEntry = catalog.findEntry('wiki/places/northport');
   assert.equal(termEntry.kind, 'term');
   assert.equal(catalog.findEntry('person/nobody'), null);
+
+  const placeEntry = catalog.findEntry('location/the-lighthouse');
+  assert.equal(placeEntry.kind, 'place');
+  assert.equal(placeEntry.path, 'location/the-lighthouse');
+  assert.equal(
+    formatArticleText(placeEntry),
+    'A white tower on the point. The lamp. Kept lit by the surveyor for ships bound to Northport.',
+  );
+  assert.deepEqual(
+    collectArticleLinks(placeEntry, resolveLink).map(t => t.path),
+    ['wiki/places/northport'],
+  );
+  // a place without an article of its own shares the article of the term of its name
+  const sharedEntry = catalog.findEntry('location/northport');
+  assert.equal(sharedEntry.lede, 'The harbour town.');
+  assert.deepEqual(sharedEntry.sections, termEntry.sections);
+  assert.equal(catalog.findEntry('location/nowhere'), null);
 
   assert.equal(escapeHtml('<a & "b">'), '&lt;a &amp; &quot;b&quot;&gt;');
   assert.ok(renderArticleParagraph('Visit [[Northport|port]] & [[Missing]].', resolveLink).includes('data-go="Northport"'));
@@ -273,6 +298,32 @@ test('site pages generates slugs, linked pages, titles, and land lookups', () =>
   assert.equal(site.landOfPath('location/cliff-watch'), 'highlands');
   assert.equal(site.landOfPath('location/cliff%2Dwatch'), 'highlands');
   assert.equal(site.landOfPath('location/100%'), 'valley');
+
+  // a place page with an article carries its text and the pages it names, as a term page does
+  const withArticles = createSitePages({
+    site: 'Coastland',
+    siteTitle: 'Coastland Atlas',
+    siteDesc: '',
+    getEvents: () => events,
+    getCharacters: () => characters,
+    getLocations: () => locations,
+    getPlaces: () => places,
+    getVisions: () => visions,
+    getAtlasPlaces: () => atlasPlaces,
+    findEntry: path =>
+      path === 'location/northport-quay' ? { path, sections: [{ title: null, paras: ['By the [[Fish Market]].'] }] } : null,
+    entryLinks: () => [{ path: 'location/fish-market', name: 'Fish Market' }],
+    entryText: () => 'Stone piers along the cove. By the Fish Market.',
+    lands: ['valley', 'highlands'],
+    setHosts: { watch: 'highlands' },
+    defaultLand: 'valley',
+  });
+  const quay = withArticles.sitePages().find(p => p.path === 'location/northport-quay');
+  assert.equal(quay.text, 'Stone piers along the cove. By the Fish Market.');
+  assert.deepEqual(quay.links.find(g => g.label === 'Named here').items, [{ path: 'location/fish-market', name: 'Fish Market' }]);
+  const watch = withArticles.sitePages().find(p => p.path === 'location/cliff-watch');
+  assert.equal(watch.text, null);
+  assert.ok(!watch.links.some(g => g.label === 'Named here'));
 
   // the landing page alone is the list's first page, and its card links the site's sections under the site's path
   assert.deepEqual(site.homePage(), pages[0]);

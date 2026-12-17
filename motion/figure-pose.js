@@ -13,14 +13,14 @@
  * parts as the assembler made them (`group`, `root`, `pelvis`, `chest`, `head`, `armL`/`armR`, `foreL`/`foreR`, `handL`/`handR`,
  * `legL`/`legR`, `shinL`/`shinR`, `footL`/`footR`, `toesL`/`toesR`, `cloak`, `cloakLow`, `capeL`/`capeR`, `worn`, `sheath`,
  * `itemR`/`itemL`, `openR`/`openL`, `gripR`/`gripL`, `hairBone`, `lid`, `jaw`, `face`, `bow`, `shield`, `hi`, `mount`: { y: the
- * saddle's height, H: the horse }, `hold`, `sheaths`, `robe`, `armClear`, `gearSwings`, `itemSize`, `lidA`, `lx`, `height`,
+ * saddle's height, H: the horse }, `hold`, `sheaths`, `robe`, `armClear`, `gearSwings`, `itemSize`, `headSize` (a child's head is larger), `lidA`, `lx`, `height`,
  * `kind`); who it is (`id`, `def.look`); where it is and how it goes (`x`, `y`, `z`, `yaw`, `fixY`: a height a scene holds it at,
  * or null on the ground; `sinkIn`: metres its feet go down into soft ground, snow or mud, under the ground's height (0); `move`, `turn`, `spin`, `speed`, `fwd`, `side`, `slope`, `px`, `pz`); its pose (`pose`, `cur` and
  * `poseSpeed`: nine numbers each, `act`, `seat`, `mood`, `watch`, `lookAt`, `recoil`, `forward`, `awake`, `drawn`, `fx_`: a
  * blow of a fight's, { w, lw, ra, la, outR, outL, tw, lean, foreR, foreL, wrist, across, turn, nod, sink, shift, cover, busy });
  * where it plays (`active`, `inScene`, `space`, `built`, `primary`); and what the pipeline keeps on it from frame to frame, made
  * with these starting values: `phase`, `seed` and `breath` (its own draws), `weightRate`, `blinkIn`, `joints` (eight 0s),
- * `expression` (four 0s), `legsOff`, `seated`, `standing`, `armed`, `holding`, `speech`, `wrist`, `couch`, `spearSupport` (false), `shieldUp`, `hip`
+ * `expression` (five 0s), `legsOff`, `seated`, `standing`, `armed`, `holding`, `speech`, `wrist`, `couch`, `spearSupport` (false), `shieldUp`, `hip`
  * (NaN), `feet` and `footGround` (null), `cloakAt` (0.05), `act`, `grasp`, `graspLeft`, `ges`, `gesDraw`, `slide` (undefined), `fall` (1, the side a body goes down on),
  * `headYaw`, `headPitch`, `headYawV`, `headPitchV`, `headWait`, `lookYaw`, `lookPitch`, `eyeYaw`, `eyePitch`, `hairX`, `hairXV`,
  * `hairZ`, `hairZV`, `gearX`, `gearXV`, `fwdWas`, `bowPull`, `loosed`, `hooked`, `bowHum`, `mounting`, `beside`, `effort`,
@@ -129,6 +129,7 @@ function figureActor(
     armClear: f.armClear || 0,
     gearSwings: !!f.gearSwings,
     itemSize: f.itemSize ?? 1,
+    headSize: f.headSize ?? 1,
     lidA: f.lidA || 0,
     lx: f.lx || 0.1,
     height: f.height,
@@ -160,6 +161,8 @@ function figureActor(
     act: null,
     seat: null,
     mood: null,
+    warp: 0, // how far a power has wrenched the body out of its shape, and how far it is going (figure-warp.js)
+    warpTo: 0,
     watch: null,
     lookAt: null,
     recoil: 0,
@@ -173,7 +176,7 @@ function figureActor(
     weightRate,
     blinkIn,
     joints: [0, 0, 0, 0, 0, 0, 0, 0],
-    expression: [0, 0, 0, 0],
+    expression: [0, 0, 0, 0, 0],
     legsOff: 0,
     seated: 0,
     standing: 0,
