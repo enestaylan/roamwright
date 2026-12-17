@@ -228,3 +228,12 @@ test('a hornless long snout has a weighted jaw hinge without changing the other 
   rig.group.traverse(child => child.geometry?.dispose());
   material.dispose();
 });
+
+test('a dragon carries a body in its fore claws: a socket under its belly between the forefeet, along the body', () => {
+  const dragon = createDragonFigure({ look: { h: 1 }, material: new THREE.MeshStandardMaterial() });
+  dragon.group.updateMatrixWorld(true);
+  const at = dragon.carrySocket.getWorldPosition(new THREE.Vector3()),
+    along = new THREE.Vector3(0, 1, 0).applyQuaternion(dragon.carrySocket.getWorldQuaternion(new THREE.Quaternion()));
+  assert.ok(at.y < 0 && at.z > 0, `under the body, towards the forelegs: ${at.toArray().map(v => v.toFixed(2))}`);
+  assert.ok(along.z > 0.99, 'lying along it, head towards its head');
+});
