@@ -173,6 +173,7 @@ test('bindSceneOnlySet and createSceneOnlyHost toggle visibility on exact cues a
 
   assert.equal(children.length, 1);
   assert.equal(host.group.name, 'harbourDrop');
+  assert.equal(host.group.visible, false, 'hidden while its set is built: nothing is drawn before it is warmed');
   assert.equal(host.space.id, 'coast');
   assert.equal(host.space.ground(10, 5), 2);
   assert.equal(host.space.ticks, land.ticks);

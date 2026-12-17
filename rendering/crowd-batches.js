@@ -29,7 +29,7 @@ import {
 } from './crowd-rig.js';
 import { CROWD_POSE_ROWS, foldOf, planCrowdRows, planCrowdRowsAppend, rowsAtOnce } from './crowd-rows.js';
 import {
-  applyAppendedBatches,
+  appendBatchSteps,
   canAppendGroups,
   createLookBatches,
   makeCrowdVariant,
@@ -431,10 +431,11 @@ export function createCrowdBatches({
     return activeBatches;
   }
 
-  function appendCrowdBatches(fars, allGroups, plan = null) {
+  // `allGroups`' new groups appended a step at a time (appendBatchSteps); null if the batches changed meanwhile (plan again)
+  function* appendCrowdSteps(fars, allGroups, plan = null) {
     if (!canAppend(allGroups)) return buildCrowdBatches(fars, allGroups);
     plan ??= rowsAtOnce(crowdRowsAppend(allGroups.slice(activeBatches.groupCount)));
-    poseTexture = applyAppendedBatches({
+    const next = yield* appendBatchSteps({
       scene,
       activeBatches,
       poseTexture,
@@ -452,10 +453,11 @@ export function createCrowdBatches({
       makeVariant,
       makeLookBatches,
       raiseLook,
+      current: () => activeBatches,
     });
-    return activeBatches;
+    if (next) poseTexture = next;
+    return next && activeBatches;
   }
-
   return {
     get batches() {
       return activeBatches;
@@ -474,7 +476,8 @@ export function createCrowdBatches({
     get farMass() {
       return massForEveryone();
     },
-    appendCrowdBatches,
+    appendCrowdBatches: (fars, allGroups, plan = null) => rowsAtOnce(appendCrowdSteps(fars, allGroups, plan)), // at once
+    appendCrowdSteps,
     bakeWalksOnce,
     buildCrowdBatches,
     canAppend,
