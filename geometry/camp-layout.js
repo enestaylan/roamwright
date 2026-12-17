@@ -9,6 +9,7 @@
 import { TAU } from '../math/scalar.js';
 import { grazeRound } from '../motion/crowd-herd.js';
 import { stander as makeStander } from '../motion/crowd-stander.js';
+import { gatherKnots, seedAt } from '../motion/crowd-gather.js';
 import {
   CAMP_DEFAULTS,
   RAMPART_DEFAULTS,
@@ -126,6 +127,10 @@ export function buildRingCamp(o) {
     const a = (i / K.troughCount) * TAU + 0.4;
     o.onTrough?.(wx + Math.cos(a) * K.wellTroughs, wz + Math.sin(a) * K.wellTroughs, Math.atan2(Math.cos(a), Math.sin(a)), R);
   }
+  // those standing about the tents and the hub's fire meet in knots and talk; one left alone looks to the fire, if near it
+  const fx = O.x + K.hubFire[0],
+    fz = O.z + K.hubFire[1];
+  gatherKnots(folk, seedAt(O.x, O.z, 1), { businessAt: (x, z) => (Math.hypot(x - fx, z - fz) < 9 ? { x: fx, z: fz } : null) });
   return { folk, herd, horseSpots, well: [wx, wz], pasture: [hx, hz] };
 }
 
