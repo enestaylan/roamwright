@@ -36,7 +36,9 @@ export function createShadowCasterCulling(light) {
       Array.isArray(material) ||
       material.displacementMap ||
       object.onBeforeShadow !== THREE.Object3D.prototype.onBeforeShadow ||
-      (depth && (!depth.isMeshDepthMaterial || depth.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile))
+      (depth &&
+        !depth.userData.keepsShape && // a depth patch that only discards (a shadow cut) keeps the caster's shape
+        (!depth.isMeshDepthMaterial || depth.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile))
     )
       return true;
 

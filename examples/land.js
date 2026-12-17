@@ -33,6 +33,7 @@ import { createPlantTints } from 'roamwright/geometry/plant-tints.js';
 import { createTrees } from 'roamwright/geometry/plant-trees.js';
 import { buildGorge } from './land-gorge.js';
 import { buildLandFeatures } from './land-features.js';
+import { leafCardCutout } from 'roamwright/rendering/leaf-card-texture.js';
 import { readSeed } from './stage.js';
 
 const seed = readSeed(7);
@@ -369,10 +370,10 @@ for (const river of waters.channels) {
 }
 
 // Sparse groves of conifers on the inland slopes and along the riverbanks to convey the 1.5 km scale.
-const tints = createPlantTints({ fbm, vnoise, hash: hash2 });
+const tints = createPlantTints({ vnoise, hash: hash2 });
 const treeKit = createTrees({ hash: hash2, ...tints, seed });
 const treeGeo = partsGeometry(treeKit.conifer().near);
-const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide });
+const treeMat = leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }));
 const trees = new THREE.InstancedMesh(treeGeo, treeMat, 220);
 trees.castShadow = trees.receiveShadow = true;
 const dummy = new THREE.Object3D();

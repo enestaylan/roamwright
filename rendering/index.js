@@ -108,6 +108,7 @@ export { createTowns } from './settlement-town.js';
 export { createSettlementApproach } from './settlement-approach.js';
 export { createSettlementSwitch } from './settlement-switch.js';
 export { createGardenPlants } from './plant-garden.js';
+export { LEAF_CARD_SHADOW, leafCardCutout, leafCardTexture } from './leaf-card-texture.js';
 export { CITY_GLOW_FALLOFF, createCityGlow, createStreetLampNight, createStreetLamps } from './street-lamps.js';
 export { createLampLightMap } from './lamp-light-map.js';
 export { createCityLamplight, createNearestLampMaps, lampMapTexture } from './lamp-maps.js';

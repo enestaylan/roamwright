@@ -1,4 +1,7 @@
 import { onCardOnly } from '../rendering/textures.js';
+import { addLimb, partsGeometry, shapeParts } from '../geometry/foliage.js';
+import { addLeafCards } from '../geometry/leaf-cards.js';
+import { TRS } from '../geometry/primitives.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
@@ -398,4 +401,25 @@ test('a prototype whose colours are stored as bytes, four to a vertex, gives its
   }
   fromFloats.dispose();
   fromBytes.dispose();
+});
+
+test('a crown of leaf cards bakes with the gaps the leaf atlas cuts, not as solid quads', () => {
+  // one big card standing square to the first heading, as a crown, on a thin trunk; drawn once cut by the atlas and once solid
+  const card = solid => {
+    const parts = shapeParts();
+    addLeafCards(parts, TRS(0, 6, 0, 3, 3, 3), (x, y, z, out) => out.splice(0, 3, 0.2, 0.4, 0.1), { seed: 2, card: 2.5, density: 0.4 });
+    if (solid) for (let i = 0; i < parts.l.length; i++) parts.l[i] = 1;
+    addLimb(parts, [0, 0, 0], [0, 5, 0], 0.15, 0.08, 5, (x, y, z, out) => out.splice(0, 3, 0.3, 0.2, 0.1));
+    return { geometry: partsGeometry(parts), silhouette: 'round' };
+  };
+  const covered = solid => {
+    const { rgba } = bakeTreeImpostorRow(card(solid), { tileSize: 32, supersample: 2, headings: 1 });
+    let n = 0;
+    for (let i = 3; i < rgba.length; i += 4) if (rgba[i] >= 128) n++;
+    return n;
+  };
+  const cut = covered(false),
+    whole = covered(true);
+  assert.ok(cut > 0, 'the crown is drawn');
+  assert.ok(cut < whole * 0.85, `the atlas's gaps show (${cut} texels covered against ${whole} solid)`);
 });
