@@ -455,7 +455,7 @@ async function runSceneAudit(
       }
       const results = [];
       for (const scene of scenes) {
-        if (!landLost && driver.yieldIfGate && page && (await driver.yieldIfGate({ page })).yielded) {
+        if (!landLost && driver.yieldTurn && page && (await driver.yieldTurn({ page })).yielded) {
           try {
             await ensureLand(land);
           } catch (error) {
