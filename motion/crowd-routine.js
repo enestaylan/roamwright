@@ -11,7 +11,8 @@ import { sstep } from '../math/scalar.js';
  *   phase `ph` at `walkSpeed`, each eased in where it `start`s and out where it `stop`s; a leg that `hide`s ends indoors.
  * - `speed`: moved by a keeper of its own, which sets `speed`, `travel` and `sway` (a turn off the line) each frame.
  * - `r`, `w`: a circle of radius r about (ax, az) at w radians a second.
- * - `sp`, `len`, `dx`, `dz`, `pathYaw`: a way of len metres from (ax, az) along (dx, dz), walked to and fro at sp metres a second.
+ * - `sp`, `len`, `dx`, `dz`, `pathYaw`: a way of len metres from (ax, az) along (dx, dz), walked to and fro at sp metres a second,
+ *   standing `halt` seconds at each end when it is given.
  * - otherwise they stand at (ax, az) facing `yaw`, `role` naming what they do and `graze` lowering a beast's head.
  */
 
@@ -149,7 +150,8 @@ export function followRoutine(walker, t, at, headAtHalt) {
     at.yaw = -phaseAngle + (walker.w > 0 ? 0 : Math.PI);
     at.speed = speed;
     at.travel = t * speed + walker.ph;
-  } else if (walker.sp > 0 && walker.len > 0.5) {
+  } else if (walker.sp > 0 && walker.len > 0.5 && walker.halt > 0) haltingPace(walker, t, at);
+  else if (walker.sp > 0 && walker.len > 0.5) {
     const travel = t * walker.sp + walker.ph,
       f = (travel / walker.len) % 2,
       u = f < 1 ? f : 2 - f;
@@ -160,6 +162,40 @@ export function followRoutine(walker, t, at, headAtHalt) {
     at.speed = walker.sp * sstep(0, 0.23, Math.min(u, 1 - u) * walker.len);
   }
   return true;
+}
+
+// A pacer who stops `halt` seconds at each end of their way before turning back: someone stepping out to a door, a stall or a
+// corner and standing there a while. Their phase `ph` is metres along the way, as a plain pacer's.
+function haltingPace(walker, t, at) {
+  const { sp, len, halt } = walker,
+    walk = len / sp,
+    cycle = 2 * (walk + halt),
+    clock = t + walker.ph / sp,
+    laps = Math.floor(clock / cycle),
+    c = clock - laps * cycle;
+  let u, along, back;
+  if (c < walk) {
+    u = c / walk;
+    along = c * sp;
+    back = false;
+  } else if (c < walk + halt) {
+    u = 1;
+    along = len;
+    back = false;
+  } else if (c < 2 * walk + halt) {
+    along = len + (c - walk - halt) * sp;
+    u = 2 - along / len;
+    back = true;
+  } else {
+    u = 0;
+    along = 2 * len;
+    back = true;
+  }
+  at.travel = laps * 2 * len + along;
+  at.x += walker.dx * u;
+  at.z += walker.dz * u;
+  at.yaw = walker.pathYaw + (back ? Math.PI : 0);
+  at.speed = u > 0 && u < 1 ? sp * sstep(0, 0.23, Math.min(u, 1 - u) * len) : 0;
 }
 
 // Whether the line from (ax, az) to (bx, bz) comes within r of (x, z).

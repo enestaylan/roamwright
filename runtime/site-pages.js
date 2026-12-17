@@ -5,6 +5,7 @@
  * @module
  */
 
+import { placeArticlePath } from './articles.js';
 import { decodeRouteSegment } from './url-router.js';
 
 /**
@@ -365,6 +366,9 @@ export function createSitePages({
     for (const ev of orderedEvents()) add(scenePath(ev), ev.title);
     for (const v of getVisions()) add(visionPath(v.id), visionName(v.id));
     for (const l of getLocations()) if (l.name && l.desc) add(placePath(l), l.name);
+    // a place's article, read in the encyclopedia, has its place's title
+    for (const v of getVisions()) add(placeArticlePath(visionPath(v.id)), visionName(v.id));
+    for (const l of getLocations()) if (l.name && l.desc) add(placeArticlePath(placePath(l)), l.name);
     for (const c of Object.values(getCharacters())) if (hasPage(c)) add(personPath(c), c.name);
     return titles;
   }

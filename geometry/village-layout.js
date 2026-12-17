@@ -5,6 +5,7 @@
 import { dim } from '../math/color.js';
 import { TAU } from '../math/scalar.js';
 import { stander } from '../motion/crowd-stander.js';
+import { gatherKnots, haltPacers, seedAt } from '../motion/crowd-gather.js';
 import { C as defaultColor, TRS as defaultTransform } from './primitives.js';
 import { layVillageYards } from './village-yards.js';
 
@@ -407,5 +408,20 @@ export function layHamlet(o) {
   const henYards = o.smallRandom
     ? homes.filter((_h, i) => i % 2 === 0).map(h => [h.x, h.z + 6.5, 3 + Math.floor(o.smallRandom() * 3), 2.2])
     : [];
+  // neighbours meet in knots before their doors and at the well, one alone faces the well or their own door; those going to
+  // the well stand there a while before going home
+  gatherKnots(folk, seedAt(wx, wz, 2), {
+    businessAt: (x, z) => {
+      if (Math.hypot(x - wx, z - wz) < 10) return { x: wx, z: wz };
+      let best = null,
+        bd = 12;
+      for (const h of homes) {
+        const d = Math.hypot(h.x - x, h.z - z);
+        if (d < bd) [best, bd] = [h, d];
+      }
+      return best;
+    },
+  });
+  haltPacers(folk, seedAt(wx, wz, 3));
   return { way: W, homes, well: [wx, wz], pen, trees, folk, henYards };
 }

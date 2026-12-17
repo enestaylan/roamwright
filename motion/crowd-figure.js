@@ -20,6 +20,7 @@ export class CrowdFigure {
     this.bx = src.bx ?? 0;
     this.bz = src.bz ?? 0;
     this.sp = src.sp ?? 0;
+    this.halt = src.halt ?? 0; // seconds a pacer stands at each end of its way
     this.r = src.r ?? 0;
     this.w = src.w ?? 0;
     this.legs = src.legs ?? null;

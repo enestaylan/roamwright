@@ -95,6 +95,7 @@ export {
   createArticleCatalog,
   formatArticleText,
   parseArticle,
+  placeArticlePath,
   plainArticleParagraph,
 } from './articles.js';
 export { createArticlePageRenderer, escapeHtml, renderArticleParagraph } from './article-page.js';

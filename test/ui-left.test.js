@@ -9,6 +9,7 @@ import {
   createArticleCatalog,
   formatArticleText,
   parseArticle,
+  placeArticlePath,
   plainArticleParagraph,
 } from '../runtime/articles.js';
 import { createArticlePageRenderer, escapeHtml, renderArticleParagraph } from '../runtime/article-page.js';
@@ -122,7 +123,7 @@ test('articles catalog and article page renderer parse sections, links, plain te
   ]);
   // two place pages: the lighthouse has an article of its own, Northport's page shares the term's
   const placePages = {
-    'the-lighthouse': { id: 'light', name: 'The Lighthouse', lede: 'A white tower on the point.' },
+    'the-lighthouse': { id: 'light', name: 'The Lighthouse', lede: 'A white tower on the point.', kind: 'landmark' },
     northport: { id: 'port', name: 'Northport', lede: 'The harbour town.' },
   };
   const resolveLink = name => targets.get(slugify(name)) ?? null;
@@ -160,6 +161,13 @@ test('articles catalog and article page renderer parse sections, links, plain te
   const placeEntry = catalog.findEntry('location/the-lighthouse');
   assert.equal(placeEntry.kind, 'place');
   assert.equal(placeEntry.path, 'location/the-lighthouse');
+  // read in the encyclopedia at its own address, which is not the place's (that one travels there)
+  assert.equal(placeEntry.article, 'wiki/location/the-lighthouse');
+  assert.equal(placeArticlePath(placeEntry.path), placeEntry.article);
+  assert.equal(placeEntry.placeKind, 'landmark');
+  assert.deepEqual(catalog.findEntry('wiki/location/the-lighthouse'), placeEntry);
+  assert.equal(catalog.findEntry('wiki/location/nowhere'), null);
+  assert.deepEqual([personEntry.article, termEntry.article], ['person/captain-alder', 'wiki/places/northport']);
   assert.equal(
     formatArticleText(placeEntry),
     'A white tower on the point. The lamp. Kept lit by the surveyor for ships bound to Northport.',
@@ -196,6 +204,32 @@ test('articles catalog and article page renderer parse sections, links, plain te
   const termHtml = pageRenderer.renderEntryPage(termEntry);
   assert.ok(termHtml.includes('First Chronicle'));
   assert.ok(termHtml.includes('data-actor="alder"'));
+
+  // a place's page: its kicker, a way there, the map when it has a spot, its scenes, and what its article names
+  const placeRenderer = createArticlePageRenderer({
+    resolveLink,
+    getCharacters: () => characters,
+    getFactions: () => factions,
+    getPlaceKicker: entry => `Landmark · ${entry.placeKind}`,
+    getScenesAt: entry => (entry.id === 'light' ? [{ n: 2, title: 'Lamp Night' }] : []),
+    entryLinks: entry => catalog.entryLinks(entry),
+    hasMapSpot: entry => entry.id === 'light',
+    formatSceneMark: ev => `I.${ev.n}`,
+  });
+  const placeHtml = placeRenderer.renderEntryPage(placeEntry);
+  assert.ok(placeHtml.includes('<small>Landmark · landmark</small>'));
+  assert.ok(placeHtml.includes('‹ Places'));
+  assert.ok(placeHtml.includes('data-travel="location/the-lighthouse">Go there'));
+  assert.ok(placeHtml.includes('data-map="location/the-lighthouse">Show on the map'));
+  assert.ok(placeHtml.includes('<b>Scenes here</b>') && placeHtml.includes('data-scene="2"'));
+  assert.ok(placeHtml.includes('<b>Named here</b>') && placeHtml.includes('class="wnamed k-term" data-go="Northport"'));
+  assert.ok(!placeHtml.includes('data-find'), 'a place has no one to find');
+  const sharedHtml = placeRenderer.renderEntryPage(sharedEntry);
+  assert.ok(!sharedHtml.includes('data-map=') && !sharedHtml.includes('Scenes here'));
+  // what the shared article names: Captain Alder, as his chip
+  assert.ok(sharedHtml.includes('<b>Named here</b><div class="prow"><button data-actor="alder"'));
+  const bare = placeRenderer.renderEntryPage({ ...placeEntry, sections: [] });
+  assert.ok(bare.includes('class="wsoon"') && !bare.includes('Named here'));
 });
 
 test('journey store records, matches, consumes, and tolerates blocked storage', () => {
@@ -292,6 +326,7 @@ test('site pages generates slugs, linked pages, titles, and land lookups', () =>
   assert.ok(pages.some(p => p.path === 'person/captain-alder'));
   assert.ok(pages.some(p => p.path === 'wiki/craft/cog'));
   assert.equal(site.pageTitle('location/northport-quay'), 'Northport Quay · Coastland');
+  assert.equal(site.pageTitle('wiki/location/northport-quay'), 'Northport Quay · Coastland', "a place's article has its title");
   assert.equal(site.pageTitle('unknown/page'), 'Coastland Atlas');
   assert.equal(site.landOfSpace('watch'), 'highlands');
   assert.equal(site.landOfPath('scene/harbour-dawn'), 'valley');
