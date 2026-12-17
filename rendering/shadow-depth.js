@@ -15,17 +15,34 @@ function after(renderer, object, camera, shadowCamera, geometry, material, group
   previousAfter.call(this, renderer, object, camera, shadowCamera, geometry, material, group);
 }
 
-function kindOf(object) {
+function kindOf(object, cut) {
   const morph = object.geometry.morphAttributes;
   if (morph.position || morph.normal || morph.color) return null;
   if (object.isSkinnedMesh) return 'skinned';
   if (object.isInstancedMesh) return object.instanceColor ? 'tinted' : 'instanced';
-  return null;
+  return cut ? 'plain' : null;
 }
+
+// Shadow cuts by name: `cut(depthMaterial)` patches a shared depth or distance material so it discards what its colour
+// material discards, for every mesh whose material names the cut in `userData.shadowCut`.
+const cuts = new Map();
+/**
+ * Registers a shadow cut: a material whose `userData.shadowCut` is `name` casts its shadow through a shared depth (and
+ * distance) material that `patch` has made to discard the same fragments its colour pass does (leaf cards cut out of an
+ * atlas, say), one to each kind of mesh (instanced, tinted, skinned, plain), so a cut-out surface casts a cut-out shadow.
+ * The patch must not move vertices: the caster culling keeps its tight bounds for these (`userData.keepsShape`).
+ * @param {string} name - The name materials give in `userData.shadowCut` (a string, so it survives `material.clone()`).
+ * @param {(material: THREE.MeshDepthMaterial | THREE.MeshDistanceMaterial) => void} patch - Patches a new shared material.
+ */
+export function addShadowCut(name, patch) {
+  cuts.set(name, patch);
+}
+const cutOf = material => (!Array.isArray(material) && cuts.has(material?.userData?.shadowCut) ? material.userData.shadowCut : null);
 
 /**
  * Install per-renderer shadow depth hooks so instanced and skinned meshes share compact shadow
- * materials and skip out-of-range shadow updates. Meshes with custom shadow hooks keep their own.
+ * materials and skip out-of-range shadow updates, and meshes of a cut-out material (`addShadowCut`) cast cut-out shadows.
+ * Meshes with custom shadow hooks keep their own.
  *
  * @param {THREE.WebGLRenderer} renderer Target renderer to opt in.
  * @param {object} [options]
@@ -92,7 +109,8 @@ export function installShadowDepth(renderer, { stillCasters } = {}) {
       }
       return;
     }
-    if (!(object.isInstancedMesh || object.isSkinnedMesh)) return;
+    const cut = cutOf(object.material);
+    if (!(object.isInstancedMesh || object.isSkinnedMesh || cut)) return;
     if (!entry) entries.set(object, (entry = {}));
     if (object.isInstancedMesh && point && noneNear(object, shadowCamera.position, shadowCamera.far, entry)) {
       entry.countAside = object.count;
@@ -101,15 +119,20 @@ export function installShadowDepth(renderer, { stillCasters } = {}) {
     const field = point ? 'customDistanceMaterial' : 'customDepthMaterial';
     if (object[field] !== undefined && object[field] !== entry[field]) return;
     const skin = object.material;
-    const kind = kindOf(object);
+    const kind = kindOf(object, cut);
     if (!kind || Array.isArray(skin) || skin.alphaTest > 0 || skin.alphaToCoverage || skin.displacementMap || skin.clippingPlanes?.length) {
       if (entry[field] && object[field] === entry[field]) object[field] = undefined;
       return;
     }
-    let shared = materials[field][kind];
+    const slot = cut ? `${kind}:${cut}` : kind;
+    let shared = materials[field][slot];
     if (!shared) {
       shared = point ? new THREE.MeshDistanceMaterial() : new THREE.MeshDepthMaterial();
-      materials[field][kind] = shared;
+      if (cut) {
+        cuts.get(cut)(shared);
+        shared.userData.keepsShape = true;
+      }
+      materials[field][slot] = shared;
     }
     object[field] = entry[field] = shared;
   }

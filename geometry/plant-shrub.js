@@ -3,7 +3,8 @@
 // kit's trees share. Worker-safe.
 import { clamp, lerp, TAU } from '../math/scalar.js';
 import { C, TRS } from './primitives.js';
-import { addLeafSpray, addShape, addLimb, shapeParts } from './foliage.js';
+import { addLeafSpray, addLimb, shapeParts } from './foliage.js';
+import { addLeafCards } from './leaf-cards.js';
 
 /** A point moved from `at` along `way` by `distance` metres. */
 export const moved = (at, way, distance) => at.map((value, i) => value + way[i] * distance),
@@ -25,11 +26,10 @@ const dimmed = (tint, share) => (x, y, z, out) => {
  * @param {object} o
  * @param {Function} o.hash - A seeded integer hash (`createHash`), which picks and shades each leaf's green.
  * @param {Function} o.barkTint - The kit's bark tint (`createPlantTints`).
- * @param {Function} o.crownBlob - The kit's crown lump (`createPlantTints`).
  * @returns {{shrubParts: Function}} `shrubParts(form, random)`: a shrub of `form` grown from the stream `random`, as
  *   `{ near, far }` sets of parts for `partsGeometry` (the form's fields are listed above the function).
  */
-export function createShrubs({ hash: hash2, barkTint, crownBlob }) {
+export function createShrubs({ hash: hash2, barkTint }) {
   // ════════════════════════════════════════════════════════════════════════
   //  A shrub grown from one root: what the brush of a cover, a thorn bush of dry hills and a ruin's scrub are made of. Its stems
   //  rise out of one root crown, bend and fork three times over from low down, and upright shoots leave them towards the light.
@@ -46,7 +46,8 @@ export function createShrubs({ hash: hash2, barkTint, crownBlob }) {
     SHOOT_LEAN = 0.55, // the most one of the upright shoots leans from upright, in radians
     FAR_LOBE_SPANS = 2.6, // a far shrub's lobe of leaf, as a multiple of the leaf: it stands for a spray's leaves spread in depth
     FAR_LOBE_GROWS = 1.14, // and this much larger still, so that the shrub's outline holds where one version gives way to the other
-    FAR_LOBE_BRIGHTENS = 1.2; // and this much brighter: a spray's leaves turn their faces to the light, where a lobe is shaded round
+    FAR_LOBE_BRIGHTENS = 1.2, // and this much brighter: a spray's leaves turn their faces to the light, where a lobe is shaded round
+    FAR_LOBE_CARD = 0.6; // a far lobe's leaf cards, as a share of the lobe across: a few to a lobe
 
   // The stems of a shrub grown from a count rather than laid out for it: [heading, length in metres, lean from upright in radians],
   // each to its own side of the root, a golden angle (2.399) from the last, and of its own length and lean.
@@ -172,15 +173,14 @@ export function createShrubs({ hash: hash2, barkTint, crownBlob }) {
         splay: form.splay,
       });
     }
-    // far off, where a leaf is thinner than a pixel, the shrub is a lobe of leaf over its crown and one over every other stem's
-    // tip, each a little larger than the spray it stands for
+    // far off, where a leaf is thinner than a pixel, the shrub is a lobe of leaf cards over its crown and one over every other
+    // stem's tip, each a little larger than the spray it stands for
     const over = form.far - 1,
       stride = Math.max(1, Math.ceil((tips.length - 1) / over)),
       wide = form.leaf * FAR_LOBE_SPANS * FAR_LOBE_GROWS,
       lobe = (at, seed) =>
-        addShape(
+        addLeafCards(
           far,
-          crownBlob(seed, 0),
           TRS(at[0], at[1], at[2], wide, wide * 0.62, wide),
           (x, y, z, out) => {
             leaf(x * wide + at[0], y * wide * 0.62 + at[1], z * wide + at[2], out);
@@ -188,7 +188,7 @@ export function createShrubs({ hash: hash2, barkTint, crownBlob }) {
             out[1] *= FAR_LOBE_BRIGHTENS;
             out[2] *= FAR_LOBE_BRIGHTENS;
           },
-          1,
+          { seed, leaf: 'round', card: wide * FAR_LOBE_CARD },
         );
     lobe([0, rise * 0.6, 0], 390);
     for (let n = 0; n < over; n++) lobe(tips[Math.min(n * stride, tips.length - 1)], 391 + n);

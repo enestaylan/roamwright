@@ -13,12 +13,13 @@ import { createPlantTints } from '../geometry/plant-tints.js';
 import { createTrees } from '../geometry/plant-trees.js';
 import { PLAIN_GRASS, tussockGeometry } from '../geometry/plant-tussock.js';
 import { TREE_GROVE, planScatterInstances, planTreeGrove } from '../geometry/scatter-instances.js';
+import { leafCardCutout } from './leaf-card-texture.js';
 
 const DEFAULT_ROUGHNESS = 0.88;
 const DEFAULT_TREE_SPECIES = Object.freeze(['broadleaf', 'conifer', 'cedar']);
 
 function createDefaultFoliageMaterial(roughness) {
-  return new THREE.MeshStandardMaterial({ vertexColors: true, roughness, side: THREE.DoubleSide });
+  return leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness, side: THREE.DoubleSide }));
 }
 
 /**
@@ -153,7 +154,7 @@ export function scatterTrees({
   castShadow = true,
   receiveShadow = true,
 } = {}) {
-  const tints = createPlantTints({ fbm: noise.fbm, vnoise: noise.vnoise, hash });
+  const tints = createPlantTints({ vnoise: noise.vnoise, hash });
   const treeKit = createTrees({ hash, ...tints, seed });
   const builders = {
     broadleaf: () => treeKit.broadleaf(),
@@ -336,7 +337,7 @@ export function scatterTreeGrove({
     (() => {
       const n = noise ?? createNoise(seed);
       const h = hash ?? createHash(seed);
-      const tints = createPlantTints({ fbm: n.fbm, vnoise: n.vnoise, hash: h });
+      const tints = createPlantTints({ vnoise: n.vnoise, hash: h });
       const treeKit = createTrees({ hash: h, ...tints, seed });
       return Array.from({ length: variants }, (_, i) => {
         const shape = treeKit.cedar(i);

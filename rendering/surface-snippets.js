@@ -184,13 +184,31 @@ export function tileRoofColorGLSL({ scale, gain }) {
 }
 
 /**
- * Triplanar foliage crown snippet with alpha-cut ragged edges and spray gaps.
+ * Foliage colour: a leaf card (`vCard.z` 1, its place in the leaf atlas in `vCard.xy`, `leafCardGLSL`) is cut out of the atlas
+ * `uLeafCards` (tone, coverage), toned leaf by leaf, and warmed where it faces the sun; solid foliage (`vLeaf` 1) is shaded by the triplanar texture and cut
+ * ragged at its grazing rims and between its sprays; bark is shaded by the same texture.
  *
  * @param {{ scale: string }} options
  * @returns {string} GLSL snippet for `#include <map_fragment>`.
  */
 export function foliageColorGLSL({ scale }) {
   return `/* glsl */
+      if (vCard.z > 0.5) {
+        vec2 leafTexel = texture2D(uLeafCards, vCard.xy).rg;
+        // the leaves of the card, and the sky between them; a card is written on both faces, so under a material that draws both
+        // sides only the face turned to the eye is drawn
+        if (leafTexel.g < 0.5 || !gl_FrontFacing) discard;
+        float tone = leafTexel.r * 1.275;      // a leaf's own tone, 1 for an average leaf
+        gH = 0.5;                              // no relief: the tone jumps at every leaf's edge, and its slopes would scatter the
+                                               // card's normals; the card's own bent and cupped normals carry the light
+        diffuseColor.rgb *= 0.2 + 1.1 * tone;
+        #if NUM_DIR_LIGHTS > 0
+          // a leaf turned to the sun is lighter and yellower (its waxy face, and the light through the leaves over it), one
+          // turned away cooler and darker, with a soft turn between
+          float sunward = smoothstep(-0.35, 0.85, dot(normalize(vNormal), directionalLights[0].direction));
+          diffuseColor.rgb *= mix(vec3(0.86, 0.92, 1.0), vec3(1.1, 1.08, 0.84), sunward);
+        #endif
+      } else {
       vec3 bw = abs(vLN); bw *= bw; bw /= (bw.x + bw.y + bw.z);
       vec3 tp = vL + vSeed;
       vec2 nf = texture2D(uTex, tp.zy * ${scale}).rg * bw.x + texture2D(uTex, tp.xz * ${scale}).rg * bw.y + texture2D(uTex, tp.xy * ${scale}).rg * bw.z;
@@ -201,7 +219,8 @@ export function foliageColorGLSL({ scale }) {
         float n2 = nf.y;
         if (n < rim * rim * 1.05 - 0.1 || n * 0.6 + n2 * 0.4 < 0.2 + rim * 0.12) discard;      // ragged silhouette, and gaps between the leaf sprays
         diffuseColor.rgb *= 0.42 + n * 0.9 + n2 * 0.35;
-      } else diffuseColor.rgb *= 0.62 + n * 0.75;`;
+      } else diffuseColor.rgb *= 0.62 + n * 0.75;
+      }`;
 }
 
 /**

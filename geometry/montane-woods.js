@@ -1,7 +1,8 @@
-import { BufferGeometry, Float32BufferAttribute, LatheGeometry, Vector2 } from 'three';
+import { BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, LatheGeometry, Vector2 } from 'three';
 import { lerp, TAU } from '../math/scalar.js';
 import { mulberry32 } from '../math/random.js';
 import { addLeafSpray, addLimb, addShape, shapeParts } from './foliage.js';
+import { addLeafCards } from './leaf-cards.js';
 import { TRS } from './primitives.js';
 
 // Joined sprays along one bough. Its overlapping, drooping fans leave small
@@ -59,15 +60,21 @@ function redwoodBole(height, radius, turn, segments) {
   return bark;
 }
 
+// A birch's crown clumps as leaf cards, near and far (leaf-cards.js): small round leaves in hanging sprays; and the short
+// scars of old branches on its paper bark.
+const BIRCH_LEAVES = { leaf: 'round', card: 0.36, density: 0.65, droop: 0.6 },
+  BIRCH_FAR = { leaf: 'round', card: 0.95, density: 0.9, droop: 0.6 },
+  BARK_SCAR = new IcosahedronGeometry(0.5, 0);
+
 /**
  * Grow a mature redwood or a silver birch rooted at the origin. Both levels share
  * the same leaning stems and living crown. Heights and distances are in metres.
  * @param {'redwood'|'birch'} species - The species to grow.
  * @param {number} variant - Independent repeatable specimen within the species.
- * @param {object} tints - Plant kit barkTint, crownTint and crownBlob, and the world's seed.
+ * @param {object} tints - Plant kit barkTint and crownTint, and the world's seed.
  * @returns {{near: object, far: object}} Parts for instancing or impostor capture.
  */
-export function montaneTree(species, variant, { barkTint, crownTint, crownBlob, seed = 0 }) {
+export function montaneTree(species, variant, { barkTint, crownTint, seed = 0 }) {
   const giant = species === 'redwood';
   const random = mulberry32(seed + (giant ? 1117 : 3259) + 673 * variant);
   const near = shapeParts(),
@@ -77,8 +84,8 @@ export function montaneTree(species, variant, { barkTint, crownTint, crownBlob, 
   const bark = barkTint(giant ? 0x674e40 : 0xbab9ab);
   const scar = barkTint(0x564f47);
   const leaf = crownTint(giant ? 0x3a5040 : 0x718155);
-  const coarse = giant ? needleBranch(4) : crownBlob(247 + variant, 0);
-  const spray = giant ? needleBranch(8) : coarse;
+  const coarse = giant ? needleBranch(4) : null;
+  const spray = giant ? needleBranch(8) : null;
   const shade = crownTint(giant ? 0x465c48 : 0x768453);
   const limb = (a, b, r, tip, sides = 5) => {
     addLimb(near, a, b, r, tip, sides, bark);
@@ -107,7 +114,7 @@ export function montaneTree(species, variant, { barkTint, crownTint, crownBlob, 
         const r = radius(t) * 0.96;
         addShape(
           near,
-          coarse,
+          BARK_SCAR,
           TRS(p[0] + r * Math.cos(a), p[1], p[2] + r * Math.sin(a), r * 1.05, 0.04, r * 0.36, Math.PI / 2 - a),
           scar,
           0,
@@ -143,8 +150,12 @@ export function montaneTree(species, variant, { barkTint, crownTint, crownBlob, 
         continue;
       }
       const place = (f, w) => TRS(from[0] + x * f, lerp(from[1], tip[1], f), from[2] + z * f, w * 1.4, w * 1.04, w, -a);
-      addShape(far, coarse, place(0.76, width * 1.25), leaf, 1);
-      for (const f of [0.48, 0.79, 1]) addShape(near, coarse, place(f, width * (1.13 - f * 0.29)), f < 0.6 ? leaf : shade, 1);
+      addLeafCards(far, place(0.76, width * 1.25), leaf, { ...BIRCH_FAR, seed: 247 + variant * 31 + i });
+      for (const f of [0.48, 0.79, 1])
+        addLeafCards(near, place(f, width * (1.13 - f * 0.29)), f < 0.6 ? leaf : shade, {
+          ...BIRCH_LEAVES,
+          seed: 248 + variant * 31 + i + f,
+        });
       addLeafSpray(near, { at: tip, facing: [x, -0.55, z], length: 0.21, leaves: 9, tint: leaf, random });
     }
   }

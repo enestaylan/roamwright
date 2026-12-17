@@ -7,12 +7,12 @@
 import * as THREE from 'three';
 import { createNoise } from '../math/noise.js';
 import { createHash } from '../math/random.js';
-import { addShape, partsGeometry, shapeParts } from './foliage.js';
+import { partsGeometry, shapeParts } from './foliage.js';
+import { addLeafCards } from './leaf-cards.js';
 import { partitionInstances } from './instances.js';
 import { createPlantTints } from './plant-tints.js';
 
 const BLOSSOMS = 6;
-const DEFAULT_LOBE_DETAIL = 1; // icosahedron subdivided once: 80 triangles per lobe
 const DEFAULT_BASE_COLOR = 0xffffff; // shaded in white so per-instance colours tint each plant
 const DEFAULT_CELL_SIZE = 64; // spatial partition cell width in metres
 const DEFAULT_HASH = createHash(0);
@@ -27,6 +27,18 @@ export const GARDEN_PLANT_SEEN = Object.freeze({
   bloom: 200,
   crop: 170,
 });
+
+/**
+ * Default leaf cards of each garden plant's lobes (`addLeafCards` options): small round leaves, a clipped hedge's thickest,
+ * so it reads as a clipped wall of leaf and not as loose sprays.
+ */
+export const GARDEN_PLANT_CARDS = Object.freeze({
+  shrub: { leaf: 'round', card: 0.3, density: 0.6, heart: 0.68, sprays: 4 },
+  hedge: { leaf: 'round', card: 0.28, density: 1.05, droop: 0.1, heart: 0.7, sprays: 3 },
+  crop: { leaf: 'narrow', card: 0.4, density: 0.9, droop: 0.5 },
+  bloom: { leaf: 'round', card: 0.2, density: 1.4, droop: 0 },
+});
+const DEFAULT_CARDS = GARDEN_PLANT_CARDS.shrub;
 
 /**
  * Default unit-plant lobe tables standing on `y = 0`: each entry is `[x, y, z, width, height, depth]` in local metres.
@@ -59,10 +71,10 @@ export const GARDEN_PLANT_LOBES = {
 /**
  * Creates a cached geometry factory for multi-lobe garden plants (`shrub`, `hedge`, `crop`, `bloom`, or custom kinds).
  * @param {object} [options] - Plant tint helpers and lobe overrides.
- * @param {(seed: number, detail?: number) => THREE.BufferGeometry} [options.crownBlob] - Displaced crown lump helper (`createPlantTints().crownBlob`).
  * @param {(hex: number) => (x: number, y: number, z: number, out: number[]) => void} [options.crownTint] - Foliage vertex tint helper (`createPlantTints().crownTint`).
  * @param {Record<string, number[][]>} [options.lobes] - Map of plant kind name to `[x, y, z, w, h, d]` lobe lists.
- * @param {number} [options.detail=1] - Icosahedron subdivision detail per lobe.
+ * @param {Record<string, object>} [options.cards] - Map of plant kind name to its lobes' leaf cards (`addLeafCards` options;
+ *   `GARDEN_PLANT_CARDS` by default, a kind without an entry taking the shrub's).
  * @param {number} [options.color=0xffffff] - Base sRGB hex colour before per-instance tinting.
  * @returns {{
  *   plantShape: (kind: string) => THREE.BufferGeometry,
@@ -73,15 +85,14 @@ export function createGardenPlantShapes(options = {}) {
   let tintsFallback = null;
   const getTints = () => {
     if (!tintsFallback) {
-      const { fbm, vnoise } = createNoise(0);
-      tintsFallback = createPlantTints({ fbm, vnoise, hash: createHash(0) });
+      const { vnoise } = createNoise(0);
+      tintsFallback = createPlantTints({ vnoise, hash: createHash(0) });
     }
     return tintsFallback;
   };
-  const crownBlob = options.crownBlob ?? getTints().crownBlob;
   const crownTint = options.crownTint ?? getTints().crownTint;
   const lobes = options.lobes ?? GARDEN_PLANT_LOBES;
-  const detail = options.detail ?? DEFAULT_LOBE_DETAIL;
+  const cards = options.cards ?? GARDEN_PLANT_CARDS;
   const baseColor = options.color ?? DEFAULT_BASE_COLOR;
 
   const shapes = {};
@@ -95,7 +106,7 @@ export function createGardenPlantShapes(options = {}) {
     const m = new THREE.Matrix4();
     spec.forEach(([x, y, z, w, h, d], i) => {
       m.makeScale(w, h, d).setPosition(x, y, z);
-      addShape(parts, crownBlob(i * 3.7 + kind.length, detail), m, crownTint(baseColor), 1);
+      addLeafCards(parts, m, crownTint(baseColor), { ...(cards[kind] ?? DEFAULT_CARDS), seed: i * 3.7 + kind.length });
     });
     const geometry = partsGeometry(parts);
     geometries.add(geometry);
