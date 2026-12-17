@@ -285,7 +285,8 @@ test('turns.sh: a gate holds normal measurements without timing out while normal
   fs.mkdirSync(gateDir, { recursive: true });
   const baseEnv = { ...process.env, HOME: home, RUNNER_WORK_DIR: 'w', RUNNER_TURN_POLL: '0.1', RUNNER_TURN_TRIES: '3' };
   const sh = (script, env = baseEnv) => spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; ${script}`], { encoding: 'utf8', env });
-  const prioEnv = { ...baseEnv, RUNNER_PRIORITY: '1', RUNNER_GATE_TURNS: '2' };
+  // four browsers at once for a gate, the lanes' running looks counted in
+  const prioEnv = { ...baseEnv, RUNNER_PRIORITY: '1', RUNNER_GATE_TURNS: '4' };
 
   // Stale gate marker and stale gate turn are swept immediately.
   const dead = Number(spawnSync('sh', ['-c', 'echo $$'], { encoding: 'utf8' }).stdout.trim());
@@ -319,12 +320,13 @@ test('turns.sh: a gate holds normal measurements without timing out while normal
   assert.equal(niceOf(runningPrio.pid), prioNiceBefore, 'priority turn must not be reniced');
 
   // COUNT: a normal caller sees the lanes' two turns (a gate no longer fills the Mac for looks); a priority caller sees
-  // its two gate turns free (3 - 2).
+  // two of its four browsers free beside the lanes' two looks (3 - 2).
   assert.equal(sh('eval "$COUNT"').stdout.trim(), '2');
   assert.equal(sh('eval "$COUNT"', prioEnv).stdout.trim(), '1');
 
-  // A normal look takes turn 3 at once though the gate runs; with the lanes' three turns then held, a priority caller still
-  // takes a gate turn at once, and the next priority caller the other one; the gate turns full, COUNT says 3.
+  // A normal look takes turn 3 at once though the gate runs; once it ends, a priority caller takes a gate turn at once beside
+  // the lanes' two running looks, and the next priority caller the other one; the four browsers full, COUNT says 3 and a
+  // third priority caller waits for one of them.
   const look = sh('eval "$TAKE_TURN"; echo got=$TURN');
   assert.equal(look.status, 0, look.stderr + look.stdout);
   assert.match(look.stdout, /got=3/);
@@ -346,6 +348,9 @@ test('turns.sh: a gate holds normal measurements without timing out while normal
   fs.mkdirSync(path.join(work, 'turn-g2'));
   fs.writeFileSync(path.join(work, 'turn-g2.pid'), `${holdG.pid} remote-box priority\n`);
   assert.equal(sh('eval "$COUNT"', prioEnv).stdout.trim(), '3');
+  const capped = sh('eval "$TAKE_TURN"; echo got=$TURN', prioEnv);
+  assert.notEqual(capped.status, 0, capped.stdout);
+  assert.match(capped.stdout, /no turn came free/);
   fs.rmSync(path.join(work, 'turn-g2'), { recursive: true });
   fs.rmSync(path.join(work, 'turn-g2.pid'));
 
@@ -781,4 +786,39 @@ test('remote-runner.sh protects staged slots from concurrent clean, validates rs
   assert.equal(wiped.status, 1);
   assert.match(wiped.stderr, /slot folder .*tools.*missing/);
   assert.doesNotMatch(wiped.stdout + wiped.stderr, /uv_cwd/);
+});
+
+test("turns.sh: a lane's measurement holding the Mac never holds up a live gate's runs; a priority one does", t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-turn-held-gate-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const work = path.join(home, 'w');
+  fs.mkdirSync(path.join(work, 'turn-gate'), { recursive: true });
+  const env = { ...process.env, HOME: home, RUNNER_WORK_DIR: 'w', RUNNER_TURN_POLL: '0.1', RUNNER_TURN_TRIES: '3', RUNNER_PRIORITY: '1' };
+  const sh = script => spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; ${script}`], { encoding: 'utf8', env });
+  // A lane's measurement waiting for the Mac: it holds turn-held and the lanes' three turns, and runs no browser.
+  const measurement = spawn('sh', ['-c', '/bin/sleep 30; true # /w/ turn-held'], { detached: true, stdio: 'ignore' });
+  const gate = spawn('sh', ['-c', '/bin/sleep 30; true # /w/ turn-gate'], { detached: true, stdio: 'ignore' });
+  t.after(() => {
+    killGroup(measurement.pid);
+    killGroup(gate.pid);
+  });
+  for (const turn of ['held', '1', '2', '3']) {
+    fs.mkdirSync(path.join(work, `turn-${turn}`));
+    fs.writeFileSync(path.join(work, `turn-${turn}.pid`), `${measurement.pid} remote-box normal\n`);
+  }
+  // No gate live: the hold stops a priority run as before (a priority TAKE_TURN waits uncounted while it is held).
+  const blocks = () => sh('eval "if $_turns_held_block; then echo blocks; else echo free; fi"').stdout.trim();
+  assert.equal(blocks(), 'blocks');
+  assert.equal(sh('eval "$COUNT"').stdout.trim(), '3');
+  // A live gate: its runs take gate turns at once, and the measurement's three held turns count as no browser.
+  fs.writeFileSync(path.join(work, 'turn-gate', 'live'), `${gate.pid} remote-box\n`);
+  assert.equal(sh('eval "$COUNT"').stdout.trim(), '0');
+  assert.equal(blocks(), 'free');
+  const take = sh('eval "$TAKE_TURN"; echo got=$TURN; eval "$RELEASE_TURN"');
+  assert.equal(take.status, 0, take.stderr + take.stdout);
+  assert.match(take.stdout, /got=g1/);
+  // A priority measurement's hold (a gate's own) still stops the gate's other runs.
+  fs.writeFileSync(path.join(work, 'turn-held.pid'), `${measurement.pid} remote-box priority\n`);
+  assert.equal(blocks(), 'blocks');
+  assert.equal(sh('eval "$COUNT"').stdout.trim(), '3');
 });

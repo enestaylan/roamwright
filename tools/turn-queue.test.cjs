@@ -403,3 +403,117 @@ test('turn_priority_waiting triggers turn_yield when a gate starts, and gate_ren
   sh(`gate_renice_local ${JSON.stringify(prioTurn)} '' 15`);
   assert.equal(niceOf(prioTurnProc.pid), beforeNice, 'priority turn must not be reniced');
 });
+
+test('turn_run_yielding stops its command the moment a priority waiter asks, lets it run, and runs the command again whole', async t => {
+  const { root, turn } = place(t);
+  const log = path.join(root, 'order');
+  const tries = path.join(root, 'tries');
+  const queueDir = turn + '.queue';
+  // The command: its first try waits (a long simulator page), and is ended only by the waiter's arrival; its second runs
+  // through. Each try prints a line, and only the finished one's should reach the holder's output.
+  const command = path.join(root, 'page.sh');
+  fs.writeFileSync(
+    command,
+    `n=$(( $(cat ${JSON.stringify(tries)} 2>/dev/null || echo 0) + 1 ))\necho $n >${JSON.stringify(tries)}\necho try-$n\necho try-$n >>${JSON.stringify(log)}\n[ $n -gt 1 ] || sleep 30\n`,
+  );
+  let out = '',
+    err = '';
+  const holder = spawn(
+    'sh',
+    [
+      '-c',
+      `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 30 && { turn_run_yielding ${JSON.stringify(turn)} 30 '' '' sh ${JSON.stringify(command)}; rc=$?; turn_give ${JSON.stringify(turn)}; exit $rc; }`,
+    ],
+    { env: { ...env, TURN_LABEL: 'holder' } },
+  );
+  holder.stdout.on('data', chunk => (out += chunk));
+  holder.stderr.on('data', chunk => (err += chunk));
+  const holderDone = new Promise(resolve => holder.on('exit', resolve));
+  t.after(() => holder.kill());
+  const deadline = Date.now() + 10000;
+  while (!fs.existsSync(tries) && Date.now() < deadline) await sleep(30);
+  const priority = new Promise(resolve =>
+    spawn(
+      'sh',
+      [
+        '-c',
+        `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 30 && { echo priority >>${JSON.stringify(log)}; turn_give ${JSON.stringify(turn)}; }`,
+      ],
+      { env: { ...env, TURN_PRIORITY: '1' } },
+    ).on('exit', resolve),
+  );
+  assert.deepEqual(await Promise.all([holderDone, priority]), [0, 0], err);
+  assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n'), ['try-1', 'priority', 'try-2']);
+  assert.equal(out, 'try-2\n', 'only the finished try printed its output');
+  assert.match(err, /^holder: a gate or a priority run asked for this Mac \d+ s into the run: it stopped and gave the turn/m);
+  assert.ok(!fs.existsSync(turn), 'the turn was given back');
+  assert.deepEqual(fs.readdirSync(queueDir), []);
+});
+
+test('turn_run_yielding runs a priority holder’s command once, as is, whoever waits', t => {
+  const { turn } = place(t);
+  const r = spawnSync(
+    'sh',
+    [
+      '-c',
+      `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 5 && turn_run_yielding ${JSON.stringify(turn)} 5 '' '' sh -c 'echo out; echo err >&2; exit 3'`,
+    ],
+    { encoding: 'utf8', env: { ...env, TURN_PRIORITY: '1' } },
+  );
+  assert.equal(r.status, 3);
+  assert.equal(r.stdout, 'out\n');
+  assert.equal(r.stderr, 'err\n');
+});
+
+// A process's state letter from ps: T while stopped.
+const stateOf = pid =>
+  String(spawnSync('ps', ['-o', 'stat=', '-p', String(pid)]).stdout)
+    .trim()
+    .charAt(0);
+const waitFor = async (ok, ms = 5000) => {
+  for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (ok()) return true;
+  return ok();
+};
+
+test('quiet_pause stops exactly the processes named, never its own shell, and quiet_resume lets them all go on', async t => {
+  const { root } = place(t);
+  const state = path.join(root, 'paused');
+  const a = spawn('sleep', ['30']),
+    b = spawn('sleep', ['30']),
+    other = spawn('sleep', ['30']);
+  t.after(() => [a, b, other].forEach(p => p.kill('SIGKILL')));
+  // the second call names its own guard and the guard's children too, as a caller picking processes by folder can
+  const run = sh(
+    `quiet_pause ${JSON.stringify(state)} 60 $$ ${a.pid} ${b.pid} $$ notapid; g=$(cat ${JSON.stringify(state)}/guard/pid); quiet_pause ${JSON.stringify(state)} 60 $$ ${a.pid} $g $(pgrep -P $g); echo "$g"`,
+  );
+  assert.equal(run.status, 0, run.stderr);
+  const [first, second, guard] = run.stdout.trim().split('\n');
+  assert.deepEqual([first, second], ['2', '0'], 'the second call adds none twice, stops not its guard, and the caller is never stopped');
+  assert.notEqual(stateOf(Number(guard)), 'T', 'the guard runs on');
+  assert.equal(stateOf(a.pid), 'T');
+  assert.equal(stateOf(b.pid), 'T');
+  assert.notEqual(stateOf(other.pid), 'T', 'a process not named runs on');
+  assert.equal(sh(`quiet_resume ${JSON.stringify(state)}`).status, 0);
+  assert.ok(await waitFor(() => stateOf(a.pid) !== 'T' && stateOf(b.pid) !== 'T'), 'both run again');
+  assert.ok(!fs.existsSync(state), 'the record goes with the resume');
+});
+
+test('a quiet holder that dies, or outstays its most seconds, never leaves the processes it stopped stopped', async t => {
+  const { root } = place(t);
+  const victim = spawn('sleep', ['30']),
+    late = spawn('sleep', ['30']);
+  t.after(() => [victim, late].forEach(p => p.kill('SIGKILL')));
+  // the holder: a shell that pauses the victim and dies without resuming it
+  const held = path.join(root, 'held');
+  const holder = sh(`sh -c '. ${QUEUE}; quiet_pause ${held} 60 $$ ${victim.pid} >/dev/null' `);
+  assert.equal(holder.status, 0, holder.stderr);
+  assert.ok(await waitFor(() => stateOf(victim.pid) !== 'T'), 'the guard resumes it once its holder has ended');
+  assert.ok(await waitFor(() => !fs.existsSync(held)));
+  // a live holder that outstays its most seconds
+  const capped = path.join(root, 'capped');
+  const keeper = spawn('sleep', ['30']);
+  t.after(() => keeper.kill('SIGKILL'));
+  assert.equal(sh(`quiet_pause ${capped} 1 ${keeper.pid} ${late.pid}`).stdout.trim(), '1');
+  assert.equal(stateOf(late.pid), 'T');
+  assert.ok(await waitFor(() => stateOf(late.pid) !== 'T', 6000), 'resumed after its most seconds though the holder lives');
+});

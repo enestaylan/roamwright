@@ -1,6 +1,6 @@
 // Retains recent deployed builds alongside a newly generated static site so tabs opened before
 // a deployment can still fetch lazy chunks, older engine bundles, and older Three.js folders.
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { walkFilesAsync } from './module-graph.mjs';
 
@@ -25,6 +25,24 @@ async function fetchAsset(url, kind, tries = 3) {
   }
 }
 
+// removes every file under `dir` this run did not retain, and every folder left empty; true when `dir` is left empty
+async function prune(cache, dir, retained) {
+  let entries = [];
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return false;
+  }
+  let left = 0;
+  for (const entry of entries) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory() ? await prune(cache, full, retained) : !retained.has(relative(cache, full))) {
+      await rm(full, { recursive: true, force: true });
+    } else left++;
+  }
+  return left === 0;
+}
+
 /**
  * Writes `app-<current>/files.json` and `builds.json`, copying recent prior builds' runtime files,
  * engine modules, and older Three.js bundles from `live` into `folder`.
@@ -38,6 +56,10 @@ async function fetchAsset(url, kind, tries = 3) {
  * @param {number} [config.concurrency=16] Parallel asset fetches.
  * @param {string[]} [config.legacyAddons] Legacy r170 addon paths retained when an old bundle references `three/addons/`.
  * @param {Function} [config.fetcher] Optional fetch override for testing.
+ * @param {string} [config.cache] Folder keeping the retained files between runs: every retained path names immutable bytes
+ *   (a build's own folder, an engine version, a Three.js release), so one fetched once is read from here after. The new
+ *   build's own files go in too (the next run retains it first), and the folder is pruned to what this run retained.
+ *   Without it every run fetches every file again (thousands: 13 s of each publish).
  * @returns {Promise<{ current: string, kept: object[] }>}
  */
 export async function retainBuilds({
@@ -49,8 +71,24 @@ export async function retainBuilds({
   concurrency = 16,
   legacyAddons = DEFAULT_LEGACY_ADDONS,
   fetcher = fetchAsset,
+  cache,
 }) {
   const base = live.endsWith('/') ? live : live + '/';
+  // a retained file's bytes: from the cache when an earlier run fetched them, else fetched (and cached)
+  const retained = new Set();
+  const asset = async name => {
+    if (!cache) return fetcher(base + name);
+    retained.add(name);
+    const at = join(cache, name);
+    try {
+      return await readFile(at);
+    } catch {
+      const bytes = await fetcher(base + name);
+      await mkdir(dirname(at), { recursive: true });
+      await writeFile(at, bytes);
+      return bytes;
+    }
+  };
   const current = JSON.parse(await readFile(join(folder, 'version.json'), 'utf8')).build;
   const own = join(folder, `app-${current}`);
   await writeFile(join(own, 'files.json'), JSON.stringify((await walkFilesAsync(own)).map(f => relative(own, f))));
@@ -107,7 +145,7 @@ export async function retainBuilds({
       for (let name; (name = queue.shift()); ) {
         const to = join(folder, name);
         await mkdir(dirname(to), { recursive: true });
-        const bytes = await fetcher(base + name);
+        const bytes = await asset(name);
         if (name.endsWith('.js') && !name.startsWith('three-r')) {
           const text = bytes.toString('utf8');
           for (const match of text.matchAll(/\b(three-r\d+)\/(three(?:\.module|-[0-9a-f]{16})\.min\.js)\b/g)) {
@@ -130,7 +168,7 @@ export async function retainBuilds({
           const p = `three-r170/addons/${rel}`;
           const to = join(folder, p);
           await mkdir(dirname(to), { recursive: true });
-          await writeFile(to, await fetcher(base + p));
+          await writeFile(to, await asset(p));
         }),
       );
     }
@@ -159,5 +197,17 @@ export async function retainBuilds({
     throw new Error('keep-builds: the live build changed while its assets were copied');
   }
   await writeFile(join(folder, 'builds.json'), JSON.stringify({ builds: kept }));
+  if (cache) {
+    // the build going live now is the one the next run retains first: its bytes are these very files
+    const own = [...(await walkFilesAsync(join(folder, `app-${current}`))).map(file => relative(folder, file)), ...engineFiles];
+    await Promise.all(
+      own.map(async name => {
+        retained.add(name);
+        await mkdir(dirname(join(cache, name)), { recursive: true });
+        await copyFile(join(folder, name), join(cache, name));
+      }),
+    );
+    await prune(cache, cache, retained);
+  }
   return { current, kept };
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -96,4 +96,61 @@ test('retainBuilds writes files.json and builds.json and copies prior build file
     kept.map(b => b.hash),
     ['aaaaaaaaaa', 'bbbbbbbbbb'],
   );
+});
+
+test('retainBuilds with a cache fetches each retained file once, and keeps in the cache only what it retained', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'rw-keep-cache-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const cache = join(root, 'cache');
+  const live = 'https://example.com/world/';
+  const site = async (current, previous, olderBuilds) => {
+    const folder = join(root, current);
+    await mkdir(join(folder, `app-${current}`), { recursive: true });
+    await mkdir(join(folder, 'roamwright/0.48.0'), { recursive: true });
+    await writeFile(join(folder, 'version.json'), JSON.stringify({ build: current }));
+    await writeFile(join(folder, `app-${current}/main.js`), 'export const x=1;');
+    await writeFile(join(folder, `app-${current}/app.css`), 'body{}');
+    await writeFile(join(folder, 'roamwright/0.48.0/engine-1.js'), 'export const e=1;');
+    const remote = {
+      [live + 'version.json']: { build: previous },
+      [live + 'builds.json']: {
+        builds: olderBuilds.map(hash => ({ hash, at: Date.now() - 1000, engineFiles: ['roamwright/0.47.0/engine-0.js'] })),
+      },
+      [live + 'roamwright/0.47.0/engine-0.js']: 'old engine',
+    };
+    for (const hash of olderBuilds) {
+      remote[`${live}app-${hash}/files.json`] = ['main.js', 'app.css'];
+      remote[`${live}app-${hash}/main.js`] = `export const build='${hash}';`;
+      remote[`${live}app-${hash}/app.css`] = 'body{margin:0}';
+    }
+    const fetched = [];
+    await retainBuilds({
+      folder,
+      live,
+      requireCurrent: true,
+      cache,
+      fetcher: async (url, kind) => {
+        if (!(url in remote)) throw new Error('404 ' + url);
+        if (kind !== 'json') fetched.push(url.slice(live.length));
+        return kind === 'json' ? remote[url] : Buffer.from(remote[url]);
+      },
+    });
+    return { folder, fetched: fetched.sort() };
+  };
+  const first = await site('cccccccccc', 'bbbbbbbbbb', ['bbbbbbbbbb']);
+  assert.deepEqual(first.fetched, [
+    'app-bbbbbbbbbb/app.css',
+    'app-bbbbbbbbbb/files.json',
+    'app-bbbbbbbbbb/main.js',
+    'roamwright/0.47.0/engine-0.js',
+  ]);
+  // the next publish: the build just made is live, read from the cache like the one before it (its own files went in)
+  const second = await site('dddddddddd', 'cccccccccc', ['cccccccccc', 'bbbbbbbbbb']);
+  assert.deepEqual(second.fetched, []);
+  assert.equal(await readFile(join(second.folder, 'app-bbbbbbbbbb/main.js'), 'utf8'), "export const build='bbbbbbbbbb';");
+  assert.equal(await readFile(join(second.folder, 'roamwright/0.47.0/engine-0.js'), 'utf8'), 'old engine');
+  // one more: bbbbbbbbbb is no longer live anywhere, so it leaves the cache, folder and all
+  await site('eeeeeeeeee', 'dddddddddd', ['dddddddddd', 'cccccccccc']);
+  assert.deepEqual((await readdir(cache)).sort(), ['app-cccccccccc', 'app-dddddddddd', 'app-eeeeeeeeee', 'roamwright']);
+  assert.deepEqual((await readdir(join(cache, 'roamwright'))).sort(), ['0.47.0', '0.48.0']);
 });
