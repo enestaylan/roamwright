@@ -4,9 +4,25 @@ import { pickR } from '../math/random.js';
 import { clamp } from '../math/scalar.js';
 import { C, TRS, without } from './primitives.js';
 import { facePut } from './house-kit-frame.js';
+import { DRESS_SALT as SALT } from './window-dress.js';
 
 const STOREY_BAND = 0.07; // metres a storey band stands out from the wall it rings
 const FLOWER_SHARE = 0.3; // the share of houses with a flower box under a first-floor window, where the style does not say
+
+/**
+ * A body house's door column and whether it has a shop front, from its rolls (window-dress.js), so that its far version knows
+ * them as well (house kit's `farDress`).
+ * @param {object} house - The house (its `dress` and `st`).
+ * @param {{ doorCol?: number, shop?: boolean, plain?: boolean }} o - The body's options (or the spec).
+ * @returns {{ doorCol: number, shop: boolean }} The door's column before it is taken modulo a face's columns (0..15).
+ */
+export function bodyChoices(house, o) {
+  const dress = house.dress;
+  return {
+    doorCol: o.doorCol ?? (dress.fraction(0, 0, 0, SALT.door) * 16) | 0,
+    shop: o.shop !== undefined ? !!o.shop : !o.plain && dress.under(0, 0, 0, SALT.shop, house.st.shops),
+  };
+}
 
 /**
  * The body of a house kit's buildings, bound to its shapes, palette and openings.
@@ -154,9 +170,8 @@ export function createHouseKitBody({ U, palette, openings }) {
           kit.stone.box(sg * (w / 2 + STOREY_BAND / 2), i * sh - 0.09, 0, STOREY_BAND, 0.18, d, house.trim);
         }
     }
-    const dc0 = (rand() * 16) | 0,
-      doorCol = o.doorCol ?? dc0,
-      shop = o.shop !== undefined ? o.shop : !o.plain && rand() < st.shops,
+    const { doorCol, shop } = bodyChoices(house, o),
+      dress = house.dress, // each window's choices are its own rolls, which its far version reads too
       wh0 = Math.min(st.windowH, sh - 1.45),
       flower = rand() < (st.flowers ?? FLOWER_SHARE) ? C(pickR(rand, [0xb03a3a, 0xd0a030, 0xc060a0, 0xe0e0d0]), 0.1, rand) : null;
     for (let i = 0; i < n; i++) {
@@ -192,15 +207,15 @@ export function createHouseKitBody({ U, palette, openings }) {
               house.openings?.push(put, u, 2.4, Math.min(pitch - 0.5, 2.3), sh);
               continue;
             }
-            if (side && rand() < (o.sideSkip ?? 0.4)) continue;
-            if (o.skip && rand() < o.skip) continue;
-            if (i === 0 && st.material === 'wood' && rand() < 0.4) continue;
+            if (side && dress.under(f, i, k, SALT.sideSkip, o.sideSkip ?? 0.4)) continue;
+            if (o.skip && dress.under(f, i, k, SALT.skip, o.skip)) continue;
+            if (i === 0 && st.material === 'wood' && dress.under(f, i, k, SALT.woodSkip, 0.4)) continue;
             const sill = y0 + (i === 0 ? 1.05 : 0.88),
               wh = i === 0 ? Math.min(wh0, sh - 1.7) : wh0;
             house.openings?.push(put, u, sill + wh, st.windowW, y0 + sh);
             kitWindow(kit, put, u, sill, st.windowW, wh, {
               frame: house.frame,
-              lit: rand() < house.litP ? WARM[(rand() * 3) | 0] : null,
+              lit: dress.under(f, i, k, SALT.lit, house.litP) ? WARM[(dress.fraction(f, i, k, SALT.warm) * 3) | 0] : null,
               sill: house.trim,
               lintel: st.material === 'stone' && (i === 0 || !timber) ? house.trim : null,
               shut: house.hasShut && !side ? house.shut : null,
@@ -208,6 +223,7 @@ export function createHouseKitBody({ U, palette, openings }) {
               drop: i === 0 ? 0.8 : 0.62,
               lite: o.lite && f > 0,
               arched: house.arched,
+              pick: salt => dress.fraction(f, i, k, salt),
             });
           }
         if (timber && i > 0) {

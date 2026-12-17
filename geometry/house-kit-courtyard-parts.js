@@ -168,6 +168,8 @@ export function createCourtyardParts({ U, palette }) {
         put(kit.wood, POST, wd, u + (sg * sw) / 2, y0, deep - 0.03, 0.07, sh, 0.07); // the front posts
         put(kit.trim, U.boxF, dim(wd, 0.9), u + (sg * sw) / 2, y0, deep / 2, 0.02, sh, deep, 0, 0); // and the sides, close boarded
       }
+      // a lean shell (the middle distance, without its small parts) shows the lattice as one dark face in its place
+      if (kit.lean) put(kit.wood, U.quad, dim(wd, 0.62), u, y0, deep - 0.02, sw, sh, 1);
       for (let k = 1; k < nv; k++) put(kit.trim, UPRIGHT, wd, u - sw / 2 + (k * sw) / nv, y0, deep - 0.02, 0.028, sh, 0.028);
       for (let k = 1; k < nh; k++) put(kit.trim, RAIL, wd, u, y0 + (k * sh) / nh, deep - 0.02, sw, 0.028, 0.028);
       put(kit.trim, U.box, dim(wd, 0.9), u, y0 + sh * 0.42, deep, sw + 0.02, 0.06, 0.05); // the rail across the middle
@@ -176,7 +178,7 @@ export function createCourtyardParts({ U, palette }) {
     } else if (o.shut) {
       const sw = ww / 2;
       for (const sg of [-1, 1]) {
-        put(kit.trim, U.boxF, o.shut, u + sg * (ww / 2 + 0.16 + sw / 2), y, 0.035, sw, wh, 0.05);
+        put(kit.wood, U.boxF, o.shut, u + sg * (ww / 2 + 0.16 + sw / 2), y, 0.035, sw, wh, 0.05); // the leaves in the shell, kept in the middle distance
         for (let k = 1; k < 5; k++)
           put(kit.trim, U.boxF, dim(o.shut, 0.75), u + sg * (ww / 2 + 0.16 + sw / 2), y + (k * wh) / 5, 0.065, sw - 0.06, 0.03, 0.02); // louvres
       }

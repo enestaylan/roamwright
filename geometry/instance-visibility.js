@@ -5,6 +5,9 @@ export function createInstanceVisibility(mesh) {
   const logicalIds = slots.slice();
   const attributes = [mesh.instanceMatrix];
   if (mesh.instanceColor) attributes.push(mesh.instanceColor);
+  // the geometry's own per-instance attributes (a far wall's window dressing) move with their instance's matrix
+  for (const attribute of Object.values(mesh.geometry.attributes ?? {}))
+    if (attribute.isInstancedBufferAttribute) attributes.push(attribute);
   if (!mesh.boundingSphere) mesh.computeBoundingSphere();
   if (!mesh.boundingBox && (mesh.geometry.boundingBox || mesh.geometry.attributes?.position?.array)) mesh.computeBoundingBox();
   return function show(id, visible) {
