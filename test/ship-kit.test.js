@@ -118,6 +118,27 @@ test('ships fill a building kit through its frame, which is restored after', () 
   assert.equal(tinted.masts, SHIP_PRESETS.cog.masts);
 });
 
+test("a hull's weather pales her side: one of wood black through keeps it dark", () => {
+  const kit = createShipKit(),
+    black = { ...SHIP_PRESETS.cog, hull: 0x1d1b1e },
+    // the mean brightness of her timber's colours above the water
+    brightness = spec => {
+      const { position, color } = kit.shipParts(spec).wood;
+      let sum = 0,
+        n = 0;
+      for (let i = 0; i < position.length; i += 3)
+        if (position[i + 1] > 0.2) {
+          sum += color[i] + color[i + 1] + color[i + 2];
+          n += 3;
+        }
+      return sum / n;
+    };
+  const greyed = brightness(black),
+    kept = brightness({ ...black, weather: 0.1 });
+  assert.ok(kept < greyed * 0.85, `kept ${kept} against greyed ${greyed}`);
+  assert.equal(brightness({ ...black, weather: 1 }), greyed, 'a weather of 1 is the default');
+});
+
 test('oars lie on the water at rest and pull through a stroke', () => {
   const spec = SHIP_PRESETS.galley,
     lines = shipLines(spec),

@@ -173,6 +173,90 @@ export function skull(sink, shapes, x, y, z, scale, yaw, tone, dark) {
   sink.add(shapes.cone6, dark, TRS(x, y + scale * 0.19, z + scale * 0.29, scale * 0.08, scale * 0.1, scale * 0.05));
 }
 
+/** A severed head's defaults: metres at a scale of 1, and its colours (sRGB hex). */
+export const SEVERED_HEAD = Object.freeze({
+  /** Long braids hanging from the scalp, spilling out past the cut neck. */
+  braids: 6,
+  /** How far the braids run from the scalp, metres. */
+  braidLength: 0.34,
+  skin: 0x2c2826,
+  hair: 0x3e2c1e,
+  /** The cut neck's raw face. */
+  wound: 0x5a1612,
+  /** The whites of the eyes. */
+  white: 0xb8b2a4,
+  /** The lips and the mouth's shadow. */
+  mouth: 0x1c1514,
+});
+
+const _head = new THREE.Matrix4(),
+  _part = new THREE.Matrix4(),
+  _point = new THREE.Vector3();
+
+/**
+ * A head struck from its body: the skull's mass, brow, cheeks and jaw, nose, ears and closed mouth, the whites of two open
+ * eyes, the short stump of the neck with its raw cut face, the hair over the crown and back, and long braids spilling from
+ * it. Built at a size of 1 in its own frame (its face to +z, up +y, the cut face at the origin) and set down by `at`. The
+ * eyes are left without irises, so that a caller can give them ones that turn (`rendering/watching-eyes.js`): their
+ * sockets come back in the sink's frame.
+ * @param {{ add: Function }} sink A geometry builder or remains gatherer.
+ * @param {{ sph: THREE.BufferGeometry, box: THREE.BufferGeometry, cyl6: THREE.BufferGeometry, taper: THREE.BufferGeometry }} shapes
+ * @param {{ x: number, y: number, z: number, yaw?: number, pitch?: number, roll?: number, scale?: number }} at Where its cut
+ * face's middle lies, how it is turned (radians, applied yaw, then pitch, then roll) and its size (1 a grown man's).
+ * @param {object} [options] Any of {@link SEVERED_HEAD}; `random` jitters the tones.
+ * @returns {{ centre: number[], forward: number[], radius: number }[]} Each eye's middle, the way the face looks, and the
+ * eyeball's radius, in the sink's frame.
+ */
+export function severedHead(sink, shapes, at, options = {}) {
+  const { braids, braidLength, skin, hair, wound, white, mouth } = { ...SEVERED_HEAD, ...options };
+  const random = options.random,
+    scale = at.scale ?? 1,
+    tone = (hex, jitter = 0.08) => C(hex, jitter, random);
+  _head.copy(TRS(at.x, at.y, at.z, scale, scale, scale, at.yaw ?? 0, at.pitch ?? 0, at.roll ?? 0));
+  const put = (shape, colour, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) =>
+    sink.add(shape, colour, _part.multiplyMatrices(_head, TRS(x, y, z, sx, sy, sz, ry, rx, rz)));
+  const flesh = tone(skin);
+  put(shapes.cyl6, flesh, 0, 0, 0.01, 0.11, 0.07, 0.105); // the neck's stump
+  put(shapes.cyl6, tone(wound, 0.12), 0, -0.004, 0.01, 0.1, 0.012, 0.095); // its cut face
+  put(shapes.sph, flesh, 0, 0.165, -0.005, 0.165, 0.2, 0.2); // the skull's mass
+  put(shapes.sph, flesh, 0, 0.085, 0.035, 0.135, 0.11, 0.135); // the cheeks and jaw
+  put(shapes.sph, flesh, 0, 0.055, 0.075, 0.06, 0.05, 0.05); // the chin
+  put(shapes.box, flesh, 0, 0.185, 0.085, 0.13, 0.022, 0.03, 0, -0.2); // the brow
+  put(shapes.box, flesh, 0, 0.14, 0.105, 0.022, 0.05, 0.03, 0, 0.32); // the nose
+  put(shapes.box, tone(mouth, 0), 0, 0.087, 0.096, 0.046, 0.009, 0.012); // the mouth
+  for (const side of [-1, 1]) put(shapes.sph, flesh, side * 0.084, 0.14, 0, 0.022, 0.05, 0.034); // the ears
+  const eyes = [];
+  for (const side of [-1, 1]) {
+    const x = side * 0.034,
+      y = 0.158,
+      z = 0.083,
+      radius = 0.014;
+    put(shapes.sph, tone(white, 0.05), x, y, z, radius * 2, radius * 1.7, radius * 1.6);
+    const centre = _point.set(x, y, z).applyMatrix4(_head).toArray(),
+      forward = _point.set(0, 0, 1).transformDirection(_head).toArray();
+    eyes.push({ centre, forward, radius: radius * scale });
+  }
+  // the hair over the crown and the back of the skull, and the braids spilling from it
+  const locks = tone(hair, 0.12);
+  put(shapes.sph, locks, 0, 0.185, -0.025, 0.178, 0.19, 0.19);
+  for (let k = 0; k < braids; k++) {
+    const a = Math.PI * (0.15 + (0.7 * k) / Math.max(1, braids - 1)) + (random ? (random() - 0.5) * 0.2 : 0),
+      from = [Math.cos(a) * 0.075, 0.13, -Math.sin(a) * 0.06],
+      out = [Math.cos(a) * 0.12, -braidLength * 0.55, -Math.sin(a) * 0.1 - braidLength * 0.5],
+      to = [from[0] + out[0], from[1] + out[1], from[2] + out[2]],
+      [fx, fy, fz] = _point
+        .set(...from)
+        .applyMatrix4(_head)
+        .toArray(),
+      [tx, ty, tz] = _point
+        .set(...to)
+        .applyMatrix4(_head)
+        .toArray();
+    stick(sink, [fx, fy, fz], [tx, ty, tz], 0.013 * scale, locks);
+  }
+  return eyes;
+}
+
 /**
  * A femur from `from` to `to` ([x, y, z] each): a narrow shaft with the paired rounded knobs at either end that make a heap
  * read as bones rather than sticks.
