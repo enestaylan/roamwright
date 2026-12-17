@@ -21,3 +21,15 @@ test('a raised water fades out over its shore inside the rectangle', () => {
   assert.ok(at(38, 10) < at(36, 10), 'shallower towards it');
   assert.ok(Math.abs(at(36, 10) - readWaterDepth(raisedWaterDepth(options), 10 * 41 + 36)) < 0.05, 'whole past the shore');
 });
+
+test('a side given no shore is left open, the others fade', () => {
+  const depth = raisedWaterDepth({ ...options, shore: { west: 8, north: 8, south: 8 } }),
+    whole = raisedWaterDepth(options),
+    at = (bytes, i, j) => readWaterDepth(bytes, j * options.cols + i);
+  assert.ok(Math.abs(at(depth, 40, 10) - at(whole, 40, 10)) < 0.05, 'whole to the open east edge');
+  assert.ok(at(depth, 40, 0) < 0, 'dry where the open side meets a shore');
+  assert.deepEqual(
+    raisedWaterDepth({ ...options, shore: 8 }),
+    raisedWaterDepth({ ...options, shore: { west: 8, east: 8, north: 8, south: 8 } }),
+  );
+});
