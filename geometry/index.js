@@ -364,6 +364,7 @@ export { farCrowdFigure } from './crowd-far.js';
 
 // ── Effects, audio, pacing & runtime ─────────────────────────────────────
 export { STORM_WALL_DEFAULTS, stormWallArrays } from './storm-wall.js';
+export { CLOUD_BANK_DEFAULTS, cloudBankPuffs } from './cloud-bank.js';
 export { PORTAL_VEIL_DEFAULTS, archHalfWidth, portalVeilArrays } from './portal-veil.js';
 export { DUST_CURTAIN_SHAPE, dustCurtainArrays, cascadeArrays } from './curtain-sheets.js';
 export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';

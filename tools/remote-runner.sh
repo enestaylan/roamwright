@@ -29,8 +29,14 @@
 #   RUNNER_REPO2          a second checkout whose build is served beside the first, on RUNNER_SLOT2 (default <slot>main) and
 #                         RUNNER_PORT2 (default the port plus 100), and named to the tool as <ENV>_BASE2 (remote Mac only)
 #   RUNNER_PW_CARRY       1: the tool drives this Mac's Playwright (<ENV>_PW) and its Chromium builds on the remote Mac, sent once
-#   RUNNER_PRIORITY       non-empty: take the next turn on either Mac ahead of normal callers (running turns still finish)
-#   RUNNER_GATE_DIR       optional local gate-marker directory: non-priority callers wait while a live gate holds it
+#   RUNNER_PRIORITY       non-empty: a gate's or ship's run: on the remote Mac it takes a gate turn (RUNNER_GATE_TURNS, turns.sh),
+#                         never waiting for a lane's look; here it goes ahead of normal callers (running turns still finish)
+#   RUNNER_GATE_DIR       optional local gate-marker directory: while a live gate holds it (or turn-gate/ on the remote Mac), a
+#                         non-priority measurement waits before it starts, and one already running on the remote Mac stops and
+#                         runs again from the start once the gate ends (its output shown only for the run that finished); a
+#                         non-priority look keeps running and starts as usual
+#   RUNNER_GATE_HOLDS     look tools that still wait while a gate runs, as a measurement does (heavy looks, e.g. a sweep), unless
+#                         RUNNER_KIND=look names the run a look
 #   RUNNER_BASE / RUNNER_BASE2 / RUNNER_BENCH / RUNNER_KEEP / RUNNER_THERE / RUNNER_HERE / RUNNER_HELD / RUNNER_KIND
 ENGINE_TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"
 . "$ENGINE_TOOLS_DIR/remote-host.sh"
@@ -67,11 +73,6 @@ export TURN_PRIORITY TURN_GATE_DIR TURN_LABEL
 . "$ENGINE_TOOLS_DIR/turns.sh"
 . "$ENGINE_TOOLS_DIR/turn-queue.sh"
 
-# Non-priority runs hold before touching either Mac while a live gate is running.
-if [ "${1:-}" != "--stop" ] && [ -z "${RUNNER_PRIORITY:-}" ] && [ -z "${TURN_PRIORITY:-}" ] && [ -n "$TURN_GATE_DIR" ]; then
-  gate_wait "$TURN_GATE_DIR" "$NAME"
-fi
-
 SITED=
 [ "${1:-}" = "--site" ] && {
   SITED=1
@@ -79,6 +80,19 @@ SITED=
 }
 KIND="${RUNNER_KIND:-measure}"
 [ -z "${RUNNER_KIND:-}" ] && case " $LOOKS " in *" ${1##*/} "*) KIND=look ;; esac
+# GATED: a non-priority run that waits while a gate runs (a measurement, or a heavy look RUNNER_GATE_HOLDS names); PREEMPT: a
+# measurement holding the remote Mac itself, which a gate that begins mid-run stops and runs again after.
+GATED= PREEMPT=
+if [ -z "$TURN_PRIORITY" ] && [ "${1:-}" != "--stop" ]; then
+  if [ "$KIND" = measure ]; then
+    GATED=1
+    [ -n "${RUNNER_HELD:-}" ] || PREEMPT=1
+  elif [ -z "${RUNNER_KIND:-}" ]; then
+    case " ${RUNNER_GATE_HOLDS:-} " in *" ${1##*/} "*) GATED=1 ;; esac
+  fi
+fi
+# A gated run waits before touching either Mac while a live gate is running here.
+[ -z "$GATED" ] || [ -z "$TURN_GATE_DIR" ] || gate_wait "$TURN_GATE_DIR" "$NAME"
 
 # engine_of <checkout>: the engine it runs: its embedded worktree, its installed package, else the main checkout's package (a
 # checkout that builds on another Mac may have no node_modules of its own)
@@ -123,10 +137,12 @@ run_here() {
   # first come, first served (turn-queue.sh): a run waits its place behind the runs that asked before it
   ahead=$(turn_ahead "$TURN_HERE")
   [ "$ahead" = 0 ] && ! turn_held "$TURN_HERE" || echo "$NAME: waiting for this Mac's turn ($ahead ahead in the queue)"
+  queued_from=$(date +%s)
   turn_take "$TURN_HERE" "${RUNNER_TURN_WAIT:-1800}" || {
     echo "$NAME: this Mac's one turn did not come free in ${RUNNER_TURN_WAIT:-1800} s"
     return 2
   }
+  echo "$NAME: queued $(($(date +%s) - queued_from)) s for this Mac's turn"
   TMP_HERE=
   SERVER_HERE=
   SERVER2_HERE=
@@ -402,8 +418,10 @@ ssh "$HOST" "
   trap '_rw_clean; exit 130' INT
   trap '_rw_clean; exit 143' TERM
   $WATCH_PARENT
-  # Hold non-priority runs before starting the HTTP server when a priority gate is already active on this host.
-  $WAIT_GATE
+  # How long the run queued there (a gate, a measurement, the turns), printed once it holds its turn, for a caller's timing.
+  _rw_queued=\$(date +%s)
+  # A gated run waits before starting the HTTP server when a gate is already active on this host.
+  ${GATED:+$WAIT_GATE}
   # serve <slot> <port>: the slot's server, started in a subshell so this shell never sits inside a slot subfolder
   serve() {
     (
@@ -426,6 +444,7 @@ ssh "$HOST" "
   else
     $TAKE_TURN
   fi
+  echo \"$NAME: queued \$((\$(date +%s) - _rw_queued)) s for turn \${TURN:-held} there\"
   if [ ! -d ~/$WORK/serve ] || [ ! -d ~/$WORK/tools ] || { [ -n '$TOOL_FILE' ] && [ ! -f ~/$WORK/tools/'$TOOL_FILE' ]; }; then
     echo \"$NAME: slot folder ~/$WORK/tools or serve missing before tool start (host $HOST, slot $SLOT)\" >&2
     exit 1
@@ -438,6 +457,7 @@ ssh "$HOST" "
   fi
   cd ~/$WORK/tools || { echo \"$NAME: slot folder ~/$WORK/tools missing (host $HOST, slot $SLOT)\" >&2; exit 1; }
   rm -rf ../out && mkdir -p ../out || exit 1
+  _rw_tool() {
   TMPDIR=\$HOME/$WORK_DIR/tmp/run-\$\$ PATH=/opt/homebrew/bin:\$PATH PLAYWRIGHT_BROWSERS_PATH=\$HOME/$WORK_DIR/pw/browsers \
     env \
     \"${ENV_PREFIX}_PW=$PW_THERE\" \
@@ -446,13 +466,51 @@ ssh "$HOST" "
     \"${ENV_PREFIX}_BASE=${RUNNER_BASE:-http://localhost:$PORT/}\" \
     \"${ENV_PREFIX}_BASE2=$BASE2\" \
     \"${ENV_PREFIX}_BENCH=${RUNNER_BENCH:-}\" \
-    \"ROAMWRIGHT_TURN_WORK=$([ -z "${RUNNER_PRIORITY:-}" ] && [ -z "${TURN_PRIORITY:-}" ] && printf '%s' "\$HOME/$WORK_DIR")\" \
+    \"ROAMWRIGHT_TURN_WORK=$([ -z "$TURN_PRIORITY" ] && [ "$KIND" = look ] && printf '%s' "\$HOME/$WORK_DIR")\" \
     \"ROAMWRIGHT_TURN_PID=\$\$\" \
     \"ROAMWRIGHT_TURN_FILE=\$HOME/$WORK_DIR/tmp/run-\$\$/turn\" \
-    \"ROAMWRIGHT_TURN_KIND=$KIND\" \
     \"ROAMWRIGHT_TURN_NAME=$NAME\" \
     \"ROAMWRIGHT_TURN_POLL=${RUNNER_TURN_POLL:-2}\" \
     node $ARGS
+  }
+  if [ -z '$PREEMPT' ]; then
+    _rw_tool
+    exit \$?
+  fi
+  # A measurement stops when a gate begins (its tool's whole tree ended), gives back the Mac, waits for the gate and runs again
+  # from the start: its output is kept aside and shown only for the run that finished.
+  echo \"$NAME: the measurement's output follows when it ends (a gate that begins meanwhile stops it; it runs again after)\" >&2
+  _rw_stop() {
+    _rs=\$(ps -Ao pid=,ppid= | awk -v r=\"\$1\" '{ par[\$1] = \$2; a[++n] = \$1 } END { print r; for (i = 1; i <= n; i++) { x = a[i]; if (x == r) continue; c = x; while (c > 1) { if (c == r) { print x; break } c = par[c] } } }')
+    kill -TERM \$_rs 2>/dev/null
+    i=0; while [ \$i -lt 20 ] && kill -0 \"\$1\" 2>/dev/null; do sleep 0.1; i=\$((i + 1)); done
+    kill -KILL \$_rs 2>/dev/null
+    return 0
+  }
+  _rw_runs=~/$WORK_DIR/tmp/run-\$\$
+  while :; do
+    _rw_began=\$(date +%s)
+    _rw_tool >\$_rw_runs/tool.out 2>\$_rw_runs/tool.err &
+    _rw_node=\$!
+    _rw_gated=
+    while kill -0 \$_rw_node 2>/dev/null; do
+      if $GATE_LIVE; then _rw_gated=1; _rw_stop \$_rw_node; break; fi
+      sleep ${RUNNER_TURN_POLL:-2}
+    done
+    wait \$_rw_node
+    _rw_rc=\$?
+    if [ -z \"\$_rw_gated\" ]; then
+      cat \$_rw_runs/tool.err >&2
+      cat \$_rw_runs/tool.out
+      exit \$_rw_rc
+    fi
+    echo \"$NAME: a gate began \$((\$(date +%s) - _rw_began)) s into the measurement: it stopped and gave the second Mac to the gate, and runs again from the start once the gate ends\" >&2
+    $RELEASE_HOLD
+    rm -rf ../out && mkdir -p ../out || exit 1
+    _rw_queued=\$(date +%s)
+    $HOLD_TURNS
+    echo \"$NAME: queued \$((\$(date +%s) - _rw_queued)) s for turn held there\"
+  done
 " </dev/null &
 _ssh=$!
 trap 'kill "$_ssh" 2>/dev/null; wait "$_ssh" 2>/dev/null; release_stage; exit 143' HUP INT TERM

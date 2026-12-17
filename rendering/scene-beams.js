@@ -74,7 +74,8 @@ export const DEFAULT_BEAM_COLORS = Object.freeze({
  * @param {Function} [options.onWardParticle] Emits one additive defensive-ward spark.
  * @param {Function} [options.onHeadParticle] Emits one additive beam-head spark.
  * @param {Function} [options.onLand] Called once when the beam head arrives on target or meets a rival beam.
- * @param {Function} [options.onScar] Called when a non-dark beam expires on its target.
+ * @param {Function} [options.onScar] Called when a non-dark beam expires on its target, as `(kind, x, y, z, size, burns)`:
+ *   the beam's blow lands, so it burns (ground-marks.js `addMark`).
  * @param {(x: number, z: number, radius: number) => void} [options.onAlarm] Crowd alarm callback.
  * @param {(actor: object, dust: number, sweat: number, blood: number, scorch: number) => void} [options.onWear] Progressive battle-wear callback.
  * @param {(actor: object, dirX: number, dirZ: number) => void} [options.onBrace] Applies directional brace state to a warding or straining actor.
@@ -438,7 +439,7 @@ export function createEnergyBeams({
       _up.crossVectors(_side, _dir);
       if (tail >= 1) {
         if (b.kind !== darkKind && b.kind !== 'gold' && !rival) {
-          onScar?.(b.kind === 'violet' || b.kind === 'dark' ? 'dark' : 'fire', _to.x, _to.y, _to.z, 0.7);
+          onScar?.(b.kind === 'violet' || b.kind === 'dark' ? 'dark' : 'fire', _to.x, _to.y, _to.z, 0.7, true);
         }
         releaseBeam(b);
         beams[i] = beams[beams.length - 1];

@@ -6,6 +6,11 @@
  */
 
 const DEFAULT_WALKS_ON = 0.15;
+// `'<id>:eyes'`: a point just before an actor's eyes, at this share of its height and this many metres ahead along its facing
+// (eyes sit at about 93% of a standing figure's height), for what burns or glows from the eyes themselves.
+const EYES = ':eyes',
+  EYE_SHARE = 0.93,
+  EYE_AHEAD = 0.1;
 
 /**
  * Resolves a scene height specification relative to `anchorY`, ground height, or a named place.
@@ -33,10 +38,11 @@ export function resolveSceneY(value, anchorY, x, z, groundAt, resolveNamed) {
 
 /**
  * Resolves a scene position specification into `out` (`{ x, y, z }`): a special `'@…'` target,
- * an actor id (at chest height `y + height * 0.72`), or an anchor-relative `[dx, ySpec, dz]` triple.
+ * an actor id (at chest height `y + height * 0.72`), an actor id with `':eyes'` (just before its eyes, ahead along its `yaw`),
+ * or an anchor-relative `[dx, ySpec, dz]` triple.
  * @param {string | [number, number | string | [string, number], number]} spec Position specification.
  * @param {{ x: number, y: number, z: number }} anchor Scene anchor world position.
- * @param {Record<string, { x: number, y: number, z: number, height: number }>} actors Actor table by id.
+ * @param {Record<string, { x: number, y: number, z: number, height: number, yaw?: number }>} actors Actor table by id.
  * @param {(x: number, z: number) => number} groundAt Ground height sampler.
  * @param {(name: string) => number | { y: number }} [resolveNamed] Named-place lookup.
  * @param {(name: string, out: { x: number, y: number, z: number }) => boolean} [resolveSpecial] Handler for special string targets (e.g. `'@…'`).
@@ -46,10 +52,12 @@ export function resolveSceneY(value, anchorY, x, z, groundAt, resolveNamed) {
 export function resolveScenePos(spec, anchor, actors, groundAt, resolveNamed, resolveSpecial, out) {
   if (typeof spec === 'string') {
     if (resolveSpecial && resolveSpecial(spec, out)) return out;
-    const a = actors[spec];
-    const x = a.x,
-      y = a.y + a.height * 0.72,
-      z = a.z;
+    const eyes = spec.endsWith(EYES),
+      a = actors[eyes ? spec.slice(0, -EYES.length) : spec],
+      ahead = eyes ? EYE_AHEAD : 0,
+      x = a.x + Math.sin(a.yaw || 0) * ahead,
+      y = a.y + a.height * (eyes ? EYE_SHARE : 0.72),
+      z = a.z + Math.cos(a.yaw || 0) * ahead;
     if (out.set) return out.set(x, y, z);
     out.x = x;
     out.y = y;
@@ -108,8 +116,9 @@ export function stepRidesProp(steps, step) {
  * @param {number} z Burst world Z coordinate.
  * @param {number} [size] Burst radius scale (default `1`).
  * @param {(actor: object, dust: number, sweat: number, blood: number, scorch: number) => void} [addWear] Wear accumulator callback.
+ * @param {boolean} [burns] Whether a `'dark'` burst burns: darkness that only comes and goes scorches nobody (default `false`).
  */
-export function applyBurstWear(cast, actors, kind, targetSpec, x, z, size = 1, addWear = () => {}) {
+export function applyBurstWear(cast, actors, kind, targetSpec, x, z, size = 1, addWear = () => {}, burns = false) {
   if (!cast) return;
   if (kind === 'blood') {
     const direct = typeof targetSpec === 'string' ? actors[targetSpec] : null;
@@ -122,7 +131,7 @@ export function applyBurstWear(cast, actors, kind, targetSpec, x, z, size = 1, a
     }
     return;
   }
-  const scorchBlast = kind === 'fire' || kind === 'dark' || kind === 'violet',
+  const scorchBlast = kind === 'fire' || kind === 'violet' || (kind === 'dark' && burns),
     dustBlast = kind === 'earth' || kind === 'dust';
   if (!scorchBlast && !dustBlast) return;
   const reach = Math.max(3, size * 2.4);

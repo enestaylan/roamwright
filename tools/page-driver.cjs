@@ -43,7 +43,7 @@ function npxCached(name) {
  * @param {string} [options.canvasSelector='#c'] CSS selector of the WebGL canvas element.
  * @returns {{ chromium: object, shell: string, BASE: string, OUT: string, GPU: object, env: string, debug: string, contract: string,
  *   storagePrefix: string, canvasSelector: string, titleId: string, startId: string, crossingClass: string, printLog: Function, installCuts: Function, longRun: Function,
- *   yieldIfGate: Function, enter: Function, routeUrl: Function, clearView: Function, closeBrowser: Function, applyStorage: Function }}
+ *   yieldTurn: Function, enter: Function, routeUrl: Function, clearView: Function, closeBrowser: Function, applyStorage: Function }}
  */
 function createPageDriver({
   env = 'ROAMWRIGHT',
@@ -195,8 +195,8 @@ function createPageDriver({
   }
   longRun(+process.env[env + '_MOST_S'] || 1800);
 
-  // Yields the remote turn when a priority gate or waiter arrives, extending longRun's deadline by the waited time.
-  async function yieldIfGate(options = {}) {
+  // Yields a look's remote turn while a priority measurement waits for the Mac, extending longRun's deadline by the waited time.
+  async function yieldTurn(options = {}) {
     const res = await yieldRemoteTurn(options);
     if (res.yielded && res.waitedMs > 0 && stopDeadline > 0) {
       const remaining = Math.max(1000, stopDeadline - Date.now() + res.waitedMs);
@@ -213,7 +213,7 @@ function createPageDriver({
     { waitUntil = 'domcontentloaded', titledMs = 120000, readyMs = 180000, button = startId, direct = false, polling } = {},
   ) {
     if (url != null) {
-      await yieldIfGate({ page });
+      await yieldTurn({ page });
       await page.goto(url, waitUntil ? { waitUntil } : undefined);
     }
     if (!direct) {
@@ -295,7 +295,7 @@ function createPageDriver({
     printLog,
     installCuts,
     longRun,
-    yieldIfGate,
+    yieldTurn,
     enter,
     routeUrl,
     clearView,

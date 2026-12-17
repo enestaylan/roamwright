@@ -460,6 +460,20 @@ test('palms meet a moving head or belt and a seated boot extends and recovers', 
   assert.ok(world(rider.footR).distanceTo(rest) < 0.1);
 });
 
+test('a running leap takes both feet off the ground with the knees drawn up, and brings them down again', () => {
+  const { motion, clock } = pipeline();
+  const runner = person(LOOK);
+  runner.move = motion.newMove(runner, 0, 60, 6);
+  play(motion, [runner], 1, clock);
+  const low = a => Math.min(world(a.footL).y, world(a.footR).y);
+  motion.startAct(runner, 'leap');
+  play(motion, [runner], 0.37, clock);
+  assert.ok(low(runner) > 0.3, `mid-leap the lower foot clears the ground: ${low(runner)}`);
+  assert.ok(world(runner.footR).z - world(runner.pelvis).z > 0.15, 'the lead foot is out before the body');
+  play(motion, [runner], 0.9, clock);
+  assert.ok(low(runner) < 0.15, `and back on the ground: ${low(runner)}`);
+});
+
 test('pulling a cord brings the right hand back and casting off cloth opens both arms', () => {
   const { motion, clock } = pipeline();
   const actor = person(LOOK);
