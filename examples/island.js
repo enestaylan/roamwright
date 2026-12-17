@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  createCloudBank,
   createDaylightSky,
   createNoise,
   createOrbitCamera,
@@ -125,10 +126,26 @@ createDaylightSky({
   fogDensity: 0.0022,
 });
 
+// A cap cloud heaped over the summit, as an island's peak holds one on a sunny day: soft billows turned to the eye, their
+// undersides in shade.
+const capCloud = createCloudBank({
+  parent: worldGroup,
+  x: -4,
+  z: 2,
+  radius: 26,
+  base: 21,
+  depth: 10,
+  count: 40,
+  size: 15,
+  seed,
+  colors: { shade: [0.58, 0.61, 0.66], lit: [0.96, 0.96, 0.97], haze: [0.84, 0.88, 0.9], sun: [1, 0.98, 0.95] },
+});
+
 const views = {
   overview: { eye: [64, 34, 68], target: [0, 4, 0] },
   cove: { eye: [-34, 6.2, 42], target: [-4, 5.5, 2] },
   summit: { eye: [24, 34, -32], target: [0, 7, 4] },
+  'cap cloud': { eye: [-58, 14, 46], target: [-4, 30, 2] },
 };
 
 const rig = createOrbitCamera({
@@ -149,6 +166,7 @@ const clock = new THREE.Timer();
 function animate() {
   clock.update();
   waterTime.value = clock.getElapsed();
+  capCloud.update(clock.getElapsed(), 1);
   rig.clampCamera();
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
