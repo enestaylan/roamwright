@@ -268,6 +268,21 @@ export { createTownTemple, templeFacing } from './town-temple.js';
 export { AMPHITHEATRE_DEFAULTS, buildAmphitheatre } from './amphitheatre.js';
 export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
 export { createKitTowers } from './house-kit-towers.js';
+export {
+  DRESS_LAYOUT,
+  DRESS_SALT,
+  dressKey,
+  dressRoll,
+  NO_DOOR_FACE,
+  packFarDress,
+  rollFraction,
+  rollUnder,
+  SHARE_STEPS,
+  shareStep,
+  unpackFarDress,
+  WINDOW_DRESS_GLSL,
+  windowDress,
+} from './window-dress.js';
 export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from './banner-line.js';
 export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
 export { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCanalNetwork } from './canal-network.js';

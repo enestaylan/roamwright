@@ -71,6 +71,10 @@ const DEFAULT_STYLES = {
  * @param {(rng: () => number, list: Array<any>) => any} [options.pick] - Seeded array element picker.
  * @param {(space: object, x: number, z: number, hx: number, hz: number, rot: number) => void} [options.addBox] - Box collider hook.
  * @param {Function} [options.galleryParts] - Roof sleeping-gallery solid parts helper (`galleryParts`).
+ * @param {(spec: object, part: number, floor: number) => number[] | null} [options.dressOf] - The window dressing of a far wall of a house
+ * (the house kit's `farDress`: its far version then shows the windows its near build lays), `part` 0 its main block or front
+ * wing, 1 its back wing, 2 its +x wing, 3 its -x wing, `floor` the metres from the far wall's foot to the house's floor;
+ * none, the facade's own grid.
  * @returns {{
  *   shapeHouse: Function,
  *   dressFrontage: Function,
@@ -92,6 +96,7 @@ export function createTownHouses({
   pick = defaultPick,
   addBox = () => {},
   galleryParts = defaultGalleryParts,
+  dressOf = () => null,
 } = {}) {
   function styleOf(id) {
     return styles[id] ?? styles[defaultDistrict] ?? DEFAULT_STYLES.default;
@@ -316,7 +321,7 @@ export function createTownHouses({
           : town.add('cone', x, y + s.h, z, r2 + HIP_OVERHANG, s.rise, r2 + HIP_OVERHANG, rot, s.rc),
       ];
     }
-    const ids = [town.add('box', x, base, z, s.w, s.h + 1.8 + (s.found || 0), s.d, rot, s.col)];
+    const ids = [town.add('box', x, base, z, s.w, s.h + 1.8 + (s.found || 0), s.d, rot, s.col, 0, 0, 0, dressOf(s, 0, y - base))];
     if (s.form === 'flat') return ids; // a flat-roofed house standing among pitched ones (a row of shops): its walls are all of it far
     if (s.form === 'dome') {
       const r = Math.min(s.w, s.d) * 0.46;
@@ -360,9 +365,12 @@ export function createTownHouses({
       for (const sg of [-1, 1]) {
         const [fx, fz] = at(0, (sg * (s.d - fw)) / 2);
         const [wx, wz] = at((sg * (s.w - sw)) / 2, 0);
-        ids.push(town.add('box', fx, base, fz, s.w, tall, fw, rot, body), town.add('box', wx, base, wz, sw, tall, cd, rot, body));
+        ids.push(
+          town.add('box', fx, base, fz, s.w, tall, fw, rot, body, 0, 0, 0, dressOf(s, sg > 0 ? 0 : 1, y - base)), // the front wing, the back
+          town.add('box', wx, base, wz, sw, tall, cd, rot, body, 0, 0, 0, dressOf(s, sg > 0 ? 2 : 3, y - base)), // the +x wing, the -x
+        );
       }
-    } else ids.push(town.add('box', x, base, z, s.w, tall, s.d, rot, body));
+    } else ids.push(town.add('box', x, base, z, s.w, tall, s.d, rot, body, 0, 0, 0, dressOf(s, 0, y - base)));
     if (s.up) {
       const [ux, uz, uw, ud, uh] = s.up;
       const [px, pz] = at(ux, uz);

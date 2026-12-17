@@ -5,6 +5,7 @@ import { dim } from '../math/color.js';
 import { pickR } from '../math/random.js';
 import { C } from './primitives.js';
 import { kitStain } from './house-kit-marks.js';
+import { DRESS_SALT as SALT } from './window-dress.js';
 
 const GLOW_SILL = 2.6; // a lit window standing no higher than this above the street throws its light on the paving
 // A lit window's lamplight: its warm colour with the green set to one of LIT_STEPS steps (0 <= pick < 1). The glass reads the step
@@ -50,6 +51,16 @@ const ARCH_RING = (() => {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   return g;
 })();
+// The roll each of a window's choices takes when it has its own (kitWindow's o.pick), by the place-hash index it otherwise uses.
+const PICK_SALT = {
+  1: SALT.curtain,
+  2: SALT.curtainWidth,
+  3: SALT.cloth,
+  4: SALT.inner,
+  5: SALT.innerSide,
+  9: SALT.litPick,
+};
+
 /**
  * A lit window's lamplight: `warm` with its green set to one of eleven steps, which the window glass's material reads back
  * (green over red) to light the window once the hour's share of lit windows passes it. A doorway's lamp takes the steps
@@ -112,10 +123,14 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
       ar = o.arched && oh - ww / 2 >= ARCH_MIN_LIGHT ? ww / 2 : 0, // the arch's radius, 0 for a square head
       wh = oh - ar; // the square-headed lights' height, under the arch's springing
     const s = u * 0.731 + y * 0.317 + (put.halfWidth || 0) * 0.113 + (put.face || 0) * 0.21,
-      h = k => {
-        const v = Math.sin(s * 12.9898 + k * 78.233) * 43758.5453;
-        return v - Math.floor(v);
-      },
+      // a window of a house's body takes its choices from its own rolls (o.pick, window-dress.js), which its far version paints
+      // too; any other from where it is
+      h = o.pick
+        ? k => o.pick(PICK_SALT[k])
+        : k => {
+            const v = Math.sin(s * 12.9898 + k * 78.233) * 43758.5453;
+            return v - Math.floor(v);
+          },
       lit = o.lit && litAt(o.lit, h(9));
     if (lit) noteLitWindow(kit, put, u, y, ww);
     put(kit.glass, U.quad, lit || BLACK, u, y, 0.035, ww, wh, 1);
@@ -176,8 +191,9 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
       put(kit.stone, ARCH_RING, o.lintel, u, y + wh, 0.05, ww + 0.62, ww + 0.62, 0.1); // a stone arch
     else if (o.lintel) put(kit.stone, U.boxF, o.lintel, u, y + wh + f, 0.05, ww + 0.44, 0.2, 0.1);
     if (o.shut) {
+      // shutters belong to a block's shell (wood), not its small parts: a house keeps them in the middle distance as near and far
       const sw = ww / 2 + 0.02;
-      for (const sg of [-1, 1]) put(kit.trim, U.boxF, o.shut, u + sg * (ww / 2 + f + sw / 2), y, 0.03, sw, wh, 0.06);
+      for (const sg of [-1, 1]) put(kit.wood, U.boxF, o.shut, u + sg * (ww / 2 + f + sw / 2), y, 0.03, sw, wh, 0.06);
     }
     if (o.box) {
       put(kit.trim, U.boxF, dim(fc, 0.8), u, y - 0.4, 0.2, ww + 0.1, 0.2, 0.26);

@@ -9,12 +9,13 @@ import { facePut, KIT_KEYS, kitCounts, createKitFrame } from './house-kit-frame.
 import { COURTYARD_PALETTE, HOUSE_PALETTE, KIT_LUMP } from './house-kit-palette.js';
 import { createHouseKitOpenings, litAt } from './house-kit-openings.js';
 import { createHouseKitRoofs } from './house-kit-roofs.js';
-import { createHouseKitBody } from './house-kit-body.js';
+import { bodyChoices, createHouseKitBody } from './house-kit-body.js';
 import { createHouseKitForms } from './house-kit-forms.js';
 import { createHouseKitExtras } from './house-kit-extras.js';
 import { createCourtyardParts } from './house-kit-courtyard-parts.js';
 import { createCourtyardRoof } from './house-kit-courtyard-roof.js';
-import { createCourtyardHouse } from './house-kit-courtyard.js';
+import { courtCover, createCourtyardHouse } from './house-kit-courtyard.js';
+import { DRESS_LAYOUT, dressKey, NO_DOOR_FACE, packFarDress, windowDress } from './window-dress.js';
 import { createKitDome } from './house-kit-dome.js';
 import { createKitTowers } from './house-kit-towers.js';
 import { createKeepForm } from './house-kit-keep.js';
@@ -76,7 +77,8 @@ export const PLAIN_HOUSE_STYLE = Object.freeze({
  * @param {Object<string, Function>} [o.builds] - Builds of the world's own, by name, each (kit, random, spec).
  * @param {Object<string, Function>} [o.extras] - Extras of the world's own, by name, each (kit, house, spec).
  * @returns {object} The kit's frame (`kitFrame`, `kitPush`, `kitPop`, `kitNew`, `kitAt`, `facePut`, `KIT_KEYS`, `kitCounts`);
- * `genHouse(kit, spec)`, builds one house into a kit; `housesFromSpecs(specs, frames, build)`, builds many into a fresh kit as
+ * `genHouse(kit, spec)`, builds one house into a kit; `farDress(spec, part, floor)`, the window dressing of a far part of it (the
+ * four numbers of `packFarDress`, window-dress.js: its far version shows the windows it builds near), null for none; `housesFromSpecs(specs, frames, build)`, builds many into a fresh kit as
  * a worker would; `tagKit(kit, spec)`; its lit windows (`takeLitWindows`, `litWindowCount`, `addLitWindows`, `litAt`); and
  * every part, to build with outside a house (`kitWindow`, `kitDoor`, `kitBarrel`, `kitShop`, `kitGable`, `kitChimney`,
  * `kitFinial`, `kitBody`, `propWashing`, the courtyard parts, `forms`, `builds`, `extras`, `palette`, `courtyard`).
@@ -124,6 +126,30 @@ export function createHouseKit({
     const tag = s.streetLit ? s.y : s.y - 1000;
     for (const k of KIT_KEYS) kit[k].tv = tag;
   }
+  // What a house carries through its parts, drawn first from its own stream (the far version's dressing reads the same:
+  // farDress): its colours, whether it has shutters, its share of lit windows, and its windows' rolls (window-dress.js).
+  function houseOf(s, rand, st) {
+    return {
+      R: rand, // the house's own random stream; other builders pass their own as R
+      st,
+      col: s.col,
+      rc: s.rc,
+      tim: C(st.timberColour ?? TIMBERS[Math.floor(hash(Math.round(s.x), Math.round(s.z), 17) * TIMBERS.length)], 0.2, rand),
+      frame: C(st.frame, 0.14, rand),
+      trim: C(st.trim, 0.08, rand),
+      plinth: C(st.plinthColour ?? 0x6f6a60, 0.1, rand),
+      chim: C(st.chimneyColour ?? 0x7a6f62, 0.12, rand),
+      shut: C(pickR(rand, SHUT), 0.12, rand),
+      hasShut: rand() < st.shutters,
+      litP: s.litP ?? st.litShare ?? 0.32,
+      seed: s.seed,
+      dress: windowDress(dressKey(s.seed)),
+      rubble: !!s.rubble, // its walls of rubble stone, unplastered
+      // its windows round-headed: a share of a style's houses, picked by place (no number drawn, so other houses stay as they were)
+      arched: (st.archedWindows ?? 0) > 0 && hash(Math.round(s.x), Math.round(s.z), 29) < st.archedWindows,
+      openings: s.extra ? [] : null, // where the body laid its windows and doors, for an extra built over them (kitBody)
+    };
+  }
   // One building from its spec. A kit that hands houses to workers (`kit.toPool`) may take the house to be built there instead.
   function genHouse(kit, s) {
     if (kit.toPool?.(s)) return;
@@ -137,24 +163,7 @@ export function createHouseKit({
       return;
     } // street furniture and roof clutter that is only worth building near the viewer
     kitPush(s.x, s.y, s.z, s.rot, s.lean || 0);
-    const house = {
-      R: rand, // the house's own random stream; other builders pass their own as R
-      st,
-      col: s.col,
-      rc: s.rc,
-      tim: C(st.timberColour ?? TIMBERS[Math.floor(hash(Math.round(s.x), Math.round(s.z), 17) * TIMBERS.length)], 0.2, rand),
-      frame: C(st.frame, 0.14, rand),
-      trim: C(st.trim, 0.08, rand),
-      plinth: C(st.plinthColour ?? 0x6f6a60, 0.1, rand),
-      chim: C(st.chimneyColour ?? 0x7a6f62, 0.12, rand),
-      shut: C(pickR(rand, SHUT), 0.12, rand),
-      hasShut: rand() < st.shutters,
-      litP: s.litP ?? st.litShare ?? 0.32,
-      rubble: !!s.rubble, // its walls of rubble stone, unplastered
-      // its windows round-headed: a share of a style's houses, picked by place (no number drawn, so other houses stay as they were)
-      arched: (st.archedWindows ?? 0) > 0 && hash(Math.round(s.x), Math.round(s.z), 29) < st.archedWindows,
-      openings: s.extra ? [] : null, // where the body laid its windows and doors, for an extra built over them (kitBody)
-    };
+    const house = houseOf(s, rand, st);
     const bodyOpts = {
       n: s.n,
       center: s.center,
@@ -174,6 +183,49 @@ export function createHouseKit({
     (s.ruin < 1 ? forms.ruin : formOf(s.form))(kit, house, s, bodyOpts);
     if (s.extra) (extras[s.extra] ?? s.extra)(kit, house, s);
     kitPop();
+  }
+  // The window dressing of one far part of a house (the instance attribute its far version's facade reads: window-dress.js's
+  // packFarDress), chosen as its detailed version chooses: `part` the block (a courtyard house's wings: courtCover), `floor` the
+  // metres from the far part's foot up to the house's floor; none for
+  // what is built in place of a house or a ruin. A courtyard house lays its windows by its bays (form courtyard), any other
+  // as kitBody does.
+  function farDress(s, part = 0, floor = 0) {
+    if (s.build || s.ruin < 1) return null;
+    const st = styles[s.style] ?? PLAIN_HOUSE_STYLE,
+      house = houseOf(s, mulberry32(s.seed), st),
+      common = {
+        key: dressKey(s.seed, part),
+        shutters: house.hasShut ? house.shut : null,
+        lit: house.litP,
+        floor,
+        storeys: s.n ?? 1,
+      };
+    if (formOf(s.form) === forms.courtyard) {
+      const cover = courtCover([0, ...(s.party ?? [0, 0, 0])], s.h, s.court ? part : -1);
+      return packFarDress({
+        ...common,
+        layout: DRESS_LAYOUT.courtyard,
+        doorFace: part === 0 ? 0 : NO_DOOR_FACE,
+        doorBay: s.doorK ?? 0,
+        shop: !!s.shop,
+        blank: cover.reduce((bits, c, f) => (c > s.h - 0.4 ? bits | (1 << f) : bits), 0),
+        shareA: s.screens ?? 0.4,
+      });
+    }
+    const party = s.party ?? [],
+      top = s.h ?? (s.n ?? 1) * st.storey, // the body's height, over which a neighbour covering a face covers all its windows
+      body = bodyChoices(house, s);
+    return packFarDress({
+      ...common,
+      layout: DRESS_LAYOUT.body,
+      doorFace: 0,
+      doorBay: body.doorCol,
+      shop: body.shop,
+      wood: st.material === 'wood',
+      blank: party.reduce((bits, c, f) => (c > top - 0.4 ? bits | (2 << f) : bits), 0),
+      shareA: s.sideSkip ?? 0.4,
+      shareB: s.skip ?? 0,
+    });
   }
   // Houses from plain specs, as a worker builds them, or the page when there is none: each kit's arrays, where each house
   // ends in them, and the lit windows each puts on the street. `frames`: for each house, the kit's frame it was placed in
@@ -215,6 +267,7 @@ export function createHouseKit({
     kitCourtyardHouse,
     propWashing: more.propWashing,
     genHouse,
+    farDress,
     housesFromSpecs,
     tagKit,
     forms,

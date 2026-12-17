@@ -38,6 +38,9 @@ test('releasing one town removes its registry entry, placements and meshes but k
   assert.notEqual(part.geometry, shapes.box);
   assert.equal(part.geometry.attributes.position, shapes.box.attributes.position);
   assert.equal(part.geometry.attributes.color, otherPart.geometry.attributes.color);
+  // a wall carries its window dressing as an instance attribute of its own, zeros where none was given
+  assert.deepEqual([...part.geometry.attributes.aDress.array], [0, 0, 0, 0]);
+  assert.notEqual(part.geometry.attributes.aDress, otherPart.geometry.attributes.aDress);
   let viewsDisposed = 0,
     farDisposed = 0,
     instanceBuffersReleased = 0;
@@ -51,9 +54,15 @@ test('releasing one town removes its registry entry, placements and meshes but k
   assert.equal(otherParent.children.length, 1);
   assert.equal(town.items.box.length, 0);
   assert.equal(other.items.box.length, 1);
+  const view = part.geometry;
   assert.deepEqual(
     [viewsDisposed, farDisposed, instanceBuffersReleased],
-    [0, 1, 1],
-    'the view gives up its instance buffers and the unit shape’s arrays stay, which the other town draws; the far mesh is the town’s own',
+    [1, 1, 1],
+    'the view gives up its instance buffers and its own dressing; the far mesh is the town’s own',
   );
+  // the view let go of the unit shape's arrays before it was disposed: they stay, which the other town draws
+  assert.deepEqual(Object.keys(view.attributes), ['aDress']);
+  assert.equal(view.index, null);
+  assert.ok(shapes.box.attributes.position);
+  assert.equal(otherPart.geometry.attributes.position, shapes.box.attributes.position);
 });

@@ -557,11 +557,13 @@ test('a house takes every option its builders read, and each one alone makes it 
     return a.length !== b.length || a.some((v, i) => v !== b[i]);
   };
   for (const [house, option] of cases) {
-    // an option with no plain default is compared with its "none": -1 is no stair
+    // an option with no plain default is compared with its "none": -1 is no stair, false no shop (left out, a body house rolls
+    // for one, and this one's roll gives it a shop)
     const bare = Object.fromEntries(
       Object.entries(house).filter(([key]) => key !== option && !(extras.includes(option) && key === 'extra')),
     );
     if (option === 'stair') bare.stair = -1;
+    if (option === 'shop') bare.shop = false;
     const withIt = build(house, option),
       without = build(bare, option);
     for (const [i, parts] of withIt.kits.entries())
