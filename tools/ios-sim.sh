@@ -26,13 +26,13 @@
 #                        A run that takes the turn itself without TURN_PRIORITY stops mid-page when a gate or a priority run
 #                        asks for this Mac, waits for it and runs the page again (turn-queue.sh turn_run_yielding); its
 #                        output is printed when the page that finished ends.
-#   SIM_MAX_LOAD         maximum 1-minute host load average allowed for a quiet measurement (`probe=`, `at=`, `SIM_MEASURE=1`,
-#                        `SIM_CENSUS_CONTRACT`); when host load stays above it after SIM_LOAD_WAIT, logs `sim: inconclusive`
-#                        and exits 0 instead of failing on noisy numbers (default: 0, disabled)
-#   SIM_LOAD_WAIT        seconds to wait while holding the turn for host load to fall to SIM_MAX_LOAD (default: 20)
-#   SIM_LOAD_POLL        seconds between host load polls during SIM_LOAD_WAIT (default: 2)
-#   SIM_MEASURE          non-empty: treat this visit as a performance measurement subject to SIM_MAX_LOAD
-#   SIM_HOST_LOAD        override host 1-minute load average reading (for tests)
+#   SIM_MIN_FREE_CPU     percent of this Mac's CPU that must be free (host-cpu.sh: other processes than the simulator's) for a
+#                        quiet measurement (`probe=`, `at=`, `SIM_MEASURE=1`, `SIM_CENSUS_CONTRACT`); when less stays free
+#                        after SIM_QUIET_WAIT, logs `sim: inconclusive` and exits 0 instead of failing on noisy numbers
+#                        (default: 0, disabled). HOST_CPU_FREE stands in for the reading in tests.
+#   SIM_QUIET_WAIT       seconds to wait while holding the turn for the CPU to come free (default: 20)
+#   SIM_QUIET_POLL       seconds between CPU readings during SIM_QUIET_WAIT (default: 2)
+#   SIM_MEASURE          non-empty: treat this visit as a performance measurement subject to SIM_MIN_FREE_CPU
 #   SIM_NO_STILLS        non-empty: skip PNG screenshots (for log-only guards so a sluggish simulator screenshot never adds 60 s)
 #   SIM_CENSUS_CONTRACT  name of the page's contract global to instrument; writes <name>-programs.json through the server
 #   SIM_CENSUS_SETTLE    seconds after ready before the program census is returned (default: 4)
@@ -40,7 +40,7 @@
 #                        posts to /__roamwright-report is written to <name>-report.json. A script that names no such post only
 #                        sets the page up (a kept setting, say), and the run waits for no report from it
 set -eu
-TOOLS_DIR=$(dirname "$0")
+TOOLS_DIR=$(cd "$(dirname "$0")" && pwd)
 REPO="${SIM_REPO:?SIM_REPO is required}"
 OUT="${SIM_OUT:?SIM_OUT is required}"
 DEVICE="${SIM_DEVICE:-iPhone 14 Pro Max}"
@@ -64,20 +64,13 @@ busy_here() {
   quiet_held "$QUIET" || pgrep -x chrome-headless-shell >/dev/null || pgrep -x 'Google Chrome for Testing' >/dev/null
 }
 
-_sim_host_load() {
-  if [ -n "${SIM_HOST_LOAD:-}" ]; then
-    printf '%s\n' "$SIM_HOST_LOAD"
-    return 0
-  fi
-  if command -v sysctl >/dev/null 2>&1; then
-    sysctl -n vm.loadavg 2>/dev/null | awk '{ print $2 }'
-  elif [ -r /proc/loadavg ]; then
-    awk '{ print $1 }' /proc/loadavg
-  fi
+# the CPU free beside the simulator, in percent of the Mac (host-cpu.sh); the simulator's own processes count as free
+_sim_free_cpu() {
+  HOST_CPU_EXCLUDE='CoreSimulator|Simulator\.app|launchd_sim' sh "$TOOLS_DIR/host-cpu.sh" 2>/dev/null
 }
 
-_sim_load_over() {
-  awk -v load="$1" -v limit="$2" 'BEGIN { exit !(limit > 0 && load > limit) }' 2>/dev/null
+_sim_too_busy() { # _sim_too_busy <free percent> <floor percent>
+  awk -v free="$1" -v floor="$2" 'BEGIN { exit !(floor > 0 && free < floor) }' 2>/dev/null
 }
 
 # --with-turn holds one unbroken turn for its whole command (e.g. a gate's phone guard) and never yields to other waiters.
@@ -221,20 +214,20 @@ else
     *"&probe"* | *"&at="*) is_measure=1 ;;
   esac
 fi
-max_load="${SIM_MAX_LOAD:-0}"
-if [ -n "$is_measure" ] && awk -v l="$max_load" 'BEGIN { exit !(l > 0) }' 2>/dev/null; then
-  step="checking host load before measuring"
-  load_wait="${SIM_LOAD_WAIT:-20}"
-  load_poll="${SIM_LOAD_POLL:-2}"
-  load_start=$(date +%s)
-  host_load=$(_sim_host_load)
-  while [ -n "$host_load" ] && _sim_load_over "$host_load" "$max_load"; do
-    [ $(($(date +%s) - load_start)) -lt "$load_wait" ] || break
-    sleep "$load_poll"
-    host_load=$(_sim_host_load)
+min_free="${SIM_MIN_FREE_CPU:-0}"
+if [ -n "$is_measure" ] && awk -v l="$min_free" 'BEGIN { exit !(l > 0) }' 2>/dev/null; then
+  step="checking the CPU is free before measuring"
+  quiet_wait="${SIM_QUIET_WAIT:-20}"
+  quiet_poll="${SIM_QUIET_POLL:-2}"
+  quiet_start=$(date +%s)
+  host_free=$(_sim_free_cpu)
+  while [ -n "$host_free" ] && _sim_too_busy "$host_free" "$min_free"; do
+    [ $(($(date +%s) - quiet_start)) -lt "$quiet_wait" ] || break
+    sleep "$quiet_poll"
+    host_free=$(_sim_free_cpu)
   done
-  if [ -n "$host_load" ] && _sim_load_over "$host_load" "$max_load"; then
-    echo "sim: inconclusive: host load $host_load exceeds quiet limit $max_load (not failed; rerun when the host is quiet)"
+  if [ -n "$host_free" ] && _sim_too_busy "$host_free" "$min_free"; then
+    echo "sim: inconclusive: only ${host_free}% of the host's CPU free, under the quiet floor ${min_free}% (not failed; rerun when the host is quiet)"
     exit 0
   fi
 fi
@@ -420,9 +413,9 @@ sys.exit(1 if count["error"] else 0)
 PY
 step="ending, as the page returned no report"
 [ -z "${report_failed:-}" ] || exit 2
-if [ -n "$is_measure" ] && awk -v l="$max_load" 'BEGIN { exit !(l > 0) }' 2>/dev/null; then
-  end_load=$(_sim_host_load)
-  if [ -n "$end_load" ] && _sim_load_over "$end_load" "$max_load"; then
-    echo "sim: inconclusive: host load rose to $end_load during measurement (quiet limit $max_load; not failed)"
+if [ -n "$is_measure" ] && awk -v l="$min_free" 'BEGIN { exit !(l > 0) }' 2>/dev/null; then
+  end_free=$(_sim_free_cpu)
+  if [ -n "$end_free" ] && _sim_too_busy "$end_free" "$min_free"; then
+    echo "sim: inconclusive: only ${end_free}% of the host's CPU free at the end of the measurement (quiet floor ${min_free}%; not failed)"
   fi
 fi

@@ -2,8 +2,9 @@
 # Release the engine from the maintainer checkout's `main`, once the verified work is merged there:
 #   make release              # the next patch version
 #   make release BUMP=minor   # or major
-# Checks the committer, formats, runs `make check`, bumps package.json and package-lock.json, commits "Release v<version>",
-# tags it, pushes the branch and the tag together, and creates the GitHub release. A published tag is never moved. The tag's
+# Checks the committer, formats (unless `make check` passed on the tree), runs `make check`, bumps package.json and
+# package-lock.json, commits "Release v<version>", tags it, pushes the branch and the tag together, and creates the GitHub
+# release. A published tag is never moved. The tag's
 # push starts `.github/workflows/publish.yml`, which publishes the release to npm.
 set -eu
 cd "$(dirname "$0")/.."
@@ -34,7 +35,10 @@ last=$(git describe --tags --abbrev=0 2>/dev/null || true)
   echo "release: nothing new since $last" >&2
   exit 1
 }
-make --no-print-directory format
+# a tree that passed `make check` (lint holds its formatting) needs no formatting: the gate checked the lane's tree, and a
+# ship whose merge is that tree releases it without running the formatters over the whole engine again
+passed="$(git rev-parse --path-format=absolute --git-common-dir)/passed/check-$(git rev-parse 'HEAD^{tree}')"
+[ -z "$(git status --porcelain)" ] && [ -e "$passed" ] || make --no-print-directory format
 [ -z "$(git status --porcelain)" ] || {
   echo "release: the checkout has changes that are not committed (formatting included): commit them first" >&2
   git status --short >&2
