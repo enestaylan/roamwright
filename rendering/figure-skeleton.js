@@ -72,7 +72,8 @@ const NECK = 1.53,
   CLOAK_SEAT = [0, 0.95, -0.12], // the lower cape's hinge: where the cape falls onto the seat, behind it
   BELT_AT = 1.03,
   JAW_AT = [1.655, -0.005], // the jaw's hinge: height and depth
-  NAPE = [1.5, -0.07]; // where hanging hair swings from: height and depth
+  NAPE = [1.5, -0.07], // where hanging hair swings from: height and depth
+  CHILD_HEAD = 1.22; // how much larger a child's head is than an adult's on a body of the same height (a look's `child`)
 /** Metres a figure of full size (`h: 1`) stands: its crown over the ground its soles stand on. The body's own units are these
  * metres (a bone 1.53 up stands 1.53 m), so whatever a figure draws, sits on or rides is solved in them; a look's `h` scales
  * the whole figure from here. */
@@ -236,6 +237,14 @@ function assembleFigure(own, L, kind, far, near) {
     m.onBeforeRender = applyActorWear;
     g.add(m);
   }
+  // A child's head: larger for the body, about the neck. The head's scale is the pose's every frame (motion/figure-head.js,
+  // `headSize`); the hair that hangs from the nape is scaled with it here, after binding, and moved to where the larger head's
+  // nape is.
+  const headSize = L.child ? CHILD_HEAD : 1;
+  if (headSize !== 1) {
+    bone[HAIR].position.set(0, NECK - CHEST_AT + headSize * (NAPE[0] - NECK), headSize * NAPE[1]);
+    bone[HAIR].scale.setScalar(headSize);
+  }
   mesh.visible = !!near;
   farMesh.visible = !near;
   const draped = L.cloak || L.hood || L.garb === 'fur', // a cloak's sides, or a mantle's, hang on bones of their own beside the arms
@@ -276,6 +285,7 @@ function assembleFigure(own, L, kind, far, near) {
     capeL: draped ? bone[CAPE_L] : null,
     capeR: draped ? bone[CAPE_R] : null,
     head: bone[HEAD],
+    headSize,
     root: bone[ROOT],
     pelvis: bone[PELVIS],
     chest: bone[CHEST],

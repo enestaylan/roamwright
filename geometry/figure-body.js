@@ -262,7 +262,9 @@ function buildBody(kit, L, seed, lod) {
  * halfway down each forearm and shin (left, right). Endpoints keep their solved hand and foot placements.
  * `legEnd` ends both legs at the knee or ankle; `onearm: 'shoulder'` ends the left arm at the shoulder.
  * `barefoot` builds bare feet and `legs: 'bare'` also exposes the legs. A long cut with `helmHair`
- * hangs below a helmet. A head preset can omit its lower jaw with `jawless`.
+ * hangs below a helmet; with `laid` the fall of long hair is laid out on the ground past the crown, for a figure that lies on its
+ * back (figure-hair-far.js LAID). A head preset can omit its lower jaw with `jawless`. A look's `child` gives the face a child's
+ * (head-presets.js `child`), and its skeleton a head larger for the body (rendering/figure-skeleton.js CHILD_HEAD).
  * @param {object} [kit] - What the world adds.
  * @param {function(number, number): number} [kit.hash] - A seeded 2D hash in [0, 1) (math/random.js createHash): ragged hems,
  *   locks of hair. Default createHash(0).

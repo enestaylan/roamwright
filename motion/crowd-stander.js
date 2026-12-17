@@ -24,6 +24,7 @@ export const STANDER_SIZE = Object.freeze({ min: 0.94, spread: 0.12 });
  * @param {number} [o.home] Optional share of the night at which the figure goes indoors.
  * @param {number} [o.ground] Optional fixed ground elevation, metres.
  * @param {number} [o.fall] Optional lean/fall fraction.
+ * @param {number} [o.halt] Seconds a pacer stands at each end of its way before turning back.
  * @returns {{ ax: number, az: number, bx: number, bz: number, sp: 0, yaw?: number, role?: string, ph: number, s: number, home?: number, ground?: number, fall?: number, steady?: true }}
  */
 export function stander(x, z, yaw, random, options = {}) {
@@ -50,7 +51,7 @@ export function pacer(
   pace,
   yaw,
   random,
-  { scale, size = STANDER_SIZE, phase = 20, steady = true, role, home, ground, fall } = {},
+  { scale, size = STANDER_SIZE, phase = 20, steady = true, role, home, ground, fall, halt } = {},
 ) {
   const ph = random() * phase,
     s = scale ?? size.min + random() * size.spread;
@@ -67,6 +68,7 @@ export function pacer(
     ...(home !== undefined && { home }),
     ...(ground !== undefined && { ground }),
     ...(fall !== undefined && { fall }),
+    ...(halt !== undefined && { halt }),
     ...(steady && { steady: true }),
   };
 }

@@ -110,6 +110,7 @@ export function extractFigureParts(figure) {
     nearLater: f.nearBuilt !== undefined,
     lx: f.lx || 0.1,
     lidA: f.lidA || 0,
+    headSize: f.headSize ?? 1,
     itemSize: f.itemSize ?? 1,
     hair: f.hair || '',
     gearSwings: !!f.gearSwings,

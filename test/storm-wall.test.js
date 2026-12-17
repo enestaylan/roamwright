@@ -188,3 +188,33 @@ test('createStormWall builds shader mesh, updates light and inside-wall density,
     assert.equal(parent.children.length, 0);
   });
 });
+
+test('createStormWall rises to a share of its built height, its foot where it was, and the inside readout with it', () => {
+  withCanvasStub(() => {
+    const camera = new THREE.PerspectiveCamera();
+    camera.position.set(0, 150, -400); // on the ring, above the wall as built (100 m) but within it risen twice as tall
+    const wall = createStormWall({
+      x: 0,
+      z: 0,
+      radius: 400,
+      width: 60,
+      height: 100,
+      layers: 1,
+      along: 8,
+      up: 2,
+      camera,
+      ambientRatio: () => 1,
+    });
+    assert.equal(wall.material.uniforms.uRise.value, 1, 'as built');
+    assert.ok(wall.material.vertexShader.includes('p.y = aFoot + vAbove'), 'the height above the foot scaled in the shader');
+    const low = wall.update(0, 1);
+    wall.setRise(2);
+    assert.equal(wall.material.uniforms.uRise.value, 2);
+    const high = wall.update(0, 1);
+    assert.equal(low, 0, 'the eye above the wall as built is not inside it');
+    assert.ok(high > 0.5, `inside it once it stands twice as tall (${high})`);
+    wall.setRise(-1);
+    assert.equal(wall.material.uniforms.uRise.value, 0, 'never below its foot');
+    wall.dispose();
+  });
+});
