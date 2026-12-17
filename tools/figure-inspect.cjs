@@ -255,7 +255,7 @@ function placeHeadActorInPage({ debug, id, time, where, pose, expr, beside }) {
   a.yaw = 0.6;
   a.fixY = where === 'sky' ? groundY + 40 : null;
   if (pose) a.pose = pose;
-  if (expr) a.expression = expr;
+  if (expr) a.expression = [0, 1, 2, 3, 4].map(i => expr[i] || 0); // smile, anger, raised, grief, gape
   const b = beside && app.actors[beside];
   if (b) {
     b.space = app.space.id;

@@ -14,21 +14,24 @@ import { CHEST_AT } from './figure-bones.js';
 import { LIE } from './figure-pose-table.js';
 
 /**
- * Expressions, as how much of each of four movements of the face: [smile, anger (brows down and in), raised brows, grief
- * (inner brows up, mouth down)]. A scene sets one with a 'mood' step (`a.mood`); otherwise a fighting pose sets its own
- * (POSE_MOOD), and a character may have a resting one (`a.def.look.mood`).
+ * Expressions, as how much of each of five movements of the face: [smile, anger (brows down and in), raised brows, grief
+ * (inner brows up, mouth down), gape (the jaw hanging open, apart from speech)]. A scene sets one with a 'mood' step
+ * (`a.mood`), in any pose, so a dead face may keep its mouth fallen open (slack) or a living one scream; otherwise a fighting
+ * pose sets its own (POSE_MOOD), and a character may have a resting one (`a.def.look.mood`).
  * @type {Object<string, number[]>}
  */
 const MOODS = {
-  calm: [0, 0, 0, 0],
-  smile: [1, 0, 0.1, 0],
-  anger: [0, 1, 0, 0.1],
-  fear: [0, 0.15, 1, 0.45],
-  wonder: [0.15, 0, 0.9, 0],
-  grief: [0, 0, 0.15, 1],
-  focus: [0, 0.5, 0, 0],
-  grim: [0, 0.4, 0, 0.35],
-  wry: [0.45, 0.2, 0.2, 0],
+  calm: [0, 0, 0, 0, 0],
+  smile: [1, 0, 0.1, 0, 0],
+  anger: [0, 1, 0, 0.1, 0],
+  fear: [0, 0.15, 1, 0.45, 0],
+  wonder: [0.15, 0, 0.9, 0, 0],
+  grief: [0, 0, 0.15, 1, 0],
+  focus: [0, 0.5, 0, 0, 0],
+  grim: [0, 0.4, 0, 0.35, 0],
+  wry: [0.45, 0.2, 0.2, 0, 0],
+  slack: [0, 0, 0, 0.2, 1], // the jaw fallen open, as in death
+  scream: [0, 0.45, 0.7, 0.8, 0.85],
 };
 /**
  * The mood a pose brings to the face, where a scene has set none.
@@ -51,14 +54,17 @@ const POSE_MOOD = {
 const SMILE = 0, // an expression's places
   ANGER = 1,
   RAISED = 2,
-  GRIEF = 3;
+  GRIEF = 3,
+  GAPE = 4,
+  EXPRESSION_PARTS = 5;
 const MOOD_RATE = 2.5, // how fast the face eases into a mood, a second
   BLINK_CLOSING = 0.05, // seconds a blink takes to close the lids, how long they stay shut, and when they are open again
   BLINK_SHUT = 0.12,
   BLINK_OPEN = 0.21,
   BLINK_OPENING = 0.09, // BLINK_OPEN less BLINK_SHUT
   DOUBLE_BLINK = 0.14, // the chance that one blink follows another at once
-  JAW_SPEECH = 0.125; // how far the jaw drops at peak open vowel stress
+  JAW_SPEECH = 0.125, // how far the jaw drops at peak open vowel stress
+  JAW_GAPE = 0.3; // how far a jaw hangs open at a full gape
 const NO_CAPTION = () => null,
   SHARED_RANDOM = () => Math.random();
 /**
@@ -108,7 +114,7 @@ function createFigureHead({ lookOf, hash = createHash(), caption = NO_CAPTION, r
         mood = MOODS[(a.inScene && a.mood) || POSE_MOOD[a.pose] || a.def.look?.mood] || MOODS.calm,
         ease = Math.min(1, dt * MOOD_RATE),
         f = a.face;
-      for (let j = 0; j < 4; j++) expression[j] += (mood[j] - expression[j]) * ease;
+      for (let j = 0; j < EXPRESSION_PARTS; j++) expression[j] += (mood[j] - expression[j]) * ease;
       const smile = expression[SMILE],
         anger = expression[ANGER],
         grief = expression[GRIEF],
@@ -155,7 +161,10 @@ function createFigureHead({ lookOf, hash = createHash(), caption = NO_CAPTION, r
       });
       a.lid.rotation.x = -a.lidA * (1 - closed);
     }
-    a.jaw.rotation.x = (a.inScene && a.mood === 'fear' ? 0.05 * a.expression[RAISED] : 0) + (cad ? speech * JAW_SPEECH * cad.jawOpen : 0);
+    a.jaw.rotation.x =
+      JAW_GAPE * a.expression[GAPE] +
+      (a.inScene && a.mood === 'fear' ? 0.05 * a.expression[RAISED] : 0) +
+      (cad ? speech * JAW_SPEECH * cad.jawOpen : 0);
   }
   const BREATHS = [1.2, 0.5], // radians a second of a breath at rest: the slowest breather's, and how much faster the quickest's
     BREATH_HARD = 2.4, // how much faster after a run or a fight, and how much deeper
@@ -237,7 +246,7 @@ function createFigureHead({ lookOf, hash = createHash(), caption = NO_CAPTION, r
     chest.position.y = CHEST_AT + BREATH_RISE * breath;
     chest.rotation.x = (w.bend || 0) - BREATH_BACK * breath + (recumbentShare ? groundConform.chestPitch * recumbentShare : 0); // bent at the waist (a bow), and the breath
     chest.scale.set(wide, 1, deep);
-    a.head.scale.set(1 / wide, 1, 1 / deep); // the head keeps its size on the chest that carries it
+    a.head.scale.set(a.headSize / wide, a.headSize, a.headSize / deep); // the head keeps its own size on the chest that carries it
     a.shoulders ||= a.armL.position.y;
     a.armL.position.y = a.armR.position.y =
       a.shoulders + SHRUG_RISE * ((gesture ? gesture[SHRUG] : 0) + (act ? act[SHRUG] : 0) + (listener ? listener.shoulderShrug : 0));
