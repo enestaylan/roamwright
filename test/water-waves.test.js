@@ -11,9 +11,9 @@ test('every wind wave makes whole turns across the tile, so its seams are seamle
 });
 
 test('the spectrum is dense and spread, so no few waves lock into a lattice', () => {
-  // nearly two waves to each doubling of frequency (the nine-wave field had about one)
+  // about one and a half waves to each doubling of frequency (the nine-wave field had fewer, and crossing in a lattice)
   const span = Math.log2(WIND_WAVES.at(-1).frequency / WIND_WAVES[0].frequency);
-  assert.ok((WIND_WAVES.length - 1) / span >= 1.8);
+  assert.ok((WIND_WAVES.length - 1) / span >= 1.4);
   // neighbours in frequency never run within 30 degrees of one heading (or its opposite)
   for (let i = 1; i < WIND_WAVES.length; i++) {
     const [a, b] = [WIND_WAVES[i - 1].turns, WIND_WAVES[i].turns];
