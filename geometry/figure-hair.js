@@ -303,7 +303,7 @@ function nearHair(fig, head) {
     for (let i = 0; i < 3; i++) out[i] = lerp(edge[i], layer[i] * tone, own);
   });
   if (cut.roots) locks(fig, head, patch, cut, mass, fallen);
-  if (fallen) nearFall(patch, fallen.rings, dim(hair, UNDER), seed & 1023, fig.kit.hash);
+  if (fallen) nearFall(patch, fallen.rings, dim(hair, UNDER), seed & 1023, fig.kit.hash, !!fig.L.laid);
   if (fallen && fig.L.laid) layFall(patch, 0, fallen);
   bind(fig, head, style);
   nearTie(patch, fig, head, style, mass);
@@ -320,7 +320,7 @@ function growHair(fig, head, underHelm = false) {
     else {
       const patch = { points: [], triangles: [] },
         { rings } = fallShape(fig, cut);
-      nearFall(patch, rings, fig.hair, fig.seed & 1023, fig.kit.hash);
+      nearFall(patch, rings, fig.hair, fig.seed & 1023, fig.kit.hash, !!fig.L.laid);
       if (fig.L.laid) layFall(patch, 0, nearFallRings(rings, rings[0]));
       hairPatch(fig.body, patch.points, patch.triangles);
     }

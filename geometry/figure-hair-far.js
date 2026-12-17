@@ -41,16 +41,34 @@ function fallShape(fig, cut) {
 }
 
 // Long hair laid out under a figure that lies on its back (a look's `laid`): what would hang below the fall's top is turned up
-// past the crown instead and pressed flat on the ground under the back of the head, fanning out `fan` of its width more for
-// each metre it reaches, pressed to `flat` of its depth, and `under` metres below the hair at the back of the head.
-const LAID = { fan: 1.6, flat: 0.28, under: 0.004 };
+// past the crown instead and pressed flat on the ground under the back of the head, as one soft mass: it reaches `reach` of
+// the length it hung, less at its sides than down its middle (`round` less at the very edge), so its end is rounded, not
+// square; it widens `fan` of its width by the square root of the metres it reaches, so it spreads out from the head at
+// once; it is pressed to `flat` of its depth, and lies `under` metres below the hair at the back of the head.
+const LAID = { reach: 0.8, round: 0.45, fan: 0.7, flat: 0.28, under: 0.004 };
 
-// The rings of a fall laid out (LAID), from the fall's: each as far past the top as the fall's hangs below it, flat on the
-// ground, its middle on the ground (the sheet is drawn round the front half, so it bows up from the ground and faces up).
+// Where a point of the fall lies laid out: `x` across it, `below` metres below the fall's top, where the fall is `half` wide
+// either side of its middle. Sets out[0] to its new place across and returns how far past the crown it reaches and how much
+// wider it lies there.
+function laidAt(x, below, half, out) {
+  const side = Math.min(1, Math.abs(x) / Math.max(1e-6, half)),
+    reach = below * LAID.reach * (1 - LAID.round * side * side),
+    wide = 1 + LAID.fan * Math.sqrt(reach);
+  out[0] = x * wide;
+  return { reach, wide };
+}
+
+// The rings of a fall laid out (LAID), from the fall's: each as far past the top as its middle reaches, flat on the ground,
+// its middle on the ground (the sheet is drawn round the front half, so it bows up from the ground and faces up); the last
+// narrows to round the end off.
 const laidRings = rings => {
   const [top, , rz, cz] = rings[0],
-    ground = cz - rz - LAID.under;
-  return rings.map(([y, rx, depth]) => [2 * top - y, rx * (1 + LAID.fan * (top - y)), depth * LAID.flat, ground]);
+    ground = cz - rz - LAID.under,
+    last = rings.length - 1;
+  return rings.map(([y, rx, depth], i) => {
+    const reach = (top - y) * LAID.reach;
+    return [top + reach, rx * (1 + LAID.fan * Math.sqrt(reach)) * (i === last ? 1 - LAID.round : 1), depth * LAID.flat, ground];
+  });
 };
 
 // The fall as one sheet: down the back, or laid out past the crown.
@@ -169,4 +187,4 @@ function farHair(fig, head) {
   tie(fig, head, style);
 }
 
-export { LAID, OVER, bind, fall, fallShape, farHair };
+export { LAID, OVER, bind, fall, fallShape, farHair, laidAt };
