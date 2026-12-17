@@ -358,6 +358,69 @@ test('url router follows a path at once or after arrival, holding the address ba
   assert.deepEqual(went, ['events', 'location/pier'], 'followed on the next active poll');
 });
 
+test('url router syncs the address bar at once for a view a click changed, through a settle window', () => {
+  const shown = [],
+    doc = { title: '' };
+  let tick = null,
+    now = 1000,
+    path = 'map',
+    steps = 0, // new steps of history the next write is to take
+    active = true;
+  const router = createUrlRouter({
+    basePath: '/',
+    isActive: () => active,
+    getCurrentPath: () => path,
+    onNavigate() {},
+    getTitle: p => 'World: ' + p,
+    consumeHistoryMode: () => {
+      const push = steps > 0;
+      if (push) steps--;
+      return { push, state: { page: true } };
+    },
+    host: {
+      location: { pathname: '/map', search: '' },
+      history: {
+        replaceState: (_s, _t, url) => shown.push(url),
+        pushState: (s, _t, url) => shown.push([url, s]),
+      },
+      document: doc,
+      window: makeEl('window'),
+      performance: { now: () => now },
+      setInterval: fn => ((tick = fn), 1),
+      clearInterval() {},
+      setTimeout: fn => fn(),
+    },
+  });
+  assert.deepEqual(shown, ['/map'], 'the address the page opened at');
+  router.start();
+  router.follow('events'); // a travel: the address bar is held for the settle window while it arrives
+  path = 'wiki/location/pier'; // …and a click opens a page meanwhile, a new step of history
+  steps = 1;
+  tick();
+  assert.deepEqual(shown, ['/map'], 'the poll waits out the settle window');
+  router.sync();
+  assert.deepEqual(shown.at(-1), ['/wiki/location/pier', { page: true }], 'sync writes what is shown at once, as a new step');
+  assert.equal(doc.title, 'World: wiki/location/pier');
+  router.sync();
+  assert.equal(shown.length, 2, 'nothing new to write: nothing written, and the step is not spent twice');
+  assert.equal(steps, 0, 'the step was taken by the write it was set for');
+  path = 'map';
+  tick();
+  assert.equal(shown.length, 2, 'the settle window runs on: the poll is still held');
+  now += 3000;
+  tick();
+  assert.equal(shown.at(-1), '/map', 'and writes what is shown once it has passed');
+  router.follow('location/harbour-gate', { afterArrival: true });
+  path = 'title';
+  router.sync();
+  assert.equal(shown.at(-1), '/map', 'a deep link still to arrive is left to arrive');
+  tick();
+  assert.deepEqual(shown.at(-1), '/map', 'and the bar is held while it arrives');
+  active = false;
+  router.sync();
+  assert.equal(shown.at(-1), '/map', 'nothing is written while the world is not active');
+});
+
 test('relation graph OBB collision and SVG generation are deterministic', () => {
   assert.equal(boxesOverlapOBB({ x: 0, y: 0, w: 10, h: 10, angle: 0 }, { x: 15, y: 0, w: 10, h: 10, angle: 0 }), true);
   assert.equal(boxesOverlapOBB({ x: 0, y: 0, w: 10, h: 10, angle: 0 }, { x: 30, y: 0, w: 10, h: 10, angle: 0 }), false);
