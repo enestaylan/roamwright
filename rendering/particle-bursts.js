@@ -33,13 +33,32 @@ const SMOKE_GREY = 0.1,
   _soil = [0, 0, 0];
 
 /**
+ * The speed, in metres a second, a burst of each kind of stuff is thrown out at when it is given none: a blow's blood, a
+ * footfall's or a fall's dust, a fire's flare, smoke rolling off. How long each particle lasts is its kind's own whatever the
+ * speed. A burst of light (a colour of `glows`) has none, since how far it throws is the scale of what gave it: given no speed
+ * it is only its flash.
+ */
+export const BURST_SPEEDS = Object.freeze({
+  blood: 2.5,
+  flies: 0.4,
+  dust: 3,
+  ash: 3,
+  mud: 4,
+  smoke: 3,
+  spray: 4,
+  darkSmoke: 1.5,
+  fire: 2.5,
+});
+
+/**
  * Bursts: what is thrown out at a point in one moment, for a particle system such as `createParticleSystem`: blood, a swarm of
  * flies thrown apart, dust and ash in the colour of the ground they rise from, mud flecks, smoke, water spray, a fireball, dark
  * smoke, and bursts of coloured light with their sparks. Each fills the system's `spawn` record and hands it over with
  * `put(pool)`, once per particle; nothing is allocated.
  *
  * A burst's kind is one of `blood`, `flies`, `dust`, `ash`, `mud`, `smoke`, `spray`, `darkSmoke`, `fire`, or the name of a colour
- * in `glows` (an unknown name is `white`).
+ * in `glows` (an unknown name is `white`). Given no speed, a burst is thrown at its kind's `BURST_SPEEDS`; a burst of light
+ * given none, or a count of 0, is only its flash: its bright core and the light it throws round it.
  *
  * @param {object} options
  * @param {object} options.spawn The particle system's spawn record.
@@ -74,11 +93,13 @@ export function createParticleBursts({
     light = createLightBursts({ spawn, put, pools, glows, random });
 
   /**
-   * Throws out `n` particles of a kind at (x, y, z), `size` metres across, at `speed` metres a second. `dx`, `dz` (a unit direction
-   * on the ground, or zeros) is the way a blow drives the blood. `lit` false keeps a burst of light from flashing on its surroundings.
+   * Throws out `n` particles of a kind at (x, y, z), `size` metres across, at `speed` metres a second (left out: the kind's
+   * `BURST_SPEEDS`, and a burst of light only flashes). `dx`, `dz` (a unit direction on the ground, or zeros) is the way a blow
+   * drives the blood. `lit` false keeps a burst of light from flashing on its surroundings.
    */
   function burst(kind, x, y, z, n, size, speed, dx = 0, dz = 0, lit = true) {
     n = Math.ceil(n * share());
+    speed ??= BURST_SPEEDS[kind];
     if (kind === 'blood') {
       bloodSpray(x, y, z, n, size, speed, dx, dz);
       return;
@@ -146,6 +167,8 @@ export function createParticleBursts({
     }
     if (lit && flash && !flashless.has(kind) && size >= SPARK_BURST) flashOf(kind, x, y, z, size);
     if (kind === 'fire') light.fire(x, y, z, n, size, speed);
+    else if (speed == null)
+      light.glow(glows[kind] || glows.white, x, y, z, 0, size, 0); // only its flash
     else light.glow(glows[kind] || glows.white, x, y, z, n, size, speed);
   }
 

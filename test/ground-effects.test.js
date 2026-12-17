@@ -5,7 +5,7 @@ import { createNoise } from '../math/noise.js';
 import { createFirePools } from '../rendering/fire-pools.js';
 import { FLAME_KINDS, createFlameSources } from '../rendering/flame-sources.js';
 import { GROUND_MARKS, createGroundMarks } from '../rendering/ground-marks.js';
-import { BURST_GLOWS, createParticleBursts } from '../rendering/particle-bursts.js';
+import { BURST_GLOWS, BURST_SPEEDS, createParticleBursts } from '../rendering/particle-bursts.js';
 import { createSmokeShadows } from '../rendering/smoke-shadows.js';
 
 const SPAWN_FIELDS = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'life', 'size', 'r', 'g', 'b', 'drag', 'grav'];
@@ -72,6 +72,38 @@ test('every kind of burst fills finite particles into the pool it belongs to', (
   bursts.burst('gold', 0, 1, 0, 12, 0.1, 2);
   bursts.burst('gold', 0, 1, 0, 12, 1, 2, 0, 0, false);
   assert.equal(flashes.length, 0, 'sparks and unlit bursts throw no flash');
+});
+
+test('a burst given no speed is thrown at its kind`s own, and a burst of light given none only flashes', () => {
+  const spawn = {},
+    put = [],
+    flashes = [];
+  const bursts = createParticleBursts({
+    spawn,
+    put(pool) {
+      for (const field of SPAWN_FIELDS) assert.ok(Number.isFinite(spawn[field]), `${field} of a particle`);
+      put.push(Math.hypot(spawn.vx, spawn.vy, spawn.vz));
+    },
+    pools: { alpha: 'alpha', additive: 'additive' },
+    groundColor: soil,
+    flash: () => flashes.push(1),
+    random: seeded(11),
+  });
+  for (const kind of Object.keys(BURST_SPEEDS)) {
+    put.length = 0;
+    bursts.burst(kind, 0, 1, 0, 12, 1);
+    assert.ok(put.length >= 12, `${kind} draws as itself`);
+    assert.ok(
+      put.some(speed => speed > 0),
+      `${kind} is thrown out`,
+    );
+  }
+  put.length = 0;
+  flashes.length = 0;
+  bursts.burst('gold', 0, 1, 0, 30, 1);
+  assert.equal(flashes.length, 1, 'it flashes');
+  assert.ok(put.length > 0 && put.length < 30, 'its core, not its motes');
+  assert.ok(put.every(speed => speed === 0));
 });
 
 test('a burst makes the share of its particles the caller allows, and takes a world`s own colours', () => {

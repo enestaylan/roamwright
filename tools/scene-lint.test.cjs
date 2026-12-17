@@ -318,3 +318,29 @@ test('lintCatalog rejects an offered marker whose scene does not exist', () => {
   assert.equal(resolved.report.length, 1, 'a resolved offered marker adds no catalogue row');
   assert.equal(resolved.hasErrors, false);
 });
+
+test('lintScene asks a burst of light with no speed to give one or say it is only a flash', () => {
+  const scene = {
+    id: 'bursts',
+    dur: 10,
+    cast: {},
+    steps: [
+      [1, 'burst', 'dust', [0, 0, 0], 20, 2], // stuff: thrown at its kind's own speed
+      [2, 'burst', 'gold', [0, 0, 0], 20, 1], // BURST
+      [3, 'burst', 'gold', [0, 0, 0], 0, 1], // only a flash, and says so
+      [4, 'burst', 'gold', [0, 0, 0], 20, 1, 3],
+      [5, 'burst', 'glimmer', [0, 0, 0], 8, 1], // BURST: a world's own name for a colour
+    ],
+  };
+  assert.deepEqual(
+    lintScene(scene)
+      .filter(f => f.kind === 'BURST')
+      .map(f => f.t),
+    [2, 5],
+  );
+  const named = lintScene(scene, { burstNeedsSpeed: kind => kind !== 'glimmer' && kind !== 'dust' });
+  assert.deepEqual(
+    named.filter(f => f.kind === 'BURST').map(f => f.t),
+    [2],
+  );
+});

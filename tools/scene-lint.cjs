@@ -3,12 +3,15 @@
 // to flag out-of-order steps or camera keys, overlapping/too-close scene markers, impossible
 // walking/riding speeds, sliding moves, out-of-reach hand actions, long strike run-ins, empty
 // carry poses, unknown acts or poses used as acts, missing/orphaned markers, overlapping standing actors,
-// mid-scene hour shifts, distant or fast cameras, over-fast caption reading speeds, and cues past the scene's duration.
+// mid-scene hour shifts, distant or fast cameras, over-fast caption reading speeds, cues past the scene's duration, and bursts
+// of light given no speed (only their flash shows) that do not say a flash is all they are.
 //
 //   const { lintCatalog, lintMarkers, formatLintReport, parseSceneLintArgs } = require('roamwright/tools/scene-lint.cjs');
 //
 // A world passes its own actor foot/kind lookup functions and verb table as data.
 'use strict';
+
+const { BURST_SPEEDS } = require('../rendering/particle-bursts.js');
 
 /** Default physical and pacing thresholds (metres, seconds, metres/second, chars/second). */
 const DEFAULT_LIMITS = Object.freeze({
@@ -42,7 +45,7 @@ const DEFAULT_LIMITS = Object.freeze({
 
 /** Default finding kinds treated as hard errors (exit 1 when present). */
 const DEFAULT_ERRORS = Object.freeze(
-  new Set(['FAST', 'SLIDE', 'REACH', 'EMPTY', 'ACT', 'OVERLAP', 'HOUR', 'LATE', 'HORSE', 'CAPTIME', 'ORDER', 'MARKER']),
+  new Set(['FAST', 'SLIDE', 'REACH', 'EMPTY', 'ACT', 'OVERLAP', 'HOUR', 'LATE', 'HORSE', 'CAPTIME', 'ORDER', 'MARKER', 'BURST']),
 );
 const HORSE_CUES = new Set(['rear', 'stamp', 'founder', 'bolt', 'lead', 'hold', 'throw', 'body']);
 
@@ -68,6 +71,8 @@ const DEFAULT_VERBS = Object.freeze({
   propMove: 'to',
   propDrop: ['hide', 'lay', 'throw', 'to', 'show'],
   strike: ['attack', 'spring', 'duel'],
+  // [t, 'burst', kind, where, count, size, speed]
+  burst: 'burst',
 });
 
 /**
@@ -128,9 +133,22 @@ function nearestAct(name, actions) {
  * @param {(id: string, cast: object) => Iterable<string>} [options.actorPoses] Pose names the actor can hold; omitted disables pose-as-act diagnostics.
  * @param {Partial<typeof DEFAULT_LIMITS>} [options.limits] Threshold overrides.
  * @param {Partial<typeof DEFAULT_VERBS>} [options.verbs] World-specific verb names and hand-reach table.
+ * @param {(kind: string) => boolean} [options.burstNeedsSpeed] True for a burst kind with no speed of its own, whose step must give
+ *   one or a count of 0 (only its flash); default: a kind without a `BURST_SPEEDS` entry (the bursts of light).
  * @returns {Array<{ kind: string, t: number, text: string }>}
  */
-function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, actorActions, actorPoses, limits = {}, verbs = {} } = {}) {
+function lintScene(
+  event,
+  {
+    isOnFoot = () => true,
+    actorKind = () => undefined,
+    actorActions,
+    actorPoses,
+    limits = {},
+    verbs = {},
+    burstNeedsSpeed = kind => !Object.hasOwn(BURST_SPEEDS, kind),
+  } = {},
+) {
   const cfg = { ...DEFAULT_LIMITS, ...limits };
   const v = { ...DEFAULT_VERBS, ...verbs, handReach: { ...DEFAULT_VERBS.handReach, ...(verbs.handReach || {}) } };
   const moveVerbs = new Set(v.move);
@@ -170,6 +188,8 @@ function lintScene(event, { isOnFoot = () => true, actorKind = () => undefined, 
   for (const s of steps) {
     const [t, verb, who] = s;
     if (t > event.dur + cfg.lateEpsilon) say('LATE', t, `a '${verb}' step at ${t} s, after the scene's ${event.dur} s`);
+    if (verb === v.burst && s[6] == null && s[4] !== 0 && burstNeedsSpeed(s[2]))
+      say('BURST', t, `a '${s[2]}' burst with no speed shows only its flash: give it a speed, or a count of 0 if a flash is all it is`);
     if (verb === v.anchor) known = false;
     else if (verb === v.place) {
       at[who] = [s[3], s[4]];
@@ -566,6 +586,7 @@ function lintMarkers(scenes, { markerOf = defaultMarkerOf, limits = {}, only = [
  * @param {Array<{ id: string, scene: string }>} [options.offeredMarkers=[]] Place markers and the scene each opens.
  * @param {Partial<typeof DEFAULT_LIMITS>} [options.limits] Passed through to `lintScene` and `lintMarkers`.
  * @param {Partial<typeof DEFAULT_VERBS>} [options.verbs] Passed through to `lintScene`.
+ * @param {(kind: string) => boolean} [options.burstNeedsSpeed] Passed through to `lintScene`.
  * @returns {{ report: Array<{ id: string, n: number, dur: number, found: Array<{ kind: string, t: number, text: string }> }>, hasErrors: boolean }}
  */
 function lintCatalog(
@@ -582,6 +603,7 @@ function lintCatalog(
     offeredMarkers = [],
     limits,
     verbs,
+    burstNeedsSpeed,
   } = {},
 ) {
   const unwrap = entry => (entry && entry.event ? entry.event : entry);
@@ -593,7 +615,7 @@ function lintCatalog(
     n: i + 1,
     dur: event.dur,
     found: [
-      ...lintScene(event, { isOnFoot, actorKind, actorActions, actorPoses, limits, verbs }),
+      ...lintScene(event, { isOnFoot, actorKind, actorActions, actorPoses, limits, verbs, burstNeedsSpeed }),
       ...(markerFindings.get(event.id) ?? []),
     ].filter(f => !errorsOnly || errors.has(f.kind)),
   }));
