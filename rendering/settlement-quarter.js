@@ -8,9 +8,11 @@ import { createGroundLookahead } from '../motion/ground-lookahead.js';
 import { fadingOf } from './material-lod.js';
 import { createBlockDissolve, DISSOLVE_MS } from './settlement-dissolve.js';
 import { createBlockWarmer } from './settlement-quarter-warm.js';
+import { createQuarterRest } from './settlement-quarter-rest.js';
 import { createQuarterStager } from './settlement-quarter-stage.js';
 import {
   beginBlockUploads,
+  cellOf,
   deferForBatchRoom,
   dressQuarterBatch,
   packQuarterBatches,
@@ -59,6 +61,9 @@ const unpaced = {
  * @param {object[]} [o.quarters] - The list the quarters are kept in (made here if not given).
  * @param {() => boolean} [o.loading] - Whether the world is behind its loading screen (the blocks' programs are warmed then).
  * @param {object} [o.lookahead] - Where a moving viewer will be (`createGroundLookahead`'s options).
+ * @param {object} [o.rest] - When the viewer is at rest (`createViewerRest`'s options). At rest a block holds what is within reach
+ * of where the viewer stands, and the far reach's budget goes to the nearest blocks of every quarter, whatever way the viewer
+ * came, how many workers built the blocks, in what order and at what frame rate: a place looks the same on every visit.
  * @param {number} [o.dissolveMs] - Milliseconds a batch of blocks dissolves in or out over.
  * @param {number} [o.maxLandingsPerFrame=1] - Maximum worker-built blocks allowed to send or install per live frame across all quarters.
  * @param {number} [o.maxTendsPerFrame=1] - Maximum kit batches per quarter tended ahead of growth per live frame.
@@ -86,6 +91,7 @@ export function createQuarterStream({
   quarters = [],
   loading = () => false,
   lookahead = { seconds: 3, maxDistance: 240, smoothing: 2, jumpDistance: 45, maxGap: 0.5 },
+  rest: restOptions = {},
   dissolveMs = DISSOLVE_MS,
   maxLandingsPerFrame = 1,
   maxTendsPerFrame = 1,
@@ -98,7 +104,8 @@ export function createQuarterStream({
   const pooled = () => !!pool?.pooled();
   const fades = createBlockDissolve({ arriving, ms: dissolveMs }),
     warmBlocks = createBlockWarmer({ loading, now }),
-    { SMALL, SHELL, KEEP, wanted, within, beyond } = blockReach(KIT_KEYS);
+    { SMALL, SHELL, KEEP, wanted, within, beyond } = blockReach(KIT_KEYS),
+    rest = createQuarterRest({ quarters, small: SMALL, rest: restOptions });
   const FAR_JOBS = 6, // blocks built without their small parts at a time: the nearer blocks asked for meanwhile are not kept waiting behind many
     SWAP = 100, // metres nearer than the farthest shell a block kept waiting by the card's budget must be for that shell to make room for it
     DEFAULT_SHELL_BYTES = 1.2e6, // fallback residency estimate while a shell job is in flight before its first measured build
@@ -142,6 +149,7 @@ export function createQuarterStream({
       this.tris = 0;
       this.outright = false; // blocks let go now are let go at once, without dissolving out (the viewer has just arrived)
       this.tendCursor = 0;
+      this.floor = Infinity; // at rest, metres to its own nearest block wanted in a shell it lacks, not being built (nearest)
       quarters.push(this);
     }
     addBatch(material, kind) {
@@ -151,34 +159,7 @@ export function createQuarterStream({
       return batch;
     }
     add(spec, ids) {
-      const cs = this.cs,
-        gx = Math.floor(spec.x / cs),
-        gz = Math.floor(spec.z / cs),
-        k = gx + ':' + gz;
-      let c = this.cells.get(k);
-      if (!c) {
-        // d: metres from the viewer when last looked at, rank: from where the viewer will be (nearest); held: a bit for each kind of
-        // the kit built (KIT_KEYS's order); lean: its shell was built lean; pieces: [batch, id, kind, triangles, bytes] of each built
-        // kind that has any; fading: its own meshes while what was built last dissolves in; replaced: the town's simple houses
-        // under it are hidden; bytes: their charge against the streaming budget
-        c = {
-          quarter: this,
-          specs: [],
-          ids: [],
-          x: (gx + 0.5) * cs,
-          z: (gz + 0.5) * cs,
-          d: 0,
-          rank: 0,
-          held: 0,
-          lean: false,
-          pieces: [],
-          fading: null,
-          replaced: false,
-          bytes: 0,
-        };
-        this.cells.set(k, c);
-        this.list.push(c);
-      }
+      const c = cellOf(this, spec);
       c.specs.push(spec);
       for (const id of ids) c.ids.push(id);
     }
@@ -194,11 +175,11 @@ export function createQuarterStream({
     within(c) {
       return within(this, c);
     }
-    wanted(c) {
-      return wanted(this, c);
+    wanted(c, keep = 1) {
+      return wanted(this, c, keep);
     }
-    beyond(c) {
-      return beyond(this, c);
+    beyond(c, keep = 1) {
+      return beyond(this, c, keep);
     }
     // The nearest block that is wanted in kinds it lacks, or again, and is not being built (a block without its small parts only
     // while few such are being built and, unless it is a shell built again lean, which lightens the card, while the card holds
@@ -207,12 +188,17 @@ export function createQuarterStream({
     // viewer, or when the card holds a block's bytes or more over the budget, so that it is not asked for again at once. What a
     // block is wanted in goes by its distance from the viewer (cx, cz); which is nearest and farthest, by its distance from where a
     // moving viewer will be (lx, lz), so that a flyer's budget goes to the blocks ahead before those left behind.
-    nearest(cx, cz, lx = cx, lz = cz, moving = false) {
+    // A viewer at rest (still) keeps no margins: a block holds what is within reach, and while the budget binds, a shell is begun
+    // for no block farther than the nearest such block of every quarter (settlement-quarter-rest.js), so that what the card holds
+    // is the same whatever way the viewer came and however fast blocks were built.
+    nearest(cx, cz, lx = cx, lz = cz, moving = false, still = false) {
       const budgetBytes = reach.far?.bytes,
         effectiveBytes = blockBytes + pendingBytes,
-        busy = shellJobs >= FAR_JOBS;
+        busy = shellJobs >= FAR_JOBS,
+        keep = still ? 0 : 1,
+        ordered = still && !!budgetBytes;
       if (budgetBytes) {
-        const lowWater = budgetBytes - Math.max(BUDGET_HYSTERESIS_MIN, budgetBytes * BUDGET_HYSTERESIS_SHARE);
+        const lowWater = still ? budgetBytes : budgetBytes - Math.max(BUDGET_HYSTERESIS_MIN, budgetBytes * BUDGET_HYSTERESIS_SHARE);
         if (effectiveBytes >= budgetBytes) overBudget = true;
         else if (effectiveBytes < lowWater) overBudget = false;
       } else overBudget = false;
@@ -222,6 +208,7 @@ export function createQuarterStream({
       let best = null,
         bd = Infinity,
         waiting = Infinity, // metres from (lx, lz) to the nearest block the budget keeps waiting
+        floor = Infinity, // at rest: metres to the nearest block wanted in a shell it lacks
         farthest = null; // the farthest block that holds its shell alone
       for (const c of this.list) {
         const dx = cx - c.x,
@@ -231,14 +218,19 @@ export function createQuarterStream({
           rank = (c.rank = Math.sqrt(ax * ax + az * az)); // not Math.hypot, whose numbers are made anew at every call: this runs every frame
         c.d = Math.sqrt(dx * dx + dz * dz);
         if (c.held && !c.building) {
-          const gone = this.beyond(c) & c.held;
+          const gone = this.beyond(c, keep) & c.held;
           if (gone) this.drop(c, gone);
         }
         if (c.building || c.fading) continue;
         if (c.held && !(c.held & SMALL) && rank > (farthest?.rank ?? 0)) farthest = c;
-        if (rank >= bd) continue;
-        const want = this.wanted(c);
+        if (rank >= bd && !(ordered && rank < floor)) continue;
+        const want = this.wanted(c, keep);
         if (!want) continue;
+        if (ordered && !(want & SMALL) && !(c.held & SHELL)) {
+          floor = Math.min(floor, rank);
+          if (rank > rest.floor()) continue; // a nearer block, of this quarter or another, is given the budget first
+        }
+        if (rank >= bd) continue;
         // While moving, avoid tearing down and re-uploading an already-resident full shell into a lean shell,
         // and do not start brand-new far-shell builds strictly behind the camera while flying away from them.
         if (moving && !(want & SMALL)) {
@@ -251,7 +243,9 @@ export function createQuarterStream({
         bd = rank;
         best = c;
       }
+      this.floor = floor;
       if (
+        !still &&
         farthest &&
         (farthest.rank > waiting + SWAP ||
           (budgetBytes && blockBytes - farthest.bytes >= budgetBytes && farthest.rank > this.smallD + KEEP))
@@ -302,10 +296,10 @@ export function createQuarterStream({
       return sum;
     }
     // Worker requests overlap; dispatch, fallback build and ordered installation stay budgeted per frame.
-    update(cx, cz, lx, lz, atOnce, landingBudget = null, moving = false) {
+    update(cx, cz, lx, lz, atOnce, landingBudget = null, moving = false, still = false) {
       tendQuarterBatches(this, KIT_KEYS, { atOnce, maxTendsPerFrame, tendBytes: TEND_BYTES, frameFull, shareLeft, countHanded });
       this.outright = atOnce;
-      for (let next = this.nearest(cx, cz, lx, lz, moving); next; next = this.nearest(cx, cz, lx, lz, moving))
+      for (let next = this.nearest(cx, cz, lx, lz, moving, still); next; next = this.nearest(cx, cz, lx, lz, moving, still))
         if (!startBlock.call(this, next, !atOnce)) break;
       if (!this.job) return;
       let finished = 0,
@@ -462,17 +456,23 @@ export function createQuarterStream({
       at = now(),
       ahead = aheadOf(x, z, at / 1000),
       above = reach.far ? Math.max(0, y - ground(x, z)) : 0,
-      atOnce = !anyFrameDrawn();
+      atOnce = !anyFrameDrawn(),
+      budgetBytes = reach.far?.bytes,
+      still = rest.look(x, y, z, at, !!budgetBytes);
     landingBudget.left = atOnce ? Infinity : maxLandingsPerFrame;
     fades.stepLeave(at);
-    const moving = Math.abs(ahead.x - x) + Math.abs(ahead.z - z) > 1;
+    // at rest the blocks rank by where the viewer stands, not by where a lookahead still easing to it puts it
+    const lx = still ? x : ahead.x,
+      lz = still ? z : ahead.z,
+      moving = !still && Math.abs(ahead.x - x) + Math.abs(ahead.z - z) > 1;
     for (let i = 0; i < quarters.length; i++) {
       const q = quarters[(firstQuarter + i) % quarters.length];
       q.fit(above);
-      q.update(x, z, ahead.x, ahead.z, atOnce, landingBudget, moving);
+      q.update(x, z, lx, lz, atOnce, landingBudget, moving, still);
       q.pack(moving);
     }
     if (quarters.length) firstQuarter = (firstQuarter + 1) % quarters.length;
+    if (still && budgetBytes) rest.settle(budgetBytes, blockBytes, pendingBytes);
     fades.stepArrive(at);
   }
   const prepareQuarters = createQuarterStager({
