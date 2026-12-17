@@ -25,6 +25,7 @@ import { FLAME_KINDS, createFlameSources } from 'roamwright/rendering/flame-sour
 import { perspectivePointScale } from 'roamwright/rendering/viewport.js';
 import { createSkyBodies } from 'roamwright/rendering/sky-bodies.js';
 import { createLashingChains } from 'roamwright/rendering/lashing-chains.js';
+import { createCrumble } from 'roamwright/rendering/crumble.js';
 import { initExample } from './stage.js';
 
 const { canvas, renderer, camera, scene, worldGroup, fxScene, seed, random, noise, hash, shapes } = initExample({
@@ -272,6 +273,43 @@ const BURSTS = [
 let nextBurst = 4.5,
   burstIndex = 0;
 
+// A stone column at the camp's edge that crumbles where it stands, its chunks falling to dust and rubble round its foot, and
+// stands again a few seconds after.
+const COLUMN = { x: 2, z: 3, radius: 0.36, height: 6.4 },
+  columnStone = new THREE.MeshStandardMaterial({ color: 0xd8cdb8, roughness: 0.82 }),
+  column = new THREE.Mesh(new THREE.CylinderGeometry(COLUMN.radius, COLUMN.radius * 1.06, COLUMN.height, 20), columnStone),
+  crumble = createCrumble({
+    radius: COLUMN.radius,
+    height: COLUMN.height,
+    material: new THREE.MeshStandardMaterial({ roughness: 0.9 }),
+    colours: [0xd8cdb8, 0xc9bda6, 0xb8ab94],
+    seed,
+  });
+const columnFoot = groundAt(COLUMN.x, COLUMN.z);
+column.position.set(COLUMN.x, columnFoot + COLUMN.height / 2, COLUMN.z);
+column.castShadow = column.receiveShadow = true;
+crumble.mesh.position.set(COLUMN.x, columnFoot, COLUMN.z);
+worldGroup.add(column, crumble.mesh);
+let standAgain = -1;
+function crumbleColumn() {
+  crumble.start();
+  bursts.burst('dust', COLUMN.x, columnFoot + COLUMN.height * 0.6, COLUMN.z, 60, 2.2, 2.5);
+  standAgain = -1;
+}
+function tendColumn(dt) {
+  if (crumble.update(dt)) {
+    column.visible = crumble.holding();
+    if (!column.visible && standAgain < 0) {
+      standAgain = clock + crumble.duration + 4;
+      bursts.burst('dust', COLUMN.x, columnFoot + 0.4, COLUMN.z, 50, 2.6, 1.6);
+    }
+  } else if (standAgain > 0 && clock > standAgain) {
+    crumble.reset();
+    column.visible = true;
+    standAgain = -1;
+  }
+}
+
 function fireBurst() {
   const [kind, mark, n, size, speed] = BURSTS[burstIndex++ % BURSTS.length],
     x = campCenter.x + (random() - 0.5) * 14,
@@ -337,6 +375,7 @@ const rig = createOrbitCamera({
 });
 
 document.querySelector('#burst').addEventListener('click', fireBurst);
+document.querySelector('#crumble').addEventListener('click', crumbleColumn);
 const sunsBtn = document.querySelector('#twin-suns');
 sunsBtn.addEventListener('click', () => {
   twinSuns.mesh.visible = !twinSuns.mesh.visible;
@@ -410,6 +449,7 @@ function stepSim(dt) {
     fireBurst();
     nextBurst = clock + 4.5 + random() * 3.5;
   }
+  tendColumn(dt);
   shakeCamera(shake, camera.position, dt);
   lights.update(dt, 1 - daylight);
   marks.update(dt);
