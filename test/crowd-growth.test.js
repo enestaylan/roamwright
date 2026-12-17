@@ -158,8 +158,11 @@ test('appendCrowdBatches grows in place across sequential sets, preserves existi
 
   // Append 3: push past CROWD_POSE_ROWS so fold grows from 1 -> 2 while keeping flat row offsets identical.
   registerCrowd(crowds, makePeople(CROWD_POSE_ROWS, 500), [0x557744], 0, 0, 120, 'city', { groundAt: () => 0 });
-  const appendPlan3 = rowsAtOnce(batches.crowdRowsAppend(crowds.slice(3)));
-  [...batches.sendPoseAppend(appendPlan3)];
+  const appendPlan3 = rowsAtOnce(batches.crowdRowsAppend(crowds.slice(3))),
+    before3 = batches.poseTexture.image.data.slice(0, 220 * CROWD_POSE_WIDTH * 4),
+    bands3 = [...batches.sendPoseAppend(appendPlan3)];
+  assert.ok(bands3.filter(b => typeof b === 'number').length > 4, 'the 220 rows copied a band of 64 at a time, then sent');
+  assert.deepEqual(appendPlan3.texture.image.data.subarray(0, 220 * CROWD_POSE_WIDTH * 4), before3, 'rows copied verbatim across bands');
   batches.appendCrowdBatches(fars(), crowds, appendPlan3);
   assert.equal(after1.poseFold, 2, 'pose fold doubled cleanly past CROWD_POSE_ROWS');
   assert.equal(crowds[3].list[0].row, 220);
