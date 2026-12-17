@@ -4,6 +4,8 @@
  */
 import * as THREE from 'three';
 import { hang, knot, nearFallRings, plait } from './hair-gathers.js';
+import { LAID } from './figure-hair-far.js';
+import { POINT } from './hair-patch.js';
 import { sstep, TAU } from '../math/scalar.js';
 
 const FALL_LONG = 0.35,
@@ -46,6 +48,32 @@ function nearFall(patch, rings, colour, salt, hash) {
       tone: (v, a) => (0.9 + 0.12 * hash(Math.round(a * 5), 3, salt)) * (1 - LOCK_SHADE * (1 - lock(a)) ** 1.5 * sstep(0.05, 0.45, v)),
     },
   );
+}
+
+// Lays out the long hair of a figure that lies on its back (a look's `laid`), as the far fall is laid (figure-hair-far.js LAID):
+// every point of the patch from point `first` on that lies below the fall's top (fallen: nearFallRings's) is turned up past
+// the crown and pressed onto the ground under the back of the head, its outside up. Its normals turn with it.
+function layFall(patch, first, fallen) {
+  const { points } = patch,
+    [top, , rz, cz] = fallen.rings[0],
+    ground = cz - rz - LAID.under;
+  for (let p = first * POINT; p < points.length; p += POINT) {
+    const y = points[p + 1];
+    if (y >= top) continue;
+    const below = top - y,
+      wide = 1 + LAID.fan * below,
+      out = Math.max(0, fallen.at(y)[2] - points[p + 2]), // how far behind the fall's middle it lies
+      nx = points[p + 3] / wide,
+      ny = -points[p + 4],
+      nz = -points[p + 5] / LAID.flat,
+      n = Math.hypot(nx, ny, nz) || 1;
+    points[p] *= wide;
+    points[p + 1] = top + below;
+    points[p + 2] = ground + LAID.flat * out;
+    points[p + 3] = nx / n;
+    points[p + 4] = ny / n;
+    points[p + 5] = nz / n;
+  }
 }
 
 // What a tied cut gathers behind the head. fig.HY is the height of the head's middle.
@@ -123,4 +151,4 @@ function nearTie(patch, fig, head, style, mass) {
       );
 }
 
-export { nearFall, nearFallRings, nearTie };
+export { layFall, nearFall, nearFallRings, nearTie };

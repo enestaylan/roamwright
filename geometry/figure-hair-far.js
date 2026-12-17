@@ -40,20 +40,34 @@ function fallShape(fig, cut) {
   return { rings, end };
 }
 
-// The fall as one sheet.
+// Long hair laid out under a figure that lies on its back (a look's `laid`): what would hang below the fall's top is turned up
+// past the crown instead and pressed flat on the ground under the back of the head, fanning out `fan` of its width more for
+// each metre it reaches, pressed to `flat` of its depth, and `under` metres below the hair at the back of the head.
+const LAID = { fan: 1.6, flat: 0.28, under: 0.004 };
+
+// The rings of a fall laid out (LAID), from the fall's: each as far past the top as the fall's hangs below it, flat on the
+// ground, its middle on the ground (the sheet is drawn round the front half, so it bows up from the ground and faces up).
+const laidRings = rings => {
+  const [top, , rz, cz] = rings[0],
+    ground = cz - rz - LAID.under;
+  return rings.map(([y, rx, depth]) => [2 * top - y, rx * (1 + LAID.fan * (top - y)), depth * LAID.flat, ground]);
+};
+
+// The fall as one sheet: down the back, or laid out past the crown.
 function fall(fig, cut) {
   const { body, hair } = fig,
     { rings } = fallShape(fig, cut),
-    A0 = Math.PI + 0.1,
-    A1 = TAU - 0.1;
+    laid = !!fig.L.laid,
+    A0 = laid ? 0.1 : Math.PI + 0.1,
+    A1 = laid ? Math.PI - 0.1 : TAU - 0.1;
   loft(
     body,
     0,
     0,
     0,
-    rings.map(r => [r[0], r[1], r[2], 0, r[3], hair, 1, 0, sstep(1.4, 1.5, r[0])]),
+    (laid ? laidRings(rings) : rings).map(r => [r[0], r[1], r[2], 0, r[3], hair, 1, 0, sstep(1.4, 1.5, r[0])]),
     12,
-    { a0: A0, a1: A0 + (A1 - A0), fold: (v, a) => 1 + 0.05 * Math.cos(a * 17) + v * 0.05 * Math.cos(a * 9) },
+    { a0: A0, a1: A1, fold: (v, a) => 1 + 0.05 * Math.cos(a * 17) + v * 0.05 * Math.cos(a * 9) },
   );
 }
 
@@ -155,4 +169,4 @@ function farHair(fig, head) {
   tie(fig, head, style);
 }
 
-export { OVER, bind, fall, fallShape, farHair };
+export { LAID, OVER, bind, fall, fallShape, farHair };

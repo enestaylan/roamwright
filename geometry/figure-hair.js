@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { dim } from '../math/color.js';
 import { lerp, sstep, TAU } from '../math/scalar.js';
 import { OVER, bind, fall, fallShape, farHair } from './figure-hair-far.js';
-import { nearFall, nearFallRings, nearTie } from './figure-hair-hangs.js';
+import { layFall, nearFall, nearFallRings, nearTie } from './figure-hair-hangs.js';
 import { growMass, hairPatch, massOf, roundPole, shellOf } from './figure-hair-patch.js';
 import { drawLock, hangLock, layLock } from './hair-locks.js';
 
@@ -304,6 +304,7 @@ function nearHair(fig, head) {
   });
   if (cut.roots) locks(fig, head, patch, cut, mass, fallen);
   if (fallen) nearFall(patch, fallen.rings, dim(hair, UNDER), seed & 1023, fig.kit.hash);
+  if (fallen && fig.L.laid) layFall(patch, 0, fallen);
   bind(fig, head, style);
   nearTie(patch, fig, head, style, mass);
   hairPatch(body, patch.points, patch.triangles);
@@ -317,8 +318,10 @@ function growHair(fig, head, underHelm = false) {
     if (!cut.falls) return '';
     if (fig.lod) fall(fig, cut);
     else {
-      const patch = { points: [], triangles: [] };
-      nearFall(patch, fallShape(fig, cut).rings, fig.hair, fig.seed & 1023, fig.kit.hash);
+      const patch = { points: [], triangles: [] },
+        { rings } = fallShape(fig, cut);
+      nearFall(patch, rings, fig.hair, fig.seed & 1023, fig.kit.hash);
+      if (fig.L.laid) layFall(patch, 0, nearFallRings(rings, rings[0]));
       hairPatch(fig.body, patch.points, patch.triangles);
     }
   } else if (fig.lod) farHair(fig, head);
