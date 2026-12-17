@@ -169,10 +169,11 @@ export function createCourtyardRoof({ U, kitPush, kitPop, palette, parts, domes 
       if (free(0, lz, 0.3) && (!shelter || Math.abs(lz - shelter.z) > shelter.d / 2 + 0.3)) {
         for (const x of [lx0, lx1]) kit.wood.add(U.cyl6, look.timber, TRS(x, h, lz, 0.06, 1.9, 0.06));
         kit.cloth.add(U.box, [0.03, 0.03, 0.03], TRS(0, h + 1.85, lz, lx1 - lx0, 0.02, 0.02));
-        const nl = 3 + ((R() * 4) | 0);
+        // many small pieces with gaps between them, so that no few broad cloths side by side read as a banner's bands
+        const nl = 5 + ((R() * 5) | 0);
         for (let q = 0; q < nl; q++) {
-          const cw = 0.4 + R() * 0.5,
-            ch = 0.5 + R() * 0.6;
+          const cw = (0.45 + R() * 0.35) * Math.min(0.62, (lx1 - lx0) / nl),
+            ch = 0.3 + R() * 0.45;
           kit.cloth.add(
             U.box,
             C(pickR(R, look.washing), 0.1, R),

@@ -26,6 +26,9 @@ import { nearestPathPoint, pathBox, pathSections } from './path-field.js';
  * @property {number} [inletRise] - Metres above the receiving lake over which raised riverbanks taper into its bed.
  * @property {[number, number][]} pts - Its line from source to mouth, as X/Z points.
  * @property {[number, number]} level - The water's level at its source and at its mouth.
+ * @property {{ side: -1 | 1, t: [number, number] }} [dryBank] - A stretch of it (fractions of its length, from source to mouth) whose
+ * one bank nobody waters: `side` the side of its line, from source to mouth, as {@link onDryBank} reads it (1 on its right
+ * looking downstream in X/Z, -1 on its left), where an open plain's grass runs down to the water.
  * @property {[number, number][]} [marks] - Intermediate [fraction of channel length, water elevation] pairs in increasing fraction order, strictly between the source and mouth. Levels interpolate linearly between marks.
  * @property {number} width - Metres across at its full width.
  * @property {number} depth - Metres its channel is cut under the water.
@@ -125,6 +128,7 @@ export const LAND_WATERS_SHAPE = {
  * colours bare rock and grows nothing).
  * @property {{ lake: number }} found - Of the place last carved: the level of the lake it lies in, or -Infinity.
  * @property {(x: number, z: number, reach: number) => number} bankDistance - Metres from a place to the nearest river's bank within `reach` of its middle; Infinity beyond.
+ * @property {(x: number, z: number, reach: number) => boolean} onDryBank - Whether the nearest river within `reach` of a place has it on a stretch's bank nobody waters (its `dryBank`).
  * @property {(x: number, z: number) => number} watersideAt - How near water a place is, 0 to 1: the banks of the rivers and the shores of the lakes (not of a bare one).
  * @property {(channel: object, x: number, z: number) => number} levelAt - The level of a river's water at the point of its line nearest (x, z).
  * @property {object[]} channels - The rivers laid out, each with its smoothed `line`, its `level(t)` along it (0 source, 1 mouth), its `mouth`, and `mouthT`, how far along its `line` (which runs on past the mouth into a sea) the mouth lies.
@@ -352,6 +356,18 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     for (const c of channels) if (nearestPathPoint(c, x, z, reach, near)) d = Math.min(d, near.d - c.width * 0.5);
     return d;
   }
+  function onDryBank(x, z, reach) {
+    if (!channels.some(c => c.dryBank)) return false;
+    let best = Infinity,
+      dry = false;
+    for (const c of channels)
+      if (nearestPathPoint(c, x, z, reach, near) && near.d < best) {
+        best = near.d;
+        const D = c.dryBank;
+        dry = !!D && near.side === D.side && near.t >= D.t[0] && near.t <= D.t[1];
+      }
+    return dry;
+  }
   // How near water a place is, 0..1: the banks of the rivers and the shores of the lakes (not of a bare one, where nothing grows).
   function watersideAt(x, z) {
     let wet = 0;
@@ -369,7 +385,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     nearestPathPoint(c, x, z, Infinity, near);
     return c.level(Math.min(1, near.t / c.mouthT));
   }
-  return { layOut, carve, found, bankDistance, watersideAt, levelAt, channels };
+  return { layOut, carve, found, bankDistance, onDryBank, watersideAt, levelAt, channels };
 }
 
 /**
