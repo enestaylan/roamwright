@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { createTreeImpostorBatch, createTreeImpostorMaterial } from './tree-impostor.js';
 import { ensureInstanceMetadata, lodOf } from './cell-lod-cell.js';
+import { computeInstancedBox, computeInstancedSphere } from './instanced-bounds.js';
 
 // Prepares the level of detail for a batching: notes the atlas, lays the table of what is shown out afresh, and gives each
 // instanced cell its slots in it where copies are shown one by one.
@@ -105,8 +106,10 @@ function addFarBatch(lod, { lo, casts, cells: list }, parent, cache) {
     mesh.userData.partShown = true;
   }
   mesh.matrixAutoUpdate = false;
-  mesh.computeBoundingSphere();
-  if (geometry.boundingBox || geometry.attributes?.position?.array) mesh.computeBoundingBox();
+  // read from the instance matrices as they lie: Three's own loops copied each of a land's tens of thousands of far copies
+  // into a matrix and each corner into a vector, the longest part of the land's batching
+  computeInstancedSphere(mesh);
+  if (geometry.boundingBox || geometry.attributes?.position?.array) computeInstancedBox(mesh);
   parent.add(mesh);
   lod.batches.push(mesh);
 }
