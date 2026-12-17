@@ -21,7 +21,15 @@ export function vertexLayoutKey(geometry, object) {
   for (const name in attributes) {
     const attribute = attributes[name];
     const store = attribute.array ?? attribute.data?.array;
-    key += (key ? ',' : '') + name + attribute.itemSize + (attribute.normalized ? 'n' : '') + (store?.constructor?.name ?? attribute.type);
+    // a view of fewer numbers than each vertex stores (a padded colour) is laid out by its stride as well
+    const stride = attribute.isInterleavedBufferAttribute ? '/' + (attribute.data.stride ?? attribute.data.itemSize) : '';
+    key +=
+      (key ? ',' : '') +
+      name +
+      attribute.itemSize +
+      stride +
+      (attribute.normalized ? 'n' : '') +
+      (store?.constructor?.name ?? attribute.type);
   }
   if (geometry.index) key += '|index';
   if (object.isInstancedMesh) {

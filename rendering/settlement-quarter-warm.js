@@ -5,6 +5,7 @@
 // target on a first visit. Drawn here, those are built behind the screen. A second into play the triangles are hidden: a quarter
 // raised later has its pipelines built already, or built as its first block is.
 import * as THREE from 'three';
+import { paddedColour } from '../geometry/geometry-view.js';
 import { vertexLayoutKey } from './pixel-draw.js';
 
 /** Milliseconds of play the warming triangles are still drawn for. */
@@ -66,7 +67,7 @@ export function createPackedMaterialWarmer({ loading = () => false, now = () => 
       speck = new THREE.BufferGeometry();
       speck.setAttribute('position', new THREE.Float32BufferAttribute(9, 3));
       speck.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12), 4, true));
-      speck.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(12), 4, true));
+      speck.setAttribute('color', paddedColour(new Uint8Array(12)));
       speck.setAttribute('aTag', new THREE.Float32BufferAttribute(3, 1));
     }
     const geo = geometry ?? speck;

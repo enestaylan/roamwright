@@ -4,7 +4,7 @@ import { BoxGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Scene, Vector3 
 import { createNoise, createUnitShapes, GeometryBuilder, geometryOf, mulberry32 } from '../index.js';
 import { cardOnly } from '../geometry/card-only.js';
 import { geometryView, sphereOf } from '../geometry/builder.js';
-import { boxOf } from '../geometry/geometry-view.js';
+import { attributeStore, boxOf } from '../geometry/geometry-view.js';
 import { createInstanceVisibility } from '../geometry/instance-visibility.js';
 import { trackWorldMatrices } from '../rendering/world-matrices.js';
 
@@ -28,8 +28,20 @@ test('packed buffers reconstruct the triangle bounds and normalized colors', () 
   const bounds = sphereOf(buffers.position);
   const mesh = geometryOf(buffers, bounds);
   assert.equal(mesh.getAttribute('position').count, 36);
-  assert.equal(mesh.getAttribute('color').normalized, true);
-  assert.equal(mesh.getAttribute('color').itemSize, 4);
+  // a padded colour is drawn as the three components it is, at its four-byte stride (no vertex-alpha program of its own)
+  const colour = mesh.getAttribute('color');
+  assert.equal(colour.normalized, true);
+  assert.equal(colour.itemSize, 3);
+  assert.equal(colour.isInterleavedBufferAttribute, true);
+  assert.equal(colour.data.stride, 4);
+  assert.equal(colour.data.array, buffers.color);
+  assert.deepEqual(
+    [colour.getX(0), colour.getY(0), colour.getZ(0)].map(c => Math.round(c * 255)),
+    [...buffers.color.slice(0, 3)],
+  );
+  assert.equal(buffers.color[3], 255);
+  assert.equal(attributeStore(colour).width, 4);
+  assert.equal(attributeStore(mesh.getAttribute('position')).width, 3);
   assert.deepEqual(bounds.slice(0, 3), [2, 1, -1]);
   assert.equal(mesh.boundingSphere.radius, Math.sqrt(6));
   assert.deepEqual(mesh.boundingBox.min.toArray(), [0, 0, -2]);

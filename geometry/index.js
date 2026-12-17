@@ -5,7 +5,7 @@
 
 // ── Context, math & core geometry ────────────────────────────────────────
 export { GB as GeometryBuilder, flatNormals, geometryOf, padParts } from './builder.js';
-export { releaseRetainedArrays, retainUploadedArrays } from './geometry-view.js';
+export { attributeOver, attributeStore, paddedColour, releaseRetainedArrays, retainUploadedArrays } from './geometry-view.js';
 export { quadIndices, quadParts } from './quad-parts.js';
 export { cardOnly } from './card-only.js';
 export { clusterTriangleMesh } from './vertex-cluster.js';

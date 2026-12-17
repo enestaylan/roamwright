@@ -40,8 +40,6 @@ const unpaced = {
  * @param {{ value: number }} o.arriving - The share of their pixels the dissolving-in materials draw, which the stream writes.
  * @param {(material: import('three').Material, share?: { value: number }) => import('three').Material} [o.fading] - The
  * dissolving copy of a material, drawing `share` of its pixels (`arriving` when not given; `fadingOf` of `material-lod.js`).
- * @param {(material: import('three').Material) => import('three').Material} [o.blockMaterial] - The material a block's
- * padded arrays are drawn in (a twin of the kit's that reads a four-byte colour); the material itself if not given.
  * @param {Function} o.PieceBatch - The renderer's batch class (`createPieceBatch`).
  * @param {number} [o.batchOptions] - The batches' growth (`TIGHT` of `piece-batch.js`).
  * @param {import('three').Camera} o.camera - The viewer.
@@ -75,7 +73,6 @@ export function createQuarterStream({
   materials,
   arriving,
   fading = (material, share = arriving) => fadingOf(material, share),
-  blockMaterial = material => material,
   PieceBatch,
   batchOptions,
   camera,
@@ -128,9 +125,9 @@ export function createQuarterStream({
       this.leaving = {}; // the blocks let go, while they dissolve out
       for (const kind of KIT_KEYS) {
         const material = this.materialOf(kind);
-        this.batches[kind] = this.addBatch(blockMaterial(material), kind);
-        this.arriving[kind] = this.batches[kind].materialView(blockMaterial(fading(material)));
-        this.leaving[kind] = this.batches[kind].materialView(blockMaterial(fading(material, fades.leavingShare)));
+        this.batches[kind] = this.addBatch(material, kind);
+        this.arriving[kind] = this.batches[kind].materialView(fading(material));
+        this.leaving[kind] = this.batches[kind].materialView(fading(material, fades.leavingShare));
       }
       warmBlocks(this);
       this.cs = o.cell || 40;

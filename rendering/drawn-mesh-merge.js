@@ -1,6 +1,7 @@
 // One main-camera snapshot of meshes and piece batches merged by exact material, for the draw-work probe
 // (`perf-probe-draws.js`): the same drawn triangles in fewer main-pass submissions, while the originals keep the shadow passes.
 import * as THREE from 'three';
+import { attributeOver, attributeStore } from '../geometry/geometry-view.js';
 import { geometryMergeLayout, mergedGroup } from './static-mesh-merge.js';
 
 function arrayType(gl, type) {
@@ -30,16 +31,18 @@ function gpuArray(gl, attribute) {
  * @param {WebGL2RenderingContext} gl Context owning any GPU-only attributes.
  * @param {THREE.BufferGeometry} geometry Source geometry.
  * @param {Map<THREE.BufferGeometry, object>} cache Per-probe source-array cache.
- * @returns {{ attributes: Map<string, { array: TypedArray, itemSize: number, normalized: boolean }>, index: TypedArray | null }}
+ * @returns {{ attributes: Map<string, { array: TypedArray, width: number, itemSize: number, normalized: boolean }>, index: TypedArray | null }}
+ *   `width` numbers stored to a vertex, of which the attribute draws `itemSize`.
  */
 export function sourceArrays(gl, geometry, cache) {
   let held = cache.get(geometry);
   if (held) return held;
   const attributes = new Map();
   for (const [name, attribute] of Object.entries(geometry.attributes)) {
-    const array = attribute.array ?? (attribute.isGLBufferAttribute ? gpuArray(gl, attribute) : null);
+    const { store, array: held, width } = attributeStore(attribute),
+      array = held ?? (store.isGLBufferAttribute ? gpuArray(gl, store) : null);
     if (!array) throw new Error('A drawn mesh merge needs retained CPU arrays or a GPU buffer');
-    attributes.set(name, { array, itemSize: attribute.itemSize, normalized: attribute.normalized });
+    attributes.set(name, { array, width, itemSize: attribute.itemSize, normalized: attribute.normalized });
   }
   let index = null;
   if (geometry.index) {
@@ -68,7 +71,7 @@ export function sourceArrays(gl, geometry, cache) {
 export function drawnGeometry(renderer, mesh, ranges, parent, cache, relative) {
   const source = sourceArrays(renderer.getContext(), mesh.geometry, cache),
     sourcePosition = source.attributes.get('position'),
-    sourceVertices = sourcePosition.array.length / sourcePosition.itemSize,
+    sourceVertices = sourcePosition.array.length / sourcePosition.width,
     held = source.index ? source.index.length : sourceVertices,
     corners = [];
   for (const [start, count] of ranges) {
@@ -92,11 +95,11 @@ export function drawnGeometry(renderer, mesh, ranges, parent, cache, relative) {
   }
   const geometry = new THREE.BufferGeometry();
   for (const [name, attribute] of source.attributes) {
-    const array = new attribute.array.constructor(used.length * attribute.itemSize);
+    const width = attribute.width,
+      array = new attribute.array.constructor(used.length * width);
     for (let at = 0; at < used.length; at++)
-      for (let component = 0; component < attribute.itemSize; component++)
-        array[at * attribute.itemSize + component] = attribute.array[used[at] * attribute.itemSize + component];
-    geometry.setAttribute(name, new THREE.BufferAttribute(array, attribute.itemSize, attribute.normalized));
+      for (let component = 0; component < width; component++) array[at * width + component] = attribute.array[used[at] * width + component];
+    geometry.setAttribute(name, attributeOver(array, width, attribute.itemSize, attribute.normalized));
   }
   const IndexArray = used.length > 65535 ? Uint32Array : Uint16Array;
   geometry.setIndex(new THREE.BufferAttribute(new IndexArray(indices), 1));

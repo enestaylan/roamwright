@@ -8,7 +8,7 @@
 <script type="module">
   import * as THREE from 'three';
   import { quadParts } from '../geometry/quad-parts.js';
-  import { geometryOf } from '../geometry/builder.js';
+  import { GB, geometryOf } from '../geometry/builder.js';
   import { createPieceBatch } from '../rendering/piece-batch.js';
 
   const { fadingOf } = await import('../rendering/material-lod.js');
@@ -291,6 +291,41 @@
         reference.children.forEach(mesh => mesh.geometry.dispose());
         material.dispose();
       }
+    }
+    {
+      // Padded colours (four bytes to a vertex on the card) in a batch draw as their three-byte twins do as plain meshes,
+      // through the same program: through growth, a piece let go and packing.
+      renderer.extensions.has = hasExtension;
+      const Batch = createPieceBatch({ renderer, camera });
+      const material = new THREE.MeshBasicMaterial({ vertexColors: true });
+      const scene = new THREE.Scene(), reference = new THREE.Scene();
+      const batch = new Batch(material, 0, 0, undefined, true);
+      batch.tend();
+      scene.add(batch);
+      const box = (x, colour, pad) => {
+        const stone = new GB();
+        stone.box(x, 0, 0, 0.7, 0.7, 0.1, colour);
+        return geometryOf(stone.parts(true, pad));
+      };
+      const ids = [];
+      [[-1.2, [0.9, 0.3, 0.2]], [0, [0.2, 0.8, 0.4]], [1.2, [0.3, 0.4, 0.95]]].forEach(([x, colour]) => {
+        ids.push(batch.add(box(x, colour, true)));
+        reference.add(new THREE.Mesh(box(x, colour, false), material));
+      });
+      if (!batch.geometry.attributes.color.isInterleavedBufferAttribute || batch.geometry.attributes.color.itemSize !== 3)
+        throw new Error('A padded batch colour must draw three components');
+      const expected = pixels(reference), programs = renderer.info.programs.length;
+      check(pixels(scene), expected, 'padded colours');
+      if (renderer.info.programs.length !== programs) throw new Error('A padded colour compiled a program of its own');
+      for (let i = 0; batch.ahead || i < 1; i++) batch.tend(1 << 20);
+      batch.remove(ids[1]);
+      reference.children[1].visible = false;
+      batch.pack();
+      check(pixels(scene), pixels(reference), 'padded colours packed');
+      scene.remove(batch);
+      batch.free();
+      reference.children.forEach(mesh => mesh.geometry.dispose());
+      material.dispose();
     }
     if (gl.getError() !== gl.NO_ERROR) throw new Error('WebGL error');
     result.textContent = 'PASS r' + THREE.REVISION + ', ' + checks + ' matching pixel buffers, multi-draw available: ' + multiDraw;
