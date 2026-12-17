@@ -71,7 +71,7 @@ export function createMapPanel({ state = createMapState(), worldSheet = { w: 100
     return out;
   }
 
-  // Shows the card for what was picked, with its way there if it has one; or puts the card away.
+  // Shows the card for what was picked, with its way there and its article if it has them; or puts the card away.
   function select(sel) {
     state.sel = sel;
     const card = el.card ?? {};
@@ -87,6 +87,7 @@ export function createMapPanel({ state = createMapState(), worldSheet = { w: 100
       card.go.hidden = !(hooks.canGo?.(sel) ?? false);
       card.go.textContent = hooks.goLabel?.(sel) ?? '';
     }
+    if (card.read) card.read.hidden = !(hooks.canRead?.(sel) ?? false);
   }
 
   function closeCard() {
@@ -196,12 +197,13 @@ export function createMapPanel({ state = createMapState(), worldSheet = { w: 100
    *
    * @param {object} elements `canvas` and `box` (the sheet and its layout box), `mini` (the mini-map's canvas), `tabs`
    *   (`{ world, region, places }` buttons), `legends` (`{ world, region }`), `list` (the places' list), `title`, `sub`,
-   *   `card` (`{ root, name, kind, desc, go, close }`), `zoomIn`, `zoomOut`.
+   *   `card` (`{ root, name, kind, desc, go, read, close }`: `read` opens the pick's article), `zoomIn`, `zoomOut`.
    * @param {object} worldHooks `isOpen()`, `describe(view, land)` (`{ title, sub, regionTab }`), `renderList()`,
    *   `regionLegend(land)`, `paintWorld(g, view)`, `paintRegion(g, view)` (also the mini-map's sheet, with `view.mini`),
    *   `openLand()` (the land the visitor can fly in, if any), `hereLand()`, `visitor()` (`{ x, z, yaw }`),
    *   `visitorOnWorld()`, `visitorOnLand(land)`, `waypoint()`, `miniShown()`, `miniNote()` (a name where there is no land
    *   to show, else null), `spot(view, land, x, z)`, `selectionOf(hit, land)`, `canGo(sel)`, `goLabel(sel)`, `go(sel)`,
+   *   `canRead(sel)` and `read(sel)` (the pick's article, if it has one),
    *   `drawGlyph`, `font`, `viewportHeight()`, `measure()` (in place of fitting the canvas to its box), and `getPoint`,
    *   `getRect` for the pointer.
    */
@@ -232,6 +234,9 @@ export function createMapPanel({ state = createMapState(), worldSheet = { w: 100
     listen(el.card?.close, 'click', closeCard);
     listen(el.card?.go, 'click', () => {
       if (state.sel) hooks.go?.(state.sel);
+    });
+    listen(el.card?.read, 'click', () => {
+      if (state.sel) hooks.read?.(state.sel);
     });
   }
 
