@@ -165,7 +165,8 @@ export function createDustCurtain(options = {}) {
 
 /**
  * Create a glossy, transparent falling-water `MeshStandardMaterial` whose alpha breaks into downward
- * streaming strands driven by `time.value` (seconds).
+ * streaming strands driven by `time.value` (seconds). A geometry's optional `aFade` attribute (0 to 1, 1 where absent) says
+ * how far its water has come on, as {@link cascadeArrays}' `fade` does where a river's falls come on over its surface.
  *
  * @param {object} [options]
  * @param {{ value: number }} [options.time] - Elapsed time uniform handle in seconds.
@@ -198,22 +199,24 @@ export function createFallingWaterMaterial({
     side: THREE.DoubleSide,
   });
   mat.emissive.set(color).multiplyScalar(0.35 * foam);
+  mat.defaultAttributeValues = { aFade: [1] }; // whole where a sheet's geometry says nothing of coming on
   const broken = { value: foam };
   mat.onBeforeCompile = sh => {
     sh.uniforms.uFall = time;
     sh.uniforms.uFoam = broken;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vFall;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFall = uv;');
+      .replace('#include <common>', '#include <common>\nvarying vec2 vFall;\nattribute float aFade;\nvarying float vFade;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFall = uv;\nvFade = aFade;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vFall;\nuniform float uFall, uFoam;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 vFall;\nvarying float vFade;\nuniform float uFall, uFoam;')
       .replace(
         '#include <alphatest_fragment>',
         `/* glsl */
       float strand = smoothstep(0.2, 0.95, 0.5 + 0.5 * sin(vFall.x * mix(211.0, 70.0, uFoam) + sin(vFall.x * 37.0) * 3.0));
       float run = fract(vFall.y * 2.6 + uFall * 1.7 + sin(vFall.x * 91.0) * 0.4);
       float body = mix(0.2, 0.78, uFoam);
-      diffuseColor.a *= (body + (1.0 - body) * strand) * (mix(0.4, 0.85, uFoam) + mix(0.6, 0.15, uFoam) * smoothstep(0.0, 0.6, run));
+      diffuseColor.a *= (body + (1.0 - body) * strand) * (mix(0.4, 0.85, uFoam) + mix(0.6, 0.15, uFoam) * smoothstep(0.0, 0.6, run))
+        * smoothstep(0.0, 1.0, vFade + 0.35 * (strand - 0.5) * (1.0 - vFade));
       #include <alphatest_fragment>`,
       );
   };
@@ -265,10 +268,11 @@ export function createFallingWaterSheets(
     ),
   ];
   if (streams.length) {
-    const { position, uv, index } = cascadeArrays(streams, ground);
+    const { position, uv, fade, index } = cascadeArrays(streams, ground);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setAttribute('aFade', new THREE.BufferAttribute(fade, 1));
     geo.setIndex(new THREE.BufferAttribute(index, 1));
     geo.computeVertexNormals();
     geometries.push(geo);

@@ -128,8 +128,10 @@ export const LAND_WATERS_SHAPE = {
   stepNear: 12,
   /** Where a river's `stepEase` holds its floor high over the land beside it, the slope down is broken into ledges: the metres
    *  each ledge drops, the share of each that is a level bench (the rest a scarp of rock), the metres the ledges' lines wander,
-   *  and the shares of that slope (0 at its top, 1 at its foot) between which the ledges come in and go out again. */
-  stepLedge: [10, 0.55, 7, 0.1, 0.3],
+   *  the shares of that slope (0 at its top, 1 at its foot) over which the ledges come in and over which they go out again,
+   *  and the metres under the bank of the highest water round about over which they come in, so the floor's own meadow keeps a
+   *  grassed edge. */
+  stepLedge: [10, 0.55, 7, [0.1, 0.3], 0.3, [4, 16]],
 };
 
 /**
@@ -185,6 +187,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     stepLedge: STEP_LEDGE,
   } = { ...LAND_WATERS_SHAPE, ...shape };
   const near = { d: 0, t: 0, side: 1 }, // the nearest point of the path last asked about
+    weighed = { top: 0 }, // the highest water round the place easedLevel last weighed
     channels = [], // the rivers laid out
     found = { lake: -Infinity };
   let lakes = [], // the land's inland waters
@@ -250,11 +253,13 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
 
   // The level a river with `stepEase` gives its valley's floor at (x, z): the level of its water within its reach, each point
   // of its line weighed by the inverse fourth power of its distance (and `STEP_NEAR` metres more), so a step in it, or its
-  // reaches either side of a bend, are eased over a slope that broadens away from the water.
+  // reaches either side of a bend, are eased over a slope that broadens away from the water. `weighed.top` is left at the highest
+  // of those levels.
   function easedLevel(c, x, z) {
     const far2 = c.reach * c.reach;
     let sum = 0,
       weight = 0;
+    weighed.top = -Infinity;
     for (let i = 0; i < c.n; i++) {
       const dx = c.line[i][0] - x,
         dz = c.line[i][1] - z,
@@ -263,6 +268,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       const w = 1 / (d2 + STEP_NEAR * STEP_NEAR) ** 2;
       sum += w * c.pointLevels[i];
       weight += w;
+      weighed.top = Math.max(weighed.top, c.pointLevels[i]);
     }
     return sum / weight;
   }
@@ -343,11 +349,13 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       }
       // a step in a river with `stepEase` is eased over its valley's side, which is broken by rock where the step is steep
       let side = bank,
+        top = bank,
         stepped = 0; // how far the place lies beside a step of the river rather than beside its water's own level
       if (c.stepEase) {
         // at the water never lower than the water itself, so the lip holds it; further out lower above a step as well as below it
-        const mean = easedLevel(c, x, z),
-          eased = lerp(Math.max(L, mean), mean, sstep(hw + 7, hw + 40, near.d)),
+        const mean = easedLevel(c, x, z);
+        top = weighed.top + 0.9;
+        const eased = lerp(Math.max(L, mean), mean, sstep(hw + 7, hw + 40, near.d)),
           rock = sstep(STEP_ROCK[0], STEP_ROCK[1], Math.abs(eased - L)) * sstep(hw, hw + 7, near.d);
         side = eased + 0.9 + rock * STEP_ROCK[2] * (vnoise(x * STEP_ROCK[3], z * STEP_ROCK[3], 309) - 0.5);
         stepped = sstep(STEP_ROCK[0], STEP_ROCK[1], Math.abs(eased - L)) * sstep(hw + 4, hw + 12, near.d);
@@ -363,8 +371,9 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       // rough on them
       if (c.stepEase) {
         const high = sstep(STEP_ROCK[0], STEP_ROCK[1], carved - h),
-          [drop, bench, wander, inAt, outAt] = STEP_LEDGE,
-          ledged = Math.max(stepped, high * sstep(0, inAt, falls)) * sstep(1, 1 - outAt, falls),
+          [drop, bench, wander, inAt, outAt, under] = STEP_LEDGE,
+          ledged =
+            Math.max(stepped, high * sstep(inAt[0], inAt[1], falls)) * sstep(1, 1 - outAt, falls) * sstep(under[0], under[1], top - carved),
           warp = wander * (vnoise(x * STEP_ROCK[3] * 0.5, z * STEP_ROCK[3] * 0.5, 312) - 0.5),
           q = (carved + warp) / drop,
           ledge = (Math.floor(q) + sstep(bench, 1, q - Math.floor(q))) * drop - warp;
