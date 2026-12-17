@@ -357,6 +357,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     return d;
   }
   function onDryBank(x, z, reach) {
+    if (!channels.some(c => c.dryBank)) return false;
     let best = Infinity,
       dry = false;
     for (const c of channels)
