@@ -431,3 +431,15 @@ test('a stream with a narrow valley leaves the cliffs beside it standing', () =>
   made.carve(500, at + 30, 20);
   assert.ok(site.wet < 0.5, 'its damp ground stays in its valley');
 });
+
+test("a river's dry bank is one side of one stretch of it, and only near it", () => {
+  const made = createLandWaters({ vnoise, site: blank() });
+  // the river runs toward +x: its right bank, looking downstream, lies toward +z
+  made.layOut({ rivers: [{ ...river, dryBank: { side: 1, t: [0.2, 0.5] } }], lakes: [], sea: 0, fordOf: () => undefined });
+  assert.equal(made.onDryBank(700, 260, 600), true, 'its right bank on the stretch is dry');
+  assert.equal(made.onDryBank(700, -200, 600), false, 'its other bank is not');
+  assert.equal(made.onDryBank(1800, 260, 600), false, 'nor its right bank past the stretch');
+  assert.equal(made.onDryBank(700, 900, 600), false, 'nor a place beyond the reach');
+  made.layOut({ rivers: [river], lakes: [], sea: 0, fordOf: () => undefined });
+  assert.equal(made.onDryBank(700, 260, 600), false, 'a river without one has no dry bank');
+});
