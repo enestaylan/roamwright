@@ -67,7 +67,8 @@ export { createLandSwells, SWELL_DEFAULTS } from './land-swells.js';
 export { createMoundFaces } from './land-mound-faces.js';
 export { createTownGround } from './land-town-ground.js';
 export { CLEFT_SHAPE, createCleft } from './cleft-plan.js';
-export { buildCleftHarbour, cleftNetKnots, CLEFT_HARBOUR_DEFAULTS } from './cleft-harbour.js';
+export { buildCleftHarbour, cleftNet, CLEFT_HARBOUR_DEFAULTS } from './cleft-harbour.js';
+export { netSheets } from './cleft-rigging.js';
 export { buildShoreCliff, SHORE_CLIFF_DEFAULTS } from './shore-cliff.js';
 export { createDryBasin } from './land-dry-basin.js';
 export { landEdgeGrid, landEdgeHeightAt } from './land-edge.js';
@@ -268,6 +269,21 @@ export { createTownTemple, templeFacing } from './town-temple.js';
 export { AMPHITHEATRE_DEFAULTS, buildAmphitheatre } from './amphitheatre.js';
 export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
 export { createKitTowers } from './house-kit-towers.js';
+export {
+  DRESS_LAYOUT,
+  DRESS_SALT,
+  dressKey,
+  dressRoll,
+  NO_DOOR_FACE,
+  packFarDress,
+  rollFraction,
+  rollUnder,
+  SHARE_STEPS,
+  shareStep,
+  unpackFarDress,
+  WINDOW_DRESS_GLSL,
+  windowDress,
+} from './window-dress.js';
 export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from './banner-line.js';
 export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
 export { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCanalNetwork } from './canal-network.js';

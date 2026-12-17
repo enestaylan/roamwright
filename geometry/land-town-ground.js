@@ -15,6 +15,7 @@
 import { clamp, lerp, sstep } from '../math/scalar.js';
 import { createCanalGround } from './canal-plan.js';
 import { createCleft } from './cleft-plan.js';
+import { fanTracks, ownTracks } from './gate-tracks.js';
 import { insideOutline, outsideOutline } from './town-plan.js';
 
 const TIER_STEP = 12; // metres a terrace's riser takes, where the plan does not say
@@ -58,8 +59,10 @@ function tiersAt(tiers, v) {
  * @property {{ pts: [number, number][], width: number, cutY?: number, overdig?: number }[]} [canals] - Inland canals.
  *   Where `cutY` is given, excavate to that level beneath the canal lining. Extend the cut `overdig` metres
  *   (default 0) into each bank and end wall to leave room for the ground mesh's sloping triangles.
- * @property {{ side: 'back' | 'front' | 'left' | 'right', u?: number, v?: number, at?: [number, number], out?: [number, number] }[]} gates - Each
- *   gate's wall, and where along it; an outline town gives each gate's exact place `at` and its unit way out `out`.
+ * @property {{ side: 'back' | 'front' | 'left' | 'right', u?: number, v?: number, at?: [number, number], out?: [number, number], tracks?: import('./gate-tracks.js').GateTrack[] }[]} gates - Each
+ *   gate's wall, and where along it; an outline town gives each gate's exact place `at` and its unit way out `out`. A gate
+ *   may give its own worn `tracks`, branching off the way out where the land has a road to leave; without them the
+ *   shape's `trackFan` fans from the gate itself.
  * @property {{ a: [number, number], b: [number, number], gate?: string }[]} [outline] - An irregular wall instead of the frame's
  *   rectangle: its legs in order round the town, each naming the gate's `side` it carries. Nothing is built or paved outside it.
  * @property {boolean} [roundTowers] - Round towers and arched gates on a wall that is otherwise the ordinary curtain.
@@ -102,6 +105,18 @@ function tiersAt(tiers, v) {
  * @property {number} r - Its radius to the foot of its flank.
  * @property {number} [top=0.74] - The share of `r` its level top covers.
  * @property {number} [skirt=5] - The height of the low skirt about its foot.
+ * @property {HillScarp} [scarp] - A line across the hill beyond which it stands lower, so a rock face can stand in the step.
+ */
+
+/**
+ * A scarp across a town hill, in its frame: past the line through `at` square to `out` (a unit direction), the hill keeps only
+ * `keep` of its height, falling to it over `run` metres. The step it leaves is for a cliff to stand in (the land's cells are
+ * too coarse for a sheer face), with the hill's own lower flank running up to its foot.
+ * @typedef {object} HillScarp
+ * @property {[number, number]} at - A point (u, v) on the line.
+ * @property {[number, number]} out - The way across the line to the lower side.
+ * @property {number} keep - The share of the hill's height kept past it.
+ * @property {number} run - Metres over which the hill falls to that.
  */
 
 /**
@@ -291,20 +306,13 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     if (out < -3 || out > APRON + 4) return 0;
     return sstep(APRON, APRON * 0.45, out) * sstep(6.5 + out * 0.25, 4 + out * 0.15, across);
   }
-  // How far (u, v) lies on one of the tracks worn into the ground by feet, hooves and carts that fan out from a gate across
-  // the land round the walls, each wandering a little, 0..1.
+  // How far (u, v) lies on one of the tracks worn into the ground out of a gate (gate-tracks.js), 0..1: the gate's own, or
+  // the shape's fan of them.
   function gateTracks(p, gate, u, v) {
     const [gu, gv, ou, ov] = gateAt(p, gate),
       out = (u - gu) * ou + (v - gv) * ov,
       across = (u - gu) * ov - (v - gv) * ou;
-    if (out < 8 || out > TRACK_REACH) return 0;
-    let on = 0;
-    TRACK_FAN.forEach((bearing, i) => {
-      const wander = 7 * Math.sin(out * 0.027 + gu * 0.11 + gv * 0.07 + i * 2.1) * sstep(10, 60, out),
-        off = Math.abs(across - out * Math.tan(bearing) - wander) * Math.cos(bearing);
-      on = Math.max(on, sstep(5.5, 2, off)); // a band of trampled ground some paces wide, no narrower than the bake's spacing
-    });
-    return on * sstep(TRACK_REACH, TRACK_REACH * 0.55, out) * sstep(8, 22, out);
+    return gate.tracks ? ownTracks(gate.tracks, out, across, gu, gv, TRACK_REACH) : fanTracks(TRACK_FAN, out, across, gu, gv, TRACK_REACH);
   }
   // How far (u, v) lies on one of the grounds outside a gate (`gateGrounds`): beaten bare by the
   // beasts and people that use it, its edge ragged, 0..1.
@@ -443,9 +451,14 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
 
   // How high a hill of a port's plan raises (u, v): its level top, its flank, and the low skirt about its foot; its outline
   // roughened by noise so it does not read as a circle.
-  function hillAt({ u: hu, v: hv, h, r, top = HILL_TOP, skirt = HILL_SKIRT }, x, z, u, v) {
+  function hillAt({ u: hu, v: hv, h, r, top = HILL_TOP, skirt = HILL_SKIRT, scarp }, x, z, u, v) {
     const hd = Math.hypot(u - hu, v - hv) * (0.9 + 0.2 * vnoise(x * 0.016, z * 0.016, 362));
-    return h * sstep(r, r * top, hd) + skirt * sstep(r * 2.1, r, hd);
+    let rise = h * sstep(r, r * top, hd);
+    if (scarp) {
+      const past = (u - scarp.at[0]) * scarp.out[0] + (v - scarp.at[1]) * scarp.out[1];
+      rise *= 1 - (1 - scarp.keep) * sstep(0, scarp.run, past);
+    }
+    return rise + skirt * sstep(r * 2.1, r, hd);
   }
 
   // How deep (u, v) lies dug by a port's ditches: their depth along their floors, rising up their sides to nothing at the rim.

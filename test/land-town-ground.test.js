@@ -192,6 +192,45 @@ test('outside a gate lie its apron, its tracks and its grounds', () => {
   assert.equal(ask(-260, 150).yard, 0, 'the other gate has no ground');
 });
 
+test('a hill with a scarp stands lower past its line, and as it was short of it', () => {
+  const site = blankSite(),
+    ground = createTownGround({ fbm, vnoise, site }),
+    scarped = { ...port, hill: { ...port.hill, scarp: { at: [70, 180], out: [1, 0], keep: 0.3, run: 3 } } },
+    whole = townFrame({ id: 'whole', plan: port, x: 0, z: 0, water: 0 }),
+    cut = townFrame({ id: 'cut', plan: scarped, x: 0, z: 0, water: 0 }),
+    at = (f, u, v) => ground.groundAt(f, ...f.world(u, v), 5);
+  assert.equal(at(cut, 60, 180), at(whole, 60, 180), 'short of the line the hill is whole');
+  assert.ok(at(cut, 76, 180) < at(whole, 76, 180) - 8, 'past it the hill keeps a share of its height');
+  assert.ok(at(cut, 76, 180) > at(whole, 140, 180) + 2, 'and its lower flank still runs up to the step');
+});
+
+test("a gate's own tracks leave the way out along it, away from the gate", () => {
+  const site = blankSite(),
+    ground = createTownGround({ fbm, vnoise, site }),
+    plan = { ...port, gates: [{ side: 'back', u: 20, tracks: [{ bearing: 0.6, from: 50, bend: 30, reach: 160 }] }, port.gates[1]] },
+    f = townFrame({ id: 'own', plan, x: 0, z: 0, water: 0 }),
+    trackAt = (u, v) => {
+      Object.assign(site, blankSite());
+      ground.groundAt(f, ...f.world(u, v), 5);
+      return site.track;
+    },
+    // across the way out at `out` metres from the gate: the most worn place either side of the way, and where it lies
+    sweep = out => {
+      let best = { on: 0, u: 0 };
+      for (let u = -120; u <= 160; u += 1) {
+        const on = trackAt(u, 300 + out);
+        if (on > best.on) best = { on, u };
+      }
+      return best;
+    };
+  assert.equal(sweep(30).on, 0, 'no track short of where it leaves the way: nothing fans from the gate');
+  const near = sweep(62),
+    far = sweep(120);
+  assert.ok(near.on > 0.5 && Math.abs(near.u - 20) < 12, `just past where it leaves, it runs beside the way (${near.u})`);
+  assert.ok(far.on > 0.5 && Math.abs(far.u - 20) > 24, `further out it has bent away (${far.u})`);
+  assert.equal(sweep(170).on, 0, 'and faded past its reach');
+});
+
 test('an inland town stands on the land as it lies', () => {
   const site = blankSite(),
     ground = createTownGround({ fbm, vnoise, site }),

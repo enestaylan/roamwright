@@ -1,0 +1,211 @@
+// A house's windows chosen from its own seed, one choice to each window by where it is (face, storey, bay) and what is chosen
+// (a salt), the same in the detailed house (JavaScript) and in its far version's painted facade (GLSL): which windows a face
+// leaves out, their sizes, shutters, screens, bars, curtains and which burn at night. Both sides hash 32-bit integers the same
+// way (Math.imul and >>> wrap as GLSL's uint does) and compare whole numbers, so a far house shows exactly the windows its
+// detailed version builds, at every distance and quality. Worker-safe: no Three.js and no page.
+
+/** What each roll chooses; a roll of one salt never repeats another's. */
+export const DRESS_SALT = Object.freeze({
+  skip: 1, // a window left out
+  sideSkip: 2, // and one left out of a side face
+  woodSkip: 3, // and one of a wooden house's ground floor
+  width: 4,
+  height: 5,
+  lit: 6, // burns at night
+  warm: 7, // which of the warm lights
+  screen: 8, // a jutting lattice screen
+  bars: 9,
+  shut: 10, // shutters, where the house has them
+  curtain: 11, // curtains drawn
+  curtainWidth: 12,
+  cloth: 13, // the curtains' cloth
+  inner: 14, // an inner shutter half closed
+  innerSide: 15,
+  litPick: 16, // the lit window's own step
+  door: 17, // a body house's door column
+  shop: 18, // and its shop front
+});
+
+/** The steps a share is given in: a roll of 0..255 shares as `roll >> 2` < `shareStep(p)`, whole numbers on both sides. */
+export const SHARE_STEPS = 64;
+
+// lowbias32 (C. Wellons): a full-avalanche mix of a 32-bit word.
+function mix(h) {
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x7feb352d);
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x846ca68b);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/**
+ * A house's key for its windows: 24 bits (a float holds them exactly), from its spec's seed and, for a house of several
+ * blocks (wings round a court), the block.
+ * @param {number} seed - The house's seed (an integer).
+ * @param {number} [part=0] - The block of the house, 0 for its main block.
+ * @returns {number} 0..16777215.
+ */
+export function dressKey(seed, part = 0) {
+  return mix((seed | 0) ^ Math.imul(part + 1, 0x85ebca6b)) >>> 8;
+}
+
+/**
+ * One roll of a window's choice.
+ * @param {number} key - The house's key ({@link dressKey}).
+ * @param {number} face - The face (0..7).
+ * @param {number} storey - The storey (0..255), 0 the ground floor.
+ * @param {number} bay - The bay along the face (0..255).
+ * @param {number} salt - What is chosen ({@link DRESS_SALT}).
+ * @returns {number} A whole number 0..255.
+ */
+export function dressRoll(key, face, storey, bay, salt) {
+  const h = mix(key ^ Math.imul(salt + 1, 0x9e3779b9));
+  return mix(h ^ ((face & 7) | ((storey & 255) << 3) | ((bay & 255) << 11))) >>> 24;
+}
+
+/**
+ * A share as a whole-number threshold for {@link rollUnder}.
+ * @param {number} p - The share, 0..1.
+ * @returns {number} 0..64.
+ */
+export const shareStep = p => Math.round(Math.min(1, Math.max(0, p)) * SHARE_STEPS);
+
+/**
+ * Whether a roll falls within a share given as {@link shareStep}'s threshold.
+ * @param {number} roll - A roll ({@link dressRoll}).
+ * @param {number} step - The threshold.
+ * @returns {boolean}
+ */
+export const rollUnder = (roll, step) => roll >> 2 < step;
+
+/**
+ * A roll as a fraction in (0, 1), for sizes.
+ * @param {number} roll - A roll ({@link dressRoll}).
+ * @returns {number}
+ */
+export const rollFraction = roll => (roll + 0.5) / 256;
+
+/**
+ * The window dressing of one house as rolls: `roll(face, storey, bay, salt)`, `under(face, storey, bay, salt, share)` and
+ * `fraction(face, storey, bay, salt)`.
+ * @param {number} key - The house's key ({@link dressKey}).
+ * @returns {{ key: number, roll: Function, under: Function, fraction: Function }}
+ */
+export function windowDress(key) {
+  const roll = (face, storey, bay, salt) => dressRoll(key, face, storey, bay, salt);
+  return {
+    key,
+    roll,
+    under: (face, storey, bay, salt, share) => rollUnder(roll(face, storey, bay, salt), shareStep(share)),
+    fraction: (face, storey, bay, salt) => rollFraction(roll(face, storey, bay, salt)),
+  };
+}
+
+/**
+ * How a far house's facade lays its windows: `grid` (no detailed version known), as a courtyard house, as a body house, or as
+ * a room on a courtyard house's roof.
+ */
+export const DRESS_LAYOUT = Object.freeze({ grid: 0, courtyard: 1, body: 2, room: 3 });
+/**
+ * A room on a courtyard house's roof: the part its rolls are keyed by (dressKey; the house's blocks and faces take 0..5), the
+ * shares of its front window's screen and of its side windows left out, and the low parapet its far box stands over its walls.
+ */
+export const ROOF_ROOM = Object.freeze({ part: 8, screens: 0.4, sideSkip: 0.5, parapet: 0.45 });
+/** No door on any face. */
+export const NO_DOOR_FACE = 7;
+
+const byte = v => Math.min(255, Math.max(0, Math.round(v)));
+// A linear colour channel in six bits, gamma-like so dark paints keep their steps; never 0, so a colour is told from none.
+const channel = c => Math.max(1, Math.min(63, Math.round(Math.sqrt(Math.max(0, c)) * 63)));
+
+/**
+ * One far part's window dressing as the four floats of its instance attribute (each a whole number under 2^24, exact).
+ * @param {object} d
+ * @param {number} d.key - The house's key ({@link dressKey}).
+ * @param {number} [d.layout] - {@link DRESS_LAYOUT}.
+ * @param {number[] | null} [d.shutters] - The shutters' linear colour, or none.
+ * @param {number} [d.floor=0] - Metres from the far part's foot up to the house's floor (to 25.5).
+ * @param {number} [d.storeys=1] - Its storeys (1..8).
+ * @param {number} [d.doorFace] - The face of the door (0..3), {@link NO_DOOR_FACE} for none.
+ * @param {number} [d.doorBay=0] - Its bay (to 31).
+ * @param {boolean} [d.shop=false] - A shop front beside the door.
+ * @param {boolean} [d.wood=false] - A wooden house (a body house leaves out some ground-floor windows).
+ * @param {number} [d.blank=0] - A bit for each face (0..3) covered whole, with no windows.
+ * @param {number} [d.lit=0.32] - The share of windows lit at night.
+ * @param {number} [d.shareA=0] - A courtyard house's share of upper windows screened; a body house's side windows left out.
+ * @param {number} [d.shareB=0] - A body house's windows left out on every face.
+ * @returns {number[]} [x, y, z, w].
+ */
+export function packFarDress({
+  key,
+  layout = DRESS_LAYOUT.grid,
+  shutters = null,
+  floor = 0,
+  storeys = 1,
+  doorFace = NO_DOOR_FACE,
+  doorBay = 0,
+  shop = false,
+  wood = false,
+  blank = 0,
+  lit = 0.32,
+  shareA = 0,
+  shareB = 0,
+}) {
+  const colour =
+    (shutters ? channel(shutters[0]) | (channel(shutters[1]) << 6) | (channel(shutters[2]) << 12) : 0) |
+    ((Math.min(8, Math.max(1, storeys | 0)) - 1) << 18);
+  const z =
+    (layout & 3) |
+    ((doorFace & 7) << 2) |
+    ((shop ? 1 : 0) << 5) |
+    ((wood ? 1 : 0) << 6) |
+    ((blank & 15) << 7) |
+    (byte(floor * 10) << 11) |
+    (Math.min(31, Math.max(0, doorBay | 0)) << 19);
+  const w = shareStep(lit) | (shareStep(shareA) << 7) | (shareStep(shareB) << 14);
+  return [key & 0xffffff, colour, z, w];
+}
+
+/**
+ * A far part's dressing read back from {@link packFarDress}'s floats (as the facade shader reads it).
+ * @param {number[]} v - [x, y, z, w].
+ * @returns {object} `key`, `layout`, `shutters` (linear colour or null), `storeys`, `floor`, `doorFace`, `doorBay`, `shop`, `wood`,
+ * `blank`, and the shares as thresholds: `litStep`, `stepA`, `stepB`.
+ */
+export function unpackFarDress([x, y, z, w]) {
+  const c = k => ((y >> (6 * k)) & 63) / 63;
+  return {
+    key: x,
+    layout: z & 3,
+    shutters: y & 0x3ffff ? [c(0) ** 2, c(1) ** 2, c(2) ** 2] : null,
+    storeys: ((y >> 18) & 7) + 1,
+    doorFace: (z >> 2) & 7,
+    shop: !!((z >> 5) & 1),
+    wood: !!((z >> 6) & 1),
+    blank: (z >> 7) & 15,
+    floor: ((z >> 11) & 255) / 10,
+    doorBay: (z >> 19) & 31,
+    litStep: w & 127,
+    stepA: (w >> 7) & 127,
+    stepB: (w >> 14) & 127,
+  };
+}
+
+/**
+ * The GLSL twin of {@link dressRoll} and of {@link unpackFarDress}'s fields (GLSL ES 3.00): `dressRoll(key, face, storey,
+ * bay, salt)` (uint key, ints, a DRESS_* salt) returns the roll 0..255 as a float; `dressUnder(roll, step)`; `dressFraction(roll)`;
+ * and `DRESS_<SALT>` for each of {@link DRESS_SALT}.
+ */
+export const WINDOW_DRESS_GLSL = `/* glsl */
+${Object.entries(DRESS_SALT)
+  .map(([name, salt]) => `#define DRESS_${name.replace(/[A-Z]/g, c => '_' + c).toUpperCase()} ${salt}u`)
+  .join('\n')}
+uint dressMix(uint h) { h ^= h >> 16u; h *= 0x7feb352du; h ^= h >> 15u; h *= 0x846ca68bu; h ^= h >> 16u; return h; }
+float dressRoll(uint key, int face, int storey, int bay, uint salt) {
+  uint h = dressMix(key ^ ((salt + 1u) * 0x9e3779b9u));
+  return float(dressMix(h ^ (uint(face & 7) | (uint(storey & 255) << 3u) | (uint(bay & 255) << 11u))) >> 24u);
+}
+bool dressUnder(float roll, float step) { return floor(roll * 0.25) < step; }
+float dressFraction(float roll) { return (roll + 0.5) / 256.0; }
+`;

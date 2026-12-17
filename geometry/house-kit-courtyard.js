@@ -21,6 +21,7 @@ import { blockFaces, MERLON, PARAPET } from './house-kit-courtyard-parts.js';
 import { WIND_TOWER as TOWER } from './house-kit-courtyard-roof.js';
 import { facePut } from './house-kit-frame.js';
 import { kitStain } from './house-kit-marks.js';
+import { DRESS_SALT as SALT, dressKey, windowDress } from './window-dress.js';
 
 /**
  * How many bays a courtyard house's face `len` metres long has: a door, a shop or a window to each.
@@ -44,6 +45,23 @@ export function doorAlong(w, doorK) {
  * @returns {number}
  */
 export const middleDoor = w => baysOf(w) >> 1;
+
+/**
+ * How high what stands against each face (front, back, +x, -x) covers a courtyard house's block: the house's own `cover`
+ * where it is one block, else a wing's (`part`: 0 the front wing, 1 the back, 2 the +x side, 3 the -x side), whose faces on
+ * the court are covered whole (h). Its far version leaves the same faces blank (house kit's `farDress`).
+ * @param {number[]} cover - How high neighbours cover the house's faces (front, back, +x, -x), metres.
+ * @param {number} h - The house's height, metres.
+ * @param {number} part - The wing, or -1 for a house of one block.
+ * @returns {number[]}
+ */
+export function courtCover(cover, h, part) {
+  if (part === 0) return [0, h, cover[2], cover[3]];
+  if (part === 1) return [h, cover[1], cover[2], cover[3]];
+  if (part === 2) return [h, h, cover[2], h];
+  if (part === 3) return [h, h, h, cover[3]];
+  return cover;
+}
 
 /**
  * The courtyard house, bound to the kit's shapes, frame, palette and courtyard palette.
@@ -101,6 +119,7 @@ export function createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, p
   // The openings of one face of a block: a door (front face, ground floor), a shop, windows that grow toward the top, beam ends.
   function faceOpenings(kit, put, len, h, n, look, o) {
     const R = look.R,
+      dress = o.dress,
       sh = h / n,
       nc = baysOf(len),
       pitch = len / nc;
@@ -146,18 +165,22 @@ export function createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, p
           continue;
         }
         if (o.hidden > y0 + 1.2) continue;
+        // each window's choices are its own rolls (window-dress.js), which the house's far version paints the same
         const ground = i === 0,
+          f = put.face,
           skip = ground ? 0.45 : o.side ? 0.45 : 0.15;
-        if (R() < skip) continue;
-        const ww = ground ? 0.45 + R() * 0.2 : 0.6 + R() * 0.35,
-          wh = ground ? 0.55 + R() * 0.2 : Math.min(sh - 1.2, 0.9 + R() * 0.5),
+        if (dress.under(f, i, k, SALT.skip, skip)) continue;
+        const ww = ground ? 0.45 + dress.fraction(f, i, k, SALT.width) * 0.2 : 0.6 + dress.fraction(f, i, k, SALT.width) * 0.35,
+          wh = ground
+            ? 0.55 + dress.fraction(f, i, k, SALT.height) * 0.2
+            : Math.min(sh - 1.2, 0.9 + dress.fraction(f, i, k, SALT.height) * 0.5),
           yy = y0 + (ground ? sh - 1.05 - wh * 0.4 : 0.95);
         courtyardWindow(kit, put, u, yy, ww, wh, {
           ...look,
-          lit: R() < look.litP ? WARM[(R() * 3) | 0] : null,
-          screen: !ground && R() < o.screens,
-          bars: ground && R() < 0.6,
-          shut: !ground && look.shut && R() < 0.5 ? look.shut : null,
+          lit: dress.under(f, i, k, SALT.lit, look.litP) ? WARM[(dress.fraction(f, i, k, SALT.warm) * 3) | 0] : null,
+          screen: !ground && dress.under(f, i, k, SALT.screen, o.screens),
+          bars: ground && dress.under(f, i, k, SALT.bars, 0.6),
+          shut: !ground && look.shut && dress.under(f, i, k, SALT.shut, 0.5) ? look.shut : null,
         });
       }
     }
@@ -183,6 +206,7 @@ export function createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, p
         doorK: f === o.doorFace ? o.doorK % baysOf(len) : -1,
         shopK: f === o.doorFace && o.shop ? (o.doorK + 1) % baysOf(len) : -1,
         screens: o.screens,
+        dress: windowDress(dressKey(look.house.seed, o.part)),
       });
       if (!o.bare) renderLoss(kit, faces[f], len, h, look, o.worn);
     }
@@ -216,6 +240,7 @@ export function createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, p
         doorK: f === 0 ? o.doorK % baysOf(side) : -1,
         shopK: -1,
         screens: o.screens,
+        dress: windowDress(dressKey(look.house.seed, f)),
       });
       if (!o.bare) renderLoss(kit, put, side, h, look, o.worn);
       for (let k = 0; k < HEX_STAINS; k++) {
@@ -284,6 +309,7 @@ export function createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, p
       screens: s.screens ?? 0.4,
       cover,
       doorFace: 0,
+      part: 0,
       loadingBay: s.loadingBay,
       doorK: s.doorK ?? 0,
       shop: s.shop,
@@ -300,12 +326,13 @@ export function createCourtyardHouse({ U, kitPush, kitPop, palette, courtyard, p
       const [cw, cd] = s.court,
         fw = (d - cd) / 2,
         sw = (w - cw) / 2;
-      block(kit, look, 0, d / 2 - fw / 2, w, fw, h, n, { ...o, cover: [0, h, cover[2], cover[3]] });
-      block(kit, look, 0, -d / 2 + fw / 2, w, fw, h, n, { ...o, cover: [h, cover[1], cover[2], cover[3]], doorFace: -1 });
+      block(kit, look, 0, d / 2 - fw / 2, w, fw, h, n, { ...o, part: 0, cover: courtCover(cover, h, 0) });
+      block(kit, look, 0, -d / 2 + fw / 2, w, fw, h, n, { ...o, part: 1, cover: courtCover(cover, h, 1), doorFace: -1 });
       for (const sg of [-1, 1])
         block(kit, look, (sg * (w - sw)) / 2, 0, sw, cd, h, n, {
           ...o,
-          cover: [h, h, sg > 0 ? cover[2] : h, sg > 0 ? h : cover[3]],
+          part: sg > 0 ? 2 : 3,
+          cover: courtCover(cover, h, sg > 0 ? 2 : 3),
           doorFace: -1,
         });
       courtInside(kit, look, cw, cd, h, n);
