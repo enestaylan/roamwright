@@ -5,7 +5,7 @@ import { createNoise } from '../math/noise.js';
 import { createFirePools } from '../rendering/fire-pools.js';
 import { FLAME_KINDS, createFlameSources } from '../rendering/flame-sources.js';
 import { GROUND_MARKS, createGroundMarks } from '../rendering/ground-marks.js';
-import { BURST_GLOWS, createParticleBursts } from '../rendering/particle-bursts.js';
+import { BURST_GLOWS, BURST_SPEEDS, createParticleBursts } from '../rendering/particle-bursts.js';
 import { createSmokeShadows } from '../rendering/smoke-shadows.js';
 
 const SPAWN_FIELDS = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'life', 'size', 'r', 'g', 'b', 'drag', 'grav'];
@@ -51,7 +51,7 @@ test('every kind of burst fills finite particles into the pool it belongs to', (
     flash: (x, y, z, tint, strength, seconds) => flashes.push({ tint, strength, seconds }),
     random: seeded(7),
   });
-  for (const kind of ['blood', 'flies', 'dust', 'ash', 'mud', 'smoke', 'spray', 'darkSmoke']) {
+  for (const kind of ['blood', 'flies', 'dust', 'ash', 'mud', 'smoke', 'spray', 'darkSmoke', 'darkFire']) {
     put.length = 0;
     bursts.burst(kind, 0, 1, 0, 12, 1, 2);
     assert.ok(put.length >= 12, kind);
@@ -72,6 +72,72 @@ test('every kind of burst fills finite particles into the pool it belongs to', (
   bursts.burst('gold', 0, 1, 0, 12, 0.1, 2);
   bursts.burst('gold', 0, 1, 0, 12, 1, 2, 0, 0, false);
   assert.equal(flashes.length, 0, 'sparks and unlit bursts throw no flash');
+});
+
+test('a burst given no speed is thrown at its kind`s own, and a burst of light given none only flashes', () => {
+  const spawn = {},
+    put = [],
+    flashes = [];
+  const bursts = createParticleBursts({
+    spawn,
+    put(pool) {
+      for (const field of SPAWN_FIELDS) assert.ok(Number.isFinite(spawn[field]), `${field} of a particle`);
+      put.push(Math.hypot(spawn.vx, spawn.vy, spawn.vz));
+    },
+    pools: { alpha: 'alpha', additive: 'additive' },
+    groundColor: soil,
+    flash: () => flashes.push(1),
+    random: seeded(11),
+  });
+  for (const kind of Object.keys(BURST_SPEEDS)) {
+    put.length = 0;
+    bursts.burst(kind, 0, 1, 0, 12, 1);
+    assert.ok(put.length >= 12, `${kind} draws as itself`);
+    assert.ok(
+      put.some(speed => speed > 0),
+      `${kind} is thrown out`,
+    );
+  }
+  put.length = 0;
+  flashes.length = 0;
+  bursts.burst('gold', 0, 1, 0, 30, 1);
+  assert.equal(flashes.length, 1, 'it flashes');
+  assert.ok(put.length > 0 && put.length < 30, 'its core, not its motes');
+  assert.ok(put.every(speed => speed === 0));
+});
+
+test('dark fire burns black: lit tongues licking up and threads whipped round, no light and no flash', () => {
+  const spawn = {},
+    made = [],
+    flashes = [];
+  const bursts = createParticleBursts({
+    spawn,
+    put(pool) {
+      made.push({ pool, ...spawn });
+    },
+    pools: { alpha: 'alpha', additive: 'additive' },
+    groundColor: soil,
+    flash: () => flashes.push(1),
+    random: seeded(5),
+  });
+  bursts.burst('darkFire', 0, 1, 0, 20, 1.2);
+  assert.equal(made.length, 60, 'twenty tongues and forty threads');
+  assert.ok(
+    made.every(p => p.pool === 'alpha' && Math.max(p.r, p.g, p.b) < 0.05 && p.e2 <= 0),
+    'near black, lit, no glow under it',
+  );
+  assert.equal(flashes.length, 0, 'it lights nothing round it');
+  const tongues = made.filter(p => p.e2 === 0),
+    threads = made.filter(p => p.e2 === -1);
+  assert.equal(tongues.length, 20);
+  assert.ok(
+    tongues.every(p => p.vy > 0 && p.grav > 0),
+    'tongues lick up',
+  );
+  assert.ok(
+    threads.every(p => Math.hypot(p.x, p.z) > 0.3 && Math.abs(p.vx * p.x + p.vz * p.z) < 1e-9),
+    'threads run round the body, not out from it',
+  );
 });
 
 test('a burst makes the share of its particles the caller allows, and takes a world`s own colours', () => {
