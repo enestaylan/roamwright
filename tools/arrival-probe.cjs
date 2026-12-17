@@ -351,7 +351,9 @@ function installArrivalWatcher({
               window.__arrivalJumpRevealed = true;
             }
           }
-          frames.push({ ms: dt, atMs: wall - jumpStart, phase });
+          // where the viewer stands and how dark the veil is, so a log shows whether they stood before the veil lifted
+          const pos = app?.player ? [app.player.x, app.player.y, app.player.z].map(v => Math.round(v * 10) / 10) : null;
+          frames.push({ ms: dt, atMs: wall - jumpStart, phase, veil: Math.round(op * 100) / 100, pos });
           const afterReveal = revealAt ? wall - revealAt : 0;
           if ((revealAt && afterReveal >= durationMs) || wall - jumpStart > 30000) {
             resolve({

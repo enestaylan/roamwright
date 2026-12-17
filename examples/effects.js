@@ -124,6 +124,18 @@ sites.push(
 
 createHouseKitMeshes({ materials: createHouseKitMaterials({ doubleSide: true }) }).kitStatic(propKit, worldGroup);
 
+// A dark iron pot simmering inside the ring of fires, on the side the camp view looks from, steam breathing off it in soft pale
+// wisps (the `vapour` burst), which stay pale by night as by day.
+const POT = { x: campCenter.x - 6, z: campCenter.z + 6.5, y: groundAt(campCenter.x - 6, campCenter.z + 6.5) },
+  pot = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42, 0.32, 0.55, 16),
+    new THREE.MeshStandardMaterial({ color: 0x1e1c1a, roughness: 0.6, metalness: 0.6 }),
+  );
+pot.position.set(POT.x, POT.y + 0.3, POT.z);
+pot.castShadow = true;
+worldGroup.add(pot);
+let nextSteam = 0;
+
 // A stone gateway on the far lip of the mist hollow, its opening filled by a slowly turning veil of grey mist: a gate into
 // another realm. Its jambs and arch are coursed blocks; the veil is one draw (createPortalVeil).
 const GATE = { x: -44, z: 22, width: 5.2, height: 7.4, yaw: 1.1 },
@@ -445,6 +457,10 @@ function stepSim(dt) {
   U.uGndC.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity);
   U.uWind.value.set(1.4, 0.5);
   schedule.run(sites, 'world', camera.position.x, camera.position.z, dt, 1, 1, send);
+  if (clock > nextSteam) {
+    bursts.burst('vapour', POT.x, POT.y + 0.62, POT.z, 2, 0.5);
+    nextSteam = clock + 0.35;
+  }
   if (clock > nextBurst) {
     fireBurst();
     nextBurst = clock + 4.5 + random() * 3.5;
