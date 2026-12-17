@@ -30,18 +30,22 @@ const PRESS = 0.1;
 const BUCKET = 24; // metres a side of the buckets lots and ways are filed in for the exact check
 const WAY_REACH = 40; // metres a back lot looks for the way it is squared to; past it, it is squared to the town's frame
 
-// Lots and ways as turned rectangles `{ u, v, au, av, hw, hd }`, filed by bucket over the circle round each.
+// Lots and ways as turned rectangles `{ u, v, au, av, hw, hd }`, each filed in the buckets it covers (a long canal leg in the
+// few along it, not in every bucket of the square round it), so a query meets every rectangle that reaches its circle.
 function createBuckets() {
   const cells = new Map();
   const keyOf = (i, j) => (i + 32768) * 65536 + (j + 32768);
   const span = (x, r) => [Math.floor((x - r) / BUCKET), Math.floor((x + r) / BUCKET)];
+  const cellRect = { u: 0, v: 0, au: 1, av: 0, hw: BUCKET / 2, hd: BUCKET / 2 };
   return {
     add(rect) {
-      const r = Math.hypot(rect.hw, rect.hd),
-        [i0, i1] = span(rect.u, r),
-        [j0, j1] = span(rect.v, r);
+      const [i0, i1] = span(rect.u, rect.hw * Math.abs(rect.au) + rect.hd * Math.abs(rect.av)),
+        [j0, j1] = span(rect.v, rect.hw * Math.abs(rect.av) + rect.hd * Math.abs(rect.au));
       for (let i = i0; i <= i1; i++)
         for (let j = j0; j <= j1; j++) {
+          cellRect.u = (i + 0.5) * BUCKET;
+          cellRect.v = (j + 0.5) * BUCKET;
+          if (rectanglePenetration(rect, cellRect) < -1e-6) continue;
           const key = keyOf(i, j),
             cell = cells.get(key);
           if (cell) cell.push(rect);
@@ -83,7 +87,7 @@ function lotContext(plan, lots) {
     for (let i = 0; i + 1 < canal.pts.length; i++) ways.push(legRect(canal.pts[i], canal.pts[i + 1], reach, reach));
   }
   const ctx = { plan, lots, ways: createBuckets(), blocks: createBuckets(), placed: createBuckets() };
-  for (const rect of ways) if (rect) ctx.ways.add(rect);
+  ways.forEach((rect, k) => rect && ctx.ways.add(Object.assign(rect, { k })));
   for (const area of [...plan.squares, ...plan.kept]) {
     const rect = areaRect(area);
     if (rect) ctx.blocks.add(rect);
@@ -112,24 +116,34 @@ const gridHash = (u, v) => {
   return h - Math.floor(h);
 };
 
-// The nearest way to (u, v) within WAY_REACH: the unit vector from there toward it and how far it is, or null.
+// The nearest way to (u, v) within WAY_REACH: the unit vector from there toward it and how far it is, or null. Of ways
+// equally near (a grid town's corners), the first laid, whatever order the buckets give them in. Most back lots stand by a
+// way, so the near buckets are searched first: a way found within NEAR_REACH is the nearest.
+const NEAR_REACH = 12;
 function towardWay(ctx, u, v) {
   let best = WAY_REACH,
+    first = -1,
     toward = null;
-  ctx.ways.some(u, v, WAY_REACH, way => {
+  const look = way => {
     const x = u - way.u,
       y = v - way.v,
       along = x * way.au + y * way.av,
       across = y * way.au - x * way.av,
-      gap = Math.hypot(Math.max(Math.abs(along) - way.hw, 0), Math.max(Math.abs(across) - way.hd, 0));
-    if (gap < best) {
+      gu = Math.abs(along) - way.hw,
+      gv = Math.abs(across) - way.hd;
+    if (gu > best || gv > best) return false;
+    const gap = Math.hypot(Math.max(gu, 0), Math.max(gv, 0));
+    if (gap < best || (gap === best && first >= 0 && way.k < first)) {
       best = gap;
+      first = way.k;
       // the way's normal (-av, au), pointing from the lot's side across to the way
       const side = across < 0 ? 1 : -1;
       toward = [-way.av * side, way.au * side];
     }
     return false;
-  });
+  };
+  ctx.ways.some(u, v, NEAR_REACH, look);
+  if (!(toward && best <= NEAR_REACH)) ctx.ways.some(u, v, WAY_REACH, look);
   return toward && { toward, gap: best };
 }
 
@@ -137,10 +151,31 @@ function stampLot(plan, { u, v, w, d, du, dv }, index) {
   stampRect(plan, u, v, w / 2 - 0.1, d / 2 - 0.1, -dv, du, HOUSE, index);
 }
 
+// Whether the grid has taken a cell that `rectFree` would test, looked at first where a lot is most often turned away: its
+// middle and a metre in from each corner (each such cell's centre stands inside the rectangle it scans).
+function cornerTaken(plan, { u, v, au, av, hw, hd }) {
+  const a = hw - 1.35,
+    b = hd - 1.35;
+  if (a < 0 || b < 0) return false;
+  if (plan.at(u, v) !== FREE) return true;
+  for (const [x, y] of [
+    [a, b],
+    [-a, b],
+    [a, -b],
+    [-a, -b],
+  ])
+    if (plan.at(u + x * au - y * av, v + x * av + y * au) !== FREE) return true;
+  return false;
+}
+
 function addLot(ctx, lot, reserved = false) {
   const { plan, lots } = ctx,
     rect = lotRect(lot);
-  if (!reserved && (!rectFree(plan, lot.u, lot.v, rect.hw - 0.35, rect.hd - 0.35, rect.au, rect.av) || presses(ctx, rect))) return false;
+  if (
+    !reserved &&
+    (cornerTaken(plan, rect) || presses(ctx, rect) || !rectFree(plan, lot.u, lot.v, rect.hw - 0.35, rect.hd - 0.35, rect.au, rect.av))
+  )
+    return false;
   stampLot(plan, lot, lots.length);
   lots.push(lot);
   ctx.placed.add(rect);
