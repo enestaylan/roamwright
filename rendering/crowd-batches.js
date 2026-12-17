@@ -431,43 +431,33 @@ export function createCrowdBatches({
     return activeBatches;
   }
 
-  // Appends `allGroups`' new groups (planned in `plan`, else now) a step at a time (`appendBatchSteps`): a caller that breathes
-  // between the steps spreads the commit over frames. Its return value is the active batches, or null when they were rebuilt
-  // or dropped between two steps (the append is then abandoned: plan again). A full build, where the groups cannot be
-  // appended, is one step.
+  // `allGroups`' new groups appended a step at a time (appendBatchSteps); null if the batches changed meanwhile (plan again)
   function* appendCrowdSteps(fars, allGroups, plan = null) {
     if (!canAppend(allGroups)) return buildCrowdBatches(fars, allGroups);
     plan ??= rowsAtOnce(crowdRowsAppend(allGroups.slice(activeBatches.groupCount)));
-    const target = activeBatches,
-      count = target.groupCount,
-      next = yield* appendBatchSteps({
-        scene,
-        activeBatches: target,
-        poseTexture,
-        poseU,
-        fars,
-        allGroups,
-        plan,
-        looks,
-        figures,
-        walkTextures,
-        uploadTexture,
-        bandBytes: resolveBandBytes(),
-        bakeWalksOnce,
-        crowdMaterial,
-        makeVariant,
-        makeLookBatches,
-        raiseLook,
-        isCurrent: () => activeBatches === target && target.groupCount === count,
-      });
-    if (!next) return null;
-    poseTexture = next;
-    return activeBatches;
+    const next = yield* appendBatchSteps({
+      scene,
+      activeBatches,
+      poseTexture,
+      poseU,
+      fars,
+      allGroups,
+      plan,
+      looks,
+      figures,
+      walkTextures,
+      uploadTexture,
+      bandBytes: resolveBandBytes(),
+      bakeWalksOnce,
+      crowdMaterial,
+      makeVariant,
+      makeLookBatches,
+      raiseLook,
+      current: () => activeBatches,
+    });
+    if (next) poseTexture = next;
+    return next && activeBatches;
   }
-
-  // The same at once, for a caller with no frames to give back (behind a loading bar).
-  const appendCrowdBatches = (fars, allGroups, plan = null) => rowsAtOnce(appendCrowdSteps(fars, allGroups, plan));
-
   return {
     get batches() {
       return activeBatches;
@@ -486,7 +476,7 @@ export function createCrowdBatches({
     get farMass() {
       return massForEveryone();
     },
-    appendCrowdBatches,
+    appendCrowdBatches: (fars, allGroups, plan = null) => rowsAtOnce(appendCrowdSteps(fars, allGroups, plan)), // at once
     appendCrowdSteps,
     bakeWalksOnce,
     buildCrowdBatches,

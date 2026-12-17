@@ -209,9 +209,9 @@ function* farPairSteps({ scene, activeBatches, fars, walkTextures, crowdMaterial
  * Commits an incremental crowd append onto `activeBatches` in place, a step at a time: a generator that yields after each
  * heavy part, so a caller that breathes between steps never runs a whole commit in one frame. The parts are a far batch
  * grown (one per step), a press or mass form's walk baked and its pair made, and a look's batches raised or grown (one look
- * per step); its return value is the (possibly replaced) active pose texture, or `null` when `isCurrent()` turned false
- * between two steps (the batches were rebuilt or dropped meanwhile: nothing more is done to them, and the plan is left
- * uncommitted).
+ * per step); its return value is the (possibly replaced) active pose texture, or `null` when `current()` (the manager's active
+ * batches) stopped being these batches, or they were appended to, between two steps (nothing more is done to them, and
+ * the plan is left uncommitted).
  *
  * Until the last step every frame drawn in between sees the crowd as it was: the steps only make room (capacity a
  * committed member never needs, or batches no committed member draws in), and the members, their rows, the pose texture,
@@ -233,8 +233,11 @@ export function* appendBatchSteps(context) {
     makeVariant,
     makeLookBatches,
     raiseLook,
-    isCurrent = () => true,
+    current = () => activeBatches,
   } = context;
+  // the batches still active, and appended to by no one else meanwhile
+  const count = activeBatches.groupCount,
+    isCurrent = () => current() === activeBatches && activeBatches.groupCount === count;
   const { startRow, addedPeople, totalPeople, addedSizes, members, lookOf, paces, strides, tints, addedPressCount } = plan;
   // a step that would act on batches no longer active is never run
   const stillCurrent = function* (steps) {
