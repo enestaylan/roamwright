@@ -9,6 +9,14 @@ import { createInstanceVisibility } from '../geometry/instance-visibility.js';
 /** The kinds of a town's parts, each one of the unit shapes. */
 export const TOWN_PARTS = ['box', 'cyl', 'prism', 'eaves', 'gable', 'pyr', 'cone', 'dome'];
 
+// A town's view of a unit shape lets go of what is its own (its walls' dressing, its binding states) and keeps the shape's
+// arrays, which every town draws: it drops them before it is disposed, as disposing lets go of what a geometry holds.
+function releaseView(geometry) {
+  geometry.setIndex(null);
+  for (const name of Object.keys(geometry.attributes)) if (name !== 'aDress') geometry.deleteAttribute(name);
+  geometry.dispose();
+}
+
 /**
  * The far versions of a world's settlements.
  * @param {object} o
@@ -22,7 +30,8 @@ export const TOWN_PARTS = ['box', 'cyl', 'prism', 'eaves', 'gable', 'pyr', 'cone
  * the distance (the arrays `roofs`, or a box over every third wall); `hide(ids, on)` hides the parts `ids` (`[kind, index]`) or
  * shows them again; `setFar(far)` shows the mesh for the distance in place of its parts. `Town.all` is `towns`.
  * `release()` removes a town and its rows from that list and lets go what is the town's own; `Town.releaseParent(parent)`
- * releases those raised under it, directly or within a group of its own.
+ * releases those raised under it, directly or within a group of its own. A wall (box or cylinder) carries its window dressing
+ * (`aDress`, an instance attribute the wall material's facade reads), given to `add`.
  */
 export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) {
   const _cc = new THREE.Color();
@@ -45,10 +54,12 @@ export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) 
       this.isFar = false;
       towns.push(this);
     }
-    // A part; `wall` puts a wall (box or cylinder) in another of the town's wall materials: true or 1 the second, 2 the third...
-    add(type, x, y, z, sx, sy, sz, ry, col, rx = 0, rz = 0, wall = 0) {
+    // A part; `wall` puts a wall (box or cylinder) in another of the town's wall materials: true or 1 the second, 2 the third...;
+    // `dress`, a wall's window dressing as its near house chooses it (window-dress.js's packFarDress), which its facade paints.
+    add(type, x, y, z, sx, sy, sz, ry, col, rx = 0, rz = 0, wall = 0, dress = null) {
       const item = { x, y, z, sx, sy, sz, ry, rx, rz, col };
       if (wall) item.wall = +wall;
+      if (dress) item.dress = dress;
       this.items[type].push(item);
       return [type, this.items[type].length - 1];
     }
@@ -74,14 +85,18 @@ export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) 
           const geo = geometryView(shapes[type]);
           if (material.vertexColors && !geo.attributes.color) geo.setAttribute('color', whiteOf(shapes[type]));
           const im = new THREE.InstancedMesh(geo, material, count);
+          // a wall's window dressing (aDress): zeros, the facade's own grid, where it has no near house to follow
+          const dress = wall ? new Float32Array(count * 4) : null;
           let n = 0;
           for (let i = 0; i < list.length; i++) {
             const b = list[i];
             if (wall && (b.wall || 0) !== k) continue;
             im.setMatrixAt(n, TRS(b.x, b.y, b.z, b.sx, b.sy, b.sz, b.ry, b.rx, b.rz));
             im.setColorAt(n, _cc.setRGB(b.col[0], b.col[1], b.col[2]));
+            if (b.dress) dress.set(b.dress, n * 4);
             slots[i] = { show: null, id: n++ };
           }
+          if (dress) geo.setAttribute('aDress', new THREE.InstancedBufferAttribute(dress, 4));
           im.castShadow = im.receiveShadow = true;
           im.matrixAutoUpdate = false;
           const show = createInstanceVisibility(im);
@@ -126,6 +141,7 @@ export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) 
       for (const mesh of this.meshes) {
         mesh.removeFromParent();
         mesh.dispose();
+        releaseView(mesh.geometry);
       }
       if (this.far) {
         this.far.removeFromParent();

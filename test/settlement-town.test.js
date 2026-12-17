@@ -38,6 +38,9 @@ test('releasing one town removes its registry entry, placements and meshes but k
   assert.notEqual(part.geometry, shapes.box);
   assert.equal(part.geometry.attributes.position, shapes.box.attributes.position);
   assert.equal(part.geometry.attributes.color, otherPart.geometry.attributes.color);
+  // a wall carries its window dressing as an instance attribute of its own, zeros where none was given
+  assert.deepEqual([...part.geometry.attributes.aDress.array], [0, 0, 0, 0]);
+  assert.notEqual(part.geometry.attributes.aDress, otherPart.geometry.attributes.aDress);
   let viewsDisposed = 0,
     farDisposed = 0,
     instanceBuffersReleased = 0;
@@ -51,9 +54,57 @@ test('releasing one town removes its registry entry, placements and meshes but k
   assert.equal(otherParent.children.length, 1);
   assert.equal(town.items.box.length, 0);
   assert.equal(other.items.box.length, 1);
+  const view = part.geometry;
   assert.deepEqual(
     [viewsDisposed, farDisposed, instanceBuffersReleased],
-    [0, 1, 1],
-    'the view gives up its instance buffers and the unit shape’s arrays stay, which the other town draws; the far mesh is the town’s own',
+    [1, 1, 1],
+    'the view gives up its instance buffers and its own dressing; the far mesh is the town’s own',
   );
+  // the view let go of the unit shape's arrays before it was disposed: they stay, which the other town draws
+  assert.deepEqual(Object.keys(view.attributes), ['aDress']);
+  assert.equal(view.index, null);
+  assert.ok(shapes.box.attributes.position);
+  assert.equal(otherPart.geometry.attributes.position, shapes.box.attributes.position);
+});
+
+test("a far wall hidden behind its near house leaves the others' window dressing on their own walls", () => {
+  const shapes = Object.fromEntries(
+    TOWN_PARTS.map(kind => [
+      kind,
+      new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3)),
+    ]),
+  );
+  const { Town } = createTowns({
+    shapes,
+    farMaterial: () => new THREE.MeshBasicMaterial(),
+    gableMaterial: () => new THREE.MeshBasicMaterial(),
+  });
+  const material = new THREE.MeshBasicMaterial(),
+    town = new Town(material, material),
+    parent = new THREE.Group();
+  const ids = [1, 2, 3].map(k => town.add('box', k * 10, 0, 0, 4, 5, 6, 0, [1, 1, 1], 0, 0, 0, [k, k, k, k]));
+  town.build(parent);
+  const mesh = town.meshes[0],
+    dress = mesh.geometry.attributes.aDress,
+    matrix = new THREE.Matrix4(),
+    at = new THREE.Vector3();
+  // each drawn wall's dressing, by where its instance stands
+  const drawn = () =>
+    Array.from({ length: mesh.count }, (_, i) => {
+      mesh.getMatrixAt(i, matrix);
+      return [at.setFromMatrixPosition(matrix).x, dress.array[i * 4]];
+    }).sort((a, b) => a[0] - b[0]);
+  town.hide([ids[0]], true);
+  assert.deepEqual(drawn(), [
+    [20, 2],
+    [30, 3],
+  ]);
+  town.hide([ids[0]], false);
+  town.hide([ids[1]], true);
+  assert.deepEqual(drawn(), [
+    [10, 1],
+    [30, 3],
+  ]);
+  assert.ok(dress.version > 0, 'the moved dressing is sent again');
+  Town.releaseParent(parent);
 });

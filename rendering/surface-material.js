@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { LEAF_CARD_VERTEX_GLSL } from '../geometry/leaf-cards.js';
+import { WINDOW_DRESS_GLSL } from '../geometry/window-dress.js';
 import { WIND_SWAY_GLSL } from '../motion/wind.js';
 import { garmentShader } from './garment-material.js';
 import { hairShader } from './hair-strands.js';
@@ -28,6 +29,14 @@ import {
   weatheredWallGLSL,
 } from './surface-snippets.js';
 
+// A wall's window dressing (window-dress.js), one to each instance: a town's far house shows the windows its near build lays.
+const WALL_DRESS_ASSIGN = `
+        #ifdef USE_INSTANCING
+          vDress = aDress;
+        #else
+          vDress = vec4(0.0);
+        #endif
+`;
 const DEFAULT_WALL_NIGHT = 0.6;
 const DEFAULT_WALL_NIGHT_SKY = [0.1, 0.13, 0.2];
 const DEFAULT_ROOF_NIGHT_ADAPTATION = 0.82;
@@ -335,6 +344,7 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
               LEAF_CARD_VERTEX_GLSL
             : '') +
           (hasWallTag ? '\nattribute float aTag; varying float vWy;' : '') +
+          (isWall ? '\nattribute vec4 aDress; flat varying vec4 vDress;' : '') +
           (o.skin ? '\nattribute float aTag; varying float vSk;' + (o.tagSteps ? '' : skinPat.vertexDeclarations) : '') +
           (useLamp ? '\nuniform sampler2D uLampMap; uniform vec4 uLampR; uniform float uNight; varying float vLamp;' : ''),
         // a plant sways in the wind with its height; a leaf card flutters besides, each corner on its own beat, as much as the
@@ -346,7 +356,7 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
             transformed += vec3(sin(uTime * 4.1 + beat), sin(uTime * 3.3 + beat * 1.3), cos(uTime * 3.7 + beat)) * (0.03 * min(length(uWind.xy), 2.0) * (0.5 + uWind.z));
           }`
           : '',
-        assign: `${leaf ? ' vLeaf = min(aLeaf, 1.0); vCard = leafCardOf(aLeaf);' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${
+        assign: `${leaf ? ' vLeaf = min(aLeaf, 1.0); vCard = leafCardOf(aLeaf);' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${isWall ? WALL_DRESS_ASSIGN : ''}${
           o.skin ? (o.tagSteps ? ` vSk = aTag / ${o.tagSteps.toFixed(1)};` : skinPat.vertexAssign) : ''
         }${
           useLamp
@@ -365,6 +375,7 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
         projectedVaryings +
         (leaf ? ' varying float vLeaf; varying vec3 vCard; uniform float uSunLight; uniform sampler2D uLeafCards;' : '') +
         (hasWallTag ? ' varying float vWy;' : '') +
+        (isWall ? ' flat varying vec4 vDress;\n' + WINDOW_DRESS_GLSL : '') +
         (useLamp ? ' varying float vLamp;' : '') +
         (useCityLight ? ' uniform sampler2D uLampMap;' : '') +
         (roof ? LOW_LIGHT_REFLECTANCE : '') +

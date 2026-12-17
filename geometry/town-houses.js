@@ -16,6 +16,7 @@ import { PITCHED_DEFAULTS } from './town-pitched.js';
 import { burnHouse } from './town-burned.js';
 import { builtDomeForm } from './house-kit-dome.js';
 import { TOWN_HOUSE_METRICS } from './house-kit-frame.js';
+import { ROOF_ROOM } from './window-dress.js';
 
 export { TOWN_HOUSE_METRICS };
 
@@ -71,6 +72,9 @@ const DEFAULT_STYLES = {
  * @param {(rng: () => number, list: Array<any>) => any} [options.pick] - Seeded array element picker.
  * @param {(space: object, x: number, z: number, hx: number, hz: number, rot: number) => void} [options.addBox] - Box collider hook.
  * @param {Function} [options.galleryParts] - Roof sleeping-gallery solid parts helper (`galleryParts`).
+ * @param {(spec: object, part: number, floor: number) => number[] | null} [options.dressOf] - A far wall's window dressing (the kit's
+ * `farDress`), `part` 0 the main block or front wing, 1 the back, 2 the +x, 3 the -x wing, ROOF_ROOM.part the room on the roof
+ * (window-dress.js), `floor` metres from the wall's foot to the house's (the room's) floor; none, the facade's own grid.
  * @returns {{
  *   shapeHouse: Function,
  *   dressFrontage: Function,
@@ -92,6 +96,7 @@ export function createTownHouses({
   pick = defaultPick,
   addBox = () => {},
   galleryParts = defaultGalleryParts,
+  dressOf = () => null,
 } = {}) {
   function styleOf(id) {
     return styles[id] ?? styles[defaultDistrict] ?? DEFAULT_STYLES.default;
@@ -316,7 +321,7 @@ export function createTownHouses({
           : town.add('cone', x, y + s.h, z, r2 + HIP_OVERHANG, s.rise, r2 + HIP_OVERHANG, rot, s.rc),
       ];
     }
-    const ids = [town.add('box', x, base, z, s.w, s.h + 1.8 + (s.found || 0), s.d, rot, s.col)];
+    const ids = [town.add('box', x, base, z, s.w, s.h + 1.8 + (s.found || 0), s.d, rot, s.col, 0, 0, 0, dressOf(s, 0, y - base))];
     if (s.form === 'flat') return ids; // a flat-roofed house standing among pitched ones (a row of shops): its walls are all of it far
     if (s.form === 'dome') {
       const r = Math.min(s.w, s.d) * 0.46;
@@ -360,13 +365,14 @@ export function createTownHouses({
       for (const sg of [-1, 1]) {
         const [fx, fz] = at(0, (sg * (s.d - fw)) / 2);
         const [wx, wz] = at((sg * (s.w - sw)) / 2, 0);
-        ids.push(town.add('box', fx, base, fz, s.w, tall, fw, rot, body), town.add('box', wx, base, wz, sw, tall, cd, rot, body));
+        ids.push(town.add('box', fx, base, fz, s.w, tall, fw, rot, body, 0, 0, 0, dressOf(s, sg > 0 ? 0 : 1, y - base))); // front, back
+        ids.push(town.add('box', wx, base, wz, sw, tall, cd, rot, body, 0, 0, 0, dressOf(s, sg > 0 ? 2 : 3, y - base))); // +x, -x
       }
-    } else ids.push(town.add('box', x, base, z, s.w, tall, s.d, rot, body));
+    } else ids.push(town.add('box', x, base, z, s.w, tall, s.d, rot, body, 0, 0, 0, dressOf(s, 0, y - base)));
     if (s.up) {
       const [ux, uz, uw, ud, uh] = s.up;
       const [px, pz] = at(ux, uz);
-      ids.push(town.add('box', px, y + s.h, pz, uw, uh + 0.45, ud, rot, s.col));
+      ids.push(town.add('box', px, y + s.h, pz, uw, uh + ROOF_ROOM.parapet, ud, rot, s.col, 0, 0, 0, dressOf(s, ROOF_ROOM.part, 0)));
     }
     if (s.shade) {
       const [px, pz] = at(s.shade.x ?? 0, s.shade.z);
