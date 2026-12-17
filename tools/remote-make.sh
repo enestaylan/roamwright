@@ -198,7 +198,9 @@ ssh "$HOST" "
   trap '_rw_clean; exit 130' INT
   trap '_rw_clean; exit 143' TERM
   $WATCH_PARENT
+  _rw_queued=\$(date +%s)
   $TAKE_TURN
+  echo \"$NAME: queued \$((\$(date +%s) - _rw_queued)) s for turn \$TURN there\"
   find ~/$BUILDS/passed -type f -mtime +30 -delete 2>/dev/null
   cd ~/$DIR || exit 1
   $PW_ENV_THERE

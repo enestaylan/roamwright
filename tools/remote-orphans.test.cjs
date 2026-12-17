@@ -252,7 +252,7 @@ wait "$child"
   await waitFor(() => !isAlive(lookRemotePid) && !isAlive(lookNodePid) && !fs.existsSync(path.join(work, 'turn-1')), 5000);
   assert.ok(Date.now() - startedTerm < 5000, 'remote look ended and freed turn-1 within 5 s of SIGTERM');
 
-  // Case 3: a priority waiter blocked in its turn-wait loop exits and clears its priority ticket within 5 s when local ssh dies.
+  // Case 3: a priority measurement blocked waiting for the Mac exits and clears its priority ticket within 5 s when local ssh dies.
   const blocker = spawn('sh', ['-c', '/bin/sleep 30; true # /rw-work/ turn-held'], { detached: true, stdio: 'ignore' });
   t.after(() => killGroup(blocker.pid));
   fs.mkdirSync(path.join(work, 'turn-held'));
@@ -261,7 +261,7 @@ wait "$child"
   const prioDir = path.join(work, 'turn-priority');
   const waiter = spawn('sh', [RUNNER, 'probe.cjs'], {
     ...runnerOptions,
-    env: { ...baseEnv, RUNNER_KIND: 'look', RUNNER_PRIORITY: '1', RUNNER_TURN_POLL: '2' },
+    env: { ...baseEnv, RUNNER_KIND: 'measure', RUNNER_PRIORITY: '1', RUNNER_TURN_POLL: '2' },
   });
   t.after(() => waiter.kill('SIGKILL'));
   await waitFor(() => fs.existsSync(prioDir) && fs.readdirSync(prioDir).length === 1 && fs.existsSync(sshPidFile));
@@ -277,19 +277,23 @@ wait "$child"
   assert.ok(Date.now() - startedWait < 5000, 'remote waiter ended and cleared turn-priority within 5 s of SIGKILL');
 });
 
-test('turns.sh: turn-gate holds normal callers without timing out, logs wait/resume, sweeps stale gates, and renices running normal turns', async t => {
+test('turns.sh: a gate holds normal measurements without timing out while normal looks and gate turns start at once', async t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-turn-gate-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const work = path.join(home, 'w');
   const gateDir = path.join(work, 'turn-gate');
   fs.mkdirSync(gateDir, { recursive: true });
   const baseEnv = { ...process.env, HOME: home, RUNNER_WORK_DIR: 'w', RUNNER_TURN_POLL: '0.1', RUNNER_TURN_TRIES: '3' };
+  const sh = (script, env = baseEnv) => spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; ${script}`], { encoding: 'utf8', env });
+  const prioEnv = { ...baseEnv, RUNNER_PRIORITY: '1', RUNNER_GATE_TURNS: '2' };
 
-  // Stale gate marker is swept immediately.
+  // Stale gate marker and stale gate turn are swept immediately.
   const dead = Number(spawnSync('sh', ['-c', 'echo $$'], { encoding: 'utf8' }).stdout.trim());
   fs.writeFileSync(path.join(gateDir, 'stale'), `${dead} remote-box\n`);
+  fs.mkdirSync(path.join(work, 'turn-g2'));
+  fs.writeFileSync(path.join(work, 'turn-g2.pid'), `${dead} remote-box priority\n`);
 
-  // Live gate holder shell whose argv matches _turns_alive (contains /w/ and turn-gate).
+  // A live gate, and the lanes' looks holding turns 1 and 2 (one already reniced as priority work never is).
   const gateShell = spawn('sh', ['-c', '/bin/sleep 30; true # /w/ turn-gate'], { detached: true, stdio: 'ignore' });
   const runningNormal = spawn('sh', ['-c', '/bin/sleep 30; true # /w/ turn-1'], { detached: true, stdio: 'ignore' });
   const runningPrio = spawn('sh', ['-c', '/bin/sleep 30; true # /w/ turn-2'], { detached: true, stdio: 'ignore' });
@@ -304,55 +308,118 @@ test('turns.sh: turn-gate holds normal callers without timing out, logs wait/res
   fs.mkdirSync(path.join(work, 'turn-2'));
   fs.writeFileSync(path.join(work, 'turn-2.pid'), `${runningPrio.pid} remote-box priority\n`);
 
-  // GATE_RENICE renices running normal turn but leaves priority turn untouched.
+  // GATE_RENICE renices the running normal turn but leaves the priority turn untouched.
   const niceOf = pid => Number(spawnSync('ps', ['-o', 'nice=', '-p', String(pid)], { encoding: 'utf8' }).stdout.trim());
   const prioNiceBefore = niceOf(runningPrio.pid);
-  const reniceRes = spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$SWEEP"; eval "$GATE_RENICE"`], {
-    encoding: 'utf8',
-    env: { ...baseEnv, RUNNER_PRIORITY: '1' },
-  });
+  const reniceRes = sh('eval "$SWEEP"; eval "$GATE_RENICE"', prioEnv);
   assert.equal(reniceRes.status, 0, reniceRes.stderr);
   assert.ok(!fs.existsSync(path.join(gateDir, 'stale')), 'stale gate file swept');
+  assert.ok(!fs.existsSync(path.join(work, 'turn-g2')), 'stale gate turn swept');
   assert.ok(niceOf(runningNormal.pid) >= 15, `expected normal turn nice >= 15, got ${niceOf(runningNormal.pid)}`);
   assert.equal(niceOf(runningPrio.pid), prioNiceBefore, 'priority turn must not be reniced');
 
-  // COUNT reports 3 for normal callers while gate is live, and actual count (2) for priority callers.
-  const countNormal = spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$COUNT"`], { encoding: 'utf8', env: baseEnv });
-  const countPrio = spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$COUNT"`], {
-    encoding: 'utf8',
-    env: { ...baseEnv, RUNNER_PRIORITY: '1' },
-  });
-  assert.equal(countNormal.stdout.trim(), '3');
-  assert.equal(countPrio.stdout.trim(), '2');
+  // COUNT: a normal caller sees the lanes' two turns (a gate no longer fills the Mac for looks); a priority caller sees
+  // its two gate turns free (3 - 2).
+  assert.equal(sh('eval "$COUNT"').stdout.trim(), '2');
+  assert.equal(sh('eval "$COUNT"', prioEnv).stdout.trim(), '1');
 
-  // Priority TAKE_TURN succeeds immediately on turn-3 despite active turn-gate.
-  const prioTake = spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$TAKE_TURN"; echo got=$TURN; eval "$RELEASE_TURN"`], {
-    encoding: 'utf8',
-    env: { ...baseEnv, RUNNER_PRIORITY: '1' },
+  // A normal look takes turn 3 at once though the gate runs; with the lanes' three turns then held, a priority caller still
+  // takes a gate turn at once, and the next priority caller the other one; the gate turns full, COUNT says 3.
+  const look = sh('eval "$TAKE_TURN"; echo got=$TURN');
+  assert.equal(look.status, 0, look.stderr + look.stdout);
+  assert.match(look.stdout, /got=3/);
+  assert.doesNotMatch(look.stderr, /waiting for a running gate/);
+  const holdG = spawn('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$TAKE_TURN"; echo got=$TURN; sleep 30`], {
+    env: prioEnv,
+    detached: true,
   });
+  t.after(() => killGroup(holdG.pid));
+  let gOut = '';
+  holdG.stdout.on('data', d => {
+    gOut += d.toString();
+  });
+  await waitFor(() => /got=g1/.test(gOut), 5000);
+  const prioTake = sh('eval "$TAKE_TURN"; echo got=$TURN; eval "$RELEASE_TURN"', prioEnv);
   assert.equal(prioTake.status, 0, prioTake.stderr + prioTake.stdout);
-  assert.match(prioTake.stdout, /got=3/);
+  assert.match(prioTake.stdout, /got=g2/);
+  assert.match(fs.readFileSync(path.join(work, 'turn-g1.pid'), 'utf8'), / priority$/m);
+  fs.mkdirSync(path.join(work, 'turn-g2'));
+  fs.writeFileSync(path.join(work, 'turn-g2.pid'), `${holdG.pid} remote-box priority\n`);
+  assert.equal(sh('eval "$COUNT"', prioEnv).stdout.trim(), '3');
+  fs.rmSync(path.join(work, 'turn-g2'), { recursive: true });
+  fs.rmSync(path.join(work, 'turn-g2.pid'));
 
-  // Normal TAKE_TURN with RUNNER_TURN_TRIES=3 (0.3 s normal timeout) waits >0.7 s while gate is active without failing, then resumes.
-  const normalGot = path.join(home, 'normal-got');
-  let normalErr = '';
-  const normalProc = spawn(
+  // A normal measurement waits for the gate past its tries (0.3 s) without failing, then for the lanes' looks and the gate
+  // turns to end, then holds the Mac.
+  // (the look's shell has ended, so its turn 3 was already swept as stale)
+  assert.ok(!fs.existsSync(path.join(work, 'turn-3')));
+  const heldAt = path.join(home, 'held-at');
+  let measureErr = '';
+  const measure = spawn(
     'sh',
-    ['-c', `. ${JSON.stringify(TURNS)}; eval "$TAKE_TURN"; echo got=$TURN >${JSON.stringify(normalGot)}; eval "$RELEASE_TURN"`],
+    ['-c', `. ${JSON.stringify(TURNS)}; eval "$HOLD_TURNS"; date +%s >${JSON.stringify(heldAt)}; eval "$RELEASE_HOLD"`],
     { env: { ...baseEnv, RUNNER_NAME: 'm5' } },
   );
-  normalProc.stderr.on('data', d => {
-    normalErr += d.toString();
+  measure.stderr.on('data', d => {
+    measureErr += d.toString();
   });
-  t.after(() => normalProc.kill('SIGKILL'));
-
+  t.after(() => measure.kill('SIGKILL'));
   await new Promise(resolve => setTimeout(resolve, 700));
-  assert.ok(!fs.existsSync(normalGot), 'normal caller must stay held while turn-gate is live');
+  assert.ok(!fs.existsSync(heldAt), 'a normal measurement stays held while turn-gate is live');
+  assert.ok(!fs.existsSync(path.join(work, 'turn-held')), 'it holds nothing while it waits for the gate');
   killGroup(gateShell.pid);
-  assert.equal(await waitExit(normalProc), 0, normalErr);
-  assert.match(fs.readFileSync(normalGot, 'utf8'), /got=3/);
-  assert.match(normalErr, /m5: waiting for a running gate to finish on the second Mac/);
-  assert.match(normalErr, /m5: waited \d+ s for a running gate; resuming/);
+  await waitFor(() => fs.existsSync(path.join(work, 'turn-held')), 5000);
+  await new Promise(resolve => setTimeout(resolve, 300));
+  assert.ok(!fs.existsSync(heldAt), 'then it waits for the running looks and gate turn');
+  killGroup(runningNormal.pid);
+  killGroup(runningPrio.pid);
+  killGroup(holdG.pid);
+  assert.equal(await waitExit(measure), 0, measureErr);
+  assert.ok(fs.existsSync(heldAt));
+  assert.match(measureErr, /m5: waiting for a running gate to finish on the second Mac/);
+  assert.match(measureErr, /m5: waited \d+ s for a running gate; resuming/);
+});
+
+test('turns.sh: a normal measurement waiting for the Mac to fall quiet gives back what it took when a gate begins', async t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-turn-retreat-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const work = path.join(home, 'w');
+  fs.mkdirSync(work, { recursive: true });
+  const env = { ...process.env, HOME: home, RUNNER_WORK_DIR: 'w', RUNNER_TURN_POLL: '0.1', RUNNER_NAME: 'm5' };
+  // A lane's look holds turn 2, so the measurement holds turn-held and turn 1 and waits.
+  const look = spawn('sh', ['-c', '/bin/sleep 30; true # /w/ turn-2'], { detached: true, stdio: 'ignore' });
+  const gate = spawn('sh', ['-c', '/bin/sleep 30; true # /w/ turn-gate'], { detached: true, stdio: 'ignore' });
+  t.after(() => {
+    killGroup(look.pid);
+    killGroup(gate.pid);
+  });
+  fs.mkdirSync(path.join(work, 'turn-2'));
+  fs.writeFileSync(path.join(work, 'turn-2.pid'), `${look.pid} remote-box normal\n`);
+  const heldAt = path.join(home, 'held-at');
+  let err = '';
+  const measure = spawn(
+    'sh',
+    ['-c', `. ${JSON.stringify(TURNS)}; eval "$HOLD_TURNS"; date +%s >${JSON.stringify(heldAt)}; eval "$RELEASE_HOLD"`],
+    { env },
+  );
+  measure.stderr.on('data', d => {
+    err += d.toString();
+  });
+  t.after(() => measure.kill('SIGKILL'));
+  await waitFor(() => fs.existsSync(path.join(work, 'turn-held')) && fs.existsSync(path.join(work, 'turn-1')), 5000);
+
+  // A gate begins: the measurement gives back turn-held and turn 1 at once, so the gate's work never waits on it.
+  fs.mkdirSync(path.join(work, 'turn-gate'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'turn-gate', 'g'), `${gate.pid} remote-box\n`);
+  await waitFor(() => !fs.existsSync(path.join(work, 'turn-held')) && !fs.existsSync(path.join(work, 'turn-1')), 5000);
+  assert.match(err, /a gate began while the measurement waited for the second Mac to fall quiet/);
+  assert.ok(fs.existsSync(path.join(work, 'turn-2')), "the lane's look keeps its turn");
+
+  // Once the gate and the look end, it holds the Mac.
+  killGroup(gate.pid);
+  killGroup(look.pid);
+  assert.equal(await waitExit(measure), 0, err);
+  assert.ok(fs.existsSync(heldAt));
 });
 
 test('remote-gate.sh acquires turn-gate, prints READY, renices normal turns, and releases when owner exits or on SIGTERM', async t => {
@@ -418,21 +485,72 @@ HOME=${JSON.stringify(home)} exec sh -c "$*"
   assert.ok(Date.now() - started < 5000, 'turn-gate released within 5 s of owner exit');
 });
 
-test('remote-runner.sh + remote-yield.cjs: non-priority browser tools yield mid-run to a gate, free their turn, and resume cleanly; priority tools never yield', async t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-remote-yield-'));
+// A fake M5 for the runner tests below: a temporary home with game tools and a built page, its env for remote-runner.sh.
+const fakeM5 = (t, prefix) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const home = path.join(root, 'remote-home');
   const work = path.join(home, 'rw-work');
   const bin = path.join(root, 'bin');
   const gameTools = path.join(root, 'game-tools');
-  const eventsLog = path.join(root, 'events.log');
-  const step1Done = path.join(root, 'step1-done');
-  const allowStep2 = path.join(root, 'allow-step2');
   for (const dir of [work, bin, gameTools, path.join(root, 'vendor')]) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(root, 'index.html'), '<html></html>\n');
   fs.symlinkSync(path.resolve(TOOLS, '..'), path.join(root, 'roamwright'), 'dir');
+  fakeRemote(bin, home);
+  const env = {
+    ...process.env,
+    PATH: `${bin}:${process.env.PATH}`,
+    TMPDIR: root,
+    RUNNER_TOOLS_DIR: gameTools,
+    RUNNER_REPO: root,
+    RUNNER_MAIN_CHECKOUT: root,
+    RUNNER_WORK_DIR: 'rw-work',
+    RUNNER_HOST: 'fake-box',
+    RUNNER_SLOT: 'lane1',
+    RUNNER_PORT: '9101',
+    RUNNER_OUT: path.join(root, 'out'),
+    RUNNER_THERE: '1',
+    RUNNER_TURN_POLL: '0.05',
+    RUNNER_PRIORITY: '',
+    TURN_PRIORITY: '',
+    RUNNER_GATE_DIR: path.join(root, 'local-gates'),
+  };
+  // run([tool, ...args], env): the runner on the fake M5, its output kept as it comes
+  const run = (args, extra = {}) => {
+    const child = spawn('sh', [RUNNER, ...args], { env: { ...env, ...extra } });
+    child.out = '';
+    child.err = '';
+    child.stdout.on('data', d => {
+      child.out += d.toString();
+    });
+    child.stderr.on('data', d => {
+      child.err += d.toString();
+    });
+    t.after(() => child.kill('SIGKILL'));
+    return child;
+  };
+  // gate(): a live gate hold in turn-gate/, as remote-gate.sh keeps one; its end() lets it go
+  const gate = name => {
+    const holder = spawn('sh', ['-c', 'sleep 30; true # /rw-work/ turn-gate'], { detached: true, stdio: 'ignore' });
+    t.after(() => killGroup(holder.pid));
+    fs.mkdirSync(path.join(work, 'turn-gate'), { recursive: true });
+    fs.writeFileSync(path.join(work, 'turn-gate', name), `${holder.pid} fake-box\n`);
+    return {
+      end() {
+        killGroup(holder.pid);
+        fs.rmSync(path.join(work, 'turn-gate', name), { force: true });
+      },
+    };
+  };
+  return { root, work, gameTools, run, gate };
+};
 
-  // Tool simulating a 2-step browser run that yields between steps via remote-yield.cjs.
+test('remote-runner.sh: a lane look keeps running through a gate and yields only to a waiting priority measurement; priority runs never yield', async t => {
+  const { root, work, gameTools, run, gate } = fakeM5(t, 'rw-remote-yield-');
+  const eventsLog = path.join(root, 'events.log');
+  const step1Done = path.join(root, 'step1-done');
+  const allowStep2 = path.join(root, 'allow-step2');
+  // A 2-step browser look that offers to yield between its steps (remote-yield.cjs).
   fs.writeFileSync(
     path.join(gameTools, 'multi.cjs'),
     `const fs = require('node:fs');
@@ -449,75 +567,144 @@ const fakePage = {
 })();
 `,
   );
-
-  fakeRemote(bin, home);
-
-  const baseEnv = {
-    ...process.env,
-    PATH: `${bin}:${process.env.PATH}`,
-    TMPDIR: root,
-    RUNNER_TOOLS_DIR: gameTools,
-    RUNNER_REPO: root,
-    RUNNER_MAIN_CHECKOUT: root,
-    RUNNER_WORK_DIR: 'rw-work',
-    RUNNER_HOST: 'fake-box',
-    RUNNER_SLOT: 'lane1',
-    RUNNER_PORT: '9101',
-    RUNNER_OUT: path.join(root, 'out'),
-    RUNNER_THERE: '1',
-    RUNNER_KIND: 'look',
-    RUNNER_TURN_POLL: '0.05',
-    RUNNER_PRIORITY: '',
-    TURN_PRIORITY: '',
-    RUNNER_GATE_DIR: path.join(root, 'local-gates'),
+  const events = () => fs.readFileSync(eventsLog, 'utf8').trim().split('\n');
+  const fresh = () => {
+    fs.writeFileSync(eventsLog, '');
+    fs.rmSync(step1Done, { force: true });
+    fs.rmSync(allowStep2, { force: true });
   };
 
-  // 1. Start a non-priority multi-step tool; once step 1 holds turn-1, start a live gate in turn-gate/.
-  let laneErr = '';
-  const lane = spawn('sh', [RUNNER, 'multi.cjs'], { env: baseEnv });
-  lane.stderr.on('data', d => {
-    laneErr += d.toString();
-  });
-  t.after(() => lane.kill('SIGKILL'));
-
-  await waitFor(() => fs.existsSync(step1Done) && fs.existsSync(path.join(work, 'turn-1')), 5000);
-  // Activate remote gate and release step 1 to reach its yield boundary.
-  const gateHolder = spawn('sh', ['-c', 'sleep 30; true # /rw-work/ turn-gate'], { detached: true, stdio: 'ignore' });
-  t.after(() => killGroup(gateHolder.pid));
-  fs.mkdirSync(path.join(work, 'turn-gate'), { recursive: true });
-  fs.writeFileSync(path.join(work, 'turn-gate', 'g1'), `${gateHolder.pid} fake-box\n`);
+  // 1. A look started while a gate runs starts at once, and the gate alone never makes it yield.
+  fresh();
+  const g = gate('g1');
+  const early = run(['multi.cjs'], { RUNNER_KIND: 'look' });
+  await waitFor(() => fs.existsSync(step1Done), 5000);
   fs.writeFileSync(allowStep2, '1');
+  assert.equal(await waitExit(early), 0, early.err);
+  assert.deepEqual(events(), ['step1:work=yes', 'step2:yielded=false:turn=']);
+  assert.doesNotMatch(early.err, /waiting for a running gate/);
+  g.end();
 
-  // Lane must navigate page to about:blank and release turn-1 while the gate lives.
-  await waitFor(() => !fs.existsSync(path.join(work, 'turn-1')) && laneErr.includes('yielding remote turn to a running gate'), 5000);
-  // Hold turn-1 with another live turn so the resumed lane must re-acquire turn-2 (proving RELEASE_TURN tracks the new turn).
+  // 2. A priority measurement waiting for the Mac (its ticket in turn-priority/): the look frees the GPU and its turn at its
+  // next step, and resumes on a free turn once the measurement is done.
+  fresh();
+  const lane = run(['multi.cjs'], { RUNNER_KIND: 'look' });
+  await waitFor(() => fs.existsSync(step1Done) && fs.existsSync(path.join(work, 'turn-1')), 5000);
+  const waiter = spawn('sh', ['-c', 'sleep 30; true # /rw-work/ turn-held'], { detached: true, stdio: 'ignore' });
+  t.after(() => killGroup(waiter.pid));
+  fs.mkdirSync(path.join(work, 'turn-priority'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'turn-priority', String(waiter.pid)), `${waiter.pid} fake-box\n`);
+  fs.writeFileSync(allowStep2, '1');
+  await waitFor(
+    () => !fs.existsSync(path.join(work, 'turn-1')) && lane.err.includes('yielding remote turn to a waiting priority measurement'),
+    5000,
+  );
+  // Another holder takes turn 1, so the resumed look must take turn 2 (RELEASE_TURN follows the new turn).
   const occupy1 = spawn('sh', ['-c', 'sleep 30; true # /rw-work/ turn-1'], { detached: true, stdio: 'ignore' });
   t.after(() => killGroup(occupy1.pid));
   fs.mkdirSync(path.join(work, 'turn-1'));
   fs.writeFileSync(path.join(work, 'turn-1.pid'), `${occupy1.pid} fake-box priority\n`);
-
-  // Release gate: lane resumes on turn-2, finishes cleanly, and RELEASE_TURN cleans up turn-2 (leaving occupy1's turn-1 intact).
-  killGroup(gateHolder.pid);
-  fs.rmSync(path.join(work, 'turn-gate', 'g1'), { force: true });
-  assert.equal(await waitExit(lane), 0, laneErr);
-  const events = fs.readFileSync(eventsLog, 'utf8').trim().split('\n');
-  assert.deepEqual(events, ['step1:work=yes', 'goto:about:blank', 'step2:yielded=true:turn=2']);
-  assert.match(laneErr, /waited \d+ s for a running gate; resuming/);
+  killGroup(waiter.pid);
+  fs.rmSync(path.join(work, 'turn-priority', String(waiter.pid)), { force: true });
+  assert.equal(await waitExit(lane), 0, lane.err);
+  assert.deepEqual(events(), ['step1:work=yes', 'goto:about:blank', 'step2:yielded=true:turn=2']);
+  assert.match(lane.err, /waited \d+ s for a priority measurement; resuming/);
   assert.ok(!fs.existsSync(path.join(work, 'turn-2')), 'RELEASE_TURN cleaned up the re-acquired turn-2 on exit');
   assert.ok(fs.existsSync(path.join(work, 'turn-1')), 'other holder turn-1 left untouched');
 
-  // 2. Priority run never gets ROAMWRIGHT_TURN_WORK and never yields even while turn-gate is live.
-  fs.writeFileSync(eventsLog, '');
-  fs.rmSync(step1Done, { force: true });
-  const gate2 = spawn('sh', ['-c', 'sleep 30; true # /rw-work/ turn-gate'], { detached: true, stdio: 'ignore' });
-  t.after(() => killGroup(gate2.pid));
-  fs.writeFileSync(path.join(work, 'turn-gate', 'g2'), `${gate2.pid} fake-box\n`);
-  const prio = spawnSync('sh', [RUNNER, 'multi.cjs'], {
-    encoding: 'utf8',
-    env: { ...baseEnv, RUNNER_SLOT: 'gate1', RUNNER_PORT: '9102', RUNNER_PRIORITY: '1', TURN_PRIORITY: '1' },
+  // 3. A priority run never gets ROAMWRIGHT_TURN_WORK and never yields, a waiter or not.
+  fresh();
+  fs.writeFileSync(allowStep2, '1');
+  const prio = run(['multi.cjs'], {
+    RUNNER_KIND: 'look',
+    RUNNER_SLOT: 'gate1',
+    RUNNER_PORT: '9102',
+    RUNNER_PRIORITY: '1',
+    TURN_PRIORITY: '1',
   });
-  assert.equal(prio.status, 0, prio.stdout + prio.stderr);
-  assert.deepEqual(fs.readFileSync(eventsLog, 'utf8').trim().split('\n'), ['step1:work=no', 'step2:yielded=false:turn=']);
+  assert.equal(await waitExit(prio), 0, prio.out + prio.err);
+  assert.deepEqual(events(), ['step1:work=no', 'step2:yielded=false:turn=']);
+  assert.match(prio.out, /queued \d+ s for turn g1 there/);
+});
+
+test("remote-runner.sh: a lane's measurement waits while a gate's job runs and starts after; one already running stops and runs again", async t => {
+  const { root, work, gameTools, run, gate } = fakeM5(t, 'rw-remote-measure-');
+  const eventsLog = path.join(root, 'events.log');
+  const gateDone = path.join(root, 'gate-done');
+  const allowFinish = path.join(root, 'allow-finish');
+  fs.writeFileSync(eventsLog, '');
+  const events = () => fs.readFileSync(eventsLog, 'utf8').trim().split('\n');
+  // A lane's measurement: names its start (and run number) in the log, prints a row, and ends when allowed.
+  fs.writeFileSync(
+    path.join(gameTools, 'measure.cjs'),
+    `const fs = require('node:fs');
+const log = ${JSON.stringify(eventsLog)};
+const run = fs.readFileSync(log, 'utf8').split('\\n').filter(l => l.startsWith(process.argv[2] + ' start')).length + 1;
+fs.appendFileSync(log, process.argv[2] + ' start ' + run + ' ' + process.pid + '\\n');
+console.log('row of run ' + run);
+(async () => {
+  while (!fs.existsSync(${JSON.stringify(allowFinish)})) await new Promise(r => setTimeout(r, 25));
+  console.log('done');
+})();
+`,
+  );
+  // The gate's job: a look that runs until the gate lets it end.
+  fs.writeFileSync(
+    path.join(gameTools, 'gatejob.cjs'),
+    `const fs = require('node:fs');
+fs.appendFileSync(${JSON.stringify(eventsLog)}, 'gate start\\n');
+(async () => {
+  while (!fs.existsSync(${JSON.stringify(gateDone)})) await new Promise(r => setTimeout(r, 25));
+  fs.appendFileSync(${JSON.stringify(eventsLog)}, 'gate end\\n');
+})();
+`,
+  );
+
+  const started = who => events().filter(l => l.startsWith(`${who} start`));
+  const pidOf = line => Number(line.split(' ').pop());
+
+  // 1. lane1's measurement holds the Mac and runs.
+  const lane1 = run(['measure.cjs', 'lane1'], { RUNNER_KIND: 'measure', RUNNER_SLOT: 'lane1' });
+  await waitFor(() => fs.existsSync(path.join(work, 'turn-held')) && started('lane1').length === 1, 5000);
+  const firstPid = pidOf(started('lane1')[0]);
+
+  // 2. A gate begins: lane1's measurement stops (its tool ended) and gives back the Mac.
+  const g = gate('g1');
+  await waitFor(() => !isAlive(firstPid) && !fs.existsSync(path.join(work, 'turn-held')), 5000);
+  await waitFor(() => /a gate began \d+ s into the measurement/.test(lane1.err), 5000);
+
+  // 3. lane2's measurement, asked for while the gate runs, waits; the gate's job starts at once on a gate turn.
+  const lane2 = run(['measure.cjs', 'lane2'], { RUNNER_KIND: 'measure', RUNNER_SLOT: 'lane2', RUNNER_PORT: '9103' });
+  await waitFor(() => /waiting for a running gate to finish/.test(lane2.err), 5000);
+  const job = run(['gatejob.cjs'], {
+    RUNNER_KIND: 'look',
+    RUNNER_SLOT: 'gate1',
+    RUNNER_PORT: '9102',
+    RUNNER_PRIORITY: '1',
+    TURN_PRIORITY: '1',
+  });
+  await waitFor(() => events().includes('gate start'), 5000);
+  assert.match(job.out, /queued \d+ s for turn g1 there/);
+  await new Promise(resolve => setTimeout(resolve, 400));
+  assert.equal(started('lane1').length, 1, "lane1's measurement does not run again while the gate runs");
+  assert.equal(started('lane2').length, 0, "lane2's measurement does not start while the gate runs");
+
+  // 4. The gate's job and the gate end: both measurements run (one after the other, each holding the Mac) and finish.
+  fs.writeFileSync(gateDone, '1');
+  assert.equal(await waitExit(job), 0, job.out + job.err);
+  g.end();
+  await waitFor(() => started('lane1').length === 2 || started('lane2').length === 1, 5000);
+  fs.writeFileSync(allowFinish, '1');
+  assert.equal(await waitExit(lane1), 0, lane1.out + lane1.err);
+  assert.equal(await waitExit(lane2), 0, lane2.out + lane2.err);
+  const order = events().map(l => l.split(' ').slice(0, 3).join(' '));
+  assert.deepEqual(order.slice(0, 3), ['lane1 start 1', 'gate start', 'gate end']);
+  assert.deepEqual(order.slice(3).sort(), ['lane1 start 2', 'lane2 start 1']);
+  // Only the run that finished is shown: lane1's output holds its second run's row, never its first.
+  assert.match(lane1.out, /row of run 2\ndone/);
+  assert.doesNotMatch(lane1.out, /row of run 1/);
+  assert.match(lane2.err, /waited \d+ s for a running gate; resuming/);
+  assert.ok(!fs.existsSync(path.join(work, 'turn-held')), 'every hold given back');
 });
 
 test('remote-runner.sh protects staged slots from concurrent clean, validates rsync sources, and reports missing tools cleanly', t => {
