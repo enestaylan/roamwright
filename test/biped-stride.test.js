@@ -84,3 +84,17 @@ test('a walker sets off from a stand with half a step, not a lunge', () => {
   assert.ok(widest < 1.05, `the feet spread ${widest.toFixed(2)}`);
   assert.ok(lowest > rig.hipHeight - 0.1, `the hips sank to ${lowest.toFixed(2)}`);
 });
+
+test('a walker in soft ground treads its sinkIn under the surface, standing and walking', () => {
+  const stride = createBipedStride({ rig, foot, pace, ground: (x, z) => 2 + z * 0.1 });
+  const a = { ...walker(), sinkIn: 0.3 },
+    dt = 1 / 60;
+  stride(a, dt, 1, 0, 0, 0, 0, 0, true, 0);
+  assert.ok(Math.abs(a.y - 1.7) < 1e-9);
+  for (let i = 0; i < 120; ++i) {
+    a.fwd = 1;
+    a.z += a.fwd * dt;
+    stride(a, dt, 1, 0, 0, 0, 0, 0, true, 0);
+  }
+  assert.ok(Math.abs(a.y - (2 + a.z * 0.1 - 0.3)) < 0.05);
+});
