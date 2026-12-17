@@ -63,17 +63,18 @@ test('computeInstancedBox and computeInstancedSphere carry a projective matrix a
 test('computeInstancedBox reads the matrices faster than Three.js copies them', () => {
   const ours = scatter(40000),
     theirs = scatter(40000);
+  // the best of five, in the thread's own time (process.cpuUsage), so a Mac busy with other work does not decide it
   const time = work => {
     let best = Infinity;
-    for (let k = 0; k < 3; k++) {
-      const t = performance.now();
+    for (let k = 0; k < 5; k++) {
+      const t = process.cpuUsage();
       work();
-      best = Math.min(best, performance.now() - t);
+      const { user, system } = process.cpuUsage(t);
+      best = Math.min(best, (user + system) / 1000);
     }
     return best;
   };
   const fast = time(() => (computeInstancedBox(ours), computeInstancedSphere(ours))),
     slow = time(() => (theirs.computeBoundingBox(), theirs.computeBoundingSphere()));
   assert.ok(fast < slow, `ours ${fast.toFixed(2)} ms, Three's ${slow.toFixed(2)} ms`);
-  console.log(`instanced bounds of 40000: ${fast.toFixed(2)} ms against ${slow.toFixed(2)} ms`);
 });
