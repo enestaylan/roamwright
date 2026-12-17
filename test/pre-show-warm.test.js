@@ -262,6 +262,45 @@ test('createPreShow warms empty InstancedMesh marked warmWhenEmpty and restores 
   inst.material.dispose();
 });
 
+test('a detached root lent to the scene is warmed with its own material, hidden, and handed back as it was', async () => {
+  const renderer = createMockRenderer();
+  const scene = new THREE.Scene();
+  const liveTarget = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType });
+  const preShow = createPreShow({
+    renderer,
+    scene,
+    camera: new THREE.PerspectiveCamera(),
+    target: () => liveTarget,
+    painted: async () => {},
+  });
+  const home = new THREE.Group();
+  scene.add(home);
+  const late = new THREE.Group(),
+    mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+  late.add(mesh);
+  let seenHidden = null;
+  const render = renderer.render.bind(renderer);
+  renderer.render = (s, c) => {
+    seenHidden ??= late.parent === home;
+    render(s, c);
+  };
+  await preShow.prepare(late, { lendTo: home });
+  assert.equal(seenHidden, true, 'lent to the group it will join while it is warmed');
+  assert.ok(
+    renderer.renders.some(r => r.drawn.some(d => d.object === mesh)),
+    'its own mesh drawn into the scratch target: its native pipeline is built before it is shown',
+  );
+  assert.equal(late.parent, null, 'taken out again');
+  assert.equal(late.visible, true, 'its visibility as it was');
+
+  const other = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+  renderer.renders.length = 0;
+  await preShow.prepare(other);
+  assert.ok(!renderer.renders.some(r => r.drawn.some(d => d.object === other)), 'not lent: only its buffers go to the card');
+  preShow.dispose();
+  liveTarget.dispose();
+});
+
 test('createPortraitStudio matchScene mirrors world lights/fog/env and getCachedAsync restores actor before awaiting', async () => {
   const worldScene = new THREE.Scene();
   worldScene.fog = new THREE.FogExp2(0x8899aa, 0.002);

@@ -284,6 +284,10 @@ export function createPreShow({
    * @param {number} [options.meshesPerFrame] Per-frame mesh upload count override.
    * @param {number} [options.texturesPerFrame] Per-frame texture upload count override.
    * @param {boolean} [options.warmPipelines=true] Draw one triangle of the first representative per `(format, material, layout)` into the 1x1 scratch target to materialize its native pipeline state.
+   * @param {THREE.Object3D} [options.lendTo] An object in the scene the roots will join once shown. A root not yet in the scene is
+   *   lent to it, hidden, while it is prepared, so its meshes' native pipelines are warmed under the scene's own lights as an
+   *   attached mesh's are; it is taken out again, its visibility as it was, before this returns. Without it a detached root's
+   *   meshes only upload their buffers, and the frame that first shows them builds every one of their pipelines at once.
    * @param {AbortSignal} [options.signal] Optional abort signal cancelling remaining work between frames.
    * @returns {Promise<{ textures: number, geometries: number, bytes: number }>} Counts of resources uploaded in this call.
    */
@@ -298,10 +302,22 @@ export function createPreShow({
       meshesPerFrame = maxMeshesPerFrame,
       texturesPerFrame = maxTexturesPerFrame,
       warmPipelines = true,
+      lendTo = null,
       signal,
     } = {},
   ) {
     signal?.throwIfAborted();
+    const lent = [];
+    if (lendTo && isDescendantOf(lendTo, scene)) {
+      const rootList = normalizeArray(roots);
+      for (let i = 0; i < rootList.length; i++) {
+        const root = rootList[i];
+        if (!root || root.parent || isDescendantOf(root, scene)) continue;
+        lent.push({ root, visible: root.visible });
+        root.visible = false;
+        lendTo.add(root);
+      }
+    }
     const byteBudget = bytesPerFrame > 0 ? bytesPerFrame : maxBytesPerFrame;
     let uploadedTexCount = 0;
     let uploadedGeoCount = 0;
@@ -441,6 +457,10 @@ export function createPreShow({
       return { textures: uploadedTexCount, geometries: uploadedGeoCount, bytes: uploadedBytes };
     } finally {
       fence.drop();
+      for (const { root, visible } of lent) {
+        root.removeFromParent();
+        root.visible = visible;
+      }
     }
   }
 
