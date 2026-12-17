@@ -244,3 +244,39 @@ test('a separate apron takes a local skin and meets both rims without reversing 
     assert.ok(found);
   }
 });
+
+test('an apron asked for as rows is handed back, rim to edge on each side, and not built', () => {
+  const solid = new GB(),
+    sheet = new GB(),
+    options = {
+      pts: [
+        [0, 0],
+        [40, 0],
+      ],
+      step: 2,
+      pillars: false,
+      sheetReach: 30,
+      sheetCols: 6,
+      groundAt: (x, z) => 0.1 * x - 0.05 * z,
+    };
+  const { sheetRows, wallSampleAt } = buildIceCrevasse({ solid, sheet }, { ...options, sheetRows: true });
+  assert.equal(sheet.parts(false).position.length, 0, 'the sheet builder is left empty');
+  assert.equal(sheetRows.length, 2);
+  for (const [k, side] of [-1, 1].entries()) {
+    const strip = sheetRows[k];
+    assert.equal(strip.length, 21, 'a row at each sample');
+    for (const row of strip) {
+      assert.equal(row.length, 7, 'the rim and six points out');
+      for (const [x, y, z] of row) assert.ok(Math.abs(y - options.groundAt(x, z)) < 0.33, 'on the sheet, give or take its swell');
+      assert.ok(Math.abs(row[6][2]) > Math.abs(row[0][2]) + 29, 'running outward from its rim');
+    }
+    assert.ok(Math.sign(strip[10][0][2]) !== Math.sign(sheetRows[1 - k][10][0][2]), 'one strip either side');
+    const rim = wallSampleAt(20, side, 1),
+      row = strip[10];
+    assert.ok(Math.hypot(row[0][0] - rim.x, row[0][1] - rim.y, row[0][2] - rim.z) < 1e-4, 'meeting the wall at its rim');
+  }
+  // without it the same apron is built as before, and nothing comes back
+  const built = new GB();
+  assert.equal(buildIceCrevasse({ solid: new GB(), sheet: built }, options).sheetRows, null);
+  assert.ok(built.parts(false).position.length > 0);
+});

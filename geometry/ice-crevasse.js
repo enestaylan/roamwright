@@ -200,6 +200,8 @@ function buildSnowBridge(snow, sample, halfW, topY, br, decks, vnoise) {
  * @param {number} [options.depth=ICE_CREVASSE_DEFAULTS.depth] - Wall drop from top sheet to floor in metres.
  * @param {number} [options.sheetReach=ICE_CREVASSE_DEFAULTS.sheetReach] - Surrounding ice-sheet apron width beyond each rim, metres.
  * @param {(x: number, z: number) => number[]} [options.sheetSkin] - Vertex colours for a separate `into.sheet` apron, sampled in world coordinates.
+ * @param {boolean} [options.sheetRows=false] - Hand the apron back as row strips (`sheetRows`) instead of building it, for a
+ *   world that lays it in its own ground's shader (as `earthRowArrays` takes them), so it reads as the land round it.
  * @param {-1 | 1} [options.paneSide=1] - Wall to back with clear ice when a pane builder is supplied.
  * @param {number} [options.paneDepth=2.2] - Depth of clear ice in metres.
  * @param {number} [options.step=ICE_CREVASSE_DEFAULTS.step] - Longitudinal sampling step in metres.
@@ -216,7 +218,8 @@ function buildSnowBridge(snow, sample, halfW, topY, br, decks, vnoise) {
  *   bridges: object[],
  *   decks: object[],
  *   wallSampleAt: (s: number, side: -1 | 1, yFrac: number) => { x: number, y: number, z: number, nx: number, nz: number, ang: number },
- * }}
+ *   sheetRows: number[][][][] | null,
+ * }} `sheetRows`, when asked for: one strip a side, a row of `[x, y, z]` points from the rim outward at each sample.
  */
 export function buildIceCrevasse(into, options = {}) {
   const opts = { ...ICE_CREVASSE_DEFAULTS, ...options },
@@ -272,9 +275,11 @@ export function buildIceCrevasse(into, options = {}) {
   };
 
   // Build both opposing sheer banded ice walls + surrounding fractured ice sheet aprons
+  const sheetRows = opts.sheetRows ? [] : null;
   for (const side of [-1, 1]) {
     const grid = [],
-      sheet = into.sheet ? [] : null,
+      rows = sheetRows ? [] : null,
+      sheet = into.sheet || rows ? [] : null,
       pane = into.pane && side === opts.paneSide ? [] : null;
     for (const sp of samples) {
       const col = [],
@@ -305,13 +310,15 @@ export function buildIceCrevasse(into, options = {}) {
           wz = sp.z + sp.nz * dist * side,
           swell = 0.65 * (vnoise(wx * 0.07, wz * 0.07, 831) - 0.5) * f,
           wy = groundAt(wx, wz) + swell;
-        apron.push([[wx, wy, wz], sheet && opts.sheetSkin ? opts.sheetSkin(wx, wz) : [0.92, 0.14, 0.04]]);
+        if (rows) apron.push([wx, wy, wz]);
+        else apron.push([[wx, wy, wz], sheet && opts.sheetSkin ? opts.sheetSkin(wx, wz) : [0.92, 0.14, 0.04]]);
       }
       grid.push(col);
     }
 
     emitSurface(solid, grid, side);
-    if (sheet) emitSurface(into.sheet, sheet, side);
+    if (rows) sheetRows.push(sheet);
+    else if (sheet) emitSurface(into.sheet, sheet, side);
     if (pane) emitSurface(into.pane, pane, side);
   }
 
@@ -424,5 +431,5 @@ export function buildIceCrevasse(into, options = {}) {
     return { x: axis(0), y: axis(1), z: axis(2), nx: dz * scale, nz: -dx * scale, ang: Math.atan2(dx, dz) };
   };
 
-  return { totalLength: total, bridges: builtBridges, decks, wallSampleAt };
+  return { totalLength: total, bridges: builtBridges, decks, wallSampleAt, sheetRows };
 }

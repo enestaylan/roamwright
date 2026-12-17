@@ -305,6 +305,9 @@ export function bindSceneOnlySet({ cueId, group, on, onShow, onHide, showAction 
 export function createSceneOnlyHost({ id, land, parent = land.group, createGroup, on, cueId = id, onShow, onHide, exactLength = 4 }) {
   const group = createGroup(id);
   group.name = id;
+  // hidden from the first: what its builder adds is drawn only once warmed and shown by its scene, never in a frame given
+  // back while it is built (a program first used in such a frame waits there for the driver to link it, 80 ms and more)
+  group.visible = false;
   parent.add(group);
   const { ready } = bindSceneOnlySet({ cueId, group, on, onShow, onHide, exactLength });
   const space = {
