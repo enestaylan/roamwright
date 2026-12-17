@@ -337,19 +337,20 @@ test('every tree builder returns { near, far } with bytes identical to recorded 
     assert.ok(built.far.p.length > 0 && built.far.p.length < built.near.p.length, `${name} far is lighter than near`);
   }
   // recorded anew when the leafy crowns became leaf cards (geometry/leaf-cards.js) in place of solid lumps, and the cedar's foot
-  // took a stream of its own; the pine and the burnt tree have no leaves and are as they were
-  assert.equal(digest(oak.near), '57dbef9d2b11bff8eb5f6918');
-  assert.equal(digest(oak.far), 'eed689bd106e7279698b7982');
-  assert.equal(digest(trees.broadleaf().near), '57dbef9d2b11bff8eb5f6918');
-  assert.equal(digest(broadleafArrays()), '8a001ccf5ededd90c50881e8');
+  // took a stream of its own; the pine and the burnt tree have no leaves and are as they were. Recorded again when the cards
+  // came in sprays of smaller leaves with cupped normals, and a broadleaf's near cards grew smaller and its heart thinner
+  assert.equal(digest(oak.near), '66d8d4264003c787d5e04e26');
+  assert.equal(digest(oak.far), '4c72427b6b95a61c1faff50c');
+  assert.equal(digest(trees.broadleaf().near), '66d8d4264003c787d5e04e26');
+  assert.equal(digest(broadleafArrays()), '4d6e87a58daabe5f218d2bfd');
   assert.equal(digest(pine.near), '0b9ce01b5dd94fae51d5d9ce');
   assert.equal(digest(pine.far), 'e46336bb2bf0490d48730d9d');
   assert.equal(digest(burnt.near), '1d87f06a069dfd52f1b9c694');
   assert.equal(digest(burnt.far), 'd992ba82a44f57400ccd8b16');
-  assert.equal(digest(thorn), 'd4acf2731a605ed12795f05b');
-  assert.equal(digest(park), '17169ab4514faa63583781f5');
-  assert.equal(digest(cedar0), '55d46e0571b2e4d8ffe76080');
-  assert.equal(digest(cedar1), 'b8c69f2e8d6ef6a262c46d6b');
+  assert.equal(digest(thorn), '8c0c01426205543453df6005');
+  assert.equal(digest(park), 'a58cffeb10e0eb36f242dc9c');
+  assert.equal(digest(cedar0), 'ee202b382ad05b06669b3401');
+  assert.equal(digest(cedar1), '63acace9f3ccdcf77ac8cd19');
 });
 
 test('stillMesh keeps matrixAutoUpdate enabled by default so moved meshes update automatically', () => {

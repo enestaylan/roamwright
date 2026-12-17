@@ -40,28 +40,31 @@ function tileLeaves(tile) {
         twig: true,
       });
   if (tile === LEAF_CARD_TILES.broad) {
-    // the end of a twig and its two side shoots, each crowded with broad oval leaves standing out all round it, more of them
-    // up and out than down: a spray as an oak's or a lime's twig carries it
-    twig(0.5, 0.18, 0.5, 0.6, 0.012);
+    // the end of a twig and its side shoots, each crowded with small oval leaves standing out all round it, more of them up and
+    // out than down: a spray as an oak's or a lime's twig carries it, of many small leaves with light between them
+    twig(0.5, 0.1, 0.5, 0.66, 0.011);
     const shoots = [
-      [0.5, 0.62, 8],
-      [0.33, 0.42, 6],
-      [0.67, 0.45, 6],
-      [0.5, 0.36, 5],
+      [0.5, 0.7, 7],
+      [0.3, 0.55, 6],
+      [0.7, 0.58, 6],
+      [0.22, 0.32, 5],
+      [0.78, 0.35, 5],
+      [0.5, 0.44, 6],
+      [0.38, 0.2, 4],
+      [0.63, 0.22, 4],
     ];
-    twig(0.5, 0.26, 0.32, 0.36, 0.008);
-    twig(0.5, 0.28, 0.68, 0.38, 0.008);
+    for (const [x, y] of shoots) twig(0.5, Math.max(0.12, y - 0.16), x, y, 0.007);
     for (const [x, y, count] of shoots)
       for (let k = 0; k < count; k++) {
         const angle = ((k + random() * 0.6) / count) * TAU,
           lift = Math.sin(angle) < -0.4 ? 0.7 : 1; // the leaves below a shoot are shorter, hidden by it
         leaves.push({
-          x: x + (random() - 0.5) * 0.05,
-          y: y + (random() - 0.5) * 0.05,
+          x: x + (random() - 0.5) * 0.04,
+          y: y + (random() - 0.5) * 0.04,
           angle,
-          length: lerp(0.26, 0.34, random()) * lift,
-          width: lerp(0.3, 0.38, random()),
-          tone: lerp(0.78, 1.18, random()),
+          length: lerp(0.15, 0.2, random()) * lift,
+          width: lerp(0.32, 0.4, random()),
+          tone: lerp(0.62, 1.28, random()),
         });
       }
   } else if (tile === LEAF_CARD_TILES.round) {
@@ -77,7 +80,7 @@ function tileLeaves(tile) {
         angle: random() * TAU,
         length: lerp(0.15, 0.21, random()),
         width: lerp(0.4, 0.5, random()),
-        tone: lerp(0.78, 1.2, random()),
+        tone: lerp(0.62, 1.28, random()),
       });
     }
   } else if (tile === LEAF_CARD_TILES.narrow) {
@@ -92,7 +95,7 @@ function tileLeaves(tile) {
         angle,
         length: lerp(0.3, 0.46, random()),
         width: lerp(0.1, 0.14, random()),
-        tone: lerp(0.8, 1.16, random()),
+        tone: lerp(0.66, 1.24, random()),
       });
     }
   } else {

@@ -6,7 +6,8 @@ import { LEAF_CARD_TILES, leafCardAtlas, leafCardCoverage } from '../geometry/le
 import { addLeafCards, LEAF_CARD_BASE, leafCardCode, leafCardUv } from '../geometry/leaf-cards.js';
 import { TRS } from '../geometry/primitives.js';
 import { createWind } from '../motion/wind.js';
-import { leafCardCutout, leafCardTexture } from '../rendering/leaf-card-texture.js';
+import { LEAF_CARD_SHADOW, leafCardCutout, leafCardTexture } from '../rendering/leaf-card-texture.js';
+import { installShadowDepth } from '../rendering/shadow-depth.js';
 
 const green = (x, y, z, out) => {
   out[0] = 0.1;
@@ -50,7 +51,7 @@ test('the leaf atlas is the same every time, and every mipmap keeps its tiles co
   assert.ok(leafCardCoverage(0.005, 0.005) < 0.5);
 });
 
-test('a clump of cards: both faces with one bent normal, tinted in the clump, more cards for a bigger clump', () => {
+test('a clump of cards: both faces with the same bent normals, tinted in the clump, more cards for a bigger clump', () => {
   const small = shapeParts(),
     big = shapeParts();
   const smallCards = addLeafCards(small, TRS(0, 3, 0, 1.2, 1, 1.2), green, { seed: 3 });
@@ -60,8 +61,15 @@ test('a clump of cards: both faces with one bent normal, tinted in the clump, mo
   assert.equal(small.l.length, smallCards * 12);
   for (let card = 0; card < smallCards; card++) {
     const at = card * 36;
-    // the back faces share the front faces' normal, so a front-face material lights both sides alike
-    for (let k = 3; k < 36; k += 3) assert.deepEqual(small.n.slice(at + k, at + k + 3), small.n.slice(at, at + 3));
+    // the back faces share the front faces' normals corner for corner, so a front-face material lights both sides alike
+    const byCorner = new Map();
+    for (let k = 0; k < 12; k++) {
+      const corner = (small.l[card * 12 + k] - LEAF_CARD_BASE) % 4,
+        normal = small.n.slice(at + k * 3, at + k * 3 + 3);
+      if (byCorner.has(corner)) assert.deepEqual(normal, byCorner.get(corner));
+      else byCorner.set(corner, normal);
+    }
+    assert.equal(byCorner.size, 4);
     const a = new THREE.Vector3().fromArray(small.p, at),
       b = new THREE.Vector3().fromArray(small.p, at + 3),
       c = new THREE.Vector3().fromArray(small.p, at + 6),
@@ -110,6 +118,44 @@ test('the leaf texture is one shared mipmapped texture, and the cutout patches a
   assert.ok(shader.fragmentShader.includes('uLeafCards'));
   assert.equal(shader.uniforms.uLeafCards.value, texture);
   assert.match(material.customProgramCacheKey(), /leafCards/);
+  assert.equal(material.userData.shadowCut, LEAF_CARD_SHADOW);
+});
+
+test('leaf cards cast cut-out shadows: the shadow hooks give their meshes a depth material that discards as the leaves do', () => {
+  const renderer = {},
+    hooks = installShadowDepth(renderer),
+    geometry = new THREE.BoxGeometry(),
+    mesh = new THREE.InstancedMesh(geometry, leafCardCutout(new THREE.MeshStandardMaterial()), 1);
+  try {
+    mesh.onBeforeShadow(renderer, null, null, new THREE.OrthographicCamera(), geometry, new THREE.MeshDepthMaterial());
+    const depth = mesh.customDepthMaterial,
+      shader = { uniforms: {}, vertexShader: THREE.ShaderLib.depth.vertexShader, fragmentShader: THREE.ShaderLib.depth.fragmentShader };
+    mesh.onAfterShadow(renderer, null, null, null, geometry, null);
+    depth.onBeforeCompile(shader);
+    assert.ok(shader.vertexShader.includes('vCard = leafCardOf(aLeaf)'));
+    assert.match(shader.fragmentShader, /texture2D\(uLeafCards, vCard\.xy\)\.g < 0\.5\) discard/);
+    assert.equal(shader.uniforms.uLeafCards.value, leafCardTexture());
+    assert.equal(depth.customProgramCacheKey(), LEAF_CARD_SHADOW);
+  } finally {
+    hooks.dispose(mesh);
+  }
+});
+
+test('the cards of a clump come in sprays, with sky between them: nearer their neighbours than cards each on its own', () => {
+  const nearest = sprays => {
+    const parts = shapeParts();
+    addLeafCards(parts, new THREE.Matrix4().makeScale(4, 3, 4), (x, y, z, out) => out.fill(0.3), { seed: 5, card: 0.5, sprays });
+    const centres = [];
+    for (let i = 0; i < parts.p.length; i += 36) {
+      const c = [0, 0, 0];
+      for (let k = 0; k < 12; k++) for (let j = 0; j < 3; j++) c[j] += parts.p[i + k * 3 + j] / 12;
+      centres.push(c);
+    }
+    let sum = 0;
+    for (const a of centres) sum += Math.min(...centres.filter(b => b !== a).map(b => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])));
+    return sum / centres.length;
+  };
+  assert.ok(nearest(5) < nearest(1) * 0.8);
 });
 
 test('a calm holds the shaders still: no wind and no drift, while the air keeps its own state', () => {

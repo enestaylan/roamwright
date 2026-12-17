@@ -32,10 +32,12 @@ export function createBroadleaf({ barkTint, crownTint }) {
     BROAD_CROWN_REACH = 4.4, // and how far it spreads from the trunk
     CLUMP_UNDERSIDE = 0.7, // a clump's underside drawn in flatter than its top, as layered leaves are
     FAR_CLUMP_GROWS = 1.15, // a far bough's single clump, beyond the spread of the clumps it stands for
-    NEAR_CARD = 0.75, // metres across a near tree's leaf card: a twig's spray of leaves
-    NEAR_DENSITY = 1.3, // its cards, as a share of the kit's fill: a full crown, with sky in its gaps
+    NEAR_CARD = 0.5, // metres across a near tree's leaf card: a twig's spray of small leaves
+    NEAR_DENSITY = 0.62, // its cards, as a share of the kit's fill: sprays with sky between them, the outer third open
+    HEART_DENSITY = 0.35, // the crown's heart's cards, thinner, so the limbs show between them
     FAR_CARD = 2.1, // and a far tree's, which stands for several, so that it keeps the near tree's outline and its gaps
-    FAR_DENSITY = 0.75; // the far tree's cards, as a share of the kit's fill
+    FAR_DENSITY = 0.75, // the far tree's cards, as a share of the kit's fill
+    FAR_SPRAYS = 2; // a far tree's cards to a spray: fewer, as each stands for several
   // A broadleaf's forms, by variant: how many scaffold boughs rise from the fork besides the leader, and how far its boughs and
   // branches reach (a share of the kit's first). The first is the oak-like tree; the second is open, with fewer, longer boughs;
   // the third is a close, rounder crown of short boughs. The far tree reads the same form.
@@ -152,7 +154,7 @@ export function createBroadleaf({ barkTint, crownTint }) {
       crown = clumps.filter(c => c.rank === 1),
       heart = [0, 1, 2].map(k => crown.reduce((sum, c) => sum + c.at[k], 0) / crown.length);
     for (const [from, to, foot, tip, rank] of limbs) if (sides[rank]) addLimb(parts, from, to, foot, tip, sides[rank], bark);
-    const putClump = (at, size, flat, turn, hex, seed) => {
+    const putClump = (at, size, flat, turn, hex, seed, density = far ? FAR_DENSITY : NEAR_DENSITY) => {
       const tint = crownTint(hex);
       addLeafCards(
         parts,
@@ -165,9 +167,10 @@ export function createBroadleaf({ barkTint, crownTint }) {
           seed,
           leaf: 'broad',
           card: far ? FAR_CARD : NEAR_CARD,
-          density: far ? FAR_DENSITY : NEAR_DENSITY,
+          density,
           flat: CLUMP_UNDERSIDE,
           crown: heart,
+          sprays: far ? FAR_SPRAYS : undefined,
         },
       );
     };
@@ -182,7 +185,7 @@ export function createBroadleaf({ barkTint, crownTint }) {
       putClump(heart, BROAD_CROWN_REACH * 1.5, 0.75, 0, BROAD_GREENS[4], 310);
       return parts;
     }
-    clumps.forEach((c, n) => putClump(c.at, c.size, c.flat, c.turn, c.hex, 1 + n));
+    clumps.forEach((c, n) => putClump(c.at, c.size, c.flat, c.turn, c.hex, 1 + n, c.rank === 2 ? HEART_DENSITY : NEAR_DENSITY));
     return parts;
   }
 

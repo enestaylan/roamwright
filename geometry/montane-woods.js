@@ -62,7 +62,7 @@ function redwoodBole(height, radius, turn, segments) {
 
 // A birch's crown clumps as leaf cards, near and far (leaf-cards.js): small round leaves in hanging sprays; and the short
 // scars of old branches on its paper bark.
-const BIRCH_LEAVES = { leaf: 'round', card: 0.5, density: 1.2, droop: 0.6 },
+const BIRCH_LEAVES = { leaf: 'round', card: 0.36, density: 0.65, droop: 0.6 },
   BIRCH_FAR = { leaf: 'round', card: 0.95, density: 0.9, droop: 0.6 },
   BARK_SCAR = new IcosahedronGeometry(0.5, 0);
 

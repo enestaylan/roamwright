@@ -185,7 +185,7 @@ export function tileRoofColorGLSL({ scale, gain }) {
 
 /**
  * Foliage colour: a leaf card (`vCard.z` 1, its place in the leaf atlas in `vCard.xy`, `leafCardGLSL`) is cut out of the atlas
- * `uLeafCards` (tone, coverage) and toned leaf by leaf; solid foliage (`vLeaf` 1) is shaded by the triplanar texture and cut
+ * `uLeafCards` (tone, coverage), toned leaf by leaf, and warmed where it faces the sun; solid foliage (`vLeaf` 1) is shaded by the triplanar texture and cut
  * ragged at its grazing rims and between its sprays; bark is shaded by the same texture.
  *
  * @param {{ scale: string }} options
@@ -199,8 +199,15 @@ export function foliageColorGLSL({ scale }) {
         // sides only the face turned to the eye is drawn
         if (leafTexel.g < 0.5 || !gl_FrontFacing) discard;
         float tone = leafTexel.r * 1.275;      // a leaf's own tone, 1 for an average leaf
-        gH = 0.5 * tone;
-        diffuseColor.rgb *= 0.3 + 0.85 * tone;
+        gH = 0.5;                              // no relief: the tone jumps at every leaf's edge, and its slopes would scatter the
+                                               // card's normals; the card's own bent and cupped normals carry the light
+        diffuseColor.rgb *= 0.2 + 1.1 * tone;
+        #if NUM_DIR_LIGHTS > 0
+          // a leaf turned to the sun is lighter and yellower (its waxy face, and the light through the leaves over it), one
+          // turned away cooler and darker, with a soft turn between
+          float sunward = smoothstep(-0.35, 0.85, dot(normalize(vNormal), directionalLights[0].direction));
+          diffuseColor.rgb *= mix(vec3(0.86, 0.92, 1.0), vec3(1.1, 1.08, 0.84), sunward);
+        #endif
       } else {
       vec3 bw = abs(vLN); bw *= bw; bw /= (bw.x + bw.y + bw.z);
       vec3 tp = vL + vSeed;

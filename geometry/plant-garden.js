@@ -33,8 +33,8 @@ export const GARDEN_PLANT_SEEN = Object.freeze({
  * so it reads as a clipped wall of leaf and not as loose sprays.
  */
 export const GARDEN_PLANT_CARDS = Object.freeze({
-  shrub: { leaf: 'round', card: 0.42, density: 1.1 },
-  hedge: { leaf: 'round', card: 0.36, density: 1.7, droop: 0.1 },
+  shrub: { leaf: 'round', card: 0.3, density: 0.6, heart: 0.68, sprays: 4 },
+  hedge: { leaf: 'round', card: 0.28, density: 1.05, droop: 0.1, heart: 0.7, sprays: 3 },
   crop: { leaf: 'narrow', card: 0.4, density: 0.9, droop: 0.5 },
   bloom: { leaf: 'round', card: 0.2, density: 1.4, droop: 0 },
 });

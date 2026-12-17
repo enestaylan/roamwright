@@ -11,7 +11,7 @@ import { LEAF_CARD_VERTEX_GLSL } from '../geometry/leaf-cards.js';
 import { WIND_SWAY_GLSL } from '../motion/wind.js';
 import { garmentShader } from './garment-material.js';
 import { hairShader } from './hair-strands.js';
-import { leafCardTexture } from './leaf-card-texture.js';
+import { LEAF_CARD_SHADOW, leafCardTexture } from './leaf-card-texture.js';
 import { LOW_LIGHT_REFLECTANCE } from './low-light.js';
 import { skinPatternShader } from './skin-pattern.js';
 import { patchMatteSurfaceLight, thinSurfaceLight, wetSurface } from './surface-light.js';
@@ -32,6 +32,8 @@ const DEFAULT_WALL_NIGHT = 0.6;
 const DEFAULT_WALL_NIGHT_SKY = [0.1, 0.13, 0.2];
 const DEFAULT_ROOF_NIGHT_ADAPTATION = 0.82;
 const DEFAULT_LEAF_GLOW = 0.45;
+const CARD_GLOW = 0.35; // a leaf card's glow with the sun straight behind it, beside the sun's own light on its face
+const CARD_SHEEN = 0.32; // and the sun's light on a card it reaches, besides the plain diffuse light
 const DEFAULT_WALL_DUST_TINT = 'vec3(0.5, 0.5, 0.5)';
 
 const S = 'uLook.x',
@@ -126,6 +128,33 @@ export function createSurfaceMaterialFactory({
   const skinPat = skinPatternShader(skinPattern);
   const hasCloudShade = !!(cloudShadeGLSL && cloudUniforms);
 
+  // A leaf card seen against the sun glows yellow-green with the light through it, as much as the sun reaches it past the leaves
+  // over it (its cut-out shadow, `LEAF_CARD_SHADOW`): the crown of a tree with the sun behind it is lit at its thin rims and
+  // gaps and dark in its depths.
+  // And a leaf card the sun reaches is lit brighter and yellower than its colour alone gives (the sheen of a leaf's face and the
+  // light through the leaves over it), so a crown's sunlit side reads; in the matte light the sun's shadow there is `sunSeen`.
+  const cardGlow = matte => /* glsl */ `
+      #if NUM_DIR_LIGHTS > 0
+      if (vCard.z > 0.5) {
+        float sunOn = max(dot(normal, directionalLights[0].direction), 0.0);${
+          matte
+            ? ' sunOn *= sunSeen;'
+            : `
+        #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
+          if (receiveShadow && sunOn > 0.0) sunOn *= sunShadow();
+        #endif`
+        }
+        outgoingLight += diffuseColor.rgb * vec3(1.1, 1.05, 0.5) * directionalLights[0].color * (sunOn * ${CARD_SHEEN.toFixed(2)});
+        float against = max(-dot(normalize(vViewPosition), directionalLights[0].direction), 0.0);
+        if (against > 0.05) {
+          float reached = 1.0;
+          #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
+            if (receiveShadow) reached = sunShadow();
+          #endif
+          outgoingLight += diffuseColor.rgb * vec3(1.0, 1.15, 0.45) * directionalLights[0].color * (against * against * ${CARD_GLOW.toFixed(2)}) * reached * uSunLight;
+        }
+      }
+      #endif`;
   const lightThrough = (sky, sun, glow = 0, where = '1.0') =>
     thinSurfaceLight({
       sky,
@@ -380,7 +409,9 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
           patchMatteSurfaceLight(sh, matteLight.uniforms, {
             skyOpenExpr: skyOcclusion ? 'skyOpen(normal)' : null,
             extraIrradiance: nightIrradiance,
-            extraOutgoing: useTranslucency ? lightThrough(0.4, 0.3, leafGlow).replace('#include <opaque_fragment>', '') : '',
+            extraOutgoing: useTranslucency
+              ? lightThrough(0.4, 0.3, leafGlow).replace('#include <opaque_fragment>', '') + cardGlow(true)
+              : '',
             dropPointShadows: matteLight.dropPointShadows ?? true,
             oneTapShadow: !!matteLight.oneTapShadow,
           });
@@ -393,7 +424,7 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
           );
         }
         if (useTranslucency && !useMatte)
-          sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', lightThrough(0.4, 0.3, leafGlow));
+          sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', cardGlow(false) + lightThrough(0.4, 0.3, leafGlow));
         if (o.skin) {
           if (!o.tagSteps) {
             sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${skinPat.color}`);
@@ -419,6 +450,7 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
       },
     });
     if (actorWearUniform) mat.userData.uActorWear = actorWearUniform;
+    if (leaf) mat.userData.shadowCut = LEAF_CARD_SHADOW; // leaf cards cast leaf-shaped shade (installShadowDepth)
     // Foliage keeps backlit sun transmission inside the lean program via `translucency`.
     if (leanLit) {
       leanLit.adopt(mat, {

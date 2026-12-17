@@ -17,9 +17,9 @@ export const LEAF_CARD_BASE = 2;
  * fewer of them.
  */
 export const LEAF_CLUMPS = Object.freeze({
-  thorn: { leaf: 'narrow', card: 0.55, density: 1.3 },
+  thorn: { leaf: 'narrow', card: 0.4, density: 0.7 },
   thornFar: { leaf: 'narrow', card: 1, density: 0.9 },
-  acacia: { leaf: 'narrow', card: 0.75, density: 1.3, flat: 0.6, droop: 0.15 },
+  acacia: { leaf: 'narrow', card: 0.52, density: 0.65, flat: 0.6, droop: 0.15 },
   acaciaFar: { leaf: 'narrow', card: 1.4, density: 0.9, flat: 0.6, droop: 0.15 },
   cedar: { leaf: 'needle', card: 1.2, density: 1.3, flat: 0.8, droop: 0.1 },
   cedarFar: { leaf: 'needle', card: 2.2, density: 1, flat: 0.8, droop: 0.1 },
@@ -76,6 +76,7 @@ const CARD_FILL = 1.7, // cards to a clump's shell, as a share of the shell's ar
   MOST_CARDS = 140,
   LEAST_CARDS = 3,
   LOBES = 3, // bulges of a clump's outline
+  CUPPED = 0.35, // how far a card's corner normals lean out towards its corners
   _m = new THREE.Matrix4(),
   _inverse = new THREE.Matrix4(),
   _normalMatrix = new THREE.Matrix3(),
@@ -99,11 +100,12 @@ const unitInPlace = v => {
 /**
  * Adds a clump of leaf cards to a plant's parts: the unit clump (a ball 1 across, centred on its origin) placed by `transform`
  * (turned, moved and scaled into the plant), filled with square cards of the atlas's `leaf` tile, each `card` metres across in
- * the plant whatever the clump's scale, so a flat clump holds flat-lying leaves rather than squashed ones. The cards crowd its
- * shell and its lobes and thin between them, so its outline is ragged and sky shows through; its underside is drawn in
- * (`flat`), and those at its lower rim hang (`droop`). Each card is written on both faces with one normal, bent from its own
- * face towards the way out of the crown (from `crown` if given, else the clump's middle), so a front-face material draws it
- * from either side and the crown is lit as one soft mass. Colours come from `tint(x, y, z, out)` in the unit clump's space,
+ * the plant whatever the clump's scale, so a flat clump holds flat-lying leaves rather than squashed ones. The cards come in
+ * sprays, as a twig's leaves do, which crowd its shell and its lobes and thin between them, so its outline is ragged and sky
+ * shows through between the sprays; its underside is drawn in
+ * (`flat`), and those at its lower rim hang (`droop`). Each card is written on both faces with the same normals, bent from its
+ * own face towards the way out of the crown (from `crown` if given, else the clump's middle) and cupped towards its corners,
+ * so a front-face material draws it from either side and the crown is lit as one soft mass with light running over it. Colours come from `tint(x, y, z, out)` in the unit clump's space,
  * as `addShape` gives them, darkened towards the clump's heart and cooled a little there.
  *
  * @param {{ p: number[], n: number[], c: number[], l: number[] }} parts - The plant's parts (`shapeParts`).
@@ -116,13 +118,27 @@ const unitInPlace = v => {
  * @param {number} [options.density=1] - Cards to the shell, as a share of the kit's fill.
  * @param {number} [options.flat=0.75] - How far the clump's underside is drawn in (1 a full ball).
  * @param {number} [options.droop=0.35] - How far the cards at its lower rim hang, 0 to 1.
- * @param {number} [options.bend=0.8] - How far each card's normal is bent from its face to the way out, 0 to 1.
+ * @param {number} [options.bend=0.7] - How far each card's normal is bent from its face to the way out, 0 to 1: the rest is
+ *   the card's own turn, so spray by spray the crown catches the light a little differently.
  * @param {number[]} [options.crown] - [x, y, z] in the plant: the crown's middle, whose outward way the normals take.
- * @param {number} [options.heart=0.72] - How dark the clump's heart is beside its shell (1 for none).
+ * @param {number} [options.heart=0.6] - How dark the clump's heart is beside its shell (1 for none): its deep shade.
+ * @param {number} [options.sprays=4] - Cards to a spray: the cards crowd round the ways out of the clump that the sprays take,
+ *   with sky between the sprays (1 for cards each on its own).
  * @returns {number} The cards written.
  */
 export function addLeafCards(parts, transform, tint, options = {}) {
-  const { seed = 0, leaf = 'broad', card = 0.7, density = 1, flat = 0.75, droop = 0.35, bend = 0.8, crown = null, heart = 0.72 } = options,
+  const {
+      seed = 0,
+      leaf = 'broad',
+      card = 0.7,
+      density = 1,
+      flat = 0.75,
+      droop = 0.35,
+      bend = 0.7,
+      crown = null,
+      heart = 0.6,
+      sprays = 4,
+    } = options,
     tile = LEAF_CARD_TILES[leaf] ?? LEAF_CARD_TILES.broad,
     m = _m.copy(transform),
     random = mulberry32(Math.floor(seed * 7919 + 17) >>> 0),
@@ -147,16 +163,37 @@ export function addLeafCards(parts, transform, tint, options = {}) {
     for (const c of lobes) most = Math.max(most, Math.exp(-(1 - (d[0] * c[0] + d[1] * c[1] + d[2] * c[2])) * 2.6));
     return most; // 1 at a lobe's middle, falling away from it
   };
-  let written = 0;
-  for (let tries = 0; written < count && tries < count * 3; tries++) {
-    // a way out of the clump, and how far out along it: most cards near the shell, some within
-    const y = random() * 2 - 1,
-      a = random() * TAU,
-      r = Math.sqrt(1 - y * y),
-      d = [Math.cos(a) * r, y, Math.sin(a) * r],
-      lobe = lobeOf(d);
-    if (random() > 0.45 + 0.55 * lobe) continue; // thin between the lobes: gaps for the sky
-    const depth = Math.pow(random(), 0.4), // 0 the clump's heart, 1 its shell
+  // the cards come in sprays, as a twig's leaves do: each spray a way out of the clump and a depth, its cards crowded round it,
+  // with sky between the sprays. How far a card strays from its spray's way, in the unit clump: about a card and a fifth
+  const strays = clamp((card * 1.2) / Math.max(1e-3, Math.min(sx, sz) * 0.5), 0.05, 1.2),
+    spray = [0, 0, 0];
+  let written = 0,
+    sprayLeft = 0,
+    sprayDepth = 1,
+    sprayLobe = 1;
+  for (let tries = 0; written < count && tries < count * 4; tries++) {
+    if (sprayLeft <= 0) {
+      // a new spray: a way out of the clump, crowding the lobes and thin between them, and how deep in it hangs
+      const y = random() * 2 - 1,
+        a = random() * TAU,
+        r = Math.sqrt(1 - y * y);
+      spray[0] = Math.cos(a) * r;
+      spray[1] = y;
+      spray[2] = Math.sin(a) * r;
+      sprayLobe = lobeOf(spray);
+      if (random() > 0.3 + 0.7 * sprayLobe) continue; // thin between the lobes: gaps for the sky
+      sprayDepth = Math.pow(random(), 0.5); // 0 the clump's heart, 1 its shell
+      sprayLeft = sprays;
+    }
+    sprayLeft--;
+    // a card of the spray: its way out strays a little from the spray's, and its depth a little from the spray's
+    const d = unitInPlace([
+        spray[0] + (random() - 0.5) * strays,
+        spray[1] + (random() - 0.5) * strays,
+        spray[2] + (random() - 0.5) * strays,
+      ]),
+      lobe = sprayLobe;
+    const depth = clamp(sprayDepth + (random() - 0.5) * 0.2, 0, 1),
       reach = 0.5 * (0.8 + 0.28 * lobe) * lerp(0.25, 1, depth),
       local = [d[0] * reach, d[1] * reach * (d[1] < 0 ? flat : 1), d[2] * reach * 1],
       size = card * lerp(0.8, 1.25, random()),
@@ -188,7 +225,7 @@ export function addLeafCards(parts, transform, tint, options = {}) {
         rise[0] * face[1] - rise[1] * face[0],
       ]), // rise × face
       half = size / 2,
-      shade = lerp(heart, 1, depth) * lerp(0.9, 1.1, random()),
+      shade = lerp(heart, 1, depth) * (1 - 0.18 * Math.max(0, -d[1])) * lerp(0.9, 1.1, random()), // deep within, and under
       normal = unitInPlace([
         face[0] * (1 - bend) + outward[0] * bend,
         face[1] * (1 - bend) + outward[1] * bend,
@@ -208,11 +245,18 @@ export function addLeafCards(parts, transform, tint, options = {}) {
         l: leafCardCode(tile, k),
       });
     }
+    // the card cupped as a spray is: each corner's normal leans out towards that corner, so the light runs across it and it is
+    // never one flat patch
+    for (let k = 0; k < CORNERS; k++) {
+      const u = k === 1 || k === 2 ? 1 : -1,
+        v = k >= 2 ? 1 : -1;
+      corners[k].n = unitInPlace([0, 1, 2].map(i => normal[i] + (side[i] * u + rise[i] * v) * CUPPED));
+    }
     // both faces, one normal: 0 1 2, 0 2 3 look along the face; 0 2 1, 0 3 2 the other way
     for (const k of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) {
       const corner = corners[k];
       parts.p.push(corner.p[0], corner.p[1], corner.p[2]);
-      parts.n.push(normal[0], normal[1], normal[2]);
+      parts.n.push(corner.n[0], corner.n[1], corner.n[2]);
       parts.c.push(corner.c[0], corner.c[1], corner.c[2]);
       parts.l.push(corner.l);
     }

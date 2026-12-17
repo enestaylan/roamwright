@@ -6,6 +6,10 @@
 import * as THREE from 'three';
 import { leafCardAtlas } from '../geometry/leaf-atlas.js';
 import { LEAF_CARD_VERTEX_GLSL } from '../geometry/leaf-cards.js';
+import { addShadowCut } from './shadow-depth.js';
+
+/** The shadow cut (`addShadowCut`) of leaf cards: a material whose `userData.shadowCut` is this casts leaf-shaped shadows. */
+export const LEAF_CARD_SHADOW = 'leafCards';
 
 let texture = null;
 /**
@@ -28,10 +32,37 @@ export function leafCardTexture() {
   return texture;
 }
 
+const LEAF_SHADOW_SET_BACK = 0.45; // metres a card's shadow is cast from, away from the light
+
+// The leaf cards' shadow: the shared depth (or distance) material decodes the cards and discards what the colour pass does,
+// so a crown casts dappled shade, the sun coming through its gaps, and its own leaves are lit where the sun reaches them.
+addShadowCut(LEAF_CARD_SHADOW, material => {
+  material.onBeforeCompile = shader => {
+    shader.uniforms.uLeafCards = { value: leafCardTexture() };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\nattribute float aLeaf; varying vec3 vCard;${LEAF_CARD_VERTEX_GLSL}`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCard = leafCardOf(aLeaf);')
+      // a card is written on both faces at one place, so unmoved it would shade itself and every card a hand's breadth
+      // behind it: it casts from a little further from the light, and the leaves in front of it still shade it
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>\nif (vCard.z > 0.5) { mvPosition.z -= ${LEAF_SHADOW_SET_BACK.toFixed(2)}; gl_Position = projectionMatrix * mvPosition; }`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCard; uniform sampler2D uLeafCards;')
+      .replace(
+        '#include <clipping_planes_fragment>',
+        '#include <clipping_planes_fragment>\nif (vCard.z > 0.5 && texture2D(uLeafCards, vCard.xy).g < 0.5) discard;',
+      );
+  };
+  material.customProgramCacheKey = () => LEAF_CARD_SHADOW;
+});
+
 /**
  * Patches a standard material (vertex colours, any lighting model) to draw a plant's leaf cards cut out of the leaf atlas:
  * the card corners' `aLeaf` decoded in the vertex shader (`LEAF_CARD_VERTEX_GLSL`) and every texel under the atlas's coverage
- * threshold discarded, so a plant built of cards shows leaves and not squares under a material that knows nothing of them.
+ * threshold discarded, so a plant built of cards shows leaves and not squares under a material that knows nothing of them,
+ * and casts their shadow (`LEAF_CARD_SHADOW`, under `installShadowDepth`).
  * Bark and solid foliage are drawn as before. The world's own foliage material (`surfaceMaterial` of kind `leaf`) does this
  * itself; this is for plain materials (an example's, a default's).
  * @param {THREE.Material} material - Patched in place and returned.
@@ -59,5 +90,6 @@ export function leafCardCutout(material) {
   };
   const key = material.customProgramCacheKey?.bind(material);
   material.customProgramCacheKey = () => (key ? key() : '') + ':leafCards';
+  material.userData.shadowCut = LEAF_CARD_SHADOW; // and its shadow is cut as its leaves are
   return material;
 }

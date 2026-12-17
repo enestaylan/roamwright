@@ -225,10 +225,11 @@ test('scatterTrees and scatterTussocks reproduce recorded placements, geometries
     trees.meshes.map(m => digest(m.instanceMatrix.array)),
     ['1803ecf801349471e59a66d9', '11d29267ed19880f8f3af70c', 'f7fd7c46b177f5cc2b980745'],
   );
-  // the leafy kinds recorded anew when their crowns became leaf cards; the leafless kind is as it was
+  // the leafy kinds recorded anew when their crowns became leaf cards, and again when the cards came in sprays of smaller
+  // leaves; the leafless kind is as it was
   assert.deepEqual(
     trees.meshes.map(m => digest(m.geometry)),
-    ['0a219b6027e1ac200955c5cf', '08a24c39b0852144500e94c9', '61f8a5128b211ae631dcce5b'],
+    ['6760366645486dd2b91cd86e', '08a24c39b0852144500e94c9', '4e52368672246621a0c3e089'],
   );
   assert.equal(rng().toFixed(8), '0.75025058');
 
