@@ -36,6 +36,11 @@ const footShader = (fade, floor) => `
         float dustFoot = 1.0 - smoothstep(0.0, ${glslFloat(fade)} * (0.45 + 0.9 * n2), vAbove + (n3 - 0.5) * ${glslFloat(fade * 0.35)});
         a *= mix(1.0, ${glslFloat(floor)}, dustFoot);`;
 
+// Curtains near the eye stand thicker: `gain` times more of their body within reach[0] metres, none past reach[1]. Uses the
+// fragment's distance from the eye and its alpha `a`.
+const nearBodyShader = ({ reach: [near, far], gain }) => `
+        a = min(1.0, a * (1.0 + ${glslFloat(gain)} * (1.0 - smoothstep(${glslFloat(near)}, ${glslFloat(far)}, vDist))));`;
+
 /**
  * Generates a tileable 3-channel procedural noise CanvasTexture (coarse, medium, and fine fBm) used to tear and billow
  * storm-wall curtains.
@@ -109,6 +114,10 @@ export function stormWallGeometry(options = {}) {
  * @param {[number, number]} [options.nearFade=[12, 90]] - Metres from the eye over which a curtain fades in: none of it nearer than
  *   the first, all of it past the second. The default keeps a flight through the wall from meeting flat sheets; a world whose
  *   people stand at the wall's foot brings it nearer, so the wall stands before them opaque and not as a thin haze.
+ * @param {{ reach: [number, number], gain: number } | null} [options.nearBody=null] - Curtains stand thicker near the eye: by
+ *   `gain` times more of their body (their foot's dust with them) within `reach[0]` metres, easing to none past `reach[1]`. A
+ *   curtain seen face on from close by is one thin sheet, where from afar the layers overlap; this keeps a wall seen from its
+ *   foot a wall of sand. None by default.
  * @param {number} [options.nightFloor=0.05] - Minimum fraction of noon light on a moonless night.
  * @param {number} [options.moonTint=0.55] - Blend weight toward `nightTintColor` at night.
  * @param {{ shade?: [number, number, number], lit?: [number, number, number], haze?: [number, number, number], sun?: [number, number, number] }} [options.colors] - Wall linear RGB palette.
@@ -153,6 +162,7 @@ export function createStormWall({
   footFloor = 0.22,
   footCurve = 1,
   nearFade = [12, 90],
+  nearBody = null,
   nightFloor = 0.05,
   moonTint = 0.55,
   colors = STORM_WALL_COLORS,
@@ -224,6 +234,7 @@ export function createStormWall({
         // where the arc turns edge on to the viewer its curtains fade, raggedly by the billows, or the wall ends in a straight line
         float a = crest * body * smoothstep(0.0, ${fade}, vEdge.x) * end * smoothstep(${glslFloat(nearFade[0])}, ${glslFloat(nearFade[1])}, vDist) * smoothstep(0.03, 0.4, vFace * (0.4 + 1.2 * n)) * uStrength * (0.3 + 0.24 * vEdge.y);
 ${footFade > 0 ? footShader(footFade, footFloor) : ''}
+${nearBody ? nearBodyShader(nearBody) : ''}
         float lit = smoothstep(0.2, 0.85, n * 0.55 + h * 0.35 + relief * 0.5);                                // the billows' tops catch the light; the hollows under them are in shade
         vec3 col = mix(${glslVec3(palette.shade)}, ${glslVec3(palette.lit)}, lit) * (0.82 + 0.3 * n3) * uLight;
         col = mix(col, ${glslVec3(palette.haze)} * uLight, (1.0 - vEdge.y) * 0.3);                               // the curtains deeper in are paler with the dust before them

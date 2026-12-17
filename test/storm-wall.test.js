@@ -74,6 +74,19 @@ test('createStormWall thins its foot into dust only when asked', () => {
   });
 });
 
+test('createStormWall brings its fade in nearer and thickens its curtains near the eye only when asked', () => {
+  withCanvasStub(() => {
+    const plain = createStormWall({ layers: 1, along: 4, up: 2 }),
+      near = createStormWall({ layers: 1, along: 4, up: 2, nearFade: [3, 30], nearBody: { reach: [40, 160], gain: 2 } });
+    assert.ok(plain.material.fragmentShader.includes('smoothstep(12.0, 90.0, vDist)'), 'the default fade from 12 to 90 metres');
+    assert.ok(near.material.fragmentShader.includes('smoothstep(3.0, 30.0, vDist)'), 'the fade brought in to 3 to 30 metres');
+    assert.ok(!plain.material.fragmentShader.includes('smoothstep(40.0, 160.0, vDist)'), 'no thickening by default');
+    assert.ok(near.material.fragmentShader.includes('1.0 + 2.0 * (1.0 - smoothstep(40.0, 160.0, vDist))'), 'thicker near the eye');
+    plain.dispose();
+    near.dispose();
+  });
+});
+
 test('stormWallNoise builds a 3-channel repeating CanvasTexture', () => {
   withCanvasStub(() => {
     const tex = stormWallNoise({ size: 32 });
