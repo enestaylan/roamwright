@@ -79,6 +79,18 @@ test('camera samples offsets, a live subject, held cuts and lenses at exact boun
   ];
   sample(lowKeys, 1, origin, position, aim, state);
   assert.equal(state.lowShot, true);
+  assert.equal(state.keepHeadroom, true);
   sample(lowKeys, 3, origin, position, aim, state);
   assert.equal(state.lowShot, false);
+
+  // A close shot of someone lying down keeps its written aim: no headroom lift, low or not.
+  const flatKeys = [
+    [0, 0, 1.5, 0, 0, 1, 2, 1, 36, { headroom: false }],
+    [2, 0, 1.5, 0, 0, 1, 2, 0, 36, { headroom: false, low: true }],
+    [3, 0, 1.7, 0, 0, 1.2, 5, 1],
+  ];
+  sample(flatKeys, 0.5, origin, position, aim, state);
+  assert.deepEqual([state.keepHeadroom, state.lowShot], [false, true]);
+  sample(flatKeys, 3, origin, position, aim, state);
+  assert.deepEqual([state.keepHeadroom, state.lowShot], [true, false]);
 });

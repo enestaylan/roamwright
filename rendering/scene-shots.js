@@ -88,7 +88,9 @@ export function trackOrigin(ev, anchor, actors, out) {
 /**
  * Creates a complete per-frame scene camera and stage-light controller.
  * A scene can set `lensFloor` and `aimFloor` in metres above ground for its scripted shots, and
- * individual camera rows marked `'low'` (at index 9) lower both defaults to 0.4 m for that shot.
+ * individual camera rows marked `'low'` (at index 9) lower both defaults to 0.4 m for that shot. A row whose flags at index 9
+ * hold `headroom: false` keeps its written aim on a close shot, never lifted for a standing head near it
+ * (`protectMasterHeadroom`): for a close shot of someone lying down with others standing by.
  * Spaces with `lowLens` leave both heights free unless the scene specifies a floor.
  * @param {object} options
  * @param {import('three').PerspectiveCamera} options.camera Active viewport camera.
@@ -140,7 +142,7 @@ export function createSceneShots({
   const frameNarrow = createNarrowFraming({ blocked: lensBlocked, stageAspect }),
     cameraImpulse = createCameraImpulse(),
     sampleTrack = createCameraTrackSampler(resolveNamedTarget),
-    _trackState = { namedTarget: null, explicitLens: false, lowShot: false, sinceCut: Infinity, speed: 0 },
+    _trackState = { namedTarget: null, explicitLens: false, lowShot: false, keepHeadroom: true, sinceCut: Infinity, speed: 0 },
     _carried = { x: 0, y: 0, z: 0 };
 
   function triggerImpulse(event) {
@@ -173,7 +175,7 @@ export function createSceneShots({
         const aim = sp.ground(d.l.x, d.l.z) + (ev.aimFloor ?? (_trackState.lowShot ? LOW_SHOT_FLOOR : DEFAULT_AIM_FLOOR));
         if (d.l.y < aim && d.l.y > aim - 12) d.l.y = aim;
       }
-      protectMasterHeadroom(d.p, d.l, appliedFov, actorList, actorHeadTop);
+      if (_trackState.keepHeadroom) protectMasterHeadroom(d.p, d.l, appliedFov, actorList, actorHeadTop);
     }
     cameraImpulse.setTremor(gallopTremorLevel(d.p, actorList));
     cameraImpulse.apply(dt, d.p, d.l);
