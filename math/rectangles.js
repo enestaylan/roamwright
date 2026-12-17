@@ -56,3 +56,28 @@ export function rectanglesOverlap(firstCorners, secondCorners) {
     }
   return true;
 }
+
+// Half the extent of a turned rectangle `{ au, av, hw, hd }` measured along the unit axis (xu, xv).
+const halfAlong = (r, xu, xv) => r.hw * Math.abs(r.au * xu + r.av * xv) + r.hd * Math.abs(r.au * xv - r.av * xu);
+
+/**
+ * How deep two turned rectangles press into each other: the least overlap of their projections over the four edge axes, in
+ * world units (zero or less when they are apart or only touch). Each rectangle is `{ u, v, au, av, hw, hd }`: its centre, the
+ * unit direction of its width, and its half width and half depth (its depth runs at right angles, `(-av, au)`).
+ * @param {{ u: number, v: number, au: number, av: number, hw: number, hd: number }} a - First rectangle.
+ * @param {{ u: number, v: number, au: number, av: number, hw: number, hd: number }} b - Second rectangle.
+ * @returns {number} Penetration depth.
+ */
+export function rectanglePenetration(a, b) {
+  const du = b.u - a.u,
+    dv = b.v - a.v;
+  let least = Infinity;
+  for (let k = 0; k < 4; k++) {
+    const r = k < 2 ? a : b,
+      // the width axis, then the depth axis, of each rectangle
+      xu = k % 2 ? -r.av : r.au,
+      xv = k % 2 ? r.au : r.av;
+    least = Math.min(least, halfAlong(a, xu, xv) + halfAlong(b, xu, xv) - Math.abs(du * xu + dv * xv));
+  }
+  return least;
+}

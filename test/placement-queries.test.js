@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PointBuckets } from 'roamwright/geometry/point-buckets.js';
-import { distanceToRectangle, rectangleCorners, rectanglesOverlap } from 'roamwright/math/rectangles.js';
+import { distanceToRectangle, rectangleCorners, rectanglePenetration, rectanglesOverlap } from 'roamwright/math/rectangles.js';
 import { createDeckSurface } from 'roamwright/motion/deck-surface.js';
 import { deckTop } from 'roamwright/motion/spaces.js';
 
@@ -69,4 +69,17 @@ test('a moving deck follows its hull into another cell', () => {
   bridge.x = 21;
   bridge.y = 3;
   assert.equal(height(21, -2), 0);
+});
+
+test('rectangles press into each other by the least overlap over their edge axes, turned or not', () => {
+  const rect = (u, v, turn, hw, hd) => ({ u, v, au: Math.cos(turn), av: Math.sin(turn), hw, hd });
+  assert.ok(Math.abs(rectanglePenetration(rect(0, 0, 0, 1, 1), rect(1.5, 0, 0, 1, 1)) - 0.5) < 1e-12);
+  assert.ok(Math.abs(rectanglePenetration(rect(0, 0, 0, 1, 1), rect(2, 0, 0, 1, 1))) < 1e-12, 'side by side they touch');
+  assert.ok(rectanglePenetration(rect(0, 0, 0, 1, 1), rect(3, 0, 0, 1, 1)) < 0);
+  // a diamond's corner reaches (sqrt 2 - 1) past its middle's reach: down onto a square's top face
+  const corner = rectanglePenetration(rect(0, 0, 0, 1, 1), rect(0, 2.2, Math.PI / 4, 1, 1));
+  assert.ok(Math.abs(corner - (Math.SQRT2 - 1.2)) < 1e-12);
+  // the depth axis is the width axis turned a quarter: a long rectangle turned a quarter is the tall one
+  assert.ok(Math.abs(rectanglePenetration(rect(0, 0, Math.PI / 2, 4, 1), rect(0, 4.5, 0, 1, 1)) - 0.5) < 1e-12);
+  assert.ok(Math.abs(rectanglePenetration(rect(1e7, -3e6, 0.3, 2, 1), rect(1e7, -3e6, 0.3, 2, 1)) - 2) < 1e-6);
 });
