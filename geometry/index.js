@@ -399,6 +399,7 @@ export {
   BONE_TONES,
   FALLEN_FIELD,
   RIB_RACK,
+  SEVERED_HEAD,
   ashBoneMound,
   beastSkull,
   charredBoneScatter,
@@ -407,6 +408,7 @@ export {
   femur,
   longBone,
   ribRack,
+  severedHead,
   skull,
   strewFallen,
 } from './remains.js';

@@ -154,6 +154,20 @@ test('city fortification builds round, square, inland, great-wall, court-wall an
       'in the middle of the side',
     );
   }
+  // a low-walled town may build a gate's leaves and towers apart, so that a scene can bring them down
+  {
+    const plan = { yaw: 0, half: 60, depth: 90, wall: 0xb0a088, lowWall: 2, inland: true, gates: [{ side: 'right', v: 45 }] };
+    const K = fort.cityKit({ id: 'apart', decks: [], grid: new Map(), ground }, townFrame({ id: 'apart', plan, x: 0, z: 0, water: 0 }));
+    const parts = {};
+    K.gatePart = (gate, part) =>
+      gate.side === 'right' ? (parts[part] = { stone: new GeometryBuilder(), wood: new GeometryBuilder() }) : null;
+    const stone = K.stone.count;
+    fort.cityWalls(K, mulberry32(7));
+    assert.deepEqual(Object.keys(parts).sort(), ['-1', '1', 'leaves']);
+    assert.ok(parts.leaves.wood.count > 0 && parts.leaves.stone.count === 0, 'the leaves in their own wood');
+    for (const side of [-1, 1]) assert.ok(parts[side].stone.count > 0 && parts[side].wood.count === 0, 'each tower in its own stone');
+    assert.ok(K.stone.count > stone, 'the walls themselves in the kit');
+  }
   // an inland town's great walls close on all four sides, its front with its own gate; a port's leave the quay open
   const greatFront = inland => {
     const plan = {
