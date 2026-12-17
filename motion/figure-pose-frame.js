@@ -28,6 +28,7 @@ import { LEFT, RIGHT } from './figure-arms.js';
 import { HAS_LEFT } from './figure-acts.js';
 import { bowInHands } from './figure-bow-draw.js';
 import { mounting, placeMounting } from './figure-mount-up.js';
+import { warpFigure } from './figure-warp.js';
 
 const BEAST_STRIDE = 0.62, // how far a walking beast's legs swing, and how much it bobs
   BEAST_BOB = 0.045,
@@ -392,6 +393,7 @@ function createFigurePoseFrame(steps, { creatures, still }) {
       sway(a, w, dt);
     } else beastLegs(a, w);
     placeArms(a, w);
+    if (w.human) warpFigure(a, dt, t); // a body a power wrenches out of shape (figure-warp.js), over its pose
     if (a.mounting) mounting(a, w, dt);
     const supine = w.human ? sstep(0.25, 0.85, pose[LIE]) : 0;
     if (w.human) {
