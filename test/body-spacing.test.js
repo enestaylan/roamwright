@@ -40,8 +40,8 @@ test('a tall figure takes more room, and people clear of each other are left alo
   assert.equal(far.z, 0);
 });
 
-test('a kneeling, seated or fixed body is not pushed; the one on its feet gives way', () => {
-  for (const held of [{ pose: 'kneel' }, { pose: 'sit' }, { fixY: 2 }]) {
+test('a kneeling, seated or bound body is not pushed; the one on its feet gives way', () => {
+  for (const held of [{ pose: 'kneel' }, { pose: 'sit' }, { pose: 'bound' }]) {
     const still = body(0, 0, held),
       walker = body(0.2, 0);
     settle(createBodySpacing(), [still, walker]);

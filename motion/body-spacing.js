@@ -3,7 +3,8 @@
  * length) who have come closer than their bodies allow are eased apart, the lighter more than the heavier, so a fighter
  * driven at another, a walker crossing another's line or a horse ridden through a crowd meets them instead of passing inside
  * them. Only those a scene stages are spaced (`inScene`); a body that is carried or carries another, lies on the ground,
- * holds another in its arms, or sits is left where the scene put it, though one on its feet is still eased away from it.
+ * or holds another in its arms is left out; one that sits, kneels or is bound stays where the scene put it, though one on its
+ * feet is still eased away from it.
  * Lengths are metres; a person's radius scales with the figure.
  * @module
  */
@@ -13,9 +14,9 @@ import { clamp } from '../math/scalar.js';
  * length and its barrel's half width, and the share of an overlap undone in a second. */
 const BODY_SPACING = Object.freeze({ radius: 0.24, horseHalfLength: 0.8, horseRadius: 0.42, rate: 14 });
 // Poses whose bodies are not on their feet or are held against another's on purpose: left out of the spacing altogether.
-const UNSPACED_POSES = new Set(['embrace', 'lie', 'dead', 'prone', 'crawl', 'climb', 'swim', 'suspended', 'bound', 'crucified']);
-// Poses that hold a body to its place (a seat, a knee): it is not pushed, though others are pushed from it.
-const HELD_POSES = new Set(['sit', 'sittalk', 'kneel', 'rest']);
+const UNSPACED_POSES = new Set(['embrace', 'lie', 'dead', 'prone', 'crawl', 'climb', 'swim', 'suspended']);
+// Poses that hold a body to its place (a seat, a knee, bonds): it is not pushed, though others are pushed from it.
+const HELD_POSES = new Set(['sit', 'sittalk', 'kneel', 'rest', 'bound', 'crucified']);
 const LYING = 0.5, // a body further down than this (figure-pose-table.js LIE) lies on the ground
   MOUNT_WEIGHT = 4, // a horse and rider against a person on foot
   MAX_BODIES = 64; // the most bodies one frame spaces
@@ -61,7 +62,7 @@ function createBodySpacing({
       if (!takesPart(a)) continue;
       const o = n * 5;
       who[n] = a;
-      give[n] = a.fixY !== null && a.fixY !== undefined ? 0 : a.mount ? 1 / MOUNT_WEIGHT : HELD_POSES.has(a.pose) || a.seat ? 0 : 1;
+      give[n] = a.mount ? 1 / MOUNT_WEIGHT : HELD_POSES.has(a.pose) || a.seat ? 0 : 1;
       // a rider's horse lies along the rider's heading, from its haunches to its chest
       const half = a.mount ? horseHalfLength : 0,
         sx = Math.sin(a.yaw) * half,
