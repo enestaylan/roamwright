@@ -11,6 +11,7 @@ import { createBipedCycle } from './biped-cycle.js';
 import { sampleCrowdAttention } from './crowd-attention.js';
 import { CLOAK, HAND_R, HIPS } from './figure-bones.js';
 import { gripPosed, holdPose } from './crowd-hold.js';
+import { idleLife, idleSway, standsIdle } from './crowd-idle.js';
 import { CROWD_BONES, CROWD_CHEST } from '../geometry/crowd-weld.js';
 import {
   CROWD_LEG_RIG,
@@ -193,7 +194,10 @@ export function createCrowdPoser({
         0.024 * (1 - walking),
       );
     const hipTurn = HIP_TURN * Math.cos(TAU * phase) * walking;
-    const sway = 0.019 * rest - WALK_SWAY * over;
+    // one waiting or talking, or a walker halted on their way, stands at ease (crowd-idle.js); a dancer, one holding a pole or
+    // one fallen does not
+    const idle = standsIdle(focus, !!(g.legs || g.halt)) && !dancing && !g.held && !g.fall ? 1 - walking : 0;
+    const sway = 0.019 * rest - WALK_SWAY * over + idleSway(t, g.ph, idle);
     b[0].position.set(sway, gait.hipHeight - HIPS + dancing * (0.015 + 0.01 * Math.sin(phase * TAU)), 0);
     b[0].rotation.set(0, hipTurn, 0);
     b[CROWD_CHEST].rotation.set(0.035 * walking + 0.09 * run, -hipTurn - SHOULDER_TURN * arms, 0.012 * over);
@@ -230,6 +234,7 @@ export function createCrowdPoser({
         wrist.rotation.x = -arm.rotation.x - fore.rotation.x - 0.08;
       }
     }
+    if (idle > 0) idleLife(b, head, CROWD_CHEST, g, t, idle, focus === 'talk', !carrying);
     if (cloak) cloak.rotation.set(-0.07 * walking - 0.05 * eased, 0.035 * rest, 0.04 * over);
     if (focus === 'crank' && crankPose(b, head, t, g.ph, wellStand, wellArm, wellCrank, scale) && cloak) cloak.rotation.set(0.15, 0, 0);
     if (focus === 'sit') {

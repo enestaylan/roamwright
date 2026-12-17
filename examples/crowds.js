@@ -12,7 +12,9 @@ import {
   createHouseKitMeshes,
   createOrbitCamera,
   createSpaces,
+  gatherKnots,
   grazeRound,
+  haltPacers,
   markCrowdPress,
   planCampWalkers,
   planTownsfolk,
@@ -20,7 +22,7 @@ import {
   scatterTussocks,
 } from 'roamwright';
 import { sharedFields } from 'roamwright/motion/crowd-camp.js';
-import { stander } from 'roamwright/motion/crowd-stander.js';
+import { pacer, stander } from 'roamwright/motion/crowd-stander.js';
 import { sstep } from 'roamwright/math/scalar.js';
 import { C } from 'roamwright/geometry/primitives.js';
 import { createProps } from 'roamwright/geometry/props.js';
@@ -220,6 +222,35 @@ const marketFolk = planTownsfolk({
   walkers: 32,
 });
 addCrowd(marketFolk, [0x8c4b3a, 0x4c6c7c, 0x7b6b4b, 0xa88b5a, 0x5c5b6c, 0x6a7a5a], 0, 0, 260, 'city');
+
+// Townsfolk standing about before the stalls, each put down alone at a spot of its own: drawn together into knots of two to
+// four who turn to one another and talk, the rest waiting, facing the nearest stall; and passers-by who stop a while at each
+// end of their way (gatherKnots, haltPacers).
+const idlers = [];
+for (let i = 0; i < 16; i++) {
+  const x = -13 + rng() * 26,
+    z = 1 + rng() * 11;
+  idlers.push(
+    stander(x, z, rng() * Math.PI * 2, rng, { steady: false, size: { min: 0.92, spread: 0.14 }, role: rng() < 0.6 ? 'talk' : 'wait' }),
+  );
+}
+for (let i = 0; i < 6; i++) {
+  const x = -14 + rng() * 28,
+    z = 3 + rng() * 9;
+  idlers.push(pacer(x, z, x + (rng() - 0.5) * 16, z + (rng() - 0.5) * 6, 1.1 + rng() * 0.3, undefined, rng, { steady: false, phase: 40 }));
+}
+const nearestStall = (x, z) => {
+  let best = null,
+    bd = 14;
+  for (const [sx, sz] of marketStalls) {
+    const d = Math.hypot(sx - x, sz - z);
+    if (d < bd) [best, bd] = [{ x: sx, z: sz }, d];
+  }
+  return best;
+};
+gatherKnots(idlers, seed * 31 + 7, { businessAt: nearestStall });
+haltPacers(idlers, seed * 31 + 11);
+addCrowd(idlers, [0x7b4a3c, 0x4e6470, 0x857150, 0x9c8458, 0x5e5a68, 0x6c7656], 0, 4, 260, 'city');
 streetBeasts(marketFolk, rng, 4, 2, 0, 0, 220, 'world');
 
 // 2. Camp crowd
@@ -325,6 +356,7 @@ const updater = crowdSystem.createUpdater({
 
 const views = {
   market: { eye: [-13, 5.4, 16.5], target: [0.5, 1.5, -4.5] },
+  standing: { eye: [-3, 1.7, 19], target: [0, 1.3, 4] },
   camp: { eye: [-26, 8.5, -6], target: [-46, 1.5, -26] },
   herd: { eye: [28, 6.2, 31], target: [44, 1.4, 16] },
   field: { eye: [60, 6, -15], target: [60, 0.8, -35] },

@@ -54,6 +54,8 @@ export { createDragonPose, dragonPose } from './dragon-pose.js';
 export { CrowdFigure } from './crowd-figure.js';
 export { CROWD_PRESS_DEFAULTS, markCrowdPress } from './crowd-press.js';
 export { createCrowdPoser, crowdMotion, crowdPose } from './crowd-pose.js';
+export { IDLE, IDLE_ROLES, habitAt, idleLife, idleSway, standsIdle, weightAt } from './crowd-idle.js';
+export { HALTS, KNOTS, gatherKnots, haltPacers, idleStander, seedAt } from './crowd-gather.js';
 export { grazeRound } from './crowd-herd.js';
 export { fieldTeamAt, placeFieldCrew } from './field-teams.js';
 export { createStreetBeasts } from './crowd-beasts.js';
