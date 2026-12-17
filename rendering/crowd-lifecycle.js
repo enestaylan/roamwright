@@ -163,13 +163,15 @@ export function createCrowdLifecycle({
         let r = steps.next();
         for (; !r.done; r = steps.next()) await breathe();
         if (regrouped(groups) || moved()) continue;
+        await breathe(); // the plan's last slice is not followed by its pose rows' copy in one stretch
         const sent = batchManager.sendPoseAppend?.(r.value);
         if (sent) for (let band = sent.next(); !band.done; band = sent.next()) await pauseUpload();
         if (regrouped(groups) || moved()) {
           r.value.texture?.dispose();
           continue;
         }
-        ensurePressFigure();
+        await breathe();
+        ensurePressFigure(); // the press form, built once a page, alone between two breaths
         await breathe();
         // `groups`, not the registry: a crowd added while the commit steps is left to the next round of this loop
         const commit = batchManager.appendCrowdSteps(farFigures.map(geometryView), groups, r.value);

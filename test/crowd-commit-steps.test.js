@@ -120,16 +120,19 @@ test('batchCrowdsPaced keeps every stretch between two breaths within a frame bu
       longest = 0,
       breaths = 0,
       frames = 0;
+    const stretches = [];
     // the stretch of work since the last breath or frame given back
-    const since = () => {
-      longest = Math.max(longest, cpuMs() - last);
+    const since = kind => {
+      const took = cpuMs() - last;
+      stretches.push(kind + (breaths + frames) + ':' + took.toFixed(1));
+      longest = Math.max(longest, took);
       last = cpuMs();
     };
     const lifecycle = createCrowdLifecycle({
       batchManager: manager,
       crowds,
       yieldUpload: async () => {
-        since();
+        since('f');
         frames++;
       },
     });
@@ -137,19 +140,19 @@ test('batchCrowdsPaced keeps every stretch between two breaths within a frame bu
     const people = manager.batches.people;
     last = cpuMs();
     await lifecycle.batchCrowdsPaced(async () => {
-      since();
+      since('b');
       breaths++;
     }, 1000);
-    since();
+    since('end');
     assert.equal(manager.batches.people, people + 12000);
     assert.equal(manager.batches.groupCount, 2);
     manager.dropCrowdBatches();
-    return { longest, breaths, frames };
+    return { longest, breaths, frames, stretches };
   }
   // twice, the better kept: a collection of the garbage the first left can land in any one stretch
   const runs = [await join(), await join()],
-    { longest, breaths, frames } = runs[0].longest < runs[1].longest ? runs[0] : runs[1];
+    { longest, breaths, frames, stretches } = runs[0].longest < runs[1].longest ? runs[0] : runs[1];
   assert.ok(breaths >= 12, `${breaths} breaths: one after each slice of the plan`);
   assert.equal(frames, 6, `${frames} frames given back: one after each step of the commit`);
-  assert.ok(longest < BUDGET_MS, `the longest stretch without a breath took ${longest.toFixed(1)} ms`);
+  assert.ok(longest < BUDGET_MS, `the longest stretch without a breath took ${longest.toFixed(1)} ms: ${stretches.join(' ')}`);
 });
