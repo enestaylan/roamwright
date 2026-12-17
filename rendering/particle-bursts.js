@@ -1,6 +1,7 @@
 import { TAU } from '../math/scalar.js';
 import { createDarkFire } from './particle-dark-fire.js';
 import { SPARK_BURST, createLightBursts } from './particle-light-bursts.js';
+import { createWaterBursts } from './particle-water-bursts.js';
 
 /**
  * The colours a burst of light may be asked for by name, linear and brighter than white (they are light): a world passes its
@@ -47,6 +48,7 @@ export const BURST_SPEEDS = Object.freeze({
   mud: 4,
   smoke: 3,
   spray: 4,
+  vapour: 0.5,
   darkSmoke: 1.5,
   fire: 2.5,
   darkFire: 1.2,
@@ -54,11 +56,11 @@ export const BURST_SPEEDS = Object.freeze({
 
 /**
  * Bursts: what is thrown out at a point in one moment, for a particle system such as `createParticleSystem`: blood, a swarm of
- * flies thrown apart, dust and ash in the colour of the ground they rise from, mud flecks, smoke, water spray, a fireball, dark
+ * flies thrown apart, dust and ash in the colour of the ground they rise from, mud flecks, smoke, water spray, pale vapour, a fireball, dark
  * smoke, dark fire (`createDarkFire`: it burns black and gives no light), and bursts of coloured light with their sparks. Each
  * fills the system's `spawn` record and hands it over with `put(pool)`, once per particle; nothing is allocated.
  *
- * A burst's kind is one of `blood`, `flies`, `dust`, `ash`, `mud`, `smoke`, `spray`, `darkSmoke`, `fire`, `darkFire`, or the name
+ * A burst's kind is one of `blood`, `flies`, `dust`, `ash`, `mud`, `smoke`, `spray`, `vapour`, `darkSmoke`, `fire`, `darkFire`, or the name
  * of a colour in `glows` (an unknown name is `white`). Given no speed, a burst is thrown at its kind's `BURST_SPEEDS`; a burst of light
  * given none, or a count of 0, is only its flash: its bright core and the light it throws round it.
  *
@@ -93,7 +95,8 @@ export function createParticleBursts({
   const rnd = random,
     flashless = new Set(flashlessNames),
     light = createLightBursts({ spawn, put, pools, glows, random }),
-    darkFire = createDarkFire({ spawn, put, pools, random });
+    darkFire = createDarkFire({ spawn, put, pools, random }),
+    { spraySplash, vapourBurst } = createWaterBursts({ spawn, put, pools, random });
 
   /**
    * Throws out `n` particles of a kind at (x, y, z), `size` metres across, at `speed` metres a second (left out: the kind's
@@ -170,6 +173,10 @@ export function createParticleBursts({
     }
     if (kind === 'spray') {
       spraySplash(x, y, z, n, size, speed);
+      return;
+    }
+    if (kind === 'vapour') {
+      vapourBurst(x, y, z, n, size, speed);
       return;
     }
     if (lit && flash && !flashless.has(kind) && size >= SPARK_BURST) flashOf(kind, x, y, z, size);
@@ -252,56 +259,6 @@ export function createParticleBursts({
       spawn.e1 = 0.92;
       spawn.e2 = DROP_FLAG;
       spawn.e3 = 0;
-      put(pools.alpha);
-    }
-  }
-
-  // Water thrown up (a wave over the bow, a shallow ford splash, a body or a coin into the sea): no light, but lit drops that arc
-  // and fall, streaked by their speed, and a white mist that hangs a moment and thins.
-  const SPRAY_DROP = [0.5, 0.56, 0.6], // linear albedo: water lit by the sky
-    SPRAY_MIST = [0.72, 0.76, 0.8];
-  function spraySplash(x, y, z, n, size, speed) {
-    for (let i = 0; i < n; i++) {
-      const a = rnd() * TAU,
-        out = Math.sqrt(rnd()),
-        sp = speed * (0.4 + rnd() * 0.8),
-        k = 0.85 + rnd() * 0.3;
-      spawn.x = x + Math.cos(a) * out * size * 0.3;
-      spawn.y = y;
-      spawn.z = z + Math.sin(a) * out * size * 0.3;
-      spawn.vx = Math.cos(a) * out * sp * 0.45;
-      spawn.vy = sp * (0.6 + 0.5 * (1 - out));
-      spawn.vz = Math.sin(a) * out * sp * 0.45;
-      spawn.life = 0.5 + rnd() * 0.6;
-      spawn.size = Math.max(0.022, size * (0.02 + rnd() * 0.05));
-      spawn.r = SPRAY_DROP[0] * k;
-      spawn.g = SPRAY_DROP[1] * k;
-      spawn.b = SPRAY_DROP[2] * k;
-      spawn.drag = 0.6;
-      spawn.grav = FALL;
-      spawn.e1 = 0.8;
-      spawn.e2 = DROP_FLAG;
-      put(pools.alpha);
-    }
-    for (let i = 0; i < n / 3; i++) {
-      const a = rnd() * TAU,
-        sp = speed * (0.1 + rnd() * 0.25),
-        k = 0.9 + rnd() * 0.2;
-      spawn.x = x + (rnd() - 0.5) * size * 0.4;
-      spawn.y = y + rnd() * size * 0.3;
-      spawn.z = z + (rnd() - 0.5) * size * 0.4;
-      spawn.vx = Math.cos(a) * sp;
-      spawn.vy = sp * 0.8;
-      spawn.vz = Math.sin(a) * sp;
-      spawn.life = 0.8 + rnd() * 0.9;
-      spawn.size = size * (0.2 + rnd() * 0.25);
-      spawn.r = SPRAY_MIST[0] * k;
-      spawn.g = SPRAY_MIST[1] * k;
-      spawn.b = SPRAY_MIST[2] * k;
-      spawn.drag = 2;
-      spawn.grav = -1.5;
-      spawn.e1 = 0.3;
-      spawn.e3 = 0.3;
       put(pools.alpha);
     }
   }

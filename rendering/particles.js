@@ -50,13 +50,16 @@ export function createParticleNoiseTexture({
 /**
  * Default visual and motion parameters for `createParticleSystem`:
  * `wind` (`[wx, wz]` horizontal drift in m/s), `hazeNear` (`{ offset, start, end }` distance fade in metres),
- * `emberColors` (`{ glow, core }` linear RGB), and `fireColors` (`{ tip, core, underglow }` linear RGB).
+ * `emberColors` (`{ glow, core }` linear RGB), `fireColors` (`{ tip, core, underglow }` linear RGB), and `vapourFloor`, the
+ * least light vapour is drawn in as a share of its albedo: the fires and lamps that light a night scene light no particle, so
+ * without it pale steam reads darker than the firelit ground behind it.
  */
 export const DEFAULT_PARTICLE_LOOK = Object.freeze({
   wind: [0, 0],
   hazeNear: { offset: 0, start: 0, end: 30 },
   emberColors: { glow: [2.2, 0.6, 0.12], core: [1.0, 0.6, 0.2] },
   fireColors: { tip: [1.0, 0.5, 0.22], core: [1.0, 0.8, 0.4], underglow: [1.0, 0.35, 0.08] },
+  vapourFloor: 0.1,
 });
 
 /**
@@ -81,6 +84,7 @@ export const DEFAULT_PARTICLE_LOOK = Object.freeze({
  * @param {{ offset?: number, start?: number, end?: number }} [options.hazeNear] - Near-distance haze fade in metres.
  * @param {{ glow?: number[], core?: number[] }} [options.emberColors] - Linear RGB colours for ember shaders.
  * @param {{ tip?: number[], core?: number[], underglow?: number[] }} [options.fireColors] - Linear RGB colours for flame shaders.
+ * @param {number} [options.vapourFloor=0.1] - Least light vapour is drawn in, as a share of its albedo.
  * @returns {{ emberMaterial: Function, fxU: object, makeParticles: Function, pFlush: Function, pSpawn: Function, spawn: object }}
  */
 export function createParticleSystem({
@@ -102,6 +106,7 @@ export function createParticleSystem({
   hazeNear = DEFAULT_PARTICLE_LOOK.hazeNear,
   emberColors = DEFAULT_PARTICLE_LOOK.emberColors,
   fireColors = DEFAULT_PARTICLE_LOOK.fireColors,
+  vapourFloor = DEFAULT_PARTICLE_LOOK.vapourFloor,
 }) {
   const resolveNoiseTexture =
     typeof noiseTexture === 'function'
@@ -250,7 +255,7 @@ export function createParticleSystem({
         float drag = aCol.w, tt = drag > 0.01 ? (1.0 - exp(-drag * age)) / drag : age, seed = aSeed.x;
         float still = aSeed.z < -0.5 ? 0.0 : 1.0;                                                     // 0: a drop (blood), which neither swells nor drifts
         vec3 p = aPos + aVel * tt; p.y += aData.w * age * age * 0.5;
-        p.xz += uWind * (aSeed.w * age * age / (age + 2.5));                                          // the wind takes hold as the puff climbs: columns lean and trail
+        p.xz += uWind * (abs(aSeed.w) * age * age / (age + 2.5));                                          // the wind takes hold as the puff climbs: columns lean and trail
         p.xz += sin(vec2(age * 1.9 + aPos.z, age * 1.6 + aPos.x) + seed * 6.283) * min(age, 5.0) * (uGrow > 1.5 ? 0.24 : 0.1) * still;
         float contactFade = 1.0;
         #ifdef FX_BOUNDS
@@ -298,7 +303,7 @@ export function createParticleSystem({
           fade *= kind > 0.5 ? smoothstep(0.25, 1.2, dist) : smoothstep(0.7, 4.0, dist);                // a flame stays lit when you sit beside it; the big soft glows fade before they fill the eye
           vP = vec4(seed, kind, k, 0.0);
         #else
-          float ang = seed * 6.283 + (seed - 0.5) * age * 0.22; vRot = vec4(cos(ang), sin(ang), age, step(aSeed.y, 0.0));   // w: dust (a negative opacity)
+          float ang = seed * 6.283 + (seed - 0.5) * age * 0.22; vRot = vec4(cos(ang), sin(ang), age, step(aSeed.y, 0.0) * (aSeed.w < 0.0 ? 2.0 : 1.0));   // w: 1 dust (a negative opacity), lit evenly; 2 vapour (and a negative wind hold), not below its floor
           if (still < 0.5) {                                                                          // a drop: never below a pixel or so, streaked along its flight
             sz = max(sz, dist * 0.0016);
             vec2 v = (viewMatrix * vec4(aVel * exp(-drag * age) + vec3(0.0, aData.w * age, 0.0), 0.0)).xy;
@@ -371,6 +376,7 @@ export function createParticleSystem({
         vec3 alb = vCol.rgb, col;
         if (vRot.w > 0.5)
           col = alb * 0.3183 * (uSunC * max(dot(L, vUd), 0.0) * (1.0 + 0.7 * clamp(dot(N, L), 0.0, 1.0) * cav) + uSkyC);
+        if (vRot.w > 1.5) col = max(col, alb * ${glslFloat(vapourFloor)});
         else {
           alb *= mix(0.48, 1.0, smoothstep(0.0, 0.42, k));
           col = alb * 0.5 * (uSunC * sunw * sunw * cav + uSkyC * (0.5 + 0.5 * up) * (0.6 + 0.4 * cav) + uGndC * (0.5 - 0.5 * up));
@@ -421,8 +427,8 @@ export function createParticleSystem({
   // and the numbers it was passed as arguments were made anew at every call, sixteen a particle. Place, velocity, life (seconds),
   // size, colour, drag and gravity are set for every particle; e1, e2 and e3 only where they differ from what pSpawn puts back:
   // additive pool: kind (0 glow, 1 flame, 2 ember), large burst glare reduction (1 on), how hard the wind pushes it;
-  // alpha pool: opacity (negative for dust, which is lit as the ground it rose from), heat (orange light from a fire beneath), how
-  // hard the wind pushes it.
+  // alpha pool: opacity (negative for dust and vapour, lit evenly as the ground is, without smoke's dark heart), heat (orange light from a fire beneath), how
+  // hard the wind pushes it (negative, with a negative opacity, for vapour, which is never drawn below `vapourFloor`).
   const spawn = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, size: 0, r: 0, g: 0, b: 0, drag: 0, grav: 0, e1: NaN, e2: 0, e3: 0 };
   // Sends out the particle set in `spawn` from pool s, and puts its e1 (NaN: the pool's own, 0 additive, 0.5 alpha), e2 and e3 back.
   function pSpawn(system) {
