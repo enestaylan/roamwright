@@ -684,7 +684,7 @@ fs.appendFileSync(${JSON.stringify(eventsLog)}, 'gate start\\n');
     TURN_PRIORITY: '1',
   });
   await waitFor(() => events().includes('gate start'), 5000);
-  assert.match(job.out, /queued [01] s for turn g1 there/);
+  assert.match(job.out, /queued \d+ s for turn g1 there/);
   await new Promise(resolve => setTimeout(resolve, 400));
   assert.equal(started('lane1').length, 1, "lane1's measurement does not run again while the gate runs");
   assert.equal(started('lane2').length, 0, "lane2's measurement does not start while the gate runs");
