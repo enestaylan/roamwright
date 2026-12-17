@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { geometryView } from '../geometry/builder.js';
 import { CROWD_BONES } from '../geometry/crowd-weld.js';
 import { CROWD_POSE_WIDTH } from './crowd-rig.js';
-import { foldOf } from './crowd-rows.js';
+import { foldOf, rowsAtOnce } from './crowd-rows.js';
 import { castCrowdShadow, createCrowdBatch, createFarCrowdPair, growCrowdBatch, growCrowdCapacity } from './crowd-skinning.js';
 
 const LOOK_LEVELS = [' near', ' medium', ' light'];
@@ -108,13 +108,24 @@ export function* sendPoseRows(texture, yStart, yEndExclusive, capacityRows, uplo
   }
 }
 
-/** Allocates a grown RGBA float pose texture, copies existing rows verbatim, and writes appended tints. */
-export function growPoseDataTexture(oldTexture, startRow, totalPeople, currentCapacity, tints, addedPeople) {
+/**
+ * Allocates a grown RGBA float pose texture, copies existing rows verbatim and writes appended tints, yielding once the
+ * array is allocated and after each `bandBytes` of rows copied (allocation and copy of a town's tens of thousands of rows
+ * at once held a frame 25-30 ms); its return value is `{ texture, fold, poseCapacity, poseCapacityRows }`.
+ */
+export function* growPoseRows(oldTexture, startRow, totalPeople, currentCapacity, tints, addedPeople, bandBytes = Infinity) {
   const newCap = growCrowdCapacity(currentCapacity, totalPeople),
     newFold = foldOf(newCap),
     newRows = Math.ceil(newCap / newFold),
-    newData = new Float32Array(CROWD_POSE_WIDTH * newFold * newRows * 4);
-  if (startRow > 0) newData.set(oldTexture.image.data.subarray(0, startRow * CROWD_POSE_WIDTH * 4));
+    newData = new Float32Array(CROWD_POSE_WIDTH * newFold * newRows * 4),
+    oldData = oldTexture.image.data,
+    end = startRow * CROWD_POSE_WIDTH * 4,
+    band = Math.max(CROWD_POSE_WIDTH * 4, Math.floor(bandBytes / 4));
+  if (end > 0 && bandBytes < Infinity) yield 'allocated';
+  for (let at = 0; at < end; at += band) {
+    newData.set(oldData.subarray(at, Math.min(end, at + band)), at);
+    if (at + band < end) yield at;
+  }
   writeAppendTints(newData, startRow, tints, addedPeople);
   return {
     texture: new THREE.DataTexture(newData, CROWD_POSE_WIDTH * newFold, newRows, THREE.RGBAFormat, THREE.FloatType),
@@ -143,7 +154,7 @@ export function* sendPoseAppendPlan(activeBatches, poseTexture, plan, uploadText
     plan.sent = true;
     return;
   }
-  const grown = growPoseDataTexture(poseTexture, startRow, totalPeople, activeBatches.poseCapacity, tints, addedPeople);
+  const grown = yield* growPoseRows(poseTexture, startRow, totalPeople, activeBatches.poseCapacity, tints, addedPeople, bandBytes);
   Object.assign(plan, grown);
   if (!uploadTexture) return;
   // Give a frame back between allocating/copying the grown Float32Array and allocating/uploading GPU storage.
@@ -305,7 +316,7 @@ export function* appendBatchSteps(context) {
         }
       }
     } else {
-      const grown = growPoseDataTexture(nextPoseTexture, startRow, totalPeople, activeBatches.poseCapacity, tints, addedPeople);
+      const grown = rowsAtOnce(growPoseRows(nextPoseTexture, startRow, totalPeople, activeBatches.poseCapacity, tints, addedPeople));
       nextPoseTexture.dispose();
       nextPoseTexture = grown.texture;
       nextPoseTexture.needsUpdate = true;

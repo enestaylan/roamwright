@@ -153,6 +153,6 @@ test('batchCrowdsPaced keeps every stretch between two breaths within a frame bu
   const runs = [await join(), await join()],
     { longest, breaths, frames, stretches } = runs[0].longest < runs[1].longest ? runs[0] : runs[1];
   assert.ok(breaths >= 12, `${breaths} breaths: one after each slice of the plan`);
-  assert.equal(frames, 6, `${frames} frames given back: one after each step of the commit`);
+  assert.ok(frames >= 6, `${frames} frames given back: one after each step of the commit, and the grown pose rows' copy`);
   assert.ok(longest < BUDGET_MS, `the longest stretch without a breath took ${longest.toFixed(1)} ms: ${stretches.join(' ')}`);
 });
