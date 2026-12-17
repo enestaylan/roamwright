@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { nextFrame } from '../runtime/frame-yield.js';
+import { shadowDepthFor } from './shadow-depth.js';
 
 // WebGLPrograms also selects variants by object and geometry, independently of material identity.
 function meshKind(object) {
@@ -287,7 +288,9 @@ export function createShaderWarmup({
     const material = object.material;
     const side = material.shadowSide ?? (renderer.shadowMap.type === THREE.VSMShadowMap ? material.side : shadowSide[material.side]);
     const key = [point, side, !!material.map, !!material.alphaMap, material.alphaTest > 0].join(':');
-    let twin = point ? object.customDistanceMaterial : object.customDepthMaterial;
+    // the material the pass will draw it with: its own, or one installShadowDepth shares (a cut-out's, whose program differs
+    // from the plain twin's and would otherwise first link in the frame that first casts its shadow)
+    let twin = (point ? object.customDistanceMaterial : object.customDepthMaterial) ?? shadowDepthFor(renderer, object, point);
     if (!twin) {
       twin = twins.get(key);
       if (!twin) {
