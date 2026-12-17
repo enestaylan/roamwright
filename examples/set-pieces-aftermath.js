@@ -12,6 +12,7 @@ import {
   femur,
   longBone,
   ribRack,
+  severedHead,
   skull,
   strewFallen,
 } from 'roamwright/geometry/remains.js';
@@ -19,10 +20,13 @@ import { mulberry32 } from 'roamwright/math/random.js';
 import { dim } from 'roamwright/math/color.js';
 import { TAU } from 'roamwright/math/scalar.js';
 import { remainsMeshes } from 'roamwright/rendering/remains.js';
+import { createWatchingEyes } from 'roamwright/rendering/watching-eyes.js';
 
 // The aftermath before a camp's back gate (x = -52, z = 64): the dead of a skirmish strewn thickest where the lines met, the
 // carcasses of their beasts picked to rib and skull, a pyre's heap of bones and skulls, and a ditch where the bones of a
 // besieger's feasting were thrown. Every bone is an instance (remains.js): some three thousand pieces in a handful of draws.
+// On the pyre's near side the victors' trophies, a plank of severed heads, braided and open-eyed; their irises are turned
+// to the view (watching-eyes.js), as a scene would turn them each frame to whoever passes.
 export const AFTERMATH = Object.freeze({ x: -52, z: 64, rx: 26, rz: 13, dead: 72, ditch: 1400 });
 
 const CLOTH = [0x5a4c3c, 0x4e4438, 0x6a3a30, 0x3e3a34, 0x55534d];
@@ -74,6 +78,33 @@ export async function buildAftermath({ worldGroup, groundAt, shapes, props, rng,
     if (i % 6 === 0) skull(bones, shapes, px, y, pz, 0.24 + rng() * 0.06, turn, tone, socket);
     else femur(bones, shapes, [px, y, pz], [px + Math.cos(turn) * 0.45, y + 0.06, pz + Math.sin(turn) * 0.45], 0.022, tone);
   }
+  // the trophies: a plank of severed heads before the pyre, their eyes on the view (own stream, the rest's draws unchanged)
+  const headRng = mulberry32(4521),
+    plank = { x: x - 10.5, z: z - 1.5 },
+    py = groundAt(plank.x, plank.z),
+    eyes = [];
+  bodies.add(shapes.box, C(0x4a3c30), TRS(plank.x, py + 0.45, plank.z, 2.6, 0.08, 0.5, 0.2));
+  for (const leg of [-1.1, 1.1])
+    bodies.add(shapes.box, C(0x3e3228), TRS(plank.x + Math.cos(0.2) * leg, py + 0.2, plank.z - Math.sin(0.2) * leg, 0.1, 0.45, 0.4, 0.2));
+  for (let i = 0; i < 6; i++) {
+    const along = (i - 2.5) * 0.42;
+    eyes.push(
+      ...severedHead(
+        bodies,
+        shapes,
+        {
+          x: plank.x + Math.cos(0.2) * along,
+          y: py + 0.49,
+          z: plank.z - Math.sin(0.2) * along,
+          yaw: 2.18 + (headRng() - 0.5) * 0.5,
+          scale: 1,
+        },
+        { random: headRng, braids: i % 3 !== 2 },
+      ),
+    );
+  }
+  const irises = createWatchingEyes(eyes);
+  worldGroup.add(irises);
   // a ditch along the camp's back where the bones of the feasting were thrown: split long bones, thickest along its line
   for (let i = 0; i < AFTERMATH.ditch; i++) {
     const px = x - 34 + rng() * 68,
@@ -90,5 +121,6 @@ export async function buildAftermath({ worldGroup, groundAt, shapes, props, rng,
   charredBoneScatter(bodies, shapes, moundRng, { x: x + 1, z: z - 5, heightAt: groundAt });
   bodies.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }), worldGroup);
   remainsMeshes(bones, { parent: worldGroup, material, origin: { x, z } });
+  irises.userData.look(new THREE.Vector3(x + 9, 3.4, z - 15).sub(worldGroup.position));
   return { view: { eye: [x + 9, 3.4, z - 15], target: [x - 9, 0.4, z + 5] } };
 }
