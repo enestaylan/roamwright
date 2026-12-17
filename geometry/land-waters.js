@@ -36,6 +36,12 @@ import { nearestPathPoint, pathBox, pathSections } from './path-field.js';
  * @property {Gorge} [gorge] - It runs in a chasm: no ford shallows it, no levee or broad valley is shaped beside it.
  * @property {number} [valley] - Metres from its line its valley is shaped over, for a stream in a narrow channel between
  *   cliffs that must not be cut back: {@link LAND_WATERS_SHAPE}'s `reach` when omitted. Not with `gorge`.
+ * @property {boolean} [stepEase] - It steps down steeply (over a falls, or down a mountain's flank between bends): its valley's
+ *   floor takes the level of all its water round a place, the nearer the more, and not only of the water nearest it. The lip
+ *   of a step stands sheer at the water and the valley's side falls over a slope that broadens away from it, broken by rock
+ *   where it is steep, so no wall stands straight across the valley, nor where its reaches above and below a bend meet. That
+ *   side, and the slope by which a floor held over the land beside it falls to that land, are ledges of rock with level
+ *   benches between them ({@link LAND_WATERS_SHAPE}'s `stepLedge`). The bank never stands lower than the water. Not with `gorge`.
  */
 
 /**
@@ -113,6 +119,17 @@ export const LAND_WATERS_SHAPE = {
   gorgeShore: [0.3, 1.5],
   /** Metres past a gorge's rim over which the site's `chasm` falls from 1 to 0 (the rock of the rim's lip). */
   chasmEdge: 3,
+  /** Where a river's `stepEase` eases a step, or holds its floor over the land beside it: the metres its floor stands over the
+   *  water there, or over the land, from which rock breaks it and at which it is wholly broken; the metres the rock rises and
+   *  falls; and the rock's grain, per metre. */
+  stepRock: [4, 30, 9, 0.045],
+  /** Metres added to every distance where a river's `stepEase` weighs its water round a place, so its nearest points do not
+   *  outweigh all the others at its bank. */
+  stepNear: 12,
+  /** Where a river's `stepEase` holds its floor high over the land beside it, the slope down is broken into ledges: the metres
+   *  each ledge drops, the share of each that is a level bench (the rest a scarp of rock), the metres the ledges' lines wander,
+   *  and the shares of that slope (0 at its top, 1 at its foot) between which the ledges come in and go out again. */
+  stepLedge: [10, 0.55, 7, 0.1, 0.3],
 };
 
 /**
@@ -163,6 +180,9 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     gorgeSteep: GORGE_STEEP,
     gorgeShore: GORGE_SHORE,
     chasmEdge: CHASM_EDGE,
+    stepRock: STEP_ROCK,
+    stepNear: STEP_NEAR,
+    stepLedge: STEP_LEDGE,
   } = { ...LAND_WATERS_SHAPE, ...shape };
   const near = { d: 0, t: 0, side: 1 }, // the nearest point of the path last asked about
     channels = [], // the rivers laid out
@@ -199,9 +219,11 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       fords = r.gorge ? [] : [fordOf(r) ?? []].flat(), // a chasm is bridged, never waded
       // how far from its line the river shapes the land: a gorge's tableland reaches out past its walls over its shoulder
       reach = r.gorge ? Math.max(REACH, r.width * 0.5 + r.gorge.walls + r.gorge.shoulder) : (r.valley ?? REACH);
-    // where along the line (0 source, 1 the end of the cut) the mouth lies
+    // where along the line (0 source, 1 the end of the cut) the mouth lies, and its metres from source to mouth
     const mouthT = (upstream - 1) / (n - 1);
-    return { ...r, line, n, box: pathBox(line), sections: pathSections(line), level, fords, mouth, mouthT, pastStep, reach };
+    // a river that steps down keeps the level of each point of its line (`pointLevels`), past its mouth the mouth's
+    const pointLevels = r.stepEase ? Float64Array.from(line, (_, i) => level(Math.min(1, i / (upstream - 1)))) : null;
+    return { ...r, line, n, box: pathBox(line), sections: pathSections(line), level, pointLevels, fords, mouth, mouthT, pastStep, reach };
   }
   // The lowest a river into the sea leaves the ground `h` at the place `near` last found, past its mouth: from its bed at the
   // mouth rising over MOUTH_EASE metres to FORD_DEPTH under the sea where the ground stands out of it, and to the sea's own floor
@@ -224,6 +246,25 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
   function openToSea(c, x, z, t) {
     if (c.into) return 0;
     return t > c.mouthT ? 1 : sstep(MOUTH[1], MOUTH[0], Math.hypot(x - c.mouth[0], z - c.mouth[1]));
+  }
+
+  // The level a river with `stepEase` gives its valley's floor at (x, z): the level of its water within its reach, each point
+  // of its line weighed by the inverse fourth power of its distance (and `STEP_NEAR` metres more), so a step in it, or its
+  // reaches either side of a bend, are eased over a slope that broadens away from the water.
+  function easedLevel(c, x, z) {
+    const far2 = c.reach * c.reach;
+    let sum = 0,
+      weight = 0;
+    for (let i = 0; i < c.n; i++) {
+      const dx = c.line[i][0] - x,
+        dz = c.line[i][1] - z,
+        d2 = dx * dx + dz * dz;
+      if (d2 > far2) continue;
+      const w = 1 / (d2 + STEP_NEAR * STEP_NEAR) ** 2;
+      sum += w * c.pointLevels[i];
+      weight += w;
+    }
+    return sum / weight;
   }
 
   function layOut(land) {
@@ -300,11 +341,42 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
         h = Math.max(gorgeAt(c, h, L, hw, bed, bank, open, lakeLevel), least);
         continue;
       }
+      // a step in a river with `stepEase` is eased over its valley's side, which is broken by rock where the step is steep
+      let side = bank,
+        stepped = 0; // how far the place lies beside a step of the river rather than beside its water's own level
+      if (c.stepEase) {
+        // at the water never lower than the water itself, so the lip holds it; further out lower above a step as well as below it
+        const mean = easedLevel(c, x, z),
+          eased = lerp(Math.max(L, mean), mean, sstep(hw + 7, hw + 40, near.d)),
+          rock = sstep(STEP_ROCK[0], STEP_ROCK[1], Math.abs(eased - L)) * sstep(hw, hw + 7, near.d);
+        side = eased + 0.9 + rock * STEP_ROCK[2] * (vnoise(x * STEP_ROCK[3], z * STEP_ROCK[3], 309) - 0.5);
+        stepped = sstep(STEP_ROCK[0], STEP_ROCK[1], Math.abs(eased - L)) * sstep(hw + 4, hw + 12, near.d);
+      }
       // where the land lies lower than a river's bank (below the hills it comes out of), the river runs on a rise of its own
       // silt, which falls away to the land on either side
-      const cut = lerp(bed, bank, sstep(hw * 0.7, hw + 7, near.d)),
-        beside = h < bank ? lerp(bank, h, sstep(hw + LEVEE, c.reach - 20, near.d) * sstep(SEA + 0.5, SEA + 2.5, h)) : h, // not where the land is the sea's floor: there its bank is the shore
-        carved = lerp(cut, beside, sstep(hw + 7, c.reach - 20, near.d));
+      const cut = lerp(bed, side, sstep(hw * 0.7, hw + 7, near.d)),
+        falls = sstep(hw + LEVEE, c.reach - 20, near.d) * sstep(SEA + 0.5, SEA + 2.5, h); // not where the land is the sea's floor: there its bank is the shore
+      const beside = h < side ? lerp(side, h, falls) : h;
+      let carved = lerp(cut, beside, sstep(hw + 7, c.reach - 20, near.d));
+      // a river that steps down eases the step over its valley's side, and holds its floor high over the land beside it, on
+      // slopes of broken rock, not smooth banks: ledges of rock with benches between them, their lines wandering, and the rock
+      // rough on them
+      if (c.stepEase) {
+        const high = sstep(STEP_ROCK[0], STEP_ROCK[1], carved - h),
+          [drop, bench, wander, inAt, outAt] = STEP_LEDGE,
+          ledged = Math.max(stepped, high * sstep(0, inAt, falls)) * sstep(1, 1 - outAt, falls),
+          warp = wander * (vnoise(x * STEP_ROCK[3] * 0.5, z * STEP_ROCK[3] * 0.5, 312) - 0.5),
+          q = (carved + warp) / drop,
+          ledge = (Math.floor(q) + sstep(bench, 1, q - Math.floor(q))) * drop - warp;
+        carved +=
+          ledged * (ledge - carved) +
+          high *
+            4 *
+            falls *
+            (1 - falls) *
+            STEP_ROCK[2] *
+            (vnoise(x * STEP_ROCK[3], z * STEP_ROCK[3], 310) + 0.5 * vnoise(x * STEP_ROCK[3] * 2.3, z * STEP_ROCK[3] * 2.3, 311) - 0.75);
+      }
       // in the lake or the sea its channel runs on into the floor, under the water, so no sill of the shore stands across its mouth
       if (L <= lakeLevel + 0.5 || open > 0.5) {
         h = Math.min(h, Math.max(carved, least));

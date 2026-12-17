@@ -35,6 +35,7 @@ export const FALLING_WATER_DEFAULTS = Object.freeze({
   roughness: 0.1,
   metalness: 0,
   opacity: 0.42,
+  foam: 0,
   cacheKey: 'falling-water',
   renderOrder: 6,
 });
@@ -172,6 +173,9 @@ export function createDustCurtain(options = {}) {
  * @param {number} [options.roughness=FALLING_WATER_DEFAULTS.roughness] - Surface roughness.
  * @param {number} [options.metalness=FALLING_WATER_DEFAULTS.metalness] - Metallic factor.
  * @param {number} [options.opacity=FALLING_WATER_DEFAULTS.opacity] - Base sheet opacity.
+ * @param {number} [options.foam=FALLING_WATER_DEFAULTS.foam] - 0 to 1: how far the water is broken white, as a river's falls are
+ *   over rock: its strands broader and closer, the sheet nearly whole between them and lit by its own white, so it reads white
+ *   from every side rather than as a glassy veil.
  * @param {string} [options.cacheKey=FALLING_WATER_DEFAULTS.cacheKey] - `customProgramCacheKey` value.
  * @returns {THREE.MeshStandardMaterial}
  */
@@ -181,30 +185,35 @@ export function createFallingWaterMaterial({
   roughness = FALLING_WATER_DEFAULTS.roughness,
   metalness = FALLING_WATER_DEFAULTS.metalness,
   opacity = FALLING_WATER_DEFAULTS.opacity,
+  foam = FALLING_WATER_DEFAULTS.foam,
   cacheKey = FALLING_WATER_DEFAULTS.cacheKey,
 } = {}) {
   const mat = new THREE.MeshStandardMaterial({
     color,
-    roughness,
+    roughness: roughness + (1 - roughness) * foam,
     metalness,
     transparent: true,
     opacity,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  mat.emissive.set(color).multiplyScalar(0.35 * foam);
+  const broken = { value: foam };
   mat.onBeforeCompile = sh => {
     sh.uniforms.uFall = time;
+    sh.uniforms.uFoam = broken;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vFall;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFall = uv;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vFall;\nuniform float uFall;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 vFall;\nuniform float uFall, uFoam;')
       .replace(
         '#include <alphatest_fragment>',
         `/* glsl */
-      float strand = smoothstep(0.2, 0.95, 0.5 + 0.5 * sin(vFall.x * 211.0 + sin(vFall.x * 37.0) * 3.0));
+      float strand = smoothstep(0.2, 0.95, 0.5 + 0.5 * sin(vFall.x * mix(211.0, 70.0, uFoam) + sin(vFall.x * 37.0) * 3.0));
       float run = fract(vFall.y * 2.6 + uFall * 1.7 + sin(vFall.x * 91.0) * 0.4);
-      diffuseColor.a *= (0.2 + 0.8 * strand) * (0.4 + 0.6 * smoothstep(0.0, 0.6, run));
+      float body = mix(0.2, 0.78, uFoam);
+      diffuseColor.a *= (body + (1.0 - body) * strand) * (mix(0.4, 0.85, uFoam) + mix(0.6, 0.15, uFoam) * smoothstep(0.0, 0.6, run));
       #include <alphatest_fragment>`,
       );
   };
@@ -225,6 +234,7 @@ export function createFallingWaterMaterial({
  * @param {(x:number,z:number)=>number} [options.ground] - Lower surface for the ribbons.
  * @param {number} [options.renderOrder=FALLING_WATER_DEFAULTS.renderOrder] - Mesh `renderOrder`.
  * @param {string} [options.cacheKey=FALLING_WATER_DEFAULTS.cacheKey] - Shader program cache key.
+ * @param {number} [options.color] - The water's colour; `roughness`, `metalness`, `opacity` and `foam` as {@link createFallingWaterMaterial} takes them.
  * @returns {{ meshes: THREE.Mesh[], material: THREE.MeshStandardMaterial, setTime: (t: number) => void, dispose: () => void }}
  */
 export function createFallingWaterSheets(
@@ -241,10 +251,11 @@ export function createFallingWaterSheets(
     roughness,
     metalness,
     opacity,
+    foam,
   } = {},
 ) {
   const time = { value: 0 };
-  const material = createFallingWaterMaterial({ time, color, roughness, metalness, opacity, cacheKey });
+  const material = createFallingWaterMaterial({ time, color, roughness, metalness, opacity, foam, cacheKey });
   const geometries = [
     ...cylinders.map(({ topRadius, bottomRadius, height, y, segments = 32 }) =>
       new THREE.CylinderGeometry(topRadius, bottomRadius, height, segments, 1, true).translate(0, y, 0),
