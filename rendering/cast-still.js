@@ -451,16 +451,21 @@ export function createStillCast({
     if (slots && (slots.light || !slots.shown)) showAt(actor, slots);
   }
 
-  // A hidden draw in the gatherings' material, for the start-up's shader warming to compile before any is baked.
+  // A hidden draw in the gatherings' material, for the start-up's shader warming to compile before any is baked, and for the
+  // pipeline warm-up (rendering/warm-pipelines.js) to draw once into a pixel behind the loading bar, hidden as it is: the card
+  // builds a program's pipeline on its first draw, and the first gathering shown after arrival would otherwise wait for it
+  // (tens of milliseconds on a first visit).
   function warm() {
     if (warmMesh) return warmMesh;
     const geometry = new THREE.BufferGeometry(),
       own = drawn();
     geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(9), 3, true));
+    geometry.setIndex([0, 1, 2]); // drawn by index, as the gatherings' draws are
     warmMesh = new THREE.Mesh(geometry, own ?? twinMaterial(base(), 'plain'));
     warmMesh.name = 'Still cast, for the shader compiler';
     warmMesh.visible = false;
+    warmMesh.userData.warmWhenEmpty = true;
     warmMesh.receiveShadow = true;
     scene.add(warmMesh);
     return warmMesh;

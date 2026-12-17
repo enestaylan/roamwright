@@ -7,6 +7,7 @@ const fs = require('fs'),
   path = require('path');
 const { findBusyStretches, startCpuProfile, stopCpuProfile } = require('./cpu-profile.cjs');
 const { phoneContextOptions } = require('./stills.cjs');
+const { loadRenewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
 
 const DEFAULT_THRESHOLD_MS = 40;
 const DEFAULT_WATCH_S = 4;
@@ -19,13 +20,15 @@ const DEFAULT_SCREEN = { width: 3840, height: 2160, deviceScaleFactor: 1 };
  * Positional targets are either an address (`location/harbour`) or a same-land jump pair (`from->to`).
  * Flags: `--rounds=N`, `--quality=<preset>`, `--watch=S`, `--settle=MS`, `--threshold=MS`,
  * `--stretches=N`, `--stills`, `--profile` / `--no-profile`, `--phone-script=<file>`, `--jump=<address>`,
- * `--screen=WxH[@DPR]`.
+ * `--screen=WxH[@DPR]`, and `--fresh[=<n>]` / `--parallel` for a first visit's shaders on every page (tools/shader-renewal.cjs).
  *
  * @param {string[]} [argv=[]]
  * @returns {object}
  */
 function parseArrivalArgs(argv = []) {
   let qualitySet = false;
+  const renewal = renewalFlags(argv);
+  argv = renewal.rest;
   const options = {
     rounds: 1,
     quality: 'high',
@@ -41,6 +44,7 @@ function parseArrivalArgs(argv = []) {
     jump: '',
     screen: { ...DEFAULT_SCREEN },
     targets: [],
+    renewal,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -439,6 +443,14 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
   driver.longRun(3600);
   fs.mkdirSync(driver.OUT, { recursive: true });
   const bases = [driver.BASE, base2].filter(Boolean);
+  // each page's shaders under a salt no earlier page had, with --fresh, so every arrival compiles them as a first visit does
+  const renewShaders = await loadRenewShaders();
+  let pages = 0;
+  const renew = context =>
+    context.addInitScript(renewShaders, {
+      salt: opts.renewal.fresh ? saltFor(opts.renewal, pages++) : 0,
+      parallel: opts.renewal.parallel,
+    });
   const browser = await driver.chromium.launch({ executablePath: driver.shell, ...driver.GPU });
   const results = [];
   try {
@@ -452,6 +464,7 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
             const { deviceScaleFactor, ...viewport } = opts.screen;
             const context = await browser.newContext(opts.phone ? phoneContextOptions() : { viewport, deviceScaleFactor });
             await driver.applyStorage(context, { quality: opts.quality, muted: '1' });
+            await renew(context);
             await context.addInitScript(installArrivalWatcher, {
               debugName: driver.contract,
               travelName: driver.debug || driver.contract,
@@ -549,6 +562,7 @@ async function runArrivalProbe(driver, { argv = [], base2 = '' } = {}) {
           const { deviceScaleFactor, ...viewport } = opts.screen;
           const context = await browser.newContext(opts.phone ? phoneContextOptions() : { viewport, deviceScaleFactor });
           await driver.applyStorage(context, { quality: opts.quality, muted: '1' });
+          await renew(context);
           await context.addInitScript(installArrivalWatcher, {
             debugName: driver.contract,
             travelName: driver.debug || driver.contract,
