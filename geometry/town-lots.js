@@ -1,14 +1,16 @@
 /**
  * Walled-town building-lot subdivision: places shoulder-to-shoulder lots along arterial streets, canal quays, covered
- * market lanes and secondary lanes, fills interior pockets with courtyard or small back lots squared to the nearest way and
- * turned toward it, optionally opens the outermost ordinary lots in compact towns, and probes each lot's four neighbours for
- * party-wall coverage. No lot presses into another lot, a way, a canal's reserve, a square or kept ground by more than a
+ * market lanes and secondary lanes, fills interior pockets with courtyard or small back lots, optionally opens the outermost ordinary lots in compact towns, and probes each lot's four neighbours for
+ * party-wall coverage. Each block (`town-blocks.js`) takes one or two alignments from its longest frontages: a row lot on a
+ * frontage within a few degrees of one is squared to it, a back lot to the row it backs onto, a block's core to its longest
+ * frontage. No lot presses into another lot, a way, a canal's reserve, a square or kept ground by more than a
  * party wall's touch: each is checked exactly against its neighbours as well as on the occupancy grid. Worker-safe.
  * @module
  */
 
 import { rectanglePenetration } from '../math/rectangles.js';
 import { canalHalfWidth } from './canal-plan.js';
+import { alignmentOf, townBlocks } from './town-blocks.js';
 import { FREE, HOUSE, LANE, SQUARE, STREET, districtAt, rectFree, stampRect } from './town-plan.js';
 import { compoundLots } from './town-compound.js';
 
@@ -27,8 +29,12 @@ const DEFAULT_STYLE = { court: 0.25 };
 // the way beside it: every lot is also checked exactly, and may press no further than this into anything (metres). Lots in a
 // row share their party walls exactly, so they touch and pass.
 const PRESS = 0.1;
+const QUARTER = Math.PI / 2;
 const BUCKET = 24; // metres a side of the buckets lots and ways are filed in for the exact check
-const WAY_REACH = 40; // metres a back lot looks for the way it is squared to; past it, it is squared to the town's frame
+const WAY_REACH = 40; // metres a back lot looks for the way it turns toward; in a block with no frontage, it is squared to it
+const LANE_TURN = Math.PI / 4; // a winding lane's row stands square to its block, however the lane turns between its houses
+const OLD_BLOCK = 25000; // square metres: the most of a block that may keep a town's older grid
+const BACKS_ON = 10; // metres from a back lot's middle to the row it backs onto and takes its alignment from
 
 // Lots and ways as turned rectangles `{ u, v, au, av, hw, hd }`, each filed in the buckets it covers (a long canal leg in the
 // few along it, not in every bucket of the square round it), so a query meets every rectangle that reaches its circle.
@@ -86,7 +92,21 @@ function lotContext(plan, lots) {
     const reach = canalHalfWidth(canal);
     for (let i = 0; i + 1 < canal.pts.length; i++) ways.push(legRect(canal.pts[i], canal.pts[i + 1], reach, reach));
   }
-  const ctx = { plan, lots, ways: createBuckets(), blocks: createBuckets(), placed: createBuckets() };
+  const bounds = [
+    ...plan.lines.filter(line => line.kind === 'street'),
+    ...(plan.p.canals ?? []).map(canal => ({ pts: canal.pts, w: canalHalfWidth(canal) * 2 })),
+  ];
+  const ctx = { plan, lots, ways: createBuckets(), blocks: createBuckets(), placed: createBuckets(), rows: createBuckets() };
+  ctx.blockMap = townBlocks(plan, bounds);
+  // a hashed few small blocks keep the town's older grid (`town.oldGrid`), their back lots and lane rows together
+  const older = plan.town.oldGrid;
+  ctx.oldAlignment = older ? alignmentOf(-Math.sin(older.yaw), -Math.cos(older.yaw)) : null;
+  ctx.oldBlock = block =>
+    !!older &&
+    block >= 0 &&
+    ctx.blockMap.main(block) !== null &&
+    ctx.blockMap.size(block) <= OLD_BLOCK &&
+    gridHash(...ctx.blockMap.seedOf(block)) < older.share;
   ways.forEach((rect, k) => rect && ctx.ways.add(Object.assign(rect, { k })));
   for (const area of [...plan.squares, ...plan.kept]) {
     const rect = areaRect(area);
@@ -110,7 +130,7 @@ const lotHash = lot => {
   const h = Math.sin(lot.u * 12.9898 + lot.v * 78.233) * 43758.5453;
   return h - Math.floor(h);
 };
-// The same, drawn otherwise: which back lots keep a town's older grid (`town.oldGrid`).
+// The same, drawn otherwise: which blocks' cores keep a town's older grid (`town.oldGrid`).
 const gridHash = (u, v) => {
   const h = Math.sin(u * 39.3468 + v * 11.1351) * 24634.6345;
   return h - Math.floor(h);
@@ -227,28 +247,44 @@ function rowAlong(ctx, rng, line) {
         const d = d0 + rng() * (d1 - d0);
         // Where the full lot presses on a bend's next leg or a lot already standing, a shallower or narrower one may still fit.
         let placed = 0;
+        // squared to its block's alignment where its leg runs within a few degrees of it: turned by delta off the leg
+        const block = ctx.blockMap.sideBlock(line.pts, i, side, line.w, s + w / 2),
+          along = alignmentOf(tu, tv),
+          old = kind === 'lane' && ctx.oldBlock(block),
+          squared = old
+            ? ctx.oldAlignment
+            : block < 0
+              ? along
+              : ctx.blockMap.alignment(block, along, kind === 'lane' ? LANE_TURN : undefined),
+          delta = ((((squared - along + Math.PI / 4) % QUARTER) + QUARTER) % QUARTER) - Math.PI / 4,
+          c = Math.cos(delta),
+          sn = Math.sin(delta);
         for (const [lw, ld] of [
           [w, d],
           [w, d0],
           [w * 0.6, d],
           [w * 0.6, d0],
         ]) {
-          const out = line.w / 2 + GAP + ld / 2;
-          const u = u0 + tu * (s + lw / 2) + nu * out;
-          const v = v0 + tv * (s + lw / 2) + nv * out;
+          // its reach across the leg and along it, turned
+          const out = line.w / 2 + GAP + (lw / 2) * Math.abs(sn) + (ld / 2) * c,
+            run = (lw / 2) * c + (ld / 2) * Math.abs(sn);
+          const u = u0 + tu * (s + run) + nu * out;
+          const v = v0 + tv * (s + run) + nv * out;
           const lot = {
             u,
             v,
             w: lw,
             d: ld,
-            du: -nu,
-            dv: -nv,
+            du: -nu * c + nv * sn,
+            dv: -nv * c - nu * sn,
             faces: line.souk ? 'souk' : kind,
             district: districtAt(plan, u, v).id,
             street: line.id,
           };
+          if (old) lot.older = true;
           if (lw > 4.2 && addLot(ctx, lot)) {
-            placed = lw;
+            ctx.rows.add({ ...lotRect(lot), block: ctx.blockMap.blockAt(u, v), facing: [lot.du, lot.dv] });
+            placed = run * 2;
             break;
           }
         }
@@ -284,12 +320,26 @@ function terraceSides(lots, lot) {
   });
 }
 
+// The row a back lot at (u, v) backs onto: the nearest row lot of its block within BACKS_ON, or null.
+function backsOnto(ctx, block, u, v) {
+  let best = BACKS_ON,
+    row = null;
+  ctx.rows.some(u, v, BACKS_ON, lot => {
+    if (lot.block !== block) return false;
+    const x = u - lot.u,
+      y = v - lot.v,
+      gap = Math.hypot(Math.max(Math.abs(x * lot.au + y * lot.av) - lot.hw, 0), Math.max(Math.abs(y * lot.au - x * lot.av) - lot.hd, 0));
+    if (gap < best) [best, row] = [gap, lot];
+    return false;
+  });
+  return row;
+}
+
 function fillBehind(ctx, rng, styles) {
   const plan = ctx.plan,
     p = plan.p,
-    older = plan.town.oldGrid,
-    // its facing in the town's frame, where yaw 0 is the frame's own (-v)
-    grid = older && { ...older, toward: [-Math.sin(older.yaw), -Math.cos(older.yaw)] };
+    blocks = ctx.blockMap,
+    grid = ctx.oldAlignment === null ? null : [Math.cos(ctx.oldAlignment), Math.sin(ctx.oldAlignment)];
   const ways = [STREET, LANE, SQUARE];
   for (let v = 8; v < p.depth - 8; v += 3) {
     for (let u = -p.half + 8; u < p.half - 8; u += 3) {
@@ -297,16 +347,23 @@ function fillBehind(ctx, rng, styles) {
       const district = districtAt(plan, u, v);
       const style = styles?.[district.id] ?? DEFAULT_STYLE;
       const sizes = rng() < style.court + 0.25 ? COURT_SIZES : [BACK_LOT];
+      // Squared to the row it backs onto, else to its block's longest frontage, else (a block with no frontage) to the
+      // nearest way; a hashed few small blocks keep the town's older grid (`oldGrid`). Turned toward the nearest way first,
+      // then along it either way, then away. Read once at a small lot's middle, whatever size is tried.
+      const block = blocks.blockAt(u, v),
+        row = backsOnto(ctx, block, u + 3, v + 3),
+        main = blocks.main(block),
+        old = ctx.oldBlock(block),
+        toward = towardWay(ctx, u + 3, v + 3)?.toward ?? [0, -1],
+        square = old ? grid : row ? row.facing : main !== null ? [Math.cos(main), Math.sin(main)] : toward;
       for (const [w, d] of sizes) {
         const ww = w * (0.9 + rng() * 0.2);
         const dd = d * (0.9 + rng() * 0.2);
         const cu = u + ww / 2 - 1;
         const cv = v + dd / 2 - 1;
-        // Squared to the nearest way and turned toward it first, then along it either way, then away; with none near, to
-        // the town's frame. Here and there a lot standing back from its way keeps the town's older grid (`oldGrid`).
-        const way = towardWay(ctx, cu, cv),
-          old = grid && (!way || way.gap > grid.back) && gridHash(cu, cv) < grid.share;
-        const [nu, nv] = old ? grid.toward : (way?.toward ?? [0, -1]);
+        // of the square's four facings, the one nearest toward the way
+        let [nu, nv] = square;
+        for (let k = 0; k < 4 && nu * toward[0] + nv * toward[1] < Math.SQRT1_2 - 1e-9; k++) [nu, nv] = [-nv, nu];
         let best = null;
         for (const [du, dv, across] of [
           [nu, nv, true],
@@ -361,9 +418,9 @@ function keepLots(plan, lots, keep, ground) {
 /**
  * Subdivides a laid-out town plan into building lots along its streets, market lanes, secondary lanes, and interior
  * pockets, probing each lot's four neighbours and tagging its frontage type.
- * @param {object} plan - Populated town plan from `layTown`. Its `town.oldGrid` `{ yaw, share, back }`, where given, keeps a
- *   hashed `share` of the back lots standing more than `back` metres from their way squared to an older street grid turned
- *   `yaw` radians from the town's frame (the buildings of an older town standing among the new).
+ * @param {object} plan - Populated town plan from `layTown`. Its `town.oldGrid` `{ yaw, share }`, where given, squares the
+ *   back lots of a hashed `share` of its blocks' cores (those behind their rows) to an older street grid turned `yaw` radians
+ *   from the town's frame: the buildings of an older town standing among the new, a court or small block together.
  * @param {() => number} rng - Seeded random generator.
  * @param {object} [options] - District styles and frontage overrides.
  * @param {object} [options.frontages] - Optional `{ streets?, blocks?, districts? }` frontage rules.
