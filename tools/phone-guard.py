@@ -203,7 +203,10 @@ def parse_args(argv):
         "--min-free-cpu",
         type=float,
         default=None,
-        help="Percent of the host's CPU that must be free beside the simulator for quiet checks; with less, a shortfall is marked inconclusive instead of failed",
+        help=(
+            "Percent of the host's CPU that must be free beside the simulator for quiet checks; "
+            "with less, a shortfall is marked inconclusive instead of failed"
+        ),
     )
     parser.add_argument(
         "--places",
