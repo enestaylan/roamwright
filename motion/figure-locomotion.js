@@ -100,7 +100,7 @@ const FLAT = () => 0,
   NO_CREATURES = {};
 /**
  * The locomotion of a world's people and beasts. An actor's `x`, `z`, `yaw`, `fixY` (a height a scene holds it at, or
- * null to stand on the ground), `move`, `turn`, `spin`, `speed`, `fwd`, `side`, `slope`, `px`, `pz`, `y` and its stride's
+ * null to stand on the ground), `sinkIn` (metres it treads down into soft ground), `move`, `turn`, `spin`, `speed`, `fwd`, `side`, `slope`, `px`, `pz`, `y` and its stride's
  * `feet`, `hip` and `footGround` are read and written; `kind`, `mount`, `pose`, `seed`, `robe`, `active`, `space`,
  * `primary`, `link` and `hosting` are read.
  * @param {object} [options]
@@ -384,7 +384,7 @@ function createFigureLocomotion({
         a.spin = 0;
       }
     }
-    const y = a.fixY !== null ? a.fixY : ground(a.x, a.z),
+    const y = a.fixY !== null ? a.fixY : ground(a.x, a.z) - (a.sinkIn || 0),
       dx = a.x - a.px,
       dz = a.z - a.pz,
       gone = Math.sqrt(dx * dx + dz * dz);
