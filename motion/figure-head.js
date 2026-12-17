@@ -246,7 +246,7 @@ function createFigureHead({ lookOf, hash = createHash(), caption = NO_CAPTION, r
     chest.position.y = CHEST_AT + BREATH_RISE * breath;
     chest.rotation.x = (w.bend || 0) - BREATH_BACK * breath + (recumbentShare ? groundConform.chestPitch * recumbentShare : 0); // bent at the waist (a bow), and the breath
     chest.scale.set(wide, 1, deep);
-    a.head.scale.set(1 / wide, 1, 1 / deep); // the head keeps its size on the chest that carries it
+    a.head.scale.set(a.headSize / wide, a.headSize, a.headSize / deep); // the head keeps its own size on the chest that carries it
     a.shoulders ||= a.armL.position.y;
     a.armL.position.y = a.armR.position.y =
       a.shoulders + SHRUG_RISE * ((gesture ? gesture[SHRUG] : 0) + (act ? act[SHRUG] : 0) + (listener ? listener.shoulderShrug : 0));

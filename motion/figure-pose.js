@@ -13,7 +13,7 @@
  * parts as the assembler made them (`group`, `root`, `pelvis`, `chest`, `head`, `armL`/`armR`, `foreL`/`foreR`, `handL`/`handR`,
  * `legL`/`legR`, `shinL`/`shinR`, `footL`/`footR`, `toesL`/`toesR`, `cloak`, `cloakLow`, `capeL`/`capeR`, `worn`, `sheath`,
  * `itemR`/`itemL`, `openR`/`openL`, `gripR`/`gripL`, `hairBone`, `lid`, `jaw`, `face`, `bow`, `shield`, `hi`, `mount`: { y: the
- * saddle's height, H: the horse }, `hold`, `sheaths`, `robe`, `armClear`, `gearSwings`, `itemSize`, `lidA`, `lx`, `height`,
+ * saddle's height, H: the horse }, `hold`, `sheaths`, `robe`, `armClear`, `gearSwings`, `itemSize`, `headSize` (a child's head is larger), `lidA`, `lx`, `height`,
  * `kind`); who it is (`id`, `def.look`); where it is and how it goes (`x`, `y`, `z`, `yaw`, `fixY`: a height a scene holds it at,
  * or null on the ground; `move`, `turn`, `spin`, `speed`, `fwd`, `side`, `slope`, `px`, `pz`); its pose (`pose`, `cur` and
  * `poseSpeed`: nine numbers each, `act`, `seat`, `mood`, `watch`, `lookAt`, `recoil`, `forward`, `awake`, `drawn`, `fx_`: a
@@ -129,6 +129,7 @@ function figureActor(
     armClear: f.armClear || 0,
     gearSwings: !!f.gearSwings,
     itemSize: f.itemSize ?? 1,
+    headSize: f.headSize ?? 1,
     lidA: f.lidA || 0,
     lx: f.lx || 0.1,
     height: f.height,
