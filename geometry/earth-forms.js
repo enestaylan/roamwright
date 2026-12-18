@@ -3,7 +3,8 @@
  * plain (a slump fanning off a mound, a siege ramp, a causeway's approach), a bank a road is carried on along a line (an old
  * causeway, a dyke), and a ridge along a line (a riverbank, a spoil heap, a gully's side). Each is given as rows of points
  * across it, laid one after another along it, and turned into lit, coloured triangles by {@link layEarthRows}; the rows reach a
- * little under the ground at their edges, so the form rises out of the land with no seam. Pure arithmetic, worker-safe.
+ * little under the ground at their edges, so the form rises out of the land with no seam. {@link drownRows} sinks the part of
+ * one a raised water covers. Pure arithmetic, worker-safe.
  * @module
  */
 
@@ -202,6 +203,29 @@ export function layEarthRows(builder, rows, tone) {
       triangle(a, c, d, j, j + 1, j);
     }
   return laid;
+}
+
+/**
+ * Rows of earth as they stand under a raised water: every point whose ground lies under `level` (a water standing over a land
+ * that is dry at other times) is sunk to just under that ground, so the form ends in the water's own shoreline, not in its own
+ * outline standing out of the water; over the `reach` of ground above `level` it is sunk the less, so the form settles into the
+ * land rather than ending short. Points on ground above `level + reach` are as they were. Lay the result as the form's other
+ * look, to be shown while the water stands.
+ * @param {number[][][]} rows - Rows of `[x, y, z]` points, as {@link rampRows}, {@link bankRows} and {@link ridgeRows} lay them.
+ * @param {{ ground: (x: number, z: number) => number, level: number, reach?: number, sink?: number }} water - The land's ground,
+ *   the water's level, the height over `level` of ground the form is brought down on (the most the form stands over the ground
+ *   by, more or less), and the metres under the ground a sunk point lies, so it never shows through it.
+ * @returns {number[][][]} New rows of the same shape.
+ */
+export function drownRows(rows, { ground, level, reach = 2.5, sink = 0.15 }) {
+  return rows.map(row =>
+    row.map(([x, y, z]) => {
+      const g = ground(x, z),
+        t = clamp((g - level) / reach, 0, 1),
+        k = 1 - t * t * (3 - 2 * t);
+      return [x, lerp(y, Math.min(y, g - sink), k), z];
+    }),
+  );
 }
 
 /**
