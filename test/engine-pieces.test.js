@@ -521,8 +521,8 @@ test('material-lod near/far variants share one program cache key and switch via 
   const reach = { value: 120 };
   const nearR = reachOf(base, reach, false, 30);
   const farR = reachOf(base, reach, true, 30);
-  assert.equal(nearR.customProgramCacheKey(), 'base-mat:reach');
-  assert.equal(farR.customProgramCacheKey(), 'base-mat:reach');
+  assert.equal(nearR.customProgramCacheKey(), 'base-mat:gated');
+  assert.equal(farR.customProgramCacheKey(), 'base-mat:gated');
   const nearH = handOverOf(base, false);
   const farH = handOverOf(base, true);
   assert.equal(nearH.customProgramCacheKey(), 'base-mat:handed');
@@ -534,8 +534,9 @@ test('material-lod near/far variants share one program cache key and switch via 
   assert.deepEqual(Array.from(mesh.instanceColor.array), [1, 1, 1, 1, 1, 1, 1, 1, 1]);
   const full = fadingOf(base, { value: 1 });
   const half = fadingOf(full, { value: 0.5 });
-  assert.equal(full.customProgramCacheKey(), 'base-mat:dissolving');
-  assert.equal(half.customProgramCacheKey(), 'base-mat:dissolving');
+  // a lit material's dissolving copies share the gated program with its reaching ones
+  assert.equal(full.customProgramCacheKey(), 'base-mat:gated');
+  assert.equal(half.customProgramCacheKey(), 'base-mat:gated');
   const compiled = { uniforms: {}, fragmentShader: '#include <common>\n#include <clipping_planes_fragment>' };
   half.onBeforeCompile(compiled, {});
   assert.equal(compiled.fragmentShader.match(/uniform float uShare;/g).length, 1);

@@ -10,10 +10,12 @@ import {
   createMoundFaces,
   createNoise,
   createOrbitCamera,
+  createRaggedPatches,
   createRenderContext,
   createSimpleWater,
   createTownGround,
   landEdgeGrid,
+  mountainGround,
   mulberry32,
 } from 'roamwright';
 import { erodeHeightfield } from 'roamwright/geometry/erosion.js';
@@ -94,6 +96,12 @@ const land = {
     },
   ],
   lakes: [{ id: 'mere', x: -470, z: -40, rx: 110, rz: 80, level: 13, depth: 4 }],
+  // the last of the winter's snow, lying late in the northern hills: drifts with ragged, melting edges
+  snow: [
+    { x: -180, z: -610, rx: 130, rz: 70 },
+    { x: 330, z: -580, rx: 95, rz: 60 },
+    { x: -40, z: -690, rx: 55, rz: 35 },
+  ],
   ford: { x: 110, z: 33 },
   town: {
     id: 'port',
@@ -121,6 +129,7 @@ const site = {
   mud: 0,
   water: SEA,
   toSea: 0,
+  riverWater: -Infinity,
   paved: 0,
   track: 0,
   yard: 0,
@@ -165,6 +174,10 @@ function heightAt(x, z) {
   return h;
 }
 const mix = (rgb, tone, t) => rgb.forEach((c, i) => (rgb[i] = lerp(c, tone[i], t)));
+// Late snow on the land's drifts: no snow line on hills this low, only the drifts' own snow, thinning and dirty at their edges.
+const lateSnow = createRaggedPatches({ patches: land.snow, noise: vnoise, seed: 17 }),
+  LATE_SNOW = { snowStart: 1e6, snowFull: 1e6 + 100, snow: [228, 232, 234], ice: [222, 228, 232] },
+  drift = { cover: 0, melt: 0 };
 function bakePoint(s, k, x, z) {
   const h = (s.heights[k] = heightAt(x, z)),
     { work } = earthworks,
@@ -177,6 +190,7 @@ function bakePoint(s, k, x, z) {
   mix(rgb, TONE.quarry, work.cut);
   mix(rgb, TONE.town, Math.max(sstep(0.5, 0.9, site.town), site.track * 0.7) * 0.8);
   mix(rgb, TONE.paved, Math.max(work.paved, site.paved));
+  if (lateSnow(x, z, drift).cover > 0) mountainGround(rgb, LATE_SNOW, h, 0, vnoise(x * 0.05, z * 0.05, 9), drift.cover, drift.melt);
   mix(rgb, TONE.bed, sstep(site.water + 0.3, site.water - 1.5, h));
   const shade = 0.9 + 0.2 * vnoise(x * 0.11, z * 0.11, 5);
   for (let c = 0; c < 3; c++) s.colors[k * 3 + c] = rgb[c] * shade;

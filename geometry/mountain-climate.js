@@ -1,28 +1,39 @@
 import { createShoreGrid } from './shore-grid.js';
 import { lerp, sstep } from '../math/scalar.js';
 
+/** How melting snow or ice at a patch's edge reads (mountainGround's `melt`): at the last of it, the share of its colour taken
+ *  from the ground under it (thin snow is dirty with it, and the ground darker for being wet), how much darker that ground
+ *  reads, and the share of the ground that shows through. */
+export const MELT_LOOK = Object.freeze({ dirt: 0.45, wet: 0.82, through: 0.35 });
+
 /**
  * Tint an upland ground sample in place (RGB bytes before quantization). Peat
  * pools follow the wet hollows, while the snow line wanders with local exposure.
  * Slope erosion can expose the underlying rock after this pass.
  * @param {number[]} rgb - The ground colour to blend.
  * @param {object} profile - Snow RGB triple, snowStart and snowFull in metres; a peat RGB triple where `bog` can be above
- *   zero (an arid range with no bogs needs none).
+ *   zero (an arid range with no bogs needs none); and optionally `melt`, changes to {@link MELT_LOOK}.
  * @param {number} elevation - Ground elevation in metres.
  * @param {number} bog - Marsh extent from zero at the edge to one inside.
  * @param {number} patch - Local continuous noise from zero to one.
  * @param {number} [ice] - Coverage of old valley ice below the snowline, shaded by the profile’s ice RGB.
+ * @param {number} [melt] - How thin and dirty that ice's snow is, from zero (whole) to one (the last of it at its edge), as
+ *   `createRaggedPatches` (ragged-outline.js) gives it.
  * @returns {number} Snow cover, from zero to one, for masking vegetation.
  */
-export function mountainGround(rgb, profile, elevation, bog, patch, ice = 0) {
+export function mountainGround(rgb, profile, elevation, bog, patch, ice = 0, melt = 0) {
   const band = profile.snowFull - profile.snowStart;
   const snow = sstep(profile.snowStart, profile.snowFull, elevation + (patch - 0.5) * band);
   const peat = bog > 0 ? bog * (0.48 + sstep(0.4, 0.67, patch) * 0.48) : 0;
   for (let c = 0; c < 3; c++) rgb[c] = lerp(peat > 0 ? lerp(rgb[c], profile.peat[c], peat) : rgb[c], profile.snow[c], snow);
-  if (ice) {
-    for (let c = 0; c < 3; c++) rgb[c] = lerp(rgb[c], profile.ice[c] * (0.93 + 0.11 * patch), ice);
+  if (!ice) return snow;
+  const look = profile.melt ? { ...MELT_LOOK, ...profile.melt } : MELT_LOOK,
+    laid = ice * (1 - look.through * melt); // thin snow lets the ground show through
+  for (let c = 0; c < 3; c++) {
+    const tone = profile.ice[c] * (0.93 + 0.11 * patch);
+    rgb[c] = lerp(rgb[c], melt > 0 ? lerp(tone, rgb[c] * look.wet, look.dirt * melt) : tone, laid);
   }
-  return Math.max(snow, ice);
+  return Math.max(snow, laid);
 }
 
 /**

@@ -20,7 +20,8 @@ import { insideOutline, outsideOutline } from './town-plan.js';
 
 const TIER_STEP = 12; // metres a terrace's riser takes, where the plan does not say
 const HILL_TOP = 0.74, // the share of its radius a town hill's level top covers, where the plan does not say
-  HILL_SKIRT = 5; // and the height in metres of the low skirt about its foot
+  HILL_SKIRT = 5, // and the height in metres of the low skirt about its foot
+  BANK_RISE = 0.9; // metres over a water the land left over which a town's ground takes over from the bank as it was
 
 // Where a port's water's edge lies along v at u, on its `waterline`: straight between the points, level beyond the ends.
 function edgeAt(line, u) {
@@ -264,7 +265,7 @@ export const TOWN_GROUND_SHAPE = {
  * @param {object} options
  * @param {(x: number, z: number, octaves: number, channel: number) => number} options.fbm - Seeded fractal noise, 0 to 1.
  * @param {(x: number, z: number, channel: number) => number} options.vnoise - Seeded value noise, 0 to 1.
- * @param {{ paved: number, track: number, yard: number, chalk: number, water: number }} options.site - The record of the place the land is working out, which the ground writes into.
+ * @param {{ paved: number, track: number, yard: number, chalk: number, water: number, riverWater?: number }} options.site - The record of the place the land is working out, which the ground writes into. Its `riverWater`, where the land's rivers say so ({@link geometry/land-waters!createLandWaters createLandWaters}), is the level of a river whose bed or bank the place lies on: a port leaves the bed as it was.
  * @param {(frame: TownFrame, gate: number) => [number, number, number, number][]} [options.gateGrounds] - The grounds beaten
  * bare outside a town's gate number `gate`, each as metres [out from the gate, to the right of the way out, across the way, along it].
  * @param {Partial<typeof TOWN_GROUND_SHAPE>} [options.shape] - Changes to {@link TOWN_GROUND_SHAPE}.
@@ -399,7 +400,7 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
       aboutTown(f, u, v, au < p.half && v > 0 && v < p.depth && insideOutline(p, u, v));
       if (p.streetY != null) {
         const outside = p.outline ? outsideOutline(p, u, v) : Math.max(au - p.half, -v, v - p.depth),
-          dry = site.water > f.water ? sstep(site.water, site.water + 0.9, h) : 1;
+          dry = site.water > f.water ? sstep(site.water, site.water + BANK_RISE, h) : 1;
         let grade = p.streetY + (p.tiers ? tiersAt(p.tiers, v) : 0);
         if (p.sinks)
           for (const sink of p.sinks) {
@@ -440,12 +441,15 @@ export function createTownGround({ fbm, vnoise, site, gateGrounds = () => [], sh
     if (p.parade) site.chalk = Math.max(site.chalk, sstep(5, -5, outsideRect(p.parade, u, v)));
     if (cut > 0) g = lerp(g, cutBed, cut); // the cleft's sheer sides, dug a little past its rim
     aboutTown(f, u, v, au < p.half && v < p.depth && insideOutline(p, u, v) && !(low && w < p.shore.slope));
+    // a river's bed (and its cut on past its mouth) is left as the land cut it, its bank laid over only above its water: a
+    // port's ground never fills a river that runs by it
+    const dry = site.riverWater > -Infinity ? sstep(site.riverWater, site.riverWater + BANK_RISE, h) : 1;
     if (byOutline) {
       const { near = OUTLINE_NEAR, far = OUTLINE_FAR } = p.outlineGround === true ? {} : p.outlineGround,
-        laid = lerp(h, g, sstep(far, near, outsideOutline(p, u, v)));
+        laid = lerp(h, g, dry * sstep(far, near, outsideOutline(p, u, v)));
       return p.ditches ? laid - ditchAt(p.ditches, u, v) : laid;
     }
-    const laid = lerp(h, g, sstep(p.half + 150, p.half + 40, au) * sstep(p.depth + 150, p.depth + 40, v));
+    const laid = lerp(h, g, dry * sstep(p.half + 150, p.half + 40, au) * sstep(p.depth + 150, p.depth + 40, v));
     return p.ditches ? laid - ditchAt(p.ditches, u, v) : laid;
   }
 
