@@ -69,6 +69,56 @@ vec3 leafCardOf(float leaf) {
 }
 `;
 
+/**
+ * Writes one leaf card into a plant's parts: a square `size` metres across centred `at`, lying in the plane of `face`, the
+ * tile's foot-to-tip way along `rise` (at right angles to `face`), on both faces with the same normals, which lean from `normal`
+ * out towards each corner (cupped as a spray is, so the light runs across it and it is never one flat patch).
+ * `colour(p, out)` writes a corner's linear [r, g, b] from its place `p` in the plant. With `underside` given, the face turned
+ * away from `face` is that share as bright and lit by `normal` mirrored through the card: a spray's shaded underside.
+ * @param {{ p: number[], n: number[], c: number[], l: number[] }} parts - The plant's parts (`shapeParts`).
+ * @param {number[]} at - The card's middle.
+ * @param {number[]} face - The unit way the card faces.
+ * @param {number[]} rise - The unit way from the tile's foot to its tip, across the face.
+ * @param {number} size - Metres across.
+ * @param {number[]} normal - The unit normal it is lit by.
+ * @param {number} tile - The atlas tile (`LEAF_CARD_TILES`).
+ * @param {(p: number[], out: number[]) => void} colour - A corner's colour.
+ * @param {number} [underside] - How bright the far face is beside the near one, if it is to be drawn apart.
+ */
+export function writeLeafCard(parts, at, face, rise, size, normal, tile, colour, underside) {
+  const side = unitInPlace([
+      rise[1] * face[2] - rise[2] * face[1],
+      rise[2] * face[0] - rise[0] * face[2],
+      rise[0] * face[1] - rise[1] * face[0],
+    ]), // rise × face
+    half = size / 2,
+    corners = [];
+  for (let k = 0; k < CORNERS; k++) {
+    const u = k === 1 || k === 2 ? 1 : -1,
+      v = k >= 2 ? 1 : -1,
+      p = [0, 1, 2].map(i => at[i] + side[i] * u * half + rise[i] * v * half),
+      c = [0, 0, 0];
+    colour(p, c);
+    corners.push({ p, c, l: leafCardCode(tile, k), n: unitInPlace([0, 1, 2].map(i => normal[i] + (side[i] * u + rise[i] * v) * CUPPED)) });
+  }
+  // both faces, one normal: 0 1 2, 0 2 3 look along the face; 0 2 1, 0 3 2 the other way (its own, with an underside)
+  const ORDER = [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2];
+  for (let j = 0; j < ORDER.length; j++) {
+    const corner = corners[ORDER[j]],
+      n = corner.n;
+    parts.p.push(corner.p[0], corner.p[1], corner.p[2]);
+    parts.l.push(corner.l);
+    if (underside === undefined || j < 6) {
+      parts.n.push(n[0], n[1], n[2]);
+      parts.c.push(corner.c[0], corner.c[1], corner.c[2]);
+      continue;
+    }
+    const d = 2 * (n[0] * face[0] + n[1] * face[1] + n[2] * face[2]);
+    parts.n.push(n[0] - d * face[0], n[1] - d * face[1], n[2] - d * face[2]);
+    parts.c.push(corner.c[0] * underside, corner.c[1] * underside, corner.c[2] * underside);
+  }
+}
+
 // ════════════════════════════════════════════════════════════════════════
 //  A clump of leaf cards.
 // ════════════════════════════════════════════════════════════════════════
@@ -219,47 +269,21 @@ export function addLeafCards(parts, transform, tint, options = {}) {
     for (let i = 0; i < 3; i++) rise[i] -= face[i] * dot;
     if (Math.hypot(rise[0], rise[1], rise[2]) < 1e-3) rise[0] += 1;
     unitInPlace(rise);
-    const side = unitInPlace([
-        rise[1] * face[2] - rise[2] * face[1],
-        rise[2] * face[0] - rise[0] * face[2],
-        rise[0] * face[1] - rise[1] * face[0],
-      ]), // rise × face
-      half = size / 2,
-      shade = lerp(heart, 1, depth) * (1 - 0.18 * Math.max(0, -d[1])) * lerp(0.9, 1.1, random()), // deep within, and under
+    const shade = lerp(heart, 1, depth) * (1 - 0.18 * Math.max(0, -d[1])) * lerp(0.9, 1.1, random()), // deep within, and under
       normal = unitInPlace([
         face[0] * (1 - bend) + outward[0] * bend,
         face[1] * (1 - bend) + outward[1] * bend,
         face[2] * (1 - bend) + outward[2] * bend,
       ]),
-      corners = [];
-    for (let k = 0; k < CORNERS; k++) {
-      const u = k === 1 || k === 2 ? 1 : -1,
-        v = k >= 2 ? 1 : -1,
-        p = [0, 1, 2].map(i => at[i] + side[i] * u * half + rise[i] * v * half);
+      cool = 1 + 0.08 * (1 - depth);
+    writeLeafCard(parts, at, face, rise, size, normal, tile, (p, out) => {
       // the corner's colour, from where it stands in the unit clump
       const q = _v.set(p[0], p[1], p[2]).applyMatrix4(_inverse);
       tint(q.x, q.y, q.z, _tint);
-      corners.push({
-        p,
-        c: [_tint[0] * shade, _tint[1] * shade, _tint[2] * shade * (1 + 0.08 * (1 - depth))],
-        l: leafCardCode(tile, k),
-      });
-    }
-    // the card cupped as a spray is: each corner's normal leans out towards that corner, so the light runs across it and it is
-    // never one flat patch
-    for (let k = 0; k < CORNERS; k++) {
-      const u = k === 1 || k === 2 ? 1 : -1,
-        v = k >= 2 ? 1 : -1;
-      corners[k].n = unitInPlace([0, 1, 2].map(i => normal[i] + (side[i] * u + rise[i] * v) * CUPPED));
-    }
-    // both faces, one normal: 0 1 2, 0 2 3 look along the face; 0 2 1, 0 3 2 the other way
-    for (const k of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) {
-      const corner = corners[k];
-      parts.p.push(corner.p[0], corner.p[1], corner.p[2]);
-      parts.n.push(corner.n[0], corner.n[1], corner.n[2]);
-      parts.c.push(corner.c[0], corner.c[1], corner.c[2]);
-      parts.l.push(corner.l);
-    }
+      out[0] = _tint[0] * shade;
+      out[1] = _tint[1] * shade;
+      out[2] = _tint[2] * shade * cool;
+    });
     written++;
   }
   return written;

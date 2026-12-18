@@ -215,6 +215,12 @@ const extent = (parts, axis) => {
   }
   return most - least;
 };
+// how far a tree reaches out from its trunk's axis, whichever way: a crown of sprays at random headings is wide every way
+const reach = parts => {
+  let most = 0;
+  for (let i = 0; i < parts.p.length; i += 3) most = Math.max(most, Math.hypot(parts.p[i], parts.p[i + 2]));
+  return most;
+};
 
 // Where a tree's trunk stands at a height: the mean x of its vertices in a band round it, in metres.
 const trunkX = (parts, [low, high]) => {
@@ -254,8 +260,8 @@ test('every tree grows variants of its own: each repeats, is lighter far than ne
   // a conifer's variants differ in proportion, as a wood's conifers do: the second a slender spire, the third low and broad
   const [first, slender, broad] = [0, 1, 2].map(variant => w.trees.conifer(variant));
   assert.ok(extent(slender.near, 1) > extent(first.near, 1) && extent(first.near, 1) > extent(broad.near, 1), 'the second stands tallest');
-  assert.ok(extent(broad.near, 0) > extent(first.near, 0) && extent(first.near, 0) > extent(slender.near, 0), 'the third is widest');
-  assert.ok(extent(slender.far, 1) > extent(broad.far, 1) && extent(slender.far, 0) < extent(broad.far, 0), 'their far trees agree');
+  assert.ok(reach(broad.near) > reach(first.near) && reach(first.near) > reach(slender.near), 'the third is widest');
+  assert.ok(extent(slender.far, 1) > extent(broad.far, 1) && reach(slender.far) < reach(broad.far), 'their far trees agree');
   const [bent, leaning, straight] = [0, 1, 2].map(variant => w.trees.burntTree(variant));
   const KNEE = [1.6, 1.8]; // the burnt tree's first knot is at 1.7 m, where only its trunk stands
   assert.ok(

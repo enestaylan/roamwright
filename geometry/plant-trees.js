@@ -6,13 +6,14 @@ import { mulberry32 } from '../math/random.js';
 import { C, TRS } from './primitives.js';
 import { addShape, shapeParts } from './foliage.js';
 import { addLeafCards, LEAF_CLUMPS } from './leaf-cards.js';
+import { addNeedleSprays, NEEDLE_PLATES, needlePlateAlong } from './needle-sprays.js';
 import { createBroadleaf } from './plant-broadleaf.js';
 /**
  * The kit's trees bound to a world's hash, seed and the kit's tints.
  * Every species builder returns `{ near, far }` parts suitable for `partsGeometry`.
  *
  * @param {object} o
- * @param {Function} o.hash - A seeded integer hash (`createHash`), which mottles needles and char.
+ * @param {Function} o.hash - A seeded integer hash (`createHash`), which mottles char.
  * @param {Function} o.barkTint - The kit's bark tint (`createPlantTints`).
  * @param {Function} o.crownTint - The kit's foliage tint (`createPlantTints`).
  * @param {number} [o.seed=0] - The world's seed: the burnt, thorn, acacia and cedar trees grow from streams counted from it.
@@ -27,7 +28,7 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
   const { broadleaf } = createBroadleaf({ barkTint, crownTint });
   const LIMB_NEAR = new THREE.CylinderGeometry(0.62, 1, 1, 7, 1, true).translate(0, 0.5, 0), // a limb of radius 1 at its foot, a metre long
     LIMB_FAR = new THREE.CylinderGeometry(0.62, 1, 1, 4, 1, true).translate(0, 0.5, 0),
-    FAR_PLATE = new THREE.Vector3(1.3, 1, 1.3), // a far cedar's plates, one to a limb, stand for the near tree's three
+    FAR_BOUGH = new THREE.Vector3(1, 1.2, 1.25), // a far bough stands for its neighbour too: a little wider and deeper
     _up = new THREE.Vector3(0, 1, 0),
     _dir = new THREE.Vector3();
   // The matrix that sets a limb (its foot at the origin, standing up y, `radius` at its foot) from point a to point b.
@@ -47,63 +48,13 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
     { height: 1.12, crown: 0.8, girth: 0.86, whorls: 11, droop: -0.08 },
     { height: 0.86, crown: 1.2, girth: 1.2, whorls: 9, droop: 0.12 },
   ];
-  // A conifer: a tapering trunk to the top, and whorl after whorl of separate drooping boughs, long at the base and short at the leader.
-  function nearConifer(variant = 0) {
+  // A conifer: a tapering trunk to the top, and whorl after whorl of separate drooping boughs, long at the base and short at the
+  // leader, each a narrow plate of needle sprays along it (needle-sprays.js), lit above and dark beneath, its tip hanging and
+  // the sky between its sprays at the rim. The far tree has the same trunk's pole and the same boughs in fewer, larger sprays.
+  function conifer(variant = 0) {
     const { height, crown, girth, whorls, droop: lean } = CONIFER_FORMS[variant % CONIFER_FORMS.length],
-      near = shapeParts();
-    const boughGeo = (() => {
-      // one bough along +z: a tapered spray, thicker above than below, its tip hanging
-      const R = [
-          [0, 0, 0, 0],
-          [0.22, 0.25, 0.1, -0.01],
-          [0.62, 0.2, 0.075, -0.08],
-          [1, 0, 0, -0.22],
-        ],
-        ring = r =>
-          r[1] === 0
-            ? [[0, r[3], r[0]]]
-            : [
-                [-r[1], r[3], r[0]],
-                [0, r[3] + r[2], r[0]],
-                [r[1], r[3], r[0]],
-                [0, r[3] - r[2] * 0.6, r[0]],
-              ];
-      const pos = [],
-        nor = [],
-        tri = (a, b, c) => {
-          const ux = b[0] - a[0],
-            uy = b[1] - a[1],
-            uz = b[2] - a[2],
-            vx = c[0] - a[0],
-            vy = c[1] - a[1],
-            vz = c[2] - a[2],
-            nx = uy * vz - uz * vy,
-            ny = uz * vx - ux * vz,
-            mx = (a[0] + b[0] + c[0]) / 3,
-            my = (a[1] + b[1] + c[1]) / 3 + 0.05;
-          const T = nx * mx + ny * my < 0 ? [a, c, b] : [a, b, c];
-          for (const q of T) {
-            pos.push(q[0], q[1], q[2]);
-            const l = Math.hypot(q[0], (q[1] + 0.05) * 2.2, 0.15) || 1;
-            nor.push(q[0] / l, ((q[1] + 0.05) * 2.2) / l, ((q[2] - 0.5) * 0.3) / l);
-          }
-        };
-      for (let k = 0; k < 3; k++) {
-        const A = ring(R[k]),
-          B = ring(R[k + 1]);
-        if (A.length === 1) for (let e = 0; e < 4; e++) tri(A[0], B[e], B[(e + 1) % 4]);
-        else if (B.length === 1) for (let e = 0; e < 4; e++) tri(A[e], B[0], A[(e + 1) % 4]);
-        else
-          for (let e = 0; e < 4; e++) {
-            tri(A[e], B[e], B[(e + 1) % 4]);
-            tri(A[e], B[(e + 1) % 4], A[(e + 1) % 4]);
-          }
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-      return g;
-    })();
+      near = shapeParts(),
+      far = shapeParts();
     const H = 9.6 * height,
       trunk = new THREE.CylinderGeometry(0.035 * girth, 0.3 * girth, H, 7, 3, true).translate(0, H / 2, 0),
       ta = trunk.attributes.position.array,
@@ -114,6 +65,14 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
         ta[v + 2] *= 1.35;
       }
     addShape(near, trunk, TRS(0, 0, 0), barkTint(0x4a3a2a), 0);
+    const pole = 9.5 * height;
+    addShape(
+      far,
+      new THREE.CylinderGeometry(0.05 * girth, 0.28 * girth, pole, 5, 1, true).translate(0, pole / 2, 0),
+      TRS(0, 0, 0),
+      barkTint(0x4a3a2a),
+      0,
+    );
     const greens = [0x25432c, 0x2a4b30, 0x2f5334, 0x355b39, 0x3b633d, 0x426b42];
     for (let w = 0; w < whorls; w++) {
       const t = w / (whorls - 1),
@@ -124,34 +83,29 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
       for (let b = 0; b < nb; b++) {
         const az = ((b + (w % 2) * 0.5 + (r3() - 0.5) * 0.4) / nb) * TAU,
           L = len * (0.8 + r3() * 0.36),
-          c = C(greens[Math.min(5, (t * 5.2 + r3() * 1.2) | 0)]);
-        addShape(
-          near,
-          boughGeo,
-          TRS(0, y + (r3() - 0.5) * 0.35, 0, L * (1.25 + r3() * 0.3), L * 1.5, L, az, droop + (r3() - 0.5) * 0.16, 0),
-          (x, yy, z, o) => {
-            const k = (0.6 + 0.5 * z) * (yy > 0 ? 1.08 : 0.8) * (0.9 + 0.2 * hash2(Math.round(x * 40 + b), Math.round(z * 40 + w), 63));
-            o[0] = c[0] * k;
-            o[1] = c[1] * k;
-            o[2] = c[2] * k;
-          },
-          1,
-        );
+          tone = crownTint(greens[Math.min(5, (t * 5.2 + r3() * 1.2) | 0)]),
+          m = needlePlateAlong(
+            [0, y + (r3() - 0.5) * 0.35, 0],
+            az,
+            L,
+            L * (0.62 + r3() * 0.15),
+            Math.min(0.5, 0.16 + L * 0.12),
+            Math.max(0.05, droop + 0.12 + (r3() - 0.5) * 0.16),
+          ),
+          seed = 300 + w * 11 + b;
+        addNeedleSprays(near, m, tone, { ...NEEDLE_PLATES.spruce, seed });
+        if ((b + w) % 2 === 0 || t > 0.7) addNeedleSprays(far, m.clone().scale(FAR_BOUGH), tone, { ...NEEDLE_PLATES.spruceFar, seed });
       }
     }
-    const c = C(0x3a5f3e);
-    addShape(
-      near,
-      new THREE.ConeGeometry(0.2, 1.1, 6, 1, true),
-      TRS(0, H + 0.3, 0),
-      (x, y, z, o) => {
+    const c = C(0x3a5f3e),
+      leader = (x, y, z, o) => {
         o[0] = c[0];
         o[1] = c[1];
         o[2] = c[2];
-      },
-      1,
-    );
-    return near;
+      };
+    addShape(near, new THREE.ConeGeometry(0.2, 1.1, 6, 1, true), TRS(0, H + 0.3, 0), leader, 1);
+    addShape(far, new THREE.ConeGeometry(0.22, 1.2, 4, 1, true), TRS(0, pole + 0.3, 0), leader, 1);
+    return { near, far };
   }
   // A burnt tree's forms, by variant: how far its trunk bends out of true (a share of the kit's first), the height at which it
   // snapped, in metres, and how many charred limbs fork from it (the far tree keeps one fewer: its count is `farLimbs`). The
@@ -246,44 +200,6 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
       seg(tip, [tip[0] + Math.cos(a + 0.8) * 0.4, tip[1] + 0.5, tip[2] + Math.sin(a + 0.8) * 0.4], 0.04);
     }
     return near;
-  }
-  // The far conifer: a bare pole and seven tiers of sprays, of its variant's form.
-  function farConifer(variant = 0) {
-    const { height, crown, girth } = CONIFER_FORMS[variant % CONIFER_FORMS.length],
-      parts = shapeParts(),
-      poleHeight = 9.5 * height;
-    addShape(
-      parts,
-      new THREE.CylinderGeometry(0.05 * girth, 0.28 * girth, poleHeight, 5, 1, true).translate(0, poleHeight / 2, 0),
-      TRS(0, 0, 0),
-      barkTint(0x4a3a2a),
-      0,
-    );
-    const spray = new THREE.BufferGeometry();
-    spray.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute(
-        [
-          0, 0.36, 0, -0.28, -0.15, 0.64, 0, -0.48, 1, 0, 0.36, 0, 0, -0.48, 1, 0.28, -0.19, 0.52, 0, 0.36, 0, 0.28, -0.19, 0.52, -0.28,
-          -0.15, 0.64, -0.28, -0.15, 0.64, 0.28, -0.19, 0.52, 0, -0.48, 1,
-        ],
-        3,
-      ),
-    );
-    spray.computeVertexNormals();
-    for (let t = 0; t < 7; t++)
-      for (let b = 0; b < 5; b++) {
-        const h = hash2(b, t, 311 + variant),
-          size = lerp(3.6, 0.46, t / 6) * (0.75 + 0.4 * h) * crown;
-        addShape(
-          parts,
-          spray,
-          TRS(0, (2.2 + t * 1.23 + h * 0.42) * height, 0, size * 1.53, size * 0.9, size, (b * TAU) / 5 + t * 2.399 + h * 0.38),
-          crownTint(t < 3 ? 0x304b34 : 0x3a5b3c),
-          1,
-        );
-      }
-    return parts;
   }
   // A thorn tree's forms, by variant: how many stems fork from its bole, and how far they reach (a share of the kit's first).
   const THORN_FORMS = [
@@ -407,8 +323,9 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
     }
   }
   // A cedar of dry uplands: a stout bole that keeps its girth high up, a few great limbs reaching out nearly level, and on them
-  // broad, flat plates of dark needles in tiers, widest below, with sky between them; an old tree's top spreads flat instead of
-  // running to a point. About fourteen metres tall. Its far version keeps the bole, the limbs and a plate at each limb's end.
+  // broad, flat plates of needle sprays in tiers (needle-sprays.js), widest below, lit above and dark beneath, with sky between
+  // them and through their rims; an old tree's top spreads flat instead of running to a point. About fourteen metres tall. Its
+  // far version keeps the bole, the limbs and every plate's outline in fewer, larger sprays.
   function cedar(variant = 0, { crownOnly = false } = {}) {
     const near = shapeParts(),
       far = shapeParts(),
@@ -439,32 +356,31 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
         const limb = limbBetween(foot, end, lerp(0.17, 0.09, t));
         addShape(near, LIMB_FAR, limb, bark, 0);
         addShape(far, LIMB_FAR, limb, bark, 0);
-        // the plates along the limb, broadest toward its end, flat above and ragged at their edges
-        for (const f of [0.42, 0.72, 1]) {
-          const plate = 180 + k * 12 + i * 3 + f * 2, // the plate's own seed, near and far
-            w = reach * (0.55 + 0.25 * f) * (0.85 + R() * 0.3),
-            m = TRS(
-              lerp(foot[0], end[0], f) + (R() - 0.5) * 0.6,
-              lerp(foot[1], end[1], f) + 0.15,
-              lerp(foot[2], end[2], f) + (R() - 0.5) * 0.6,
-              w,
-              w * (0.2 + R() * 0.08),
-              w * (0.7 + R() * 0.2),
-              a + (R() - 0.5) * 0.5,
-              (R() - 0.5) * 0.08,
-            );
-          addLeafCards(near, m, crownTint(needles[(k + i) % 4]), { ...LEAF_CLUMPS.cedar, seed: plate });
-          if (f === 1)
-            addLeafCards(far, m.clone().scale(FAR_PLATE), crownTint(needles[(k + i) % 4]), { ...LEAF_CLUMPS.cedarFar, seed: plate });
-        }
+        // the limb's plate of needle sprays, from a third of the way out to a little past its end, broadening outward: lit
+        // above, dark beneath, the sky through its ragged rim; the far tree's of the same outline in fewer, larger sprays
+        const plate = 180 + k * 12 + i * 3, // the plate's own seed, near and far
+          from = [lerp(foot[0], end[0], 0.3), lerp(foot[1], end[1], 0.3) + 0.12, lerp(foot[2], end[2], 0.3)],
+          m = needlePlateAlong(
+            from,
+            a + (R() - 0.5) * 0.3,
+            reach * (0.82 + R() * 0.12),
+            reach * (0.62 + R() * 0.16),
+            lerp(0.9, 0.6, t),
+            -0.06 - R() * 0.06,
+          ),
+          tone = crownTint(needles[(k + i) % 4]);
+        addNeedleSprays(near, m, tone, { ...NEEDLE_PLATES.cedar, seed: plate });
+        addNeedleSprays(far, m, tone, { ...NEEDLE_PLATES.cedarFar, seed: plate });
       }
     }
+    // the old tree's flat top: plates spreading from the head of the bole
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * TAU + R(),
-        w = 2.8 + R(),
-        m = TRS(bole[0] + Math.cos(a) * 1.1, bole[1] + 0.2 + R() * 0.4, bole[2] + Math.sin(a) * 1.1, w, w * 0.3, w * 0.8, a);
-      addLeafCards(near, m, crownTint(needles[i % 4]), { ...LEAF_CLUMPS.cedar, seed: 230 + i });
-      addLeafCards(far, m, crownTint(needles[i % 4]), { ...LEAF_CLUMPS.cedarFar, seed: 230 + i });
+        w = 2.4 + R(),
+        m = needlePlateAlong([bole[0], bole[1] + 0.3 + R() * 0.4, bole[2]], a, w, w * 0.85, 0.6, -0.05),
+        tone = crownTint(needles[i % 4]);
+      addNeedleSprays(near, m, tone, { ...NEEDLE_PLATES.cedar, seed: 230 + i });
+      addNeedleSprays(far, m, tone, { ...NEEDLE_PLATES.cedarFar, seed: 230 + i });
     }
     return { near, far };
   }
@@ -494,7 +410,6 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
     }
     return parts;
   }
-  const conifer = (variant = 0) => ({ near: nearConifer(variant), far: farConifer(variant) });
   const burntTree = (variant = 0) => ({ near: nearBurntTree(variant), far: farBurntTree(variant) });
   return { broadleaf, conifer, burntTree, thornTree, acacia, cedar };
 }
