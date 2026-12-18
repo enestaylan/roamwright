@@ -140,3 +140,59 @@ export function isDescendantOf(object, ancestor) {
   }
   return false;
 }
+
+/**
+ * The geometries of a subtree (and extra standalone ones) not yet uploaded, each once, with the drawable that shows it,
+ * whether that drawable is already in `scene` and whether the scene shows it now.
+ *
+ * @param {import('three').Object3D | import('three').Object3D[]} roots Subtree root or roots.
+ * @param {import('three').BufferGeometry[]} extraGeometries Standalone geometries to upload with them.
+ * @param {import('three').Material | null} fallbackMaterial Material for the standalone geometries.
+ * @param {import('three').Object3D} scene The live scene.
+ * @param {WeakSet<import('three').BufferGeometry>} uploaded Geometries already on the card.
+ * @returns {Array<{ geometry: import('three').BufferGeometry, mesh: import('three').Object3D | null, attached: boolean, shown: boolean,
+ *   material: import('three').Material | null }>}
+ */
+export function collectGeometryItems(roots, extraGeometries, fallbackMaterial, scene, uploaded) {
+  const items = [];
+  const seen = new Set();
+  const rootList = normalizeArray(roots);
+  for (let i = 0; i < rootList.length; i++) {
+    rootList[i]?.traverse(object => {
+      if (!(object.isMesh || object.isPoints || object.isLine)) return;
+      const geometry = object.geometry;
+      if (!geometry?.attributes?.position?.count || seen.has(geometry) || uploaded.has(geometry)) return;
+      if (!object.material || object.material.visible === false) return;
+      seen.add(geometry);
+      items.push({
+        geometry,
+        mesh: object,
+        attached: isDescendantOf(object, scene),
+        shown: isShown(object, scene),
+        material: object.material,
+      });
+    });
+  }
+  for (let i = 0; i < extraGeometries.length; i++) {
+    const geometry = extraGeometries[i];
+    if (!geometry?.attributes?.position?.count || seen.has(geometry) || uploaded.has(geometry)) continue;
+    seen.add(geometry);
+    items.push({ geometry, mesh: null, attached: false, shown: false, material: fallbackMaterial });
+  }
+  return items;
+}
+
+/**
+ * Whether the live scene may draw `object` now: it is in `scene` and neither it nor any ancestor is hidden.
+ *
+ * @param {import('three').Object3D} object
+ * @param {import('three').Object3D} scene
+ * @returns {boolean}
+ */
+export function isShown(object, scene) {
+  for (let o = object; o; o = o.parent) {
+    if (!o.visible) return false;
+    if (o === scene) return true;
+  }
+  return false;
+}

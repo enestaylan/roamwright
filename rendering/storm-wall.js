@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { stormWallArrays } from '../geometry/storm-wall.js';
+import { STORM_WALL_DEFAULTS, stormWallArrays } from '../geometry/storm-wall.js';
 import { createNoise } from '../math/noise.js';
 import { clamp, sstep } from '../math/scalar.js';
 import { pixelTexture } from './textures.js';
@@ -111,6 +111,8 @@ export function stormWallGeometry(options = {}) {
  *   of the haze colour, so no curtain meets the ground in a hard line seen from low air; 0 keeps a dense foot.
  * @param {number} [options.footFloor=0.22] - The share of its body a curtain keeps where it meets the ground, with `footFade`.
  * @param {number} [options.footCurve=1] - Passed to `stormWallArrays`: more packs the vertical rows towards the foot.
+ * @param {number} [options.uvScale=210] - Passed to `stormWallArrays`: metres of arc per repeat of the billows' noise. A small wall
+ *   seen from close by (steam off a stretch of water, a dust devil) takes a few metres, so its billows are of its own size.
  * @param {[number, number]} [options.nearFade=[12, 90]] - Metres from the eye over which a curtain fades in: none of it nearer than
  *   the first, all of it past the second. The default keeps a flight through the wall from meeting flat sheets; a world whose
  *   people stand at the wall's foot brings it nearer, so the wall stands before them opaque and not as a thin haze.
@@ -164,6 +166,7 @@ export function createStormWall({
   footFade = 0,
   footFloor = 0.22,
   footCurve = 1,
+  uvScale = STORM_WALL_DEFAULTS.uvScale,
   nearFade = [12, 90],
   nearBody = null,
   nightFloor = 0.05,
@@ -175,7 +178,7 @@ export function createStormWall({
   const palette = { ...STORM_WALL_COLORS, ...colors },
     fade = glslFloat(Math.max(endFade, 0.001)); // a float in the shader, and never an empty smoothstep
   const [sunR, sunG, sunB] = palette.sun;
-  const geo = stormWallGeometry({ x, z, radius, sweep, width, height, ground, layers, along, up, footCurve });
+  const geo = stormWallGeometry({ x, z, radius, sweep, width, height, ground, layers, along, up, footCurve, uvScale });
   const noiseTexture = stormWallNoise({ tfbm });
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
