@@ -79,6 +79,7 @@ export function createShaderWarmup({
   const target = new THREE.WebGLRenderTarget(1, 1);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), []);
   const twins = new Map();
+  const shadowWarmed = [new WeakMap(), new WeakMap()]; // caster -> the material its sun (0) or point (1) shadow was warmed in
   const pending = new Set();
   const ready = new WeakSet();
   let timer;
@@ -309,14 +310,35 @@ export function createShaderWarmup({
     return twin;
   }
 
+  // Hands over the shadow programs of the casters under `root` not handed over before in the material they now draw with, for
+  // the sun's pass or (`point`) a point light's: a caster warmed once is passed over at no cost, so the whole of a place can be
+  // warmed again when a scene is chosen there, and only what was built or given another material since is compiled.
+  function warmCasters(root, point) {
+    const warmed = shadowWarmed[point ? 1 : 0],
+      fresh = [];
+    const done = warmStandIns(
+      root,
+      object => {
+        if (!object.castShadow || warmed.get(object) === object.material) return null;
+        fresh.push(object);
+        return shadowMaterial(object, point);
+      },
+      camera,
+      target,
+      null,
+    );
+    for (const object of fresh) warmed.set(object, object.material);
+    return done;
+  }
+
   function warmShadowPass(root, { waitForPoint = true } = {}) {
     if (!renderer.shadowMap.enabled) return Promise.resolve();
-    const depth = warmStandIns(root, object => object.castShadow && shadowMaterial(object, false), camera, target, null);
+    const depth = warmCasters(root, false);
     let point;
     scene.traverseVisible(object => {
       if (object.isPointLight && object.castShadow) point = true;
     });
-    const distance = point && warmStandIns(root, object => object.castShadow && shadowMaterial(object, true), camera, target, null);
+    const distance = point && warmCasters(root, true);
     for (const twin of twins.values()) {
       twin.map = twin.alphaMap = twin.displacementMap = twin.clippingPlanes = null;
     }

@@ -184,3 +184,34 @@ test("warmShadowPass compiles a cut-out caster's shared cut depth program, not a
     hooks.dispose(scene);
   }
 });
+
+test('warmShadowPass passes over casters warmed before in the material they still draw with', async () => {
+  const { renderer, scene, linked } = fixture();
+  let target = null;
+  renderer.shadowMap = { enabled: true, type: THREE.PCFShadowMap };
+  renderer.getRenderTarget = () => target;
+  renderer.getActiveCubeFace = () => 0;
+  renderer.getActiveMipmapLevel = () => 0;
+  renderer.setRenderTarget = t => (target = t);
+  const visited = [],
+    compile = renderer.compile;
+  renderer.compile = (group, ...rest) => {
+    group.traverse(object => visited.push(object.name));
+    return compile(group, ...rest);
+  };
+  const [first, second] = scene.children;
+  first.castShadow = second.castShadow = true;
+  const warmup = createShaderWarmup({ renderer, scene, camera: new THREE.PerspectiveCamera(), pollIntervalMs: 1 });
+  const pass = async () => {
+    visited.length = 0;
+    const done = warmup.warmShadowPass(scene, { waitForPoint: false });
+    for (const program of renderer.info.programs) linked.add(program);
+    await done;
+    return [...visited];
+  };
+  assert.deepEqual(await pass(), ['first'], 'the two casters share one depth program: one stands for both');
+  assert.deepEqual(await pass(), [], 'warmed once, neither is handed over again');
+  second.material = new THREE.MeshStandardMaterial({ alphaTest: 0.5, map: new THREE.Texture() });
+  assert.deepEqual(await pass(), ['second'], 'a caster given another material is warmed in it');
+  warmup.dispose();
+});
