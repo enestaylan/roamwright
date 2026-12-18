@@ -213,7 +213,11 @@ ${windWavesGlsl()}
           float threads = sin(crossRun * 7.5 + cos(moving * 0.43)) * cos(moving * 0.68 + crossRun * 8.1);
           vec2 current = downstream * (0.06 * cos(phase) * owFlow + 0.09 * cos(crease) * OW(1.15))
                        + transverse * (0.052 * threads + 0.055 * cos(phase) * owFlow);
-          g = mix(current, g, 0.16);
+          // the current's waves come and go along the river and across it, so the sun's glints off them break into patches,
+          // never a regular train of crests from bank to bank
+          float crestSwell = smoothstep(-0.35, 0.75, sin(run * 0.29 + crossRun * 1.7 + 1.9 * sin(run * 0.083 - crossRun * 0.9))
+                                              * sin(run * 0.17 - crossRun * 2.3 + 0.7) + 0.25 * sin(run * 0.61 + crossRun * 3.1));
+          g = mix(current * mix(0.3, 1.0, crestSwell), g, 0.16);
           currentFleck = smoothstep(0.61, 0.99, sin(crease)) * smoothstep(0.35, 0.9, threads) * (0.08 + 0.32 * vFlow.z) * owFlow;
           float steep = smoothstep(0.28, 0.8, vFlow.z);
           float streak = 0.5 + 0.5 * sin(crossRun * 11.0 + 2.0 * cos(moving * 0.9));
@@ -325,7 +329,9 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         float NoH = max(dot(N, H), 0.0);
         float tan2H = (1.0 - NoH * NoH) / max(NoH * NoH, 1e-4);
         float unresolved = clamp((rough2 - ROUGH2_FLOOR) * ${glslFloat(Number((1 / UNRESOLVED_ROUGH2).toFixed(3)))}, 0.0, 1.0);
-        float coreVar = max(rough2 - 0.0016, 0.0) * 0.65 + 0.0008;   // near the eye a glint is a thin crescent of a resolved wave
+        // near the eye a glint is a thin crescent of a resolved wave; on a river's running water a softer one, so its crests
+        // never burn in white lines
+        float coreVar = max(rough2 - 0.0016, 0.0) * 0.65 + 0.0008 + 0.0035 * flow;
         float skirtVar = rough2 * 5.8 + 0.016;
         float sunCore = exp(-tan2H / coreVar) * (0.019 / coreVar);
         float sunSkirt = exp(-tan2H / skirtVar) * (0.0042 / skirtVar) * mix(0.2, 1.0, unresolved);

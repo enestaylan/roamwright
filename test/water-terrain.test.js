@@ -90,7 +90,7 @@ test('stream banks clip disconnected wet ground on the far side of a bank', () =
   assert.match(waterMat.fragmentShader, /vec3\(0\.9, 0\.85, 0\.8\)/);
 });
 
-test('a river laps only at its banks, in broken stretches, never in a band across its water', () => {
+test('a river laps only at its banks and its glints break softly, never in a regular band across its water', () => {
   const { waterMat } = createWaterMaterials({
       depthRect: { clone: () => ({}) },
       level: 1,
@@ -102,6 +102,9 @@ test('a river laps only at its banks, in broken stretches, never in a band acros
   // half-width) and broken along its run; a lake or the sea (no flow) laps as before
   assert.match(shader, /if \(flow > 0\.01\)\s*bankLap = smoothstep\(0\.55, 0\.92, abs\(vFlow\.x\)\)/);
   assert.match(shader, /foam = [^;]*\* bankLap;/);
+  // and the sun's glints off its current are broken (the waves come and go) and soft (a wider core lobe on running water)
+  assert.match(shader, /g = mix\(current \* mix\(0\.3, 1\.0, crestSwell\), g, 0\.16\);/);
+  assert.match(shader, /float coreVar = [^;]*\+ 0\.0035 \* flow;/);
 });
 
 test('a stream surveyed at different intervals keeps the same grade at the spring, middle and mouth', () => {
