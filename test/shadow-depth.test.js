@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { RENDER_LAYERS } from '../rendering/context.js';
-import { addShadowCut, installShadowDepth } from '../rendering/shadow-depth.js';
+import { addShadowCut, installShadowDepth, shadowDepthFor } from '../rendering/shadow-depth.js';
 import { createStillCasters, stillCastersFor, STILL_LAYER } from '../rendering/still-casters.js';
 
 test('instance sphere offsets, nonuniform transforms, light changes and custom materials', () => {
@@ -108,5 +108,32 @@ test('a material naming a shadow cut casts through one shared cut depth material
     assert.equal(patched.length, 3);
   } finally {
     hooks.dispose();
+  }
+});
+
+test('shadowDepthFor names the shared material the pass will draw a mesh with, before it first casts', () => {
+  const active = {},
+    hooks = installShadowDepth(active);
+  addShadowCut('ahead-cut', material => (material.customProgramCacheKey = () => 'ahead-cut'));
+  const colour = new THREE.MeshStandardMaterial();
+  colour.userData.shadowCut = 'ahead-cut';
+  const geometry = new THREE.BoxGeometry(),
+    cut = new THREE.InstancedMesh(geometry, colour, 2),
+    plain = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial()),
+    tested = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial({ alphaTest: 0.5 }), 2),
+    depth = new THREE.MeshDepthMaterial(),
+    camera = new THREE.OrthographicCamera();
+  try {
+    const ahead = shadowDepthFor(active, cut);
+    assert.ok(ahead?.isMeshDepthMaterial && ahead.userData.keepsShape, 'the cut depth material, made before any pass');
+    assert.ok(shadowDepthFor(active, cut, true)?.isMeshDistanceMaterial, "a point light's pass has its own");
+    cut.onBeforeShadow(active, null, null, camera, geometry, depth);
+    assert.equal(cut.customDepthMaterial, ahead, 'the pass draws it with the very material named before');
+    cut.onAfterShadow(active, null, null, camera, geometry, depth);
+    assert.equal(shadowDepthFor(active, plain), null, "a plain mesh of no cut keeps Three's own");
+    assert.equal(shadowDepthFor(active, tested), null, 'so does an alpha-tested one');
+    assert.equal(shadowDepthFor({}, cut), null, 'a renderer without the hooks has none');
+  } finally {
+    hooks.dispose(cut);
   }
 });
