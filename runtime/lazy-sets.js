@@ -133,10 +133,12 @@ export function createBuildVeil(parent, breathe) {
  *   asker was not another set): the set is asked for again the next time someone raises it.
  * @returns {{ declare: Function, fetch: (id: string) => void, raise: (id: string, quiet?: boolean) => Promise<boolean>,
  *   raiseWithin: (x: number, z: number) => Promise<boolean[]>, raiseNearest: (x: number, z: number) => void,
- *   stands: (id: string) => boolean, declared: () => { id: string, x: number, z: number, range: number }[] }}
+ *   settled: () => Promise<void>, stands: (id: string) => boolean, declared: () => { id: string, x: number, z: number, range: number }[] }}
  *   `declare(id, { x, z, range, load, needs })`; `fetch` starts a set's fetch (and its needs') without raising it, so that a
  *   fetch and a fade overlap; `raise` resolves true once the set stands (at once if it stood already or was never declared), false
  *   if it could not be fetched, and rejects if its builder failed; `raiseWithin` raises every set whose reach holds (x, z);
+ *   `settled()` resolves once every set being raised now stands or has failed (a curtain about to lift waits for it, so a set a
+ *   visitor's approach began is finished in the dark rather than shown, its programs and pipelines first made, in view);
  *   `stands(id)`: it stands, or is no set here; `declared()`: those not yet raised.
  */
 export function createLazySets({ build, unfetched: tellUnfetched = () => {} }) {
@@ -205,8 +207,17 @@ export function createLazySets({ build, unfetched: tellUnfetched = () => {} }) {
     if (near) raise(near);
   }
   const declared = () => [...sets].map(([id, { x, z, range }]) => ({ id, x, z, range }));
+  // every set rising now, and any a rising set's own build asks for before it stands (a set whose builder failed stays in
+  // `rising`, its promise settled: it is waited for once)
+  async function settled() {
+    let waited = [];
+    for (let now = [...rising.values()]; now.some(p => !waited.includes(p)); now = [...rising.values()]) {
+      waited = now;
+      await Promise.allSettled(now);
+    }
+  }
 
-  return { declare, fetch, raise, raiseWithin, raiseNearest, stands, declared };
+  return { declare, fetch, raise, raiseWithin, raiseNearest, settled, stands, declared };
 }
 
 /**

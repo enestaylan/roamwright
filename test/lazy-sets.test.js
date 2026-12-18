@@ -48,6 +48,29 @@ test('a set is fetched and built once, after the sets it needs, and only when as
   );
 });
 
+test('settled waits for every set being raised, failed ones included, and is kept at once when none is', async () => {
+  const releases = [];
+  const sets = createLazySets({ build: () => new Promise((resolve, reject) => releases.push({ resolve, reject })) });
+  const at = x => ({ x, z: 0, range: 40, load: async () => () => {} });
+  sets.declare('camp', at(0));
+  sets.declare('ruin', at(5));
+  await sets.settled();
+  const camp = sets.raise('camp'),
+    ruin = sets.raise('ruin').catch(() => 'failed');
+  let done = false;
+  const settled = sets.settled().then(() => (done = true));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(releases.length, 2);
+  releases[0].resolve();
+  await camp;
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(done, false, 'one set still rising');
+  releases[1].reject(new Error('builder failed'));
+  await settled;
+  assert.equal(await ruin, 'failed');
+  assert.equal(done, true);
+});
+
 test('sets within reach are raised, the nearest one at a time as a visitor comes near', async () => {
   const built = [];
   let release;
