@@ -6,7 +6,8 @@ import { EARTH_FORM } from './earth-forms.js';
  * @module
  */
 
-const DROWN = EARTH_FORM.drown,
+const HOLD = 3, // the power the held-up floor falls away with from the shore: a skin held up far from the water reads as a pale patch on the sand
+  DROWN = EARTH_FORM.drown,
   GRADE = 1.5; // metres either side of a corner at which the ground's slope is read
 
 // The smooth step 0 to 1 over [0, 1].
@@ -18,7 +19,7 @@ const ease = t => t * t * (3 - 2 * t);
  * and gives them back. A corner laid `h` over ground that stands `rise` metres over the water is left
  * - as it was laid, `reach` metres or more over the water;
  * - settling into the land otherwise: standing `h * s` over the ground, `s` easing from none at `shore` to all at `reach`, but
- *   never under a floor `clear * (1 - u)` (`u` from 0 at the shore to 1 at the reach), so a thin edge is held up to the water
+ *   never under a floor `clear * (1 - u)^3` (`u` from 0 at the shore to 1 at the reach, the floor falling away fast so a hand-width of it is held near the shore only), so a thin edge is held up to the water
  *   rather than lying as a skin within a hand's depth of the ground, which the ground's own mesh (a grid, coarser far off) shows
  *   through in patches;
  * - diving from `cut` metres over the water down the land, over `dive` metres of the ground's own run, to `deep` under the
@@ -79,7 +80,7 @@ export function drowning(
             g +
             (stands <= 0
               ? lerp(-deep, stands, u)
-              : lerp(-deep, Math.max(stands * ease(u), clear * (1 - u)), ease(clamp((rise - cut) / span, 0, 1))));
+              : lerp(-deep, Math.max(stands * ease(u), clear * (1 - u) ** HOLD), ease(clamp((rise - cut) / span, 0, 1))));
         }
       }
       return rows;
