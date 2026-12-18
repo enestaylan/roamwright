@@ -1,4 +1,9 @@
 // Chrome compositor-trace parser and headless flight runner; the moving-flight acceptance comparator is flight-compare.cjs.
+// Before a slow leg fails a smoke or guard run, its route is flown once more alone, and that retry first waits for the host
+// to fall quiet: its one-minute load average under half its cores (os.loadavg, os.cpus), for at most FLIGHT_QUIET_WAIT_S
+// seconds (120 unless set in the environment of the Mac that flies; 0 flies the retry at once). The host's load is named
+// beside each slow leg, each retry and in the failure message, so a leg slow on a quiet host is seen to be slow for its own
+// reasons.
 // Trace timestamps are microseconds. Doubled presentations of one refresh — either within a few milliseconds
 // (`minGapMs`, default 4 ms) or within `pairWindowMs` (default 10 ms) when the surrounding span still fits inside one
 // refresh period — are counted once so Chromium's Metal compositor pairs do not trip excess-frame assertions on a true
@@ -6,6 +11,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { mkdirSync, writeFileSync } = require('node:fs');
+const os = require('node:os');
 const { join } = require('node:path');
 const { captureFlightSnapshots } = require('./flight-snapshots.cjs');
 const { createFlightPath, executeFlight } = require('./flight-route.cjs');
@@ -17,6 +23,9 @@ const { DIRECTIONS, FPS_FLOOR, compareFlights, describePasses } = require('./fli
 const LEG_MS = 12000;
 const SMOKE_LEG_MS = 5000;
 const SMOKE_BUDGET_S = 300;
+const QUIET_LOAD_SHARE = 0.5; // a host is quiet while its one-minute load average is under this share of its cores
+const QUIET_WAIT_S = 120; // FLIGHT_QUIET_WAIT_S: the most seconds a slow route's retry waits for a quiet host
+const QUIET_POLL_MS = 5000; // macOS and Linux move their load average every five seconds, so a closer poll learns nothing
 
 /**
  * Wall-clock flight budget in seconds from `--budget=<seconds>`, defaulting to 300 s in smoke mode and unbounded otherwise.
@@ -277,13 +286,108 @@ function routesToFly(routes, argv = [], log = console.log) {
 }
 
 /**
+ * The most seconds a slow route's retry waits for the host to fall quiet: `FLIGHT_QUIET_WAIT_S` in the environment of the
+ * Mac that flies, 120 s unless set; 0 flies the retry at once.
+ *
+ * @param {object} [env=process.env]
+ * @returns {number} Seconds.
+ */
+function quietWaitSeconds(env = process.env) {
+  const raw = env.FLIGHT_QUIET_WAIT_S;
+  if (raw === undefined || raw === '') return QUIET_WAIT_S;
+  const seconds = Number(raw);
+  assert.ok(Number.isFinite(seconds) && seconds >= 0, 'Give FLIGHT_QUIET_WAIT_S a number of seconds, 0 or more');
+  return seconds;
+}
+
+/**
+ * The host's one-minute load average beside the cores it has.
+ *
+ * @returns {{ load: number, cores: number }}
+ */
+function hostLoad() {
+  return { load: os.loadavg()[0], cores: os.cpus().length };
+}
+
+/**
+ * Waits for the host to fall quiet, for at most `maxWaitMs`, and returns the host's load as the wait ends: `limit` is half
+ * its cores, `quiet` whether the load is under it, and `waitedMs` how long the wait lasted (0 when the host was quiet at
+ * once). The host is shared with other runs, which slow every build flown beside them: a retry under the load that slowed
+ * the first flight fails the same way, so it waits first.
+ *
+ * @param {object} [options]
+ * @param {number} [options.maxWaitMs=QUIET_WAIT_S * 1000] The most milliseconds to wait.
+ * @param {Function} [options.read=hostLoad] Returns `{ load, cores }`.
+ * @param {number} [options.pollMs=QUIET_POLL_MS] Milliseconds between two readings.
+ * @param {Function} [options.sleep] Resolves once the milliseconds it is given have passed.
+ * @param {Function} [options.now=Date.now]
+ * @returns {Promise<{ load: number, cores: number, limit: number, quiet: boolean, waitedMs: number }>}
+ */
+async function waitForQuietHost({
+  maxWaitMs = QUIET_WAIT_S * 1000,
+  read = hostLoad,
+  pollMs = QUIET_POLL_MS,
+  sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+  now = Date.now,
+} = {}) {
+  const startedAt = now();
+  let host = read(),
+    waitedMs = 0;
+  while (host.load >= host.cores * QUIET_LOAD_SHARE && waitedMs < maxWaitMs) {
+    await sleep(Math.min(pollMs, maxWaitMs - waitedMs));
+    waitedMs = now() - startedAt;
+    host = read();
+  }
+  const limit = host.cores * QUIET_LOAD_SHARE;
+  return { ...host, limit, quiet: host.load < limit, waitedMs };
+}
+
+/**
+ * What a retry says before it flies: `guard: harbour waited 40 s for the host to fall under 7.5: flown once more at host
+ * load 6.8 of 15 cores`, with `, and gave up` when the wait ran out on a host still loaded, and no wait at all when the
+ * host was quiet at once.
+ *
+ * @param {string} mode `guard` or `smoke`.
+ * @param {string} city Route slug.
+ * @param {{ load: number, cores: number, limit: number, quiet: boolean, waitedMs: number }} host The wait's result.
+ * @returns {string}
+ */
+function retryLine(mode, city, { load, cores, limit, quiet, waitedMs }) {
+  const flight = `flown once more at host load ${load.toFixed(1)} of ${cores} cores`;
+  if (!waitedMs) return `${mode}: ${city} ${flight}`;
+  const wait = `waited ${Math.round(waitedMs / 1000)} s for the host to fall under ${limit.toFixed(1)}${quiet ? '' : ', and gave up'}`;
+  return `${mode}: ${city} ${wait}: ${flight}`;
+}
+
+/**
+ * The host's one-minute load after each flight over the named routes, for the line beside a slow leg and for a failure: with
+ * flights of two builds (a guard) `host load after each flight: harbour lane 17.9, 44.0 / main 2.1, 2.3 of 15 cores`, with
+ * one build `host load after each flight: harbour 17.9, 44.0 of 15 cores`.
+ *
+ * @param {string[]} cities Route slugs.
+ * @param {object} flights `{ candidate, reference }`: each build's flights per route, each with the host's load as it ended.
+ * @returns {string}
+ */
+function describeFlightLoads(cities, { candidate, reference = {} }) {
+  const loads = runs => runs.map(run => run.host.load.toFixed(1)).join(', ');
+  const each = cities.map(city => {
+    const lane = loads(candidate[city]);
+    return `${city} ${reference[city] ? `lane ${lane} / main ${loads(reference[city])}` : lane}`;
+  });
+  const [first] = candidate[cities[0]];
+  return `host load after each flight: ${each.join('; ')} of ${first.host.cores} cores`;
+}
+
+/**
  * Runs moving flights across configured routes, optionally comparing against a baseline URL (`--guard`) or
  * profiling pass workloads (`--profile`, `--without=...`). `--trace` also saves the native Chrome trace and page log.
  * `--passes=<n>` flies each route n times on each build against a baseline, each pass on a fresh page and the builds' order
  * reversed every pass (main, lane, lane, main over the first city, lane, main, main, lane over the second, and so on), and the
  * guard judges a leg on every pass (compareFlights); with several passes, a city with a failing leg is flown once more on both
- * builds before the guard judges it again. `--missed-slack=<n>` and `--p99-slack-ms=<ms>` give compareFlights its
- * fixed allowances for a noisy machine. `--routes=a,b` flies only those routes (routesToFly).
+ * builds before the guard judges it again. A route with a slow leg is flown once more alone after a bounded wait for the
+ * host to fall quiet (waitForQuietHost, `FLIGHT_QUIET_WAIT_S`), in a guard and in a smoke run alike, and the host's load is
+ * named beside the slow leg, beside the retry and in a failure. `--missed-slack=<n>` and `--p99-slack-ms=<ms>` give
+ * compareFlights its fixed allowances for a noisy machine. `--routes=a,b` flies only those routes (routesToFly).
  *
  * @param {object} driver Page driver from `createPageDriver`.
  * @param {object} options
@@ -322,6 +426,7 @@ async function runCityFlights(
   },
 ) {
   routes = routesToFly(routes, argv);
+  const quietWaitMs = quietWaitSeconds() * 1000;
   const fullChrome = argv.includes('--chrome');
   const guard = argv.includes('--guard');
   const smoke = argv.includes('--smoke');
@@ -507,7 +612,7 @@ async function runCityFlights(
       if (guard || smoke || profile) {
         assert.equal(await page.evaluate(d => window[d].log('error').length, driver.contract), 0, city + ': page logged an error');
       }
-      return { ...settings, legs };
+      return { ...settings, legs, host: hostLoad() };
     } finally {
       await driver.printLog(page);
       await page.close();
@@ -548,6 +653,17 @@ async function runCityFlights(
         ((base === driver.BASE ? candidate : reference)[city] ??= []).push(result);
       }
     };
+    // A slow route is flown once more alone after a bounded wait for the host to fall quiet: the host is shared with other
+    // runs, and a retry under the load that slowed the first flight fails the same way.
+    const retryAlone = async (mode, city) => {
+      const host = await waitForQuietHost({ maxWaitMs: quietWaitMs });
+      console.log(retryLine(mode, city, host));
+      await flyPass(city, passCount + 1, passCount + 1);
+    };
+    const flightLoads = cities => describeFlightLoads(cities, { candidate, reference });
+    // the failures, then the host's load after every flight over each route that failed
+    const failureMessage = (mode, failures, flown) =>
+      [...failures, ...failingRoutes(failures, flown).map(city => `${mode}: ${flightLoads([city])}`)].join('\n');
     const startedAt = Date.now();
     const budgetMs = budgetSeconds(argv, smoke) * 1000;
     const flown = [];
@@ -582,8 +698,8 @@ async function runCityFlights(
       // Any slow leg (even on a single-pass run) is flown once more alone before it fails, so transient load never fails a lane.
       const again = failingRoutes(failures, routes);
       if (again.length) {
-        console.log(`guard: ${again.join(', ')} failed a leg: each flown once more alone before the guard judges`);
-        for (const city of again) await flyPass(city, passCount + 1, passCount + 1);
+        console.log(`guard: ${again.join(', ')} failed a leg: each flown once more alone before the guard judges (${flightLoads(again)})`);
+        for (const city of again) await retryAlone('guard', city);
         warnings.length = 0;
         failures = judge();
       }
@@ -595,23 +711,23 @@ async function runCityFlights(
           console.log(`guard: ${city} ${direction}: FPS ${figures[0]}; p99 ms ${figures[1]}; missed ${figures[2]}`);
         }
       for (const warning of warnings) console.log('guard: warning:', warning);
-      if (failures.length) throw new Error(failures.join('\n'));
+      if (failures.length) throw new Error(failureMessage('guard', failures, routes));
       console.log(`guard: all ${routes.length * activeDirections.length} flight legs passed`);
     } else if (smoke) {
       let failures = smokeFailures(candidate, { routes: flown, directions: activeDirections, fpsFloor: FPS_FLOOR });
       const again = failingRoutes(failures, flown);
       if (again.length) {
-        console.log(`smoke: ${again.join(', ')} slow on try 1: each flown once more alone before failing`);
+        console.log(`smoke: ${again.join(', ')} slow on try 1: each flown once more alone before failing (${flightLoads(again)})`);
         for (const city of again) {
           if (Date.now() - startedAt >= budgetMs) {
             console.log(`smoke: reached ${Math.round(budgetMs / 1000)} s budget before retrying ${city}`);
             break;
           }
-          await flyPass(city, 2, 2);
+          await retryAlone('smoke', city);
         }
         failures = smokeFailures(candidate, { routes: flown, directions: activeDirections, fpsFloor: FPS_FLOOR });
       }
-      if (failures.length) throw new Error(failures.join('\n'));
+      if (failures.length) throw new Error(failureMessage('smoke', failures, flown));
       console.log(`smoke: flown=${flown.join(',')}`);
       console.log(`smoke: all ${flown.length * activeDirections.length} short flight leg(s) passed`);
     }
@@ -626,15 +742,21 @@ module.exports = {
   HZ,
   LEG_MS,
   MIN_PRESENTATION_GAP_MS,
+  QUIET_WAIT_S,
   SMOKE_BUDGET_S,
   SMOKE_LEG_MS,
   budgetSeconds,
   collapseDoubledPresentations,
   compareFlights,
+  describeFlightLoads,
   failingRoutes,
   flightTrace,
+  hostLoad,
+  quietWaitSeconds,
+  retryLine,
   routesToFly,
   runCityFlights,
   smokeFailures,
   traceFault,
+  waitForQuietHost,
 };
