@@ -95,6 +95,14 @@ test('a small drift is still ragged, and is mostly melt band rather than a ring 
     out = { cover: 0, melt: 0 };
   assert.ok(snowAt(0, 0, out).cover > 0);
   assert.equal(snowAt(200, 0, out).cover, 0);
+  // along rays from its middle, where its snow last lies thick wanders far: lobes and inlets, not a round puff
+  const last = Array.from({ length: 72 }, (_, i) => {
+    const a = (i / 72) * Math.PI * 2;
+    let reach = 0;
+    for (let k = 0; k < 2.5; k += 0.02) if (snowAt(Math.cos(a) * drift.rx * k, Math.sin(a) * drift.rz * k, out).cover > 0.5) reach = k;
+    return reach;
+  });
+  assert.ok(Math.max(...last) / Math.min(...last) > 1.6, `its snow reaches ${Math.min(...last)} to ${Math.max(...last)} radii`);
 });
 
 test('thin snow shows the ground through it and takes its dirt; whole snow is untouched', () => {

@@ -26,8 +26,11 @@ export const RAGGED_OUTLINE = Object.freeze({
 
 /** How snow and ice lie on ragged patches (createRaggedPatches): metres unless said. */
 export const RAGGED_PATCH = Object.freeze({
-  /** How far each patch's edge wanders, as a share of its radii. */
+  /** How far each patch's edge wanders, as a share of its radii; and for small patches, further: below `small[0]` metres of
+   *  mean radius the wander grows, to `small[1]` by half that size, so a drift a few tens of metres across is all ragged edge
+   *  and never a round puff. */
   wander: 0.3,
+  small: Object.freeze([80, 0.55]),
   /** The band at a patch's edge where its snow thins, dirties and breaks into patches: metres inside and outside the edge,
    *  and the most share of the patch's mean radius either may take (a small drift is mostly melt band). */
   melt: Object.freeze([40, 10]),
@@ -130,11 +133,12 @@ export function createRaggedPatches({ patches, noise, seed = 0, look = {}, outli
     shape = { ...RAGGED_OUTLINE, ...outline },
     laid = patches.map((p, i) => {
       const mean = Math.sqrt(p.rx * p.rz),
+        wander = lerp(o.small[1], o.wander, sstep(o.small[0] * 0.5, o.small[0], mean)),
         inner = Math.min(o.melt[0], o.meltShare * mean) / mean, // the melt band inside the edge, in radii
         outer = Math.min(o.melt[1], o.meltShare * mean) / mean, // and outside it
         bits = Math.min(o.bits, o.bitsShare * mean) / mean, // the broken bits' reach past the edge, in radii
         reach = 1 + Math.max(outer, bits);
-      return { p, seed: seed + i * PATCH_SEED, inner, outer, bits, reach, bound: raggedBound(p, reach, o.wander, shape) };
+      return { p, seed: seed + i * PATCH_SEED, wander, inner, outer, bits, reach, bound: raggedBound(p, reach, wander, shape) };
     });
   // the thin patches of the melt band and the broken bits are each a field of noise cut at a level; two octaves, so they are
   // neither round blobs nor grid squares
@@ -148,7 +152,7 @@ export function createRaggedPatches({ patches, noise, seed = 0, look = {}, outli
         u = (x - p.x) / p.rx,
         v = (z - p.z) / p.rz;
       if (Math.abs(u) > L.bound || Math.abs(v) > L.bound) continue;
-      const d = raggedReach(p, x, z, o.wander, { noise, seed: L.seed, far: L.reach, outline: shape });
+      const d = raggedReach(p, x, z, L.wander, { noise, seed: L.seed, far: L.reach, outline: shape });
       if (d >= L.reach) continue;
       let cover = 0,
         melt = 0;
