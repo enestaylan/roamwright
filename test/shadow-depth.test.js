@@ -106,6 +106,9 @@ test('a material naming a shadow cut casts through one shared cut depth material
     assert.ok(!patched.includes(d) && !d.userData.keepsShape, 'a material naming no cut keeps the plain shared depth');
     assert.equal(cast(new THREE.InstancedMesh(geometry, colour, 1)), b, 'shared by every batch of a kind');
     assert.equal(patched.length, 3);
+    const whole = new THREE.InstancedMesh(geometry, twin, 2);
+    whole.userData.solidShadow = true;
+    assert.equal(cast(whole), d, 'a mesh asking to cast whole takes the plain depth of its kind, cut material or not');
   } finally {
     hooks.dispose();
   }

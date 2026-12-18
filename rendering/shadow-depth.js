@@ -30,14 +30,21 @@ const cuts = new Map();
  * Registers a shadow cut: a material whose `userData.shadowCut` is `name` casts its shadow through a shared depth (and
  * distance) material that `patch` has made to discard the same fragments its colour pass does (leaf cards cut out of an
  * atlas, say), one to each kind of mesh (instanced, tinted, skinned, plain), so a cut-out surface casts a cut-out shadow.
- * The patch must not move vertices: the caster culling keeps its tight bounds for these (`userData.keepsShape`).
+ * The patch must not move vertices: the caster culling keeps its tight bounds for these (`userData.keepsShape`). A mesh whose
+ * `userData.solidShadow` is set casts whole all the same, through the plain shared depth of its kind.
  * @param {string} name - The name materials give in `userData.shadowCut` (a string, so it survives `material.clone()`).
  * @param {(material: THREE.MeshDepthMaterial | THREE.MeshDistanceMaterial) => void} patch - Patches a new shared material.
  */
 export function addShadowCut(name, patch) {
   cuts.set(name, patch);
 }
-const cutOf = material => (!Array.isArray(material) && cuts.has(material?.userData?.shadowCut) ? material.userData.shadowCut : null);
+// A mesh can cast whole through a cut material (`userData.solidShadow`): a far copy, whose cut-out shadow would be lost in the
+// map's texels, then costs no texture read or discard in the shadow pass.
+const cutOf = object => {
+  const material = object.material;
+  if (object.userData?.solidShadow || Array.isArray(material)) return null;
+  return cuts.has(material?.userData?.shadowCut) ? material.userData.shadowCut : null;
+};
 
 /**
  * The depth (or, for a point light's pass, distance) material the shadow pass of `renderer` will draw `object` with once
@@ -123,7 +130,7 @@ export function installShadowDepth(renderer, { stillCasters } = {}) {
       }
       return;
     }
-    const cut = cutOf(object.material);
+    const cut = cutOf(object);
     if (!(object.isInstancedMesh || object.isSkinnedMesh || cut)) return;
     if (!entry) entries.set(object, (entry = {}));
     if (object.isInstancedMesh && point && noneNear(object, shadowCamera.position, shadowCamera.far, entry)) {
@@ -162,7 +169,7 @@ export function installShadowDepth(renderer, { stillCasters } = {}) {
   // What the pass will draw `object` with, for a warm-up that compiles it first (shadowDepthFor). A still caster in a point
   // light's pass and a plain mesh of no cut keep Three's own; so does one given a custom material of its own.
   function depthFor(object, point) {
-    const cut = cutOf(object.material);
+    const cut = cutOf(object);
     if (!(object.isInstancedMesh || object.isSkinnedMesh || cut)) return null;
     if (point && isStill(object)) return null;
     return sharedFor(object, cut, point);
