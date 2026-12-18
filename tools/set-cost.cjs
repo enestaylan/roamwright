@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { formatHeldFrames, readHeldTrace, summarizeHeldFrames } = require('./trace-held.cjs');
+const { formatPipelines, watchPipelines } = require('./pipeline-watch.cjs');
 
 // What --trace records: the page's main thread, compositor and frames, V8's collections, and the GPU process's own work
 // (ANGLE's calls, the command buffer service), so a held frame can be followed into the process that held it.
@@ -76,6 +77,7 @@ function parseSetCostArgs(argv, defaultAddress = '') {
     order: flag('order') || 'declared',
     trace: flag('trace'),
     traceCommands: argv.includes('--trace-commands'),
+    watchPipelines: argv.includes('--watch-pipelines'),
     compare,
   };
 }
@@ -94,9 +96,13 @@ function parseSetCostArgs(argv, defaultAddress = '') {
  */
 function formatSetCostReport(rows, { address = '', limitMs = 40 } = {}) {
   const sorted = [...rows].sort((a, b) => b.ms - a.ms);
-  const lines = sorted.map(r => {
+  const lines = sorted.flatMap(r => {
     const why = r.error ? '  THREW ' + r.error : r.timedOut ? '  TIMED OUT' : r.stood ? '' : '  (not fetched)';
-    return `${String(r.ms).padStart(5)} ms longest frame, raised in ${String(r.took).padStart(5)} ms  ${r.id}${why}${r.ms > limitMs ? '  HELD' : ''}${r.unwarmed?.length ? '  UNWARMED' : ''}`;
+    const built = r.newPipelines == null ? '' : `  ${r.newPipelines} new pipelines`;
+    return [
+      `${String(r.ms).padStart(5)} ms longest frame, raised in ${String(r.took).padStart(5)} ms  ${r.id}${why}${r.ms > limitMs ? '  HELD' : ''}${r.unwarmed?.length ? '  UNWARMED' : ''}${built}`,
+      ...(r.heldPipelines?.length ? ['  new pipelines drawn in its held frames:', ...formatPipelines(r.heldPipelines)] : []),
+    ];
   });
   const held = sorted.filter(r => r.ms > limitMs),
     timedOut = sorted.filter(r => r.timedOut && !r.error),
@@ -177,14 +183,14 @@ function formatSetCompareReport(results, { limitMs = 40 } = {}) {
 async function measureAddress(
   driver,
   page,
-  { base, address, only, spaces, order, settleMs, pauseMs, closeCardSelector, timeoutMs, freshBlank = false, markOverMs = 0 },
+  { base, address, only, spaces, order, settleMs, pauseMs, closeCardSelector, timeoutMs, freshBlank = false, markOverMs = 0, limitMs = 40 },
 ) {
   const { contract: debug, enter, routeUrl } = driver;
   if (freshBlank) await page.goto('about:blank');
   // Avoid cache-busting query timestamps across lands so the browser keeps HTTP, V8 bytecode and shader caches warm.
   await enter(page, routeUrl(address, { base, bust: false }), { waitUntil: 'domcontentloaded', direct: true });
   return page.evaluate(
-    async ({ d, filter, spaceIds, settle, pause, closeSel, deadline, order, markOver }) => {
+    async ({ d, filter, spaceIds, settle, pause, closeSel, deadline, order, markOver, limit }) => {
       const g = window[d];
       const wait = ms => new Promise(r => setTimeout(r, ms));
       const frame = () => new Promise(requestAnimationFrame);
@@ -267,6 +273,8 @@ async function measureAddress(
         addEventListener('error', onError);
         addEventListener('unhandledrejection', onError);
         const began = performance.now();
+        const watch = window.__pipelines,
+          heldPipelines = new Set();
         let stood = false;
         const raised = Promise.resolve()
           .then(raise)
@@ -286,6 +294,8 @@ async function measureAddress(
                 `held-frame ${id}${suffix} ${Math.round(t - last)} ms at ${((performance.timeOrigin + last) / 1000).toFixed(2)}`,
                 { start: last, end: t },
               );
+            // Under --watch-pipelines, the pipelines first drawn from just before a held frame began until it ended.
+            if (watch && t - last > limit) for (const e of watch.since(last - 5)) if (e.at <= t) heldPipelines.add(e);
             last = t;
           }
           if (!going) await raised;
@@ -294,6 +304,10 @@ async function measureAddress(
           removeEventListener('unhandledrejection', onError);
         }
         const row = { id: id + suffix, ms: Math.round(longest), took: Math.round(performance.now() - began), stood };
+        if (watch) {
+          row.newPipelines = watch.since(began).length;
+          row.heldPipelines = [...heldPipelines];
+        }
         if (land && g.space === land) {
           const unwarmed = [],
             seen = new Set();
@@ -365,6 +379,7 @@ async function measureAddress(
       deadline: timeoutMs,
       order,
       markOver: markOverMs,
+      limit: limitMs,
     },
   );
 }
@@ -390,7 +405,16 @@ async function runSetCost(
   { argv = [], defaultAddress = '', limitMs = 40, settleMs = 4000, pauseMs = 600, closeCardSelector = '#card-x', timeoutMs = 60000 } = {},
 ) {
   const { chromium, shell, BASE, OUT, GPU, env, applyStorage, printLog, closeBrowser } = driver;
-  const { addresses, only, spaces, order, trace, traceCommands, compare } = parseSetCostArgs(argv, defaultAddress);
+  const {
+    addresses,
+    only,
+    spaces,
+    order,
+    trace,
+    traceCommands,
+    watchPipelines: watching,
+    compare,
+  } = parseSetCostArgs(argv, defaultAddress);
   // A relative trace goes to the driver's output folder, which a remote runner brings back.
   const tracePath = trace ? path.resolve(OUT || '.', trace) : '';
   // --trace-commands has the GPU process trace every GL command it runs, so a held frame names the command it waited in.
@@ -400,6 +424,7 @@ async function runSetCost(
     const newBoundPage = async () => {
       const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
       await applyStorage(ctx, { quality: 'high', muted: '1' });
+      if (watching) await ctx.addInitScript(watchPipelines, { debugName: driver.contract, mark: !!tracePath });
       const page = await ctx.newPage();
       page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 200)));
       return page;
@@ -481,6 +506,7 @@ async function runSetCost(
         timeoutMs,
         freshBlank: i > 0,
         markOverMs: tracePath ? limitMs : 0,
+        limitMs,
       });
       if (tracePath && i === addresses.length - 1) {
         await browser.stopTracing();

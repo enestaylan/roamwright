@@ -12,6 +12,7 @@ test('set-cost arguments: single and multi-address, subset of sets, standalone s
     order: 'declared',
     trace: '',
     traceCommands: false,
+    watchPipelines: false,
     compare: [],
   });
   assert.deepEqual(parseSetCostArgs([], 'location/z'), {
@@ -22,6 +23,7 @@ test('set-cost arguments: single and multi-address, subset of sets, standalone s
     order: 'declared',
     trace: '',
     traceCommands: false,
+    watchPipelines: false,
     compare: [],
   });
   assert.deepEqual(parseSetCostArgs(['location/a,location/b,location/c'], 'location/z').addresses, [
