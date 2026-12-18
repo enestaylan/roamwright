@@ -28,10 +28,11 @@ export const EARTH_FORM = Object.freeze({
    * the land (`reach`), and below which a corner is taken whatever its height (`shore`); the height a corner is held up to at the
    * shore's edge (`clear`: the ground is drawn on a grid, coarser far off, and a skin laid within a hand's depth of it shows
    * through in patches); how far under the ground a taken corner lies (`deep`); the metres over the water at which the form
-   * begins to dive (`cut`) and the metres of the ground's run over which it dives (`dive`); and the least slope, in metres of
+   * begins to dive (`cut`) and the metres of the ground's run over which it dives (`dive`); the height under which what is left standing is taken
+   * under the ground (`skin`); and the least slope, in metres of
    * rise per metre of run, the ground is taken to have, so a dive on flat ground is still short (`flat`).
    */
-  drown: Object.freeze({ reach: 2.5, shore: 0.3, clear: 0.4, deep: 1.5, cut: 0.9, dive: 3, flat: 0.02 }),
+  drown: Object.freeze({ reach: 2.5, shore: 0.3, clear: 0.4, deep: 1.5, cut: 0.9, dive: 3, skin: 0.3, flat: 0.02 }),
 });
 
 const UP = [0, 1, 0];

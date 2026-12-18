@@ -182,17 +182,18 @@ test('a corner dives in one continuous fall at the water: no jump between standi
     assert.ok(Math.abs(stand(laid, reach + span + 0.01) - laid) < 1e-9, `laid ${laid} over: as laid out of the water's reach`);
     assert.ok(Math.abs(stand(laid, 0) + deep) < 1e-9, `laid ${laid} over: taken at the water`);
   }
-  // a thin edge is held up near the water, not left as a skin: a corner laid 5 cm over stands higher where the dive begins, and the
-  // floor is gone well before the reach, so no skin stands on the sand away from the water
+  // a thin edge is no skin: a corner laid 5 cm over lies under the ground from the dive's start to the shore, while one laid a metre
+  // and a half stands there; and the floor is gone well before the reach
+  assert.ok(stand(0.05, cut + span + 0.01) < 0, 'a skin is taken under the ground near the water');
+  assert.ok(stand(1.8, cut + span + 0.01) > 0.2, 'what stands thick stays');
   assert.ok(stand(0.001, reach * 0.8) < 0.01, 'no skin held up on the sand far from the water');
-  assert.ok(stand(0.05, cut + span + 0.01) > 0.05 * 0.6, 'held up above its own height near the water');
-  // every corner laid over the ground ends at the water: crossing the ground between the shore and the end of its dive
+  // every corner laid a hand or more over the ground ends at the water (a thinner one is a skin, taken sooner): crossing the ground between the shore and the end of its dive
   const crossing = laid => {
     let rise = 0;
     while (rise < reach && stand(laid, rise) < 0) rise += 0.005;
     return rise;
   };
-  for (const laid of [0.05, 0.25, 1.8])
+  for (const laid of [1.8])
     assert.ok(crossing(laid) > EARTH_FORM.drown.shore && crossing(laid) < cut + span, `laid ${laid}: ends at the water`);
 });
 

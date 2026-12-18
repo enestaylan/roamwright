@@ -25,11 +25,13 @@ const ease = t => t * t * (3 - 2 * t);
  * - diving from `cut` metres over the water down the land, over `dive` metres of the ground's own run, to `deep` under the
  *   ground, so the form crosses the ground steeply along the ground's own contour at the water's edge and ends in a short slope,
  *   not a skin and not a step; the fall is continuous in the level and along the ground;
+ * - a corner left standing under `skin` metres over the ground is taken under it, smoothly (the height it would stand at, eased
+ *   to none at nothing), as the water nears (not at the reach, where the form is as laid), so no skin of a thin edge shows through the ground's coarse mesh in a pale patch;
  * - a corner laid at or under the ground goes on down to `deep` under it as the water comes to the shore.
  * Lay the rows again after `at` ({@link layEarthRows}, or {@link layPosedRows}, which collapses a quad a water took whole). Rows
  * laid about `dive` apart or closer (a ramp's `along` and `across`) let the dive follow the contour closely.
  * @param {number[][][]} rows - Rows of `[x, y, z]` points, as {@link rampRows}, {@link bankRows} and {@link ridgeRows} lay them.
- * @param {{ ground: (x: number, z: number) => number, reach?: number, shore?: number, clear?: number, deep?: number, cut?: number, dive?: number }} water -
+ * @param {{ ground: (x: number, z: number) => number, reach?: number, shore?: number, clear?: number, deep?: number, cut?: number, dive?: number, skin?: number }} water -
  *   The land's ground; any of {@link EARTH_FORM.drown} in place of its default.
  * @returns {{ at(level: number): number[][][], changed: boolean }} `at` drowns the rows to the water's level and returns them;
  *   `changed` says whether the last `at` moved any corner (not when the water was and is out of reach of all of them), so a
@@ -37,9 +39,20 @@ const ease = t => t * t * (3 - 2 * t);
  */
 export function drowning(
   rows,
-  { ground, reach = DROWN.reach, shore = DROWN.shore, clear = DROWN.clear, deep = DROWN.deep, cut = DROWN.cut, dive = DROWN.dive },
+  {
+    ground,
+    reach = DROWN.reach,
+    shore = DROWN.shore,
+    clear = DROWN.clear,
+    deep = DROWN.deep,
+    cut = DROWN.cut,
+    dive = DROWN.dive,
+    skin = DROWN.skin,
+  },
 ) {
-  const laid = [],
+  // a height over the ground a form is left at: a skin of under `skin` metres lies under the ground, easing down as it thins and as the water nears
+  const thin = (h, u) => lerp(h, lerp(-deep, h, ease(clamp(h / skin, 0, 1))), 1 - u),
+    laid = [],
     lows = [],
     runs = []; // the ground's rise over a metre of its run at each corner, so a dive of `dive` metres falls over so much rise
   for (const row of rows)
@@ -80,7 +93,7 @@ export function drowning(
             g +
             (stands <= 0
               ? lerp(-deep, stands, u)
-              : lerp(-deep, Math.max(stands * ease(u), clear * (1 - u) ** HOLD), ease(clamp((rise - cut) / span, 0, 1))));
+              : lerp(-deep, thin(Math.max(stands * ease(u), clear * (1 - u) ** HOLD), u), ease(clamp((rise - cut) / span, 0, 1))));
         }
       }
       return rows;
