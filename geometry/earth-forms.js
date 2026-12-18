@@ -52,13 +52,23 @@ const unit = (dx, dz) => {
  * @param {(x: number, z: number) => number} o.ground - The ground's height at a place.
  * @param {number} [o.flank=5] - Width of each side's flank.
  * @param {number} [o.settle=1.25] - How the fall is shared along it: 1 evenly, more steeper at the head.
- * @param {number} [o.along] - Pieces along it, one row more than that (the form's `rampAlong`): more lay it in closer rows, so a
- *   water that drowns it ({@link drowning}) leaves an edge that follows the ground's contour closely.
+ * @param {number} [o.along] - Pieces along it, one row more than that (the form's `rampAlong`), and
+ * @param {number} [o.across] - points across its surface (`rampAcross`), the flanks' two edge points beside them: more lay it in
+ *   closer rows and columns, so a water that drowns it ({@link drowning}) leaves an edge that follows the ground's contour closely.
  * @returns {number[][][]} Rows from head to foot, each of points `[x, y, z]` from one flank's edge to the other's.
  */
-export function rampRows({ from, to, wide, level, ground, flank = 5, settle = 1.25, along = EARTH_FORM.rampAlong }) {
+export function rampRows({
+  from,
+  to,
+  wide,
+  level,
+  ground,
+  flank = 5,
+  settle = 1.25,
+  along = EARTH_FORM.rampAlong,
+  across = EARTH_FORM.rampAcross,
+}) {
   const [ux, uz] = unit(to[0] - from[0], to[1] - from[1]),
-    across = EARTH_FORM.rampAcross,
     rows = [];
   for (let i = 0; i <= along; i++) {
     const t = i / along,
