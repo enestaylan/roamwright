@@ -90,6 +90,25 @@ test('stream banks clip disconnected wet ground on the far side of a bank', () =
   assert.match(waterMat.fragmentShader, /vec3\(0\.9, 0\.85, 0\.8\)/);
 });
 
+test('a river laps only at its banks and its glints break softly, never in a regular band across its water', () => {
+  const { waterMat } = createWaterMaterials({
+      depthRect: { clone: () => ({}) },
+      level: 1,
+      seaParameters: '',
+      wakes: { WAKE_GLSL: '', WAKE_PARS: '', wakeUniforms: {} },
+    }),
+    shader = waterMat.fragmentShader;
+  // a stream's fragments (flow along its line) take the shore's lap only towards its banks (|aFlow.x| from 0.55 of its
+  // half-width) and broken along its run; a lake or the sea (no flow) laps as before
+  assert.match(shader, /bankLap = flow > 0\.01 \? smoothstep\(0\.55, 0\.92, abs\(vFlow\.x\)\)/);
+  assert.match(shader, /foam = [^;]*\* bankLap;/);
+  // and the sun's glints off its current are broken (the waves come and go) and soft (a wider core lobe on running water)
+  assert.match(shader, /g = mix\(current \* mix\(0\.15, 1\.0, crestSwell\), g, 0\.16\);/);
+  assert.match(shader, /float coreVar = [^;]*\+ 0\.0035 \* flow;/);
+  assert.match(shader, /float sunCore = [^;]*\(1\.0 - 0\.5 \* flow\);/);
+  assert.match(shader, /mix\(10\.0, 2\.2, max\(unresolved, 0\.6 \* flow\)\)/);
+});
+
 test('a stream surveyed at different intervals keeps the same grade at the spring, middle and mouth', () => {
   function grades(step) {
     const points = Array.from({ length: 9 }, (_, i) => [0, step * i]);
