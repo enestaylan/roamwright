@@ -3,8 +3,8 @@
  * plain (a slump fanning off a mound, a siege ramp, a causeway's approach), a bank a road is carried on along a line (an old
  * causeway, a dyke), and a ridge along a line (a riverbank, a spoil heap, a gully's side). Each is given as rows of points
  * across it, laid one after another along it, and turned into lit, coloured triangles by {@link layEarthRows}; the rows reach a
- * little under the ground at their edges, so the form rises out of the land with no seam. {@link drownRows} sinks the part of
- * one a raised water covers. Pure arithmetic, worker-safe.
+ * little under the ground at their edges, so the form rises out of the land with no seam. {@link drowning} is a raised water
+ * taking one as its level rises and falls. Pure arithmetic, worker-safe.
  * @module
  */
 
@@ -23,7 +23,17 @@ export const EARTH_FORM = Object.freeze({
   /** Rows across a ramp, and pieces along it. */
   rampAcross: 7,
   rampAlong: 14,
+  /**
+   * A raised water taking a form ({@link drowning}): metres of ground over the water's level over which the form settles into
+   * the land (`reach`), and below which a corner is taken whatever its height (`shore`); the least height a corner keeps
+   * standing over the ground near the water (`clear`: the ground is drawn on a grid, coarser far off, and a skin laid within a
+   * hand's depth of it shows through in patches); and how far under the ground a taken corner lies (`deep`).
+   */
+  drown: Object.freeze({ reach: 2.5, shore: 0.3, clear: 0.4, deep: 1.5 }),
 });
+
+const DROWN = EARTH_FORM.drown,
+  UP = [0, 1, 0];
 
 const unit = (dx, dz) => {
   const len = Math.hypot(dx, dz) || 1;
@@ -164,35 +174,22 @@ export function ridgeRows({ line, ground, height, base, noise = () => 0.5, rough
  */
 export function layEarthRows(builder, rows, tone) {
   let laid = 0;
-  const corner = (p, n, j) => builder.raw(p[0], p[1], p[2], n[0], n[1], n[2], ...tone(p[0], p[1], p[2], j));
-  const triangle = (a, b, c, ja, jb, jc) => {
-    const ux = b[0] - a[0],
-      uy = b[1] - a[1],
-      uz = b[2] - a[2],
-      vx = c[0] - a[0],
-      vy = c[1] - a[1],
-      vz = c[2] - a[2];
-    let nx = uy * vz - uz * vy,
-      ny = uz * vx - ux * vz,
-      nz = ux * vy - uy * vx;
-    const len = Math.hypot(nx, ny, nz);
-    if (len < 1e-9) return;
-    const flip = ny < 0 ? -1 : 1; // every face of heaped earth looks up: wind it so
-    nx *= flip / len;
-    ny *= flip / len;
-    nz *= flip / len;
-    const n = [nx, ny, nz];
-    if (flip > 0) {
-      corner(a, n, ja);
-      corner(b, n, jb);
-      corner(c, n, jc);
-    } else {
-      corner(a, n, ja);
-      corner(c, n, jc);
-      corner(b, n, jb);
-    }
-    laid++;
-  };
+  const n = [0, 0, 0],
+    corner = (p, j) => builder.raw(p[0], p[1], p[2], n[0], n[1], n[2], ...tone(p[0], p[1], p[2], j)),
+    triangle = (a, b, c, ja, jb, jc) => {
+      const winding = earthFace(a, b, c, n);
+      if (!winding) return;
+      if (winding > 0) {
+        corner(a, ja);
+        corner(b, jb);
+        corner(c, jc);
+      } else {
+        corner(a, ja);
+        corner(c, jc);
+        corner(b, jb);
+      }
+      laid++;
+    };
   for (let i = 0; i < rows.length - 1; i++)
     for (let j = 0; j < rows[i].length - 1; j++) {
       const a = rows[i][j],
@@ -205,27 +202,165 @@ export function layEarthRows(builder, rows, tone) {
   return laid;
 }
 
+// The face three points of heaped earth make: its unit normal in `n`, turned to look up. Returns 0 where the points lie on a
+// line (no face), else 1 where they wind as given and -1 where they wind the other way round.
+function earthFace(a, b, c, n) {
+  const ux = b[0] - a[0],
+    uy = b[1] - a[1],
+    uz = b[2] - a[2],
+    vx = c[0] - a[0],
+    vy = c[1] - a[1],
+    vz = c[2] - a[2];
+  const nx = uy * vz - uz * vy,
+    ny = uz * vx - ux * vz,
+    nz = ux * vy - uy * vx,
+    len = Math.hypot(nx, ny, nz);
+  if (len < 1e-9) return 0;
+  const k = (ny < 0 ? -1 : 1) / len; // every face of heaped earth looks up
+  n[0] = nx * k;
+  n[1] = ny * k;
+  n[2] = nz * k;
+  return ny < 0 ? -1 : 1;
+}
+
+// Whether a corner lies at the depth a form's edge is laid under the ground, or deeper.
+const taken = (p, ground) => ground - p[1] >= EARTH_FORM.sink - 1e-4;
+
 /**
- * Rows of earth as they stand under a raised water: every point whose ground lies under `level` (a water standing over a land
- * that is dry at other times) is sunk to just under that ground, so the form ends in the water's own shoreline, not in its own
- * outline standing out of the water; over the `reach` of ground above `level` it is sunk the less, so the form settles into the
- * land rather than ending short. Points on ground above `level + reach` are as they were. Lay the result as the form's other
- * look, to be shown while the water stands.
+ * A raised water taking a form of earth as its level rises and falls (a flood coming up a basin, a tide): the ground under every
+ * corner and the height it was laid at are read once, so `at(level)` drowns the rows in place for any level, from those heights,
+ * and gives them back. At one level, a corner laid `h` over ground that stands `rise` metres over the water is left
+ * - as it was laid, `reach` metres or more over it;
+ * - settling into the land, standing `h * s` over the ground, where `s` eases from none at `shore` to all at `reach`, if that is
+ *   at least `clear`: what the water leaves either stands clear of the ground or is taken, never left within a hand's depth of it,
+ *   which the ground's own mesh (a grid, coarser far off) shows through in patches;
+ * - taken otherwise: `deep` under the ground, where nothing shows it; a corner under `clear` over ground less than `thin` over
+ *   the water too, though the water has not risen to settle it (no thin tongue of a form is left near the shore).
+ * Lay the rows again after `at` ({@link layEarthRows}, or {@link layPosedRows}, which collapses a quad a water took whole).
  * @param {number[][][]} rows - Rows of `[x, y, z]` points, as {@link rampRows}, {@link bankRows} and {@link ridgeRows} lay them.
- * @param {{ ground: (x: number, z: number) => number, level: number, reach?: number, sink?: number }} water - The land's ground,
- *   the water's level, the height over `level` of ground the form is brought down on (the most the form stands over the ground
- *   by, more or less), and the metres under the ground a sunk point lies, so it never shows through it.
- * @returns {number[][][]} New rows of the same shape.
+ * @param {{ ground: (x: number, z: number) => number, reach?: number, shore?: number, clear?: number, deep?: number, thin?: number }} water -
+ *   The land's ground; any of {@link EARTH_FORM.drown} in place of its default, and `thin` (the `reach` unless given).
+ * @returns {{ at(level: number): number[][][] }} `at` drowns the rows to the water's level and returns them.
  */
-export function drownRows(rows, { ground, level, reach = 2.5, sink = 0.15 }) {
-  return rows.map(row =>
-    row.map(([x, y, z]) => {
-      const g = ground(x, z),
-        t = clamp((g - level) / reach, 0, 1),
-        k = 1 - t * t * (3 - 2 * t);
-      return [x, lerp(y, Math.min(y, g - sink), k), z];
-    }),
-  );
+export function drowning(rows, { ground, reach = DROWN.reach, shore = DROWN.shore, clear = DROWN.clear, deep = DROWN.deep, thin = reach }) {
+  const laid = [],
+    lows = [];
+  for (const row of rows)
+    for (const [x, y, z] of row) {
+      laid.push(y);
+      lows.push(ground(x, z));
+    }
+  return {
+    at(level) {
+      let k = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        for (let j = 0; j < row.length; j++) {
+          const p = row[j],
+            y = laid[k],
+            g = lows[k++];
+          if (g - level < reach) {
+            const t = clamp((g - level - shore) / (reach - shore), 0, 1),
+              h = (y - g) * t * t * (3 - 2 * t);
+            p[1] = h >= clear ? g + h : Math.min(y, g - deep);
+          } else if (g - level < thin && y - g < clear) p[1] = Math.min(y, g - deep);
+          else p[1] = y;
+        }
+      }
+      return rows;
+    },
+  };
+}
+
+/**
+ * Rows of earth laid once into the arrays a mesh is made of, to be posed again from the rows themselves (their heights moved by
+ * {@link drowning} as a water rises): the triangles {@link layEarthRows} lays of them, each corner coloured by `tone` as the rows
+ * were laid, in the builder's compact arrays (byte normals and colours); and `pose()`, which sets every corner's height from its
+ * row and the faces' normals with them. A quad whose four corners all lie {@link EARTH_FORM.sink} or deeper under the ground
+ * `ground` gives them is posed collapsed on one point and draws nothing: the part of a form a water took.
+ * @param {number[][][][]} rowsList - Row strips, each of equal-length rows of `[x, y, z]` points, as {@link earthRowArrays} takes them.
+ * @param {(x: number, y: number, z: number, across: number) => number[]} tone - Linear RGB at a corner, `across` its index in its row.
+ * @param {(x: number, z: number) => number} [ground] - The land's ground, to know a quad a water took.
+ * @returns {{ parts: { position: Float32Array, normal: Int8Array, color: Uint8Array }, pose: () => void }}
+ */
+export function layPosedRows(rowsList, tone, ground) {
+  const strips = rowsList.filter(rows => rows && rows.length > 1 && rows[0].length > 1);
+  let quads = 0;
+  for (const rows of strips) quads += (rows.length - 1) * (rows[0].length - 1);
+  const count = quads * 6,
+    position = new Float32Array(count * 3),
+    normal = new Int8Array(count * 3),
+    color = new Uint8Array(count * 3),
+    winding = new Uint8Array(quads), // 1 where a quad's faces wind as its corners are laid, 0 where they wind the other way
+    lows = ground ? strips.map(rows => rows.flat().map(p => ground(p[0], p[2]))) : null,
+    n = [0, 0, 0];
+  // One vertex: where its corner stands and the normal its face has, as the bytes a compact geometry keeps them.
+  const put = (v, p, nx, ny, nz) => {
+    position[v * 3] = p[0];
+    position[v * 3 + 1] = p[1];
+    position[v * 3 + 2] = p[2];
+    normal[v * 3] = Math.round(nx * 127);
+    normal[v * 3 + 1] = Math.round(ny * 127);
+    normal[v * 3 + 2] = Math.round(nz * 127);
+  };
+  // A face of three corners at three vertices: its normal, or straight up where the corners lie on a line.
+  const face = (v, a, b, c) => {
+    const up = earthFace(a, b, c, n) ? n : UP;
+    put(v, a, up[0], up[1], up[2]);
+    put(v + 1, b, up[0], up[1], up[2]);
+    put(v + 2, c, up[0], up[1], up[2]);
+  };
+  const pose = () => {
+    let q = 0;
+    for (let s = 0; s < strips.length; s++) {
+      const rows = strips[s],
+        low = lows && lows[s],
+        cols = rows[0].length;
+      for (let i = 0; i < rows.length - 1; i++) {
+        const r0 = rows[i],
+          r1 = rows[i + 1];
+        for (let j = 0; j < cols - 1; j++, q++) {
+          const a = r0[j],
+            b = r0[j + 1],
+            c = r1[j + 1],
+            d = r1[j],
+            v = q * 6,
+            k = i * cols + j;
+          // a quad a water took whole lies on one point, under the ground
+          if (low && taken(a, low[k]) && taken(b, low[k + 1]) && taken(c, low[k + cols + 1]) && taken(d, low[k + cols])) {
+            for (let m = 0; m < 6; m++) put(v + m, a, UP[0], UP[1], UP[2]);
+            continue;
+          }
+          const w = winding[q]; // the two faces in the order a quad's corners are laid, or wound the other way round
+          face(v, a, w ? b : c, w ? c : b);
+          face(v + 3, a, w ? c : d, w ? d : c);
+        }
+      }
+    }
+  };
+  // Laid once: each corner's colour, and the way each quad winds (the same at every pose, for corners only move up and down).
+  let q = 0;
+  for (const rows of strips)
+    for (let i = 0; i < rows.length - 1; i++)
+      for (let j = 0; j < rows[0].length - 1; j++, q++) {
+        const a = rows[i][j],
+          b = rows[i][j + 1],
+          c = rows[i + 1][j + 1],
+          d = rows[i + 1][j],
+          w = earthFace(a, b, c, n) < 0 ? 0 : 1,
+          corners = w ? [a, b, c, a, c, d] : [a, c, b, a, d, c],
+          across = w ? [j, j + 1, j + 1, j, j + 1, j] : [j, j + 1, j + 1, j, j, j + 1];
+        winding[q] = w;
+        for (let k = 0; k < 6; k++) {
+          const p = corners[k],
+            col = tone(p[0], p[1], p[2], across[k]);
+          color[q * 18 + k * 3] = Math.min(255, Math.round(col[0] * 255));
+          color[q * 18 + k * 3 + 1] = Math.min(255, Math.round(col[1] * 255));
+          color[q * 18 + k * 3 + 2] = Math.min(255, Math.round(col[2] * 255));
+        }
+      }
+  pose();
+  return { parts: { position, normal, color }, pose };
 }
 
 /**
