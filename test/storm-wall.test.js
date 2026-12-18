@@ -74,6 +74,21 @@ test('createStormWall thins its foot into dust only when asked', () => {
   });
 });
 
+test('createStormWall sizes its billows by uvScale', () => {
+  withCanvasStub(() => {
+    const wide = createStormWall({ layers: 1, along: 4, up: 2, radius: 100, sweep: 0.5 }),
+      close = createStormWall({ layers: 1, along: 4, up: 2, radius: 100, sweep: 0.5, uvScale: 5 }),
+      span = wall => {
+        const u = wall.geometry.attributes.uv;
+        return u.getX(u.count - 1) - u.getX(0);
+      };
+    assert.ok(Math.abs(span(wide) - 100 / 210) < 1e-6);
+    assert.ok(Math.abs(span(close) - 100 / 5) < 1e-6);
+    wide.dispose();
+    close.dispose();
+  });
+});
+
 test('createStormWall brings its fade in nearer and thickens its curtains near the eye only when asked', () => {
   withCanvasStub(() => {
     const plain = createStormWall({ layers: 1, along: 4, up: 2 }),
