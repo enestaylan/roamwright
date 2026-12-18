@@ -7,8 +7,8 @@
  */
 
 import { HOUSE_PALETTE } from '../geometry/house-kit-palette.js';
-import { C } from '../geometry/primitives.js';
-import { BOARDS, shareStep } from '../geometry/window-dress.js';
+import { shareStep } from '../geometry/window-dress.js';
+import { boardedFrontGLSL, groundStoreyGLSL } from './facade-body-dress.js';
 import { courtyardWindowsGLSL } from './facade-courtyard.js';
 import { glslFloat, glslVec3 } from './glsl-literal.js';
 import { groundDustGradient } from './surface-projection.js';
@@ -22,14 +22,7 @@ const GLAZING = { bar: 0.045, transom: 0.62, transomOver: 1.2 };
 const INNER_BOARD = [0.041, 0.022, 0.009];
 // A loading bay's loft door (house-kit-body.js's kitLoft): the opening's dark and its open leaves' weathered oak, linear.
 const LOFT = { hole: [0.035, 0.026, 0.018], leaf: [0.1, 0.058, 0.037] };
-// A ground storey of another material than its walls (window-dress.js's DRESS_FOOT): the light dressed stone takes over the wall
-// it stands under (the stone kit's texture and gain against the wall's plaster), its courses' height and its blocks' length; and
-// rubble's, with its rows and stones, and the light each stone's own varies by.
-const FOOT = { stone: 1.0, course: 0.36, block: 0.72, rubble: 0.92, row: 0.28, rubbleStone: 0.42, vary: 0.4 };
 const shareGLSL = p => `${shareStep(p)}.0`;
-// A boarded front's planks (window-dress.js's BOARDS): any of its heights over the floor, each a plank high.
-const plankAt = heights => heights.map(y => `step(${glslFloat(y)}, wy) * step(wy, ${glslFloat(y + BOARDS.plank)})`).join(' + ');
-
 /**
  * Procedural facade shader for distant and medium-detail walls: street grime, string courses,
  * corner quoins, antialiased timber-framed upper storeys, doors, recessed windows with glazing bars,
@@ -172,17 +165,7 @@ export function facadeColorGLSL({
       diffuseColor.rgb *= tx * ${gain};
       if (bw.y < 0.5) {
         diffuseColor.rgb *= 1.0 - 0.36 * smoothstep(2.4, 0.0, wy);                               // grime rising from the street
-        if (body && dFoot > 0u && wy < storeyH) { // a ground storey of dressed stone or of rubble under walls of another material (kitBody)
-          bool dressed = dFoot == 1u;
-          float cy = wy / (dressed ? ${glslFloat(FOOT.course)} : ${glslFloat(FOOT.row)}), row = floor(cy);
-          float cx = along / (dressed ? ${glslFloat(FOOT.block)} : ${glslFloat(FOOT.rubbleStone)}) + (dressed ? 0.5 * mod(row, 2.0) : fract(sin(row * 12.9898) * 43758.5453));
-          float ax = fwidth(cx) + 1e-4, ay = fwidth(cy) + 1e-4;
-          float joint = max(beam(0.5 - abs(fract(cy) - 0.5), 0.05, ay), beam(0.5 - abs(fract(cx) - 0.5), dressed ? 0.03 : 0.07, ax))
-            * smoothstep(0.35, 0.12, max(ax, ay));                                               // joints finer than a pixel fade into the stone
-          float stoneLight = dressed ? 1.0 : ${glslFloat(1 - FOOT.vary / 2)} + ${glslFloat(FOOT.vary)} * fract(sin(dot(vec2(floor(cx), row), vec2(12.9898, 78.233))) * 43758.5453);
-          vec3 tone = dressed ? (0.78 + 0.04 * own) * ${glslFloat(FOOT.stone)} : vec3(${glslFloat(FOOT.rubble)} * stoneLight);   // kitBody's ground colour over the walls'
-          diffuseColor.rgb *= tone * (1.0 - 0.45 * joint); gH += 0.15 - joint * 0.4;
-        }
+${groundStoreyGLSL}
         // the window columns: as a near house lays them where the district's windows are known (as many as fit, a window and 1.2 m
         // of wall each, spread evenly over the face), else every 2.5 m from the middle; gx counts them, the frame's posts at its whole numbers
         float cols = max(1.0, floor((halfW * 2.0 - 0.7) / (winW + 1.2)));
@@ -259,15 +242,7 @@ ${uniformRuin ? `        float isRuin = step(${windows}, 0.0);\n` : ''}        i
           diffuseColor.rgb = mix(diffuseColor.rgb, shc * (0.78 + 0.22 * step(0.5, fract(wc.y * 3.0))), shut);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.075, 0.045) * (0.75 + 0.25 * step(0.5, fract(wuv.x * 3.2))), door);
           gH += frame * 0.3 + sill * 0.45 + shut * 0.2 + dframe * 0.3 - (open + door) * 0.5;
-          if (body && dBoarded && dFace == 0 && cell.y < 0.5 && cell.x < cols) { // planks across a boarded front's door and some of its windows (house-kit-boards.js)
-            bool atDoor = cell.x == kd && isDoorFace > 0.5;
-            if (atDoor || dressUnder(dressRoll(dKey, 0, 0, ik, DRESS_BOARD), ${shareGLSL(BOARDS.share)})) {
-              float plank = (atDoor ? ${plankAt(BOARDS.door)} : ${plankAt(BOARDS.window)})
-                * step(abs(fq.x - 0.5) * pitch, atDoor ? ${glslFloat(BOARDS.doorWidth / 2)} : (winW + ${glslFloat(BOARDS.over)}) * 0.5);
-              diffuseColor.rgb = mix(diffuseColor.rgb, ${glslVec3(C(BOARDS.colour))} * own * (0.85 + 0.3 * fract(wy * 1.9 + r)), plank);
-              gH += plank * 0.3; gWin *= 1.0 - plank; gLit *= 1.0 - plank;
-            }
-          }
+${boardedFrontGLSL}
           if (loft) { // its opening and the two leaves standing open beside it (kitLoft)
             float lw = min(1.8, pitch - 0.5), lh = min(1.9, storeyH - 0.6), lx = abs(fq.x - 0.5) * pitch, ly = fq.y * storeyH - 0.2;
             float hole = step(lx, lw * 0.5) * step(0.0, ly) * step(ly, lh), leaf = step(lw * 0.5, lx) * step(lx, lw * 0.98) * step(0.04, ly) * step(ly, lh - 0.06);
