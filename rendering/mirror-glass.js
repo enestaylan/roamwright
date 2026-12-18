@@ -65,8 +65,11 @@ void main() {
   colour *= 1.0 / (1.0 + uDim * t);
   // the glass: its cast, its silvering dulled towards its edges and in a few spots
   float edge = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y)),
-    spots = smoothstep(0.68, 0.86, noise2(vUv * vec2(9.0, 14.0)) * noise2(vUv * vec2(23.0, 31.0) + 4.0) * 1.8);
-  colour *= uSilver * (0.6 + 0.4 * smoothstep(0.0, 0.07, edge)) * (1.0 - 0.3 * spots) * uLight;
+    spots = smoothstep(0.72, 0.95, noise2(vUv * vec2(9.0, 14.0)) * noise2(vUv * vec2(23.0, 31.0) + 4.0) * 1.8),
+    // a soft sheen across the glass, the light from the room lying on its face
+    sheen = 0.06 * smoothstep(0.22, 0.0, abs(vUv.x * 0.8 + vUv.y * 0.45 - 0.62));
+  colour *= uSilver * (0.6 + 0.4 * smoothstep(0.0, 0.07, edge)) * (1.0 - 0.14 * spots) * uLight;
+  colour += uSilver * sheen * uLight;
   gl_FragColor = vec4(colour, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
