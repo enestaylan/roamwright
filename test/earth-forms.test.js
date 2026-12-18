@@ -140,7 +140,7 @@ test('a water over a form dives it into the land: as laid on dry ground, never r
   rows.forEach((row, i) =>
     row.forEach((p, j) => {
       const g = slope(p[0], p[2]); // the water stands at 0
-      if (g >= reach) assert.equal(p[1], dry[i][j], 'dry ground: as it was laid');
+      if (g >= reach + 1) assert.equal(p[1], dry[i][j], 'dry ground: as it was laid');
       else assert.ok(p[1] <= dry[i][j] + 1e-12, 'it is never raised');
       if (g <= shore) assert.ok(Math.abs(p[1] - (g - deep)) < 1e-9, 'at the shore: taken, deep under the ground');
     }),
@@ -167,29 +167,47 @@ test('a water over a form dives it into the land: as laid on dry ground, never r
 });
 
 test('a corner dives in one continuous fall: no jump between standing and taken, higher as the water is lower', () => {
-  const flat = () => 10,
-    { reach, deep } = EARTH_FORM.drown,
+  // ground rising 0.2 m for each metre of run
+  const hill = x => 10 + x * 0.2,
+    { reach, deep, dive } = EARTH_FORM.drown,
+    span = 0.2 * dive,
     // corners laid a hand's depth, a metre and a half over the ground, and one laid sunk at a form's edge
-    stand = (laid, rise) => drowning([[[0, 10 + laid, 0]]], { ground: flat }).at(10 - rise)[0][0][1] - 10;
+    stand = (laid, rise) => drowning([[[0, 10 + laid, 0]]], { ground: hill }).at(10 - rise)[0][0][1] - 10;
   for (const laid of [0.05, 0.25, 1.8, -0.45]) {
     let last = -Infinity;
-    for (let rise = 0; rise <= reach + 1; rise += 0.01) {
+    for (let rise = 0; rise <= reach + span + 1; rise += 0.005) {
       const h = stand(laid, rise);
       assert.ok(h >= last - 1e-9, `laid ${laid} over: a lower water never leaves it lower (rise ${rise.toFixed(2)})`);
-      assert.ok(Math.abs(h - last) < 0.12 || last === -Infinity, `laid ${laid} over: no jump at rise ${rise.toFixed(2)} (${last} to ${h})`);
+      assert.ok(Math.abs(h - last) < 0.1 || last === -Infinity, `laid ${laid} over: no jump at rise ${rise.toFixed(2)} (${last} to ${h})`);
       last = h;
     }
-    assert.ok(Math.abs(stand(laid, reach) - laid) < 1e-9, `laid ${laid} over: as laid at the reach`);
+    assert.ok(Math.abs(stand(laid, reach + span + 0.01) - laid) < 1e-9, `laid ${laid} over: as laid out of the water's reach`);
     assert.ok(Math.abs(stand(laid, 0) + deep) < 1e-9, `laid ${laid} over: taken at the water`);
   }
   // a thin corner ends higher up the land than a tall one: it crosses the ground where its own height is spent
   const crossing = laid => {
     let rise = 0;
-    while (rise < reach && stand(laid, rise) < 0) rise += 0.01;
+    while (rise < reach + span && stand(laid, rise) < 0) rise += 0.005;
     return rise;
   };
   assert.ok(crossing(0.25) > crossing(1.8), 'a toe ends higher than a crown');
   assert.ok(crossing(1.8) > 0.3, 'and every form ends over the water');
+});
+
+test('the dive is as short along the ground as it is told, whatever the ground rises: its run, not the rise, sets it', () => {
+  const { dive } = EARTH_FORM.drown;
+  for (const slope of [0.05, 0.5]) {
+    const ground = x => 10 + x * slope,
+      row = Array.from({ length: 800 }, (_, i) => [i * 0.25, ground(i * 0.25) + 1.8, 0]),
+      // the water at the ground's height at x = 20: where a crown's dive begins is a little over it
+      drowned = drowning([row], { ground }).at(ground(20))[0],
+      lies = drowned.map(p => p[1] - ground(p[0], p[2])),
+      taken = lies.lastIndexOf(-EARTH_FORM.drown.deep),
+      standing = lies.findIndex(h => h >= 0),
+      run = (standing - taken) * 0.25;
+    assert.ok(taken > 0 && standing > taken, `slope ${slope}: taken, then standing`);
+    assert.ok(run <= dive, `slope ${slope}: the dive from taken to over the ground runs ${run} m`);
+  }
 });
 
 test("a ramp laid in closer rows is dived along the ground's own contour: its edge follows it, not the rows", () => {
