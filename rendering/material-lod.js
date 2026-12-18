@@ -13,12 +13,48 @@ const dissolveFolds = new WeakMap();
 const compileOf = base => dissolveFolds.get(base)?.compile ?? base.onBeforeCompile;
 const cacheKeyOf = base => dissolveFolds.get(base)?.key ?? base.customProgramCacheKey;
 
-function addDissolve(shader, share) {
+// A lit material's dissolving and reaching copies draw through one program, its gate: a uniform (uGateReach) picks the reach's
+// test or the dissolve's, each the same test, pixel for pixel, as a program of its own would make. A first visit then builds one
+// pipeline for both where a land draws its stone dissolving into a quarter and handed over along a road. A material with no
+// view position in its fragment shader (an unlit one) cannot measure a reach, and keeps a dissolving program of its own.
+const GATED_TYPES = new Set([
+  'MeshStandardMaterial',
+  'MeshPhysicalMaterial',
+  'MeshLambertMaterial',
+  'MeshPhongMaterial',
+  'MeshToonMaterial',
+]);
+const gated = material => GATED_TYPES.has(material.type);
+const OFF = { value: 0 },
+  ON = { value: 1 };
+
+function addDissolve(shader, share, base) {
+  if (gated(base)) {
+    addGate(shader, { uShare: share, uGateReach: OFF });
+    return;
+  }
   shader.uniforms.uShare = share;
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', '#include <common>\nuniform float uShare;')
     .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (${SCATTER} > uShare) discard;`);
 }
+// uShare: the dissolve's share of pixels drawn; uReach, uBeyond, uHalfBand: the reach's distance, side and half band (reachOf)
+function addGate(shader, { uShare = ON, uGateReach, uReach = OFF, uBeyond = OFF, uHalfBand = OFF }) {
+  Object.assign(shader.uniforms, { uShare, uGateReach, uReach, uBeyond, uHalfBand });
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      '#include <common>',
+      '#include <common>\nuniform float uShare;\nuniform float uGateReach;\nuniform float uReach;\nuniform float uBeyond;\nuniform float uHalfBand;',
+    )
+    .replace(
+      '#include <clipping_planes_fragment>',
+      `#include <clipping_planes_fragment>
+if (uGateReach > 0.5) { float rwNear = 1.0 - smoothstep(uReach - uHalfBand, uReach + uHalfBand, length(vViewPosition));
+${handedOver('rwNear')} }
+else if (${SCATTER} > uShare) discard;`,
+    );
+}
+const variantKey = base => (gated(base) ? ':gated' : ':dissolving');
 
 function shareDissolveProgram(base) {
   let fold = dissolveFolds.get(base);
@@ -27,9 +63,9 @@ function shareDissolveProgram(base) {
     dissolveFolds.set(base, fold);
     base.onBeforeCompile = (shader, renderer) => {
       fold.compile.call(base, shader, renderer);
-      if (fold.enabled) addDissolve(shader, fold.solidShare);
+      if (fold.enabled) addDissolve(shader, fold.solidShare, base);
     };
-    base.customProgramCacheKey = () => fold.key.call(base) + (fold.enabled ? ':dissolving' : '');
+    base.customProgramCacheKey = () => fold.key.call(base) + (fold.enabled ? variantKey(base) : '');
   }
   setDissolveSharing(base, true);
 }
@@ -69,9 +105,9 @@ export function fadingOf(base, share, shareProgram = false) {
   rawFading.set(variant, raw);
   variant.onBeforeCompile = (shader, renderer) => {
     compileOf(raw).call(raw, shader, renderer);
-    addDissolve(shader, share);
+    addDissolve(shader, share, raw);
   };
-  variant.customProgramCacheKey = () => cacheKeyOf(raw).call(raw) + ':dissolving';
+  variant.customProgramCacheKey = () => cacheKeyOf(raw).call(raw) + variantKey(raw);
   return variant;
 }
 // A copy of a material that draws only what lies nearer the eye than `reach.value` metres or, with `beyond`, only what lies
@@ -92,6 +128,10 @@ export function reachOf(base, reach, beyond = false, band = 1) {
     halfBandUniform = { value: band * 0.5 };
   variant.onBeforeCompile = (shader, renderer) => {
     compileOf(base).call(base, shader, renderer);
+    if (gated(base)) {
+      addGate(shader, { uGateReach: ON, uReach: reach, uBeyond: beyondUniform, uHalfBand: halfBandUniform });
+      return;
+    }
     shader.uniforms.uReach = reach;
     shader.uniforms.uBeyond = beyondUniform;
     shader.uniforms.uHalfBand = halfBandUniform;
@@ -102,7 +142,7 @@ export function reachOf(base, reach, beyond = false, band = 1) {
         `#include <clipping_planes_fragment>\n{ float rwNear = 1.0 - smoothstep(uReach - uHalfBand, uReach + uHalfBand, length(vViewPosition));\n${handedOver('rwNear')} }`,
       );
   };
-  variant.customProgramCacheKey = () => cacheKeyOf(base).call(base) + ':reach';
+  variant.customProgramCacheKey = () => cacheKeyOf(base).call(base) + (gated(base) ? ':gated' : ':reach');
   return variant;
 }
 // The same for the instances of an InstancedMesh, each handed over whole and in its own time, using its geometry's `aNear` (an instanced attribute, 0 to 1) is the near version's share of the instance's
