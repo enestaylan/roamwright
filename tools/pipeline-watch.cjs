@@ -137,7 +137,7 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
     return '';
   };
   // The draw log (logDraws): every draw of the last frames, named, and before each frame's first draw a run of `glHint` calls,
-  // as many as the frame's number modulo 4 plus one. three.js never calls hint, so in a trace of the GPU process's commands
+  // as many as the frame's number modulo 4 plus one (the mipmap hint, between fastest and nicest). three.js never calls hint, so in a trace of the GPU process's commands
   // (set-cost.cjs --trace-commands) the runs mark where each frame's draws begin, and a draw that held the GPU process can be
   // counted back to its frame and its place in it (trace-held.cjs nameHeldDraws).
   const hint = C.hint,
@@ -147,7 +147,8 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
   let logging = false,
     frameSeq = 0,
     frameT = 0,
-    drawFrame = -1;
+    drawFrame = -1,
+    hinted = 0;
   const count = t => {
     frameSeq++;
     frameT = t;
@@ -156,7 +157,9 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
   const logDraw = (gl, a, key) => {
     if (drawFrame !== frameSeq) {
       drawFrame = frameSeq;
-      for (let i = 0; i <= frameSeq % 4; i++) hint.call(gl, gl.GENERATE_MIPMAP_HINT, gl.DONT_CARE);
+      // each call changes the hint, so no layer drops it as a call that changes nothing
+      for (let i = 0; i <= frameSeq % 4; i++)
+        hint.call(gl, gl.GENERATE_MIPMAP_HINT, (hinted = hinted === gl.FASTEST ? gl.NICEST : gl.FASTEST));
       frames.push({ seq: frameSeq, t: frameT, draws: [] });
       if (frames.length > 8) frames.shift();
     }

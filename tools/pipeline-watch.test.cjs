@@ -9,7 +9,7 @@ function fakePage() {
   class WebGL2RenderingContext {}
   const C = WebGL2RenderingContext.prototype;
   Object.assign(WebGL2RenderingContext, { READ_FRAMEBUFFER: 0x8ca8, BLEND: 0x0be2 });
-  Object.assign(C, { READ_FRAMEBUFFER: 0x8ca8, BLEND: 0x0be2, GENERATE_MIPMAP_HINT: 0x8192, DONT_CARE: 0x1100 });
+  Object.assign(C, { READ_FRAMEBUFFER: 0x8ca8, BLEND: 0x0be2, GENERATE_MIPMAP_HINT: 0x8192, FASTEST: 0x1101, NICEST: 0x1102 });
   for (const name of [
     'useProgram',
     'bindFramebuffer',
@@ -108,6 +108,9 @@ test("logDraws sends a run of hints before each frame's first draw, as many as i
   gl.drawArrays(4, 0, 3);
   const sent = calls.map(c => c[0]).filter(n => n === 'hint' || n.startsWith('draw'));
   assert.deepEqual(sent, ['hint', 'hint', 'drawArrays', 'drawArrays', 'hint', 'hint', 'hint', 'drawArrays']);
+  // every hint changes the value, so none is a call that changes nothing
+  const modes = calls.filter(c => c[0] === 'hint').map(c => c[2]);
+  assert.deepEqual(modes, [0x1101, 0x1102, 0x1101, 0x1102, 0x1101]);
   const recent = page.__pipelines.recent();
   assert.deepEqual(
     recent.map(f => [f.seq, f.t, f.draws.length]),
