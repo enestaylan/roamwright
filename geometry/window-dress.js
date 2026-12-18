@@ -24,6 +24,7 @@ export const DRESS_SALT = Object.freeze({
   litPick: 16, // the lit window's own step
   door: 17, // a body house's door column
   shop: 18, // and its shop front
+  board: 19, // a boarded front's window boarded up
 });
 
 /** The steps a share is given in: a roll of 0..255 shares as `roll >> 2` < `shareStep(p)`, whole numbers on both sides. */
@@ -114,6 +115,23 @@ export const DRESS_LAYOUT = Object.freeze({ grid: 0, courtyard: 1, body: 2, room
 export const ROOF_ROOM = Object.freeze({ part: 8, screens: 0.4, sideSkip: 0.5, parapet: 0.45 });
 /** No door on any face. */
 export const NO_DOOR_FACE = 7;
+/** What a body house's ground storey is built of where it is not its walls' own material ({@link packFarDress}'s `foot`). */
+export const DRESS_FOOT = Object.freeze({ walls: 0, stone: 1, rubble: 2 });
+/**
+ * A boarded-up front (a spec's `boarded`: house-kit-boards.js): planks nailed across the ground storey's door and across the
+ * windows of its front, each window by its roll ({@link DRESS_SALT}'s `board`) under `share`; the planks' heights over the floor
+ * (each `plank` metres high, to its foot) over the door and over a window, how much wider than a window they run, and across a
+ * door, and their weathered colour (sRGB hex), as near and far draw them.
+ */
+export const BOARDS = Object.freeze({
+  share: 0.6,
+  door: Object.freeze([0.3, 0.85, 1.4, 1.9]),
+  window: Object.freeze([1.2, 1.65, 2.1]),
+  plank: 0.19,
+  over: 0.4,
+  doorWidth: 1.55,
+  colour: 0x625240,
+});
 
 const byte = v => Math.min(255, Math.max(0, Math.round(v)));
 // A linear colour channel in six bits, gamma-like so dark paints keep their steps; never 0, so a colour is told from none.
@@ -121,7 +139,8 @@ const channel = c => Math.max(1, Math.min(63, Math.round(Math.sqrt(Math.max(0, c
 
 /**
  * The instance attributes a far wall carries its dressing in, each [name, floats]: {@link packFarDress}'s numbers in this order
- * (`aDress`, the house's key, shutters, layout, door and shares; `aDressFront`, its windows' size and its front's openings).
+ * (`aDress`, the house's key, shutters, layout, door and shares; `aDressFront`, its windows' size and heads, its front's openings,
+ * its ground storey's material and boards).
  */
 export const FAR_DRESS_ATTRIBUTES = Object.freeze([
   ['aDress', 4],
@@ -150,6 +169,10 @@ export const FAR_DRESS_ATTRIBUTES = Object.freeze([
  * @param {boolean} [d.bay=false] - Its door a loading bay's cart door, with a loft door over it in the top storey.
  * @param {boolean} [d.arch=false] - A carriage arch through its ground floor, front to back, with no windows beside it.
  * @param {boolean} [d.lite=false] - Its back and sides' windows plain: one mullion, no curtains or inner shutters.
+ * @param {boolean} [d.arched=false] - Its windows round-headed (a half-round over the square lights, where the window is tall
+ *   enough for one: house-kit-openings.js).
+ * @param {number} [d.foot=0] - Its ground storey's material, {@link DRESS_FOOT}.
+ * @param {boolean} [d.boarded=false] - Its front's ground storey boarded up ({@link BOARDS}).
  * @returns {number[]} [x, y, z, w, front].
  */
 export function packFarDress({
@@ -171,6 +194,9 @@ export function packFarDress({
   bay = false,
   arch = false,
   lite = false,
+  arched = false,
+  foot = DRESS_FOOT.walls,
+  boarded = false,
 }) {
   const colour =
     (shutters ? channel(shutters[0]) | (channel(shutters[1]) << 6) | (channel(shutters[2]) << 12) : 0) |
@@ -189,7 +215,10 @@ export function packFarDress({
     ((center ? 1 : 0) << 16) |
     ((bay ? 1 : 0) << 17) |
     ((arch ? 1 : 0) << 18) |
-    ((lite ? 1 : 0) << 19);
+    ((lite ? 1 : 0) << 19) |
+    ((arched ? 1 : 0) << 20) |
+    ((foot & 3) << 21) |
+    ((boarded ? 1 : 0) << 23);
   return [key & 0xffffff, colour, z, w, front];
 }
 
@@ -197,8 +226,8 @@ export function packFarDress({
  * A far part's dressing read back from {@link packFarDress}'s floats (as the facade shader reads it).
  * @param {number[]} v - [x, y, z, w, front].
  * @returns {object} `key`, `layout`, `shutters` (linear colour or null), `storeys`, `floor`, `doorFace`, `doorBay`, `shop`, `wood`,
- * `blank`, the shares as thresholds (`litStep`, `stepA`, `stepB`), `window` ([width, height] or null), `center`, `bay`, `arch`
- * and `lite`.
+ * `blank`, the shares as thresholds (`litStep`, `stepA`, `stepB`), `window` ([width, height] or null), `center`, `bay`, `arch`,
+ * `lite`, `arched`, `foot` and `boarded`.
  */
 export function unpackFarDress([x, y, z, w, front = 0]) {
   const c = k => ((y >> (6 * k)) & 63) / 63;
@@ -221,6 +250,9 @@ export function unpackFarDress([x, y, z, w, front = 0]) {
     bay: !!((front >> 17) & 1),
     arch: !!((front >> 18) & 1),
     lite: !!((front >> 19) & 1),
+    arched: !!((front >> 20) & 1),
+    foot: (front >> 21) & 3,
+    boarded: !!((front >> 23) & 1),
   };
 }
 

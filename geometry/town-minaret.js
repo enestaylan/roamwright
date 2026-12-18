@@ -6,13 +6,14 @@
  * {@link partsAt}. Worker-safe: no Three.js.
  * @module
  */
+import { DRESS_LAYOUT, packFarDress } from './window-dress.js';
 
 /**
  * One part of a tower: a unit shape's name (`box`, `cyl`, `cone` or `dome`, each standing on its foot), its foot's middle, its
  * size in metres (a dome's `sy` is twice its rise, as the unit hemisphere is half a unit high), its turn about the vertical,
  * its colour (sRGB hex) and whether it draws the tower's outline from afar.
  * @typedef {{ kind: string, x: number, y: number, z: number, sx: number, sy: number, sz: number, ry: number, col: number,
- *   far: boolean }} TowerPart
+ *   far: boolean, dress?: number[] }} TowerPart
  */
 
 /**
@@ -42,6 +43,14 @@ const SPIRE = { drum: 0.2, cornice: 0.05, corniceWidth: 1.15, finial: 0.06 };
 const ONION = { neck: 0.12, bulb: 0.5, bulbWidth: 1.45 };
 
 /**
+ * A tower's wall dressing far: every face covered whole, no windows and no door (window-dress.js), so its walls draw as the near
+ * build's plain stone and not as a house's storeys of windows. Laid out as a courtyard house's walls, the one dressing with
+ * neither string courses nor quoins (an undressed wall, all zeros, draws the facade's own grid of windows and a door).
+ * Given to each part that draws as a wall (a box or a drum).
+ */
+export const TOWER_DRESS = Object.freeze(packFarDress({ key: 0, layout: DRESS_LAYOUT.courtyard, blank: 15 }));
+
+/**
  * A part standing on its foot at (0, y, 0), round about the vertical.
  * @param {string} kind - Unit shape.
  * @param {number} y - Foot height.
@@ -52,8 +61,10 @@ const ONION = { neck: 0.12, bulb: 0.5, bulbWidth: 1.45 };
  * @returns {TowerPart} The part.
  */
 function upright(kind, y, width, height, col, far) {
-  const sy = kind === 'dome' ? height * 2 : height;
-  return { kind, x: 0, y, z: 0, sx: width, sy, sz: width, ry: 0, col, far };
+  const sy = kind === 'dome' ? height * 2 : height,
+    part = { kind, x: 0, y, z: 0, sx: width, sy, sz: width, ry: 0, col, far };
+  if (kind === 'box' || kind === 'cyl') part.dress = TOWER_DRESS;
+  return part;
 }
 
 /**
