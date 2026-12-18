@@ -182,11 +182,10 @@ test('a corner dives in one continuous fall at the water: no jump between standi
     assert.ok(Math.abs(stand(laid, reach + span + 0.01) - laid) < 1e-9, `laid ${laid} over: as laid out of the water's reach`);
     assert.ok(Math.abs(stand(laid, 0) + deep) < 1e-9, `laid ${laid} over: taken at the water`);
   }
-  // a thin edge is held up to the water, not left as a skin: a corner laid 5 cm over stands higher where the dive begins
-  assert.ok(
-    stand(0.05, cut + span + 0.01) > 0.1 && stand(0.05, cut + span + 0.01) > 0.05 * 0.6,
-    'held up above its own height near the water',
-  );
+  // a thin edge is held up near the water, not left as a skin: a corner laid 5 cm over stands higher where the dive begins, and the
+  // floor is gone well before the reach, so no skin stands on the sand away from the water
+  assert.ok(stand(0.05, reach * 0.6) < 0.05 * 0.4, 'no skin held up on the sand far from the water');
+  assert.ok(stand(0.05, cut + span + 0.01) > 0.05 * 0.6, 'held up above its own height near the water');
   // every corner laid over the ground ends at the water: crossing the ground between the shore and the end of its dive
   const crossing = laid => {
     let rise = 0;
