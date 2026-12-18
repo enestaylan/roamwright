@@ -243,14 +243,18 @@ export function rowsSurface(rowsList) {
         len = Math.hypot(after[0] - before[0], after[1] - before[1]) || 1,
         vx = -(after[1] - before[1]) / len,
         vz = (after[0] - before[0]) / len,
-        s = [],
-        y = [];
+        offsets = [],
+        ys = [];
       for (const p of rows[i]) {
-        s.push((p[0] - mids[i][0]) * vx + (p[2] - mids[i][1]) * vz);
-        y.push(p[1]);
+        offsets.push((p[0] - mids[i][0]) * vx + (p[2] - mids[i][1]) * vz);
+        ys.push(p[1]);
       }
-      across.push(s);
-      heights.push(y);
+      if (offsets[0] > offsets[offsets.length - 1]) {
+        offsets.reverse(); // a row laid the other way round is read the same
+        ys.reverse();
+      }
+      across.push(offsets);
+      heights.push(ys);
       normals.push([vx, vz]);
     }
     let x0 = Infinity,

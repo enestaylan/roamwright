@@ -141,5 +141,10 @@ test('the surface of laid rows is read back where they stand, and nothing off th
   assert.equal(surface(0, -5), -Infinity, 'before the head');
   assert.equal(surface(30, 30), -Infinity, 'past the flank');
   assert.ok(Math.abs(surface(130, 0) - 3.5) < 1e-9, "the bank's crown over a plain at 2 m");
+  const turned = rows.map(row => [...row].reverse());
+  assert.ok(
+    Math.abs(rowsSurface([turned])(a[0] + 0.3, a[2] - 0.2) - surface(a[0] + 0.3, a[2] - 0.2)) < 1e-9,
+    'a strip laid the other way round reads the same',
+  );
   assert.equal(rowsSurface([])(0, 0), -Infinity, 'nothing laid');
 });
