@@ -4,6 +4,7 @@ import { pickR } from '../math/random.js';
 import { clamp } from '../math/scalar.js';
 import { C, TRS, without } from './primitives.js';
 import { facePut } from './house-kit-frame.js';
+import { kitBoards } from './house-kit-boards.js';
 import { DRESS_SALT as SALT } from './window-dress.js';
 
 const STOREY_BAND = 0.07; // metres a storey band stands out from the wall it rings
@@ -34,7 +35,8 @@ export function bodyChoices(house, o) {
  * building w by d and h high (metres); o: `n` storeys, `plain`, `timber`, `party` (how high neighbours cover its back, +x and
  * -x sides), `found` (metres of foundation under its front), `arch`, `center`, `shop`, `noBal`, `lite`, `doorCol`, `door`,
  * `sideSkip`, `skip` (the share of windows left out on every face, front and back too: a tower's few openings), `bay` (a
- * loading bay: a cart door in the front, a loft door with a hoist beam in the top storey above it), `hollow` (no floor between
+ * loading bay: a cart door in the front, a loft door with a hoist beam in the top storey above it), `boarded` (planks across its
+ * front's ground-storey door and a share of its windows: house-kit-boards.js), `hollow` (no floor between
  * its storeys, and no jetty: a building whose inside the world raises itself, a stair climbing through a trapdoor or a hall
  * open to the roof, shows that inside through the storey lines). Returns { n, sh, jet,
  * timber, hd, hw }: storeys, storey height, jetty, whether framed, and its top half-sizes. Where the house keeps `openings`
@@ -226,6 +228,7 @@ export function createHouseKitBody({ U, palette, openings }) {
               pick: salt => dress.fraction(f, i, k, salt),
             });
           }
+        if (o.boarded && i === 0 && f === 0 && !(aw > 0)) kitBoards(kit, U, put, house, { nc, pitch, door: kd });
         if (timber && i > 0) {
           for (let k = 0; k <= nc; k++)
             put(kit.wood, U.boxF, house.tim, clamp((k - nc / 2) * pitch, -fw / 2 + 0.1, fw / 2 - 0.1), y0, 0.035, 0.19, sh, 0.07);

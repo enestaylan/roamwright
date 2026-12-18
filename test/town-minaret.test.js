@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from '../geometry/town-minaret.js';
+import { DRESS_LAYOUT, NO_DOOR_FACE, unpackFarDress } from '../geometry/window-dress.js';
 
 const top = parts => Math.max(...parts.map(p => p.y + (p.kind === 'dome' ? p.sy / 2 : p.sy)));
 const finite = parts => parts.every(p => ['x', 'y', 'z', 'sx', 'sy', 'sz', 'ry'].every(k => Number.isFinite(p[k])));
@@ -59,4 +60,14 @@ test('a spire tower is a square shaft under a needle, its tip at the shaft and n
   assert.ok(Math.abs(top(parts.filter(p => p.far)) - 19) < 0.1 * 19, 'the far outline keeps the needle');
   assert.deepEqual(towerParts({ form: 'spire', shaft: 12, needle: 7 }), parts);
   assert.deepEqual(towerParts({ height: 22 }), minaretParts({ height: 22 }));
+});
+
+test("a tower's walls dress far as plain stone: every face blank, no door", () => {
+  for (const form of ['minaret', 'spire'])
+    for (const p of towerParts({ form }).filter(q => q.far && (q.kind === 'box' || q.kind === 'cyl'))) {
+      const d = unpackFarDress(p.dress);
+      assert.equal(d.layout, DRESS_LAYOUT.courtyard, `${form} ${p.kind}`); // a dressed layout: an undressed wall draws its own grid
+      assert.equal(d.blank, 15, `${form} ${p.kind}`);
+      assert.equal(d.doorFace, NO_DOOR_FACE, `${form} ${p.kind}`);
+    }
 });

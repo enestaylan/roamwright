@@ -15,7 +15,7 @@ import { createHouseKitExtras } from './house-kit-extras.js';
 import { createCourtyardParts } from './house-kit-courtyard-parts.js';
 import { createCourtyardRoof } from './house-kit-courtyard-roof.js';
 import { courtCover, createCourtyardHouse } from './house-kit-courtyard.js';
-import { DRESS_LAYOUT, dressKey, NO_DOOR_FACE, packFarDress, ROOF_ROOM, windowDress } from './window-dress.js';
+import { DRESS_FOOT, DRESS_LAYOUT, dressKey, NO_DOOR_FACE, packFarDress, ROOF_ROOM, windowDress } from './window-dress.js';
 import { createKitDome } from './house-kit-dome.js';
 import { createKitTowers } from './house-kit-towers.js';
 import { createKeepForm } from './house-kit-keep.js';
@@ -165,6 +165,7 @@ export function createHouseKit({
       timber: s.timber,
       bay: s.loadingBay,
       hollow: s.hollow,
+      boarded: s.boarded,
       skip: s.skip, // the share of its windows left out, on every face and on its sides (a hall's few openings)
       sideSkip: s.sideSkip,
     };
@@ -241,6 +242,16 @@ export function createHouseKit({
       bay: !!o.bay && !arch,
       arch,
       lite: !!o.lite,
+      arched: house.arched,
+      // kitBody's ground storey: of stone under a stone house's plastered upper storeys, of rubble under a rubble house's framed ones
+      foot: house.rubble
+        ? o.timber
+          ? DRESS_FOOT.rubble
+          : DRESS_FOOT.walls
+        : st.material === 'stone'
+          ? DRESS_FOOT.stone
+          : DRESS_FOOT.walls,
+      boarded: !!o.boarded && !arch,
     });
   }
   // Houses from plain specs, as a worker builds them, or the page when there is none: each kit's arrays, where each house
