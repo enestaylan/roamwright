@@ -58,11 +58,16 @@ test("a foot trail keeps the slope's cross fall where a graded trail cuts a leve
   const spur = (x, z) => Math.max(0, 10 - Math.abs(x - 30) * 2) + 0.5 * z,
     cut = gradeTrailCells([{ fine, grade: 0.35, w: 2, foot: true }], sheet, spur),
     middle = cut.get(15 * 31 + 15);
-  assert.ok(middle.foot && middle.y < -3 && middle.mix === 1);
-  assert.ok(cut.get(17 * 31 + 15).mix <= 0.5 && !cut.has(20 * 31 + 15), 'the cut fades out within a few cells');
+  assert.ok(middle.worn === 1 && middle.cut < -3 && middle.wornMix === 1);
+  assert.ok(cut.get(17 * 31 + 15).wornMix <= 0.5 && !cut.has(20 * 31 + 15), 'the cut fades out within a few cells');
   // its fill does not dam water at a ford
-  assert.equal(gradedTrailHeight(11.5, { y: 2, mix: 1, foot: true }, 12), 11.5);
-  assert.equal(gradedTrailHeight(11.5, { y: -1, mix: 1, foot: true }, 12), 10.5);
+  const ford = { y: 0, mix: 0, wornMix: 1, worn: 1 };
+  assert.equal(gradedTrailHeight(11.5, { ...ford, cut: 2 }, 12), 11.5);
+  assert.equal(gradedTrailHeight(11.5, { ...ford, cut: -1 }, 12), 10.5);
+  // where it keeps its surveyed line (a street, a scene's ground) it keeps the graded shelf too
+  const kept = gradeTrailCells([{ fine, grade: 0.35, w: 2, foot: { keep: [{ x: 20, z: 30, r: 6 }] } }], sheet, slope);
+  assert.equal(at(kept, 10, 13), at(kept, 10, 17), 'level across inside the kept circle');
+  assert.ok(Math.abs(at(kept, 28, 17) - at(kept, 28, 13) - 4) < 1e-9, 'on the slope beyond it');
 });
 
 test('a foot trail is laid on its worn line, narrows and widens, keeps a narrow verge and fades where the ground holds none', () => {
