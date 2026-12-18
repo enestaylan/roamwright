@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../index.js';
-import { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, rampRows, ridgeRows } from '../geometry/earth-forms.js';
+import { EARTH_FORM, bankRows, drownRows, earthRowArrays, layEarthRows, rampRows, ridgeRows } from '../geometry/earth-forms.js';
 
 // A plain at 2 m with a long low swell across it.
 const ground = (x, z) => 2 + Math.sin(x * 0.05) * 0.8 + z * 0;
@@ -118,4 +118,26 @@ test('earthRowArrays merges row strips into smooth upward-wound indexed geometry
   const empty = earthRowArrays([]);
   assert.equal(empty.position.length, 0);
   assert.equal(empty.index.length, 0);
+});
+
+test('a water over a form sinks the part it covers to under the ground and leaves the dry part as it was', () => {
+  // a plain falling from 6 m at z = 0 to -2 m at z = 80
+  const slope = (x, z) => 6 - z * 0.1,
+    rows = rampRows({ from: [0, 0], to: [0, 60], wide: [12, 20], level: [8, 0], ground: slope }),
+    level = 0,
+    drowned = drownRows(rows, { ground: slope, level });
+  assert.equal(drowned.length, rows.length);
+  rows.forEach((row, i) =>
+    row.forEach((p, j) => {
+      const q = drowned[i][j],
+        g = slope(p[0], p[2]);
+      assert.deepEqual([q[0], q[2]], [p[0], p[2]], 'only the height moves');
+      assert.ok(q[1] <= p[1] + 1e-12, 'it is never raised');
+      if (g >= level + 2.5) assert.equal(q[1], p[1], 'dry ground: as it was');
+      if (g <= level) assert.ok(q[1] <= g, 'covered ground: under the ground');
+    }),
+  );
+  assert.equal(drowned[0][3][1], rows[0][3][1], 'the head, high and dry, is untouched');
+  assert.ok(drowned.at(-1)[3][1] < slope(...[drowned.at(-1)[3][0], drowned.at(-1)[3][2]]), 'the foot is sunk');
+  assert.equal(drownRows([], { ground: slope, level }).length, 0);
 });
