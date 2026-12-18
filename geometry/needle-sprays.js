@@ -253,8 +253,14 @@ function halfWidth(s, taper) {
  * @param {number[]} [options.light=[1, 1, 1]] - Multiplies the top's colour, channel by channel.
  * @param {number} [options.under=0.55] - The underside's colour, as a share of the top's.
  * @param {number} [options.droop=0.9] - How far its tip hangs below its rim's root, in plate thicknesses.
+ * @param {number} [options.floor=-Infinity] - The plant's height it is cut at: whatever hangs lower lies along it.
  */
-export function addNeedleFeather(parts, transform, tint, { random, taper = 1, light = [1, 1, 1], under = 0.55, droop = 0.9 }) {
+export function addNeedleFeather(
+  parts,
+  transform,
+  tint,
+  { random, taper = 1, light = [1, 1, 1], under = 0.55, droop = 0.9, floor = -Infinity },
+) {
   const at = taper > 0.75 ? [0.2, 0.38, 0.56] : [0.18, 0.4, 0.62, 0.8],
     rim = (s, half, side) => [s - 0.5, -0.3 - droop * s * s, side * half],
     side = k =>
@@ -272,15 +278,16 @@ export function addNeedleFeather(parts, transform, tint, { random, taper = 1, li
     top = [],
     beneath = [root, left[wide], tip, root, tip, right[right.length - 1 - wide]];
   for (let i = 0; i < loop.length; i++) top.push(ridge, loop[(i + 1) % loop.length], loop[i]);
-  writeFeather(parts, transform, tint, top, light, 1);
-  writeFeather(parts, transform, tint, beneath, light, under);
+  writeFeather(parts, transform, tint, top, light, 1, floor);
+  writeFeather(parts, transform, tint, beneath, light, under, floor);
 }
-// Writes triangles given in the unit plate, placed by `transform`, each with its own face's normal, solid foliage.
-function writeFeather(parts, transform, tint, corners, light, shade) {
+// Writes triangles given in the unit plate, placed by `transform` and cut at `floor`, each with its own face's normal, solid
+// foliage.
+function writeFeather(parts, transform, tint, corners, light, shade, floor) {
   const e = transform.elements,
     place = ([x, y, z]) => [
       e[0] * x + e[4] * y + e[8] * z + e[12],
-      e[1] * x + e[5] * y + e[9] * z + e[13],
+      Math.max(floor, e[1] * x + e[5] * y + e[9] * z + e[13]),
       e[2] * x + e[6] * y + e[10] * z + e[14],
     ];
   for (let k = 0; k < corners.length; k += 3) {

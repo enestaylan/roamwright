@@ -108,7 +108,7 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
           seed = 300 + w * 11 + b;
         // a bough: a solid feather, ragged and swept down at its rim (early depth keeps a wood of them cheap), and over its
         // outer half a few needle sprays on a twig out of it, cut at the ground where the lowest hang down to it
-        addNeedleFeather(near, m, tone, { random: r3, light: FEATHER_LIGHT });
+        addNeedleFeather(near, m, tone, { random: r3, light: FEATHER_LIGHT, floor: BOUGH_FLOOR });
         addNeedleSprays(near, m.clone().multiply(OUTER_HALF), tone, {
           ...NEEDLE_PLATES.spruce,
           seed,
@@ -119,7 +119,7 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
         // the far tree: every other bough, broader, as one solid feather (no cut-out: it is drawn by the hundred, and early
         // depth keeps it cheap), ragged and swept down at its rim as the sprays are
         if ((b + w) % 2 === 0) {
-          addNeedleFeather(far, m.clone().scale(FAR_BOUGH), tone, { random: r3, light: FEATHER_LIGHT });
+          addNeedleFeather(far, m.clone().scale(FAR_BOUGH), tone, { random: r3, light: FEATHER_LIGHT, floor: BOUGH_FLOOR });
         }
       }
     }

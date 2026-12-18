@@ -151,4 +151,7 @@ test('a solid needle feather: lit above and darker beneath, its rim swept below 
     lowest = Math.min(...a.p.filter((_, i) => i % 3 === 1));
   assert.ok(lowest < ridge - 0.3, 'the rim and tip hang below the ridge');
   assert.equal(lay(4, 0.5).p.length / 9, 10 + under, 'a broad plate has a longer rim');
+  const cut = shapeParts();
+  addNeedleFeather(cut, needlePlateAlong([0, 1, 0], 0, 4, 2.4, 0.4, 0.5), green, { random: mulberry32(4), floor: 0.25 });
+  for (let i = 1; i < cut.p.length; i += 3) assert.ok(cut.p[i] >= 0.25, 'nothing hangs below the floor');
 });
