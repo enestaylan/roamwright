@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClearings, createRainRule, ellipticalCover, firstEllipseAt } from '../geometry/land-clearings.js';
-import { createLandWaters, LAND_WATERS_SHAPE, riverWalls } from '../geometry/land-waters.js';
+import { createLandWaters, LAND_WATERS_SHAPE } from '../geometry/land-waters.js';
+import { riverWalls } from '../geometry/river-walls.js';
 import { createNoise } from '../math/noise.js';
 
 const { vnoise } = createNoise(21);

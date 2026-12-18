@@ -10,7 +10,7 @@
  * with a ragged shore; a lake in a quarried pit has a short beach round it and never raises the ground beside it. A river with
  * a `gorge` runs deep in a chasm of its own: the land beside it is raised to a tableland whose rim stands high over the water,
  * its walls fall sheer to the stream, and the tableland falls back to the land over a broad shoulder. A terrain's cells are too
- * coarse for a sheer face, so a world stands a rock face over each wall ({@link riverWalls} gives their feet).
+ * coarse for a sheer face, so a world stands a rock face over each wall ({@link geometry/river-walls!riverWalls riverWalls} gives their feet).
  *
  * A land calls {@link LandWaters.carve} for each point of its bake, after its hills and before its towns; what the waters
  * made of the place (how wet, whose water, silt, mud) is written into the site record the land passes in. Plain
@@ -489,32 +489,4 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     return c.level(Math.min(1, near.t / c.mouthT));
   }
   return { layOut, carve, found, bankDistance, onDryBank, watersideAt, levelAt, channels };
-}
-
-/**
- * The feet of a river's two walls, `off` metres either side of its line from its source to its mouth, each running with the
- * river's water on its left (as {@link module:geometry/shore-cliff}'s `buildShoreCliff` takes a shore: the sea on the line's
- * left looking down with x east and z south). A world stands a rock face on each, reading the river's level along it
- * ({@link LandWaters}'s `levelAt`).
- * @param {{ line: [number, number][], mouthT: number }} channel - A river laid out ({@link LandWaters}'s `channels`).
- * @param {number} off - Metres from the river's line to each wall's foot.
- * @returns {[number, number][][]} The two walls' feet.
- */
-export function riverWalls(channel, off) {
-  const { line } = channel,
-    last = Math.round(channel.mouthT * (line.length - 1)), // the mouth: the cut on past it into the sea has no walls
-    side = [],
-    across = [];
-  for (let i = 0; i <= last; i++) {
-    const [ax, az] = line[Math.max(0, i - 1)],
-      [bx, bz] = line[Math.min(last, i + 1)],
-      len = Math.hypot(bx - ax, bz - az) || 1;
-    across.push([-(bz - az) / len, (bx - ax) / len]); // the way to the wall on the line's right, whose water lies on its left
-  }
-  for (const sign of [1, -1]) {
-    const wall = [];
-    for (let i = 0; i <= last; i++) wall.push([line[i][0] + across[i][0] * off * sign, line[i][1] + across[i][1] * off * sign]);
-    side.push(sign > 0 ? wall : wall.reverse()); // the far wall runs back upstream, so its water too is on its left
-  }
-  return side;
 }
