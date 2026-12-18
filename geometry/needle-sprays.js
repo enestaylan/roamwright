@@ -12,15 +12,15 @@ import { writeLeafCard } from './leaf-cards.js';
 /**
  * The needle plates of the plant kit's conifers (`addNeedleSprays` options), near and far: metres across a spray's card, how
  * thickly they fill a plate, how much of it is the dark underside, how far its rim droops, how far each spray tilts out of
- * level, and the fewest cards a plate has. A far card stands for several near ones, so a far plate keeps the near one's outline with fewer of them.
+ * level, the fewest cards a plate has, and how much light its needles give back (a spruce's are dark). A far card stands for several near ones, so a far plate keeps the near one's outline with fewer of them.
  */
 export const NEEDLE_PLATES = Object.freeze({
   cedar: { card: 0.75, density: 2.4, under: 0.32, droop: 0.12, tilt: 0.85 },
   cedarFar: { card: 1.6, density: 1.3, under: 0.15, droop: 0.12, tilt: 0.85, least: 2 },
-  spruce: { card: 1, density: 1.3, under: 0.3, droop: 0.3, tilt: 0.9 },
-  spruceFar: { card: 2.2, density: 0.8, under: 0.15, droop: 0.3, tilt: 0.9, least: 1 },
-  redwood: { card: 1.4, density: 1, under: 0.3, droop: 0.22, tilt: 0.85 },
-  redwoodFar: { card: 3, density: 0.9, under: 0.12, droop: 0.22, tilt: 0.85, least: 1 },
+  spruce: { card: 1.25, density: 1.15, under: 0.3, droop: 0.3, tilt: 0.9, light: 0.72 },
+  spruceFar: { card: 2.8, density: 0.7, under: 0.15, droop: 0.3, tilt: 0.9, least: 1, light: 0.72 },
+  redwood: { card: 1.5, density: 0.75, under: 0.3, droop: 0.22, tilt: 0.85 },
+  redwoodFar: { card: 3.2, density: 0.65, under: 0.12, droop: 0.22, tilt: 0.85, least: 1 },
 });
 
 const PLATE_FILL = 2.1, // cards to a plate's top, as a share of its area over one card's: they overlap, as branchlets do
@@ -94,12 +94,13 @@ export function needlePlateAlong(from, heading, length, width, thickness, dip = 
  * @param {number} [options.droop=0.15] - How far the rim's sprays hang: twice this, in the plate's depths, below its middle at the rim, and their tips tilted down.
  * @param {number} [options.tilt=0.3] - Radians a spray turns out of the plate's level at most.
  * @param {number} [options.least=4] - The fewest cards the plate has, however small: a small plate still reads as sprays.
+ * @param {number} [options.light=1] - How much light the needles give back: a dark-needled tree's is less.
  * @param {number[]} [options.root=[-0.5, 0, 0]] - Where the sprays grow from, in the unit plate: its inner end along a bough,
  *   or its middle for a plate round a leader.
  * @returns {number} The cards written.
  */
 export function addNeedleSprays(parts, transform, tint, options = {}) {
-  const { seed = 0, card = 0.6, density = 1, under = 0.3, droop = 0.15, tilt = 0.3, least = 4, root = [-0.5, 0, 0] } = options,
+  const { seed = 0, card = 0.6, density = 1, under = 0.3, droop = 0.15, tilt = 0.3, least = 4, light = 1, root = [-0.5, 0, 0] } = options,
     tile = LEAF_CARD_TILES.needle,
     m = _m.copy(transform),
     random = mulberry32(Math.floor(seed * 7919 + 31) >>> 0),
@@ -157,7 +158,7 @@ export function addNeedleSprays(parts, transform, tint, options = {}) {
     const normal = below
         ? unitInPlace([0, 1, 2].map(i => up[i] * 0.35 + out[i] * 0.75 + face[i] * 0.2))
         : unitInPlace([0, 1, 2].map(i => up[i] * (0.8 - 0.35 * rim) + out[i] * (0.25 + 0.4 * rim) + face[i] * 0.25)),
-      shade = (below ? UNDER_SHADE : lerp(0.78, 0.95, rim)) * lerp(0.9, 1.1, random()),
+      shade = (below ? UNDER_SHADE : lerp(0.78, 0.95, rim)) * light * lerp(0.9, 1.1, random()),
       size = card * lerp(0.8, 1.2, random());
     writeLeafCard(
       parts,
