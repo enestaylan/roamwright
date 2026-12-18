@@ -27,11 +27,9 @@ export const EARTH_FORM = Object.freeze({
    * A raised water taking a form ({@link drowning}): metres of ground over the water's level over which the form settles into
    * the land (`reach`), and below which a corner is taken whatever its height (`shore`); the least height a corner keeps
    * standing over the ground near the water (`clear`: the ground is drawn on a grid, coarser far off, and a skin laid within a
-   * hand's depth of it shows through in patches); how far under the ground a taken corner lies (`deep`); and the metres of
-   * ground over the water within which a corner standing under `clear` is taken though the water has not risen to settle it
-   * (`thin`: no thin tongue is left near the shore).
+   * hand's depth of it shows through in patches); and how far under the ground a taken corner lies (`deep`).
    */
-  drown: Object.freeze({ reach: 2.5, shore: 0.3, clear: 0.4, deep: 1.5, thin: 2.5 }),
+  drown: Object.freeze({ reach: 2.5, shore: 0.3, clear: 0.4, deep: 1.5 }),
 });
 
 const DROWN = EARTH_FORM.drown,
@@ -237,17 +235,14 @@ const taken = (p, ground) => ground - p[1] >= EARTH_FORM.sink - 1e-4;
  *   at least `clear`: what the water leaves either stands clear of the ground or is taken, never left within a hand's depth of it,
  *   which the ground's own mesh (a grid, coarser far off) shows through in patches;
  * - taken otherwise: `deep` under the ground, where nothing shows it; a corner under `clear` over ground less than `thin` over
- *   the water too, though the water has not risen to settle it.
+ *   the water too, though the water has not risen to settle it (no thin tongue of a form is left near the shore).
  * Lay the rows again after `at` ({@link layEarthRows}, or {@link layPosedRows}, which collapses a quad a water took whole).
  * @param {number[][][]} rows - Rows of `[x, y, z]` points, as {@link rampRows}, {@link bankRows} and {@link ridgeRows} lay them.
  * @param {{ ground: (x: number, z: number) => number, reach?: number, shore?: number, clear?: number, deep?: number, thin?: number }} water -
- *   The land's ground; any of {@link EARTH_FORM.drown} in place of its default.
+ *   The land's ground; any of {@link EARTH_FORM.drown} in place of its default, and `thin` (the `reach` unless given).
  * @returns {{ at(level: number): number[][][] }} `at` drowns the rows to the water's level and returns them.
  */
-export function drowning(
-  rows,
-  { ground, reach = DROWN.reach, shore = DROWN.shore, clear = DROWN.clear, deep = DROWN.deep, thin = DROWN.thin },
-) {
+export function drowning(rows, { ground, reach = DROWN.reach, shore = DROWN.shore, clear = DROWN.clear, deep = DROWN.deep, thin = reach }) {
   const laid = [],
     lows = [];
   for (const row of rows)

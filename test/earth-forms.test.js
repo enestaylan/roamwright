@@ -204,25 +204,23 @@ test('a settling corner keeps a share of its height that eases from none at the 
 test('a corner laid under clear over the ground is taken near the water, though the water has not risen to settle it', () => {
   const flat = () => 10,
     // a corner laid 0.2 m over the flat ground: a ramp's thin edge, on ground that will stand over the flood
-    skin = () =>
-      drowning(
-        [
-          [
-            [0, 10.2, 0],
-            [4, 10.2, 0],
-            [8, 10.2, 0],
-          ],
-        ],
-        { ground: flat, thin: 8 },
-      ),
-    { deep, thin } = EARTH_FORM.drown;
-  assert.equal(thin, EARTH_FORM.drown.reach, 'by default only where the water has risen to settle it');
-  const over = (water, rise) => {
-    const [[, middle]] = water.at(10 - rise);
-    return middle[1] - 10;
-  };
-  assert.ok(Math.abs(over(skin(), 5) + deep) < 1e-9, '5 m over the water, under a thin reach of 8: taken');
-  assert.ok(Math.abs(over(skin(), 9) - 0.2) < 1e-9, '9 m over the water: as it was laid');
+    corner = () => [
+      [
+        [0, 10.2, 0],
+        [4, 10.2, 0],
+        [8, 10.2, 0],
+      ],
+    ],
+    skin = (water = {}) => drowning(corner(), { ground: flat, ...water }),
+    { deep, reach } = EARTH_FORM.drown,
+    over = (water, rise) => {
+      const [[, middle]] = water.at(10 - rise);
+      return middle[1] - 10;
+    };
+  assert.ok(Math.abs(over(skin(), reach + 0.5) - 0.2) < 1e-9, 'by default only where the water has risen to settle it');
+  assert.ok(Math.abs(over(skin(), reach - 0.5) + deep) < 1e-9, 'within the reach: taken, thin as it is');
+  assert.ok(Math.abs(over(skin({ thin: 8 }), 5) + deep) < 1e-9, '5 m over the water, under a thin reach of 8: taken');
+  assert.ok(Math.abs(over(skin({ thin: 8 }), 9) - 0.2) < 1e-9, '9 m over the water: as it was laid');
   const whole = () =>
     drowning(
       [
