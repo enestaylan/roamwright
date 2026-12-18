@@ -72,8 +72,7 @@ function buildFlowerVertexGLSL(cfg) {
  * `createTuftPatch`.
  *
  * @param {{ value: THREE.Vector3 }} uCam - Patch centre / camera position uniform.
- * @param {{ value: number }} uR - Single-ring patch outer radius uniform in metres.
- * @param {boolean} [ringed=false] - When true, reads per-instance `aReach` `[inner, outer]` fade radii.
+ * @param {{ value: number }} uR - Outer radius in metres of a patch whose tufts carry no fade radii of their own.
  * @param {object} [options]
  * @param {{ value: number }} [options.uTime] - Elapsed clock uniform in seconds.
  * @param {{ value: number }} [options.uSunLight] - Sun intensity uniform (`0..1`).
@@ -86,7 +85,10 @@ function buildFlowerVertexGLSL(cfg) {
  * @param {object} [options.flowerUniforms] - Prebuilt flower table uniform map (reused across materials).
  * @returns {THREE.MeshStandardMaterial}
  */
-export function createTuftMaterial(uCam, uR, ringed = false, options = {}) {
+// Every tuft patch draws through one program: a mesh's `aReach` attribute gives each tuft its ring's `[inner, outer]` fade radii
+// (a patch of several rings, per instance), or is all zeros (a patch of one ring, per vertex), whose tufts then fade at `uR`, the
+// patch's own radius that follows the quality. Two programs, one for each kind of patch, cost a first visit a pipeline more.
+export function createTuftMaterial(uCam, uR, options = {}) {
   const cfg = options.shader ? { ...TUFT_SHADER, ...options.shader } : TUFT_SHADER;
   const looks = options.looks ?? DEFAULT_FLOWER_LOOKS;
   const tallest = options.tallest ?? TUFT_SHAPE.tallest;
@@ -110,7 +112,7 @@ export function createTuftMaterial(uCam, uR, ringed = false, options = {}) {
       .replace(
         '#include <common>',
         `#include <common>
-uniform float uTime, uR; uniform vec3 uCam, uWind; ${pressedDiscsPars(pressed)} varying float vTip; attribute float aFlower; attribute vec4 aStem, aPetal;${ringed ? ' attribute vec2 aReach;' : ''}
+uniform float uTime, uR; uniform vec3 uCam, uWind; ${pressedDiscsPars(pressed)} varying float vTip; attribute float aFlower; attribute vec4 aStem, aPetal; attribute vec2 aReach;
 ${WIND_SWAY_GLSL}
 uniform vec4 uFlowerA[${kinds}], uFlowerB[${kinds}]; uniform vec3 uHeart[${kinds}], uRim[${kinds}];`,
       )
@@ -124,7 +126,8 @@ uniform vec4 uFlowerA[${kinds}], uFlowerB[${kinds}]; uniform vec3 uHeart[${kinds
         // trodden: pressed nearly flat where people stand and the camera looks through
         ${pressedStandingGLSL(pressed, 'ip.xz')}
         transformed.y *= mix(0.1, 1.0, stands);
-        transformed *= 1.0 - smoothstep(${ringed ? 'aReach.y * 0.55, aReach.y' : 'uR * 0.55, uR'}, gd)${ringed ? ' * (aReach.x > 0.0 ? smoothstep(aReach.x * 0.55, aReach.x, gd) : 1.0)' : ''};`,
+        vec2 reach = aReach.y > 0.0 ? aReach : vec2(0.0, uR);
+        transformed *= 1.0 - smoothstep(reach.y * 0.55, reach.y, gd) * (reach.x > 0.0 ? smoothstep(reach.x * 0.55, reach.x, gd) : 1.0);`,
       );
     const tuftThrough = lightThrough(0, 0, cfg.glow, 'clamp(vTip * 1.6, 0.2, 1.0)');
     sh.fragmentShader = sh.fragmentShader
@@ -144,8 +147,7 @@ uniform vec4 uFlowerA[${kinds}], uFlowerB[${kinds}]; uniform vec3 uHeart[${kinds
       sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', tuftThrough);
     }
   };
-  mat.customProgramCacheKey = () =>
-    'grass-one-wind-trodden' + (ringed ? '-ringed' : '') + (useMatte ? (matteLight.oneTapShadow ? ':matte:one-tap' : ':matte') : '');
+  mat.customProgramCacheKey = () => 'grass-one-wind-trodden' + (useMatte ? (matteLight.oneTapShadow ? ':matte:one-tap' : ':matte') : '');
   return mat;
 }
 
@@ -169,7 +171,7 @@ uniform vec4 uFlowerA[${kinds}], uFlowerB[${kinds}]; uniform vec3 uHeart[${kinds
  *   pressGrass: (count: number) => THREE.Vector3[],
  *   clearedInScenes: <T extends THREE.Material>(mat: T) => T,
  *   tuftGeometry: () => THREE.BufferGeometry,
- *   tuftMaterial: (uCam: { value: THREE.Vector3 }, uR: { value: number }, ringed?: boolean) => THREE.MeshStandardMaterial,
+ *   tuftMaterial: (uCam: { value: THREE.Vector3 }, uR: { value: number }) => THREE.MeshStandardMaterial,
  * }}
  */
 export function createGrassTuft(options = {}) {
@@ -186,8 +188,8 @@ export function createGrassTuft(options = {}) {
     pressGrass: count => pressedDiscs.count(count),
     clearedInScenes: mat => clearInstancesInDiscs(mat, pressedDiscs, cleared),
     tuftGeometry: () => buildTuftGeometry({ seed: options.seed ?? 5, shape: options.shape }),
-    tuftMaterial: (uCam, uR, ringed = false) =>
-      createTuftMaterial(uCam, uR, ringed, {
+    tuftMaterial: (uCam, uR) =>
+      createTuftMaterial(uCam, uR, {
         uTime: options.uTime,
         uSunLight: options.uSunLight,
         uWind: options.uWind,
