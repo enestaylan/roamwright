@@ -223,30 +223,55 @@ test("a fur look's pelt colours the mantle over its shoulders alone, and without
   assert.equal(changed.skirt, 0);
 });
 
-test('a deep cowl hides the face in its shadow: what is seen first from before the head is dark, where a hood shows the face', () => {
+test('a deep cowl hides the face in its shadow: what is seen of the face from before the head is dark, where a hood shows the face', () => {
   const { buildBody } = createFigureBuilder(),
     HOOD = { ...LOOK, garb: 'robe', hood: 0x6a6058, cloak: 0x6a6058, hairStyle: 'bald' };
-  // the frontmost point of the head (the top fifth of the figure) and its colour's brightness, as a share of white
-  const front = body => {
+  // the head's points (the top fifth of the figure), each [x, y, z, brightness as a share of white]
+  const headPoints = body => {
     const p = body.parts.position,
       c = body.parts.color,
-      scale = c instanceof Uint8Array ? 255 : 1;
+      scale = c instanceof Uint8Array ? 255 : 1,
+      stride = c.length / (p.length / 3);
     let top = -Infinity;
     for (let i = 1; i < p.length; i += 3) top = Math.max(top, p[i]);
-    let at = -1;
-    for (let i = 0; i < p.length; i += 3) if (p[i + 1] > top * 0.8 && Math.abs(p[i]) < 0.03 && (at < 0 || p[i + 2] > p[at + 2])) at = i;
-    const stride = c.length / (p.length / 3);
-    return { z: p[at + 2], light: (c[(at / 3) * stride] + c[(at / 3) * stride + 1] + c[(at / 3) * stride + 2]) / (3 * scale) };
+    const out = [];
+    for (let i = 0; i < p.length / 3; i++)
+      if (p[i * 3 + 1] > top * 0.8)
+        out.push([p[i * 3], p[i * 3 + 1], p[i * 3 + 2], (c[i * stride] + c[i * stride + 1] + c[i * stride + 2]) / (3 * scale)]);
+    return out;
   };
-  const hooded = buildBody(HOOD, 7, 0),
-    cowled = buildBody({ ...HOOD, cowl: true }, 7, 0);
-  assert.ok(vertices(cowled) > vertices(hooded), 'a cowl draws its hollow');
-  assert.ok(cowled.parts.position.every(Number.isFinite));
-  const face = front(hooded),
-    hollow = front(cowled);
-  assert.ok(face.light > 0.3, `a hood shows the face (${face.light.toFixed(2)})`);
-  assert.ok(hollow.z >= face.z, 'the cowl reaches past the face');
-  assert.ok(hollow.light < 0.1, `and what is before the face is its dark (${hollow.light.toFixed(2)})`);
+  // the frontmost point near the line from before the head through (0, y)
+  const frontAt = (points, y) =>
+    points.filter(v => Math.abs(v[0]) < 0.03 && Math.abs(v[1] - y) < 0.02).reduce((a, v) => (v[2] > a[2] ? v : a));
+  const hooded = headPoints(buildBody(HOOD, 7, 0)),
+    cowled = headPoints(buildBody({ ...HOOD, cowl: true }, 7, 0));
+  assert.ok(cowled.length > hooded.length, 'a cowl draws its hollow');
+  assert.ok(cowled.every(v => v.every(Number.isFinite)));
+  const nose = frontAt(hooded, hooded.filter(v => Math.abs(v[0]) < 0.03).reduce((a, v) => (v[2] > a[2] ? v : a))[1]);
+  assert.ok(nose[3] > 0.3, `a hood shows the face (${nose[3].toFixed(2)})`);
+  const before = frontAt(cowled, nose[1]);
+  assert.ok(before[2] >= nose[2], 'the cowl reaches past the face');
+  assert.ok(before[3] < 0.1, `and what is before the face is its dark (${before[3].toFixed(2)})`);
+  // the hollow lies in the cowl's mouth: seen from the side or from above, no part of its dark stands before the cloth round it
+  const has = new Set(hooded.map(v => v.slice(0, 3).join())),
+    hollow = cowled.filter(v => v[3] < 0.06 && !has.has(v.slice(0, 3).join())),
+    rest = cowled.filter(v => !hollow.includes(v));
+  assert.ok(hollow.length > 100);
+  for (const [at, near, beside] of [
+    [1, 0.006, () => true], // from the side: the cloth's front at the same height
+    [0, 0.006, (q, d) => q[1] > d[1]], // from above: the cloth's front above, at the same breadth
+  ]) {
+    const proud = hollow.filter(d => {
+      let front = -Infinity;
+      for (const q of rest) if (Math.abs(q[at] - d[at]) < near && beside(q, d)) front = Math.max(front, q[2]);
+      return d[2] > front + 0.001;
+    });
+    assert.equal(
+      proud.length,
+      0,
+      `${proud.length} of the hollow's points stand before the cloth seen ${at ? 'from the side' : 'from above'}`,
+    );
+  }
 });
 
 test('a starved look (gaunt) draws the waist in and wastes the limbs, the bones in deeper relief, on the same skeleton', () => {

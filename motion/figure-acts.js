@@ -317,13 +317,15 @@ const FIGURE_ACTS = {
     [0.12, { ra: -0.96, fr: -2.3, ry: -0.55, nod: -0.04 }],
     [0.875, { ra: -0.94, fr: -2.26, ry: -0.53, nod: -0.02 }],
   ]),
-  // a flat open palm put out to stay or steady another, held there, and drawn back
+  // a flat open palm put out to stay or steady another, held there, and drawn back: low before the chest, the elbow out and the
+  // hand come in to the middle, so on another a pace off it lies on their chest, or on their near upper arm if they stand
+  // side-on, never at their face
   stay: defineAct(
     5.4,
     'right',
     [
-      [0.2, { ra: -1.48, fr: -0.55, ry: -0.55, rz: 0.24, lean: 0.08 }],
-      [0.85, { ra: -1.45, fr: -0.6, ry: -0.55, rz: 0.24, lean: 0.07 }],
+      [0.2, { ra: -0.92, fr: -1.2, ry: -0.95, rz: 0.1, lean: 0.06 }],
+      [0.85, { ra: -0.9, fr: -1.22, ry: -0.95, rz: 0.1, lean: 0.05 }],
     ],
     null,
     null,
