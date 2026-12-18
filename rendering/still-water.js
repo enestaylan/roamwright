@@ -78,31 +78,45 @@ export function seaShore(points, { ground, level, width }, shape = {}) {
   return mouthMost;
 }
 
+/** A lake's plain elliptical shore: how far out of it a place lies, in its radii. */
+const ellipseReach = (lake, x, z) => Math.hypot((x - lake.x) / lake.rx, (z - lake.z) / lake.rz);
+
+/**
+ * @callback LakeReach - How far out of a lake a place lies, in its radii, by the shore its land cut (1 at the shore): a ragged
+ * one is `geometry/ragged-outline.js`'s `lakeReach`. The plain ellipse's when none is given.
+ * @param {number} x - World X.
+ * @param {number} z - World Z.
+ * @returns {number}
+ */
+
 /**
  * How far out of a lake (x, z) lies across a band of its radii: 0 short of the band, 1 past it.
  * @param {{ x: number, z: number, rx: number, rz: number }} lake - The lake.
  * @param {number} x - World X.
  * @param {number} z - World Z.
  * @param {[number, number]} band - In the lake's radii: where the band begins, and where it ends.
+ * @param {LakeReach} [reach] - The lake's shore, where it is not its plain ellipse.
  * @returns {number} 0 to 1.
  */
-export function outOfLake(lake, x, z, [from, to]) {
-  return sstep(from, to, Math.hypot((x - lake.x) / lake.rx, (z - lake.z) / lake.rz));
+export function outOfLake(lake, x, z, [from, to], reach = null) {
+  return sstep(from, to, reach ? reach(x, z) : ellipseReach(lake, x, z));
 }
 
 /**
  * The still water of a lake as one sheet for the open-water material, about the origin: the mesh made of it is set at the lake's
  * middle and level. The sheet is `lakeSheet` of the lake's radii each way, shown whole within `lakeFade[0]` of them and not at all
- * past `lakeFade[1]`, so that its edge lies under the shore and no line shows where the water ends.
+ * past `lakeFade[1]`, so that its edge lies under the shore and no line shows where the water ends. A ragged shore reaches
+ * further out than the ellipse here and there: give its `lakeSheet` wide enough to hold it.
  * @param {{ x: number, z: number, rx: number, rz: number }} lake - The lake.
  * @param {Partial<typeof STILL_WATER_SHAPE>} [shape] - Changes to {@link STILL_WATER_SHAPE}.
+ * @param {LakeReach} [reach] - The lake's shore, where it is not its plain ellipse: the sheet fades by it.
  * @returns {THREE.BufferGeometry}
  */
-export function lakeSheet(lake, shape = {}) {
+export function lakeSheet(lake, shape = {}, reach = null) {
   const { lakeSheet: sheet, lakeSegments: segments, lakeFade: fade } = { ...STILL_WATER_SHAPE, ...shape };
   return partSheet(
     waterPlane(lake.rx * 2 * sheet, lake.rz * 2 * sheet, segments, segments),
-    (x, z) => 1 - outOfLake(lake, lake.x + x, lake.z + z, fade),
+    (x, z) => 1 - outOfLake(lake, lake.x + x, lake.z + z, fade, reach),
   );
 }
 
@@ -111,12 +125,13 @@ export function lakeSheet(lake, shape = {}) {
  * radii: whole over its channel, gone well out on the lake.
  * @param {{ x: number, z: number, rx: number, rz: number, level: number }} lake - The lake the river runs into.
  * @param {Partial<typeof STILL_WATER_SHAPE>} [shape] - Changes to {@link STILL_WATER_SHAPE}.
+ * @param {LakeReach} [reach] - The lake's shore, where it is not its plain ellipse.
  * @returns {{ still: number, fadeAt: (x: number, z: number) => number }} The still water's level, and the visible share of a
  *   ribbon at a place (1 to 0): what {@link streamIntoStill} takes.
  */
-export function intoLake(lake, shape = {}) {
+export function intoLake(lake, shape = {}, reach = null) {
   const { ribbonFade } = { ...STILL_WATER_SHAPE, ...shape };
-  return { still: lake.level, fadeAt: (x, z) => outOfLake(lake, x, z, ribbonFade) };
+  return { still: lake.level, fadeAt: (x, z) => outOfLake(lake, x, z, ribbonFade, reach) };
 }
 
 /**
