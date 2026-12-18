@@ -60,8 +60,8 @@ export {
 } from './ground-square.js';
 export { cityRingArrays, cityRingGeometry, createCityRing } from './city-ring.js';
 export { createFarTerrain, FAR_TERRAIN_KINDS } from './far-terrain.js';
-export { createLandWaters, LAND_WATERS_SHAPE, lakeReach, riverWalls } from './land-waters.js';
-export { RAGGED_OUTLINE, RAGGED_PATCH, createRaggedPatches, raggedBound, raggedReach } from './ragged-outline.js';
+export { createLandWaters, LAND_WATERS_SHAPE, riverWalls } from './land-waters.js';
+export { RAGGED_OUTLINE, RAGGED_PATCH, createRaggedPatches, lakeReach, raggedBound, raggedReach } from './ragged-outline.js';
 export { createEarthworks } from './land-earthworks.js';
 export { createDitchedGround } from './land-ditches.js';
 export { createLandSwells, SWELL_DEFAULTS } from './land-swells.js';

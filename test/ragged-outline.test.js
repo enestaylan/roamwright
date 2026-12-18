@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createLandWaters, lakeReach } from '../geometry/land-waters.js';
+import { createLandWaters, LAND_WATERS_SHAPE } from '../geometry/land-waters.js';
 import { MELT_LOOK, mountainGround } from '../geometry/mountain-climate.js';
-import { RAGGED_PATCH, createRaggedPatches, raggedBound, raggedReach } from '../geometry/ragged-outline.js';
+import { RAGGED_PATCH, createRaggedPatches, lakeReach, raggedBound, raggedReach } from '../geometry/ragged-outline.js';
 import { createNoise } from '../math/noise.js';
 import { lakeSheet, outOfLake, STILL_WATER_SHAPE } from '../rendering/still-water.js';
 
@@ -121,7 +121,7 @@ test("a lake's basin, waterside and sheet follow one ragged shore", () => {
     lake = { id: 'mere', x: 0, z: 0, rx: 200, rz: 140, level: 10, depth: 6, ragged: 0.3 },
     waters = createLandWaters({ vnoise, site });
   waters.layOut({ rivers: [], lakes: [lake], sea: 0, fordOf: () => undefined });
-  const reach = (x, z) => lakeReach(lake, x, z, { noise: vnoise });
+  const reach = (x, z) => lakeReach(lake, x, z, { noise: vnoise, ragged: LAND_WATERS_SHAPE.lakeRagged });
   // along rays the carved ground crosses the water where the ragged shore lies, not on the ellipse
   let off = 0;
   for (let i = 0; i < 72; i++) {

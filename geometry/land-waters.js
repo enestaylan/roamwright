@@ -18,7 +18,7 @@
  */
 
 import { spacedCurve } from '../math/curve.js';
-import { raggedReach } from './ragged-outline.js';
+import { lakeReach } from './ragged-outline.js';
 import { lerp, sstep } from '../math/scalar.js';
 import { nearestPathPoint, pathBox, pathSections } from './path-field.js';
 
@@ -68,7 +68,7 @@ import { nearestPathPoint, pathBox, pathSections } from './path-field.js';
  * @property {number} level - The level of its water.
  * @property {number} depth - Metres deep at its middle.
  * @property {number} [ragged] - How far its shore wanders in and out, as a share of its radii: broad lobes, the bays and points on
- *   them and small inlets on those ({@link lakeReach}).
+ *   them and small inlets on those (ragged-outline.js `lakeReach`).
  * @property {boolean} [bare] - Nothing grows on its shore.
  * @property {boolean} [pit] - It lies in a quarried pit: a beach on the floor, and the wall standing at the water.
  * @property {{ x: number, z: number, r: number, y: number }[]} [shelves] - Raised shelves in a lake bed, including exposed islands.
@@ -457,26 +457,6 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     return c.level(Math.min(1, near.t / c.mouthT));
   }
   return { layOut, carve, found, bankDistance, onDryBank, watersideAt, levelAt, channels };
-}
-
-/** The noise seed of every lake's shore: lakes lie apart, so each reads its own stretch of the noise. */
-const LAKE_SEED = 306;
-
-/**
- * How far out of a lake a place lies, in the lake's radii, its shore ragged (ragged-outline.js): under 1 in its water, 1 at its
- * shore. The land's basins are cut by it, and a world fades the lake's sheet of water by it (`still-water.js` `lakeSheet`), so the
- * water ends under the same shore.
- * @param {Lake} lake - The lake.
- * @param {number} x - World X.
- * @param {number} z - World Z.
- * @param {object} options
- * @param {(x: number, z: number, seed: number) => number} options.noise - The same seeded value noise the land's waters take.
- * @param {number} [options.far] - Past this the caller reads nothing: a place surely further out is given back unwarped.
- * @param {number} [options.ragged] - How far a shore wanders when the lake does not say ({@link LAND_WATERS_SHAPE}'s `lakeRagged`).
- * @returns {number} The distance in radii.
- */
-export function lakeReach(lake, x, z, { noise, far = Infinity, ragged = LAND_WATERS_SHAPE.lakeRagged }) {
-  return raggedReach(lake, x, z, lake.ragged ?? ragged, { noise, seed: LAKE_SEED, far });
 }
 
 /**

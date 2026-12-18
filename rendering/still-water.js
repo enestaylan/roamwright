@@ -83,7 +83,7 @@ const ellipseReach = (lake, x, z) => Math.hypot((x - lake.x) / lake.rx, (z - lak
 
 /**
  * @callback LakeReach - How far out of a lake a place lies, in its radii, by the shore its land cut (1 at the shore): a ragged
- * one is `geometry/land-waters.js`'s `lakeReach`. The plain ellipse's when none is given.
+ * one is `geometry/ragged-outline.js`'s `lakeReach`. The plain ellipse's when none is given.
  * @param {number} x - World X.
  * @param {number} z - World Z.
  * @returns {number}

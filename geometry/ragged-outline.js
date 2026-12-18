@@ -116,6 +116,27 @@ export function raggedBound(shape, reach, wander, outline = RAGGED_OUTLINE) {
   return reach / (1 - (1 - curl) * wander) + (curl * wander * mean) / Math.min(shape.rx, shape.rz);
 }
 
+/** The noise seed of every lake's shore: lakes lie apart, so each reads its own stretch of the noise. */
+const LAKE_SEED = 306;
+
+/**
+ * How far out of a lake a place lies, in the lake's radii, its shore ragged: under 1 in its water, 1 at its shore. A land's basins
+ * are cut by it (`land-waters.js`), and a world fades the lake's sheet of water by it (`still-water.js` `lakeSheet`), so the water
+ * ends under the same shore.
+ * @param {{ x: number, z: number, rx: number, rz: number, ragged?: number }} lake - The lake: its middle, radii and how far its
+ *   shore wanders, as a share of its radii.
+ * @param {number} x - World X.
+ * @param {number} z - World Z.
+ * @param {object} options
+ * @param {(x: number, z: number, seed: number) => number} options.noise - The same seeded value noise the land's waters take.
+ * @param {number} options.ragged - How far a shore wanders when the lake does not say (`land-waters.js` `LAND_WATERS_SHAPE.lakeRagged`).
+ * @param {number} [options.far] - Past this the caller reads nothing: a place surely further out is given back unwarped.
+ * @returns {number} The distance in radii.
+ */
+export function lakeReach(lake, x, z, { noise, ragged, far = Infinity }) {
+  return raggedReach(lake, x, z, lake.ragged ?? ragged, { noise, seed: LAKE_SEED, far });
+}
+
 /**
  * Snow or ice lying on ragged patches: where a place lies in them and how thin and dirty its snow is there.
  * @param {object} options
