@@ -168,7 +168,7 @@ test('turn-queue.sh quiet helpers: write pid, block while live, never let anothe
   assert.ok(!fs.existsSync(quiet));
 });
 
-test('ios-sim.sh: records pid in SIM_QUIET_FILE, breaks stale quiet+turn locks after kill -9 without a wait, and respects live holders', async t => {
+test('ios-sim.sh: records pid in SIM_QUIET_FILE, breaks stale quiet+turn locks after kill -9 before its wait runs out, and respects live holders', async t => {
   const root = sandbox(t, 'rw-stale-sim-');
   const repo = path.join(root, 'repo');
   const bin = path.join(root, 'bin');
@@ -246,7 +246,8 @@ exit 0
   assert.ok(fs.existsSync(quiet) && fs.existsSync(turn));
 
   // Speed up sleep for the recovery run. It is allowed 5 s for the turn: a stale lock left standing would have it wait
-  // that out and fail, so its clean end and the notices prove both locks were broken as it looked.
+  // that out and fail, so its clean end and the notices prove both locks were broken without that wait, whatever a
+  // loaded Mac made of the time.
   stub('sleep', '#!/bin/sh\n/bin/sleep 0.02\n');
   const next = spawnSync('sh', [IOS_SIM, 'location/test', '1', 'second', 'medium'], {
     encoding: 'utf8',
