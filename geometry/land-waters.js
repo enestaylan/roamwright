@@ -18,6 +18,7 @@
  */
 
 import { spacedCurve } from '../math/curve.js';
+import { raggedReach } from './ragged-outline.js';
 import { lerp, sstep } from '../math/scalar.js';
 import { nearestPathPoint, pathBox, pathSections } from './path-field.js';
 
@@ -66,7 +67,8 @@ import { nearestPathPoint, pathBox, pathSections } from './path-field.js';
  * @property {number} rz - Radius along Z in metres.
  * @property {number} level - The level of its water.
  * @property {number} depth - Metres deep at its middle.
- * @property {number} [ragged] - How far its shore wanders in and out, as a share of its radii, with finer bays on the broad ones.
+ * @property {number} [ragged] - How far its shore wanders in and out, as a share of its radii: broad lobes, the bays and points on
+ *   them and small inlets on those ({@link lakeReach}).
  * @property {boolean} [bare] - Nothing grows on its shore.
  * @property {boolean} [pit] - It lies in a quarried pit: a beach on the floor, and the wall standing at the water.
  * @property {{ x: number, z: number, r: number, y: number }[]} [shelves] - Raised shelves in a lake bed, including exposed islands.
@@ -110,8 +112,6 @@ export const LAND_WATERS_SHAPE = {
   shelfEdge: 3,
   /** How far a lake's shore wanders in and out, as a share of its radii, unless the lake says. */
   lakeRagged: 0.2,
-  /** Of a lake's own raggedness, how far its finer bays reach. */
-  fineRagged: 0.6,
   /** A gorge's walls, where the land stands higher than its rim, climb this many metres for each metre further out. */
   gorgeSteep: 1.6,
   /** Metres the land must stand over the sea before a gorge's tableland raises it: the shore itself is never raised, so the
@@ -178,7 +178,6 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     siltUp: SILT_UP,
     shelfEdge: SHELF_EDGE,
     lakeRagged: LAKE_RAGGED,
-    fineRagged: FINE_RAGGED,
     gorgeSteep: GORGE_STEEP,
     gorgeShore: GORGE_SHORE,
     chasmEdge: CHASM_EDGE,
@@ -288,17 +287,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     for (let i = 0; i < lakes.length; i++) {
       // a lake lies in a shallow basin
       const K = lakes[i],
-        kFar = Math.hypot((x - K.x) / K.rx, (z - K.z) / K.rz),
-        ragged = K.ragged ?? LAKE_RAGGED,
-        // its ragged shore, worked out only near it: broad bays and points, and for a lake that names its own (`ragged`) finer ones on them
-        kr =
-          kFar < 2.2
-            ? kFar *
-              (1 -
-                ragged / 2 +
-                ragged * vnoise(x * 0.008, z * 0.008, 306) +
-                (K.ragged ?? 0) * FINE_RAGGED * (vnoise(x * 0.03, z * 0.03, 307) - 0.5))
-            : kFar;
+        kr = lakeReach(K, x, z, { noise: vnoise, far: K.pit ? PIT_BEACH[1] + 1 : 1.9, ragged: LAKE_RAGGED });
       if (K.pit) {
         // a lake in a quarried pit: a basin sunk into the floor with a short beach of silt round it, where it meets the wall lapping
         // at its foot as a cliff, and never raising the ground round it
@@ -452,7 +441,8 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
   // How near water a place is, 0..1: the banks of the rivers and the shores of the lakes (not of a bare one, where nothing grows).
   function watersideAt(x, z) {
     let wet = 0;
-    for (const K of lakes) if (!K.bare) wet = Math.max(wet, sstep(1.7, 1.05, Math.hypot((x - K.x) / K.rx, (z - K.z) / K.rz)));
+    for (const K of lakes)
+      if (!K.bare) wet = Math.max(wet, sstep(1.7, 1.05, lakeReach(K, x, z, { noise: vnoise, far: 1.7, ragged: LAKE_RAGGED })));
     for (const c of channels)
       if (nearestPathPoint(c, x, z, REACH, near)) {
         const hw = c.width * 0.5;
@@ -467,6 +457,26 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     return c.level(Math.min(1, near.t / c.mouthT));
   }
   return { layOut, carve, found, bankDistance, onDryBank, watersideAt, levelAt, channels };
+}
+
+/** The noise seed of every lake's shore: lakes lie apart, so each reads its own stretch of the noise. */
+const LAKE_SEED = 306;
+
+/**
+ * How far out of a lake a place lies, in the lake's radii, its shore ragged (ragged-outline.js): under 1 in its water, 1 at its
+ * shore. The land's basins are cut by it, and a world fades the lake's sheet of water by it (`still-water.js` `lakeSheet`), so the
+ * water ends under the same shore.
+ * @param {Lake} lake - The lake.
+ * @param {number} x - World X.
+ * @param {number} z - World Z.
+ * @param {object} options
+ * @param {(x: number, z: number, seed: number) => number} options.noise - The same seeded value noise the land's waters take.
+ * @param {number} [options.far] - Past this the caller reads nothing: a place surely further out is given back unwarped.
+ * @param {number} [options.ragged] - How far a shore wanders when the lake does not say ({@link LAND_WATERS_SHAPE}'s `lakeRagged`).
+ * @returns {number} The distance in radii.
+ */
+export function lakeReach(lake, x, z, { noise, far = Infinity, ragged = LAND_WATERS_SHAPE.lakeRagged }) {
+  return raggedReach(lake, x, z, lake.ragged ?? ragged, { noise, seed: LAKE_SEED, far });
 }
 
 /**
