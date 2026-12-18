@@ -16,8 +16,9 @@ const shareGLSL = p => `${shareStep(p)}.0`;
  * 2.6 m, small windows low down and larger ones above, its door and shop front in their bays on the front, each window's size,
  * screen, bars, shutters and lamp from its rolls (window-dress.js); and a room on its roof as roofRoom builds it, a door and a
  * window on its front and perhaps one on either side. A GLSL statement block for facadeColorGLSL's wall branch: reads `along`,
- * `wy`, `hgt`, `halfW`, `dFace` and the decoded dress (`dZ`, `dKey`, `dN`, `dShut`, `dLitStep`, `dStepA`, `dBlank`), writes
- * `diffuseColor`, `gH`, `gWin`, `gLit`, `gWarm`, `gPower`, `gTint`; `${winWeight}` is left for the caller to fill.
+ * `wy`, `hgt`, `halfW`, `dFace` and the decoded dress (`dZ`, `dKey`, `dN`, `dShut`, `dLitStep`, `dStepA`, `dBlank`, and `dSide`: a
+ * face beside a tower of six faces' front leaves its upper windows out by a side's share, though it takes the front's rolls),
+ * writes `diffuseColor`, `gH`, `gWin`, `gLit`, `gWarm`, `gPower`, `gTint`; `${winWeight}` is left for the caller to fill.
  */
 export const courtyardWindowsGLSL = `/* glsl */
         bool room = dLay == 3u;
@@ -45,7 +46,7 @@ export const courtyardWindowsGLSL = `/* glsl */
           }
         } else if (ground && front && k == doorBay) doorR = 0.7;
         else if (ground && front && ((dZ >> 5u) & 1u) == 1u && k == mod(doorBay + 1.0, nc)) shop = true;
-        else if (!dressUnder(dressRoll(dKey, dFace, ir, ik, DRESS_SKIP), ground || dFace > 1 ? ${shareGLSL(0.45)} : ${shareGLSL(0.15)})) {
+        else if (!dressUnder(dressRoll(dKey, dFace, ir, ik, DRESS_SKIP), ground || dFace > 1 || dSide > 0.5 ? ${shareGLSL(0.45)} : ${shareGLSL(0.15)})) {
           ww = ground ? 0.45 + dressFraction(dressRoll(dKey, dFace, ir, ik, DRESS_WIDTH)) * 0.2
                       : 0.6 + dressFraction(dressRoll(dKey, dFace, ir, ik, DRESS_WIDTH)) * 0.35;
           wh = ground ? 0.55 + dressFraction(dressRoll(dKey, dFace, ir, ik, DRESS_HEIGHT)) * 0.2

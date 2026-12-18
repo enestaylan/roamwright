@@ -22,6 +22,19 @@ export const TOWN_HOUSE_METRICS = Object.freeze({
   towerLift: 3,
   towerCorbels: 1.15,
 });
+/**
+ * A round tower of stone (the house kit's form `round`), as its near build raises it and a town's far version draws it: a drum
+ * of sixteen facets with four windows to a storey, a quarter turn apart, a door at the foot and a conical roof.
+ */
+export const ROUND_TOWER = Object.freeze({
+  radius: 0.36, // the drum's radius, as a share of the spec's width
+  lift: 5, // metres the tower stands over the spec's height
+  storey: 3.3, // metres: about how high a storey stands
+  leastStoreys: 2,
+  facets: 16, // the drum's facets, each one window's place
+  stagger: 2, // how many facets an odd storey's ring of windows is turned on from the one below it
+  lights: 3, // the lamplights a window takes its light from
+});
 /** A bit for each kind of {@link KIT_KEYS}, in its order: every kind wanted. */
 export const EVERY_KIND = (1 << KIT_KEYS.length) - 1;
 /**

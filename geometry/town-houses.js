@@ -8,6 +8,7 @@
  */
 
 import { mulberry32, pickR as defaultPick } from '../math/random.js';
+import { dim } from '../math/color.js';
 import { clamp } from '../math/scalar.js';
 import { C as defaultColor } from './primitives.js';
 import { galleryParts as defaultGalleryParts, WIND_TOWER_HEIGHT } from './house-kit-courtyard-roof.js';
@@ -15,7 +16,7 @@ import { HOUSE } from './town-plan.js';
 import { PITCHED_DEFAULTS } from './town-pitched.js';
 import { burnHouse } from './town-burned.js';
 import { builtDomeForm } from './house-kit-dome.js';
-import { TOWN_HOUSE_METRICS } from './house-kit-frame.js';
+import { ROUND_TOWER, TOWN_HOUSE_METRICS } from './house-kit-frame.js';
 import { ROOF_ROOM } from './window-dress.js';
 
 export { TOWN_HOUSE_METRICS };
@@ -300,7 +301,8 @@ export function createTownHouses({
 
   // The far version of a pitched house: its walls to the eaves, and its gabled roof with the gable ends in the walls' colour,
   // its hipped roof, or its dome; a chimney stack where it has one; a round house's drum under its dome or cone. A square tower (the house kit's `tower`: a body four
-  // fifths of its footprint, three metres taller, under a pyramid roof) for a hold placed with `placeHouse`.
+  // fifths of its footprint, three metres taller, under a pyramid roof) for a hold placed with `placeHouse`, and a round tower
+  // (the house kit's `round`) for a spec of that form, its drum dressed as the near tower's windows.
   function farPitched(town, s, x, y, z, rot) {
     const base = y - 1.8 - (s.found || 0);
     if (s.form === 'tower') {
@@ -310,6 +312,16 @@ export function createTownHouses({
       return [
         town.add('box', x, base, z, tw, top - base, td, rot, s.col, 0, 0, 0, dressOf(s, 0, y - base)),
         town.add('pyr', x, top, z, tw + HIP_OVERHANG, s.rise, td + HIP_OVERHANG, rot, s.rc),
+      ];
+    }
+    if (s.form === 'round') {
+      // a round tower (the house kit's): its drum of sixteen facets, dressed as the windows its near build turns round it, under
+      // its cone
+      const across = s.w * 2 * ROUND_TOWER.radius,
+        top = y + s.h + ROUND_TOWER.lift;
+      return [
+        town.add('cyl16', x, base, z, across, top - base, across, rot, dim(s.col, 0.86), 0, 0, 0, dressOf(s, 0, y - base)),
+        town.add('cone', x, top, z, across + HIP_OVERHANG, s.rise, across + HIP_OVERHANG, rot, s.rc),
       ];
     }
     if (s.cap) {

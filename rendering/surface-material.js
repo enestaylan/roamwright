@@ -29,12 +29,13 @@ import {
   weatheredWallGLSL,
 } from './surface-snippets.js';
 
-// A wall's window dressing (window-dress.js), one to each instance: a town's far house shows the windows its near build lays.
+// A wall's window dressing (window-dress.js), one to each instance: a town's far house shows the windows its near build lays. A
+// wall's mesh carries a round tower's openings (aDressDrum) only where one stands; the others read zeros, which none looks at.
 const WALL_DRESS_ASSIGN = `
         #ifdef USE_INSTANCING
-          vDress = aDress; vDressFront = aDressFront;
+          vDress = aDress; vDressFront = aDressFront; vDressDrum = aDressDrum;
         #else
-          vDress = vec4(0.0); vDressFront = 0.0;
+          vDress = vec4(0.0); vDressFront = 0.0; vDressDrum = vec3(0.0);
         #endif
 `;
 const DEFAULT_WALL_NIGHT = 0.6;
@@ -347,7 +348,7 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
             : '') +
           (hasWallTag ? '\nattribute float aTag; varying float vWy;' : '') +
           (isWall
-            ? '\nattribute vec4 aDress; attribute float aDressFront; flat varying vec4 vDress; flat varying float vDressFront;'
+            ? '\nattribute vec4 aDress; attribute float aDressFront; attribute vec3 aDressDrum; flat varying vec4 vDress; flat varying float vDressFront; flat varying vec3 vDressDrum;'
             : '') +
           (o.skin ? '\nattribute float aTag; varying float vSk;' + (o.tagSteps ? '' : skinPat.vertexDeclarations) : '') +
           (useLamp ? '\nuniform sampler2D uLampMap; uniform vec4 uLampR; uniform float uNight; varying float vLamp;' : ''),
@@ -379,7 +380,7 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
         projectedVaryings +
         (leaf ? ' varying float vLeaf; varying vec3 vCard; uniform float uSunLight; uniform sampler2D uLeafCards;' : '') +
         (hasWallTag ? ' varying float vWy;' : '') +
-        (isWall ? ' flat varying vec4 vDress; flat varying float vDressFront;\n' + WINDOW_DRESS_GLSL : '') +
+        (isWall ? ' flat varying vec4 vDress; flat varying float vDressFront; flat varying vec3 vDressDrum;\n' + WINDOW_DRESS_GLSL : '') +
         (useLamp ? ' varying float vLamp;' : '') +
         (useCityLight ? ' uniform sampler2D uLampMap;' : '') +
         (roof ? LOW_LIGHT_REFLECTANCE : '') +

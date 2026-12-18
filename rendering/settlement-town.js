@@ -5,12 +5,14 @@ import * as THREE from 'three';
 import { GB, geometryView, meshOf } from '../geometry/builder.js';
 import { TRS } from '../geometry/primitives.js';
 import { createInstanceVisibility } from '../geometry/instance-visibility.js';
-import { FAR_DRESS_ATTRIBUTES } from '../geometry/window-dress.js';
+import { DRUM_DRESS_ATTRIBUTE, FAR_DRESS_ATTRIBUTES } from '../geometry/window-dress.js';
 
-const DRESS_NAMES = new Set(FAR_DRESS_ATTRIBUTES.map(([name]) => name));
+const DRESSED = FAR_DRESS_ATTRIBUTES.length; // the numbers of a dressing that every dressed wall carries
+const DRESS_NAMES = new Set([...FAR_DRESS_ATTRIBUTES, DRUM_DRESS_ATTRIBUTE].map(([name]) => name));
 
-/** The kinds of a town's parts, each one of the unit shapes. */
-export const TOWN_PARTS = ['box', 'cyl', 'prism', 'eaves', 'gable', 'pyr', 'cone', 'dome'];
+/** The kinds of a town's parts, each one of the unit shapes; a box, a drum and a round tower's drum of sixteen facets are walls. */
+export const TOWN_PARTS = ['box', 'cyl', 'cyl16', 'prism', 'eaves', 'gable', 'pyr', 'cone', 'dome'];
+const isWall = type => type === 'box' || type === 'cyl' || type === 'cyl16';
 
 // A town's view of a unit shape lets go of what is its own (its walls' dressing, its binding states) and keeps the shape's
 // arrays, which every town draws: it drops them before it is disposed, as disposing lets go of what a geometry holds.
@@ -34,7 +36,9 @@ function releaseView(geometry) {
  * shows them again; `setFar(far)` shows the mesh for the distance in place of its parts. `Town.all` is `towns`.
  * `release()` removes a town and its rows from that list and lets go what is the town's own; `Town.releaseParent(parent)`
  * releases those raised under it, directly or within a group of its own. A wall (box or cylinder) carries its window dressing
- * (window-dress.js's FAR_DRESS_ATTRIBUTES, instance attributes the wall material's facade reads), given to `add`.
+ * (window-dress.js's FAR_DRESS_ATTRIBUTES, instance attributes the wall material's facade reads), given to `add`; a round
+ * tower's drum (a `cyl16` dressed as one) carries its openings' plan too (window-dress.js's DRUM_DRESS_ATTRIBUTE), on the
+ * meshes of a town where one stands.
  */
 export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) {
   const _cc = new THREE.Color();
@@ -77,7 +81,7 @@ export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) 
     build(parent) {
       for (const type in this.items) {
         const list = this.items[type],
-          wall = type === 'box' || type === 'cyl',
+          wall = isWall(type),
           slots = (this.slots[type] = new Array(list.length));
         for (let k = 0; k < (wall ? this.wallMats.length : 1); k++) {
           const material = wall ? this.wallMats[k] : type === 'gable' ? gableMaterial() : this.roofMat;
@@ -88,24 +92,30 @@ export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) 
           const geo = geometryView(shapes[type]);
           if (material.vertexColors && !geo.attributes.color) geo.setAttribute('color', whiteOf(shapes[type]));
           const im = new THREE.InstancedMesh(geo, material, count);
-          // a wall's window dressing (FAR_DRESS_ATTRIBUTES): zeros, the facade's own grid, where it has no near house to follow
-          const dress = wall ? FAR_DRESS_ATTRIBUTES.map(([, size]) => new Float32Array(count * size)) : null;
+          // a wall's window dressing (FAR_DRESS_ATTRIBUTES): zeros, the facade's own grid, where it has no near house to follow;
+          // and a round tower's openings (DRUM_DRESS_ATTRIBUTE), held only by the meshes of a town where one stands
+          const dress = wall ? FAR_DRESS_ATTRIBUTES.map(([, size]) => new Float32Array(count * size)) : null,
+            [drumName, drumSize] = DRUM_DRESS_ATTRIBUTE,
+            drum = wall && list.some(b => b.dress?.length > DRESSED) ? new Float32Array(count * drumSize) : null;
           let n = 0;
           for (let i = 0; i < list.length; i++) {
             const b = list[i];
             if (wall && (b.wall || 0) !== k) continue;
             im.setMatrixAt(n, TRS(b.x, b.y, b.z, b.sx, b.sy, b.sz, b.ry, b.rx, b.rz));
             im.setColorAt(n, _cc.setRGB(b.col[0], b.col[1], b.col[2]));
-            if (b.dress)
+            if (b.dress) {
               for (let a = 0, from = 0; a < dress.length; a++) {
                 const size = FAR_DRESS_ATTRIBUTES[a][1];
                 for (let c = 0; c < size; c++) dress[a][n * size + c] = b.dress[from + c] ?? 0;
                 from += size;
               }
+              for (let c = 0; c < drumSize; c++) drum[n * drumSize + c] = b.dress[DRESSED + c] ?? 0;
+            }
             slots[i] = { show: null, id: n++ };
           }
           if (dress)
             FAR_DRESS_ATTRIBUTES.forEach(([name, size], a) => geo.setAttribute(name, new THREE.InstancedBufferAttribute(dress[a], size)));
+          if (drum) geo.setAttribute(drumName, new THREE.InstancedBufferAttribute(drum, drumSize));
           im.castShadow = im.receiveShadow = true;
           im.matrixAutoUpdate = false;
           const show = createInstanceVisibility(im);

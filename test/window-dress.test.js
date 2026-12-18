@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createHouseKit, createUnitShapes } from '../index.js';
 import { EVERY_KIND, KIT_KEYS } from '../geometry/house-kit-frame.js';
@@ -6,18 +7,24 @@ import {
   BOARDS,
   DRESS_FOOT,
   DRESS_LAYOUT,
+  DRESS_SHAPE,
   DRESS_SALT,
   dressKey,
   dressRoll,
+  DRUM_DRESS_ATTRIBUTE,
+  DRUM_WINDOW_LIGHT,
   FAR_DRESS_ATTRIBUTES,
   NO_DOOR_FACE,
+  packDrumDress,
   packFarDress,
   ROOF_ROOM,
   rollUnder,
   shareStep,
+  unpackDrumDress,
   unpackFarDress,
   WINDOW_DRESS_GLSL,
 } from '../geometry/window-dress.js';
+import { ROUND_TOWER } from '../geometry/house-kit-frame.js';
 import { createTownHouses } from '../geometry/town-houses.js';
 
 const shapes = createUnitShapes();
@@ -70,6 +77,7 @@ test("a far wall's dressing packs into four floats exact under 2^24 and reads ba
   assert.equal(d.blank, 0b1010);
   assert.equal(d.litStep, shareStep(0.3));
   assert.equal(d.stepA, shareStep(0.4));
+  assert.deepEqual([d.shape, d.side], [DRESS_SHAPE.faces, false]);
   for (let c = 0; c < 3; c++) assert.ok(Math.abs(d.shutters[c] - [0.03, 0.07, 0.06][c]) < 0.01);
   assert.deepEqual([d.window, d.center, d.bay, d.arch, d.lite], [null, false, false, false, false], 'no size or front of its own');
   // a body house's window size (cm) and its front's openings ride in the fifth number
@@ -83,6 +91,34 @@ test("a far wall's dressing packs into four floats exact under 2^24 and reads ba
   assert.deepEqual([f.window, f.center, f.bay, f.arch, f.lite], [[0.89, 2.2], true, true, true, true]);
   assert.equal(unpackFarDress(packFarDress({ key: 1 })).shutters, null, 'no shutters');
   assert.equal(unpackFarDress(packFarDress({ key: 1 })).doorFace, NO_DOOR_FACE);
+  // a drum's shape rides above the storeys, a side face's mark above the shares, and neither moves another field
+  const plain = packFarDress({ key: 7, layout: DRESS_LAYOUT.courtyard, storeys: 5, lit: 0.3, shareA: 0.4 }),
+    shaped = unpackFarDress(
+      packFarDress({ key: 7, layout: DRESS_LAYOUT.courtyard, storeys: 5, lit: 0.3, shareA: 0.4, shape: DRESS_SHAPE.drum, side: true }),
+    );
+  assert.deepEqual(
+    [shaped.shape, shaped.side, shaped.storeys, shaped.litStep, shaped.stepA, shaped.key],
+    [DRESS_SHAPE.drum, true, 5, shareStep(0.3), shareStep(0.4), 7],
+  );
+  assert.ok(plain[1] < 2 ** 21 && plain[3] < 2 ** 21, 'a flat wall leaves those bits clear');
+});
+
+test("a drum's openings pack into three floats exact under 2^24 and read back", () => {
+  const lights = [];
+  for (let i = 0; i < 8; i++) for (let q = 0; q < 4; q++) lights.push(i === 0 && q === 2 ? DRUM_WINDOW_LIGHT.none : (i * 4 + q) % 5);
+  const packed = packDrumDress({ first: 13, lights });
+  assert.equal(packed.length, DRUM_DRESS_ATTRIBUTE[1]);
+  for (const v of packed) assert.ok(Number.isInteger(v) && v >= 0 && v < 2 ** 24 && Math.fround(v) === v);
+  const d = unpackDrumDress(packed);
+  assert.equal(d.first, 13);
+  assert.deepEqual(d.lights.slice(0, 32), lights);
+  // a dark window of the ground storey stands; where one was left out, none does
+  assert.equal(
+    unpackDrumDress(packDrumDress({ first: 0, lights: [0, 1, 0, 2] }))
+      .lights.slice(0, 4)
+      .join(),
+    [0, 1, 0, 2].join(),
+  );
 });
 
 test('the GLSL twin names every salt and hashes as the JavaScript does', () => {
@@ -210,7 +246,173 @@ test("a body house's far wall follows the body its form lays: storeys, door, sho
   const arch = unpackFarDress(kit.farDress({ ...base, arch: true, loadingBay: true }, 0, 1.8));
   assert.deepEqual([arch.arch, arch.bay, arch.doorFace], [true, false, NO_DOOR_FACE], 'an arch takes the bay');
   // a form that lays no body the far wall can follow is not dressed
-  assert.equal(kit.farDress({ ...base, form: 'round' }), null);
+  for (const form of ['roundhouse', 'longhouse', 'shack']) assert.equal(kit.farDress({ ...base, form }), null, form);
+});
+
+// The bytes of the kit's round tower for twenty-four specs, as its near build makes them (house-kit-forms.js's kitRound): the
+// record is of the build before its openings were planned apart for its far version to draw, and must not move.
+function roundTowerBytes() {
+  const style = {
+    material: 'stone',
+    storey: 3,
+    timber: 0.2,
+    jetty: 0.3,
+    shutters: 0.5,
+    shops: 0.2,
+    balconies: 0,
+    windowW: 0.8,
+    windowH: 1.2,
+    frame: 0x45311f,
+    door: 0x2f2016,
+    trim: 0xa89c86,
+  };
+  const kit = createHouseKit({ shapes, styles: { town: style } }),
+    hash = createHash('sha256');
+  for (let i = 0; i < 24; i++) {
+    const B = kit.kitNew();
+    kit.genHouse(B, {
+      x: i * 7.3,
+      y: 0.5,
+      z: (i % 5) * 11.1,
+      w: 7 + (i % 6) * 1.7,
+      d: 8,
+      h: 4 + (i % 7) * 2.1,
+      rot: i * 0.7,
+      style: 'town',
+      form: 'round',
+      seed: (i * 2654435761) | 0,
+      col: [0.6, 0.5, 0.4],
+      rc: [0.5, 0.2, 0.15],
+      rise: 3,
+      litP: i % 4 ? 0.32 : 0,
+    });
+    for (const kind of KIT_KEYS) {
+      const parts = B[kind].parts(true);
+      for (const array of Array.isArray(parts) ? parts : Object.values(parts))
+        if (ArrayBuffer.isView(array)) hash.update(Buffer.from(array.buffer, array.byteOffset, array.byteLength));
+    }
+  }
+  return hash.digest('hex');
+}
+
+test("a round tower's near build makes the bytes it made before its openings were planned", () => {
+  assert.equal(roundTowerBytes(), '538d6232d0fc83355426907824773f266e357066a39b4f5df2e17eddb7b9d6fd');
+});
+
+// The windows a round tower's near build raises, read from its glass: by storey and facet, each with its light.
+function nearWindows(kit, spec) {
+  const glass = KIT_KEYS.indexOf('glass'),
+    parts = kit.housesFromSpecs([spec], []).kits[glass],
+    size = parts.color.length / (parts.position.length / 3),
+    scale = parts.color.BYTES_PER_ELEMENT === 1 ? 255 : 1,
+    storeyHeight =
+      (spec.h + ROUND_TOWER.lift) / Math.max(ROUND_TOWER.leastStoreys, Math.round((spec.h + ROUND_TOWER.lift) / ROUND_TOWER.storey)),
+    windows = new Map();
+  for (let v = 0; v < parts.position.length / 3; v++) {
+    const red = parts.color[v * size] / scale,
+      blue = parts.color[v * size + 2] / scale;
+    if (red > 0.2 && red < 0.9) continue; // the dimmer pane under a lit one
+    const light =
+        red < 0.2 ? DRUM_WINDOW_LIGHT.dark : DRUM_WINDOW_LIGHT.dark + 1 + [0.28, 0.42, 0.2].findIndex(b => Math.abs(b - blue) < 0.02),
+      facet =
+        ((Math.round(
+          Math.atan2(parts.position[v * 3] - spec.x, parts.position[v * 3 + 2] - spec.z) / ((2 * Math.PI) / ROUND_TOWER.facets) - 0.5,
+        ) %
+          ROUND_TOWER.facets) +
+          ROUND_TOWER.facets) %
+        ROUND_TOWER.facets,
+      storey = Math.floor((parts.position[v * 3 + 1] - 1.0 + 0.01) / storeyHeight),
+      at = storey * ROUND_TOWER.facets + facet;
+    assert.ok(!windows.has(at) || windows.get(at) === light, 'one light to a window');
+    windows.set(at, light);
+  }
+  return windows;
+}
+
+test("a round tower's far drum carries the openings its near build draws: every window's facet and light, and the door's", () => {
+  const kit = createHouseKit({ shapes, styles: { town: STYLE } });
+  for (const [seed, w, h, litP] of [
+    [4242, 9, 6, 0.32],
+    [99, 14, 5.2, 0.9],
+    [7, 5.5, 13, 0],
+    [31337, 20, 1.5, 0.32],
+  ]) {
+    const spec = {
+      x: 3,
+      y: 0,
+      z: -4,
+      w,
+      d: 8,
+      h,
+      rot: 0,
+      style: 'town',
+      form: 'round',
+      seed,
+      col: [0.6, 0.5, 0.4],
+      rc: [0.5, 0.2, 0.15],
+      rise: 3,
+      litP,
+    };
+    const dress = kit.farDress(spec, 0, 0),
+      d = unpackFarDress(dress),
+      plan = unpackDrumDress(dress.slice(FAR_DRESS_ATTRIBUTES.reduce((n, [, size]) => n + size, 0))),
+      near = nearWindows(kit, spec);
+    assert.equal(dress.length, 8);
+    assert.deepEqual(
+      [d.shape, d.layout, d.storeys, d.doorFace, d.litStep, d.shutters],
+      [DRESS_SHAPE.drum, DRESS_LAYOUT.body, Math.max(2, Math.round((h + 5) / 3.3)), 0, 0, null],
+    );
+    assert.equal(near.has(plan.first), false, 'the door stands where the lowest ring would start');
+    let standing = 0,
+      lit = 0;
+    for (let i = 0; i < d.storeys; i++)
+      for (let q = 0; q < 4; q++) {
+        const light = plan.lights[i * 4 + q],
+          facet = (plan.first + q * 4 + (i % 2) * ROUND_TOWER.stagger) % ROUND_TOWER.facets;
+        assert.equal(
+          near.get(i * ROUND_TOWER.facets + facet) ?? DRUM_WINDOW_LIGHT.none,
+          light,
+          `storey ${i}, window ${q} (facet ${facet})`,
+        );
+        if (light) standing++;
+        if (light > 1) lit++;
+      }
+    assert.ok(standing >= 3 * d.storeys && lit >= (litP ? 1 : 0), `${standing} windows stand, ${lit} lit`);
+  }
+});
+
+test("a tower of six faces dresses each face as its near build lays it: the front's rolls on every face, the door on the front, a side's share left out", () => {
+  const kit = createHouseKit({ shapes, styles: { town: STYLE } });
+  const hex = court({ hex: true, w: 13, d: 13, party: [0, 0, 0], doorK: 0, screens: 0, bare: 1 });
+  const faces = [0, 1, 2, 3, 4, 5].map(f => unpackFarDress(kit.farDress(hex, f, 0.85)));
+  for (const [f, face] of faces.entries()) {
+    assert.deepEqual(
+      [face.layout, face.key, face.storeys, face.floor, face.side, face.blank],
+      [DRESS_LAYOUT.courtyard, dressKey(hex.seed), 3, 0.9, f > 0, 0],
+    );
+    assert.equal(face.doorFace, f === 0 ? 0 : NO_DOOR_FACE);
+    assert.equal(face.doorBay, 0);
+  }
+  assert.equal(kit.farDress(hex, ROOF_ROOM.part, 0), null, 'no room on its roof');
+  // a courtyard house of one block keeps a wing's key for each of its far walls
+  const one = court({ form: 'courtyard' });
+  assert.equal(unpackFarDress(kit.farDress(one, 2, 0)).key, dressKey(one.seed, 2));
+});
+
+test("a far round tower in a planned town is the near tower's drum under its cone, dressed as its windows", () => {
+  const kit = createHouseKit({ shapes, styles: { town: STYLE } });
+  const added = [];
+  const town = { add: (...a) => (added.push(a), ['cyl16', added.length - 1]) };
+  const { farHouse } = createTownHouses({ dressOf: kit.farDress });
+  const s = court({ form: 'round', pitched: true, n: undefined, rise: 2 });
+  farHouse(town, s, s.x, s.y, s.z, s.rot);
+  const drum = added.find(a => a[0] === 'cyl16'),
+    cone = added.find(a => a[0] === 'cone');
+  assert.ok(drum && cone, 'a drum and a cone');
+  assert.equal(drum[7], s.rot, 'the drum is turned as the house is: its windows keep the near bearings');
+  assert.equal(drum[4], s.h + 5 + 1.8 + 0.5, "from under the ground to the tower's top");
+  assert.equal(unpackFarDress(drum[12]).shape, DRESS_SHAPE.drum);
+  assert.equal(drum[12].length, 8);
 });
 
 test("a far square tower in a planned town is dressed as the kit's tower", () => {

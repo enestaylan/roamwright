@@ -39,7 +39,7 @@ export function ordersOf(orders, near, detailOnly) {
  * Merges a small town's distant house/roof silhouettes into a single indexed draw.
  * @param {{ items: Record<string, Array<object>> }} town
  * @param {object} [options]
- * @param {object} [options.shapes] Unit shapes (`boxFootless`, `cyl6`, `dome`, `eaves`, `gable`, `pyr`).
+ * @param {object} [options.shapes] Unit shapes (`boxFootless`, `cyl6`, `cyl16`, `dome`, `eaves`, `gable`, `pyr`).
  * @param {Function} [options.transform] Matrix helper (defaults to `TRS`).
  * @param {typeof GB} [options.Builder] GeometryBuilder constructor.
  */
@@ -48,6 +48,7 @@ export function distantRoofs(town, { shapes = defaultUnitShapes(), transform = T
   for (const [kind, shape] of [
     ['box', shapes.boxFootless],
     ['cyl', shapes.cyl6],
+    ['cyl16', shapes.cyl16],
     ['dome', shapes.dome],
     ['eaves', shapes.eaves],
     ['gable', shapes.gable],
