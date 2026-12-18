@@ -4,8 +4,10 @@
  * (geometry/far-forms.js), a few triangles each, or not at all. Each look's instanced meshes are filled once with every
  * instance; the window keeps those matrices and writes into the meshes only the instances near the eye, and the rest into
  * one instanced far mesh for each far form, rewritten whenever the eye has moved `step` metres, without allocating. Given the
- * view's camera, the far forms are written only for the bearings the view takes in (padded), and rewritten when it turns: a
- * camp's far tents behind the eye or past the frame's sides cost the card no vertices.
+ * view, only the far forms its frame takes in (padded) are written, and rewritten when it turns or moves: a camp's far tents
+ * behind the eye, past the frame's sides or over a camera looking down at a few metres of ground cost the card no vertices.
+ * The near instances are all drawn still: their shadows fall into the frame from anywhere, and a far shadow map drawn
+ * seldom keeps what it was drawn with.
  * @module
  */
 
@@ -14,53 +16,59 @@ import { farFormArrays } from '../geometry/far-forms.js';
 
 const formGeometries = new Map();
 
-// The view's sector: the far forms are kept within the bearings the frame takes in, widened by VIEW_PAD either side, and the
-// window is drawn again when the view has turned VIEW_TURN (half the pad), so a far form never comes into a frame unwritten.
-// Bearings only (not the frame's height), so what a level mirror or a shadow under the frame shows of them is kept too.
+// A view's frame, widened by VIEW_PAD every way: the window is drawn again when the view has turned VIEW_TURN (half the pad),
+// moved VIEW_STEP metres or changed its lens, so nothing comes into a frame unwritten; and what stands within VIEW_KEPT metres
+// of the eye is kept whatever the view, against a fast turn or a cut at the eye's side.
 const VIEW_PAD = (20 * Math.PI) / 180,
-  VIEW_TURN = VIEW_PAD / 2,
-  NEAR_KEPT = 4, // a far form within this many of its own radii of the eye is kept whatever its bearing
-  corner = new THREE.Vector3(),
-  turn = new THREE.Quaternion();
-
-// Wraps an angle into -pi..pi.
-const wrap = a => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+  VIEW_TURN = Math.cos(VIEW_PAD / 2),
+  VIEW_STEP = 5,
+  VIEW_KEPT = 16,
+  LENS_CHANGE = 0.01; // a share of the lens's scale
 
 /**
- * The horizontal sector a perspective camera's frame takes in: its middle bearing (atan2 of x over -z, as the camera's own
- * yaw) and half its width, both radians, taken from the frame's four corner rays. Half a turn or more when the frame takes in
- * every bearing (looking straight down or up). Without allocating: writes into `into`.
- * @param {THREE.Camera} camera - A camera whose `quaternion` is its world turn and whose `projectionMatrix` is perspective.
- * @param {{ yaw: number, half: number }} into
- * @returns {{ yaw: number, half: number }}
+ * The frame a perspective camera draws, widened by `pad` radians every way, as the tangents of its half widths and the secants
+ * a sphere's radius is reached by across its sides: whether a sphere at (x, y, z) of radius r is in it is then a few products
+ * (`inFrame`). Without allocating: writes into `into`.
+ * @param {THREE.Camera} camera - A perspective camera with its `matrixWorldInverse` current.
+ * @param {number} pad - Radians the frame is widened by on every side.
+ * @param {{ tanX: number, tanY: number, secX: number, secY: number, inverse: Float32Array | number[] | null }} into
+ * @returns {typeof into}
  */
-export function viewSector(camera, into) {
-  const e = camera.projectionMatrix.elements,
-    tanX = 1 / e[0],
-    tanY = 1 / e[5];
-  turn.copy(camera.quaternion);
-  corner.set(0, 0, -1).applyQuaternion(turn);
-  // a frame looking nearly straight down or up has no middle bearing: it takes in all of them
-  if (Math.hypot(corner.x, corner.z) < 1e-3) {
-    into.yaw = 0;
-    into.half = Math.PI;
-    return into;
-  }
-  const fx = corner.x,
-    fz = corner.z;
-  into.yaw = Math.atan2(fx, -fz);
-  let half = 0;
-  // the frame's top and bottom middles: one turned back past the straight down or up means the frame takes in every bearing
-  for (let k = 0; k < 2; k++) {
-    corner.set(0, k ? tanY : -tanY, -1).applyQuaternion(turn);
-    if (corner.x * fx + corner.z * fz <= 0) half = Math.PI;
-  }
-  for (let i = 0; i < 4 && half < Math.PI; i++) {
-    corner.set(i & 1 ? tanX : -tanX, i & 2 ? tanY : -tanY, -1).applyQuaternion(turn);
-    half = Math.hypot(corner.x, corner.z) < 1e-6 ? Math.PI : Math.max(half, Math.abs(wrap(Math.atan2(corner.x, -corner.z) - into.yaw)));
-  }
-  into.half = half;
+export function paddedFrame(camera, pad, into) {
+  const e = camera.projectionMatrix.elements;
+  into.tanX = Math.tan(Math.min(Math.atan(1 / e[0]) + pad, Math.PI / 2 - 1e-3));
+  into.tanY = Math.tan(Math.min(Math.atan(1 / e[5]) + pad, Math.PI / 2 - 1e-3));
+  into.secX = Math.sqrt(1 + into.tanX * into.tanX);
+  into.secY = Math.sqrt(1 + into.tanY * into.tanY);
+  into.inverse = camera.matrixWorldInverse.elements;
   return into;
+}
+
+/**
+ * Whether a sphere stands, even in part, in a padded frame (`paddedFrame`).
+ * @param {{ tanX: number, tanY: number, secX: number, secY: number, inverse: ArrayLike<number> }} frame
+ * @param {number} x
+ * @param {number} y
+ * @param {number} z
+ * @param {number} r - The sphere's radius.
+ * @returns {boolean}
+ */
+export function inFrame(frame, x, y, z, r) {
+  const m = frame.inverse,
+    vx = m[0] * x + m[4] * y + m[8] * z + m[12],
+    vy = m[1] * x + m[5] * y + m[9] * z + m[13],
+    ahead = -(m[2] * x + m[6] * y + m[10] * z + m[14]);
+  return ahead > -r && Math.abs(vx) <= ahead * frame.tanX + r * frame.secX && Math.abs(vy) <= ahead * frame.tanY + r * frame.secY;
+}
+
+// The largest a look's instances stand out from their places: the most an instance's matrix scales along one of its axes, times
+// the reach of the geometry's bounding sphere from its origin.
+function lookRadius(matrices, n, geometry) {
+  if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+  let stretch = 0;
+  for (let o = 0; o < n * 16; o += 16)
+    for (let c = 0; c < 12; c += 4) stretch = Math.max(stretch, Math.hypot(matrices[o + c], matrices[o + c + 1], matrices[o + c + 2]));
+  return stretch * (geometry.boundingSphere.center.length() + geometry.boundingSphere.radius);
 }
 
 /**
@@ -89,17 +97,17 @@ export function farFormGeometry(form) {
  * @returns {{
  *   add: (meshes: THREE.InstancedMesh[], far?: { geometry: THREE.BufferGeometry, material: THREE.Material, matrix: ArrayLike<number>, color: number[] } | null, most?: number) => void,
  *   build: (parent: THREE.Object3D) => THREE.InstancedMesh[],
- *   update: (eye: { x: number, y: number, z: number }, again?: boolean, view?: THREE.Camera | null, nearKept?: number) => boolean,
+ *   update: (eye: { x: number, y: number, z: number }, again?: boolean, view?: THREE.Camera | null) => boolean,
  *   range: number,
  * }} `add` a look: its instanced meshes (one to a material), each filled with all its instances (`count` of them, the same
  * in each), and how it is drawn beyond the range: a far form's geometry and material, the matrix that fits the unit form to
  * the look (geometry/far-forms.js farFormMatrix) and its colour, or nothing; and, where there are many more than are ever
  * near at once (stones strewn over a wide ground), the `most` drawn in full, so that the card holds no more. `build` makes the far meshes under a parent
  * once every look is added, and gives them. `update` draws the window round the eye if it has moved (or `again`: what it
- * draws was hidden while the eye moved, or `view`, the perspective camera drawing the frame, has turned) and says whether it
- * drew it; given a view, the far forms are drawn only in the bearings it takes in (`viewSector`, padded), and the near
- * instances too beyond `nearKept` metres of the eye (the reach within which their shadows may fall into the frame from
- * any bearing: Infinity, the default, draws them all).
+ * draws was hidden while the eye moved, or the view has turned, moved or changed its lens) and says whether it drew it.
+ * Given `view`, the perspective camera drawing the frame (its `matrixWorld` and `matrixWorldInverse` current), only the far
+ * forms its frame takes in (padded) are drawn, and those within a few metres of the eye; far forms cast no shadow, but a
+ * caller whose frame shows them again by another view (a mirror's) passes none.
  */
 export function createInstanceWindow({ range, step = range / 10 }) {
   const looks = [],
@@ -110,10 +118,11 @@ export function createInstanceWindow({ range, step = range / 10 }) {
     lastY = 0,
     lastZ = 0,
     lastRange = 0,
-    viewed = false, // whether the window was last drawn for a view's bearings
-    lastYaw = 0,
-    lastHalf = Math.PI;
-  const sector = { yaw: 0, half: Math.PI };
+    viewed = false, // whether the window was last drawn for a view
+    lastLens = 0;
+  const frame = { tanX: 0, tanY: 0, secX: 0, secY: 0, inverse: null },
+    lastAhead = new THREE.Vector3(),
+    ahead = new THREE.Vector3();
 
   function add(meshes, far = null, most = Infinity) {
     const [first] = meshes,
@@ -150,14 +159,7 @@ export function createInstanceWindow({ range, step = range / 10 }) {
       if (!byMaterial.has(far.material)) byMaterial.set(far.material, { mesh: null, wanted: 0, shown: 0 });
       const target = byMaterial.get(far.material);
       target.wanted += n;
-      // how far its far form reaches from its instance's place, at the largest of its instances (for the view's sector)
-      if (!far.geometry.boundingSphere) far.geometry.computeBoundingSphere();
-      let stretch = 0; // the most any instance's far matrix scales the form along one of its axes
-      for (let o = 0; o < n * 16; o += 16)
-        for (let c = 0; c < 12; c += 4)
-          stretch = Math.max(stretch, Math.hypot(farMatrices[o + c], farMatrices[o + c + 1], farMatrices[o + c + 2]));
-      const { center, radius: formRadius } = far.geometry.boundingSphere;
-      look.far = { target, matrices: farMatrices, color: far.color, radius: stretch * (center.length() + formRadius) };
+      look.far = { target, matrices: farMatrices, color: far.color, radius: lookRadius(farMatrices, n, far.geometry) };
     }
     looks.push(look);
   }
@@ -183,26 +185,31 @@ export function createInstanceWindow({ range, step = range / 10 }) {
     return made;
   }
 
-  function update(eye, again = false, view = null, nearKept = Infinity) {
-    if (view) viewSector(view, sector);
-    const turned = view
-      ? !viewed || Math.abs(wrap(sector.yaw - lastYaw)) > VIEW_TURN || Math.abs(sector.half - lastHalf) > VIEW_TURN
-      : viewed;
-    if (!again && !turned && lastRange === api.range && Math.hypot(eye.x - lastX, eye.y - lastY, eye.z - lastZ) < step) return false;
+  function update(eye, again = false, view = null) {
+    let turned = viewed !== !!view;
+    if (view) {
+      const lens = view.projectionMatrix.elements[5];
+      ahead.set(0, 0, -1).transformDirection(view.matrixWorld);
+      turned ||=
+        ahead.dot(lastAhead) < VIEW_TURN ||
+        Math.abs(lens - lastLens) > lastLens * LENS_CHANGE ||
+        Math.hypot(eye.x - lastX, eye.y - lastY, eye.z - lastZ) > VIEW_STEP;
+    }
+    // the near instances are written again only when the eye has moved or the range changed: a turn moves only the far forms
+    const rewriteNear = again || lastRange !== api.range || Math.hypot(eye.x - lastX, eye.y - lastY, eye.z - lastZ) >= step;
+    if (!rewriteNear && !turned) return false;
     lastRange = api.range;
     lastX = eye.x;
     lastY = eye.y;
     lastZ = eye.z;
     viewed = !!view;
-    lastYaw = sector.yaw;
-    lastHalf = sector.half;
+    if (view) {
+      lastAhead.copy(ahead);
+      lastLens = view.projectionMatrix.elements[5];
+      paddedFrame(view, VIEW_PAD, frame);
+    }
     const reach = lastRange * lastRange,
-      kept = nearKept * nearKept,
-      limit = view ? sector.half + VIEW_PAD : Math.PI,
-      everyBearing = limit >= Math.PI,
-      cosLimit = Math.cos(limit),
-      aheadX = Math.sin(sector.yaw),
-      aheadZ = -Math.cos(sector.yaw);
+      kept = VIEW_KEPT * VIEW_KEPT;
     for (const byMaterial of farMeshes.values()) for (const target of byMaterial.values()) target.shown = 0;
     for (const { meshes, n, capacity, matrices, colours, far } of looks) {
       const into = meshes[0].instanceMatrix.array,
@@ -213,17 +220,15 @@ export function createInstanceWindow({ range, step = range / 10 }) {
           dx = matrices[o + 12] - lastX,
           dy = matrices[o + 13] - lastY,
           dz = matrices[o + 14] - lastZ,
-          d2 = dx * dx + dy * dy + dz * dz,
-          level = everyBearing ? 0 : Math.hypot(dx, dz),
-          outside = !everyBearing && dx * aheadX + dz * aheadZ < cosLimit * level;
+          d2 = dx * dx + dy * dy + dz * dz;
         if (near < capacity && d2 < reach) {
-          // past the shadows' reach and outside the view's bearings, a near instance is drawn by no one
-          if (outside && d2 > kept) continue;
-          for (let k = 0; k < 16; k++) into[near * 16 + k] = matrices[o + k];
-          if (tints) for (let k = 0; k < 3; k++) tints[near * 3 + k] = colours[i * 3 + k];
+          if (rewriteNear) {
+            for (let k = 0; k < 16; k++) into[near * 16 + k] = matrices[o + k];
+            if (tints) for (let k = 0; k < 3; k++) tints[near * 3 + k] = colours[i * 3 + k];
+          }
           near++;
         } else if (far) {
-          if (outside && level > far.radius * NEAR_KEPT) continue;
+          if (view && d2 > kept && !inFrame(frame, far.matrices[o + 12], far.matrices[o + 13], far.matrices[o + 14], far.radius)) continue;
           const { mesh } = far.target,
             slot = far.target.shown++,
             tint = mesh.instanceColor.array,
@@ -234,6 +239,7 @@ export function createInstanceWindow({ range, step = range / 10 }) {
           tint[slot * 3 + 2] = far.color[2] * (tints ? colours[i * 3 + 2] : 1);
         }
       }
+      if (!rewriteNear) continue;
       for (const mesh of meshes) {
         mesh.count = near;
         mesh.visible = near > 0;

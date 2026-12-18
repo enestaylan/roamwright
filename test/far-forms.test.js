@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from 'roamwright/geometry/far-forms.js';
 import { createHouseKit } from 'roamwright/geometry/house-kit.js';
 import { createUnitShapes } from 'roamwright/geometry/primitives.js';
-import { createInstanceWindow, farFormGeometry, viewSector } from 'roamwright/rendering/instance-window.js';
+import { createInstanceWindow, farFormGeometry, inFrame, paddedFrame } from 'roamwright/rendering/instance-window.js';
 
 test('every far form is a few triangles inside the unit bounds, wound outward', () => {
   for (const form of FAR_FORMS) {
@@ -134,37 +134,41 @@ test('the window draws near instances in full and the rest as far forms, only wh
   assert.equal(stones.count, 120);
 });
 
-test('a view\u2019s sector spans its frame\u2019s corners, and every bearing across straight down', () => {
+test('a padded frame takes in a sphere inside its sides, widened by the pad, and nothing behind the eye', () => {
   const camera = new THREE.PerspectiveCamera(40, 2, 0.1, 1000),
-    sector = { yaw: 0, half: 0 };
-  viewSector(camera, sector);
-  assert.ok(Math.abs(sector.yaw) < 1e-9);
-  assert.ok(Math.abs(sector.half - Math.atan(2 * Math.tan((20 * Math.PI) / 180))) < 1e-6);
-  camera.rotation.set(0, Math.PI / 2, 0); // turned to face -x
+    frame = { tanX: 0, tanY: 0, secX: 0, secY: 0, inverse: null };
   camera.updateMatrixWorld();
-  viewSector(camera, sector);
-  assert.ok(Math.abs(sector.yaw + Math.PI / 2) < 1e-6);
-  camera.rotation.set(-1.3, 0, 0, 'YXZ'); // pitched down 74 degrees: its bottom edge, 20 lower, past straight down
-  viewSector(camera, sector);
-  assert.equal(sector.half, Math.PI);
-  camera.rotation.set(-0.5, 0, 0, 'YXZ'); // pitched down 29 degrees: its bottom corners wider than its middle
-  viewSector(camera, sector);
-  assert.ok(sector.half > Math.atan(2 * Math.tan((20 * Math.PI) / 180)) && sector.half < Math.PI / 2);
+  paddedFrame(camera, 0, frame);
+  const tanX = 2 * Math.tan((20 * Math.PI) / 180);
+  assert.ok(Math.abs(frame.tanX - tanX) < 1e-9);
+  assert.ok(inFrame(frame, 0, 0, -100, 1)); // ahead
+  assert.ok(!inFrame(frame, 0, 0, 100, 1)); // behind
+  assert.ok(inFrame(frame, 0, 0, 0.5, 1)); // behind, but reaching past the eye
+  assert.ok(inFrame(frame, 100 * tanX + 0.9, 0, -100, 1)); // past the side by less than its radius
+  assert.ok(!inFrame(frame, 100 * tanX + 1.4, 0, -100, 1));
+  paddedFrame(camera, (10 * Math.PI) / 180, frame); // widened, it takes that one in
+  assert.ok(inFrame(frame, 100 * tanX + 1.4, 0, -100, 1));
+  camera.rotation.set(-1.5, 0, 0, 'YXZ'); // looking nearly straight down from the origin
+  camera.updateMatrixWorld();
+  paddedFrame(camera, 0, frame);
+  assert.ok(inFrame(frame, 0, -20, 0, 1)); // the ground under it
+  assert.ok(!inFrame(frame, 0, 0, -300, 4)); // the far ground ahead is over the frame's top
 });
 
-test('given the view, the window draws far forms only in the bearings it takes in, and again when it turns', () => {
+test('given the view, the window draws far forms only in its frame, and again when it turns or moves', () => {
   const geometry = new THREE.BoxGeometry(),
     material = new THREE.MeshBasicMaterial(),
-    tents = new THREE.InstancedMesh(geometry, material, 4),
+    tents = new THREE.InstancedMesh(geometry, material, 5),
     spot = new THREE.Matrix4();
-  // ahead (-z), behind (+z), and to either side, all 300 m off
+  // ahead (-z), behind (+z), and to either side, all 300 m off; and one 10 m behind
   [
     [0, -300],
     [0, 300],
     [300, 0],
     [-300, 0],
+    [0, 10],
   ].forEach(([x, z], i) => tents.setMatrixAt(i, spot.makeTranslation(x, 0, z)));
-  const window = createInstanceWindow({ range: 100 });
+  const window = createInstanceWindow({ range: 5 });
   window.add([tents], {
     geometry: farFormGeometry('ridge'),
     material,
@@ -173,32 +177,40 @@ test('given the view, the window draws far forms only in the bearings it takes i
   });
   const [far] = window.build(new THREE.Group()),
     eye = { x: 0, y: 0, z: 0 },
-    camera = new THREE.PerspectiveCamera(40, 2, 0.1, 1000);
-  assert.ok(window.update(eye, false, camera));
-  assert.equal(far.count, 1);
-  assert.equal(far.instanceMatrix.array[14], -300); // the one ahead
+    camera = new THREE.PerspectiveCamera(40, 2, 0.1, 1000),
+    view = () => (camera.updateMatrixWorld(), camera);
+  assert.ok(window.update(eye, false, view()));
+  assert.equal(far.count, 2); // the one ahead, and the one at the eye's back kept
+  assert.deepEqual([far.instanceMatrix.array[14], far.instanceMatrix.array[30]], [-300, 10]);
   camera.rotation.y = 0.05; // a small turn draws nothing again
-  assert.equal(window.update(eye, false, camera), false);
+  assert.equal(window.update(eye, false, view()), false);
   camera.rotation.y = Math.PI; // turned round: the one behind
-  assert.ok(window.update(eye, false, camera));
-  assert.equal(far.count, 1);
+  assert.ok(window.update(eye, false, view()));
+  assert.equal(far.count, 2);
   assert.equal(far.instanceMatrix.array[14], 300);
-  assert.ok(window.update(eye)); // without a view, every bearing again
-  assert.equal(far.count, 4);
-  camera.rotation.set(-1.5, 0, 0, 'YXZ'); // looking straight down takes in every bearing
-  assert.ok(window.update(eye, false, camera));
-  assert.equal(far.count, 4);
+  assert.ok(window.update(eye)); // without a view, all of them again
+  assert.equal(far.count, 5);
+  camera.rotation.set(-1.5, 0, 0, 'YXZ'); // looking straight down at the ground near the eye: only the near one
+  assert.ok(window.update(eye, false, view()));
+  assert.equal(far.count, 1);
+  camera.rotation.set(-0.2, Math.PI / 2, 0, 'YXZ'); // turned to face -x, a little down
+  assert.ok(window.update(eye, false, view()));
+  assert.equal(far.count, 2);
+  assert.equal(far.instanceMatrix.array[12], -300);
+  camera.position.set(0, 0, 6); // moved more than a few metres: drawn again from there
+  assert.ok(window.update(camera.position, false, view()));
 
-  // near ones: behind the eye, drawn only within the shadows' reach
-  camera.rotation.set(0, 0, 0);
+  // a turn alone writes only the far forms: the near instances stay as they were
   window.range = 400;
-  assert.ok(window.update(eye, false, camera));
-  assert.equal(tents.count, 4); // the shadows' reach is everywhere by default
-  assert.ok(window.update(eye, true, camera, 100));
-  assert.equal(tents.count, 1);
-  assert.equal(tents.instanceMatrix.array[14], -300);
-  assert.ok(window.update(eye, true, camera, 350));
-  assert.equal(tents.count, 4);
+  camera.position.set(0, 0, 0);
+  camera.rotation.set(0, 0, 0);
+  assert.ok(window.update(eye, false, view()));
+  assert.equal(tents.count, 5); // every near one, whatever the view: their shadows may fall into it
+  tents.instanceMatrix.version = 0;
+  camera.rotation.y = Math.PI;
+  assert.ok(window.update(eye, false, view()));
+  assert.equal(tents.count, 5);
+  assert.equal(tents.instanceMatrix.version, 0);
 });
 
 test('a kit fits its far form from what shows, and a form\u2019s geometry is shared and white', () => {
