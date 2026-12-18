@@ -98,16 +98,16 @@ void main() {
   vec2 m = vMetres;
   float up = clamp(m.y / uHeight, 0.0, 1.0);
   // the body: the light from the surface above reaches its upper part, its foot stays dark
-  vec3 body = mix(uDeep, uColor, 0.18 + 0.82 * smoothstep(-0.1, 1.0, up));
-  // threads of light from that moving surface, drifting across the face and strongest high up
+  vec3 body = mix(uDeep, uColor, 0.08 + 0.92 * pow(up, 1.7));
+  // threads of light from that moving surface, netted across the face and strongest high up
   vec2 c = m * uScale;
   float net = ridge(c + vec2(uTime * 0.13, uTime * 0.05)) * ridge(c * 1.37 + vec2(-uTime * 0.09, uTime * 0.07) + 4.3);
-  float threads = pow(net, 7.0);
+  float threads = smoothstep(0.8, 0.97, net);
   threads *= 1.0 - smoothstep(0.0, 1.2, fwidth(c.x) * 6.0); // gone where they would shimmer, far off
-  vec3 colour = body + uColor * threads * (0.25 + 1.1 * up);
-  // the skin running slowly down the face: long low ripples that catch the light as they pass
-  float skin = noise2(vec2(m.x * 2.2, (m.y + uTime * uFlow) * 7.0)) * noise2(vec2(m.x * 5.1 + 7.0, (m.y + uTime * uFlow * 1.4) * 13.0));
-  colour += uColor * smoothstep(0.42, 0.75, skin) * 0.35;
+  vec3 colour = body + uColor * threads * (0.1 + 0.9 * up * up);
+  // the skin running slowly down the face: fine streaks that catch the light as they pass
+  float skin = noise2(vec2(m.x * 11.0, (m.y + uTime * uFlow) * 1.6)) * noise2(vec2(m.x * 23.0 + 7.0, (m.y + uTime * uFlow * 1.4) * 2.6));
+  colour += uColor * smoothstep(0.35, 0.7, skin) * (0.06 + 0.12 * up);
   // silt hanging in it: a mote in some cells of a 12 cm grid, drifting slowly up
   vec2 cell = (m + vec2(0.0, uTime * 0.012)) / 0.12, home = floor(cell);
   float h = hash2(home), mote = 0.0;
@@ -116,12 +116,12 @@ void main() {
     float d = length(fract(cell) - at), w = max(fwidth(cell.x), 0.02);
     mote = (1.0 - smoothstep(0.05, 0.05 + w, d)) * (0.4 + 0.6 * hash2(home + 1.3));
   }
-  colour += uColor * mote * 0.6;
+  colour += uColor * mote * 0.35;
   // murk stirred up along the threshold
   colour = mix(colour, uDeep * 1.6 + vec3(0.02, 0.016, 0.01), (1.0 - smoothstep(0.0, 0.35, m.y)) * 0.6);
   // a bright rim where the water meets the stone of the jambs and the arch, the face bending to it
   float inset = uHalf * min(vUv.x, 1.0 - vUv.x) * 2.0, rim = min(inset, uHeight * (1.0 - vUv.y));
-  colour += uColor * (1.0 - smoothstep(0.0, uEdge, rim)) * 0.9;
+  colour += uColor * (1.0 - smoothstep(0.0, uEdge, rim)) * (0.3 + 0.6 * up);
   colour *= uLight + uGlow;
   gl_FragColor = vec4(colour, uOpacity);
   #include <tonemapping_fragment>
