@@ -22,6 +22,9 @@ export const SHORE_CLIFF_DEFAULTS = Object.freeze({
   /** How far each point of the face is pushed in or out by noise, and how far whole buttresses of it stand out or fall back. */
   jag: 1.5,
   bulge: 3,
+  /** The share of that breaking that stands out of the face's line rather than falls back behind it: 0.5 breaks the face in
+   * and out evenly; 1 only stands it out, for a face that must not fall back behind the ground it stands in front of. */
+  proud: 0.5,
   /** Metres the face leans back inland for each metre it rises. */
   lean: 0.06,
   /** How far inland of the line the face's top edge meets the land, and where the land's height is read for it. */
@@ -124,8 +127,9 @@ export function buildShoreCliff(
         colours = [];
       for (let i = from; i <= to; i++) {
         const c = cols[i],
-          bulge = (noise(i * 0.13 + o.seed * 3.3, r * 0.12, 813) - 0.5) * 2 * o.bulge,
-          jag = (noise(i * 0.43 + o.seed * 7.1, r * o.grain, 811) - 0.5) * 2 * o.jag + bulge;
+          back = 1 - o.proud, // the noise under which the face falls back behind its line
+          bulge = (noise(i * 0.13 + o.seed * 3.3, r * 0.12, 813) - back) * 2 * o.bulge,
+          jag = (noise(i * 0.43 + o.seed * 7.1, r * o.grain, 811) - back) * 2 * o.jag + bulge;
         const water = c.water;
         let y, out, tone;
         if (r === 0) {

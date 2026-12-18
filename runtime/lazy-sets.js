@@ -2,25 +2,82 @@ import { mulberry32 } from '../math/random.js';
 import { nextFrame } from './frame-yield.js';
 
 /**
- * A breather for one long piece of building: `await breathe()` between its parts gives a frame back to the page whenever more
- * than `budgetMs` of building has run since the last, so what is built while a world is being drawn is built over several
- * frames, never in one long one. While `behindBar()` is true (nothing is drawn yet: a loading bar stands) it gives nothing
- * back, so loading is no longer for it.
+ * How long a set's raise may run between two frames, in milliseconds. A device built for performance (a phone: `aim` of
+ * runtime/device.js) has less of its frame to spare than one built for quality (a desk, a tablet), so it is given the smaller
+ * slice. While nothing is drawn at all (a curtain closed over a scene being prepared), a frame given back only waits for the
+ * display, so the raise then runs in long slices, kept short enough for the page to answer a tap.
+ */
+export const RAISE_SLICE_MS = Object.freeze({ performance: 3, quality: 6, unseen: 50 });
+
+/**
+ * A set's slice of a drawn frame for a device ({@link RAISE_SLICE_MS}).
+ *
+ * @param {{ aim?: 'performance' | 'quality' } | null} [device] From `readDevice` or `describeDevice` (runtime/device.js).
+ * @returns {number} Milliseconds.
+ */
+export function raiseSliceMs(device = null) {
+  return device?.aim === 'performance' ? RAISE_SLICE_MS.performance : RAISE_SLICE_MS.quality;
+}
+
+// Work begun this long after a frame was given back counts as the first of the frame: a step too big for any slice is then run
+// rather than put off to a frame that would hold no more room for it.
+const FRESH_MS = 0.25;
+
+/**
+ * A breather for one long piece of building: `await breathe()` between its parts gives a frame back to the page once this frame's
+ * slice of building has run, so what is built while a world is being drawn is built over several frames, never in one long one.
+ * While `behindBar()` is true (nothing is drawn yet: a loading bar stands) it gives nothing back, so loading is no longer for it;
+ * while `unseen()` is true (frames go by and draw nothing) it gives one back only after a long slice.
+ *
+ * Indivisible steps of a kind seen before (`breathe.step(kind, run)`) wait for the next frame first when what the last of their
+ * kind took would not fit in what is left of this frame's slice: work past the slice waits instead of running over it. A step
+ * that leaves buffers for the next drawn frame to send to the card is followed by `breathe.uploaded()`, which gives a frame back
+ * when frames are drawn, so two such steps never send theirs in one frame; while nothing is drawn it only keeps to the long slice.
  *
  * @param {object} [options]
- * @param {number} [options.budgetMs=6] Milliseconds of building between two frames.
+ * @param {number} [options.budgetMs] Milliseconds of building in a drawn frame; by default the device's ({@link raiseSliceMs}).
+ * @param {{ aim?: 'performance' | 'quality' } | null} [options.device] The device the slice is chosen for.
  * @param {() => boolean} [options.behindBar] Whether no world is drawn yet.
+ * @param {() => boolean} [options.unseen] Whether the frames given back draw nothing (a closed curtain).
  * @param {() => Promise<void>} [options.yieldFrame] Waits for the next frame.
  * @param {() => number} [options.clock] Milliseconds.
- * @returns {() => Promise<void>}
+ * @returns {(() => Promise<void>) & { step: <T>(kind: string, run: () => T) => Promise<T>, uploaded: () => Promise<void> }}
  */
-export function createBreather({ budgetMs = 6, behindBar = () => false, yieldFrame = nextFrame, clock = () => performance.now() } = {}) {
+export function createBreather({
+  budgetMs = undefined,
+  device = null,
+  behindBar = () => false,
+  unseen = () => false,
+  yieldFrame = nextFrame,
+  clock = () => performance.now(),
+} = {}) {
+  const shownMs = budgetMs ?? raiseSliceMs(device),
+    took = new Map(); // kind -> milliseconds its last step took
   let since = clock();
-  return async () => {
-    if (behindBar() || clock() - since < budgetMs) return;
+  const giveFrame = async () => {
     await yieldFrame();
     since = clock();
   };
+  // gives a frame back first unless `aheadMs` more fits in this frame's slice
+  const breathe = async (aheadMs = 0) => {
+    if (behindBar()) return;
+    const sliceMs = unseen() ? RAISE_SLICE_MS.unseen : shownMs,
+      spent = clock() - since;
+    if (spent >= sliceMs || (spent > FRESH_MS && spent + aheadMs > sliceMs)) await giveFrame();
+  };
+  const step = async (kind, run) => {
+    await breathe(took.get(kind) ?? 0);
+    const began = clock(),
+      out = run();
+    took.set(kind, clock() - began);
+    return out;
+  };
+  const uploaded = async () => {
+    if (behindBar()) return;
+    if (unseen()) await breathe();
+    else await giveFrame();
+  };
+  return Object.assign(() => breathe(), { step, uploaded });
 }
 
 /**

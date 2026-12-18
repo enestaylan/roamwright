@@ -76,3 +76,16 @@ test('a weathered shore cliff is streaked down its face and pitted, and is the p
   assert.equal(fluted.v.length, plain.v.length);
   assert.notDeepEqual(fluted.v, plain.v, 'the grain changes the face');
 });
+
+test('a proud face is broken only out of its line, never back behind it', () => {
+  const plain = keeper(),
+    proud = keeper(),
+    look = { lean: 0, pocks: 0 };
+  buildShoreCliff(plain, line, { top, water: 0, look });
+  buildShoreCliff(proud, line, { top, water: 0, look: { ...look, proud: 1 } });
+  assert.equal(proud.v.length, plain.v.length, 'the same face');
+  // below the lip (which lies back on the land 0.3 m under its top) nothing stands inland of the line (z > 0)
+  const behind = b => b.v.filter(p => p.z > 1e-9 && p.y < 20 - 0.31).length;
+  assert.ok(behind(plain) > 0, 'an even face falls back behind its line in places');
+  assert.equal(behind(proud), 0, 'a proud one never does');
+});
