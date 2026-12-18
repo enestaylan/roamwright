@@ -6,7 +6,7 @@
  * {@link partsAt}. Worker-safe: no Three.js.
  * @module
  */
-import { packFarDress } from './window-dress.js';
+import { DRESS_LAYOUT, packFarDress } from './window-dress.js';
 
 /**
  * One part of a tower: a unit shape's name (`box`, `cyl`, `cone` or `dome`, each standing on its foot), its foot's middle, its
@@ -44,9 +44,11 @@ const ONION = { neck: 0.12, bulb: 0.5, bulbWidth: 1.45 };
 
 /**
  * A tower's wall dressing far: every face covered whole, no windows and no door (window-dress.js), so its walls draw as the near
- * build's plain stone and not as a house's storeys of windows. Given to each part that draws as a wall (a box or a drum).
+ * build's plain stone and not as a house's storeys of windows. Laid out as a courtyard house's walls, the one dressing with
+ * neither string courses nor quoins (an undressed wall, all zeros, draws the facade's own grid of windows and a door).
+ * Given to each part that draws as a wall (a box or a drum).
  */
-export const TOWER_DRESS = Object.freeze(packFarDress({ key: 0, blank: 15 }));
+export const TOWER_DRESS = Object.freeze(packFarDress({ key: 0, layout: DRESS_LAYOUT.courtyard, blank: 15 }));
 
 /**
  * A part standing on its foot at (0, y, 0), round about the vertical.
