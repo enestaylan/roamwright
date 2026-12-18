@@ -37,7 +37,8 @@ import {
   sendPoseAppendPlan,
 } from './crowd-append.js';
 import { onCardOnly } from './textures.js';
-import { applyCrowdSkinning, bakeCrowdFrame, buildFarCrowdBatches, createCrowdBatch, flushCrowdBatch } from './crowd-skinning.js';
+import { applyCrowdSkinning, bakeCrowdFrame, buildFarCrowdBatches, flushCrowdBatch } from './crowd-skinning.js';
+import { createCrowdWarmFigure } from './crowd-warm.js';
 import { createLookPicker, DEFAULT_BEARERS, DEFAULT_BY_ROLE, DEFAULT_SOLDIER_BEARER, DEFAULT_UNIFORMS } from './crowd-look-picker.js';
 
 const defaultHash = createHash(42);
@@ -72,17 +73,6 @@ export const DEFAULT_CROWD_LOOKS = Object.freeze([
   ['fur bearer', { garb: 'fur', fur: 0xc000c0, hairStyle: 'tail', beard: true, fist: BEARER_POLE }],
   ['sapper', { garb: 'leather', helm: true, hairStyle: 'cropped', beard: true, w: 1.04, fist: FIREWOOD.r }],
 ]);
-
-const ONE_TRIANGLE = {
-  position: new Float32Array(9),
-  normal: new Int8Array(9),
-  color: new Uint8Array(9),
-  aPalette: new Uint8Array(3),
-  aTag: new Uint8Array(3),
-  aJoints: new Uint8Array(6),
-  aWeight: new Uint8Array(3),
-  index: new Uint16Array([0, 1, 2]),
-};
 
 /**
  * Bakes all distant/remote gait clips (`CROWD_FAR_SPEEDS`) plus the packed still poses
@@ -150,6 +140,7 @@ export function bakeCrowdWalks(geos, variant, crowdPose) {
  * @param {boolean | (() => boolean)} [config.farPress=false] Allocate packed press batches for every member (`getPressFrom`).
  * @param {boolean | (() => boolean)} [config.farMass=false] Allocate minimal distant mass batches for every member (`getMassFrom`).
  * @param {((texture: THREE.Texture) => void) | null} [config.uploadTexture=null] Optional texture uploader for banded pose uploads.
+ * @param {() => boolean} [config.warmWhile=() => false] Whether the frames drawn are unseen (a scene's curtain): `refreshWarm()` then draws the near stand-in for the shader compiler (`createCrowdWarmFigure`).
  */
 export function createCrowdBatches({
   scene,
@@ -178,6 +169,7 @@ export function createCrowdBatches({
   farMass = false,
   uploadTexture = null,
   bandBytes: defaultBandBytes = 4 << 20,
+  warmWhile = () => false,
 }) {
   const pressForEveryone = () => (typeof farPress === 'function' ? farPress() : farPress);
   const massForEveryone = () => (typeof farMass === 'function' ? farMass() : farMass);
@@ -187,7 +179,7 @@ export function createCrowdBatches({
     crowdRows = (groups, slice) => planCrowdRows(groups, rowOptions, slice);
   let poseTexture = null,
     activeBatches = null,
-    warmFigure = null,
+    showWarm = null,
     held = false;
   const poseU = { value: null },
     materials = new Map(),
@@ -228,14 +220,6 @@ export function createCrowdBatches({
     const key = pass + ':' + (walk?.uuid ?? '') + (colourWrites ? '' : ':depth-first');
     if (!materials.has(key)) materials.set(key, makeMaterial(pass, walk, colourWrites));
     return materials.get(key);
-  }
-
-  function warmFor(mat, casting, first) {
-    const name = 'Crowd near, for the shader compiler',
-      { mesh, first: firstMesh } = createCrowdBatch(scene, crowdGeometry(ONE_TRIANGLE), 1, mat, casting, name, true, first);
-    mesh.visible = false;
-    if (firstMesh) firstMesh.visible = false;
-    return mesh;
   }
 
   function orderLook(v) {
@@ -395,7 +379,7 @@ export function createCrowdBatches({
     const mat = crowdMaterial(),
       first = crowdMaterial('colour', null, false),
       casting = [crowdMaterial('depth'), crowdMaterial('distance')];
-    warmFigure ??= warmFor(mat, casting, first);
+    showWarm ??= createCrowdWarmFigure(scene, mat, casting, first);
     const batches = [],
       variants = looks.map((_entry, i) => (sizes[i] || !i ? makeVariant(i, sizes[i], mat, first, casting) : null));
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
@@ -476,6 +460,8 @@ export function createCrowdBatches({
     get farMass() {
       return massForEveryone();
     },
+    /** Draws the near stand-in for the shader compiler while `config.warmWhile()` holds, hides it otherwise: call it every frame. */
+    refreshWarm: () => showWarm?.(warmWhile()),
     appendCrowdBatches: (fars, allGroups, plan = null) => rowsAtOnce(appendCrowdSteps(fars, allGroups, plan)), // at once
     appendCrowdSteps,
     bakeWalksOnce,
