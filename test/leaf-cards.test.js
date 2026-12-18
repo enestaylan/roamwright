@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { shapeParts } from '../geometry/foliage.js';
 import { LEAF_CARD_TILES, leafCardAtlas, leafCardCoverage } from '../geometry/leaf-atlas.js';
-import { addLeafCards, LEAF_CARD_BASE, leafCardCode, leafCardUv } from '../geometry/leaf-cards.js';
+import { addLeafCards, LEAF_CARD_BASE, LEAF_TWIG, leafCardCode, leafCardUv } from '../geometry/leaf-cards.js';
 import { TRS } from '../geometry/primitives.js';
 import { createWind } from '../motion/wind.js';
 import { LEAF_CARD_SHADOW, leafCardCutout, leafCardTexture } from '../rendering/leaf-card-texture.js';
@@ -31,6 +31,27 @@ test('a card corner packs its tile and corner into aLeaf, decoded inside its own
       assert.equal(uv[0] > tileU / 2 + 0.25, corner === 1 || corner === 2, 'corners 1 and 2 on the right');
       assert.equal(uv[1] > tileV / 2 + 0.25, corner >= 2, 'corners 2 and 3 at the top');
     }
+});
+
+test('a twig is no card: the impostor bake and the shader read it as bark', () => {
+  assert.ok(LEAF_TWIG < 0);
+  assert.equal(leafCardUv(LEAF_TWIG, [0, 0]), false);
+});
+
+test('a kite card reads its tile from the foot, the sides where the fan is widest, and the tip', () => {
+  const uv = [0, 0],
+    tile = LEAF_CARD_TILES.needle,
+    tileU = tile % 2,
+    tileV = Math.floor(tile / 2),
+    inTile = code => {
+      assert.ok(leafCardUv(code, uv));
+      return [uv[0] * 2 - tileU, uv[1] * 2 - tileV];
+    };
+  const [foot, right, tip, left] = [0, 1, 2, 3].map(corner => inTile(leafCardCode(tile, corner, true)));
+  assert.ok(Math.abs(foot[0] - 0.5) < 1e-9 && foot[1] < 0.05, 'the foot is the foot of the tile');
+  assert.ok(Math.abs(tip[0] - 0.5) < 1e-9 && tip[1] > 0.95, 'the tip its tip');
+  assert.ok(right[0] > 0.95 && left[0] < 0.05 && Math.abs(right[1] - 0.55) < 1e-9 && left[1] === right[1], 'the sides');
+  assert.ok(leafCardCode(tile, 3, true) > leafCardCode(LEAF_CARD_TILES.needle, 3), 'past every square card');
 });
 
 test('the leaf atlas is the same every time, and every mipmap keeps its tiles covered', () => {

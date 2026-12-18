@@ -112,6 +112,7 @@ export {
   buildFrozenHerd,
   buildFrozenQuadruped,
   buildIceBlock,
+  buildPressureRidgeBlocks,
   buildPuddleIce,
 } from './ice-shards.js';
 export { ICE_CREVASSE_DEFAULTS, buildIceCrevasse, crevasseWallSkin } from './ice-crevasse.js';
@@ -294,7 +295,17 @@ export { SUBSIDENCE_DEFAULTS, buildSubsidence, settleBuilder, settlePoint, subsi
 export { alongRim, createTownGarden } from './town-garden.js';
 export { createGardenPlantShapes, createPlantList, GARDEN_PLANT_CARDS, GARDEN_PLANT_LOBES, GARDEN_PLANT_SEEN } from './plant-garden.js';
 export { LEAF_CARD_TILES, leafCardAtlas, leafCardCoverage } from './leaf-atlas.js';
-export { addLeafCards, LEAF_CARD_BASE, LEAF_CARD_VERTEX_GLSL, LEAF_CLUMPS, leafCardCode, leafCardUv } from './leaf-cards.js';
+export {
+  addLeafCards,
+  LEAF_CARD_BASE,
+  LEAF_CARD_VERTEX_GLSL,
+  LEAF_CLUMPS,
+  LEAF_TWIG,
+  leafCardCode,
+  leafCardUv,
+  writeLeafCard,
+} from './leaf-cards.js';
+export { addNeedleSprays, NEEDLE_PLATES, needlePlateAlong } from './needle-sprays.js';
 export { DATE_PALM, fallenPalmFrond, palmParts } from './plant-palm.js';
 export { createWallRuns } from './wall-runs.js';
 export {
