@@ -11,6 +11,7 @@ import { createCrowdLifecycle } from '../rendering/crowd-lifecycle.js';
 import { rowsAtOnce } from '../rendering/crowd-rows.js';
 import { registerCrowd } from '../rendering/crowd-update.js';
 import { createFigureAssembler } from '../rendering/figure-skeleton.js';
+import { createBreather, RAISE_SLICE_MS } from '../runtime/lazy-sets.js';
 
 const { buildBody, kit } = createFigureBuilder();
 const { assembleFigure } = createFigureAssembler({
@@ -107,54 +108,37 @@ test('appendCrowdSteps gives up, touching nothing more, when the batches are reb
   manager.dropCrowdBatches();
 });
 
-test('batchCrowdsPaced keeps every stretch between two breaths within a frame budget while a set joins a town', async () => {
+test('batchCrowdsPaced keeps every stretch between two frames within a frame while a set joins a town', async () => {
   const BUDGET_MS = 16; // a frame at 60 Hz: no step of the plan, the upload or the commit may take it whole
   async function join() {
     const { manager, crowds } = townAndSet(20000, 12000);
     let last = 0,
-      breaths = 0,
-      frames = 0;
-    const stretches = [];
-    // the stretch of work since the last breath or frame given back
-    const since = kind => {
-      stretches.push({ kind: kind + (breaths + frames), took: performance.now() - last });
-      last = performance.now();
-    };
-    const lifecycle = createCrowdLifecycle({
-      batchManager: manager,
-      crowds,
-      yieldUpload: async () => {
-        since('f');
+      frames = 0,
+      longest = 0;
+    // a phone's breather: the stretch of work since the last frame given back is timed at each
+    const breathe = createBreather({
+      budgetMs: RAISE_SLICE_MS.performance,
+      yieldFrame: async () => {
+        longest = Math.max(longest, performance.now() - last);
         frames++;
+        last = performance.now();
       },
     });
+    const lifecycle = createCrowdLifecycle({ batchManager: manager, crowds });
     lifecycle.prepareCrowds(); // the far figures and their walks, made when the land was shaped, before any set rises
     const people = manager.batches.people;
     last = performance.now();
-    await lifecycle.batchCrowdsPaced(async () => {
-      since('b');
-      breaths++;
-    }, 1000);
-    since('end');
+    await lifecycle.batchCrowdsPaced(breathe, 1000);
+    longest = Math.max(longest, performance.now() - last);
     assert.equal(manager.batches.people, people + 12000);
     assert.equal(manager.batches.groupCount, 2);
     manager.dropCrowdBatches();
-    return { breaths, frames, stretches };
+    return { frames, longest };
   }
-  // The same join three times, the same stretches each time: each stretch's shortest of the three is its own work, as a
-  // collection of garbage or a busy Mac lengthens one stretch of one run, never the same stretch in all three.
+  // The same join three times: the shortest of the three longest stretches is the work's own, as a collection of garbage or a
+  // busy Mac lengthens one stretch of one run, never all three.
   const runs = [await join(), await join(), await join()],
-    { breaths, frames } = runs[0];
-  assert.ok(
-    runs.every(r => r.stretches.length === runs[0].stretches.length),
-    'the same steps each run',
-  );
-  const own = runs[0].stretches.map((s, i) => ({ kind: s.kind, took: Math.min(...runs.map(r => r.stretches[i].took)) })),
-    longest = Math.max(...own.map(s => s.took));
-  assert.ok(breaths >= 12, `${breaths} breaths: one after each slice of the plan`);
-  assert.ok(frames >= 6, `${frames} frames given back: one after each step of the commit, and the grown pose rows' copy`);
-  assert.ok(
-    longest < BUDGET_MS,
-    `the longest stretch without a breath took ${longest.toFixed(1)} ms: ${own.map(s => s.kind + ':' + s.took.toFixed(1)).join(' ')}`,
-  );
+    longest = Math.min(...runs.map(r => r.longest));
+  assert.ok(runs[0].frames >= 6, `${runs[0].frames} frames given back: one after each step of the commit, and the grown pose rows' copy`);
+  assert.ok(longest < BUDGET_MS, `the longest stretch without a frame given back took ${longest.toFixed(1)} ms`);
 });
