@@ -35,15 +35,17 @@ const TRACE_CATEGORIES = [
 ];
 
 /**
- * Parses CLI arguments `[address[,address2,...]] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>] [--compare=<addr:id,id;...>]`
- * for `runSetCost`.
+ * Parses CLI arguments `[address[,address2,...]] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>]
+ * [--trace-commands] [--watch-pipelines] [--compare=<addr:id,id;...>]` for `runSetCost`.
  * Comma-separated addresses share one browser launch and context. Listed ids are raised in the order listed; otherwise
  * `--order` picks the order of the declared sets: as declared, the last first, or shuffled by a numeric seed.
+ * `--trace-commands` (with `--trace`) has the GPU process trace every GL command it runs; `--watch-pipelines` names the
+ * native pipelines each raise draws first (pipeline-watch.cjs) and, with both, the draw each held frame's GPU wait sat in.
  *
  * @param {string[]} argv Raw CLI arguments (excluding `node` and script path).
  * @param {string} [defaultAddress=''] Fallback address when none is passed.
  * @returns {{ address: string, addresses: string[], only: string[], spaces: string[], order: string, trace: string,
- *   compare: Array<{ address: string, only: string[] }> }}
+ *   traceCommands: boolean, watchPipelines: boolean, compare: Array<{ address: string, only: string[] }> }}
  */
 function parseSetCostArgs(argv, defaultAddress = '') {
   const flag = name => argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? '';

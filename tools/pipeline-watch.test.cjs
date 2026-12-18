@@ -116,7 +116,7 @@ test("logDraws sends a run of hints before each frame's first draw, as many as i
       [2, 50, 1],
     ],
   );
-  assert.match(recent[0].draws[1], /^\(no object\) \| .* \| mode 1$/);
+  assert.match(recent[0].draws[1], /^\(no object\) \| .* \| mode 1 \| pulls $/);
   page.__pipelines.logDraws(false);
   assert.deepEqual(page.__pipelines.recent(), []);
 });

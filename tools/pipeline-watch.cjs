@@ -49,6 +49,31 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
   wrap('blendEquation', a => (blendEq = `${a[0]}/${a[0]}`));
   wrap('blendEquationSeparate', a => (blendEq = a.join('/')));
   wrap('colorMask', a => (mask = a.map(Number).join('')));
+  // The vertex pulls each vertex array was given (location: size, type, normalized, stride, offset), as the driver sees them:
+  // a driver may copy a buffer whose layout its card cannot read as it is (an unaligned stride or offset) before the draw.
+  const pulls = new WeakMap();
+  let vao = null;
+  wrap('bindVertexArray', a => (vao = a[0]));
+  wrap('vertexAttribPointer', a => {
+    if (!vao) return;
+    let p = pulls.get(vao);
+    if (!p) pulls.set(vao, (p = {}));
+    p[a[0]] = `${a[1]}x${a[2]}${a[3] ? 'n' : ''}/${a[4]}+${a[5]}`;
+  });
+  wrap('vertexAttribIPointer', a => {
+    if (!vao) return;
+    let p = pulls.get(vao);
+    if (!p) pulls.set(vao, (p = {}));
+    p[a[0]] = `${a[1]}x${a[2]}i/${a[3]}+${a[4]}`;
+  });
+  const pullsOf = () => {
+    const p = vao && pulls.get(vao);
+    return p
+      ? Object.keys(p)
+          .map(k => `${k}:${p[k]}`)
+          .join(' ')
+      : '';
+  };
   // The attachments' formats and samples: asked once per framebuffer (a few synchronous calls, outside any timing).
   const formOf = gl => {
     if (!target) return 'screen';
@@ -136,7 +161,8 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
       if (frames.length > 8) frames.shift();
     }
     const m = object?.material;
-    const name = `${object ? `${object.name || object.type} ${m?.type ?? ''}${m?.name ? ' ' + m.name : ''}` : '(no object)'} | ${key} | mode ${a[0]}`;
+    const index = a.length >= 4 && (a[2] === 5121 || a[2] === 5123 || a[2] === 5125) ? ` | index ${a[2]}+${a[3]}` : '';
+    const name = `${object ? `${object.name || object.type}${object.parent?.name ? ' in ' + object.parent.name : ''} ${m?.type ?? ''}${m?.name ? ' ' + m.name : ''}` : '(no object)'} | ${key} | mode ${a[0]}${index} | pulls ${pullsOf()}`;
     let n = named.get(name);
     if (n === undefined) named.set(name, (n = names.push(name) - 1));
     frames[frames.length - 1].draws.push(n);
