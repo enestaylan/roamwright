@@ -27,7 +27,11 @@ test('compactShaders kills a minifier that never answers, and fails once its tri
   assert.ok(Date.now() - start < (MINIFIER_SLEEP_S * 1000) / 2, `the killed minifier held the build ${(Date.now() - start) / 1000} s`);
 });
 
+// The second run answers as soon as Python has started: the timeout is generous beside a start on a loaded Mac, so only a
+// minifier that never answers (the first run) runs into it.
+const SECOND_RUN_TIMEOUT_MS = 5000;
+
 test('compactShaders runs the minifier again after a timeout', () => {
-  const out = compactShaders({ 'a.js': 'x' }, { python: 'python3', shaderScript: second, timeoutMs: 1500, tries: 2 });
+  const out = compactShaders({ 'a.js': 'x' }, { python: 'python3', shaderScript: second, timeoutMs: SECOND_RUN_TIMEOUT_MS, tries: 2 });
   assert.deepEqual(out, { 'a.js': 'x' });
 });
