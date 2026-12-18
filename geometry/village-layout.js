@@ -33,7 +33,8 @@ export const SHADE_BY_YARD = 0.4;
  * @param {{ add: (spec: object, ids: Array) => void }} o.quarter - Where each house's spec goes, with the ids of its far parts.
  * @param {object} o.space - The space colliders are laid in.
  * @param {(space: object, x: number, z: number, halfX: number, halfZ: number, rotation: number) => void} o.addBox - Lays a box collider.
- * @param {object} o.kit - The house kit (`createHouseKit`): `kitAt`, `kitPush`, `kitPop`, `kitBarrel`, `facePut`, `propWashing`, `lump`.
+ * @param {object} o.kit - The house kit (`createHouseKit`): `kitAt`, `kitPush`, `kitPop`, `kitBarrel`, `facePut`, `propWashing`, `lump`,
+ * and `farDress` (a home's far walls show the windows its near build lays).
  * @param {object} o.builder - A filled-as-it-goes kit of builders (`kitNew()`) the near detail is laid into.
  * @param {object} o.shapes - The world's unit shapes (`box`).
  * @param {Function} o.transform - Places a unit shape (`TRS`).
@@ -113,33 +114,32 @@ export function layVillage(o) {
     if (o.buildHome) o.buildHome(home, i);
     else {
       const { style, col, rc, rise, rubble = false, wall = 0 } = o.dress(i, rng);
-      Q.add(
-        {
-          x,
-          y,
-          z,
-          w,
-          d,
-          h,
-          rot,
-          lean,
-          style,
-          form: 'gable',
-          turn: false,
-          rise,
-          chim: i % 3 === 0,
-          col,
-          rc,
-          seed: i * 977 + 3 + salt,
-          streetLit: 0,
-          ruin: 1,
-          rubble,
-        },
-        [
-          town.add('box', x, y - 0.8, z, w, h + 0.8, d, rot, col, 0, lean, wall),
-          ...town.gableRoof(x, y + h - 0.1, z, w, rise, d, rot, rc, col, 0.9, lean * 1.6),
-        ],
-      );
+      const spec = {
+        x,
+        y,
+        z,
+        w,
+        d,
+        h,
+        rot,
+        lean,
+        style,
+        form: 'gable',
+        turn: false,
+        rise,
+        chim: i % 3 === 0,
+        col,
+        rc,
+        seed: i * 977 + 3 + salt,
+        streetLit: 0,
+        ruin: 1,
+        rubble,
+      };
+      // far, its walls show the windows the kit's house lays near (farDress), its floor 0.8 m over the far wall's foot
+      Q.add(spec, [
+        town.add('box', x, y - 0.8, z, w, h + 0.8, d, rot, col, 0, lean, wall, o.kit.farDress(spec, 0, 0.8)),
+        ...town.gableRoof(x, y + h - 0.1, z, w, rise, d, rot, rc, col, 0.9, lean * 1.6),
+      ]);
       addBox(sp, x, z, w / 2, d / 2, rot);
     }
     homes.push(home);

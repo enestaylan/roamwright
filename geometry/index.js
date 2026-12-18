@@ -277,6 +277,7 @@ export {
   DRESS_SALT,
   dressKey,
   dressRoll,
+  FAR_DRESS_ATTRIBUTES,
   NO_DOOR_FACE,
   packFarDress,
   rollFraction,

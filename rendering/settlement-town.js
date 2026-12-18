@@ -5,6 +5,9 @@ import * as THREE from 'three';
 import { GB, geometryView, meshOf } from '../geometry/builder.js';
 import { TRS } from '../geometry/primitives.js';
 import { createInstanceVisibility } from '../geometry/instance-visibility.js';
+import { FAR_DRESS_ATTRIBUTES } from '../geometry/window-dress.js';
+
+const DRESS_NAMES = new Set(FAR_DRESS_ATTRIBUTES.map(([name]) => name));
 
 /** The kinds of a town's parts, each one of the unit shapes. */
 export const TOWN_PARTS = ['box', 'cyl', 'prism', 'eaves', 'gable', 'pyr', 'cone', 'dome'];
@@ -13,7 +16,7 @@ export const TOWN_PARTS = ['box', 'cyl', 'prism', 'eaves', 'gable', 'pyr', 'cone
 // arrays, which every town draws: it drops them before it is disposed, as disposing lets go of what a geometry holds.
 function releaseView(geometry) {
   geometry.setIndex(null);
-  for (const name of Object.keys(geometry.attributes)) if (name !== 'aDress') geometry.deleteAttribute(name);
+  for (const name of Object.keys(geometry.attributes)) if (!DRESS_NAMES.has(name)) geometry.deleteAttribute(name);
   geometry.dispose();
 }
 
@@ -31,7 +34,7 @@ function releaseView(geometry) {
  * shows them again; `setFar(far)` shows the mesh for the distance in place of its parts. `Town.all` is `towns`.
  * `release()` removes a town and its rows from that list and lets go what is the town's own; `Town.releaseParent(parent)`
  * releases those raised under it, directly or within a group of its own. A wall (box or cylinder) carries its window dressing
- * (`aDress`, an instance attribute the wall material's facade reads), given to `add`.
+ * (window-dress.js's FAR_DRESS_ATTRIBUTES, instance attributes the wall material's facade reads), given to `add`.
  */
 export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) {
   const _cc = new THREE.Color();
@@ -85,18 +88,24 @@ export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) 
           const geo = geometryView(shapes[type]);
           if (material.vertexColors && !geo.attributes.color) geo.setAttribute('color', whiteOf(shapes[type]));
           const im = new THREE.InstancedMesh(geo, material, count);
-          // a wall's window dressing (aDress): zeros, the facade's own grid, where it has no near house to follow
-          const dress = wall ? new Float32Array(count * 4) : null;
+          // a wall's window dressing (FAR_DRESS_ATTRIBUTES): zeros, the facade's own grid, where it has no near house to follow
+          const dress = wall ? FAR_DRESS_ATTRIBUTES.map(([, size]) => new Float32Array(count * size)) : null;
           let n = 0;
           for (let i = 0; i < list.length; i++) {
             const b = list[i];
             if (wall && (b.wall || 0) !== k) continue;
             im.setMatrixAt(n, TRS(b.x, b.y, b.z, b.sx, b.sy, b.sz, b.ry, b.rx, b.rz));
             im.setColorAt(n, _cc.setRGB(b.col[0], b.col[1], b.col[2]));
-            if (b.dress) dress.set(b.dress, n * 4);
+            if (b.dress)
+              for (let a = 0, from = 0; a < dress.length; a++) {
+                const size = FAR_DRESS_ATTRIBUTES[a][1];
+                for (let c = 0; c < size; c++) dress[a][n * size + c] = b.dress[from + c] ?? 0;
+                from += size;
+              }
             slots[i] = { show: null, id: n++ };
           }
-          if (dress) geo.setAttribute('aDress', new THREE.InstancedBufferAttribute(dress, 4));
+          if (dress)
+            FAR_DRESS_ATTRIBUTES.forEach(([name, size], a) => geo.setAttribute(name, new THREE.InstancedBufferAttribute(dress[a], size)));
           im.castShadow = im.receiveShadow = true;
           im.matrixAutoUpdate = false;
           const show = createInstanceVisibility(im);

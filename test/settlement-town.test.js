@@ -61,7 +61,7 @@ test('releasing one town removes its registry entry, placements and meshes but k
     'the view gives up its instance buffers and its own dressing; the far mesh is the town’s own',
   );
   // the view let go of the unit shape's arrays before it was disposed: they stay, which the other town draws
-  assert.deepEqual(Object.keys(view.attributes), ['aDress']);
+  assert.deepEqual(Object.keys(view.attributes), ['aDress', 'aDressFront']);
   assert.equal(view.index, null);
   assert.ok(shapes.box.attributes.position);
   assert.equal(otherPart.geometry.attributes.position, shapes.box.attributes.position);
