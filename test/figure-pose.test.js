@@ -529,6 +529,40 @@ test('a seize lunges both hands far out and holds them, the seized are drawn for
   assert.ok(high > 1.4, 'at the height of a face');
 });
 
+test('a stay lays the flat hand on the chest of one a pace off who faces the doer, or on the near upper arm of one side-on, never at the face', () => {
+  // where the palm lies, a hand's breadth on from the wrist along the forearm
+  const palm = a => {
+    const wrist = world(a.handR);
+    return wrist.clone().add(wrist.clone().sub(world(a.foreR)).normalize().multiplyScalar(0.08));
+  };
+  // how far a point is from the upper arm, shoulder to elbow
+  const fromArm = (p, shoulder, elbow) => {
+    const d = elbow.clone().sub(shoulder),
+      t = Math.min(1, Math.max(0, p.clone().sub(shoulder).dot(d) / d.lengthSq()));
+    return p.distanceTo(shoulder.clone().addScaledVector(d, t));
+  };
+  // the distances between middles the scenes step in to (a pace, further by half the shoulders for one side-on)
+  for (const [yaw, apart] of [
+    [Math.PI, 0.72],
+    [Math.PI / 2, 0.85],
+  ]) {
+    const { motion, clock } = pipeline(),
+      doer = person(LOOK, { x: 10, z: 0, yaw: 0 }),
+      other = person(LOOK, { x: 10, z: apart, yaw });
+    play(motion, [doer, other], 0.5, clock);
+    motion.startAct(doer, 'stay');
+    play(motion, [doer, other], 2.5, clock);
+    const at = palm(doer);
+    assert.ok(
+      at.y < world(other.armR).y - 0.08 && at.y > world(other.foreR).y + 0.08,
+      `at the height of an upper arm (${at.y.toFixed(2)})`,
+    );
+    assert.ok(at.y < world(other.head).y - 0.2, 'well below the face');
+    if (yaw === Math.PI) assert.ok(Math.abs(at.z - (apart - 0.12)) < 0.05 && Math.abs(at.x - 10) < 0.1, 'on the chest');
+    else assert.ok(fromArm(at, world(other.armR), world(other.foreR)) < 0.08, 'on the near upper arm');
+  }
+});
+
 test('a travois lays its rider head foremost between two bearers and its tail on the ground, then is set down', () => {
   const { motion, clock } = pipeline();
   const host = person(LOOK, { x: -0.62, z: 0, yaw: 0 });

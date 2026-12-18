@@ -36,20 +36,27 @@ const HOOD_OPEN = [0.66, 0.74, -0.1], // half its width and height, as shares of
     HOOD_FULL * sstep(0.1, -0.8, y) +
     HOOD_FOLDS[1] * Math.cos(HOOD_FOLDS[0] * Math.abs(Math.atan2(x, z)) + HOOD_FOLDS[2] * y) * sstep(0.25, -0.5, y) * sstep(0.4, -0.2, z) +
     0.06 * sstep(0.1, -0.7, z) * Math.exp(-((y - 0.45) * (y - 0.45)) / 0.06 - (x * x) / 0.03),
-  hoodCap = capFn(1.11, 1.07, 1.1, 0.008, -0.006, 0.3, hoodMargin, { skull: SKULL.skull, k: hoodHang }),
-  // the hood's shape: the cap, its back hanging from the crown down past the nape and out over the mantle
-  hoodShape = (d, o, ch) => {
-    hoodCap(d, o, ch);
+  // the hood's shape: a cap, its back hanging from the crown down past the nape and out over the mantle
+  hanging = cap => (d, o, ch) => {
+    cap(d, o, ch);
     const behind = sstep(0.2, -0.7, d.z) * sstep(-0.1, -0.85, d.y);
     o.y -= HOOD_BACK[0] * behind;
     o.z -= HOOD_BACK[1] * behind;
-  };
+  },
+  hoodShape = hanging(capFn(1.11, 1.07, 1.1, 0.008, -0.006, 0.3, hoodMargin, { skull: SKULL.skull, k: hoodHang }));
 
-// A deep cowl's opening is in its shadow: a dark hollow over the face, set forward of it as far as the cowl reaches past the
-// brow, so what is under it is seen only as darkness. COWL: how far out from the skull the hollow lies, as a share, how far
-// forward it is moved (metres), and how much of the cloth's own colour is left in its dark.
-const COWL = [1.12, 0.02, 0.12],
-  cowlShape = capFn(COWL[0], COWL[0], COWL[0], 0, COWL[1], 0.3, null, { skull: SKULL.skull });
+// A deep cowl: its rim is not drawn in against the face but brought forward past it, so the face's opening is the mouth of a
+// hollow, and in that hollow lies a dark cap a little before the face, its edge tucked under the rim, so what is under the cowl
+// is seen only as darkness and, from the side or above, the hollow is behind the cloth. COWL: how far forward the rim is brought
+// (metres), how far outside the opening the cloth is still drawn forward (as hoodMargin), how far out from the skull the dark
+// lies (a share), how far forward it is moved (metres), how far under the rim its edge reaches (as hoodMargin), and how much of
+// the cloth's own colour is left in its dark.
+const COWL = { reach: 0.06, round: 0.6, out: 1.12, forward: 0.02, tuck: -0.02, light: 0.12 },
+  cowlShape = (cap => (d, o, ch) => {
+    cap(d, o, ch);
+    o.z += COWL.reach * sstep(COWL.round, -0.12, hoodMargin(d.x, d.y, d.z));
+  })(hanging(capFn(1.11, 1.07, 1.1, 0.008, -0.006, 0.3, null, { skull: SKULL.skull, k: hoodHang }))),
+  hollowShape = capFn(COWL.out, COWL.out, COWL.out, 0, COWL.forward, 0.3, null, { skull: SKULL.skull });
 
 // A hood over the head and shoulders, open at the face: cloth laid over the skull, hanging to the shoulders in folds that run
 // down and back, its rim drawn in against the brow and cheeks and open under the chin (the cape it falls onto is worn on the
@@ -59,7 +66,7 @@ function hood(fig, head) {
     cloth = C(L.hood === true ? L.cloak || L.c1 : L.hood);
   if (!lod) body.tv = garmentTag(HANGS, fig.cloth);
   head.hd.sc(
-    sculptMesh('hood', 11, hoodShape),
+    L.cowl ? sculptMesh('cowl', 11, cowlShape) : sculptMesh('hood', 11, hoodShape),
     cloth,
     cloth,
     (x, y, z) => hoodMargin(x, y, z) < -0.12 || (y < -0.86 && z > -0.2),
@@ -67,8 +74,8 @@ function hood(fig, head) {
   );
   body.tv = 0;
   if (L.cowl) {
-    const dark = cloth.map(c => c * COWL[2]);
-    head.hd.sc(sculptMesh('cowl', 9, cowlShape), dark, dark, (x, y, z) => !(hoodMargin(x, y, z) < 0.12 && z > 0), HY + 0.004);
+    const dark = cloth.map(c => c * COWL.light);
+    head.hd.sc(sculptMesh('cowl hollow', 9, hollowShape), dark, dark, (x, y, z) => !(hoodMargin(x, y, z) < COWL.tuck && z > 0), HY + 0.004);
   }
 }
 

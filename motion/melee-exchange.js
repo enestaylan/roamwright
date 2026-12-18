@@ -314,6 +314,7 @@ export function createMeleeExchanges({
         ha = a.group.scale.y,
         hd = d.group.scale.y;
       fa.busy = fd.busy = true;
+      fa.shy = fd.shy = false; // a blow struck or met is a blade's work
       const ddx = d.x - a.x,
         ddz = d.z - a.z,
         dist = Math.hypot(ddx, ddz) || 1,
