@@ -10,6 +10,29 @@
 //   const ok = await runSetCost(driver, { defaultAddress: 'location/harbour', argv: process.argv.slice(2) });
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+const { formatHeldFrames, summarizeHeldFrames } = require('./trace-held.cjs');
+
+// What --trace records: the page's main thread, compositor and frames, V8's collections, and the GPU process's own work
+// (ANGLE's calls, the command buffer service), so a held frame can be followed into the process that held it.
+const TRACE_CATEGORIES = [
+  'devtools.timeline',
+  'disabled-by-default-devtools.timeline',
+  'disabled-by-default-devtools.timeline.frame',
+  'disabled-by-default-v8.cpu_profiler',
+  'disabled-by-default-v8.gc',
+  'v8.execute',
+  'blink',
+  'blink.user_timing',
+  'cc',
+  'viz',
+  'gpu',
+  'gpu.angle',
+  'disabled-by-default-gpu.service',
+  'toplevel',
+];
+
 /**
  * Parses CLI arguments `[address[,address2,...]] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>] [--compare=<addr:id,id;...>]`
  * for `runSetCost`.
@@ -153,14 +176,14 @@ function formatSetCompareReport(results, { limitMs = 40 } = {}) {
 async function measureAddress(
   driver,
   page,
-  { base, address, only, spaces, order, settleMs, pauseMs, closeCardSelector, timeoutMs, freshBlank = false },
+  { base, address, only, spaces, order, settleMs, pauseMs, closeCardSelector, timeoutMs, freshBlank = false, markOverMs = 0 },
 ) {
   const { contract: debug, enter, routeUrl } = driver;
   if (freshBlank) await page.goto('about:blank');
   // Avoid cache-busting query timestamps across lands so the browser keeps HTTP, V8 bytecode and shader caches warm.
   await enter(page, routeUrl(address, { base, bust: false }), { waitUntil: 'domcontentloaded', direct: true });
   return page.evaluate(
-    async ({ d, filter, spaceIds, settle, pause, closeSel, deadline, order }) => {
+    async ({ d, filter, spaceIds, settle, pause, closeSel, deadline, order, markOver }) => {
       const g = window[d];
       const wait = ms => new Promise(r => setTimeout(r, ms));
       const frame = () => new Promise(requestAnimationFrame);
@@ -255,6 +278,9 @@ async function measureAddress(
           while (going && !error && performance.now() - began < deadline) {
             const t = await frame();
             longest = Math.max(longest, t - last);
+            // Under --trace, name each held frame in the trace (trace-held.cjs reads these windows).
+            if (markOver > 0 && t - last > markOver)
+              performance.measure(`held-frame ${id}${suffix} ${Math.round(t - last)} ms`, { start: last, end: t });
             last = t;
           }
           if (!going) await raised;
@@ -333,6 +359,7 @@ async function measureAddress(
       closeSel: closeCardSelector,
       deadline: timeoutMs,
       order,
+      markOver: markOverMs,
     },
   );
 }
@@ -357,8 +384,10 @@ async function runSetCost(
   driver,
   { argv = [], defaultAddress = '', limitMs = 40, settleMs = 4000, pauseMs = 600, closeCardSelector = '#card-x', timeoutMs = 60000 } = {},
 ) {
-  const { chromium, shell, BASE, GPU, env, applyStorage, printLog, closeBrowser } = driver;
+  const { chromium, shell, BASE, OUT, GPU, env, applyStorage, printLog, closeBrowser } = driver;
   const { addresses, only, spaces, order, trace, compare } = parseSetCostArgs(argv, defaultAddress);
+  // A relative trace goes to the driver's output folder, which a remote runner brings back.
+  const tracePath = trace ? path.resolve(OUT || '.', trace) : '';
   const browser = await chromium.launch({ executablePath: shell, ...GPU });
   try {
     const newBoundPage = async () => {
@@ -428,21 +457,9 @@ async function runSetCost(
     for (let i = 0; i < addresses.length; i++) {
       const addr = addresses[i];
       if (addresses.length > 1) console.log(`--- ${addr} ---`);
-      if (trace && i === 0) {
-        await browser.startTracing(page, {
-          path: trace,
-          screenshots: false,
-          categories: [
-            'devtools.timeline',
-            'disabled-by-default-devtools.timeline',
-            'disabled-by-default-devtools.timeline.frame',
-            'disabled-by-default-v8.cpu_profiler',
-            'v8.execute',
-            'blink',
-            'gpu',
-            'toplevel',
-          ],
-        });
+      if (tracePath && i === 0) {
+        fs.mkdirSync(path.dirname(tracePath), { recursive: true });
+        await browser.startTracing(page, { path: tracePath, screenshots: false, categories: TRACE_CATEGORIES });
       }
       const rows = await measureAddress(driver, page, {
         base: BASE,
@@ -455,10 +472,12 @@ async function runSetCost(
         closeCardSelector,
         timeoutMs,
         freshBlank: i > 0,
+        markOverMs: tracePath ? limitMs : 0,
       });
-      if (trace && i === addresses.length - 1) {
-        await browser.stopTracing();
-        console.log(`trace written to ${trace}`);
+      if (tracePath && i === addresses.length - 1) {
+        const buffer = await browser.stopTracing();
+        console.log(`trace written to ${tracePath}`);
+        for (const line of formatHeldFrames(summarizeHeldFrames(JSON.parse(buffer.toString('utf8'))))) console.log(line);
       }
       if (order !== 'declared' && !only.length)
         console.log(
