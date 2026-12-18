@@ -95,7 +95,8 @@ function createHeadlessStage() {
  * @param {number} [config.sight.orderAhead=40] - Margin beyond visibility at which worker bodies are requested.
  * @param {number} [config.sight.seenWithin=230] - Visibility radius for idle actors at home.
  * @param {number} [config.sight.seenInScene=420] - Visibility radius for actors participating in a scene.
- * @param {Record<string, number>} [config.sight.kindRanges] - Per-kind visibility radius overrides (metres).
+ * @param {Record<string, number>} [config.sight.kindRanges] - Per-kind visibility radius overrides (metres). A look's own
+ *   `sight` (metres) overrides both these and the radii above, for that figure alone.
  * @param {readonly [number, number]} [config.sight.bodyRange=[18.8, 21.2]] - Near-mesh enter/leave hysteresis (metres at unit lens).
  * @param {number} [config.sight.nearRaise=32] - Reach (metres at unit lens) within which near geometry is ordered/raised.
  * @param {number} [config.sight.nearDrop=90] - Reach (metres at unit lens) beyond which idle near geometry is disposed.
@@ -193,7 +194,9 @@ export function createCastManager({
     takePose: motion.takePose,
   };
 
-  const sightDistance = actor => kindRanges[actor.kind] ?? (actor.inScene ? seenInScene : seenWithin);
+  // A look's own `sight` (metres) is drawn that far: a scene's few figures seen across a valley; then its kind's, then the
+  // scene's or the home's radius.
+  const sightDistance = actor => actor.def.look?.sight ?? kindRanges[actor.kind] ?? (actor.inScene ? seenInScene : seenWithin);
 
   function setHomeFrame(name, frame) {
     frames[name] = frame;
