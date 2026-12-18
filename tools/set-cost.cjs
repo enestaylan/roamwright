@@ -12,7 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { formatHeldFrames, readHeldTrace, summarizeHeldFrames } = require('./trace-held.cjs');
+const { formatHeldFrames, measuredWindows, nameHeldDraws, readHeldTrace, summarizeHeldFrames } = require('./trace-held.cjs');
 const { formatPipelines, watchPipelines } = require('./pipeline-watch.cjs');
 
 // What --trace records: the page's main thread, compositor and frames, V8's collections, and the GPU process's own work
@@ -98,10 +98,11 @@ function formatSetCostReport(rows, { address = '', limitMs = 40 } = {}) {
   const sorted = [...rows].sort((a, b) => b.ms - a.ms);
   const lines = sorted.flatMap(r => {
     const why = r.error ? '  THREW ' + r.error : r.timedOut ? '  TIMED OUT' : r.stood ? '' : '  (not fetched)';
-    const built = r.newPipelines == null ? '' : `  ${r.newPipelines} new pipelines`;
+    const built = r.pipelines == null ? '' : `  ${r.pipelines.length} new pipelines`;
     return [
       `${String(r.ms).padStart(5)} ms longest frame, raised in ${String(r.took).padStart(5)} ms  ${r.id}${why}${r.ms > limitMs ? '  HELD' : ''}${r.unwarmed?.length ? '  UNWARMED' : ''}${built}`,
       ...(r.heldPipelines?.length ? ['  new pipelines drawn in its held frames:', ...formatPipelines(r.heldPipelines)] : []),
+      ...(r.pipelines?.length ? ['  new pipelines drawn while it rose (ms from the raise):', ...formatPipelines(r.pipelines)] : []),
     ];
   });
   const held = sorted.filter(r => r.ms > limitMs),
@@ -274,7 +275,9 @@ async function measureAddress(
         addEventListener('unhandledrejection', onError);
         const began = performance.now();
         const watch = window.__pipelines,
-          heldPipelines = new Set();
+          heldPipelines = new Set(),
+          drawLogs = [];
+        watch?.logDraws(true);
         let stood = false;
         const raised = Promise.resolve()
           .then(raise)
@@ -289,13 +292,14 @@ async function measureAddress(
             longest = Math.max(longest, t - last);
             // Under --trace, name each held frame in the trace (trace-held.cjs reads these windows), with its start in
             // Unix seconds so it can be laid beside a record of the host's load.
-            if (markOver > 0 && t - last > markOver)
-              performance.measure(
-                `held-frame ${id}${suffix} ${Math.round(t - last)} ms at ${((performance.timeOrigin + last) / 1000).toFixed(2)}`,
-                { start: last, end: t },
-              );
+            const heldName = `held-frame ${id}${suffix} ${Math.round(t - last)} ms at ${((performance.timeOrigin + last) / 1000).toFixed(2)}`;
+            if (markOver > 0 && t - last > markOver) performance.measure(heldName, { start: last, end: t });
             // Under --watch-pipelines, the pipelines first drawn from just before a held frame began until it ended.
-            if (watch && t - last > limit) for (const e of watch.since(last - 5)) if (e.at <= t) heldPipelines.add(e);
+            if (watch && t - last > limit) {
+              for (const e of watch.since(last - 5)) if (e.at <= t) heldPipelines.add(e);
+              // the frames just drawn, each draw named, for a trace of the GPU process's commands to name the one that held it
+              if (markOver > 0) drawLogs.push({ name: heldName, last, frames: watch.recent() });
+            }
             last = t;
           }
           if (!going) await raised;
@@ -305,8 +309,10 @@ async function measureAddress(
         }
         const row = { id: id + suffix, ms: Math.round(longest), took: Math.round(performance.now() - began), stood };
         if (watch) {
-          row.newPipelines = watch.since(began).length;
-          row.heldPipelines = [...heldPipelines];
+          row.pipelines = watch.since(began).map(e => ({ ...e, at: Math.round(e.at - began) }));
+          row.heldPipelines = [...heldPipelines].map(e => ({ ...e, at: Math.round(e.at - began) }));
+          if (drawLogs.length) row.drawLogs = drawLogs;
+          watch.logDraws(false);
         }
         if (land && g.space === land) {
           const unwarmed = [],
@@ -486,6 +492,7 @@ async function runSetCost(
 
     const page = await newBoundPage();
     let anyFailed = false;
+    const drawLogs = [];
     for (let i = 0; i < addresses.length; i++) {
       const addr = addresses[i];
       if (addresses.length > 1) console.log(`--- ${addr} ---`);
@@ -508,10 +515,21 @@ async function runSetCost(
         markOverMs: tracePath ? limitMs : 0,
         limitMs,
       });
+      for (const r of rows) if (r.drawLogs) drawLogs.push(...r.drawLogs.splice(0));
       if (tracePath && i === addresses.length - 1) {
         await browser.stopTracing();
         console.log(`trace written to ${tracePath}`);
-        for (const line of formatHeldFrames(summarizeHeldFrames(await readHeldTrace(tracePath)))) console.log(line);
+        const events = await readHeldTrace(tracePath);
+        for (const line of formatHeldFrames(summarizeHeldFrames(events))) console.log(line);
+        if (drawLogs.length) {
+          // each log is laid on the trace by its held window
+          const at = new Map(measuredWindows(events).map(w => [w.name, w.ts]));
+          const logs = drawLogs.filter(l => at.has(l.name)).map(l => ({ ...l, ts: at.get(l.name) }));
+          for (const d of nameHeldDraws(events, logs))
+            console.log(
+              `trace: the GPU process ran ${d.call} for ${d.ms} ms${d.cpuMs == null ? '' : ` (cpu ${d.cpuMs} ms)`}: ${d.draw ? `frame ${d.frame}'s draw ${d.place}: ${d.draw}` : `draw ${d.place} of a frame not in the page's logs`}`,
+            );
+        }
       }
       if (order !== 'declared' && !only.length)
         console.log(

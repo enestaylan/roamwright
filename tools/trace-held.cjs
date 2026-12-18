@@ -167,6 +167,66 @@ function formatHeldFrames(summary) {
   return lines;
 }
 
+/**
+ * Names the draws that held the GPU process: a WebGL draw command that ran `minMs` or longer on the GPU process's side of a
+ * trace recorded with its GL commands (Chrome's `--enable-gpu-service-tracing`), counted back to the page's draw log
+ * (pipeline-watch.cjs `logDraws`): before each frame's first draw the page sent a run of `glHint` calls, as many as the
+ * frame's number modulo 4 plus one, so the run before a long draw gives its frame and the draws since, its place there.
+ *
+ * @param {Array<object>} events Trace events (all of them, or what `readHeldTrace` kept).
+ * @param {Array<{ ts: number, last: number, frames: Array<{ seq: number, t: number, draws: string[] }> }>} logs Draw logs
+ *   the page took at held frames: `ts` the held window's start in the trace (microseconds), `last` the same moment in the
+ *   page's clock (ms), so the page's frame times can be laid on the trace's.
+ * @param {{ minMs?: number }} [options]
+ * @returns {Array<{ ts: number, ms: number, cpuMs: number|null, call: string, frame: number|null, place: number,
+ *   draw: string|null }>} Each long draw, with the page's name for it where its frame was in a log.
+ */
+function nameHeldDraws(events, logs, { minMs = 8 } = {}) {
+  // Only the page's own commands: a WebGL context's flushes, not the raster or display compositor's.
+  const flushes = events.filter(
+    e => e.ph === 'X' && e.name === 'CommandBufferService:PutChanged' && String(e.args?.handler ?? '').startsWith('.WebGL'),
+  );
+  const inFlush = e => flushes.some(f => f.pid === e.pid && f.tid === e.tid && e.ts >= f.ts && e.ts <= f.ts + f.dur);
+  const calls = events
+    .filter(e => e.ph === 'X' && /^TraceGLAPI::gl(Hint|Draw|MultiDraw)/.test(e.name) && inFlush(e))
+    .sort((a, b) => a.ts - b.ts);
+  const named = [];
+  for (let i = 0; i < calls.length; i++) {
+    const e = calls[i];
+    if (e.name.endsWith('glHint') || e.dur < minMs * 1000) continue;
+    let place = 0,
+      j = i - 1;
+    while (j >= 0 && !calls[j].name.endsWith('glHint')) {
+      place++;
+      j--;
+    }
+    let run = 0;
+    while (j >= 0 && calls[j].name.endsWith('glHint')) {
+      run++;
+      j--;
+    }
+    let found = null;
+    if (run > 0)
+      for (const log of logs) {
+        const offset = log.ts - log.last * 1000;
+        for (const f of log.frames) {
+          if (f.seq % 4 !== run - 1 || f.draws.length <= place || f.t * 1000 + offset > e.ts) continue;
+          if (!found || f.t * 1000 + offset > found.at) found = { at: f.t * 1000 + offset, frame: f.seq, draw: f.draws[place] };
+        }
+      }
+    named.push({
+      ts: e.ts,
+      ms: Math.round(e.dur / 100) / 10,
+      cpuMs: Number.isFinite(e.tdur) ? Math.round(e.tdur / 100) / 10 : null,
+      call: e.name.slice('TraceGLAPI::'.length),
+      frame: found?.frame ?? null,
+      place,
+      draw: found?.draw ?? null,
+    });
+  }
+  return named;
+}
+
 // Each event of a trace file, one at a time: Chrome writes one event a line, so a trace past V8's longest string
 // (512 MB, easily reached with the GPU command categories) is read line by line; any other layout is parsed whole.
 async function* traceEvents(file) {
@@ -243,4 +303,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { threadSlices, measuredWindows, summarizeHeldFrames, formatHeldFrames, readHeldTrace };
+module.exports = { threadSlices, measuredWindows, summarizeHeldFrames, formatHeldFrames, readHeldTrace, nameHeldDraws };

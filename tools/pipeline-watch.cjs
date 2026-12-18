@@ -111,10 +111,41 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
     for (const info of r?.info?.programs ?? []) if (info.program === p) return info.name || info.cacheKey?.slice(0, 40) || '';
     return '';
   };
-  const note = function () {
+  // The draw log (logDraws): every draw of the last frames, named, and before each frame's first draw a run of `glHint` calls,
+  // as many as the frame's number modulo 4 plus one. three.js never calls hint, so in a trace of the GPU process's commands
+  // (set-cost.cjs --trace-commands) the runs mark where each frame's draws begin, and a draw that held the GPU process can be
+  // counted back to its frame and its place in it (trace-held.cjs nameHeldDraws).
+  const hint = C.hint,
+    frames = [],
+    named = new Map(),
+    names = [];
+  let logging = false,
+    frameSeq = 0,
+    frameT = 0,
+    drawFrame = -1;
+  const count = t => {
+    frameSeq++;
+    frameT = t;
+    if (logging) requestAnimationFrame(count);
+  };
+  const logDraw = (gl, a, key) => {
+    if (drawFrame !== frameSeq) {
+      drawFrame = frameSeq;
+      for (let i = 0; i <= frameSeq % 4; i++) hint.call(gl, gl.GENERATE_MIPMAP_HINT, gl.DONT_CARE);
+      frames.push({ seq: frameSeq, t: frameT, draws: [] });
+      if (frames.length > 8) frames.shift();
+    }
+    const m = object?.material;
+    const name = `${object ? `${object.name || object.type} ${m?.type ?? ''}${m?.name ? ' ' + m.name : ''}` : '(no object)'} | ${key} | mode ${a[0]}`;
+    let n = named.get(name);
+    if (n === undefined) named.set(name, (n = names.push(name) - 1));
+    frames[frames.length - 1].draws.push(n);
+  };
+  const note = function (a) {
     const form = formOf(this);
     const layout = layoutOf(object);
-    const key = `${id(program)}|${form}|${blend ? blendFunc + ':' + blendEq : 'opaque'}|${mask}|${layout}`;
+    const key = `${id(program)}|${form}|${blend ? blendFunc + ':' + blendEq : 'opaque'}|${mask}|${a[0]}|${layout}`;
+    if (logging) logDraw(this, a, key);
     if (seen.has(key)) return;
     seen.add(key);
     const m = object?.material;
@@ -149,7 +180,17 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
     if (!r?.__pipelinesWatched) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-  window.__pipelines = { fresh, since: ms => fresh.filter(e => e.at >= ms) };
+  window.__pipelines = {
+    fresh,
+    since: ms => fresh.filter(e => e.at >= ms),
+    logDraws(on) {
+      if (on && !logging) requestAnimationFrame(count);
+      logging = on;
+      if (!on) frames.length = 0;
+    },
+    // the logged frames, each with its number, its time and its draws named, oldest first
+    recent: () => frames.map(f => ({ seq: f.seq, t: f.t, draws: f.draws.map(n => names[n]) })),
+  };
 }
 
 /**
@@ -162,7 +203,7 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
 function formatPipelines(entries, indent = '    ') {
   return entries.map(
     e =>
-      `${indent}${e.what || '(no object)'}: program ${e.program}${e.programName ? ' ' + e.programName : ''} into ${e.target}, ${e.blend}, mask ${e.mask} [${e.layout}]`,
+      `${indent}${e.at != null ? `${Math.round(e.at)} ms ` : ''}${e.what || '(no object)'}: program ${e.program}${e.programName ? ' ' + e.programName : ''} into ${e.target}, ${e.blend}, mask ${e.mask} [${e.layout}]`,
   );
 }
 
