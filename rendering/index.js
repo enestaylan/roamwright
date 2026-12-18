@@ -35,6 +35,7 @@ export { diffuseLocalLights, patchGroundPhotographicLight, patchMatteGroundLight
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
+export { TILE_TRIANGLES, tileGeometry, tiledMesh } from './frustum-tiles.js';
 export {
   STILL_WATER_SHAPE,
   intoEdge,
@@ -122,6 +123,7 @@ export { finishRoom } from './room-space.js';
 export { createShipMeshes } from './ship-meshes.js';
 
 // ── Figures, animals & fliers ────────────────────────────────────────────
+export { POSED_BOUNDS_MARGIN, fitPosedBounds, measureBoneReach } from './posed-bounds.js';
 export { FIGURE_HEIGHT, RIDER, createFigureAssembler } from './figure-skeleton.js';
 export { createJointedFigure } from './jointed-figure.js';
 export { createShields } from './figure-shield.js';
