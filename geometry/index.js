@@ -145,7 +145,8 @@ export {
   wornStone,
 } from './strata-rocks.js';
 export { MESA_CAP, MESA_CLIFF, buildMesaCap, buildMesaCliff } from './strata-mesa.js';
-export { EARTH_FORM, bankRows, drowning, earthRowArrays, layEarthRows, layPosedRows, rampRows, ridgeRows } from './earth-forms.js';
+export { drowning } from './earth-drowning.js';
+export { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, layPosedRows, rampRows, ridgeRows } from './earth-forms.js';
 export { KNOLL, KNOLL_PROFILE, knollRings, layKnoll } from './knoll.js';
 export { HILL_RUIN, buildHillRuin } from './ruins-hill.js';
 export { buildStandingStones } from './standing-stones.js';
@@ -276,20 +277,25 @@ export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towe
 export { createKitTowers } from './house-kit-towers.js';
 export {
   DRESS_LAYOUT,
+  DRESS_SHAPE,
   DRESS_SALT,
   dressKey,
   dressRoll,
+  DRUM_DRESS_ATTRIBUTE,
   FAR_DRESS_ATTRIBUTES,
   NO_DOOR_FACE,
+  packDrumDress,
   packFarDress,
   rollFraction,
   rollUnder,
   SHARE_STEPS,
   shareStep,
+  unpackDrumDress,
   unpackFarDress,
   WINDOW_DRESS_GLSL,
   windowDress,
 } from './window-dress.js';
+export { ROUND_TOWER } from './house-kit-frame.js';
 export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from './banner-line.js';
 export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
 export { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCanalNetwork } from './canal-network.js';

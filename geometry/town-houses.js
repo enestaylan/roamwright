@@ -15,7 +15,7 @@ import { HOUSE } from './town-plan.js';
 import { PITCHED_DEFAULTS } from './town-pitched.js';
 import { burnHouse } from './town-burned.js';
 import { builtDomeForm } from './house-kit-dome.js';
-import { TOWN_HOUSE_METRICS } from './house-kit-frame.js';
+import { farRoundTower, TOWN_HOUSE_METRICS } from './house-kit-frame.js';
 import { ROOF_ROOM } from './window-dress.js';
 
 export { TOWN_HOUSE_METRICS };
@@ -299,8 +299,8 @@ export function createTownHouses({
   }
 
   // The far version of a pitched house: its walls to the eaves, and its gabled roof with the gable ends in the walls' colour,
-  // its hipped roof, or its dome; a chimney stack where it has one; a round house's drum under its dome or cone. A square tower (the house kit's `tower`: a body four
-  // fifths of its footprint, three metres taller, under a pyramid roof) for a hold placed with `placeHouse`.
+  // its hipped roof, or its dome; a chimney stack where it has one; a round house's drum under its dome or cone; a square tower (the house kit's `tower`: a body four
+  // fifths of its footprint, three metres taller, under a pyramid roof) or a round one (its `round`, house-kit-frame.js's farRoundTower) for a spec of that form.
   function farPitched(town, s, x, y, z, rot) {
     const base = y - 1.8 - (s.found || 0);
     if (s.form === 'tower') {
@@ -312,6 +312,7 @@ export function createTownHouses({
         town.add('pyr', x, top, z, tw + HIP_OVERHANG, s.rise, td + HIP_OVERHANG, rot, s.rc),
       ];
     }
+    if (s.form === 'round') return farRoundTower(town.add, s, x, base, y, z, rot, dressOf(s, 0, y - base), HIP_OVERHANG);
     if (s.cap) {
       const r2 = s.r * 2;
       return [

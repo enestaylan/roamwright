@@ -228,7 +228,9 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
         put(kit.cloth, KBLOB, k % 2 ? [0.1, 0.22, 0.06] : o.box, u + ((k - 1.5) * ww) / 4, y - 0.12, 0.2, 0.3, 0.28, 0.3, k * 1.3);
     }
   }
-  // A door in a wall: panels, a handle, and its frame of stone or timber.
+  // A door in a wall: panels, a handle, and its frame of stone or timber. A caller that draws the door's choices with the rest
+  // of its house's openings from the same stream (a round tower's: house-kit-forms.js's roundTowerOpenings) passes them drawn:
+  // `o.colour` its leaf's colour and `o.canopy` whether it has a canopy, and the door draws nothing.
   function kitDoor(kit, house, put, u, o = {}) {
     const { R: rand, st } = house,
       dw = o.w ?? 0.95 + rand() * 0.2,
@@ -236,7 +238,7 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
       sf = st.material === 'stone',
       SG = sf ? kit.stone : kit.trim,
       fc = sf ? house.trim : house.tim,
-      dc = C(st.door, 0.2, rand);
+      dc = o.colour ?? C(st.door, 0.2, rand);
     put(kit.trim, U.boxF, dc, u, 0.1, 0.035, dw, dh, 0.07);
     for (const yy of [0.45, 1.7]) put(kit.trim, U.boxF, dim(dc, 0.7), u, yy, 0.085, dw - 0.08, 0.1, 0.03);
     put(kit.cloth, U.boxF, [0.3, 0.24, 0.08], u + dw * 0.33, 1.12, 0.09, 0.06, 0.14, 0.05);
@@ -244,7 +246,7 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
     put(SG, U.boxF, fc, u, dh + 0.1, 0.1, dw + 0.56, 0.24, 0.2);
     put(kit.stone, U.box, house.plinth, u, -0.9, 0.42, dw + 0.8, 1.02, 0.84);
     put(kit.stone, U.box, house.plinth, u, -1.0, 0.95, dw + 1.2, 0.94, 0.5);
-    if (o.canopy || rand() < 0.3) {
+    if (o.canopy ?? rand() < 0.3) {
       put(kit.wood, U.box, house.tim, u, dh + 0.66, 0.5, dw + 0.9, 0.07, 1.05, 0, 0.32);
       for (const sg of [-1, 1]) put(kit.wood, U.box, house.tim, u + sg * (dw / 2 + 0.3), dh - 0.1, 0.06, 0.08, 0.8, 0.08, 0, 0.9);
     }
