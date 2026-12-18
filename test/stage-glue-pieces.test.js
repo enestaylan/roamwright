@@ -229,7 +229,7 @@ test('scatterTrees and scatterTussocks reproduce recorded placements, geometries
   // leaves; the conifer and the cedar again when their needles became plates of needle sprays (geometry/needle-sprays.js)
   assert.deepEqual(
     trees.meshes.map(m => digest(m.geometry)),
-    ['6760366645486dd2b91cd86e', '96ee4cb3c7450a0ba0159685', 'd2946a9bb78a45ed56cb100e'],
+    ['6760366645486dd2b91cd86e', '8da079f8d854ea2b8cb3b03b', 'd2946a9bb78a45ed56cb100e'],
   );
   assert.equal(rng().toFixed(8), '0.75025058');
 

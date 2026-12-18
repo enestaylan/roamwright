@@ -17,10 +17,10 @@ import { writeLeafCard } from './leaf-cards.js';
 export const NEEDLE_PLATES = Object.freeze({
   cedar: { card: 0.75, density: 2.4, under: 0.32, droop: 0.12, tilt: 0.85 },
   cedarFar: { card: 1.6, density: 1.3, under: 0.15, droop: 0.12, tilt: 0.85, least: 2 },
-  spruce: { card: 0.8, density: 1.5, under: 0.3, droop: 0.3, tilt: 0.9 },
-  spruceFar: { card: 1.7, density: 0.9, under: 0.15, droop: 0.3, tilt: 0.9, least: 2 },
-  redwood: { card: 1.1, density: 1.1, under: 0.3, droop: 0.22, tilt: 0.85 },
-  redwoodFar: { card: 2.4, density: 1, under: 0.12, droop: 0.22, tilt: 0.85, least: 2 },
+  spruce: { card: 1, density: 1.3, under: 0.3, droop: 0.3, tilt: 0.9 },
+  spruceFar: { card: 2.2, density: 0.8, under: 0.15, droop: 0.3, tilt: 0.9, least: 1 },
+  redwood: { card: 1.4, density: 1, under: 0.3, droop: 0.22, tilt: 0.85 },
+  redwoodFar: { card: 3, density: 0.9, under: 0.12, droop: 0.22, tilt: 0.85, least: 1 },
 });
 
 const PLATE_FILL = 2.1, // cards to a plate's top, as a share of its area over one card's: they overlap, as branchlets do

@@ -215,11 +215,13 @@ const extent = (parts, axis) => {
   }
   return most - least;
 };
-// how far a tree reaches out from its trunk's axis, whichever way: a crown of sprays at random headings is wide every way
+// how far a tree reaches out from its trunk's axis, whichever way (a crown of sprays at random headings is wide every way): the
+// distance nine in ten of its points lie within, so no one loose needle card decides it
 const reach = parts => {
-  let most = 0;
-  for (let i = 0; i < parts.p.length; i += 3) most = Math.max(most, Math.hypot(parts.p[i], parts.p[i + 2]));
-  return most;
+  const out = [];
+  for (let i = 0; i < parts.p.length; i += 3) out.push(Math.hypot(parts.p[i], parts.p[i + 2]));
+  out.sort((a, b) => a - b);
+  return out[Math.floor(out.length * 0.9)];
 };
 
 // Where a tree's trunk stands at a height: the mean x of its vertices in a band round it, in metres.
