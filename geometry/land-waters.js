@@ -133,9 +133,10 @@ export const LAND_WATERS_SHAPE = {
    *  and the metres under the bank of the highest water round about over which they come in, so the floor's own meadow keeps a
    *  grassed edge. */
   stepLedge: [10, 0.55, 7, [0.1, 0.3], 0.3, [4, 16]],
-  /** Where rivers join or cross: metres past a river's half-width within which the ground the others leave is held wholly no
-   *  higher than it left it (the top of its bank), and past which not at all, so no levee or bank of one fills another's bed. */
-  joinBed: [7, 19],
+  /** Where rivers join or cross, so no levee or bank of one fills another's bed: metres past a river's half-width (the top of
+   *  its bank) within which the ground the others leave is held no higher than it left it, and the metres that ground may stand
+   *  higher for each metre further out, so where another river's ground stands high over it, it is cut back in a slope. */
+  joinBank: [7, 1],
 };
 
 /**
@@ -189,7 +190,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     stepRock: STEP_ROCK,
     stepNear: STEP_NEAR,
     stepLedge: STEP_LEDGE,
-    joinBed: JOIN_BED,
+    joinBank: JOIN_BANK,
   } = { ...LAND_WATERS_SHAPE, ...shape };
   const near = { d: 0, t: 0, side: 1 }, // the nearest point of the path last asked about
     weighed = { top: 0 }, // the highest water round the place easedLevel last weighed
@@ -198,7 +199,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     found = { lake: -Infinity };
   let lakes = [], // the land's inland waters
     madeBy = new Float64Array(0), // of the rivers that reached the place being carved, in turn, the ground each left there,
-    inBed = new Float64Array(0), //  and how far the place lies in its bed (JOIN_BED)
+    pastBank = new Float64Array(0), //  and the metres the place lies past the top of its bank (JOIN_BANK), 0 within it
     SEA = 0,
     fordOf = null;
 
@@ -288,7 +289,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     channels.length = 0;
     channels.push(...land.rivers.map(channel));
     madeBy = new Float64Array(channels.length);
-    inBed = new Float64Array(channels.length);
+    pastBank = new Float64Array(channels.length);
   }
   function carve(x, z, h) {
     let lakeLevel = -Infinity; // the level of the lake the place lies in, if it lies in one
@@ -344,12 +345,13 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       if (!nearestPathPoint(c, x, z, c.reach, near)) continue;
       h = cutBy(c, x, z, h, lakeLevel);
       madeBy[reached] = h;
-      inBed[reached] = sstep(cutting.hw + JOIN_BED[1], cutting.hw + JOIN_BED[0], near.d);
+      pastBank[reached] = Math.max(0, near.d - cutting.hw - JOIN_BANK[0]);
       reached++;
     }
     // where channels join or cross, the bank or levee of one never fills the bed of another, whichever cut first: in each one's
-    // bed the ground stands no higher than that one left it (a branch leaving a river's line, or a river crossing another)
-    if (reached > 1) for (let i = 0; i < reached; i++) if (inBed[i] > 0) h = Math.min(h, lerp(h, madeBy[i], inBed[i]));
+    // bed the ground stands no higher than that one left it (a branch leaving a river's line, or a river crossing another), and
+    // past its bank no higher than a slope rising from what it left
+    if (reached > 1) for (let i = 0; i < reached; i++) h = Math.min(h, madeBy[i] + JOIN_BANK[1] * pastBank[i]);
     found.lake = lakeLevel;
     return h;
   }
