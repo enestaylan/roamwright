@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bindSceneOnlySet, createBreather, createBuildVeil, createLazySets, createSceneOnlyHost } from '../runtime/lazy-sets.js';
+import {
+  bindSceneOnlySet,
+  createBreather,
+  createBuildVeil,
+  createLazySets,
+  createSceneOnlyHost,
+  RAISE_SLICE_MS,
+  raiseSliceMs,
+} from '../runtime/lazy-sets.js';
 
 test('a set is fetched and built once, after the sets it needs, and only when asked for', async () => {
   const order = [],
@@ -105,6 +113,78 @@ test('a breather gives a frame back only after its budget of building, and never
   now = 57;
   await breathe();
   assert.equal(frames, 2);
+});
+
+test('a set raise is sliced by the device: a phone gets the smaller slice, a desk the larger', async () => {
+  assert.equal(raiseSliceMs({ aim: 'performance' }), RAISE_SLICE_MS.performance);
+  assert.equal(raiseSliceMs({ aim: 'quality' }), RAISE_SLICE_MS.quality);
+  assert.equal(raiseSliceMs(), RAISE_SLICE_MS.quality, 'a world that tells no device is sliced as a desk');
+  assert.ok(RAISE_SLICE_MS.performance < RAISE_SLICE_MS.quality);
+  let now = 0,
+    frames = 0;
+  const breather = device => createBreather({ device, yieldFrame: async () => void frames++, clock: () => now });
+  const phone = breather({ aim: 'performance' }),
+    desk = breather({ aim: 'quality' });
+  now = RAISE_SLICE_MS.performance;
+  await desk();
+  assert.equal(frames, 0, "the desk's slice is not spent yet");
+  await phone();
+  assert.equal(frames, 1, "the phone's is");
+});
+
+test('a step whose last of its kind would not fit in what is left of the slice waits for the next frame', async () => {
+  let now = 0,
+    frames = 0;
+  const breathe = createBreather({ budgetMs: 6, yieldFrame: async () => void frames++, clock: () => now });
+  const step = ms => () => (now += ms);
+  await breathe.step('commit', step(4)); // the first of its kind, at the frame's start: run, and timed
+  assert.equal(frames, 0);
+  await breathe.step('commit', step(4)); // 4 ms spent, 4 more would pass 6: the next frame
+  assert.equal(frames, 1);
+  await breathe.step('plan', step(1)); // 4 spent, 1 more fits
+  assert.equal(frames, 1);
+  await breathe.step('plan', step(1)); // 5 spent, 1 more fits exactly
+  assert.equal(frames, 1);
+  await breathe.step('plan', step(1)); // the slice is spent
+  assert.equal(frames, 2);
+  await breathe.step('big', step(20)); // the first of its kind, too big for any slice: run, never put off for ever
+  assert.equal(frames, 2);
+  await breathe.step('big', step(20)); // after it the slice is spent: the next frame, then run alone
+  assert.equal(frames, 3);
+  assert.equal(await breathe.step('plan', () => 'its result'), 'its result');
+});
+
+test('behind a bar nothing is given back, behind a closed curtain only after a long slice, and steps that upload get a frame each', async () => {
+  let now = 0,
+    frames = 0,
+    bar = true,
+    curtain = false;
+  const breathe = createBreather({
+    device: { aim: 'performance' },
+    behindBar: () => bar,
+    unseen: () => curtain,
+    yieldFrame: async () => void frames++,
+    clock: () => now,
+  });
+  now = 100;
+  await breathe();
+  await breathe.uploaded();
+  assert.equal(frames, 0, 'behind the bar no frame is given back, not even after an upload');
+  bar = false;
+  curtain = true;
+  await breathe(); // 100 ms since the breather began: past even the long slice
+  assert.equal(frames, 1);
+  now += RAISE_SLICE_MS.unseen - 1;
+  await breathe();
+  await breathe.uploaded();
+  assert.equal(frames, 1, 'behind the curtain the long slice holds, uploads too: no frame would send them');
+  now += 1;
+  await breathe.uploaded();
+  assert.equal(frames, 2, 'past the long slice a frame is given back');
+  curtain = false;
+  await breathe.uploaded();
+  await breathe.uploaded();
+  assert.equal(frames, 4, 'while frames are drawn, each step that uploads is followed by a frame of its own');
 });
 
 test('raiseWithin prefetches due sets in parallel and builds them one at a time, nearest first', async () => {

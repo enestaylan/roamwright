@@ -3,6 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import {
   PLOUGHMAN_STANCE,
+  createBreather,
   createCrowdLifecycle,
   createFootShadows,
   createPloughTeam,
@@ -11,6 +12,31 @@ import {
   posePloughman,
   rowsAtOnce,
 } from '../index.js';
+
+// A set's breather whose every breath gives a frame back (its clock runs past the slice between any two looks), counting the
+// frames it gives back after a breath (`breaths`), before a step (`steps`) and after a step that leaves buffers (`uploads`).
+function countingBreather(onFrame = () => {}) {
+  let t = 0;
+  const count = { breaths: 0, steps: 0, uploads: 0 };
+  const frames = createBreather({ budgetMs: 1, clock: () => (t += 2), yieldFrame: async () => onFrame(count) });
+  const breathe = Object.assign(
+    async () => {
+      count.breaths++;
+      await frames();
+    },
+    {
+      step: (kind, run) => {
+        count.steps++;
+        return frames.step(kind, run);
+      },
+      uploaded: () => {
+        count.uploads++;
+        return frames.uploaded();
+      },
+    },
+  );
+  return { breathe, count };
+}
 
 test('createFootShadows culls past reach and fades smoothly with distance', () => {
   const scene = new THREE.Scene();
@@ -236,26 +262,26 @@ test('createCrowdLifecycle batches crowds paced: planned over breaths, planned a
   const lifecycle = createCrowdLifecycle({ batchManager, crowds });
   const walker = () => [{ ax: 0, az: 0, bx: 4, bz: 0, sp: 1, ph: 0, s: 1 }];
   for (let k = 0; k < 4; k++) lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city');
-  let breaths = 0;
-  const built = await lifecycle.batchCrowdsPaced(async () => {
-    breaths++;
-    if (breaths === 1) lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city'); // a set's crowd joins mid-plan
-  }, 2);
+  let frames = 0;
+  const { breathe, count } = countingBreather(() => {
+    frames++;
+    if (frames === 1) lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city'); // a set's crowd joins mid-plan
+  });
+  const built = await lifecycle.batchCrowdsPaced(breathe, 2);
   assert.deepEqual(events, [
     ['build', 5, 5],
     ['set', 5],
   ]);
   assert.equal(built.groupCount, 5);
-  assert.ok(breaths >= 4, `${breaths} breaths`);
-  await lifecycle.batchCrowdsPaced(async () => breaths++);
+  assert.ok(count.steps >= 4, `${count.steps} steps of the plan, each after a frame given back`);
+  await lifecycle.batchCrowdsPaced(breathe);
   assert.equal(events.length, 2, 'nothing to do when every crowd is batched');
 });
 
 test('createCrowdLifecycle appends incrementally in batchCrowds and batchCrowdsPaced, and falls back to full rebuild on releaseSpace', async () => {
   const crowds = [],
     events = [];
-  let active = null,
-    uploadYields = 0;
+  let active = null;
   const batchManager = {
     get batches() {
       return active;
@@ -302,23 +328,18 @@ test('createCrowdLifecycle appends incrementally in batchCrowds and batchCrowdsP
       events.push(['drop']);
     },
   };
-  const lifecycle = createCrowdLifecycle({
-    batchManager,
-    crowds,
-    yieldUpload: async () => {
-      uploadYields++;
-    },
-  });
+  const lifecycle = createCrowdLifecycle({ batchManager, crowds });
   const walker = () => [{ ax: 0, az: 0, bx: 4, bz: 0, sp: 1, ph: 0, s: 1 }];
   lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'a');
   lifecycle.batchCrowds();
   lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'b');
   lifecycle.batchCrowds();
   lifecycle.addCrowd(walker(), [0xaa5533], 0, 0, 90, 'city', null, 'b');
-  let breaths = 0;
-  await lifecycle.batchCrowdsPaced(async () => breaths++, 2);
-  assert.equal(uploadYields, 3, 'a frame given back after the pose append band and after each of the two steps of the commit');
-  assert.equal(breaths, 4, 'a breath after the plan, after its pose rows, either side of the press form, none in the commit');
+  const { breathe, count } = countingBreather();
+  await lifecycle.batchCrowdsPaced(breathe, 2);
+  assert.equal(count.uploads, 3, 'a frame given back after the pose append band and after each of the two steps of the commit');
+  assert.equal(count.steps, 1, 'the plan a step at a time');
+  assert.equal(count.breaths, 3, 'a breath after the plan, after its pose rows, either side of the press form, none in the commit');
   assert.equal(lifecycle.releaseSpace('b'), 2);
   assert.deepEqual(events, [
     ['build', 1],
