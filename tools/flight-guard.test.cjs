@@ -6,17 +6,24 @@ const fs = require('fs'),
   path = require('path');
 const { stringifyYaml } = require('./yaml.cjs');
 const {
+  QUIET_WAIT_S,
   SMOKE_BUDGET_S,
   SMOKE_LEG_MS,
   budgetSeconds,
   collapseDoubledPresentations,
   compareFlights,
+  describeFlightLoads,
   failingRoutes,
   flightTrace,
+  quietWaitSeconds,
+  retryLine,
   routesToFly,
+  runCityFlights,
   smokeFailures,
   traceFault,
+  waitForQuietHost,
 } = require('./flight-guard.cjs');
+const { executeFlight } = require('./flight-route.cjs');
 const { summarizeProfile } = require('./flight-profile.cjs');
 const { compareSpeedGuardFiles } = require('./speed-guard.cjs');
 const { parseFramePartsArgs } = require('./frame-parts.cjs');
@@ -508,4 +515,113 @@ test('smoke flight evaluates one short leg and retries a slow route once before 
   assert.equal(budgetSeconds(['--guard'], false), Infinity);
   assert.equal(budgetSeconds(['--smoke', '--budget=180'], true), 180);
   assert.throws(() => budgetSeconds(['--budget=0'], true), /positive number of seconds/);
+});
+
+test("a slow leg's retry waits, bounded, for the host's one-minute load to fall under half its cores", async () => {
+  // A stand-in reader hands out its readings in turn and keeps the last; a stand-in clock moves only when slept.
+  const reader = readings => {
+    const left = [...readings];
+    return () => {
+      const [load, cores] = left.length > 1 ? left.shift() : left[0];
+      return { load, cores };
+    };
+  };
+  let clock = 0;
+  const slept = [];
+  const sleep = async ms => {
+    slept.push(ms);
+    clock += ms;
+  };
+  const wait = (read, maxWaitMs) => waitForQuietHost({ read, maxWaitMs, sleep, now: () => clock });
+
+  // quiet at once (2.4 under half of 10 cores): read once, nothing slept
+  clock = 0;
+  assert.deepEqual(await wait(reader([[2.4, 10]]), 120_000), { load: 2.4, cores: 10, limit: 5, quiet: true, waitedMs: 0 });
+  assert.deepEqual(slept, []);
+  // loaded on 15 cores and quiet at the third reading: two polls of five seconds
+  clock = 0;
+  assert.deepEqual(
+    await wait(
+      reader([
+        [17.9, 15],
+        [12, 15],
+        [7.4, 15],
+      ]),
+      120_000,
+    ),
+    {
+      load: 7.4,
+      cores: 15,
+      limit: 7.5,
+      quiet: true,
+      waitedMs: 10_000,
+    },
+  );
+  assert.deepEqual(slept.slice(-2), [5000, 5000]);
+  // exactly half the cores is not under it
+  clock = 0;
+  assert.deepEqual(
+    await wait(
+      reader([
+        [5, 10],
+        [5, 10],
+        [4.9, 10],
+      ]),
+      120_000,
+    ),
+    {
+      load: 4.9,
+      cores: 10,
+      limit: 5,
+      quiet: true,
+      waitedMs: 10_000,
+    },
+  );
+  // a host that stays loaded: the wait ends at its bound and the retry flies on a host still loaded
+  clock = 0;
+  assert.deepEqual(await wait(reader([[44, 15]]), 20_000), { load: 44, cores: 15, limit: 7.5, quiet: false, waitedMs: 20_000 });
+  // the last poll is cut to what is left of the bound
+  clock = 0;
+  assert.deepEqual(await wait(reader([[44, 15]]), 12_000), { load: 44, cores: 15, limit: 7.5, quiet: false, waitedMs: 12_000 });
+  assert.deepEqual(slept.slice(-3), [5000, 5000, 2000]);
+  // no wait allowed: read once, flown at once
+  clock = 0;
+  assert.deepEqual(await wait(reader([[44, 15]]), 0), { load: 44, cores: 15, limit: 7.5, quiet: false, waitedMs: 0 });
+});
+
+test('the wait is set in seconds by FLIGHT_QUIET_WAIT_S, and the lines name the host load', () => {
+  assert.equal(QUIET_WAIT_S, 120);
+  assert.equal(quietWaitSeconds({}), 120);
+  assert.equal(quietWaitSeconds({ FLIGHT_QUIET_WAIT_S: '' }), 120);
+  assert.equal(quietWaitSeconds({ FLIGHT_QUIET_WAIT_S: '45' }), 45);
+  assert.equal(quietWaitSeconds({ FLIGHT_QUIET_WAIT_S: '0' }), 0);
+  assert.throws(() => quietWaitSeconds({ FLIGHT_QUIET_WAIT_S: '-1' }), /FLIGHT_QUIET_WAIT_S a number of seconds, 0 or more/);
+  assert.throws(() => quietWaitSeconds({ FLIGHT_QUIET_WAIT_S: 'soon' }), /FLIGHT_QUIET_WAIT_S a number of seconds, 0 or more/);
+
+  assert.equal(
+    retryLine('smoke', 'harbour', { load: 2.4, cores: 10, limit: 5, quiet: true, waitedMs: 0 }),
+    'smoke: harbour flown once more at host load 2.4 of 10 cores',
+  );
+  assert.equal(
+    retryLine('guard', 'harbour', { load: 6.8, cores: 15, limit: 7.5, quiet: true, waitedMs: 40_000 }),
+    'guard: harbour waited 40 s for the host to fall under 7.5: flown once more at host load 6.8 of 15 cores',
+  );
+  assert.equal(
+    retryLine('guard', 'harbour', { load: 22.4, cores: 15, limit: 7.5, quiet: false, waitedMs: 120_000 }),
+    'guard: harbour waited 120 s for the host to fall under 7.5, and gave up: flown once more at host load 22.4 of 15 cores',
+  );
+
+  const flight = load => ({ host: { load, cores: 15 } });
+  const flights = {
+    candidate: { harbour: [flight(17.9), flight(22.9)], citadel: [flight(18)] },
+    reference: { harbour: [flight(2.1), flight(2.3)] },
+  };
+  assert.equal(
+    describeFlightLoads(['harbour'], flights),
+    'host load after each flight: harbour lane 17.9, 22.9 / main 2.1, 2.3 of 15 cores',
+  );
+  assert.equal(
+    describeFlightLoads(['harbour', 'citadel'], { candidate: flights.candidate }),
+    'host load after each flight: harbour 17.9, 22.9; citadel 18.0 of 15 cores',
+  );
 });
