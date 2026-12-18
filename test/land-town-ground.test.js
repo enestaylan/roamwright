@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTownGround, gateFrame, townFrame, townMask, TOWN_GROUND_SHAPE } from '../geometry/land-town-ground.js';
+import { createLandWaters } from '../geometry/land-waters.js';
 import { createNoise } from '../math/noise.js';
 
 const { fbm, vnoise } = createNoise(5);
@@ -90,6 +91,53 @@ test('a port has a dug harbour, a quay, climbing streets, a hill and a terrace u
   at(-80, 120);
   assert.equal(site.chalk, 1);
   assert.equal(site.paved, 1, "inside the walls the ground is the town's own");
+});
+
+test("a port's ground never fills the bed of a river that runs by it, nor its cut on into the sea", () => {
+  // a river comes down past the port's flank, where the town's ground fades out over the land, to the sea before its front
+  const site = { ...blankSite(), wet: 0, silt: 0, mud: 0, toSea: 0, chasm: 0, riverWater: -Infinity },
+    { groundAt } = createTownGround({ fbm, vnoise, site }),
+    river = {
+      id: 'by',
+      pts: [
+        [port.half + 90, -700],
+        [port.half + 90, -300],
+        [port.half + 100, 0],
+        [port.half + 100, 80],
+      ],
+      level: [8, 0],
+      width: 18,
+      depth: 2,
+    },
+    waters = createLandWaters({ vnoise, site }),
+    f = townFrame({ id: 'port', plan: { ...port, yaw: 0 }, x: 0, z: 0, water: 0 }),
+    land = (x, z) => (z > 40 ? -4 : 3); // the sea lies before the port's front, inland the land stands 3 m up
+  waters.layOut({ rivers: [river], lakes: [], sea: 0, fordOf: () => undefined });
+  const [c] = waters.channels;
+  let raised = 0;
+  for (let i = 0; i < c.n; i++) {
+    const [x, z] = c.line[i];
+    for (const off of [-6, 0, 6]) {
+      const cut = waters.carve(x + off, z, land(x + off, z)),
+        water = site.riverWater,
+        laid = groundAt(f, x + off, z, cut);
+      assert.ok(water > -Infinity, `the river's water is recorded on its bed (${x + off}, ${z})`);
+      assert.ok(laid <= cut + 1e-9, `its bed at (${x + off}, ${z}) is left as cut (${laid} over ${cut})`);
+      if (i / (c.n - 1) <= c.mouthT) assert.ok(laid < water - 0.4, `with water over it (${laid} under ${water})`);
+    }
+  }
+  // its banks over the water, and the land beyond, are still the town's to lay
+  for (const [u, v] of [
+    [port.half + 60, 150],
+    [port.half + 150, 150],
+  ]) {
+    const [x, z] = f.world(u, v),
+      cut = waters.carve(x, z, land(x, z));
+    raised = Math.max(raised, groundAt(f, x, z, cut) - cut);
+  }
+  assert.ok(raised > 1, `beside the river the town's ground is laid (${raised})`);
+  waters.carve(5000, 5000, 3);
+  assert.equal(site.riverWater, -Infinity, 'away from the river none is recorded');
 });
 
 test('a port grown round several rises raises each of its hills', () => {

@@ -121,6 +121,7 @@ const site = {
   mud: 0,
   water: SEA,
   toSea: 0,
+  riverWater: -Infinity,
   paved: 0,
   track: 0,
   yard: 0,

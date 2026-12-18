@@ -147,9 +147,11 @@ export const LAND_WATERS_SHAPE = {
  * @property {(x: number, z: number, h: number) => number} carve - The ground at a place with the land's lakes and rivers cut
  * into it, `h` the ground without them. Writes into the site record: `wet` (how near water the place is, 0 to 1), `silt`
  * and `mud` (a pit lake's, 0 to 1), `water` (the level of the water that lies there: the sea's unless a lake's or a river's),
- * `toSea` (how far a river's water there is handed over to the sea's, 0 to 1: see `atSea`) and `chasm` (how far the place is
+ * `toSea` (how far a river's water there is handed over to the sea's, 0 to 1: see `atSea`), `chasm` (how far the place is
  * inside a gorge, 0 to 1: 1 from the water's edge to the top of its walls, falling to 0 just past the rim, where a world
- * colours bare rock and grows nothing).
+ * colours bare rock and grows nothing) and `riverWater` (the level of the water of a river whose bed or bank the place lies on,
+ * on past its mouth, the highest where several meet; -Infinity elsewhere), so what is laid over the land later can leave the
+ * beds the rivers cut as they are.
  * @property {{ lake: number }} found - Of the place last carved: the level of the lake it lies in, or -Infinity.
  * @property {(x: number, z: number, reach: number) => number} bankDistance - Metres from a place to the nearest river's bank within `reach` of its middle; Infinity beyond.
  * @property {(x: number, z: number, reach: number) => boolean} onDryBank - Whether the nearest river within `reach` of a place has it on a stretch's bank nobody waters (its `dryBank`).
@@ -162,7 +164,7 @@ export const LAND_WATERS_SHAPE = {
  * Make a land's waters.
  * @param {object} options
  * @param {(x: number, z: number, channel: number) => number} options.vnoise - Seeded value noise, 0 to 1.
- * @param {{ wet: number, silt: number, mud: number, water: number, toSea: number, chasm: number }} options.site - The record of the place the land is working out, which the waters write into.
+ * @param {{ wet: number, silt: number, mud: number, water: number, toSea: number, chasm: number, riverWater: number }} options.site - The record of the place the land is working out, which the waters write into.
  * @param {(lake: Lake, x: number, z: number, h: number) => number} [options.mudAt] - How far a place by a lake with `reeds` is their mud, 0 to 1.
  * @param {Partial<typeof LAND_WATERS_SHAPE>} [options.shape] - Changes to {@link LAND_WATERS_SHAPE}.
  * @returns {LandWaters}
@@ -296,6 +298,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     site.wet = site.silt = site.mud = site.chasm = 0;
     site.water = SEA;
     site.toSea = 0;
+    site.riverWater = -Infinity;
     for (let i = 0; i < lakes.length; i++) {
       // a lake lies in a shallow basin
       const K = lakes[i],
@@ -373,6 +376,7 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
       ),
       bank = L + 0.9;
     cutting.hw = hw;
+    if (near.d < hw + 10) site.riverWater = Math.max(site.riverWater, L); // its bed and banks, past its mouth too
     if (c.gorge) return Math.max(gorgeAt(c, h, L, hw, bed, bank, open, lakeLevel), least);
     // a step in a river with `stepEase` is eased over its valley's side, which is broken by rock where the step is steep
     let side = bank,
