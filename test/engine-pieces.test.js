@@ -345,7 +345,7 @@ test('every tree builder returns { near, far } with bytes identical to recorded 
   assert.equal(digest(oak.far), '4c72427b6b95a61c1faff50c');
   assert.equal(digest(trees.broadleaf().near), '66d8d4264003c787d5e04e26');
   assert.equal(digest(broadleafArrays()), '4d6e87a58daabe5f218d2bfd');
-  assert.equal(digest(pine.near), '37d6c76823fc041143c01d48');
+  assert.equal(digest(pine.near), '1b598f51ccd64e61a5ab1058');
   assert.equal(digest(pine.far), 'db5bfb11ef7ea3795a335622');
   assert.equal(digest(burnt.near), '1d87f06a069dfd52f1b9c694');
   assert.equal(digest(burnt.far), 'd992ba82a44f57400ccd8b16');
