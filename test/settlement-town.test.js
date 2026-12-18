@@ -111,7 +111,7 @@ test("a far wall hidden behind its near house leaves the others' window dressing
 
 test("a town's walls carry a round tower's openings only on the meshes where one stands", () => {
   const shapes = Object.fromEntries(
-    TOWN_PARTS.map(kind => [
+    [...TOWN_PARTS, 'cyl16'].map(kind => [
       kind,
       new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3)),
     ]),
@@ -129,6 +129,11 @@ test("a town's walls carry a round tower's openings only on the meshes where one
   town.add('cyl16', 10, 0, 0, 4, 12, 4, 0, [1, 1, 1], 0, 0, 0, [7, 7, 7, 7, 7, 9, 8, 7]);
   town.add('cyl16', 20, 0, 0, 4, 12, 4, 0, [1, 1, 1]);
   town.build(parent);
+  assert.deepEqual(
+    Object.keys(town.items).filter(kind => town.items[kind].length),
+    ['box', 'cyl16'],
+    'a list for each kind the town holds',
+  );
   const [box, drums] = town.meshes,
     names = geometry => Object.keys(geometry.attributes).filter(name => name !== 'position');
   assert.deepEqual(

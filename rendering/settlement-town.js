@@ -10,9 +10,14 @@ import { DRUM_DRESS_ATTRIBUTE, FAR_DRESS_ATTRIBUTES } from '../geometry/window-d
 const DRESSED = FAR_DRESS_ATTRIBUTES.reduce((n, [, size]) => n + size, 0); // the numbers every dressed wall carries
 const DRESS_NAMES = new Set([...FAR_DRESS_ATTRIBUTES, DRUM_DRESS_ATTRIBUTE].map(([name]) => name));
 
-/** The kinds of a town's parts, each one of the unit shapes; a box, a drum and a round tower's drum of sixteen facets are walls. */
-export const TOWN_PARTS = ['box', 'cyl', 'cyl16', 'prism', 'eaves', 'gable', 'pyr', 'cone', 'dome'];
-const isWall = type => type === 'box' || type === 'cyl' || type === 'cyl16';
+/**
+ * The kinds of a town's parts every town holds a list for, each one of the unit shapes. A world may add a part of any other of
+ * its unit shapes too (`cyl16`, a round tower's drum: house-kit-forms.js's round tower), and the town holds that list from the
+ * first part of its kind.
+ */
+export const TOWN_PARTS = ['box', 'cyl', 'prism', 'eaves', 'gable', 'pyr', 'cone', 'dome'];
+// The kinds drawn as walls, their faces read as a facade: a box, a drum, and a round tower's drum of sixteen facets.
+const WALL_PARTS = new Set(['box', 'cyl', 'cyl16']);
 
 // A town's view of a unit shape lets go of what is its own (its walls' dressing, its binding states) and keeps the shape's
 // arrays, which every town draws: it drops them before it is disposed, as disposing lets go of what a geometry holds.
@@ -67,8 +72,9 @@ export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) 
       const item = { x, y, z, sx, sy, sz, ry, rx, rz, col };
       if (wall) item.wall = +wall;
       if (dress) item.dress = dress;
-      this.items[type].push(item);
-      return [type, this.items[type].length - 1];
+      const list = (this.items[type] ??= []);
+      list.push(item);
+      return [type, list.length - 1];
     }
     // A gable roof over walls `span` across and `len` long: its slopes in the roof's colour, overhanging by `over`, and its two
     // gable ends in the walls' own colour (as a house's are built near); the two parts' ids.
@@ -81,7 +87,7 @@ export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) 
     build(parent) {
       for (const type in this.items) {
         const list = this.items[type],
-          wall = isWall(type),
+          wall = WALL_PARTS.has(type),
           slots = (this.slots[type] = new Array(list.length));
         for (let k = 0; k < (wall ? this.wallMats.length : 1); k++) {
           const material = wall ? this.wallMats[k] : type === 'gable' ? gableMaterial() : this.roofMat;
