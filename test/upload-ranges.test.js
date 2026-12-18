@@ -241,3 +241,36 @@ test("prepare puts a mesh over a frame's share on the card by ranges, no frame o
   sameBytes(attributes.get(geometry.index).buffer, arrays[2]);
   sameBytes(attributes.get(small.attributes.position).buffer, small.attributes.position.array);
 });
+
+test('prepare sends a mesh the scene already shows whole: by ranges it would vanish until the last one', async () => {
+  const gl = recordingGL();
+  Object.assign(gl, { fenceSync: () => ({}), getSyncParameter: () => 1, SIGNALED: 1, deleteSync() {}, flush() {} });
+  const attributes = new WebGLAttributes(gl);
+  const base = mockRenderer();
+  const renderer = {
+    ...base,
+    getContext: () => gl,
+    compileAsync: async () => {},
+    render(scene, camera) {
+      base.render.call(renderer, scene, camera);
+      scene.traverseVisible(o => o.isMesh && drawWith(attributes, o.geometry)());
+    },
+  };
+  let handOver;
+  const painted = async () => handOver.frameDrawn();
+  handOver = createHandOver({ painted, frameShare: () => 4000 });
+  const scene = new THREE.Scene();
+  const preShow = createPreShow({ renderer, scene, camera: new THREE.PerspectiveCamera(), handOver, painted });
+  const shown = new THREE.Mesh(bigGeometry(5000), new THREE.MeshBasicMaterial());
+  const hidden = new THREE.Mesh(bigGeometry(5000), new THREE.MeshBasicMaterial());
+  const parent = new THREE.Group();
+  parent.visible = false;
+  parent.add(hidden);
+  scene.add(shown, parent);
+  await preShow.prepare([shown, parent]);
+  const whole = gl.calls.filter(c => c.op === 'data' && c.bytes > 0).length;
+  const sized = gl.calls.filter(c => c.op === 'data' && c.bytes === 0).length;
+  assert.equal(whole, 3, "the shown mesh's three arrays went whole");
+  assert.equal(sized, 3, "the hidden mesh's three arrays were allocated by size and written by ranges");
+  sameBytes(attributes.get(hidden.geometry.attributes.position).buffer, hidden.geometry.attributes.position.array);
+});

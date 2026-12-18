@@ -7,7 +7,8 @@
  * makes and keeps the buffer, so nothing it tracks changes), and the bytes follow with `gl.bufferSubData` a frame's share at a
  * time. An attribute's `onUpload` callback (which may free its CPU array) is held until its last range has been written.
  *
- * The geometry must not be drawn where anyone sees it until the ranges are done: its buffers hold zeros until then.
+ * The geometry must not be drawn where anyone sees it until the ranges are done: its buffers hold zeros until then (the
+ * pre-show sends a geometry by ranges only while nothing in the scene shows it).
  *
  * @module
  */

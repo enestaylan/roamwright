@@ -308,7 +308,8 @@ export function createPreShow({
     const waitForSharedRoom = () => fence.waitSharedRoom(handOver, yieldFrame);
     const frameAtLimit = () => (handOver?.frameFull ? handOver.frameFull() : bytesThisFrame >= byteBudget);
     const fenceThreshold = Math.max(1, byteBudget * 0.25);
-    // A geometry over a whole frame's share goes up by ranges: sent whole it would hold the frame however it was paced.
+    // A geometry over a whole frame's share goes up by ranges: sent whole it would hold the frame however it was paced. Only one
+    // nothing shows yet: its buffers hold zeros until the last range, and a mesh the scene draws meanwhile would vanish.
     const splitAbove = handOver?.frameShare ? Math.min(byteBudget, handOver.frameShare()) : byteBudget;
     const roomNow = () => (handOver?.shareLeft ? Math.min(byteBudget - bytesThisFrame, handOver.shareLeft()) : byteBudget - bytesThisFrame);
     // Writes an incremental upload task's bytes a frame's room at a time; false when a step could write nothing.
@@ -364,7 +365,7 @@ export function createPreShow({
         const item = items[i];
         if (uploadedGeometries.has(item.geometry)) continue;
         const size = geometryByteSize(item.geometry);
-        const ranged = ranges.available && size > splitAbove;
+        const ranged = ranges.available && size > splitAbove && !item.shown;
         const bytes = ranged ? 0 : size; // a ranged geometry's draw allocates its buffers; its bytes are counted as written
         const didWork = meshesThisFrame > 0 || texturesThisFrame > 0;
         if (!didWork) await waitForSharedRoom();
