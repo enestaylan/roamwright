@@ -25,13 +25,13 @@ export const EARTH_FORM = Object.freeze({
   rampAlong: 14,
   /**
    * A raised water taking a form ({@link drowning}): metres of ground over the water's level over which the form settles into
-   * the land (`reach`), and below which a corner is taken whatever its height (`shore`); the height a corner has settled to
-   * where it begins to dive (`clear`: the ground is drawn on a grid, coarser far off, and a skin laid within a hand's depth of
-   * it shows through in patches); how far under the ground a taken corner lies (`deep`); the metres of the ground's run over
-   * which a form dives from there (`dive`); and the least slope, in metres of rise per metre of run, the ground is taken to
-   * have, so a dive on flat ground is still short (`flat`).
+   * the land (`reach`), and below which a corner is taken whatever its height (`shore`); the height a corner is held up to at the
+   * shore's edge (`clear`: the ground is drawn on a grid, coarser far off, and a skin laid within a hand's depth of it shows
+   * through in patches); how far under the ground a taken corner lies (`deep`); the metres over the water at which the form
+   * begins to dive (`cut`) and the metres of the ground's run over which it dives (`dive`); and the least slope, in metres of
+   * rise per metre of run, the ground is taken to have, so a dive on flat ground is still short (`flat`).
    */
-  drown: Object.freeze({ reach: 2.5, shore: 0.3, clear: 0.4, deep: 1.5, dive: 3, flat: 0.02 }),
+  drown: Object.freeze({ reach: 2.5, shore: 0.3, clear: 0.4, deep: 1.5, cut: 0.9, dive: 3, flat: 0.02 }),
 });
 
 const DROWN = EARTH_FORM.drown,
@@ -240,47 +240,43 @@ function earthFace(a, b, c, n) {
 // Whether a corner lies at the depth a form's edge is laid under the ground, or deeper.
 const taken = (p, ground) => ground - p[1] >= EARTH_FORM.sink - 1e-4;
 
-// The smooth step 0 to 1 over [0, 1], and its inverse.
+// The smooth step 0 to 1 over [0, 1].
 const ease = t => t * t * (3 - 2 * t);
-const unease = q => 0.5 - Math.sin(Math.asin(1 - 2 * clamp(q, 0, 1)) / 3);
 
 /**
  * A raised water taking a form of earth as its level rises and falls (a flood coming up a basin, a tide): the ground under every
  * corner and the height it was laid at are read once, so `at(level)` drowns the rows in place for any level, from those heights,
  * and gives them back. A corner laid `h` over ground that stands `rise` metres over the water is left
  * - as it was laid, `reach` metres or more over the water;
- * - settling into the land otherwise, standing `h * s` over the ground, `s` easing from none at `shore` to all at `reach`;
- * - diving where that settled height has fallen to `clear` (a thin corner, laid under `clear`, where the water is `reach` from
- *   it): from there down the land, over `dive` metres of the ground's own run, the height falls to `deep` under the ground, so
- *   the form crosses the ground steeply along the ground's own contour and ends in a short slope, not a skin standing within a
- *   hand's depth of the ground, which the ground's own mesh (a grid, coarser far off) shows through in patches, and not a step;
- *   the fall is continuous in the level and along the ground;
+ * - settling into the land otherwise: standing `h * s` over the ground, `s` easing from none at `shore` to all at `reach`, but
+ *   never under a floor `clear * (1 - u)` (`u` from 0 at the shore to 1 at the reach), so a thin edge is held up to the water
+ *   rather than lying as a skin within a hand's depth of the ground, which the ground's own mesh (a grid, coarser far off) shows
+ *   through in patches;
+ * - diving from `cut` metres over the water down the land, over `dive` metres of the ground's own run, to `deep` under the
+ *   ground, so the form crosses the ground steeply along the ground's own contour at the water's edge and ends in a short slope,
+ *   not a skin and not a step; the fall is continuous in the level and along the ground;
  * - a corner laid at or under the ground goes on down to `deep` under it as the water comes to the shore.
  * Lay the rows again after `at` ({@link layEarthRows}, or {@link layPosedRows}, which collapses a quad a water took whole). Rows
  * laid about `dive` apart or closer (a ramp's `along` and `across`) let the dive follow the contour closely.
  * @param {number[][][]} rows - Rows of `[x, y, z]` points, as {@link rampRows}, {@link bankRows} and {@link ridgeRows} lay them.
- * @param {{ ground: (x: number, z: number) => number, reach?: number, shore?: number, clear?: number, deep?: number, dive?: number }} water -
+ * @param {{ ground: (x: number, z: number) => number, reach?: number, shore?: number, clear?: number, deep?: number, cut?: number, dive?: number }} water -
  *   The land's ground; any of {@link EARTH_FORM.drown} in place of its default.
  * @returns {{ at(level: number): number[][][] }} `at` drowns the rows to the water's level and returns them.
  */
 export function drowning(
   rows,
-  { ground, reach = DROWN.reach, shore = DROWN.shore, clear = DROWN.clear, deep = DROWN.deep, dive = DROWN.dive },
+  { ground, reach = DROWN.reach, shore = DROWN.shore, clear = DROWN.clear, deep = DROWN.deep, cut = DROWN.cut, dive = DROWN.dive },
 ) {
   const laid = [],
     lows = [],
-    cuts = [], // the metres over the water at which each corner begins to dive
-    runs = []; // the ground's rise over a metre of its run there, so a dive of `dive` metres falls over so much rise
+    runs = []; // the ground's rise over a metre of its run at each corner, so a dive of `dive` metres falls over so much rise
   for (const row of rows)
     for (const [x, y, z] of row) {
-      const g = ground(x, z),
-        slopeX = ground(x + GRADE, z) - ground(x - GRADE, z),
-        slopeZ = ground(x, z + GRADE) - ground(x, z - GRADE),
-        stands = y - g;
+      const slopeX = ground(x + GRADE, z) - ground(x - GRADE, z),
+        slopeZ = ground(x, z + GRADE) - ground(x, z - GRADE);
       laid.push(y);
-      lows.push(g);
+      lows.push(ground(x, z));
       runs.push(Math.max(DROWN.flat, Math.hypot(slopeX, slopeZ) / (2 * GRADE)));
-      cuts.push(stands > clear ? shore + unease(clear / stands) * (reach - shore) : reach);
     }
   return {
     at(level) {
@@ -293,13 +289,17 @@ export function drowning(
             g = lows[k],
             rise = g - level,
             span = runs[k] * dive;
-          if (rise >= reach && rise >= cuts[k] + span) {
+          if (rise >= reach && rise >= cut + span) {
             p[1] = y;
             continue;
           }
           const u = clamp((rise - shore) / (reach - shore), 0, 1),
             stands = y - g;
-          p[1] = g + (stands <= 0 ? lerp(-deep, stands, u) : lerp(-deep, stands * ease(u), ease(clamp((rise - cuts[k]) / span, 0, 1))));
+          p[1] =
+            g +
+            (stands <= 0
+              ? lerp(-deep, stands, u)
+              : lerp(-deep, Math.max(stands * ease(u), clear * (1 - u)), ease(clamp((rise - cut) / span, 0, 1))));
         }
       }
       return rows;

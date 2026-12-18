@@ -134,14 +134,14 @@ test('a water over a form dives it into the land: as laid on dry ground, never r
   const slope = (x, z) => 6 - z * 0.1,
     rows = rampRows({ from: [0, 0], to: [0, 60], wide: [12, 20], level: [8, 0], ground: slope }),
     dry = rows.map(row => row.map(p => p[1])),
-    { reach, shore, deep } = EARTH_FORM.drown,
+    { reach, shore, deep, clear } = EARTH_FORM.drown,
     water = drowning(rows, { ground: slope });
   assert.equal(water.at(0), rows, 'the rows themselves, drowned in place');
   rows.forEach((row, i) =>
     row.forEach((p, j) => {
       const g = slope(p[0], p[2]); // the water stands at 0
       if (g >= reach + 1) assert.equal(p[1], dry[i][j], 'dry ground: as it was laid');
-      else assert.ok(p[1] <= dry[i][j] + 1e-12, 'it is never raised');
+      else assert.ok(p[1] <= Math.max(dry[i][j], g + clear) + 1e-9, 'it is never raised past what it was laid or the floor near the water');
       if (g <= shore) assert.ok(Math.abs(p[1] - (g - deep)) < 1e-9, 'at the shore: taken, deep under the ground');
     }),
   );
@@ -166,10 +166,10 @@ test('a water over a form dives it into the land: as laid on dry ground, never r
   assert.equal(drowning([], { ground: slope }).at(0).length, 0);
 });
 
-test('a corner dives in one continuous fall: no jump between standing and taken, higher as the water is lower', () => {
+test('a corner dives in one continuous fall at the water: no jump between standing and taken, the form held up to the dive', () => {
   // ground rising 0.2 m for each metre of run
   const hill = x => 10 + x * 0.2,
-    { reach, deep, dive } = EARTH_FORM.drown,
+    { reach, deep, dive, cut, clear } = EARTH_FORM.drown,
     span = 0.2 * dive,
     // corners laid a hand's depth, a metre and a half over the ground, and one laid sunk at a form's edge
     stand = (laid, rise) => drowning([[[0, 10 + laid, 0]]], { ground: hill }).at(10 - rise)[0][0][1] - 10;
@@ -177,21 +177,28 @@ test('a corner dives in one continuous fall: no jump between standing and taken,
     let last = -Infinity;
     for (let rise = 0; rise <= reach + span + 1; rise += 0.005) {
       const h = stand(laid, rise);
-      assert.ok(h >= last - 1e-9, `laid ${laid} over: a lower water never leaves it lower (rise ${rise.toFixed(2)})`);
+      if (rise < cut + span - 0.01)
+        assert.ok(h >= last - 1e-9, `laid ${laid} over: a lower water never leaves it lower in the dive (rise ${rise.toFixed(2)})`);
       assert.ok(Math.abs(h - last) < 0.1 || last === -Infinity, `laid ${laid} over: no jump at rise ${rise.toFixed(2)} (${last} to ${h})`);
+      assert.ok(h <= Math.max(laid, clear) + 1e-9, `laid ${laid} over: never raised past what it was laid or the floor (${h})`);
       last = h;
     }
     assert.ok(Math.abs(stand(laid, reach + span + 0.01) - laid) < 1e-9, `laid ${laid} over: as laid out of the water's reach`);
     assert.ok(Math.abs(stand(laid, 0) + deep) < 1e-9, `laid ${laid} over: taken at the water`);
   }
-  // a thin corner ends higher up the land than a tall one: it crosses the ground where its own height is spent
+  // a thin edge is held up to the water, not left as a skin: a corner laid 5 cm over stands higher where the dive begins
+  assert.ok(
+    stand(0.05, cut + span + 0.01) > 0.1 && stand(0.05, cut + span + 0.01) > 0.05 * 0.6,
+    'held up above its own height near the water',
+  );
+  // every corner laid over the ground ends at the water: crossing the ground between the shore and the end of its dive
   const crossing = laid => {
     let rise = 0;
-    while (rise < reach + span && stand(laid, rise) < 0) rise += 0.005;
+    while (rise < reach && stand(laid, rise) < 0) rise += 0.005;
     return rise;
   };
-  assert.ok(crossing(0.25) > crossing(1.8), 'a toe ends higher than a crown');
-  assert.ok(crossing(1.8) > 0.3, 'and every form ends over the water');
+  for (const laid of [0.05, 0.25, 1.8])
+    assert.ok(crossing(laid) > EARTH_FORM.drown.shore && crossing(laid) < cut + span, `laid ${laid}: ends at the water`);
 });
 
 test('the dive is as short along the ground as it is told, whatever the ground rises: its run, not the rise, sets it', () => {
