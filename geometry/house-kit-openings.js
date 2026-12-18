@@ -26,9 +26,10 @@ const BAR = 0.045,
 // How far out from the wall a glazing bar's stand-in in the shell stands: inside the near bar's box (0.015..0.085), and far enough in
 // front of the glass (0.035) that the glass's depth offset does not hide it within the middle distance's reach.
 const BAR_STAND_IN = 0.08;
-// The light a curtain's plain stand-in in the shell (kitWindow) is given over its cloth's: the shell's wood program draws a colour
-// lighter than the cloth's does, so the stand-in is set down to read as the near cloth from the middle distance.
-const SHELL_CLOTH = 1;
+// The light a curtain's plain stand-in in the shell (kitWindow) is given over its cloth's folds' mean: the cloth program draws its
+// folds lighter than the wood program draws the same colour (at 200 m by day a curtain's luma ~25 near, ~18 for its stand-in at
+// 1), so the stand-in is lifted to read as the near cloth from the middle distance.
+const SHELL_CLOTH = 1.35;
 // The arch's glass: a half disc of radius 0.5 on its diameter, facing +z.
 const ARCH_GLASS = new THREE.CircleGeometry(0.5, ARCH_SEGMENTS, 0, Math.PI);
 // The arch's ring (a frame's head, or a stone arch): half an annulus of outer radius 0.5 on its springing line, z from -0.5 to
