@@ -3,6 +3,8 @@ import test from 'node:test';
 import { createHouseKit, createUnitShapes } from '../index.js';
 import { EVERY_KIND, KIT_KEYS } from '../geometry/house-kit-frame.js';
 import {
+  BOARDS,
+  DRESS_FOOT,
   DRESS_LAYOUT,
   DRESS_SALT,
   dressKey,
@@ -221,4 +223,94 @@ test("a far square tower in a planned town is dressed as the kit's tower", () =>
   const wall = added.find(a => a[0] === 'box');
   assert.ok(wall[12], 'the tower wall carries its dressing');
   assert.equal(unpackFarDress(wall[12]).stepA, shareStep(0.15));
+});
+
+test("a far wall's dressing carries its windows' round heads, its ground storey's material and a boarded front", () => {
+  const all = packFarDress({
+    key: 1,
+    layout: DRESS_LAYOUT.body,
+    window: [2.55, 2.55],
+    arched: true,
+    foot: DRESS_FOOT.rubble,
+    boarded: true,
+    lite: true,
+  });
+  assert.ok(all[4] < 2 ** 24, 'the fifth float stays exact');
+  const back = unpackFarDress(all);
+  assert.deepEqual([back.arched, back.foot, back.boarded, back.lite], [true, DRESS_FOOT.rubble, true, true]);
+  assert.deepEqual(back.window, [2.55, 2.55]);
+  const none = unpackFarDress(packFarDress({ key: 1 }));
+  assert.deepEqual([none.arched, none.foot, none.boarded], [false, DRESS_FOOT.walls, false], 'a missing number reads as none');
+  // a house's far wall asks for them as its body builds them: arched by its style's share, its ground storey of stone under a
+  // stone house's plaster, of rubble under a rubble house's framing, boarded as its spec is
+  const styles = {
+    stone: { ...STYLE, material: 'stone', archedWindows: 1 },
+    plain: { ...STYLE },
+  };
+  const kit = createHouseKit({ shapes, styles });
+  const base = court({ form: 'gable', style: 'stone', party: [0, 0, 0], shop: undefined, doorK: undefined });
+  const stone = unpackFarDress(kit.farDress(base, 0, 0));
+  assert.deepEqual([stone.arched, stone.foot, stone.boarded], [true, DRESS_FOOT.stone, false]);
+  assert.equal(
+    unpackFarDress(kit.farDress({ ...base, rubble: true })).foot,
+    DRESS_FOOT.walls,
+    'rubble to the eaves: the far wall is rubble',
+  );
+  assert.equal(unpackFarDress(kit.farDress({ ...base, rubble: true, timber: true })).foot, DRESS_FOOT.rubble);
+  assert.equal(unpackFarDress(kit.farDress({ ...base, style: 'plain' })).foot, DRESS_FOOT.walls);
+  assert.equal(unpackFarDress(kit.farDress({ ...base, boarded: true })).boarded, true);
+  assert.equal(unpackFarDress(kit.farDress({ ...base, boarded: true, arch: true })).boarded, false, 'no boards over a carriage arch');
+});
+
+test('a boarded front nails planks over its door and the windows its rolls board, near as the far wall reads them', () => {
+  const kit = createHouseKit({ shapes, styles: { town: STYLE } });
+  const wood = KIT_KEYS.indexOf('wood'),
+    s = court({ form: 'gable', party: [0, 0, 0], shop: false, doorK: undefined, doorCol: 0, w: 14 });
+  const woodOf = spec => kit.housesFromSpecs([spec], []).kits[wood].position.length / 3;
+  const plain = woodOf(s),
+    boarded = woodOf({ ...s, boarded: true });
+  const nc = Math.floor((s.w - 0.7) / (STYLE.windowW + 1.2)),
+    key = dressKey(s.seed);
+  let windows = 0;
+  for (let k = 1; k < nc; k++) if (rollUnder(dressRoll(key, 0, 0, k, DRESS_SALT.board), shareStep(BOARDS.share))) windows++;
+  const box = 36; // a unit box's vertices
+  assert.equal(boarded - plain, box * (BOARDS.door.length + windows * BOARDS.window.length));
+  // the house's own stream runs on as it did: the boards change nothing else it builds
+  const glass = KIT_KEYS.indexOf('glass');
+  assert.deepEqual(
+    kit.housesFromSpecs([{ ...s, boarded: true }], []).kits[glass].position,
+    kit.housesFromSpecs([s], []).kits[glass].position,
+  );
+});
+
+test("a window's curtains, inner shutter and glazing bars stand in the shell, as a block without its small parts shows them", () => {
+  const kit = createHouseKit({ shapes, styles: { town: STYLE } });
+  // a placer on a house's front that notes where each part goes: [along, up, out, width, height]
+  const put = Object.assign((builder, shape, colour, u, y, out, sx, sy) => builder.add(shape, colour, [u, y, out, sx, sy]), {
+    face: 0,
+    halfWidth: 4,
+    halfDepth: 4,
+  });
+  // lay one window into a kit of plain recorders, by its rolls (pick), and see what each kind holds
+  const laid = pick => {
+    const B = {},
+      got = Object.fromEntries(KIT_KEYS.map(k => [k, []]));
+    for (const k of KIT_KEYS) B[k] = { add: (shape, colour, at) => got[k].push(at), raw() {}, tv: 0 };
+    kit.kitWindow(B, put, 0, 1, 0.9, 1.3, { frame: [0.1, 0.1, 0.1], sill: [0.5, 0.5, 0.5], dry: true, pick });
+    return got;
+  };
+  const curtained = laid(salt => (salt === DRESS_SALT.curtain ? 0.1 : salt === DRESS_SALT.curtainWidth ? 0.5 : 0.5));
+  const cw = 0.9 * (0.16 + 0.22 * 0.5);
+  assert.equal(curtained.glass[0][3].toFixed(4), (0.9 - 2 * cw).toFixed(4), 'the glass only between the curtains');
+  const standIns = curtained.wood.filter(([, , out]) => out === 0.035);
+  assert.equal(standIns.length, 3, 'two curtains and the valance in the shell, in the glass plane');
+  assert.ok(
+    curtained.wood.some(([u, , out, sx]) => u === 0 && out > 0.07 && sx === 0.045),
+    'the mullion stands in the shell',
+  );
+  const shut = laid(salt =>
+    salt === DRESS_SALT.curtain ? 0.9 : salt === DRESS_SALT.inner ? 0.1 : salt === DRESS_SALT.innerSide ? 0.2 : 0.5,
+  );
+  assert.equal(shut.glass[0][3], 0.45, 'half the light open beside an inner shutter');
+  assert.equal(shut.wood.filter(([, , out]) => out === 0.035).length, 1);
 });

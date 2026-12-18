@@ -20,6 +20,16 @@ const LIT_STEPS = 11,
 const ARCH_MIN_LIGHT = 0.5,
   ARCH_SEGMENTS = 6,
   ARCH_INNER = 0.8; // the inner edge of an arch's ring, a share of its outer radius
+// A window's glazing bar (mullion and transom), metres wide; the share of its light a drawn curtain's valance covers at its head.
+const BAR = 0.045,
+  VALANCE = 0.14;
+// How far out from the wall a glazing bar's stand-in in the shell stands: inside the near bar's box (0.015..0.085), and far enough in
+// front of the glass (0.035) that the glass's depth offset does not hide it within the middle distance's reach.
+const BAR_STAND_IN = 0.08;
+// The light a curtain's plain stand-in in the shell (kitWindow) is given over its cloth's folds' mean: the cloth program draws its
+// folds lighter than the wood program draws the same colour (at 200 m by day a curtain's luma ~25 near, ~18 for its stand-in at
+// 1), so the stand-in is lifted to read as the near cloth from the middle distance.
+const SHELL_CLOTH = 1.35;
 // The arch's glass: a half disc of radius 0.5 on its diameter, facing +z.
 const ARCH_GLASS = new THREE.CircleGeometry(0.5, ARCH_SEGMENTS, 0, Math.PI);
 // The arch's ring (a frame's head, or a stone arch): half an annulus of outer radius 0.5 on its springing line, z from -0.5 to
@@ -91,7 +101,8 @@ export function litAt(warm, pick, door = false) {
  */
 export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
   const { windowLight: WARM, black: BLACK, drapes: DRAPES, indoors: INDOORS, folds: FOLDS, awnings: AWN } = palette,
-    KBLOB = lump;
+    KBLOB = lump,
+    FOLD_MEAN = FOLDS.reduce((sum, light) => sum + light, 0) / FOLDS.length;
   const litWindows = []; // such windows built since they were last taken: [x, z, the way it faces (x, z), width]
   function noteLitWindow(kit, put, u, y, ww) {
     const f = put.face,
@@ -133,47 +144,63 @@ export function createHouseKitOpenings({ U, kitFrame, palette, lump }) {
           },
       lit = o.lit && litAt(o.lit, h(9));
     if (lit) noteLitWindow(kit, put, u, y, ww);
-    put(kit.glass, U.quad, lit || BLACK, u, y, 0.035, ww, wh, 1);
+    // behind the glass each window its own: curtains drawn to the sides, an inner shutter half closed, a lit room darker below
+    // the sill line. The glass is laid only where neither hangs, and where they hang the shell lays their plain stand-ins in its
+    // plane (SHELL_CLOTH): a block built without its small parts (the middle distance) shows each window's curtains and shutter
+    // as its near build and its far facade do, and near, the cloth and board in front cover them whole.
+    const hung = !o.lite && ww > 0.5,
+      curtained = hung && h(1) < 0.6,
+      cw = curtained ? ww * (0.16 + 0.22 * h(2)) : 0, // each curtain's width
+      inner = hung && !curtained && h(4) < 0.3 ? (h(5) < 0.5 ? -1 : 1) : 0, // the side an inner shutter closes, 0 for none
+      gw = inner ? ww / 2 : ww - 2 * cw, // the light left open
+      gu = u - (inner * ww) / 4,
+      gh = curtained ? wh * (1 - VALANCE) : wh;
+    put(kit.glass, U.quad, lit || BLACK, gu, y, 0.035, gw, gh, 1);
     if (ar) put(kit.glass, ARCH_GLASS, lit || BLACK, u, y + wh, 0.035, ww, ww, 1);
-    if (!o.lite && ww > 0.5) {
-      // behind the glass each window its own: curtains drawn to the sides, an inner shutter half closed, a lit room darker below the sill line
-      if (h(1) < 0.6) {
-        const cw = ww * (0.16 + 0.22 * h(2)),
-          col = DRAPES[(h(3) * DRAPES.length) | 0];
-        // each drawn curtain hangs in folds, a strip to each, lit as a room's shade lights it (in front of the glass, far enough out
-        // that the glass's depth offset cannot hide them at a slant)
-        for (const sg of [-1, 1]) {
-          const shade = INDOORS * (0.85 + 0.3 * h(4 + sg)),
-            fw = cw / FOLDS.length;
-          for (let k = 0; k < FOLDS.length; k++)
-            put(kit.cloth, U.quad, dim(col, shade * FOLDS[k]), u + sg * (ww / 2 - cw + (k + 0.5) * fw), y, 0.052, fw, wh, 1);
-        }
-        put(kit.cloth, U.quad, dim(col, 0.8 * INDOORS), u, y + wh * 0.86, 0.054, ww, wh * 0.14, 1);
-      } else if (h(4) < 0.3) put(kit.trim, U.quad, dim(o.frame, 0.7), u + ((h(5) < 0.5 ? -1 : 1) * ww) / 4, y, 0.052, ww / 2, wh, 1);
-      if (lit)
-        put(
-          kit.glass,
-          U.quad,
-          lit.map(c => c * 0.3),
-          u,
-          y,
-          0.039,
-          ww,
-          wh * 0.3,
-          1,
-        );
+    if (curtained) {
+      const col = DRAPES[(h(3) * DRAPES.length) | 0],
+        fw = cw / FOLDS.length;
+      // each drawn curtain hangs in folds, a strip to each, lit as a room's shade lights it (in front of the glass, far enough out
+      // that the glass's depth offset cannot hide them at a slant)
+      for (const sg of [-1, 1]) {
+        const shade = INDOORS * (0.85 + 0.3 * h(4 + sg));
+        for (let k = 0; k < FOLDS.length; k++)
+          put(kit.cloth, U.quad, dim(col, shade * FOLDS[k]), u + sg * (ww / 2 - cw + (k + 0.5) * fw), y, 0.052, fw, wh, 1);
+        put(kit.wood, U.quad, dim(col, shade * FOLD_MEAN * SHELL_CLOTH), u + sg * (ww / 2 - cw / 2), y, 0.035, cw, wh, 1);
+      }
+      put(kit.cloth, U.quad, dim(col, 0.8 * INDOORS), u, y + wh * (1 - VALANCE), 0.054, ww, wh * VALANCE, 1);
+      put(kit.wood, U.quad, dim(col, 0.8 * INDOORS * SHELL_CLOTH), u, y + gh, 0.035, gw, wh * VALANCE, 1);
+    } else if (inner) {
+      put(kit.trim, U.quad, dim(o.frame, 0.7), u + (inner * ww) / 4, y, 0.052, ww / 2, wh, 1);
+      put(kit.wood, U.quad, dim(o.frame, 0.7), u + (inner * ww) / 4, y, 0.035, ww / 2, wh, 1);
     }
+    if (lit && hung)
+      put(
+        kit.glass,
+        U.quad,
+        lit.map(c => c * 0.3),
+        gu,
+        y,
+        0.039,
+        gw,
+        wh * 0.3,
+        1,
+      );
     if (o.lite) {
-      // backs and sides: the same window with a flat frame
+      // backs and sides: the same window with a flat frame; its mullion belongs to the shell, as a body window's stand-in does
       for (const sg of [-1, 1]) put(kit.trim, U.quad, fc, u + sg * (ww / 2 + f / 2), y - f, 0.05, f, wh + f * 2, 1);
       put(kit.trim, U.quad, fc, u, y + wh, 0.05, ww, f, 1);
-      put(kit.trim, U.quad, fc, u, y, 0.07, 0.05, wh, 1);
+      put(kit.wood, U.quad, fc, u, y, 0.07, 0.05, wh, 1);
     } else {
       put(kit.trim, U.boxF, fc, u - ww / 2 - f / 2, y - f, 0.06, f, wh + f * 2, 0.12);
       put(kit.trim, U.boxF, fc, u + ww / 2 + f / 2, y - f, 0.06, f, wh + f * 2, 0.12);
       put(kit.trim, U.boxF, fc, u, y + wh, 0.06, ww, f, 0.12);
-      put(kit.trim, U.boxF, fc, u, y, 0.05, 0.045, wh, 0.07); // mullion
-      if (wh > 1.2) put(kit.trim, U.boxF, fc, u, y + wh * 0.62, 0.05, ww, 0.045, 0.07); // transom
+      put(kit.trim, U.boxF, fc, u, y, 0.05, BAR, wh, 0.07); // mullion
+      put(kit.wood, U.quad, fc, u, y, BAR_STAND_IN, BAR, wh, 1); // and its stand-in in the shell, inside it near
+      if (wh > 1.2) {
+        put(kit.trim, U.boxF, fc, u, y + wh * 0.62, 0.05, ww, BAR, 0.07); // transom
+        put(kit.wood, U.quad, fc, u, y + wh * 0.62, BAR_STAND_IN, ww, BAR, 1);
+      }
     }
     if (ar) put(kit.trim, ARCH_RING, fc, u, y + wh, o.lite ? 0.05 : 0.06, ww + f * 2, ww + f * 2, o.lite ? 0.02 : 0.12); // the frame's head
     put(kit.stone, U.boxF, o.sill, u, y - f - 0.1, 0.11, ww + 0.36, 0.11, 0.22);
