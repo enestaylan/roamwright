@@ -403,6 +403,8 @@ function describeFlightLoads(cities, { candidate, reference = {} }) {
  * @param {RegExp|null} [options.gpuPattern=null]
  * @param {string} [options.gpuLabel='expected GPU']
  * @param {string} [options.sharedFloor=''] Where a leg under the floor on both builds only warns (compareFlights).
+ * @param {Function} [options.sleep] Resolves once the milliseconds it is given have passed (a slow route's retry's wait).
+ * @param {Function} [options.now=Date.now] Milliseconds; times the wait and the smoke budget.
  */
 async function runCityFlights(
   driver,
@@ -423,6 +425,8 @@ async function runCityFlights(
     classifyLayer = () => (object, material) => material.name || material.type,
     speedMs = 0.07,
     hour = 8 / 24,
+    sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+    now = Date.now,
   },
 ) {
   routes = routesToFly(routes, argv);
@@ -656,7 +660,7 @@ async function runCityFlights(
     // A slow route is flown once more alone after a bounded wait for the host to fall quiet: the host is shared with other
     // runs, and a retry under the load that slowed the first flight fails the same way.
     const retryAlone = async (mode, city) => {
-      const host = await waitForQuietHost({ maxWaitMs: quietWaitMs });
+      const host = await waitForQuietHost({ maxWaitMs: quietWaitMs, sleep, now });
       console.log(retryLine(mode, city, host));
       await flyPass(city, passCount + 1, passCount + 1);
     };
@@ -664,11 +668,11 @@ async function runCityFlights(
     // the failures, then the host's load after every flight over each route that failed
     const failureMessage = (mode, failures, flown) =>
       [...failures, ...failingRoutes(failures, flown).map(city => `${mode}: ${flightLoads([city])}`)].join('\n');
-    const startedAt = Date.now();
+    const startedAt = now();
     const budgetMs = budgetSeconds(argv, smoke) * 1000;
     const flown = [];
     for (const city of snapshotRoute ? [snapshotRoute] : routes) {
-      if (smoke && flown.length > 0 && Date.now() - startedAt >= budgetMs) {
+      if (smoke && flown.length > 0 && now() - startedAt >= budgetMs) {
         console.log(`smoke: reached ${Math.round(budgetMs / 1000)} s budget after ${flown.join(', ')}; stopping`);
         break;
       }
@@ -719,7 +723,7 @@ async function runCityFlights(
       if (again.length) {
         console.log(`smoke: ${again.join(', ')} slow on try 1: each flown once more alone before failing (${flightLoads(again)})`);
         for (const city of again) {
-          if (Date.now() - startedAt >= budgetMs) {
+          if (now() - startedAt >= budgetMs) {
             console.log(`smoke: reached ${Math.round(budgetMs / 1000)} s budget before retrying ${city}`);
             break;
           }

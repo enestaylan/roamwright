@@ -47,40 +47,47 @@ test('GPU fence polling yields time to other tasks and reports failed fences', a
 });
 
 test('A wait asked to run long goes past the usual 400 ms, and a short one gives up when asked', async t => {
+  const LOOK_MS = 10;
+  let clock = 1000,
+    status = 0,
+    since = 0;
+  t.mock.method(performance, 'now', () => clock);
+  // The page's clock moves 10 ms as each look at a fence begins, so what a wait did is read from the looks it took: how
+  // long a loaded Mac made them is not in it.
   t.mock.method(
     globalThis,
     'MessageChannel',
     class {
       port1 = {};
-      port2 = { postMessage: () => setImmediate(() => this.port1.onmessage()) };
+      port2 = {
+        postMessage: () =>
+          setImmediate(() => {
+            clock += LOOK_MS;
+            this.port1.onmessage();
+          }),
+      };
     },
   );
-  let status;
   const gl = {
     TIMEOUT_EXPIRED: 1,
     WAIT_FAILED: 2,
     fenceSync: () => ({}),
     flush() {},
     deleteSync() {},
-    clientWaitSync: () => status,
+    // busy until 600 ms of the page's clock have passed since the wait began: past the 400 ms a usual wait gives up at
+    clientWaitSync: () => (status = clock - since >= 600 ? 0 : gl.TIMEOUT_EXPIRED),
   };
   const timer = createGpuTiming({ getContext: () => gl });
-  status = gl.TIMEOUT_EXPIRED;
-  const since = performance.now();
-  const long = timer.cardDone(5000);
-  setTimeout(() => {
-    status = 0;
-  }, 600);
-  const result = await long;
-  assert.equal(result.gaveUp, false);
-  assert.ok(result.at - since >= 590);
-  status = gl.TIMEOUT_EXPIRED;
+  // asked to wait long: looked at through the usual give-up time, and answered by the fence that passes 600 ms in
+  since = clock;
+  const long = await timer.cardDone(5000);
+  assert.deepEqual([long.gaveUp, long.prompt, long.at - since], [false, false, 600]);
+  // asked for 30 ms: given up at the first look past them, 30 ms in on the page's clock, not held to the usual 400
   globalThis.document = { hidden: true }; // a page in the background: a wait given up does not mark the fences as failing
   try {
-    const began = performance.now();
+    since = clock;
     const short = await timer.cardDone(30);
-    assert.equal(short.gaveUp, true);
-    assert.ok(short.at - began < 300);
+    assert.deepEqual([short.gaveUp, short.prompt, short.at - since], [true, false, 30]);
   } finally {
     delete globalThis.document;
   }

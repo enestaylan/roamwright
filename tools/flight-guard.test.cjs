@@ -589,6 +589,43 @@ test("a slow leg's retry waits, bounded, for the host's one-minute load to fall 
   assert.deepEqual(await wait(reader([[44, 15]]), 0), { load: 44, cores: 15, limit: 7.5, quiet: false, waitedMs: 0 });
 });
 
+test("with nothing given the wait sleeps by setTimeout and times itself by Date.now: the bound is reached in one timer's turn", async t => {
+  // The wait's own defaults are run together: Node's mock timers stand in for the timer and the wall clock, so neither a
+  // real timer's lateness nor a loaded Mac is in what is read.
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+  // a stand-in reader that counts its readings
+  const reader = readings => {
+    const left = [...readings];
+    let count = 0;
+    return {
+      read: () => {
+        count++;
+        const [load, cores] = left.length > 1 ? left.shift() : left[0];
+        return { load, cores };
+      },
+      count: () => count,
+    };
+  };
+  // loaded, then quiet at the reading after the sleep: one sleep of the whole bound, two readings in the wait
+  const fallsQuiet = reader([
+    [17.9, 15],
+    [6.8, 15],
+  ]);
+  const quiet = waitForQuietHost({ read: fallsQuiet.read, maxWaitMs: 300 });
+  t.mock.timers.tick(300);
+  assert.deepEqual(await quiet, { load: 6.8, cores: 15, limit: 7.5, quiet: true, waitedMs: 300 });
+  assert.equal(fallsQuiet.count(), 2);
+  // loaded throughout: the same one timer's turn and two readings, the wait ending at its bound
+  const staysLoaded = reader([
+    [17.9, 15],
+    [22.4, 15],
+  ]);
+  const loaded = waitForQuietHost({ read: staysLoaded.read, maxWaitMs: 300 });
+  t.mock.timers.tick(300);
+  assert.deepEqual(await loaded, { load: 22.4, cores: 15, limit: 7.5, quiet: false, waitedMs: 300 });
+  assert.equal(staysLoaded.count(), 2);
+});
+
 test('the wait is set in seconds by FLIGHT_QUIET_WAIT_S, and the lines name the host load', () => {
   assert.equal(QUIET_WAIT_S, 120);
   assert.equal(quietWaitSeconds({}), 120);
@@ -708,20 +745,32 @@ function standInWorld(presented, loads, out) {
   };
 }
 
-// Runs the real tool over a stand-in world with `quietWait` seconds of wait allowed, and keeps what it said, the error it
-// threw and how long it ran (a stand-in flight takes no time, so a run lasts only as long as it waited).
+// Runs the real tool over a stand-in world with `quietWait` seconds of wait allowed, on a clock that moves only when the
+// tool sleeps (nothing in a stand-in run takes time but its sleeps). Keeps what it said, the error it threw, what it slept
+// and where the clock stood at the end, and the readings of the host the tool never took.
 async function flown(presented, loads, argv, quietWait = '0.3') {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'flight-guard-test-'));
   const world = standInWorld(presented, loads, out);
   const lines = [],
-    log = console.log,
+    sleeps = [],
+    clock = { ms: 0 };
+  const sleep = async ms => {
+    sleeps.push(ms);
+    clock.ms += ms;
+  };
+  const log = console.log,
     env = process.env.FLIGHT_QUIET_WAIT_S;
   console.log = line => lines.push(line);
   process.env.FLIGHT_QUIET_WAIT_S = quietWait;
-  const startedAt = Date.now();
   let error;
   try {
-    await runCityFlights(world.driver, { routes: ['harbour'], centres: { harbour: [10, 20] }, argv });
+    await runCityFlights(world.driver, {
+      routes: ['harbour'],
+      centres: { harbour: [10, 20] },
+      argv,
+      sleep,
+      now: () => clock.ms,
+    });
   } catch (err) {
     error = err;
   } finally {
@@ -730,17 +779,19 @@ async function flown(presented, loads, argv, quietWait = '0.3') {
     else process.env.FLIGHT_QUIET_WAIT_S = env;
     fs.rmSync(out, { recursive: true, force: true });
   }
-  return { lines, error, ranMs: Date.now() - startedAt, unread: world.end() };
+  return { lines, error, ranMs: clock.ms, sleeps, unread: world.end() };
 }
 
 const SLOW =
   'smoke: harbour slow on try 1: each flown once more alone before failing (host load after each flight: harbour 17.9 of 15 cores)';
 
-test('a slow smoke leg is flown once more after a real wait, and passes on a host that fell quiet', async () => {
-  const { lines, error, ranMs, unread } = await flown([42, 60], [17.9, 17.9, 6.8, 7], ['--smoke']);
+test('a slow smoke leg is flown once more after a wait for the host, and passes on a host that fell quiet', async () => {
+  const { lines, error, ranMs, sleeps, unread } = await flown([42, 60], [17.9, 17.9, 6.8, 7], ['--smoke']);
   assert.equal(error, undefined);
   assert.deepEqual(unread, [], 'every scripted reading of the host was taken');
-  assert.ok(ranMs >= 250, `the retry waited: ${ranMs} ms`);
+  // one poll, cut to the whole wait allowed (0.3 s): the host is read again once, after it
+  assert.deepEqual(sleeps, [300], 'what the retry slept');
+  assert.equal(ranMs, 300, 'the run waited exactly the sleep allowed before the retry flew');
   assert.deepEqual(
     lines.filter(line => /^(smoke: harbour|harbour outbound)/.test(line)).map(line => line.replace(/waited \d+ s/, 'waited N s')),
     [
@@ -754,9 +805,11 @@ test('a slow smoke leg is flown once more after a real wait, and passes on a hos
 });
 
 test('a slow smoke leg that stays slow fails with the host load of each flight in its message', async () => {
-  const { lines, error, ranMs, unread } = await flown([42, 36], [17.9, 17.9, 22.4, 22.9], ['--smoke']);
+  const { lines, error, ranMs, sleeps, unread } = await flown([42, 36], [17.9, 17.9, 22.4, 22.9], ['--smoke']);
   assert.deepEqual(unread, [], 'every scripted reading of the host was taken');
-  assert.ok(ranMs >= 250, `the retry waited: ${ranMs} ms`);
+  // the host is still loaded after the one poll of the whole wait allowed: the retry flies without another
+  assert.deepEqual(sleeps, [300], 'what the retry slept');
+  assert.equal(ranMs, 300);
   assert.equal(
     error?.message,
     'harbour outbound: below 55 presented FPS (42.0, 36.0)\nsmoke: host load after each flight: harbour 17.9, 22.9 of 15 cores',
@@ -772,9 +825,10 @@ test('a slow smoke leg that stays slow fails with the host load of each flight i
 });
 
 test('with no wait allowed a retry flies at once and still names the load', async () => {
-  const { lines, error, ranMs, unread } = await flown([42, 36], [17.9, 17.9, 22.9], ['--smoke'], '0');
+  const { lines, error, ranMs, sleeps, unread } = await flown([42, 36], [17.9, 17.9, 22.9], ['--smoke'], '0');
   assert.deepEqual(unread, [], 'every scripted reading of the host was taken');
-  assert.ok(ranMs < 250, `nothing was waited: ${ranMs} ms`);
+  assert.deepEqual(sleeps, [], 'nothing was slept');
+  assert.equal(ranMs, 0, 'the run waited nothing');
   assert.ok(error);
   assert.equal(
     lines.find(line => line.includes('once more at')),
@@ -784,14 +838,15 @@ test('with no wait allowed a retry flies at once and still names the load', asyn
 
 test('a guard flies a failed route once more on both builds after the wait, naming the load of each flight', async () => {
   // flights: main, lane, then the retry's lane and main; the host is loaded from the lane's first flight on
-  const { lines, error, ranMs, unread } = await flown(
+  const { lines, error, ranMs, sleeps, unread } = await flown(
     [60, 42, 60, 60],
     [2.1, 17.9, 17.9, 22.4, 22.6, 22.9],
     ['--guard', '--chrome', 'http://main.test/'],
   );
   assert.equal(error, undefined);
   assert.deepEqual(unread, [], 'every scripted reading of the host was taken');
-  assert.ok(ranMs >= 250, `the retry waited: ${ranMs} ms`);
+  assert.deepEqual(sleeps, [300], 'what the retry slept');
+  assert.equal(ranMs, 300);
   const said = lines.filter(line => line.startsWith('guard:') && !/: FPS /.test(line));
   assert.deepEqual(
     said.map(line => line.replace(/waited \d+ s/, 'waited N s')),
