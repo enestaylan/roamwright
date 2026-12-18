@@ -213,5 +213,7 @@ test('warmShadowPass passes over casters warmed before in the material they stil
   assert.deepEqual(await pass(), [], 'warmed once, neither is handed over again');
   second.material = new THREE.MeshStandardMaterial({ alphaTest: 0.5, map: new THREE.Texture() });
   assert.deepEqual(await pass(), ['second'], 'a caster given another material is warmed in it');
+  first.customDepthMaterial = new THREE.MeshDepthMaterial();
+  assert.deepEqual(await pass(), ['first'], 'and one given a shadow material of its own');
   warmup.dispose();
 });
