@@ -7,6 +7,7 @@
 export { GB as GeometryBuilder, flatNormals, geometryOf, padParts } from './builder.js';
 export { attributeOver, attributeStore, paddedColour, releaseRetainedArrays, retainUploadedArrays } from './geometry-view.js';
 export { quadIndices, quadParts } from './quad-parts.js';
+export { writeSmoothNormals } from './smooth-normals.js';
 export { cardOnly } from './card-only.js';
 export { clusterTriangleMesh } from './vertex-cluster.js';
 export { stillMesh } from './still-mesh.js';
