@@ -37,7 +37,8 @@ import {
   sendPoseAppendPlan,
 } from './crowd-append.js';
 import { onCardOnly } from './textures.js';
-import { applyCrowdSkinning, bakeCrowdFrame, buildFarCrowdBatches, createCrowdBatch, flushCrowdBatch } from './crowd-skinning.js';
+import { applyCrowdSkinning, bakeCrowdFrame, buildFarCrowdBatches, flushCrowdBatch } from './crowd-skinning.js';
+import { createCrowdWarmFigure } from './crowd-warm.js';
 import { createLookPicker, DEFAULT_BEARERS, DEFAULT_BY_ROLE, DEFAULT_SOLDIER_BEARER, DEFAULT_UNIFORMS } from './crowd-look-picker.js';
 
 const defaultHash = createHash(42);
@@ -72,17 +73,6 @@ export const DEFAULT_CROWD_LOOKS = Object.freeze([
   ['fur bearer', { garb: 'fur', fur: 0xc000c0, hairStyle: 'tail', beard: true, fist: BEARER_POLE }],
   ['sapper', { garb: 'leather', helm: true, hairStyle: 'cropped', beard: true, w: 1.04, fist: FIREWOOD.r }],
 ]);
-
-const ONE_TRIANGLE = {
-  position: new Float32Array(9),
-  normal: new Int8Array(9),
-  color: new Uint8Array(9),
-  aPalette: new Uint8Array(3),
-  aTag: new Uint8Array(3),
-  aJoints: new Uint8Array(6),
-  aWeight: new Uint8Array(3),
-  index: new Uint16Array([0, 1, 2]),
-};
 
 /**
  * Bakes all distant/remote gait clips (`CROWD_FAR_SPEEDS`) plus the packed still poses
@@ -150,10 +140,7 @@ export function bakeCrowdWalks(geos, variant, crowdPose) {
  * @param {boolean | (() => boolean)} [config.farPress=false] Allocate packed press batches for every member (`getPressFrom`).
  * @param {boolean | (() => boolean)} [config.farMass=false] Allocate minimal distant mass batches for every member (`getMassFrom`).
  * @param {((texture: THREE.Texture) => void) | null} [config.uploadTexture=null] Optional texture uploader for banded pose uploads.
- * @param {() => boolean} [config.warmWhile=() => false] Whether frames are drawn that nobody sees (behind a loading screen or a
- *   curtain): while it holds, the near crowd's stand-in for the shader compiler is drawn as one zero-area figure, so those frames
- *   build the card's pipelines for every pass a near figure draws in (its colour, its depth first, its shadows) rather than the
- *   first frame a near crowd is seen in; once a frame is drawn while it does not hold, the stand-in is hidden for good.
+ * @param {() => boolean} [config.warmWhile=() => false] Whether frames drawn are unseen (a loading screen, a curtain): the near stand-in for the shader compiler is drawn then (`createCrowdWarmFigure`).
  */
 export function createCrowdBatches({
   scene,
@@ -233,22 +220,6 @@ export function createCrowdBatches({
     const key = pass + ':' + (walk?.uuid ?? '') + (colourWrites ? '' : ':depth-first');
     if (!materials.has(key)) materials.set(key, makeMaterial(pass, walk, colourWrites));
     return materials.get(key);
-  }
-
-  function warmFor(mat, casting, first) {
-    const name = 'Crowd near, for the shader compiler',
-      { mesh, first: firstMesh } = createCrowdBatch(scene, crowdGeometry(ONE_TRIANGLE), 1, mat, casting, name, true, first);
-    const shown = [mesh, firstMesh].filter(Boolean);
-    for (const one of shown) {
-      one.count = 1; // its one figure: the zero-area triangle at the identity matrix
-      one.visible = warmWhile();
-    }
-    if (mesh.visible)
-      mesh.onAfterRender = () => {
-        if (warmWhile()) return;
-        for (const one of shown) one.visible = false;
-      };
-    return mesh;
   }
 
   function orderLook(v) {
@@ -408,7 +379,7 @@ export function createCrowdBatches({
     const mat = crowdMaterial(),
       first = crowdMaterial('colour', null, false),
       casting = [crowdMaterial('depth'), crowdMaterial('distance')];
-    warmFigure ??= warmFor(mat, casting, first);
+    warmFigure ??= createCrowdWarmFigure(scene, mat, casting, first, warmWhile);
     const batches = [],
       variants = looks.map((_entry, i) => (sizes[i] || !i ? makeVariant(i, sizes[i], mat, first, casting) : null));
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
