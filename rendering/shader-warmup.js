@@ -79,7 +79,7 @@ export function createShaderWarmup({
   const target = new THREE.WebGLRenderTarget(1, 1);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), []);
   const twins = new Map();
-  const shadowWarmed = [new WeakMap(), new WeakMap()]; // caster -> [material, shadow material] its sun (0) or point (1) shadow was warmed in
+  const shadowWarmed = [new WeakMap(), new WeakMap()]; // caster -> [material, shadow material, shadow map type] its sun (0) or point (1) shadow was warmed with
   const pending = new Set();
   const ready = new WeakSet();
   let timer;
@@ -312,7 +312,8 @@ export function createShaderWarmup({
 
   // Hands over the shadow programs of the casters under `root` not handed over before in the materials they now draw with, for
   // the sun's pass or (`point`) a point light's: a caster warmed once is passed over at no cost, so the whole of a place can be
-  // warmed again when a scene is chosen there, and only what was built or given other materials since is compiled.
+  // warmed again when a scene is chosen there, and only what was built, given other materials or another shadow map type since
+  // is compiled.
   function warmCasters(root, point) {
     const warmed = shadowWarmed[point ? 1 : 0],
       field = point ? 'customDistanceMaterial' : 'customDepthMaterial',
@@ -322,7 +323,7 @@ export function createShaderWarmup({
       object => {
         if (!object.castShadow) return null;
         const seen = warmed.get(object);
-        if (seen && seen[0] === object.material && seen[1] === object[field]) return null;
+        if (seen && seen[0] === object.material && seen[1] === object[field] && seen[2] === renderer.shadowMap.type) return null;
         fresh.push(object);
         return shadowMaterial(object, point);
       },
@@ -330,7 +331,7 @@ export function createShaderWarmup({
       target,
       null,
     );
-    for (const object of fresh) warmed.set(object, [object.material, object[field]]);
+    for (const object of fresh) warmed.set(object, [object.material, object[field], renderer.shadowMap.type]);
     return done;
   }
 
