@@ -150,6 +150,10 @@ export function bakeCrowdWalks(geos, variant, crowdPose) {
  * @param {boolean | (() => boolean)} [config.farPress=false] Allocate packed press batches for every member (`getPressFrom`).
  * @param {boolean | (() => boolean)} [config.farMass=false] Allocate minimal distant mass batches for every member (`getMassFrom`).
  * @param {((texture: THREE.Texture) => void) | null} [config.uploadTexture=null] Optional texture uploader for banded pose uploads.
+ * @param {() => boolean} [config.warmWhile=() => false] Whether frames are drawn that nobody sees (behind a loading screen or a
+ *   curtain): while it holds, the near crowd's stand-in for the shader compiler is drawn as one zero-area figure, so those frames
+ *   build the card's pipelines for every pass a near figure draws in (its colour, its depth first, its shadows) rather than the
+ *   first frame a near crowd is seen in; once a frame is drawn while it does not hold, the stand-in is hidden for good.
  */
 export function createCrowdBatches({
   scene,
@@ -178,6 +182,7 @@ export function createCrowdBatches({
   farMass = false,
   uploadTexture = null,
   bandBytes: defaultBandBytes = 4 << 20,
+  warmWhile = () => false,
 }) {
   const pressForEveryone = () => (typeof farPress === 'function' ? farPress() : farPress);
   const massForEveryone = () => (typeof farMass === 'function' ? farMass() : farMass);
@@ -233,8 +238,16 @@ export function createCrowdBatches({
   function warmFor(mat, casting, first) {
     const name = 'Crowd near, for the shader compiler',
       { mesh, first: firstMesh } = createCrowdBatch(scene, crowdGeometry(ONE_TRIANGLE), 1, mat, casting, name, true, first);
-    mesh.visible = false;
-    if (firstMesh) firstMesh.visible = false;
+    const shown = [mesh, firstMesh].filter(Boolean);
+    for (const one of shown) {
+      one.count = 1; // its one figure: the zero-area triangle at the identity matrix
+      one.visible = warmWhile();
+    }
+    if (mesh.visible)
+      mesh.onAfterRender = () => {
+        if (warmWhile()) return;
+        for (const one of shown) one.visible = false;
+      };
     return mesh;
   }
 

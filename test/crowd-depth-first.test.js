@@ -131,3 +131,49 @@ test('every crowd batch draws its depth first with its own program and no colour
     assert.equal(mesh.parent, null);
   }
 });
+
+test('the near stand-in for the shader compiler is drawn while frames are unseen, then hidden for good', () => {
+  const scene = new THREE.Scene();
+  const { buildBody, kit } = createFigureBuilder();
+  const { assembleFigure } = createFigureAssembler({
+    material: () => new THREE.MeshStandardMaterial({ vertexColors: true }),
+    holds: kit.holds,
+  });
+  let unseen = true;
+  const batches = createCrowdBatches({
+    scene,
+    createFarMaterial: () => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+    buildFigure: (look, seed, _near, bodies) => {
+      const far = bodies?.[0] || buildBody(look, seed, 1);
+      return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
+    },
+    buildCrowdLook: createCrowdLookBuilder({ buildBody }),
+    crowdPose,
+    pickLook: () => 0,
+    warmWhile: () => unseen,
+  });
+  const crowds = [];
+  registerCrowd(crowds, [{ ax: -2, az: 0, bx: 4, bz: 0, sp: 1.2, ph: 0.5, s: 1, role: 'walk' }], [0x884433], 0, 0, 120, 'city', {
+    groundAt: () => 0,
+  });
+  batches.buildCrowdBatches([farCrowdFigure('distant'), farCrowdFigure('remote')], crowds);
+  const stand = scene.children.filter(o => o.name.startsWith('Crowd near, for the shader compiler'));
+  assert.equal(stand.length, 2, 'the stand-in and its depth first');
+  for (const one of stand) {
+    assert.equal(one.visible, true);
+    assert.equal(one.count, 1);
+  }
+  const mesh = stand.find(o => o.name === 'Crowd near, for the shader compiler');
+  assert.equal(mesh.castShadow, true, 'its shadow passes are drawn too');
+  mesh.onAfterRender();
+  assert.ok(
+    stand.every(o => o.visible),
+    'kept while frames are unseen',
+  );
+  unseen = false;
+  mesh.onAfterRender();
+  assert.ok(
+    stand.every(o => !o.visible),
+    'hidden at the first frame seen',
+  );
+});
