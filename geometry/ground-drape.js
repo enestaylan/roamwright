@@ -7,27 +7,12 @@
  */
 
 import * as THREE from 'three';
-import { SRGB2LIN } from '../math/color.js';
 import { createNoise } from '../math/noise.js';
 import { mulberry32 } from '../math/random.js';
 import { TAU, clamp, sstep } from '../math/scalar.js';
 
 let fallbackFbm = null;
 const defaultFbm = () => (fallbackFbm ??= createNoise().fbm);
-
-/** The shape of a shore band ({@link shoreBandPatch}), in metres unless said. */
-export const SHORE_BAND = Object.freeze({
-  /** How far over the water's level the ground stays soaked. */
-  rise: 0.5,
-  /** The band stays whole up to this share of its rise, then thins out to nothing at the rise. */
-  whole: 0.45,
-  /** How far under the level the soaked ground is still laid, to be seen through the shallows. */
-  wade: 0.1,
-  /** The band's lift over the ground it lies on. */
-  lift: 0.03,
-  /** Default sRGB colour of soaked ground. */
-  hue: 0x6c5a46,
-});
 
 /**
  * Surface kind codes written into the `aLook.x` vertex attribute for `rendering/ground-drape.js`.
@@ -248,60 +233,4 @@ export async function drapeGroundPatch(patches, at, rng, x, z, rx, rz, col, opti
     if (breathe) await breathe();
     await scatterPatchBits(patches, at, own, x, z, rx, rz, breathe, cfg);
   }
-}
-
-/**
- * Append the shore of a water standing at its own level over a ground ({@link module:geometry/land-sheet raisedWaterDepth} with
- * `heights`): wherever the ground of that grid crosses the level, a band of soaked ground from `wade` metres under it to `rise`
- * metres over it, whole at the waterline and thinning out from `whole` of its rise, as one patch of the `stain` kind (darker
- * where soaked, glossiest at the waterline, its upper edge broken by the rim's clumps: rendering/ground-drape.js). Its heights are
- * written over the water's level, so the mesh stands in the water's own group and sinks out of sight under the ground wherever
- * the water is held below its level. A cell of the grid wholly under the wade or over the rise is left out; a point is laid once.
- *
- * @param {{ pos: number[], colours: number[], looks: number[], index: number[] }} patches - Accumulator from {@link createGroundPatchData}.
- * @param {{ x0: number, z0: number, cols: number, rows: number, step: number, level: number }} grid - The water's grid and level.
- * @param {Float32Array} heights - The ground's height at the grid's points, as `raisedWaterDepth` left them.
- * @param {object} [options]
- * @param {Partial<typeof SHORE_BAND>} [options.shape] - Changes to {@link SHORE_BAND}.
- * @param {readonly [number, number, number]} [options.col] - The soaked ground's linear RGB colour (`SHORE_BAND.hue` by default).
- * @returns {number} Triangles laid.
- */
-export function shoreBandPatch(patches, { x0, z0, cols, rows, step, level }, heights, options = {}) {
-  const { rise, whole, wade, lift, hue } = { ...SHORE_BAND, ...options.shape };
-  const col = options.col ?? [SRGB2LIN[hue >> 16], SRGB2LIN[(hue >> 8) & 255], SRGB2LIN[hue & 255]];
-  const { pos, colours, looks, index } = patches;
-  // the vertex laid for a point of the grid, or -1
-  const corner = new Int32Array(cols * rows).fill(-1);
-  // how far the ground is soaked: whole at the waterline and under it, thinning out up the band
-  const soak = h => (h <= level ? 1 : 1 - sstep(rise * whole, rise, h - level));
-  const put = k => {
-    let v = corner[k];
-    if (v < 0) {
-      const i = k % cols,
-        soaked = soak(heights[k]);
-      v = corner[k] = pos.length / 3;
-      pos.push(x0 + i * step, heights[k] - level + lift, z0 + ((k - i) / cols) * step);
-      colours.push(col[0], col[1], col[2], soaked);
-      looks.push(GROUND_PATCH_KINDS.stain, 1 - soaked, 0, 0);
-    }
-    return v;
-  };
-  let laid = 0;
-  for (let j = 0; j < rows - 1; j++)
-    for (let i = 0; i < cols - 1; i++) {
-      const a = j * cols + i,
-        b = a + 1,
-        d = a + cols,
-        c = d + 1,
-        low = Math.min(heights[a], heights[b], heights[c], heights[d]),
-        high = Math.max(heights[a], heights[b], heights[c], heights[d]);
-      if (low > level + rise || high < level - wade) continue;
-      const va = put(a),
-        vb = put(b),
-        vc = put(c),
-        vd = put(d);
-      index.push(va, vc, vb, va, vd, vc); // wound to face up
-      laid += 2;
-    }
-  return laid;
 }

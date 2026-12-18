@@ -33,19 +33,3 @@ test('a side given no shore is left open, the others fade', () => {
     raisedWaterDepth({ ...options, shore: { west: 8, east: 8, north: 8, south: 8 } }),
   );
 });
-
-test('the ground is read once for a shore laid from the same points', () => {
-  const heights = new Float32Array(41 * 21);
-  let asked = 0;
-  const depth = raisedWaterDepth({
-    ...options,
-    heights,
-    ground: x => {
-      asked++;
-      return 10 - (x - 100) / 10;
-    },
-  });
-  assert.equal(asked, 41 * 21, 'every point once');
-  assert.ok(Math.abs(heights[10 * 41 + 36] - (10 - 72 / 10)) < 1e-6, 'the height at a point, as a float');
-  assert.deepEqual(depth, raisedWaterDepth(options), 'the channel as it was');
-});

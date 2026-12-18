@@ -3,8 +3,8 @@
  * plain (a slump fanning off a mound, a siege ramp, a causeway's approach), a bank a road is carried on along a line (an old
  * causeway, a dyke), and a ridge along a line (a riverbank, a spoil heap, a gully's side). Each is given as rows of points
  * across it, laid one after another along it, and turned into lit, coloured triangles by {@link layEarthRows}; the rows reach a
- * little under the ground at their edges, so the form rises out of the land with no seam. {@link rowsSurface} reads the surface
- * the laid rows make. Pure arithmetic, worker-safe.
+ * little under the ground at their edges, so the form rises out of the land with no seam. {@link drownRows} sinks the part of
+ * one a raised water covers. Pure arithmetic, worker-safe.
  * @module
  */
 
@@ -206,119 +206,26 @@ export function layEarthRows(builder, rows, tone) {
 }
 
 /**
- * The surface of laid rows at a place: the height the rows rise to at (x, z), for what must know what earth laid as rows stands
- * over the ground (a water's depth and its shore over a ramp or a bank, something set down on them), or `-Infinity` off them.
- * Each strip runs along a line, its rows in order along it and each row's points from one side to the other, as
- * {@link rampRows}, {@link bankRows} and {@link ridgeRows} lay them; where the ground is the higher, the caller takes that.
- * @param {number[][][][]} rowsList - Row strips of `[x, y, z]` points, each strip's rows of equal length.
- * @returns {(x: number, z: number) => number} The surface's height in metres.
+ * Rows of earth as they stand under a raised water: every point whose ground lies under `level` (a water standing over a land
+ * that is dry at other times) is sunk to just under that ground, so the form ends in the water's own shoreline, not in its own
+ * outline standing out of the water; over the `reach` of ground above `level` it is sunk the less, so the form settles into the
+ * land rather than ending short. Points on ground above `level + reach` are as they were. Lay the result as the form's other
+ * look, to be shown while the water stands.
+ * @param {number[][][]} rows - Rows of `[x, y, z]` points, as {@link rampRows}, {@link bankRows} and {@link ridgeRows} lay them.
+ * @param {{ ground: (x: number, z: number) => number, level: number, reach?: number, sink?: number }} water - The land's ground,
+ *   the water's level, the height over `level` of ground the form is brought down on (the most the form stands over the ground
+ *   by, more or less), and the metres under the ground a sunk point lies, so it never shows through it.
+ * @returns {number[][][]} New rows of the same shape.
  */
-export function rowsSurface(rowsList) {
-  const strips = [];
-  for (const rows of rowsList) {
-    if (!rows || rows.length < 2 || rows[0].length < 2) continue;
-    // each row's middle, and its place along the strip's axis (from the first row's middle to the last's)
-    const mids = rows.map(row => {
-      let x = 0,
-        z = 0;
-      for (const p of row) {
-        x += p[0];
-        z += p[2];
-      }
-      return [x / row.length, z / row.length];
-    });
-    const [ax, az] = mids[0],
-      run = Math.hypot(mids[mids.length - 1][0] - ax, mids[mids.length - 1][1] - az) || 1,
-      ux = (mids[mids.length - 1][0] - ax) / run,
-      uz = (mids[mids.length - 1][1] - az) / run;
-    const along = mids.map(([x, z]) => (x - ax) * ux + (z - az) * uz);
-    // each row's points as their distance across the row from its middle, and their heights; across is the row's own normal,
-    // so a strip that bends a little is still read rightly
-    const across = [],
-      heights = [],
-      normals = [];
-    for (let i = 0; i < rows.length; i++) {
-      const before = mids[Math.max(0, i - 1)],
-        after = mids[Math.min(rows.length - 1, i + 1)],
-        len = Math.hypot(after[0] - before[0], after[1] - before[1]) || 1,
-        vx = -(after[1] - before[1]) / len,
-        vz = (after[0] - before[0]) / len,
-        offsets = [],
-        ys = [];
-      for (const p of rows[i]) {
-        offsets.push((p[0] - mids[i][0]) * vx + (p[2] - mids[i][1]) * vz);
-        ys.push(p[1]);
-      }
-      if (offsets[0] > offsets[offsets.length - 1]) {
-        offsets.reverse(); // a row laid the other way round is read the same
-        ys.reverse();
-      }
-      across.push(offsets);
-      heights.push(ys);
-      normals.push([vx, vz]);
-    }
-    let x0 = Infinity,
-      z0 = Infinity,
-      x1 = -Infinity,
-      z1 = -Infinity;
-    for (const row of rows)
-      for (const p of row) {
-        x0 = Math.min(x0, p[0]);
-        z0 = Math.min(z0, p[2]);
-        x1 = Math.max(x1, p[0]);
-        z1 = Math.max(z1, p[2]);
-      }
-    strips.push({ along, across, heights, normals, mids, ux, uz, box: [x0, z0, x1, z1] });
-  }
-  // one box round every strip, so a place clear of them all is answered without asking each
-  let x0 = Infinity,
-    z0 = Infinity,
-    x1 = -Infinity,
-    z1 = -Infinity;
-  for (const s of strips) {
-    x0 = Math.min(x0, s.box[0]);
-    z0 = Math.min(z0, s.box[1]);
-    x1 = Math.max(x1, s.box[2]);
-    z1 = Math.max(z1, s.box[3]);
-  }
-  // the height along one row at `s` across it, or off the row
-  const onRow = (s, i, value) => {
-    const pts = s.across[i],
-      ys = s.heights[i];
-    if (value < pts[0] || value > pts[pts.length - 1]) return -Infinity;
-    let j = 0;
-    while (j < pts.length - 2 && value > pts[j + 1]) j++;
-    return lerp(ys[j], ys[j + 1], (value - pts[j]) / (pts[j + 1] - pts[j] || 1));
-  };
-  return (x, z) => {
-    let top = -Infinity;
-    if (x < x0 || x > x1 || z < z0 || z > z1) return top;
-    for (const s of strips) {
-      const b = s.box;
-      if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue;
-      const t = (x - s.mids[0][0]) * s.ux + (z - s.mids[0][1]) * s.uz,
-        last = s.along.length - 1;
-      if (t < s.along[0] || t > s.along[last]) continue;
-      let lo = 0,
-        hi = last;
-      while (hi - lo > 1) {
-        const mid = (lo + hi) >> 1;
-        if (s.along[mid] <= t) lo = mid;
-        else hi = mid;
-      }
-      const [mx0, mz0] = s.mids[lo],
-        [mx1, mz1] = s.mids[hi],
-        // each row is read across from its own middle, along its own normal
-        [vx0, vz0] = s.normals[lo],
-        [vx1, vz1] = s.normals[hi],
-        y0 = onRow(s, lo, (x - mx0) * vx0 + (z - mz0) * vz0),
-        y1 = onRow(s, hi, (x - mx1) * vx1 + (z - mz1) * vz1);
-      if (y0 === -Infinity || y1 === -Infinity) continue;
-      const y = lerp(y0, y1, (t - s.along[lo]) / (s.along[hi] - s.along[lo] || 1));
-      if (y > top) top = y;
-    }
-    return top;
-  };
+export function drownRows(rows, { ground, level, reach = 2.5, sink = 0.15 }) {
+  return rows.map(row =>
+    row.map(([x, y, z]) => {
+      const g = ground(x, z),
+        t = clamp((g - level) / reach, 0, 1),
+        k = 1 - t * t * (3 - 2 * t);
+      return [x, lerp(y, Math.min(y, g - sink), k), z];
+    }),
+  );
 }
 
 /**

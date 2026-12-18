@@ -61,7 +61,6 @@ import { createRubbleStone } from 'roamwright/geometry/ruins-rubble.js';
 import { craterDip } from 'roamwright/geometry/crater-profile.js';
 import { createFlowerDrift } from 'roamwright/geometry/plant-tuft.js';
 import { createGroundDrape } from 'roamwright/rendering/ground-drape.js';
-import { shoreBandPatch } from 'roamwright/geometry/ground-drape.js';
 import { scatterTreeGrove } from 'roamwright/rendering/scatter-instances.js';
 import { buildOutcrop } from 'roamwright/geometry/rock-sheets.js';
 import { buildCavernCrystal } from 'roamwright/geometry/cavern-rock.js';
@@ -690,13 +689,6 @@ export async function run(canvas) {
   const craterSpec = { x: 0, z: 6, r: 4, deep: 0.9 };
   const drapeAt = { x0: 0, z0: 0, Y: (x, z) => craterDip(craterSpec, x - craterSpec.x, z - craterSpec.z, drapeNoise.vnoise) };
   drapeKit.drape(drapePatches, drapeAt, mulberry32(23), 0, 6, 8, 5, [0.42, 0.36, 0.28], 0.05, 0.1, 'trodden');
-  // the shore of a water standing in the crater, a band of soaked ground along its waterline
-  const shoreGrid = { x0: -6, z0: 1, cols: 25, rows: 21, step: 0.5, level: -0.3 },
-    shoreHeights = new Float32Array(shoreGrid.cols * shoreGrid.rows);
-  for (let j = 0; j < shoreGrid.rows; j++)
-    for (let i = 0; i < shoreGrid.cols; i++)
-      shoreHeights[j * shoreGrid.cols + i] = drapeAt.Y(shoreGrid.x0 + i * shoreGrid.step, shoreGrid.z0 + j * shoreGrid.step);
-  if (!(shoreBandPatch(drapePatches, shoreGrid, shoreHeights) > 0)) throw new Error('No shore laid along the waterline');
   drapePatches.mesh(hallScene);
 
   const drift = createFlowerDrift({ vnoise: drapeNoise.vnoise });

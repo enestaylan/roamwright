@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../index.js';
-import { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, rampRows, ridgeRows, rowsSurface } from '../geometry/earth-forms.js';
+import { EARTH_FORM, bankRows, drownRows, earthRowArrays, layEarthRows, rampRows, ridgeRows } from '../geometry/earth-forms.js';
 
 // A plain at 2 m with a long low swell across it.
 const ground = (x, z) => 2 + Math.sin(x * 0.05) * 0.8 + z * 0;
@@ -120,31 +120,24 @@ test('earthRowArrays merges row strips into smooth upward-wound indexed geometry
   assert.equal(empty.index.length, 0);
 });
 
-test('the surface of laid rows is read back where they stand, and nothing off them', () => {
-  const flat = () => 2,
-    rows = rampRows({ from: [0, 0], to: [0, 60], wide: [12, 20], level: [10, 2.5], ground: flat }),
-    bank = bankRows({
-      line: [
-        [100, 0],
-        [160, 0],
-      ],
-      ground: flat,
-      crown: 6,
-      height: 1.5,
+test('a water over a form sinks the part it covers to under the ground and leaves the dry part as it was', () => {
+  // a plain falling from 6 m at z = 0 to -2 m at z = 80
+  const slope = (x, z) => 6 - z * 0.1,
+    rows = rampRows({ from: [0, 0], to: [0, 60], wide: [12, 20], level: [8, 0], ground: slope }),
+    level = 0,
+    drowned = drownRows(rows, { ground: slope, level });
+  assert.equal(drowned.length, rows.length);
+  rows.forEach((row, i) =>
+    row.forEach((p, j) => {
+      const q = drowned[i][j],
+        g = slope(p[0], p[2]);
+      assert.deepEqual([q[0], q[2]], [p[0], p[2]], 'only the height moves');
+      assert.ok(q[1] <= p[1] + 1e-12, 'it is never raised');
+      if (g >= level + 2.5) assert.equal(q[1], p[1], 'dry ground: as it was');
+      if (g <= level) assert.ok(q[1] <= g, 'covered ground: under the ground');
     }),
-    surface = rowsSurface([rows, bank]);
-  assert.ok(Math.abs(surface(rows[7][3][0], rows[7][3][2]) - rows[7][3][1]) < 1e-9, 'a corner of the mesh: its own height');
-  const a = rows[7][3],
-    b = rows[8][3];
-  assert.ok(Math.abs(surface((a[0] + b[0]) / 2, (a[2] + b[2]) / 2) - (a[1] + b[1]) / 2) < 1e-9, "a quad's middle: between its corners");
-  assert.equal(surface(100, 30), -Infinity, 'off every strip');
-  assert.equal(surface(0, -5), -Infinity, 'before the head');
-  assert.equal(surface(30, 30), -Infinity, 'past the flank');
-  assert.ok(Math.abs(surface(130, 0) - 3.5) < 1e-9, "the bank's crown over a plain at 2 m");
-  const turned = rows.map(row => [...row].reverse());
-  assert.ok(
-    Math.abs(rowsSurface([turned])(a[0] + 0.3, a[2] - 0.2) - surface(a[0] + 0.3, a[2] - 0.2)) < 1e-9,
-    'a strip laid the other way round reads the same',
   );
-  assert.equal(rowsSurface([])(0, 0), -Infinity, 'nothing laid');
+  assert.equal(drowned[0][3][1], rows[0][3][1], 'the head, high and dry, is untouched');
+  assert.ok(drowned.at(-1)[3][1] < slope(...[drowned.at(-1)[3][0], drowned.at(-1)[3][2]]), 'the foot is sunk');
+  assert.equal(drownRows([], { ground: slope, level }).length, 0);
 });

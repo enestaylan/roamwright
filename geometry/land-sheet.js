@@ -251,11 +251,9 @@ export const readWaterDepth = (depth, k) => depth[k * 4] / DEPTH_BYTES_A_METRE -
  * @param {number | { west?: number, east?: number, north?: number, south?: number }} [options.shore=0] - Metres inside the
  *   edge over which the water fades out: one for every side, or each side its own (west the grid's first column, north its first
  *   row), a side left out or 0 being open.
- * @param {Float32Array} [options.heights] - Takes the ground's height at each point as it is sampled (`cols * rows` values, row
- *   by row), for a shore laid from the same samples (`ground-drape.js` `shoreBandPatch`) instead of the ground being read twice.
  * @returns {Uint8Array} The channel, `cols * rows * 4` bytes, row by row.
  */
-export function raisedWaterDepth({ x0, z0, cols, rows, step, level, ground, shore = 0, heights = null }) {
+export function raisedWaterDepth({ x0, z0, cols, rows, step, level, ground, shore = 0 }) {
   const depth = new Uint8Array(cols * rows * 4),
     dry = WATER_DEPTH.below * 0.5, // metres under the ground the faded water is written as standing
     side = typeof shore === 'number' ? { west: shore, east: shore, north: shore, south: shore } : shore,
@@ -273,7 +271,6 @@ export function raisedWaterDepth({ x0, z0, cols, rows, step, level, ground, shor
           keep((rows - 1 - j) * step, side.south),
         ),
         water = lerp(Math.min(level, h - dry), level, kept);
-      if (heights) heights[j * cols + i] = h;
       writeWaterDepth(depth, j * cols + i, water, h, 1, true);
     }
   return depth;

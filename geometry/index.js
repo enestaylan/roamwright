@@ -143,7 +143,7 @@ export {
   wornStone,
 } from './strata-rocks.js';
 export { MESA_CAP, MESA_CLIFF, buildMesaCap, buildMesaCliff } from './strata-mesa.js';
-export { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, rampRows, ridgeRows, rowsSurface } from './earth-forms.js';
+export { EARTH_FORM, bankRows, drownRows, earthRowArrays, layEarthRows, rampRows, ridgeRows } from './earth-forms.js';
 export { KNOLL, KNOLL_PROFILE, knollRings, layKnoll } from './knoll.js';
 export { HILL_RUIN, buildHillRuin } from './ruins-hill.js';
 export { buildStandingStones } from './standing-stones.js';
@@ -170,8 +170,6 @@ export {
   createGroundPatchData,
   drapeGroundPatch,
   scatterPatchBits,
-  SHORE_BAND,
-  shoreBandPatch,
 } from './ground-drape.js';
 export { createShapeBatches, placeInstances, splitInstanceVariants } from './instances.js';
 export { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from './far-forms.js';
