@@ -2,7 +2,7 @@
  * Paced GPU pre-upload and shadow-reveal helpers for hidden or newly arriving subtrees.
  *
  * Spreads texture uploads (`renderer.initTexture`), vertex-buffer uploads (`gl.bufferData` +
- * `onUpload` CPU-array release), optional native pipeline warm-up (1x1 scissored draw into a
+ * `onUpload` CPU-array release; a geometry over a frame's share by ranges, `upload-ranges.js`), optional native pipeline warm-up (1x1 scissored draw into a
  * format-matched offscreen target), and shadow-caster activation across frames so showing a
  * complex object or streamed region does not stall a frame.
  *
@@ -14,8 +14,10 @@ import { RENDER_LAYERS } from './context.js';
 import { compileOnTarget, createPixelDrawer, vertexLayoutKey } from './pixel-draw.js';
 import { createGpuFence, hasUploadRoom } from './gpu-fence.js';
 import { createShadowReveal } from './shadow-reveal.js';
+import { createUploadRanges } from './upload-ranges.js';
 import { createMatchingRenderTarget, describeRenderTargetFormat } from './target-format.js';
 import {
+  collectGeometryItems,
   collectSubtreeTextures,
   geometryByteSize,
   isDescendantOf,
@@ -77,6 +79,7 @@ export function createPreShow({
 
   const shadows = createShadowReveal({ painted, batchSize: shadowBatchSize });
   const fence = createGpuFence(renderer);
+  const ranges = createUploadRanges(typeof renderer.getContext === 'function' ? renderer.getContext() : null);
   const hasRoomFor = (bytes, didWork, byteBudget, bytesThisFrame) => hasUploadRoom(handOver, bytes, didWork, byteBudget, bytesThisFrame);
 
   function ensureScratchTarget() {
@@ -154,7 +157,7 @@ export function createPreShow({
     drawIntoPixel(uploadTarget, () => renderer.render(scratchScene, scratchCamera));
   }
 
-  function uploadAttachedMesh(mesh, drawCount, into) {
+  function uploadAttachedMesh(mesh, drawCount, into, send) {
     const geometry = mesh.geometry;
     const prevStart = geometry.drawRange.start;
     const prevCount = geometry.drawRange.count;
@@ -195,7 +198,7 @@ export function createPreShow({
       mesh.updateWorldMatrix(true, false);
       scene.matrixWorldAutoUpdate = false;
       geometry.setDrawRange(0, drawCount);
-      drawIntoPixel(into, () => renderer.render(scene, camera));
+      send(() => drawIntoPixel(into, () => renderer.render(scene, camera)));
     } finally {
       scene.matrixWorldAutoUpdate = prevMatrixAuto;
       geometry.setDrawRange(prevStart, prevCount);
@@ -213,7 +216,7 @@ export function createPreShow({
     }
   }
 
-  async function uploadStandaloneGeometry(geometry, material, signal) {
+  async function uploadStandaloneGeometry(geometry, material, signal, send) {
     ensureStandaloneRig();
     const prevStart = geometry.drawRange.start;
     const prevCount = geometry.drawRange.count;
@@ -234,40 +237,12 @@ export function createPreShow({
         scratchMesh.material = activeMaterial;
       }
       geometry.setDrawRange(0, 0);
-      drawIntoPixel(uploadTarget, () => renderer.render(scratchScene, scratchCamera));
+      send(() => drawIntoPixel(uploadTarget, () => renderer.render(scratchScene, scratchCamera)));
     } finally {
       geometry.setDrawRange(prevStart, prevCount);
       scratchMesh.geometry = prevGeometry;
       scratchMesh.material = prevMaterial;
     }
-  }
-
-  function collectGeometryItems(roots, extraGeometries, fallbackMaterial) {
-    const items = [];
-    const seen = new Set();
-    const rootList = normalizeArray(roots);
-    for (let i = 0; i < rootList.length; i++) {
-      rootList[i]?.traverse(object => {
-        if (!(object.isMesh || object.isPoints || object.isLine)) return;
-        const geometry = object.geometry;
-        if (!geometry?.attributes?.position?.count || seen.has(geometry) || uploadedGeometries.has(geometry)) return;
-        if (!object.material || object.material.visible === false) return;
-        seen.add(geometry);
-        items.push({
-          geometry,
-          mesh: object,
-          attached: isDescendantOf(object, scene),
-          material: object.material,
-        });
-      });
-    }
-    for (let i = 0; i < extraGeometries.length; i++) {
-      const geometry = extraGeometries[i];
-      if (!geometry?.attributes?.position?.count || seen.has(geometry) || uploadedGeometries.has(geometry)) continue;
-      seen.add(geometry);
-      items.push({ geometry, mesh: null, attached: false, material: fallbackMaterial });
-    }
-    return items;
   }
 
   /**
@@ -333,6 +308,33 @@ export function createPreShow({
     const waitForSharedRoom = () => fence.waitSharedRoom(handOver, yieldFrame);
     const frameAtLimit = () => (handOver?.frameFull ? handOver.frameFull() : bytesThisFrame >= byteBudget);
     const fenceThreshold = Math.max(1, byteBudget * 0.25);
+    // A geometry over a whole frame's share goes up by ranges: sent whole it would hold the frame however it was paced. Only one
+    // nothing shows yet: its buffers hold zeros until the last range, and a mesh the scene draws meanwhile would vanish.
+    const splitAbove = handOver?.frameShare ? Math.min(byteBudget, handOver.frameShare()) : byteBudget;
+    const roomNow = () => (handOver?.shareLeft ? Math.min(byteBudget - bytesThisFrame, handOver.shareLeft()) : byteBudget - bytesThisFrame);
+    // Writes an incremental upload task's bytes a frame's room at a time; false when a step could write nothing.
+    const runUpload = async task => {
+      while (!task.done()) {
+        signal?.throwIfAborted();
+        const didWork = texturesThisFrame > 0 || meshesThisFrame > 0 || bytesThisFrame > 0;
+        if (!didWork) await waitForSharedRoom();
+        if (didWork && (roomNow() <= 0 || frameAtLimit())) await yieldFrame();
+        const wrote = task.step(Math.max(1, roomNow()));
+        if (wrote > 0) {
+          uploadedBytes += wrote;
+          bytesThisFrame += wrote;
+          handOver?.countHanded?.(wrote);
+          if (wrote >= fenceThreshold) fence.mark();
+        }
+        if (!task.done()) {
+          if (wrote <= 0) return false;
+          await yieldFrame();
+        } else if (bytesThisFrame >= byteBudget || frameAtLimit()) {
+          await yieldFrame();
+        }
+      }
+      return true;
+    };
 
     try {
       // Phase 1: initialize textures (including mipmaps) before meshes bind them.
@@ -357,12 +359,14 @@ export function createPreShow({
       }
 
       // Phase 2: upload each geometry's VBOs (and trigger any onUpload release callbacks) in paced frames.
-      const items = collectGeometryItems(roots, extraGeometries, fallbackMaterial);
+      const items = collectGeometryItems(roots, extraGeometries, fallbackMaterial, scene, uploadedGeometries);
       for (let i = 0; i < items.length; i++) {
         signal?.throwIfAborted();
         const item = items[i];
         if (uploadedGeometries.has(item.geometry)) continue;
-        const bytes = geometryByteSize(item.geometry);
+        const size = geometryByteSize(item.geometry);
+        const ranged = ranges.available && size > splitAbove && !item.shown;
+        const bytes = ranged ? 0 : size; // a ranged geometry's draw allocates its buffers; its bytes are counted as written
         const didWork = meshesThisFrame > 0 || texturesThisFrame > 0;
         if (!didWork) await waitForSharedRoom();
         if ((didWork && meshesThisFrame >= meshesPerFrame) || !hasRoomFor(bytes, didWork, byteBudget, bytesThisFrame)) {
@@ -374,6 +378,11 @@ export function createPreShow({
           item.geometry.computeBoundingSphere();
         }
         let drawCount = 0;
+        let task = null;
+        const send = draw => {
+          if (ranged && !task) task = ranges.begin(item.geometry, draw);
+          else draw();
+        };
         // Only warm a mesh's live pipeline into the offscreen 1x1 scratch target when the live scene also renders
         // into a WebGLRenderTarget. When target() is null (direct-to-screen rendering), drawing into an offscreen RT
         // misses the default-framebuffer shader variant (tone mapping / color space) and compiles a wasted program.
@@ -397,14 +406,22 @@ export function createPreShow({
               fence.mark();
               await yieldFrame();
             }
-            uploadAttachedMesh(item.mesh, drawCount, into[t]);
+            uploadAttachedMesh(item.mesh, drawCount, into[t], send);
           }
         } else {
           // Pure VBO uploads run in the single-object scratch scene to avoid traversing the live scene graph;
           // Three's geometries.update still uploads every attribute on the geometry and runs onUpload callbacks.
           // Always use the shared RawShaderMaterial for meshes (even unattached scene-only subtrees) so we never
           // compile a zero-light offscreen variant of a real PBR/custom material inside the scratch scene.
-          await uploadStandaloneGeometry(item.geometry, item.mesh ? null : item.material, signal);
+          await uploadStandaloneGeometry(item.geometry, item.mesh ? null : item.material, signal, send);
+        }
+        if (task) {
+          // Its buffers hold zeros until every range is written: an abort still writes the rest, at once.
+          try {
+            await runUpload(task);
+          } finally {
+            if (!task.done()) task.step(Infinity);
+          }
         }
         uploadedGeometries.add(item.geometry);
         uploadedGeoCount++;
@@ -421,35 +438,14 @@ export function createPreShow({
 
       // Phase 3: pace custom incremental GPU buffer uploads (e.g. staged PieceBatch pieces) through the
       // shared frame byte budget and WebGL2 GPU fence so all buffers are resident before the veil lifts.
-      let ranUpload = false;
+      const sentBefore = uploadedBytes;
       for (let i = 0; i < uploads.length; i++) {
         const task = uploads[i];
         if (!task || typeof task.step !== 'function' || typeof task.done !== 'function') continue;
-        while (!task.done()) {
-          signal?.throwIfAborted();
-          const didWork = texturesThisFrame > 0 || meshesThisFrame > 0 || bytesThisFrame > 0;
-          if (!didWork) await waitForSharedRoom();
-          const roomNow = () =>
-            handOver?.shareLeft ? Math.min(byteBudget - bytesThisFrame, handOver.shareLeft()) : byteBudget - bytesThisFrame;
-          if (didWork && (roomNow() <= 0 || frameAtLimit())) await yieldFrame();
-          const wrote = task.step(Math.max(1, roomNow()));
-          if (wrote > 0) {
-            ranUpload = true;
-            uploadedBytes += wrote;
-            bytesThisFrame += wrote;
-            handOver?.countHanded?.(wrote);
-            if (wrote >= fenceThreshold) fence.mark();
-          }
-          if (!task.done()) {
-            if (wrote <= 0) break;
-            await yieldFrame();
-          } else if (bytesThisFrame >= byteBudget || frameAtLimit()) {
-            await yieldFrame();
-          }
-        }
+        await runUpload(task);
         task.onDone?.();
       }
-      if (ranUpload && bytesThisFrame > 0) {
+      if (uploadedBytes > sentBefore && bytesThisFrame > 0) {
         fence.mark();
         await yieldFrame();
       }
