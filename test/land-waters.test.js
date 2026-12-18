@@ -496,3 +496,70 @@ test('a river that steps down eases the step over its valley side in ledges of r
   }
   assert.ok(benches >= 2, `benches on the eased side: ${benches}`);
 });
+
+test('where rivers join or cross, no bank or levee of one fills the bed of another, whichever is cut first', () => {
+  // over low land a river runs east to the sea on a levee of its own silt; a branch leaves its line at x 1300 for the sea to the
+  // south-east, as a delta's arm does, and a cut crosses it at x 800 from north to south at its level there
+  const main = {
+      id: 'river',
+      pts: [
+        [0, 0],
+        [700, 20],
+        [1300, 0],
+        [2000, 0],
+      ],
+      level: [30, 0],
+      width: 28,
+      depth: 3,
+    },
+    made = createLandWaters({ vnoise, site: blank() }),
+    at = (c, t) => {
+      const i = Math.min(c.n - 1, Math.round(t * (c.n - 1)));
+      return c.line[i];
+    };
+  made.layOut({ rivers: [main], lakes: [], sea: 0, fordOf: () => undefined });
+  const [laid] = made.channels,
+    levelOn = (x, z) => made.levelAt(laid, x, z),
+    [jx, jz] = at(laid, 1300 / 2000),
+    [cx, cz] = at(laid, 800 / 2000),
+    branch = {
+      id: 'branch',
+      pts: [
+        [jx, jz],
+        [jx + 200, jz + 120],
+        [jx + 500, jz + 300],
+        [jx + 800, jz + 400],
+      ],
+      level: [levelOn(jx, jz), 0],
+      width: 18,
+      depth: 2,
+    },
+    cross = {
+      id: 'cut',
+      pts: [
+        [cx, cz - 400],
+        [cx, cz],
+        [cx, cz + 400],
+      ],
+      level: [levelOn(cx, cz) + 0.4, levelOn(cx, cz) - 0.4],
+      width: 12,
+      depth: 1.5,
+      into: 'none',
+    },
+    land = 1; // lower than every bank, so each river raises a levee beside it
+  for (const rivers of [
+    [main, branch, cross],
+    [cross, branch, main],
+  ]) {
+    made.layOut({ rivers, lakes: [], sea: 0, fordOf: () => undefined });
+    for (const c of made.channels) {
+      const last = Math.floor(c.mouthT * (c.n - 1)); // to its mouth: past it the sea's water is its own
+      for (let i = 0; i <= last; i++) {
+        const [x, z] = c.line[i],
+          water = c.level(Math.min(1, i / (c.n - 1) / c.mouthT)),
+          ground = made.carve(x, z, land);
+        assert.ok(ground < water - 0.4, `${c.id}'s bed at ${x}, ${z}: ${ground} under its water at ${water}`);
+      }
+    }
+  }
+});
