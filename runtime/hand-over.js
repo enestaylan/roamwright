@@ -1,7 +1,8 @@
 /**
  * Share an upload budget across temporary zero-range draws and direct buffer
  * writes. Call frameDrawn() after each render. frameShare() returns the current
- * byte budget and painted() resolves after the browser has painted.
+ * byte budget (and is handed back, for uploaders that split what exceeds it) and
+ * painted() resolves after the browser has painted.
  */
 export function createHandOver({ painted, frameShare }) {
   let handing = Promise.resolve();
@@ -136,5 +137,5 @@ export function createHandOver({ painted, frameShare }) {
 
   const anyFrameDrawn = () => drawn > 0;
   const hasPending = () => beforeFirst.length > 0 || flushing > 0;
-  return { anyFrameDrawn, countHanded, drain, frameDrawn, frameFull, handToCard, hasPending, heldBytes, paced, shareLeft };
+  return { anyFrameDrawn, countHanded, drain, frameDrawn, frameFull, frameShare, handToCard, hasPending, heldBytes, paced, shareLeft };
 }
