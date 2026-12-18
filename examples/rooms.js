@@ -7,6 +7,7 @@ import {
   createParticleSystem,
   createRoomKit,
   createRoomMaterials,
+  createMirrorGlass,
   createSiteSchedule,
   finishRoom,
 } from 'roamwright';
@@ -89,6 +90,22 @@ function smallRoom() {
   kit.wallPegs(R, -hx + 0.06, 1.72, 0.9, { count: 3, step: -0.3 });
   kit.rug(R, -0.35, -0.65, 2.4, 1.7, 0x6a2a22, 0x2a2a3a);
   kit.hangingLamp(R, 0.35, 2.25, -0.55, h - 0.24);
+  // A looking-glass on the south wall by the door, the room in it as the eye moves (createMirrorGlass): one draw, no second pass.
+  const lit = hex => new THREE.Color(hex).multiplyScalar(0.55).toArray(),
+    glass = createMirrorGlass({
+      width: 0.62,
+      height: 1.05,
+      min: [R.O.x - hx, 0, R.O.z - hz],
+      max: [R.O.x + hx, h, R.O.z + hz],
+      wall: lit(walls.tone),
+      low: lit(walls.low),
+      floor: lit(0x7a5a3e),
+      ceiling: lit(0x5a4634),
+      dado: walls.dado,
+      parent: (R.g ??= new THREE.Group()),
+    });
+  glass.mesh.position.set(R.O.x + 0.6, 1.62, R.O.z + hz - 0.04);
+  glass.mesh.rotation.y = Math.PI; // facing north, into the room
   return finish(R, { name: 'A small room', spawn: { x: -2.45, z: 2.05, yaw: 0 }, bx: hx, bz: hz, ceiling: () => h });
 }
 
