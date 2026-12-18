@@ -7,6 +7,7 @@
 export { GB as GeometryBuilder, flatNormals, geometryOf, padParts } from './builder.js';
 export { attributeOver, attributeStore, paddedColour, releaseRetainedArrays, retainUploadedArrays } from './geometry-view.js';
 export { quadIndices, quadParts } from './quad-parts.js';
+export { writeSmoothNormals } from './smooth-normals.js';
 export { cardOnly } from './card-only.js';
 export { clusterTriangleMesh } from './vertex-cluster.js';
 export { stillMesh } from './still-mesh.js';
@@ -405,6 +406,7 @@ export { CLOUD_BANK_DEFAULTS, cloudBankPuffs } from './cloud-bank.js';
 export { PORTAL_VEIL_DEFAULTS, archHalfWidth, portalVeilArrays } from './portal-veil.js';
 export { DUST_CURTAIN_SHAPE, dustCurtainArrays, cascadeArrays } from './curtain-sheets.js';
 export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';
+export { GROUND_FURROW, groundFurrowArrays } from './ground-furrows.js';
 export {
   CAMP_DEFAULTS,
   RAMPART_DEFAULTS,

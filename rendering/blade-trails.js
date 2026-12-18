@@ -30,39 +30,44 @@ export function createBladeTrailPool({
   renderOrder = 13,
   color = [0.85, 0.92, 1.0],
 } = {}) {
-  const trails = [];
   const [cr, cg, cb] = color;
-
-  function acquire() {
-    for (let i = 0; i < trails.length; i++) if (trails[i].life <= 0) return trails[i];
-    if (trails.length >= capacity) return null;
+  // Every trail is made with the pool and shares one material, so a world's shader warm-up finds them in the scene and compiles
+  // and pipelines their program behind its loading screen. Made on the first swing instead, the program was linked inside that
+  // frame (about 50 ms on a desk, more on a phone) and its pipeline built in the frames after.
+  const material = new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+  });
+  const corners = [];
+  for (let i = 0; i < segments - 1; i++) corners.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  const index = new THREE.Uint16BufferAttribute(corners, 1); // the same ribbon for every trail: one index buffer
+  const trails = [];
+  for (let k = 0; k < capacity; k++) {
     const geometry = new THREE.BufferGeometry(),
       pos = new Float32Array(segments * 6),
-      col = new Float32Array(segments * 6),
-      idx = [];
-    for (let i = 0; i < segments - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+      col = new Float32Array(segments * 6);
     geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    geometry.setIndex(idx);
-    const mesh = new THREE.Mesh(
-      geometry,
-      new THREE.MeshBasicMaterial({
-        vertexColors: true,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        fog: false,
-      }),
-    );
+    geometry.setIndex(index);
+    const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false;
     mesh.renderOrder = renderOrder;
     if (layer != null) mesh.layers.set(layer);
     mesh.visible = false;
+    // hidden until a blade swings, yet drawn once into a pixel by a pipeline warm-up (rendering/warm-pipelines.js)
+    mesh.userData.warmWhenEmpty = true;
     scene?.add(mesh);
-    const trail = { mesh, pos, col, N: segments, n: 0, life: 0 };
-    trails.push(trail);
-    return trail;
+    trails.push({ mesh, pos, col, N: segments, n: 0, life: 0 });
+  }
+
+  /** A trail not now fading, or null when every one is. */
+  function acquire() {
+    for (let i = 0; i < trails.length; i++) if (trails[i].life <= 0) return trails[i];
+    return null;
   }
 
   function push(trail, base, tip) {
@@ -119,8 +124,8 @@ export function createBladeTrailPool({
     for (let i = 0; i < trails.length; i++) {
       trails[i].mesh.removeFromParent();
       trails[i].mesh.geometry.dispose();
-      trails[i].mesh.material.dispose();
     }
+    material.dispose();
     trails.length = 0;
   }
 

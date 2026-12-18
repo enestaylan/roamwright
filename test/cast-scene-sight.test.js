@@ -7,7 +7,7 @@ import { createCastStage } from '../rendering/cast-stage.js';
 import { FIGURE_HEIGHT } from '../index.js';
 
 // One actor, built near, called into a scene; the camera then stands `metres` off along z, and `read` tells what is drawn.
-async function sceneActorDrawn(sight, distances, read = herald => (herald.hi.visible ? 'near' : 'far')) {
+async function sceneActorDrawn(sight, distances, read = herald => (herald.hi.visible ? 'near' : 'far'), look = { h: 1 }) {
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(68, 16 / 9, 0.2, 1000),
     geometry = corners => {
@@ -56,7 +56,7 @@ async function sceneActorDrawn(sight, distances, read = herald => (herald.hi.vis
     },
     sight,
   });
-  cast.buildActors({ herald: { look: { h: 1 }, home: { at: 'square', d: [0, 0] } } });
+  cast.buildActors({ herald: { look, home: { at: 'square', d: [0, 0] } } });
   await cast.prepareCast(['herald']);
   const herald = cast.actors.herald;
   herald.inScene = true;
@@ -89,4 +89,10 @@ test('given a cast distance, an actor beyond it draws into no shadow map, and ca
   const casting = herald => [herald.hi.castShadow, herald.lo.castShadow].join();
   assert.deepEqual(await sceneActorDrawn({}, [10, 200], casting), ['true,true', 'true,true']);
   assert.deepEqual(await sceneActorDrawn({ castWithin: () => 30 }, [10, 60, 20], casting), ['true,true', 'false,false', 'true,true']);
+});
+
+test('a look given its own sight is drawn that far in a scene, past the scene radius every other figure keeps to', async () => {
+  const shown = herald => (herald.group.visible ? 'shown' : 'hidden');
+  assert.deepEqual(await sceneActorDrawn({}, [300, 600, 900], shown), ['shown', 'hidden', 'hidden']);
+  assert.deepEqual(await sceneActorDrawn({}, [300, 600, 900], shown, { h: 1, sight: 800 }), ['shown', 'shown', 'hidden']);
 });

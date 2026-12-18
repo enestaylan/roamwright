@@ -82,6 +82,7 @@ export function createMeleeReactions({ actorList, getSpaceId, collide = () => fa
         X.tw = r.trunkTwist;
         X.sink = r.hipSink;
         X.w = r.weight;
+        X.shy = true;
         const stepBack = r.staggerSpeed * dt,
           nx = a.x - Math.sin(a.yaw) * stepBack,
           nz = a.z - Math.cos(a.yaw) * stepBack;
@@ -118,6 +119,7 @@ export function createMeleeReactions({ actorList, getSpaceId, collide = () => fa
         X.lean = -0.2;
         X.tw = 0;
         X.w = p;
+        X.shy = true;
         const nx = a.x + X.bx * dt * 1.1 * p,
           nz = a.z + X.bz * dt * 1.1 * p;
         if (!collide(nx, nz, 0.35)) {
@@ -133,6 +135,7 @@ export function createMeleeReactions({ actorList, getSpaceId, collide = () => fa
         X.lean = -0.17 + Math.sin(elapsed * 31 + i) * 0.035;
         X.tw = Math.sin(elapsed * 23 + i * 2) * 0.05;
         X.w += (0.85 - X.w) * Math.min(1, dt * 9);
+        X.shy = true;
         const nx = a.x + X.bx * dt * 0.22,
           nz = a.z + X.bz * dt * 0.22;
         if (!collide(nx, nz, 0.35)) {

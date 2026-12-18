@@ -35,3 +35,18 @@ test('createPortalVeil makes a transparent veil that turns with the clock and di
   assert.equal(veil.mesh.material.uniforms.uAspect.value, 1.5);
   veil.dispose();
 });
+
+test('createPortalVeil of water stands in metres: its height and half-width given to the shader, its own program', () => {
+  const mist = createPortalVeil({ width: 2, height: 3.6 }),
+    water = createPortalVeil({ kind: 'water', width: 2, height: 3.6, flow: 0.1 });
+  assert.equal(water.mesh.material.uniforms.uHeight.value, 3.6);
+  assert.equal(water.mesh.material.uniforms.uHalf.value, 1);
+  assert.equal(water.mesh.material.uniforms.uFlow.value, 0.1);
+  assert.equal(water.mesh.material.uniforms.uTurn, undefined);
+  assert.notEqual(water.mesh.material.fragmentShader, mist.mesh.material.fragmentShader);
+  assert.equal(water.mesh.material.transparent, true);
+  water.update(2, 0.5);
+  assert.equal(water.mesh.material.uniforms.uLight.value, 0.5);
+  mist.dispose();
+  water.dispose();
+});

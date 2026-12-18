@@ -3,7 +3,11 @@
  * the stones strewn over trodden earth) drawn in full only within `range` of the eye, and beyond it as their far forms
  * (geometry/far-forms.js), a few triangles each, or not at all. Each look's instanced meshes are filled once with every
  * instance; the window keeps those matrices and writes into the meshes only the instances near the eye, and the rest into
- * one instanced far mesh for each far form, rewritten whenever the eye has moved `step` metres, without allocating.
+ * one instanced far mesh for each far form, rewritten whenever the eye has moved `step` metres, without allocating. Given the
+ * view, only the far forms its frame takes in (padded) are written, and rewritten when it turns or moves: a camp's far tents
+ * behind the eye, past the frame's sides or over a camera looking down at a few metres of ground cost the card no vertices.
+ * The near instances are all drawn still: their shadows fall into the frame from anywhere, and a far shadow map drawn
+ * seldom keeps what it was drawn with.
  * @module
  */
 
@@ -11,6 +15,61 @@ import * as THREE from 'three';
 import { farFormArrays } from '../geometry/far-forms.js';
 
 const formGeometries = new Map();
+
+// A view's frame, widened by VIEW_PAD every way: the window is drawn again when the view has turned VIEW_TURN (half the pad),
+// moved VIEW_STEP metres or changed its lens, so nothing comes into a frame unwritten; and what stands within VIEW_KEPT metres
+// of the eye is kept whatever the view, against a fast turn or a cut at the eye's side.
+const VIEW_PAD = (20 * Math.PI) / 180,
+  VIEW_TURN = Math.cos(VIEW_PAD / 2),
+  VIEW_STEP = 5,
+  VIEW_KEPT = 16,
+  LENS_CHANGE = 0.01; // a share of the lens's scale
+
+/**
+ * The frame a perspective camera draws, widened by `pad` radians every way, as the tangents of its half widths and the secants
+ * a sphere's radius is reached by across its sides: whether a sphere at (x, y, z) of radius r is in it is then a few products
+ * (`inFrame`). Without allocating: writes into `into`.
+ * @param {THREE.Camera} camera - A perspective camera with its `matrixWorldInverse` current.
+ * @param {number} pad - Radians the frame is widened by on every side.
+ * @param {{ tanX: number, tanY: number, secX: number, secY: number, inverse: Float32Array | number[] | null }} into
+ * @returns {typeof into}
+ */
+export function paddedFrame(camera, pad, into) {
+  const e = camera.projectionMatrix.elements;
+  into.tanX = Math.tan(Math.min(Math.atan(1 / e[0]) + pad, Math.PI / 2 - 1e-3));
+  into.tanY = Math.tan(Math.min(Math.atan(1 / e[5]) + pad, Math.PI / 2 - 1e-3));
+  into.secX = Math.sqrt(1 + into.tanX * into.tanX);
+  into.secY = Math.sqrt(1 + into.tanY * into.tanY);
+  into.inverse = camera.matrixWorldInverse.elements;
+  return into;
+}
+
+/**
+ * Whether a sphere stands, even in part, in a padded frame (`paddedFrame`).
+ * @param {{ tanX: number, tanY: number, secX: number, secY: number, inverse: ArrayLike<number> }} frame
+ * @param {number} x
+ * @param {number} y
+ * @param {number} z
+ * @param {number} r - The sphere's radius.
+ * @returns {boolean}
+ */
+export function inFrame(frame, x, y, z, r) {
+  const m = frame.inverse,
+    vx = m[0] * x + m[4] * y + m[8] * z + m[12],
+    vy = m[1] * x + m[5] * y + m[9] * z + m[13],
+    ahead = -(m[2] * x + m[6] * y + m[10] * z + m[14]);
+  return ahead > -r && Math.abs(vx) <= ahead * frame.tanX + r * frame.secX && Math.abs(vy) <= ahead * frame.tanY + r * frame.secY;
+}
+
+// The largest a look's instances stand out from their places: the most an instance's matrix scales along one of its axes, times
+// the reach of the geometry's bounding sphere from its origin.
+function lookRadius(matrices, n, geometry) {
+  if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+  let stretch = 0;
+  for (let o = 0; o < n * 16; o += 16)
+    for (let c = 0; c < 12; c += 4) stretch = Math.max(stretch, Math.hypot(matrices[o + c], matrices[o + c + 1], matrices[o + c + 2]));
+  return stretch * (geometry.boundingSphere.center.length() + geometry.boundingSphere.radius);
+}
 
 /**
  * A far form's geometry (geometry/far-forms.js), made once and shared by every window, its vertex colours white so that a
@@ -38,14 +97,17 @@ export function farFormGeometry(form) {
  * @returns {{
  *   add: (meshes: THREE.InstancedMesh[], far?: { geometry: THREE.BufferGeometry, material: THREE.Material, matrix: ArrayLike<number>, color: number[] } | null, most?: number) => void,
  *   build: (parent: THREE.Object3D) => THREE.InstancedMesh[],
- *   update: (eye: { x: number, y: number, z: number }, again?: boolean) => boolean,
+ *   update: (eye: { x: number, y: number, z: number }, again?: boolean, view?: THREE.Camera | null) => boolean,
  *   range: number,
  * }} `add` a look: its instanced meshes (one to a material), each filled with all its instances (`count` of them, the same
  * in each), and how it is drawn beyond the range: a far form's geometry and material, the matrix that fits the unit form to
  * the look (geometry/far-forms.js farFormMatrix) and its colour, or nothing; and, where there are many more than are ever
  * near at once (stones strewn over a wide ground), the `most` drawn in full, so that the card holds no more. `build` makes the far meshes under a parent
  * once every look is added, and gives them. `update` draws the window round the eye if it has moved (or `again`: what it
- * draws was hidden while the eye moved) and says whether it drew it.
+ * draws was hidden while the eye moved, or the view has turned, moved or changed its lens) and says whether it drew it.
+ * Given `view`, the perspective camera drawing the frame (its `matrixWorld` and `matrixWorldInverse` current), only the far
+ * forms its frame takes in (padded) are drawn, and those within a few metres of the eye; far forms cast no shadow, but a
+ * caller whose frame shows them again by another view (a mirror's) passes none.
  */
 export function createInstanceWindow({ range, step = range / 10 }) {
   const looks = [],
@@ -55,7 +117,12 @@ export function createInstanceWindow({ range, step = range / 10 }) {
   let lastX = 0,
     lastY = 0,
     lastZ = 0,
-    lastRange = 0;
+    lastRange = 0,
+    viewed = false, // whether the window was last drawn for a view
+    lastLens = 0;
+  const frame = { tanX: 0, tanY: 0, secX: 0, secY: 0, inverse: null },
+    lastAhead = new THREE.Vector3(),
+    ahead = new THREE.Vector3();
 
   function add(meshes, far = null, most = Infinity) {
     const [first] = meshes,
@@ -92,7 +159,7 @@ export function createInstanceWindow({ range, step = range / 10 }) {
       if (!byMaterial.has(far.material)) byMaterial.set(far.material, { mesh: null, wanted: 0, shown: 0 });
       const target = byMaterial.get(far.material);
       target.wanted += n;
-      look.far = { target, matrices: farMatrices, color: far.color };
+      look.far = { target, matrices: farMatrices, color: far.color, radius: lookRadius(farMatrices, n, far.geometry) };
     }
     looks.push(look);
   }
@@ -118,13 +185,31 @@ export function createInstanceWindow({ range, step = range / 10 }) {
     return made;
   }
 
-  function update(eye, again = false) {
-    if (!again && lastRange === api.range && Math.hypot(eye.x - lastX, eye.y - lastY, eye.z - lastZ) < step) return false;
+  function update(eye, again = false, view = null) {
+    let turned = viewed !== !!view;
+    if (view) {
+      const lens = view.projectionMatrix.elements[5];
+      ahead.set(0, 0, -1).transformDirection(view.matrixWorld);
+      turned ||=
+        ahead.dot(lastAhead) < VIEW_TURN ||
+        Math.abs(lens - lastLens) > lastLens * LENS_CHANGE ||
+        Math.hypot(eye.x - lastX, eye.y - lastY, eye.z - lastZ) > VIEW_STEP;
+    }
+    // the near instances are written again only when the eye has moved or the range changed: a turn moves only the far forms
+    const rewriteNear = again || lastRange !== api.range || Math.hypot(eye.x - lastX, eye.y - lastY, eye.z - lastZ) >= step;
+    if (!rewriteNear && !turned) return false;
     lastRange = api.range;
     lastX = eye.x;
     lastY = eye.y;
     lastZ = eye.z;
-    const reach = lastRange * lastRange;
+    viewed = !!view;
+    if (view) {
+      lastAhead.copy(ahead);
+      lastLens = view.projectionMatrix.elements[5];
+      paddedFrame(view, VIEW_PAD, frame);
+    }
+    const reach = lastRange * lastRange,
+      kept = VIEW_KEPT * VIEW_KEPT;
     for (const byMaterial of farMeshes.values()) for (const target of byMaterial.values()) target.shown = 0;
     for (const { meshes, n, capacity, matrices, colours, far } of looks) {
       const into = meshes[0].instanceMatrix.array,
@@ -134,21 +219,27 @@ export function createInstanceWindow({ range, step = range / 10 }) {
         const o = i * 16,
           dx = matrices[o + 12] - lastX,
           dy = matrices[o + 13] - lastY,
-          dz = matrices[o + 14] - lastZ;
-        if (near < capacity && dx * dx + dy * dy + dz * dz < reach) {
-          into.set(matrices.subarray(o, o + 16), near * 16);
-          if (tints) tints.set(colours.subarray(i * 3, i * 3 + 3), near * 3);
+          dz = matrices[o + 14] - lastZ,
+          d2 = dx * dx + dy * dy + dz * dz;
+        if (near < capacity && d2 < reach) {
+          if (rewriteNear) {
+            for (let k = 0; k < 16; k++) into[near * 16 + k] = matrices[o + k];
+            if (tints) for (let k = 0; k < 3; k++) tints[near * 3 + k] = colours[i * 3 + k];
+          }
           near++;
         } else if (far) {
+          if (view && d2 > kept && !inFrame(frame, far.matrices[o + 12], far.matrices[o + 13], far.matrices[o + 14], far.radius)) continue;
           const { mesh } = far.target,
             slot = far.target.shown++,
-            tint = mesh.instanceColor.array;
-          mesh.instanceMatrix.array.set(far.matrices.subarray(o, o + 16), slot * 16);
+            tint = mesh.instanceColor.array,
+            farInto = mesh.instanceMatrix.array;
+          for (let k = 0; k < 16; k++) farInto[slot * 16 + k] = far.matrices[o + k];
           tint[slot * 3] = far.color[0] * (tints ? colours[i * 3] : 1);
           tint[slot * 3 + 1] = far.color[1] * (tints ? colours[i * 3 + 1] : 1);
           tint[slot * 3 + 2] = far.color[2] * (tints ? colours[i * 3 + 2] : 1);
         }
       }
+      if (!rewriteNear) continue;
       for (const mesh of meshes) {
         mesh.count = near;
         mesh.visible = near > 0;

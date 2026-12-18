@@ -228,11 +228,12 @@ export function createCampPart(o) {
       window.add([mesh], null, most);
       this.windows.push({ window, seen });
     },
-    drawNear(eye, again = false) {
+    // `view`: the camera drawing the frame, its matrices current, if the far forms are to be drawn only where it looks
+    drawNear(eye, again = false, view = null) {
       const lod = o.getLodScale ? o.getLodScale() : 1;
       for (const { window, seen } of this.windows) {
         window.range = seen * lod;
-        window.update(eye, again);
+        window.update(eye, again, view);
       }
     },
     whenRaised(step) {
@@ -342,12 +343,15 @@ export function createCampPart(o) {
  * @param {Array<object>} o.fxSites - Active fire-site list.
  * @param {(part: object) => boolean} o.isShown - Returns whether `part` should currently be visible.
  * @param {() => { x: number, y: number, z: number }} o.getEye - Returns current camera position.
+ * @param {() => THREE.Camera | null} [o.getView] - Returns the perspective camera drawing the frame: the parts' far forms are
+ *   then drawn only where its frame looks (instance-window.js `paddedFrame`). Return null while the frame also shows them by
+ *   another view (a mirror's): every far form round the eye is then drawn, as without it.
  * @param {(groups: THREE.Object3D[]) => Promise<void>} [o.warmShaders]
  * @param {(groups: THREE.Object3D[]) => Promise<void>} [o.handOver]
  * @param {() => Promise<void>} o.breathe
  * @returns {Promise<() => void>} The `apply()` function to invoke whenever the era or active scene changes.
  */
-export async function keepCampEra({ space, parts, fxSites, isShown, getEye, warmShaders, handOver, breathe }) {
+export async function keepCampEra({ space, parts, fxSites, isShown, getEye, getView = () => null, warmShaders, handOver, breathe }) {
   let raising = Promise.resolve();
   const lit = new Set(),
     show = (part, shown) => {
@@ -389,13 +393,15 @@ export async function keepCampEra({ space, parts, fxSites, isShown, getEye, warm
     }
   const drawnAt = new Set();
   space.ticks.push(() => {
-    const eye = getEye();
+    const eye = getEye(),
+      view = getView();
+    view?.updateMatrixWorld();
     for (const part of parts) {
       if (!part.group.visible || !part.built) {
         drawnAt.delete(part);
         continue;
       }
-      part.drawNear(eye, !drawnAt.has(part));
+      part.drawNear(eye, !drawnAt.has(part), view);
       drawnAt.add(part);
     }
   });
