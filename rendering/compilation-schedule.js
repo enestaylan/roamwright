@@ -8,6 +8,9 @@
  * `beginCompiles(scene, false, false, undefined, true)`: its last argument asks for them a slice at a
  * time (a shader warm-up's `compiledPaced`), so no one task holds the whole scene's; the programs it
  * added are put to use once they have linked.
+ * `keepWarming()` calls `beginWarm()` every `everyMs` while a long loading step builds, so the
+ * programs of what it has built so far link on the driver's threads while it builds the rest,
+ * rather than all after it; it returns the function that stops it.
  */
 export function createCompilationSchedule({ renderer, scene, beginCompiles, putToUse, useProgram, timeoutMs = 20000, onError = () => {} }) {
   let warmed = false;
@@ -99,5 +102,27 @@ export function createCompilationSchedule({ renderer, scene, beginCompiles, putT
       if (onAbort) active.removeEventListener('abort', onAbort);
     }
   }
-  return { beginWarm, warmShaders };
+  /**
+   * Starts the scene's compiles every `everyMs` until the returned function is called.
+   * @param {object} [options]
+   * @param {number} [options.everyMs=150] Milliseconds between two starts.
+   * @param {(run: () => void, ms: number) => unknown} [options.setTimer] Schedules `run` once.
+   * @param {(timer: unknown) => void} [options.clearTimer] Cancels what `setTimer` scheduled.
+   * @returns {() => void} Stops it.
+   */
+  function keepWarming({ everyMs = 150, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
+    let timer = null,
+      stopped = false;
+    const tick = () => {
+      if (stopped) return;
+      beginWarm();
+      timer = setTimer(tick, everyMs);
+    };
+    timer = setTimer(tick, everyMs);
+    return () => {
+      stopped = true;
+      clearTimer(timer);
+    };
+  }
+  return { beginWarm, keepWarming, warmShaders };
 }
