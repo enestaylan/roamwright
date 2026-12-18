@@ -13,7 +13,7 @@ import { glslFloat, glslVec3 } from './glsl-literal.js';
 // it stands under (the stone kit's texture and gain against the wall's plaster), its courses' height and its blocks' length; and
 // rubble's, with its rows and stones, and the light each stone's own varies by. The rubble is drawn over the wall at this share
 // of its own light: the near rubble wall's dark stones in shade read at about two thirds of the far wall's under the same light
-// (Darujhistan's Marsh District by day, 30 m, near against far).
+// (measured by day, 30 m from a rubble house, near against far).
 const FOOT = { stone: 1.0, course: 0.36, block: 0.72, rubble: 0.6, row: 0.28, rubbleStone: 0.42, vary: 0.4 };
 const shareGLSL = p => `${shareStep(p)}.0`;
 // A boarded front's planks (window-dress.js's BOARDS): any of its heights over the floor, each a plank high.
