@@ -182,7 +182,7 @@ export const FAR_DRESS_ATTRIBUTES = Object.freeze([
  * @param {number} [d.doorFace] - The face of the door (0..3), {@link NO_DOOR_FACE} for none.
  * @param {number} [d.doorBay=0] - Its bay (to 31).
  * @param {boolean} [d.shop=false] - A shop front beside the door.
- * @param {boolean} [d.wood=false] - A wooden house (a body house leaves out some ground-floor windows).
+ * @param {boolean} [d.wood=false] - A wooden house: a body house whose walls are the kit's planks (rendering/facade-body-dress.js's `plankWallGLSL`) and leaves out some ground-floor windows.
  * @param {number} [d.blank=0] - A bit for each face (0..3) covered whole, with no windows.
  * @param {number} [d.lit=0.32] - The share of windows lit at night.
  * @param {number} [d.shareA=0] - A courtyard house's share of upper windows screened; a body house's side windows left out.
