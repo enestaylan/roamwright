@@ -26,12 +26,13 @@ function createFigureOwnGear({ blade, dropInto }) {
   function wornBlade(a, w, held, handsBusy = false) {
     // a fighter struck down keeps the blade that was out in the fist, on a knee, on the ground and dead (dropItem lays it down
     // and gives it back on rising); only one who leaves the fight on their feet puts it away, and a blade carried bare (its hold's
-    // `bare`) is never put away, though it is out of sight while both hands carry something
+    // `bare`) is never put away, though it is out of sight while both hands carry something. A blow struck or met brings the
+    // blade out; a bystander's flinch from a fight beside them (fx_.shy) does not, so a blade put away stays put away.
     const kept = a.armed && STRUCK_DOWN[a.pose],
       armed =
         !handsBusy &&
         !a.gearTaken &&
-        (held.bare || a.drawn || a.pose === 'guard' || a.pose === 'strike' || !!w.blow || !!kept || w.seatBlade);
+        (held.bare || a.drawn || a.pose === 'guard' || a.pose === 'strike' || (!!w.blow && !w.blow.shy) || !!kept || w.seatBlade);
     if (armed !== a.armed) showBlade(a, held, armed);
     followAct(a);
   }

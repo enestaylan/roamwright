@@ -46,6 +46,8 @@ export function fightFx(actor) {
       landing: false,
       fell: null,
       tuck: 0,
+      // the body's shape is a bystander's flinch, a brace or a throw-down, taken with empty hands, not a blow struck or met
+      shy: false,
     })
   );
 }
