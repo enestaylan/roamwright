@@ -5,11 +5,13 @@
 // tasks with the chain of their heaviest children. It reads every process the trace holds: the page's renderer, the GPU
 // process (its main thread runs ANGLE and the command buffers), the browser and the display compositor.
 //
-//   node tools/trace-held.cjs <trace.json> [--prefix=held-frame] [--min-ms=2] [--tasks=3]
+//   node tools/trace-held.cjs <trace.json[.gz]> [--prefix=held-frame] [--min-ms=2] [--tasks=3]
 //   const { summarizeHeldFrames } = require('roamwright/tools/trace-held.cjs');
 'use strict';
 
 const fs = require('fs');
+const readline = require('readline');
+const zlib = require('zlib');
 
 /**
  * Builds each thread's nested slices from a trace's complete (`X`) and begin/end (`B`/`E`) events, and names threads
@@ -165,6 +167,66 @@ function formatHeldFrames(summary) {
   return lines;
 }
 
+// Each event of a trace file, one at a time: Chrome writes one event a line, so a trace past V8's longest string
+// (512 MB, easily reached with the GPU command categories) is read line by line; any other layout is parsed whole.
+async function* traceEvents(file) {
+  let stream = fs.createReadStream(file);
+  if (file.endsWith('.gz')) stream = stream.pipe(zlib.createGunzip());
+  const lines = readline.createInterface({ input: stream, crlfDelay: Infinity });
+  let first = true,
+    whole = null;
+  for await (const raw of lines) {
+    if (whole !== null) {
+      whole.push(raw);
+      continue;
+    }
+    if (first) {
+      first = false;
+      if (raw.trim() === '{"traceEvents":[') continue;
+      whole = [raw];
+      continue;
+    }
+    const line = raw.trim().replace(/,$/, '');
+    if (!line.startsWith('{"')) continue;
+    try {
+      yield JSON.parse(line);
+    } catch {
+      // the closing line, or a line holding the trace's metadata
+    }
+  }
+  if (whole !== null) {
+    const trace = JSON.parse(whole.join('\n'));
+    yield* Array.isArray(trace) ? trace : (trace.traceEvents ?? []);
+  }
+}
+
+/**
+ * Reads a trace file (plain or gzipped) in two passes, keeping only what `summarizeHeldFrames` needs: the metadata,
+ * the named windows, and the events within `padMs` of one, so a trace of any size can be summarized.
+ *
+ * @param {string} file Trace path (`.json` or `.json.gz`).
+ * @param {object} [options]
+ * @param {string} [options.prefix='held-frame'] Measure name prefix naming the windows.
+ * @param {number} [options.padMs=1000] Events kept this far either side of a window (begin/end pairs must both land).
+ * @returns {Promise<Array<object>>} The kept events.
+ */
+async function readHeldTrace(file, { prefix = 'held-frame', padMs = 1000 } = {}) {
+  const named = e => (e.ph === 'b' || e.ph === 'e') && typeof e.name === 'string' && e.name.startsWith(prefix);
+  const marks = [];
+  for await (const e of traceEvents(file)) if (named(e)) marks.push(e);
+  const windows = measuredWindows(marks, prefix).map(w => [w.ts - padMs * 1000, w.end + padMs * 1000]);
+  const kept = [];
+  if (!windows.length) return kept;
+  for await (const e of traceEvents(file)) {
+    if (e.ph === 'M' || named(e)) kept.push(e);
+    else if (e.ph === 'X' || e.ph === 'B' || e.ph === 'E') {
+      const end = e.ts + (e.dur ?? 0);
+      if (windows.some(([from, to]) => end >= from && e.ts <= to)) kept.push(e);
+    }
+  }
+  return kept;
+}
+
 if (require.main === module) {
   const argv = process.argv.slice(2);
   const file = argv.find(a => !a.startsWith('--'));
@@ -173,13 +235,12 @@ if (require.main === module) {
     console.error('usage: node tools/trace-held.cjs <trace.json> [--prefix=held-frame] [--min-ms=2] [--tasks=3]');
     process.exitCode = 2;
   } else {
-    const summary = summarizeHeldFrames(JSON.parse(fs.readFileSync(file, 'utf8')), {
-      prefix: flag('prefix', 'held-frame'),
-      minMs: Number(flag('min-ms', 2)),
-      tasks: Number(flag('tasks', 3)),
+    const prefix = flag('prefix', 'held-frame');
+    readHeldTrace(file, { prefix }).then(events => {
+      const summary = summarizeHeldFrames(events, { prefix, minMs: Number(flag('min-ms', 2)), tasks: Number(flag('tasks', 3)) });
+      for (const line of formatHeldFrames(summary)) console.log(line);
     });
-    for (const line of formatHeldFrames(summary)) console.log(line);
   }
 }
 
-module.exports = { threadSlices, measuredWindows, summarizeHeldFrames, formatHeldFrames };
+module.exports = { threadSlices, measuredWindows, summarizeHeldFrames, formatHeldFrames, readHeldTrace };

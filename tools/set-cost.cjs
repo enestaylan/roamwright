@@ -12,7 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { formatHeldFrames, summarizeHeldFrames } = require('./trace-held.cjs');
+const { formatHeldFrames, readHeldTrace, summarizeHeldFrames } = require('./trace-held.cjs');
 
 // What --trace records: the page's main thread, compositor and frames, V8's collections, and the GPU process's own work
 // (ANGLE's calls, the command buffer service), so a held frame can be followed into the process that held it.
@@ -75,6 +75,7 @@ function parseSetCostArgs(argv, defaultAddress = '') {
     spaces: spaceRaw ? spaceRaw.split(',').filter(Boolean) : [],
     order: flag('order') || 'declared',
     trace: flag('trace'),
+    traceCommands: argv.includes('--trace-commands'),
     compare,
   };
 }
@@ -278,9 +279,13 @@ async function measureAddress(
           while (going && !error && performance.now() - began < deadline) {
             const t = await frame();
             longest = Math.max(longest, t - last);
-            // Under --trace, name each held frame in the trace (trace-held.cjs reads these windows).
+            // Under --trace, name each held frame in the trace (trace-held.cjs reads these windows), with its start in
+            // Unix seconds so it can be laid beside a record of the host's load.
             if (markOver > 0 && t - last > markOver)
-              performance.measure(`held-frame ${id}${suffix} ${Math.round(t - last)} ms`, { start: last, end: t });
+              performance.measure(
+                `held-frame ${id}${suffix} ${Math.round(t - last)} ms at ${((performance.timeOrigin + last) / 1000).toFixed(2)}`,
+                { start: last, end: t },
+              );
             last = t;
           }
           if (!going) await raised;
@@ -385,10 +390,12 @@ async function runSetCost(
   { argv = [], defaultAddress = '', limitMs = 40, settleMs = 4000, pauseMs = 600, closeCardSelector = '#card-x', timeoutMs = 60000 } = {},
 ) {
   const { chromium, shell, BASE, OUT, GPU, env, applyStorage, printLog, closeBrowser } = driver;
-  const { addresses, only, spaces, order, trace, compare } = parseSetCostArgs(argv, defaultAddress);
+  const { addresses, only, spaces, order, trace, traceCommands, compare } = parseSetCostArgs(argv, defaultAddress);
   // A relative trace goes to the driver's output folder, which a remote runner brings back.
   const tracePath = trace ? path.resolve(OUT || '.', trace) : '';
-  const browser = await chromium.launch({ executablePath: shell, ...GPU });
+  // --trace-commands has the GPU process trace every GL command it runs, so a held frame names the command it waited in.
+  const launch = traceCommands && tracePath ? { ...GPU, args: [...(GPU.args ?? []), '--enable-gpu-service-tracing'] } : GPU;
+  const browser = await chromium.launch({ executablePath: shell, ...launch });
   try {
     const newBoundPage = async () => {
       const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
@@ -459,7 +466,8 @@ async function runSetCost(
       if (addresses.length > 1) console.log(`--- ${addr} ---`);
       if (tracePath && i === 0) {
         fs.mkdirSync(path.dirname(tracePath), { recursive: true });
-        await browser.startTracing(page, { path: tracePath, screenshots: false, categories: TRACE_CATEGORIES });
+        const categories = traceCommands ? [...TRACE_CATEGORIES, 'gpu.decoder', 'disabled-by-default-gpu.decoder'] : TRACE_CATEGORIES;
+        await browser.startTracing(page, { path: tracePath, screenshots: false, categories });
       }
       const rows = await measureAddress(driver, page, {
         base: BASE,
@@ -475,9 +483,9 @@ async function runSetCost(
         markOverMs: tracePath ? limitMs : 0,
       });
       if (tracePath && i === addresses.length - 1) {
-        const buffer = await browser.stopTracing();
+        await browser.stopTracing();
         console.log(`trace written to ${tracePath}`);
-        for (const line of formatHeldFrames(summarizeHeldFrames(JSON.parse(buffer.toString('utf8'))))) console.log(line);
+        for (const line of formatHeldFrames(summarizeHeldFrames(await readHeldTrace(tracePath)))) console.log(line);
       }
       if (order !== 'declared' && !only.length)
         console.log(
