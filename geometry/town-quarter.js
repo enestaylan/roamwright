@@ -91,6 +91,8 @@ export function plotTaken(K, u, v, w, d) {
  * @param {number} [options.seed] World seed for sand-drift stream (defaults to `1`).
  * @param {Function} options.addBox Collision box registrar `(sp, x, z, hx, hz, rot)`.
  * @param {Function} options.genHouse House-kit builder.
+ * @param {(spec: object, part: number, floor: number) => number[] | null} [options.dressOf] A far house wall's window dressing (the
+ * house kit's `farDress`), so it shows the windows its near build lays; none, the facade's own grid.
  * @param {Function} options.kitAt House-kit frame placement helper.
  * @param {Function} options.courtWall Court-wall builder.
  * @param {Function} [options.palace] Terraced palace builder invoked when `K.p.keep.palace` is set.
@@ -106,6 +108,7 @@ export function createTownQuarter({
   seed = 1,
   addBox,
   genHouse,
+  dressOf = () => null,
   kitAt,
   courtWall,
   palace = () => {},
@@ -139,11 +142,7 @@ export function createTownQuarter({
           rot = K.f.yaw + (row % 2 ? Math.PI : 0) + (R() - 0.5) * twist * 2,
           col = color(pickR(R, p.plaster), 0.05, R),
           rc = dome ? color(pickR(R, p.domes), 0.08, R) : dim(col, 0.8),
-          ids = [town.add('box', x, y - 1.6, z, w, h + 1.6, d, rot, col)];
-        if (dome) ids.push(town.add('dome', x, y + h, z, Math.min(w, d) * 0.9, Math.min(w, d) * 0.8, Math.min(w, d) * 0.9, rot, rc));
-        else ids.push(town.add('box', x, y + h, z, w * 0.42, 2.1, d * 0.4, rot, col));
-        quarter.add(
-          {
+          spec = {
             x,
             y,
             z,
@@ -160,8 +159,10 @@ export function createTownQuarter({
             found: 1.6,
             shop: p.streets.along.some(sv => Math.abs(cv - sv) < 22) && R() < 0.6,
           },
-          ids,
-        );
+          ids = [town.add('box', x, y - 1.6, z, w, h + 1.6, d, rot, col, 0, 0, 0, dressOf(spec, 0, 1.6))];
+        if (dome) ids.push(town.add('dome', x, y + h, z, Math.min(w, d) * 0.9, Math.min(w, d) * 0.8, Math.min(w, d) * 0.9, rot, rc));
+        else ids.push(town.add('box', x, y + h, z, w * 0.42, 2.1, d * 0.4, rot, col));
+        quarter.add(spec, ids);
         addBox(sp, x, z, w / 2, d / 2, rot);
       }
       v += d + (row % 2 ? 6 : 0.4);

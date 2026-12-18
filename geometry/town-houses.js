@@ -308,7 +308,7 @@ export function createTownHouses({
       const td = s.d * TOWER_SHARE;
       const top = y + s.h + TOWER_LIFT;
       return [
-        town.add('box', x, base, z, tw, top - base, td, rot, s.col),
+        town.add('box', x, base, z, tw, top - base, td, rot, s.col, 0, 0, 0, dressOf(s, 0, y - base)),
         town.add('pyr', x, top, z, tw + HIP_OVERHANG, s.rise, td + HIP_OVERHANG, rot, s.rc),
       ];
     }
