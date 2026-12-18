@@ -112,6 +112,7 @@ export {
   buildFrozenHerd,
   buildFrozenQuadruped,
   buildIceBlock,
+  buildPressureRidgeBlocks,
   buildPuddleIce,
 } from './ice-shards.js';
 export { ICE_CREVASSE_DEFAULTS, buildIceCrevasse, crevasseWallSkin } from './ice-crevasse.js';

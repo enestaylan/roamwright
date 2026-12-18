@@ -1,6 +1,6 @@
 /**
- * Glacial ice shards, fallen and burst ice blocks, brittle frost puddles, and entombed silhouette
- * figures and animal-kit quadruped herds accompanying {@link module:geometry/ice-cliff}. Pure geometry
+ * Glacial ice shards, fallen and burst ice blocks, the pressure ridges of a broken ice field, brittle frost puddles, and
+ * entombed silhouette figures and animal-kit quadruped herds accompanying {@link module:geometry/ice-cliff}. Pure geometry
  * assembly into `GB` builders; worker-safe.
  * @module
  */
@@ -134,6 +134,118 @@ export function buildBurstIceBlocks(field, builder, origin, ground, random = mul
       options,
     );
   }
+}
+
+// What a pressure ridge's blocks are like when a caller names none.
+const RIDGE_DEFAULTS = Object.freeze({
+  size: [0.4, 7], // least and most height in metres of a wall slab where its fault stands whole
+  width: 16, // metres of scattered shards either side of the wall
+  perMetre: 1, // blocks tried per metre of fault
+  solidFrom: 3, // a block at least this high in metres is a solid, handed back for a walker's colliders
+  wallShare: 0.42, // share of the tried blocks that stand in the wall on the fault; the rest lie scattered about it
+  wallHalf: 2.5, // metres either side of its fault the wall stands in
+  tone: random => [0.5 + random() * 0.4, random() * 0.15, 0.02], // ice skin of a block: white, dirt, stain
+});
+// A fault's course bends about its straight line in two harmonic swings of these periods (in turns along its length) and
+// strengths, and is pinned at both ends, so it wanders two or three times and never leaves its own reach.
+const COURSE_SWINGS = Object.freeze([
+  [1.1, 0.62],
+  [2.7, 0.38],
+]);
+const COURSE_STEP = 10; // metres between the points of a fault's course
+// A ridge is not whole from end to end: in stretches of this many turns along its fault it stands up, and between them it
+// lies buried, keeping this share of its blocks at the least.
+const RIDGE_BREAKS = Object.freeze([2.3, 0.3]);
+
+/**
+ * Lay the pressure ridges of a broken ice field. Where a sheet has sheared along a fault, one side is pushed up over the
+ * other: along the fault the ice stands in a broken wall of upthrust slabs, with smaller shards scattered in a band about it.
+ * Each fault runs from the solid field, where its ridge stands whole, to where it breaks up, its slabs shrinking and thinning
+ * toward that end until only scattered shards are left; and no ridge stands whole from end to end, but rises in stretches and
+ * lies buried between them. The faults are the caller's, each with its own ends, length and bend, and every course wanders
+ * about its own straight line, so from the air the field reads as ridges that cross and turn, never as rows lying parallel.
+ * Pure geometry assembly; worker-safe.
+ *
+ * @param {Array<{ from: [number, number], to: [number, number], bend: number }>} faults - The faults in local metres: `from`
+ *   is where a ridge stands whole and `to` where it has broken up, each `[x, z]`; `bend` is how far its course wanders from
+ *   the straight line between them, as a share of that line's length (0 keeps it straight).
+ * @param {Pick<import('./builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {{ x: number, z: number }} origin - Local frame's world origin.
+ * @param {(x: number, z: number) => number} ground - Local ground elevation sampler `(x, z) => y` in metres.
+ * @param {() => number} [random=mulberry32(1)] - Deterministic PRNG in `[0, 1)`.
+ * @param {object} [options]
+ * @param {[number, number]} [options.size=[0.4, 7]] - Least and most height in metres of a wall slab where a fault stands whole.
+ * @param {number} [options.width=16] - Metres of scattered shards either side of the wall.
+ * @param {number} [options.perMetre=1] - Blocks tried per metre of fault.
+ * @param {number} [options.solidFrom=3] - A block at least this high in metres is handed back as a solid.
+ * @param {number} [options.wallShare=0.42] - Share of the tried blocks that stand in the wall on the fault; the rest lie
+ *   scattered about it.
+ * @param {number} [options.wallHalf=2.5] - Metres either side of its fault the wall stands in.
+ * @param {(random: () => number) => [number, number, number]} [options.tone] - Ice skin `[white, dirt, stain]` of a block.
+ * @param {(x: number, z: number, share: number) => number} [options.holdAt] - Share of the blocks a place keeps, 0 to 1;
+ *   `share` is how far along its fault the place lies (0 at `from`). Open water, mud or a clearing returns 0.
+ * @param {Function} [options.transform] - Transform matrix helper (`TRS`).
+ * @returns {{ blocks: number, solids: Array<{ x: number, z: number, r: number }>, faults: Array<{ pts: Array<[number, number]>, length: number }> }}
+ *   How many blocks were laid, the solids as world circles for a walker's colliders, and each fault's course in local metres.
+ */
+export function buildPressureRidgeBlocks(faults, builder, origin, ground, random = mulberry32(1), options = {}) {
+  const { size, width, perMetre, solidFrom, wallShare, wallHalf, tone, holdAt, transform } = { ...RIDGE_DEFAULTS, ...options };
+  const solids = [];
+  const courses = [];
+  let blocks = 0;
+  for (const { from, to, bend = 0 } of faults) {
+    const alongX = to[0] - from[0],
+      alongZ = to[1] - from[1];
+    const length = Math.hypot(alongX, alongZ);
+    if (length < 1) {
+      courses.push({ pts: [[from[0], from[1]]], length: 0 });
+      continue;
+    }
+    const acrossX = -alongZ / length,
+      acrossZ = alongX / length;
+    const phases = COURSE_SWINGS.map(() => random() * TAU);
+    const breakPhase = random() * TAU;
+    const steps = Math.max(2, Math.ceil(length / COURSE_STEP));
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const share = i / steps;
+      let swing = 0;
+      for (let k = 0; k < COURSE_SWINGS.length; k++) swing += COURSE_SWINGS[k][1] * Math.sin(TAU * COURSE_SWINGS[k][0] * share + phases[k]);
+      const off = swing * bend * length * Math.sin(Math.PI * share);
+      pts.push([from[0] + alongX * share + acrossX * off, from[1] + alongZ * share + acrossZ * off]);
+    }
+    courses.push({ pts, length });
+    for (let i = 0; i < Math.round(length * perMetre); i++) {
+      const share = random();
+      const courseAt = share * steps,
+        leg = Math.min(steps - 1, Math.floor(courseAt)),
+        alongLeg = courseAt - leg;
+      const legFrom = pts[leg],
+        legTo = pts[leg + 1];
+      const legX = legTo[0] - legFrom[0],
+        legZ = legTo[1] - legFrom[1];
+      const legLength = Math.hypot(legX, legZ) || 1;
+      // Both are drawn for every block, so the stream reads the same whichever side of the wall a block takes.
+      const inWall = random() < wallShare;
+      const side = random() < 0.5 ? -1 : 1;
+      const across = inWall ? (random() - 0.5) * 2 * wallHalf : side * (wallHalf + random() * width);
+      const x = legFrom[0] + legX * alongLeg - (legZ / legLength) * across;
+      const z = legFrom[1] + legZ * alongLeg + (legX / legLength) * across;
+      // A ridge breaks up towards its end: its slabs shrink, fewer stay, and the scattered shards go first. It also stands
+      // whole in some stretches and lies buried in others, so it is never an unbroken line.
+      const whole = 1 - 0.74 * share * Math.sqrt(share);
+      const height = (size[0] + random() ** 2 * (size[1] - size[0])) * whole * (inWall ? 1 : 0.22 + 0.5 * random());
+      const buried = RIDGE_BREAKS[1] + (1 - RIDGE_BREAKS[1]) * (0.5 + 0.5 * Math.sin(TAU * RIDGE_BREAKS[0] * share + breakPhase));
+      const kept = buried * (1 - 0.8 * share * share) * (inWall ? 1 : 1 - 0.3 * share) * (holdAt ? holdAt(x, z, share) : 1);
+      if (random() > kept) continue;
+      buildIceBlock(builder, origin, random, x, ground(x, z) - 0.36 * height, z, height * 1.4, height, height * 0.78, tone(random), {
+        transform,
+      });
+      blocks++;
+      if (height >= solidFrom) solids.push({ x: origin.x + x, z: origin.z + z, r: height * 0.47 });
+    }
+  }
+  return { blocks, solids, faults: courses };
 }
 
 const way = (pitch, turn) => [Math.sin(pitch) * Math.sin(turn), Math.cos(pitch), Math.sin(pitch) * Math.cos(turn)];
