@@ -246,7 +246,7 @@ test('two-handed carries close both palms around the scaled and turned load cont
 });
 
 test('loose hand props produce finite full-size meshes around their grip', () => {
-  for (const kind of ['grapnel', 'star', 'hatchet', 'mallet', 'tongs', 'bit', 'saddle', 'hand', 'spear', 'crossbow']) {
+  for (const kind of ['grapnel', 'star', 'hatchet', 'mallet', 'hammer', 'tongs', 'bit', 'saddle', 'hand', 'spear', 'crossbow']) {
     const builder = new GB();
     if (kind === 'spear' || kind === 'crossbow') looseHeldGear(builder, kind);
     else buildHandProp(builder, kind);
