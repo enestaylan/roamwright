@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../index.js';
-import { EARTH_FORM, bankRows, drownRows, earthRowArrays, layEarthRows, rampRows, ridgeRows } from '../geometry/earth-forms.js';
+import {
+  EARTH_FORM,
+  bankRows,
+  drowning,
+  earthRowArrays,
+  layEarthRows,
+  layPosedRows,
+  rampRows,
+  ridgeRows,
+} from '../geometry/earth-forms.js';
 
 // A plain at 2 m with a long low swell across it.
 const ground = (x, z) => 2 + Math.sin(x * 0.05) * 0.8 + z * 0;
@@ -120,24 +129,157 @@ test('earthRowArrays merges row strips into smooth upward-wound indexed geometry
   assert.equal(empty.index.length, 0);
 });
 
-test('a water over a form sinks the part it covers to under the ground and leaves the dry part as it was', () => {
+test('a water over a form takes what it covers, settles what it leaves clear of the ground, and leaves the dry part as it was', () => {
   // a plain falling from 6 m at z = 0 to -2 m at z = 80
   const slope = (x, z) => 6 - z * 0.1,
     rows = rampRows({ from: [0, 0], to: [0, 60], wide: [12, 20], level: [8, 0], ground: slope }),
-    level = 0,
-    drowned = drownRows(rows, { ground: slope, level });
-  assert.equal(drowned.length, rows.length);
+    dry = rows.map(row => row.map(p => p[1])),
+    { reach, shore, clear, deep } = EARTH_FORM.drown,
+    water = drowning(rows, { ground: slope });
+  assert.equal(water.at(0), rows, 'the rows themselves, drowned in place');
   rows.forEach((row, i) =>
     row.forEach((p, j) => {
-      const q = drowned[i][j],
-        g = slope(p[0], p[2]);
-      assert.deepEqual([q[0], q[2]], [p[0], p[2]], 'only the height moves');
-      assert.ok(q[1] <= p[1] + 1e-12, 'it is never raised');
-      if (g >= level + 2.5) assert.equal(q[1], p[1], 'dry ground: as it was');
-      if (g <= level) assert.ok(q[1] <= g, 'covered ground: under the ground');
+      const g = slope(p[0], p[2]),
+        rise = g; // the water stands at 0
+      if (rise >= reach) assert.equal(p[1], dry[i][j], 'dry ground: as it was laid');
+      else {
+        // near the water a corner either stands clear of the ground or lies deep under it: never a skin the ground's mesh can show through
+        assert.ok(
+          p[1] - g >= clear - 1e-9 || g - p[1] >= deep - 1e-9,
+          `corner ${i},${j} stands ${(p[1] - g).toFixed(3)} m over the ground`,
+        );
+        assert.ok(p[1] <= dry[i][j] + 1e-12, 'it is never raised');
+        if (rise <= shore || p[1] - g < clear) assert.ok(Math.abs(p[1] - (g - deep)) < 1e-9, 'taken: deep under the ground');
+        else assert.ok(p[1] - g < dry[i][j] - g + 1e-12, 'settled: no more of its height than it was laid with');
+      }
     }),
   );
-  assert.equal(drowned[0][3][1], rows[0][3][1], 'the head, high and dry, is untouched');
-  assert.ok(drowned.at(-1)[3][1] < slope(...[drowned.at(-1)[3][0], drowned.at(-1)[3][2]]), 'the foot is sunk');
-  assert.equal(drownRows([], { ground: slope, level }).length, 0);
+  assert.equal(rows[0][3][1], dry[0][3], 'the head, high and dry, is untouched');
+  assert.ok(rows.at(-1)[3][1] < slope(0, rows.at(-1)[3][2]), 'the foot is taken');
+  // the same rows answer any level, always from the heights they were laid with
+  const once = rows.map(row => row.map(p => p[1]));
+  water.at(0);
+  assert.deepEqual(
+    rows.map(row => row.map(p => p[1])),
+    once,
+    'asking again changes nothing',
+  );
+  water.at(-100);
+  assert.deepEqual(
+    rows.map(row => row.map(p => p[1])),
+    dry,
+    'no water: dry again, exactly as laid',
+  );
+  water.at(4);
+  assert.ok(rows[0][3][1] < dry[0][3], 'a higher water settles the head too');
+  assert.equal(drowning([], { ground: slope }).at(0).length, 0);
+});
+
+test('a settling corner keeps a share of its height that eases from none at the shore to all at the reach', () => {
+  const flat = () => 10,
+    // a corner laid a metre over the flat ground, its row beside it
+    water = drowning(
+      [
+        [
+          [0, 11, 0],
+          [4, 11, 0],
+          [8, 11, 0],
+        ],
+      ],
+      { ground: flat },
+    ),
+    { reach, shore, deep } = EARTH_FORM.drown,
+    stand = rise => {
+      const [[, middle]] = water.at(10 - rise);
+      return middle[1] - 10;
+    };
+  assert.ok(Math.abs(stand(reach) - 1) < 1e-12, 'at the reach: all of its height');
+  assert.ok(stand(reach - 0.01) <= 1 && stand(reach - 0.01) > 0.99, 'easing in');
+  // half way a corner keeps half its height (an eased curve is symmetric about its middle)
+  assert.ok(Math.abs(stand((reach + shore) / 2) - 0.5) < 1e-9, `half way: ${stand((reach + shore) / 2)}`);
+  // a metre of height settles under EARTH_FORM.drown.clear before the shore, and is then taken rather than left as a skin
+  assert.ok(Math.abs(stand(shore) + deep) < 1e-9, 'at the shore: taken');
+});
+
+test('a corner laid under clear over the ground is taken near the water, though the water has not risen to settle it', () => {
+  const flat = () => 10,
+    // a corner laid 0.2 m over the flat ground: a ramp's thin edge, on ground that will stand over the flood
+    corner = () => [
+      [
+        [0, 10.2, 0],
+        [4, 10.2, 0],
+        [8, 10.2, 0],
+      ],
+    ],
+    skin = (water = {}) => drowning(corner(), { ground: flat, ...water }),
+    { deep, reach } = EARTH_FORM.drown,
+    over = (water, rise) => {
+      const [[, middle]] = water.at(10 - rise);
+      return middle[1] - 10;
+    };
+  assert.ok(Math.abs(over(skin(), reach + 0.5) - 0.2) < 1e-9, 'by default only where the water has risen to settle it');
+  assert.ok(Math.abs(over(skin(), reach - 0.5) + deep) < 1e-9, 'within the reach: taken, thin as it is');
+  assert.ok(Math.abs(over(skin({ thin: 8 }), 5) + deep) < 1e-9, '5 m over the water, under a thin reach of 8: taken');
+  assert.ok(Math.abs(over(skin({ thin: 8 }), 9) - 0.2) < 1e-9, '9 m over the water: as it was laid');
+  const whole = () =>
+    drowning(
+      [
+        [
+          [0, 11.5, 0],
+          [4, 11.5, 0],
+          [8, 11.5, 0],
+        ],
+      ],
+      { ground: flat, thin: 8 },
+    );
+  assert.ok(Math.abs(over(whole(), 5) - 1.5) < 1e-9, 'a corner standing clear of the ground is not touched there');
+});
+
+test('posed rows lay the triangles layEarthRows lays, and pose again from the rows', () => {
+  const slope = (x, z) => 6 - z * 0.1,
+    a = rampRows({ from: [0, 0], to: [0, 60], wide: [12, 20], level: [8, 0], ground: slope }),
+    b = bankRows({
+      line: [
+        [-40, 10],
+        [40, 10],
+      ],
+      ground: slope,
+      crown: 6,
+      height: 1.5,
+    }),
+    tone = (x, y, z, across) => [0.5 + 0.1 * Math.sin(x), 0.4, 0.3 + across * 0.02];
+  const builder = new GeometryBuilder();
+  layEarthRows(builder, a, tone);
+  layEarthRows(builder, b, tone);
+  const plain = builder.parts(true),
+    { parts, pose } = layPosedRows([a, b], tone, slope);
+  assert.deepEqual(parts.position, plain.position, 'the dry pose is the dry laying, vertex for vertex');
+  assert.deepEqual(parts.normal, plain.normal, 'the same face normals');
+  assert.deepEqual(parts.color, plain.color, 'the same colours');
+  // the water stands at 0: what it took lies collapsed under the ground, what it left stands as its rows do
+  const drownA = drowning(a, { ground: slope }),
+    drownB = drowning(b, { ground: slope });
+  drownA.at(0);
+  drownB.at(0);
+  pose();
+  const standing = [],
+    collapsed = [];
+  for (let q = 0; q < parts.position.length / 18; q++) {
+    const v = q * 18,
+      same = [3, 6, 9, 12, 15].every(
+        o => parts.position[v + o] === parts.position[v] && parts.position[v + o + 2] === parts.position[v + 2],
+      );
+    (same ? collapsed : standing).push(q);
+    for (let k = 0; k < 6; k++) assert.ok(parts.normal[v + k * 3 + 1] >= 0, 'every face still looks up');
+  }
+  assert.ok(collapsed.length > 0 && standing.length > 0, 'some quads taken, some left');
+  // every corner the water took lies deep under the ground, and no standing quad is whole under it
+  const under = rows => rows.flat().filter(p => slope(p[0], p[2]) - p[1] >= EARTH_FORM.sink - 1e-4).length;
+  assert.ok(under(a) + under(b) > 0);
+  // dry again: the arrays come back to the laying, byte for byte
+  drownA.at(-100);
+  drownB.at(-100);
+  pose();
+  assert.deepEqual(parts.position, plain.position);
+  assert.deepEqual(parts.normal, plain.normal);
 });
