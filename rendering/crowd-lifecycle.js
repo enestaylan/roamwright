@@ -7,7 +7,11 @@
 
 import { geometryView } from '../geometry/builder.js';
 import { farCrowdFigure } from '../geometry/crowd-far.js';
+import { createBreather } from '../runtime/lazy-sets.js';
 import { registerCrowd, registerCrowdPaced } from './crowd-update.js';
+
+// A breather that never gives a frame back: batching paced with nothing to pace it.
+const unpaced = () => createBreather({ behindBar: () => true });
 
 /**
  * Create a page-scoped crowd prepare-and-batch lifecycle bound to a crowd batch manager and list.
@@ -25,7 +29,7 @@ import { registerCrowd, registerCrowdPaced } from './crowd-update.js';
  *   prepareCrowds: () => import('three').BufferGeometry[],
  *   prepareWhenReady: (walkerOrdered?: () => Promise<unknown> | null | undefined) => Promise<import('three').BufferGeometry[]> | null,
  *   batchCrowds: () => object,
- *   batchCrowdsPaced: (breathe?: () => Promise<unknown>, slice?: number) => Promise<object>,
+ *   batchCrowdsPaced: (breathe?: ReturnType<import('../runtime/lazy-sets.js').createBreather>, slice?: number) => Promise<object>,
  *   releaseSpace: (space: string) => number,
  *   clearFarFigures: () => void,
  * }}
@@ -37,7 +41,6 @@ export function createCrowdLifecycle({
   groundAt = () => 0,
   hash = undefined,
   defaultSpace = 'world',
-  yieldUpload = null,
 }) {
   let farFigures = null;
 
@@ -138,15 +141,24 @@ export function createCrowdLifecycle({
     return built;
   }
 
-  // The same, the members' rows planned `slice` at a time with a breath between (a land's tens of thousands planned at once held
-  // a frame 33-50 ms), then swapped or appended in place; a crowd added meanwhile is batched with the rest by planning again.
-  // An append is committed a step at a time too (`appendCrowdSteps`: a far batch grown, a far form's walk baked, a look's
-  // batches raised), a frame given back after each (`yieldUpload`, else a breath): each step leaves buffers the next drawn
-  // frame sends to the card whole, so two steps in one frame would send both there.
-  async function batchCrowdsPaced(breathe = async () => {}, slice = 1000) {
-    const pauseUpload = yieldUpload ?? breathe;
+  // The same, over frames: `breathe` is a set's breather (runtime/lazy-sets.js createBreather), whose slice of each frame the
+  // members' rows are planned in, `slice` members a step (a land's tens of thousands planned at once held a frame 33-50 ms),
+  // as many steps a frame as the last one's time leaves room for. Then the rows are swapped or appended in place; a crowd added
+  // meanwhile is batched with the rest by planning again. An append is committed a step at a time (`appendCrowdSteps`: a far
+  // batch grown, a far form's walk baked, a look's batches raised), and so is the pose texture's copy, a band at a time: each
+  // step leaves buffers the next drawn frame sends to the card whole, so a frame is given back after each while frames are
+  // drawn (`breathe.uploaded`); while none is (a closed curtain) the steps run on in the breather's long slice.
+  async function batchCrowdsPaced(breathe = unpaced(), slice = 1000) {
     // whether the registry no longer begins with the groups planned: a space was let go, and its crowds with it
     const regrouped = groups => crowds.length < groups.length || groups.some((c, i) => c !== crowds[i]);
+    const planAll = async steps => {
+      let r = steps.next();
+      while (!r.done) r = await breathe.step('plan', () => steps.next());
+      return r.value;
+    };
+    const sendAll = async sent => {
+      if (sent) for (let band = sent.next(); !band.done; band = sent.next()) await breathe.uploaded();
+    };
     while (batchManager.batches?.groupCount !== crowds.length) {
       if (!hasPeople()) {
         batchManager.setBatches(batchManager.buildCrowdBatches([], crowds));
@@ -159,44 +171,38 @@ export function createCrowdLifecycle({
           plannedCount = planned.groupCount,
           // the batches the rows were planned on: rebuilt, dropped or appended to by another caller meanwhile, plan again
           moved = () => batchManager.batches !== planned || planned.groupCount !== plannedCount,
-          steps = batchManager.crowdRowsAppend(groups.slice(plannedCount), slice);
-        let r = steps.next();
-        for (; !r.done; r = steps.next()) await breathe();
+          rows = await planAll(batchManager.crowdRowsAppend(groups.slice(plannedCount), slice));
         if (regrouped(groups) || moved()) continue;
         await breathe(); // the plan's last slice is not followed by its pose rows' copy in one stretch
-        const sent = batchManager.sendPoseAppend?.(r.value);
-        if (sent) for (let band = sent.next(); !band.done; band = sent.next()) await pauseUpload();
+        await sendAll(batchManager.sendPoseAppend?.(rows));
         if (regrouped(groups) || moved()) {
-          r.value.texture?.dispose();
+          rows.texture?.dispose();
           continue;
         }
         await breathe();
         ensurePressFigure(); // the press form, built once a page, alone between two breaths
         await breathe();
         // `groups`, not the registry: a crowd added while the commit steps is left to the next round of this loop
-        const commit = batchManager.appendCrowdSteps(farFigures.map(geometryView), groups, r.value);
+        const commit = batchManager.appendCrowdSteps(farFigures.map(geometryView), groups, rows);
         let c = commit.next();
-        for (; !c.done; c = commit.next()) await pauseUpload();
+        for (; !c.done; c = commit.next()) await breathe.uploaded();
         if (!c.value) {
-          r.value.texture?.dispose();
+          rows.texture?.dispose();
           continue;
         }
         batchManager.setBatches(c.value);
         continue;
       }
-      const steps = batchManager.crowdRows(groups, slice);
-      let r = steps.next();
-      for (; !r.done; r = steps.next()) await breathe();
+      const rows = await planAll(batchManager.crowdRows(groups, slice));
       // its pose texture sent to the card a band at a time, while the batches standing still draw
-      const sent = batchManager.sendPoses?.(r.value);
-      if (sent) for (let band = sent.next(); !band.done; band = sent.next()) await pauseUpload();
+      await sendAll(batchManager.sendPoses?.(rows));
       if (groups.length !== crowds.length || regrouped(groups)) {
-        r.value.texture?.dispose();
+        rows.texture?.dispose();
         continue;
       }
       await breathe();
       ensurePressFigure();
-      batchManager.setBatches(batchManager.buildCrowdBatches(farFigures.map(geometryView), crowds, r.value));
+      batchManager.setBatches(batchManager.buildCrowdBatches(farFigures.map(geometryView), crowds, rows));
     }
     return batchManager.batches;
   }
