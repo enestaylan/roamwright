@@ -625,3 +625,184 @@ test('the wait is set in seconds by FLIGHT_QUIET_WAIT_S, and the lines name the 
     'host load after each flight: harbour 17.9, 22.9; citadel 18.0 of 15 cores',
   );
 });
+
+// A stand-in world for runCityFlights: no browser and no flight. Each flight shows the next frame rate of `presented`, its
+// trace events reach the tool as Chrome's would, and the host's one-minute load is the next of `loads` on a 15-core host.
+function standInWorld(presented, loads, out) {
+  const real = { loadavg: os.loadavg, cpus: os.cpus };
+  const left = [...loads];
+  os.loadavg = () => {
+    assert.ok(left.length, 'the host was read more often than the script holds');
+    return [left.shift(), 0, 0];
+  };
+  os.cpus = () => new Array(15);
+  let flight = 0,
+    events = [],
+    collect,
+    complete;
+  const leg = (direction, startUs, legMs, fps) => {
+    const frames = Math.round((legMs * fps) / 1000);
+    const list = [
+      { name: `city.start.${direction}`, ts: startUs },
+      { name: `city.end.${direction}`, ts: startUs + legMs * 1000 },
+    ];
+    for (let i = 0; i < frames; i++) {
+      const ts = startUs + Math.round((i * legMs * 1000) / frames);
+      list.push(
+        { ts, name: 'DisplayScheduler::BeginFrame', args: { args: { interval_us: 16667 } } },
+        { ts, name: 'DirectRenderer::DrawFrame ProcessForOverlays', args: { root_damage_rect: '0,0 3840x2160' } },
+        { ts, name: 'Display::FrameDisplayed' },
+      );
+    }
+    return list;
+  };
+  const session = {
+    on(event, listener) {
+      if (event === 'Tracing.dataCollected') collect = listener;
+    },
+    once(event, listener) {
+      if (event === 'Tracing.tracingComplete') complete = listener;
+    },
+    async send(method) {
+      if (method === 'Tracing.end') {
+        collect({ value: events });
+        complete({ dataLossOccurred: false });
+      }
+      return method === 'Browser.getWindowForTarget' ? { windowId: 1 } : undefined;
+    },
+  };
+  const page = {
+    locator: () => ({ waitFor: async () => {}, click: async () => {} }),
+    context: () => ({ newCDPSession: () => session }),
+    waitForTimeout: async () => {},
+    evaluateHandle: async () => ({}),
+    // the one other evaluation reads the page's error count
+    async evaluate(fn, settings) {
+      if (fn !== executeFlight) return 0;
+      assert.ok(flight < presented.length, 'more flights than the script holds');
+      const fps = presented[flight++];
+      events = settings.directions.flatMap((direction, i) => leg(direction, i * 13e6, settings.legMs, fps));
+      return { quality: 'high', resolution: [3840, 2160], centre: settings.centre };
+    },
+    screenshot: async () => {},
+    close: async () => {},
+  };
+  const browser = { version: () => 'stand-in', newPage: async () => page, close: async () => {} };
+  return {
+    driver: {
+      GPU: { args: [] },
+      shell: 'shell',
+      chromium: { launch: async () => browser, executablePath: () => 'chrome' },
+      BASE: 'http://lane.test/',
+      OUT: out,
+      contract: 'WORLD',
+      applyStorage: async () => {},
+      enter: async () => {},
+      printLog: async () => {},
+    },
+    // puts the real host readers back and leaves the readings the tool never took
+    end: () => {
+      Object.assign(os, real);
+      return left;
+    },
+  };
+}
+
+// Runs the real tool over a stand-in world with `quietWait` seconds of wait allowed, and keeps what it said, the error it
+// threw and how long it ran (a stand-in flight takes no time, so a run lasts only as long as it waited).
+async function flown(presented, loads, argv, quietWait = '0.3') {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'flight-guard-test-'));
+  const world = standInWorld(presented, loads, out);
+  const lines = [],
+    log = console.log,
+    env = process.env.FLIGHT_QUIET_WAIT_S;
+  console.log = line => lines.push(line);
+  process.env.FLIGHT_QUIET_WAIT_S = quietWait;
+  const startedAt = Date.now();
+  let error;
+  try {
+    await runCityFlights(world.driver, { routes: ['harbour'], centres: { harbour: [10, 20] }, argv });
+  } catch (err) {
+    error = err;
+  } finally {
+    console.log = log;
+    if (env === undefined) delete process.env.FLIGHT_QUIET_WAIT_S;
+    else process.env.FLIGHT_QUIET_WAIT_S = env;
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+  return { lines, error, ranMs: Date.now() - startedAt, unread: world.end() };
+}
+
+const SLOW =
+  'smoke: harbour slow on try 1: each flown once more alone before failing (host load after each flight: harbour 17.9 of 15 cores)';
+
+test('a slow smoke leg is flown once more after a real wait, and passes on a host that fell quiet', async () => {
+  const { lines, error, ranMs, unread } = await flown([42, 60], [17.9, 17.9, 6.8, 7], ['--smoke']);
+  assert.equal(error, undefined);
+  assert.deepEqual(unread, [], 'every scripted reading of the host was taken');
+  assert.ok(ranMs >= 250, `the retry waited: ${ranMs} ms`);
+  assert.deepEqual(
+    lines.filter(line => /^(smoke: harbour|harbour outbound)/.test(line)).map(line => line.replace(/waited \d+ s/, 'waited N s')),
+    [
+      'harbour outbound: 42.0 presented FPS, 23.8 ms p99, 90 missed 60 Hz refreshes',
+      SLOW,
+      'smoke: harbour waited N s for the host to fall under 7.5: flown once more at host load 6.8 of 15 cores',
+      'harbour outbound: 60.0 presented FPS, 16.7 ms p99, 0 missed 60 Hz refreshes',
+    ],
+  );
+  assert.equal(lines.at(-1), 'smoke: all 1 short flight leg(s) passed');
+});
+
+test('a slow smoke leg that stays slow fails with the host load of each flight in its message', async () => {
+  const { lines, error, ranMs, unread } = await flown([42, 36], [17.9, 17.9, 22.4, 22.9], ['--smoke']);
+  assert.deepEqual(unread, [], 'every scripted reading of the host was taken');
+  assert.ok(ranMs >= 250, `the retry waited: ${ranMs} ms`);
+  assert.equal(
+    error?.message,
+    'harbour outbound: below 55 presented FPS (42.0, 36.0)\nsmoke: host load after each flight: harbour 17.9, 22.9 of 15 cores',
+  );
+  assert.equal(
+    lines.find(line => line.includes('slow on try 1')),
+    SLOW,
+  );
+  assert.match(
+    lines.find(line => line.includes('once more at')),
+    /^smoke: harbour waited \d+ s for the host to fall under 7\.5, and gave up: flown once more at host load 22\.4 of 15 cores$/,
+  );
+});
+
+test('with no wait allowed a retry flies at once and still names the load', async () => {
+  const { lines, error, ranMs, unread } = await flown([42, 36], [17.9, 17.9, 22.9], ['--smoke'], '0');
+  assert.deepEqual(unread, [], 'every scripted reading of the host was taken');
+  assert.ok(ranMs < 250, `nothing was waited: ${ranMs} ms`);
+  assert.ok(error);
+  assert.equal(
+    lines.find(line => line.includes('once more at')),
+    'smoke: harbour flown once more at host load 17.9 of 15 cores',
+  );
+});
+
+test('a guard flies a failed route once more on both builds after the wait, naming the load of each flight', async () => {
+  // flights: main, lane, then the retry's lane and main; the host is loaded from the lane's first flight on
+  const { lines, error, ranMs, unread } = await flown(
+    [60, 42, 60, 60],
+    [2.1, 17.9, 17.9, 22.4, 22.6, 22.9],
+    ['--guard', '--chrome', 'http://main.test/'],
+  );
+  assert.equal(error, undefined);
+  assert.deepEqual(unread, [], 'every scripted reading of the host was taken');
+  assert.ok(ranMs >= 250, `the retry waited: ${ranMs} ms`);
+  const said = lines.filter(line => line.startsWith('guard:') && !/: FPS /.test(line));
+  assert.deepEqual(
+    said.map(line => line.replace(/waited \d+ s/, 'waited N s')),
+    [
+      'guard: reference harbour http://main.test/',
+      'guard: candidate harbour http://lane.test/',
+      'guard: harbour failed a leg: each flown once more alone before the guard judges (host load after each flight: harbour lane 17.9 / main 2.1 of 15 cores)',
+      'guard: harbour waited N s for the host to fall under 7.5, and gave up: flown once more at host load 22.4 of 15 cores',
+      'guard: candidate harbour pass 2 of 2 http://lane.test/',
+      'guard: reference harbour pass 2 of 2 http://main.test/',
+      'guard: all 2 flight legs passed',
+    ],
+  );
+});
