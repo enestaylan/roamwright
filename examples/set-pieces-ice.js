@@ -5,6 +5,7 @@ import {
   buildFreezingSheet,
   buildFrozenHerd,
   buildIceCrevasse,
+  buildPressureRidgeBlocks,
   freezeShareAt,
   mulberry32,
   planFreezingWater,
@@ -96,7 +97,35 @@ export function buildIceSetPieces({ worldGroup, groundAt, iceMaterials, poolMat,
 
   const floorMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.08 });
   const herdMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.06 });
+  // Pressure ridges on the sheet about the crevasse: faults of their own courses along and across it, each a broken wall of
+  // upthrust slabs that scatters towards its end, kept off the tarn's water and the trench.
+  const ridgeGb = new GeometryBuilder();
+  buildPressureRidgeBlocks(
+    [
+      { from: [CREVASSE.x - 30, CREVASSE.z - 15], to: [CREVASSE.x + 32, CREVASSE.z - 27], bend: 0.1 },
+      { from: [CREVASSE.x - 12, CREVASSE.z - 29], to: [CREVASSE.x + 36, CREVASSE.z - 13], bend: 0.12 },
+      { from: [CREVASSE.x - 28, CREVASSE.z + 20], to: [CREVASSE.x + 20, CREVASSE.z + 12], bend: 0.1 },
+    ],
+    ridgeGb,
+    { x: 0, z: 0 },
+    groundAt,
+    random,
+    {
+      size: [1.2, 4.2],
+      width: 6,
+      perMetre: 3,
+      wallShare: 0.6,
+      holdAt: (x, z) =>
+        Math.hypot((x - FREEZE_TARN.x) / 17, (z - FREEZE_TARN.z) / 13.5) < 1.2 ||
+        Math.abs(z - CREVASSE.z) > 24 ||
+        Math.abs(z - CREVASSE.z) < 11 ||
+        Math.abs(x - CREVASSE.x) > 44
+          ? 0
+          : 1,
+    },
+  );
   crevInto.solid.mesh(iceMaterials.opaque, group).receiveShadow = false;
+  ridgeGb.mesh(iceMaterials.opaque, group).receiveShadow = false;
   crevInto.snow.mesh(iceMaterials.opaque, group);
   crevInto.pane.mesh(iceMaterials.clear, group, false);
   crevInto.pillars.mesh(iceMaterials.clear, group, false);
@@ -161,6 +190,10 @@ export function buildIceSetPieces({ worldGroup, groundAt, iceMaterials, poolMat,
       crevasse: {
         eye: [CREVASSE.x - 6, crevSurfaceY - 4.8, CREVASSE.z - 4.7],
         target: [CREVASSE.x + 1, crevSurfaceY - 7.1, CREVASSE.z + 6],
+      },
+      ridges: {
+        eye: [CREVASSE.x - 62, crevSurfaceY + 26, CREVASSE.z + 52],
+        target: [CREVASSE.x + 6, crevSurfaceY - 2, CREVASSE.z - 12],
       },
       freeze: {
         eye: [FREEZE_TARN.x - 18, tarnY + 10.5, FREEZE_TARN.z + 23],

@@ -1,33 +1,10 @@
-import { BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, LatheGeometry, Vector2 } from 'three';
+import { IcosahedronGeometry, LatheGeometry, Vector2 } from 'three';
 import { lerp, TAU } from '../math/scalar.js';
 import { mulberry32 } from '../math/random.js';
 import { addLeafSpray, addLimb, addShape, shapeParts } from './foliage.js';
 import { addLeafCards } from './leaf-cards.js';
+import { addNeedleFeather, addNeedleSprays, NEEDLE_PLATES, needlePlateAlong } from './needle-sprays.js';
 import { TRS } from './primitives.js';
-
-// Joined sprays along one bough. Its overlapping, drooping fans leave small
-// gaps between the tips while the rachis stays continuous right to the leader.
-function needleBranch(fans) {
-  const points = [];
-  for (let i = 0; i < fans; i++) {
-    const t = i / fans,
-      end = (i + 1) / fans;
-    const width = 0.21 * (1 - 0.72 * t);
-    for (const side of [-1, 1]) {
-      const offset = side * 0.022;
-      const a = [t, 0.05 * Math.sin(t * Math.PI), 0];
-      const b = [Math.min(1, end + 0.1 + offset), -width * 0.65, side * width];
-      const c = [Math.min(1, t + 0.063), -width * 0.32, side * width * 0.67];
-      const d = [end, 0.04 * Math.sin(end * Math.PI), 0];
-      const vertices = side > 0 ? [a, c, b, a, b, d] : [a, b, c, a, d, b];
-      for (const point of vertices) points.push(...point);
-    }
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
-  geometry.computeVertexNormals();
-  return geometry;
-}
 
 // The buttresses rise out of the same fluted surface as the trunk. A short
 // buried skirt closes the uphill and downhill sides on uneven forest ground.
@@ -64,7 +41,9 @@ function redwoodBole(height, radius, turn, segments) {
 // scars of old branches on its paper bark.
 const BIRCH_LEAVES = { leaf: 'round', card: 0.36, density: 0.65, droop: 0.6 },
   BIRCH_FAR = { leaf: 'round', card: 0.95, density: 0.9, droop: 0.6 },
-  BARK_SCAR = new IcosahedronGeometry(0.5, 0);
+  BARK_SCAR = new IcosahedronGeometry(0.5, 0),
+  // a far redwood plate's colour beside the near sprays' tone: they are lit through their cut and yellower in the sun
+  FAR_REDWOOD_LIGHT = [1.05, 1.12, 0.8];
 
 /**
  * Grow a mature redwood or a silver birch rooted at the origin. Both levels share
@@ -84,8 +63,6 @@ export function montaneTree(species, variant, { barkTint, crownTint, seed = 0 })
   const bark = barkTint(giant ? 0x674e40 : 0xbab9ab);
   const scar = barkTint(0x564f47);
   const leaf = crownTint(giant ? 0x3a5040 : 0x718155);
-  const coarse = giant ? needleBranch(4) : null;
-  const spray = giant ? needleBranch(8) : null;
   const shade = crownTint(giant ? 0x465c48 : 0x768453);
   const limb = (a, b, r, tip, sides = 5) => {
     addLimb(near, a, b, r, tip, sides, bark);
@@ -133,19 +110,33 @@ export function montaneTree(species, variant, { barkTint, crownTint, seed = 0 })
       const width = reach * (giant ? 1.05 : 0.94);
       limb(from, tip, reach * (giant ? 0.055 : 0.027), 0.018);
       if (giant) {
+        // a bough's sprays as flat plates of needle cards (needle-sprays.js): its middle one shaded, the two beside it lit; the
+        // far tree's one solid plate of the same reach and outline, ragged at its rim (a wood of them is drawn by the hundred)
         const length = reach * 1.26;
-        addShape(far, coarse, TRS(...from, length, length * 0.9, length * 1.42, -a), leaf, 1);
+        addNeedleFeather(far, needlePlateAlong(from, a, length, length * 0.62, 0.2 + length * 0.07, 0.12), leaf, {
+          random,
+          taper: NEEDLE_PLATES.redwood.taper,
+          light: FAR_REDWOOD_LIGHT,
+          droop: 0.5,
+        });
         for (const side of [-1, 0, 1]) {
           const f = side === 0 ? 0.12 : 0.19 + random() * 0.16;
           const L = length * (side === 0 ? 0.95 : 0.7);
           const azimuth = a + side * (0.24 + random() * 0.21);
-          addShape(
-            near,
-            spray,
-            TRS(from[0] + x * f, lerp(from[1], tip[1], f), from[2] + z * f, L, L * 1.3, L * 1.25, -azimuth, 0, (random() - 0.47) * 0.25),
-            side === 0 ? shade : leaf,
-            1,
+          const m = needlePlateAlong(
+            [from[0] + x * f, lerp(from[1], tip[1], f), from[2] + z * f],
+            azimuth,
+            L,
+            L * 0.55,
+            0.16 + L * 0.06,
+            0.1 + (random() - 0.47) * 0.25,
           );
+          addNeedleSprays(near, m, side === 0 ? shade : leaf, {
+            ...NEEDLE_PLATES.redwood,
+            wood: bark,
+            twig: 0.02,
+            seed: 612 + variant * 97 + j * 61 + i * 3 + side,
+          });
         }
         continue;
       }

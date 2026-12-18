@@ -120,7 +120,17 @@ const byte = v => Math.min(255, Math.max(0, Math.round(v)));
 const channel = c => Math.max(1, Math.min(63, Math.round(Math.sqrt(Math.max(0, c)) * 63)));
 
 /**
- * One far part's window dressing as the four floats of its instance attribute (each a whole number under 2^24, exact).
+ * The instance attributes a far wall carries its dressing in, each [name, floats]: {@link packFarDress}'s numbers in this order
+ * (`aDress`, the house's key, shutters, layout, door and shares; `aDressFront`, its windows' size and its front's openings).
+ */
+export const FAR_DRESS_ATTRIBUTES = Object.freeze([
+  ['aDress', 4],
+  ['aDressFront', 1],
+]);
+
+/**
+ * One far part's window dressing as the five floats of its instance attributes ({@link FAR_DRESS_ATTRIBUTES}; each a whole number
+ * under 2^24, exact).
  * @param {object} d
  * @param {number} d.key - The house's key ({@link dressKey}).
  * @param {number} [d.layout] - {@link DRESS_LAYOUT}.
@@ -135,7 +145,12 @@ const channel = c => Math.max(1, Math.min(63, Math.round(Math.sqrt(Math.max(0, c
  * @param {number} [d.lit=0.32] - The share of windows lit at night.
  * @param {number} [d.shareA=0] - A courtyard house's share of upper windows screened; a body house's side windows left out.
  * @param {number} [d.shareB=0] - A body house's windows left out on every face.
- * @returns {number[]} [x, y, z, w].
+ * @param {number[] | null} [d.window] - A body house's windows, [width, height] in metres (to 2.55; none: the wall material's).
+ * @param {boolean} [d.center=false] - A body house's door in the middle column of its front, which has an odd number of them.
+ * @param {boolean} [d.bay=false] - Its door a loading bay's cart door, with a loft door over it in the top storey.
+ * @param {boolean} [d.arch=false] - A carriage arch through its ground floor, front to back, with no windows beside it.
+ * @param {boolean} [d.lite=false] - Its back and sides' windows plain: one mullion, no curtains or inner shutters.
+ * @returns {number[]} [x, y, z, w, front].
  */
 export function packFarDress({
   key,
@@ -151,6 +166,11 @@ export function packFarDress({
   lit = 0.32,
   shareA = 0,
   shareB = 0,
+  window = null,
+  center = false,
+  bay = false,
+  arch = false,
+  lite = false,
 }) {
   const colour =
     (shutters ? channel(shutters[0]) | (channel(shutters[1]) << 6) | (channel(shutters[2]) << 12) : 0) |
@@ -164,16 +184,23 @@ export function packFarDress({
     (byte(floor * 10) << 11) |
     (Math.min(31, Math.max(0, doorBay | 0)) << 19);
   const w = shareStep(lit) | (shareStep(shareA) << 7) | (shareStep(shareB) << 14);
-  return [key & 0xffffff, colour, z, w];
+  const front =
+    (window ? byte(window[0] * 100) | (byte(window[1] * 100) << 8) : 0) |
+    ((center ? 1 : 0) << 16) |
+    ((bay ? 1 : 0) << 17) |
+    ((arch ? 1 : 0) << 18) |
+    ((lite ? 1 : 0) << 19);
+  return [key & 0xffffff, colour, z, w, front];
 }
 
 /**
  * A far part's dressing read back from {@link packFarDress}'s floats (as the facade shader reads it).
- * @param {number[]} v - [x, y, z, w].
+ * @param {number[]} v - [x, y, z, w, front].
  * @returns {object} `key`, `layout`, `shutters` (linear colour or null), `storeys`, `floor`, `doorFace`, `doorBay`, `shop`, `wood`,
- * `blank`, and the shares as thresholds: `litStep`, `stepA`, `stepB`.
+ * `blank`, the shares as thresholds (`litStep`, `stepA`, `stepB`), `window` ([width, height] or null), `center`, `bay`, `arch`
+ * and `lite`.
  */
-export function unpackFarDress([x, y, z, w]) {
+export function unpackFarDress([x, y, z, w, front = 0]) {
   const c = k => ((y >> (6 * k)) & 63) / 63;
   return {
     key: x,
@@ -189,6 +216,11 @@ export function unpackFarDress([x, y, z, w]) {
     litStep: w & 127,
     stepA: (w >> 7) & 127,
     stepB: (w >> 14) & 127,
+    window: front & 0xffff ? [(front & 255) / 100, ((front >> 8) & 255) / 100] : null,
+    center: !!((front >> 16) & 1),
+    bay: !!((front >> 17) & 1),
+    arch: !!((front >> 18) & 1),
+    lite: !!((front >> 19) & 1),
   };
 }
 

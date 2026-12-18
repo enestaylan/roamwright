@@ -140,7 +140,7 @@ echo "$NAME: make$MAKE_ARGS for $TREE in $HOST:~/$DIR"
 
 # ── Send ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ssh -o BatchMode=yes "$HOST" "mkdir -p ~/$DIR/.remote-make ~/$BUILDS/passed ~/$BUILDS/bin" || exit 1
-excludes="--exclude=.git --exclude=node_modules --exclude=.venv --exclude=/.agents_run --exclude=/.site --exclude=/.remote-make"
+excludes="--exclude=.git --exclude=node_modules --exclude=.venv --exclude=/.agents_run --exclude=/.site --exclude=/.remote-make --exclude=/.vercel" # .vercel: deploy settings and their temp files, never built; one vanishing mid-copy failed a publish
 for out in $BACK; do excludes="$excludes --exclude=/$out"; done
 rsync -a --delete $excludes "$TREE/" "$HOST:$DIR/" || exit 1
 if [ -n "$pinned" ]; then

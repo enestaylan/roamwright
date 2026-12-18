@@ -7,6 +7,7 @@ import {
   DRESS_SALT,
   dressKey,
   dressRoll,
+  FAR_DRESS_ATTRIBUTES,
   NO_DOOR_FACE,
   packFarDress,
   ROOF_ROOM,
@@ -68,6 +69,16 @@ test("a far wall's dressing packs into four floats exact under 2^24 and reads ba
   assert.equal(d.litStep, shareStep(0.3));
   assert.equal(d.stepA, shareStep(0.4));
   for (let c = 0; c < 3; c++) assert.ok(Math.abs(d.shutters[c] - [0.03, 0.07, 0.06][c]) < 0.01);
+  assert.deepEqual([d.window, d.center, d.bay, d.arch, d.lite], [null, false, false, false, false], 'no size or front of its own');
+  // a body house's window size (cm) and its front's openings ride in the fifth number
+  const front = packFarDress({ key: 2, layout: DRESS_LAYOUT.body, window: [0.89, 2.2], center: true, bay: true, arch: true, lite: true });
+  assert.equal(
+    front.length,
+    FAR_DRESS_ATTRIBUTES.reduce((n, [, size]) => n + size, 0),
+  );
+  for (const v of front) assert.ok(Number.isInteger(v) && v >= 0 && v < 2 ** 24 && Math.fround(v) === v);
+  const f = unpackFarDress(front);
+  assert.deepEqual([f.window, f.center, f.bay, f.arch, f.lite], [[0.89, 2.2], true, true, true, true]);
   assert.equal(unpackFarDress(packFarDress({ key: 1 })).shutters, null, 'no shutters');
   assert.equal(unpackFarDress(packFarDress({ key: 1 })).doorFace, NO_DOOR_FACE);
 });
@@ -171,4 +182,43 @@ test('a house chooses its windows by its rolls: the same seed the same windows, 
       shellBare = bare.housesFromSpecs([s], [], { lean: true, kinds: SHELL }).kits[wood].position.length / 3;
     assert.ok(shell > shellBare, `${form}: shutters in the shell (${shell} > ${shellBare})`);
   }
+});
+
+// A body house's far wall: dressed as the body its form lays, with that body's own options (house-kit-forms.js's bodyOf).
+test("a body house's far wall follows the body its form lays: storeys, door, shop, window size and its front's openings", () => {
+  const style = { ...STYLE, windowW: 0.75, windowH: 1.1, shops: 1 };
+  const kit = createHouseKit({ shapes, styles: { town: style } });
+  const base = court({ form: 'gable', n: undefined, h: 9.2, party: [0, 0, 0], shop: undefined, doorK: undefined });
+  const gable = unpackFarDress(kit.farDress(base, 0, 1.8));
+  assert.equal(gable.layout, DRESS_LAYOUT.body);
+  assert.equal(gable.storeys, 3, 'storeys as kitBody counts them, from the height and the style');
+  assert.deepEqual(gable.window, [0.75, 1.1], "the style's windows, whatever the wall's material knows");
+  assert.equal(gable.stepA, shareStep(0.4));
+  // a square tower: its body four fifths of the footprint and three metres taller, plain (no shop), few side windows, its door
+  // rolled whatever the spec says
+  const tower = unpackFarDress(kit.farDress({ ...base, form: 'tower', shop: true, doorCol: 5 }, 0, 1.8));
+  assert.equal(tower.storeys, Math.round((base.h + 3) / style.storey));
+  assert.equal(tower.shop, false);
+  assert.equal(tower.stepA, shareStep(0.15));
+  assert.notEqual(tower.doorBay, 5, 'the tower rolls its own door column');
+  assert.equal(unpackFarDress(kit.farDress({ ...base, form: 'dome', shop: true }, 0, 1.8)).shop, false, 'a domed building is plain');
+  // a door in the middle, a loading bay, a carriage arch and plain backs, each as the spec asks the body for
+  const front = unpackFarDress(kit.farDress({ ...base, center: true, loadingBay: true, lite: true }, 0, 1.8));
+  assert.deepEqual([front.center, front.bay, front.arch, front.lite], [true, true, false, true]);
+  const arch = unpackFarDress(kit.farDress({ ...base, arch: true, loadingBay: true }, 0, 1.8));
+  assert.deepEqual([arch.arch, arch.bay, arch.doorFace], [true, false, NO_DOOR_FACE], 'an arch takes the bay');
+  // a form that lays no body the far wall can follow is not dressed
+  assert.equal(kit.farDress({ ...base, form: 'round' }), null);
+});
+
+test("a far square tower in a planned town is dressed as the kit's tower", () => {
+  const kit = createHouseKit({ shapes, styles: { town: STYLE } });
+  const added = [];
+  const town = { add: (...a) => (added.push(a), ['box', added.length - 1]) };
+  const { farHouse } = createTownHouses({ dressOf: kit.farDress });
+  const s = court({ form: 'tower', pitched: true, n: undefined, rise: 2 });
+  farHouse(town, s, s.x, s.y, s.z, s.rot);
+  const wall = added.find(a => a[0] === 'box');
+  assert.ok(wall[12], 'the tower wall carries its dressing');
+  assert.equal(unpackFarDress(wall[12]).stepA, shareStep(0.15));
 });
