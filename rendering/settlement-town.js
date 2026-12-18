@@ -7,7 +7,7 @@ import { TRS } from '../geometry/primitives.js';
 import { createInstanceVisibility } from '../geometry/instance-visibility.js';
 import { DRUM_DRESS_ATTRIBUTE, FAR_DRESS_ATTRIBUTES } from '../geometry/window-dress.js';
 
-const DRESSED = FAR_DRESS_ATTRIBUTES.length; // the numbers of a dressing that every dressed wall carries
+const DRESSED = FAR_DRESS_ATTRIBUTES.reduce((n, [, size]) => n + size, 0); // the numbers every dressed wall carries
 const DRESS_NAMES = new Set([...FAR_DRESS_ATTRIBUTES, DRUM_DRESS_ATTRIBUTE].map(([name]) => name));
 
 /** The kinds of a town's parts, each one of the unit shapes; a box, a drum and a round tower's drum of sixteen facets are walls. */
@@ -109,7 +109,7 @@ export function createTowns({ shapes, farMaterial, gableMaterial, towns = [] }) 
                 for (let c = 0; c < size; c++) dress[a][n * size + c] = b.dress[from + c] ?? 0;
                 from += size;
               }
-              for (let c = 0; c < drumSize; c++) drum[n * drumSize + c] = b.dress[DRESSED + c] ?? 0;
+              if (drum) for (let c = 0; c < drumSize; c++) drum[n * drumSize + c] = b.dress[DRESSED + c] ?? 0;
             }
             slots[i] = { show: null, id: n++ };
           }

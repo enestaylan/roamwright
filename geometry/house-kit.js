@@ -217,7 +217,7 @@ export function createHouseKit({
         floor,
         storeys: s.n ?? 1,
       };
-    if (form === forms.courtyard && part === ROOF_ROOM.part)
+    if (!s.hex && form === forms.courtyard && part === ROOF_ROOM.part)
       return packFarDress({ ...common, layout: DRESS_LAYOUT.room, storeys: 1, doorFace: 0 });
     if (part === ROOF_ROOM.part) return null; // only a courtyard house builds a room on its roof near
     const drum = form.drumOf?.(s);

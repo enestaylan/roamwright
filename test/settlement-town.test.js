@@ -131,7 +131,10 @@ test("a town's walls carry a round tower's openings only on the meshes where one
   town.build(parent);
   const [box, drums] = town.meshes,
     names = geometry => Object.keys(geometry.attributes).filter(name => name !== 'position');
-  assert.deepEqual([box.geometry.attributes.position, drums.geometry.attributes.position], [shapes.box, shapes.cyl16]);
+  assert.deepEqual(
+    [box.geometry.attributes.position, drums.geometry.attributes.position],
+    [shapes.box.attributes.position, shapes.cyl16.attributes.position],
+  );
   assert.deepEqual(names(box.geometry), ['aDress', 'aDressFront'], 'no wall of the boxes is a drum: its mesh holds no openings');
   assert.deepEqual(names(drums.geometry), ['aDress', 'aDressFront', 'aDressDrum']);
   assert.deepEqual(

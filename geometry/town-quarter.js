@@ -54,7 +54,7 @@ export function distantRoofs(town, { shapes = defaultUnitShapes(), transform = T
     ['gable', shapes.gable],
     ['pyr', shapes.pyr],
   ]) {
-    for (const b of town.items[kind]) {
+    for (const b of town.items[kind] ?? []) {
       roofs.add(shape, b.col, transform(b.x, b.y, b.z, b.sx, b.sy, b.sz, b.ry));
     }
   }

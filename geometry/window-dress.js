@@ -324,7 +324,7 @@ export function unpackDrumDress([a, b, c]) {
       lights.push(
         light
           ? light + 1
-          : i === 0 && q > 0 && !((c >> (DRUM_DRESS_BITS.stands + q - 1)) & 1)
+          : i === 0 && (q === 0 || !((c >> (DRUM_DRESS_BITS.stands + q - 1)) & 1))
             ? DRUM_WINDOW_LIGHT.none
             : DRUM_WINDOW_LIGHT.dark,
       );

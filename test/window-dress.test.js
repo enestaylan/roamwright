@@ -105,7 +105,10 @@ test("a far wall's dressing packs into four floats exact under 2^24 and reads ba
 
 test("a drum's openings pack into three floats exact under 2^24 and read back", () => {
   const lights = [];
-  for (let i = 0; i < 8; i++) for (let q = 0; q < 4; q++) lights.push(i === 0 && q === 2 ? DRUM_WINDOW_LIGHT.none : (i * 4 + q) % 5);
+  // above the ground storey every window stands, dark or lit; on it the door's place is none and the windows stand by halves
+  for (let i = 0; i < 8; i++)
+    for (let q = 0; q < 4; q++)
+      lights.push(i > 0 ? 1 + ((i * 4 + q) % 4) : q === 0 || q === 2 ? DRUM_WINDOW_LIGHT.none : 1 + ((q + 1) % 3));
   const packed = packDrumDress({ first: 13, lights });
   assert.equal(packed.length, DRUM_DRESS_ATTRIBUTE[1]);
   for (const v of packed) assert.ok(Number.isInteger(v) && v >= 0 && v < 2 ** 24 && Math.fround(v) === v);
@@ -331,12 +334,16 @@ function nearWindows(kit, spec) {
 
 test("a round tower's far drum carries the openings its near build draws: every window's facet and light, and the door's", () => {
   const kit = createHouseKit({ shapes, styles: { town: STYLE } });
+  let standing = 0,
+    lit = 0,
+    least = 0;
   for (const [seed, w, h, litP] of [
     [4242, 9, 6, 0.32],
     [99, 14, 5.2, 0.9],
     [7, 5.5, 13, 0],
     [31337, 20, 1.5, 0.32],
   ]) {
+    least += 4 * Math.max(2, Math.round((h + 5) / 3.3)) - 4; // every window above the ground storey, and no fewer than one beside the door
     const spec = {
       x: 3,
       y: 0,
@@ -363,8 +370,6 @@ test("a round tower's far drum carries the openings its near build draws: every 
       [DRESS_SHAPE.drum, DRESS_LAYOUT.body, Math.max(2, Math.round((h + 5) / 3.3)), 0, 0, null],
     );
     assert.equal(near.has(plan.first), false, 'the door stands where the lowest ring would start');
-    let standing = 0,
-      lit = 0;
     for (let i = 0; i < d.storeys; i++)
       for (let q = 0; q < 4; q++) {
         const light = plan.lights[i * 4 + q],
@@ -377,8 +382,8 @@ test("a round tower's far drum carries the openings its near build draws: every 
         if (light) standing++;
         if (light > 1) lit++;
       }
-    assert.ok(standing >= 3 * d.storeys && lit >= (litP ? 1 : 0), `${standing} windows stand, ${lit} lit`);
   }
+  assert.ok(standing >= least && lit >= 6 && lit < standing, `${standing} windows stand, ${lit} lit`);
 });
 
 test("a tower of six faces dresses each face as its near build lays it: the front's rolls on every face, the door on the front, a side's share left out", () => {
@@ -410,7 +415,7 @@ test("a far round tower in a planned town is the near tower's drum under its con
     cone = added.find(a => a[0] === 'cone');
   assert.ok(drum && cone, 'a drum and a cone');
   assert.equal(drum[7], s.rot, 'the drum is turned as the house is: its windows keep the near bearings');
-  assert.equal(drum[4], s.h + 5 + 1.8 + 0.5, "from under the ground to the tower's top");
+  assert.ok(Math.abs(drum[5] - (s.h + 5 + 1.8 + 0.5)) < 1e-9, "from under the ground to the tower's top");
   assert.equal(unpackFarDress(drum[12]).shape, DRESS_SHAPE.drum);
   assert.equal(drum[12].length, 8);
 });
