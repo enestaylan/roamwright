@@ -6,6 +6,33 @@
 
 import * as THREE from 'three';
 import { mappedRoom } from './interior-mapping.js';
+import { glslFloat, glslVec3 } from './glsl-literal.js';
+
+/**
+ * An unlit pane, as the kit's glass and a far wall's windows (surface-snippets.js's facadeColorGLSL) both draw it: its colour
+ * under diffuse light; the sky it mirrors and how much of that mirror it shows, looked at straight and at a slant; and how the
+ * mirror's light falls from the zenith to the horizon, and from there down the lane and the walls across it.
+ */
+export const PANE = Object.freeze({
+  colour: Object.freeze([0.022, 0.03, 0.04]),
+  sky: Object.freeze([0.5, 0.62, 0.78]),
+  mirror: Object.freeze({ headOn: 0.06, edge: 0.66 }),
+  high: Object.freeze([1.35, 0.8]), // the mirror's light toward the zenith, and at the horizon
+  low: Object.freeze([0.55, 0.16]), // and under the horizon, at it and `reach` below
+  reach: 0.25,
+});
+/**
+ * The mirror of {@link PANE} for a material that keeps how much of a pane each pixel shows (`gGlass`, a far wall's facade): GLSL
+ * functions `paneMirror(normal)` and `paneShare(normal)`, the sky a pane mirrors on a face of that view-space normal, and the
+ * share of it the pane shows. Reads `vViewPosition` and `viewMatrix`.
+ */
+export const PANE_MIRROR_GLSL = `/* glsl */
+vec3 paneMirror(vec3 n) {
+  float ry = (vec4(reflect(normalize(vViewPosition), normalize(n)), 0.0) * viewMatrix).y;
+  return ${glslVec3(PANE.sky)} * (ry > 0.0 ? mix(${glslFloat(PANE.high[0])}, ${glslFloat(PANE.high[1])}, sqrt(ry)) : mix(${glslFloat(PANE.low[0])}, ${glslFloat(PANE.low[1])}, smoothstep(0.0, ${glslFloat(PANE.reach)}, -ry)));
+}
+float paneShare(vec3 n) { return ${glslFloat(PANE.mirror.headOn)} + ${glslFloat(PANE.mirror.edge)} * pow(1.0 - abs(dot(normalize(vViewPosition), normalize(n))), 4.0); }
+`;
 
 /**
  * Default interior-mapping shading body used by `createFacadeGlassMaterial` inside `mappedRoom(...)`:
@@ -52,7 +79,7 @@ export function createFacadeGlassMaterial({
   cacheKey = 'kitglass-rooms',
 } = {}) {
   const uNight = uniforms.uNight ?? { value: 0 };
-  const uSky = uniforms.uSky ?? { value: new THREE.Color(0.5, 0.62, 0.78) };
+  const uSky = uniforms.uSky ?? { value: new THREE.Color(...PANE.sky) };
   const uLitShare = uniforms.uLitShare ?? { value: 1 };
   const roomBehind = mappedRoom({ dimensions: roomDimensions, shade: roomShade });
 
@@ -81,7 +108,7 @@ export function createFacadeGlassMaterial({
           door = step(-11.5, litStep) * step(litStep, -0.5);
         litStep += 11.0 * door;
         litC.g += 0.275 * litC.r * door;
-        diffuseColor.rgb = mix(mix(vec3(0.022, 0.03, 0.04), vec3(0.045, 0.036, 0.025), door), flC * 0.4, fl);`,
+        diffuseColor.rgb = mix(mix(${glslVec3(PANE.colour)}, vec3(0.045, 0.036, 0.025), door), flC * 0.4, fl);`,
       )
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 1.0, door);')
       .replace(
@@ -92,12 +119,12 @@ export function createFacadeGlassMaterial({
         // what the pane mirrors, by where its reflection looks (in the world): the sky brightening to its horizon, and under the
         // horizon the lane and the walls across it, so an upper window seen from the street is dark and a pane is never one colour
         float ry = (vec4(reflect(normalize(vViewPosition), normalize(vNormal)), 0.0) * viewMatrix).y;
-        vec3 mirrored = ry > 0.0 ? uSky * mix(1.35, 0.8, sqrt(ry)) : uSky * mix(0.55, 0.16, smoothstep(0.0, 0.25, -ry));
+        vec3 mirrored = ry > 0.0 ? uSky * mix(${glslFloat(PANE.high[0])}, ${glslFloat(PANE.high[1])}, sqrt(ry)) : uSky * mix(${glslFloat(PANE.low[0])}, ${glslFloat(PANE.low[1])}, smoothstep(0.0, ${glslFloat(PANE.reach)}, -ry));
         float on = step(fract(litStep * 0.618034 + 0.07), uLitShare);
         // the room is worked out only for a lit pane at night, where the rooms are larger than a few pixels (fwidth outside the branch)
         float fine = length(fwidth(vViewPosition)) / ROOM.x;
         vec3 room = on * uNight > 0.01 && fine < 0.3 ? roomBehind(fine) : vec3(1.0);
-        totalEmissiveRadiance += mix(litC * room * (0.015 + 1.3 * uNight) * on + mirrored * (0.06 + 0.66 * fr) * (1.0 - door), mix(flC * 1.6, litC * 1.515, uNight), fl);`,
+        totalEmissiveRadiance += mix(litC * room * (0.015 + 1.3 * uNight) * on + mirrored * (${glslFloat(PANE.mirror.headOn)} + ${glslFloat(PANE.mirror.edge)} * fr) * (1.0 - door), mix(flC * 1.6, litC * 1.515, uNight), fl);`,
       );
   };
   material.customProgramCacheKey = () => cacheKey;
