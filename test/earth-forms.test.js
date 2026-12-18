@@ -129,29 +129,20 @@ test('earthRowArrays merges row strips into smooth upward-wound indexed geometry
   assert.equal(empty.index.length, 0);
 });
 
-test('a water over a form takes what it covers, settles what it leaves clear of the ground, and leaves the dry part as it was', () => {
+test('a water over a form dives it into the land: as laid on dry ground, never raised, taken at the shore, and the dry part as it was', () => {
   // a plain falling from 6 m at z = 0 to -2 m at z = 80
   const slope = (x, z) => 6 - z * 0.1,
     rows = rampRows({ from: [0, 0], to: [0, 60], wide: [12, 20], level: [8, 0], ground: slope }),
     dry = rows.map(row => row.map(p => p[1])),
-    { reach, shore, clear, deep } = EARTH_FORM.drown,
+    { reach, shore, deep } = EARTH_FORM.drown,
     water = drowning(rows, { ground: slope });
   assert.equal(water.at(0), rows, 'the rows themselves, drowned in place');
   rows.forEach((row, i) =>
     row.forEach((p, j) => {
-      const g = slope(p[0], p[2]),
-        rise = g; // the water stands at 0
-      if (rise >= reach) assert.equal(p[1], dry[i][j], 'dry ground: as it was laid');
-      else {
-        // near the water a corner either stands clear of the ground or lies deep under it: never a skin the ground's mesh can show through
-        assert.ok(
-          p[1] - g >= clear - 1e-9 || g - p[1] >= deep - 1e-9,
-          `corner ${i},${j} stands ${(p[1] - g).toFixed(3)} m over the ground`,
-        );
-        assert.ok(p[1] <= dry[i][j] + 1e-12, 'it is never raised');
-        if (rise <= shore || p[1] - g < clear) assert.ok(Math.abs(p[1] - (g - deep)) < 1e-9, 'taken: deep under the ground');
-        else assert.ok(p[1] - g < dry[i][j] - g + 1e-12, 'settled: no more of its height than it was laid with');
-      }
+      const g = slope(p[0], p[2]); // the water stands at 0
+      if (g >= reach) assert.equal(p[1], dry[i][j], 'dry ground: as it was laid');
+      else assert.ok(p[1] <= dry[i][j] + 1e-12, 'it is never raised');
+      if (g <= shore) assert.ok(Math.abs(p[1] - (g - deep)) < 1e-9, 'at the shore: taken, deep under the ground');
     }),
   );
   assert.equal(rows[0][3][1], dry[0][3], 'the head, high and dry, is untouched');
@@ -175,64 +166,60 @@ test('a water over a form takes what it covers, settles what it leaves clear of 
   assert.equal(drowning([], { ground: slope }).at(0).length, 0);
 });
 
-test('a settling corner keeps a share of its height that eases from none at the shore to all at the reach', () => {
+test('a corner dives in one continuous fall: no jump between standing and taken, higher as the water is lower', () => {
   const flat = () => 10,
-    // a corner laid a metre over the flat ground, its row beside it
-    water = drowning(
-      [
-        [
-          [0, 11, 0],
-          [4, 11, 0],
-          [8, 11, 0],
-        ],
-      ],
-      { ground: flat },
-    ),
-    { reach, shore, deep } = EARTH_FORM.drown,
-    stand = rise => {
-      const [[, middle]] = water.at(10 - rise);
-      return middle[1] - 10;
-    };
-  assert.ok(Math.abs(stand(reach) - 1) < 1e-12, 'at the reach: all of its height');
-  assert.ok(stand(reach - 0.01) <= 1 && stand(reach - 0.01) > 0.99, 'easing in');
-  // half way a corner keeps half its height (an eased curve is symmetric about its middle)
-  assert.ok(Math.abs(stand((reach + shore) / 2) - 0.5) < 1e-9, `half way: ${stand((reach + shore) / 2)}`);
-  // a metre of height settles under EARTH_FORM.drown.clear before the shore, and is then taken rather than left as a skin
-  assert.ok(Math.abs(stand(shore) + deep) < 1e-9, 'at the shore: taken');
+    { reach, deep } = EARTH_FORM.drown,
+    // corners laid a hand's depth, a metre and a half over the ground, and one laid sunk at a form's edge
+    stand = (laid, rise) => drowning([[[0, 10 + laid, 0]]], { ground: flat }).at(10 - rise)[0][0][1] - 10;
+  for (const laid of [0.05, 0.25, 1.8, -0.45]) {
+    let last = -Infinity;
+    for (let rise = 0; rise <= reach + 1; rise += 0.01) {
+      const h = stand(laid, rise);
+      assert.ok(h >= last - 1e-9, `laid ${laid} over: a lower water never leaves it lower (rise ${rise.toFixed(2)})`);
+      assert.ok(Math.abs(h - last) < 0.12 || last === -Infinity, `laid ${laid} over: no jump at rise ${rise.toFixed(2)} (${last} to ${h})`);
+      last = h;
+    }
+    assert.ok(Math.abs(stand(laid, reach) - laid) < 1e-9, `laid ${laid} over: as laid at the reach`);
+    assert.ok(Math.abs(stand(laid, 0) + deep) < 1e-9, `laid ${laid} over: taken at the water`);
+  }
+  // a thin corner ends higher up the land than a tall one: it crosses the ground where its own height is spent
+  const crossing = laid => {
+    let rise = 0;
+    while (rise < reach && stand(laid, rise) < 0) rise += 0.01;
+    return rise;
+  };
+  assert.ok(crossing(0.25) > crossing(1.8), 'a toe ends higher than a crown');
+  assert.ok(crossing(1.8) > 0.3, 'and every form ends over the water');
 });
 
-test('a corner laid under clear over the ground is taken near the water, though the water has not risen to settle it', () => {
-  const flat = () => 10,
-    // a corner laid 0.2 m over the flat ground: a ramp's thin edge, on ground that will stand over the flood
-    corner = () => [
-      [
-        [0, 10.2, 0],
-        [4, 10.2, 0],
-        [8, 10.2, 0],
-      ],
-    ],
-    skin = (water = {}) => drowning(corner(), { ground: flat, ...water }),
-    { deep, reach } = EARTH_FORM.drown,
-    over = (water, rise) => {
-      const [[, middle]] = water.at(10 - rise);
-      return middle[1] - 10;
+test("a ramp laid in closer rows is dived along the ground's own contour: its edge follows it, not the rows", () => {
+  // a plain rising 1 m in 10 to the south, the water along its 4 m contour
+  const plain = (x, z) => 0.1 * z + 0.2 * Math.sin(x * 0.2),
+    cut = along => {
+      const rows = rampRows({ from: [0, 0], to: [0, 100], wide: [20, 40], level: [5, 3], ground: plain, along });
+      drowning(rows, { ground: plain }).at(4);
+      // where each column's surface crosses the ground: the ground's height there
+      const heights = [];
+      for (let j = 1; j < rows[0].length - 1; j++)
+        for (let i = 1; i < rows.length; i++) {
+          const a = rows[i - 1][j],
+            b = rows[i][j],
+            fa = a[1] - plain(a[0], a[2]),
+            fb = b[1] - plain(b[0], b[2]);
+          if (fa < 0 !== fb < 0) {
+            const t = fa / (fa - fb);
+            heights.push(plain(a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t));
+            break;
+          }
+        }
+      return Math.max(...heights) - Math.min(...heights);
     };
-  assert.ok(Math.abs(over(skin(), reach + 0.5) - 0.2) < 1e-9, 'by default only where the water has risen to settle it');
-  assert.ok(Math.abs(over(skin(), reach - 0.5) + deep) < 1e-9, 'within the reach: taken, thin as it is');
-  assert.ok(Math.abs(over(skin({ thin: 8 }), 5) + deep) < 1e-9, '5 m over the water, under a thin reach of 8: taken');
-  assert.ok(Math.abs(over(skin({ thin: 8 }), 9) - 0.2) < 1e-9, '9 m over the water: as it was laid');
-  const whole = () =>
-    drowning(
-      [
-        [
-          [0, 11.5, 0],
-          [4, 11.5, 0],
-          [8, 11.5, 0],
-        ],
-      ],
-      { ground: flat, thin: 8 },
-    );
-  assert.ok(Math.abs(over(whole(), 5) - 1.5) < 1e-9, 'a corner standing clear of the ground is not touched there');
+  assert.ok(cut(56) <= cut(EARTH_FORM.rampAlong) + 1e-9, 'closer rows end the ramp along a contour at least as even');
+  assert.equal(
+    rampRows({ from: [0, 0], to: [0, 60], wide: [12, 20], level: [8, 0], ground: plain, along: 40 }).length,
+    41,
+    'rows: one more than the pieces along it',
+  );
 });
 
 test('posed rows lay the triangles layEarthRows lays, and pose again from the rows', () => {
