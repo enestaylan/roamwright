@@ -508,9 +508,20 @@ test("a wooden house's far wall is dressed as the planks its near body lays, and
   const styles = { wood: { ...STYLE, material: 'wood' }, stone: { ...STYLE, material: 'stone' }, plain: { ...STYLE } };
   const kit = createHouseKit({ shapes, styles });
   const house = style => court({ form: 'gable', style, party: [0, 0, 0], shop: undefined, doorK: undefined });
-  assert.equal(unpackFarDress(kit.farDress(house('wood'), 0, 0)).wood, true);
-  assert.equal(unpackFarDress(kit.farDress(house('stone'), 0, 0)).wood, false);
-  assert.equal(unpackFarDress(kit.farDress(house('plain'), 0, 0)).wood, false);
+  assert.deepEqual(unpackFarDress(kit.farDress(house('wood'), 0, 0)), {
+    ...unpackFarDress(kit.farDress(house('wood'), 0, 0)),
+    wood: true,
+    planks: true,
+  });
+  for (const style of ['stone', 'plain']) {
+    const far = unpackFarDress(kit.farDress(house(style), 0, 0));
+    assert.deepEqual([far.wood, far.planks], [false, false], style);
+  }
+  // a wooden house of rubble stone is rubble to the eaves; framed upper storeys stand on a rubble ground storey in planks
+  const rubble = { ...house('wood'), rubble: true };
+  assert.equal(unpackFarDress(kit.farDress(rubble, 0, 0)).planks, false);
+  assert.equal(unpackFarDress(kit.farDress({ ...rubble, timber: true }, 0, 0)).planks, true);
+  assert.equal(unpackFarDress(packFarDress({ key: 1, planks: true })).planks, true);
   // the facade reads that bit as planks, boards 0.42 m wide as the kit's planks texture at its usual scale lays them
   const glsl = facadeColorGLSL({
     scale: '0.14',
@@ -523,9 +534,14 @@ test("a wooden house's far wall is dressed as the planks its near body lays, and
     windowW: '0.0',
     windowH: '0.0',
   });
-  assert.match(glsl, /\(dZ >> 6u\) & 1u\) == 1u\) \{ \/\/ a wooden house's walls are planks/);
+  assert.match(glsl, /\(dW >> 22u\) & 1u\) == 1u\) \{ \/\/ a wooden house's walls are planks/);
   assert.match(glsl, /along \/ 0\.42/);
   assert.match(glsl, /plankTone \/ max\(tx \* 1\.75/);
+  assert.match(
+    glsl,
+    /vec3 shc = body \? dShut \* own \* vec3\(0\.78, 0\.62, 0\.46\)/,
+    "a body house's shutters are kit wood: the colour given them, warmed as the wood warms it",
+  );
 });
 
 test('a boarded front nails planks over its door and the windows its rolls board, near as the far wall reads them', () => {

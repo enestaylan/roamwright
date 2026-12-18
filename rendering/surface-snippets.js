@@ -8,7 +8,7 @@
 
 import { HOUSE_PALETTE } from '../geometry/house-kit-palette.js';
 import { DRESS_SHAPE, shareStep } from '../geometry/window-dress.js';
-import { boardedFrontGLSL, groundStoreyGLSL, plankWallGLSL } from './facade-body-dress.js';
+import { boardedFrontGLSL, groundStoreyGLSL, plankWallGLSL, WOOD_TONE } from './facade-body-dress.js';
 import { courtyardWindowsGLSL } from './facade-courtyard.js';
 import { PANE } from './facade-glass-material.js';
 import { drumWindowsGLSL } from './facade-drum.js';
@@ -246,7 +246,7 @@ ${drumWindowsGLSL}
           ${interiorBlock}
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.15, 0.11, 0.08), munt);
           diffuseColor.rgb *= 1.0 + frame * 0.26 + sill * 0.34 + dframe * 0.24;
-          vec3 shc = body ? dShut * own : mix(vec3(0.09, 0.2, 0.18), vec3(0.28, 0.1, 0.08), step(0.5, fract(vSeed * 5.3)));
+          vec3 shc = body ? dShut * own * ${glslVec3(WOOD_TONE)} : mix(vec3(0.09, 0.2, 0.18), vec3(0.28, 0.1, 0.08), step(0.5, fract(vSeed * 5.3)));
           diffuseColor.rgb = mix(diffuseColor.rgb, shc * (0.78 + 0.22 * step(0.5, fract(wc.y * 3.0))), shut); gGlass *= 1.0 - shut;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.075, 0.045) * (0.75 + 0.25 * step(0.5, fract(wuv.x * 3.2))), door);
           gH += frame * 0.3 + sill * 0.45 + shut * 0.2 + dframe * 0.3 - (open + door) * 0.5;

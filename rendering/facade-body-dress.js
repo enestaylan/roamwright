@@ -30,13 +30,15 @@ const ASHLAR = {
   headReach: 2.4,
   streak: 0.8,
 };
-// A wooden house's walls (a style whose material is wood: house-kit-body.js lays its storeys of the kit's wood): the kit's planks
+// A wooden house's walls (house-kit-body.js lays the storeys of a house of a wooden style in the kit's wood, unless they are rubble stone): the kit's planks
 // texture (math/surface-textures.js's `planks`: eight boards to a tile, grain up and down, a dark edge between them, each board its
 // own tone) at the kit's usual scale (0.3 a metre, a tile 3.3 m), so boards 0.42 m wide; the wall's light as that wood takes it
-// (the texture's mean tone at the kit's gain, in its warm tint, over the wall's own colour). The wood weathers dark at the foot.
+// (measured, near against far at 30 m on a lit and a shaded face: the planks and their dark edges, grain and shade take the texture's
+// bright mean down to this warm brown, linear, over the wall's own colour). The wood weathers dark at the foot.
+const WOOD_TONE = [0.78, 0.62, 0.46];
 const PLANKS = {
   board: 0.42,
-  tone: [1.3, 1.17, 0.97],
+  tone: WOOD_TONE,
   vary: 0.18,
   edge: 0.4,
   edgeWidth: 0.06,
@@ -45,6 +47,8 @@ const PLANKS = {
   foot: 0.22,
   footReach: 1.3,
 };
+/** What the kit's wood does to a colour given to it (measured as the planks' tone, linear): a shutter's colour near, in kit wood, reads this much darker and warmer than the colour it is given. */
+export { WOOD_TONE };
 const FOOT = { stone: 1.0, course: 0.36, block: 0.72, rubble: 0.6, row: 0.28, rubbleStone: 0.42, vary: 0.4 };
 const shareGLSL = p => `${shareStep(p)}.0`;
 // A boarded front's planks (window-dress.js's BOARDS): any of its heights over the floor, each a plank high.
@@ -53,12 +57,12 @@ const plankAt = heights => heights.map(y => `step(${glslFloat(y)}, wy) * step(wy
 /**
  * A wooden house's walls as planks (kit wood): boards of the kit's width, each its own tone with a darker edge between them and
  * its grain, in the wood's warm tone over the wall's colour in place of the wall's own texture, darker at the foot. A GLSL statement
- * block for facadeColorGLSL's wall branch, after the wall's texture is laid: reads `body`, `dZ`, `along`, `wy`, `tx`,
+ * block for facadeColorGLSL's wall branch, after the wall's texture is laid: reads `body`, `dW`, `along`, `wy`, `tx`,
  * `vSeed` and `beam`, writes `diffuseColor` and `gH`.
  * @param {string} gain - GLSL expression for the wall texture's albedo gain (facadeColorGLSL's `gain`), taken off before the planks' tone.
  */
 export const plankWallGLSL =
-  gain => `        if (body && ((dZ >> 6u) & 1u) == 1u) { // a wooden house's walls are planks, as the kit's wood lays them
+  gain => `        if (body && ((dW >> 22u) & 1u) == 1u) { // a wooden house's walls are planks, as the kit's wood lays them
           float pu = along / ${glslFloat(PLANKS.board)}, plank = floor(pu), pa = fwidth(pu) + 1e-4;
           float edgeLine = beam(0.5 - abs(fract(pu) - 0.5), ${glslFloat(PLANKS.edgeWidth)}, pa) * smoothstep(0.7, 0.25, pa);   // boards finer than a pixel fade into the wood
           float boardTone = 1.0 - ${glslFloat(PLANKS.vary)} * fract(sin(plank * 12.9898 + floor(vSeed * 13.0)) * 43758.5453);
