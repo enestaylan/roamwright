@@ -208,3 +208,50 @@ test('refresh clears and restores tufts when a dynamic clearing toggles, skippin
   assert.equal(mesh.count, 16);
   assert.deepEqual(contents(mesh), original);
 });
+
+test('a patch of one ring and a ringed patch carry aReach, so both draw through one tuft program', () => {
+  const scene = new THREE.Scene(),
+    land = { id: 'land' },
+    materials = [];
+  const { tuftPatch } = createTuftPatch({
+    camera: new THREE.PerspectiveCamera(),
+    scene,
+    currentSpace: () => land,
+    density: () => 42,
+    tuftGeometry,
+    tuftMaterial: (uCam, uR) => {
+      materials.push([uCam, uR]);
+      return new THREE.MeshStandardMaterial();
+    },
+    hash: createHash(7),
+  });
+  tuftPatch(
+    () => land,
+    () => 0,
+    () => true,
+  );
+  const [single] = scene.children;
+  const reach = single.geometry.attributes.aReach;
+  assert.ok(reach && !reach.isInstancedBufferAttribute, 'one ring: aReach is per vertex');
+  assert.equal(reach.count, single.geometry.attributes.position.count);
+  assert.ok(
+    reach.array.every(v => v === 0),
+    'all zeros: its tufts fade at the patch radius uR',
+  );
+  tuftPatch(
+    () => land,
+    () => 0,
+    () => true,
+    [
+      { cell: 1.3, half: 4, refill: 1 },
+      { cell: 2.6, half: 4, refill: 2 },
+    ],
+  );
+  const ringed = scene.children.slice(1);
+  assert.equal(ringed.length, 2);
+  for (const mesh of ringed) assert.ok(mesh.geometry.attributes.aReach.isInstancedBufferAttribute, 'ringed: aReach is per instance');
+  assert.ok(
+    materials.every(args => args.length === 2),
+    'the material is asked for with the uniforms only',
+  );
+});
