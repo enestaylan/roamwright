@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../index.js';
-import { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, rampRows, ridgeRows } from '../geometry/earth-forms.js';
+import { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, rampRows, ridgeRows, rowsSurface } from '../geometry/earth-forms.js';
 
 // A plain at 2 m with a long low swell across it.
 const ground = (x, z) => 2 + Math.sin(x * 0.05) * 0.8 + z * 0;
@@ -118,4 +118,28 @@ test('earthRowArrays merges row strips into smooth upward-wound indexed geometry
   const empty = earthRowArrays([]);
   assert.equal(empty.position.length, 0);
   assert.equal(empty.index.length, 0);
+});
+
+test('the surface of laid rows is read back where they stand, and nothing off them', () => {
+  const flat = () => 2,
+    rows = rampRows({ from: [0, 0], to: [0, 60], wide: [12, 20], level: [10, 2.5], ground: flat }),
+    bank = bankRows({
+      line: [
+        [100, 0],
+        [160, 0],
+      ],
+      ground: flat,
+      crown: 6,
+      height: 1.5,
+    }),
+    surface = rowsSurface([rows, bank]);
+  assert.ok(Math.abs(surface(rows[7][3][0], rows[7][3][2]) - rows[7][3][1]) < 1e-9, 'a corner of the mesh: its own height');
+  const a = rows[7][3],
+    b = rows[8][3];
+  assert.ok(Math.abs(surface((a[0] + b[0]) / 2, (a[2] + b[2]) / 2) - (a[1] + b[1]) / 2) < 1e-9, "a quad's middle: between its corners");
+  assert.equal(surface(100, 30), -Infinity, 'off every strip');
+  assert.equal(surface(0, -5), -Infinity, 'before the head');
+  assert.equal(surface(30, 30), -Infinity, 'past the flank');
+  assert.ok(Math.abs(surface(130, 0) - 3.5) < 1e-9, "the bank's crown over a plain at 2 m");
+  assert.equal(rowsSurface([])(0, 0), -Infinity, 'nothing laid');
 });

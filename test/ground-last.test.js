@@ -10,6 +10,7 @@ import {
   buildDrapePebbleGeometry,
   createGroundPatchData,
   drapeGroundPatch,
+  shoreBandPatch,
 } from '../geometry/ground-drape.js';
 import { DEFAULT_DRIFT_SCALE, DEFAULT_FLOWER_DRIFTS, FLOWER_KINDS, createFlowerDrift } from '../geometry/plant-tuft.js';
 import { HALL_OLD_STONE_TONE, HALL_STONE_TONE, HALL_WALL_THICKNESS, createStoneHalls } from '../geometry/room-halls.js';
@@ -319,4 +320,45 @@ test('createGroundDrape.groundPatches().meshPaced yields and produces identical 
   assert.equal(m2.bits.count, m1.bits.count);
   assert.deepEqual([...m2.bits.instanceMatrix.array], [...m1.bits.instanceMatrix.array]);
   assert.deepEqual([...m2.bits.instanceColor.array], [...m1.bits.instanceColor.array]);
+});
+
+test('a shore band soaks the ground along a waterline, whole at the water and thinning up the band, laid over the level', () => {
+  // a shore rising east: 7 m at the first column, 0.2 m a column; the water stands at 8 m
+  const grid = { x0: 40, z0: -10, cols: 11, rows: 5, step: 2, level: 8 },
+    heights = Float32Array.from({ length: 55 }, (_, k) => 7 + 0.2 * (k % 11));
+  const patches = createGroundPatchData(),
+    laid = shoreBandPatch(patches, { ...grid, level: 8 }, heights, { col: [0.1, 0.08, 0.06] });
+  assert.equal(laid, 2 * 4 * 4, 'the four columns of cells the band crosses, on every row');
+  assert.equal(patches.pos.length / 3, 5 * 5, 'a point laid once, the five columns the band touches');
+  // the vertex laid at column i, row j
+  const at = (i, j) => patches.pos.findIndex((v, k) => k % 3 === 0 && v === 40 + i * 2 && patches.pos[k + 2] === -10 + j * 2) / 3;
+  for (const k of [at(4, 0), at(5, 3)]) {
+    assert.equal(patches.colours[k * 4 + 3], 1, 'whole at the waterline and under it');
+    assert.equal(patches.looks[k * 4], GROUND_PATCH_KINDS.stain);
+    assert.equal(patches.looks[k * 4 + 1], 0, 'glossiest there');
+  }
+  assert.ok(Math.abs(patches.pos[at(5, 0) * 3 + 1] - 0.03) < 1e-9, 'at the level, a lift over it');
+  assert.ok(Math.abs(patches.pos[at(4, 2) * 3 + 1] - (-0.2 + 0.03)) < 1e-6, 'heights written over the level');
+  assert.equal(patches.colours[at(6, 1) * 4 + 3], 1, 'whole up to 0.45 of the rise');
+  assert.ok(Math.abs(patches.colours[at(7, 1) * 4 + 3] - 0.301) < 0.002, 'then thinning out');
+  assert.equal(patches.colours[at(8, 1) * 4 + 3], 0, 'nothing at the rise');
+  assert.deepEqual(patches.colours.slice(0, 3), [0.1, 0.08, 0.06], 'the colour it was given');
+  const [a, b, c] = patches.index;
+  assert.equal(a, at(4, 0), 'the cell under its first triangle is the band’s first');
+  const pa = patches.pos.slice(a * 3, a * 3 + 3),
+    pb = patches.pos.slice(b * 3, b * 3 + 3),
+    pc = patches.pos.slice(c * 3, c * 3 + 3);
+  const u = pb.map((v, k) => v - pa[k]),
+    v = pc.map((v, k) => v - pa[k]);
+  assert.ok(u[2] * v[0] - u[0] * v[2] > 0, 'wound to face up');
+  assert.equal(patches.bits.length, 0, 'nothing loose on it');
+  assert.equal(
+    shoreBandPatch(
+      createGroundPatchData(),
+      grid,
+      Float32Array.from({ length: 55 }, () => 2),
+    ),
+    0,
+    'no shore where nothing crosses the level',
+  );
 });
