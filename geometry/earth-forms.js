@@ -266,6 +266,17 @@ export function rowsSurface(rowsList) {
       }
     strips.push({ along, across, heights, normals, mids, ux, uz, box: [x0, z0, x1, z1] });
   }
+  // one box round every strip, so a place clear of them all is answered without asking each
+  let x0 = Infinity,
+    z0 = Infinity,
+    x1 = -Infinity,
+    z1 = -Infinity;
+  for (const s of strips) {
+    x0 = Math.min(x0, s.box[0]);
+    z0 = Math.min(z0, s.box[1]);
+    x1 = Math.max(x1, s.box[2]);
+    z1 = Math.max(z1, s.box[3]);
+  }
   // the height along one row at `s` across it, or off the row
   const onRow = (s, i, value) => {
     const pts = s.across[i],
@@ -277,6 +288,7 @@ export function rowsSurface(rowsList) {
   };
   return (x, z) => {
     let top = -Infinity;
+    if (x < x0 || x > x1 || z < z0 || z > z1) return top;
     for (const s of strips) {
       const b = s.box;
       if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue;
