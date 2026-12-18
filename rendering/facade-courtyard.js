@@ -6,6 +6,8 @@
 
 import { TOWN_HOUSE_METRICS } from '../geometry/house-kit-frame.js';
 import { ROOF_ROOM, shareStep } from '../geometry/window-dress.js';
+import { PANE } from './facade-glass-material.js';
+import { glslVec3 } from './glsl-literal.js';
 
 // The far wall of a courtyard house stands its parapet over its walls' top (town-houses.js's far house).
 const COURT_PARAPET = TOWN_HOUSE_METRICS.parapet;
@@ -18,7 +20,7 @@ const shareGLSL = p => `${shareStep(p)}.0`;
  * window on its front and perhaps one on either side. A GLSL statement block for facadeColorGLSL's wall branch: reads `along`,
  * `wy`, `hgt`, `halfW`, `dFace` and the decoded dress (`dZ`, `dKey`, `dN`, `dShut`, `dLitStep`, `dStepA`, `dBlank`, and `dSide`: a
  * face beside a tower of six faces' front leaves its upper windows out by a side's share, though it takes the front's rolls),
- * writes `diffuseColor`, `gH`, `gWin`, `gLit`, `gWarm`, `gPower`, `gTint`; `${winWeight}` is left for the caller to fill.
+ * writes `diffuseColor`, `gH`, `gWin`, `gGlass`, `gLit`, `gWarm`, `gPower`, `gTint`; `${winWeight}` is left for the caller to fill.
  */
 export const courtyardWindowsGLSL = `/* glsl */
         bool room = dLay == 3u;
@@ -74,7 +76,7 @@ export const courtyardWindowsGLSL = `/* glsl */
             float lintel = step(ax, hw + 0.28) * step(wh, yy) * step(yy, wh + 0.15);
             float ledge = step(ax, hw + 0.15) * step(-0.14, yy) * step(yy, -0.04);
             gWin = open * ${'${winWeight}'};
-            vec3 glass = vec3(0.028, 0.04, 0.06) * (1.0 - 0.6 * smoothstep(0.3, 1.0, yy / wh));
+            vec3 glass = ${glslVec3(PANE.colour)}; // the kit glass's colour by diffuse light; its mirror of the sky is added to it
             diffuseColor.rgb = mix(diffuseColor.rgb, glass, gWin);
             if (lit) {
               gLit = open; gWarm = floor(dressFraction(dressRoll(dKey, dFace, ir, ik, DRESS_WARM)) * 3.0) * 0.5; gPower = 1.0;
@@ -98,5 +100,6 @@ export const courtyardWindowsGLSL = `/* glsl */
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.062, 0.033), lintel);
             diffuseColor.rgb *= 1.0 + jamb * 0.1 + ledge * 0.3;
             gH += jamb * 0.25 + ledge * 0.4 + lintel * 0.3 - open * 0.5;
+            gGlass = gWin; // how much of the pane is bare, its screen taken off it
           }
         }`;

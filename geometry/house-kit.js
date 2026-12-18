@@ -199,7 +199,7 @@ export function createHouseKit({
     kitPop();
   }
   // The window dressing of one far part of a house (the instance attributes its far version's facade reads: window-dress.js's
-  // packFarDress), chosen as its detailed version chooses: `part` the block (a courtyard house's wings: courtCover; the faces,
+  // packFarDress), chosen as its detailed version chooses: `part` the block (a courtyard house's wings: courtCover; a face,
   // 0 to 5, of a tower of six faces), `floor` the metres from the far part's foot up to the house's floor; none for what is
   // built in place of a house, a ruin, or a form that lays no body the far wall can follow. A courtyard house lays its windows
   // by its bays (form courtyard), a form with a body (its `bodyOf`: house-kit-forms.js) as kitBody lays that body: its far wall
@@ -240,12 +240,10 @@ export function createHouseKit({
     }
     if (form === forms.courtyard) {
       if (s.hex) {
-        // a tower of six faces (house-kit-courtyard.js's hexBlock): each face's far wall reads as its near build lays it, every
-        // face taking the front's rolls (its dressing is keyed by the block), the door on the front, a side's share of its upper
-        // windows left out on the others
+        // a tower of six faces (house-kit-courtyard.js's hexBlock): each face's far wall reads as its near build lays it, keyed
+        // by the face as its openings are, the door on the front, a side's share of its upper windows left out on the others
         return packFarDress({
           ...common,
-          key: dressKey(s.seed),
           layout: DRESS_LAYOUT.courtyard,
           doorFace: part === 0 ? 0 : NO_DOOR_FACE,
           doorBay: s.doorK ?? 0,

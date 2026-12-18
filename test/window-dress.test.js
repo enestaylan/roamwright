@@ -386,17 +386,49 @@ test("a round tower's far drum carries the openings its near build draws: every 
   assert.ok(standing >= least && lit >= 6 && lit < standing, `${standing} windows stand, ${lit} lit`);
 });
 
-test("a tower of six faces dresses each face as its near build lays it: the front's rolls on every face, the door on the front, a side's share left out", () => {
+test("a tower of six faces dresses each face as its near build lays it: keyed by the face, the door on the front, a side's share left out", () => {
   const kit = createHouseKit({ shapes, styles: { town: STYLE } });
   const hex = court({ hex: true, w: 13, d: 13, party: [0, 0, 0], doorK: 0, screens: 0, bare: 1 });
   const faces = [0, 1, 2, 3, 4, 5].map(f => unpackFarDress(kit.farDress(hex, f, 0.85)));
   for (const [f, face] of faces.entries()) {
     assert.deepEqual(
       [face.layout, face.key, face.storeys, face.floor, face.side, face.blank],
-      [DRESS_LAYOUT.courtyard, dressKey(hex.seed), 3, 0.9, f > 0, 0],
+      [DRESS_LAYOUT.courtyard, dressKey(hex.seed, f), 3, 0.9, f > 0, 0],
     );
     assert.equal(face.doorFace, f === 0 ? 0 : NO_DOOR_FACE);
     assert.equal(face.doorBay, 0);
+  }
+  // and each face's dressing keeps a window exactly where the near tower's own glass stands (its face, storey and bay)
+  const parts = kit.housesFromSpecs([hex], []).kits[KIT_KEYS.indexOf('glass')],
+    storeyHeight = hex.h / hex.n,
+    near = Array.from({ length: 6 }, () => new Set());
+  for (let v = 0; v < parts.position.length / 3; v++) {
+    const x = parts.position[v * 3] - hex.x,
+      y = parts.position[v * 3 + 1] - hex.y,
+      z = parts.position[v * 3 + 2] - hex.z;
+    if (Math.hypot(x, z) > hex.w / 2 + 0.3 || y < 0.05) continue; // the lamp over the door, and what stands below the floor
+    let face = 0,
+      least = 9;
+    for (let k = 0; k < 6; k++) {
+      const off = Math.abs(((Math.atan2(x, z) - hex.rot - (k * Math.PI) / 3 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+      if (off < least) {
+        least = off;
+        face = k;
+      }
+    }
+    const turn = hex.rot + (face * Math.PI) / 3,
+      u = x * Math.cos(turn) - z * Math.sin(turn);
+    near[face].add(`${Math.min(hex.n - 1, Math.floor(y / storeyHeight))}:${u < 0 ? 0 : 1}`);
+  }
+  for (const [f, face] of faces.entries()) {
+    if (face.doorFace === 0) near[f].delete('0:0'); // the door stands there, with its lamp
+    const far = new Set();
+    for (let i = 0; i < hex.n; i++)
+      for (let k = 0; k < 2; k++) {
+        if (i === 0 && k === 0 && face.doorFace === 0) continue; // the door
+        if (!rollUnder(dressRoll(face.key, 0, i, k, DRESS_SALT.skip), shareStep(i === 0 || face.side ? 0.45 : 0.15))) far.add(`${i}:${k}`);
+      }
+    assert.deepEqual([...near[f]].sort(), [...far].sort(), `face ${f}`);
   }
   assert.equal(kit.farDress(hex, ROOF_ROOM.part, 0), null, 'no room on its roof');
   // a courtyard house of one block keeps a wing's key for each of its far walls

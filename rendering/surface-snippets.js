@@ -10,6 +10,7 @@ import { HOUSE_PALETTE } from '../geometry/house-kit-palette.js';
 import { DRESS_SHAPE, shareStep } from '../geometry/window-dress.js';
 import { boardedFrontGLSL, groundStoreyGLSL } from './facade-body-dress.js';
 import { courtyardWindowsGLSL } from './facade-courtyard.js';
+import { PANE } from './facade-glass-material.js';
 import { drumWindowsGLSL } from './facade-drum.js';
 import { glslFloat, glslVec3 } from './glsl-literal.js';
 import { groundDustGradient } from './surface-projection.js';
@@ -32,7 +33,8 @@ const shareGLSL = p => `${shareStep(p)}.0`;
  * dresses its windows as that house builds them: a courtyard house's bays, or a body house's columns with its own skipped
  * windows, door (in the middle, or a loading bay's cart door with a loft door over it), shop, carriage arch, window size,
  * glazing bars, shutters in its colour, curtains (each its cloth's own colour, not the wall's), lamps, round-headed windows, a
- * ground storey of stone or rubble under walls of another material, and a boarded front; an undressed wall (all zeros) keeps a
+ * ground storey of stone or rubble under walls of another material, and a boarded front; a round tower's drum (the dressing's
+ * `shape`) lays them round itself where its near build turns them to (facade-drum.js); an undressed wall (all zeros) keeps a
  * grid of its own.
  *
  * @param {object} options
@@ -127,7 +129,7 @@ export function facadeColorGLSL({
               // against the lit gap between, as kitWindow's curtains stand at night)
               gTint = mix(vec3(0.55 + 0.75 * hot) * (1.0 - 0.75 * furn) * (0.75 + 0.25 * smoothstep(-1.0, 1.0, wc.y)), cloth * fold * (body ? 0.02 : 1.1), curt);
             }
-            gLit *= 1.0 - ishut; gH += (curt * 0.25 + ishut * 0.4) * gWin;
+            gLit *= 1.0 - ishut; gH += (curt * 0.25 + ishut * 0.4) * gWin; gGlass *= (1.0 - curt) * (1.0 - ishut);
           }`;
   return `/* glsl */
       vec3 bw = abs(vLN);
@@ -236,15 +238,15 @@ ${drumWindowsGLSL}
           float sill = step(abs(wc.x), 1.42) * step(-1.44, wc.y) * step(wc.y, -1.2) * has;
           float munt = body ? ${bodyMunt} : ${muntExpr};   // glazing bars
           float shut = ${shutExpr};
-          gWin = open * (1.0 - munt) * ${winWeight};
+          gWin = open * (1.0 - munt) * ${winWeight}; gGlass = gWin;                              // and how much of it is bare pane
           gLit = ${litExpr}; // a lit window shines across the pane
-          vec3 glass = vec3(0.028, 0.04, 0.06) * (1.0 - 0.6 * smoothstep(0.2, 1.0, wc.y));        // darker under the lintel
+          vec3 glass = ${glslVec3(PANE.colour)}; // the kit glass's colour by diffuse light; its mirror of the sky is added to it
           diffuseColor.rgb = mix(diffuseColor.rgb, glass, gWin);
           ${interiorBlock}
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.15, 0.11, 0.08), munt);
           diffuseColor.rgb *= 1.0 + frame * 0.26 + sill * 0.34 + dframe * 0.24;
           vec3 shc = body ? dShut * own : mix(vec3(0.09, 0.2, 0.18), vec3(0.28, 0.1, 0.08), step(0.5, fract(vSeed * 5.3)));
-          diffuseColor.rgb = mix(diffuseColor.rgb, shc * (0.78 + 0.22 * step(0.5, fract(wc.y * 3.0))), shut);
+          diffuseColor.rgb = mix(diffuseColor.rgb, shc * (0.78 + 0.22 * step(0.5, fract(wc.y * 3.0))), shut); gGlass *= 1.0 - shut;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.075, 0.045) * (0.75 + 0.25 * step(0.5, fract(wuv.x * 3.2))), door);
           gH += frame * 0.3 + sill * 0.45 + shut * 0.2 + dframe * 0.3 - (open + door) * 0.5;
 ${boardedFrontGLSL}
