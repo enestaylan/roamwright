@@ -162,7 +162,10 @@ for (let i = 0; i < 11; i++) {
   gateway.add(stone);
 }
 for (const stone of gateway.children) stone.castShadow = stone.receiveShadow = true;
-const veil = createPortalVeil({ width: GATE.width, height: GATE.height, parent: gateway });
+const veil = createPortalVeil({ width: GATE.width, height: GATE.height, parent: gateway }),
+  // or the gate held shut by a river stopped where it stands: a wall of standing water in the same opening
+  waterVeil = createPortalVeil({ kind: 'water', width: GATE.width, height: GATE.height, parent: gateway });
+waterVeil.mesh.visible = false;
 worldGroup.add(gateway);
 
 // An otherworld's night over the same hills: strange stars, swirls of glowing mist, a sun and a pale world (createStarSphere).
@@ -400,6 +403,12 @@ document.querySelector('#lash').addEventListener('click', () => {
     lashing.strike([x + 8, 70, z - 30], [x, groundAt(x, z), z], [Math.random() - 0.5, 0, Math.random() - 0.5]);
   }
 });
+const waterBtn = document.querySelector('#water-gate');
+waterBtn.addEventListener('click', () => {
+  waterVeil.mesh.visible = !waterVeil.mesh.visible;
+  veil.mesh.visible = !waterVeil.mesh.visible;
+  waterBtn.setAttribute('aria-pressed', String(waterVeil.mesh.visible));
+});
 const skyBtn = document.querySelector('#strange-sky');
 skyBtn.addEventListener('click', () => {
   strangeSky.mesh.visible = !strangeSky.mesh.visible;
@@ -430,6 +439,7 @@ function stepSim(dt) {
   sun.color.setRGB(1, 0.65 + 0.3 * daylight, 0.4 + 0.45 * daylight);
   hemi.intensity = 0.22 + 1.05 * daylight;
   veil.update(clock, 0.35 + 0.65 * daylight);
+  waterVeil.update(clock, 0.35 + 0.65 * daylight);
   strangeSky.update(clock);
   lashing.update(clock);
   if (strangeSky.mesh.visible) {
