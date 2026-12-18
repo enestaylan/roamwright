@@ -89,6 +89,30 @@ function mallet(builder) {
   );
 }
 
+// A smith's cross-peen hammer: an ash haft swelling to the hand, and an iron head across its end with a round striking face, bright
+// from the anvil, on one side and a wedge-shaped peen on the other, its edge square to the haft.
+function hammer(builder) {
+  const grip = part(builder, 0, new Matrix4());
+  grip.rod([
+    [-0.1, 0.011, 0.014, wood],
+    [0, 0.013, 0.016, wood],
+    [0.2, 0.011, 0.012, wood],
+    [0.315, 0.012, 0.014, wood],
+  ]);
+  const head = part(builder, 0, new Matrix4().makeRotationY(Math.PI / 2).setPosition(-0.058, 0, 0.29));
+  head.rod(
+    [
+      [0, 0.018, 0.018, edge],
+      [0.005, 0.021, 0.021, iron],
+      [0.046, 0.02, 0.02, iron],
+      [0.07, 0.018, 0.017, iron],
+      [0.112, 0.019, 0.005, iron],
+      [0.124, 0.017, 0.002, edge],
+    ],
+    8,
+  );
+}
+
 function tongs(builder) {
   builder.add(U.sph, edge, TRS(0, -0.19, 0, 0.025, 0.025, 0.025));
   for (const side of [-1, 1]) {
@@ -162,12 +186,12 @@ function hand(builder, skin) {
   builder.add(U.sph, skin, TRS(-0.052, -0.045, 0.031, 0.026, 0.035, 0.065, -0.66, -0.3));
 }
 
-const builders = { grapnel, star, hatchet, mallet, tongs, bit, saddle, hand };
+const builders = { grapnel, star, hatchet, mallet, hammer, tongs, bit, saddle, hand };
 
 /**
  * Appends a loose prop in metres, with its grip at the origin, to a geometry builder.
  * @param {object} builder
- * @param {'grapnel'|'star'|'hatchet'|'mallet'|'tongs'|'bit'|'saddle'|'hand'} kind
+ * @param {'grapnel'|'star'|'hatchet'|'mallet'|'hammer'|'tongs'|'bit'|'saddle'|'hand'} kind
  * @param {{ skin?: number }} [options] Skin in sRGB hex for a detached hand.
  */
 export function buildHandProp(builder, kind, { skin = 0xa57a5b } = {}) {
