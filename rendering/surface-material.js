@@ -188,6 +188,8 @@ export function createSurfaceMaterialFactory({
     };
     const look = { value: new THREE.Vector4(o.scale ?? 0.16, o.gain ?? 1.7, o.bump ?? 4, o.base ?? 0) };
     const isWall = o.kind === 'wall';
+    // a far window's pane mirrors the sky on its wall's own normal (the geometric one), not on the relief's bumps
+    const paneNormal = o.flat ? 'normal' : 'vNormal';
     const leaf = o.kind === 'leaf';
     const roof = o.kind === 'roof' || o.kind === 'tile';
     const triPlain = !isWall && !roof && !leaf && !o.skin;
@@ -417,7 +419,7 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
         ${wetSurface({ dampness: 'uDamp', darkening: '(0.14 + 0.16 * up)', roughness: '0.3', sheen: '0.6' })}      // the same drifting cloud shadows as the ground under them; rain darkens stone, and wets what faces the sky
         totalEmissiveRadiance += mix(vec3(1.0, 0.5, 0.2), vec3(1.0, 0.8, 0.5), gWarm) * gTint * gPower * gLit * uNight * 1.35${lampEmissive}${
           // an unlit pane mirrors the sky, as the kit's glass does (facade-glass-material.js's PANE)
-          isWall ? ' + gGlass * paneMirror(normal) * paneShare(normal)' : ''
+          isWall ? ` + gGlass * paneMirror(${paneNormal}) * paneShare(${paneNormal})` : ''
         };${
           useLamp
             ? '\n        totalEmissiveRadiance += uGas * diffuseColor.rgb * (vLamp * uNight * 1.5 * (0.25 + clamp(0.5 + 0.6 * dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)), 0.0, 1.0)));      // lamps hang above: brows, cheeks and shoulders catch their light, the underside of a jaw does not'
