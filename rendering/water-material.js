@@ -209,7 +209,9 @@ ${windWavesGlsl()}
           float drift = sin(crossRun * 2.1) * 0.18 + cos(crossRun * 4.1) * 0.1;
           float phase = run * 3.6 - uTime * speed * (2.4 + drift) + sin(crossRun * 2.8 + run * 0.14) * 1.7;
           float moving = run - uTime * speed;
-          float crease = moving * 1.15 + cos(crossRun * 9.5 + moving * 0.17) * 1.3;
+          // its creases close up and draw apart as they go, and bend differently across it: no even train of them
+          float crease = moving * 1.15 + cos(crossRun * 9.5 + moving * 0.17) * 1.3
+                       + 2.4 * sin(moving * 0.13 + crossRun * 1.1) * sin(moving * 0.071 - crossRun * 0.7 + 1.3);
           float threads = sin(crossRun * 7.5 + cos(moving * 0.43)) * cos(moving * 0.68 + crossRun * 8.1);
           vec2 current = downstream * (0.06 * cos(phase) * owFlow + 0.09 * cos(crease) * OW(1.15))
                        + transverse * (0.052 * threads + 0.055 * cos(phase) * owFlow);
@@ -217,7 +219,7 @@ ${windWavesGlsl()}
           // never a regular train of crests from bank to bank
           float crestSwell = smoothstep(-0.35, 0.75, sin(run * 0.29 + crossRun * 1.7 + 1.9 * sin(run * 0.083 - crossRun * 0.9))
                                               * sin(run * 0.17 - crossRun * 2.3 + 0.7) + 0.25 * sin(run * 0.61 + crossRun * 3.1));
-          g = mix(current * mix(0.3, 1.0, crestSwell), g, 0.16);
+          g = mix(current * mix(0.15, 1.0, crestSwell), g, 0.16);
           currentFleck = smoothstep(0.61, 0.99, sin(crease)) * smoothstep(0.35, 0.9, threads) * (0.08 + 0.32 * vFlow.z) * owFlow;
           float steep = smoothstep(0.28, 0.8, vFlow.z);
           float streak = 0.5 + 0.5 * sin(crossRun * 11.0 + 2.0 * cos(moving * 0.9));
@@ -333,13 +335,13 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         // never burn in white lines
         float coreVar = max(rough2 - 0.0016, 0.0) * 0.65 + 0.0008 + 0.0035 * flow;
         float skirtVar = rough2 * 5.8 + 0.016;
-        float sunCore = exp(-tan2H / coreVar) * (0.019 / coreVar);
+        float sunCore = exp(-tan2H / coreVar) * (0.019 / coreVar) * (1.0 - 0.5 * flow);
         float sunSkirt = exp(-tan2H / skirtVar) * (0.0042 / skirtVar) * mix(0.2, 1.0, unresolved);
         float fresSun = WATER_F0 + (1.0 - WATER_F0) * pow(1.0 - max(dot(V, H), 0.0), 5.0);
         float smithMask = 1.0 / max(NoV + sqrt(rough2 + NoV * NoV), 0.22);
         float sunGate = smoothstep(-0.02, 0.09, uSunDir.y) * (lit * lit * lit);
         float glitterRaw = (sunCore + sunSkirt) * min(fresSun / WATER_F0, 3.0) * smithMask;
-        float glitterTerm = glitterRaw / (1.0 + glitterRaw / mix(10.0, 2.2, unresolved));
+        float glitterTerm = glitterRaw / (1.0 + glitterRaw / mix(10.0, 2.2, max(unresolved, 0.6 * flow))); // a river's under a lower knee
         vec3 sunGlitter = uSunCol * (sunGate * glitterTerm);
 
         vec3 col = mix(body, sky, fres) + sunGlitter + ${glslVec3(look.foam)} * (foam * 0.47 + currentFleck * 0.47) * uLum;

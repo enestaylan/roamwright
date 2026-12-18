@@ -103,8 +103,10 @@ test('a river laps only at its banks and its glints break softly, never in a reg
   assert.match(shader, /if \(flow > 0\.01\)\s*bankLap = smoothstep\(0\.55, 0\.92, abs\(vFlow\.x\)\)/);
   assert.match(shader, /foam = [^;]*\* bankLap;/);
   // and the sun's glints off its current are broken (the waves come and go) and soft (a wider core lobe on running water)
-  assert.match(shader, /g = mix\(current \* mix\(0\.3, 1\.0, crestSwell\), g, 0\.16\);/);
+  assert.match(shader, /g = mix\(current \* mix\(0\.15, 1\.0, crestSwell\), g, 0\.16\);/);
   assert.match(shader, /float coreVar = [^;]*\+ 0\.0035 \* flow;/);
+  assert.match(shader, /float sunCore = [^;]*\(1\.0 - 0\.5 \* flow\);/);
+  assert.match(shader, /mix\(10\.0, 2\.2, max\(unresolved, 0\.6 \* flow\)\)/);
 });
 
 test('a stream surveyed at different intervals keeps the same grade at the spring, middle and mouth', () => {
