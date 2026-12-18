@@ -397,7 +397,9 @@ test("a tower of six faces dresses each face as its near build lays it: keyed by
     );
     assert.equal(face.doorFace, f === 0 ? 0 : NO_DOOR_FACE);
     assert.equal(face.doorBay, 0);
+    assert.equal(face.foot, DRESS_FOOT.ashlar, 'a bare stone tower is stone from its foot to its head');
   }
+  assert.equal(unpackFarDress(kit.farDress({ ...hex, bare: 0 }, 0, 0.85)).foot, DRESS_FOOT.walls, 'a rendered one is not');
   // and each face's dressing keeps a window exactly where the near tower's own glass stands (its face, storey and bay)
   const parts = kit.housesFromSpecs([hex], []).kits[KIT_KEYS.indexOf('glass')],
     storeyHeight = hex.h / hex.n,

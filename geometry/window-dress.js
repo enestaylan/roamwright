@@ -115,8 +115,11 @@ export const DRESS_LAYOUT = Object.freeze({ grid: 0, courtyard: 1, body: 2, room
 export const ROOF_ROOM = Object.freeze({ part: 8, screens: 0.4, sideSkip: 0.5, parapet: 0.45 });
 /** No door on any face. */
 export const NO_DOOR_FACE = 7;
-/** What a body house's ground storey is built of where it is not its walls' own material ({@link packFarDress}'s `foot`). */
-export const DRESS_FOOT = Object.freeze({ walls: 0, stone: 1, rubble: 2 });
+/**
+ * What a body house's ground storey is built of where it is not its walls' own material ({@link packFarDress}'s `foot`); `ashlar`
+ * is a bare stone tower's whole wall, from its foot to its head, dressed as the kit's stone.
+ */
+export const DRESS_FOOT = Object.freeze({ walls: 0, stone: 1, rubble: 2, ashlar: 3 });
 /**
  * The shape of the body a dressed wall is the outside of: a box's flat faces, or a round tower's drum of sixteen facets, whose
  * windows stand four to a storey at the facets its near build turns them to (house-kit-forms.js's kitRound).

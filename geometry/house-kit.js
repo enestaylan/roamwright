@@ -249,6 +249,7 @@ export function createHouseKit({
           doorBay: s.doorK ?? 0,
           side: part > 0,
           shareA: s.screens ?? 0.4,
+          foot: s.bare ? DRESS_FOOT.ashlar : DRESS_FOOT.walls, // a bare tower is stone from its foot to its head
         });
       }
       const cover = courtCover([0, ...(s.party ?? [0, 0, 0])], s.h, s.court ? part : -1);
