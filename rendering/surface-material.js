@@ -32,9 +32,9 @@ import {
 // A wall's window dressing (window-dress.js), one to each instance: a town's far house shows the windows its near build lays.
 const WALL_DRESS_ASSIGN = `
         #ifdef USE_INSTANCING
-          vDress = aDress;
+          vDress = aDress; vDressFront = aDressFront;
         #else
-          vDress = vec4(0.0);
+          vDress = vec4(0.0); vDressFront = 0.0;
         #endif
 `;
 const DEFAULT_WALL_NIGHT = 0.6;
@@ -344,7 +344,9 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
               LEAF_CARD_VERTEX_GLSL
             : '') +
           (hasWallTag ? '\nattribute float aTag; varying float vWy;' : '') +
-          (isWall ? '\nattribute vec4 aDress; flat varying vec4 vDress;' : '') +
+          (isWall
+            ? '\nattribute vec4 aDress; attribute float aDressFront; flat varying vec4 vDress; flat varying float vDressFront;'
+            : '') +
           (o.skin ? '\nattribute float aTag; varying float vSk;' + (o.tagSteps ? '' : skinPat.vertexDeclarations) : '') +
           (useLamp ? '\nuniform sampler2D uLampMap; uniform vec4 uLampR; uniform float uNight; varying float vLamp;' : ''),
         // a plant sways in the wind with its height; a leaf card flutters besides, each corner on its own beat, as much as the
@@ -375,7 +377,7 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
         projectedVaryings +
         (leaf ? ' varying float vLeaf; varying vec3 vCard; uniform float uSunLight; uniform sampler2D uLeafCards;' : '') +
         (hasWallTag ? ' varying float vWy;' : '') +
-        (isWall ? ' flat varying vec4 vDress;\n' + WINDOW_DRESS_GLSL : '') +
+        (isWall ? ' flat varying vec4 vDress; flat varying float vDressFront;\n' + WINDOW_DRESS_GLSL : '') +
         (useLamp ? ' varying float vLamp;' : '') +
         (useCityLight ? ' uniform sampler2D uLampMap;' : '') +
         (roof ? LOW_LIGHT_REFLECTANCE : '') +

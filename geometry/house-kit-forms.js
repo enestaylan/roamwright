@@ -4,7 +4,7 @@ import { dim } from '../math/color.js';
 import { pickR } from '../math/random.js';
 import { clamp, TAU } from '../math/scalar.js';
 import { C, TRS } from './primitives.js';
-import { facePut } from './house-kit-frame.js';
+import { facePut, TOWN_HOUSE_METRICS } from './house-kit-frame.js';
 import { kitSoot } from './house-kit-marks.js';
 import { createLonghouseForm } from './house-kit-longhouse.js';
 import { createRoundHouseForm } from './house-kit-round-house.js';
@@ -28,7 +28,9 @@ import { createRoundHouseForm } from './house-kit-round-house.js';
  * (a pitched timber-and-stone long hall with overhanging eaves and hanging slot: `house-kit-longhouse.js`), `shack`
  * (a single-storey woven-reed or wattle hut on a timber-banked sill under a layered reed-thatch hip roof, with no stone
  * masonry or chimneys), `tower` (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin` (broken walls,
- * fallen beams and rubble: genHouse builds it for any spec whose `ruin` is under 1).
+ * fallen beams and rubble: genHouse builds it for any spec whose `ruin` is under 1). A form whose walls are a kitBody says how
+ * it lays it: its `bodyOf(spec, bodyOptions)` gives the body's `w`, `d`, `h` (metres) and kitBody options `o`, which the house
+ * kit's far dressing reads (house-kit.js's farDress).
  */
 export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody, domes }) {
   const { windowLight: WARM, black: BLACK, cloths: CLOTHS } = palette,
@@ -152,11 +154,8 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
   // A square tower: a plain body, a corbelled parapet, a pyramid roof and its finial. A spec's `skip` leaves out that share of
   // its windows on every face (a tower of few openings rather than rows of them).
   function kitTower(kit, house, s) {
-    const { w, d, h } = s;
-    const tw = w * 0.8,
-      td = d * 0.8,
-      th = h + 3;
-    kitBody(kit, house, tw, td, th, { plain: true, sideSkip: 0.15, skip: s.skip, n: s.n, party: s.party, found: s.found });
+    const { w: tw, d: td, h: th, o } = towerBody(s);
+    kitBody(kit, house, tw, td, th, o);
     kit.stone.box(0, th - 0.8, 0, tw + 0.44, 0.8, td + 0.44, house.trim);
     const nk = Math.max(3, Math.round(tw / 0.9));
     for (let k = 0; k <= nk; k++)
@@ -169,13 +168,21 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     kitFinial(kit, th + s.rise);
   }
 
+  // A square tower's body: four fifths of its footprint, three metres taller than the spec, plain, with few side windows.
+  function towerBody(s) {
+    const o = { plain: true, sideSkip: 0.15, skip: s.skip, n: s.n, party: s.party, found: s.found };
+    const { towerShare, towerLift } = TOWN_HOUSE_METRICS;
+    return { w: s.w * towerShare, d: s.d * towerShare, h: s.h + towerLift, o };
+  }
+  kitTower.bodyOf = towerBody;
+
   // A domed building: a plain body, a drum with windows, the dome and its finial. A style with a `dome` (BUILT_DOME's keys)
   // builds it as a built dome instead (house-kit-dome.js): its drum, gores of lead sheet (or stone, for a spec's `domeStone`)
   // and a lantern. Either way the dome is round, as wide as the shorter side allows and centred on the roof.
   function kitDomed(kit, house, s) {
     const { R: rand } = house;
     const { w, d, h } = s;
-    kitBody(kit, house, w, d, h, { plain: true, party: s.party, found: s.found });
+    kitBody(kit, house, w, d, h, domedBody(s).o);
     const m = Math.min(w, d) * 0.92;
     kit.stone.box(0, h - 0.05, 0, w + 0.4, 0.3, d + 0.4, house.trim);
     kit.wall.box(0, h + 0.25, 0, w - 0.3, 0.4, d - 0.3, s.col);
@@ -210,6 +217,14 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     kit.cloth.add(U.dome16, s.rc, TRS(0, h + 1.74, 0, m, m, m));
     kitFinial(kit, h + 1.7 + m / 2, 1.2);
   }
+
+  // A domed building's body: the spec's footprint and height, plain.
+  function domedBody(s) {
+    return { w: s.w, d: s.d, h: s.h, o: { plain: true, party: s.party, found: s.found } };
+  }
+  kitDomed.bodyOf = domedBody;
+  // The body of a house whose walls are the spec's footprint and height, laid with the spec's own body options.
+  const specBody = (s, opts) => ({ w: s.w, d: s.d, h: s.h, o: opts });
 
   // A body with a cornice, and for form hip (`roofed`) a pyramid roof with two chimneys.
   function kitHipped(kit, house, s, opts, roofed) {
@@ -398,10 +413,13 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     kit.wood.box(0, h + rise - 0.06, 0, w >= d ? ridgeLen : 0.12, 0.11, w >= d ? 0.12 : ridgeLen, poleCol);
   }
 
+  const kitHip = (kit, house, s, opts) => kitHipped(kit, house, s, opts, true),
+    kitCorniced = (kit, house, s, opts) => kitHipped(kit, house, s, opts, false);
+  for (const form of [kitGabled, kitHip, kitCorniced, kitFlatRoofed]) form.bodyOf = specBody;
   return {
     gable: kitGabled,
-    hip: (kit, house, s, opts) => kitHipped(kit, house, s, opts, true),
-    body: (kit, house, s, opts) => kitHipped(kit, house, s, opts, false),
+    hip: kitHip,
+    body: kitCorniced,
     flat: kitFlatRoofed,
     round: kitRound,
     roundhouse: createRoundHouseForm({ U, kitPush, kitPop, palette, openings, roofs, domes }),

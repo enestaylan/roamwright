@@ -78,7 +78,7 @@ export const PLAIN_HOUSE_STYLE = Object.freeze({
  * @param {Object<string, Function>} [o.extras] - Extras of the world's own, by name, each (kit, house, spec).
  * @returns {object} The kit's frame (`kitFrame`, `kitPush`, `kitPop`, `kitNew`, `kitAt`, `facePut`, `KIT_KEYS`, `kitCounts`);
  * `genHouse(kit, spec)`, builds one house into a kit; `farDress(spec, part, floor)`, the window dressing of a far part of it (the
- * four numbers of `packFarDress`, window-dress.js: its far version shows the windows it builds near), null for none; `housesFromSpecs(specs, frames, build)`, builds many into a fresh kit as
+ * numbers of `packFarDress`, window-dress.js: its far version shows the windows it builds near), null for none; `housesFromSpecs(specs, frames, build)`, builds many into a fresh kit as
  * a worker would; `tagKit(kit, spec)`; its lit windows (`takeLitWindows`, `litWindowCount`, `addLitWindows`, `litAt`); and
  * every part, to build with outside a house (`kitWindow`, `kitDoor`, `kitBarrel`, `kitShop`, `kitGable`, `kitChimney`,
  * `kitFinial`, `kitBody`, `propWashing`, the courtyard parts, `forms`, `builds`, `extras`, `palette`, `courtyard`).
@@ -150,21 +150,9 @@ export function createHouseKit({
       openings: s.extra ? [] : null, // where the body laid its windows and doors, for an extra built over them (kitBody)
     };
   }
-  // One building from its spec. A kit that hands houses to workers (`kit.toPool`) may take the house to be built there instead.
-  function genHouse(kit, s) {
-    if (kit.toPool?.(s)) return;
-    const rand = mulberry32(s.seed),
-      st = styles[s.style] ?? PLAIN_HOUSE_STYLE;
-    tagKit(kit, s);
-    if (s.build) {
-      kitPush(s.x, s.y, s.z, s.rot || 0);
-      (builds[s.build] ?? s.build)(kit, rand, s);
-      kitPop();
-      return;
-    } // street furniture and roof clutter that is only worth building near the viewer
-    kitPush(s.x, s.y, s.z, s.rot, s.lean || 0);
-    const house = houseOf(s, rand, st);
-    const bodyOpts = {
+  // A spec's options for its body (kitBody's), as a form that lays the spec's own body passes them.
+  function bodyOptions(s) {
+    return {
       n: s.n,
       center: s.center,
       noBal: s.noBal,
@@ -180,18 +168,34 @@ export function createHouseKit({
       skip: s.skip, // the share of its windows left out, on every face and on its sides (a hall's few openings)
       sideSkip: s.sideSkip,
     };
-    (s.ruin < 1 ? forms.ruin : formOf(s.form))(kit, house, s, bodyOpts);
+  }
+  // One building from its spec. A kit that hands houses to workers (`kit.toPool`) may take the house to be built there instead.
+  function genHouse(kit, s) {
+    if (kit.toPool?.(s)) return;
+    const rand = mulberry32(s.seed),
+      st = styles[s.style] ?? PLAIN_HOUSE_STYLE;
+    tagKit(kit, s);
+    if (s.build) {
+      kitPush(s.x, s.y, s.z, s.rot || 0);
+      (builds[s.build] ?? s.build)(kit, rand, s);
+      kitPop();
+      return;
+    } // street furniture and roof clutter that is only worth building near the viewer
+    kitPush(s.x, s.y, s.z, s.rot, s.lean || 0);
+    const house = houseOf(s, rand, st);
+    (s.ruin < 1 ? forms.ruin : formOf(s.form))(kit, house, s, bodyOptions(s));
     if (s.extra) (extras[s.extra] ?? s.extra)(kit, house, s);
     kitPop();
   }
-  // The window dressing of one far part of a house (the instance attribute its far version's facade reads: window-dress.js's
+  // The window dressing of one far part of a house (the instance attributes its far version's facade reads: window-dress.js's
   // packFarDress), chosen as its detailed version chooses: `part` the block (a courtyard house's wings: courtCover), `floor` the
-  // metres from the far part's foot up to the house's floor; none for
-  // what is built in place of a house or a ruin. A courtyard house lays its windows by its bays (form courtyard), any other
-  // as kitBody does.
+  // metres from the far part's foot up to the house's floor; none for what is built in place of a house, a ruin, or a form
+  // that lays no body the far wall can follow. A courtyard house lays its windows by its bays (form courtyard), a form with a
+  // body (its `bodyOf`: house-kit-forms.js) as kitBody lays that body: its far wall is drawn to the body's footprint and top.
   function farDress(s, part = 0, floor = 0) {
     if (s.build || s.ruin < 1) return null;
     const st = styles[s.style] ?? PLAIN_HOUSE_STYLE,
+      form = formOf(s.form),
       house = houseOf(s, mulberry32(s.seed), st),
       common = {
         key: dressKey(s.seed, part),
@@ -200,10 +204,10 @@ export function createHouseKit({
         floor,
         storeys: s.n ?? 1,
       };
-    if (formOf(s.form) === forms.courtyard && part === ROOF_ROOM.part)
+    if (form === forms.courtyard && part === ROOF_ROOM.part)
       return packFarDress({ ...common, layout: DRESS_LAYOUT.room, storeys: 1, doorFace: 0 });
     if (part === ROOF_ROOM.part) return null; // only a courtyard house builds a room on its roof near
-    if (formOf(s.form) === forms.courtyard) {
+    if (form === forms.courtyard) {
       const cover = courtCover([0, ...(s.party ?? [0, 0, 0])], s.h, s.court ? part : -1);
       return packFarDress({
         ...common,
@@ -215,19 +219,28 @@ export function createHouseKit({
         shareA: s.screens ?? 0.4,
       });
     }
-    const party = s.party ?? [],
-      top = s.h ?? (s.n ?? 1) * st.storey, // the body's height, over which a neighbour covering a face covers all its windows
-      body = bodyChoices(house, s);
+    const body = form.bodyOf?.(s, bodyOptions(s));
+    if (!body) return null;
+    const { w, h, o } = body,
+      arch = !!o.arch && w - 2.3 > 0, // kitBody's carriage arch, where the front is wide enough for one
+      choice = bodyChoices(house, o);
     return packFarDress({
       ...common,
       layout: DRESS_LAYOUT.body,
-      doorFace: s.arch ? NO_DOOR_FACE : 0, // a carriage arch takes the ground floor of the front: no door or shop there
-      doorBay: body.doorCol,
-      shop: body.shop && !s.arch,
+      storeys: o.n || Math.max(1, Math.round(h / st.storey)), // as kitBody counts them
+      doorFace: arch ? NO_DOOR_FACE : 0, // a carriage arch takes the ground floor of the front: no door or shop there
+      doorBay: choice.doorCol,
+      shop: choice.shop && !arch,
       wood: st.material === 'wood',
-      blank: party.reduce((bits, c, f) => (c > top - 0.4 ? bits | (2 << f) : bits), 0),
-      shareA: s.sideSkip ?? 0.4,
-      shareB: s.skip ?? 0,
+      // a face a neighbour covers to the body's top has no windows (kitBody leaves out each storey it covers)
+      blank: (o.party ?? []).reduce((bits, c, f) => (c > h - 0.4 ? bits | (2 << f) : bits), 0),
+      shareA: o.sideSkip ?? 0.4,
+      shareB: o.skip ?? 0,
+      window: [st.windowW, st.windowH],
+      center: !!o.center,
+      bay: !!o.bay && !arch,
+      arch,
+      lite: !!o.lite,
     });
   }
   // Houses from plain specs, as a worker builds them, or the page when there is none: each kit's arrays, where each house
