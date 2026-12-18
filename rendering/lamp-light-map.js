@@ -47,6 +47,8 @@ function towardRim(dx, dy, off) {
  * @param {number} [o.windowThrow] - Metres deep a window's light lies on the paving before it (4.6).
  * @param {number} [o.windowSpread] - Metres it spreads beyond the window to either side (0.9).
  * @param {number[][]} [o.windowFalloff] - A window's brightness out to its patch's rim ({@link WINDOW_FALLOFF}).
+ * @param {number} [o.anisotropy] - Anisotropic filtering of the map (8): the street is seen at a grazing angle, where a map filtered
+ * alike in both directions blurs its pools together into one glow across the paving.
  * @returns {object} `bake(lamps)`: the map over the lamps `{ x, z }` (its texture bound, the windows waiting laid); `castWindows(fresh)`:
  * lays the windows built since (none when not `fresh`: their light is there already); `castFarWindows(windows)`: lays far houses'
  * windows, waiting until the map is baked; `baked()`, whether it is.
@@ -63,6 +65,7 @@ export function createLampLightMap({
   windowThrow = 4.6,
   windowSpread = 0.9,
   windowFalloff = WINDOW_FALLOFF,
+  anisotropy = 8,
 }) {
   const lightMap = { ctx: null, texture: null, x0: 0, z0: 0, kx: 1, kz: 1 };
   // One lamp's light on the map, in red, worked out once and laid at every lamp.
@@ -146,6 +149,7 @@ export function createLampLightMap({
     const t = new THREE.CanvasTexture(c);
     t.flipY = false;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    t.anisotropy = anisotropy;
     t.colorSpace = THREE.NoColorSpace;
     t.needsUpdate = true;
     map.value = t;

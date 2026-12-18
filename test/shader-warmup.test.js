@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createShaderWarmup } from '../rendering/shader-warmup.js';
+import { addShadowCut, installShadowDepth, shadowDepthFor } from '../rendering/shadow-depth.js';
 
 function fixture() {
   const records = new Map();
@@ -147,4 +148,39 @@ test('compiledPaced prepares the scene a slice at a time, into its target each t
   assert.equal(target, null, 'the target restored after each slice');
   assert.equal(pauses, 1);
   warmup.dispose();
+});
+
+test("warmShadowPass compiles a cut-out caster's shared cut depth program, not a plain twin's", async () => {
+  const { renderer, scene, linked } = fixture();
+  let target = null;
+  renderer.shadowMap = { enabled: true, type: THREE.PCFShadowMap };
+  renderer.getRenderTarget = () => target;
+  renderer.getActiveCubeFace = () => 0;
+  renderer.getActiveMipmapLevel = () => 0;
+  renderer.setRenderTarget = t => (target = t);
+  const compiledMaterials = [],
+    compile = renderer.compile;
+  renderer.compile = (group, ...rest) => {
+    const materials = compile(group, ...rest);
+    compiledMaterials.push(...materials);
+    return materials;
+  };
+  const hooks = installShadowDepth(renderer);
+  addShadowCut('warm-cut', material => (material.customProgramCacheKey = () => 'warm-cut'));
+  const colour = new THREE.MeshStandardMaterial();
+  colour.userData.shadowCut = 'warm-cut';
+  const leaves = new THREE.InstancedMesh(scene.children[0].geometry, colour, 3);
+  leaves.castShadow = true;
+  scene.add(leaves);
+  try {
+    const warmup = createShaderWarmup({ renderer, scene, camera: new THREE.PerspectiveCamera(), pollIntervalMs: 1 });
+    const done = warmup.warmShadowPass(scene, { waitForPoint: false });
+    for (const program of renderer.info.programs) linked.add(program);
+    await done;
+    const shared = shadowDepthFor(renderer, leaves);
+    assert.ok(compiledMaterials.includes(shared), 'the cut depth material the pass will use was compiled');
+    assert.equal(leaves.material, colour, 'the caster keeps its own material');
+  } finally {
+    hooks.dispose(scene);
+  }
 });
