@@ -40,6 +40,20 @@ export function addShadowCut(name, patch) {
 const cutOf = material => (!Array.isArray(material) && cuts.has(material?.userData?.shadowCut) ? material.userData.shadowCut : null);
 
 /**
+ * The depth (or, for a point light's pass, distance) material the shadow pass of `renderer` will draw `object` with once
+ * `installShadowDepth` hooks it: a shared one for instanced and skinned meshes and for meshes of a cut-out material
+ * (`addShadowCut`), made now if it was not, or null where the pass keeps Three's own. Made only on first draw otherwise, its
+ * program would link inside the frame that first casts the mesh's shadow (`createShaderWarmup`'s `warmShadowPass` asks here).
+ * @param {THREE.WebGLRenderer} renderer
+ * @param {THREE.Object3D} object - A mesh whose own `customDepthMaterial`/`customDistanceMaterial` is not set.
+ * @param {boolean} [point=false] - The distance material of a point light's pass, not the depth material.
+ * @returns {THREE.MeshDepthMaterial | THREE.MeshDistanceMaterial | null}
+ */
+export function shadowDepthFor(renderer, object, point = false) {
+  return handlers.get(renderer)?.depthFor(object, point) ?? null;
+}
+
+/**
  * Install per-renderer shadow depth hooks so instanced and skinned meshes share compact shadow
  * materials and skip out-of-range shadow updates, and meshes of a cut-out material (`addShadowCut`) cast cut-out shadows.
  * Meshes with custom shadow hooks keep their own.
@@ -118,12 +132,21 @@ export function installShadowDepth(renderer, { stillCasters } = {}) {
     }
     const field = point ? 'customDistanceMaterial' : 'customDepthMaterial';
     if (object[field] !== undefined && object[field] !== entry[field]) return;
-    const skin = object.material;
-    const kind = kindOf(object, cut);
-    if (!kind || Array.isArray(skin) || skin.alphaTest > 0 || skin.alphaToCoverage || skin.displacementMap || skin.clippingPlanes?.length) {
+    const shared = sharedFor(object, cut, point);
+    if (!shared) {
       if (entry[field] && object[field] === entry[field]) object[field] = undefined;
       return;
     }
+    object[field] = entry[field] = shared;
+  }
+  // The shared depth (or distance) material this renderer's shadow pass draws `object` with, made on first asking, or null
+  // when the object keeps Three's own (a morphed or alpha-tested material, an array of materials).
+  function sharedFor(object, cut, point) {
+    const field = point ? 'customDistanceMaterial' : 'customDepthMaterial';
+    const skin = object.material;
+    const kind = kindOf(object, cut);
+    if (!kind || Array.isArray(skin) || skin.alphaTest > 0 || skin.alphaToCoverage || skin.displacementMap || skin.clippingPlanes?.length)
+      return null;
     const slot = cut ? `${kind}:${cut}` : kind;
     let shared = materials[field][slot];
     if (!shared) {
@@ -134,7 +157,15 @@ export function installShadowDepth(renderer, { stillCasters } = {}) {
       }
       materials[field][slot] = shared;
     }
-    object[field] = entry[field] = shared;
+    return shared;
+  }
+  // What the pass will draw `object` with, for a warm-up that compiles it first (shadowDepthFor). A still caster in a point
+  // light's pass and a plain mesh of no cut keep Three's own; so does one given a custom material of its own.
+  function depthFor(object, point) {
+    const cut = cutOf(object.material);
+    if (!(object.isInstancedMesh || object.isSkinnedMesh || cut)) return null;
+    if (point && isStill(object)) return null;
+    return sharedFor(object, cut, point);
   }
   function end(object, geometry) {
     const entry = entries.get(object);
@@ -154,7 +185,7 @@ export function installShadowDepth(renderer, { stillCasters } = {}) {
     THREE.Object3D.prototype.onBeforeShadow = before;
     THREE.Object3D.prototype.onAfterShadow = after;
   }
-  handlers.set(renderer, { begin, end });
+  handlers.set(renderer, { begin, end, depthFor });
   function dispose(root) {
     if (!handlers.delete(renderer)) return;
     root?.traverse(object => {
