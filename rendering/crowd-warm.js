@@ -15,29 +15,24 @@ const ONE_TRIANGLE = {
 
 /**
  * Makes the near crowd's stand-in for the shader compiler: one zero-area figure in the near materials (colour, depth first and
- * the casting passes), added to `scene`. While `warmWhile()` holds (frames nobody sees: a loading screen, a curtain) it is
- * drawn, so those frames build its pipelines for every pass a near figure draws in rather than the first frame a near crowd
- * is seen in; at the first frame drawn while it does not hold, it is hidden for good.
+ * the casting passes), added to `scene` and hidden. The returned `show(on)` draws it while frames are unseen (a scene's
+ * curtain), so those frames build its pipelines for every pass a near figure draws in rather than the first frame a near
+ * crowd is seen in; called with false it is hidden again.
  *
  * @param {THREE.Object3D} scene Scene the stand-in is added to.
  * @param {THREE.Material} mat The near colour material.
  * @param {THREE.Material[]} casting The near depth and distance materials.
  * @param {THREE.Material | null} first The depth-first colour material, or null without a depth-first pass.
- * @param {() => boolean} warmWhile Whether the frames being drawn are unseen.
- * @returns {THREE.Mesh} The stand-in's colour mesh.
+ * @returns {(on: boolean) => void} Shows or hides the stand-in.
  */
-export function createCrowdWarmFigure(scene, mat, casting, first, warmWhile) {
+export function createCrowdWarmFigure(scene, mat, casting, first) {
   const name = 'Crowd near, for the shader compiler',
     { mesh, first: firstMesh } = createCrowdBatch(scene, crowdGeometry(ONE_TRIANGLE), 1, mat, casting, name, true, first),
     shown = [mesh, firstMesh].filter(Boolean);
-  for (const one of shown) {
-    one.count = 1; // its one figure, at the identity matrix
-    one.visible = warmWhile();
-  }
-  if (mesh.visible)
-    mesh.onAfterRender = () => {
-      if (warmWhile()) return;
-      for (const one of shown) one.visible = false;
-    };
-  return mesh;
+  for (const one of shown) one.count = 1; // its one figure, at the identity matrix
+  const show = on => {
+    for (const one of shown) one.visible = on;
+  };
+  show(false);
+  return show;
 }

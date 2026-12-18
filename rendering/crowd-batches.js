@@ -140,7 +140,7 @@ export function bakeCrowdWalks(geos, variant, crowdPose) {
  * @param {boolean | (() => boolean)} [config.farPress=false] Allocate packed press batches for every member (`getPressFrom`).
  * @param {boolean | (() => boolean)} [config.farMass=false] Allocate minimal distant mass batches for every member (`getMassFrom`).
  * @param {((texture: THREE.Texture) => void) | null} [config.uploadTexture=null] Optional texture uploader for banded pose uploads.
- * @param {() => boolean} [config.warmWhile=() => false] Whether frames drawn are unseen (a loading screen, a curtain): the near stand-in for the shader compiler is drawn then (`createCrowdWarmFigure`).
+ * @param {() => boolean} [config.warmWhile=() => false] Whether the frames drawn are unseen (a scene's curtain): `refreshWarm()` then draws the near stand-in for the shader compiler (`createCrowdWarmFigure`).
  */
 export function createCrowdBatches({
   scene,
@@ -179,7 +179,7 @@ export function createCrowdBatches({
     crowdRows = (groups, slice) => planCrowdRows(groups, rowOptions, slice);
   let poseTexture = null,
     activeBatches = null,
-    warmFigure = null,
+    showWarm = null,
     held = false;
   const poseU = { value: null },
     materials = new Map(),
@@ -379,7 +379,7 @@ export function createCrowdBatches({
     const mat = crowdMaterial(),
       first = crowdMaterial('colour', null, false),
       casting = [crowdMaterial('depth'), crowdMaterial('distance')];
-    warmFigure ??= createCrowdWarmFigure(scene, mat, casting, first, warmWhile);
+    showWarm ??= createCrowdWarmFigure(scene, mat, casting, first);
     const batches = [],
       variants = looks.map((_entry, i) => (sizes[i] || !i ? makeVariant(i, sizes[i], mat, first, casting) : null));
     for (const v of variants) if (v && (!v.i || figures[v.i])) raiseLook(v, batches);
@@ -460,6 +460,8 @@ export function createCrowdBatches({
     get farMass() {
       return massForEveryone();
     },
+    /** Draws the near stand-in for the shader compiler while `config.warmWhile()` holds, hides it otherwise: call it every frame. */
+    refreshWarm: () => showWarm?.(warmWhile()),
     appendCrowdBatches: (fars, allGroups, plan = null) => rowsAtOnce(appendCrowdSteps(fars, allGroups, plan)), // at once
     appendCrowdSteps,
     bakeWalksOnce,

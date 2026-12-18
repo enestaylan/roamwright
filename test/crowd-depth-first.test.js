@@ -132,7 +132,7 @@ test('every crowd batch draws its depth first with its own program and no colour
   }
 });
 
-test('the near stand-in for the shader compiler is drawn while frames are unseen, then hidden for good', () => {
+test('the near stand-in for the shader compiler is drawn only while frames are unseen', () => {
   const scene = new THREE.Scene();
   const { buildBody, kit } = createFigureBuilder();
   const { assembleFigure } = createFigureAssembler({
@@ -160,20 +160,26 @@ test('the near stand-in for the shader compiler is drawn while frames are unseen
   const stand = scene.children.filter(o => o.name.startsWith('Crowd near, for the shader compiler'));
   assert.equal(stand.length, 2, 'the stand-in and its depth first');
   for (const one of stand) {
-    assert.equal(one.visible, true);
+    assert.equal(one.visible, false, 'hidden until asked');
     assert.equal(one.count, 1);
   }
   const mesh = stand.find(o => o.name === 'Crowd near, for the shader compiler');
   assert.equal(mesh.castShadow, true, 'its shadow passes are drawn too');
-  mesh.onAfterRender();
+  batches.refreshWarm();
   assert.ok(
     stand.every(o => o.visible),
-    'kept while frames are unseen',
+    'drawn while frames are unseen',
   );
   unseen = false;
-  mesh.onAfterRender();
+  batches.refreshWarm();
   assert.ok(
     stand.every(o => !o.visible),
-    'hidden at the first frame seen',
+    'hidden in a frame seen',
+  );
+  unseen = true;
+  batches.refreshWarm();
+  assert.ok(
+    stand.every(o => o.visible),
+    'drawn again behind the next curtain',
   );
 });
