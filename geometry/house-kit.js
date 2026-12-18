@@ -10,12 +10,22 @@ import { COURTYARD_PALETTE, HOUSE_PALETTE, KIT_LUMP } from './house-kit-palette.
 import { createHouseKitOpenings, litAt } from './house-kit-openings.js';
 import { createHouseKitRoofs } from './house-kit-roofs.js';
 import { bodyChoices, createHouseKitBody } from './house-kit-body.js';
-import { createHouseKitForms } from './house-kit-forms.js';
+import { createHouseKitForms, roundTowerOpenings } from './house-kit-forms.js';
 import { createHouseKitExtras } from './house-kit-extras.js';
 import { createCourtyardParts } from './house-kit-courtyard-parts.js';
 import { createCourtyardRoof } from './house-kit-courtyard-roof.js';
 import { courtCover, createCourtyardHouse } from './house-kit-courtyard.js';
-import { DRESS_FOOT, DRESS_LAYOUT, dressKey, NO_DOOR_FACE, packFarDress, ROOF_ROOM, windowDress } from './window-dress.js';
+import {
+  DRESS_FOOT,
+  DRESS_LAYOUT,
+  DRESS_SHAPE,
+  dressKey,
+  NO_DOOR_FACE,
+  packDrumDress,
+  packFarDress,
+  ROOF_ROOM,
+  windowDress,
+} from './window-dress.js';
 import { createKitDome } from './house-kit-dome.js';
 import { createKitTowers } from './house-kit-towers.js';
 import { createKeepForm } from './house-kit-keep.js';
@@ -189,10 +199,12 @@ export function createHouseKit({
     kitPop();
   }
   // The window dressing of one far part of a house (the instance attributes its far version's facade reads: window-dress.js's
-  // packFarDress), chosen as its detailed version chooses: `part` the block (a courtyard house's wings: courtCover), `floor` the
-  // metres from the far part's foot up to the house's floor; none for what is built in place of a house, a ruin, or a form
-  // that lays no body the far wall can follow. A courtyard house lays its windows by its bays (form courtyard), a form with a
-  // body (its `bodyOf`: house-kit-forms.js) as kitBody lays that body: its far wall is drawn to the body's footprint and top.
+  // packFarDress), chosen as its detailed version chooses: `part` the block (a courtyard house's wings: courtCover; a face,
+  // 0 to 5, of a tower of six faces), `floor` the metres from the far part's foot up to the house's floor; none for what is
+  // built in place of a house, a ruin, or a form that lays no body the far wall can follow. A courtyard house lays its windows
+  // by its bays (form courtyard), a form with a body (its `bodyOf`: house-kit-forms.js) as kitBody lays that body: its far wall
+  // is drawn to the body's footprint and top. A round tower's far drum (a form's `drumOf`) carries its openings' plan beside
+  // the dressing (window-dress.js's packDrumDress: eight numbers).
   function farDress(s, part = 0, floor = 0) {
     if (s.build || s.ruin < 1) return null;
     const st = styles[s.style] ?? PLAIN_HOUSE_STYLE,
@@ -205,10 +217,41 @@ export function createHouseKit({
         floor,
         storeys: s.n ?? 1,
       };
-    if (form === forms.courtyard && part === ROOF_ROOM.part)
+    if (!s.hex && form === forms.courtyard && part === ROOF_ROOM.part)
       return packFarDress({ ...common, layout: DRESS_LAYOUT.room, storeys: 1, doorFace: 0 });
     if (part === ROOF_ROOM.part) return null; // only a courtyard house builds a room on its roof near
+    const drum = form.drumOf?.(s);
+    if (drum) {
+      // a round tower: its far drum shows the openings its near build draws from the house's stream, by the same draws made
+      // again from a stream of the house's own (house-kit-forms.js's roundTowerOpenings), on a body house's dressing
+      const plan = roundTowerOpenings(house, drum.n);
+      return [
+        ...packFarDress({
+          ...common,
+          layout: DRESS_LAYOUT.body,
+          storeys: drum.n,
+          doorFace: 0,
+          lit: 0,
+          shutters: null,
+          shape: DRESS_SHAPE.drum,
+        }),
+        ...packDrumDress(plan),
+      ];
+    }
     if (form === forms.courtyard) {
+      if (s.hex) {
+        // a tower of six faces (house-kit-courtyard.js's hexBlock): each face's far wall reads as its near build lays it, keyed
+        // by the face as its openings are, the door on the front, a side's share of its upper windows left out on the others
+        return packFarDress({
+          ...common,
+          layout: DRESS_LAYOUT.courtyard,
+          doorFace: part === 0 ? 0 : NO_DOOR_FACE,
+          doorBay: s.doorK ?? 0,
+          side: part > 0,
+          shareA: s.screens ?? 0.4,
+          foot: s.bare ? DRESS_FOOT.ashlar : DRESS_FOOT.walls, // a bare tower is stone from its foot to its head
+        });
+      }
       const cover = courtCover([0, ...(s.party ?? [0, 0, 0])], s.h, s.court ? part : -1);
       return packFarDress({
         ...common,

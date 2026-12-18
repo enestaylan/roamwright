@@ -11,6 +11,7 @@ import { LEAF_CARD_VERTEX_GLSL } from '../geometry/leaf-cards.js';
 import { WINDOW_DRESS_GLSL } from '../geometry/window-dress.js';
 import { WIND_SWAY_GLSL } from '../motion/wind.js';
 import { garmentShader } from './garment-material.js';
+import { PANE_MIRROR_GLSL } from './facade-glass-material.js';
 import { hairShader } from './hair-strands.js';
 import { LEAF_CARD_SHADOW, leafCardTexture } from './leaf-card-texture.js';
 import { LOW_LIGHT_REFLECTANCE } from './low-light.js';
@@ -29,12 +30,13 @@ import {
   weatheredWallGLSL,
 } from './surface-snippets.js';
 
-// A wall's window dressing (window-dress.js), one to each instance: a town's far house shows the windows its near build lays.
+// A wall's window dressing (window-dress.js), one to each instance: a town's far house shows the windows its near build lays. A
+// wall's mesh carries a round tower's openings (aDressDrum) only where one stands; the others read zeros, which none looks at.
 const WALL_DRESS_ASSIGN = `
         #ifdef USE_INSTANCING
-          vDress = aDress; vDressFront = aDressFront;
+          vDress = aDress; vDressFront = aDressFront; vDressDrum = aDressDrum;
         #else
-          vDress = vec4(0.0); vDressFront = 0.0;
+          vDress = vec4(0.0); vDressFront = 0.0; vDressDrum = vec3(0.0);
         #endif
 `;
 const DEFAULT_WALL_NIGHT = 0.6;
@@ -186,6 +188,8 @@ export function createSurfaceMaterialFactory({
     };
     const look = { value: new THREE.Vector4(o.scale ?? 0.16, o.gain ?? 1.7, o.bump ?? 4, o.base ?? 0) };
     const isWall = o.kind === 'wall';
+    // a far window's pane mirrors the sky on its wall's own normal (the geometric one), not on the relief's bumps
+    const paneNormal = o.flat ? 'normal' : 'vNormal';
     const leaf = o.kind === 'leaf';
     const roof = o.kind === 'roof' || o.kind === 'tile';
     const triPlain = !isWall && !roof && !leaf && !o.skin;
@@ -347,7 +351,7 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
             : '') +
           (hasWallTag ? '\nattribute float aTag; varying float vWy;' : '') +
           (isWall
-            ? '\nattribute vec4 aDress; attribute float aDressFront; flat varying vec4 vDress; flat varying float vDressFront;'
+            ? '\nattribute vec4 aDress; attribute float aDressFront; attribute vec3 aDressDrum; flat varying vec4 vDress; flat varying float vDressFront; flat varying vec3 vDressDrum;'
             : '') +
           (o.skin ? '\nattribute float aTag; varying float vSk;' + (o.tagSteps ? '' : skinPat.vertexDeclarations) : '') +
           (useLamp ? '\nuniform sampler2D uLampMap; uniform vec4 uLampR; uniform float uNight; varying float vLamp;' : ''),
@@ -379,7 +383,11 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
         projectedVaryings +
         (leaf ? ' varying float vLeaf; varying vec3 vCard; uniform float uSunLight; uniform sampler2D uLeafCards;' : '') +
         (hasWallTag ? ' varying float vWy;' : '') +
-        (isWall ? ' flat varying vec4 vDress; flat varying float vDressFront;\n' + WINDOW_DRESS_GLSL : '') +
+        (isWall
+          ? PANE_MIRROR_GLSL +
+            '\nfloat gGlass = 0.0; // how much of a far window is bare pane: its cloth, shutter and boards taken off it\nflat varying vec4 vDress; flat varying float vDressFront; flat varying vec3 vDressDrum;\n' +
+            WINDOW_DRESS_GLSL
+          : '') +
         (useLamp ? ' varying float vLamp;' : '') +
         (useCityLight ? ' uniform sampler2D uLampMap;' : '') +
         (roof ? LOW_LIGHT_REFLECTANCE : '') +
@@ -409,7 +417,10 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
         ${roof ? `diffuseColor.rgb = lowLightReflectance(diffuseColor.rgb, uNight * ${roofNightAdaptation});` : ''}
         ${hasCloudShade ? 'diffuseColor.rgb *= cloudShade(vCW);' : ''}
         ${wetSurface({ dampness: 'uDamp', darkening: '(0.14 + 0.16 * up)', roughness: '0.3', sheen: '0.6' })}      // the same drifting cloud shadows as the ground under them; rain darkens stone, and wets what faces the sky
-        totalEmissiveRadiance += mix(vec3(1.0, 0.5, 0.2), vec3(1.0, 0.8, 0.5), gWarm) * gTint * gPower * gLit * uNight * 1.35${lampEmissive};${
+        totalEmissiveRadiance += mix(vec3(1.0, 0.5, 0.2), vec3(1.0, 0.8, 0.5), gWarm) * gTint * gPower * gLit * uNight * 1.35${lampEmissive}${
+          // an unlit pane mirrors the sky, as the kit's glass does (facade-glass-material.js's PANE)
+          isWall ? ` + gGlass * paneMirror(${paneNormal}) * paneShare(${paneNormal})` : ''
+        };${
           useLamp
             ? '\n        totalEmissiveRadiance += uGas * diffuseColor.rgb * (vLamp * uNight * 1.5 * (0.25 + clamp(0.5 + 0.6 * dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)), 0.0, 1.0)));      // lamps hang above: brows, cheeks and shoulders catch their light, the underside of a jaw does not'
             : ''

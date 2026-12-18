@@ -4,11 +4,50 @@ import { dim } from '../math/color.js';
 import { pickR } from '../math/random.js';
 import { clamp, TAU } from '../math/scalar.js';
 import { C, TRS } from './primitives.js';
-import { facePut, TOWN_HOUSE_METRICS } from './house-kit-frame.js';
+import { facePut, ROUND_TOWER, TOWN_HOUSE_METRICS } from './house-kit-frame.js';
 import { kitSoot } from './house-kit-marks.js';
 import { createLonghouseForm } from './house-kit-longhouse.js';
 import { createRoundHouseForm } from './house-kit-round-house.js';
+import { DRUM_WINDOW_LIGHT } from './window-dress.js';
 
+/**
+ * A round tower's drum.
+ * @param {object} s - The house's spec.
+ * @returns {{ r: number, h: number, n: number }} Its radius and height in metres, and its storeys.
+ */
+export const roundTower = s => {
+  const h = s.h + ROUND_TOWER.lift;
+  return { r: s.w * ROUND_TOWER.radius, h, n: Math.max(ROUND_TOWER.leastStoreys, Math.round(h / ROUND_TOWER.storey)) };
+};
+/**
+ * A round tower's openings, drawn from its house's stream as its near build lays them: the facet its lowest ring of windows
+ * starts from, its door's colour and whether it has a canopy, and for each storey's four windows (a storey at a time) whether
+ * it stands and its light (window-dress.js's DRUM_WINDOW_LIGHT). Its far version draws the same plan from a stream of its
+ * own (house-kit.js's farDress), so it shows the windows the near tower builds; both read it here, so neither can drift from
+ * the other's draws.
+ * @param {object} house - The house's values (house-kit.js's houseOf): its stream `R`, its style, its share of lit windows.
+ * @param {number} n - The tower's storeys.
+ * @returns {{ first: number, door: { colour: number[], canopy: boolean }, lights: number[] }} `first`, the facet 0..15;
+ *   `lights`, `n * 4` numbers.
+ */
+export function roundTowerOpenings(house, n) {
+  const rand = house.R,
+    lights = [],
+    first = (rand() * ROUND_TOWER.facets) | 0,
+    door = { colour: C(house.st.door, 0.2, rand), canopy: rand() < 0.3 };
+  for (let i = 0; i < n; i++)
+    for (let q = 0; q < 4; q++) {
+      // the door takes the first place on the ground storey; each of that storey's other windows stands by half
+      if (i === 0 && (q === 0 || rand() >= 0.5)) lights.push(DRUM_WINDOW_LIGHT.none);
+      else
+        lights.push(
+          rand() < house.litP
+            ? DRUM_WINDOW_LIGHT.dark + 1 + ((rand() * ROUND_TOWER.lights) | 0) // three lamplights, as its two bits in the far dressing hold
+            : DRUM_WINDOW_LIGHT.dark,
+        );
+    }
+  return { first, door, lights };
+}
 /**
  * The house kit's built-in forms, bound to its parts. Each is called as form(kit, house, spec, bodyOptions), where `house`
  * holds the house's values (its random stream `R`, its style `st`, its colours) and `spec` is the house's spec.
@@ -30,35 +69,35 @@ import { createRoundHouseForm } from './house-kit-round-house.js';
  * masonry or chimneys), `tower` (a square tower with a corbelled parapet), `dome` (a domed building) and `ruin` (broken walls,
  * fallen beams and rubble: genHouse builds it for any spec whose `ruin` is under 1). A form whose walls are a kitBody says how
  * it lays it: its `bodyOf(spec, bodyOptions)` gives the body's `w`, `d`, `h` (metres) and kitBody options `o`, which the house
- * kit's far dressing reads (house-kit.js's farDress).
+ * kit's far dressing reads (house-kit.js's farDress). A round tower's is read through its `drumOf(spec)`: the drum's radius,
+ * height and storeys (the round tower above).
  */
 export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roofs, kitBody, domes }) {
   const { windowLight: WARM, black: BLACK, cloths: CLOTHS } = palette,
     { kitBarrel, kitDoor, kitWindow } = openings,
     { kitChimney, kitFinial, kitGable } = roofs;
-  // A round tower of stone: storeys marked by bands, windows staggered round it, a door at the foot and a conical roof.
   function kitRound(kit, house, s) {
-    const { R: rand } = house,
-      r = s.w * 0.36,
-      h = s.h + 5,
-      n = Math.max(2, Math.round(h / 3.3)),
+    const { r, h, n } = roundTower(s),
       sh = h / n,
-      ap = r * Math.cos(Math.PI / 16),
-      sc = dim(s.col, 0.86);
+      ap = r * Math.cos(Math.PI / ROUND_TOWER.facets),
+      sc = dim(s.col, 0.86),
+      plan = roundTowerOpenings(house, n);
     kit.stone.add(U.cyl16, house.plinth, TRS(0, -2.4, 0, r * 2 + 0.3, 3.1, r * 2 + 0.3));
     kit.stone.add(U.cyl16, sc, TRS(0, 0, 0, r * 2, h, r * 2));
     for (let i = 1; i < n; i++) kit.stone.add(U.cyl16, house.trim, TRS(0, i * sh - 0.1, 0, r * 2 + 0.16, 0.2, r * 2 + 0.16));
     kit.stone.add(U.cyl16, house.trim, TRS(0, h - 0.5, 0, r * 2 + 0.5, 0.5, r * 2 + 0.5));
-    const f0 = (rand() * 16) | 0;
     for (let i = 0; i < n; i++)
       for (let q = 0; q < 4; q++) {
-        kitPush(0, 0, 0, ((((f0 + q * 4 + (i % 2) * 2) % 16) + 0.5) * TAU) / 16);
-        const put = facePut(0, 0, ap);
-        if (i === 0 && q === 0) kitDoor(kit, house, put, 0, { w: 0.85 });
-        else if (i > 0 || rand() < 0.5)
+        // a storey's windows a quarter turn apart, each odd storey's ring two facets on from the one below it
+        const facet = (plan.first + q * (ROUND_TOWER.facets / 4) + (i % 2) * ROUND_TOWER.stagger) % ROUND_TOWER.facets;
+        kitPush(0, 0, 0, ((facet + 0.5) * TAU) / ROUND_TOWER.facets);
+        const put = facePut(0, 0, ap),
+          light = plan.lights[i * 4 + q];
+        if (i === 0 && q === 0) kitDoor(kit, house, put, 0, { w: 0.85, colour: plan.door.colour, canopy: plan.door.canopy });
+        else if (light !== DRUM_WINDOW_LIGHT.none)
           kitWindow(kit, put, 0, i * sh + 1.0, Math.min(0.62, r * 0.3), Math.min(1.3, sh - 1.6), {
             frame: house.frame,
-            lit: rand() < house.litP ? WARM[(rand() * 3) | 0] : null,
+            lit: light === DRUM_WINDOW_LIGHT.dark ? null : WARM[light - DRUM_WINDOW_LIGHT.dark - 1],
             sill: house.trim,
             lintel: house.trim,
           });
@@ -68,6 +107,7 @@ export function createHouseKitForms({ U, kitPush, kitPop, palette, openings, roo
     kit.roof.add(U.cone16, s.rc, TRS(0, h + 0.12, 0, r * 2 + 1.1, s.rise, r * 2 + 1.1));
     kitFinial(kit, h + s.rise);
   }
+  kitRound.drumOf = roundTower;
   // A ruin: a plinth, four broken walls whose tops step down course by course, fallen beams and rubble round it.
   function kitRuin(kit, house, s) {
     const { R: rand } = house,
