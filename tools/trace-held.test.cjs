@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
-const { formatHeldFrames, measuredWindows, readHeldTrace, summarizeHeldFrames, threadSlices } = require('./trace-held.cjs');
+const { formatHeldFrames, measuredWindows, nameHeldDraws, readHeldTrace, summarizeHeldFrames, threadSlices } = require('./trace-held.cjs');
 
 // A page's renderer (pid 1) and a GPU process (pid 2), with a 50 ms window measured from 100 ms to 150 ms.
 const meta = [
@@ -121,4 +121,52 @@ test("readHeldTrace reads Chrome's one-event-a-line file, gzipped or not, or any
   }
   assert.deepEqual(await readHeldTrace(plain, { prefix: 'nothing' }), []);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("nameHeldDraws counts a long WebGL draw back to its glHint run and names it from the page's draw log", () => {
+  const gl = (name, ts, dur = 10) => ({ ph: 'X', name: 'TraceGLAPI::gl' + name, pid: 2, tid: 20, ts, dur });
+  const events = [
+    // the page's context: frame 5 (5 % 4 = 1, two hints), its draws 0 and 1, then draw 2 waits 60 ms
+    { ph: 'X', name: 'CommandBufferService:PutChanged', args: { handler: '.WebGL-0x1' }, pid: 2, tid: 20, ts: 1000, dur: 70000 },
+    gl('Hint', 1010),
+    gl('Hint', 1020),
+    gl('DrawElements', 1030),
+    gl('DrawArrays', 1040),
+    { ...gl('DrawElementsInstancedANGLE', 1050, 60000), tdur: 400 },
+    // another context's long draw in the same thread is not the page's
+    {
+      ph: 'X',
+      name: 'CommandBufferService:PutChanged',
+      args: { handler: '.RendererRasterWorker-0x2' },
+      pid: 2,
+      tid: 20,
+      ts: 80000,
+      dur: 30000,
+    },
+    gl('DrawArrays', 80010, 20000),
+  ];
+  // the page logged frames 4 and 5 at a held frame whose window began at 900 us in the trace and 100 ms in its own clock
+  const logs = [
+    {
+      ts: 900,
+      last: 100,
+      frames: [
+        { seq: 4, t: 83, draws: ['a', 'b', 'c'] },
+        { seq: 5, t: 100, draws: ['ground', 'sky', 'tent MeshStandardMaterial | 7|c0|opaque|1111|4|position3'] },
+      ],
+    },
+  ];
+  assert.deepEqual(nameHeldDraws(events, logs, { minMs: 8 }), [
+    {
+      ts: 1050,
+      ms: 60,
+      cpuMs: 0.4,
+      call: 'glDrawElementsInstancedANGLE',
+      frame: 5,
+      place: 2,
+      draw: 'tent MeshStandardMaterial | 7|c0|opaque|1111|4|position3',
+    },
+  ]);
+  // with no log for its frame, the draw is still told, unnamed
+  assert.equal(nameHeldDraws(events, [], { minMs: 8 })[0].draw, null);
 });
