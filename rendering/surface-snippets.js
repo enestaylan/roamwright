@@ -120,7 +120,9 @@ export function facadeColorGLSL({
               gPower = 0.7 + 0.58 * fract(r * 17.71);
               float lx = (fract(r * 71.3) - 0.5) * 1.2, hot = exp(-((wc.x - lx) * (wc.x - lx) * 2.2 + (wc.y - 0.15) * (wc.y - 0.15) * 3.0));
               float furn = step(wc.y, -0.42 + 0.22 * step(0.5, fract((wc.x + r) * 1.7))) * step(0.3, fract(r * 13.1 + floor((wc.x + 1.0) * 1.6) * 0.29));
-              gTint = mix(vec3(0.55 + 0.75 * hot) * (1.0 - 0.75 * furn) * (0.75 + 0.25 * smoothstep(-1.0, 1.0, wc.y)), cloth * 1.1 * fold, curt);
+              // a curtain glows with the room behind it; a body house's does not (its near cloth takes no light from the room: dark
+              // against the lit gap between, as kitWindow's curtains stand at night)
+              gTint = mix(vec3(0.55 + 0.75 * hot) * (1.0 - 0.75 * furn) * (0.75 + 0.25 * smoothstep(-1.0, 1.0, wc.y)), cloth * fold * (body ? 0.02 : 1.1), curt);
             }
             gLit *= 1.0 - ishut; gH += (curt * 0.25 + ishut * 0.4) * gWin;
           }`;
