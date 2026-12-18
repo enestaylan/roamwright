@@ -52,10 +52,11 @@ test('tuftGeometry and createGrassTuft build flowering grass geometry and shader
   assert.equal(DEFAULT_FLOWER_LOOKS.length, Object.keys(FLOWER_KINDS).length);
 
   const tuft = createGrassTuft({ seed: 101 });
-  const matSingle = tuft.tuftMaterial({ value: new THREE.Vector3() }, { value: 60 }, false);
-  const matRinged = createTuftMaterial({ value: new THREE.Vector3() }, { value: 60 }, true);
+  const matSingle = tuft.tuftMaterial({ value: new THREE.Vector3() }, { value: 60 });
+  const matRinged = createTuftMaterial({ value: new THREE.Vector3() }, { value: 60 });
+  // a patch of one ring and a ringed one share one program: the radii come from aReach, or from uR where it is zero
   assert.equal(matSingle.customProgramCacheKey(), 'grass-one-wind-trodden');
-  assert.equal(matRinged.customProgramCacheKey(), 'grass-one-wind-trodden-ringed');
+  assert.equal(matRinged.customProgramCacheKey(), matSingle.customProgramCacheKey());
 
   const shader = {
     uniforms: {},
@@ -65,6 +66,7 @@ test('tuftGeometry and createGrassTuft build flowering grass geometry and shader
   };
   matRinged.onBeforeCompile(shader);
   assert.ok(shader.vertexShader.includes('attribute vec2 aReach;'));
+  assert.ok(shader.vertexShader.includes('vec2 reach = aReach.y > 0.0 ? aReach : vec2(0.0, uR);'));
   assert.ok(shader.vertexShader.includes('uFlowerA[8]'));
   assert.ok(shader.fragmentShader.includes('vTip'));
   assert.equal(shader.uniforms.uFlowerA.value.length, DEFAULT_FLOWER_LOOKS.length);

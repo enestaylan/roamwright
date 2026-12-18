@@ -13,8 +13,8 @@ import { TRS } from '../geometry/primitives.js';
  * @param {Function} o.currentSpace - Returns the space the camera is in, compared with each patch's `home()`.
  * @param {Function} o.density - Returns the cells from the walker to the patch's edge the quality allows (42 at most; 0 hides it).
  * @param {Function} o.tuftGeometry - Returns a new tuft's geometry, a metre tall.
- * @param {Function} o.tuftMaterial - `tuftMaterial(uCam, uR, ringed)`: the tufts' material, given the camera's and the
- *   patch's radius uniforms and whether the patch has more than one ring (an `aReach` attribute).
+ * @param {Function} o.tuftMaterial - `tuftMaterial(uCam, uR)`: the tufts' material, given the camera's and the patch's radius
+ *   uniforms; it reads each tuft's fade radii from an `aReach` attribute, zero where the patch's radius is to be used.
  * @param {Function} o.hash - A seeded integer hash (`createHash`), which gives each cell its two numbers.
  * @returns {{tuftPatch: Function}} `tuftPatch(home, ground, place, rings)`, which returns the patch (described above).
  */
@@ -59,7 +59,7 @@ export function createTuftPatch({ camera, scene, currentSpace, density, tuftGeom
     const ringed = rings.length > 1,
       uCam = { value: new THREE.Vector3() },
       uR = { value: 70 },
-      material = tuftMaterial(uCam, uR, ringed),
+      material = tuftMaterial(uCam, uR),
       patches = rings.map(ring => {
         const capacity = (ring.half * 2) ** 2,
           geometry = tuftGeometry(),
@@ -67,7 +67,9 @@ export function createTuftPatch({ camera, scene, currentSpace, density, tuftGeom
           flower = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage),
           reach = ringed ? new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(THREE.DynamicDrawUsage) : null;
         geometry.setAttribute('aFlower', flower);
-        if (reach) geometry.setAttribute('aReach', reach);
+        // A patch of one ring gives its tufts no radii of their own (zeros, a few bytes to a vertex): they fade at uR, and the
+        // patch draws through the same program as a ringed one
+        geometry.setAttribute('aReach', reach ?? new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 2), 2));
         mesh.setColorAt(0, _colour.setRGB(1, 1, 1));
         mesh.count = 0;
         mesh.userData.warmWhenEmpty = true;
