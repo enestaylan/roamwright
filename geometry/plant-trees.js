@@ -6,7 +6,7 @@ import { mulberry32 } from '../math/random.js';
 import { C, TRS } from './primitives.js';
 import { addShape, shapeParts } from './foliage.js';
 import { addLeafCards, LEAF_CLUMPS } from './leaf-cards.js';
-import { addNeedleSprays, NEEDLE_PLATES, needlePlateAlong } from './needle-sprays.js';
+import { addNeedleFeather, addNeedleSprays, NEEDLE_PLATES, needlePlateAlong } from './needle-sprays.js';
 import { createBroadleaf } from './plant-broadleaf.js';
 /**
  * The kit's trees bound to a world's hash, seed and the kit's tints.
@@ -28,7 +28,10 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
   const { broadleaf } = createBroadleaf({ barkTint, crownTint });
   const LIMB_NEAR = new THREE.CylinderGeometry(0.62, 1, 1, 7, 1, true).translate(0, 0.5, 0), // a limb of radius 1 at its foot, a metre long
     LIMB_FAR = new THREE.CylinderGeometry(0.62, 1, 1, 4, 1, true).translate(0, 0.5, 0),
-    FAR_BOUGH = new THREE.Vector3(1, 1.2, 1.25), // a far bough stands for its neighbour too: a little wider and deeper
+    OUTER_HALF = new THREE.Matrix4().makeTranslation(0.25, 0, 0).scale(new THREE.Vector3(0.5, 1, 0.7)), // a unit plate's outer half
+    FAR_BOUGH = new THREE.Vector3(1.05, 1, 1.6), // a far spruce's bough stands for its neighbour too: wider
+    FEATHER_LIGHT = [1.05, 1.2, 0.66], // a solid bough's colour beside the near sprays' tone: they are lit through their cut
+    // (leaf-card-texture.js) and yellower where the sun reaches them (surface-material.js's sheen)
     _up = new THREE.Vector3(0, 1, 0),
     _dir = new THREE.Vector3();
   // The matrix that sets a limb (its foot at the origin, standing up y, `radius` at its foot) from point a to point b.
@@ -43,14 +46,16 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
   // A conifer's forms, by variant: how tall it stands beside the kit's first, how wide its crown and how stout its trunk
   // (shares of the first's), how many whorls of boughs it carries, and how many radians further its boughs droop. The first is
   // a spruce of the middle form, the second a slender spire, the third a low, broad fir. The far tree reads the same form.
+  const SPRUCE_BLUE = [0.95, 0.74, 1.8], // a spruce's needles, blue-green beside the kit's greens
+    BOUGH_FLOOR = 0.25; // metres over its foot that a conifer's lowest sprays stop
   const CONIFER_FORMS = [
     { height: 1, crown: 1, girth: 1, whorls: 10, droop: 0 },
     { height: 1.12, crown: 0.8, girth: 0.86, whorls: 11, droop: -0.08 },
     { height: 0.86, crown: 1.2, girth: 1.2, whorls: 9, droop: 0.12 },
   ];
   // A conifer: a tapering trunk to the top, and whorl after whorl of separate drooping boughs, long at the base and short at the
-  // leader, each a narrow plate of needle sprays along it (needle-sprays.js), lit above and dark beneath, its tip hanging and
-  // the sky between its sprays at the rim. The far tree has the same trunk's pole and the same boughs in fewer, larger sprays.
+  // leader, each a narrow feather, ragged and swept down at its rim, lit above and dark beneath, with needle sprays over its
+  // outer half (needle-sprays.js). The far tree has the same trunk's pole and every other bough's feather, broader, alone.
   function conifer(variant = 0) {
     const { height, crown, girth, whorls, droop: lean } = CONIFER_FORMS[variant % CONIFER_FORMS.length],
       near = shapeParts(),
@@ -73,7 +78,15 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
       barkTint(0x4a3a2a),
       0,
     );
-    const greens = [0x25432c, 0x2a4b30, 0x2f5334, 0x355b39, 0x3b633d, 0x426b42];
+    const greens = [0x25432c, 0x2a4b30, 0x2f5334, 0x355b39, 0x3b633d, 0x426b42],
+      twigs = barkTint(0x3e3226),
+      // a spruce's needles are dark and blue-green beside a broadleaf's, from above as from below (HoC 1:445, "black spruce")
+      spruceTone = base => (x, y, z, o) => {
+        base(x, y, z, o);
+        o[0] *= SPRUCE_BLUE[0];
+        o[1] *= SPRUCE_BLUE[1];
+        o[2] *= SPRUCE_BLUE[2];
+      };
     for (let w = 0; w < whorls; w++) {
       const t = w / (whorls - 1),
         y = (1.5 + t * 7.6) * height,
@@ -83,18 +96,31 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
       for (let b = 0; b < nb; b++) {
         const az = ((b + (w % 2) * 0.5 + (r3() - 0.5) * 0.4) / nb) * TAU,
           L = len * (0.8 + r3() * 0.36),
-          tone = crownTint(greens[Math.min(5, (t * 5.2 + r3() * 1.2) | 0)]),
+          tone = spruceTone(crownTint(greens[Math.min(5, (t * 5.2 + r3() * 1.2) | 0)])),
           m = needlePlateAlong(
             [0, y + (r3() - 0.5) * 0.35, 0],
             az,
             L,
-            L * (0.62 + r3() * 0.15),
+            L * (0.58 + r3() * 0.12),
             Math.min(0.5, 0.16 + L * 0.12),
             Math.max(0.05, droop + 0.12 + (r3() - 0.5) * 0.16),
           ),
           seed = 300 + w * 11 + b;
-        addNeedleSprays(near, m, tone, { ...NEEDLE_PLATES.spruce, seed });
-        if ((b + w) % 2 === 0 || t > 0.7) addNeedleSprays(far, m.clone().scale(FAR_BOUGH), tone, { ...NEEDLE_PLATES.spruceFar, seed });
+        // a bough: a solid feather, ragged and swept down at its rim (early depth keeps a wood of them cheap), and over its
+        // outer half a few needle sprays on a twig out of it, cut at the ground where the lowest hang down to it
+        addNeedleFeather(near, m, tone, { random: r3, light: FEATHER_LIGHT });
+        addNeedleSprays(near, m.clone().multiply(OUTER_HALF), tone, {
+          ...NEEDLE_PLATES.spruce,
+          seed,
+          wood: twigs,
+          twig: 0.012,
+          floor: BOUGH_FLOOR,
+        });
+        // the far tree: every other bough, broader, as one solid feather (no cut-out: it is drawn by the hundred, and early
+        // depth keeps it cheap), ragged and swept down at its rim as the sprays are
+        if ((b + w) % 2 === 0) {
+          addNeedleFeather(far, m.clone().scale(FAR_BOUGH), tone, { random: r3, light: FEATHER_LIGHT });
+        }
       }
     }
     const c = C(0x3a5f3e),
@@ -369,7 +395,7 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
             -0.06 - R() * 0.06,
           ),
           tone = crownTint(needles[(k + i) % 4]);
-        addNeedleSprays(near, m, tone, { ...NEEDLE_PLATES.cedar, seed: plate });
+        addNeedleSprays(near, m, tone, { ...NEEDLE_PLATES.cedar, seed: plate, wood: bark, twig: 0.022 });
         addNeedleSprays(far, m, tone, { ...NEEDLE_PLATES.cedarFar, seed: plate });
       }
     }
@@ -379,7 +405,7 @@ export function createTrees({ hash: hash2, barkTint, crownTint, seed = 0 }) {
         w = 2.4 + R(),
         m = needlePlateAlong([bole[0], bole[1] + 0.3 + R() * 0.4, bole[2]], a, w, w * 0.85, 0.6, -0.05),
         tone = crownTint(needles[i % 4]);
-      addNeedleSprays(near, m, tone, { ...NEEDLE_PLATES.cedar, seed: 230 + i });
+      addNeedleSprays(near, m, tone, { ...NEEDLE_PLATES.cedar, seed: 230 + i, wood: bark, twig: 0.022 });
       addNeedleSprays(far, m, tone, { ...NEEDLE_PLATES.cedarFar, seed: 230 + i });
     }
     return { near, far };

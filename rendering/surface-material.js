@@ -141,7 +141,9 @@ export function createSurfaceMaterialFactory({
   // over it (its cut-out shadow, `LEAF_CARD_SHADOW`): the crown of a tree with the sun behind it is lit at its thin rims and
   // gaps and dark in its depths.
   // And a leaf card the sun reaches is lit brighter and yellower than its colour alone gives (the sheen of a leaf's face and the
-  // light through the leaves over it), so a crown's sunlit side reads; in the matte light the sun's shadow there is `sunSeen`.
+  // light through the leaves over it), so a crown's sunlit side reads. The sun's shadow there is `sunSeen`, which the light
+  // took already where the card faces the sun (far-shadow.js): a card's fragment reads the shadow map once more at most, and
+  // only when it is lit from behind.
   const cardGlow = matte => /* glsl */ `
       #if NUM_DIR_LIGHTS > 0
       if (vCard.z > 0.5) {
@@ -150,7 +152,7 @@ export function createSurfaceMaterialFactory({
             ? ' sunOn *= sunSeen;'
             : `
         #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
-          if (receiveShadow && sunOn > 0.0) sunOn *= sunShadow();
+          if (receiveShadow && sunOn > 0.0) sunOn *= sunSeen;
         #endif`
         }
         outgoingLight += diffuseColor.rgb * vec3(1.1, 1.05, 0.5) * directionalLights[0].color * (sunOn * ${CARD_SHEEN.toFixed(2)});
@@ -158,7 +160,7 @@ export function createSurfaceMaterialFactory({
         if (against > 0.05) {
           float reached = 1.0;
           #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 && defined( HAS_SUN_SHADOW )
-            if (receiveShadow) reached = sunShadow();
+            if (receiveShadow) reached = sunOn > 0.0 ? sunSeen : sunShadow();
           #endif
           outgoingLight += diffuseColor.rgb * vec3(1.0, 1.15, 0.45) * directionalLights[0].color * (against * against * ${CARD_GLOW.toFixed(2)}) * reached * uSunLight;
         }
@@ -350,13 +352,13 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
         // a plant sways in the wind with its height; a leaf card flutters besides, each corner on its own beat, as much as the
         // wind blows (none in a calm)
         deformInstance: leaf
-          ? `transformed.xz += min(aLeaf, 1.0) * windSway(instanceMatrix[3].xyz, position.y, 0.004, 0.008, position.y * 0.6);
+          ? `transformed.xz += clamp(aLeaf, 0.0, 1.0) * windSway(instanceMatrix[3].xyz, position.y, 0.004, 0.008, position.y * 0.6);
           if (aLeaf > 1.5) {
             float beat = dot(position, vec3(1.7, 2.3, 1.3)) + instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.17;
             transformed += vec3(sin(uTime * 4.1 + beat), sin(uTime * 3.3 + beat * 1.3), cos(uTime * 3.7 + beat)) * (0.03 * min(length(uWind.xy), 2.0) * (0.5 + uWind.z));
           }`
           : '',
-        assign: `${leaf ? ' vLeaf = min(aLeaf, 1.0); vCard = leafCardOf(aLeaf);' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${isWall ? WALL_DRESS_ASSIGN : ''}${
+        assign: `${leaf ? ' vLeaf = clamp(aLeaf, 0.0, 1.0); vCard = leafCardOf(aLeaf);' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${isWall ? WALL_DRESS_ASSIGN : ''}${
           o.skin ? (o.tagSteps ? ` vSk = aTag / ${o.tagSteps.toFixed(1)};` : skinPat.vertexAssign) : ''
         }${
           useLamp

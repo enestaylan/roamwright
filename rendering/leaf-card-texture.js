@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { leafCardAtlas } from '../geometry/leaf-atlas.js';
-import { LEAF_CARD_VERTEX_GLSL } from '../geometry/leaf-cards.js';
+import { LEAF_CARD_VERTEX_GLSL, LEAF_TWIG } from '../geometry/leaf-cards.js';
 import { addShadowCut } from './shadow-depth.js';
 
 /** The shadow cut (`addShadowCut`) of leaf cards: a material whose `userData.shadowCut` is this casts leaf-shaped shadows. */
@@ -46,7 +46,9 @@ addShadowCut(LEAF_CARD_SHADOW, material => {
       // behind it: it casts from a little further from the light, and the leaves in front of it still shade it
       .replace(
         '#include <project_vertex>',
-        `#include <project_vertex>\nif (vCard.z > 0.5) { mvPosition.z -= ${LEAF_SHADOW_SET_BACK.toFixed(2)}; gl_Position = projectionMatrix * mvPosition; }`,
+        `#include <project_vertex>\nif (vCard.z > 0.5) { mvPosition.z -= ${LEAF_SHADOW_SET_BACK.toFixed(2)}; gl_Position = projectionMatrix * mvPosition; }` +
+          // a twig is left out of the map: thinner than its texels, it would only be drawn for nothing
+          `\nif (aLeaf < ${(LEAF_TWIG + 0.5).toFixed(1)}) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCard; uniform sampler2D uLeafCards;')

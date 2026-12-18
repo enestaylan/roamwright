@@ -3,7 +3,7 @@ import { lerp, TAU } from '../math/scalar.js';
 import { mulberry32 } from '../math/random.js';
 import { addLeafSpray, addLimb, addShape, shapeParts } from './foliage.js';
 import { addLeafCards } from './leaf-cards.js';
-import { addNeedleSprays, NEEDLE_PLATES, needlePlateAlong } from './needle-sprays.js';
+import { addNeedleFeather, addNeedleSprays, NEEDLE_PLATES, needlePlateAlong } from './needle-sprays.js';
 import { TRS } from './primitives.js';
 
 // The buttresses rise out of the same fluted surface as the trunk. A short
@@ -41,7 +41,9 @@ function redwoodBole(height, radius, turn, segments) {
 // scars of old branches on its paper bark.
 const BIRCH_LEAVES = { leaf: 'round', card: 0.36, density: 0.65, droop: 0.6 },
   BIRCH_FAR = { leaf: 'round', card: 0.95, density: 0.9, droop: 0.6 },
-  BARK_SCAR = new IcosahedronGeometry(0.5, 0);
+  BARK_SCAR = new IcosahedronGeometry(0.5, 0),
+  // a far redwood plate's colour beside the near sprays' tone: they are lit through their cut and yellower in the sun
+  FAR_REDWOOD_LIGHT = [1.05, 1.12, 0.8];
 
 /**
  * Grow a mature redwood or a silver birch rooted at the origin. Both levels share
@@ -109,11 +111,13 @@ export function montaneTree(species, variant, { barkTint, crownTint, seed = 0 })
       limb(from, tip, reach * (giant ? 0.055 : 0.027), 0.018);
       if (giant) {
         // a bough's sprays as flat plates of needle cards (needle-sprays.js): its middle one shaded, the two beside it lit; the
-        // far tree's one plate of the same reach in fewer, larger sprays
+        // far tree's one solid plate of the same reach and outline, ragged at its rim (a wood of them is drawn by the hundred)
         const length = reach * 1.26;
-        addNeedleSprays(far, needlePlateAlong(from, a, length, length * 0.62, 0.2 + length * 0.07, 0.12), leaf, {
-          ...NEEDLE_PLATES.redwoodFar,
-          seed: 611 + variant * 97 + j * 61 + i,
+        addNeedleFeather(far, needlePlateAlong(from, a, length, length * 0.62, 0.2 + length * 0.07, 0.12), leaf, {
+          random,
+          taper: NEEDLE_PLATES.redwood.taper,
+          light: FAR_REDWOOD_LIGHT,
+          droop: 0.5,
         });
         for (const side of [-1, 0, 1]) {
           const f = side === 0 ? 0.12 : 0.19 + random() * 0.16;
@@ -129,6 +133,8 @@ export function montaneTree(species, variant, { barkTint, crownTint, seed = 0 })
           );
           addNeedleSprays(near, m, side === 0 ? shade : leaf, {
             ...NEEDLE_PLATES.redwood,
+            wood: bark,
+            twig: 0.02,
             seed: 612 + variant * 97 + j * 61 + i * 3 + side,
           });
         }

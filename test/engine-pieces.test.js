@@ -345,14 +345,14 @@ test('every tree builder returns { near, far } with bytes identical to recorded 
   assert.equal(digest(oak.far), '4c72427b6b95a61c1faff50c');
   assert.equal(digest(trees.broadleaf().near), '66d8d4264003c787d5e04e26');
   assert.equal(digest(broadleafArrays()), '4d6e87a58daabe5f218d2bfd');
-  assert.equal(digest(pine.near), '1b598f51ccd64e61a5ab1058');
-  assert.equal(digest(pine.far), 'db5bfb11ef7ea3795a335622');
+  assert.equal(digest(pine.near), '7b3d2bcf671a7536b2bb6bdc');
+  assert.equal(digest(pine.far), '893e6e18d3d9394c4eba1e8d');
   assert.equal(digest(burnt.near), '1d87f06a069dfd52f1b9c694');
   assert.equal(digest(burnt.far), 'd992ba82a44f57400ccd8b16');
   assert.equal(digest(thorn), '8c0c01426205543453df6005');
   assert.equal(digest(park), 'a58cffeb10e0eb36f242dc9c');
-  assert.equal(digest(cedar0), '9a2c536e8c78c67c8865e38a');
-  assert.equal(digest(cedar1), '832231f8c0cbc63a02a8e520');
+  assert.equal(digest(cedar0), '189cf4d383c520109c2e2b62');
+  assert.equal(digest(cedar1), 'befd876b0872f5aa64c33f7d');
 });
 
 test('stillMesh keeps matrixAutoUpdate enabled by default so moved meshes update automatically', () => {
