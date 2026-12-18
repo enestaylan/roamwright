@@ -3,7 +3,7 @@
  * plain (a slump fanning off a mound, a siege ramp, a causeway's approach), a bank a road is carried on along a line (an old
  * causeway, a dyke), and a ridge along a line (a riverbank, a spoil heap, a gully's side). Each is given as rows of points
  * across it, laid one after another along it, and turned into lit, coloured triangles by {@link layEarthRows}; the rows reach a
- * little under the ground at their edges, so the form rises out of the land with no seam. {@link drowning} is a raised water
+ * little under the ground at their edges, so the form rises out of the land with no seam. {@link drowning} (earth-drowning.js) is a raised water
  * taking one as its level rises and falls. Pure arithmetic, worker-safe.
  * @module
  */
@@ -25,15 +25,17 @@ export const EARTH_FORM = Object.freeze({
   rampAlong: 14,
   /**
    * A raised water taking a form ({@link drowning}): metres of ground over the water's level over which the form settles into
-   * the land (`reach`), and below which a corner is taken whatever its height (`shore`); the least height a corner keeps
-   * standing over the ground near the water (`clear`: the ground is drawn on a grid, coarser far off, and a skin laid within a
-   * hand's depth of it shows through in patches); and how far under the ground a taken corner lies (`deep`).
+   * the land (`reach`), and below which a corner is taken whatever its height (`shore`); the height a corner is held up to at the
+   * shore's edge (`clear`: the ground is drawn on a grid, coarser far off, and a skin laid within a hand's depth of it shows
+   * through in patches); how far under the ground a taken corner lies (`deep`); the metres over the water at which the form
+   * begins to dive (`cut`) and the metres of the ground's run over which it dives (`dive`); the height under which what is left standing is taken
+   * under the ground (`skin`); and the least slope, in metres of
+   * rise per metre of run, the ground is taken to have, so a dive on flat ground is still short (`flat`).
    */
-  drown: Object.freeze({ reach: 2.5, shore: 0.3, clear: 0.4, deep: 1.5 }),
+  drown: Object.freeze({ reach: 2.5, shore: 0.3, clear: 0.4, deep: 1.5, cut: 0.9, dive: 3, skin: 0.3, flat: 0.02 }),
 });
 
-const DROWN = EARTH_FORM.drown,
-  UP = [0, 1, 0];
+const UP = [0, 1, 0];
 
 const unit = (dx, dz) => {
   const len = Math.hypot(dx, dz) || 1;
@@ -52,12 +54,23 @@ const unit = (dx, dz) => {
  * @param {(x: number, z: number) => number} o.ground - The ground's height at a place.
  * @param {number} [o.flank=5] - Width of each side's flank.
  * @param {number} [o.settle=1.25] - How the fall is shared along it: 1 evenly, more steeper at the head.
+ * @param {number} [o.along] - Pieces along it, one row more than that (the form's `rampAlong`), and
+ * @param {number} [o.across] - points across its surface (`rampAcross`), the flanks' two edge points beside them: more lay it in
+ *   closer rows and columns, so a water that drowns it ({@link drowning}) leaves an edge that follows the ground's contour closely.
  * @returns {number[][][]} Rows from head to foot, each of points `[x, y, z]` from one flank's edge to the other's.
  */
-export function rampRows({ from, to, wide, level, ground, flank = 5, settle = 1.25 }) {
+export function rampRows({
+  from,
+  to,
+  wide,
+  level,
+  ground,
+  flank = 5,
+  settle = 1.25,
+  along = EARTH_FORM.rampAlong,
+  across = EARTH_FORM.rampAcross,
+}) {
   const [ux, uz] = unit(to[0] - from[0], to[1] - from[1]),
-    across = EARTH_FORM.rampAcross,
-    along = EARTH_FORM.rampAlong,
     rows = [];
   for (let i = 0; i <= along; i++) {
     const t = i / along,
@@ -225,52 +238,6 @@ function earthFace(a, b, c, n) {
 
 // Whether a corner lies at the depth a form's edge is laid under the ground, or deeper.
 const taken = (p, ground) => ground - p[1] >= EARTH_FORM.sink - 1e-4;
-
-/**
- * A raised water taking a form of earth as its level rises and falls (a flood coming up a basin, a tide): the ground under every
- * corner and the height it was laid at are read once, so `at(level)` drowns the rows in place for any level, from those heights,
- * and gives them back. At one level, a corner laid `h` over ground that stands `rise` metres over the water is left
- * - as it was laid, `reach` metres or more over it;
- * - settling into the land, standing `h * s` over the ground, where `s` eases from none at `shore` to all at `reach`, if that is
- *   at least `clear`: what the water leaves either stands clear of the ground or is taken, never left within a hand's depth of it,
- *   which the ground's own mesh (a grid, coarser far off) shows through in patches;
- * - taken otherwise: `deep` under the ground, where nothing shows it; a corner under `clear` over ground less than `thin` over
- *   the water too, though the water has not risen to settle it (no thin tongue of a form is left near the shore).
- * Lay the rows again after `at` ({@link layEarthRows}, or {@link layPosedRows}, which collapses a quad a water took whole).
- * @param {number[][][]} rows - Rows of `[x, y, z]` points, as {@link rampRows}, {@link bankRows} and {@link ridgeRows} lay them.
- * @param {{ ground: (x: number, z: number) => number, reach?: number, shore?: number, clear?: number, deep?: number, thin?: number }} water -
- *   The land's ground; any of {@link EARTH_FORM.drown} in place of its default, and `thin` (the `reach` unless given).
- * @returns {{ at(level: number): number[][][] }} `at` drowns the rows to the water's level and returns them.
- */
-export function drowning(rows, { ground, reach = DROWN.reach, shore = DROWN.shore, clear = DROWN.clear, deep = DROWN.deep, thin = reach }) {
-  const laid = [],
-    lows = [];
-  for (const row of rows)
-    for (const [x, y, z] of row) {
-      laid.push(y);
-      lows.push(ground(x, z));
-    }
-  return {
-    at(level) {
-      let k = 0;
-      for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
-        for (let j = 0; j < row.length; j++) {
-          const p = row[j],
-            y = laid[k],
-            g = lows[k++];
-          if (g - level < reach) {
-            const t = clamp((g - level - shore) / (reach - shore), 0, 1),
-              h = (y - g) * t * t * (3 - 2 * t);
-            p[1] = h >= clear ? g + h : Math.min(y, g - deep);
-          } else if (g - level < thin && y - g < clear) p[1] = Math.min(y, g - deep);
-          else p[1] = y;
-        }
-      }
-      return rows;
-    },
-  };
-}
 
 /**
  * Rows of earth laid once into the arrays a mesh is made of, to be posed again from the rows themselves (their heights moved by
