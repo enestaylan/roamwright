@@ -155,12 +155,16 @@ test('a water over a form dives it into the land: as laid on dry ground, never r
     once,
     'asking again changes nothing',
   );
+  assert.ok(water.changed, 'a water at the form moved it');
   water.at(-100);
   assert.deepEqual(
     rows.map(row => row.map(p => p[1])),
     dry,
     'no water: dry again, exactly as laid',
   );
+  assert.ok(water.changed, 'the water going out of reach moved it back');
+  water.at(-200);
+  assert.ok(!water.changed, 'a water out of reach and out of reach again moves nothing');
   water.at(4);
   assert.ok(rows[0][3][1] < dry[0][3], 'a higher water settles the head too');
   assert.equal(drowning([], { ground: slope }).at(0).length, 0);

@@ -261,7 +261,9 @@ const ease = t => t * t * (3 - 2 * t);
  * @param {number[][][]} rows - Rows of `[x, y, z]` points, as {@link rampRows}, {@link bankRows} and {@link ridgeRows} lay them.
  * @param {{ ground: (x: number, z: number) => number, reach?: number, shore?: number, clear?: number, deep?: number, cut?: number, dive?: number }} water -
  *   The land's ground; any of {@link EARTH_FORM.drown} in place of its default.
- * @returns {{ at(level: number): number[][][] }} `at` drowns the rows to the water's level and returns them.
+ * @returns {{ at(level: number): number[][][], changed: boolean }} `at` drowns the rows to the water's level and returns them;
+ *   `changed` says whether the last `at` moved any corner (not when the water was and is out of reach of all of them), so a
+ *   caller lays them again only then.
  */
 export function drowning(
   rows,
@@ -278,8 +280,17 @@ export function drowning(
       lows.push(ground(x, z));
       runs.push(Math.max(DROWN.flat, Math.hypot(slopeX, slopeZ) / (2 * GRADE)));
     }
-  return {
+  // the water is out of reach of every corner when the lowest ground is `far` over it
+  const far = Math.max(reach, cut + dive * Math.max(...runs)),
+    lowest = lows.length ? Math.min(...lows) : Infinity;
+  let dry = true; // the rows are as laid
+  const water = {
+    changed: false,
     at(level) {
+      const out = lowest - level >= far;
+      water.changed = !(out && dry);
+      if (!water.changed) return rows;
+      dry = out;
       let k = 0;
       for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
@@ -305,6 +316,7 @@ export function drowning(
       return rows;
     },
   };
+  return water;
 }
 
 /**
