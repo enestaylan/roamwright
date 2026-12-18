@@ -108,3 +108,38 @@ test('a blocking batch submits attached subtrees once and waits for readiness', 
   );
   assert.deepEqual(initialized, [program]);
 });
+
+test('keepWarming starts the scene compiles every period until stopped', async () => {
+  const scene = {},
+    info = { programs: [] },
+    begun = [],
+    put = [];
+  const schedule = createCompilationSchedule({
+    renderer: { info },
+    scene,
+    beginCompiles(root, warmed, blocking, signal, paced) {
+      begun.push(paced);
+      info.programs.push({ n: begun.length });
+    },
+    putToUse: list => put.push(...list),
+    useProgram() {},
+  });
+  const timers = [];
+  const stop = schedule.keepWarming({
+    everyMs: 150,
+    setTimer: (run, ms) => (timers.push({ run, ms }), timers.length - 1),
+    clearTimer: id => (timers[id].cleared = true),
+  });
+  assert.equal(begun.length, 0, 'the first start waits one period');
+  assert.equal(timers[0].ms, 150);
+  timers[0].run();
+  timers[1].run();
+  assert.deepEqual(begun, [true, true], 'each start is paced');
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual([...new Set(put.map(p => p.n))].sort(), [1, 2], 'what each start added is put to use');
+  stop();
+  assert.equal(timers[2].cleared, true);
+  timers[2].run();
+  assert.equal(begun.length, 2, 'a stopped ticker starts nothing more');
+});
