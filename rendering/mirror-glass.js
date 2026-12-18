@@ -44,7 +44,7 @@ float noise2(vec2 p) {
   return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + 1.0), f.x), f.y);
 }
 void main() {
-  vec3 ray = reflect(normalize(vWorld - cameraPosition), normalize(vNormal));
+  vec3 view = normalize(vWorld - cameraPosition), normal = normalize(vNormal), ray = reflect(view, normal);
   // where the reflected view leaves the room's box: the nearest of the three walls it runs towards
   vec3 safe = ray + vec3(equal(ray, vec3(0.0))) * 1e-4;
   vec3 out3 = max((uMax - vWorld) / safe, (uMin - vWorld) / safe);
@@ -70,6 +70,9 @@ void main() {
     sheen = 0.06 * smoothstep(0.22, 0.0, abs(vUv.x * 0.8 + vUv.y * 0.45 - 0.62));
   colour *= uSilver * (0.6 + 0.4 * smoothstep(0.0, 0.07, edge)) * (1.0 - 0.14 * spots) * uLight;
   colour += uSilver * sheen * uLight;
+  // seen aslant, the glass gives back more of the room's light and less of its colour, a grey silver sheen
+  float aslant = pow(1.0 - abs(dot(view, normal)), 3.0);
+  colour = mix(colour, uSilver * uLight * 0.42, aslant * 0.55);
   gl_FragColor = vec4(colour, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

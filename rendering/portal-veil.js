@@ -104,7 +104,7 @@ void main() {
   float net = ridge(c + vec2(uTime * 0.13, uTime * 0.05)) * ridge(c * 1.37 + vec2(-uTime * 0.09, uTime * 0.07) + 4.3);
   float threads = smoothstep(0.8, 0.97, net);
   threads *= 1.0 - smoothstep(0.0, 1.2, fwidth(c.x) * 6.0); // gone where they would shimmer, far off
-  vec3 colour = body + uColor * threads * (0.1 + 0.9 * up * up);
+  vec3 colour = body + uColor * threads * (0.2 + 2.2 * up * up);
   // the skin running slowly down the face: fine streaks that catch the light as they pass
   float skin = noise2(vec2(m.x * 11.0, (m.y + uTime * uFlow) * 1.6)) * noise2(vec2(m.x * 23.0 + 7.0, (m.y + uTime * uFlow * 1.4) * 2.6));
   colour += uColor * smoothstep(0.35, 0.7, skin) * (0.06 + 0.12 * up);
