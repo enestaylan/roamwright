@@ -294,8 +294,14 @@ ${pileRowsGlsl(pileRows)}        #ifdef SEA
         if (uHasDepth > 0.5) {
           float lap = dep + 0.17 * sin(uTime * 1.25 + p.x * 0.29 + p.y * 0.21);
           float breaks = sin(p.x * 0.53 + p.y * 0.73 - uTime * 1.15) * sin(p.y * 0.94 - p.x * 0.32) + 0.33 * gust;
+          // a river laps only at its banks, and there in broken stretches: where its bed lies even and shallow from bank to
+          // bank (a lowland river come down nearly to the sea's level) the lap would lay a regular band across its whole water
+          float bankLap = 1.0;
+          if (flow > 0.01)
+            bankLap = smoothstep(0.55, 0.92, abs(vFlow.x))
+                    * smoothstep(0.15, 0.75, 0.5 + 0.5 * sin(vFlow.y * 0.21 + 2.3 * sin(vFlow.y * 0.047 + vFlow.x * 1.3)));
           foam = smoothstep(0.06, 0.22, lap) * (1.0 - smoothstep(0.27, 0.64, lap))
-               * smoothstep(0.24, 0.74, breaks) * bed.g * (1.0 - bed.b * 0.85) * OW(2.9);
+               * smoothstep(0.24, 0.74, breaks) * bed.g * (1.0 - bed.b * 0.85) * OW(2.9) * bankLap;
         }
         #endif
 
