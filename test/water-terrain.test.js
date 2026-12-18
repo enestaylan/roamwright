@@ -100,7 +100,7 @@ test('a river laps only at its banks and its glints break softly, never in a reg
     shader = waterMat.fragmentShader;
   // a stream's fragments (flow along its line) take the shore's lap only towards its banks (|aFlow.x| from 0.55 of its
   // half-width) and broken along its run; a lake or the sea (no flow) laps as before
-  assert.match(shader, /if \(flow > 0\.01\)\s*bankLap = smoothstep\(0\.55, 0\.92, abs\(vFlow\.x\)\)/);
+  assert.match(shader, /bankLap = flow > 0\.01 \? smoothstep\(0\.55, 0\.92, abs\(vFlow\.x\)\)/);
   assert.match(shader, /foam = [^;]*\* bankLap;/);
   // and the sun's glints off its current are broken (the waves come and go) and soft (a wider core lobe on running water)
   assert.match(shader, /g = mix\(current \* mix\(0\.15, 1\.0, crestSwell\), g, 0\.16\);/);
