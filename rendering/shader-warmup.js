@@ -79,7 +79,7 @@ export function createShaderWarmup({
   const target = new THREE.WebGLRenderTarget(1, 1);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), []);
   const twins = new Map();
-  const shadowWarmed = [new WeakMap(), new WeakMap()]; // caster -> [material, shadow material, shadow map type] its sun (0) or point (1) shadow was warmed with
+  const shadowWarmed = [new WeakMap(), new WeakMap()]; // caster -> the warmStamp its sun (0) or point (1) shadow was warmed under
   const pending = new Set();
   const ready = new WeakSet();
   let timer;
@@ -312,8 +312,16 @@ export function createShaderWarmup({
 
   // Hands over the shadow programs of the casters under `root` not handed over before in the materials they now draw with, for
   // the sun's pass or (`point`) a point light's: a caster warmed once is passed over at no cost, so the whole of a place can be
-  // warmed again when a scene is chosen there, and only what was built, given other materials or another shadow map type since
-  // is compiled.
+  // warmed again when a scene is chosen there, and only what was built, given other or updated materials or another shadow map
+  // type since is compiled.
+  // What a caster's shadow program follows from: its material and shadow material, each with its version (a hook attached
+  // or a define changed bumps it), and the shadow map's type.
+  function warmStamp(object, field) {
+    const material = object.material,
+      shadow = object[field];
+    return `${material.uuid}:${material.version}:${shadow?.uuid}:${shadow?.version}:${renderer.shadowMap.type}`;
+  }
+
   function warmCasters(root, point) {
     const warmed = shadowWarmed[point ? 1 : 0],
       field = point ? 'customDistanceMaterial' : 'customDepthMaterial',
@@ -322,8 +330,7 @@ export function createShaderWarmup({
       root,
       object => {
         if (!object.castShadow) return null;
-        const seen = warmed.get(object);
-        if (seen && seen[0] === object.material && seen[1] === object[field] && seen[2] === renderer.shadowMap.type) return null;
+        if (warmed.get(object) === warmStamp(object, field)) return null;
         fresh.push(object);
         return shadowMaterial(object, point);
       },
@@ -331,7 +338,7 @@ export function createShaderWarmup({
       target,
       null,
     );
-    for (const object of fresh) warmed.set(object, [object.material, object[field], renderer.shadowMap.type]);
+    for (const object of fresh) warmed.set(object, warmStamp(object, field));
     return done;
   }
 

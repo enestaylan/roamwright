@@ -215,6 +215,8 @@ test('warmShadowPass passes over casters warmed before in the material they stil
   assert.deepEqual(await pass(), ['second'], 'a caster given another material is warmed in it');
   first.customDepthMaterial = new THREE.MeshDepthMaterial();
   assert.deepEqual(await pass(), ['first'], 'and one given a shadow material of its own');
+  first.customDepthMaterial.needsUpdate = true;
+  assert.deepEqual(await pass(), ['first'], 'and one whose shadow material was updated (a hook attached, say)');
   renderer.shadowMap.type = THREE.VSMShadowMap;
   assert.equal((await pass()).length, 2, 'every caster again under another shadow map type');
   warmup.dispose();
