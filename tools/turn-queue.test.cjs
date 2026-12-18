@@ -7,6 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const QUEUE = path.join(__dirname, 'turn-queue.sh');
+const { waitFor } = require('../test/turn-waits.cjs');
 const env = { ...process.env, TURN_POLL: '0.1', TURN_PRIORITY: '' };
 const sh = script => spawnSync('sh', ['-c', `. ${JSON.stringify(QUEUE)}; ${script}`], { encoding: 'utf8', env });
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -27,11 +28,18 @@ test('waiters take the turn in the order they asked for it, however their looks 
   const holder = spawn('sleep', ['30']);
   t.after(() => holder.kill());
   fs.writeFileSync(path.join(turn, 'pid'), String(holder.pid));
+  const queueDir = turn + '.queue';
   const waiters = [];
   for (const name of ['first', 'second', 'third', 'fourth']) {
     const script = `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 30 && { echo ${name} >>${JSON.stringify(log)}; sleep 0.3; turn_give ${JSON.stringify(turn)}; }`;
-    waiters.push(new Promise(resolve => spawn('sh', ['-c', script], { env }).on('exit', resolve)));
-    await sleep(150); // each asks after the one before it
+    const waiter = spawn('sh', ['-c', script], { env });
+    // each asks after the one before it has its ticket, whatever a busy Mac makes of the time between the two
+    waiters.push(new Promise(resolve => waiter.on('exit', resolve)));
+    await waitFor(
+      () => fs.existsSync(queueDir) && fs.readdirSync(queueDir).some(ticket => ticket.endsWith(`-${waiter.pid}`)),
+      waiter,
+      `${name} to queue`,
+    );
   }
   holder.kill();
   assert.deepEqual(await Promise.all(waiters), [0, 0, 0, 0]);
@@ -40,13 +48,12 @@ test('waiters take the turn in the order they asked for it, however their looks 
   assert.deepEqual(fs.readdirSync(turn + '.queue'), [], 'no ticket is left in the queue');
 });
 
-test('a holder whose process ended is freed at once; a live one keeps the turn past 20 minutes', t => {
+test('a holder whose process ended is swept at the next look; a live one keeps the turn past 20 minutes', t => {
   const { turn } = place(t);
   fs.mkdirSync(turn);
   fs.writeFileSync(path.join(turn, 'pid'), String(deadPid()));
-  const started = Date.now();
-  assert.equal(sh(`turn_take ${JSON.stringify(turn)} 10`).status, 0);
-  assert.ok(Date.now() - started < 3000, 'the dead holder was swept on the first look');
+  // a wait of 0 s is one look: the turn is taken only if the dead holder is swept as the taker looks
+  assert.equal(sh(`turn_take ${JSON.stringify(turn)} 0`).status, 0, 'the dead holder was swept on the first look');
   assert.equal(fs.readFileSync(path.join(turn, 'pid'), 'utf8').trim().length > 0, true);
   sh(`turn_give ${JSON.stringify(turn)}`);
 
@@ -66,7 +73,8 @@ test('a waiter whose process ended does not hold up the queue', t => {
   const { turn } = place(t);
   fs.mkdirSync(turn + '.queue');
   fs.writeFileSync(path.join(turn + '.queue', `0000000001.000000-${deadPid()}`), '');
-  assert.equal(sh(`turn_take ${JSON.stringify(turn)} 10`).status, 0);
+  // one look: the turn is taken only if the dead ticket is swept as the taker looks
+  assert.equal(sh(`turn_take ${JSON.stringify(turn)} 0`).status, 0);
   assert.deepEqual(fs.readdirSync(turn + '.queue'), []);
 });
 
@@ -83,13 +91,13 @@ test('a busy command keeps the first waiter from taking the turn until it is fal
 test('a caller inside the holder goes on in its turn, and its give leaves the turn held', t => {
   const { turn } = place(t);
   // the holder takes the turn, then a child of it takes and gives it: the child must not queue behind its own parent
+  // the nested take is allowed one look (a wait of 0 s): inside the holder it goes in at once, and a take that had to
+  // wait would fail there (exit 3)
   const script = `turn_take ${JSON.stringify(turn)} 5 || exit 9
-    sh -c '. ${QUEUE}; turn_take ${turn} 2 || exit 3; [ "$TURN_NESTED" = 1 ] || exit 4; turn_give ${turn}' || exit $?
+    sh -c '. ${QUEUE}; turn_take ${turn} 0 || exit 3; [ "$TURN_NESTED" = 1 ] || exit 4; turn_give ${turn}' || exit $?
     [ "$(cat ${JSON.stringify(turn)}/pid)" = "$$" ] || exit 5
     turn_give ${JSON.stringify(turn)}; [ ! -d ${JSON.stringify(turn)} ] || exit 6`;
-  const started = Date.now();
-  assert.equal(sh(script).status, 0);
-  assert.ok(Date.now() - started < 1500, 'the nested take did not wait');
+  assert.equal(sh(script).status, 0, 'the nested take waited nothing');
 });
 
 test('an unrelated caller still waits while the turn is held', t => {
@@ -130,31 +138,20 @@ test('a priority waiter takes the next turn ahead of queued normal waiters witho
   const holder = spawn('sleep', ['30']);
   t.after(() => holder.kill());
   fs.writeFileSync(path.join(turn, 'pid'), String(holder.pid));
-  const waitForCount = async count => {
-    const deadline = Date.now() + 10000;
-    while (Date.now() < deadline) {
-      if (fs.existsSync(queueDir) && fs.readdirSync(queueDir).length >= count) return;
-      await sleep(30);
-    }
-    throw new Error(`expected ${count} queued tickets in ${queueDir}`);
-  };
+  const waitForCount = (count, waiter) =>
+    waitFor(() => fs.existsSync(queueDir) && fs.readdirSync(queueDir).length >= count, waiter, `${count} queued tickets in ${queueDir}`);
   const waiters = [];
   const startWaiter = (name, extraEnv = {}) => {
     const script = `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 30 && { echo ${name} >>${JSON.stringify(log)}; sleep 0.2; turn_give ${JSON.stringify(turn)}; }`;
-    waiters.push(new Promise(resolve => spawn('sh', ['-c', script], { env: { ...env, ...extraEnv } }).on('exit', resolve)));
+    const waiter = spawn('sh', ['-c', script], { env: { ...env, ...extraEnv } });
+    waiters.push(new Promise(resolve => waiter.on('exit', resolve)));
+    return waiter;
   };
-  startWaiter('normal-1');
-  await waitForCount(1);
-  await sleep(20); // ensure distinct microsecond timestamp ordering
-  startWaiter('normal-2');
-  await waitForCount(2);
-  await sleep(20);
+  await waitForCount(1, startWaiter('normal-1'));
+  await waitForCount(2, startWaiter('normal-2'));
   // Priority waiters arrive after both normal waiters, yet must run first (FIFO among themselves) once the live holder ends.
-  startWaiter('prio-1', { TURN_PRIORITY: '1' });
-  await waitForCount(3);
-  await sleep(20);
-  startWaiter('prio-2', { TURN_PRIORITY: '1' });
-  await waitForCount(4);
+  await waitForCount(3, startWaiter('prio-1', { TURN_PRIORITY: '1' }));
+  await waitForCount(4, startWaiter('prio-2', { TURN_PRIORITY: '1' }));
   // While the holder is alive, turn_ahead for a priority caller counts only priority tickets (2), not normal ones (4).
   const aheadPrio = spawnSync('sh', ['-c', `. ${JSON.stringify(QUEUE)}; turn_ahead ${JSON.stringify(turn)}`], {
     encoding: 'utf8',
@@ -184,15 +181,6 @@ test('a 3-run batch yields to a priority waiter after run 1 and finishes ahead o
   const releaseRun1 = path.join(root, 'release-run1');
   const queueDir = turn + '.queue';
 
-  const waitFor = async (check, label) => {
-    const deadline = Date.now() + 10000;
-    while (Date.now() < deadline) {
-      if (check()) return;
-      await sleep(25);
-    }
-    throw new Error(`timed out waiting for ${label}`);
-  };
-
   const batchScript = `
     set -eu
     . ${JSON.stringify(QUEUE)}
@@ -214,8 +202,9 @@ test('a 3-run batch yields to a priority waiter after run 1 and finishes ahead o
       fi
     done
   `;
-  const batchProc = new Promise(resolve => spawn('sh', ['-c', batchScript], { env }).on('exit', resolve));
-  await waitFor(() => fs.existsSync(run1Started), 'batch run 1 start');
+  const batch = spawn('sh', ['-c', batchScript], { env });
+  const batchProc = new Promise(resolve => batch.on('exit', resolve));
+  await waitFor(() => fs.existsSync(run1Started), batch, 'batch run 1 start');
 
   // A normal waiter queues first during run 1, followed by a priority waiter.
   const waiterScript = (name, extraEnv = {}) => {
@@ -230,14 +219,24 @@ test('a 3-run batch yields to a priority waiter after run 1 and finishes ahead o
       quiet_give ${JSON.stringify(quiet)}
       turn_give ${JSON.stringify(turn)}
     `;
-    return new Promise(resolve => spawn('sh', ['-c', script], { env: { ...env, ...extraEnv } }).on('exit', resolve));
+    const waiter = spawn('sh', ['-c', script], { env: { ...env, ...extraEnv } });
+    procs.set(name, waiter);
+    return new Promise(resolve => waiter.on('exit', resolve));
   };
+  const procs = new Map();
 
   const normalProc = waiterScript('normal-after');
-  await waitFor(() => fs.existsSync(queueDir) && fs.readdirSync(queueDir).length >= 1, 'normal waiter ticket');
-  await sleep(20);
+  await waitFor(
+    () => fs.existsSync(queueDir) && fs.readdirSync(queueDir).length >= 1,
+    procs.get('normal-after'),
+    'the normal waiter ticket',
+  );
   const prioProc = waiterScript('prio-gate', { TURN_PRIORITY: '1' });
-  await waitFor(() => fs.existsSync(queueDir) && fs.readdirSync(queueDir).length >= 2, 'priority waiter ticket');
+  await waitFor(
+    () => fs.existsSync(queueDir) && fs.readdirSync(queueDir).length >= 2,
+    procs.get('prio-gate'),
+    'the priority waiter ticket',
+  );
   fs.writeFileSync(releaseRun1, '');
 
   assert.deepEqual(await Promise.all([batchProc, normalProc, prioProc]), [0, 0, 0]);
@@ -430,8 +429,7 @@ test('turn_run_yielding stops its command the moment a priority waiter asks, let
   holder.stderr.on('data', chunk => (err += chunk));
   const holderDone = new Promise(resolve => holder.on('exit', resolve));
   t.after(() => holder.kill());
-  const deadline = Date.now() + 10000;
-  while (!fs.existsSync(tries) && Date.now() < deadline) await sleep(30);
+  await waitFor(() => fs.existsSync(tries), holder, "the holder's command to start");
   const priority = new Promise(resolve =>
     spawn(
       'sh',
@@ -470,11 +468,6 @@ const stateOf = pid =>
   String(spawnSync('ps', ['-o', 'stat=', '-p', String(pid)]).stdout)
     .trim()
     .charAt(0);
-const waitFor = async (ok, ms = 5000) => {
-  for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (ok()) return true;
-  return ok();
-};
-
 test('quiet_pause stops exactly the processes named, never its own shell, and quiet_resume lets them all go on', async t => {
   const { root } = place(t);
   const state = path.join(root, 'paused');
@@ -494,7 +487,7 @@ test('quiet_pause stops exactly the processes named, never its own shell, and qu
   assert.equal(stateOf(b.pid), 'T');
   assert.notEqual(stateOf(other.pid), 'T', 'a process not named runs on');
   assert.equal(sh(`quiet_resume ${JSON.stringify(state)}`).status, 0);
-  assert.ok(await waitFor(() => stateOf(a.pid) !== 'T' && stateOf(b.pid) !== 'T'), 'both run again');
+  await waitFor(() => stateOf(a.pid) !== 'T' && stateOf(b.pid) !== 'T', [a, b], 'both stopped processes to run again');
   assert.ok(!fs.existsSync(state), 'the record goes with the resume');
 });
 
@@ -507,13 +500,17 @@ test('a quiet holder that dies, or outstays its most seconds, never leaves the p
   const held = path.join(root, 'held');
   const holder = sh(`sh -c '. ${QUEUE}; quiet_pause ${held} 60 $$ ${victim.pid} >/dev/null' `);
   assert.equal(holder.status, 0, holder.stderr);
-  assert.ok(await waitFor(() => stateOf(victim.pid) !== 'T'), 'the guard resumes it once its holder has ended');
-  assert.ok(await waitFor(() => !fs.existsSync(held)));
+  await waitFor(() => stateOf(victim.pid) !== 'T', victim, 'the guard to resume the stopped process once its holder has ended');
+  await waitFor(() => !fs.existsSync(held), [], 'the record of the pause to go with the resume');
   // a live holder that outstays its most seconds
   const capped = path.join(root, 'capped');
   const keeper = spawn('sleep', ['30']);
   t.after(() => keeper.kill('SIGKILL'));
   assert.equal(sh(`quiet_pause ${capped} 1 ${keeper.pid} ${late.pid}`).stdout.trim(), '1');
   assert.equal(stateOf(late.pid), 'T');
-  assert.ok(await waitFor(() => stateOf(late.pid) !== 'T', 6000), 'resumed after its most seconds though the holder lives');
+  await waitFor(
+    () => stateOf(late.pid) !== 'T',
+    [late, keeper],
+    'the guard to resume the stopped process after its most seconds, though the holder lives',
+  );
 });

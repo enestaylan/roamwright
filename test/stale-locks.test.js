@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { countedSleep, waitFor } from './turn-waits.cjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TOOLS = path.resolve(HERE, '..', 'tools');
@@ -13,21 +14,10 @@ const TURNS = path.join(TOOLS, 'turns.sh');
 const IOS_SIM = path.join(TOOLS, 'ios-sim.sh');
 const RUNNER = path.join(TOOLS, 'remote-runner.sh');
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-
 function sandbox(t, prefix) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
-}
-
-async function waitFor(predicate, timeoutMs = 4000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    if (predicate()) return;
-    await sleep(30);
-  }
-  throw new Error('condition did not become true in time');
 }
 
 function waitExit(child) {
@@ -48,7 +38,7 @@ function waitExit(child) {
   });
 }
 
-test('turn-queue.sh: a kill -9 holder frees the turn within 5 s with a stderr notice, while a live holder blocks', async t => {
+test("turn-queue.sh: a kill -9 holder's turn is swept at the next taker's one look, with a stderr notice, while a live holder blocks", async t => {
   const root = sandbox(t, 'rw-stale-turn-');
   const turn = path.join(root, 'turn');
   const env = { ...process.env, TURN_POLL: '0.1' };
@@ -58,7 +48,11 @@ test('turn-queue.sh: a kill -9 holder frees the turn within 5 s with a stderr no
     stdio: 'ignore',
   });
   t.after(() => holder.kill('SIGKILL'));
-  await waitFor(() => fs.existsSync(path.join(turn, 'pid')) && fs.readFileSync(path.join(turn, 'pid'), 'utf8').trim() !== '');
+  await waitFor(
+    () => fs.existsSync(path.join(turn, 'pid')) && fs.readFileSync(path.join(turn, 'pid'), 'utf8').trim() !== '',
+    holder,
+    'the holder to take the turn',
+  );
   const holderPid = fs.readFileSync(path.join(turn, 'pid'), 'utf8').trim();
   assert.equal(holderPid, String(holder.pid));
 
@@ -70,20 +64,19 @@ test('turn-queue.sh: a kill -9 holder frees the turn within 5 s with a stderr no
   assert.equal(blocked.status, 2);
   assert.equal(fs.readFileSync(path.join(turn, 'pid'), 'utf8').trim(), holderPid);
 
-  // Kill the holder with -9; the next taker breaks the stale lock within 5 s and prints a notice.
+  // Kill the holder with -9; the next taker is allowed one look only (a wait of 0 s), so it takes the turn only if the
+  // stale lock is swept as it looks, and prints a notice.
   holder.kill('SIGKILL');
   await waitExit(holder);
-  const started = Date.now();
   const next = spawnSync(
     'sh',
     [
       '-c',
-      `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 5 && cat ${JSON.stringify(turn)}/pid && turn_give ${JSON.stringify(turn)}`,
+      `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 0 && cat ${JSON.stringify(turn)}/pid && turn_give ${JSON.stringify(turn)}`,
     ],
     { encoding: 'utf8', env },
   );
   assert.equal(next.status, 0, next.stderr);
-  assert.ok(Date.now() - started < 5000, 'next taker acquired within 5 s');
   assert.match(next.stderr, new RegExp(`removed a stale .* left by pid ${holderPid}`));
   assert.ok(!fs.existsSync(turn));
 });
@@ -100,6 +93,8 @@ test('turn-queue.sh: a kill -9 waiter in the queue is swept with a stderr notice
   t.after(() => holder.kill('SIGKILL'));
   await waitFor(
     () => fs.existsSync(path.join(turn, 'pid')) && (!fs.existsSync(turn + '.queue') || fs.readdirSync(turn + '.queue').length === 0),
+    holder,
+    'the holder to take the turn',
   );
 
   const deadWaiter = spawn(
@@ -108,24 +103,27 @@ test('turn-queue.sh: a kill -9 waiter in the queue is swept with a stderr notice
     { env, stdio: 'ignore' },
   );
   t.after(() => deadWaiter.kill('SIGKILL'));
-  await waitFor(() => fs.existsSync(turn + '.queue') && fs.readdirSync(turn + '.queue').some(f => f.endsWith(`-${deadWaiter.pid}`)));
+  await waitFor(
+    () => fs.existsSync(turn + '.queue') && fs.readdirSync(turn + '.queue').some(f => f.endsWith(`-${deadWaiter.pid}`)),
+    deadWaiter,
+    'the waiter to queue',
+  );
 
   deadWaiter.kill('SIGKILL');
   await waitExit(deadWaiter);
   holder.kill('SIGKILL');
   await waitExit(holder);
 
-  const started = Date.now();
+  // the next taker is allowed one look only: both stale entries are swept as it looks
   const next = spawnSync(
     'sh',
-    ['-c', `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 5 && turn_give ${JSON.stringify(turn)}`],
+    ['-c', `. ${JSON.stringify(QUEUE)}; turn_take ${JSON.stringify(turn)} 0 && turn_give ${JSON.stringify(turn)}`],
     {
       encoding: 'utf8',
       env,
     },
   );
   assert.equal(next.status, 0, next.stderr);
-  assert.ok(Date.now() - started < 5000);
   assert.match(next.stderr, new RegExp(`removed a stale .* left by pid ${deadWaiter.pid}`));
   assert.match(next.stderr, new RegExp(`removed a stale .* left by pid ${holder.pid}`));
 });
@@ -140,7 +138,7 @@ test('turn-queue.sh quiet helpers: write pid, block while live, never let anothe
     stdio: 'ignore',
   });
   t.after(() => holder.kill('SIGKILL'));
-  await waitFor(() => fs.existsSync(quiet) && fs.readFileSync(quiet, 'utf8').trim() !== '');
+  await waitFor(() => fs.existsSync(quiet) && fs.readFileSync(quiet, 'utf8').trim() !== '', holder, 'the holder to take the quiet lock');
   assert.equal(fs.readFileSync(quiet, 'utf8').trim(), String(holder.pid));
 
   // Another process calling quiet_held sees it held, and quiet_give must leave a live holder's lock intact.
@@ -157,7 +155,6 @@ test('turn-queue.sh quiet helpers: write pid, block while live, never let anothe
 
   holder.kill('SIGKILL');
   await waitExit(holder);
-  const started = Date.now();
   const swept = spawnSync(
     'sh',
     [
@@ -167,12 +164,11 @@ test('turn-queue.sh quiet helpers: write pid, block while live, never let anothe
     { encoding: 'utf8', env },
   );
   assert.equal(swept.status, 0, swept.stderr);
-  assert.ok(Date.now() - started < 5000);
   assert.match(swept.stderr, new RegExp(`removed a stale .* left by pid ${holder.pid}`));
   assert.ok(!fs.existsSync(quiet));
 });
 
-test('ios-sim.sh: records pid in SIM_QUIET_FILE, breaks stale quiet+turn locks after kill -9 within 5 s, and respects live holders', async t => {
+test('ios-sim.sh: records pid in SIM_QUIET_FILE, breaks stale quiet+turn locks after kill -9 without a wait, and respects live holders', async t => {
   const root = sandbox(t, 'rw-stale-sim-');
   const repo = path.join(root, 'repo');
   const bin = path.join(root, 'bin');
@@ -225,7 +221,7 @@ exit 0
       process.kill(-holder.pid, 'SIGKILL');
     } catch {}
   });
-  await waitFor(() => fs.existsSync(quiet) && fs.readFileSync(quiet, 'utf8').trim() !== '');
+  await waitFor(() => fs.existsSync(quiet) && fs.readFileSync(quiet, 'utf8').trim() !== '', holder, 'the holder to take its locks');
   const holderPid = fs.readFileSync(quiet, 'utf8').trim();
   assert.equal(holderPid, String(holder.pid));
   assert.equal(fs.readFileSync(path.join(turn, 'pid'), 'utf8').trim(), holderPid);
@@ -249,20 +245,19 @@ exit 0
   } catch {}
   assert.ok(fs.existsSync(quiet) && fs.existsSync(turn));
 
-  // Speed up sleep for the recovery run so ios-sim.sh completes cleanly within 5 s.
+  // Speed up sleep for the recovery run. It is allowed 5 s for the turn: a stale lock left standing would have it wait
+  // that out and fail, so its clean end and the notices prove both locks were broken as it looked.
   stub('sleep', '#!/bin/sh\n/bin/sleep 0.02\n');
-  const started = Date.now();
   const next = spawnSync('sh', [IOS_SIM, 'location/test', '1', 'second', 'medium'], {
     encoding: 'utf8',
     env: { ...baseEnv, SIM_WAIT: '5' },
   });
   assert.equal(next.status, 0, next.stderr + next.stdout);
-  assert.ok(Date.now() - started < 5000, 'next ios-sim.sh acquired and ran within 5 s');
   assert.match(next.stderr, new RegExp(`removed a stale .* left by pid ${holderPid}`));
   assert.ok(!fs.existsSync(quiet) && !fs.existsSync(turn));
 });
 
-test('remote-runner.sh: local run_here breaks a stale quiet file after kill -9 within 5 s and blocks while live', async t => {
+test('remote-runner.sh: local run_here breaks a stale quiet file after kill -9 at its next looks and blocks while live', async t => {
   const root = sandbox(t, 'rw-stale-runner-');
   const bin = path.join(root, 'bin');
   const gameTools = path.join(root, 'game-tools');
@@ -279,7 +274,8 @@ test('remote-runner.sh: local run_here breaks a stale quiet file after kill -9 w
   stub('chrome-headless-shell', '#!/bin/sh\nexit 0\n');
   stub('python3', '#!/bin/sh\n[ "$1" = "-c" ] && { echo 45678; exit 0; }\n[ "$1" = "-" ] && exit 0\nexec /bin/sleep 60\n');
   stub('node', '#!/bin/sh\necho ran-probe\nexit 0\n');
-  stub('sleep', '#!/bin/sh\n/bin/sleep 0.05\n');
+  // every sleep of the runner lasts 0.05 s and is noted: it looks at the quiet lock after each
+  const sleeps = countedSleep(bin, '0.05');
 
   const env = {
     ...process.env,
@@ -305,32 +301,42 @@ test('remote-runner.sh: local run_here breaks a stale quiet file after kill -9 w
     stdio: 'ignore',
   });
   t.after(() => holder.kill('SIGKILL'));
-  await waitFor(() => fs.existsSync(quiet) && fs.readFileSync(quiet, 'utf8').trim() !== '');
+  await waitFor(() => fs.existsSync(quiet) && fs.readFileSync(quiet, 'utf8').trim() !== '', holder, 'the holder to take the quiet lock');
   const holderPid = fs.readFileSync(quiet, 'utf8').trim();
 
-  // Live holder blocks quiet_here (runner declines local fallback when remote is unreachable? With RUNNER_HERE=1 it waits).
+  // Live holder blocks quiet_here (runner declines local fallback when remote is unreachable? With RUNNER_HERE=1 it waits):
+  // the runner is seen polling the lock (its first sleep of TURN_POLL) while the holder lives.
   const waiting = spawn('sh', [RUNNER, 'probe.cjs'], { env });
   t.after(() => waiting.kill('SIGKILL'));
-  await sleep(250);
+  const LOOK = '0.05'; // TURN_POLL: the runner's sleep between two looks at the quiet lock
+  await waitFor(() => sleeps.taken().includes(LOOK), waiting, 'the runner to wait for the quiet lock');
   assert.equal(waiting.exitCode, null, 'runner is still blocked while quiet holder is alive');
 
-  // Kill the quiet holder with -9: the already-waiting runner breaks the stale lock and finishes within 5 s.
-  const started = Date.now();
+  // Kill the quiet holder with -9: the already-waiting runner breaks the stale lock and finishes within a few of its looks
+  // (the 5 s once allowed is 100 of them), counted where a wall-clock bound would only stretch with the load.
+  const LOOKS = 100;
+  const polls = sleeps.taken().length;
   holder.kill('SIGKILL');
   await waitExit(holder);
   const done = await waitExit(waiting);
   assert.equal(done.status, 0, done.stderr + done.stdout);
-  assert.ok(Date.now() - started < 5000);
+  const slept = sleeps.taken().length - polls;
+  assert.ok(slept <= LOOKS, `the runner broke the stale lock and finished within ${LOOKS} of its sleeps, not ${slept}`);
   assert.match(done.stderr, new RegExp(`removed a stale .* left by pid ${holderPid}`));
   assert.match(done.stdout, /ran-probe/);
 });
 
-test('turns.sh: remote turns record "<pid> <host>", block while live, and sweep a kill -9 holder mid-wait within 5 s', async t => {
+test('turns.sh: remote turns record "<pid> <host>", block while live, and sweep a kill -9 holder mid-wait within a few of the waiter\'s polls', async t => {
   const home = sandbox(t, 'rw-stale-remote-');
   const work = path.join(home, 'w');
   fs.mkdirSync(work);
+  // a sleep that notes each call: the waiter's polls (RUNNER_TURN_POLL, 0.1 s) are counted, never timed
+  const bin = path.join(home, 'bin');
+  fs.mkdirSync(bin);
+  const sleeps = countedSleep(bin);
   const env = {
     ...process.env,
+    PATH: `${bin}:${process.env.PATH}`,
     HOME: home,
     RUNNER_WORK_DIR: 'w',
     RUNNER_TURN_POLL: '0.1',
@@ -349,7 +355,11 @@ test('turns.sh: remote turns record "<pid> <host>", block while live, and sweep 
       process.kill(-holder.pid, 'SIGKILL');
     } catch {}
   });
-  await waitFor(() => fs.existsSync(path.join(work, 'turn-3.pid')) && fs.readFileSync(path.join(work, 'turn-3.pid'), 'utf8').trim() !== '');
+  await waitFor(
+    () => fs.existsSync(path.join(work, 'turn-3.pid')) && fs.readFileSync(path.join(work, 'turn-3.pid'), 'utf8').trim() !== '',
+    holder,
+    'the holder to take the Mac',
+  );
 
   // Verify each remote pid file holds "<pid> <host>".
   const heldLine = fs.readFileSync(path.join(work, 'turn-held.pid'), 'utf8').trim();
@@ -360,21 +370,25 @@ test('turns.sh: remote turns record "<pid> <host>", block while live, and sweep 
   // Start a waiter calling TAKE_TURN while the holder is alive; confirm it stays blocked.
   const waiter = spawn('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$TAKE_TURN"; echo got=$TURN; eval "$RELEASE_TURN"`], { env });
   t.after(() => waiter.kill('SIGKILL'));
-  await sleep(300);
+  // seen waiting: the waiter's first poll of RUNNER_TURN_POLL while the holder lives
+  await waitFor(() => sleeps.taken().includes('0.1'), waiter, 'the waiter to wait for a turn');
   assert.equal(waiter.exitCode, null, 'waiter stays blocked while remote holder is alive');
 
-  // Kill the holder with -9 mid-wait; waiter must sweep the stale remote locks and acquire a turn within 5 s.
-  const started = Date.now();
+  // Kill the holder with -9 mid-wait; the waiter sweeps the stale remote locks and takes a turn within a few of its polls
+  // (the 5 s once allowed is 50 of them, 0.1 s apart), counted where a wall-clock bound would only stretch with the load.
+  const POLLS = 50;
+  const polls = sleeps.taken().length;
   process.kill(-holder.pid, 'SIGKILL');
   await waitExit(holder);
   const done = await waitExit(waiter);
   assert.equal(done.status, 0, done.stderr + done.stdout);
-  assert.ok(Date.now() - started < 5000, 'waiter acquired turn within 5 s of holder kill -9');
+  const slept = sleeps.taken().length - polls;
+  assert.ok(slept <= POLLS, `waiter swept the stale remote locks and took a turn within ${POLLS} of its polls, not ${slept}`);
   assert.match(done.stdout, /got=[123]/);
   assert.match(done.stderr, new RegExp(`removed a stale .*turn-held left by pid ${holder.pid}`));
 });
 
-test('remote-runner.sh: checks and sweeps stale remote turns over its ssh connection within 5 s', async t => {
+test('remote-runner.sh: checks and sweeps stale remote turns over its ssh connection without polling for a turn', async t => {
   const root = sandbox(t, 'rw-stale-ssh-');
   const home = path.join(root, 'remote-home');
   const work = path.join(home, 'rw-work');
@@ -412,6 +426,9 @@ HOME=${quote(home)} exec sh -c "$*"
   stub('lsof', '#!/bin/sh\nexit 1\n');
   stub('python3', '#!/bin/sh\nexit 0\n');
   stub('node', '#!/bin/sh\necho ran-remote-probe\nexit 0\n');
+  // a sleep that notes each call, on the PATH of the runner and of the remote side its fake ssh runs here
+  const sleeps = countedSleep(bin);
+  const POLL = '0.1';
 
   // Leave a stale turn-held on the remote host from a child killed with -9.
   const holder = spawn('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$HOLD_TURNS"; /bin/sleep 30; true`], {
@@ -424,11 +441,14 @@ HOME=${quote(home)} exec sh -c "$*"
       process.kill(-holder.pid, 'SIGKILL');
     } catch {}
   });
-  await waitFor(() => fs.existsSync(path.join(work, 'turn-3.pid')) && fs.readFileSync(path.join(work, 'turn-3.pid'), 'utf8').trim() !== '');
+  await waitFor(
+    () => fs.existsSync(path.join(work, 'turn-3.pid')) && fs.readFileSync(path.join(work, 'turn-3.pid'), 'utf8').trim() !== '',
+    holder,
+    'the holder to take the remote Mac',
+  );
   process.kill(-holder.pid, 'SIGKILL');
   await waitExit(holder);
 
-  const started = Date.now();
   const run = spawnSync('sh', [RUNNER, 'probe.cjs'], {
     encoding: 'utf8',
     env: {
@@ -446,11 +466,17 @@ HOME=${quote(home)} exec sh -c "$*"
       RUNNER_TURN_HERE: path.join(root, 'turn'),
       RUNNER_KIND: 'look',
       RUNNER_THERE: '1',
-      RUNNER_TURN_POLL: '0.1',
+      RUNNER_TURN_POLL: POLL,
     },
   });
   assert.equal(run.status, 0, run.stderr + run.stdout);
-  assert.ok(Date.now() - started < 5000, 'remote runner swept stale turn-held over ssh and ran within 5 s');
+  // neither the runner nor its remote side slept one poll of the turn (its own fixed waits of staging aside): the stale
+  // turns were swept over the ssh as the runner took its own
+  assert.deepEqual(
+    sleeps.taken().filter(seconds => seconds === POLL),
+    [],
+    'the polls for a turn the runner and its side slept',
+  );
   assert.match(run.stderr, new RegExp(`removed a stale .*turn-held left by pid ${holder.pid}`));
   assert.match(run.stdout, /ran-remote-probe/);
 });

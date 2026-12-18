@@ -10,6 +10,7 @@ const TOOLS = __dirname;
 const TURNS = path.join(TOOLS, 'turns.sh');
 const RUNNER = path.join(TOOLS, 'remote-runner.sh');
 const REMOTE_GATE = path.join(TOOLS, 'remote-gate.sh');
+const { countedSleep, waitFor } = require('../test/turn-waits.cjs');
 
 const isAlive = pid => {
   try {
@@ -26,15 +27,6 @@ const killGroup = pid => {
       process.kill(target, 'SIGKILL');
     } catch {}
   }
-};
-
-const waitFor = async (check, ms = 5000) => {
-  const deadline = Date.now() + ms;
-  while (Date.now() < deadline) {
-    if (check()) return;
-    await new Promise(resolve => setTimeout(resolve, 40));
-  }
-  throw new Error('condition did not become true in time');
 };
 
 const waitExit = child => new Promise(resolve => child.once('exit', resolve));
@@ -93,12 +85,13 @@ exit 0
   stub('python3', '#!/bin/sh\nexit 0\n');
 };
 
-test('turns.sh: SWEEP takes back turns and turn-held whose "<pid> <host>" names a dead pid or a live non-runner process', t => {
+test('turns.sh: SWEEP takes back, before a taker\'s one look, turns and turn-held whose "<pid> <host>" names a dead pid or a live non-runner process', t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-stale-reused-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const work = path.join(home, 'w');
   fs.mkdirSync(work);
-  const env = { ...process.env, HOME: home, RUNNER_WORK_DIR: 'w', RUNNER_TURN_POLL: '0.1', RUNNER_TURN_TRIES: '20' };
+  // RUNNER_TURN_TRIES 0: the taker looks once, so it takes a turn only if the stale ones are swept before that look
+  const env = { ...process.env, HOME: home, RUNNER_WORK_DIR: 'w', RUNNER_TURN_POLL: '0.1', RUNNER_TURN_TRIES: '0' };
 
   // Live non-shell process (PID reuse by sleep), live unrelated shell (not a runner), and a real live runner shell.
   const sleeper = spawn('/bin/sleep', ['30'], { stdio: 'ignore' });
@@ -121,13 +114,11 @@ test('turns.sh: SWEEP takes back turns and turn-held whose "<pid> <host>" names 
   fs.mkdirSync(path.join(work, 'turn-3'));
   fs.writeFileSync(path.join(work, 'turn-3.pid'), `${realRunner.pid} remote-mac\n`);
 
-  const started = Date.now();
   const res = spawnSync('sh', ['-c', `. ${JSON.stringify(TURNS)}; eval "$TAKE_TURN"; echo got=$TURN; eval "$RELEASE_TURN"`], {
     encoding: 'utf8',
     env,
   });
   assert.equal(res.status, 0, res.stderr + res.stdout);
-  assert.ok(Date.now() - started < 5000, 'stale non-runner and dead turns were swept immediately');
   assert.match(res.stdout, /got=[12]/);
   assert.match(res.stderr, new RegExp(`removed a stale .*turn-held left by pid ${sleeper.pid}`));
   assert.match(res.stderr, new RegExp(`removed a stale .*turn-1 left by pid ${dead}`));
@@ -136,7 +127,12 @@ test('turns.sh: SWEEP takes back turns and turn-held whose "<pid> <host>" names 
   assert.ok(fs.existsSync(path.join(work, 'turn-3')), 'real live runner shell kept turn-3');
 });
 
-test('remote-runner.sh: killing the local side ends the remote run and frees turn-held, turns and waiters within 5 s', async t => {
+// What the 5 s once allowed to the remote watcher is in its own polls (RUNNER_WATCH_POLL, 0.2 s): every process of a test
+// goes through a `sleep` that notes each call, so the polls between a kill and its effect are counted where a wall-clock
+// bound would only stretch with the Mac's load.
+const WATCH_POLLS = 25;
+
+test("remote-runner.sh: killing the local side ends the remote run and frees turn-held, turns and waiters within a few of the watcher's polls", async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-orphan-runner-'));
   const slot = path.basename(root);
   const leakedSlot = path.join(process.cwd(), 'rw-work', slot);
@@ -189,6 +185,7 @@ wait "$child"
   stub('rsync', '#!/bin/sh\nexit 0\n');
   stub('lsof', '#!/bin/sh\nexit 1\n');
   stub('python3', '#!/bin/sh\nexit 0\n');
+  const sleeps = countedSleep(bin);
 
   const baseEnv = {
     ...process.env,
@@ -213,7 +210,7 @@ wait "$child"
   // Case 1: SIGKILL kills local runner and fake ssh without signaling the remote process group at all.
   const run = spawn('sh', [RUNNER, 'probe.cjs'], { ...runnerOptions, env: { ...baseEnv, RUNNER_KIND: 'measure' } });
   t.after(() => run.kill('SIGKILL'));
-  await waitFor(() => fs.existsSync(nodePidFile) && fs.existsSync(path.join(work, 'turn-3.pid')));
+  await waitFor(() => fs.existsSync(nodePidFile) && fs.existsSync(path.join(work, 'turn-3.pid')), run, 'the remote measurement to start');
   const remotePid = Number(fs.readFileSync(path.join(work, 'turn-held.pid'), 'utf8').trim().split(/\s+/)[0]);
   const nodePid = Number(fs.readFileSync(nodePidFile, 'utf8').trim());
   const fakeSshPid = Number(fs.readFileSync(sshPidFile, 'utf8').trim());
@@ -221,7 +218,7 @@ wait "$child"
     for (const p of [remotePid, nodePid, fakeSshPid]) killGroup(p);
   });
 
-  const started = Date.now();
+  const polls = sleeps.taken().length;
   run.kill('SIGKILL');
   try {
     process.kill(fakeSshPid, 'SIGKILL');
@@ -235,22 +232,32 @@ wait "$child"
       !fs.existsSync(path.join(work, 'turn-1')) &&
       !fs.existsSync(path.join(work, 'turn-2')) &&
       !fs.existsSync(path.join(work, 'turn-3')),
-    5000,
+    [],
+    'the remote measurement to end and give its turns back',
   );
-  assert.ok(Date.now() - started < 5000, 'remote measurement ended and freed turn-held + turns within 5 s of SIGKILL');
+  const slept = sleeps.taken().length - polls;
+  assert.ok(
+    slept <= WATCH_POLLS,
+    `remote measurement ended and freed turn-held + turns within ${WATCH_POLLS} sleeps of SIGKILL, not ${slept}`,
+  );
 
   // Case 2: SIGTERM on remote-runner.sh forwards to ssh and frees a look turn within 5 s.
   fs.rmSync(nodePidFile, { force: true });
   const look = spawn('sh', [RUNNER, 'probe.cjs'], { ...runnerOptions, env: { ...baseEnv, RUNNER_KIND: 'look' } });
   t.after(() => look.kill('SIGKILL'));
-  await waitFor(() => fs.existsSync(nodePidFile) && fs.existsSync(path.join(work, 'turn-1.pid')));
+  await waitFor(() => fs.existsSync(nodePidFile) && fs.existsSync(path.join(work, 'turn-1.pid')), look, 'the remote look to start');
   const lookRemotePid = Number(fs.readFileSync(path.join(work, 'turn-1.pid'), 'utf8').trim().split(/\s+/)[0]);
   const lookNodePid = Number(fs.readFileSync(nodePidFile, 'utf8').trim());
-  const startedTerm = Date.now();
+  const pollsTerm = sleeps.taken().length;
   look.kill('SIGTERM');
   await waitExit(look);
-  await waitFor(() => !isAlive(lookRemotePid) && !isAlive(lookNodePid) && !fs.existsSync(path.join(work, 'turn-1')), 5000);
-  assert.ok(Date.now() - startedTerm < 5000, 'remote look ended and freed turn-1 within 5 s of SIGTERM');
+  await waitFor(
+    () => !isAlive(lookRemotePid) && !isAlive(lookNodePid) && !fs.existsSync(path.join(work, 'turn-1')),
+    [],
+    'the remote look to end and give its turn back',
+  );
+  const sleptTerm = sleeps.taken().length - pollsTerm;
+  assert.ok(sleptTerm <= WATCH_POLLS, `remote look ended and freed turn-1 within ${WATCH_POLLS} sleeps of SIGTERM, not ${sleptTerm}`);
 
   // Case 3: a priority measurement blocked waiting for the Mac exits and clears its priority ticket within 5 s when local ssh dies.
   const blocker = spawn('sh', ['-c', '/bin/sleep 30; true # /rw-work/ turn-held'], { detached: true, stdio: 'ignore' });
@@ -264,17 +271,29 @@ wait "$child"
     env: { ...baseEnv, RUNNER_KIND: 'measure', RUNNER_PRIORITY: '1', RUNNER_TURN_POLL: '2' },
   });
   t.after(() => waiter.kill('SIGKILL'));
-  await waitFor(() => fs.existsSync(prioDir) && fs.readdirSync(prioDir).length === 1 && fs.existsSync(sshPidFile));
+  await waitFor(
+    () => fs.existsSync(prioDir) && fs.readdirSync(prioDir).length === 1 && fs.existsSync(sshPidFile),
+    waiter,
+    'the remote waiter to queue',
+  );
   const waiterRemotePid = Number(fs.readdirSync(prioDir)[0]);
   const waiterSshPid = Number(fs.readFileSync(sshPidFile, 'utf8').trim());
-  const startedWait = Date.now();
+  const pollsWait = sleeps.taken().length;
   waiter.kill('SIGKILL');
   try {
     process.kill(waiterSshPid, 'SIGKILL');
   } catch {}
   await waitExit(waiter);
-  await waitFor(() => !isAlive(waiterRemotePid) && !fs.existsSync(path.join(prioDir, String(waiterRemotePid))), 5000);
-  assert.ok(Date.now() - startedWait < 5000, 'remote waiter ended and cleared turn-priority within 5 s of SIGKILL');
+  await waitFor(
+    () => !isAlive(waiterRemotePid) && !fs.existsSync(path.join(prioDir, String(waiterRemotePid))),
+    [],
+    'the remote waiter to end and clear its ticket',
+  );
+  const sleptWait = sleeps.taken().length - pollsWait;
+  assert.ok(
+    sleptWait <= WATCH_POLLS,
+    `remote waiter ended and cleared turn-priority within ${WATCH_POLLS} sleeps of SIGKILL, not ${sleptWait}`,
+  );
 });
 
 test('turns.sh: a gate holds normal measurements without timing out while normal looks and gate turns start at once', async t => {
@@ -340,7 +359,7 @@ test('turns.sh: a gate holds normal measurements without timing out while normal
   holdG.stdout.on('data', d => {
     gOut += d.toString();
   });
-  await waitFor(() => /got=g1/.test(gOut), 5000);
+  await waitFor(() => /got=g1/.test(gOut), holdG, 'a priority look to take a gate turn');
   const prioTake = sh('eval "$TAKE_TURN"; echo got=$TURN; eval "$RELEASE_TURN"', prioEnv);
   assert.equal(prioTake.status, 0, prioTake.stderr + prioTake.stdout);
   assert.match(prioTake.stdout, /got=g2/);
@@ -373,7 +392,7 @@ test('turns.sh: a gate holds normal measurements without timing out while normal
   assert.ok(!fs.existsSync(heldAt), 'a normal measurement stays held while turn-gate is live');
   assert.ok(!fs.existsSync(path.join(work, 'turn-held')), 'it holds nothing while it waits for the gate');
   killGroup(gateShell.pid);
-  await waitFor(() => fs.existsSync(path.join(work, 'turn-held')), 5000);
+  await waitFor(() => fs.existsSync(path.join(work, 'turn-held')), measure, 'the measurement to hold the Mac');
   await new Promise(resolve => setTimeout(resolve, 300));
   assert.ok(!fs.existsSync(heldAt), 'then it waits for the running looks and gate turn');
   killGroup(runningNormal.pid);
@@ -411,12 +430,20 @@ test('turns.sh: a normal measurement waiting for the Mac to fall quiet gives bac
     err += d.toString();
   });
   t.after(() => measure.kill('SIGKILL'));
-  await waitFor(() => fs.existsSync(path.join(work, 'turn-held')) && fs.existsSync(path.join(work, 'turn-1')), 5000);
+  await waitFor(
+    () => fs.existsSync(path.join(work, 'turn-held')) && fs.existsSync(path.join(work, 'turn-1')),
+    measure,
+    'the measurement to hold the Mac',
+  );
 
   // A gate begins: the measurement gives back turn-held and turn 1 at once, so the gate's work never waits on it.
   fs.mkdirSync(path.join(work, 'turn-gate'), { recursive: true });
   fs.writeFileSync(path.join(work, 'turn-gate', 'g'), `${gate.pid} remote-box\n`);
-  await waitFor(() => !fs.existsSync(path.join(work, 'turn-held')) && !fs.existsSync(path.join(work, 'turn-1')), 5000);
+  await waitFor(
+    () => !fs.existsSync(path.join(work, 'turn-held')) && !fs.existsSync(path.join(work, 'turn-1')),
+    measure,
+    'the measurement to give the Mac back',
+  );
   assert.match(err, /a gate began while the measurement waited for the second Mac to fall quiet/);
   assert.ok(fs.existsSync(path.join(work, 'turn-2')), "the lane's look keeps its turn");
 
@@ -435,6 +462,7 @@ test('remote-gate.sh acquires turn-gate, prints READY, renices normal turns, and
   const bin = path.join(root, 'bin');
   fs.mkdirSync(work, { recursive: true });
   fs.mkdirSync(bin, { recursive: true });
+  const sleeps = countedSleep(bin);
 
   // Fake ssh running the remote shell locally under HOME=remote-home.
   fs.writeFileSync(
@@ -478,16 +506,19 @@ HOME=${JSON.stringify(home)} exec sh -c "$*"
   });
   t.after(() => keeper.kill('SIGKILL'));
 
-  await waitFor(() => out.includes('READY') && fs.existsSync(gateFile), 5000);
+  await waitFor(() => out.includes('READY') && fs.existsSync(gateFile), keeper, 'the gate hold to be taken');
   const nice = Number(spawnSync('ps', ['-o', 'nice=', '-p', String(runningNormal.pid)], { encoding: 'utf8' }).stdout.trim());
   assert.ok(nice >= 15, `expected remote-gate to renice normal turn >= 15, got ${nice}`);
 
-  // When the owner PID exits (even abruptly), remote-gate releases turn-gate/lane-1 promptly.
-  const started = Date.now();
+  // When the owner PID exits (even abruptly), remote-gate releases turn-gate/lane-1 within a few of its polls: the keeper
+  // looks every RUNNER_GATE_POLL (0.1 s), so the 5 s once allowed is 50 of its sleeps.
+  const GATE_POLLS = 50;
+  const polls = sleeps.taken().length;
   owner.kill('SIGKILL');
   assert.equal(await waitExit(keeper), 0);
-  await waitFor(() => !fs.existsSync(gateFile), 5000);
-  assert.ok(Date.now() - started < 5000, 'turn-gate released within 5 s of owner exit');
+  await waitFor(() => !fs.existsSync(gateFile), [], 'the gate hold to be given back');
+  const slept = sleeps.taken().length - polls;
+  assert.ok(slept <= GATE_POLLS, `turn-gate released within ${GATE_POLLS} of the keeper's sleeps of owner exit, not ${slept}`);
 });
 
 // A fake M5 for the runner tests below: a temporary home with game tools and a built page, its env for remote-runner.sh.
@@ -583,7 +614,7 @@ const fakePage = {
   fresh();
   const g = gate('g1');
   const early = run(['multi.cjs'], { RUNNER_KIND: 'look' });
-  await waitFor(() => fs.existsSync(step1Done), 5000);
+  await waitFor(() => fs.existsSync(step1Done), early, 'the look to reach its first step');
   fs.writeFileSync(allowStep2, '1');
   assert.equal(await waitExit(early), 0, early.err);
   assert.deepEqual(events(), ['step1:work=yes', 'step2:yielded=false:turn=']);
@@ -594,7 +625,11 @@ const fakePage = {
   // next step, and resumes on a free turn once the measurement is done.
   fresh();
   const lane = run(['multi.cjs'], { RUNNER_KIND: 'look' });
-  await waitFor(() => fs.existsSync(step1Done) && fs.existsSync(path.join(work, 'turn-1')), 5000);
+  await waitFor(
+    () => fs.existsSync(step1Done) && fs.existsSync(path.join(work, 'turn-1')),
+    lane,
+    'the look to take a turn and reach its first step',
+  );
   const waiter = spawn('sh', ['-c', 'sleep 30; true # /rw-work/ turn-held'], { detached: true, stdio: 'ignore' });
   t.after(() => killGroup(waiter.pid));
   fs.mkdirSync(path.join(work, 'turn-priority'), { recursive: true });
@@ -602,7 +637,8 @@ const fakePage = {
   fs.writeFileSync(allowStep2, '1');
   await waitFor(
     () => !fs.existsSync(path.join(work, 'turn-1')) && lane.err.includes('yielding remote turn to a waiting priority measurement'),
-    5000,
+    lane,
+    'the look to give its turn to the waiting measurement',
   );
   // Another holder takes turn 1, so the resumed look must take turn 2 (RELEASE_TURN follows the new turn).
   const occupy1 = spawn('sh', ['-c', 'sleep 30; true # /rw-work/ turn-1'], { detached: true, stdio: 'ignore' });
@@ -670,17 +706,21 @@ fs.appendFileSync(${JSON.stringify(eventsLog)}, 'gate start\\n');
 
   // 1. lane1's measurement holds the Mac and runs.
   const lane1 = run(['measure.cjs', 'lane1'], { RUNNER_KIND: 'measure', RUNNER_SLOT: 'lane1' });
-  await waitFor(() => fs.existsSync(path.join(work, 'turn-held')) && started('lane1').length === 1, 20000);
+  await waitFor(
+    () => fs.existsSync(path.join(work, 'turn-held')) && started('lane1').length === 1,
+    lane1,
+    'the measurement to hold the Mac',
+  );
   const firstPid = pidOf(started('lane1')[0]);
 
   // 2. A gate begins: lane1's measurement stops (its tool ended) and gives back the Mac.
   const g = gate('g1');
-  await waitFor(() => !isAlive(firstPid) && !fs.existsSync(path.join(work, 'turn-held')), 20000);
-  await waitFor(() => /a gate began \d+ s into the measurement/.test(lane1.err), 20000);
+  await waitFor(() => !isAlive(firstPid) && !fs.existsSync(path.join(work, 'turn-held')), lane1, 'the measurement to give the Mac back');
+  await waitFor(() => /a gate began \d+ s into the measurement/.test(lane1.err), lane1, 'the measurement to say the gate began');
 
   // 3. lane2's measurement, asked for while the gate runs, waits; the gate's job starts at once on a gate turn.
   const lane2 = run(['measure.cjs', 'lane2'], { RUNNER_KIND: 'measure', RUNNER_SLOT: 'lane2', RUNNER_PORT: '9103' });
-  await waitFor(() => /waiting for a running gate to finish/.test(lane2.err), 20000);
+  await waitFor(() => /waiting for a running gate to finish/.test(lane2.err), lane2, 'the second measurement to wait for the gate');
   const job = run(['gatejob.cjs'], {
     RUNNER_KIND: 'look',
     RUNNER_SLOT: 'gate1',
@@ -688,7 +728,7 @@ fs.appendFileSync(${JSON.stringify(eventsLog)}, 'gate start\\n');
     RUNNER_PRIORITY: '1',
     TURN_PRIORITY: '1',
   });
-  await waitFor(() => events().includes('gate start'), 20000);
+  await waitFor(() => events().includes('gate start'), job, "the gate's job to start");
   assert.match(job.out, /queued \d+ s for turn g1 there/);
   await new Promise(resolve => setTimeout(resolve, 400));
   assert.equal(started('lane1').length, 1, "lane1's measurement does not run again while the gate runs");
@@ -698,7 +738,7 @@ fs.appendFileSync(${JSON.stringify(eventsLog)}, 'gate start\\n');
   fs.writeFileSync(gateDone, '1');
   assert.equal(await waitExit(job), 0, job.out + job.err);
   g.end();
-  await waitFor(() => started('lane1').length === 2 || started('lane2').length === 1, 20000);
+  await waitFor(() => started('lane1').length === 2 || started('lane2').length === 1, [lane1, lane2], 'a measurement to run again');
   fs.writeFileSync(allowFinish, '1');
   assert.equal(await waitExit(lane1), 0, lane1.out + lane1.err);
   assert.equal(await waitExit(lane2), 0, lane2.out + lane2.err);

@@ -7,6 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const TOOLS_DIR = __dirname;
+const { countedSleep, waitFor } = require('../test/turn-waits.cjs');
 const REAL_RSYNC = ['/usr/bin/rsync', '/opt/homebrew/bin/rsync', '/usr/local/bin/rsync'].find(file => fs.existsSync(file));
 
 // A second Mac played by a folder of this one: `ssh mac2 <command>` runs the command there with that folder as its home, and
@@ -200,7 +201,7 @@ test('remote-host.sh names the Chromium folders a Playwright browsers.json asks 
   assert.deepEqual(run.stdout.trim().split('\n'), ['chromium-1255', 'chromium_headless_shell-1255']);
 });
 
-test('remote-make.sh ends the remote make and frees its turn within 5 s when the local side is killed', async t => {
+test("remote-make.sh ends the remote make and frees its turn within a few of the remote watcher's polls when the local side is killed", async t => {
   const { there, tree } = rig(t);
   const bin = path.join(path.dirname(there), 'bin');
   const makePidFile = path.join(path.dirname(there), 'make.pid');
@@ -216,6 +217,9 @@ test('remote-make.sh ends the remote make and frees its turn within 5 s when the
       'child=$!\nwait "$child"\n',
   );
   stub('make', `echo $$ >"${makePidFile}"\n/bin/sleep 60\n`);
+  // a sleep that notes each call, on the PATH of every process here: the remote watcher's polls (RUNNER_WATCH_POLL, 0.2 s)
+  // between the kill and the turn given back are counted, never timed
+  const sleeps = countedSleep(bin);
 
   const child = spawn('sh', [path.join(TOOLS_DIR, 'remote-make.sh'), tree, 'build'], {
     stdio: 'ignore',
@@ -235,14 +239,6 @@ test('remote-make.sh ends the remote make and frees its turn within 5 s when the
   t.after(() => child.kill('SIGKILL'));
 
   const turnPidFile = path.join(there, 'work', 'turn-1.pid');
-  const waitFor = async (check, ms = 10000) => {
-    const deadline = Date.now() + ms;
-    while (Date.now() < deadline) {
-      if (check()) return;
-      await new Promise(r => setTimeout(r, 40));
-    }
-    throw new Error('timed out waiting for condition');
-  };
   const isAlive = pid => {
     try {
       process.kill(pid, 0);
@@ -251,7 +247,7 @@ test('remote-make.sh ends the remote make and frees its turn within 5 s when the
       return false;
     }
   };
-  await waitFor(() => fs.existsSync(makePidFile) && fs.existsSync(turnPidFile));
+  await waitFor(() => fs.existsSync(makePidFile) && fs.existsSync(turnPidFile), child, 'the remote make to start');
   const remotePid = Number(fs.readFileSync(turnPidFile, 'utf8').trim().split(/\s+/)[0]);
   const makePid = Number(fs.readFileSync(makePidFile, 'utf8').trim());
   const fakeSshPid = Number(fs.readFileSync(sshPidFile, 'utf8').trim());
@@ -266,12 +262,19 @@ test('remote-make.sh ends the remote make and frees its turn within 5 s when the
     }
   });
 
-  const started = Date.now();
+  // the 5 s once allowed is 25 of the watcher's polls
+  const WATCH_POLLS = 25;
+  const polls = sleeps.taken().length;
   child.kill('SIGKILL');
   try {
     process.kill(fakeSshPid, 'SIGKILL');
   } catch {}
   await new Promise(resolve => child.once('exit', resolve));
-  await waitFor(() => !isAlive(remotePid) && !isAlive(makePid) && !fs.existsSync(path.join(there, 'work', 'turn-1')), 5000);
-  assert.ok(Date.now() - started < 5000, 'remote make ended and freed turn-1 within 5 s');
+  await waitFor(
+    () => !isAlive(remotePid) && !isAlive(makePid) && !fs.existsSync(path.join(there, 'work', 'turn-1')),
+    [],
+    'the remote make to end and give its turn back',
+  );
+  const slept = sleeps.taken().length - polls;
+  assert.ok(slept <= WATCH_POLLS, `remote make ended and freed turn-1 within ${WATCH_POLLS} sleeps of the kill, not ${slept}`);
 });
