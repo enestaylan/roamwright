@@ -15,8 +15,8 @@ import { LEAF_TWIG, writeLeafCard } from './leaf-cards.js';
  * level, the fewest cards a plate has, and how much light its needles give back (a spruce's are dark). A far card stands for several near ones, so a far plate keeps the near one's outline with fewer of them.
  */
 export const NEEDLE_PLATES = Object.freeze({
-  cedar: { card: 0.75, density: 2.1, under: 0.32, droop: 0.12, tilt: 0.85 },
-  cedarFar: { card: 1.6, density: 1.3, under: 0.15, droop: 0.12, tilt: 0.85, least: 2 },
+  cedar: { card: 0.75, density: 2.1, under: 0.32, droop: 0.12, tilt: 0.85, light: 1.15 },
+  cedarFar: { card: 1.6, density: 1.3, under: 0.15, droop: 0.12, tilt: 0.85, least: 2, light: 1.15 },
   spruce: { card: 1.2, density: 0.4, under: 0, droop: 0.7, tilt: 0.9, least: 1, light: 0.9, taper: 1 }, // over a solid bough's outer half
   redwood: { card: 2, density: 0.45, under: 0.15, droop: 0.22, tilt: 0.85, least: 2, taper: 0.5 },
 });
