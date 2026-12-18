@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { FAR_FORMS, farFormArrays, farFormMatrix, fitFarForm, fitKitFarForm, placeFarForm } from 'roamwright/geometry/far-forms.js';
 import { createHouseKit } from 'roamwright/geometry/house-kit.js';
 import { createUnitShapes } from 'roamwright/geometry/primitives.js';
-import { createInstanceWindow, farFormGeometry } from 'roamwright/rendering/instance-window.js';
+import { createInstanceWindow, farFormGeometry, viewSector } from 'roamwright/rendering/instance-window.js';
 
 test('every far form is a few triangles inside the unit bounds, wound outward', () => {
   for (const form of FAR_FORMS) {
@@ -132,6 +132,73 @@ test('the window draws near instances in full and the rest as far forms, only wh
   assert.equal(stones.instanceMatrix.count, 120);
   strewn.update({ x: 0, y: 0, z: 0 });
   assert.equal(stones.count, 120);
+});
+
+test('a view\u2019s sector spans its frame\u2019s corners, and every bearing across straight down', () => {
+  const camera = new THREE.PerspectiveCamera(40, 2, 0.1, 1000),
+    sector = { yaw: 0, half: 0 };
+  viewSector(camera, sector);
+  assert.ok(Math.abs(sector.yaw) < 1e-9);
+  assert.ok(Math.abs(sector.half - Math.atan(2 * Math.tan((20 * Math.PI) / 180))) < 1e-6);
+  camera.rotation.set(0, Math.PI / 2, 0); // turned to face -x
+  camera.updateMatrixWorld();
+  viewSector(camera, sector);
+  assert.ok(Math.abs(sector.yaw + Math.PI / 2) < 1e-6);
+  camera.rotation.set(-1.3, 0, 0, 'YXZ'); // pitched down 74 degrees: its bottom edge, 20 lower, past straight down
+  viewSector(camera, sector);
+  assert.equal(sector.half, Math.PI);
+  camera.rotation.set(-0.5, 0, 0, 'YXZ'); // pitched down 29 degrees: its bottom corners wider than its middle
+  viewSector(camera, sector);
+  assert.ok(sector.half > Math.atan(2 * Math.tan((20 * Math.PI) / 180)) && sector.half < Math.PI / 2);
+});
+
+test('given the view, the window draws far forms only in the bearings it takes in, and again when it turns', () => {
+  const geometry = new THREE.BoxGeometry(),
+    material = new THREE.MeshBasicMaterial(),
+    tents = new THREE.InstancedMesh(geometry, material, 4),
+    spot = new THREE.Matrix4();
+  // ahead (-z), behind (+z), and to either side, all 300 m off
+  [
+    [0, -300],
+    [0, 300],
+    [300, 0],
+    [-300, 0],
+  ].forEach(([x, z], i) => tents.setMatrixAt(i, spot.makeTranslation(x, 0, z)));
+  const window = createInstanceWindow({ range: 100 });
+  window.add([tents], {
+    geometry: farFormGeometry('ridge'),
+    material,
+    matrix: farFormMatrix({ min: [-2, 0, -2], max: [2, 2, 2] }),
+    color: [1, 1, 1],
+  });
+  const [far] = window.build(new THREE.Group()),
+    eye = { x: 0, y: 0, z: 0 },
+    camera = new THREE.PerspectiveCamera(40, 2, 0.1, 1000);
+  assert.ok(window.update(eye, false, camera));
+  assert.equal(far.count, 1);
+  assert.equal(far.instanceMatrix.array[14], -300); // the one ahead
+  camera.rotation.y = 0.05; // a small turn draws nothing again
+  assert.equal(window.update(eye, false, camera), false);
+  camera.rotation.y = Math.PI; // turned round: the one behind
+  assert.ok(window.update(eye, false, camera));
+  assert.equal(far.count, 1);
+  assert.equal(far.instanceMatrix.array[14], 300);
+  assert.ok(window.update(eye)); // without a view, every bearing again
+  assert.equal(far.count, 4);
+  camera.rotation.set(-1.5, 0, 0, 'YXZ'); // looking straight down takes in every bearing
+  assert.ok(window.update(eye, false, camera));
+  assert.equal(far.count, 4);
+
+  // near ones: behind the eye, drawn only within the shadows' reach
+  camera.rotation.set(0, 0, 0);
+  window.range = 400;
+  assert.ok(window.update(eye, false, camera));
+  assert.equal(tents.count, 4); // the shadows' reach is everywhere by default
+  assert.ok(window.update(eye, true, camera, 100));
+  assert.equal(tents.count, 1);
+  assert.equal(tents.instanceMatrix.array[14], -300);
+  assert.ok(window.update(eye, true, camera, 350));
+  assert.equal(tents.count, 4);
 });
 
 test('a kit fits its far form from what shows, and a form\u2019s geometry is shared and white', () => {
