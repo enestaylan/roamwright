@@ -85,7 +85,7 @@ exit 0
   stub('python3', '#!/bin/sh\nexit 0\n');
 };
 
-test('turns.sh: SWEEP takes back, before a taker\'s one look, turns and turn-held whose "<pid> <host>" names a dead pid or a live non-runner process', t => {
+test('turns.sh: SWEEP takes back, before a taker\'s single look, the turns and turn-held whose "<pid> <host>" names a dead pid or a live non-runner process', t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-stale-reused-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const work = path.join(home, 'w');
@@ -232,7 +232,6 @@ wait "$child"
       !fs.existsSync(path.join(work, 'turn-1')) &&
       !fs.existsSync(path.join(work, 'turn-2')) &&
       !fs.existsSync(path.join(work, 'turn-3')),
-    [],
     'the remote measurement to end and give its turns back',
   );
   const slept = sleeps.taken().length - polls;
@@ -253,7 +252,6 @@ wait "$child"
   await waitExit(look);
   await waitFor(
     () => !isAlive(lookRemotePid) && !isAlive(lookNodePid) && !fs.existsSync(path.join(work, 'turn-1')),
-    [],
     'the remote look to end and give its turn back',
   );
   const sleptTerm = sleeps.taken().length - pollsTerm;
@@ -286,7 +284,6 @@ wait "$child"
   await waitExit(waiter);
   await waitFor(
     () => !isAlive(waiterRemotePid) && !fs.existsSync(path.join(prioDir, String(waiterRemotePid))),
-    [],
     'the remote waiter to end and clear its ticket',
   );
   const sleptWait = sleeps.taken().length - pollsWait;

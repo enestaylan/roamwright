@@ -501,7 +501,7 @@ test('a quiet holder that dies, or outstays its most seconds, never leaves the p
   const holder = sh(`sh -c '. ${QUEUE}; quiet_pause ${held} 60 $$ ${victim.pid} >/dev/null' `);
   assert.equal(holder.status, 0, holder.stderr);
   await waitFor(() => stateOf(victim.pid) !== 'T', victim, 'the guard to resume the stopped process once its holder has ended');
-  await waitFor(() => !fs.existsSync(held), [], 'the record of the pause to go with the resume');
+  await waitFor(() => !fs.existsSync(held), 'the record of the pause to go with the resume');
   // a live holder that outstays its most seconds
   const capped = path.join(root, 'capped');
   const keeper = spawn('sleep', ['30']);

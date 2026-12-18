@@ -17,12 +17,14 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
  * ended before the state was reached is the finding, whatever a busy Mac made of the time.
  *
  * @param {() => boolean} check True once the state is reached.
- * @param {import('node:child_process').ChildProcess|import('node:child_process').ChildProcess[]} [watched] Processes that
- *   must still be running while the state is waited for.
+ * @param {import('node:child_process').ChildProcess|import('node:child_process').ChildProcess[]|string} [watched] The
+ *   processes that must still be running while the state is waited for, or the state's name when none is watched.
  * @param {string} [state] Names the state in a failure.
  */
-async function waitFor(check, watched = [], state = 'the state waited for') {
-  const children = (Array.isArray(watched) ? watched : [watched]).filter(Boolean);
+async function waitFor(check, watched = [], state) {
+  const named = typeof watched === 'string';
+  const children = (Array.isArray(watched) ? watched : named ? [] : [watched]).filter(Boolean);
+  state ??= named ? watched : 'the state waited for';
   const deadline = Date.now() + HANG_MS;
   while (!check()) {
     const ended = children.find(child => child.exitCode !== null || child.signalCode !== null);

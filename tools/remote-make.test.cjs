@@ -272,7 +272,6 @@ test("remote-make.sh ends the remote make and frees its turn within a few of the
   await new Promise(resolve => child.once('exit', resolve));
   await waitFor(
     () => !isAlive(remotePid) && !isAlive(makePid) && !fs.existsSync(path.join(there, 'work', 'turn-1')),
-    [],
     'the remote make to end and give its turn back',
   );
   const slept = sleeps.taken().length - polls;
