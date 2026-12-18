@@ -128,6 +128,8 @@ test('a foot trail has no wheel ruts, and its own program', () => {
     frag = fragmentOf(trail);
   assert.doesNotMatch(frag, /gauge/);
   assert.match(frag, /feet = exp\(/);
+  assert.match(frag, /uniform vec3 uEarth;/, 'its trodden earth a uniform, declared outside main');
+  assert.doesNotMatch(fragmentOf(cart), /uEarth/, "the cart track's program is as it was");
   assert.match(frag, /if \(near > 0\.0\)/, 'roots and grit only at walking distance');
   assert.notEqual(trail.customProgramCacheKey(), cart.customProgramCacheKey());
 });
