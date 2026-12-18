@@ -276,20 +276,25 @@ export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towe
 export { createKitTowers } from './house-kit-towers.js';
 export {
   DRESS_LAYOUT,
+  DRESS_SHAPE,
   DRESS_SALT,
   dressKey,
   dressRoll,
+  DRUM_DRESS_ATTRIBUTE,
   FAR_DRESS_ATTRIBUTES,
   NO_DOOR_FACE,
+  packDrumDress,
   packFarDress,
   rollFraction,
   rollUnder,
   SHARE_STEPS,
   shareStep,
+  unpackDrumDress,
   unpackFarDress,
   WINDOW_DRESS_GLSL,
   windowDress,
 } from './window-dress.js';
+export { ROUND_TOWER } from './house-kit-frame.js';
 export { BANNER_LINE, bannersAlong, LAMP_BANNER, lampBanner, sagPoints } from './banner-line.js';
 export { CANAL, canalRuns, createRoadCanal } from './road-canal.js';
 export { CANAL_NETWORK, canalFootprints, canalReachRuns, canalSampleAt, createCanalNetwork } from './canal-network.js';
