@@ -207,6 +207,7 @@ test('a 3-run batch yields to a priority waiter after run 1 and finishes ahead o
   await waitFor(() => fs.existsSync(run1Started), batch, 'batch run 1 start');
 
   // A normal waiter queues first during run 1, followed by a priority waiter.
+  const procs = new Map(); // name -> its process
   const waiterScript = (name, extraEnv = {}) => {
     const script = `
       set -eu
@@ -223,7 +224,6 @@ test('a 3-run batch yields to a priority waiter after run 1 and finishes ahead o
     procs.set(name, waiter);
     return new Promise(resolve => waiter.on('exit', resolve));
   };
-  const procs = new Map();
 
   const normalProc = waiterScript('normal-after');
   await waitFor(
