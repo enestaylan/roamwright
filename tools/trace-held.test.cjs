@@ -1,7 +1,11 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { formatHeldFrames, measuredWindows, summarizeHeldFrames, threadSlices } = require('./trace-held.cjs');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const zlib = require('node:zlib');
+const { formatHeldFrames, measuredWindows, readHeldTrace, summarizeHeldFrames, threadSlices } = require('./trace-held.cjs');
 
 // A page's renderer (pid 1) and a GPU process (pid 2), with a 50 ms window measured from 100 ms to 150 ms.
 const meta = [
@@ -91,4 +95,30 @@ test('summarizeHeldFrames leaves out threads under the least busy time, and says
   const summary = summarizeHeldFrames([...meta, ...held, { ph: 'X', name: 'tiny', pid: 1, tid: 10, ts: 110000, dur: 1000 }], { minMs: 2 });
   assert.deepEqual(summary[0].threads, []);
   assert.deepEqual(formatHeldFrames([]), ['trace: no held frame was marked in the trace']);
+});
+
+test("readHeldTrace reads Chrome's one-event-a-line file, gzipped or not, or any JSON trace, keeping only what is near a window", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-held-'));
+  const near = { ph: 'X', name: 'near', pid: 2, tid: 20, ts: 120000, dur: 1000 };
+  const far = { ph: 'X', name: 'far', pid: 2, tid: 20, ts: 9000000, dur: 1000 };
+  const events = [...meta, ...held, near, far];
+  const lines = '{"traceEvents":[\n' + events.map(e => JSON.stringify(e)).join(',\n') + '],\n"metadata":{"a":1}}\n';
+  const plain = path.join(dir, 't.json'),
+    gz = path.join(dir, 't.json.gz'),
+    compact = path.join(dir, 'c.json');
+  fs.writeFileSync(plain, lines);
+  fs.writeFileSync(gz, zlib.gzipSync(lines));
+  fs.writeFileSync(compact, JSON.stringify(events));
+  for (const file of [plain, gz, compact]) {
+    const kept = await readHeldTrace(file, { padMs: 100 });
+    assert.deepEqual(
+      kept.filter(e => e.ph === 'X').map(e => e.name),
+      ['near'],
+      file,
+    );
+    assert.equal(kept.filter(e => e.ph === 'M').length, meta.length);
+    assert.equal(measuredWindows(kept).length, 1);
+  }
+  assert.deepEqual(await readHeldTrace(plain, { prefix: 'nothing' }), []);
+  fs.rmSync(dir, { recursive: true, force: true });
 });
