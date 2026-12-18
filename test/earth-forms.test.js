@@ -1,16 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../index.js';
-import {
-  EARTH_FORM,
-  bankRows,
-  drowning,
-  earthRowArrays,
-  layEarthRows,
-  layPosedRows,
-  rampRows,
-  ridgeRows,
-} from '../geometry/earth-forms.js';
+import { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, layPosedRows, rampRows, ridgeRows } from '../geometry/earth-forms.js';
+import { drowning } from '../geometry/earth-drowning.js';
 
 // A plain at 2 m with a long low swell across it.
 const ground = (x, z) => 2 + Math.sin(x * 0.05) * 0.8 + z * 0;
