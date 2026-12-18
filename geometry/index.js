@@ -443,5 +443,6 @@ export { scorpionBody, scorpionLayout } from './scorpion.js';
 export { montaneTree } from './montane-woods.js';
 export { createTableland, MELT_LOOK, mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
 export { gradeTrailCells, gradedTrailHeight } from './trail-grade.js';
+export { WORN_TRAIL, wornTrailLine, wornTrailWidth } from './worn-trail.js';
 export { carvedOutcrop } from './carved-outcrop.js';
 export { buildClayKiln } from './clay-kiln.js';
