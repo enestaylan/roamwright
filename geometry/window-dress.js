@@ -115,8 +115,31 @@ export const DRESS_LAYOUT = Object.freeze({ grid: 0, courtyard: 1, body: 2, room
 export const ROOF_ROOM = Object.freeze({ part: 8, screens: 0.4, sideSkip: 0.5, parapet: 0.45 });
 /** No door on any face. */
 export const NO_DOOR_FACE = 7;
-/** What a body house's ground storey is built of where it is not its walls' own material ({@link packFarDress}'s `foot`). */
-export const DRESS_FOOT = Object.freeze({ walls: 0, stone: 1, rubble: 2 });
+/**
+ * What a body house's ground storey is built of where it is not its walls' own material ({@link packFarDress}'s `foot`); `ashlar`
+ * is a bare stone tower's whole wall, from its foot to its head, dressed as the kit's stone.
+ */
+export const DRESS_FOOT = Object.freeze({ walls: 0, stone: 1, rubble: 2, ashlar: 3 });
+/**
+ * The shape of the body a dressed wall is the outside of: a box's flat faces, or a round tower's drum of sixteen facets, whose
+ * windows stand four to a storey at the facets its near build turns them to (house-kit-forms.js's kitRound).
+ */
+export const DRESS_SHAPE = Object.freeze({ faces: 0, drum: 1 });
+/**
+ * A drum's openings as its near build draws them from its house's stream (house-kit-forms.js's roundTowerOpenings), in three
+ * floats a wall carries beside {@link FAR_DRESS_ATTRIBUTES} where one of them is a drum (`packDrumDress`): the first facet of
+ * its lowest ring of windows, whether each of its ground storey's three windows stands, and for each storey's four windows its
+ * light. To eight storeys.
+ */
+export const DRUM_DRESS_ATTRIBUTE = Object.freeze(['aDressDrum', 3]);
+/** How a drum's window is lit, as its plan numbers it ({@link unpackDrumDress}'s `lights`): none stands, one stands dark, or one stands lit by the first, second or third lamplight. */
+export const DRUM_WINDOW_LIGHT = Object.freeze({ none: 0, dark: 1, lights: 3 });
+/** Where a drum's openings sit in {@link packDrumDress}'s numbers, as its GLSL reader (rendering/facade-drum.js) takes them too. */
+export const DRUM_DRESS_BITS = Object.freeze({
+  storeys: 8, // the storeys a drum's dressing holds, three to a float (a float holds 24 bits exactly)
+  first: 16, // bit 16 of the third float: the facet, four bits, the lowest ring starts from, of 16
+  stands: 20, // bit 20 of the third float: whether the ground storey's windows 1..3 stand, a bit each
+});
 /**
  * A boarded-up front (a spec's `boarded`: house-kit-boards.js): planks nailed across the ground storey's door and across the
  * windows of its front, each window by its roll ({@link DRESS_SALT}'s `board`) under `share`; the planks' heights over the floor
@@ -138,9 +161,9 @@ const byte = v => Math.min(255, Math.max(0, Math.round(v)));
 const channel = c => Math.max(1, Math.min(63, Math.round(Math.sqrt(Math.max(0, c)) * 63)));
 
 /**
- * The instance attributes a far wall carries its dressing in, each [name, floats]: {@link packFarDress}'s numbers in this order
+ * The instance attributes every dressed wall carries, each [name, floats]: {@link packFarDress}'s numbers in this order
  * (`aDress`, the house's key, shutters, layout, door and shares; `aDressFront`, its windows' size and heads, its front's openings,
- * its ground storey's material and boards).
+ * its ground storey's material and boards). A drum's walls carry {@link DRUM_DRESS_ATTRIBUTE} too.
  */
 export const FAR_DRESS_ATTRIBUTES = Object.freeze([
   ['aDress', 4],
@@ -160,6 +183,7 @@ export const FAR_DRESS_ATTRIBUTES = Object.freeze([
  * @param {number} [d.doorBay=0] - Its bay (to 31).
  * @param {boolean} [d.shop=false] - A shop front beside the door.
  * @param {boolean} [d.wood=false] - A wooden house (a body house leaves out some ground-floor windows).
+ * @param {boolean} [d.planks=false] - Its walls the kit's planks (house-kit-body.js's kit wood: a wooden house that is not of rubble stone, or whose upper storeys are framed over a rubble ground storey), drawn as boards by rendering/facade-body-dress.js's `plankWallGLSL`.
  * @param {number} [d.blank=0] - A bit for each face (0..3) covered whole, with no windows.
  * @param {number} [d.lit=0.32] - The share of windows lit at night.
  * @param {number} [d.shareA=0] - A courtyard house's share of upper windows screened; a body house's side windows left out.
@@ -173,6 +197,9 @@ export const FAR_DRESS_ATTRIBUTES = Object.freeze([
  *   enough for one: house-kit-openings.js).
  * @param {number} [d.foot=0] - Its ground storey's material, {@link DRESS_FOOT}.
  * @param {boolean} [d.boarded=false] - Its front's ground storey boarded up ({@link BOARDS}).
+ * @param {number} [d.shape=DRESS_SHAPE.faces] - The body this wall is the outside of, {@link DRESS_SHAPE}.
+ * @param {boolean} [d.side=false] - A face beside the front of a house whose faces all take the front's rolls (a tower of six
+ *   faces: house-kit-courtyard.js's hexBlock): a side's share of its upper windows left out, and no door.
  * @returns {number[]} [x, y, z, w, front].
  */
 export function packFarDress({
@@ -189,6 +216,7 @@ export function packFarDress({
   lit = 0.32,
   shareA = 0,
   shareB = 0,
+  planks = false,
   window = null,
   center = false,
   bay = false,
@@ -197,10 +225,13 @@ export function packFarDress({
   arched = false,
   foot = DRESS_FOOT.walls,
   boarded = false,
+  shape = DRESS_SHAPE.faces,
+  side = false,
 }) {
   const colour =
     (shutters ? channel(shutters[0]) | (channel(shutters[1]) << 6) | (channel(shutters[2]) << 12) : 0) |
-    ((Math.min(8, Math.max(1, storeys | 0)) - 1) << 18);
+    ((Math.min(8, Math.max(1, storeys | 0)) - 1) << 18) |
+    ((shape & 7) << 21);
   const z =
     (layout & 3) |
     ((doorFace & 7) << 2) |
@@ -209,7 +240,7 @@ export function packFarDress({
     ((blank & 15) << 7) |
     (byte(floor * 10) << 11) |
     (Math.min(31, Math.max(0, doorBay | 0)) << 19);
-  const w = shareStep(lit) | (shareStep(shareA) << 7) | (shareStep(shareB) << 14);
+  const w = shareStep(lit) | (shareStep(shareA) << 7) | (shareStep(shareB) << 14) | ((side ? 1 : 0) << 21) | ((planks ? 1 : 0) << 22);
   const front =
     (window ? byte(window[0] * 100) | (byte(window[1] * 100) << 8) : 0) |
     ((center ? 1 : 0) << 16) |
@@ -227,7 +258,7 @@ export function packFarDress({
  * @param {number[]} v - [x, y, z, w, front].
  * @returns {object} `key`, `layout`, `shutters` (linear colour or null), `storeys`, `floor`, `doorFace`, `doorBay`, `shop`, `wood`,
  * `blank`, the shares as thresholds (`litStep`, `stepA`, `stepB`), `window` ([width, height] or null), `center`, `bay`, `arch`,
- * `lite`, `arched`, `foot` and `boarded`.
+ * `lite`, `arched`, `foot` and `boarded`; and `shape`, `side` and `planks`.
  */
 export function unpackFarDress([x, y, z, w, front = 0]) {
   const c = k => ((y >> (6 * k)) & 63) / 63;
@@ -253,7 +284,59 @@ export function unpackFarDress([x, y, z, w, front = 0]) {
     arched: !!((front >> 20) & 1),
     foot: (front >> 21) & 3,
     boarded: !!((front >> 23) & 1),
+    shape: (y >> 21) & 7,
+    side: !!((w >> 21) & 1),
+    planks: !!((w >> 22) & 1),
   };
+}
+
+/**
+ * A drum's openings for a dressed wall ({@link DRUM_DRESS_ATTRIBUTE}): three whole numbers under 2^24, each exact. A storey's
+ * four windows take a byte, two bits a window (its lamplight, 1 to 3, or 0 for a dark one), three storeys to each of the first
+ * two and two in the third; the third also holds the facet the lowest ring of windows starts from and whether each of the
+ * ground storey's other three windows stands (a 0 where one does not is no window).
+ * @param {object} d
+ * @param {number} d.first - The facet, of 16, the lowest ring of windows starts from (0..15).
+ * @param {number[]} d.lights - Each storey's four windows, a storey at a time, to eight storeys ({@link DRUM_WINDOW_LIGHT}).
+ * @returns {number[]} [x, y, z].
+ */
+export function packDrumDress({ first, lights }) {
+  const out = [0, 0, 0];
+  for (let i = 0; i < Math.min(DRUM_DRESS_BITS.storeys, lights.length / 4); i++) {
+    let byte = 0;
+    for (let q = 0; q < 4; q++) {
+      const light = lights[i * 4 + q];
+      if (light >= 2) byte |= (light - 1) << (q * 2);
+      else if (light === DRUM_WINDOW_LIGHT.dark && i === 0 && q > 0) out[2] |= 1 << (DRUM_DRESS_BITS.stands + q - 1);
+    }
+    out[(i / 3) | 0] |= byte << ((i % 3) * 8);
+  }
+  out[2] |= (first & 15) << DRUM_DRESS_BITS.first;
+  return out;
+}
+
+/**
+ * A drum's openings read back from {@link packDrumDress}'s numbers.
+ * @param {number[]} v - [x, y, z].
+ * @returns {{ first: number, lights: number[] }} `first`, the facet; `lights`, eight storeys' four windows.
+ */
+export function unpackDrumDress([a, b, c]) {
+  const lights = [];
+  for (let i = 0; i < DRUM_DRESS_BITS.storeys; i++) {
+    const word = i < 3 ? a : i < 6 ? b : c,
+      byte = (word / 2 ** ((i % 3) * 8)) & 255;
+    for (let q = 0; q < 4; q++) {
+      const light = (byte >> (q * 2)) & 3;
+      lights.push(
+        light
+          ? light + 1
+          : i === 0 && (q === 0 || !((c >> (DRUM_DRESS_BITS.stands + q - 1)) & 1))
+            ? DRUM_WINDOW_LIGHT.none
+            : DRUM_WINDOW_LIGHT.dark,
+      );
+    }
+  }
+  return { first: (c >> DRUM_DRESS_BITS.first) & 15, lights };
 }
 
 /**

@@ -108,3 +108,50 @@ test("a far wall hidden behind its near house leaves the others' window dressing
   assert.ok(dress.version > 0, 'the moved dressing is sent again');
   Town.releaseParent(parent);
 });
+
+test("a town's walls carry a round tower's openings only on the meshes where one stands", () => {
+  const shapes = Object.fromEntries(
+    [...TOWN_PARTS, 'cyl16'].map(kind => [
+      kind,
+      new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3)),
+    ]),
+  );
+  const { Town } = createTowns({
+    shapes,
+    farMaterial: () => new THREE.MeshBasicMaterial(),
+    gableMaterial: () => new THREE.MeshBasicMaterial(),
+  });
+  const material = new THREE.MeshBasicMaterial(),
+    town = new Town(material, material),
+    parent = new THREE.Group();
+  // a wall's dressing is five numbers; a round tower's drum carries three more, its openings (window-dress.js's packDrumDress)
+  town.add('box', 0, 0, 0, 4, 5, 6, 0, [1, 1, 1], 0, 0, 0, [7, 7, 7, 7, 7]);
+  town.add('cyl16', 10, 0, 0, 4, 12, 4, 0, [1, 1, 1], 0, 0, 0, [7, 7, 7, 7, 7, 9, 8, 7]);
+  town.add('cyl16', 20, 0, 0, 4, 12, 4, 0, [1, 1, 1]);
+  town.build(parent);
+  assert.deepEqual(
+    Object.keys(town.items).filter(kind => town.items[kind].length),
+    ['box', 'cyl16'],
+    'a list for each kind the town holds',
+  );
+  const [box, drums] = town.meshes,
+    names = geometry => Object.keys(geometry.attributes).filter(name => name !== 'position');
+  assert.deepEqual(
+    [box.geometry.attributes.position, drums.geometry.attributes.position],
+    [shapes.box.attributes.position, shapes.cyl16.attributes.position],
+  );
+  assert.deepEqual(names(box.geometry), ['aDress', 'aDressFront'], 'no wall of the boxes is a drum: its mesh holds no openings');
+  assert.deepEqual(names(drums.geometry), ['aDress', 'aDressFront', 'aDressDrum']);
+  assert.deepEqual(
+    [...drums.geometry.attributes.aDressDrum.array],
+    [9, 8, 7, 0, 0, 0],
+    "the drum's openings, and none on the drum dressed as none",
+  );
+  assert.deepEqual([...drums.geometry.attributes.aDress.array].slice(0, 8), [7, 7, 7, 7, 0, 0, 0, 0]);
+  Town.releaseParent(parent);
+  assert.deepEqual(
+    names(drums.geometry),
+    ['aDress', 'aDressFront', 'aDressDrum'],
+    'a released view lets go of the shape, not the dressing',
+  );
+});

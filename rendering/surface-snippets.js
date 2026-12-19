@@ -7,9 +7,11 @@
  */
 
 import { HOUSE_PALETTE } from '../geometry/house-kit-palette.js';
-import { shareStep } from '../geometry/window-dress.js';
-import { boardedFrontGLSL, groundStoreyGLSL } from './facade-body-dress.js';
+import { DRESS_SHAPE, shareStep } from '../geometry/window-dress.js';
+import { boardedFrontGLSL, groundStoreyGLSL, plankWallGLSL, WOOD_TONE } from './facade-body-dress.js';
 import { courtyardWindowsGLSL } from './facade-courtyard.js';
+import { PANE } from './facade-glass-material.js';
+import { drumWindowsGLSL } from './facade-drum.js';
 import { glslFloat, glslVec3 } from './glsl-literal.js';
 import { groundDustGradient } from './surface-projection.js';
 
@@ -31,7 +33,8 @@ const shareGLSL = p => `${shareStep(p)}.0`;
  * dresses its windows as that house builds them: a courtyard house's bays, or a body house's columns with its own skipped
  * windows, door (in the middle, or a loading bay's cart door with a loft door over it), shop, carriage arch, window size,
  * glazing bars, shutters in its colour, curtains (each its cloth's own colour, not the wall's), lamps, round-headed windows, a
- * ground storey of stone or rubble under walls of another material, and a boarded front; an undressed wall (all zeros) keeps a
+ * ground storey of stone or rubble under walls of another material, a wooden house's walls of planks, and a boarded front; a round tower's drum (the dressing's
+ * `shape`) lays them round itself where its near build turns them to (facade-drum.js); an undressed wall (all zeros) keeps a
  * grid of its own.
  *
  * @param {object} options
@@ -92,7 +95,7 @@ export function facadeColorGLSL({
   const shutExpr = `${ruinOff}(body ? float(dShut.r >= 0.0 && dFace < 2) * has * step(winW * 0.5 + 0.09, mx) * step(mx, winW + 0.11) * step(abs(wc.y), 1.0)
                                  : step(0.55, fract(vSeed * 3.7)) * has * step(1.24, abs(wc.x)) * step(abs(wc.x), 1.96) * step(abs(wc.y), 1.02))`;
   const winWeight = uniformRuin ? `mix(${windows}, 1.0, isRuin)` : ruin ? '1.0' : windows;
-  const litExpr = `${ruinOff}open * (1.0 - munt) * (body ? float(dressUnder(dressRoll(dKey, dFace, ir, ik, DRESS_LIT), dLitStep)) : step(0.7, fract(r * 7.13 + 0.2)))`;
+  const litExpr = `${ruinOff}open * (1.0 - munt) * (body ? max(drumLit, float(dressUnder(dressRoll(dKey, dFace, ir, ik, DRESS_LIT), dLitStep))) : step(0.7, fract(r * 7.13 + 0.2)))`;
   const cloths = drapes.map(c => glslVec3(c)).join(', ');
   const interiorBlock =
     ruin === true
@@ -118,7 +121,7 @@ export function facadeColorGLSL({
             vec3 board = body ? ${glslVec3(INNER_BOARD)} * own : vec3(0.21, 0.14, 0.085);
             diffuseColor.rgb = mix(diffuseColor.rgb, board * (0.8 + 0.2 * step(0.5, fract(wc.x * 2.6))), ishut);      // plain boards inside the glass
             if (uNight > 0.0 && gLit > 0.0) {
-              gWarm = body ? floor(dressFraction(dressRoll(dKey, dFace, ir, ik, DRESS_WARM)) * 3.0) * 0.5 : floor(fract(r * 13.71) * 3.0) * 0.5;
+              gWarm = body ? max(drumWarm, floor(dressFraction(dressRoll(dKey, dFace, ir, ik, DRESS_WARM)) * 3.0) * 0.5) : floor(fract(r * 13.71) * 3.0) * 0.5;
               gPower = 0.7 + 0.58 * fract(r * 17.71);
               float lx = (fract(r * 71.3) - 0.5) * 1.2, hot = exp(-((wc.x - lx) * (wc.x - lx) * 2.2 + (wc.y - 0.15) * (wc.y - 0.15) * 3.0));
               float furn = step(wc.y, -0.42 + 0.22 * step(0.5, fract((wc.x + r) * 1.7))) * step(0.3, fract(r * 13.1 + floor((wc.x + 1.0) * 1.6) * 0.29));
@@ -126,7 +129,7 @@ export function facadeColorGLSL({
               // against the lit gap between, as kitWindow's curtains stand at night)
               gTint = mix(vec3(0.55 + 0.75 * hot) * (1.0 - 0.75 * furn) * (0.75 + 0.25 * smoothstep(-1.0, 1.0, wc.y)), cloth * fold * (body ? 0.02 : 1.1), curt);
             }
-            gLit *= 1.0 - ishut; gH += (curt * 0.25 + ishut * 0.4) * gWin;
+            gLit *= 1.0 - ishut; gH += (curt * 0.25 + ishut * 0.4) * gWin; gGlass *= (1.0 - curt) * (1.0 - ishut);
           }`;
   return `/* glsl */
       vec3 bw = abs(vLN);
@@ -134,7 +137,8 @@ export function facadeColorGLSL({
       // the wall's dressing (window-dress.js): its layout (0 its own grid, 1 a courtyard house's, 2 a body house's), the house's
       // key, floor over the wall's foot, storeys, shutters' colour (r < 0: none), the faces covered whole, and its shares
       uint dY = uint(vDress.y), dZ = uint(vDress.z), dW = uint(vDress.w), dLay = dZ & 3u, dKey = uint(vDress.x);
-      bool body = dLay == 2u;
+      bool body = dLay == 2u, drum = body && ((dY >> 21u) & 7u) == ${DRESS_SHAPE.drum}u; // a round tower's drum (facade-drum.js)
+      float dSide = float((dW >> 21u) & 1u); // a face beside the front, read as the front (facade-courtyard.js)
       float dN = float(((dY >> 18u) & 7u) + 1u), dLitStep = float(dW & 127u), dStepA = float((dW >> 7u) & 127u), dStepB = float((dW >> 14u) & 127u);
       vec3 dShut = (dY & 0x3ffffu) == 0u ? vec3(-1.0) : pow(vec3(float(dY & 63u), float((dY >> 6u) & 63u), float((dY >> 12u) & 63u)) / 63.0, vec3(2.0));
       float halfW = bw.x > 0.5 ? vHalf.z : vHalf.x, foot = dLay > 0u ? float((dZ >> 11u) & 255u) * 0.1 : ${base};
@@ -165,6 +169,7 @@ export function facadeColorGLSL({
       diffuseColor.rgb *= tx * ${gain};
       if (bw.y < 0.5) {
         diffuseColor.rgb *= 1.0 - 0.36 * smoothstep(2.4, 0.0, wy);                               // grime rising from the street
+${plankWallGLSL(gain)}
 ${groundStoreyGLSL}
         // the window columns: as a near house lays them where the district's windows are known (as many as fit, a window and 1.2 m
         // of wall each, spread evenly over the face), else every 2.5 m from the middle; gx counts them, the frame's posts at its whole numbers
@@ -172,11 +177,12 @@ ${groundStoreyGLSL}
         if (body && dCenter && dFace == 0 && mod(cols, 2.0) < 0.5) cols -= 1.0;                 // a door in the middle wants a middle column
         float pitch = winW > 0.0 ? halfW * 2.0 / cols : 2.5;
         float gx = winW > 0.0 ? along / pitch + cols * 0.5 : along / 2.5 + 0.5;
-        float framed = ${timber} * step(storeyH, wy) * step(wy, hgt);                           // a timber-framed upper storey
+        float framed = ${timber} * step(storeyH, wy) * step(wy, hgt) * (1.0 - float(drum));                           // a timber-framed upper storey
         float court = float(dLay == 1u);                                                           // a courtyard house has neither string courses nor quoins
-        float band = step(fract(wy / storeyH), 0.05) * step(1.5, wy) * (1.0 - framed) * (1.0 - court); // string course at each floor
+        float bandLine = drum ? step(abs(fract(wy / storeyH + 0.5) - 0.5) * storeyH, 0.1) : step(fract(wy / storeyH), 0.05); // a drum's band lies astride the floor line, as its near build's ring does
+        float band = bandLine * step(1.5, wy) * (1.0 - framed) * (1.0 - court); // string course at each floor
         float edge = halfW - abs(wuv.x);
-        float quoin = step(edge, 0.3 + 0.16 * step(0.5, fract(wy / 0.9))) * (1.0 - framed) * (1.0 - court); // corner stones
+        float quoin = step(edge, 0.3 + 0.16 * step(0.5, fract(wy / 0.9))) * (1.0 - framed) * (1.0 - court) * (1.0 - float(drum)); // corner stones (a drum has none)
         diffuseColor.rgb *= 1.0 + band * 0.2 + quoin * 0.14; gH += band * 0.3 + quoin * 0.22;
         if (framed > 0.0) { // posts between the windows and at the corners, a sill, a mid and a head rail to each storey, braces in the end bays
           float fy = mod(wy, storeyH), ax = fwidth(wuv.x) + 1e-4, ay = fwidth(wy) + 1e-4;
@@ -188,7 +194,8 @@ ${groundStoreyGLSL}
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.042, 0.026) * (0.75 + 0.5 * gH), timber); gH += timber * 0.3;
         }
 ${uniformRuin ? `        float isRuin = step(${windows}, 0.0);\n` : ''}        if (dLay == 1u || dLay == 3u) {${courtyardWindowsGLSL.replace('${winWeight}', winWeight)}
-        } else if (halfW > 1.3) {
+        } else if (halfW > 1.3 || drum) {
+          float drumLit = 0.0, drumWarm = 0.0; // a drum's window and its lamplight (facade-drum.js)
           vec2 gq = vec2(gx, wy / storeyH); vec2 cell = floor(gq), fq = fract(gq);
           float r = fract(sin(dot(cell + floor(vSeed * 13.0), vec2(12.9898, 78.233))) * 43758.5453);
           int ik = int(cell.x), ir = int(cell.y);
@@ -220,6 +227,7 @@ ${uniformRuin ? `        float isRuin = step(${windows}, 0.0);\n` : ''}        i
             wh = min(winH, storeyH - mix(1.45, 1.7, ground));
             wc = vec2((fq.x - 0.5) * pitch / (winW * 0.5), (fq.y * storeyH - wb - wh * 0.5) / (wh * 0.5));
           }
+${drumWindowsGLSL}
           float mx = abs(wc.x) * winW * 0.5, wm = (wc.y + 1.0) * 0.5 * wh; // metres from the window's middle, and up from its sill
           // an arched window (kitWindow): a half-round head as wide as the window over its square lights, where they keep half a
           // metre under it; wsq, the square lights' height, under its springing
@@ -231,15 +239,15 @@ ${uniformRuin ? `        float isRuin = step(${windows}, 0.0);\n` : ''}        i
           float sill = step(abs(wc.x), 1.42) * step(-1.44, wc.y) * step(wc.y, -1.2) * has;
           float munt = body ? ${bodyMunt} : ${muntExpr};   // glazing bars
           float shut = ${shutExpr};
-          gWin = open * (1.0 - munt) * ${winWeight};
+          gWin = open * (1.0 - munt) * ${winWeight}; gGlass = gWin;                              // and how much of it is bare pane
           gLit = ${litExpr}; // a lit window shines across the pane
-          vec3 glass = vec3(0.028, 0.04, 0.06) * (1.0 - 0.6 * smoothstep(0.2, 1.0, wc.y));        // darker under the lintel
+          vec3 glass = ${glslVec3(PANE.colour)}; // the kit glass's colour by diffuse light; its mirror of the sky is added to it
           diffuseColor.rgb = mix(diffuseColor.rgb, glass, gWin);
           ${interiorBlock}
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.15, 0.11, 0.08), munt);
           diffuseColor.rgb *= 1.0 + frame * 0.26 + sill * 0.34 + dframe * 0.24;
-          vec3 shc = body ? dShut * own : mix(vec3(0.09, 0.2, 0.18), vec3(0.28, 0.1, 0.08), step(0.5, fract(vSeed * 5.3)));
-          diffuseColor.rgb = mix(diffuseColor.rgb, shc * (0.78 + 0.22 * step(0.5, fract(wc.y * 3.0))), shut);
+          vec3 shc = body ? dShut * own * ${glslVec3(WOOD_TONE)} : mix(vec3(0.09, 0.2, 0.18), vec3(0.28, 0.1, 0.08), step(0.5, fract(vSeed * 5.3)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, shc * (0.78 + 0.22 * step(0.5, fract(wc.y * 3.0))), shut); gGlass *= 1.0 - shut;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.075, 0.045) * (0.75 + 0.25 * step(0.5, fract(wuv.x * 3.2))), door);
           gH += frame * 0.3 + sill * 0.45 + shut * 0.2 + dframe * 0.3 - (open + door) * 0.5;
 ${boardedFrontGLSL}
