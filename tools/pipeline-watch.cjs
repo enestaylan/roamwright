@@ -66,11 +66,18 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
     if (!p) pulls.set(vao, (p = {}));
     p[a[0]] = `${a[1]}x${a[2]}i/${a[3]}+${a[4]}`;
   });
+  wrap('vertexAttribDivisor', a => {
+    if (!vao) return;
+    let p = pulls.get(vao);
+    if (!p) pulls.set(vao, (p = {}));
+    p['d' + a[0]] = a[1];
+  });
   const pullsOf = () => {
     const p = vao && pulls.get(vao);
     return p
       ? Object.keys(p)
-          .map(k => `${k}:${p[k]}`)
+          .filter(k => k[0] !== 'd')
+          .map(k => `${k}:${p[k]}${p['d' + k] ? '/i' + p['d' + k] : ''}`)
           .join(' ')
       : '';
   };
@@ -173,7 +180,9 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
   const note = function (a) {
     const form = formOf(this);
     const layout = layoutOf(object);
-    const key = `${id(program)}|${form}|${blend ? blendFunc + ':' + blendEq : 'opaque'}|${mask}|${a[0]}|${layout}`;
+    // the vertex layout as the driver is given it (the pulls), which a geometry's own attributes no longer tell once their arrays
+    // are let go after upload
+    const key = `${id(program)}|${form}|${blend ? blendFunc + ':' + blendEq : 'opaque'}|${mask}|${a[0]}|${pullsOf() || layout}`;
     if (logging) logDraw(this, a, key);
     if (seen.has(key)) return;
     seen.add(key);
@@ -186,10 +195,14 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
       blend: blend ? blendFunc : 'opaque',
       mask,
       layout,
+      pulls: pullsOf(),
       what: object ? `${object.name || object.type} ${m?.type ?? ''}${m?.name ? ' ' + m.name : ''}` : '',
     };
     fresh.push(entry);
-    if (mark) performance.mark(`new-pipeline ${entry.what} p${entry.program} into ${form}`);
+    if (mark)
+      performance.mark(
+        `new-pipeline ${entry.what} p${entry.program} into ${form}, ${entry.blend}, mask ${mask}, mode ${a[0]} [${layout}] pulls ${entry.pulls}`,
+      );
   };
   for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) wrap(name, note);
   const tick = () => {
@@ -232,7 +245,7 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
 function formatPipelines(entries, indent = '    ') {
   return entries.map(
     e =>
-      `${indent}${e.at != null ? `${Math.round(e.at)} ms ` : ''}${e.what || '(no object)'}: program ${e.program}${e.programName ? ' ' + e.programName : ''} into ${e.target}, ${e.blend}, mask ${e.mask} [${e.layout}]`,
+      `${indent}${e.at != null ? `${Math.round(e.at)} ms ` : ''}${e.what || '(no object)'}: program ${e.program}${e.programName ? ' ' + e.programName : ''} into ${e.target}, ${e.blend}, mask ${e.mask} [${e.layout}]${e.pulls ? ` pulls ${e.pulls}` : ''}`,
   );
 }
 
