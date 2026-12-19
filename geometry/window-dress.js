@@ -183,6 +183,7 @@ export const FAR_DRESS_ATTRIBUTES = Object.freeze([
  * @param {number} [d.doorBay=0] - Its bay (to 31).
  * @param {boolean} [d.shop=false] - A shop front beside the door.
  * @param {boolean} [d.wood=false] - A wooden house (a body house leaves out some ground-floor windows).
+ * @param {boolean} [d.planks=false] - Its walls the kit's planks (house-kit-body.js's kit wood: a wooden house that is not of rubble stone, or whose upper storeys are framed over a rubble ground storey), drawn as boards by rendering/facade-body-dress.js's `plankWallGLSL`.
  * @param {number} [d.blank=0] - A bit for each face (0..3) covered whole, with no windows.
  * @param {number} [d.lit=0.32] - The share of windows lit at night.
  * @param {number} [d.shareA=0] - A courtyard house's share of upper windows screened; a body house's side windows left out.
@@ -215,6 +216,7 @@ export function packFarDress({
   lit = 0.32,
   shareA = 0,
   shareB = 0,
+  planks = false,
   window = null,
   center = false,
   bay = false,
@@ -238,7 +240,7 @@ export function packFarDress({
     ((blank & 15) << 7) |
     (byte(floor * 10) << 11) |
     (Math.min(31, Math.max(0, doorBay | 0)) << 19);
-  const w = shareStep(lit) | (shareStep(shareA) << 7) | (shareStep(shareB) << 14) | ((side ? 1 : 0) << 21);
+  const w = shareStep(lit) | (shareStep(shareA) << 7) | (shareStep(shareB) << 14) | ((side ? 1 : 0) << 21) | ((planks ? 1 : 0) << 22);
   const front =
     (window ? byte(window[0] * 100) | (byte(window[1] * 100) << 8) : 0) |
     ((center ? 1 : 0) << 16) |
@@ -256,7 +258,7 @@ export function packFarDress({
  * @param {number[]} v - [x, y, z, w, front].
  * @returns {object} `key`, `layout`, `shutters` (linear colour or null), `storeys`, `floor`, `doorFace`, `doorBay`, `shop`, `wood`,
  * `blank`, the shares as thresholds (`litStep`, `stepA`, `stepB`), `window` ([width, height] or null), `center`, `bay`, `arch`,
- * `lite`, `arched`, `foot` and `boarded`; and `shape` and `side`.
+ * `lite`, `arched`, `foot` and `boarded`; and `shape`, `side` and `planks`.
  */
 export function unpackFarDress([x, y, z, w, front = 0]) {
   const c = k => ((y >> (6 * k)) & 63) / 63;
@@ -284,6 +286,7 @@ export function unpackFarDress([x, y, z, w, front = 0]) {
     boarded: !!((front >> 23) & 1),
     shape: (y >> 21) & 7,
     side: !!((w >> 21) & 1),
+    planks: !!((w >> 22) & 1),
   };
 }
 

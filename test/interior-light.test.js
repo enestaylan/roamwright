@@ -118,8 +118,9 @@ test('bakeInteriorLight handles compact Int8Array normals from GB and bakes larg
   const geo = builder.build(true);
   assert.ok(geo.getAttribute('normal').array instanceof Int8Array);
 
-  // the fastest of three bakes, with room for a Mac busy with other builds: this catches a bake grown many times slower,
-  // not one that met a loaded CPU
+  // The thread's own time (process.threadCpuUsage), the fastest of three bakes: what the bake costs the thread that runs
+  // it on a free core, so a Mac busy with other builds, which only lengthens its wall-clock time, never decides it. This
+  // catches a bake grown many times slower, not one that met a loaded CPU.
   const bake = () =>
     bakeInteriorLight(geo, {
       bounds: { x0: -4, x1: 4, y0: 0, y1: 3.5, z0: -4, z1: 4 },
@@ -127,17 +128,19 @@ test('bakeInteriorLight handles compact Int8Array normals from GB and bakes larg
       occluders: [{ x: 0, y: 0.8, z: 0, hx: 1.0, hy: 0.05, hz: 0.6 }],
       lamps: [{ x: 0, y: 2.6, z: 0, r: 1, g: 0.7, b: 0.35, power: 1, range: 7 }],
     });
-  let elapsedMs = Infinity,
+  let elapsedUs = Infinity,
     sky;
   for (let i = 0; i < 3; i++) {
-    const t0 = performance.now();
+    const from = process.threadCpuUsage();
     ({ sky } = bake());
-    elapsedMs = Math.min(elapsedMs, performance.now() - t0);
+    const to = process.threadCpuUsage();
+    elapsedUs = Math.min(elapsedUs, to.user - from.user + to.system - from.system);
   }
 
   assert.equal(sky.length, geo.getAttribute('position').count * 4);
   assert.ok(sky[0] >= 0.28 && sky[0] <= 1.0);
-  assert.ok(elapsedMs < 300, `expected fast CPU bake, took ${elapsedMs.toFixed(2)} ms`);
+  const elapsedMs = elapsedUs / 1000;
+  assert.ok(elapsedMs < 300, `expected fast CPU bake, took ${elapsedMs.toFixed(2)} ms of the thread's own time`);
 });
 
 test('patchInteriorMaterial clones cleanly, chains prior hooks, and injects low-sun floor bend', () => {
