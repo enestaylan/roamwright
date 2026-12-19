@@ -308,7 +308,7 @@ export function createEarthworks({ fbm, vnoise, shape = {} }) {
   function telOn(m, x, z, d, h) {
     const y = telHeight(m, x, z, d, h);
     // a turfed tel's flank is a barrow's turf, and its upper slopes and top carry the whole of it (1, past `barrowTurf`)
-    if (m.turfed) work.turf = Math.max(work.turf, lerp(BARROW_TURF * sstep(0.02, 0.4, heap.rise), 1, sstep(0.3, 0.8, heap.rise)));
+    if (m.turfed) work.turf = Math.max(work.turf, lerp(BARROW_TURF * sstep(0.02, 0.25, heap.rise), 1, sstep(0.12, 0.45, heap.rise)));
     else work.bare = Math.max(work.bare, sstep(0.25, 0.8, heap.rise));
     work.tel = Math.max(work.tel, sstep(0, 0.1, heap.share));
     return y;
