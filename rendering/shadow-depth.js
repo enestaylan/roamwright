@@ -61,6 +61,32 @@ export function shadowDepthFor(renderer, object, point = false) {
   return handlers.get(renderer)?.depthFor(object, point) ?? null;
 }
 
+const shadowSides = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];
+/**
+ * Sets on `shadowMaterial` what Three's shadow pass sets on the depth (or distance) material it draws a caster of `material`
+ * with, before that draw: its side, maps, alpha test, displacement and clipping. A warm-up that compiles or draws a caster's
+ * shadow sets them first, so it gets the program (and the pipeline) the pass will use, not a variant of its own.
+ * @param {THREE.WebGLRenderer} renderer
+ * @param {THREE.Material} shadowMaterial - The depth or distance material the caster's shadow is drawn with.
+ * @param {THREE.Material} material - The caster's own material.
+ * @returns {THREE.Material} `shadowMaterial`.
+ */
+export function setAsShadowPass(renderer, shadowMaterial, material) {
+  shadowMaterial.wireframe = material.wireframe;
+  shadowMaterial.side =
+    material.shadowSide ?? (renderer.shadowMap.type === THREE.VSMShadowMap ? material.side : shadowSides[material.side]);
+  shadowMaterial.alphaMap = material.alphaMap;
+  shadowMaterial.alphaTest = material.alphaToCoverage ? 0.5 : material.alphaTest; // as Three approximates alpha to coverage
+  shadowMaterial.map = material.map;
+  shadowMaterial.clipShadows = material.clipShadows;
+  shadowMaterial.clippingPlanes = material.clippingPlanes;
+  shadowMaterial.clipIntersection = material.clipIntersection;
+  shadowMaterial.displacementMap = material.displacementMap;
+  shadowMaterial.displacementScale = material.displacementScale;
+  shadowMaterial.displacementBias = material.displacementBias;
+  return shadowMaterial;
+}
+
 /**
  * Install per-renderer shadow depth hooks so instanced and skinned meshes share compact shadow
  * materials and skip out-of-range shadow updates, and meshes of a cut-out material (`addShadowCut`) cast cut-out shadows.

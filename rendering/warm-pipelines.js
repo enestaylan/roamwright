@@ -14,13 +14,18 @@
  * programs still compiling. Nothing shows: one pixel of a target the first real frame draws over, and the pass is stopped
  * (`stop`) before that frame is drawn.
  *
+ * What is hidden is passed over, but for `drawNow`: objects about to be shown (a scene's cast, raised hidden behind its
+ * curtain) are drawn into the pixel hidden as they are, and their shadows into a one-pixel target of each shadow map's
+ * formats, so the frame that first shows them builds none of their pipelines.
+ *
  * @module
  */
 
 import * as THREE from 'three';
 import { RENDER_LAYERS } from './context.js';
 import { createPixelDrawer, vertexLayoutKey as vertexLayout } from './pixel-draw.js';
-import { describeRenderTargetFormat } from './target-format.js';
+import { setAsShadowPass, shadowDepthFor } from './shadow-depth.js';
+import { createMatchingRenderTarget, describeRenderTargetFormat } from './target-format.js';
 import { createNextTask } from '../runtime/next-task.js';
 
 const FENCE_GIVE_UP_MS = 4000; // a fence not passed by then is not waited for (a page in the background, a lost context)
@@ -131,6 +136,11 @@ export function createPipelineWarmup({
   function cardPassed() {
     const waiting = fence;
     fence = null;
+    return passedFence(waiting);
+  }
+
+  // Resolves once the card passed `waiting`, asked without blocking: at once when there is none.
+  function passedFence(waiting) {
     if (!waiting) return Promise.resolve();
     return new Promise(resolve => {
       const since = performance.now();
@@ -167,6 +177,59 @@ export function createPipelineWarmup({
     });
   }
 
+  // Shows `object` and each hidden ancestor below `top` (kept in `shownOnPath`, to be hidden again), and says how many.
+  const shownOnPath = [];
+  function showPath(object, top) {
+    let count = 0;
+    for (let o = object; o && o !== top; o = o.parent) {
+      if (o.visible !== false) continue;
+      o.visible = true;
+      shownOnPath[count++] = o;
+    }
+    return count;
+  }
+
+  // The scene (or extra scene) `object` hangs under, or null when it is in neither.
+  function sceneOf(object) {
+    let top = object;
+    while (top.parent) top = top.parent;
+    return top === scene || extraScenes.includes(top) ? top : null;
+  }
+
+  // One 1x1 target in the attachment formats of each kind of shadow map the scene's casting lights draw into (a point light's
+  // cube faces have the formats of a plane), made on first need: a shadow drawn into it builds the pipeline the light's shadow
+  // pass will use, and nothing of a live map is written. Lights whose map is not made yet are passed over.
+  const shadowTargets = new Map();
+  function shadowPasses() {
+    const passes = [];
+    if (!renderer.shadowMap?.enabled) return passes;
+    for (let i = 0; i < lights.length; i++) {
+      const light = lights[i];
+      const map = light.castShadow ? light.shadow?.map : null;
+      if (!map) continue;
+      const format = describeRenderTargetFormat(map);
+      const point = !!light.isPointLight;
+      const key = 'shadow:' + format.key + (point ? ':point' : '');
+      if (passes.some(pass => pass.key === key)) continue;
+      let into = shadowTargets.get(format.key);
+      if (!into) {
+        into = createMatchingRenderTarget(1, 1, format);
+        shadowTargets.set(format.key, into);
+      }
+      passes.push({ key, into, point });
+    }
+    return passes;
+  }
+
+  // The material the shadow pass draws `object` with, set as that pass sets it, or null where the pass would take Three's own
+  // shared one (out of reach here; plain casters draw with it every shadow pass, so its pipelines are built early anyway).
+  function shadowMaterialOf(object, point) {
+    const own = object.material;
+    if (Array.isArray(own)) return null;
+    const shadow = (point ? object.customDistanceMaterial : object.customDepthMaterial) ?? shadowDepthFor(renderer, object, point);
+    return shadow ? setAsShadowPass(renderer, shadow, own) : null;
+  }
+
   // Runs one 1x1-scissored draw into `into` (null: screen) and restores all renderer state.
   function drawIntoPixel(into, draw) {
     gl ??= renderer.getContext();
@@ -174,11 +237,12 @@ export function createPipelineWarmup({
   }
 
   // Hands the card one scene object into a pixel of the target, with the view and the scene's lights lent to the warm
-  // layer for the length of the draw, and everything put back after it.
+  // layer for the length of the draw, and everything put back after it. An item of `drawNow` may also be hidden (it and its
+  // hidden ancestors are shown for the draw), be drawn in another material (its shadow's) and into another target.
   function handOverObject(item) {
-    const { object, view, rootScene = scene } = item;
+    const { object, view, rootScene = scene, hidden = false, material = null } = item;
     if (!warmable(object)) return false;
-    const into = target();
+    const into = item.into ?? target();
     if (rootScene === scene) lightsStillShow(view);
     const viewMask = view.layers.mask;
     const objectMask = object.layers.mask;
@@ -205,9 +269,14 @@ export function createPipelineWarmup({
       if (geometry.isInstancedBufferGeometry && geometry.instanceCount === 0) geometry.instanceCount = 1;
     }
     if (warmRange) geometry.setDrawRange(warmRange.start, warmRange.count);
+    const shown = hidden ? showPath(object, rootScene) : 0;
+    const ownMaterial = object.material;
+    if (material) object.material = material;
     try {
       drawIntoPixel(into, () => renderer.render(rootScene, view));
     } finally {
+      object.material = ownMaterial;
+      for (let i = 0; i < shown; i++) shownOnPath[i].visible = false;
       if (warmRange) geometry.setDrawRange(prevStart, prevCount);
       view.layers.mask = viewMask;
       object.layers.mask = objectMask;
@@ -449,6 +518,69 @@ export function createPipelineWarmup({
     return count;
   }
 
+  /**
+   * Draw every drawable under `roots` once now, hidden or not, into a pixel of the target (one per target format, programs and
+   * vertex layout not drawn before), with the scene's lights; and each one that casts a shadow, in the material the shadow
+   * pass draws it with, into a one-pixel target of each casting light's shadow map formats. For objects about to be shown (a
+   * cast raised hidden behind a curtain): the frame that first shows them then builds none of their pipelines. Only programs
+   * already linked are drawn (as a warm-up's `compiled` and `warmShadowPass` leave them), and objects in neither the scene nor
+   * an extra scene are passed over. The draws are handed over at once; the queue is left as it is.
+   *
+   * @param {Iterable<THREE.Object3D>} roots The objects (and all below them) to draw.
+   * @param {object} [options]
+   * @param {THREE.Camera} [options.view=camera] The view they are drawn from.
+   * @param {boolean} [options.shadows=true] Also draw the shadows of those that cast one.
+   * @returns {Promise<number>} Kept once the card has passed the draws: how many were handed over.
+   */
+  function drawNow(roots, { view = camera, shadows = true } = {}) {
+    gl ??= renderer.getContext();
+    if (gl?.isContextLost?.()) return Promise.resolve(0);
+    place?.();
+    collectLights(view);
+    const formats = targetFormatKey(target());
+    const passes = shadows ? shadowPasses() : [];
+    const items = [];
+    const offer = (key, item) => {
+      if (drawn.has(key)) return;
+      drawn.add(key);
+      items.push(item);
+    };
+    for (const root of roots) {
+      const rootScene = sceneOf(root);
+      if (!rootScene) continue;
+      root.traverse(object => {
+        if (!warmable(object) || !object.layers.test(view.layers)) return;
+        const programs = linkedPrograms(renderer, object.material);
+        if (!programs) return;
+        const layout = vertexLayout(object.geometry, object);
+        offer(formats + '|' + programIds(programs) + '|' + layout, { object, view, rootScene, programs, hidden: true });
+        if (!object.castShadow) return;
+        for (let i = 0; i < passes.length; i++) {
+          const material = shadowMaterialOf(object, passes[i].point);
+          const shadowPrograms = material && linkedPrograms(renderer, material);
+          if (!shadowPrograms) continue;
+          // the side the pass sets picks the program among the shared material's variants, so it is part of the key
+          offer(passes[i].key + '|' + programIds(shadowPrograms) + '|' + layout + '|' + material.side, {
+            object,
+            view,
+            rootScene,
+            programs: shadowPrograms,
+            hidden: true,
+            material,
+            into: passes[i].into,
+          });
+        }
+      });
+    }
+    if (!items.length) return Promise.resolve(0);
+    if (useProgram) for (let i = 0; i < items.length; i++) for (const program of items[i].programs) useProgram(program);
+    let count = 0;
+    for (let i = 0; i < items.length; i++) if (handOverObject(items[i])) count++;
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    return passedFence(sync).then(() => count);
+  }
+
   /** Drop what is queued: nothing more is drawn once the draw in flight has been passed by the card. What was dropped can be queued again. */
   function stop() {
     stopped = true;
@@ -456,9 +588,11 @@ export function createPipelineWarmup({
     queue.length = 0;
   }
 
-  /** Stop the pass and release internal scratch geometry. */
+  /** Stop the pass and release internal scratch geometry and targets. */
   function dispose() {
     stop();
+    for (const into of shadowTargets.values()) into.dispose();
+    shadowTargets.clear();
     if (quad) {
       quad.geometry.dispose();
       quad = quadScene = quadCamera = null;
@@ -468,6 +602,7 @@ export function createPipelineWarmup({
   return {
     enqueue,
     enqueuePasses,
+    drawNow,
     flush,
     stop,
     dispose,

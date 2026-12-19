@@ -61,6 +61,7 @@ function mockRenderer(programsOf) {
       });
       this.renders.push({
         drawn,
+        materials: drawn.map(object => object.material),
         lights,
         culled: drawn.map(object => object.frustumCulled),
         target,
@@ -537,4 +538,75 @@ test('enqueue with immediate: true submits newly linked pipelines without waitin
   await f.settle();
   warm.dispose();
   late.geometry.dispose();
+});
+
+test('drawNow draws hidden objects and their shadows into a pixel at once, puts everything back, and draws a combination once', async t => {
+  const f = fixtures(t);
+  f.renderer.shadowMap.enabled = true;
+  f.renderer.shadowMap.type = THREE.PCFShadowMap;
+  // The sun casts into a map of its own formats; the warm-up draws a caster's shadow into a 1x1 target of those formats.
+  f.sun.castShadow = true;
+  f.sun.shadow.map = new THREE.WebGLRenderTarget(512, 512);
+  f.sun.shadow.map.depthTexture = new THREE.DepthTexture(512, 512, THREE.UnsignedIntType);
+  // A cast member raised hidden behind a curtain: a hidden group, a hidden body in it, and a shadow material of its own.
+  const member = new THREE.Group();
+  member.visible = false;
+  const body = new THREE.Mesh(new THREE.TorusGeometry(), f.ground.material);
+  body.visible = false;
+  body.castShadow = true;
+  body.customDepthMaterial = new THREE.MeshDepthMaterial();
+  f.ground.material.side = THREE.DoubleSide;
+  member.add(body);
+  f.scene.add(member);
+  const depth = program(9);
+  f.programsOf.set(body.customDepthMaterial, { programs: new Map([['shadow', depth]]) });
+  const loose = new THREE.Mesh(new THREE.ConeGeometry(), f.ground.material); // in no scene: no lights to draw it with
+  const kept = f.warm.drawNow([member, loose]);
+  assert.equal(f.renderer.renders.length, 2, 'the body and its shadow, handed over at once without waiting on a fence');
+  const [colour, shadow] = f.renderer.renders;
+  assert.deepEqual(colour.drawn, [body], 'drawn hidden as it is, alone on the warm layer');
+  assert.deepEqual(colour.lights, [f.sun]);
+  assert.equal(colour.materials[0], f.ground.material);
+  assert.equal(colour.target, f.target);
+  assert.deepEqual(colour.scissor.toArray(), [0, 0, 1, 1]);
+  assert.equal(colour.shadowAuto, false, 'no live shadow map drawn');
+  assert.deepEqual(shadow.drawn, [body]);
+  assert.equal(shadow.materials[0], body.customDepthMaterial, 'in the material the shadow pass draws it with');
+  assert.equal(body.customDepthMaterial.side, THREE.DoubleSide, 'set as the shadow pass sets it');
+  assert.notEqual(shadow.target, f.sun.shadow.map, 'nothing of the live map is written');
+  assert.deepEqual([shadow.target.width, shadow.target.height], [1, 1]);
+  assert.equal(shadow.target.depthTexture.type, THREE.UnsignedIntType, "in the map's attachment formats");
+  assert.equal(shadow.target.texture.type, f.sun.shadow.map.texture.type);
+  assert.deepEqual(f.lookedUp, [f.linked, depth], 'uniforms looked up before the draws');
+  // Everything is put back.
+  assert.equal(member.visible, false);
+  assert.equal(body.visible, false);
+  assert.equal(body.material, f.ground.material);
+  assert.equal(body.layers.mask, 1);
+  assert.equal(f.sun.layers.mask, 1);
+  assert.equal(f.renderer.getRenderTarget(), null);
+  // The promise is kept once the card passes the draws.
+  let count = null;
+  kept.then(n => (count = n));
+  await f.settle();
+  assert.equal(count, null);
+  f.renderer.pass();
+  await f.settle();
+  assert.equal(count, 2);
+  // Drawn once: neither again, nor the pump's same combination.
+  assert.equal(await Promise.race([f.warm.drawNow([member]), f.settle().then(() => 'waiting')]), 0);
+  assert.equal(f.renderer.renders.length, 2);
+  // Without shadows, and with the target's own format, a body of another layout is drawn in colour only.
+  const other = new THREE.Mesh(new THREE.SphereGeometry().deleteAttribute('uv'), f.ground.material);
+  other.castShadow = true;
+  other.customDepthMaterial = body.customDepthMaterial;
+  member.add(other);
+  f.warm.drawNow([member], { shadows: false });
+  assert.equal(f.renderer.renders.length, 3);
+  assert.deepEqual(f.renderer.renders[2].drawn, [other]);
+  const scratch = shadow.target;
+  let disposed = 0;
+  scratch.addEventListener('dispose', () => disposed++);
+  f.warm.dispose();
+  assert.equal(disposed, 1, 'the scratch shadow target goes with the warm-up');
 });
