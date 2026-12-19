@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { nextFrame } from '../runtime/frame-yield.js';
-import { shadowDepthFor } from './shadow-depth.js';
+import { setAsShadowPass, shadowDepthFor } from './shadow-depth.js';
 
 // WebGLPrograms also selects variants by object and geometry, independently of material identity.
 function meshKind(object) {
@@ -299,15 +299,7 @@ export function createShaderWarmup({
         twins.set(key, twin);
       }
     }
-    twin.side = side;
-    twin.map = material.map;
-    twin.alphaMap = material.alphaMap;
-    twin.alphaTest = material.alphaToCoverage ? 0.5 : material.alphaTest;
-    twin.displacementMap = material.displacementMap;
-    twin.clippingPlanes = material.clippingPlanes;
-    twin.clipIntersection = material.clipIntersection;
-    twin.clipShadows = material.clipShadows;
-    return twin;
+    return setAsShadowPass(renderer, twin, material);
   }
 
   // Hands over the shadow programs of the casters under `root` not handed over before in the materials they now draw with, for
