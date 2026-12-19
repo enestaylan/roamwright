@@ -51,6 +51,7 @@ const cutOf = object => {
  * `installShadowDepth` hooks it: a shared one for instanced and skinned meshes and for meshes of a cut-out material
  * (`addShadowCut`), made now if it was not, or null where the pass keeps Three's own. Made only on first draw otherwise, its
  * program would link inside the frame that first casts the mesh's shadow (`createShaderWarmup`'s `warmShadowPass` asks here).
+ * An object with no material of its own in that field is given the shared one now, so its first shadow is drawn with it.
  * @param {THREE.WebGLRenderer} renderer
  * @param {THREE.Object3D} object - A mesh whose own `customDepthMaterial`/`customDistanceMaterial` is not set.
  * @param {boolean} [point=false] - The distance material of a point light's pass, not the depth material.
@@ -167,12 +168,21 @@ export function installShadowDepth(renderer, { stillCasters } = {}) {
     return shared;
   }
   // What the pass will draw `object` with, for a warm-up that compiles it first (shadowDepthFor). A still caster in a point
-  // light's pass and a plain mesh of no cut keep Three's own; so does one given a custom material of its own.
+  // light's pass and a plain mesh of no cut keep Three's own; so does one given a custom material of its own. The shared one is
+  // given to the object now: Three picks a caster's depth material before `onBeforeShadow` runs, so a caster given it only there
+  // would cast its first shadow through Three's own, a program the warm-up never compiled, linked in that frame.
   function depthFor(object, point) {
     const cut = cutOf(object);
     if (!(object.isInstancedMesh || object.isSkinnedMesh || cut)) return null;
     if (point && isStill(object)) return null;
-    return sharedFor(object, cut, point);
+    const shared = sharedFor(object, cut, point),
+      field = point ? 'customDistanceMaterial' : 'customDepthMaterial';
+    if (shared && object[field] === undefined) {
+      let entry = entries.get(object);
+      if (!entry) entries.set(object, (entry = {}));
+      object[field] = entry[field] = shared;
+    }
+    return shared;
   }
   function end(object, geometry) {
     const entry = entries.get(object);

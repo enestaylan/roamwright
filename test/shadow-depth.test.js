@@ -129,12 +129,15 @@ test('shadowDepthFor names the shared material the pass will draw a mesh with, b
   try {
     const ahead = shadowDepthFor(active, cut);
     assert.ok(ahead?.isMeshDepthMaterial && ahead.userData.keepsShape, 'the cut depth material, made before any pass');
+    // Three picks a caster's depth material before onBeforeShadow: given it now, the first pass already draws with it
+    assert.equal(cut.customDepthMaterial, ahead, 'given to the caster before its first pass');
     assert.ok(shadowDepthFor(active, cut, true)?.isMeshDistanceMaterial, "a point light's pass has its own");
     cut.onBeforeShadow(active, null, null, camera, geometry, depth);
     assert.equal(cut.customDepthMaterial, ahead, 'the pass draws it with the very material named before');
     cut.onAfterShadow(active, null, null, camera, geometry, depth);
     assert.equal(shadowDepthFor(active, plain), null, "a plain mesh of no cut keeps Three's own");
     assert.equal(shadowDepthFor(active, tested), null, 'so does an alpha-tested one');
+    assert.equal(tested.customDepthMaterial, undefined, 'and is given nothing');
     assert.equal(shadowDepthFor({}, cut), null, 'a renderer without the hooks has none');
   } finally {
     hooks.dispose(cut);
