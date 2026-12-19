@@ -35,6 +35,7 @@ export { diffuseLocalLights, patchGroundPhotographicLight, patchMatteGroundLight
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
+export { TILE_POINTS, TILE_TRIANGLES, tileGeometry, tiledMesh, tileInstances, tileMeshes } from './frustum-tiles.js';
 export {
   STILL_WATER_SHAPE,
   intoEdge,
@@ -122,6 +123,7 @@ export { finishRoom } from './room-space.js';
 export { createShipMeshes } from './ship-meshes.js';
 
 // ── Figures, animals & fliers ────────────────────────────────────────────
+export { POSED_BOUNDS_MARGIN, fitPosedBounds, measureBoneReach } from './posed-bounds.js';
 export { FIGURE_HEIGHT, RIDER, createFigureAssembler } from './figure-skeleton.js';
 export { createJointedFigure } from './jointed-figure.js';
 export { createShields } from './figure-shield.js';
@@ -244,6 +246,7 @@ export { flyProbeRoute } from './probe-route.js';
 
 // ── Scene playback, melee, projectiles, beams, props & markers ───────────
 export { createBladeBurn } from './blade-burn.js';
+export { addFigureWound, WOUNDS } from './figure-wounds.js';
 export { createBladeTrailPool } from './blade-trails.js';
 export { createProjectilePool } from './scene-projectiles.js';
 export { DEFAULT_BEAM_COLORS, DEFAULT_BEAM_STYLE, DEFAULT_BEAM_STYLES, createEnergyBeams } from './scene-beams.js';

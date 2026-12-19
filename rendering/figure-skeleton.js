@@ -10,6 +10,7 @@ import { handGirth } from '../geometry/figure-limbs.js';
 import { BOW, TIP_BACK, bowGrip } from '../geometry/figure-bow.js';
 import { HAND_JOINTS, bendingHands } from '../motion/figure-fingers.js';
 import { hangFingers, newGrip } from '../motion/figure-grip.js';
+import { fitPosedBounds } from './posed-bounds.js';
 import {
   ANKLE,
   ARM_L,
@@ -63,6 +64,7 @@ import {
 } from '../motion/figure-bones.js';
 import { hangFolds, poseFolds } from '../motion/figure-folds.js';
 import { skinAboutMesh } from './skin-about-mesh.js';
+import { WOUNDS } from './figure-wounds.js';
 
 // The near mesh may come later than the far one: until it does, it has no skin of its own (NO_SKIN) and stays hidden.
 // Where each joint is, in figure units (a figure of full size stands 1.8 m): the neck, the cloak's hang, the belt (the arms'
@@ -170,7 +172,7 @@ function skeleton(near, hold, bends, joints) {
   if (bends.left >= 0) hangFingers(bone, HAND_L, bends.left, -1, joints);
   return bone;
 }
-const SHADOW_SPHERE = [0, 0.95, 0, 2.4]; // a figure's bounds, centre and radius, whatever its pose
+const ANY_POSE = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 2.4); // a figure's bounds, centre and radius, whatever its pose
 /** The near mesh's geometry until its body has come: no skin of its own, so that it draws nothing. */
 const NO_SKIN = new THREE.BufferGeometry();
 // Two meshes on one skeleton: the full figure up close (near), and a version of about a sixth of the triangles from a distance
@@ -217,10 +219,14 @@ function assembleFigure(own, L, kind, far, near) {
       bone[item].scale.multiplyScalar(1 / hands); // what is held keeps its own size in a larger hand
     }
   const wear = new THREE.Vector4(0, 0, 0, 0),
+    wounds = new Float32Array(4 * WOUNDS), // where the figure was struck (rendering/figure-wounds.js)
+    burn = new THREE.Vector4(0, 0, 0, 0), // the tint what it holds takes while it burns (rendering/blade-burn.js)
     applyActorWear = (renderer, passScene, _camera, _geometry, material) => {
-      const uWear = material?.userData?.uActorWear;
-      if (passScene?.overrideMaterial || !uWear) return;
-      uWear.value.copy(wear);
+      const state = material?.userData;
+      if (passScene?.overrideMaterial || !state?.uActorWear) return;
+      state.uActorWear.value.copy(wear);
+      if (state.uActorWounds) state.uActorWounds.value.set(wounds);
+      if (state.uActorBurn) state.uActorBurn.value.copy(burn);
       // The material is every figure's, and Three.js uploads a material's uniforms only when a draw changes program or
       // material, so a figure drawn after another would keep the other's wear. The program is let go of instead, never made
       // current here: the figure's draw is then a first use, at which Three.js uploads the camera, the lights and every
@@ -232,7 +238,9 @@ function assembleFigure(own, L, kind, far, near) {
   for (const m of [mesh, farMesh]) {
     m.castShadow = true;
     m.receiveShadow = true;
-    m.boundingSphere = new THREE.Sphere(new THREE.Vector3(SHADOW_SPHERE[0], SHADOW_SPHERE[1], SHADOW_SPHERE[2]), SHADOW_SPHERE[3]);
+    // bounds fitted to the pose each frame (posed-bounds.js), so a body beside or behind the camera is not drawn; any pose's
+    // sphere until the body can be measured
+    fitPosedBounds(m, { fallback: ANY_POSE });
     m.layers.set(1);
     m.onBeforeRender = applyActorWear;
     g.add(m);
@@ -263,6 +271,8 @@ function assembleFigure(own, L, kind, far, near) {
     hi: mesh,
     lo: farMesh,
     wear,
+    wounds,
+    burn,
     folds,
     mount,
     armL: bone[ARM_L],
@@ -330,7 +340,8 @@ function assembleFigure(own, L, kind, far, near) {
  * A figure assembler: puts a person's figure together from the bodies a figure builder made of their look (createFigureBuilder's
  * buildBody, its `parts` made into a BufferGeometry `geo`): two skinned meshes on one skeleton, the near one up close and the far
  * one, of about a sixth of the triangles, from a distance, with the grips of the hands whose fingers bend and the mount it
- * rides. The meshes are drawn on layer 1, and the figure's `wear` (a Vector4) is handed to the material's `uActorWear` uniform,
+ * rides. The meshes are drawn on layer 1, and the figure's `wear` (a Vector4), its `wounds` and the tint of what it holds
+ * (`burn`) are handed to the material's `uActorWear`, `uActorWounds` and `uActorBurn` uniforms,
  * if it has one, before each is drawn.
  * @param {object} options
  * @param {THREE.Material|function(): THREE.Material} options.material - The skinned material both meshes are drawn with, or

@@ -123,6 +123,14 @@ test('relief strength reaches the surface uniforms and stepped crowd tags drive 
     surfaceMaterial({ ...options, tagSteps: 100 }).customProgramCacheKey(),
     'stepped and unstepped skin cannot share a program',
   );
+  assert.match(hair.fragmentShader, /uniform vec4 uActorWounds\[6\]/, 'a figure drawn as itself can be wounded');
+  assert.match(hair.fragmentShader, /vHeld \* uActorBurn\.w/, 'and what it holds can burn dark');
+  assert.match(hair.vertexShader, /skinIndex\.x == 15\.0/, 'what it holds is told by the item bones');
+  assert.ok(hair.uniforms.uActorWounds && hair.uniforms.uActorBurn);
+  const own = surfaceMaterial(options);
+  assert.ok(own.userData.uActorWounds && own.userData.uActorBurn, "the figure's draw finds them beside the wear (figure-skeleton.js)");
+  assert.match(hair.fragmentShader, /wound\.w \* 5\.0\)/, 'the run is a float in GLSL');
+  assert.doesNotMatch(crowd.fragmentShader, /uActorWounds|uActorBurn|vHeld/, 'a crowd takes neither');
   assert.equal(
     surfaceMaterial({ ...options, tagSteps: 100 }).customProgramCacheKey(),
     surfaceMaterial({ ...options, tagSteps: 100.04 }).customProgramCacheKey(),
