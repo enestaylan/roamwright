@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { warpFigure } from '../motion/figure-warp.js';
+import { growWarpKnobs, warpFigure } from '../motion/figure-warp.js';
 
 const actor = () => {
   const bone = () => new THREE.Bone();
@@ -79,4 +79,19 @@ test("a look's knobs push out along the warped arms and go when the warp passes"
   assert.equal(knobbed.warp, 0);
   assert.ok(!knob.visible, 'gone again');
   assert.equal(meshes(knobbed.armR).length, 1, 'grown once');
+});
+
+test("a look's knobs can be grown ahead of the warp, hidden, once", () => {
+  const plain = actor(),
+    knobbed = { ...actor(), def: { look: { knobs: { count: 6, colour: 0x39363c } } } };
+  knobbed.foreR.position.y = knobbed.foreL.position.y = -0.3;
+  const meshes = bone => bone.children.filter(c => c.isMesh);
+  assert.equal(growWarpKnobs(plain), false, 'a look without knobs grows none');
+  assert.equal(growWarpKnobs(knobbed), true);
+  assert.equal(growWarpKnobs(knobbed), false, 'once');
+  assert.equal(meshes(knobbed.armR).length, 1, 'on the upper arm before any warp');
+  assert.ok(!meshes(knobbed.armR)[0].visible, 'and hidden');
+  knobbed.warpTo = 1;
+  frame(knobbed, 0);
+  assert.equal(meshes(knobbed.armR).length, 1, 'the warp grows no more');
 });

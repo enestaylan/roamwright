@@ -114,6 +114,19 @@ function swell(bone, [across, along], k, heave) {
 }
 
 /**
+ * Grows the knobs a look asks for now, hidden, on a body that has its arm bones, once: a scene calls it as it prepares its
+ * cast, so the knobs' geometry is uploaded and their pipeline built behind its curtain and not in the frame the warp first
+ * shows them (a phone held an 811 ms frame there). A body without them, or one warped already, is left alone.
+ * @param {object} a - The actor, as `warpFigure` has it.
+ * @returns {boolean} Whether knobs were grown now.
+ */
+function growWarpKnobs(a) {
+  if (a.knobs !== undefined || !a.def?.look?.knobs || !a.armR || !a.foreR) return false;
+  a.knobs = growKnobs(a);
+  return true;
+}
+
+/**
  * Warps a posed body (after its arms, chest and head are placed for the frame): eases `a.warp` towards `a.warpTo`, then
  * hunches and writhes the chest against the hips and swells the arms, pushing out the knobs of bone its look asks for
  * (`def.look.knobs`: { count: knobs along each arm, colour: what covers the arm }, grown on the arm bones the first time it
@@ -159,4 +172,4 @@ function warpFigure(a, dt, t) {
     }
 }
 
-export { KNOBS, WARP, warpFigure };
+export { growWarpKnobs, KNOBS, WARP, warpFigure };
