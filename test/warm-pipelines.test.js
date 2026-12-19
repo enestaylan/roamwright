@@ -660,3 +660,29 @@ test('targetOf and around draw what hangs under an extra scene into its own targ
   assert.equal(ember.visible, false);
   warm.dispose();
 });
+
+test('targetOf null draws what hangs under an extra scene into the screen, while undefined keeps the scene target', async t => {
+  const f = fixtures(t);
+  const names = new THREE.Scene();
+  const name = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({ transparent: true }));
+  names.add(name);
+  f.programsOf.set(name.material, { programs: new Map([['target', program(7)]]) });
+  const warm = createPipelineWarmup({
+    renderer: f.renderer,
+    scene: f.scene,
+    extraScenes: [names],
+    camera: f.camera,
+    target: () => f.target,
+    targetOf: scene => (scene === names ? null : undefined),
+    place: () => f.scene.updateMatrixWorld(),
+  });
+  assert.equal(warm.enqueue({ batch: 8 }), 4, 'the scene three, and the name once');
+  f.renderer.pass();
+  await f.settle();
+  assert.equal(f.renderer.renders.find(r => r.drawn.includes(name)).target, null, 'the name into the screen');
+  assert.ok(
+    f.renderer.renders.filter(r => !r.drawn.includes(name)).every(r => r.target === f.target),
+    'the rest into the scene target',
+  );
+  warm.dispose();
+});
