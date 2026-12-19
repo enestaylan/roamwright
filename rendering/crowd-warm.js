@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { crowdGeometry } from './crowd-rig.js';
 import { createCrowdBatch } from './crowd-skinning.js';
 
@@ -7,7 +8,7 @@ const ONE_TRIANGLE = {
   normal: new Int8Array(9),
   color: new Uint8Array(9),
   aPalette: new Uint8Array(3),
-  aTag: new Uint8Array(3),
+  aTag: new Int8Array(3), // as the welded figures carry it (geometry/crowd-weld.js): a pipeline is built per vertex layout
   aJoints: new Uint8Array(6),
   aWeight: new Uint8Array(3),
   index: new Uint16Array([0, 1, 2]),
@@ -35,4 +36,63 @@ export function createCrowdWarmFigure(scene, mat, casting, first) {
   };
   show(false);
   return show;
+}
+
+/**
+ * A triangle with no area laid out as `source` is: each of its attributes in the same array type, size and normalization (what a
+ * pipeline is built per), but for the per-instance rows, which `createCrowdBatch` adds. Needs the source's arrays, so it is made
+ * before the card has taken them.
+ *
+ * @param {THREE.BufferGeometry} source A crowd batch's geometry.
+ * @returns {THREE.BufferGeometry}
+ */
+function zeroAreaLike(source) {
+  const geometry = new THREE.BufferGeometry();
+  for (const [name, attribute] of Object.entries(source.attributes)) {
+    if (name === 'aCrowdRows') continue;
+    geometry.setAttribute(
+      name,
+      new THREE.BufferAttribute(new attribute.array.constructor(3 * attribute.itemSize), attribute.itemSize, attribute.normalized),
+    );
+  }
+  geometry.setIndex(new THREE.BufferAttribute(new Uint16Array([0, 1, 2]), 1));
+  return geometry;
+}
+
+/**
+ * Makes the far crowd's stand-ins for the shader compiler: for each far batch (the distant, remote, press and mass tiers, with and
+ * without shadows) one zero-area figure in that batch's own materials and passes, added to `scene` and hidden, so the first far
+ * figure a scene shows builds no pipeline: the far batches draw nothing until the crowd's first members walk out of the near
+ * range, which is after a scene's curtain has lifted. Call it as the far batches are built, while their arrays are still held.
+ *
+ * @param {THREE.Object3D} scene Scene the stand-ins are added to.
+ * @param {Array<object | null | undefined>} batches The far batches (`createCrowdBatch`'s handles).
+ * @param {Set<string>} [warmed] What earlier calls made stand-ins for (a batch drawn in the same materials and passes needs none).
+ * @returns {((on: boolean) => void) | null} Shows or hides the stand-ins, as `createCrowdWarmFigure`'s; null if all were made before.
+ */
+export function createFarCrowdWarmFigures(scene, batches, warmed = new Set()) {
+  const shown = [];
+  for (const batch of new Set(batches)) {
+    if (!batch?.mesh.geometry.attributes.position.array) continue;
+    const kind = `${batch.mesh.material.uuid} ${batch.casts} ${batch.depthFirst?.uuid}`;
+    if (warmed.has(kind)) continue;
+    warmed.add(kind);
+    const { mesh, first } = createCrowdBatch(
+      scene,
+      zeroAreaLike(batch.mesh.geometry),
+      1,
+      batch.mesh.material,
+      batch.casting,
+      'Crowd far, for the shader compiler',
+      batch.casts,
+      batch.depthFirst,
+    );
+    for (const one of [mesh, first]) if (one) shown.push(one);
+  }
+  for (const one of shown) one.count = 1; // its one figure, at the identity matrix
+  const show = on => {
+    for (const one of shown) one.visible = on;
+  };
+  show(false);
+  return shown.length ? show : null;
 }

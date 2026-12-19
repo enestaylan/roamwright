@@ -391,6 +391,17 @@ test('reeds sway on the uniforms they are given and mesh into beds', () => {
   assert.ok(Math.abs(cells[1].cx - 40) < 2 && Math.abs(cells[1].cz - 30) < 2 && cells[1].full === 1, "a bed's cell is where it grows");
 });
 
+test("a reed material made alone shares the clumps' program, so a land can warm it before any bed is raised", () => {
+  const { reedMaterial, reedModels } = createReeds({ uTime: new Uniform(0), uWind: new Uniform(0) }),
+    alone = reedMaterial(),
+    clump = reedModels(mulberry32(5)).mat;
+  assert.notEqual(alone, clump, 'each call makes a material');
+  assert.equal(alone.customProgramCacheKey(), clump.customProgramCacheKey());
+  assert.equal(alone.roughness, clump.roughness);
+  assert.equal(alone.side, clump.side);
+  assert.equal(alone.vertexColors, true);
+});
+
 test('tree bins, boulders and cover cells mesh into cells with their far twins', () => {
   const group = new Group(),
     material = new MeshBasicMaterial(),
