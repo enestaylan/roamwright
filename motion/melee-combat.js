@@ -38,13 +38,15 @@ export function addBattleWear(actor, dust = 0, sweat = 0, blood = 0, scorch = 0)
 }
 
 /**
- * Ensures `actor.wear` exists as a `THREE.Vector4` and zeroes all four channels.
+ * Ensures `actor.wear` exists as a `THREE.Vector4` and zeroes all four channels, and clears the actor's wounds
+ * (`wounds`, rendering/figure-wounds.js), if it has them.
  * @param {object | null | undefined} actor Actor record.
  */
 export function resetBattleWear(actor) {
   if (!actor) return;
   if (actor.wear) actor.wear.set(0, 0, 0, 0);
   else actor.wear = new THREE.Vector4(0, 0, 0, 0);
+  if (actor.wounds) actor.wounds.fill(0);
 }
 
 /**
@@ -139,6 +141,7 @@ export function createSceneCombat({
       const a = actorList[i];
       if (a.pose === 'dead') fightFx(a).down = true;
       if (a.wear) a.wear.set(0, 0, 0, 0);
+      if (a.wounds) a.wounds.fill(0);
       const X = a.fx_;
       if (!X) continue;
       if (X.fell) raiseFallenMount(X);
