@@ -20,6 +20,8 @@ export { restOnSide } from './figure-rest.js';
 export { KNOBS, WARP, warpFigure } from './figure-warp.js';
 export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { createCastManager } from './cast-manager.js';
+export { createPoseSpare } from './cast-pose-spare.js';
+export { createHeadlessStage } from './cast-stage-headless.js';
 export { BODY_SPACING, createBodySpacing } from './body-spacing.js';
 export { horsePose } from './animal-bearing.js';
 export { forgetStillHorses, readyStillHorses, stillHorse } from './animal-horse-still.js';
