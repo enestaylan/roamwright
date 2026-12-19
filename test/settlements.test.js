@@ -6,7 +6,7 @@ import { blockReach, KEEP } from '../runtime/settlement-reach.js';
 import { createQuarterStream } from '../rendering/settlement-quarter.js';
 import { createTowns } from '../rendering/settlement-town.js';
 import { createSettlementSwitch } from '../rendering/settlement-switch.js';
-import { createSettlementApproach } from '../rendering/settlement-approach.js';
+import { APPROACH_PRESETS, createSettlementApproach } from '../rendering/settlement-approach.js';
 import { colliderNotes, createRegionPass, listNote } from '../runtime/region-pass.js';
 import { createRegionPasses } from '../runtime/region-pass-lay.js';
 import { createWallRuns } from '../geometry/wall-runs.js';
@@ -266,6 +266,32 @@ test('near detail is built as the visitor comes, waited for where they are set d
   approach.expectArrival(() => null, 'place/inn');
   assert.deepEqual(approach.arrivalExpected('here'), { x: 1, z: 2, land: 'here' });
   assert.ok(approach.inReach(s, 350, 0) && !approach.inReach(s, 450, 0));
+});
+
+test('start-up behind the loading screen builds the near detail the preset would ask for at the spot, a journey only what is in reach', async () => {
+  const camera = new THREE.PerspectiveCamera();
+  const approach = createSettlementApproach({
+    camera,
+    ground: () => 0,
+    standing: land => land === 'here',
+    preset: () => APPROACH_PRESETS.far,
+  });
+  const built = [];
+  for (const [id, x] of [
+    ['close', 0],
+    ['beyond reach', 700],
+    ['far off', 3000],
+  ])
+    approach.buildOnApproach({ id, x, z: 0, range: 100, near: [] }, 'here', new THREE.Group(), holder => {
+      built.push(id);
+      holder.add(new THREE.Mesh());
+    });
+  camera.position.set(9000, 0, 0);
+  approach.approachTick();
+  await approach.nearDetailAt('here', 0, 0);
+  assert.deepEqual(built, ['close'], 'a journey waits for what a visitor set down sees');
+  await approach.nearDetailAt('here', 0, 0, true);
+  assert.deepEqual(built, ['close', 'beyond reach'], 'start-up also builds what the far preset asks for first (900 m past the range)');
 });
 
 test("a place's pass hands back as plain data what its builders added to shared lists, and the page lays it", async () => {
