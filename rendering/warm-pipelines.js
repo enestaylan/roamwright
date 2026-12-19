@@ -14,90 +14,41 @@
  * programs still compiling. Nothing shows: one pixel of a target the first real frame draws over, and the pass is stopped
  * (`stop`) before that frame is drawn.
  *
+ * What is hidden is passed over, but for `drawNow`: objects about to be shown (a scene's cast, raised hidden behind its
+ * curtain) are drawn into the pixel hidden as they are, and their shadows into a one-pixel target of each shadow map's
+ * formats, so the frame that first shows them builds none of their pipelines.
+ *
  * @module
  */
 
 import * as THREE from 'three';
 import { RENDER_LAYERS } from './context.js';
 import { createPixelDrawer, vertexLayoutKey as vertexLayout } from './pixel-draw.js';
-import { describeRenderTargetFormat } from './target-format.js';
+import {
+  createShadowPixelTargets,
+  offerHiddenDraws,
+  linkedPrograms,
+  programIds,
+  showHiddenPath,
+  targetFormatKey,
+  traverseWarmable,
+  warmable,
+  warmDrawRange,
+} from './warm-pipeline-parts.js';
 import { createNextTask } from '../runtime/next-task.js';
 
 const FENCE_GIVE_UP_MS = 4000; // a fence not passed by then is not waited for (a page in the background, a lost context)
 const FENCE_POLL_MS = 2; // milliseconds between non-blocking fence checks while a pipeline builds
-
-// Returns the fallback draw range when a geometry's range was temporarily zeroed (e.g. during a zero-range buffer upload
-// staged by `handToCard`), `null` when its own draw range is already positive, or `false` when it has nothing to draw.
-function warmDrawRange(geometry) {
-  if (!geometry?.attributes?.position?.count) return false;
-  if (geometry.drawRange.count > 0) return null;
-  const saved = geometry.userData?.warmDrawRange;
-  return saved && saved.count > 0 ? saved : false;
-}
-
-// Whether the card can be handed the object at all: a mesh, points, a line or a sprite with a material to show, positions
-// to draw and a range and a count that draw them. An `InstancedMesh` flagged `warmWhenEmpty` (e.g. a range-windowed mesh
-// from `createInstanceWindow` whose count is temporarily 0 at arrival) is also warmable while its parent subtree is visible.
-function warmable(object) {
-  if (!(object.isMesh || object.isPoints || object.isLine || object.isSprite)) return false;
-  const material = object.material;
-  if (!material || material.visible === false) return false;
-  if (warmDrawRange(object.geometry) === false) return false;
-  if (object.geometry?.isInstancedBufferGeometry) {
-    if (object.geometry.instanceCount > 0) return true;
-    return !!object.userData?.warmWhenEmpty;
-  }
-  if (!object.isInstancedMesh) return true;
-  if (object.count > 0) return true;
-  return !!object.userData?.warmWhenEmpty && (object.instanceMatrix?.count ?? 0) > 0;
-}
-
-// Traverses visible subtrees, additionally visiting direct `warmWhenEmpty` leaf meshes (such as range-windowed
-// `InstancedMesh`es currently at `count = 0, visible = false`) without descending into hidden groups or spaces.
-function traverseWarmable(object, visit) {
-  if (object.visible === false) {
-    if (object.userData?.warmWhenEmpty) visit(object);
-    return;
-  }
-  visit(object);
-  const children = object.children;
-  for (let i = 0; i < children.length; i++) traverseWarmable(children[i], visit);
-}
-
-// The programs a material draws with (Three keeps one per output colour space), or null while any of them is still linking:
-// a draw that reached a linking program would wait for its link.
-function linkedPrograms(renderer, material) {
-  const list = [];
-  const materials = Array.isArray(material) ? material : [material];
-  for (let i = 0; i < materials.length; i++) {
-    const one = materials[i];
-    if (one.visible === false) continue;
-    const variants = renderer.properties.get(one).programs;
-    if (!variants) return null;
-    for (const program of variants.values()) {
-      if (!program.isReady()) return null;
-      list.push(program);
-    }
-  }
-  return list.length ? list : null;
-}
-
-function targetFormatKey(into) {
-  return into ? describeRenderTargetFormat(into).key : 'screen';
-}
-
-function programIds(programs) {
-  let ids = '';
-  for (let i = 0; i < programs.length; i++) ids += (i ? ',' : '') + programs[i].id;
-  return ids;
-}
 
 /**
  * Create the pipeline warm-up of one scene: queues one representative per linked (target format,
  * program, vertex layout) or full-screen pass, warms them into a 1x1 scissor of the live target
  * (either fence-paced or immediately when `immediate: true`), and flushes remaining pipelines on demand.
  *
- * @param {object} options Renderer, scene, extraScenes, camera, target getter, optional `useProgram`, `place`, and `layer`.
+ * @param {object} options Renderer, scene, extraScenes, camera, target getter, optional `useProgram`, `place`, and `layer`,
+ *   and optional `targetOf(scene)`: the target what hangs under `scene` (or an extra scene) draws into where that is not
+ *   `target()` (particles drawn into a smaller target of their own), or null or undefined for `target()`.
+ *   Optional `around(scene, draw)` runs each warm draw of what hangs under `scene` in the state its pass draws with (blending).
  */
 export function createPipelineWarmup({
   renderer,
@@ -107,8 +58,11 @@ export function createPipelineWarmup({
   target,
   useProgram,
   place,
+  targetOf,
+  around,
   layer = RENDER_LAYERS.warmDraw,
 }) {
+  const intoFor = rootScene => targetOf?.(rootScene) ?? target();
   const nextTask = createNextTask(); // checks a fence on the next task without a nested setTimeout floor
   const warmMask = 1 << layer;
   let gl = null; // the context, taken at the first draw: until then the renderer may still be a stand-in
@@ -131,6 +85,11 @@ export function createPipelineWarmup({
   function cardPassed() {
     const waiting = fence;
     fence = null;
+    return passedFence(waiting);
+  }
+
+  // Resolves once the card passed `waiting`, asked without blocking: at once when there is none.
+  function passedFence(waiting) {
     if (!waiting) return Promise.resolve();
     return new Promise(resolve => {
       const since = performance.now();
@@ -167,6 +126,16 @@ export function createPipelineWarmup({
     });
   }
 
+  // The scene (or extra scene) `object` hangs under, or null when it is in neither.
+  function sceneOf(object) {
+    let top = object;
+    while (top.parent) top = top.parent;
+    return top === scene || extraScenes.includes(top) ? top : null;
+  }
+
+  const shownOnPath = []; // the hidden ancestors `handOverObject` shows for a draw of `drawNow`, hidden again after it
+  const shadowPixels = createShadowPixelTargets(renderer);
+
   // Runs one 1x1-scissored draw into `into` (null: screen) and restores all renderer state.
   function drawIntoPixel(into, draw) {
     gl ??= renderer.getContext();
@@ -174,11 +143,12 @@ export function createPipelineWarmup({
   }
 
   // Hands the card one scene object into a pixel of the target, with the view and the scene's lights lent to the warm
-  // layer for the length of the draw, and everything put back after it.
+  // layer for the length of the draw, and everything put back after it. An item of `drawNow` may also be hidden (it and its
+  // hidden ancestors are shown for the draw), be drawn in another material (its shadow's) and into another target.
   function handOverObject(item) {
-    const { object, view, rootScene = scene } = item;
+    const { object, view, rootScene = scene, hidden = false, material = null } = item;
     if (!warmable(object)) return false;
-    const into = target();
+    const into = item.into ?? intoFor(rootScene);
     if (rootScene === scene) lightsStillShow(view);
     const viewMask = view.layers.mask;
     const objectMask = object.layers.mask;
@@ -205,9 +175,21 @@ export function createPipelineWarmup({
       if (geometry.isInstancedBufferGeometry && geometry.instanceCount === 0) geometry.instanceCount = 1;
     }
     if (warmRange) geometry.setDrawRange(warmRange.start, warmRange.count);
+    const shown = hidden ? showHiddenPath(object, rootScene, shownOnPath) : 0;
+    const ownMaterial = object.material;
+    const fog = rootScene.fog;
+    if (material) {
+      // a shadow material, drawn as Three's shadow pass draws it: with no scene, so with no fog (its program differs by fog)
+      object.material = material;
+      rootScene.fog = null;
+    }
     try {
-      drawIntoPixel(into, () => renderer.render(rootScene, view));
+      const draw = () => renderer.render(rootScene, view);
+      drawIntoPixel(into, around ? () => around(rootScene, draw) : draw);
     } finally {
+      object.material = ownMaterial;
+      rootScene.fog = fog;
+      for (let i = 0; i < shown; i++) shownOnPath[i].visible = false;
       if (warmRange) geometry.setDrawRange(prevStart, prevCount);
       view.layers.mask = viewMask;
       object.layers.mask = objectMask;
@@ -324,7 +306,6 @@ export function createPipelineWarmup({
   function enqueue({ view = camera, cull = true, batch = 1, immediate = false } = {}) {
     burstSize = Math.max(1, batch | 0);
     place?.();
-    const formats = targetFormatKey(target());
     if (cull) {
       view.updateMatrixWorld();
       viewProjection.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse);
@@ -336,6 +317,7 @@ export function createPipelineWarmup({
     for (let s = 0; s < roots.length; s++) {
       const rootScene = roots[s];
       if (!rootScene) continue;
+      const formats = targetFormatKey(intoFor(rootScene));
       traverseWarmable(rootScene, object => {
         if (!warmable(object) || !object.layers.test(view.layers)) return;
         if (cull && object.frustumCulled && !frustum.intersectsObject(object)) return;
@@ -396,7 +378,6 @@ export function createPipelineWarmup({
     queue.length = 0;
     stopped = true;
     place?.();
-    const formats = targetFormatKey(target());
     if (!includeInFrustum) {
       view.updateMatrixWorld();
       viewProjection.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse);
@@ -409,6 +390,7 @@ export function createPipelineWarmup({
     for (let s = 0; s < roots.length; s++) {
       const rootScene = roots[s];
       if (!rootScene) continue;
+      const formats = targetFormatKey(intoFor(rootScene));
       traverseWarmable(rootScene, object => {
         if (!warmable(object) || !object.layers.test(view.layers)) return;
         const programs = linkedPrograms(renderer, object.material);
@@ -449,6 +431,43 @@ export function createPipelineWarmup({
     return count;
   }
 
+  /**
+   * Draw every drawable under `roots` once now, hidden or not, into a pixel of the target (one per target format, programs and
+   * vertex layout not drawn before), with the scene's lights; and each one that casts a shadow, in the material the shadow
+   * pass draws it with, into a one-pixel target of each casting light's shadow map formats. For objects about to be shown (a
+   * cast raised hidden behind a curtain): the frame that first shows them then builds none of their pipelines. Only programs
+   * already linked are drawn (as a warm-up's `compiled` and `warmShadowPass` leave them), and objects in neither the scene nor
+   * an extra scene are passed over. The draws are handed over at once; the queue is left as it is.
+   *
+   * @param {Iterable<THREE.Object3D>} roots The objects (and all below them) to draw.
+   * @param {object} [options]
+   * @param {THREE.Camera} [options.view=camera] The view they are drawn from.
+   * @param {boolean} [options.shadows=true] Also draw the shadows of those that cast one.
+   * @returns {Promise<number>} Kept once the card has passed the draws: how many were handed over.
+   */
+  function drawNow(roots, { view = camera, shadows = true } = {}) {
+    gl ??= renderer.getContext();
+    if (gl?.isContextLost?.()) return Promise.resolve(0);
+    place?.();
+    collectLights(view);
+    const formatsOf = rootScene => targetFormatKey(intoFor(rootScene));
+    const passes = shadows ? shadowPixels.passes(lights) : [];
+    const items = [];
+    const offer = (key, item) => {
+      if (drawn.has(key)) return;
+      drawn.add(key);
+      items.push(item);
+    };
+    offerHiddenDraws(renderer, roots, { view, formatsOf, passes, sceneOf, offer });
+    if (!items.length) return Promise.resolve(0);
+    if (useProgram) for (let i = 0; i < items.length; i++) for (const program of items[i].programs) useProgram(program);
+    let count = 0;
+    for (let i = 0; i < items.length; i++) if (handOverObject(items[i])) count++;
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    return passedFence(sync).then(() => count);
+  }
+
   /** Drop what is queued: nothing more is drawn once the draw in flight has been passed by the card. What was dropped can be queued again. */
   function stop() {
     stopped = true;
@@ -456,9 +475,10 @@ export function createPipelineWarmup({
     queue.length = 0;
   }
 
-  /** Stop the pass and release internal scratch geometry. */
+  /** Stop the pass and release internal scratch geometry and targets. */
   function dispose() {
     stop();
+    shadowPixels.dispose();
     if (quad) {
       quad.geometry.dispose();
       quad = quadScene = quadCamera = null;
@@ -468,6 +488,7 @@ export function createPipelineWarmup({
   return {
     enqueue,
     enqueuePasses,
+    drawNow,
     flush,
     stop,
     dispose,

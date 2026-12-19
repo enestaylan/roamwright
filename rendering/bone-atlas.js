@@ -88,34 +88,52 @@ function atlasPlan(roots, maxTextureSize) {
 }
 
 /**
- * Hands the driver, before an atlas over `roots` is made, the programs that atlas will draw its skins with, so its first frames
- * link none (a phone took 300 to 600 ms over each in the frame that first drew a skin). Every skin `createBoneAtlas` would take
- * is given the shadow materials it would give it (they stay: drawn unpatched they are Three's own), and while `submit(roots)`
- * runs, and only then, its colour and shadow materials are patched as the atlas patches them and it casts a shadow whatever it
- * did. `submit` must hand the programs over before it returns, as a shader warm-up's `compiled` and `warmShadowPass` do (the
- * promise it returns can wait for their links): Three keeps each material's programs by key, so the atlas finds them made.
+ * Readies, before an atlas over `roots` is made, the programs that atlas will draw its skins with and (with `draw`) their
+ * pipelines, so its first frames link and build none (a phone took 300 to 600 ms over each link, and 100 to 250 ms more over
+ * the pipelines, in the first frame that drew a skin). Every skin `createBoneAtlas` would take is given the shadow materials it
+ * would give it (they stay: drawn unpatched they are Three's own). Its colour and shadow materials are patched as the atlas
+ * patches them, and it casts a shadow whatever it did, only for the length of each synchronous call below, never across a
+ * frame: a frame drawn meanwhile (a scene prepared without a curtain) draws every material as it was, with programs linked.
+ *
+ * 1. `compile(roots)` hands the programs to the driver (a shader warm-up's `compiled` and `warmShadowPass` do); the promise it
+ *    returns is awaited with the patches back, while the driver links them (KHR_parallel_shader_compile).
+ * 2. Once they are linked, `draw(roots)` draws each skin once where nothing shows (a pipeline warm-up's `drawNow` draws hidden
+ *    objects into a pixel), so the card builds each program's pipeline; the promise it returns (the card passed the draws)
+ *    is awaited too. Three keeps every program of a material by its key, so the second patching finds the programs the
+ *    first made, and the atlas made afterwards finds both.
  *
  * @param {Iterable<import('three').Object3D>} roots The cast groups the atlas will be made over.
- * @param {(roots: Iterable<import('three').Object3D>) => T} submit Compiles the roots' programs (and their shadows').
- * @param {number} [maxTextureSize=2048] As for `createBoneAtlas`: when it would make no atlas, nothing is compiled.
- * @returns {T | undefined} What `submit` returned, or undefined when no atlas would be made.
- * @template T
+ * @param {object} steps
+ * @param {(roots: import('three').Object3D[]) => (Promise<unknown> | unknown)} steps.compile Hands the roots' programs (and their
+ *   shadows') to the driver before it returns; may return a promise kept once they are linked.
+ * @param {(roots: import('three').Object3D[]) => (Promise<unknown> | unknown)} [steps.draw] Draws the roots, hidden as they
+ *   are, so their pipelines are built; may return a promise kept once the card has drawn them.
+ * @param {number} [steps.maxTextureSize=2048] As for `createBoneAtlas`: when it would make no atlas, nothing is done.
+ * @returns {Promise<boolean>} Kept once both steps are done: whether an atlas would be made (and so anything was done).
  */
-export function compileBoneAtlasAhead(roots, submit, maxTextureSize = 2048) {
+export async function compileBoneAtlasAhead(roots, { compile, draw, maxTextureSize = 2048 }) {
   roots = [...roots];
   const plan = atlasPlan(roots, maxTextureSize);
-  if (!plan) return undefined;
+  if (!plan) return false;
+  for (const mesh of plan.meshes) giveShadows(mesh);
+  await lendPatches(plan, roots, compile);
+  if (draw) await lendPatches(plan, roots, draw);
+  return true;
+}
+
+// Runs `work(roots)` with every material of the plan's skins patched (those an atlas holds already stay as they are) and every
+// skin casting, puts them back as soon as it returns, and gives back what it returned.
+function lendPatches(plan, roots, work) {
   const lent = new Set(),
     casting = [];
   for (const mesh of plan.meshes) {
-    giveShadows(mesh);
     casting.push([mesh, mesh.castShadow]);
     mesh.castShadow = true;
     for (const material of materialsOf(mesh)) if (!patched.has(material)) lent.add(material);
   }
   for (const material of lent) retainMaterial(material);
   try {
-    return submit(roots);
+    return work(roots);
   } finally {
     for (const material of lent) releaseMaterial(material);
     for (const [mesh, casts] of casting) mesh.castShadow = casts;
