@@ -34,7 +34,8 @@ export const APPROACH_PRESETS = {
  * a few at a time (`handToCard` of `createHandOver`).
  * @param {(path: string|null, land: string) => ({ x: number, z: number }|null)} [o.resolveArrival] - Where the visitor will be
  * set down in `land` for the address `path`, before the land's places stand (a world's own resolver; none if not given).
- * @param {number} [o.reach] - Metres beyond a settlement's range within which a visitor set down sees its near detail (300).
+ * @param {number} [o.reach] - Metres beyond a settlement's range within which a visitor set down sees its near detail (300); a page's
+ * start-up behind its loading screen builds the preset's own `reach` if that is more (`nearDetailAt`).
  * @param {number} [o.withdrawMargin] - Metres beyond the approach's threshold before a pending request is withdrawn (40).
  * @param {number} [o.topSpeed] - Metres a second: a faster closing is a jump (a journey, a cut), which asks by itself (250).
  * @returns {object} `buildOnApproach(s, land, parent, make, { shown, built, sharedGeometries })`: watches settlement `s` of the
@@ -210,8 +211,12 @@ export function createSettlementApproach({
   const inReach = (s, x, z) => Math.hypot(x - s.x, z - s.z) < s.range + REACH;
   // The promise that every settlement whose near detail a visitor set down at (x, z) in the land `land` would see stands: a
   // journey or a scene waits for it, and a page's start-up behind its loading screen (loading: before the world is drawn).
+  // Behind the screen it is every settlement the preset asks for at that spot (the visitor's first look asks, a quarter of a
+  // second into play, for those within the preset's `reach` of its range), so what the first frames of play would build, and
+  // hand to the card in them, is built and handed over before the world is shown.
   function nearDetailAt(land, x, z, loading = false) {
-    const near = watched.filter(w => w.land === land && inReach(w.s, x, z));
+    const first = loading ? Math.max(REACH, preset().reach) : REACH;
+    const near = watched.filter(w => w.land === land && Math.hypot(x - w.s.x, z - w.s.z) < w.s.range + first);
     for (const w of near) w.farSince = 0;
     return Promise.all([
       ...near.map(w => (w.meshes ? undefined : w.task.request(!loading, true))),
