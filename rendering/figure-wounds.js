@@ -3,10 +3,12 @@
  * darkening what it lies on. Each is a point in the figure's built space (the `vL` of the garment shader, in metres) with a
  * size, kept on the actor as `wounds`: a flat array of `WOUNDS` points (`x, y, z, size`; a size of 0 is an empty place) that
  * the figure's draw hands to its material's `uActorWounds` beside its wear (figure-skeleton.js, garment-material.js).
+ * Also the figure material's side of it: the uniforms, the held-item varying and the clearing of a still cast's.
  * @module
  */
 
 import * as THREE from 'three';
+import { ITEM_L, ITEM_R } from '../motion/figure-bones.js';
 
 /** Wounds a figure keeps at once; the next takes the place of the first. */
 const WOUNDS = 6;
@@ -56,3 +58,32 @@ export function addFigureWound(actor, x, y, z, size = DEFAULT_SIZE) {
 }
 
 export { WOUNDS };
+
+/**
+ * The uniforms a figure drawn as itself hands its material beside its wear: its wounds (`uActorWounds`) and the tint of what it
+ * holds while that burns (`uActorBurn`, rgb and how much), as the material declares them (surface-material.js).
+ * @returns {{ uActorWounds: { value: Float32Array }, uActorBurn: { value: THREE.Vector4 } }}
+ */
+export function figureStateUniforms() {
+  return { uActorWounds: { value: new Float32Array(4 * WOUNDS) }, uActorBurn: { value: new THREE.Vector4(0, 0, 0, 0) } };
+}
+
+/**
+ * Clears those uniforms (a still cast's bodies are drawn clean).
+ * @param {{ uActorWounds?: { value: Float32Array }, uActorBurn?: { value: THREE.Vector4 } } | null | undefined} state
+ */
+export function clearFigureState(state) {
+  state?.uActorWounds?.value.fill(0);
+  state?.uActorBurn?.value.set(0, 0, 0, 0);
+}
+
+/** The varying a held item's vertices set: 1 where they follow an item bone, else 0. */
+export const HELD_VARYING = '\nvarying float vHeld;';
+
+// What is held is told by the bone its vertices follow; a mesh that is not skinned (a still cast) holds nothing.
+export const HELD_ASSIGN = `
+#ifdef USE_SKINNING
+        vHeld = (skinIndex.x == ${ITEM_R}.0 || skinIndex.x == ${ITEM_L}.0) ? 1.0 : 0.0;
+#else
+        vHeld = 0.0;
+#endif`;

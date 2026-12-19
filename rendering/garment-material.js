@@ -214,8 +214,8 @@ function garmentShader({
   plateKind = 5,
   wear = {},
   patternMask = '0.0',
-  itemTint = true,
-  wounds = true,
+  itemTint = false,
+  wounds = false,
 } = {}) {
   const sampleArea = (textureSize * textureSize).toFixed(1);
   const weaveScale = typeof scale === 'number' ? scale.toFixed(4) : scale;
