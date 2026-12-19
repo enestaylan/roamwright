@@ -35,7 +35,7 @@ export { diffuseLocalLights, patchGroundPhotographicLight, patchMatteGroundLight
 
 // ── Terrain & land baking ────────────────────────────────────────────────
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
-export { TILE_TRIANGLES, tileGeometry, tiledMesh } from './frustum-tiles.js';
+export { TILE_POINTS, TILE_TRIANGLES, tileGeometry, tiledMesh, tileInstances, tileMeshes } from './frustum-tiles.js';
 export {
   STILL_WATER_SHAPE,
   intoEdge,

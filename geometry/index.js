@@ -75,7 +75,7 @@ export { netSheets } from './cleft-rigging.js';
 export { buildShoreCliff, SHORE_CLIFF_DEFAULTS } from './shore-cliff.js';
 export { createDryBasin } from './land-dry-basin.js';
 export { landEdgeGrid, landEdgeHeightAt } from './land-edge.js';
-export { tileTriangles } from './triangle-tiles.js';
+export { tilePoints, tileTriangles } from './triangle-tiles.js';
 export { rockSheet, sampleRockSheet } from './creased-sheet.js';
 export { OUTCROP_DUST, OUTCROP_SANDSTONE, buildOutcrop, buildTalusApron, outcropReach } from './rock-sheets.js';
 export {

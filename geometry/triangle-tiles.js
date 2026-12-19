@@ -64,6 +64,28 @@ export function tileTriangles(index, position, { maxTriangles = TILE_TRIANGLES, 
   return { index: out, tiles };
 }
 
+/** Points to a tile by default (`tilePoints`): instances of a model stood over a wide ground, a few dozen to a draw. */
+export const TILE_POINTS = 48;
+
+/**
+ * Points (an instanced model's places) in tiles of nearby points, split as `tileTriangles` splits triangles: each split halves a
+ * set at the middle of its points along the axis they spread furthest, until every tile holds at most `maxPoints`.
+ * @param {ArrayLike<number>} points - Three coordinates to a point.
+ * @param {object} [options]
+ * @param {number} [options.maxPoints=TILE_POINTS] - The most points a tile holds.
+ * @param {number} [options.count] - Points to split, from the first; all of them by default.
+ * @returns {{ order: Uint32Array, tiles: { start: number, count: number }[] }} `order`: the points' numbers, tile by tile; each
+ * tile's `start` and `count` are places in it.
+ */
+export function tilePoints(points, { maxPoints = TILE_POINTS, count } = {}) {
+  const n = Math.min(count ?? Math.floor(points.length / 3), Math.floor(points.length / 3)),
+    order = new Uint32Array(n),
+    runs = [];
+  for (let k = 0; k < n; k++) order[k] = k;
+  splitRun(order, 0, n, points, Math.max(1, Math.floor(maxPoints)), runs);
+  return { order, tiles: runs.map(([from, to]) => ({ start: from, count: to - from })) };
+}
+
 // Halves order[from, to) at its median centre along the widest axis of the centres, until each run fits, appending [from, to)
 // runs in order. Iterative over an explicit stack, so a very large mesh cannot overflow the call stack.
 function splitRun(order, from, to, centre, most, runs) {
