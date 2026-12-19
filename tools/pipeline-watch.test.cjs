@@ -71,7 +71,14 @@ test('watchPipelines records each new program, target, blend, mask, mode and lay
   tick(16); // the watch takes the renderer at its first frame
   const tent = {
     name: 'tent',
-    material: { type: 'MeshStandardMaterial' },
+    material: {
+      type: 'MeshStandardMaterial',
+      color: { getHexString: () => 'a08060' },
+      roughness: 0.9,
+      transparent: true,
+      opacity: 0.5,
+      vertexColors: true,
+    },
     geometry: { attributes: { position: { itemSize: 3, array: new Float32Array(3) } } },
   };
   gl.useProgram(program);
@@ -89,8 +96,9 @@ test('watchPipelines records each new program, target, blend, mask, mode and lay
       ['tent MeshStandardMaterial', 'standard', 'screen', '770/771/770/771', 'position3Flo'],
     ],
   );
+  assert.equal(fresh[0].look, '#a08060 r0.9 t0.5 vc');
   assert.deepEqual(formatPipelines([{ ...fresh[0], at: 12 }], ''), [
-    '12 ms tent MeshStandardMaterial: program 1 standard into screen, opaque, mask 1111 [position3Flo]',
+    '12 ms tent MeshStandardMaterial: program 1 standard into screen, opaque, mask 1111 [position3Flo] {#a08060 r0.9 t0.5 vc}',
   ]);
   assert.equal(page.__pipelines.since(1e9).length, 0);
 });

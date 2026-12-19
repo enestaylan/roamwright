@@ -177,6 +177,20 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
     if (n === undefined) named.set(name, (n = names.push(name) - 1));
     frames[frames.length - 1].draws.push(n);
   };
+  // What tells the material of a draw apart from others of its type, in a few words: its colour, roughness and metalness, how it
+  // blends and is culled, and what it reads (vertex colours, a map), so a pipeline can be traced to the material that drew it.
+  const lookOf = m => {
+    if (!m) return '';
+    const parts = [];
+    if (m.color?.getHexString) parts.push('#' + m.color.getHexString());
+    if (typeof m.roughness === 'number') parts.push('r' + +m.roughness.toFixed(2));
+    if (typeof m.metalness === 'number') parts.push('m' + +m.metalness.toFixed(2));
+    if (m.transparent) parts.push('t' + +(m.opacity ?? 1).toFixed(2));
+    if (m.side) parts.push('side' + m.side);
+    if (m.vertexColors) parts.push('vc');
+    if (m.map) parts.push('map');
+    return parts.join(' ');
+  };
   const note = function (a) {
     const form = formOf(this);
     const layout = layoutOf(object);
@@ -197,6 +211,7 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
       layout,
       pulls: pullsOf(),
       what: object ? `${object.name || object.type} ${m?.type ?? ''}${m?.name ? ' ' + m.name : ''}` : '',
+      look: lookOf(m),
     };
     fresh.push(entry);
     if (mark)
@@ -238,14 +253,14 @@ function watchPipelines({ debugName = 'APP', mark = false } = {}) {
 /**
  * Formats new-pipeline entries as report lines, grouped by object and target.
  *
- * @param {Array<{ what: string, programName: string, program: number, target: string, blend: string, mask: string, layout: string }>} entries
+ * @param {Array<{ what: string, programName: string, program: number, target: string, blend: string, mask: string, layout: string, look?: string }>} entries
  * @param {string} [indent='    ']
  * @returns {string[]}
  */
 function formatPipelines(entries, indent = '    ') {
   return entries.map(
     e =>
-      `${indent}${e.at != null ? `${Math.round(e.at)} ms ` : ''}${e.what || '(no object)'}: program ${e.program}${e.programName ? ' ' + e.programName : ''} into ${e.target}, ${e.blend}, mask ${e.mask} [${e.layout}]${e.pulls ? ` pulls ${e.pulls}` : ''}`,
+      `${indent}${e.at != null ? `${Math.round(e.at)} ms ` : ''}${e.what || '(no object)'}: program ${e.program}${e.programName ? ' ' + e.programName : ''} into ${e.target}, ${e.blend}, mask ${e.mask} [${e.layout}]${e.pulls ? ` pulls ${e.pulls}` : ''}${e.look ? ` {${e.look}}` : ''}`,
   );
 }
 
