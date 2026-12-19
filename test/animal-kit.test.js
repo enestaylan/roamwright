@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { GeometryBuilder } from '../index.js';
 import { mulberry32 } from '../math/random.js';
 import { NO_ANIMAL_OPTIONS, presetOf } from '../geometry/animal-options.js';
@@ -281,6 +281,24 @@ test('still horses are cast into a builder, standing and fallen', () => {
   stillHorse(b, 3, 0, 0, 1, [0.4, 0.4, 0.41], R, false, true);
   const part = b.parts(true);
   assert.ok(part.position.length > 0 && part.position.every(Number.isFinite));
+});
+
+test('a still horse stands where its builders frame puts it, as the other casters do, and the frame is left as it was', () => {
+  forgetStillHorses();
+  const frame = new Matrix4().makeTranslation(40, 3, -25).multiply(new Matrix4().makeRotationY(0.7)),
+    framed = new GeometryBuilder(),
+    plain = new GeometryBuilder(),
+    spot = new Vector3(1.5, 0.2, 2).applyMatrix4(frame);
+  framed.M = frame;
+  stillHorse(framed, 1.5, 0.2, 2, 0.5, [0.3, 0.2, 0.12], mulberry32(5), true);
+  stillHorse(plain, spot.x, spot.y, spot.z, 0.5 + 0.7, [0.3, 0.2, 0.12], mulberry32(5), true);
+  assert.equal(framed.M, frame, 'the frame is put back');
+  const a = framed.parts(true).position,
+    b = plain.parts(true).position;
+  assert.equal(a.length, b.length);
+  for (let i = 0; i < a.length; i++) assert.ok(Math.abs(a[i] - b[i]) < 1e-3, `vertex ${i}: ${a[i]} against ${b[i]}`);
+  const near = Math.hypot(a[0] - 40, a[2] + 25);
+  assert.ok(near < 20, `the horse is by its frame, not at the origin: ${near} m`);
 });
 
 test('a skin gathered on a grid keeps fewer points, and the spline passes through its middle values', () => {

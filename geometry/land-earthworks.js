@@ -24,6 +24,7 @@ import { nearestPathPoint, pathBox } from './path-field.js';
  * @property {number} r - Radius in metres.
  * @property {number} h - Height in metres.
  * @property {number} [cliff] - A tel's cliff side, as a bearing in radians (`atan2(dz, dx)` from its middle); none when omitted.
+ * @property {boolean} [turfed] - A tel grassed over its top and flanks (`work.turf`) instead of blown bare (`work.bare`): a hill, not a heap of debris. Its turf passes `barrowTurf` on the upper slopes, to 1 at the top.
  */
 
 /**
@@ -303,10 +304,12 @@ export function createEarthworks({ fbm, vnoise, shape = {} }) {
     const share = telShare(m, x, z, d, out);
     return h + Math.max(0, m.top - h) * share + 1.6 * heap.rise * (fbm(x * 0.012, z * 0.012, 3, 374) - 0.5);
   }
-  // A tel over ground of height h, noting in `work` how far the place is ground blown bare and the tel's heaped debris.
+  // A tel over ground of height h, noting in `work` how far the place is ground blown bare (or turfed, for a `turfed` tel) and the tel's heaped debris.
   function telOn(m, x, z, d, h) {
     const y = telHeight(m, x, z, d, h);
-    work.bare = Math.max(work.bare, sstep(0.25, 0.8, heap.rise));
+    // a turfed tel's flank is a barrow's turf, and its upper slopes and top carry the whole of it (1, past `barrowTurf`)
+    if (m.turfed) work.turf = Math.max(work.turf, lerp(BARROW_TURF * sstep(0.02, 0.25, heap.rise), 1, sstep(0.12, 0.45, heap.rise)));
+    else work.bare = Math.max(work.bare, sstep(0.25, 0.8, heap.rise));
     work.tel = Math.max(work.tel, sstep(0, 0.1, heap.share));
     return y;
   }

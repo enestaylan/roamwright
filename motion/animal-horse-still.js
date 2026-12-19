@@ -74,7 +74,9 @@ function forgetStillHorses(options = NO_ANIMAL_OPTIONS) {
 
 /**
  * Casts a horse at (x, y, z), facing yaw, into a builder, or into a kit's builders: its hide into the cloth's and its eyes into
- * the glass's, which is dark and wet and catches the sky.
+ * the glass's, which is dark and wet and catches the sky. The position is in the builder's frame, as every other caster's is: a
+ * builder with a frame (`M`, a kit's pushed place) carries the horse with it. A kit's builders share one frame; the cloth's is
+ * the one the horse is placed by.
  * @param {object} into A `GeometryBuilder`, or { cloth, glass } builders.
  * @param {number} x Metres.
  * @param {number} y Metres.
@@ -113,6 +115,7 @@ function stillHorse(into, x, y, z, yaw, col, R, graze = false, fallen = false, o
     _m.multiply(_r.makeTranslation(0, HALF_BARREL, 0))
       .multiply(_r.makeRotationZ((R() < 0.5 ? 1 : -1) * LIE_ROLL))
       .multiply(_r.makeTranslation(0, -SPINE_UP, 0));
+  if (M0) _m.premultiply(M0); // the builder's frame, written into the vertices here as the builder would, since its own is cleared below
   const tags = geo.attributes.aTag.array;
   const colours = C.array;
   const colourUnit = unitOf(C);
