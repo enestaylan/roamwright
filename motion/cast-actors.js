@@ -81,6 +81,8 @@ const NULL_PART_KEYS = [
   'hairBone',
   'bow',
   'wear',
+  'wounds',
+  'burn',
 ];
 
 /**

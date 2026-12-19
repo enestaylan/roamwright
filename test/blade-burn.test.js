@@ -55,3 +55,34 @@ test('a blade follows the fist, a hidden one throws nothing, and clear puts ever
   assert.equal(thrown.length, 0);
   assert.equal(burn.start({ group: new THREE.Group() }, 'fire', 1), false, 'nothing in the hand');
 });
+
+test('a dark fire blackens what is held as it takes and lets it go as it dies; other fires leave it', () => {
+  const burn = createBladeBurn({ burst: () => {}, lengthOf: () => 1 });
+  const a = { ...swordsman(), burn: new THREE.Vector4(0, 0, 0, 0) };
+  burn.start(a, 'darkFire', 1);
+  burn.update(0.2);
+  assert.ok(Math.abs(a.burn.w - 0.5) < 1e-9, 'half way in at half the ease');
+  assert.ok(a.burn.x < 0.1 && a.burn.y < 0.1 && a.burn.z < 0.1, 'a dark colour');
+  burn.update(0.3);
+  assert.equal(a.burn.w, 1);
+  burn.update(0.6); // it goes out here
+  burn.update(0.2);
+  assert.ok(a.burn.w > 0 && a.burn.w < 1, 'easing out');
+  for (let i = 0; i < 10; i++) burn.update(0.1);
+  assert.equal(a.burn.w, 0);
+
+  const b = { ...swordsman(), burn: new THREE.Vector4(0, 0, 0, 0) };
+  burn.start(b, 'fire', 1);
+  burn.update(0.5);
+  assert.equal(b.burn.w, 0, 'a fire with no tint leaves the steel');
+  burn.start(b, 'fire', 1, { tint: [0.5, 0.2, 0.1] });
+  burn.update(0.5);
+  assert.equal(b.burn.w, 1, 'a tint given with it');
+  burn.clear();
+  assert.equal(b.burn.w, 0, "a scene's end clears it");
+  burn.start(a, 'darkFire', 5);
+  burn.update(0.5);
+  burn.stop(a);
+  burn.update(0.2);
+  assert.ok(a.burn.w > 0 && a.burn.w < 1);
+});

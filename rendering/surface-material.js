@@ -10,7 +10,9 @@ import * as THREE from 'three';
 import { LEAF_CARD_VERTEX_GLSL } from '../geometry/leaf-cards.js';
 import { WINDOW_DRESS_GLSL } from '../geometry/window-dress.js';
 import { WIND_SWAY_GLSL } from '../motion/wind.js';
+import { ITEM_L, ITEM_R } from '../motion/figure-bones.js';
 import { garmentShader } from './garment-material.js';
+import { WOUNDS } from './figure-wounds.js';
 import { hairShader } from './hair-strands.js';
 import { LEAF_CARD_SHADOW, leafCardTexture } from './leaf-card-texture.js';
 import { LOW_LIGHT_REFLECTANCE } from './low-light.js';
@@ -203,6 +205,8 @@ export function createSurfaceMaterialFactory({
           : new THREE.Vector4(o.storey ?? 3, o.timber ?? 0, o.windowW ?? 0, o.windowH ?? 0),
     };
 
+    // a figure drawn as itself, never a crowd's (its tags in whole steps), can carry wounds and a held item alight
+    const ownFigure = !!o.skin && !o.tagSteps;
     const garment = o.skin
       ? garmentShader({
           scale: S,
@@ -210,6 +214,8 @@ export function createSurfaceMaterialFactory({
           smoothness: hair.smoothOf('vSk'),
           wear: garmentWear,
           patternMask: o.tagSteps ? '0.0' : 'vPat',
+          itemTint: ownFigure,
+          wounds: ownFigure,
         })
       : null;
 
@@ -280,12 +286,19 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
       uniforms.uSunLight = surfU.uSunLight;
       uniforms.uLeafCards = { value: leafCardTexture() };
     }
-    let actorWearUniform = null;
+    let actorWearUniform = null,
+      actorState = null;
     if (o.skin) {
       uniforms.uFolds = { value: o.folds[0] };
       uniforms.uCrumple = { value: o.folds[1] };
       actorWearUniform = { value: new THREE.Vector4(0, 0, 0, 0) };
       uniforms.uActorWear = actorWearUniform;
+      if (ownFigure) {
+        // the figure's draw hands these on with its wear (rendering/figure-skeleton.js)
+        actorState = { wounds: { value: new Float32Array(4 * WOUNDS) }, burn: { value: new THREE.Vector4(0, 0, 0, 0) } };
+        uniforms.uActorWounds = actorState.wounds;
+        uniforms.uActorBurn = actorState.burn;
+      }
     }
 
     const nightSkyVec = wallNightSky.map(c => (c * wallNight * Math.PI).toFixed(4)).join(', ');
@@ -350,6 +363,7 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
             ? '\nattribute vec4 aDress; attribute float aDressFront; flat varying vec4 vDress; flat varying float vDressFront;'
             : '') +
           (o.skin ? '\nattribute float aTag; varying float vSk;' + (o.tagSteps ? '' : skinPat.vertexDeclarations) : '') +
+          (ownFigure ? '\nvarying float vHeld;' : '') +
           (useLamp ? '\nuniform sampler2D uLampMap; uniform vec4 uLampR; uniform float uNight; varying float vLamp;' : ''),
         // a plant sways in the wind with its height; a leaf card flutters besides, each corner on its own beat, as much as the
         // wind blows (none in a calm)
@@ -362,6 +376,16 @@ ${triplanarColor({ texture: 'uTex', scale: S, gain: G, height: 'gH' })}${o.tag ?
           : '',
         assign: `${leaf ? ' vLeaf = clamp(aLeaf, 0.0, 1.0); vCard = leafCardOf(aLeaf);' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${isWall ? WALL_DRESS_ASSIGN : ''}${
           o.skin ? (o.tagSteps ? ` vSk = aTag / ${o.tagSteps.toFixed(1)};` : skinPat.vertexAssign) : ''
+        }${
+          // what is held is told by the bone its vertices follow; a mesh that is not skinned (a still cast) holds nothing
+          ownFigure
+            ? `
+#ifdef USE_SKINNING
+        vHeld = (skinIndex.x == ${ITEM_R}.0 || skinIndex.x == ${ITEM_L}.0) ? 1.0 : 0.0;
+#else
+        vHeld = 0.0;
+#endif`
+            : ''
         }${
           useLamp
             ? `
@@ -465,6 +489,7 @@ ${surfaceRelief({ height: 'gH', strength: B, fadeStart: '14.0', fadeEnd: '60.0' 
       },
     });
     if (actorWearUniform) mat.userData.uActorWear = actorWearUniform;
+    if (actorState) Object.assign(mat.userData, { uActorWounds: actorState.wounds, uActorBurn: actorState.burn });
     if (leaf) mat.userData.shadowCut = LEAF_CARD_SHADOW; // leaf cards cast leaf-shaped shade (installShadowDepth)
     // Foliage keeps backlit sun transmission inside the lean program via `translucency`.
     if (leanLit) {

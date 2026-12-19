@@ -160,7 +160,14 @@ export function createStillCast({
     mesh.matrixAutoUpdate = false;
     mesh.updateMatrix();
     // the wear of the last figure drawn is the material's; these bodies are drawn clean
-    if (wear) mesh.onBeforeRender = () => wear.value.set(0, 0, 0, 0);
+    if (wear) {
+      const state = skinned.userData;
+      mesh.onBeforeRender = () => {
+        wear.value.set(0, 0, 0, 0);
+        state?.uActorWounds?.value.fill(0);
+        state?.uActorBurn?.value.set(0, 0, 0, 0);
+      };
+    }
     scene.add(mesh);
     const part = {
       gathering,
