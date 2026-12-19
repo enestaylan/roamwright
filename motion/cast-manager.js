@@ -6,9 +6,10 @@
  */
 import { createHash } from '../math/random.js';
 import { withinDetailRange } from '../rendering/detail-range.js';
-import { FIGURE_HEIGHT, RIDER } from '../rendering/figure-skeleton.js';
 import { pending } from '../runtime/figure-orders.js';
 import { createBodySpacing } from './body-spacing.js';
+import { createPoseSpare } from './cast-pose-spare.js';
+import { createHeadlessStage } from './cast-stage-headless.js';
 import { actorNameSeed, createCastActor, homesOf, isActorInPlay, placeActorAtHome, placeCastActor, settleCastPose } from './cast-actors.js';
 
 const DEFAULT_HASH = createHash(0);
@@ -30,46 +31,6 @@ const withGrip = (def, leftGrip) => ({
   ...def,
   look: { ...def.look, grip: true, ...(leftGrip ? { leftGrip: true } : {}) },
 });
-
-function createHeadlessStage() {
-  return {
-    standIn(look) {
-      const kind = look.kind || 'human',
-        size = look.h || 1;
-      // what the staged stand-in reports (rendering/cast-stage.js's createStandIn), without a scene object
-      return {
-        group: { visible: false, scale: { x: size, y: size, z: size } },
-        kind,
-        height: FIGURE_HEIGHT * size + (look.horse ? RIDER : 0),
-      };
-    },
-    orderActor() {},
-    orderCast: () => null,
-    releaseCast() {},
-    raiseActor(actor) {
-      actor.built = true;
-    },
-    raiseNear(actor) {
-      actor.nearBuilt = true;
-    },
-    dropNear(actor) {
-      actor.nearBuilt = false;
-    },
-    dropActors(actors) {
-      for (const actor of actors) actor.built = false;
-      return actors.length;
-    },
-    prepareCast: () => Promise.resolve(),
-    warmDefaultPrograms() {},
-    readyWorkerBodies() {},
-    buildVisibleActor(actor) {
-      actor.built = true;
-    },
-    buildNearBody(actor) {
-      actor.nearBuilt = true;
-    },
-  };
-}
 
 /**
  * Creates a world-scoped cast manager holding the actor dictionary (`actors`), dense array
@@ -110,6 +71,8 @@ function createHeadlessStage() {
  * @param {number | (() => number)} [config.sight.castWithin=Infinity] - Metres (at unit lens, widened by a zoomed camera) within
  *   which an actor's figure casts a sun shadow; beyond it its meshes draw into no shadow map (a preset's own, read each frame
  *   when a function). A phone's preset keeps the shadow pass to the people near enough for their shadow to show.
+ * @param {number | (() => number)} [config.sight.offScreenPoseEvery=1] - An actor wholly outside the camera's view is posed one
+ *   frame in this many (`createPoseSpare`, cast-pose-spare.js); 1 poses every seen actor every frame.
  * @param {object} [config.shadows] - Per-kind contact shadow categories.
  * @param {Iterable<string>} [config.shadows.unshadedKinds] - Airborne/unshaded kinds omitted from ground contact shadows.
  * @param {Iterable<string>} [config.shadows.wideFootKinds] - Large quadruped/beast kinds given a wider contact shadow footprint.
@@ -156,7 +119,8 @@ export function createCastManager({
     orbitRise = sight.orbitRise ?? DEFAULT_ORBIT_RISE,
     nearMost = sight.nearMost ?? Infinity,
     sceneBodyRange = sight.sceneBodyRange ?? null,
-    castWithin = sight.castWithin ?? Infinity;
+    castWithin = sight.castWithin ?? Infinity,
+    spare = createPoseSpare(sight.offScreenPoseEvery ?? 1);
   const sceneEdges = [0, 0]; // a single-number range's two edges, kept here so a frame allocates none
   function sceneRange() {
     const range = typeof sceneBodyRange === 'function' ? sceneBodyRange() : sceneBodyRange;
@@ -411,6 +375,7 @@ export function createCastManager({
       capped = most < Infinity,
       castLimit = typeof castWithin === 'function' ? castWithin() : castWithin;
     seenAt.length = 0;
+    spare.begin(camera);
     // a scene's bodies that have come too close are eased apart before they walk on (body-spacing.js)
     if (spacing) spacing.space(actorList, dt);
     for (let i = 0; i < actorList.length; i++) {
@@ -465,7 +430,8 @@ export function createCastManager({
         if (a.stilled) still.wake(a);
       }
       if (a.lo) nearOrFar(a, d2, scale);
-      motion.poseActor(a, a.castIndex, dt, t);
+      const owed = spare.owed(a, dt); // off screen, posed one frame in several with the time it was owed (cast-pose-spare.js)
+      if (owed >= 0) motion.poseActor(a, a.castIndex, owed, t);
     }
     motion.applyActorLinks(dt);
     if (still?.settle) still.settle();

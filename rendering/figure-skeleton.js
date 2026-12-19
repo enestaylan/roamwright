@@ -10,6 +10,7 @@ import { handGirth } from '../geometry/figure-limbs.js';
 import { BOW, TIP_BACK, bowGrip } from '../geometry/figure-bow.js';
 import { HAND_JOINTS, bendingHands } from '../motion/figure-fingers.js';
 import { hangFingers, newGrip } from '../motion/figure-grip.js';
+import { fitPosedBounds } from './posed-bounds.js';
 import {
   ANKLE,
   ARM_L,
@@ -171,7 +172,7 @@ function skeleton(near, hold, bends, joints) {
   if (bends.left >= 0) hangFingers(bone, HAND_L, bends.left, -1, joints);
   return bone;
 }
-const SHADOW_SPHERE = [0, 0.95, 0, 2.4]; // a figure's bounds, centre and radius, whatever its pose
+const ANY_POSE = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 2.4); // a figure's bounds, centre and radius, whatever its pose
 /** The near mesh's geometry until its body has come: no skin of its own, so that it draws nothing. */
 const NO_SKIN = new THREE.BufferGeometry();
 // Two meshes on one skeleton: the full figure up close (near), and a version of about a sixth of the triangles from a distance
@@ -237,7 +238,9 @@ function assembleFigure(own, L, kind, far, near) {
   for (const m of [mesh, farMesh]) {
     m.castShadow = true;
     m.receiveShadow = true;
-    m.boundingSphere = new THREE.Sphere(new THREE.Vector3(SHADOW_SPHERE[0], SHADOW_SPHERE[1], SHADOW_SPHERE[2]), SHADOW_SPHERE[3]);
+    // bounds fitted to the pose each frame (posed-bounds.js), so a body beside or behind the camera is not drawn; any pose's
+    // sphere until the body can be measured
+    fitPosedBounds(m, { fallback: ANY_POSE });
     m.layers.set(1);
     m.onBeforeRender = applyActorWear;
     g.add(m);
