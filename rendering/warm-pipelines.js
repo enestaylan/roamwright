@@ -24,78 +24,21 @@
 import * as THREE from 'three';
 import { RENDER_LAYERS } from './context.js';
 import { createPixelDrawer, vertexLayoutKey as vertexLayout } from './pixel-draw.js';
-import { setAsShadowPass, shadowDepthFor } from './shadow-depth.js';
-import { createMatchingRenderTarget, describeRenderTargetFormat } from './target-format.js';
+import {
+  createShadowPixelTargets,
+  offerHiddenDraws,
+  linkedPrograms,
+  programIds,
+  showHiddenPath,
+  targetFormatKey,
+  traverseWarmable,
+  warmable,
+  warmDrawRange,
+} from './warm-pipeline-parts.js';
 import { createNextTask } from '../runtime/next-task.js';
 
 const FENCE_GIVE_UP_MS = 4000; // a fence not passed by then is not waited for (a page in the background, a lost context)
 const FENCE_POLL_MS = 2; // milliseconds between non-blocking fence checks while a pipeline builds
-
-// Returns the fallback draw range when a geometry's range was temporarily zeroed (e.g. during a zero-range buffer upload
-// staged by `handToCard`), `null` when its own draw range is already positive, or `false` when it has nothing to draw.
-function warmDrawRange(geometry) {
-  if (!geometry?.attributes?.position?.count) return false;
-  if (geometry.drawRange.count > 0) return null;
-  const saved = geometry.userData?.warmDrawRange;
-  return saved && saved.count > 0 ? saved : false;
-}
-
-// Whether the card can be handed the object at all: a mesh, points, a line or a sprite with a material to show, positions
-// to draw and a range and a count that draw them. An `InstancedMesh` flagged `warmWhenEmpty` (e.g. a range-windowed mesh
-// from `createInstanceWindow` whose count is temporarily 0 at arrival) is also warmable while its parent subtree is visible.
-function warmable(object) {
-  if (!(object.isMesh || object.isPoints || object.isLine || object.isSprite)) return false;
-  const material = object.material;
-  if (!material || material.visible === false) return false;
-  if (warmDrawRange(object.geometry) === false) return false;
-  if (object.geometry?.isInstancedBufferGeometry) {
-    if (object.geometry.instanceCount > 0) return true;
-    return !!object.userData?.warmWhenEmpty;
-  }
-  if (!object.isInstancedMesh) return true;
-  if (object.count > 0) return true;
-  return !!object.userData?.warmWhenEmpty && (object.instanceMatrix?.count ?? 0) > 0;
-}
-
-// Traverses visible subtrees, additionally visiting direct `warmWhenEmpty` leaf meshes (such as range-windowed
-// `InstancedMesh`es currently at `count = 0, visible = false`) without descending into hidden groups or spaces.
-function traverseWarmable(object, visit) {
-  if (object.visible === false) {
-    if (object.userData?.warmWhenEmpty) visit(object);
-    return;
-  }
-  visit(object);
-  const children = object.children;
-  for (let i = 0; i < children.length; i++) traverseWarmable(children[i], visit);
-}
-
-// The programs a material draws with (Three keeps one per output colour space), or null while any of them is still linking:
-// a draw that reached a linking program would wait for its link.
-function linkedPrograms(renderer, material) {
-  const list = [];
-  const materials = Array.isArray(material) ? material : [material];
-  for (let i = 0; i < materials.length; i++) {
-    const one = materials[i];
-    if (one.visible === false) continue;
-    const variants = renderer.properties.get(one).programs;
-    if (!variants) return null;
-    for (const program of variants.values()) {
-      if (!program.isReady()) return null;
-      list.push(program);
-    }
-  }
-  return list.length ? list : null;
-}
-
-function targetFormatKey(into) {
-  return into ? describeRenderTargetFormat(into).key : 'screen';
-}
-
-function programIds(programs) {
-  let ids = '';
-  for (let i = 0; i < programs.length; i++) ids += (i ? ',' : '') + programs[i].id;
-  return ids;
-}
 
 /**
  * Create the pipeline warm-up of one scene: queues one representative per linked (target format,
@@ -177,18 +120,6 @@ export function createPipelineWarmup({
     });
   }
 
-  // Shows `object` and each hidden ancestor below `top` (kept in `shownOnPath`, to be hidden again), and says how many.
-  const shownOnPath = [];
-  function showPath(object, top) {
-    let count = 0;
-    for (let o = object; o && o !== top; o = o.parent) {
-      if (o.visible !== false) continue;
-      o.visible = true;
-      shownOnPath[count++] = o;
-    }
-    return count;
-  }
-
   // The scene (or extra scene) `object` hangs under, or null when it is in neither.
   function sceneOf(object) {
     let top = object;
@@ -196,39 +127,8 @@ export function createPipelineWarmup({
     return top === scene || extraScenes.includes(top) ? top : null;
   }
 
-  // One 1x1 target in the attachment formats of each kind of shadow map the scene's casting lights draw into (a point light's
-  // cube faces have the formats of a plane), made on first need: a shadow drawn into it builds the pipeline the light's shadow
-  // pass will use, and nothing of a live map is written. Lights whose map is not made yet are passed over.
-  const shadowTargets = new Map();
-  function shadowPasses() {
-    const passes = [];
-    if (!renderer.shadowMap?.enabled) return passes;
-    for (let i = 0; i < lights.length; i++) {
-      const light = lights[i];
-      const map = light.castShadow ? light.shadow?.map : null;
-      if (!map) continue;
-      const format = describeRenderTargetFormat(map);
-      const point = !!light.isPointLight;
-      const key = 'shadow:' + format.key + (point ? ':point' : '');
-      if (passes.some(pass => pass.key === key)) continue;
-      let into = shadowTargets.get(format.key);
-      if (!into) {
-        into = createMatchingRenderTarget(1, 1, format);
-        shadowTargets.set(format.key, into);
-      }
-      passes.push({ key, into, point });
-    }
-    return passes;
-  }
-
-  // The material the shadow pass draws `object` with, set as that pass sets it, or null where the pass would take Three's own
-  // shared one (out of reach here; plain casters draw with it every shadow pass, so its pipelines are built early anyway).
-  function shadowMaterialOf(object, point) {
-    const own = object.material;
-    if (Array.isArray(own)) return null;
-    const shadow = (point ? object.customDistanceMaterial : object.customDepthMaterial) ?? shadowDepthFor(renderer, object, point);
-    return shadow ? setAsShadowPass(renderer, shadow, own) : null;
-  }
+  const shownOnPath = []; // the hidden ancestors `handOverObject` shows for a draw of `drawNow`, hidden again after it
+  const shadowPixels = createShadowPixelTargets(renderer);
 
   // Runs one 1x1-scissored draw into `into` (null: screen) and restores all renderer state.
   function drawIntoPixel(into, draw) {
@@ -269,7 +169,7 @@ export function createPipelineWarmup({
       if (geometry.isInstancedBufferGeometry && geometry.instanceCount === 0) geometry.instanceCount = 1;
     }
     if (warmRange) geometry.setDrawRange(warmRange.start, warmRange.count);
-    const shown = hidden ? showPath(object, rootScene) : 0;
+    const shown = hidden ? showHiddenPath(object, rootScene, shownOnPath) : 0;
     const ownMaterial = object.material;
     const fog = rootScene.fog;
     if (material) {
@@ -544,40 +444,14 @@ export function createPipelineWarmup({
     place?.();
     collectLights(view);
     const formats = targetFormatKey(target());
-    const passes = shadows ? shadowPasses() : [];
+    const passes = shadows ? shadowPixels.passes(lights) : [];
     const items = [];
     const offer = (key, item) => {
       if (drawn.has(key)) return;
       drawn.add(key);
       items.push(item);
     };
-    for (const root of roots) {
-      const rootScene = sceneOf(root);
-      if (!rootScene) continue;
-      root.traverse(object => {
-        if (!warmable(object) || !object.layers.test(view.layers)) return;
-        const programs = linkedPrograms(renderer, object.material);
-        if (!programs) return;
-        const layout = vertexLayout(object.geometry, object);
-        offer(formats + '|' + programIds(programs) + '|' + layout, { object, view, rootScene, programs, hidden: true });
-        if (!object.castShadow) return;
-        for (let i = 0; i < passes.length; i++) {
-          const material = shadowMaterialOf(object, passes[i].point);
-          const shadowPrograms = material && linkedPrograms(renderer, material);
-          if (!shadowPrograms) continue;
-          // the side the pass sets picks the program among the shared material's variants, so it is part of the key
-          offer(passes[i].key + '|' + programIds(shadowPrograms) + '|' + layout + '|' + material.side, {
-            object,
-            view,
-            rootScene,
-            programs: shadowPrograms,
-            hidden: true,
-            material,
-            into: passes[i].into,
-          });
-        }
-      });
-    }
+    offerHiddenDraws(renderer, roots, { view, formats, passes, sceneOf, offer });
     if (!items.length) return Promise.resolve(0);
     if (useProgram) for (let i = 0; i < items.length; i++) for (const program of items[i].programs) useProgram(program);
     let count = 0;
@@ -597,8 +471,7 @@ export function createPipelineWarmup({
   /** Stop the pass and release internal scratch geometry and targets. */
   function dispose() {
     stop();
-    for (const into of shadowTargets.values()) into.dispose();
-    shadowTargets.clear();
+    shadowPixels.dispose();
     if (quad) {
       quad.geometry.dispose();
       quad = quadScene = quadCamera = null;
