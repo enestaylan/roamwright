@@ -31,6 +31,7 @@ import {
   programIds,
   showHiddenPath,
   targetFormatKey,
+  targetOrDefault,
   traverseWarmable,
   warmable,
   warmDrawRange,
@@ -47,7 +48,7 @@ const FENCE_POLL_MS = 2; // milliseconds between non-blocking fence checks while
  *
  * @param {object} options Renderer, scene, extraScenes, camera, target getter, optional `useProgram`, `place`, and `layer`,
  *   and optional `targetOf(scene)`: the target what hangs under `scene` (or an extra scene) draws into where that is not
- *   `target()` (particles drawn into a smaller target of their own), or null or undefined for `target()`.
+ *   `target()` (particles at half size), null for the screen (names over the picture), or undefined for `target()`.
  *   Optional `around(scene, draw)` runs each warm draw of what hangs under `scene` in the state its pass draws with (blending).
  */
 export function createPipelineWarmup({
@@ -62,7 +63,7 @@ export function createPipelineWarmup({
   around,
   layer = RENDER_LAYERS.warmDraw,
 }) {
-  const intoFor = rootScene => targetOf?.(rootScene) ?? target();
+  const intoFor = rootScene => targetOrDefault(targetOf?.(rootScene), target);
   const nextTask = createNextTask(); // checks a fence on the next task without a nested setTimeout floor
   const warmMask = 1 << layer;
   let gl = null; // the context, taken at the first draw: until then the renderer may still be a stand-in
