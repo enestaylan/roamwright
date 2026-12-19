@@ -183,6 +183,8 @@ export function createPipelineWarmup({
       // a shadow material, drawn as Three's shadow pass draws it: with no scene, so with no fog (its program differs by fog)
       object.material = material;
       rootScene.fog = null;
+      // a point light's distance material reads the light it draws for off its properties, as the shadow pass sets it
+      if (material.isMeshDistanceMaterial && item.light) renderer.properties.get(material).light = item.light;
     }
     try {
       const draw = () => renderer.render(rootScene, view);

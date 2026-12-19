@@ -118,7 +118,7 @@ export function showHiddenPath(object, top, shown) {
  * pass will use, and nothing of a live map is written.
  *
  * @param {THREE.WebGLRenderer} renderer The renderer whose shadow maps are matched.
- * @returns {{ passes(lights: THREE.Light[]): { key: string, into: THREE.WebGLRenderTarget, point: boolean }[], dispose(): void }}
+ * @returns {{ passes(lights: THREE.Light[]): { key: string, into: THREE.WebGLRenderTarget, point: boolean, light: THREE.Light }[], dispose(): void }}
  *   `passes` gives one entry per kind of map among `lights` (lights whose map is not made yet are passed over); `dispose`
  *   frees the targets.
  */
@@ -140,7 +140,7 @@ export function createShadowPixelTargets(renderer) {
         into = createMatchingRenderTarget(1, 1, format);
         targets.set(format.key, into);
       }
-      list.push({ key, into, point });
+      list.push({ key, into, point, light });
     }
     return list;
   }
@@ -176,7 +176,7 @@ export function shadowPassMaterial(renderer, object, point) {
  * @param {object} options
  * @param {THREE.Camera} options.view The view they are drawn from (its layers pick what is offered).
  * @param {(scene: THREE.Scene) => string} options.formatsOf The format key of the target a scene's objects draw into.
- * @param {{ key: string, into: THREE.WebGLRenderTarget, point: boolean }[]} options.passes The shadow passes, as
+ * @param {{ key: string, into: THREE.WebGLRenderTarget, point: boolean, light: THREE.Light }[]} options.passes The shadow passes, as
  *   `createShadowPixelTargets` gives them.
  * @param {(object: THREE.Object3D) => THREE.Scene|null} options.sceneOf The scene a root is drawn in, or null to skip it.
  * @param {(key: string, item: object) => void} options.offer Takes each draw's key and item.
@@ -206,6 +206,7 @@ export function offerHiddenDraws(renderer, roots, { view, formatsOf, passes, sce
           hidden: true,
           material,
           into: passes[i].into,
+          light: passes[i].light,
         });
       }
     });

@@ -19,6 +19,7 @@ function mockRenderer(programsOf) {
   const viewport = new THREE.Vector4(0, 0, 1280, 720);
   const scissor = new THREE.Vector4(0, 0, 1280, 720);
   let scissorTest = false;
+  const strays = new Map();
   const forced = []; // the answers the next questions give, one each, whatever the card did
   // Three's setters take either a vector or four numbers.
   const set = (into, x, y, width, height) => (typeof x === 'number' ? into.set(x, y, width, height) : into.copy(x));
@@ -27,7 +28,7 @@ function mockRenderer(programsOf) {
     shadowMap: { autoUpdate: true, needsUpdate: true },
     autoClear: true,
     renders: [],
-    properties: { get: material => programsOf.get(material) ?? {} },
+    properties: { get: material => programsOf.get(material) ?? strays.get(material) ?? strays.set(material, {}).get(material) },
     getRenderTarget: () => target,
     setRenderTarget(next, nextFace = 0, nextMip = 0) {
       target = next;
@@ -685,4 +686,27 @@ test('targetOf null draws what hangs under an extra scene into the screen, while
     'the rest into the scene target',
   );
   warm.dispose();
+});
+
+test("drawNow draws a point light's shadow with the light set on the distance material, as the shadow pass sets it", async t => {
+  const f = fixtures(t);
+  f.renderer.shadowMap.enabled = true;
+  const lamp = new THREE.PointLight();
+  lamp.castShadow = true;
+  lamp.shadow.map = new THREE.WebGLRenderTarget(512, 512);
+  f.scene.add(lamp);
+  const body = new THREE.Mesh(new THREE.TorusGeometry(), f.ground.material);
+  body.castShadow = true;
+  body.customDistanceMaterial = new THREE.MeshDistanceMaterial();
+  f.scene.add(body);
+  f.programsOf.set(body.customDistanceMaterial, { programs: new Map([['shadow', program(9)]]) });
+  f.programsOf.get(body.customDistanceMaterial).light = undefined;
+  let seen;
+  const render = f.renderer.render;
+  f.renderer.render = function (scene, camera) {
+    if (body.material.isMeshDistanceMaterial) seen = f.renderer.properties.get(body.material).light;
+    return render.call(this, scene, camera);
+  };
+  f.warm.drawNow([body]);
+  assert.equal(seen, lamp, 'a distance material read without its light throws in Three');
 });
