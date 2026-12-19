@@ -1,6 +1,7 @@
 import { CREASED, PLAIN } from '../geometry/garment-tags.js';
 import { FOLD_SLOPES } from '../math/cloth-textures.js';
 import { glslVec3 } from './glsl-literal.js';
+import { WOUNDS } from './figure-wounds.js';
 
 const DEFAULT_GARMENT_FOLDS = {
   hang: [1, 0.3], //      the long folds' texture tiles round the body (once: no fold comes twice) and for each metre up it
@@ -28,6 +29,7 @@ const DEFAULT_GARMENT_KINDS = [
 const DEFAULT_GARMENT_WEAR = {
   dustTint: 'vec3(0.50, 0.48, 0.45)',
   spatterTint: 'vec3(0.18, 0.03, 0.03)',
+  woundTint: 'vec3(0.30, 0.07, 0.07)', // what a wound's blood leaves on cloth and skin: the surface's own shade, darkened and red
   scorchDarken: 0.72,
   catchlightTint: 'vec3(0.96, 0.97, 1.0)',
 };
@@ -35,6 +37,7 @@ const DEFAULT_WEAVE_TONE = 0.76, // the tone of the plain weave (the cloth textu
   DEFAULT_LEATHER = { grain: 0.14, worn: 0.18 },
   DEFAULT_PLATE_WEAR = { face: 0.22, edge: 0.38 },
   DEFAULT_MAIL = { around: 120, up: 210, fade: [0.18, 0.44] }; // links to the circumference and rows per metre
+const WOUND_RUN = 5.0; // how far a wound's blood runs down it, in the wound's sizes
 
 function buildKindExpr(kinds, column) {
   if (!kinds.length) throw new TypeError('garmentShader requires at least one garment kind');
@@ -48,10 +51,14 @@ function buildKindExpr(kinds, column) {
 
 // What the fragment shader declares: the textures; the folds' slopes across the screen (metres of height a pixel), which
 // GARMENT_FOLDS works out and FOLD_RELIEF turns the normal by; and how worn smooth a spot of leather is, for its sheen.
-const FOLD_PARS = `/* glsl */
+// `itemTint` (a figure drawn as itself, never a crowd's): what it holds in its hands takes a tint while it burns, from
+// `uActorBurn` (the fire's colour, and how much of it the item takes), on the vertices skinned to the item bones (`vHeld`).
+// `wounds`: blood where the figure was struck, at the points of `uActorWounds`.
+function foldPars(itemTint, wounds) {
+  return `/* glsl */
 uniform sampler2D uFolds, uCrumple;
 uniform vec4 uActorWear;
-vec2 gFold = vec2(0.0);
+${itemTint ? 'uniform vec4 uActorBurn;\nvarying float vHeld;\n' : ''}${wounds ? `uniform vec4 uActorWounds[${WOUNDS}];\n` : ''}vec2 gFold = vec2(0.0);
 float gWorn = 0.0;
 float gWearRough = 0.0;
 float mailLink(vec2 uv, float row, float aa) {
@@ -60,6 +67,7 @@ float mailLink(vec2 uv, float row, float aa) {
   float radius = length(vec2(x + y * (0.24 - 0.48 * mod(row, 2.0)), y * 0.74));
   return 1.0 - smoothstep(0.052, 0.052 + aa, abs(radius - 0.42));
 }`;
+}
 
 // In the surface's colour (after vSk, the tag, and vL, the point as built, are known): the garment's own weave or smoothness,
 // the folds' slopes, and their shade.
@@ -111,13 +119,45 @@ function garmentFoldsSnippet({ folds, kinds, weaveTone, leather, plateWear, mail
 }
 
 // After the material's own roughness and metalness are known: the garment's, plus progressive sweat/blood/dust/scorch wear.
-function garmentSheenSnippet(kinds) {
+function garmentSheenSnippet(kinds, itemTint) {
   const kindOf = col => buildKindExpr(kinds, col);
   return `/* glsl */
         { float worn = -vSk, kind = floor(worn + 0.001), rough = ${kindOf(4)};
           if (worn > 0.05) { if (rough > 0.0) roughnessFactor = rough - 0.16 * gWorn; metalnessFactor = ${kindOf(5)}; }
-          roughnessFactor = clamp(roughnessFactor + gWearRough, 0.08, 0.99); }`;
+          roughnessFactor = clamp(roughnessFactor + gWearRough, 0.08, 0.99);${itemTint ? ITEM_TINT_SHEEN : ''} }`;
 }
+
+// The blood of a wound: at the point it struck, and running down from it in a streak that narrows and breaks off, both
+// darkening the surface like soaked cloth; gone before it is a pixel or two wide, when it would crawl.
+function woundSnippet(smoothness, wear) {
+  return `/* glsl */
+      if (uActorWounds[0].w > 0.0 && (${smoothness}) < 1.4) {
+        float stain = 0.0, pixel = length(fwidth(vL));
+        for (int i = 0; i < ${WOUNDS}; i++) {
+          vec4 wound = uActorWounds[i];
+          if (wound.w <= 0.0) break;
+          vec3 dv = vL - wound.xyz;
+          float blob = 1.0 - smoothstep(wound.w * 0.5, wound.w, length(dv));
+          float down = wound.xyz.y - vL.y, along = clamp(down / (wound.w * ${WOUND_RUN.toFixed(1)}), 0.0, 1.0);
+          float ragged = texture2D(uCrumple, vec2(0.37 * wound.x + 0.61 * wound.z + 0.5, vL.y * 6.0 + wound.y)).g;
+          float width = wound.w * (0.5 - 0.3 * along) * (0.6 + 0.8 * ragged);
+          float streak = step(0.0, down) * (1.0 - smoothstep(width * 0.4, width, length(dv.xz))) * (1.0 - smoothstep(0.4, 1.0, along));
+          stain = max(stain, max(blob, streak) * (1.0 - smoothstep(wound.w * 0.12, wound.w * 0.4, pixel)));
+        }
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${vec3Expr(wear.woundTint)}, stain);
+        gWearRough -= 0.3 * stain;
+      }`;
+}
+
+// What the figure holds, alight: its surface takes the fire's colour in proportion to how much it burns.
+const ITEM_TINT_COLOUR = `/* glsl */
+      { float lit = vHeld * uActorBurn.w;
+        if (lit > 0.001) diffuseColor.rgb *= mix(vec3(1.0), uActorBurn.rgb, lit); }`;
+
+// An item that burns with a dark fire is soot and not polished metal: it keeps little of either.
+const ITEM_TINT_SHEEN = `/* glsl */
+          { float lit = vHeld * uActorBurn.w;
+            if (lit > 0.001) { metalnessFactor *= 1.0 - 0.75 * lit; roughnessFactor = mix(roughnessFactor, 0.58, lit); } }`;
 
 // Progressive per-actor dust (x), sweat sheen (y), blood spatter (z), and scorch soot (w) accumulated across a scene.
 // On patterned bare skin (patternMask > 0), heavy cloth-crumple spatter blobs and wet-gloss drops are attenuated so body markings stay legible.
@@ -174,6 +214,8 @@ function garmentShader({
   plateKind = 5,
   wear = {},
   patternMask = '0.0',
+  itemTint = false,
+  wounds = false,
 } = {}) {
   const sampleArea = (textureSize * textureSize).toFixed(1);
   const weaveScale = typeof scale === 'number' ? scale.toFixed(4) : scale;
@@ -183,7 +225,7 @@ function garmentShader({
   const resolvedPlate = { ...DEFAULT_PLATE_WEAR, ...plateWear };
   const resolvedMail = { ...DEFAULT_MAIL, ...mail };
   return {
-    declarations: FOLD_PARS,
+    declarations: foldPars(itemTint, wounds),
     color: `/* glsl */
       { float sk = clamp(${smoothness}, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.14 + 0.12 * tx.g), sk); gH = mix(gH, 0.5, sk); }
       gH = mix(gH, 0.5, smoothstep(0.15, 0.45, length(fwidth(vViewPosition)) * ${weaveScale} * ${threads.toFixed(1)}));
@@ -199,10 +241,12 @@ function garmentShader({
         plateKind,
         sampleArea,
       })}
-      ${actorWearSnippet(smoothness, resolvedWear, patternMask)}`,
+      ${actorWearSnippet(smoothness, resolvedWear, patternMask)}
+      ${wounds ? woundSnippet(smoothness, resolvedWear) : ''}
+      ${itemTint ? ITEM_TINT_COLOUR : ''}`,
     normal: FOLD_RELIEF,
     roughness: `roughnessFactor = mix(mix(roughnessFactor, 0.56, clamp(${smoothness}, 0.0, 1.0)), 0.06, clamp(${smoothness} - 1.0, 0.0, 1.0));`,
-    metalness: garmentSheenSnippet(kinds),
+    metalness: garmentSheenSnippet(kinds, itemTint),
     emissive: cornealCatchlightSnippet(smoothness, resolvedWear),
   };
 }
