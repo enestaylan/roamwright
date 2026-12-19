@@ -271,11 +271,17 @@ export function createPipelineWarmup({
     if (warmRange) geometry.setDrawRange(warmRange.start, warmRange.count);
     const shown = hidden ? showPath(object, rootScene) : 0;
     const ownMaterial = object.material;
-    if (material) object.material = material;
+    const fog = rootScene.fog;
+    if (material) {
+      // a shadow material, drawn as Three's shadow pass draws it: with no scene, so with no fog (its program differs by fog)
+      object.material = material;
+      rootScene.fog = null;
+    }
     try {
       drawIntoPixel(into, () => renderer.render(rootScene, view));
     } finally {
       object.material = ownMaterial;
+      rootScene.fog = fog;
       for (let i = 0; i < shown; i++) shownOnPath[i].visible = false;
       if (warmRange) geometry.setDrawRange(prevStart, prevCount);
       view.layers.mask = viewMask;

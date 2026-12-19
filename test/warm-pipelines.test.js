@@ -62,6 +62,7 @@ function mockRenderer(programsOf) {
       this.renders.push({
         drawn,
         materials: drawn.map(object => object.material),
+        fog: scene.fog,
         lights,
         culled: drawn.map(object => object.frustumCulled),
         target,
@@ -560,6 +561,7 @@ test('drawNow draws hidden objects and their shadows into a pixel at once, puts 
   f.scene.add(member);
   const depth = program(9);
   f.programsOf.set(body.customDepthMaterial, { programs: new Map([['shadow', depth]]) });
+  f.scene.fog = new THREE.FogExp2(0xffffff, 0.01);
   const loose = new THREE.Mesh(new THREE.ConeGeometry(), f.ground.material); // in no scene: no lights to draw it with
   const kept = f.warm.drawNow([member, loose]);
   assert.equal(f.renderer.renders.length, 2, 'the body and its shadow, handed over at once without waiting on a fence');
@@ -572,6 +574,8 @@ test('drawNow draws hidden objects and their shadows into a pixel at once, puts 
   assert.equal(colour.shadowAuto, false, 'no live shadow map drawn');
   assert.deepEqual(shadow.drawn, [body]);
   assert.equal(shadow.materials[0], body.customDepthMaterial, 'in the material the shadow pass draws it with');
+  assert.equal(colour.fog, f.scene.fog, "the colour drawn in the scene's fog");
+  assert.equal(shadow.fog, null, 'the shadow with none, as the pass draws it with no scene');
   assert.equal(body.customDepthMaterial.side, THREE.DoubleSide, 'set as the shadow pass sets it');
   assert.notEqual(shadow.target, f.sun.shadow.map, 'nothing of the live map is written');
   assert.deepEqual([shadow.target.width, shadow.target.height], [1, 1]);
@@ -582,6 +586,7 @@ test('drawNow draws hidden objects and their shadows into a pixel at once, puts 
   assert.equal(member.visible, false);
   assert.equal(body.visible, false);
   assert.equal(body.material, f.ground.material);
+  assert.ok(f.scene.fog.isFogExp2);
   assert.equal(body.layers.mask, 1);
   assert.equal(f.sun.layers.mask, 1);
   assert.equal(f.renderer.getRenderTarget(), null);
