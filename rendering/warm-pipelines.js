@@ -27,6 +27,7 @@ import { createPixelDrawer, vertexLayoutKey as vertexLayout } from './pixel-draw
 import {
   createShadowPixelTargets,
   offerHiddenDraws,
+  lendLight,
   linkedPrograms,
   programIds,
   showHiddenPath,
@@ -143,9 +144,8 @@ export function createPipelineWarmup({
     runIntoPixel(into, draw);
   }
 
-  // Hands the card one scene object into a pixel of the target, with the view and the scene's lights lent to the warm
-  // layer for the length of the draw, and everything put back after it. An item of `drawNow` may also be hidden (it and its
-  // hidden ancestors are shown for the draw), be drawn in another material (its shadow's) and into another target.
+  // Hands the card one scene object into a pixel of the target, the scene's lights lent to the warm layer for the draw and
+  // everything put back. A `drawNow` item may be hidden (shown for the draw), in another material (a shadow's, for its `light`).
   function handOverObject(item) {
     const { object, view, rootScene = scene, hidden = false, material = null } = item;
     if (!warmable(object)) return false;
@@ -181,10 +181,8 @@ export function createPipelineWarmup({
     const fog = rootScene.fog;
     if (material) {
       // a shadow material, drawn as Three's shadow pass draws it: with no scene, so with no fog (its program differs by fog)
-      object.material = material;
+      object.material = lendLight(renderer, material, item.light);
       rootScene.fog = null;
-      // a point light's distance material reads the light it draws for off its properties, as the shadow pass sets it
-      if (material.isMeshDistanceMaterial && item.light) renderer.properties.get(material).light = item.light;
     }
     try {
       const draw = () => renderer.render(rootScene, view);

@@ -168,6 +168,20 @@ export function shadowPassMaterial(renderer, object, point) {
 }
 
 /**
+ * Sets the light a point light's distance material draws for on its properties, as the shadow pass does before it draws (the
+ * material reads the light's position and shadow camera range, and throws with none).
+ *
+ * @param {THREE.WebGLRenderer} renderer The renderer whose material properties are set.
+ * @param {THREE.Material} material The shadow material.
+ * @param {THREE.Light} [light] The light it is drawn for.
+ * @returns {THREE.Material} `material`.
+ */
+export function lendLight(renderer, material, light) {
+  if (material.isMeshDistanceMaterial && light) renderer.properties.get(material).light = light;
+  return material;
+}
+
+/**
  * Offers `drawNow` one draw per (target formats, programs, vertex layout) of the objects under `roots` the view shows, hidden
  * or not, and, for those that cast, one per shadow pass of `passes`. Objects still linking a program are passed over.
  *
