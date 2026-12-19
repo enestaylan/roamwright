@@ -26,6 +26,7 @@ import {
 } from '../geometry/window-dress.js';
 import { ROUND_TOWER } from '../geometry/house-kit-frame.js';
 import { createTownHouses } from '../geometry/town-houses.js';
+import { facadeColorGLSL } from '../rendering/surface-snippets.js';
 
 const shapes = createUnitShapes();
 
@@ -501,6 +502,46 @@ test("a far wall's dressing carries its windows' round heads, its ground storey'
   assert.equal(unpackFarDress(kit.farDress({ ...base, style: 'plain' })).foot, DRESS_FOOT.walls);
   assert.equal(unpackFarDress(kit.farDress({ ...base, boarded: true })).boarded, true);
   assert.equal(unpackFarDress(kit.farDress({ ...base, boarded: true, arch: true })).boarded, false, 'no boards over a carriage arch');
+});
+
+test("a wooden house's far wall is dressed as the planks its near body lays, and no other house's is", () => {
+  const styles = { wood: { ...STYLE, material: 'wood' }, stone: { ...STYLE, material: 'stone' }, plain: { ...STYLE } };
+  const kit = createHouseKit({ shapes, styles });
+  const house = style => court({ form: 'gable', style, party: [0, 0, 0], shop: undefined, doorK: undefined });
+  assert.deepEqual(unpackFarDress(kit.farDress(house('wood'), 0, 0)), {
+    ...unpackFarDress(kit.farDress(house('wood'), 0, 0)),
+    wood: true,
+    planks: true,
+  });
+  for (const style of ['stone', 'plain']) {
+    const far = unpackFarDress(kit.farDress(house(style), 0, 0));
+    assert.deepEqual([far.wood, far.planks], [false, false], style);
+  }
+  // a wooden house of rubble stone is rubble to the eaves; framed upper storeys stand on a rubble ground storey in planks
+  const rubble = { ...house('wood'), rubble: true };
+  assert.equal(unpackFarDress(kit.farDress(rubble, 0, 0)).planks, false);
+  assert.equal(unpackFarDress(kit.farDress({ ...rubble, timber: true }, 0, 0)).planks, true);
+  assert.equal(unpackFarDress(packFarDress({ key: 1, planks: true })).planks, true);
+  // the facade reads that bit as planks, boards 0.42 m wide as the kit's planks texture at its usual scale lays them
+  const glsl = facadeColorGLSL({
+    scale: '0.14',
+    gain: '1.75',
+    base: '2.2',
+    windows: '1.0',
+    gas: '0.0',
+    storey: '3.0',
+    timber: '0.0',
+    windowW: '0.0',
+    windowH: '0.0',
+  });
+  assert.match(glsl, /\(dW >> 22u\) & 1u\) == 1u\) \{ \/\/ a wooden house's walls are planks/);
+  assert.match(glsl, /along \/ 0\.42/);
+  assert.match(glsl, /plankTone \/ max\(tx \* 1\.75/);
+  assert.match(
+    glsl,
+    /vec3 shc = body \? dShut \* own \* vec3\(0\.78, 0\.62, 0\.46\)/,
+    "a body house's shutters are kit wood: the colour given them, warmed as the wood warms it",
+  );
 });
 
 test('a boarded front nails planks over its door and the windows its rolls board, near as the far wall reads them', () => {

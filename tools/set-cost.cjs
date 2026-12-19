@@ -10,18 +10,49 @@
 //   const ok = await runSetCost(driver, { defaultAddress: 'location/harbour', argv: process.argv.slice(2) });
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+const { formatHeldFrames, measuredWindows, nameHeldDraws, readHeldTrace, summarizeHeldFrames } = require('./trace-held.cjs');
+const { formatPipelines, watchPipelines } = require('./pipeline-watch.cjs');
+const { loadRenewShaders, renewalFlags, saltFor } = require('./shader-renewal.cjs');
+
+// What --trace records: the page's main thread, compositor and frames, V8's collections, and the GPU process's own work
+// (ANGLE's calls, the command buffer service), so a held frame can be followed into the process that held it.
+const TRACE_CATEGORIES = [
+  'devtools.timeline',
+  'disabled-by-default-devtools.timeline',
+  'disabled-by-default-devtools.timeline.frame',
+  'disabled-by-default-v8.cpu_profiler',
+  'disabled-by-default-v8.gc',
+  'v8.execute',
+  'blink',
+  'blink.user_timing',
+  'cc',
+  'viz',
+  'gpu',
+  'gpu.angle',
+  'disabled-by-default-gpu.service',
+  'toplevel',
+];
+
 /**
- * Parses CLI arguments `[address[,address2,...]] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>] [--compare=<addr:id,id;...>]`
- * for `runSetCost`.
+ * Parses CLI arguments `[address[,address2,...]] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>]
+ * [--trace-commands] [--watch-pipelines] [--fresh[=<n>]] [--parallel] [--compare=<addr:id,id;...>]` for `runSetCost`.
  * Comma-separated addresses share one browser launch and context. Listed ids are raised in the order listed; otherwise
  * `--order` picks the order of the declared sets: as declared, the last first, or shuffled by a numeric seed.
+ * `--trace-commands` (with `--trace`) has the GPU process trace every GL command it runs; `--watch-pipelines` names the
+ * native pipelines each raise draws first (pipeline-watch.cjs) and, with both, the draw each held frame's GPU wait sat in.
+ * `--fresh[=<n>]` and `--parallel` are shader-renewal.cjs's: every page's shaders new to the driver, so each pipeline is
+ * built as on a first visit, not taken from the cache earlier runs (or other browsers) left.
  *
  * @param {string[]} argv Raw CLI arguments (excluding `node` and script path).
  * @param {string} [defaultAddress=''] Fallback address when none is passed.
  * @returns {{ address: string, addresses: string[], only: string[], spaces: string[], order: string, trace: string,
- *   compare: Array<{ address: string, only: string[] }> }}
+ *   traceCommands: boolean, watchPipelines: boolean, renewal: { fresh: boolean, start: number|undefined, parallel: boolean }, compare: Array<{ address: string, only: string[] }> }}
  */
 function parseSetCostArgs(argv, defaultAddress = '') {
+  const { fresh, start, parallel, rest } = renewalFlags(argv);
+  argv = rest;
   const flag = name => argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? '';
   const [addressRaw = defaultAddress, onlyRaw = ''] = argv.filter(arg => !arg.startsWith('--'));
   const addresses = addressRaw ? addressRaw.split(',').filter(Boolean) : [];
@@ -52,6 +83,9 @@ function parseSetCostArgs(argv, defaultAddress = '') {
     spaces: spaceRaw ? spaceRaw.split(',').filter(Boolean) : [],
     order: flag('order') || 'declared',
     trace: flag('trace'),
+    traceCommands: argv.includes('--trace-commands'),
+    watchPipelines: argv.includes('--watch-pipelines'),
+    renewal: { fresh, start, parallel },
     compare,
   };
 }
@@ -70,9 +104,14 @@ function parseSetCostArgs(argv, defaultAddress = '') {
  */
 function formatSetCostReport(rows, { address = '', limitMs = 40 } = {}) {
   const sorted = [...rows].sort((a, b) => b.ms - a.ms);
-  const lines = sorted.map(r => {
+  const lines = sorted.flatMap(r => {
     const why = r.error ? '  THREW ' + r.error : r.timedOut ? '  TIMED OUT' : r.stood ? '' : '  (not fetched)';
-    return `${String(r.ms).padStart(5)} ms longest frame, raised in ${String(r.took).padStart(5)} ms  ${r.id}${why}${r.ms > limitMs ? '  HELD' : ''}${r.unwarmed?.length ? '  UNWARMED' : ''}`;
+    const built = r.pipelines == null ? '' : `  ${r.pipelines.length} new pipelines`;
+    return [
+      `${String(r.ms).padStart(5)} ms longest frame, raised in ${String(r.took).padStart(5)} ms  ${r.id}${why}${r.ms > limitMs ? '  HELD' : ''}${r.unwarmed?.length ? '  UNWARMED' : ''}${built}`,
+      ...(r.heldPipelines?.length ? ['  new pipelines drawn in its held frames:', ...formatPipelines(r.heldPipelines)] : []),
+      ...(r.pipelines?.length ? ['  new pipelines drawn while it rose (ms from the raise):', ...formatPipelines(r.pipelines)] : []),
+    ];
   });
   const held = sorted.filter(r => r.ms > limitMs),
     timedOut = sorted.filter(r => r.timedOut && !r.error),
@@ -153,14 +192,14 @@ function formatSetCompareReport(results, { limitMs = 40 } = {}) {
 async function measureAddress(
   driver,
   page,
-  { base, address, only, spaces, order, settleMs, pauseMs, closeCardSelector, timeoutMs, freshBlank = false },
+  { base, address, only, spaces, order, settleMs, pauseMs, closeCardSelector, timeoutMs, freshBlank = false, markOverMs = 0, limitMs = 40 },
 ) {
   const { contract: debug, enter, routeUrl } = driver;
   if (freshBlank) await page.goto('about:blank');
   // Avoid cache-busting query timestamps across lands so the browser keeps HTTP, V8 bytecode and shader caches warm.
   await enter(page, routeUrl(address, { base, bust: false }), { waitUntil: 'domcontentloaded', direct: true });
   return page.evaluate(
-    async ({ d, filter, spaceIds, settle, pause, closeSel, deadline, order }) => {
+    async ({ d, filter, spaceIds, settle, pause, closeSel, deadline, order, markOver, limit }) => {
       const g = window[d];
       const wait = ms => new Promise(r => setTimeout(r, ms));
       const frame = () => new Promise(requestAnimationFrame);
@@ -232,7 +271,8 @@ async function measureAddress(
       const measure = async (id, raise, suffix = '') => {
         await waitSmooth(Math.min(32, pause), pause, 3);
         const childCount = land && g.space === land ? land.group.children.length : 0;
-        let last = await frame();
+        let last = await frame(),
+          before = last;
         let longest = 0;
         let going = true;
         let error = null;
@@ -243,6 +283,10 @@ async function measureAddress(
         addEventListener('error', onError);
         addEventListener('unhandledrejection', onError);
         const began = performance.now();
+        const watch = window.__pipelines,
+          heldPipelines = new Set(),
+          drawLogs = [];
+        watch?.logDraws(true);
         let stood = false;
         const raised = Promise.resolve()
           .then(raise)
@@ -255,6 +299,18 @@ async function measureAddress(
           while (going && !error && performance.now() - began < deadline) {
             const t = await frame();
             longest = Math.max(longest, t - last);
+            // Under --trace, name each held frame in the trace (trace-held.cjs reads these windows), with its start in
+            // Unix seconds so it can be laid beside a record of the host's load.
+            const heldName = `held-frame ${id}${suffix} ${Math.round(t - last)} ms at ${((performance.timeOrigin + last) / 1000).toFixed(2)}`;
+            if (markOver > 0 && t - last > markOver) performance.measure(heldName, { start: last, end: t });
+            // Under --watch-pipelines, the pipelines first drawn from the frame before a held frame until it ended: the GPU
+            // process runs a frame's draws after the page issued them, so a draw that holds it holds the next frame the page sees.
+            if (watch && t - last > limit) {
+              for (const e of watch.since(before - 5)) if (e.at <= t) heldPipelines.add(e);
+              // the frames just drawn, each draw named, for a trace of the GPU process's commands to name the one that held it
+              if (markOver > 0) drawLogs.push({ name: heldName, last, frames: watch.recent() });
+            }
+            before = last;
             last = t;
           }
           if (!going) await raised;
@@ -263,6 +319,12 @@ async function measureAddress(
           removeEventListener('unhandledrejection', onError);
         }
         const row = { id: id + suffix, ms: Math.round(longest), took: Math.round(performance.now() - began), stood };
+        if (watch) {
+          row.pipelines = watch.since(began).map(e => ({ ...e, at: Math.round(e.at - began) }));
+          row.heldPipelines = [...heldPipelines].map(e => ({ ...e, at: Math.round(e.at - began) }));
+          if (drawLogs.length) row.drawLogs = drawLogs;
+          watch.logDraws(false);
+        }
         if (land && g.space === land) {
           const unwarmed = [],
             seen = new Set();
@@ -333,6 +395,8 @@ async function measureAddress(
       closeSel: closeCardSelector,
       deadline: timeoutMs,
       order,
+      markOver: markOverMs,
+      limit: limitMs,
     },
   );
 }
@@ -357,13 +421,33 @@ async function runSetCost(
   driver,
   { argv = [], defaultAddress = '', limitMs = 40, settleMs = 4000, pauseMs = 600, closeCardSelector = '#card-x', timeoutMs = 60000 } = {},
 ) {
-  const { chromium, shell, BASE, GPU, env, applyStorage, printLog, closeBrowser } = driver;
-  const { addresses, only, spaces, order, trace, compare } = parseSetCostArgs(argv, defaultAddress);
-  const browser = await chromium.launch({ executablePath: shell, ...GPU });
+  const { chromium, shell, BASE, OUT, GPU, env, applyStorage, printLog, closeBrowser } = driver;
+  const {
+    addresses,
+    only,
+    spaces,
+    order,
+    trace,
+    traceCommands,
+    watchPipelines: watching,
+    renewal,
+    compare,
+  } = parseSetCostArgs(argv, defaultAddress);
+  // --fresh: each page's shaders under a salt no earlier page had, so the driver builds every pipeline as on a first visit
+  const renewShaders = renewal.fresh || renewal.parallel ? await loadRenewShaders() : null;
+  let pages = 0;
+  // A relative trace goes to the driver's output folder, which a remote runner brings back.
+  const tracePath = trace ? path.resolve(OUT || '.', trace) : '';
+  // --trace-commands has the GPU process trace every GL command it runs, so a held frame names the command it waited in.
+  const launch = traceCommands && tracePath ? { ...GPU, args: [...(GPU.args ?? []), '--enable-gpu-service-tracing'] } : GPU;
+  const browser = await chromium.launch({ executablePath: shell, ...launch });
   try {
     const newBoundPage = async () => {
       const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
       await applyStorage(ctx, { quality: 'high', muted: '1' });
+      if (watching) await ctx.addInitScript(watchPipelines, { debugName: driver.contract, mark: !!tracePath });
+      if (renewShaders)
+        await ctx.addInitScript(renewShaders, { salt: renewal.fresh ? saltFor(renewal, pages++) : 0, parallel: renewal.parallel });
       const page = await ctx.newPage();
       page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 200)));
       return page;
@@ -425,24 +509,14 @@ async function runSetCost(
 
     const page = await newBoundPage();
     let anyFailed = false;
+    const drawLogs = [];
     for (let i = 0; i < addresses.length; i++) {
       const addr = addresses[i];
       if (addresses.length > 1) console.log(`--- ${addr} ---`);
-      if (trace && i === 0) {
-        await browser.startTracing(page, {
-          path: trace,
-          screenshots: false,
-          categories: [
-            'devtools.timeline',
-            'disabled-by-default-devtools.timeline',
-            'disabled-by-default-devtools.timeline.frame',
-            'disabled-by-default-v8.cpu_profiler',
-            'v8.execute',
-            'blink',
-            'gpu',
-            'toplevel',
-          ],
-        });
+      if (tracePath && i === 0) {
+        fs.mkdirSync(path.dirname(tracePath), { recursive: true });
+        const categories = traceCommands ? [...TRACE_CATEGORIES, 'gpu.decoder', 'disabled-by-default-gpu.decoder'] : TRACE_CATEGORIES;
+        await browser.startTracing(page, { path: tracePath, screenshots: false, categories });
       }
       const rows = await measureAddress(driver, page, {
         base: BASE,
@@ -455,10 +529,24 @@ async function runSetCost(
         closeCardSelector,
         timeoutMs,
         freshBlank: i > 0,
+        markOverMs: tracePath ? limitMs : 0,
+        limitMs,
       });
-      if (trace && i === addresses.length - 1) {
+      for (const r of rows) if (r.drawLogs) drawLogs.push(...r.drawLogs.splice(0));
+      if (tracePath && i === addresses.length - 1) {
         await browser.stopTracing();
-        console.log(`trace written to ${trace}`);
+        console.log(`trace written to ${tracePath}`);
+        const events = await readHeldTrace(tracePath);
+        for (const line of formatHeldFrames(summarizeHeldFrames(events))) console.log(line);
+        if (drawLogs.length) {
+          // each log is laid on the trace by its held window
+          const at = new Map(measuredWindows(events).map(w => [w.name, w.ts]));
+          const logs = drawLogs.filter(l => at.has(l.name)).map(l => ({ ...l, ts: at.get(l.name) }));
+          for (const d of nameHeldDraws(events, logs))
+            console.log(
+              `trace: the GPU process ran ${d.call} for ${d.ms} ms${d.cpuMs == null ? '' : ` (cpu ${d.cpuMs} ms)`}: ${d.draw ? `frame ${d.frame}'s draw ${d.place}: ${d.draw}` : `draw ${d.place} of a frame not in the page's logs`}`,
+            );
+        }
       }
       if (order !== 'declared' && !only.length)
         console.log(

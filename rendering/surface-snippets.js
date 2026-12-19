@@ -8,7 +8,7 @@
 
 import { HOUSE_PALETTE } from '../geometry/house-kit-palette.js';
 import { DRESS_SHAPE, shareStep } from '../geometry/window-dress.js';
-import { boardedFrontGLSL, groundStoreyGLSL } from './facade-body-dress.js';
+import { boardedFrontGLSL, groundStoreyGLSL, plankWallGLSL, WOOD_TONE } from './facade-body-dress.js';
 import { courtyardWindowsGLSL } from './facade-courtyard.js';
 import { PANE } from './facade-glass-material.js';
 import { drumWindowsGLSL } from './facade-drum.js';
@@ -33,7 +33,7 @@ const shareGLSL = p => `${shareStep(p)}.0`;
  * dresses its windows as that house builds them: a courtyard house's bays, or a body house's columns with its own skipped
  * windows, door (in the middle, or a loading bay's cart door with a loft door over it), shop, carriage arch, window size,
  * glazing bars, shutters in its colour, curtains (each its cloth's own colour, not the wall's), lamps, round-headed windows, a
- * ground storey of stone or rubble under walls of another material, and a boarded front; a round tower's drum (the dressing's
+ * ground storey of stone or rubble under walls of another material, a wooden house's walls of planks, and a boarded front; a round tower's drum (the dressing's
  * `shape`) lays them round itself where its near build turns them to (facade-drum.js); an undressed wall (all zeros) keeps a
  * grid of its own.
  *
@@ -169,6 +169,7 @@ export function facadeColorGLSL({
       diffuseColor.rgb *= tx * ${gain};
       if (bw.y < 0.5) {
         diffuseColor.rgb *= 1.0 - 0.36 * smoothstep(2.4, 0.0, wy);                               // grime rising from the street
+${plankWallGLSL(gain)}
 ${groundStoreyGLSL}
         // the window columns: as a near house lays them where the district's windows are known (as many as fit, a window and 1.2 m
         // of wall each, spread evenly over the face), else every 2.5 m from the middle; gx counts them, the frame's posts at its whole numbers
@@ -245,7 +246,7 @@ ${drumWindowsGLSL}
           ${interiorBlock}
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.15, 0.11, 0.08), munt);
           diffuseColor.rgb *= 1.0 + frame * 0.26 + sill * 0.34 + dframe * 0.24;
-          vec3 shc = body ? dShut * own : mix(vec3(0.09, 0.2, 0.18), vec3(0.28, 0.1, 0.08), step(0.5, fract(vSeed * 5.3)));
+          vec3 shc = body ? dShut * own * ${glslVec3(WOOD_TONE)} : mix(vec3(0.09, 0.2, 0.18), vec3(0.28, 0.1, 0.08), step(0.5, fract(vSeed * 5.3)));
           diffuseColor.rgb = mix(diffuseColor.rgb, shc * (0.78 + 0.22 * step(0.5, fract(wc.y * 3.0))), shut); gGlass *= 1.0 - shut;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.075, 0.045) * (0.75 + 0.25 * step(0.5, fract(wuv.x * 3.2))), door);
           gH += frame * 0.3 + sill * 0.45 + shut * 0.2 + dframe * 0.3 - (open + door) * 0.5;

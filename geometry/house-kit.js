@@ -276,6 +276,8 @@ export function createHouseKit({
       doorBay: choice.doorCol,
       shop: choice.shop && !arch,
       wood: st.material === 'wood',
+      // kitBody lays a wooden house's storeys in the kit's wood, but a rubble house's in rubble stone unless its upper storeys are framed
+      planks: st.material === 'wood' && (!house.rubble || !!o.timber),
       // a face a neighbour covers to the body's top has no windows (kitBody leaves out each storey it covers)
       blank: (o.party ?? []).reduce((bits, c, f) => (c > h - 0.4 ? bits | (2 << f) : bits), 0),
       shareA: o.sideSkip ?? 0.4,

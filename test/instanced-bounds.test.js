@@ -63,18 +63,30 @@ test('computeInstancedBox and computeInstancedSphere carry a projective matrix a
 test('computeInstancedBox reads the matrices faster than Three.js copies them', () => {
   const ours = scatter(40000),
     theirs = scatter(40000);
-  // the best of five, in the thread's own time (process.cpuUsage), so a Mac busy with other work does not decide it
-  const time = work => {
-    let best = Infinity;
-    for (let k = 0; k < 5; k++) {
-      const t = process.cpuUsage();
-      work();
-      const { user, system } = process.cpuUsage(t);
-      best = Math.min(best, (user + system) / 1000);
-    }
-    return best;
+  // The thread's own time (process.threadCpuUsage), never the wall clock or the process's time: a Mac busy with other work
+  // only lengthens a round's wall-clock time, and a collection on another thread is not this work.
+  const spent = (from, to) => (to.user - from.user + to.system - from.system) / 1000;
+  const timed = work => {
+    const from = process.threadCpuUsage();
+    work();
+    return spent(from, process.threadCpuUsage());
   };
-  const fast = time(() => (computeInstancedBox(ours), computeInstancedSphere(ours))),
-    slow = time(() => (theirs.computeBoundingBox(), theirs.computeBoundingSphere()));
-  assert.ok(fast < slow, `ours ${fast.toFixed(2)} ms, Three's ${slow.toFixed(2)} ms`);
+  const fast = () => (computeInstancedBox(ours), computeInstancedSphere(ours)),
+    slow = () => (theirs.computeBoundingBox(), theirs.computeBoundingSphere());
+  // Both run once untimed (first-run compilation is not the reading), then in the same round, the side timed first
+  // alternating: a core that changes speed between the two then favours neither. The best of five rounds is kept for each.
+  fast();
+  slow();
+  let oursBest = Infinity,
+    theirsBest = Infinity;
+  for (let round = 0; round < 5; round++) {
+    if (round % 2) {
+      theirsBest = Math.min(theirsBest, timed(slow));
+      oursBest = Math.min(oursBest, timed(fast));
+    } else {
+      oursBest = Math.min(oursBest, timed(fast));
+      theirsBest = Math.min(theirsBest, timed(slow));
+    }
+  }
+  assert.ok(oursBest < theirsBest, `ours ${oursBest.toFixed(2)} ms, Three's ${theirsBest.toFixed(2)} ms of the thread's own time`);
 });

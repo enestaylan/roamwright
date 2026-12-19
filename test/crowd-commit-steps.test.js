@@ -110,35 +110,43 @@ test('appendCrowdSteps gives up, touching nothing more, when the batches are reb
 
 test('batchCrowdsPaced keeps every stretch between two frames within a frame while a set joins a town', async () => {
   const BUDGET_MS = 16; // a frame at 60 Hz: no step of the plan, the upload or the commit may take it whole
+  // The thread's own time (process.threadCpuUsage): what a stretch of work costs the thread that holds the frame. The
+  // breather's clock and the measure of each stretch read it, as a free core would, so a Mac busy with other work (which only
+  // lengthens a stretch's wall-clock time) never decides it.
+  const NONE = { user: 0, system: 0 };
+  const spentMs = (from, to) => (to.user - from.user + to.system - from.system) / 1000;
+  const threadMs = () => spentMs(NONE, process.threadCpuUsage());
   async function join() {
     const { manager, crowds } = townAndSet(20000, 12000);
-    let last = 0,
+    let last = process.threadCpuUsage(),
       frames = 0,
       longest = 0;
-    // a phone's breather: the stretch of work since the last frame given back is timed at each
+    // a phone's breather: the stretch of work since the last frame given back is measured at each
     const breathe = createBreather({
       budgetMs: RAISE_SLICE_MS.performance,
+      clock: threadMs,
       yieldFrame: async () => {
-        longest = Math.max(longest, performance.now() - last);
+        const now = process.threadCpuUsage();
+        longest = Math.max(longest, spentMs(last, now));
+        last = now;
         frames++;
-        last = performance.now();
       },
     });
     const lifecycle = createCrowdLifecycle({ batchManager: manager, crowds });
     lifecycle.prepareCrowds(); // the far figures and their walks, made when the land was shaped, before any set rises
     const people = manager.batches.people;
-    last = performance.now();
+    last = process.threadCpuUsage();
     await lifecycle.batchCrowdsPaced(breathe, 1000);
-    longest = Math.max(longest, performance.now() - last);
+    longest = Math.max(longest, spentMs(last, process.threadCpuUsage()));
     assert.equal(manager.batches.people, people + 12000);
     assert.equal(manager.batches.groupCount, 2);
     manager.dropCrowdBatches();
     return { frames, longest };
   }
-  // The same join three times: the shortest of the three longest stretches is the work's own, as a collection of garbage or a
-  // busy Mac lengthens one stretch of one run, never all three.
+  // The same join three times: the shortest of the three longest stretches is the work's own, as a collection on the thread
+  // lengthens one stretch of one run, never all three.
   const runs = [await join(), await join(), await join()],
     longest = Math.min(...runs.map(r => r.longest));
   assert.ok(runs[0].frames >= 6, `${runs[0].frames} frames given back: one after each step of the commit, and the grown pose rows' copy`);
-  assert.ok(longest < BUDGET_MS, `the longest stretch without a frame given back took ${longest.toFixed(1)} ms`);
+  assert.ok(longest < BUDGET_MS, `the longest stretch without a frame given back took ${longest.toFixed(1)} ms of the thread's own time`);
 });
