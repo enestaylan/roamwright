@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import { extractFigureParts } from '../motion/cast-actors.js';
+import { growWarpKnobs } from '../motion/figure-warp.js';
 import { disposeMeshRoots, drawnGeometry } from './dispose-meshes.js';
 import { FAR_BODY, NEAR_BODY, pending } from '../runtime/figure-orders.js';
 import { FIGURE_HEIGHT, NO_SKIN, RIDER } from './figure-skeleton.js';
@@ -302,6 +303,7 @@ export function createCastStage({
       }
       const wasVisible = a.group.visible;
       raiseActor(a, true);
+      growWarpKnobs(a); // hidden, so the warm below uploads them and builds their pipeline
       a.group.visible = false;
       fresh.push([a, wasVisible]);
     }
