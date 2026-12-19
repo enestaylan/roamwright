@@ -9,13 +9,38 @@ import { C, TRS } from '../geometry/primitives.js';
  * @param {object} o
  * @param {{value: number}} o.uTime - The clock's uniform, in seconds.
  * @param {{value: THREE.Vector3}} o.uWind - The wind's uniform: x and y the way it blows (any length), z its strength 0..1.
- * @returns {{reedModels: Function, meshReedBeds: Function}} `reedModels(random)`: `{ geo, far, mat }`, the clump near
+ * @returns {{reedMaterial: Function, reedModels: Function, meshReedBeds: Function}} `reedMaterial()`: the material that sways the
+ *   clumps (each call makes one; all share a program); `reedModels(random)`: `{ geo, far, mat }`, the clump near
  *   and coarse (about 1.7 m tall at most) and the material that sways them; `meshReedBeds(group, beds, models)`: a near and a
  *   far instanced mesh to each bed of `[x, y, z, size, turn, shade]` rows, added to `group`, and the cells
  *   `{ mesh, lo, full, cx, cz, r }` for a level of detail.
  */
 export function createReeds({ uTime, uWind }) {
   const colour = new THREE.Color();
+
+  // The material that sways the clumps in the wind. Every one made shares one program, so a world may make it alone to warm that
+  // program's pipeline in the layouts it draws clumps in, before any bed is raised.
+  function reedMaterial() {
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.91, side: THREE.DoubleSide });
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.uTime = uTime;
+      sh.uniforms.uWind = uWind;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform vec3 uWind;').replace(
+        '#include <begin_vertex>',
+        `/* glsl */
+  #include <begin_vertex>
+          vec3 root = instanceMatrix[3].xyz;
+          vec2 down = uWind.xy / max(length(uWind.xy), 0.01);                                   // the way the one wind blows
+          vec2 gust = down * (0.22 + 0.2 * uWind.z + 0.2 * sin(uTime * 1.74 + root.x * 0.18 + root.z * 0.15));
+          float flutter = 0.038 * sin(uTime * 4.2 + root.z * 0.47 + position.x * 8.3);
+          vec2 wind = gust + vec2(flutter, -flutter);
+          vec2 localWind = vec2(dot(wind, instanceMatrix[0].xz), dot(wind, instanceMatrix[2].xz));
+          transformed.xz += localWind * position.y * position.y * 0.35;`,
+      );
+    };
+    mat.customProgramCacheKey = () => 'land-shore-reeds-wind';
+    return mat;
+  }
 
   // A clump of marsh stems, leaves and seed heads, with a coarse version that bends in the same wind.
   function reedModels(rng) {
@@ -63,24 +88,7 @@ export function createReeds({ uTime, uWind }) {
         coarse.add(seedFar, tint, TRS(x + dx, h * Math.cos(lean), z + dz, 0.052, 0.22, 0.055, a, lean, 0));
       }
     }
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.91, side: THREE.DoubleSide });
-    mat.onBeforeCompile = sh => {
-      sh.uniforms.uTime = uTime;
-      sh.uniforms.uWind = uWind;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform vec3 uWind;').replace(
-        '#include <begin_vertex>',
-        `/* glsl */
-  #include <begin_vertex>
-          vec3 root = instanceMatrix[3].xyz;
-          vec2 down = uWind.xy / max(length(uWind.xy), 0.01);                                   // the way the one wind blows
-          vec2 gust = down * (0.22 + 0.2 * uWind.z + 0.2 * sin(uTime * 1.74 + root.x * 0.18 + root.z * 0.15));
-          float flutter = 0.038 * sin(uTime * 4.2 + root.z * 0.47 + position.x * 8.3);
-          vec2 wind = gust + vec2(flutter, -flutter);
-          vec2 localWind = vec2(dot(wind, instanceMatrix[0].xz), dot(wind, instanceMatrix[2].xz));
-          transformed.xz += localWind * position.y * position.y * 0.35;`,
-      );
-    };
-    mat.customProgramCacheKey = () => 'land-shore-reeds-wind';
+    const mat = reedMaterial();
     return { geo: clump.build(), far: coarse.build(), mat };
   }
 
@@ -114,5 +122,5 @@ export function createReeds({ uTime, uWind }) {
     }
     return cells;
   }
-  return { meshReedBeds, reedModels };
+  return { meshReedBeds, reedMaterial, reedModels };
 }

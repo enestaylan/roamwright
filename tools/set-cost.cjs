@@ -3,6 +3,8 @@
 // animation frame held during each build, and fails if any set exceeds the frame-hold limit (ms), throws (a page
 // error while it rose: the run stops that land there, naming it), does not stand within its deadline, or reuses a land
 // material through a program variant the land did not warm.
+// A world whose `sets` debug handle has `prepare(id)` (async) has it run before each set is raised, outside the measured
+// window: the work a scene does behind its curtain before it raises the set (warming the set's pipelines), as a visitor sees the set.
 // With `--compare=<addr:id,id;...>`, verifies only the named sets against a reference build (`<ENV>_BASE2`) in
 // the same browser (reference, candidate, reference), failing sets that newly hold or reuse an unwarmed land material.
 //
@@ -269,6 +271,7 @@ async function measureAddress(
       const out = [];
       let threw = false;
       const measure = async (id, raise, suffix = '') => {
+        await g.sets.prepare?.(id); // behind the curtain, so not in the window below
         await waitSmooth(Math.min(32, pause), pause, 3);
         const childCount = land && g.space === land ? land.group.children.length : 0;
         let last = await frame(),
