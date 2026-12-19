@@ -271,7 +271,8 @@ async function measureAddress(
       const measure = async (id, raise, suffix = '') => {
         await waitSmooth(Math.min(32, pause), pause, 3);
         const childCount = land && g.space === land ? land.group.children.length : 0;
-        let last = await frame();
+        let last = await frame(),
+          before = last;
         let longest = 0;
         let going = true;
         let error = null;
@@ -302,12 +303,14 @@ async function measureAddress(
             // Unix seconds so it can be laid beside a record of the host's load.
             const heldName = `held-frame ${id}${suffix} ${Math.round(t - last)} ms at ${((performance.timeOrigin + last) / 1000).toFixed(2)}`;
             if (markOver > 0 && t - last > markOver) performance.measure(heldName, { start: last, end: t });
-            // Under --watch-pipelines, the pipelines first drawn from just before a held frame began until it ended.
+            // Under --watch-pipelines, the pipelines first drawn from the frame before a held frame until it ended: the GPU
+            // process runs a frame's draws after the page issued them, so a draw that holds it holds the next frame the page sees.
             if (watch && t - last > limit) {
-              for (const e of watch.since(last - 5)) if (e.at <= t) heldPipelines.add(e);
+              for (const e of watch.since(before - 5)) if (e.at <= t) heldPipelines.add(e);
               // the frames just drawn, each draw named, for a trace of the GPU process's commands to name the one that held it
               if (markOver > 0) drawLogs.push({ name: heldName, last, frames: watch.recent() });
             }
+            before = last;
             last = t;
           }
           if (!going) await raised;
