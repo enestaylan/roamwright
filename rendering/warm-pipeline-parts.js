@@ -78,6 +78,15 @@ export function targetFormatKey(into) {
   return into ? describeRenderTargetFormat(into).key : 'screen';
 }
 
+/**
+ * The target a warm draw goes into: `into` as given (null: the screen), or `fallback()` where it is undefined.
+ * @param {object | null | undefined} into
+ * @param {() => object | null} fallback
+ */
+export function targetOrDefault(into, fallback) {
+  return into === undefined ? fallback() : into;
+}
+
 /** The ids of `programs`, joined: part of a warm draw's key. */
 export function programIds(programs) {
   let ids = '';
