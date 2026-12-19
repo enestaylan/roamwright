@@ -70,7 +70,7 @@ test('a turfed tel is grassed over its top and flanks, not blown bare', () => {
   const e = createEarthworks({ fbm, vnoise });
   e.layOut({ ...land, mounds: [{ kind: 'tel', x: 0, z: 0, r: 120, h: 18, turfed: true }] }, base);
   e.heightAt(-30, 10, PLAIN);
-  assert.ok(e.work.turf > 0.7 && e.work.bare === 0, `turf ${e.work.turf}, bare ${e.work.bare}`);
+  assert.ok(e.work.turf > 0.95 && e.work.bare === 0, `turf ${e.work.turf}, bare ${e.work.bare}`);
 });
 
 test("a tel's cliff side is steeper than its other flanks", () => {
