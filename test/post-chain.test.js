@@ -353,12 +353,22 @@ test('half-resolution particles draw into a half-size target, composite over the
   assert.equal(alphaMesh.material.blending, THREE.NormalBlending, 'normal blending restored');
   assert.equal(addMesh.material.blending, THREE.AdditiveBlending, 'additive blending restored');
   assert.equal(alphaMesh.material.depthTest, true, 'depthTest restored');
+  // A warm draw of the particles builds this pass's pipelines: into its target, with the materials set as the pass sets them.
+  assert.equal(pipeline.particlesTarget(), pipeline.post.fxRT);
+  const seen = [];
+  pipeline.asParticlesDraw(() => seen.push(addMesh.material.blending, addMesh.material.blendSrc, alphaMesh.material.depthTest));
+  assert.deepEqual(seen, [THREE.CustomBlending, THREE.OneFactor, false]);
+  assert.equal(addMesh.material.blending, THREE.AdditiveBlending, 'restored after the warm draw');
   let disposed = false;
   pipeline.post.fxRT.dispose = () => {
     disposed = true;
   };
   pipeline.setPost(true, 4, false);
   assert.equal(disposed, true, 'half-res target disposed on chain rebuild');
+  // Over a target of more than one sample the particles draw as they are, into the scene's target.
+  assert.equal(pipeline.particlesTarget(), null);
+  pipeline.asParticlesDraw(() => seen.push(addMesh.material.blending));
+  assert.equal(seen.at(-1), THREE.AdditiveBlending);
 });
 
 test('a packed target holds colour in 32 bits a pixel', () => {

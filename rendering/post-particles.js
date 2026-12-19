@@ -61,13 +61,15 @@ export function particlesShown(fxScene) {
   return false;
 }
 
-// Draw particles into the half-resolution target with premultiplied colour + transmittance alpha, then composite onto `target`.
-function drawHalfResParticles(chain, passRenderer, target) {
-  const { post, sceneDepth } = chain,
-    list = chain.fxScene.children;
-  sceneDepth.uSoft.value = 2;
-  sceneDepth.uDepth.value = post.aoRT.texture;
-  sceneDepth.uDepthPx.value.set(1 / post.aoRT.width, 1 / post.aoRT.height);
+/**
+ * Runs `draw` with the particles' materials set as they draw into the half-size target: premultiplied colour, alpha keeping
+ * the transmittance, no depth test; puts them back after it. A card builds a pipeline per blend state, so a warm draw meant
+ * to build the pipelines of that pass (rendering/warm-pipelines.js) is run inside this too.
+ * @param {THREE.Scene} fxScene - The particles' scene (its children's materials are set).
+ * @param {() => void} draw - The draw.
+ */
+export function asHalfSizeParticles(fxScene, draw) {
+  const list = fxScene.children;
   let count = 0;
   for (let i = 0; i < list.length; i++) {
     const mat = list[i].material;
@@ -91,6 +93,40 @@ function drawHalfResParticles(chain, passRenderer, target) {
     mat.blendDstAlpha = add ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor;
     mat.depthTest = false;
   }
+  try {
+    draw();
+  } finally {
+    for (let i = 0; i < count; i++) {
+      const rec = _saved[i],
+        mat = rec.mat;
+      mat.blending = rec.blending;
+      mat.blendSrc = rec.blendSrc;
+      mat.blendDst = rec.blendDst;
+      mat.blendSrcAlpha = rec.blendSrcAlpha;
+      mat.blendDstAlpha = rec.blendDstAlpha;
+      mat.depthTest = rec.depthTest;
+      rec.mat = null;
+    }
+  }
+}
+
+/**
+ * The target the particles draw into on their own, when they do: the half-size one, where the chain keeps it and the scene's
+ * target has one sample a pixel; else null (they draw over the scene's target, as they are).
+ * @param {import('./post.js').PostChain} chain - The chain.
+ * @returns {THREE.WebGLRenderTarget | null}
+ */
+export function halfSizeParticlesTarget(chain) {
+  const { post } = chain;
+  return post.on && chain.halfResParticles && post.fxRT && post.fxCompScene && post.sceneRT && !post.samples ? post.fxRT : null;
+}
+
+// Draw particles into the half-resolution target with premultiplied colour + transmittance alpha, then composite onto `target`.
+function drawHalfResParticles(chain, passRenderer, target) {
+  const { post, sceneDepth } = chain;
+  sceneDepth.uSoft.value = 2;
+  sceneDepth.uDepth.value = post.aoRT.texture;
+  sceneDepth.uDepthPx.value.set(1 / post.aoRT.width, 1 / post.aoRT.height);
   const clears = passRenderer.autoClear,
     resolves = target?.resolveDepthBuffer,
     prevAlpha = passRenderer.getClearAlpha();
@@ -99,19 +135,8 @@ function drawHalfResParticles(chain, passRenderer, target) {
   passRenderer.setClearColor(0x000000, 1);
   passRenderer.setRenderTarget(post.fxRT);
   passRenderer.clear(true, false, false);
-  passRenderer.render(chain.fxScene, chain.camera);
+  asHalfSizeParticles(chain.fxScene, () => passRenderer.render(chain.fxScene, chain.camera));
   passRenderer.setClearColor(_clearColor, prevAlpha);
-  for (let i = 0; i < count; i++) {
-    const rec = _saved[i],
-      mat = rec.mat;
-    mat.blending = rec.blending;
-    mat.blendSrc = rec.blendSrc;
-    mat.blendDst = rec.blendDst;
-    mat.blendSrcAlpha = rec.blendSrcAlpha;
-    mat.blendDstAlpha = rec.blendDstAlpha;
-    mat.depthTest = rec.depthTest;
-    rec.mat = null;
-  }
   if (target) target.resolveDepthBuffer = false;
   passRenderer.setRenderTarget(target);
   passRenderer.render(post.fxCompScene, post.aoCam);

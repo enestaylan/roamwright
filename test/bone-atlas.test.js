@@ -105,44 +105,69 @@ test('an atlas patches its skins colour and shadow materials when made, and leav
   assert.ok(!given.customProgramCacheKey().endsWith(':bone-atlas'));
 });
 
-test('compileBoneAtlasAhead hands the atlas programs over while patched and casting, and puts everything back', () => {
+test('compileBoneAtlasAhead patches and casts only inside each step, draws once the links are done, and puts everything back', async () => {
   const material = new MeshBasicMaterial(),
     a = rig(material),
     b = rig(material);
   a.near.castShadow = false;
   const key = material.customProgramCacheKey(),
     version = material.version;
-  let seen = null;
-  const out = compileBoneAtlasAhead([a.group, b.group], roots => {
-    seen = {
-      roots: roots.length,
-      key: material.customProgramCacheKey(),
-      depth: a.near.customDepthMaterial.customProgramCacheKey(),
-      casts: a.near.castShadow,
-    };
-    return 'submitted';
+  const seen = [];
+  const look = step => ({
+    step,
+    key: material.customProgramCacheKey(),
+    depth: a.near.customDepthMaterial.customProgramCacheKey(),
+    casts: a.near.castShadow,
   });
-  assert.equal(out, 'submitted');
-  assert.deepEqual(seen, {
-    roots: 2,
-    key: key + ':bone-atlas',
-    depth: a.near.customDepthMaterial.customProgramCacheKey() + ':bone-atlas',
-    casts: true,
+  let linked, drawn;
+  const done = compileBoneAtlasAhead([a.group, b.group], {
+    compile: roots => {
+      seen.push({ ...look('compile'), roots: roots.length });
+      return new Promise(resolve => (linked = resolve));
+    },
+    draw: roots => {
+      seen.push({ ...look('draw'), roots: roots.length });
+      return new Promise(resolve => (drawn = resolve));
+    },
   });
+  // While the driver links, a frame drawn meanwhile finds every material as it was, and nothing is drawn yet.
+  await Promise.resolve();
+  assert.equal(seen.length, 1);
   assert.equal(material.customProgramCacheKey(), key);
   assert.ok(material.version > version); // Three looks for the program again on the next draw: the unpatched one, made already
   assert.equal(a.near.castShadow, false);
   assert.ok(!a.near.customDepthMaterial.customProgramCacheKey().endsWith(':bone-atlas'));
+  linked();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(seen.length, 2, 'drawn once the links are done');
+  assert.equal(material.customProgramCacheKey(), key, 'and put back while the card draws');
+  drawn();
+  assert.equal(await done, true);
+  const patchedKeys = {
+    key: key + ':bone-atlas',
+    depth: a.near.customDepthMaterial.customProgramCacheKey() + ':bone-atlas',
+    casts: true,
+    roots: 2,
+  };
+  assert.deepEqual(seen, [
+    { step: 'compile', ...patchedKeys },
+    { step: 'draw', ...patchedKeys },
+  ]);
+  assert.equal(a.near.castShadow, false);
   // the atlas made afterwards draws with the same patched keys
   const atlas = createBoneAtlas([a.group, b.group], () => 0);
-  assert.equal(material.customProgramCacheKey(), seen.key);
-  assert.equal(a.near.customDepthMaterial.customProgramCacheKey(), seen.depth);
+  assert.equal(material.customProgramCacheKey(), patchedKeys.key);
+  assert.equal(a.near.customDepthMaterial.customProgramCacheKey(), patchedKeys.depth);
   atlas.dispose();
-  // one skeleton makes no atlas, so nothing is compiled for one
+  // one skeleton makes no atlas, so nothing is done for one
   let called = false;
-  assert.equal(
-    compileBoneAtlasAhead([rig(material).group], () => (called = true)),
-    undefined,
-  );
+  assert.equal(await compileBoneAtlasAhead([rig(material).group], { compile: () => (called = true), draw: () => (called = true) }), false);
   assert.equal(called, false);
+  // without a draw step, only the programs are handed over
+  const c = rig(material),
+    d = rig(material);
+  let compiled = 0;
+  assert.equal(await compileBoneAtlasAhead([c.group, d.group], { compile: () => compiled++ }), true);
+  assert.equal(compiled, 1);
+  assert.equal(material.customProgramCacheKey(), key);
 });
