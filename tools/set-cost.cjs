@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { formatHeldFrames, measuredWindows, nameHeldDraws, readHeldTrace, summarizeHeldFrames } = require('./trace-held.cjs');
 const { formatPipelines, watchPipelines } = require('./pipeline-watch.cjs');
+const { coldPipelines } = require('./cold-pipelines.cjs');
 
 // What --trace records: the page's main thread, compositor and frames, V8's collections, and the GPU process's own work
 // (ANGLE's calls, the command buffer service), so a held frame can be followed into the process that held it.
@@ -36,16 +37,18 @@ const TRACE_CATEGORIES = [
 
 /**
  * Parses CLI arguments `[address[,address2,...]] [id,id,...] [--spaces=id,id,...] [--order=declared|reverse|<seed>] [--trace=<file>]
- * [--trace-commands] [--watch-pipelines] [--compare=<addr:id,id;...>]` for `runSetCost`.
+ * [--trace-commands] [--watch-pipelines] [--cold-pipelines] [--compare=<addr:id,id;...>]` for `runSetCost`.
  * Comma-separated addresses share one browser launch and context. Listed ids are raised in the order listed; otherwise
  * `--order` picks the order of the declared sets: as declared, the last first, or shuffled by a numeric seed.
  * `--trace-commands` (with `--trace`) has the GPU process trace every GL command it runs; `--watch-pipelines` names the
  * native pipelines each raise draws first (pipeline-watch.cjs) and, with both, the draw each held frame's GPU wait sat in.
+ * `--cold-pipelines` makes every shader of the run new to the driver (cold-pipelines.cjs): each pipeline is built as on a
+ * first visit, not taken from the driver's cache of earlier runs.
  *
  * @param {string[]} argv Raw CLI arguments (excluding `node` and script path).
  * @param {string} [defaultAddress=''] Fallback address when none is passed.
  * @returns {{ address: string, addresses: string[], only: string[], spaces: string[], order: string, trace: string,
- *   traceCommands: boolean, watchPipelines: boolean, compare: Array<{ address: string, only: string[] }> }}
+ *   traceCommands: boolean, watchPipelines: boolean, coldPipelines: boolean, compare: Array<{ address: string, only: string[] }> }}
  */
 function parseSetCostArgs(argv, defaultAddress = '') {
   const flag = name => argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? '';
@@ -80,6 +83,7 @@ function parseSetCostArgs(argv, defaultAddress = '') {
     trace: flag('trace'),
     traceCommands: argv.includes('--trace-commands'),
     watchPipelines: argv.includes('--watch-pipelines'),
+    coldPipelines: argv.includes('--cold-pipelines'),
     compare,
   };
 }
@@ -421,8 +425,11 @@ async function runSetCost(
     trace,
     traceCommands,
     watchPipelines: watching,
+    coldPipelines: cold,
     compare,
   } = parseSetCostArgs(argv, defaultAddress);
+  // --cold-pipelines: every shader new to the driver, as on a first visit (one number for the run, so both addresses share it)
+  const salt = (Date.now() % 1e9) + 1;
   // A relative trace goes to the driver's output folder, which a remote runner brings back.
   const tracePath = trace ? path.resolve(OUT || '.', trace) : '';
   // --trace-commands has the GPU process trace every GL command it runs, so a held frame names the command it waited in.
@@ -433,6 +440,7 @@ async function runSetCost(
       const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
       await applyStorage(ctx, { quality: 'high', muted: '1' });
       if (watching) await ctx.addInitScript(watchPipelines, { debugName: driver.contract, mark: !!tracePath });
+      if (cold) await ctx.addInitScript(coldPipelines, { salt });
       const page = await ctx.newPage();
       page.on('pageerror', e => console.log('PAGE ERROR', e.message.slice(0, 200)));
       return page;

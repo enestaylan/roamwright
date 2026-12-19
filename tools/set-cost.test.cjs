@@ -13,6 +13,7 @@ test('set-cost arguments: single and multi-address, subset of sets, standalone s
     trace: '',
     traceCommands: false,
     watchPipelines: false,
+    coldPipelines: false,
     compare: [],
   });
   assert.deepEqual(parseSetCostArgs([], 'location/z'), {
@@ -24,6 +25,7 @@ test('set-cost arguments: single and multi-address, subset of sets, standalone s
     trace: '',
     traceCommands: false,
     watchPipelines: false,
+    coldPipelines: false,
     compare: [],
   });
   assert.deepEqual(parseSetCostArgs(['location/a,location/b,location/c'], 'location/z').addresses, [
@@ -38,6 +40,8 @@ test('set-cost arguments: single and multi-address, subset of sets, standalone s
   assert.equal(parseSetCostArgs(['--order=reverse'], 'location/z').order, 'reverse');
   assert.equal(parseSetCostArgs(['--trace=/tmp/raise.json'], 'location/z').trace, '/tmp/raise.json');
   assert.equal(parseSetCostArgs(['--trace=raise.json', '--trace-commands'], 'location/z').traceCommands, true);
+  assert.equal(parseSetCostArgs(['--cold-pipelines'], 'location/z').coldPipelines, true);
+  assert.equal(parseSetCostArgs(['--watch-pipelines'], 'location/z').watchPipelines, true);
 });
 
 test('set-cost report: sets that stood within the frame limit pass', () => {
