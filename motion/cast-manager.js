@@ -4,12 +4,12 @@
  * prefetching and LOD switching, emits contact shadows, and drives the per-frame actor loop.
  * @module
  */
-import * as THREE from 'three';
 import { createHash } from '../math/random.js';
 import { withinDetailRange } from '../rendering/detail-range.js';
-import { FIGURE_HEIGHT, RIDER } from '../rendering/figure-skeleton.js';
 import { pending } from '../runtime/figure-orders.js';
 import { createBodySpacing } from './body-spacing.js';
+import { createPoseSpare } from './cast-pose-spare.js';
+import { createHeadlessStage } from './cast-stage-headless.js';
 import { actorNameSeed, createCastActor, homesOf, isActorInPlay, placeActorAtHome, placeCastActor, settleCastPose } from './cast-actors.js';
 
 const DEFAULT_HASH = createHash(0);
@@ -20,7 +20,6 @@ const DEFAULT_BODY_RANGE = Object.freeze([18.8, 21.2]); // near-mesh enter/leave
 const DEFAULT_NEAR_RAISE = 32; // metres at unit lens within which a near body is ordered/built
 const DEFAULT_NEAR_DROP = 90; // metres at unit lens beyond which an idle near body is disposed
 const DEFAULT_ORBIT_RISE = 9; // metres a circling flier rises and falls
-const OFF_SCREEN_BALL = 3; // metres (at the figure's own scale) round a body's middle that must lie wholly outside the view for it to count as off screen
 const NEAR_SLACK = 0.75; // metres an actor already drawn near may stand beyond the cut of the nearest allowed (nearMost)
 const SCENE_BODY_LEAVE = 1.125; // a single-number scene body range is left this much further out than it is entered
 const STILL_AFTER = 3; // frames an actor rests, posed, before its far body is stilled with its gathering
@@ -32,46 +31,6 @@ const withGrip = (def, leftGrip) => ({
   ...def,
   look: { ...def.look, grip: true, ...(leftGrip ? { leftGrip: true } : {}) },
 });
-
-function createHeadlessStage() {
-  return {
-    standIn(look) {
-      const kind = look.kind || 'human',
-        size = look.h || 1;
-      // what the staged stand-in reports (rendering/cast-stage.js's createStandIn), without a scene object
-      return {
-        group: { visible: false, scale: { x: size, y: size, z: size } },
-        kind,
-        height: FIGURE_HEIGHT * size + (look.horse ? RIDER : 0),
-      };
-    },
-    orderActor() {},
-    orderCast: () => null,
-    releaseCast() {},
-    raiseActor(actor) {
-      actor.built = true;
-    },
-    raiseNear(actor) {
-      actor.nearBuilt = true;
-    },
-    dropNear(actor) {
-      actor.nearBuilt = false;
-    },
-    dropActors(actors) {
-      for (const actor of actors) actor.built = false;
-      return actors.length;
-    },
-    prepareCast: () => Promise.resolve(),
-    warmDefaultPrograms() {},
-    readyWorkerBodies() {},
-    buildVisibleActor(actor) {
-      actor.built = true;
-    },
-    buildNearBody(actor) {
-      actor.nearBuilt = true;
-    },
-  };
-}
 
 /**
  * Creates a world-scoped cast manager holding the actor dictionary (`actors`), dense array
@@ -112,10 +71,8 @@ function createHeadlessStage() {
  * @param {number | (() => number)} [config.sight.castWithin=Infinity] - Metres (at unit lens, widened by a zoomed camera) within
  *   which an actor's figure casts a sun shadow; beyond it its meshes draw into no shadow map (a preset's own, read each frame
  *   when a function). A phone's preset keeps the shadow pass to the people near enough for their shadow to show.
- * @param {number | (() => number)} [config.sight.offScreenPoseEvery=1] - An actor whose body lies wholly outside the camera's
- *   view is posed one frame in this many (its frames' time kept and given to it at once when it is posed, so it moves as far);
- *   one on screen is posed every frame (a preset's own, read each frame when a function). 1, the default, poses every seen actor
- *   every frame; a phone's preset spares the posing of bodies beside and behind the camera.
+ * @param {number | (() => number)} [config.sight.offScreenPoseEvery=1] - An actor wholly outside the camera's view is posed one
+ *   frame in this many (`createPoseSpare`, cast-pose-spare.js); 1 poses every seen actor every frame.
  * @param {object} [config.shadows] - Per-kind contact shadow categories.
  * @param {Iterable<string>} [config.shadows.unshadedKinds] - Airborne/unshaded kinds omitted from ground contact shadows.
  * @param {Iterable<string>} [config.shadows.wideFootKinds] - Large quadruped/beast kinds given a wider contact shadow footprint.
@@ -163,18 +120,7 @@ export function createCastManager({
     nearMost = sight.nearMost ?? Infinity,
     sceneBodyRange = sight.sceneBodyRange ?? null,
     castWithin = sight.castWithin ?? Infinity,
-    offScreenPoseEvery = sight.offScreenPoseEvery ?? 1;
-  const view = new THREE.Frustum(),
-    viewProjection = new THREE.Matrix4(),
-    ball = new THREE.Sphere();
-  let poseTurn = 0;
-  // Whether actor a's body (a ball round its middle) lies wholly outside the view set up for this frame.
-  const offScreen = a => {
-    const size = a.group.scale.y;
-    ball.center.set(a.x, a.y + size, a.z);
-    ball.radius = OFF_SCREEN_BALL * size;
-    return !view.intersectsSphere(ball);
-  };
+    spare = createPoseSpare(sight.offScreenPoseEvery ?? 1);
   const sceneEdges = [0, 0]; // a single-number range's two edges, kept here so a frame allocates none
   function sceneRange() {
     const range = typeof sceneBodyRange === 'function' ? sceneBodyRange() : sceneBodyRange;
@@ -427,15 +373,9 @@ export function createCastManager({
       cz = camera.position.z,
       most = typeof nearMost === 'function' ? nearMost() : nearMost,
       capped = most < Infinity,
-      castLimit = typeof castWithin === 'function' ? castWithin() : castWithin,
-      every = typeof offScreenPoseEvery === 'function' ? offScreenPoseEvery() : offScreenPoseEvery,
-      spare = every > 1 && !!camera.projectionMatrix;
+      castLimit = typeof castWithin === 'function' ? castWithin() : castWithin;
     seenAt.length = 0;
-    if (spare) {
-      camera.updateMatrixWorld();
-      view.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      poseTurn++;
-    }
+    spare.begin(camera);
     // a scene's bodies that have come too close are eased apart before they walk on (body-spacing.js)
     if (spacing) spacing.space(actorList, dt);
     for (let i = 0; i < actorList.length; i++) {
@@ -490,15 +430,8 @@ export function createCastManager({
         if (a.stilled) still.wake(a);
       }
       if (a.lo) nearOrFar(a, d2, scale);
-      // off screen, posed one frame in `every`, its turn by its place in the cast so the spared ones are spread over the frames;
-      // never one resting on its way to being stilled, which is posed each frame until it is baked as it stands
-      const owed = (a.poseOwed ?? 0) + dt;
-      if (spare && !a.restFrames && (poseTurn + a.castIndex) % every !== 0 && offScreen(a)) {
-        a.poseOwed = owed;
-        continue;
-      }
-      a.poseOwed = 0;
-      motion.poseActor(a, a.castIndex, owed, t);
+      const owed = spare.owed(a, dt); // off screen, posed one frame in several with the time it was owed (cast-pose-spare.js)
+      if (owed >= 0) motion.poseActor(a, a.castIndex, owed, t);
     }
     motion.applyActorLinks(dt);
     if (still?.settle) still.settle();
