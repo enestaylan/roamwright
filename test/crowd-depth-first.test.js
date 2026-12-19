@@ -165,21 +165,46 @@ test('the near stand-in for the shader compiler is drawn only while frames are u
   }
   const mesh = stand.find(o => o.name === 'Crowd near, for the shader compiler');
   assert.equal(mesh.castShadow, true, 'its shadow passes are drawn too');
+  assert.ok(mesh.geometry.getAttribute('aTag').array instanceof Int8Array, 'its tags are laid out as the welded figures carry them');
+  // the far tiers' stand-ins: each far batch's own materials and passes, in the layout of its own geometry
+  const far = scene.children.filter(o => o.name.startsWith('Crowd far, for the shader compiler'));
+  const real = batches.batches.batches.filter(b => b.mesh.name.startsWith('Crowd distant') || b.mesh.name.startsWith('Crowd remote'));
+  assert.ok(far.length >= 2, 'a stand-in for the far tiers, with and without the depth first');
+  for (const one of far) {
+    assert.equal(one.visible, false, 'hidden until asked');
+    assert.equal(one.count, 1);
+    assert.equal(one.geometry.getAttribute('position').count, 3);
+    assert.equal(one.geometry.getAttribute('aCrowdRows').itemSize, 2, 'its per-instance rows, as the real batch has');
+  }
+  for (const batch of real) {
+    const like = far.find(o => o.material === batch.mesh.material && o.castShadow === batch.mesh.castShadow);
+    assert.ok(like, `${batch.mesh.name}'s material and shadow casting are drawn by a stand-in`);
+    for (const name of Object.keys(batch.mesh.geometry.attributes)) {
+      const real = batch.mesh.geometry.getAttribute(name),
+        stood = like.geometry.getAttribute(name);
+      assert.equal(stood.array.constructor, real.array?.constructor ?? stood.array.constructor, `${name} has the real array type`);
+      assert.equal(stood.normalized, real.normalized);
+    }
+  }
+  const standing = [...stand, ...far];
   batches.refreshWarm();
   assert.ok(
-    stand.every(o => o.visible),
+    standing.every(o => o.visible),
     'drawn while frames are unseen',
   );
   unseen = false;
   batches.refreshWarm();
   assert.ok(
-    stand.every(o => !o.visible),
+    standing.every(o => !o.visible),
     'hidden in a frame seen',
   );
   unseen = true;
   batches.refreshWarm();
   assert.ok(
-    stand.every(o => o.visible),
+    standing.every(o => o.visible),
     'drawn again behind the next curtain',
   );
+  // a second build over the same materials makes no second set
+  batches.buildCrowdBatches([farCrowdFigure('distant'), farCrowdFigure('remote')], crowds);
+  assert.equal(scene.children.filter(o => o.name.startsWith('Crowd far, for the shader compiler')).length, far.length);
 });

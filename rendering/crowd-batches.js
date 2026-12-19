@@ -38,7 +38,7 @@ import {
 } from './crowd-append.js';
 import { onCardOnly } from './textures.js';
 import { applyCrowdSkinning, bakeCrowdFrame, buildFarCrowdBatches, flushCrowdBatch } from './crowd-skinning.js';
-import { createCrowdWarmFigure } from './crowd-warm.js';
+import { createCrowdWarmFigure, createFarCrowdWarmFigures } from './crowd-warm.js';
 import { createLookPicker, DEFAULT_BEARERS, DEFAULT_BY_ROLE, DEFAULT_SOLDIER_BEARER, DEFAULT_UNIFORMS } from './crowd-look-picker.js';
 
 const defaultHash = createHash(42);
@@ -182,6 +182,8 @@ export function createCrowdBatches({
     showWarm = null,
     held = false;
   const poseU = { value: null },
+    farWarmed = new Set(),
+    farWarm = [],
     materials = new Map(),
     figures = [],
     orders = [],
@@ -391,6 +393,9 @@ export function createCrowdBatches({
       hasMass = fars.length > 3 && massCapacity > 0;
     bakeWalksOnce(hasMass ? fars : hasPress ? fars.slice(0, 3) : fars.slice(0, 2));
     const farBatches = buildFarCrowdBatches(scene, fars, walkTextures, people, pressCapacity, crowdMaterial, batches, massCapacity);
+    // the far tiers' stand-ins: one for each material and pass not warmed by an earlier build
+    const showFar = createFarCrowdWarmFigures(scene, Object.values(farBatches), farWarmed);
+    if (showFar) farWarm.push(showFar);
     if (!rows.sent) poseTexture.needsUpdate = true;
     activeBatches = {
       groupCount: allGroups.length,
@@ -460,8 +465,12 @@ export function createCrowdBatches({
     get farMass() {
       return massForEveryone();
     },
-    /** Draws the near stand-in for the shader compiler while `config.warmWhile()` holds, hides it otherwise: call it every frame. */
-    refreshWarm: () => showWarm?.(warmWhile()),
+    /** Draws the near and far stand-ins for the shader compiler while `config.warmWhile()` holds, hides it otherwise: call it every frame. */
+    refreshWarm: () => {
+      const on = warmWhile();
+      showWarm?.(on);
+      for (const show of farWarm) show(on);
+    },
     appendCrowdBatches: (fars, allGroups, plan = null) => rowsAtOnce(appendCrowdSteps(fars, allGroups, plan)), // at once
     appendCrowdSteps,
     bakeWalksOnce,
