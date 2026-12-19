@@ -23,7 +23,7 @@ import { postShaders } from './post-shaders.js';
 import { createBloomPass } from './post-bloom.js';
 import { createFinalPass, createGrade, createPresentMaterial, sizePresent } from './post-final.js';
 import { createOverlay } from './post-overlay.js';
-import { createSceneDepth, drawParticlesOver } from './post-particles.js';
+import { asHalfSizeParticles, createSceneDepth, drawParticlesOver, halfSizeParticlesTarget } from './post-particles.js';
 import { createScenePass } from './post-scene.js';
 import { createChainTargets, releaseChain } from './post-targets.js';
 import { createUpscale, sizeUpscale } from './post-upscale.js';
@@ -174,6 +174,10 @@ export function createPostProcessing({
     halfResParticles,
   };
   const drawParticles = (passRenderer, target) => drawParticlesOver(chain, passRenderer, target);
+  // The target the particles draw into on their own (the half-size one) or null, and a draw run with their materials set as
+  // they draw there: for a pipeline warm-up to build that pass's pipelines (warm-pipelines.js's `targetOf` and `around`).
+  const particlesTarget = () => halfSizeParticlesTarget(chain);
+  const asParticlesDraw = draw => (particlesTarget() ? asHalfSizeParticles(fxScene, draw) : draw());
 
   // Builds the chain described at the top of this module, with samples of anti-aliasing, and temporal anti-aliasing where taa
   // is true: the targets, then the scene pass, the bloom from the scene's target, and the final pass.
@@ -235,10 +239,12 @@ export function createPostProcessing({
   const upscaleTargets = () => [upscale.low, upscale.full];
 
   return {
+    asParticlesDraw,
     drawOverlay,
     drawParticles,
     drawnAtFullSize,
     overlay,
+    particlesTarget,
     post,
     postMaterials,
     sceneDepth,

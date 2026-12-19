@@ -45,7 +45,10 @@ const FENCE_POLL_MS = 2; // milliseconds between non-blocking fence checks while
  * program, vertex layout) or full-screen pass, warms them into a 1x1 scissor of the live target
  * (either fence-paced or immediately when `immediate: true`), and flushes remaining pipelines on demand.
  *
- * @param {object} options Renderer, scene, extraScenes, camera, target getter, optional `useProgram`, `place`, and `layer`.
+ * @param {object} options Renderer, scene, extraScenes, camera, target getter, optional `useProgram`, `place`, and `layer`,
+ *   and optional `targetOf(scene)`: the target what hangs under `scene` (or an extra scene) draws into where that is not
+ *   `target()` (particles drawn into a smaller target of their own), or null or undefined for `target()`.
+ *   Optional `around(scene, draw)` runs each warm draw of what hangs under `scene` in the state its pass draws with (blending).
  */
 export function createPipelineWarmup({
   renderer,
@@ -55,8 +58,11 @@ export function createPipelineWarmup({
   target,
   useProgram,
   place,
+  targetOf,
+  around,
   layer = RENDER_LAYERS.warmDraw,
 }) {
+  const intoFor = rootScene => targetOf?.(rootScene) ?? target();
   const nextTask = createNextTask(); // checks a fence on the next task without a nested setTimeout floor
   const warmMask = 1 << layer;
   let gl = null; // the context, taken at the first draw: until then the renderer may still be a stand-in
@@ -142,7 +148,7 @@ export function createPipelineWarmup({
   function handOverObject(item) {
     const { object, view, rootScene = scene, hidden = false, material = null } = item;
     if (!warmable(object)) return false;
-    const into = item.into ?? target();
+    const into = item.into ?? intoFor(rootScene);
     if (rootScene === scene) lightsStillShow(view);
     const viewMask = view.layers.mask;
     const objectMask = object.layers.mask;
@@ -178,7 +184,8 @@ export function createPipelineWarmup({
       rootScene.fog = null;
     }
     try {
-      drawIntoPixel(into, () => renderer.render(rootScene, view));
+      const draw = () => renderer.render(rootScene, view);
+      drawIntoPixel(into, around ? () => around(rootScene, draw) : draw);
     } finally {
       object.material = ownMaterial;
       rootScene.fog = fog;
@@ -299,7 +306,6 @@ export function createPipelineWarmup({
   function enqueue({ view = camera, cull = true, batch = 1, immediate = false } = {}) {
     burstSize = Math.max(1, batch | 0);
     place?.();
-    const formats = targetFormatKey(target());
     if (cull) {
       view.updateMatrixWorld();
       viewProjection.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse);
@@ -311,6 +317,7 @@ export function createPipelineWarmup({
     for (let s = 0; s < roots.length; s++) {
       const rootScene = roots[s];
       if (!rootScene) continue;
+      const formats = targetFormatKey(intoFor(rootScene));
       traverseWarmable(rootScene, object => {
         if (!warmable(object) || !object.layers.test(view.layers)) return;
         if (cull && object.frustumCulled && !frustum.intersectsObject(object)) return;
@@ -371,7 +378,6 @@ export function createPipelineWarmup({
     queue.length = 0;
     stopped = true;
     place?.();
-    const formats = targetFormatKey(target());
     if (!includeInFrustum) {
       view.updateMatrixWorld();
       viewProjection.multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse);
@@ -384,6 +390,7 @@ export function createPipelineWarmup({
     for (let s = 0; s < roots.length; s++) {
       const rootScene = roots[s];
       if (!rootScene) continue;
+      const formats = targetFormatKey(intoFor(rootScene));
       traverseWarmable(rootScene, object => {
         if (!warmable(object) || !object.layers.test(view.layers)) return;
         const programs = linkedPrograms(renderer, object.material);
@@ -443,7 +450,7 @@ export function createPipelineWarmup({
     if (gl?.isContextLost?.()) return Promise.resolve(0);
     place?.();
     collectLights(view);
-    const formats = targetFormatKey(target());
+    const formatsOf = rootScene => targetFormatKey(intoFor(rootScene));
     const passes = shadows ? shadowPixels.passes(lights) : [];
     const items = [];
     const offer = (key, item) => {
@@ -451,7 +458,7 @@ export function createPipelineWarmup({
       drawn.add(key);
       items.push(item);
     };
-    offerHiddenDraws(renderer, roots, { view, formats, passes, sceneOf, offer });
+    offerHiddenDraws(renderer, roots, { view, formatsOf, passes, sceneOf, offer });
     if (!items.length) return Promise.resolve(0);
     if (useProgram) for (let i = 0; i < items.length; i++) for (const program of items[i].programs) useProgram(program);
     let count = 0;

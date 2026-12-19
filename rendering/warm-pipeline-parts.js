@@ -166,16 +166,17 @@ export function shadowPassMaterial(renderer, object, point) {
  * @param {Iterable<THREE.Object3D>} roots The objects (and all below them) to offer.
  * @param {object} options
  * @param {THREE.Camera} options.view The view they are drawn from (its layers pick what is offered).
- * @param {string} options.formats The format key of the target the scene draws into.
+ * @param {(scene: THREE.Scene) => string} options.formatsOf The format key of the target a scene's objects draw into.
  * @param {{ key: string, into: THREE.WebGLRenderTarget, point: boolean }[]} options.passes The shadow passes, as
  *   `createShadowPixelTargets` gives them.
  * @param {(object: THREE.Object3D) => THREE.Scene|null} options.sceneOf The scene a root is drawn in, or null to skip it.
  * @param {(key: string, item: object) => void} options.offer Takes each draw's key and item.
  */
-export function offerHiddenDraws(renderer, roots, { view, formats, passes, sceneOf, offer }) {
+export function offerHiddenDraws(renderer, roots, { view, formatsOf, passes, sceneOf, offer }) {
   for (const root of roots) {
     const rootScene = sceneOf(root);
     if (!rootScene) continue;
+    const formats = formatsOf(rootScene);
     root.traverse(object => {
       if (!warmable(object) || !object.layers.test(view.layers)) return;
       const programs = linkedPrograms(renderer, object.material);

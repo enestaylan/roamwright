@@ -615,3 +615,48 @@ test('drawNow draws hidden objects and their shadows into a pixel at once, puts 
   f.warm.dispose();
   assert.equal(disposed, 1, 'the scratch shadow target goes with the warm-up');
 });
+
+test('targetOf and around draw what hangs under an extra scene into its own target in its own state, for enqueue and drawNow alike', async t => {
+  const f = fixtures(t);
+  const fx = new THREE.Scene();
+  const spark = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial());
+  fx.add(spark);
+  f.programsOf.set(spark.material, { programs: new Map([['target', program(7)]]) });
+  const small = new THREE.WebGLRenderTarget(320, 180, { type: THREE.HalfFloatType, depthBuffer: false });
+  const arounds = [];
+  const warm = createPipelineWarmup({
+    renderer: f.renderer,
+    scene: f.scene,
+    extraScenes: [fx],
+    camera: f.camera,
+    target: () => f.target,
+    targetOf: scene => (scene === fx ? small : undefined),
+    around: (scene, draw) => {
+      arounds.push(scene);
+      draw();
+    },
+    place: () => f.scene.updateMatrixWorld(),
+  });
+  assert.equal(warm.enqueue({ batch: 8 }), 4, 'the scene three, and the spark once');
+  f.renderer.pass();
+  await f.settle();
+  const sparkDraw = f.renderer.renders.find(r => r.drawn.includes(spark));
+  assert.equal(sparkDraw.target, small, 'the spark into its own target');
+  assert.ok(
+    f.renderer.renders.filter(r => !r.drawn.includes(spark)).every(r => r.target === f.target),
+    'the rest into the scene target',
+  );
+  assert.equal(arounds.length, 4, 'every warm draw runs inside around');
+  assert.equal(arounds.filter(scene => scene === fx).length, 1);
+  // A second spark in another material, hidden: drawNow draws it into the small target too.
+  const ember = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial());
+  ember.visible = false;
+  fx.add(ember);
+  f.programsOf.set(ember.material, { programs: new Map([['target', program(8)]]) });
+  const now = warm.drawNow([ember], { shadows: false });
+  f.renderer.pass();
+  assert.equal(await now, 1);
+  assert.equal(f.renderer.renders.at(-1).target, small);
+  assert.equal(ember.visible, false);
+  warm.dispose();
+});
