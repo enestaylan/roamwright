@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { releaseArray } from '../geometry/geometry-view.js';
 import { HAIR_NEAR } from '../geometry/hair-tags.js';
 import { detached, horseOf, lighterOf, releaseHorse, ridden } from './cast-still-sources.js';
+import { clearFigureState } from './figure-wounds.js';
 import { twinMaterial } from './material-lod.js';
 
 // ════════════════════════════════════════════════════════════════════════
@@ -160,7 +161,11 @@ export function createStillCast({
     mesh.matrixAutoUpdate = false;
     mesh.updateMatrix();
     // the wear of the last figure drawn is the material's; these bodies are drawn clean
-    if (wear) mesh.onBeforeRender = () => wear.value.set(0, 0, 0, 0);
+    if (wear)
+      mesh.onBeforeRender = () => {
+        wear.value.set(0, 0, 0, 0);
+        clearFigureState(skinned.userData);
+      };
     scene.add(mesh);
     const part = {
       gathering,

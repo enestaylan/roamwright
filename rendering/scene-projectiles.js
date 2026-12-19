@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { TAU, clamp } from '../math/scalar.js';
 import { evaluateBallisticLodge, sampleBallisticFlight, solveBallisticLodge } from '../motion/ballistic-arc.js';
 import { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from '../geometry/projectile-shapes.js';
+import { addFigureWound } from './figure-wounds.js';
 import { whiteInstanceColor } from './material-lod.js';
 
 const SHUDDER_SECONDS = 0.28,
@@ -32,7 +33,7 @@ const SHUDDER_SECONDS = 0.28,
  * @param {(x: number, y: number, salt: number) => number} [options.hash] Deterministic `[0, 1)` hash for impact scatter.
  * @param {(pos: THREE.Vector3, dir: THREE.Vector3, dt: number) => void} [options.onGlint] Optional per-frame flight glint emitter.
  * @param {(pos: THREE.Vector3, target: object) => void} [options.onShieldHit] Called when a projectile lodges in a raised shield.
- * @param {(pos: THREE.Vector3, target: object) => void} [options.onBodyHit] Called when a projectile lodges in an actor's body.
+ * @param {(pos: THREE.Vector3, target: object) => void} [options.onBodyHit] Called when a projectile lodges in an actor's body (the blood of the wound it makes is already placed on the figure, `addFigureWound`).
  * @param {(pos: THREE.Vector3) => void} [options.onGroundHit] Called when a projectile strikes ground or scenery.
  * @param {number} [options.maxPerKind] Capacity per projectile kind (default `32`).
  * @param {number} [options.layer] Render layer assigned to pool meshes (default `1`).
@@ -298,7 +299,10 @@ export function createProjectilePool({
 
     if (tg) {
       if (rec.targetObject === tg.shield) onShieldHit?.(impactPos, tg);
-      else onBodyHit?.(impactPos, tg);
+      else {
+        addFigureWound(tg, impactPos.x, impactPos.y, impactPos.z);
+        onBodyHit?.(impactPos, tg);
+      }
       return;
     }
     onGroundHit?.(impactPos);
