@@ -27,6 +27,9 @@ test('parseSetCostArgs applies default address and splits comma-separated set id
     spaces: [],
     order: 'declared',
     trace: '',
+    traceCommands: false,
+    watchPipelines: false,
+    renewal: { fresh: false, start: undefined, parallel: false },
     compare: [],
   });
   assert.deepEqual(parseSetCostArgs(['location/market', 'gate,dock'], 'location/harbour'), {
@@ -36,6 +39,9 @@ test('parseSetCostArgs applies default address and splits comma-separated set id
     spaces: [],
     order: 'declared',
     trace: '',
+    traceCommands: false,
+    watchPipelines: false,
+    renewal: { fresh: false, start: undefined, parallel: false },
     compare: [],
   });
   assert.deepEqual(parseSetCostArgs(['--spaces=room,hall', 'location/market'], 'location/harbour'), {
@@ -45,6 +51,9 @@ test('parseSetCostArgs applies default address and splits comma-separated set id
     spaces: ['room', 'hall'],
     order: 'declared',
     trace: '',
+    traceCommands: false,
+    watchPipelines: false,
+    renewal: { fresh: false, start: undefined, parallel: false },
     compare: [],
   });
   assert.deepEqual(parseSetCostArgs(['location/market', '--order=reverse'], 'location/harbour').order, 'reverse');
@@ -55,6 +64,9 @@ test('parseSetCostArgs applies default address and splits comma-separated set id
     spaces: [],
     order: '7',
     trace: '',
+    traceCommands: false,
+    watchPipelines: false,
+    renewal: { fresh: false, start: undefined, parallel: false },
     compare: [],
   });
 });
