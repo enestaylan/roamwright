@@ -177,6 +177,7 @@ export {
 export { RIVERSIDE_PALETTE, createRiversideKit } from './riverside-kit.js';
 export { colonnade, columnStack, plainColumn } from './portico.js';
 export { BURNED_QUAY, burnedPier, quayDebris } from './burned-quay.js';
+export { sootWalls, WALL_SOOT } from './burned-walls.js';
 export { DRY_CONDUIT, conduitRun } from './dry-conduit.js';
 export { buildTimberBay } from './timber-bay.js';
 export { buildClayKiln } from './clay-kiln.js';

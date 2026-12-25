@@ -1,15 +1,17 @@
 /**
  * What a tent is made from: canvas over a ridge pole, sagging in catenaries between the poles, with stitched seams, a doorway with its flaps
- * tied back, and guy ropes to pegs.
+ * tied back, and guy ropes to pegs; and hides over a ring of poles, a cone or a dome, that stand out of its crown.
  *
  * @level part
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
+import { TAU } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../assemble.js';
 import { catenaryCanvas, contactShadowSkirt } from '../catenary-canvas.js';
 import { C, TRS, createUnitShapes, stick } from '../primitives.js';
+import { sampleSurface } from '../sampled-surface.js';
 import { standAt, within } from './craft.js';
 
 const CLOTH = 0.03, // metres: how thick a wall of it is drawn
@@ -157,5 +159,94 @@ export const ridgeCanvas = definePart(
       });
     }
     return { door: standAt(own, [0, 0, halfLong], wide * 0.4), ridge: standAt(own, [0, high, 0], undefined, long) };
+  },
+);
+
+/**
+ * A tent of hides over a ring of poles, their ends standing out of its crown: a steep cone, or a low dome where the poles are bent, as `round` says. Its
+ * doorway, a flap of darker hide, looks to +z; the crown is black with smoke. Joints: `door`, on the ground before it, and `crown`.
+ */
+export const hideTent = definePart(
+  'hideTent',
+  {
+    wide: [5, 1, 30, 'm'],
+    high: [5.6, 0.8, 30, 'm'], // of the hides
+    round: [0, 0, 1], // from 0, a cone, to 1, a dome
+    door: [1.6, 0.3, 6, 'm'], // how high its doorway is
+    doorWide: [0.9, 0.2, 5, 'm'],
+    poles: [9, 0, 40],
+    out: [0.9, 0, 6, 'm'], // how far their ends stand over the hides
+    hides: [14, 5, 60], // how many are sewn side by side, each a little lighter or darker
+    smoke: [0.18, 0, 1], // the share of its height, from the top, that smoke has blackened
+    sunk: [0.15, 0, 3, 'm'],
+    hide: [0xb09868],
+    flap: [0x2a1e16],
+    pole: [0x4a3a2a],
+    vary: [0.12, 0, 1],
+  },
+  (into, own) => {
+    const { wide, high, round, door, doorWide, poles, out, hides, smoke, sunk, vary, seed, detail } = own,
+      chance = mulberry32(seed),
+      hide = C(own.hide),
+      flap = C(own.flap),
+      tones = Array.from({ length: hides }, () => 1 + vary * (chance() - 0.5)),
+      // the outline from the foot, 0, to the crown, 1: how far out and how high it is
+      outline = share => {
+        const bent = (share * Math.PI) / 2;
+        return [(wide / 2) * (1 - share + round * (Math.cos(bent) - 1 + share)), high * (share + round * (Math.sin(bent) - share))];
+      },
+      place = (angle, share, off = 0) => {
+        const [radius, y] = outline(share);
+        return [Math.sin(angle) * (radius + off), y + off * 0.5, Math.cos(angle) * (radius + off)];
+      },
+      rows = detail > 1 ? 3 : round ? 6 : 4;
+    let doorShare = 1; // how far up the outline the doorway reaches
+    for (let share = 0; share < 1; share += 0.02)
+      if (outline(share)[1] >= door) {
+        doorShare = share;
+        break;
+      }
+    within(into, 'cloth', own, cloth => {
+      sampleSurface(
+        cloth,
+        detail > 1 ? Math.min(hides, 8) : hides,
+        rows + 1,
+        (u, v) => {
+          const [x, y, z] = place(u * TAU, Math.max(0, (v * (rows + 1) - 1) / rows));
+          return v ? [x, y, z] : [x, -sunk, z];
+        },
+        (u, v) =>
+          dim(hide, tones[Math.floor(u * hides) % hides] * (outline(v)[1] > high * (1 - smoke) ? 0.5 : v < 1 / (rows + 1) ? 0.8 : 1)),
+      );
+      sampleSurface(
+        cloth,
+        2,
+        detail > 1 ? 1 : 3,
+        (u, v) => {
+          const share = v * doorShare,
+            half = (doorWide * (1 - 0.45 * v)) / 2 / Math.max(0.2, outline(share)[0]);
+          return place((u * 2 - 1) * half, share, 0.05);
+        },
+        flap,
+      );
+    });
+    if (poles)
+      within(into, 'wood', own, wood => {
+        const [low] = outline(0.94);
+        for (let i = 0; i < poles; i++) {
+          const angle = ((i + 0.3 * chance()) / poles) * TAU,
+            [x, z] = [Math.sin(angle), Math.cos(angle)],
+            beyond = low + out * (0.3 + 0.2 * chance());
+          // each crosses the crown and leans out on its other side
+          stick(
+            wood,
+            [-x * low * 0.6, high * 0.93, -z * low * 0.6],
+            [x * beyond, high + out * (0.8 + 0.4 * chance()), z * beyond],
+            0.035,
+            C(own.pole),
+          );
+        }
+      });
+    return { door: standAt(own, [0, 0, wide / 2], doorWide), crown: standAt(own, [0, high, 0]) };
   },
 );

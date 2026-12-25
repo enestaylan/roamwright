@@ -387,6 +387,7 @@ export const stickHeap = placedPart(
     broad: [0.12, 0.005, 4, 'm'],
     thick: [0.07, 0.005, 4, 'm'],
     hollow: [0, 0, 1], // the share of its breadth about the middle that is left free
+    tipped: [0, 0, 1.5, 'rad'], // how far a piece may lie out of the level
     ...WOOD,
     vary: [0.16, 0, 1],
     solid: [false],
@@ -411,6 +412,7 @@ export const stickHeap = placedPart(
           own.broad,
           shaded(wood, own.vary, chance),
           along,
+          ...(own.tipped ? [(chance() - 0.5) * 2 * own.tipped, (chance() - 0.5) * 2 * own.tipped] : []),
         );
       }
     });
