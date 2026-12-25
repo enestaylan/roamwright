@@ -14,8 +14,8 @@
  */
 import { Matrix4 } from 'three';
 import { dim } from '../../math/numbers/color.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { acrossAt, alongAt, beam, jointOn, sideJoint, within, woodOf } from './part-stuffs.js';
 
 const FLOOR = 0.05, // metres: the planks one stands on

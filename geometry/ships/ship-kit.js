@@ -4,13 +4,13 @@
  * @module
  */
 import * as THREE from 'three';
-import { sailTag } from '../cloth-tags.js';
-import { indexParts } from '../index-parts.js';
-import { GB } from '../builder.js';
+import { sailTag } from '../cloth/cloth-tags.js';
+import { indexParts } from '../meshes/index-parts.js';
+import { GB } from '../builder/builder.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
-import { clothBuilder } from '../hung-cloth.js';
+import { clothBuilder } from '../cloth/hung-cloth.js';
 import { createHash } from '../../math/numbers/random.js';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 import { buildShipWork, shipKind } from './ship-kinds.js';
 import { YARD_STOWED, lateenYardsApart } from './ship-lateen.js';
 import { shipLines } from './ship-lines.js';

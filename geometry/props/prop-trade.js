@@ -8,9 +8,9 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { pickR, seedFrom } from '../../math/numbers/random.js';
-import { contactShadowPad } from '../catenary-canvas.js';
-import { C, TRS } from '../primitives.js';
-import { HOUSE_PALETTE } from '../house-kit-palette.js';
+import { contactShadowPad } from '../cloth/catenary-canvas.js';
+import { C, TRS } from '../builder/primitives.js';
+import { HOUSE_PALETTE } from '../builder/house-kit-palette.js';
 import { buildFrom } from './barrel-kind.js';
 import { foldedCloth } from './sacking.js';
 import { standing } from './craft.js';

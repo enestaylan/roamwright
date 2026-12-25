@@ -6,13 +6,13 @@
  */
 
 import * as THREE from 'three';
-import { whiteInstanceColor } from '../../geometry/instance-color.js';
+import { whiteInstanceColor } from '../../geometry/builder/instance-color.js';
 import { TAU, clamp } from '../../math/numbers/scalar.js';
 import { namedActor, placeGiven } from '../../runtime/films/scene-script.js';
-import { evaluateBallisticLodge, sampleBallisticFlight, solveBallisticLodge } from '../../motion/ballistic-arc.js';
+import { evaluateBallisticLodge, sampleBallisticFlight, solveBallisticLodge } from '../../motion/physics/ballistic-arc.js';
 import { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from '../../geometry/props/projectile-shapes.js';
 import { addFigureWound } from '../materials/figure-wounds.js';
-import { GRAVITY } from '../../motion/free-fall.js';
+import { GRAVITY } from '../../motion/physics/free-fall.js';
 
 /** The shafts and blades that fly, and lodge where they strike. */
 export const PROJECTILE_KINDS = Object.freeze(['arrow', 'quarrel', 'knife']);

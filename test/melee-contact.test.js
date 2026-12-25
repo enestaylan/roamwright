@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { evaluateBallisticLodge, sampleBallisticArc, sampleBallisticFlight, solveBallisticLodge } from 'roamwright/motion/ballistic-arc.js';
-import { compressHitStopPhase, meleeContactWeight, sampleMeleeRecoil, solveMeleeContactPoint } from 'roamwright/motion/melee-contact.js';
+import {
+  evaluateBallisticLodge,
+  sampleBallisticArc,
+  sampleBallisticFlight,
+  solveBallisticLodge,
+} from 'roamwright/motion/physics/ballistic-arc.js';
+import {
+  compressHitStopPhase,
+  meleeContactWeight,
+  sampleMeleeRecoil,
+  solveMeleeContactPoint,
+} from 'roamwright/motion/fights/melee-contact.js';
 
 test('compressHitStopPhase holds a brief monotonic steel-on-steel pause and recovers cleanly', () => {
   const duration = 1.1,

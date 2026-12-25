@@ -6,9 +6,9 @@
  * @module
  */
 
-import { GB } from '../builder.js';
-import { furnitureTop } from '../furniture-tops.js';
-import { TRS } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { furnitureTop } from '../props/furniture-tops.js';
+import { TRS } from '../builder/primitives.js';
 
 /**
  * The surfaces a room is built of, one geometry builder each, by the material it is drawn with: `stone`, `rock` (the living
@@ -25,8 +25,8 @@ export const ROOM_SURFACES = Object.freeze(['stone', 'rock', 'wood', 'plaster', 
  * (`{ x, y, z, w, h, nx, ny, nz, weight }`: the middle of an opening the sky's light comes in by, its size and the direction it
  * faces into the room), `lamps` (`{ x, y, z, r, g, b, power, range }`: a flame or a hearth), `occluders` (`{ x, y, z, hx, hy,
  * hz, ry }`: a box that blocks light, y its middle), `fireboxes` (where a hearth's smoke is held under its mantel), `doors`
- * (each leaf hung in a doorway, as `motion/door-swing.js` takes a door, with the part of each builder that is the leaf),
- * `wallSpans` (where each wall runs, the room's extent), `tops` (where its furniture has its tops, `geometry/furniture-tops.js`) and `maxTopY` (the highest point a wall or ceiling reaches, metres). Every point
+ * (each leaf hung in a doorway, as `motion/rooms/door-swing.js` takes a door, with the part of each builder that is the leaf),
+ * `wallSpans` (where each wall runs, the room's extent), `tops` (where its furniture has its tops, `geometry/props/furniture-tops.js`) and `maxTopY` (the highest point a wall or ceiling reaches, metres). Every point
  * noted is in world coordinates (the origin added).
  *
  * @param {string} id - The room's id, which its sites and its dust are keyed by.
@@ -70,7 +70,7 @@ export const turn = (x, z, yaw, u, v) => [x + u * Math.cos(yaw) + v * Math.sin(y
 /**
  * A box in the room's frame: (x, z) its middle, y its foot; sizes in metres, turned by ry, rx, rz radians; col a linear colour.
  *
- * @param {import('../builder.js').GB} gb The builder.
+ * @param {import('../builder/builder.js').GB} gb The builder.
  * @param {object} R The room, whose middle and turn everything here is set in.
  * @param {number} sx Its size, metres; `sy` and `sz` likewise.
  * @param {number} sy
@@ -82,7 +82,7 @@ export const put = (gb, R, x, y, z, sx, sy, sz, col, ry = 0, rx = 0, rz = 0) =>
 /**
  * A unit shape (`geo`, as `createUnitShapes` makes them) in the room's frame, scaled by sx, sy, sz and turned by ry, rx, rz.
  *
- * @param {import('../builder.js').GB} gb The builder.
+ * @param {import('../builder/builder.js').GB} gb The builder.
  * @param {object} R The room, whose middle and turn everything here is set in.
  * @param {number[]} col Linear colour.
  * @param {number} x Metres along the room's own x; `z` likewise, `y` up.
@@ -125,7 +125,7 @@ export const barRound = (R, x, z, r) => R.solid.push({ x: R.O.x + x, z: R.O.z + 
  * without a list of them has none.
  *
  * @param {object} R The room, whose middle and turn everything here is set in.
- * @param {object} at Its middle, half sizes, turn, height and underside, as furnitureTop's (geometry/furniture-tops.js) takes them.
+ * @param {object} at Its middle, half sizes, turn, height and underside, as furnitureTop's (geometry/props/furniture-tops.js) takes them.
  * @returns {number | undefined} How many the room has now.
  */
 export const topRoom = (R, at) => R.tops?.push(furnitureTop({ ...at, x: R.O.x + at.x, z: R.O.z + at.z }));
@@ -158,7 +158,7 @@ export const onWall = (W, s, d) => [W.a[0] + W.ux * s + W.nx * d, W.a[1] + W.uz 
  * A box set against a wall: s along it, d out from its face (to the box's middle), y its foot over the wall's; `long` along the
  * wall, h high, `deep` out from it, tilted by `tilt` radians about the wall's line.
  *
- * @param {import('../builder.js').GB} gb The builder.
+ * @param {import('../builder/builder.js').GB} gb The builder.
  * @param {object} R The room, whose middle and turn everything here is set in.
  * @param {object} W The wall (`wallFrame`).
  * @param {number[]} col Linear colour.
@@ -172,7 +172,7 @@ export function wallBox(gb, R, W, s, d, y, long, h, deep, col, tilt = 0) {
  * A panel of a curved surface (a dome's coffer, a ring of steps): its foot's middle at (x, y, z), facing out along the bearing
  * `th` (about the vertical, from +x towards +z) and tilted up by `ph`; sx across, sy up the curve, `deep` through it.
  *
- * @param {import('../builder.js').GB} gb The builder.
+ * @param {import('../builder/builder.js').GB} gb The builder.
  * @param {object} R The room, whose middle and turn everything here is set in.
  * @param {number[]} col Linear colour.
  */

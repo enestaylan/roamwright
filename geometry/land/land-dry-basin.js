@@ -16,7 +16,7 @@
 
 import { spacedCurve } from '../../math/plane/curve.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { nearestPathPoint, pathBox } from '../path-field.js';
+import { nearestPathPoint, pathBox } from '../ground/path-field.js';
 
 /**
  * A basin's place and shape.

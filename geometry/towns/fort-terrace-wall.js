@@ -8,9 +8,9 @@
 import { dim } from '../../math/numbers/color.js';
 import { createHash, pickR as defaultPick } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { C as defaultColor, TRS as defaultTransform } from '../primitives.js';
+import { C as defaultColor, TRS as defaultTransform } from '../builder/primitives.js';
 import { kitDecal as defaultDecal } from './house-kit-marks.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { TERRACE_DEFAULTS } from './fort-terrace-plan.js';
 
 const defaultHash2 = createHash(0);

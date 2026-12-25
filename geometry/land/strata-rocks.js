@@ -6,10 +6,10 @@
  */
 
 import { sstep } from '../../math/numbers/scalar.js';
-import { OUTCROP_SEEDS, OUTCROP_SHAPE, beddedOutcrop } from '../bedded-outcrop.js';
-import { GB } from '../builder.js';
-import { stoneShape } from '../stones.js';
-import { EDGE_CHIPS, SCREE_STONE_FORMS, SKIN_FACES, WORN_STONE_FOOT, WORN_STONE_FORMS, mixedStones, wornStone } from '../worn-stone.js';
+import { OUTCROP_SEEDS, OUTCROP_SHAPE, beddedOutcrop } from './bedded-outcrop.js';
+import { GB } from '../builder/builder.js';
+import { stoneShape } from '../stones/stones.js';
+import { EDGE_CHIPS, SCREE_STONE_FORMS, SKIN_FACES, WORN_STONE_FOOT, WORN_STONE_FORMS, mixedStones, wornStone } from './worn-stone.js';
 
 export { OUTCROP_SEEDS, OUTCROP_SHAPE, SCREE_STONE_FORMS, WORN_STONE_FOOT, WORN_STONE_FORMS, beddedOutcrop, wornStone };
 
@@ -20,7 +20,7 @@ const _v = [0, 0, 0];
  * Append a flat-shaded quad `(cornerA, cornerB, cornerC, cornerD)` (anticlockwise from front) into a geometry builder,
  * with `low` linear RGB on the first two and `high` on the others.
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {number[]} cornerA - First lower corner `[x, y, z]`.
  * @param {number[]} cornerB - Second lower corner `[x, y, z]`.
  * @param {number[]} cornerC - Second upper corner `[x, y, z]`.
@@ -69,7 +69,7 @@ export function jointed(n, steps, ramp = 0.7) {
  *
  * @param {object} [options]
  * @param {ReadonlyArray<object | object[]>} [options.stoneForms] - Loose stone form descriptors (defaults to {@link WORN_STONE_FORMS}).
- *   A list among them is one family of unlike stones ({@link geometry/worn-stone!mixedStones | mixedStones}), laid side by side.
+ *   A list among them is one family of unlike stones ({@link geometry/land/worn-stone!mixedStones | mixedStones}), laid side by side.
  * @param {readonly object[]} [options.screeForms] - Outcrop foot scree descriptors (defaults to {@link SCREE_STONE_FORMS}).
  * @param {readonly number[]} [options.outcropSeeds] - Seeds for the outcrop variants (defaults to {@link OUTCROP_SEEDS}).
  * @param {number} [options.foot=-0.3] - Flat underside clip height for worn stones in metres.
@@ -110,7 +110,7 @@ export function createRockShapes(options = {}) {
 }
 
 /**
- * A rock of about a metre broken from a crag along its joints, with a flat underside and two more of its family ({@link geometry/stone-family!stoneFamily | stoneFamily}).
+ * A rock of about a metre broken from a crag along its joints, with a flat underside and two more of its family ({@link geometry/stones/stone-family!stoneFamily | stoneFamily}).
  *
  * @param {number} fineness - Level of detail (`0` stone, `1` boulder, `2` slab).
  * @returns {import('three').BufferGeometry}
@@ -133,7 +133,7 @@ export function cragRock(fineness) {
 
 /**
  * A stone about a metre long as it fell from a face: broken flats, chipped corners, a flat underside. White at its breaks and darker
- * at its foot, ready for a tint to each copy, with two more of its family ({@link geometry/stone-family!stoneFamily | stoneFamily}).
+ * at its foot, ready for a tint to each copy, with two more of its family ({@link geometry/stones/stone-family!stoneFamily | stoneFamily}).
  *
  * @param {number} detail - Level of detail (`0`, `1` or `2`).
  * @param {number} [seed=1] - Which stone.

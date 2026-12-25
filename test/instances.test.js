@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4 } from 'three';
-import { groupInstances, instanceArrays, putInstance, splitInstanceVariants } from 'roamwright/geometry/instances.js';
+import { groupInstances, instanceArrays, putInstance, splitInstanceVariants } from 'roamwright/geometry/builder/instances.js';
 
 // `count` copies of a kind over a grid, each with its own place, size and tint.
 function copies(count) {

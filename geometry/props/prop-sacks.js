@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 
 const AROUND = 10, // points round each ring
   DEPTH = 0.72, // its depth as a share of its width
@@ -69,7 +69,7 @@ const LYING_HIGH = 0.78, // the lying shape's height, pressed down from its metr
 /**
  * A sack standing at (x, y, z), turned by ry: `tall` metres high and `wide` across.
  *
- * @param {import('../builder.js').GB} gb The builder.
+ * @param {import('../builder/builder.js').GB} gb The builder.
  * @param {number[]} col Linear colour.
  * @param {object} options
  * @param {number} options.x
@@ -85,7 +85,7 @@ function sackStanding(gb, col, { x, y, z, ry, tall, wide }) {
 /**
  * A sack lying at (x, y, z), turned by ry: `long` metres from its bottom to its mouth (along x), `wide` across and `high`.
  *
- * @param {import('../builder.js').GB} gb The builder.
+ * @param {import('../builder/builder.js').GB} gb The builder.
  * @param {number[]} col Linear colour.
  * @param {object} options
  * @param {number} options.x

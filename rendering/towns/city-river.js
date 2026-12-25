@@ -5,8 +5,8 @@
 
 import * as THREE from 'three';
 import { buildEmbankment } from '../../geometry/towns/city-embankment.js';
-import { CityFaces, SURFACE } from '../../geometry/city-surface.js';
-import { C } from '../../geometry/primitives.js';
+import { CityFaces, SURFACE } from '../../geometry/builder/city-surface.js';
+import { C } from '../../geometry/builder/primitives.js';
 import { cityMesh } from './city-mesh.js';
 import { createPlanarReflection } from '../mirrors/planar-reflection.js';
 import { squaresOver } from '../mirrors/planar-reflection-options.js';

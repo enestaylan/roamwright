@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GeometryBuilder } from '../geometry/builder.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { holdOf } from '../geometry/props/hold-of.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 

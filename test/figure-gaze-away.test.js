@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createFigureGaze } from '../motion/figure-gaze.js';
-import { STAGE_EVENTS } from '../motion/stage-reactions.js';
+import { createFigureGaze } from '../motion/people/figure-gaze.js';
+import { STAGE_EVENTS } from '../motion/people/stage-reactions.js';
 
 const player = (x, z, yaw, seed) => ({ x, y: 0, z, yaw, seed, height: 1.8, pose: 'talk', inScene: true, active: true, space: 'land' });
 

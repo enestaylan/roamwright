@@ -8,11 +8,11 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { stander } from '../../motion/crowd-stander.js';
-import { gatherCompanions } from '../../motion/crowd-companions.js';
-import { gatherKnots, haltPacers, seedAt } from '../../motion/crowd-gather.js';
+import { stander } from '../../motion/crowds/crowd-stander.js';
+import { gatherCompanions } from '../../motion/crowds/crowd-companions.js';
+import { gatherKnots, haltPacers, seedAt } from '../../motion/crowds/crowd-gather.js';
 import { standHousesAlong } from './house-plots.js';
-import { C as defaultColor, TRS as defaultTransform } from '../primitives.js';
+import { C as defaultColor, TRS as defaultTransform } from '../builder/primitives.js';
 import { layVillageYards } from './village-yards.js';
 
 /** The share of a village's houses with a shade tree beside the yard. */

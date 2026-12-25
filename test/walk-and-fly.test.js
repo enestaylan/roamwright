@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { addHouses } from '../motion/house-solids.js';
-import { createSpaces } from '../motion/spaces.js';
+import { addHouses } from '../motion/solids/house-solids.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 import { WALK_AND_FLY_KEYS, createKeyGuide } from '../runtime/pages/key-guide.js';
-import { createWalkAndFly } from '../motion/walk-and-fly.js';
+import { createWalkAndFly } from '../motion/visitor/walk-and-fly.js';
 
 function element(tag) {
   const heard = {};

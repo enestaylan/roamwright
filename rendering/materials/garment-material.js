@@ -4,7 +4,7 @@
  * @module
  */
 
-import { CREASED, KIND, PLAIN } from '../../geometry/garment-tags.js';
+import { CREASED, KIND, PLAIN } from '../../geometry/bodies/garment-tags.js';
 import { FOLD_SLOPES } from '../../math/textures/cloth-textures.js';
 import { vec3Expr } from '../gpu/glsl-literal.js';
 import { WOUNDS } from './figure-wounds.js';

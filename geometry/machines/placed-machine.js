@@ -5,7 +5,7 @@
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
  * import { placedMachine } from 'roamwright/geometry/machines/placed-machine.js';
- * import { LOOSED } from 'roamwright/motion/machine-work.js';
+ * import { LOOSED } from 'roamwright/motion/machines/machine-work.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
  * const into = houses.site(houses.kitNew(), { seed: 3 });
@@ -16,8 +16,8 @@
  * @need an engine on a wall or a crane on a quay in a building's own recipe
  * @module
  */
-import { inFrame, jointAt } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
+import { inFrame, jointAt } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
 import { buildMachine } from './machine-kinds.js';
 
 /**

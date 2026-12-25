@@ -17,9 +17,9 @@ import {
 } from 'roamwright';
 import { oneOf } from 'roamwright/geometry/ships/ship-kit.js';
 import { YARD_STOWED } from 'roamwright/geometry/ships/ship-lateen.js';
-import { createBoatSailing, openWaterCourse } from 'roamwright/motion/boat-sailing.js';
-import { hullDimensions, hullPeriods } from 'roamwright/motion/hull-hydrostatics.js';
-import { createWind } from 'roamwright/motion/wind.js';
+import { createBoatSailing, openWaterCourse } from 'roamwright/motion/ships/boat-sailing.js';
+import { hullDimensions, hullPeriods } from 'roamwright/motion/ships/hull-hydrostatics.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createCreature } from 'roamwright/rendering/animals/creature-figure.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';

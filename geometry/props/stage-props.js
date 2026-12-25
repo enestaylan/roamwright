@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { GB } from '../builder.js';
+import { GB } from '../builder/builder.js';
 
 /**
  * Two leaves of a gate or a door that swing by themselves: each hangs on its own hinge, and `swing` turns them.

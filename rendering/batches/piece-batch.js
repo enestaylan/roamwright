@@ -1,6 +1,6 @@
 /** Many different still pieces of one material in one draw, each added, hidden and taken out by itself: a town of single stones. @module */
 import * as THREE from 'three';
-import { attributeStore } from '../../geometry/geometry-view.js';
+import { attributeStore } from '../../geometry/meshes/geometry-view.js';
 import { BatchRuns } from './batch-runs.js';
 import { checkQuadGeometry, quadIndexFor } from '../gpu/quad-index.js';
 import { createIndexOffsetter } from '../gpu/index-buffer.js';

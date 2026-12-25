@@ -29,9 +29,9 @@ import {
   NAPE,
   ROOT,
   SHANK,
-} from '../../geometry/figure-bones.js';
-import { armOut } from '../../motion/arm-follow.js';
-import { PERSON_SKELETON, bindBody } from '../../geometry/skeleton.js';
+} from '../../geometry/bodies/figure-bones.js';
+import { armOut } from '../../motion/bodies/arm-follow.js';
+import { PERSON_SKELETON, bindBody } from '../../geometry/bodies/skeleton.js';
 import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 import { CROWD_BONES, CROWD_BONE_OF, CROWD_CHEST, CROWD_DYE, CROWD_MORE, CROWD_PANTS } from '../../geometry/people/crowd-weld.js';
 
@@ -65,13 +65,13 @@ export { CROWD_BONES, CROWD_CHEST, CROWD_DYE, CROWD_PANTS, CROWD_POSE_WIDTH };
  * @param {boolean} [swings=false] Whether their hanging hair swings (`hairSwings`): the bone a cloak would hang by then stands at the nape.
  * @returns {{
  *   bones: THREE.Bone[],
- *   body: import('../../geometry/skeleton.js').Body,
+ *   body: import('../../geometry/bodies/skeleton.js').Body,
  *   boneInverses: THREE.Matrix4[],
  *   parentOf: number[],
  *   order: number[],
  *   base: THREE.Matrix4,
  *   sockets: Record<number, number[]>,
- *   more: import('../../motion/crowd-more-arms.js').CrowdArm[],
+ *   more: import('../../motion/crowds/crowd-more-arms.js').CrowdArm[],
  * }} `more`: the arms past the first two. `sockets`: where each bone of the face turns, metres in the figure as it is modelled, for the near heads (crowd-heads.js).
  */
 export function crowdRig(figure, swings = false) {
@@ -85,7 +85,7 @@ export function crowdRig(figure, swings = false) {
   // and so is that of a broad one's hands: a crowd's bones are bound by a shift alone, and larger from the wrist on once they are
   const hands = [HAND_L, HAND_R].map(i => skeletonBones[i].scale.x);
   for (const i of [HAND_L, HAND_R]) skeletonBones[i].scale.setScalar(1);
-  if (skeletonBones[ROOT].parent) skeletonBones[ROOT].parent.scale.x = 1; // the rig as it is modelled: the crowd's mirror is the poser's own (motion/crowd-pose.js)
+  if (skeletonBones[ROOT].parent) skeletonBones[ROOT].parent.scale.x = 1; // the rig as it is modelled: the crowd's mirror is the poser's own (motion/crowds/crowd-pose.js)
   skeletonBones[ROOT].updateWorldMatrix(true, true);
   // (a look's own height is a scale over the whole figure: a crowd puts it on whoever is drawn, and it is none of the model's)
   const modelled = new THREE.Matrix4();

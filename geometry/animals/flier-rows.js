@@ -6,7 +6,7 @@
 
 import { HIDE, legsOf, lerp } from './arthropod-parts.js';
 import { eased } from './hide-builder.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const legsUnder = (height, reach, x = 0.1, z = 0.12) =>
   legsOf(

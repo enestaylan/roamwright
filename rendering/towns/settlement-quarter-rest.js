@@ -6,7 +6,7 @@
  * @module
  */
 
-import { createViewerRest } from '../../motion/viewer-rest.js';
+import { createViewerRest } from '../../motion/visitor/viewer-rest.js';
 
 /**
  * The rest of a quarter stream's viewer, and the far budget's order while it rests.

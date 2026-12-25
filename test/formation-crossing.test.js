@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createFormationCrossing, createWakes, formationSlot } from '../index.js';
-import { hullPeriods } from '../motion/hull-hydrostatics.js';
-import { solveHullMotion } from '../motion/vessel-motion.js';
+import { hullPeriods } from '../motion/ships/hull-hydrostatics.js';
+import { solveHullMotion } from '../motion/ships/vessel-motion.js';
 
 const entry = { x: 8, z: -5, yaw: 0, width: 6 };
 const exit = { x: -200, z: 60, yaw: Math.PI / 2, width: 4 };

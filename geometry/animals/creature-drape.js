@@ -49,7 +49,7 @@ function onSkin(field, from, way, lift = 0) {
 
 /**
  * A sheet through rows of points: its light runs smoothly over it, and it faces away from `inside`.
- * @param {import('../builder.js').GB} builder
+ * @param {import('../builder/builder.js').GB} builder
  * @param {number[][][]} rows Rows of as many points each.
  * @param {(col: number[], p: number[], u: number, v: number) => void} coat Writes a point's colour and tag into `col`; u along a row
  *   and v from the first row to the last, 0 to 1.
@@ -113,7 +113,7 @@ function sheet(builder, rows, coat, { bind, inside, ring = false }) {
 
 /**
  * A strap through points on the skin, `half` wide to either side, its face `thick` off the skin and its edges turned down to it.
- * @param {import('../builder.js').GB} gb
+ * @param {import('../builder/builder.js').GB} gb
  * @param {number[][]} line Its middle line, each point [x, y, z, nx, ny, nz] with the way out of the skin there.
  * @param {object} o
  * @param {number} o.half
@@ -149,7 +149,7 @@ function taut(line, middle, ring = false) {
 /**
  * A strap laid along a line on a body: a girth, a rein, a harness.
  *
- * @param {import('../builder.js').GB} builder The builder.
+ * @param {import('../builder/builder.js').GB} builder The builder.
  * @param {number[][]} line Its points: x, y, z and the way out there.
  * @param {object} o
  * @param {number} o.half Half its breadth.

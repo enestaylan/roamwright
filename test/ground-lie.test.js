@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
 import { lieOnGround, lyingProp } from '../geometry/land/ground-lie.js';
-import { TRS } from '../geometry/primitives.js';
+import { TRS } from '../geometry/builder/primitives.js';
 import { createKitFrame } from '../geometry/towns/house-kit-frame.js';
 
 const FOOT = { wide: 2.4, deep: 4.8 };

@@ -250,12 +250,12 @@ void crowdMove(inout vec3 p, inout vec3 n) {
 }
 
 /**
- * A fish one length long, snout to +z, about its middle (geometry/animals/fish-body.js `smallFish`): the wave of motion/fish-swim.js.
+ * A fish one length long, snout to +z, about its middle (geometry/animals/fish-body.js `smallFish`): the wave of motion/animals/fish-swim.js.
  *
  * `aSwim`, a vec4 to each instance: the beat it is at (radians), how hard it swims (0 to 1), how it bends in a turn (radians down its
  * length, left above 0), and unused.
  *
- * @param {{ nose: number, still: number, tail: number, wave: number }} swim One of motion/fish-swim.js SWIMS.
+ * @param {{ nose: number, still: number, tail: number, wave: number }} swim One of motion/animals/fish-swim.js SWIMS.
  * @returns {object} The motion, for `createMovingCrowd` and the material that draws its crowd.
  */
 export function swimMotion(swim) {

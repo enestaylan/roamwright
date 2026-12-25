@@ -8,10 +8,10 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, sstep } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { defaultValueNoise } from '../defaults.js';
-import { potsherd } from '../potsherd.js';
-import { C as defaultColor, TRS as defaultTransform } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { defaultValueNoise } from '../builder/defaults.js';
+import { potsherd } from '../props/potsherd.js';
+import { C as defaultColor, TRS as defaultTransform } from '../builder/primitives.js';
 
 /**
  * Default layout, wall cross-section, end-cap, fallen-clod and potsherd parameters for mound ruins

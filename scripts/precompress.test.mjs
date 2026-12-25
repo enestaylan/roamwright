@@ -19,7 +19,7 @@ test('precompression reuses identical sources and replaces corrupt or stale cach
   await writeFile(retained, 'export const ready=1;');
   await writeFile(join(site, 'version.json'), '{}');
   assert.deepEqual(await precompressAssets(site, includes, options), { files: 2, compressed: 1, reused: 0 });
-  assert.equal((await readdir(site)).length, 7);
+  assert.equal((await readdir(site)).length, 5);
   verifyAssetEncodings(first);
   verifyAssetEncodings(retained);
 
@@ -31,5 +31,5 @@ test('precompression reuses identical sources and replaces corrupt or stale cach
   await writeFile(retained, 'export const ready=2;');
   assert.throws(() => verifyAssetEncodings(first), /does not decode/);
   assert.deepEqual(await precompressAssets(site, includes, options), { files: 2, compressed: 1, reused: 0 });
-  assert.equal((await readdir(cacheDir)).length, 2);
+  assert.equal((await readdir(cacheDir)).length, 1);
 });

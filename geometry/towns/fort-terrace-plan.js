@@ -5,7 +5,7 @@
  * @module
  */
 
-import { TRS as defaultTransform } from '../primitives.js';
+import { TRS as defaultTransform } from '../builder/primitives.js';
 
 /** Default geometric proportions and accent colours for terraced retaining walls (lengths in metres). */
 export const TERRACE_DEFAULTS = {

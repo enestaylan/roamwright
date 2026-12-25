@@ -3,7 +3,7 @@
  * and the same pieces spilled. Metres, the foot of the board and the ground under the pieces at the origin. Worker-safe.
  * @module
  */
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 
 const BOARD = Object.freeze({ long: 0.72, wide: 0.24, thick: 0.045 });
 const CLEAR = 0.002; // how far a hollow's dark floor lies over the wood, so the two never share a plane

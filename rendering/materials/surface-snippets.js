@@ -6,7 +6,7 @@
  * @module
  */
 
-import { HOUSE_PALETTE } from '../../geometry/house-kit-palette.js';
+import { HOUSE_PALETTE } from '../../geometry/builder/house-kit-palette.js';
 import { DRESS_SHAPE, shareStep } from '../../geometry/towns/window-dress.js';
 import { barkColorGLSL } from './bark-color.js';
 import { boardedFrontGLSL, groundStoreyGLSL, plankWallGLSL, WOOD_TONE } from './facade-body-dress.js';

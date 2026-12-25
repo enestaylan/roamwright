@@ -3,9 +3,9 @@
  * carry point so figures can hold, pass or set them down. Worker-safe (no DOM or WebGL).
  * @module
  */
-import { revolveProfile } from '../lathed-vessel.js';
+import { revolveProfile } from '../shapes/lathed-vessel.js';
 import * as THREE from 'three';
-import { C, TRS, createFigureUnitShapes, defaultUnitShapes, stick } from '../primitives.js';
+import { C, TRS, createFigureUnitShapes, defaultUnitShapes, stick } from '../builder/primitives.js';
 import { sackStanding } from './prop-sacks.js';
 
 let fallbackHead = null;

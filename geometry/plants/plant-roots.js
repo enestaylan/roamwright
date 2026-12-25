@@ -7,7 +7,7 @@
 
 import { TAU } from '../../math/numbers/scalar.js';
 import { wanderingPath } from '../../math/plane/wandering-path.js';
-import { sweepTube } from '../swept-tube.js';
+import { sweepTube } from '../shapes/swept-tube.js';
 
 /** Default tip radius as a fraction of the base radius so roots taper to a whip. */
 export const ROOT_TIP_SHARE = 0.08;
@@ -28,7 +28,7 @@ export function rootRadius(base, fraction, tipShare = ROOT_TIP_SHARE) {
  * Sweep one tapering, variably shaded bark tube along `points` into `builder`. When `ground` is
  * supplied, centres crossing below terrain lift to sit half their local radius embedded in soil.
  *
- * @param {import('../builder.js').GB} builder - Destination geometry builder.
+ * @param {import('../builder/builder.js').GB} builder - Destination geometry builder.
  * @param {number[][]} points - Ordered `[x, y, z]` path points in local metres.
  * @param {object} options
  * @param {number} options.baseRadius - Foot radius in metres.
@@ -52,7 +52,7 @@ export function buildRootTube(builder, points, { baseRadius, color, sides, rando
  * Grow a wandering tapering root or limb from `from` along `direction` for `length` metres,
  * recursively sprouting `branches` thinner side roots up to `depth` generations deep.
  *
- * @param {import('../builder.js').GB} builder - Destination geometry builder.
+ * @param {import('../builder/builder.js').GB} builder - Destination geometry builder.
  * @param {() => number} random - Deterministic PRNG in `[0, 1)`.
  * @param {[number, number, number]} from - Start position `[x, y, z]` in local metres.
  * @param {object} options

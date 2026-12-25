@@ -5,13 +5,13 @@
  * @module
  */
 
-import { curveWay, turnsAtMost } from '../../motion/beast-way.js';
+import { curveWay, turnsAtMost } from '../../motion/animals/beast-way.js';
 import * as THREE from 'three';
 import { wearCoat } from '../../geometry/animals/coat-breeds.js';
 import { crowdShift } from '../../geometry/people/crowd-own.js';
 import { createHash } from '../../math/numbers/random.js';
-import { CrowdFigure } from '../../motion/crowd-figure.js';
-import { joinTalks } from '../../motion/crowd-talk.js';
+import { CrowdFigure } from '../../motion/crowds/crowd-figure.js';
+import { joinTalks } from '../../motion/people/crowd-talk.js';
 
 const GROUND_UNKNOWN = { gx: NaN, gz: NaN, gy: 0, gs: null };
 const _tint = new THREE.Color();
@@ -27,10 +27,10 @@ const PACES = [0.3, 3], // times as fast as they are sent
   };
 
 /**
- * Gives each of a people its own pace and room, where its row has any (motion/crowd-kinds.js): once, as it is registered, so that a
+ * Gives each of a people its own pace and room, where its row has any (motion/crowds/crowd-kinds.js): once, as it is registered, so that a
  * frame reads two numbers.
  * @param {object[]} list The members, before they are registered.
- * @param {import('../../motion/crowd-kinds.js').People} people Their people's row.
+ * @param {import('../../motion/crowds/crowd-kinds.js').People} people Their people's row.
  */
 function giveManner(list, { pace, apart }) {
   if (pace !== undefined) {
@@ -114,7 +114,7 @@ function makeCrowdEntry(list, cx, cz, range, kind, { beasts, space, press, press
  * @param {(x: number, y: number, salt?: number) => number} [options.hash] Seeded 2D hash for tint selection.
  * @param {number} [options.press=0] Group-wide press depth tier (`0` open, `1` front gathering rank, `2` deep packed press).
  * @param {boolean} [options.pressShadow=true] Whether group members cast shadows when rendered in the packed press tier.
- * @param {import('../../motion/crowd-kinds.js').People | null} [options.people=null] The row of its people, whose `pace` and `apart` its members take.
+ * @param {import('../../motion/crowds/crowd-kinds.js').People | null} [options.people=null] The row of its people, whose `pace` and `apart` its members take.
  * @param {string} [options.uniform=kind] Whose uniformed looks they wear (`geometry/people/crowd-dresser.js`), keeping their kind's bearing.
  * @returns {object} Registered crowd record.
  */

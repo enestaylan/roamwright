@@ -5,7 +5,7 @@
  */
 
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
-import { ROOM, SIDE, wallFrame } from '../city-surface.js';
+import { ROOM, SIDE, wallFrame } from '../builder/city-surface.js';
 import { buildChimney, buildDormer, buildRoofThing } from './city-roof-things.js';
 import { LEVEL } from './city-window.js';
 

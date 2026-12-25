@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { createNoise } from '../../math/numbers/noise.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 
 const point = new THREE.Vector3(),
   edgeA = new THREE.Vector3(),

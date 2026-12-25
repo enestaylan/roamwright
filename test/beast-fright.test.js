@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from '../math/numbers/random.js';
-import { createBeastFright } from '../motion/beast-fright.js';
-import { createBirdFlight } from '../motion/bird-flight.js';
-import { HORSE_SHY_SECONDS, poseHorseAction } from '../motion/horse-action.js';
-import { createStageReactions } from '../motion/stage-reactions.js';
+import { createBeastFright } from '../motion/animals/beast-fright.js';
+import { createBirdFlight } from '../motion/animals/bird-flight.js';
+import { HORSE_SHY_SECONDS, poseHorseAction } from '../motion/animals/horse-action.js';
+import { createStageReactions } from '../motion/people/stage-reactions.js';
 import { birdKind } from '../geometry/animals/bird-breeds.js';
 import { mulberry32 } from '../math/numbers/random.js';
 

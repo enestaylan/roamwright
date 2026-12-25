@@ -13,7 +13,7 @@
 import { spacedCurve } from '../../math/plane/curve.js';
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { nearestPathPoint, pathBox } from '../path-field.js';
+import { nearestPathPoint, pathBox } from '../ground/path-field.js';
 
 /**
  * A mound. A `'tel'` is flat-topped, its top level at the ground under its middle lifted by `h`; any other kind is a barrow.

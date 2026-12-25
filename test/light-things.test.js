@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { BRAZIER_COALS } from '../geometry/props/brazier-fire.js';
 import { burningIn, flamesOf } from '../geometry/props/craft.js';
 import { LIGHTS } from '../geometry/props/light-kinds.js';

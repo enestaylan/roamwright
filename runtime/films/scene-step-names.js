@@ -1,6 +1,6 @@
 /**
  * Which words of a scene's steps are names, and of what: read by tools that check a script against what a world has. Kept
- * beside the performer that carries the steps out (`motion/scene-performer.js`), whose verbs a test holds it to.
+ * beside the performer that carries the steps out (`motion/films/scene-performer.js`), whose verbs a test holds it to.
  *
  * Each verb lists what its words name, from the first after the verb. A word that names nothing (a number, a time) is null.
  * An object names what the fields of an options record name.

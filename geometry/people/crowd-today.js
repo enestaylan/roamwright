@@ -14,8 +14,8 @@ import { HAIR_TODAY } from './hair-today.js';
 import { overCloth } from './hair-over-cloth.js';
 import { pressedBy, underCloth } from './headwear-today.js';
 import { GREY_HAIR, peoplesOf, wardrobeOf } from './looks-today.js';
-import { HEAD } from '../figure-bones.js';
-import { THING_GRIPS } from '../../motion/held-things.js';
+import { HEAD } from '../bodies/figure-bones.js';
+import { THING_GRIPS } from '../../motion/crowds/held-things.js';
 import { todaysGarments } from './wardrobe-today.js';
 
 const NEAR = 3; // the level of detail of a body near by (figure-body.js): people of a street are many, and none is a hero
@@ -45,7 +45,7 @@ const headSizeOf = ({ h = 1, child }) => 1.04 * h ** -0.5 * (child ? 1.12 : 1);
 // A hand that carries something hangs a little forward of the hip.
 const bendOf = ({ has = [] }) => (has.some(([thing]) => thing === 'shopping' || thing === 'briefcase') ? -0.1 : 0);
 
-// What they have about them as the poser asks for it (motion/crowd-pose.js): a pack on the back, a phone in the hand.
+// What they have about them as the poser asks for it (motion/crowds/crowd-pose.js): a pack on the back, a phone in the hand.
 const bearingOf = ({ wears, has = [] }) => ({
   laden: wears.some(({ cut }) => cut === 'backpack'),
   beside: wears.some(({ cut }) => cut === 'cross bag' || cut === 'shoulder bag'),

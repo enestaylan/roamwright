@@ -7,15 +7,15 @@ import { Matrix4, Vector3 } from 'three';
 import { arraysOf } from '../geometry/people/crowd-geometry.js';
 import { LEFT_HANDED, isRightHanded } from '../geometry/people/handedness.js';
 import { createFigureAssembler, geometryOf, posedFigureGeometry, rigHorseAtOnce } from '../index.js';
-import { createMeleeExchanges } from '../motion/melee-exchange.js';
-import { createWeightless } from '../motion/weightless.js';
-import { armOn } from '../motion/body-side.js';
-import { FIGURE_ACTS } from '../motion/figure-acts.js';
-import { FIGURE_POSES } from '../motion/figure-pose-table.js';
-import { CrowdFigure } from '../motion/crowd-figure.js';
-import { crowdHold } from '../motion/crowd-hold.js';
-import { createCrowdPoser, crowdMotion } from '../motion/crowd-pose.js';
-import { HAND_R, HEAD } from '../geometry/figure-bones.js';
+import { createMeleeExchanges } from '../motion/fights/melee-exchange.js';
+import { createWeightless } from '../motion/people/weightless.js';
+import { armOn } from '../motion/bodies/body-side.js';
+import { FIGURE_ACTS } from '../motion/people/figure-acts.js';
+import { FIGURE_POSES } from '../motion/bodies/figure-pose-table.js';
+import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
+import { crowdHold } from '../motion/crowds/crowd-hold.js';
+import { createCrowdPoser, crowdMotion } from '../motion/crowds/crowd-pose.js';
+import { HAND_R, HEAD } from '../geometry/bodies/figure-bones.js';
 import { TOOLS } from '../geometry/props/tool-kinds.js';
 import { MARKS } from '../geometry/people/face-marks.js';
 import { crowdArrays } from '../geometry/people/crowd-weld.js';
@@ -221,7 +221,7 @@ test('a rider sets the left foot in the stirrup, whichever their own hand', () =
   for (const hand of ['left', 'right']) {
     const { motion, clock } = pipeline(),
       a = person[hand]({ ...LOOK, horse: 0x6a4a30 }),
-      left = hand === 'right' ? 'L' : 'R', // as the bones are named (motion/body-side.js)
+      left = hand === 'right' ? 'L' : 'R', // as the bones are named (motion/bodies/body-side.js)
       right = hand === 'right' ? 'R' : 'L';
     play(motion, [a], 0.3, clock);
     motion.getDown(a);

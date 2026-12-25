@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { STILL_LAYER } from '../geometry/still-mark.js';
+import { STILL_LAYER } from '../geometry/meshes/still-mark.js';
 import { createClothMaterial } from '../rendering/materials/cloth-material.js';
 import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { addShadowCut, installShadowDepth, shadowDepthFor } from '../rendering/materials/shadow-depth.js';

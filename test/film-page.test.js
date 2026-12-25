@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import * as THREE from 'three';
-import { createFilmVisitor } from '../motion/film-visitor.js';
+import { createFilmVisitor } from '../motion/films/film-visitor.js';
 import { createClearView } from '../rendering/camera/clear-view.js';
 import { createScenePlayback } from '../rendering/films/scene-playback.js';
 import { createPressedDiscs } from '../rendering/plants/pressed-cover.js';

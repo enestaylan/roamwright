@@ -7,7 +7,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { sackLying } from './prop-sacks.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const SACKING = 0x8a7a5a,
   CHESTS = [0x5b3f2a, 0x3f2f26, 0x6a5438], // the leather and wood of a traveller's chests
@@ -36,7 +36,7 @@ export function usualLoad({ loads = {} }, random) {
  * @param {Function} o.propCrates The trade props' crates (`createTradeProps`).
  * @param {Function} o.propBarrel The trade props' barrel.
  * @param {Function} o.sheaf The sheaf (`createSheaf`).
- * @returns {{ layLoad: (kit: object, random: () => number, name: string, deck: import('../assemble.js').Joint) => void }} `layLoad` lays
+ * @returns {{ layLoad: (kit: object, random: () => number, name: string, deck: import('../builder/assemble.js').Joint) => void }} `layLoad` lays
  *   `'sacks'`, `'crates'`, `'sheaves'`, `'barrels'`, `'stores'` or `'chests'` on the joint of a bed.
  */
 export function createCartLoads({ kitPush, kitPop, propCrates, propBarrel, sheaf }) {

@@ -216,8 +216,8 @@ esac
 
 test('partitionOptionalEngine keeps land imports ahead of lazy feature groups', () => {
   const expected = new Map([
-    ['roamwright/motion/flier-lamp-swarm.js', 'optional-land-0'],
-    ['roamwright/motion/flier-flight-air.js', 'optional-land-1'],
+    ['roamwright/motion/animals/flier-lamp-swarm.js', 'optional-land-0'],
+    ['roamwright/motion/animals/flier-flight-air.js', 'optional-land-1'],
     ['roamwright/geometry/plants/plant-tussock.js', 'optional'],
     ['roamwright/rendering/animals/flier-carpet.js', 'optional-lazy-wildlife'],
     ['roamwright/geometry/animals/plated-body.js', 'optional-lazy-wildlife'],
@@ -247,12 +247,12 @@ test('partitionOptionalEngine keeps land imports ahead of lazy feature groups', 
     excluded: new Set(['roamwright/rendering/core.js']),
     lands: [
       new Set([
-        'roamwright/motion/flier-lamp-swarm.js',
+        'roamwright/motion/animals/flier-lamp-swarm.js',
         'roamwright/geometry/plants/plant-tussock.js',
         'roamwright/geometry/rooms/room-halls.js',
       ]),
       new Set([
-        'roamwright/motion/flier-flight-air.js',
+        'roamwright/motion/animals/flier-flight-air.js',
         'roamwright/geometry/plants/plant-tussock.js',
         'roamwright/rendering/animals/flier-carpet.js',
         'roamwright/geometry/animals/plated-body.js',
@@ -261,11 +261,11 @@ test('partitionOptionalEngine keeps land imports ahead of lazy feature groups', 
     ],
     staticLands: [
       new Set([
-        'roamwright/motion/flier-lamp-swarm.js',
+        'roamwright/motion/animals/flier-lamp-swarm.js',
         'roamwright/geometry/plants/plant-tussock.js',
         'roamwright/geometry/rooms/room-halls.js',
       ]),
-      new Set(['roamwright/motion/flier-flight-air.js', 'roamwright/geometry/plants/plant-tussock.js']),
+      new Set(['roamwright/motion/animals/flier-flight-air.js', 'roamwright/geometry/plants/plant-tussock.js']),
     ],
   });
   assert.deepEqual(groups, expected);

@@ -5,7 +5,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 import { digitLines, limbFlesh } from './limb-flesh.js';
 import { limbedBones, limbedLandmarks, limbedMirror, limbsOf } from './limbed-landmarks.js';
 import { saurianFace, saurianSkull } from './saurian-head.js';

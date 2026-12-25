@@ -5,7 +5,7 @@
  * @module
  */
 
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 /** The conduit's stone and its dried silt (sRGB hex), and metres between its piers. */
 export const DRY_CONDUIT = Object.freeze({ stone: 0x8f8b80, silt: 0xa89878, bay: 7 });

@@ -17,8 +17,8 @@ import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
 import { SKIN_FLIERS, skinWings } from '../../geometry/animals/skin-flier.js';
-import { geometryOf } from '../../geometry/builder.js';
-import { BONE, LEGS, bindRig } from '../../motion/quadruped.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
+import { BONE, LEGS, bindRig } from '../../motion/animals/quadruped.js';
 import { posedSkinGeometry } from '../bodies/posed-skin.js';
 
 /** The wings of one that bears so round a body: a bat's hand on a longer arm, each point [out, ahead] of the shoulder in the arm's own measure. */

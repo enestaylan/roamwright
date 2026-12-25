@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { HEAD } from '../geometry/figure-bones.js';
+import { HEAD } from '../geometry/bodies/figure-bones.js';
 import { HAIR_NEAR, HAIR_FAR } from '../geometry/people/hair-tags.js';
 import { PLAIN_SKIN_TAG } from '../geometry/people/skin-pattern-tags.js';
 import { crowdArrays } from '../geometry/people/crowd-weld.js';

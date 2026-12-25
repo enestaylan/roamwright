@@ -42,13 +42,13 @@
  * @module
  */
 import { Matrix4, Vector3 } from 'three';
-import { stander } from '../../motion/crowd-stander.js';
+import { stander } from '../../motion/crowds/crowd-stander.js';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { buildSubsidence, settleBuilder, settlePoint, subsidenceRotation } from '../land/subsidence.js';
-import { TRS } from '../primitives.js';
-import { standingGround } from '../standing-ground.js';
-import { furnitureTop } from '../furniture-tops.js';
+import { TRS } from '../builder/primitives.js';
+import { standingGround } from '../ground/standing-ground.js';
+import { furnitureTop } from '../props/furniture-tops.js';
 import { buildHouse } from './house-kinds.js';
 
 /**

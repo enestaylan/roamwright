@@ -3,8 +3,8 @@
  * @module
  */
 
-import { C, TRS, box, defaultUnitShapes, stick } from '../primitives.js';
-import { buildTimberDeck } from '../timber-deck.js';
+import { C, TRS, box, defaultUnitShapes, stick } from '../builder/primitives.js';
+import { buildTimberDeck } from './timber-deck.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 
 const RUNG_RISE = 0.27,

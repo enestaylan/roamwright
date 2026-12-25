@@ -3,8 +3,8 @@ import test from 'node:test';
 import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { TOOLS } from '../geometry/props/tool-kinds.js';
-import { SHOULDERS } from '../geometry/figure-bones.js';
-import { heldAt } from '../motion/hand-grasp.js';
+import { SHOULDERS } from '../geometry/bodies/figure-bones.js';
+import { heldAt } from '../motion/people/hand-grasp.js';
 
 const { buildBody } = createFigureBuilder(),
   buildCrowdLook = createCrowdLookBuilder({ buildBody }),

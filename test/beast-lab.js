@@ -7,12 +7,12 @@ import { canineRig } from '../geometry/animals/canine-body.js';
 import { cattleJoints } from '../geometry/animals/cattle-body.js';
 import { cattleBuild } from '../geometry/animals/cattle-breeds.js';
 import { NO_ANIMAL_OPTIONS } from '../geometry/animals/animal-options.js';
-import { horsePose } from '../motion/animal-bearing.js';
-import { caninePose } from '../motion/animal-canine-bearing.js';
-import { CATTLE_HABITS } from '../motion/cattle-habits.js';
-import { createSway } from '../motion/creature-sway.js';
-import { BONE, LEGS, bindRig, makeRig } from '../motion/quadruped.js';
-import { SOLE } from '../motion/quadruped-legs.js';
+import { horsePose } from '../motion/animals/animal-bearing.js';
+import { caninePose } from '../motion/animals/animal-canine-bearing.js';
+import { CATTLE_HABITS } from '../motion/animals/cattle-habits.js';
+import { createSway } from '../motion/animals/creature-sway.js';
+import { BONE, LEGS, bindRig, makeRig } from '../motion/animals/quadruped.js';
+import { SOLE } from '../motion/animals/quadruped-legs.js';
 
 export const DT = 1 / 120;
 const DEG = 180 / Math.PI,

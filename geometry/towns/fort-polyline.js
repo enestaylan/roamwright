@@ -7,7 +7,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { C as defaultColor, TRS as defaultTransform } from '../primitives.js';
+import { C as defaultColor, TRS as defaultTransform } from '../builder/primitives.js';
 import { wallGateFrames } from './fort-parts.js';
 
 const DEFAULT_GATE_HALF = 6.5; // half-length of a twin-tower gatehouse along the curtain in metres

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4 } from 'three';
-import { GB } from 'roamwright/geometry/builder.js';
-import { box } from 'roamwright/geometry/primitives.js';
-import { boxFacePlacer, createBuilderFrame } from 'roamwright/geometry/builder-frame.js';
-import { cutBuilderCells } from 'roamwright/geometry/builder-cells.js';
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { box } from 'roamwright/geometry/builder/primitives.js';
+import { boxFacePlacer, createBuilderFrame } from 'roamwright/geometry/builder/builder-frame.js';
+import { cutBuilderCells } from 'roamwright/geometry/builder/builder-cells.js';
 import { bakeRowBands, cutRows, fillRowBands } from 'roamwright/runtime/workers/grid-rows.js';
 
 test('bands cover a partial interval in differently shaped grids regardless of completion order', async () => {

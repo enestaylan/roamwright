@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { rockCleft } from '../geometry/land/rock-cleft.js';
 import { standing } from '../geometry/props/craft.js';
 import { graveMound } from '../geometry/props/grave-parts.js';
@@ -12,7 +12,7 @@ import { boneBetween, ribcage } from '../geometry/props/skeleton-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { hewnHall } from '../geometry/rooms/hewn-hall.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
-import { stoneShape } from '../geometry/stones.js';
+import { stoneShape } from '../geometry/stones/stones.js';
 
 function made(write) {
   const into = new GB(),

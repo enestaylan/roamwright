@@ -5,7 +5,7 @@
  * import * as THREE from 'three';
  * import { creaturePart } from 'roamwright/geometry/animals/creature-cut.js';
  * import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
- * import { geometryOf } from 'roamwright/geometry/builder.js';
+ * import { geometryOf } from 'roamwright/geometry/builder/builder.js';
  *
  * const head = new THREE.Mesh(geometryOf(creaturePart('wyvern', 'head')), creatureMaterial(true)); // true: a bare hide
  * ```

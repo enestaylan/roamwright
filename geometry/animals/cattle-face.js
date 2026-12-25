@@ -7,7 +7,7 @@
 import { lerp } from '../../math/numbers/scalar.js';
 import { uniformSpline } from '../../math/plane/curve.js';
 import { unit } from '../../math/numbers/vectors.js';
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 import { earShell } from './animal-ear.js';
 import { EYE_TAG } from './animal-skin.js';
 import { headKind, headMarks } from './cattle-head-marks.js';
@@ -162,7 +162,7 @@ function cattleEyes(build, landmarks, head) {
 }
 
 /**
- * @param {import('../builder.js').GB} builder The beast being built, its frame in withers heights.
+ * @param {import('../builder/builder.js').GB} builder The beast being built, its frame in withers heights.
  * @param {object} options
  * @param {object} options.build Its build.
  * @param {object} options.landmarks Its landmarks.

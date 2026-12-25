@@ -1,5 +1,5 @@
 /**
- * A room's doors at work: every leaf its builders hung (`R.doors`) swings for whoever comes to it (`motion/door-swing.js`),
+ * A room's doors at work: every leaf its builders hung (`R.doors`) swings for whoever comes to it (`motion/rooms/door-swing.js`),
  * and is drawn where it stands. A leaf is built into the room's own meshes, so while every door is as it was built nothing is
  * drawn, uploaded or placed for them that the room does not draw anyway. While one stands elsewhere, the meshes it is part of
  * are drawn as what lies before and after it, still, and the leaf on its hinge, all from the same buffers and with the same
@@ -8,8 +8,8 @@
  */
 
 import * as THREE from 'three';
-import { markStill } from '../../geometry/still-mark.js';
-import { createDoorSwing } from '../../motion/door-swing.js';
+import { markStill } from '../../geometry/meshes/still-mark.js';
+import { createDoorSwing } from '../../motion/rooms/door-swing.js';
 import { isStill } from '../materials/still-casters.js';
 
 const WAY = 0.7, // metres before and behind a doorway's middle that must be free for the visitor to walk through
@@ -62,7 +62,7 @@ function runOf(mesh, still) {
  * are the leaf, `[from, to]`.
  * @param {Record<string, THREE.Mesh>} options.meshes - The room's meshes by surface.
  * @param {object[]} [options.solid] - What a walker cannot pass: a door it stands across is barred to the visitor.
- * @param {(dt: number) => { list: object[], count: number }} [options.bodies] - Who is in the room now, as `motion/door-swing.js` takes a body.
+ * @param {(dt: number) => { list: object[], count: number }} [options.bodies] - Who is in the room now, as `motion/rooms/door-swing.js` takes a body.
  * @param {(swing: object, dt: number) => void} [options.onSwing] - Called each step for a door that opens for someone or stands
  * elsewhere than it was built (a hand is laid on it, a hinge creaks).
  * @param {object} [options.tuning] - Of the swing (`DOOR_SWING`).

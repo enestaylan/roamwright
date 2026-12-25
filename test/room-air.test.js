@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { measureRoomAir } from '../motion/room-air.js';
-import { createPlayer } from '../motion/player.js';
-import { createSpaces, isFlyableSpace, spaceFlightExtent } from '../motion/spaces.js';
+import { measureRoomAir } from '../motion/rooms/room-air.js';
+import { createPlayer } from '../motion/visitor/player.js';
+import { createSpaces, isFlyableSpace, spaceFlightExtent } from '../motion/solids/spaces.js';
 
 // A room of 8 x 8 x 4 m: walls, floor and ceiling; a table in the east; a doorway in the south wall under its lintel, from
 // `west` to `east` of the middle.

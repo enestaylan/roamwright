@@ -1,13 +1,13 @@
 /**
  * Camp and road-march rendering helpers: instanced fallen draught beasts rolled onto their sides
- * along a route or halt using {@link geometry/instances!placeInstances | placeInstances}.
+ * along a route or halt using {@link geometry/builder/instances!placeInstances | placeInstances}.
  * @module
  */
 
 import { Color } from 'three';
 import { wearStill } from '../../geometry/animals/coat-breeds.js';
-import { placeInstances } from '../../geometry/instances.js';
-import { TRS as defaultTransform } from '../../geometry/primitives.js';
+import { placeInstances } from '../../geometry/builder/instances.js';
+import { TRS as defaultTransform } from '../../geometry/builder/primitives.js';
 
 /** Default hide sRGB palette, roll angle and ribcage barrel height (metres) for fallen draught beasts. */
 export const FALLEN_BEAST_DEFAULTS = Object.freeze({

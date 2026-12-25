@@ -1,15 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, MeshStandardMaterial, PerspectiveCamera } from 'three';
-import { birdBody, birdFrame, birdSpeck } from '../geometry/animals/bird-body.js';
+import { birdBody, birdSpeck } from '../geometry/animals/bird-body.js';
 import { birdKind } from '../geometry/animals/bird-breeds.js';
-import { BIRD_BONES } from '../geometry/animals/bird-frame.js';
+import { BIRD_BONES, birdFrame } from '../geometry/animals/bird-frame.js';
 import { BIRD_KINDS, wingbeat } from '../geometry/animals/bird-kinds.js';
 import { mulberry32 } from '../math/numbers/random.js';
-import { birdBearing } from '../motion/bird-bearing.js';
+import { birdBearing } from '../motion/animals/bird-bearing.js';
 import { birdHerd } from '../rendering/animals/bird-cast.js';
-import { flapPose, landPose, landSeconds, peckPose, preenPose, risePose, riseSeconds, strideOf, walkPose } from '../motion/bird-gaits.js';
-import { LEG, POSE, levelPose, poseBird, standPose } from '../motion/bird-pose.js';
+import {
+  flapPose,
+  landPose,
+  landSeconds,
+  peckPose,
+  preenPose,
+  risePose,
+  riseSeconds,
+  strideOf,
+  walkPose,
+} from '../motion/animals/bird-gaits.js';
+import { LEG, POSE, levelPose, poseBird, standPose } from '../motion/animals/bird-pose.js';
 import { createBirdFigure } from '../rendering/animals/bird-figure.js';
 import { createBirdFlock } from '../rendering/animals/bird-flock.js';
 import { atOnce } from '../runtime/frames/in-steps.js';

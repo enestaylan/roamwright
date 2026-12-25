@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { readTops, readTopsPaced } from '../geometry/rooms/board-tops.js';
-import { GB } from '../geometry/builder.js';
-import { TRS } from '../geometry/primitives.js';
+import { GB } from '../geometry/builder/builder.js';
+import { TRS } from '../geometry/builder/primitives.js';
 
 const WOOD = [0.4, 0.3, 0.2],
   groundAt = () => 1,

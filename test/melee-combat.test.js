@@ -16,12 +16,12 @@ import {
   swingRow,
   woundBody,
   woundDrive,
-} from '../motion/melee-cuts.js';
+} from '../motion/fights/melee-cuts.js';
 import { TOOLS } from '../geometry/props/tool-kinds.js';
-import { Leap } from '../motion/figure-leap.js';
-import { duelMeasure, horseGap, strikeReach, strikesHeavily } from '../motion/melee-reach.js';
-import { addBattleWear, createSceneCombat, resetBattleWear } from '../motion/melee-combat.js';
-import { fightFx } from '../motion/melee-state.js';
+import { Leap } from '../motion/people/figure-leap.js';
+import { duelMeasure, horseGap, strikeReach, strikesHeavily } from '../motion/fights/melee-reach.js';
+import { addBattleWear, createSceneCombat, resetBattleWear } from '../motion/fights/melee-combat.js';
+import { fightFx } from '../motion/fights/melee-state.js';
 import { createBladeTrailPool } from '../rendering/effects/blade-trails.js';
 
 const hash = createHash(42);

@@ -5,8 +5,8 @@
  * @module
  */
 
-import { NOWHERE, boxDistance, roundedOutline } from '../panel-outlines.js';
-import { beyondStrips, straightCuts } from '../straight-cuts.js';
+import { NOWHERE, boxDistance, roundedOutline } from '../meshes/panel-outlines.js';
+import { beyondStrips, straightCuts } from '../meshes/straight-cuts.js';
 import { PIECE, arches, round } from './vehicle-drawings.js';
 import { VEHICLE_FACE } from './vehicle-mesh.js';
 

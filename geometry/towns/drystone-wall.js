@@ -5,8 +5,8 @@
 
 import * as THREE from 'three';
 import { lerp } from '../../math/numbers/scalar.js';
-import { C, TRS } from '../primitives.js';
-import { stoneShape } from '../stones.js';
+import { C, TRS } from '../builder/primitives.js';
+import { stoneShape } from '../stones/stones.js';
 
 /**
  * A drystone wall, in metres: its courses from the footing up (where a course's middle lies as a share of the wall's height, its

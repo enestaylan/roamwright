@@ -7,7 +7,7 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp, sstep } from '../../math/numbers/scalar.js';
-import { stoneBody } from '../stone-body.js';
+import { stoneBody } from '../stones/stone-body.js';
 
 const FAMILY = 7; // blocks of each size: laid turned, tilted and drawn out, no two look alike
 // How a block of each size is made: crumbs to a man's knee, blocks to twice his height, and those as large as a house.
@@ -42,7 +42,7 @@ export function iceBody(size, lot) {
 /**
  * Lays one of them.
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ position: Float32Array, normal: Float32Array }} body - The block ({@link iceBody}).
  * @param {{ elements: ArrayLike<number> }} frame - Where it lies and how large it is, a matrix of turns and sizes.
  * @param {[number, number, number]} tone - Ice skin `[white, dirt, stain]`; what faces up is white with snow.
@@ -77,7 +77,7 @@ export function layIceBody(builder, { position, normal }, { elements: at }, [whi
 /**
  * Snow blown up against the lee of a block: a low smooth drift that follows the ground, steeper toward the block and drawn out down the wind.
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - Where the local frame lies in the builder's.
  * @param {(x: number, z: number) => number} ground - The ground's height at a local point, metres.
  * @param {object} at - Local metres.

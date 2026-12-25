@@ -4,7 +4,7 @@ import { cattleBuild } from '../geometry/animals/cattle-breeds.js';
 import { headMarks } from '../geometry/animals/cattle-head-marks.js';
 import { cattleHeadFrame, cattleLandmarks } from '../geometry/animals/cattle-landmarks.js';
 import { cattleSkull } from '../geometry/animals/cattle-skull.js';
-import { createCreatureField } from '../geometry/creature-field.js';
+import { createCreatureField } from '../geometry/bodies/creature-field.js';
 
 const STEP = 0.004, // in the head's own lengths
   // living heads (geometry/animals/cattle-head-marks.js): breadth at the eyes, depth at the jaw, breadth and depth of the muzzle

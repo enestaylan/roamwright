@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
-import { definePart, jointAt } from '../geometry/assemble.js';
-import { ARM_L, BONES, FORE_L, HAND_L, HAND_R, HEAD } from '../geometry/figure-bones.js';
+import { definePart, jointAt } from '../geometry/builder/assemble.js';
+import { ARM_L, BONES, FORE_L, HAND_L, HAND_R, HEAD } from '../geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { putParts } from '../geometry/people/person-parts.js';
-import { createFigurePose, figureActor } from '../motion/figure-pose.js';
+import { createFigurePose, figureActor } from '../motion/people/figure-pose.js';
 import { createPerson } from '../rendering/people/person.js';
 
 const { buildBody } = createFigureBuilder({ putParts }),

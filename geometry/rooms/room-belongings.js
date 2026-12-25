@@ -7,9 +7,9 @@
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { C, createUnitShapes } from '../primitives.js';
+import { C, createUnitShapes } from '../builder/primitives.js';
 import { put, shape, turn } from './room-frame.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 const COVER_LIFT = 0.022, // metres: the cloth's own thickness over what is under it
   CARD_FACE = [0.72, 0.68, 0.58],

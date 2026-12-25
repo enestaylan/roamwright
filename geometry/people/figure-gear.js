@@ -4,12 +4,12 @@
  * @module
  */
 import * as THREE from 'three';
-import { HANGS, KIND, garmentTag } from '../garment-tags.js';
-import { C, TRS, plainUnitShapes } from '../primitives.js';
+import { HANGS, KIND, garmentTag } from '../bodies/garment-tags.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { satchel } from './bag-parts.js';
 import { loft } from './figure-sculpt.js';
-import { heldAt } from '../../motion/hand-grasp.js';
-import { BELT, CHEST, HAND_L, HAND_R, ITEM_L, ITEM_R, STOWED } from '../figure-bones.js';
+import { heldAt } from '../../motion/people/hand-grasp.js';
+import { BELT, CHEST, HAND_L, HAND_R, ITEM_L, ITEM_R, STOWED } from '../bodies/figure-bones.js';
 import { buildPutAway, inHand } from './carried-tools.js';
 import { bowGear } from './figure-bow.js';
 import { buildTool, toolOf } from '../props/tool-kinds.js';

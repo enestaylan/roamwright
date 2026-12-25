@@ -14,9 +14,9 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { scorpionBody, scorpionLayout } from '../../geometry/animals/scorpion.js';
-import { scorpionGait } from '../../motion/scorpion-gait.js';
+import { scorpionGait } from '../../motion/animals/scorpion-gait.js';
 import { createJointedFigure } from '../bodies/jointed-figure.js';
 
 /**

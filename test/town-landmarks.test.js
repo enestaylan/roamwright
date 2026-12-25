@@ -4,8 +4,8 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
-import { createUnitShapes, TRS } from '../geometry/primitives.js';
+import { GB } from '../geometry/builder/builder.js';
+import { createUnitShapes, TRS } from '../geometry/builder/primitives.js';
 import { createPlantList } from '../geometry/plants/plant-garden.js';
 import { weedTufts, climber } from '../geometry/towns/garden-parts.js';
 import { greatGate } from '../geometry/towns/gate-parts.js';

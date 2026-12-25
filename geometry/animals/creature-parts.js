@@ -22,7 +22,7 @@
  */
 import { Matrix4, Vector3 } from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { definePart, jointAt } from '../assemble.js';
+import { definePart, jointAt } from '../builder/assemble.js';
 import { reshapeHead } from './saurian-head.js';
 import { headTable } from './creature-heads.js';
 import { hoof } from './hoof.js';

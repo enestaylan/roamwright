@@ -1,7 +1,7 @@
 /**
  * What stands about the people of a film: before it plays, the tables, walls, trunks and stones near the places its script takes
  * them to are found in the drawn set and told to them, so that nobody's hand, arm or trunk goes into one and no builder has to
- * say what they set where (motion/figure-at-furniture.js keeps people clear of it). When the film ends it is taken back.
+ * say what they set where (motion/people/figure-at-furniture.js keeps people clear of it). When the film ends it is taken back.
  *
  * The set is read once, by the film's foresight (shot-sight.js, shot-sight-set.js), behind the curtain and a little a frame.
  *
@@ -11,7 +11,7 @@
 import { Matrix4, Vector3 } from 'three';
 import { boardsInTriangles, newBoards } from '../../geometry/rooms/board-tops.js';
 import { solidsInTriangles } from '../../geometry/rooms/solid-tops.js';
-import { setTops } from '../../geometry/furniture-tops.js';
+import { setTops } from '../../geometry/props/furniture-tops.js';
 
 const STAGE = Object.freeze({
   every: 0.5, // seconds between two places of somebody that are looked at,
@@ -30,7 +30,7 @@ const TESTS_A_STEP = 20000, // triangles held against a box between two rests,
 
 /**
  * The boxes about the places a film's people come to, on their feet, their knees, a seat or the ground, a step at a time.
- * @param {{ at: (t: number) => { cast: Record<string, object> } }} forecast The film's (motion/scene-forecast.js), walked through.
+ * @param {{ at: (t: number) => { cast: Record<string, object> } }} forecast The film's (motion/films/scene-forecast.js), walked through.
  * @param {{ dur: number, space: string }} event The film.
  * @yields {void}
  * @returns {Generator<void, Array<number[] & { floor: number, from: number, to: number }>>} `[x0, y0, z0, x1, y1, z1]` each, in the

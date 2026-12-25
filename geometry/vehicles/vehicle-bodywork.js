@@ -14,7 +14,7 @@
  */
 
 import { Matrix4 } from 'three';
-import { definePart } from '../assemble.js';
+import { definePart } from '../builder/assemble.js';
 import { jointOn } from './part-stuffs.js';
 import { bodyCurves, bodyShell, cabinShell } from './vehicle-body.js';
 import { boxDrawing } from './vehicle-box-drawings.js';

@@ -7,7 +7,7 @@
  */
 
 import { Vector3 } from 'three';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { buildRubbleHeap } from './ruins-rubble.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { kitSmudge, kitSoot, kitWear } from './house-kit-marks.js';

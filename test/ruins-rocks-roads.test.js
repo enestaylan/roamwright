@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { buildHillRuin, HILL_RUIN } from '../geometry/towns/ruins-hill.js';
 import { buildMoundRuins, buildMoundWalls, createMoundRuins, MOUND_RUINS } from '../geometry/towns/ruins-mound.js';
 import { buildRubbleHeap, scatterRubble } from '../geometry/towns/ruins-rubble.js';

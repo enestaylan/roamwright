@@ -8,7 +8,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, TRS, defaultUnitShapes, stick as defaultStick } from '../primitives.js';
+import { C, TRS, defaultUnitShapes, stick as defaultStick } from '../builder/primitives.js';
 
 /** Default palette and dimensions for {@link createTownFields}. */
 export const TOWN_FIELDS_DEFAULTS = Object.freeze({

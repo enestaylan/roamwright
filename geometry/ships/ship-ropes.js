@@ -25,7 +25,7 @@ const ROPE_SPANS = 7, // the straight pieces a hanging rope is drawn in
 /**
  * A round body along a line of points: its skin smooth all round, a flat face at each end that is thick enough to show one.
  *
- * @param {import('../builder.js').GB} builder - The builder it goes into; a timber builder has it marked with grain along it.
+ * @param {import('../builder/builder.js').GB} builder - The builder it goes into; a timber builder has it marked with grain along it.
  * @param {number[][]} path - The points its middle runs through, two at least, metres.
  * @param {number | ((share: number, index: number) => number)} radius - Metres; a function of the share of the points passed (0 to 1)
  *   and the point's index for one that swells or tapers.
@@ -34,7 +34,7 @@ const ROPE_SPANS = 7, // the straight pieces a hanging rope is drawn in
  * @param {number} [options.sides=6] - Its faces round.
  * @param {number} [options.closed=0.03] - Ends with at least this radius, in metres, are closed.
  * @param {(share: number, index: number) => number} [options.tag] - How the wind moves it at each point, for a builder of cloth
- *   (motion/cloth-wind.js): a rope sewn to a sail, or made fast to one, goes with it. It stands still without.
+ *   (motion/weather/cloth-wind.js): a rope sewn to a sail, or made fast to one, goes with it. It stands still without.
  */
 export function sweepRound(builder, path, radius, colour, { sides = 6, closed = 0.03, tag } = {}) {
   const last = path.length - 1,
@@ -102,7 +102,7 @@ export function sweepRound(builder, path, radius, colour, { sides = 6, closed = 
 /**
  * A rope made fast at both ends, hanging between them by its weight.
  *
- * @param {import('../builder.js').GB} builder - The builder of her ropes.
+ * @param {import('../builder/builder.js').GB} builder - The builder of her ropes.
  * @param {number[]} from - One end, metres.
  * @param {number[]} to - The other.
  * @param {object} rope
@@ -130,7 +130,7 @@ export function hangRope(builder, from, to, { radius, colour, slack = 0.02, tag 
 /**
  * A block, the wooden shell with a sheave in it that a rope is led through.
  *
- * @param {import('../builder.js').GB} spar - The builder of her spars.
+ * @param {import('../builder/builder.js').GB} spar - The builder of her spars.
  * @param {number[]} at - Its middle, metres.
  * @param {number[]} toward - The point it is hauled toward: it lies along that way.
  * @param {number} size - Its length, metres.
@@ -145,7 +145,7 @@ export function block(spar, at, toward, size, colour) {
 /**
  * A line coiled down flat on a deck, sailor fashion: turns laid one on another, each a little inside the last.
  *
- * @param {import('../builder.js').GB} builder - The builder of her ropes.
+ * @param {import('../builder/builder.js').GB} builder - The builder of her ropes.
  * @param {number[]} at - The middle of the coil on the deck, metres.
  * @param {object} shape
  * @param {number} shape.radius - Metres from its middle to its outer turn.
@@ -168,7 +168,7 @@ export function coilDown(builder, at, { radius, rope, turns, colour }) {
 /**
  * The spare end of a line hung in a coil on its belaying pin: two long loops, side by side.
  *
- * @param {import('../builder.js').GB} builder - The builder of her ropes.
+ * @param {import('../builder/builder.js').GB} builder - The builder of her ropes.
  * @param {number[]} at - The pin's head, metres.
  * @param {number} length - How far the loops hang, metres.
  * @param {number[]} colour - Linear.

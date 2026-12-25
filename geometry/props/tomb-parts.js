@@ -11,8 +11,8 @@
  * @need a coffin or a tomb of stone, open or shut
  * @module
  */
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { flatPiece } from './timber.js';
 

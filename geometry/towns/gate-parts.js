@@ -21,9 +21,9 @@
  * @need a way through a town's wall under a deep arch
  * @module
  */
-import { assemble, inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
-import { paint } from '../stuff.js';
+import { assemble, inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
+import { paint } from '../builder/stuff.js';
 import { archStones, faceBars, fanBars, leafDoor, windowRows } from './front-parts.js';
 import { facePut } from './house-kit-frame.js';
 import { uprightJoint } from './house-parts.js';

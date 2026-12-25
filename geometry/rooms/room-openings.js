@@ -6,8 +6,8 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
-import { C, createUnitShapes } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { C, createUnitShapes } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { onWall, put, shape, wallBox } from './room-frame.js';
 
 const CAME = 0.018, // metres: the lead between two panes

@@ -15,7 +15,7 @@
 import * as THREE from 'three';
 import { smallFish } from '../../geometry/animals/fish-body.js';
 import { fishKind } from '../../geometry/animals/fish-kinds.js';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 
 const SLACK = 0.12; // radians one lies over further than the next
 

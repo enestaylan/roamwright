@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createSetMotion } from '../motion/set-motion.js';
-import { createFigureLocomotion } from '../motion/figure-locomotion.js';
+import { createSetMotion } from '../motion/machines/set-motion.js';
+import { createFigureLocomotion } from '../motion/walking/figure-locomotion.js';
 import { buildTimberBay } from '../geometry/towns/timber-bay.js';
-import { buildTimberDeck } from '../geometry/timber-deck.js';
-import { GB } from '../geometry/builder.js';
+import { buildTimberDeck } from '../geometry/props/timber-deck.js';
+import { GB } from '../geometry/builder/builder.js';
 import { MeshStandardMaterial, Vector3 } from 'three';
 
 test('a set motion applies the last pose even when a frame spans several keys', () => {

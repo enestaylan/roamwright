@@ -20,11 +20,11 @@
  */
 import { Matrix4, Vector3 } from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { HAND_JOINTS, flatPose, handOf, pointPose, slackPose, spreadPose, tapPose } from '../../motion/figure-fingers.js';
-import { EARED, cradlePose, gripMiddle, shutPose } from '../../motion/hand-grasp.js';
+import { HAND_JOINTS, flatPose, handOf, pointPose, slackPose, spreadPose, tapPose } from '../../motion/people/figure-fingers.js';
+import { EARED, cradlePose, gripMiddle, shutPose } from '../../motion/people/hand-grasp.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { handGirth } from './figure-limbs.js';
 import { FINGERS, chainOf } from './hand-bones.js';
 import { handScars, scarColour } from './hand-scars.js';
@@ -128,7 +128,7 @@ function jointOn(frame, scale, bone, at, out, up, wide, deep) {
  * `skin` and `nail` are its colours (a nail's is worked out from the skin if not said). `size` is times a grown one's, and by itself what it
  * is at that `age` in years; `build` makes it heavier as it does its owner's arms, `fem` narrower. `fingers` stand beside the thumb, whose
  * bones are `joints` long (metres). `grip` is 'slack', 'open', 'flat', 'spread', 'point', 'tap', 'cradle' or 'listen' (a telephone), the radius
- * of what it is closed on in metres, or a pose of your own (motion/figure-fingers.js). `scars` lie on its back by `seed`, and `rings` are
+ * of what it is closed on in metres, or a pose of your own (motion/people/figure-fingers.js). `scars` lie on its back by `seed`, and `rings` are
  * colours by finger from the first. On an arm it takes the form of its end (`fits`,
  * whose `round` is that form by which way round it is, where the arm says it: arm-part.js).
  *

@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { WebGLAttributes } from 'three/src/renderers/webgl/WebGLAttributes.js';
-import { HORSE_BUCK_SECONDS, HORSE_TOSS_SECONDS, poseHorseAction } from '../motion/horse-action.js';
-import { spineGap, spineOf } from '../motion/herd-layout.js';
-import { HERD_RUN_CUE, HERD_RUN_KIND, herdRunAt, herdRunState, herdRunStill, planHerdRun } from '../motion/herd-run.js';
-import { bakeHerdRunGround, herdRunGroundReader, visitHerdRunLooks } from '../motion/herd-run-ground.js';
-import { MIX_SLOTS, mixOf } from '../motion/pose-mix.js';
-import { tablePoint } from '../motion/pose-table.js';
+import { HORSE_BUCK_SECONDS, HORSE_TOSS_SECONDS, poseHorseAction } from '../motion/animals/horse-action.js';
+import { spineGap, spineOf } from '../motion/herds/herd-layout.js';
+import { HERD_RUN_CUE, HERD_RUN_KIND, herdRunAt, herdRunState, herdRunStill, planHerdRun } from '../motion/herds/herd-run.js';
+import { bakeHerdRunGround, herdRunGroundReader, visitHerdRunLooks } from '../motion/herds/herd-run-ground.js';
+import { MIX_SLOTS, mixOf } from '../motion/bodies/pose-mix.js';
+import { tablePoint } from '../motion/bodies/pose-table.js';
 import { runArrays, runFigure } from '../rendering/animals/animal-run-cast.js';
 import { bindRunLook, createHerdRunRenderer } from '../rendering/animals/herd-run.js';
 

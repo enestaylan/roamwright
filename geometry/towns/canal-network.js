@@ -12,12 +12,12 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp, TAU } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
+import { GB } from '../builder/builder.js';
 import { CANAL_PLAN, canalHalfWidth } from './canal-plan.js';
 import { canalCourse, canalEnd } from './canal-lining.js';
 import { buildCanalGalleries, buildCanalHighBridge, buildCanalLock, buildCanalStreetBridge } from './canal-structures.js';
-import { addRampDeck } from '../ramp-deck.js';
-import { C as defaultColor, stick, TRS } from '../primitives.js';
+import { addRampDeck } from '../ground/ramp-deck.js';
+import { C as defaultColor, stick, TRS } from '../builder/primitives.js';
 import { createShipKit } from '../ships/ship-kit.js';
 import { SHIP_PRESETS } from '../ships/ship-presets.js';
 

@@ -3,10 +3,10 @@ import test from 'node:test';
 import { BoxGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Scene, Vector3 } from 'three';
 import { createNoise, createUnitShapes, GeometryBuilder, geometryOf, mulberry32 } from '../index.js';
 import { cardOnly } from '../geometry/rooms/card-only.js';
-import { geometryView, sphereOf } from '../geometry/builder.js';
-import { attributeStore, boxOf } from '../geometry/geometry-view.js';
-import { createInstanceVisibility } from '../geometry/instance-visibility.js';
-import { trackWorldMatrices } from '../motion/world-matrices.js';
+import { geometryView, sphereOf } from '../geometry/builder/builder.js';
+import { attributeStore, boxOf } from '../geometry/meshes/geometry-view.js';
+import { createInstanceVisibility } from '../geometry/builder/instance-visibility.js';
+import { trackWorldMatrices } from '../motion/bodies/world-matrices.js';
 
 test('seeded streams resume at the same sample and tile across texture seams', () => {
   const a = mulberry32(321);

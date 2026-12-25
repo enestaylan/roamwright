@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, Scene, Object3D, Vector3 } from 'three';
-import { createShoreGrid, outlineDistance, outlineEdges } from '../geometry/shore-grid.js';
+import { createShoreGrid, outlineDistance, outlineEdges } from '../geometry/ground/shore-grid.js';
 import { springEye, streamGeometry } from '../geometry/land/stream.js';
 import { terrainChunks } from '../geometry/land/terrain-chunks.js';
 import { buildFineChunkArrays } from '../geometry/land/terrain-chunk-arrays.js';
