@@ -4,6 +4,7 @@ import { GeometryBuilder } from '../geometry/builder.js';
 import { hoopTent } from '../geometry/props/hoop-tent.js';
 import { dryWall, stoneLine, stoneVein } from '../geometry/props/laid-stones.js';
 import { bentLimbs, slungThreads } from '../geometry/props/line-parts.js';
+import { buildThing } from '../geometry/props/thing-kinds.js';
 import { standThings } from '../geometry/props/things-on-set.js';
 import { barkCanoe } from '../geometry/ships/bark-canoe.js';
 
@@ -59,6 +60,15 @@ test('a tent on hoops stands as high as it is told, lower when it has come down,
   assert.ok(fallen.box.max.y < 1);
   assert.ok(burnt.corners < whole.corners);
   assert.ok(Math.abs(whole.joints.door.at.elements[14] - 2) < 0.01);
+});
+
+test('stones by the dozen are as many as they are told to be', () => {
+  const corners = (kind, count) => {
+    const builder = new GeometryBuilder();
+    buildThing(builder, kind, { seed: 5, ...(count && { count }) });
+    return builder.build().attributes.position.count;
+  };
+  for (const kind of ['scree', 'cairn', 'stoneRing', 'rubble']) assert.ok(corners(kind, 5) < corners(kind) / 2, kind);
 });
 
 test('what lies on a set is tipped until its far end is on the ground', () => {
