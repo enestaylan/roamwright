@@ -1,0 +1,101 @@
+/**
+ * A prop some parts of which move by themselves while it is seen: a door that opens and is slammed, a ship's ramp run out and let fall, a lid, a
+ * drawer. Each part is a list of things or a shape of its own, and the way it goes is rows of data.
+ *
+ * ```js
+ * import { MeshStandardMaterial } from 'three';
+ * import { createMovingProp } from 'roamwright/rendering/props/moving-prop.js';
+ *
+ * const material = new MeshStandardMaterial({ vertexColors: true });
+ * const { group, update } = createMovingProp(
+ *   [
+ *     { build: [{ thing: 'chest', lid: null }] },
+ *     { build: [{ thing: 'lid', high: 0.03 }], at: [0, 0.46, -0.26], track: [[0, {}], [1.2, { tip: -1.4 }], [6, {}], [6.3, {}, u => u * u]] },
+ *   ],
+ *   { material },
+ * );
+ * scene.add(group);
+ * update(3); // seconds from its beginning
+ * ```
+ *
+ * @level part
+ * @need a prop that opens, slides or drops by itself in a scene: a door, a lid, a ramp
+ * @module
+ */
+import { Group } from 'three';
+import { GeometryBuilder } from '../../geometry/builder.js';
+import { buildGroup } from '../../geometry/props/thing-group.js';
+import { poseAmong } from '../../motion/set-motion.js';
+import { createTopple } from '../../motion/topple.js';
+
+const WAYS = ['x', 'y', 'z', 'turn', 'tip', 'roll'];
+
+// A track's words as the numbers `poseAmong` reads: what a row does not say stays as the row before had it.
+function numbered(track) {
+  const pose = WAYS.map(() => 0);
+  return track.map(([seconds, words, ease]) => {
+    for (const word in words) {
+      const place = WAYS.indexOf(word);
+      if (place < 0) throw new Error(`A moving part goes by ${WAYS.join(', ')}, not "${word}"`);
+      pose[place] = words[word];
+    }
+    return [seconds, ...pose, ease];
+  });
+}
+
+/**
+ * A part of it.
+ *
+ * @typedef {object} MovingPart
+ * @property {object[] | ((builder: GeometryBuilder) => void)} build Its things and tools as rows (`buildGroup`), or what writes its shape; the origin is what it
+ *   turns about.
+ * @property {number[]} [at] Where that origin is in the prop, `[x, y, z]` metres.
+ * @property {number} [faces=0] Which way its front looks, radians from +z towards +x; it moves in its own frame.
+ * @property {Array<[number, object, Function?]>} [track] How it goes: `[seconds, { x, y, z, turn, tip, roll }, ease]`, metres and radians from where it
+ *   stands. What a row does not say stays as it was. It eases from row to row, or as the function `ease` has it (0 to 1 of 0 to 1).
+ * @property {{ after: number, high: number, to: number, from?: number, springs?: number }} [drops] It is let go `after` so many seconds and falls about its
+ *   origin by its own weight, `high` metres long, until it strikes something at the lean `to`, radians (under 0, to its back), and springs a little.
+ * @property {[number, number]} [shown] From when to when it is seen, seconds; always if not said.
+ */
+
+/**
+ * Makes one.
+ *
+ * @param {MovingPart[]} parts
+ * @param {object} options
+ * @param {import('three').Material} options.material What it is drawn with.
+ * @param {boolean} [options.shadow=true] Whether it casts a shadow.
+ * @returns {{ group: Group, parts: Group[], update: (seconds: number) => void }} The prop, its parts in their order, and what puts them where they are so long after
+ *   its beginning; any moment may be asked for, in any order.
+ */
+export function createMovingProp(parts, { material, shadow = true }) {
+  const group = new Group(),
+    pose = new Float64Array(WAYS.length),
+    made = parts.map(({ build, at = [0, 0, 0], faces = 0, track, drops, shown }) => {
+      const builder = new GeometryBuilder(),
+        stand = new Group(),
+        part = new Group();
+      if (typeof build === 'function') build(builder);
+      else buildGroup(builder, build);
+      builder.mesh(material, part, shadow);
+      stand.position.set(...at);
+      stand.rotation.y = faces;
+      stand.add(part);
+      group.add(stand);
+      const { after = 0, to = 0, high = 1, from, springs } = drops ?? {},
+        fall = drops && createTopple({ height: high, to: Math.abs(to), from, springs });
+      return { part, rows: track && numbered(track), fall, after, way: Math.sign(to), shown };
+    });
+  function update(seconds) {
+    for (const { part, rows, fall, after, way, shown } of made) {
+      if (shown) part.visible = seconds >= shown[0] && seconds < shown[1];
+      if (rows) poseAmong(rows, seconds, pose);
+      else pose.fill(0);
+      const [x, y, z, turn, tip, roll] = pose;
+      part.position.set(x, y, z);
+      part.rotation.set(tip + (fall && seconds > after ? way * (fall.at(seconds - after) - fall.at(0)) : 0), turn, roll);
+    }
+  }
+  update(0);
+  return { group, parts: made.map(({ part }) => part), update };
+}

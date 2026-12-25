@@ -2,11 +2,40 @@
  * The props a scene brings with it: a thing built once each time it is asked for, a thing that changes by itself while it is on
  * stage, and a light that stands or is carried without a body of its own. Each is a group with what a stage reads of it in its
  * `userData`: `tick(dt)` called every frame it is seen, `light` the light it sheds, and whatever a hand wants to know of it.
+ *
+ * ```js
+ * import { createStageProps } from 'roamwright/geometry/props/stage-props.js';
+ * import { createUnlitMaterial } from 'roamwright/rendering/materials/bright-materials.js';
+ * import { MeshStandardMaterial } from 'three';
+ *
+ * const plain = new MeshStandardMaterial({ vertexColors: true }),
+ *   unlit = createUnlitMaterial(),
+ *   { solid } = createStageProps({ material: () => plain, glow: () => unlit }),
+ *   // rows of things and tools, as `buildGroup` takes them; what burns in them shines by itself
+ *   supper = solid('Bread and a light', [{ thing: 'loaf' }, { thing: 'candle', at: [0.3, 0, 0] }]);
+ * scene.add(supper());
+ * ```
+ *
+ * @level part
+ * @need a prop of a film or a play from rows of data, one that changes while it is seen, or a light with no body
  * @module
  */
 
 import * as THREE from 'three';
 import { GB } from '../builder.js';
+import { buildGroup } from './thing-group.js';
+
+// Builds a prop's shapes into a group: a function writes into one builder, rows are stood as things and tools, with what shines by itself apart.
+function shaped(group, build, { material, glow, shadow }) {
+  const builder = new GB();
+  if (typeof build === 'function') build(builder);
+  else {
+    const flame = glow ? new GB() : builder;
+    buildGroup({ wood: builder, metal: builder, cloth: builder, stone: builder, flame }, build);
+    if (glow && flame.count) flame.mesh(glow(), group, false);
+  }
+  if (builder.count) builder.mesh(material(), group, shadow);
+}
 
 /**
  * Two leaves of a gate or a door that swing by themselves: each hangs on its own hinge, and `swing` turns them.
@@ -46,6 +75,8 @@ export function hingedLeaves({ leaf, apart, up = 0 }) {
  * @param {object} options
  * @param {() => THREE.Material} options.material What a solid prop is drawn with, asked for when the prop is built (a page's
  * materials may not be made yet when its modules load).
+ * @param {() => THREE.Material} [options.glow] What is drawn with that shines by itself in a prop told as rows: a lantern's panes, a flame. Without it they
+ * take the light as the rest does.
  * @param {(again: () => void) => void} [options.onEnd] Told of each prop that changes, with what starts it over: call `again`
  * when a scene ends, so that the next one finds the prop as new. Without it a prop runs on.
  * @param {boolean} [options.shadow=true] Whether solid props cast a shadow.
@@ -59,20 +90,19 @@ export function hingedLeaves({ leaf, apart, up = 0 }) {
  *
  * `shed(name, light)`: a maker of a light with no body.
  */
-export function createStageProps({ material, onEnd = () => {}, shadow = true, atOnce = true }) {
+export function createStageProps({ material, glow, onEnd = () => {}, shadow = true, atOnce = true }) {
   /**
    * A prop drawn in one piece.
    * @param {string} name What it is, for whoever inspects the scene.
-   * @param {(builder: GB) => void} build Adds its shapes, in metres about the place it is held or stands.
+   * @param {object[] | ((builder: GB) => void)} build Its things and tools as rows (`buildGroup`), or what adds its shapes to a builder; in metres about the
+   *   place it is held or stands.
    * @param {object} [meta] What goes into its `userData`, such as `grip`, the radius a hand closes on.
    * @returns {() => THREE.Group} Makes one.
    */
   function solid(name, build, meta) {
     return () => {
-      const builder = new GB(),
-        group = new THREE.Group();
-      build(builder);
-      builder.mesh(material(), group, shadow);
+      const group = new THREE.Group();
+      shaped(group, build, { material, glow, shadow });
       group.name = name;
       Object.assign(group.userData, meta);
       return group;
