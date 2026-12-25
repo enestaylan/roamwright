@@ -2185,6 +2185,19 @@ web.update(0.5); // half spun
 
 **Gives back:** The threads, and what moves them, to be called each frame.
 
+## A sprig of juniper, a branch in a jug, green on a grave
+
+`sprig` of `geometry/props/sprig-part.js`. A sprig broken off a bush: a twig that droops, with its needles or its leaves, to be stuck in a hat, laid on a grave or hung over a door.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { sprig } from 'roamwright/geometry/props/sprig-part.js';
+
+const green = new GeometryBuilder();
+sprig(green); // juniper
+sprig(green, { long: 0.18, leaf: 0.03, broad: 0.5, leaves: 9, green: 0x6d8a4a }); // an olive branch
+```
+
 ## A squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face
 
 `rakedWalls` of `geometry/towns/raked-parts.js`. Squat, misshapen towers of rough slabs: four faces that rake in from a broad foot, each bowed its own way, hunched over to one side, course on course of slabs no two of which lie true; and the shells and backbones of old seas that stand out of the stone. A broch, a hermit's tower, a worn stepped tomb. Worker-safe.
