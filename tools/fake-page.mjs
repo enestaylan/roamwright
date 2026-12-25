@@ -131,6 +131,14 @@ class FakeElement {
   prepend(...more) {
     this.place(0, more);
   }
+  get nextSibling() {
+    return this.parentNode?.children[this.parentNode.children.indexOf(this) + 1] ?? null;
+  }
+  insertBefore(child, next) {
+    child.remove();
+    this.place(next ? this.children.indexOf(next) : this.children.length, [child]);
+    return child;
+  }
   appendChild(child) {
     this.append(child);
     return child;

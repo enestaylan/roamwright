@@ -23,7 +23,7 @@ import { createSiteAddresses, slugify } from '../pages/site-addresses.js';
 export function pageCard(page, { base, siteName }) {
   const link = ({ path, name }) => `<a href="${base}${path ? path + '/' : ''}">${escapeHtml(name)}</a>`;
   const links = page.links.map(g => `<p><b>${escapeHtml(g.label)}</b> ${g.items.map(link).join(' · ')}</p>`).join('');
-  if (!page.path) return `<section id="t-route" class="t-index"><nav aria-label="Pages">${links}</nav></section>`;
+  if (!page.path) return `<section id="t-route" class="tt-card tt-index"><nav aria-label="Pages">${links}</nav></section>`;
   const way = [{ path: '', name: siteName }, ...(page.section ? [page.section] : [])].map(link).join(' · ');
   // a space between the parts: a page may run them on in one line
   const text = (page.text ?? [{ title: null, paras: [page.desc] }])
@@ -33,7 +33,7 @@ export function pageCard(page, { base, siteName }) {
     ])
     .join(' ');
   return (
-    `<section id="t-route"><span>${way}</span><h1>${escapeHtml(page.name)}</h1><div class="t-text">${text}</div>` +
+    `<section id="t-route" class="tt-card"><span>${way}</span><h1>${escapeHtml(page.name)}</h1><div class="tt-text">${text}</div>` +
     (links ? `<nav aria-label="Related pages">${links}</nav>` : '') +
     '</section>'
   );
