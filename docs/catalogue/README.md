@@ -17,6 +17,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own](matter.md#a-broken-blocks-bare-corners-for-stones-drawn-by-the-hundred-or-at-rest-on-ground-of-your-own): `brokenRock`
 - [a color for a part, or a stuff with its wear](matter.md#a-color-for-a-part-or-a-stuff-with-its-wear): `paint`
 - [a hand that takes a thing where a hand would](matter.md#a-hand-that-takes-a-thing-where-a-hand-would): `holdOf`
+- [a painting on a wall, flat or bent to a round one](matter.md#a-painting-on-a-wall-flat-or-bent-to-a-round-one): `paintedPanels`
 - [a rock with a level top, to sit on or to lay something on](matter.md#a-rock-with-a-level-top-to-sit-on-or-to-lay-something-on): `levelStone`
 - [a sheet of water, clear at its edge and dark where it is deep](matter.md#a-sheet-of-water-clear-at-its-edge-and-dark-where-it-is-deep): `createSimpleWater`
 - [chance that falls the same way on every visit](matter.md#chance-that-falls-the-same-way-on-every-visit): `mulberry32`
@@ -24,6 +25,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [how a vehicle lies on its way, on slopes and round bends](matter.md#how-a-vehicle-lies-on-its-way-on-slopes-and-round-bends): `layOnWay`
 - [one skinned body from two, or what of it goes with a bone](matter.md#one-skinned-body-from-two-or-what-of-it-goes-with-a-bone): `shareOn`
 - [open country in one mesh: turf, bare ground and rock, near by and from the air](matter.md#open-country-in-one-mesh-turf-bare-ground-and-rock-near-by-and-from-the-air): `createCountryGroundMaterial`
+- [the inside of a building of an open place, lit by its own lamps and windows](matter.md#the-inside-of-a-building-of-an-open-place-lit-by-its-own-lamps-and-windows): `createIndoorKit`
 - [the place a part or a thing stands at, and which way it is turned](matter.md#the-place-a-part-or-a-thing-stands-at-and-which-way-it-is-turned): `standing`
 - [the shape of a patch of rock, rubble or ash that lies on the ground, whatever the ground is](matter.md#the-shape-of-a-patch-of-rock-rubble-or-ash-that-lies-on-the-ground-whatever-the-ground-is): `groundBed`
 - [wood that takes the light and shows its grain](matter.md#wood-that-takes-the-light-and-shows-its-grain): `createTimberMaterial`
@@ -115,6 +117,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a lid, a shelf, a board or a table's top of planks](part.md#a-lid-a-shelf-a-board-or-a-tables-top-of-planks): `plankTop`
 - [a light in the sky over the horizon, to one side of the world](part.md#a-light-in-the-sky-over-the-horizon-to-one-side-of-the-world): `createLightCurtain`
 - [a lighthouse, a round tower that swells and narrows, or splintered rock about its foot](part.md#a-lighthouse-a-round-tower-that-swells-and-narrows-or-splintered-rock-about-its-foot): `turnedMass`
+- [a low wall of piled stones round a yard or beside a lane, or an iron gate in one](part.md#a-low-wall-of-piled-stones-round-a-yard-or-beside-a-lane-or-an-iron-gate-in-one): `fieldstoneWall`
 - [a machine that stands still, half open or let down, in one shape with what is round it](part.md#a-machine-that-stands-still-half-open-or-let-down-in-one-shape-with-what-is-round-it): `assembleAs`
 - [a market pitch with cast-off goods on an old door](part.md#a-market-pitch-with-cast-off-goods-on-an-old-door): `trestleBoard`
 - [a mask, a bandage or a padded cap that nobody wears yet](part.md#a-mask-a-bandage-or-a-padded-cap-that-nobody-wears-yet): `faceMask`

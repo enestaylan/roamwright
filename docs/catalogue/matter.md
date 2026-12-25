@@ -50,6 +50,19 @@ staff.cup.held; // 0.83 metres up it. On a mesh's `userData`, `createSceneProps`
 
 **Gives back:** What `createSceneProps` reads from an object's `userData`.
 
+## A painting on a wall, flat or bent to a round one
+
+`paintedPanels` of `rendering/rooms/painted-panels.js`. Paintings laid on the walls of a room or a court, as one mesh: frescoes, painted tiles, hangings drawn flat. Each is a flat panel, or one that follows a round wall, and shows the whole of one picture or a part of a sheet of several.
+
+```js
+import { paintedPanels } from 'roamwright/rendering/rooms/painted-panels.js';
+
+const frescoes = paintedPanels([{ at: [0, 1, -3.96], yaw: 0, wide: 3, high: 2 }], { map: texture });
+scene.add(frescoes);
+```
+
+**Gives back:** One mesh, that takes shadows and casts none.
+
 ## A rock with a level top, to sit on or to lay something on
 
 `levelStone` of `geometry/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
@@ -145,6 +158,23 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
   grain = new DataTexture(new Uint8Array(4), 1, 1),
   ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
 ```
+
+## The inside of a building of an open place, lit by its own lamps and windows
+
+`createIndoorKit` of `rendering/rooms/indoor-kit.js`. What a world's own building kit needs to build indoors, in a house that stands in the open: copies of its materials that read a room's baked light (`createIndoorKit`), and a sheet of darkness that hides what sits behind it (`darkVeil`). A room that is a space of its own is finished by `finishRoom` (rendering/rooms/room-space.js) instead.
+
+```js
+import { createIndoorKit } from 'roamwright/rendering/rooms/indoor-kit.js';
+import { bakeRoomMeshesAsync } from 'roamwright/rendering/rooms/room-light.js';
+
+const bounds = { x0: -4, x1: 4, y0: 0, y1: 3, z0: -6, z1: 6 }; // the room's, in the frame its walls are built in
+const indoors = createIndoorKit({ stone: material, wood: material });
+// its light by the hour: createRoomLightRuntime({ id: 'keep', bounds, uniforms: indoors.uniforms }), of room-light.js
+// and once its walls and furniture are built into `kit`:
+await bakeRoomMeshesAsync(indoors.entries(kit), worldGroup, { bounds, lamps: [{ x: 0, y: 2, z: 0 }] });
+```
+
+**Gives back:** `entries` turns the kit's filled builders into what `bakeRoomMeshesAsync` takes, a mesh to a material.
 
 ## The place a part or a thing stands at, and which way it is turned
 

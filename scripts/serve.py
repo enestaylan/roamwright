@@ -265,6 +265,8 @@ if __name__ == "__main__":
         if os.path.isfile("examples/index.html"):
             print(f"All examples:   {root}", flush=True)
             print(f"A small world:  {root}examples/small-world.html", flush=True)
+        else:
+            print(f"Open {root}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

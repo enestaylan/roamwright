@@ -12,22 +12,7 @@
  * it is told only where it is copied.
  *
  * What was there before the check is kept as a list of counts, file by file, and a count may only fall, but for the few lines a
- * mend takes. A world runs it from a small script of its own, which says where its code and its data are:
- *
- * ```js
- * import { parse } from 'acorn';
- * import { properNames, runWorldCode } from 'roamwright/scripts/world-code.mjs';
- *
- * process.exitCode = runWorldCode({
- *   root: '.', // the world's repository
- *   parse,
- *   entries: ['src/world', 'src/people'],
- *   data: ['src/data'],
- *   names: properNames('src/data'),
- *   counts: 'scripts/world-code-counts.yaml',
- *   args: process.argv.slice(2),
- * });
- * ```
+ * mend takes. A world runs it with `npx roamwright check code` (`check-world.mjs`).
  * @module
  */
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -45,7 +30,7 @@ export const CASES = Object.freeze({
 /** The fewest lines of code a function has to have to be told: what is shorter only passes values on. */
 export const LEAST_LINES = 8;
 
-/** How many lines a kept count may be passed by before it is told, so that a mend in old code is no fault. */
+/** How many lines a kept count may be passed by before it is told, so that a mend in old code is no fault. A world without a list has none. */
 export const MEND_LINES = 12;
 
 /** How many modules besides its own have to take a function for it to count as shared. */
@@ -88,7 +73,7 @@ function isKnownWord(word, dictionary) {
  * Gathers the names only this world has from its data: every word with a capital in the text of a naming field (`name: '…'`)
  * that is no word of the language.
  *
- * @param {string} folder The folder of the world's data modules.
+ * @param {string | string[]} data The folder of the world's data modules, or several folders and modules.
  * @param {object} [options]
  * @param {string[]} [options.fields=['name', 'title', 'where', 'sub', 'who']] The fields of the data that hold names.
  * @param {string[]} [options.more=[]] Names to add: those no field holds, or that are also ordinary words.
@@ -96,11 +81,11 @@ function isKnownWord(word, dictionary) {
  *   word with a capital counts as a name, so that the check tells less, never more.
  * @returns {Set<string>} The names, in small letters.
  */
-export function properNames(folder, { fields = NAME_FIELDS, more = [], dictionary = DICTIONARY } = {}) {
+export function properNames(data, { fields = NAME_FIELDS, more = [], dictionary = DICTIONARY } = {}) {
   const known = new Set(existsSync(dictionary) ? readFileSync(dictionary, 'utf8').toLowerCase().split('\n') : []),
     names = new Set(more.map(name => name.toLowerCase())),
     held = new RegExp(`\\b(?:${fields.join('|')})\\s*:\\s*(['"\`])(.*?)\\1`, 'g');
-  for (const file of walkFiles(folder)) {
+  for (const file of [data].flat().flatMap(path => (statSync(path).isDirectory() ? walkFiles(path) : [path]))) {
     if (!file.endsWith('.js')) continue;
     for (const [, , text] of readFileSync(file, 'utf8').matchAll(held)) {
       for (const [found] of text.matchAll(/\p{Lu}[\p{Ll}]{3,}/gu)) {
@@ -361,23 +346,29 @@ export function countLines(judged) {
   return counts;
 }
 
+const placesUnder = (judged, path) =>
+  [...judged]
+    .filter(([file]) => file === path || file.startsWith(`${path}/`))
+    .flatMap(([file, places]) => places.map(place => [file, place]));
+
 /**
  * Runs the check for a world and prints what it finds.
  *
  * @param {object} options What {@link judgeWorldCode} takes, and:
  * @param {string} options.root The world's repository.
  * @param {string} options.counts The path of the kept list under it.
+ * @param {(name: string) => string[]} [options.hintsFor] What the engine has that sounds like a function's name, told below it.
  * @param {string[]} [options.args=[]] What it was asked for: nothing checks against the list; `--lower` takes into the list what has
- *   fallen; `--start` writes the first list; the paths of files show all that is told in them, and change nothing.
+ *   fallen; `--start` writes the first list; the paths of files and folders show all that is told in them, and change nothing.
  * @param {{ log: Function, error: Function }} [options.out=console] Where it prints.
  * @returns {number} 0 where nothing is worse than the list, else 1: a process's exit code.
  */
-export function runWorldCode({ root, counts: listPath, args = [], out = console, ...reading }) {
+export function runWorldCode({ root, counts: listPath, hintsFor = () => [], args = [], out = console, ...reading }) {
   const judged = judgeWorldCode({ root, ...reading }),
     shown = args.filter(arg => !arg.startsWith('--'));
   if (shown.length) {
-    for (const file of shown.map(path => slashes(relative(resolve(root), resolve(path)))))
-      for (const { rule, line, name, lines, message } of judged.get(file) ?? [])
+    for (const path of shown.map(given => slashes(relative(resolve(root), resolve(root, given)))))
+      for (const [file, { rule, line, name, lines, message }] of placesUnder(judged, path))
         out.log(`${file}:${line}: ${rule}: ${name} (${lines} lines) ${message}`);
     return 0;
   }
@@ -391,16 +382,20 @@ export function runWorldCode({ root, counts: listPath, args = [], out = console,
     out.log(`world code: ${listPath} started with ${total(counts)} lines in ${Object.keys(counts).length} modules`);
     return 0;
   }
-  const allowed = existsSync(listFile) ? readList(readFileSync(listFile, 'utf8'), CASES) : {};
+  const isKept = existsSync(listFile),
+    mend = isKept ? MEND_LINES : 0;
+  const allowed = isKept ? readList(readFileSync(listFile, 'utf8'), CASES) : {};
   let worse = 0;
   for (const [file, cases] of Object.entries(counts)) {
     for (const [rule, now] of Object.entries(cases)) {
       const most = allowed[file]?.[rule] ?? 0;
-      if (now <= most + MEND_LINES) continue;
+      if (now <= most + mend) continue;
       worse++;
       out.error(`world code: ${file}: ${rule}: ${now} lines any world could use, where ${most} are kept. To do: ${CASES[rule]}.`);
-      for (const place of judged.get(file).filter(found => found.rule === rule))
+      for (const place of judged.get(file).filter(found => found.rule === rule)) {
         out.error(`  ${file}:${place.line}: ${place.name} (${place.lines} lines) ${place.message}`);
+        for (const hint of hintsFor(place.name)) out.error(`    is it this? ${hint}`);
+      }
     }
   }
   if (worse) {

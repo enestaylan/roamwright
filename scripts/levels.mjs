@@ -11,17 +11,10 @@
  *   node scripts/levels.mjs            checks the engine and its examples, which are worlds too
  *   node scripts/levels.mjs --lower    takes out of the list what is not imported any more
  *
- * A world checks itself with the same call:
- *
- * ```js
- * import { parse } from 'acorn';
- * import { runLevels } from 'roamwright/scripts/levels.mjs';
- *
- * process.exitCode = runLevels({ root: '.', engine: 'node_modules/roamwright', parse, worlds: ['src'], list: 'scripts/levels.yaml', args: process.argv.slice(2) });
- * ```
+ * A world checks itself with `npx roamwright check levels` (`check-world.mjs`).
  * @module
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -49,7 +42,7 @@ const slashes = path => path.split(sep).join('/');
 
 const modulesOf = (root, folders) =>
   folders
-    .flatMap(folder => [...walkFiles(join(root, folder))])
+    .flatMap(folder => (statSync(join(root, folder)).isDirectory() ? walkFiles(join(root, folder)) : [join(root, folder)]))
     .filter(file => file.endsWith('.js'))
     .sort();
 
@@ -83,7 +76,7 @@ function importsOf(file, parse) {
  * @param {string} o.engine Where the engine lies, seen from `root`.
  * @param {(source: string, options: object) => object} o.parse An ESTree parser (`acorn.parse`).
  * @param {string[]} [o.modules=[]] Folders of `root` whose modules say their level: none of them may import upward.
- * @param {string[]} [o.worlds=[]] Folders of `root` that hold worlds: they take from the engine what says a need.
+ * @param {string[]} [o.worlds=[]] Folders and modules of `root` that are worlds: they take from the engine what says a need.
  * @returns {{ upward: Map<string, string>, inside: Map<string, string>, past: Map<string, string> }} What is told in the list, and where it stands first.
  */
 export function levelsPassed({ root, engine, parse, modules = [], worlds = [] }) {

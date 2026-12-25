@@ -257,7 +257,7 @@ houses.genHouse(kit, { x: 0, y: 0, z: 0, w: 7, d: 6, h: 4.5, rot: 0, style: 'fis
 | a crane, a gate, an engine of war       | `defineKind('machine', name, row)`: a recipe, how its parts move and what it does by itself ([Make a machine](make-a-machine.md))                                                   |
 | a creature that no part is like         | a body as parts of a field (`geometry/creature-field.js`), which `geometry/animals/creature-skin.js` makes one skin                                                                 |
 
-When no row can say what you need, build with the parts: a `GB` (`geometry/builder.js`) takes boxes, tubes and surfaces, and everything the kits make is made with it. If any other world could use what you built, bring it here; if only yours could, keep it at home. `scripts/world-code.mjs`, run in your world's lint, tells you which is which, and `scripts/world-shape.mjs` how much of your world is still made by hand.
+When no row can say what you need, build with the parts: a `GB` (`geometry/builder.js`) takes boxes, tubes and surfaces, and everything the kits make is made with it. If any other world could use what you built, bring it here; if only yours could, keep it at home. `npx roamwright check` ([Make a world](make-a-world.md#7-check-it)) tells you which is which, and how much of your world is still made by hand.
 
 ## The same seed gives the same world
 

@@ -9,7 +9,7 @@
  *   node scripts/readable.mjs --moved <old path> <new path>   gives a module that was renamed the counts of its old name
  *   node scripts/readable.mjs --start         writes the first list, where there is none
  *
- * Another repository runs the same check over its own folders with its own list, from its root:
+ * A world runs it with `npx roamwright check` (`check-world.mjs`); another repository over its own folders with its own list, from its root:
  *
  *   node <roamwright>/scripts/readable.mjs --in src --counts scripts/readable-counts.yaml --start    (once)
  *   node <roamwright>/scripts/readable.mjs --in src --counts scripts/readable-counts.yaml            (in its lint)
@@ -186,7 +186,7 @@ function describeRise({ file, rule, now, most }, places, root) {
   for (const { line, message } of ordered.slice(0, PLACES_SHOWN)) {
     lines.push(`  ${file}:${line}: ${message}${changed?.has(line) ? ' (a line changed here)' : ''}`);
   }
-  if (ordered.length > PLACES_SHOWN) lines.push(`  and ${ordered.length - PLACES_SHOWN} more: node scripts/readable.mjs ${file}`);
+  if (ordered.length > PLACES_SHOWN) lines.push(`  and ${ordered.length - PLACES_SHOWN} more: name the file to see them all`);
   return lines;
 }
 
@@ -202,16 +202,14 @@ const ENGINE = {
 
 // Reads the command line: which tree, which list, and what is asked.
 function readArguments(args) {
-  const asked = { inside: [], api: [], counts: '', lower: false, start: false, moved: null, shown: [] };
+  const asked = { inside: [], api: [], counts: '', args: [] };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--in') asked.inside.push(args[++i]);
     else if (args[i] === '--api') asked.api.push(args[++i]);
     else if (args[i] === '--counts') asked.counts = args[++i];
-    else if (args[i] === '--lower') asked.lower = true;
-    else if (args[i] === '--start') asked.start = true;
-    else if (args[i] === '--moved') asked.moved = [args[++i], args[++i]];
-    else if (args[i].startsWith('--')) throw new Error(`no such option as ${args[i]}`);
-    else asked.shown.push(args[i]);
+    else if (args[i].startsWith('--') && !['--lower', '--start', '--moved'].includes(args[i]))
+      throw new Error(`no such option as ${args[i]}`);
+    else asked.args.push(args[i]);
   }
   const own = !asked.inside.length && !asked.api.length;
   if (own && asked.counts) throw new Error('--counts needs --in or --api with the folders it counts');
@@ -229,30 +227,39 @@ function readArguments(args) {
 // The parser: the engine's own, or where the engine has none installed beside it, the one of the repository it checks.
 const parserOf = root => import('acorn').catch(() => createRequire(join(root, 'package.json'))('acorn'));
 
-async function run(args) {
-  const { root, entries, apiEntries, counts: listPath, lower, start, moved, shown } = readArguments(args);
-  const { parse } = await parserOf(root);
-  if (shown.length) {
-    const files = shown.map(file => slashes(relative(root, resolve(file))));
-    for (const [file, places] of judgeTree(root, { parse, entries: files, apiEntries })) {
-      for (const { line, rule, message } of places) console.log(`${file}:${line}: ${rule}: ${message}`);
+/**
+ * Runs the check over a tree of modules and prints what it finds.
+ *
+ * @param {object} o What {@link judgeTree} takes, and:
+ * @param {string} o.root The repository's folder.
+ * @param {string} o.counts The path of the kept list under it; where there is none, nothing may break a rule.
+ * @param {string[]} [o.args=[]] What it was asked for (the head of this module).
+ * @param {{ log: Function, error: Function }} [o.out=console] Where it prints.
+ * @returns {number} 0 where nothing is worse than the list, else 1: a process's exit code.
+ */
+export function runReadable({ root, counts: listPath, args = [], out = console, ...reading }) {
+  const isMove = args.includes('--moved'),
+    named = args.filter(arg => !arg.startsWith('--')).map(file => slashes(relative(root, resolve(root, file))));
+  if (named.length && !isMove) {
+    for (const [file, places] of judgeTree(root, { ...reading, entries: named })) {
+      for (const { line, rule, message } of places) out.log(`${file}:${line}: ${rule}: ${message}`);
     }
     return 0;
   }
   const listFile = join(root, listPath);
-  const judged = judgeTree(root, { parse, entries, apiEntries });
+  const judged = judgeTree(root, reading);
   const counts = countPlaces(judged);
   const write = list => writeFileSync(listFile, listText(list));
-  if (start) {
+  if (args.includes('--start')) {
     if (existsSync(listFile)) throw new Error(`${listPath} is there already: its counts may only fall (--lower)`);
     write(counts);
-    console.log(`readable: ${listPath} started: ${total(counts)} places in ${Object.keys(counts).length} of ${judged.size} files`);
+    out.log(`readable: ${listPath} started: ${total(counts)} places in ${Object.keys(counts).length} of ${judged.size} files`);
     return 0;
   }
-  if (!existsSync(listFile)) throw new Error(`${listPath} is not there: --start writes the first one`);
-  let allowed = readList(readFileSync(listFile, 'utf8'));
-  if (moved) {
-    const [from, to] = moved;
+  const isKept = existsSync(listFile);
+  let allowed = isKept ? readList(readFileSync(listFile, 'utf8')) : {};
+  if (isMove) {
+    const [from, to] = named;
     if (judged.has(from) || !judged.has(to)) throw new Error(`--moved: ${from} has to be gone and ${to} there`);
     if (allowed[from]) allowed = { ...allowed, [to]: allowed[from] };
     delete allowed[from];
@@ -261,18 +268,24 @@ async function run(args) {
   const worse = risen(counts, allowed);
   for (const rise of worse) {
     const places = judged.get(rise.file).filter(({ rule }) => rule === rise.rule);
-    for (const line of describeRise(rise, places, root)) console.error(line.startsWith(' ') ? line : `readable: ${line}`);
+    for (const line of describeRise(rise, places, root)) out.error(line.startsWith(' ') ? line : `readable: ${line}`);
   }
   if (worse.length) {
-    console.error(
-      'readable: mend these places; the list of counts only falls and is never raised (scripts/readable.mjs says how it works)',
-    );
+    out.error(`readable: mend these places${isKept ? `; ${listPath} only falls and is never raised` : ''}`);
     return 1;
   }
-  if (lower) write(lowered(counts, allowed));
+  if (args.includes('--lower') && isKept) write(lowered(counts, allowed));
   const left = total(counts);
-  console.log(`readable: ${judged.size} modules, nothing worse than kept${left ? `; ${left} places left to mend` : ''}`);
+  out.log(`readable: ${judged.size} modules, nothing worse than kept${left ? `; ${left} places left to mend` : ''}`);
   return 0;
+}
+
+async function run(given) {
+  const { root, entries, apiEntries, counts, args } = readArguments(given),
+    { parse } = await parserOf(root),
+    asked = args.map(arg => (arg.startsWith('--') ? arg : resolve(arg)));
+  if (!asked.length && !existsSync(join(root, counts))) throw new Error(`${counts} is not there: --start writes the first one`);
+  return runReadable({ root, parse, entries, apiEntries, counts, args: asked });
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

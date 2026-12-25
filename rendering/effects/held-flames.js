@@ -35,7 +35,8 @@ const TONGUE = [
     [0.026, 0.09, 0xc8a058],
     [0.004, 0.01, 0x8a5018],
   ],
-  SIDES = 8,
+  SIDES = 12,
+  THICK = 1.6, // how much brighter its middle is than its colours say, for what its rim gives up
   LICK = { by: 0.3, fast: 11, slow: 4.3 }; // how far a tongue leaps and falls, as a share of its height, and how fast, radians a second
 
 let shared = null;
@@ -60,6 +61,20 @@ function tongueLook() {
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  glow.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vOut, vEye;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvOut = normalMatrix * normal; vEye = mvPosition.xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vOut, vEye;')
+      // a flame is thinnest at its rim, so it ends in nothing and not in an edge
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        { float deep = abs(dot(normalize(vOut), normalize(vEye))); diffuseColor.rgb *= ${THICK.toFixed(1)} * deep * deep; }`,
+      );
+  };
+  glow.customProgramCacheKey = () => 'held-flame';
   return (shared = { shape, glow });
 }
 

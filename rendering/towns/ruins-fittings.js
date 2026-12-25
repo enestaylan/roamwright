@@ -9,7 +9,9 @@ import { defaultUnitShapes } from '../../geometry/primitives.js';
 import { GeometryBuilder } from '../../geometry/builder.js';
 import { flamesOf, standing } from '../../geometry/props/craft.js';
 import { buildThing } from '../../geometry/props/thing-kinds.js';
+import { fireOnCoals } from '../../runtime/towns/effect-sites.js';
 import { flatFittingGeometry, glowMesh, lightPoolMaterial } from '../light/glow-mesh.js';
+import { createHeldFlames, tonguesOnCoals } from '../effects/held-flames.js';
 import { falloffAt, pixelTexture } from '../gpu/textures.js';
 
 /** Default parameters for additive radial ground light pools built by {@link addLightPool}. */
@@ -22,6 +24,7 @@ export const LIGHT_POOL = Object.freeze({
   renderOrder: 4,
 });
 
+const TONGUES = 5; // the standing tongues of a fire on coals, each a draw; the world's particles leap among them
 const FLAME_OVER_FOOT = 0.2; // metres: from the foot of a wall lantern's bracket up to its flame
 let defaultPoolTexture = null;
 /**
@@ -175,8 +178,11 @@ export const FLAME_DEFAULTS = Object.freeze({
  * @param {object} [options.shapes] - Unit shapes containing `sph`.
  * @param {((geo: THREE.BufferGeometry, hex: number, boost: number, group: THREE.Object3D | null) => THREE.Mesh) | null} [options.makeGlowMesh=null] - Custom emissive mesh factory.
  * @param {((site: object) => void) | null} [options.onSite=null] - Optional callback receiving the fire effect-site record.
- * @param {string} [options.space='world'] - Host space id stored on the emitted site record.
- * @returns {{ core: THREE.Mesh, site: object }}
+ * @param {{ wide: number, heap: number, under: number }} [options.bed] - The bed of coals it stands on, as `burningIn` (geometry/props/craft.js)
+ *   gives it for a fireplace, a brazier or a pit: then it is a fire of several tongues rooted on them, its size and its light by the bed's
+ *   width, and `core` is their group.
+ * @returns {{ core: THREE.Object3D, site: object, update?: (dt: number) => void }} `update`, of a fire on coals, makes its tongues lick:
+ *   called each frame with the seconds since the last.
  */
 export function addFlame(group, options = {}) {
   const {
@@ -193,7 +199,16 @@ export function addFlame(group, options = {}) {
     makeGlowMesh = null,
     onSite = null,
     space = 'world',
+    bed = null,
   } = options;
+  if (bed) {
+    const at = { x: origin.x + x, y: y - bed.under, z: origin.z + z },
+      tongues = createHeldFlames(tonguesOnCoals({ ...at, wide: bed.wide, count: TONGUES })),
+      site = fireOnCoals({ ...at, space, wide: bed.wide, heap: bed.heap });
+    group?.add(tongues.group);
+    onSite?.(site);
+    return { core: tongues.group, site, update: tongues.update };
+  }
   const core = (makeGlowMesh ?? glowMesh)(shapes.sph, color, boost, group);
   core.position.set(origin.x + x, y, origin.z + z);
   core.scale.set(size * 0.5, size * 1.1, size * 0.5);
