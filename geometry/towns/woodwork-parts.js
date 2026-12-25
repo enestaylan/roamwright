@@ -128,6 +128,7 @@ export const railFence = placedPart(
     uneven: [0.1, 0, 4, 'm'], // how far a post may lean aside, or be higher or lower than told
     sunk: [0.1, 0, 10, 'm'],
     round: [true],
+    knob: [0, 0, 4, 'm'], // a ball on each post, so far across; 0 for none
     railWood: [null], // null, the posts'
     ...WOOD,
     vary: [0.1, 0, 1],
@@ -156,15 +157,12 @@ export const railFence = placedPart(
             ],
           ];
     inFrame(into, own, () => {
-      for (const [x, y] of feet)
-        stick(
-          into[own.stuff],
-          [x, y - sunk, 0],
-          [x + (chance() - 0.5) * uneven, y + high + (chance() - 0.5) * uneven, 0],
-          post,
-          shaded(wood, vary, chance),
-          shape,
-        );
+      for (const [x, y] of feet) {
+        const head = [x + (chance() - 0.5) * uneven, y + high + (chance() - 0.5) * uneven, 0],
+          tone = shaded(wood, vary, chance);
+        stick(into[own.stuff], [x, y - sunk, 0], head, post, tone, shape);
+        if (own.knob) into[own.stuff].add(into.shapes.sph, tone, TRS(...head, own.knob, own.knob, own.knob));
+      }
       for (const up of own.ups)
         for (const [[x0, y0], [x1, y1]] of runs)
           stick(into[own.stuff], [x0, y0 + up, 0], [x1, y1 + up, 0], own.rail, shaded(railWood, vary, chance), shape);

@@ -1,6 +1,6 @@
 /**
  * Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two
- * places), and the point and heading at so many metres along one. Pure arithmetic in metres on the ground plane, [x, z].
+ * places), the point and heading at so many metres along one, and places by turns on either side of a line. Pure arithmetic in metres on the ground plane, [x, z].
  * @module
  */
 import { lerp } from '../numbers/scalar.js';
@@ -130,5 +130,23 @@ function pointOfRow(points, share) {
     [a, b] = [points[before], points[before + 1]];
   return [a[0] + (b[0] - a[0]) * past, a[1] + (b[1] - a[1]) * past];
 }
+/**
+ * A place every so often along each straight of a line, by turns on either side of it: lamp posts, trees, watch fires, milestones.
+ * @param {number[][]} points - [x, z] points, metres.
+ * @param {{ first: number, step: number, side?: number }} o - Metres from the beginning of each straight to its first place, from one to the next, and
+ *   the side the first is on: 1, or -1 for the other.
+ * @returns {{ x: number, z: number, outX: number, outZ: number }[]} Each on the line itself, with the unit way out from there to its side.
+ */
+function sideBySide(points, { first, step, side = 1 }) {
+  const places = [];
+  let to = side;
+  for (let i = 0; i + 1 < points.length; i++) {
+    const [[ax, az], [bx, bz]] = [points[i], points[i + 1]],
+      long = Math.hypot(bx - ax, bz - az),
+      [dx, dz] = [(bx - ax) / long, (bz - az) / long];
+    for (let at = first; at < long; at += step, to = -to) places.push({ x: ax + dx * at, z: az + dz * at, outX: -dz * to, outZ: dx * to });
+  }
+  return places;
+}
 
-export { along, course, nearestOn, passage, pointOfRow, wayThrough };
+export { along, course, nearestOn, passage, pointOfRow, sideBySide, wayThrough };

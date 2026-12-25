@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pointOfRow } from '../math/plane/ways.js';
+import { pointOfRow, sideBySide } from '../math/plane/ways.js';
 
 const crest = [
   [0, 0, 7],
@@ -17,4 +17,28 @@ test('a row gives its own points at even shares, whatever lies between them', ()
 test('between two points it lies on the line that joins them', () => {
   assert.deepEqual(pointOfRow(crest, 0.25), [5, 2]);
   assert.deepEqual(pointOfRow(crest, 0.75), [11, 17]);
+});
+
+test('places come by turns on either side of a line, and go on by turns past its corner', () => {
+  const line = [
+      [0, 0],
+      [20, 0],
+      [20, 10],
+    ],
+    places = sideBySide(line, { first: 5, step: 10 });
+  assert.deepEqual(
+    places.map(({ x, z }) => [x, z]),
+    [
+      [5, 0],
+      [15, 0],
+      [20, 5],
+    ],
+  );
+  const out = places.map(({ outX, outZ }) => [outX + 0, outZ + 0]);
+  assert.deepEqual(out, [
+    [0, 1],
+    [0, -1],
+    [-1, 0],
+  ]);
+  assert.equal(sideBySide(line, { first: 5, step: 10, side: -1 })[0].outZ, -1);
 });

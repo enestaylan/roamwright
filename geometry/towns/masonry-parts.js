@@ -321,6 +321,7 @@ export const stairFlight = placedPart(
     wide: [4, 0.3, 400, 'm'], // the steps
     long: [6, 0.2, 2000, 'm'], // over the ground
     rise: [3, 0.05, 1000, 'm'],
+    to: [null, -200, 1000, 'm'], // in place of `rise`: how high over the foot of the whole it climbs, wherever `onGround` sets its own foot
     count: [null, 1, 4000], // null, steps some 0.18 m high
     sunk: [0.4, 0, 400, 'm'], // how far each goes on under the foot of the flight
     cheek: [0, 0, 20, 'm'], // how thick the walls at its sides are, 0 for none
@@ -338,7 +339,8 @@ export const stairFlight = placedPart(
     walked: [false], // whether it carries a walker
   },
   (into, own) => {
-    const { wide, long, rise, sunk, cheek, tall, coping, out, vary } = own,
+    const { wide, long, sunk, cheek, tall, coping, out, vary } = own,
+      rise = own.to === null ? own.rise : Math.max(0.05, own.to - own.at.elements[13]),
       chance = mulberry32(own.seed),
       stone = stoneOf(into, own.stone),
       side = own.cheekStone === null ? stone : stoneOf(into, own.cheekStone),
