@@ -64,6 +64,20 @@ journey({ name: 'the harbour', steps: [['Travelling to the harbour', () => {}]],
 
 **Gives back:** Resolves true once the dark begins to lift. `steps` are done in turn, the first once it is dark; the bar counts `count` of them, where more follow elsewhere. `arrived` is told at the end; a function may still say that nothing need be. With `lifts: false` the last step has brought the view back itself, and the bar and the dark are left to it.
 
+## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
+
+`withoutMist` of `rendering/mirrors/mirror-pass.js`. What goes on round a mirror's own pass, and when it may change hands. The mist over water is lowered to where the light's folded path sees it and the picture's depth softening is let go, so the reflection is as sharp as the thing reflected; and in a scene the mirror stays with the water it was given to until a cut, so that a held shot never shows its reflection changing hands.
+
+```js
+import { mirrorTurns, withoutMist } from 'roamwright/rendering/mirrors/mirror-pass.js';
+
+const aroundRender = withoutMist({ mistNow: () => ({ level: 0, depth: 12, thick: 0.4 }), setMist, softness: sceneDepth.uSoft });
+// the reflection is made with { aroundRender }, and drawn once a frame:
+const render = mirrorTurns({ render: renderMirror, cuts, now: () => ({ space: 'harbour', enabled: true, frame }) });
+```
+
+**Gives back:** The reflection's `aroundRender`.
+
 ## A sky with its day and night, clouds, haze, wind and rain in one call
 
 `createWorldSky` of `rendering/world/world-sky.js`. The whole sky of a world as one part: sun, moon and stars, drifting clouds, the haze over the land, wind, weather and the rain it brings, all by one clock. Made of `createDayCycle`, `createSky`, `createCloudDome`, `installHeightHaze`, `createWeather` and `createRainStreaks`, each of which can be had by itself.

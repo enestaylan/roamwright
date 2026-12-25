@@ -590,6 +590,20 @@ chainRound(into, [0, 6, 1], 0.6);
 chainTo(into, [0.6, 6, 1], [2, 9, 0], { slack: 0.25 });
 ```
 
+## A crust, silt or a pond that keeps out of the ravines cut through its ground
+
+`levelGround` of `geometry/land/level-ground.js`. Where the ground of a sheet lies level enough to hold what only dries or stands on the flat: a pan's crust, a flood's silt, a pond.
+
+```js
+import { levelGround } from 'roamwright/geometry/land/level-ground.js';
+
+const sheet = { heights: new Float32Array(33 * 33), stride: 33, spacing: 6 },
+  level = levelGround(sheet, { left: 8, top: 8, width: 10, height: 10 });
+level[0]; // 1: nothing near that point stands over it
+```
+
+**Gives back:** How far each point of the window, row by row, is level ground, 0 to 1.
+
 ## A curtain, a banner, a flag or an awning's poles for a thing of my own
 
 `hanging` of `geometry/props/hanging-parts.js`. What hangs and what flies: a cloth from its upper edge (a curtain, a banner, a tapestry, washing), a flag from its pole, and what they are carried by: a rod, a pole with its yard, a frame of four posts. All of it is told how the wind takes it, so a cloth material moves it (rendering/materials/cloth-material.js) and any other lets it hang still.
@@ -1323,6 +1337,20 @@ const lake = waterMesh(waterPlane(200, 120), material, { y: 4.5 });
 ```
 
 **Gives back:** The mesh.
+
+## A lake's shore that changes from shingle to mud to bare bank along its length
+
+`createShoreSediment` of `geometry/land/shore-sediment.js`. What the shore of a lake or a quiet sea is made of, place by place: shingle where the waves have a long way to come, mud in the sheltered bays, bare bank where the ground is steep.
+
+```js
+import { createShoreSediment } from 'roamwright/geometry/land/shore-sediment.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const sedimentAt = createShoreSediment({ noise: createNoise(7) }),
+  [shingle, mud, bank] = sedimentAt(120, 40, 0.1, [0, 0, 0]);
+```
+
+**Gives back:** Writes [shingle, mud, bare bank], 0 to 1 each, into `out` for a place where the ground rises `slope` metres in a metre, and returns it.
 
 ## A land's ground read from its sheet: desert or green country with towns, tels, fields, rock, a shore and what lies past its edge
 
@@ -2802,6 +2830,23 @@ boxSeat(yard, { at: front.at, fits: front });
 roofRail(yard, { at: top.at, fits: top });
 ```
 
+## Dust and mud thrown up in the colour of the ground they come from
+
+`createGroundAlbedo` of `geometry/land/ground-albedo.js`. The colour of the ground under a point wherever the visitor is, for what the ground throws up: a burst's dust, a hoof's, mud from a wheel. It is read off the baked colours of whichever land the visitor stands on, and in a space without one is a loose tone of its own.
+
+```js
+import { createGroundAlbedo } from 'roamwright/geometry/land/ground-albedo.js';
+
+let place = 'valley';
+const groundAlbedo = createGroundAlbedo({
+  lands: [{ here: () => place === 'valley', colourAt: (x, z, out) => Object.assign(out, [120, 108, 80]) }],
+  loose: () => [190, 170, 130],
+});
+groundAlbedo(10, 20, [0, 0, 0]); // the valley's ground as linear light
+```
+
+**Gives back:** Writes the ground's colour at (x, z), in metres of the space the visitor is in, into `out` as linear red, green and blue, 0 to 1, and returns it.
+
 ## Fields that keep to the ground a farmer could work
 
 `createWorkedGround` of `geometry/land/worked-ground.js`. Where a land can be farmed, and what parcel lies there: fields only on the plain, clear of the shore, of rivers' banks, of higher ground, of sand and waste and of all that is built, dug or heaped. While a land is baked, `workAt` works a place out from the record of it (`land-site.js`) and leaves there how far it could be worked and how near a river is; those two numbers are kept in the sheet's `worked` channel, and `fieldAt` reads a place's parcel back from them between the sheet's points, as the ground's shader does, for whatever is planted in the fields.
@@ -3316,6 +3361,29 @@ function frame(seconds) {
 }
 ```
 
+## Something laid over the ground that is fine up close and costs little far off, without a jump between the two
+
+`raiseNearAndFar` of `rendering/batches/near-and-far.js`. Pieces drawn fine near the eye and coarse beyond, the two handed over pixel by pixel across a band (`material-lod.js`): a road's ditches, a wall's courses, a ploughed bank. A piece of either is drawn, and casts its shadow, only while some of it lies on its side of the band.
+
+```js
+import * as THREE from 'three';
+import { raiseNearAndFar } from 'roamwright/rendering/batches/near-and-far.js';
+
+const scene = new THREE.Scene(),
+  camera = new THREE.PerspectiveCamera(),
+  show = raiseNearAndFar({
+    parent: scene,
+    pieces: [{ near: new THREE.SphereGeometry(4, 48, 24), far: new THREE.SphereGeometry(4, 8, 5) }],
+    material: new THREE.MeshStandardMaterial(),
+    mesh: (geometry, material) => new THREE.Mesh(geometry, material),
+    camera,
+    reach: 60,
+  });
+show(); // once a frame
+```
+
+**Gives back:** Shows each piece's near and far versions as the eye stands; call it once a frame.
+
 ## Something seen through mist or magic, half there
 
 `createFaintMaterial` of `rendering/materials/faint-material.js`. The material of what is barely there: a hill or a town seen through another world's air, a ghost of a house. It is lit as things are, takes the builders' colors, lets what is behind it through, and thins away towards its foot, so that it stands on nothing.
@@ -3479,6 +3547,20 @@ const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; //
 const shuttle = plainBody(into, { long: 5.2, wide: 1.9, high: 2.3, windows: 4, doors: 1, axles: [0.9, 4.2] });
 ```
 
+## The colours of crops, stubble, gardens and groves for the ground and for what grows on it
+
+`createFieldPaint` of `geometry/land/land-paint-fields.js`. The colours of a land's worked ground, laid over the plain's: each parcel by its use with a cast of its own, and the canals between the parcels. A part of `land-painter.js`, for the ground of a dry land and of a green one alike; the ground's shader and the crops that stand on it take the same uses.
+
+```js
+import { createFieldPaint } from 'roamwright/geometry/land/land-paint-fields.js';
+
+const { paint, crop } = createFieldPaint({ field: { use: 'ripe', tone: 0.5, canal: 0, net: 0 }, canalTone: [86, 96, 62] }),
+  ground = [182, 154, 116];
+paint(ground, 1); // now the gold of ripe grain; crop() says how thick it stands
+```
+
+**Gives back:** `paint` lays the parcel's colour over `rgb`, `share` of the way, and its canals; `crop` says how much of the ground's tussocks its crop stands as.
+
 ## The fire and the light of a brazier that stands in the open
 
 `brazierFire` of `geometry/props/brazier-fire.js`. The fire of the engine's own standing brazier (`brazier`, geometry/props/street-kinds.js): where its coals lie over its feet, so that whoever sets one down in a street, on a wall or in a hall gets a fire that sits in its bowl. `fireOnCoals` (runtime/towns/effect-sites.js) is the same for any bed.
@@ -3537,6 +3619,20 @@ readers.heightAt(100, 60); // 1
 ```
 
 **Gives back:** `heightAt` is the ground feet meet, `meshHeightAt` the triangles of its finest mesh alone. `sunkAt` says how many metres that mesh is drawn lower at point k, under finer ground or a cliff's face, at a level of detail. `ditchStrips` is the finer ground in pieces, for its meshes. `cliffMounds` lists the mounds that have a cliff side, and `layMoundFaces` lays their faces, on the page or in a worker. `coverAt` writes what covers a place (sand, scrub, hardpan, town), 0 to 1 each, `moundAt` how far it is a dead city's heap, `waterDepthAt` the metres of water over it, down to -2 where it stands clear, and `colourAt` its colour in sRGB bytes.
+
+## The ground's chunks drawn as one mesh, late in the frame where houses and trees cover much of it
+
+`groundBatches` of `rendering/batches/ground-batch.js`. The batch a land's ground is drawn from (`terrain-chunks.js`): one mesh for all the chunks of a material, that casts and takes shadows.
+
+```js
+import { groundBatches } from 'roamwright/rendering/batches/ground-batch.js';
+import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
+
+const PieceBatch = createPieceBatch({ renderer, camera });
+const createBatch = groundBatches(PieceBatch, { renderOrder: 3 }); // for terrainChunks: drawn after the houses that cover it
+```
+
+**Gives back:** Makes a material's batch, as `terrainChunks` takes it.
 
 ## The look of one of my people, with what their row says of all of them
 

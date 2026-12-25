@@ -115,6 +115,23 @@ const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name:
 
 **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
+## A land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own
+
+`bakeLandInOrder` of `runtime/workers/land-shaping.js`. The order a land's ground is baked in, so that every core has work from the first row to the last: its rows and those of its further sheet on all workers, then the wear of its hills on one while the others let their rows go, then the horizon's angles on one and its open country on another while the page works out the normals. Each stage is a job of a pool's worker, or done here where there is no pool or the job is refused (`land-bake.js`); the land says what each of them is.
+
+```js
+import { bakeLandInOrder } from 'roamwright/runtime/workers/land-shaping.js';
+
+const heights = new Float32Array(64 * 64),
+  onPage = { rowsOnPool: async () => false, rowsOnPage: async (rows, bake) => bake(0, rows), stage: async (job, input, here) => here() };
+await bakeLandInOrder(onPage, {
+  rows: [{ job: 'rows', input: {}, rows: 64, grids: [heights], bake: (from, to) => heights.fill(12, from * 64, to * 64) }],
+  wear: { job: 'wear', input: { heights }, here: () => heights, into: heights },
+});
+```
+
+**Gives back:** Once every grid is whole and the workers have let go.
+
 ## A net of streets, with its crossings and building plots
 
 `planStreets` of `geometry/towns/street-plan.js`. Works out a street plan from its lines: where they meet, how far each street's own strip reaches before the junction begins, the rounded corners between two streets, and the blocks of building ground the streets enclose. Lines may cross at any angle, meet end to side, bend and end. Nothing is drawn here: `street-build.js` lays the streets and `city-lots.js` divides the blocks. Worker-safe.
@@ -293,7 +310,7 @@ const [falls] = addFalls(new THREE.Group(), { rivers: [{ points, levels, width: 
 console.log(falls.length); // 1
 ```
 
-**Gives back:** Puts the falls of rivers that are seen together into `parent`, one mesh of each kind for them all, and returns the reaches where each river falls, for its ribbon to give way there: `rivers` as `createWaterfalls` takes them, `ground` the rock's height at a place, `clock` the uniform with the water's time, and `shape` changes to the shape of the falls.
+**Gives back:** Puts the falls of rivers that are seen together into `parent`, one mesh of each kind for them all, and returns the reaches where each river falls, for its ribbon to give way there: `rivers` as `createWaterfalls` takes them (a river may give its water's `surface` at a share of its line, 0 to 1, in place of `levels`, and need give no `seed`), `ground` the rock's height at a place, `clock` the uniform with the water's time, and `shape` changes to the shape of the falls.
 
 ## A whole quarter of a town of today
 
@@ -653,6 +670,21 @@ release('vale'); // when its space goes
 
 **Gives back:** The same.
 
+## Seas, lakes, rivers and harbours that mirror what stands over them
+
+`createMirroredWaters` of `rendering/mirrors/mirrored-waters.js`. The waters a planar reflection is offered, of a whole land or of a single coast: how each is sampled (`planar-water-bodies.js`), from how far and how high its reflection still counts, and what it is weighed by against the others in view. Hand it the reflection's own `registerWater`; from then on the mirror belongs, frame by frame, to the water that fills most of the view.
+
+```js
+import { createMirroredWaters } from 'roamwright/rendering/mirrors/mirrored-waters.js';
+import { createPlanarReflection } from 'roamwright/rendering/mirrors/planar-reflection.js';
+
+const { registerWater } = createPlanarReflection({ camera, renderer, scene, drawnSize }),
+  mirrored = createMirroredWaters({ registerWater, materials: () => [water.material] });
+mirrored.openWater({ id: 'bay', space: 'coast', level: 0, uniforms: water.material.uniforms, minX: -900, maxX: 900, minZ: 0, maxZ: 1400, groundAt });
+```
+
+**Gives back:** `landWaters` offers all of the land's, once it is baked: its `sea` level, and the uniforms of its `open` water and of its `streams`. `openWater` offers one water by itself, a coast, a harbour or a flood: `id`, the `space` it lies in, `level` in metres where it is sampled, `levelNow` its level now for one that rises, `stands` whether it stands at all now, its `uniforms`, more `materials` of its own, `minX`, `maxX`, `minZ` and `maxZ` where it is looked for, a point every `step` metres, where `groundAt` lies under it, and none further than `maxCellDistance` metres from the eye (0 for no limit).
+
 ## Street lamps at night, whose light falls on what is about them
 
 `standWorldLamps` of `rendering/world/world-lamps.js`. The street lamps of a small world: posts along its roads, or where its author wants them, that are lit at dusk and light the ground, the houses and the people about them. Their light lies in one small picture of the ground that all these read, so ten lamps cost what one does.
@@ -686,6 +718,28 @@ painter.paint(sheet, 0, 40, 20, 12, 1); // point 0, at (40, 20), 12 m up, clear 
 ```
 
 **Gives back:** `layOut` takes a land; `paint(sheet, k, x, z, height, land)` writes the colour and cover of point k, `land` 0 at the water's edge to 1 clear of it; `slope` is `createLand`'s; `townCover` the cover's town channel of the place in the record. The others say how far a place lies in the land's waste, blown sand, town grass, woods, or in zones of one's own (`growthCover(zones, x, z)`).
+
+## The country round a land running on to the horizon as the land's own ground does
+
+`createLandPastEdge` of `geometry/land/land-past-edge.js`. The country past the edge of a land, kept while the land is (`land-edge.js`): the land's own height function goes on past its sheet, so its coasts, ranges and rivers run out as they ran within it. The grid is laid out before the land's heights are worn, by a worker or here, and joined to the finished sheet when it is first asked for. Where the land has a further sheet of its own (`sheetBeyond`), the grid lies just under its rim and well under the rest of it.
+
+```js
+import { createLandPastEdge } from 'roamwright/geometry/land/land-past-edge.js';
+
+const groundAt = (x, z) => 20 + 15 * Math.sin(x / 700) * Math.cos(z / 900),
+  sheet = { id: 'home', x0: 0, z0: 0, size: 2048, spacing: 8 },
+  past = createLandPastEdge({
+    sheet,
+    sea: () => 0,
+    groundAt,
+    shoreAt: () => 900,
+    sheetHeightAt: groundAt,
+    toneAt: here => Object.assign(here, { colors: [120, 130, 80], cover: [0, 90, 0, 0] }),
+  });
+past.heightAt(-300, 500); // the ground 300 m past the western edge
+```
+
+**Gives back:** `layOut` makes the grid of the land laid out, plain data with its `tones` for the ground's shader (`aEdgeTone`, `aEdgeCover`), on a page or in a worker; `take` has one that a worker made taken for the land `id`. `grid` is the grid joined to the finished sheet, laid out here where none was taken, and `heightAt` its ground, NaN within the land's sheet and off the grid.
 
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 

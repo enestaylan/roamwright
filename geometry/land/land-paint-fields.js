@@ -1,8 +1,18 @@
 /**
  * The colours of a land's worked ground, laid over the plain's: each parcel by its use with a cast of its own, and the canals
- * between the parcels. A part of `land-painter.js`, for the ground of a dry land and of a green one alike.
+ * between the parcels. A part of `land-painter.js`, for the ground of a dry land and of a green one alike; the ground's shader and the
+ * crops that stand on it take the same uses.
+ *
+ * ```js
+ * import { createFieldPaint } from 'roamwright/geometry/land/land-paint-fields.js';
+ *
+ * const { paint, crop } = createFieldPaint({ field: { use: 'ripe', tone: 0.5, canal: 0, net: 0 }, canalTone: [86, 96, 62] }),
+ *   ground = [182, 154, 116];
+ * paint(ground, 1); // now the gold of ripe grain; crop() says how thick it stands
+ * ```
  *
  * @level part
+ * @need the colours of crops, stubble, gardens and groves for the ground and for what grows on it
  * @module
  */
 

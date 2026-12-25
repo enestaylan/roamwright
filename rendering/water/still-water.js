@@ -224,3 +224,24 @@ export function streamIntoStill(points, level, into, shape = {}) {
     surface = t => Math.max(into.still + aboveStill, level(Math.min(1, (t * (length - 1)) / (count - 1))));
   return { points: line, surface, bed: line.map((place, at) => surface(at / (length - 1))) };
 }
+
+/**
+ * The ribbon of a river of a land's waters as it leaves its sheet: carried on into the lake it runs into and faded over it, let go at the
+ * shore where its banks go under the sea, wherever its line was drawn to, or before its bed comes to nothing where it dies on dry land.
+ * @param {object} channel - The river as the ground was cut (`createLandWaters`' `channels`): its `fine` line, `level`, `width`, and `into` or `dies`.
+ * @param {object} options
+ * @param {{ id: string, level: number }[]} options.lakes - The land's lakes.
+ * @param {(lake: object) => ((x: number, z: number) => number)} options.shoreOf - Makes a lake's ragged shore, in its radii ({@link outOfLake}'s `reach`).
+ * @param {(x: number, z: number) => number} options.ground - The ground it runs over, on the land's sheet and past it.
+ * @param {number} options.sea - The sea's level.
+ * @param {number} [options.dyingFade=1200] - Metres before its end over which a dying river goes.
+ * @returns {{ points: number[][], surface: (t: number) => number, bed: number[], fadeAt: (x: number, z: number) => number }} The ribbon's line, its
+ *   water's level at a share of it, its bed point by point, and how far it is seen at a place, 1 to 0, for `streamGeometry`.
+ */
+export function riverRibbon(channel, { lakes, shoreOf, ground, sea, dyingFade = 1200 }) {
+  const { fine, level, width } = channel;
+  if (channel.dies) return streamDying(fine, level, { fade: dyingFade });
+  const sink = lakes.find(lake => lake.id === channel.into),
+    into = sink ? intoLake(sink, {}, shoreOf(sink)) : intoSea(level(1), fine, {}, { ground, level: sea, width });
+  return { ...streamIntoStill(fine, level, into), fadeAt: into.fadeAt };
+}

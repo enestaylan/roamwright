@@ -148,3 +148,7 @@ export { CAP_NUMBERS, columnRock, joinRocks, jointedEnds } from './column-rock.j
 export { FOOT_SCREE, footScree } from './foot-scree.js';
 export { STONE_NUMBERS, brokenRock, brokenSize, restStones } from '../broken-rock.js';
 export { faceAt, faceOpening } from './face-opening.js';
+export { createLandPastEdge, LAND_PAST_EDGE } from './land-past-edge.js';
+export { createShoreSediment, SHORE_SEDIMENT } from './shore-sediment.js';
+export { levelGround } from './level-ground.js';
+export { createGroundAlbedo } from './ground-albedo.js';
