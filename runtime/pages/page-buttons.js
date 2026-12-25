@@ -181,7 +181,8 @@ export const iconHtml = (icon, className = '') =>
 /**
  * A button of the column as HTML, by itself for a place outside the column.
  *
- * @param {object} row A row of {@link PAGE_BUTTON_FIELDS}.
+ * @param {object} row A row of {@link PAGE_BUTTON_FIELDS}: its `name`, its sign (an `icon` or a `letter`), the `second` sign it changes to, the
+ *   `key` told after the name, the `label` for a screen reader, its `id`, the classes it begins with (`on`) and where it stands (`only`).
  * @returns {string} HTML.
  */
 export function pageButtonHtml(row) {

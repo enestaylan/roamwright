@@ -55,7 +55,7 @@ export function startFirstWorker(host, worker) {
 /**
  * Shows how the page comes, and helps it where it does not. Written into the page as text, so it uses nothing but what it is given.
  *
- * @param {Window} host
+ * @param {Window} host The page's window, of which it takes the `document`, the `location` and the `sessionStorage`.
  * @param {object} options What `bootScripts` takes, each given.
  * @param {string} options.keep What the page's own keys in the session's storage begin with.
  * @param {string} options.ready The name on `window` that is there once the world's script has run.
