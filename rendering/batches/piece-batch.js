@@ -1,4 +1,14 @@
-/** Many different still pieces of one material in one draw, each added, hidden and taken out by itself: a town of single stones. @module */
+/**
+ * Many different still pieces of one material in one draw, each added, hidden and taken out by itself: a town of single stones.
+ *
+ * ```js
+ * const PieceBatch = createPieceBatch({ renderer, camera });
+ * ```
+ *
+ * @level part
+ * @need a town of single stones in one draw, each hidden or taken out by itself
+ * @module
+ */
 import * as THREE from 'three';
 import { attributeStore } from '../../geometry/geometry-view.js';
 import { BatchRuns } from './batch-runs.js';

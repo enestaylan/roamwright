@@ -3,6 +3,13 @@
  * standing or grazing, so that it stands as cattle stand: weight off a hind leg, ears and tail at rest. One model of each build is
  * made where it is first wanted (a worker casting a land's herds, or the page a little a frame), for each world's options: its near
  * skin for the beasts close by, its middle and its far one for the rest. Nothing here touches the page, so a worker can do all of it.
+ *
+ * ```js
+ * const [cow] = castArrays({ build: 'cow', casts: [[true]] }); // one that grazes, as arrays, on the page or on a worker
+ * ```
+ *
+ * @level part
+ * @need cattle and sheep that stand still as cattle do, in one draw
  * @module
  */
 

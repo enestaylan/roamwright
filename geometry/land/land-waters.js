@@ -15,6 +15,13 @@
  * A land calls {@link LandWaters.carve} for each point of its bake, after its hills and before its towns; what the waters
  * made of the place (how wet, whose water, silt, mud) is written into the site record the land passes in. Plain
  * arithmetic over seeded noise, the same on a page and in a worker.
+ *
+ * ```js
+ * const waters = createLandWaters({ vnoise: createNoise(7).vnoise, site: createLandSite() });
+ * ```
+ *
+ * @level part
+ * @need rivers in valleys of their own and lakes in basins, cut into a land
  * @module
  */
 

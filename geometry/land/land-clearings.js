@@ -7,6 +7,15 @@
  * everything a land has laid out there.
  *
  * Plain arithmetic, the same on a page and in a worker; nothing here allocates once the clearings are set.
+ *
+ * ```js
+ * const clearings = createClearings({ fade: 60 });
+ * clearings.set([[0, 0, 40]]); // forty metres about the well
+ * clearings.clearOf(70, 0); // half way back to what covers the land
+ * ```
+ *
+ * @level part
+ * @need places a land keeps as they are, off which its fields and its rain stay
  * @module
  */
 

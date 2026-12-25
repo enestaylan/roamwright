@@ -1,6 +1,15 @@
 /**
  * Where the voices of a country come from: herds in their pens, a farm's dog and cock. Each place is put down once, as its beasts are, and
  * calls now and then while the listener is near, so that a low is heard from the herd that stands there and not from an empty field.
+ *
+ * ```js
+ * const places = createCallPlaces();
+ * places.add('meadow', 40, 12, 'low');
+ * places.pick('meadow', 0, 0, Math.random); // the place that calls now
+ * ```
+ *
+ * @level part
+ * @need a cow heard from the herd that stands there
  * @module
  */
 

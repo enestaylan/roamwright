@@ -4,6 +4,14 @@
  * carried on past the river's end over the still water until it has faded out, or let go where its river comes to nothing on dry
  * land. The ribbon's line and levels are made here; its geometry
  * by `streamGeometry` (`geometry/land/stream.js`), which takes them.
+ *
+ * ```js
+ * const lake = { x: 0, z: 0, rx: 120, rz: 80, level: 4 },
+ *   { position } = lakeSheet(lake).attributes;
+ * ```
+ *
+ * @level part
+ * @need a lake's sheet, and a river that runs into it without a seam
  * @module
  */
 

@@ -1,7 +1,7 @@
 /**
  * Waits that give the page back its frame: for the next frame, or until that frame can be seen. For long jobs on the page's own
  * thread.
- * @level page
+ * @level matter
  * @module
  */
 

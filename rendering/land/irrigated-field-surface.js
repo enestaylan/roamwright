@@ -1,5 +1,12 @@
 /**
  * The look of watered fields (flooded, sprouting, ripe, fallow) on the ground's material, parcel by parcel.
+ *
+ * ```js
+ * const surface = createIrrigatedFieldSurface({ cities: 2, worldSeed: 7 });
+ * ```
+ *
+ * @level part
+ * @need watered fields drawn on the ground, flooded, sprouting, ripe or fallow
  * @module
  */
 

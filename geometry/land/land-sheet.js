@@ -8,6 +8,15 @@
  * on a pool of workers through `runtime/workers/land-bake.js`), then its normals from the finished heights
  * ({@link bakeSheetNormals}). Nothing here knows what a land's channels mean but the water's depth, which the water's
  * material reads ({@link writeWaterDepth}).
+ *
+ * ```js
+ * const sheet = createLandSheet({ x0: -640, z0: -640, spacing: 10, stride: 129, cells: 32, channels: LAND_CHANNELS });
+ * bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.sin(x / 90)));
+ * bakeSheetNormals(sheet);
+ * ```
+ *
+ * @level part
+ * @need everything a land bakes once and then reads, in one square grid
  * @module
  */
 

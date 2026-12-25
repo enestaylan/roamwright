@@ -2,6 +2,14 @@
  * The two textures every plant is drawn with, one of each to a page: the leaf atlas its leaf cards are cut out of
  * (geometry/plants/leaf-atlas.js) and the barks its wood wears (geometry/plants/bark-atlas.js). Their pixels are drawn in code: by an
  * application's workers where it offers them (`paintPlantTexturesBy`), else here on first use.
+ *
+ * ```js
+ * askForPlantTextures(what => pool.run('plant texture', what), { fine: true });
+ * await plantTexturesPainted();
+ * ```
+ *
+ * @level matter
+ * @need leaves and bark for every plant of a page
  * @module
  */
 import * as THREE from 'three';

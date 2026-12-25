@@ -2,6 +2,13 @@
  * Woven architectural cloth material (awnings, tents, sails, banners) with triplanar weave
  * and crumple relief, distance-faded normal perturbation, backlit translucency, and optional
  * street-lamp bounce at night.
+ *
+ * ```js
+ * const canvas = createClothMaterial({ weaveTexture: weave, crumpleTexture: crumple });
+ * ```
+ *
+ * @level matter
+ * @need awnings, tents and sails that show their weave and let the sun through
  * @module
  */
 

@@ -1,6 +1,17 @@
 /**
  * Makes textures on workers while the page starts: each is empty until its pixels come, and the first frame waits for those asked for
  * by then.
+ *
+ * ```js
+ * const fills = createTextureFills({
+ *     definitions: { stone: { size: 256 } },
+ *     fillPixels: () => new Uint8Array(256 * 256 * 4).fill(128),
+ *   }),
+ *   stone = fills.filledTexture('stone');
+ * ```
+ *
+ * @level matter
+ * @need textures painted on workers while the page starts
  * @module
  */
 

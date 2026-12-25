@@ -3,6 +3,13 @@
  * height toward the hills, as a prairie or a farmed plain lifts to a range's foothills. Held level where the caller asks
  * (under towns, fords and farmsteads), and zero on average, so a land's sea level, shore and settlements stay where they are.
  * Pure arithmetic over a noise function the land passes in: worker-safe, free of Three.js.
+ *
+ * ```js
+ * const swell = createLandSwells({ noise: createNoise(7).fbm, swells: true });
+ * ```
+ *
+ * @level matter
+ * @need a plain that rolls, and is level under its towns
  * @module
  */
 

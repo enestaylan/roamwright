@@ -1,5 +1,15 @@
 /**
  * Typed-array terrain chunk construction, safe for Web Workers and Node. Three.js binding stays on the page.
+ *
+ * ```js
+ * const stride = 33,
+ *   sheet = createLandSheet({ x0: 0, z0: 0, spacing: 10, stride, cells: 32, channels: { colors: [Uint8Array, 3] } });
+ * bakeSheetNormals(sheet);
+ * const { position, index } = buildChunkArrays({ ...sheet, normalAt: (k, out) => sheetNormal(sheet, k, out) }, 0, 0, 1, 9);
+ * ```
+ *
+ * @level matter
+ * @need a chunk of ground worked out on a worker
  * @module
  */
 

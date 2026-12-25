@@ -1,6 +1,13 @@
 /**
  * Pure impact-crater height-profile function: ragged bowl depression with a thrown-subsoil lip.
  * Zero Three.js dependencies so terrain-height workers can import it without pulling Three.js.
+ *
+ * ```js
+ * const dug = craterDip({ x: 0, z: 0, r: 14, depth: 5 }, 3, 0); // metres under the ground as it was
+ * ```
+ *
+ * @level matter
+ * @need the hole a great blow has left in the ground
  * @module
  */
 

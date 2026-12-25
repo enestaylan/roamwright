@@ -3,6 +3,13 @@
  * drops its GPU context, preserves manual Settings choices, ignores background-tab or pagehide
  * losses, caps consecutive renewals per session, and reloads or renews the page in place.
  * Worker-safe: canvas and browser host enter via parameters.
+ *
+ * ```js
+ * const stop = watchContextLost({ canvas, getQuality, isInWorld, keepOnce, keepFit, hasManualChoice, onRenew, onReload });
+ * ```
+ *
+ * @level world
+ * @need a page that comes back when the graphics card has dropped it
  * @module
  */
 import { LEVELS, presetOf } from './quality-store.js';

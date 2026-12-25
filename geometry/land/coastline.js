@@ -10,6 +10,25 @@
  *
  * What stands by a shore must not wake up in the water. A `hold` keeps the outline as it was drawn about a place, to the metre;
  * a `keep` only says which side of the shore a spot is on, and the coast is pushed back there by no more than it needs.
+ *
+ * ```js
+ * const coast = createCoast({
+ *   noise: createNoise(7),
+ *   outlines: [
+ *     [
+ *       [-900, -900],
+ *       [900, -900],
+ *       [900, 900],
+ *       [-900, 900],
+ *     ],
+ *   ],
+ *   area: { x0: -1500, z0: -1500, size: 3000 },
+ * });
+ * coast.distanceAt(0, 0); // metres from the shore, more than nought on land
+ * ```
+ *
+ * @level place
+ * @need the coast of a land from a few points set down by hand
  * @module
  */
 

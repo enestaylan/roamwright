@@ -1,5 +1,13 @@
 /**
  * The shadow a column of smoke lays on the ground, without a shadow map.
+ *
+ * ```js
+ * const shadows = createSmokeShadows({ parent: scene, noise: createNoise(7).tfbm });
+ * shadows.build();
+ * ```
+ *
+ * @level part
+ * @need the shadow a column of smoke lays on the ground
  * @module
  */
 

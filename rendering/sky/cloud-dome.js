@@ -1,6 +1,13 @@
 /**
  * Clouds with depth, drawn into a map of the sky a band at a time and only again when the sky has changed: the price of a cloudy sky
  * is a few thousand pixels a frame, not the whole screen.
+ *
+ * ```js
+ * const clouds = createCloudDome({ renderer, field: createCloudField() });
+ * ```
+ *
+ * @level world
+ * @need clouds with depth for a few thousand pixels a frame
  * @module
  */
 

@@ -2,6 +2,14 @@
  * Factory for procedural world surface materials: triplanar stone, plaster, brick, wood and rock,
  * timber-framed facades with window grids, sloped and tiled roofs, foliage crowns, figures with garment, hair and coat
  * shading, cloud shadows, rain wetting, sky occlusion, night wall lift, and optional street-lamp wash.
+ *
+ * ```js
+ * const { surfaceMaterial } = createSurfaceMaterialFactory(),
+ *   wall = surfaceMaterial({ kind: 'tri', vc: true, tex: stone, scale: 0.17 });
+ * ```
+ *
+ * @level part
+ * @need stone, plaster, brick, wood, roofs and people's clothes, all of one family
  * @module
  */
 

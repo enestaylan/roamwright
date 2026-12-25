@@ -1,5 +1,13 @@
 /**
  * The long parcels of a watered plain: where each lies and what grows on it.
+ *
+ * ```js
+ * const { vnoise } = createNoise(7),
+ *   fields = createIrrigatedFields({ noise: vnoise, hash: createHash(7) });
+ * ```
+ *
+ * @level part
+ * @need the watered fields round a walled city or along a river
  * @module
  */
 

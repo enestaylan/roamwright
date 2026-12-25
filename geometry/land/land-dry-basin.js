@@ -11,6 +11,15 @@
  * A land asks {@link DryBasin.within} and {@link DryBasin.shoreAt} to know where a place lies, then
  * {@link DryBasin.groundAt} for its height; what lies on the ground there is left in {@link DryBasin.ground} for the
  * land's colours. Plain arithmetic over seeded noise, the same on a page and in a worker.
+ *
+ * ```js
+ * const { fbm, vnoise } = createNoise(7),
+ *   dunes = createDuneField({ vnoise, hash2: createHash(7) }),
+ *   basin = createDryBasin({ fbm, vnoise, dunes });
+ * ```
+ *
+ * @level part
+ * @need the bed of a dried sea, its old shorelines, salt pans and dunes
  * @module
  */
 

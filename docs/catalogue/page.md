@@ -648,6 +648,33 @@ back.step();
 
 **Gives back:** `step` says whether anything went; `mouseFreed` is called each time the mouse is no longer taken.
 
+## Figures on the screen that cost the page nothing to draw
+
+`attachPerfBoxWorker` of `rendering/measure/perf-box-worker.js`. Draws the performance box on a worker, so that measuring costs the page as little as it can.
+
+```js
+import { attachPerfBoxWorker } from 'roamwright/rendering/measure/perf-box-worker.js';
+
+attachPerfBoxWorker({ port: self }); // the whole of the worker's module
+```
+
+## Going from one land to another, each a page of its own
+
+`createCrossing` of `runtime/visitor/crossing.js`. Going from a page that holds one land to a page that holds another. A world too large for one page is held a land at a time: leaving for another land loads the page afresh, and a note kept for the next page says which land to raise, what to do on arriving, and what the visitor brings with them. The note stays until the visitor has arrived: a page that the browser loads again meanwhile (a phone short of memory, a picture the graphics card dropped) goes on to the same place.
+
+```js
+import { createCrossing } from 'roamwright/runtime/visitor/crossing.js';
+
+const crossing = createCrossing({
+  key: 'crossing',
+  carry: () => ({ seen: 3 }),
+  whereabouts: () => ({ land: 'coast' }),
+  open: land => location.assign(`/${land}/`),
+});
+```
+
+**Gives back:** `hold(land, arrival)`: leaves the note for this same page, which raises the land itself, should it be loaded again. `take()`: the note left for this page, with `tried`, how many pages began with it before. `arrived()`: the visitor stands in the world, and the note goes. `recall(note)`: remembers where the visitor stood on the lands they left. `stoodOn(land)`: that spot, if they have been there on this visit.
+
 ## Loading: the visitor sees what is being made and how far it has come
 
 `createLoadingBar` of `runtime/loading/loading-page.js`. The bar that shows how far a long job has come: "2 of 5 · Raising the cities" over a line two fifths full. It stands wherever the page is waiting: in the title's column, in the middle of a dark page, over a panel. A job that ends hands the bar on, so that a chain of loads leaves no blank screen between them, and a job that fails gives its place to one line that says so.

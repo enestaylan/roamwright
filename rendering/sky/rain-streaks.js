@@ -1,5 +1,17 @@
 /**
  * Falling rain round the viewer, in one draw.
+ *
+ * ```js
+ * const rain = createRainStreaks({
+ *   capacity: 4000,
+ *   windUniforms: { uWind: { value: new THREE.Vector3() }, uWindDrift: { value: new THREE.Vector2() } },
+ * });
+ * scene.add(rain.mesh);
+ * rain.update(camera.position, 0, 0.7);
+ * ```
+ *
+ * @level world
+ * @need rain that slants with the wind
  * @module
  */
 

@@ -1,5 +1,12 @@
 /**
  * Static shadow-caster layer markers and per-renderer point-shadow cache revision tracking.
+ *
+ * ```js
+ * const table = markStill(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+ * ```
+ *
+ * @level matter
+ * @need a lamp's shadow of what never moves, drawn once
  * @module
  */
 

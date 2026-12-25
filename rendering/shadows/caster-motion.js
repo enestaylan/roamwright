@@ -1,5 +1,12 @@
 /**
  * Tells whether anything that throws a shadow near a lamp has moved, so that the lamp's shadow is drawn again only when it has.
+ *
+ * ```js
+ * const motionNear = createCasterMotion({ scene, elapsed: () => performance.now() / 1000 });
+ * ```
+ *
+ * @level part
+ * @need a lamp's shadow drawn again only when something near it has moved
  * @module
  */
 

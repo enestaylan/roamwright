@@ -1,5 +1,12 @@
 /**
  * Smoke, dust, sparks, flames and mist: thousands of small sprites moved by the graphics card alone, in two draws.
+ *
+ * ```js
+ * const particles = createParticleSystem({ scene, pointScale: { value: 600 }, sceneDepth: { value: null }, elapsed: () => 0 });
+ * ```
+ *
+ * @level part
+ * @need smoke, dust and flames by the thousand, moved by the graphics card
  * @module
  */
 
