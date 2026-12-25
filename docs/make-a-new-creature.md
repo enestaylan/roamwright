@@ -273,7 +273,7 @@ import { createHerdSkins } from 'roamwright/rendering/animals/crowd-herd.js';
 const skins = createHerdSkins({ creatures: creatureHerd });
 const members = grazeHerd(mulberry32(6), { count: 7, x: 20, z: 8, radius: 11, body: [2.2, 0.8] }); // body: its length and breadth, metres
 const look = skins.herdLook('grazer');
-// crowd.addCrowd(members, [0xffffff, 0xeadfd2], 20, 8, 340, 'herd', look);
+// crowd.addCrowd(members, { tones: [0xffffff, 0xeadfd2], x: 20, z: 8, range: 340, kind: 'herd', beasts: look });
 ```
 
 `addCrowd` is of `createCrowdSystem`. Give that the same `herdSkins: skins`, and `herdMaterial: () => creatureMaterial()` (`rendering/animals/creature-material.js`), by which the herd has its hair. The colours are laid over the coat: white leaves it as it is.

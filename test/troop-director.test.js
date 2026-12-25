@@ -365,7 +365,7 @@ test('createTroopDirector raises opposing troops, steps cues, emits foley/dust a
     seed: 17,
     camera,
     getTime: () => elapsed,
-    addCrowd: (list, tones, cx, cz, near, kind, bodyId, spaceId) => {
+    addCrowd: (list, { tones, x: cx, z: cz, range: near, kind, body: bodyId, space: spaceId }) => {
       for (let i = 0; i < list.length; i++) list[i] = new CrowdFigure(list[i]);
       crowdsAdded.push({ list, tones, cx, cz, near, kind, bodyId, spaceId });
     },

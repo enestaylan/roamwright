@@ -120,7 +120,7 @@ defineKind('people', 'reed cutters', { title: 'Reed cutters', look: { size: 0.9 
 
 const crowds = createCrowdSystem({ scene, camera, renderer, getTime: () => seconds, getLightDir: () => new Vector3(0, 1, 0) });
 const cutter = { ...walkRound([{ x: 0, z: 0, w: 2 }, { x: 30, z: 0 }], 1.2), role: 'carry' };
-crowds.addCrowd([cutter], [0x8c4b3a], 0, 0, 200, 'reed cutters');
+crowds.addCrowd([cutter], { tones: [0x8c4b3a], x: 0, z: 0, range: 200, kind: 'reed cutters' });
 crowds.build();
 crowds.updateCrowds(); // each frame
 ```

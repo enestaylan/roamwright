@@ -207,7 +207,7 @@ export function heelBeasts(beasts, people, { heel }, seed) {
  * Creates `streetBeasts` and `beastsAbout` helpers bound to a world's `addCrowd` and `herdLook` functions.
  *
  * @param {object} config
- * @param {Function} config.addCrowd Crowd registration function `(list, tones, cx, cz, range, kind, beasts, spaceId)`.
+ * @param {Function} config.addCrowd Adds a crowd: `(list, { tones, x, z, range, kind, beasts, space })`, as a crowd system's does.
  * @param {Function} config.herdLook Herd skin look registry `(build, coat, options)`.
  * @param {import('../runtime/kinds/kinds.js').KindList} [config.kinds] The world's own list of kinds, where a page has more than one world.
  * @returns {{ streetBeasts: Function, beastsAbout: Function, beastsLed: Function }}
@@ -237,7 +237,7 @@ export function createStreetBeasts({ addCrowd, herdLook, kinds }) {
       const K = streetBeast(kind, kinds),
         list = Array.from({ length: n }, () => wayRound(K, random, ways[Math.floor(random() * ways.length)]));
       if (K.heel) heelBeasts(list, people, K, seedAt(cx, cz, 7));
-      addCrowd(list, K.tints, cx, cz, range, 'herd', lookOf(K), space);
+      addCrowd(list, { tones: K.tints, x: cx, z: cz, range, kind: 'herd', beasts: lookOf(K), space });
     }
   }
 
@@ -257,7 +257,7 @@ export function createStreetBeasts({ addCrowd, herdLook, kinds }) {
         }
         list.push(roundThrough(preset, random, points));
       }
-    if (list.length) addCrowd(list, preset.tints, cx, cz, range, 'herd', lookOf(preset), space);
+    if (list.length) addCrowd(list, { tones: preset.tints, x: cx, z: cz, range, kind: 'herd', beasts: lookOf(preset), space });
   }
 
   /**
@@ -265,7 +265,7 @@ export function createStreetBeasts({ addCrowd, herdLook, kinds }) {
    */
   function beastsLed(kind, list, cx, cz, range, sp) {
     const preset = streetBeast(kind, kinds);
-    return list.length && addCrowd(list, preset.tints, cx, cz, range, 'herd', lookOf(preset), sp);
+    return list.length && addCrowd(list, { tones: preset.tints, x: cx, z: cz, range, kind: 'herd', beasts: lookOf(preset), space: sp });
   }
 
   return { streetBeasts, beastsAbout, beastsLed };

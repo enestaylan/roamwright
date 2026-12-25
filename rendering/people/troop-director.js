@@ -41,8 +41,8 @@ const _tint = new THREE.Color();
  * @param {() => number} [config.getFxShare] Returns `[0, 1]` particle-effect budget share.
  * @param {(x: number, y: number, z: number, r: number, nearOnly?: boolean, casts?: boolean) => boolean} [config.inView] Frustum visibility predicate.
  * @param {(x: number, y: number, z: number, r: number) => boolean} [config.shadowCasts] Shadow-frustum inclusion predicate.
- * @param {(list: object[], tones: number[], cx: number, cz: number, near: number, kind: string, bodyId: string|undefined, spaceId: string) => object} config.addCrowd Registers a human troop into crowd batches.
- * @param {(list: object[], tones: number[], cx: number, cz: number, near: number, kind: string, bodyId: string|undefined, spaceId: string, breathe?: () => Promise<unknown>) => Promise<object>} [config.addCrowdPaced] Optional async frame-paced crowd registrar used by `raiseHostPaced`.
+ * @param {(list: object[], told: import('./crowd-lifecycle.js').CrowdTold & { body?: string }) => object} config.addCrowd Adds a troop of people to the crowds; `body` is the name its row gives it, for its label.
+ * @param {(list: object[], told: import('./crowd-lifecycle.js').CrowdTold & { body?: string, breathe?: () => Promise<unknown> }) => Promise<object>} [config.addCrowdPaced] Optional async frame-paced crowd registrar used by `raiseHostPaced`.
  * @param {(bodyId: string|undefined, troop: object) => [number, number]|null|undefined} [config.standardOf] Resolves `[fieldHex, edgeHex]` for a troop's standard.
  * @param {(mesh: THREE.Object3D) => Promise<void>} [config.warmShaders] Async shader warmer for volley meshes.
  * @param {() => THREE.Material} [config.volleyMaterial] Tinted material factory for volley shafts.
@@ -172,7 +172,15 @@ export function createTroopDirector({
   function standOneTroop(troop, space, cx, cz, near) {
     standTroop(troop, standOptions);
     if (!troop.spec.beast) {
-      addCrowd(troop.list, troop.spec.tones, cx, cz, near, troop.spec.kind, troop.spec.body, space.id);
+      addCrowd(troop.list, {
+        tones: troop.spec.tones,
+        x: cx,
+        z: cz,
+        range: near,
+        kind: troop.spec.kind,
+        body: troop.spec.body,
+        space: space.id,
+      });
     } else {
       for (let j = 0; j < troop.list.length; j++) {
         troop.list[j].c1 = _tint.setHex(troop.spec.tones[troop.list[j].coat % troop.spec.tones.length]).clone();
@@ -205,8 +213,26 @@ export function createTroopDirector({
     await breathe();
     if (!troop.spec.beast) {
       if (addCrowdPaced)
-        await addCrowdPaced(troop.list, troop.spec.tones, cx, cz, near, troop.spec.kind, troop.spec.body, space.id, breathe);
-      else addCrowd(troop.list, troop.spec.tones, cx, cz, near, troop.spec.kind, troop.spec.body, space.id);
+        await addCrowdPaced(troop.list, {
+          tones: troop.spec.tones,
+          x: cx,
+          z: cz,
+          range: near,
+          kind: troop.spec.kind,
+          body: troop.spec.body,
+          space: space.id,
+          breathe,
+        });
+      else
+        addCrowd(troop.list, {
+          tones: troop.spec.tones,
+          x: cx,
+          z: cz,
+          range: near,
+          kind: troop.spec.kind,
+          body: troop.spec.body,
+          space: space.id,
+        });
     } else {
       for (let j = 0; j < troop.list.length; j++) {
         troop.list[j].c1 = _tint.setHex(troop.spec.tones[troop.list[j].coat % troop.spec.tones.length]).clone();

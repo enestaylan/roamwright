@@ -30,7 +30,7 @@ const BEASTS_MOST = 16; // the beasts of one vehicle, for a number of its own fo
  * @param {(x: number, z: number) => number} options.ground Surface elevation sampler in metres.
  * @param {THREE.Group} options.group Parent group receiving the lazily raised convoy mounts, herd and vehicles group.
  * @param {THREE.Camera} options.camera Viewer camera whose position controls lazy raise and draw distance.
- * @param {(people: object[], tones: number[], cx: number, cz: number, near: number, kind: string, beasts: unknown, spaceId: string) => object} options.addCrowd Crowd registration callback that converts traveller specs into live crowd figures in place.
+ * @param {(people: object[], told: import('../people/crowd-lifecycle.js').CrowdTold) => object} options.addCrowd Crowd registration callback that converts traveller specs into live crowd figures in place.
  * @param {() => Promise<{ makeHerd?: Function, makeMounts?: Function, orderBeasts?: Function, makeVehicles?: Function }> | { makeHerd?: Function, makeMounts?: Function, orderBeasts?: Function, makeVehicles?: Function }} [options.loadAssets=() => ({})] Lazy loader returning the beast and vehicle instancing builders; a vehicle or beast with no builder is not drawn.
  * @param {string} [options.spaceId='world'] Space identifier forwarded to `addCrowd`.
  * @param {() => number} [options.random] Repeatable PRNG stream for convoy spacing, traveller variation and coat picks.
@@ -127,9 +127,9 @@ export function createRoadTrafficRenderer({
   }
   if (!convoys.length) return null;
 
-  if (folk.length) addCrowd(folk, tones, 0, 0, Infinity, 'plain', null, spaceId);
+  if (folk.length) addCrowd(folk, { tones, x: 0, z: 0, range: Infinity, kind: 'plain', space: spaceId });
   for (let i = 0; i < named.length; i++) {
-    const crowd = addCrowd(named[i].people, tones, 0, 0, Infinity, 'plain', null, spaceId);
+    const crowd = addCrowd(named[i].people, { tones, x: 0, z: 0, range: Infinity, kind: 'plain', space: spaceId });
     if (nameBody) nameBody(crowd, named[i].body);
   }
   // Each crowd replaced its traveller entries with live crowd figures: keep direct references.

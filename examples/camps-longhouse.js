@@ -227,7 +227,7 @@ export function buildLonghouseVillage({ worldGroup, groundAt, houseKit, kitMeshe
       pace: i % 3 ? 0.8 : 0,
     });
   });
-  addCrowd(folk, [0x4c4640, 0x5e5244, 0x3b4448, 0x6b5846], cx, cz, 260, 'city');
+  addCrowd(folk, { tones: [0x4c4640, 0x5e5244, 0x3b4448, 0x6b5846], x: cx, z: cz, range: 260, kind: 'city' });
 
   return {
     radius: palisadePlan.radius,

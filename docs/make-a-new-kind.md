@@ -41,7 +41,7 @@ defineKind('house', 'boathouse', { title: 'Boathouse', form: 'gable' }); // or a
 defineKind('ship', 'blackCog', { ...SHIP_PRESETS.cog, hull: 0x23262a });
 ```
 
-`crowds.addCrowd(list, tones, x, z, range, 'dyers')` then has them on the street, and in [`createWorld`](make-a-world.md) a person's `kind` and a house's `form` name them. The color of their hands is painted into the bodies that all of them share, so it costs no draw and no time in a frame. The rows' other words are told in `motion/crowd-kinds.js` (peoples), `motion/cast-kinds.js` and `motion/crowd-beasts.js` (creatures), `geometry/towns/house-kit.js` (houses) and `geometry/ships/ship-kinds.js` (ships).
+`crowds.addCrowd(list, { tones, x, z, range, kind: 'dyers' })` then has them on the street, and in [`createWorld`](make-a-world.md) a person's `kind` and a house's `form` name them. The color of their hands is painted into the bodies that all of them share, so it costs no draw and no time in a frame. The rows' other words are told in `motion/crowd-kinds.js` (peoples), `motion/cast-kinds.js` and `motion/crowd-beasts.js` (creatures), `geometry/towns/house-kit.js` (houses) and `geometry/ships/ship-kinds.js` (ships).
 
 ## Swap a part, or make one
 

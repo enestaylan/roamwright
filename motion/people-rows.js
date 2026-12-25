@@ -7,7 +7,7 @@
  * const { people, kinds } = planPeople({ rows, random: mulberry32(7) });
  * const crowds = createCrowdSystem({ scene, camera, renderer, kinds });
  * for (const { list, clothes, x, z, reach, kind, uniform } of people)
- *   crowds.addCrowd(list, clothes, x, z, reach + 300, kind, null, undefined, { uniform });
+ *   crowds.addCrowd(list, { tones: clothes, x, z, range: reach + 300, kind, uniform });
  * ```
  *
  * @level place
