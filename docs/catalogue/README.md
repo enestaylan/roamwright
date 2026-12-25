@@ -36,7 +36,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 
 What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. Take one to make a kind of your own.
 
-- [a balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain](part.md#a-balustrade-round-a-terrace-or-a-roof-an-urn-a-stone-bench-a-garden-pool-with-a-fountain): `balustrade`
+- [a balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain, a square's great fountain of bowls](part.md#a-balustrade-round-a-terrace-or-a-roof-an-urn-a-stone-bench-a-garden-pool-with-a-fountain-a-squares-great-fountain-of-bowls): `balustrade`
 - [a bank for a road, a dismantled causeway, the rim of a crater, a pit on ground that is not cut](part.md#a-bank-for-a-road-a-dismantled-causeway-the-rim-of-a-crater-a-pit-on-ground-that-is-not-cut): `earthBank`
 - [a bare foot, in any skin](part.md#a-bare-foot-in-any-skin): `foot`
 - [a basket's cane, a handle, a cork, what floats in a bowl, or the sherds of a broken jar](part.md#a-baskets-cane-a-handle-a-cork-what-floats-in-a-bowl-or-the-sherds-of-a-broken-jar): `wickerBody`
@@ -283,7 +283,9 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the shape of a line drawn by hand in sand, on a wall or on a page, with what the point pushed up beside it](part.md#the-shape-of-a-line-drawn-by-hand-in-sand-on-a-wall-or-on-a-page-with-what-the-point-pushed-up-beside-it): `drawnLine`
 - [the skeleton of a great beast or a dragon, standing](part.md#the-skeleton-of-a-great-beast-or-a-dragon-standing): `standingBones`
 - [the skull of a great bird or a beaked lizard, the bones of a wing or a tail on the ground](part.md#the-skull-of-a-great-bird-or-a-beaked-lizard-the-bones-of-a-wing-or-a-tail-on-the-ground): `beakedSkull`
+- [the wall round a round court or an arena, with bays and pilasters](part.md#the-wall-round-a-round-court-or-an-arena-with-bays-and-pilasters): `roundWall`
 - [the walls, the battlements or the great door of a castle](part.md#the-walls-the-battlements-or-the-great-door-of-a-castle): `deepWall`
+- [the water of a fountain, still in its bowls and falling between them](part.md#the-water-of-a-fountain-still-in-its-bowls-and-falling-between-them): `createFountainWater`
 - [the wreck of a ship or a boat: a keel, bare ribs and what is left of her planks](part.md#the-wreck-of-a-ship-or-a-boat-a-keel-bare-ribs-and-what-is-left-of-her-planks): `shipBones`
 - [to bring the hand of my own skeleton to a place](part.md#to-bring-the-hand-of-my-own-skeleton-to-a-place): `leanFor`
 - [to fit out a ship of my own: a hatch, a deckhouse, a capstan, a tiller, anchors, oars](part.md#to-fit-out-a-ship-of-my-own-a-hatch-a-deckhouse-a-capstan-a-tiller-anchors-oars): `capstan`

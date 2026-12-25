@@ -10,13 +10,13 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 
 Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole.md). [All needs](README.md).
 
-## A balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain
+## A balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain, a square's great fountain of bowls
 
-`balustrade` of `geometry/towns/terrace-parts.js`. What a terrace, a stair head or a formal garden is furnished with in stone: a balustrade of turned balusters between newels, an urn with a clipped bush, a bench, a round basin with its fountain. Each stands on its joint, its front to +z, is built into a house's site (`houseKit.site`), and says what stops a walker. Worker-safe.
+`balustrade` of `geometry/towns/terrace-parts.js`. What a terrace, a stair head or a formal garden is furnished with in stone: a balustrade of turned balusters between newels, an urn with a clipped bush, a bench, a round basin with its fountain, the bowls of a great one. Each stands on its joint, its front to +z, is built into a house's site (`houseKit.site`), and says what stops a walker. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
-import { balustrade, gardenBasin, stoneBench, stoneUrn } from 'roamwright/geometry/towns/terrace-parts.js';
+import { balustrade, fountainTiers, gardenBasin, stoneBench, stoneUrn } from 'roamwright/geometry/towns/terrace-parts.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
@@ -24,6 +24,8 @@ const { newels } = balustrade(into, { line: [[-6, 0], [-6, 5], [6, 5], [6, 0]] }
 for (const { at } of newels) stoneUrn(into, { at });
 stoneBench(into, { ahead: 2, aside: 3, pair: true });
 const { water } = gardenBasin(into, { ahead: 12, wide: 5, spout: 2.2 }); // where the world lays its water, `wide` across
+gardenBasin(into, { ahead: 24, wide: 6 });
+const { bowls } = fountainTiers(into, { ahead: 24 }); // a great fountain's middle, two bowls one over the other
 ```
 
 ## A bank for a road, a dismantled causeway, the rim of a crater, a pit on ground that is not cut
@@ -3438,7 +3440,7 @@ wornPaving(into, { wide: 13, round: 1, gone: 0.12, groundAt }); // a temple's fl
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
-import { archway, greatGate } from 'roamwright/geometry/towns/gate-parts.js';
+import { archLeaf, archway, greatGate } from 'roamwright/geometry/towns/gate-parts.js';
 import { wallMass } from 'roamwright/geometry/towns/stonework-parts.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
@@ -3446,6 +3448,7 @@ const into = houses.site(houses.kitNew(), { seed: 2 });
 const { front } = wallMass(into, { wide: 16, deep: 12, high: 10 });
 greatGate(into, { at: front.at });
 greatGate(into, { at: front.at, aside: 5.4, wide: 2, high: 2.8, parts: { bars: null, plates: null } }); // a plainer one beside it
+archLeaf(into, { ahead: 26, aside: 6, pair: true, wide: 6, spring: 6, rise: 2, ajar: -1.4 }); // the leaves of a wider gate under a flat arch, thrown open
 archway(into, { ahead: 20, wide: 8, deep: 4, high: 9, clear: 6 }); // the way in through the wall before it
 ```
 
@@ -3570,6 +3573,21 @@ beakedSkull(into, shapes, { x: 0, y: 0, z: 0, yaw: 0.6, tone, dark: [0.05, 0.04,
 fingerBones(into, shapes, { x: 1, z: 0, yaw: 0, tone, groundAt: () => 0 });
 ```
 
+## The wall round a round court or an arena, with bays and pilasters
+
+`roundWall` of `geometry/towns/round-wall-parts.js`. The wall round a round court, a ring or an arena, bent to its circle: pieces of dressed stone with a plinth, courses that stand out from its face, a cornice, a coping and pilasters between its bays. Its joint is the court's middle, the middle of its arc is to the front, and each stretch between two gates is one of it, turned. It is built into a house's site (`houseKit.site`). Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { ironRing } from 'roamwright/geometry/chain-links.js';
+import { roundWall } from 'roamwright/geometry/towns/round-wall-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+const { bays } = roundWall(into, { round: 20, arc: 5.6, turn: Math.PI, high: 6 }); // open to the front
+for (const { at } of bays) ironRing(into, { at, up: 1.2, ahead: 0.1 }); // on its inner face, looking to the middle
+```
+
 ## The walls, the battlements or the great door of a castle
 
 `deepWall` of `geometry/towns/keep-parts.js`. The parts of a keep, the great tower of an old stronghold: thick walls between buttresses with few openings set deep in them, a battered foot, a crenellated head on corbels, a walk of leads, and a great arched door over low steps. Parts of a house as those of house-parts.js; a wall or a gatehouse of your own takes the head and the door as well. Worker-safe.
@@ -3583,6 +3601,23 @@ const into = houses.site(houses.kitNew(), { seed: 9 });
 const { eaves } = deepWall(into, { wide: 12, deep: 9, high: 14, doorway: false, wall: 0x8f8a7e });
 crenellatedHead(into, { at: eaves.at, fits: eaves, broken: 0.2 }); // a fifth of its merlons have fallen
 ```
+
+## The water of a fountain, still in its bowls and falling between them
+
+`createFountainWater` of `rendering/water/fountain-water.js`. The water of a fountain of bowls: still in its basin and in each bowl, and let down between them in round sheets that foam where they land. It takes the joints of the engine's stonework as they are (`gardenBasin`, `fountainTiers`).
+
+```js
+import { fountainTiers, gardenBasin } from 'roamwright/geometry/towns/terrace-parts.js';
+import { createFountainWater } from 'roamwright/rendering/water/fountain-water.js';
+
+const { water } = gardenBasin(into, { wide: 6 }),
+  { bowls } = fountainTiers(into);
+const fountain = createFountainWater(scene, { basin: water, bowls, material: pondWater });
+// each frame
+fountain.setTime(seconds);
+```
+
+**Gives back:** `pools`, `setTime`, `dispose`. **Ends:** `dispose()`.
 
 ## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
 

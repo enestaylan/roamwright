@@ -5,7 +5,7 @@
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { archway, greatGate } from 'roamwright/geometry/towns/gate-parts.js';
+ * import { archLeaf, archway, greatGate } from 'roamwright/geometry/towns/gate-parts.js';
  * import { wallMass } from 'roamwright/geometry/towns/stonework-parts.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
@@ -13,21 +13,25 @@
  * const { front } = wallMass(into, { wide: 16, deep: 12, high: 10 });
  * greatGate(into, { at: front.at });
  * greatGate(into, { at: front.at, aside: 5.4, wide: 2, high: 2.8, parts: { bars: null, plates: null } }); // a plainer one beside it
+ * archLeaf(into, { ahead: 26, aside: 6, pair: true, wide: 6, spring: 6, rise: 2, ajar: -1.4 }); // the leaves of a wider gate under a flat arch, thrown open
  * archway(into, { ahead: 20, wide: 8, deep: 4, high: 9, clear: 6 }); // the way in through the wall before it
  * ```
  *
  * @level part
  * @need the great gate of a palace or a hall, with its fanlight and arch
  * @need a way through a town's wall under a deep arch
+ * @need the leaves of a town's gate, cut to its arch
  * @module
  */
+import { mulberry32 } from '../../math/numbers/random.js';
 import { assemble, inFrame } from '../assemble.js';
 import { placedPart } from '../placed-part.js';
 import { paint } from '../stuff.js';
+import { archLine } from './arch-line.js';
 import { archStones, faceBars, fanBars, leafDoor, windowRows } from './front-parts.js';
 import { facePut } from './house-kit-frame.js';
 import { uprightJoint } from './house-parts.js';
-import { stoneOf, wallMass } from './stonework-parts.js';
+import { shaded, stoneOf, wallMass } from './stonework-parts.js';
 
 const SILL_UNDER = 0.22, // metres the fanlight's sill lies under the heads of the leaves
   SPRING_OVER = 0.29; // and its arch springs over them
@@ -186,6 +190,53 @@ export const archway = placedPart(
       front: face(1),
       back: face(-1),
       solids: own.solid ? [-1, 1].map(side => uprightJoint(own, [(side * (clear + jamb)) / 2, 0, 0], { wide: jamb, deep })) : [],
+    };
+  },
+);
+
+/**
+ * One leaf of a gate that closes half of a flat arch: planks, each cut to the arch's line, with straps of iron on both its faces. It hangs at its
+ * joint, the foot of the jamb, and closes towards the middle; `pair` gives both. Its joints: `edge`, the free side's foot, and `solids`.
+ */
+export const archLeaf = placedPart(
+  'archLeaf',
+  {
+    wide: [3, 0.3, 60, 'm'], // half the way
+    spring: [3, 0.3, 60, 'm'], // how high it is at its hinges
+    rise: [1, 0.02, 60, 'm'], // how much higher at its free side
+    thick: [0.2, 0.02, 2, 'm'],
+    planks: [9, 1, 80],
+    seam: [0.02, 0, 1, 'm'],
+    straps: [[0.7, 2.6, 4.6]], // how high each lies
+    strap: [0.16, 0.01, 2, 'm'], // how broad
+    ajar: [0, -3.1, 3.1, 'rad'], // how far it stands open to the front; less than 0, to the back
+    clear: [0.05, 0, 2, 'm'], // under it, and between it and the arch
+    wood: [0x5a4430],
+    iron: [0x3b3a3b],
+    vary: [0.08, 0, 1],
+    stuff: ['wood'],
+    ironStuff: ['trim'],
+    solid: [true],
+  },
+  (into, own) => {
+    const { wide, spring, rise, thick, planks, seam, straps, strap, ajar, clear } = own,
+      { over } = archLine(wide * 2, Math.min(rise, wide)),
+      chance = mulberry32(own.seed),
+      wood = paint(into, own.wood),
+      iron = paint(into, own.iron),
+      each = wide / planks,
+      leaf = uprightJoint(own, [0, 0, 0], {}, Math.atan2(-Math.sin(ajar), -own.side * Math.cos(ajar)));
+    inFrame(into, leaf, () => {
+      for (let k = 0; k < planks; k++) {
+        const from = (k + 0.5) * each,
+          high = spring + over(wide - from) - clear * 2;
+        into[own.stuff].box(from, clear, 0, each - seam, high, thick, shaded(wood, own.vary, chance));
+      }
+      for (const up of straps) into[own.ironStuff].box(wide / 2, up, 0, wide - 0.1, strap, thick + 0.08, iron);
+    });
+    return {
+      edge: uprightJoint(leaf, [wide, 0, 0]),
+      solids: own.solid ? [uprightJoint(leaf, [wide / 2, 0, 0], { wide, deep: thick })] : [],
     };
   },
 );
