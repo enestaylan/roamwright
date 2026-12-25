@@ -26,7 +26,7 @@ A word goes to every part that takes it, unless the kind's recipe has fixed it f
 | To sit and to eat       | `table`, `roundTable`, `trestleTable`, `desk`, `counter`, `bench`, `curvedBench`, `stoneBench`, `settle`, `stool`, `chair`, `elbowChair`, `armchair`, `throne`, `stoneThrone`, `foldingStool`, `foldingChair`                                                                                                                                                                                                                                      |
 | To keep things in       | `shelves`, `openShelves`, `bookcase`, `cupboard`, `chestOfDrawers`, `chest`, `openChest`, `coffer`, `crate`, `pantry`, `bottleRack`, `scrollRack`                                                                                                                                                                                                                                                                                                  |
 | To sleep in             | `bed`, `bunk`, `cot`, `bedroll`, `stretcher`, `laidStretcher` (its `body.neck` is where a `head` goes)                                                                                                                                                                                                                                                                                                                                             |
-| To eat and to pour from | `jar`, `amphora`, `jug`, `bottle`, `flask`, `cup`, `tankard`, `goblet`, `bowl`, `dish`, `plate`, `basin`, `pan`, `cauldron`, `bucket`, `barrel`, `basket`, `brokenJar`                                                                                                                                                                                                                                                                             |
+| To eat and to pour from | `jar`, `amphora`, `jug`, `bottle`, `flask`, `decanter`, `cup`, `tankard`, `goblet`, `bowl`, `dish`, `plate`, `basin`, `pan`, `cauldron`, `bucket`, `barrel`, `basket`, `brokenJar`                                                                                                                                                                                                                                                                 |
 | To lie about            | `book`, `openBook`, `books`, `scroll`, `papers`, `clayTablet`, `scribers`, `inkwell`, `loaf`, `roll`, `cheese`, `fish`, `roastFowl`, `slicedMeat`, `apple`, `onion`, `fruitBowl`, `jars`, `fruitBox`, `rug`, `tableCloth`, `foldedCloth`, `droppedCloth`, `pitBoard`, `counters`, `sack`, `lyingSack`, `firewood`, `logBasket`, `fishSpine`, `satchel` (open, with room in its mouth for what sticks out), `card`, `cardSpill`, `doll`, `ragBeast` |
 | To give light           | `candle`, `dishCandle`, `candlestick`, `candelabra`, `oilLamp`, `lampStand`, `lantern`, `torch`, `poleTorch`, `brazier`, `tallBrazier`, `columnBrazier`, `censer`; on a wall `wallLantern`, `wallTorch`, `wallCresset`, `wallSconce`, `crystalSconce`; on a `chain` `hangingLantern`, `hangingLamp`                                                                                                                                                |
 | Out of doors            | `stall`, `marketShade`, `grill`, `skewer`, `ridgeTent`, `wallTent`, `hearth`, `cookfire`, `logSeat`, `choppingBlock`, `woodpile`, `fallenTent`                                                                                                                                                                                                                                                                                                     |
@@ -108,7 +108,7 @@ standOnGround(kit, 'barrel', { x: 6, z: 2.4 });
 standOnGround(kit, 'crate', { x: 6.8, z: 2.2, case: { shut: false }, lid: null }); // open: you see into it
 ```
 
-`standThings(set, rows)` (`geometry/props/things-on-set.js`) stands many on a set from rows of data, each on the ground under it, with what stops a visitor, as `raiseHouses` does with houses.
+`standThings(set, rows)` (`geometry/props/things-on-set.js`) stands many on a set from rows of data, each on the ground under it, with what stops a visitor, as `raiseHouses` does with houses. A row with `lies: 4` reaches so many metres along its own x, a felled trunk or a beam, and is tipped until its far end is on the ground too. `set.drawnBy(chance)` is the same set drawn by numbers of its own: what stands in it moves nothing that comes after.
 
 `strewnRows` (`geometry/props/strewn-rows.js`) makes such rows out of one line of data: so many of a thing strewn round a place, in a ring or along a line, each turned and sized by its own chance. (What open country sheds by itself, boulders and scrub, is `strewThings`, further down.)
 
@@ -501,7 +501,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/round-food.js`      | `roundFood`                                                                                                         |
 | `geometry/props/cloth-parts.js`     | `rug`, `heapedCloth`, `tableCloth`                                                                                  |
 | `geometry/props/sacking.js`         | `foldedCloth`, `sack`                                                                                               |
-| `geometry/props/ornament-parts.js`  | `sunburst`, `postBands`                                                                                             |
+| `geometry/props/ornament-parts.js`  | `sunburst`, `postBands`, `wheelToken`                                                                               |
 | `geometry/props/light-parts.js`     | `bracket`, `lanternBody`, `fireBasket`, `wick`, `branches`                                                          |
 | `geometry/props/fire-parts.js`      | `splayedLegs`, `chain`, `coals`, `torchStave`                                                                       |
 | `geometry/props/pieced-blade.js`    | `piecedBlade` (shards run together, frosted or spotted)                                                             |
@@ -511,7 +511,13 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/rock-parts.js`      | `stone`, `stones` (`strewn`, `heaped` or in a `ring`)                                                               |
 | `geometry/props/crag-part.js`       | `crag`                                                                                                              |
 | `geometry/props/growth-parts.js`    | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`                                                                |
-| `geometry/props/ground-parts.js`    | `sward`, `antNest`                                                                                                  |
+| `geometry/props/ground-parts.js`    | `sward`, `antNest`, `mudPile`                                                                                       |
+| `geometry/props/laid-stones.js`     | `stoneLine`, `stoneVein`, `dryWall`: along a line, on the ground wherever it goes                                   |
+| `geometry/props/line-parts.js`      | `bentLimbs`, `slungThreads`: roots, withies and webs told by their lines alone                                      |
+| `geometry/props/beaten-way.js`      | `beatenWay`, `wayRags`: the way an army has trodden, and what it has let fall                                       |
+| `geometry/props/distant-figure.js`  | `distantFigure`: one of a host, by the thousand                                                                     |
+| `geometry/props/hoop-tent.js`       | `hoopTent`: a round tent of hides, whole, burnt or fallen                                                           |
+| `geometry/ships/bark-canoe.js`      | `barkCanoe`: ashore, whole or stove in                                                                              |
 | `geometry/towns/earthwork-parts.js` | `earthBank`, `craterRim`, `holeMouth`                                                                               |
 | `geometry/props/footing-parts.js`   | `wallFeet`, `wornPaving`                                                                                            |
 | `geometry/towns/ship-bones.js`      | `shipBones`                                                                                                         |
@@ -539,7 +545,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/writing-parts.js`   | `clayTablet`, `rodBundle`                                                                                           |
 | `geometry/props/meal-parts.js`      | `fish`, `roastFowl`, `slicedMeat`                                                                                   |
 | `geometry/props/game-parts.js`      | `pitBoard`, `counters`, `card`, `cardSpill`                                                                         |
-| `geometry/props/worn-parts.js`      | `faceMask`, `woundBand`, `goredCap`                                                                                 |
+| `geometry/props/worn-parts.js`      | `faceMask`, `woundBand`, `goredCap`, `dressing`                                                                     |
 | `geometry/props/toy-parts.js`       | `clothDoll`, `ragBeast`                                                                                             |
 | `geometry/props/flake-part.js`      | `flake`                                                                                                             |
 | `geometry/props/reaping-parts.js`   | `sweptBlade`, `shaftPegs`                                                                                           |

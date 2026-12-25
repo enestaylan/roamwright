@@ -85,6 +85,9 @@ What is larger than a house has its own parts beside the house's: `stonework-par
 - `market-parts.js`: a board on trestles and the odds and ends on it;
 - `arcade-parts.js`: a course on arches, with water in it or dry;
 - `cliff-parts.js`: a town cut into rock: the hill's rock walls, and the galleries on their face;
+- `causeway-parts.js`: a raised way of slabs on piers, its crowns and hollows eased (`slabWay`), and a gate of two leaning piers under a lintel (`leaningGate`);
+- `log-parts.js`: walls of logs or driftwood (`logWalls`) and a walk of branches (`branchWalk`);
+- `timber-jetty.js`: a jetty on piles, sound or broken off (`timberJetty`);
 - `boardwalk-parts.js`: a walk of boards on piles along a bank or round a pond;
 - `terrace-parts.js`: a balustrade round a terrace, urns, a stone bench, a garden basin with its fountain;
 - `belfry-parts.js`: a bell under its beam, a hatch over the head of a stair;
