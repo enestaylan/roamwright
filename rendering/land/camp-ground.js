@@ -5,9 +5,9 @@
  * shader; the shader's own noise is added to the distances, so an edge is ragged at any size.
  *
  * ```js
- * import { createCampGround } from 'roamwright/rendering/land/camp-ground.js';
+ * import { createCampWear } from 'roamwright/rendering/land/camp-ground.js';
  *
- * const camp = createCampGround({
+ * const camp = createCampWear({
  *   town: { x: 0, z: 0, r: 60 },
  *   camp: { x: 0, z: 160, r: 50 },
  *   tents: { from: -40, every: 5, rows: [-30, -14, 14, 30, 44] },
@@ -199,7 +199,7 @@ function campGLSL({ rows, reach, tones }) {
  *   (x, z about it), `track` (the cart track, from x, z to x, z on the land) and `scars` (x, z, radius on the land, radius 0 for none);
  *   what its shader reads, declares and does; `reaches(x0, z0, x1, z1)`, whether it shows on a piece of ground; and `bake()`.
  */
-export function createCampGround({ town, camp, tents, reach = 340, tones = CAMP_TONES }) {
+export function createCampWear({ town, camp, tents, reach = 340, tones = CAMP_TONES }) {
   const fill = (count, Vector) => Array.from({ length: count }, () => new Vector()),
     marks = {
       lanes: fill(CAMP_MARKS.lanes, THREE.Vector4),

@@ -2551,12 +2551,12 @@ antNest(into, { wide: 0.7 });
 
 ## Ground trodden by a camp, burnt by a siege or rutted by carts
 
-`createCampGround` of `rendering/land/camp-ground.js`. The ground of an army's camp before a town, and of the siege round it: grass trodden thin between the tents and worn to mud along the lanes, the narrow ways between the tents and the rings round the cookfires, a cart track with its ruts from the camp to the town, soot where fire fell on the ground, and drifted ash. The marks are laid once, baked into distance fields, and drawn as a step of the ground's shader; the shader's own noise is added to the distances, so an edge is ragged at any size.
+`createCampWear` of `rendering/land/camp-ground.js`. The ground of an army's camp before a town, and of the siege round it: grass trodden thin between the tents and worn to mud along the lanes, the narrow ways between the tents and the rings round the cookfires, a cart track with its ruts from the camp to the town, soot where fire fell on the ground, and drifted ash. The marks are laid once, baked into distance fields, and drawn as a step of the ground's shader; the shader's own noise is added to the distances, so an edge is ragged at any size.
 
 ```js
-import { createCampGround } from 'roamwright/rendering/land/camp-ground.js';
+import { createCampWear } from 'roamwright/rendering/land/camp-ground.js';
 
-const camp = createCampGround({
+const camp = createCampWear({
   town: { x: 0, z: 0, r: 60 },
   camp: { x: 0, z: 160, r: 50 },
   tents: { from: -40, every: 5, rows: [-30, -14, 14, 30, 44] },

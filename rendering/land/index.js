@@ -37,7 +37,7 @@ export { bakeGroundMask, fieldMapUniforms, groundField, groundMap, patchGroundMa
 export { groundMesh, groundRingsMesh } from './ground-meshes.js';
 export { COVER_TONES, LAKE_BED_LIGHT, LAMP_LIGHT, READ_FLECK, READ_GRIT, groundCoverGLSL } from './ground-cover.js';
 export { AVENUE_WIDTHS, TOWN_GROUND_TONES, avenueUniforms, gardenGLSL, streetSettsGLSL } from './street-setts.js';
-export { CAMP_MARKS, CAMP_TONES, createCampGround } from './camp-ground.js';
+export { CAMP_MARKS, CAMP_TONES, createCampWear } from './camp-ground.js';
 export { WORN_EARTH, createSettledGround } from './settled-ground.js';
 export {
   FLAGSTONES,

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { FAR_GRAIN_GLSL, groundGrainGLSL } from '../rendering/land/ground-grain.js';
-import { createCampGround } from '../rendering/land/camp-ground.js';
+import { createCampWear } from '../rendering/land/camp-ground.js';
 import { createGroundLight } from '../rendering/land/ground-light.js';
 import { bakeGroundMask, fieldMapUniforms, groundField, groundMap, patchGroundMap } from '../rendering/land/ground-maps.js';
 import { TRAIL_GRAIN, createTrailMarks } from '../rendering/land/land-trail-surface.js';
@@ -27,7 +27,7 @@ const plainGround = (parts = {}) =>
   });
 
 const newCamp = () =>
-  createCampGround({ town: { x: 0, z: 0, r: 60 }, camp: { x: 0, z: 160, r: 50 }, tents: { from: -40, every: 5, rows: [-14, 14] } });
+  createCampWear({ town: { x: 0, z: 0, r: 60 }, camp: { x: 0, z: 160, r: 50 }, tents: { from: -40, every: 5, rows: [-14, 14] } });
 
 const everyPart = () => ({
   rock: { above: [9, 15] },

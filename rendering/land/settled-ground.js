@@ -216,7 +216,7 @@ ${HORIZON_SUN_FRAGMENT_PARS}
  * @param {{ glsl: string, uniforms: object }} [options.trails] - Its washes and trails (`createTrailMarks`, with `TRAIL_GRAIN`).
  * @param {object} [options.town] - Its paved town: `paved` (`bakeGroundMask`), `above`, the height below which nothing is paved, its
  *   `avenues` ({@link rendering/land/street-setts!avenueUniforms avenueUniforms}), and what `streetSettsGLSL` takes.
- * @param {object} [options.camp] - Its camp (`createCampGround`): the town the camp lies before is paved within its walls.
+ * @param {object} [options.camp] - Its camp (`createCampWear`): the town the camp lies before is paved within its walls.
  * @param {string} [options.shore] - The step that lays a lake's shore on it (`lakeShore`, with `1.0 - cm` for `open`).
  * @param {object} [options.lamps] - The uniforms of the lamps' light: `uLampMap`, `uLampR`, `uNight` and `uGas`.
  * @param {{ glsl: string, step: string, uniforms: object, drawWith: Function }} [options.country] - The country past its border:
