@@ -8,6 +8,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } f
 import { basename, dirname, join, resolve } from 'node:path';
 import { bundleInlineScripts, bundleScript } from './browser-scripts.mjs';
 import { breadcrumbs, describePage, pageHead } from '../runtime/pages/page-head.js';
+import { landOfPage, liftBuild } from './start-script.mjs';
 import { pictureSize } from './picture-size.mjs';
 import { datePages, PAGE_DATES, pageMark, sitemapText } from './sitemap.mjs';
 import { escapeHtml } from '../runtime/pages/html-text.js';
@@ -57,7 +58,8 @@ export function demoteSiteHeading(html, className) {
  * @param {string} [options.addonsPart='node_modules/three/examples/jsm/postprocessing/EffectComposer.js']
  * @param {string} [options.sceneScriptPrefix='data/scene-scripts/']
  * @param {(part: string) => string | null} [options.landPartForScene] Maps a scene-script part key to its land builder part key.
- * @returns {{ preloads: string, landPreloads: (land: string) => string, firstFiles: string[], laterParts: Record<string, string[]>, landScenes: Record<string, string[]>, partEngineFiles: Record<string, string[]> }}
+ * @returns {{ preloads: string, landPreloads: (land: string) => string, firstFiles: string[], laterParts: Record<string, string[]>, landScenes: Record<string, string[]>, partEngineFiles: Record<string, string[]> }} `landPreloads` takes the land as
+ *   a JavaScript expression, and gives the source of the script that fetches its parts.
  */
 export function computePreloads({
   imports,
@@ -80,7 +82,7 @@ export function computePreloads({
     lands[land] = imports[part].filter(file => !page.includes(file)).map(href);
   }
   const landPreloads = land =>
-    `<script>(()=>{const parts=${JSON.stringify(lands)};let land=/[?&]r=/.test(location.search)?null:${JSON.stringify(land)};try{land=JSON.parse(sessionStorage.getItem(${JSON.stringify(crossingStorageKey)})).land}catch{}for(const href of parts[land]??[])document.head.appendChild(Object.assign(document.createElement("link"),{rel:"modulepreload",href}))})()</script>`;
+    `(()=>{const parts=${JSON.stringify(lands)};let land=/[?&]r=/.test(location.search)?null:${land};try{land=JSON.parse(sessionStorage.getItem(${JSON.stringify(crossingStorageKey)})).land}catch{}for(const href of parts[land]??[])document.head.appendChild(Object.assign(document.createElement("link"),{rel:"modulepreload",href}))})()`;
 
   const isEntry = part => imports[part][0] === part.split('/').pop();
   const entryFiles = Object.keys(imports)
@@ -236,7 +238,6 @@ export function buildStaticSite({
     crossingStorageKey,
     landPartForScene,
   });
-  page = page.replace('</head>', preloads + '</head>');
 
   mkdirSync(outDir, { recursive: true });
   for (const f of readdirSync(outDir)) {
@@ -380,25 +381,22 @@ export function buildStaticSite({
   const countVisits = analyticsId
     ? `<script>if(!navigator.webdriver){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${analyticsId}');const t=document.createElement('script');t.async=true;t.src='https://www.googletagmanager.com/gtag/js?id=${analyticsId}';document.head.appendChild(t)}</script>`
     : '';
-  const upToDate = `<script>fetch(${JSON.stringify(base + 'version.json')},{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.build!==${JSON.stringify(hash)}&&!location.search.includes("b="+v.build)){const q=new URLSearchParams(location.search);q.set("b",v.build);location.replace(location.pathname+"?"+q)}}).catch(()=>{})</script>`;
+  const upToDate = `fetch(${JSON.stringify(base + 'version.json')},{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.build!==${JSON.stringify(hash)}&&!location.search.includes("b="+v.build)){const q=new URLSearchParams(location.search);q.set("b",v.build);location.replace(location.pathname+"?"+q)}}).catch(()=>{})`;
 
-  // The lands' scripts differ in the land's name alone: minified once, not by a run of esbuild for each.
+  // The landing page holds all of its build, so that nothing waits for one more answer. The thousands of others stand still from one
+  // build to the next: they load the start script.
+  const START = 'start.js';
+  const { page: still, start } = liftBuild(page, { appDir, src: base + START, links: preloads });
+  writeFileSync(
+    join(outDir, START),
+    bundleScript(esbuild, [upToDate, start, landPreloads('document.currentScript.dataset.land')].join('\n')),
+  );
+  const landing = page.replace('</head>', () => `${preloads}<script>${landPreloads(JSON.stringify(landOfPath('')))}</script></head>`);
   const inlineCache = new Map();
-  const ANY_LAND = 'any-land';
-  const inner = script => script.replace(/^<script>|<\/script>$/g, '');
-  const anyLand = inner(bundleInlineScripts(esbuild, landPreloads(ANY_LAND)));
-  for (const land of new Set(pages.map(p => landOfPath(p.path)))) {
-    if (typeof land === 'string')
-      inlineCache.set(
-        inner(landPreloads(land)),
-        anyLand.replace(JSON.stringify(ANY_LAND), () => JSON.stringify(land)),
-      );
-  }
   for (const entry of pages) {
-    let html = page
-      .replace(/<title>[^<]*<\/title>/, head(entry) + upToDate + countVisits)
-      .replace('</head>', landPreloads(landOfPath(entry.path)) + '</head>');
-    html = html.replace(/<section id="t-route" hidden><\/section>/, card(entry));
+    let html = (entry.path ? landOfPage(still, landOfPath(entry.path)) : landing)
+      .replace(/<title>[^<]*<\/title>/, () => head(entry) + (entry.path ? '' : `<script>${upToDate}</script>`) + countVisits)
+      .replace(/<section id="t-route" hidden><\/section>/, () => card(entry));
     if (entry.path) html = demoteSiteHeading(html, siteHeading);
     const dir = join(outDir, entry.path);
     mkdirSync(dir, { recursive: true });

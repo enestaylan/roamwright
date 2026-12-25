@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { computePreloads } from './site.mjs';
+import { landOfPage, liftBuild } from './start-script.mjs';
 import { retainBuilds } from './keep-builds.mjs';
 
 test('computePreloads produces the expected markup and preload sets', () => {
@@ -38,7 +39,7 @@ test('computePreloads produces the expected markup and preload sets', () => {
   });
   assert.match(res.preloads, /three\.module\.min\.js/);
   assert.match(res.preloads, /engine-1\.js/);
-  assert.match(res.landPreloads('north'), /part-landa\.js/);
+  assert.match(res.landPreloads('"north"'), /part-landa\.js/);
   assert.deepEqual(res.landScenes['world/land-a.js'], ['part-s1.js']);
   assert.deepEqual(res.laterParts['world/land-a.js'], ['part-landa.js', 'part-shared.js']);
   assert.deepEqual(
@@ -48,6 +49,30 @@ test('computePreloads produces the expected markup and preload sets', () => {
   assert.deepEqual(res.partEngineFiles, {
     'world/land-a.js': ['/world/roamwright/0.48.0/optional-1.js', '/world/roamwright/0.48.0/shared-1.js'],
   });
+});
+
+test('liftBuild leaves a page that stands still from build to build, and a start script that says the same as the page did', () => {
+  const built = hash =>
+    `<head><title>x</title><script>var w="/w/app-${hash}/worker.js"</script><link rel="stylesheet" href="/w/app-${hash}/app.css" /></head>` +
+    `<body><p>words</p><script type="module" src="/w/app-${hash}/main.js" onerror="failed()"></script></body>`;
+  const of = hash =>
+    liftBuild(built(hash), { appDir: `app-${hash}/`, src: '/w/start.js', links: '<link rel="modulepreload" href="/w/e.js">' });
+  const [one, two] = [of('aaaaaaaaaa'), of('bbbbbbbbbb')];
+  assert.equal(one.page, two.page);
+  assert.match(landOfPage(one.page, 'north'), /<title>x<\/title><script src="\/w\/start\.js" data-land="north"><\/script><\/head>/);
+  assert.match(landOfPage(one.page, null), /<script src="\/w\/start\.js"><\/script>/);
+  const said = [],
+    window = {},
+    document = { write: text => said.push(text) };
+  new Function('window', 'document', one.start)(window, document);
+  const late = one.page.match(/<p>words<\/p><script>([\s\S]*?)<\/script>/)[1];
+  new Function('worldScript', 'document', late)(window.worldScript, document);
+  assert.deepEqual(said, [
+    '<link rel="modulepreload" href="/w/e.js"><link rel="stylesheet" href="/w/app-aaaaaaaaaa/app.css" />',
+    '<script type="module" src="/w/app-aaaaaaaaaa/main.js" onerror="failed()"></script>',
+  ]);
+  assert.match(one.start, /var w="\/w\/app-aaaaaaaaaa\/worker\.js"/);
+  assert.throws(() => liftBuild('<p>no build</p>', { appDir: 'app-aaaaaaaaaa/', src: '/w/start.js' }), /names no build/);
 });
 
 test('retainBuilds writes files.json and builds.json and copies prior build files', async t => {

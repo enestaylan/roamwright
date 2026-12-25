@@ -138,7 +138,11 @@ async function adoptParts(files) {
 
 async function keepPages(pages, refresh) {
   const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  const paths = new Set([base, ...clients.map(client => new URL(client.url).pathname).filter(path => path.startsWith(base))]);
+  const paths = new Set([
+    base,
+    base + 'start.js',
+    ...clients.map(client => new URL(client.url).pathname).filter(path => path.startsWith(base)),
+  ]);
   if (refresh) {
     for (const request of await pages.keys()) {
       const response = await pages.match(request);

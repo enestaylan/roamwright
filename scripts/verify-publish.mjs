@@ -152,7 +152,7 @@ export function verifyAppBuild(appDir, indexHtml, vendorDir, { parse, requiredEn
  * @param {string | number} options.revision Expected Three.js `REVISION`.
  * @param {(source: string, opts: object) => object} options.parse ESTree parser.
  * @param {string | null} [options.vercelOutputDir=null] Optional prebuilt Vercel `.vercel/output` directory.
- * @param {(path: string) => boolean} [options.precompressed] Selects assets that must have valid .br and .gz sidecars.
+ * @param {(path: string) => boolean} [options.precompressed] Selects assets that must have a valid .br copy.
  * @returns {{ fileCount: number, build: string }}
  */
 export function verifyPublishedSite(siteRoot, { allowedSiteFile, siteSubdir, revision, parse, vercelOutputDir = null, precompressed }) {
@@ -175,7 +175,7 @@ export function verifyPublishedSite(siteRoot, { allowedSiteFile, siteSubdir, rev
 
   for (const full of allFiles) {
     const rel = relative(siteRoot, full).split('\\').join('/');
-    const source = precompressed && /\.(?:br|gz)$/.test(rel) && full.slice(0, -3);
+    const source = precompressed && rel.endsWith('.br') && full.slice(0, -3);
     if (source && sourceFiles.has(source) && precompressed(rel.slice(0, -3))) continue;
     if (!allowedSiteFile.test(rel)) {
       throw new Error(`${siteRoot}: non-publish file '${rel}' is not allowed in the deployed site`);
@@ -207,7 +207,7 @@ export function verifyPublishedSite(siteRoot, { allowedSiteFile, siteSubdir, rev
   assertThreeSubset(join(sub, version.three), parse);
   checkThreeReferences(join(sub, 'sw.js'), currentThree);
   for (const file of allFiles) {
-    if (precompressed && /\.(?:br|gz)$/.test(file)) continue;
+    if (precompressed && file.endsWith('.br')) continue;
     if (file.endsWith('.html')) checkThreeReferences(file, currentThree);
     if (file.startsWith(currentAppDir + '/') && file.endsWith('.js')) {
       checkThreeReferences(file, currentThree);
