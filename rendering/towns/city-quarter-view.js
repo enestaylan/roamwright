@@ -1,0 +1,292 @@
+/**
+ * Shows a quarter of a town of today: the houses near the eye in full, those farther off with less and less of what cannot be seen,
+ * the streets under them, all in a handful of draws. Houses are made as they are wanted, one at a time. One form passes into the next
+ * pixel by pixel over a stretch of distance, so nobody who moves sees a house change.
+ * @module
+ */
+
+import { buildHouse } from '../../geometry/towns/city-building.js';
+import { buildQuarterPiece } from '../../geometry/towns/city-quarter.js';
+import { LEVEL } from '../../geometry/towns/city-window.js';
+import { createCityGlass } from './city-glass.js';
+import { createCityMaterial } from './city-material.js';
+import { cityGeometry } from './city-mesh.js';
+import { RENDER_LAYERS } from '../gpu/context.js';
+import { CHANGE_SECONDS, givingWayOf } from '../materials/material-lod.js';
+
+/** How far a level of detail reaches, metres from the eye: in full, with less, and how much farther it is made ready and kept. */
+export const CITY_REACH = Object.freeze({ near: 60, middle: 190, kept: 1.12, fittings: 260, marks: 300 });
+
+const CHANGES = 6; // how many houses may dissolve at once from one form into the next; any more change in one frame
+
+const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has taken its share of a frame
+
+/**
+ * Builds the view of a quarter. Its streets and every house's plainest form are made at once; the rest comes with `update`.
+ *
+ * @param {object} options
+ * @param {Function} options.Batch The class made by `createPieceBatch` for the renderer and the camera.
+ * @param {import('three').Object3D} options.group Where the batches are added.
+ * @param {ReturnType<typeof import('../../geometry/towns/city-quarter.js').planQuarter>} options.quarter The quarter.
+ * @param {ReturnType<typeof import('./city-material.js').cityUniforms>} options.uniforms What its surfaces share.
+ * @param {ReturnType<typeof import('./city-glass.js').cityGlassUniforms>} options.glassUniforms What its windows share.
+ * @param {object[]} [options.beyond=[]] Houses always drawn in their plainest form, as a skyline round the quarter.
+ * @param {(spec: object, level: number) => object | Promise<object>} [options.makeHouse] Makes a house's faces; `buildHouse` on the page if not
+ *   given. One that asks a worker answers with a promise.
+ * @param {Partial<typeof CITY_REACH>} [options.reach] Changes to {@link CITY_REACH}.
+ * @param {() => number} [options.now] The clock, seconds, by which a house dissolves from one form into the next.
+ * @returns {{ update: (eye: import('three').Vector3, share?: number) => boolean, setReach: (scale: number) => void, faces: () => number,
+ *   dispose: () => void }} `update`, once a frame: shows the level each house is due and makes what is missing for up to `share`
+ *   seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many
+ *   faces the levels now shown have.
+ */
+export function createCityQuarterView({
+  Batch,
+  group,
+  quarter,
+  uniforms,
+  glassUniforms,
+  beyond = [],
+  makeHouse = (spec, level) => buildHouse(spec, { level }),
+  reach = {},
+  now = () => performance.now() / 1000,
+}) {
+  const far = { ...CITY_REACH, ...reach },
+    solid = createCityMaterial(uniforms),
+    laid = createCityMaterial(uniforms, { over: true }),
+    panes = createCityGlass(glassUniforms),
+    flatPanes = createCityGlass(glassUniforms, { over: true }),
+    batchOf = (material, casts) => {
+      const batch = new Batch(material, 0, 0, undefined, true);
+      batch.castShadow = casts;
+      batch.receiveShadow = true;
+      group.add(batch);
+      return batch;
+    },
+    batches = {
+      ground: batchOf(solid, false),
+      things: batchOf(solid, true),
+      marks: batchOf(laid, false),
+      houses: batchOf(solid, true),
+      farHouses: batchOf(solid, true),
+      glass: batchOf(panes, false),
+      farGlass: batchOf(flatPanes, false),
+    };
+  // What a house is drawn with while one form of it gives way to the next: its finer form, its plainer one, and the finer one's share.
+  const waysFrom = finer => {
+      const last = finer === LEVEL.middle;
+      return Array.from({ length: CHANGES }, () => {
+        const share = { value: 0 },
+          view = (batch, material, beyond) => batch.materialView(givingWayOf(material, share, beyond));
+        return {
+          share,
+          taken: false,
+          finer: { walls: view(batches.houses, solid, false), glass: view(batches.glass, panes, false) },
+          plainer: {
+            walls: view(last ? batches.farHouses : batches.houses, solid, true),
+            glass: view(last ? batches.farGlass : batches.glass, last ? flatPanes : panes, true),
+          },
+        };
+      });
+    },
+    ways = [LEVEL.near, LEVEL.middle].map(waysFrom);
+  // A mirror's picture is small and trembles: in it a house near by stands in its middle form, which no eye sees but there.
+  const onLayer = (layer, view) => {
+      view.layers.set(layer);
+      return view;
+    },
+    houseViews = layer => ({
+      walls: onLayer(layer, batches.houses.materialView(solid)),
+      glass: onLayer(layer, batches.glass.materialView(panes)),
+    }),
+    unmirrored = houseViews(RENDER_LAYERS.unmirrored),
+    mirrored = houseViews(RENDER_LAYERS.mirrorOnly);
+  let scale = 1;
+
+  const pieces = quarter.pieces.flatMap(piece => {
+    const parts = buildQuarterPiece(quarter, piece);
+    if (!parts.faces) return [];
+    const batch = piece.kind === 'marks' ? batches.marks : piece.kind === 'fittings' ? batches.things : batches.ground,
+      reaches = piece.kind === 'marks' ? far.marks : piece.kind === 'fittings' ? far.fittings : Infinity;
+    return [{ batch, id: batch.add(cityGeometry(parts)), sphere: parts.sphere, reaches }];
+  });
+
+  // Puts a house's faces of one level into the batches; what it returns takes them out, hides them or shows them, whole or through views.
+  function keep(parts, level) {
+    const walls = level === LEVEL.far ? batches.farHouses : batches.houses,
+      glass = level === LEVEL.far ? batches.farGlass : batches.glass,
+      held = [['walls', walls, walls.add(cityGeometry(parts.walls))]];
+    if (parts.glass.faces) held.push(['glass', glass, glass.add(cityGeometry(parts.glass))]);
+    let shown = true,
+      views = null;
+    return {
+      faces: parts.walls.faces + parts.glass.faces,
+      show(on, through = null) {
+        if (on === shown && through === views) return;
+        for (const [kind, batch, id] of held) {
+          batch.show(id, on);
+          batch.setView(id, through && through[kind]);
+        }
+        shown = on;
+        views = through;
+      },
+      remove() {
+        for (const [, batch, id] of held) {
+          batch.setView(id);
+          batch.remove(id);
+        }
+      },
+    };
+  }
+
+  const standing = [...quarter.houses, ...quarter.landmarks],
+    // a landmark brings its own maker
+    formOf = (spec, level) => (spec.make ? spec.make(spec, { level }) : makeHouse(spec, level));
+
+  const houses = [...standing, ...beyond].map((spec, i) => {
+    const parts = (spec.make ?? buildHouse)(spec, { level: LEVEL.far }),
+      [x, y, z, radius] = parts.walls.sphere,
+      plain = keep(parts, LEVEL.far),
+      wide = Math.max(...spec.footprint.map(([px, pz]) => Math.hypot(px - x, pz - z)));
+    return {
+      spec,
+      x,
+      y,
+      z,
+      radius,
+      wide,
+      fixed: i >= standing.length,
+      held: [null, null, plain],
+      making: false,
+      away: 0,
+      shown: LEVEL.far,
+      change: null,
+    };
+  });
+
+  // How far the eye is from a house's nearest point, or a little less.
+  function measure(house, eye) {
+    const { spec, wide } = house;
+    house.away = Math.hypot(Math.max(0, Math.hypot(house.x - eye.x, house.z - eye.z) - wide), Math.max(0, eye.y - (spec.y + spec.height)));
+  }
+
+  // The finest form a house is due, made a little before it is shown and kept a little after.
+  function dueLevel(house) {
+    if (house.fixed) return LEVEL.far;
+    const ready = far.kept * scale;
+    return house.away < far.near * ready ? LEVEL.near : house.away < far.middle * ready ? LEVEL.middle : LEVEL.far;
+  }
+
+  // The form a house still lacks: the one it is due, or the middle one, which mirrors show of a house in full; -1 for none.
+  function lackedLevel(house, due) {
+    if (!house.held[due]) return due;
+    return due === LEVEL.near && !house.held[LEVEL.middle] ? LEVEL.middle : -1;
+  }
+
+  function put(house, level, parts) {
+    house.making = false;
+    house.held[level]?.remove();
+    house.held[level] = keep(parts, level);
+    house.held[level].show(false);
+  }
+
+  function make(house, level) {
+    const made = formOf(house.spec, level);
+    if (typeof made?.then !== 'function') return put(house, level, made);
+    house.making = true;
+    made.then(
+      parts => put(house, level, parts),
+      error => {
+        house.making = false;
+        throw error;
+      },
+    );
+  }
+
+  // The finest form that is made and reaches the eye. One that is shown is kept a little farther out than where it came in.
+  function reachingLevel({ held, away, shown }) {
+    const reaches = [far.near, far.middle];
+    let level = LEVEL.near;
+    while (level < LEVEL.far && !(held[level] && away < reaches[level] * scale * (shown <= level ? far.kept : 1))) level++;
+    return level;
+  }
+
+  // Takes a house from the form it stands in towards the one that reaches it, over a moment where a way is free, and shows what is due.
+  function settle(house, due, moment) {
+    const { held } = house;
+    if (house.change) {
+      const { way, finer, comes, since } = house.change,
+        done = Math.min(1, (moment - since) / CHANGE_SECONDS);
+      way.share.value = comes ? done : 1 - done;
+      if (done < 1) {
+        held.forEach((form, level) => {
+          const through = level === finer ? way.finer : level === finer + 1 ? way.plainer : null;
+          form?.show(through !== null, through);
+        });
+        return;
+      }
+      way.taken = false;
+      house.change = null;
+    }
+    const level = reachingLevel(house),
+      before = house.shown;
+    house.shown = level;
+    if (Math.abs(level - before) === 1 && held[before]) {
+      const finer = Math.min(level, before),
+        way = ways[finer].find(({ taken }) => !taken);
+      if (way) {
+        way.taken = true;
+        house.change = { way, finer, comes: level === finer, since: moment };
+        return settle(house, due, moment);
+      }
+    }
+    const reflected = level === LEVEL.near && held[LEVEL.middle];
+    held.forEach((form, i) => {
+      if (!form) return;
+      if (reflected && i <= LEVEL.middle) form.show(true, i === level ? unmirrored : mirrored);
+      else form.show(i === level);
+      if (i >= due) return;
+      form.remove();
+      held[i] = null;
+    });
+  }
+
+  return {
+    update(eye, share = SLOWEST / 3) {
+      for (const { batch, id, sphere, reaches } of pieces) {
+        if (reaches !== Infinity)
+          batch.show(id, Math.hypot(sphere[0] - eye.x, sphere[1] - eye.y, sphere[2] - eye.z) - sphere[3] < reaches * scale);
+      }
+      const wanted = [],
+        moment = now();
+      for (const house of houses) {
+        measure(house, eye);
+        const due = dueLevel(house),
+          lacked = house.making ? -1 : lackedLevel(house, due);
+        if (lacked >= 0) wanted.push([house, due, lacked]);
+        settle(house, due, moment);
+      }
+      wanted.sort((a, b) => a[0].away - b[0].away);
+      const until = performance.now() + share * 1000;
+      for (const [house, due, lacked] of wanted) {
+        make(house, lacked);
+        if (house.held[lacked]) settle(house, due, moment);
+        if (performance.now() > until) return false;
+      }
+      return houses.every(house => !house.making && !house.change && lackedLevel(house, dueLevel(house)) < 0);
+    },
+    setReach(times) {
+      scale = times;
+    },
+    faces: () => houses.reduce((sum, { held }) => sum + held.find(Boolean).faces, 0),
+    dispose() {
+      for (const batch of Object.values(batches)) {
+        group.remove(batch);
+        batch.free();
+      }
+      for (const material of [solid, laid, panes, flatPanes]) material.dispose();
+      for (const { finer, plainer } of ways.flat())
+        for (const { material } of [...Object.values(finer), ...Object.values(plainer)]) material.dispose();
+    },
+  };
+}

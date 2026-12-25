@@ -1,0 +1,33 @@
+/** What grows: trees, shrubs, grass, crops and leaves: what `roamwright` gives of them. @module */
+
+export { ROOT_TIP_SHARE, buildRootTube, growRootBranch, rootRadius } from './plant-roots.js';
+export { MARSH_DEPTHS, marshBeds, planShoreReeds } from './shore-reeds.js';
+export { CREEPERS } from './creeper-kinds.js';
+export { HERBS } from './herb-kinds.js';
+export { MARSH_PLANTS } from './marsh-kinds.js';
+export { creeperGeometry } from './plant-creeper.js';
+export { blossomGeometry, createPlantList, GARDEN_PLANT_SEEN } from './plant-garden.js';
+export { HERB_DRIFTS, createDrifts, herbGeometry } from './plant-herb.js';
+export { marshGeometry } from './plant-marsh.js';
+export { PLANT_NAMES, plantModels } from './plant-models.js';
+export { WRACK, createSetOut, createWrack, standAt } from './plant-set-out.js';
+export { shadeGeometry } from './plant-shade.js';
+export { shrubGeometry } from './plant-shrub.js';
+export { TUFT_DETAIL, TUFT_SHAPE, tuftGeometry } from './plant-tuft.js';
+export { BED_PLANTS, BED_SIDES, bedGeometry, VEGETABLES, vegetableGeometry } from './plant-vegetable.js';
+export { AS_GROWN, bedPlant, climbing, gardenTree, hangDown, hedgeAlong, ivyUp, onLeaves } from './plant-ways.js';
+export { SHADE_DRIFTS, SHADE_PLANTS } from './shade-kinds.js';
+export { SHRUBS } from './shrub-kinds.js';
+export { TUSSOCK_STAND, gatherTussocks } from './tussock-stand.js';
+export { SWARD_GROWTH, SWARD_RINGS, createSward, layLitter, tintTuft } from './sward.js';
+export { DEFAULT_CROP_STANDS, FARM_CROPS, createCropPlacer } from './farm-crops.js';
+export { BARK_METRES, BARK_TONE, BARKS, barkPixels } from './bark-atlas.js';
+export { plantPixels } from './plant-pixels.js';
+export { growFallen, growStump } from './tree-deadwood.js';
+export { growTree } from './tree-grow.js';
+export * from './tree-species.js';
+export { LEAF_CARD_TILES, leafCardAtlas, leafCardCoverage } from './leaf-atlas.js';
+export { addLeafCards, LEAF_CARD_BASE, LEAF_CARD_VERTEX_GLSL, LEAF_TWIG, leafCardCode, leafCardUv, writeLeafCard } from './leaf-cards.js';
+export { DATE_PALM, DATE_PALM_FORMS, fallenPalmFrond, growPalm } from './plant-palm.js';
+export { TOPPLED_TREE, toppledTree } from './toppled-tree.js';
+export { montaneTree } from './montane-woods.js';

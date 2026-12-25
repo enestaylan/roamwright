@@ -1,0 +1,177 @@
+---
+title: Matter and motion
+---
+
+# Matter and motion
+
+<!-- Made from the comments of the modules by scripts/catalogue.mjs (`make docs`): change it there. -->
+
+What everything is made of and moved by: skin, stone, cloth, wood, water, light; chance, a curve, a spring.
+
+Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
+
+## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
+
+`brokenRock` of `geometry/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
+
+```js
+import { brokenRock } from 'roamwright/geometry/broken-rock.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); // the corners of one block, a metre across
+```
+
+**Gives back:** Three corners a triangle.
+
+## A color for a part, or a stuff with its wear
+
+`paint` of `geometry/stuff.js`. The colour of a part, and what it is made of where that is said.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { paint } from 'roamwright/geometry/stuff.js';
+
+const into = new GeometryBuilder();
+const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // the color a shape of this builder takes
+```
+
+**Gives back:** The linear colour. **Shown by:** [scenes.js](../../examples/scenes.js).
+
+## A rock with a level top, to sit on or to lay something on
+
+`levelStone` of `geometry/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
+
+```js
+import { levelStone } from 'roamwright/geometry/level-stone.js';
+
+const seat = levelStone(geometry, { size: [2, 2.6, 1.8], over: -0.4, top: 0.6 });
+```
+
+**Gives back:** The rock, its feet about the origin.
+
+## A sheet of water, clear at its edge and dark where it is deep
+
+`createSimpleWater` of `rendering/water/water-simple.js`. Lightweight single-plane procedural water without planar reflections: vertex-coloured depth tinting from a caller-supplied bed depth function plus animated gentle surface wave shimmer.
+
+```js
+import { createSimpleWater } from 'roamwright/rendering/water/water-simple.js';
+
+const water = createSimpleWater({ width: 400, depth: 400, level: 0, depthAt: (x, z) => Math.max(0, z * 0.1) });
+scene.add(water.mesh);
+water.timeUniform.value = seconds; // once a frame
+```
+
+**Gives back:** `mesh`, `material`, `timeUniform`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [small-world-land.js](../../examples/small-world-land.js).
+
+## Chance that falls the same way on every visit
+
+`mulberry32` of `math/numbers/random.js`. Repeatable random streams and coordinate hashes for procedural placement.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const random = mulberry32(7);
+random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
+```
+
+**Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+
+## Hills, stains and patterns that are the same on every visit
+
+`createNoise` of `math/numbers/noise.js`. Seeded two-dimensional noise for terrain heights and seamless textures.
+
+```js
+import { createNoise } from 'roamwright';
+
+const { fbm, tfbm } = createNoise(42);
+const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
+const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
+```
+
+**Shown by:** [stage.js](../../examples/stage.js).
+
+## How a vehicle lies on its way, on slopes and round bends
+
+`layOnWay` of `motion/vehicle-rolling.js`. How a vehicle that is drawn or driven lies on its way: its body along the line between its axles, on the slope there, its foremost axle turned to where it is drawn, and a little rocking on a rough road. All of it follows from the way and the metres gone, so that a scene can be wound back. Worker-safe.
+
+```js
+import { layOnWay, pointOnVehicle, straightWay, vehicleLie } from 'roamwright/motion/vehicle-rolling.js';
+
+const road = straightWay((x, z) => Math.sin(z / 9) * 0.5);
+const lie = layOnWay(ahead => road(20 + ahead), { fore: 1.2, aft: -1.2, drawn: 3.4 }, 20, vehicleLie());
+const lantern = pointOnVehicle(lie, { side: 0.9, up: 1.8, ahead: 1 });
+```
+
+**Gives back:** `lie`.
+
+## One skinned body from two, or what of it goes with a bone
+
+`shareOn` of `geometry/people/skinned-arrays.js`. Work on a skinned body's arrays (geometry/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points put after another's. Plain arithmetic, for the workers.
+
+```js
+import { HEAD } from 'roamwright/geometry/figure-bones.js';
+import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
+import { appended, shareOn } from 'roamwright/geometry/people/skinned-arrays.js';
+
+const { buildBody } = createFigureBuilder(),
+  [rider, child] = [buildBody({ garb: 'tunic' }, 7, 2).parts, buildBody({ garb: 'tunic', child: true }, 8, 2).parts];
+const both = appended(rider, child); // one mesh, whose last points are the child's
+const onHead = shareOn(both, 0, new Set([HEAD])); // 0 to 1: how much of its first point goes with the head
+```
+
+## Open country in one mesh: turf, bare ground and rock, near by and from the air
+
+`createCountryGroundMaterial` of `rendering/land/country-ground-material.js`. The ground of a stretch of open country, one mesh in its vertices' colours: grain and grit underfoot, plants where it is green, bare rock where it is too steep for earth to lie, and the clouds' shadows over all of it.
+
+```js
+import { DataTexture } from 'three';
+import { createCloudField } from 'roamwright/rendering/sky/cloud-field.js';
+import { createCountryGroundMaterial } from 'roamwright/rendering/land/country-ground-material.js';
+
+const { uniforms, packedShadowGLSL } = createCloudField(),
+  grain = new DataTexture(new Uint8Array(4), 1, 1),
+  ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
+```
+
+## The place a part or a thing stands at, and which way it is turned
+
+`standing` of `geometry/props/craft.js`. What the parts of a thing share as they are made: the builder of each stuff, the frame they stand in, and how use has left their wood.
+
+```js
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+
+buildThing(into, 'chair', { at: standing(2, 0, -1, Math.PI / 2) }); // two metres to the right, turned a quarter
+```
+
+**Gives back:** A frame of its own. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+
+## The shape of a patch of rock, rubble or ash that lies on the ground, whatever the ground is
+
+`groundBed` of `geometry/land/ground-bed.js`. Beds that lie on the ground wherever they are put: a shelf of bare rock swept clear of snow, a slide of broken stone under a cliff, ash about a pyre. A bed is told by how high it lies over the ground at each point, not by a height of its own, so that `layOnGround` (rendering/land/laid-on-ground.js) can set it down on any slope.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { groundBed, strewShards } from 'roamwright/geometry/land/ground-bed.js';
+
+const random = mulberry32(7),
+  bed = groundBed({ rings: 6, sides: 24, reach: [4, 5], random, rise: d => 0.04 * (1 - d), tint: () => [0.3, 0.28, 0.25] }),
+  shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
+```
+
+## Wood that takes the light and shows its grain
+
+`createTimberMaterial` of `rendering/materials/timber-material.js`. A ship's timber as one ready material: the look of timber-surface.js on its own grain sheet, for a world that builds its ships with the ship kit and has no materials of its own to fit it into.
+
+```js
+import * as THREE from 'three';
+import { SHIP_PRESETS, createShipKit, createShipMeshes, createTimberMaterial } from 'roamwright';
+
+const scene = new THREE.Scene();
+const cloth = new THREE.MeshStandardMaterial({ vertexColors: true });
+const glass = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x332211 });
+const ships = createShipMeshes({ kit: createShipKit(), materials: { wood: createTimberMaterial(), cloth, glass } });
+scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
+```
+
+**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).

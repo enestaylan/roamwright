@@ -1,0 +1,116 @@
+/** People told one by one: each looks as their row says and as nobody else, walks where it says, and a slip in a row is told. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { DEFAULT_CROWD_LOOKS } from '../geometry/people/crowd-looks.js';
+import { createCrowdDresser } from '../geometry/people/crowd-dresser.js';
+import { mulberry32 } from '../math/numbers/random.js';
+import { peopleOf } from '../motion/crowd-kinds.js';
+import { planPeople } from '../motion/people-rows.js';
+import { standWorldPeople } from '../rendering/world/world-people.js';
+import { createKindList, defineKind, kindsOf } from '../runtime/kinds/kinds.js';
+import { crowdsOf } from './world-around.js';
+
+const CLOTHES = [0x111111],
+  plan = (rows, more) => planPeople({ rows, random: mulberry32(3), clothes: CLOTHES, ...more });
+// what each of them is dressed in, as the crowds dress them: their look, its place in the table, and their people's colors
+function dressed(rows, more) {
+  const { people, kinds } = plan(rows, more),
+    { looks, dress } = createCrowdDresser({ looks: DEFAULT_CROWD_LOOKS, kinds });
+  return people.map(({ list: [one], kind, uniform }) => {
+    const { lookOf, palette } = dress({ kind, uniform }),
+      at = lookOf(one, 0, (index, salt, list) => list[0]);
+    return { at, name: looks[at][0], look: looks[at][1], palette };
+  });
+}
+
+test('a person of a row has skin, hair, clothes and build of their own', () => {
+  const rows = [{ x: 4, z: -7, skin: 0x8a5a3c, hair: 0x2a5fd0, clothes: 0x446688, build: 1.2 }, { x: 0, z: 0 }], // prettier-ignore
+    [own, plain] = dressed(rows);
+  assert.deepEqual(own.palette, { skins: [0x8a5a3c], hair: [0x2a5fd0] });
+  assert.deepEqual([own.look.w, own.look.greyed], [1.2, 0]);
+  assert.deepEqual([plain.name, plain.palette], ['walker', {}]);
+  assert.deepEqual(plan(rows).people.map(({ clothes }) => clothes), [[0x446688], CLOTHES]); // prettier-ignore
+});
+
+test('people built and dyed alike share one body to be made', () => {
+  const bodies = rows => new Set(dressed(rows.map(row => ({ x: 0, z: 0, ...row }))).map(({ at }) => at)).size;
+  assert.equal(bodies([1, 2, 3].map(hair => ({ hair, build: 1.1 }))), 1, 'a color costs no body');
+  assert.equal(bodies([1, 1.1, 1.2].map(build => ({ build }))), 3);
+});
+
+test('whose hair has a color goes bareheaded', () => {
+  for (const look of ['apron', 'hood', 'soldier'])
+    for (const { hood, helm } of [dressed([{ x: 0, z: 0, look, hair: 1 }])[0].look].flatMap(({ either = [], ...rest }) => [
+      rest,
+      ...either.flat(),
+    ]))
+      assert.ok(!hood && !helm, look);
+});
+
+test('one of a people of the world’s own is as that people are, but for what the row says', () => {
+  const kinds = createKindList(),
+    rows = [{}, { hair: 7 }, { skin: 5, look: 'cap' }, { kind: 'city' }].map(row => ({ x: 0, z: 0, kind: 'dyers', ...row })); // prettier-ignore
+  defineKind('people', 'dyers', { title: 'Dyers', looks: ['basket'], look: { hands: { skin: 1 }, skin: 2, hair: 3 }, pace: 0.8 }, { list: kinds }); // prettier-ignore
+  const [plain, dyed, capped, other] = dressed(rows, { kinds });
+  for (const { look } of [plain, dyed, capped]) assert.deepEqual(look.hands, { skin: 1 });
+  assert.equal(other.look.hands, undefined);
+  assert.deepEqual([plain.palette, dyed.palette, capped.palette], [{ skins: [2], hair: [3] }, { skins: [2], hair: [7] }, { skins: [5], hair: [3] }]); // prettier-ignore
+  assert.match(capped.name, /^cap/);
+  const planned = plan(rows, { kinds });
+  assert.equal(peopleOf(planned.people[1].kind, planned.kinds).pace, 0.8);
+  assert.deepEqual(Object.keys(kindsOf('people', { list: kinds })), ['dyers'], 'the world’s own list stays as it was');
+  assert.throws(() => plan(rows), /people\[0\] has the kind "dyers", which is not one of: city/);
+});
+
+test('one stands where the row says, another walks to its points and back', () => {
+  const [stands, walks] = plan([{ x: 4, z: -7, rot: 1, size: 0.9 }, { x: 0, z: 0, walk: [[10, 0], [10, 5]] }]).people.map(({ list }) => list[0]); // prettier-ignore
+  assert.deepEqual([stands.ax, stands.az, stands.yaw, stands.s], [4, -7, 1, 0.9]);
+  assert.deepEqual(
+    walks.legs.map(({ x0, z0 }) => [x0, z0]),
+    [[0, 0], [10, 0], [10, 5], [10, 0]], // prettier-ignore
+  );
+});
+
+test('a slip in a row is told in one line', () => {
+  assert.throws(
+    () => plan([{ name: 'Smith', x: 0, z: 0, hairs: 1 }]),
+    /people\[0\] \("Smith"\): there is no field "hairs" \(did you mean "hair"\?\), only: x, z/,
+  );
+  assert.throws(() => plan([{ x: 0, z: 0, look: 'wizard' }]), /has the look "wizard", which is not one of: walker/);
+});
+
+test('late at night most who walk have gone in, and by day nobody has', async () => {
+  let awayOf = null,
+    isTurned = null;
+  const people = standWorldPeople({
+    ...{ parent: new THREE.Group(), camera: null, renderer: null, spaces: null, groundAt: () => 0 },
+    roads: [{ line: [[-50, 0], [50, 0]] }], // prettier-ignore
+    createCrowds: () => ({
+      ...crowdsOf()(),
+      createUpdater: ({ getAwayShare, isClockTurned }) => ([awayOf, isTurned] = [getAwayShare, isClockTurned]) && { updateCrowds() {} },
+    }),
+  });
+  await people.ready;
+  const shares = [12, 18, 21, 23.5, 2, 7].map(hour => (people.update(1 / 60, null, hour), awayOf()));
+  assert.deepEqual([shares[0], shares[1], shares[5]], [0, 0, 0]);
+  assert.ok(shares[2] > 0.3 && shares[2] < 0.6 && shares[3] > 0.8 && shares[4] > 0.8);
+  assert.equal(isTurned(), true, 'five hours in a frame');
+  people.update(1 / 60, null, 7.0002);
+  assert.equal(isTurned(), false, 'the day passes');
+});
+
+test('those of a list stand among as many more as are asked for', () => {
+  const told = [],
+    stand = options =>
+      standWorldPeople({
+        ...{ parent: new THREE.Group(), camera: null, renderer: null, spaces: null, groundAt: () => 0 },
+        roads: [{ line: [[-50, 0], [50, 0]] }], // prettier-ignore
+        createCrowds: crowdsOf(people => told.push(people.length)),
+        ...options,
+      }).people.length;
+  assert.equal(stand({ list: [{ x: 0, z: 0 }], count: 12 }), 13);
+  assert.deepEqual(told, [1, 12], 'a crowd for the one, and one for the others');
+  assert.equal(stand({ list: [{ x: 0, z: 0 }] }), 1);
+  assert.equal(stand({}), 20);
+});

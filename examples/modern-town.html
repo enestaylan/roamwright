@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>Town of today · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <style>
+      body {
+        --wm-mini-top: 64px; /* the small map stands below the page's links */
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="A street of a present-day town with shops, trees, traffic, people and tall buildings, and a river front"
+    ></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/modern-town.js">Source</a>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <h1>Town of today</h1>
+        <p>
+          A quarter by a river: streets with kerbs, crossings and trees, houses built by rule from their plot, height, use and age, traffic
+          that keeps to its lanes and lights, and people about their day.
+        </p>
+      </div>
+      <div class="tools">
+        <button type="button" class="action" id="fly" aria-pressed="false" title="Fly or walk about (F)">Fly</button>
+        <button type="button" class="action" id="rain" aria-pressed="false">Rain</button>
+        <button type="button" class="action" id="night" aria-pressed="false">Night</button>
+        <div class="views" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="street" aria-pressed="true">Street</button>
+          <button type="button" data-view="front" aria-pressed="false">Shop fronts</button>
+          <button type="button" data-view="crossing" aria-pressed="false">Crossing</button>
+          <button type="button" data-view="carrier" aria-pressed="false">Carrier</button>
+          <button type="button" data-view="roofs" aria-pressed="false">Roofs</button>
+          <button type="button" data-view="river" aria-pressed="false">River</button>
+          <button type="button" data-view="air" aria-pressed="false">Air</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./modern-town.js"></script>
+  </body>
+</html>

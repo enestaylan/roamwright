@@ -1,0 +1,83 @@
+/**
+ * Fog seen from the air: how thick it may be so that the land below stays visible, and how near the far plane may be drawn once the
+ * fog hides what lies beyond.
+ * @module
+ */
+
+import { clamp } from '../../math/numbers/scalar.js';
+
+/**
+ * Keep a compact landscape visible from above. Preserve the local fog through the first 12 metres,
+ * then limit vertical optical depth to 0.72 so the distant horizon still fades into the air.
+ * @param {number} density Exponential fog density at ground level.
+ * @param {number} height Eye height above the local datum in metres.
+ * @returns {number} Fog density for the current view.
+ */
+export function flightFogDensity(density, height) {
+  const depth = (density * Math.max(0, height - 12)) / 0.72;
+  return density / Math.sqrt(1 + depth * depth);
+}
+
+/**
+ * Quantized exponential-fog far-plane clipper for flyable outdoor spaces.
+ * Tightens `camera.far` to `extinction / effectiveFogDensity` (widened smoothly with camera elevation
+ * for height-haze) so geometry wholly dissolved in fog is frustum-culled without clipping visible
+ * landmarks or a far-projected sky dome, and restores the camera's original far plane when cleared
+ * or on non-flyable spaces. `clip()` gives the far plane it holds (0 while it holds none), for the haze to fade the world
+ * into itself before the plane (height-haze.js `setClip`): where `max` draws the plane in short of the fog's own reach, the
+ * world would otherwise end in a straight edge against the sky.
+ *
+ * @param {import('three').PerspectiveCamera} camera Active scene camera.
+ * @returns {{
+ *   set: (cfg: { extinction?: number, min?: number, max?: number, step?: number, heightScale?: number } | null) => void,
+ *   update: (space: { flyable?: boolean, waterLevel?: number }, fog: { density?: number } | null) => void,
+ *   clip: () => number
+ * }}
+ */
+export function createFogFarClipper(camera) {
+  const baseFar = camera.far;
+  let cfg = null;
+  let applied = false;
+
+  function restore() {
+    if (!applied) return;
+    if (camera.far !== baseFar) {
+      camera.far = baseFar;
+      camera.updateProjectionMatrix();
+    }
+    applied = false;
+  }
+
+  function set(next) {
+    cfg = next;
+    if (!cfg) restore();
+  }
+
+  function update(space, fog, day = 1) {
+    if (!cfg) return;
+    if (!space?.flyable || !fog || !(fog.density > 0)) {
+      restore();
+      return;
+    }
+    const above = Math.max(0, camera.position.y - (space.waterLevel ?? 0));
+    const groundY = typeof space.ground === 'function' ? space.ground(camera.position.x, camera.position.z) : 0;
+    const overGround = Math.max(0, camera.position.y - groundY);
+    const effDensity = fog.density * Math.exp(-above * (cfg.heightScale ?? 0.0015));
+    const step = cfg.step ?? 100;
+    const raw = (cfg.extinction ?? 2.7) / Math.max(effDensity, 1e-6);
+    const maxFar = cfg.max ?? baseFar;
+    const nightCap = cfg.nightMax && day < 0.05 && overGround < 40 ? cfg.nightMax : maxFar;
+    const minFar = cfg.groundMin && overGround < 35 ? cfg.groundMin : (cfg.min ?? 1800);
+    const cap = Math.min(maxFar, nightCap);
+    const targetFar = clamp(Math.round(raw / step) * step, Math.min(minFar, cap), cap);
+    if (camera.far !== targetFar) {
+      camera.far = targetFar;
+      camera.updateProjectionMatrix();
+    }
+    applied = true;
+  }
+
+  const clip = () => (applied ? camera.far : 0);
+
+  return { set, update, clip };
+}

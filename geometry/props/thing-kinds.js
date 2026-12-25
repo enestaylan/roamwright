@@ -1,0 +1,83 @@
+/**
+ * The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js,
+ * vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js,
+ * cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js and growth-kinds.js, made of the parts in the `-parts.js` modules beside them.
+ *
+ * All stand with the foot at the origin, y up, their front to +z; a bed's head is to -z.
+ *
+ * ```js
+ * const into = new GeometryBuilder();
+ * buildThing(into, 'table', { wide: 1.6, wood: 0x6b4a2c, legs: { shape: 'turned' } });
+ * const table = into.build();
+ * ```
+ *
+ * @level whole
+ * @need a table, a chest, a jug: any furniture or small thing, as it is or with a part changed
+ * @module
+ */
+import { kindOf } from '../../runtime/kinds/kinds.js';
+import { buildFrom } from './barrel-kind.js';
+import { CAMP } from './camp-kinds.js';
+import { CLOTH } from './cloth-kinds.js';
+import { COOKSHOP } from './cookshop-kinds.js';
+import { FARMYARD } from './farmyard-kinds.js';
+import { FURNITURE } from './furniture-kinds.js';
+import { STOCKED } from './goods-kinds.js';
+import { GROWTH } from './growth-kinds.js';
+import { HALL } from './hall-kinds.js';
+import { LIGHTS } from './light-kinds.js';
+import { REMAINS } from './remains-kinds.js';
+import { RUINS } from './ruin-kinds.js';
+import { ROCK } from './rock-kinds.js';
+import { SMALL } from './small-kinds.js';
+import { STREET } from './street-kinds.js';
+import { VESSELS } from './vessel-kinds.js';
+
+/**
+ * The engine's own things by name. `recipe` is what each is made of, and `usual` what the whole of it is told unless a caller says otherwise.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
+export const THINGS = {
+  ...FURNITURE,
+  ...VESSELS,
+  ...SMALL,
+  ...STOCKED,
+  stall: STREET.stall,
+  ...LIGHTS,
+  ...CAMP,
+  ...COOKSHOP,
+  ...FARMYARD,
+  ...HALL,
+  ...CLOTH,
+  ...REMAINS,
+  ...ROCK,
+  ...RUINS,
+  ...GROWTH,
+};
+
+/**
+ * Builds a thing by its name: one of the engine's, or one told with `defineKind('thing', name, { title, usual, recipe })`.
+ *
+ * @param {object} into One builder for all of it, or a table of them by stuff (`wood`, `metal`, `cloth`, ...), as a room and a house kit have.
+ * @param {string} name Which thing.
+ * @param {object} [options] As `assemble` takes them: `at`, `seed`, `detail`, a word such as `wide` or `wood`, or the name of a part. And:
+ * @param {number} [options.size=1] The whole of it larger or smaller, times.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
+ * @returns {object} The joints of its parts, by which more can be set on it.
+ */
+export const buildThing = (into, name, options, list) => buildFrom(THINGS, into, name, options, list);
+
+/**
+ * Of what a whole place is told, a style, what one of its things takes: the words of its parts, and what is said of it by its own name.
+ *
+ * @param {string} name Which thing.
+ * @param {object} style `{ wood: 0x3a2a20, wear: 0.8, chair: { arms: null } }`.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list.
+ * @returns {object} Options for `buildThing`.
+ */
+export function styled(name, style, list) {
+  const { recipe } = kindOf('thing', name, { builtIn: THINGS, list }),
+    taken = Object.values(recipe).flatMap(({ part }) => Object.keys(part.takes)),
+    words = Object.entries(style).filter(([word]) => taken.includes(word));
+  return { ...Object.fromEntries(words), ...style[name] };
+}

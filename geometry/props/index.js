@@ -1,0 +1,58 @@
+/** What stands about or is carried: what `roamwright` gives of them. @module */
+
+export { horseBit, looseSaddle } from './hand-props.js';
+export { TOOLS, bladeKind, buildSheath, buildTool, lyingFlat, toolOf } from './tool-kinds.js';
+export {
+  WATERSKIN_SIZE,
+  buildBlanketDecoy,
+  buildBoneWhistle,
+  buildBreachingCharge,
+  buildCarriedChild,
+  buildClayBomb,
+  buildClayBrick,
+  buildConchShell,
+  buildEel,
+  buildFestivalMask,
+  buildFoldedCloth,
+  buildFuseCoil,
+  buildFuseCord,
+  buildGlassVial,
+  buildGoblet,
+  GOBLET_HELD,
+  buildHideBundle,
+  buildMunitionsCrate,
+  buildOpenBook,
+  buildPlainStone,
+  buildSeveredHead,
+  buildTravelPack,
+  buildWaterskin,
+} from './scene-props.js';
+export { createStageProps } from './stage-props.js';
+export { MINE_PROPS_DEFAULTS, createMineProps } from './prop-mine.js';
+export { STOOK, createStook } from './prop-stook.js';
+export { PLOUGH, buildPlough, ploughGear } from './prop-plough.js';
+export { buildPoleScaffold, buildTimberScaffold } from './prop-scaffold.js';
+export { BOUND_CROSS, FORGED_SPIKE, boundCross, forgedSpike } from './bound-cross.js';
+export { SIEGE_WORKS, barricade, siegeLadder } from './prop-siege.js';
+export { STEPPE_CAMP, createSteppeCampProps } from './prop-steppe-camp.js';
+export { STONE_TREE, createStoneTreeProps } from './prop-stone-trees.js';
+export { FIELD_ARMS, strewArms } from './prop-battlefield.js';
+export {
+  BONE_TONES,
+  FALLEN_FIELD,
+  RIB_RACK,
+  SEVERED_HEAD,
+  ashBoneMound,
+  beastSkull,
+  charredBoneScatter,
+  createRemains,
+  emberBoneHeap,
+  femur,
+  longBone,
+  ribRack,
+  severedHead,
+  skull,
+  strewFallen,
+} from './remains.js';
+export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
+export { timber } from './timber.js';

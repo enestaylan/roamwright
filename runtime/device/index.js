@@ -1,0 +1,8 @@
+/** The device a page is on and the quality that fits it, chosen, kept and moved a step at a time: what `roamwright` gives of them. @module */
+
+export { describeDevice, readDevice } from './device.js';
+export { choosePostPipeline, createDeviceQuality, groundRenderOrder, resolveDevicePresets } from './device-quality.js';
+export { LEVELS, createQualityStore, presetOf } from './quality-store.js';
+export { createQualityFit } from './quality-fit.js';
+export { createLevelFigures, createQualityLadder } from './quality-ladder.js';
+export { lowerQualityLevel, watchContextLost } from './context-lost.js';

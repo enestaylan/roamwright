@@ -1,0 +1,135 @@
+/** The ground and what lies on it: heights, water, coast, rock and ice: what `roamwright` gives of them. @module */
+
+export { buildChunkArrays, buildFineChunkArrays, chunkShapeError } from './terrain-chunk-arrays.js';
+export { heldAlong, RIVER_HOLDS } from './held-lines.js';
+export { createLand } from './land.js';
+export { ellipticalCover, firstEllipseAt } from './land-clearings.js';
+export { createLandSheet, raisedWaterDepth } from './land-sheet.js';
+export {
+  GROUND_GRAIN_METRES,
+  GROUND_SQUARE_SLICES,
+  groundGeometryFromArrays,
+  groundSkirtGeometry,
+  groundSkirtGeometryAsync,
+  groundSquareArrays,
+  groundSquareGeometry,
+  groundSquareGeometryAsync,
+  shadeGroundPoints,
+  shapeGroundGeometry,
+  shapeGroundGeometryAsync,
+  vertexNormalsInSlices,
+} from './ground-square.js';
+export { createFarTerrain, FAR_TERRAIN_KINDS } from './far-terrain.js';
+export { createLandWaters, LAND_WATERS_SHAPE } from './land-waters.js';
+export { createRaggedCover, createThinning, RAGGED_ZONE, ZONE_THINNING } from './ragged-zones.js';
+export { RAGGED_OUTLINE, RAGGED_PATCH, createRaggedPatches, lakeReach, raggedBound, raggedReach } from './ragged-outline.js';
+export { CARVED_FLANKS, carveFlanks } from './carved-flanks.js';
+export { wearTops } from './worn-tops.js';
+export { createFieldHedges, FIELD_HEDGES } from './field-hedges.js';
+export { createEarthworks } from './land-earthworks.js';
+export { createDitchedGround } from './land-ditches.js';
+export { createLandSwells, SWELL_DEFAULTS } from './land-swells.js';
+export { colourOpenCountry, sheetSlope } from './open-country-colour.js';
+export { createOpenCountry, layOpenCountry, OPEN_COUNTRY } from './open-country.js';
+export { createWildCountry, WILD_COUNTRY } from './wild-country.js';
+export { createMoundFaces } from './land-mound-faces.js';
+export { buildShoreCliff, SHORE_CLIFF_DEFAULTS, shoreCliffWork } from './shore-cliff.js';
+export { createDryBasin } from './land-dry-basin.js';
+export { CLIFF_FACE_SHAPE, createCliffFaces } from './cliff-faces.js';
+export { WALL_RELIEF, createWallRelief } from './wall-relief.js';
+export { landEdgeGrid, landEdgeHeightAt, landEdgeSeam, landEdgeTones } from './land-edge.js';
+export { RIVER_RUN_SHAPE, runRiverOn } from './river-run.js';
+export { COAST_SHAPE, createCoast } from './coastline.js';
+export { COAST_WANDER, createCoastWander, createHeldWander, createShoreBend, SHORE_BEND } from './coast-wander.js';
+export { createShoreOutland, SHORE_OUTLAND } from './shore-outland.js';
+export { OUTCROP_DUST, OUTCROP_SANDSTONE, buildOutcrop, buildTalusApron, outcropReach, outcropWork } from './rock-sheets.js';
+export {
+  CAVERN_ROCK_PALETTE,
+  CRYSTAL_PALETTE,
+  buildCavernCrystal,
+  buildCrystalCluster,
+  buildRockDome,
+  buildRockRoof,
+  buildRockWall,
+  domeReach,
+} from './cavern-rock.js';
+export { BEDDED_BUTTE_DEFAULTS, ESCARPMENT_CLIFF_DEFAULTS, createBeddedButte, createEscarpmentCliff } from './cliff-sheets.js';
+export { QUARRY_FACE_DEFAULTS, buildQuarryFace } from './quarry-face.js';
+export { buildQuarryBenches } from './quarry-pit.js';
+export { buildQuarryDrift, createQuarryDriftRoof } from './quarry-drift.js';
+export { createQuarryOre } from './quarry-ore.js';
+export {
+  ICE_CLIFF_DEFAULTS,
+  buildIceCliffSheet,
+  buildIceCliffSheetPaced,
+  buildIceHollow,
+  computeGridNormals,
+  createIceCliffField,
+  emitGridCell,
+  iceFacet,
+} from './ice-cliff.js';
+export { buildSnowDrift, iceBody, layIceBody } from './ice-block.js';
+export {
+  buildBurstIceBlocks,
+  buildFallenIceBlocks,
+  buildFrozenFigure,
+  buildFrozenFigures,
+  buildIceBlock,
+  buildIceFoot,
+  buildPressureRidgeBlocks,
+  buildPuddleIce,
+} from './ice-shards.js';
+export { ICE_CREVASSE_DEFAULTS, buildIceCrevasse, crevasseWallSkin } from './ice-crevasse.js';
+export {
+  FREEZE_SHEET_DEFAULTS,
+  ICE_FLOE_DEFAULTS,
+  buildFreezingSheet,
+  buildIceFloes,
+  freezeShareAt,
+  planFreezingWater,
+  planIceFloes,
+} from './ice-floes.js';
+export { planTalusStones } from './strata-talus.js';
+export {
+  OUTCROP_SEEDS,
+  OUTCROP_SHAPE,
+  SCREE_STONE_FORMS,
+  WORN_STONE_FOOT,
+  WORN_STONE_FORMS,
+  beddedOutcrop,
+  cragRock,
+  createCragLibrary,
+  createRockShapes,
+  fallenStone,
+  flatQuad,
+  jointed,
+  wornStone,
+} from './strata-rocks.js';
+export { MESA_CAP, MESA_CLIFF, buildMesaCap, buildMesaCliff } from './strata-mesa.js';
+export { drowning } from './earth-drowning.js';
+export { fileRowDecks } from './earth-decks.js';
+export { EARTH_FORM, bankRows, earthRowArrays, layEarthRows, layPosedRows, rampRows, ridgeRows } from './earth-forms.js';
+export { KNOLL, KNOLL_PROFILE, knollRings, layKnoll } from './knoll.js';
+export { GROUND_PATCH_DEFAULTS, GROUND_PATCH_KINDS, createGroundPatchData, drapeGroundPatch, scatterPatchBits } from './ground-drape.js';
+export { planStreamBanks } from './stream-banks.js';
+export { SPRING_COLOURS, SPRING_HEAD, planSpringRocks, planSprings, springFrame, springWetGround } from './stream-springs.js';
+export { LAND_TRAILS, LAND_TRAIL_MARKS, boundsOverlap, createLandTrails, rasterizeTrailMarks } from './land-trails.js';
+export { TREE_GROVE, planScatterInstances, planTreeGrove } from './scatter-instances.js';
+export { SUBSIDENCE_DEFAULTS, buildSubsidence, settleBuilder, settlePoint, subsidenceRotation } from './subsidence.js';
+export { STORM_WALL_DEFAULTS, stormWallArrays } from './storm-wall.js';
+export { CLOUD_BANK_DEFAULTS, cloudBankPuffs } from './cloud-bank.js';
+export { buildBrokenSlab } from './broken-slab.js';
+export { ICE_GLAZE, iceGlaze, iceRuns } from './ice-glaze.js';
+export { FALL_POOL, poolBank, poolReach } from './fall-pool.js';
+export { WATERFALL_SHAPE, fallReaches, waterfallArrays } from './waterfall.js';
+export { GROUND_CRACK_SHAPE, groundCrackArrays } from './ground-cracks.js';
+export { GROUND_FURROW, groundFurrowArrays } from './ground-furrows.js';
+export { createTableland, MELT_LOOK, mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
+export { MOUNTAIN_COVER, createMountainCover } from './mountain-cover.js';
+export { gradeTrailCells, gradedTrailHeight } from './trail-grade.js';
+export { WORN_TRAIL, wornTrailLine, wornTrailWidth } from './worn-trail.js';
+export { carvedOutcrop } from './carved-outcrop.js';
+export { CAP_NUMBERS, columnRock, joinRocks, jointedEnds } from './column-rock.js';
+export { FOOT_SCREE, footScree } from './foot-scree.js';
+export { STONE_NUMBERS, brokenRock, brokenSize, restStones } from '../broken-rock.js';
+export { faceAt, faceOpening } from './face-opening.js';

@@ -1,0 +1,474 @@
+---
+title: Lists
+---
+
+# What a world’s data may hold
+
+<!-- Made from the tables of the modules by scripts/world-lists.mjs (`make docs`): change it there. -->
+
+The lists behind [Make a world](../make-a-world.md): the fields of each row, the parts and their options, and the names there are.
+
+## Rows of data
+
+### A road
+
+In `roads`.
+
+| Field           | Holds                        | What it is                                   |
+| --------------- | ---------------------------- | -------------------------------------------- |
+| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, `[[x, z], ...]`, metres |
+| `name`          | words                        | for the map and the search                   |
+| `width`         | number                       | metres: 5 unless given                       |
+| `surface`       | `earth`, `cobbles`           | `earth` unless given                         |
+
+### A house
+
+In `houses`.
+
+| Field        | Holds                                                         | What it is                                                                           |
+| ------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `x` (needed) | number                                                        | where its middle stands, metres                                                      |
+| `z` (needed) | number                                                        | north is -z                                                                          |
+| `w`          | number                                                        | metres along the front: 9 to 12 unless given, a tower's 6.5                          |
+| `d`          | number                                                        | from front to back: 8 unless given                                                   |
+| `h`          | number                                                        | of the walls: by its storeys unless given                                            |
+| `storeys`    | number                                                        | 2 unless given, a tower's 5                                                          |
+| `rise`       | number                                                        | metres of the roof over the walls: 2.8 unless given                                  |
+| `rot`        | number                                                        | about the upright, radians: 0 faces towards +z; to the nearest road unless given     |
+| `wall`       | number                                                        | the walls' color, `0xrrggbb`                                                         |
+| `roof`       | number                                                        | the roof's                                                                           |
+| `seed`       | number                                                        | decides what the row leaves out                                                      |
+| `form`       | `gable`, `hip`, `flat`, `dome`, `tower`, `round`, `courtyard` | its shape, or a kind of house of your own by its name: `gable` or `hip` unless given |
+| `style`      | words                                                         | how it is built: `plaster` or `stone`, or one of the world's own `styles`            |
+| `kit`        | an object                                                     | more for the house kit's own spec: `party`, `shop`, `noBal`, `extra` ...             |
+
+### A lamp
+
+In `lamps`, or `lamps.list`.
+
+| Field        | Holds  | What it is                    |
+| ------------ | ------ | ----------------------------- |
+| `x` (needed) | number | where its post stands, metres |
+| `z` (needed) | number | north is -z                   |
+
+### A place
+
+In `places`.
+
+| Field           | Holds                                    | What it is                                                                                              |
+| --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `name` (needed) | words                                    | on the map and in the search                                                                            |
+| `x` (needed)    | number                                   | where it is, metres                                                                                     |
+| `z` (needed)    | number                                   | north is -z                                                                                             |
+| `kind`          | `city`, `landmark`, `district`, `region` | its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground |
+| `desc`          | words                                    | a line about it, on its card                                                                            |
+
+### A person
+
+In `people`, or `people.list`.
+
+| Field        | Holds                                                        | What it is                                                                                         |
+| ------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `x` (needed) | number                                                       | where they stand, metres                                                                           |
+| `z` (needed) | number                                                       | north is -z                                                                                        |
+| `name`       | words                                                        | what they are called: the search then finds them                                                   |
+| `rot`        | number                                                       | the way they face, radians: 0, as they are, faces +z                                               |
+| `walk`       | `[[x, z], ...]`                                              | the points they walk to and back from, `[[x, z], ...]`, stopping at each end                       |
+| `kind`       | `city`, `plain`, `camp`, `guard`, `mob`, `trooper`, `raider` | what people they are of, or one of your own by its name: `city` unless given                       |
+| `look`       | words                                                        | their clothes and cut of hair, by a name of the crowd's looks: as their people wear, else `walker` |
+| `skin`       | number                                                       | their skin's color, `0xrrggbb`                                                                     |
+| `hair`       | number                                                       | their hair's, never graying: they then go without a hood or a helmet                               |
+| `clothes`    | number                                                       | the main color of what they wear                                                                   |
+| `build`      | number                                                       | how broad, 1 for most                                                                              |
+| `size`       | number                                                       | how tall, 1 for most                                                                               |
+
+## Names to choose from
+
+### Kinds of places
+
+| Kind       | Called   |
+| ---------- | -------- |
+| `city`     | Town     |
+| `landmark` | Landmark |
+| `district` | Quarter  |
+| `region`   | Country  |
+
+### Trees
+
+In `trees.kinds`: `broadleaf`, `conifer`, `pine`, `cedar`, `cypress`, `willow`, `olive`, `fruitTree`, `acacia`, `thornTree`, `burntTree`.
+
+### Looks of people
+
+In `look` of a person. Of the cuts of hair one is drawn by chance; who has a `hair` color goes without the hood or the helmet.
+
+| Look             | Who   | Wears and carries                    | On the head           |
+| ---------------- | ----- | ------------------------------------ | --------------------- |
+| `walker`         | man   |                                      | parted, cropped, wavy |
+| `apron`          | woman | apron                                | bun, plait, hood      |
+| `hood`           | man   |                                      | hood                  |
+| `basket`         | woman | basket                               | plait, half tied, bun |
+| `sack`           | man   | sack                                 | curly, balding        |
+| `cap`            | man   | cap                                  | cropped               |
+| `soldier`        | man   | sword belt                           | helmet                |
+| `fur`            | man   |                                      | tail, shaggy          |
+| `finery`         | woman |                                      | bob, half tied, bun   |
+| `trooper`        | man   | sword belt, shortsword, round shield | helmet                |
+| `raider`         | man   | tulwar, leather shield               | hood                  |
+| `soldier bearer` | man   |                                      |                       |
+| `raider bearer`  | man   |                                      |                       |
+| `fur bearer`     | man   |                                      |                       |
+| `sapper`         | man   | sword belt, satchel, firewood        | ragged, helmet        |
+
+### Peoples
+
+In `kind` of a person, or of `people` for all of them. One of your own (`defineKind`, [Make a new kind](../make-a-new-kind.md)) stands beside these.
+
+| Kind      | Who they are     |
+| --------- | ---------------- |
+| `city`    | Townspeople      |
+| `plain`   | Country people   |
+| `camp`    | Soldiers in camp |
+| `guard`   | Guards           |
+| `mob`     | A mob            |
+| `trooper` | Troopers         |
+| `raider`  | Raiders          |
+
+### Colors and letters of the page
+
+Custom properties of a stylesheet, each with `--rw-` before it: `--rw-accent`.
+
+| Name      | Unless given                                                                       | What it is for                         |
+| --------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
+| `text`    | `#e9e2d0`                                                                          | names, headings and signs              |
+| `soft`    | `#d6cfbd`                                                                          | long text                              |
+| `dim`     | `#9fb0ab`                                                                          | what stands beside it                  |
+| `accent`  | `#62e6cb`                                                                          | what can be pressed                    |
+| `warm`    | `#ffb25a`                                                                          | what plays or warns                    |
+| `line`    | `rgba(140, 220, 205, 0.22)`                                                        | edges                                  |
+| `paper`   | `#0d181c`                                                                          | under a page, a panel or a sheet       |
+| `card`    | `rgba(255, 255, 255, 0.03)`                                                        | a card or chip on it                   |
+| `hover`   | `color-mix(in srgb, var(--rw-accent, #62e6cb) 8%, transparent)`                    | a card pointed at                      |
+| `button`  | `color-mix(in srgb, var(--rw-accent, #62e6cb) 13%, transparent)`                   | under a button                         |
+| `lit`     | `color-mix(in srgb, var(--rw-accent, #62e6cb) 28%, transparent)`                   | a button pointed at                    |
+| `field`   | `#18242a`                                                                          | where one writes or chooses            |
+| `ink`     | `#070d10`                                                                          | behind a picture that is not there yet |
+| `font`    | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif`       | all other letters                      |
+| `display` | `'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif` | names and headings                     |
+| `size`    | `14.5px`                                                                           | of long text; the rest follows it      |
+| `space`   | `10px`                                                                             | between cards                          |
+| `radius`  | `12px`                                                                             | of corners                             |
+
+## Parts of a world and their options
+
+In `createWorld`, each by its name: `false` for none, an object of these options, or a function that makes another. Left out it is the engine’s own; houses, lamps, films and a wiki are none unless given.
+
+### context
+
+`createRenderContext` of `rendering/gpu/context.js`.
+
+| Option                | What it is                                          |
+| --------------------- | --------------------------------------------------- |
+| `antialias`           | Hardware antialiasing on the drawing buffer.        |
+| `fov`                 | Vertical field of view in degrees.                  |
+| `near`                | Near clipping plane in world units.                 |
+| `far`                 | Far clipping plane in world units.                  |
+| `toneMapping`         | Renderer tone-mapping operator.                     |
+| `toneMappingExposure` | Renderer tone-mapping exposure.                     |
+| `rotationOrder`       | Camera Euler rotation order.                        |
+| `enabledLayers`       | Additional camera layers enabled alongside layer 0. |
+
+### workers
+
+`createWorldWorkers` of `rendering/world/world-workers.js`.
+
+| Option       | What it is                |
+| ------------ | ------------------------- |
+| `maxWorkers` | As `createPool` takes it. |
+
+### land
+
+`createWorldLand` of `rendering/world/world-land.js`.
+
+| Option        | What it is                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| `size`        | Side of the land in metres, round the origin.                                                       |
+| `heightAt`    | The ground's height, metres; hills round a level middle if not given.                               |
+| `hills`       | How high those hills are, metres; 0 for a plain.                                                    |
+| `keepLevel`   | Places `[x, z]`, besides the roads, round which they leave the ground level.                        |
+| `colorAt`     | Paints a point of the ground; `up` is 1 on the level and 0 on a cliff. Grass and rock if not given. |
+| `grass`       | The meadows, sRGB hex.                                                                              |
+| `rock`        | Where it is steep.                                                                                  |
+| `sand`        | The ground by the sea.                                                                              |
+| `shallows`    | The sea over its shallows.                                                                          |
+| `deep`        | The sea where it is deep.                                                                           |
+| `roadColours` | The colours of the roads and the grass beside them, as `createStreetSurfaces` takes them.           |
+| `sea`         | The height of a sea, metres; null for none.                                                         |
+| `bound`       | How far from the middle the visitor gets, metres; not quite to the land's edge if not given.        |
+| `seed`        | Decides what is left to chance; the world's own unless given.                                       |
+| `material`    | What the ground is drawn with, in the colours of its points.                                        |
+
+### houses
+
+`standHomes` of `rendering/world/world-homes.js`.
+
+| Option      | What it is                                                                             |
+| ----------- | -------------------------------------------------------------------------------------- |
+| `houses`    | How many along the roads, or rows of `HOME_FIELDS`.                                    |
+| `styles`    | The names of the styles there are, taken in turn; those of `HOME_STYLES` if not given. |
+| `walls`     | What the walls are given in turn, sRGB hex.                                            |
+| `roofs`     | What the roofs are given in turn, sRGB hex.                                            |
+| `seed`      | Decides what the rows leave out.                                                       |
+| `lamplight` | What the windows shine with at night, sRGB hex.                                        |
+| `materials` | Materials by the kit's kinds, over its own.                                            |
+
+### machines
+
+`standWorldMachines` of `rendering/world/world-machines.js`.
+
+| Option   | What it is                                                                  |
+| -------- | --------------------------------------------------------------------------- |
+| `list`   | Rows of `MACHINE_FIELDS` (machine-fields.js).                               |
+| `meshes` | A house kit's builders and instanced meshes, for the world's own materials. |
+
+### lamps
+
+`standWorldLamps` of `rendering/world/world-lamps.js`.
+
+| Option  | What it is                                                             |
+| ------- | ---------------------------------------------------------------------- |
+| `list`  | Where they stand: rows of `LAMP_FIELDS`. Along the roads unless given. |
+| `every` | Metres of road from one to the next, on its two sides in turn.         |
+| `color` | Of their light, sRGB hex.                                              |
+| `light` | How brightly the ground is lit under one.                              |
+| `reach` | Metres its light goes.                                                 |
+| `iron`  | The colors of the posts and the burners.                               |
+
+### trees
+
+`standWorldTrees` of `rendering/world/world-trees.js`.
+
+| Option    | What it is                                                            |
+| --------- | --------------------------------------------------------------------- |
+| `size`    | Side of the land they stand on, round the origin.                     |
+| `count`   | How many trees.                                                       |
+| `kinds`   | Names of `WORLD_TREES`; those beside each other in the list mix most. |
+| `clearAt` | Whether a tree may stand there.                                       |
+| `seed`    | Decides what is left to chance; the world's own unless given.         |
+
+### people
+
+`standWorldPeople` of `rendering/world/world-people.js`.
+
+| Option         | What it is                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.         |
+| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                         |
+| `clothes`      | Colours of their clothes.                                                                |
+| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own. |
+| `clearAt`      | Whether one may stand there.                                                             |
+| `seed`         | Decides what is left to chance; the world's own unless given.                            |
+| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                          |
+| `createCrowds` | Another maker of crowds.                                                                 |
+
+### sky
+
+`createWorldSky` of `rendering/world/world-sky.js`.
+
+| Option       | What it is                                                                       |
+| ------------ | -------------------------------------------------------------------------------- |
+| `hour`       | The hour it opens at, 0 to 24.                                                   |
+| `dayMinutes` | How long a day of the world lasts; 0 lets the hour stand still.                  |
+| `weather`    | What the space has where it says nothing itself; `false` for a sky always clear. |
+| `clouds`     | How finely the clouds are drawn; `setClouds` changes it.                         |
+| `wind`       | As `createWind` takes it.                                                        |
+| `palette`    | Colours over `DEFAULT_SKY_PALETTE` (rendering/sky/day-cycle-defaults.js).        |
+| `day`        | More for `createDayCycle`: `orbit`, `lighting`, `shadow`, `defaultRidges` ...    |
+| `seed`       | Decides what is left to chance; the world's own unless given.                    |
+
+### picture
+
+`createWorldPicture` of `rendering/world/world-picture.js`.
+
+| Option  | What it is                             |
+| ------- | -------------------------------------- |
+| `light` | Fewer and smaller passes, for a phone. |
+| `grade` | Over `WORLD_GRADE`.                    |
+| `bloom` | Over `WORLD_BLOOM`.                    |
+| `post`  | More for `createPostProcessing`.       |
+
+### quality
+
+`createWorldQuality` of `rendering/world/world-quality.js`.
+
+| Option     | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`     | Under which the visitor's choice is kept in the browser.                                                                                                                                                                                                                                                                                                                                                                                    |
+| `level`    | The level it holds, whatever the device; without it the level fits itself.                                                                                                                                                                                                                                                                                                                                                                  |
+| `levels`   | Over `QUALITY_LEVELS`, level by level.                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `phone`    | Over `PHONE_LEVELS`, level by level.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `ladder`   | How Automatic goes between Medium and High, one part of the picture at a time. `steps`: parts of the world's own, with what each gains and loses, or others in place of those of `PHONE_STEPS` and `DESK_STEPS` by the same name; their figures come to `onLevel`. `order`: the parts to give back first; `pin`: the setting a part keeps; `opensWithin`: the megabytes over Medium a page may open with; false for the three levels alone. |
+| `idle`     | The names of the parts with nothing to give up where the visitor is now.                                                                                                                                                                                                                                                                                                                                                                    |
+| `device`   | What it is shown on, as `readDevice` tells it; read from the browser unless given.                                                                                                                                                                                                                                                                                                                                                          |
+| `onChange` | Told of the level drawn at and of a new suggestion.                                                                                                                                                                                                                                                                                                                                                                                         |
+
+### visitor
+
+`createWalkAndFly` of `motion/walk-and-fly.js`.
+
+| Option     | What it is                                                                       |
+| ---------- | -------------------------------------------------------------------------------- |
+| `orbit`    | What `createOrbitCamera` gave.                                                   |
+| `pace`     | Settings for `createPlayer` over `VISITOR_PACE`.                                 |
+| `onChange` | Told whenever the visitor sets off, changes between flying and walking, or ends. |
+| `onKey`    | The page's own keys, heard first; `true` for one it has dealt with.              |
+| `root`     | Where the stick and the buttons are put; the page's body unless given.           |
+
+### sound
+
+`createWorldSound` of `runtime/sound/world-sound.js`.
+
+| Option       | What it is                                                                                                                              |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `surfaceAt`  | What a foot falls on there, a name `footstep` knows; earth unless given.                                                                |
+| `also`       | More of the place's own, four times a second: `low` 1 on the ground and 0 high up, `town` how near the houses are, `dry` 0 in the rain. |
+| `soundscape` | More for `createSoundscape`.                                                                                                            |
+
+### films
+
+`createWorldFilms` of `rendering/world/world-films.js`.
+
+| Option  | What it is                                                                                                                                                                                                         |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `films` | Each its name; the place its rows are measured from, at the ground's height there; the camera's rows `[second, x, y, z, lookX, lookY, lookZ, cut?, lens?]` (`cameraKeyAt`); its lines, from which second to which. |
+| `words` | What is said round a film, in the world's language.                                                                                                                                                                |
+| `mount` | What the lines of a film are put into; the page's body unless given.                                                                                                                                               |
+
+### title
+
+`createTitlePage` of `runtime/loading/title-page.js`.
+
+| Option     | What it is                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `title`    | The world's name.                                                                                             |
+| `over`     | A small line over it.                                                                                         |
+| `sub`      | A line under it.                                                                                              |
+| `links`    | Smaller links under the ways.                                                                                 |
+| `backdrop` | Draws on a canvas behind the words and gives back what ends it; without it the title stands on `--tt-ground`. |
+| `onChoose` | Called in the visitor's own click, which is when a page may begin sound or fill the screen.                   |
+| `onFail`   | Called when a way failed; a text it gives is what the visitor reads.                                          |
+| `fadeMs`   | How long it takes to go, milliseconds.                                                                        |
+| `mount`    | What it is put into; the page's body unless given.                                                            |
+
+### map
+
+`createWorldMap` of `rendering/maps/world-map.js`.
+
+| Option       | What it is                                                                                                                                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atlas`      | The sheet of a world of several lands (`rendering/maps/map-world-sheet.js` paints one): its size in its own units, its painting `(context, view)`, its legend's rows and a line over them, and what readies it ahead of time. |
+| `legend`     | The rows of a land's legend, `{ id, label, group, note, only }`: `only` the id of the one land that has it.                                                                                                                   |
+| `legendMore` | Rows after them, with their heading; each is switched on when its land's legend is first written.                                                                                                                             |
+| `shadeOf`    | The colour of a baked land's sheet at a point of its grid: with it the legend shows swatches of the ground.                                                                                                                   |
+| `groups`     | The list's groups (`rendering/maps/map-list.js`), in place of those by `group` or kind.                                                                                                                                       |
+| `listWords`  | Over `PLACE_LIST_WORDS`.                                                                                                                                                                                                      |
+| `words`      | What the map says, in the world's language.                                                                                                                                                                                   |
+| `sheet`      | More for `paintLandSheet`: marks, figures, works.                                                                                                                                                                             |
+| `hooks`      | Rules of `createMapPanel` in place of the map's own (`spot`, `selectionOf`, `go`, `hereLand` ...); `goTo` and `show` likewise for a row of the list.                                                                          |
+| `drawGlyph`  | Draws a glyph by its name, for a world with some of its own.                                                                                                                                                                  |
+| `font`       | The sheets' letters.                                                                                                                                                                                                          |
+| `key`        | The key that opens and shuts it, as `KeyboardEvent.code` writes it.                                                                                                                                                           |
+| `mini`       | The small map in the corner: made, not made, or the page's own canvas. The page's style may set its width (`--wm-mini`) and how far below the top it stands (`--wm-mini-top`).                                                |
+| `read`       | Opens a place's article; without it there is no such button.                                                                                                                                                                  |
+| `hasArticle` | Whether a place has one: all have unless told.                                                                                                                                                                                |
+| `travel`     | Takes the visitor there; the visitor's own `arrive` unless given. Without either, nothing offers a way.                                                                                                                       |
+
+### search
+
+`createWorldSearch` of `runtime/search/world-search-page.js`.
+
+| Option          | What it is                                                                                                                                                                                                                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `entries`       | What can be found: a name, what it is, and where: `x` and `z`, or `spots` for what stands in more places than one, each with the name of its place. `aliases` find it too, a higher `rank` puts it before its likes. Further fields are the world's own and come back in `travel`. |
+| `travel`        | Takes the visitor there instead. The line is shown when its promise has come true; one that comes to `false` says the arrival later by `arrived` (after a page of its own was loaded, say).                                                                                        |
+| `key`           | The sign that opens it, as `KeyboardEvent.key` writes it.                                                                                                                                                                                                                          |
+| `anotherKey`    | The key for another place of the same name; R unless given.                                                                                                                                                                                                                        |
+| `button`        | The page's own button; `true` makes one at the top left, `false` none.                                                                                                                                                                                                             |
+| `bannerSeconds` | How long the line of the arrival is shown.                                                                                                                                                                                                                                         |
+| `keep`          | The world's name in the tab's storage: the places seen are remembered over a new load.                                                                                                                                                                                             |
+| `placeOf`       | Tells places apart: forty people of one camp are one place.                                                                                                                                                                                                                        |
+| `limit`         | Names listed at once.                                                                                                                                                                                                                                                              |
+| `words`         | `WORLD_SEARCH_WORDS` and the words of `createWorldSearchBox`.                                                                                                                                                                                                                      |
+
+### wiki
+
+`createWorldWiki` of `runtime/wiki/world-wiki.js`.
+
+| Option     | What it is                                                                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kinds`    | The kinds of articles there are.                                                                                                             |
+| `articles` | Its articles. `place` is where one is, `{ x, z }` or the name of one of the `places`; one that is called as a place is there without a word. |
+| `site`     | The world's name, over the lists.                                                                                                            |
+| `key`      | The key that opens it, as `KeyboardEvent.code` writes it.                                                                                    |
+| `load`     | Fetches the articles' texts, once.                                                                                                           |
+| `lists`    | The lists of each kind.                                                                                                                      |
+| `rows`     | What stands under an article.                                                                                                                |
+| `show`     | What of an article is left out.                                                                                                              |
+| `actions`  | More buttons on an article.                                                                                                                  |
+| `targets`  | What else a link may lead to.                                                                                                                |
+| `follow`   | Follows such a link.                                                                                                                         |
+| `parts`    | Parts of its page in place of the engine's.                                                                                                  |
+| `words`    | Its words.                                                                                                                                   |
+| `theme`    | Its colors and letters.                                                                                                                      |
+| `language` | The language's code.                                                                                                                         |
+| `base`     | The site's path, for plain addresses.                                                                                                        |
+| `address`  | A router of the world's own.                                                                                                                 |
+
+### settings
+
+`createSettings` of `runtime/pages/settings-panel.js`.
+
+| Option     | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rows`     | The settings, in order. `name` is what the visitor reads, `note` the smaller line under it, or a function of the value that writes one. The world's value is asked for by `get` and told by `set`; a row without `get` holds its own, from `start`, and may still have a `set` to hear of it. `keep` remembers it under that name. `fixed` says that it cannot be set just now, by `true` or by the reason, which takes the note's place. A `slider` has `min`, `max` and `step`; a `choice` its `choices`, words or `{ value, name }`, or a function that gives them; a `button` its words `button` and `press`. |
+| `title`    | Its heading.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `sub`      | A line under the heading.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `key`      | The key that opens and shuts it, as `KeyboardEvent.code` writes it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `onChange` | Called after the visitor set a row.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `frame`    | A panel of the page's own, in place of `createPanelFrame`'s: `{ body, isOpen, open, close, dispose }`; it calls `sync()` when it opens.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+
+### controls
+
+`createControlsPanel` of `runtime/pages/key-guide.js`.
+
+| Option     | What it is                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| `controls` | Line by line; the keys of `createWalkAndFly`, or what a finger does on a device that has only fingers, unless given. |
+| `title`    | Its heading.                                                                                                         |
+| `key`      | The key that opens and shuts it, as `KeyboardEvent.code` writes it.                                                  |
+| `frame`    | A panel of the page's own, in place of `createPanelFrame`'s: `{ body, isOpen, open, close, dispose }`.               |
+
+### guide
+
+`createKeyGuide` of `runtime/pages/key-guide.js`.
+
+| Option   | What it is                                                                        |
+| -------- | --------------------------------------------------------------------------------- |
+| `keys`   | The keys and what they do, line by line.                                          |
+| `corner` | Whether it stands at the bottom left of `root`; else it flows with what is there. |
+| `label`  | Its name for a screen reader.                                                     |
+
+### buttons
+
+`createPageButtons` of `runtime/pages/page-buttons.js`.
+
+| Option    | What it is                                                                                                                                                              |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `buttons` | From the top down: the name a screen reader says and a pointer shows, the sign as the `d` of an SVG path in a square of 24, what it does, and the key that does it too. |
+
+### warm
+
+`createShaderWarmup` of `rendering/loading/shader-warmup.js`.
+
+| Option           | What it is                                                 |
+| ---------------- | ---------------------------------------------------------- |
+| `pollIntervalMs` | Milliseconds between checks of the programs still linking. |

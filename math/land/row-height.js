@@ -1,0 +1,45 @@
+/**
+ * The height of a surface laid in rows of points, as a mesh is made of them: what a body on heaped earth, a ramp or a bank stands on.
+ * @module
+ */
+
+// The height at (x, z) on the triangle of three points, or -Infinity off it.
+function onTriangle(first, second, third, x, z) {
+  const ux = second[0] - first[0],
+    uz = second[2] - first[2],
+    vx = third[0] - first[0],
+    vz = third[2] - first[2],
+    px = x - first[0],
+    pz = z - first[2],
+    area = ux * vz - uz * vx;
+  if (area === 0) return -Infinity;
+  const u = (px * vz - pz * vx) / area,
+    v = (ux * pz - uz * px) / area;
+  return u < -1e-9 || v < -1e-9 || u + v > 1 + 1e-9 ? -Infinity : first[1] + u * (second[1] - first[1]) + v * (third[1] - first[1]);
+}
+
+/**
+ * The highest a surface laid in rows of points stands at (x, z), or -Infinity where it does not reach: each quad between two rows as the two
+ * triangles from its first corner across, which is how such rows are drawn (geometry/land/earth-forms.js). The points are read as they are now.
+ * @param {number[][][]} rows - Rows of as many points each, `[x, y, z]`.
+ * @param {number} x Metres.
+ * @param {number} z
+ * @returns {number} Metres.
+ */
+export function rowsTop(rows, x, z) {
+  let best = -Infinity;
+  for (let i = 0; i + 1 < rows.length; i++) {
+    const near = rows[i],
+      far = rows[i + 1];
+    for (let j = 0; j + 1 < near.length; j++) {
+      const a = near[j],
+        b = near[j + 1],
+        c = far[j + 1],
+        d = far[j];
+      if (Math.min(a[0], b[0], c[0], d[0]) > x || Math.max(a[0], b[0], c[0], d[0]) < x) continue;
+      if (Math.min(a[2], b[2], c[2], d[2]) > z || Math.max(a[2], b[2], c[2], d[2]) < z) continue;
+      best = Math.max(best, onTriangle(a, b, c, x, z), onTriangle(a, c, d, x, z));
+    }
+  }
+  return best;
+}

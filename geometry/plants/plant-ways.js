@@ -1,0 +1,177 @@
+/**
+ * The ways a builder plants with a list of plants (`createPlantList`, `geometry/plants/plant-garden.js`): a hedge along a line, ivy up a wall, a
+ * creeper hanging down one, a bush in flower in a bed, a small tree. Worker-safe.
+ * @module
+ */
+import { dim } from '../../math/numbers/color.js';
+import { TAU, lerp } from '../../math/numbers/scalar.js';
+import { TRS } from '../primitives.js';
+
+const HEDGE_LONG = 1.9, // metres of a hedge one clipped plant fills, and the breadth and height it stands at as grown
+  HEDGE_WIDE = 1.1,
+  HEDGE_TALL = 1.12,
+  IVY_TALL = 2.2, // metres one ivy climbs, and how much higher the next is rooted on a wall taller than that
+  IVY_STEP = 1.6;
+/** The tone of a plant that keeps its own colours. */
+export const AS_GROWN = Object.freeze([1, 1, 1]);
+
+/**
+ * Lays a clipped hedge along a line.
+ * @param {(name: string, tone: number[], matrix: import('three').Matrix4) => void} plant - Takes each length of it.
+ * @param {[number, number]} from - x and z of one end.
+ * @param {[number, number]} to - And of the other.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.ground - Metres of the ground's height.
+ * @param {number[][]} [o.tones=[AS_GROWN]] - What to multiply its colours by, one after another along it.
+ * @param {number} [o.wide=0.62] - Metres.
+ * @param {number} [o.tall=0.6] - Metres.
+ */
+export function hedgeAlong(plant, [ax, az], [bx, bz], { ground, tones = [AS_GROWN], wide = 0.62, tall = 0.6 }) {
+  const long = Math.hypot(bx - ax, bz - az),
+    size = wide / HEDGE_WIDE,
+    lengths = Math.max(1, Math.round(long / (HEDGE_LONG * size))),
+    turn = Math.atan2(-(bz - az), bx - ax);
+  for (let i = 0; i < lengths; i++) {
+    const t = (i + 0.5) / lengths,
+      x = ax + (bx - ax) * t,
+      z = az + (bz - az) * t;
+    plant(
+      'clipped',
+      tones[Math.floor(t * tones.length)],
+      TRS(x, ground(x, z) - 0.04, z, size, tall / HEDGE_TALL, size, turn + (i % 2 ? Math.PI : 0)),
+    );
+  }
+}
+
+/**
+ * Where the plants of an ivy stand that has climbed a wall: one above another, a hand's breadth aside.
+ * @param {[number, number, number]} at - Where it is rooted, at the wall's foot.
+ * @param {number} turn - The way the wall faces, radians.
+ * @param {number} high - Metres it has climbed.
+ * @param {number} [wide=1] - Its breadth, as a share of one plant's own.
+ * @returns {Generator<import('three').Matrix4>} One shared matrix after another: use each at once.
+ */
+export function* climbing([x, y, z], turn, high, wide = 1) {
+  for (let up = 0, i = 0; up < Math.max(0.1, high - 0.7); up += IVY_STEP, i++) {
+    const aside = i ? 0.3 * Math.sin(turn * 7 + x * 3 + i * 2.4) * wide : 0,
+      size = wide * (1 - i * 0.08),
+      tall = Math.min(1.12, Math.max(0.5, (high - up) / IVY_TALL));
+    yield TRS(x + Math.cos(turn) * aside, y + up - 0.03, z - Math.sin(turn) * aside, size, tall, size, turn);
+  }
+}
+
+/**
+ * Plants ivy up a wall, as {@link climbing} has it.
+ * @param {(name: string, tone: number[], matrix: import('three').Matrix4) => void} plant - Takes each plant.
+ * @param {[number, number, number]} at - Where it is rooted, at the wall's foot.
+ * @param {number} turn - The way the wall faces, radians.
+ * @param {number} high - Metres it has climbed.
+ * @param {object} [o]
+ * @param {number} [o.wide=1] - Its breadth, as a share of one plant's own.
+ * @param {number[]} [o.tone=AS_GROWN] - What to multiply its colours by.
+ */
+export function ivyUp(plant, at, turn, high, { wide = 1, tone = AS_GROWN } = {}) {
+  for (const m of climbing(at, turn, high, wide)) plant('ivy', tone, m);
+}
+
+/**
+ * Hangs a creeper down a wall's face.
+ * @param {(name: string, tone: number[], matrix: import('three').Matrix4) => void} plant - Takes each plant.
+ * @param {[number, number, number]} at - Where it comes over the wall.
+ * @param {number} turn - The way the wall faces, radians.
+ * @param {number} drop - Metres it hangs.
+ * @param {object} [o]
+ * @param {number} [o.wide=1] - Its breadth, as a share of one plant's own.
+ * @param {number[]} [o.tone=AS_GROWN] - What to multiply its colours by.
+ */
+export function hangDown(plant, [x, y, z], turn, drop, { wide = 1, tone = AS_GROWN } = {}) {
+  for (let down = 0, i = 0; down < Math.max(0.1, drop - 0.4); down += 0.85, i++) {
+    const aside = i ? 0.1 * Math.sin(x * 5 + z * 3 + i * 2.4) : 0,
+      tall = Math.min(1.3, Math.max(0.5, (drop - down) / 1.1));
+    plant('trailer', tone, TRS(x + Math.cos(turn) * aside, y - down, z - Math.sin(turn) * aside, wide, tall, wide, turn));
+  }
+}
+
+/**
+ * Sets a bush in a flower bed, and its flowers over it if it is in flower.
+ * @param {(name: string, tone: number[], matrix: import('three').Matrix4) => void} plant - Takes the bush and its flowers.
+ * @param {[number, number, number]} at - Its foot.
+ * @param {object} o
+ * @param {number[]} o.leaf - What to multiply its leaves' colours by.
+ * @param {number[] | null | false} [o.flower=null] - The colour of its flowers; none where it has none.
+ * @param {number} o.wide - Metres.
+ * @param {number} o.tall - Metres.
+ * @param {number} [o.turn=0] - Radians.
+ */
+export function bedPlant(plant, [x, y, z], { leaf, flower = null, wide, tall, turn = 0 }) {
+  plant('bush', leaf, TRS(x, y, z, wide, tall, wide, turn));
+  if (flower) plant('blossom', flower, TRS(x, y, z, wide, tall, wide, turn));
+}
+
+/**
+ * A head of leaves in a small tree: where its foot is, how wide and how tall it is in metres, and the heading from the trunk to it.
+ * @typedef {{ foot: [number, number, number], across: number, tall: number, out: number }} LeafHead
+ */
+
+/**
+ * Plants a small garden tree: a trunk that leans a little and divides into limbs, and at each limb's end a head of leaves of its own
+ * size and tone, so that its crown is broken as a real one's is.
+ * @param {(name: string, tone: number[], matrix: import('three').Matrix4) => void} plant - Takes each head of leaves.
+ * @param {(matrix: import('three').Matrix4, shade: number) => void} limb - Takes each limb, as the place of a tapered post a metre high and
+ *   one through with its foot at the origin, and how light its bark is.
+ * @param {[number, number, number]} at - Its foot.
+ * @param {object} o
+ * @param {number} o.trunk - Metres to where its limbs begin.
+ * @param {number} o.crown - Metres across, about.
+ * @param {number[]} o.leaf - What to multiply its leaves' colours by.
+ * @param {() => number} o.rng - Its own stream.
+ * @param {typeof TRS} [o.transform=TRS] - Makes a matrix.
+ * @returns {LeafHead[]} Its heads of leaves, so that what hangs in the tree (`onLeaves`) hangs on them.
+ */
+export function gardenTree(plant, limb, [x, y, z], { trunk, crown, leaf, rng, transform = TRS }) {
+  const lean = lerp(0.05, 0.17, rng()),
+    turn = rng() * TAU,
+    girth = 0.1 + crown * 0.05,
+    // a limb from a point by its heading and tilt; returns where it ends
+    grow = (from, yaw, tilt, length, thick, shade) => {
+      limb(transform(from[0], from[1], from[2], thick, length, thick, yaw, tilt), shade);
+      const out = Math.sin(tilt) * length;
+      return [from[0] + Math.sin(yaw) * out, from[1] + Math.cos(tilt) * length, from[2] + Math.cos(yaw) * out];
+    },
+    limbs = 4 + Math.floor(rng() * 3),
+    heads = [];
+  grow([x, y, z], turn, lean, trunk * 1.12, girth, 1);
+  for (let i = 0; i < limbs; i++) {
+    const up = trunk * (0.66 + (0.34 * (i + rng() * 0.5)) / limbs),
+      from = [x + Math.sin(lean) * Math.sin(turn) * up, y + Math.cos(lean) * up, z + Math.sin(lean) * Math.cos(turn) * up],
+      end = grow(
+        from,
+        turn + i * 2.4 + rng() * 0.7,
+        lerp(0.35, 1, rng()),
+        crown * lerp(0.4, 0.8, rng()),
+        girth * 0.5,
+        lerp(0.9, 1.1, rng()),
+      ),
+      head = crown * lerp(0.6, 1.15, rng()),
+      // a head of leaves hangs about its limb's end, its foot below it
+      foot = [end[0], end[1] - head * 0.36, end[2]],
+      tone = dim(leaf, lerp(0.82, 1.16, rng())),
+      tall = head * lerp(0.62, 0.92, rng());
+    plant('bush', tone, transform(...foot, head, tall, head, rng() * TAU));
+    heads.push({ foot, across: head, tall, out: Math.atan2(end[0] - x, end[2] - z) });
+  }
+  return heads;
+}
+
+/**
+ * Finds a place on the outside of a head of leaves, where a fruit hangs half among them.
+ * @param {LeafHead} head - One that `gardenTree` gave.
+ * @param {number} turn - Radians round it from the side that looks away from the trunk.
+ * @param {number} up - How far up it, 0 at its foot and 1 at its top. A grown bush is widest up to its middle and draws in above.
+ * @returns {[number, number, number]} The place.
+ */
+export function onLeaves({ foot, across, tall, out }, turn, up) {
+  const reach = across * (up < 0.5 ? 0.46 : lerp(0.46, 0.14, (up - 0.5) * 2)),
+    yaw = out + turn;
+  return [foot[0] + Math.sin(yaw) * reach, foot[1] + up * tall, foot[2] + Math.cos(yaw) * reach];
+}

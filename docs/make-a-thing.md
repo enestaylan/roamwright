@@ -1,0 +1,529 @@
+---
+title: Make a thing
+---
+
+# Make a thing
+
+Furniture, vessels, the small things that lie on them, lamps, market stalls, tents, loose rock and dead trees are made from parts, as tools are. This page builds one by its name, changes it, sets it down in a room or out of doors, lights it, furnishes a whole room by its use, pitches a camp, lays out rock and fallen trees, and makes a kind of your own. [Make a new kind](make-a-new-kind.md) has the rules every part keeps.
+
+## Build one by its name
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+
+const into = new GeometryBuilder();
+buildThing(into, 'table', { wide: 2, wood: 0x3c2a1e, wear: 0.8 }); // a long, dark, worn table
+buildThing(into, 'chair', { back: { filled: 'panel' }, seat: { thick: 0.05 } }); // another back, a thicker seat
+buildThing(into, 'chest', { lid: { open: 1.4 }, bands: null }); // open, and with no iron on its box
+const furniture = into.build();
+```
+
+A word goes to every part that takes it, unless the kind's recipe has fixed it for one (a cork is no wider for a wider jar); a part's own name with words in braces changes that part alone, and `null` leaves it out. Seats and beds take `high` as the height one sits or lies at. Things stand with their foot at the origin, y up, their front to +z. `at` stands one elsewhere, `seed` makes another of the same kind, `detail` is 0 near, 1 and 2 farther off, and `size` makes the whole larger or smaller.
+
+| What for                | Names                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| To sit and to eat       | `table`, `roundTable`, `trestleTable`, `desk`, `counter`, `bench`, `curvedBench`, `stoneBench`, `settle`, `stool`, `chair`, `elbowChair`, `armchair`, `throne`, `stoneThrone`, `foldingStool`, `foldingChair`                                                                                                                                                                                                                                      |
+| To keep things in       | `shelves`, `openShelves`, `bookcase`, `cupboard`, `chestOfDrawers`, `chest`, `openChest`, `coffer`, `crate`, `pantry`, `bottleRack`, `scrollRack`                                                                                                                                                                                                                                                                                                  |
+| To sleep in             | `bed`, `bunk`, `cot`, `bedroll`, `stretcher`, `laidStretcher` (its `body.neck` is where a `head` goes)                                                                                                                                                                                                                                                                                                                                             |
+| To eat and to pour from | `jar`, `amphora`, `jug`, `bottle`, `flask`, `cup`, `tankard`, `goblet`, `bowl`, `dish`, `plate`, `basin`, `pan`, `cauldron`, `bucket`, `barrel`, `basket`, `brokenJar`                                                                                                                                                                                                                                                                             |
+| To lie about            | `book`, `openBook`, `books`, `scroll`, `papers`, `clayTablet`, `scribers`, `inkwell`, `loaf`, `roll`, `cheese`, `fish`, `roastFowl`, `slicedMeat`, `apple`, `onion`, `fruitBowl`, `jars`, `fruitBox`, `rug`, `tableCloth`, `foldedCloth`, `droppedCloth`, `pitBoard`, `counters`, `sack`, `lyingSack`, `firewood`, `logBasket`, `fishSpine`, `satchel` (open, with room in its mouth for what sticks out), `card`, `cardSpill`, `doll`, `ragBeast` |
+| To give light           | `candle`, `dishCandle`, `candlestick`, `candelabra`, `oilLamp`, `lampStand`, `lantern`, `torch`, `poleTorch`, `brazier`, `tallBrazier`, `columnBrazier`, `censer`; on a wall `wallLantern`, `wallTorch`, `wallCresset`, `wallSconce`, `crystalSconce`; on a `chain` `hangingLantern`, `hangingLamp`                                                                                                                                                |
+| Out of doors            | `stall`, `marketShade`, `grill`, `skewer`, `ridgeTent`, `wallTent`, `hearth`, `cookfire`, `logSeat`, `choppingBlock`, `woodpile`, `fallenTent`                                                                                                                                                                                                                                                                                                     |
+| In a farmyard           | `well`, `trough` (of `'stone'` or `'wood'`), `strawBale` (`round` or not), `straw` over a floor                                                                                                                                                                                                                                                                                                                                                    |
+| In a hall and a tomb    | `armsRack` (`arms: { tools: [['sword'], ['daggers', 'knife']] }`, a row of names for each rail in `frame: { hung }`), `pegRail`, `shield`, `looseTool` (any `tool` by its name, lying, or it `leans`), `practicePost`, `fireplace` (`beam: 0x4a3826` for a mantel of wood), `stoneCoffin`                                                                                                                                                          |
+| Rock                    | `boulder`, `rock`, `slab`, `standingStone`, `rubble`, `scree`, `cairn`, `stoneRing`, `crag`, `rockFace`                                                                                                                                                                                                                                                                                                                                            |
+| What grew               | `stump`, `snappedStump`, `deadTree`, `leafTree`, `snag`, `fallenTree`, `driftwood`, `root`, `mushroom`, `mushrooms`                                                                                                                                                                                                                                                                                                                                |
+| Cloth and rope          | `curtain`, `doorCurtain`, `tapestry`, `wallBanner`, `wallPegs`, `banner`, `standingBanner`, `standard`, `flagpole`, `clothesline`, `bunting`, `canopy`, `coveredGoods`, `bundle`, `packedBedroll`, `shroud`, `netRack`, `netHeap`, `ropeCoil`, `noose`, `tassel`                                                                                                                                                                                   |
+| The dead                | `skull`, `beastSkull`, `bone`, `ribs`, `skeleton`, `standingSkeleton` (a great beast on two legs, put up again), `carcass`, `strewnBones`, `boneHeap`, `grave`                                                                                                                                                                                                                                                                                     |
+| Ruins                   | `brokenWall`, `brokenCorner`, `houseShell`, `footings`, `column`, `brokenColumn`, `fallenColumn`, `holeThrough`                                                                                                                                                                                                                                                                                                                                    |
+
+A builder of your own takes everything in one mesh. A table of them by stuff (`{ wood, metal, cloth, stone }`), as a room and a house kit have, takes each stuff in its own. What glows, a lantern's panes and a fire's coals, goes to `flame` in such a table, and leaves to `leaf`; both go with the cloth where there is none.
+
+## Several as one
+
+An armful, a load on a back, a laid table or a hoard is a list of rows, each a thing or a tool with its place. `buildGroup` builds them into one mesh and gives back the joints of each.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildGroup } from 'roamwright/geometry/props/thing-group.js';
+
+const load = new GeometryBuilder();
+buildGroup(load, [
+  { thing: 'droppedCloth', wide: 0.34, high: 0.17, cloth: 0x8c2f3a },
+  { thing: 'pan', at: [0, 0.12, 0.05], turn: 2.6, tip: 0.3, wide: 0.18 },
+  { tool: 'axe', at: [0.2, -0.1, -0.1], towards: [0, 1, 0], roll: Math.PI / 2 }, // `towards` is the way its working end points
+  { tool: 'sword', at: [-0.2, 0.4, -0.1], towards: [0.4, -1, 0], sheathed: true },
+]);
+```
+
+A row's `at`, `turn`, `tip`, `roll` and `size` place it; every other word is told to the thing or the tool.
+
+## Set it down in a room
+
+`furnish` works out from a thing's shape what it does to the room: where nobody can walk, what light it keeps out, and where its tops are, for people to lay their arms on. A kind of your own has all this too, with nothing to say about it.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnish } from 'roamwright/geometry/rooms/furnish.js';
+
+const room = startRoom('study', { x: 0, z: 0 });
+const table = furnish(room, 'table', { x: 1, z: -0.5, yaw: Math.PI / 2 });
+furnish(room, 'candlestick', { on: table.board.top, x: 0.4 }); // on its board, 0.4 m along it
+furnish(room, 'chair', { x: 0.3, z: -0.5, yaw: Math.PI / 2 });
+```
+
+What it gives back are the joints of the thing's parts, and `on` takes any of them. A thing on another bars nobody, nor does what is low or narrow enough to step round; `bars` says it for one thing.
+
+A room that is only seen from across it, or is one of hundreds, is made coarser as a whole: `startRoom('study', { x: 0, z: 0 }, { detail: 1 })`. A thing's own `detail` goes before the room's.
+
+## Light it
+
+A room's kit has `lamp`: it sets down what burns as `furnish` sets down any thing, draws its flame and lights the room from it. Its kind says how large the flame is and how far it shines; `lit`, `light`, `flameSize` and `tint` say it for one.
+
+```js
+import { furnish } from 'roamwright/geometry/rooms/furnish.js';
+import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
+
+const { startRoom, lamp } = createRoomKit();
+const room = startRoom('cellar', { x: 0, z: 0 });
+const table = furnish(room, 'table', { z: 1 });
+lamp(room, 'candlestick', { on: table.board.top, x: 0.3 });
+lamp(room, 'wallTorch', { x: 2, y: 1.8, z: -3 }); // its back to a wall behind it
+lamp(room, 'hangingLamp', { y: 2, ceiling: 3 }); // its chain goes up to the ceiling
+lamp(room, 'brazier', { x: -2, lit: false });
+```
+
+Any thing with a joint `flame` is a lamp. Out of a room, `flamesOf(joints)` (`geometry/props/craft.js`) tells where its flames are, for a flame and a light of your own.
+
+## Out of doors
+
+`standOnGround` stands a thing in a house kit's builders with the shade on the ground that a room's own light would give it. `tilt` leans it to its front, radians: a sunk statue, a log that lies down a slope.
+
+```js
+import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
+
+standOnGround(kit, 'stall', { x: 4, z: 2, yaw: 0.2 });
+standOnGround(kit, 'barrel', { x: 6, z: 2.4 });
+standOnGround(kit, 'crate', { x: 6.8, z: 2.2, case: { shut: false }, lid: null }); // open: you see into it
+```
+
+`standThings(set, rows)` (`geometry/props/things-on-set.js`) stands many on a set from rows of data, each on the ground under it, with what stops a visitor, as `raiseHouses` does with houses.
+
+`strewnRows` (`geometry/props/strewn-rows.js`) makes such rows out of one line of data: so many of a thing strewn round a place, in a ring or along a line, each turned and sized by its own chance. (What open country sheds by itself, boulders and scrub, is `strewThings`, further down.)
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { strewnRows } from 'roamwright/geometry/props/strewn-rows.js';
+import { standThings } from 'roamwright/geometry/props/things-on-set.js';
+import { createSetFrame } from 'roamwright/runtime/loading/lazy-sets.js';
+
+const ground = (x, z) => 0.03 * x + 0.02 * z,
+  houses = createHouseKit({ shapes: createUnitShapes() }),
+  field = createSetFrame({ space: { ground, group: null }, origin: { x: 60, z: 0 }, createKit: houses.kitNew });
+standThings(field, [
+  ...strewnRows({ kind: 'beastSkull', count: 14, from: 8, to: 9, even: true, faces: 'out', seed: 3 }), // a ring that looks out
+  ...strewnRows({ kind: 'grassyGrave', count: 24, from: 10, to: 30, between: { long: [1.8, 2.5] }, among: { earth: [0x7c7a4a, 0x6e7046] } }),
+  ...strewnRows({ kind: 'stump', count: 9, along: [[-40, 0], [40, 6]], from: 3, to: 5, even: true }),
+  { kind: 'scree', x: 12, z: -20, onGround: true, told: { wide: 14, count: 40 } }, // each stone on the slope
+  { kind: 'houseShell', x: -20, z: -25, stops: true }, // its walls stop a visitor, its doorway does not
+  { kind: 'jug', x: 3, level: 4.2 }, // at a height of its own
+]);
+```
+
+- `between` gives each a number of its own between two, `among` one of a list. `keeps(x, z)` says where none may lie, and `clear` which ways and places are kept free: `[{ line: [[0, 0], [0, 9]], wide: 2 }]`.
+- `towards` lays them thicker near the middle, `strays` is how far a look or an even step may be off.
+
+`pitchCamp` pitches a camp: tents round a fire, their doors to it, and between them what its people have set down.
+
+```js
+import { pitchCamp } from 'roamwright/geometry/props/camp.js';
+
+const { seats, solid, flames } = pitchCamp(kit, {
+  x: 40,
+  z: -12,
+  tents: 5,
+  groundAt: (x, z) => 0.02 * x,
+  style: { ridgeTent: { long: 5 }, barrel: { wood: 0x4a3322 } },
+});
+```
+
+`seats` are where people can sit and which way they look, `solid` what bars the way, `flames` where to burn its fire. `tent`, `fire`, `seat` and `goods` name other things for it.
+
+`standInStreet` (`geometry/props/street-kinds.js`) does the same with the short list of what streets and camps have, for a module of a page's first load, and `standGrown` (`geometry/props/growth-kinds.js`) with that of what grew.
+
+## Rock and dead wood
+
+Loose rock and what is left of trees are things as well. Those that spread over the ground take `groundAt`, its height by place: each stone of a scree lies on it, each root creeps over it and ends in it.
+
+```js
+import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
+
+const groundAt = (x, z) => 0.04 * x;
+standOnGround(kit, 'rockFace', { z: -14, wide: 18, high: 7, seed: 4, groundAt });
+standOnGround(kit, 'deadTree', { x: 6, y: groundAt(6, -2), z: -2, high: 9, thick: 0.5, boughs: 9, lean: 0.2, towards: 1.2, groundAt });
+standOnGround(kit, 'fallenTree', { x: -3, y: groundAt(-3, 1), z: 1, yaw: 0.6, bark: 0x6b6258 });
+standOnGround(kit, 'scree', { wide: 12, deep: 6, count: 90, made: 'slab', groundAt, keeps: x => (Math.abs(x) < 1 ? 0 : 1) }); // a path through it
+standOnGround(kit, 'mushrooms', { x: -2, z: 1.8, seed: 3 });
+```
+
+- `made` is how a stone came to be, which gives it its shape: `broken`, `block`, `slab`, `field`, `boulder`, `river`, `wind`. `sunk` is the share of it in the ground, `soil` how far that has browned its foot.
+- `stone` and `bark` are colours; the stones of a heap take a list of them.
+- `boughs` and `roots` are counts, and 0 is none. `reach` is how long the boughs are, `clear` how much of the trunk is bare of them, `forks` how often each parts, and `towards` the way a trunk leans, from +z towards +x.
+- A trunk's `top` is `sawn`, `snapped` or `whole`. `moss` is the colour of what has grown over its foot, and `mossy` how far up that has crept.
+
+All of them stand in the old quarry of the [camps example](https://enestaylan.github.io/roamwright/examples/camps-and-villages.html?view=quarry), laid out in 25 lines (`examples/camps-shelters.js`).
+
+Open country is strewn by rows: `strewThings` puts so many of a kind over a piece of ground or along a line, few of them large, on the ground and where they may stand.
+
+```js
+import { strewThings } from 'roamwright/geometry/props/strewn-things.js';
+
+const slope = (x, z) => 0.04 * x + 0.01 * z;
+strewThings(
+  kit,
+  [
+    { kind: 'boulder', wide: 90, deep: 60, count: 30, least: 0.5, most: 5, told: { moss: 0x69704a, mossy: 0.4 }, bars: 1.5 },
+    { kind: 'scrub', word: 'long', wide: 90, deep: 60, count: 60, least: 0.4, most: 0.9 },
+    { kind: 'driftwood', word: 'high', line: [[-40, 32], [45, 36]], wide: 5, deep: 5, count: 9, least: 1.5, most: 5, by: { thick: 0.07 } },
+  ],
+  { groundAt: slope, keeps: (x, z, size) => Math.abs(z) > 2 + size / 2, block: ({ x, z, r }) => {} },
+);
+```
+
+- `keeps` keeps a road, a door or a view clear; `block` is told what bars the way: whatever is larger than its row's `bars`.
+- A thing whose size has another name than `wide` says so with `word`, and `by` sizes its other words by the same share.
+
+Parts for country of its own: `furrowedTrunk` and `cutFace` (`old-trunk-parts.js`) are an old tree or a worn stone with a face in it, `grownColumn` (`crystal-parts.js`) a column of salt or ice, `fanShell` (`shell-parts.js`) a shell, `puddle` (`puddle-parts.js`) what is spilt or thawed, `coinHeap` (`coin-parts.js`) coins in a chest or on a floor (its `layCoinRows` lays them in rows round a body); `beakedSkull` and `fingerBones` (`beast-bones.js`) lie among the bones of `remains.js`.
+
+A tree of your own is a recipe like any other.
+
+```js
+import { GROWTH } from 'roamwright/geometry/props/growth-kinds.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+const { trunk, footing, limbs } = GROWTH.deadTree.recipe;
+defineKind('thing', 'leaningPine', {
+  title: 'Leaning pine',
+  usual: { high: 11, thick: 0.6, boughs: 14, clear: 0.5, reach: 0.6, roots: 6, lean: 0.3, top: 'whole', bark: 0x5b4a3a },
+  recipe: { trunk, footing, limbs: { ...limbs, forks: 1 } },
+});
+```
+
+## Cloth, banners, ropes and nets
+
+What hangs moves with the wind where its builder keeps how each piece is held (`clothBuilder`) and its material is told the wind; in any other builder it hangs still. Its pole, its pegs and its frame stand still in both.
+
+```js
+import { createSailclothMaterial } from 'roamwright';
+import { clothBuilder } from 'roamwright/geometry/hung-cloth.js';
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { createWind } from 'roamwright/motion/wind.js';
+
+const wind = createWind({ speed: 2.5 }), // `wind.update(seconds, 0)` each frame, and `time.value = seconds`
+  time = { value: 0 },
+  cloth = clothBuilder();
+buildThing(cloth, 'banner', {
+  at: standing(2, 0, 0, 0.4), // x, y, z, and which way its front looks
+  pole: { high: 5 },
+  cloth: { wide: 1, long: 2.4, hem: 'swallow', cloth: 0x27405e, trim: 0xb99a4c, figures: [{ shape: 'star', wide: 0.5, color: 0xd9c48a }] },
+});
+buildThing(cloth, 'clothesline', { at: standing(-3, 0, 0) });
+buildThing(cloth, 'netRack', { at: standing(-8, 0, 1) });
+cloth.mesh(createSailclothMaterial({ wind: wind.uniforms, time }), scene, true);
+```
+
+- `hem` is `straight`, `swallow`, `pointed`, `scalloped`, `tongued` or `ragged`, and `cut` how deep. `worn` is how unevenly its dye has gone, `slips` how far one corner has come off its rod, `folds` and `deep` how it is gathered.
+- `border`, `trim` and `bands` are woven in; `figures` are laid on: `disc`, `diamond`, `bar`, `cross`, `chevron`, `star`, `crescent`, or an `outline` of your own in metres.
+- `plait` runs like a rope, flat and of three strands, and `cloth` may name a color for each; told `through`, it lies along places instead. `wrap` winds a band or a plait round a post, with `turns`, `slips` and loose `tails`; its joints are the `ends`.
+- `roundPaint` paints dabs and strokes on what is round, a trunk or a column, and `holds` the places where something is stuck in it.
+- `laidCloth` lies on the ground, creased, torn at its edges as it is `worn`, staked down with `pegs`.
+- `hungThing` hangs any thing by any end, `by: 'foot'`, from any joint, and the next one hangs from its `end`.
+- A rope runs `from` a joint `to` another and `hangs` between them. A net's `mesh` is how wide its holes are.
+- `shroud`, `bundle` and `packedBedroll` are one part, `boundCloth`; `coveredGoods` lays a `cover` over whatever stands under it.
+
+A post hung about with what people brought, from those parts:
+
+```js
+import { bole } from 'roamwright/geometry/props/growth-parts.js';
+import { hungThing } from 'roamwright/geometry/props/hung-thing.js';
+import { plait, wrap } from 'roamwright/geometry/props/plait-parts.js';
+import { hangingRope } from 'roamwright/geometry/props/rope-parts.js';
+import { roundPaint } from 'roamwright/geometry/props/round-paint.js';
+import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('thing', 'prayerPost', {
+  title: 'Prayer post',
+  recipe: {
+    post: { part: bole, high: 2.2, thick: 0.3, narrows: 0.9, flare: 0 },
+    hand: { part: roundPaint, on: 'post.foot', wide: 0.3, up: 1.1, dabs: [{ at: [0, 0], wide: 0.14 }], color: 0xb0402c },
+    band: { part: wrap, on: 'post.foot', wide: 0.3, up: 1.5, turns: 3, tails: 4, tail: 0, spreads: 6.28, cloth: [0x7a2c24, 0xa8884a, 0x3a4a6a] },
+    cords: { part: hangingRope, on: 'band.ends', long: 0.3, thick: 0.012 },
+    gifts: { part: hungThing, on: 'cords.end', thing: [THINGS.jug, THINGS.basket, THINGS.beastSkull], by: 'foot', size: 0.5 },
+    line: { part: plait, on: 'post.top', to: [5, -0.3, 0], sag: 0.6, broad: 0.07 },
+  },
+});
+```
+
+In a room, `furnish` hangs a curtain or a tapestry with the wall at its back: `furnish(room, 'tapestry', { y: 2.4, z: -2.8, wide: 2 })`.
+
+## The dead, and what is left of their houses
+
+```js
+import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
+
+const { walls } = standOnGround(kit, 'houseShell', { z: -4, wide: 8, deep: 6, high: 3.4, fallen: 0.6, charred: 0.5, seed: 9 });
+standOnGround(kit, 'brokenWall', { x: 9, long: 12, high: 4, course: 0.12, block: 0.3, stone: [0x8a6148, 0x93684c], openings: [[5, 6.4, 0, 2.2]] }); // brick
+standOnGround(kit, 'skeleton', { x: 1, z: 2, yaw: 0.7 });
+standOnGround(kit, 'carcass', { x: -4, z: 3, skull: { horns: 0.4 } }); // an ox
+standOnGround(kit, 'grave', { x: -7, z: 1, marker: null }); // one that is not marked
+```
+
+- A wall is dressed stone, brick or mud by its `course`, `block` and `stone`. `fallen` is how far it has come down, from 0, whole, to 1; no block is left hanging. `openings` are `[from, to, sill, top]`, metres from its left end. `walls.solids` are the stretches that stop a walker.
+- `founded` is how deep a wall or a column goes into the ground, for ground that falls away under it.
+- `houseShell` takes `door` and `windows`; its `rubble` and `beams` are parts, `null` for a house swept bare.
+- `column` stands whole, `brokenColumn` is `snapped` as rough as you say, and `fallenColumn` lies in its drums.
+- A skeleton lies on its back, its head to +x, and its `arms` and `legs` take `bent`. `boneBetween` (`geometry/props/skeleton-parts.js`) lays a bone from a point to another, for one that stands.
+
+All of this stands round the lost house of the [camps example](https://enestaylan.github.io/roamwright/examples/camps-and-villages.html?view=lost-house) (`examples/camps-shelters.js`).
+
+## Ground that was dug or heaped
+
+```js
+import { spread } from 'roamwright/geometry/props/spread.js';
+import { boardSteps, gangplank } from 'roamwright/geometry/props/boarding-parts.js';
+import { craterRim, earthBank, holeMouth } from 'roamwright/geometry/towns/earthwork-parts.js';
+import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
+import { stones } from 'roamwright/geometry/props/rock-parts.js';
+import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('thing', 'brokenCauseway', {
+  title: 'Causeway taken apart',
+  recipe: {
+    bank: { part: earthBank, crown: 5, high: 1.6, runs: [5, 9], gaps: [3, 6] },
+    paving: { part: stones, on: 'bank.gaps', wide: 8, count: 3, least: 0.5, most: 0.9, made: 'slab' },
+  },
+});
+defineKind('thing', 'crater', {
+  title: 'Crater',
+  recipe: { rim: { part: craterRim, wide: 8 }, clods: { part: stones, wide: 24, bare: 0.45, count: 30, made: 'field' } },
+});
+defineKind('thing', 'openPit', {
+  title: 'Open pit',
+  recipe: { pit: { part: holeMouth, wide: 0.9, deep: 1.7 }, thrown: { part: spread, on: 'pit.beside', things: [THINGS.bone], lay: 'strewn', count: 3 } },
+});
+
+const groundAt = (x, z) => 0.02 * x;
+standOnGround(kit, 'brokenCauseway', { bank: { line: [[0, 40], [60, 52], [130, 44]] }, groundAt });
+standOnGround(kit, 'crater', { x: 20, y: groundAt(20, 0), groundAt });
+standOnGround(kit, 'openPit', { x: 4, y: groundAt(4, 0) });
+gangplank(kit, { to: [0, 1.4, -3.3], cleats: 7 }); // from a quay up over a rail
+boardSteps(kit, { high: 0.75, steps: 3 });
+```
+
+- A bank is whole, or broken into `runs` steps long with `gaps` between; its joints are its `lengths` and the `gaps`, for what was spilled there.
+- A `craterRim` is `scorched` inside. `stones` told `bare` leave that share of their breadth empty in the middle, as what was thrown out does.
+- `holeMouth` is a hole where the ground itself is not cut: a lip of earth and the dark in it, `beside` it the ground at its two sides.
+- `grassyGrave`, `grassTufts` and `antNest` are kinds; `sward` is the part that grows on any joint.
+
+## A hall hewn out of the rock
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { hewnHall, rockBehind } from 'roamwright/geometry/rooms/hewn-hall.js';
+
+const room = startRoom('deep', { x: 0, z: 0 }),
+  area = { x0: -8, x1: 8, z0: -10, z1: 10 };
+hewnHall(room, { area, roof: 9, openAt: (x, z) => (Math.hypot(x / 6, z / 8) < 1 ? 7 - 4 * Math.hypot(x / 6, z / 8) : 0), rock: 0x55565c });
+rockBehind(room, { area, roof: 9 });
+```
+
+The rock stands in columns, broken overhead and worn level underfoot. `createRoomHewn` cuts a passage out of plain rock, and `rockCleft` (`geometry/land/rock-cleft.js`) splits a narrow way, open to the sky or roofed, shut at its `ends` if told; `hewnFace` beside it faces a wall across the way with split slabs.
+
+## Light in crystal, and a rainbow in pieces
+
+```js
+import { Scene } from 'three';
+import { createBrokenBow } from 'roamwright/rendering/sky/broken-bow.js';
+import { createFacetLights } from 'roamwright/rendering/light/facet-light.js';
+
+const scene = new Scene();
+const cut = createFacetLights({ wide: 2.8, high: 5.2, round: { count: 12, out: 5.6 }, tints: [[0.55, 0.83, 0.92], [0.87, 0.49, 0.29]], parent: scene });
+cut.mesh.position.set(0, 2.6, 0); // the middle of the crystal
+const bow = createBrokenBow({ radius: 29, wide: 6, parent: scene });
+bow.mesh.position.set(0, 0, -71); // it faces +z
+function frame(seconds) {
+  bow.update(seconds);
+}
+```
+
+The light of each facet winds down into a dark hole; the stone itself is a `turnedMass` with as many sides. The bow is an arch of shards that part from each other as one walks by.
+
+## Mist that closes in, snow on the wind
+
+```js
+import { Scene } from 'three';
+import { createSpecks } from 'roamwright/rendering/effects/blown-specks.js';
+import { createMistWalls } from 'roamwright/rendering/effects/mist-wall.js';
+
+const scene = new Scene();
+const rings = [{ radius: 32, opacity: 0.96 }, { radius: 15, opacity: 0.42 }]; // the nearest the thinnest
+scene.add(createMistWalls({ rings, high: 18, head: 6 }));
+const snow = createSpecks({ box: [20, 8, 30], count: 2400, wrap: 3 });
+scene.add(snow);
+function frame(seconds) {
+  snow.position.x = (snow.position.x + seconds * 7) % 20;
+}
+```
+
+Over water give the walls a `foot`: they come in from it and leave no hard ring. `createSpecks` with `low: 2` is the grit a river carries. What shines or glows by itself has its materials by name in `bright-materials.js`: `createShinyMaterial('struck')` for coins, `'blade'`, `'polished'`, `'wet'`, and `createUnlitMaterial()` for coals.
+
+## A sky torn open
+
+```js
+import { Scene } from 'three';
+import { createFallingStones } from 'roamwright/rendering/effects/falling-stones.js';
+import { createSkyRent } from 'roamwright/rendering/sky/sky-rent.js';
+
+const scene = new Scene();
+const rent = createSkyRent({ width: 210, height: 100, edge: [0.9, 0.3, 0.12], glow: [0.35, 0.06, 0.05], ragged: 0.5, parent: scene });
+rent.mesh.position.set(0, 190, -420); // it faces +z
+const fall = createFallingStones({ count: 120, mouth: [130, 40], spread: [220, 110], height: 190, least: 1, most: 6, parent: scene });
+fall.group.position.set(0, 0, -400); // its middle on the ground
+// each frame, with the clock's seconds
+rent.update(12.5, 0.8); // four fifths open
+fall.update(12.5);
+```
+
+- A rent has four colors, linear RGB: its lips (`edge`), the light in the air round it (`glow`), the walls behind it (`deep`) and what lies at the end (`dark`). `glow` over a bright sky darkens it as cloud does.
+- `ragged` is how far the lips are torn, `taper` draws it out from an oval to a slit, `depth` is how far back its walls stand, and `swirl` winds its light about it. `pace` slows it, or stops it.
+- The same sheet two metres high is a gate that opens in a room: `createSkyRent({ width: 1.1, height: 2.3, taper: 1 })`, its `open` run from 0 to 1.
+- Stones come out of the `mouth`, turn as they fall and begin again at the top. Large, slow ones look far away.
+
+## A room by its use
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+
+const room = startRoom('inn', { x: 0, z: 0 });
+const { flames } = furnishRoom(room, 'tavern', {
+  wide: 7,
+  deep: 5.5,
+  doors: [[0, 2.75]], // kept free
+  style: { wood: 0x6a5236, wear: 1, chair: { back: { filled: 'panel' } } },
+});
+```
+
+The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`. What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
+
+## A style and a kind of your own
+
+A thing is a _recipe_: its parts by name, each with the joint it stands on. A kind of your own is one of the engine's recipes with a part changed (`null` for one left out), or a new one, and its name then works wherever a thing is named. A use of your own is a list of what stands where.
+
+```js
+import { Matrix4 } from 'three';
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { cushion, legs } from 'roamwright/geometry/props/furniture-parts.js';
+import { plankTop } from 'roamwright/geometry/props/plank-top.js';
+import { THINGS, buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('thing', 'teaTable', { ...THINGS.roundTable, title: 'Tea table', usual: { wide: 0.9, deep: 0.9, high: 0.34 } });
+defineKind('thing', 'divan', {
+  title: 'Divan',
+  usual: { wide: 2, deep: 0.8, high: 0.24 },
+  recipe: {
+    legs: { part: legs, shape: 'turned', rails: 'none' },
+    seat: { part: plankTop, on: 'legs.top' },
+    mattress: { part: cushion, on: 'seat.top', wide: null, deep: null, thick: 0.16 },
+  },
+});
+
+const teaRoom = [
+  { thing: 'rug', along: [0.5, 0.5], flat: true },
+  { thing: 'teaTable', along: [0.5, 0.5], bears: [['jug', 0, 0], ['cup', 0.5, 0.3], ['cup', -0.5, 0.2]] },
+  { thing: 'divan', against: 'back' },
+  { thing: 'divan', against: 'left' },
+  { thing: 'scrollRack', against: 'right', least: 12 }, // only in a room of 12 square metres or more
+];
+const room = startRoom('tea', { x: 0, z: 0 });
+furnishRoom(room, teaRoom, { wide: 5, deep: 4, style: { wood: 0x2c1c16, cloth: 0x2f5a5e } });
+buildThing(room.B, 'divan', { at: new Matrix4().makeTranslation(8, 0, 0) }); // and one alone, outside
+```
+
+Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it) with `sides` and `many`, and `bears` (what stands on its top, as shares of its half breadth and depth). `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
+
+## The parts
+
+| Module                              | Parts                                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `geometry/props/furniture-parts.js` | `legs`, `trestles`, `backrest`, `armrests`, `cushion`                                                               |
+| `geometry/props/plank-top.js`       | `plankTop`                                                                                                          |
+| `geometry/props/box-parts.js`       | `boardBox`, `lid`, `ironBands`                                                                                      |
+| `geometry/props/casework-parts.js`  | `doors`, `drawers`                                                                                                  |
+| `geometry/props/shelf-parts.js`     | `shelving`, `panelling`, `heldRail`                                                                                 |
+| `geometry/props/bed-parts.js`       | `bedstead`, `sling`, `bedding`, `bedroll`                                                                           |
+| `geometry/props/vessel-parts.js`    | `vessel` (from an outline), `staveBody`, `bail`                                                                     |
+| `geometry/props/ware-parts.js`      | `wickerBody`, `loopHandle`, `panHandle`, `afloat`, `stopper`                                                        |
+| `geometry/props/book-parts.js`      | `book`, `bookRow`, `openBook`, `scroll`, `papers`, `quills`                                                         |
+| `geometry/props/small-parts.js`     | `loaf`, `cheese`, `candle`, `firewood`                                                                              |
+| `geometry/props/round-food.js`      | `roundFood`                                                                                                         |
+| `geometry/props/cloth-parts.js`     | `rug`, `heapedCloth`, `tableCloth`                                                                                  |
+| `geometry/props/sacking.js`         | `foldedCloth`, `sack`                                                                                               |
+| `geometry/props/ornament-parts.js`  | `sunburst`, `postBands`                                                                                             |
+| `geometry/props/light-parts.js`     | `bracket`, `lanternBody`, `fireBasket`, `wick`, `branches`                                                          |
+| `geometry/props/fire-parts.js`      | `splayedLegs`, `chain`, `coals`, `torchStave`                                                                       |
+| `geometry/props/pieced-blade.js`    | `piecedBlade` (shards run together, frosted or spotted)                                                             |
+| `geometry/props/hearth-parts.js`    | `stoneHearth`, `trunk`                                                                                              |
+| `geometry/props/ring-seat.js`       | `ringSeat`                                                                                                          |
+| `geometry/props/dressed-parts.js`   | `dressed` (squared stone), `hewnSeat`                                                                               |
+| `geometry/props/rock-parts.js`      | `stone`, `stones` (`strewn`, `heaped` or in a `ring`)                                                               |
+| `geometry/props/crag-part.js`       | `crag`                                                                                                              |
+| `geometry/props/growth-parts.js`    | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`                                                                |
+| `geometry/props/ground-parts.js`    | `sward`, `antNest`                                                                                                  |
+| `geometry/towns/earthwork-parts.js` | `earthBank`, `craterRim`, `holeMouth`                                                                               |
+| `geometry/props/boarding-parts.js`  | `gangplank`, `boardSteps`                                                                                           |
+| `geometry/props/leaf-parts.js`      | `leafClump`                                                                                                         |
+| `geometry/props/hanging-parts.js`   | `hanging`, `flag`, `pole`, `polePair`, `curtainRod`, `postFrame`, `pegs`                                            |
+| `geometry/props/rope-parts.js`      | `rope`, `hangingRope`, `ropeCoil`, `net`, `netHeap`, `strayRopes`                                                   |
+| `geometry/props/plait-parts.js`     | `plait`, `wrap`                                                                                                     |
+| `geometry/props/round-paint.js`     | `roundPaint`                                                                                                        |
+| `geometry/props/laid-cloth.js`      | `laidCloth`                                                                                                         |
+| `geometry/props/hung-thing.js`      | `hungThing` hangs any thing by any end                                                                              |
+| `geometry/props/bound-cloth.js`     | `boundCloth`, `cover`                                                                                               |
+| `geometry/props/standing-bones.js`  | `standingBones`                                                                                                     |
+| `geometry/props/bone-parts.js`      | `skull`, `beastSkull`                                                                                               |
+| `geometry/props/skeleton-parts.js`  | `longBone`, `ribcage`, `hipBones`, `limbBones`, `barbedSpine`                                                       |
+| `geometry/props/grave-parts.js`     | `graveMound`                                                                                                        |
+| `geometry/props/ruin-parts.js`      | `brokenWall`, `houseShell`, `brokenColumn`, `fallenDrums`, `beamHeap`                                               |
+| `geometry/props/tent-parts.js`      | `ridgeCanvas`                                                                                                       |
+| `geometry/props/stall-parts.js`     | `stallFrame`, `awning`                                                                                              |
+| `geometry/props/cookshop-parts.js`  | `ridgeFrame`, `builtHearth`, `skewer`                                                                               |
+| `geometry/props/farmyard-parts.js`  | `wellCurb`, `windlass`, `trough`, `bale`, `strewnStraw`                                                             |
+| `geometry/props/shield-parts.js`    | `shield`                                                                                                            |
+| `geometry/props/spread.js`          | `spread` sets any things out on a joint: in a `row`, `strewn`, `heaped` or in `courses`; `gone` leaves places empty |
+| `geometry/props/folding-parts.js`   | `crossedLegs`, `slungCloth`                                                                                         |
+| `geometry/props/writing-parts.js`   | `clayTablet`, `rodBundle`                                                                                           |
+| `geometry/props/meal-parts.js`      | `fish`, `roastFowl`, `slicedMeat`                                                                                   |
+| `geometry/props/game-parts.js`      | `pitBoard`, `counters`, `card`, `cardSpill`                                                                         |
+| `geometry/props/worn-parts.js`      | `faceMask`, `woundBand`, `goredCap`                                                                                 |
+| `geometry/props/toy-parts.js`       | `clothDoll`, `ragBeast`                                                                                             |
+| `geometry/props/flake-part.js`      | `flake`                                                                                                             |
+| `geometry/props/reaping-parts.js`   | `sweptBlade`, `shaftPegs`                                                                                           |
+| `geometry/props/satchel-part.js`    | `openSatchel`                                                                                                       |
+| `geometry/props/tassel-parts.js`    | `tassel`                                                                                                            |
+| `geometry/props/stretcher-parts.js` | `carryingPoles`, `underBlanket`                                                                                     |
+| `geometry/props/wall-hole.js`       | `holeThrough`                                                                                                       |
+
+`buildThing` brings every recipe with it. A module of a page's first load takes `buildFrom(recipes, into, name, options)` (`geometry/props/barrel-kind.js`) with only the recipes it needs: the house kit its `BARREL`, the builders of towns and camps the short list `STREET` (`geometry/props/street-kinds.js`: casks, crates, a stall and its goods, sacks, tents, a cookfire, a brazier). `standFrom(recipes, kit, name, options)` (`geometry/props/stand-from.js`) is `standOnGround` with such a list. The rest is fetched with the first place that has any.
+
+A kind may say two things more of itself: `flame`, how large its flame is, how brightly it shines and in what `tint` (`{ size, light, siteLight, lift, tint, lit }`), and `bars: false` for one that nobody walks round, whatever its size.
+
+Each part's own table of parameters says what it takes, with its default, its least and its most: `plankTop.takes`.
+
+To make a part of your own, write it with the same tools: `timber` and `flatPiece` (`geometry/props/timber.js`) for sawn wood with worn edges, `turned`, `staved` and `bentRod` (`geometry/props/turned.js`) for what is round, `limb` and `bentLine` (`geometry/props/limb.js`) for what grows, and `within` and `standAt` (`geometry/props/craft.js`) for the frame it stands in and the joints it gives back.

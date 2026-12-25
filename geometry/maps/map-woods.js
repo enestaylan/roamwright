@@ -1,0 +1,79 @@
+/**
+ * Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in
+ * the water or in a house. Open map data knows a wood, if at all, as an outline; where each tree stands is made up here, a square of
+ * the place at a time, so that workers can share the work and a square asked for alone is the same as in its row.
+ * Worker-safe.
+ * @module
+ */
+
+import { mulberry32 } from '../../math/numbers/random.js';
+import { sstep } from '../../math/numbers/scalar.js';
+
+/** How trees stand. Metres unless said. */
+export const MAP_WOODS_SHAPE = {
+  /** From tree to tree in a full wood. */
+  apart: 12,
+  /** From one wood to the next, about, */
+  wave: 125,
+  /** and how much of the country is wood: where the noise that lays them passes the first, one begins; at the second it is full. */
+  thick: [0.5, 0.64],
+  /** The share of the places outside a wood that have a tree of their own. */
+  lone: 0.035,
+  /** Clear ground kept about each. */
+  clear: 4.5,
+  /** Trees begin this far over the sea and are as thick as they get at the second. */
+  shore: [2, 22],
+  /** The size of a tree, from and up to (1 is as its model was grown). */
+  size: [0.75, 1.45],
+};
+
+/** The numbers {@link mapTrees} gives to a tree. */
+export const TREE_NUMBERS = 5;
+
+/**
+ * How much of a wood stands at a place, 0 to 1, whatever else lies there.
+ * @param {number} x
+ * @param {number} z
+ * @param {object} options - As {@link mapTrees} takes them: `noise`, `seed` and `shape`.
+ * @returns {number}
+ */
+export function woodAt(x, z, { noise, seed = 0, shape = {} }) {
+  const { wave, thick } = { ...MAP_WOODS_SHAPE, ...shape };
+  return sstep(...thick, noise.fbm(x / wave, z / wave, 3, seed + 31));
+}
+
+/**
+ * The trees of one square of a place.
+ * @param {object} options
+ * @param {{ x0: number, z0: number, size: number }} options.square - The square.
+ * @param {{ fbm: (x: number, z: number, octaves: number, seed: number) => number }} options.noise - The world's noise.
+ * @param {(x: number, z: number, clear: number) => boolean} options.isOpen - Whether the ground is free (`openGround`).
+ * @param {(x: number, z: number) => number} options.heightAt - The ground's height.
+ * @param {number} [options.seed=0] - Other woods.
+ * @param {Partial<typeof MAP_WOODS_SHAPE>} [options.shape] - Changes to {@link MAP_WOODS_SHAPE}.
+ * @param {(x: number, z: number) => number} [options.share] - The share of its trees that a place has, 0 to 1.
+ * @returns {Float32Array} Five numbers to a tree: x, y, z, its size, and a number from 0 to 1 to choose its kind by; a wood is mostly of one kind.
+ */
+export function mapTrees({ square, noise, isOpen, heightAt, seed = 0, shape = {}, share = () => 1 }) {
+  const { apart, wave, lone, clear, shore, size } = { ...MAP_WOODS_SHAPE, ...shape },
+    // by its place, so that the square's trees are its own whichever other squares are asked for
+    random = mulberry32(seed * 7919 + Math.round(square.x0) * 131 + Math.round(square.z0)),
+    cells = Math.max(1, Math.round(square.size / apart)),
+    step = square.size / cells,
+    found = [];
+  for (let j = 0; j < cells; j++)
+    for (let i = 0; i < cells; i++) {
+      const x = square.x0 + (i + 0.1 + 0.8 * random()) * step,
+        z = square.z0 + (j + 0.1 + 0.8 * random()) * step,
+        chance = random(),
+        large = random(),
+        kind = random(),
+        likely = Math.max(lone, woodAt(x, z, { noise, seed, shape }) * 0.9) * share(x, z);
+      if (chance > likely || !isOpen(x, z, clear)) continue;
+      const y = heightAt(x, z);
+      if (chance > likely * sstep(...shore, y)) continue;
+      const stand = noise.fbm(x / (wave * 2.2), z / (wave * 2.2), 2, seed + 57);
+      found.push(x, y, z, size[0] + (size[1] - size[0]) * large, Math.min(0.999, Math.max(0, stand + (kind - 0.5) * 0.35)));
+    }
+  return Float32Array.from(found);
+}

@@ -1,0 +1,226 @@
+/**
+ * Runs every example the docs print: the README, the pages of docs/ and of its catalogue, and the `@example` parts of the modules' comments.
+ * The guide docs/make-a-world.md begins with the files `npx roamwright new` lays, word for word; what follows them changes that place.
+ * An example may name what the page around it has (a scene, a figure, a clock); `AROUND` stands in for that and nothing else, so a
+ * name the engine no longer exports, or an option it no longer takes, is found here.
+ */
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test, { afterEach, beforeEach } from 'node:test';
+import * as THREE from 'three';
+import * as engine from '../index.js';
+import { fakePage } from '../tools/fake-page.mjs';
+import { GB } from '../geometry/builder.js';
+import { createKitFrame } from '../geometry/towns/house-kit-frame.js';
+import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
+import { FIGURE_ACTS } from '../motion/figure-acts.js';
+import { createWorld } from '../rendering/world/world.js';
+import { standWorldPeople } from '../rendering/world/world-people.js';
+import * as place from '../examples/small-place/place.js';
+import { WORLD_FILES, layWorld } from '../scripts/roamwright.mjs';
+import { LOOK, people } from './figure-stage.js';
+import { card, contextOf, crowdsOf, skyOf, withoutCard } from './world-around.js';
+
+const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+const Script = Object.getPrototypeOf(async () => {}).constructor;
+
+let world = null; // the last that an example made
+const makeWorld = async options => (world = await createWorld(withoutCard(options)));
+
+// What a page around an example has. Each is made anew for every example.
+const groundAt = () => 0,
+  roads = [{ line: [[-50, 0], [50, 0]] }]; // prettier-ignore
+const AROUND = {
+  canvas: () => document.querySelector('canvas'),
+  panel: () => document.body,
+  scene: () => new THREE.Scene(),
+  seconds: () => 1.5,
+  night: () => 0,
+  eye: () => ({ x: 0, y: 1.6, z: 0 }),
+  barrier: () => new THREE.Object3D(),
+  family: () => ({ id: 'family' }),
+  crowd: () => ({ createUpdater: ({ isGateOpen }) => ({ updateCrowds: () => assert.equal(typeof isGateOpen, 'function') }) }),
+  kit: () => createKitFrame().kitNew(),
+  into: () => new GB(), // the builder a part writes into
+  groundAt: () => (x, z) => 0.02 * (x + z),
+  // a straight cut with a level bed, and one figure that stands in it
+  route: () => {
+    const half = 1.3,
+      stations = [0, 10].map(z => ({ x: 0, z, floor: 0, half }));
+    return engine.createPassageRoute([engine.createPassageSurface(engine.buildPassage({ stations }))]);
+  },
+  actor: () => people()(LOOK),
+  renderer: () => ({ getContext: card, shadowMap: {}, render() {}, domElement: { height: 800 } }),
+  camera: () => new THREE.PerspectiveCamera(),
+  geometry: () => new THREE.BoxGeometry(),
+  material: () => new THREE.MeshStandardMaterial(),
+  highlightMaterial: () => new THREE.MeshBasicMaterial(),
+  // what a world has made by the time it makes the next of its parts
+  worldGroup: () => new THREE.Group(),
+  groundAt: () => groundAt,
+  land: () => ({ groundAt, size: 900, seaLevel: null }),
+  spaces: () => engine.createSpaces({ id: 'world', ground: groundAt, bound: 400 }),
+  roads: () => roads,
+  homes: () => [],
+  places: () => [...place.places],
+  workers: () => null,
+  sky: () => skyOf(),
+  visitor: () => ({
+    player: { grounded: true, vx: 0, vz: 0 },
+    going: () => null,
+    where: () => ({ x: 0, y: 0, z: 0, yaw: 0 }),
+    arrive() {},
+  }),
+  resize: () => () => {},
+  step: () => () => true,
+  render: () => () => {},
+  quality: () => null,
+  picture: () => ({}),
+  // the guide's
+  place: () => place,
+  createWorld: () => makeWorld,
+};
+
+// These need a card to draw on: what they are given is what stands in for them.
+const CARDLESS = {
+  'rendering/world/world.js': { createWorld: makeWorld },
+  'rendering/world/world-sky.js': { createWorldSky: skyOf },
+  'rendering/world/world-quality.js': { createWorldQuality: () => ({ start() {}, settle() {}, timing: null }) },
+  'rendering/world/world-people.js': { standWorldPeople: options => standWorldPeople({ ...options, createCrowds: crowdsOf() }) },
+};
+
+// A crowd whose people all share the first body that is made: a body is a second's work here, and a crowd has some twenty.
+let sharedLook = null;
+const createCrowdSystem = options => {
+  const { buildBody } = engine.createFigureBuilder(),
+    buildCrowdLook = (look, seed) => (sharedLook ??= createCrowdLookBuilder({ buildBody })(look, seed));
+  return engine.createCrowdSystem({ ...options, buildCrowdLook });
+};
+
+// Where an example's imports lead: the engine by its package's name, Three.js by its own, and the guide's place by its file's.
+async function from(path) {
+  if (path === './place.js') return place;
+  if (path === 'roamwright') return { ...engine, createRenderContext: () => contextOf(), createCrowdSystem, createWorld: makeWorld };
+  if (!path.startsWith('roamwright/')) return import(path);
+  const name = path.slice(11);
+  return { ...(await import(`../${name}`)), ...CARDLESS[name] };
+}
+
+async function run(code) {
+  const names = new Map(Object.entries({ document: globalThis.document, window: globalThis }));
+  for (const [, all, some, path] of code.matchAll(/^import (?:\* as (\w+)|\{([^}]*)\}) from '([^']+)';$/gm)) {
+    const module = await from(path);
+    if (all) names.set(all, module);
+    else
+      for (const name of some.split(',').map(word => word.trim())) {
+        assert.ok(module[name], `${path} exports no ${name}`);
+        names.set(name, module[name]);
+      }
+  }
+  const body = code.replace(/^import .*$/gm, '').replaceAll('import.meta.url', "'file:///world.js'");
+  // the text around an example names the function it shows; and what a page around it has
+  for (const word of new Set(body.replaceAll('...', ' ').match(/(?<![.\w'])[a-zA-Z]\w*/g)))
+    if (!names.has(word) && !new RegExp(`(?:const|let|function)\\s+(?:\\{[^}]*)?\\b${word}\\b`).test(body)) {
+      if (AROUND[word]) names.set(word, AROUND[word]());
+      else if (engine[word]) names.set(word, engine[word]);
+    }
+  await new Script(...names.keys(), `'use strict';\n${body}`)(...names.values());
+}
+
+const GUIDE = 'docs/make-a-world.md';
+const pagesOf = folder =>
+  readdirSync(new URL(`../${folder}/`, import.meta.url))
+    .filter(file => file.endsWith('.md'))
+    .map(file => `${folder}/${file}`);
+const pages = ['README.md', ...pagesOf('docs'), ...pagesOf('docs/catalogue')];
+const codeOf = text => [...text.matchAll(/^```js\n([\s\S]*?)^```$/gm)].map(([, code]) => code);
+
+beforeEach(() => {
+  const { document, addEventListener, removeEventListener, location, history } = fakePage(),
+    canvas = document.createElement('canvas');
+  document.body.append(canvas);
+  Object.assign(globalThis, {
+    document,
+    addEventListener,
+    removeEventListener,
+    requestAnimationFrame: work => setTimeout(() => work(performance.now()), 0).unref(), // later, as in a browser
+    cancelAnimationFrame: clearTimeout,
+    location,
+    history,
+    devicePixelRatio: 1,
+  });
+});
+afterEach(() => {
+  world?.dispose();
+  world = null;
+});
+
+test(`${GUIDE}: it begins with the files that are laid, and says how much they are`, () => {
+  const folder = mkdtempSync(join(tmpdir(), 'guide-')),
+    text = read(GUIDE);
+  try {
+    const files = layWorld(folder),
+      laid = name => readFileSync(join(folder, name), 'utf8');
+    for (const name of WORLD_FILES) assert.ok(text.includes(`\n${laid(name)}\`\`\`\n`), `${GUIDE} does not show ${name} as it is laid`);
+    const lines = files.flatMap(name => laid(name).split('\n')).filter(line => /\S/.test(line)),
+      [, ownLines, ownFiles] = text.match(/^\| This guide[^|]*\|\s*(\d+)[^|]*\|\s*(\d+)/m);
+    assert.deepEqual([Number(ownLines), Number(ownFiles)], [lines.length, files.length]);
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+});
+
+test('what the docs name in their text is there', () => {
+  const code = ['geometry', 'math', 'motion', 'rendering', 'runtime', 'scripts', 'tools']
+      .flatMap(folder => readdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true }).map(name => `${folder}/${name}`))
+      .filter(name => /\.[cm]?js$/.test(name))
+      .map(read),
+    known = new Set(code.join('\n').match(/[A-Za-z_$][\w$]*/g));
+  for (const file of pages) {
+    const text = read(file)
+        .replace(/^```[\s\S]*?^```$/gm, '')
+        .replace(/^### What is not there yet$[\s\S]*?(?=^## )/m, ''),
+      named = [...text.matchAll(/`([a-z]+[A-Z]\w*)(?:\([^`]*)?`/g)].map(found => found[1]);
+    assert.deepEqual(
+      [...new Set(named)].filter(name => !known.has(name)),
+      [],
+      `${file} names what no module has`,
+    );
+  }
+});
+
+for (const file of pages) {
+  // the guide's `place.js` is data and is read by `./place.js`
+  for (const code of codeOf(read(file)).filter(each => !each.includes('\nexport const')))
+    test(`${file}: ${code.match(/^(?!import).*\w.*$/m)[0].slice(0, 70)}`, () => run(code));
+}
+
+for (const folder of ['geometry', 'math', 'motion', 'rendering', 'runtime'])
+  for (const file of readdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true }).filter(name => name.endsWith('.js'))) {
+    const source = read(`${folder}/${file}`);
+    if (!source.includes('@example')) continue;
+    for (const [comment] of source.matchAll(/\/\*\*[\s\S]*?\*\//g)) {
+      const example = comment.replace(/^\s*\* ?/gm, '').match(/@example\n([\s\S]*?)(?=^@|\/$|$(?![\s\S]))/m)?.[1];
+      if (example) test(`${folder}/${file}`, () => run(example.replace(/^```.*$/gm, '')));
+    }
+  }
+
+test('the acts the docs start are there, or told on the spot', () => {
+  const missing = [];
+  for (const name of readdirSync(new URL('../docs/', import.meta.url)).filter(one => one.endsWith('.md'))) {
+    const page = read(`docs/${name}`);
+    for (const [, act] of page.matchAll(/startAct\(\w+, '(\w+)'/g))
+      if (!FIGURE_ACTS[act] && !page.includes(`defineKind('movement', '${act}'`)) missing.push(`${name}: ${act}`);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('the modules the docs name are there', () => {
+  for (const file of pages)
+    for (const [, path] of read(file).matchAll(
+      /`((?:geometry|math|motion|rendering|runtime|scripts|tools|examples)\/(?:[\w-]+\/)?[\w-]+\.\w+)`/g,
+    ))
+      assert.ok(existsSync(new URL(`../${path}`, import.meta.url)), `${file} names ${path}, which is not there`);
+});

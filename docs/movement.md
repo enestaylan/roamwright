@@ -1,0 +1,89 @@
+---
+title: Movement
+---
+
+# Movement
+
+A walk, a run, a gesture, sitting, riding, a fall and a hand that reaches can each be had alone, for any skeleton: a child, a giant, a puppet, somebody with four arms. You tell the skeleton's names and lengths. The people of a crowd are posed by the same code.
+
+## At which level you use it
+
+| You have                                    | You do                                                                                               |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| a crowd (`createCrowdSystem`)               | nothing: they walk and stand by themselves; a member's `focus` is a movement by its name             |
+| a film's people (`createFigurePose`)        | `motion.startAct(actor, 'bow')`                                                                      |
+| a skeleton of your own                      | `createMovement(name, { skeleton, bones })` (`motion/movement.js`)                                   |
+| a movement that the engine does not have    | `defineKind('movement', name, row)`, and then any of the three above                                 |
+| one step, one pose or one reach and no more | `createBodyWalk` (`motion/body-walk.js`), `motion/body-poses.js`, `reachTo` (`motion/body-reach.js`) |
+
+## The smallest call
+
+```js
+import * as THREE from 'three';
+import { jointsOf, skeletonOf } from 'roamwright/geometry/skeleton.js';
+import { createMovement } from 'roamwright/motion/movement.js';
+
+const figure = new THREE.Group(),
+  skeleton = skeletonOf({ high: 3, arm: 1.3 }), // three metres high, with long arms
+  bones = {};
+for (const { name, on, at } of jointsOf(skeleton)) {
+  bones[name] = new THREE.Group(); // hang your own meshes in these
+  bones[name].position.set(...at);
+  (on ? bones[on] : figure).add(bones[name]);
+}
+const walk = createMovement('walk', { skeleton, bones });
+
+function frame(seconds) {
+  walk.pose(seconds);
+  figure.position.z = walk.travels * seconds; // as far as its feet carry it
+}
+```
+
+A pose follows from the time alone: the same second gives the same pose, so a scene can be wound back. Nothing is made in a frame.
+
+If your bones have names of their own, say so with `named`: `skeletonOf({ named: name => 'Rig_' + name })`. A skeleton whose right hand is toward +x is `mirrored: true`.
+
+## What it takes
+
+| Word       | Notes                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `skeleton` | its names and lengths, from `skeletonOf`; a grown person's left out                                           |
+| `bones`    | your bones by those names; left out, read the turns from `movement.body`                                      |
+| `pace`     | how fast, a share of the pace its own legs choose: longer legs step longer and slower by themselves           |
+| `reach`    | how large: the step, the swing of the arms, a gesture                                                         |
+| `weight`   | 0 to 1, how heavy it is or what it bears: slower, lower and wider                                             |
+| `mood`     | `calm`, `glad`, `sad`, `proud`, `afraid`, `angry`, a style of walking such as `limping`, or a row of your own |
+| `seed`     | 0 to 1, so that no two do it together                                                                         |
+| `to`       | for `reach` the place, in metres from where the figure stands; for `fall` 1 on the back, -1 on the face       |
+| `hand`     | the hand that reaches; left out, the nearer one                                                               |
+| `arms`     | which pair of arms reaches, where there are more                                                              |
+
+The movements are `walk`, `run`, `stand`, `sit`, `ground`, `kneel`, `ride`, `hang`, `fall` and `reach`, and every act of a film: `bow`, `beckon`, `cheer` and the others in `motion/figure-acts.js`.
+
+## A movement of your own
+
+One that is done once is a table of moments, as in [Make a new kind](make-a-new-kind.md#change-how-it-behaves). One that goes on is a function that turns the bones, over a body standing at ease:
+
+```js
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+import { createMovement } from 'roamwright/motion/movement.js';
+
+defineKind('movement', 'flap', {
+  title: 'Flap the arms',
+  pose(body, { t, pace, reach }) {
+    for (const arm of body.arms) arm.upper.rotation.z = arm.side * reach * (0.8 + 0.5 * Math.sin(6 * pace * t));
+  },
+});
+const flap = createMovement('flap', { reach: 1.2 });
+flap.pose(0.5);
+```
+
+With a `speed`, in metres a second for a grown person's legs, it walks under what `pose` adds.
+
+## What it does not do
+
+- It keeps to level ground. The people of a film and those near in a crowd have their feet set on slopes and stairs by the engine's own figures; a skeleton of your own does not.
+- `reach` brings the palm to a place and does not close the fingers.
+- A film's actor takes a movement told as an `act`, not one told as a `pose`.
+- The far people of a crowd are drawn from ready steps, so a movement of your own shows only on those who are near.
+- Two arms and two legs move by themselves. A further pair of arms follows the first a little later. More legs than two are a creature's ([Make a new creature](make-a-new-creature.md)).

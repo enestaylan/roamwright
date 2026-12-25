@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from 'three';
+import { buildEmbankment } from '../geometry/towns/city-embankment.js';
+import { planQuarter } from '../geometry/towns/city-quarter.js';
+import { quarterBounds, skylineHouses } from '../geometry/towns/city-skyline.js';
+import { CityFaces, SURFACE } from '../geometry/city-surface.js';
+import { FERRY } from '../geometry/vehicles/ferry.js';
+import { createCityFerry } from '../rendering/towns/city-ferry.js';
+import { cityUniforms } from '../rendering/towns/city-material.js';
+import { cityMesh } from '../rendering/towns/city-mesh.js';
+import { lightStreets } from '../rendering/towns/street-light-map.js';
+import { createStreetTrees } from '../rendering/towns/street-trees.js';
+
+const quarter = planQuarter({ seed: 7 }),
+  bounds = quarterBounds(quarter.plan),
+  uniforms = cityUniforms();
+
+function extent(position, axis) {
+  let low = Infinity,
+    high = -Infinity;
+  for (let i = axis; i < position.length; i += 3) {
+    low = Math.min(low, position[i]);
+    high = Math.max(high, position[i]);
+  }
+  return [low, high];
+}
+
+test('a river wall goes from under the water to over the street, and stands on the land side of its edge', () => {
+  const faces = new CityFaces();
+  buildEmbankment(faces, [-30, 9], [30, 9], { level: -4.2 });
+  const { position } = faces.parts(),
+    [low, high] = extent(position, 1);
+  assert.ok(low < -4.2 && high > 1 && high < 1.6, `${low} to ${high}`);
+  const [x0, x1] = extent(position, 0);
+  assert.ok(x0 >= -30.2 && x1 <= 30.2);
+  const bare = new CityFaces();
+  buildEmbankment(bare, [-30, 9], [30, 9], { level: -4.2, railed: false });
+  assert.ok(bare.faces < faces.faces / 10);
+});
+
+test("a quarter ends at its quay's edge, and needs a quay", () => {
+  assert.ok(bounds.x0 < bounds.x1 && bounds.back < bounds.edge);
+  for (const { footprint } of quarter.houses) for (const [, z] of footprint) assert.ok(z < bounds.edge, 'a house stands in the river');
+  assert.throws(() => quarterBounds({ legs: [], nodes: [] }), RangeError);
+});
+
+test('the skyline is the same from the same seed and stands neither in the quarter nor in the river', () => {
+  const houses = skylineHouses({ seed: 7, bounds, wide: 150 });
+  assert.deepEqual(houses, skylineHouses({ seed: 7, bounds, wide: 150 }));
+  assert.notDeepEqual(houses, skylineHouses({ seed: 8, bounds, wide: 150 }));
+  for (const { footprint } of houses)
+    for (const [x, z] of footprint) {
+      assert.ok(z < bounds.edge || z > bounds.edge + 150, `${x}, ${z} is in the river`);
+      assert.ok(z > bounds.edge || x < bounds.x0 || x > bounds.x1 || z < bounds.back, `${x}, ${z} is in the quarter`);
+    }
+});
+
+test('a mesh of faces draws each face as its two triangles', () => {
+  const faces = new CityFaces();
+  faces.use(SURFACE.brick, [0.5, 0.3, 0.2]).panel(0, 0, 4, 3);
+  const { geometry } = cityMesh(faces, new THREE.MeshBasicMaterial());
+  assert.deepEqual([...geometry.index.array], [0, 1, 2, 1, 3, 2]);
+  assert.equal(geometry.attributes.position.count, 4);
+  assert.ok(geometry.boundingSphere.radius >= 2.5);
+});
+
+test('the map of the lamps is bright at a lamp and dark beyond its reach', () => {
+  const lamp = { kind: 'lamp', x: 0, y: 0, z: 0, ax: 1, az: 0 },
+    own = { uLampMap: { value: null }, uLampRect: { value: new THREE.Vector4() } };
+  lightStreets(own, { items: [lamp, { ...lamp, x: 80 }, { ...lamp, kind: 'bin', x: 40 }], reach: 20 });
+  const { data, width, height } = own.uLampMap.value.image,
+    { x, y, z, w } = own.uLampRect.value,
+    texel = data.length / (width * height),
+    at = (px, pz) => data[(Math.floor((pz - y) * w * height) * width + Math.floor((px - x) * z * width)) * texel];
+  assert.ok(at(0, 0) > 150 && at(80, 0) > 150, `${at(0, 0)}`);
+  assert.equal(at(40, 0), 0);
+});
+
+test('street trees are drawn in full only near the eye', () => {
+  const group = new THREE.Group(),
+    trees = createStreetTrees({ trees: [0, 900].map(x => ({ x, y: 0, z: 0, pick: 0.5 })), group, uniforms, seed: 3 }),
+    shown = () => group.children.map(mesh => mesh.visible);
+  trees.update(new THREE.Vector3(0, 2, 0));
+  const near = shown();
+  assert.ok(near.includes(true) && near.includes(false));
+  trees.update(new THREE.Vector3(900, 2, 0));
+  assert.notDeepEqual(shown(), near);
+});
+
+test('a ferry floats on the river, inside its walls, wherever she is', () => {
+  const followed = [],
+    river = { level: -3, wide: 160, edge: 10, wakes: { followWake: (...who) => followed.push(who), updateWakes() {} } },
+    { mesh, update } = createCityFerry({ group: new THREE.Group(), uniforms, x: 0, river }),
+    camera = new THREE.PerspectiveCamera();
+  assert.equal(followed.length, 1);
+  for (let seconds = 0; seconds < 600; seconds += 5) {
+    update(0.1, seconds, camera);
+    assert.ok(Math.abs(mesh.position.y - river.level) < 0.1);
+    assert.ok(mesh.position.z - FERRY.beam / 2 > river.edge && mesh.position.z + FERRY.beam / 2 < river.edge + river.wide);
+  }
+});

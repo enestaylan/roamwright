@@ -1,0 +1,29 @@
+/** Many things in few draws: detail by distance, cells, pieces and copies of one mesh, trees as pictures: what `roamwright` gives of them. @module */
+
+export { computeInstancedBox, computeInstancedSphere } from './instanced-bounds.js';
+export { TILE_POINTS, TILE_TRIANGLES, tileGeometry, tiledMesh, tileInstances, tileMeshes, tileMeshesPaced } from './frustum-tiles.js';
+export { scatterInstances, scatterTreeGrove, scatterTrees, scatterTussocks } from './scatter-instances.js';
+export { bakeTreeImpostorRow } from './tree-impostor-row.js';
+export { createTreeImpostorAtlas, treeImpostorAtlasBakedBy, treeImpostorAtlasOfRows } from './tree-impostor-atlas.js';
+export { batchCells, reserveCellBatch } from './cell-batch.js';
+export { createSetRaise, holdBack } from './set-raise.js';
+export { createEyeOrigin } from './eye-origin.js';
+export { createPaddedFrustum } from './cell-lod-frustum.js';
+export { createInstanceWindow, farFormGeometry } from './instance-window.js';
+export { createCellLod } from './cell-lod.js';
+export {
+  commitShade,
+  copiesOf,
+  copyInstance,
+  createNearShade,
+  dressCoarseCasters,
+  ensureInstancedCapacity,
+  flagUpload,
+  lightWoodFrom,
+  packForMirror,
+  packedMesh,
+  placedBox,
+  shadeFallsIntoView,
+  shadeMesh,
+} from './instance-pack.js';
+export { INDEX_BYTES } from './piece-batch-pack.js';

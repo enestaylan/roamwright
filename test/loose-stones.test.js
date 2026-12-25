@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as THREE from 'three';
+import { GB } from '../geometry/builder.js';
+import { drawStonesWith, partStones } from '../geometry/loose-stones.js';
+import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
+import { TRS } from '../geometry/primitives.js';
+import { MASS_KIND, enterStone, looseStones, stonesNoted } from '../geometry/stone-family.js';
+import { settleStonesUnder } from '../geometry/stone-rest.js';
+import { stoneShape } from '../geometry/stones.js';
+import { createHouseKitMeshes } from '../rendering/towns/house-kit-meshes.js';
+
+const block = new THREE.BoxGeometry(1, 1, 1),
+  stone = enterStone(stoneShape('broken', { seed: 3 }), 'broken'),
+  crag = enterStone(stoneShape('broken', { seed: 4 }), MASS_KIND),
+  walls = drawStonesWith(new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial({ name: 'rock' })),
+  numbersOf = geometry => (geometry.index?.count ?? geometry.attributes.position.count) * 3,
+  // two blocks with a stone between them, and a piece of a mass after them
+  heap = () =>
+    new GB()
+      .add(block, [1, 0, 0], TRS(0, 0, 0, 1, 1, 1))
+      .add(stone, [0, 1, 0], TRS(5, 0.5, 0, 1, 1, 1))
+      .add(block, [0, 0, 1], TRS(9, 0, 0, 1, 1, 1))
+      .add(crag, [0, 1, 0], TRS(20, 0, 0, 1, 1, 1));
+
+test('the stones among what is built are drawn as rock, and every triangle once', () => {
+  const whole = heap().parts(true),
+    mesh = heap().mesh(walls, null),
+    [stones] = mesh.children;
+  assert.equal(mesh.material, walls);
+  assert.equal(stones.material.name, 'rock');
+  assert.equal(mesh.geometry.attributes.position.array.length, 2 * numbersOf(block));
+  assert.equal(stones.geometry.attributes.position.array.length, numbersOf(stone) + numbersOf(crag));
+  assert.deepEqual([mesh.castShadow, mesh.receiveShadow], [stones.castShadow, stones.receiveShadow]);
+  const { built, stones: loose } = partStones(whole),
+    first = numbersOf(block),
+    end = first + numbersOf(stone);
+  for (const name of ['position', 'normal', 'color']) {
+    assert.deepEqual([...loose[name].subarray(0, end - first)], [...whole[name].subarray(first, end)], name);
+    assert.deepEqual([...built[name].subarray(first)], [...whole[name].subarray(end, end + first)], name);
+  }
+});
+
+test('a normal and a colour of four bytes go with their corner, and rock is given no tag', () => {
+  const { built, stones } = partStones({ ...heap().parts(true, true), aTag: new Float32Array(heap().count / 3).fill(2) }),
+    corners = stones.position.length / 3;
+  assert.equal(stones.normal.length, 4 * corners);
+  assert.equal(stones.color.length, 4 * corners);
+  assert.equal(stones.aTag, undefined);
+  assert.equal(built.aTag.length, built.position.length / 3);
+});
+
+test('what is told of no rock, holds no stone or is of a piece with it stays one mesh; stones alone are one of rock', () => {
+  assert.equal(heap().mesh(new THREE.MeshBasicMaterial(), null).children.length, 0);
+  assert.equal(new GB().add(block, [1, 1, 1], TRS(0, 0, 0, 1, 1, 1)).mesh(walls, null).children.length, 0);
+  assert.equal(partStones({ ...heap().parts(true), index: new Uint16Array(3) }), null);
+  const alone = new GB().add(stone, [1, 1, 1], TRS(0, 0, 0, 1, 1, 1)).mesh(walls, null);
+  assert.equal(alone.material.name, 'rock');
+  assert.equal(alone.children.length, 0);
+});
+
+test('stones drawn apart are still let down into their ground, and the pieces of a mass stay', () => {
+  const group = new THREE.Group(),
+    mesh = heap().mesh(walls, group),
+    { array } = mesh.children[0].geometry.attributes.position,
+    before = array.slice(),
+    free = numbersOf(stone);
+  assert.deepEqual(stonesNoted(array), [0, free]);
+  assert.deepEqual(looseStones(array), [0, free + numbersOf(crag)]);
+  assert.equal(
+    settleStonesUnder(group, () => 0),
+    1,
+  );
+  assert.notDeepEqual([...array.subarray(0, free)], [...before.subarray(0, free)]);
+  assert.deepEqual([...array.subarray(free)], [...before.subarray(free)]);
+});
+
+test('a house kit hands over the stones among its walls beside them', () => {
+  const kits = createHouseKitMeshes({ materials: { stone: walls }, surfaceUniforms: {}, warmDraw: () => false }),
+    parent = new THREE.Group(),
+    meshes = kits.kitMeshes({ [KIT_KEYS.indexOf('stone')]: heap().parts(true) }, parent);
+  assert.deepEqual(
+    meshes.map(mesh => mesh.material.name),
+    ['', 'rock'],
+  );
+  assert.deepEqual(parent.children, meshes);
+});
+
+test('what is built as one uncut stone is drawn with the rock, and what is built round it with the wall', () => {
+  const builder = new GB();
+  builder.add(block, [1, 1, 1], TRS(0, 0, 0, 4, 1, 1));
+  builder.addUncut(() => builder.add(block, [0.5, 0.5, 0.5], TRS(0, 2, 0, 4, 0.5, 1)));
+  builder.addUncut(() => {}); // nothing at all is no stone
+  const { built, stones } = partStones(builder.parts(false));
+  assert.equal(built.position.length, stones.position.length);
+  assert.ok(Math.min(...stones.position.filter((_, i) => i % 3 === 1)) > 1.7);
+});

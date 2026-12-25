@@ -1,0 +1,20 @@
+/** What shines and what no light changes. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createShinyMaterial, createUnlitMaterial } from '../rendering/materials/bright-materials.js';
+
+test('a look is taken by its name, and a wrong one is told the nearest', () => {
+  const coin = createShinyMaterial(),
+    blood = createShinyMaterial('wet', { color: 0x11070a });
+  assert.ok(coin.vertexColors && coin.metalness > 0.7);
+  assert.ok(!blood.vertexColors && blood.roughness < coin.roughness);
+  assert.equal(createShinyMaterial('polished', { glow: 0x07070e }).emissive.getHex(), 0x07070e);
+  assert.throws(() => createShinyMaterial('polishd'), /polished/);
+});
+
+test('what no light changes hides what is behind it, unless it is told to let it through', () => {
+  const coals = createUnlitMaterial(),
+    shadow = createUnlitMaterial({ opacity: 0 });
+  assert.ok(coals.depthWrite && !coals.transparent);
+  assert.ok(!shadow.depthWrite && shadow.transparent && shadow.opacity === 0);
+});

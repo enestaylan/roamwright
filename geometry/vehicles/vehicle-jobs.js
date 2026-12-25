@@ -1,0 +1,80 @@
+/**
+ * A town's vehicles and those who sit in them, made on workers: all kinds together are over a second's work, which no frame has. The worker
+ * of a page without a bundler is told where the packages are that this imports (runtime/workers/worker-imports.js).
+ *
+ * ```js
+ * // the worker hands these to `attachWorker` (runtime/workers/worker.js)
+ * const jobs = vehicleJobs();
+ *
+ * // the page asks as early as it can, while the town's streets are laid out; `pool` is that of `createPool` (runtime/workers/pool.js)
+ * const pool = { run: async (job, input) => jobs[job](input) };
+ * const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
+ * ```
+ *
+ * `createVehicleFleet({ group, uniforms, ...made })` then draws them.
+ *
+ * Only names go to the workers, since a recipe holds functions. So a world that tells of kinds of its own (`defineKind`) does so in a module
+ * that the page and the worker both import.
+ *
+ * @level whole
+ * @need a town's vehicles, my own among them, made without holding up the page
+ * @module
+ */
+
+import { SEATED_LOOKS, seatPerson } from '../people/seated-person.js';
+import { buildVehicle } from './vehicle-build.js';
+import { DRIVES } from './vehicle-inside.js';
+import { vehicleKind, vehicleKinds } from './vehicle-kinds.js';
+import { VEHICLE_LEVELS } from './vehicle-mesh.js';
+
+/** How many people sit in a town's vehicles before they come again: five who drive and as many who are driven, by turns. */
+export const RIDERS = 10;
+
+const JOBS = Object.freeze({ forms: 'vehicle forms', rider: 'vehicle rider' });
+
+/**
+ * Builds a kind of vehicle in all its levels of detail.
+ *
+ * @param {string | import('./vehicle-kinds.js').VehicleKind} kind Its name, or its row.
+ * @param {object} [options]
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list, where a page has more than one world.
+ * @returns {ReturnType<typeof buildVehicle>[]} From the nearest to the farthest off.
+ */
+export const vehicleForms = (kind, { list } = {}) => VEHICLE_LEVELS.map((_, level) => buildVehicle(kind, level, { list }));
+
+/**
+ * Seats one of those who are seen in the vehicles.
+ *
+ * @param {number} number Which, below {@link RIDERS}: the even ones drive.
+ * @returns {ReturnType<typeof seatPerson>} The figure.
+ */
+export const vehicleRider = number => seatPerson((number * 4) % SEATED_LOOKS, { hands: number % 2 ? null : DRIVES.hands });
+
+/**
+ * What a worker does for a town's vehicles.
+ *
+ * @param {object} [options]
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list, where a page has more than one world.
+ * @returns {Record<string, Function>} The jobs by name, for `attachWorker`.
+ */
+export const vehicleJobs = ({ list } = {}) => ({ [JOBS.forms]: name => vehicleForms(name, { list }), [JOBS.rider]: vehicleRider });
+
+/**
+ * Has a town's vehicles made by workers that do {@link vehicleJobs}.
+ *
+ * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool The workers.
+ * @param {object} [options]
+ * @param {string[]} [options.names] The kinds that are seen; all of them, the world's own too, if not said.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list, where a page has more than one world.
+ * @returns {Promise<{ kinds: object, forms: Record<string, ReturnType<typeof vehicleForms>>, seated: Array<ReturnType<typeof vehicleRider>> }>} What
+ *   `createVehicleFleet` (rendering/vehicles/vehicle-fleet.js) takes. What no worker could make is left out, and is made where it is used.
+ */
+export async function orderVehicles(pool, { list, names = Object.keys(vehicleKinds(list)) } = {}) {
+  const run = (job, input) => pool.run(job, input).catch(() => null),
+    kinds = Object.fromEntries(names.map(name => [name, vehicleKind(name, list)]));
+  const [forms, seated] = await Promise.all([
+    Promise.all(names.map(name => run(JOBS.forms, name))),
+    Promise.all(Array.from({ length: RIDERS }, (_, number) => run(JOBS.rider, number))),
+  ]);
+  return { kinds, forms: Object.fromEntries(names.map((name, i) => [name, forms[i]])), seated };
+}

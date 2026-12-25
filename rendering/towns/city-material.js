@@ -1,0 +1,191 @@
+/**
+ * The materials of a town of today: one for everything of its houses and streets that is not glass, and one for what is painted on the
+ * road, which lies over it. Bricks, joints, patches, stains and puddles are worked out by the pixel in metres, so nothing repeats and
+ * nothing is loaded. The faces come from `CityFaces` (`geometry/city-surface.js`).
+ * @module
+ */
+
+import * as THREE from 'three';
+import { createNoise } from '../../math/numbers/noise.js';
+import { mulberry32 } from '../../math/numbers/random.js';
+import { fillPixels } from '../../math/textures/surface-textures.js';
+import { cityColour, cityDeclarations, cityVertex } from './city-surface-shader.js';
+import { createProjectedMaterial, projectedVaryings, surfaceRelief } from '../materials/surface-projection.js';
+import { onCardOnly } from '../gpu/textures.js';
+
+const DETAIL = 256; // texels a side
+const CELLS = 5; // cracks part the tile into so many plates a side
+// The light of shop windows, of warm signs and of cool ones, a column each, linear: the green, blue and alpha of the lamps' map.
+const GLOW_COLOURS = [2.5, 1.9, 0.15, 2.25, 0.3, 0.8, 1.85, 0.12, 1.6];
+
+// How near a point of the tile is to an edge between the plates round it, 0 to 1: a net of cracks that meets itself at the tile's sides.
+function crackNet(seed) {
+  const random = mulberry32(seed),
+    points = Array.from({ length: CELLS * CELLS }, () => [random(), random()]);
+  return (u, v) => {
+    const x = u * CELLS,
+      y = v * CELLS,
+      [ix, iy] = [Math.floor(x), Math.floor(y)];
+    let first = 9,
+      second = 9;
+    for (let j = -1; j <= 1; j++)
+      for (let i = -1; i <= 1; i++) {
+        const [px, py] = points[((iy + j + CELLS) % CELLS) * CELLS + ((ix + i + CELLS) % CELLS)],
+          far = Math.hypot(ix + i + px - x, iy + j + py - y);
+        if (far < first) [first, second] = [far, first];
+        else if (far < second) second = far;
+      }
+    return Math.max(0, 1 - (second - first) * 4);
+  };
+}
+
+/**
+ * The one texture these materials read, made in code: broad clouds, fine grain, blotches and a net of cracks, in its four channels.
+ *
+ * @param {number} [seed=5] The same seed gives the same texture.
+ * @returns {THREE.DataTexture} It repeats both ways.
+ */
+export function createCityDetail(seed = 5) {
+  const { tfbm } = createNoise(seed),
+    crack = crackNet(seed + 1),
+    spread = value => 255 * Math.max(0, Math.min(1, (value - 0.5) * 1.7 + 0.5)),
+    data = fillPixels({
+      size: DETAIL,
+      make: () => (u, v, out) => {
+        const bend = (tfbm(u, v, 6, 3, 31) - 0.5) * 0.09;
+        out[0] = spread(tfbm(u, v, 4, 5, 11));
+        out[1] = spread(tfbm(u, v, 48, 2, 12));
+        out[2] = spread(tfbm(u, v, 3, 4, 13));
+        out[3] = 255 * crack(u + bend, v - bend);
+      },
+    }),
+    texture = new THREE.DataTexture(data, DETAIL, DETAIL);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.anisotropy = 8;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return onCardOnly(texture);
+}
+
+/**
+ * What the light of a town does to all its materials, as uniforms that they share.
+ *
+ * @param {object} [o]
+ * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
+ * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uStreet: object,
+ *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPlain: object }} `uWet`: 0 dry
+ *   to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
+ *   `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and
+ *   of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by
+ *   (`street-beams.js`); `uStreet`: the height of
+ *   the streets, metres, over which the lamps hang; `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet
+ *   ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`);
+ *   `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else.
+ */
+export function cityUniforms({ detail = createCityDetail() } = {}) {
+  const dark = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  dark.needsUpdate = true;
+  return {
+    uDetail: { value: detail },
+    uLampMap: { value: dark },
+    uLampRect: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uLampColour: { value: new THREE.Vector3(3.8, 3.15, 2.35) },
+    uGlowColours: { value: new THREE.Matrix3().set(...GLOW_COLOURS) },
+    uBeamMap: { value: dark },
+    uBeamRect: { value: new THREE.Vector3(0, 0, 0) },
+    uWet: { value: 0 },
+    uNight: { value: 0 },
+    uStreet: { value: 0 },
+    uMirror: { value: dark },
+    uMirrorAt: { value: new THREE.Matrix4() },
+    uMirrorOn: { value: 0 },
+    uPlain: { value: 0 },
+  };
+}
+
+const relief = surfaceRelief({ height: 'cityHeight', strength: '(1.0 - uPlain)', fadeStart: '10.0', fadeEnd: '46.0' });
+
+// How the film of water on the ground bends and draws out what it mirrors, as shares of the mirror's picture.
+const RIPPLE = { puddle: 0.004, film: 0.022, spread: 0.3, calms: 0.05 }, // the bend, how much more each of the reads takes, less by the metre
+  READS = 7,
+  APART = 0.011; // up the picture, from one read to the next, where the film is thin
+
+/** What of the mirror's picture the ground reads beside the place itself, for the mirror to know what it need not draw (`planar-reflection.js`):
+ * the bend at a distance as the share it takes of a river's, and how far the reads are drawn out up and down. */
+export const WET_GROUND_READS = Object.freeze({
+  // half of the ripple either way, by the farthest read, on a picture two wide; a river's bend is a tenth of that
+  bendAt: away => (RIPPLE.film * (1 + (READS - 1) * RIPPLE.spread)) / 0.1 / (1 + away * RIPPLE.calms),
+  smear: 2 * APART * ((READS - 1) / 2) + 0.004,
+});
+
+const glslOf = number => number.toFixed(4);
+
+// The light: less of the sky where houses hide it, what they throw back instead, and the lamps' by night.
+const light = /* glsl */ `
+#include <lights_fragment_end>
+  {
+    float open = citySky * (0.55 + 0.45 * citySky);
+    // what the sky does not give the houses opposite throw back, warmer and dimmer
+    reflectedLight.indirectDiffuse *= mix(vec3(0.62, 0.53, 0.44), vec3(1.0), open) * mix(vec3(1.5, 1.24, 0.96), vec3(1.1, 1.0, 0.88), uNight);
+    // low over a wet street the houses are mirrored, not the sky
+    float mirroredUp = reflect(normalize(vL - cameraPosition), normalize(vLN)).y;
+    reflectedLight.indirectSpecular *= mix(0.2, 1.0, citySky * citySky) * (vLN.y > 0.9 ? mix(0.4, 1.0, cityWetness) : 1.0) * mix(0.3, 1.0, smoothstep(0.03, 0.5, abs(mirroredUp) + citySky - 0.75));
+    if (uMirrorOn > 0.0 && vLN.y > 0.9 && cityWetness > 0.05) {
+      // what stands along the street, drawn out downward by the film of water, clear in a puddle
+      vec4 at = uMirrorAt * vec4(vL, 1.0); vec2 spot = at.xy / at.w; float away = length(vViewPosition), film = 1.0 - cityPool;
+      vec2 ripple = (texture2D(uDetail, vL.xz * 0.9).rg - 0.5) * mix(${glslOf(RIPPLE.puddle)}, ${glslOf(RIPPLE.film)}, film) / (1.0 + away * ${glslOf(RIPPLE.calms)}); vec3 seen = vec3(0.0);
+      for (int i = 0; i < ${READS}; i++) seen += min(texture2D(uMirror, clamp(spot + ripple * (1.0 + float(i) * ${glslOf(RIPPLE.spread)}) + vec2(0.0, (float(i) - ${glslOf((READS - 1) / 2)}) * ${glslOf(APART)} * film), 0.002, 0.998)).rgb, vec3(6.0));
+      float facing = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), share = mix(0.035, 1.0, pow(1.0 - facing, 5.0));
+      reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, seen / ${glslOf(READS)} * share * mix(0.5, 1.0, cityPool), cityWetness * uMirrorOn);
+    }
+    if (uNight > 0.0) {
+      vec3 way = normalize(vLN);
+      vec4 glow = texture2D(uLampMap, (vL.xz + way.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
+      float height = max(0.0, vL.y - uStreet), low = exp(-height * 0.55), up = max(way.y, 0.0);
+      float hangs = mix(0.62 * exp(-pow(max(0.0, height - 4.5) * 0.24, 2.0)), 1.0 - smoothstep(6.0, 8.5, height), smoothstep(0.0, 0.7, way.y)) * mix(1.0, 0.4, smoothstep(0.2, 0.9, -way.y)); // nothing falls up on a ledge over the lamps
+      vec3 shone = uLampColour * glow.r * hangs + uGlowColours * glow.gba * mix(0.3, 1.0, up) * low;
+      // head lamps lie low: they rake the road and wash what stands beside it
+      if (uBeamRect.z > 0.0) {
+        vec2 spot = (vL.xz + way.xz * 0.3 - uBeamRect.xy) * uBeamRect.z;
+        if (abs(spot.x - 0.5) < 0.5 && abs(spot.y - 0.5) < 0.5) {
+          vec4 beam = texture2D(uBeamMap, spot); float ends = smoothstep(0.5, 0.44, max(abs(spot.x - 0.5), abs(spot.y - 0.5)));
+          shone *= 1.0 - min(beam.a, 0.9) * up * ends;
+          shone += (vec3(1.5, 1.44, 1.3) * beam.r + vec3(2.6, 0.09, 0.05) * beam.g + vec3(2.4, 0.9, 0.06) * beam.b) * exp(-height * 0.9) * mix(0.7, 1.0, up) * ends;
+        }
+      }
+      shone *= uNight;
+      reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * (1.0 - 0.7 * cityPool) * (1.0 - 0.35 * cityWetness) * (shone + vec3(0.13, 0.14, 0.2) * uNight * mix(0.5, 1.0, citySky));
+      reflectedLight.directSpecular += shone * 0.012 * (1.0 - roughnessFactor);
+    }
+  }`;
+
+/**
+ * Makes one of the materials.
+ *
+ * @param {ReturnType<typeof cityUniforms>} uniforms What the town's materials share.
+ * @param {object} [options]
+ * @param {boolean} [options.over=false] For faces that lie on others, as paint on a road: drawn a hair nearer to the eye.
+ * @returns {THREE.MeshStandardMaterial} The material, for geometry with `aPaint`, `aAlong` and `aKind`.
+ */
+export function createCityMaterial(uniforms, { over = false } = {}) {
+  // both sides throw a shadow: the sunny side of a roof keeps the light from the foot of the wall behind it
+  const parameters = { roughness: 1, metalness: 1, color: 0xffffff, shadowSide: THREE.DoubleSide };
+  if (over) Object.assign(parameters, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  return createProjectedMaterial(parameters, {
+    cacheKey: 'city-surface',
+    uniforms,
+    vertex: cityVertex,
+    declarations: projectedVaryings + cityDeclarations,
+    color: cityColour,
+    normal: `float cityHeight = gH * cityStands * (1.0 - cityPool);${relief}`,
+    finish(shader) {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(cityRough, 0.045, 1.0);')
+        .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = cityMetal;')
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vPaint.rgb * cityGlow * 3.4;')
+        .replace('#include <lights_fragment_end>', light);
+    },
+  });
+}

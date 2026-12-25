@@ -1,0 +1,94 @@
+<!-- Stands in every published example before its script (stage-pages.mjs writes it there): says that the page opens until its first
+picture is there, and sees that it does. It carries its own style, for the page's may be among what did not arrive. -->
+<style>
+  .opening {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.8rem;
+    padding: 1.5rem;
+    font:
+      15px/1.4 'Avenir Next',
+      'Segoe UI',
+      system-ui,
+      sans-serif;
+    text-align: center;
+    text-wrap: balance;
+    color: #fff6df;
+    background: #23383b;
+  }
+  .opening::after {
+    content: '';
+    width: 9rem;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ffd577, transparent) 0 0 / 50% 100% no-repeat #f7edcf30;
+    animation: opening 1.4s ease-in-out infinite alternate;
+  }
+  .opening.failed::after,
+  body:has(.tt-page) .opening:not(.failed), /* a world with a title of its own tells there what is made */
+  body:has(canvas[data-drawn]) .opening {
+    display: none;
+  }
+  .opening button {
+    min-height: 40px;
+    padding: 0 1rem;
+    border: 1px solid #f7edcf5c;
+    border-radius: 0.38rem;
+    font: inherit;
+    color: inherit;
+    background: #132c2d;
+  }
+  @keyframes opening {
+    to {
+      background-position: 100% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .opening::after {
+      animation: none;
+    }
+  }
+</style>
+<div class="opening" role="status">Opening the page…</div>
+<script>
+  // A page that the browser or a server on the way kept from before a publish asks for scripts that are gone. It is then fetched fresh,
+  // once: a page that has just been fetched afresh and still cannot open says so, and is tried again only by its button.
+  {
+    const notice = document.querySelector('.opening'),
+      opening = notice.textContent,
+      fetchedAfresh = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    let failed = false;
+
+    const say = () => {
+      const again = document.createElement('button');
+      again.type = 'button';
+      again.textContent = 'Try again';
+      again.addEventListener('click', fetchAfresh);
+      notice.classList.add('failed');
+      notice.replaceChildren('This page could not be opened. A part of it may not have arrived: check the connection and try again.', again);
+    };
+    // The answer replaces the page the browser has kept. It is asked for before the page is left, so that without a connection the
+    // visitor keeps a page with words and a button.
+    const fetchAfresh = async () => {
+      notice.classList.remove('failed');
+      notice.textContent = opening;
+      const answer = await fetch(location.href, { cache: 'reload' }).catch(() => null);
+      if (answer?.ok) location.reload();
+      else say();
+    };
+    const fail = () => {
+      if (failed || document.querySelector('canvas[data-drawn]')) return;
+      failed = true;
+      if (fetchedAfresh) say();
+      else fetchAfresh();
+    };
+
+    // A missing script, or a missing module that it names, is an event of the script's element, which does not bubble; what goes wrong
+    // while the page's script runs is an error with a cause.
+    addEventListener('error', event => (event.target.tagName === 'SCRIPT' || event.error) && fail(), true);
+    addEventListener('unhandledrejection', fail);
+  }
+</script>

@@ -1,0 +1,186 @@
+/**
+ * All who are about on foot and on bicycles in a town of today, as one call: people who walk, alone and with a friend, shop, wait, cross, sit and
+ * talk, the riders of what is ridden, and the dogs some go out with. The town gives its plan, its traffic and whose city it is.
+ * @module
+ */
+
+import * as THREE from 'three';
+import { TODAY_TONES, wardrobeOf } from '../../geometry/people/looks-today.js';
+import { createDogsOnLeads } from '../../motion/dogs-on-leads.js';
+import { createStreetRiders } from '../../motion/street-riders.js';
+import { createStreetWalkers } from '../../motion/street-walkers.js';
+import { createSpaces } from '../../motion/spaces.js';
+import { createHash } from '../../math/numbers/random.js';
+import { overFrames } from '../../runtime/frames/in-steps.js';
+import { createStreetPeople } from './street-people.js';
+import { createFirstDraws } from '../loading/unseen-draws.js';
+
+const WARMED = 300, // steps the walkers have gone before anyone sees them, of
+  STEP = 0.1; // seconds
+
+// What people each of a list is, drawn by its number from how many there are of each beside the others.
+function drawnBy(shares, hash) {
+  const kinds = Object.entries(shares).filter(([, share]) => share > 0),
+    all = kinds.reduce((sum, [, share]) => sum + share, 0);
+  if (!kinds.length)
+    throw new Error('people: say whom, by name, and how many of them there are beside the others: { city: 5, weavers: 1 }');
+  return i => {
+    let left = hash(i, 71) * all;
+    return (kinds.find(([, share]) => (left -= share) < 0) ?? kinds.at(-1))[0];
+  };
+}
+
+/**
+ * Fills a town's pavements.
+ *
+ * @param {object} o
+ * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} o.plan The streets.
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {object[]} [o.items] What stands on the pavements: people sit on its benches.
+ * @param {object} o.signals The traffic lights (motion/signal-phases.js).
+ * @param {object} o.traffic What drives (motion/street-traffic.js).
+ * @param {(id: number) => object} o.poseOf Where a vehicle was drawn last (rendering/vehicles/street-traffic-view.js).
+ * @param {number} o.count How many walk.
+ * @param {number} [o.seed=0] The same seed gives the same people.
+ * @param {'american'|'turkish'} [o.city] In which big city they live, in which `season`, in what `quarter` of it, and of what `ages` they are: who
+ *   they are and what they wear (`wardrobeOf`, geometry/people/looks-today.js).
+ * @param {'warm'|'cool'|'cold'|'wet'} [o.season]
+ * @param {'office'|'shops'|'homes'} [o.quarter]
+ * @param {Partial<Record<'children'|'young'|'grown'|'old', number>>} [o.ages]
+ * @param {string | Record<string, number>} [o.people='city'] What people they are: one of `PEOPLES` (motion/crowd-kinds.js), or of the world's own
+ *   (`defineKind('people', ...)`); or several, each with how many of them there are beside the others: `{ city: 5, weavers: 1 }`. They go in the clothes
+ *   of the town, with their own bodies, skins, walk and ways.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of kinds, where a page has more than one world.
+ * @param {() => ?{ x: number, z: number, speed: number, gust: number }} [o.getWind] The wind in the streets, which their hanging hair answers (motion/wind.js).
+ * @param {number} [o.heads=8] How many of the nearest have a head of their own; 0 for none.
+ * @param {number} [o.range=1200] Metres from the middle of the town within which its people are moved and drawn.
+ * @param {number} [o.casts=70] Metres within which they throw shadows.
+ * @param {number} [o.away=0.45] The share of them that is at home by night.
+ * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} o.pool Workers that make their bodies and heads (`createStreetPeople`).
+ * @param {object} o.uniforms What the town's surfaces share (rendering/towns/city-material.js).
+ * @param {THREE.Object3D} o.group Where they are added.
+ * @param {THREE.Scene} o.scene The scene that is drawn, by which `renderer` and through whose `camera`, and the `sun` they stand in.
+ * @param {THREE.WebGLRenderer} o.renderer
+ * @param {THREE.Camera} o.camera
+ * @param {THREE.DirectionalLight} o.sun
+ * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean }} `walkers.on`
+ *   tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of
+ *   their bodies is made and the card is ready for their heads and their dogs.
+ */
+export function createStreetLife({
+  plan,
+  heightAt,
+  items = [],
+  signals,
+  traffic,
+  poseOf,
+  count,
+  seed = 0,
+  city,
+  season,
+  quarter,
+  ages,
+  people = 'city',
+  kinds,
+  getWind,
+  heads = 8,
+  range = 1200,
+  casts = 70,
+  away = 0.45,
+  pool,
+  uniforms,
+  group,
+  scene,
+  renderer,
+  camera,
+  sun,
+}) {
+  const walkers = createStreetWalkers({ plan, heightAt, signals, traffic, items, count, seed }),
+    riders = createStreetRiders({ vehicles: traffic.vehicles, poseOf, seed }),
+    owners = walkers.walkers.filter(({ habit }) => habit === 'dog').map(({ n }) => n),
+    dogs = createDogsOnLeads({ people: walkers.figures, owners }),
+    folk = new THREE.Group(),
+    toSun = new THREE.Vector3();
+  const first = createFirstDraws({ renderer, scene, camera, parent: folk });
+  let variants = null, // the crowd's looks, once it stands
+    dogsReady = !owners.length,
+    clock = 0,
+    frame = 0,
+    dark = false;
+  folk.name = 'Street life';
+  group.add(folk);
+
+  const crowd = createStreetPeople({
+    uniforms,
+    pool,
+    looks: wardrobeOf({ city, season, quarter, ages }),
+    city,
+    kinds,
+    nearHeads: heads ? { count: heads, prepare: first.compiled } : null,
+    warmHerds: async mesh => {
+      await first.draw(mesh);
+      dogsReady = true;
+    },
+    scene: folk,
+    camera,
+    renderer,
+    groundAt: heightAt,
+    spaceKit: createSpaces({ id: 'town', ground: heightAt }),
+    getTime: () => clock,
+    getFrame: () => frame,
+    getLightDir: () => toSun,
+    updaterOptions: {
+      ...(getWind && { getWind }),
+      getCastWithin: () => casts,
+      getAwayShare: () => (dark ? away : 0),
+      isClockTurned: () => frame < 3,
+      getDepthFirst: () => false,
+    },
+  });
+  const middle = plan.nodes.reduce((sum, { x, z }) => [sum[0] + x / plan.nodes.length, sum[1] + z / plan.nodes.length], [0, 0]);
+  const shares = typeof people === 'string' ? { [people]: 1 } : people,
+    kindOf = drawnBy(shares, createHash(seed));
+  for (const { figures } of [walkers, riders])
+    for (const kind of Object.keys(shares)) {
+      const theirs = figures.filter((_figure, i) => kindOf(i) === kind);
+      if (theirs.length) crowd.addCrowd(theirs, TODAY_TONES, middle[0], middle[1], range, kind);
+    }
+  crowd.beastsLed('dog', dogs.figures, middle[0], middle[1], range);
+  // they have been about for a while, and the traffic with them
+  function* goneAbout() {
+    for (let i = 0; i < WARMED; i++) yield walkers.update(STEP, i * STEP);
+  }
+  // The body all are drawn as before their own is made is some tenths of a second's work: the crowd stands once a worker has made it.
+  async function raise() {
+    crowd.batches.orderWalker();
+    await Promise.all([crowd.batches.walkerOrdered(), overFrames(goneAbout())]);
+    crowd.build();
+    variants = crowd.batches.batches.variants;
+    for (const variant of variants) if (variant) crowd.batches.wantLook(variant);
+    // nobody is seen before the card has linked what they are drawn with: linked in the frame that first shows them it holds that one
+    await first.compiled(folk).catch(() => {});
+    folk.visible = true;
+  }
+  folk.visible = false;
+  raise();
+
+  return {
+    folk,
+    crowd,
+    walkers,
+    update(dt, seconds, night) {
+      clock = seconds;
+      frame++;
+      dark = night;
+      if (!variants) return false;
+      walkers.update(dt, seconds);
+      dogs.update(dt, seconds);
+      riders.update();
+      toSun.copy(sun.position).sub(sun.target.position).normalize();
+      crowd.updateCrowds();
+      const headsReady = crowd.heads?.ready ?? true;
+      if (first.step() || !headsReady) renderer.shadowMap.needsUpdate = true;
+      return folk.visible && dogsReady && headsReady && variants.every(variant => !variant || variant.lod);
+    },
+  };
+}

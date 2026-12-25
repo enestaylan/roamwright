@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roamwright: procedural world building for Three.js</title>
+    <meta
+      name="description"
+      content="An open-source engine for procedural worlds in Three.js: terrain, rivers, weather, towns, crowds and ships, all made in code. See it run in your browser."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7f2;
+        --surface: #ffffff;
+        --ink: #16322f;
+        --muted: #46605b;
+        --rule: #cbd5cd;
+        --accent: #136b65;
+        --card-shadow: 0 2px 10px #16322f12;
+        font: 100%/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101b1b;
+          --surface: #172727;
+          --ink: #f3eedf;
+          --muted: #b5c3bc;
+          --rule: #2b4140;
+          --accent: #f3cf7a;
+          --card-shadow: 0 4px 16px #00000045;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 76rem;
+        margin: auto;
+        padding: clamp(1rem, 4vw, 3.25rem);
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.75rem 1.5rem;
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 1rem;
+      }
+      nav .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.5rem;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+      }
+      h1 {
+        font: 500 clamp(2.2rem, 5.5vw, 4.1rem) / 1.08 Georgia, 'Iowan Old Style', serif;
+        letter-spacing: -0.025em;
+        margin: 0.7em 0 0.3em;
+      }
+      .intro {
+        margin: 0 0 2rem;
+        max-width: 60ch;
+        color: var(--muted);
+      }
+      .hero {
+        margin: 0 0 2rem;
+        border: 1px solid var(--rule);
+        border-radius: 0.65rem;
+        overflow: hidden;
+        background: var(--surface);
+        box-shadow: var(--card-shadow);
+      }
+      .hero a {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        text-decoration: none;
+      }
+      .hero img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+      }
+      .hero .copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: clamp(1rem, 2.5vw, 2rem);
+        gap: 0.55rem;
+      }
+      .hero h2 {
+        margin: 0;
+        font: 500 clamp(1.5rem, 2.8vw, 2.25rem) / 1.12 Georgia, serif;
+      }
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .hero .cta {
+        margin-top: 0.3rem;
+        font-weight: 650;
+        color: var(--accent);
+        text-decoration: underline;
+      }
+      .cards {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.15rem;
+      }
+      .cards li {
+        border: 1px solid var(--rule);
+        border-radius: 0.55rem;
+        overflow: hidden;
+        background: var(--surface);
+        box-shadow: var(--card-shadow);
+      }
+      .cards li a {
+        display: block;
+        height: 100%;
+        text-decoration: none;
+      }
+      .cards img {
+        display: block;
+        width: 100%;
+        height: auto; /* else the picture's own height attribute stretches it */
+        aspect-ratio: 1;
+        object-fit: cover;
+      }
+      .cards .card-body {
+        padding: 0.7rem 0.85rem 0.85rem;
+      }
+      .cards h3 {
+        margin: 0 0 0.25rem;
+        font-size: 0.98rem;
+        line-height: 1.25;
+        font-weight: 650;
+      }
+      .cards li a:hover h3 {
+        text-decoration: underline;
+      }
+      .cards p {
+        margin: 0;
+        font-size: 0.85rem;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      .built {
+        margin-top: 2.75rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--rule);
+      }
+      .built h2 {
+        margin: 0 0 0.4rem;
+        font: 500 1.35rem / 1.2 Georgia, serif;
+      }
+      .built p {
+        margin: 0;
+        max-width: 62ch;
+        color: var(--muted);
+      }
+      @media (max-width: 66rem) {
+        .cards {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 44rem) {
+        body {
+          padding: 0.9rem 0.75rem 2rem;
+        }
+        .intro {
+          margin-bottom: 1.25rem;
+          font-size: 0.92rem;
+        }
+        .hero {
+          margin-bottom: 1rem;
+        }
+        .hero a {
+          grid-template-columns: 1fr;
+        }
+        .hero .copy {
+          padding: 0.85rem 0.95rem 1rem;
+          gap: 0.35rem;
+        }
+        .hero p {
+          font-size: 0.88rem;
+        }
+        .cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.7rem;
+        }
+        .cards .card-body {
+          padding: 0.55rem 0.65rem 0.7rem;
+        }
+        .cards h3 {
+          font-size: 0.9rem;
+        }
+        .cards p {
+          font-size: 0.78rem;
+          line-height: 1.35;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Project">
+      <strong>Roamwright</strong>
+      <div class="links">
+        <a href="docs/">API reference</a>
+        <a href="https://github.com/enestaylan/roamwright">GitHub repository</a>
+      </div>
+    </nav>
+    <main>
+      <h1>Procedural worlds</h1>
+      <p class="intro">
+        Roamwright is a generic worldbuilding engine which perfects the capabilities required to create a world: terrain and rivers,
+        weather, towns, crowds, ships and sound, all made in code.
+        <a href="https://github.com/enestaylan/roamwright/blob/main/docs/make-a-world.md">Make a world of your own</a>, beginning with
+        <a href="examples/small-place/index.html">the small place</a> that one command lays, or look at these in your browser. Drag to
+        orbit, scroll or pinch to zoom.
+      </p>
+
+      <article class="hero">
+        <a href="examples/small-world.html">
+          <img
+            src="docs/small-world.jpg"
+            alt="A sunlit coastal valley with a walled harbour town, moored ships, sailing cog, river mouth, grazing pasture and wooded hills"
+          />
+          <div class="copy">
+            <h2>A small world</h2>
+            <p>
+              Built from plain data and Roamwright's public API alone: a coastal valley, river, walled town with houses and street lamps,
+              market crowd, pasture herds, ships and passing daylight.
+            </p>
+            <span class="cta">Open the world →</span>
+          </div>
+        </a>
+      </article>
+
+      <ul class="cards" aria-label="All examples">
+        <li>
+          <a href="examples/camps-and-villages.html">
+            <img
+              src="docs/camps-and-villages.jpg"
+              alt="A sunlit valley with an army tent city in lanes round a stone well with standards and horse picket lines, a highland village of round stone-footed huts, and a nomad ring camp"
+            />
+            <div class="card-body">
+              <h3>Camps and villages</h3>
+              <p>
+                A tent city in lanes round a well with standards, wagons and horse lines, a highland village of round stone-footed huts, a
+                nomad ring camp, a palisaded longhouse village with brick beehive stores, and a lane of poor people's shelters.
+              </p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/modern-town.html">
+            <img
+              src="docs/modern-town.jpg"
+              alt="A street of a town of today: stone and brick houses, planes in the pavement, towers beyond"
+            />
+            <div class="card-body">
+              <h3>Town of today</h3>
+              <p>Streets, shops, flats and towers by a river, with their traffic and people, by day, in rain and at night.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/from-map.html">
+            <img src="docs/from-map.jpg" alt="A harbour town with a stone quay, a river and a bridge, built from map data" />
+            <div class="card-body">
+              <h3>From a map</h3>
+              <p>A harbour town made of plain map data: heights, a shore, a river, street lines and house plans.</p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a href="examples/scenes.html">
+            <img
+              src="docs/scenes.jpg"
+              alt="A sunlit stone courtyard with two dueling figures, blade trails, a flying crossbow bolt, an energy beam, a gilded prop, a scene marker, and the fallen of a fight beside a stone monument"
+            />
+            <div class="card-body">
+              <h3>Scenes</h3>
+              <p>
+                Melee duels with blade trails, flying bolts, energy beams, props, scene markers, camera cuts, the fallen of a fight and a
+                staged rain.
+              </p>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <section class="built">
+        <h2>Built with Roamwright</h2>
+        <p>
+          Fly over Darujhistan, Pale, and the Rhivi Plain in <a href="https://enestaylan.com/malazan/">Malazan</a>, an explorable world
+          based on <cite>Malazan Book of the Fallen</cite>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

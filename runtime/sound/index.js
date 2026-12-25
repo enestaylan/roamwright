@@ -1,0 +1,7 @@
+/** A world's sound: a soundscape, voices, footfalls and the calls of a place: what `roamwright` gives of them. @module */
+
+export { createSoundscape } from './soundscape.js';
+export { createStrideFoley } from './foley-strides.js';
+export { createScriptFoley } from './foley-script.js';
+export { createSurfaceClassifier } from './foley-surface.js';
+export { createWorldSound } from './world-sound.js';

@@ -1,0 +1,74 @@
+/**
+ * The light of a town's street lamps on what stands and moves under them (its people): read from the map of the lamps' light over the
+ * ground that the town's own surfaces read (city-material.js).
+ * @module
+ */
+
+// the light a little before a surface, so that a wall has none from behind it, and none from over the lantern it comes from
+const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
+          float lamp = pool.r * (1.0 - smoothstep(-0.4, 2.4, vStands.y - uLampRise.x - uLampRise.y * pool.g));`;
+
+/** The way to the world from what is drawn, whether it is drawn once, in instances or in a batch: for `standUnderLamps`. */
+export const ANY_WORLD = `modelMatrix
+#ifdef USE_BATCHING
+  * batchingMatrix
+#endif
+#ifdef USE_INSTANCING
+  * instanceMatrix
+#endif
+`;
+
+/**
+ * Lets a lit material's shader take the lamps' light by night.
+ *
+ * @param {object} shader The shader being built, as `onBeforeCompile` is given it.
+ * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object }} uniforms The town's own (`cityUniforms`,
+ *   city-material.js); with `uLampRise`, what the heights in the map stand for (`lampTexels`), nothing over the lamps is lit, and a wall only
+ *   on the side the lamps are on.
+ * @param {string} [world] The shader's matrix from what is drawn to the world.
+ */
+export function standUnderLamps(shader, { uNight, uLampMap, uLampRect, uLampColour, uLampRise }, world = 'modelMatrix') {
+  Object.assign(shader.uniforms, { uNight, uLampMap, uLampRect, uLampColour, ...(uLampRise && { uLampRise }) });
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStands, vTurned;').replace(
+    '#include <project_vertex>',
+    `/* glsl */\n#include <project_vertex>
+        vStands = (${world} * vec4(transformed, 1.0)).xyz;
+        vTurned = mat3(${world}) * objectNormal;`,
+  );
+  const night = /uniform[^;]*\buNight\b/.test(shader.fragmentShader) ? '' : ' uniform float uNight;';
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      '#include <common>',
+      `#include <common>\nvarying vec3 vStands, vTurned; uniform sampler2D uLampMap; uniform vec4 uLampRect; uniform vec3 uLampColour;${night}${uLampRise ? ' uniform vec2 uLampRise;' : ''}`,
+    )
+    .replace(
+      '#include <lights_fragment_end>',
+      /* glsl */ `#include <lights_fragment_end>
+        {
+          // the lamps hang over the street: light falls on what is turned up, and the road throws some of it back
+          vec3 turned = normalize(vTurned) * (gl_FrontFacing ? 1.0 : -1.0);
+          float over = turned.y;
+          ${uLampRise ? LIT_FROM : 'float lamp = texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r;'}
+          reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * uLampColour * uNight * lamp * (0.62 + 0.38 * over);
+        }`,
+    );
+}
+
+/**
+ * Lets a lit material of any make take the lamps' light by night, over whatever it does to its shader itself. Before it is first drawn.
+ *
+ * @param {import('three').Material} material
+ * @param {Parameters<typeof standUnderLamps>[1]} uniforms
+ * @param {string} [world] As `standUnderLamps` takes it.
+ * @returns {import('three').Material} The same one.
+ */
+export function putUnderLamps(material, uniforms, world) {
+  const compile = material.onBeforeCompile,
+    key = Object.hasOwn(material, 'customProgramCacheKey') ? material.customProgramCacheKey : () => compile.toString();
+  material.onBeforeCompile = (shader, renderer) => {
+    compile.call(material, shader, renderer);
+    standUnderLamps(shader, uniforms, world);
+  };
+  material.customProgramCacheKey = () => key.call(material) + (uniforms.uLampRise ? ':under-high-lamps' : ':under-lamps');
+  return material;
+}

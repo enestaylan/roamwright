@@ -1,0 +1,80 @@
+/**
+ * The recipes of the small things that lie about: books, food, cloth, sacks, a box of fruit, a game, each a row of parts.
+ *
+ * @level whole
+ * @module
+ */
+import { book, bookRow, openBook, papers, scroll } from './book-parts.js';
+import { heapedCloth, rug, tableCloth } from './cloth-parts.js';
+import { sack } from './sacking.js';
+import { openSatchel } from './satchel-part.js';
+import { FITTED } from './craft.js';
+import { card, cardSpill, counters, pitBoard } from './game-parts.js';
+import { fish, roastFowl, slicedMeat } from './meal-parts.js';
+import { barbedSpine } from './skeleton-parts.js';
+import { candle, cheese, firewood, loaf } from './small-parts.js';
+import { clayTablet, rodBundle } from './writing-parts.js';
+import { spread } from './spread.js';
+import { CANDLE_FLAME, VESSELS } from './vessel-kinds.js';
+import { roundFood } from './round-food.js';
+import { clothDoll, ragBeast } from './toy-parts.js';
+import { STREET } from './street-kinds.js';
+
+/** @type {Object<string, { title: string, usual?: object, recipe: object }>} What lies about on a table or a shelf. */
+export const SMALL = {
+  book: { title: 'Book', recipe: { book: { part: book } } },
+  openBook: { title: 'Open book', recipe: { book: { part: openBook } } },
+  books: { title: 'Row of books', usual: { wide: 0.6, deep: 0.24, high: 0.32 }, recipe: { row: { part: bookRow } } },
+  scroll: { title: 'Scroll', recipe: { scroll: { part: scroll } } },
+  papers: { title: 'Papers', recipe: { papers: { part: papers } } },
+  clayTablet: { title: 'Clay tablet', recipe: { tablet: { part: clayTablet } } },
+  scribers: { title: 'Bundle of scribers', recipe: { bundle: { part: rodBundle } } },
+  firewood: { title: 'Firewood', recipe: { logs: { part: firewood } } },
+  candle: { title: 'Candle', flame: CANDLE_FLAME, recipe: { candle: { part: candle } } },
+  dishCandle: {
+    title: 'Candle on a dish',
+    flame: CANDLE_FLAME,
+    recipe: {
+      ...VESSELS.plate.recipe,
+      body: { ...VESSELS.plate.recipe.body, wide: 0.11, high: 0.014, detail: 1 },
+      candle: { part: candle, on: 'body.inside' },
+    },
+  },
+  loaf: { title: 'Loaf', recipe: { loaf: { part: loaf } } },
+  cheese: { title: 'Cheese', recipe: { cheese: { part: cheese } } },
+  fish: { title: 'Fish', recipe: { fish: { part: fish } } },
+  roastFowl: { title: 'Roast fowl', recipe: { fowl: { part: roastFowl } } },
+  slicedMeat: { title: 'Sliced meat', recipe: { slices: { part: slicedMeat } } },
+  fishSpine: { title: 'Fish spine', recipe: { spine: { part: barbedSpine } } },
+  satchel: { title: 'Open satchel', recipe: { bag: { part: openSatchel } } },
+  card: { title: 'Card', recipe: { card: { part: card } } },
+  cardSpill: { title: 'Spilled cards', recipe: { cards: { part: cardSpill } } },
+  doll: { title: 'Doll', recipe: { doll: { part: clothDoll } } },
+  ragBeast: { title: 'Beast of rags', recipe: { beast: { part: ragBeast } } },
+  apple: STREET.apple,
+  onion: { title: 'Onion', usual: { wide: 0.07, high: 0.07, color: 0xa87a3c }, recipe: { fruit: { part: roundFood, hollow: 0 } } },
+  roll: {
+    title: 'Bread roll',
+    usual: { wide: 0.1, high: 0.055, color: 0x9a662e },
+    recipe: { fruit: { part: roundFood, hollow: 0, stalk: false, blush: 1.2 } },
+  },
+};
+SMALL.fruitBowl = {
+  title: 'Bowl of fruit',
+  usual: { wide: 0.26, high: 0.085 },
+  recipe: {
+    ...VESSELS.bowl.recipe,
+    fruit: { part: spread, on: 'body.inside', ...FITTED, things: [SMALL.apple], lay: 'heaped', count: 6 },
+  },
+};
+
+SMALL.droppedCloth = { title: 'Dropped cloth', recipe: { heap: { part: heapedCloth } } };
+SMALL.rug = { title: 'Rug', recipe: { rug: { part: rug } } };
+SMALL.tableCloth = { title: 'Table cloth', usual: { wide: 1.4, deep: 0.8 }, recipe: { cloth: { part: tableCloth, drop: 0 } } };
+SMALL.pitBoard = { title: 'Board of cups', recipe: { board: { part: pitBoard } } };
+SMALL.counters = { title: 'Counters', recipe: { pile: { part: counters } } };
+SMALL.foldedCloth = STREET.foldedCloth;
+SMALL.sack = { title: 'Sack', usual: { wide: 0.46, long: 0.72 }, recipe: { sack: { part: sack } } };
+SMALL.lyingSack = STREET.lyingSack;
+SMALL.jars = STREET.jars;
+SMALL.fruitBox = STREET.fruitBox;

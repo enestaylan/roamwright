@@ -1,0 +1,5 @@
+/** Shapes on the ground plan: outlines, rectangles, curves, ways, and a map laid flat: what `roamwright` gives of them. @module */
+
+export { heightsFrom, turnedAbout } from './turned.js';
+export { insetPolygon, insidePolygon, lineCrossing, polygonArea, polygonCentre, polygonSides, stretchCrossing } from './polygon.js';
+export { createCentripetalProfile, uniformSpline } from './curve.js';

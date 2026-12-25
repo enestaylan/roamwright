@@ -1,0 +1,5 @@
+test/stale-locks.test.js
+tools/remote-make.test.cjs
+tools/remote-orphans.test.cjs
+tools/runners.test.cjs
+tools/turn-queue.test.cjs

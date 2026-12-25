@@ -1,0 +1,44 @@
+/**
+ * The faces of a town of today (`CityFaces`, geometry/city-surface.js) as three.js takes them: a geometry for a batch, or a mesh.
+ * @module
+ */
+
+import * as THREE from 'three';
+import { fillQuadIndices } from '../../geometry/quad-parts.js';
+
+/**
+ * Makes a geometry of whole faces, four corners to each and without an index, as `createPieceBatch` takes it.
+ *
+ * @param {ReturnType<import('../../geometry/city-surface.js').CityFaces['parts']>} parts The faces.
+ * @returns {THREE.BufferGeometry} With `position`, `normal`, `aPaint`, `aAlong` and `aKind`, which `createCityMaterial` and
+ *   `createCityGlass` read.
+ */
+export function cityGeometry({ position, normal, paint, along, kind, sphere }) {
+  const geometry = new THREE.BufferGeometry(),
+    [x, y, z, radius] = sphere;
+  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 4, true));
+  geometry.setAttribute('aPaint', new THREE.BufferAttribute(paint, 4, true));
+  geometry.setAttribute('aAlong', new THREE.BufferAttribute(along, 2));
+  geometry.setAttribute('aKind', new THREE.BufferAttribute(kind, 4));
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), radius);
+  return geometry;
+}
+
+/**
+ * Makes a mesh of its own of some faces, for what moves or stands outside a quarter's batches. It throws a shadow and takes one.
+ *
+ * @param {import('../../geometry/city-surface.js').CityFaces} faces The faces.
+ * @param {THREE.Material} material One of the town's own (`createCityMaterial`).
+ * @returns {THREE.Mesh} The mesh.
+ */
+export function cityMesh(faces, material) {
+  const parts = faces.parts(),
+    index = new Uint32Array(parts.faces * 6),
+    geometry = cityGeometry(parts);
+  fillQuadIndices(index, 0, parts.faces);
+  geometry.setIndex(new THREE.BufferAttribute(index, 1));
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}

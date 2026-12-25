@@ -1,0 +1,171 @@
+/**
+ * The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. It brings
+ * its own style, themed through `--kg-*` custom properties, takes no clicks, and is not shown where there is only a finger.
+ *
+ * ```js
+ * createKeyGuide(); // the keys of `createWalkAndFly`, at the bottom left
+ * createKeyGuide({ keys: [['Space', 'pause'], ['← · →', 'ten seconds back · on']], corner: false });
+ * const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, and what a finger does where there is only a finger
+ * controls.open();
+ * ```
+ *
+ * @level page
+ * @need a corner that tells the keys, or a panel that explains the controls
+ * @module
+ */
+import { checkRows } from '../kinds/check-rows.js';
+import { addPageStyle, pageElement, themed } from './page-theme.js';
+import { createPanelFrame } from './panel-frame.js';
+
+/** What `createWalkAndFly` is worked by, for {@link createKeyGuide}. */
+export const WALK_AND_FLY_KEYS = Object.freeze([
+  ['WASD · mouse', 'walk or fly · look (click to take the mouse)'],
+  ['Shift', 'faster'],
+  ['F · Space twice', 'fly or walk'],
+  ['Space · Q', 'rise or jump · sink'],
+  ['Esc · double click', 'free the mouse'],
+]);
+
+/** What a finger does in a world walked by `createWalkAndFly`, for {@link createControlsPanel}. */
+export const TOUCH_CONTROLS = Object.freeze([
+  ['Thumb on the lower left', 'A stick appears under it: push it the way you want to walk or fly'],
+  ['Drag anywhere else', 'Look around'],
+  ['The rising arrow', 'Takes off; while flying, the arrows on the right rise and sink, and sinking to the ground walks again'],
+  ['× or a tap outside', 'Closes a panel like this one'],
+]);
+
+/** The style put into the page once, with the first guide. */
+export const KEY_GUIDE_CSS = `
+.kg-keys {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 0 9px;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--kg-panel, rgba(7, 13, 16, 0.42));
+  color: var(--kg-text, ${themed('dim')});
+  font: var(--kg-size, 11px) / 1.35 ${themed('font')};
+  pointer-events: none;
+}
+.kg-keys.kg-corner {
+  position: absolute;
+  left: calc(var(--sl, 0px) + 10px);
+  bottom: calc(var(--sb, 0px) + 10px);
+  z-index: 2;
+}
+.kg-keys b {
+  color: var(--kg-key, ${themed('text')});
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (hover: none) and (pointer: coarse) {
+  .kg-keys {
+    display: none;
+  }
+}
+`;
+
+/**
+ * Puts a guide to the keys on the page.
+ *
+ * @param {object} [options]
+ * @param {ReadonlyArray<readonly [string, string]>} [options.keys] The keys and what they do, line by line.
+ * @param {HTMLElement} [options.root] What it is put into; the page's body unless given.
+ * @param {boolean} [options.corner=true] Whether it stands at the bottom left of `root`; else it flows with what is there.
+ * @param {string} [options.label='Controls'] Its name for a screen reader.
+ * @param {Document} [options.doc]
+ * @returns {{ element: HTMLElement, tell: (keys: ReadonlyArray<readonly [string, string]>) => void, dispose: () => void }} `tell`
+ *   puts other keys in its lines, as when a visitor goes from walking to a boat; hide it with `element.hidden`.
+ */
+export function createKeyGuide({
+  keys = WALK_AND_FLY_KEYS,
+  doc = globalThis.document,
+  root = doc.body,
+  corner = true,
+  label = 'Controls',
+} = {}) {
+  addPageStyle(doc, 'kg-style', KEY_GUIDE_CSS);
+  const element = doc.createElement('div');
+  element.className = corner ? 'kg-keys kg-corner' : 'kg-keys';
+  element.setAttribute('role', 'note');
+  element.setAttribute('aria-label', label);
+  function tell(lines) {
+    element.textContent = '';
+    for (const line of lines)
+      line.forEach((text, column) => {
+        const cell = doc.createElement(column ? 'span' : 'b');
+        cell.textContent = text;
+        element.append(cell);
+      });
+  }
+  tell(keys);
+  root.append(element);
+  return { element, tell, dispose: () => element.remove() };
+}
+
+/** The panel's style, put into the page once. */
+export const CONTROLS_PANEL_CSS = `
+.kg-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px 14px;
+  margin: 0;
+  padding: 12px 18px 18px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.kg-list dt {
+  color: ${themed('text')};
+  font-weight: 600;
+  text-align: right;
+}
+.kg-list dd {
+  margin: 0;
+  color: ${themed('dim')};
+}
+`;
+
+/**
+ * Puts a panel that explains the controls into the page, shut: a list of what is done and what it does.
+ *
+ * @param {object} [options]
+ * @param {ReadonlyArray<readonly [string, string]>} [options.controls] Line by line; the keys of `createWalkAndFly`, or what a finger does on a
+ *   device that has only fingers, unless given.
+ * @param {string} [options.title='Controls'] Its heading.
+ * @param {string|null} [options.key=null] The key that opens and shuts it, as `KeyboardEvent.code` writes it.
+ * @param {object} [options.frame] A panel of the page's own, in place of `createPanelFrame`'s: `{ body, isOpen, open, close, dispose }`.
+ * @param {() => boolean} [options.mayOpen] Whether the key opens it just now.
+ * @param {HTMLElement} [options.mount]
+ * @param {object} [options.host=globalThis] The browser's window.
+ * @returns {object} The panel's frame, as `createPanelFrame` gives it.
+ */
+export function createControlsPanel({
+  controls = null,
+  title = 'Controls',
+  key = null,
+  frame = null,
+  mayOpen = () => true,
+  host = globalThis,
+  mount = host.document.body,
+} = {}) {
+  const doc = host.document;
+  controls ??= host.matchMedia?.('(hover: none) and (pointer: coarse)').matches ? TOUCH_CONTROLS : WALK_AND_FLY_KEYS;
+  checkRows(
+    'createControlsPanel',
+    'controls',
+    controls.map(([name, does] = []) => ({ name, does })),
+    { name: 'text', does: 'text' },
+  );
+  addPageStyle(doc, 'kg-panel-style', CONTROLS_PANEL_CSS);
+  frame ??= createPanelFrame({ title, key, mayOpen, host, mount });
+  const lines = controls.flatMap(([name, does]) => [
+    pageElement(doc, 'dt', { textContent: name }),
+    pageElement(doc, 'dd', { textContent: does }),
+  ]);
+  frame.body.append(pageElement(doc, 'dl', { className: 'kg-list' }, ...lines));
+  return frame;
+}

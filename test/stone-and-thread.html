@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Standing stone and cobweb rendering tests</title>
+    <link rel="icon" href="data:," />
+    <script type="importmap">
+      { "imports": { "three": "../node_modules/three/build/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <pre id="result">Running…</pre>
+    <script type="module">
+      import * as THREE from 'three';
+      import { GeometryBuilder, buildCornerCobweb, buildStandingStones } from '../geometry/index.js';
+
+      const output = document.querySelector('#result');
+      const size = 128;
+      const renderer = new THREE.WebGLRenderer();
+      const target = new THREE.WebGLRenderTarget(size, size);
+      const material = new THREE.MeshBasicMaterial({ vertexColors: true });
+
+      function checkDraw(builder, eye, aim, floor) {
+        const scene = new THREE.Scene();
+        const mesh = builder.flatten().mesh(material, scene, false);
+        const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 200);
+        camera.position.fromArray(eye);
+        camera.lookAt(...aim);
+        renderer.setRenderTarget(target);
+        renderer.render(scene, camera);
+        const pixels = new Uint8Array(size * size * 4);
+        renderer.readRenderTargetPixels(target, 0, 0, size, size, pixels);
+        mesh.geometry.dispose();
+        let lit = 0;
+        for (let i = 0; i < pixels.length; i += 4) if (pixels[i] + pixels[i + 1] + pixels[i + 2] > 20) lit++;
+        if (lit < floor) throw Error('Expected visible geometry, drew ' + lit + ' pixels');
+        return lit;
+      }
+
+      try {
+        const ring = new GeometryBuilder();
+        buildStandingStones(ring, { x: 0, z: 0 }, { radius: 10, doorway: { x: -5, z: 0 }, rubbleCount: 5 });
+        const stone = checkDraw(ring, [-24, 11, 21], [0, 1, 0], 200);
+        const web = new GeometryBuilder();
+        buildCornerCobweb(web, 0, 0, 0, { scale: 2 });
+        const thread = checkDraw(web, [2, -2.1, -3.1], [0, -0.35, -0.35], 10);
+        output.textContent = 'PASS standing stones ' + stone + ' px, cobweb ' + thread + ' px';
+        output.dataset.result = 'pass';
+      } catch (error) {
+        output.textContent = error.stack ?? String(error);
+        output.dataset.result = 'fail';
+        console.error(error);
+      } finally {
+        material.dispose();
+        target.dispose();
+        renderer.dispose();
+      }
+    </script>
+  </body>
+</html>

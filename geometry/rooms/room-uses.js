@@ -1,0 +1,255 @@
+/**
+ * A room furnished by its use: a study, a bedchamber, a hall to eat in. A use is a list of what stands in such a room and where, and a style
+ * is told to all of it at once. A world gives a use of its own as a list like these, with its own kinds in it.
+ *
+ * ```js
+ * const room = startRoom('hall', { x: 0, z: 0 });
+ * furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } });
+ * ```
+ *
+ * @level place
+ * @need a room furnished by its use, in a style of my own
+ * @module
+ */
+import { kindOf } from '../../runtime/kinds/kinds.js';
+import { flamesOf } from '../props/craft.js';
+import { roomOf } from '../props/spread.js';
+import { THINGS, styled } from '../props/thing-kinds.js';
+import { furnish } from './furnish.js';
+
+/**
+ * @typedef {object} Placed
+ * @property {string} thing What stands there: a thing's name.
+ * @property {'back' | 'left' | 'right' | 'front'} [against] The wall it stands with its back to; without one it stands out in the room.
+ * @property {number} [along=0.5] Where along that wall, 0 to 1 from the left as one faces it; or `[across, down]` in the room, likewise.
+ * @property {number} [yaw=0] Its turn, out in the room.
+ * @property {number} [off=0.03] Metres it stands off the wall.
+ * @property {string} [seats] What people sit on at it: chairs along its free sides.
+ * @property {number} [sides=4] At how many of its sides: 1 its front, 2 the long ones, 4 all.
+ * @property {number} [many] At most how many on one side.
+ * @property {Array<[string, number, number]>} [bears] What stands on its top: a thing, and how far from the middle, as shares of its half breadth and depth.
+ * @property {boolean} [flat] It lies on the floor, under what stands there.
+ * @property {number} [least=0] It is only there where the room is at least so many square metres.
+ */
+
+const SETTING = [
+  ['candlestick', 0, 0],
+  ['jug', 0.3, -0.25],
+  ['loaf', -0.35, 0.1],
+  ['cup', 0.6, 0.5],
+  ['cup', -0.62, -0.5],
+  ['bowl', -0.66, 0.5],
+  ['dish', 0.62, -0.45],
+];
+
+/** @type {Object<string, Placed[]>} The engine's uses. What does not fit is left out, so what matters most comes first. */
+export const ROOM_USES = {
+  study: [
+    {
+      thing: 'desk',
+      against: 'right',
+      along: 0.5,
+      seats: 'chair',
+      sides: 1,
+      many: 1,
+      bears: [
+        ['openBook', 0, 0.1],
+        ['candlestick', -0.7, -0.4],
+        ['inkwell', 0.45, -0.2],
+        ['papers', 0.7, 0.2],
+      ],
+    },
+    { thing: 'bookcase', against: 'back', along: 0.3 },
+    { thing: 'scrollRack', against: 'back', along: 0.75 },
+    { thing: 'rug', along: [0.5, 0.5], flat: true },
+    { thing: 'armchair', against: 'left', along: 0.75, off: 0.3 },
+    { thing: 'chest', against: 'left', along: 0.25 },
+    { thing: 'bookcase', against: 'left', along: 0.5, least: 24 },
+  ],
+  bedchamber: [
+    { thing: 'bed', against: 'back', along: 0.5 },
+    { thing: 'rug', along: [0.5, 0.72], flat: true },
+    { thing: 'stool', against: 'back', along: 0.22, bears: [['candlestick', 0, 0]] },
+    { thing: 'chest', against: 'left', along: 0.6 },
+    { thing: 'cupboard', against: 'right', along: 0.5 },
+    { thing: 'chair', against: 'left', along: 0.9, off: 0.1 },
+    { thing: 'stool', against: 'right', along: 0.92, bears: [['basin', 0, 0]] },
+  ],
+  diningHall: [
+    { thing: 'trestleTable', along: [0.5, 0.5], yaw: Math.PI / 2, seats: 'bench', sides: 2, bears: SETTING },
+    { thing: 'cupboard', against: 'back', along: 0.5 },
+    { thing: 'pantry', against: 'left', along: 0.5 },
+    { thing: 'settle', against: 'right', along: 0.5, off: 0.13 },
+    { thing: 'barrel', against: 'back', along: 0.06 },
+  ],
+  tavern: [
+    {
+      thing: 'roundTable',
+      along: [0.28, 0.35],
+      seats: 'stool',
+      bears: [
+        ['tankard', 0.4, 0.2],
+        ['tankard', -0.4, 0.1],
+        ['jug', 0, -0.4],
+        ['candle', 0, 0.1],
+      ],
+    },
+    { thing: 'table', along: [0.72, 0.62], seats: 'chair', bears: SETTING },
+    { thing: 'bottleRack', against: 'back', along: 0.5 },
+    { thing: 'barrel', against: 'back', along: 0.08 },
+    { thing: 'barrel', against: 'back', along: 0.2 },
+    { thing: 'settle', against: 'left', along: 0.8, off: 0.13 },
+    {
+      thing: 'roundTable',
+      along: [0.28, 0.75],
+      seats: 'stool',
+      bears: [
+        ['tankard', 0.3, 0.3],
+        ['candle', 0, 0],
+      ],
+      least: 30,
+    },
+  ],
+  store: [
+    { thing: 'pantry', against: 'back', along: 0.3 },
+    { thing: 'pantry', against: 'back', along: 0.75 },
+    { thing: 'barrel', against: 'left', along: 0.2 },
+    { thing: 'barrel', against: 'left', along: 0.36 },
+    { thing: 'crate', against: 'right', along: 0.3 },
+    { thing: 'crate', against: 'right', along: 0.55 },
+    { thing: 'amphora', against: 'left', along: 0.6 },
+    { thing: 'basket', against: 'right', along: 0.8 },
+    { thing: 'chest', against: 'left', along: 0.85 },
+  ],
+  barracks: [
+    { thing: 'bunk', against: 'back', along: 0.04 },
+    { thing: 'bunk', against: 'back', along: 0.96 },
+    { thing: 'bunk', against: 'back', along: 0.5, least: 26 },
+    {
+      thing: 'table',
+      along: [0.5, 0.72],
+      seats: 'bench',
+      sides: 2,
+      bears: [
+        ['candlestick', 0, 0],
+        ['tankard', 0.4, 0.3],
+        ['bowl', -0.4, -0.2],
+      ],
+    },
+    { thing: 'chest', against: 'left', along: 0.85 },
+    { thing: 'chest', against: 'right', along: 0.15 },
+  ],
+};
+
+const BACKS = { back: 0, left: Math.PI / 2, front: Math.PI, right: -Math.PI / 2 }, // which way one looks, with one's back to it
+  STEP = 0.1, // metres a thing is moved along its wall until it finds room
+  GAP = 0.04, // metres between two things
+  PULLED_OUT = 0.12, // metres from a table's edge to the front of its chairs
+  CLEAR = 0.75; // metres kept free round each door
+
+// The floor a thing takes when it stands turned: only quarter turns are laid out exactly, others by the square about them.
+function footprint({ x, z, yaw, wide, deep }) {
+  const [cos, sin] = [Math.abs(Math.cos(yaw)), Math.abs(Math.sin(yaw))];
+  return { x, z, hx: (wide * cos + deep * sin) / 2, hz: (wide * sin + deep * cos) / 2 };
+}
+const meet = (a, b) => Math.abs(a.x - b.x) < a.hx + b.hx + GAP && Math.abs(a.z - b.z) < a.hz + b.hz + GAP;
+
+// Where the seats at a table stand, in its own frame: `[x, z, yaw]`.
+function seatsAt({ wide, deep }, seat, { sides = 4, many: most = Infinity }) {
+  const places = [],
+    row = (long, off, place) => {
+      const many = Math.min(most, Math.max(1, Math.floor((long + 0.1) / Math.max(0.62, seat.wide + 0.08))));
+      for (let i = 0; i < many; i++) places.push(place((i + 0.5 - many / 2) * (long / many), off / 2 + seat.deep / 2 + PULLED_OUT));
+    };
+  row(wide, deep, (u, out) => [u, out, Math.PI]);
+  if (sides > 1) row(wide, deep, (u, out) => [u, -out, 0]);
+  if (sides > 2) row(deep, wide, (u, out) => [out, u, -Math.PI / 2]);
+  if (sides > 3) row(deep, wide, (u, out) => [-out, u, Math.PI / 2]);
+  return places;
+}
+
+/**
+ * Furnishes a rectangular room by its use. What finds no room, or would stand in a doorway, is left out.
+ *
+ * @param {object} room The room, as `startRoom` gives it.
+ * @param {string | Placed[]} use One of `ROOM_USES`, or a list of your own.
+ * @param {object} options
+ * @param {number} options.wide Metres between its walls along x; `deep` likewise along z.
+ * @param {number} options.deep
+ * @param {number} [options.x=0] Its middle in the room's frame; `z` likewise, `y` its floor.
+ * @param {number} [options.y=0]
+ * @param {number} [options.z=0]
+ * @param {Array<[number, number]>} [options.doors] The middle of each doorway, `[x, z]` in the room's frame.
+ * @param {object} [options.style] What all its things are told, `{ wood: 0x3a2a20, wear: 0.8 }`, and what one kind is, by its name.
+ * @param {number} [options.seed=1]
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds.
+ * @returns {{ placed: Array<{ thing: string, x: number, z: number, yaw: number, joints: object }>, flames: number[][] }} What stands where,
+ *   and where in the world a flame burns, `[x, y, z]`, for the page's lamps.
+ */
+export function furnishRoom(room, use, { wide, deep, x = 0, y = 0, z = 0, doors = [], style = {}, seed = 1, list }) {
+  const rows = typeof use === 'string' ? ROOM_USES[use] : use;
+  if (!rows) throw new Error(`There is no use "${use}". There are ${Object.keys(ROOM_USES).join(', ')}.`);
+  const taken = doors.map(([doorX, doorZ]) => ({ x: doorX - x, z: doorZ - z, hx: CLEAR, hz: CLEAR })),
+    placed = [],
+    sizeOf = thing => roomOf(kindOf('thing', thing, { builtIn: THINGS, list }), styled(thing, style, list)),
+    within = ({ x: u, z: v, hx, hz }) => Math.abs(u) + hx <= wide / 2 + 0.001 && Math.abs(v) + hz <= deep / 2 + 0.001,
+    free = areas => areas.every(area => within(area) && !taken.some(other => meet(area, other))),
+    stand = (thing, place, more) => {
+      const joints = furnish(room, thing, { seed: seed + placed.length * 131, ...styled(thing, style, list), ...place, ...more }, list);
+      placed.push({ thing, x: place.x, z: place.z, yaw: place.yaw ?? 0, joints });
+      return joints;
+    };
+  for (const row of rows) {
+    if (wide * deep < (row.least ?? 0)) continue;
+    const size = sizeOf(row.thing),
+      seat = row.seats && sizeOf(row.seats),
+      seats = seat ? seatsAt(size, seat, row) : [],
+      at = placeIn(row, size, wide, deep).find(place => {
+        const areas = [footprint({ ...place, ...size }), ...seats.map(each => footprint({ ...beside(place, each), ...seat }))];
+        if (row.flat) return within(areas[0]);
+        if (!free(areas)) return false;
+        taken.push(...areas);
+        return true;
+      });
+    if (!at) continue;
+    const inRoom = place => ({ x: x + place.x, y, z: z + place.z, yaw: place.yaw }),
+      joints = stand(row.thing, inRoom(at)),
+      top = Object.values(joints)
+        .flat()
+        .findLast(each => each.top?.wide)?.top;
+    for (const each of seats) stand(row.seats, inRoom(beside(at, each)));
+    if (top)
+      for (const [thing, u, v] of row.bears ?? []) stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v });
+  }
+  return { placed, flames: placed.flatMap(({ joints }) => flamesOf(joints)) };
+}
+
+// The places a row may stand at, the one it asks for first and then ever further from it: along its wall, or about the room.
+function placeIn({ against, along = 0.5, yaw = 0, off = 0.03 }, size, wide, deep) {
+  if (!against) {
+    const [across, down] = Array.isArray(along) ? along : [along, 0.5],
+      { hx, hz } = footprint({ x: 0, z: 0, yaw, ...size }),
+      steps = Array.from({ length: 13 }, (_, i) => (i - 6) * STEP * 2);
+    return steps
+      .flatMap(east => steps.map(south => [east, south]))
+      .sort((a, b) => Math.hypot(...a) - Math.hypot(...b))
+      .map(([east, south]) => ({ x: (across - 0.5) * (wide - hx * 2) + east, z: (down - 0.5) * (deep - hz * 2) + south, yaw }));
+  }
+  const turn = BACKS[against],
+    long = against === 'back' || against === 'front' ? wide : deep,
+    out = (against === 'back' || against === 'front' ? deep : wide) / 2 - size.deep / 2 - off,
+    most = (long - size.wide) / 2,
+    wished = (along - 0.5) * 2 * most,
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  if (most < 0) return [];
+  const slides = [wished];
+  for (let step = STEP; step <= most * 2; step += STEP) slides.push(wished + step, wished - step);
+  return slides.filter(u => Math.abs(u) <= most).map(u => ({ x: u * cos - out * sin, z: -u * sin - out * cos, yaw: turn }));
+}
+
+// A place in the frame of a thing that stands turned.
+const beside = ({ x, z, yaw }, [u, v, turn]) => ({
+  x: x + u * Math.cos(yaw) + v * Math.sin(yaw),
+  z: z - u * Math.sin(yaw) + v * Math.cos(yaw),
+  yaw: yaw + turn,
+});

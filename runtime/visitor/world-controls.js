@@ -1,0 +1,266 @@
+/**
+ * Generic first-person world input bindings: touch virtual joystick + look drag + tap picking,
+ * mouse drag + Pointer Lock with release cooldown + double-click escape, keyboard movement key
+ * tracking with double-Space flight toggle, and press-and-hold vertical flight buttons.
+ * Worker-safe: all DOM targets and browser hosts enter via parameters.
+ * @module
+ */
+
+import { listensUntil } from '../pages/events.js';
+import { isInField } from '../pages/key-table.js';
+
+const DEFAULT_TAP = Object.freeze({ ms: 300, px: 10 });
+const DEFAULT_DOUBLE = Object.freeze({ ms: 350, px: 8 });
+const DEFAULT_LOCK_COOLDOWN_MS = 1600;
+const DEFAULT_DOUBLE_SPACE_MS = 320;
+const DEFAULT_JOY_RADIUS = 50;
+
+/**
+ * Binds touch, mouse, pointer-lock, and keyboard movement controls for exploring a 3D world.
+ * World-specific hotkeys remain in the caller's `onKeyDown` callback.
+ *
+ * @param {object} options
+ * @param {HTMLElement} options.canvas Primary world canvas receiving pointer events.
+ * @param {Set<string>} options.keys Mutable set of currently pressed `KeyboardEvent.code` values.
+ * @param {object} options.pad Mutable pointer/joystick pad state (`joyId`, `lookId`, `x0`, `y0`, `x`, `y`, `up`, `lx`, `ly`, `downX`, `downY`, `downT`, `joyT`, `mouseDown`, `lockFail`).
+ * @param {() => boolean} options.isPlaying Returns true when world movement/look input is active.
+ * @param {(dx: number, dy: number, sensitivity: number) => void} options.look Applies look delta to the camera/player.
+ * @param {(x: number, y: number) => void} [options.onTap] Called on tap or unlocked/locked click on the world.
+ * @param {() => void} [options.onDoubleClick] Called on a left-button mouse double-click on the world.
+ * @param {(event: KeyboardEvent) => boolean | void} [options.onKeyDown] The world's own keys (`press` of `runtime/pages/key-table.js`): with `true` the key was one of them and moves nobody. It hears none that is pressed in a field.
+ * @param {() => boolean} [options.canDoubleSpace] Returns true when double-pressing Space should call `onDoubleSpace`.
+ * @param {() => void} [options.onDoubleSpace] Called on rapid double-press of Space (e.g. take off / land).
+ * @param {(event: PointerEvent) => boolean} [options.isDoubleClickTarget] Tests whether a pointerdown target participates in double-click escape (defaults to `e.target === canvas`).
+ * @param {(locked: boolean) => void} [options.onPointerLockChange] Called when canvas pointer lock toggles.
+ * @param {(event: PointerEvent) => { x: number, y: number }} [options.pointerPoint] Event coordinates in the stage frame.
+ * @param {() => { width: number, height: number }} [options.viewportSize] Live stage dimensions in CSS pixels.
+ * @param {{ container?: HTMLElement | null, knob?: HTMLElement | null, hint?: HTMLElement | null, maxRadius?: number }} [options.joystick]
+ * @param {{ up?: HTMLElement | null, down?: HTMLElement | null }} [options.flyButtons]
+ * @param {{ ms: number, px: number }} [options.tap]
+ * @param {{ ms: number, px: number }} [options.doubleClick]
+ * @param {number} [options.lockCooldownMs=1600]
+ * @param {number} [options.doubleSpaceMs=320]
+ * @param {object} [options.host=globalThis]
+ * @returns {{ dispose: () => void, resetDoubleSpace: () => void }}
+ */
+export function createWorldControls({
+  canvas,
+  keys,
+  pad,
+  isPlaying,
+  look,
+  onTap = () => {},
+  onDoubleClick = () => {},
+  onKeyDown,
+  canDoubleSpace = () => false,
+  onDoubleSpace,
+  isDoubleClickTarget = e => e.target === canvas,
+  onPointerLockChange = () => {},
+  pointerPoint = e => ({ x: e.clientX, y: e.clientY }),
+  viewportSize = () => ({ width: canvas.clientWidth || 1, height: canvas.clientHeight || 1 }),
+  joystick = {},
+  flyButtons = {},
+  tap = DEFAULT_TAP,
+  doubleClick = DEFAULT_DOUBLE,
+  lockCooldownMs = DEFAULT_LOCK_COOLDOWN_MS,
+  doubleSpaceMs = DEFAULT_DOUBLE_SPACE_MS,
+  host = globalThis,
+}) {
+  const win = host.window ?? host;
+  const doc = host.document;
+  const perf = host.performance ?? globalThis.performance;
+  const joyMax = joystick.maxRadius ?? DEFAULT_JOY_RADIUS;
+  const cleanups = [];
+
+  let spaceAt = -Infinity;
+  let lockFreed = -1e9;
+  const lastClick = { t: -1e9, x: 0, y: 0 };
+
+  const on = listensUntil(cleanups);
+
+  const isTap = (pt, t, x, y) => perf.now() - t < tap.ms && Math.hypot(pt.x - x, pt.y - y) < tap.px;
+
+  function lockRefused() {
+    if (perf.now() - lockFreed > lockCooldownMs) pad.lockFail = true;
+  }
+
+  function noteClick(event) {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (!isDoubleClickTarget(event)) return;
+    const point = pointerPoint(event);
+    const locked = doc?.pointerLockElement === canvas;
+    const near = locked || Math.hypot(point.x - lastClick.x, point.y - lastClick.y) < doubleClick.px;
+    if (perf.now() - lastClick.t < doubleClick.ms && near) {
+      lastClick.t = -1e9;
+      onDoubleClick();
+      event.stopPropagation();
+      return;
+    }
+    lastClick.t = perf.now();
+    lastClick.x = point.x;
+    lastClick.y = point.y;
+  }
+
+  on(win, 'keydown', event => {
+    if (isInField(event)) {
+      if (event.key === 'Enter' && event.target.type === 'search') event.target.blur(); // the search is asked: the keys are the world's again
+      return;
+    }
+    if (onKeyDown?.(event) === true) return;
+    if (event.code === 'Space' || event.code.startsWith('Arrow')) event.preventDefault();
+    if (event.repeat) return; // held down: it is in `keys`, and no second press
+    keys.add(event.code);
+    if (event.code === 'Space' && onDoubleSpace && canDoubleSpace()) {
+      if (event.timeStamp - spaceAt < doubleSpaceMs) {
+        spaceAt = -Infinity;
+        onDoubleSpace(event);
+      } else {
+        spaceAt = event.timeStamp;
+      }
+    }
+  });
+  on(win, 'keyup', e => keys.delete(e.code));
+  on(win, 'pointerdown', noteClick, true);
+  on(win, 'blur', () => keys.clear());
+  on(canvas, 'contextmenu', e => e.preventDefault());
+
+  on(canvas, 'pointerdown', event => {
+    if (!isPlaying()) return;
+    const point = pointerPoint(event);
+    const viewport = viewportSize();
+    if (event.pointerType === 'touch') {
+      if (pad.joyId < 0 && point.x < viewport.width * 0.42 && point.y > viewport.height * 0.32) {
+        pad.joyId = event.pointerId;
+        pad.x0 = point.x;
+        pad.y0 = point.y;
+        pad.x = pad.y = 0;
+        pad.joyT = perf.now();
+        if (joystick.container) {
+          joystick.container.hidden = false;
+          joystick.container.style.left = point.x + 'px';
+          joystick.container.style.top = point.y + 'px';
+        }
+        if (joystick.knob) joystick.knob.style.transform = '';
+        if (joystick.hint) joystick.hint.style.display = 'none';
+      } else if (pad.lookId < 0) {
+        pad.lookId = event.pointerId;
+        pad.lx = point.x;
+        pad.ly = point.y;
+        pad.downX = point.x;
+        pad.downY = point.y;
+        pad.downT = perf.now();
+      }
+      try {
+        canvas.setPointerCapture(event.pointerId);
+      } catch {}
+    } else {
+      pad.mouseDown = true;
+      pad.lx = point.x;
+      pad.ly = point.y;
+      pad.downX = point.x;
+      pad.downY = point.y;
+      pad.downT = perf.now();
+      if (doc?.pointerLockElement === canvas) {
+        onTap(viewport.width / 2, viewport.height / 2);
+      } else if (!pad.lockFail && canvas.requestPointerLock) {
+        try {
+          const p = canvas.requestPointerLock();
+          if (p && p.catch) p.catch(lockRefused);
+        } catch {
+          lockRefused();
+        }
+      }
+    }
+  });
+
+  on(canvas, 'pointermove', event => {
+    const point = pointerPoint(event);
+    if (event.pointerType === 'touch') {
+      if (event.pointerId === pad.joyId) {
+        let dx = point.x - pad.x0;
+        let dy = point.y - pad.y0;
+        const len = Math.hypot(dx, dy);
+        if (len > joyMax) {
+          dx *= joyMax / len;
+          dy *= joyMax / len;
+        }
+        pad.x = dx / joyMax;
+        pad.y = dy / joyMax;
+        if (joystick.knob) joystick.knob.style.transform = `translate(${dx}px,${dy}px)`;
+      } else if (event.pointerId === pad.lookId) {
+        if (isPlaying()) look(point.x - pad.lx, point.y - pad.ly, 0.0052);
+        pad.lx = point.x;
+        pad.ly = point.y;
+      }
+    } else if (isPlaying()) {
+      if (doc?.pointerLockElement === canvas) {
+        look(event.movementX, event.movementY, 0.0023);
+      } else if (pad.mouseDown) {
+        look(point.x - pad.lx, point.y - pad.ly, 0.0042);
+        pad.lx = point.x;
+        pad.ly = point.y;
+      }
+    }
+  });
+
+  const end = event => {
+    const point = pointerPoint(event);
+    if (event.pointerType === 'touch') {
+      if (event.pointerId === pad.joyId) {
+        pad.joyId = -1;
+        pad.x = pad.y = 0;
+        if (joystick.container) joystick.container.hidden = true;
+        if (isTap(point, pad.joyT, pad.x0, pad.y0)) onTap(point.x, point.y);
+      } else if (event.pointerId === pad.lookId) {
+        pad.lookId = -1;
+        if (isTap(point, pad.downT, pad.downX, pad.downY)) onTap(point.x, point.y);
+      }
+    } else {
+      if (
+        pad.mouseDown &&
+        doc?.pointerLockElement !== canvas &&
+        perf.now() - pad.downT < tap.ms &&
+        Math.hypot(point.x - pad.downX, point.y - pad.downY) < 6 &&
+        pad.lockFail
+      ) {
+        onTap(point.x, point.y);
+      }
+      pad.mouseDown = false;
+    }
+  };
+  on(canvas, 'pointerup', end);
+  on(canvas, 'pointercancel', end);
+
+  on(doc, 'pointerlockchange', () => {
+    const locked = doc.pointerLockElement === canvas;
+    onPointerLockChange(locked);
+    if (!doc.pointerLockElement) lockFreed = perf.now();
+  });
+  on(doc, 'pointerlockerror', lockRefused);
+
+  const bindHold = (element, value) => {
+    if (!element) return;
+    on(element, 'pointerdown', e => {
+      pad.up = value;
+      e.preventDefault();
+    });
+    const release = () => {
+      pad.up = 0;
+    };
+    on(element, 'pointerup', release);
+    on(element, 'pointerleave', release);
+    on(element, 'pointercancel', release);
+  };
+  bindHold(flyButtons.up, 1);
+  bindHold(flyButtons.down, -1);
+
+  return {
+    resetDoubleSpace() {
+      spaceAt = -Infinity;
+    },
+    dispose() {
+      for (const off of cleanups) off();
+      cleanups.length = 0;
+    },
+  };
+}

@@ -1,0 +1,622 @@
+---
+title: Wholes
+---
+
+# Wholes
+
+<!-- Made from the comments of the modules by scripts/catalogue.mjs (`make docs`): change it there. -->
+
+One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it is, or vary it by its options.
+
+Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md). [All needs](README.md).
+
+## A car, a bus, a lorry, a tram of today or a vehicle of my own
+
+`buildVehicle` of `geometry/vehicles/vehicle-build.js`. Builds a vehicle of today from the recipe of its kind (`vehicle-kinds.js`): its body, cut into panels, with all that is fixed to it and seen in it, at five levels of detail, ready to be drawn many times over; and tells its shape: where its axles and its seats are. Worker-safe.
+
+```js
+import { buildVehicle } from 'roamwright/geometry/vehicles/vehicle-build.js';
+
+buildVehicle('saloon', 0).triangles; // near, in full
+buildVehicle('saloon', 2).triangles; // far off
+```
+
+**Gives back:** Its corners about the middle of its length on the road, facing +z. `face`: what each belongs to (`VEHICLE_FACE`); `wheel`: `[z, y, x]` of the axle a wheel's corner turns about, `y` 0 for all else and `x` 0 where the wheel does not steer; `mark`: as `VehicleMesh#corner` takes it; `glass`: the same of the panes and lenses one sees through, near by only.
+
+## A cart, a wagon or a coach, of the engine or of my own parts
+
+`buildCart` of `geometry/vehicles/cart-kinds.js`. The engine's carts, wagons and coaches, each a recipe of the parts in this folder, and the one call that builds one: one of these, or a world's own.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildCart } from 'roamwright/geometry/vehicles/cart-kinds.js';
+
+const yard = new GeometryBuilder();
+buildCart(yard, 'tiltWagon', { wood: 0x6f4a35, tilt: { cloth: 0x7f9a8a } });
+```
+
+**Gives back:** The joints of each part.
+
+## A cask, a crate, a stall, a tent or a torch on open ground, in a page's first load
+
+`standInStreet` of `geometry/props/street-kinds.js`. The recipes of what stands in streets, markets and camps: casks, crates, a stall and its goods, sacks, tents, a cookfire, a brazier, a torch on a pole. The builders of towns take them from this short list, which is in a page's first load; `THINGS` (thing-kinds.js) has them among all the others, fetched with the first room that has any.
+
+```js
+import { standInStreet } from 'roamwright/geometry/props/street-kinds.js';
+
+standInStreet(kit, 'poleTorch', { x: 2, z: -1, long: 3 });
+```
+
+**Gives back:** The joints of its parts.
+
+## A crane, a gate, a drawbridge, a lift or an engine of war, of the engine or of my own parts
+
+`buildMachine` of `geometry/machines/machine-kinds.js`. The engine's machines, each a recipe of the parts in this folder with how those move and what they do by themselves, and the one call that builds one where it stands: one of these, or a world's own. What draws them working is `createMachines` (rendering/machines/machines.js), and `createMovingWhole` (rendering/vehicles/moving-whole.js) for one alone.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildMachine } from 'roamwright/geometry/machines/machine-kinds.js';
+
+const yard = new GeometryBuilder();
+buildMachine(yard, 'crane', { legs: { high: 5 }, burden: { of: 'crate' } });
+buildMachine(yard, 'drawbridge', { wood: 0x6f4a35 }, { state: { open: 0.4 } }); // half drawn up
+```
+
+**Gives back:** The joints of each part, where they then are. **Shown by:** [small-world-crane.js](../../examples/small-world-crane.js).
+
+## A creature of my own among the people of a film
+
+`createCastCreatures` of `rendering/animals/cast-creatures.js`. The creatures among a film's cast: what builds the figure of each kind and what moves it, fetched when one of the kind is first wanted, so that a page whose films have a dog in them loads no dragon. A creature told once by its name is there with nothing more said: it has the engine's body and motions (creature-actor.js). A row's `cast` names others.
+
+```js
+import { createCastStage } from 'roamwright';
+import { createCastCreatures } from 'roamwright/rendering/animals/cast-creatures.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('creature', 'ice wyvern', { title: 'Ice wyvern', like: 'wyvern', told: { hide: { back: 0xa8b4bc } } });
+defineKind('creature', 'kite', { title: 'Paper kite', high: 0.8, cast: () => import('./kites.js').then(module => module.kite) });
+
+const creatures = createCastCreatures({ ground: (x, z) => 0 });
+const stage = createCastStage({ scene, creatures }); // and buildFigure for its people; createFigurePose({ creatures: creatures.motions, … })
+```
+
+**Gives back:** `motions`: how each kind moves, by its name, filled as they come: hand it to `createFigurePose` as `creatures`. `fetch(kind)`: gets a kind ahead of need. The rest is for the stage (`createCastStage`): `order(look, seed, fromWorkers)` asks for all that one of the cast is built from, as an order for a body is asked for (runtime/workers/figure-orders.js), null where nothing is wanted; `canBuild(kind, order)` tells whether it has come, and `build(look, seed, bodies)` gives the figure.
+
+## A dragon of my own from a few numbers
+
+`drakeBuild` of `geometry/animals/drake-breeds.js`. Breeds of the drake (drake-build.js): a winged beast told by what makes it another one, as a dog or a horse is. A dragon of a world's own is a row of these numbers; one that needs other parts altogether is a recipe (reptile-kinds.js). A kind may be told so by its name (`breed: { like: 'drake', … }` of `defineKind`); `drakeBuild` gives the same beast as numbers, for a figure that is put together by hand.
+
+```js
+import { drakeBuild } from 'roamwright/geometry/animals/drake-breeds.js';
+import { DRAKE_MANNER } from 'roamwright/geometry/animals/drake-build.js';
+import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
+import { createLimbedFigure } from 'roamwright/rendering/animals/limbed-figure.js';
+
+const build = drakeBuild({ hip: 1.4, neck: 1.3, span: 0.8, legs: 'hind', hide: { back: 0x33402a } });
+const drake = createLimbedFigure({ build, manner: DRAKE_MANNER, material: creatureMaterial(true) });
+scene.add(drake.group);
+```
+
+**Gives back:** The beast as numbers, and in `dress` its horns, for `limbedWork`.
+
+## A dragon's head, wing, neck, tail or leg by itself
+
+`creaturePart` of `geometry/animals/creature-cut.js`. One part of a creature of parts by itself, cut from its skin: a dragon's head for a wall, a wing for a sail, a claw. It keeps its hide, its horns and its teeth, and the cut is closed. `createCreature(kind, { only: 'wing' })` gives the same part alive, moved by all the creature does.
+
+```js
+import * as THREE from 'three';
+import { creaturePart } from 'roamwright/geometry/animals/creature-cut.js';
+import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
+import { geometryOf } from 'roamwright/geometry/builder.js';
+
+const trophy = new THREE.Mesh(geometryOf(creaturePart('dragon', 'head', { hide: { back: 0x30382c } })), creatureMaterial(true));
+```
+
+**Gives back:** The arrays for `geometryOf` (geometry/builder.js), in metres.
+
+## A footbridge that hangs over a river
+
+`buildSuspensionBridge` of `geometry/towns/landmark-bridge.js`. A suspension bridge for who goes on foot, for a town of today: a slender deck that rises a little to its middle, hung by thin rods from two cables over a pair of towers that stand in the water. A maker for `planQuarter({ landmarks })`. Worker-safe.
+
+```js
+import { buildSuspensionBridge } from 'roamwright/geometry/towns/landmark-bridge.js';
+
+const faces = buildSuspensionBridge({ x: 0, y: 2, z: 60, yaw: 0, size: [120, 6] });
+faces.walls.position; // plain arrays
+```
+
+**Gives back:** Its faces; it has no panes. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js), [modern-town.js](../../examples/modern-town.js).
+
+## A horn, an ear or a hoof by itself
+
+`beastPart` of `geometry/animals/breed-parts.js`. Parts of a four-legged beast to be had alone, cut from the beast itself: an ear, a horn, a hoof. Any breed's, or one's told by a world: a ram's horn to blow, a bull's horns over a door, a horse's hoof for a farrier. Each comes about the place where it was cut, in metres, the beast's nose to +z.
+
+```js
+import * as THREE from 'three';
+import { beastPart } from 'roamwright/geometry/animals/breed-parts.js';
+import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
+import { geometryOf } from 'roamwright/geometry/builder.js';
+
+const horn = new THREE.Mesh(geometryOf(beastPart('goat', 'horn')), creatureMaterial());
+```
+
+**Gives back:** Its arrays, for `geometryOf`, without an index.
+
+## A horse that stands, grazes and walks
+
+`rigHorseAtOnce` of `rendering/animals/animal-horse-figure.js`. Horses, with or without their tack, as figures that stand near the visitor: skinned meshes on a skeleton that a gait or a pose can move.
+
+```js
+import { horsePose } from 'roamwright';
+import { rigHorseAtOnce } from 'roamwright/rendering/animals/animal-horse-figure.js';
+
+const horse = rigHorseAtOnce(material, { hex: 0x6e4326, build: 'horse', tack: false, marked: true, detail: [2, 0] });
+scene.add(horse.mesh);
+horsePose(horse, 1 / 60, seconds, 0); // once a frame: the seconds since the last, the clock, and how fast it goes
+```
+
+**Gives back:** What `rigHorse` returns.
+
+## A house of long ago from a line of data
+
+`createHouseKit` of `geometry/towns/house-kit.js`. The house kit: buildings assembled from real parts (window frames and glass, sills, shutters, doors and steps, jettied storeys, timber framing, eaved roofs, dormers, chimneys; and the flat-roofed courtyard house of a hot land) from plain specs, into one geometry builder per material. A world makes one with its unit shapes, its styles and palette, and the builds and extras of its own it adds. Worker-safe: a worker that builds houses makes the same kit as the page.
+
+```js
+import { createUnitShapes } from 'roamwright';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes(), styles: { farm: { material: 'wall', storey: 2.8, door: 0x35241a } } });
+const kit = houses.kitNew(); // a builder for each material: wall, wood, stone, roof, glass ...
+houses.genHouse(kit, { x: 0, y: 0, z: 0, w: 9, d: 7, h: 5.6, rot: 0, form: 'gable', style: 'farm', col: [0.7, 0.6, 0.5], rc: [0.3, 0.1, 0.1], seed: 3 });
+```
+
+**Gives back:** The kit's frame (`kitFrame`, `kitPush`, `kitPop`, `kitNew`, `kitAt`, `facePut`, `HOUSE_KEYS`, `KIT_KEYS`, `kitCounts`); `genHouse(kit, spec)`, builds one house into a kit; `site(kit, spec)`, where parts are built by themselves (house-parts.js); `farShape(town, spec, place)`, tells a town's far version the blocks of a kind made of parts and gives their ids, null for any other house, and `farDome(spec)`, the blocks a domed hall is seen as from afar over its walls (`farHallDome`, roof-parts.js); `builtInForm(spec)`, the form whose far shape that has; `knowsForm(form)`, whether it is one of the kit's or of the kinds told by now; `footprint(spec)`, how `wide`, `deep` and `high` it stands and whether `round`; `movingParts(spec)`, those of its parts that move, each with its frame; `farDress(spec, part, floor)`, the window dressing of a far part of it (the numbers of `packFarDress`, window-dress.js: its far version shows the windows it builds near), null for none; `housesFromSpecs(specs, frames, build)`, builds many into a fresh kit as a worker would; `tagKit(kit, spec)`; its lit windows (`takeLitWindows`, `litWindowCount`, `addLitWindows`, `litAt`); and every part, to build with outside a house (`kitWindow`, `kitDoor`, `kitBarrel`, `kitShop`, `kitGable`, `kitChimney`, `kitFinial`, `kitBody`, `propWashing`, the courtyard parts, `forms`, `builds`, `extras`, `palette`, `courtyard`). **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map-town.js](../../examples/from-map-town.js).
+
+## A house, a shop, an office or a tower of today from its footprint
+
+`buildHouse` of `geometry/towns/city-building.js`. Builds a house of a town of today by rule, from its footprint, its height, its use and its age: a terrace, a walk-up, an apartment block, a shop with flats over it, an office or a tower that steps back as it rises. The same description gives the same house, at three levels of detail that agree. Worker-safe.
+
+```js
+import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
+
+const house = buildHouse({
+  footprint: [[0, 0], [12, 0], [12, -14], [0, -14]], // counter-clockwise seen from above; the first side is the front
+  height: 21, use: 'home', age: 110, seed: 7,
+  sides: ['street', 'party', 'court', 'party'],
+});
+house.walls.position; // arrays for rendering/towns/city-material.js, house.glass for rendering/towns/city-glass.js
+```
+
+**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row.
+
+## A kind of house of my own, from our walls and roofs
+
+`buildHouse` of `geometry/towns/house-kinds.js`. Houses as recipes: the house kit's own that are made of parts, to change one part of or to begin a kind of your own from, and how a recipe meets the place a house stands in. A kind with a recipe is one of the kit's houses in all things: built near and in the middle distance, drawn as a few blocks far away, solid as wide as its walls are.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { HOUSES, buildHouse } from 'roamwright/geometry/towns/house-kinds.js';
+import { coneRoof } from 'roamwright/geometry/towns/house-parts.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('house', 'witchTower', { title: 'Witch tower', recipe: { ...HOUSES.tower.recipe, roof: { part: coneRoof, on: 'head.top', rise: 9 } } });
+const houses = createHouseKit({ shapes: createUnitShapes() }); // in a street: { form: 'witchTower', x: 10, z: 4, w: 6, d: 6, h: 9, seed: 3 }
+buildHouse(houses.site(houses.kitNew(), { seed: 3 }), HOUSES.gable.recipe, { w: 8, d: 6, h: 5, rise: 3, seed: 3 }); // or with no kind at all
+```
+
+**Gives back:** The joints of each part by its name.
+
+## A kind of tree, stump or mushroom of my own, or one of the engine's on open ground
+
+`standGrown` of `geometry/props/growth-kinds.js`. The recipes of what a wood is strewn with: stumps, dead and fallen trees, driftwood, roots, mushrooms, tufts of grass and the nests of ants, each a row of parts.
+
+```js
+import { standGrown } from 'roamwright/geometry/props/growth-kinds.js';
+
+standGrown(kit, 'snag', { x: 4, z: 2, high: 5 }); // what grows, and no beds or shelves fetched with it
+```
+
+**Gives back:** The joints of its parts.
+
+## A longhouse, a keep, a hut of reeds or a round house under turf
+
+`tellLandHouses` of `geometry/towns/land-houses.js`. Houses that belong to one kind of land: a longhouse, a keep, a hut of reeds, a round house under turf. The house kit does not know them by itself, so that a page which stands none does not load them: a world tells the ones it wants, and names them in a house's `form` from then on. What a spec says of such a house in words of its own (`keep`, `hangings`, `doorWidth`) its row hands to the parts. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { KEEP, tellLandHouses } from 'roamwright/geometry/towns/land-houses.js';
+import { createKindList, defineKind, kindOf } from 'roamwright/runtime/kinds/kinds.js';
+
+tellLandHouses(['longhouse']); // in a module that the page and its workers both import
+defineKind('house', 'gatehouse', { ...KEEP, title: 'Gatehouse', recipe: { ...KEEP.recipe, foot: null } }); // a kind of one's own, from one of them
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const hall = { form: 'longhouse', x: 0, y: 0, z: 0, w: 8, d: 20, h: 3.2, rise: 3.6, rot: 0, seed: 4, hangings: 'shields' };
+const { kits } = houses.housesFromSpecs([hall]);
+```
+
+**Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
+
+## A person who sits in a vehicle, seen through its windows
+
+`seatPerson` of `geometry/people/seated-person.js`. People of today as they sit: a figure of the crowd (`crowd-today.js`) bent into a seat once and for all, its hands on a steering wheel or in its lap, with its clothes, skin and hair dyed. A still thing of a few thousand triangles, for who sits in a vehicle and is seen through its windows. Worker-safe.
+
+```js
+import { seatPerson } from 'roamwright/geometry/people/seated-person.js';
+
+const driver = seatPerson(0, { hands: [0.46, 0.34] });
+driver.position; // metres from the hip joints, facing +z
+```
+
+**Gives back:** A figure facing +z with its hip joints at the origin, metres; its colours are linear.
+
+## A ship or a boat of my own, built from parts
+
+`buildShip` of `geometry/ships/ship-kinds.js`. The kinds of ship and boat, and how one is built. A kind is a recipe of parts (`{ recipe }`: ship-hull.js, ship-decks.js, ship-rig.js, ship-fittings.js and the rest of this folder), or a row of numbers like those of `SHIP_PRESETS`, which are put to the same parts. A world tells its own with `defineKind('ship', ...)`; from then on the kit, the meshes, the moorings and the fleet know it by its name as they know the engine's. How she floats, heels, rolls and is rowed follows from her parts.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { boatInside } from 'roamwright/geometry/ships/ship-decks.js';
+import { hull } from 'roamwright/geometry/ships/ship-hull.js';
+import { buildShip } from 'roamwright/geometry/ships/ship-kinds.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+const boat = new GeometryBuilder();
+defineKind('ship', 'ferry', {
+  recipe: { hull: { part: hull, long: 9, wide: 3, open: true }, inside: { part: boatInside, on: 'hull.deck', thwarts: [2, 0, -2] } },
+});
+buildShip(boat, 'ferry');
+```
+
+**Gives back:** The joints of each part.
+
+## A ship with her rigging and her sails
+
+`createShipMeshes` of `rendering/ships/ship-meshes.js`. A ship of the kit as meshes on the page: her timber, rigging and canvas set or furled, a lateen yard built apart in both its poses, her riding light, and oars instanced to pull in time.
+
+```js
+import { createShipKit } from 'roamwright/geometry/ships/ship-kit.js';
+import { createHash } from 'roamwright/math/numbers/random.js';
+import { createShipMeshes } from 'roamwright/rendering/ships/ship-meshes.js';
+
+const ships = createShipMeshes({ kit: createShipKit({ hash: createHash(7) }) });
+const cog = ships.buildShip('cog', { riding: true }); // at anchor, her sail furled
+scene.add(cog.group);
+```
+
+**Gives back:** buildShip(spec, options) a ship now, her `spec` the name of a kind, a row, or a kind with other words beside it (`Ship`, geometry/ships/ship-kinds.js); orderShip(spec, options) the promise of her, built by the pool; shipOf(spec, options, parts) one from her arrays; raiseOars(parent, spec, lines) her oars to pull. A ship is `{ group, set, setOther, furl, yard, stow, half, lines, ridingLight, deckAt? }`: her canvas set either way or furled (meshes, null where none), a lateen yard's two poses (groups), half(z) half her breadth, deckAt(x, z) a decked ship's deck height. Options: `far` (the light hull, which casts no shadow), `moving` (oars left out, to be rowed), `tacks` (lateen sails set on both sides), `yardApart` (the lateen yard built apart, hoisted or stowed), `riding` (the riding light, a group to take in when she puts out). `splitMast` builds a square mast above its break as `mast`, with a pivoted group and hull-connected stays that can be hidden. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-life.js](../../examples/small-world-life.js).
+
+## A spear, an axe or a staff left standing against a wall or lying about, in a house's or a yard's own recipe
+
+`placedTool` of `geometry/towns/placed-tool.js`. Any tool or weapon by its kind's name (a spear, a broom, an axe, one of the world's own) as a part of a larger recipe: leaning on a wall, laid on a table, hung over a hearth. What is hung on the pegs of a rack is `hungTool` (geometry/props/hung-tools.js). Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { placedTool } from 'roamwright/geometry/towns/placed-tool.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+placedTool(into, { kind: 'spear', tip: -0.1, row: 5, gap: 0.28 }); // five in a row, each leaning back
+placedTool(into, { kind: 'knife', up: 0.8, ahead: 1, lies: true, told: { leather: 0x3a2a1c } }); // on a table
+```
+
+## A stool, a bed or a jar standing in a house's own recipe
+
+`placedThing` of `geometry/towns/placed-thing.js`. Any thing by its kind's name (a stool, a bed, a cauldron, one of the world's own) as a part of a larger recipe, so that a house or a yard names what stands in it beside its walls. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { placedThing } from 'roamwright/geometry/towns/placed-thing.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+placedThing(into, { kind: 'stool', aside: 0.8, pair: true, told: { high: 0.44, wood: 0x6b4a2c }, solid: [0.4, 0.4] });
+```
+
+## A sword on a table, a spear leaning on a wall, tools on their pegs
+
+`looseTool` of `geometry/props/hung-tools.js`. Tools and weapons out of their owners' hands: hung up by their guards on the pegs of a rack or a rail (`armsFrame`, arms-parts.js), lying on a table or the ground, or leaning on a wall.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { looseTool } from 'roamwright/geometry/props/hung-tools.js';
+
+const into = new GeometryBuilder();
+looseTool(into, { tool: 'axe' }); // lying flat
+looseTool(into, { tool: 'spear', leans: 1.3 }); // its butt on the ground, its head on what is before it
+looseTool(into, { tool: 'sword', leans: 1.2, down: 'head' }); // on its point
+```
+
+## A table, a chest, a jug: any furniture or small thing, as it is or with a part changed
+
+`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js and growth-kinds.js, made of the parts in the `-parts.js` modules beside them.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+
+const into = new GeometryBuilder();
+buildThing(into, 'table', { wide: 1.6, wood: 0x6b4a2c, legs: { shape: 'turned' } });
+const table = into.build();
+```
+
+**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [scenes-room.js](../../examples/scenes-room.js).
+
+## A thing built from a few recipes, in a page that is not to load all of them
+
+`buildFrom` of `geometry/props/barrel-kind.js`. The barrel's recipe, and the call that builds a thing from a few recipes. A house kit stands barrels by its walls and is in a page's first load: it takes these two, and the furniture, vessels and lamps of `thing-kinds.js` are fetched with the first place that has any.
+
+```js
+import { BARREL, buildFrom } from 'roamwright/geometry/props/barrel-kind.js';
+
+buildFrom({ ...BARREL, tun: { title: 'Tun', usual: { wide: 1.4, high: 1.7 }, recipe: BARREL.barrel.recipe } }, into, 'tun');
+```
+
+**Gives back:** The joints of its parts, by which more can be set on it.
+
+## A tool or a weapon, as it is or with a part changed
+
+`buildTool` of `geometry/props/tool-kinds.js`. The engine's tools and weapons and whatever else a hand holds, each a recipe of parts (tool-parts.js, held-parts.js) and how it is carried; and the calls that build one: one of these, or a world's own (`defineKind('tool', name, row)`, runtime/kinds/kinds.js).
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+
+const into = new GeometryBuilder();
+buildTool(into, 'hammer', { wood: 0x3f6fae, head: { size: 1.4 } });
+const hammer = into.build();
+```
+
+**Gives back:** The joints of each part. **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js), [scenes-tailor.js](../../examples/scenes-tailor.js).
+
+## A town's vehicles, my own among them, made without holding up the page
+
+`vehicleJobs` of `geometry/vehicles/vehicle-jobs.js`. A town's vehicles and those who sit in them, made on workers: all kinds together are over a second's work, which no frame has. The worker of a page without a bundler is told where the packages are that this imports (runtime/workers/worker-imports.js).
+
+```js
+import { orderVehicles, vehicleJobs } from 'roamwright/geometry/vehicles/vehicle-jobs.js';
+
+// the worker hands these to `attachWorker` (runtime/workers/worker.js)
+const jobs = vehicleJobs();
+
+// the page asks as early as it can, while the town's streets are laid out; `pool` is that of `createPool` (runtime/workers/pool.js)
+const pool = { run: async (job, input) => jobs[job](input) };
+const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
+```
+
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [modern-town.js](../../examples/modern-town.js).
+
+## A windmill or a watermill
+
+`tellMills` of `geometry/towns/mill-kinds.js`. Mills: a tower whose sails the wind turns, and a house over a stream whose wheel the water does. The house kit does not know them by itself, so that a page which stands none does not load them: a world tells the ones it wants, and names them in a house's `form` from then on. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { tellMills } from 'roamwright/geometry/towns/mill-kinds.js';
+
+tellMills(['waterMill']); // in a module that the page and its workers both import
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const mill = { form: 'waterMill', x: 0, y: 0, z: 0, w: 7, d: 9, h: 5, rise: 3, rot: 0, seed: 2, parts: { bearing: { high: 5 } } };
+const { kits } = houses.housesFromSpecs([mill]); // its wheel to its right, over the stream
+```
+
+## An animal, a monster or a breed of my own that walks, grazes and fights
+
+`createCreature` of `rendering/animals/creature-figure.js`. A creature of any kind (geometry/animals/creature-names.js) as something to put in a scene: one call from its name to a figure that moves.
+
+```js
+import { createCreature } from 'roamwright/rendering/animals/creature-figure.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('creature', 'marsh hound', { title: 'Marsh hound', breed: { like: 'hound', leg: 0.6 }, coat: { color: 0x6f6a66 } });
+const beast = await createCreature('marsh hound'); // or one that is there: 'grazer', 'wolf', 'cat', 'horse', 'cow'
+scene.add(beast.group);
+beast.group.position.z += 0.02;
+beast.move(1 / 60, { watch: { x: 4, y: 1.6, z: 9 } }); // once a frame: the seconds since the last, and what it does
+```
+
+**Gives back:** Its `group`, its `height` in metres and what else its body has, and `move(dt, act, ground)`: `dt` seconds since the last frame, `act` what it does now (`LimbedAct` of motion/limbed-pose.js: `{ graze: true }`, `{ strike: true }`, `{ dead: true }`), `ground` the ground's height at x and z. **Shown by:** [scenes-hound.js](../../examples/scenes-hound.js), [small-world-life.js](../../examples/small-world-life.js).
+
+## An engine on a wall or a crane on a quay in a building's own recipe
+
+`placedMachine` of `geometry/machines/placed-machine.js`. Any machine by its kind's name (a great bow, a crane, one of the world's own) as a part of a larger recipe, standing still: so a wall names the engines on it, and a quay its cranes, beside their stones. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { placedMachine } from 'roamwright/geometry/machines/placed-machine.js';
+import { LOOSED } from 'roamwright/motion/machine-work.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+placedMachine(into, { kind: 'ballista', up: 6, row: 3, gap: 12, state: LOOSED, told: { detail: 1 } });
+```
+
+## How high a creature of my own stands in a film, how far it is seen and how fast it goes
+
+`statureOf` of `motion/cast-kinds.js`. What a cast has to know of a kind of creature to place it, move it and draw it: how high it stands, from how far it is seen, what shade it throws, how fast it goes. All of it is words of the kind's one row, beside those its body is made from, so a creature told once stands in a film, is seen, shaded and paced there with nothing said again. Its body and its motions are fetched when one of it is first wanted (rendering/animals/cast-creatures.js).
+
+```js
+import { createCastKinds, statureOf } from 'roamwright/motion/cast-kinds.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('creature', 'heron', { title: 'Heron', high: 0.95, sight: 160, rest: 'perch', footShade: 'none' });
+statureOf({ kind: 'heron', h: 1.2 }, createCastKinds()).height; // 1.14
+```
+
+**Gives back:** Metres to its crown, and what its body is scaled by.
+
+## One cart, coach or machine of my own that moves by its parts
+
+`createMovingWhole` of `rendering/vehicles/moving-whole.js`. One vehicle or machine that moves, drawn by itself: each of its moving parts a node under the one it stands on, so that a scene can hang its own things on them, light them and take a wheel away. For many of one kind, `createVehicleTrains` (rendering/vehicles/vehicle-train.js) draws them all together.
+
+```js
+import * as THREE from 'three';
+import { GeometryBuilder } from 'roamwright';
+import { CARTS } from 'roamwright/geometry/vehicles/cart-kinds.js';
+import { createMovingWhole } from 'roamwright/rendering/vehicles/moving-whole.js';
+
+const paint = new THREE.MeshStandardMaterial({ vertexColors: true });
+const cart = createMovingWhole(CARTS.cart, {
+  newInto: () => new GeometryBuilder(),
+  meshesOf: (into, parent) => into.mesh(paint, parent),
+});
+cart.follow(ahead => ({ x: 0, y: 0, z: 12 + ahead }), 12); // twelve metres on, its wheels turned by as much
+```
+
+## One person of my own making, whose head, hands or feet may be another's, and who moves
+
+`createPerson` of `rendering/people/person.js`. One person in one call, put together from the engine's parts: a trunk with a head, arms, hands, legs and feet on its joints, clothes on them, and bones a movement turns. Every part is given back by its name with its joints, and each may be another one, one of yours among them.
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const smith = createPerson({ skin: 0x8a5a3c, age: 55, build: 1.2, wears: [{ cut: 'tunic', colour: 0x6a4a3a }, { cut: 'hose', colour: 0x2c2a28 }] });
+scene.add(smith.group);
+smith.move('walk');
+// each frame: smith.update(seconds);
+```
+
+**Shown by:** [scenes.js](../../examples/scenes.js).
+
+## One person, of any build, face and dress, as a body on bones
+
+`createFigureBuilder` of `geometry/people/figure-body.js`. A person's body as one skinned geometry from their look (createFigureBuilder): the trunk, the head, the arms and hands, the legs and boots, with what they wear and carry, in a near version and a far one of about a sixth of the triangles.
+
+```js
+import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
+
+const people = createFigureBuilder();
+const smith = people.buildBody({ person: {}, age: 0.5, garb: 'smith', c1: 0x884422 }, 5, 0);
+```
+
+**Gives back:** buildBody(look, seed, lod): lod 1 is the far version, of about a sixth of the triangles, 2 one lighter yet, and for a look with a `person` 3 one between the near and the far; it returns the geometry's arrays (`parts`, GB.parts) and what the skeleton needs of them (rendering/people/figure-skeleton.js). **Shown by:** [scenes.js](../../examples/scenes.js).
+
+## Several things as one: an armful, a load on a back, a laid table, a hoard
+
+`buildGroup` of `geometry/props/thing-group.js`. Several things and tools as one: what somebody carries in their arms or on their back, a laid table, what is thrown into a pit. Each is a row of data that names it, says where it is and what differs of it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildGroup } from 'roamwright/geometry/props/thing-group.js';
+
+const into = new GeometryBuilder();
+const [plate, bread, sword] = buildGroup(into, [
+  { thing: 'plate', wide: 0.28 },
+  { thing: 'loaf', at: [0.02, 0.03, 0], turn: 0.4, size: 0.7 },
+  { tool: 'sword', at: [0.4, 0.9, 0], towards: [0, -1, 0], sheathed: true }, // hanging by its hilt, in its scabbard
+]);
+```
+
+**Gives back:** The joints of each one's parts, by their names, in the rows' order.
+
+## The great buildings of a town from a list, with their guards, lamps, steps and gardens
+
+`createLandmarks` of `geometry/towns/landmarks.js`. Raises the great buildings of a town from rows of data: each a kind of house on a plot, turned as its row says, built into the town's batches, and what comes of it told to the town: what stops a visitor, the steps and floors that carry one, who waits before it, the lamps and fires, the trees of its garden, and how it has sunk since it was built. A world gives its kit, its plots and its own props once. Worker-safe.
+
+```js
+import { GeometryBuilder, createHouseKit, createUnitShapes } from 'roamwright';
+import { gableRoof } from 'roamwright/geometry/towns/house-parts.js';
+import { createLandmarks } from 'roamwright/geometry/towns/landmarks.js';
+import { doorSteps, wallMass } from 'roamwright/geometry/towns/stonework-parts.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('house', 'countingHouse', {
+  title: 'Counting house',
+  recipe: {
+    hall: { part: wallMass, wide: 12, deep: 9, high: 7 },
+    roof: { part: gableRoof, on: 'hall.top', rise: 3 },
+    steps: { part: doorSteps, on: 'hall.front' },
+  },
+});
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const { raise } = createLandmarks({ houses, plots: { market: { u: 40, v: 25 } } });
+const solids = [];
+const town = {
+  kit: houses.kitNew(), // small things, for near by
+  grey: new GeometryBuilder(), // stone that is seen from as far as the town is
+  f: { world: (u, v) => [u, -v] },
+  Y: () => 0,
+  solid: (...solid) => solids.push(solid),
+  sp: { decks: [] },
+  doors: [],
+  workers: [],
+  orders: [],
+};
+const waiting = [{ aside: 2, ahead: 8 }];
+raise(town, [{ plot: 'market', kind: 'countingHouse', seed: 4, turn: Math.PI / 2, waiting, lamps: [[1.4, 3, 5, 0]] }], mulberry32(9));
+```
+
+**Gives back:** Raises a list of them, in its order; `random` is the stream their people are drawn from.
+
+## The looks a crowd's people are picked from, by their kind
+
+`createCrowdDresser` of `geometry/people/crowd-dresser.js`. Who wears what in a crowd: for each people (motion/crowd-kinds.js) in its dress or another's, the looks its members are picked from, and its skin, hair and cloth. Looks a people brings with it, and those it changes, join the crowd's table of looks after the ones that are there, so that no look that stands is given another seed.
+
+```js
+import { createCrowdDresser } from 'roamwright/geometry/people/crowd-dresser.js';
+import { DEFAULT_CROWD_LOOKS } from 'roamwright/geometry/people/crowd-looks.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('people', 'pilots', { title: 'Pilots', looks: [{ garb: 'tunic', item: 'torch' }] });
+const { looks, dress } = createCrowdDresser({ looks: DEFAULT_CROWD_LOOKS });
+const place = dress({ kind: 'pilots' }).lookOf({}, 0, (index, salt, list) => list[index % list.length]);
+looks[place][1].gear; // ['torch']
+```
+
+**Gives back:** `looks` is the table, a seed after the look of each that joined it; `dress` gives what a crowd is dressed by, and is asked before a crowd's rows are planned. A crowd with a `uniform` wears the looks of the people so named, and stays its own people in the words of its row's `look`.
+
+## The vehicles of a street of today, and one of my own among them
+
+`vehicleKind` of `geometry/vehicles/vehicle-kinds.js`. The vehicles of a town of today, each a recipe of parts: cars (`vehicle-cars.js`), a van, a lorry, a bus and the cars of a tram (`vehicle-large.js`), and a bicycle. They are of no maker and carry no name. A world tells of its own with `defineKind`; from then on the streets, the bays and the fleet know them as they know these. Worker-safe.
+
+```js
+import { vehicleKind } from 'roamwright/geometry/vehicles/vehicle-kinds.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+const saloon = vehicleKind('saloon');
+defineKind('vehicle', 'longSaloon', { ...saloon, recipe: { ...saloon.recipe, body: { ...saloon.recipe.body, long: 5.4 } } });
+```
+
+**Gives back:** Its row.
+
+## To change one part of a ship there is, or to know a ship of parts by her measures
+
+`shipRecipe` of `geometry/ships/ship-recipe.js`. The recipe of parts behind a row of a ship's numbers, and the numbers behind a recipe. A ship is built from parts, as a cart is; but most ships are the same parts in other measures, and a row of numbers (`SHIP_PRESETS`) can be sent to a worker, which a recipe cannot. What floats, moors, rows and mans a ship asks for her numbers: they are read from a recipe here, so that it need tell nothing twice. Worker-safe.
+
+```js
+import { SHIP_PRESETS } from 'roamwright/geometry/ships/ship-presets.js';
+import { numbersOf, shipRecipe } from 'roamwright/geometry/ships/ship-recipe.js';
+
+const cog = shipRecipe(SHIP_PRESETS.cog);
+numbersOf({ recipe: { ...cog, hull: { ...cog.hull, wide: 5 } } }).beam; // 2.5, half her breadth
+```
+
+**Gives back:** The recipe, as `assemble` (geometry/assemble.js) takes it.
+
+## To stop a visitor at the walls and pillars of a building and let them up its steps
+
+`standingGround` of `geometry/standing-ground.js`. What a visitor bumps into and what they stand on, gathered from the joints of a whole: a part of a building gives back a joint for each block that stops a walker (`solids`) and for each level that carries one (`treads`), and a world hands them to its own colliders. A part touches no collider itself.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { standingGround } from 'roamwright/geometry/standing-ground.js';
+import { doorSteps } from 'roamwright/geometry/towns/stonework-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const steps = doorSteps(houses.site(houses.kitNew()), { count: 5 });
+for (const { x, y, z, halfWide, halfDeep } of standingGround(steps).treads) console.log(x, y, z, halfWide, halfDeep); // to the world's floors
+```
+
+**Gives back:** In the order they were built.
+
+## Water that takes the light of the hour, the rain and the wind
+
+`lightInWater` of `rendering/water/water-light.js`. The day on a land's waters, once a frame: the sun and the sky they mirror, the rain and the gusts on them, and the light within them.
+
+```js
+import { lightInWater, lightWaters } from 'roamwright/rendering/water/water-light.js';
+
+const within = lightInWater(0, 0.3); // by night, under a moon that gives open ground 0.3 of a clear noon's light
+const eachFrame = (waters, light) => lightWaters(waters, { ...light, within });
+```

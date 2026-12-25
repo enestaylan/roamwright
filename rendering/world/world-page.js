@@ -1,0 +1,295 @@
+/**
+ * What stands on the page of a world: its map, its search, its settings, its controls and the buttons that open them, each the engine's own
+ * unless its author says otherwise, all shut until the visitor is in.
+ *
+ * ```js
+ * const page = createWorldPage({ name: 'The valley', places, roads, homes, spaces, visitor, land, sky, quality });
+ * page.show(); // the visitor is in
+ * page.update(1 / 60, sky.env.day); // each frame, and how light the day is
+ * ```
+ *
+ * Every part takes `false` for none, an object for the engine's own by those options, or a function that makes another from what the engine's
+ * own would have been given.
+ *
+ * @level page
+ * @need a page with map, search, settings and controls, all at once
+ * @module
+ */
+import { clamp, lerp } from '../../math/numbers/scalar.js';
+import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
+import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
+import { WALK_AND_FLY_KEYS, createControlsPanel, createKeyGuide } from '../../runtime/pages/key-guide.js';
+import { PAGE_ICONS, createPageButtons } from '../../runtime/pages/page-buttons.js';
+import { createSettings, daySettings, qualitySetting } from '../../runtime/pages/settings-panel.js';
+import { createWorldSearch } from '../../runtime/search/world-search-page.js';
+import { kindEntries } from '../../runtime/search/world-search.js';
+import { createWorldWiki } from '../../runtime/wiki/world-wiki.js';
+import { ROAD_WIDTH } from './world-land.js';
+import { PLACE_KINDS, createWorldMap } from '../maps/world-map.js';
+import { PAGE_PARTS, WORLD_PARTS } from './world-parts.js';
+
+/** What a place's row holds: its name and where it is; what kind it is (a kind of the map) and a line about it, if any. */
+export const PLACE_FIELDS = Object.freeze({
+  name: 'text', // on the map and in the search
+  x: 'number', // where it is, metres
+  z: 'number', // north is -z
+  'kind?': Object.keys(PLACE_KINDS), // its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground
+  'desc?': 'text', // a line about it, on its card
+});
+
+const NEAREST_REACH = 90, // metres from the middle of the small map to its rim, at the least and at the most
+  FARTHEST_REACH = 400;
+
+/** The words of the page that no part of it has by itself. */
+export const PAGE_WORDS = Object.freeze({
+  map: 'Map',
+  settings: 'Settings',
+  controls: 'Controls',
+  sound: 'Sound',
+  road: 'Road',
+  film: 'Film',
+  person: 'Person',
+  people: 'People',
+  house: 'House',
+  machine: 'Machine',
+  wiki: 'Wiki',
+});
+
+/**
+ * @param {object} options
+ * @param {string} options.name The world's name.
+ * @param {object} options.spaces A `createSpaces`.
+ * @param {object | null} [options.visitor=null] A `createWalkAndFly`; without one the search needs a `travel` of its own to be there.
+ * @param {{ groundAt: Function, seaLevel: number | null, size: number }} options.land What `createWorldLand` gave.
+ * @param {object[]} [options.places=[]] Rows of {@link PLACE_FIELDS}.
+ * @param {{ line: number[][], name?: string }[]} [options.roads=[]]
+ * @param {object[]} [options.homes=[]] What `planHomes` gave.
+ * @param {object[]} [options.people=[]] Rows of `PERSON_FIELDS`: the search finds those who have a name.
+ * @param {{ name: string, also?: string[], x: number, z: number }[]} [options.machines=[]] What `standWorldMachines` gave as `machines`: the search finds them.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own list of kinds, where a page has more than one world: the search
+ *   finds the houses and the people of each kind told with a `title`.
+ * @param {object | null} [options.sky=null] A `createWorldSky`: the settings then have the hour.
+ * @param {object | null} [options.quality=null] A `createWorldQuality`: the settings then have the picture.
+ * @param {object | null} [options.sound=null] A `createWorldSound`: the settings then have the sound.
+ * @param {object | null} [options.films=null] A `createWorldFilms`: the search then finds them.
+ * @param {string} [options.id='world'] Under which the browser keeps what the visitor set.
+ * @param {boolean | object | Function} [options.map] For `createWorldMap`.
+ * @param {boolean | object | Function} [options.search] For `createWorldSearch`; its `entries` are found besides the places.
+ * @param {object | Function} [options.wiki] For `createWorldWiki`: `kinds` and `articles`, and what else `createWiki` takes. None unless given.
+ * @param {boolean | object | Function} [options.settings] For `createSettings`; its `rows` stand under the engine's own.
+ * @param {boolean | object | Function} [options.controls] For `createControlsPanel`.
+ * @param {boolean | object | Function} [options.guide] For `createKeyGuide`: the keys told in a corner.
+ * @param {boolean | object | Function} [options.buttons] For `createPageButtons`; its `buttons` stand under the engine's own.
+ * @param {Array<[string, string]>} [options.keys=[]] Keys of the world's own, told with the others.
+ * @param {Partial<typeof PAGE_WORDS>} [options.words]
+ * @param {object} [options.host=globalThis] The browser's window.
+ * @param {HTMLElement} [options.mount]
+ * @returns {object} `element`, hidden until `show()`; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, null where there is
+ *   none; `update(seconds)`; `dispose()`.
+ * @throws {TypeError} In one line, for a place or a part that is wrong.
+ */
+export function createWorldPage({
+  name,
+  spaces,
+  visitor = null,
+  land,
+  places = [],
+  roads = [],
+  homes = [],
+  people = [],
+  machines = [],
+  kinds,
+  sky = null,
+  quality = null,
+  sound = null,
+  films = null,
+  id = 'world',
+  keys = [],
+  words = {},
+  host = globalThis,
+  mount = host.document.body,
+  ...parts
+}) {
+  checkOptions('createWorldPage', parts, PAGE_PARTS);
+  checkWholeRows('createWorldPage', 'places', places, PLACE_FIELDS);
+  const doc = host.document,
+    say = { ...PAGE_WORDS, ...words },
+    element = doc.createElement('div'),
+    onPage = { host, mount: element },
+    mayOpen = () => !element.hidden && !films?.isPlaying() && !wiki?.isOpen?.(),
+    own = (part, make) => partOf('createWorldPage', part, parts[part], make, WORLD_PARTS[part].options),
+    more = (part, list) => parts[part]?.[list] ?? [], // an author's rows stand beside the engine's, not in their stead
+    known = [
+      ...places.map(place => ({ kind: 'landmark', ...place })),
+      ...roads
+        .filter(road => road.name && !places.some(place => place.name === road.name))
+        .map(({ name, line }) => ({ name, kind: 'district', what: say.road, ...middleOf(line) })),
+    ],
+    whoIsKnown = people.filter(person => person.name).map(({ name: called, x, z }) => ({ name: called, kind: say.person, x, z })),
+    // each kind of the world's own that stands somewhere, found by its title and led to one after another
+    standing = (family, kind, rows, word) =>
+      kindEntries(family, {
+        kinds,
+        kind,
+        spotsOf: called => rows.filter(row => row[word] === called).map(({ x, z }) => ({ x, z })),
+      }).filter(({ spots }) => spots.length);
+  element.hidden = true;
+  mount.append(element);
+
+  const wiki =
+    (parts.wiki &&
+      own(
+        'wiki',
+        createWorldWiki,
+      )?.({
+        ...{ site: name, host, mayOpen },
+        places: [...known, ...whoIsKnown],
+        ...(visitor?.arrive && { travel: place => visitor.arrive(place) }),
+        ...(parts.map !== false && { showOnMap: place => (map.open(), map.show(place)) }),
+      })) ||
+    null;
+  const map =
+    own(
+      'map',
+      createWorldMap,
+    )?.({
+      ...onPage,
+      mayOpen,
+      land: {
+        name,
+        streets: roads.map(road => ({ ...road, width: road.width ?? ROAD_WIDTH })),
+        houses: homes,
+        ...extentOf(roads, homes),
+        ground: land.groundAt,
+        size: land.size,
+        x0: -land.size / 2,
+        z0: -land.size / 2,
+        ...(land.seaLevel !== null && { waterLevel: land.seaLevel }),
+      },
+      spaces,
+      visitor,
+      places: known,
+      ...(wiki?.has && { read: place => void wiki.open(place.name), hasArticle: place => wiki.has(place.name) }),
+    }) ?? null;
+
+  const kindNames = new Map((parts.wiki?.kinds ?? []).map(kind => [kind.id, kind.name]));
+  const entries = [
+    ...known.map(({ kind, what, ...place }) => ({ ...place, kind: what ?? PLACE_KINDS[kind] })),
+    ...whoIsKnown,
+    ...standing('house', say.house, homes, 'form'),
+    ...standing('people', say.people, people, 'kind'),
+    // a crane is looked for whoever made its kind: each by its own name
+    ...machines.map(({ name: called, also = [], x, z }) => ({ name: called, aliases: also, kind: say.machine, x, z })),
+    ...(films?.films ?? []).map(film => ({ name: film.name, kind: say.film, x: film.x, z: film.z })),
+    ...(wiki?.articles ?? []).map(({ name: called, also, kind, place }) => ({
+      ...{ name: called, aliases: also ?? [], kind: `${say.wiki}: ${kindNames.get(kind)}`, isArticle: true },
+      ...{ x: place?.x ?? 0, z: place?.z ?? 0 },
+    })),
+    ...more('search', 'entries'),
+  ];
+  // Whatever is found is gone to: an article is opened, a film played, a place arrived at, by the author's own way where there is one.
+  function travel(to, way = visitor?.arrive ? to => visitor.arrive(to) : () => {}) {
+    if (to.entry.isArticle) return void wiki.open(to.name) ?? false;
+    return films && to.entry.kind === say.film ? void films.play(to.name) : way(to);
+  }
+  const goes = wiki || films || visitor?.arrive || parts.search?.travel || typeof parts.search === 'function', // else nothing found could be gone to
+    search =
+      (goes &&
+        own('search', given => createWorldSearch({ ...given, entries, travel: to => travel(to, parts.search?.travel) }))?.({
+          ...onPage,
+          mayOpen,
+          entries,
+          visitor,
+          travel: to => travel(to),
+        })) ||
+      null;
+
+  const rows = [
+    ...(quality?.chooseQuality ? [qualitySetting(quality)] : []),
+    ...(sky?.setHour
+      ? daySettings({
+          get: () => sky.getHour() / 24,
+          set: hour => sky.setHour(hour * 24),
+          isPassing: sky.isPassing,
+          pass: sky.letPass,
+        })
+      : []),
+    ...(sound?.mute ? [{ id: 'sound', name: say.sound, kind: 'switch', get: () => !sound.muted, set: on => sound.mute(!on) }] : []),
+    ...more('settings', 'rows'),
+  ];
+  const settings =
+    (rows.length || typeof parts.settings === 'function') &&
+    own('settings', given => createSettings({ ...given, rows }))?.({ ...onPage, mayOpen, key: 'KeyO', world: id, rows });
+
+  const told = [
+      ...(visitor ? WALK_AND_FLY_KEYS : []),
+      ...keys,
+      ...(wiki ? [['I', 'wiki']] : []),
+      ...(map ? [['M', 'map']] : []),
+      ...(search ? [['/', 'search']] : []),
+      ...(settings ? [['O', 'settings']] : []),
+    ],
+    controls =
+      own('controls', createControlsPanel)?.({ ...onPage, mayOpen, key: 'KeyK', ...(!hasOnlyFingers(host) && { controls: told }) }) ?? null,
+    guide = hasOnlyFingers(host) ? null : own('guide', createKeyGuide)?.({ doc, root: element, keys: told }),
+    openers = [
+      ...(wiki ? [{ name: say.wiki, icon: PAGE_ICONS.wiki, key: 'I', press: () => wiki.open() }] : []),
+      ...(map ? [{ name: say.map, icon: PAGE_ICONS.map, key: 'M', press: () => map.toggle() }] : []),
+      ...(settings ? [{ name: say.settings, icon: PAGE_ICONS.settings, key: 'O', press: () => settings.toggle() }] : []),
+      ...(controls ? [{ name: say.controls, icon: PAGE_ICONS.controls, key: 'K', press: () => controls.toggle() }] : []),
+      ...more('buttons', 'buttons'),
+    ],
+    buttons = openers.length
+      ? own('buttons', given => createPageButtons({ ...given, buttons: openers }))?.({ doc, mount: element, buttons: openers })
+      : null,
+    all = { wiki, map, search, settings: settings || null, controls, guide: guide ?? null, buttons: buttons ?? null };
+
+  let isShown = false;
+  return {
+    element,
+    ...all,
+    show() {
+      element.hidden = false;
+      if (!isShown) wiki?.openAddress?.();
+      isShown = true;
+    },
+    hide() {
+      element.hidden = true;
+    },
+    update(seconds, day = 1) {
+      if (element.hidden) return;
+      map?.setDay?.(day);
+      map?.update?.(seconds);
+    },
+    dispose() {
+      for (const part of Object.values(all)) part?.dispose?.();
+      element.remove();
+    },
+  };
+}
+
+// The middle of a road, along its length.
+function middleOf(line) {
+  const steps = line.slice(1).map(([x, z], i) => Math.hypot(x - line[i][0], z - line[i][1]));
+  let left = steps.reduce((sum, step) => sum + step, 0) / 2,
+    i = 0;
+  while (i < steps.length - 1 && left > steps[i]) left -= steps[i++];
+  const share = steps[i] ? left / steps[i] : 0;
+  return { x: lerp(line[i][0], line[i + 1][0], share), z: lerp(line[i][1], line[i + 1][1], share) };
+}
+
+// The middle of what is built, and how far the small map shows, in metres: it fills most of it, whether that is a street or a town.
+function extentOf(roads, homes) {
+  const points = [...roads.flatMap(({ line }) => line), ...homes.map(({ x, z }) => [x, z])];
+  if (!points.length) return {};
+  const [[west, east], [north, south]] = [0, 1].map(axis => {
+    const along = points.map(point => point[axis]);
+    return [Math.min(...along), Math.max(...along)];
+  });
+  return {
+    reach: clamp(Math.max(east - west, south - north), NEAREST_REACH, FARTHEST_REACH),
+    middle: { x: (west + east) / 2, z: (north + south) / 2 },
+  };
+}
+
+const hasOnlyFingers = host => !!host.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
