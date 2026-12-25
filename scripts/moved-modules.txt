@@ -1154,3 +1154,5 @@ geometry/weathered-body.js geometry/shapes/weathered-body.js
 geometry/drawn-line.js geometry/shapes/drawn-line.js
 geometry/laid-outlines.js geometry/shapes/laid-outlines.js
 motion/act-table.js motion/people/act-table.js
+motion/film-visitor.js motion/films/film-visitor.js
+motion/scene-foley.js motion/films/scene-foley.js

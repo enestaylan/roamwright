@@ -20,4 +20,5 @@ export * from './crowds/index.js';
 export * from './troops/index.js';
 export * from './herds/index.js';
 export * from './towns/index.js';
+export * from './acting/index.js';
 export * from './films/index.js';

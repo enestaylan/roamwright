@@ -71,6 +71,19 @@ test('one set down with no way to face keeps the one they have', () => {
   assert.equal(w.calls[0][4], Math.PI / 2);
 });
 
+test('a knife thrown at somebody flies there; a sword, or a throw at nobody, does not', () => {
+  const flown = [],
+    figures = { startAct: () => true, turnActor() {}, heed() {} },
+    effects = { projectile: (...shot) => flown.push(shot) },
+    w = world({ figures, effects });
+  w.actors.ada.hold = { shoots: 'knife' };
+  w.run('act', 'ada', 'throw', 'ben');
+  w.run('act', 'ada', 'throw');
+  w.run('act', 'ada', 'wave', 'ben');
+  w.run('act', 'ben', 'throw', 'ada');
+  assert.deepEqual(flown, [['knife', 'ada', 'ben', 0.34, 0.14]]);
+});
+
 test('only a burst that would shakes the ground', () => {
   const w = world();
   assert.ok(w.run('burst', 'fire', [1, 0, 1], 20, 2).includes('impulse'));

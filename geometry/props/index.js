@@ -2,6 +2,7 @@
 
 export { horseBit, looseSaddle } from './hand-props.js';
 export { TOOLS, bladeKind, buildSheath, buildTool, lyingFlat, toolOf } from './tool-kinds.js';
+export { STONE_BIT, hookedKind, stoneAxeKind, sweptKind, warHammerKind, woundGrip } from './weapon-kinds.js';
 export {
   WATERSKIN_SIZE,
   buildBlanketDecoy,
@@ -32,6 +33,8 @@ export { MINE_PROPS_DEFAULTS, createMineProps } from './prop-mine.js';
 export { STOOK, createStook } from './prop-stook.js';
 export { PLOUGH, buildPlough, ploughGear } from './prop-plough.js';
 export { buildPoleScaffold, buildTimberScaffold } from './prop-scaffold.js';
+export { TWIG_DOLL, buildTwigDoll } from './twig-doll.js';
+export { chainRound, chainTo, nailingTimber } from './nailed-cross.js';
 export { BOUND_CROSS, FORGED_SPIKE, boundCross, forgedSpike } from './bound-cross.js';
 export { SIEGE_WORKS, barricade, siegeLadder } from './prop-siege.js';
 export { STEPPE_CAMP, createSteppeCampProps } from './prop-steppe-camp.js';
@@ -63,3 +66,4 @@ export { turned, bentRod } from './turned.js';
 export { createDoorProps } from './prop-door.js';
 export { createTombProps } from './prop-tombs.js';
 export { stallCover } from './stall-cover.js';
+export { holdOf } from './hold-of.js';

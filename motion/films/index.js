@@ -10,3 +10,5 @@ export { createSceneStage } from './scene-stage.js';
 export { gazeOf } from './gaze-forecast.js';
 export { trunkOnTheWay } from './ground-forecast.js';
 export { createSceneForecast } from './scene-forecast.js';
+export { createFilmVisitor } from './film-visitor.js';
+export { FOOTLESS_KINDS, SOUNDING_BURSTS, createSceneFoley, isArmoured } from './scene-foley.js';

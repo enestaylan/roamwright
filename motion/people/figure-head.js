@@ -40,6 +40,8 @@ const MOODS = {
   scream: [0, 0.45, 0.7, 0.8, 0.85],
   dozing: [0, 0, 0, 0.05, 0], // the eyes shut, in any pose, and the words still come
 };
+/** The moods a face can have. */
+export const FIGURE_MOODS = Object.freeze(Object.keys(MOODS));
 /**
  * The mood a pose brings to the face, where a scene has set none.
  * @type {Object<string, string>}

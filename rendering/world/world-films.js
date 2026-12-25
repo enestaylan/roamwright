@@ -1,7 +1,7 @@
 /**
  * Short films in a world: the camera flies a way of its own round a place while a few lines are read, between two dark curtains, and the
- * visitor is then where they were. A film is data: rows for the camera and rows for the lines. For films with people who act there are the
- * scenes (`runtime/films/scene-director.js`).
+ * visitor is then where they were. A film is data: rows for the camera and rows for the lines, and in one with people who act, who they are
+ * (`cast`), what they do (`steps`) and what they handle (`things`), all as `createFilmStage` (`rendering/films/film-stage.js`) takes it.
  *
  * ```js
  * const films = createWorldFilms({
@@ -27,6 +27,7 @@
  */
 import * as THREE from 'three';
 import { checkRows } from '../../runtime/kinds/check-rows.js';
+import { lineAt } from '../../runtime/films/film-rows.js';
 import { createCurtain } from '../../runtime/loading/curtain.js';
 import { addPageStyle, pageElement, themed } from '../../runtime/pages/page-theme.js';
 import { createCameraTrackSampler } from '../camera/camera-track.js';
@@ -56,6 +57,12 @@ export const WORLD_FILMS_CSS = `
 }
 .fm-screen::after {
   bottom: 0;
+}
+.fm-fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
 }
 .fm-line {
   position: absolute;
@@ -106,17 +113,22 @@ export const FILM_WORDS = Object.freeze({ end: 'Leave the film' });
 
 /**
  * @param {object} options
- * @param {ReadonlyArray<{ name: string, x: number, z: number, camera: Array<Array<number>>, lines?: Array<[number, number, string]>,
- *   desc?: string }>} options.films Each its name; the place its rows are measured from, at the ground's height there; the camera's rows
- *   `[second, x, y, z, lookX, lookY, lookZ, cut?, lens?]` (`cameraKeyAt`); its lines, from which second to which.
+ * @param {ReadonlyArray<{ name: string, x: number, z: number, camera?: Array<Array<number>>, lines?: Array<[number, number, string]>,
+ *   cast?: object, steps?: any[][], things?: object, desc?: string }>} options.films Each its name; the place its rows are measured from, at the ground's
+ *   height there; the camera's rows `[second, x, y, z, lookX, lookY, lookZ, cut?, lens?]` (`cameraKeyAt`), which a film with a `cast` can do without; its lines,
+ *   from which second to which; and who acts in it, for `createFilmStage`, with all else that takes.
+ * @param {(films: ReadonlyArray<object>, more: object) => Promise<object>} [options.raiseStage] Makes the stage of those with a `cast` (`createFilmStage`), as this
+ *   is made; a world without such films fetches none of it.
+ * @param {object} [options.stage] More for that stage: `underfoot`, `performer`, `people` ...
  * @param {THREE.PerspectiveCamera} options.camera
  * @param {(x: number, z: number) => number} options.groundAt
  * @param {(film: object | null) => void} [options.onChange] Told as the first curtain opens on a film, and with null as the last does on the world.
  * @param {Partial<typeof FILM_WORDS>} [options.words] What is said round a film, in the world's language.
  * @param {HTMLElement} [options.mount] What the lines of a film are put into; the page's body unless given.
  * @param {object} [options.host=globalThis] The browser's window.
- * @returns {{ films: ReadonlyArray<object>, play: (name: string) => Promise<void>, end: () => Promise<void>, isPlaying: () => boolean,
- *   update: (seconds: number) => boolean, dispose: () => void }} `play` resolves when the film is over; `update` moves the camera and answers
+ * @returns {{ films: ReadonlyArray<object>, ready: Promise<void>, play: (name: string) => Promise<void>, end: () => Promise<void>, isPlaying: () => boolean,
+ *   update: (seconds: number) => boolean, dispose: () => void }} `ready` is kept once the stage of those with a cast stands; `play` resolves when
+ *   the film is over; `update` moves the camera and answers
  *   whether a film has it.
  * @throws {TypeError} In one line, for a film that is wrong, or one to play that is not there.
  */
@@ -124,6 +136,8 @@ export function createWorldFilms({
   films,
   camera,
   groundAt,
+  raiseStage,
+  stage = {},
   onChange = () => {},
   words = {},
   host = globalThis,
@@ -133,10 +147,18 @@ export function createWorldFilms({
     name: 'text',
     x: 'number',
     z: 'number',
-    camera: 'rows',
+    'camera?': 'rows',
+    'cast?': 'object',
+    'steps?': 'rows',
+    'things?': 'object',
     'lines?': 'rows',
     'desc?': 'text',
   });
+  const acted = films.filter(each => each.cast),
+    bare = films.find(each => !each.cast && !each.camera);
+  if (bare) throw new TypeError(`createWorldFilms: the film "${bare.name}" has neither a camera nor a cast`);
+  if (acted.length && !raiseStage)
+    throw new TypeError(`createWorldFilms: the film "${acted[0].name}" has a cast: raiseStage makes its stage`);
   const doc = host.document,
     say = { ...FILM_WORDS, ...words },
     sample = createCameraTrackSampler(),
@@ -146,11 +168,15 @@ export function createWorldFilms({
   addPageStyle(doc, 'fm-style', WORLD_FILMS_CSS);
   const line = pageElement(doc, 'p', { className: 'fm-line', 'aria-live': 'polite' }),
     leave = pageElement(doc, 'button', { className: 'fm-end', type: 'button', textContent: say.end }),
-    screen = pageElement(doc, 'div', { className: 'fm-screen', hidden: true }, line, leave),
+    fade = pageElement(doc, 'div', { className: 'fm-fade' }), // the film's own black, under its bars and its words
+    screen = pageElement(doc, 'div', { className: 'fm-screen', hidden: true }, fade, line, leave),
     dark = pageElement(doc, 'div', { className: 'fm-dark' }),
     curtain = createCurtain({ element: () => dark, fadeMs: FADE });
   mount.append(screen, dark);
   let film = null,
+    made = null, // the stage of the films with a cast,
+    acting = null, // while one of them plays
+    shade = 0,
     at = 0,
     isEnding = false,
     over = null; // what tells the one who asked for the film
@@ -160,19 +186,30 @@ export function createWorldFilms({
     camera.fov = fov;
     camera.updateProjectionMatrix();
   }
+  function tell() {
+    const now = lineAt(film.lines, at);
+    if (line.textContent !== now) line.textContent = now;
+  }
+  function darken(share) {
+    if (share === shade) return;
+    shade = share;
+    fade.style.opacity = share;
+  }
   function shoot() {
     const fov = sample(film.camera, at, origin, camera.position, aim);
     camera.position.y = Math.max(camera.position.y, groundAt(camera.position.x, camera.position.z) + LEAST);
     camera.lookAt(aim);
     lens(fov || before.fov);
-    const now = film.lines?.find(([from, to]) => at >= from && at < to)?.[2] ?? '';
-    if (line.textContent !== now) line.textContent = now;
+    tell();
   }
   async function end() {
     if (!film || isEnding) return;
     isEnding = true;
     await curtain.fadeTo(1);
     film = null;
+    acting?.close();
+    acting = null;
+    darken(0);
     screen.hidden = true;
     camera.position.copy(before.position);
     camera.quaternion.copy(before.quaternion);
@@ -190,8 +227,19 @@ export function createWorldFilms({
   leave.addEventListener('click', end);
   host.addEventListener('keydown', onKey, true);
 
+  /** One frame of a film whose people act. */
+  function act(seconds) {
+    const goesOn = acting.update(seconds);
+    at = acting.playback.t;
+    darken(acting.darkness);
+    tell();
+    if (!goesOn) void end();
+  }
+  const ready = acted.length ? raiseStage(acted, stage).then(it => void (made = it)) : Promise.resolve();
+
   return {
     films,
+    ready,
     async play(name) {
       const next = films.find(each => each.name === name);
       if (!next)
@@ -201,11 +249,17 @@ export function createWorldFilms({
       before.position.copy(camera.position);
       before.quaternion.copy(camera.quaternion);
       before.fov = camera.fov;
+      if (next.cast) {
+        await ready;
+        await made.open(next);
+        acting = made;
+      }
       Object.assign(origin, { x: next.x, y: groundAt(next.x, next.z), z: next.z });
       film = next;
       at = 0;
       screen.hidden = false;
-      shoot();
+      if (acting) act(0);
+      else shoot();
       onChange(film);
       const played = new Promise(resolve => (over = resolve));
       void curtain.fadeTo(0);
@@ -215,6 +269,10 @@ export function createWorldFilms({
     isPlaying: () => film !== null,
     update(seconds) {
       if (!film) return false;
+      if (acting) {
+        act(seconds);
+        return true;
+      }
       const { camera: rows } = film,
         length = rows[rows.length - 1][0];
       at = Math.min(length, at + seconds);
@@ -224,6 +282,7 @@ export function createWorldFilms({
     },
     dispose() {
       host.removeEventListener('keydown', onKey, true);
+      made?.dispose();
       screen.remove();
       dark.remove();
     },

@@ -81,6 +81,7 @@ renderer.render(scene, camera);
 - **[How Roamwright is put together](docs/architecture.md):** the levels, how a component is varied, swapped or taken apart for a kind of your own, and what is not there yet.
 - **[Make a new kind](docs/make-a-new-kind.md):** one of the engine's with a word changed, a part swapped, or a part of yours.
 - **[Make a new people](docs/make-a-new-people.md):** people of your own, from their build, skin and faces to what they wear and how they move.
+- **[Make a film](docs/make-a-film.md):** people who come, speak, ride and fight in your world, told in rows, with a camera that finds its own pictures.
 - **[Make a wiki](docs/make-a-wiki.md):** your people, places and things as articles that link to each other, over your world and as plain pages.
 - **[Quality that fits the device](docs/quality.md):** what each part of a picture gains and what the eye loses by it, measured on a phone's picture.
 - **[From map data to a world](docs/map-data.md):** a real place from its heights, shores, streets and house plans.

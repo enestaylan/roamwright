@@ -24,6 +24,7 @@ const BLAST_KINDS = ['fire', 'earth', 'dark', 'violet', 'ice', 'green', 'white']
 const BLAST_SIZE = 0.9,
   DUST_BLAST_SIZE = 3,
   BLAST_NOTICED = [8, 8]; // metres within which people start at one, and how many more for each size
+const THROWN = { flies: 0.34, leaves: 0.14 }; // seconds a thrown blade is on its way, and after which it leaves the hand
 const FALL_SEEN = 2.5; // seconds in which no closer shot cuts into a fall
 /** Moods too quiet to be minded, or to cut to a face for. */
 export const PLAIN_MOODS = new Set(['calm', 'focus', 'grim']);
@@ -36,7 +37,7 @@ export const PLAIN_MOODS = new Set(['calm', 'focus', 'grim']);
  * | `move`, `back` | who, x, z, seconds, height, `'ride'` |
  * | `place`, `face` | who, x, z, (height, toward x, toward z) |
  * | `deck` | who, x, z, seconds: a move in the frame of the prop that carries the scene |
- * | `pose`, `act`, `look`, `mood` | who, pose or act or target or mood, (seat or whom) |
+ * | `pose`, `act`, `look`, `mood` | who, pose or act or target or mood, (seat or whom); a knife that is thrown at somebody (`'throw'`) flies |
  * | `gait` | who, the gait they walk in from here (`gait-styles.js`, or null for their own), the leg spared (`'left'`, `'right'`) |
  * | `show`, `hide`, `wash`, `warp` | who, (share of the warp) |
  * | `fall` | who, how it starts (`fall-acting.js` FALL_STARTS, or `'leap'`), { `to` or `way`: [x, z], `from`: whom it goes away from, `y`, `water`, `outcome`, `awake`, `totter`, `turn` } (figure-fall.js) |
@@ -73,7 +74,6 @@ export const PLAIN_MOODS = new Set(['calm', 'focus', 'grim']);
  * @param {() => object} options.getSpace The space being shown: `id`, and `stateNow()` and `setState(name)` if it has states.
  * @param {(share: number) => void} [options.onOvercast] The sky clouds over, or clears.
  * @param {(x: number, z: number) => void} [options.onAnchor] The scene has moved to another place.
- * @param {(actor: object, act: string, target?: object) => void} [options.onAct] An act has begun (a blade leaves a thrower's hand).
  * @param {(actor: object, where: { x: number, y: number, z: number, speed: number, seconds: number, awake: boolean }) => void} [options.onLeft]
  *   Someone who falls is held by nothing any more, and has so many seconds to the ground.
  * @param {(actor: object, where: { x: number, y: number, z: number, speed: number, wet: boolean }) => void} [options.onLanded] Someone
@@ -100,7 +100,6 @@ export function createScenePerformer({
   getSpace,
   onOvercast,
   onAnchor,
-  onAct,
   onLeft,
   onLanded,
   onCue,
@@ -188,7 +187,8 @@ export function createScenePerformer({
     act(row, _A, a) {
       const b = typeof row[4] === 'string' ? actors[row[4]] : null;
       if (!perform(a, row[3], b)) return;
-      onAct?.(a, row[3], b);
+      const thrown = row[3] === 'throw' && b && a.hold?.shoots; // what they hold is thrown for it, and lodges
+      if (thrown === 'knife') effects.projectile(thrown, a.id, b.id, THROWN.flies, THROWN.leaves);
       coverCue(playback.t, a, b ? 'pair' : 'close', b);
       if (b) heed(b);
       heed(a);

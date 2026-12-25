@@ -75,6 +75,13 @@ test('a cut is a jump, a turn, another lens, a scene beginning or ending, or the
   cuts.reset();
   assert.equal(cuts.poll(), true);
 
+  const heard = {},
+    told = createShotCuts({ camera, on: (name, work) => (heard[name] = work), cutOn: ['panel'] });
+  told.poll();
+  assert.equal(told.poll(), false);
+  heard.panel();
+  assert.equal(told.poll(), true, 'the page told of a cut');
+
   const strict = createShotCuts({ camera, inScene: () => staged, turnInSceneOnly: true, lensInSceneOnly: true, jumpMetresInScene: 1 });
   strict.poll();
   staged = false;

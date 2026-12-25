@@ -162,7 +162,9 @@
   <rect x="552.0" y="650" width="92.2" height="34" rx="8" fill="#ffffff" fill-opacity="0.15" />
   <text x="598.1" y="672.5" font-size="16" fill="#ffffff" font-weight="400" text-anchor="middle">towns</text>
   <rect x="653.2" y="650" width="92.2" height="34" rx="8" fill="#ffffff" fill-opacity="0.15" />
-  <text x="699.4" y="672.5" font-size="16" fill="#ffffff" font-weight="400" text-anchor="middle">films</text>
+  <text x="699.4" y="672.5" font-size="16" fill="#ffffff" font-weight="400" text-anchor="middle">acting</text>
+  <rect x="754.5" y="650" width="92.2" height="34" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="800.6" y="672.5" font-size="16" fill="#ffffff" font-weight="400" text-anchor="middle">films</text>
   <path d="M472 566H528" stroke="#ffc47a" stroke-width="2.5" marker-start="url(#tip)" marker-end="url(#tip)" />
   <path d="M250 708V728" stroke="#ffc47a" stroke-width="2.5" marker-end="url(#tip)" />
   <path d="M750 708V728" stroke="#ffc47a" stroke-width="2.5" marker-end="url(#tip)" />

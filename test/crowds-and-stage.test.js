@@ -347,6 +347,13 @@ test('by night whoever is filmed is lit from one side, more than the ground, wit
   assert.equal(Math.sign(lamp.fill.position.z), -side, 'a lamp near by has the key come from its side');
   assert.ok(lamp.fill.color.r / lamp.fill.color.b > night.fill.color.r / night.fill.color.b, 'and warms it');
 
+  const clouded = lights(),
+    closed = createStageLights({ ...clouded, cloudFill: 0x000000, cloudKey: 0x808080 });
+  closed.overcast(1);
+  closed.update(p, l, false, 0, 1 / 60);
+  assert.ok(clouded.rim.color.getHex() === 0, 'under a closed sky no moonlight stands behind them');
+  assert.ok(Math.abs(clouded.fill.color.r - clouded.fill.color.b) < 1e-6, 'and the key is grey');
+
   // a lens that looks past somebody at a wall: the key is held for them, and the wall gets less of it
   const wall = new THREE.Vector3(-1, 0, 0),
     lightAt = (rig, at) => (rig.fill.intensity * Math.max(0, 1 - (rig.fill.position.distanceTo(at) / rig.fill.distance) ** 4) ** 2) / rig.fill.position.distanceTo(at) ** 1.2, // prettier-ignore

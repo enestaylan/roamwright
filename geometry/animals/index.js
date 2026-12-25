@@ -1,6 +1,9 @@
 /** Beasts, birds, fish and insects: what `roamwright` gives of them. @module */
 
 export { buildCornerCobweb } from './corner-cobweb.js';
+export { GEAR_COLOURS, bearTwinAxe, hangBlades, strapTrunk } from './beast-gear.js';
+export { PELT, peltGeometry } from './pelt.js';
+export { meldBlade } from './saurian-gear.js';
 export { buildHungWeb } from './hung-web.js';
 export { LIZARD_COLOURS, LIZARD_GAIT, LIZARD_LEGS, lizardBody } from './lizard-body.js';
 export { wallLizardPerches, WALL_PERCH_STRIDE } from './wall-lizard-perches.js';

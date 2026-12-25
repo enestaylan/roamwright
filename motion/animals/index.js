@@ -12,7 +12,7 @@ export { legAt, poseLeg } from './crawler-legs.js';
 export { createLampSwarmFlight, pickNearestAnchors } from './flier-lamp-swarm.js';
 export { createEchelonFlight, createEchelonPatrol } from './flier-flight-echelon.js';
 export { createLandAirFlight, fitGridSpots } from './flier-flight-air.js';
-export { bindFlockOrbit, createFlockCloud, pickHearthSites } from './flier-flight-roost.js';
+export { bindFlockOrbit, bindRoost, createFlockCloud, pickHearthSites } from './flier-flight-roost.js';
 export { COMPANY_FLIGHT_DEFAULTS, createCompanyFlight, rideCameraRows } from './company-flight.js';
 export { birdBearing } from './bird-bearing.js';
 export { toadPose } from './toad-pose.js';

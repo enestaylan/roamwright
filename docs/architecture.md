@@ -165,7 +165,8 @@ Every module stands in the folder of its subject. In `math/`, `runtime/`, `motio
 | `motion/troops/`       | Companies on the march and in battle: their order, their steps, their volleys.                                                                    |
 | `motion/herds/`        | Herds and flocks: how they stand, graze, go to water and run, and the beasts of streets and yards.                                                |
 | `motion/towns/`        | A town and its roads by day: lanes, lights and traffic, people on foot, teams in the fields.                                                      |
-| `motion/films/`        | A film's cast and stage, and where everyone and everything of a scene will be, reckoned ahead.                                                    |
+| `motion/acting/`       | Beasts and creatures of every build as the cast of a film: what a scene asks by a pose, done in each one's own way.                               |
+| `motion/films/`        | A film's cast and stage, its visitor and what is heard of it, and where everyone and everything of a scene will be, reckoned ahead.               |
 | `rendering/gpu/`       | What all drawing rests on: the renderer, its buffers, its textures, and what is freed again.                                                      |
 | `rendering/materials/` | What surfaces look like: stone, wood, cloth, skin, hide, hair, bark and glass, in one surface material and beside it.                             |
 | `rendering/loading/`   | What a world shows later, made ready before it is shown: shaders, pipelines and buffers.                                                          |
@@ -286,6 +287,7 @@ houses.genHouse(kit, { x: 0, y: 0, z: 0, w: 7, d: 6, h: 4.5, rot: 0, style: 'fis
 | what a crowd's people wear and carry    | a look's `gear`: a tool by its name, or `pieces` of your own beside `CROWD_GEAR` (`geometry/people/crowd-dress.js`)                                                                 |
 | a form of palace or keep                | `forms` of `createTownQuarter` (`geometry/towns/town-quarter.js`)                                                                                                                   |
 | a movement                              | `defineKind('movement', name, row)`; one had alone, for any skeleton: `createMovement` (`motion/people/movement.js`); [Movement](movement.md)                                       |
+| a film, a verb of its script            | rows for `films` of `createWorld`, `verbs` of its stage (`rendering/films/film-stage.js`); [Make a film](make-a-film.md)                                                            |
 | a breed of horse or cattle              | `AnimalKitOptions` (`geometry/animals/animal-options.js`)                                                                                                                           |
 | a breed of dog, bird or fish, a beast   | `defineKind('creature', name, row)`: a breed of one that is there, or a recipe of the parts in `geometry/animals/creature-parts.js` ([Make a new creature](make-a-new-creature.md)) |
 | a ship                                  | `defineKind('ship', name, row)`, a row of parts or of numbers ([Make a machine](make-a-machine.md))                                                                                 |

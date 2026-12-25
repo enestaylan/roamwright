@@ -65,6 +65,41 @@ const plainMaterials = () =>
  */
 
 /**
+ * The look of a person told in words.
+ * @param {object} words As `createPerson` takes them, without the `seed`.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [kinds] The world's own list of kinds, where a page has more than one world.
+ * @returns {object}
+ */
+export function personLook(words, kinds) {
+  const look = ofPeople({ person: {}, ...lookOf(words) }, kinds);
+  look.parts ??= {};
+  return look;
+}
+
+/**
+ * What makes the figures of many people, in the same materials: for `createPerson`, and for the cast of a film.
+ * @param {object} [options] `material`, `head`, `kit` and `kinds`, as `createPerson` takes them.
+ * @param {(look: object, far: object) => object} [options.mount] What a rider sits on (`rigHorse`), where a look has a `horse`.
+ * @returns {(look: object, seed: number, isNear?: boolean, bodies?: { far?: object, near?: object }) => { figure: object, far: object, near: object | null }}
+ *   The figure of a look (`personLook`), with the bodies it was put together from; without a near one where `isNear` is false.
+ */
+export function createPeopleMaker({ material, head, kit = {}, kinds, mount } = {}) {
+  const { buildBody } = createFigureBuilder({ ...kit, kinds, putParts }),
+    { assembleFigure } = createFigureAssembler({
+      material: material ?? plainMaterials().body,
+      head: head ?? (() => plainMaterials().head),
+      kinds,
+      mount,
+    });
+  return (look, seed, isNear = true, bodies) => {
+    const far = bodies?.far ?? buildBody(look, seed, 1),
+      near = isNear ? (bodies?.near ?? buildBody(look, seed, 0)) : null,
+      nearSkin = near && { ...near, geo: nearGeometry(near, geometryOf) };
+    return { figure: assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, nearSkin, seed), far, near };
+  };
+}
+
+/**
  * Makes a person.
  *
  * @param {object} [words] What they are like: `skin`, `hair` (0xrrggbb), `age` (years), `build` and `size` (times a common person's), `fem`, `seed`,
@@ -85,23 +120,8 @@ const plainMaterials = () =>
  */
 export function createPerson(words = {}, { detail = 0, material, head, kit = {}, bodies, kinds } = {}) {
   const { seed = 1, ...said } = words,
-    look = ofPeople({ person: {}, ...lookOf(said) }, kinds);
-  look.parts ??= {};
-  const { buildBody } = createFigureBuilder({ ...kit, kinds, putParts }),
-    far = bodies?.far ?? buildBody(look, seed, 1),
-    near = detail ? null : (bodies?.near ?? buildBody(look, seed, 0)),
-    { assembleFigure } = createFigureAssembler({
-      material: material ?? plainMaterials().body,
-      head: head ?? (() => plainMaterials().head),
-      kinds,
-    }),
-    figure = assembleFigure(
-      look,
-      'human',
-      { ...far, geo: geometryOf(far.parts) },
-      near && { ...near, geo: nearGeometry(near, geometryOf) },
-      seed,
-    ),
+    look = personLook(said, kinds),
+    { figure, far, near } = createPeopleMaker({ material, head, kit, kinds })(look, seed, !detail, bodies),
     parts = jointsBack(near ?? far),
     tall = figure.group.scale.y;
   // a world's people stand on the layer that its still water leaves out; one made alone is seen by a camera that knows of no layers

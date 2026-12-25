@@ -446,6 +446,7 @@ const ENGINE_FAMILIES = {
     'troops',
     'herds',
     'towns',
+    'acting',
     'films',
   ]),
   ...familiesInOrder('rendering', [
