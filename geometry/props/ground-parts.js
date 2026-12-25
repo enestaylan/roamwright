@@ -1,6 +1,6 @@
 /**
- * What grows and is thrown up on open ground: tufts of grass with flowers among them, over a mound or on the level, and the nest of a colony of
- * ants with its runs.
+ * What grows and is thrown up on open ground: tufts of grass with flowers among them, over a mound or on the level, the nest of a colony of
+ * ants with its runs, and a heap of wet earth.
  *
  * ```js
  * import { graveMound } from 'roamwright/geometry/props/grave-parts.js';
@@ -12,7 +12,7 @@
  * ```
  *
  * @level part
- * @need grass and flowers on a mound, a roof or a plot, and the nest of ants
+ * @need grass and flowers on a mound, a roof or a plot, and the nest of ants; a heap of mud that slumps
  * @module
  */
 import { Matrix4 } from 'three';
@@ -20,7 +20,7 @@ import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { TAU, clamp } from '../../math/numbers/scalar.js';
 import { definePart } from '../assemble.js';
 import { C } from '../primitives.js';
-import { underOf, within } from './craft.js';
+import { standAt, underOf, within } from './craft.js';
 import { ringed, unround } from './limb.js';
 import { writeShared } from './shared-corners.js';
 
@@ -174,5 +174,47 @@ export const antNest = definePart(
     return {
       mouth: { at: (own.at ? own.at.clone() : new Matrix4()).multiply(new Matrix4().makeTranslation(0, high, 0)), wide: wide * 0.2 },
     };
+  },
+);
+
+/**
+ * Wet earth standing in a heap of lumps, broad at its foot: what a figure of clay runs down to, a spoil heap, the casts of a great worm. A scene that
+ * makes it lower and broader has it slump. Joint: `top`.
+ */
+export const mudPile = definePart(
+  'mudPile',
+  {
+    wide: [1.1, 0.05, 40, 'm'], // at its foot
+    high: [1.4, 0.03, 30, 'm'],
+    narrow: [0.34, 0, 1], // how wide its head is, a share of its foot
+    steep: [0.8, 0.2, 3], // how soon it draws in: under 1 it stands stout to near its top
+    lumps: [0.22, 0, 0.6], // how far they stand out, a share of its breadth
+    rows: [11, 3, 40],
+    earth: [0x4f4a3d],
+    light: [0x5f584a], // of what is drier in it
+    sunk: [0.05, 0, 2, 'm'],
+  },
+  (into, own) => {
+    const { wide, high, narrow, steep, lumps, rows, sunk, detail } = own,
+      chance = mulberry32(own.seed),
+      sides = [18, 11, 7][detail],
+      many = detail ? Math.max(3, Math.ceil(rows / (1 + detail))) : rows,
+      dry = C(own.light),
+      wet = C(own.earth),
+      drier = Math.max(...dry) / Math.max(...wet),
+      rings = Array.from({ length: many + 1 }, (_, r) => {
+        const u = r / many,
+          out = unround(chance, lumps, 2),
+          radius = (wide / 2) * (narrow + (1 - narrow) * (1 - u) ** steep) * (r === many ? 0 : 1 + (chance() - 0.5) * lumps),
+          y = r ? u * high + (r < many ? ((chance() - 0.5) * high * 0.5) / many : 0) : -sunk;
+        return Array.from({ length: sides }, (_, k) => {
+          const angle = (k / sides) * TAU,
+            far = radius * out(angle) * (1 + (chance() - 0.5) * lumps * 0.6),
+            hollow = 0.72 + 0.35 * Math.min(1, Math.max(0, out(angle) - 0.7) / 0.6);
+          return [Math.sin(angle) * far, y, Math.cos(angle) * far, hollow * (chance() < 0.3 ? drier : 1)];
+        });
+      });
+    within(into, 'clay', own, builder => ringed(builder, rings, wet));
+    return { top: standAt(own, [0, high, 0], wide * narrow, wide * narrow) };
   },
 );

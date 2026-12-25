@@ -162,6 +162,8 @@ Far away a part is told `detail: 2`, and says its blocks itself: `into.far.add('
 
 In [`createWorld`](make-a-world.md) a row names the house as its `form`, and what moves of it turns in the world's wind. A house kit of your own builds houses that stand still. One made with `movingApart: true` leaves what moves out of its houses, and `createHouseMovers` (`rendering/towns/house-movers.js`) draws it. All the sails of one shape are one draw for each material, however many mills there are. `examples/small-world-mill.js` is the mill above, in the street of the small world.
 
+A leaf that a script opens, in a film or for one who may come in, is a group of your own on the joint of its hinge, and `createCalledDoor` (`motion/called-door.js`) swings it: `const door = createCalledDoor({ width: 2 }, angle => (hinge.rotation.y = angle))`, then `door.open()` on the cue, `door.open(0)` to let it fall to, and `door.tick(seconds)` each frame.
+
 ## Inside a room
 
 `raiseInRoom` (`geometry/towns/room-houses.js`) stands the same kinds in a room (`startRoom`), written into the room's own surfaces: a partition, a gallery, built-in woodwork. What stops a walker comes from its parts; `shades` names the boxes that keep the room's baked light from what is behind them.
