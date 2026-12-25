@@ -153,3 +153,14 @@ test('a fiddle is played under the chin, its bow across the strings, on whicheve
   const far = [0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1].map(seconds => at(seconds, 1).hand.x);
   assert.ok(Math.max(...far) - Math.min(...far) > 0.2, 'it goes to and fro');
 });
+
+test('a tool in its sheath takes the length of blade its row says', () => {
+  const sheathed = blade => rows({ tool: 'knife', sheathed: true, blade }).size.z;
+  near(sheathed({ long: 0.5 }) - sheathed({ long: 0.24 }), 0.26, 0.02, 'the sheath');
+});
+
+test('a sprig hangs from its broken end, as long as told', () => {
+  const { box } = rows({ thing: 'sprig', long: 0.2, leaf: 0.02 });
+  near(box.min.y, -0.2, 0.025, 'its tip');
+  assert.ok(box.max.y < 0.012 && box.max.z > 0.05, 'and droops forwards');
+});

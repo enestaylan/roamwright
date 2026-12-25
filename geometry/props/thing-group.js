@@ -90,9 +90,11 @@ export function buildGroup(into, rows, { at: standsAt, seed = 1, detail, list, h
     const whole = builderOf(into, 'wood'); // a tool is one piece, whatever it is made of
     if (!sheathed) return buildTool(whole, tool, own, { list });
     const kind = toolOf(tool, list),
-      { blade: _hidden, ...hilt } = kind.recipe;
-    if (!kind.sheath || !_hidden) throw new Error(`A ${tool} has nothing to be put into`);
-    buildSheath(whole, kind, { at: own.at, ...(own.leather && { leather: own.leather }), ...(detail !== undefined && { detail }) });
-    return buildTool(whole, { ...kind, recipe: hilt }, own, { list });
+      { blade: hidden, ...hilt } = kind.recipe,
+      { blade, ...seen } = own;
+    if (!kind.sheath || !hidden) throw new Error(`A ${tool} has nothing to be put into`);
+    const worn = { ...kind, recipe: { ...kind.recipe, blade: { ...hidden, ...blade } } }; // the sheath is of the row's own blade
+    buildSheath(whole, worn, { at: own.at, ...(own.leather && { leather: own.leather }), ...(detail !== undefined && { detail }) });
+    return buildTool(whole, { ...kind, recipe: hilt }, seen, { list });
   });
 }

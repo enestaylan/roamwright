@@ -19,10 +19,12 @@ import { candle, cheese, firewood, loaf } from './small-parts.js';
 import { clayTablet, rodBundle } from './writing-parts.js';
 import { spread } from './spread.js';
 import { boundCloth } from './bound-cloth.js';
+import { sprig } from './sprig-part.js';
 import { torc } from './torc-part.js';
 import { CANDLE_FLAME, VESSELS } from './vessel-kinds.js';
 import { roundFood } from './round-food.js';
 import { clothDoll, ragBeast } from './toy-parts.js';
+import { woundBand } from './worn-parts.js';
 import { STREET } from './street-kinds.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} What lies about on a table or a shelf. */
@@ -57,9 +59,15 @@ export const SMALL = {
     title: 'Marching pack',
     recipe: {
       pack: { part: marchPack },
-      roll: { part: boundCloth, on: 'pack.top', shape: 'roll', long: 0.5, wide: 0.17, cloth: 0x57503f, cord: 0x33271c },
+      bedroll: { part: boundCloth, on: 'pack.top', shape: 'roll', long: 0.5, wide: 0.17, cloth: 0x57503f, cord: 0x33271c },
     },
   },
+  strap: {
+    title: 'Strap round a limb',
+    usual: { wide: 0.1, deep: 0.1, broad: 0.024, tilt: 0, tail: 0.03, cloth: 0x2a2019 },
+    recipe: { band: { part: woundBand } },
+  },
+  sprig: { title: 'Sprig', recipe: { sprig: { part: sprig } } },
   torc: { title: 'Torc', recipe: { ring: { part: torc } } },
   card: { title: 'Card', recipe: { card: { part: card } } },
   cardSpill: { title: 'Spilled cards', recipe: { cards: { part: cardSpill } } },

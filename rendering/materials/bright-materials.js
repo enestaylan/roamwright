@@ -48,9 +48,12 @@ export function createShinyMaterial(look = 'struck', { color, glow } = {}) {
  * @param {number} [o.opacity] Under 1 it lets through what is behind it, and writes no depth. Nought too, for what fades in.
  * @param {boolean} [o.fog=true] Whether fog takes it.
  * @param {boolean} [o.both=false] Seen from both sides, as a thread, a web or a pane is.
+ * @param {number} [o.gain=1] How many times its colour it shines; over 1 it blooms, as a flame behind glass does.
  * @returns {MeshBasicMaterial}
  */
-export function createUnlitMaterial({ color, opacity = 1, fog = true, both = false } = {}) {
+export function createUnlitMaterial({ color, opacity = 1, fog = true, both = false, gain = 1 } = {}) {
   const own = { fog, ...(both && { side: DoubleSide }), ...(color === undefined ? { vertexColors: true } : { color }) };
-  return new MeshBasicMaterial(opacity < 1 ? { ...own, opacity, transparent: true, depthWrite: false } : own);
+  const material = new MeshBasicMaterial(opacity < 1 ? { ...own, opacity, transparent: true, depthWrite: false } : own);
+  material.color.multiplyScalar(gain);
+  return material;
 }
