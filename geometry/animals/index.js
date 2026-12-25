@@ -40,6 +40,7 @@ export { SAURIAN_HEAD, SAURIAN_MANNERS, THEROPOD, WINGED_SAURIAN } from './sauri
 export { reshapeHead } from './saurian-head.js';
 export { DRAKE, DRAKE_MANNER } from './drake-build.js';
 export { limbedAtOnce, limbedSkins, limbedWork } from './limbed-body.js';
+export { reshapeFlesh, reshapeLimb, reshapeTrunk } from './limbed-reshape.js';
 export { LIMBED_MANNERS, PROWLER, SIX_HANDED } from './limbed-builds.js';
 export { limbedBones, limbedJoints, limbedLandmarks } from './limbed-landmarks.js';
 export { SAURIAN, SAURIAN_BONES, saurianJoints, saurianLandmarks } from './saurian-landmarks.js';

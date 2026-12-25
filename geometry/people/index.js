@@ -23,6 +23,8 @@ export { bearerIn, createCrowdDresser } from './crowd-dresser.js';
 export { farCrowdFigure } from './crowd-far.js';
 export { buildCrowdLook, createCrowdLookBuilder } from './crowd-look.js';
 export { DEFAULT_CROWD_HAIR, DEFAULT_CROWD_LOOKS, DEFAULT_CROWD_SKINS } from './crowd-looks.js';
+export { giantBuild } from './giant-build.js';
+export { giveKnownPeople } from './known-people.js';
 export { crowdJobs } from './crowd-jobs.js';
 export { chestStrap, pendant, slungAtChest } from './chest-gear.js';
 export { eyeEmbers } from './eye-embers.js';
