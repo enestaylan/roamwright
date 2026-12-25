@@ -34,5 +34,6 @@ export { createTroopVolleys } from './troop-volleys.js';
 export { createTroopDirector } from './troop-director.js';
 export { TIED_ROPE_DEFAULTS, createTiedRope } from './tied-rope.js';
 export { WATCHING_EYES, createWatchingEyes } from './watching-eyes.js';
+export { createFigureMaker } from './figure-maker.js';
 export { dropNearSkins, giveNearSkins, nearGeometry } from './figure-near-skins.js';
 export { placeWornProp } from './worn-props.js';

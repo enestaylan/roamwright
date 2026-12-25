@@ -17,7 +17,6 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
 import { farCrowdFigure } from '../../geometry/people/crowd-far.js';
 import { createCrowdLookBuilder } from '../../geometry/people/crowd-look.js';
 import { createFigureBuilder } from '../../geometry/people/figure-body.js';
@@ -30,6 +29,7 @@ import { createHerdRenderer, createHerdSkins } from '../animals/crowd-herd.js';
 import { createCrowdHeads } from './crowd-heads.js';
 import { createCrowdUpdater, registerCrowd } from './crowd-update.js';
 import { createCrowdVisibility } from './crowd-visibility.js';
+import { createFigureMaker } from './figure-maker.js';
 import { createFigureAssembler } from './figure-skeleton.js';
 
 /**
@@ -136,10 +136,7 @@ export function createCrowdSystem({
     const { buildBody } = createFigureBuilder({ kinds, putParts });
     if (!figureBuilder) {
       const { assembleFigure } = createFigureAssembler({ material: figureMaterial, kinds });
-      figureBuilder = (look, lookSeed, _near, bodies) => {
-        const far = bodies?.[0] || buildBody(look, lookSeed, 1);
-        return assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, null);
-      };
+      figureBuilder = createFigureMaker({ buildBody, assembleFigure }).buildFigure;
     }
     if (!lookBuilder) lookBuilder = createCrowdLookBuilder({ buildBody, kinds });
   }

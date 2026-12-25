@@ -19,14 +19,14 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
 import { createFigureBuilder } from '../../geometry/people/figure-body.js';
 import { lookOf, ofPeople } from '../../geometry/people/people-look.js';
 import { putParts } from '../../geometry/people/person-parts.js';
 import { createMovement } from '../../motion/movement.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
+import { createFigureMaker } from './figure-maker.js';
+import { dropNearSkins } from './figure-near-skins.js';
 import { createFigureAssembler } from './figure-skeleton.js';
-import { dropNearSkins, nearGeometry } from './figure-near-skins.js';
 import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
 
 let plain = null; // the materials of everyone who is told none, made for the first of them
@@ -90,12 +90,12 @@ export function createPeopleMaker({ material, head, kit = {}, kinds, mount } = {
       head: head ?? (() => plainMaterials().head),
       kinds,
       mount,
-    });
+    }),
+    { buildFigure } = createFigureMaker({ buildBody, assembleFigure, keepsPoints: true });
   return (look, seed, isNear = true, bodies) => {
     const far = bodies?.far ?? buildBody(look, seed, 1),
-      near = isNear ? (bodies?.near ?? buildBody(look, seed, 0)) : null,
-      nearSkin = near && { ...near, geo: nearGeometry(near, geometryOf) };
-    return { figure: assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, nearSkin, seed), far, near };
+      near = isNear ? (bodies?.near ?? buildBody(look, seed, 0)) : null;
+    return { figure: buildFigure(look, seed, isNear, [far, near]), far, near };
   };
 }
 
