@@ -13,6 +13,21 @@ export { butterflyBody, mothBody } from './scale-winged.js';
 export { FLIER_BODIES, dragonflyBody, flyBody, waspBody } from './winged-insects.js';
 export { SKIN_FLIERS, skinFlier, skinWings } from './skin-flier.js';
 export { platedBody, plateShade } from './plated-body.js';
+export {
+  CLEAR_WING,
+  INSECT_HIDES,
+  clearWing,
+  facetEye,
+  feeler,
+  insectChest,
+  insectHead,
+  insectLimb,
+  ringedTail,
+  sickleJaw,
+} from './insect-parts.js';
+export { shellCowl, shellPad } from './shell-saddle.js';
+export { SHIELD_HEAD_HUES, sawTooth, shieldHead } from './shield-head.js';
+export { barnacle } from './barnacles.js';
 export { membrane } from './membrane.js';
 export { CRAB_COLOURS, CRAB_GAIT, CRAB_LEGS, crabBody } from './crab-body.js';
 export { SPIDER_COLOURS, SPIDER_GAIT, SPIDER_LEGS, spiderBody } from './spider-body.js';

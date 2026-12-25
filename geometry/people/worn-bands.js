@@ -139,7 +139,8 @@ function cornersOf(points, middle, [aside, ahead], sides) {
  *   sculpted body.
  * @param {0 | 1} fem Which body that is.
  */
-export function addArmBands({ body, L: look }, surfaces, fem) {
+export function addArmBands(fig, surfaces, fem) {
+  const { body, L: look } = fig;
   for (const [hand, side] of [
     ['left', -1],
     ['right', 1],
@@ -164,7 +165,8 @@ export function addArmBands({ body, L: look }, surfaces, fem) {
  * @param {object} made The hand as it was made: `at`, `rest` and `bones` of its points (hand-skin.js).
  * @param {-1 | 1} side -1 the left.
  */
-export function addFingerRings({ body, L: look, hand: of }, made, side) {
+export function addFingerRings(fig, made, side) {
+  const { body, L: look, hand: of } = fig;
   for (const [finger, colour] of Object.entries(look.fingerRings?.[side < 0 ? 'left' : 'right'] ?? {})) {
     if (finger >= of.fingers) continue;
     const [, high, beside] = of.root[finger],
