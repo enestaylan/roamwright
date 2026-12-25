@@ -165,6 +165,21 @@ captions.cut(); // when its camera cuts
 
 **Gives back:** `update` makes no new object.
 
+## A film's title, captions and curtains on the page
+
+`createSceneScreen` of `runtime/films/scene-screen.js`. What stands on the page over a film: its title card, the book or tale it comes from, its captions, the curtain its script draws and the one its player seeks behind. It makes these itself, or uses those a page has: `element` answers each by its part.
+
+```js
+import { createSceneScreen } from 'roamwright/runtime/films/scene-screen.js';
+
+const screen = createSceneScreen({ source: film => film.tale });
+screen.open({ title: 'The ford at dusk', where: 'Below the mill', tale: 'The miller’s tale' });
+screen.caption('Nobody had crossed since the thaw.');
+screen.close();
+```
+
+**Gives back:** `caption` changes the words after a breath, if they are `stillShowing` by then, and `showCaption` at once (a seek); `afresh` stands the card there again with no caption, as at a film's start; `fade` is the curtain of the film's own script and `setCurtain` the one it is sought behind. **Ends:** `dispose()`.
+
 ## A graph of what is already written in a wiki
 
 `graphOfWiki` of `runtime/graph/graph-of-wiki.js`. A wiki's articles as a graph: each article a node, each link in its text a link, so that a world which has written a wiki has its graph without writing it down again.

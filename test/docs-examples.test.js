@@ -80,8 +80,17 @@ const AROUND = {
   render: () => () => {},
   quality: () => null,
   picture: () => ({}),
-  // the guide's
+  // the guides'
   place: () => place,
+  jug: () => ({
+    name: 'The jug',
+    ...{ x: -27, z: 2 },
+    cast: { livia: { p: [-1, 0], face: [6, 0] } },
+    steps: [
+      [0, 'prop', 'jug', 'hand', 'livia'],
+      [1, 'act', 'livia', 'give'],
+    ],
+  }),
   createWorld: () => makeWorld,
 };
 

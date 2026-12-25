@@ -66,6 +66,65 @@ wickerBody(into, { wide: 0.5, high: 0.4 });
 sherds(into, { at: standing(1.4, 0, 0), wide: 0.5, flung: 1.6, color: 0xa8623c });
 ```
 
+## A bear skin or a fur over a bed, a bench or a floor
+
+`peltGeometry` of `geometry/animals/pelt.js`. A beast's skin spread flat, its legs slit and lying out to either side: thick fur, darker along the back, short locks lying towards the rump. It hangs over the edges of what it lies on, and humps over those who sleep under it.
+
+```js
+import * as THREE from 'three';
+import { peltGeometry } from 'roamwright/geometry/animals/pelt.js';
+
+const pelt = new THREE.Mesh(peltGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+```
+
+**Gives back:** The geometry, with its colours; it is seen from both sides.
+
+## A beast of a film that carries somebody in its claw or its jaws
+
+`createClawHold` of `motion/acting/held-by-beast.js`. Somebody in the grip of a beast of a film's cast: hanging from the claw of one that carries him, or limp in the jaws of one that bears him off. Given to `createLimbedActing` as `holds` and `hangs`.
+
+```js
+import { createClawHold } from 'roamwright/motion/acting/held-by-beast.js';
+import { createLimbedActing } from 'roamwright/motion/acting/limbed-acting.js';
+
+const caught = new Map(); // whom each beast holds
+const holds = createClawHold({ whom: beast => caught.get(beast), palm: beast => beast.rig.bones.forePalmR });
+const acting = createLimbedActing({ ground: (x, z) => 0, holds });
+```
+
+**Gives back:** Called each frame before the beast moves: puts him in his place, and tells whether it holds him.
+
+## A beast that wears straps and weapons, or holds an axe
+
+`strapTrunk` of `geometry/animals/beast-gear.js`. What a beast wears and bears, drawn into its own skin so that it goes with every breath and step: straps crossed over its trunk, blades hung on them, an axe with two blades in its hand. Each is told to `limbedSkins` in `dress`.
+
+```js
+import { hangBlades, strapTrunk } from 'roamwright/geometry/animals/beast-gear.js';
+import { limbedAtOnce } from 'roamwright/geometry/animals/limbed-body.js';
+import { PROWLER } from 'roamwright/geometry/animals/limbed-builds.js';
+
+const straps = [{ along: 0.2, lean: 0.17 }, { along: 0.2, lean: -0.2, off: 0.024 }];
+const skin = limbedAtOnce(PROWLER, {
+  level: 1,
+  dress(builder, body) {
+    strapTrunk(builder, body, straps);
+    hangBlades(builder, body, [{ strap: straps[0], round: 0.95, long: 0.42 }]);
+  },
+});
+```
+
+## A beast with swords for hands
+
+`meldBlade` of `geometry/animals/saurian-gear.js`. Iron that has grown to a great reptile: a sword whose tang goes up inside its forearm. Told to `saurianWork` in `dress`, and drawn into the beast's own skin.
+
+```js
+import { saurianAtOnce } from 'roamwright/geometry/animals/saurian-body.js';
+import { THEROPOD } from 'roamwright/geometry/animals/saurian-builds.js';
+import { meldBlade } from 'roamwright/geometry/animals/saurian-gear.js';
+
+const skin = saurianAtOnce(THEROPOD, { level: 1, dress: (builder, body) => ['L', 'R'].forEach(side => meldBlade(builder, body, side)) });
+```
+
 ## A bed of coals, the legs of a brazier, a pot's chain or a torch for a hearth of my own
 
 `coals` of `geometry/props/fire-parts.js`. What burns out of doors is put together from: splayed legs, a chain to hang a pot by, coals, and the stave of a torch. A camp and a street have braziers and cookfires, so a page's first load has it; lamps and lanterns are in `light-parts.js`. What burns gives back the joint `flame`.
@@ -216,6 +275,22 @@ stone(into, { wide: 2.4, high: 6, deep: 2.2, made: 'block', wear: 0.5, relief: 0
 stones(into, { wide: 12, deep: 5, count: 80, groundAt });
 ```
 
+## A bound beast that still breathes, or a thing that stirs by itself
+
+`breatheBound` of `motion/acting/stirring.js`. What hardly moves and yet lives, as one of a film's cast: a beast that hangs bound and breathes, its head and the end of its tail giving a little; a doll with something in it, which shifts its slight weight.
+
+```js
+import { SAURIAN_MANNERS, THEROPOD } from 'roamwright/geometry/animals/saurian-builds.js';
+import { breatheBound, createBoundActing } from 'roamwright/motion/acting/stirring.js';
+import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
+import { createSaurianFigure } from 'roamwright/rendering/animals/saurian-figure.js';
+
+const { group, rig } = createSaurianFigure({ build: THEROPOD, manner: SAURIAN_MANNERS.theropod, material: creatureMaterial(true) });
+breatheBound(group, { ribs: rig.bones.chest, gives: [rig.bones.neck, rig.bones.head] }); // once it hangs as it hangs
+const { poseActor } = createFigurePose({ creatures: { captive: createBoundActing() } });
+```
+
 ## A box of boards with a lid and iron on it, whose lid is a shape of its own that opens
 
 `boardBox` of `geometry/props/box-parts.js`. A box of boards, its lid and its iron: what a crate, a coffer and a chest are made of. Each stands upright at its joint, x across and its front to +z. Streets are full of crates, so a page's first load has it; doors and drawers are in `casework-parts.js`.
@@ -281,6 +356,19 @@ import { brokenColumn, brokenWall } from 'roamwright/geometry/props/ruin-parts.j
 brokenWall(into, { long: 8, high: 3.2, fallen: 0.5, openings: [[3, 4.4, 0, 2.2]] }); // a doorway 1.4 m wide, 3 m from its left end
 brokenColumn(into, { at: standing(6, 0, 2), high: 2.6, wide: 0.9 });
 ```
+
+## A camera for a film that says none
+
+`openMaster` of `rendering/camera/open-master.js`. The camera of a film that tells none: it stands back far enough to have the whole cast in the picture, before the most of their faces, and drifts a little. The closer shots (`createSceneCoverage`) then cut in to whoever does something.
+
+```js
+import { openMaster } from 'roamwright/rendering/camera/open-master.js';
+
+openMaster({ ann: { p: [-1, 0], face: [1, 0] }, bob: { p: [1, 0], face: [-1, 0] } }, 12);
+// two rows of a film's camera: [second, x, y, z, lookX, lookY, lookZ]
+```
+
+**Gives back:** Two rows of a camera, metres from the film's place.
 
 ## A carved pillar
 
@@ -488,6 +576,20 @@ const drawbridge = state => void (state.open = state.hour > 7 && state.hour < 19
 
 **Gives back:** One that does nothing, at noon. **Shown by:** [small-world-crane.js](../../examples/small-world-crane.js).
 
+## A cross or a rack that a giant or a dragon hangs on, with its spikes and chains
+
+`nailingTimber` of `geometry/props/nailed-cross.js`. Whole timbers that something great is nailed to, and what holds it there: a timber run through the points it has to pass, spikes driven into it, chains wound round a neck and drawn to a beam. A cross in the shape of an X, a wrack for a whale, a gibbet for a giant.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder.js';
+import { chainRound, chainTo, nailingTimber } from 'roamwright/geometry/props/nailed-cross.js';
+
+const into = new GeometryBuilder();
+nailingTimber(into, [[0, 0, 0], [2, 9, 0.4]], { spikes: [[[1.2, 5, 1.4], [1.2, 5, -0.6]]] });
+chainRound(into, [0, 6, 1], 0.6);
+chainTo(into, [0.6, 6, 1], [2, 9, 0], { slack: 0.25 });
+```
+
 ## A curtain, a banner, a flag or an awning's poles for a thing of my own
 
 `hanging` of `geometry/props/hanging-parts.js`. What hangs and what flies: a cloth from its upper edge (a curtain, a banner, a tapestry, washing), a flag from its pole, and what they are carried by: a rod, a pole with its yard, a frame of four posts. All of it is told how the wind takes it, so a cloth material moves it (rendering/materials/cloth-material.js) and any other lets it hang still.
@@ -523,6 +625,37 @@ sampleSurface(ground, 8, 8, (u, v) => [16 * u, 2 * Math.sin(u * Math.PI), 16 * v
 const parts = ground.parts(); // 128 triangles
 ```
 
+## A dead beast that lies on the ground, neither sunk in it nor over it
+
+`layOnSide` of `motion/figure-rest.js`. Where a figure rests on its side. A body turned over about the line it stands on would sink or float by whatever its lowest point comes to: how far that lies below the figure's origin once it is rolled belongs to the body (a paw's reach to the side, a flank's depth), so it is read from the figure's own points, as it stands, and kept for its geometry.
+
+```js
+import * as THREE from 'three';
+import { layOnSide } from 'roamwright/motion/figure-rest.js';
+
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.8, 0.3)),
+  group = new THREE.Group().add(body);
+layOnSide({ seed: 0.7, yaw: 0, hi: body }, { lean: 0, size: 1 }, group, 1); // over on its side, its lowest point on the ground
+```
+
+## A dead or frozen beast of a scene, in a pose of its own
+
+`settleActing` of `rendering/animals/acting-still.js`. A beast in the middle of what it does, and still: thrown dead on a path, frozen at a blow, turned to stone. Its own acting (motion/acting/) brings it there; then it is drawn where it stands, or as plain geometry without its bones, one or a hundred.
+
+```js
+import { SAURIAN_MANNERS, THEROPOD } from 'roamwright/geometry/animals/saurian-builds.js';
+import { createSaurianActing } from 'roamwright/motion/acting/saurian-acting.js';
+import { settleActing } from 'roamwright/rendering/animals/acting-still.js';
+import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
+import { createSaurianFigure } from 'roamwright/rendering/animals/saurian-figure.js';
+
+const beast = createSaurianFigure({ build: THEROPOD, manner: SAURIAN_MANNERS.theropod, material: creatureMaterial(true) }),
+  fallen = settleActing(beast, createSaurianActing({ ground: (x, z) => 0 }), { pose: 'dead', x: 2, z: 5 });
+scene.add(fallen.group);
+```
+
+**Gives back:** The figure as the actor that has moved: all it had, and where it stands.
+
 ## A deck that sailors can work: pin rails, ladders, pumps, bitts
 
 `ladder` of `geometry/ships/ship-deck-gear.js`. The working gear of a decked ship, each a part: pin rails inside her bulwarks where her ropes come down, their spare line hung in coils; a ladder up to a raised deck; the pumps by her mainmast and the bitts at her bow. All of it stands at her sides and about her masts: the middle of her deck is left clear to walk and work on.
@@ -556,6 +689,31 @@ bulwarks(yard, { at: ship.rail.at, fits: ship.rail });
 
 **Shown by:** [small-world-kinds.js](../../examples/small-world-kinds.js).
 
+## A dog, a wolf or a great cat of my own that acts in a film
+
+`createCanineActing` of `motion/acting/canine-acting.js`. An animal on the four-legged skeleton (rendering/animals/animal-canine-figure.js) as one of a film's cast: a dog, a wolf, a great cat, a bear. Its body rises and falls on its own legs, it prowls, guards, sits, cowers and strikes as a scene asks, and dead it lies on its side.
+
+```js
+import { createCanineActing } from 'roamwright/motion/acting/canine-acting.js';
+import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+
+const { poseActor } = createFigurePose({ creatures: { wolf: createCanineActing({ ground: (x, z) => 0 }) } });
+```
+
+**Gives back:** `flees`, `bearing`, `place`.
+
+## A doll or a thing that is one of the cast
+
+`createPlainFigure` of `rendering/bodies/plain-figure.js`. A figure of one piece for a film's cast, without a joint: a doll, an idol, a thing that acts.
+
+```js
+import { createPlainFigure } from 'roamwright/rendering/bodies/plain-figure.js';
+
+const doll = createPlainFigure(geometry, { material, height: 0.24, kind: 'doll' });
+```
+
+**Gives back:** The figure.
+
 ## A doll, a puppet's body, or a toy animal of cloth and fur
 
 `clothDoll` of `geometry/props/toy-parts.js`. Toys and charms of cloth: a doll in a gown, hooded or with hair of yarn, and a beast sewn of rag and fur. A child's plaything, a witch's poppet, an offering at a shrine.
@@ -585,6 +743,38 @@ paneDome(into, { at: top.at, wide: 11.6, high: 5.4, panes: [0x884a44, 0x426666, 
 const posts = pillar(into, { aside: 9, pair: true, square: true, high: 2 });
 for (const post of posts) capDome(into, { at: post.top.at, fits: post.top, over: 0.05 });
 ```
+
+## A dragon far off that costs next to nothing
+
+`wearRemoteSkin` of `rendering/animals/remote-skin.js`. A third, lightest skin for a great beast, worn while it is a small thing in the picture.
+
+```js
+import * as THREE from 'three';
+import { saurianAtOnce } from 'roamwright/geometry/animals/saurian-body.js';
+import { SAURIAN_MANNERS, THEROPOD } from 'roamwright/geometry/animals/saurian-builds.js';
+import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
+import { wearRemoteSkin } from 'roamwright/rendering/animals/remote-skin.js';
+import { createSaurianFigure } from 'roamwright/rendering/animals/saurian-figure.js';
+
+const beast = createSaurianFigure({ build: THEROPOD, manner: SAURIAN_MANNERS.theropod, material: creatureMaterial(true) });
+const wear = wearRemoteSkin(beast.lo, async () => saurianAtOnce(THEROPOD, { level: 0 })); // asked for once, when it is first that far
+wear(camera.position.distanceTo(beast.group.position), beast.group.scale.y); // each frame
+```
+
+**Gives back:** Called each frame with how far the beast is and how much nearer the lens brings it.
+
+## A dragon that flies, lands and fights in a film
+
+`createWingedActing` of `motion/acting/winged-acting.js`. A great winged beast of limbs, a dragon, as one of a film's cast. A scene gives it a place for the middle of its body, in the air or on the ground; near the ground it stands on it. What it is asked by a pose: `strike`, it strikes with what it has, from the air with its talons; `guard`, `point` and `roar`; `skim`, it keeps the wing however low it goes; `carry`; `lie` and `dead`: killed in the air it falls, on the ground it goes over. It comes down feet first.
+
+```js
+import { createWingedActing } from 'roamwright/motion/acting/winged-acting.js';
+import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+
+const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing({ ground: (x, z) => 0 }) } });
+```
+
+**Gives back:** `flier`, `motion`, `bearing`, `place`.
 
 ## A drawn shadow, a burn, a dark opening, or a line drawn in the sand or on a wall while somebody watches
 
@@ -885,6 +1075,19 @@ const { face } = furrowedTrunk(into, { high: 7, thick: 2.6, furrows: 9, looks: 2
 cutFace(into, { at: face.at, fits: face, wide: 1.6, high: 2.2 });
 ```
 
+## A great reptile that fights, carries and flies in a film
+
+`createSaurianActing` of `motion/acting/saurian-acting.js`. A great reptile on two legs (rendering/animals/saurian-figure.js), with arms or with wings, as one of a film's cast. What a scene asks by a person's pose: `guard` and `strike` (after `carry` it hurls what it held); `reach`, a hand goes out and closes; `carry`, it holds up what it has seized; `restrain`, something has hold of it and it staggers and claws; `prone`, thrown down and fighting to rise; `point`, it roars; `dead`. In the mood `pain` one arm hangs broken.
+
+```js
+import { createSaurianActing } from 'roamwright/motion/acting/saurian-acting.js';
+import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+
+const { poseActor } = createFigurePose({ creatures: { raptor: createSaurianActing({ ground: (x, z) => 0 }) } });
+```
+
+**Gives back:** One with wings needs `flier: true` beside them.
+
 ## A hall or a cave hewn out of columns of rock
 
 `hewnHall` of `geometry/rooms/hewn-hall.js`. A hall hewn out of rock that stands in columns: wherever `openAt` says there is room over the floor the columns are cut away, their ends broken overhead and worn level underfoot. `createRoomHewn` cuts a passage out of plain rock instead.
@@ -1094,6 +1297,43 @@ const wingspan = birdKind('ledge crow').span; // metres
 
 **Gives back:** The row; the same one for the same name. It is shared: do not change it.
 
+## A lake, a sea or a stream to be drawn where it stands
+
+`waterMesh` of `rendering/water/water-meshes.js`. Sheets and ribbons of water as meshes: on the layer of the waters, which mirrors leave out, drawn after the land and never moving.
+
+```js
+import { waterMesh } from 'roamwright/rendering/water/water-meshes.js';
+import { waterPlane } from 'roamwright/rendering/water/water-material.js';
+
+const lake = waterMesh(waterPlane(200, 120), material, { y: 4.5 });
+```
+
+**Gives back:** The mesh.
+
+## A land's ground read from its sheet: desert or green country with towns, tels, fields, rock, a shore and what lies past its edge
+
+`createSheetGround` of `rendering/land/sheet-ground.js`. The ground of a land read from its sheet's maps, in one material: sand, scrub, cracked hardpan, salt crust, irrigated fields, towns laid out street by street, tels in their layers, bare rock and scree, the sea's shore and bed, dust and the wet after rain, and past the sheet's edge the look of its border, a belt of dunes, or a wild country running on to the haze.
+
+```js
+import { createCloudField } from 'roamwright/rendering/sky/cloud-field.js';
+import { createGroundLight } from 'roamwright/rendering/land/ground-light.js';
+import { createSheetGround } from 'roamwright/rendering/land/sheet-ground.js';
+
+const { uniforms, shadowGLSL } = createCloudField(),
+  ground = createSheetGround({
+    slots: 1,
+    shared: { uTime: { value: 0 }, uNight: { value: 0 }, uDamp: { value: 0 }, uDust: { value: 0 }, uHorizonLight: { value: [0, 1, 0, 0] } },
+    light: createGroundLight({ uniforms: { uGroundLift: { value: 0.2 } } }),
+    clouds: { uniforms, shadeGLSL: shadowGLSL },
+    seaBed: { tone: [0.18, 0.27, 0.22], beach: [0.73, 0.62, 0.41], weed: [0.12, 0.16, 0.1] },
+  }),
+  own = ground.uniformsOf({ x0: 0, z0: 0, spacing: 4, stride: 257, rows: 257 }, { waterLevel: 0, wind: [1, 0] }),
+  desert = ground.material(own, { key: 'desert' });
+// ground.fill(own, sheet), once the sheet is baked
+```
+
+**Gives back:** - `streets`, the atlas of its towns (`createStreetAtlas`); - `uniformsOf(sheet, { waterLevel, wind, dunes, isInner, fields })`, a sheet's own uniforms: the sea's level, the wind's direction `[x, z]`, a belt of `dunes` past its western edge (`{ z, within: [inner, outer], tone }`, `tone` in sRGB bytes), whether it lies past another sheet's edge and takes the outer land's look along its rims, and the fields' uniforms; - `material(uniforms, look)`, the material of a sheet or of a mesh laid on it: `key` (a different one for every look), `grain` (the soil's texture), `laid` (a name of ``tones` (`SHEET_TONES`), `flags` (`FLAGSTONES`), `wet`, how much darker the sea leaves its strand (0.5), `beddedStone`, `snowy`, `openPlain`, `beach` and `country` (`{ glsl, step, uniforms, drawWith ``); - `fill(uniforms, sheet)`, which packs a baked sheet into its maps once, and returns whether it did; - `readBorder(sheet, options)`, which gives the country past the edge the look of the land's border (`borderLook`).
+
 ## A leg, with a foot on it
 
 `leg` of `geometry/people/leg-part.js`. A leg by itself, bare, from the hip to the ankle: the leg of the sculpted body everybody in the engine has, of any skin, size, build and length, straight or bent at the knee. A foot stands under its ankle and takes on its form there, so that the two are one skin.
@@ -1180,6 +1420,19 @@ assembleAs(new GeometryBuilder(), recipe, moves, {}, { open: 0.5 });
 ```
 
 **Gives back:** The joints of each part, where they then are.
+
+## A many-legged beast of my own that acts in a film
+
+`createLimbedActing` of `motion/acting/limbed-acting.js`. A beast of any count of limbs (rendering/animals/limbed-figure.js) as one of a film's cast: it goes on its own legs where it is sent and does what a scene asks by a person's pose. `guard` and `strike`; `reach`, a hand goes out and closes; `carry`, it holds up what it has seized; `restrain`, it is held and rakes about it; `point` and `roar`; `prowl` and `crouch`, it slinks; `climb`, it goes up what is before it; `prone`, thrown down and fighting to rise; `lie` and `dead`.
+
+```js
+import { createLimbedActing } from 'roamwright/motion/acting/limbed-acting.js';
+import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+
+const { poseActor } = createFigurePose({ creatures: { troll: createLimbedActing({ ground: (x, z) => 0 }) } });
+```
+
+**Gives back:** `motion`, `bearing`, `place`.
 
 ## A market pitch with cast-off goods on an old door
 
@@ -1336,6 +1589,21 @@ const ash = groundBed({ rings: 5, sides: 20, reach: [3, 3], random: mulberry32(2
 prop.position.set(12, groundAt(12, 4), 4);
 prop.userData.tick();
 ```
+
+## A place on a beast's body where it holds a thing or carries a rider
+
+`addSocket` of `rendering/bodies/sockets.js`. Places on a body where something is held or somebody sits: an object of its own on a bone, turned as what goes there wants it, so that a fist, a claw or a back carries what a scene puts in it wherever the bone goes.
+
+```js
+import * as THREE from 'three';
+import { addSocket } from 'roamwright/rendering/bodies/sockets.js';
+
+const hand = new THREE.Bone(),
+  fist = addSocket(hand, { at: [0, -0.11, 0.035], turn: [0, -Math.PI / 2, 0], size: 0.5 });
+fist.add(new THREE.Mesh(geometry)); // held, and turned with the hand
+```
+
+**Gives back:** The place, empty.
 
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
@@ -1660,6 +1928,19 @@ import { heapedCloth } from 'roamwright/geometry/props/cloth-parts.js';
 heapedCloth(new GeometryBuilder(), { wide: 0.9, deep: 0.6, high: 0.18, cloth: 0x4a5a6b });
 ```
 
+## A scorpion near the camera that walks and stings
+
+`createScorpionActing` of `motion/acting/scorpion-acting.js`. A scorpion on its own skeleton (rendering/animals/scorpion-figure.js), or two locked together, as one of a film's cast: its legs step as far as it has gone, and in the pose `strike` its tail comes over.
+
+```js
+import { createScorpionActing } from 'roamwright/motion/acting/scorpion-acting.js';
+import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+
+const { poseActor } = createFigurePose({ creatures: { scorpion: createScorpionActing() } });
+```
+
+**Gives back:** `motion`, `place`.
+
 ## A shape that stirs behind dark glass, a hanging cloth in a drowned room
 
 `veilDrift` of `rendering/effects/veil-drift.js`. Something that hangs behind glass, in water or in still air and is never quite at rest: it drifts to and fro along one line, two slow swings that never meet, and rises and sinks a little.
@@ -1674,6 +1955,19 @@ drift(1 / 60); // each frame, with its seconds
 ```
 
 **Gives back:** Moves it on by a frame.
+
+## A shark or a great fish that swims and strikes in a film
+
+`createSwimmerActing` of `motion/acting/swimmer-acting.js`. A great fish on its skeleton (rendering/animals/fish-figure.js) as one of a film's cast: its strokes follow how far it is sent, it comes round no faster than a body in water can, and in the poses `strike` and `carry` it opens its jaws and tips up to feed.
+
+```js
+import { createSwimmerActing } from 'roamwright/motion/acting/swimmer-acting.js';
+import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+
+const { poseActor } = createFigurePose({ creatures: { shark: createSwimmerActing({ kinds: { shark: { tips: 1.17, shakes: 0.15 } } }) } });
+```
+
+**Gives back:** `motion`, `place`.
 
 ## A sheet of cloth the wind has torn loose
 
@@ -1854,6 +2148,19 @@ const { slung } = carryingPoles(into, { long: 2.4 });
 sling(into, { at: slung.at, fits: slung });
 const { neck } = underBlanket(into, { at: slung.at, cloth: 0x6d6654 }); // where a head goes, its face up
 ```
+
+## A swarm that settles, rises and follows in a film
+
+`createSwarmActing` of `motion/acting/swarm-acting.js`. A swarm of small fliers as one of a film's cast: one actor is the whole swarm (rendering/animals/swarm-actor.js), which goes where the actor is sent. It is on the wing, or, of a kind that settles, down on its places until it is sent or told to `fly`.
+
+```js
+import { createSwarmActing } from 'roamwright/motion/acting/swarm-acting.js';
+import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+
+const { poseActor } = createFigurePose({ creatures: { wasps: createSwarmActing({ settles: () => true }) } });
+```
+
+**Gives back:** `motion`, `place`.
 
 ## A tanner's, a dyer's or a lime burner's pit, or a kerbed pool
 
@@ -2100,6 +2407,30 @@ wheel(yard, { high: 1.4, spokes: 12 });
 wheel(yard, { at: new THREE.Matrix4().makeTranslation(2, 0, 0), high: 0.5, spokes: 0 }); // a disc of planks
 ```
 
+## A whole land's ground: turf, rock, fields, trails, a paved town, a camp, a lake's shore, and the plain past its border
+
+`createSettledGround` of `rendering/land/settled-ground.js`. The ground of a settled country in one material: turf and scree in the colours its mesh carries, bare rock on its steeps, farmland, dry washes and herds' trails, a paved town with its gardens and lamps, a camp, the shore and the bottom of a lake, and the same plain running on past the border to the haze. Every part but the grain and the cover is laid only where a world gives it.
+
+```js
+import { createCloudField } from 'roamwright/rendering/sky/cloud-field.js';
+import { createGroundLight } from 'roamwright/rendering/land/ground-light.js';
+import { groundMap } from 'roamwright/rendering/land/ground-maps.js';
+import { createSettledGround } from 'roamwright/rendering/land/settled-ground.js';
+
+const { uniforms, packedShadowGLSL } = createCloudField(),
+  ground = createSettledGround({
+    size: 2000,
+    grain: groundMap(new Uint8Array(4).fill(180), 1, 1),
+    cover: { map: groundMap(new Uint8Array(4), 1, 1), points: 1 },
+    weather: { uniforms: { ...uniforms, uTime: { value: 0 }, uDamp: { value: 0 } }, shadeGLSL: packedShadowGLSL },
+    light: createGroundLight({ uniforms: { uGroundLift: { value: 0.2 } } }),
+    horizonLight: { value: [0, 0, 0, 1] },
+  });
+// ground.materialFor() for a mesh with `color`, `uv`, `aHorizon0` and `aHorizon1` attributes
+```
+
+**Gives back:** The ground's plain material; `bed`, for the bottom of a lake; `materialFor({ fields, trails, camp })`, the material of a piece that reaches those parts; `past()`, the materials of the plain past the border, near and far; and `patch(step, key)`, which adds a step to the shader of the ground and of all its variants (`patchLandMaterial`).
+
 ## A windlass, a rope, a hook with its load or a counterweight for a machine of my own
 
 `trestles` of `geometry/machines/gear-parts.js`. What turns, hangs and pulls in a machine: drums and the trestles they turn in, a wheel that men tread, blocks, ropes and chains, a hook with what it carries, a counterweight. A gate, a crane, a mill and an engine of war take them alike. Worker-safe.
@@ -2129,6 +2460,19 @@ const wing = new THREE.Mesh(birdGeometry(birdPart({ like: 'hawk', size: 3 }, 'wi
 ```
 
 **Gives back:** Its arrays, for `birdGeometry`.
+
+## An ape that beckons, roars, climbs and shows what it holds
+
+`createPrimateActing` of `motion/acting/primate-acting.js`. An ape (rendering/animals/primate-figure.js) as one of a film's cast. It walks on its knuckles, sits and strikes as its body does of itself; what else a scene asks by a pose is here: `reach`, it lifts one knuckle and beckons; `roar`; `climb`; lying down, it lies on its belly, and one that lies awake and is told whom to `watch` turns its head to them, waits, and then holds up what is in its fist for them to see. Dead, it lies on its side.
+
+```js
+import { createPrimateActing } from 'roamwright/motion/acting/primate-acting.js';
+import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+
+const { poseActor } = createFigurePose({ creatures: { ape: createPrimateActing({ ground: (x, z) => 0 }) } });
+```
+
+**Gives back:** `bearing`, `place`.
 
 ## An aqueduct from a pump house, a walk on arches between two buildings
 
@@ -2243,6 +2587,19 @@ import { sunburst } from 'roamwright/geometry/props/ornament-parts.js';
 
 sunburst(into, { wide: 1.4, reach: 0.5, heart: 0x4f8a79 }); // or a row of a recipe: { part: sunburst, on: 'back.crest' }
 ```
+
+## An ox or a sheep that grazes, tosses its horns, goes down and dies in a film
+
+`createCattleActing` of `motion/acting/cattle-acting.js`. An ox, a sheep, a goat (rendering/animals/animal-cattle-figure.js `buildCattleFigure`) as one of a film's cast. It walks and grazes of itself, and takes a person's poses in its own way: `search`, its head down at the grass; `strike`, its head flung up as at a blow it gives with its horns; `crawl`, its hindquarters down, dragged by the rest; `kneel`, its forelegs gone too, down on its brisket; `dead`, over on its side.
+
+```js
+import { createCattleActing } from 'roamwright/motion/acting/cattle-acting.js';
+import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+
+const { poseActor } = createFigurePose({ creatures: { ox: createCattleActing({ ground: (x, z) => 0 }) } });
+```
+
+**Gives back:** `bearing`, `place`.
 
 ## Another head, hand, arm, leg or foot for a person, or horns, a tail and wings beside them
 
@@ -2488,6 +2845,27 @@ sward(into, { at: back.at, fits: back, count: 20, flowers: 0.3 });
 antNest(into, { wide: 0.7 });
 ```
 
+## Ground trodden by a camp, burnt by a siege or rutted by carts
+
+`createCampWear` of `rendering/land/camp-ground.js`. The ground of an army's camp before a town, and of the siege round it: grass trodden thin between the tents and worn to mud along the lanes, the narrow ways between the tents and the rings round the cookfires, a cart track with its ruts from the camp to the town, soot where fire fell on the ground, and drifted ash. The marks are laid once, baked into distance fields, and drawn as a step of the ground's shader; the shader's own noise is added to the distances, so an edge is ragged at any size.
+
+```js
+import { createCampWear } from 'roamwright/rendering/land/camp-ground.js';
+
+const camp = createCampWear({
+  town: { x: 0, z: 0, r: 60 },
+  camp: { x: 0, z: 160, r: 50 },
+  tents: { from: -40, every: 5, rows: [-30, -14, 14, 30, 44] },
+});
+camp.marks.lanes[0].set(0, -40, 0, 40); // from (x, z) to (x, z), about the camp's middle
+camp.marks.laneWidths[0] = 1.6; // half the lane's width, metres
+camp.marks.fires[0].set(-8, 6);
+camp.bake(); // once every mark is laid
+// createSettledGround({ ..., camp }) draws it
+```
+
+**Gives back:** `marks`, to lay before the bake: `lanes` (from x, z to x, z about the camp's middle) with `laneWidths` (half widths, 0 for none), `fires` (x, z about it), `track` (the cart track, from x, z to x, z on the land) and `scars` (x, z, radius on the land, radius 0 for none); what its shader reads, declares and does; `reaches(x0, z0, x1, z1)`, whether it shows on a piece of ground; and `bake()`.
+
 ## Hair or a beard on a head made of parts
 
 `hair` of `geometry/people/hair-part.js`. The hair of a head and a beard, as shapes painted in one builder with the head they lie on: for a doll, a statue, a puppet, a crowd of one's own. They lie on the engine's face (face-part.js), or on a head of your own. For hair seen from close by as single strands there is rendering/people/hair.js, a mesh with a material of its own; the words are the same.
@@ -2646,6 +3024,19 @@ const rig = crowdRig(createPerson({ garb: 'tunic', shoulders: [1.43, 1.24] }, { 
 walkBones(rig, world); // the seventeen that every body has
 poseMoreArms(rig, world, 0, new Float32Array(2 * CROWD_POSE_WIDTH * 4)); // and those `rig.more` tells of, in two rows of the poses
 ```
+
+## My beast to understand the poses my films ask of people
+
+`createPoseWords` of `motion/acting/pose-words.js`. What a film asks of its people by a pose, told to a creature in its own words: a scene says `strike`, `lie` or `restrain` of whoever stands in it, and a beast's motion knows `strike`, `dead` and `held`.
+
+```js
+import { createPoseWords } from 'roamwright/motion/acting/pose-words.js';
+
+const tell = createPoseWords({ strike: ['strike', 'bite'], dead: ['dead', 'lie'] });
+tell({}, 'bite'); // { strike: true, dead: false }
+```
+
+**Gives back:** Sets every one of the words on `act`, true where the pose means it, and gives `act` back.
 
 ## My own skeleton to nod, bow, wave, throw or do an act of my own
 
@@ -2867,6 +3258,19 @@ const ghost = createFaintMaterial({ opacity: 0.12, foot: 0, whole: 20 });
 
 **Gives back:** It writes no depth, so that nothing behind it is lost.
 
+## Something slow made only once, whoever asks
+
+`createOnceEach` of `runtime/workers/once-each.js`. What takes long to make, made once for each thing it is asked of, however many ask: the skins of a kind, a carved block, a map.
+
+```js
+import { createOnceEach } from 'roamwright/runtime/workers/once-each.js';
+
+const skinsOf = createOnceEach(async kind => [kind, 'made in a worker']);
+skinsOf('moth') === skinsOf('moth'); // true: one order, one promise
+```
+
+**Gives back:** Gives what was made. What is asked for is a word, or a row of plain values: two rows that hold the same are one.
+
 ## Something to hold that is neither a tool nor a weapon
 
 `tankard` of `geometry/props/held-parts.js`. Parts of what is held that is neither haft nor blade: a pipe's bowl, a tankard, a tray, a book, tongs, a throwing star's points, a grapnel and its line. In the frame of the hand, as tool-parts.js says.
@@ -2878,6 +3282,22 @@ import { tankard } from 'roamwright/geometry/props/held-parts.js';
 const into = new GeometryBuilder();
 tankard(into, { pewter: 0x9a8a6a });
 ```
+
+## Sparks, blood and sound for the fights of a film
+
+`createFightEffects` of `rendering/films/fight-effects.js`. What a fight throws up, shakes and sounds like: sparks off steel, blood and its stain, the swish of a miss, dust where a foot digs in, a shaft that lodges, and a beam of light that lands. It answers what the engine's fights, projectiles and beams ask of a world, so that one spread of each is the whole of the binding.
+
+```js
+import { createFightEffects } from 'roamwright/rendering/films/fight-effects.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+
+const sound = createSoundscape({ host: globalThis }),
+  { blows, shafts, beams } = createFightEffects({ sound, burst: (kind, x, y, z, count) => console.log(count, kind) });
+blows.onParry(0, 1.2, 0, { x: 0, y: 0, z: 0.5 }, 0, 1, false, false); // 18 white, 12 gold, and steel is heard
+// a world's fights ask by themselves: createSceneCombat({ ...blows, ... }), createProjectilePool({ ...shafts, ... }), createEnergyBeams({ ...beams, ... })
+```
+
+**Gives back:** Options for `createSceneCombat`, `createProjectilePool` and `createEnergyBeams`.
 
 ## Springs under a body, a step or a brake, for a coach or a wagon of my own
 
@@ -2936,6 +3356,21 @@ fall.update(12.5); // each frame, with the clock's seconds
 ```
 
 **Gives back:** `group`, `update`, `dispose`. **Ends:** `dispose()`.
+
+## Tall grass that does not hide a film's people
+
+`createTreading` of `rendering/plants/treading.js`. Grass that gives way: it lies flat where a film's people stand and along the line its camera looks, so that no screen of blades hides them, and wherever a visitor walks it lies down and rises again behind them.
+
+```js
+import { createPressedDiscs } from 'roamwright/rendering/plants/pressed-cover.js';
+import { createTreading } from 'roamwright/rendering/plants/treading.js';
+
+const treading = createTreading({ pressed: createPressedDiscs(), eye: () => camera.position, actors: { ann: { x: 2, z: 1, active: true } } });
+treading.watch({ ann: {} }, { x: 2, z: 1 }); // each frame of a film, once its camera stands
+treading.stand(); // the film is over
+```
+
+**Gives back:** `watch` presses it under those of the `cast` on stage and before the lens that looks at `look`, each frame anew; `stand` lets it rise again. `walk`, once a frame before anyone is moved, lets what was trodden rise a little and treads it under a `walker`; `tread` for all others.
 
 ## The blade of a scythe or a sickle; the pegs on a scythe's shaft
 
@@ -3040,6 +3475,28 @@ const [still, wheels] = parts; // `wheels.places`, where each is put back
 ```
 
 **Gives back:** What stands still first, then each moving part after the one it stands on, and the ropes last.
+
+## The plain past a land's border, or a face, a wall or a ditch of a land's own earth, as a mesh
+
+`groundRingsMesh` of `rendering/land/ground-meshes.js`. Meshes of a land's own ground from plain arrays, as workers and the geometry modules make them: the rings of the plain past a land's border, and what is laid over a sheet in its own earth, a cliff's face, a wall's stump or a ditch.
+
+```js
+import { landEdgeRings } from 'roamwright/geometry/land/land-edge.js';
+import { groundRingsMesh } from 'roamwright/rendering/land/ground-meshes.js';
+
+const rings = landEdgeRings({
+    half: 500,
+    past: [0, 40, 100, 300, 900],
+    along: 50,
+    level: 12,
+    colourAt: (x, z, out) => ((out[0] = 0.2), (out[1] = 0.24), (out[2] = 0.1), out),
+    meanFrom: [40, 300],
+    nearRings: 2,
+  }),
+  plain = groundRingsMesh(rings, [material, material]); // the ground near the border, and the far plain's
+```
+
+**Gives back:** The mesh, in two groups.
 
 ## The sails of a windmill, or the wheel of a watermill
 
@@ -3329,6 +3786,20 @@ familyOf('hawk'); // 'bird'; null for a name that is nobody's
 ```
 
 **Gives back:** `'canine'`, `'hoofed'`, `'bird'`, `'fish'`, `'insect'`, `'saurian'`, or `'limbed'` for one of parts; null if it comes from no body that is known.
+
+## Winged monkeys, or an ape with a bat's wings
+
+`primateFlierWork` of `rendering/animals/primate-flier.js`. The shape of an ape on the wing, for a swarm of them (`createSwarm`): its own light body hung under a bat's open wings, its arms drawn up and its legs trailing.
+
+```js
+import { createFlierShapes, createSwarm } from 'roamwright/rendering/animals/flier-swarm.js';
+import { primateFlierWork } from 'roamwright/rendering/animals/primate-flier.js';
+import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+
+const shape = createFlierShapes({ build: () => atOnce(primateFlierWork({ breed: 'ape', h: 0.4 })) })('ape');
+```
+
+**Gives back:** The arrays, as `createFlierShapes` binds them.
 
 ## Wings of skin for a dragon, a bat or a beast of my own, one pair or many
 

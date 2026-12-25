@@ -6,6 +6,10 @@
 import * as THREE from 'three';
 import { LAND_TRAIL_MARKS, boundsOverlap, rasterizeTrailMarks } from '../../geometry/land/land-trails.js';
 
+/** What `createTrailMarks` is given as `prepareGrain` for a settled ground: its marks read the grain only where one lies. */
+export const TRAIL_GRAIN = `if (!hasFleck && min(mark.r, mark.g) < 0.995) fleck = textureGrad(map, fleckUv, fleckDx, fleckDy).r;
+        if (!hasGrit && mark.g < 0.995) grit = textureGrad(map, gritUv, groundX * 2.4, groundY * 2.4).g;`;
+
 /**
  * Build the GLSL fragment chunk that draws dry stream beds (gravel, silt bars, cut banks and close-up cobbles from channel G)
  * and braided herd trails (parallel worn ruts fading cleanly with pixel footprint from channel R).
