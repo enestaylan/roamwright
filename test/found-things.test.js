@@ -13,6 +13,7 @@ import { carryingPoles, underBlanket } from '../geometry/props/stretcher-parts.j
 import { tassel } from '../geometry/props/tassel-parts.js';
 import { clothDoll, ragBeast } from '../geometry/props/toy-parts.js';
 import { holeThrough } from '../geometry/props/wall-hole.js';
+import { waterskin } from '../geometry/props/waterskin-part.js';
 import { flake } from '../geometry/props/flake-part.js';
 import { bowStave } from '../geometry/props/tool-parts.js';
 import { crossedLegs, slungCloth } from '../geometry/props/folding-parts.js';
@@ -197,6 +198,7 @@ for (const [name, part, own] of [
   ['tassel', tassel, {}],
   ['hole through a wall', holeThrough, { fallen: 30 }],
   ['flake', flake, {}],
+  ['waterskin', waterskin, {}],
 ])
   test(`a ${name} goes whole to where it is told, turned and moved, and is lighter from afar`, () => {
     const at = new Matrix4().makeRotationY(Math.PI / 2).setPosition(10, 2, -5),

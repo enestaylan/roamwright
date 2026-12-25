@@ -2368,6 +2368,17 @@ coneRoof(into, { at: eaves.at, fits: eaves, rise: 3, roof: 0x8c4c38 });
 
 **Shown by:** [small-world-mill.js](../../examples/small-world-mill.js).
 
+## A waterskin or a wineskin lying in a camp, in a boat or on a saddle, full or empty
+
+`waterskin` of `geometry/props/waterskin-part.js`. A skin for water or wine, lying where it was put down: the hide of a small beast sewn along its sides, a neck of horn with its stopper, and the cord it is carried by. The one a figure holds upright in its hand is `buildWaterskin` in `geometry/props/scene-props.js`.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { waterskin } from 'roamwright/geometry/props/waterskin-part.js';
+
+const { neck } = waterskin(new GeometryBuilder(), { long: 0.6, full: 0.4, hide: 0x4a3626 });
+```
+
 ## A well, a drinking trough, a bale of straw, straw on a stable's floor
 
 `wellCurb` of `geometry/props/farmyard-parts.js`. What stands about a farmyard, a stable or an inn's court: a well with its curb of stones and its windlass, a trough of stone or of planks, a bale of straw or hay in its cords, and straw strewn over a floor.

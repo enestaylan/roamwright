@@ -8,6 +8,7 @@ import { book, bookRow, openBook, papers, scroll } from './book-parts.js';
 import { heapedCloth, rug, tableCloth } from './cloth-parts.js';
 import { sack } from './sacking.js';
 import { openSatchel } from './satchel-part.js';
+import { waterskin } from './waterskin-part.js';
 import { FITTED } from './craft.js';
 import { card, cardSpill, counters, pitBoard } from './game-parts.js';
 import { fish, roastFowl, slicedMeat } from './meal-parts.js';
@@ -47,6 +48,7 @@ export const SMALL = {
   slicedMeat: { title: 'Sliced meat', recipe: { slices: { part: slicedMeat } } },
   fishSpine: { title: 'Fish spine', recipe: { spine: { part: barbedSpine } } },
   satchel: { title: 'Open satchel', recipe: { bag: { part: openSatchel } } },
+  waterskin: { title: 'Waterskin', recipe: { skin: { part: waterskin } } },
   card: { title: 'Card', recipe: { card: { part: card } } },
   cardSpill: { title: 'Spilled cards', recipe: { cards: { part: cardSpill } } },
   doll: { title: 'Doll', recipe: { doll: { part: clothDoll } } },
