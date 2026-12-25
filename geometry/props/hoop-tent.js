@@ -70,11 +70,11 @@ export const hoopTent = definePart(
     });
     within(into, 'cloth', own, builder => {
       for (let i = 0; i < panes; i++) {
-        const [a, b] = [round[i], round[i + 1]],
-          charred = a.charred && b.charred;
+        const [here, next] = [round[i], round[i + 1]],
+          charred = here.charred && next.charred;
         if (chance() < gone * (charred ? 1.4 : 0.55)) continue;
         const color = shade(charred ? black : hide);
-        catenaryCanvas(builder, [a.bend, b.bend, b.foot, a.foot], {
+        catenaryCanvas(builder, [here.bend, next.bend, next.foot, here.foot], {
           rows: detail ? 2 : 4,
           columns: 3,
           sag,
@@ -84,7 +84,7 @@ export const hoopTent = definePart(
         });
         if (charred) continue; // its roof has gone with the fire
         const over = (u, v) =>
-          crown.map((value, k) => lerp(value, lerp(a.bend[k], b.bend[k], u), v) + (k === 1 ? up * 0.06 * Math.sin(v * Math.PI) : 0));
+          crown.map((value, k) => lerp(value, lerp(here.bend[k], next.bend[k], u), v) + (k === 1 ? up * 0.06 * Math.sin(v * Math.PI) : 0));
         sampleSurface(builder, detail ? 2 : 3, detail ? 3 : 6, over, color, { back: inside });
       }
     });

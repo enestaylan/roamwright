@@ -52,6 +52,16 @@ const FLASK = [
   [0.2, 0.95],
   [0.28, 1],
 ];
+const DECANTER = [
+  [0.82, 0],
+  [0.98, 0.03],
+  [1, 0.2],
+  [0.9, 0.36],
+  [0.5, 0.5],
+  [0.28, 0.6],
+  [0.25, 0.88],
+  [0.36, 1],
+];
 const MUG = [
   [0.96, 0],
   [1, 0.03],
@@ -86,6 +96,13 @@ export const VESSELS = {
   ),
   bottle: thrown('Bottle', BOTTLE, { wide: 0.08, high: 0.28, color: 0x24402a }, { closed: true, wear: 0.1 }, { cork: CORK }),
   flask: thrown('Flask', FLASK, { wide: 0.15, high: 0.22 }, { flat: 0.5, closed: true }, { cork: CORK }),
+  decanter: thrown(
+    'Decanter',
+    DECANTER,
+    { wide: 0.12, high: 0.26, color: 0xdfeaf0 },
+    { of: 'clear', thick: 0.003, wear: 0, full: 0.42, drink: 0x7a1f24 },
+    { cork: { part: stopper, on: 'body.rim', of: 'clear', wide: null, high: 0.03, knob: 0.05, color: 0xdfeaf0 } },
+  ),
   cup: STREET.cup,
   mug: thrown(
     'Tin mug',
