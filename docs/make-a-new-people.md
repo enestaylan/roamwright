@@ -107,6 +107,44 @@ The joints of a common person:
 
 Each part has a page of its own: [Heads](heads.md), [Hair](hair.md), [Hands and arms](hands.md), [Feet](feet.md), [Clothes](garments.md). How to write one is told in [Make a new kind](make-a-new-kind.md#what-a-part-keeps-to). A part that takes `skin` gets its wearer's, in a crowd too.
 
+## What one of them wears
+
+Bands and rings are words of a look: `armBands` and `fingerRings` lie round whatever is there, a sleeve or bare skin. What no word says is built onto the body as it is made, by the `worn` and `finish` of your own builder. There are parts for the breast (`chest-gear.js`), for a helmet (`helm-crests.js`, `lamed-helm.js`) and for the hand (`torn-banner.js`), and paint for the skin (`skin-paint.js`):
+
+```js
+import { chestStrap, pendant, slungAtChest } from 'roamwright/geometry/people/chest-gear.js';
+import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
+import { helmWings, raisedVisor } from 'roamwright/geometry/people/helm-crests.js';
+import { coilShare, mixSkin } from 'roamwright/geometry/people/skin-paint.js';
+
+const silver = { color: 0xcecabd, of: 'plate' };
+const { buildBody } = createFigureBuilder({
+  worn(figure) {
+    if (figure.L.harness) {
+      chestStrap(figure, { side: 1 });
+      slungAtChest(figure, 'knife', { side: 1 });
+    }
+    if (figure.L.charm) pendant(figure);
+    if (figure.L.winged) {
+      raisedVisor(figure);
+      helmWings(figure);
+    }
+  },
+  finish: (parts, look) => look.coils && mixSkin(parts, look.coils, coilShare()),
+});
+const captain = buildBody(
+  {
+    ...{ garb: 'leather', skin: 0xa97c58, helm: 1, harness: true, charm: true, winged: true, coils: 0x263e69 },
+    armBands: { left: { heights: [-0.5, -0.53], width: 0.012, colour: silver } }, // metres below the shoulder
+    fingerRings: { left: { 1: silver } },
+  },
+  4,
+  0,
+);
+```
+
+If few of your people wear such things, `createRareGear` (`rare-gear.js`) fetches them with the first who does. A giant's proportions come from a few measures (`giantBuild`), and `giveKnownPeople` gives a whole cast their faces, the same for one person in all their guises.
+
 ## In a crowd
 
 Name the people where you add the crowd:

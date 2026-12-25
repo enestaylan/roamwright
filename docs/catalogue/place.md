@@ -33,7 +33,7 @@ import { createCrowdSystem } from 'roamwright/rendering/people/crowd-system.js';
 
 const crowds = createCrowdSystem({ scene, camera, renderer, getTime: () => seconds, getLightDir: () => new THREE.Vector3(0, 1, 0) });
 const porter = { ...walkRound([{ x: 0, z: 0, w: 2 }, { x: 30, z: 0 }], 1.2), role: 'carry' };
-crowds.addCrowd([porter], [0x8c4b3a], 0, 0, 200, 'city');
+crowds.addCrowd([porter], { tones: [0x8c4b3a], x: 0, z: 0, range: 200, kind: 'city' });
 crowds.build();
 crowds.updateCrowds(); // once a frame
 ```
@@ -110,7 +110,7 @@ import { createHerdSkins } from 'roamwright/rendering/animals/crowd-herd.js';
 import { creatureHerd } from 'roamwright/rendering/animals/creature-herd-cast.js';
 
 const herdSkins = createHerdSkins({ creatures: creatureHerd });
-const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, colors, x, z, far, 'herd', look)`
+const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, { tones, x, z, range, kind: 'herd', beasts: look })`
 ```
 
 **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
@@ -584,7 +584,7 @@ const rows = [{ name: 'The smith', x: 4, z: -7, hair: 0x2a5fd0, build: 1.2 }, { 
 const { people, kinds } = planPeople({ rows, random: mulberry32(7) });
 const crowds = createCrowdSystem({ scene, camera, renderer, kinds });
 for (const { list, clothes, x, z, reach, kind, uniform } of people)
-  crowds.addCrowd(list, clothes, x, z, reach + 300, kind, null, undefined, { uniform });
+  crowds.addCrowd(list, { tones: clothes, x, z, range: reach + 300, kind, uniform });
 ```
 
 **Gives back:** `people`: a crowd for each, `reach` how far from (x, z) they go; `kinds`: the list for the crowd system, the one given with these people's own words over it.
@@ -635,6 +635,20 @@ lamps.update(1 / 60, 1 - sky.env.day); // each frame
 
 **Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
 
+## The bodies of my people and beasts made on a worker, not in a frame
+
+`crowdJobs` of `geometry/people/crowd-jobs.js`. The bodies of a world's people and beasts made on a worker: some tenths of a second to a look, which no frame has.
+
+```js
+// the worker
+import { crowdJobs } from 'roamwright/geometry/people/crowd-jobs.js';
+import { attachWorker } from 'roamwright/runtime/workers/worker.js';
+
+attachWorker({ port: self, jobs: crowdJobs() });
+```
+
+**Gives back:** The jobs by name, for `attachWorker`: each gives its arrays, a promise of them, or work in steps.
+
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
 `planBaredTown` of `geometry/towns/bared-town.js`. What is left of a town once the sand or the sea has gone from over it: a grid of blocks with the plans of their houses, a great building here and there that filled its block, canals beside every few streets between their banks, and the stubs of the bridges. Lines on the ground and nothing else, for `wallFeet` (`footing-parts.js`) and a road's builder. Plain arithmetic, for workers and the page alike.
@@ -649,6 +663,20 @@ wallFeet(into, { lines: town.banks, wide: 0.8, high: [0.35, 0.45], groundAt });
 ```
 
 **Gives back:** Lines of walls, of canal banks, of the middles of canal beds, and across the bridges' stubs.
+
+## The same face for somebody in all their clothes and years, and faces for everybody else
+
+`giveKnownPeople` of `geometry/people/known-people.js`. The heads and bodies of a whole cast at once: everybody who can have one gets a face of their own from their seed and the words of their look, and whoever a world knows more of has that in every guise, the same person in each.
+
+```js
+import { giveKnownPeople } from 'roamwright/geometry/people/known-people.js';
+
+const cast = { ada: { name: 'Ada', look: { garb: 'robe', skin: 0xb98f6e, h: 1 } }, ada_old: { name: 'Ada', look: { garb: 'fur', skin: 0xb98f6e, h: 0.97 } } };
+giveKnownPeople(cast, { rows: { ada: { age: 0.6, traits: { nose: 1.3 } } }, called: { Ada: 'ada' } });
+cast.ada_old.look.person.age; // 0.6, and her `faceSeed` is that of `ada`
+```
+
+**Gives back:** The same cast.
 
 ## Townspeople about their day, planned
 

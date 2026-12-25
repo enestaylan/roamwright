@@ -540,6 +540,25 @@ effects.update(1 / 60); // each frame, after the camera stands
 
 **Gives back:** `burst(kind, x, y, z, count, size, speed)`; `scar`, what a burst of a kind leaves on the ground there; `marks` (`createGroundMarks`); `sites`, the smokes and fires that go on; `shaken`, the record a shake of the camera is written into; `motes`, for `createFightEffects`.
 
+## Figures of my world's people for a cast or a crowd, from my own builder of bodies
+
+`createFigureMaker` of `rendering/people/figure-maker.js`. People's figures from whatever builds their bodies and whatever puts them on bones: a body for near by and one for far off on one skeleton, made here or by a worker beforehand, and the near one later where it was left out.
+
+```js
+import * as THREE from 'three';
+import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
+import { createFigureMaker } from 'roamwright/rendering/people/figure-maker.js';
+import { createFigureAssembler } from 'roamwright/rendering/people/figure-skeleton.js';
+
+const cloth = new THREE.MeshStandardMaterial({ vertexColors: true });
+const { buildFigure, nearBody } = createFigureMaker({ ...createFigureBuilder(), ...createFigureAssembler({ material: cloth }) });
+const ferryman = buildFigure({ garb: 'tunic', c1: 0x4a5a66 }, 5, false); // for now only the body seen from afar
+scene.add(ferryman.group);
+nearBody({ garb: 'tunic', c1: 0x4a5a66 }, 5).attributes.position.count > ferryman.lo.geometry.attributes.position.count; // true
+```
+
+**Gives back:** `buildFigure` makes a figure: `near` false leaves the near body for later, and `bodies` are those a worker has made already, the far one first; what is not among them is built here. `nearBody` gives the near body's geometry for a figure that was made without it, from what a worker `built` or built here. **Shown by:** [scenes.js](../../examples/scenes.js).
+
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
 `statureOf` of `motion/cast-kinds.js`. What a cast has to know of a kind of creature to place it, move it and draw it: how high it stands, from how far it is seen, what shade it throws, how fast it goes. All of it is words of the kind's one row, beside those its body is made from, so a creature told once stands in a film, is seen, shaded and paced there with nothing said again. Its body and its motions are fetched when one of it is first wanted (rendering/animals/cast-creatures.js).
@@ -644,6 +663,21 @@ const [plate, bread, sword] = buildGroup(into, [
 ```
 
 **Gives back:** The joints of each one's parts, by their names, in the rows' order.
+
+## Something dragged on a chain behind a horse, a cart or a person
+
+`createDraggedLoads` of `rendering/props/dragged-loads.js`. Loads dragged over the ground on chains behind whatever pulls them: a log behind a horse, a sledge's stones, a carcass, a boat's anchor. Each lies on its own underside, rocks from side to side with the way it has come, and stands on the ground under it, however that slopes.
+
+```js
+import * as THREE from 'three';
+import { createDraggedLoads } from 'roamwright/rendering/props/dragged-loads.js';
+
+const horse = new THREE.Group(),
+  log = new THREE.CylinderGeometry(0.2, 0.25, 2, 10).rotateX(Math.PI / 2),
+  drawn = createDraggedLoads({ parent: horse, geometry: log, material: new THREE.MeshStandardMaterial({ color: 0x5a4632 }), many: 1, hitch: [0.3, 1, -0.6] });
+// each frame, once the horse stands where it is going
+drawn.drag(horse.position.x, horse.position.z, (x, z) => 0);
+```
 
 ## The great buildings of a town from a list, with their guards, lamps, steps and gardens
 

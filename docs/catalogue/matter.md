@@ -23,6 +23,18 @@ const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); /
 
 **Gives back:** Three corners a triangle.
 
+## A cheap material for the people of a crowd who are far off
+
+`createFarCrowdMaterial` of `rendering/people/crowd-far-material.js`. What a crowd's people are drawn with from so far off that neither the weave of their clothes nor a gloss on them can be told: the plain light of day on the colours of their clothes, which costs a part of what cloth and skin do. They cast and take shadows and stand in the fog as the near ones do, and darken in the rain with them.
+
+```js
+import { createFarCrowdMaterial } from 'roamwright/rendering/people/crowd-far-material.js';
+
+const damp = { value: 0 }; // 0 dry to 1 soaked, the world's own weather
+const createFarMaterial = () => createFarCrowdMaterial({ damp }); // for `createCrowdSystem`
+createFarMaterial().isMeshLambertMaterial; // true
+```
+
 ## A color for a part, or a stuff with its wear
 
 `paint` of `geometry/stuff.js`. The colour of a part, and what it is made of where that is said.
@@ -170,6 +182,18 @@ import { createCountryGroundMaterial } from 'roamwright/rendering/land/country-g
 const { uniforms, packedShadowGLSL } = createCloudField(),
   grain = new DataTexture(new Uint8Array(4), 1, 1),
   ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
+```
+
+## Paint, tattoos or a pattern on the skin of a body
+
+`mixSkin` of `geometry/people/skin-paint.js`. Colour laid on the bare skin of a body that is built already: a paler front, the grain of bark, coils drawn round the arms, hands of another stuff. It goes into the colours of the points, so it costs a frame nothing, and it is as fine as the points are; what must be fine near by is a pattern of the skin's own material (skin-pattern-tags.js).
+
+```js
+import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
+import { frontShare, mixSkin } from 'roamwright/geometry/people/skin-paint.js';
+
+const { buildBody } = createFigureBuilder({ finish: parts => mixSkin(parts, 0xd8c38e, frontShare({ breadth: 1 })) });
+const swimmer = buildBody({ bare: 1, skin: 0x2f4a78 }, 3, 0);
 ```
 
 ## The inside of a building of an open place, lit by its own lamps and windows
