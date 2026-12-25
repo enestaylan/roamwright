@@ -1339,6 +1339,20 @@ pergola(into, { long: 7, wide: 2.8, high: 2.6 }); // with a vine and its grapes
 pergola(into, { aside: 8, long: 4, fruit: null, overgrown: 0.4 });
 ```
 
+## A pilaster, a cornice or a beam seated in a cliff's face
+
+`wallSeat` of `geometry/land/wall-seat.js`. Where a stone sits in a wall of the land: how far in the rock begins behind the length of a pilaster, a cornice or a beam's end, so that it goes into the wall all along and stands out of it evenly, however the wall leans and curves. `faceOpening` is for what is cut into it. Plain arithmetic.
+
+```js
+import { wallSeat } from 'roamwright/geometry/land/wall-seat.js';
+
+const wall = (x, z) => Math.max(0, z * 5); // it climbs towards +z
+const seat = wallSeat(wall, { x: 0, z: 0, nx: 0, nz: -1 }, { wide: 4, low: 5, high: 6 });
+// seat.near and seat.far about 1.2, seat.bend 0: looked for every 0.4 m, the rock is 1.2 m in
+```
+
+**Gives back:** How many metres in from the foot the rock begins at the nearest and the farthest, measured at the stone's middle where it bends, and the radians it is turned by. None, where some of it has no wall behind it.
+
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
 `plait` of `geometry/props/plait-parts.js`. Plaits: three strands of cloth, straw or hair laid over one another, hung from one place to another or laid along a line, and what is wound round a post, a trunk or a column, plaited or plain. The wind takes what is slack of a plait, as it does rope.
@@ -2093,9 +2107,9 @@ wells.tick(12.5, { x: 0, z: 0 }); // each frame: the seconds gone by, and the pl
 
 **Gives back:** `add` hangs a well's gear, its foot at `x`, `y`, `z`; `tick` moves what is near the eye, making nothing. **Ends:** `dispose()`.
 
-## A well, a drinking trough, a bale of straw, straw on a stable's floor
+## A well, a drinking trough, a bale of straw, straw on a stable's floor, a plough left standing
 
-`wellCurb` of `geometry/props/farmyard-parts.js`. What stands about a farmyard, a stable or an inn's court: a well with its curb of stones and its windlass, a trough of stone or of planks, a bale of straw or hay in its cords, and straw strewn over a floor.
+`wellCurb` of `geometry/props/farmyard-parts.js`. What stands about a farmyard, a stable or an inn's court: a well with its curb of stones and its windlass, a trough of stone or of planks, a bale of straw or hay in its cords, straw strewn over a floor, and a plough.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
@@ -2589,7 +2603,7 @@ grownPlants(into, { ahead: 18, wide: 6, round: true, grows: ['nettle', 'sedge'],
 const orders = plant.orders(); // for the world's plants
 ```
 
-## Leaves on a tree or a shrub of my own
+## Leaves on a tree or a shrub of my own, a dry palm frond on the ground
 
 `leafClump` of `geometry/props/leaf-parts.js`. Leaves on a bough, for a tree that is written into the same shape as what stands about it: a clump of single leaves near by, and one soft mass of them from afar. (The trees of a wood, drawn by the thousand, are `growTree`'s: geometry/plants/tree-grow.js.)
 
@@ -3009,6 +3023,25 @@ const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; //
 const shuttle = plainBody(into, { long: 5.2, wide: 1.9, high: 2.3, windows: 4, doors: 1, axles: [0.9, 4.2] });
 ```
 
+## The ends of a long bridge, down to its banks
+
+`bridgeDecks` of `geometry/towns/bridge-landings.js`. How a long bridge comes down to its banks: at each end a causeway with its parapets, falling from the bridge's deck to the ground, and the abutment it lands on, with wing walls splayed into the bank. For a bridge of `buildArcadeBridge` or any other on such a frame; and the decks a visitor walks on over all of it. Worker-safe.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder.js';
+import { buildArcadeBridge } from 'roamwright/geometry/towns/arcade-bridge.js';
+import { bridgeDecks, buildBridgeLandings } from 'roamwright/geometry/towns/bridge-landings.js';
+
+const stone = new GeometryBuilder(),
+  ground = (x, z) => Math.min(0, Math.abs(x) - 40) * 0.1,
+  frame = { x: 0, z: 0, y: 5, len: 80, w: 4, dx: 1, dz: 0 };
+buildArcadeBridge(stone, { ...frame, px: 0, pz: 1, rot: 0 }, { ground, spans: 5 });
+buildBridgeLandings(stone, frame, { ground, ramp: 30 });
+console.log(bridgeDecks(frame, { ground, ramp: 30 }).length); // 3: the span and the two causeways
+```
+
+**Gives back:** `{ surface, x, z, hx, hz, c, s, y, k }`, the span's first: `hx` half as wide, `hz` half as long, `k` how it falls to the metre.
+
 ## The fire and the light of a brazier that stands in the open
 
 `brazierFire` of `geometry/props/brazier-fire.js`. The fire of the engine's own standing brazier (`brazier`, geometry/props/street-kinds.js): where its coals lie over its feet, so that whoever sets one down in a street, on a wall or in a hall gets a fire that sits in its bowl. `fireOnCoals` (runtime/towns/effect-sites.js) is the same for any bed.
@@ -3019,6 +3052,21 @@ const site = brazierFire({ x: 10, y: 2, z: 5 });
 ```
 
 **Gives back:** The site, for the world's list; anything else told goes on it too (`space`, `pool`, `wood`).
+
+## The foot of a cliff, the way a slope falls, the first spot on a way that is as I want it
+
+`fallOfGround` of `geometry/land/ground-march.js`. Finding a spot by walking over the ground from another: which way it falls, where a wall of the land begins, where one ends at its foot. For what is built against a cliff or cut into it, on a land whose heights only are known. Plain arithmetic, for a page, a worker or Node.
+
+```js
+import { fallOfGround, footOfWall, marchTo } from 'roamwright/geometry/land/ground-march.js';
+
+const mesa = (x, z) => Math.max(0, Math.min(20, (60 - Math.hypot(x, z)) * 4));
+fallOfGround(mesa, 57, 0); // [1, 0]: down, away from the mesa's middle
+footOfWall(mesa, { x: 0, z: 0 }, [1, 0]); // { x: 63, z: 0, far: 63 }
+marchTo({ x: 100, z: 0 }, [-1, 0], ({ x, z }) => mesa(x, z) > 2); // the first spot on the way in that is 2 m up
+```
+
+**Gives back:** A unit vector down it; none of any length where it is level.
 
 ## The great gate of a palace or a hall, with its fanlight and arch
 

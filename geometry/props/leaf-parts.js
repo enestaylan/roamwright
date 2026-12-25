@@ -11,13 +11,14 @@
  * ```
  *
  * @level part
- * @need leaves on a tree or a shrub of my own
+ * @need leaves on a tree or a shrub of my own, a dry palm frond on the ground
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../assemble.js';
+import { fallenPalmFrond } from '../plants/plant-palm-frond.js';
 import { C } from '../primitives.js';
 import { standAt, within } from './craft.js';
 import { ringed, unround } from './limb.js';
@@ -97,5 +98,20 @@ export const leafClump = definePart(
       }
     });
     return { heart: standAt(own, [0, 0, 0], wide, wide) };
+  },
+);
+
+/** A dry palm frond on the ground, its rib along its front. Joint: `heart`, its middle. */
+export const palmFrond = definePart(
+  'palmFrond',
+  {
+    long: [2.4, 0.2, 8, 'm'],
+    wide: [0.8, 0.05, 4, 'm'], // from tip to tip of its leaflets, where they are longest
+    leaf: [0x8a7a4c],
+    vary: [0.12, 0, 1],
+  },
+  (into, own) => {
+    within(into, 'cloth', own, builder => fallenPalmFrond(builder, own.long, own.wide / 2, C(own.leaf, own.vary, mulberry32(own.seed))));
+    return { heart: standAt(own, [0, 0, 0], own.wide, own.long) };
   },
 );
