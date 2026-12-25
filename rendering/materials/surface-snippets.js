@@ -387,15 +387,16 @@ export function beddedRockGLSL(beds) {
  *
  * @param {string} fineScale GLSL expression for the fine grain scale.
  * @param {string} [level] GLSL float, 1 where the piece lies along the ground and its grain with it.
+ * @param {string} [athwart] GLSL float, 1 where it lies along x, so that the grain of its level faces runs that way.
  * @returns {string} GLSL snippet appended after `triplanarColor`.
  */
-export function fineGrainGLSL(fineScale, level = '') {
+export function fineGrainGLSL(fineScale, level = '', athwart = '') {
   return `
       if (${fineScale} > 0.0) {
         float fk = 1.0 - smoothstep(6.0, 45.0, length(vViewPosition));
         if (fk > 0.0) {
           vec3 fp = vL * ${fineScale} + 0.37;
-          float f = dot(texture2D(uTex, ${turned('fp.zy', level)}${softer(level)}).rgb * bw.x + texture2D(uTex, fp.xz).rgb * bw.y + texture2D(uTex, ${turned('fp.xy', level)}${softer(level)}).rgb * bw.z, vec3(0.333));
+          float f = dot(texture2D(uTex, ${turned('fp.zy', level)}${softer(level)}).rgb * bw.x + texture2D(uTex, ${turned('fp.xz', athwart)}).rgb * bw.y + texture2D(uTex, ${turned('fp.xy', level)}${softer(level)}).rgb * bw.z, vec3(0.333));
           diffuseColor.rgb *= mix(1.0, 0.6 + 0.8 * f, fk * 0.75);
           gH = mix(gH, 0.35 * gH + 0.9 * f, fk); } }`;
 }
