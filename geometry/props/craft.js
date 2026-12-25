@@ -69,6 +69,23 @@ export function within(into, stuff, { at, bone }, write) {
 }
 
 /**
+ * Writes a body of rock or earth that is no stone of a family: a vein, the face of a torn-up root. A kit's builder for walls lays its joints
+ * over what is drawn with it; this is drawn as natural rock is, beside the stones there (`addUncut`).
+ *
+ * @param {object} into As `builderOf` takes it.
+ * @param {{ at?: Matrix4, bone?: number }} own What the part was told.
+ * @param {(builder: import('../builder/builder.js').GB) => void} write Writes the shape.
+ */
+export function withinRock(into, own, write) {
+  within(into, 'rock', own, builder => {
+    const { apart } = builder;
+    builder.apart = true; // stones are told from walls only where no corners are shared
+    builder.addUncut(() => write(builder));
+    builder.apart = apart;
+  });
+}
+
+/**
  * A place on a part for another to stand on, upright: x across it, y up, z to its front.
  *
  * @param {{ at?: Matrix4, bone?: number }} own What the part was told.

@@ -7,6 +7,7 @@ import { dryWall, stoneLine, stoneVein } from '../geometry/props/laid-stones.js'
 import { bentLimbs, slungThreads } from '../geometry/props/line-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { standThings } from '../geometry/props/things-on-set.js';
+import { partStones } from '../geometry/stones/loose-stones.js';
 import { barkCanoe } from '../geometry/ships/bark-canoe.js';
 
 // What a part writes into a builder of its own: its joints, the bounds of its corners and how many there are.
@@ -71,6 +72,15 @@ test('the plate of a fallen tree is of earth, with lumps and thin roots on its f
   earth.computeBoundingBox();
   assert.ok(earth.boundingBox.max.x > 1.6 && earth.boundingBox.max.z > 0.5, 'as wide as it is told, square to its front');
   assert.ok(roots.attributes.position.count > 100);
+});
+
+test('a vein, like a stone, is told from the walls a builder holds', () => {
+  const builder = new GeometryBuilder();
+  buildThing(builder, 'scree', { count: 4, seed: 2 });
+  stoneVein(builder, { points: line });
+  const parts = builder.parts();
+  assert.ok(!parts.index);
+  assert.equal(partStones(parts).built, null);
 });
 
 test('stones by the dozen are as many as they are told to be', () => {

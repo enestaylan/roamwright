@@ -21,7 +21,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { standAt, standing, underOf, within } from './craft.js';
+import { standAt, standing, underOf, withinRock } from './craft.js';
 import { limb } from './limb.js';
 import { stone } from './rock-parts.js';
 
@@ -137,7 +137,7 @@ export const stoneVein = definePart(
           [x, z] = [cx + Math.cos(yaw) * off, cz - Math.sin(yaw) * off];
         return [x, under(x, z) + thick * (shows - 0.5), z];
       });
-    within(into, 'rock', own, builder => limb(builder, line, { thick, tip: 0.4, sides: own.detail ? 4 : 6, chance }, C(own.stone)));
+    withinRock(into, own, builder => limb(builder, line, { thick, tip: 0.4, sides: own.detail ? 4 : 6, chance }, C(own.stone)));
     return {};
   },
 );

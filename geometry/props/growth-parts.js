@@ -19,7 +19,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { standAt, within } from './craft.js';
+import { standAt, within, withinRock } from './craft.js';
 import { bentLine, limb, limbSides, ringed, unround } from './limb.js';
 import { stone } from './rock-parts.js';
 import { sidesFor, turned } from './turned.js';
@@ -309,7 +309,7 @@ export const rootPlate = definePart(
         [half * 0.42, thick * 0.95, 0.9],
         [0, thick * 0.7, 0.72],
       ];
-    within(into, 'rock', { ...own, at: laid }, builder =>
+    withinRock(into, { ...own, at: laid }, builder =>
       turned(builder, detail > 1 ? profile.slice(1) : profile, { sides: [24, 13, 7][detail], drawn: strays }, C(earth)),
     );
     const least = mulberry32(seed + 1), // of its own, so that the roots stay where they are however many lumps there are
