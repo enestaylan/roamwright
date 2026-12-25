@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { bankRows, rowsHeight } from '../geometry/land/earth-forms.js';
 import { standing } from '../geometry/props/craft.js';
 import { strewnRows } from '../geometry/props/strewn-rows.js';

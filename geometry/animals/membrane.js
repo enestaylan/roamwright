@@ -15,7 +15,7 @@ const _bones = [0, 0, 1];
  * Normals come from neighbouring grid points. A degenerate neighbourhood keeps a zero normal.
  * The builder applies its own transform and receives the vertices' bone weights, so the sheet
  * can be built on a worker and placed or skinned with the rest of its figure.
- * @param {import('../builder.js').GB} builder Builder receiving the vertices through `raw`.
+ * @param {import('../builder/builder.js').GB} builder Builder receiving the vertices through `raw`.
  * @param {number[][][]} rows Points as `rows[row][column] = [x, y, z]`, in local metres.
  * @param {number[3]} color Front-face linear RGB.
  * @param {number[3] | null} undersideColor Back-face linear RGB, or null for one face only.

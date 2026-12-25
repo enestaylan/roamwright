@@ -3,7 +3,7 @@ import test from 'node:test';
 import { fileRowDecks } from '../geometry/land/earth-decks.js';
 import { rampRows } from '../geometry/land/earth-forms.js';
 import { rowsTop } from '../math/land/row-height.js';
-import { deckTop } from '../motion/spaces.js';
+import { deckTop } from '../motion/solids/spaces.js';
 
 const ground = (x, z) => 2 + Math.sin(x * 0.05) * 0.8 + z * 0,
   // a ramp that turns, fans out and is crowned: no rectangle fits a part of it

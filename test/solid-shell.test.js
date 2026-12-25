@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { mulberry32 } from '../math/numbers/random.js';
-import { createKeepOut } from '../motion/keep-out.js';
-import { createPlayer } from '../motion/player.js';
-import { bakeSolidShell, createSolidShell } from '../motion/solid-shell.js';
-import { createSpaces } from '../motion/spaces.js';
-import { createTownSolid } from '../motion/town-solid.js';
+import { createKeepOut } from '../motion/solids/keep-out.js';
+import { createPlayer } from '../motion/visitor/player.js';
+import { bakeSolidShell, createSolidShell } from '../motion/solids/solid-shell.js';
+import { createSpaces } from '../motion/solids/spaces.js';
+import { createTownSolid } from '../motion/solids/town-solid.js';
 
 // The faces of a box between two corners, looking out.
 function boxFaces(x0, y0, z0, x1, y1, z1) {

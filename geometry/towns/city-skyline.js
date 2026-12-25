@@ -4,7 +4,7 @@
  */
 
 import { mulberry32 } from '../../math/numbers/random.js';
-import { wallFrame } from '../city-surface.js';
+import { wallFrame } from '../builder/city-surface.js';
 
 const WALL_OFF = 0.1; // metres from the end of the quay's pavement to the river wall
 const BEHIND = 34; // metres of the quarter's own houses behind its last street

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
 import { GeometryBuilder } from 'roamwright';
-import { chainBones, sweepTube } from 'roamwright/geometry/swept-tube.js';
+import { chainBones, sweepTube } from 'roamwright/geometry/shapes/swept-tube.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { wanderingPath } from 'roamwright/math/plane/wandering-path.js';
 import { uniformSpline } from 'roamwright/math/plane/curve.js';

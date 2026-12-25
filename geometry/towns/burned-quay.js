@@ -7,7 +7,7 @@
  */
 
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 
 /** Blackened timber and burnt char (sRGB hex). */
 export const BURNED_QUAY = Object.freeze({ timber: 0x3a332b, char: 0x34312d });

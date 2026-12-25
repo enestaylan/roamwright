@@ -9,9 +9,9 @@
  */
 
 import { TAU } from '../../math/numbers/scalar.js';
-import { addRampDeck } from '../ramp-deck.js';
-import { rectFooting } from '../footing.js';
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { addRampDeck } from '../ground/ramp-deck.js';
+import { rectFooting } from '../ground/footing.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 
 /** Weathered riverside timber, thatch, stone, soot, net, earth, mud, reed and grass (sRGB hex). */
 export const RIVERSIDE_PALETTE = Object.freeze({

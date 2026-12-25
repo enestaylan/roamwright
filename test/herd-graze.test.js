@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mulberry32 } from '../math/numbers/random.js';
-import { headAtHalt } from '../motion/crowd-herd.js';
-import { createCrowdCompany } from '../motion/crowd-company.js';
-import { followLegs } from '../motion/crowd-pace.js';
-import { driveToWater, trekToWater } from '../motion/crowd-water.js';
-import { grazeHerd } from '../motion/herd-graze.js';
-import { spineGap, spineOf } from '../motion/herd-layout.js';
+import { headAtHalt } from '../motion/herds/crowd-herd.js';
+import { createCrowdCompany } from '../motion/crowds/crowd-company.js';
+import { followLegs } from '../motion/crowds/crowd-pace.js';
+import { driveToWater, trekToWater } from '../motion/herds/crowd-water.js';
+import { grazeHerd } from '../motion/herds/herd-graze.js';
+import { spineGap, spineOf } from '../motion/herds/herd-layout.js';
 
 const place = (g, t) => {
   const at = { x: 0, z: 0, yaw: 0, speed: 0, travel: 0, head: 0, rest: 0 };

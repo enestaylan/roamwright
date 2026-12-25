@@ -30,7 +30,7 @@
  * @module
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { standingGround } from '../standing-ground.js';
+import { standingGround } from '../ground/standing-ground.js';
 import { HOUSES, buildHouse } from './house-kinds.js';
 
 /**

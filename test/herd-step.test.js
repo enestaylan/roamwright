@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { herdArrays } from '../rendering/animals/animal-herd-cast.js';
-import { alongCurve, curveBetween, curveWay, turnsAtMost } from '../motion/beast-way.js';
-import { headAtHalt } from '../motion/crowd-herd.js';
-import { easeHeading, followRoutine, walkRound } from '../motion/crowd-routine.js';
-import { grazeHerd } from '../motion/herd-graze.js';
-import { herdStep, layStep, stepOn } from '../motion/herd-step.js';
-import { MIX_SLOTS, PoseMix, mixOf } from '../motion/pose-mix.js';
-import { packPoseTable, tablePoint } from '../motion/pose-table.js';
+import { alongCurve, curveBetween, curveWay, turnsAtMost } from '../motion/animals/beast-way.js';
+import { headAtHalt } from '../motion/herds/crowd-herd.js';
+import { easeHeading, followRoutine, walkRound } from '../motion/crowds/crowd-routine.js';
+import { grazeHerd } from '../motion/herds/herd-graze.js';
+import { herdStep, layStep, stepOn } from '../motion/herds/herd-step.js';
+import { MIX_SLOTS, PoseMix, mixOf } from '../motion/bodies/pose-mix.js';
+import { packPoseTable, tablePoint } from '../motion/bodies/pose-table.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 const FRAME = 1 / 60;

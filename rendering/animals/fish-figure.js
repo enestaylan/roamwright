@@ -4,9 +4,9 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { fishAtOnce, fishJoints } from '../../geometry/animals/fish-body.js';
-import { swimmerRig } from '../../motion/fish-swim.js';
+import { swimmerRig } from '../../motion/animals/fish-swim.js';
 import { createJointedFigure } from '../bodies/jointed-figure.js';
 
 /**

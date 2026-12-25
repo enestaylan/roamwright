@@ -8,20 +8,20 @@ A walk, a run, a gesture, sitting, riding, a fall and a hand that reaches can ea
 
 ## At which level you use it
 
-| You have                                    | You do                                                                                               |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| a crowd (`createCrowdSystem`)               | nothing: they walk and stand by themselves; a member's `focus` is a movement by its name             |
-| a film's people (`createFigurePose`)        | `motion.startAct(actor, 'bow')`                                                                      |
-| a skeleton of your own                      | `createMovement(name, { skeleton, bones })` (`motion/movement.js`)                                   |
-| a movement that the engine does not have    | `defineKind('movement', name, row)`, and then any of the three above                                 |
-| one step, one pose or one reach and no more | `createBodyWalk` (`motion/body-walk.js`), `motion/body-poses.js`, `reachTo` (`motion/body-reach.js`) |
+| You have                                    | You do                                                                                                                       |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| a crowd (`createCrowdSystem`)               | nothing: they walk and stand by themselves; a member's `focus` is a movement by its name                                     |
+| a film's people (`createFigurePose`)        | `motion.startAct(actor, 'bow')`                                                                                              |
+| a skeleton of your own                      | `createMovement(name, { skeleton, bones })` (`motion/people/movement.js`)                                                    |
+| a movement that the engine does not have    | `defineKind('movement', name, row)`, and then any of the three above                                                         |
+| one step, one pose or one reach and no more | `createBodyWalk` (`motion/walking/body-walk.js`), `motion/walking/body-poses.js`, `reachTo` (`motion/walking/body-reach.js`) |
 
 ## The smallest call
 
 ```js
 import * as THREE from 'three';
-import { jointsOf, skeletonOf } from 'roamwright/geometry/skeleton.js';
-import { createMovement } from 'roamwright/motion/movement.js';
+import { jointsOf, skeletonOf } from 'roamwright/geometry/bodies/skeleton.js';
+import { createMovement } from 'roamwright/motion/people/movement.js';
 
 const figure = new THREE.Group(),
   skeleton = skeletonOf({ high: 3, arm: 1.3 }), // three metres high, with long arms
@@ -58,7 +58,7 @@ If your bones have names of their own, say so with `named`: `skeletonOf({ named:
 | `hand`     | the hand that reaches; left out, the nearer one                                                               |
 | `arms`     | which pair of arms reaches, where there are more                                                              |
 
-The movements are `walk`, `run`, `stand`, `sit`, `ground`, `kneel`, `ride`, `hang`, `fall` and `reach`, and every act of a film: `bow`, `beckon`, `cheer` and the others in `motion/figure-acts.js`.
+The movements are `walk`, `run`, `stand`, `sit`, `ground`, `kneel`, `ride`, `hang`, `fall` and `reach`, and every act of a film: `bow`, `beckon`, `cheer` and the others in `motion/people/figure-acts.js`.
 
 ## A movement of your own
 
@@ -66,7 +66,7 @@ One that is done once is a table of moments, as in [Make a new kind](make-a-new-
 
 ```js
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
-import { createMovement } from 'roamwright/motion/movement.js';
+import { createMovement } from 'roamwright/motion/people/movement.js';
 
 defineKind('movement', 'flap', {
   title: 'Flap the arms',

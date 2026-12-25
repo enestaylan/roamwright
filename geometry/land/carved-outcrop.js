@@ -6,7 +6,7 @@
 
 import { TAU } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /**
  * Raise a closed elliptical outcrop around the origin, front toward +z.
@@ -15,7 +15,7 @@ import { sampleSurface } from '../sampled-surface.js';
  * is an elliptical ridge (positive) or gouge at normalized face coordinates.
  * Colour is linear RGB. Noise(x,y) is a smooth seeded value in [0,1].
  *
- * @param {import('../builder.js').GB} builder The builder it goes into.
+ * @param {import('../builder/builder.js').GB} builder The builder it goes into.
  * @param {object} o
  * @param {number[]} o.colour Linear colour.
  * @param {(x: number, y: number) => number} o.noise Smooth noise, 0 to 1.

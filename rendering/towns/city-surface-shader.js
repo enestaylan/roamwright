@@ -1,10 +1,10 @@
 /**
  * The shader text that tells the surfaces of a town of today apart: brick, stone, concrete, render, metal, asphalt, slabs, setts, paint
- * and the rest, each worked out in metres from the numbers its corners carry (`geometry/city-surface.js`).
+ * and the rest, each worked out in metres from the numbers its corners carry (`geometry/builder/city-surface.js`).
  * @module
  */
 
-import { SURFACE } from '../../geometry/city-surface.js';
+import { SURFACE } from '../../geometry/builder/city-surface.js';
 
 const is = name => `kind == ${SURFACE[name]}`;
 

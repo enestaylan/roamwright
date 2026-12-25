@@ -23,7 +23,7 @@ import { childrenAddedTo, createBuildVeil } from '../../runtime/loading/lazy-set
  * @param {(land: object) => void} showNear Shows each near group within its range of the camera.
  * @returns {{ shown: object[], warmed: () => void, show: () => void }}
  */
-export function holdBack(land, made, nearGroups, showNear) {
+function holdBack(land, made, nearGroups, showNear) {
   const hidden = [],
     lods = [];
   for (const { group } of nearGroups) if (group && !group.isMesh) group.visible = true;

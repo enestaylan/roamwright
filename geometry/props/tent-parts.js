@@ -7,9 +7,9 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart } from '../assemble.js';
-import { catenaryCanvas, contactShadowSkirt } from '../catenary-canvas.js';
-import { C, TRS, createUnitShapes, stick } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { catenaryCanvas, contactShadowSkirt } from '../cloth/catenary-canvas.js';
+import { C, TRS, createUnitShapes, stick } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 
 const CLOTH = 0.03, // metres: how thick a wall of it is drawn

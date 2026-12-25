@@ -23,10 +23,10 @@
  */
 import * as THREE from 'three';
 import { checkHomes, homeOutlines, nearestOnRoads, planHomes } from '../../geometry/towns/home-rows.js';
-import { addHouses } from '../../motion/house-solids.js';
-import { createSpaces } from '../../motion/spaces.js';
-import { checkPeople } from '../../motion/people-rows.js';
-import { createWalkAndFly } from '../../motion/walk-and-fly.js';
+import { addHouses } from '../../motion/solids/house-solids.js';
+import { createSpaces } from '../../motion/solids/spaces.js';
+import { checkPeople } from '../../motion/towns/people-rows.js';
+import { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
 import { checkRows, checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';

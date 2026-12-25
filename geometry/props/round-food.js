@@ -12,8 +12,8 @@
  * @need a fruit, an onion, an egg or a roll of my own, or a ball of clay
  * @module
  */
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { timber } from './timber.js';
 import { turned } from './turned.js';

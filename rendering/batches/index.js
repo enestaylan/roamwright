@@ -6,7 +6,7 @@ export { scatterInstances, scatterTreeGrove, scatterTrees, scatterTussocks } fro
 export { bakeTreeImpostorRow } from './tree-impostor-row.js';
 export { createTreeImpostorAtlas, treeImpostorAtlasBakedBy, treeImpostorAtlasOfRows } from './tree-impostor-atlas.js';
 export { batchCells, reserveCellBatch } from './cell-batch.js';
-export { createSetRaise, holdBack } from './set-raise.js';
+export { createSetRaise } from './set-raise.js';
 export { createEyeOrigin } from './eye-origin.js';
 export { createPaddedFrustum } from './cell-lod-frustum.js';
 export { createInstanceWindow, farFormGeometry } from './instance-window.js';

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { RIVERSIDE_PALETTE, createRiversideKit } from '../geometry/towns/riverside-kit.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 const shapes = createUnitShapes();

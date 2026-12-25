@@ -174,7 +174,7 @@ test('after a merge, a file both sides changed keeps the edits of both, and a tr
   copyFileSync(fileURLToPath(new URL('./moved-paths.mjs', import.meta.url)), join(engine, 'scripts/moved-paths.mjs'));
   if (git('init', '-q', '-b', 'main').status !== 0) return t.skip('git does not run here');
   put('geometry/index.js', '');
-  put('geometry/rod.js', '// a rod\n');
+  put('geometry/shapes/rod.js', '// a rod\n');
   put('geometry/mound.js', '// a mound\n');
   put('geometry/house.js', `import './mound.js';\n${body}// high\n`);
   put('geometry/shed.js', `import './mound.js';\n${body}// high\n`);

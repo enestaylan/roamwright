@@ -75,11 +75,11 @@ sun.position.set(-40, 60, 30);
 
 ## A visitor who walks and flies, on a desk and on a phone
 
-`createWalkAndFly` of `motion/walk-and-fly.js`. Going about a world in the first person, ready made: the player (`motion/player.js`) and the bindings (`runtime/visitor/world-controls.js`) joined, on foot or on the wing. W A S D or the arrows go, the mouse looks, Shift goes faster, F or Space twice changes between flying and walking, Space jumps or rises, Q sinks, Esc or a double click frees the mouse; on a touch screen a stick comes up under the left thumb; one button takes off and rises, another sinks and, at the ground, lands. `createKeyGuide` tells these keys on the page.
+`createWalkAndFly` of `motion/visitor/walk-and-fly.js`. Going about a world in the first person, ready made: the player (`motion/visitor/player.js`) and the bindings (`runtime/visitor/world-controls.js`) joined, on foot or on the wing. W A S D or the arrows go, the mouse looks, Shift goes faster, F or Space twice changes between flying and walking, Space jumps or rises, Q sinks, Esc or a double click frees the mouse; on a touch screen a stick comes up under the left thumb; one button takes off and rises, another sinks and, at the ground, lands. `createKeyGuide` tells these keys on the page.
 
 ```js
-import { createSpaces } from 'roamwright';
-import { createWalkAndFly } from 'roamwright/motion/walk-and-fly.js';
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createWalkAndFly } from 'roamwright/motion/visitor/walk-and-fly.js';
 import { createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
 
 const spaces = createSpaces({ id: 'town', flyable: true, ground: (x, z) => 0, bound: 400 });
@@ -169,10 +169,10 @@ films.update(1 / 60); // each frame, after the visitor's
 
 ## Ground to stand on, decks, walls and the edge of the world
 
-`createSpaces` of `motion/spaces.js`. Keep terrain heights, raised decks and collision queries together for each space the player can enter.
+`createSpaces` of `motion/solids/spaces.js`. Keep terrain heights, raised decks and collision queries together for each space the player can enter.
 
 ```js
-import { createSpaces } from 'roamwright/motion/spaces.js';
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
 
 const spaces = createSpaces({ id: 'valley', flyable: true, ground: (x, z) => 0, bound: 400 });
 spaces.space.ground(10, 20); // metres
@@ -182,11 +182,11 @@ spaces.space.ground(10, 20); // metres
 
 ## Houses that nobody walks or flies through
 
-`addHouses` of `motion/house-solids.js`. Houses that hold whoever goes about among them, from their footprints alone: a flyer is stopped at their walls and set on their roofs, and a walker walks round them, or over the roof they came down on.
+`addHouses` of `motion/solids/house-solids.js`. Houses that hold whoever goes about among them, from their footprints alone: a flyer is stopped at their walls and set on their roofs, and a walker walks round them, or over the roof they came down on.
 
 ```js
-import { createSpaces } from 'roamwright';
-import { addHouses } from 'roamwright/motion/house-solids.js';
+import { addHouses } from 'roamwright/motion/solids/house-solids.js';
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
 
 const spaces = createSpaces({ id: 'valley' });
 const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], y0: 0, y1: 7 }]);
@@ -196,10 +196,10 @@ const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], 
 
 ## One wind for the trees, the sails and the smoke
 
-`createWind` of `motion/wind.js`. Share the same horizontal wind between simulation code and shader effects.
+`createWind` of `motion/weather/wind.js`. Share the same horizontal wind between simulation code and shader effects.
 
 ```js
-import { createWind } from 'roamwright/motion/wind.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
 
 const { wind, uniforms, update } = createWind({ speed: 1.5, direction: 0.4 });
 update(seconds, 0); // once a frame; `uniforms` go into any material that sways
@@ -274,12 +274,12 @@ sunMoon(0.5, 3, 0, sun, moon); // noon of the third day: `sun` points up
 
 ## Weather that comes and goes
 
-`createWeather` of `motion/weather.js`. Advance regional rain, dampness, dust and dawn mist for a world clock.
+`createWeather` of `motion/weather/weather.js`. Advance regional rain, dampness, dust and dawn mist for a world clock.
 
 ```js
 import { mulberry32 } from 'roamwright';
-import { createWeather } from 'roamwright/motion/weather.js';
-import { createWind } from 'roamwright/motion/wind.js';
+import { createWeather } from 'roamwright/motion/weather/weather.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
 
 const updateWeather = createWeather({ random: mulberry32(42) });
 const wind = createWind({ speed: 3 });

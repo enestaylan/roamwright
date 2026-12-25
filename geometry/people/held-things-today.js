@@ -1,16 +1,16 @@
 /**
- * What people of today hold as they go, made to be held (motion/held-things.js): a paper cup, an umbrella up or furled, a stick, a child's carriage,
+ * What people of today hold as they go, made to be held (motion/crowds/held-things.js): a paper cup, an umbrella up or furled, a stick, a child's carriage,
  * a dog's lead. What goes with a hand is made in the hand that hangs at the side, what stands by itself about its own origin on the bone for that.
  * @module
  */
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { lerp, TAU } from '../../math/numbers/scalar.js';
-import { gripOf } from '../../motion/arm-to-place.js';
-import { FOREARM, HAND_L, HAND_R, SHOULDERS, UPPER_ARM } from '../figure-bones.js';
-import { THING, THING_GRIPS, THING_SIZES } from '../../motion/held-things.js';
+import { gripOf } from '../../motion/people/arm-to-place.js';
+import { FOREARM, HAND_L, HAND_R, SHOULDERS, UPPER_ARM } from '../bodies/figure-bones.js';
+import { THING, THING_GRIPS, THING_SIZES } from '../../motion/crowds/held-things.js';
 import { loft } from './figure-sculpt.js';
-import { C, TRS, stick } from '../primitives.js';
+import { C, TRS, stick } from '../builder/primitives.js';
 
 // Where what a hanging hand closes on is: how far in from the shoulder's joint, and how high.
 const grippedAt = thing => {

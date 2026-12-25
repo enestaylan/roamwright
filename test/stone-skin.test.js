@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
-import { STAIN_SKIN_DEFAULTS, stainSkin, stainTowerFaces, stainWallFaces, stainWallNearPoints } from '../geometry/stone-skin.js';
+import { GB } from '../geometry/builder/builder.js';
+import { STAIN_SKIN_DEFAULTS, stainSkin, stainTowerFaces, stainWallFaces, stainWallNearPoints } from '../geometry/stones/stone-skin.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 test('stainSkin builds a subdivided skin matching face normal and fade options', () => {

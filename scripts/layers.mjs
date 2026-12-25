@@ -2,7 +2,7 @@
 // Callers supply the ordered layer table and JS parser (`acorn.parse`) so Roamwright remains independent of both any world's
 // folder layout and external parser packages. Run directly (`node scripts/layers.mjs`), it checks Roamwright's own modules
 // for import cycles, for a folder that imports from one above it, for a folder within one of them that takes from one it may not, for
-// a module that stands in no folder, and for one that is nothing but a re-export.
+// a module that stands in no folder, for one that is nothing but a re-export, and for a name that two modules give at once.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -173,6 +173,57 @@ const looseModules = (files, foldered) =>
     .filter(file => foldered.includes(dirname(file)) && basename(file) !== 'index.js')
     .map(file => `${file}: stands loose in ${dirname(file)}/; put it in the folder of its subject`);
 
+// What a module gives: each name with the module it comes from and its name there, and the modules it passes on whole.
+function givenBy(root, file, { body }) {
+  const names = new Map(),
+    whole = [],
+    taken = new Map(),
+    sourceOfNode = node => slashes(targetOf(root, file, node) ?? sourceOf(node.source));
+  for (const node of body)
+    if (node.type === 'ImportDeclaration')
+      for (const { imported, local } of node.specifiers ?? [])
+        if (imported) taken.set(local.name, { from: sourceOfNode(node), as: nameOf(imported) });
+  for (const node of body) {
+    if (node.type === 'ExportAllDeclaration' && !node.exported) whole.push(sourceOfNode(node));
+    if (node.type !== 'ExportNamedDeclaration') continue;
+    for (const { exported, local } of node.specifiers ?? []) {
+      const own = taken.get(local.name) ?? { from: file, as: local.name };
+      names.set(nameOf(exported), node.source ? { from: sourceOfNode(node), as: nameOf(local) } : own);
+    }
+    const { id, declarations = [] } = node.declaration ?? {};
+    for (const made of [id, ...declarations.map(({ id: own }) => own)]) if (made?.name) names.set(made.name, { from: file, as: made.name });
+  }
+  return { names, whole };
+}
+
+// One line for each name that two modules give to an index which passes both on whole: JavaScript then gives it from neither, and says nothing.
+function namesGivenTwice(given) {
+  const problems = [],
+    reached = new Map();
+  // the module that makes what a name stands for, through all that pass it on
+  const makerOf = ({ from, as }) => {
+    const next = given.get(from)?.names.get(as);
+    return next && next.from !== from ? makerOf(next) : `${from} ${as}`;
+  };
+  const allOf = file => {
+    if (reached.has(file)) return reached.get(file);
+    const all = new Map();
+    reached.set(file, all);
+    const { names = new Map(), whole = [] } = given.get(file) ?? {};
+    for (const below of whole)
+      for (const [name, maker] of allOf(below)) {
+        const other = all.get(name) ?? maker;
+        if (other !== maker && !names.has(name))
+          problems.push(`${file}: ${name} is given by ${other.split(' ')[0]} and by ${maker.split(' ')[0]}, so by neither; name one anew`);
+        all.set(name, maker);
+      }
+    for (const [name, way] of names) all.set(name, makerOf(way));
+    return all;
+  };
+  for (const file of given.keys()) allOf(file);
+  return problems;
+}
+
 /**
  * Folders in their order, as `families` of {@link checkImportCycles}: each may take from those before it.
  *
@@ -184,8 +235,8 @@ export const familiesInOrder = (whole, order) =>
   Object.fromEntries(order.map((name, i) => [`${whole}/${name}`, order.slice(0, i).map(below => `${whole}/${below}`)]));
 
 /**
- * Checks that no module under the given files and folders of `root` imports another in a cycle, and that none but an `index.js` only
- * passes on what others hold, and reports each one. A cycle
+ * Checks that no module under the given files and folders of `root` imports another in a cycle, that none but an `index.js` only
+ * passes on what others hold, and that no index passes on two modules which give the same name, and reports each one. A cycle
  * is made of static imports and re-exports: a lazy `import()` is not an edge, being how a cycle is broken. For a source tree
  * that has no layer table, as Roamwright's own; a world's tree has {@link checkLayers}.
  *
@@ -206,19 +257,26 @@ export const familiesInOrder = (whole, order) =>
 export function checkImportCycles(root, { parse, entries, allowCycles = [], floors = {}, allowUp = [], families = {}, foldered = [] }) {
   const files = modulesUnder(root, entries),
     known = new Set(files),
-    edges = new Map(files.map(file => [slashes(file), []]));
+    edges = new Map(files.map(file => [slashes(file), []])),
+    given = new Map();
   const problems = [];
   for (const file of files) {
     const program = parseModule(root, file, parse, problems);
     if (!program) continue;
     problems.push(...passingOn(file, program));
+    given.set(slashes(file), givenBy(root, slashes(file), program));
     for (const node of walkAstNodes(program)) {
       if (!MODULE_DECLARATIONS.has(node.type) || node.type === 'ImportExpression') continue;
       const target = targetOf(root, file, node);
       if (target !== null && known.has(target)) edges.get(slashes(file)).push({ to: slashes(target), line: node.loc.start.line });
     }
   }
-  problems.push(...upwardImports(edges, { floors, allowUp }), ...strayImports(edges, families), ...looseModules(files, foldered));
+  problems.push(
+    ...upwardImports(edges, { floors, allowUp }),
+    ...strayImports(edges, families),
+    ...looseModules(files, foldered),
+    ...namesGivenTwice(given),
+  );
   const cycles = importCycles([...edges.keys()], edges);
   problems.push(...cycleProblems(cycles, edges, allowCycles));
   return { count: files.length, problems, cycles };
@@ -329,22 +387,30 @@ export function checkLayers(
 // side by side and import one another; no cycle is allowed, and no import from a floor above.
 const ENGINE_ENTRIES = ['index.js', 'geometry', 'math', 'motion', 'rendering', 'runtime', 'examples'];
 const ENGINE_FLOORS = { math: 0, runtime: 1, geometry: 2, motion: 2, rendering: 3, examples: 4 };
-// The folders within them, and which of the others each may take from: in geometry/ what stands on the ground knows the ground, never the
-// other way; in the rest each may take from those before it.
-const ENGINE_FAMILIES = {
-  'geometry/animals': [],
-  'geometry/land': [],
+// The folders within them, and which of the others each may take from. In geometry/ the first seven serve all, each those after it; of the
+// subjects, what stands on the ground knows the ground, never the other way. In the rest each may take from those before it.
+const SERVES_ALL = ['bodies', 'meshes', 'stones', 'builder', 'shapes', 'cloth', 'ground'];
+const GEOMETRY_SUBJECTS = {
+  animals: [],
+  land: [],
   // a windlass and a ram's wheels are a cart's joinery, and a crane lifts sacks
-  'geometry/machines': ['geometry/props', 'geometry/vehicles'],
-  'geometry/people': ['geometry/props'], // they hold and wear things
-  'geometry/plants': [],
+  machines: ['props', 'vehicles'],
+  people: ['props'], // they hold and wear things
+  plants: [],
   // a cart that stands about loaded is a prop made of a vehicle's kind; a vehicle knows nothing of props
-  'geometry/props': ['geometry/vehicles'],
-  'geometry/ships': [],
-  'geometry/vehicles': ['geometry/people'],
-  'geometry/rooms': ['geometry/land', 'geometry/props'],
-  'geometry/towns': ['geometry/land', 'geometry/people', 'geometry/plants', 'geometry/props', 'geometry/ships'],
-  'geometry/maps': ['geometry/land', 'geometry/towns'],
+  props: ['vehicles'],
+  ships: [],
+  vehicles: ['people'],
+  rooms: ['land', 'props'],
+  towns: ['land', 'people', 'plants', 'props', 'ships'],
+  maps: ['land', 'towns'],
+};
+const inGeometry = name => `geometry/${name}`;
+const ENGINE_FAMILIES = {
+  ...familiesInOrder('geometry', SERVES_ALL),
+  ...Object.fromEntries(
+    Object.entries(GEOMETRY_SUBJECTS).map(([name, others]) => [inGeometry(name), [...SERVES_ALL, ...others].map(inGeometry)]),
+  ),
   ...familiesInOrder('math', ['numbers', 'plane', 'people', 'land', 'light', 'textures']),
   ...familiesInOrder('runtime', [
     'kinds',
@@ -361,6 +427,26 @@ const ENGINE_FAMILIES = {
     'towns',
     'films',
     'visitor',
+  ]),
+  ...familiesInOrder('motion', [
+    'physics',
+    'weather',
+    'solids',
+    'bodies',
+    'visitor',
+    'machines',
+    'vehicles',
+    'ships',
+    'animals',
+    'walking',
+    'fights',
+    'people',
+    'rooms',
+    'crowds',
+    'troops',
+    'herds',
+    'towns',
+    'films',
   ]),
   ...familiesInOrder('rendering', [
     'gpu',
@@ -394,7 +480,7 @@ const ENGINE_FAMILIES = {
     'world',
   ]),
 };
-const ENGINE_FOLDERED = ['math', 'runtime', 'rendering'];
+const ENGINE_FOLDERED = ['math', 'runtime', 'geometry', 'motion', 'rendering'];
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const { parse } = await import('acorn');

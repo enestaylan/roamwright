@@ -17,10 +17,10 @@
 import * as THREE from 'three';
 import { fitHead } from '../../geometry/people/head-fit.js';
 import { headMesh } from '../../geometry/people/head-mesh.js';
-import { geometryOf } from '../../geometry/geometry-view.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { lidShare } from '../../geometry/people/person-eyes.js';
 import { growPersonHair, rootsOf } from '../../geometry/people/person-hair.js';
-import { C } from '../../geometry/primitives.js';
+import { C } from '../../geometry/builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { showHair } from './figure-near-skins.js';
 import { createSurfaceMaterialFactory } from '../materials/surface-material.js';

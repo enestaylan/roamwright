@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createCrowdAlarms } from '../motion/crowd-alarms.js';
-import { createWalkFit, easeHeading, followRoutine } from '../motion/crowd-routine.js';
+import { createCrowdAlarms } from '../motion/crowds/crowd-alarms.js';
+import { createWalkFit, easeHeading, followRoutine } from '../motion/crowds/crowd-routine.js';
 import { detailLevel } from '../runtime/frames/detail-range.js';
-import { createSpaces } from '../motion/spaces.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 import { createLightBudget, createShadowRedraw } from '../rendering/light/light-budget.js';
 import { createParticleEmitters, shakeOffset } from '../rendering/effects/particle-emitters.js';
 import { createFlock } from '../rendering/animals/flocks.js';

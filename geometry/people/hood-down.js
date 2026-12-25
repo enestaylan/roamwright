@@ -5,7 +5,7 @@
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { clothAbout } from './folded-collar.js';
-import { garmentTag, KIND } from '../garment-tags.js';
+import { garmentTag, KIND } from '../bodies/garment-tags.js';
 import { addSheet } from './laid-sheet.js';
 import { liesOver } from './lies-over.js';
 import { neckLine } from './neck-line.js';

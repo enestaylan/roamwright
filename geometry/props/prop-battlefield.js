@@ -8,8 +8,8 @@
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, TRS, stick } from '../primitives.js';
-import { createSculptor } from '../sculpt.js';
+import { C, TRS, stick } from '../builder/primitives.js';
+import { createSculptor } from '../shapes/sculpt.js';
 
 /**
  * The battlefield props, bound to a world's shapes and sculptor.

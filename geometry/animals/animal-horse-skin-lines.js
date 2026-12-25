@@ -9,7 +9,7 @@ import { unit } from '../../math/numbers/vectors.js';
 import { onSkin } from './creature-drape.js';
 import { drawStrand } from './creature-hair.js';
 import { joinRows, seatCorners, shadeRows, skinSeeker } from './creature-patch.js';
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 
 const ROUND = [-1, -0.5, 0, 0.5, 1], // a vein's section from side to side,
   RISE = [-0.7, 0.55, 1, 0.55, -0.7], // and how high it stands there, as a share of its height
@@ -67,7 +67,7 @@ function along(line, u) {
 /**
  * The veins that stand out on a horse's face and legs under thin skin.
  *
- * @param {import('../builder.js').GB} builder The horse being built, its frame in withers heights.
+ * @param {import('../builder/builder.js').GB} builder The horse being built, its frame in withers heights.
  * @param {object} options
  * @param {object} options.field The body's field.
  * @param {Function} options.head The head's frame (`headFrame`).
@@ -110,7 +110,7 @@ function* veins(builder, { field, head, size, skin, much }) {
 /**
  * Whiskers: few, stiff and dark, out of the lips, the chin and under the nostrils, none in step with another.
  *
- * @param {import('../builder.js').GB} builder The horse being built, its frame in withers heights.
+ * @param {import('../builder/builder.js').GB} builder The horse being built, its frame in withers heights.
  * @param {object} field The body's field.
  * @param {Function} head The head's frame (`headFrame`).
  * @param {number} k The head's size.

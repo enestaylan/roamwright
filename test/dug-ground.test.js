@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { boardSteps, gangplank } from '../geometry/props/boarding-parts.js';
 import { standing, underOf } from '../geometry/props/craft.js';
 import { craterRim, earthBank, holeMouth } from '../geometry/towns/earthwork-parts.js';

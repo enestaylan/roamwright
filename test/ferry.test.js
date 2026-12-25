@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CityFaces } from '../geometry/city-surface.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
 import { FERRY, LANDING, layFerry, layLanding } from '../geometry/vehicles/ferry.js';
-import { createFerryRun, FERRY_RUN } from '../motion/ferry-run.js';
+import { createFerryRun, FERRY_RUN } from '../motion/ships/ferry-run.js';
 
 const FRAME = { x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
 

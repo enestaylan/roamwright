@@ -5,7 +5,7 @@
  */
 
 import { mulberry32 } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { BOARDS, DRESS_SALT } from './window-dress.js';
 
 /**

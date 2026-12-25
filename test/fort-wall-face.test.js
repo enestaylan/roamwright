@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createCityFortification, createHouseKit, createNoise, createSpaces, createUnitShapes, mulberry32 } from '../index.js';
 import { FOOTING, isFaced, wallFace } from '../geometry/towns/fort-wall-face.js';
 import { townFrame } from '../geometry/towns/land-town-ground.js';
-import { C } from '../geometry/primitives.js';
+import { C } from '../geometry/builder/primitives.js';
 
 const shapes = createUnitShapes();
 const houseKit = createHouseKit({ shapes });

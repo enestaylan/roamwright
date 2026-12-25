@@ -199,7 +199,7 @@ The comment over each part, in `creature-parts.js`, `creature-wings.js` and `cre
 
 ## How it moves
 
-Nothing need be said: the legs, whatever their count, step in a wave from the hindmost on, and their stride comes from their length and from how fast the beast goes. A row's `moves` changes how: `stride`, `lift`, `sway`, `crouch`, `rear` and the others of `LimbedManner` (`motion/limbed-pose.js`).
+Nothing need be said: the legs, whatever their count, step in a wave from the hindmost on, and their stride comes from their length and from how fast the beast goes. A row's `moves` changes how: `stride`, `lift`, `sway`, `crouch`, `rear` and the others of `LimbedManner` (`motion/animals/limbed-pose.js`).
 
 What it does is the second word of `move`:
 

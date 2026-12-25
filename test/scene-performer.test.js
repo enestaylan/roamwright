@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createScenePerformer } from '../motion/scene-performer.js';
+import { createScenePerformer } from '../motion/films/scene-performer.js';
 import { isSceneSeat, sceneSeat } from '../runtime/films/scene-script.js';
 
 // A world that writes down whatever it is told, with two people in it.

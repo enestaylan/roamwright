@@ -19,9 +19,9 @@
  * @module
  */
 import { CylinderGeometry } from 'three';
-import { definePart, inFrame } from '../assemble.js';
-import { C, TRS } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { C, TRS } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { facePut, ROUND_TOWER } from './house-kit-frame.js';
 import { roundTowerOpenings, towerOpenings } from './drum-openings.js';
 
@@ -43,7 +43,7 @@ const DOME_RISE = 0.9, // a dome's height, a share of its radius
  * @param {object} [more] How `wide` and `deep` it is there, and whatever else the next part is to know.
  * @param {number} [turn=0] Radians about the upright.
  * @param {number} [rake=0] Radians that its way out is tipped up.
- * @returns {import('../assemble.js').Joint}
+ * @returns {import('../builder/assemble.js').Joint}
  */
 export function uprightJoint({ at, bone }, [x, y, z], more = {}, turn = 0, rake = 0) {
   const frame = TRS(x, y, z, 1, 1, 1, turn, -rake).clone();

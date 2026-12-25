@@ -8,7 +8,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { TRS as defaultTransform, defaultUnitShapes } from '../primitives.js';
+import { TRS as defaultTransform, defaultUnitShapes } from '../builder/primitives.js';
 
 /**
  * One drum of a column, from the foot up.

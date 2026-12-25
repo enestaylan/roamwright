@@ -5,7 +5,7 @@
  * ```js
  * import { InstancedMesh, MeshStandardMaterial } from 'three';
  * import { createUnitShapes } from 'roamwright';
- * import { griddedPlaces } from 'roamwright/geometry/scattered-places.js';
+ * import { griddedPlaces } from 'roamwright/geometry/ground/scattered-places.js';
  * import { standCopies } from 'roamwright/rendering/batches/stand-copies.js';
  *
  * const places = griddedPlaces({ columns: 6, rows: 4, apart: [12, 12] }).map(({ x, z, turn, share }) => ({ x, z, turn, size: [1, 1 + share, 1] }));

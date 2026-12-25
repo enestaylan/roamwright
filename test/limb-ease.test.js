@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { LIMB_EASE, createLimbEase } from '../motion/limb-ease.js';
+import { LIMB_EASE, createLimbEase } from '../motion/bodies/limb-ease.js';
 
 const DT = 1 / 60;
 

@@ -15,7 +15,7 @@
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 
 const UP = new Vector3(0, 1, 0),
   ABOUT = 0.6, // metres to either side of a place that its slope is read over

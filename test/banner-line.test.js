@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BANNER_LINE, bannersAlong, lampBanner, sagPoints } from '../geometry/banner-line.js';
+import { BANNER_LINE, bannersAlong, lampBanner, sagPoints } from '../geometry/cloth/banner-line.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 test('a sagging line ends at its two ends and hangs lowest at mid-span by its sag', () => {

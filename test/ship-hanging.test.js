@@ -3,7 +3,7 @@ import test from 'node:test';
 import { SHIP_PRESETS } from '../geometry/ships/ship-presets.js';
 import { createShipKit } from '../geometry/ships/ship-kit.js';
 import { createShipMeshes, stationShip } from '../rendering/ships/ship-meshes.js';
-import { pendulumLag, pendulumSwing } from '../motion/ship-hanging.js';
+import { pendulumLag, pendulumSwing } from '../motion/ships/ship-hanging.js';
 
 test('pendulum phase lag and time lag increase monotonically with hanging length', () => {
   const rollFreq = 1.0; // rad/s (~6.3 s roll period)

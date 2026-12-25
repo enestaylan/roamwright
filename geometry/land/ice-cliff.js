@@ -7,8 +7,8 @@
  */
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { defaultRockHash as defaultHash } from '../creased-sheet.js';
-import { defaultValueNoise } from '../defaults.js';
+import { defaultRockHash as defaultHash } from '../shapes/creased-sheet.js';
+import { defaultValueNoise } from '../builder/defaults.js';
 import { jointed } from './strata-rocks.js';
 
 /** Default dimensions, shard cell size, clear-window patch, plug cavity and veil depths (metres). */
@@ -41,7 +41,7 @@ const _n = [0, 0, 0];
  * Emit one flat-shaded triangle `(first, second, third)` (in local coordinates offset by `origin`) with per-vertex
  * linear RGB / skin channels `(toneA, toneB, toneC)`.
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - World origin offset `{ x, z }`.
  * @param {number[]} first - First vertex `[x, y, z]`.
  * @param {number[]} second - Second vertex `[x, y, z]`.
@@ -99,7 +99,7 @@ export function computeGridNormals(grid) {
 /**
  * Emit the two smooth-shaded triangles of cell `(i, r)` from a normal-populated column-major `grid`.
  *
- * @param {Pick<import('../builder.js').GB, 'raw'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'raw'>} builder - Destination geometry builder.
  * @param {{ x: number, z: number }} origin - World origin offset `{ x, z }`.
  * @param {Array<Array<[number[], number[], number[]]>>} grid - Normal-populated grid.
  * @param {number} i - Column index.

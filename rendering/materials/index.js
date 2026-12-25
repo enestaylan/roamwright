@@ -38,5 +38,5 @@ export { hairShown } from './person-strands.js';
 export { quarryGlass } from './quarry-glass.js';
 export { RETURNED_LIGHT_GLSL, layGroundGlow, setReturnedLight } from './returned-light.js';
 export { installShadowDepth, setAsShadowPass, shadowDepthFor } from './shadow-depth.js';
-export { isStill, markStill, stillCastersFor } from './still-casters.js';
+export { isStill, stillCastersFor } from './still-casters.js';
 export { createProjectedMaterial, projectedVaryings, surfaceRelief } from './surface-projection.js';

@@ -13,12 +13,12 @@
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 
 /**
  * Heaps it about the origin.
  *
- * @param {import('../builder.js').GeometryBuilder} builder
+ * @param {import('../builder/builder.js').GeometryBuilder} builder
  * @param {object} heap
  * @param {number} [heap.halves=64] - How many lie on it.
  * @param {[number, number]} [heap.reach=[0.95, 0.78]] - Metres from the middle to its edge, along x and along z.

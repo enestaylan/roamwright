@@ -14,8 +14,8 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { clothSheet, sewnOn, threads } from './cloth-sheet.js';
 import { standAt, underOf, within } from './craft.js';
 import { timber } from './timber.js';

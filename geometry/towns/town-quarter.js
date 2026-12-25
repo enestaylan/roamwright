@@ -5,9 +5,9 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
-import { GB } from '../builder.js';
-import { indexParts } from '../index-parts.js';
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { indexParts } from '../meshes/index-parts.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 import { sandDriftShape, streetDrifts } from './street-sand.js';
 
 /**

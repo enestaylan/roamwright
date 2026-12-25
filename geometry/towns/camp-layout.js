@@ -7,9 +7,9 @@
  */
 
 import { TAU } from '../../math/numbers/scalar.js';
-import { grazeHerd } from '../../motion/herd-graze.js';
-import { stander as makeStander } from '../../motion/crowd-stander.js';
-import { gatherKnots, seedAt } from '../../motion/crowd-gather.js';
+import { grazeHerd } from '../../motion/herds/herd-graze.js';
+import { stander as makeStander } from '../../motion/crowds/crowd-stander.js';
+import { gatherKnots, seedAt } from '../../motion/crowds/crowd-gather.js';
 import {
   CAMP_DEFAULTS,
   RAMPART_DEFAULTS,

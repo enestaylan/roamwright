@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { ROAD_TRAFFIC, createRoadTraffic } from '../../motion/road-traffic.js';
+import { ROAD_TRAFFIC, createRoadTraffic } from '../../motion/towns/road-traffic.js';
 
 /**
  * Default ox coat colours (sRGB hex) assigned randomly to draught teams pulling carts and wagons.

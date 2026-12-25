@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { BONE, LEGS } from '../motion/quadruped.js';
-import { HORSE_SCRATCH_SECONDS, HORSE_SHAKE_SECONDS, advanceHorsePath, poseHorseAction, standingAct } from '../motion/horse-action.js';
-import { createMountActions } from '../motion/mount-actions.js';
-import { horseUnderRider, standHorse } from '../motion/figure-mount.js';
-import { horsePose } from '../motion/animal-bearing.js';
-import { HorseFall } from '../motion/horse-fall.js';
+import { BONE, LEGS } from '../motion/animals/quadruped.js';
+import {
+  HORSE_SCRATCH_SECONDS,
+  HORSE_SHAKE_SECONDS,
+  advanceHorsePath,
+  poseHorseAction,
+  standingAct,
+} from '../motion/animals/horse-action.js';
+import { createMountActions } from '../motion/people/mount-actions.js';
+import { horseUnderRider, standHorse } from '../motion/people/figure-mount.js';
+import { horsePose } from '../motion/animals/animal-bearing.js';
+import { HorseFall } from '../motion/animals/horse-fall.js';
 import { rigHorseAtOnce } from '../rendering/animals/animal-horse-figure.js';
 
 const FRAME = 1 / 60;

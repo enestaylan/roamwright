@@ -18,8 +18,8 @@
  */
 import { Matrix4 } from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart, inFrame } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { IRON, spokes } from './fire-parts.js';
 import { timber } from './timber.js';

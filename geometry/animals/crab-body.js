@@ -5,7 +5,7 @@
  */
 
 import { HIDE, HideBuilder, PUPIL, blend, chain, legsOf, lerp, mottle, shade, sstep, walkingLegs } from './arthropod-parts.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const swap = ([x, y, z]) => [z, y, x];
 /** The walking legs, high at the knee, out to both sides; the pair before the last is the longest. */

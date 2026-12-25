@@ -1,11 +1,11 @@
 /**
- * The skin of a forearm or a shin that folds halfway down, bound to the joint there (motion/figure-folds.js hangs and moves it).
+ * The skin of a forearm or a shin that folds halfway down, bound to the joint there (motion/people/figure-folds.js hangs and moves it).
  *
  * @level part
  * @module
  */
 
-import { FOREARM, FORE_L, FORE_R, HIPS, SHANK, SHIN_L, SHIN_R, SHOULDERS, THIGH, UPPER_ARM } from '../figure-bones.js';
+import { FOREARM, FORE_L, FORE_R, HIPS, SHANK, SHIN_L, SHIN_R, SHOULDERS, THIGH, UPPER_ARM } from '../bodies/figure-bones.js';
 
 /**
  * The limbs that may fold between their joints: the bone, the height of its joint, its length (figure units). The main joints still solve

@@ -151,7 +151,7 @@ function seenInto(profile, thick, floor) {
 /**
  * Turns a profile round the upright through the origin.
  *
- * @param {import('../builder.js').GB} builder The builder of its stuff.
+ * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
  * @param {number[][]} profile `[radius, height, brightness (1)]` from the foot to the rim, metres. A point told twice is a sharp edge.
  * @param {object} shape
  * @param {number} [shape.sides=16] Faces round it.
@@ -193,7 +193,7 @@ export function turned(builder, profile, { sides = 16, flat = 1, drawn }, color)
 /**
  * Staves set round in a ring, each a little rounded, with the dark joints between them: the wall of a barrel, a bucket or a tankard.
  *
- * @param {import('../builder.js').GB} builder The builder of its wood.
+ * @param {import('../builder/builder.js').GB} builder The builder of its wood.
  * @param {number[][]} profile As `turned` takes it.
  * @param {object} shape
  * @param {number} [shape.staves=14] How many.
@@ -259,7 +259,7 @@ export function staved(builder, profile, { staves = 14, seed = 1, plain = false 
 /**
  * A rod bent along points: a handle, a hoop, a bail, the rim of a basket.
  *
- * @param {import('../builder.js').GB} builder The builder of its stuff.
+ * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
  * @param {number[][]} points Its middle, `[x, y, z]` metres, one after another.
  * @param {object} shape
  * @param {number} shape.thick Metres through it.

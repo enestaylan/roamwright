@@ -58,7 +58,7 @@ const MIDDLE = SAURIAN_BONES.slice(0, 13),
  * @property {import('./limbed-wing.js').LimbedWing[]} [wings] Pairs of wings beside its limbs, the foremost first.
  * @property {{ points?: number[][], plate?: number[][], bone: string | string[], k?: number, flat?: number, cut?: boolean }[]} [flesh] Masses of its own: a
  *   hump, a split breast, each a spindle through [x, y, z, radius]; or a `plate` that stands in the middle plane, stations as a trunk's without the bone.
- * @property {boolean} [legless] It has no legs and goes on its belly (motion/legless-pose.js).
+ * @property {boolean} [legless] It has no legs and goes on its belly (motion/animals/legless-pose.js).
  * @property {number} [brawn] How far its muscles stand out (1). @property {number} [fat] How far its ribs are covered, 0 to 1.
  * @property {import('./saurian-head.js').SaurianHead} head
  * @property {number} [gaunt] @property {number} [slack] As a saurian's.

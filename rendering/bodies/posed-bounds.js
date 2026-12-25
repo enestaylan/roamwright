@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-import { bindOf, unbindOf } from '../../motion/skin-about-mesh.js';
+import { bindOf, unbindOf } from '../../motion/bodies/skin-about-mesh.js';
 
 /** Metres, in the mesh's own measure, added round the fitted bounds for what a material moves in its vertex shader (cloth in the wind, a breath). */
 export const POSED_BOUNDS_MARGIN = 0.12;

@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { GeometryBuilder } from 'roamwright';
-import { assemble } from 'roamwright/geometry/assemble.js';
+import { assemble } from 'roamwright/geometry/builder/assemble.js';
 import { pouch, satchel } from 'roamwright/geometry/people/bag-parts.js';
 import { belt } from 'roamwright/geometry/people/belt-part.js';
 import { face } from 'roamwright/geometry/people/face-part.js';

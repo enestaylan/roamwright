@@ -5,7 +5,7 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { definePart } from 'roamwright/geometry/assemble.js';
+ * import { definePart } from 'roamwright/geometry/builder/assemble.js';
  * import { hull } from 'roamwright/geometry/ships/ship-hull.js';
  * import { buildShip } from 'roamwright/geometry/ships/ship-kinds.js';
  * import { aboard, shipUnder } from 'roamwright/geometry/ships/ship-vessel.js';
@@ -25,9 +25,9 @@
  */
 import { Matrix4 } from 'three';
 import { createHash } from '../../math/numbers/random.js';
-import { needed } from '../assemble.js';
-import { layFrame } from '../builder-frame.js';
-import { sailTag } from '../cloth-tags.js';
+import { needed } from '../builder/assemble.js';
+import { layFrame } from '../builder/builder-frame.js';
+import { sailTag } from '../cloth/cloth-tags.js';
 import { shipLines } from './ship-lines.js';
 
 /** The half turn between the way a part looks (+z ahead) and a ship's own frame (bow to -z); exact, so that two of them are none. */
@@ -213,7 +213,7 @@ export const shipOrGround = (own, reach) =>
  *
  * @param {object} parts Her builders; one with a `sailTag` of its own knows how they stand.
  * @param {Vessel} vessel The ship.
- * @returns {(give: number, way: number) => number} As `sailTag` (geometry/cloth-tags.js).
+ * @returns {(give: number, way: number) => number} As `sailTag` (geometry/cloth/cloth-tags.js).
  */
 export function canvasTag(parts, { frame }) {
   if (parts.sailTag || !frame) return parts.sailTag ?? sailTag;
@@ -229,7 +229,7 @@ export function canvasTag(parts, { frame }) {
  * @param {Vessel} vessel The ship.
  * @param {number[]} place [x, y, z] in her own frame, metres.
  * @param {object} [more] What else whoever stands there may ask: `wide`, the mast it is on.
- * @returns {import('../assemble.js').Joint & { ship: Vessel }} The joint.
+ * @returns {import('../builder/assemble.js').Joint & { ship: Vessel }} The joint.
  */
 export function jointAboard(vessel, [x, y, z], more) {
   const at = new Matrix4().makeTranslation(x, y, z).multiply(HALF_TURN);

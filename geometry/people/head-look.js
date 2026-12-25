@@ -7,7 +7,7 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { browsOf } from './face-hair.js';
 import { BEARDS, CUTS } from './hair-cuts.js';
 import { AGES } from './hand-part.js';

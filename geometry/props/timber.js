@@ -47,7 +47,7 @@ const unevenAt = (seed, i) => {
 /**
  * Lays one board, post or strap from one point to another.
  *
- * @param {import('../builder.js').GB} builder The builder of its stuff.
+ * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
  * @param {number[]} from The middle of one end, `[x, y, z]` metres.
  * @param {number[]} to The middle of the other.
  * @param {object} shape
@@ -152,7 +152,7 @@ export function timber(
 /**
  * A flat piece with any outline that nowhere bends inward: the seat of a stool, a plank cut to a round top, a slab of stone, a broken board.
  *
- * @param {import('../builder.js').GB} builder The builder of its stuff.
+ * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
  * @param {number[][]} outline Its corners from above, `[x, z]` metres, in the order that turns from +z to +x.
  * @param {object} shape
  * @param {number} shape.low The height of its underside, metres.

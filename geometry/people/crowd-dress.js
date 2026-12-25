@@ -10,13 +10,13 @@
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { CLOAK } from '../figure-bones.js';
-import { heldAt } from '../../motion/hand-grasp.js';
-import { GB } from '../builder.js';
+import { CLOAK } from '../bodies/figure-bones.js';
+import { heldAt } from '../../motion/people/hand-grasp.js';
+import { GB } from '../builder/builder.js';
 import { CROWD_ARMS, carriedInCrowd } from './crowd-arms.js';
 import { capFn, loft, sculptMesh } from './figure-sculpt.js';
-import { HANGS, KIND, garmentTag } from '../garment-tags.js';
-import { C, plainUnitShapes, stick, TRS } from '../primitives.js';
+import { HANGS, KIND, garmentTag } from '../bodies/garment-tags.js';
+import { C, plainUnitShapes, stick, TRS } from '../builder/primitives.js';
 import { CROWD_DYE } from './crowd-weld.js';
 
 const SATCHEL = { x: 0.215, z: 0.035 }; // metres right and forward of pelvis centre

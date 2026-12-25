@@ -10,10 +10,10 @@
 
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
-import { GB } from '../builder.js';
+import { GB } from '../builder/builder.js';
 import { createHouseKit } from './house-kit.js';
 import { gateFrame } from './land-town-ground.js';
-import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../primitives.js';
+import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../builder/primitives.js';
 import { addRoundTower, CITY_WALL } from './fort-parts.js';
 import { enclosureSide } from './fort-enclosure.js';
 import { wallFace } from './fort-wall-face.js';

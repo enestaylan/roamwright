@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { BURNED_QUAY, burnedPier, quayDebris } from '../geometry/towns/burned-quay.js';
 import { DRY_CONDUIT, conduitRun } from '../geometry/towns/dry-conduit.js';
-import { createFigureUnitShapes, createUnitShapes } from '../geometry/primitives.js';
+import { createFigureUnitShapes, createUnitShapes } from '../geometry/builder/primitives.js';
 import { FIELD_ARMS, strewArms } from '../geometry/props/prop-battlefield.js';
 import { SIEGE_WORKS, barricade, siegeLadder } from '../geometry/props/prop-siege.js';
 import { STEPPE_CAMP, createSteppeCampProps } from '../geometry/props/prop-steppe-camp.js';

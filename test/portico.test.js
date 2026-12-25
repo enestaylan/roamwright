@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { colonnade, columnStack, plainColumn } from '../geometry/towns/portico.js';
-import { C, plainUnitShapes } from '../geometry/primitives.js';
+import { C, plainUnitShapes } from '../geometry/builder/primitives.js';
 
 const shapes = plainUnitShapes();
 

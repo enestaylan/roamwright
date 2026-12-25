@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { HorseFall } from '../motion/horse-fall.js';
+import { HorseFall } from '../motion/animals/horse-fall.js';
 import { horseParts } from '../geometry/animals/animal-horse-body.js';
 import { HORSE_BUILDS, WITHERS, horseBuild } from '../geometry/animals/horse-breeds.js';
 import { EYE_TAG } from '../geometry/animals/animal-skin.js';
 import { EYE, headPlace, horseLandmarks } from '../geometry/animals/horse-landmarks.js';
-import { horsePose } from '../motion/animal-bearing.js';
-import { visitSkinnedVertices } from '../motion/skin-vertices.js';
+import { horsePose } from '../motion/animals/animal-bearing.js';
+import { visitSkinnedVertices } from '../motion/bodies/skin-vertices.js';
 import { rigHorseAtOnce } from '../rendering/animals/animal-horse-figure.js';
 
 const SKIN = [900, 4200, 14000]; // a horse's skin comes before its eyes, ears and hair: about this many triangles of it at each detail

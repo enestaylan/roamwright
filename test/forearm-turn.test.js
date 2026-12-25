@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Matrix4, Vector3 } from 'three';
-import { turnForearm } from '../motion/crowd-bones.js';
-import { FOREARM, FORE_R, HAND_R, SHOULDERS, UPPER_ARM } from '../geometry/figure-bones.js';
+import { turnForearm } from '../motion/crowds/crowd-bones.js';
+import { FOREARM, FORE_R, HAND_R, SHOULDERS, UPPER_ARM } from '../geometry/bodies/figure-bones.js';
 import { LOOK, people } from './figure-stage.js';
 
 // How far the thinnest place of the wrist is from its middle, by which way round, with the hand turned over by so much.

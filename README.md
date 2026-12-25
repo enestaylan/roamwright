@@ -86,7 +86,7 @@ renderer.render(scene, camera);
 - **[From map data to a world](docs/map-data.md):** a real place from its heights, shores, streets and house plans.
 - **[API reference](https://enestaylan.github.io/roamwright/docs/):** every function, with links to the source.
 
-Import modules by path, for example `roamwright/geometry/builder.js`, or the common ones from `roamwright`.
+Import modules by path, for example `roamwright/geometry/builder/builder.js`, or the common ones from `roamwright`.
 
 ![How Roamwright is put together: six levels, each built from the one below (matter, a part, a whole, a place, a world, a page), and worlds that may enter at any level](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/levels.svg)
 

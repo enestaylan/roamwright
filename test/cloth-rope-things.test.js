@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { CLOTH_BAND, CLOTH_HOLD } from '../geometry/cloth-tags.js';
-import { GB } from '../geometry/builder.js';
+import { CLOTH_BAND, CLOTH_HOLD } from '../geometry/cloth/cloth-tags.js';
+import { GB } from '../geometry/builder/builder.js';
 import { boundCloth, cover } from '../geometry/props/bound-cloth.js';
 import { CLOTH } from '../geometry/props/cloth-kinds.js';
 import { clothSheet, threads } from '../geometry/props/cloth-sheet.js';

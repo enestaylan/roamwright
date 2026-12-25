@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CrowdFigure } from '../motion/crowd-figure.js';
-import { headAtHalt } from '../motion/crowd-herd.js';
-import { followRoutine } from '../motion/crowd-routine.js';
-import { penFlocks } from '../motion/pen-flocks.js';
+import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
+import { headAtHalt } from '../motion/herds/crowd-herd.js';
+import { followRoutine } from '../motion/crowds/crowd-routine.js';
+import { penFlocks } from '../motion/herds/pen-flocks.js';
 import { registerCrowd } from '../rendering/people/crowd-register.js';
 
 const pen = (x, z, n) => ({

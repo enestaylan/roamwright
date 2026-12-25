@@ -8,8 +8,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { bridgeAxes } from './bridge-masonry.js';
-import { GB } from '../builder.js';
-import { C as defaultColor, TRS as defaultTransform, box as defaultBox } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { C as defaultColor, TRS as defaultTransform, box as defaultBox } from '../builder/primitives.js';
 
 /**
  * Default proportions (metres) and dressed-stone colour for a long many-arched river bridge ({@link buildArcadeBridge}).

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from '../math/numbers/random.js';
-import { createBodyAttention, BODY_ATTENTION } from '../motion/body-attention.js';
-import { createFigureGaze } from '../motion/figure-gaze.js';
-import { createFigureLocomotion } from '../motion/figure-locomotion.js';
-import { STAGE_EVENTS, createStageReactions } from '../motion/stage-reactions.js';
+import { createBodyAttention, BODY_ATTENTION } from '../motion/people/body-attention.js';
+import { createFigureGaze } from '../motion/people/figure-gaze.js';
+import { createFigureLocomotion } from '../motion/walking/figure-locomotion.js';
+import { STAGE_EVENTS, createStageReactions } from '../motion/people/stage-reactions.js';
 
 const FRAME = 1 / 60;
 const person = (x, z, yaw, seed = 0.5) => ({

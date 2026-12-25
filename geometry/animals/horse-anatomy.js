@@ -6,8 +6,8 @@
  */
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, BONES } from '../../motion/quadruped.js';
-import { createCreatureField } from '../creature-field.js';
+import { BONE, QUADRUPED_BONES } from '../../motion/animals/quadruped.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 import { EYE, NOSTRIL, dockLine, headFrame, horseLandmarks } from './horse-landmarks.js';
 import { foreLeg, hindLeg } from './horse-limbs.js';
 import { skull } from './horse-skull.js';
@@ -225,7 +225,7 @@ function horsePlan(build) {
   return {
     field,
     landmarks: A,
-    bones: BONES,
+    bones: QUADRUPED_BONES,
     mirror: mirrorBone,
     spacing: {
       x: x => (x < 0.12 ? 0.0085 : 0.011),

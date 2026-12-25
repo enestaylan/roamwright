@@ -7,7 +7,7 @@ import { clamp, lerp, TAU } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { BARKS } from './bark-atlas.js';
 import { shapeParts } from './foliage.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { gathered, hangLeaves, hangSpire, lookOut } from './tree-crown.js';
 import { boleNodes, crownLobes, forkNodes, growToLight, lightPoints, limbsOf, settle } from './tree-skeleton.js';
 import { whorlNodes } from './tree-whorls.js';

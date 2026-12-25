@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createMeleeReactions } from '../motion/melee-reactions.js';
+import { createMeleeReactions } from '../motion/fights/melee-reactions.js';
 
 test('bystanders near a blow flinch away from it, one thrown down kneels and gives way by degrees, a brace holds, and a cower ends by its clock', () => {
   let elapsed = 0;

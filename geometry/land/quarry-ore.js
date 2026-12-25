@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const ORE_TONES = [0x805941, 0x98664d, 0x6f4e40];
 const HOST_TONES = [0xb3a08b, 0x9e917d, 0xc3b39b];

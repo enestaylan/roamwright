@@ -20,11 +20,11 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
 import { bedPlant } from '../plants/plant-ways.js';
 import { turned } from '../props/turned.js';
-import { paint } from '../stuff.js';
+import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, solidsOf, stoneOf } from './stonework-parts.js';
 

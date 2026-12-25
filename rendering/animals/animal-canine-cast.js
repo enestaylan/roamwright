@@ -7,13 +7,13 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { canineRig, canineWork } from '../../geometry/animals/canine-body.js';
-import { caninePose } from '../../motion/animal-canine-bearing.js';
-import { markLegs } from '../../motion/leg-weights.js';
-import { castBeast, closeRound, feetOf, strideTo } from '../../motion/animal-bearing.js';
-import { BONE, bindRig } from '../../motion/quadruped.js';
+import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
+import { markLegs } from '../../motion/animals/leg-weights.js';
+import { castBeast, closeRound, feetOf, strideTo } from '../../motion/animals/animal-bearing.js';
+import { BONE, bindRig } from '../../motion/animals/quadruped.js';
 
 const STEP = 1 / 240, // seconds a step of the cast
   TURN = 32, // steps between two yields

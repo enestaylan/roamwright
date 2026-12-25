@@ -42,7 +42,7 @@ import {
   SHOULDERS,
   THIGH,
   UPPER_ARM,
-} from '../figure-bones.js';
+} from '../bodies/figure-bones.js';
 import { todaysBodies, todaysCrowd } from './crowd-today.js';
 import { CROWD_BONES, CROWD_CHEST, CROWD_DYE, CROWD_PANTS, crowdArrays } from './crowd-weld.js';
 import { TODAY_LOOKS, TODAY_TONES } from './looks-today.js';

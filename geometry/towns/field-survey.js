@@ -3,7 +3,7 @@
  * @module
  */
 
-import { ringContains, segmentDistance } from '../path-field.js';
+import { ringContains, segmentDistance } from '../ground/path-field.js';
 import { softenFieldCoverage, extendFieldBorders } from './field-map.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { spacedCurve } from '../../math/plane/curve.js';

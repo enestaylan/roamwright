@@ -16,8 +16,8 @@
  * @module
  */
 import { Matrix4, Vector3 } from 'three';
-import { assemble, definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { assemble, definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { pouch } from './bag-parts.js';
 import { BELT, HIDE, addBuckle } from './belts.js';
 import { addStrap, ovalLine } from './figure-straps.js';

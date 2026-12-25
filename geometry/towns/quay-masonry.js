@@ -6,9 +6,9 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { HARBOUR_WATERFRONT, mooringRing } from './harbour-kit.js';
-import { C, defaultUnitShapes, TRS } from '../primitives.js';
+import { C, defaultUnitShapes, TRS } from '../builder/primitives.js';
 import { buildAshlarWall } from './ruins-masonry.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 // A parapet's iron spike: the side of its square bar, the bar's length out of the stone and how far it is driven in, in
 // metres, and its rise above level, radians.

@@ -5,13 +5,13 @@
 
 import * as THREE from 'three';
 import { SRGB2LIN } from '../../math/numbers/color.js';
-import { IRRIGATED_FIELDS } from '../../geometry/irrigated-fields.js';
+import { IRRIGATED_FIELDS } from '../../geometry/plants/irrigated-fields.js';
 import { fieldSurfaceGLSL } from './field-surface.js';
 import { glslFloat } from '../gpu/glsl-literal.js';
 import { worldNoiseGLSL } from '../materials/world-noise-glsl.js';
 
 /**
- * The look of an irrigated field's ground, beyond {@link geometry/irrigated-fields!IRRIGATED_FIELDS | IRRIGATED_FIELDS}: a parcel's edge is soft over this many pixels, or
+ * The look of an irrigated field's ground, beyond {@link geometry/plants/irrigated-fields!IRRIGATED_FIELDS | IRRIGATED_FIELDS}: a parcel's edge is soft over this many pixels, or
  * this many metres where that is more; the metres a pixel spans across the parcels (and along them) from which they give way to
  * the ground's own baked colour, and at which they are gone; the metres farther than any canal; the radius of the watered basin a
  * palm stands in; how many times the horizon's colour the sky a canal mirrors at a grazing look; and how far the lines between
@@ -28,7 +28,7 @@ export const IRRIGATED_FIELD_SURFACE = Object.freeze({
 });
 
 /**
- * What each use of {@link geometry/irrigated-fields!IRRIGATED_FIELDS | IRRIGATED_FIELDS}'s `uses` is to the shared picture of a field (`fieldSurfaceGLSL`'s kinds: plough,
+ * What each use of {@link geometry/plants/irrigated-fields!IRRIGATED_FIELDS | IRRIGATED_FIELDS}'s `uses` is to the shared picture of a field (`fieldSurfaceGLSL`'s kinds: plough,
  * grain, grass, fallow, orchard, yard, then sown and sprouting): green corn standing, garden beds and a date grove's floor are
  * kinds of their own beyond it.
  */

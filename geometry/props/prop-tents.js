@@ -7,12 +7,12 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
-import { catenaryCanvas, contactShadowPad } from '../catenary-canvas.js';
-import { flownFlag } from '../hung-cloth.js';
-import { C, TRS, stick } from '../primitives.js';
-import { HOUSE_PALETTE } from '../house-kit-palette.js';
+import { catenaryCanvas, contactShadowPad } from '../cloth/catenary-canvas.js';
+import { flownFlag } from '../cloth/hung-cloth.js';
+import { C, TRS, stick } from '../builder/primitives.js';
+import { HOUSE_PALETTE } from '../builder/house-kit-palette.js';
 import { standInStreet } from './street-kinds.js';
-import { sampleSurface as surf } from '../sampled-surface.js';
+import { sampleSurface as surf } from '../shapes/sampled-surface.js';
 
 /**
  * The tent props, bound to a world's shapes, kit frame and palette, and to the trade props whose barrels and crates fill the stores.

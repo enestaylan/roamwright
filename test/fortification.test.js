@@ -39,7 +39,7 @@ import {
 } from '../index.js';
 import { townFrame } from '../geometry/towns/land-town-ground.js';
 import { PLANT_NAMES } from '../geometry/plants/plant-models.js';
-import { C, TRS } from '../geometry/primitives.js';
+import { C, TRS } from '../geometry/builder/primitives.js';
 import { dim } from '../math/numbers/color.js';
 
 const shapes = createUnitShapes();

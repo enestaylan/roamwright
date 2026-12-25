@@ -14,7 +14,7 @@
  * @module
  */
 import { Matrix4, Vector3 } from 'three';
-import { definePart } from '../assemble.js';
+import { definePart } from '../builder/assemble.js';
 import { joinersBench, standAt, within } from './craft.js';
 
 const WOOD = 0x6e5c44;

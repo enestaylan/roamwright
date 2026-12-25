@@ -14,7 +14,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { createUnitShapes } from '../../geometry/primitives.js';
+import { createUnitShapes } from '../../geometry/builder/primitives.js';
 import { nearestOnRoads } from '../../geometry/towns/home-rows.js';
 import { spacedCurve } from '../../math/plane/curve.js';
 import { lampTexels } from '../../math/light/lamp-texels.js';

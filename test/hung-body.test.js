@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { boundCross, createCreepingPool, createHeavyDrip, creepTo, dripAt, forgedSpike, hangBody, iceGlaze, iceRuns } from '../index.js';
 
 // Collects what a builder is given: points, normals, colours, three to a triangle.

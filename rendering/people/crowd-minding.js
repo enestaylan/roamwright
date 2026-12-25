@@ -1,11 +1,11 @@
 /**
  * What the crowd updater keeps for people who mind one another: the record of the member at hand, with where they look, and the
- * step that lays their sidestep and glance over their routine (motion/crowd-company.js); how they turn, and the ground they stand on.
+ * step that lays their sidestep and glance over their routine (motion/crowds/crowd-company.js); how they turn, and the ground they stand on.
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';
-import { createCrowdCompany } from '../../motion/crowd-company.js';
-import { easeHeading } from '../../motion/crowd-routine.js';
+import { createCrowdCompany } from '../../motion/crowds/crowd-company.js';
+import { easeHeading } from '../../motion/crowds/crowd-routine.js';
 
 const TURN = 11, // heading ease rate for people (1/s)
   SPIN = [4.6, 9], // the fastest a person turns, walking and running (radians a second)
@@ -136,7 +136,7 @@ export function createCrowdMinding({ isBlocked }) {
       return;
     }
     company.meet(member, here, snap, driven);
-    // what they look at for a reason of their own comes first (motion/street-gaze.js)
+    // what they look at for a reason of their own comes first (motion/towns/street-gaze.js)
     if (member.gaze && member.gaze.heed > here.heed) {
       here.heed = member.gaze.heed;
       here.heedYaw = member.gaze.yaw;

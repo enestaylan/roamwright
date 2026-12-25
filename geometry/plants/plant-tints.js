@@ -5,7 +5,7 @@
  */
 
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 /**
  * The plant kit's tints bound to a world's noise and hash.

@@ -10,7 +10,7 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { C as defaultColor } from '../primitives.js';
+import { C as defaultColor } from '../builder/primitives.js';
 
 /** Defaults of the floes: metres, counts, shares and sRGB hex colours. */
 export const ICE_FLOE_DEFAULTS = Object.freeze({

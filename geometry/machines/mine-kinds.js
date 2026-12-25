@@ -4,7 +4,7 @@
  * @level whole
  * @module
  */
-import { goesToAndFro } from '../../motion/machine-work.js';
+import { goesToAndFro } from '../../motion/machines/machine-work.js';
 import { railWheel, tub } from './mine-parts.js';
 
 /** By name; a tub is pushed out along its rails and back, its wheels turning as far as it goes. @type {Object<string, import('./machine-kinds.js').MachineKind>} */

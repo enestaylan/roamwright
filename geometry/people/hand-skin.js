@@ -6,7 +6,7 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { HAND_CHART } from '../../math/people/hand-chart.js';
-import { FOREARM, FORE_L, FORE_R, HAND_L, HAND_R, SHOULDERS, UPPER_ARM } from '../figure-bones.js';
+import { FOREARM, FORE_L, FORE_R, HAND_L, HAND_R, SHOULDERS, UPPER_ARM } from '../bodies/figure-bones.js';
 import { posedHand } from './hand-form.js';
 import { ROUND, farOut, outAt } from './limb-end.js';
 
@@ -133,7 +133,7 @@ function inCuff(down) {
 /**
  * A hand's skin in its pose, joined to the arm it ends, in the arm's frame: u toward the palm's way, v up the arm from the shoulder, z toward
  * the thumb (hand-bones.js).
- * @param {object} of - Which hand it is (motion/figure-fingers.js, handOf).
+ * @param {object} of - Which hand it is (motion/people/figure-fingers.js, handOf).
  * @param {object} hand
  * @param {number} hand.palm - The bone it hangs on.
  * @param {number} [hand.first] - The first of its fingers' bones, where they have any.
@@ -247,12 +247,12 @@ function turnedRound(index) {
 
 /**
  * One hand's mesh in the bound figure: mirrored for the left, its fingers' bones by their numbers in the skeleton.
- * @param {object} of - Which hand it is (motion/figure-fingers.js, handOf).
+ * @param {object} of - Which hand it is (motion/people/figure-fingers.js, handOf).
  * @param {object} hand
  * @param {-1|1} hand.s - Which arm of the figure it ends: -1 the bones called left, 1 those called right.
  * @param {number} hand.palm - The bone that moves it.
  * @param {number} [hand.first] - The first of its fingers' bones, where they have any.
- * @param {object} hand.pose - How its fingers lie (motion/figure-fingers.js).
+ * @param {object} hand.pose - How its fingers lie (motion/people/figure-fingers.js).
  * @param {object} o - As handSkin takes it, and `sx`, how far out the arm hangs.
  * @returns {object} As handSkin gives it.
  */

@@ -9,9 +9,9 @@ import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { spacedCurve } from '../../math/plane/curve.js';
 import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { C as defaultColor, TRS as defaultTransform, stick } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { GB } from '../builder/builder.js';
+import { C as defaultColor, TRS as defaultTransform, stick } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /**
  * Default paving, kerb, milestone, monumental arch and far-strip parameters for paved roads.
@@ -125,7 +125,7 @@ function laidBlock(builder, line, s0, s1, off, w, h, over, col) {
  * Append three courses of worn stone flagstones (a wheel-rutted middle course flanked by offset side
  * courses) and raised kerbs along a road line into a geometry builder.
  *
- * @param {Pick<import('../builder.js').GB, 'box'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box'>} builder - Destination geometry builder.
  * @param {() => number} random - Repeatable random stream in `[0, 1)`.
  * @param {ReturnType<typeof roadLine>} line - Sampled road line.
  * @param {number} width - Travelled width between kerbs in metres.
@@ -178,7 +178,7 @@ export function buildRoadPaving(builder, random, line, width, options = {}) {
  * @param {typeof GB} [options.Builder] - Geometry builder class.
  * @param {(hex: number) => number[]} [options.color] - Linear RGB colour helper.
  * @param {Partial<typeof PAVED_ROAD>} [options.shape] - Overrides to {@link PAVED_ROAD}.
- * @returns {import('../builder.js').GB} Populated geometry builder for the far strip.
+ * @returns {import('../builder/builder.js').GB} Populated geometry builder for the far strip.
  */
 export function buildFarRoadPaving(line, width, options = {}) {
   const Builder = options.Builder ?? GB;
@@ -211,7 +211,7 @@ export function buildFarRoadPaving(line, width, options = {}) {
 /**
  * Append capped stone milestones at regular intervals along the side of a paved road.
  *
- * @param {Pick<import('../builder.js').GB, 'box'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box'>} builder - Destination geometry builder.
  * @param {() => number} random - Repeatable random stream in `[0, 1)`.
  * @param {ReturnType<typeof roadLine>} line - Sampled road line.
  * @param {number} width - Travelled width between kerbs in metres.
@@ -237,7 +237,7 @@ export function buildRoadMilestones(builder, random, line, width, options = {}) 
  * Append a monumental masonry arch spanning the head of a paved road: stepped plinths, piers,
  * imposts, coursed ashlar spandrels, wedge voussoirs with a proud keystone, cornice, attic and blank tablets.
  *
- * @param {Pick<import('../builder.js').GB, 'box'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box'>} builder - Destination geometry builder.
  * @param {() => number} random - Repeatable random stream in `[0, 1)`.
  * @param {ReturnType<typeof roadLine>} line - Sampled road line.
  * @param {number} width - Travelled width between kerbs in metres.

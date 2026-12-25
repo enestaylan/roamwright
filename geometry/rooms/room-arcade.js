@@ -7,7 +7,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { C, createUnitShapes } from '../primitives.js';
+import { C, createUnitShapes } from '../builder/primitives.js';
 import { barRound, put, shape } from './room-frame.js';
 
 const STONE = 0xd0bea0,

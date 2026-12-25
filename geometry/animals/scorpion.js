@@ -7,7 +7,7 @@
 
 import { mixed } from '../../math/numbers/vectors.js';
 import { HIDE, HideBuilder, beadEyes, blend, chain, clamp, legsOf, mottle, shade, sstep, walkingLegs } from './arthropod-parts.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const TAIL = [
   [0, 0.12, -0.31],

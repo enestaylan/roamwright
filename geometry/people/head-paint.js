@@ -7,7 +7,7 @@
  */
 import { Matrix4 } from 'three';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { CHEST, HAIR, HEAD, HEAD_BONES, NECK } from '../figure-bones.js';
+import { CHEST, HAIR, HEAD, HEAD_BONES, NECK } from '../bodies/figure-bones.js';
 import { FLESH } from './flesh-mesh.js';
 import { SHUT } from './person-eyes.js';
 import { JAW_HINGE } from './person-head.js';

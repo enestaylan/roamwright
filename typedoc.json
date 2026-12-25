@@ -8,6 +8,7 @@
     "math/*.js",
     "math/*/*.js",
     "motion/*.js",
+    "motion/*/*.js",
     "rendering/*.js",
     "rendering/*/*.js",
     "runtime/*.js",

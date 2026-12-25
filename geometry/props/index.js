@@ -56,3 +56,10 @@ export {
 } from './remains.js';
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
 export { timber } from './timber.js';
+export { buildLogTrack, buildTimberDeck } from './timber-deck.js';
+export { furnitureTop, offTop, setTops, takeTops, topsWithin } from './furniture-tops.js';
+export { sackLying } from './prop-sacks.js';
+export { turned, bentRod } from './turned.js';
+export { createDoorProps } from './prop-door.js';
+export { createTombProps } from './prop-tombs.js';
+export { stallCover } from './stall-cover.js';

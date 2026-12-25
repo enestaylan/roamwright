@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createSpaces } from '../motion/spaces.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { cycleDelta } from '../math/numbers/periodic.js';
 import { TAU } from '../math/numbers/scalar.js';
-import { gatherCompanions, goWith } from '../motion/crowd-companions.js';
-import { createCrowdCompany } from '../motion/crowd-company.js';
-import { CrowdFigure } from '../motion/crowd-figure.js';
-import { gatherKnots, haltPacers } from '../motion/crowd-gather.js';
-import { createWalkFit, followRoutine, walkRound } from '../motion/crowd-routine.js';
-import { pacer, stander } from '../motion/crowd-stander.js';
-import { joinTalks, speakerAt, talkGlance } from '../motion/crowd-talk.js';
+import { gatherCompanions, goWith } from '../motion/crowds/crowd-companions.js';
+import { createCrowdCompany } from '../motion/crowds/crowd-company.js';
+import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
+import { gatherKnots, haltPacers } from '../motion/crowds/crowd-gather.js';
+import { createWalkFit, followRoutine, walkRound } from '../motion/crowds/crowd-routine.js';
+import { pacer, stander } from '../motion/crowds/crowd-stander.js';
+import { joinTalks, speakerAt, talkGlance } from '../motion/people/crowd-talk.js';
 import { turnPerson } from '../rendering/people/crowd-minding.js';
 
 const STEP = 1 / 30;
