@@ -99,8 +99,8 @@ export const VESSELS = {
   decanter: thrown(
     'Decanter',
     DECANTER,
-    { wide: 0.12, high: 0.26, color: 0xdfeaf0 },
-    { of: 'clear', thick: 0.003, wear: 0, full: 0.42, drink: 0x7a1f24 },
+    { wide: 0.12, high: 0.26, color: 0xdfeaf0, full: 0.42, drink: 0x7a1f24 },
+    { of: 'clear', thick: 0.003, wear: 0 },
     { cork: { part: stopper, on: 'body.rim', of: 'clear', wide: null, high: 0.03, knob: 0.05, color: 0xdfeaf0 } },
   ),
   cup: STREET.cup,
@@ -126,8 +126,8 @@ export const VESSELS = {
   inkwell: thrown(
     'Inkwell',
     CUP,
-    { wide: 0.055, high: 0.045, color: IRON },
-    { thick: 0.008, of: 'iron', full: 0.8, drink: 0x0c0c12 },
+    { wide: 0.055, high: 0.045, color: IRON, full: 0.8, drink: 0x0c0c12 },
+    { thick: 0.008, of: 'iron' },
     { quills: { part: quills, on: 'body.inside', count: 0 } },
   ),
   tankard: {
