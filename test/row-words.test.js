@@ -59,3 +59,13 @@ test('a turn is the same turn for a building and for a thing', () => {
   const [row] = strewnRows({ kind: 'jug', count: 1, faces: turn, strays: 0 });
   assert.equal(row.turn, turn);
 });
+
+test('a row that is to follow the ground, of a kind that cannot, is refused before anything is built', () => {
+  const set = stage(),
+    before = made(set.kit);
+  assert.throws(
+    () => standThings(set, [{ kind: 'jug' }, { kind: 'jug', onGround: true }]),
+    /^TypeError: standThings: rows\[1\]: no part of "jug" follows the ground/,
+  );
+  assert.equal(made(set.kit), before);
+});

@@ -27,7 +27,8 @@ import { Matrix4 } from 'three';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { standingGround } from '../standing-ground.js';
 import { standing } from './craft.js';
-import { buildThing } from './thing-kinds.js';
+import { kindOf } from '../../runtime/kinds/kinds.js';
+import { THINGS, buildThing } from './thing-kinds.js';
 
 /**
  * Where a thing stands on its set.
@@ -71,11 +72,13 @@ const ROW = Object.freeze({
  * @param {number} [options.detail=1] How finely they are made: 0 at hand, 1 across a street, 2 from afar.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
  * @returns {object[]} The joints of each one's parts, by their names.
- * @throws {TypeError} Before anything is built, for a row with a word that is not one of a thing's: which row, the word, and all there are.
+ * @throws {TypeError} Before anything is built, for a row with a word that is not one of a thing's (which row, the word, and all there are), or one that is to follow the ground and has no
+ *   part that can.
  */
 export function standThings(set, rows, { detail = 1, list } = {}) {
   const made = [];
   checkWholeRows('standThings', 'rows', rows, ROW);
+  checkGround(rows, list);
   set.build((kit, random) => {
     for (const { kind, x = 0, z = 0, up = 0, level, onGround, turn = 0, tip = 0, roll = 0, stops, told } of rows) {
       const at = standing(x, (level ?? set.Y(x, z)) + up, z, turn, tip);
@@ -86,6 +89,18 @@ export function standThings(set, rows, { detail = 1, list } = {}) {
     }
   });
   return made;
+}
+
+// A row that is to follow the ground, of a kind with no part that can, is refused by its number and its kind.
+function checkGround(rows, list) {
+  for (const [i, { kind, onGround, told = {} }] of rows.entries()) {
+    if (!onGround) continue;
+    const parts = Object.values({ ...kindOf('thing', kind, { builtIn: THINGS, list }).recipe, ...told });
+    if (!parts.some(row => row?.part && 'groundAt' in row.part.takes))
+      throw new TypeError(
+        `standThings: rows[${i}]: no part of "${kind}" follows the ground: leave \`onGround\` out, and it stands at its place`,
+      );
+  }
 }
 
 const blocks = ({ x, z, halfWide, halfDeep, turn, round }) =>
