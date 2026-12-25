@@ -28,6 +28,25 @@ loop.frame(0); // or requestAnimationFrame(loop.frame)
 
 **Gives back:** `readings`: `fps`, `ms` (a frame), `scriptMs` (the script's part of a frame), and the `seconds` and `frames` they were read over. `rest()` forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame.
 
+## A film with people in it, told as data
+
+`createFilmStage` of `rendering/films/film-stage.js`. Films with people who act, from data alone: who is in one, where each stands, what they do and when. It dresses and raises the cast, makes the things they handle, performs every step of the script, films it (by the film's own camera, or by itself where it has none), and lets them be heard. Every part of it is an engine's own that can be had alone; this is all of them bound to one another.
+
+```js
+import { createFilmStage } from 'roamwright/rendering/films/film-stage.js';
+
+const bread = {
+  name: 'Bread',
+  cast: { ann: { look: { garb: 'gown' }, p: [-1, 0], face: [1, 0] }, bob: { p: [1, 0], face: [-1, 0] } },
+  steps: [[1, 'prop', 'loaf', 'hand', 'ann'], [2, 'act', 'ann', 'give', 'bob'], [3, 'prop', 'loaf', 'hand', 'bob']],
+};
+const stage = createFilmStage({ films: [bread], parent: worldGroup, camera, groundAt });
+await stage.open(bread);
+stage.update(1 / 60); // each frame: the film goes on, and its camera moves
+```
+
+**Gives back:** `playback.line` is what is said now, whose words shape the mouth of whoever speaks. `open` raises a film's cast and its things and sets its first second; `update` plays it on and answers whether it goes on; `close` puts everybody away and gives the hour back. **Ends:** `dispose()`.
+
 ## A journey behind the dark, with a bar and words for each step
 
 `createGuidedJourneys` of `runtime/visitor/guided-journey.js`. A journey the visitor does not see the inside of: the bar says where it goes, the view darkens, the work is done step by step, they are told where they are and the dark lifts. When a step fails, the screen comes back and they are told that too.
@@ -72,6 +91,40 @@ sun.position.set(-40, 60, 30);
 ```
 
 **Gives back:** `sky`, `sun`, `hemi`, `fog`, `lightDir`, `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map.js](../../examples/from-map.js).
+
+## A still that is not taken from inside a wall or a tree
+
+`createClearView` of `rendering/camera/clear-view.js`. A camera placed by hand, stepped clear of what it stands in: a still taken inside a house, a rock or a tree's crown shows its inside or a picture full of leaves. It moves to the nearest free place and keeps what it looked at in the middle.
+
+```js
+import * as THREE from 'three';
+import { createClearView } from 'roamwright/rendering/camera/clear-view.js';
+
+const camera = new THREE.PerspectiveCamera();
+camera.position.set(0, 1.7, 0);
+const inTheOak = (x, z, room) => Math.hypot(x, z) < 1 + room,
+  clearView = createClearView({ camera, space: () => ({ id: 'wood', ground: () => 0 }), collide: inTheOak });
+clearView(); // true: it stood in the oak, and stands beside it now
+```
+
+**Gives back:** Steps the camera clear; answers whether it had to move.
+
+## A visitor who is handed to a film and set down again after it
+
+`createFilmVisitor` of `motion/film-visitor.js`. The visitor of a world that shows films: what the director asks of them (`runtime/films/scene-director.js`, its `visitor`). They let go of what they hold down as a film begins, are remembered where they stood, set down there again or beside the film's place after it, and have their own view back.
+
+```js
+import { createFilmVisitor } from 'roamwright/motion/film-visitor.js';
+
+const player = { x: 4, y: 1.7, z: 9, yaw: 0, pitch: 0 },
+  guest = createFilmVisitor({ camera, player, space: () => ({ id: 'yard' }) });
+const before = guest.whereabouts();
+player.x = 90;
+guest.goBack(before);
+player.x; // 4
+```
+
+**Gives back:** `eye`, `view`, `halt`, `whereabouts`, `goBack`, `standBy`, `gaze`, `takeOver`.
 
 ## A visitor who walks and flies, on a desk and on a phone
 
@@ -143,7 +196,7 @@ const sky = skies.at(1, 12, 0.6, likely, {}); // land 1, day 12, a little after 
 
 ## Films: the camera flies its own way while lines are read
 
-`createWorldFilms` of `rendering/world/world-films.js`. Short films in a world: the camera flies a way of its own round a place while a few lines are read, between two dark curtains, and the visitor is then where they were. A film is data: rows for the camera and rows for the lines. For films with people who act there are the scenes (`runtime/films/scene-director.js`).
+`createWorldFilms` of `rendering/world/world-films.js`. Short films in a world: the camera flies a way of its own round a place while a few lines are read, between two dark curtains, and the visitor is then where they were. A film is data: rows for the camera and rows for the lines, and in one with people who act, who they are (`cast`), what they do (`steps`) and what they handle (`things`), all as `createFilmStage` (`rendering/films/film-stage.js`) takes it.
 
 ```js
 import { createWorldFilms } from 'roamwright/rendering/world/world-films.js';
@@ -165,7 +218,7 @@ films.play('Morning in the street');
 films.update(1 / 60); // each frame, after the visitor's
 ```
 
-**Gives back:** `play` resolves when the film is over; `update` moves the camera and answers whether a film has it. **Ends:** `dispose()`.
+**Gives back:** `ready` is kept once the stage of those with a cast stands; `play` resolves when the film is over; `update` moves the camera and answers whether a film has it. **Ends:** `dispose()`.
 
 ## Ground to stand on, decks, walls and the edge of the world
 
@@ -245,7 +298,7 @@ sound.update(1 / 60); // each frame
 
 ## Sound: wind, water, a crowd, footsteps, with no recordings
 
-`createSoundscape` of `runtime/sound/soundscape.js`. A world's sound, synthesised with the Web Audio API (nothing is loaded): an audio context made on the first unmute, a master gain whose mute fades, looping beds of filtered noise (wind, water, a crowd, talk, rain, a distant battle) whose levels the world sets, sounds placed in the world or somewhere round the listener, the listener carried with the camera, the walker's footfalls by stride, and the synthesised voices of `sound-voices.js`, `sound-impacts.js` and `sound-calls.js`.
+`createSoundscape` of `runtime/sound/soundscape.js`. A world's sound, synthesised with the Web Audio API (nothing is loaded): an audio context made on the first unmute, a master gain whose mute fades, looping beds of filtered noise (wind, water, a crowd, talk, rain, a distant battle) whose levels the world sets, sounds placed in the world or somewhere round the listener, the listener carried with the camera, the walker's footfalls by stride, and the synthesised voices of `sound-voices.js`, `sound-impacts.js`, `sound-powers.js` and `sound-calls.js`.
 
 ```js
 import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
@@ -255,6 +308,62 @@ sound.ready(); // false until the visitor first asks for sound
 ```
 
 **Gives back:** The soundscape: `ctx`, `master`, `noise`, `beds`, `muted`, the methods below, and every voice.
+
+## The films of a world to be found by walking up to them
+
+`createStoryGuide` of `rendering/marks/story-guide.js`. The way through a world's films: a marker stands where each is set and starts it when somebody walks in, a pointer on the page leads to the one suggested next, and a line says what to do. The markers are `createSceneMarkers`'; here is when they stand, what they start and what the page says.
+
+```js
+import { createLabelRange } from 'roamwright/rendering/marks/label-range.js';
+import { createStoryGuide } from 'roamwright/rendering/marks/story-guide.js';
+
+const valley = { id: 'valley', flyable: true, ground: groundAt },
+  guide = createStoryGuide({
+    films: [{ title: 'The ford at dusk', space: 'valley', marker: [2, 0] }],
+    markers: { camera, defaultParent: scene, getViewport: () => ({ width: 1280, height: 720 }), labelRange: createLabelRange(4, 30) },
+    space: () => valley,
+    spaceOf: () => valley,
+    placeOf: (film, out) => Object.assign(out, { x: 40, y: 0, z: -12 }),
+    isSeen: () => false,
+    begin: film => console.log(film.title), // somebody has stepped into its ring
+    visitor: { player: { x: 0, y: 1.7, z: 0 }, isFlying: () => false },
+  });
+guide.stand();
+guide.refresh();
+guide.update(1 / 60, seconds); // each frame
+```
+
+**Gives back:** `stand` sets a marker at each film whose space stands and has none; `refresh` shows those that can be played; `suggest` picks the next anew; `arrived` disarms them, so that a light is stepped into and never woken in; `letGo` forgets those of a space that is gone.
+
+## The sound and the dust of a film's people without placing any
+
+`createSceneFoley` of `motion/scene-foley.js`. All that is heard and thrown up under the people of a film: their footfalls and hooves, the scuff of a lunge, the air past one who falls and the ground that meets them, the sound of each step of the script, and a battle a long way off. Made of `createStrideFoley`, `createScriptFoley` and `createSurfaceClassifier` (`runtime/sound/`), which can each be had alone.
+
+```js
+import { createSceneFoley } from 'roamwright/motion/scene-foley.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+
+const sound = createSoundscape({ host: globalThis }),
+  foley = createSceneFoley({ sound, actors: { smith: actor }, groundAt, listenerAt: () => camera.position, underfoot: { isSand: () => true } });
+foley.step([0, 'act', 'smith', 'draw'], { x: 0, y: 0, z: 0 }); // the blade is heard
+foley.update(1 / 60, { cast: { smith: {} } }); // each frame: the steps of a film's cast
+```
+
+**Gives back:** `step`: a step of the script, as it fires. `scuff(x, y, z, hard?)`: a foot planted hard. `bodyFalls(x, y, z)`: what the ground throws up under a body. `leaves(actor, fall)` and `lands(actor, landing)` as the performer's `onLeft` and `onLanded` tell them. `update` follows the cast of the film that plays, a new one's from its first frame. `hostClash(x, y, z, 0..1)` and `hostVolley(x, y, z)`: two hosts far off. `clear` as it ends.
+
+## The state one film plays by, shared by all that play it
+
+`createScenePlayback` of `rendering/films/scene-playback.js`. What one film keeps while it plays: which one it is, where it is set, how far it has come, where its lens is and what the visitor goes back to. The director (`runtime/films/scene-director.js`), the performer, the stage and the shots all read and write this one record, so none of them needs another to know where the film stands.
+
+```js
+import { createScenePlayback } from 'roamwright/rendering/films/scene-playback.js';
+
+const { playback, cues } = createScenePlayback();
+playback.ev; // null: nothing plays
+cues.nextIndex; // 0, the first step
+```
+
+**Gives back:** `cues`: the cursor over the film's steps. `playback`: `ev` (the film's record, null when none plays), `preparing`, `ready`, `paused`, `held` (its player holds the world still: paused, or seeking behind its curtain), `ending`, `replay`; `A` (where it is set, metres), `t` (seconds into it), `si` (its next step), `cap` (the caption showing, -1 for none), `spaceState` (the space's own state before a step raised another); `rig`, `p` and `l` (its camera, that one's place and what it looks at), `drawn` (metres it stands back on a narrow window, -1 before the first shot), `cut`, `blend`, `fromPos` and `fromQuat` (the visitor's own view, blended from), `back` (where they go back to) and `away` (who was sent off for it).
 
 ## The way of the sun and the moon through a day
 

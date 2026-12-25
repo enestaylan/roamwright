@@ -249,6 +249,19 @@ standOnGround(kit, 'crate', { x: 2.8, z: -1, yaw: 0.3, wood: 0x6d583f });
 
 **Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
 
+## A town that keeps room for the films played in it
+
+`sceneClearing` of `runtime/films/scene-clearings.js`. What a film needs kept clear where it plays: the spots its people stand on, walk to and are struck at, and its camera's ways. A town that is planned round its story asks for these before it sets a house or a tree down.
+
+```js
+import { sceneClearing } from 'roamwright/runtime/films/scene-clearings.js';
+
+const { spots } = sceneClearing({ cast: { smith: { p: [2, 1] } }, steps: [[3, 'move', 'smith', 5, 1, 2]], cam: [] });
+spots; // [[2, 1, 0], [5, 1, 0]]
+```
+
+**Gives back:** `spots` as `[east, south, up]` from the film's place, metres.
+
 ## A valley, an island or a land of your own height function, with its roads
 
 `createWorldLand` of `rendering/world/world-land.js`. The land of a small world in one call: its ground, the roads that lie on it, and a sea if it has one. Without a word about it, a green valley: hills round a level middle as wide as what stands there.
@@ -733,3 +746,23 @@ const { wood, lush } = open.at(120, -80, {}); // plant a tree where `wood` is hi
 ```
 
 **Gives back:** The plan, plain data: two bytes to a point, how far it is a wood's ground and how lush it lies, each about the middle of its range. **Costs:** Some 20 to 50 ms for a land 4 km across (161 points a side), once, and a worker may do it; two bytes to a point of a coarse grid. Reading a place costs two noises.
+
+## Woods, farms or ice that run on past the edge of a land's map to the haze
+
+`createOuterCountry` of `rendering/land/outer-country.js`. The wild country that runs on past the edge of a land's sheet, for the ground of the sheet to lay over the look of its border: woods, lush and dry reaches and farms, thinning out up the heights, and an ice field over part of it where a land has one.
+
+```js
+import { createWildCountry } from 'roamwright/geometry/land/wild-country.js';
+import { createOuterCountry } from 'roamwright/rendering/land/outer-country.js';
+
+const outer = createOuterCountry({
+  country: createWildCountry({ noise: { vnoise: () => 0.5, fbm: () => 0.5 } }),
+  worldSeed: 7,
+  tones: { lush: [72, 94, 48], dry: [146, 134, 86], floor: [46, 60, 40], canopy: [70, 92, 52], strength: 0.6 },
+  map: { centre: [0, 0], reach: 4096 },
+  ice: { x: 0, z: -3000, r: 1800, tone: [0.7, 0.78, 0.85] },
+});
+// the `country` of a sheet ground's material (createSheetGround)
+```
+
+**Gives back:** The declarations and the step for the ground's shader, and the country's slow part, drawn once (`createWildCountryMap`). **Ends:** `dispose()`.

@@ -13,3 +13,5 @@ export { createBladeBurn } from './blade-burn.js';
 export { createBladeTrailPool } from './blade-trails.js';
 export { POOL_PLANE, createBloodPool } from './blood-pool.js';
 export { createEnergyStreamPool } from './energy-stream.js';
+export { createParticleBursts } from './particle-bursts.js';
+export { createParticleEmitters } from './particle-emitters.js';

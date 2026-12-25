@@ -22,6 +22,8 @@ import * as THREE from 'three';
  * @param {number} [options.lensDegrees=3.5] A change of the lens's field of view greater than this between two asks is a cut.
  * @param {boolean} [options.turnInSceneOnly=false] A turn of the camera counts as a cut only in a scene.
  * @param {boolean} [options.lensInSceneOnly=false] A change of lens counts as a cut only in a scene.
+ * @param {(name: string, work: () => void) => void} [options.on] Listens to what the page tells of itself (`createEvents().on`).
+ * @param {string[]} [options.cutOn=[]] The names it tells a cut by: a scene that ends, a panel over the picture, another place.
  * @returns {{ inScene: boolean, poll: () => boolean, reset: () => void }} `inScene`: whether the last ask was in a scene;
  *   `poll()`, asked once a frame: whether this frame is a cut; `reset()`: makes the next ask a cut, wherever the camera is.
  */
@@ -34,6 +36,8 @@ export function createShotCuts({
   lensDegrees = 3.5,
   turnInSceneOnly = false,
   lensInSceneOnly = false,
+  on = null,
+  cutOn = [],
 }) {
   const lastPosition = new THREE.Vector3(),
     lastDirection = new THREE.Vector3(0, 0, -1),
@@ -43,7 +47,8 @@ export function createShotCuts({
   let announced = true, // the first ask is a cut, so that everything is fitted before the first picture
     lastLens = camera.fov,
     inScene = false;
-  const announce = () => (announced = true);
+  const announce = () => void (announced = true);
+  for (const name of cutOn) on(name, announce);
 
   return {
     get inScene() {
