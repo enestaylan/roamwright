@@ -386,7 +386,7 @@ export function buildStaticSite({
   // The landing page holds all of its build, so that nothing waits for one more answer. The thousands of others stand still from one
   // build to the next: they load the start script.
   const START = 'start.js';
-  const { page: still, start } = liftBuild(page, { appDir, src: base + START, links: preloads });
+  const { page: still, start } = liftBuild(page, { appFolder: appDir, src: base + START, links: preloads });
   writeFileSync(
     join(outDir, START),
     bundleScript(esbuild, [upToDate, start, landPreloads('document.currentScript.dataset.land')].join('\n')),

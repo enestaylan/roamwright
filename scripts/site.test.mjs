@@ -56,7 +56,7 @@ test('liftBuild leaves a page that stands still from build to build, and a start
     `<head><title>x</title><script>var w="/w/app-${hash}/worker.js"</script><link rel="stylesheet" href="/w/app-${hash}/app.css" /></head>` +
     `<body><p>words</p><script type="module" src="/w/app-${hash}/main.js" onerror="failed()"></script></body>`;
   const of = hash =>
-    liftBuild(built(hash), { appDir: `app-${hash}/`, src: '/w/start.js', links: '<link rel="modulepreload" href="/w/e.js">' });
+    liftBuild(built(hash), { appFolder: `app-${hash}/`, src: '/w/start.js', links: '<link rel="modulepreload" href="/w/e.js">' });
   const [one, two] = [of('aaaaaaaaaa'), of('bbbbbbbbbb')];
   assert.equal(one.page, two.page);
   assert.match(landOfPage(one.page, 'north'), /<title>x<\/title><script src="\/w\/start\.js" data-land="north"><\/script><\/head>/);
@@ -72,7 +72,7 @@ test('liftBuild leaves a page that stands still from build to build, and a start
     '<script type="module" src="/w/app-aaaaaaaaaa/main.js" onerror="failed()"></script>',
   ]);
   assert.match(one.start, /var w="\/w\/app-aaaaaaaaaa\/worker\.js"/);
-  assert.throws(() => liftBuild('<p>no build</p>', { appDir: 'app-aaaaaaaaaa/', src: '/w/start.js' }), /names no build/);
+  assert.throws(() => liftBuild('<p>no build</p>', { appFolder: 'app-aaaaaaaaaa/', src: '/w/start.js' }), /names no build/);
 });
 
 test('retainBuilds writes files.json and builds.json and copies prior build files', async t => {

@@ -8,27 +8,27 @@ const TAGS = /<link\b[^>]*>|<script\b[^>]*>[\s\S]*?<\/script>/g;
 const MAIN = /^<script type="module" src="([^"]+)"([^>]*)><\/script>$/;
 
 /**
- * Takes the build out of a page. Its links and inline scripts that name `appDir` move into the start script, which writes the links
+ * Takes the build out of a page. Its links and inline scripts that name `appFolder` move into the start script, which writes the links
  * and runs the scripts in the order they stood; the page's module script stays in its place and asks the start script for its address.
  *
  * @example
- * const { page, start } = liftBuild(html, { appDir: 'app-0123456789/', src: '/world/start.js', links: preloads });
+ * const { page, start } = liftBuild(html, { appFolder: 'app-0123456789/', src: '/world/start.js', links: preloads });
  * // every page: page; once: writeFileSync('start.js', bundleScript(esbuild, start))
  *
  * @param {string} html The built page.
  * @param {object} options
- * @param {string} options.appDir The build's folder, as the page's addresses hold it (`app-0123456789/`).
+ * @param {string} options.appFolder The build's folder, as the page's addresses hold it (`app-0123456789/`).
  * @param {string} options.src The start script's own address.
  * @param {string} [options.links=''] More links for it to write: the modules to fetch at once.
  * @returns {{ page: string, start: string }} The page, which loads `src` where the first of them stood (its tag has a `data-land` to
  *   fill in: `landOfPage`), and the start script's source.
  */
-export function liftBuild(html, { appDir, src, links = '' }) {
+export function liftBuild(html, { appFolder, src, links = '' }) {
   const code = [];
   let written = links,
     placed = false;
   const page = html.replace(TAGS, tag => {
-    if (!tag.includes(appDir)) return tag;
+    if (!tag.includes(appFolder)) return tag;
     const main = tag.match(MAIN);
     if (main) {
       code.push(`window.worldScript=${JSON.stringify(main[1])};`);
@@ -42,7 +42,7 @@ export function liftBuild(html, { appDir, src, links = '' }) {
     return `<script src="${src}" data-land=""></script>`;
   });
   if (!placed) throw new Error('liftBuild: the page names no build');
-  if (page.includes(appDir)) throw new Error(`liftBuild: the page still names ${appDir}`);
+  if (page.includes(appFolder)) throw new Error(`liftBuild: the page still names ${appFolder}`);
   return { page, start: `document.write(${JSON.stringify(written)});${code.join('\n')}` };
 }
 
