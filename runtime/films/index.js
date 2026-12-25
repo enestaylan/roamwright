@@ -17,6 +17,8 @@ export {
 export { createScenePlayer } from './scene-player.js';
 export { createCaptionKeeper } from './caption-keeper.js';
 export { createScenePlayerBar } from './scene-player-bar.js';
+export { SCENE_PLAYER_CSS } from './scene-player-style.js';
+export { SCENE_SCREEN_CSS, sceneScreenHtml } from './scene-screen.js';
 export { FILM_LIST_WORDS, createFilmList, scrollToRow } from './film-list.js';
 export {
   DEFAULT_ZONE_STRIDE,

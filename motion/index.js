@@ -21,7 +21,7 @@ export { createTriangleHeightField } from './triangle-height-field.js';
 export { createPassageRoute, createPassageSurface } from './passage-route.js';
 export { createPassageTravel } from './passage-travel.js';
 export { createPlayer } from './player.js';
-export { VISITOR_PACE, WALK_AND_FLY_CSS, createWalkAndFly } from './walk-and-fly.js';
+export { VISITOR_PACE, createWalkAndFly } from './walk-and-fly.js';
 export { createPassageQueue } from './passage-queue.js';
 export { bindGangwayPassenger } from './gangway-passenger.js';
 export { createViewerRest } from './viewer-rest.js';

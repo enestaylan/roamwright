@@ -6,7 +6,6 @@ upward:
   - rendering/world/world.js > rendering/world/world-page.js
   - rendering/world/world.js > runtime/loading/loading-page.js
   - rendering/world/world.js > runtime/loading/title-page.js
-  - rendering/world/world.js > runtime/pages/page-theme.js
 inside:
   - geometry/animals/animal-horse-body.js
   - geometry/animals/canine-ears.js
@@ -137,11 +136,9 @@ past:
   - geometry/plants/plant-parts.js
   - geometry/plants/plant-tints.js
   - geometry/plants/plant-trees.js
-  - geometry/plants/plant-tussock.js
   - geometry/props/prop-door.js
   - geometry/props/prop-sacks.js
   - geometry/props/prop-tombs.js
-  - geometry/props/spread.js
   - geometry/props/stall-cover.js
   - geometry/props/turned.js
   - geometry/ships/ship-lines.js

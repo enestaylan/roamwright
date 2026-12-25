@@ -11,6 +11,7 @@ import { breadcrumbs, describePage, pageHead } from '../runtime/pages/page-head.
 import { pictureSize } from './picture-size.mjs';
 import { datePages, PAGE_DATES, pageMark, sitemapText } from './sitemap.mjs';
 import { escapeHtml } from '../runtime/pages/html-text.js';
+import { PAGE_CARD_PLACE } from '../runtime/loading/title-markup.js';
 import { pageCard } from '../runtime/wiki/site-pages.js';
 
 /**
@@ -398,7 +399,7 @@ export function buildStaticSite({
     let html = page
       .replace(/<title>[^<]*<\/title>/, head(entry) + upToDate + countVisits)
       .replace('</head>', landPreloads(landOfPath(entry.path)) + '</head>');
-    html = html.replace(/<section id="t-route" hidden><\/section>/, card(entry));
+    html = html.replace(PAGE_CARD_PLACE, () => card(entry));
     if (entry.path) html = demoteSiteHeading(html, siteHeading);
     const dir = join(outDir, entry.path);
     mkdirSync(dir, { recursive: true });

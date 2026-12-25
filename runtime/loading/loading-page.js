@@ -1,6 +1,6 @@
 /**
  * The bar that shows how far a long job has come: "2 of 5 · Raising the cities" over a line two fifths full. It stands wherever the
- * page is waiting: in the title's column, in the middle of a dark page, over a panel. A job that ends hands the bar on, so that a chain
+ * page is waiting: in the title's column while that shows, in the middle of the page once it has gone, over a panel. A job that ends hands the bar on, so that a chain
  * of loads leaves no blank screen between them, and a job that fails gives its place to one line that says so.
  *
  * ```js
@@ -17,16 +17,19 @@
  */
 import { painted } from '../frames/frame-yield.js';
 import { runLoadingSteps } from './loading-steps.js';
-import { addPageStyle, pageElement, themed } from '../pages/page-theme.js';
+import { addPageStyle, pageElement, themed, themedShare } from '../pages/page-theme.js';
 
-/** The bar's style, put into the page once. `--ld-text`, `--ld-ground` and `--ld-shadow` colour one that stands on another ground. */
+/**
+ * The bar's style: put into the page once, or written into its stylesheet. `--ld-text`, `--ld-ground` and `--ld-shadow` colour one that stands
+ * on another ground than the page's own, as over a curtain that shows the title's light sky.
+ */
 export const LOADING_CSS = `
 .ld-bar {
   position: fixed;
   left: 50%;
   top: 50%;
   z-index: 40;
-  width: min(78vw, 380px);
+  width: min(78cqw, 380px);
   transform: translate(-50%, -50%);
   pointer-events: none;
   text-align: center;
@@ -35,6 +38,7 @@ export const LOADING_CSS = `
   color: var(--ld-text, ${themed('text')});
   text-shadow: var(--ld-shadow, 0 1px 4px #000);
 }
+/* a line of the title's column, so that the whole column stays centred */
 .ld-bar.ld-inline {
   position: static;
   transform: none;
@@ -42,18 +46,22 @@ export const LOADING_CSS = `
 .ld-bar[hidden] {
   display: none;
 }
+/* over a panel: light letters on a quiet sheet of its own */
 .ld-bar.ld-over {
   padding: 12px 18px;
   border: 1px solid ${themed('line')};
   border-radius: 12px;
-  background: ${themed('paper')};
+  background: ${themedShare('ink', 88)};
+  color: ${themed('text')};
+  text-shadow: 0 1px 4px #000;
+  --ld-ground: ${themedShare('text', 18)};
 }
 .ld-line {
   height: 4px;
   margin-top: 7px;
   border-radius: 2px;
   overflow: hidden;
-  background: var(--ld-ground, rgba(233, 226, 208, 0.16));
+  background: var(--ld-ground, ${themedShare('text', 16)});
 }
 .ld-line i {
   display: block;
@@ -68,6 +76,16 @@ export const LOADING_CSS = `
 }
 `;
 
+/**
+ * The bar as HTML, hidden, with the ids by which a page's first script finds it (`load`, `load-text`, `load-bar`).
+ *
+ * @param {{ inline?: boolean }} [options] `inline`: it stands in a column, and not at the middle of the page.
+ * @returns {string}
+ */
+export const loadingBarHtml = ({ inline = false } = {}) =>
+  `<div id="load" class="ld-bar${inline ? ' ld-inline' : ''}" role="status" hidden><span id="load-text"></span>` +
+  '<div class="ld-line"><i id="load-bar"></i></div></div>';
+
 /** What the bar says, each to be replaced by a world's own. */
 export const LOADING_WORDS = Object.freeze({
   step: (step, steps, text) => `${step} of ${steps} · ${text}`,
@@ -79,30 +97,25 @@ export const LOADING_WORDS = Object.freeze({
  *
  * @param {object} [options]
  * @param {HTMLElement} [options.element] A bar that stands in the page's own markup already, so that it can be seen before any script
- *   runs: its first `span` takes the words and its first `i` the width. Without it the bar is made, with its style.
+ *   runs (`loadingBarHtml`): its first `span` takes the words and its first `i` the width. Without it the bar is made, with its style. One that
+ *   is `ld-inline` stands in its column while that shows and no panel covers it, else over the page, and comes back to its place.
  * @param {number} [options.handOnMs=900] How long a finished job's bar waits for a job that takes it over.
- * @param {(element: HTMLElement, isOver: boolean) => void} [options.place] Puts the bar where it belongs at each step; `isOver` says that a
- *   panel is or will be under it. Unless given it stands in `mount`.
- * @param {() => boolean} [options.isPanelOpen] Whether a panel lies under the bar now.
- * @param {string} [options.overClass='ld-over'] The class of a bar over a panel.
- * @param {string} [options.failedClass='ld-failed'] The class of one whose job failed.
+ * @param {() => boolean} [options.isPanelOpen] Whether a panel lies under the bar now; it looks for an open `createPanelFrame` unless given.
  * @param {Partial<typeof LOADING_WORDS>} [options.words]
  * @param {HTMLElement} [options.mount]
  * @param {Document} [options.doc]
  * @returns {{ element: HTMLElement, show: (step: number, steps: number, text: string, options?: { over?: boolean }) => void,
- *   fail: (text: string) => void, hide: () => void, handOn: () => void, hideHanded: () => void, hideOver: () => void,
+ *   fail: (text: string) => void, lift: () => void, hide: () => void, handOn: () => void, hideHanded: () => void, hideOver: () => void,
  *   run: (steps: Array<[string, () => any]>, options?: object) => Promise<void>, dispose: () => void }} `show` moves the bar to a step,
- *   counted from 1; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that
+ *   counted from 1, with `over` over a panel that is about to open; `lift` puts one that is shown over the page before its column fades;
+ *   `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that
  *   stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on,
  *   or says which step failed and throws its error.
  */
 export function createLoadingBar({
   element = null,
   handOnMs = 900,
-  place = null,
-  isPanelOpen = () => false,
-  overClass = 'ld-over',
-  failedClass = 'ld-failed',
+  isPanelOpen = null,
   words = {},
   doc = element?.ownerDocument ?? globalThis.document,
   mount = doc.body,
@@ -117,30 +130,40 @@ export function createLoadingBar({
   }
   const label = element.querySelector('span'),
     fill = element.querySelector('i');
+  const column = element.classList.contains('ld-inline') ? element.parentNode : null,
+    after = element.nextSibling;
+  isPanelOpen ??= () => !!doc.querySelector('.pf-panel:not([hidden])');
   let hiding = 0,
     isHanded = false;
+
+  // In its column while that shows and nothing lies over it, else over the page.
+  function stand(isAlone) {
+    const host = isAlone && !column.hidden && !column.classList.contains('gone') ? column : doc.body;
+    if (element.parentNode !== host) host.insertBefore(element, host === column ? after : null);
+    element.classList.toggle('ld-inline', host === column);
+  }
 
   function show(step, steps, text, { over = false } = {}) {
     clearTimeout(hiding);
     isHanded = false;
     const isOver = over || isPanelOpen();
-    place?.(element, isOver);
-    element.classList.remove(failedClass);
-    element.classList.toggle(overClass, isOver);
+    if (column) stand(!isOver);
+    element.classList.remove('ld-failed');
+    element.classList.toggle('ld-over', isOver);
     label.textContent = say.step(step, steps, text);
     fill.style.width = `${(100 * step) / steps}%`;
     element.hidden = false;
   }
   function fail(text) {
     show(0, 1, '');
-    element.classList.add(failedClass);
+    element.classList.add('ld-failed');
     label.textContent = text;
   }
   function hide() {
     clearTimeout(hiding);
     isHanded = false;
     element.hidden = true;
-    element.classList.remove(overClass);
+    element.classList.remove('ld-over');
   }
   function handOn() {
     clearTimeout(hiding);
@@ -162,10 +185,11 @@ export function createLoadingBar({
     element,
     show,
     fail,
+    lift: () => void (column && !element.hidden && stand(false)),
     hide,
     handOn,
     hideHanded: () => void (isHanded && hide()),
-    hideOver: () => void (element.classList.contains(overClass) && hide()),
+    hideOver: () => void (element.classList.contains('ld-over') && hide()),
     run,
     dispose() {
       hide();

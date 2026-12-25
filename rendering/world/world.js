@@ -32,7 +32,6 @@ import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
 import { createFrameLoop } from '../../runtime/frames/frame-loop.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
-import { addPageStyle } from '../../runtime/pages/page-theme.js';
 import { createTitlePage } from '../../runtime/loading/title-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createWorldSound } from '../../runtime/sound/world-sound.js';
@@ -45,7 +44,7 @@ import { standHomes } from './world-homes.js';
 import { LAMP_FIELDS, standWorldLamps } from './world-lamps.js';
 import { ROAD_FIELDS, createWorldLand } from './world-land.js';
 import { standWorldMachines } from './world-machines.js';
-import { PLACE_FIELDS, createWorldPage } from './world-page.js';
+import { PLACE_FIELDS, createWorldPage, layPageGround } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
 import { standWorldPeople } from './world-people.js';
 import { createWorldPicture } from './world-picture.js';
@@ -56,22 +55,6 @@ import { createWorldWorkers } from './world-workers.js';
 
 const DATA = ['name', 'seed', 'roads', 'places', 'start', 'styles', 'kinds', 'keys', 'words', 'canvas', 'host', 'build', 'onFrame'],
   START_FIELDS = ['x', 'z', 'up', 'look', 'fly'];
-
-/** The page's own style, put in once: the picture fills it. */
-export const WORLD_CSS = `
-body {
-  margin: 0;
-  overflow: hidden;
-}
-canvas.wd-canvas {
-  display: block;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  touch-action: none;
-  outline: none;
-}
-`;
 
 const LAST_STEPS = ['page', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
@@ -211,7 +194,7 @@ export async function createWorld(options = {}) {
   for (const needed of ['context', 'land'])
     if (!makes[needed]) throw new TypeError(`createWorld: a world has a ${needed}: give its options, or a function that makes it`);
 
-  addPageStyle(doc, 'wd-style', WORLD_CSS);
+  layPageGround(doc);
   const canvas = options.canvas ?? doc.querySelector('canvas') ?? newCanvas(doc, name);
   canvas.classList.add('wd-canvas');
   const id = name.toLowerCase().replace(/\W+/g, '-'),

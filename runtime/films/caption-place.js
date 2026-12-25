@@ -43,46 +43,48 @@ export const CAPTION_PLACE_DEFAULTS = Object.freeze({
 });
 
 /**
- * Reusable CSS rules implementing the four `[data-place]` positions and `.cap-move` soft transition, honouring
- * `prefers-reduced-motion: reduce`. Consumers can adopt these rules directly or apply equivalent styles to their caption.
+ * The rules of a caption's places, one for each `data-place` of an element with the class `sc-cap`, and of its way from one to another, which
+ * `prefers-reduced-motion: reduce` leaves out. `scene-screen.js` has them in its style; a page of its own markup can take them alone.
  */
 export const CAPTION_PLACE_CSS = `
-[data-place='bottom'],
-[data-place='left'],
-[data-place='right'],
-[data-place='top'] {
+.sc-cap {
   position: absolute;
-  width: max-content;
-}
-[data-place='bottom'] {
   left: 50%;
-  top: calc(100cqh - var(--sb, 0px) - 10px);
+  top: calc(100cqh - var(--sb, 0px) - 10px); /* along the lower edge: bottomPx */
   transform: translate(-50%, -100%);
+  width: max-content;
   max-width: min(92cqw, 720px);
 }
-[data-place='left'] {
+.sc-cap[data-place='left'] {
   left: calc(var(--sl, 0px) + 24px);
-  top: calc(100cqh - var(--sb, 0px) - 10px);
   transform: translate(0, -100%);
   max-width: min(44cqw, 460px);
 }
-[data-place='right'] {
+.sc-cap[data-place='right'] {
   left: calc(100cqw - var(--sr, 0px) - 24px);
-  top: calc(100cqh - var(--sb, 0px) - 10px);
   transform: translate(-100%, -100%);
   max-width: min(44cqw, 460px);
 }
-[data-place='top'] {
-  left: 50%;
+.sc-cap[data-place='top'] {
   top: max(9.5cqh, calc(var(--st, 0px) + 44px));
   transform: translate(-50%, 0);
   max-width: min(72cqw, 640px);
 }
-.cap-move {
+@container page (max-height: 480px) {
+  .sc-cap[data-place='left'] {
+    left: calc(var(--sl, 0px) + 14px);
+    max-width: min(46cqw, 400px);
+  }
+  .sc-cap[data-place='right'] {
+    left: calc(100cqw - var(--sr, 0px) - 14px);
+    max-width: min(46cqw, 400px);
+  }
+}
+.sc-cap.cap-move {
   transition: opacity 0.28s, left 0.42s ease, top 0.42s ease, transform 0.42s ease;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cap-move {
+  .sc-cap.cap-move {
     transition: none;
   }
 }
