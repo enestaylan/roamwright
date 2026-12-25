@@ -1094,6 +1094,43 @@ const wingspan = birdKind('ledge crow').span; // metres
 
 **Gives back:** The row; the same one for the same name. It is shared: do not change it.
 
+## A lake, a sea or a stream to be drawn where it stands
+
+`waterMesh` of `rendering/water/water-meshes.js`. Sheets and ribbons of water as meshes: on the layer of the waters, which mirrors leave out, drawn after the land and never moving.
+
+```js
+import { waterMesh } from 'roamwright/rendering/water/water-meshes.js';
+import { waterPlane } from 'roamwright/rendering/water/water-material.js';
+
+const lake = waterMesh(waterPlane(200, 120), material, { y: 4.5 });
+```
+
+**Gives back:** The mesh.
+
+## A land's ground read from its sheet: desert or green country with towns, tels, fields, rock, a shore and what lies past its edge
+
+`createSheetGround` of `rendering/land/sheet-ground.js`. The ground of a land read from its sheet's maps, in one material: sand, scrub, cracked hardpan, salt crust, irrigated fields, towns laid out street by street, tels in their layers, bare rock and scree, the sea's shore and bed, dust and the wet after rain, and past the sheet's edge the look of its border, a belt of dunes, or a wild country running on to the haze.
+
+```js
+import { createCloudField } from 'roamwright/rendering/sky/cloud-field.js';
+import { createGroundLight } from 'roamwright/rendering/land/ground-light.js';
+import { createSheetGround } from 'roamwright/rendering/land/sheet-ground.js';
+
+const { uniforms, shadowGLSL } = createCloudField(),
+  ground = createSheetGround({
+    slots: 1,
+    shared: { uTime: { value: 0 }, uNight: { value: 0 }, uDamp: { value: 0 }, uDust: { value: 0 }, uHorizonLight: { value: [0, 1, 0, 0] } },
+    light: createGroundLight({ uniforms: { uGroundLift: { value: 0.2 } } }),
+    clouds: { uniforms, shadeGLSL: shadowGLSL },
+    seaBed: { tone: [0.18, 0.27, 0.22], beach: [0.73, 0.62, 0.41], weed: [0.12, 0.16, 0.1] },
+  }),
+  own = ground.uniformsOf({ x0: 0, z0: 0, spacing: 4, stride: 257, rows: 257 }, { waterLevel: 0, wind: [1, 0] }),
+  desert = ground.material(own, { key: 'desert' });
+// ground.fill(own, sheet), once the sheet is baked
+```
+
+**Gives back:** - `streets`, the atlas of its towns (`createStreetAtlas`); - `uniformsOf(sheet, { waterLevel, wind, dunes, isInner, fields })`, a sheet's own uniforms: the sea's level, the wind's direction `[x, z]`, a belt of `dunes` past its western edge (`{ z, within: [inner, outer], tone }`, `tone` in sRGB bytes), whether it lies past another sheet's edge and takes the outer land's look along its rims, and the fields' uniforms; - `material(uniforms, look)`, the material of a sheet or of a mesh laid on it: `key` (a different one for every look), `grain` (the soil's texture), `laid` (a name of ``tones` (`SHEET_TONES`), `flags` (`FLAGSTONES`), `wet`, how much darker the sea leaves its strand (0.5), `beddedStone`, `snowy`, `openPlain`, `beach` and `country` (`{ glsl, step, uniforms, drawWith ``); - `fill(uniforms, sheet)`, which packs a baked sheet into its maps once, and returns whether it did; - `readBorder(sheet, options)`, which gives the country past the edge the look of the land's border (`borderLook`).
+
 ## A leg, with a foot on it
 
 `leg` of `geometry/people/leg-part.js`. A leg by itself, bare, from the hip to the ankle: the leg of the sculpted body everybody in the engine has, of any skin, size, build and length, straight or bent at the knee. A foot stands under its ankle and takes on its form there, so that the two are one skin.
@@ -2086,6 +2123,30 @@ wheel(yard, { high: 1.4, spokes: 12 });
 wheel(yard, { at: new THREE.Matrix4().makeTranslation(2, 0, 0), high: 0.5, spokes: 0 }); // a disc of planks
 ```
 
+## A whole land's ground: turf, rock, fields, trails, a paved town, a camp, a lake's shore, and the plain past its border
+
+`createSettledGround` of `rendering/land/settled-ground.js`. The ground of a settled country in one material: turf and scree in the colours its mesh carries, bare rock on its steeps, farmland, dry washes and herds' trails, a paved town with its gardens and lamps, a camp, the shore and the bottom of a lake, and the same plain running on past the border to the haze. Every part but the grain and the cover is laid only where a world gives it.
+
+```js
+import { createCloudField } from 'roamwright/rendering/sky/cloud-field.js';
+import { createGroundLight } from 'roamwright/rendering/land/ground-light.js';
+import { groundMap } from 'roamwright/rendering/land/ground-maps.js';
+import { createSettledGround } from 'roamwright/rendering/land/settled-ground.js';
+
+const { uniforms, packedShadowGLSL } = createCloudField(),
+  ground = createSettledGround({
+    size: 2000,
+    grain: groundMap(new Uint8Array(4).fill(180), 1, 1),
+    cover: { map: groundMap(new Uint8Array(4), 1, 1), points: 1 },
+    weather: { uniforms: { ...uniforms, uTime: { value: 0 }, uDamp: { value: 0 } }, shadeGLSL: packedShadowGLSL },
+    light: createGroundLight({ uniforms: { uGroundLift: { value: 0.2 } } }),
+    horizonLight: { value: [0, 0, 0, 1] },
+  });
+// ground.materialFor() for a mesh with `color`, `uv`, `aHorizon0` and `aHorizon1` attributes
+```
+
+**Gives back:** The ground's plain material; `bed`, for the bottom of a lake; `materialFor({ fields, trails, camp })`, the material of a piece that reaches those parts; `past()`, the materials of the plain past the border, near and far; and `patch(step, key)`, which adds a step to the shader of the ground and of all its variants (`patchLandMaterial`).
+
 ## A windlass, a rope, a hook with its load or a counterweight for a machine of my own
 
 `trestles` of `geometry/machines/gear-parts.js`. What turns, hangs and pulls in a machine: drums and the trestles they turn in, a wheel that men tread, blocks, ropes and chains, a hook with what it carries, a counterweight. A gate, a crane, a mill and an engine of war take them alike. Worker-safe.
@@ -2473,6 +2534,27 @@ const { back } = graveMound(into, { long: 2.2 });
 sward(into, { at: back.at, fits: back, count: 20, flowers: 0.3 });
 antNest(into, { wide: 0.7 });
 ```
+
+## Ground trodden by a camp, burnt by a siege or rutted by carts
+
+`createCampGround` of `rendering/land/camp-ground.js`. The ground of an army's camp before a town, and of the siege round it: grass trodden thin between the tents and worn to mud along the lanes, the narrow ways between the tents and the rings round the cookfires, a cart track with its ruts from the camp to the town, soot where fire fell on the ground, and drifted ash. The marks are laid once, baked into distance fields, and drawn as a step of the ground's shader; the shader's own noise is added to the distances, so an edge is ragged at any size.
+
+```js
+import { createCampGround } from 'roamwright/rendering/land/camp-ground.js';
+
+const camp = createCampGround({
+  town: { x: 0, z: 0, r: 60 },
+  camp: { x: 0, z: 160, r: 50 },
+  tents: { from: -40, every: 5, rows: [-30, -14, 14, 30, 44] },
+});
+camp.marks.lanes[0].set(0, -40, 0, 40); // from (x, z) to (x, z), about the camp's middle
+camp.marks.laneWidths[0] = 1.6; // half the lane's width, metres
+camp.marks.fires[0].set(-8, 6);
+camp.bake(); // once every mark is laid
+// createSettledGround({ ..., camp }) draws it
+```
+
+**Gives back:** `marks`, to lay before the bake: `lanes` (from x, z to x, z about the camp's middle) with `laneWidths` (half widths, 0 for none), `fires` (x, z about it), `track` (the cart track, from x, z to x, z on the land) and `scars` (x, z, radius on the land, radius 0 for none); what its shader reads, declares and does; `reaches(x0, z0, x1, z1)`, whether it shows on a piece of ground; and `bake()`.
 
 ## Hair or a beard on a head made of parts
 
@@ -3026,6 +3108,28 @@ const [still, wheels] = parts; // `wheels.places`, where each is put back
 ```
 
 **Gives back:** What stands still first, then each moving part after the one it stands on, and the ropes last.
+
+## The plain past a land's border, or a face, a wall or a ditch of a land's own earth, as a mesh
+
+`groundRingsMesh` of `rendering/land/ground-meshes.js`. Meshes of a land's own ground from plain arrays, as workers and the geometry modules make them: the rings of the plain past a land's border, and what is laid over a sheet in its own earth, a cliff's face, a wall's stump or a ditch.
+
+```js
+import { landEdgeRings } from 'roamwright/geometry/land/land-edge.js';
+import { groundRingsMesh } from 'roamwright/rendering/land/ground-meshes.js';
+
+const rings = landEdgeRings({
+    half: 500,
+    past: [0, 40, 100, 300, 900],
+    along: 50,
+    level: 12,
+    colourAt: (x, z, out) => ((out[0] = 0.2), (out[1] = 0.24), (out[2] = 0.1), out),
+    meanFrom: [40, 300],
+    nearRings: 2,
+  }),
+  plain = groundRingsMesh(rings, [material, material]); // the ground near the border, and the far plain's
+```
+
+**Gives back:** The mesh, in two groups.
 
 ## The sails of a windmill, or the wheel of a watermill
 
