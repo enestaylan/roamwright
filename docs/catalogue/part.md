@@ -1531,6 +1531,28 @@ update(seconds); // from when it begins to give way
 
 **Gives back:** The floor, and what puts its pieces where they are so long after it began to go.
 
+## A room or a cavern in living rock, with ways out of it, and what of it stops a visitor
+
+`rockChamber` of `geometry/land/rock-chamber.js`. A chamber in living rock: four walls with the ways out of them, a floor worn by feet and a roof that hangs, each as rough as rock breaks. Several that share a side make a hold under the ground, and `hewnPassage` (room-hewn.js) runs from one's way out to the next one's. Worker-safe.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { rockChamber } from 'roamwright/geometry/land/rock-chamber.js';
+
+const rock = new GeometryBuilder();
+// a hall 20 m long with an arched way to the east, and the water-worn cave it opens on
+const { solids } = rockChamber(rock, {
+  ...{ x0: -20, x1: 0, z0: -4, z1: 4, floor: 3, high: 5 },
+  ways: [{ side: 'east', from: -2, to: 2, high: 3 }],
+});
+rockChamber(rock, {
+  ...{ x0: 0, x1: 40, z0: -20, z1: 20, floor: 3, high: 14, damp: { to: 6, color: 0x2a3026 } },
+  ways: [{ side: 'west', from: -2, to: 2, high: 3 }],
+});
+```
+
+**Gives back:** What stops a visitor: its walls, not its ways.
+
 ## A rope that hangs between two places, or lies coiled down
 
 `hangRope` of `geometry/ships/ship-ropes.js`. Round things swept along a line, for the ship kit: masts and yards that taper, ropes that hang by their own weight between the two places they are made fast, line coiled down on a deck or hung in a coil on a pin, a sail bundled along its yard, casks. Plain arrays, for workers and the page alike.
@@ -1740,6 +1762,21 @@ const body = bindBody(fourArmed); // the bones a movement turns; hand it yours: 
 import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
 
 beastSkull(into, { long: 0.5, horns: 0.35 });
+```
+
+## A slaughtered sheep, a goat or game hung up by its hind legs
+
+`strungBeast` of `geometry/props/strung-beast.js`. A dead beast strung up by its hind legs: a sheep or a goat at a butcher's, a hare or a deer from the hunt, an offering on a pole. It hangs straight down from its joint, whatever way that looks.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { bole } from 'roamwright/geometry/props/growth-parts.js';
+import { strungBeast } from 'roamwright/geometry/props/strung-beast.js';
+
+const into = new GeometryBuilder(),
+  { top } = bole(into, { high: 4, thick: 0.14, lean: 0.4 });
+strungBeast(into, { at: top.at, drop: 0.5, hide: 0x8a7e68, horns: 0.2 });
+strungBeast(into, { long: 0.32, legs: 1.5, drop: 0.1, hide: 0x7a6448 }); // a hare
 ```
 
 ## A spider's web across a street, a gorge or a ruined tower, seen from below or from far off
@@ -3099,6 +3136,17 @@ beakedSkull(into, shapes, { x: 0, y: 0, z: 0, yaw: 0.6, tone, dark: [0.05, 0.04,
 fingerBones(into, shapes, { x: 1, z: 0, yaw: 0, tone, groundAt: () => 0 });
 ```
 
+## The tide line of a beach, its dry weed and broken shell; the dead crown of a fallen palm
+
+`wrackLine` of `geometry/props/shore-parts.js`. What the sea and the wind leave on a shore: the strand of weed and shell along the line a tide reached, and the dead crown of a palm that fell.
+
+```js
+import { wrackLine } from 'roamwright/geometry/props/shore-parts.js';
+
+wrackLine(into, { lines: [[[-30, 2], [0, 0], [30, 3]]], groundAt }); // dark weed at the line itself
+wrackLine(into, { lines: [[[-30, 1], [0, -1], [30, 2]]], wide: 0.12, gone: 0.4, weed: 0x928468, shells: 1.2, groundAt }); // and shell a stride below
+```
+
 ## The walls, the battlements or the great door of a castle
 
 `deepWall` of `geometry/towns/keep-parts.js`. The parts of a keep, the great tower of an old stronghold: thick walls between buttresses with few openings set deep in them, a battered foot, a crenellated head on corbels, a walk of leads, and a great arched door over low steps. Parts of a house as those of house-parts.js; a wall or a gatehouse of your own takes the head and the door as well. Worker-safe.
@@ -3293,7 +3341,7 @@ const { scree, hollow } = coverAt({ heights, spacing: 8, stride }, 32 * stride +
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
-`scatteredPlaces` of `geometry/scattered-places.js`. Where many things stand on open ground: strewn over it by chance, or in the ragged rows of a town's plots. Each place has what chance gave it, so that the thing that stands there can be turned, sized or left out by it.
+`scatteredPlaces` of `geometry/scattered-places.js`. Where many things stand on open ground: strewn over it by chance, round a middle or beside a way and thicker near it, or in the ragged rows of a town's plots. Each place has what chance gave it, so that the thing that stands there can be turned, sized or left out by it.
 
 ```js
 import { griddedPlaces, scatteredPlaces } from 'roamwright/geometry/scattered-places.js';
@@ -3301,6 +3349,8 @@ import { griddedPlaces, scatteredPlaces } from 'roamwright/geometry/scattered-pl
 const road = x => 4 * Math.sin(x / 20);
 for (const { x, z, turn, share } of scatteredPlaces({ count: 60, area: [-50, -40, 50, 40], but: (x, z) => Math.abs(z - road(x)) < 5 }))
   console.log('a stone', x, z, 'turned', turn, 'and', 0.5 + share, 'm large');
+const thicket = scatteredPlaces({ count: 90, round: { from: 6, to: 40, towards: 0.4 }, tries: 12, but: (x, z) => x > 20 }); // the sea to the east
+const woods = scatteredPlaces({ count: 200, beside: { line: [[0, 0], [40, 90], [30, 200]], from: 12, to: 55, towards: 0.3 } }); // to its right
 const plots = griddedPlaces({ columns: 9, rows: 5, apart: [16, 14], loose: [2, 3], kept: 0.9 });
 ```
 

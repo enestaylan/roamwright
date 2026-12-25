@@ -15,6 +15,7 @@
 import { bole, bough, cap, root, rootPlate, stalk } from './growth-parts.js';
 import { antNest, sward } from './ground-parts.js';
 import { leafClump } from './leaf-parts.js';
+import { deadFronds } from './shore-parts.js';
 import { spread } from './spread.js';
 import { standFrom } from './stand-from.js';
 
@@ -60,6 +61,14 @@ export const GROWTH = {
       plate: { part: rootPlate, on: 'trunk.foot', wide: null, thick: 0.34 },
       footing: { ...ROOTS, on: 'plate.roots', torn: true },
       limbs: { ...LIMBS, tip: 0.3 },
+    },
+  },
+  fallenPalm: {
+    title: 'Fallen palm',
+    usual: { high: 8, thick: 0.42 },
+    recipe: {
+      trunk: { part: bole, lies: true, narrows: 0.72, flare: 0.35, bends: 0.1, scars: 14, bark: 0x6a5a44 },
+      crown: { part: deadFronds, on: 'trunk.top' },
     },
   },
   // hazel or willow cut to the ground time and again: the old stool, and the poles that have shot up from it since

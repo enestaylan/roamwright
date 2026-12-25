@@ -103,6 +103,7 @@ export function addLightPool(group, { x, y, z, radius, ...options }) {
  * @param {number} [options.color=0x1c2a2a] - Base sRGB colour when `material` is omitted.
  * @param {number} [options.roughness=0.05] - Surface roughness when `material` is omitted.
  * @param {number} [options.metalness=0.4] - Surface reflectivity factor when `material` is omitted.
+ * @param {number} [options.glow=0x000000] - What it gives off itself, sRGB: a glimmer in the dark, when `material` is omitted.
  * @param {boolean} [options.transparent=true] - Whether the default material is transparent.
  * @param {number} [options.opacity=0.88] - Opacity when `material` is omitted and `transparent` is true.
  * @param {THREE.Material | null} [options.material=null] - Optional shared material to reuse.
@@ -126,6 +127,7 @@ export function addStillPool(group, options = {}) {
     color = 0x1c2a2a,
     roughness = 0.05,
     metalness = 0.4,
+    glow = 0x000000,
     transparent = true,
     opacity = 0.88,
     material = null,
@@ -134,9 +136,7 @@ export function addStillPool(group, options = {}) {
   } = options;
   const mat =
     material ??
-    new THREE.MeshStandardMaterial(
-      transparent ? { color, roughness, metalness, transparent: true, opacity } : { color, roughness, metalness },
-    );
+    new THREE.MeshStandardMaterial({ color, roughness, metalness, emissive: glow, ...(transparent && { transparent, opacity }) });
   const geo = square ? flatFittingGeometry('plane', 1, 1) : flatFittingGeometry('circle', radius ?? 0.5, segments);
   const water = new THREE.Mesh(geo, mat);
   water.position.set(origin.x + x, y, origin.z + z);

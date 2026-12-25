@@ -23,6 +23,7 @@
  * @need furniture and small things on a stage, from a list, with what stops a visitor
  * @module
  */
+import { Matrix4 } from 'three';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { standingGround } from '../standing-ground.js';
 import { standing } from './craft.js';
@@ -39,6 +40,8 @@ import { buildThing } from './thing-kinds.js';
  * @property {number} [level] The height it stands or hangs at itself, where that is not told from the ground: under a bough, over water.
  * @property {boolean} [onGround] It follows the set's ground all over: stones strewn over a slope, a nest's runs. Its parts take `groundAt`.
  * @property {number} [turn=0] Radians about the upright, as a house's row says it; at 0 its front looks to +z, and a quarter turn on to +x.
+ * @property {number} [tip=0] How far it leans to its front, radians: a log down a slope; and `roll` to its left: a wagon with a broken wheel.
+ * @property {number} [roll=0]
  * @property {[number, number] | true} [stops] Half the breadth and half the depth of what one walks round, or `true` for what its own parts say
  *   stops one (their `solids`: a ruin's walls, not its doorway); none if not said.
  * @property {object} [told] What `buildThing` is told of it.
@@ -53,6 +56,8 @@ const ROW = Object.freeze({
   'level?': 'number',
   'onGround?': 'boolean',
   'turn?': 'number',
+  'tip?': 'number',
+  'roll?': 'number',
   'stops?': 'any',
   'told?': 'object',
 });
@@ -72,8 +77,9 @@ export function standThings(set, rows, { detail = 1, list } = {}) {
   const made = [];
   checkWholeRows('standThings', 'rows', rows, ROW);
   set.build((kit, random) => {
-    for (const { kind, x = 0, z = 0, up = 0, level, onGround, turn = 0, stops, told } of rows) {
-      const at = standing(x, (level ?? set.Y(x, z)) + up, z, turn);
+    for (const { kind, x = 0, z = 0, up = 0, level, onGround, turn = 0, tip = 0, roll = 0, stops, told } of rows) {
+      const at = standing(x, (level ?? set.Y(x, z)) + up, z, turn, tip);
+      if (roll) at.multiply(new Matrix4().makeRotationZ(roll));
       made.push(buildThing(kit, kind, { at, detail, seed: 1 + random() * 1e6, ...(onGround && { groundAt: set.Y }), ...told }, list));
       if (stops === true) for (const solid of standingGround(made.at(-1)).solids) set.block(blocks(solid));
       else if (stops) set.block({ x, z, hx: stops[0], hz: stops[1], ...(turn && { rot: turn }) });

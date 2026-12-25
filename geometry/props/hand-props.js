@@ -9,6 +9,7 @@ import { TRS, plainUnitShapes, stick } from '../primitives.js';
 import { definePart, inFrame } from '../assemble.js';
 import { rod } from '../rod.js';
 import { paint } from '../stuff.js';
+import { builderOf } from './craft.js';
 import { TAU } from '../../math/numbers/scalar.js';
 
 const SHAPES = plainUnitShapes(),
@@ -37,8 +38,9 @@ export const horseBit = definePart('horseBit', { iron: [IRON], edge: [EDGE] }, (
 });
 
 /** A riding saddle with its stirrups, held by its pommel. */
-export const looseSaddle = definePart('looseSaddle', { leather: [LEATHER], iron: [IRON] }, (into, own) => {
-  const leather = paint(into, own.leather),
+export const looseSaddle = definePart('looseSaddle', { leather: [LEATHER], iron: [IRON] }, (kit, own) => {
+  const into = builderOf(kit, 'cloth'), // one builder, or a house's kit, where it lies about
+    leather = paint(into, own.leather),
     iron = paint(into, own.iron),
     under = new Matrix4().makeTranslation(0, -0.19, 0);
   rod(
