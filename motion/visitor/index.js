@@ -2,6 +2,6 @@
 
 export { createMarkerArrival, sceneMarkersIn } from './marker-arrival.js';
 export { createPlayer } from './player.js';
-export { VISITOR_PACE, WALK_AND_FLY_CSS, createWalkAndFly } from './walk-and-fly.js';
+export { VISITOR_PACE, createWalkAndFly } from './walk-and-fly.js';
 export { createViewerRest } from './viewer-rest.js';
 export { createGroundLookahead } from './ground-lookahead.js';

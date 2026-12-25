@@ -12,6 +12,7 @@ import { landOfPage, liftBuild } from './start-script.mjs';
 import { pictureSize } from './picture-size.mjs';
 import { datePages, PAGE_DATES, pageMark, sitemapText } from './sitemap.mjs';
 import { escapeHtml } from '../runtime/pages/html-text.js';
+import { PAGE_CARD_PLACE } from '../runtime/loading/title-markup.js';
 import { pageCard } from '../runtime/wiki/site-pages.js';
 
 /**
@@ -396,7 +397,7 @@ export function buildStaticSite({
   for (const entry of pages) {
     let html = (entry.path ? landOfPage(still, landOfPath(entry.path)) : landing)
       .replace(/<title>[^<]*<\/title>/, () => head(entry) + (entry.path ? '' : `<script>${upToDate}</script>`) + countVisits)
-      .replace(/<section id="t-route" hidden><\/section>/, () => card(entry));
+      .replace(PAGE_CARD_PLACE, () => card(entry));
     if (entry.path) html = demoteSiteHeading(html, siteHeading);
     const dir = join(outDir, entry.path);
     mkdirSync(dir, { recursive: true });
