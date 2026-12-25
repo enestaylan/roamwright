@@ -71,8 +71,8 @@ function peeling(builder, long, curl, color) {
 }
 
 /**
- * A heap of rubbish, round or longer than it is deep, its foot run out over the ground. Its joint: `top`, the height of its middle, with
- * `rises(x, z)`, how high its bed lies there.
+ * A heap of rubbish, round or longer than it is deep, its foot run out over the ground. Its joints: `top`, at the height of its middle,
+ * and `back`, its whole bed, for what is strewn over it: that joint `rises(x, z)`.
  */
 export const refuseHeap = placedPart(
   'refuseHeap',
@@ -195,7 +195,8 @@ export const refuseHeap = placedPart(
         peeling(into.cloth, own.peel * (0.35 + 0.65 * chance()), 0.6 + 2 * chance(), shaded(peels[i % peels.length], vary, chance)),
       );
     return {
-      top: { ...uprightJoint(own, [0, high, 0], { wide: wide * 0.5, deep: deep * 0.5 }), rises },
+      top: uprightJoint(own, [0, high, 0], { wide: wide * 0.5, deep: deep * 0.5 }),
+      back: { ...uprightJoint(own, [0, 0, 0], { wide: wide * 0.85, deep: deep * 0.85 }), rises },
       solids: own.solid ? [uprightJoint(own, [0, 0, 0], { wide: wide * 0.7, deep: deep * 0.7 })] : [],
     };
   },

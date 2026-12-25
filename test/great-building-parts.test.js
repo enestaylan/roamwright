@@ -740,7 +740,7 @@ test('a heap of rubbish lies on its bed of muck, with as much of each thing in i
   assert.ok(low < 0 && top > 0.55 && top < 0.85, `from ${low} to ${top}`);
   assert.ok(span(bed.corners, 0)[1] < 2.4 && span(bed.corners, 2)[1] < 1.5, 'it stays within its measures');
   near(bed.joints.top.at.elements[13], 0.7, 'the joint on its top');
-  assert.ok(Math.abs(bed.joints.top.rises(1.99, 0)) < 0.03, 'it runs out over the ground');
+  assert.ok(Math.abs(bed.joints.back.rises(1.99, 0)) < 0.03, 'it runs out over the ground');
   for (const word of Object.keys(bare)) assert.ok(heap({ ...bare, [word]: 5 }).corners.length > bed.corners.length, `${word} lie on it`);
   assert.ok(span(heap({}).corners, 1)[1] < 1.6, 'nothing stands up out of it');
 });

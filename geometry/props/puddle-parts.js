@@ -14,6 +14,7 @@
  * @need a puddle, or something spilt on the ground
  * @module
  */
+import { Matrix4, Vector3 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../assemble.js';
@@ -32,10 +33,20 @@ export const puddle = definePart(
     wet: [0x2a251f],
     rim: [null], // the colour it has soaked its edge with, if another
     sides: [22, 6, 80],
+    rings: [2, 1, 40], // from its middle to its edge: more, for a wide one on ground that rolls
+    groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
     stuff: ['cloth'],
   },
   (into, own) => {
-    const { wide, high, ragged, sides, stuff } = own,
+    const { wide, high, ragged, sides, rings, groundAt, stuff } = own,
+      frame = own.at ?? new Matrix4(),
+      foot = new Vector3(),
+      // how far the ground is over the frame at a place in it
+      lies = (x, z) => {
+        if (!groundAt) return 0;
+        foot.set(x, 0, z).applyMatrix4(frame);
+        return groundAt(foot.x, foot.z) - foot.y;
+      },
       deep = own.deep ?? wide * 0.75,
       chance = mulberry32(own.seed),
       waves = [2, 3, 5, 7].map((times, i) => ({ times, by: chance() * TAU, far: ragged / (i + 2) })),
@@ -45,11 +56,12 @@ export const puddle = definePart(
       sampleSurface(
         builder,
         sides,
-        2,
+        rings,
         (u, v) => {
           const angle = u * TAU,
-            out = (reach(angle) * v) / 2;
-          return [Math.sin(angle) * out * wide, high * (1 - v ** 3), Math.cos(angle) * out * deep];
+            out = (reach(angle) * v) / 2,
+            [x, z] = [Math.sin(angle) * out * wide, Math.cos(angle) * out * deep];
+          return [x, high * (1 - v ** 3) + lies(x, z), z];
         },
         (u, v) => middle.map((value, k) => lerp(value, edge[k], v * v)),
       ),

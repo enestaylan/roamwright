@@ -21,6 +21,7 @@ import { definePart } from '../assemble.js';
 import { C } from '../primitives.js';
 import { standAt, within } from './craft.js';
 import { bentLine, limb, limbSides, ringed, unround } from './limb.js';
+import { sampleSurface } from '../sampled-surface.js';
 import { sidesFor, turned } from './turned.js';
 
 const BARK = 0x54463a,
@@ -221,6 +222,47 @@ export const bough = definePart(
     });
     const tips = ends.map(end => standAt(own, end)); // its own first, then its forks'
     return { tip: tips[0], tips };
+  },
+);
+
+/**
+ * The bag of silk a brood of caterpillars spins in the fork of a bough, ragged and grey, thickest at the fork. It lies along its joint's front, so that it
+ * goes on a trunk's `boughs`. No joints.
+ */
+export const silkNest = definePart(
+  'silkNest',
+  {
+    long: [0.6, 0.03, 6, 'm'],
+    wide: [null, 0.02, 4, 'm'], // half of that, if not said
+    odds: [1, 0, 1], // how often a fork has one
+    silk: [0xc4bb9d],
+  },
+  (into, own) => {
+    const { long, seed, detail } = own,
+      chance = mulberry32(seed + 77);
+    if (chance() >= own.odds) return {};
+    const size = 0.6 + 0.6 * chance(),
+      wide = (own.wide ?? long / 2) * size,
+      silk = C(own.silk, 0.1, chance),
+      sides = detail > 1 ? 4 : 7,
+      rows = detail > 1 ? 2 : 4,
+      ragged = Array.from({ length: sides * (rows + 1) }, () => 0.7 + 0.6 * chance());
+    within(into, 'cloth', own, builder =>
+      sampleSurface(
+        builder,
+        sides,
+        rows,
+        (u, v) => {
+          const side = Math.round(u * sides) % sides,
+            row = Math.round(v * rows),
+            around = (side / sides) * TAU,
+            out = (wide / 2) * Math.sin(Math.PI * (0.12 + 0.88 * (1 - v)) ** 1.3) * ragged[row * sides + side] * (row % rows ? 1 : 0);
+          return [Math.cos(around) * out * 0.7, Math.sin(around) * out - v * 0.1 * long, long * size * (v - 0.08)];
+        },
+        (u, v) => dim(silk, 0.7 + 0.3 * v + 0.12 * Math.sin(u * 19)),
+      ),
+    );
+    return {};
   },
 );
 
