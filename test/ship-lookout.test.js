@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Vector3 } from 'three';
-import { GeometryBuilder } from '../geometry/builder.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { standing } from '../geometry/props/craft.js';
 import { lookoutBasket, sternSweep } from '../geometry/ships/ship-lookout.js';
 

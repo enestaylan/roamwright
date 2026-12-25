@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Matrix4, Vector3 } from 'three';
-import { assemble } from '../geometry/assemble.js';
-import { GeometryBuilder } from '../geometry/builder.js';
+import { assemble } from '../geometry/builder/assemble.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { hand, handSizeAt } from '../geometry/people/hand-part.js';
-import { C } from '../geometry/primitives.js';
+import { C } from '../geometry/builder/primitives.js';
 import { haft } from '../geometry/props/tool-parts.js';
 
 function madeBy(told) {

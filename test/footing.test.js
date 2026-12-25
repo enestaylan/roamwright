@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { boundsFooting, boundsGroundSpan, rectFooting, rectGroundSpan } from '../geometry/footing.js';
+import { boundsFooting, boundsGroundSpan, rectFooting, rectGroundSpan } from '../geometry/ground/footing.js';
 
 test('boundsGroundSpan and boundsFooting sample exact axis-aligned corners', () => {
   const ground = (u, v) => 10 + 0.25 * u - 0.5 * v;

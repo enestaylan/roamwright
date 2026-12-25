@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createCalledDoor } from '../motion/called-door.js';
+import { createCalledDoor } from '../motion/rooms/called-door.js';
 
 const run = (door, seconds, seen = []) => {
   for (let t = 0; t < seconds; t += 1 / 60) {

@@ -4,8 +4,11 @@
  */
 
 // Classic inline script bundling and GLSL shader-source compaction helpers for static world builds.
+//   node browser-scripts.mjs <page.html      in a world's folder: the page with its inline scripts minified, by the world's esbuild
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const defaultPython = () => (existsSync('.venv/bin/python') ? '.venv/bin/python' : 'python3');
@@ -85,4 +88,9 @@ export function bundleInlineScripts(esbuild, html, cache = new Map()) {
     if (!cache.has(source)) cache.set(source, bundleScript(esbuild, source));
     return '<script>' + cache.get(source) + '</script>';
   });
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const esbuild = createRequire(join(process.cwd(), 'package.json'))('esbuild');
+  process.stdout.write(bundleInlineScripts(esbuild, readFileSync(0, 'utf8')));
 }

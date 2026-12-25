@@ -8,7 +8,7 @@
 
 import { hashNumber } from '../../math/numbers/random.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, MANE_BONES } from '../../motion/quadruped.js';
+import { BONE, MANE_BONES } from '../../motion/animals/quadruped.js';
 import { maneSide } from './animal-horse-coat.js';
 import { coatTag } from './coat-tags.js';
 import { onSkin } from './creature-drape.js';
@@ -89,7 +89,7 @@ function hangsFrom(u) {
 
 /**
  * The horse's long hair, drawn in steps (runtime/frames/in-steps.js).
- * @param {import('../builder.js').GB} b The horse being built, its frame in withers heights.
+ * @param {import('../builder/builder.js').GB} b The horse being built, its frame in withers heights.
  * @param {object} options
  * @param {object} options.field The horse's own field.
  * @param {object} options.landmarks Its landmarks.

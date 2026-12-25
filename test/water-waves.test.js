@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { WAVE_TILE, WIND_WAVES, WIND_WAVE_VARIANCE } from '../motion/wind-waves.js';
+import { WAVE_TILE, WIND_WAVES, WIND_WAVE_VARIANCE } from '../motion/weather/wind-waves.js';
 import { windWavesGlsl } from '../rendering/water/water-waves.js';
 
 test('every wind wave makes whole turns across the tile, so its seams are seamless', () => {

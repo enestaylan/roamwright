@@ -18,7 +18,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 import { blockFaces, MERLON, PARAPET } from './house-kit-courtyard-parts.js';
 import { createDoorstep } from './house-kit-doorstep.js';
 import { facePut } from './house-kit-frame.js';

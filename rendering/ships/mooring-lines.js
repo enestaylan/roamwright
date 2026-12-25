@@ -13,7 +13,7 @@
  */
 import { Vector3 } from 'three';
 import { createTiedRope } from '../people/tied-rope.js';
-import { C } from '../../geometry/primitives.js';
+import { C } from '../../geometry/builder/primitives.js';
 
 /**
  * @param {import('three').Object3D} parent What they are drawn in.

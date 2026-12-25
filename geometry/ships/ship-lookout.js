@@ -19,11 +19,11 @@
  */
 import { Matrix4, Vector3 } from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
+import { definePart } from '../builder/assemble.js';
 import { joinersBench, standAt, within } from '../props/craft.js';
 import { dim } from '../../math/numbers/color.js';
-import { C } from '../primitives.js';
-import { sweepTube } from '../swept-tube.js';
+import { C } from '../builder/primitives.js';
+import { sweepTube } from '../shapes/swept-tube.js';
 
 const OAK = 0x7f6244,
   IRON = 0x453d34;

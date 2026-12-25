@@ -18,9 +18,9 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { CLOTH_HOLD, clothTag } from '../cloth-tags.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { CLOTH_HOLD, clothTag } from '../cloth/cloth-tags.js';
+import { C } from '../builder/primitives.js';
 import { clothSheet, sewnOn, threads } from './cloth-sheet.js';
 import { standAt, within } from './craft.js';
 import { limb } from './limb.js';

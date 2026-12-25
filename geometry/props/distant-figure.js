@@ -14,8 +14,8 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { limb } from './limb.js';
 import { turned } from './turned.js';

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
-import { geometryOf } from 'roamwright/geometry/builder.js';
-import { createCastManager } from 'roamwright/motion/cast-manager.js';
+import { geometryOf } from 'roamwright/geometry/builder/builder.js';
+import { createCastManager } from 'roamwright/motion/films/cast-manager.js';
 import { createCastStage } from 'roamwright/rendering/films/cast-stage.js';
 import { createFigureAssembler } from 'roamwright/rendering/people/figure-skeleton.js';
 import { createLabelRange } from 'roamwright/rendering/marks/label-range.js';

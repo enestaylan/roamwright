@@ -21,7 +21,7 @@
  * @module
  */
 import { createKindList, defineKind, kindOf } from '../../runtime/kinds/kinds.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { domeRoof, wallDoor } from './house-parts.js';
 import { batteredFoot, crenellatedHead, deepWall, greatDoor, leadWalk } from './keep-parts.js';
 import { crossedGables, eavesHangings, HALL_COLORS, longHearth, smokeLouvre, tieredRoof, timberHall } from './longhouse-parts.js';

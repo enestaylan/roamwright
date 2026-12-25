@@ -4,7 +4,7 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { assemble } from 'roamwright/geometry/assemble.js';
+ * import { assemble } from 'roamwright/geometry/builder/assemble.js';
  * import { arm } from 'roamwright/geometry/people/arm-part.js';
  * import { hand } from 'roamwright/geometry/people/hand-part.js';
  *
@@ -21,9 +21,9 @@
  */
 import { Matrix4 } from 'three';
 import { lerp } from '../../math/numbers/scalar.js';
-import { FOREARM, FORE_L, HAND_L, ROOT, SHOULDERS, UPPER_ARM } from '../figure-bones.js';
-import { definePart, jointAt } from '../assemble.js';
-import { C } from '../primitives.js';
+import { FOREARM, FORE_L, HAND_L, ROOT, SHOULDERS, UPPER_ARM } from '../bodies/figure-bones.js';
+import { definePart, jointAt } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { armShare, createBuild, downArm, shares } from './body-build.js';
 import { NEAR_NET, bodyNet } from './body-net.js';
 import { closeRim } from './close-rim.js';

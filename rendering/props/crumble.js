@@ -5,7 +5,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { gravelStone } from '../../geometry/stones.js';
+import { gravelStone } from '../../geometry/stones/stones.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 

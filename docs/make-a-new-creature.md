@@ -199,7 +199,7 @@ The comment over each part, in `creature-parts.js`, `creature-wings.js` and `cre
 
 ## How it moves
 
-Nothing need be said: the legs, whatever their count, step in a wave from the hindmost on, and their stride comes from their length and from how fast the beast goes. A row's `moves` changes how: `stride`, `lift`, `sway`, `crouch`, `rear` and the others of `LimbedManner` (`motion/limbed-pose.js`).
+Nothing need be said: the legs, whatever their count, step in a wave from the hindmost on, and their stride comes from their length and from how fast the beast goes. A row's `moves` changes how: `stride`, `lift`, `sway`, `crouch`, `rear` and the others of `LimbedManner` (`motion/animals/limbed-pose.js`).
 
 What it does is the second word of `move`:
 
@@ -256,6 +256,8 @@ frame(1 / 60);
 A film tells it what it does by the poses it has for people: `strike`, `guard`, `sit`, `lie`, `graze`, `crouch`, `roar`, `carry`, `reach`, `restrain`, `prone`, `dead`; what a creature cannot do it leaves. The look's `told` changes this one alone.
 
 A row whose `cast` names a module has its figure and its motions from there, fetched once, when the first of the kind is wanted: `cast: () => import('./kite.js')`. The module exports `build(look, seed, bodies)`, which gives the `group`, the `height` and the `kind`, and of `motion`, `bearing`, `place`, `flier` and `flees` what it needs (`CastCreature`, `rendering/animals/cast-creatures.js`; they are the `creatures` of `createFigurePose`). Without a `build` the engine's figure of that kind stays, and what the module does export takes the place of its motions.
+
+A figure of your own making needs only its motions: `motion/acting/` has one for each family (`createLimbedActing`, `createWingedActing`, `createSaurianActing`, `createCanineActing`, `createPrimateActing`, `createCattleActing`, `createSwimmerActing`, `createScorpionActing`, `createSwarmActing`), each an entry for `creatures`. There too are the holds: `createClawHold` keeps somebody in a beast's fist, `createJawHang` between its teeth, and `createBoundActing` lets a captive on a cross breathe (`createBoundFigure`). What a beast wears is a `dress` over its skin: `strapTrunk`, `hangBlades` and `bearTwinAxe` (`geometry/animals/beast-gear.js`), `meldBlade` for a sword grown to a forearm (`saurian-gear.js`).
 
 Without a cast, place the creature from the scene's own time, and call `move` with what it does at that moment. `examples/scenes-hound.js` does this: a dog crosses the yard, sits down and watches a duel.
 

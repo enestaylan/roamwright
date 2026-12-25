@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { timberJetty } from '../geometry/towns/timber-jetty.js';
 import { createSetFrame } from '../runtime/loading/lazy-sets.js';

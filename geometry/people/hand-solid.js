@@ -3,7 +3,7 @@
  * finger, the pads under the fingers and the hollow between them, the skin between thumb and first finger, and five fingers, each with
  * its own breadth, back and belly from the knuckle to the tip. hand-form.js draws a skin over it.
  *
- * It lies in its arm's frame, in figure units, as motion/figure-fingers.js has it: u toward the palm's side, v up the arm, z across the
+ * It lies in its arm's frame, in figure units, as motion/people/figure-fingers.js has it: u toward the palm's side, v up the arm, z across the
  * palm from the little finger to the first.
  * @module
  */

@@ -8,7 +8,7 @@
  */
 import { hashNumber } from '../../math/numbers/random.js';
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { PUPIL_TAG } from '../eye-tags.js';
+import { PUPIL_TAG } from '../bodies/eye-tags.js';
 
 const BLACK = [0.0015, 0.0015, 0.002],
   EDGE = 0.985, // where the ball turns under the lids, in its radii

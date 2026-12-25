@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import { createFigureAssembler, createFigureBuilder, createFigurePose, figureActor, geometryOf } from '../index.js';
 import { TOOLS } from '../geometry/props/tool-kinds.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
-import { bindBody } from '../geometry/skeleton.js';
-import { fallenPose } from '../motion/body-poses.js';
+import { bindBody } from '../geometry/bodies/skeleton.js';
+import { fallenPose } from '../motion/walking/body-poses.js';
 import { DT, LOOK, buildBody, material, people, pipeline as onStage, play, stage, world } from './figure-stage.js';
 
 // Bones and stages are compared with `===` inside `assert.ok`: `assert.equal` would print both whole figures when it fails, for minutes.

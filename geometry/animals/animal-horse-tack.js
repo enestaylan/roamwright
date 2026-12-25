@@ -6,13 +6,13 @@
  */
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 import { SHAPES } from './animal-shapes.js';
 import { bridle } from './animal-horse-bridle.js';
 import { neckBones } from './animal-horse-hair.js';
 import { onSkin, sheet, strap } from './creature-drape.js';
 import { wayOut } from './creature-hair.js';
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 
 const LEATHER = [0.1, 0.054, 0.03],
   SEAT_LEATHER = [0.085, 0.045, 0.024],
@@ -60,7 +60,7 @@ const rowsOver = (field, [z0, z1, rows], [a0, a1, cols], lift) =>
 
 /**
  * Saddles and bridles the horse being built.
- * @param {import('../builder.js').GB} builder Its frame in withers heights.
+ * @param {import('../builder/builder.js').GB} builder Its frame in withers heights.
  * @param {object} options
  * @param {object} options.field The horse's own field.
  * @param {object} options.landmarks Its landmarks.
@@ -231,7 +231,7 @@ const LAMES = { crupper: 7, peytral: 4, crinet: 8, chanfron: 3 };
  * quarters behind the saddle cloth, the peytral across the breast, the crinet of lames up the crest of the neck, and the chanfron down
  * the face. The arguments are `tackUp`'s, the plates' colour for the cloth's.
  *
- * @param {import('../builder.js').GB} builder Takes the plates.
+ * @param {import('../builder/builder.js').GB} builder Takes the plates.
  * @param {object} options
  * @param {object} options.field The body's field.
  * @param {object} options.landmarks The body's landmarks.

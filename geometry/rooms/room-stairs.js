@@ -8,7 +8,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, createUnitShapes } from '../primitives.js';
+import { C, createUnitShapes } from '../builder/primitives.js';
 import { barRound, panel, put, shape } from './room-frame.js';
 
 const OAK = 0x4a3624,

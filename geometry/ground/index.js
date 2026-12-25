@@ -1,0 +1,7 @@
+/** Measuring the ground plan: how far a way, a shore or an outline is, what stands near, and what one can stand on: what `roamwright` gives of them. @module */
+
+export { measureOutline, traceZero } from './outline-measure.js';
+export { nearestPathPoint, pathBox, pathSections } from './path-field.js';
+export { boundsFooting, boundsGroundSpan, rectFooting, rectGroundSpan } from './footing.js';
+export { addRampDeck } from './ramp-deck.js';
+export { packCellMask } from './cell-mask.js';

@@ -8,7 +8,7 @@
  */
 
 import * as THREE from 'three';
-import { ITEM_L, ITEM_R } from '../../geometry/figure-bones.js';
+import { ITEM_L, ITEM_R } from '../../geometry/bodies/figure-bones.js';
 
 /** Wounds a figure keeps at once; the next takes the place of the first. */
 const WOUNDS = 6;

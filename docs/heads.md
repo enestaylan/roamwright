@@ -32,7 +32,7 @@ What is said once goes to every part that knows the word; under a part's name it
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { definePart, jointAt } from 'roamwright/geometry/assemble.js';
+import { definePart, jointAt } from 'roamwright/geometry/builder/assemble.js';
 import { HEAD_PARTS, head } from 'roamwright/geometry/people/head-part.js';
 
 const horn = definePart('horn', { long: [0.12, 0.01, 1, 'm'] }, (into, { at, long }) => {

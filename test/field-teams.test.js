@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fieldTeamAt, placeFieldCrew } from '../motion/field-teams.js';
+import { fieldTeamAt, placeFieldCrew } from '../motion/towns/field-teams.js';
 
 const route = { xW: 0, xE: 10, zA: 2, spacing: 2, pace: 1, ease: 2, turn: 4 };
 const at = t => fieldTeamAt(route, t, {});

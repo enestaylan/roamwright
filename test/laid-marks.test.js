@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, Vector3 } from 'three';
-import { drawnLine, finerStroke } from '../geometry/drawn-line.js';
-import { laidOutlines, raggedRing } from '../geometry/laid-outlines.js';
+import { drawnLine, finerStroke } from '../geometry/shapes/drawn-line.js';
+import { laidOutlines, raggedRing } from '../geometry/shapes/laid-outlines.js';
 import { createDrawnLine, createLaidShapes } from '../rendering/land/laid-marks.js';
 import { createSkyWisps } from '../rendering/sky/sky-wisps.js';
 import { withCanvasStub } from './canvas-stub.js';

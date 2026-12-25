@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createNoise } from '../math/numbers/noise.js';
 import { mulberry32 } from '../math/numbers/random.js';
-import { TRS } from '../geometry/primitives.js';
-import { instanceArrays, putInstance } from '../geometry/instances.js';
+import { TRS } from '../geometry/builder/primitives.js';
+import { instanceArrays, putInstance } from '../geometry/builder/instances.js';
 import { gatherTussocks } from '../geometry/plants/tussock-stand.js';
 
 const { vnoise } = createNoise(9),

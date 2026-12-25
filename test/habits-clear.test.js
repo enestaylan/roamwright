@@ -5,10 +5,10 @@ import { Bone, Quaternion, Vector3 } from 'three';
 import { buildCrowdLook } from '../geometry/people/crowd-look.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { posedHand } from '../geometry/people/hand-form.js';
-import { HABIT, HABITS } from '../motion/crowd-idle.js';
-import { FOREARM, SHOULDERS, UPPER_ARM } from '../geometry/figure-bones.js';
-import { handOf, slackPose } from '../motion/figure-fingers.js';
-import { crowdBody, habitsClear } from '../motion/habits-clear.js';
+import { HABIT, HABITS } from '../motion/people/crowd-idle.js';
+import { FOREARM, SHOULDERS, UPPER_ARM } from '../geometry/bodies/figure-bones.js';
+import { handOf, slackPose } from '../motion/people/figure-fingers.js';
+import { crowdBody, habitsClear } from '../motion/crowds/habits-clear.js';
 import { handGirth } from '../geometry/people/figure-limbs.js';
 import { LOOK, people, pipeline, play } from './figure-stage.js';
 

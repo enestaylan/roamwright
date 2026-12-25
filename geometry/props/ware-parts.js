@@ -19,9 +19,9 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C, TRS } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { standAt, underOf, within } from './craft.js';
 import { bentRod, hollow, plainer, radiusAt, sidesFor, turned } from './turned.js';
 import { writeShared } from './shared-corners.js';
@@ -33,7 +33,7 @@ const CLAY = 0x9a6a47, // the color of a handle, where none is said
 /**
  * A wall woven of cane: each strand goes in front of one upright and behind the next, and the strand over it the other way about.
  *
- * @param {import('../builder.js').GB} builder The builder of its stuff.
+ * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
  * @param {number[][]} profile As `turned` takes it: the outside of the basket.
  * @param {object} shape
  * @param {number} [shape.strand=0.022] How high a strand is, metres.

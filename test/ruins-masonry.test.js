@@ -24,7 +24,9 @@ import {
   raiseMoundRuins,
   registerMoundRuins,
 } from '../index.js';
-import { TRS } from '../geometry/primitives.js';
+import { TRS } from '../geometry/builder/primitives.js';
+import { burningIn } from '../geometry/props/craft.js';
+import { buildThing } from '../geometry/props/thing-kinds.js';
 
 test('buildMesaCliff builds stepped buttressed cliff walls and dust ledges', () => {
   const { vnoise } = createNoise(7);
@@ -280,6 +282,24 @@ test('registerMoundRuins, raiseMoundRuins and createShapeBatches manage LOD stre
   assert.equal(meshes[0].castShadow, true);
   assert.equal(out.children.length, 2);
   for (const s of shapes) s.dispose();
+});
+
+test('a fire on coals is tongues rooted on its bed, and one site the size of it', () => {
+  const group = new THREE.Group(),
+    joints = buildThing(new GeometryBuilder(), 'fireplace', { breast: { wide: 2.3 } }),
+    [{ place, bed }] = burningIn(joints),
+    [x, y, z] = place,
+    { core, site, update } = addFlame(group, { origin: { x: 10, z: 20 }, x, y, z, bed });
+  assert.equal(core.parent, group);
+  assert.ok(core.children.length > 2);
+  for (const tongue of core.children) {
+    assert.ok(Math.hypot(tongue.position.x - 10 - x, tongue.position.z - 20 - z) < bed.wide / 2, 'over its coals');
+    assert.ok(tongue.position.y <= y - bed.under + 1e-9 && tongue.position.y > y - bed.under - bed.heap - 0.05, 'and rooted on them');
+  }
+  assert.equal(site.bed, bed.wide);
+  const high = core.children[0].scale.y;
+  update(0.2);
+  assert.notEqual(core.children[0].scale.y, high, 'they lick');
 });
 
 test('flame cores share a material per colour and brightness and keep custom mesh factories', () => {

@@ -237,6 +237,35 @@ test('a film takes the camera and gives it back', async () => {
   await assert.rejects(world.films.play('Evening'), /there is no film "Evening", only: Morning/);
 });
 
+test('a film with a cast needs no camera: its people are raised, act out their steps and go again', async () => {
+  const jug = {
+      name: 'The jug',
+      ...{ x: 0, z: 6 },
+      cast: { livia: { look: { garb: 'gown' }, p: [-1, 0], face: [1, 0] } },
+      steps: [[0, 'prop', 'jug', 'hand', 'livia'], [0.2, 'act', 'livia', 'bow'], [0.4, 'cue', 'bell', 'rings']], // prettier-ignore
+      lines: [[0, 0.6, 'The last of the oil.']],
+      length: 1,
+    },
+    told = [],
+    films = { films: [jug], stage: { performer: { onCue: ([, , what, how]) => told.push(`${what} ${how}`) } } },
+    world = await createWorld({ ...small, films }),
+    was = world.camera.position.clone(),
+    over = world.films.play('The jug');
+  while (!world.films.isPlaying()) await Promise.race([over, new Promise(done => setTimeout(done, 20))]); // or what is wrong with it is thrown
+  const shown = body.querySelector('.fm-line');
+  assert.equal(shown.textContent, 'The last of the oil.');
+  assert.ok(world.camera.position.distanceTo(was) > 0.5, 'the film has no camera of its own making');
+  run(80);
+  assert.deepEqual(told, ['bell rings']);
+  await over;
+  assert.ok(world.camera.position.distanceTo(was) < 1e-6);
+  world.dispose();
+  await assert.rejects(
+    createWorld({ ...small, films: [{ name: 'Nobody', x: 0, z: 0 }] }),
+    /the film "Nobody" has neither a camera nor a cast/,
+  );
+});
+
 test('a wrong option is told in one line, before anything is made', async () => {
   const wrong = async (options, message) => {
     await assert.rejects(createWorld({ ...street, ...options }), error => {
@@ -323,7 +352,7 @@ function fileOf(call, folders) {
     createWorldQuality: 'rendering/world/world-quality',
     createWorldFilms: 'rendering/world/world-films',
     createShaderWarmup: 'rendering/loading/shader-warmup',
-    createWalkAndFly: 'motion/walk-and-fly',
+    createWalkAndFly: 'motion/visitor/walk-and-fly',
     createWorldSound: 'runtime/sound/world-sound',
     createTitlePage: 'runtime/loading/title-page',
     createWorldSearch: 'runtime/search/world-search-page',

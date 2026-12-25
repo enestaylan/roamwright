@@ -14,8 +14,8 @@
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { acrossAt, alongAt, beam, jointOn, sideJoint, within, woodOf } from './part-stuffs.js';
 
 const AXLE = 0.13, // metres: how thick an axle's timber is

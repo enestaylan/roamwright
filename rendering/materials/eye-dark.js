@@ -1,10 +1,10 @@
 /**
  * Shader snippets that open a beast's pupils as it grows dark. A deep eye's iris is drawn in rings (geometry/animals/creature-iris.js), and the tag of each says
- * how dark it has to be for the pupil to reach it (geometry/eye-tags.js); so nothing is posed, and a slit by day is a wide round pupil by night.
+ * how dark it has to be for the pupil to reach it (geometry/bodies/eye-tags.js); so nothing is posed, and a slit by day is a wide round pupil by night.
  * @module
  */
 import { glslFloat as f } from '../gpu/glsl-literal.js';
-import { PUPIL_TAG } from '../../geometry/eye-tags.js';
+import { PUPIL_TAG } from '../../geometry/bodies/eye-tags.js';
 import { EYE_TAG } from '../../geometry/animals/animal-skin.js';
 
 const FROM = EYE_TAG + PUPIL_TAG.from,

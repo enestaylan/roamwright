@@ -4,8 +4,8 @@ import { LessEqualDepth, PerspectiveCamera, ShaderChunk, UniformsLib, Vector2, V
 import { createFlock } from 'roamwright/rendering/animals/flocks.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { createCloudTextures } from 'roamwright/math/textures/cloud-textures.js';
-import { createWind } from 'roamwright/motion/wind.js';
-import { WEATHER_SPELLS, WEATHER_TIMES, createWeather } from 'roamwright/motion/weather.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
+import { WEATHER_SPELLS, WEATHER_TIMES, createWeather } from 'roamwright/motion/weather/weather.js';
 import { createCloudField } from 'roamwright/rendering/sky/cloud-field.js';
 import { createSunMoonCycle, createHazeFollower } from 'roamwright/rendering/sky/daylight.js';
 import { installHeightHaze } from 'roamwright/rendering/sky/height-haze.js';
@@ -113,7 +113,7 @@ test('height haze installs and releases Three.js fog chunks and uniforms', () =>
 });
 
 test('turning wind bends plants without spinning wave fronts around the origin', async () => {
-  const { WIND_SWAY_GLSL } = await import('roamwright/motion/wind.js');
+  const { WIND_SWAY_GLSL } = await import('roamwright/motion/weather/wind.js');
   const breeze = createWind({ direction: Math.PI / 2, swing: 0.2 });
   const { uWindAxis, uWind } = breeze.uniforms;
   breeze.update(12, 1);
@@ -124,7 +124,7 @@ test('turning wind bends plants without spinning wave fronts around the origin',
 });
 
 test('the wind sway shader names the shared wind uniforms and one function', async () => {
-  const { WIND_SWAY_GLSL } = await import('roamwright/motion/wind.js');
+  const { WIND_SWAY_GLSL } = await import('roamwright/motion/weather/wind.js');
   assert.match(
     WIND_SWAY_GLSL,
     /vec2 windSway\(vec3 root, float height, float lean, float wave, float waveRate, float flutter, float flutterRate, float flutterSpread, float phase\)/,

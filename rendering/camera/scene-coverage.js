@@ -11,7 +11,6 @@ import { backlitGlarePenalty, bystanderEdgePenalty, conversationBearings, ensure
 
 const LENS = 30, // closer shot vertical FOV (degrees) on stage-aspect screens
   STAGE_ASPECT = 1.5,
-  OPENING = 4.6, // seconds under opening title card with no cut-ins
   CLOSING = 2, // final seconds kept on master
   MASTER = 1.35, // minimum seconds back on master between cut-ins
   BREATH = 1.85, // minimum seconds before replacing one cut-in with another
@@ -90,14 +89,17 @@ const ON_THE_GROUND = { dead: true, cower: true, lie: true, prone: true, crawl: 
   SEATED = { sit: true, sittalk: true };
 
 const _head = new THREE.Vector3();
+const SMALL = 0.3; // metres: a creature no taller keeps its own height as its head's top
 
 /**
  * Computes the world-space top height of `actor`'s head/headgear, sampling the live head bone when
- * built so seated, kneeling, mounted, and rising figures never misestimate crown height.
+ * built so seated, kneeling, mounted, and rising figures never misestimate crown height. A scorpion or a butterfly is as tall as it is
+ * in every pose: read as a person lying down it would lift a shot aimed into the sand a third of a metre off it.
  * @param {object} actor Actor record with `y`, `height`, `pose`, and optional `built`/`head`/`group`.
  * @returns {number} World Y coordinate of the top of the actor's head in metres.
  */
 export function actorHeadTop(actor) {
+  if (actor.height < SMALL) return actor.y + actor.height;
   if (actor.built && actor.head && !ON_THE_GROUND[actor.pose]) {
     actor.head.updateWorldMatrix(true, false);
     actor.head.getWorldPosition(_head);
@@ -130,6 +132,7 @@ const offFacing = (bearing, facing) => Math.abs(wrapRadians(bearing - facing));
  * @param {() => number} [options.getFrame] Returns monotonic frame counter.
  * @param {Record<string, string>} [options.poseShots] Pose-to-shot-kind table (defaults to {@link DEFAULT_POSE_SHOTS}).
  * @param {string[]} [options.skipKinds] Actor kinds excluded from automatic close-ups (default `['dragon', 'raven']`).
+ * @param {number} [options.opening=4.6] Seconds a film opens on its own camera before the first cut-in: as long as a title card stands over it.
  * @returns {object} Coverage controller exposing `actorHeadTop`, `lensBlocked`, `clearSight`, `crowded`, `clearCoverage`, `coverCue`, `coverPose`, `coverQuiet`, `coverArrival`, and `coverShot`.
  */
 export function createSceneCoverage({
@@ -149,6 +152,7 @@ export function createSceneCoverage({
   getFrame = () => 0,
   poseShots = DEFAULT_POSE_SHOTS,
   skipKinds = ['dragon', 'raven'],
+  opening = 4.6,
 }) {
   const skipSet = new Set(skipKinds);
   const cover = { cue: null, shot: null, masterSince: 0, quietUntil: 0 };
@@ -476,7 +480,7 @@ export function createSceneCoverage({
     }
     const cue = cover.cue;
     if (cue && t - cue.at > 0.6) cover.cue = null;
-    else if (cue && t > OPENING && t < scene.dur - CLOSING && t >= cover.quietUntil) {
+    else if (cue && t > opening && t < scene.dur - CLOSING && t >= cover.quietUntil) {
       const free = shot ? cue.a !== shot.a && t - shot.began >= BREATH : t - cover.masterSince >= MASTER;
       if (free) {
         const next = setUp(cue, eye, look, trackState, t);

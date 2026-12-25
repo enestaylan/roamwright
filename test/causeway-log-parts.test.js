@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Vector3 } from 'three';
-import { GeometryBuilder } from '../geometry/builder.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { sherds } from '../geometry/props/ware-parts.js';
 import { branchWalk, logWalls } from '../geometry/towns/log-parts.js';
 import { easedProfile, leaningGate, slabWay } from '../geometry/towns/causeway-parts.js';

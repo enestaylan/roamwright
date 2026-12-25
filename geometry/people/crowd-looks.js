@@ -1,12 +1,12 @@
 /**
  * How the people of a crowd look, as rows a world adds its own to: their clothes, what they wear and carry over them, and the skins
- * and hair they are dyed with. Which kind of crowd wears which look is in motion/crowd-kinds.js.
+ * and hair they are dyed with. Which kind of crowd wears which look is in motion/crowds/crowd-kinds.js.
  * @module
  */
 
 import { FIREWOOD } from './crowd-dress.js';
 import { CROWD_DYE, CROWD_PANTS, CROWD_SECOND } from './crowd-weld.js';
-import { BEARER_POLE } from '../figure-bones.js';
+import { BEARER_POLE } from '../bodies/figure-bones.js';
 
 /** Default human skin tone palette (sRGB hex) for instanced crowds. */
 export const DEFAULT_CROWD_SKINS = Object.freeze([0xebb99b, 0xd6a784, 0xbd8a65, 0xa16b4d, 0x895440, 0x673c2b, 0xc09179]);

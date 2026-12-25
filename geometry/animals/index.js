@@ -1,6 +1,9 @@
 /** Beasts, birds, fish and insects: what `roamwright` gives of them. @module */
 
 export { buildCornerCobweb } from './corner-cobweb.js';
+export { GEAR_COLOURS, bearTwinAxe, hangBlades, strapTrunk } from './beast-gear.js';
+export { PELT, peltGeometry } from './pelt.js';
+export { meldBlade } from './saurian-gear.js';
 export { buildHungWeb } from './hung-web.js';
 export { LIZARD_COLOURS, LIZARD_GAIT, LIZARD_LEGS, lizardBody } from './lizard-body.js';
 export { wallLizardPerches, WALL_PERCH_STRIDE } from './wall-lizard-perches.js';
@@ -35,3 +38,26 @@ export { fishAtOnce, fishJoints, fishWork, smallFish } from './fish-body.js';
 export { CATFISH, SHARK, SHOALER } from './fish-breeds.js';
 export { FISH_BREEDS, fishKind } from './fish-kinds.js';
 export { SCORPION_GAIT, scorpionBody, scorpionLayout } from './scorpion.js';
+export { wingbeat } from './bird-kinds.js';
+export { birdFrame, BIRD_BONE, BIRD_BONES, PRIMARIES, TAIL_FEATHERS, sideBone } from './bird-frame.js';
+export { wingBones } from './limbed-wing.js';
+export { kitOf, NO_ANIMAL_OPTIONS, cachePerOptions, animalNoise } from './animal-options.js';
+export { COATS, coatBySeed, packCoat, wearCoat, wearStill } from './coat-breeds.js';
+export { SHAPES } from './animal-shapes.js';
+export { canineEyeLost } from './canine-face.js';
+export { horseWork, HABITS, SEAT, horseLandmarks, horseParts, jointsAt } from './animal-horse-body.js';
+export { horseBuild, WITHERS } from './horse-breeds.js';
+export { coatOf, maneSide, horseCoats } from './animal-horse-coat.js';
+export { ironsOf } from './animal-horse-tack.js';
+export { EYE_TAG } from './animal-skin.js';
+export { paintCoat, COAT_PAINT, PATCH_WHOLE } from './coat-paint.js';
+export { REST_SPAN, isHair, FULL, PATCH } from './coat-shares.js';
+export { COAT_FAR, isCoat, COAT_CODE, COAT_TAG, TUFT_TAG, WOOL_TAG } from './coat-tags.js';
+export { birdWork, birdBody, birdSpeck } from './bird-body.js';
+export { creatureOf, creatureSkins } from './creature-families.js';
+export { breedKind } from './breeds.js';
+export { creatureBuild, creatureManner, creatureSkin } from './creature-kinds.js';
+export { HORN } from './horny-taper.js';
+export { BREEDS } from './family-canine.js';
+export { HOOFED, breedIn } from './breed-families.js';
+export { BREED_DETAIL, PLAIN_CLOTH } from './family-hoofed.js';

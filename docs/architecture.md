@@ -84,7 +84,7 @@ Plan for these, or build them on top:
 - **Telling the engine of a new kind once, for everything.** `defineKind` ([Make a new kind](make-a-new-kind.md)) is read by the tools, the crowds and their streets, a film's cast, the house kit, the ships, the creatures, the carts and wagons, the machines that turn, lift and open, the vehicles of today with their traffic, and the search. Tools, machines, ships, creatures, people and most houses are made of parts.
 - **A graph as a part of a world.** `createWorld` brings the map, the search, the settings, the title, the loading page and, with `wiki`, a wiki ([Make a wiki](make-a-wiki.md)): the catalog of articles in `runtime/wiki/` knows no page, its parts give HTML and its page puts them on the screen, so each can be had alone. A graph is a call of its own (`createGraphPage`, [Draw a graph](draw-a-graph.md)), in the same layers. So are a family tree, a timeline, a chart and a small map (`createTree`, `createTimeline`, `createChart`, `createPlaceMap`): plain numbers for where everything stands, text a build can write, an element that lives in a page, and a form that a wiki takes as a list or under an article. You put these beside the world yourself.
 - **Reading map files, and places without an edge.** Heights, shores, rivers, streets and house plans go in as plain numbers ([From map data to a world](map-data.md)). Opening an elevation file or asking a map server is yours to do. A place comes as one piece, some tens of square kilometres at the most: its houses and trees are cut into tiles, but its ground is one sheet and is not loaded as you travel.
-- **A whole modern city.** Streets, houses, offices and towers of today are there (`geometry/towns/street-plan.js`, `geometry/towns/city-building.js`, `geometry/towns/city-quarter.js`), and so are trees, lamps and signs in the pavement. Import them by their own path, as the example does: they are not in the package's `index.js`, so that a world without them does not carry them. So are its cars, vans, lorries, buses, bicycles, a tram and a ferry (`geometry/vehicles/vehicle-build.js`, `geometry/vehicles/ferry.js`), each a smooth shell cut into panels, panes and lamps along drawn lines (`geometry/cut-shell.js`), which are recipes of parts ([Make a machine](make-a-machine.md)) and drive by lanes and lights (`motion/street-traffic.js`), and its people (`geometry/people/crowd-today.js`, `motion/street-walkers.js`). Its river, its river wall, its skyline, its light and its picture are one call each (`rendering/towns/city-river.js`, `geometry/towns/city-embankment.js`, `geometry/towns/city-skyline.js`, `rendering/towns/city-light.js`, `rendering/towns/city-picture.js`), so that a world gives them only data. None carries a maker's name or badge. A building or a bridge of the world's own stands among the houses by a maker it gives (`planQuarter({ landmarks })`); a domed hall, a stepped tower and a footbridge show how (`geometry/towns/landmark-hall.js`, `geometry/towns/landmark-tower.js`, `geometry/towns/landmark-bridge.js`). Bridges that traffic drives over, and lifts, are not there.
+- **A whole modern city.** Streets, houses, offices and towers of today are there (`geometry/towns/street-plan.js`, `geometry/towns/city-building.js`, `geometry/towns/city-quarter.js`), and so are trees, lamps and signs in the pavement. Import them by their own path, as the example does: they are not in the package's `index.js`, so that a world without them does not carry them. So are its cars, vans, lorries, buses, bicycles, a tram and a ferry (`geometry/vehicles/vehicle-build.js`, `geometry/vehicles/ferry.js`), each a smooth shell cut into panels, panes and lamps along drawn lines (`geometry/meshes/cut-shell.js`), which are recipes of parts ([Make a machine](make-a-machine.md)) and drive by lanes and lights (`motion/towns/street-traffic.js`), and its people (`geometry/people/crowd-today.js`, `motion/towns/street-walkers.js`). Its river, its river wall, its skyline, its light and its picture are one call each (`rendering/towns/city-river.js`, `geometry/towns/city-embankment.js`, `geometry/towns/city-skyline.js`, `rendering/towns/city-light.js`, `rendering/towns/city-picture.js`), so that a world gives them only data. None carries a maker's name or badge. A building or a bridge of the world's own stands among the houses by a maker it gives (`planQuarter({ landmarks })`); a domed hall, a stepped tower and a footbridge show how (`geometry/towns/landmark-hall.js`, `geometry/towns/landmark-tower.js`, `geometry/towns/landmark-bridge.js`). Bridges that traffic drives over, and lifts, are not there.
 - **Modern clothes.** Some thirty looks of today (`geometry/people/crowd-today.js`: shirts, jeans, a suit, coats, a dress), and what they hold (`geometry/people/held-things-today.js`: a cup, an umbrella, a stick, a child's carriage, a dog's lead), are there. They are cut from the patterns of the wardrobe. A cut that is not among them you may add as a pattern of your own ("How to extend a kit").
 - **Spoken words.** There are voices as sound, and lips, hands and heads that move as in speech, but no speech from a text.
 - **A game.** No tasks, no belongings, no saved games, no other players. The engine shows a world and lets one visitor move through it.
@@ -102,65 +102,102 @@ Four rules hold for every module, and `make lint` checks them:
 3. **No module imports from a floor above its own.**
 4. **Every module says what it is for, and every export what it takes and gives.** See [Contributing](https://github.com/enestaylan/roamwright/blob/main/CONTRIBUTING.md).
 
-`geometry/` and `motion/` stand side by side because a body and its movement share one skeleton: `geometry/figure-bones.js` numbers a person's bones and `motion/quadruped.js` a beast's, and the shapes are hung on those numbers. What both need of a thing stands in `geometry/` (the bones, how a cloth is held, the tops of furniture); what moves stands in `motion/`. In `geometry/`, each family has its folder. `land/` (ground, water, coast, rock, ice), `plants/`, `animals/`, `people/` (bodies, heads, hair, clothes, crowds' looks) and `ships/` take from `geometry/` itself and not from one another. `props/` (what stands about or is carried) and `vehicles/` may also take from `people/`, whose hands and seats they fit; `rooms/`, `towns/` (houses, walls, streets, farms, ruins) and `maps/` (a place made from its map) from what they stand on. `make lint` holds this too: the list is in `scripts/layers.mjs`. What several families need (builders, meshes, stones, cloth that hangs) stands straight in `geometry/`. A sum that more than one module needs is written once: vectors in `math/numbers/vectors.js`, eases and bells in `math/numbers/scalar.js`, the noise a builder falls back on in `geometry/defaults.js`. `make lint` refuses a module, other than an `index.js`, that only passes on what others hold.
+`geometry/` and `motion/` stand side by side because a body and its movement share one skeleton: `geometry/bodies/figure-bones.js` numbers a person's bones and `motion/animals/quadruped.js` a beast's, and the shapes are hung on those numbers. What both need of a thing stands in `geometry/` (the bones, how a cloth is held, the tops of furniture); what moves stands in `motion/`. In `geometry/`, seven folders serve all (`bodies/`, `meshes/`, `stones/`, `builder/`, `shapes/`, `cloth/` and `ground/`), and each subject has its own. `land/`, `plants/`, `animals/` and `ships/` take from those seven alone and not from one another. `props/` may also take from `vehicles/`, since a cart that stands about loaded is one of its things; `people/` from `props/`, which they hold and wear; `vehicles/` from `people/`, whose hands and seats they fit; `machines/`, `rooms/`, `towns/` and `maps/` from what they are made of or stand on. `make lint` holds this too: the list is in `scripts/layers.mjs`. A sum that more than one module needs is written once: vectors in `math/numbers/vectors.js`, eases and bells in `math/numbers/scalar.js`, the noise a builder falls back on in `geometry/builder/defaults.js`. `make lint` refuses a module, other than an `index.js`, that only passes on what others hold.
 
 ### Folders by subject
 
-In `math/`, `runtime/` and `rendering/` every module stands in the folder of its subject. A folder may take from those above it in this list and not from those below:
+Every module stands in the folder of its subject. In `math/`, `runtime/`, `motion/` and `rendering/` a folder may take from those above it in this list and not from those below; in `geometry/` this holds for the first seven, and the paragraph above tells of the rest:
 
-| Folder                 | What stands there                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `math/numbers/`        | Sums everything else is written with: noise, chance, limits and blends, vectors, colours, turns.                          |
-| `math/plane/`          | Shapes on the ground plan: outlines, rectangles, curves, ways, and a map laid flat.                                       |
-| `math/people/`         | The skin and the limbs of a person, in numbers: the grain, the creases of a hand, a limb of two bones.                    |
-| `math/land/`           | Relief as heights: mountains and their spurs, water cut into slopes, a heap that is stood on.                             |
-| `math/light/`          | Light and sight reckoned without a graphics card: the baked light of a room, lamps on a town, what a line of sight meets. |
-| `math/textures/`       | Pictures worked out in code: stone, cloth, clouds, letters, painted walls.                                                |
-| `runtime/kinds/`       | A world's own kinds, and the checks that tell its author what is wrong with a row or an option.                           |
-| `runtime/frames/`      | The frame loop, and work shared out so that no frame waits: pacing, budgets, long work in steps, what is measured.        |
-| `runtime/device/`      | The device a page is on and the quality that fits it, chosen, kept and moved a step at a time.                            |
-| `runtime/workers/`     | Work on other cores: the pool, its workers, bakes of ground and bodies, and what is handed over.                          |
-| `runtime/pages/`       | What stands on a page round the world: its look, panels, buttons, keys, articles, addresses.                              |
-| `runtime/loading/`     | Coming to a place and seeing that it loads: the title, the bar, the dark, parts fetched and built late.                   |
-| `runtime/sound/`       | A world's sound: a soundscape, voices, footfalls and the calls of a place.                                                |
-| `runtime/search/`      | A world's search by near spelling: its index, its box, and where a visitor is set down.                                   |
-| `runtime/wiki/`        | A world's wiki: articles, their lists, their pages, and the wiki joined to its world.                                     |
-| `runtime/graph/`       | Drawings of what is linked: a graph, ties, a family tree, a timeline, a chart.                                            |
-| `runtime/maps/`        | A map without its picture: its views, its relief, what lies near a place.                                                 |
-| `runtime/towns/`       | A town as it is lived in: its buildings' bodies, its districts, fires and stalls.                                         |
-| `runtime/films/`       | A film as it is told: its script, its clock, its player and its captions.                                                 |
-| `runtime/visitor/`     | The visitor: how they walk, fly and travel, where they are set down and how they find their way.                          |
-| `rendering/gpu/`       | What all drawing rests on: the renderer, its buffers, its textures, and what is freed again.                              |
-| `rendering/materials/` | What surfaces look like: stone, wood, cloth, skin, hide, hair, bark and glass, in one surface material and beside it.     |
-| `rendering/loading/`   | What a world shows later, made ready before it is shown: shaders, pipelines and buffers.                                  |
-| `rendering/picture/`   | The picture as it leaves the lens: passes after the scene, sharp edges, depth of field, the eye.                          |
-| `rendering/mirrors/`   | What mirrors: still water, a looking-glass, standing metal.                                                               |
-| `rendering/batches/`   | Many things in few draws: detail by distance, cells, pieces and copies of one mesh, trees as pictures.                    |
-| `rendering/shadows/`   | Shadows: the sun's near and far, a lamp's, and the dark under what stands.                                                |
-| `rendering/light/`     | What gives light: flames, lamps, glowing panes, and the light of rooms and of the open sky.                               |
-| `rendering/sky/`       | The sky and its weather: sun, moon, stars, clouds, haze, rain and storm, through day and night.                           |
-| `rendering/water/`     | Water: seas, shores, streams, falls and the wakes on them.                                                                |
-| `rendering/land/`      | The ground: its material, its rock and ice, its roads, and the marks left on it.                                          |
-| `rendering/plants/`    | Plants: woods, beds, single stands, and grass that is trodden down.                                                       |
-| `rendering/bodies/`    | What any moving body is drawn with, of beasts and of people: tables of poses, bones, bounds.                              |
-| `rendering/animals/`   | Animals: beasts, birds, fish, insects and creatures of any kind, alone, in herds and in swarms.                           |
-| `rendering/people/`    | People: one person, a figure held still, crowds and troops.                                                               |
-| `rendering/effects/`   | What flares, drifts and strikes: particles, fire, smoke, blood, spells.                                                   |
-| `rendering/props/`     | Things that stand about, hang, break or are left behind.                                                                  |
-| `rendering/ships/`     | Ships as meshes, moored and boarded.                                                                                      |
-| `rendering/rooms/`     | Rooms: their surfaces, light, doors and the dust in their sunbeams.                                                       |
-| `rendering/towns/`     | Towns: houses near and far, streets, lamps, doorways, ruins, and a town of today.                                         |
-| `rendering/machines/`  | Machines that work by themselves where they stand.                                                                        |
-| `rendering/vehicles/`  | Carts, cars and trains: one that moves, a fleet, the traffic of a road and a street.                                      |
-| `rendering/measure/`   | A page that measures itself: what a frame costs and where it goes.                                                        |
-| `rendering/maps/`      | A world's map, whole and in its parts: sheets, relief, glyphs, labels, its list and panel.                                |
-| `rendering/marks/`     | Names and marks over the world: nameplates, place names, beacons.                                                         |
-| `rendering/camera/`    | Cameras: a film's shots and what keeps their sight clear, and one turned by hand.                                         |
-| `rendering/films/`     | What a film brings with it: its cast, props, lights, beams and arrows.                                                    |
-| `rendering/pages/`     | Pictures for a page: the sky behind a title, portraits.                                                                   |
-| `rendering/world/`     | A whole world in one call, and the parts it is made of.                                                                   |
+| Folder                 | What stands there                                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `math/numbers/`        | Sums everything else is written with: noise, chance, limits and blends, vectors, colours, turns.                                                  |
+| `math/plane/`          | Shapes on the ground plan: outlines, rectangles, curves, ways, and a map laid flat.                                                               |
+| `math/people/`         | The skin and the limbs of a person, in numbers: the grain, the creases of a hand, a limb of two bones.                                            |
+| `math/land/`           | Relief as heights: mountains and their spurs, water cut into slopes, a heap that is stood on.                                                     |
+| `math/light/`          | Light and sight reckoned without a graphics card: the baked light of a room, lamps on a town, what a line of sight meets.                         |
+| `math/textures/`       | Pictures worked out in code: stone, cloth, clouds, letters, painted walls.                                                                        |
+| `runtime/kinds/`       | A world's own kinds, and the checks that tell its author what is wrong with a row or an option.                                                   |
+| `runtime/frames/`      | The frame loop, and work shared out so that no frame waits: pacing, budgets, long work in steps, what is measured.                                |
+| `runtime/device/`      | The device a page is on and the quality that fits it, chosen, kept and moved a step at a time.                                                    |
+| `runtime/workers/`     | Work on other cores: the pool, its workers, bakes of ground and bodies, and what is handed over.                                                  |
+| `runtime/pages/`       | What stands on a page round the world: its look, panels, buttons, keys, articles, addresses.                                                      |
+| `runtime/loading/`     | Coming to a place and seeing that it loads: the title, the bar, the dark, parts fetched and built late.                                           |
+| `runtime/sound/`       | A world's sound: a soundscape, voices, footfalls and the calls of a place.                                                                        |
+| `runtime/search/`      | A world's search by near spelling: its index, its box, and where a visitor is set down.                                                           |
+| `runtime/wiki/`        | A world's wiki: articles, their lists, their pages, and the wiki joined to its world.                                                             |
+| `runtime/graph/`       | Drawings of what is linked: a graph, ties, a family tree, a timeline, a chart.                                                                    |
+| `runtime/maps/`        | A map without its picture: its views, its relief, what lies near a place.                                                                         |
+| `runtime/towns/`       | A town as it is lived in: its buildings' bodies, its districts, fires and stalls.                                                                 |
+| `runtime/films/`       | A film as it is told: its script, its clock, its player and its captions.                                                                         |
+| `runtime/visitor/`     | The visitor: how they walk, fly and travel, where they are set down and how they find their way.                                                  |
+| `geometry/bodies/`     | What bodies share, a person's and a beast's: bones and their lengths, the field a creature's skin is drawn over, and the tags its material reads. |
+| `geometry/meshes/`     | Meshes as arrays: cut, joined, made finer or thinner, tiled, given their normals, and handed to the card.                                         |
+| `geometry/stones/`     | Loose stone and living rock: how a stone parts, breaks and wears, and how it lies on the ground.                                                  |
+| `geometry/builder/`    | The builder everything is put together with: unit shapes, parts and wholes made of them, parts that move, colours, and copies of one model.       |
+| `geometry/shapes/`     | Shapes that serve every kind of thing: rods, tubes, sheets, vessels, chains, and forms pushed by hand.                                            |
+| `geometry/cloth/`      | Cloth that hangs: sheets, sails and awnings, lines of banners, and the tags by which the wind moves them.                                         |
+| `geometry/ground/`     | Measuring the ground plan: how far a way, a shore or an outline is, what stands near, and what one can stand on.                                  |
+| `geometry/land/`       | The ground: heights, slopes, water, coasts, cliffs and caves, rock and ice, and what lies on it.                                                  |
+| `geometry/plants/`     | Trees, shrubs, grasses, reeds and crops, and where they grow.                                                                                     |
+| `geometry/people/`     | A person's shape: body, head, face, hair, hands and clothes, and the looks of a crowd.                                                            |
+| `geometry/animals/`    | Beasts, birds, fish, insects and creatures of any kind, by their skeletons, hides, wings and tack.                                                |
+| `geometry/ships/`      | Ships and boats: hull, rig, sails, oars and what is on deck.                                                                                      |
+| `geometry/props/`      | Things that stand about or are carried: furniture, vessels, tools, arms, food, lamps.                                                             |
+| `geometry/machines/`   | Machines of parts that turn, lift, open and throw: gates, gears, cranes, what works a mine, the engines of a siege.                               |
+| `geometry/vehicles/`   | Carts, wagons, coaches, cars and trams, of parts.                                                                                                 |
+| `geometry/rooms/`      | Rooms from a description: walls, furniture, halls, and where each thing stands.                                                                   |
+| `geometry/towns/`      | Houses and their parts, walls, streets, bridges, harbours, farms, ruins and camps, and a town of today.                                           |
+| `geometry/maps/`       | A place made from its map: its ground, its streets and its houses from plain numbers.                                                             |
+| `motion/physics/`      | Things that move by themselves by weight and push: a fall, a throw, a roll, what topples, what breaks, a drift without weight.                    |
+| `motion/weather/`      | Weather as numbers: wind, rain and damp, the waves the wind raises, and cloth that hangs in it.                                                   |
+| `motion/solids/`       | Where one can stand and what is in the way: floors, decks, walls and houses as solids, and ways round them.                                       |
+| `motion/bodies/`       | What any moving body rests on: limbs brought to a place and eased there, tables of poses, skins read back from their bones.                       |
+| `motion/visitor/`      | The visitor in the first person: walking, flying, coming to a place, and being at rest.                                                           |
+| `motion/machines/`     | Machines and the moving parts of any whole: what turns, lifts and opens, and when.                                                                |
+| `motion/vehicles/`     | How a vehicle rolls on its way, where its axles are, and who rides aboard.                                                                        |
+| `motion/ships/`        | Ships and boats: how a hull lies and rolls on the water, how she sails, what hangs aboard.                                                        |
+| `motion/animals/`      | How animals move: four legs, two and none, wings and fins, each alone or in a swarm, and what a horse does of its own.                            |
+| `motion/walking/`      | How a person walks and runs: strides, feet on uneven ground, manners of walking, and ways that curve.                                             |
+| `motion/fights/`       | Fights hand to hand: blows, parries, how far apart two stand, and what a blow does.                                                               |
+| `motion/people/`       | What a person does with the whole body: poses, acts, gestures, hands and what they hold, speech, sitting, riding, falling, getting up.            |
+| `motion/rooms/`        | Doors, the free air of a room, the ways out, and narrow passages one crawls through.                                                              |
+| `motion/crowds/`       | The many: who they are, their rounds, halts and talk, how they keep apart, and their poses.                                                       |
+| `motion/troops/`       | Companies on the march and in battle: their order, their steps, their volleys.                                                                    |
+| `motion/herds/`        | Herds and flocks: how they stand, graze, go to water and run, and the beasts of streets and yards.                                                |
+| `motion/towns/`        | A town and its roads by day: lanes, lights and traffic, people on foot, teams in the fields.                                                      |
+| `motion/acting/`       | Beasts and creatures of every build as the cast of a film: what a scene asks by a pose, done in each one's own way.                               |
+| `motion/films/`        | A film's cast and stage, its visitor and what is heard of it, and where everyone and everything of a scene will be, reckoned ahead.               |
+| `rendering/gpu/`       | What all drawing rests on: the renderer, its buffers, its textures, and what is freed again.                                                      |
+| `rendering/materials/` | What surfaces look like: stone, wood, cloth, skin, hide, hair, bark and glass, in one surface material and beside it.                             |
+| `rendering/loading/`   | What a world shows later, made ready before it is shown: shaders, pipelines and buffers.                                                          |
+| `rendering/picture/`   | The picture as it leaves the lens: passes after the scene, sharp edges, depth of field, the eye.                                                  |
+| `rendering/mirrors/`   | What mirrors: still water, a looking-glass, standing metal.                                                                                       |
+| `rendering/batches/`   | Many things in few draws: detail by distance, cells, pieces and copies of one mesh, trees as pictures.                                            |
+| `rendering/shadows/`   | Shadows: the sun's near and far, a lamp's, and the dark under what stands.                                                                        |
+| `rendering/light/`     | What gives light: flames, lamps, glowing panes, and the light of rooms and of the open sky.                                                       |
+| `rendering/sky/`       | The sky and its weather: sun, moon, stars, clouds, haze, rain and storm, through day and night.                                                   |
+| `rendering/water/`     | Water: seas, shores, streams, falls and the wakes on them.                                                                                        |
+| `rendering/land/`      | The ground: its material, its rock and ice, its roads, and the marks left on it.                                                                  |
+| `rendering/plants/`    | Plants: woods, beds, single stands, and grass that is trodden down.                                                                               |
+| `rendering/bodies/`    | What any moving body is drawn with, of beasts and of people: tables of poses, bones, bounds.                                                      |
+| `rendering/animals/`   | Animals: beasts, birds, fish, insects and creatures of any kind, alone, in herds and in swarms.                                                   |
+| `rendering/people/`    | People: one person, a figure held still, crowds and troops.                                                                                       |
+| `rendering/effects/`   | What flares, drifts and strikes: particles, fire, smoke, blood, spells.                                                                           |
+| `rendering/props/`     | Things that stand about, hang, break or are left behind.                                                                                          |
+| `rendering/ships/`     | Ships as meshes, moored and boarded.                                                                                                              |
+| `rendering/rooms/`     | Rooms: their surfaces, light, doors and the dust in their sunbeams.                                                                               |
+| `rendering/towns/`     | Towns: houses near and far, streets, lamps, doorways, ruins, and a town of today.                                                                 |
+| `rendering/machines/`  | Machines that work by themselves where they stand.                                                                                                |
+| `rendering/vehicles/`  | Carts, cars and trains: one that moves, a fleet, the traffic of a road and a street.                                                              |
+| `rendering/measure/`   | A page that measures itself: what a frame costs and where it goes.                                                                                |
+| `rendering/maps/`      | A world's map, whole and in its parts: sheets, relief, glyphs, labels, its list and panel.                                                        |
+| `rendering/marks/`     | Names and marks over the world: nameplates, place names, beacons.                                                                                 |
+| `rendering/camera/`    | Cameras: a film's shots and what keeps their sight clear, and one turned by hand.                                                                 |
+| `rendering/films/`     | What a film brings with it: its cast, props, lights, beams and arrows.                                                                            |
+| `rendering/pages/`     | Pictures for a page: the sky behind a title, portraits.                                                                                           |
+| `rendering/world/`     | A whole world in one call, and the parts it is made of.                                                                                           |
 
-Each folder has an `index.js`, its face: what it gives to `roamwright` and to other folders. A module that its face does not name, and that says no `@need`, is inner work. `make lint` holds the order (`scripts/layers.mjs`) and the faces (`scripts/levels.mjs`), and refuses a module that stands loose beside these folders. `math/` is all sums, so any module there may be taken straight.
+Each folder has an `index.js`, its face: what it gives to `roamwright` and to other folders. (`geometry/machines/`, `geometry/vehicles/` and `geometry/maps/` give theirs to other folders alone.) A module that its face does not name, and that says no `@need`, is inner work. `make lint` holds the order (`scripts/layers.mjs`) and the faces (`scripts/levels.mjs`), and refuses a module that stands loose beside these folders, and a name that two faces give at once, since JavaScript then gives it from neither. `math/` is all sums, so any module there may be taken straight.
 
 To move modules, write a table with a row for each, the old path and the new, and run `node scripts/moved-paths.mjs --move <table>`. It moves them with git, adds the rows to `scripts/moved-modules.txt` and rewrites every path in the engine and in the world around it. A branch that still has the old paths takes this in with `node roamwright/scripts/moved-paths.mjs`. No old path is kept.
 
@@ -171,12 +208,12 @@ Everything starts from the ground, because everything else stands on it. Each st
 1. **The land.** Write a function that gives the height at any place, in metres. `geometry/land/land-sheet.js` bakes it into one grid of heights, slopes and whatever else you want to know of each point (its colour, how wet it is). `geometry/land/land-waters.js` cuts rivers and lakes into it, and `geometry/land/coastline.js` gives it a shore. The mesh, the player, the plants and the map all read this one grid, so they never disagree.
 2. **What grows and lies there.** Scatterers ask the land what a place is like, and set trees, grass, reeds and rocks where they belong (`geometry/land/scatter-tiles.js`, `rendering/batches/scatter-instances.js`).
 3. **Ways and towns.** A plan says where streets and lots lie (`geometry/towns/town-plan.js`, `geometry/towns/town-lots.js`), or you list the houses yourself, or they come from [the map of a place](map-data.md). A house is a line of data: its place, size, form and style. `geometry/towns/house-kit.js` builds it.
-4. **Rooms.** `geometry/rooms/room-kit.js` furnishes one from a description. `motion/spaces.js` keeps the ground, the decks and the walls of each space, so that nobody walks through them.
-5. **People and animals.** A person is a _look_: a few words and colours, with a seed. `geometry/people/figure-body.js` builds the body, `rendering/people/figure-skeleton.js` hangs it on bones, `motion/figure-pose.js` moves it. Many people are a crowd (`rendering/people/crowd-system.js`), which draws hundreds for what a few would cost.
-6. **Sky, weather and sound.** `rendering/sky/day-cycle.js`, `motion/weather.js` and `runtime/sound/soundscape.js`.
+4. **Rooms.** `geometry/rooms/room-kit.js` furnishes one from a description. `motion/solids/spaces.js` keeps the ground, the decks and the walls of each space, so that nobody walks through them.
+5. **People and animals.** A person is a _look_: a few words and colours, with a seed. `geometry/people/figure-body.js` builds the body, `rendering/people/figure-skeleton.js` hangs it on bones, `motion/people/figure-pose.js` moves it. Many people are a crowd (`rendering/people/crowd-system.js`), which draws hundreds for what a few would cost.
+6. **Sky, weather and sound.** `rendering/sky/day-cycle.js`, `motion/weather/weather.js` and `runtime/sound/soundscape.js`.
 7. **Stories.** `runtime/films/scene-script.js` reads a scene's written directions, `runtime/films/scene-director.js` plays it and puts the world back. Before it plays, `rendering/camera/shot-sight.js` foresees where its people go: the lens steps clear of what would hide them, and what stands about them is told to them (`rendering/camera/stage-tops.js`), so that no hand goes into a table or a stone.
 
-All lengths are metres, all angles radians, Y is up. A colour a builder takes is linear; one written as `0xrrggbb` is sRGB, and `C` of `geometry/primitives.js` turns the second into the first.
+All lengths are metres, all angles radians, Y is up. A colour a builder takes is linear; one written as `0xrrggbb` is sRGB, and `C` of `geometry/builder/primitives.js` turns the second into the first.
 
 ## The page and its workers
 
@@ -187,7 +224,7 @@ Building takes long: a town is seconds of arithmetic. A page that did it at once
 - **Where there is no worker, the page runs the same code a few milliseconds of each frame.** The result is the same to the last bit.
 - **The page alone makes meshes, materials and textures** from those arrays, and lets go of its copy once the card has it.
 
-So a function that builds a shape gives _arrays_, and `geometryOf` of `geometry/geometry-view.js` makes them a geometry. Functions named `…Work` are the ones to give to a worker; the same name with `AtOnce` is for a test or a tool, where no frame waits.
+So a function that builds a shape gives _arrays_, and `geometryOf` of `geometry/meshes/geometry-view.js` makes them a geometry. Functions named `…Work` are the ones to give to a worker; the same name with `AtOnce` is for a test or a tool, where no frame waits.
 
 ## How a frame runs
 
@@ -223,7 +260,7 @@ You do not change the engine to add a kind of house, dog or movement. A kit take
 
 ```js
 import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
-import { createUnitShapes } from 'roamwright/geometry/primitives.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
 
 const houses = createHouseKit({
   shapes: createUnitShapes(),
@@ -245,18 +282,19 @@ houses.genHouse(kit, { x: 0, y: 0, z: 0, w: 7, d: 6, h: 4.5, rot: 0, style: 'fis
 | a face, an eye, hair or a whole head    | `head`, `face`, `eye`, `hair`, `beard` (`geometry/people/head-part.js` …), parts of their own; [Heads](heads.md)                                                                    |
 | a bare foot or leg in any skin          | `foot` and `leg` (`geometry/people/foot-part.js`, `leg-part.js`), parts of their own; [Feet and legs](feet.md)                                                                      |
 | a neck long or short, upright or bent   | `neckLong`, `neck` and `neckLean` in a look's `proportions`; [The neck](neck.md) tells of necks on bodies of your own                                                               |
-| a people                                | `defineKind('people', name, row)` (`motion/crowd-kinds.js`)                                                                                                                         |
-| the hours a crowd keeps                 | `getAwayShare` of `createCrowdSystem` (`motion/crowd-hours.js`)                                                                                                                     |
+| a people                                | `defineKind('people', name, row)` (`motion/crowds/crowd-kinds.js`)                                                                                                                  |
+| the hours a crowd keeps                 | `getAwayShare` of `createCrowdSystem` (`motion/crowds/crowd-hours.js`)                                                                                                              |
 | what a crowd's people wear and carry    | a look's `gear`: a tool by its name, or `pieces` of your own beside `CROWD_GEAR` (`geometry/people/crowd-dress.js`)                                                                 |
 | a form of palace or keep                | `forms` of `createTownQuarter` (`geometry/towns/town-quarter.js`)                                                                                                                   |
-| a movement                              | `defineKind('movement', name, row)`; one had alone, for any skeleton: `createMovement` (`motion/movement.js`); [Movement](movement.md)                                              |
+| a movement                              | `defineKind('movement', name, row)`; one had alone, for any skeleton: `createMovement` (`motion/people/movement.js`); [Movement](movement.md)                                       |
+| a film, a verb of its script            | rows for `films` of `createWorld`, `verbs` of its stage (`rendering/films/film-stage.js`); [Make a film](make-a-film.md)                                                            |
 | a breed of horse or cattle              | `AnimalKitOptions` (`geometry/animals/animal-options.js`)                                                                                                                           |
 | a breed of dog, bird or fish, a beast   | `defineKind('creature', name, row)`: a breed of one that is there, or a recipe of the parts in `geometry/animals/creature-parts.js` ([Make a new creature](make-a-new-creature.md)) |
 | a ship                                  | `defineKind('ship', name, row)`, a row of parts or of numbers ([Make a machine](make-a-machine.md))                                                                                 |
 | a crane, a gate, an engine of war       | `defineKind('machine', name, row)`: a recipe, how its parts move and what it does by itself ([Make a machine](make-a-machine.md))                                                   |
-| a creature that no part is like         | a body as parts of a field (`geometry/creature-field.js`), which `geometry/animals/creature-skin.js` makes one skin                                                                 |
+| a creature that no part is like         | a body as parts of a field (`geometry/bodies/creature-field.js`), which `geometry/animals/creature-skin.js` makes one skin                                                          |
 
-When no row can say what you need, build with the parts: a `GB` (`geometry/builder.js`) takes boxes, tubes and surfaces, and everything the kits make is made with it. If any other world could use what you built, bring it here; if only yours could, keep it at home. `scripts/world-code.mjs`, run in your world's lint, tells you which is which, and `scripts/world-shape.mjs` how much of your world is still made by hand.
+When no row can say what you need, build with the parts: a `GB` (`geometry/builder/builder.js`) takes boxes, tubes and surfaces, and everything the kits make is made with it. If any other world could use what you built, bring it here; if only yours could, keep it at home. `npx roamwright check` ([Make a world](make-a-world.md#7-check-it)) tells you which is which, and how much of your world is still made by hand.
 
 ## The same seed gives the same world
 
@@ -269,13 +307,13 @@ With the same seed and the same settings, every hill, house and face comes out t
 
 ## Where to look
 
-| You want to change                       | Look in                                                                                                                |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| how a thing is shaped                    | `geometry/`, by the first word of the file: `figure-`, `horse-`, `town-`, `room-`, `ship-`, `plant-`, `land-`, `prop-` |
-| how it moves                             | `motion/`: `figure-`, `animal-`, `crowd-`, `melee-`, `passage-`                                                        |
-| the poses an animal's herd is cast in    | `rendering/`: `animal-…-cast`, `still-herd`                                                                            |
-| how it is lit, coloured or drawn         | `rendering/`: `…-material`, `…-shaders`, `crowd-`, `settlement-`, `post-`, `particle-`                                 |
-| when it is loaded, or what the page does | `runtime/`                                                                                                             |
-| chance, noise, curves, colours           | `math/`                                                                                                                |
-| how a world is built, checked and served | `scripts/`, with `scripts/world.mk` for its Makefile                                                                   |
-| what a frame costs                       | `tools/`, and `rendering/measure/perf-probe.js`                                                                        |
+| You want to change                       | Look in                                                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| how a thing is shaped                    | `geometry/`, in the folder of its subject                                                                           |
+| how it moves                             | `motion/`, in the folder of its subject: a stride in `walking/`, a blow in `fights/`, an act or a hand in `people/` |
+| the poses an animal's herd is cast in    | `rendering/animals/`: `animal-…-cast`, `still-herd`                                                                 |
+| how it is lit, coloured or drawn         | `rendering/`: a surface in `materials/`, the rest in the folder of its subject                                      |
+| when it is loaded, or what the page does | `runtime/loading/`, `runtime/pages/`                                                                                |
+| chance, noise, curves, colours           | `math/numbers/`, `math/plane/`                                                                                      |
+| how a world is built, checked and served | `scripts/`, with `scripts/world.mk` for its Makefile                                                                |
+| what a frame costs                       | `tools/`, and `rendering/measure/perf-probe.js`                                                                     |

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { canineBodies, canineRig, WITHERS } from '../geometry/animals/canine-body.js';
 import { buildCanineAtOnce } from '../rendering/animals/animal-canine-figure.js';
-import { caninePose } from '../motion/animal-canine-bearing.js';
-import { beastHabit } from '../motion/beast-habits.js';
-import { BONE, LEGS } from '../motion/quadruped.js';
+import { caninePose } from '../motion/animals/animal-canine-bearing.js';
+import { beastHabit } from '../motion/animals/beast-habits.js';
+import { BONE, LEGS } from '../motion/animals/quadruped.js';
 
 const KINDS = ['cat', 'tiger', 'bear', 'rat', 'ape', 'boar'],
   bodies = Object.fromEntries(KINDS.map(breed => [breed, canineBodies({ breed })]));

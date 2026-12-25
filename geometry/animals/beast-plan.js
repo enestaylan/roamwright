@@ -4,7 +4,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, BONES } from '../../motion/quadruped.js';
+import { BONE, QUADRUPED_BONES } from '../../motion/animals/quadruped.js';
 import { beastHeadFrame, hung } from './beast-skull.js';
 import { mirrorBone } from './quadruped-bones.js';
 
@@ -137,7 +137,7 @@ function beastPlan(field, landmarks, headTable, { grain, fine, nose: snout = 1, 
   return {
     field,
     landmarks,
-    bones: BONES,
+    bones: QUADRUPED_BONES,
     mirror: mirrorBone,
     spacing: {
       x: x => (x < 0.42 * k ? 1.05 * fine * closer(x, 0, 0.08) : lerp(1.1 * fine, 0.9 * grain, sstep(0.42 * k, 0.6 * k, x))),

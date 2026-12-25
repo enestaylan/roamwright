@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { STONE_SEAT, seatStone } from '../geometry/stone-seat.js';
+import { STONE_SEAT, seatStone } from '../geometry/stones/stone-seat.js';
 
 const seatOn = (groundAt, size, seat) => {
   const out = { sink: 0, slopeX: 0, slopeZ: 0 };

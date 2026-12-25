@@ -7,7 +7,7 @@ import { createLightWatch } from '../rendering/light/light-watch.js';
 import { createStandingSolids, markSolid } from '../rendering/towns/standing-solids.js';
 import { createSunInPicture } from '../rendering/sky/sun-in-picture.js';
 import { lightInWater } from '../rendering/water/water-light.js';
-import { createKeepOut } from '../motion/keep-out.js';
+import { createKeepOut } from '../motion/solids/keep-out.js';
 import { ARRIVAL_AWAY, defersFarShadow, defersSky, drawnInArrival, fitsQuarters, movesPeople } from '../runtime/loading/arrival-frames.js';
 import { stepUntil } from '../runtime/frames/perf-probe.js';
 import { personLine } from '../runtime/pages/person-line.js';

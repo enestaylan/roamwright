@@ -1,6 +1,6 @@
 /**
  * Which hand is a person's own, and what a look marks on one side of the face, as the body is built: a right-handed one is built the
- * other way round (motion/body-side.js says why).
+ * other way round (motion/bodies/body-side.js says why).
  *
  * @level part
  * @module

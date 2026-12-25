@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Bone, Vector3 } from 'three';
-import { bindHockFoot, bindPlantedLimb, createPlantedGait, stepPlantedLimb } from '../motion/planted-limb.js';
+import { bindHockFoot, bindPlantedLimb, createPlantedGait, stepPlantedLimb } from '../motion/animals/planted-limb.js';
 
 test('palms stay level and on their world mark throughout stance for either elbow direction', () => {
   for (const bend of [-0.38, 0.38]) {

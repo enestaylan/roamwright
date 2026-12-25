@@ -17,14 +17,14 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { farCrowdFigure } from '../../geometry/people/crowd-far.js';
 import { createCrowdLookBuilder } from '../../geometry/people/crowd-look.js';
 import { createFigureBuilder } from '../../geometry/people/figure-body.js';
 import { putParts } from '../../geometry/people/person-parts.js';
-import { createCrowdAlarms } from '../../motion/crowd-alarms.js';
-import { createStreetBeasts } from '../../motion/crowd-beasts.js';
-import { createCrowdPoser } from '../../motion/crowd-pose.js';
+import { createCrowdAlarms } from '../../motion/crowds/crowd-alarms.js';
+import { createStreetBeasts } from '../../motion/herds/crowd-beasts.js';
+import { createCrowdPoser } from '../../motion/crowds/crowd-pose.js';
 import { createCrowdBatches } from './crowd-batches.js';
 import { createHerdRenderer, createHerdSkins } from '../animals/crowd-herd.js';
 import { createCrowdHeads } from './crowd-heads.js';
@@ -68,7 +68,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {number[]} [config.hair] Hair tone hex palette forwarded to `createCrowdBatches`.
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] Seeded 2D hash forwarded to `createCrowdBatches` and `registerCrowd`.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [config.kinds] The world's own list of kinds, where a page has more than one world: its peoples
- *   (`motion/crowd-kinds.js`), what they carry and the creatures of its streets.
+ *   (`motion/crowds/crowd-kinds.js`), what they carry and the creatures of its streets.
  * @param {Record<string, string[]>} [config.byRole] Civilians' looks by the part they play, forwarded to `createCrowdBatches`.
  * @param {string} [config.bearer] Name of the default bearer's look forwarded to `createCrowdBatches`.
  * @param {Function} [config.pickLook] Custom look picker forwarded to `createCrowdBatches`.

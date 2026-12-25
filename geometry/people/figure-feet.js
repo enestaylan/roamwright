@@ -7,7 +7,7 @@
 import { Matrix4 } from 'three';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { unit } from '../../math/numbers/vectors.js';
-import { SHIN_L, SHIN_R } from '../figure-bones.js';
+import { SHIN_L, SHIN_R } from '../bodies/figure-bones.js';
 import { foot } from './foot-part.js';
 import { ankleHeight, footColour, placedFoot } from './foot-place.js';
 import { yearsOf } from './hand-part.js';

@@ -17,8 +17,8 @@
  * @need a courtyard, a roof terrace, a wind tower
  * @module
  */
-import { definePart, inFrame } from '../assemble.js';
-import { TRS } from '../primitives.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { TRS } from '../builder/primitives.js';
 import { blockFaces, PARAPET } from './house-kit-courtyard-parts.js';
 import { galleryParts, WIND_TOWER, WIND_TOWER_HEIGHT } from './house-kit-courtyard-roof.js';
 import { builtDomeForm } from './house-kit-dome.js';

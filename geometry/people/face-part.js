@@ -20,8 +20,8 @@
 import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { HEAD } from '../figure-bones.js';
+import { definePart } from '../builder/assemble.js';
+import { HEAD } from '../bodies/figure-bones.js';
 import { openEdges } from './cloth-cut.js';
 import { closeRim } from './close-rim.js';
 import { EAR_AT } from './ear-form.js';

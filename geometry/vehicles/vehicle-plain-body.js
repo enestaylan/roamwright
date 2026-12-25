@@ -13,7 +13,7 @@
  * @module
  */
 
-import { definePart } from '../assemble.js';
+import { definePart } from '../builder/assemble.js';
 import { bodywork } from './vehicle-bodywork.js';
 import { lampInsides, mirrors, plates, trimmings } from './vehicle-fittings.js';
 import { VEHICLE_FACE } from './vehicle-mesh.js';

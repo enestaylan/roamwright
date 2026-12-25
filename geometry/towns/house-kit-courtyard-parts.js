@@ -8,9 +8,9 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
-import { C, TRS, without } from '../primitives.js';
+import { C, TRS, without } from '../builder/primitives.js';
 import { facePut } from './house-kit-frame.js';
-import { shopAwning } from '../hung-cloth.js';
+import { shopAwning } from '../cloth/hung-cloth.js';
 import { kitStain } from './house-kit-marks.js';
 
 const IRON = [0.035, 0.032, 0.03];

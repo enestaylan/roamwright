@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LA, FL } from '../motion/gesture-parts.js';
-import { ANSWER, STEP_BACK, actOf, startAct, stepBackOf } from '../motion/figure-acts.js';
+import { LA, FL } from '../motion/people/gesture-parts.js';
+import { ANSWER, STEP_BACK, actOf, startAct, stepBackOf } from '../motion/people/figure-acts.js';
 
 test('a standing figure is driven back by a recoil, while one who sits, rides, kneels or lies flinches in place', () => {
   const standing = { pose: 'idle' };

@@ -1,15 +1,15 @@
 /**
  * A rope tying people together at the waist, one to the next: from each one's hips to the next one's, hanging slack between
  * them, and going with them as they move. One tube for the whole rope, its points worked out again each tick into the same
- * arrays ({@link geometry/sagging-tube! | geometry/sagging-tube}). A figure is read as the engine's actors are: its hips (`pelvis`) where it has
+ * arrays ({@link geometry/shapes/sagging-tube! | geometry/shapes/sagging-tube}). A figure is read as the engine's actors are: its hips (`pelvis`) where it has
  * them, else its ground position (`x`, `z`, `group.position.y`) and `height`, and the way it faces (`yaw`). A rope held in the
  * hand (`hold: 'hand'`) runs from each figure's right hand (`handR`) instead, where it has one. A fixed point (a
  * `THREE.Vector3` in the world) may be tied in among the people: a line made fast to a rail, or running down into the water.
  * @module
  */
 import * as THREE from 'three';
-import { createSaggingTube } from '../../geometry/sagging-tube.js';
-import { FIGURE_HEIGHT } from '../../geometry/figure-bones.js';
+import { createSaggingTube } from '../../geometry/shapes/sagging-tube.js';
+import { FIGURE_HEIGHT } from '../../geometry/bodies/figure-bones.js';
 
 /**
  * A hemp rope that ties a few people in a line: how many, how thick and how finely it is drawn, how far it hangs, its colour. Pass

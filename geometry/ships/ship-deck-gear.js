@@ -20,8 +20,8 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { IRON } from './ship-hull.js';
 import { mastUnder } from './ship-rig.js';
 import { coilHung, sweepRound } from './ship-ropes.js';

@@ -19,7 +19,7 @@
  * @module
  */
 import { Matrix4, Vector3 } from 'three';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 import { builderOf } from './craft.js';
 import { buildThing } from './thing-kinds.js';
 import { buildSheath, buildTool, toolOf } from './tool-kinds.js';

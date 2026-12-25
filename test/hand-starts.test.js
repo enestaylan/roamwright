@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { gatherSpeed } from '../motion/action-dynamics.js';
-import { startAct } from '../motion/figure-acts.js';
+import { gatherSpeed } from '../motion/bodies/action-dynamics.js';
+import { startAct } from '../motion/people/figure-acts.js';
 import { createLimbEase } from '../index.js';
 import { LOOK, people, pipeline, world } from './figure-stage.js';
 

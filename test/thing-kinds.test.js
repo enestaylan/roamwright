@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { assemble, assembleFitted, definePart } from '../geometry/assemble.js';
-import { GB } from '../geometry/builder.js';
+import { assemble, assembleFitted, definePart } from '../geometry/builder/assemble.js';
+import { GB } from '../geometry/builder/builder.js';
 import { standAt, within } from '../geometry/props/craft.js';
 import { curtainRod, pegs } from '../geometry/props/hanging-parts.js';
 import { sward } from '../geometry/props/ground-parts.js';

@@ -6,8 +6,8 @@
 import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp, sstep } from '../../math/numbers/scalar.js';
-import { sampleRockSheet } from '../creased-sheet.js';
-import { sweepTube } from '../swept-tube.js';
+import { sampleRockSheet } from '../shapes/creased-sheet.js';
+import { sweepTube } from '../shapes/swept-tube.js';
 
 /** Default shape of a bound cross. Metres; colours linear RGB. */
 export const BOUND_CROSS = Object.freeze({

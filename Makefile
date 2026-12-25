@@ -39,7 +39,7 @@ format:
 lint: deps
 	@sh scripts/once.sh lint sh scripts/lint.sh
 
-# TESTS="<file> ..." runs those files alone
+# TESTS="<file> ..." runs those files alone; EXAMPLES="<any word> <changed file> ..." few of the docs' examples
 test: deps
 	@$(if $(TESTS),node scripts/run-tests.mjs $(TESTS),npm test)
 

@@ -17,8 +17,8 @@ import { horseBuild } from '../../geometry/animals/horse-breeds.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { rigHorse } from './animal-horse-figure.js';
 import { frame, overFrames } from '../../runtime/frames/in-steps.js';
-import { horsePose } from '../../motion/animal-bearing.js';
-import { visitSkinnedVertices } from '../../motion/skin-vertices.js';
+import { horsePose } from '../../motion/animals/animal-bearing.js';
+import { visitSkinnedVertices } from '../../motion/bodies/skin-vertices.js';
 
 /**
  * How a horse that does not move lies and stands: `HALF_BARREL` is metres from a lying horse's spine line to the ground under its
@@ -34,7 +34,7 @@ const COAT_GAIN = 1.5, // a coat's colour is lifted by this, to match a ridden h
   keptFor = cachePerOptions(),
   _m = new THREE.Matrix4(),
   _r = new THREE.Matrix4();
-// what one step of a stored number is worth: a compact geometry keeps colours and bone weights as bytes (geometry/builder.js)
+// what one step of a stored number is worth: a compact geometry keeps colours and bone weights as bytes (geometry/builder/builder.js)
 const unitOf = attribute => (attribute.normalized ? 1 / (attribute.array instanceof Uint8Array ? 255 : 65535) : 1);
 
 // The model is unsaddled, its skin in the shares of a coat (geometry/animals/coat-shares.js), at the full near detail by default; only posed and

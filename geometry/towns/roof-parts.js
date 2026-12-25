@@ -19,14 +19,14 @@
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
-import { defaultFractalNoise } from '../defaults.js';
+import { defaultFractalNoise } from '../builder/defaults.js';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart, inFrame } from '../assemble.js';
-import { hungCloth, washingCut, washingLine } from '../hung-cloth.js';
-import { C, TRS } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
-import { paint } from '../stuff.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { hungCloth, washingCut, washingLine } from '../cloth/hung-cloth.js';
+import { C, TRS } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
+import { paint } from '../builder/stuff.js';
 import { farBuiltDome } from './house-kit-dome.js';
 import { BARE_WALLS } from './window-dress.js';
 import { facePut } from './house-kit-frame.js';

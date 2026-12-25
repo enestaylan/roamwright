@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createCrowdAlarms } from '../motion/crowd-alarms.js';
-import { sampleCrowdAttention } from '../motion/crowd-attention.js';
+import { createCrowdAlarms } from '../motion/crowds/crowd-alarms.js';
+import { sampleCrowdAttention } from '../motion/crowds/crowd-attention.js';
 
 test('crowd alarms propagate panic outward as a finite-speed ripple wave', () => {
   const alarms = createCrowdAlarms({

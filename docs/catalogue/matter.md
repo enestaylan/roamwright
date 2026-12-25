@@ -12,10 +12,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
-`brokenRock` of `geometry/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
+`brokenRock` of `geometry/stones/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
 
 ```js
-import { brokenRock } from 'roamwright/geometry/broken-rock.js';
+import { brokenRock } from 'roamwright/geometry/stones/broken-rock.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
 const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); // the corners of one block, a metre across
@@ -25,11 +25,11 @@ const { position, normal, height } = brokenRock(mulberry32(7), { flat: 0.5 }); /
 
 ## A color for a part, or a stuff with its wear
 
-`paint` of `geometry/stuff.js`. The colour of a part, and what it is made of where that is said.
+`paint` of `geometry/builder/stuff.js`. The colour of a part, and what it is made of where that is said.
 
 ```js
-import { GeometryBuilder } from 'roamwright';
-import { paint } from 'roamwright/geometry/stuff.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { paint } from 'roamwright/geometry/builder/stuff.js';
 
 const into = new GeometryBuilder();
 const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // the color a shape of this builder takes
@@ -37,12 +37,51 @@ const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // t
 
 **Gives back:** The linear colour. **Shown by:** [scenes.js](../../examples/scenes.js).
 
-## A rock with a level top, to sit on or to lay something on
+## A hand that takes a thing where a hand would
 
-`levelStone` of `geometry/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
+`holdOf` of `geometry/props/hold-of.js`. How a thing is taken in the hand, read off its shape, for one that nobody told it of: by its middle where a hand goes round it there, by its neck, its stem or its ring where that is the narrower, and in both arms where no hand goes round it at all.
 
 ```js
-import { levelStone } from 'roamwright/geometry/level-stone.js';
+import { holdOf } from 'roamwright/geometry/props/hold-of.js';
+
+const staff = holdOf([0, 0, 0.02, 0.02, 0, -0.02, 0, 1.6, 0, -0.02, 0, -0.02, 0, 0, 0.02, 0, 1.6, 0]); // its corners, three to a triangle
+staff.cup.held; // 0.83 metres up it. On a mesh's `userData`, `createSceneProps` has the mesh held so
+```
+
+**Gives back:** What `createSceneProps` reads from an object's `userData`.
+
+## A map baked over a stretch of ground, for its shader to read
+
+`bakeGroundMask` of `rendering/land/ground-maps.js`. Maps a land's ground is drawn from, baked over a stretch of it: a mask of what is paved, the distance to the nearest of many lanes, any number a shader asks for at a place. A map is given with its rectangle, the vector (x, z, 1 / width, 1 / depth) by which a shader finds its place on it: `(vWP.xz - rect.xy) * rect.zw`, 0 to 1 within.
+
+```js
+import { bakeGroundMask } from 'roamwright/rendering/land/ground-maps.js';
+
+// a round court of paving, forty metres across, fading over its last two metres
+const paved = bakeGroundMask({ x: -25, z: -25, width: 50, depth: 50, step: 0.5 }, (x, z) => (20 - Math.hypot(x, z)) / 2);
+```
+
+**Gives back:** The map and its rectangle.
+
+## A painting on a wall, flat or bent to a round one
+
+`paintedPanels` of `rendering/rooms/painted-panels.js`. Paintings laid on the walls of a room or a court, as one mesh: frescoes, painted tiles, hangings drawn flat. Each is a flat panel, or one that follows a round wall, and shows the whole of one picture or a part of a sheet of several.
+
+```js
+import { paintedPanels } from 'roamwright/rendering/rooms/painted-panels.js';
+
+const frescoes = paintedPanels([{ at: [0, 1, -3.96], yaw: 0, wide: 3, high: 2 }], { map: texture });
+scene.add(frescoes);
+```
+
+**Gives back:** One mesh, that takes shadows and casts none.
+
+## A rock with a level top, to sit on or to lay something on
+
+`levelStone` of `geometry/stones/level-stone.js`. A rock with a level top to sit, stand or lay something on, cut from any stone's shape.
+
+```js
+import { levelStone } from 'roamwright/geometry/stones/level-stone.js';
 
 const seat = levelStone(geometry, { size: [2, 2.6, 1.8], over: -0.4, top: 0.6 });
 ```
@@ -92,10 +131,10 @@ const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 
 ## How a vehicle lies on its way, on slopes and round bends
 
-`layOnWay` of `motion/vehicle-rolling.js`. How a vehicle that is drawn or driven lies on its way: its body along the line between its axles, on the slope there, its foremost axle turned to where it is drawn, and a little rocking on a rough road. All of it follows from the way and the metres gone, so that a scene can be wound back. Worker-safe.
+`layOnWay` of `motion/vehicles/vehicle-rolling.js`. How a vehicle that is drawn or driven lies on its way: its body along the line between its axles, on the slope there, its foremost axle turned to where it is drawn, and a little rocking on a rough road. All of it follows from the way and the metres gone, so that a scene can be wound back. Worker-safe.
 
 ```js
-import { layOnWay, pointOnVehicle, straightWay, vehicleLie } from 'roamwright/motion/vehicle-rolling.js';
+import { layOnWay, pointOnVehicle, straightWay, vehicleLie } from 'roamwright/motion/vehicles/vehicle-rolling.js';
 
 const road = straightWay((x, z) => Math.sin(z / 9) * 0.5);
 const lie = layOnWay(ahead => road(20 + ahead), { fore: 1.2, aft: -1.2, drawn: 3.4 }, 20, vehicleLie());
@@ -106,10 +145,10 @@ const lantern = pointOnVehicle(lie, { side: 0.9, up: 1.8, ahead: 1 });
 
 ## One skinned body from two, or what of it goes with a bone
 
-`shareOn` of `geometry/people/skinned-arrays.js`. Work on a skinned body's arrays (geometry/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points put after another's. Plain arithmetic, for the workers.
+`shareOn` of `geometry/people/skinned-arrays.js`. Work on a skinned body's arrays (geometry/builder/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points put after another's. Plain arithmetic, for the workers.
 
 ```js
-import { HEAD } from 'roamwright/geometry/figure-bones.js';
+import { HEAD } from 'roamwright/geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
 import { appended, shareOn } from 'roamwright/geometry/people/skinned-arrays.js';
 
@@ -132,6 +171,38 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
   grain = new DataTexture(new Uint8Array(4), 1, 1),
   ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
 ```
+
+## The inside of a building of an open place, lit by its own lamps and windows
+
+`createIndoorKit` of `rendering/rooms/indoor-kit.js`. What a world's own building kit needs to build indoors, in a house that stands in the open: copies of its materials that read a room's baked light (`createIndoorKit`), and a sheet of darkness that hides what sits behind it (`darkVeil`). A room that is a space of its own is finished by `finishRoom` (rendering/rooms/room-space.js) instead.
+
+```js
+import { createIndoorKit } from 'roamwright/rendering/rooms/indoor-kit.js';
+import { bakeRoomMeshesAsync } from 'roamwright/rendering/rooms/room-light.js';
+
+const bounds = { x0: -4, x1: 4, y0: 0, y1: 3, z0: -6, z1: 6 }; // the room's, in the frame its walls are built in
+const indoors = createIndoorKit({ stone: material, wood: material });
+// its light by the hour: createRoomLightRuntime({ id: 'keep', bounds, uniforms: indoors.uniforms }), of room-light.js
+// and once its walls and furniture are built into `kit`:
+await bakeRoomMeshesAsync(indoors.entries(kit), worldGroup, { bounds, lamps: [{ x: 0, y: 2, z: 0 }] });
+```
+
+**Gives back:** `entries` turns the kit's filled builders into what `bakeRoomMeshesAsync` takes, a mesh to a material.
+
+## The light of a low sun and the weather on a ground of my own
+
+`createGroundLight` of `rendering/land/ground-light.js`. How a land's ground is lit, and what the weather makes of it: the sun low over it, the horizon's shadow, the sky it sees, the clouds' shadows, and the dark sheen after rain. Every ground of a world takes the same, or two of them that meet show a seam in the light.
+
+```js
+import { createGroundLight, groundWeatherGLSL } from 'roamwright/rendering/land/ground-light.js';
+
+const lightGround = createGroundLight({
+  uniforms: { uGroundLift: { value: 0.2 }, uEnvSky: { value: [0.4, 0.5, 0.6] }, uEnvGround: { value: [0.2, 0.18, 0.15] } },
+});
+// an `after` step of createLandMaterial, whose emissivemap_fragment layer ends with groundWeatherGLSL()
+```
+
+**Gives back:** The step.
 
 ## The place a part or a thing stands at, and which way it is turned
 

@@ -8,7 +8,7 @@ import { COATS } from './coat-breeds.js';
 import { BODY, POINTS, UNDER } from './coat-shares.js';
 import { COAT_FAR, coatTag } from './coat-tags.js';
 import { FACE, NOSTRIL } from './horse-landmarks.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const clamp01 = v => Math.max(0, Math.min(1, v));
 

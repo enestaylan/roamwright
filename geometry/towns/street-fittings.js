@@ -5,9 +5,9 @@
  * @module
  */
 
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { SIDE, SURFACE } from '../city-surface.js';
+import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { beside, sectionAt } from './street-plan.js';
 import { STREET_LEVELS } from './street-kinds.js';
 
@@ -382,7 +382,7 @@ export const FITTING_KINDS = Object.freeze(Object.keys(BUILDERS));
 /**
  * Builds one thing on a pavement.
  *
- * @param {import('../city-surface.js').CityFaces} faces What its faces are added to; its frame is changed.
+ * @param {import('../builder/city-surface.js').CityFaces} faces What its faces are added to; its frame is changed.
  * @param {Fitting} item What and where, from {@link planFittings} or placed by a world.
  */
 export function buildFitting(faces, item) {

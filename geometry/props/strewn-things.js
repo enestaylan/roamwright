@@ -51,7 +51,7 @@ import { standOnGround } from './on-ground.js';
 /**
  * Strews them.
  *
- * @param {Object<string, import('../builder.js').GB>} kit A house kit's builders, by stuff.
+ * @param {Object<string, import('../builder/builder.js').GB>} kit A house kit's builders, by stuff.
  * @param {StrewnRow[]} rows
  * @param {object} land
  * @param {(x: number, z: number) => number} land.groundAt The height of the ground, metres.

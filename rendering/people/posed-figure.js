@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { whiteInstanceColor } from '../../geometry/instance-color.js';
+import { whiteInstanceColor } from '../../geometry/builder/instance-color.js';
 import { dropNearSkins } from './figure-near-skins.js';
 import { twinMaterial } from '../materials/material-lod.js';
 import {
@@ -26,8 +26,8 @@ import {
   OPEN_R,
   PELVIS,
   ROOT,
-} from '../../geometry/figure-bones.js';
-import { acrossOf } from '../../motion/body-side.js';
+} from '../../geometry/bodies/figure-bones.js';
+import { acrossOf } from '../../motion/bodies/body-side.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { standInGeometry } from '../loading/stand-ins.js';
 

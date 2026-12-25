@@ -133,7 +133,7 @@ export function ploughSite(survey, fields, ground, near, reach = FARM_LIFE.teamR
  * @param {Partial<typeof FARM_LIFE>} [options.shape] - Changes to {@link FARM_LIFE}.
  * @returns {{ lots: Map<string, { id: string, near: number, sites: number[][] }>, herds: { build: string, x: number, z: number, room: number, animals: number[][] }[] }}
  *   `lots`: in the order the shapes come, each the copies of one shape (by `id`: `stook` or `haycock`) drawn within `near` metres in full, and their sites `[x, z, yaw, size, tint]`; `herds`: each herd's
- *   build, middle and animals, as `penFlocks` (motion/pen-flocks.js) takes a pen, and the room to keep round each, for the caller's walker.
+ *   build, middle and animals, as `penFlocks` (motion/herds/pen-flocks.js) takes a pen, and the room to keep round each, for the caller's walker.
  */
 export function planFarmLife({ fields, survey, random, kinds = DEFAULT_FARM_HERDS, shape = {} }) {
   const { near: NEAR, gather: GATHER, stooks: STOOKS, haycocks: HAYCOCKS, cattleShare: CATTLE_SHARE } = { ...FARM_LIFE, ...shape };

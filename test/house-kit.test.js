@@ -4,12 +4,12 @@ import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { Group, Matrix4, MeshStandardMaterial } from 'three';
 import { createHouseKit, createPooledKit, createUnitShapes, TOWN_HOUSE_METRICS } from '../index.js';
 import { cutKit } from '../geometry/towns/house-kit-cut.js';
-import { facePut, finishedKitParts } from '../geometry/towns/house-kit-frame.js';
+import { LEVEL_GRAIN, createKitFrame, facePut, finishedKitParts } from '../geometry/towns/house-kit-frame.js';
 import { kitDecal, kitSmudge, kitSoot, kitStain, kitTilled, kitWear } from '../geometry/towns/house-kit-marks.js';
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
 import { baysOf, doorAlong, middleDoor } from '../geometry/towns/house-kit-courtyard.js';
 import { BUILT_DOME, builtDomeForm } from '../geometry/towns/house-kit-dome.js';
-import { C } from '../geometry/primitives.js';
+import { C } from '../geometry/builder/primitives.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { createHouseKitMaterials, createHouseKitMeshes } from '../rendering/towns/house-kit-meshes.js';
 import { crenellatedHead } from '../geometry/towns/keep-parts.js';
@@ -903,4 +903,17 @@ test('a style that names only what it is made of still has windows, a door and s
     farm = built({ farm: { material: 'wall' } });
   assertSound(farm);
   assert.ok(vertexCount(farm) > vertexCount(plain) / 2, 'as much of a house as the plain one, its shares aside');
+});
+
+test('a board that lies is tagged by the way it runs, so that its grain runs along it whichever way the thing is turned', () => {
+  const { kitNew, kitAt } = createKitFrame(),
+    tagOf = (long, turn) => {
+      const kit = kitNew();
+      kitAt(kit, 3, 0, 5, turn, true, ({ wood }) => wood.box(0, 1, 0, ...long, [1, 1, 1]));
+      return new Set(kit.wood.tg.map(tag => Math.round(-tag / LEVEL_GRAIN)));
+    };
+  assert.deepEqual([...tagOf([2, 0.05, 0.3], 0)], [2], 'along x');
+  assert.deepEqual([...tagOf([0.3, 0.05, 2], 0)], [1], 'along z');
+  assert.deepEqual([...tagOf([2, 0.05, 0.3], Math.PI / 2)], [1], 'along x of a frame turned a quarter');
+  assert.deepEqual([...tagOf([0.1, 2, 0.1], 0)], [0], 'a post stands');
 });

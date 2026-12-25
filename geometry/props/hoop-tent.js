@@ -17,10 +17,10 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { catenaryCanvas } from '../catenary-canvas.js';
-import { C } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { definePart } from '../builder/assemble.js';
+import { catenaryCanvas } from '../cloth/catenary-canvas.js';
+import { C } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { standAt, within } from './craft.js';
 import { limb } from './limb.js';
 

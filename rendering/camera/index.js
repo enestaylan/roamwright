@@ -10,3 +10,6 @@ export { SHOT_SIGHT_BOUNDS, solveShotSight } from './shot-sight-solver.js';
 export { createStageTops, stageBoxes } from './stage-tops.js';
 export { createCameraTrackSampler } from './camera-track.js';
 export { createPropSightline } from './prop-sightline.js';
+export { createClearView } from './clear-view.js';
+export { openMaster } from './open-master.js';
+export { createStageLights } from './stage-lights.js';

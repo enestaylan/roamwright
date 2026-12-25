@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { attributeOver, attributeStore } from '../../geometry/geometry-view.js';
+import { attributeOver, attributeStore } from '../../geometry/meshes/geometry-view.js';
 
 function fullGeometry(mesh) {
   const geometry = mesh.geometry,

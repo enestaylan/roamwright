@@ -1,7 +1,7 @@
 /** A limb of carved stone keeps the line and the breadth it is told, its fellow is its mirror, and a tilled bed lies where its walls end. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { carvedLimb } from '../geometry/towns/carved-parts.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { tilledGround } from '../geometry/towns/yard-parts.js';

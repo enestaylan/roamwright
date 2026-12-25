@@ -1,10 +1,10 @@
 /** An open sap running into a roofed drift. The contact fields read these very triangles. @module */
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
-import { GB } from '../builder.js';
-import { rockSheet } from '../creased-sheet.js';
+import { GB } from '../builder/builder.js';
+import { rockSheet } from '../shapes/creased-sheet.js';
 import { passageFrames, passagePoint, spoilHeight } from './passage-path.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 import { createQuarryDriftRoof } from '../land/quarry-drift.js';
 import { createRubbleStone } from './ruins-rubble.js';
 

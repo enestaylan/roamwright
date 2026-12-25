@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PerspectiveCamera } from 'three';
-import { createPlayer } from '../motion/player.js';
+import { createPlayer } from '../motion/visitor/player.js';
 import {
   belongsInAir,
   createSpaces,
@@ -10,7 +10,7 @@ import {
   resolveFlightCeiling,
   resolveFlightEnvelope,
   spaceFlightExtent,
-} from '../motion/spaces.js';
+} from '../motion/solids/spaces.js';
 
 function ticks(controller, frames) {
   for (let i = 0; i < frames; i++) controller.update(1 / 60);

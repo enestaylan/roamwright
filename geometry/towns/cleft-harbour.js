@@ -18,9 +18,9 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { createCleft } from './cleft-plan.js';
 import { buildRigging, netPlan } from './cleft-rigging.js';
-import { creasedSheet } from '../creased-sheet.js';
-import { defaultValueNoise } from '../defaults.js';
-import { C as defaultColor, TRS as defaultTransform } from '../primitives.js';
+import { creasedSheet } from '../shapes/creased-sheet.js';
+import { defaultValueNoise } from '../builder/defaults.js';
+import { C as defaultColor, TRS as defaultTransform } from '../builder/primitives.js';
 
 /** Defaults of a cleft harbour's works: metres, shares, counts and sRGB hex colours. */
 export const CLEFT_HARBOUR_DEFAULTS = Object.freeze({

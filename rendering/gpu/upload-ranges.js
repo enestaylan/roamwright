@@ -13,7 +13,7 @@
  * @module
  */
 
-import { releaseIndexArray, releasePositionArray, rememberUploadedBuffer } from '../../geometry/geometry-view.js';
+import { releaseIndexArray, releasePositionArray, rememberUploadedBuffer } from '../../geometry/meshes/geometry-view.js';
 
 const WHOLE = { done: () => true, step: () => 0 };
 const noop = () => {};

@@ -5,8 +5,8 @@
 
 import * as THREE from 'three';
 import { unit } from '../../math/numbers/vectors.js';
-import { setLighterTwin } from '../geometry-view.js';
-import { indexParts } from '../index-parts.js';
+import { setLighterTwin } from '../meshes/geometry-view.js';
+import { indexParts } from '../meshes/index-parts.js';
 import { lerp, TAU } from '../../math/numbers/scalar.js';
 
 const _tint = [0, 0, 0],

@@ -7,7 +7,7 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
-import { C, createUnitShapes } from '../primitives.js';
+import { C, createUnitShapes } from '../builder/primitives.js';
 import { panel, put, shape } from './room-frame.js';
 
 const DOME_PLASTER = 0xd4c8ae,

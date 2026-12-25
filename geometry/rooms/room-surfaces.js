@@ -7,7 +7,7 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { bar, occludeRoom, onWall, put, wallBox, wallFrame } from './room-frame.js';
 
 /** Metres: an outer wall's thickness behind its face, unless a wall says otherwise. */

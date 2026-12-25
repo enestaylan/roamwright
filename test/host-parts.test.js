@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Vector3 } from 'three';
-import { GeometryBuilder } from '../geometry/builder.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { beatenWay, wayRags } from '../geometry/props/beaten-way.js';
 import { distantFigure } from '../geometry/props/distant-figure.js';
 import { mudPile } from '../geometry/props/ground-parts.js';

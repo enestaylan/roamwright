@@ -1,5 +1,5 @@
 /**
- * Shows a town's traffic (`motion/street-traffic.js`) and the cars that stand in its bays with a fleet of vehicles: each on its axles
+ * Shows a town's traffic (`motion/towns/street-traffic.js`) and the cars that stand in its bays with a fleet of vehicles: each on its axles
  * along its way, in its own paint, its lamps by day and night, a tram as cars one behind another.
  * @module
  */
@@ -130,7 +130,7 @@ export function standingBicycles(items, { seed = 0, share = 0.6 } = {}) {
  *
  * @param {object} options
  * @param {ReturnType<typeof import('./vehicle-fleet.js').createVehicleFleet>} options.fleet What draws the vehicles.
- * @param {ReturnType<typeof import('../../motion/street-traffic.js').createStreetTraffic>} options.traffic What drives them; a vehicle of the kind
+ * @param {ReturnType<typeof import('../../motion/towns/street-traffic.js').createStreetTraffic>} options.traffic What drives them; a vehicle of the kind
  *   `tram` is drawn as {@link geometry/vehicles/vehicle-kinds!TRAM TRAM}, any other by its kind's name.
  * @param {ReturnType<typeof standingCars>} [options.standing=[]] What stands, bicycles in their stands among it.
  * @param {(x: number, z: number) => number} options.heightAt The road's height, metres.

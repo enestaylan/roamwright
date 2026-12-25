@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder, createQuarryOre, mulberry32 } from '../index.js';
-import { C } from '../geometry/primitives.js';
+import { C } from '../geometry/builder/primitives.js';
 
 test('quarry chips keep a separate host palette and use local builder offsets', () => {
   const { oreChip } = createQuarryOre({ oreTones: [0xb04c29], hostTones: [0xcfb38d] });

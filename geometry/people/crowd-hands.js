@@ -3,8 +3,8 @@
  * draws them with the head). Plain arrays, so that a worker can make them.
  * @module
  */
-import { BONES, SHOULDERS } from '../figure-bones.js';
-import { handOf, jointsOf } from '../../motion/figure-fingers.js';
+import { BONES, SHOULDERS } from '../bodies/figure-bones.js';
+import { handOf, jointsOf } from '../../motion/people/figure-fingers.js';
 import { chainCount, chainOf } from './hand-bones.js';
 import { FLESH, FleshMesh } from './flesh-mesh.js';
 import { chartCode, placedHand } from './hand-skin.js';

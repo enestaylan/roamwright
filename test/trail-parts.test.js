@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GeometryBuilder } from '../geometry/builder.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { hoopTent } from '../geometry/props/hoop-tent.js';
 import { rootPlate } from '../geometry/props/growth-parts.js';
 import { dryWall, stoneLine, stoneVein } from '../geometry/props/laid-stones.js';

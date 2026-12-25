@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { createScenePerformer } = require('../motion/scene-performer.js');
+const { createScenePerformer } = require('../motion/films/scene-performer.js');
 const { PROP_STEP_NAMES, STEP_NAMES } = require('../runtime/films/scene-step-names.js');
 const { lintCatalog } = require('./scene-lint.cjs');
 const { lintNames, usedNames } = require('./scene-names.cjs');

@@ -6,12 +6,12 @@
  */
 
 import * as THREE from 'three';
-import { GB } from '../../geometry/builder.js';
-import { farFormMatrix, fitKitFarForm, placeFarForm } from '../../geometry/far-forms.js';
+import { GB } from '../../geometry/builder/builder.js';
+import { farFormMatrix, fitKitFarForm, placeFarForm } from '../../geometry/builder/far-forms.js';
 import { lieOnGround, lyingProp } from '../../geometry/land/ground-lie.js';
-import { TRS, stick } from '../../geometry/primitives.js';
+import { TRS, stick } from '../../geometry/builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { movedWalker } from '../../motion/crowd-stander.js';
+import { movedWalker } from '../../motion/crowds/crowd-stander.js';
 import { addFireSites } from '../light/flame-sources.js';
 import { createInstanceWindow, farFormGeometry } from '../batches/instance-window.js';
 
@@ -22,7 +22,7 @@ export const CAMP_PART_DEFAULTS = Object.freeze({
   bitsMost: 3000,
   stakesSeen: 600,
   buildBreath: 1, // props between breaths: a breath costs nothing until the frame's slice is spent, and one prop may be a full-bodied animal
-  farByArea: false, // a far form's colour the mean of its look's surface by area, not of its vertices (geometry/far-forms.js fitFarForm)
+  farByArea: false, // a far form's colour the mean of its look's surface by area, not of its vertices (geometry/builder/far-forms.js fitFarForm)
   cullRaised: false, // hide `whenRaised` meshes beyond `finish`'s range (true) or an explicit metre range, via `space.nearGroups`
 });
 
@@ -218,7 +218,7 @@ export function createCampPart(options) {
       const lie = foot && lieOnGround(at.Y, x, z, yaw, foot);
       this.place(at.x0 + x, lie ? lie.y : at.Y(x, z), at.z0 + z, yaw, false, lie ? lyingProp(prop, lie) : prop, form);
     },
-    // `form`: how the look is drawn beyond the part's near range: a far form's name (geometry/far-forms.js FAR_FORMS), a
+    // `form`: how the look is drawn beyond the part's near range: a far form's name (geometry/builder/far-forms.js FAR_FORMS), a
     // simpler prop of its own (built once in the kit and fitted to each look's bounds; its colours are its own), or null (not
     // drawn beyond). `size`, when given, stretches this one copy: [across, up, along], near and far alike (a hut a little
     // wider, taller or deeper than its look's others).

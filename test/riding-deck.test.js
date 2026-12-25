@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Group, Matrix4, Object3D, Vector3 } from 'three';
-import { createRidingDeck } from '../motion/riding-deck.js';
+import { createRidingDeck } from '../motion/ships/riding-deck.js';
 import { createRidingGroup } from '../rendering/ships/riding-group.js';
 
 test('a riding deck is where it rides, heels with it, and ends at its sides', () => {

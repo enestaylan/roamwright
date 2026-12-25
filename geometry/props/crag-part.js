@@ -13,9 +13,9 @@
 import { Matrix4, Vector3 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { beddedCrag } from '../bedded-crag.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { beddedCrag } from '../stones/bedded-crag.js';
+import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { stone as looseStone } from './rock-parts.js';
 import { writeShared } from './shared-corners.js';

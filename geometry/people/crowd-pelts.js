@@ -7,8 +7,8 @@
 import { lerp } from '../../math/numbers/scalar.js';
 import { loft } from './figure-sculpt.js';
 import { CROWD_SECOND } from './crowd-weld.js';
-import { KIND, garmentTag } from '../garment-tags.js';
-import { C, TRS, plainUnitShapes } from '../primitives.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 
 const LOCK = { wide: 0.0095, lift: 0.024, root: 0.42, tip: 1.2, lean: 0.075 }; // how broad a lock is, how far its tip stands off and strays aside (metres), and how light its ends are
 
@@ -61,7 +61,7 @@ function locksRound(builder, fur, rows, { count, long, wide = LOCK.wide, back, b
 /**
  * A pelt over the shoulders, its hair in locks, in its wearer's own second colour; for whoever has no clothes cut for them.
  *
- * @param {import('../builder.js').GB} builder The crowd figure's builder.
+ * @param {import('../builder/builder.js').GB} builder The crowd figure's builder.
  * @param {object} kit What every piece of gear is given (crowd-dress.js).
  * @param {number} kit.sx Half the breadth of the shoulders, metres.
  * @param {boolean} [kit.low=false] Whether it is for the light body, seen from afar.
@@ -112,7 +112,7 @@ function peltOver(builder, { sx, low }, short = false) {
 /**
  * A pelt over the shoulders that hangs to the ribs.
  *
- * @param {import('../builder.js').GB} builder The crowd figure's builder.
+ * @param {import('../builder/builder.js').GB} builder The crowd figure's builder.
  * @param {object} kit What every piece of gear is given (crowd-dress.js).
  */
 const shoulderPelt = (builder, kit) => peltOver(builder, kit);
@@ -120,7 +120,7 @@ const shoulderPelt = (builder, kit) => peltOver(builder, kit);
 /**
  * A short one, over the shoulders alone.
  *
- * @param {import('../builder.js').GB} builder The crowd figure's builder.
+ * @param {import('../builder/builder.js').GB} builder The crowd figure's builder.
  * @param {object} kit What every piece of gear is given (crowd-dress.js).
  */
 const shortPelt = (builder, kit) => peltOver(builder, kit, true);
@@ -128,7 +128,7 @@ const shortPelt = (builder, kit) => peltOver(builder, kit, true);
 /**
  * A pelt tied round the hips, likewise.
  *
- * @param {import('../builder.js').GB} builder The crowd figure's builder.
+ * @param {import('../builder/builder.js').GB} builder The crowd figure's builder.
  * @param {object} kit What every piece of gear is given (crowd-dress.js).
  * @param {number[]} kit.belt The belt's linear colour.
  * @param {boolean} [kit.low=false] Whether it is for the light body, seen from afar.

@@ -16,7 +16,7 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
 
 const IRON = 0x2a2a2d; // sRGB
 

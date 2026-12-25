@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Box3, MeshBasicMaterial } from 'three';
-import { GeometryBuilder } from '../geometry/builder.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { wheelToken } from '../geometry/props/ornament-parts.js';
 import { createStageProps } from '../geometry/props/stage-props.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';

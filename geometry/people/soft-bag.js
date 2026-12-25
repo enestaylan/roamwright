@@ -4,7 +4,7 @@
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';
-import { ROOT } from '../figure-bones.js';
+import { ROOT } from '../bodies/figure-bones.js';
 import { addSheet } from './laid-sheet.js';
 import { PART } from './sewn-lines.js';
 

@@ -4,7 +4,7 @@
  * @module
  */
 
-import { CREASED, KIND, PLAIN } from '../../geometry/garment-tags.js';
+import { CREASED, KIND, PLAIN } from '../../geometry/bodies/garment-tags.js';
 import { FOLD_SLOPES } from '../../math/textures/cloth-textures.js';
 import { vec3Expr } from '../gpu/glsl-literal.js';
 import { WOUNDS } from './figure-wounds.js';
@@ -58,6 +58,7 @@ const DEFAULT_WEAVE_TONE = 0.76, // the tone of the plain weave (the cloth textu
   // links and rows to a metre, the size of a pixel (of a row) from which they fade, how far it is stained; and from where single links are
   // too small to be seen, how much broader the rings are its weave shows in, and how strongly
   DEFAULT_MAIL = { across: 112, up: 210, fade: [0.16, 0.36], rust: 0.55, broad: 3, weave: 1.1 };
+const DUST_ON_BODY = [2.2, 0.012]; // the most dust on skin and hair: times their own color, and linear light over that
 const WOUND_RUN = 5.0; // how far a wound's blood runs down it, in the wound's sizes
 
 function buildKindExpr(kinds, column) {
@@ -196,14 +197,19 @@ const ITEM_TINT_SHEEN = `/* glsl */
 
 // Progressive per-actor dust (x), sweat sheen (y), blood spatter (z), and scorch soot (w) accumulated across a scene.
 // On patterned bare skin (patternMask > 0), heavy cloth-crumple spatter blobs and wet-gloss drops are attenuated so body markings stay legible.
-const actorWearSnippet = (smoothness, wear, patternMask = '0.0') => `/* glsl */
+// `held`: dust lies over no more than so many times the surface's own brightness ([times, and the least]), as on skin and hair: pale dust in
+// linear light is a dozen times as bright as dark skin, and a tenth of it would turn a dark face to chalk.
+const actorWearSnippet = (smoothness, wear, patternMask = '0.0', held = null) => `/* glsl */
       if (dot(uActorWear, vec4(1.0)) > 0.001 && (${smoothness}) < 1.4) {
         vec3 wearSample = texture2D(uCrumple, vec2(atan(vL.x, vL.z) * 0.6366 + vL.y * 0.85, vL.y * 2.35)).rgb;
         float patFade = 1.0 - 0.88 * clamp(${patternMask}, 0.0, 1.0);
         float hemWeight = 1.0 - smoothstep(0.18, 1.08, vL.y);
         float shoulderWeight = smoothstep(1.15, 1.52, vL.y) * (1.0 - smoothstep(1.54, 1.72, vL.y));
         float dustMask = clamp(uActorWear.x * (0.34 + 0.66 * hemWeight + 0.24 * shoulderWeight) * (0.55 + 0.7 * wearSample.g), 0.0, 0.78);
-        diffuseColor.rgb = mix(diffuseColor.rgb, ${vec3Expr(wear.dustTint)} * (0.76 + 0.36 * wearSample.r), dustMask);
+        vec3 dustLaid = ${vec3Expr(wear.dustTint)} * (0.76 + 0.36 * wearSample.r);${
+          held ? `\n        dustLaid = min(dustLaid, diffuseColor.rgb * ${shaderFloat(held[0])} + ${shaderFloat(held[1])});` : ''
+        }
+        diffuseColor.rgb = mix(diffuseColor.rgb, dustLaid, dustMask);
         float torsoMask = smoothstep(0.45, 1.48, vL.y) * (1.0 - smoothstep(1.52, 1.78, vL.y));
         float spatter = smoothstep(0.66 - 0.26 * uActorWear.z, 0.86 - 0.22 * uActorWear.z, wearSample.r * 0.65 + wearSample.b * 0.45) * torsoMask * step(0.01, uActorWear.z) * patFade;
         diffuseColor.rgb = mix(diffuseColor.rgb, ${vec3Expr(wear.spatterTint)}, clamp(spatter * uActorWear.z * 1.15, 0.0, 0.88));
@@ -245,7 +251,7 @@ function figureWear(wear = {}, smoothness = '1.0') {
 uniform sampler2D uCrumple;
 uniform vec4 uActorWear, uActorWounds[${WOUNDS}];
 float gWearRough = 0.0;`,
-    color: `${actorWearSnippet(smoothness, tints)}\n${woundSnippet(smoothness, tints)}`,
+    color: `${actorWearSnippet(smoothness, tints, '0.0', DUST_ON_BODY)}\n${woundSnippet(smoothness, tints)}`,
   };
 }
 

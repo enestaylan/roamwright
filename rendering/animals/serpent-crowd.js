@@ -5,7 +5,7 @@
  */
 
 import { createHash } from '../../math/numbers/random.js';
-import { SerpentPath, serpentLie } from '../../motion/serpent-path.js';
+import { SerpentPath, serpentLie } from '../../motion/animals/serpent-path.js';
 import { serpentMotion } from '../bodies/crowd-motion.js';
 import { createMovingCrowd } from './moving-crowd.js';
 

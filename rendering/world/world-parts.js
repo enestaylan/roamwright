@@ -54,7 +54,7 @@ export const WORLD_PARTS = Object.freeze({
   quality: row('createWorldQuality', 'name', 'level', 'levels', 'phone', 'ladder', 'idle', 'device', 'onChange'),
   visitor: row('createWalkAndFly', 'orbit', 'pace', 'onChange', 'onKey', 'root'),
   sound: row('createWorldSound', 'surfaceAt', 'also', 'soundscape'),
-  films: row('createWorldFilms', 'films', 'words', 'mount'),
+  films: row('createWorldFilms', 'films', 'stage', 'words', 'mount'),
   title: row('createTitlePage', 'title', 'over', 'sub', 'links', 'backdrop', 'onChoose', 'onFail', 'fadeMs', 'mount'),
   map: row('createWorldMap', 'atlas', 'legend', 'legendMore', 'shadeOf', 'groups', 'listWords', 'words', 'sheet', 'hooks', 'drawGlyph', 'font', 'key', 'mini', 'read', 'hasArticle', 'travel'), // prettier-ignore
   search: row(

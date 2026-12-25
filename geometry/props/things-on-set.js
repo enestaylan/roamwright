@@ -24,7 +24,7 @@
  * @module
  */
 import { Matrix4 } from 'three';
-import { standingGround } from '../standing-ground.js';
+import { standingGround } from '../ground/standing-ground.js';
 import { standing } from './craft.js';
 import { buildThing } from './thing-kinds.js';
 

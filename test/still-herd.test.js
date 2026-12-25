@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { unpackCoat } from '../geometry/animals/coat-breeds.js';
 import { STILL_POSES, sideUp, stillWork } from '../rendering/animals/animal-still-cast.js';
 import { placeStill, stillHorsesWork } from '../rendering/animals/animal-horse-still.js';

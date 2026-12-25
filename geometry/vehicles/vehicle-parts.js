@@ -5,7 +5,7 @@
 
 import { TAU } from '../../math/numbers/scalar.js';
 import { unit } from '../../math/numbers/vectors.js';
-import { roundCube } from '../cut-shell.js';
+import { roundCube } from '../meshes/cut-shell.js';
 import { VEHICLE_FACE } from './vehicle-mesh.js';
 
 const { dark, paint, mirror, trim, turn } = VEHICLE_FACE;

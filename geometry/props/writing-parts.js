@@ -16,9 +16,9 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
-import { rod } from '../rod.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { rod } from '../shapes/rod.js';
 import { standAt, within } from './craft.js';
 import { writeShared } from './shared-corners.js';
 import { flatPiece } from './timber.js';

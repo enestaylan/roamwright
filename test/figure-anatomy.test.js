@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { createBladeSlide } from '../motion/figure-blade-slide.js';
-import { createArmReach } from '../motion/arm-reach.js';
-import { FIGURE_ARM_REACH } from '../motion/figure-pose.js';
+import { createBladeSlide } from '../motion/people/figure-blade-slide.js';
+import { createArmReach } from '../motion/bodies/arm-reach.js';
+import { FIGURE_ARM_REACH } from '../motion/people/figure-pose.js';
 import { isHair } from '../geometry/people/hair-tags.js';
-import { gripPlace } from '../motion/figure-grip.js';
+import { gripPlace } from '../motion/people/figure-grip.js';
 import { createFigureBuilder, createFigureAssembler, geometryOf, poseFolds } from '../index.js';
 import { horseParts } from '../geometry/animals/animal-horse-body.js';
 import { horseBuild } from '../geometry/animals/horse-breeds.js';

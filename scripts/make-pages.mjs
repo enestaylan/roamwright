@@ -1,0 +1,250 @@
+/**
+ * Makes the pages of a world small enough to publish: every module a page loads, the engine's and Three.js's too, goes minified into one
+ * folder named by its contents, its shaders without comments and spaces, and beside each file stand its Brotli and gzip copies. A publish
+ * can so never mix with what a browser has kept of the one before: a page asks for its own version's files, whole. A page that imports what
+ * is not there stops the build with that import's name.
+ *
+ * `npx roamwright build` makes a world's pages with it, and `stage-pages.mjs` those of the engine's own examples.
+ * @module
+ */
+import * as esbuild from 'esbuild';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { compactShaders } from './browser-scripts.mjs';
+import { precompressAssets } from './precompress.mjs';
+
+const IMPORT_MAP = /\s*<script type="importmap">([\s\S]*?)<\/script>/,
+  MODULE_SCRIPT = /<script type="module"(?: src="([^"]+)")?>([\s\S]*?)<\/script>/,
+  COMMENTS = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,
+  STYLESHEET = /(<link rel="stylesheet" href=")(\.[^"]+)"/g,
+  NAMED_FILE = /\s(?:src|href)="(?![a-z]+:|\/|#)([^"?#]+)["?#]/g, // what a page names beside it: a picture, an icon
+  WORKER = /\bnew URL\(\s*(['"])(\.[^'"]+\.js)\1,\s*import\.meta\.url/g,
+  SHADER_MARK = '/* glsl */',
+  ELSEWHERE = /^(?:data|https?):/,
+  PICTURES = Object.fromEntries(['png', 'jpg', 'webp', 'svg', 'woff2'].map(kind => [`.${kind}`, 'file'])), // what a style sheet names
+  OPENING = readFileSync(new URL('./page-opening.html', import.meta.url), 'utf8').trim();
+
+const isNoPackage = file => !/(?:^|\/)node_modules\//.test(file);
+const slashes = file => file.split(path.sep).join('/');
+const nameOf = file => path.basename(file, path.extname(file));
+// a page in a folder of its own (`harbour/index.html`) goes by the folder's name
+const entryOf = file =>
+  path.basename(file) === 'index.html' && path.dirname(file) !== '.' ? path.basename(path.dirname(file)) : nameOf(file);
+const styleOf = file => `style-${nameOf(file)}`; // a page and its style sheet may share a name
+
+// A page as an entry of the bundle: its module scripts, and the import map by which every module below them is named.
+function readPage(root, file) {
+  const html = readFileSync(path.join(root, file), 'utf8'),
+    folder = path.join(root, path.dirname(file)),
+    [, src, inline] = html.match(MODULE_SCRIPT) ?? [],
+    names = Object.entries(JSON.parse(html.match(IMPORT_MAP)?.[1] ?? '{}').imports ?? {}),
+    styles = Array.from(html.matchAll(STYLESHEET), ([, , href]) => path.join(folder, href));
+  return {
+    file,
+    html,
+    folder,
+    styles,
+    script: src ? `import ${JSON.stringify(src)};` : inline,
+    names: names.map(([k, to]) => [k, path.join(folder, to)]),
+  };
+}
+
+// Finds modules as the browser does by the pages' import map. In the bundle a worker's names are written out too, so what fetches
+// a worker's modules to write them out (`workerImports`) has nothing to do there.
+const browserImports = ({ root, pages, isOwn }) => ({
+  name: 'browser-imports',
+  setup(build) {
+    const names = new Map(pages.flatMap(page => page.names));
+    const fileOf = (name, folder) => {
+      if (/^[./]/.test(name)) return path.resolve(folder, name);
+      if (names.has(name)) return names.get(name);
+      const under = [...names.keys()].filter(key => key.endsWith('/') && name.startsWith(key)).sort((a, b) => b.length - a.length)[0];
+      return under && path.join(names.get(under), name.slice(under.length));
+    };
+    build.onResolve({ filter: /^page:/ }, ({ path: name }) => ({ path: name.slice(5), namespace: 'page' }));
+    build.onLoad({ filter: /.*/, namespace: 'page' }, ({ path: file }) => {
+      const { script, folder } = pages.find(page => page.file === file);
+      return { contents: script, resolveDir: folder };
+    });
+    build.onResolve({ filter: /.*/ }, ({ path: name, resolveDir }) => {
+      if (ELSEWHERE.test(name)) return { path: name, external: true };
+      const file = fileOf(name, resolveDir);
+      if (!file || !existsSync(file)) return { errors: [{ text: `${name} is not there` }] };
+      // a package's module is there for what it exports alone: one whose exports nobody uses is left out
+      return { path: file, sideEffects: isOwn(slashes(path.relative(root, file))) };
+    });
+    build.onLoad({ filter: /\/runtime\/workers\/worker-imports\.js$/ }, () => ({ contents: 'export const workerImports = String;' }));
+  },
+});
+
+// Every file that is asked for by its name, each once: a page's script, a worker, a style sheet.
+function entriesOf(pages, workers) {
+  const entries = {};
+  for (const [name, file] of [
+    ...pages.filter(page => page.script).map(page => [entryOf(page.file), `page:${page.file}`]),
+    ...workers.map(file => [nameOf(file), file]),
+    ...pages.flatMap(page => page.styles).map(file => [styleOf(file), file]),
+  ]) {
+    if (entries[name] && entries[name] !== file) throw new Error(`${entries[name]} and ${file} would both be called ${name}: rename one`);
+    entries[name] = file;
+  }
+  return entries;
+}
+
+const bundle = ({ root, pages, isOwn, banner }, workers) =>
+  esbuild.build({
+    entryPoints: entriesOf(pages, workers),
+    plugins: [browserImports({ root, pages, isOwn })],
+    define: { 'import.meta.resolve': 'String' },
+    absWorkingDir: root,
+    outdir: root,
+    chunkNames: '[name]-[hash]',
+    assetNames: '[name]-[hash]',
+    loader: PICTURES,
+    bundle: true,
+    splitting: true,
+    format: 'esm',
+    target: 'es2022',
+    minify: true,
+    legalComments: 'eof',
+    ...(banner && { banner: { js: `/*! ${banner} */` } }),
+    write: false,
+    metafile: true,
+    logLevel: 'silent',
+  });
+
+// The workers that the bundled modules start: each is an entry of its own, beside the pages' in one folder, so `new URL('./its-name.js',
+// import.meta.url)` finds it from whichever file that line has gone into.
+function workersOf(root, inputs) {
+  const workers = new Set();
+  for (const file of inputs)
+    for (const [, , name] of readFileSync(path.join(root, file), 'utf8').replace(COMMENTS, '').matchAll(WORKER))
+      workers.add(path.resolve(root, path.dirname(file), name));
+  return [...workers];
+}
+
+async function bundleWithWorkers(given) {
+  for (let workers = []; ; ) {
+    const made = await bundle(given, workers),
+      files = Object.keys(made.metafile.inputs).filter(file => !file.startsWith('page:')),
+      found = workersOf(
+        given.root,
+        files.filter(file => file.endsWith('js')),
+      );
+    if (found.length === workers.length) return { made, files };
+    workers = found;
+  }
+}
+
+// Every file a page's script needs before it can begin, itself last: asked for at once, not one after another as each names the next.
+function neededBy(outputs, entry, needed = new Set()) {
+  for (const { path: file, kind } of outputs[entry].imports)
+    if (kind === 'import-statement' && !needed.has(file)) neededBy(outputs, file, needed);
+  return needed.add(entry);
+}
+
+// Shaders are text to a minifier, which leaves them as they were written.
+function withSmallShaders(outputs) {
+  const shaders = Object.fromEntries(
+    outputs
+      .filter(({ path: file, text }) => file.endsWith('.js') && text.includes(SHADER_MARK))
+      .map(({ path: file, text }) => [file, text]),
+  );
+  let small = {};
+  try {
+    small = compactShaders(shaders);
+  } catch (error) {
+    const why = error.stderr?.toString().trim().split('\n').at(-1) || error.message.split('\n')[0];
+    console.warn(`make-pages: the shaders stay as they are written, with their comments: ${why}`);
+  }
+  return outputs.map(({ path: file, contents }) => [path.basename(file), small[file] ?? contents]);
+}
+
+// Markup without comments and indentation, where no text is laid out by its spaces.
+const tightened = html =>
+  /<(?:pre|textarea)\b/.test(html)
+    ? html
+    : html
+        .replace(/<!--(?!\[)[\s\S]*?-->/g, '')
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean)
+        .join('\n') + '\n';
+
+function pageOnSite({ file, html }, { folder, outputs, opening }) {
+  const to = `${path.posix.relative(path.posix.dirname(file), folder)}/`,
+    opened = () => {
+      const files = [...neededBy(outputs, `${entryOf(file)}.js`)];
+      return [
+        opening,
+        ...files.slice(0, -1).map(name => `<link rel="modulepreload" href="${to}${name}" />`),
+        `<script type="module" src="${to}${files.at(-1)}"></script>`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+    };
+  return tightened(
+    html
+      .replace(IMPORT_MAP, '')
+      .replace(STYLESHEET, (all, before, href) => `${before}${to}${styleOf(href)}.css"`)
+      .replace(MODULE_SCRIPT, opened),
+  );
+}
+
+/**
+ * Makes the pages.
+ *
+ * @param {object} o
+ * @param {string} o.root The folder the pages stand in, their packages installed.
+ * @param {string[]} o.pages The pages, by their paths in it.
+ * @param {string} o.site The folder to fill. A page keeps its path there.
+ * @param {(file: string) => boolean} [o.isOwn] Whether a module, by its path in `root`, runs for more than what it exports, as a world's own
+ *   may: by default each that lies in no package.
+ * @param {string} [o.banner=''] A comment that every script begins with: whose it is, and where its licence lies.
+ * @param {string} [o.opening] The markup that stands in a page before its script and says that it opens; empty for none.
+ * @param {boolean} [o.compress=true] Whether each file gets its `.br` and `.gz` beside it, for a server that sends them.
+ * @returns {Promise<{ folder: string, files: string[], used: string[], first: Map<string, string[]> }>} The folder of what the pages load,
+ *   named by its contents, what is in it, the sources it was made from, and the scripts each page needs before it can begin.
+ */
+export async function makePages({ root, pages: names, site, isOwn = isNoPackage, banner = '', opening = OPENING, compress = true }) {
+  root = realpathSync(root); // as esbuild tells its files
+  const pages = names.map(file => readPage(root, file)),
+    { made, files } = await bundleWithWorkers({ root, pages, isOwn, banner }),
+    contents = withSmallShaders(made.outputFiles).sort(([a], [b]) => (a < b ? -1 : 1)),
+    hash = createHash('sha256'),
+    { outputs } = made.metafile;
+  for (const [name, bytes] of contents) hash.update(name).update(bytes);
+  const folder = `made-${hash.digest('hex').slice(0, 12)}`;
+  mkdirSync(path.join(site, folder), { recursive: true });
+  for (const [name, bytes] of contents) writeFileSync(path.join(site, folder, name), bytes);
+  for (const page of pages) {
+    const from = path.posix.dirname(page.file);
+    mkdirSync(path.join(site, from), { recursive: true });
+    writeFileSync(path.join(site, page.file), pageOnSite(page, { folder, outputs, opening }));
+    for (const [, name] of page.html.matchAll(NAMED_FILE)) {
+      const file = path.posix.join(from, name),
+        isMade = /\.(?:m?js|css|html)$/.test(file) || file.startsWith('..');
+      if (!isMade && statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile())
+        cpSync(path.join(root, file), path.join(site, file));
+    }
+  }
+  if (compress) await precompressAssets(site, name => name.startsWith(`${folder}/`) || names.includes(name));
+  const first = page => (page.script ? [...neededBy(outputs, `${entryOf(page.file)}.js`)] : []);
+  return { folder, files: contents.map(([name]) => name), used: files, first: new Map(pages.map(page => [page.file, first(page)])) };
+}
+
+/**
+ * Copies the licence of every package that went into the pages.
+ *
+ * @param {string} root The folder the packages are installed in.
+ * @param {string} site
+ * @param {string[]} used The sources the pages were made from ({@link makePages}).
+ */
+export function copyLicences(root, site, used) {
+  const packages = new Set(used.map(file => file.match(/(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/]+)\//)?.[1]).filter(Boolean));
+  for (const name of packages) {
+    const licence = path.join(root, 'node_modules', name, 'LICENSE');
+    if (existsSync(licence)) cpSync(licence, path.join(site, 'licenses', `${name.replace('/', '-')}.txt`));
+  }
+}

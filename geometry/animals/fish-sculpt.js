@@ -8,7 +8,7 @@
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { createBodyStore } from './creature-body.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 
 /** The two bones of a fish that is sculpted: 0 its body, 1 its jaw (`JAW`). */
 const BODY = 0,

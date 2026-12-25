@@ -1,9 +1,9 @@
 /**
- * Work on a skinned body's arrays (geometry/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points
+ * Work on a skinned body's arrays (geometry/builder/builder.js, `parts`) once it is built: how much of a point follows some bones, and one body's points
  * put after another's. Plain arithmetic, for the workers.
  *
  * ```js
- * import { HEAD } from 'roamwright/geometry/figure-bones.js';
+ * import { HEAD } from 'roamwright/geometry/bodies/figure-bones.js';
  * import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
  * import { appended, shareOn } from 'roamwright/geometry/people/skinned-arrays.js';
  *

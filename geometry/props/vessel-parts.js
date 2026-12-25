@@ -18,8 +18,8 @@
  */
 import { Matrix4 } from 'three';
 import { uniformSpline } from '../../math/plane/curve.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { roundOutline } from './timber.js';
 import { bentRod, hollow, plainer, radiusAt, sidesFor, staved, turned } from './turned.js';

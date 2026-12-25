@@ -1,5 +1,5 @@
 /**
- * What the row of a people (motion/crowd-kinds.js) says of the bodies of its people: the words all of them share, and the heads they have.
+ * What the row of a people (motion/crowds/crowd-kinds.js) says of the bodies of its people: the words all of them share, and the heads they have.
  * Whoever builds, stands up or moves somebody of theirs asks here, so that a people is told once and is the same in a crowd and in a film.
  *
  * ```js
@@ -15,7 +15,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { peopleOf } from '../../motion/crowd-kinds.js';
+import { peopleOf } from '../../motion/crowds/crowd-kinds.js';
 import { HEAD_PRESETS } from './head-presets.js';
 
 const AGES = [20, 80], // the years a look's age goes through from 0 to 1

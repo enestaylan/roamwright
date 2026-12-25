@@ -216,10 +216,10 @@ What hangs moves with the wind where its builder keeps how each piece is held (`
 
 ```js
 import { createSailclothMaterial } from 'roamwright';
-import { clothBuilder } from 'roamwright/geometry/hung-cloth.js';
+import { clothBuilder } from 'roamwright/geometry/cloth/hung-cloth.js';
 import { standing } from 'roamwright/geometry/props/craft.js';
 import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
-import { createWind } from 'roamwright/motion/wind.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
 
 const wind = createWind({ speed: 2.5 }), // `wind.update(seconds, 0)` each frame, and `time.value = seconds`
   time = { value: 0 },

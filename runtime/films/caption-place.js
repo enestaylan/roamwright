@@ -126,7 +126,7 @@ function fillSlot(out, at, id, tall, speaking, turned, falling) {
  * Projects active visible scene actors' faces onto stage pixel coordinates with zero per-frame allocations.
  *
  * Each populated entry in `out[0..count-1]` holds `{ id, x, y, tall, speaking, turned, falling }`. Somebody in a fall
- * (`falls.inSight(out)`, motion/figure-fall.js) gives three, marked `falling`: where the body is, where it comes down and the
+ * (`falls.inSight(out)`, motion/people/figure-fall.js) gives three, marked `falling`: where the body is, where it comes down and the
  * top of its way.
  *
  * @param {Array<object>} actors Live actor list.
