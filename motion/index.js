@@ -50,7 +50,7 @@ export { createDismount } from './dismount.js';
 export { createFigureContact } from './figure-contact.js';
 export { setFigurePose, supportFor } from './figure-support.js';
 export { createFigurePose, figureActor } from './figure-pose.js';
-export { restOnSide } from './figure-rest.js';
+export { layOnSide, restOnSide } from './figure-rest.js';
 export { growWarpKnobs, KNOBS, WARP, warpFigure } from './figure-warp.js';
 export { actorNameSeed, createCastActor, extractFigureParts, normalizeSeat } from './cast-actors.js';
 export { bindCastMotion, rememberCastMotion } from './cast-rewind.js';
@@ -87,7 +87,7 @@ export { legAt, poseLeg } from './crawler-legs.js';
 export { createLampSwarmFlight, pickNearestAnchors } from './flier-lamp-swarm.js';
 export { createEchelonFlight, createEchelonPatrol } from './flier-flight-echelon.js';
 export { createLandAirFlight, fitGridSpots } from './flier-flight-air.js';
-export { bindFlockOrbit, createFlockCloud, pickHearthSites } from './flier-flight-roost.js';
+export { bindFlockOrbit, bindRoost, createFlockCloud, pickHearthSites } from './flier-flight-roost.js';
 export { COMPANY_FLIGHT_DEFAULTS, createCompanyFlight, rideCameraRows } from './company-flight.js';
 export { birdBearing } from './bird-bearing.js';
 export { toadPose } from './toad-pose.js';
@@ -193,6 +193,8 @@ export { addBattleWear, createSceneCombat, resetBattleWear } from './melee-comba
 export { sceneImpulse } from './scene-impulse.js';
 export { createScenePerformer } from './scene-performer.js';
 export { createSceneStage } from './scene-stage.js';
+export { FOOTLESS_KINDS, SOUNDING_BURSTS, createSceneFoley, isArmoured } from './scene-foley.js';
+export { createFilmVisitor } from './film-visitor.js';
 export { createPropContact } from './prop-contact.js';
 export { createSetMotion } from './set-motion.js';
 export { createScaffoldFall } from './scaffold-fall.js';
@@ -206,3 +208,6 @@ export { scorpionGait } from './scorpion-gait.js';
 export { createImpactPath } from './sky-impact.js';
 export { PERSON_FIELDS, checkPeople, planPeople } from './people-rows.js';
 export { planRoadWalkers } from './road-walkers.js';
+
+// ── Beasts as the cast of a film ─────────────────────────────────────────
+export * from './acting/index.js';

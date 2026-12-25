@@ -20,8 +20,10 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
  * @param {THREE.SpotLight} options.rim The rim.
  * @param {THREE.PointLight} options.bounce The fire's bounce.
  * @param {{ position: THREE.Vector3, intensity: number, on: boolean }} [options.fire] The brightest fire near the stage.
- * @param {THREE.Color} [options.moonColor] The fill's colour by night.
- * @param {THREE.Color} [options.keyColor] The key's colour by night, `moonColor` unless given; a fire near the players warms it.
+ * @param {THREE.ColorRepresentation} [options.moonColor=0xa9bfe6] The colour of the fill, the rim and the key by night; a fire near the players warms it.
+ * @param {THREE.ColorRepresentation} [options.cloudFill=0x202226] The fill's and the rim's under a closed sky: no moonlight pools on a stage that
+ *   has none, its floor left to the windows and fires,
+ * @param {THREE.ColorRepresentation} [options.cloudKey=0x8d949e] and the key's, which only greys: a face is read under a closed sky too.
  * @param {() => number} [options.nightStrength] How strong this place's key is by night, 1 as tuned.
  * @param {() => (THREE.Vector3|null)} [options.sunDirection] The way to the sun, null where it does not shine (a room): a lens that looks towards it by day has a stronger key, from further off.
  * @param {THREE.Color} [options.dayColor] The key's colour by day.
@@ -33,8 +35,9 @@ export function createStageLights({
   rim,
   bounce,
   fire = { position: new THREE.Vector3(), intensity: 0, on: false, color: null, flicker: 1 },
-  moonColor = new THREE.Color(0xa9bfe6),
-  keyColor = moonColor,
+  moonColor = 0xa9bfe6,
+  cloudFill = 0x202226,
+  cloudKey = 0x8d949e,
   nightStrength = () => 1,
   sunDirection = () => null,
   dayColor = new THREE.Color(0xfff0dc),
@@ -115,7 +118,11 @@ export function createStageLights({
     stage = new THREE.Vector3(), // the middle of those the rim lights,
     rimTint = new THREE.Color(),
     nightTint = new THREE.Color(),
-    bounceTint = new THREE.Color();
+    bounceTint = new THREE.Color(),
+    moonlight = new THREE.Color(moonColor), // the fill's and the rim's colour under the sky there is now,
+    keyLight = new THREE.Color(moonColor), // and the key's
+    closedFill = new THREE.Color(cloudFill),
+    closedKey = new THREE.Color(cloudKey);
   let clock = 0,
     stageWide = 0, // and how far from it the outermost stands
     keySide = 1, // which side of the lens the key stands on, and the rim: kept from one cut to the next
@@ -210,7 +217,7 @@ export function createStageLights({
     rim.distance = Math.hypot(dist, stageWide) * settings.rimCut;
     const reaches = (1 - (dist / rim.distance) ** 4) ** 2; // the share of its strength the fading leaves it there
     const warmShare = clamp(flameRim * 1.15, 0, 0.85);
-    rimTint.copy(moonColor).lerp(fire.color || flameColor, warmShare);
+    rimTint.copy(moonlight).lerp(fire.color || flameColor, warmShare);
     rim.color.copy(rimTint);
     const rimDrive = Math.max(night, flameRim * 0.65);
     rim.intensity += ((settings.rim * rimDrive * dist ** settings.decay) / reaches - rim.intensity) * ease;
@@ -331,15 +338,20 @@ export function createStageLights({
     back.set(subject.x - lens.x, 0, subject.z - lens.z).normalize();
     const flameRim = lightBounce(lens, subject, reach, cut ? 1 : Math.min(1, dt * 9), actors);
     nightTint
-      .copy(moonColor)
-      .lerp(keyColor, keyed * dark)
+      .copy(moonlight)
+      .lerp(keyLight, keyed * dark)
       .lerp(fire.color || flameColor, clamp(flameRim, 0, 1) * settings.lampWarm * keyed * dark);
     fill.color.lerpColors(nightTint, dayColor, day);
     lightRim(lens, stage, reach, night, flameRim, ease);
     return cut;
   }
 
-  return { update, aim };
+  function overcast(share) {
+    moonlight.set(moonColor).lerp(closedFill, share);
+    keyLight.set(moonColor).lerp(closedKey, share);
+  }
+
+  return { update, aim, overcast };
 }
 
 /**

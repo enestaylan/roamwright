@@ -176,6 +176,21 @@ captions.cut(); // when its camera cuts
 
 **Gives back:** `update` makes no new object.
 
+## A film's title card, captions, curtains, player's bar and skip button over the picture
+
+`createSceneScreen` of `runtime/films/scene-screen.js`. What stands over the picture while a scene plays: the line that says where it comes from, its card (a mark, a name and a place), the caption, the curtain its script draws and the one its player seeks behind, the player's bar and the button that leaves it. `createSceneScreen` shows, changes and hides them. A page that is there before any script has them already, as `sceneScreenHtml` and `SCENE_SCREEN_CSS` write them (`worldDocument` puts both in); on any other page the screen puts the same markup and style in itself.
+
+```js
+import { createSceneScreen } from 'roamwright/runtime/films/scene-screen.js';
+
+const screen = createSceneScreen({ source: film => film.tale });
+screen.open({ title: 'The ford at dusk', where: 'Below the mill', tale: 'The miller’s tale' });
+screen.caption('Nobody had crossed since the thaw.');
+screen.close();
+```
+
+**Gives back:** `part` gives the element of one of `SCENE_SCREEN_PARTS`; `caption` changes the words after a breath, if they are `stillShowing` by then, and `showCaption` at once (a seek); `afresh` stands the card there again with no caption, as at a film's start; `fade` is the curtain of the film's own script and `setCurtain` the one it is sought behind; `dispose` leaves the page as it was. **Ends:** `dispose()`.
+
 ## A graph of what is already written in a wiki
 
 `graphOfWiki` of `runtime/graph/graph-of-wiki.js`. A wiki's articles as a graph: each article a node, each link in its text a link, so that a world which has written a wiki has its graph without writing it down again.
@@ -667,16 +682,6 @@ createPageButtons({ buttons: [{ name: 'Settings', icon: PAGE_ICONS.settings, pre
 ```
 
 **Gives back:** Hide it with `element.hidden`. **Ends:** `dispose()`.
-
-## Captions, a title card, a skip button and a player's bar over a playing scene
-
-`sceneScreenHtml` of `runtime/films/scene-screen.js`. What stands over the picture while a scene plays: the line that says where it comes from, its card (a number, a name and a place), the caption, the dark it opens and closes with, the player's bar and the button that leaves it. As text, for a page whose markup is there before any script, and one style.
-
-```js
-import { sceneScreenHtml } from 'roamwright/runtime/films/scene-screen.js';
-
-const markup = sceneScreenHtml({ skip: 'Leave the scene' });
-```
 
 ## Esc that puts away whatever lies over the world, the topmost first
 

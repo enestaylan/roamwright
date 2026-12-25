@@ -61,13 +61,13 @@ test('the page has every part once, and its words are made safe', () => {
   const { html } = havenPage(),
     ids = [...html.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(ids, [...new Set(ids)]);
-  for (const id of ['c', 'hud', 'compass-strip', 'minimap', 'b-map', 'scene', 'sc-player', 'fade', 'title', 'enter', 'load', 'toast'])
+  for (const id of ['c', 'hud', 'compass-strip', 'minimap', 'b-map', 'sc-root', 'sc-player', 'fade', 'title', 'enter', 'load', 'toast'])
     assert.ok(ids.includes(id), id);
   assert.match(html, /<title>Haven &amp; Holm<\/title>/);
   assert.match(html, /<cite>The &lt;Tide&gt;<\/cite> of 1902\./);
   assert.match(html, /title="Map \(M\)" aria-label="Map"/);
   assert.match(html, />Go out<span class="pg-key"> \(Esc\)<\/span>/);
-  assert.ok(!havenPage({ film: null }).html.includes('id="scene"'), 'a world without scenes has no screen for them');
+  assert.ok(!havenPage({ film: null }).html.includes('id="sc-root"'), 'a world without scenes has no screen for them');
   assert.throws(
     () => havenPage({ title: { credits: { line: 'a', open: 'b', paragraphs: [[{ book: 'The Tide' }]] } } }),
     /a credit is text/,

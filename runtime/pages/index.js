@@ -5,7 +5,7 @@ export { createStageFrame } from './stage-frame.js';
 export { createKeyTable, isInField } from './key-table.js';
 export { createStepBack } from './step-back.js';
 export { KEY_GUIDE_CSS, WALK_AND_FLY_KEYS, createKeyGuide } from './key-guide.js';
-export { PAGE_BASE_CSS } from './page-base.js';
+export { PAGE_BASE_CSS, PAGE_BUTTON_CSS } from './page-base.js';
 export {
   PAGE_BUTTONS_CSS,
   PAGE_BUTTON_FIELDS,

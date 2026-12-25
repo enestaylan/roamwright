@@ -53,6 +53,27 @@ export function bindFlockOrbit(
 }
 
 /**
+ * Lets a flock that stands at its perches wheel over the middle of them when it is put up, and come back.
+ *
+ * @param {object} flock A flock made with those `perches` (`createBirdFlock`).
+ * @param {Array<{ x: number, y: number, z: number }>} perches Where its birds stand.
+ * @param {object} options
+ * @param {() => number} options.elapsed World clock in seconds.
+ * @param {() => number} options.frame Monotonic frame counter.
+ * @param {{ position: { x: number, y: number, z: number } }} options.lens The camera.
+ * @param {number} [options.up=9] Metres over the middle of their perches at which they wheel.
+ * @param {number} [options.wide=16] Radius of their circle in metres.
+ * @param {number} [options.range=260] Metres from the camera beyond which they are not drawn.
+ * @param {number} [options.airspeed=9] Metres per second.
+ * @returns {object} The flock's mesh.
+ */
+export function bindRoost(flock, perches, { elapsed, frame, lens, up = 9, wide = 16, range = 260, airspeed = 9 }) {
+  const middle = axis => perches.reduce((sum, perch) => sum + perch[axis], 0) / perches.length,
+    over = { x: middle('x'), y: middle('y') + up, z: middle('z') };
+  return bindFlockOrbit(flock, { ...over, radius: wide, height: 2, airspeed, elapsed, frame, showNear: range, lens });
+}
+
+/**
  * State machine for a gathering and scattering cloud of birds (e.g. crows wheeling high, closing into a ring, descending into a
  * tight swirl above a floor clearance, and scattering wide).
  *

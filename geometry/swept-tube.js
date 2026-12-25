@@ -45,7 +45,8 @@ function splinedTube(
     wide = (i, t) =>
       Math.max(0, uniformSpline(radii[Math.max(0, i - 1)], radii[i], radii[Math.min(n - 1, i + 1)], radii[Math.min(n - 1, i + 2)], t));
   // the frame carried along the path: `up` is kept as near the given one as the path allows, so the section does not spin
-  const hint = up || [0, 1, 0];
+  const upright = points[0][0] === points[1][0] && points[0][2] === points[1][2], // a path that sets out straight up has no side to `y`
+    hint = up || (upright ? [0, 0, 1] : [0, 1, 0]);
   _up[0] = hint[0];
   _up[1] = hint[1];
   _up[2] = hint[2];

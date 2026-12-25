@@ -58,6 +58,7 @@ const DATA = ['name', 'seed', 'roads', 'places', 'start', 'styles', 'kinds', 'ke
 
 const LAST_STEPS = ['page', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
+  BREAST = 1.2, // metres over the ground at which a wall stops one who acts, and a film's lens
   FLIGHT = 12, // over the ground, where one begins on the wing
   FIRST_FRAMES = 3, // drawn behind the title, so that all is on the card when it opens
   NOON = 12, // the hour of a world without a sky
@@ -108,7 +109,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object | false | Function} [options.workers] For `createWorldWorkers`; without them the page does all the work itself.
  * @param {object | false | Function} [options.visitor] For `createWalkAndFly`; without one the camera is the world's own to move.
  * @param {object | false | Function} [options.sound] For `createWorldSound`; it begins with the visitor's first touch or key.
- * @param {object[] | object | false | Function} [options.films] The films, or for `createWorldFilms`. None unless given.
+ * @param {object[] | object | false | Function} [options.films] The films, or for `createWorldFilms`, with more for `createFilmStage` as `stage`: their camera, their
+ *   lines, and in one with a `cast` who acts in it and what they do. None unless given.
  * @param {object | false | Function} [options.title] For `createTitlePage`: `over`, `sub`, `links`, `backdrop` ... Without it the bar alone tells what is made.
  * @param {object | false | Function} [options.map] The page's parts, as `createWorldPage` takes them: so too `wiki`, `search`, `settings`, `controls`, `guide`
  *   and `buttons`.
@@ -303,6 +305,7 @@ export async function createWorld(options = {}) {
     stand(land.groundAt);
     makePicture();
     makeVisitor();
+    await world.films?.ready;
     makePage();
     world.loop = makeLoop();
     await build(world);
@@ -383,6 +386,33 @@ export async function createWorld(options = {}) {
     const [x, z] = start.look;
     camera.lookAt(x, groundAt(x, z) + EYES, z);
   }
+  /** The stage of the films whose people act, fetched only for a world that has one. */
+  async function raiseStage(films, { effects, ...more }) {
+    const { createFilmStage } = await import('../films/film-stage.js'),
+      { land, spaces, sky, picture, sound, people, workers } = world;
+    return createFilmStage({
+      ...{
+        films,
+        parent: worldGroup,
+        camera,
+        renderer,
+        fxScene,
+        kinds,
+        seed,
+        sound,
+        workers,
+        groundAt: land.groundAt,
+        space: spaces.worldSpace,
+      },
+      // what stops a walker, and the walls that keep a flyer out, felt a little over the ground
+      collide: (x, z, radius) =>
+        spaces.collide(x, z, radius) || spaces.solids.distance(x, land.groundAt(x, z) + BREAST, z, radius) < radius,
+      ...(sky && { air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind?.wind }),
+      crowds: people?.crowds?.crowds ?? [],
+      ...more,
+      effects: { ...(picture && { sceneDepth: picture.pipeline.sceneDepth }), ...effects },
+    });
+  }
   const canTurnDay = () => !!world.sky?.turnTo;
   function turnDay() {
     const hour = world.sky.getHour(),
@@ -400,7 +430,13 @@ export async function createWorld(options = {}) {
         onKey: event => event.code === 'KeyN' && !event.repeat && canTurnDay() && (turnDay(), true),
       }) ?? null;
     world.films =
-      makes.films?.({ camera, groundAt: land.groundAt, host, onChange: film => (film ? world.page.hide() : world.page.show()) }) ?? null;
+      makes.films?.({
+        camera,
+        groundAt: land.groundAt,
+        host,
+        raiseStage,
+        onChange: film => (film ? world.page.hide() : world.page.show()),
+      }) ?? null;
     if (!makes.sound) return;
     const sound = (world.sound = makes.sound({
         camera,

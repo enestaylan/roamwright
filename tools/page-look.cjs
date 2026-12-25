@@ -82,7 +82,7 @@ function readPage(properties) {
     }
   }
   read(document.body, 'body');
-  const layerOf = element => element.closest('.pf-panel, .ws-box, details > :not(summary), #title, #scene') ?? document.body;
+  const layerOf = element => element.closest('.pf-panel, .ws-box, details > :not(summary), #title, #sc-root') ?? document.body;
   for (let i = 0; i < texts.length; i++)
     for (let j = i + 1; j < texts.length; j++) {
       const [a, b] = [texts[i], texts[j]],

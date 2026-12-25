@@ -43,11 +43,11 @@ export const CAPTION_PLACE_DEFAULTS = Object.freeze({
 });
 
 /**
- * The rules of a caption's places, one for each `data-place` of an element with the class `sc-cap`, and of its way from one to another, which
+ * The rules of a caption's places, one for each `data-place` of an element with the class `sc-caption`, and of its way from one to another, which
  * `prefers-reduced-motion: reduce` leaves out. `scene-screen.js` has them in its style; a page of its own markup can take them alone.
  */
 export const CAPTION_PLACE_CSS = `
-.sc-cap {
+.sc-caption {
   position: absolute;
   left: 50%;
   top: calc(100cqh - var(--sb, 0px) - 10px); /* along the lower edge: bottomPx */
@@ -55,36 +55,36 @@ export const CAPTION_PLACE_CSS = `
   width: max-content;
   max-width: min(92cqw, 720px);
 }
-.sc-cap[data-place='left'] {
+.sc-caption[data-place='left'] {
   left: calc(var(--sl, 0px) + 24px);
   transform: translate(0, -100%);
   max-width: min(44cqw, 460px);
 }
-.sc-cap[data-place='right'] {
+.sc-caption[data-place='right'] {
   left: calc(100cqw - var(--sr, 0px) - 24px);
   transform: translate(-100%, -100%);
   max-width: min(44cqw, 460px);
 }
-.sc-cap[data-place='top'] {
+.sc-caption[data-place='top'] {
   top: max(9.5cqh, calc(var(--st, 0px) + 44px));
   transform: translate(-50%, 0);
   max-width: min(72cqw, 640px);
 }
 @container page (max-height: 480px) {
-  .sc-cap[data-place='left'] {
+  .sc-caption[data-place='left'] {
     left: calc(var(--sl, 0px) + 14px);
     max-width: min(46cqw, 400px);
   }
-  .sc-cap[data-place='right'] {
+  .sc-caption[data-place='right'] {
     left: calc(100cqw - var(--sr, 0px) - 14px);
     max-width: min(46cqw, 400px);
   }
 }
-.sc-cap.cap-move {
+.sc-caption.cap-move {
   transition: opacity 0.28s, left 0.42s ease, top 0.42s ease, transform 0.42s ease;
 }
 @media (prefers-reduced-motion: reduce) {
-  .sc-cap.cap-move {
+  .sc-caption.cap-move {
     transition: none;
   }
 }

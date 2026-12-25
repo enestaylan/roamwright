@@ -16,8 +16,39 @@
  */
 import { themed } from './page-theme.js';
 
+/** The style of a button that says what it does (`pg-button`, `pg-small`) and of the key named beside it (`pg-key`), which `PAGE_BASE_CSS` has. */
+export const PAGE_BUTTON_CSS = /* @__PURE__ */ (() => `
+.pg-button {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid ${themed('accent')};
+  background: ${themed('button')};
+  color: ${themed('text')};
+  font: 600 13px ${themed('font')};
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.pg-button:hover {
+  background: ${themed('lit')};
+}
+.pg-button.pg-small {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+/* a key named beside what it does is for those who have a keyboard */
+body:is(.touch, .handheld) .pg-key,
+body.handheld .ws-banner-key {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .pg-key {
+    display: none;
+  }
+}
+`)();
+
 /** The style of the page itself. */
-export const PAGE_BASE_CSS = `
+export const PAGE_BASE_CSS = /* @__PURE__ */ (() => `
 :root {
   color-scheme: dark;
   --st: env(safe-area-inset-top, 0px);
@@ -107,33 +138,7 @@ select:focus-visible {
   outline: 2px solid ${themed('accent')};
   outline-offset: 2px;
 }
-.pg-button {
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1px solid ${themed('accent')};
-  background: ${themed('button')};
-  color: ${themed('text')};
-  font: 600 13px ${themed('font')};
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-}
-.pg-button:hover {
-  background: ${themed('lit')};
-}
-.pg-button.pg-small {
-  padding: 6px 12px;
-  font-size: 12px;
-}
-/* a key named beside what it does is for those who have a keyboard */
-body:is(.touch, .handheld) .pg-key,
-body.handheld .ws-banner-key {
-  display: none;
-}
-@media (hover: none), (pointer: coarse) {
-  .pg-key {
-    display: none;
-  }
-}
+${PAGE_BUTTON_CSS}
 /* the dark, or the picture, drawn over the page while the visitor is moved (createCurtain) */
 .pg-curtain {
   position: fixed;
@@ -197,4 +202,4 @@ body:has(.ic-card:not([hidden])) .pg-toast {
 body:has(.ic-card:not([hidden])) .ws-banner {
   visibility: hidden;
 }
-`;
+`)();
