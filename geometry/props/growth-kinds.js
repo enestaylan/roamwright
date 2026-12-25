@@ -68,7 +68,7 @@ export const GROWTH = {
     usual: { high: 8, thick: 0.42 },
     recipe: {
       trunk: { part: bole, lies: true, narrows: 0.72, flare: 0.35, bends: 0.1, scars: 14, bark: 0x6a5a44 },
-      crown: { part: deadFronds, on: 'trunk.top' },
+      crown: { part: deadFronds, on: 'trunk.top', droops: 0.03 },
     },
   },
   // hazel or willow cut to the ground time and again: the old stool, and the poles that have shot up from it since

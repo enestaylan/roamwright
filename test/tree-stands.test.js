@@ -9,6 +9,7 @@ import { OAK, SPRUCE } from '../geometry/plants/tree-species.js';
 import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { updatePackedWoods } from '../rendering/plants/packed-wood.js';
 import { standReach, standTreeCells } from '../rendering/plants/plant-cells.js';
+import { standTrees } from '../rendering/plants/stand-trees.js';
 
 const reach = (parts, axis) => {
   let low = Infinity,
@@ -144,4 +145,17 @@ test('a thick wood turns to its lighter forms sooner than a thin one, and never 
   assert.deepEqual(thin.reach, [75, 170]);
   assert.ok(thick.reach[0] < 25 && thick.reach[1] > thick.reach[0] * 2 && thick.cell < 30, JSON.stringify(thick));
   assert.ok((3000 / vast.cell) ** 2 < 200, JSON.stringify(vast));
+});
+
+test('a wood in a part of the land that is hidden by itself is packed with the land', () => {
+  const land = new THREE.Group(),
+    part = new THREE.Group(),
+    camera = new THREE.PerspectiveCamera(60, 1.5, 0.1, 2000),
+    shape = new THREE.BoxGeometry(1, 6, 1).translate(0, 3, 0),
+    material = new THREE.MeshBasicMaterial();
+  land.add(part);
+  standTrees(part, { near: shape, far: shape.clone() }, [[0, 0, -10, 1, 0]], { material, updatedWith: land }); // prettier-ignore
+  camera.updateMatrixWorld();
+  updatePackedWoods(land, camera, { force: true, cull: false });
+  assert.ok(part.children.some(mesh => mesh.isInstancedMesh && mesh.visible && mesh.count === 1));
 });

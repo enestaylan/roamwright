@@ -33,16 +33,18 @@ const SINK = 0.25, // metres a tree's foot is set into the ground, so that no ro
  * @param {object} options
  * @param {import('three').Material} options.material - What they are drawn with.
  * @param {number} [options.share=1] - The stand's share of its wood, where several stand among one another.
+ * @param {import('three').Object3D} [options.updatedWith=group] - The group `updatePackedWoods` is called for each frame, where `group` is a part
+ *   of it that is shown and hidden by itself.
  * @param {(trees: { geometry: object, matrices: Float32Array, count: number }) => void} [options.sight] - Told of trees that a camera's line of
  *   sight must clear.
  * @returns {import('three').InstancedMesh | null} The mesh, for one form alone.
  */
-export function standTrees(group, tree, placements, { material, share = 1, sight = () => {} }) {
+export function standTrees(group, tree, placements, { material, share = 1, updatedWith = group, sight = () => {} }) {
   if (!placements.length) return null;
   if (Array.isArray(tree)) {
     tree.forEach((one, k) => {
       const own = placements.filter((_, i) => i % tree.length === k);
-      standTrees(group, one, own, { material, sight, share: share / tree.length });
+      standTrees(group, one, own, { material, sight, updatedWith, share: share / tree.length });
     });
     return null;
   }
@@ -62,6 +64,6 @@ export function standTrees(group, tree, placements, { material, share = 1, sight
   put((matrix, shade, i) => putInstance(arrays, i, matrix, shade, shade, shade));
   if (!geometry.boundingBox) geometry.computeBoundingBox();
   if ((geometry.boundingBox?.max.y ?? 0) >= TALL) sight({ geometry, matrices: arrays.matrices, count: placements.length });
-  standTreeCells(arrays, forms, { material, group, share });
+  standTreeCells(arrays, forms, { material, group, updatedWith, share });
   return null;
 }

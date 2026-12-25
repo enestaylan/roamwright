@@ -131,4 +131,18 @@ function pointOfRow(points, share) {
   return [a[0] + (b[0] - a[0]) * past, a[1] + (b[1] - a[1]) * past];
 }
 
-export { along, course, nearestOn, passage, pointOfRow, wayThrough };
+/**
+ * How far north or south a row of points lies at an `x`: a river's middle under a ford, a road's under a gate. Past its ends it goes on as its
+ * last step ran.
+ * @param {number[][]} points - [x, z] points, at least two, each further along x than the one before.
+ * @param {number} x
+ * @returns {number} Its z.
+ */
+function lineAt(points, x) {
+  const past = points.findIndex(([to]) => x <= to),
+    k = past < 0 ? points.length - 1 : Math.max(1, past),
+    [[ax, az], [bx, bz]] = points.slice(k - 1, k + 1);
+  return az + ((bz - az) * (x - ax)) / (bx - ax);
+}
+
+export { along, course, lineAt, nearestOn, passage, pointOfRow, wayThrough };

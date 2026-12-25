@@ -84,13 +84,14 @@ function cellBounds(geometry, matrices, count) {
  * @param {Array<THREE.BufferGeometry>} forms - Tree geometries, finest first.
  * @param {object} options
  * @param {THREE.Material} options.material - Material shared by every mesh.
- * @param {THREE.Object3D} options.group - Parent group receiving the meshes (and key for `updatePackedWoods`).
+ * @param {THREE.Object3D} options.group - Parent group receiving the meshes.
+ * @param {THREE.Object3D} [options.updatedWith=options.group] - The group `updatePackedWoods` is called for, where `group` is a part of it that is shown and hidden by itself.
  * @param {number} options.cell - Spatial cell side in metres.
  * @param {number[]} options.reach - Metres from a cell's edge at which each form before the last gives way to the next; a tree does so
  *   that far and a cell's mean radius from the eye.
  * @returns {{ eyeMeshes: THREE.InstancedMesh[], lightMesh: THREE.InstancedMesh | null, shadeMeshes: THREE.InstancedMesh[], mirrorMeshes: THREE.InstancedMesh[], update: Function }}
  */
-export function createPackedWood(arrays, forms, { material, group, cell, reach }) {
+export function createPackedWood(arrays, forms, { material, group, updatedWith = group, cell, reach }) {
   const total = Math.floor(arrays.matrices.length / 16),
     hasColor = Boolean(arrays.colours?.length),
     cells = partitionInstances(arrays, cell).map(placed => {
@@ -119,7 +120,7 @@ export function createPackedWood(arrays, forms, { material, group, cell, reach }
 
   group.add(...eyeForms.meshes);
   eyeForms.meshes.forEach((mesh, form) => (form ? noteFarForm(mesh) : noteStanding(mesh, () => cells)));
-  group.userData.fitToCamera ??= camera => updatePackedWoods(group, camera); // for whoever asks what a camera sees and draws no frame
+  updatedWith.userData.fitToCamera ??= camera => updatePackedWoods(updatedWith, camera); // for whoever asks what a camera sees and draws no frame
 
   const buildFrustum = createPaddedFrustum(10),
     nearShade = createNearShade(),
@@ -260,10 +261,10 @@ export function createPackedWood(arrays, forms, { material, group, cell, reach }
   }
 
   const wood = { eyeMeshes, lightMesh, shadeMeshes, mirrorMeshes, update };
-  let list = woodsByGroup.get(group);
+  let list = woodsByGroup.get(updatedWith);
   if (!list) {
     list = [];
-    woodsByGroup.set(group, list);
+    woodsByGroup.set(updatedWith, list);
   }
   list.push(wood);
   return wood;
