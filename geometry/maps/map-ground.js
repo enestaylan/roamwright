@@ -248,7 +248,7 @@ export function createMapGround({ data, noise, seed = 0, spacing = 5, shape = {}
       ? -Infinity
       : insideAt(x, z);
   };
-  waters.layOut({ rivers: rivers.map(riverOf), lakes: [], sea: 0, fordOf: () => undefined });
+  waters.layOut({ rivers: rivers.map(riverOf), lakes: [], sea: 0 });
   const channels = waters.channels.map((channel, i) => ({ ...channel, width: rivers[i].width }));
   const ramps = climbToBridges(laid.streets, channels);
 

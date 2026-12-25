@@ -26,6 +26,7 @@ import { riverChannel } from './river-channel.js';
 
 /**
  * @typedef {object} River
+ * @property {string | string[]} [ford] - The id of the place it is forded at, or of several (a river two roads cross); none where it is never waded.
  * @property {number} [inletRise] - Metres above the receiving lake over which raised riverbanks taper into its bed.
  * @property {[number, number][]} pts - Its line from source to mouth, as X/Z points.
  * @property {[number, number][]} [line] - The line it is cut along, at even steps, where that is known already: a smooth curve through `pts` when omitted.
@@ -162,9 +163,8 @@ export const LAND_WATERS_SHAPE = {
 
 /**
  * @typedef {object} LandWaters
- * @property {(land: { rivers: River[], lakes: Lake[], sea: number, fordOf: (river: River) => Ford | Ford[] | undefined }) => void} layOut -
- * Takes a land's rivers and lakes, the sea's level, and where each river is forded: at one place, at several (a river two roads
- * cross), or nowhere.
+ * @property {(land: { rivers: River[], lakes: Lake[], sea: number, places?: Record<string, Ford> }) => void} layOut -
+ * Takes a land's rivers and lakes, the sea's level, and the places its rivers' `ford` names.
  * @property {(x: number, z: number, h: number) => number} carve - The ground at a place with the land's lakes and rivers cut
  * into it, `h` the ground without them. Writes into the site record: `wet` (how near water the place is, 0 to 1), `silt`
  * and `mud` (a pit lake's, 0 to 1), `water` (the level of the water that lies there: the sea's unless a lake's or a river's),
@@ -291,7 +291,12 @@ export function createLandWaters({ vnoise, site, mudAt = () => 0, shape = {} }) 
     channels.length = 0;
     channels.push(
       ...land.rivers.map(r =>
-        riverChannel(r, { fords: [land.fordOf(r) ?? []].flat(), pastMouth: PAST_MOUTH, reach: REACH, bendStep: BEND_STEP }),
+        riverChannel(r, {
+          fords: [r.ford ?? []].flat().flatMap(id => land.places?.[id] ?? []),
+          pastMouth: PAST_MOUTH,
+          reach: REACH,
+          bendStep: BEND_STEP,
+        }),
       ),
     );
     // a river that leaves another, or a lake, has its head in that water and no spring

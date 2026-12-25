@@ -53,7 +53,7 @@ const river = {
   };
 function waters(site = blank(), options = {}) {
   const made = createLandWaters({ vnoise, site, ...options });
-  made.layOut({ rivers: [river, stream], lakes: [lake, pit], sea: 0, fordOf: () => ({ x: 1000, z: 0 }) });
+  made.layOut({ rivers: [river, stream], lakes: [lake, pit], sea: 0, places: { ford: { x: 1000, z: 0 } } });
   return made;
 }
 // The place on the river's line nearest (x, 0): its line is smoothed, so it is looked for across the valley.
@@ -229,7 +229,7 @@ test('a lake in a pit has a beach on the floor, a shelf, silt and mud, and never
 test('a river with no ford stays deep and never reads a missing ford', () => {
   const site = blank(),
     made = createLandWaters({ vnoise, site });
-  made.layOut({ rivers: [{ ...river, ford: undefined }], lakes: [], sea: 0, fordOf: () => undefined });
+  made.layOut({ rivers: [{ ...river, ford: undefined }], lakes: [], sea: 0 });
   const [channel] = made.channels,
     { lowest, at } = acrossRiver(made, 1000, 40);
   assert.deepEqual(channel.fords, []);
@@ -263,7 +263,9 @@ test('what spreads over a land keeps off its clearings', () => {
 
 test('rain wears only high ground, back from shore, rivers, the edge, the clearings and what a land keeps', () => {
   const clearings = createClearings(),
-    wears = createRainRule({ clearings }),
+    square = { x0: -800, z0: -800, size: 1600 },
+    wearsOn = createRainRule({ clearings, keeps: ['town'] }),
+    wears = (x, z, height, found, edge, town) => wearsOn(x, z, height, { ...found, town }, { ...square, x0: -edge }),
     hill = { relief: 40, shore: 900, water: 0, riverD: 500 };
   assert.equal(wears(0, 0, 60, hill, 800, 0), 1);
   assert.equal(wears(0, 0, 60, { ...hill, relief: 0.5 }, 800, 0), 0, 'the plain is left');
@@ -276,7 +278,7 @@ test('rain wears only high ground, back from shore, rivers, the edge, the cleari
   assert.ok(partly > 0 && partly < 1);
   clearings.set([[0, 0, 100]]);
   assert.equal(wears(0, 0, 60, hill, 800, 0), 0, 'in a clearing');
-  assert.equal(createRainRule({ clearings: createClearings(), reach: { over: 80 } })(0, 0, 60, hill, 800, 0), 0);
+  assert.equal(createRainRule({ clearings: createClearings(), reach: { over: 80 } })(0, 0, 60, hill, square), 0);
 });
 
 test('a road, its bank and its ditches are laid back as they were built, and the wear beside them stays', () => {
@@ -298,13 +300,10 @@ test('a river two roads cross is waded at both of its fords', () => {
   const site = blank(),
     made = createLandWaters({ vnoise, site });
   made.layOut({
-    rivers: [river],
+    rivers: [{ ...river, ford: ['upper', 'lower'] }],
     lakes: [],
     sea: 0,
-    fordOf: () => [
-      { x: 700, z: 30 },
-      { x: 1300, z: -30 },
-    ],
+    places: { upper: { x: 700, z: 30 }, lower: { x: 1300, z: -30 } },
   });
   const deep = x => {
     const { lowest, at } = acrossRiver(made, x, 40);
@@ -322,7 +321,7 @@ function gorgeWaters(site = blank(), gorge = {}) {
     rivers: [{ ...river, gorge: { rim: 24, walls: 8, shoulder: 300, ...gorge } }],
     lakes: [],
     sea: 0,
-    fordOf: () => ({ x: 1000, z: 0 }),
+    places: { ford: { x: 1000, z: 0 } },
   });
   return made;
 }
@@ -420,7 +419,7 @@ test('a river with two drops crosses a shelf and enters the lake at its own leve
 test('raised banks taper towards an alluvial inlet', () => {
   const bank = inletRise => {
     const water = createLandWaters({ vnoise, site: blank() });
-    water.layOut({ rivers: [{ ...stream, inletRise, ford: undefined }], lakes: [], sea: 0, fordOf: () => undefined });
+    water.layOut({ rivers: [{ ...stream, inletRise, ford: undefined }], lakes: [], sea: 0 });
     return z => water.carve(620, z, 2);
   };
   const ordinary = bank(undefined),
@@ -461,7 +460,7 @@ test('a stream with a narrow valley leaves the cliffs beside it standing', () =>
   const narrow = { ...river, valley: 40 },
     site = blank(),
     made = createLandWaters({ vnoise, site });
-  made.layOut({ rivers: [narrow], lakes: [], sea: 0, fordOf: () => ({ x: 1000, z: 0 }) });
+  made.layOut({ rivers: [narrow], lakes: [], sea: 0, places: { ford: { x: 1000, z: 0 } } });
   const broad = waters(blank());
   const { at } = acrossRiver(made, 500, 120);
   assert.ok(made.carve(500, at, 120) < 30, 'its channel is cut');
@@ -474,12 +473,12 @@ test('a stream with a narrow valley leaves the cliffs beside it standing', () =>
 test("a river's dry bank is one side of one stretch of it, and only near it", () => {
   const made = createLandWaters({ vnoise, site: blank() });
   // the river runs toward +x: its right bank, looking downstream, lies toward +z
-  made.layOut({ rivers: [{ ...river, dryBank: { side: 1, t: [0.2, 0.5] } }], lakes: [], sea: 0, fordOf: () => undefined });
+  made.layOut({ rivers: [{ ...river, dryBank: { side: 1, t: [0.2, 0.5] } }], lakes: [], sea: 0 });
   assert.equal(made.onDryBank(700, 260, 600), true, 'its right bank on the stretch is dry');
   assert.equal(made.onDryBank(700, -200, 600), false, 'its other bank is not');
   assert.equal(made.onDryBank(1800, 260, 600), false, 'nor its right bank past the stretch');
   assert.equal(made.onDryBank(700, 900, 600), false, 'nor a place beyond the reach');
-  made.layOut({ rivers: [river], lakes: [], sea: 0, fordOf: () => undefined });
+  made.layOut({ rivers: [river], lakes: [], sea: 0 });
   assert.equal(made.onDryBank(700, 260, 600), false, 'a river without one has no dry bank');
 });
 
@@ -611,7 +610,7 @@ test('where rivers join or cross, no bank or levee of one fills the bed of anoth
       const i = Math.min(c.n - 1, Math.round(t * (c.n - 1)));
       return c.line[i];
     };
-  made.layOut({ rivers: [main], lakes: [], sea: 0, fordOf: () => undefined });
+  made.layOut({ rivers: [main], lakes: [], sea: 0 });
   const [laid] = made.channels,
     levelOn = (x, z) => made.levelAt(laid, x, z),
     [jx, jz] = at(laid, 1300 / 2000),
@@ -645,7 +644,7 @@ test('where rivers join or cross, no bank or levee of one fills the bed of anoth
     [main, branch, cross],
     [cross, branch, main],
   ]) {
-    made.layOut({ rivers, lakes: [], sea: 0, fordOf: () => undefined });
+    made.layOut({ rivers, lakes: [], sea: 0 });
     for (const c of made.channels) {
       const last = Math.floor(c.mouthT * (c.n - 1)); // to its mouth: past it the sea's water is its own
       for (let i = 0; i <= last; i++) {
@@ -670,7 +669,7 @@ test('a river begins as a spring and dies out on dry land, its bed growing from 
     ],
     main = { id: 'main', pts: line, level: [30, 28], width: 20, depth: 2, dies: true },
     arm = { id: 'arm', pts: [[1500, 0], [1500, 900], [1500, 1800]], level: [29, 28], width: 12, depth: 2, dies: true }; // prettier-ignore
-  waters.layOut({ rivers: [main, arm], lakes: [], sea: 0, fordOf: () => undefined });
+  waters.layOut({ rivers: [main, arm], lakes: [], sea: 0 });
   const deep = (x, z = 0) => land - waters.carve(x, z, land);
   assert.ok(deep(2) < 0.05, 'no pit at its head');
   assert.ok(deep(spring[0] / 2) > 0.5 && deep(spring[0] / 2) < deep(spring[0] + 20));

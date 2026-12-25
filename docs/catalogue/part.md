@@ -1229,6 +1229,20 @@ update(seconds, 1); // wholly open
 
 **Gives back:** The tear, and what is called each frame with the time and how far it is open, 0 to 1; at 0 it is not drawn.
 
+## A hollow with a ridge at its back, to camp or to build in
+
+`createRidgedHollow` of `geometry/land/ridged-hollow.js`. A sheltered hollow in open country with a broken ridge along one side: ground for a ruin, a camp or a shrine that the wind passes over. It eases the land's own height into a rough floor, and lets the ridge rise and its crags break out on the way to the rim.
+
+```js
+import { createRidgedHollow } from 'roamwright/geometry/land/ridged-hollow.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const groundAt = createRidgedHollow({ noise: createNoise(7) });
+groundAt({ x: 100, z: 40 }, 130, 60, 34); // the ground at (130, 60) in the hollow about (100, 40), 34 m without it
+```
+
+**Gives back:** The ground at (x, z) eased into the hollow about `middle`, `height` its own without it, in metres.
+
 ## A horse's tail, a tassel or a plume of hair that hangs from something
 
 `tassel` of `geometry/props/tassel-parts.js`. Hair and yarn that hang in a bunch: a horse's tail on a standard, a tassel on a curtain or a harness, a plume, a fly whisk.
@@ -2788,6 +2802,30 @@ boxSeat(yard, { at: front.at, fits: front });
 roofRail(yard, { at: top.at, fits: top });
 ```
 
+## Fields that keep to the ground a farmer could work
+
+`createWorkedGround` of `geometry/land/worked-ground.js`. Where a land can be farmed, and what parcel lies there: fields only on the plain, clear of the shore, of rivers' banks, of higher ground, of sand and waste and of all that is built, dug or heaped. While a land is baked, `workAt` works a place out from the record of it (`land-site.js`) and leaves there how far it could be worked and how near a river is; those two numbers are kept in the sheet's `worked` channel, and `fieldAt` reads a place's parcel back from them between the sheet's points, as the ground's shader does, for whatever is planted in the fields.
+
+```js
+import { createIrrigatedFields } from 'roamwright/geometry/irrigated-fields.js';
+import { createFarmPlots } from 'roamwright/geometry/land/farm-plots.js';
+import { createLandSite } from 'roamwright/geometry/land/land-site.js';
+import { createWorkedGround } from 'roamwright/geometry/land/worked-ground.js';
+import { createHash } from 'roamwright/math/numbers/random.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const { vnoise } = createNoise(7),
+  fields = createIrrigatedFields({ noise: vnoise, hash: createHash(7) }),
+  plots = createFarmPlots({ noise: vnoise, parcelMiddle: fields.parcelMiddle }),
+  site = createLandSite(),
+  worked = createWorkedGround({ fields, plots, site });
+plots.layOut({ farms: [{ x: 0, z: 0, rx: 400, rz: 300 }] });
+worked.layOut({ plotsOnly: true });
+worked.workAt(60, 40, 900, 0); // how far (60, 40), 900 m inland on level ground, is a worked parcel
+```
+
+**Gives back:** `layOut` says whether only the land's farms are worked, or its whole plain. `workAt` says how far a place is a worked parcel and leaves its `worked` and `riverD` in the record, which `write` puts into point k of a sheet's `worked` channel. `fieldAt` is the parcel read back: the fields' `field`, its `k` how far the place is one. `riverBytes` is the channel's steps to a metre of `riverReach`.
+
 ## Fire on something that is carried, thrown or put down
 
 `createHeldFlames` of `rendering/effects/held-flames.js`. Flames on a thing that is carried, thrown or set down in a film: a torch in a hand, a burning spear, an arrow alight, a watch fire's coals. Each tongue is a small shape that adds its light to what is behind it and licks from its own root, so it goes with whatever holds it; a fire that stays where it burns has the world's particles instead (`fireOnCoals`, runtime/towns/effect-sites.js).
@@ -2994,6 +3032,23 @@ import { spitRoast } from 'roamwright/geometry/props/spit-roast.js';
 
 spitRoast(into, { x: -2.8, z: -1.6, shapes: createUnitShapes() });
 ```
+
+## Mesas and benches of level rock over a plain, their rims worn and their walls clear of roads
+
+`createLandBenches` of `geometry/land/land-benches.js`. A land's benches and mesas from its data: the tableland they raise over its sheet (`mountain-climate.js`), their rims worn in and out by the weather, and the walls beside its places and roads left as they were drawn. Their rock faces are `land-cliffs.js`'s.
+
+```js
+import { createLandBenches } from 'roamwright/geometry/land/land-benches.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const benches = createLandBenches({ noise: createNoise(7) }),
+  mesa = { outline: [[-300, -200], [300, -200], [300, 200], [-300, 200]], height: 60, apron: 80, lip: 14 },
+  sheet = { x0: -1024, z0: -1024, spacing: 8, stride: 257 };
+const heightAt = benches.tableland({ benches: [mesa] }, sheet);
+heightAt(0, 0); // 60 on its top
+```
+
+**Gives back:** `wornAt` makes what says how many metres weather has worn a land's rims in or out, in spurs and coves besides where it names a `benchWander` (`createHeldWander`). `tableland` makes the height of its benches over its sheet, outlined `benchFine` times finer than `LAND_BENCHES` says; `baked` over the sheet for a bake of all its rows, or asked of the outlines for a few places.
 
 ## Mirrors, number plates, lamps, handles or a sign on a vehicle's body
 
@@ -3232,6 +3287,21 @@ sail(12.5); // seconds: every ship is where she is then
 float(12.5, ships[1].position);
 ```
 
+## Small farms in open country, their fields ending in no straight edge and their yards left free
+
+`createFarmPlots` of `geometry/land/farm-plots.js`. The farms of a green land: small plots of worked parcels in open country, whose fields thin out toward a wandering edge, and which leave the yard of each farmstead and the gardens of each hamlet free. A plot is an ellipse in the land's data; which parcel belongs to it is asked at the parcel's middle, so an edge takes a field whole or leaves it (`irrigated-fields.js` lays the parcels out). Plain arithmetic, the same on a page and in a worker.
+
+```js
+import { createFarmPlots } from 'roamwright/geometry/land/farm-plots.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const plots = createFarmPlots({ noise: createNoise(7).vnoise });
+plots.layOut({ farms: [{ x: 0, z: 0, rx: 300, rz: 200, yard: 30 }], hamlets: [{ x: 260, z: 0, houses: 6 }] });
+plots.farmedAt(90, 20); // 1 among its fields, 0 in its yard and past its edge
+```
+
+**Gives back:** `layOut` takes a land's farms; `laid` says whether it has any. `inFarms` says how far a place lies in some plots, 0 to 1, and `within` how far in the land's own; `clearOfYards` how far it lies clear of every yard and garden, 1 everywhere in a land without farms; `farmedAt` how far the parcel it lies on belongs to a farm.
+
 ## Snow, grit or spores that drift past the camera
 
 `createSpecks` of `rendering/effects/blown-specks.js`. Specks that hang in air or in water, or are blown through it: snow on the wind, the grit a river carries. They fill a box, as one cloud of points; with `wrap` the cloud can be blown along x without end.
@@ -3448,6 +3518,25 @@ greatGate(into, { at: front.at });
 greatGate(into, { at: front.at, aside: 5.4, wide: 2, high: 2.8, parts: { bars: null, plates: null } }); // a plainer one beside it
 archway(into, { ahead: 20, wide: 8, deep: 4, high: 9, clear: 6 }); // the way in through the wall before it
 ```
+
+## The ground a visitor stands on, its cover, colour and water, asked of a baked land
+
+`createLandReaders` of `geometry/land/land-readers.js`. A land as the page reads it once it is baked: the height feet meet (the finest mesh's triangles, the finer ground beside a ditched road, a cliff's rock, the face of a mound), what covers the ground, its colour and the water over it, each read off the land's sheet.
+
+```js
+import { createLand } from 'roamwright/geometry/land/land.js';
+import { createLandReaders } from 'roamwright/geometry/land/land-readers.js';
+import { LAND_CHANNELS } from 'roamwright/geometry/land/land-sheet.js';
+
+const land = createLand({ point: (sheet, k, x) => (sheet.heights[k] = x / 100) });
+land.layOut({ frame: { cells: 32, stride: 65, spacing: 4, x0: 0, z0: 0, size: 256, channels: LAND_CHANNELS } });
+land.bakeRows(land.sheet, 0, 65);
+
+const readers = createLandReaders({ land });
+readers.heightAt(100, 60); // 1
+```
+
+**Gives back:** `heightAt` is the ground feet meet, `meshHeightAt` the triangles of its finest mesh alone. `sunkAt` says how many metres that mesh is drawn lower at point k, under finer ground or a cliff's face, at a level of detail. `ditchStrips` is the finer ground in pieces, for its meshes. `cliffMounds` lists the mounds that have a cliff side, and `layMoundFaces` lays their faces, on the page or in a worker. `coverAt` writes what covers a place (sand, scrub, hardpan, town), 0 to 1 each, `moundAt` how far it is a dead city's heap, `waterDepthAt` the metres of water over it, down to -2 where it stands clear, and `colourAt` its colour in sRGB bytes.
 
 ## The look of one of my people, with what their row says of all of them
 
@@ -3748,6 +3837,20 @@ go.phase = ((go.speed * seconds) / go.stride) % 1; // each frame
 walk.begin(go, manner, body);
 walk.go(body, go, manner);
 ```
+
+## Trodden ground about a town that ends in tongues and not in a square
+
+`createTownFray` of `geometry/towns/town-fray.js`. How the bare ground about a dry land's town ends: out from where feet and herds have trodden it, in tongues and notches, so that no edge of a field or of the scrub runs square round a town. Never nearer the walls than the mask it is given: what stands there stands on bare ground still.
+
+```js
+import { createTownFray } from 'roamwright/geometry/towns/town-fray.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const wornAbout = createTownFray({ noise: createNoise(7).vnoise });
+wornAbout(0.4, 210, -80); // 0.4 or more: how far the ground is worn there
+```
+
+**Gives back:** Takes how far a place is a town's ground by its walls alone (`townMask`, 1 at them to 0) and returns it with its tongues.
 
 ## What is left beside a wine press, or thrown out of a kitchen
 

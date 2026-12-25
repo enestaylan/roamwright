@@ -5,13 +5,20 @@ export { buildChunkArrays, buildFineChunkArrays, chunkShapeError } from './terra
 export { heldAlong, RIVER_HOLDS } from './held-lines.js';
 export { createLand } from './land.js';
 export { ellipticalCover, firstEllipseAt } from './land-clearings.js';
+export { createFarmPlots, FARM_PLOTS } from './farm-plots.js';
+export { createLandBenches, LAND_BENCHES } from './land-benches.js';
+export { createLandCliffs, LAND_CLIFFS } from './land-cliffs.js';
+export { createLandReaders } from './land-readers.js';
+export { createRidgedHollow, RIDGED_HOLLOW } from './ridged-hollow.js';
+export { FLANK_FADE, LAND_RAIN, weatherLand } from './weathered-land.js';
+export { createWorkedGround, WORKED_GROUND } from './worked-ground.js';
 export { createLandGrowth, LAND_GROWTH } from './land-growth.js';
 export { DRY_LAND_PAINT, DRY_LAND_TONES } from './land-paint-dry.js';
 export { FIELD_PAINT, FIELD_USES } from './land-paint-fields.js';
 export { GREEN_LAND_PAINT, GREEN_LAND_TONES } from './land-paint-green.js';
 export { SLOPE_PAINT } from './land-paint-slope.js';
 export { createLandPainter, LAND_PAINTER } from './land-painter.js';
-export { createLandSheet, raisedWaterDepth } from './land-sheet.js';
+export { createLandSheet, DRAWN_CHANNELS, LAND_CHANNELS, raisedWaterDepth, sheetBeyond } from './land-sheet.js';
 export {
   GROUND_GRAIN_METRES,
   GROUND_SQUARE_SLICES,
@@ -31,12 +38,12 @@ export { createLandWaters, LAND_WATERS_SHAPE } from './land-waters.js';
 export { createRaggedCover, createThinning, RAGGED_ZONE, ZONE_THINNING } from './ragged-zones.js';
 export { RAGGED_OUTLINE, RAGGED_PATCH, createRaggedPatches, lakeReach, raggedBound, raggedReach } from './ragged-outline.js';
 export { CARVED_FLANKS, carveFlanks } from './carved-flanks.js';
-export { wearTops } from './worn-tops.js';
+export { WORN_TOPS, wearTops } from './worn-tops.js';
 export { createFieldHedges, FIELD_HEDGES } from './field-hedges.js';
 export { createEarthworks } from './land-earthworks.js';
 export { createDitchedGround } from './land-ditches.js';
 export { createLandSite, mostOf, UNFARMED, UNWORN } from './land-site.js';
-export { createLandSwells, SWELL_DEFAULTS } from './land-swells.js';
+export { createHeldSwells, createLandSwells, SWELL_DEFAULTS } from './land-swells.js';
 export { colourOpenCountry, sheetSlope } from './open-country-colour.js';
 export { createOpenCountry, layOpenCountry, OPEN_COUNTRY } from './open-country.js';
 export { createWildCountry, WILD_COUNTRY } from './wild-country.js';
@@ -135,7 +142,7 @@ export { GROUND_FURROW, groundFurrowArrays } from './ground-furrows.js';
 export { createTableland, MELT_LOOK, mountainGround, mountainRockExposure, placeWoodlandSample } from './mountain-climate.js';
 export { MOUNTAIN_COVER, createMountainCover } from './mountain-cover.js';
 export { gradeTrailCells, gradedTrailHeight } from './trail-grade.js';
-export { WORN_TRAIL, wornTrailLine, wornTrailWidth } from './worn-trail.js';
+export { trailTreads, WORN_TRAIL, wornTrailLine, wornTrailWidth } from './worn-trail.js';
 export { carvedOutcrop } from './carved-outcrop.js';
 export { CAP_NUMBERS, columnRock, joinRocks, jointedEnds } from './column-rock.js';
 export { FOOT_SCREE, footScree } from './foot-scree.js';

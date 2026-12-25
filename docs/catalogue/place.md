@@ -551,6 +551,23 @@ troop.shift({ x: 0, z: 0 }, 0, camera.position); // each frame
 
 **Gives back:** What is drawn of them, and what sets each in its place and lets it live. On a moving deck the eye and the spots share the hull's frame.
 
+## Mountains and hills worn by rain and weather, with the roads and places on them left as built
+
+`weatherLand` of `geometry/land/weathered-land.js`. What weather makes of a land's finished heights, all of it in one call: its mountains' flanks cut by their own water (`carved-flanks.js`), the rain's gullies and what it lays down at their feet (`erosion.js`), and the tops rounded (`worn-tops.js`). What people built is left: no mountain is cut near a kept place or a road, and the rain's wear is taken off the roads again.
+
+```js
+import { weatherLand } from 'roamwright/geometry/land/weathered-land.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const width = 65,
+  heights = Float32Array.from({ length: width * width }, (_, k) => 120 * Math.sin((Math.PI * (k % width)) / 64)),
+  wild = new Float32Array(width * width).fill(1); // how far each point may be worn, 0 to 1
+weatherLand(heights, width, wild, { spacing: 8, noise: createNoise(7).vnoise, hash: createHash(7), random: mulberry32(7) });
+```
+
+**Gives back:** The same heights.
+
 ## Mountains with gullies, broken crests and scree at their foot
 
 `carveFlanks` of `geometry/land/carved-flanks.js`. Cuts a range's smooth flanks as water and frost do, once its heights lie in a grid: gullies that gather downhill, ridges between them under a broken crest, strong beds left as ledges, broken rock heaped against the faces and washed out in fans at the foot. A wall that stood sheer is first laid back to what its rock bears. The weather rounds the crests and tops, weak rock more than strong, and no hollow is left without a way out for its water. `mask` keeps what must not move, a road or a town: nothing is changed where it is 0. Every figure stands in `CARVED_FLANKS`, in metres for mountains some hundreds of metres high, and `shape` replaces any: `weathers` says how sharp a crest may be, `springs` how far the gullies lie apart, `scree` what lies at the foot. Lower mountains want them smaller by as much. Worker-safe. It asks for a grid of a few metres between points.
@@ -602,6 +619,21 @@ people.update(1 / 60, sky.env.lightDir); // each frame
 ```
 
 **Gives back:** `ready` is kept once they stand: until then `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
+
+## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
+
+`createLandCliffs` of `geometry/land/land-cliffs.js`. The cliffs of a land's benches, and of the mesas in its dry basin, as rock: which walls are too steep for the points of its sheet, and where each of them is given a face (`cliff-faces.js`). What people cut or built keeps its ground: no rim is worked where a road climbs the wall or a river falls over it, a wall's foot is left where a road runs along it, and so is every wall the land names.
+
+```js
+import { createLandCliffs } from 'roamwright/geometry/land/land-cliffs.js';
+import { createHash } from 'roamwright/math/numbers/random.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const cliffs = createLandCliffs({ vnoise: createNoise(7).vnoise, hash2: createHash(7) });
+cliffs.has({ benches: [{ lip: 4 }] }); // true: a wall 8 m through is steeper than a sheet can show
+```
+
+**Gives back:** `has` says whether a land (its `benches`, and a `desert`) has cliffs that are given faces. `layFaces` lays them over its baked sheet: `land` its data (`benches`, `roads`, `rivers`, and `keptWalls`, the places whose walls keep the land's own ground, each [x, z, metres round it, metres over the wall's foot, or none for the whole of it]), `worn` the metres weather has worn the rims (`land-benches.js`); the faces survive structured cloning. `laying` notes that a land's faces are being laid, `adopted` settling once they are, and `standOn` then stands copies of models (`matrices`, sixteen numbers each) on them.
 
 ## Rocks and buildings that nobody flies into, for as long as their space stands
 
