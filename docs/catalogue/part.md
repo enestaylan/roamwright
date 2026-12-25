@@ -4977,6 +4977,23 @@ const { shoulders } = trunk(shape, { high: 2 });
 wings(shape, { at: shoulders.at, fits: shoulders, span: 14, fingers: 5 }); // a pair
 ```
 
+## Wood that takes the light and shows its grain
+
+`createTimberMaterial` of `rendering/materials/timber-material.js`. A ship's timber as one ready material: the look of timber-surface.js on its own grain sheet, for a world that builds its ships with the ship kit and has no materials of its own to fit it into.
+
+```js
+import * as THREE from 'three';
+import { SHIP_PRESETS, createShipKit, createShipMeshes, createTimberMaterial } from 'roamwright';
+
+const scene = new THREE.Scene();
+const cloth = new THREE.MeshStandardMaterial({ vertexColors: true });
+const glass = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x332211 });
+const ships = createShipMeshes({ kit: createShipKit(), materials: { wood: createTimberMaterial(), cloth, glass } });
+scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
+```
+
+**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+
 ## Woods and meadows with ragged edges, that leave farms and hamlets free
 
 `createLandGrowth` of `geometry/land/land-growth.js`. Where a land's woods and meadows lie: ellipses in its data, whose edges run in lobes and bays and thin out, and which are held back from where people live and farm. The colours of the ground and what is planted on it read the same cover, so trees stand on a wood's floor. Plain arithmetic over seeded noise, the same on a page and in a worker.

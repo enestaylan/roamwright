@@ -810,23 +810,6 @@ import { createFacadeGlassMaterial } from 'roamwright/rendering/materials/facade
 const glass = createFacadeGlassMaterial();
 ```
 
-## Wood that takes the light and shows its grain
-
-`createTimberMaterial` of `rendering/materials/timber-material.js`. A ship's timber as one ready material: the look of timber-surface.js on its own grain sheet, for a world that builds its ships with the ship kit and has no materials of its own to fit it into.
-
-```js
-import * as THREE from 'three';
-import { SHIP_PRESETS, createShipKit, createShipMeshes, createTimberMaterial } from 'roamwright';
-
-const scene = new THREE.Scene();
-const cloth = new THREE.MeshStandardMaterial({ vertexColors: true });
-const glass = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x332211 });
-const ships = createShipMeshes({ kit: createShipKit(), materials: { wood: createTimberMaterial(), cloth, glass } });
-scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
-```
-
-**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
-
 ## Woods, heath and farms on ground too far off for anything to stand on it
 
 `wildCountryGLSL` of `rendering/land/wild-country-surface.js`. The country of `geometry/land/wild-country.js` as a ground shader draws it, pixel by pixel from the same numbers: the lush and the parched reaches of its ground, its woods with their crowns, and, where a land is farmed, its farms: bent fields in strips between hedges, gathered in some reaches and missing in others. For ground that has no map of its own, as past the edge of a land. Every part fades into its own mean before a pixel grows too wide for it, so nothing shimmers and nothing changes as the eye climbs. Where a pixel is as wide as a point of the country's map, the whole of it is read there, drawn already.
