@@ -50,7 +50,8 @@ const FLUSH = 0.4, // metres: a deck no higher than this over the bank needs no 
  * @param {string} [o.surface='stone'] What a step on them sounds of.
  * @returns {object[]} `{ surface, x, z, hx, hz, c, s, y, k }`, the span's first: `hx` half as wide, `hz` half as long, `k` how it falls to the metre.
  */
-export function bridgeDecks({ x, z, y, len, w, dx, dz }, { ground, ramp, surface = 'stone' }) {
+export function bridgeDecks(frame, { ground, ramp, surface = 'stone' }) {
+  const { x, z, y, len, w, dx, dz } = frame;
   const causeways = [-1, 1].map(side => {
     const at = out => [x + dx * side * out, z + dz * side * out],
       foot = ground(...at(len / 2 + ramp)),
@@ -75,10 +76,11 @@ export function bridgeDecks({ x, z, y, len, w, dx, dz }, { ground, ramp, surface
  */
 export function buildBridgeLandings(
   builder,
-  { x, z, y, len, w: half, dx, dz },
+  frame,
   { ground = () => 0, ramp = 24, stone = 0xb8a684, paving: worn = 0x9a8b74, random = mulberry32(1) } = {},
 ) {
-  const rot = Math.atan2(-dz, dx),
+  const { x, z, y, len, w: half, dx, dz } = frame,
+    rot = Math.atan2(-dz, dx),
     paving = C(worn, 0.04, random),
     lay = (at, under, top, long, deep, color, turn = rot) =>
       builder.add(box, color, TRS(at[0], under, at[1], long, top - under, deep, turn)),
