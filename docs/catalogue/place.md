@@ -249,6 +249,19 @@ standOnGround(kit, 'crate', { x: 2.8, z: -1, yaw: 0.3, wood: 0x6d583f });
 
 **Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
 
+## A town that keeps room for the films played in it
+
+`sceneClearing` of `runtime/films/scene-clearings.js`. What a film needs kept clear where it plays: the spots its people stand on, walk to and are struck at, and its camera's ways. A town that is planned round its story asks for these before it sets a house or a tree down.
+
+```js
+import { sceneClearing } from 'roamwright/runtime/films/scene-clearings.js';
+
+const { spots } = sceneClearing({ cast: { smith: { p: [2, 1] } }, steps: [[3, 'move', 'smith', 5, 1, 2]], cam: [] });
+spots; // [[2, 1, 0], [5, 1, 0]]
+```
+
+**Gives back:** `spots` as `[east, south, up]` from the film's place, metres.
+
 ## A valley, an island or a land of your own height function, with its roads
 
 `createWorldLand` of `rendering/world/world-land.js`. The land of a small world in one call: its ground, the roads that lie on it, and a sea if it has one. Without a word about it, a green valley: hills round a level middle as wide as what stands there.
@@ -308,6 +321,36 @@ wood.total; // how many found a place
 ```
 
 **Gives back:** `meshes`, `material`, `total`, `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [scenes.js](../../examples/scenes.js).
+
+## An army or a herd of great beasts, hundreds of them
+
+`createStrideHerd` of `rendering/animals/stride-herd.js`. Hundreds of one beast in a few draws, each as fine as its distance asks: a figure is baked standing and at the moments of its stride in every one of its skins, and each of the herd is an instance of one of them (rendering/animals/frame-beasts.js).
+
+```js
+import * as THREE from 'three';
+import { saurianAtOnce } from 'roamwright/geometry/animals/saurian-body.js';
+import { SAURIAN_MANNERS, THEROPOD } from 'roamwright/geometry/animals/saurian-builds.js';
+import { saurianMoment } from 'roamwright/motion/saurian-pose.js';
+import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
+import { createSaurianFigure } from 'roamwright/rendering/animals/saurian-figure.js';
+import { createStrideHerd } from 'roamwright/rendering/animals/stride-herd.js';
+
+const herd = createStrideHerd({
+  skins: async () => [2, 1].map(level => saurianAtOnce(THEROPOD, { level })), // from the finest to the lightest
+  figureOf: (far, near) =>
+    createSaurianFigure({ build: THEROPOD, manner: SAURIAN_MANNERS.theropod, prepared: [far, near], material: creatureMaterial(true) }),
+  momentOf: ({ rig }, phase, moving) => saurianMoment(rig, phase, moving),
+  stride: 3.1,
+  from: [0, 12],
+  camera,
+  warmShaders: () => Promise.resolve(),
+  material: () => creatureMaterial(true),
+});
+await herd.ready();
+const herdOf800 = herd.make(new THREE.Group(), 800); // rendering/animals/frame-beasts.js says how each is put in its place
+```
+
+**Gives back:** `ready` bakes it, once, a step at a time, with `breathe` between them; `make` then puts `count` of them into a group and gives what moves each.
 
 ## Birds over a harbour or a field
 
@@ -486,6 +529,27 @@ const rows = [
 ```
 
 **Gives back:** The rows, in the order of its kinds.
+
+## Monkeys on a roof, a cliff or a ship
+
+`createPrimateTroop` of `rendering/animals/primate-troop.js`. A troop of small apes that live where a place puts them, on a ledge, a roof or a ship's rail: each sits, scratches and looks about by itself, in a coat as fine as its distance asks.
+
+```js
+import { canineWork } from 'roamwright/geometry/animals/canine-body.js';
+import { geometryOf } from 'roamwright/geometry/builder.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
+import { createPrimateTroop } from 'roamwright/rendering/animals/primate-troop.js';
+import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+
+const look = { breed: 'ape', h: 0.4 },
+  [far, near] = atOnce(canineWork(look, 1)).map(geometryOf);
+const troop = createPrimateTroop([[0, 2, 0, 0], [1.5, 2, 0.3, 1]], { look, skins: Promise.resolve([near, near, far]), material: creatureMaterial(), random: mulberry32(3) });
+scene.add(troop.mesh);
+troop.shift({ x: 0, z: 0 }, 0, camera.position); // each frame
+```
+
+**Gives back:** What is drawn of them, and what sets each in its place and lets it live. On a moving deck the eye and the spots share the hull's frame.
 
 ## Mountains with gullies, broken crests and scree at their foot
 
@@ -682,3 +746,23 @@ const { wood, lush } = open.at(120, -80, {}); // plant a tree where `wood` is hi
 ```
 
 **Gives back:** The plan, plain data: two bytes to a point, how far it is a wood's ground and how lush it lies, each about the middle of its range. **Costs:** Some 20 to 50 ms for a land 4 km across (161 points a side), once, and a worker may do it; two bytes to a point of a coarse grid. Reading a place costs two noises.
+
+## Woods, farms or ice that run on past the edge of a land's map to the haze
+
+`createOuterCountry` of `rendering/land/outer-country.js`. The wild country that runs on past the edge of a land's sheet, for the ground of the sheet to lay over the look of its border: woods, lush and dry reaches and farms, thinning out up the heights, and an ice field over part of it where a land has one.
+
+```js
+import { createWildCountry } from 'roamwright/geometry/land/wild-country.js';
+import { createOuterCountry } from 'roamwright/rendering/land/outer-country.js';
+
+const outer = createOuterCountry({
+  country: createWildCountry({ noise: { vnoise: () => 0.5, fbm: () => 0.5 } }),
+  worldSeed: 7,
+  tones: { lush: [72, 94, 48], dry: [146, 134, 86], floor: [46, 60, 40], canopy: [70, 92, 52], strength: 0.6 },
+  map: { centre: [0, 0], reach: 4096 },
+  ice: { x: 0, z: -3000, r: 1800, tone: [0.7, 0.78, 0.85] },
+});
+// the `country` of a sheet ground's material (createSheetGround)
+```
+
+**Gives back:** The declarations and the step for the ground's shader, and the country's slow part, drawn once (`createWildCountryMap`). **Ends:** `dispose()`.

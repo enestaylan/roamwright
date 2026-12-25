@@ -6,3 +6,5 @@ export { compileBoneAtlasAhead, createBoneAtlas } from './bone-atlas.js';
 export { companyMotion, legsMotion, restMotion, serpentMotion, swimMotion, wingsMotion } from './crowd-motion.js';
 export { bakeStrideFrames, posedSkinGeometry, posedSkinWork } from './posed-skin.js';
 export { PosedInstances, bindPoseTable, poseTableMaterials, posedGeometry, releasePosed } from './pose-table.js';
+export { createPlainFigure } from './plain-figure.js';
+export { addSocket } from './sockets.js';

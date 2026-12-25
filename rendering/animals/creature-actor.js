@@ -1,12 +1,14 @@
 /**
  * A creature of any kind as one of a film's cast: what a film asks of its people by a pose and by where it sends them (`strike`, `sit`, `dead`, a height over the ground), told to
- * the creature in its own words. The cast takes it for every kind whose row has no `cast` of its own (cast-creatures.js).
+ * the creature in its own words. The cast takes it for every kind whose row has no `cast` of its own (cast-creatures.js). A body that a world builds by itself, or that carries
+ * somebody in its claw, is moved by the one of motion/acting/ for its build.
  *
  * @level whole
  * @module
  */
 import { creatureOf, creatureSkins } from '../../geometry/animals/creature-families.js';
 import { sstep } from '../../math/numbers/scalar.js';
+import { createPoseWords, strikesNow } from '../../motion/acting/pose-words.js';
 import { flightAttitude } from '../../motion/flight-attitude.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createCreature } from './creature-figure.js';
@@ -26,7 +28,7 @@ const DOES = {
     held: ['restrain'],
     roar: ['roar', 'point'],
   },
-  WORDS = Object.keys(DOES),
+  tell = createPoseWords(DOES),
   ALOFT = [0.04, 0.5], // how high over the ground one with wings begins to bear itself on them, and does so wholly, in its own heights
   OFF_ITS_GROUND = 0.05; // metres over the ground from which a height a scene gave is a floor of its own
 
@@ -73,8 +75,7 @@ export async function creatureActor(kind, { kinds, ground = null, material, skin
       return [await createCreature(kind, { told, size: h, seed: (0.618 * seed) % 1, kinds, material, prepared })];
     },
     build(look, seed, [made]) {
-      const act = { watch: null };
-      for (const word of WORDS) act[word] = false;
+      const act = tell({ watch: null }, null);
       movers.set(made.group, { move: made.move, act, dt: 0 });
       return made;
     },
@@ -94,8 +95,8 @@ export async function creatureActor(kind, { kinds, ground = null, material, skin
       if (!own) return;
       const { act, dt, move } = own,
         over = ground ? a.y - ground(a.x, a.z) : 0;
-      for (const word of WORDS) act[word] = DOES[word].includes(a.pose);
-      act.strike ||= !!a.fx_ && (a.fx_.w > 0.05 || a.fx_.reach > 0.05);
+      tell(act, a.pose);
+      act.strike ||= strikesNow(a);
       if (flies) fly(a, act, dt, over);
       if (leans) group.rotation.y = a.ys;
       own.dt = 0;

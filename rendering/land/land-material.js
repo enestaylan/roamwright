@@ -56,6 +56,12 @@ export function createLandMaterial({ parameters = {}, uniforms = [], vertex = {}
 }
 
 /**
+ * The bottom of deep water, in its mesh's own colours: nothing of it is told apart through the water over it.
+ * @returns {THREE.MeshStandardMaterial}
+ */
+export const deepBedMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
+
+/**
  * A sheet's map as a texture for a land material to read: one texel to a point, filtered and mipmapped so that ground far off keeps
  * its detail, in sRGB where it holds colour and not where it holds data. The texture is the sheet's own array: nothing is copied.
  * @param {{ stride: number, rows: number }} sheet - The sheet the map was packed for (`geometry/land/land-sheet.js`).

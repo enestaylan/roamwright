@@ -37,6 +37,32 @@ const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // t
 
 **Gives back:** The linear colour. **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## A hand that takes a thing where a hand would
+
+`holdOf` of `geometry/props/hold-of.js`. How a thing is taken in the hand, read off its shape, for one that nobody told it of: by its middle where a hand goes round it there, by its neck, its stem or its ring where that is the narrower, and in both arms where no hand goes round it at all.
+
+```js
+import { holdOf } from 'roamwright/geometry/props/hold-of.js';
+
+const staff = holdOf([0, 0, 0.02, 0.02, 0, -0.02, 0, 1.6, 0, -0.02, 0, -0.02, 0, 0, 0.02, 0, 1.6, 0]); // its corners, three to a triangle
+staff.cup.held; // 0.83 metres up it. On a mesh's `userData`, `createSceneProps` has the mesh held so
+```
+
+**Gives back:** What `createSceneProps` reads from an object's `userData`.
+
+## A map baked over a stretch of ground, for its shader to read
+
+`bakeGroundMask` of `rendering/land/ground-maps.js`. Maps a land's ground is drawn from, baked over a stretch of it: a mask of what is paved, the distance to the nearest of many lanes, any number a shader asks for at a place. A map is given with its rectangle, the vector (x, z, 1 / width, 1 / depth) by which a shader finds its place on it: `(vWP.xz - rect.xy) * rect.zw`, 0 to 1 within.
+
+```js
+import { bakeGroundMask } from 'roamwright/rendering/land/ground-maps.js';
+
+// a round court of paving, forty metres across, fading over its last two metres
+const paved = bakeGroundMask({ x: -25, z: -25, width: 50, depth: 50, step: 0.5 }, (x, z) => (20 - Math.hypot(x, z)) / 2);
+```
+
+**Gives back:** The map and its rectangle.
+
 ## A painting on a wall, flat or bent to a round one
 
 `paintedPanels` of `rendering/rooms/painted-panels.js`. Paintings laid on the walls of a room or a court, as one mesh: frescoes, painted tiles, hangings drawn flat. Each is a flat panel, or one that follows a round wall, and shows the whole of one picture or a part of a sheet of several.
@@ -162,6 +188,21 @@ await bakeRoomMeshesAsync(indoors.entries(kit), worldGroup, { bounds, lamps: [{ 
 ```
 
 **Gives back:** `entries` turns the kit's filled builders into what `bakeRoomMeshesAsync` takes, a mesh to a material.
+
+## The light of a low sun and the weather on a ground of my own
+
+`createGroundLight` of `rendering/land/ground-light.js`. How a land's ground is lit, and what the weather makes of it: the sun low over it, the horizon's shadow, the sky it sees, the clouds' shadows, and the dark sheen after rain. Every ground of a world takes the same, or two of them that meet show a seam in the light.
+
+```js
+import { createGroundLight, groundWeatherGLSL } from 'roamwright/rendering/land/ground-light.js';
+
+const lightGround = createGroundLight({
+  uniforms: { uGroundLift: { value: 0.2 }, uEnvSky: { value: [0.4, 0.5, 0.6] }, uEnvGround: { value: [0.2, 0.18, 0.15] } },
+});
+// an `after` step of createLandMaterial, whose emissivemap_fragment layer ends with groundWeatherGLSL()
+```
+
+**Gives back:** The step.
 
 ## The place a part or a thing stands at, and which way it is turned
 
