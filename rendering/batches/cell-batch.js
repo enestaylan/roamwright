@@ -3,7 +3,7 @@
  * @module
  */
 
-import { geometryOf } from '../../geometry/geometry-view.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 
 /**
  * Reserve a batch for one material's cells before a paced upload. The cells

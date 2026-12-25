@@ -5,8 +5,8 @@
  */
 
 import * as THREE from 'three';
-import { setUploadContext } from '../../geometry/geometry-view.js';
-import { STILL_LAYER } from '../../geometry/still-mark.js';
+import { setUploadContext } from '../../geometry/meshes/geometry-view.js';
+import { STILL_LAYER } from '../../geometry/meshes/still-mark.js';
 
 /**
  * Default Three.js layer numbers reserved by Roamwright's rendering passes.

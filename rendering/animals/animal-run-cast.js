@@ -1,5 +1,5 @@
 /**
- * A running herd's horse (motion/herd-run.js moves the herd, rendering/animals/herd-run.js draws it) as the poses it is drawn from: an
+ * A running herd's horse (motion/herds/herd-run.js moves the herd, rendering/animals/herd-run.js draws it) as the poses it is drawn from: an
  * unsaddled horse standing, at the moments of each of its paces, and through each cue it plays as it runs (a buck, a toss of the
  * head), at each level of detail the herd draws, cast as arrays on a pool's workers or, where there are none, on the page. The full
  * figure for the few nearest the eye is a live horse on its bones; its skins come with the poses, so the page builds none.
@@ -11,9 +11,9 @@ import { horseWork } from '../../geometry/animals/animal-horse-body.js';
 import { horseBuild } from '../../geometry/animals/horse-breeds.js';
 import { gatherPlan, gatherWith } from '../../geometry/land/grid-gather.js';
 import { rigHorse } from './animal-horse-figure.js';
-import { castBeast, horsePose, strideFrames } from '../../motion/animal-bearing.js';
+import { castBeast, horsePose, strideFrames } from '../../motion/animals/animal-bearing.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
-import { packPoseTable } from '../../motion/pose-table.js';
+import { packPoseTable } from '../../motion/bodies/pose-table.js';
 import { packPoses, skinArrays, weldOf } from './animal-herd-cast.js';
 
 const STEP = 1 / 240, // seconds a pose is stepped by while it is cast
@@ -34,7 +34,7 @@ const STEP = 1 / 240, // seconds a pose is stepped by while it is cast
   EMPTY_SKIN = { position: new Float32Array(0) };
 
 /**
- * A horse's poses through a cue (`poseHorseAction` of motion/horse-action.js) played at `speed` metres a second: settled into that
+ * A horse's poses through a cue (`poseHorseAction` of motion/animals/horse-action.js) played at `speed` metres a second: settled into that
  * pace first, then caught at `count` even moments of the cue's `seconds`.
  *
  * @param {object} horse The horse's figure.
@@ -100,7 +100,7 @@ function* standFrames(horse, n, cast) {
 /**
  * A running herd's horse cast as arrays, at each level the herd draws: what every pose shares (colours, tags and the triangles'
  * index), the horse standing (`stand`, and `stands` ways of it, the first poses of the table), and as rows of the level's one `table`
- * (motion/pose-table.js) each pace's moments with how far one stride carries it, and each cue's moments; and, with `figure`, the skins of the live full figure drawn for the nearest few.
+ * (motion/bodies/pose-table.js) each pace's moments with how far one stride carries it, and each cue's moments; and, with `figure`, the skins of the live full figure drawn for the nearest few.
  * @param {object} input
  * @param {string} [input.build='horse'] Its build (`HORSE_BUILDS`, or a world's own, told with `defineKind('creature', …)`).
  * @param {number | 'shared'} input.coat Its coat's colour (sRGB hex), which each beast's tint colours; or 'shared', and each beast's tint is a

@@ -1,6 +1,6 @@
 /** Timber boarding ramps between a quay and a vessel. @module */
 import { dim } from '../../math/numbers/color.js';
-import { addRampDeck } from '../ramp-deck.js';
+import { addRampDeck } from '../ground/ramp-deck.js';
 
 /**
  * Lay a railed gangway across a berth, with a walkable floor following the boards over each change of slope.

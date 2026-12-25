@@ -5,7 +5,7 @@
  *
  * ```js
  * import { createWingedActing } from 'roamwright/motion/acting/winged-acting.js';
- * import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+ * import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
  *
  * const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing({ ground: (x, z) => 0 }) } });
  * ```
@@ -15,8 +15,8 @@
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';
-import { flightAttitude } from '../flight-attitude.js';
-import { limbedPose } from '../limbed-pose.js';
+import { flightAttitude } from '../animals/flight-attitude.js';
+import { limbedPose } from '../animals/limbed-pose.js';
 import { createPoseWords } from './pose-words.js';
 
 /** The poses each word of a great flier answers to. */

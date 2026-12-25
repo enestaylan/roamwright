@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, TRS, box as unitBox, stick } from '../primitives.js';
+import { C, TRS, box as unitBox, stick } from '../builder/primitives.js';
 
 /** Bone as it lies after a battle or a feast: burnt white by fire, red and raw, or gnawed and weathered (sRGB hex). */
 export const BONE_TONES = Object.freeze({ calcined: 0xdcd8ce, raw: 0x8e4638, gnawed: 0xcbc3b2, socket: 0x2a2420 });

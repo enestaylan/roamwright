@@ -9,7 +9,7 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { animalNoise, NO_ANIMAL_OPTIONS } from './animal-options.js';
 import { beastHide, mix } from './beast-coat.js';
 import { COAT_FAR, LONG_COAT_FAR } from './coat-tags.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { limbsOf } from './limbed-landmarks.js';
 
 const WOLF_HAIR = 0.034, // the body hair of a coat of `fur` 1, in the beast's own heights (coat-lengths.js)

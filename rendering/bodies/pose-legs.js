@@ -1,6 +1,6 @@
 /**
  * What a drawn beast has beside the poses of its body (rendering/bodies/pose-table.js): each of its legs goes by itself, at its own place in the cast
- * stride and with its foot where that stands (motion/herd-feet.js), and the whole beast is bent along its way.
+ * stride and with its foot where that stands (motion/animals/herd-feet.js), and the whole beast is bent along its way.
  * @module
  */
 
@@ -99,7 +99,7 @@ export class LegInstances {
   /**
    * Writes one beast's.
    * @param {number} slot Which instance.
-   * @param {object} step Its step (`stepOn` of motion/herd-step.js).
+   * @param {object} step Its step (`stepOn` of motion/herds/herd-step.js).
    */
   set(slot, step) {
     const { feet, own } = step,

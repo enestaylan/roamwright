@@ -23,7 +23,7 @@ import { chassis } from './vehicle-running.js';
  * One kind of vehicle.
  * @typedef {object} VehicleKind
  * @property {string} [title] What it is called in a list.
- * @property {Object<string, object>} recipe Its parts, as `assemble` (geometry/assemble.js) takes them, about the middle of its length on the
+ * @property {Object<string, object>} recipe Its parts, as `assemble` (geometry/builder/assemble.js) takes them, about the middle of its length on the
  *   road, facing +z. How long it is, where its wheels and seats are and how wide a shade it throws follow from the joints of its parts.
  * @property {string | Array<[number, number, number]>} paint Which paints it comes in: a name of {@link VEHICLE_PAINTS}, or rows like those there.
  * @property {StreetKind} [street] How it drives among the others of a town; one without it is seen only where somebody puts it.
@@ -77,7 +77,7 @@ export const vehicleKinds = list =>
   Object.fromEntries(Object.entries(kindsOf('vehicle', { builtIn: VEHICLE_KINDS, list })).filter(([, { paint }]) => paint));
 
 /**
- * The kinds that drive about a town at will, as `createStreetTraffic` (motion/street-traffic.js) takes them.
+ * The kinds that drive about a town at will, as `createStreetTraffic` (motion/towns/street-traffic.js) takes them.
  *
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
  * @returns {Array<StreetKind & { name: string }>} Each with its name.

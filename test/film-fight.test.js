@@ -1,8 +1,8 @@
-/** What the fights and the falls of a film are heard and seen by (motion/scene-foley.js, rendering/films/fight-effects.js, runtime/sound/sound-powers.js). */
+/** What the fights and the falls of a film are heard and seen by (motion/films/scene-foley.js, rendering/films/fight-effects.js, runtime/sound/sound-powers.js). */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FOOTLESS_KINDS, SOUNDING_BURSTS, createSceneFoley, isArmoured } from '../motion/scene-foley.js';
-import { fightFx } from '../motion/melee-state.js';
+import { FOOTLESS_KINDS, SOUNDING_BURSTS, createSceneFoley, isArmoured } from '../motion/films/scene-foley.js';
+import { fightFx } from '../motion/fights/melee-state.js';
 import { createFightEffects } from '../rendering/films/fight-effects.js';
 import { powerVoices } from '../runtime/sound/sound-powers.js';
 

@@ -20,8 +20,8 @@ import { Matrix4 } from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart, inFrame, jointAt } from '../assemble.js';
-import { paint } from '../stuff.js';
+import { definePart, inFrame, jointAt } from '../builder/assemble.js';
+import { paint } from '../builder/stuff.js';
 
 const BAR_GAP = 0.42, // metres between the bars that a sail's cloth lies on
   SHAFT_BACK = 1.6, // metres the shaft goes back into the house

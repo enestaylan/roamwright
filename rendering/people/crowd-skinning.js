@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { geometryView } from '../../geometry/builder.js';
+import { geometryView } from '../../geometry/builder/builder.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { CROWD_POSE_WIDTH } from './crowd-rig.js';
 import { RENDER_LAYERS } from '../gpu/context.js';

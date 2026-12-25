@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bipedCycleStride, createBipedCycle } from 'roamwright/motion/biped-cycle.js';
+import { bipedCycleStride, createBipedCycle } from 'roamwright/motion/walking/biped-cycle.js';
 
 const rig = { hipHeight: 1.03, thigh: 0.5, shin: 0.46, ankleHeight: 0.08, heelOffset: 0.06, ballOffset: 0.18, rigidSole: true };
 const sample = createBipedCycle({ rig });

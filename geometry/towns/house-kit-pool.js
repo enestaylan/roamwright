@@ -7,7 +7,7 @@
  */
 
 import { Matrix4 } from 'three';
-import { insertPartGroups } from '../part-ranges.js';
+import { insertPartGroups } from '../meshes/part-ranges.js';
 import { KIT_KEYS, kitCounts } from './house-kit-frame.js';
 
 const UNMOVED = new Matrix4();

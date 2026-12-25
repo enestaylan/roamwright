@@ -69,7 +69,7 @@ import {
 } from '../index.js';
 import { createNoise } from '../math/numbers/noise.js';
 import { createHash } from '../math/numbers/random.js';
-import { TRS } from '../geometry/primitives.js';
+import { TRS } from '../geometry/builder/primitives.js';
 
 const flatGround = (x, z) => 0.4 * Math.sin(x * 0.05) * Math.cos(z * 0.05);
 

@@ -3,7 +3,7 @@
  * A nameless one, for a heap or a spike, is `severedHead` of geometry/props/remains.js.
  *
  * ```js
- * import { GeometryBuilder } from 'roamwright/geometry/builder.js';
+ * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
  * import { severHead } from 'roamwright/geometry/people/severed-head.js';
  *
  * const head = new GeometryBuilder();
@@ -14,7 +14,7 @@
  * @need the severed head of a person of my own
  * @module
  */
-import { C, TRS, plainUnitShapes } from '../primitives.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { capFn, sculptMesh } from './figure-sculpt.js';
 import { HEAD_PRESETS } from './head-presets.js';
 import { headFn } from './head-shape.js';

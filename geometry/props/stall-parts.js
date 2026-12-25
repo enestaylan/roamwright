@@ -5,9 +5,9 @@
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
-import { catenaryCanvas } from '../catenary-canvas.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { catenaryCanvas } from '../cloth/catenary-canvas.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { BESIDE, FACES, joinersBench, OVER, standAt, UNDER, within } from './craft.js';
 import { weld } from './shared-corners.js';
 import { bentRod } from './turned.js';

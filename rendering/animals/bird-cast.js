@@ -5,11 +5,11 @@
  */
 
 import * as THREE from 'three';
-import { BIRD_BONES } from '../../geometry/animals/bird-frame.js';
-import { birdFrame, birdWork } from '../../geometry/animals/bird-body.js';
+import { BIRD_BONES, birdFrame } from '../../geometry/animals/bird-frame.js';
+import { birdWork } from '../../geometry/animals/bird-body.js';
 import { birdKind } from '../../geometry/animals/bird-breeds.js';
-import { POSE, poseBird, standPose } from '../../motion/bird-pose.js';
-import { peckPose, settlePose, strideOf, walkPose } from '../../motion/bird-gaits.js';
+import { POSE, poseBird, standPose } from '../../motion/animals/bird-pose.js';
+import { peckPose, settlePose, strideOf, walkPose } from '../../motion/animals/bird-gaits.js';
 
 const REST_STEPS = 8, // poses after standing in each rest's series
   DOWN = 0.6; // the share of a peck's series in which it bends down; in the rest its bill goes to the ground

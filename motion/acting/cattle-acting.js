@@ -5,7 +5,7 @@
  *
  * ```js
  * import { createCattleActing } from 'roamwright/motion/acting/cattle-acting.js';
- * import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+ * import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
  *
  * const { poseActor } = createFigurePose({ creatures: { ox: createCattleActing({ ground: (x, z) => 0 }) } });
  * ```
@@ -15,10 +15,10 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
-import { horsePose } from '../animal-bearing.js';
-import { LIE } from '../figure-pose-table.js';
-import { layOnSide } from '../figure-rest.js';
-import { stepRig } from '../quadruped.js';
+import { horsePose } from '../animals/animal-bearing.js';
+import { POSE_LIE } from '../bodies/figure-pose-table.js';
+import { layOnSide } from '../people/figure-rest.js';
+import { stepRig } from '../animals/quadruped.js';
 
 const ON_SIDE = 1.5, // radians a dead one rolls over
   SUNK = { hind: 0.56, fore: 0.5 }, // how far its rump, and then its chest, sinks, in leg lengths
@@ -87,11 +87,11 @@ export function createCattleActing({ ground }) {
       own.fling = tosses ? own.fling + dt : 0;
       fling.time = own.fling % TOSS_EVERY;
       horsePose(beast, dt, t, a.speed, a, ground, tosses ? fling : null);
-      if (own.hind > 0.01 && a.cur[LIE] < LAID) sink(a, beast.rig, own.hind, own.fore);
+      if (own.hind > 0.01 && a.cur[POSE_LIE] < LAID) sink(a, beast.rig, own.hind, own.fore);
     },
     place(a, w, group) {
       laid.mesh = a.lo; // its near skin changes with the distance
-      layOnSide(a, w, group, a.cur[LIE], laid);
+      layOnSide(a, w, group, a.cur[POSE_LIE], laid);
     },
   };
 }

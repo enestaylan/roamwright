@@ -12,12 +12,12 @@
  * @need meat for many, cooked over an open fire
  * @module
  */
-import { C, TRS, stick } from '../primitives.js';
+import { C, TRS, stick } from '../builder/primitives.js';
 
 /**
  * Sets it up along x on level ground.
  *
- * @param {import('../builder.js').GeometryBuilder} builder
+ * @param {import('../builder/builder.js').GeometryBuilder} builder
  * @param {object} spit
  * @param {number} [spit.x=0] - Its middle, metres.
  * @param {number} [spit.y=0] - The ground's height there.

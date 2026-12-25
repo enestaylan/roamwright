@@ -9,7 +9,7 @@ import { kitDecal, kitSmudge, kitSoot, kitStain, kitTilled, kitWear } from '../g
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
 import { baysOf, doorAlong, middleDoor } from '../geometry/towns/house-kit-courtyard.js';
 import { BUILT_DOME, builtDomeForm } from '../geometry/towns/house-kit-dome.js';
-import { C } from '../geometry/primitives.js';
+import { C } from '../geometry/builder/primitives.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { createHouseKitMaterials, createHouseKitMeshes } from '../rendering/towns/house-kit-meshes.js';
 import { crenellatedHead } from '../geometry/towns/keep-parts.js';

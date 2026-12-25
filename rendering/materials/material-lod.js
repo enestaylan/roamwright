@@ -332,5 +332,5 @@ export function twinMaterial(base, kind) {
   return variants[kind];
 }
 
-/** It stands in `geometry/instance-color.js` now; the names stay here for release 0.487.0 alone. */
-export { whiteInstanceColor } from '../../geometry/instance-color.js';
+/** It stands in `geometry/builder/instance-color.js` now; the names stay here for release 0.487.0 alone. */
+export { whiteInstanceColor } from '../../geometry/builder/instance-color.js';

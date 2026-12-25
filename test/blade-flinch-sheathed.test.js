@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createFigureAssembler, createFigureBuilder, createFigurePose, figureActor, geometryOf } from '../index.js';
-import { createMeleeReactions } from '../motion/melee-reactions.js';
-import { fightFx } from '../motion/melee-state.js';
+import { createMeleeReactions } from '../motion/fights/melee-reactions.js';
+import { fightFx } from '../motion/fights/melee-state.js';
 
 const DT = 1 / 60;
 const LOOK = { garb: 'tunic', h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short', item: 'sword' };

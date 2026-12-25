@@ -17,7 +17,7 @@ import { THINGS } from './thing-kinds.js';
 /**
  * Stands a thing on the ground.
  *
- * @param {Object<string, import('../builder.js').GB>} kit A house kit's builders, by stuff.
+ * @param {Object<string, import('../builder/builder.js').GB>} kit A house kit's builders, by stuff.
  * @param {string} name Which thing.
  * @param {object} [options] As `buildThing` takes them. And:
  * @param {number} [options.x=0] Metres, in the kit's frame; `y` up and `z` likewise.

@@ -8,7 +8,7 @@
  * heavy build goes to the waist first. One that is meant to be well made names `heads` (a grown man stands about 7.5, a massive
  * or heroic figure 7 to 7.25), broader `shoulders` and `slope`, a deeper chest (`depth`) and a narrower `waist`.
  *
- * The lengths of arms and legs are not among them: every step, grip and seat is solved on one skeleton (geometry/figure-bones.js).
+ * The lengths of arms and legs are not among them: every step, grip and seat is solved on one skeleton (geometry/bodies/figure-bones.js).
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
@@ -127,7 +127,7 @@ function armShareAt(arms, s) {
 
 /**
  * How far a head stands from where a middling neck carries it. The skin of the neck needs no making anew: it is drawn out between the
- * head and the chest as it is when a neck bends (motion/neck-turn.js).
+ * head and the chest as it is when a neck bends (motion/bodies/neck-turn.js).
  *
  * @param {?{ neckLong?: number, neckLean?: number }} proportions - proportionsOf's.
  * @returns {[number, number]} Metres up and forward.

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Vector3 } from 'three';
-import { assemble } from '../geometry/assemble.js';
+import { assemble } from '../geometry/builder/assemble.js';
 import { GeometryBuilder } from '../index.js';
 import { pouch, satchel } from '../geometry/people/bag-parts.js';
 import { BELT_PARTS, belt, beltWith } from '../geometry/people/belt-part.js';

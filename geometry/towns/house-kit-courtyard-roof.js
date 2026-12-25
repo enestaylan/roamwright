@@ -7,8 +7,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, TRS } from '../primitives.js';
-import { hungCloth, stretchedCanvas, washingCut, washingLine } from '../hung-cloth.js';
+import { C, TRS } from '../builder/primitives.js';
+import { hungCloth, stretchedCanvas, washingCut, washingLine } from '../cloth/hung-cloth.js';
 import { blockFaces } from './house-kit-courtyard-parts.js';
 import { facePut } from './house-kit-frame.js';
 import { DRESS_SALT, dressKey, ROOF_ROOM, windowDress } from './window-dress.js';

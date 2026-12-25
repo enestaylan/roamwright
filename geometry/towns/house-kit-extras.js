@@ -9,9 +9,9 @@ import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { leafSpray } from './house-kit-doorstep.js';
-import { hungCloth, slackLine, washingCut } from '../hung-cloth.js';
-import { C, TRS, stick } from '../primitives.js';
-import { sagPoints } from '../banner-line.js';
+import { hungCloth, slackLine, washingCut } from '../cloth/hung-cloth.js';
+import { C, TRS, stick } from '../builder/primitives.js';
+import { sagPoints } from '../cloth/banner-line.js';
 import { facePut } from './house-kit-frame.js';
 
 /**

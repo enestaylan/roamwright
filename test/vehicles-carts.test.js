@@ -5,19 +5,19 @@ import { Euler, Matrix4, MeshBasicMaterial, Vector3 } from 'three';
 import { createMovingWhole } from '../rendering/vehicles/moving-whole.js';
 import { mulberry32, createHash } from '../math/numbers/random.js';
 import { createNoise } from '../math/numbers/noise.js';
-import { assemble } from '../geometry/assemble.js';
-import { GB } from '../geometry/builder.js';
+import { assemble } from '../geometry/builder/assemble.js';
+import { GB } from '../geometry/builder/builder.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
-import { splitMoving } from '../geometry/moving-parts.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { splitMoving } from '../geometry/builder/moving-parts.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { createProps } from '../geometry/props/props.js';
 import { axle, bed, sides } from '../geometry/vehicles/cart-frame.js';
 import { shafts } from '../geometry/vehicles/cart-draught.js';
 import { CARTS, buildCart } from '../geometry/vehicles/cart-kinds.js';
 import { wheel } from '../geometry/vehicles/cart-wheel.js';
-import { movePart } from '../motion/part-moves.js';
-import { jointOnVehicle } from '../motion/vehicle-reach.js';
-import { ROLLING, layOnWay, pointOnVehicle, straightWay, vehicleLie } from '../motion/vehicle-rolling.js';
+import { movePart } from '../motion/machines/part-moves.js';
+import { jointOnVehicle } from '../motion/vehicles/vehicle-reach.js';
+import { ROLLING, layOnWay, pointOnVehicle, straightWay, vehicleLie } from '../motion/vehicles/vehicle-rolling.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
 const HANDCART = {

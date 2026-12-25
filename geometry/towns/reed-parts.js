@@ -18,8 +18,8 @@
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
-import { definePart, inFrame } from '../assemble.js';
-import { TRS } from '../primitives.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { TRS } from '../builder/primitives.js';
 import { colorOf, uprightJoint } from './house-parts.js';
 
 const SILL = 0.52, // metres of banked earth and poles under the reeds, which close sloping ground without a plinth of stone

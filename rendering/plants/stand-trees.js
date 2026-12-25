@@ -13,9 +13,9 @@
  * @need trees set down one by one, near and far
  * @module
  */
-import { instanceArrays, placeInstances, putInstance } from '../../geometry/instances.js';
+import { instanceArrays, placeInstances, putInstance } from '../../geometry/builder/instances.js';
 import { partsGeometry } from '../../geometry/plants/foliage.js';
-import { TRS } from '../../geometry/primitives.js';
+import { TRS } from '../../geometry/builder/primitives.js';
 import { standTreeCells } from './plant-cells.js';
 
 const SINK = 0.25, // metres a tree's foot is set into the ground, so that no root shows air on a slope

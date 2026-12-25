@@ -4,14 +4,14 @@
  */
 
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { toadAtOnce, toadColours, toadJoints } from '../../geometry/animals/toad-body.js';
 import { createJointedFigure } from '../bodies/jointed-figure.js';
 
 const TALL = 0.4; // the top of its eyes, in lengths of its body
 
 /**
- * A toad as a figure on its skeleton, its near skin and its far one, moved by `toadPose` (motion/toad-pose.js).
+ * A toad as a figure on its skeleton, its near skin and its far one, moved by `toadPose` (motion/animals/toad-pose.js).
  *
  * @param {{ c1?: number, c2?: number, h?: number }} look Back and belly colours (sRGB hex) and its height in metres to the top of its
  *   eyes.

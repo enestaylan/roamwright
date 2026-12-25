@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createLimbEase } from '../index.js';
-import { beastAttackSeconds, stepBeastLeap } from '../motion/melee-exchange-creatures.js';
+import { beastAttackSeconds, stepBeastLeap } from '../motion/fights/melee-exchange-creatures.js';
 import { DT, LOOK, people, pipeline, play } from './figure-stage.js';
 
 /** Plays a cast and gives, for one of it, the most `read(actor)` changed in a frame. */

@@ -20,22 +20,22 @@
  * @module
  */
 import * as THREE from 'three';
-import { GeometryBuilder, geometryOf } from '../../geometry/builder.js';
+import { GeometryBuilder, geometryOf } from '../../geometry/builder/builder.js';
 import { familyFor } from '../../geometry/animals/creature-names.js';
 import { riderHorseWork } from '../../geometry/animals/animal-horse-body.js';
 import { holdOf } from '../../geometry/props/hold-of.js';
 import { buildThing, THINGS } from '../../geometry/props/thing-kinds.js';
 import { createHash } from '../../math/numbers/random.js';
-import { createCastManager } from '../../motion/cast-manager.js';
-import { FALL_STARTS } from '../../motion/fall-acting.js';
-import { FIGURE_MOODS } from '../../motion/figure-head.js';
-import { createFigurePose } from '../../motion/figure-pose.js';
-import { createSceneCombat, addBattleWear, resetBattleWear } from '../../motion/melee-combat.js';
-import { weaponReach } from '../../motion/melee-reach.js';
-import { createSceneFoley } from '../../motion/scene-foley.js';
-import { sceneImpulse } from '../../motion/scene-impulse.js';
-import { createScenePerformer } from '../../motion/scene-performer.js';
-import { createSceneStage } from '../../motion/scene-stage.js';
+import { createCastManager } from '../../motion/films/cast-manager.js';
+import { FALL_STARTS } from '../../motion/people/fall-acting.js';
+import { FIGURE_MOODS } from '../../motion/people/figure-head.js';
+import { createFigurePose } from '../../motion/people/figure-pose.js';
+import { createSceneCombat, addBattleWear, resetBattleWear } from '../../motion/fights/melee-combat.js';
+import { weaponReach } from '../../motion/fights/melee-reach.js';
+import { createSceneFoley } from '../../motion/films/scene-foley.js';
+import { sceneImpulse } from '../../motion/physics/scene-impulse.js';
+import { createScenePerformer } from '../../motion/films/scene-performer.js';
+import { createSceneStage } from '../../motion/films/scene-stage.js';
 import { checkFilm, filmLength, filmThings, lineAt } from '../../runtime/films/film-rows.js';
 import { resolveScenePos, resolveSceneY } from '../../runtime/films/scene-script.js';
 import { toldKind } from '../../runtime/kinds/kinds.js';

@@ -59,7 +59,7 @@ function bodyOf(points, low, high) {
 
 /**
  * The body a building's outline closes round: upright walls on its outermost corners, from its foot to its highest line.
- * @param {number[]} segments World positions, two points of three numbers to a segment (`geometry/outline-segments.js`).
+ * @param {number[]} segments World positions, two points of three numbers to a segment (`geometry/meshes/outline-segments.js`).
  * @param {number} [foot=Infinity] The ground at its door, where that lies lower than the lowest line.
  * @returns {object | null} Null for an outline that is no solid: a hatch in the ground, a frame round an opening.
  */
@@ -81,7 +81,7 @@ export function bodyOfOutline(segments, foot = Infinity) {
  * The body of a building told by its plan: a box, or a drum where it gives a radius.
  * @param {{ x?: number, z?: number, hx?: number, hz?: number, yaw?: number, r?: number, low?: number, high: number }} plan Its
  *   middle from the building's point, half its size along its own axes and its turn as a rectangle outline's
- *   (`geometry/outline-segments.js`), or its radius; and its foot and top over the ground.
+ *   (`geometry/meshes/outline-segments.js`), or its radius; and its foot and top over the ground.
  * @param {number} x The building's point.
  * @param {number} z
  * @param {number} ground

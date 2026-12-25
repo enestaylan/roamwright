@@ -313,7 +313,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 ### visitor
 
-`createWalkAndFly` of `motion/walk-and-fly.js`.
+`createWalkAndFly` of `motion/visitor/walk-and-fly.js`.
 
 | Option     | What it is                                                                       |
 | ---------- | -------------------------------------------------------------------------------- |

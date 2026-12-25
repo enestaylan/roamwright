@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { shadeIndex } from '../geometry/shade-index.js';
+import { shadeIndex } from '../geometry/meshes/shade-index.js';
 
 // A sheet of so many squares a side, one unit in all, from a corner; its points are its own.
 function sheet(squares, at, long) {

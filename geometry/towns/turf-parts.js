@@ -19,9 +19,9 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart, inFrame } from '../assemble.js';
-import { C, stick, TRS } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { C, stick, TRS } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 import { colorOf, PLAIN_ROOF, PLAIN_WALL, SUNK, uprightJoint } from './house-parts.js';
 
 const BOULDER = 1.45, // metres round the ring from one to the next

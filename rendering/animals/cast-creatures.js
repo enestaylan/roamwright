@@ -18,7 +18,7 @@
  * @need a creature of my own among the people of a film
  * @module
  */
-import { createCastKinds } from '../../motion/cast-kinds.js';
+import { createCastKinds } from '../../motion/bodies/cast-kinds.js';
 
 /**
  * What builds and moves the creatures of a kind in a cast. What is left out is the engine's own of that kind.
@@ -29,7 +29,7 @@ import { createCastKinds } from '../../motion/cast-kinds.js';
  * @property {(look: object, seed: number) => Promise<?Array<object>>} [prepare] What the page has to fetch or make before `build` can be called. One that has it takes no body from
  *   the workers of the stage.
  * @property {boolean} [flier] @property {Function} [motion] @property {Function} [bearing] @property {Function} [place] @property {Function} [flees] How it moves, as
- *   `creatures` of motion/figure-pose.js `createFigurePose` tells.
+ *   `creatures` of motion/people/figure-pose.js `createFigurePose` tells.
  */
 
 const ASKED_AGAIN = 4000; // milliseconds until what could not be fetched is asked for once more

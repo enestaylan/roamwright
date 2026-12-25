@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CAMP_REACH, createCampGrid } from '../motion/crowd-camp.js';
-import { createWalkGrid } from '../motion/walk-grid.js';
+import { CAMP_REACH, createCampGrid } from '../motion/crowds/crowd-camp.js';
+import { createWalkGrid } from '../motion/solids/walk-grid.js';
 
 test('a walk grid finds a way round what blocks it, down the middle of the lane, and pulls it straight', () => {
   // a wall of two rectangles across the middle with a three-metre gap, and a disc standing in the open

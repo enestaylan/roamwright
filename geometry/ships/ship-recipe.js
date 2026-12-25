@@ -38,7 +38,7 @@ const said = row => Object.fromEntries(Object.entries(row).filter(([, value]) =>
  *
  * @param {object} numbers A row like those of `SHIP_PRESETS`: her measures, her `masts` and `hatch`, `open` for a boat with no deck, and in `gear` the names
  *   of what she carries.
- * @returns {Object<string, object>} The recipe, as `assemble` (geometry/assemble.js) takes it.
+ * @returns {Object<string, object>} The recipe, as `assemble` (geometry/builder/assemble.js) takes it.
  */
 export function shipRecipe(numbers) {
   const { gear = [], masts = [], open, hatch } = numbers,

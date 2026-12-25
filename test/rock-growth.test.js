@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, Vector3 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { crag } from '../geometry/props/crag-part.js';
 import { standing } from '../geometry/props/craft.js';
 import { bole, bough, cap, root } from '../geometry/props/growth-parts.js';
 import { leafClump } from '../geometry/props/leaf-parts.js';
-import { beddedCrag } from '../geometry/bedded-crag.js';
+import { beddedCrag } from '../geometry/stones/bedded-crag.js';
 import { sunburst } from '../geometry/props/ornament-parts.js';
 import { stone, stones } from '../geometry/props/rock-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';

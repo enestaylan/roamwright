@@ -3,7 +3,7 @@
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';
-import { SHIN_L, SHIN_R } from '../figure-bones.js';
+import { SHIN_L, SHIN_R } from '../bodies/figure-bones.js';
 import { hullOf } from '../../math/plane/taut-line.js';
 
 const THICK = 0.015, // metres,

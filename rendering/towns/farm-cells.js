@@ -4,8 +4,8 @@
  */
 
 import * as THREE from 'three';
-import { instancedMesh } from '../../geometry/instances.js';
-import { TRS } from '../../geometry/primitives.js';
+import { instancedMesh } from '../../geometry/builder/instances.js';
+import { TRS } from '../../geometry/builder/primitives.js';
 
 const _tint = new THREE.Color(); // scratch: each scattered copy's instance colour
 

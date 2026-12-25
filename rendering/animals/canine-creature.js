@@ -4,7 +4,7 @@
  * @level whole
  * @module
  */
-import { caninePose } from '../../motion/animal-canine-bearing.js';
+import { caninePose } from '../../motion/animals/animal-canine-bearing.js';
 import { noseDown } from './animal-canine-cast.js';
 import { buildCanine } from './animal-canine-figure.js';
 import { creatureMaterial } from './creature-material.js';

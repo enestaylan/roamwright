@@ -6,7 +6,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { CHEST, HEAD, HEAD_BONES, NECK } from '../figure-bones.js';
+import { CHEST, HEAD, HEAD_BONES, NECK } from '../bodies/figure-bones.js';
 import { EAR_AT, earForm, placeEar } from './ear-form.js';
 import { FLESH, FleshMesh } from './flesh-mesh.js';
 import { addSheet, mirrored } from './flesh-sheet.js';

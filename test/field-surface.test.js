@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { softenFieldCoverage, extendFieldBorders } from 'roamwright/geometry/towns/field-map.js';
 import { fieldSurfaceGLSL } from 'roamwright/rendering/land/field-surface.js';
-import { segmentDistance, ringContains } from 'roamwright/geometry/path-field.js';
+import { segmentDistance, ringContains } from 'roamwright/geometry/ground/path-field.js';
 import { wrapRadians } from 'roamwright/math/numbers/periodic.js';
 
 test('soften the mask from its original coverage and pad the nearest field attributes by one texel', () => {

@@ -8,8 +8,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { hungCloth, stretchedCanvas } from '../hung-cloth.js';
-import { C, TRS, createUnitShapes, stick } from '../primitives.js';
+import { hungCloth, stretchedCanvas } from '../cloth/hung-cloth.js';
+import { C, TRS, createUnitShapes, stick } from '../builder/primitives.js';
 
 /** Metres one bay of an awning runs along its street, a run of crumbled wall and a run of stone fence. */
 export const SHELTER_RUNS = Object.freeze({ awning: 4.4, wall: 6, fence: 5 });

@@ -12,8 +12,8 @@
  * @module
  */
 import { Matrix4 } from 'three';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { BEHIND, BESIDE, FACES, joinersBench, OVER, standAt, UNDER, within } from './craft.js';
 import { WOODEN } from './plank-top.js';
 import { timber } from './timber.js';
@@ -30,7 +30,7 @@ export const IRON = 0x2e2b28;
 /**
  * The heads of nails driven through a band, facing out along z.
  *
- * @param {import('../builder.js').GB} builder The builder of the iron.
+ * @param {import('../builder/builder.js').GB} builder The builder of the iron.
  * @param {number[][]} places Where each is, `[x, y, z]`, metres.
  * @param {number[]} color Linear colour.
  * @param {number} [sides=6] How many sides a head has.

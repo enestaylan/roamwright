@@ -6,15 +6,15 @@
 
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
-import { GB } from '../builder.js';
+import { GB } from '../builder/builder.js';
 import { CROWD_DYE } from './crowd-weld.js';
 import { loft } from './figure-sculpt.js';
-import { HANGS, KIND, garmentTag } from '../garment-tags.js';
+import { HANGS, KIND, garmentTag } from '../bodies/garment-tags.js';
 import { HEADWEAR } from './headwear-today.js';
 import { HELD_TODAY } from './held-things-today.js';
-import { C, plainUnitShapes, stick, TRS } from '../primitives.js';
-import { SHOULDERS } from '../figure-bones.js';
-import { CRADLED, EARED, heldAt, sidesOf } from '../../motion/hand-grasp.js';
+import { C, plainUnitShapes, stick, TRS } from '../builder/primitives.js';
+import { SHOULDERS } from '../bodies/figure-bones.js';
+import { CRADLED, EARED, heldAt, sidesOf } from '../../motion/people/hand-grasp.js';
 
 const HAND_L = 13,
   HAND_R = 14,

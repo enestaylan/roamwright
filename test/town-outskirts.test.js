@@ -10,7 +10,7 @@ import {
   mulberry32,
   TOWN_OUTSKIRTS_DEFAULTS,
 } from '../index.js';
-import { defaultUnitShapes } from '../geometry/primitives.js';
+import { defaultUnitShapes } from '../geometry/builder/primitives.js';
 import { createProps } from '../geometry/props/props.js';
 
 function makeOutskirts(extra = {}) {

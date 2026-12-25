@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { VEHICLE_KINDS } from '../geometry/vehicles/vehicle-kinds.js';
-import { SIGNAL, createSignals } from '../motion/signal-phases.js';
+import { SIGNAL, createSignals } from '../motion/towns/signal-phases.js';
 import { cityGlassUniforms } from '../rendering/towns/city-glass.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { RENDER_LAYERS } from '../rendering/gpu/context.js';

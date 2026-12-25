@@ -7,8 +7,8 @@
 import { TAU } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
-import { createSculptor } from '../sculpt.js';
+import { C } from '../builder/primitives.js';
+import { createSculptor } from '../shapes/sculpt.js';
 
 /**
  * A haycock builder bound to a world's sculptor.

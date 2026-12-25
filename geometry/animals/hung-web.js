@@ -18,7 +18,7 @@
 import { ConeGeometry, CylinderGeometry } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { C, TRS, plainUnitShapes, stick } from '../primitives.js';
+import { C, TRS, plainUnitShapes, stick } from '../builder/primitives.js';
 
 const shared = {};
 // Three flat sides and no ends, as nobody sees the end of a thread; and a drop, or what is wrapped up: pointed above and below.

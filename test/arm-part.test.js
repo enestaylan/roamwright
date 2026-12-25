@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Matrix4, Vector3 } from 'three';
-import { assemble } from '../geometry/assemble.js';
-import { GeometryBuilder } from '../geometry/builder.js';
-import { FOREARM, UPPER_ARM } from '../geometry/figure-bones.js';
+import { assemble } from '../geometry/builder/assemble.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
+import { FOREARM, UPPER_ARM } from '../geometry/bodies/figure-bones.js';
 import { arm } from '../geometry/people/arm-part.js';
 import { hand } from '../geometry/people/hand-part.js';
 

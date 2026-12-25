@@ -1,11 +1,11 @@
 /**
  * What a person is put together from: the trunk, and on its joints the head, the arms with their hands and the legs with their feet. A people's row
- * (motion/crowd-kinds.js) or a single look has `parts`: another part in the place of any of these, words for the engine's own (a hand with three
+ * (motion/crowds/crowd-kinds.js) or a single look has `parts`: another part in the place of any of these, words for the engine's own (a hand with three
  * fingers), null for none, or parts beside them, each on the joint it names. The body is built as it always is, what stands in for one of its
  * parts takes that one's place on its bones, and everything else is the person's own: clothes, face, size, and the way they move.
  *
  * ```js
- * import { BONES } from 'roamwright/geometry/figure-bones.js';
+ * import { BONES } from 'roamwright/geometry/bodies/figure-bones.js';
  * import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
  * import { hand } from 'roamwright/geometry/people/hand-part.js';
  * import { putParts } from 'roamwright/geometry/people/person-parts.js';
@@ -27,9 +27,9 @@
  */
 import * as THREE from 'three';
 import { clamp } from '../../math/numbers/scalar.js';
-import { assemble, definePart } from '../assemble.js';
-import { GeometryBuilder } from '../builder.js';
-import * as BONE from '../figure-bones.js';
+import { assemble, definePart } from '../builder/assemble.js';
+import { GeometryBuilder } from '../builder/builder.js';
+import * as BONE from '../bodies/figure-bones.js';
 import { arm } from './arm-part.js';
 import { foot } from './foot-part.js';
 import { yearsOf, hand } from './hand-part.js';
@@ -252,7 +252,7 @@ function tagged(name, part, skin, own) {
  * @param {{ right: number, left: number }} of.bends Which of their hands' fingers bend (figure-fingers.js, `bendingHands`).
  * @param {object} of.hand Which hands they have (`handOf`).
  * @param {number} of.larger How many times a common hand's size theirs are.
- * @param {boolean} of.lefty Whether they are drawn as they are modelled: whoever is right-handed is drawn turned over (motion/body-side.js).
+ * @param {boolean} of.lefty Whether they are drawn as they are modelled: whoever is right-handed is drawn turned over (motion/bodies/body-side.js).
  */
 export function putParts(built, look, of) {
   if (look.parts) built.joints = jointsOfParts(built, look, of);

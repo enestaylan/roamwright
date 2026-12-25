@@ -5,15 +5,15 @@
  * @module
  */
 import * as THREE from 'three';
-import { extractFigureParts } from '../../motion/cast-actors.js';
-import { HABITS } from '../../motion/crowd-idle.js';
+import { extractFigureParts } from '../../motion/films/cast-actors.js';
+import { HABITS } from '../../motion/people/crowd-idle.js';
 import { handSizeOf } from '../../geometry/people/figure-limbs.js';
-import { figureBody, habitsClear } from '../../motion/habits-clear.js';
-import { growWarpKnobs } from '../../motion/figure-warp.js';
+import { figureBody, habitsClear } from '../../motion/crowds/habits-clear.js';
+import { growWarpKnobs } from '../../motion/people/figure-warp.js';
 import { disposeMeshRoots, drawnGeometry } from '../gpu/dispose-meshes.js';
 import { FAR_BODY, NEAR_BODY, pending } from '../../runtime/workers/figure-orders.js';
 import { dropNearSkins, giveNearSkins } from '../people/figure-near-skins.js';
-import { createCastKinds, statureOf } from '../../motion/cast-kinds.js';
+import { createCastKinds, statureOf } from '../../motion/bodies/cast-kinds.js';
 import { NO_SKIN } from '../people/figure-skeleton.js';
 
 const DEFAULT_CAST_SLICE_MS = 4.5;
@@ -28,7 +28,7 @@ const uploadedGeometries = new WeakSet();
  * figure agree to the centimetre, so nothing that trusts an actor's height moves when its body comes.
  *
  * @param {object} look - Actor appearance descriptor (`{ kind?, h?, horse? }`).
- * @param {(kind: string) => import('../../motion/cast-kinds.js').CastKind} [castKind] - Reads a kind's row, which says how high it stands
+ * @param {(kind: string) => import('../../motion/bodies/cast-kinds.js').CastKind} [castKind] - Reads a kind's row, which says how high it stands
  *   and how much larger it is drawn (`createCastKinds`); the page's own list by default.
  * @returns {{ group: THREE.Group, kind: string, height: number }}
  */
@@ -172,7 +172,7 @@ export async function uploadCastMeshes(fresh, handOver, { painted = () => Promis
  * @param {(look: object, seed: number, lods: number[]) => ?object} [config.orderBodies] - Optional worker body orderer (`createBodyOrders().orderBodies`).
  * @param {() => void} [config.readyBodies] - Optional worker preloader (`createBodyOrders().readyBodies`).
  * @param {import('../../runtime/kinds/kinds.js').KindList} [config.kinds] - The world's own list of kinds, where a page has more than one world: a
- *   creature's row says how high it stands and whether workers make its bodies (motion/cast-kinds.js).
+ *   creature's row says how high it stands and whether workers make its bodies (motion/bodies/cast-kinds.js).
  * @param {string} [config.nearOrderKind='human'] - Figure kind that orders its near LOD separately.
  * @param {(actor: object) => number[] | null} [config.farLods] - The bodies an actor's first order asks for, the far one (lod 1)
  *   first: a lighter one after it (lod 2) for a figure drawn lighter when farther (`onFigureRaised` is handed them). Null: the far one.

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { FIGURE_HEIGHT, RIDER } from '../geometry/figure-bones.js';
+import { FIGURE_HEIGHT, RIDER } from '../geometry/bodies/figure-bones.js';
 import { createHash } from '../math/numbers/random.js';
-import { createCastKinds, statureOf } from '../motion/cast-kinds.js';
-import { createCastManager } from '../motion/cast-manager.js';
+import { createCastKinds, statureOf } from '../motion/bodies/cast-kinds.js';
+import { createCastManager } from '../motion/films/cast-manager.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
 const told = creatures => {

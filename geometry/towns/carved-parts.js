@@ -21,13 +21,13 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
-import { TRS, stick } from '../primitives.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
+import { TRS, stick } from '../builder/primitives.js';
 import { bentRod } from '../props/turned.js';
-import { sampleSurface } from '../sampled-surface.js';
-import { sweepTube } from '../swept-tube.js';
-import { paint } from '../stuff.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
+import { sweepTube } from '../shapes/swept-tube.js';
+import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 import { madeBy } from './yard-parts.js';

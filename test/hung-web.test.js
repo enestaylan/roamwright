@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildHungWeb } from '../geometry/animals/hung-web.js';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 
 const FROM = [-20, 30, 4],
   TO = [16, 34, -9];

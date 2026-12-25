@@ -9,7 +9,7 @@ import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { colonnade } from './portico.js';
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 
 const PALACE_WALL = 7.5,
   STEPS_W = 26,

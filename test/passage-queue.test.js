@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPassageQueue } from '../motion/passage-queue.js';
+import { createPassageQueue } from '../motion/rooms/passage-queue.js';
 
 for (const sign of [-1, 1])
   test('an interrupted queue preserves spacing, contact and momentum in direction ' + sign, () => {

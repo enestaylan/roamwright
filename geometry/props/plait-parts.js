@@ -20,10 +20,10 @@ import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
 import { cross, unit } from '../../math/numbers/vectors.js';
-import { definePart } from '../assemble.js';
-import { sagPoints } from '../banner-line.js';
-import { CLOTH_HOLD, clothTag } from '../cloth-tags.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { sagPoints } from '../cloth/banner-line.js';
+import { CLOTH_HOLD, clothTag } from '../cloth/cloth-tags.js';
+import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { ropeAlong } from './rope-parts.js';
 import { writeShared } from './shared-corners.js';
@@ -36,7 +36,7 @@ const DYED = 0x7a3f30,
 /**
  * Writes a plait along a line of points, its strands crossing at each of them, both ends closed.
  *
- * @param {import('../builder.js').GB} builder The builder it goes into.
+ * @param {import('../builder/builder.js').GB} builder The builder it goes into.
  * @param {number[][]} points `[x, y, z]` metres, a crossing apart ({@link crossings}).
  * @param {object} shape
  * @param {number} shape.wide Metres across its flat.

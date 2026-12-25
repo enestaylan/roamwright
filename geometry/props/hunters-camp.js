@@ -17,7 +17,7 @@
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';
-import { C, TRS, stick } from '../primitives.js';
+import { C, TRS, stick } from '../builder/primitives.js';
 
 /** What the work is made of, as 0xrrggbb; the meat hangs in two tones, and a hide shows its rim round its flesh. */
 const COLOURS = {
@@ -60,7 +60,7 @@ const pole = (tones, random) => C(tones.pole, 0.2, random);
 /**
  * Two trestles and three rails with meat hung over them in strips, and a slow fire of ash and charred sticks under it.
  *
- * @param {import('../builder.js').GeometryBuilder} builder
+ * @param {import('../builder/builder.js').GeometryBuilder} builder
  * @param {Standing} place
  */
 export function dryingRack(builder, { x, z, turn = 0, groundAt, random, shapes, colours }) {
@@ -92,7 +92,7 @@ export function dryingRack(builder, { x, z, turn = 0, groundAt, random, shapes, 
 /**
  * A hide stretched flat, its flesh side up, by pegs round its edge.
  *
- * @param {import('../builder.js').GeometryBuilder} builder
+ * @param {import('../builder/builder.js').GeometryBuilder} builder
  * @param {Standing} place
  */
 export function peggedHide(builder, { x, z, turn = 0, groundAt, random, shapes, colours }) {
@@ -112,7 +112,7 @@ export function peggedHide(builder, { x, z, turn = 0, groundAt, random, shapes, 
 /**
  * A skin of water slung in a ring of stones with long bones standing in it, and more of them stacked beside.
  *
- * @param {import('../builder.js').GeometryBuilder} builder
+ * @param {import('../builder/builder.js').GeometryBuilder} builder
  * @param {Standing} place - It has no front, so no `turn`: the stack lies along x.
  */
 export function boilingPit(builder, { x, z, groundAt, random, shapes, colours }) {

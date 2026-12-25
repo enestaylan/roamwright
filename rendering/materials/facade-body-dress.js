@@ -5,7 +5,7 @@
  * @module
  */
 
-import { C } from '../../geometry/primitives.js';
+import { C } from '../../geometry/builder/primitives.js';
 import { BOARDS, shareStep } from '../../geometry/towns/window-dress.js';
 import { glslFloat, glslVec3 } from '../gpu/glsl-literal.js';
 

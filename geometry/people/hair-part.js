@@ -18,8 +18,8 @@
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { definePart } from '../assemble.js';
-import { HEAD } from '../figure-bones.js';
+import { definePart } from '../builder/assemble.js';
+import { HEAD } from '../bodies/figure-bones.js';
 import { farNet, skinAt, twoBones } from './far-face.js';
 import { underEar } from './ear-form.js';
 import { hang, parted, shellOver } from './far-hair.js';

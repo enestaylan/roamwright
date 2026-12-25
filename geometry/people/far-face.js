@@ -6,7 +6,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { CHEST, HEAD, HEAD_BONES, NECK } from '../figure-bones.js';
+import { CHEST, HEAD, HEAD_BONES, NECK } from '../bodies/figure-bones.js';
 import { SHADOWED, evened } from './far-hair.js';
 import { paintedAt } from './face-marks.js';
 import { browOf } from './face-hair.js';

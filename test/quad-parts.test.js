@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fillQuadIndices, quadIndices, quadParts } from '../geometry/quad-parts.js';
+import { fillQuadIndices, quadIndices, quadParts } from '../geometry/meshes/quad-parts.js';
 
 const pattern = [0, 1, 2, 1, 3, 2];
 const rotate = (list, by) => list.slice(by).concat(list.slice(0, by));

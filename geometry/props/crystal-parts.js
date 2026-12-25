@@ -16,9 +16,9 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C, TRS } from '../primitives.js';
-import { stoneShape } from '../stones.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS } from '../builder/primitives.js';
+import { stoneShape } from '../stones/stones.js';
 import { limb } from './limb.js';
 import { within } from './craft.js';
 

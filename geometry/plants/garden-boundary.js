@@ -13,7 +13,7 @@ const FACE = 0.3, // half the wall thickness in metres
 /**
  * Builds a garden wall along local x, with its weathered street face toward +z.
  *
- * @param {{ wall: import('../builder.js').GB }} kit The builders of the house it belongs to.
+ * @param {{ wall: import('../builder/builder.js').GB }} kit The builders of the house it belongs to.
  * @param {object} o
  * @param {number} o.length Metres along x.
  * @param {number} o.height Metres high.

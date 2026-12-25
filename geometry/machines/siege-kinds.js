@@ -6,8 +6,8 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { WOUND, looses, opens, strikes } from '../../motion/machine-work.js';
-import { flies, shows, slides, sways, swings, ties, tips, winds } from '../../motion/part-moves.js';
+import { WOUND, looses, opens, strikes } from '../../motion/machines/machine-work.js';
+import { flies, shows, slides, sways, swings, ties, tips, winds } from '../../motion/machines/part-moves.js';
 import { wheel } from '../vehicles/cart-wheel.js';
 import { deck } from './gate-parts.js';
 import { counterweight, drum, rope, trestles } from './gear-parts.js';

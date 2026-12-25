@@ -6,7 +6,7 @@
 import { uniformSpline } from '../../math/plane/curve.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { unit } from '../../math/numbers/vectors.js';
-import { BONE, LEGS } from '../../motion/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped.js';
 import { earShell } from './animal-ear.js';
 import { earsOf } from './beast-ears.js';
 import { BODY_METRES } from './beast-coat.js';
@@ -62,7 +62,7 @@ function eyeSet(T, way, { look, r, middle }, side) {
 }
 
 /**
- * What the bones of the eyes are set by (motion/creature-eyes.js), left and right: where the ball turns, `at`, and the line its upper lid turns about.
+ * What the bones of the eyes are set by (motion/animals/creature-eyes.js), left and right: where the ball turns, `at`, and the line its upper lid turns about.
  *
  * @param {object} landmarks The body's landmarks.
  * @param {object} headTable The table of its head (`BeastHead`).
@@ -227,7 +227,7 @@ function claws(builder, landmarks, missing, of) {
 }
 
 /**
- * @param {import('../builder.js').GB} builder The beast being built, its frame in withers heights.
+ * @param {import('../builder/builder.js').GB} builder The beast being built, its frame in withers heights.
  * @param {object} options
  * @param {object} options.look Its look.
  * @param {object} options.landmarks Its landmarks.

@@ -11,7 +11,7 @@ import { BARKS } from './bark-atlas.js';
 import { shapeParts } from './foliage.js';
 import { LEAF_CARD_TILES } from './leaf-atlas.js';
 import { leafCardCode, writeLeafCard } from './leaf-cards.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { rootFlare, skinLimb } from './tree-wood.js';
 export { fallenPalmFrond } from './plant-palm-frond.js';
 

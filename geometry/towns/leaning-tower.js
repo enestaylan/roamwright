@@ -17,8 +17,8 @@
  */
 import * as THREE from 'three';
 import { settleBuilder } from '../land/subsidence.js';
-import { TRS, plainUnitShapes } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { TRS, plainUnitShapes } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { addRoundTower } from './fort-parts.js';
 
 const SIDES = 16; // of the shaft: its windows and its door lie on the flats
@@ -60,7 +60,7 @@ function addDoor(builder, { x, y, z, radius, sill, high, stone, opening, trim })
  * Adds a leaning tower. It stands upright in the builder's frame and is then tilted in the world's, so it may stand in a town whose
  * frame is turned; what the builder held before stays put.
  *
- * @param {import('../builder.js').GB} builder Takes all of it, stone and roof.
+ * @param {import('../builder/builder.js').GB} builder Takes all of it, stone and roof.
  * @param {object} options
  * @param {number} options.x Its middle in the builder's frame, in metres.
  * @param {number} [options.y=0] The ground at its middle.
@@ -73,11 +73,11 @@ function addDoor(builder, { x, y, z, radius, sill, high, stone, opening, trim })
  * @param {number} [options.storey=4] From one row of windows to the next, in metres.
  * @param {number} [options.doorHigh=2.35] The height of its door, in metres.
  * @param {number} [options.doorGround=y] The ground before its door, `radius + 1` metres from the middle: the sill is raised to it.
- * @param {import('../stuff.js').Stuff} [options.stone=0xb6aa92] The colour of its walls.
- * @param {import('../stuff.js').Stuff} [options.trim=0xc3b79f] Of its courses, hoods, sills and door frame.
- * @param {import('../stuff.js').Stuff} [options.opening=0x413937] Of what lies dark in its windows and door.
- * @param {import('../stuff.js').Stuff} [options.metal=0x706554] Of the gutter and the finial of its cap.
- * @param {import('../stuff.js').Stuff} [options.roof=0x775b4f] Of its cap.
+ * @param {import('../builder/stuff.js').Stuff} [options.stone=0xb6aa92] The colour of its walls.
+ * @param {import('../builder/stuff.js').Stuff} [options.trim=0xc3b79f] Of its courses, hoods, sills and door frame.
+ * @param {import('../builder/stuff.js').Stuff} [options.opening=0x413937] Of what lies dark in its windows and door.
+ * @param {import('../builder/stuff.js').Stuff} [options.metal=0x706554] Of the gutter and the finial of its cap.
+ * @param {import('../builder/stuff.js').Stuff} [options.roof=0x775b4f] Of its cap.
  * @returns {{ rounds: Array<{ x: number, z: number, radius: number }>, porch: { x: number, z: number, halfWide: number, halfDeep: number } }}
  *   What a visitor bumps into, in the builder's frame: the sunk plinth and its overhang at a walker's height, and the door's jambs.
  */

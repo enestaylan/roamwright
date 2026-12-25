@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { buildEmbankment } from '../geometry/towns/city-embankment.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { quarterBounds, skylineHouses } from '../geometry/towns/city-skyline.js';
-import { CityFaces, SURFACE } from '../geometry/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { FERRY } from '../geometry/vehicles/ferry.js';
 import { createCityFerry } from '../rendering/towns/city-ferry.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';

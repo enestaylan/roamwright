@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createStillCast } from '../rendering/people/cast-still.js';
-import { createCastManager } from '../motion/cast-manager.js';
+import { createCastManager } from '../motion/films/cast-manager.js';
 
 // An actor's far body: a 2 m skinned stalk whose upper half is weighted to a bone at 1 m, standing at `x` in its group.
 function actorAt(x, gathering = 'muster') {
