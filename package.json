@@ -100,6 +100,7 @@
     "scripts/keep-builds.mjs",
     "scripts/precompress.mjs",
     "scripts/site.mjs",
+    "scripts/start-script.mjs",
     "scripts/picture-size.mjs",
     "scripts/sitemap.mjs",
     "scripts/service-worker.js",
