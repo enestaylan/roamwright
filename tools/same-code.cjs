@@ -45,7 +45,7 @@ function eachBound(pattern, name) {
  * Writes each of a module's own names as `$` and its number, in the order they appear.
  *
  * @param {string} code The module, as esbuild writes it with short names: those never meet a global's, but which letters each gets
- *   hangs on how often the old names used them.
+ *   hangs on how often the module's full names used them.
  * @returns {string} The same module with the numbers for names.
  */
 function numbered(code) {
