@@ -461,6 +461,20 @@ rockSlide(into, {
 });
 ```
 
+## A cliff over a lake, wet where water runs down it, with pale flowstone in its channels
+
+`seepingWall` of `rendering/materials/wall-seeps.js`. Water that runs down a cliff or a quarried face over a lake: it follows channels in the stone, wets it, and leaves pale fluted flowstone where it has run for long. Laid over a surface material that lies on three planes (`createSurfaceMaterialFactory`, `kind: 'tri'`).
+
+```js
+import { createSurfaceMaterialFactory } from 'roamwright/rendering/materials/surface-material.js';
+import { seepingWall } from 'roamwright/rendering/materials/wall-seeps.js';
+
+const { surfaceMaterial } = createSurfaceMaterialFactory(),
+  stone = seepingWall(surfaceMaterial({ kind: 'tri', vc: true }), { bank: { x: 40, z: -120, half: 60, level: 3 }, time: { value: 0 } });
+```
+
+**Gives back:** The same material.
+
 ## A cliff town, a keep inside a hill of rock, galleries with doors one over another
 
 `rockWalls` of `geometry/towns/cliff-parts.js`. A town cut into rock, as parts: the rock itself, standing as a steep hill round what is hollowed out of it, and the floors of galleries that climb its inner face, each with its ledge, its parapet, its doors and its windows. They stand among a house's other parts in one recipe, and are built into a house's site (`houseKit.site`). Worker-safe.
@@ -1349,6 +1363,20 @@ const { uniforms, shadowGLSL } = createCloudField(),
 
 **Gives back:** - `streets`, the atlas of its towns (`createStreetAtlas`); - `uniformsOf(sheet, { waterLevel, wind, dunes, isInner, fields })`, a sheet's own uniforms: the sea's level, the wind's direction `[x, z]`, a belt of `dunes` past its western edge (`{ z, within: [inner, outer], tone }`, `tone` in sRGB bytes), whether it lies past another sheet's edge and takes the outer land's look along its rims, and the fields' uniforms; - `material(uniforms, look)`, the material of a sheet or of a mesh laid on it: `key` (a different one for every look), `grain` (the soil's texture), `laid` (a name of ``tones` (`SHEET_TONES`), `flags` (`FLAGSTONES`), `wet`, how much darker the sea leaves its strand (0.5), `beddedStone`, `snowy`, `openPlain`, `beach` and `country` (`{ glsl, step, uniforms, drawWith ``); - `fill(uniforms, sheet)`, which packs a baked sheet into its maps once, and returns whether it did; - `readBorder(sheet, options)`, which gives the country past the edge the look of the land's border (`borderLook`).
 
+## A lean-to or a porch roofed with thatch, reeds or palm leaves
+
+`thatchSlope` of `geometry/towns/thatch-slope.js`. One slope of thatch over a porch, a lean-to or a market's shade, laid as it is by hand: in courses from the eave up, each lapping the one under it, bundle beside bundle and no two of a length, so that its eave hangs ragged. It is seen from below too.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/primitives.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { thatchSlope } from 'roamwright/geometry/towns/thatch-slope.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 2 });
+thatchSlope(into, { up: 2.6, wide: 12, deep: 4.5, rise: 0.8 }); // its low side to the front
+```
+
 ## A leg, with a foot on it
 
 `leg` of `geometry/people/leg-part.js`. A leg by itself, bare, from the hip to the ankle: the leg of the sculpted body everybody in the engine has, of any skin, size, build and length, straight or bent at the knee. A foot stands under its ankle and takes on its form there, so that the two are one skin.
@@ -1746,6 +1774,17 @@ import { puddle } from 'roamwright/geometry/props/puddle-parts.js';
 
 const into = { cloth: new GeometryBuilder() };
 puddle(into, { wide: 2.4, deep: 1.5, wet: 0x1f1714, rim: 0x3a2a20 });
+```
+
+## A punt or a flat boat drawn up on a bank, or afloat on still water
+
+`flatBoat` of `geometry/props/flat-boat.js`. A flat-bottomed boat of planks, as anybody can nail one together for a lake or a marsh: a punt, a scow, a duck boat. Its bottom rises to a square end at either side of a flat middle, its sides lean out, and a few boards across it are what one sits on.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { flatBoat } from 'roamwright/geometry/props/flat-boat.js';
+
+flatBoat(new GeometryBuilder(), { long: 5, wide: 1.5, seats: 3 }); // its bottom at the origin, its bow to +z; the thing `punt` is one
 ```
 
 ## A quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge

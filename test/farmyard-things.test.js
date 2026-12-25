@@ -149,3 +149,16 @@ test('an old road follows its ground, and under a drift only a flag here and the
   close(Math.max(...tops), 0.12, 0.08, 'their tops over the ground');
   close(span(bare, 2)[1], 30, 0.1, 'as long as it is told');
 });
+
+test('a punt is as long and as wide as it is told, its bottom flat in the middle and risen at both ends', () => {
+  const { joints, position } = made('punt', { long: 5, wide: 1.4, high: 0.4, rises: 0.3, seats: 3 }),
+    [low, high] = span(position, 1),
+    [left, right] = span(position, 0),
+    [stern, bow] = span(position, 2);
+  close(low, 0, 0.01, 'its bottom');
+  close(high, 0.72, 0.06, 'its ends');
+  close(right - left, 1.4, 0.1, 'across');
+  close(bow - stern, 5, 0.12, 'along');
+  assert.equal(joints.hull.seats.length, 3);
+  assert.ok(made('punt', { detail: 2 }).triangles < made('punt').triangles / 2);
+});
