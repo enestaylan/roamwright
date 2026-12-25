@@ -1054,6 +1054,19 @@ const nod = defineAct(1.2, 'right', [[0.4, { nod: 0.3 }]]);
 
 **Gives back:** The act.
 
+## A giant's or a buried statue's finger rising out of sand, snow or water
+
+`colossusFinger` of `geometry/towns/colossus-finger.js`. A finger of a colossus standing out of the ground, all that is seen of a hand that is buried: its joints with their knuckles and the folds of skin over them, its nail, and the stone's veins. Its feet are `colossusFeet` in `geometry/towns/carved-parts.js`. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { colossusFinger } from 'roamwright/geometry/towns/colossus-finger.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+const { tip } = colossusFinger(into, { long: 12, thick: 2.6, leans: 0.3, stone: 0x6f7a72 });
+```
+
 ## A grave or a barrow of my own shape
 
 `graveMound` of `geometry/props/grave-parts.js`. The mound over a grave: earth thrown up long and low along x, the head to +x, with joints for what is set up at the head and the foot.

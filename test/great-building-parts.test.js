@@ -19,6 +19,7 @@ import * as basins from '../geometry/towns/basin-parts.js';
 import * as belfries from '../geometry/towns/belfry-parts.js';
 import * as battered from '../geometry/towns/battered-parts.js';
 import * as blocks from '../geometry/towns/block-parts.js';
+import { colossusFinger } from '../geometry/towns/colossus-finger.js';
 import * as carved from '../geometry/towns/carved-parts.js';
 import { coursedTower } from '../geometry/towns/coursed-tower.js';
 import * as domes from '../geometry/towns/dome-parts.js';
@@ -1058,4 +1059,16 @@ test('a house one can walk into has its doorway where it is told, and stops nobo
   );
   assert.ok(solids.every(({ at, wide, deep }) => Math.abs(at.elements[12] - 1.5) > wide / 2 || Math.abs(at.elements[14] - 2.8) > deep / 2));
   assert.deepEqual(span(corners, 0).map(Math.round), [-4, 4]);
+});
+
+test("a colossus's finger stands as long as it is told, leans where it is told, and is thickest at the ground", () => {
+  const upright = built(into => colossusFinger(into, { long: 12, thick: 2.6, sunk: 2, curls: 0 })),
+    [low, high] = span(upright.corners, 1),
+    [left, right] = span(upright.corners, 0);
+  assert.ok(Math.abs(low + 2) < 1e-5 && Math.abs(high - 12) < 1e-5, `${low} to ${high}`);
+  assert.ok(right - left > 2.5 && right - left < 3.2, `${right - left} across`);
+  const { joints } = built(into => colossusFinger(into, { long: 12, curls: 0, leans: 0.5, leansTo: Math.PI / 2 })),
+    tip = new Vector3().setFromMatrixPosition(joints.tip.at);
+  near(tip.x, 12 * Math.sin(0.5), 'its tip, to its left');
+  near(tip.z, 0, 'and no further out');
 });
