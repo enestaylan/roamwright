@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run `make format` before every commit via the shared hook in scripts/pre-commit.sh.
+set -eu
+repo_root=$(git rev-parse --show-toplevel)
+exec sh "$repo_root/scripts/pre-commit.sh"

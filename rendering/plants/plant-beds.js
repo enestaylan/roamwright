@@ -1,0 +1,65 @@
+/**
+ * Plants by name, set out where a caller says: a reed bed, a wood's undergrowth, a garden's borders, pots on a sill. Each name is one of
+ * `PLANT_NAMES` (`geometry/plants/plant-models.js`), grown once for all the beds of a world and drawn as `standPlants` draws a stand.
+ * @module
+ */
+import * as THREE from 'three';
+import { plantModels } from '../../geometry/plants/plant-models.js';
+import { standPlants } from './plant-stand.js';
+
+const ANOTHER = 101, // what parts the seeds of two plants of one kind
+  TOWN_NEAR = 14; // metres: a garden is walked in close; from over its wall its far plants do
+
+/**
+ * A world's beds, bound to its material.
+ * @param {object} options
+ * @param {(uniforms: object) => THREE.Material} options.material - `createSmallPlants`'s `shrubBatchMaterial`.
+ * @param {((uniforms: object) => THREE.Material) | null} [options.casts=null] - `createSmallPlants`'s `castMaterial`: what a garden's plants
+ *   shade the ground with.
+ * @param {number} [options.seed=5] - What its plants are grown from.
+ * @returns {{ modelsOf: Function, standRows: Function, plantsMesh: Function }}
+ *   - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it;
+ *   - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of
+ *     `[x, y, z, size, turn, shade = 1]`, `y` the ground's, with `standPlants`'s options and `foot`, how far their roots are set into the
+ *     ground, metres; returns the one batch of them all, or null;
+ *   - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group.
+ */
+export function createPlantBeds({ material, casts = null, seed = 5 }) {
+  const grown = new Map(),
+    turned = new THREE.Quaternion(),
+    up = new THREE.Vector3(0, 1, 0),
+    place = new THREE.Vector3(),
+    scale = new THREE.Vector3(),
+    matrix = new THREE.Matrix4();
+  function modelOf(name, variant) {
+    const key = `${name}:${variant}`;
+    if (!grown.has(key)) grown.set(key, plantModels(name, seed + variant * ANOTHER));
+    return grown.get(key);
+  }
+  const modelsOf = names => names.map((name, k) => modelOf(name, names.slice(0, k).filter(one => one === name).length));
+
+  function bedOf({ names, rows }, foot) {
+    const matrices = new Float32Array(rows.length * 16),
+      colours = new Float32Array(rows.length * 3);
+    rows.forEach(([x, y, z, size, turn, shade = 1], i) => {
+      matrix.compose(place.set(x, y - foot, z), turned.setFromAxisAngle(up, turn), scale.setScalar(size)).toArray(matrices, i * 16);
+      colours.fill(shade, i * 3, i * 3 + 3);
+    });
+    return { matrices, colours, models: modelsOf(names) };
+  }
+  const standRows = (group, beds, { foot = 0.02, ...options } = {}) =>
+    standPlants(
+      beds.map(bed => bedOf(bed, foot)),
+      { material, group, ...options },
+    );
+
+  function plantsMesh(plants, options) {
+    const group = new THREE.Group();
+    standPlants(
+      plants.map(({ name, matrices, colours }) => ({ matrices, colours, models: modelsOf([name, name]) })),
+      { material, group, nearTo: TOWN_NEAR, casts, ...options },
+    );
+    return group;
+  }
+  return { modelsOf, standRows, plantsMesh };
+}

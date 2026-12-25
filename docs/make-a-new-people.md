@@ -1,0 +1,177 @@
+---
+title: Make a new people
+---
+
+# Make a new people
+
+A people is told once, by its name, and then walks in a crowd, shops in a street of today, acts in a film and is found by the search. All you write is a row of words. What the row does not say is as it is with any person.
+
+## One of them, first
+
+`createPerson` makes one person and gives back the parts they are made of. Begin here, since one person is quick to look at:
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const one = createPerson({ skin: 0x8f969b, age: 30, build: 0.9, wears: [{ cut: 'tunic', colour: 0x6a4a3a }, { cut: 'hose', colour: 0x2c2a28 }] });
+scene.add(one.group);
+one.move('walk');
+
+function frame(dt) {
+  one.update(dt);
+}
+frame(1 / 60);
+```
+
+What you say of the whole goes to every part that takes it: `skin`, `age` in years, and `build`, times a common person's.
+
+## Tell the people
+
+```js
+import { definePart, jointAt } from 'roamwright/geometry/assemble.js';
+import { rod } from 'roamwright/geometry/rod.js';
+import { paint } from 'roamwright/geometry/stuff.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+// a part of your own: two short horns, one on each of the head's `horns` joints
+const horn = definePart('horn', { long: [0.1, 0.02, 0.5, 'm'], color: [0xd8c9a8] }, (into, own) => {
+  const color = paint(into, own.color);
+  rod(into, own, [[0, 0.018, 0.018, color], [own.long * 0.6, 0.011, 0.011, color], [own.long, 0.001, 0.001, color]], 8);
+  return { tip: jointAt(own, own.long) };
+});
+
+defineKind('people', 'weavers', {
+  title: 'Weavers', // what a reader is told, and `also`, other words the search finds them by
+  also: ['four arms'],
+  look: { size: 1.06, skin: 0x8f969b, hair: 0x1d2430 },
+  shoulders: [1.43, 1.24], // the heights of their shoulders: a pair of arms at each
+  parts: { horns: { part: horn, on: 'head.horns' } },
+  face: { man: { eyes: [0xc9a227], jaw: 0.7 }, woman: { eyes: [0xc9a227] } },
+  gait: 'loping',
+  wind: 1.4, // their hair is light, and blows more
+});
+
+const weaver = createPerson({ people: 'weavers', garb: 'tunic', hairStyle: 'long' });
+scene.add(weaver.group);
+weaver.move('walk');
+```
+
+That is all there is to do. The rest of this page is what the words are, and where the people are then met.
+
+## What a row says
+
+| Word                                        | What it is                                                                                                                                                       |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `look`                                      | what holds for all of them, whatever they wear: `size` and `build` (times a person's), `skin`, `hair`, `proportions`, `filedTeeth`, `hands`                      |
+| `look.hands`                                | `skin` where their hands are of another colour, how many `fingers` beside the thumb (two to six), and `joints`, the lengths of a finger's bones                  |
+| `face`                                      | the heads of its `man` and `woman`: strengths of `geometry/people/head-traits.js`, `from` another head, `eyes`, `hair`, `years` and `spread` ([Heads](heads.md)) |
+| `parts`                                     | what they are made of in place of a common person's parts, or beside them                                                                                        |
+| `shoulders`                                 | a height for each pair of arms, metres on somebody 1.8 m high; the first is every person's, 1.43, and there may be two more                                      |
+| `gait`, `pace`, `apart`, `bearing`, `armed` | how they walk, how fast, how far they keep from others, and how they mind what happens ([Movement](movement.md))                                                 |
+| `wind`                                      | how much the wind does to their hanging hair and cloaks, times a common person's; 0 for nothing                                                                  |
+| `looks`, `roles`, `bearer`, `palette`       | what they wear, if it is their own; without these they wear what the others of the crowd wear                                                                    |
+
+Every word is told in `motion/crowd-kinds.js`.
+
+## Another head, a hand, a tail
+
+`parts` changes one part by its name, and the rest stays. The names are `head`, `arms`, `hands`, `legs` and `feet`, or one side: `leftHand`. Words alone go to the engine's own part. `part` puts another in its place, `null` leaves it out, and a new name with `on` puts something beside the others:
+
+```js
+import { hand } from 'roamwright/geometry/people/hand-part.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const dyer = createPerson({
+  garb: 'tunic',
+  parts: {
+    hands: { skin: 0x3f6fae }, // the engine's hands, blue
+    leftHand: { grip: 'spread' }, // and this one open
+    third: { part: hand, on: 'trunk.back', skin: 0x3f6fae, size: 1.4 }, // one more, where no hand is
+  },
+});
+console.log(Object.keys(dyer.parts.leftHand)); // the joints of a part, to stand more on
+dyer.hang(barrier, 'rightHand.palm'); // or any object of yours, which then goes with the hand
+```
+
+The joints of a common person:
+
+| Part                | Its joints                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| trunk               | neck, chest, back, wings (two), tail, leftShoulder, rightShoulder, leftHip, rightHip |
+| head                | neck, crown, horns (two), brow, mouth, eyes (two), ears (two)                        |
+| leftArm, rightArm   | shoulder, elbow, wrist                                                               |
+| leftHand, rightHand | palm                                                                                 |
+| leftLeg, rightLeg   | hip, knee, ankle                                                                     |
+| leftFoot, rightFoot | instep                                                                               |
+
+Each part has a page of its own: [Heads](heads.md), [Hair](hair.md), [Hands and arms](hands.md), [Feet](feet.md), [Clothes](garments.md). How to write one is told in [Make a new kind](make-a-new-kind.md#what-a-part-keeps-to). A part that takes `skin` gets its wearer's, in a crowd too.
+
+## In a crowd
+
+Name the people where you add the crowd:
+
+```js
+import { Vector3 } from 'three';
+import { createCrowdSystem, walkRound } from 'roamwright';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('people', 'reed cutters', { title: 'Reed cutters', look: { size: 0.9 }, shoulders: [1.43, 1.24] });
+
+const crowds = createCrowdSystem({ scene, camera, renderer, getTime: () => seconds, getLightDir: () => new Vector3(0, 1, 0) });
+const cutter = { ...walkRound([{ x: 0, z: 0, w: 2 }, { x: 30, z: 0 }], 1.2), role: 'carry' };
+crowds.addCrowd([cutter], [0x8c4b3a], 0, 0, 200, 'reed cutters');
+crowds.build();
+crowds.updateCrowds(); // each frame
+```
+
+In a world made with `createWorld` it is one word, and the search finds them:
+
+```js
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('people', 'fenlanders', { title: 'Fenlanders', also: ['marsh people'], look: { build: 1.2 }, shoulders: [1.43, 1.24] });
+
+await createWorld({ ...place, people: { count: 12, kind: 'fenlanders' } });
+```
+
+The wind of a world's sky blows their hair. A crowd by itself is told of it by the updater's `getWind` (`rendering/people/crowd-update.js`).
+
+## In a street of today
+
+`createStreetLife` (`rendering/towns/street-life.js`) takes them as `people`: a name for all, or how many of each there are beside the others, as `{ city: 4, weavers: 1 }`. They wear the clothes of the town. The example town shows it: `examples/modern-town.html?meet=weavers`, whose people are told in `examples/modern-town-peoples.js`.
+
+## In a film
+
+An actor is of a people by the same word in their look, and all a film can have somebody do, they do. The further arms follow the first two.
+
+```js
+import { createFigurePose, figureActor } from 'roamwright';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('people', 'ferrymen', { title: 'Ferrymen', shoulders: [1.43, 1.24], look: { size: 1.1 } });
+
+const { group, figure, look } = createPerson({ people: 'ferrymen', garb: 'robe', hairStyle: 'long' });
+scene.add(group);
+const ferryman = figureActor(figure, { id: 'ferryman', look, seed: 0.4, phase: 0 });
+Object.assign(ferryman, { active: true, inScene: true, built: true, def: { look } });
+const motion = createFigurePose({ clock: () => seconds });
+motion.startAct(ferryman, 'beckon');
+```
+
+Where a cast is made from data (`motion/cast-manager.js`), `look: { people: 'ferrymen' }` in somebody's row is enough.
+
+## Workers
+
+A world with a figure builder of its own (`createFigureBuilder`) whose peoples have `parts` or `shoulders` hands it `putParts` of `geometry/people/person-parts.js`; `createPerson`, the crowds and the streets have it already. A world without such peoples so never loads what makes them.
+
+Tell your peoples in one module that the page and its worker both import. A people whose parts are words alone needs no more than the page: its bodies are sent whole. A part that is a function cannot be sent, so a worker that does not import it leaves those bodies to the page, which makes them while the place loads.
+
+## What is not there yet
+
+- **Far off they have two arms.** From some 40 metres on, all people of a crowd are drawn from a few shared shapes, which have no further arms and no horns.
+- **A further arm does what the first of the other side does,** a little less of it. It holds nothing, and has no movement of its own.
+- **The few nearest of a crowd** have a finer head and hands. A people with `parts` keeps the plain ones, for the finer ones are a common person's; more `shoulders` alone take nothing from them.
+- **The trunk is a person's.** `build`, `size` and `proportions` change it; another trunk does not take its place. What does not stand on two legs is a creature: [Make a new creature](make-a-new-creature.md).
+- **A skirt, a coat and a robe** do not answer the wind.

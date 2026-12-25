@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#152c2c" />
+    <title>From a map · Roamwright</title>
+    <link rel="stylesheet" href="./showcase.css" />
+    <style>
+      #chart {
+        position: fixed;
+        top: 76px;
+        right: 20px;
+        width: min(300px, 34vw);
+        color: #26221a;
+        background: #efe8d3;
+        border-radius: 4px;
+        box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+        font-size: 12px;
+      }
+      #chart canvas {
+        position: static;
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      #chart summary {
+        padding: 8px 10px;
+        cursor: pointer;
+      }
+      #chart ol {
+        max-height: 30vh;
+        margin: 0;
+        padding: 0 12px 10px 28px;
+        overflow: auto;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
+          "roamwright": "../index.js",
+          "roamwright/": "../"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="A harbour town built from a page of map data: a river, a bridge, a quay and houses on their measured plans"
+    ></canvas>
+    <header>
+      <a class="back" href="../index.html"><span aria-hidden="true">←</span> Roamwright</a>
+      <div class="meta">
+        <a class="source" href="https://github.com/enestaylan/roamwright/blob/main/examples/from-map.js">Source</a>
+      </div>
+    </header>
+    <aside id="chart" aria-label="The map data the town is made of">
+      <canvas width="560" height="560"></canvas>
+      <details>
+        <summary>What was wrong with the data</summary>
+        <ol></ol>
+      </details>
+    </aside>
+    <footer>
+      <div class="caption">
+        <h1>From a map</h1>
+        <p id="status">Heights, a shore, a river, street lines and house plans, given as plain numbers, and the harbour town they make.</p>
+      </div>
+      <div class="tools">
+        <div class="views" role="group" aria-label="Camera viewpoint">
+          <button type="button" data-view="harbour" aria-pressed="true">Harbour</button>
+          <button type="button" data-view="street" aria-pressed="false">Hill Road</button>
+          <button type="button" data-view="bridge" aria-pressed="false">Bridge</button>
+          <button type="button" data-view="air" aria-pressed="false">From the air</button>
+          <button type="button" data-view="plan" aria-pressed="false">From above</button>
+          <button id="place" type="button">A district</button>
+          <button id="map" type="button" aria-pressed="true">Map</button>
+          <button id="hour" type="button" aria-pressed="false">Dusk</button>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="./from-map.js"></script>
+  </body>
+</html>

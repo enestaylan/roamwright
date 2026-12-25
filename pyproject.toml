@@ -1,0 +1,15 @@
+[project]
+name = "roamwright-tools"
+version = "0.1.0"
+description = "Formatting and development tooling for Roamwright"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "ruff>=0.17.6",
+  "shfmt-py>=4.2.0",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,50 @@
+/** `furnishRoom`: a room furnished by its use, in the engine's uses and one of a world's own. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { THINGS } from '../geometry/props/thing-kinds.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
+import { ROOM_USES, furnishRoom } from '../geometry/rooms/room-uses.js';
+import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
+
+const ROOM = { wide: 6, deep: 5, doors: [[0, 2.5]] };
+
+for (const use of Object.keys(ROOM_USES))
+  test(`a ${use} has its things inside its walls, none in the doorway`, () => {
+    const room = startRoom(use, { x: 40, z: -8 }),
+      { placed } = furnishRoom(room, use, ROOM);
+    assert.ok(placed.length >= 5);
+    assert.equal(placed[0].thing, ROOM_USES[use][0].thing, 'what matters most is there');
+    for (const { x, z, hx = 0, hz = 0, r, rot = 0 } of room.solid) {
+      const [cos, sin] = [Math.abs(Math.cos(rot)), Math.abs(Math.sin(rot))],
+        reachX = r ?? hx * cos + hz * sin,
+        reachZ = r ?? hx * sin + hz * cos;
+      assert.ok(Math.abs(x - 40) + reachX < 3.02 && Math.abs(z + 8) + reachZ < 2.52, `${x - 40}, ${z + 8} reaches through a wall`);
+      assert.ok(Math.hypot(x - 40, z + 8 - 2.5) > 0.7, 'the doorway is free');
+    }
+  });
+
+test('a small room keeps what matters most', () => {
+  const { placed } = furnishRoom(startRoom('cell', { x: 0, z: 0 }), 'bedchamber', { wide: 1.7, deep: 2.3 });
+  assert.equal(placed[0].thing, 'bed');
+  assert.ok(placed.length < furnishRoom(startRoom('hall', { x: 0, z: 0 }), 'bedchamber', ROOM).placed.length);
+});
+
+test('a use, a kind and a style of a world of its own', () => {
+  const list = createKindList();
+  defineKind('thing', 'couch', { ...THINGS.settle, title: 'Couch', usual: { wide: 1.8, deep: 0.7, high: 0.34 } }, { list });
+  const room = startRoom('den', { x: 0, z: 0 }),
+    use = [
+      { thing: 'couch', against: 'front', along: 0 },
+      { thing: 'roundTable', along: [0.5, 0.5], bears: [['candlestick', 0, 0]] },
+    ],
+    { placed, flames } = furnishRoom(room, use, { ...ROOM, doors: [], style: { wood: 0x224466, wear: 0, couch: { arms: null } }, list });
+  assert.deepEqual(
+    placed.map(({ thing }) => thing),
+    ['couch', 'roundTable', 'candlestick'],
+  );
+  assert.ok(Math.abs(Math.abs(placed[0].yaw) - Math.PI) < 1e-9 && placed[0].z > 2, 'its back is to the front wall');
+  assert.ok(!placed[0].joints.arms);
+  assert.equal(flames.length, 1);
+  assert.ok(flames[0][1] > 0.95 && flames[0][1] < 1.1);
+  assert.throws(() => furnishRoom(room, 'crypt', ROOM), /There is no use "crypt"/);
+});

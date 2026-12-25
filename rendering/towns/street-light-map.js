@@ -1,0 +1,36 @@
+/**
+ * The light over a town's streets by night, laid as a map on its ground that all its materials read (`cityUniforms`, city-material.js):
+ * the pools of the street lamps, and what falls out of shop windows and from signs.
+ * @module
+ */
+
+import { houseGlows } from '../../geometry/towns/city-shops.js';
+import { lampLight } from '../../geometry/towns/street-fittings.js';
+import { glowTexels } from '../../math/light/lamp-texels.js';
+import { lampMapTexture } from '../light/lamp-maps.js';
+
+const SHADED = 0.6; // a street lamp throws its light down, so its pool is narrower than a bare lamp's of that height: a share of it
+const REACH = 27; // metres from the foot of a street lamp to where its light is lost
+
+/**
+ * Lets the street lamps, shops and signs of a town light its streets.
+ *
+ * @param {ReturnType<typeof import('./city-material.js').cityUniforms>} uniforms What the town's surfaces share: takes the map.
+ * @param {object} town
+ * @param {readonly import('../../geometry/towns/street-fittings.js').Fitting[]} town.items What stands in the streets
+ *   (`planQuarter(...).fittings.items`).
+ * @param {readonly object[]} [town.houses=[]] Its houses (`planQuarter(...).houses`), whose shops and halls shine out.
+ * @param {readonly import('../../math/light/lamp-texels.js').Glow[]} [town.more=[]] Whatever else of its own a world lights the ground with.
+ * @param {number} [town.reach=27] How far a lamp's light reaches over the ground, metres.
+ */
+export function lightStreets(uniforms, { items, houses = [], more = [], reach = REACH }) {
+  const lamps = items
+      .filter(({ kind }) => kind === 'lamp' || kind === 'lantern')
+      .map(item => {
+        const { x, y, z } = lampLight(item);
+        return { x, z, height: Math.max(2.4, (y - item.y) * SHADED), reach, strength: item.kind === 'lamp' ? 1 : 0.9 };
+      }),
+    map = glowTexels([...lamps, ...houses.flatMap(house => houseGlows(house)), ...more]);
+  uniforms.uLampMap.value = lampMapTexture(map);
+  uniforms.uLampRect.value.fromArray(map.rect);
+}

@@ -1,0 +1,67 @@
+/** What a world made in a test has round it: a graphics card that keeps nothing, and people without bodies. */
+import * as THREE from 'three';
+import { WORLD_PARTS } from '../rendering/world/world-parts.js';
+import { checkOptions } from '../runtime/kinds/check-options.js';
+
+/** A graphics card that answers every call and keeps nothing. */
+export const card = () => new Proxy({}, { get: (_card, name) => (/^[A-Z]/.test(name) ? name.length : () => ({})) });
+
+/** For `createWorld`'s `context`: a scene and a renderer that tells `onDraw` of each picture. */
+export const contextOf = (onDraw = () => {}) => {
+  const scene = new THREE.Scene(),
+    worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+  const renderer = {
+    getContext: card,
+    setSize() {},
+    setPixelRatio() {},
+    shadowMap: {},
+    render: onDraw,
+    dispose() {},
+    domElement: { height: 800 },
+  };
+  return { renderer, scene, worldGroup, camera: new THREE.PerspectiveCamera(), fxScene: new THREE.Scene() };
+};
+
+/** For `createCrowds` of a world's people: tells `onCrowd` of each crowd, and makes no bodies, which take seconds. */
+export const crowdsOf =
+  (onCrowd = () => {}) =>
+  () => ({
+    addCrowd: people => onCrowd(people),
+    batches: { orderWalker() {}, walkerOrdered: () => null, wantLook() {}, raiseWantedLooks() {}, batches: { variants: [] } },
+    build() {},
+    createUpdater: () => ({ updateCrowds() {} }),
+    dispose() {},
+  });
+
+/** For `createWorld`'s `sky`: the hour and the light, without a sky to draw. */
+export const skyOf = ({ hour = 9.5, dayMinutes = 33 } = {}) => {
+  let passes = dayMinutes > 0;
+  return {
+    env: { day: 1, rain: 0, lightDir: new THREE.Vector3(0.3, 0.9, 0.3).normalize() },
+    ready: Promise.resolve(),
+    getHour: () => hour,
+    setHour: to => (hour = to),
+    turnTo: to => (hour = to),
+    isPassing: () => passes,
+    letPass: to => (passes = to),
+    update() {},
+    dispose() {},
+  };
+};
+
+/** What a world's options become where there is no card to draw on: checked as ever, and quick to make. */
+export const withoutCard = (options, { onDraw, onCrowd } = {}) => {
+  const { sky, people } = options;
+  for (const part of ['sky', 'picture', 'warm', 'workers', 'context'])
+    if (options[part] && typeof options[part] === 'object') checkOptions(`createWorld, ${part}`, options[part], WORLD_PARTS[part].options);
+  return {
+    ...options,
+    context: () => contextOf(onDraw),
+    sky: sky === false || typeof sky === 'function' ? sky : () => skyOf(sky),
+    ...{ picture: false, warm: false, workers: false },
+    ...(people !== false && { people: { ...(isRows(people) ? { [rowsAs(people)]: people } : people), createCrowds: crowdsOf(onCrowd) } }),
+  };
+};
+const isRows = people => typeof people === 'number' || Array.isArray(people),
+  rowsAs = people => (Array.isArray(people) ? 'list' : 'count');

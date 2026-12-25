@@ -1,0 +1,6 @@
+/** Rooms: their surfaces, light, doors and the dust in their sunbeams: what `roamwright` gives of them. @module */
+
+export { bakeRoomMeshesAsync, bakedLightMeshAsync } from './room-light.js';
+export { createRoomMaterials } from './room-materials.js';
+export { createRoomDoors } from './room-doors.js';
+export { finishRoom } from './room-space.js';

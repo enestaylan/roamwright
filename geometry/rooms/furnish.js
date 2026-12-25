@@ -1,0 +1,203 @@
+/**
+ * Sets a thing down in a room (`startRoom`): one of the engine's kinds, or a world's own. What it does to the room it stands in is worked out
+ * from its shape, so a new kind has it too: it bars a walker's way, keeps the light from what is behind it, and has its tops told, for
+ * people to keep out of and lay their arms on.
+ *
+ * ```js
+ * const room = startRoom('study', { x: 0, z: 0 });
+ * const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
+ * furnish(room, 'jug', { on: board.top, x: 0.3 });
+ * ```
+ *
+ * @level place
+ * @need a thing set down in a room, barring the way and holding what stands on it
+ * @module
+ */
+import { Vector3 } from 'three';
+import { furnitureTop } from '../furniture-tops.js';
+import { standing } from '../props/craft.js';
+import { kindOf } from '../../runtime/kinds/kinds.js';
+import { THINGS, buildThing } from '../props/thing-kinds.js';
+
+const BAND = 0.025, // metres of height looked at together
+  SHUT = 0.55, // the share of a side that must be filled for light not to come by
+  GAP = 2, // bands of an opening too low to matter
+  STEPPED_OVER = 0.25, // metres: what is lower bars nobody
+  KICKED_ASIDE = 0.44, // metres across: so is what is narrower,
+  SLIM = 0.25, // or narrower than this, where it is closed to its foot
+  HIP_HIGH = 0.6, // and this high, as a cask is and a tall stool is not
+  BRUSHED_BY = 0.62, // metres across: what is narrower is gone round close, as a chair is
+  LEVEL = 0.98, // how straight up a top must face for a thing to stand on it
+  ARMS_LENGTH = 0.2; // metres of a top's shorter side: on what is smaller nobody lays an arm
+
+const corner = new Vector3(),
+  edges = [new Vector3(), new Vector3()],
+  corners = [new Vector3(), new Vector3(), new Vector3()];
+
+// The triangles written into a builder since `from`, each as three points in the frame `home` leads to.
+function eachTriangle(builder, from, home, take) {
+  const { positions, indexed } = builder,
+    end = builder.count / 3,
+    give = (a, b, c) => {
+      [a, b, c].forEach((vertex, i) => corners[i].fromArray(positions, vertex * 3).applyMatrix4(home));
+      take(...corners);
+    };
+  let next = from;
+  const plain = to => {
+    for (; next < to; next += 3) give(next, next + 1, next + 2);
+  };
+  for (const { first, end: last, corners: shared } of indexed ?? []) {
+    if (first < from) continue;
+    plain(first);
+    for (let i = 0; i < shared.length; i += 3) give(first + shared[i], first + shared[i + 1], first + shared[i + 2]);
+    next = last;
+  }
+  plain(end);
+}
+
+// How far a thing reaches in its own frame, and between which heights it lets no light by.
+function bulkOf(room, before, home) {
+  const low = new Vector3(Infinity, Infinity, Infinity),
+    high = new Vector3(-Infinity, -Infinity, -Infinity),
+    sides = [new Map(), new Map()], // by the axis they face, square metres in each band of height
+    lids = new Map(); // what faces up, likewise
+  let reach = 0;
+  for (const [surface, builder] of Object.entries(room.B))
+    eachTriangle(builder, before[surface], home, (a, b, c) => {
+      for (const point of [a, b, c]) {
+        low.min(point);
+        high.max(point);
+        reach = Math.max(reach, Math.hypot(point.x, point.z));
+      }
+      const across = edges[0].subVectors(b, a).cross(edges[1].subVectors(c, a)),
+        bottom = Math.min(a.y, b.y, c.y),
+        top = Math.max(a.y, b.y, c.y);
+      if (across.y > 0) lids.set(Math.floor(top / BAND), (lids.get(Math.floor(top / BAND)) ?? 0) + across.y / 2);
+      if (top - bottom < 1e-6) return;
+      [across.x, across.z].forEach((double, axis) => {
+        if (double <= 0) return; // the far side is as full as the near one
+        for (let band = Math.floor(bottom / BAND); band * BAND < top; band++) {
+          const share = (Math.min(top, (band + 1) * BAND) - Math.max(bottom, band * BAND)) / (top - bottom);
+          sides[axis].set(band, (sides[axis].get(band) ?? 0) + (double / 2) * share);
+        }
+      });
+    });
+  const wide = high.x - low.x,
+    deep = high.z - low.z,
+    shut = [];
+  for (let band = Math.floor(low.y / BAND); band * BAND < high.y; band++) {
+    const filled = (axis, long) => (sides[axis].get(band) ?? 0) >= SHUT * BAND * long;
+    if (!filled(0, deep) || !filled(1, wide)) continue;
+    const last = shut.at(-1);
+    if (last && band - last.to <= GAP) last.to = band + 1;
+    else shut.push({ from: band, to: band + 1 });
+  }
+  // rails on all four sides shut nothing in: something must lie across between them
+  const covered = ({ from, to }) => {
+    let square = 0;
+    for (let band = from; band <= to; band++) square += lids.get(band) ?? 0;
+    return square > wide * deep * 0.5;
+  };
+  return {
+    low,
+    high,
+    wide,
+    deep,
+    reach,
+    shut: shut.filter(covered).map(({ from, to }) => [Math.max(low.y, from * BAND), Math.min(high.y, to * BAND)]),
+  };
+}
+
+// Every place named `top` that says how large it is, highest first; one just under another is that one's own underside.
+function topsOf(joints, home) {
+  const tops = Object.values(joints)
+    .flat()
+    .flatMap(({ top }) => top ?? [])
+    .filter(({ at, wide, deep }) => Math.min(wide, deep) > ARMS_LENGTH && at.elements[5] > LEVEL) // a ball on an arm is no top, nor a lid thrown back
+    .map(joint => ({ ...joint, y: corner.setFromMatrixPosition(joint.at).applyMatrix4(home).y }))
+    .sort((a, b) => b.y - a.y);
+  return tops.filter(({ y }, i) => !tops.slice(0, i).some(above => above.y - y < 0.15));
+}
+
+// Whether the way is barred here already: what is raised off the floor stands on what bars it, or on a floor of its own.
+const barred = (room, x, z) =>
+  room.solid.some(it => {
+    const dx = x - it.x,
+      dz = z - it.z;
+    if (it.r) return Math.hypot(dx, dz) < it.r;
+    const c = Math.cos(it.rot ?? 0),
+      s = Math.sin(it.rot ?? 0);
+    return Math.abs(dx * c - dz * s) < it.hx && Math.abs(dx * s + dz * c) < it.hz;
+  });
+
+/**
+ * Sets a thing down in a room.
+ *
+ * @param {object} room The room, as `startRoom` gives it.
+ * @param {string} name Which thing: one of `THINGS`, or one told with `defineKind('thing', ...)`.
+ * @param {object} [options] A word, or a part by its name, as `buildThing` takes them. And:
+ * @param {number} [options.x=0] Metres east of the room's middle, or of the middle of what it stands on; `z` likewise south, `y` up.
+ * @param {number} [options.y=0]
+ * @param {number} [options.z=0]
+ * @param {number} [options.yaw=0] Which way its front looks, radians from south towards east.
+ * @param {number} [options.detail] How coarse it is made, where that is not the room's own `detail`.
+ * @param {import('../assemble.js').Joint} [options.on] What it stands on: a joint of another thing, `table.board.top`.
+ * @param {boolean} [options.bars] Whether it bars a walker's way. A thing large enough to does, if it stands on no other and does not hang.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
+ * @returns {object} The joints of its parts, for `on`.
+ */
+export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ...options } = {}, list) {
+  const at = on ? on.at.clone().multiply(standing(x, y, z, yaw)) : standing(room.O.x + x, y, room.O.z + z, yaw),
+    before = Object.fromEntries(Object.entries(room.B).map(([surface, builder]) => [surface, builder.count / 3])),
+    joints = buildThing(
+      room.B,
+      name,
+      { seed: (Math.round(x * 1301 + y * 709 + z * 797) >>> 0) + 1, detail: room.detail, ...options, at },
+      list,
+    ),
+    home = at.clone().invert(),
+    { low, high, wide, deep, reach, shut } = bulkOf(room, before, home),
+    turn = Math.atan2(at.elements[8], at.elements[10]),
+    foot = at.elements[13],
+    middle = new Vector3((low.x + high.x) / 2, 0, (low.z + high.z) / 2).applyMatrix4(at),
+    broad = Math.max(wide, deep),
+    closed = shut[0]?.[0] < STEPPED_OVER,
+    stands = high.y > STEPPED_OVER && broad > (closed && high.y > HIP_HIGH ? SLIM : KICKED_ASIDE);
+  if (broad > KICKED_ASIDE)
+    for (const [from, to] of shut)
+      room.occluders.push({
+        x: middle.x,
+        y: foot + (from + to) / 2,
+        z: middle.z,
+        hx: wide * 0.48,
+        hy: (to - from) / 2,
+        hz: deep * 0.48,
+        ry: turn,
+      });
+  if (
+    bars ??
+    (!on && (kindOf('thing', name, { builtIn: THINGS, list }).bars ?? (stands && !(y > 0 && barred(room, middle.x, middle.z)))))
+  ) {
+    const round = reach < broad * 0.58 && Math.min(wide, deep) > broad * 0.85;
+    if (round) room.solid.push({ x: middle.x, z: middle.z, r: broad / 2 });
+    else if (broad < BRUSHED_BY && !closed) room.solid.push({ x: middle.x, z: middle.z, r: (wide + deep) * 0.22 });
+    else room.solid.push({ x: middle.x, z: middle.z, hx: wide / 2, hz: deep / 2, rot: turn });
+  }
+  if (!on && high.y > STEPPED_OVER && broad > SLIM)
+    for (const top of topsOf(joints, home)) {
+      const place = corner.setFromMatrixPosition(top.at),
+        solid = shut.find(([from, to]) => top.y > from - BAND && top.y < to + BAND * 2);
+      room.tops?.push(
+        furnitureTop({
+          x: place.x,
+          z: place.z,
+          hx: top.wide / 2,
+          hz: top.deep / 2,
+          turn,
+          top: place.y,
+          under: foot + Math.min(top.y - 0.03, solid?.[0] ?? Infinity),
+        }),
+      );
+    }
+  return joints;
+}

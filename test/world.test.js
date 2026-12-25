@@ -1,0 +1,338 @@
+/** `createWorld`: a world from its data alone, each part off, by option and replaced, and what it says to a wrong option. */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test, { beforeEach } from 'node:test';
+import * as THREE from 'three';
+import { createWorld } from '../rendering/world/world.js';
+import { PAGE_PARTS, WORLD_PARTS } from '../rendering/world/world-parts.js';
+import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
+import { fakePage } from '../tools/fake-page.mjs';
+import { contextOf, crowdsOf } from './world-around.js';
+
+let drawn = 0,
+  frames = [],
+  body;
+const crowds = [];
+const context = () => contextOf(() => drawn++);
+const createCrowds = crowdsOf(people => crowds.push(people));
+const street = {
+  name: 'The valley',
+  seed: 7,
+  roads: [{ name: 'The street', line: [[-50, 0], [50, 0]] }], // prettier-ignore
+  houses: 10,
+  trees: 0,
+  places: [{ name: 'The western hill', x: -190, z: -30 }],
+  context,
+  sky: false,
+  warm: false,
+  workers: false,
+  people: { count: 20, createCrowds },
+};
+const small = { ...street, title: false, land: { size: 160 }, houses: 2, people: { count: 2, createCrowds } }; // quick to make, many times
+const run = count => {
+  for (let i = 0; i < count; i++) frames.splice(0).forEach(work => work(100 + 16 * i));
+};
+
+beforeEach(() => {
+  const page = fakePage();
+  body = page.document.body;
+  drawn = 0;
+  frames = [];
+  crowds.length = 0;
+  Object.assign(globalThis, page, { devicePixelRatio: 1, requestAnimationFrame: work => frames.push(work), cancelAnimationFrame() {} });
+});
+
+test('a street of ten houses and twenty people from its data alone', async () => {
+  const world = await createWorld({ ...street, title: false });
+  assert.equal(world.homes.length, 10);
+  assert.equal(world.people.people.length, 20);
+  assert.ok(
+    world.homes.every(({ x, z, y }) => Math.abs(y + 0.15 - world.ground(x, z)) < 1.5),
+    'each stands on the ground',
+  );
+  assert.equal(world.visitor.going(), 'walk');
+  run(4);
+  assert.equal(drawn, 3, 'the first frame marks the time, the others are drawn');
+  for (const part of ['map', 'search', 'controls', 'guide', 'buttons', 'sound']) assert.ok(world[part], part);
+  await world.search.go(world.search.entries.find(({ name }) => name === 'The western hill'));
+  assert.equal(world.visitor.going(), 'fly');
+  world.dispose();
+  assert.equal(world.worldGroup.children.length, 0);
+});
+
+test('who enters while the world is made sees the title until the first picture is there', async () => {
+  const world = await createWorld(street),
+    entered = world.title.choose('Enter');
+  await new Promise(resolve => setTimeout(resolve, 5));
+  assert.equal(world.title.isOpen(), true, 'the title went before a picture');
+  run(9);
+  assert.equal(await entered, true);
+  assert.equal(drawn, 3);
+});
+
+test('behind its title the world is made at once, draws a few frames and waits', async () => {
+  const world = await createWorld(street);
+  run(9);
+  assert.equal(drawn, 3);
+  assert.equal(world.page.element.hidden, true);
+  assert.equal(world.visitor.going(), null);
+  assert.equal(await world.title.choose('Enter'), true);
+  assert.equal(world.page.element.hidden, false);
+  assert.equal(world.visitor.going(), 'walk');
+  run(3);
+  assert.ok(drawn > 3);
+});
+
+test('each part can be left out', async () => {
+  const off = Object.fromEntries(
+    Object.keys(WORLD_PARTS)
+      .filter(part => part !== 'context' && part !== 'land')
+      .map(part => [part, false]),
+  );
+  const world = await createWorld({ ...street, ...off });
+  for (const part of Object.keys(off)) assert.equal(world[part], null, part);
+  run(3);
+  assert.equal(drawn, 2);
+  for (const part of Object.keys(off).filter(name => name !== 'people' && !['sky', 'warm', 'workers', 'title'].includes(name))) {
+    const one = await createWorld({ ...small, [part]: false });
+    assert.equal(one[part], null, part);
+    one.dispose();
+  }
+});
+
+test('each part of the page and the visitor can be another', async () => {
+  for (const part of [...PAGE_PARTS, 'visitor', 'sound', 'trees']) {
+    let told = null;
+    const mine = { mine: part, dispose() {} },
+      world = await createWorld({ ...small, [part]: options => ((told = options), { ...mine, update() {} }) });
+    assert.equal(world[part].mine, part);
+    assert.equal(typeof told, 'object', part);
+    world.dispose();
+  }
+});
+
+test('the author adds what is the world’s own, and is told of each frame', async () => {
+  const seen = [];
+  const world = await createWorld({
+    ...street,
+    title: false,
+    land: { size: 400, hills: 0 },
+    start: { x: 3, z: 4, look: [0, 0] },
+    build: ({ worldGroup, ground }) => void worldGroup.add(new THREE.Group()) ?? seen.push(ground(0, 0)),
+    onFrame: (seconds, { name }) => seen.push(name),
+  });
+  assert.equal(world.land.size, 400);
+  assert.deepEqual([world.camera.position.x, world.camera.position.y.toFixed(1), world.camera.position.z], [3, '1.7', 4]);
+  run(2);
+  assert.deepEqual(seen, [0, 'The valley']);
+});
+
+test('trees keep off what the visitor sees first, and the author’s rule adds to that', async () => {
+  const world = await createWorld({
+      ...street,
+      title: false,
+      houses: 2,
+      people: false,
+      trees: { count: 300, clearAt: x => x < 150 },
+      start: { x: -80, z: 60, look: [0, 60] },
+    }),
+    { places } = world.trees;
+  assert.ok(places.length > 50);
+  assert.ok(
+    places.every(({ x, z }) => x < 150 && (Math.abs(x) > 50 || Math.abs(z) > 5) && Math.hypot(x + 80, z - 60) > 10),
+    'off the road and the start, and where the author said',
+  );
+  assert.ok(!places.some(({ x, z }) => x > -80 && x < -40 && Math.abs(z - 60) < 4), 'none in the first view');
+  world.dispose();
+});
+
+test('a road that leads nowhere is worn away at its end, and one that meets another goes on into it', async () => {
+  const world = await createWorld({
+      ...small,
+      ...{ houses: 0, people: false },
+      roads: [{ line: [[-50, 0], [0, 0]] }, { line: [[0, -40], [0, 40]] }], // prettier-ignore
+    }),
+    [mill] = world.worldGroup.children.filter(({ geometry }) => geometry?.getAttribute('road')),
+    held = mill.geometry.getAttribute('color'),
+    middle = i => held.getW(i * across + (across >> 1)),
+    across = 1 + [...Array(held.count).keys()].findIndex(i => mill.geometry.getAttribute('road').getY(i + 1) > 0);
+  assert.ok(middle(0) < 0.1 && middle(held.count / across - 1) === 1);
+  world.dispose();
+});
+
+test('the small map dims with the day, and the open one lies on the place', async () => {
+  const world = await createWorld({ ...small, start: { x: -58, z: 2 } }),
+    { map } = world;
+  map.setDay(0);
+  assert.equal(map.elements.mini.style.filter, 'brightness(0.45)');
+  map.open();
+  assert.deepEqual([map.state.cx, map.state.cz], [0, 0]);
+  const { size } = world.land,
+    shown = size / map.state.zoom;
+  assert.ok(shown >= 100 && shown <= size, `${shown} m of a street of 100`);
+  world.dispose();
+});
+
+test('who begins on the wing begins over the ground', async () => {
+  const world = await createWorld({ ...small, start: { x: 3, z: 4, look: [0, 0], fly: true, up: 9 } });
+  assert.equal(world.visitor.going(), 'fly');
+  assert.ok(world.camera.position.y > 8);
+  world.dispose();
+});
+
+test('a row may name a house or a people of the world’s own, which the search finds and another world does not know', async () => {
+  const built = [],
+    kinds = createKindList(),
+    form = (kit, house, spec, options, houses) => void built.push(spec) ?? houses.forms.flat(kit, house, spec, options);
+  defineKind('house', 'mine', { title: 'Pointed house', form }, { list: kinds });
+  defineKind('people', 'dyers', { title: 'Dyers', also: ['guild'], looks: ['apron'] }, { list: kinds });
+  const rows = { houses: [{ x: 4, z: 12, form: 'mine' }], people: { list: [{ x: 9, z: 3, kind: 'dyers' }], createCrowds } }, // prettier-ignore
+    world = await createWorld({
+      ...small,
+      ...rows,
+      kinds,
+    });
+  assert.deepEqual([built.length, built[0].x, world.homes[0].form], [1, 4, 'mine']);
+  assert.ok(world.spaces.overhead.ground(4, 12, Infinity) > 3, 'one stands on its roof');
+  const found = title => world.search.entries.find(({ name }) => name === title);
+  assert.deepEqual(found('Pointed house').spots, [{ x: 4, z: 12 }]);
+  assert.deepEqual([found('Dyers').spots, found('Dyers').aliases], [[{ x: 9, z: 3 }], ['guild']]);
+  assert.equal(crowds[0][0].ax, 9);
+  world.dispose();
+  await assert.rejects(createWorld({ ...small, houses: rows.houses }), /houses\[0\] has the form "mine", which is not one of: gable, hip/);
+  await assert.rejects(createWorld({ ...small, people: rows.people }), /people\[0\] has the kind "dyers", which is not one of: city/);
+  await assert.rejects(createWorld({ ...small, people: { kind: 'dyer' }, kinds }), /There is no people "dyer". Did you mean "dyers"/);
+  await assert.rejects(createWorld({ ...small, kinds: { house: {} } }), /kinds is a list of createKindList\(\)/);
+});
+
+test('one person of the data stands among many, and the search finds them by name', async () => {
+  const world = await createWorld({
+    ...small,
+    people: { list: [{ name: 'The smith', x: 4, z: 8, hair: 0x2a5fd0, build: 1.2 }], count: 5, createCrowds },
+  });
+  assert.equal(world.people.people.length, 6);
+  assert.deepEqual([crowds.length, crowds[0][0].ax, crowds[0][0].az], [2, 4, 8]);
+  assert.equal(world.search.entries.find(({ name }) => name === 'The smith').kind, 'Person');
+  world.dispose();
+});
+
+test('a film takes the camera and gives it back', async () => {
+  const world = await createWorld({
+    ...street,
+    title: false,
+    films: [{ name: 'Morning', x: 0, z: 0, camera: [[0, -60, 30, 20, 0, 3, 0], [0.05, 40, 30, 12, 0, 3, 0]], lines: [[0, 1, 'The street wakes.']] }], // prettier-ignore
+  });
+  run(2);
+  const was = world.camera.position.clone(),
+    over = world.films.play('Morning');
+  await new Promise(done => setTimeout(done, 480));
+  run(2);
+  assert.equal(world.films.isPlaying(), true);
+  assert.equal(world.page.element.hidden, true);
+  assert.ok(world.camera.position.distanceTo(was) > 5);
+  run(6);
+  await over;
+  assert.equal(world.page.element.hidden, false);
+  assert.ok(world.camera.position.distanceTo(was) < 1e-6);
+  await assert.rejects(world.films.play('Evening'), /there is no film "Evening", only: Morning/);
+});
+
+test('a wrong option is told in one line, before anything is made', async () => {
+  const wrong = async (options, message) => {
+    await assert.rejects(createWorld({ ...street, ...options }), error => {
+      assert.match(error.message, message);
+      assert.doesNotMatch(error.message, /\n/);
+      return true;
+    });
+    assert.equal(body.children.length, 0, 'nothing stands on the page');
+  };
+  await wrong({ hous: 3 }, /createWorld: there is no option "hous", only: name, seed/);
+  await wrong({ sky: { our: 3 } }, /createWorld, sky: there is no option "our"/);
+  await wrong({ map: { mimi: true } }, /createWorld, map: there is no option "mimi"/);
+  await wrong({ people: 'many' }, /createWorld: people is false, true, its options or a function/);
+  await wrong({ land: false }, /createWorld: a world has a land/);
+  await wrong({ places: [{ name: 'Hill', x: 0 }] }, /createWorld: places\[0\] \("Hill"\) has no number z/);
+  await wrong({ start: { x: 0, z: 0, look: [1] } }, /createWorld: start looks at a point/);
+  await wrong({ start: { x: 0, z: 0, up: 5 } }, /start.up is how high one begins who flies/);
+  // rows of data: a field that is not there, and one that holds what it may not
+  const line = [[-50, 0], [50, 0]]; // prettier-ignore
+  await wrong(
+    { roads: [{ line: [[0, 0]] }] },
+    /createWorld: roads\[0\] has no line of two points or more, \[\[x, z\], \.\.\.\] \(it is \[\[0,0\]\]\)/,
+  );
+  await wrong(
+    { roads: [{ name: 'Mill road', line, of: 'cobbles' }] },
+    /roads\[0\] \("Mill road"\): there is no field "of", only: line, name, width, surface/,
+  );
+  await wrong(
+    { houses: [{ x: 0, z: 9, stories: 3 }] },
+    /createWorld: houses\[0\]: there is no field "stories" \(did you mean "storeys"\?\), only: x, z/,
+  );
+  await wrong(
+    { places: [{ name: 'Hill', x: 0, z: 0, dsec: 'High.' }] },
+    /places\[0\] \("Hill"\): there is no field "dsec" \(did you mean "desc"\?\)/,
+  );
+  await wrong({ people: [{ x: 0, z: 0, hiar: 1 }] }, /createWorld: people\[0\]: there is no field "hiar" \(did you mean "hair"\?\)/);
+});
+
+test('machines from rows: they work by the hour, one finds them, and nothing grows or stands in them', async () => {
+  const machines = [
+      { kind: 'gate', x: 20, z: 30, name: 'The mill gate' },
+      { kind: 'jibCrane', x: -20, z: 30, works: null, state: { haul: 1 } },
+    ],
+    world = await createWorld({ ...small, machines });
+  const [gate, crane] = world.machines.machines;
+  assert.deepEqual([gate.name, crane.name], ['The mill gate', 'Jib crane']);
+  assert.ok(Math.abs(gate.y - world.ground(20, 30)) < 1e-6);
+  assert.ok(world.search.entries.some(({ name, kind }) => name === 'The mill gate' && kind === 'Machine'));
+  run(4);
+  assert.equal(gate.state.open, 1, 'noon where there is no sky');
+  assert.ok(world.spaces.overheads.length > 0);
+  world.dispose();
+  assert.equal(world.worldGroup.children.length, 0);
+  await assert.rejects(createWorld({ ...small, machines: [{ kind: 'gate', x: 0 }] }), /machines\[0\] has no number z/);
+  await assert.rejects(createWorld({ ...small, machines: [{ kind: 'gate', x: 0, z: 0, works: 3 }] }), /has no works: a function/);
+  assert.equal((await createWorld(small)).machines, null);
+});
+
+test('the options told of each part are those its module takes', () => {
+  const from = {
+      houses: ['geometry/towns/home-rows', 'rendering/world/world-homes'],
+      map: ['rendering/maps/world-map'],
+      context: ['rendering/gpu/context'],
+    },
+    folders = ['rendering', 'runtime', 'motion', 'geometry'];
+  const index = folders.map(folder => readFileSync(new URL(`../${folder}/index.js`, import.meta.url), 'utf8')).join('\n');
+  for (const [part, { call, options }] of Object.entries(WORLD_PARTS)) {
+    const files = from[part] ?? [fileOf(call, folders, index)],
+      source = files.map(file => readFileSync(new URL(`../${file}.js`, import.meta.url), 'utf8')).join('\n');
+    for (const option of options)
+      assert.match(source, new RegExp(`options\\.${option}\\b|\\b${option}( = |,|:)`), `${part}: ${call} takes no ${option}`);
+  }
+});
+function fileOf(call, folders) {
+  const names = {
+    createWorldWorkers: 'rendering/world/world-workers',
+    createWorldLand: 'rendering/world/world-land',
+    standWorldMachines: 'rendering/world/world-machines',
+    standWorldLamps: 'rendering/world/world-lamps',
+    standWorldTrees: 'rendering/world/world-trees',
+    standWorldPeople: 'rendering/world/world-people',
+    createWorldSky: 'rendering/world/world-sky',
+    createWorldPicture: 'rendering/world/world-picture',
+    createWorldQuality: 'rendering/world/world-quality',
+    createWorldFilms: 'rendering/world/world-films',
+    createShaderWarmup: 'rendering/loading/shader-warmup',
+    createWalkAndFly: 'motion/walk-and-fly',
+    createWorldSound: 'runtime/sound/world-sound',
+    createTitlePage: 'runtime/loading/title-page',
+    createWorldSearch: 'runtime/search/world-search-page',
+    createWorldWiki: 'runtime/wiki/world-wiki',
+    createSettings: 'runtime/pages/settings-panel',
+    createControlsPanel: 'runtime/pages/key-guide',
+    createKeyGuide: 'runtime/pages/key-guide',
+    createPageButtons: 'runtime/pages/page-buttons',
+  };
+  assert.ok(names[call], call);
+  return names[call];
+}

@@ -1,0 +1,26 @@
+/**
+ * Tells the browser which modules a part of the page will want, so that they load side by side and not one after another.
+ * @module
+ */
+
+/**
+ * Preload dependency URLs once per loader, relative to the caller's module.
+ *
+ * @param {string} base The address the files are relative to (`import.meta.url`).
+ * @param {Document} [document=globalThis.document] The page the links are added to.
+ * @returns {(files: string[]) => void} Asks for the files; one asked for before is not asked for again.
+ */
+export function createModulePreloader(base, document = globalThis.document) {
+  const requested = new Set();
+  return files => {
+    for (const file of files) {
+      const url = new URL(file, base).href;
+      if (requested.has(url)) continue;
+      const link = document.createElement('link');
+      link.rel = 'modulepreload';
+      link.href = url;
+      document.head.appendChild(link);
+      requested.add(url);
+    }
+  };
+}

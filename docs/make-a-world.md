@@ -1,0 +1,378 @@
+---
+title: Make a world
+---
+
+# Make a world
+
+From an empty folder to a small place that is walked and flown through: a green valley, a street of ten houses, twenty people about their day, a sky with day, night and weather, a map, a search and a title page. One command lays it as a few short files. From there you change what is yours, and need no file of the engine's source.
+
+The files below are the ones that command lays, and every other piece of code here is run by the engine's tests, so what you read works.
+
+## What you bring
+
+| You say                                             | As                                                                   |
+| --------------------------------------------------- | -------------------------------------------------------------------- |
+| what the land is like                               | how high its hills are, or a function that gives the height anywhere |
+| what stands where                                   | a list: a house is a place on the ground, and more if you like       |
+| who is about                                        | how many, or each of them                                            |
+| what it is called, what its places are, their texts | plain words                                                          |
+
+Everything else has a default. One **seed** decides whatever you leave to chance: the same seed gives the same world on every visit.
+
+Lengths are metres, angles radians. Y is up, north is `-z`. A colour is `0xrrggbb`.
+
+## 1. Lay it
+
+```sh
+npx roamwright new my-world
+cd my-world
+npm install
+npm start
+```
+
+Open `http://localhost:8000/`. W, A, S and D set off, the mouse looks, F changes between walking and flying; K tells the rest of the keys. `npm start -- 9050` serves on another port. It needs Python 3; any other server of plain files does as well, for nothing has to be built.
+
+## 2. The files
+
+`place.js` is the place, as data. This is the file to change.
+
+```js
+/** What this place is: change any of it and load the page again. Lengths are metres, north is -z. */
+
+/** On its title page and over its map. */
+export const name = 'The valley';
+/** Decides all that is left to chance: another number, another valley. */
+export const seed = 7;
+
+/** The ways through it, each along the points of its line. */
+export const roads = [
+  {
+    name: 'The street',
+    line: [
+      [-50, 0],
+      [50, 0],
+    ],
+  },
+];
+
+/** Where each house stands. It may say more of itself: storeys, w, d, form, style, wall, roof ... */
+export const houses = [-36, -18, 0, 18, 36].flatMap(x => [
+  { x, z: -11 },
+  { x, z: 11 },
+]);
+
+/** How many walk about. */
+export const people = 20;
+
+/** What else has a name, for the map and the search. */
+export const places = [{ name: 'The western hill', x: -190, z: -30, kind: 'landmark', desc: 'From here the whole valley is seen.' }];
+
+/** Where a visitor begins, and what they look at. On the wing instead: `fly: true, up: 12`. */
+export const start = { x: -58, z: 2, look: [0, 0] };
+```
+
+`world.js` makes it a world.
+
+```js
+/** Makes the place of `place.js` a world to walk and fly through. */
+import { createWorld } from 'roamwright';
+import * as place from './place.js';
+
+const world = await createWorld({ ...place, sky: { hour: 9.5, dayMinutes: 33 } });
+
+window.world = world; // to try things from the browser's console: world.sky.setHour(21)
+```
+
+`index.html` is all the page there is. The import map tells the browser where the two packages lie.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The valley</title>
+    <meta name="description" content="A small place to walk through and fly over: a street, houses, trees and people." />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/",
+          "roamwright": "./node_modules/roamwright/index.js",
+          "roamwright/": "./node_modules/roamwright/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <noscript><h1>The valley</h1></noscript>
+    <script type="module" src="./world.js"></script>
+  </body>
+</html>
+```
+
+Whatever `place.js` exports goes into `createWorld` as an option. A helper for the data stays unexported, and what your own code needs besides goes into a file of its own or is taken out first: `const { myOwn, ...data } = place`.
+
+The fourth is `package.json`, which names the two packages. That is the whole of it: `createWorld` brings the land, the houses, the trees, the people, the sky, the visitor, the sound and the page, and all that keeps it fast on a desk and on a phone.
+
+## 3. Change the place
+
+Each part of the world is an option by its name. Leave it out and it is the engine's own; give it an object and its options change.
+
+**The land** is a valley, level where the roads and the houses are. `hills` says how high it rises round them, `sea` puts water at a height. For a land of your own, `heightAt` gives the ground's height at any point, and everything stands on it.
+
+```js
+await createWorld({
+  ...place,
+  land: { size: 1200, sea: -2, heightAt: (x, z) => 24 * Math.exp(-(x * x + z * z) / 90000) - 6 },
+  trees: { count: 900, kinds: ['olive', 'cypress', 'pine'] },
+});
+```
+
+The kinds of trees, and all other options of each part, are in the [lists](catalogue/lists.md). Rivers, cliffs and coasts are cut into a height function by the modules under "ground" in the [catalogue](catalogue/place.md); [From map data to a world](map-data.md) begins with a real place's heights.
+
+**The roads** are lines of two points or more, `width` metres wide, of `earth` or of `cobbles`. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).
+
+```js
+await createWorld({
+  ...place,
+  roads: [
+    { name: 'High Street', width: 7, surface: 'cobbles', line: [[-60, 0], [0, 4], [60, 0]] }, // prettier-ignore
+    { name: 'Mill Lane', width: 3, line: [[0, 4], [6, 70]] }, // prettier-ignore
+  ],
+  houses: [
+    { x: -20, z: -12, storeys: 3, form: 'hip', style: 'stone' },
+    { x: 24, z: -14, w: 14, d: 10, form: 'courtyard', wall: 0xe4d9c0 },
+    { x: 18, z: 60, storeys: 1, roof: 0x5c686a },
+  ],
+  people: { count: 30, clothes: [0x8c4b3a, 0x4c6c7c, 0xa88b5a] },
+});
+```
+
+**A kind of house of your own** is told once, with `defineKind`, and any row then names it as its `form`. Its own `form` is one of the engine's, or a function that builds one house: `spec` is its row with all that was left out, metres from the middle of its foot. The function may begin with one of the engine's forms and add to it. `kit` has a builder for each material (`wall`, `wood`, `stone`, `roof` ...) that takes a geometry, a color of red, green and blue from 0 to 1, and a matrix. The house then stands on the map, is solid, lights its windows like the others, and the search finds it by its `title`.
+
+```js
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+import { ConeGeometry, Matrix4 } from 'three';
+
+defineKind('house', 'pointed', {
+  title: 'Pointed house',
+  form(kit, house, spec, options, houses) {
+    houses.forms.flat(kit, house, spec, options);
+    const roof = new ConeGeometry(1, 1, 4).rotateY(Math.PI / 4),
+      lie = new Matrix4().makeScale(spec.w * 0.78, 5, spec.d * 0.78).setPosition(0, spec.h + 2.5, 0);
+    kit.roof.add(roof, [0.12, 0.42, 0.33], lie);
+  },
+});
+
+await createWorld({
+  ...place,
+  houses: [
+    { x: -20, z: -12, form: 'pointed' },
+    { x: 0, z: -12 },
+  ],
+});
+```
+
+A house can also be put together from walls and roofs that are there, with a `recipe` in place of `form`: [Make a house of your own](make-a-house.md).
+
+A house looks at the nearest road unless `rot` turns it. Trees keep off the roads, the houses and what a visitor sees first; a `clearAt: (x, z) => ...` of your own in `trees` adds to that.
+
+**Machines** work by themselves: `machines: [{ kind: 'jibCrane', x: 6, z: -12 }, { kind: 'gate', x: 0, z: 40 }]` stands a crane that lifts its load and swings it round, and a gate that opens at six and shuts at eight. One walks through it only while it is open. [Make a machine](make-a-machine.md#what-turns-lifts-and-opens) has the kinds there are, how to change one, and how to make your own.
+
+**Street lamps** come with `lamps: true`: they stand along the roads, on one side and the other, are lit at dusk, and their light falls on the ground, the houses and the people. `lamps: [{ x: 4, z: -3 }, ...]` stands them where you say; `lamps: { every: 30, color: 0xffd9a0, reach: 18 }` changes them, a `list` among it. What you add in `build` takes their light too, and `world.lamps.shineOn(mesh)` gives it to what comes later.
+
+**The people** are a number, or a row each, or both: `list` tells of those you know by name, `count` how many more walk about. A row needs `x` and `z`. `look` is what they wear and how their hair is cut ([the looks there are](catalogue/lists.md#looks-of-people)), `skin`, `hair` and `clothes` are colors, `build` is how broad and `size` how tall, 1 for most. Who has a `walk` goes to its points and back; the others stand, turned by `rot`. The search finds whoever has a `name`.
+
+```js
+await createWorld({
+  ...place,
+  people: {
+    count: 24,
+    list: [
+      { name: 'The smith', x: 6, z: -4, rot: 1.6, look: 'apron', skin: 0x8a5a3c, hair: 0x2a5fd0, clothes: 0x46525c, build: 1.2 },
+      { name: 'The water carrier', x: -30, z: 2, look: 'basket', walk: [[10, 2], [24, 1]] }, // prettier-ignore
+    ],
+  },
+});
+```
+
+**A people of your own** is told in the same way, and a person's `kind` names it; `kind` beside `count` makes all the others of it. Its row says what they wear, how they are built and how they walk; what a person's own row says comes before it.
+
+```js
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('people', 'tanners', {
+  title: 'Tanners', // the search leads to each of them in turn
+  looks: ['apron', 'cap', 'basket'],
+  look: { hands: { skin: 0x5a3a22 } }, // brown hands, whatever each of them wears
+  pace: 0.8,
+});
+
+await createWorld({
+  ...place,
+  people: {
+    count: 24,
+    list: [
+      { name: 'The master tanner', kind: 'tanners', x: 6, z: -4, hair: 0x8a8f96 },
+      { kind: 'tanners', x: 8, z: -3, rot: 1.6 },
+    ],
+  },
+});
+```
+
+The other families, tools and creatures among them, are in [Make a new kind](make-a-new-kind.md). Two worlds on one page keep a list each: `createKindList()` makes one, `defineKind(..., { list })` tells it, and `createWorld` takes it as `kinds`.
+
+**The sky** opens at an hour and lasts a day of so many minutes; `dayMinutes: 0` lets the hour stand still, `weather: false` keeps the sky clear. **A film** is rows too: the seconds, where the camera is and what it looks at, from the film's own place.
+
+```js
+const world = await createWorld({
+  ...place,
+  sky: { hour: 17, dayMinutes: 0, weather: false },
+  films: [
+    {
+      name: 'Evening in the street',
+      x: 0,
+      z: 0,
+      camera: [
+        [0, -60, 14, 20, 0, 3, 0],
+        [9, 40, 6, 12, 0, 3, 0],
+      ],
+      lines: [[1, 8, 'The lamps are lit before the last of the light has gone.']],
+    },
+  ],
+});
+world.sky.setHour(21); // it is night, and the windows glow
+```
+
+A name, an option or a field of a row that is not there is told in one line, with what there is instead.
+
+## 4. Change the page
+
+The page comes with a title, a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys. What you add stands beside what is there.
+
+```js
+let lanterns = true;
+await createWorld({
+  ...place,
+  title: { over: 'A walk through', sub: 'Ten houses and a hill' },
+  settings: { rows: [{ name: 'Lanterns', kind: 'switch', get: () => lanterns, set: on => (lanterns = on) }] },
+  map: { key: 'Tab', mini: false },
+  guide: false,
+  words: { enter: 'Come in' },
+});
+```
+
+**A wiki** is its kinds of articles and the articles. Its button and `I` open it, the search finds what it tells of, and an article called as a place or a person of the world leads there; the map then says "Read about it". `place` names another place, or `{ x, z }`. Nothing of it is fetched before somebody opens it. [Make a wiki](make-a-wiki.md) tells what else an article may hold.
+
+```js
+await createWorld({
+  ...place,
+  wiki: {
+    kinds: [
+      { id: 'place', name: 'Place', plural: 'Places' },
+      { id: 'person', name: 'Person', plural: 'People', faces: true },
+    ],
+    articles: [
+      { name: 'The western hill', kind: 'place', lede: 'Sheep graze here all summer.', text: '[[Ada Moss]] counts them every evening.' },
+      { name: 'Ada Moss', kind: 'person', lede: 'Shepherd.', place: 'The western hill' },
+    ],
+  },
+});
+```
+
+`rows` puts more under an article: a [family tree, a timeline, a chart](draw-a-graph.md#in-a-wiki) or a small map of where it is, on the land that the world's own map has painted.
+
+```js
+import { placeMapFigure } from 'roamwright/rendering/maps/place-map.js';
+
+const world = await createWorld({
+  ...place,
+  wiki: {
+    kinds: [{ id: 'place', name: 'Place', plural: 'Places' }],
+    articles: [{ name: 'The western hill', kind: 'place', lede: 'Sheep graze here all summer.' }],
+    rows: ({ name, place }) => [place && { name: 'Where it is', ...placeMapFigure({ land: () => world.map.state.land, chosen: name }) }],
+  },
+});
+```
+
+Its colours and letters are the page's to say, in CSS:
+
+```css
+:root {
+  --rw-accent: #ffd577;
+  --rw-paper: rgba(28, 20, 12, 0.92);
+  --rw-display: 'Avenir Next', sans-serif;
+}
+```
+
+[All of them](catalogue/lists.md#colors-and-letters-of-the-page), with what each is for.
+
+## 5. Add what is your own
+
+`build` is called once the rest stands and before anybody sees it, `onFrame` once a frame. What you add to `worldGroup` is drawn, lit and shadowed like the rest.
+
+```js
+import * as THREE from 'three';
+
+const stone = new THREE.MeshStandardMaterial({ color: 0x8d8a80, roughness: 0.9 }),
+  iron = new THREE.MeshStandardMaterial({ color: 0x2f3336, roughness: 0.5, metalness: 0.8 }),
+  vane = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.3, 0.04), iron);
+
+await createWorld({
+  ...place,
+  build({ worldGroup, ground, spaces }) {
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.1, 1.2, 24), stone);
+    well.position.set(9, ground(9, 5) + 0.4, 5);
+    vane.position.set(9, ground(9, 5) + 4, 5);
+    for (const mesh of [well, vane]) mesh.castShadow = mesh.receiveShadow = true;
+    worldGroup.add(well, vane);
+    spaces.addCircle(spaces.worldSpace, 9, 5, 1.1); // nobody walks through it
+  },
+  onFrame(seconds, world) {
+    vane.rotation.y += seconds * (world.sky.env.rain ? 2 : 0.4);
+  },
+});
+```
+
+People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
+
+## 6. Leave a part out, or make it yourself
+
+`false` leaves a part out. A function makes another in its stead, from what the engine's own would have been given. `WORLD_PARTS` (`rendering/world/world-parts.js`) lists every part, the options it takes and the call that makes it, so that each can be had without the whole.
+
+```js
+import { createWorldLand } from 'roamwright/rendering/world/world-land.js';
+
+await createWorld({
+  ...place,
+  trees: false,
+  sound: false,
+  land(given) {
+    const land = createWorldLand({ ...given, hills: 30 });
+    land.mesh.receiveShadow = true;
+    return land;
+  },
+});
+```
+
+`world.dispose()` ends it all and gives the memory back.
+
+## Where to go from here
+
+- **What the data may hold:** [every field, option and name](catalogue/lists.md), in lists.
+- **More of what is there:** the catalogue by level: [matter and motion](catalogue/matter.md), [parts](catalogue/part.md), [wholes](catalogue/whole.md), [groups and places](catalogue/place.md), [a world](catalogue/world.md), [a page](catalogue/page.md). Each line begins with what you need it for.
+- **What is told of it:** [Make a wiki](make-a-wiki.md): its people, places and things as articles that link to each other and lead to their place. [Draw a graph](draw-a-graph.md): what is between them, to walk through, and family trees, timelines, charts and small maps of the same.
+- **Kinds of your own:** [Make a new kind](make-a-new-kind.md), [Make a new people](make-a-new-people.md), and "Levels, and how a component is used" and "How to extend a kit" in [How Roamwright is put together](architecture.md).
+- **Tests of your own page:** `fakePage` (`roamwright/tools/fake-page.mjs`) is a page that stands in for the browser's in Node: give it to a component as its `host`, press its buttons and read what stands there.
+- **A real place:** [From map data to a world](map-data.md).
+- **A town of today,** with cars, trams and a river: `examples/modern-town.js`. **A harbour with herds and ships:** `examples/small-world.js`.
+
+## How much you write
+
+For this small place (ten houses, a street, twenty people, day and night, and a title, a map and a search to go with it):
+
+|                                                      | Lines you write |   Files |
+| ---------------------------------------------------- | --------------: | ------: |
+| This guide: the files as they are laid, data and all |              66 |       4 |
+| The goal                                             |       up to 150 | up to 5 |

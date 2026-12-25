@@ -1,0 +1,88 @@
+/**
+ * What a small world sounds like: wind that grows with height, the sea at its shore, rain, talk among the houses by day, songbirds in the
+ * open, crickets and an owl at night, and the visitor's own steps. It is `createSoundscape` with those rules in it.
+ *
+ * ```js
+ * const sound = createWorldSound({ camera, groundAt, air: sky.env, player: visitor.player, homes });
+ * sound.mute(false); // in the visitor's own click
+ * sound.update(1 / 60); // each frame
+ * ```
+ *
+ * @level world
+ * @need sound: wind, sea, rain, birds, talk and steps
+ * @module
+ */
+import { clamp, sstep } from '../../math/numbers/scalar.js';
+import { createSoundscape } from './soundscape.js';
+
+const HIGH = 120, // metres up, where only the wind is left
+  TOWN = 70, // metres from a house within which its street is heard
+  SHORE = [1.5, 14]; // metres the ground stands over the sea where the surf is heard fully, and no more
+
+/**
+ * @param {object} options
+ * @param {{ position: { x: number, y: number, z: number }, matrixWorld: { elements: ArrayLike<number> } }} options.camera The ears.
+ * @param {(x: number, z: number) => number} options.groundAt
+ * @param {{ day: number, rain: number, gust?: number }} options.air The sky's state (`createWorldSky`): how much day it is and how much it rains.
+ * @param {{ grounded: boolean, vx: number, vz: number } | null} [options.player=null] The visitor (`createWalkAndFly`), whose steps are heard.
+ * @param {{ x: number, z: number }[]} [options.homes=[]] Where people live.
+ * @param {number | null} [options.seaLevel=null] Height of the sea, metres.
+ * @param {(x: number, z: number) => string} [options.surfaceAt] What a foot falls on there, a name `footstep` knows; earth unless given.
+ * @param {(sound: object, about: { low: number, town: number, day: number, dry: number }) => void} [options.also] More of the place's own, four
+ *   times a second: `low` 1 on the ground and 0 high up, `town` how near the houses are, `dry` 0 in the rain.
+ * @param {object} [options.soundscape] More for `createSoundscape`.
+ * @returns {object} The soundscape, silent until `mute(false)`; `update(seconds)`, once a frame.
+ */
+export function createWorldSound({
+  camera,
+  groundAt,
+  air,
+  player = null,
+  homes = [],
+  seaLevel = null,
+  surfaceAt = () => 'earth',
+  also = () => {},
+  soundscape = {},
+}) {
+  const about = { low: 1, town: 0, day: 1, dry: 1 };
+
+  function soundOfThePlace(sound, now) {
+    const { x, y, z } = camera.position,
+      ground = groundAt(x, z),
+      up = clamp((y - ground) / HIGH, 0, 1),
+      gust = air.gust ?? 0,
+      { random } = sound;
+    let near = Infinity;
+    for (const home of homes) near = Math.min(near, Math.hypot(home.x - x, home.z - z));
+    about.low = 1 - up;
+    about.town = clamp(1 - near / TOWN, 0, 1) * about.low;
+    about.day = air.day;
+    about.dry = 1 - air.rain;
+    const { low, town, day, dry } = about,
+      shore = seaLevel === null ? 0 : low * sstep(SHORE[1], SHORE[0], ground - seaLevel);
+    sound.bedTo('wind', 0.03 + 0.07 * up + 0.04 * gust * gust, 1.2, now);
+    sound.bedFilterTo('wind', 260 + 420 * up + 180 * gust, 1.5, now);
+    sound.bedTo('water', 0.22 * shore, 0.5, now);
+    sound.bedTo('rain', 0.9 * air.rain * (0.45 + 0.55 * low), 0.8, now);
+    sound.bedTo('crowd', 0.05 * town * day, 0.6, now);
+    sound.bedTo('talk', 0.03 * town * day, 0.5, now);
+    if (low > 0.2) {
+      if (shore > 0.3 && random() < 0.04 * day * dry) sound.around(20, 60, 14, () => sound.gull(low));
+      if (random() < 0.05 * day * dry) sound.around(8, 35, 4, () => sound.song(0.9 * low));
+      if (town < 0.5 && random() < 0.4 * (1 - day) * dry) sound.around(3, 14, 0, () => sound.crickets(low));
+      if (day < 0.4 && random() < 0.006 * dry) sound.around(25, 70, 6, () => sound.hoot(1.6 * low));
+      if (town > 0.3 && random() < 0.008 * day) sound.around(15, 45, 1, () => sound.hammer(0.9 * low));
+    }
+    also(sound, about);
+  }
+
+  return createSoundscape({
+    listenerAt: () => camera.position,
+    listenerMatrix: () => camera.matrixWorld.elements,
+    groundAt,
+    walkingSpeed: () => (player?.grounded ? Math.hypot(player.vx, player.vz) : 0),
+    onFootfall: sound => sound.footstep(surfaceAt(camera.position.x, camera.position.z), 1),
+    onTick: soundOfThePlace,
+    ...soundscape,
+  });
+}

@@ -1,0 +1,102 @@
+/** What lies loose on the ground: geometry/ground-litter.js. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Vector3 } from 'three';
+import { footfalls, layFootprints, lipStones, strewGrit } from '../geometry/ground-litter.js';
+import { potsherd } from '../geometry/potsherd.js';
+import { hewnFace, rockCleft } from '../geometry/land/rock-cleft.js';
+import { createUnitShapes } from '../geometry/primitives.js';
+
+const { sph, rock } = createUnitShapes(),
+  ground = (x, z) => 0.1 * x + 0.05 * z;
+// Keeps where each piece was laid.
+function sink() {
+  const pieces = [];
+  return {
+    pieces,
+    add: (shape, color, matrix) => pieces.push(new Vector3().setFromMatrixPosition(matrix)),
+    box: (x, y, z) => pieces.push(new Vector3(x, y, z)),
+  };
+}
+
+test('grit lies on the ground, within its area and out of the way it is told', () => {
+  const one = sink(),
+    again = sink(),
+    options = { shape: rock, count: 300, area: [-4, 2, 4, 9], ground, but: x => Math.abs(x) < 1, seed: 7 };
+  strewGrit(one, options);
+  strewGrit(again, options);
+  assert.ok(one.pieces.length > 180 && one.pieces.length < 270);
+  assert.ok(
+    one.pieces.every(({ x, y, z }) => Math.abs(x) >= 1 && Math.abs(x) <= 4 && z >= 2 && z <= 9 && Math.abs(y - ground(x, z)) < 1e-9),
+  );
+  assert.deepEqual(one.pieces, again.pieces);
+});
+
+test('footfalls go left and right by turns along the whole of a bent line', () => {
+  const falls = footfalls([[0, 0], [0, 6], [6, 6]], { step: 0.6, apart: 0.3, wander: 0 }); // prettier-ignore
+  assert.equal(falls.length, 20);
+  assert.ok(falls.every(({ side }, i) => side === (i % 2 ? 1 : -1)));
+  assert.ok(
+    falls.slice(0, 10).every(({ x, side }) => Math.abs(x - side * 0.15) < 1e-9),
+    'the right foot is at +x of who walks to +z',
+  );
+  const last = falls.at(-1);
+  assert.ok(last.x > 5.5 && Math.abs(last.turn - Math.PI / 2) < 0.2);
+});
+
+test('each step leaves a ball and a heel on the ground', () => {
+  const prints = sink(),
+    steps = layFootprints(prints, { shape: sph, line: [[0, 0], [0, 7]], ground, step: 0.7 }); // prettier-ignore
+  assert.equal(steps, 10);
+  assert.equal(prints.pieces.length, 20);
+  assert.ok(prints.pieces.every(({ x, y, z }) => Math.abs(y - ground(x, z) + 0.01) < 1e-9));
+});
+
+test('the slabs round a hole leave it open', () => {
+  const slabs = sink();
+  lipStones(slabs, { shape: rock, ground, x: 3, z: -2, wide: 4, deep: 2, count: 24 });
+  assert.equal(slabs.pieces.length, 24);
+  assert.ok(slabs.pieces.every(({ x, z }) => Math.hypot((x - 3) / 2, z + 2) >= 0.99 && Math.hypot((x - 3) / 2, z + 2) < 1.4));
+});
+
+test('grit on a trodden way lies along all of it, more at its edges than in the middle', () => {
+  const way = sink();
+  strewGrit(way, { shape: rock, count: 600, line: [[0, 0], [0, 20], [15, 20]], wide: 3, ground, seed: 5 }); // prettier-ignore
+  const first = way.pieces.filter(({ z }) => z < 17),
+    out = first.map(({ x }) => Math.abs(x));
+  assert.ok(way.pieces.every(({ x, z }) => x >= -1.51 && x <= 15 && z >= -0.01 && z <= 21.51));
+  assert.ok(way.pieces.some(({ x }) => x > 14));
+  assert.ok(out.filter(aside => aside > 0.75).length > out.length * 0.7);
+});
+
+test('a cleft is shut where it is told to be, and down to its floor where it has a roof', () => {
+  const told = { halfWidth: z => 2 + Math.abs(z) * 0.1, from: -20, to: 20, roofed: z => z < 0, roof: 8 },
+    solids = [],
+    shut = sink();
+  rockCleft(shut, rock, { ...told, ends: [-20, 20], block: solid => solids.push(solid) });
+  assert.equal(solids.filter(({ x }) => !x).length, 2);
+  assert.ok(
+    shut.pieces.some(({ x, y, z }) => !x && y < 0 && z < -20),
+    'rock behind the slabs in the cavern',
+  );
+  assert.ok(!shut.pieces.some(({ x, y, z }) => !x && y < 0 && z > 0), 'and none under the sky');
+  const open = sink();
+  rockCleft(open, rock, told);
+  assert.ok(open.pieces.length < shut.pieces.length);
+});
+
+test('a hewn face keeps the way through its wall free', () => {
+  const face = sink();
+  hewnFace(face, rock, { z: 5, thick: 2, from: 3, to: 9 });
+  assert.ok(face.pieces.length >= 28 && face.pieces.every(({ x, z }) => Math.abs(x) >= 3 && Math.abs(Math.abs(z - 5) - 1) < 1e-9));
+});
+
+test('a potsherd is a metre wide, curved, thicker at the lip, and another by its seed', () => {
+  const [wall, rim, other] = [{}, { rim: true }, { seed: 3 }].map(potsherd),
+    { min, max } = wall.boundingBox;
+  assert.ok(max.x - min.x > 0.8 && max.x - min.x < 1.25 && max.y > 0.1 && min.y > -0.05);
+  assert.equal(rim.attributes.position.count, wall.attributes.position.count);
+  assert.notDeepEqual(rim.attributes.position.array, wall.attributes.position.array);
+  assert.notDeepEqual(other.attributes.position.array, wall.attributes.position.array);
+  assert.deepEqual(potsherd().attributes.position.array, wall.attributes.position.array);
+});

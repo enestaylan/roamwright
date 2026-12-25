@@ -1,0 +1,107 @@
+# Roamwright
+
+[![npm version](https://img.shields.io/npm/v/roamwright)](https://www.npmjs.com/package/roamwright)
+
+**Roamwright is a generic worldbuilding engine which perfects the capabilities required to create a world.** It makes everything in code, on Three.js, with no models, pictures or recordings to load. Start with a seed and a height field. Use that same ground to carve a river valley, plant trees along its banks and place the piers of a bridge. Add weather and daylight, give characters routes through the landscape, and explore the world on foot or in flight.
+
+![A sunlit coastal valley with a walled harbour town, moored ships, sailing cog, river mouth, grazing pasture and wooded hills](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/small-world.jpg)
+
+**[A small world](https://enestaylan.github.io/roamwright/examples/small-world.html).** A coastal valley, winding river, walled harbour town with houses and street lamps, walking market crowd, grazing pasture, moored and sailing ships, woodland and a passing day/night sky—built from plain data and Roamwright's public API alone. [Explore the example source](examples/small-world.js).
+
+## Building an explorable world
+
+- **Landscapes and structures.** Generate repeatable mountain ranges, eroded slopes and rock outcrops. Terrain-aware placement keeps scenery on the ground. Buildings and bridges can use modular geometry and tileable stone, timber and roof textures.
+- **Water, light and weather.** Rivers support directional flow, lakes support reflections, and water surfaces respond to rain with ripples. Volumetric clouds, sun and moon cycles, wind and haze let the same landscape take on different weather and lighting conditions.
+- **Characters and exploration.** Bipeds and quadrupeds have procedural gaits, and crowds can follow daily routes. First-person movement covers walking, jumping and flight, including collision checks and support for raised surfaces such as bridge decks.
+- **Large scenes.** Background geometry generation, batched scenery, instanced crowds, distance-based levels of detail and adaptive rendering quality help manage the cost of dense forests, crowds and long views.
+
+## Install
+
+```sh
+npm install roamwright
+```
+
+npm resolves the Three.js peer in a new project. Roamwright targets Three.js **0.187.0** (`npm install roamwright three@0.187.0`). The renderer requires WebGL 2.
+
+## Built with Roamwright
+
+[Malazan](https://enestaylan.com/malazan/) is an explorable world built with Roamwright. Fly over Darujhistan, Pale, and the Rhivi Plain from _Malazan Book of the Fallen_.
+
+## Examples
+
+Browse the examples on the [live showcase](https://enestaylan.github.io/roamwright/). `npx roamwright new` lays [a small place](https://enestaylan.github.io/roamwright/examples/small-place/index.html) to begin your own world with.
+
+| Live example                                                                                   | What the example shows                                                                                                                                                                                                                                                                                                                                                                                                                                               | Source                                                  |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [A small world](https://enestaylan.github.io/roamwright/examples/small-world.html)             | A coastal valley with a walled harbour town, lamps, market stalls covered at night, market crowd, pasture herds, ships and a passing day/night sky.                                                                                                                                                                                                                                                                                                                  | [small-world.js](examples/small-world.js)               |
+| [Camps and villages](https://enestaylan.github.io/roamwright/examples/camps-and-villages.html) | An army tent city in ordered lanes round a stone well with standards, pickets, supply wagons and horse lines, a highland village of round stone-footed timber huts with moss-matted roofs, a nomad ring camp with its herd, a palisaded longhouse village with brick beehive stores, and a lane of poor people's shelters with a travellers' camp behind it, and an old quarry under its rock face.                                                                  | [camps-and-villages.js](examples/camps-and-villages.js) |
+| [Town of today](https://enestaylan.github.io/roamwright/examples/modern-town.html)             | A quarter of a made-up town by a river: streets with kerbs, crossings, signs, lights and trees laid from a plan, and terraces, flats, shops, offices and towers built by rule, no two in a row alike, round a domed hall, a stepped tower and a footbridge that a world can put its own in the place of, with cars, buses, trams and bicycles that keep to their lanes and lights, a ferry, and people who walk, shop, wait and cross, by day, in rain and at night. |
+| [From a map](https://enestaylan.github.io/roamwright/examples/from-map.html)                   | A harbour town built from a page of plain numbers (heights, a shore, a river, streets and house plans), beside the map they draw, with the faults found in them; and a whole district by the same calls.                                                                                                                                                                                                                                                             |
+| [Scenes](https://enestaylan.github.io/roamwright/examples/scenes.html)                         | Melee duels with blade trails, flying bolts, energy beams, props, scene markers, camera cuts, the posed fallen with blood pools, figures walking on a tied rope, a staged rain, and a company flight drop with ride camera and scene-only markers.                                                                                                                                                                                                                   | [scenes.js](examples/scenes.js)                         |
+
+### Run locally
+
+With Node.js, npm and Python 3 installed, run the following commands.
+
+```sh
+git clone https://github.com/enestaylan/roamwright.git
+cd roamwright
+npm ci
+npm run demo
+```
+
+Open the address printed in the terminal for the example you want to explore. Drag to orbit and scroll or pinch to zoom.
+
+## Render your first mesh
+
+Use an ES module bundler, or provide a browser import map as in the example. Supply a canvas with a CSS width and height.
+
+```js
+import * as THREE from 'three';
+import { createRenderContext, GeometryBuilder } from 'roamwright';
+
+const canvas = document.querySelector('canvas');
+const { renderer, scene, camera, worldGroup } = createRenderContext(canvas);
+const blocks = new GeometryBuilder();
+blocks.box(0, 0, 0, 2, 3, 2, [0.3, 0.55, 0.44]);
+blocks.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }), worldGroup, false);
+
+renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+camera.aspect = canvas.clientWidth / canvas.clientHeight;
+camera.updateProjectionMatrix();
+camera.position.set(6, 4, 6);
+camera.lookAt(0, 1, 0);
+renderer.render(scene, camera);
+```
+
+## Documentation
+
+- **[Make a world](docs/make-a-world.md):** from an empty folder to a street of ten houses and twenty people, walked and flown through. Begin here.
+- **[I need …](docs/catalogue/README.md):** what a world can take, from a surface of wood to a whole quarter of a town, each with its smallest call.
+- **[How Roamwright is put together](docs/architecture.md):** the levels, how a component is varied, swapped or taken apart for a kind of your own, and what is not there yet.
+- **[Make a new kind](docs/make-a-new-kind.md):** one of the engine's with a word changed, a part swapped, or a part of yours.
+- **[Make a new people](docs/make-a-new-people.md):** people of your own, from their build, skin and faces to what they wear and how they move.
+- **[Make a wiki](docs/make-a-wiki.md):** your people, places and things as articles that link to each other, over your world and as plain pages.
+- **[Quality that fits the device](docs/quality.md):** what each part of a picture gains and what the eye loses by it, measured on a phone's picture.
+- **[From map data to a world](docs/map-data.md):** a real place from its heights, shores, streets and house plans.
+- **[API reference](https://enestaylan.github.io/roamwright/docs/):** every function, with links to the source.
+
+Import modules by path, for example `roamwright/geometry/builder.js`, or the common ones from `roamwright`.
+
+![How Roamwright is put together: six levels, each built from the one below (matter, a part, a whole, a place, a world, a page), and worlds that may enter at any level](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/levels.svg)
+
+The modules, and what each folder may import:
+
+![The modules: rendering on geometry and motion, those on runtime, all on math; scripts, tools and examples beside them](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/modules.svg)
+
+## Static delivery
+
+After adding retained builds, use `precompressAssets` from `roamwright/scripts/precompress.mjs` with a predicate for immutable paths. The helper writes Brotli and gzip siblings. If the build persists an encoding cache, give it a dedicated directory outside the static output. Pass the same predicate to `verifyPublishedSite` as `precompressed` to check the decoded bytes.
+
+Configure the host to serve the selected sibling with its content encoding, the original media type and `Vary: Accept-Encoding`. `verifyAssetDelivery` from `roamwright/scripts/verify-delivery.mjs` uses curl to compare served bytes and headers with the packaged output.
+
+## Contributing and license
+
+See the [contributor guide](CONTRIBUTING.md) for local checks and release instructions. Use [GitHub Issues](https://github.com/enestaylan/roamwright/issues) for bugs and feature requests, or [report a vulnerability privately](https://github.com/enestaylan/roamwright/security/advisories/new).
+
+Roamwright is distributed under the [MIT license](LICENSE). Notices for adapted components are in [licenses](licenses).

@@ -1,0 +1,78 @@
+/**
+ * A town's outline for an onlooker far off: its roofs and walls reduced to the tallest thing in each square of a coarse grid, each
+ * in the nearest of a few colours, and its lit windows moved out onto the face of the block they would be buried in. What comes out
+ * is plain numbers, small enough to be packed with a world's data. Worker-safe.
+ * @module
+ */
+
+const SIDES = [
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+    [0, -1],
+  ],
+  LOWEST = 2, // metres: what is lower is not seen from afar
+  PROUD = 0.5; // metres a lamp stands out from its block's face
+
+/** The index of the colour of `colours` nearest to the linear colour [`red`, `green`, `blue`]. */
+function nearestColour(colours, red, green, blue) {
+  let nearest = 0,
+    least = Infinity;
+  for (let k = 0; k < colours.length; k++) {
+    const [r, g, b] = colours[k],
+      apart = (r - red) ** 2 + (g - green) ** 2 + (b - blue) ** 2;
+    if (apart < least) {
+      least = apart;
+      nearest = k;
+    }
+  }
+  return nearest;
+}
+
+/**
+ * Starts the outline of one town.
+ *
+ * @param {object} options
+ * @param {{ x: number, z: number }} options.origin The town's middle, metres: the squares and lamps are told from it.
+ * @param {number[][]} options.colours The few linear colours its blocks may have.
+ * @param {number} [options.base=0] The level the town stands on, metres: heights are told over it.
+ * @param {number} [options.cell=14] The side of a square, metres.
+ * @returns {{ sample: Function, windowOut: Function, roofs: () => number[][] }}
+ * - `sample(x, z, y, red, green, blue)` tells of a point of the town at the height `y`, all in metres, and its linear colour.
+ * - `windowOut(x, z, height, random)` is where a window at that place, `height` metres over the town's level, is seen from outside:
+ *   [x, z, height] from the town's middle on a face of its square that no neighbour covers, the first tried by a number of `random`;
+ *   or null where all four are covered. Ask it once all is sampled.
+ * - `roofs()` gives the blocks, each [column, row, height in whole metres, colour's index].
+ */
+export function createRoofCells({ origin, colours, base = 0, cell = 14 }) {
+  const cells = new Map(),
+    heightAt = (i, j) => cells.get(i + ',' + j)?.[2] ?? 0;
+
+  function sample(x, z, y, red, green, blue) {
+    const i = Math.floor((x - origin.x) / cell),
+      j = Math.floor((z - origin.z) / cell),
+      height = Math.round(y - base);
+    if (height < LOWEST || heightAt(i, j) >= height) return;
+    cells.set(i + ',' + j, [i, j, height, nearestColour(colours, red, green, blue)]);
+  }
+
+  function windowOut(x, z, height, random) {
+    const dx = x - origin.x,
+      dz = z - origin.z,
+      i = Math.floor(dx / cell),
+      j = Math.floor(dz / cell),
+      first = Math.floor(random() * SIDES.length);
+    for (let side = 0; side < SIDES.length; side++) {
+      const [u, v] = SIDES[(side + first) % SIDES.length];
+      if (heightAt(i + u, j + v) >= height) continue;
+      return [
+        u ? (i + 0.5) * cell + u * (cell / 2 + PROUD) : Math.round(dx),
+        v ? (j + 0.5) * cell + v * (cell / 2 + PROUD) : Math.round(dz),
+        height,
+      ];
+    }
+    return null;
+  }
+
+  return { sample, windowOut, roofs: () => [...cells.values()] };
+}

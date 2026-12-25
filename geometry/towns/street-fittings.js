@@ -1,0 +1,405 @@
+/**
+ * What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards,
+ * hydrants, letter boxes, cabinets and stands for bicycles. {@link planFittings} says what stands where, {@link buildFitting} makes it
+ * of faces. Worker-safe.
+ * @module
+ */
+
+import { C } from '../primitives.js';
+import { mulberry32 } from '../../math/numbers/random.js';
+import { SIDE, SURFACE } from '../city-surface.js';
+import { beside, sectionAt } from './street-plan.js';
+import { STREET_LEVELS } from './street-kinds.js';
+
+const IRON = C(0x2b2f31),
+  STEEL = C(0x8d9091),
+  GALVANISED = C(0x6f7474),
+  WOOD = C(0x8a6a48),
+  WARM = [1, 0.78, 0.5],
+  SOIL = C(0x4a3b2c);
+
+/** How far from the face of the kerb things stand, metres: lamps and signs, and the middle of a tree's pit. */
+export const FITTING_SETBACK = Object.freeze({ post: 0.55, tree: 0.95, front: 0.55 });
+/** Half the side of the open ground round a street tree, metres. */
+export const PIT_HALF = 0.62;
+
+const LAMP = { post: 8.2, arm: 1.7, low: 4.4 };
+
+/**
+ * One thing on a pavement.
+ * @typedef {object} Fitting
+ * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
+ *   `bicycles` or `pit` (a tree's).
+ * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
+ * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
+ * @property {number} leg The number of its street in the plan.
+ * @property {number} pick 0 to 1: which of its forms and colours it has.
+ */
+
+// Places things along one side of a street: `put(kind, s, inset)` sets one at s metres, its middle `inset` metres from the kerb.
+function sideOf(leg, index, side, heightAt, random) {
+  const { half, walks } = leg,
+    walk = walks[side > 0 ? 0 : 1];
+  return {
+    walk,
+    put(kind, s, inset) {
+      const section = sectionAt(leg.way, s),
+        [x, z] = beside(section, side * (half + inset)),
+        rise = STREET_LEVELS.kerb + ((STREET_LEVELS.houses - STREET_LEVELS.kerb) * inset) / walk,
+        // a thing looks out over the road: the way along it has the road to its right
+        [lx, lz] = section.left,
+        long = Math.hypot(lx, lz) * -side,
+        out = [lx / long, lz / long];
+      return { kind, x, y: heightAt(section.x, section.z) + rise, z, ax: out[1], az: -out[0], leg: index, s, side, pick: random() };
+    },
+  };
+}
+
+function alongSide(leg, index, side, { heightAt, random, items, trees }) {
+  const { put, walk } = sideOf(leg, index, side, heightAt, random),
+    { post, tree, front } = FITTING_SETBACK,
+    from = leg.crossings[0] ? leg.crossings[0][1] + 1.4 : leg.cut[0] + 1.5,
+    to = leg.crossings[1] ? leg.crossings[1][0] - 1.4 : leg.way.length - leg.cut[1] - 1.5,
+    lamp = leg.lanes > 1 ? 'lamp' : 'lantern',
+    lampPlaces = [];
+  // the row on one side starts at the first corner, the one across the way at the other: each crossing is lit, and the lamps are staggered
+  for (let at = 1.5; at < to - from; at += leg.lamps) {
+    const s = side > 0 ? from + at : to - at;
+    items.push(put(lamp, s, post));
+    lampPlaces.push(s);
+  }
+  const clear = s => lampPlaces.every(place => Math.abs(place - s) > 2.2);
+  if (leg.trees && walk > 2.8) {
+    for (let s = from + 2 + random() * 3; s < to - 1; s += leg.trees * (0.9 + random() * 0.2)) {
+      if (!clear(s) || random() < 0.07) continue; // here and there one is missing, or never took
+      const place = put('pit', s, tree);
+      items.push(place);
+      if (random() > 0.05) trees.push(place);
+      lampPlaces.push(s);
+    }
+  }
+  const scatter = (kind, every, inset, chance) => {
+    for (let s = from + 3 + random() * every; s < to - 1; s += every * (0.7 + random() * 0.6)) {
+      if (random() < chance && clear(s)) {
+        items.push(put(kind, s, inset));
+        lampPlaces.push(s);
+      }
+    }
+  };
+  if (leg.lanes === 1) {
+    for (let s = from + 0.5; s < to; s += 2.2) if (clear(s)) items.push(put('bollard', s, 0.35));
+    return;
+  }
+  scatter('bin', 38, post, 0.8);
+  scatter('sign', 30, post, 0.75);
+  scatter('hydrant', 70, post, 0.6);
+  scatter('bicycles', 44, 0.95, 0.5);
+  if (walk > 3.4) scatter('bench', 34, 1.05, 0.5);
+  scatter('letters', 120, post, 0.5);
+  scatter('cabinet', 60, walk - front, 0.4);
+}
+
+function atCorners(plan, heightAt, random, items) {
+  plan.nodes.forEach(node => {
+    if (node.legs.length < 3 || !node.legs.some(({ leg }) => plan.legs[leg].signals)) return;
+    node.legs.forEach(({ leg, reversed }) => {
+      const street = plan.legs[leg],
+        span = street.crossings[reversed ? 1 : 0];
+      if (!span) return;
+      const s = reversed ? span[0] - 0.9 : span[1] + 0.9;
+      for (const side of [1, -1]) {
+        const signal = sideOf(street, leg, side, heightAt, random).put('signal', s, 0.45);
+        signal.end = reversed ? 1 : 0;
+        // over a broad street a second head hangs on an arm, on the side its traffic comes on
+        if (street.lanes > 2 && side === (reversed ? -1 : 1)) signal.arm = street.parking + street.laneWidth * 1.1;
+        items.push(signal);
+      }
+    });
+  });
+}
+
+/**
+ * Decides what stands on the pavements of a plan.
+ *
+ * @param {ReturnType<typeof import('./street-plan.js').planStreets>} plan The plan.
+ * @param {object} options
+ * @param {(x: number, z: number) => number} options.heightAt The ground's height, metres, as the streets were laid by.
+ * @param {number} [options.seed=0] The same seed gives the same things in the same places.
+ * @returns {{ items: Fitting[], trees: Fitting[] }} `items`: everything to be built, tree pits among them. `trees`: the pits a tree
+ *   stands in, for the world to plant.
+ */
+export function planFittings(plan, { heightAt, seed = 0 }) {
+  const items = [],
+    trees = [];
+  plan.legs.forEach((leg, index) => {
+    for (const side of [1, -1]) {
+      const random = mulberry32(seed + index * 7919 + (side > 0 ? 0 : 104729));
+      alongSide(leg, index, side, { heightAt, random, items, trees });
+    }
+  });
+  atCorners(plan, heightAt, mulberry32(seed + 17), items);
+  return { items, trees };
+}
+
+function lampPost(faces, { pick }) {
+  const { post, arm } = LAMP,
+    paint = pick < 0.5 ? GALVANISED : STEEL;
+  faces.use(SURFACE.metal, paint, 0.5);
+  faces.drum([0, 0, 0], 0.9, [0.11, 0.1], 8, false);
+  faces.drum([0, 0.9, 0], post - 0.9, [0.085, 0.05], 8, false);
+  faces.bar([0, post - 0.15, 0], [0, post + 0.12, arm - 0.5], 0.032);
+  faces.use(SURFACE.metal, IRON, 0.3);
+  faces.slab([-0.16, 0.16], [post + 0.1, post + 0.19], [arm - 0.62, arm + 0.1], SIDE.all - SIDE.bottom);
+  faces.use(SURFACE.lamp, WARM, 0);
+  faces.slab([-0.13, 0.13], [post + 0.095, post + 0.12], [arm - 0.58, arm + 0.06], SIDE.bottom);
+}
+
+function lantern(faces) {
+  const { low } = LAMP;
+  faces.use(SURFACE.metal, IRON, 0.35);
+  faces.drum([0, 0, 0], 0.5, [0.13, 0.1], 8, false);
+  faces.drum([0, 0.5, 0], low - 0.5, [0.06, 0.045], 8, false);
+  faces.drum([0, low - 0.05, 0], 0.06, [0.05, 0.17], 8, false);
+  faces.drum([0, low + 0.4, 0], 0.13, [0.23, 0.05], 8);
+  faces.use(SURFACE.lamp, WARM, 0);
+  faces.drum([0, low, 0], 0.4, [0.13, 0.19], 8);
+}
+
+// The heads of a signal post: what looks along the street at who drives up to it, over the road on an arm where that is broad, and what
+// looks over the crossing at who waits on the other side. Each lens is `[along, up, out]` from the post and what it stands for.
+function signalHeads({ side, end, arm = 0 }) {
+  const toward = (end ? -1 : 1) * side,
+    heads = [{ who: 'drive', out: 0, up: 3.01, toward }];
+  if (arm) heads.push({ who: 'drive', out: arm, up: 5.95, toward });
+  return [
+    ...heads.map(head => ({
+      ...head,
+      lenses: [0, 1, 2].map(shows => ({ shows, at: [toward * 0.275, head.up - shows * 0.29, head.out] })),
+    })),
+    {
+      who: 'walk',
+      out: 0,
+      up: 2.36,
+      toward,
+      lenses: [
+        { shows: 0, at: [-toward * 0.02, 2.5, 0.215] },
+        { shows: 2, at: [-toward * 0.02, 2.24, 0.215] },
+      ],
+    },
+  ];
+}
+const LENS_COLOURS = { 0: C(0xd3301f), 1: C(0xd8901c), 2: C(0x24a060) };
+
+function signalPost(faces, item) {
+  const { arm = 0 } = item;
+  faces.use(SURFACE.metal, IRON, 0.3);
+  faces.drum([0, 0, 0], arm ? 5.8 : 3.35, arm ? [0.1, 0.075] : [0.06, 0.055], 8);
+  if (arm) faces.bar([0, 5.72, 0], [0, 6.05, arm + 0.12], 0.045);
+  for (const { who, out, up, toward, lenses } of signalHeads(item)) {
+    const drives = who === 'drive',
+      span = (from, to) => (from < to ? [from, to] : [to, from]),
+      [across, deep, high] = drives
+        ? [span(toward * 0.07, toward * 0.26), [out - 0.15, out + 0.15], [up - 0.75, up + 0.17]]
+        : [
+            [-toward * 0.02 - 0.13, -toward * 0.02 + 0.13],
+            [0.06, 0.2],
+            [up - 0.27, up + 0.29],
+          ];
+    faces.use(SURFACE.metal, IRON, 0.2);
+    faces.slab(across, high, deep, SIDE.all);
+    for (const {
+      shows,
+      at: [u, v, lens],
+    } of lenses) {
+      faces.use(
+        SURFACE.paint,
+        LENS_COLOURS[shows].map(n => n * 0.1),
+        0,
+      );
+      if (drives)
+        faces.slab(
+          span(u - toward * 0.02, u - toward * 0.004),
+          [v - 0.09, v + 0.09],
+          [lens - 0.09, lens + 0.09],
+          toward > 0 ? SIDE.right : SIDE.left,
+        );
+      else faces.slab([u - 0.09, u + 0.09], [v - 0.09, v + 0.09], [lens - 0.02, lens - 0.004], SIDE.front);
+      faces.use(SURFACE.metal, IRON, 0.2);
+      if (drives) faces.slab(span(u - toward * 0.02, u + toward * 0.13), [v + 0.1, v + 0.115], [lens - 0.11, lens + 0.11], SIDE.all);
+      else faces.slab([u - 0.11, u + 0.11], [v + 0.1, v + 0.115], [lens - 0.02, lens + 0.1], SIDE.all);
+    }
+  }
+}
+
+/**
+ * Where the lenses of a traffic light are, for what lights them.
+ *
+ * @param {Fitting} item A `signal`.
+ * @returns {Array<{ who: 'drive' | 'walk', lenses: Array<{ shows: number, x: number, y: number, z: number, nx: number, nz: number }> }>} Its
+ *   heads, for who drives and for who crosses; each lens with what it stands for (0 stop, 1 amber, 2 go), its middle in metres and
+ *   the way it looks.
+ */
+export function signalLenses(item) {
+  const { x, y, z, ax, az } = item;
+  return signalHeads(item).map(({ who, toward, lenses }) => ({
+    who,
+    lenses: lenses.map(({ shows, at: [u, v, out] }) => ({
+      shows,
+      x: x + ax * u - az * out,
+      y: y + v,
+      z: z + az * u + ax * out,
+      nx: who === 'drive' ? ax * toward : -az,
+      nz: who === 'drive' ? az * toward : ax,
+    })),
+  }));
+}
+/** The radius of a lens of a traffic light, metres. */
+export const LENS_RADIUS = 0.088;
+
+// A plate without words: a shape and its colours say what kind of sign it is.
+function signPost(faces, { pick }) {
+  faces.use(SURFACE.metal, GALVANISED, 0.5);
+  faces.drum([0, 0, 0], 2.7, [0.03, 0.03], 6);
+  const [ground, bar] = [
+      [C(0x2c5a94), C(0xe6e6e0)],
+      [C(0xe8e6de), C(0xa83428)],
+      [C(0xb03a2c), C(0xe8e6de)],
+      [C(0x2f6b4a), C(0xe6e6e0)],
+    ][Math.floor(pick * 4)],
+    turn = pick * 13 - Math.floor(pick * 13) < 0.5;
+  const plate = (colour, half, low, high, lift) => {
+    faces.use(SURFACE.paint, colour, 0.25);
+    if (turn) faces.slab([-half, half], [low, high], [0.035, 0.05 + lift], SIDE.all);
+    else faces.slab([-0.05 - lift, -0.035], [low, high], [-half, half], SIDE.all);
+  };
+  plate(ground, 0.23, 2.1, 2.65, 0);
+  plate(bar, 0.15, 2.32, 2.42, 0.004);
+  if (pick > 0.6) plate(C(0xd8d6cc), 0.2, 1.72, 2.02, 0);
+}
+
+function bench(faces) {
+  faces.use(SURFACE.metal, IRON, 0.4);
+  for (const u of [-0.75, 0.75]) {
+    faces.slab([u - 0.03, u + 0.03], [0, 0.42], [-0.24, -0.18], SIDE.all);
+    faces.slab([u - 0.03, u + 0.03], [0, 0.42], [0.16, 0.22], SIDE.all);
+    faces.bar([u, 0.42, 0.2], [u, 0.82, 0.32], 0.025);
+  }
+  faces.use(SURFACE.wood, WOOD, 0.6);
+  for (let i = 0; i < 4; i++) faces.slab([-0.95, 0.95], [0.42, 0.46], [-0.25 + i * 0.12, -0.15 + i * 0.12], SIDE.all);
+  for (let i = 0; i < 3; i++) faces.slab([-0.95, 0.95], [0.54 + i * 0.12, 0.62 + i * 0.12], [0.22 + i * 0.03, 0.25 + i * 0.03], SIDE.all);
+}
+
+/**
+ * Where the hoops of a row of stands for bicycles are.
+ *
+ * @param {Fitting} item The row, of the kind `bicycles`.
+ * @returns {number[]} Metres along the street from its middle.
+ */
+export function bicycleStands({ pick }) {
+  const count = 2 + Math.floor(pick * 4);
+  return Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * 0.85);
+}
+
+function bicycles(faces, item) {
+  faces.use(SURFACE.metal, STEEL, 0.4);
+  for (const u of bicycleStands(item)) {
+    faces.bar([u, 0, -0.35], [u, 0.8, -0.35], 0.024);
+    faces.bar([u, 0, 0.35], [u, 0.8, 0.35], 0.024);
+    faces.bar([u, 0.8, -0.37], [u, 0.8, 0.37], 0.024);
+  }
+}
+
+function pit(faces, { pick }) {
+  const half = PIT_HALF;
+  faces.use(SURFACE.soil, SOIL, 0.6);
+  faces.face([
+    [-half, 0.012, half],
+    [half, 0.012, half],
+    [-half, 0.012, -half],
+    [half, 0.012, -half],
+  ]);
+  faces.use(SURFACE.granite, C(0x8c8a85), 0.6);
+  const edge = 0.07,
+    high = pick < 0.35 ? 0.09 : 0.025;
+  faces.slab([-half - edge, half + edge], [0, high], [half, half + edge], SIDE.all);
+  faces.slab([-half - edge, half + edge], [0, high], [-half - edge, -half], SIDE.all);
+  faces.slab([-half - edge, -half], [0, high], [-half, half], SIDE.all);
+  faces.slab([half, half + edge], [0, high], [-half, half], SIDE.all);
+}
+
+const BUILDERS = {
+  lamp: lampPost,
+  lantern,
+  signal: signalPost,
+  sign: signPost,
+  bench,
+  bicycles,
+  pit,
+  bin(faces, { pick }) {
+    faces.use(SURFACE.metal, pick < 0.5 ? C(0x2f3f38) : IRON, 0.6);
+    faces.drum([0, 0.06, 0], 0.8, [0.23, 0.26], 10, false);
+    faces.drum([0, 0.98, 0], 0.09, [0.28, 0.12], 10);
+    for (const u of [-0.2, 0.2]) faces.bar([u, 0.8, 0], [u, 1, 0], 0.015);
+    faces.use(SURFACE.paint, C(0x1c1d1d), 0.8);
+    faces.drum([0, 0.7, 0], 0.02, [0.24, 0.24], 10);
+  },
+  bollard(faces) {
+    faces.use(SURFACE.metal, IRON, 0.5);
+    faces.drum([0, 0, 0], 0.82, [0.065, 0.05], 8);
+    faces.drum([0, 0.82, 0], 0.09, [0.075, 0.03], 8);
+  },
+  hydrant(faces, { pick }) {
+    faces.use(SURFACE.paint, pick < 0.7 ? C(0xa8382a) : C(0xc89a3a), 0.6);
+    faces.drum([0, 0, 0], 0.62, [0.13, 0.11], 8);
+    faces.drum([0, 0.62, 0], 0.13, [0.14, 0.05], 8);
+    faces.slab([-0.2, 0.2], [0.4, 0.52], [-0.05, 0.05], SIDE.all);
+    faces.slab([-0.07, 0.07], [0.36, 0.5], [0, 0.18], SIDE.all);
+  },
+  letters(faces, { pick }) {
+    faces.use(SURFACE.paint, pick < 0.5 ? C(0x9e2b24) : C(0x27466e), 0.4);
+    faces.slab([-0.25, 0.25], [0.2, 1.25], [-0.22, 0.22], SIDE.all);
+    faces.slab([-0.22, 0.22], [1.25, 1.36], [-0.17, 0.17], SIDE.all);
+    faces.use(SURFACE.paint, C(0x151515), 0.2);
+    faces.slab([-0.16, 0.16], [1.08, 1.12], [0.1, 0.225], SIDE.front);
+    for (const u of [-0.2, 0.2])
+      for (const out of [-0.17, 0.17]) faces.slab([u - 0.03, u + 0.03], [0, 0.2], [out - 0.03, out + 0.03], SIDE.all);
+  },
+  cabinet(faces, { pick }) {
+    faces.use(SURFACE.concrete, C(0x8f8d86), 0.7);
+    faces.slab([-0.62, 0.62], [0, 0.1], [-0.24, 0.24], SIDE.all);
+    faces.use(SURFACE.metal, pick < 0.5 ? C(0x5d6a5c) : C(0x8e8f89), 0.75);
+    faces.slab([-0.58, 0.58], [0.1, 1.28], [-0.2, 0.2], SIDE.all);
+    faces.slab([-0.62, 0.62], [1.28, 1.33], [-0.24, 0.24], SIDE.all);
+    faces.use(SURFACE.metal, C(0x3b403b), 0.6);
+    faces.slab([-0.01, 0.01], [0.14, 1.24], [0.19, 0.206], SIDE.front);
+    faces.slab([0.06, 0.1], [0.62, 0.78], [0.19, 0.22], SIDE.all);
+  },
+};
+
+/** The kinds of thing {@link buildFitting} can make. */
+export const FITTING_KINDS = Object.freeze(Object.keys(BUILDERS));
+
+/**
+ * Builds one thing on a pavement.
+ *
+ * @param {import('../city-surface.js').CityFaces} faces What its faces are added to; its frame is changed.
+ * @param {Fitting} item What and where, from {@link planFittings} or placed by a world.
+ */
+export function buildFitting(faces, item) {
+  const build = BUILDERS[item.kind];
+  if (!build) throw new RangeError(`Unknown thing on a pavement "${item.kind}". Expected one of: ${FITTING_KINDS.join(', ')}`);
+  faces.place({ x: item.x, y: item.y, z: item.z, ax: item.ax, az: item.az, nx: -item.az, nz: item.ax }, { gap: 16, rise: 12 });
+  faces.seed = Math.floor(item.pick * 255);
+  build(faces, item);
+}
+
+/**
+ * Where the light of a lamp comes from.
+ *
+ * @param {Fitting} item A `lamp` or a `lantern`.
+ * @returns {{ x: number, y: number, z: number }} The place, metres.
+ */
+export function lampLight(item) {
+  if (item.kind === 'lantern') return { x: item.x, y: item.y + LAMP.low + 0.2, z: item.z };
+  return { x: item.x - item.az * (LAMP.arm - 0.25), y: item.y + LAMP.post, z: item.z + item.ax * (LAMP.arm - 0.25) };
+}

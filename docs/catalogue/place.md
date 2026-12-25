@@ -1,0 +1,669 @@
+---
+title: Groups and places
+---
+
+# Groups and places
+
+<!-- Made from the comments of the modules by scripts/catalogue.mjs (`make docs`): change it there. -->
+
+Many together, and where they are: a crowd, a herd, a street, a quarter, a harbour, a stretch of land.
+
+Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All needs](README.md).
+
+## A camp, whole: tents, a fire, seats and goods, on any ground
+
+`pitchCamp` of `geometry/props/camp.js`. Pitches a camp: tents round a fire with their doors to it, and about the fire what its people have set down: seats, a woodpile, barrels, crates, sacks, bedrolls. It takes the lie of the land from you, and tells where everything stands.
+
+```js
+import { pitchCamp } from 'roamwright/geometry/props/camp.js';
+
+const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
+```
+
+**Gives back:** How far it goes from its fire, where everything stands, where its fires burn, where people can sit and which way they look, and what bars the way. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+
+## A crowd: many people, drawn for what a few would cost
+
+`createCrowdSystem` of `rendering/people/crowd-system.js`. High-level crowd system facade wiring figure assembly, instanced crowd batches, pose texture, herd skins and rendering, street beasts, frustum visibility, alarms, and per-frame updating from one call.
+
+```js
+import * as THREE from 'three';
+import { walkRound } from 'roamwright';
+import { createCrowdSystem } from 'roamwright/rendering/people/crowd-system.js';
+
+const crowds = createCrowdSystem({ scene, camera, renderer, getTime: () => seconds, getLightDir: () => new THREE.Vector3(0, 1, 0) });
+const porter = { ...walkRound([{ x: 0, z: 0, w: 2 }, { x: 30, z: 0 }], 1.2), role: 'carry' };
+crowds.addCrowd([porter], [0x8c4b3a], 0, 0, 200, 'city');
+crowds.build();
+crowds.updateCrowds(); // once a frame
+```
+
+**Gives back:** Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
+
+## A few houses of a town set down one by one from a list, to be seen from near and from afar
+
+`standHouses` of `geometry/towns/single-houses.js`. Ordinary houses that stand by themselves, each where its row says: an inn on its square, a manor within its walls, the towers of a hall. Each is told to the town twice, as the spec of the house kit that is built in detail near by, and as the few blocks it is from afar.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { standHouses } from 'roamwright/geometry/towns/single-houses.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const town = { add: (shape, x, y, z) => `${shape} at ${x}, ${y}, ${z}` }; // createSettlementTown gives one
+const quarter = { add: (spec, blocks) => console.log(spec.form, blocks) }; // createQuarterStream gives one
+standHouses({ houses, quarter, town }, { x: 120, y: 4, z: -30 }, [
+  { form: 'gable', wide: 12, deep: 9, high: 7, rise: 4, across: true, wall: 0xc79f66, roof: 0x7c3d2b, seed: 1 },
+  { form: 'round', x: 10, z: 4, wide: 9, deep: 9, high: 12, rise: 6, wall: 0xa79b86, roof: 0x3f6e68, seed: 2 },
+]);
+```
+
+**Gives back:** Their specs.
+
+## A gate, a row of columns or another piece of building inside a room
+
+`raiseInRoom` of `geometry/towns/room-houses.js`. Raises a kind of house, or any piece of building told as one, in a room: a gate over a throne, a row of columns with gilt feet, a shaft with its ladder. The parts are those of houses, temples and palaces (docs/make-a-house.md); what is written into the room is what `furnish` writes for a thing: its shapes, and what stops whoever walks there. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { raiseInRoom } from 'roamwright/geometry/towns/room-houses.js';
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { archStones } from 'roamwright/geometry/towns/front-parts.js';
+import { pillar } from 'roamwright/geometry/towns/stonework-parts.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('house', 'throneGate', {
+  title: 'Gate over a throne',
+  usual: { stuff: 'polished', stone: 0xc99c50 },
+  recipe: {
+    posts: { part: pillar, aside: 2.5, pair: true, high: 4, color: 0x4f8a79 },
+    arch: { part: archStones, up: 4, wide: 4.6, count: 21 },
+  },
+});
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const room = startRoom('hall', { x: 0, z: 0 });
+raiseInRoom(room, [{ kind: 'throneGate', z: -10, y: 0.5 }], houses);
+console.log(room.solid.length); // its two pillars
+```
+
+**Gives back:** The joints of each one's parts, by their names, in the world's metres.
+
+## A herd at graze
+
+`grazeHerd` of `motion/herd-graze.js`. A herd at graze, at any number (`layHerd`): it moves on over its pasture together, a step or two at a time with the head down, all facing much the same way, yet no two at one moment; now and then one lifts its head, and those about it one after another; for a while it stands and some lie down; the young keep to their mothers' sides. Each beast is a crowd member on a timed round (motion/crowd-routine.js), drawn by the crowd's herds (rendering/animals/crowd-herd.js). Arithmetic only, worker-safe.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { grazeHerd } from 'roamwright/motion/herd-graze.js';
+
+const cattle = grazeHerd(mulberry32(7), { count: 12, x: 0, z: 0, radius: 20 });
+cattle.length; // the grown and their young, for `addCrowd` with the kind 'herd'
+```
+
+**Gives back:** Crowd members, the grown first, then the young; each young one's `mother` is her place in the list. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+
+## A herd or a pack of any creature that has a name
+
+`createHerdSkins` of `rendering/animals/crowd-herd.js`. Herds of livestock, camels, dogs, cats and poultry, and of any other creature by its name: their skins are cast once in a few poses, on a worker or a little in each frame, and drawn as instances, lighter ones farther off.
+
+```js
+import { createHerdSkins } from 'roamwright/rendering/animals/crowd-herd.js';
+import { creatureHerd } from 'roamwright/rendering/animals/creature-herd-cast.js';
+
+const herdSkins = createHerdSkins({ creatures: creatureHerd });
+const look = herdSkins.herdLook('grazer'); // any kind of creature, by its name: `addCrowd(members, colors, x, z, far, 'herd', look)`
+```
+
+**Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+
+## A net of streets, with its crossings and building plots
+
+`planStreets` of `geometry/towns/street-plan.js`. Works out a street plan from its lines: where they meet, how far each street's own strip reaches before the junction begins, the rounded corners between two streets, and the blocks of building ground the streets enclose. Lines may cross at any angle, meet end to side, bend and end. Nothing is drawn here: `street-build.js` lays the streets and `city-lots.js` divides the blocks. Worker-safe.
+
+```js
+import { planStreets } from 'roamwright/geometry/towns/street-plan.js';
+
+const plan = planStreets({
+  lines: [
+    { kind: 'avenue', points: [[-80, 0], [80, 0]] },
+    { kind: 'street', points: [[0, -60], [0, 60]] },
+  ],
+});
+plan.nodes.length; // 5: one crossing and four ends
+```
+
+**Gives back:** `nodes`: `{ x, z, legs, corners }`, each corner with the points of its `kerb`, those of the house fronts behind it (`front`) and the ways from the kerb to the land at its two ends (`land`). `legs`: the streets between two junctions, each the line's numbers with its `way`, `from` and `to` (numbers of nodes), `cut` (metres each junction takes of it), `crossings` (`[from, to]` in metres along it where people cross near each end, or null) and `sections`. `blocks`: `{ outline, legs, outer }`, counter-clockwise seen from above, `legs` the street along each side; `outer` is the ground outside all of them. Throws where two junctions lie too near each other for the street between them. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+
+## A range of mountains
+
+`createMountainRanges` of `math/land/mountain-ranges.js`. Add seeded hills, ridges and escarpments to a terrain height function. `createMountainRanges` samples relief and loose rock for the same location.
+
+```js
+import { createMountainRanges } from 'roamwright/math/land/mountain-ranges.js';
+
+const mountains = createMountainRanges(42);
+mountains.layout([{ crest: [[0, 0, 0.6], [120, 40, 1]], wide: 50, h: 90, rough: 0.8 }]);
+const elevation = 12 + mountains.heightAt(80, 25);
+const looseRock = mountains.surface.scree;
+```
+
+## A real place from its map: heights, shores, streets, house plans
+
+`openMapPlace` of `geometry/maps/map-place.js`. A place made from map data, on the page: its ground, the country past it, and what stands in it, a tile at a time. Workers lay the place out and work the ground, the houses and the woods out of it (`mapPlaceJobs`), so that a district of several kilometres a side comes to stand while the page goes on drawing; the page keeps the ground's sheet and asks for the rest as it is wanted.
+
+```js
+import { openMapPlace } from 'roamwright/geometry/maps/map-place.js';
+
+// a slope down to the sea, a height every 40 m, and one street
+const heights = { values: Array.from({ length: 256 }, (_, k) => 30 - 2.2 * Math.floor(k / 16)), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 };
+const streets = [{ kind: 'main', line: [[-300, -40], [0, 20], [300, 0]] }];
+const place = await openMapPlace({ data: { heights, streets }, seed: 7 }); // with `pool`, the work is done by workers
+place.faults; // what in the map cannot be so, each in words
+```
+
+**Gives back:** The place, its ground baked. **Shown by:** [from-map.js](../../examples/from-map.js).
+
+## A river along a line
+
+`streamGeometry` of `geometry/land/stream.js`. Build river ribbons from a centreline, a water level and a sampled bed.
+
+```js
+import { streamGeometry } from 'roamwright/geometry/land/stream.js';
+
+const channel = [[0, 0], [1, 8], [3, 16]];
+const water = streamGeometry(channel, 4, t => 3 - t, [2.4, 1.8, 1.2]);
+// Pass water to a mesh using the stream material, then dispose it on removal.
+water.dispose();
+```
+
+**Gives back:** An owned BufferGeometry with position, flow, current and bank attributes for the stream material.
+
+## A room furnished by its use, in a style of my own
+
+`furnishRoom` of `geometry/rooms/room-uses.js`. A room furnished by its use: a study, a bedchamber, a hall to eat in. A use is a list of what stands in such a room and where, and a style is told to all of it at once. A world gives a use of its own as a list like these, with its own kinds in it.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+
+const room = startRoom('hall', { x: 0, z: 0 });
+furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } });
+```
+
+**Gives back:** What stands where, and where in the world a flame burns, `[x, y, z]`, for the page's lamps. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+
+## A sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land
+
+`createRealmAir` of `rendering/world/realm-air.js`. What stands in the air of a place that is not of this world: a sky of strange stars, a ring of storm or fire on every horizon, a heavy bank of cloud, the veil of mist in a gateway. Each is the engine's own (`star-sphere`, `storm-wall`, `cloud-bank`, `portal-veil`), bound once to a world's camera, clock and light, so that a place says only what is its own.
+
+```js
+import { PerspectiveCamera } from 'three';
+import { createRealmAir } from 'roamwright/rendering/world/realm-air.js';
+
+const air = createRealmAir({ camera: new PerspectiveCamera(), clock: () => seconds, day: () => 1, light: () => 1 }),
+  stars = air.strangeSky(worldGroup, { stars: 400 }),
+  veil = air.gatewayVeil(worldGroup, { x: 0, y: 0, z: -8, yaw: 0 });
+stars();
+veil();
+```
+
+## A small world of its own: a square of ground, the land that runs on round it to the horizon, and its waters
+
+`createCountryside` of `rendering/world/countryside.js`. The open country of a place that is a small world of its own, far from any other: its square of ground, the land that runs on round it into the haze, finer ground where a small thing needs it, and its waters.
+
+```js
+import { Group, MeshStandardMaterial } from 'three';
+import { createCountryside } from 'roamwright/rendering/world/countryside.js';
+
+const island = new Group(),
+  sand = new MeshStandardMaterial({ vertexColors: true }),
+  country = createCountryside({ ground: sand, water: () => material });
+country.ground(island, { x: 0, z: 0, size: 160, cells: 32, heightAt: groundAt, tint: () => [170, 150, 110], reach: 2000 });
+country.sea(island, { x: 0, z: -900, width: 1800, depth: 900, y: 0.4 });
+```
+
+## A thing set down in a room, barring the way and holding what stands on it
+
+`furnish` of `geometry/rooms/furnish.js`. Sets a thing down in a room (`startRoom`): one of the engine's kinds, or a world's own. What it does to the room it stands in is worked out from its shape, so a new kind has it too: it bars a walker's way, keeps the light from what is behind it, and has its tops told, for people to keep out of and lay their arms on.
+
+```js
+import { furnish } from 'roamwright/geometry/rooms/furnish.js';
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+
+const room = startRoom('study', { x: 0, z: 0 });
+const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
+furnish(room, 'jug', { on: board.top, x: 0.3 });
+```
+
+**Gives back:** The joints of its parts, for `on`.
+
+## A thing stood on open ground, its shade under it
+
+`standOnGround` of `geometry/props/on-ground.js`. Stands a thing out of doors: one of the engine's kinds, or a world's own, in the builders of a house kit, with the soft shade on the ground under it that a room's own light gives it indoors. `furnish` is the same for a room.
+
+```js
+import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
+
+standOnGround(kit, 'barrel', { x: 2, z: -1 });
+standOnGround(kit, 'crate', { x: 2.8, z: -1, yaw: 0.3, wood: 0x6d583f });
+```
+
+**Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+
+## A valley, an island or a land of your own height function, with its roads
+
+`createWorldLand` of `rendering/world/world-land.js`. The land of a small world in one call: its ground, the roads that lie on it, and a sea if it has one. Without a word about it, a green valley: hills round a level middle as wide as what stands there.
+
+```js
+import { createWorldLand } from 'roamwright/rendering/world/world-land.js';
+
+const land = createWorldLand({ parent: worldGroup, roads: [{ line: [[-50, 0], [50, 0]], width: 6 }], seed: 7 });
+const y = land.groundAt(12, -4); // the height people, houses and the visitor stand at
+```
+
+**Gives back:** `groundAt` reads the ground as it is drawn; `update`, once a frame, moves the sea.
+
+## A waterfall
+
+`createRiverFalls` of `rendering/water/river-falls.js`. The falls of a world's rivers, from their lines: the falling water, its wet rock and mist (`rendering/water/falling-water`), and the boulders beside it, all the falls that run by one clock in one set of materials.
+
+```js
+import * as THREE from 'three';
+
+const ground = (x, z) => 30 - Math.min(30, Math.max(0, x) * 2);
+const points = Array.from({ length: 40 }, (_, i) => [-60 + i * 4, 0]);
+const levels = points.map(([x, z]) => ground(x, z) + 0.3);
+const addFalls = createRiverFalls({
+  stone: { geometry: new THREE.DodecahedronGeometry(), material: () => new THREE.MeshStandardMaterial() },
+  colours: { wet: [0.2, 0.18, 0.15], dry: [0.4, 0.36, 0.3], driftwood: [0.4, 0.4, 0.36] },
+});
+const [falls] = addFalls(new THREE.Group(), { rivers: [{ points, levels, width: 8 }], ground, clock: { value: 0 } });
+console.log(falls.length); // 1
+```
+
+**Gives back:** Puts the falls of rivers that are seen together into `parent`, one mesh of each kind for them all, and returns the reaches where each river falls, for its ribbon to give way there: `rivers` as `createWaterfalls` takes them, `ground` the rock's height at a place, `clock` the uniform with the water's time, and `shape` changes to the shape of the falls.
+
+## A whole quarter of a town of today
+
+`planQuarter` of `geometry/towns/city-quarter.js`. A whole quarter of a town of today from a seed: its streets with a quay along a river, which houses stand on which plots, and what stands on the pavements. A world may give its own street lines instead. This module decides and lists; the faces are made one piece at a time by `buildQuarterPiece` and `buildHouse`, on a worker or over frames. Worker-safe.
+
+```js
+import { planQuarter, buildQuarterPiece } from 'roamwright/geometry/towns/city-quarter.js';
+
+const quarter = planQuarter({ seed: 7 });
+quarter.houses.length; // each a description for `buildHouse`
+buildQuarterPiece(quarter, quarter.pieces[0]); // the faces of one street, crossroads, yard or row of lamps
+```
+
+**Gives back:** `houses`: descriptions for `buildHouse`, each with its middle `x` and `z`; `landmarks`: each in its place; `fittings`: `{ items, trees }` (`planFittings`); `pieces`: everything else to be built. **Shown by:** [modern-town-landmarks.js](../../examples/modern-town-landmarks.js), [modern-town-people.js](../../examples/modern-town-people.js).
+
+## A wood
+
+`scatterTrees` of `rendering/batches/scatter-instances.js`. Instanced foliage and scenery scattering: binds worker-safe placements from `planScatterInstances` into `THREE.InstancedMesh` pools for arbitrary geometries, plant-kit trees, and grass tussocks.
+
+```js
+import { scatterTrees } from 'roamwright/rendering/batches/scatter-instances.js';
+
+const wood = scatterTrees({ parent: scene, seed: 7, attempts: 200, groundAt: () => 0, sample: () => [Math.random() * 80, Math.random() * 80] });
+wood.total; // how many found a place
+```
+
+**Gives back:** `meshes`, `material`, `total`, `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [scenes.js](../../examples/scenes.js).
+
+## Birds over a harbour or a field
+
+`createBirdFlock` of `rendering/animals/bird-flock.js`. Flocks of birds of a kind (geometry/animals/bird-kinds.js): feathered and near, or a speck in the sky, each instance by how far off it is. Every bird is skinned on the graphics card from two rows of its kind's poses (motion/bird-rows.js) and flown by motion/bird-flight.js.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
+
+const gulls = createBirdFlock({ count: 9, kind: 'gull', lens: camera, random: mulberry32(7) });
+scene.add(gulls.mesh);
+gulls.update(0, 26, 0, 40, 8, seconds, 9); // round (0, 26, 0), 40 m wide and 8 m deep, at 9 m a second
+```
+
+**Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+
+## Boulders, dead trees, driftwood or scrub scattered over open country, each on the ground and off the road
+
+`strewThings` of `geometry/props/strewn-things.js`. Things strewn over open country, many of one kind and no two of a size: boulders the ice left, broken trees behind a shore, scrub on a pass. Each stands on the ground where it is, off the roads and out of what must stay clear. For thousands of small stones there is the `scree` of `rock-kinds.js`, which shares its shapes; for a set's own rows, in a ring, of several kinds by turns or each looking a way, `strewnRows` of `strewn-rows.js`. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { strewThings } from 'roamwright/geometry/props/strewn-things.js';
+
+const kit = createHouseKit({ shapes: createUnitShapes() }).kitNew();
+strewThings(kit, [{ kind: 'boulder', x: 0, z: 0, wide: 60, deep: 40, count: 12, least: 0.6, most: 4, told: { moss: 0x69704a }, bars: 1.4 }], {
+  groundAt: (x, z) => 0.1 * x,
+  keeps: (x, z) => Math.abs(z) > 3, // the track
+  block: ({ x, z, r }) => {}, // for the world's colliders
+});
+```
+
+**Gives back:** Where each of them stands.
+
+## Buildings of my own kinds on a stage, from a list, with what stops a visitor
+
+`raiseHouses` of `geometry/towns/raised-houses.js`. Houses stood on a set from rows of data: each a kind told with `defineKind('house', ...)`, on the ground where its row says, with what stops a visitor, and the steps and floors that carry one, handed to the set. A set is any stage that knows its ground and holds a kit (`createSetFrame`, runtime/loading/lazy-sets.js).
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { raiseHouses } from 'roamwright/geometry/towns/raised-houses.js';
+import { wallMass } from 'roamwright/geometry/towns/stonework-parts.js';
+import { createSetFrame } from 'roamwright/runtime/loading/lazy-sets.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('house', 'tollHouse', { title: 'Toll house', recipe: { walls: { part: wallMass, wide: 6, deep: 5, high: 7 } } });
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const space = { ground: () => 0, group: null };
+const set = createSetFrame({ space, origin: { x: 100, z: 40 }, createKit: houses.kitNew });
+raiseHouses(set, [{ kind: 'tollHouse', x: 8, turn: Math.PI / 2 }], houses);
+console.log(set.solid); // for the colliders
+```
+
+**Gives back:** The joints of each one's parts, by their names.
+
+## Cliffs that are rock and not a stretched slope
+
+`createCliffFaces` of `geometry/land/cliff-faces.js`. The cliffs of a tableland (`geometry/land/mountain-climate.js` `createTableland`) as rock. A land's mesh has a point every few metres, so a wall of a hundred metres stands on two or three of them: its rim is cut into teeth by the grid and its face is as smooth as a drum. Each cliff is given a mesh of its own here, laid along its rim: rows of points at the partings of its beds, a column every few metres. Hard beds stand out and soft ones step back under them, joints open into clefts that notch the rim, stretches have fallen out and lie as scree at the foot (`geometry/land/cliff-rock.js`), and the rim is worn round, each stretch by its own amount.
+
+```js
+import { createCliffFaces } from 'roamwright/geometry/land/cliff-faces.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createHash } from 'roamwright/math/numbers/random.js';
+
+// a round mesa 120 m high and 400 m wide on a plain
+const cliffs = createCliffFaces({ vnoise: createNoise(7).vnoise, hash2: createHash(7) });
+const outline = Array.from({ length: 48 }, (_, i) => [200 * Math.cos((i * Math.PI) / 24), 200 * Math.sin((i * Math.PI) / 24)]);
+const distance = (x, z) => 200 - Math.hypot(x, z);
+const heights = Float32Array.from({ length: 101 * 101 }, (_, k) =>
+  120 * Math.min(1, Math.max(0, 0.5 + distance((k % 101) * 6 - 300, Math.floor(k / 101) * 6 - 300) / 16)),
+);
+const sheet = { x0: -300, z0: -300, spacing: 6, stride: 101, heights };
+const faces = cliffs.layFaces([{ outline, distance }], sheet);
+cliffs.adopt(faces, sheet); // from now on cliffs.heightAt(x, z) is the rock's height
+```
+
+## Country that runs on past my land, to the horizon
+
+`createWildCountry` of `geometry/land/wild-country.js`. Country that goes on for ever: where woods stand and how lush the ground lies at any place, worked out from the place alone, with no grid laid out first. For the ground past a land's edge, which is seen for kilometres and never baked, and for a land whose every thread asks after its woods. The ground's shader draws the same country pixel by pixel from the same numbers (`rendering/land/wild-country-surface.js`), so the trees planted by this stand in the woods it paints. Woods gather in the hollows of the land's own swells and leave the crowns bare; a land with finished heights to read has `open-country.js`, which knows its slopes and streams too.
+
+```js
+import { createWildCountry } from 'roamwright/geometry/land/wild-country.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const wild = createWildCountry({ noise: createNoise(7), look: { woods: 0.2 } }); // a fifth of it wooded
+const { wood, lush } = wild.at(5200, -8100, {}); // anywhere, however far, with nothing laid out first
+```
+
+**Gives back:** `at` fills `out`: `wood`, 0 to 1, thinning at its ragged edge, and `lush`, -1 (parched) to 1; `bare` makes a place that much less a wood's (a steppe's edge). `least` and `look` are what the shader is made with.
+
+## Cranes, gates, bridges or engines that work by themselves in a place of my own
+
+`createMachines` of `rendering/machines/machines.js`. Machines that work by themselves where they stand: cranes, gates, bridges, lifts, engines of war, each by the hour, the wind or its own round (motion/machine-work.js). All of one make are drawn together, each part of them once, so ten cranes cost the draws of one.
+
+```js
+import { createMachines } from 'roamwright/rendering/machines/machines.js';
+
+const works = createMachines({
+  parent: scene,
+  groundAt,
+  machines: [
+    { kind: 'jibCrane', x: 6, z: -4, options: { burden: { of: 'crate' } } },
+    { kind: 'gate', x: 0, z: 12, works: state => void (state.open = state.hour > 7 ? 1 : 0) },
+  ],
+});
+works.update(seconds, { hour: 9 }); // each frame
+```
+
+**Costs:** a draw for each part that moves and one for what stands still, however many machines of one make; more where a kit has several materials **Shown by:** [small-world-town.js](../../examples/small-world-town.js).
+
+## Furniture and small things on a stage, from a list, with what stops a visitor
+
+`standThings` of `geometry/props/things-on-set.js`. Things stood on a set from rows of data, each on the ground under it, with what stops a visitor handed to the set: the furniture of a hawker's place, what lies about a yard. A set is any stage that knows its ground and holds a kit (`createSetFrame`, runtime/loading/lazy-sets.js); `raiseHouses` does the same for houses.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { standThings } from 'roamwright/geometry/props/things-on-set.js';
+import { createSetFrame } from 'roamwright/runtime/loading/lazy-sets.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const space = { ground: () => 0, group: null };
+const set = createSetFrame({ space, origin: { x: 100, z: 40 }, createKit: houses.kitNew });
+standThings(set, [
+  { kind: 'marketShade' },
+  { kind: 'table', x: 1.6, z: -0.5, stops: [0.8, 0.45], told: { wide: 1.5, wood: 0x614436 } },
+  { kind: 'jug', x: 1.4, up: 0.76, z: -0.5 },
+]);
+console.log(set.solid); // for the colliders
+```
+
+**Gives back:** The joints of each one's parts, by their names.
+
+## Ground from a function that gives its height
+
+`createHeightfieldMesh` of `geometry/land/heightfield.js`. Build, sample and refine regular terrain grids in local X/Z coordinates. Heights follow the triangles used to render the surface.
+
+```js
+import { createHeightfieldMesh } from 'roamwright/geometry/land/heightfield.js';
+
+const land = createHeightfieldMesh({
+  size: 400,
+  heightAt: (x, z) => 6 * Math.sin(x / 40) * Math.cos(z / 50),
+  colorAt: (x, y, z, up, out) => out.set(up > 0.9 ? 0x6b7f4b : 0x7c7970), // grass where it is level, rock where it is steep
+});
+scene.add(land);
+```
+
+**Gives back:** The ground, with vertex colours and `receiveShadow` set; sample it with `heightfieldSampler`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [scenes.js](../../examples/scenes.js).
+
+## How far any point lies from the shore
+
+`createShoreGrid` of `geometry/shore-grid.js`. Measure signed distance to a land outline directly or bake distances for repeated shoreline queries.
+
+```js
+import { createShoreGrid } from 'roamwright/geometry/shore-grid.js';
+
+const shore = createShoreGrid();
+shore.layOutShore(-8, -8, 1, 17);
+shore.bakeShore([[[-4, -4], [4, -4], [4, 4], [-4, 4]]]);
+const inland = shore.shoreDistance(0, 0); // 4 metres
+const offshore = shore.shoreDistance(6, 0); // -2 metres
+```
+
+## Many of one thing strewn about, in a ring or along a line, from one row of data
+
+`strewnRows` of `geometry/props/strewn-rows.js`. Rows for `standThings` out of one line of data: so many of a thing strewn round a place, set in a ring or laid along a line, each turned and sized by its own chance. The same seed lays the same rows. What country grows and sheds by itself, built straight into a kit: `strewThings` of `strewn-things.js`. Worker-safe.
+
+```js
+import { strewnRows } from 'roamwright/geometry/props/strewn-rows.js';
+
+// twenty skulls in a ring that look out, and graves over the slope beyond them
+const rows = [
+  ...strewnRows({ kind: 'skull', count: 20, from: 8, to: 10, even: true, faces: 'out', seed: 3 }),
+  ...strewnRows({ kind: 'grassyGrave', count: 46, from: 11, to: 50, seed: 4, between: { long: [1.9, 2.5] }, among: { earth: [0x7c7a4a, 0x6e7046] } }),
+];
+```
+
+**Gives back:** The rows, in the order of its kinds.
+
+## Mountains with gullies, broken crests and scree at their foot
+
+`carveFlanks` of `geometry/land/carved-flanks.js`. Cuts a range's smooth flanks as water and frost do, once its heights lie in a grid: gullies that gather downhill, ridges between them under a broken crest, strong beds left as ledges, broken rock heaped against the faces and washed out in fans at the foot. A wall that stood sheer is first laid back to what its rock bears. The weather rounds the crests and tops, weak rock more than strong, and no hollow is left without a way out for its water. `mask` keeps what must not move, a road or a town: nothing is changed where it is 0. Every figure stands in `CARVED_FLANKS`, in metres for mountains some hundreds of metres high, and `shape` replaces any: `weathers` says how sharp a crest may be, `springs` how far the gullies lie apart, `scree` what lies at the foot. Lower mountains want them smaller by as much. Worker-safe. It asks for a grid of a few metres between points.
+
+```js
+import { carveFlanks } from 'roamwright/geometry/land/carved-flanks.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createHash } from 'roamwright/math/numbers/random.js';
+
+const width = 129; // points a side, 8 m apart: here a bare cone 400 m high, cut in place
+const heights = Float32Array.from({ length: width * width }, (_, k) => {
+  return Math.max(0, 400 - 0.9 * 8 * Math.hypot((k % width) - 64, Math.floor(k / width) - 64));
+});
+const mask = new Float32Array(width * width).fill(1); // 0 where a road or a house stands
+const { vnoise } = createNoise(42);
+carveFlanks(heights, width, mask, { spacing: 8, noise: vnoise, hash: createHash(42) });
+```
+
+**Gives back:** How far each vertex is a flank that was cut, 0 to 1. **Costs:** A sheet of 1025 by 1025 points takes a second or two: make it in a worker.
+
+## One person as you want them, among many
+
+`planPeople` of `motion/people-rows.js`. People told one by one: a row of data says where somebody stands, where they walk and how they look, and becomes what a crowd system takes. Each is a crowd of one, in a uniform of their own, so that their colors are theirs and nobody else's, and a lower quality leaves them out last.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { planPeople } from 'roamwright/motion/people-rows.js';
+import { createCrowdSystem } from 'roamwright/rendering/people/crowd-system.js';
+
+const rows = [{ name: 'The smith', x: 4, z: -7, hair: 0x2a5fd0, build: 1.2 }, { x: -20, z: 1, walk: [[30, 1]], look: 'basket' }];
+const { people, kinds } = planPeople({ rows, random: mulberry32(7) });
+const crowds = createCrowdSystem({ scene, camera, renderer, kinds });
+for (const { list, clothes, x, z, reach, kind, uniform } of people)
+  crowds.addCrowd(list, clothes, x, z, reach + 300, kind, null, undefined, { uniform });
+```
+
+**Gives back:** `people`: a crowd for each, `reach` how far from (x, z) they go; `kinds`: the list for the crowd system, the one given with these people's own words over it.
+
+## People about a place, without planning each
+
+`standWorldPeople` of `rendering/world/world-people.js`. The people of a small world in one call: who is about, some told one by one (`planPeople`) and as many more as are asked for (`planRoadWalkers`), drawn and moved by the engine's crowds, their bodies made by workers so that the page goes on meanwhile.
+
+```js
+import { standWorldPeople } from 'roamwright/rendering/world/world-people.js';
+
+const people = standWorldPeople({ parent: worldGroup, camera, renderer, spaces, groundAt, roads, homes, count: 20, workers });
+await people.ready; // their bodies have come from the workers
+people.update(1 / 60, sky.env.lightDir); // each frame
+```
+
+**Gives back:** `ready` is kept once they stand: until then `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
+
+## Rocks and buildings that nobody flies into, for as long as their space stands
+
+`markSolid` of `rendering/towns/standing-solids.js`. What nobody flies into in the spaces of a world: its great rocks and its buildings, each kept in the registry of solids (`motion/keep-out.js`) for as long as its space stands. A rock is taken as filled, by distances baked from its mesh (`motion/solid-field.js`); a building stops a flyer with its own drawn faces (`motion/solid-shell.js`), so its doors, gates and courts are open. Walkers have their own walls and floors on all of them.
+
+```js
+import * as THREE from 'three';
+import { createKeepOut } from 'roamwright/motion/keep-out.js';
+import { createStandingSolids, markSolid } from 'roamwright/rendering/towns/standing-solids.js';
+
+const wall = markSolid(new THREE.Mesh(geometry, material));
+scene.add(wall);
+const { keepOutOfMarked, release } = createStandingSolids({ solids: createKeepOut(), isIn: space => space === 'vale' });
+keepOutOfMarked('vale', scene);
+release('vale'); // when its space goes
+```
+
+**Gives back:** The same.
+
+## Street lamps at night, whose light falls on what is about them
+
+`standWorldLamps` of `rendering/world/world-lamps.js`. The street lamps of a small world: posts along its roads, or where its author wants them, that are lit at dusk and light the ground, the houses and the people about them. Their light lies in one small picture of the ground that all these read, so ten lamps cost what one does.
+
+```js
+import { standWorldLamps } from 'roamwright/rendering/world/world-lamps.js';
+
+const lamps = standWorldLamps({ parent: worldGroup, camera, renderer, roads, groundAt, homes });
+lamps.shineOn(worldGroup); // once all stands there, before it is first drawn
+lamps.update(1 / 60, 1 - sky.env.day); // each frame
+```
+
+**Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
+
+## Townspeople about their day, planned
+
+`planTownsfolk` of `motion/crowd-town.js`. Town pedestrian and twilight utility-crew planners: generates stallholders, well-goers, porters, terraced-avenue errand walkers, and twilight valve/station crews from town street-life records and layout predicates.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { planTownsfolk } from 'roamwright/motion/crowd-town.js';
+
+const people = planTownsfolk({
+  rng: mulberry32(7),
+  life: { routes: [{ sp: 1.2, pts: [{ x: -20, z: 0, w: 3 }, { x: 20, z: 0, w: 5 }] }] },
+  bounds: { x0: -20, spanX: 40, z0: -4, spanZ: 8 },
+  avenues: [0],
+  crossLane: (lane, along, offset) => ({ x: offset, z: along }),
+  walkers: 12,
+});
+people.length; // for `addCrowd` of a crowd system
+```
+
+**Gives back:** Plain crowd member descriptors ready for `addCrowd`. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+
+## Trees over a land, near and far
+
+`standWorldTrees` of `rendering/world/world-trees.js`. Trees over a small world's open ground in one call: in groves with single trees between them, off the roads and clear of the houses, each drawn by how far off it stands (`standPlaceTrees`).
+
+```js
+import { standWorldTrees } from 'roamwright/rendering/world/world-trees.js';
+
+const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900, count: 500 });
+trees.update(); // each frame
+```
+
+**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where.
+
+## Trees set down one by one, near and far
+
+`standTrees` of `rendering/plants/stand-trees.js`. A stand of trees set down one by one where a place wants them: about a clearing, along a road, on a hill. Near the eye each is the whole tree, further off its lighter forms, so that a wood of hundreds costs what a grove does.
+
+```js
+import { standTrees } from 'roamwright/rendering/plants/stand-trees.js';
+
+const placements = [[0, 0, 0, 1, 0], [6, 0, 2, 1.2, 1.4], [-5, 0, 4, 0.8, 3, 0.7]];
+standTrees(worldGroup, { near: geometry, far: geometry }, placements, { material });
+```
+
+**Gives back:** The mesh, for one form alone.
+
+## Where a place of the data stands, and where one arrives at it
+
+`placeSpot` of `runtime/visitor/place-spot.js`. Where a place written as data stands: at its own spot, or so far from an anchor; and where one who travels there is set down.
+
+```js
+import { placeSpot } from 'roamwright/runtime/visitor/place-spot.js';
+
+placeSpot({ off: [4, -10], arrive: [4, 2] }, { x: 100, z: 200 }); // { x: 104, z: 190, ax: 104, az: 202, aup: undefined }
+```
+
+**Gives back:** Metres; null without a spot or an anchor.
+
+## Windmills whose sails turn in the wind
+
+`createHouseMovers` of `rendering/towns/house-movers.js`. The parts of houses that move: a windmill's sails, a watermill's wheel, a vane, a sign that swings. A kind of house says in `moves` how each of them turns (geometry/towns/house-kinds.js). All that have one shape are one instanced mesh, so a hundred mills cost what one costs in draws.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { createWind } from 'roamwright/motion/wind.js';
+import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
+import { createHouseMovers } from 'roamwright/rendering/towns/house-movers.js';
+
+const houseKit = createHouseKit({ shapes: createUnitShapes(), movingApart: true }), // leaves them out of the houses
+  houses = [{ form: 'towerMill', x: 40, y: 0, z: 8, w: 6, d: 6, h: 9, seed: 2 }], // the kind of geometry/towns/mill-parts.js
+  breeze = createWind({ speed: 4 });
+const movers = createHouseMovers({ houseKit, houses, parent: scene, meshes: createHouseKitMeshes() });
+movers.update(1.5, breeze); // each frame
+```
+
+**Gives back:** `group`, `count`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [small-world-town.js](../../examples/small-world-town.js).
+
+## Woods and patches of lush or parched grass that follow my hills and streams
+
+`layOpenCountry` of `geometry/land/open-country.js`. What the lie of a land makes of its open country: where woods stand and where the ground is lush or parched. A wood keeps to the hollows, the foot of slopes, the shaded side of a hill and the banks of streams, on ground too steep or too wet to plough, and leaves the crowns bare; so a land seen from the air reads as country and not as one noise. Worked out once, on a coarse grid over the land's finished heights (`layOpenCountry`), and read between its points with a ragged edge of its own (`createOpenCountry`): the ground's colour and whatever is planted ask the same reader, so a wood seen from two thousand metres is the wood one lands beside. Pure arithmetic over a noise the world passes in: worker-safe, and the same place always gives the same land.
+
+```js
+import { createOpenCountry, layOpenCountry } from 'roamwright/geometry/land/open-country.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const { vnoise } = createNoise(7),
+  grid = { x0: -600, z0: -600, spacing: 25, stride: 49 },
+  hill = (x, z) => 30 * Math.sin(x / 170) * Math.cos(z / 140),
+  heights = Float32Array.from({ length: 49 * 49 }, (_, k) => hill(-600 + (k % 49) * 25, -600 + Math.floor(k / 49) * 25));
+const country = layOpenCountry({ grid, heights, noise: vnoise, free: (k, x) => (Math.abs(x) < 20 ? 0 : 1) }); // no wood on the road at x = 0
+const open = createOpenCountry({ country, noise: vnoise });
+const { wood, lush } = open.at(120, -80, {}); // plant a tree where `wood` is high, and tint the grass by `lush`
+```
+
+**Gives back:** The plan, plain data: two bytes to a point, how far it is a wood's ground and how lush it lies, each about the middle of its range. **Costs:** Some 20 to 50 ms for a land 4 km across (161 points a side), once, and a worker may do it; two bytes to a point of a coarse grid. Reading a place costs two noises.

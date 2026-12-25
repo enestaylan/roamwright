@@ -1,0 +1,22 @@
+/** The visitor: how they walk, fly and travel, where they are set down and how they find their way: what `roamwright` gives of them. @module */
+
+export { createPassage } from './passage.js';
+export { createCrossing } from './crossing.js';
+export { createWorldControls } from './world-controls.js';
+export { DAY_SWITCH_HOURS, DAY_SWITCH_WORDS, FLY_WORDS, createDaySwitch, createFlySwitch } from './visitor-switches.js';
+export { COMPASS_POINTS, compassStripHtml, createCompassStrip } from './compass-strip.js';
+export { createWayBack } from './way-back.js';
+export { createGuidedJourneys } from './guided-journey.js';
+export { createVisitorStand } from './visitor-stand.js';
+export { placeSpot } from './place-spot.js';
+export { createJourneyStore } from './journey.js';
+export {
+  MARKER_ARRIVAL_DEFAULTS,
+  SET_DOWN_DEFAULTS,
+  arriveFacingMarker,
+  clearEyeFromObstacles,
+  isMarkerFramed,
+  placeSetDown,
+  projectCameraNdc,
+} from './place-set-down.js';
+export { findClearExit, stepDoorwayTrigger } from './doorways.js';

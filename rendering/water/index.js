@@ -1,0 +1,45 @@
+/** Water: seas, shores, streams, falls and the wakes on them: what `roamwright` gives of them. @module */
+
+export {
+  STILL_WATER_SHAPE,
+  intoEdge,
+  intoLake,
+  intoSea,
+  lakeSheet,
+  outOfLake,
+  seaShore,
+  streamIntoStill,
+  streamDying,
+} from './still-water.js';
+export { setSeaPlume } from './sea-plume.js';
+export { createSimpleWater } from './water-simple.js';
+export { meshStreamBanks } from './stream-banks.js';
+export { meshSprings } from './stream-springs.js';
+export { createThrownWater } from './thrown-water.js';
+export { createWakes } from './wakes.js';
+export { createHullWater } from './hull-water.js';
+export {
+  FALLING_WATER_DEFAULTS,
+  createFallingWaterMaterial,
+  createFallingWaterSheets,
+  createFallMaterials,
+  createFallMistMaterial,
+  createWaterfalls,
+  createWetRockMaterial,
+} from './falling-water.js';
+export { createRiverFalls } from './river-falls.js';
+export { lightInWater, lightWaters } from './water-light.js';
+export { FOAM_GLSL, SHORE_GLSL, SWELL_GLSL, seaParameters, shoreBed } from './sea-shaders.js';
+export {
+  REFLECTION_SMEAR,
+  createWaterMaterials,
+  landWater,
+  partSheet,
+  reflectionBendAt,
+  rippledStream,
+  setPileRow,
+  sheetDepths,
+  tintedWater,
+  waterPlane,
+} from './water-material.js';
+export { waterShape } from './water-shape.js';

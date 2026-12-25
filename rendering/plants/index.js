@@ -1,0 +1,9 @@
+/** Plants: woods, beds, single stands, and grass that is trodden down: what `roamwright` gives of them. @module */
+
+export { PLANT_SHADER, createPlantMaterial, createSmallPlants } from './plant-material.js';
+export { standPlants } from './plant-stand.js';
+export { createPackedWood, updatePackedWoods } from './packed-wood.js';
+export { createPlantBeds } from './plant-beds.js';
+export { BLOWN_LEAVES_DEFAULTS, createBlownLeaves } from './blown-leaves.js';
+export { standPlaceTrees } from './place-trees.js';
+export { createShadeTrees } from './plant-shade-trees.js';

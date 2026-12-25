@@ -1,0 +1,204 @@
+/**
+ * What is cut, scratched or painted on a wall: rows of signs that nobody can read any more, a drawing told as its strokes, the print of a hand; and
+ * the moss that grows there.
+ * Each lies on a wall's face, its front to +z, and is a thin layer of flat strokes. It is built into a house's site (`houseKit.site`).
+ * Worker-safe.
+ *
+ * ```js
+ * import { createHouseKit, createUnitShapes } from 'roamwright';
+ * import { wallMass } from 'roamwright/geometry/towns/stonework-parts.js';
+ * import { handPrint, mossPatches, signRows, wallDrawing } from 'roamwright/geometry/towns/wall-marks.js';
+ *
+ * const houses = createHouseKit({ shapes: createUnitShapes() });
+ * const into = houses.site(houses.kitNew(), { seed: 4 });
+ * const { front } = wallMass(into, { wide: 3, deep: 0.6, high: 2 });
+ * signRows(into, { at: front.at, up: 1.1, columns: 9, rows: 3 });
+ * const boat = [[[-0.5, 0.2], [-0.3, 0], [0.3, 0], [0.5, 0.2]], [[0, 0], [0, 0.7]]]; // a hull and its mast
+ * wallDrawing(into, { at: front.at, up: 0.2, lines: boat, color: 0x7a2c1e });
+ * handPrint(into, { at: front.at, aside: 1.2, up: 0.9 });
+ * mossPatches(into, { at: front.at, fits: front, high: 2, count: 5 });
+ * ```
+ *
+ * @level part
+ * @need carved writing, a painted sign, a scrawl or moss on a wall
+ * @module
+ */
+import { mulberry32 } from '../../math/numbers/random.js';
+import { inFrame } from '../assemble.js';
+import { placedPart } from '../placed-part.js';
+import { TRS } from '../primitives.js';
+import { paint } from '../stuff.js';
+import { shaded } from './stonework-parts.js';
+
+const GOLDEN = Math.PI * (3 - Math.sqrt(5)); // from one cushion of moss to the next, so that they lie all round
+const MARK = {
+  thick: [0.03, 0.002, 2, 'm'], // how broad a stroke is
+  out: [0.01, 0.001, 0.5, 'm'], // how far it stands out of the wall: just clear of it
+  color: [0x4a382b],
+  vary: [0, 0, 1],
+  stuff: ['stone'],
+  flat: [false], // paint or chalk: the face alone, a fifth of a cut one's triangles
+};
+
+// One stroke on a face, from one point to another; a face of a box that has none at its back, for nobody sees that.
+function stroke(builder, { boxF, quad }, [ax, ay], [bx, by], { thick, out, flat }, color) {
+  const long = Math.hypot(bx - ax, by - ay),
+    lean = Math.atan2(ax - bx, by - ay);
+  if (flat) builder.add(quad, color, TRS(ax, ay, out, thick, long, 1, 0, 0, lean));
+  else builder.add(boxF, color, TRS(ax, ay, out / 2, thick, long, out, 0, 0, lean));
+}
+
+/** Rows of carved signs, `columns` by `rows`, their middle over the joint and the lowest at it: each an upright and a bar, none quite as the next. */
+export const signRows = placedPart(
+  'signRows',
+  {
+    columns: [11, 1, 400],
+    rows: [5, 1, 200],
+    apart: [0.22, 0.01, 10, 'm'], // from one sign to the next
+    line: [0.25, 0.01, 10, 'm'], // from one row to the next
+    tall: [0.14, 0.005, 8, 'm'], // one sign
+    slant: [0.6, 0, 1.5, 'rad'], // how far a stroke may lean
+    worn: [0, 0, 1], // the share that is gone
+    ...MARK,
+  },
+  (into, own) => {
+    const { columns, rows, apart, line, tall, slant, worn, stuff } = own,
+      chance = mulberry32(own.seed),
+      color = paint(into, own.color),
+      lean = () => (chance() - 0.5) * 2 * slant;
+    inFrame(into, own, () => {
+      for (let row = 0; row < rows; row++)
+        for (let i = 0; i < columns; i++) {
+          const x = (i - (columns - 1) / 2) * apart,
+            y = row * line,
+            gone = chance() < worn,
+            up = lean(),
+            across = lean() * 0.8,
+            tone = shaded(color, own.vary, chance),
+            half = tall * 0.43;
+          if (gone) continue;
+          stroke(into[stuff], into.shapes, [x, y], [x - Math.sin(up) * tall, y + Math.cos(up) * tall], own, tone);
+          stroke(
+            into[stuff],
+            into.shapes,
+            [x - Math.cos(across) * half, y + tall * 0.6 - Math.sin(across) * half],
+            [x + Math.cos(across) * half, y + tall * 0.6 + Math.sin(across) * half],
+            own,
+            tone,
+          );
+        }
+    });
+    return {};
+  },
+);
+
+/** A drawing told as its `lines`, each a list of points `[across, up]` in metres from the joint, joined by strokes; `round` adds circles `[across, up, radius]`. */
+export const wallDrawing = placedPart(
+  'wallDrawing',
+  {
+    lines: [
+      [
+        [
+          [-0.2, 0],
+          [0.2, 0.4],
+        ],
+      ],
+    ],
+    round: [[]],
+    sides: [12, 3, 64], // of a circle
+    size: [1, 0.01, 100, 'times'],
+    ...MARK,
+  },
+  (into, own) => {
+    const { lines, round, sides, size, side, stuff } = own,
+      chance = mulberry32(own.seed),
+      color = paint(into, own.color),
+      circles = round.map(([x, y, radius]) =>
+        Array.from({ length: sides + 1 }, (_, i) => [
+          x + Math.sin((i / sides) * Math.PI * 2) * radius,
+          y + Math.cos((i / sides) * Math.PI * 2) * radius,
+        ]),
+      ),
+      placed = ([x, y]) => [x * size * side, y * size];
+    inFrame(into, own, () => {
+      for (const line of [...lines, ...circles])
+        for (let i = 1; i < line.length; i++)
+          stroke(into[stuff], into.shapes, placed(line[i - 1]), placed(line[i]), own, shaded(color, own.vary, chance));
+    });
+    return {};
+  },
+);
+
+/** The print of an open hand, its wrist at the joint: a palm and five fingers. The other of a pair is the other hand. */
+export const handPrint = placedPart('handPrint', { ...MARK, tall: [0.2, 0.02, 10, 'm'], color: [0x7a2c1e] }, (into, own) => {
+  const { tall, side, out, stuff } = own,
+    color = shaded(paint(into, own.color), own.vary, mulberry32(own.seed)),
+    finger = { thick: tall * 0.09, out, flat: own.flat };
+  inFrame(into, own, () => {
+    stroke(into[stuff], into.shapes, [0, 0], [0, tall * 0.48], { ...finger, thick: tall * 0.42 }, color);
+    for (let i = 0; i < 4; i++) {
+      const x = (i - 1.5) * tall * 0.115 * side,
+        long = tall * [0.36, 0.46, 0.5, 0.42][i];
+      stroke(into[stuff], into.shapes, [x, tall * 0.48], [x * 1.35, tall * 0.48 + long], finger, color);
+    }
+    stroke(into[stuff], into.shapes, [-tall * 0.18 * side, tall * 0.18], [-tall * 0.42 * side, tall * 0.44], finger, color);
+  });
+  return {};
+});
+
+/**
+ * Moss on a wall: cushions of it in patches, thick at the foot where the damp is and ever fewer on the way up. It lies on a wall's front, its foot at
+ * the joint.
+ */
+export const mossPatches = placedPart(
+  'mossPatches',
+  {
+    wide: [null, 0.1, 400, 'm'], // null, as the wall it lies on
+    high: [6, 0.1, 200, 'm'], // the highest patch
+    count: [9, 0, 2000], // patches
+    size: [0.9, 0.05, 20, 'm'], // the broadest
+    cushions: [7, 1, 60], // in each
+    foot: [0.6, 0, 1], // the share of them in the lowest fifth
+    out: [0.05, 0.004, 1, 'm'], // how thick
+    colors: [[0x3c4a30, 0x46523a, 0x34402c]],
+    vary: [0.12, 0, 1],
+    stuff: ['stone'],
+  },
+  (into, own) => {
+    const { high, count, size, cushions, out, fits } = own,
+      wide = own.wide ?? fits?.wide ?? 4,
+      chance = mulberry32(own.seed),
+      tones = own.colors.map(color => paint(into, color)),
+      { rock } = into.shapes;
+    inFrame(into, own, () => {
+      for (let i = 0; i < count; i++) {
+        const broad = size * (0.45 + 0.55 * chance()),
+          x = (chance() - 0.5) * Math.max(0, wide - broad),
+          y = high * (chance() < own.foot ? 0.2 * chance() : chance()),
+          tone = tones[Math.floor(chance() * tones.length)];
+        for (let k = 0; k < cushions; k++) {
+          // most of them about its middle, the last far down the wall, as moss follows the wet
+          const from = Math.sqrt(k / cushions),
+            turn = k * GOLDEN,
+            across = broad * (0.5 - 0.3 * from) * (0.7 + 0.6 * chance());
+          into[own.stuff].add(
+            rock,
+            shaded(tone, own.vary, chance),
+            TRS(
+              x + Math.cos(turn) * from * broad * 0.36,
+              y + Math.sin(turn) * from * broad * 0.6,
+              0,
+              across,
+              across * (0.8 + 0.6 * chance()),
+              out * 2,
+              0,
+              0,
+              chance() * 6,
+            ),
+          );
+        }
+      }
+    });
+    return {};
+  },
+);

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="title">The modules of Roamwright</title>
+  <desc id="desc">Rendering imports from geometry and motion, which take from each other; both import from runtime, and all from math. Scripts, tools and examples stand beside the engine.</desc>
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c3242" />
+      <stop offset="1" stop-color="#14191c" />
+    </linearGradient>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#ffc47a" />
+    </marker>
+  </defs>
+  <rect width="1000" height="1000" rx="22" fill="url(#ground)" />
+
+  <!-- a world -->
+  <rect x="36" y="34" width="928" height="58" rx="14" fill="none" stroke="#ffc47a" stroke-width="2" />
+  <text x="500" y="70" font-size="20" fill="#f4efe4" font-weight="700" text-anchor="middle">A world: its places, people, story and looks</text>
+  <path d="M500.0 96V116" stroke="#ffc47a" stroke-width="2.5" marker-end="url(#tip)" />
+
+  <!-- rendering -->
+  <rect x="36" y="122" width="928" height="158" rx="14" fill="#35648f" />
+  <text x="56" y="159" font-size="22" fill="#ffffff" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rendering/</text>
+  <text x="944" y="158" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="end" fill-opacity="0.9">what is seen</text>
+  <rect x="52" y="178" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="160" y="202" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">sky, clouds</text>
+  <rect x="278" y="178" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="387" y="202" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">water</text>
+  <rect x="505" y="178" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="613" y="202" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">light, shadow</text>
+  <rect x="732" y="178" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="840" y="202" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">surfaces</text>
+  <rect x="52" y="224" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="160" y="248" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">crowds, herds</text>
+  <rect x="278" y="224" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="387" y="248" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">plants</text>
+  <rect x="505" y="224" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="613" y="248" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">the camera</text>
+  <rect x="732" y="224" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="840" y="248" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">the picture</text>
+  <path d="M304.0 284V304" stroke="#ffc47a" stroke-width="2.5" marker-end="url(#tip)" />
+  <path d="M804.0 284V304" stroke="#ffc47a" stroke-width="2.5" marker-end="url(#tip)" />
+
+  <!-- geometry -->
+  <rect x="36" y="310" width="536" height="204" rx="14" fill="#4c6e40" />
+  <text x="56" y="347" font-size="22" fill="#ffffff" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">geometry/</text>
+  <text x="552" y="346" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="end" fill-opacity="0.9">the shapes of things</text>
+  <rect x="52" y="366" width="118" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="111" y="390" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">land</text>
+  <rect x="180" y="366" width="118" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="240" y="390" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">plants</text>
+  <rect x="309" y="366" width="118" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="368" y="390" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">animals</text>
+  <rect x="438" y="366" width="118" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="497" y="390" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">people</text>
+  <rect x="52" y="412" width="118" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="111" y="436" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">towns</text>
+  <rect x="180" y="412" width="118" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="240" y="436" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">rooms</text>
+  <rect x="309" y="412" width="118" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="368" y="436" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">props</text>
+  <rect x="438" y="412" width="118" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="497" y="436" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">ships</text>
+  <rect x="52" y="458" width="118" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="111" y="482" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">vehicles</text>
+  <rect x="180" y="458" width="118" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="240" y="482" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">maps</text>
+
+  <!-- motion -->
+  <rect x="644" y="310" width="320" height="204" rx="14" fill="#8d5c2e" />
+  <text x="664" y="347" font-size="22" fill="#ffffff" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">motion/</text>
+  <text x="944" y="346" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="end" fill-opacity="0.9">how it moves</text>
+  <rect x="660" y="366" width="139" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="730" y="390" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">people</text>
+  <rect x="809" y="366" width="139" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="878" y="390" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">hands</text>
+  <rect x="660" y="412" width="139" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="730" y="436" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">crowds</text>
+  <rect x="809" y="412" width="139" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="878" y="436" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">beasts</text>
+  <rect x="660" y="458" width="139" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="730" y="482" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">fights</text>
+  <rect x="809" y="458" width="139" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="878" y="482" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">the visitor</text>
+  <path d="M580 412H636" stroke="#ffc47a" stroke-width="2.5" marker-start="url(#tip)" marker-end="url(#tip)" />
+  <path d="M304.0 518V538" stroke="#ffc47a" stroke-width="2.5" marker-end="url(#tip)" />
+  <path d="M804.0 518V538" stroke="#ffc47a" stroke-width="2.5" marker-end="url(#tip)" />
+
+  <!-- runtime -->
+  <rect x="36" y="544" width="928" height="158" rx="14" fill="#2c716d" />
+  <text x="56" y="581" font-size="22" fill="#ffffff" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">runtime/</text>
+  <text x="944" y="580" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="end" fill-opacity="0.9">the page and its clock</text>
+  <rect x="52" y="600" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="160" y="624" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">pages, search</text>
+  <rect x="278" y="600" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="387" y="624" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">films</text>
+  <rect x="505" y="600" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="613" y="624" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">map, graph</text>
+  <rect x="732" y="600" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="840" y="624" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">sound</text>
+  <rect x="52" y="646" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="160" y="670" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">workers</text>
+  <rect x="278" y="646" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="387" y="670" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">loading</text>
+  <rect x="505" y="646" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="613" y="670" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">quality</text>
+  <rect x="732" y="646" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="840" y="670" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">the visitor’s keys</text>
+  <path d="M500.0 706V726" stroke="#ffc47a" stroke-width="2.5" marker-end="url(#tip)" />
+
+  <!-- math -->
+  <rect x="36" y="732" width="928" height="112" rx="14" fill="#5a4636" />
+  <text x="56" y="769" font-size="22" fill="#ffffff" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">math/</text>
+  <text x="944" y="768" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="end" fill-opacity="0.9">numbers only</text>
+  <rect x="52" y="788" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="160" y="812" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">chance</text>
+  <rect x="278" y="788" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="387" y="812" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">noise</text>
+  <rect x="505" y="788" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="613" y="812" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">curves</text>
+  <rect x="732" y="788" width="216" height="36" rx="8" fill="#ffffff" fill-opacity="0.15" />
+  <text x="840" y="812" font-size="16.5" fill="#ffffff" font-weight="400" text-anchor="middle">colours</text>
+  <text x="36" y="876" font-size="17" fill="#dfe6e6" font-weight="400" text-anchor="start">An arrow points to what a folder may import. Nothing below knows what stands above it.</text>
+
+  <!-- beside the engine -->
+  <rect x="36" y="896" width="300" height="70" rx="12" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 6" />
+  <text x="186" y="927" font-size="19" fill="#9fdcd2" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">scripts/</text>
+  <text x="186" y="951" font-size="16" fill="#dfe6e6" font-weight="400" text-anchor="middle">build, serve, publish</text>
+  <rect x="350" y="896" width="300" height="70" rx="12" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 6" />
+  <text x="500" y="927" font-size="19" fill="#9fdcd2" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">tools/</text>
+  <text x="500" y="951" font-size="16" fill="#dfe6e6" font-weight="400" text-anchor="middle">look, measure, compare</text>
+  <rect x="664" y="896" width="300" height="70" rx="12" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 6" />
+  <text x="814" y="927" font-size="19" fill="#9fdcd2" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">examples/</text>
+  <text x="814" y="951" font-size="16" fill="#dfe6e6" font-weight="400" text-anchor="middle">seven small worlds</text>
+</svg>

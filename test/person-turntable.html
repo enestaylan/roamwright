@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- One person's head or body on a turntable, close to: test/person-turntable.js says what the address may ask for. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A person on a turntable</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #8a8f94;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "../node_modules/three/build/three.module.js", "roamwright/": "../" } }
+    </script>
+  </head>
+  <body>
+    <script type="module" src="person-turntable.js"></script>
+  </body>
+</html>

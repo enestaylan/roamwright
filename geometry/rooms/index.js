@@ -1,0 +1,19 @@
+/** Rooms and what they are furnished with: what `roamwright` gives of them. @module */
+
+export { cardOnly } from './card-only.js';
+export { buildGameBoard, buildKnuckleDie, buildSpilledPieces } from './board-game.js';
+export { createRoomKit } from './room-kit.js';
+export { createRoomChamber } from './room-chamber.js';
+export { createRoomRansacked } from './room-ransacked.js';
+export { createRoomTent } from './room-tent.js';
+export { createRoomShipboard } from './room-shipboard.js';
+export { createRoomStonework } from './room-stonework.js';
+export { passageAt } from './room-hewn.js';
+export { cellAt, cellCeiling, cellDistance, cellFloor, createCellPlan } from './room-cells.js';
+export { cellShell, cellWalls } from './room-cell-walls.js';
+export { createSpiralWalk } from './room-spiral-walk.js';
+export { HALL_OLD_STONE_TONE, HALL_STONE_TONE, HALL_WALL_THICKNESS, createStoneHalls } from './room-halls.js';
+export { PORTAL_VEIL_DEFAULTS, archHalfWidth, portalVeilArrays } from './portal-veil.js';
+export { DUST_CURTAIN_SHAPE, dustCurtainArrays } from './curtain-sheets.js';
+export { boardsInTriangles, readTops, readTopsPaced } from './board-tops.js';
+export { solidsInTriangles } from './solid-tops.js';

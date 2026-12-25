@@ -1,0 +1,102 @@
+/**
+ * The parts `createWorld` makes a world of: the call that makes each, by which it can be had without the whole, and the options it takes
+ * there. What a part is given by the world itself (the scene, the ground, the visitor ...) is not among them.
+ *
+ * ```js
+ * WORLD_PARTS.sky.call; // 'createWorldSky'
+ * WORLD_PARTS.sky.options.includes('dayMinutes'); // true
+ * ```
+ * @level world
+ * @module
+ */
+
+const row = (call, ...options) => Object.freeze({ call, options: Object.freeze(options) });
+
+/** Each part by the name of its option in `createWorld`. */
+export const WORLD_PARTS = Object.freeze({
+  context: row(
+    'createRenderContext',
+    'antialias',
+    'fov',
+    'near',
+    'far',
+    'toneMapping',
+    'toneMappingExposure',
+    'rotationOrder',
+    'enabledLayers',
+  ),
+  workers: row('createWorldWorkers', 'maxWorkers'),
+  land: row(
+    'createWorldLand',
+    'size',
+    'heightAt',
+    'hills',
+    'keepLevel',
+    'colorAt',
+    'grass',
+    'rock',
+    'sand',
+    'shallows',
+    'deep',
+    'roadColours',
+    'sea',
+    'bound',
+    'seed',
+    'material',
+  ),
+  houses: row('standHomes', 'houses', 'styles', 'walls', 'roofs', 'seed', 'lamplight', 'materials'),
+  machines: row('standWorldMachines', 'list', 'meshes'),
+  lamps: row('standWorldLamps', 'list', 'every', 'color', 'light', 'reach', 'iron'),
+  trees: row('standWorldTrees', 'size', 'count', 'kinds', 'clearAt', 'seed'),
+  people: row('standWorldPeople', 'count', 'list', 'clothes', 'kind', 'clearAt', 'seed', 'crowds', 'createCrowds'),
+  sky: row('createWorldSky', 'hour', 'dayMinutes', 'weather', 'clouds', 'wind', 'palette', 'day', 'seed'),
+  picture: row('createWorldPicture', 'light', 'grade', 'bloom', 'post'),
+  quality: row('createWorldQuality', 'name', 'level', 'levels', 'phone', 'ladder', 'idle', 'device', 'onChange'),
+  visitor: row('createWalkAndFly', 'orbit', 'pace', 'onChange', 'onKey', 'root'),
+  sound: row('createWorldSound', 'surfaceAt', 'also', 'soundscape'),
+  films: row('createWorldFilms', 'films', 'words', 'mount'),
+  title: row('createTitlePage', 'title', 'over', 'sub', 'links', 'backdrop', 'onChoose', 'onFail', 'fadeMs', 'mount'),
+  map: row('createWorldMap', 'atlas', 'legend', 'legendMore', 'shadeOf', 'groups', 'listWords', 'words', 'sheet', 'hooks', 'drawGlyph', 'font', 'key', 'mini', 'read', 'hasArticle', 'travel'), // prettier-ignore
+  search: row(
+    'createWorldSearch',
+    'entries',
+    'travel',
+    'key',
+    'anotherKey',
+    'button',
+    'bannerSeconds',
+    'keep',
+    'placeOf',
+    'limit',
+    'words',
+  ),
+  wiki: row(
+    'createWorldWiki',
+    ...['kinds', 'articles', 'site', 'key', 'load', 'lists', 'rows', 'show', 'actions', 'targets', 'follow'],
+    ...['parts', 'words', 'theme', 'language', 'base', 'address'],
+  ),
+  settings: row('createSettings', 'rows', 'title', 'sub', 'key', 'onChange', 'frame'),
+  controls: row('createControlsPanel', 'controls', 'title', 'key', 'frame'),
+  guide: row('createKeyGuide', 'keys', 'corner', 'label'),
+  buttons: row('createPageButtons', 'buttons'),
+  warm: row('createShaderWarmup', 'pollIntervalMs'),
+});
+
+/** Those of them that stand on the page (`createWorldPage`). */
+export const PAGE_PARTS = Object.freeze(['wiki', 'map', 'search', 'settings', 'controls', 'guide', 'buttons']);
+
+/** What is told while a world is made, step by step, and on its title. */
+export const WORLD_WORDS = Object.freeze({
+  enter: 'Enter',
+  land: 'Laying the land',
+  houses: 'Raising the houses',
+  machines: 'Setting up the machines',
+  trees: 'Planting the trees',
+  sky: 'Lighting the sky',
+  people: 'Waking the people',
+  page: 'Setting out the map',
+  picture: 'Making the picture ready',
+  first: 'Drawing the first picture',
+  day: 'day or night',
+  failed: 'The world could not be made. Load the page again.',
+});

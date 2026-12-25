@@ -1,0 +1,45 @@
+/**
+ * A ship's canvas and rope as one ready material that works in the wind, for a world that builds its ships with the ship kit and has
+ * no cloth of its own.
+ * @module
+ */
+import * as THREE from 'three';
+import { createClothTextures } from '../../math/textures/cloth-textures.js';
+import { fillPixels } from '../../math/textures/surface-textures.js';
+import { createClothMaterial } from '../materials/cloth-material.js';
+
+const SHEET = 256; // texels a side of its weave and its creases
+
+const sheetOf = (make, colour) => {
+  const sheet = new THREE.DataTexture(new Uint8Array(fillPixels({ size: SHEET, make }).buffer), SHEET, SHEET);
+  sheet.wrapS = sheet.wrapT = THREE.RepeatWrapping;
+  if (colour) sheet.colorSpace = THREE.SRGBColorSpace;
+  sheet.magFilter = THREE.LinearFilter;
+  sheet.minFilter = THREE.LinearMipmapLinearFilter;
+  sheet.generateMipmaps = true;
+  sheet.anisotropy = 4;
+  sheet.needsUpdate = true;
+  return sheet;
+};
+
+/**
+ * Woven sailcloth, lit through from behind. Hand it to `createShipMeshes` as `materials.cloth`: her sails fill, shiver or hang slack as
+ * the wind blows.
+ *
+ * @param {object} [options]
+ * @param {number} [options.seed=42] - Seeds the weave and the creases.
+ * @param {object | null} [options.wind=null] - The uniforms of the wind it works in (`createWind`); it stands still without.
+ * @param {{ value: number }} [options.time] - The uniform that holds the world's seconds.
+ * @returns {THREE.MeshStandardMaterial} The material; its two textures are its own.
+ */
+export function createSailclothMaterial({ seed = 42, wind = null, time = { value: 0 } } = {}) {
+  const { weave, crumple } = createClothTextures({ seed });
+  return createClothMaterial({
+    weaveTexture: sheetOf(weave, true),
+    crumpleTexture: sheetOf(crumple, false),
+    uniforms: { uTime: time },
+    wind,
+    shadowedTranslucency: false,
+    cacheKey: 'sailcloth',
+  });
+}

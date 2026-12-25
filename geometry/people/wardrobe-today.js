@@ -1,0 +1,496 @@
+/**
+ * The patterns clothes of today are cut by, as kinds of garment beside the engine's older ones (garment-kinds.js): cut straight
+ * from the breast to the hem where those are drawn in at the waist, close at the shoulder and the sleeve, closed by a collar at the
+ * neck, with their seams told to the material (sewn-lines.js). A look says what someone wears by their names and numbers.
+ * @module
+ */
+import { lerp, sstep } from '../../math/numbers/scalar.js';
+import { defineKind, kindListOver, toldKind } from '../../runtime/kinds/kinds.js';
+import { BAGS_TODAY } from './bags-today.js';
+import { armShare, downArm } from './body-build.js';
+import { hangsAt } from './cloth-hangs.js';
+import { addCollar } from './collars.js';
+import { addFoldedCollar } from './folded-collar.js';
+import { addHoodDown } from './hood-down.js';
+import { knob, seat } from './garment-fittings.js';
+import { layStrap } from './figure-straps.js';
+import { KIND, garmentTag } from '../garment-tags.js';
+import { C } from '../primitives.js';
+import { SCARVES_TODAY } from './scarves-today.js';
+import { PART, SEWN } from './sewn-lines.js';
+import { addShoes } from './shoes-today.js';
+import { armGirth, trunkGirth } from './trunk-girth.js';
+import { BELT_AT } from './wardrobe.js';
+
+const EVER = 9,
+  BREAST = 1.32, // the height cloth falls from,
+  SEAT = 0.92, //   and the one it falls past
+  NECK = { from: 1.37, z: -0.012, round: 0.068, behind: 0.054, nape: 1.526, rises: 0.1 }, // how low the neck's line can be, the middle of the neck there, how
+  //   far round it the line runs, nearer `behind` where a slim back would be cut into below the neck, and how high it is at the most beside the neck, a little higher behind: at the foot of the neck, clear of the hair
+  WRIST = 0.628,
+  UPPER = 0.13, // how far down the arm a sleeve is widest
+  TUCKED = 0.95, // a hem above this is tucked in
+  FLANKS = 0.5, // metres to a metre a top comes in under the fullest place at its sides and behind: a belly holds it out before, and it goes in to the hips
+  STRIDES = { knees: 0.25, between: 0.95 }; // cloth that spans both thighs goes with the two of them, and little with a calf
+
+const sleeved = (x, y, fem) => armShare(x, y, fem) > 0.5;
+
+/** How far under a neck's line a point is: the line runs round the neck, `deep` lower before, `loose` further out. */
+function neckOf({ deep = 0, loose = 0 }) {
+  return (x, y, z) => {
+    if (y < NECK.from) return EVER;
+    const before = sstep(-0.01, 0.05, z),
+      behind = sstep(-0.03, -0.065, z),
+      round = lerp(NECK.round + loose, NECK.behind, behind);
+    return Math.min(Math.hypot(x, z - NECK.z) - round - deep * before, NECK.nape - NECK.rises * z - 0.5 * loose - y);
+  };
+}
+
+// Half the opening before at a height: `open` lists [height, half], from the neck down.
+const gapOf = open => y => {
+  let i = 1;
+  while (i < open.length - 1 && open[i][0] > y) i++;
+  const [y0, a] = open[i - 1],
+    [y1, b] = open[i];
+  return lerp(a, b, Math.min(1, Math.max(0, (y0 - y) / (y0 - y1))));
+};
+
+/**
+ * What covers the trunk and the arms.
+ * @param {object} o
+ * @param {0|1} o.fem
+ * @param {number} [o.hem=0.87] The height it ends at.
+ * @param {number} [o.sleeve=WRIST] How far down the arm its sleeves reach; 0 for none.
+ * @param {object} [o.neck] How `deep` its neck is before and how `loose` all round, metres.
+ * @param {number} [o.wide=1.05] How many times the breast's girth it is there,
+ * @param {number} [o.hips=1.05] the seat's at the seat,
+ * @param {number} [o.flare=1] and how much wider again at a hem under it.
+ * @param {number} [o.shape=0.2] How far it goes in and out with the body between them: 0 straight, 1 wholly.
+ * @param {number} [o.arms=1.16] How many times the arm's girth its sleeves are under the armpit, and `mouth` at their ends: straight between the two.
+ * @param {number[][]} [o.open] Open before: [height, half the opening] from the neck down; nothing where that is under 0.
+ * @param {number} [o.drawn=0] How firmly its hem and its cuffs are drawn in, as ribbing is.
+ * @param {number} [o.waisted=0] How firmly it is held at the waist.
+ * @param {number} [o.deep=0.012] How deep the folds are it falls in, metres.
+ * @param {number} [o.lean] How far it comes in again under the fullest place, metres to a metre (cloth-hangs.js); by its shape if it does not say.
+ * @param {number} [o.flanks] The same at its sides and behind.
+ */
+function top({
+  fem,
+  hem = 0.87,
+  sleeve = WRIST,
+  neck = {},
+  wide = 1.05,
+  hips = 1.05,
+  flare = 1,
+  shape = 0.1,
+  arms = 1.16,
+  mouth = arms,
+  long = 1,
+  open = null,
+  drawn = 0,
+  waisted = 0,
+  deep = 0.012,
+  lean = lerp(0.1, 0.5, shape),
+  flanks = Math.max(lean, FLANKS),
+  ...how
+}) {
+  // what follows the body is cut on it, and what hangs from the breast on a form that does so
+  const tucked = hem > TUCKED,
+    form = shape > 0.5 ? 'gown' : 'straight',
+    gap = open && gapOf(open),
+    under = neckOf(neck),
+    breast = wide * trunkGirth(BREAST, fem, form),
+    seat_ = hips * trunkGirth(SEAT, fem, form);
+  const straight = y => lerp(breast, seat_, sstep(BREAST, SEAT + 0.06, y)) * (hem < SEAT ? lerp(1, flare, sstep(SEAT + 0.04, hem, y)) : 1);
+  // a sleeve runs straight from under the arm to its end, past the hollow of the elbow
+  const upper = arms * armGirth(UPPER, fem),
+    end = Math.max(sleeve, UPPER + 0.05),
+    cuff = mouth * armGirth(end, fem),
+    sleeveWide = s =>
+      s < UPPER
+        ? lerp(1.04, arms, sstep(0, UPPER, s))
+        : Math.max(1.05, lerp(upper, cuff, Math.min(1, (s - UPPER) / (end - UPPER))) / armGirth(s, fem));
+  return {
+    form,
+    neck: under,
+    keep: (x, y, z) => {
+      const arm = armShare(x, y, fem),
+        end = sleeve ? (arm > 0.5 ? sleeve - downArm(x, y, fem) : EVER) : (0.4 - arm) * 0.1,
+        half = gap && z > -0.02 && arm < 0.5 ? gap(y) : -1;
+      return Math.min(y - hem, end, half > 0 ? Math.abs(x) - half : EVER, under(x, y, z));
+    },
+    ease: (x, y) => {
+      if (sleeved(x, y, fem)) return [sleeveWide(downArm(x, y, fem)), long, 1];
+      const own = trunkGirth(y, fem, form),
+        body = (lerp(wide, hips, sstep(BREAST, SEAT, y)) * trunkGirth(y, fem)) / own;
+      // over the shoulders it lies as it is sewn, without fullness
+      if (y > BREAST) return [lerp(wide, 1.005, sstep(BREAST, 1.43, y)), 1, 0];
+      const hangs = Math.max(form === 'gown' ? 1.01 : 0.7, lerp(straight(y) / own, body, shape));
+      // tucked in, it is close to the waist and falls over the band in a little fullness
+      return [tucked ? lerp((1.02 * trunkGirth(y, fem)) / own, hangs, sstep(1.085, 1.2, y)) : hangs, 1, 0];
+    },
+    girt: (x, y) => {
+      if (sleeved(x, y, fem)) return sleeve ? drawn * sstep(0.05, 0.02, sleeve - downArm(x, y, fem)) : 0;
+      if (tucked) return 0.9 * sstep(1.1, 1.06, y);
+      return Math.max(drawn * sstep(0.055, 0.025, y - hem), waisted * sstep(0.03, 0.015, Math.abs(y - BELT_AT)));
+    },
+    neat: 24,
+    thick: 0.0045,
+    stiff: 0.2,
+    folds: 0.5,
+    stands: tucked ? 0.09 : 0.12,
+    hangs: { lean, flanks, deep, share: y => hangsAt(y, hem, tucked ? 1 : Math.min(1, drawn * 1.6)) },
+    strides: STRIDES,
+    room: 0.008,
+    ...how,
+  };
+}
+
+/**
+ * Trousers that fall straight over the shoe, cut on legs that do so already (body-form.js, `legs`).
+ * @param {object} o
+ * @param {number} [o.hem=0.03] The height they end at.
+ * @param {number} [o.wide=1.02] How many times as wide as plain trousers they are at the thigh, `knee` at the knee and `ankle` at the hem.
+ * @param {number} [o.rise=1.035] How high they are worn.
+ */
+function trousers({ fem, hem = 0.03, wide = 1.02, knee = 1, ankle = 1, rise = 1.035, long = 1.004, ...how }) {
+  return {
+    form: 'legs',
+    keep: (x, y, z) => Math.min(y - hem - 0.034 * sstep(-0.03, 0.045, z), rise - y, armShare(x, y, fem) > 0.02 ? -1 : EVER),
+    ease: (x, y) => [
+      y > 0.8
+        ? lerp(1.015, wide, sstep(0.98, 0.8, y))
+        : y > 0.5
+          ? lerp(wide, knee, sstep(0.76, 0.52, y))
+          : lerp(knee, ankle, sstep(0.48, 0.12, y)),
+      y < 0.52 ? long : 1.002,
+      0,
+    ],
+    girt: (x, y) => 0.9 * sstep(rise - 0.045, rise - 0.02, y),
+    // sewn to a band above, and what is under it at the ankle is a shoe and no foot
+    held: (x, y) => Math.max(0.6 * sstep(rise - 0.05, rise - 0.02, y), 0.1 * sstep(0.62, 0.4, y) + 0.2 * sstep(0.2, 0.1, y)),
+    neat: 24,
+    thick: 0.0035,
+    stiff: 0.25,
+    folds: 0.9,
+    ...how,
+  };
+}
+
+/** A skirt from the waist: straight, or as wide again at its hem as `flare` says. */
+function skirt({ fem, hem = 0.56, hips = 1.04, flare = 1.1, rise = 1.07, ...how }) {
+  const seat_ = hips * trunkGirth(SEAT, fem);
+  return {
+    form: 'gown',
+    keep: (x, y) => Math.min(y - hem, rise - y, armShare(x, y, fem) > 0.02 ? -1 : EVER),
+    ease: (x, y) => {
+      const own = trunkGirth(y, fem);
+      if (y > SEAT) return [lerp(hips, 0.94, sstep(SEAT + 0.03, rise - 0.03, y)), 1, 0];
+      return [Math.max(1.01, (seat_ / own) * lerp(1, flare, sstep(SEAT, hem, y))), 1, 0];
+    },
+    girt: (x, y) => 0.9 * sstep(rise - 0.04, rise - 0.015, y),
+    held: (x, y) => 0.6 * sstep(rise - 0.05, rise - 0.02, y),
+    strides: STRIDES,
+    neat: 24,
+    thick: 0.0035,
+    stiff: 0.18,
+    folds: 0.6,
+    ...how,
+  };
+}
+
+// The point of a garment nearest to a place before the breast, on the sculpted body.
+function pointAt({ base }, x, y) {
+  let [best, least] = [-1, Infinity];
+  for (let i = 0; i < base.length / 3; i++) {
+    if (base[i * 3 + 2] < 0) continue;
+    const off = (base[i * 3] - x) ** 2 + (base[i * 3 + 1] - y) ** 2;
+    if (off < least) [best, least] = [i, off];
+  }
+  return best;
+}
+
+// Buttons at heights down the front, `x` to one side.
+function buttons({ body, made, build, bones, far }, heights, x, colour, radius = 0.0062) {
+  if (far) return;
+  for (const y of heights) {
+    const i = pointAt(made, x, y);
+    if (i < 0) continue;
+    const on = seat(made, build, bones, i),
+      first = body.count / 3;
+    // from the cloth's nearest point to the very place, along the cloth
+    const [dx, dy] = [x - made.base[i * 3], y - made.base[i * 3 + 1]],
+      dz = -(on.n[0] * dx + on.n[1] * dy) / Math.max(0.3, on.n[2]);
+    on.p = [on.p[0] + dx, on.p[1] + dy, on.p[2] + dz];
+    knob(body, on, {
+      radius,
+      high: 0.0024,
+      sides: 8,
+      rings: [
+        [1, 0, 0.9, 0.6],
+        [0.92, 0.9, 0.3, 1.05],
+      ],
+      colour: C(colour),
+    });
+    const count = body.count / 3 - first;
+    body.stitch(
+      first,
+      new Int16Array(count * 4).fill(32000),
+      Uint8Array.from({ length: count * 4 }, (_, k) => (k % 4 === 1 ? PART.button : 0)),
+    );
+  }
+}
+// What is worn over a waist and closed there: the band under it would only show as a ridge.
+const HIDES_WAIST = new Set(['crew tee', 'jersey', 'hoodie', 'buttoned shirt', 'blazer', 'long coat', 'jacket', 'dress']);
+
+// The band trousers and skirts are held by, taut over what is tucked into them, or the belt through it.
+function waistband({ body, wearer, clothing, far, colour, over }, rise) {
+  if (over.some(({ cut, hem }) => HIDES_WAIST.has(cut) && (hem ?? 0) < 1)) return;
+  const belt = clothing.belt !== undefined;
+  layStrap(
+    body,
+    wearer,
+    {
+      at: [0, (clothing.rise ?? rise) - 0.02, 0],
+      tilt: [0, 1, 0],
+      wide: belt ? 0.034 : 0.04,
+      thick: belt ? 0.005 : 0.0035,
+      colour: belt ? C(clothing.belt) : colour,
+      tag: garmentTag(0.1, belt ? KIND.leather : (KIND[clothing.cloth] ?? KIND.linen)),
+    },
+    far,
+  );
+}
+const down = (from, to, step) => Array.from({ length: Math.max(0, Math.floor((from - to) / step) + 1) }, (_, i) => from - i * step);
+
+const LAPELLED = to => [
+  [1.47, 0.058],
+  [to, 0.001],
+  [to - 0.01, -0.01],
+  [0.9, -0.01],
+  [0.8, 0.012],
+];
+// A shirt with its top button undone, and a jacket whose zip is drawn most of the way: [height, half the opening].
+const UNDONE = [
+    [1.47, 0.027],
+    [1.4, 0.001],
+    [1.39, -0.01],
+  ],
+  UNZIPPED = [
+    [1.47, 0.042],
+    [1.33, 0.002],
+    [1.32, -0.01],
+  ],
+  // a coat's collar goes round a scarf, flat on the shoulders
+  roundScarf = ({ over }, how) => (over.some(({ cut }) => cut === 'scarf') ? { ...how, stand: how.stand * 0.4, close: 0.03 } : how),
+  TAILORED = { stand: 0.028, falls: 0.045, point: 0.05, close: 0.017 };
+const cutBytes = (bits, rib = 0, low = 0) => [bits, rib, Math.round(low * 100)];
+
+/** The patterns, by the name a look's `wears` gives as `cut` (wardrobe.js, `PATTERNS`, has what a row means). */
+export const GARMENTS_TODAY = Object.freeze({
+  'crew tee': {
+    cut: top,
+    usual: { sleeve: 0.23, arms: 1.18, stiff: 0.26, wide: 1.09, hips: 1.02, hem: 0.89, neck: { loose: -0.005 } },
+    cloth: 'linen',
+    goes: 'gown',
+    sewn: () => cutBytes(0, 20),
+    trims: on => addCollar(on, 'rib', { cut: [SEWN.ribbed, PART.collar, 18, 0] }),
+  },
+  jersey: {
+    cut: top,
+    usual: {
+      arms: 1.17,
+      mouth: 1.13,
+      wide: 1.07,
+      hips: 1.02,
+      drawn: 0.25,
+      thick: 0.006,
+      stiff: 0.32,
+      hem: 0.905,
+      long: 1,
+      neck: { loose: -0.005 },
+    },
+    cloth: 'knit',
+    goes: 'gown',
+    sewn: () => cutBytes(SEWN.ribbed, 50),
+    trims: on => addCollar(on, on.clothing.neckline ?? 'rib', { cut: [SEWN.ribbed, PART.collar, 60, 0] }),
+  },
+  hoodie: {
+    cut: top,
+    usual: {
+      arms: 1.22,
+      mouth: 1.17,
+      wide: 1.09,
+      hips: 1.03,
+      drawn: 0.3,
+      thick: 0.007,
+      stiff: 0.34,
+      hem: 0.9,
+      long: 1.02,
+      neck: { loose: 0.004 },
+    },
+    cloth: 'linen',
+    goes: 'gown',
+    sewn: () => cutBytes(SEWN.ribbed | SEWN.pockets, 55),
+    trims: on => {
+      addCollar(on, 'rib');
+      addHoodDown(on);
+    },
+  },
+  'buttoned shirt': {
+    cut: top,
+    usual: { arms: 1.14, mouth: 1.15, stiff: 0.32, hips: 1.02, hem: 0.875, neck: { loose: -0.004 }, open: UNDONE },
+    cloth: 'linen',
+    goes: 'gown',
+    sewn: ({ hem }) => cutBytes(SEWN.buttoned, 9, hem),
+    trims: on => {
+      const closed = on.clothing.open === false;
+      addFoldedCollar(on, closed ? { open: 0.02, close: 0.003 } : { gap: gapOf(UNDONE), close: 0.009, spread: 0.7 });
+      buttons(on, down(closed ? 1.42 : 1.365, (on.clothing.hem ?? 0.875) + 0.05, 0.085), 0, on.clothing.button ?? 0xe4e0d6, 0.0052);
+    },
+  },
+  blazer: {
+    cut: top,
+    usual: {
+      arms: 1.16,
+      mouth: 1.18,
+      wide: 1.05,
+      hips: 1.06,
+      shape: 0.4,
+      hem: 0.8,
+      stiff: 0.6,
+      thick: 0.006,
+      folds: 0.15,
+      sleeve: 0.612,
+      lean: 0.16,
+      deep: 0.004,
+      open: LAPELLED(1.1),
+    },
+    cloth: 'wool',
+    goes: 'gown',
+    sewn: () => cutBytes(SEWN.lapped | SEWN.pockets, 12, 1.1),
+    trims: on => {
+      addFoldedCollar(on, roundScarf(on, { ...TAILORED, gap: gapOf(LAPELLED(1.1)), lapel: { to: 1.1, broad: 0.08 } }));
+      buttons(on, [1.085, 0.985], 0.004, on.clothing.button ?? 0x15130f, 0.009);
+    },
+  },
+  'long coat': {
+    cut: top,
+    usual: {
+      arms: 1.23,
+      mouth: 1.23,
+      wide: 1.1,
+      hips: 1.1,
+      flare: 1.06,
+      shape: 0.2,
+      hem: 0.5,
+      stiff: 0.5,
+      thick: 0.008,
+      folds: 0.3,
+      sleeve: 0.62,
+      lean: 0.06,
+      deep: 0.008,
+      open: LAPELLED(1.16),
+    },
+    cloth: 'wool',
+    goes: 'gown',
+    sewn: ({ open }) => cutBytes(SEWN.lapped | SEWN.pockets, 14, open === false ? 1.42 : 1.16),
+    trims: on => {
+      // one that is closed to the throat
+      if (on.clothing.open === false) {
+        addFoldedCollar(on, roundScarf(on, { stand: 0.03, falls: 0.05, point: 0.075, close: 0.014 }));
+        buttons(on, down(1.38, 0.86, 0.125), 0.004, on.clothing.button ?? 0x4a4238, 0.01);
+        return;
+      }
+      addFoldedCollar(on, roundScarf(on, { ...TAILORED, close: 0.022, gap: gapOf(LAPELLED(1.16)), lapel: { to: 1.16, broad: 0.09 } }));
+      buttons(on, [1.14, 1.0, 0.86], 0.004, on.clothing.button ?? 0x15130f, 0.011);
+    },
+  },
+  // a short jacket that is zipped, to the throat or part of the way
+  jacket: {
+    cut: top,
+    usual: {
+      arms: 1.22,
+      mouth: 1.16,
+      wide: 1.1,
+      hips: 1.04,
+      drawn: 0.2,
+      hem: 0.905,
+      stiff: 0.5,
+      thick: 0.008,
+      folds: 0.3,
+      long: 1.015,
+      open: UNZIPPED,
+    },
+    cloth: 'linen',
+    goes: 'gown',
+    sewn: ({ quilted }) => cutBytes(SEWN.zipped | SEWN.pockets | (quilted ? SEWN.quilted : 0), 12, 0.905),
+    trims: on =>
+      addFoldedCollar(
+        on,
+        roundScarf(on, {
+          ...(on.clothing.open === false ? { open: 0.04 } : { gap: gapOf(UNZIPPED) }),
+          stand: 0.034,
+          falls: 0.05,
+          point: 0.062,
+          spread: 0.3,
+          close: 0.018,
+        }),
+      ),
+  },
+  dress: {
+    cut: top,
+    usual: {
+      hem: 0.52,
+      sleeve: 0.2,
+      arms: 1.16,
+      wide: 1.06,
+      hips: 1.08,
+      flare: 1.35,
+      shape: 0.85,
+      stiff: 0.14,
+      folds: 0.8,
+      neck: { deep: 0.028, loose: 0.012 },
+    },
+    cloth: 'linen',
+    goes: 'gown',
+    sewn: () => cutBytes(0, 12),
+    trims: on => addCollar(on, 'rib'),
+  },
+  skirt: { cut: skirt, usual: {}, cloth: 'wool', goes: 'gown', sewn: () => cutBytes(0, 16) },
+  trousers: {
+    cut: trousers,
+    usual: {},
+    cloth: 'wool',
+    goes: 'limbs',
+    legged: true,
+    sewn: () => cutBytes(SEWN.pockets, 0),
+    lay: on => waistband(on, 1.035),
+  },
+  jeans: {
+    cut: trousers,
+    usual: { wide: 1, knee: 0.94, ankle: 0.92, stiff: 0.4 },
+    cloth: 'denim',
+    goes: 'limbs',
+    legged: true,
+    sewn: () => cutBytes(SEWN.jeans, 11),
+    lay: on => waistband(on, 1.035),
+  },
+  // what of a foot is under a shoe is not drawn: a foot is broader than a shoe that fits
+  shoes: { lay: addShoes, shod: true },
+  ...Object.fromEntries(Object.entries({ ...BAGS_TODAY, ...SCARVES_TODAY }).map(([name, lay]) => [name, { lay, overAll: true }])),
+});
+
+/**
+ * A list of kinds with the garments of today in it, over the world's own: `createFigureBuilder({ kinds: todaysGarments() })`.
+ *
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world. A garment it tells of has its
+ *   name before one of these.
+ * @returns {import('../../runtime/kinds/kinds.js').KindList}
+ */
+export function todaysGarments(list) {
+  const kinds = kindListOver(list);
+  for (const [name, row] of Object.entries(GARMENTS_TODAY))
+    if (!toldKind('garment', name, list)) defineKind('garment', name, row, { list: kinds });
+  return kinds;
+}

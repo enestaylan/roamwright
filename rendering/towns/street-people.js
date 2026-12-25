@@ -1,0 +1,74 @@
+/**
+ * The people of a town of today as one crowd: their looks (geometry/people/crowd-today.js), made on workers, the materials they are drawn with
+ * under the town's lamps, and for the few nearest the eye a head of their own (crowd-heads.js).
+ * @module
+ */
+
+import { TODAY_JOBS } from '../../geometry/people/crowd-today-jobs.js';
+import { todaysCrowd } from '../../geometry/people/crowd-today.js';
+import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
+import { createCrowdSystem } from '../people/crowd-system.js';
+import { createHerdSkins } from '../animals/crowd-herd.js';
+import { paintPersonTexturesBy, personTexturesPainted } from '../materials/person-textures.js';
+import { createStreetBeastMaterial, createStreetPeopleMaterial, creaseTile, streetHeadMaterials } from './street-people-material.js';
+
+const STAND_IN = { skin: 0xc09070, hair: 0x2a1c14 };
+
+/**
+ * Has workers paint what these people's skin and clothes are drawn with, over a third of a second's work: before the first of them is made,
+ * those who sit in vehicles too (vehicle-riders.js).
+ *
+ * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool Workers that do `todayJobs()` (geometry/people/crowd-today-jobs.js).
+ * @returns {Promise<void>} Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the
+ *   page does.
+ */
+export async function paintStreetPeople(pool) {
+  if (!pool.pooled()) return;
+  paintPersonTexturesBy(what => pool.run(TODAY_JOBS.skin, what));
+  creaseTile(await pool.run(TODAY_JOBS.creases).catch(() => undefined));
+}
+
+/**
+ * Makes the crowd system of a town's people.
+ *
+ * @param {object} o What `createCrowdSystem` takes, and besides
+ * @param {ReturnType<typeof import('./city-material.js').cityUniforms>} o.uniforms What the town's surfaces share: the hour and the lamps.
+ * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} o.pool Workers that do `todayJobs()` (geometry/people/crowd-today-jobs.js), and
+ *   `herd poses` (`herdWork`, rendering/animals/animal-herd-cast.js) where dogs go with them.
+ * @param {readonly object[]} [o.looks] Who they are: `wardrobeOf` (geometry/people/looks-today.js) chooses them, and does when they are left out.
+ * @param {string} [o.city] Whose skins and hair they have (`peoplesOf`, looks-today.js).
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of kinds, where a page has more than one world: whom `addCrowd` names is
+ *   read there. They wear these looks and are of their own people in all that its row says.
+ * @param {{ count?: number, within?: number } | null} [o.nearHeads] How many of the nearest get a head of their own, and within how many
+ *   metres; null for none.
+ * @returns {ReturnType<typeof createCrowdSystem>} Its crowds may be added and `build()` called at once; on a page that is drawn, after
+ *   `batches.orderWalker()` and once `batches.walkerOrdered()` is kept: the first of its bodies is else made there and then.
+ *   `paintStreetPeople` comes before it.
+ */
+export function createStreetPeople({ uniforms, pool, looks, city, kinds, nearHeads = {}, ...rest }) {
+  const { fars, ...options } = todaysCrowd({ looks, city, kinds }),
+    { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look }),
+    crowd = createCrowdSystem({
+      ...options,
+      kinds,
+      orderCrowdLook,
+      looksAtOnce: () => pool.poolSize() + 1, // one more than there are workers, for the next to begin at once: a head is not left behind them all
+      createColourMaterial: () => createStreetPeopleMaterial(uniforms),
+      herdMaterial: () => createStreetBeastMaterial(uniforms),
+      herdSkins: createHerdSkins({ run: (job, input) => pool.run(job, input) }),
+      createFarMaterial: () => createStreetPeopleMaterial(uniforms, { far: true }),
+      nearHeads: nearHeads && {
+        createMaterials: streetHeadMaterials(uniforms),
+        order: (look, seed) => pool.run(TODAY_JOBS.head, { look, seed }),
+        ...nearHeads,
+        prepare: async root => {
+          await personTexturesPainted();
+          await nearHeads.prepare?.(root);
+        },
+      },
+      ...rest,
+    }),
+    { build } = crowd;
+  crowd.heads?.warm({ ...options.looks[0][1], ...STAND_IN }, 1);
+  return Object.assign(crowd, { build: () => build(fars()) });
+}

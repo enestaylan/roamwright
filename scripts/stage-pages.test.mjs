@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { landingCards } from './public-pages.mjs';
+import { stagePages } from './stage-pages.mjs';
+
+const MAP = '<script type="importmap">{"imports":{"kit":"../node_modules/kit/main.js","kit/more/":"../node_modules/kit/extra/"}}</script>';
+
+function engine(t, files) {
+  const root = mkdtempSync(path.join(tmpdir(), 'stage-pages-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const folder of ['examples', 'geometry', 'math', 'motion', 'rendering', 'runtime', 'licenses', 'docs'])
+    mkdirSync(path.join(root, folder));
+  const all = {
+    'index.html': '<p>The landing page</p>',
+    'index.js': '',
+    LICENSE: '',
+    'node_modules/kit/LICENSE': '',
+    'node_modules/kit/main.js': '',
+    'examples/a.html': `${MAP}<script type="module" src="./a.js"></script>`,
+    ...files,
+  };
+  for (const [name, text] of Object.entries(all)) {
+    mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+    writeFileSync(path.join(root, name), text);
+  }
+  return root;
+}
+
+// Every address in the staged pages and in the scripts they load leads to a file of the site, and every script stands in the folder named
+// by its contents.
+function checkReferences(site, { folder, files }) {
+  assert.match(folder, /^made-[0-9a-f]{12}$/);
+  assert.deepEqual(readdirSync(path.join(site, folder)).sort(), [...files].sort());
+  const pages = [
+      'index.html',
+      ...readdirSync(path.join(site, 'examples'), { recursive: true })
+        .filter(name => name.endsWith('.html'))
+        .map(name => `examples/${name}`),
+    ],
+    there = (from, name) => assert.ok(existsSync(path.join(site, path.dirname(from), name)), `${from} asks for ${name}`);
+  for (const page of pages) {
+    const html = readFileSync(path.join(site, page), 'utf8');
+    assert.doesNotMatch(html, /importmap/, page);
+    for (const [, name] of html.matchAll(/\b(?:src|href)="([^"#?:]+)["?#]/g)) {
+      there(page, name);
+      if (/\.(js|css)$/.test(name))
+        assert.ok(path.posix.join(path.posix.dirname(page), name).startsWith(`${folder}/`), `${page} loads ${name}`);
+    }
+  }
+  const workers = new Set();
+  for (const file of files.filter(name => name.endsWith('.js'))) {
+    const code = readFileSync(path.join(site, folder, file), 'utf8');
+    for (const [, name] of code.matchAll(/(?:\bfrom|\bimport|\bimport\()"([\w@./-]+)"/g)) there(`${folder}/${file}`, name);
+    for (const [, name] of code.matchAll(/new URL\("([^"]+)",import\.meta\.url\)/g)) there(`${folder}/${file}`, name, workers.add(name));
+  }
+  return { pages, workers };
+}
+
+test('a page is staged with what it imports, by its import map, and nothing else', async t => {
+  const root = engine(t, {
+      'examples/a.js':
+        "import { b } from 'kit/more/composer.js';\n// import x from 'kit/more/unused.js';\nconsole.log(b, import('../math/lazy.js'));",
+      'math/lazy.js': "import {\n  main,\n} from '../node_modules/kit/main.js';\nconsole.log(main);",
+      'node_modules/kit/main.js': "export const main = 'the main part';",
+      'node_modules/kit/extra/composer.js': "import { pass } from './pass.js';\nexport const b = pass;",
+      'node_modules/kit/extra/pass.js': "export const pass = 'a pass';",
+      'node_modules/kit/extra/unused.js': "console.log('unused');",
+    }),
+    site = path.join(root, 'site'),
+    staged = await stagePages(root, site);
+  checkReferences(site, staged);
+  const code = staged.files.map(name => readFileSync(path.join(site, staged.folder, name), 'utf8')).join('\n');
+  for (const text of ['the main part', 'a pass']) assert.ok(code.includes(text), text);
+  assert.ok(!code.includes('unused'));
+  assert.ok(existsSync(path.join(site, 'licenses/kit.txt')) && existsSync(path.join(site, 'LICENSE')));
+});
+
+test('a page that asks for what is not there stops the build', async t => {
+  const gone = engine(t, { 'examples/a.js': "import 'kit/more/gone.js';" });
+  await assert.rejects(stagePages(gone, path.join(gone, 'site')), /examples\/a\.js.*kit\/more\/gone\.js is not there/);
+});
+
+test('another content has another address, a worker’s too, and the same content the same', async t => {
+  const page = "new Worker(new URL('./a-worker.js', import.meta.url), { type: 'module' });",
+    folderOf = async work => {
+      const root = engine(t, {
+          'examples/a.js': page,
+          'examples/a-worker.js': "import { work } from '../math/work.js';\nwork();",
+          'math/work.js': work,
+        }),
+        site = path.join(root, 'site'),
+        staged = await stagePages(root, site);
+      assert.equal(checkReferences(site, staged).workers.size, 1);
+      return staged.folder;
+    },
+    first = await folderOf('export const work = () => postMessage(1);');
+  assert.equal(await folderOf('export const work = () => postMessage(1);'), first);
+  assert.notEqual(await folderOf('export const work = () => postMessage(2);'), first);
+});
+
+test("the engine's own pages are staged whole", async t => {
+  const site = mkdtempSync(path.join(tmpdir(), 'stage-pages-'));
+  t.after(() => rmSync(site, { recursive: true, force: true }));
+  const { pages, workers } = checkReferences(site, await stagePages(path.resolve(import.meta.dirname, '..'), site));
+  const examples = readdirSync(path.join(import.meta.dirname, '../examples')).filter(name => name.endsWith('.html'));
+  assert.ok(pages.length > examples.length, 'each example, the small place and the landing page');
+  assert.deepEqual([...workers].sort(), ['./from-map-worker.js', './modern-town-worker.js', './world-worker.js']);
+  assert.match(readFileSync(path.join(site, 'licenses/three.txt'), 'utf8'), /three\.js authors/);
+});
+
+test('every example has a card on the landing page or words of its own, and every card opens an example', () => {
+  const at = file => new URL(`../${file}`, import.meta.url),
+    cards = landingCards(readFileSync(at('index.html'), 'utf8')),
+    examples = readdirSync(at('examples')).filter(name => name.endsWith('.html') && name !== 'index.html'),
+    pages = examples.map(name => `examples/${name}`);
+  const bare = pages.filter(page => !cards.has(page) && !/<meta\s+name="description"/.test(readFileSync(at(page), 'utf8')));
+  assert.deepEqual(bare, [], 'publishing stops on these');
+  assert.deepEqual(
+    [...cards.keys()].filter(page => page.startsWith('examples/') && !existsSync(at(page))),
+    [],
+  );
+});

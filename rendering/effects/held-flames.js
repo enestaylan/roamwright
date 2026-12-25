@@ -1,0 +1,129 @@
+/**
+ * Flames on a thing that is carried, thrown or set down in a film: a torch in a hand, a burning spear, an arrow alight, a watch fire's coals.
+ * Each tongue is a small shape that adds its light to what is behind it and licks from its own root, so it goes with whatever holds it; a fire
+ * that stays where it burns has the world's particles instead (`fireOnCoals`, runtime/towns/effect-sites.js).
+ *
+ * ```js
+ * import { createHeldFlames, tonguesOnCoals } from 'roamwright/rendering/effects/held-flames.js';
+ *
+ * const torch = createHeldFlames([{ x: 0, y: 0.36, z: 0, high: 0.32 }, { x: 0.03, y: 0.36, z: -0.02, high: 0.28 }]),
+ *   watchFire = createHeldFlames(tonguesOnCoals({ y: 1, wide: 0.6 }));
+ * scene.add(torch.group, watchFire.group);
+ * torch.update(1 / 60);
+ * ```
+ *
+ * @level part
+ * @need fire on something that is carried, thrown or put down
+ * @module
+ */
+import * as THREE from 'three';
+import { TAU } from '../../math/numbers/scalar.js';
+
+/**
+ * A tongue a metre tall in rings from its foot up and down again inside: `[radius, height, colour]`. A drop drawn up to a point, black (which adds
+ * no light) at its tip, with a white-hot heart in it.
+ */
+const TONGUE = [
+    [0.012, 0, 0x8a3208],
+    [0.055, 0.1, 0xb8480c],
+    [0.07, 0.24, 0xa83c08],
+    [0.052, 0.48, 0x6a2004],
+    [0.024, 0.76, 0x260a01],
+    [0.001, 1, 0x000000],
+    [0.016, 0.52, 0x4a2204],
+    [0.036, 0.26, 0xc88a34],
+    [0.026, 0.09, 0xc8a058],
+    [0.004, 0.01, 0x8a5018],
+  ],
+  SIDES = 8,
+  LICK = { by: 0.3, fast: 11, slow: 4.3 }; // how far a tongue leaps and falls, as a share of its height, and how fast, radians a second
+
+let shared = null;
+/** What every tongue is drawn with: one shape and one material, made with the first. */
+function tongueLook() {
+  if (shared) return shared;
+  const shape = new THREE.CylinderGeometry(1, 1, 1, SIDES, TONGUE.length - 1, true),
+    { position } = shape.attributes,
+    colours = [],
+    tone = new THREE.Color();
+  for (let i = 0; i < position.count; i++) {
+    const [radius, y, colour] = TONGUE[Math.floor(i / (SIDES + 1))]; // the cylinder's rings, one after another
+    position.setXYZ(i, position.getX(i) * radius, y, position.getZ(i) * radius);
+    colours.push(...tone.setHex(colour).toArray());
+  }
+  shape.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+  shape.computeBoundingSphere();
+  const glow = new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  return (shared = { shape, glow });
+}
+
+/**
+ * @typedef {object} Tongue
+ * @property {number} x Where it is rooted, metres.
+ * @property {number} y
+ * @property {number} z
+ * @property {number} high Its height as it burns quietly, metres.
+ * @property {number} [wide=1] Its breadth, times that of a tongue a metre tall and fourteen centimetres through.
+ * @property {number} [back=0] How far it streams backwards, away from +z, radians: on a thing that is thrown or run with.
+ */
+
+/**
+ * Lights them.
+ *
+ * @param {Tongue[]} tongues
+ * @returns {{ group: THREE.Group, update: (dt: number) => void }} Their group, and what makes them lick: called each frame with the seconds since
+ *   the last.
+ */
+export function createHeldFlames(tongues) {
+  const { shape, glow } = tongueLook(),
+    group = new THREE.Group(),
+    lit = tongues.map(({ x, y, z, high, wide = 1, back = 0 }) => {
+      const flame = new THREE.Mesh(shape, glow);
+      flame.position.set(x, y, z);
+      flame.rotation.x = -back;
+      flame.scale.set(wide, high, wide);
+      group.add(flame);
+      return { scale: flame.scale, high };
+    });
+  let t = 0;
+  function update(dt) {
+    t += dt;
+    for (let i = 0; i < lit.length; i++) {
+      const { scale, high } = lit[i];
+      scale.y = high * (1 + LICK.by * Math.sin(t * LICK.fast + i * 2.1) * Math.sin(t * LICK.slow + i));
+    }
+  }
+  update(0);
+  return { group, update };
+}
+
+/**
+ * The tongues of a small fire on a bed of coals, each seated on it: the tall ones in the middle, low ones licking round them.
+ *
+ * @param {object} bed
+ * @param {number} bed.y - The top of the coals, metres.
+ * @param {number} [bed.x=0] - Their middle.
+ * @param {number} [bed.z=0]
+ * @param {number} [bed.wide=0.6] - How wide they lie, metres.
+ * @param {number} [bed.count=7]
+ * @returns {Tongue[]} For `createHeldFlames`.
+ */
+export function tonguesOnCoals({ x = 0, y, z = 0, wide = 0.6, count = 7 }) {
+  return Array.from({ length: count }, (_, i) => {
+    const out = Math.sqrt(i / count) * 0.4, // of the bed's width; the first stands in the middle
+      bearing = i * TAU * 0.382; // the golden angle, so that no two stand in a row
+    return {
+      x: x + Math.cos(bearing) * out * wide,
+      y: y - out * out * wide * 0.4, // the heap falls away from its middle
+      z: z + Math.sin(bearing) * out * wide,
+      high: wide * (0.62 - out * 0.9),
+      wide: wide * 1.5,
+    };
+  });
+}

@@ -1,0 +1,10 @@
+node_modules/
+/build/
+*.tgz
+.DS_Store
+/AGENTS.md
+/.venv/
+/.ruff_cache/
+/.prettier-cache/
+__pycache__/
+*.py[cod]

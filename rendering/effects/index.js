@@ -1,0 +1,15 @@
+/** What flares, drifts and strikes: particles, fire, smoke, blood, spells: what `roamwright` gives of them. @module */
+
+export { DEFAULT_PARTICLE_LOOK, createParticleNoiseTexture, createParticleSystem } from './particles.js';
+export { applyFireDamage, createDistrictFire } from './district-fire.js';
+export { createEffectsFrame, syncEffectsUniforms } from './effects-frame.js';
+export { createRippleRingMaterial, createWaterRises } from './effects-water-rises.js';
+export { CALM_DOME_DEFAULTS, createCalmDome } from './calm-dome.js';
+export { FALLING_FIRE_DEFAULTS, createFallingFire } from './falling-fire.js';
+export { createSkyImpact } from './sky-impact.js';
+export { CREEPING_POOL, HEAVY_DRIP, createCreepingPool, createHeavyDrip, creepTo, dripAt } from './creeping-pool.js';
+export { PORTAL_VEIL_LOOK, PORTAL_WATER_LOOK, createPortalVeil } from './portal-veil.js';
+export { createBladeBurn } from './blade-burn.js';
+export { createBladeTrailPool } from './blade-trails.js';
+export { POOL_PLANE, createBloodPool } from './blood-pool.js';
+export { createEnergyStreamPool } from './energy-stream.js';

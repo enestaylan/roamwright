@@ -1,0 +1,39 @@
+/**
+ * The workers of a world made with `createWorld`: people's bodies and the clouds' tiles come from them, and the page draws on meanwhile.
+ *
+ * ```js
+ * const workers = await createWorldWorkers();
+ * createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).orderCrowdLook });
+ * ```
+ *
+ * On a page without a bundler the worker's modules are given the address of Three.js that the page's import map names, since the map
+ * does not reach into a worker.
+ *
+ * @level world
+ * @need a world's slow work done by workers
+ * @module
+ */
+import { createPool } from '../../runtime/workers/pool.js';
+import { workerImports } from '../../runtime/workers/worker-imports.js';
+
+/**
+ * @param {object} [options]
+ * @param {object} [options.host=globalThis] The browser's window: without a `Worker` in it the page does all the work itself.
+ * @param {number} [options.maxWorkers] As `createPool` takes it.
+ * @returns {Promise<object>} The pool of `createPool`, whose `pooled()` says whether there are workers.
+ */
+export async function createWorldWorkers({ host = globalThis, ...poolOptions } = {}) {
+  if (typeof host.Worker !== 'function') return createPool(poolOptions); // unpooled
+  let script = null;
+  try {
+    const three = import.meta.resolve?.('three');
+    if (three) script = await workerImports(new URL('./world-worker.js', import.meta.url), { three });
+  } catch {
+    // no import map names it: a bundler wrote the worker with all it needs
+  }
+  return createPool({
+    ...poolOptions,
+    createWorker: () =>
+      script ? new Worker(script, { type: 'module' }) : new Worker(new URL('./world-worker.js', import.meta.url), { type: 'module' }),
+  });
+}

@@ -1,0 +1,104 @@
+# Clothes
+
+A garment is a part of its own, and so are a belt and what hangs on it. A tailor's stand, a scarecrow, a statue or a body of your own takes them as they are, for any build and size. The engine's people wear the same garments, cut and hung the same way.
+
+## At which level you use it
+
+| You have                                        | You do                                                                                                                  |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| people of the engine (`createFigureBuilder`)    | `garb: 'tunic'` in the look, or `wears`, a list of what they put on, the innermost first                                |
+| a garment of your own, for them and for a stand | `defineKind('garment', name, row)`; `defineKind('garb', name, look => wears)` for what somebody wears together          |
+| one garment with nobody in it                   | `garment(into, options)` (`geometry/people/garment-part.js`)                                                            |
+| all that somebody would wear, without them      | `clothes(into, { wears })`, in the same file                                                                            |
+| a belt, a pouch, a satchel                      | `belt` and `beltWith` (`geometry/people/belt-part.js`), `pouch` and `satchel` (`geometry/people/bag-parts.js`)          |
+| a body of your own on your own bones            | the same parts, told the bones: `bone` moves the trunk, and `bones` names `arms`, `fores`, `hands`, `thighs`, `shins` … |
+
+## The smallest call
+
+With nothing passed it is a man's belted tunic. It stands as he would, its feet at the origin, facing +z:
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { clothes, garment } from 'roamwright/geometry/people/garment-part.js';
+
+const into = new GeometryBuilder();
+garment(into);
+garment(into, { cut: 'coat', colour: 0x3f6fae, hem: 0.3, buttons: 0xc9a13b });
+garment(into, { cut: 'robe', fem: true, belly: 0.1, size: 3 }); // a stout giantess's
+clothes(into, { wears: [{ cut: 'hose', colour: 0x2a2622 }, { cut: 'tunic', colour: 0x7a4a2a, sleeve: 0 }] });
+const worn = into.build();
+```
+
+A whole is a recipe. A belt goes round all that is worn at the `waist`; hands, feet and a head stand where the clothes end; what is said once goes to each part that knows the word:
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { assemble } from 'roamwright/geometry/assemble.js';
+import { pouch } from 'roamwright/geometry/people/bag-parts.js';
+import { belt } from 'roamwright/geometry/people/belt-part.js';
+import { face } from 'roamwright/geometry/people/face-part.js';
+import { clothes } from 'roamwright/geometry/people/garment-part.js';
+import { hand } from 'roamwright/geometry/people/hand-part.js';
+import { HEAD_PARTS } from 'roamwright/geometry/people/head-part.js';
+import { buildTool } from 'roamwright/geometry/props/tool-kinds.js';
+
+const DOLL = {
+  clothes: { part: clothes },
+  belt: { part: belt, on: 'clothes.waist', hooks: [-0.7] },
+  pouch: { part: pouch, on: 'belt.hooks' },
+  ...HEAD_PARTS,
+  face: { part: face, on: 'clothes.neck' },
+  right: { part: hand, on: 'clothes.rightWrist', side: 'right' },
+  left: { part: hand, on: 'clothes.leftWrist', side: 'left' },
+};
+const into = new GeometryBuilder();
+const doll = assemble(into, DOLL, { skin: 0x3f6fae, size: 1.3, pouch: { colour: 0x7a4a2a } });
+buildTool(into, 'hammer', { at: doll.belt.leftHung.at });
+```
+
+## A garment of your own
+
+A garment is most often one of the engine's with other numbers. This herald's tabard is a tunic with no sleeves that hangs to the knee. It is told once, and then worn by anybody:
+
+```js
+import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
+import { GARMENTS } from 'roamwright/geometry/people/garment-kinds.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('garment', 'tabard', { ...GARMENTS.tunic, title: 'Tabard', usual: { hem: 0.36, sleeve: 0, cuffs: false } });
+defineKind('garb', 'herald', look => [{ cut: 'hose', colour: 0x2a2622 }, { cut: 'tabard', colour: look.c1 }]);
+
+const herald = createFigureBuilder().buildBody({ person: {}, garb: 'herald', c1: 0x884422 }, 5, 0);
+```
+
+What no number says is a `cut` of your own: a function from its numbers to a pattern, as `geometry/people/wardrobe.js` has them. A worker that builds people is told of the same kinds as the page.
+
+## What they take
+
+| Word                                                            | Of               | Notes                                                                                                                   |
+| --------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `cut`                                                           | garment          | `shirt`, `tunic`, `robe`, `coat`, `waistcoat`, `hose`, `boots`, `kilt`, `cloak`, `cape`, `jack`, `hauberk`, `cuirass` … |
+| `colour`, `cloth`, `aged`                                       | garment          | `0xrrggbb`; what it is made of, a name of `KIND` (`geometry/garment-tags.js`); 0 new to 1 worn                          |
+| `hem`, `sleeve`, `drop`, `collar`                               | garment          | metres on a body 1.8 m tall: the height it ends at, how far down the arm, how deep at the neck, how high it stands      |
+| `wide`, `flare`, `arms`, `ragged`, `belted`, `cuffs`            | garment          | times the body's girth; 0 to 1; yes or no                                                                               |
+| `buttons`, `studs`, `clasp`                                     | garment          | their colour                                                                                                            |
+| `numbers`                                                       | garment          | any other number its cut knows                                                                                          |
+| `wears`                                                         | clothes          | a list of the same words, `belt` and `baldric` among the cuts                                                           |
+| `size`                                                          | all of them      | times a grown one's                                                                                                     |
+| `fem`, `build`, `belly`, `gaunt`, `proportions`                 | garment, clothes | for whom it is cut                                                                                                      |
+| `lined`                                                         | garment, clothes | `false` where a body is in it, and nobody sees its inner side                                                           |
+| `kinds`                                                         | garment, clothes | a list of kinds that is not the page's: `todaysGarments()` (`wardrobe-today.js`) has jeans, a suit, a dress …           |
+| `wide`, `thick`, `buckle`, `tongue`, `charms`, `hooks`, `clear` | belt             | metres and colours; `hooks` are places round it for things of yours, radians from the front                             |
+| `broad`, `deep`                                                 | belt             | what it goes round, where that is no clothes of the engine's                                                            |
+| `form`, `drop`, `flap`, `button`, `stuff`                       | pouch            | metres across, up and deep; how far under the belt it hangs; colours; what it is made of                                |
+| `clear`                                                         | satchel          | how far out from the belt it hangs, past skirts                                                                         |
+
+Clothes give back `neck`, `waist`, `rightShoulder`, `leftShoulder`, `rightWrist`, `leftWrist`, `rightAnkle` and `leftAnkle`: the wearer's own right is at x < 0. An `arm` in a sleeve stands at a shoulder and is bent 0.24. A belt gives back `front`, `back`, `left`, `right`, `hooks`, and `leftHung` and `rightHung`, which go down.
+
+## What they keep to
+
+- On a skeleton it is the very cloth the engine's people wear, point for point (`test/garment-part.test.js`).
+- The first of a cut takes up to a second or two, for its cloth is let fall and settles; the same cut again takes some milliseconds, whatever its colour, and whoever it is for. Build them in a worker where a page is running, or make them ahead (`geometry/people/clothes-ahead.js`).
+- They are painted shapes in your builder. A tunic with its lining has about 20,000 triangles, and all that somebody wears about 32,000; `detail` 1 has a third of that and 2 a tenth.
+- Gloves are a colour of the hands that wear them, and nothing by themselves.
+- A leg between a short trouser and a boot is not a part yet: let trousers come down to the foot.
