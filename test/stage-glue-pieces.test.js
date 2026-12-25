@@ -114,8 +114,8 @@ test('createCityFortification accepts houseKit option and reproduces recorded wa
   const roundKit = fort.cityKit({ id: 't', decks: [], grid: new Map(), ground: groundAt }, roundFrame);
   fort.cityWalls(roundKit, mulberry32(11));
   fort.quayGate(roundKit, 0, 5, groundAt(...roundFrame.world(0, 5)));
-  assert.equal(roundKit.stone.count, 74340);
-  assert.equal(digest(roundKit.stone.parts()), '7d8b75971c2046b091359521');
+  assert.equal(roundKit.stone.count, 80388);
+  assert.equal(digest(roundKit.stone.parts()), '0b4fb6e9ea6b30d0f219fcf2');
   assert.equal(digest(roundKit.wood.parts()), 'c339be42211e33bd4aa8cc9c');
 
   // Explicit hooks still override houseKit methods when both are provided.

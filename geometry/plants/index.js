@@ -15,7 +15,7 @@ export { shadeGeometry } from './plant-shade.js';
 export { shrubGeometry } from './plant-shrub.js';
 export { TUFT_DETAIL, TUFT_SHAPE, tuftGeometry } from './plant-tuft.js';
 export { BED_PLANTS, BED_SIDES, bedGeometry, VEGETABLES, vegetableGeometry } from './plant-vegetable.js';
-export { AS_GROWN, bedPlant, climbing, gardenTree, hangDown, hedgeAlong, ivyUp, onLeaves } from './plant-ways.js';
+export { AS_GROWN, bedPlant, climbing, gardenTree, hangDown, hedgeAlong, ivyUp, onLeaves, vinesOver } from './plant-ways.js';
 export { SHADE_DRIFTS, SHADE_PLANTS } from './shade-kinds.js';
 export { SHRUBS } from './shrub-kinds.js';
 export { TUSSOCK_STAND, gatherTussocks } from './tussock-stand.js';

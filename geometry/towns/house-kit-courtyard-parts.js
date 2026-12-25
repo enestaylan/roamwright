@@ -25,6 +25,19 @@ const ARCH_STONES = 9, // the voussoirs of an arch head
 // hexagon's width across its corners, of the same area).
 const LEAN_ARCH_STONES = 5,
   ROD_SQUARE = 0.8;
+
+// How far across from its middle an arch's soffit stands at the height `y` over its springing, in metres: the ring's stones are laid from their
+// feet, half their depth under the arch's own line (archRing).
+function ringAcross(radius, pointed, y) {
+  let [from, to] = [0, Math.PI / 2];
+  for (let k = 0; k < 14; k++) {
+    const angle = (from + to) / 2,
+      up = radius * Math.sin(angle) * (1 + pointed * (1 - Math.cos(angle)));
+    if (up - RING / 2 < y) from = angle;
+    else to = angle;
+  }
+  return radius * Math.cos(from);
+}
 /** A courtyard house parapet's height over the roof and its thickness, in metres. */
 export const PARAPET = Object.freeze({ h: 0.85, t: 0.32 });
 /**
@@ -101,14 +114,25 @@ export function createCourtyardParts({ U: shapes, palette }) {
   // its crown up to `top`. `ring` is the builder of the ring's stones, `gb` that of the wall.
   function archOpening(builder, ring, put, col, ringCol, u, spring, radius, out, depth, pointed, half, top) {
     archRing(ring, put, ringCol, u, spring, radius, out, RING, depth, pointed, shapes.box);
-    const crown = spring + radius * (1 + pointed) + RING;
-    for (let j = 0; j < SPANDREL_STEPS; j++) {
-      const y0 = spring + ((crown - spring) * j) / SPANDREL_STEPS,
-        y1 = spring + ((crown - spring) * (j + 1)) / SPANDREL_STEPS,
-        back = radius + RING,
-        inner = Math.sqrt(Math.max(0, back * back - ((y0 - spring) / (1 + pointed)) ** 2)) - 0.1;
+    const crown = spring + radius * (1 + pointed) + RING,
+      rise = crown - 0.3 - spring, // up to the wall over its crown
+      steps = Math.max(SPANDREL_STEPS, Math.ceil(rise / RING)); // no step higher than the ring's stones are deep, or it would show past them
+    for (let j = 0; j < steps; j++) {
+      const low = (rise * j) / steps,
+        high = (rise * (j + 1)) / steps,
+        inner = ringAcross(radius, pointed, low) + 0.02; // in behind the ring, as far as its soffit at the foot of the step
       for (const s of [-1, 1])
-        put(builder, shapes.box, col, u + (s * (inner + half)) / 2, y0, out, half - inner + 0.02, y1 - y0 + 0.01, depth - 0.04);
+        put(
+          builder,
+          shapes.box,
+          col,
+          u + (s * (inner + half)) / 2,
+          spring + low,
+          out,
+          half - inner + 0.02,
+          high - low + 0.01,
+          depth - 0.04,
+        );
     }
     put(builder, shapes.box, col, u, crown - 0.3, out, 2 * half + 0.02, top - crown + 0.3, depth);
   }

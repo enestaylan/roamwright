@@ -2971,6 +2971,18 @@ const site = brazierFire({ x: 10, y: 2, z: 5 });
 
 **Gives back:** The site, for the world's list; anything else told goes on it too (`space`, `pool`, `wood`).
 
+## The foundations of a house or low walls laid bare on uneven ground, an old floor of heaved flagstones
+
+`wallFeet` of `geometry/props/footing-parts.js`. The feet of walls that are gone, and the floors that lay between them: courses that stand no higher than a shin or a knee, block beside block, along as many lines as one likes at once, on whatever ground there is. One wall of them, a house's plan or a whole town's (`planBaredTown` of `bared-town.js`) is one part.
+
+```js
+import { wallFeet, wornPaving } from 'roamwright/geometry/props/footing-parts.js';
+
+wallFeet(into, { lines: [[[-4, 3], [-4, -3], [4, -3], [4, 3], [1, 3]]], groundAt }); // a house's plan, open where its door was
+wallFeet(into, { lines: [[[-20, 8], [20, 9]]], wide: 0.9, high: [0.5, 0.7], gone: 0.2 }); // what is left of a bank or a yard's wall
+wornPaving(into, { wide: 13, round: 1, gone: 0.12, groundAt }); // a temple's floor, its flags heaved and some of them lost
+```
+
 ## The great gate of a palace or a hall, with its fanlight and arch
 
 `greatGate` of `geometry/towns/gate-parts.js`. The gate of a palace, a college or a bank as one part: two tall leaves bound with metal, jambs with their heads, a glazed fanlight with its bars and the ring of stones over it. It is a recipe of the parts of front-parts.js and stonework-parts.js (`GREAT_GATE` gives it for a size), and any row of it can be changed or left out by its name. Worker-safe.
@@ -3099,6 +3111,18 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 9 });
 const { eaves } = deepWall(into, { wide: 12, deep: 9, high: 14, doorway: false, wall: 0x8f8a7e });
 crenellatedHead(into, { at: eaves.at, fits: eaves, broken: 0.2 }); // a fifth of its merlons have fallen
+```
+
+## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
+
+`shipBones` of `geometry/towns/ship-bones.js`. What time leaves of a ship on a shore or on the bed of a sea that has gone: her keel and posts, her ribs, bare or broken off, and the strakes that still hold to them. The ribs follow the same lines a whole hull is planked on, so a wreck and a ship of one size are one ship.
+
+```js
+import { standing } from 'roamwright/geometry/props/craft.js';
+import { shipBones } from 'roamwright/geometry/towns/ship-bones.js';
+
+shipBones(into, { long: 22 }); // heeled a little on her bilge
+shipBones(into, { at: standing(12, 0, 4, 1.1), long: 7, planked: 0.2, broken: 0.5, weed: 0x3a3a24, bleached: 0xe0ddd0 }); // a boat above the tide
 ```
 
 ## To bring the hand of my own skeleton to a place

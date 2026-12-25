@@ -77,7 +77,7 @@ What is larger than a house has its own parts beside the house's: `stonework-par
 - `battered-parts.js`: the wall of a city or a fort with a sloping face, in bays and courses;
 - `gate-parts.js`: the great gate of a palace, a recipe of the parts above whose rows can be changed or left out by name, and `archway`, the way through a town's wall;
 - `dome-parts.js`: a dome of ribs or of leaded panes, seen from without or from within;
-- `garden-parts.js`: a creeper up a wall, weeds, reeds at the water's edge, tubs on a roof, fruit trees in tubs, beds walled in stone, a clipped hedge. The plants go into the site's `plant` (`createPlantList`);
+- `garden-parts.js`: a creeper up a wall, weeds, reeds at the water's edge, tubs on a roof, fruit trees in tubs, beds walled in stone, a clipped hedge. The plants go into the site's `plant` (`createPlantList`), and `vinesOver` (`geometry/plants/plant-ways.js`) lattices both faces of a whole wall for it;
 - `fallen-roof.js`: a roof that has come down into the house, its boards hanging from the plates that still stand;
 - `refuse-parts.js`: a heap of rubbish in an alley: boards, broken crates, rags, sherds and peelings on muck;
 - `rough-parts.js`: what nobody clears up: tipped spoil, a cart's wheel, a flagged path, a street's cobbles, a burial mound, a dead limb or a root;

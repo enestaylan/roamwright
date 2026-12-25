@@ -329,6 +329,32 @@ boardSteps(kit, { high: 0.75, steps: 3 });
 - `holeMouth` is a hole where the ground itself is not cut: a lip of earth and the dark in it, `beside` it the ground at its two sides.
 - `grassyGrave`, `grassTufts` and `antNest` are kinds; `sward` is the part that grows on any joint.
 
+## What the sand or the sea gives back
+
+```js
+import { planBaredTown } from 'roamwright/geometry/towns/bared-town.js';
+import { wallFeet, wornPaving } from 'roamwright/geometry/props/footing-parts.js';
+import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
+import { SHIP_BONES } from 'roamwright/geometry/towns/ship-bones.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+defineKind('thing', 'wreck', { ...SHIP_BONES, usual: { long: 22 } });
+defineKind('thing', 'footing', { title: 'Feet of walls', recipe: { feet: { part: wallFeet } } });
+defineKind('thing', 'oldFloor', { title: 'Floor of a lost hall', recipe: { flags: { part: wornPaving, wide: 13, round: 1 } } });
+
+const groundAt = (x, z) => 0.02 * x;
+const town = planBaredTown({ from: [-80, -140], to: [80, -20], ways: [{ x: 0, wide: 10 }], keeps: (x, z) => x < 60 });
+standOnGround(kit, 'wreck', { x: -12, z: 18, yaw: 1.1, groundAt, heel: -0.34, broken: 0.6, planked: 0.3 });
+standOnGround(kit, 'footing', { lines: town.houses, groundAt });
+standOnGround(kit, 'footing', { lines: town.banks, wide: 0.8, high: [0.35, 0.45], groundAt });
+standOnGround(kit, 'oldFloor', { x: 40, z: 20, y: groundAt(40, 20), groundAt, gone: 0.2, keeps: (x, z) => Math.hypot(x, z) > 2 });
+```
+
+- `shipBones` lays a ship's keel, ribs and strakes on the lines a whole hull of that size is planked on. `heel` rolls her over, `broken` and `missing` tell of her ribs, `planked` of her strakes; `weed` and `bleached` colour one that lies where the tide comes.
+- `wallFeet` follows the ground along as many `lines` as it is given, in one part: a house, or a town. `wornPaving` is a floor with flags heaved and `gone`, `round` or square, that `keeps` off what stands on it.
+- `planBaredTown` gives lines and nothing else: `houses`, `great` buildings, canal `banks`, their `beds` (for a road's builder) and the stubs of `bridges`. `ways` stay open, `spares` leave a block empty, and `keeps` says where there is ground for it.
+- Stones that slid down a bank's side take `over`, how high the bank is there: `strewnRows({ ..., over: (x, z) => rowsHeight(rows, x, z) ?? 0 })`, with the `rows` its earth was laid from (`bankRows`, `geometry/land/earth-forms.js`).
+
 ## A hall hewn out of the rock
 
 ```js
@@ -487,6 +513,8 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/growth-parts.js`    | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`                                                                |
 | `geometry/props/ground-parts.js`    | `sward`, `antNest`                                                                                                  |
 | `geometry/towns/earthwork-parts.js` | `earthBank`, `craterRim`, `holeMouth`                                                                               |
+| `geometry/props/footing-parts.js`   | `wallFeet`, `wornPaving`                                                                                            |
+| `geometry/towns/ship-bones.js`      | `shipBones`                                                                                                         |
 | `geometry/props/boarding-parts.js`  | `gangplank`, `boardSteps`                                                                                           |
 | `geometry/props/leaf-parts.js`      | `leafClump`                                                                                                         |
 | `geometry/props/hanging-parts.js`   | `hanging`, `flag`, `pole`, `polePair`, `curtainRod`, `postFrame`, `pegs`                                            |

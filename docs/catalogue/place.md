@@ -571,6 +571,21 @@ lamps.update(1 / 60, 1 - sky.env.day); // each frame
 
 **Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
 
+## The ground plan of a buried town laid bare: streets, houses, canals, bridges
+
+`planBaredTown` of `geometry/towns/bared-town.js`. What is left of a town once the sand or the sea has gone from over it: a grid of blocks with the plans of their houses, a great building here and there that filled its block, canals beside every few streets between their banks, and the stubs of the bridges. Lines on the ground and nothing else, for `wallFeet` (`footing-parts.js`) and a road's builder. Plain arithmetic, for workers and the page alike.
+
+```js
+import { planBaredTown } from 'roamwright/geometry/towns/bared-town.js';
+import { wallFeet } from 'roamwright/geometry/props/footing-parts.js';
+
+const town = planBaredTown({ from: [-80, -60], to: [80, 60], seed: 7 });
+wallFeet(into, { lines: town.houses, groundAt });
+wallFeet(into, { lines: town.banks, wide: 0.8, high: [0.35, 0.45], groundAt });
+```
+
+**Gives back:** Lines of walls, of canal banks, of the middles of canal beds, and across the bridges' stubs.
+
 ## Townspeople about their day, planned
 
 `planTownsfolk` of `motion/crowd-town.js`. Town pedestrian and twilight utility-crew planners: generates stallholders, well-goers, porters, terraced-avenue errand walkers, and twilight valve/station crews from town street-life records and layout predicates.
