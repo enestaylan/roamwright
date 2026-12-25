@@ -2,7 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CLOTH_HOLD, clothTag } from '../geometry/cloth-tags.js';
 import { WIND_GUST_GLSL, WIND_SWAY_GLSL } from '../motion/wind.js';
-import { clothBuilder, flownFlag, hungCloth, shopAwning, stretchedCanvas, washingCut, washingLine } from '../geometry/hung-cloth.js';
+import {
+  clothBuilder,
+  flownFlag,
+  hangLampBanner,
+  hungCloth,
+  shopAwning,
+  stretchedCanvas,
+  stringBanners,
+  washingCut,
+  washingLine,
+} from '../geometry/hung-cloth.js';
+import { mulberry32 } from '../math/numbers/random.js';
 import { facePut } from '../geometry/towns/house-kit-frame.js';
 
 const GREY = [0.5, 0.5, 0.5];
@@ -102,4 +113,18 @@ test('washing hangs where its line is, and the line gives with it', () => {
 
 test("plants and cloth read one gust: the plants' sway is built on it", () => {
   assert.ok(WIND_SWAY_GLSL.includes(WIND_GUST_GLSL));
+});
+
+test('a line of banners hangs whole between its ends, and a lamp banner under its iron', () => {
+  const line = clothBuilder(),
+    span = (list, axis) => Array.from(list).filter((_, i) => i % 3 === axis);
+  stringBanners(line, [0, 5, 0], [8, 5, 0], mulberry32(3), { dyes: [0xffffff], cord: 0x000000 });
+  const tags = check(line);
+  assert.ok(Math.min(...span(line.p, 0)) >= -0.02 && Math.max(...span(line.p, 0)) <= 8.02);
+  assert.ok(Math.max(...span(line.p, 1)) < 5.05 && Math.min(...span(line.p, 1)) < 4);
+  assert.ok(tags.some(({ hold }) => hold > 0.4), 'its cloths swing'); // prettier-ignore
+  const iron = clothBuilder(),
+    cloth = clothBuilder();
+  hangLampBanner({ iron, cloth }, { x: 0, y: 0, z: 0, h: 3.5 }, mulberry32(3));
+  assert.ok(Math.max(...span(cloth.p, 1)) <= Math.max(...span(iron.p, 1)) && cloth.count > 0);
 });

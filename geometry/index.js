@@ -51,11 +51,13 @@ export { rockSheet, rockSheetWork, sampleRockSheet } from './creased-sheet.js';
 export {
   clothBuilder,
   flownFlag,
+  hangLampBanner,
   hungBanner,
   hungCloth,
   shopAwning,
   slackLine,
   stretchedCanvas,
+  stringBanners,
   washingCut,
   washingLine,
 } from './hung-cloth.js';

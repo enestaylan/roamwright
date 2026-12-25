@@ -1,14 +1,16 @@
 /**
  * Cloth as cloth, for a builder that keeps tags: sheets with folds and a hem that swings, shirts and hose pegged on a line,
  * flags on their poles and canvas stretched over a frame, each vertex tagged with how it is held (motion/cloth-wind.js) so the
- * cloth material moves it in the wind. Every sheet is drawn on both faces. Worker-safe; nothing here draws a random number.
+ * cloth material moves it in the wind. Every sheet is drawn on both faces. Worker-safe; only a line of banners
+ * draws random numbers, from the stream it is given.
  * @module
  */
 import { dim } from '../math/numbers/color.js';
 import { clamp, lerp, TAU } from '../math/numbers/scalar.js';
 import { GB } from './builder.js';
-import { sagPoints } from './banner-line.js';
+import { bannersAlong, lampBanner, sagPoints } from './banner-line.js';
 import { CLOTH_HOLD, clothTag } from './cloth-tags.js';
+import { C } from './primitives.js';
 import { sampleSurface } from './sampled-surface.js';
 
 /**
@@ -265,4 +267,34 @@ export function washingLine(B, a, b) {
     const hang = 4 * t * (1 - t);
     return { x: lerp(a[0], b[0], t), y: lerp(a[1], b[1], t) - sag * hang, z: lerp(a[2], b[2], t), ry, slack: hang * 0.7 };
   };
+}
+
+/**
+ * Strings a line of banners between two points: its cord, sagging, and the dyed cloths that hang from it and stir with it (`bannersAlong`).
+ * @param {object} builder - The builder of the cloth.
+ * @param {number[]} from - One end `[x, y, z]`, metres.
+ * @param {number[]} to - The other.
+ * @param {() => number} random - Seeded.
+ * @param {object} [options] - As `bannersAlong` takes them. And:
+ * @param {number} [options.cord=0x7a6a50] - The cord's color, sRGB.
+ * @param {number} [options.cordThick=0.022] - Metres through it.
+ */
+export function stringBanners(builder, from, to, random, { cord = 0x7a6a50, cordThick = 0.022, ...options } = {}) {
+  const { points, banners } = bannersAlong(from, to, random, options);
+  slackLine(builder, points, cordThick / 2, C(cord));
+  for (const banner of banners) hungBanner(builder, banner, C(banner.col));
+}
+
+/**
+ * Hangs a banner from a lamp's post: an iron bracket that juts from it and the cloth under that (`lampBanner`).
+ * @param {{ iron: object, cloth: object }} builders - The builder of each; one may be both.
+ * @param {{ x: number, y: number, z: number, h: number, yaw?: number }} post - As `lampBanner` takes it.
+ * @param {() => number} random - Seeded.
+ * @param {object} [options] - Likewise.
+ */
+export function hangLampBanner({ iron, cloth }, post, random, options) {
+  const [bracket, banner] = lampBanner(post, random, options),
+    { x, y, z, sx, sy, sz, ry, col } = bracket;
+  iron.box(x, y, z, sx, sy, sz, C(col), ry);
+  hungBanner(cloth, banner, C(banner.col));
 }

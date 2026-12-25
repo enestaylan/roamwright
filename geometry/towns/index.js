@@ -89,7 +89,7 @@ export { createCourtyardInn } from './town-courtyard-inn.js';
 export { createTownPalace } from './town-palace.js';
 export { createTownTemple, templeFacing } from './town-temple.js';
 export { AMPHITHEATRE_DEFAULTS, buildAmphitheatre } from './amphitheatre.js';
-export { MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
+export { layFarTower, MINARET, minaretParts, partsAt, SPIRE_TOWER, spireCap, spireTower, towerParts } from './town-minaret.js';
 export { createKitTowers } from './house-kit-towers.js';
 export {
   DRESS_LAYOUT,

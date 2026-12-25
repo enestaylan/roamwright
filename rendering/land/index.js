@@ -12,6 +12,7 @@ export { layRoads } from './road-ribbons.js';
 export { landscapeCover } from './landscape-cover.js';
 export { groundGritGLSL } from './ground-grit.js';
 export { landscapeGrainGLSL, panelAtlasGLSL } from './landscape-grain.js';
+export { groundMapsStep, groundMapTexture, WINDOWS_ON_GROUND } from './ground-maps.js';
 export { PAVED_GROUND_LIMITS, createPavedGroundMaterial } from './paved-ground.js';
 export { createTrailMarks, trailMarksGLSL } from './land-trail-surface.js';
 export { createWildCountryMap } from './wild-country-map.js';

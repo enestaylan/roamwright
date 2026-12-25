@@ -10,6 +10,20 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 
 Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
+## A baked map of streets, lawns or litter on a land's ground
+
+`groundMapTexture` of `rendering/land/ground-maps.js`. Maps laid over a piece of a land's ground: what a bake has worked out of a town's streets and gardens, read by the ground's shader over the rectangle it covers. The maps go in under names of their own, so that a world's own pieces of the shader can read them.
+
+```js
+import { groundMapTexture, groundMapsStep } from 'roamwright/rendering/land/ground-maps.js';
+import { patchLandMaterial } from 'roamwright/rendering/land/land-material.js';
+
+const streets = groundMapTexture(new Uint8Array(64 * 64 * 4), 64, 64, 4);
+// the ground's shader now has `uStreet`, and the rectangle it covers, `uStreetR`: `vec2 at = (vWP.xz - uStreetR.xy) * uStreetR.zw;`
+const step = groundMapsStep({ maps: { uStreet: streets }, rect: [-32, -32, 1 / 64, 1 / 64], rectName: 'uStreetR', define: 'USE_STREETS' });
+// patchLandMaterial(ground, step, ':streets');
+```
+
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
 `brokenRock` of `geometry/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
@@ -76,6 +90,20 @@ random(); // from 0 to 1; the next call gives the next number, and seed 7 always
 
 **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
 
+## Fallen or stacked drums of columnar basalt
+
+`columnBlock` of `geometry/land/column-drums.js`. Columns of basalt broken off and thrown down: one drum of a column, and a block split off a cliff along its columns, its drums stacked, its top a fracture. For what has fallen; a cliff or a mountain of standing columns is column-rock.js. Worker-safe: no page.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder.js';
+import { columnBlock } from 'roamwright/geometry/land/column-drums.js';
+import { TRS } from 'roamwright/geometry/primitives.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const rock = new GeometryBuilder();
+columnBlock(rock, { at: TRS(0, -1, 0, 1, 1, 1, 0, 0.2, 0), wide: 4, deep: 3, high: 14, random: mulberry32(7) }); // a shard on end, leaning
+```
+
 ## Hills, stains and patterns that are the same on every visit
 
 `createNoise` of `math/numbers/noise.js`. Seeded two-dimensional noise for terrain heights and seamless textures.
@@ -103,6 +131,20 @@ const lantern = pointOnVehicle(lie, { side: 0.9, up: 1.8, ahead: 1 });
 ```
 
 **Gives back:** `lie`.
+
+## Lawns and gravel walks on a town's ground, as the shares of a map
+
+`lawnAt` of `geometry/land/lawn-map.js`. What a map of lawns holds at a place: turf that stops a little short of what bounds the lawn, and the gravel walks across it, each with a soft edge about as wide as a texel of the map. For the bake of a town's ground. Worker-safe: no Three.js.
+
+```js
+import { lawnAt } from 'roamwright/geometry/land/lawn-map.js';
+
+const lawn = { r: [0, 0, 8, 6], w: [[0, 6, 0, -2]] }; // 16 m by 12 m, a walk up its middle
+lawnAt(lawn, 3, 1).turf; // 1: on the grass
+lawnAt(lawn, 0.4, 1).walk; // 1: on the gravel
+```
+
+**Gives back:** Each 0 to 1.
 
 ## One skinned body from two, or what of it goes with a bone
 

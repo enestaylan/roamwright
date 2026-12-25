@@ -1323,6 +1323,22 @@ prop.position.set(12, groundAt(12, 4), 4);
 prop.userData.tick();
 ```
 
+## A pergola, an arbour, a covered walk or a vine on a trellis in a garden or before a house
+
+`pergola` of `geometry/towns/arbour-parts.js`. A walk under leaves: two rows of posts with beams along them and laths across, a climber grown up the posts and over the top, hanging where it has passed the edge, with its fruit under the laths. The plants go into the site's `plant`, a list the world grows with its others; without one the timber stands bare. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { createPlantList } from 'roamwright/geometry/plants/plant-garden.js';
+import { pergola } from 'roamwright/geometry/towns/arbour-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const plant = createPlantList({ frame: houses.kitFrame });
+const into = houses.site({ ...houses.kitNew(), plant }, { seed: 2 });
+pergola(into, { long: 7, wide: 2.8, high: 2.6 }); // with a vine and its grapes
+pergola(into, { aside: 8, long: 4, fruit: null, overgrown: 0.4 });
+```
+
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
 `plait` of `geometry/props/plait-parts.js`. Plaits: three strands of cloth, straw or hair laid over one another, hung from one place to another or laid along a line, and what is wound round a post, a trunk or a column, plaited or plain. The wind takes what is slack of a plait, as it does rope.
@@ -1826,6 +1842,22 @@ const burn = new Mesh(laidOutlines([raggedRing(0.2, { seed: 4 })]), black);
 
 **Gives back:** With its places and which way they look.
 
+## A stair or a walk up and round a natural hill, a path cut into a hillside with its retaining walls
+
+`hillStair` of `geometry/towns/slope-parts.js`. Ways built into a slope of living ground: a stair that climbs a hillside from corner to corner, each step on the ground under it, and a path cut level across a bank with the walls that hold it. They read the ground they stand on, so they suit a hill as it is and need no terrace first; for a flight between two levels take `stairFlight` (masonry-parts.js). Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { benchedPath, hillStair } from 'roamwright/geometry/towns/slope-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  hill = (x, z) => Math.max(0, 9 - Math.hypot(x, z) * 0.4), // metres over the building's own ground
+  into = houses.site({ ...houses.kitNew(), groundAt: hill }, { seed: 3 });
+hillStair(into, { onGround: true, points: [[20, 4], [10, 9], [4, 2]], parapet: 0.6 });
+const round = Array.from({ length: 48 }, (_, i) => [Math.sin(i / 7.64) * 13, Math.cos(i / 7.64) * 13]);
+benchedPath(into, { onGround: true, points: round, closed: true, gaps: [[12, 7, 4]] });
+```
+
 ## A stretcher, or somebody asleep or sick under a blanket
 
 `carryingPoles` of `geometry/props/stretcher-parts.js`. What the sick and the hurt are carried on: two poles with the bars that hold them apart, and somebody who lies under a blanket, seen by the shape of it: for a stretcher, a hospital's cots, a camp asleep.
@@ -2043,6 +2075,23 @@ coneRoof(into, { at: eaves.at, fits: eaves, rise: 3, roof: 0x8c4c38 });
 ```
 
 **Shown by:** [small-world-mill.js](../../examples/small-world-mill.js).
+
+## A well whose bucket goes up and down
+
+`createWellGear` of `rendering/props/well-gear.js`. What moves at a well: the crank on its windlass, the bucket and the rope it hangs by, in step with whoever of a crowd turns the crank (`windlass`, motion/crowd-pose.js). The well itself is a still thing (`propWell`, or the `well` of the things); this hangs its gear in it. All the wells of a place share their shapes, and a well out of sight is neither drawn nor moved.
+
+```js
+import { Group, MeshStandardMaterial } from 'three';
+import { createWellGear } from 'roamwright/rendering/props/well-gear.js';
+
+const square = new Group(),
+  wells = createWellGear({ parent: square, material: new MeshStandardMaterial({ vertexColors: true }) });
+wells.add({ x: 4, z: -2 });
+wells.add({ x: 30, z: 11, phase: 5 }); // so far on in its turn: the `phase` of the one who turns it
+wells.tick(12.5, { x: 0, z: 0 }); // each frame: the seconds gone by, and the place it is seen from
+```
+
+**Gives back:** `add` hangs a well's gear, its foot at `x`, `y`, `z`; `tick` moves what is near the eye, making nothing. **Ends:** `dispose()`.
 
 ## A well, a drinking trough, a bale of straw, straw on a stable's floor
 
@@ -3014,6 +3063,20 @@ const [still, wheels] = parts; // `wheels.places`, where each is put back
 ```
 
 **Gives back:** What stands still first, then each moving part after the one it stands on, and the ropes last.
+
+## The ruins of a burned house: corners of its walls and the rafters of its roof
+
+`wallCorner` of `geometry/towns/burned-parts.js`. What a fire leaves standing of a house, as parts of a kind of building: a corner where two of its walls still hold each other up, and the charred rafters of a roof that burned through. The rest is made of other parts: a chimney of `wallMass`, fallen beams of `strut`, rubble of `rubbleHeap`. A house of the kit that burned is house-kit-charred.js.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { charredRafters, wallCorner } from 'roamwright/geometry/towns/burned-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 2 });
+wallCorner(into, { high: 4, places: [[-4, 0, -3], { aside: 4, ahead: 3, turn: Math.PI, high: 5.5 }] }); // two that face each other
+charredRafters(into, { up: 3.6, wide: 7.4, deep: 5, rise: 2.2 });
+```
 
 ## The sails of a windmill, or the wheel of a watermill
 
