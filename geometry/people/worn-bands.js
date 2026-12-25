@@ -5,7 +5,8 @@
  * ```js
  * import { bandRound } from 'roamwright/geometry/people/worn-bands.js';
  *
- * // `points`: some of the limb's own, each with how far down it lies and the bones it follows
+ * // points of a limb a metre long and eight centimetres thick, each with how far down it lies and the bones it follows
+ * const points = Array.from({ length: 900 }, (_, i) => ({ at: [0.04 * Math.cos(i), 1 - i / 900, 0.04 * Math.sin(i)], bones: [0, 1], down: i / 900 }));
  * bandRound(into, points, { down: 0.6, wide: 0.012, thick: 0.002, colour: { color: 0xcecabd, of: 'plate' } });
  * ```
  *

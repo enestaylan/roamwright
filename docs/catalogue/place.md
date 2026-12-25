@@ -640,11 +640,16 @@ lamps.update(1 / 60, 1 - sky.env.day); // each frame
 `crowdJobs` of `geometry/people/crowd-jobs.js`. The bodies of a world's people and beasts made on a worker: some tenths of a second to a look, which no frame has.
 
 ```js
-// the worker
+import { riderHorseWork } from 'roamwright/geometry/animals/animal-horse-body.js';
+import { canineWork } from 'roamwright/geometry/animals/canine-body.js';
 import { crowdJobs } from 'roamwright/geometry/people/crowd-jobs.js';
-import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 
-attachWorker({ port: self, jobs: crowdJobs() });
+// people alone need no options; here with beasts of the world's own, and a horse under whoever rides one
+const jobs = crowdJobs({
+  beasts: { hound: look => canineWork(look) },
+  beside: { horse: look => look.horse && riderHorseWork(look) },
+});
+// in the worker: attachWorker({ port: self, jobs }); (runtime/workers/worker.js)
 ```
 
 **Gives back:** The jobs by name, for `attachWorker`: each gives its arrays, a promise of them, or work in steps.
