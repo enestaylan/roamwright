@@ -2756,6 +2756,21 @@ hangingCloth(into, { up: 2.4, wide: 0.9, long: 1.6, row: 3, gap: 0.3 }); // from
 sunCloth(into, { ahead: 6, up: 3.5, wide: 3.2, deep: 1.3, row: 4, gap: 2.2, rowAlong: 'ahead', cloths: [0xc8b890, 0x2c3a5a] });
 ```
 
+## Daylight falling through a hole in a roof, seen in the air
+
+`createLightShaft` of `rendering/rooms/light-shaft.js`. Daylight that falls through a rift, a skylight or a hole in a roof into a dim place below: the bright opening itself, and the shaft of lit air under it, wider towards the floor. It lights nothing by itself; a world sets its own light where it falls.
+
+```js
+import { Group } from 'three';
+import { createLightShaft } from 'roamwright/rendering/rooms/light-shaft.js';
+
+const cavern = new Group();
+const shaft = createLightShaft({ parent: cavern, at: { x: 4, y: 0, z: -2 }, high: 11, opening: 1.5, spread: 3.4 });
+shaft.air.material.opacity = 0.02; // as the day outside goes
+```
+
+**Gives back:** `air`, `opening`, `dispose`. **Ends:** `dispose()`.
+
 ## Dice or coins cast, that must fall as told
 
 `createThrownThings` of `rendering/props/thrown-things.js`. Small things thrown out of a hand on to a table or a floor: they fall, bounce twice, lower each time, then spin and skid to where they lie. Dice, knucklebones, coins, stones of a game. Where each comes to rest is given, so that what was thrown can be read.

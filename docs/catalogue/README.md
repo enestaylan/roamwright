@@ -227,6 +227,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [coins lying about, a heap of them in a chest or on a floor, or rows of coins, discs or scales over a body, a limb or a helmet](part.md#coins-lying-about-a-heap-of-them-in-a-chest-or-on-a-floor-or-rows-of-coins-discs-or-scales-over-a-body-a-limb-or-a-helmet): `layCoin`
 - [coins, blades, crowns, polished stone, coals](part.md#coins-blades-crowns-polished-stone-coals): `createShinyMaterial`
 - [crates, benches and other props before a building; the ground worn before its door; a tilled bed; a patch of grass, mud or bare earth; cloths hung from a line or a ceiling; shade strung over a lane](part.md#crates-benches-and-other-props-before-a-building-the-ground-worn-before-its-door-a-tilled-bed-a-patch-of-grass-mud-or-bare-earth-cloths-hung-from-a-line-or-a-ceiling-shade-strung-over-a-lane): `kitProp`
+- [daylight falling through a hole in a roof, seen in the air](part.md#daylight-falling-through-a-hole-in-a-roof-seen-in-the-air): `createLightShaft`
 - [dice or coins cast, that must fall as told](part.md#dice-or-coins-cast-that-must-fall-as-told): `createThrownThings`
 - [doors, windows, lamps, a driver's box and a roof rail for a coach of my own](part.md#doors-windows-lamps-a-drivers-box-and-a-roof-rail-for-a-coach-of-my-own): `coachDoor`
 - [fire on something that is carried, thrown or put down](part.md#fire-on-something-that-is-carried-thrown-or-put-down): `createHeldFlames`
