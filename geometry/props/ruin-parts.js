@@ -245,10 +245,11 @@ export const houseShell = definePart(
     doorHigh: [2.1, 0.2, 20, 'm'],
     windows: [2, 0, 40], // in each storey, in its side walls and at the back; at the front too, where it has no door
     storeys: [1, 1, 40], // rows of them over each other
+    gloom: [0, 0, 1], // how much of its height is dark inside, so that its windows are black holes from afar: for one nobody walks into
     ...MASONRY,
   },
   (into, own) => {
-    const { wide, deep, door, doorHigh, windows, storeys, high, thick, block, seed, detail } = own,
+    const { wide, deep, door, doorHigh, windows, storeys, gloom, high, thick, block, stone, stuff, seed, detail } = own,
       tall = high / storeys,
       chance = mulberry32(seed),
       aside = (chance() - 0.5) * Math.max(0, wide - door - 2) * 0.6,
@@ -284,6 +285,11 @@ export const houseShell = definePart(
         }).solids,
       );
     });
+    if (gloom)
+      within(into, stuff, own, builder => {
+        const [across, along] = [wide, deep].map(metres => metres - thick * 2 - 0.1);
+        builder.box(0, 0, 0, across, high * gloom, along, C([stone].flat()[0]).map(value => value * 0.1)); // prettier-ignore
+      });
     return {
       floor: standAt(own, [0, 0, 0], wide - thick * 2, deep - thick * 2),
       door: standAt(own, [aside, 0, deep / 2], door, thick, { high: doorHigh }),
