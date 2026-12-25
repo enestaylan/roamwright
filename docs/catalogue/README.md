@@ -128,6 +128,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a hole torn in the air that someone comes or goes through](part.md#a-hole-torn-in-the-air-that-someone-comes-or-goes-through): `createAirRent`
 - [a horse's tail, a tassel or a plume of hair that hangs from something](part.md#a-horses-tail-a-tassel-or-a-plume-of-hair-that-hangs-from-something): `tassel`
 - [a house struck by a siege engine, a mine or a spell](part.md#a-house-struck-by-a-siege-engine-a-mine-or-a-spell): `breachedWall`
+- [a huge moon low over the land, or one that comes up out of the dark](part.md#a-huge-moon-low-over-the-land-or-one-that-comes-up-out-of-the-dark): `createHungMoon`
 - [a hull of planks, large or small, that decks, masts and oars can stand on](part.md#a-hull-of-planks-large-or-small-that-decks-masts-and-oars-can-stand-on): `hull`
 - [a hunt's meat, hides and bones being worked in the open](part.md#a-hunts-meat-hides-and-bones-being-worked-in-the-open): `dryingRack`
 - [a kind of bird of my own](part.md#a-kind-of-bird-of-my-own): `birdKind`
@@ -270,6 +271,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [something slow made only once, whoever asks](part.md#something-slow-made-only-once-whoever-asks): `createOnceEach`
 - [something to hold that is neither a tool nor a weapon](part.md#something-to-hold-that-is-neither-a-tool-nor-a-weapon): `tankard`
 - [sparks, blood and sound for the fights of a film](part.md#sparks-blood-and-sound-for-the-fights-of-a-film): `createFightEffects`
+- [spiders, rats or beetles that burst out of one place and are gone](part.md#spiders-rats-or-beetles-that-burst-out-of-one-place-and-are-gone): `createCrawlerScatterMotion`
 - [springs under a body, a step or a brake, for a coach or a wagon of my own](part.md#springs-under-a-body-a-step-or-a-brake-for-a-coach-or-a-wagon-of-my-own): `springs`
 - [squared stone: a block, a slab, or the feet of a stone bench](part.md#squared-stone-a-block-a-slab-or-the-feet-of-a-stone-bench): `dressed`
 - [stacked blocks, a ruined tower's broken head, corner stones, a heap of rubble, riprap before a breakwater](part.md#stacked-blocks-a-ruined-towers-broken-head-corner-stones-a-heap-of-rubble-riprap-before-a-breakwater): `brokenCrown`

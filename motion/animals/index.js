@@ -3,6 +3,7 @@
 export { horsePose } from './animal-bearing.js';
 export { caninePose } from './animal-canine-bearing.js';
 export { CRAWLER_PACK_DEFAULTS, WALL_CRAWLER_DEFAULTS, createCrawlerPackMotion, createWallCrawlerMotion } from './crawler-pack.js';
+export { createCrawlerScatterMotion } from './crawler-scatter.js';
 export { createCrawlFlight } from './flier-swarm-flight.js';
 export { CARPET_DEFAULTS, createCarpetFlight } from './flier-carpet-flight.js';
 export { FLIGHTS, createInsectFlight } from './insect-flight.js';

@@ -79,6 +79,7 @@ SMALL.pitBoard = { title: 'Board of cups', recipe: { board: { part: pitBoard } }
 SMALL.counters = { title: 'Counters', recipe: { pile: { part: counters } } };
 SMALL.foldedCloth = STREET.foldedCloth;
 SMALL.sack = { title: 'Sack', usual: { wide: 0.46, long: 0.72 }, recipe: { sack: { part: sack } } };
+SMALL.openSack = { title: 'Open sack', usual: { wide: 0.46, long: 0.5 }, recipe: { sack: { part: sack, open: true } } };
 SMALL.lyingSack = STREET.lyingSack;
 SMALL.jars = STREET.jars;
 SMALL.fruitBox = STREET.fruitBox;

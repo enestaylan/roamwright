@@ -5,8 +5,9 @@ import * as THREE from 'three';
 import { mulberry32 } from '../math/numbers/random.js';
 import { createAirRent } from '../rendering/effects/air-rent.js';
 import { createBreakingFloor } from '../rendering/props/breaking-floor.js';
+import { createHungMoon } from '../rendering/sky/hung-moon.js';
 import { createLightCurtain } from '../rendering/sky/light-curtain.js';
-import { createSilkFall, createWebOver } from '../rendering/props/spider-silk.js';
+import { LYING_PERSON, createSilkFall, createWebOver, overLying } from '../rendering/props/spider-silk.js';
 
 test('a tear in the air stands on its foot and is not drawn while it is shut', () => {
   const { group, update } = createAirRent({ high: 3, foot: 0.1, rim: 0xff0000 }),
@@ -71,4 +72,24 @@ test('silk comes down to its own lengths, and a web spreads over what it covers'
   assert.equal(web.mesh.geometry.drawRange.count, 0);
   web.update(1);
   assert.equal(web.mesh.geometry.drawRange.count, web.mesh.geometry.index.count);
+});
+
+test('what lies there is told by its outline, and what hangs over it comes to the ground at its sides', () => {
+  const over = overLying(LYING_PERSON);
+  assert.ok(Math.abs(over(-0.4, 0)[1] - 0.43) < 0.01, 'over the chest');
+  assert.ok(over(1.02, 0)[1] < over(-0.4, 0)[1], 'lower at the feet');
+  assert.ok(over(-0.4, 1)[1] < 0.1 && over(-0.4, 1)[2] > 0.55, 'down beside it');
+  assert.deepEqual(over(5, 0).slice(1), over(1.02, 0).slice(1), 'past its end it stays as the end is');
+});
+
+test('a hung moon is as large as told, comes up out of the dark, and is not there at nought', () => {
+  const { group, show } = createHungMoon({ radius: 30, rings: [1.5], seas: [[0.2, 0.1, 0.1, 0.1]] }),
+    { min, max } = new THREE.Box3().setFromObject(group),
+    [face] = group.children;
+  assert.ok(Math.abs(max.x - 45) < 0.1 && Math.abs(min.y + 45) < 0.1);
+  assert.equal(group.children.length, 3);
+  show(0.5);
+  assert.ok(face.material.opacity === 0.5 && face.material.fog === false && group.visible);
+  show(0);
+  assert.equal(group.visible, false);
 });

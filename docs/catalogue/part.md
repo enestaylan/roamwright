@@ -1290,6 +1290,21 @@ import { breachedWall } from 'roamwright/geometry/towns/breached-wall.js';
 breachedWall(into, { random: mulberry32(67) });
 ```
 
+## A huge moon low over the land, or one that comes up out of the dark
+
+`createHungMoon` of `rendering/sky/hung-moon.js`. A moon hung in a scene, far too near: a pale disc with its darker seas, and rings of light about it. It is no body of the sky, as `createSkyBodies`' are, but a thing with a place, a size and a height, for the night a spell pulls it down over the hills, or for a painted heaven.
+
+```js
+import { createHungMoon } from 'roamwright/rendering/sky/hung-moon.js';
+
+const { group, show } = createHungMoon({ radius: 34 });
+group.position.set(-34, 58, -330);
+scene.add(group);
+show(0.5); // half come up out of the dark
+```
+
+**Gives back:** The moon, and what makes it come up out of the dark: 0 not there, 1 as it is.
+
 ## A hull of planks, large or small, that decks, masts and oars can stand on
 
 `hull` of `geometry/ships/ship-hull.js`. A vessel's hull and her rudder. The hull is her planking (ship-planking.js), her transom (ship-stern.js), keel, stem and sternpost, the posts she carries over her rail (ship-head.js), her wales and skids. Her joints carry her lines (ship-lines.js) to all that stands on her: deck, castles, masts, oars and gear ask her how high and how broad she is where they stand.
@@ -2125,12 +2140,12 @@ const web = silk.build();
 ```js
 import * as THREE from 'three';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { createSilkFall, createWebOver } from 'roamwright/rendering/props/spider-silk.js';
+import { LYING_PERSON, createSilkFall, createWebOver, overLying } from 'roamwright/rendering/props/spider-silk.js';
 
 const material = new THREE.MeshBasicMaterial({ color: 0xdde6f6, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
 const silk = createSilkFall({ count: 170, material, random: mulberry32(250) });
 const web = createWebOver({
-  over: (u, v) => [u, 0.4 * Math.sqrt(1 - v * v * 0.98), v * 0.5],
+  over: overLying(LYING_PERSON),
   material,
   random: mulberry32(256),
 });
@@ -2795,7 +2810,8 @@ import { createShinyMaterial, createUnlitMaterial } from 'roamwright/rendering/m
 
 const coins = createShinyMaterial('struck'),
   embers = createUnlitMaterial(),
-  shadow = createUnlitMaterial({ opacity: 0.24 });
+  shadow = createUnlitMaterial({ opacity: 0.24 }),
+  threads = createUnlitMaterial({ color: 0xdde6f6, opacity: 0.4, both: true });
 ```
 
 ## Crates, benches and other props before a building; the ground worn before its door; a tilled bed; a patch of grass, mud or bare earth; cloths hung from a line or a ceiling; shade strung over a lane
@@ -3377,6 +3393,19 @@ blows.onParry(0, 1.2, 0, { x: 0, y: 0, z: 0.5 }, 0, 1, false, false); // 18 whit
 ```
 
 **Gives back:** Options for `createSceneCombat`, `createProjectilePool` and `createEnergyBeams`.
+
+## Spiders, rats or beetles that burst out of one place and are gone
+
+`createCrawlerScatterMotion` of `motion/animals/crawler-scatter.js`. How a crowd of crawlers runs apart: each from its own place in one small patch, every way at once, along a way that bends, until it goes to ground in some crack and is gone. The same seconds give the same places, so a scene can be wound back. No three.js in it, and no work kept from frame to frame.
+
+```js
+import { createCrawlerScatterMotion } from 'roamwright/motion/animals/crawler-scatter.js';
+
+const scatter = createCrawlerScatterMotion({ count: 120, far: [1.4, 4.8], pace: [0.9, 2.2] });
+const { x, z, yaw, share } = scatter.at(7, 1.5); // the eighth of them, a second and a half after they were let go
+```
+
+**Gives back:** Where one is: metres from the middle, the way it is headed, and how much of its size is still to be seen, 0 once it is gone. Given `into` it fills that one.
 
 ## Springs under a body, a step or a brake, for a coach or a wagon of my own
 

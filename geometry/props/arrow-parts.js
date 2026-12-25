@@ -43,7 +43,7 @@ export const fletching = definePart(
     const own = { ...told, at: (told.at?.clone() ?? new Matrix4()).multiply(new Matrix4().makeTranslation(0, 0, told.long + 0.012)) },
       { vanes, of, long, high, shaft, ragged, turn, cock, detail, seed } = own,
       chance = mulberry32(seed),
-      r = shaft / 2;
+      round = shaft / 2;
     inFrame(into, own, () => {
       for (let k = 0; k < vanes; k++) {
         const angle = turn + (k / vanes) * TAU,
@@ -55,7 +55,7 @@ export const fletching = definePart(
           for (let i = 0; i < spines; i++) {
             const z = -(i / spines) * long * 0.85,
               tall = high * (0.8 + 0.4 * chance());
-            limb(into, [out(r * 0.6, z), out(r + tall * 0.6, z - long * 0.07), out(r + tall, z - long * 0.16)], { thick: 0.0042, tip: 0.3, sides: 3, chance }, color); // prettier-ignore
+            limb(into, [out(round * 0.6, z), out(round + tall * 0.6, z - long * 0.07), out(round + tall, z - long * 0.16)], { thick: 0.0042, tip: 0.3, sides: 3, chance }, color); // prettier-ignore
           }
           continue;
         }
@@ -66,7 +66,7 @@ export const fletching = definePart(
         for (let i = 0; i <= steps; i++) {
           const share = i / steps,
             tall = high * Math.min(1, share * 1.7 + 0.1) * (share === 1 ? 0.75 : 1) * (1 - ragged * chance() * (i % steps ? 1 : 0));
-          for (const [far, tone] of [[r * 0.8, 0.8], [r + tall, 1.05]]) // prettier-ignore
+          for (const [far, tone] of [[round * 0.8, 0.8], [round + tall, 1.05]]) // prettier-ignore
             for (const side of [1, -1]) corners.push([...out(far, -share * long), side * y, -side * x, 0, tone]);
           if (i) {
             const a = (i - 1) * 4,

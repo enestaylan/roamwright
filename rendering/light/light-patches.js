@@ -51,7 +51,8 @@ export const restless = seconds =>
  * @param {number} [options.fades=0] The share of the way from its edge to its middle over which it comes up; 0 for a hard edge, as a window's.
  * @param {boolean} [options.over=true] It is added to what is behind it, as light on a wall is; not so for what is itself seen shining.
  * @param {boolean} [options.fog=false] Whether fog takes it.
- * @returns {{ mesh: Mesh, shine: (share: number) => void }} The patches, and what makes them brighter or duller, 1 for as they were told.
+ * @returns {{ mesh: Mesh, shine: (share: number) => void, show: (share: number) => void }} The patches; what makes them brighter or duller, 1 for as they were
+ *   told; and what fades them in and out where they cover what is behind them, 0 for not there.
  */
 export function createLightPatches(patches, { light = [1, 1, 1], strength = 1, fades = 0, over = true, fog = false } = {}) {
   const positions = [],
@@ -86,5 +87,9 @@ export function createLightPatches(patches, { light = [1, 1, 1], strength = 1, f
     });
   const shine = share => material.color.setRGB(light[0] * share, light[1] * share, light[2] * share);
   shine(1);
-  return { mesh: new Mesh(geometry, material), shine };
+  function show(share) {
+    material.transparent = seen || share < 1;
+    material.opacity = strength * share;
+  }
+  return { mesh: new Mesh(geometry, material), shine, show };
 }

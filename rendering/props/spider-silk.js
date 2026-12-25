@@ -5,12 +5,12 @@
  * ```js
  * import * as THREE from 'three';
  * import { mulberry32 } from 'roamwright/math/numbers/random.js';
- * import { createSilkFall, createWebOver } from 'roamwright/rendering/props/spider-silk.js';
+ * import { LYING_PERSON, createSilkFall, createWebOver, overLying } from 'roamwright/rendering/props/spider-silk.js';
  *
  * const material = new THREE.MeshBasicMaterial({ color: 0xdde6f6, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
  * const silk = createSilkFall({ count: 170, material, random: mulberry32(250) });
  * const web = createWebOver({
- *   over: (u, v) => [u, 0.4 * Math.sqrt(1 - v * v * 0.98), v * 0.5],
+ *   over: overLying(LYING_PERSON),
  *   material,
  *   random: mulberry32(256),
  * });
@@ -24,7 +24,7 @@
  * @module
  */
 import { BufferAttribute, BufferGeometry, Mesh, PlaneGeometry } from 'three';
-import { TAU, clamp, sstep } from '../../math/numbers/scalar.js';
+import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 
 // Threads as ribbons a few millimetres wide, two triangles to a stretch: `count` stretches, all to be laid with `layStretch`.
 function ribbons(count) {
@@ -111,6 +111,37 @@ export function createSilkFall({
       });
       position.needsUpdate = true;
     },
+  };
+}
+
+/** Someone on their back, their head at -x: the outline {@link overLying} takes, for one 1.9 metres long. */
+export const LYING_PERSON = Object.freeze([
+  Object.freeze([-1.02, 0.16, 0.15]), // the crown of the head
+  Object.freeze([-0.84, 0.3, 0.17]),
+  Object.freeze([-0.66, 0.36, 0.42]), // the shoulders
+  Object.freeze([-0.4, 0.4, 0.48]),
+  Object.freeze([-0.1, 0.37, 0.44]),
+  Object.freeze([0.2, 0.31, 0.36]),
+  Object.freeze([0.52, 0.27, 0.31]),
+  Object.freeze([0.84, 0.21, 0.26]),
+  Object.freeze([1.02, 0.2, 0.2]), // the feet
+]);
+
+/**
+ * The shape of what lies along x on the ground, rounded across, for {@link createWebOver}.
+ *
+ * @param {readonly (readonly number[])[]} outline Places along it, the lowest x first, each `[x, how high it is there, half how wide]`, metres.
+ * @param {number} [hangs=0.12] How far out from its sides what lies over it comes to the ground, metres.
+ * @returns {(u: number, v: number) => number[]} The point of it at `u` metres along and `v` across, -1 to 1.
+ */
+export function overLying(outline, hangs = 0.12) {
+  return (u, v) => {
+    const past = outline.findIndex(([x]) => x > u),
+      next = past < 0 ? outline.length - 1 : Math.max(1, past),
+      [before, after] = [outline[next - 1], outline[next]],
+      share = clamp((u - before[0]) / (after[0] - before[0]), 0, 1),
+      [high, wide] = [1, 2].map(word => lerp(before[word], after[word], share));
+    return [u, Math.max(0.015, high * Math.sqrt(Math.max(0, 1 - v * v * 0.98)) + 0.03), v * (wide + hangs)];
   };
 }
 

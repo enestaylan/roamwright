@@ -26,12 +26,12 @@ import { GB } from '../builder/builder.js';
 import { buildGroup } from './thing-group.js';
 
 // Builds a prop's shapes into a group: a function writes into one builder, rows are stood as things and tools, with what shines by itself apart.
-function shaped(group, build, { material, glow, shadow }) {
+function shaped(group, build, { material, glow, shadow, houses }) {
   const builder = new GB();
   if (typeof build === 'function') build(builder);
   else {
     const flame = glow ? new GB() : builder;
-    buildGroup({ wood: builder, metal: builder, cloth: builder, stone: builder, flame }, build);
+    buildGroup({ wood: builder, metal: builder, cloth: builder, stone: builder, flame }, build, { houses });
     if (glow && flame.count) flame.mesh(glow(), group, false);
   }
   if (builder.count) builder.mesh(material(), group, shadow);
@@ -77,6 +77,7 @@ export function hingedLeaves({ leaf, apart, up = 0 }) {
  * materials may not be made yet when its modules load).
  * @param {() => THREE.Material} [options.glow] What is drawn with that shines by itself in a prop told as rows: a lantern's panes, a flame. Without it they
  * take the light as the rest does.
+ * @param {{ buildInto: Function }} [options.houses] The world's house kit (`createHouseKit`), for rows that name a kind of house: a leaning wall, a roof.
  * @param {(again: () => void) => void} [options.onEnd] Told of each prop that changes, with what starts it over: call `again`
  * when a scene ends, so that the next one finds the prop as new. Without it a prop runs on.
  * @param {boolean} [options.shadow=true] Whether solid props cast a shadow.
@@ -90,7 +91,7 @@ export function hingedLeaves({ leaf, apart, up = 0 }) {
  *
  * `shed(name, light)`: a maker of a light with no body.
  */
-export function createStageProps({ material, glow, onEnd = () => {}, shadow = true, atOnce = true }) {
+export function createStageProps({ material, glow, houses, onEnd = () => {}, shadow = true, atOnce = true }) {
   /**
    * A prop drawn in one piece.
    * @param {string} name What it is, for whoever inspects the scene.
@@ -102,7 +103,7 @@ export function createStageProps({ material, glow, onEnd = () => {}, shadow = tr
   function solid(name, build, meta) {
     return () => {
       const group = new THREE.Group();
-      shaped(group, build, { material, glow, shadow });
+      shaped(group, build, { material, glow, shadow, houses });
       group.name = name;
       Object.assign(group.userData, meta);
       return group;

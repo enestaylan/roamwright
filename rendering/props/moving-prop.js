@@ -65,11 +65,12 @@ function numbered(track) {
  * @param {MovingPart[]} parts
  * @param {object} options
  * @param {import('three').Material} options.material What it is drawn with.
+ * @param {{ buildInto: Function }} [options.houses] A house kit (`createHouseKit`), for rows that name a kind of house.
  * @param {boolean} [options.shadow=true] Whether it casts a shadow.
  * @returns {{ group: Group, parts: Group[], update: (seconds: number) => void }} The prop, its parts in their order, and what puts them where they are so long after
  *   its beginning; any moment may be asked for, in any order.
  */
-export function createMovingProp(parts, { material, shadow = true }) {
+export function createMovingProp(parts, { material, shadow = true, houses }) {
   const group = new Group(),
     pose = new Float64Array(WAYS.length),
     made = parts.map(({ build, at = [0, 0, 0], faces = 0, track, drops, shown }) => {
@@ -77,7 +78,7 @@ export function createMovingProp(parts, { material, shadow = true }) {
         stand = new Group(),
         part = new Group();
       if (typeof build === 'function') build(builder);
-      else buildGroup(builder, build);
+      else buildGroup(builder, build, { houses });
       builder.mesh(material, part, shadow);
       stand.position.set(...at);
       stand.rotation.y = faces;

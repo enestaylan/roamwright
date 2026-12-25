@@ -94,3 +94,9 @@ test('an owl glides down, strikes, and climbs away with what it caught', () => {
   at(8);
   assert.equal(group.visible, false);
 });
+
+test('a sack stands open with its grain in it, as high as it is told', () => {
+  const open = rows({ thing: 'openSack', wide: 0.4, long: 0.5 });
+  near(open.size.y, 0.5, 0.001, 'its height');
+  assert.ok(open.corners > rows({ thing: 'sack', wide: 0.4, long: 0.5 }).corners, 'what is in it is drawn too');
+});

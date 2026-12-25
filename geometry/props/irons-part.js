@@ -39,18 +39,18 @@ export const looseIrons = definePart(
       chance = mulberry32(seed),
       iron = C(own.iron),
       rust = C(own.rust),
-      r = cuff / 2,
+      radius = cuff / 2,
       y = thick;
     within(into, 'iron', own, builder => {
       for (const side of [-1, 1]) {
         // two halves on a hinge at the outer side; the inner one, the chain's, stays, the other has swung out
         const middle = (side * apart) / 2,
-          hinge = [middle, y, r],
+          hinge = [middle, y, radius],
           steps = detail ? 4 : 8,
           half = (way, swing) =>
             Array.from({ length: steps + 1 }, (_, i) => {
               const angle = (i / steps) * (TAU / 2),
-                [x, z] = [way * Math.sin(angle) * r, r * Math.cos(angle) - r],
+                [x, z] = [way * Math.sin(angle) * radius, radius * Math.cos(angle) - radius],
                 [c, s] = [Math.cos(swing), Math.sin(swing)];
               return [hinge[0] + x * c + z * s, y, hinge[2] + z * c - x * s];
             }),
@@ -59,8 +59,8 @@ export const looseIrons = definePart(
         bentRod(builder, half(side, side * open * (0.4 + 0.8 * chance())), { thick, wide: thick * 2, across: [0, 1, 0], sides: 4 }, tint);
         bentRod(builder, [[hinge[0], 0, hinge[2]], [hinge[0], y * 2.4, hinge[2]]], { thick: thick * 1.5, sides: 5 }, iron); // prettier-ignore
       }
-      const from = -apart / 2 + r,
-        to = apart / 2 - r,
+      const from = -apart / 2 + radius,
+        to = apart / 2 - radius,
         bow = Math.sqrt(slack * 0.6) * (to - from) * 0.42,
         turns = 14,
         line = Array.from({ length: turns + 1 }, (_, i) => {
