@@ -267,6 +267,48 @@ driver.position; // metres from the hip joints, facing +z
 
 **Gives back:** A figure facing +z with its hip joints at the origin, metres; its colours are linear.
 
+## A prop of a film or a play from rows of data, one that changes while it is seen, or a light with no body
+
+`createStageProps` of `geometry/props/stage-props.js`. The props a scene brings with it: a thing built once each time it is asked for, a thing that changes by itself while it is on stage, and a light that stands or is carried without a body of its own. Each is a group with what a stage reads of it in its `userData`: `tick(dt)` called every frame it is seen, `light` the light it sheds, and whatever a hand wants to know of it.
+
+```js
+import { createStageProps } from 'roamwright/geometry/props/stage-props.js';
+import { createUnlitMaterial } from 'roamwright/rendering/materials/bright-materials.js';
+import { MeshStandardMaterial } from 'three';
+
+const plain = new MeshStandardMaterial({ vertexColors: true }),
+  unlit = createUnlitMaterial(),
+  { solid } = createStageProps({ material: () => plain, glow: () => unlit }),
+  // rows of things and tools, as `buildGroup` takes them; what burns in them shines by itself
+  supper = solid('Bread and a light', [{ thing: 'loaf' }, { thing: 'lantern', at: [0.3, 0, 0] }]);
+scene.add(supper());
+```
+
+**Gives back:** `solid(name, build, meta)`: a maker of a prop in one piece. `since(group, step)`: a prop that changes with the seconds it has been shown. `shed(name, light)`: a maker of a light with no body.
+
+## A prop that opens, slides or drops by itself in a scene: a door, a lid, a ramp
+
+`createMovingProp` of `rendering/props/moving-prop.js`. A prop some parts of which move by themselves while it is seen: a door that opens and is slammed, a ship's ramp run out and let fall, a lid, a drawer. Each part is a list of things or a shape of its own, and the way it goes is rows of data.
+
+```js
+import { MeshStandardMaterial } from 'three';
+import { lid } from 'roamwright/geometry/props/box-parts.js';
+import { createMovingProp } from 'roamwright/rendering/props/moving-prop.js';
+
+const material = new MeshStandardMaterial({ vertexColors: true });
+const { group, update } = createMovingProp(
+  [
+    { build: [{ thing: 'chest', lid: null }] },
+    { build: into => lid(into, { wide: 0.95, deep: 0.52 }), at: [0, 0.46, -0.26], track: [[0, {}], [1.2, { tip: -1.4 }], [6, {}], [6.3, { tip: 0 }]] },
+  ],
+  { material },
+);
+scene.add(group);
+update(3); // seconds from its beginning
+```
+
+**Gives back:** The prop, its parts in their order, and what puts them where they are so long after its beginning; any moment may be asked for, in any order.
+
 ## A scimitar, a billhook, a stone axe or a war hammer with my own measures
 
 `sweptKind` of `geometry/props/weapon-kinds.js`. Rows of weapons that are made alike and differ in their measures: blades that sweep back or hook over on a wound grip, an axe of two stones, a great hammer. Each gives a row for `defineKind('tool', name, row)`, or for `buildTool` as it is (geometry/props/tool-kinds.js).
@@ -511,6 +553,22 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 placedMachine(into, { kind: 'ballista', up: 6, row: 3, gap: 12, state: LOOSED, told: { detail: 1 } });
 ```
+
+## An owl or a hawk that stoops on a mouse and carries it off
+
+`createHuntingBird` of `rendering/animals/hunting-bird.js`. A bird of prey that hunts across a picture once: it leaves its perch on a few beats, glides down without a sound, strikes with its feet before it, and climbs away with what it caught.
+
+```js
+import { MeshLambertMaterial } from 'three';
+import { createHuntingBird } from 'roamwright/rendering/animals/hunting-bird.js';
+
+const material = new MeshLambertMaterial({ vertexColors: true }); // or the world's own for figures (createFigureMaterial)
+const { group, update } = createHuntingBird({ kind: 'owl', material, far: 24 });
+scene.add(group);
+update(3.4); // seconds since it left; it goes along +z
+```
+
+**Gives back:** The bird, what puts it where it is so long after it left, and whether it is out of the picture by then.
 
 ## Dead fish or other small animals that lie where they were put
 

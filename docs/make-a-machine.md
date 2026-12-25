@@ -21,13 +21,13 @@ buildCart(into, 'tiltWagon', { tilt: { cloth: 0x7f9a8a, hoops: 7 }, foreWheels: 
 buildCart(into, 'cart', { wheels: { broken: 0.3 }, shafts: null }); // a wreck
 ```
 
-The kinds are `cart`, `wagon`, `tiltWagon` and `flatbed` as they stand unharnessed, and `oxCart`, `oxWagon`, `horseWagon` and `coach` as a team draws them. Each stands on the ground round the origin, its front to +z.
+The kinds are `cart`, `handcart` (for one person between its shafts, who draws it or, turned about, pushes it), `wagon`, `tiltWagon` and `flatbed` as they stand unharnessed, and `oxCart`, `oxWagon`, `horseWagon` and `coach` as a team draws them. Each stands on the ground round the origin, its front to +z.
 
 The props of a town load them too: `propVehicle(kit, random, 'wagon', { load: 'barrels' })` of `createProps` takes the same words, and `load` is `sacks`, `crates`, `barrels`, `stores`, `sheaves` or null.
 
 ## Make one of your own
 
-This handcart has wheels of planks. It is told to the engine once, and is then built, loaded and driven by its name.
+This little cart has wheels of planks. It is told to the engine once, and is then built, loaded and driven by its name.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
@@ -37,7 +37,7 @@ import { buildCart } from 'roamwright/geometry/vehicles/cart-kinds.js';
 import { wheel } from 'roamwright/geometry/vehicles/cart-wheel.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
-defineKind('vehicle', 'handcart', {
+defineKind('vehicle', 'plankCart', {
   recipe: {
     axle: { part: axle, high: 0.8, wide: 1 }, // it stands on wheels 0.8 m high
     wheels: { part: wheel, on: 'axle.ends', spokes: 0 },
@@ -48,7 +48,7 @@ defineKind('vehicle', 'handcart', {
   moves: { wheels: 'rolls' },
 });
 
-buildCart(new GeometryBuilder(), 'handcart', { wood: 0x8a6a48 });
+buildCart(new GeometryBuilder(), 'plankCart', { wood: 0x8a6a48 });
 ```
 
 To change one of the engine's, spread its recipe: `{ ...CARTS.wagon.recipe, bench: null }`.

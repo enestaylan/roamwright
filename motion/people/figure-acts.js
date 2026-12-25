@@ -29,12 +29,14 @@ import {
 } from './figure-act-moments.js';
 import { thingActs } from './figure-thing-acts.js';
 import { isAway } from './figure-put-away.js';
-import { clamp, sstep } from '../../math/numbers/scalar.js';
+import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { tellUnknown } from '../../runtime/kinds/check-options.js';
 import {
   BEND,
   FL,
   FR,
+  HL,
+  HR,
   LA,
   LEAN,
   LY,
@@ -50,9 +52,13 @@ import {
   STEP_L,
   STEP_R,
   TILT,
+  TL,
+  TR,
   TURN,
   TWIST,
   WEIGHT,
+  WL,
+  WR,
 } from './gesture-parts.js';
 
 const PART = {
@@ -76,6 +82,12 @@ const PART = {
   weight: WEIGHT,
   stepL: STEP_L,
   stepR: STEP_R,
+  tl: TL,
+  tr: TR,
+  wl: WL,
+  wr: WR,
+  hl: HL,
+  hr: HR,
 };
 
 const _now = new Float32Array(ACT_PARTS);
@@ -89,7 +101,8 @@ const BEARS = 3,
  * @param {number} seconds - How long it takes.
  * @param {'left'|'right'|'both'|'none'} arms - The arms it has: those it sets outright (the rest of its parts it adds).
  * @param {Array<[number, Object<string, number>]>} moments - [share of the time, { part: value }], the parts named la, ra,
- *   lz, rz, fl, fr, ly, ry, lean, nod, turn, tilt, twist, sink, shift, shrug, bend, weight, stepL, stepR (gesture-parts.js).
+ *   lz, rz, fl, fr, ly, ry, lean, nod, turn, tilt, twist, sink, shift, shrug, bend, weight, stepL, stepR, and of an empty hand tl, tr (the
+ *   forearm's turn), wl, wr (the wrist's bend) and hl, hr (the hand's turn): gesture-parts.js.
  * @param {?Array<number|function(object): void>} [cue] - [share of the time, what happens to the actor then], and as many as two
  *   more for a second.
  * @param {?[number, number, number]} [grasp] - [from, to, radius]: between these shares of the time the act's hand (the left
@@ -126,6 +139,44 @@ function defineAct(seconds, arms, moments, cue, grasp, slide = null, handShape =
     grasp: grasp || null,
     handShape: shapeIndex > 0 ? shapeIndex : 0,
   };
+}
+
+/**
+ * An arm raised, its open palm to the front, held there and let down: stop, wait, no nearer.
+ *
+ * ```js
+ * // a sentry's own, longer and with the shield arm: defineKind('movement', 'bar', { title: 'Bar the way', act: haltAct({ seconds: 5, left: true }) })
+ * const halt = haltAct({ high: 1 });
+ * ```
+ *
+ * @param {object} [how]
+ * @param {number} [how.seconds=2.8] How long it all takes.
+ * @param {boolean} [how.left=false] With the left hand.
+ * @param {number} [how.high=0.35] How high the hand is held: 0 before the breastbone, to one or two who stand close by; 1 over the head, to a column.
+ * @param {number} [how.up=0.4] Seconds it takes to raise it; the sharper, the sterner.
+ * @returns {object} The act, as `defineAct` gives it.
+ */
+function haltAct({ seconds = 2.8, left = false, high = 0.35, up = 0.4 } = {}) {
+  const [a, side] = left ? ['l', -1] : ['r', 1],
+    held = (sinks, more) => ({
+      [`${a}a`]: lerp(-0.72, -2.35, high) + sinks,
+      [`f${a}`]: lerp(-2.02, -0.86, high),
+      [`t${a}`]: side * -1.2,
+      [`h${a}`]: side * -0.4,
+      ...more,
+    });
+  return defineAct(
+    seconds,
+    left ? 'left' : 'right',
+    [
+      [up / seconds, held(0, { nod: -0.03, lean: -0.02 })],
+      [1 - 0.62 / seconds, held(0.05, { nod: -0.02, lean: -0.02 })],
+    ],
+    null,
+    null,
+    null,
+    'flat',
+  );
 }
 // Both arms alike: upper arms to `arm`, elbows to `elbow`, out from the sides by `out`, turned in by `turn`.
 const arms = (arm, elbow, out = 0, turn = 0) => ({ la: arm, ra: arm, fl: elbow, fr: elbow, lz: -out, rz: out, ly: turn, ry: -turn });
@@ -280,6 +331,7 @@ const FIGURE_ACTS = {
     [0.33, { ra: -0.5, fr: -0.2, rz: -0.12, lean: 0.22, twist: 0.12, nod: 0.16, weight: -0.4 }],
     [0.51, { ra: -0.55, fr: -0.13, rz: -0.12, lean: 0.25, twist: 0.14, nod: 0.18, weight: -0.4 }],
   ]),
+  halt: haltAct(),
   beckon: defineAct(1.7, 'right', [
     [0.25, { ra: -1.2, fr: -0.5 }],
     [0.45, { ra: -1.15, fr: -1.9 }],
@@ -618,6 +670,7 @@ export {
   STEP_BACK,
   actOf,
   defineAct,
+  haltAct,
   startAct,
   stepBackOf,
 };

@@ -5,11 +5,13 @@
  * @module
  */
 import { book, bookRow, openBook, papers, scroll } from './book-parts.js';
+import { boot } from './boot-part.js';
 import { heapedCloth, rug, tableCloth } from './cloth-parts.js';
 import { sack } from './sacking.js';
 import { openSatchel } from './satchel-part.js';
 import { FITTED } from './craft.js';
 import { card, cardSpill, counters, pitBoard } from './game-parts.js';
+import { looseIrons } from './irons-part.js';
 import { fish, roastFowl, slicedMeat } from './meal-parts.js';
 import { barbedSpine } from './skeleton-parts.js';
 import { candle, cheese, firewood, loaf } from './small-parts.js';
@@ -49,6 +51,8 @@ export const SMALL = {
   satchel: { title: 'Open satchel', recipe: { bag: { part: openSatchel } } },
   card: { title: 'Card', recipe: { card: { part: card } } },
   cardSpill: { title: 'Spilled cards', recipe: { cards: { part: cardSpill } } },
+  boot: { title: 'Boot', recipe: { boot: { part: boot } } },
+  irons: { title: 'Cast-off irons', recipe: { irons: { part: looseIrons } } },
   doll: { title: 'Doll', recipe: { doll: { part: clothDoll } } },
   ragBeast: { title: 'Beast of rags', recipe: { beast: { part: ragBeast } } },
   apple: STREET.apple,

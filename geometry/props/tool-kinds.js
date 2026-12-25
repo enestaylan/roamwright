@@ -15,6 +15,8 @@
 import { Matrix4 } from 'three';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { assemble } from '../builder/assemble.js';
+import { arrowHead, fletching } from './arrow-parts.js';
+import { fiddle, fiddleBow } from './fiddle-parts.js';
 import { closedBook, coiledLine, cupTray, grapnelHooks, pipeBowl, starPoints, tankard } from './held-parts.js';
 import {
   BLADE_LINES,
@@ -93,6 +95,16 @@ const curved = (title, line, { guard = 0.09, ...hold } = {}) => ({
   recipe: { hilt: { part: hilt, guard }, blade: { part: forgedBlade, on: 'hilt.blade', line } },
   hold: { r: 0.013, stow: 'hip', reach: line.at(-1)[0] + 0.05, ...hold },
   ...(!hold.bare && { sheath: { part: scabbard, soft: hold.stow === 'belt', line } }),
+});
+// What a bow shoots, held at the middle of its shaft.
+const dart = (title, { behind, ahead, thick, vanes, long, shape = 'broad' }) => ({
+  title,
+  recipe: {
+    shaft: { part: haft, behind, ahead, seat: 0.004, rings: [[-1, thick / 2, thick / 2], [1, thick / 2, thick / 2]] }, // prettier-ignore
+    head: { part: arrowHead, on: 'shaft.top', shape },
+    fletching: { part: fletching, on: 'shaft.foot', vanes, long, shaft: thick, turn: vanes === 2 ? Math.PI / 2 : 0 }, // prettier-ignore
+  },
+  hold: { r: thick / 2, bare: true },
 });
 // A long shaft slung from the left hip to over the right shoulder.
 const ALONG_BACK = [0.04, 1.25, 0, 0.31, 0.95, -0.02, -0.02];
@@ -464,6 +476,12 @@ export const TOOLS = {
       turned: Math.PI / 2,
     },
   },
+  arrow: dart('Arrow', { behind: 0.42, ahead: 0.36, thick: 0.009, vanes: 3, long: 0.14 }),
+  // a crossbow's: short and stout, with two vanes, so that it lies flat on the rail
+  quarrel: dart('Quarrel', { behind: 0.17, ahead: 0.17, thick: 0.013, vanes: 2, long: 0.09, shape: 'bodkin' }),
+  // by its neck, its body behind the hand
+  fiddle: { title: 'Fiddle', recipe: { body: { part: fiddle, by: 'neck' } }, hold: { r: 0.013, bare: true } },
+  fiddleBow: { title: 'Fiddle’s bow', recipe: { bow: { part: fiddleBow } }, hold: { r: 0.009, bare: true } },
   pipe: {
     title: 'Pipe',
     recipe: {

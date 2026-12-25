@@ -196,3 +196,13 @@ const into = houses.site(kit, { x: 4, z: 2, rot: 0.3, seed: 5 });
 boxWall(into, { wide: 6, deep: 4, high: 3, storeys: 1, wall: 0xb9ae98 }); // no roof on it yet
 wallDoor(into, { color: 0x3f6fae }); // and a blue door
 ```
+
+A roof that is stood upon, or seen from close by, is laid tile by tile with `tiledSlope` (`geometry/towns/tiled-slope.js`), a hole through it where you say:
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { tiledSlope } from 'roamwright/geometry/towns/tiled-slope.js';
+
+const roof = new GeometryBuilder();
+tiledSlope(roof, { wide: 9, long: 4.6, pitch: 0.54, hole: { x: 1, up: 2.6, wide: 2, long: 1.6 } }); // its eaves at the origin, falling to the front
+```

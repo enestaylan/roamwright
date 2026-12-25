@@ -4,13 +4,14 @@
  *
  * ```js
  * import { MeshStandardMaterial } from 'three';
+ * import { lid } from 'roamwright/geometry/props/box-parts.js';
  * import { createMovingProp } from 'roamwright/rendering/props/moving-prop.js';
  *
  * const material = new MeshStandardMaterial({ vertexColors: true });
  * const { group, update } = createMovingProp(
  *   [
  *     { build: [{ thing: 'chest', lid: null }] },
- *     { build: [{ thing: 'lid', high: 0.03 }], at: [0, 0.46, -0.26], track: [[0, {}], [1.2, { tip: -1.4 }], [6, {}], [6.3, {}, u => u * u]] },
+ *     { build: into => lid(into, { wide: 0.95, deep: 0.52 }), at: [0, 0.46, -0.26], track: [[0, {}], [1.2, { tip: -1.4 }], [6, {}], [6.3, { tip: 0 }]] },
  *   ],
  *   { material },
  * );
