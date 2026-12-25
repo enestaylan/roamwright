@@ -167,9 +167,10 @@ test(`${GUIDE}: it begins with the files that are laid, and says how much they a
     const files = layWorld(folder),
       laid = name => readFileSync(join(folder, name), 'utf8');
     for (const name of WORLD_FILES) assert.ok(text.includes(`\n${laid(name)}\`\`\`\n`), `${GUIDE} does not show ${name} as it is laid`);
-    const lines = files.flatMap(name => laid(name).split('\n')).filter(line => /\S/.test(line)),
+    const own = files.filter(name => !/^\.|\.md$/.test(name)), // the rules are nobody's to write
+      lines = own.flatMap(name => laid(name).split('\n')).filter(line => /\S/.test(line)),
       [, ownLines, ownFiles] = text.match(/^\| This guide[^|]*\|\s*(\d+)[^|]*\|\s*(\d+)/m);
-    assert.deepEqual([Number(ownLines), Number(ownFiles)], [lines.length, files.length]);
+    assert.deepEqual([Number(ownLines), Number(ownFiles)], [lines.length, own.length]);
   } finally {
     rmSync(folder, { recursive: true });
   }

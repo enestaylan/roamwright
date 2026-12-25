@@ -54,9 +54,9 @@ A world can run the same check over its own folders, with a list of counts of it
 
 ## Code that belongs here
 
-What any world could use is built here, not in a world. `scripts/world-code.mjs` tells a world, in its own lint, when it has written such a piece: a module that names nothing of that world and takes none of its data, a function several of its modules share that does neither, or one that stands in several modules. The world gives its folders, its names and a list of what was there before, and that list may only shrink. The head of the script shows the few lines a world needs.
+What any world could use is built here, not in a world. `npx roamwright check` holds a world to it. Its `scripts/world-code.mjs` tells it when it has written such a piece: a module that names nothing of that world and takes none of its data, a function several of its modules share that does neither, or one that stands in several modules. What was there before the check stands in a list that may only shrink. `scripts/world-settings.mjs` finds the world's folders and names, and says what a world may tell of itself in its `roamwright.yaml`.
 
-`scripts/world-shape.mjs` tells the same world how thin it is: each of its modules is data, a recipe over the engine's parts, an adapter, or none of these, and the shapes, meshes, materials, shaders and movements it still makes by hand are counted. That list, too, may only shrink.
+`scripts/world-shape.mjs` tells it how thin it is: each of its modules is data, a recipe over the engine's parts, an adapter, or none of these, and the shapes, meshes, materials, shaders and movements it still makes by hand are counted. That list, too, may only shrink.
 
 ## Prepare a pull request
 

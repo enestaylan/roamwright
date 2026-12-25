@@ -11,12 +11,8 @@
  * What is made by hand is counted, file by file: shapes, meshes, materials, shaders and movements, each place one, and lines of
  * code that say nothing of this world. The check reads code, not meaning, so the rules are few and simple ({@link HAND}).
  *
- * What was there before the check is kept as a list, and a count may only fall. A world runs it from a small script of its own, with
- * the same options as `world-code.mjs`, which tells of the functions any world could use:
- *
- * ```js
- * process.exitCode = runWorldShape({ ...worldCode, entries: ['src'], counts: 'scripts/survey-counts.yaml', args: process.argv.slice(2) });
- * ```
+ * What was there before the check is kept as a list, and a count may only fall. A world runs it with `npx roamwright check shape`
+ * (`check-world.mjs`), beside `world-code.mjs`, which tells of the functions any world could use.
  *
  * Its arguments: none checks against the list; `--table` shows how each folder is judged; paths of files or folders show every place
  * in them; `--lower` takes into the list what has fallen; `--moved <old> <new>...` gives the counts of a module that was renamed or
@@ -24,7 +20,7 @@
  * @module
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { basename, join, relative, resolve, sep } from 'node:path';
 import { walkAstNodes } from './module-graph.mjs';
 import { listText, lowered, readList, risen } from './readable.mjs';
 import { LEAST_LINES, MEND_LINES, readWorldModules } from './world-code.mjs';
@@ -236,11 +232,12 @@ const totalOf = counts => {
  * @param {string} options.root The world's repository.
  * @param {string} options.counts The path of the kept list under it.
  * @param {string[]} [options.split=[]] Folders whose own folders get a row each in the table.
+ * @param {(name: string) => string[]} [options.hintsFor] What the engine has that sounds like a module's or a function's name, told below it.
  * @param {string[]} [options.args=[]] What it was asked for (the head of this module).
  * @param {{ log: Function, error: Function }} [options.out=console] Where it prints.
  * @returns {number} 0 where nothing is worse than the list, else 1: a process's exit code.
  */
-export function runWorldShape({ root, counts: listPath, split = [], args = [], out = console, ...reading }) {
+export function runWorldShape({ root, counts: listPath, split = [], hintsFor = () => [], args = [], out = console, ...reading }) {
   const judged = judgeWorldShape({ root, ...reading }),
     isMove = args.includes('--moved'),
     asked = args.filter(arg => !arg.startsWith('--')).map(path => slashes(relative(resolve(root), resolve(root, path))));
@@ -265,14 +262,15 @@ export function runWorldShape({ root, counts: listPath, split = [], args = [], o
     out.log(`world shape: ${listPath} started: ${totalOf(counts)}`);
     return 0;
   }
-  let allowed = existsSync(listFile) ? readList(readFileSync(listFile, 'utf8'), HAND) : {};
+  const isKept = existsSync(listFile);
+  let allowed = isKept ? readList(readFileSync(listFile, 'utf8'), HAND) : {};
   if (isMove) {
     const [from, ...into] = asked;
     if (!into.length || into.some(file => !judged.has(file))) throw new Error('--moved <old> <new>...: the new modules have to be there');
     allowed = handOver(allowed, counts, from, into);
     write(allowed);
   }
-  const worse = risen(counts, allowed).filter(({ rule, now, most }) => rule !== 'code' || now > most + MEND_LINES);
+  const worse = risen(counts, allowed).filter(({ rule, now, most }) => rule !== 'code' || now > most + (isKept ? MEND_LINES : 0));
   for (const { file, rule, now, most } of worse) {
     out.error(`world shape: ${file}: ${rule}: ${now} made by hand, where ${most} are kept. To do: ${HAND[rule]}.`);
     const places = judged.get(file).places.filter(place => place.rule === rule);
@@ -280,8 +278,13 @@ export function runWorldShape({ root, counts: listPath, split = [], args = [], o
       out.error(`  ${file}:${line}${lines ? `: ${name} (${lines} lines)` : ''}`);
     if (places.length > PLACES_SHOWN) out.error(`  and ${places.length - PLACES_SHOWN} more: name the file to see them all`);
   }
+  for (const file of new Set(worse.map(({ file: told }) => told))) {
+    const names = [basename(file, '.js'), ...judged.get(file).places.map(({ name }) => name ?? '')];
+    for (const hint of new Set(names.flatMap(hintsFor))) out.error(`  ${file}: is it this? ${hint}`);
+  }
   if (worse.length) {
-    out.error('world shape: the list only falls; a module that was renamed or split takes its counts along with --moved <old> <new>...');
+    if (isKept)
+      out.error('world shape: the list only falls; a module that was renamed or split takes its counts along with --moved <old> <new>...');
     return 1;
   }
   const kept = lowered(counts, allowed);

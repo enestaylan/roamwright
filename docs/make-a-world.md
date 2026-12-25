@@ -113,7 +113,7 @@ window.world = world; // to try things from the browser's console: world.sky.set
 
 Whatever `place.js` exports goes into `createWorld` as an option. A helper for the data stays unexported, and what your own code needs besides goes into a file of its own or is taken out first: `const { myOwn, ...data } = place`.
 
-The fourth is `package.json`, which names the two packages. That is the whole of it: `createWorld` brings the land, the houses, the trees, the people, the sky, the visitor, the sound and the page, and all that keeps it fast on a desk and on a phone.
+`package.json` names the packages and the commands. `AGENTS.md` holds the rules for whoever works on the world, a person or an agent, and `CLAUDE.md` leads there: what is the engine's, what is yours, and where to look first. That is the whole of it: `createWorld` brings the land, the houses, the trees, the people, the sky, the visitor, the sound and the page, and all that keeps it fast on a desk and on a phone.
 
 ## 3. Change the place
 
@@ -358,6 +358,47 @@ await createWorld({
 
 `world.dispose()` ends it all and gives the memory back.
 
+## 7. Check it
+
+```sh
+npx roamwright check
+```
+
+A world is thin: its data, a few recipes that call the engine's parts, and what hands the one to the other. This command holds it to that, before every commit. It needs no list and no settings, tells what is wrong with the file and the line, and names what the engine has in its place:
+
+| Check      | What it refuses                                                                                                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layers`   | modules that import one another in a circle, or from a layer above                                                                                                                |
+| `levels`   | an import from the inside of one of the engine's components: what the [catalogue](catalogue/README.md) names is there to be taken                                                 |
+| `code`     | code that any world could use: it names nothing of this world and takes none of its data, or it stands in several modules                                                         |
+| `shape`    | a shape, mesh, material, shader or movement made by hand: take a part or a kind of the engine, or [tell a new one](make-a-new-kind.md). `check shape --table` shows it by folders |
+| `readable` | a module that does not say what it is for, an export without a comment, a name that is no word                                                                                    |
+
+`npx roamwright check src/mill.js` shows every place in a file. A world that was there before the check starts with `npx roamwright check --start`: what is still to mend is kept in lists, which only shrink (`--lower`).
+
+As it grows, a world says what is not found by looking in a `roamwright.yaml` at its root, all of it optional:
+
+```yaml
+layers: # the folders of src/, the lowest first
+  - data
+  - places
+  - page
+names: # names of this world that no `name` or `title` of its data holds
+  - avalon
+source: '\bchapter \d' # how a comment says which passage, plan or map a thing was made after
+```
+
+## 8. Build the page to publish
+
+```sh
+npx roamwright build
+npx roamwright serve site
+```
+
+It makes `site/`: every page with all it loads, minified, the shaders too, and each file with a Brotli and a gzip copy beside it for a server that sends those. A page asks for its files by relative addresses, so upload the folder anywhere, as it is. Each build's files lie in a folder named by their contents, so they may be cached for good, and no visitor ever meets half of an old build and half of a new one. A page in a folder of its own is built with the rest. The build needs `esbuild`, which `package.json` names, and Python 3.10 or newer to make the shaders small.
+
+A large world may put its page together from parts, so that each land is fetched when somebody goes there: a `src/manifest.yaml` lists the style sheets, the markup, the workers and the lands, and the same command builds it (`scripts/build.py` says how).
+
 ## Where to go from here
 
 - **What the data may hold:** [every field, option and name](catalogue/lists.md), in lists.
@@ -374,5 +415,5 @@ For this small place (ten houses, a street, twenty people, day and night, and a 
 
 |                                                      | Lines you write |   Files |
 | ---------------------------------------------------- | --------------: | ------: |
-| This guide: the files as they are laid, data and all |              66 |       4 |
+| This guide: the files as they are laid, data and all |              71 |       4 |
 | The goal                                             |       up to 150 | up to 5 |
