@@ -193,6 +193,8 @@ export { addBattleWear, createSceneCombat, resetBattleWear } from './melee-comba
 export { sceneImpulse } from './scene-impulse.js';
 export { createScenePerformer } from './scene-performer.js';
 export { createSceneStage } from './scene-stage.js';
+export { FOOTLESS_KINDS, SOUNDING_BURSTS, createSceneFoley, isArmoured } from './scene-foley.js';
+export { createFilmVisitor } from './film-visitor.js';
 export { createPropContact } from './prop-contact.js';
 export { createSetMotion } from './set-motion.js';
 export { createScaffoldFall } from './scaffold-fall.js';

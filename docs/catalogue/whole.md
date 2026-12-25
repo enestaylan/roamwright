@@ -431,6 +431,21 @@ const into = houses.site(houses.kitNew(), { seed: 3 });
 placedMachine(into, { kind: 'ballista', up: 6, row: 3, gap: 12, state: LOOSED, told: { detail: 1 } });
 ```
 
+## Dust, sparks, blood and smoke in a film, with nothing else set up
+
+`createFilmEffects` of `rendering/films/film-effects.js`. All that a film throws into the air and leaves on the ground: bursts of dust, sparks, blood and fire, columns of smoke, the stains and prints they leave, and the shake of the camera, in one call over the engine's particles.
+
+```js
+import { createFilmEffects } from 'roamwright/rendering/films/film-effects.js';
+
+const effects = createFilmEffects({ parent: scene, camera, groundAt });
+effects.burst('sparks', 2, 1, 0, 20, 0.08, 4);
+effects.sites.push({ type: 'smoke', x: 4, y: 0, z: 0, size: 1, rate: 6 }); // a column, for as long as it is there
+effects.update(1 / 60); // each frame, after the camera stands
+```
+
+**Gives back:** `burst(kind, x, y, z, count, size, speed)`; `scar`, what a burst of a kind leaves on the ground there; `marks` (`createGroundMarks`); `sites`, the smokes and fires that go on; `shaken`, the record a shake of the camera is written into; `motes`, for `createFightEffects`.
+
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
 `statureOf` of `motion/cast-kinds.js`. What a cast has to know of a kind of creature to place it, move it and draw it: how high it stands, from how far it is seen, what shade it throws, how fast it goes. All of it is words of the kind's one row, beside those its body is made from, so a creature told once stands in a film, is seen, shaded and paced there with nothing said again. Its body and its motions are fetched when one of it is first wanted (rendering/animals/cast-creatures.js).

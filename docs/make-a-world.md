@@ -245,6 +245,8 @@ const world = await createWorld({
 world.sky.setHour(21); // it is night, and the windows glow
 ```
 
+People can act in one, and it then finds its camera by itself: [Make a film](make-a-film.md).
+
 A name, an option or a field of a row that is not there is told in one line, with what there is instead.
 
 ## 4. Change the page

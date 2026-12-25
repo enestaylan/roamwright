@@ -16,6 +16,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 
 - [a broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own](matter.md#a-broken-blocks-bare-corners-for-stones-drawn-by-the-hundred-or-at-rest-on-ground-of-your-own): `brokenRock`
 - [a color for a part, or a stuff with its wear](matter.md#a-color-for-a-part-or-a-stuff-with-its-wear): `paint`
+- [a hand that takes a thing where a hand would](matter.md#a-hand-that-takes-a-thing-where-a-hand-would): `holdOf`
 - [a rock with a level top, to sit on or to lay something on](matter.md#a-rock-with-a-level-top-to-sit-on-or-to-lay-something-on): `levelStone`
 - [a sheet of water, clear at its edge and dark where it is deep](matter.md#a-sheet-of-water-clear-at-its-edge-and-dark-where-it-is-deep): `createSimpleWater`
 - [chance that falls the same way on every visit](matter.md#chance-that-falls-the-same-way-on-every-visit): `mulberry32`
@@ -51,6 +52,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a branch, a tooth, a tusk or a rope along a line of my own](part.md#a-branch-a-tooth-a-tusk-or-a-rope-along-a-line-of-my-own): `bentLine`
 - [a broken rainbow, a shimmering sky, light in shards over a gate](part.md#a-broken-rainbow-a-shimmering-sky-light-in-shards-over-a-gate): `createBrokenBow`
 - [a broken wall, a house without its roof, a broken column of my own](part.md#a-broken-wall-a-house-without-its-roof-a-broken-column-of-my-own): `brokenWall`
+- [a camera for a film that says none](part.md#a-camera-for-a-film-that-says-none): `openMaster`
 - [a carved pillar](part.md#a-carved-pillar): `incisedColumnArrays`
 - [a chain from a wall to a wrist, over a well or under a lamp](part.md#a-chain-from-a-wall-to-a-wrist-over-a-well-or-under-a-lamp): `linkShape`
 - [a change of the picture that nobody sees happen](part.md#a-change-of-the-picture-that-nobody-sees-happen): `createUnseenMoment`
@@ -230,10 +232,12 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [snow, grit or spores that drift past the camera](part.md#snow-grit-or-spores-that-drift-past-the-camera): `createSpecks`
 - [something seen through mist or magic, half there](part.md#something-seen-through-mist-or-magic-half-there): `createFaintMaterial`
 - [something to hold that is neither a tool nor a weapon](part.md#something-to-hold-that-is-neither-a-tool-nor-a-weapon): `tankard`
+- [sparks, blood and sound for the fights of a film](part.md#sparks-blood-and-sound-for-the-fights-of-a-film): `createFightEffects`
 - [springs under a body, a step or a brake, for a coach or a wagon of my own](part.md#springs-under-a-body-a-step-or-a-brake-for-a-coach-or-a-wagon-of-my-own): `springs`
 - [squared stone: a block, a slab, or the feet of a stone bench](part.md#squared-stone-a-block-a-slab-or-the-feet-of-a-stone-bench): `dressed`
 - [stacked blocks, a ruined tower's broken head, corner stones, a heap of rubble, riprap before a breakwater](part.md#stacked-blocks-a-ruined-towers-broken-head-corner-stones-a-heap-of-rubble-riprap-before-a-breakwater): `brokenCrown`
 - [stones that rain out of the sky, slowly and without end](part.md#stones-that-rain-out-of-the-sky-slowly-and-without-end): `createFallingStones`
+- [tall grass that does not hide a film's people](part.md#tall-grass-that-does-not-hide-a-films-people): `createTreading`
 - [the blade of a scythe or a sickle; the pegs on a scythe's shaft](part.md#the-blade-of-a-scythe-or-a-sickle-the-pegs-on-a-scythes-shaft): `sweptBlade`
 - [the body of a car, a van or a bus, or a closed box to carry goods in](part.md#the-body-of-a-car-a-van-or-a-bus-or-a-closed-box-to-carry-goods-in): `cargoBox`
 - [the body of a van, a cab, a shuttle or a bus of my own from a few measures](part.md#the-body-of-a-van-a-cab-a-shuttle-or-a-bus-of-my-own-from-a-few-measures): `plainBody`
@@ -295,6 +299,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a windmill or a watermill](whole.md#a-windmill-or-a-watermill): `tellMills`
 - [an animal, a monster or a breed of my own that walks, grazes and fights](whole.md#an-animal-a-monster-or-a-breed-of-my-own-that-walks-grazes-and-fights): `createCreature`
 - [an engine on a wall or a crane on a quay in a building's own recipe](whole.md#an-engine-on-a-wall-or-a-crane-on-a-quay-in-a-buildings-own-recipe): `placedMachine`
+- [dust, sparks, blood and smoke in a film, with nothing else set up](whole.md#dust-sparks-blood-and-smoke-in-a-film-with-nothing-else-set-up): `createFilmEffects`
 - [how high a creature of my own stands in a film, how far it is seen and how fast it goes](whole.md#how-high-a-creature-of-my-own-stands-in-a-film-how-far-it-is-seen-and-how-fast-it-goes): `statureOf`
 - [one cart, coach or machine of my own that moves by its parts](whole.md#one-cart-coach-or-machine-of-my-own-that-moves-by-its-parts): `createMovingWhole`
 - [one person of my own making, whose head, hands or feet may be another's, and who moves](whole.md#one-person-of-my-own-making-whose-head-hands-or-feet-may-be-anothers-and-who-moves): `createPerson`
@@ -326,6 +331,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a small world of its own: a square of ground, the land that runs on round it to the horizon, and its waters](place.md#a-small-world-of-its-own-a-square-of-ground-the-land-that-runs-on-round-it-to-the-horizon-and-its-waters): `createCountryside`
 - [a thing set down in a room, barring the way and holding what stands on it](place.md#a-thing-set-down-in-a-room-barring-the-way-and-holding-what-stands-on-it): `furnish`
 - [a thing stood on open ground, its shade under it](place.md#a-thing-stood-on-open-ground-its-shade-under-it): `standOnGround`
+- [a town that keeps room for the films played in it](place.md#a-town-that-keeps-room-for-the-films-played-in-it): `sceneClearing`
 - [a valley, an island or a land of your own height function, with its roads](place.md#a-valley-an-island-or-a-land-of-your-own-height-function-with-its-roads): `createWorldLand`
 - [a waterfall](place.md#a-waterfall): `createRiverFalls`
 - [a whole quarter of a town of today](place.md#a-whole-quarter-of-a-town-of-today): `planQuarter`
@@ -358,9 +364,12 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 What holds for the whole of it: sky, weather, sound, the visitor who walks and flies, and what keeps the frame rate.
 
 - [a clock for each frame that never jumps and rests while the page is hidden](world.md#a-clock-for-each-frame-that-never-jumps-and-rests-while-the-page-is-hidden): `createFrameLoop`
+- [a film with people in it, told as data](world.md#a-film-with-people-in-it-told-as-data): `createFilmStage`
 - [a journey behind the dark, with a bar and words for each step](world.md#a-journey-behind-the-dark-with-a-bar-and-words-for-each-step): `createGuidedJourneys`
 - [a sky with its day and night, clouds, haze, wind and rain in one call](world.md#a-sky-with-its-day-and-night-clouds-haze-wind-and-rain-in-one-call): `createWorldSky`
 - [a sky, a sun with shadows, and haze](world.md#a-sky-a-sun-with-shadows-and-haze): `createDaylightSky`
+- [a still that is not taken from inside a wall or a tree](world.md#a-still-that-is-not-taken-from-inside-a-wall-or-a-tree): `createClearView`
+- [a visitor who is handed to a film and set down again after it](world.md#a-visitor-who-is-handed-to-a-film-and-set-down-again-after-it): `createFilmVisitor`
 - [a visitor who walks and flies, on a desk and on a phone](world.md#a-visitor-who-walks-and-flies-on-a-desk-and-on-a-phone): `createWalkAndFly`
 - [a whole world from its data, in one call](world.md#a-whole-world-from-its-data-in-one-call): `createWorld`
 - [a world's slow work done by workers](world.md#a-worlds-slow-work-done-by-workers): `createWorldWorkers`
@@ -372,6 +381,9 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [setting the visitor down before a place, out of walls and facing it](world.md#setting-the-visitor-down-before-a-place-out-of-walls-and-facing-it): `createVisitorStand`
 - [sound: wind, sea, rain, birds, talk and steps](world.md#sound-wind-sea-rain-birds-talk-and-steps): `createWorldSound`
 - [sound: wind, water, a crowd, footsteps, with no recordings](world.md#sound-wind-water-a-crowd-footsteps-with-no-recordings): `createSoundscape`
+- [the films of a world to be found by walking up to them](world.md#the-films-of-a-world-to-be-found-by-walking-up-to-them): `createStoryGuide`
+- [the sound and the dust of a film's people without placing any](world.md#the-sound-and-the-dust-of-a-films-people-without-placing-any): `createSceneFoley`
+- [the state one film plays by, shared by all that play it](world.md#the-state-one-film-plays-by-shared-by-all-that-play-it): `createScenePlayback`
 - [the way of the sun and the moon through a day](world.md#the-way-of-the-sun-and-the-moon-through-a-day): `createSunMoonCycle`
 - [weather that comes and goes](world.md#weather-that-comes-and-goes): `createWeather`
 - [what an address of a world leads to, and where an old one leads now](world.md#what-an-address-of-a-world-leads-to-and-where-an-old-one-leads-now): `createSiteAddresses`
@@ -390,6 +402,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a family tree as text a build can write](page.md#a-family-tree-as-text-a-build-can-write): `treeHtml`
 - [a family tree, or an organisation, in an article or on a page](page.md#a-family-tree-or-an-organisation-in-an-article-or-on-a-page): `createTree`
 - [a film's caption that never lies over a face](page.md#a-films-caption-that-never-lies-over-a-face): `createCaptionKeeper`
+- [a film's title, captions and curtains on the page](page.md#a-films-title-captions-and-curtains-on-the-page): `createSceneScreen`
 - [a graph of what is already written in a wiki](page.md#a-graph-of-what-is-already-written-in-a-wiki): `graphOfWiki`
 - [a graph on a canvas of one's own](page.md#a-graph-on-a-canvas-of-ones-own): `createGraphPainter`
 - [a graph that visitors search and walk](page.md#a-graph-that-visitors-search-and-walk): `createGraphPage`

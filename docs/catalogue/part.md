@@ -282,6 +282,19 @@ brokenWall(into, { long: 8, high: 3.2, fallen: 0.5, openings: [[3, 4.4, 0, 2.2]]
 brokenColumn(into, { at: standing(6, 0, 2), high: 2.6, wide: 0.9 });
 ```
 
+## A camera for a film that says none
+
+`openMaster` of `rendering/camera/open-master.js`. The camera of a film that tells none: it stands back far enough to have the whole cast in the picture, before the most of their faces, and drifts a little. The closer shots (`createSceneCoverage`) then cut in to whoever does something.
+
+```js
+import { openMaster } from 'roamwright/rendering/camera/open-master.js';
+
+openMaster({ ann: { p: [-1, 0], face: [1, 0] }, bob: { p: [1, 0], face: [-1, 0] } }, 12);
+// two rows of a film's camera: [second, x, y, z, lookX, lookY, lookZ]
+```
+
+**Gives back:** Two rows of a camera, metres from the film's place.
+
 ## A carved pillar
 
 `incisedColumnArrays` of `geometry/towns/incised-column.js`. A round column of worked earth or soft stone with helical incisions cut round it (a burial post, a carved pillar, a twisted ritual shaft): one geometry, made once and drawn as many instances. The grooves are cut into the surface itself, the vertices of each sitting inside the column and their normals following its walls, so they catch the light as a cut does; the girth is irregular and a little swollen, the foot flared and darkened, and the top worn round or broken off. Plain typed arrays, worker-safe.
@@ -2865,6 +2878,22 @@ const into = new GeometryBuilder();
 tankard(into, { pewter: 0x9a8a6a });
 ```
 
+## Sparks, blood and sound for the fights of a film
+
+`createFightEffects` of `rendering/films/fight-effects.js`. What a fight throws up, shakes and sounds like: sparks off steel, blood and its stain, the swish of a miss, dust where a foot digs in, a shaft that lodges, and a beam of light that lands. It answers what the engine's fights, projectiles and beams ask of a world, so that one spread of each is the whole of the binding.
+
+```js
+import { createFightEffects } from 'roamwright/rendering/films/fight-effects.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+
+const sound = createSoundscape({ host: globalThis }),
+  { blows, shafts, beams } = createFightEffects({ sound, burst: (kind, x, y, z, count) => console.log(count, kind) });
+blows.onParry(0, 1.2, 0, { x: 0, y: 0, z: 0.5 }, 0, 1, false, false); // 18 white, 12 gold, and steel is heard
+// a world's fights ask by themselves: createSceneCombat({ ...blows, ... }), createProjectilePool({ ...shafts, ... }), createEnergyBeams({ ...beams, ... })
+```
+
+**Gives back:** Options for `createSceneCombat`, `createProjectilePool` and `createEnergyBeams`.
+
 ## Springs under a body, a step or a brake, for a coach or a wagon of my own
 
 `springs` of `geometry/vehicles/coach-running.js`. What carries a coach's body and stops it: the springs between the frame and the body, steps and ledges on its sides, and brakes on the wheels. Worker-safe.
@@ -2922,6 +2951,21 @@ fall.update(12.5); // each frame, with the clock's seconds
 ```
 
 **Gives back:** `group`, `update`, `dispose`. **Ends:** `dispose()`.
+
+## Tall grass that does not hide a film's people
+
+`createTreading` of `rendering/plants/treading.js`. Grass that gives way: it lies flat where a film's people stand and along the line its camera looks, so that no screen of blades hides them, and wherever a visitor walks it lies down and rises again behind them.
+
+```js
+import { createPressedDiscs } from 'roamwright/rendering/plants/pressed-cover.js';
+import { createTreading } from 'roamwright/rendering/plants/treading.js';
+
+const treading = createTreading({ pressed: createPressedDiscs(), eye: () => camera.position, actors: { ann: { x: 2, z: 1, active: true } } });
+treading.watch({ ann: {} }, { x: 2, z: 1 }); // each frame of a film, once its camera stands
+treading.stand(); // the film is over
+```
+
+**Gives back:** `watch` presses it under those of the `cast` on stage and before the lens that looks at `look`, each frame anew; `stand` lets it rise again. `walk`, once a frame before anyone is moved, lets what was trodden rise a little and treads it under a `walker`; `tread` for all others.
 
 ## The blade of a scythe or a sickle; the pegs on a scythe's shaft
 

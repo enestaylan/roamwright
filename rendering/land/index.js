@@ -30,3 +30,4 @@ export { createLaidFloors } from './laid-floors.js';
 export { GROUND_CRACK_DEFAULTS, createGroundCrackMaterial, createGroundCracks, groundCrackGeometry } from './ground-cracks.js';
 export { createOpenGroundMaterial } from './open-ground.js';
 export { createStreetSurfaces } from './street-surfaces.js';
+export { createGroundMarks } from './ground-marks.js';

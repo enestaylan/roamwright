@@ -56,3 +56,4 @@ export {
 } from './remains.js';
 export { buildArrowGeometry, buildKnifeGeometry, buildQuarrelGeometry } from './projectile-shapes.js';
 export { timber } from './timber.js';
+export { holdOf } from './hold-of.js';
