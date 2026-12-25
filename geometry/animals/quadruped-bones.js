@@ -1,10 +1,10 @@
 /**
- * The two sides of a quadruped's skeleton (its bones are numbered in motion/quadruped.js).
+ * The two sides of a quadruped's skeleton (its bones are numbered in motion/animals/quadruped.js).
  *
  * @level part
  * @module
  */
-import { BONE, LEGS } from '../../motion/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped.js';
 
 /**
  * The bone on the other side of the body that answers one: a limb is told for the right and mirrored to the left.

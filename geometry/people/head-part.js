@@ -15,7 +15,7 @@
  * @need a head with its face, eyes, hair and beard, in any skin
  * @module
  */
-import { assemble } from '../assemble.js';
+import { assemble } from '../builder/assemble.js';
 import { eye } from './eye-part.js';
 import { face } from './face-part.js';
 import { beard, hair } from './hair-part.js';

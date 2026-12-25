@@ -19,10 +19,10 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { clamp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { GB } from '../builder.js';
-import { clothBuilder, flownFlag } from '../hung-cloth.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { GB } from '../builder/builder.js';
+import { clothBuilder, flownFlag } from '../cloth/hung-cloth.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
 import { IRON } from './ship-hull.js';
 import { TAR } from './ship-planking.js';
 import { mastUnder } from './ship-rig.js';

@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mulberry32 } from '../math/numbers/random.js';
 import { clamp } from '../math/numbers/scalar.js';
-import { headAtHalt } from '../motion/crowd-herd.js';
-import { followLegs } from '../motion/crowd-pace.js';
-import { driveToWater, trekToWater, waterNear } from '../motion/crowd-water.js';
-import { grazeHerd } from '../motion/herd-graze.js';
-import { spineGap, spineOf } from '../motion/herd-layout.js';
-import { clearLeads, nearestOnTheWay } from '../motion/herd-trek.js';
+import { headAtHalt } from '../motion/herds/crowd-herd.js';
+import { followLegs } from '../motion/crowds/crowd-pace.js';
+import { driveToWater, trekToWater, waterNear } from '../motion/herds/crowd-water.js';
+import { grazeHerd } from '../motion/herds/herd-graze.js';
+import { spineGap, spineOf } from '../motion/herds/herd-layout.js';
+import { clearLeads, nearestOnTheWay } from '../motion/herds/herd-trek.js';
 
 const beast = (ax, az, wx, wz, lead) => ({ ax, az, wx, wz, s: 1, lead });
 

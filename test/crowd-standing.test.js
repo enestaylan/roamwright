@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gatherKnots, haltPacers, idleStander, seatWaiters, seedAt } from '../motion/crowd-gather.js';
-import { bindBody } from '../geometry/skeleton.js';
-import { IDLE, habitAt, idleLife, idleSway, standsIdle, weightAt } from '../motion/crowd-idle.js';
-import { followRoutine } from '../motion/crowd-routine.js';
-import { pacer, stander } from '../motion/crowd-stander.js';
-import { CrowdFigure } from '../motion/crowd-figure.js';
+import { gatherKnots, haltPacers, idleStander, seatWaiters, seedAt } from '../motion/crowds/crowd-gather.js';
+import { bindBody } from '../geometry/bodies/skeleton.js';
+import { IDLE, habitAt, idleLife, idleSway, standsIdle, weightAt } from '../motion/people/crowd-idle.js';
+import { followRoutine } from '../motion/crowds/crowd-routine.js';
+import { pacer, stander } from '../motion/crowds/crowd-stander.js';
+import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 const loners = (n, seed = 3) => {

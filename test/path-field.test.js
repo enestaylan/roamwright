@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { nearestPathPoint, pathBox, pathSections } from '../geometry/path-field.js';
+import { nearestPathPoint, pathBox, pathSections } from '../geometry/ground/path-field.js';
 
 test('a long line gives the same nearest point whatever was asked of it before', () => {
   const line = Array.from({ length: 900 }, (_, i) => [i * 4, 140 * Math.sin(i / 40) + 30 * Math.sin(i / 7)]),

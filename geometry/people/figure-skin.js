@@ -4,7 +4,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { ARM_L, CHEST, FOOT_L, FOOT_R, HAIR, PELVIS, ROOT, SHIN_L, SHIN_R, TOE_L, TOE_R } from '../figure-bones.js';
+import { ARM_L, CHEST, FOOT_L, FOOT_R, HAIR, PELVIS, ROOT, SHIN_L, SHIN_R, TOE_L, TOE_R } from '../bodies/figure-bones.js';
 import { HAIR_FAR, SHORT_FUR, isHair } from './hair-tags.js';
 import { PLAIN_SKIN_TAG } from './skin-pattern-tags.js';
 

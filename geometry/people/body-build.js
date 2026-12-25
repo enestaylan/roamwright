@@ -23,7 +23,7 @@ import {
   SHOULDERS,
   THIGH,
   UPPER_ARM,
-} from '../figure-bones.js';
+} from '../bodies/figure-bones.js';
 import { ARM_OUT, HIP_AT, SHOULDER_AT } from './body-form.js';
 import { armRelief, armpitFold, legRelief, trunkRelief } from './body-muscles.js';
 import { armShareAt, trunkShares } from './body-proportions.js';

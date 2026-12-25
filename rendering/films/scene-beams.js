@@ -60,7 +60,7 @@ export const DEFAULT_BEAM_COLORS = Object.freeze({
  * @param {Record<string, [number, number, number]>} [options.colors] RGB colour table per beam kind.
  * @param {[number, number, number]} [options.darkTint] Ribbon tint for `darkKind` beams.
  * @param {string} [options.darkKind] Beam kind rendered as dark smoke rather than additive light (default `'shadow'`).
- * @param {string} [options.wingedKind] Actor `kind` that breathes from its mouth (`rig.mouth`, motion/limbed-pose.js) and widens the stream (default `'dragon'`).
+ * @param {string} [options.wingedKind] Actor `kind` that breathes from its mouth (`rig.mouth`, motion/animals/limbed-pose.js) and widens the stream (default `'dragon'`).
  * @param {number} [options.capacity] Ribbon pool capacity (default `8`).
  * @param {number} [options.segments] Ribbon segment count (default `32`).
  * @param {(r: number, g: number, b: number) => { move: Function, release: Function } | null} [options.acquireLight] Optional travelling light-spill allocator.

@@ -7,7 +7,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { minus, mixed } from '../../math/numbers/vectors.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { shipStations as stations } from './ship-lines.js';
 import { createShipStern } from './ship-stern.js';
 import { TIMBER_MARKS, board, markTimber, sweepTimber } from './ship-timber.js';

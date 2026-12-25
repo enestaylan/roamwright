@@ -8,8 +8,8 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { GB } from '../builder.js';
-import { C as defaultColor } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { C as defaultColor } from '../builder/primitives.js';
 
 /** A canal's default shape, in metres: water width and depth, kerb width, kerb top above the water, and run length. */
 export const CANAL = { water: 2.4, depth: 0.3, kerb: 0.6, freeboard: 0.45, step: 6, lift: 0.15, crossing: 3 };

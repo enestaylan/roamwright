@@ -1,7 +1,7 @@
 import { onCardOnly } from '../rendering/gpu/textures.js';
 import { addLimb, partsGeometry, shapeParts } from '../geometry/plants/foliage.js';
 import { addLeafCards } from '../geometry/plants/leaf-cards.js';
-import { TRS } from '../geometry/primitives.js';
+import { TRS } from '../geometry/builder/primitives.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';

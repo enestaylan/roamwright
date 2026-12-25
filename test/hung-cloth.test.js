@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CLOTH_HOLD, clothTag } from '../geometry/cloth-tags.js';
-import { WIND_GUST_GLSL, WIND_SWAY_GLSL } from '../motion/wind.js';
-import { clothBuilder, flownFlag, hungCloth, shopAwning, stretchedCanvas, washingCut, washingLine } from '../geometry/hung-cloth.js';
+import { CLOTH_HOLD, clothTag } from '../geometry/cloth/cloth-tags.js';
+import { WIND_GUST_GLSL, WIND_SWAY_GLSL } from '../motion/weather/wind.js';
+import { clothBuilder, flownFlag, hungCloth, shopAwning, stretchedCanvas, washingCut, washingLine } from '../geometry/cloth/hung-cloth.js';
 import { facePut } from '../geometry/towns/house-kit-frame.js';
 
 const GREY = [0.5, 0.5, 0.5];

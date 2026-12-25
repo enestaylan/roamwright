@@ -6,8 +6,8 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
-import { C, stick } from '../primitives.js';
-import { sampleSurface as surf } from '../sampled-surface.js';
+import { C, stick } from '../builder/primitives.js';
+import { sampleSurface as surf } from '../shapes/sampled-surface.js';
 
 const COVER = { hx: 1.3, hz: 0.64, top: 1.17, edge: 0.88, drop: 0.48 }; // metres: half the table's length and depth, the canvas's height over the goods and at the table's edge, how far it hangs
 /**

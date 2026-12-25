@@ -1,5 +1,5 @@
 /**
- * A build of cattle (cattle, sheep, goats, bison, camels: geometry/animals/cattle-breeds.js) as the parts of a field (geometry/creature-field.js): the
+ * A build of cattle (cattle, sheep, goats, bison, camels: geometry/animals/cattle-breeds.js) as the parts of a field (geometry/bodies/creature-field.js): the
  * barrel hung between its limbs, the bones that show at the hips and the tail, the flank's hollow, the neck with its dewlap, the udder, a
  * camel's hump, a sheep's fleece. In withers heights, hooves at y = 0 and nose to +z. The limbs are in cattle-limbs.js and the head in
  * cattle-skull.js.
@@ -7,12 +7,12 @@
  */
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, BONES, LEGS } from '../../motion/quadruped.js';
+import { BONE, QUADRUPED_BONES, LEGS } from '../../motion/animals/quadruped.js';
 import { cattleHeadFrame, cattleLandmarks, tailLine } from './cattle-landmarks.js';
 import { foreLeg, hindLeg } from './cattle-limbs.js';
 import { headMarks } from './cattle-head-marks.js';
 import { cattleSkull } from './cattle-skull.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 import { mirrorBone } from './quadruped-bones.js';
 
 function trunk(landmarks, build) {
@@ -289,7 +289,7 @@ function cattlePlan(build) {
   return {
     field,
     landmarks: A,
-    bones: BONES,
+    bones: QUADRUPED_BONES,
     mirror: mirrorBone,
     spacing: {
       x: x => (x < 0.24 * k ? 0.0205 * k : x < A.sx + 0.05 ? 0.0078 : 0.012),

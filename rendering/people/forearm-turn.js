@@ -1,6 +1,6 @@
 /**
  * How the skin of a forearm follows a hand that is turned over. In life the two bones of the forearm cross, so that the turn is spread from
- * the elbow to the wrist; a figure's hand turns at its wrist alone (motion/figure-arms.js), and the skin there would be wrung. Here half of the
+ * the elbow to the wrist; a figure's hand turns at its wrist alone (motion/people/figure-arms.js), and the skin there would be wrung. Here half of the
  * turn is given to the forearm as its skin is drawn. No bone moves: whatever is posed, held or reached stands where it stood.
  * @module
  */

@@ -4,9 +4,9 @@
  */
 
 import * as THREE from 'three';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { sculptMesh } from './figure-sculpt.js';
-import { garmentTag, KIND } from '../garment-tags.js';
+import { garmentTag, KIND } from '../bodies/garment-tags.js';
 
 const FRONT = 0.12,
   EYE_RADIUS = 0.145,

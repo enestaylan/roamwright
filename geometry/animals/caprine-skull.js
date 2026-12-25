@@ -1,12 +1,12 @@
 /**
- * The heads of sheep, goats and deer as parts of a field (geometry/creature-field.js), in the head's own lengths from the poll: across, out from the line of the
+ * The heads of sheep, goats and deer as parts of a field (geometry/bodies/creature-field.js), in the head's own lengths from the poll: across, out from the line of the
  * face, down along it. Both are half as broad at the eyes as they are long, and nearly as deep at the jaw; from there the face runs into a short muzzle
  * half as broad, full in the lips. A sheep's nose is arched and its brow woolled, a goat's straight or a little dished under a domed brow; a deer
  * of the north has a deep short face, straight from the brow, and a broad blunt muzzle haired to the lips.
  * @module
  */
 
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 import { eyeSocket, headKind, headMarks } from './cattle-head-marks.js';
 
 const { head: HEAD, jaw: JAW, lip: LIP } = BONE;

@@ -295,7 +295,7 @@ A row that is wrong is told as the world is made, in one line, with what is allo
 
 ## 7. Without a page
 
-`createWorld` is not needed for it. {@link rendering/films/film-stage!createFilmStage | createFilmStage} plays films in any scene of Three.js, and each of its parts can be had alone: the verbs ({@link motion/scene-performer!createScenePerformer | createScenePerformer}), the camera ({@link rendering/camera/scene-shots!createSceneShots | createSceneShots}, {@link rendering/camera/scene-coverage!createSceneCoverage | createSceneCoverage}), the blows, the things, the sounds ({@link motion/scene-foley!createSceneFoley | createSceneFoley}).
+`createWorld` is not needed for it. {@link rendering/films/film-stage!createFilmStage | createFilmStage} plays films in any scene of Three.js, and each of its parts can be had alone: the verbs ({@link motion/films/scene-performer!createScenePerformer | createScenePerformer}), the camera ({@link rendering/camera/scene-shots!createSceneShots | createSceneShots}, {@link rendering/camera/scene-coverage!createSceneCoverage | createSceneCoverage}), the blows, the things, the sounds ({@link motion/films/scene-foley!createSceneFoley | createSceneFoley}).
 
 ```js
 import { createFilmStage } from 'roamwright/rendering/films/film-stage.js';

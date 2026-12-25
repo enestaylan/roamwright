@@ -17,8 +17,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { ringed, unround } from './limb.js';
 

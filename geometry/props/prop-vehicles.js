@@ -6,9 +6,9 @@
 
 import { Color } from 'three';
 import { pickR } from '../../math/numbers/random.js';
-import { contactShadowPad } from '../catenary-canvas.js';
-import { C } from '../primitives.js';
-import { HOUSE_PALETTE, tagGround } from '../house-kit-palette.js';
+import { contactShadowPad } from '../cloth/catenary-canvas.js';
+import { C } from '../builder/primitives.js';
+import { HOUSE_PALETTE, tagGround } from '../builder/house-kit-palette.js';
 import { buildCart, cartKind } from '../vehicles/cart-kinds.js';
 import { createCartLoads, usualLoad } from './prop-loads.js';
 

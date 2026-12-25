@@ -14,7 +14,7 @@
  */
 import * as THREE from 'three';
 import { createHouseKit } from '../../geometry/towns/house-kit.js';
-import { createUnitShapes } from '../../geometry/primitives.js';
+import { createUnitShapes } from '../../geometry/builder/primitives.js';
 import { HOME_STYLES } from '../../geometry/towns/home-rows.js';
 import { createHouseMovers } from '../towns/house-movers.js';
 import { createHouseKitMaterials, createHouseKitMeshes } from '../towns/house-kit-meshes.js';

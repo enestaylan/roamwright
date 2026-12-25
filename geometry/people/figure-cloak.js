@@ -4,11 +4,11 @@
  */
 import { TAU, lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { HANGS } from '../garment-tags.js';
-import { C, TRS, plainUnitShapes } from '../primitives.js';
+import { HANGS } from '../bodies/garment-tags.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { loft } from './figure-sculpt.js';
 import { SMOOTH } from './cloth-folds.js';
-import { ARM_L, ARM_R, CAPE_L, CAPE_R, CLOAK, CLOAK_LOW } from '../figure-bones.js';
+import { ARM_L, ARM_R, CAPE_L, CAPE_R, CLOAK, CLOAK_LOW } from '../bodies/figure-bones.js';
 import { CUIRASS } from './figure-clothes.js';
 import { skirtUnder } from './figure-skirts.js';
 

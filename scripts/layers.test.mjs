@@ -217,6 +217,19 @@ test('folders in their order may each take from those before, and no module stan
   ]);
 });
 
+test('a name that two modules give to one index is told, since neither gives it then', t => {
+  const root = fixture(t, {
+    'shapes/index.js': "export * from './land/index.js';\nexport * from './towns/index.js';",
+    'shapes/land/index.js': "export { rise, wall } from './hill.js';",
+    'shapes/land/hill.js': 'export const rise = 1;\nexport function wall() {}',
+    'shapes/towns/index.js': "export { wall } from './house.js';\nexport { rise } from '../land/hill.js';",
+    'shapes/towns/house.js': 'export const wall = 2;',
+  });
+  assert.deepEqual(checkImportCycles(root, { parse: miniParse, entries: ['shapes'] }).problems, [
+    'shapes/index.js: wall is given by shapes/land/hill.js and by shapes/towns/house.js, so by neither; name one anew',
+  ]);
+});
+
 test('run on Roamwright itself, scripts/layers.mjs finds nothing to report', () => {
   const script = fileURLToPath(new URL('./layers.mjs', import.meta.url));
   const run = spawnSync(process.execPath, [script], { encoding: 'utf8' });

@@ -4,7 +4,7 @@
  */
 
 import { lerp } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { createWallCells } from './wall-cells.js';
 
 /**
@@ -55,7 +55,7 @@ export const FARM_BOUNDARIES = Object.freeze({
  * @param {number[]} [options.stonePalette] - Optional field-stone colours (sRGB) forwarded to `planDrystoneWall`.
  * @param {Partial<typeof import('./drystone-wall.js').DRYSTONE_WALL>} [options.wallShape] - Optional wall overrides forwarded to `planDrystoneWall`.
  * @param {Partial<typeof FARM_BOUNDARIES>} [options.shape] - Changes to {@link FARM_BOUNDARIES}.
- * @returns {{ cells: Map<string, { stones: number[], tints: number[], far: import('../builder.js').GB, ditches: import('../builder.js').GB }>, trees: number[], wall: Function }}
+ * @returns {{ cells: Map<string, { stones: number[], tints: number[], far: import('../builder/builder.js').GB, ditches: import('../builder/builder.js').GB }>, trees: number[], wall: Function }}
  *   `cells`: by 140 m square, the stones of its walls (a matrix to a stone, and a linear colour to a stone), their far boxes as
  *   parts, and its drains' strips as parts; `trees`: rows `[x, z, kind, scale, shade]`, a hedge's with its heading after;
  *   `wall(a, b, height)`: lays a wall from `a` to `b` and returns its foot for the caller's walker to collide with.

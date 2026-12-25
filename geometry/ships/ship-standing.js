@@ -6,7 +6,7 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { TRS, defaultUnitShapes } from '../primitives.js';
+import { TRS, defaultUnitShapes } from '../builder/primitives.js';
 import { IRON } from './ship-hull.js';
 import { TAR } from './ship-planking.js';
 import { coilDown, coilHung, hangRope, sweepRound } from './ship-ropes.js';

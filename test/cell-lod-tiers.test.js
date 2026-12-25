@@ -5,7 +5,7 @@ import { createCellLod } from 'roamwright/rendering/batches/cell-lod.js';
 import { createFarMaterials } from 'roamwright/rendering/batches/cell-lod-far-material.js';
 import { RENDER_LAYERS } from 'roamwright/rendering/gpu/context.js';
 import { createNearShade } from 'roamwright/rendering/batches/instance-pack.js';
-import { lighterTwin, setLighterTwin } from 'roamwright/geometry/geometry-view.js';
+import { lighterTwin, setLighterTwin } from 'roamwright/geometry/meshes/geometry-view.js';
 import { createTreeImpostorAtlas } from 'roamwright/rendering/batches/tree-impostor-atlas.js';
 import { hashCoords2D } from 'roamwright/rendering/batches/tree-impostor-row.js';
 

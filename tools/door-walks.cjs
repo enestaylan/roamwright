@@ -1,7 +1,7 @@
 // Offline check that nobody a scene's script moves walks through a door's leaf (no browser, no Three.js).
 // Follows each of the script's walks over the floor (`traceWalks`), steps the doors of its room for the walkers as a page does,
 // and counts each time a body's middle goes through a leaf where it stands (`walkThroughDoors`).
-// Require `roamwright/tools/door-walks.cjs` and pass an anchor resolver and the doors' swings (`motion/door-swing.js`).
+// Require `roamwright/tools/door-walks.cjs` and pass an anchor resolver and the doors' swings (`motion/rooms/door-swing.js`).
 'use strict';
 
 const RADIUS = 0.27; // metres round a walker's middle

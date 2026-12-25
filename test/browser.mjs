@@ -100,6 +100,10 @@ try {
       if (type === 'error') page.errors.push(message.text());
       else if (type === 'warning' && !message.text().includes('ReadPixels')) page.warnings.push(message.text());
     });
+    // a script that never ran (a name its import does not find) leaves no result: the wait below ends at once and says why
+    await page.addInitScript(() =>
+      window.addEventListener('error', ({ message }) => message && (document.documentElement.dataset.broken ??= message)),
+    );
     await page.route('**/favicon.ico', route => route.fulfill({ status: 204 }));
     return page;
   };
@@ -127,8 +131,10 @@ try {
       await page.goto(base + '/test/' + fixture + '.html');
       await page.waitForFunction(() => {
         const result = document.getElementById('result');
+        if (document.documentElement.dataset.broken) return true;
         return result && (result.dataset.result || /^(PASS|FAIL)/.test(result.textContent));
       });
+      assert.deepEqual(page.errors, [], fixture + ' logged errors');
       const result = page.locator('#result');
       const report = await result.textContent();
       assert.ok((await result.getAttribute('data-result')) === 'pass' || report.startsWith('PASS'), report);

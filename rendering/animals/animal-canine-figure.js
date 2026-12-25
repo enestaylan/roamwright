@@ -6,14 +6,14 @@
 
 import * as THREE from 'three';
 import { SHAPES } from '../../geometry/animals/animal-shapes.js';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
 import { canineBodies, canineRig } from '../../geometry/animals/canine-body.js';
 import { canineEyeLost } from '../../geometry/animals/canine-face.js';
-import { BONE, bindRig } from '../../motion/quadruped.js';
+import { BONE, bindRig } from '../../motion/animals/quadruped.js';
 
 // ════════════════════════════════════════════════════════════════════════
-//  A canine, built on the four-legged skeleton (motion/quadruped.js): a wolf, a herding dog, a lapdog, a cur, a cat, a bear,
+//  A canine, built on the four-legged skeleton (motion/animals/quadruped.js): a wolf, a herding dog, a lapdog, a cur, a cat, a bear,
 //  each from its breed's numbers (geometry/animals/animal-canine-breeds.js). Its body is built in geometry/animals/canine-body.js (on a
 //  pool's workers where it can be); here it is put together on its skeleton.
 // ════════════════════════════════════════════════════════════════════════
@@ -39,7 +39,7 @@ function burningEyes(look, pupils, { bones }, joints) {
 
 /**
  * A canine of the breed its look names, as a figure: a near and a far mesh on one skeleton (the far one hidden; a caller shows
- * the one that suits the distance), and the rig that moves it (`caninePose` of motion/animal-canine-bearing.js).
+ * the one that suits the distance), and the rig that moves it (`caninePose` of motion/animals/animal-canine-bearing.js).
  * Start with `wolf`, `hound` (a drop-eared scent hound) or `streetDog`. Set `c1` for the coat, `c2` for the saddle
  * and `c3` for pale markings (sRGB hex). A look can override breed traits such as `muzzle`, `jowl` or `agouti` (0–1 for
  * banded guard hairs). A world's own breeds are kinds it tells with `defineKind('creature', …)`.

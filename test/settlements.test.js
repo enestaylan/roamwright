@@ -12,7 +12,7 @@ import { createRegionPasses } from '../runtime/workers/region-pass-lay.js';
 import { createWallRuns } from '../geometry/towns/wall-runs.js';
 import { layVillage } from '../geometry/towns/village-layout.js';
 import { mulberry32 } from '../math/numbers/random.js';
-import { C, TRS } from '../geometry/primitives.js';
+import { C, TRS } from '../geometry/builder/primitives.js';
 import { litShare } from '../math/light/lit-share.js';
 import { lampTexels } from '../math/light/lamp-texels.js';
 import { lampWashArrays } from '../geometry/towns/lamp-wash.js';

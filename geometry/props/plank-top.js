@@ -13,7 +13,7 @@
  * @need a lid, a shelf, a board or a table's top of planks
  * @module
  */
-import { definePart } from '../assemble.js';
+import { definePart } from '../builder/assemble.js';
 import { BESIDE, FACES, joinersBench, standAt, within } from './craft.js';
 import { roundOutline } from './timber.js';
 

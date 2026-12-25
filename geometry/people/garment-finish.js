@@ -6,11 +6,11 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
-import { ARM_L, ARM_R, BELT, CAPE_L, CAPE_R, CLOAK, CLOAK_LOW, LEG_L, LEG_R, ROOT, SHIN_L, SHIN_R } from '../figure-bones.js';
+import { ARM_L, ARM_R, BELT, CAPE_L, CAPE_R, CLOAK, CLOAK_LOW, LEG_L, LEG_R, ROOT, SHIN_L, SHIN_R } from '../bodies/figure-bones.js';
 import { armShare, shares } from './body-build.js';
 import { openEdges } from './cloth-cut.js';
 import { neighboursOf } from './cloth-drape.js';
-import { thinMesh } from '../mesh-thin.js';
+import { thinMesh } from '../meshes/mesh-thin.js';
 
 const HOLLOW = { from: 0.05, to: 0.42, shade: 0.5, ridge: 0.1 }, // how much of a fold's own breadth it is deep where it begins to darken, and is darkest
   EDGE_WORN = 0.14, // how much paler cloth is rubbed along its edges

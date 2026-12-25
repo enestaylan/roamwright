@@ -28,9 +28,9 @@ What you say of the whole goes to every part that takes it: `skin`, `age` in yea
 ## Tell the people
 
 ```js
-import { definePart, jointAt } from 'roamwright/geometry/assemble.js';
-import { rod } from 'roamwright/geometry/rod.js';
-import { paint } from 'roamwright/geometry/stuff.js';
+import { definePart, jointAt } from 'roamwright/geometry/builder/assemble.js';
+import { rod } from 'roamwright/geometry/shapes/rod.js';
+import { paint } from 'roamwright/geometry/builder/stuff.js';
 import { createPerson } from 'roamwright/rendering/people/person.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
@@ -72,7 +72,7 @@ That is all there is to do. The rest of this page is what the words are, and whe
 | `wind`                                      | how much the wind does to their hanging hair and cloaks, times a common person's; 0 for nothing                                                                  |
 | `looks`, `roles`, `bearer`, `palette`       | what they wear, if it is their own; without these they wear what the others of the crowd wear                                                                    |
 
-Every word is told in `motion/crowd-kinds.js`.
+Every word is told in `motion/crowds/crowd-kinds.js`.
 
 ## Another head, a hand, a tail
 
@@ -160,7 +160,7 @@ const motion = createFigurePose({ clock: () => seconds });
 motion.startAct(ferryman, 'beckon');
 ```
 
-Where a cast is made from data (`motion/cast-manager.js`), `look: { people: 'ferrymen' }` in somebody's row is enough.
+Where a cast is made from data (`motion/films/cast-manager.js`), `look: { people: 'ferrymen' }` in somebody's row is enough.
 
 ## Workers
 

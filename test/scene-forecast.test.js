@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createSceneForecast } from '../motion/scene-forecast.js';
-import { createSceneCombat } from '../motion/melee-combat.js';
-import { setFigurePose } from '../motion/figure-support.js';
+import { createSceneForecast } from '../motion/films/scene-forecast.js';
+import { createSceneCombat } from '../motion/fights/melee-combat.js';
+import { setFigurePose } from '../motion/bodies/figure-support.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { people, pipeline, play } from './figure-stage.js';
 

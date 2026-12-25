@@ -5,7 +5,7 @@
  */
 
 import { buildLiftHouse, buildStairHead } from './city-roof-houses.js';
-import { ROOM, SIDE, SURFACE } from '../city-surface.js';
+import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 import { LEVEL, addPane } from './city-window.js';
 
 const GREY = [0.36, 0.37, 0.37],

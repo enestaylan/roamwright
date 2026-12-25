@@ -4,7 +4,7 @@
  *
  * ```js
  * import { createSwimmerActing } from 'roamwright/motion/acting/swimmer-acting.js';
- * import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+ * import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
  *
  * const { poseActor } = createFigurePose({ creatures: { shark: createSwimmerActing({ kinds: { shark: { tips: 1.17, shakes: 0.15 } } }) } });
  * ```
@@ -14,8 +14,8 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
-import { LIE } from '../figure-pose-table.js';
-import { swimFish } from '../fish-swim.js';
+import { POSE_LIE } from '../bodies/figure-pose-table.js';
+import { swimFish } from '../animals/fish-swim.js';
 
 const COMES_ROUND = { most: 1.15, by: 2.4 }, // radians a second at the most, and how much of what is left to turn it takes in one
   TIPS = 2.3, // a second, how soon it has tipped up
@@ -44,14 +44,14 @@ export function createSwimmerActing({ kinds = {} } = {}) {
       const off = a.yaw - rig.heading,
         turn = clamp(Math.atan2(Math.sin(off), Math.cos(off)) * COMES_ROUND.by, -COMES_ROUND.most, COMES_ROUND.most);
       rig.heading += turn * dt;
-      swimFish(rig, dt, a.speed / rig.length, turn, Number(feeding), 1 - a.cur[LIE]);
+      swimFish(rig, dt, a.speed / rig.length, turn, Number(feeding), 1 - a.cur[POSE_LIE]);
       rig.pitch += ((feeding ? -(kinds[a.kind]?.tips ?? AS_ANY.tips) : 0) - rig.pitch) * Math.min(1, dt * TIPS);
     },
     place(a, w, group) {
       const { rig } = a,
         shake = rig ? (kinds[a.kind]?.shakes ?? AS_ANY.shakes) * rig.gape * Math.sin(WORRIES * rig.phase) : 0;
       group.position.y = a.y;
-      group.rotation.set(rig?.pitch ?? 0, (rig?.heading ?? a.yaw) + shake, a.cur[LIE] * ROLLS_OVER, 'YXZ');
+      group.rotation.set(rig?.pitch ?? 0, (rig?.heading ?? a.yaw) + shake, a.cur[POSE_LIE] * ROLLS_OVER, 'YXZ');
     },
   };
 }

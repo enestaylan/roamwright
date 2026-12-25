@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Bone, Group, Vector3 } from 'three';
-import { createArmReach } from 'roamwright/motion/arm-reach.js';
+import { createArmReach } from 'roamwright/motion/bodies/arm-reach.js';
 test('a reachable grip hits a target in world space and an unreachable grip stops at its joint limit', () => {
   const reach = createArmReach({ elbowDirection: [0.6, -1, -0.2], minBend: -2.9, maxBend: -0.01 });
   const root = new Group(),

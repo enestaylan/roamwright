@@ -2,10 +2,10 @@
  * How the hands of a figure lie as it is built: open, slack, flat, or closed on what each holds.
  * @module
  */
-import { HAND_L, HAND_R, ITEM_L, ITEM_R, OPEN_L, OPEN_R } from '../figure-bones.js';
-import { bendingHands, slackPose } from '../../motion/figure-fingers.js';
-import { C } from '../primitives.js';
-import { EARED, cradlePose, shutPose } from '../../motion/hand-grasp.js';
+import { HAND_L, HAND_R, ITEM_L, ITEM_R, OPEN_L, OPEN_R } from '../bodies/figure-bones.js';
+import { bendingHands, slackPose } from '../../motion/people/figure-fingers.js';
+import { C } from '../builder/primitives.js';
+import { EARED, cradlePose, shutPose } from '../../motion/people/hand-grasp.js';
 
 /**
  * The hands of a figure: for each its side, the bones it is on and how its fingers lie. A look may say how they lie where they never open

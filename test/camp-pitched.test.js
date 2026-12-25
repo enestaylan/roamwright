@@ -1,7 +1,7 @@
 /** A whole camp: what stands where in it, and what it tells the world. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { pitchCamp } from '../geometry/props/camp.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 

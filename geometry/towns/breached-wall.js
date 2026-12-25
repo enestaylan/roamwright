@@ -13,14 +13,14 @@
  * @need a house struck by a siege engine, a mine or a spell
  * @module
  */
-import { C, stick } from '../primitives.js';
+import { C, stick } from '../builder/primitives.js';
 
 const TORN = 0.42; // metres between two stones of a torn edge
 
 /**
  * Builds it: the wall's face is at z 0, the hole's middle at the origin.
  *
- * @param {import('../builder.js').GeometryBuilder} builder
+ * @param {import('../builder/builder.js').GeometryBuilder} builder
  * @param {object} hole
  * @param {number} [hole.half=3.1] - Half its width at the middle, metres.
  * @param {number} [hole.rows=6] - Courses of stone from its middle to its top, and as many down.

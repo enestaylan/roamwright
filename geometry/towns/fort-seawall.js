@@ -8,7 +8,7 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../primitives.js';
+import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../builder/primitives.js';
 import { addBattlement } from './fort-parts.js';
 
 const DEFAULT_PANEL = 9; // metres of arc per mole block

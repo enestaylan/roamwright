@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PerspectiveCamera } from 'three';
-import { fallSeconds, fallSpeed } from '../motion/free-fall.js';
-import { createPlayer } from '../motion/player.js';
-import { createSpaces } from '../motion/spaces.js';
+import { fallSeconds, fallSpeed } from '../motion/physics/free-fall.js';
+import { createPlayer } from '../motion/visitor/player.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 
 const FRAME = 1 / 60,
   EYE = 1.7;

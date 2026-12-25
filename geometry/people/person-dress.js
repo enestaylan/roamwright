@@ -4,7 +4,7 @@
  * @module
  */
 import { armShare, createBuild } from './body-build.js';
-import { SHOULDERS } from '../figure-bones.js';
+import { SHOULDERS } from '../bodies/figure-bones.js';
 import { apartFromSkin } from './cloth-colour.js';
 import { clothesOf } from './clothes-of.js';
 import { musclesOf } from './body-muscles.js';

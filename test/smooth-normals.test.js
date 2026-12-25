@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { writeSmoothNormals } from 'roamwright/geometry/smooth-normals.js';
+import { writeSmoothNormals } from 'roamwright/geometry/meshes/smooth-normals.js';
 
 // A heaving grid, as a wave's front is laid: columns by rows, two triangles to a cell.
 function heavingGrid(columns, rows, indexed) {

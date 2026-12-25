@@ -6,7 +6,7 @@
  */
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { createCutShell, roundCube, roundedNodes } from '../cut-shell.js';
+import { createCutShell, roundCube, roundedNodes } from '../meshes/cut-shell.js';
 
 /**
  * A curve through points given by their distance behind the front, without overshooting any of them (monotone cubic).
@@ -127,7 +127,7 @@ const LENGTHWISE = [30, 30, 30, 10, 4]; // pieces, by level of detail, that a lo
  * @param {BodyForm} form The form.
  * @returns {{ foot: Function, deck: Function, half: Function, place: Function, nodes: (level: number) => number[][], nominal: number[] }} The height
  *   of its lower edge, of its deck's edge and half its breadth, each asked with metres behind its front; `place` for
- *   {@link geometry/cut-shell!createCutShell createCutShell} and its grid; `nominal`: the heights between which its flanks are measured.
+ *   {@link geometry/meshes/cut-shell!createCutShell createCutShell} and its grid; `nominal`: the heights between which its flanks are measured.
  */
 export function bodyCurves(form) {
   const { length, width, front, rear, tuck = 0, lean = 0, waist = 0.55, creases = [], ridge, round = [0.055, 0.05, 0.08] } = form,
@@ -223,7 +223,7 @@ export function bodyShell(form, level) {
  * @param {CabinForm} cabin Its form.
  * @param {BodyForm} form The body it stands on.
  * @param {number} level The level of detail, 0 near to 2.
- * @returns {ReturnType<typeof createCutShell> & { covers: (p: import('../cut-shell.js').ShellPoint) => number }} The shell, open below; and
+ * @returns {ReturnType<typeof createCutShell> & { covers: (p: import('../meshes/cut-shell.js').ShellPoint) => number }} The shell, open below; and
  *   `covers`: how far a place of the body's deck is from the cabin's foot, metres, below 0 under it.
  */
 export function cabinShell(cabin, form, level) {

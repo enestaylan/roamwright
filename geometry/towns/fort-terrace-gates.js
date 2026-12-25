@@ -8,8 +8,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { C as defaultColor } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { C as defaultColor } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 const defaultHash2 = createHash(0);
 

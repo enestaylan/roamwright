@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { releaseRetainedArrays } from '../../geometry/geometry-view.js';
+import { releaseRetainedArrays } from '../../geometry/meshes/geometry-view.js';
 import { countedCut, materialPartCuts, shaderCutVariants } from './perf-probe-cuts.js';
 import { nearUninstancedMeshes } from './perf-probe-meshes.js';
 import { captureMainPassMeshes, measureTriangleDensity, meshCensusName } from './perf-probe-vertices-density.js';

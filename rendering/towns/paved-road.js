@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { GB, geometryView } from '../../geometry/builder.js';
+import { GB, geometryView } from '../../geometry/builder/builder.js';
 import {
   AVENUE_CEDAR,
   PAVED_ROAD,
@@ -18,7 +18,7 @@ import {
   planRoadAvenue,
   roadLine,
 } from '../../geometry/towns/paved-road.js';
-import { TRS } from '../../geometry/primitives.js';
+import { TRS } from '../../geometry/builder/primitives.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { detailLens } from '../../runtime/frames/detail-range.js';
@@ -286,7 +286,7 @@ export function layRoadAvenue({
  * @param {ReturnType<typeof createShotCuts>} [options.cuts] - Optional shot-cut detector for avenue handover.
  * @param {() => number} [options.getReach] - Base near-tree reach in metres.
  * @param {() => boolean} [options.isPreparing] - Returns true while preparing a scene or view.
- * @param {typeof import('../../geometry/builder.js').GB} [options.Builder] - Geometry builder class.
+ * @param {typeof import('../../geometry/builder/builder.js').GB} [options.Builder] - Geometry builder class.
  * @param {Partial<typeof PAVED_ROAD>} [options.shape] - Overrides to `PAVED_ROAD`.
  * @param {Partial<typeof AVENUE_CEDAR>} [options.cedarShape] - Overrides to `AVENUE_CEDAR`.
  * @returns {{ line: ReturnType<typeof roadLine>, avenueOffset: number, trees: Array<object> | null, hand: ((dt: number) => void) | null }}

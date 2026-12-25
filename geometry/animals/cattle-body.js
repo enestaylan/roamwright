@@ -6,9 +6,9 @@
  */
 
 import * as THREE from 'three';
-import { BONE, LEGS, MANE_BONES } from '../../motion/quadruped.js';
+import { BONE, LEGS, MANE_BONES } from '../../motion/animals/quadruped.js';
 import { NO_ANIMAL_OPTIONS, animalNoise } from './animal-options.js';
-import { GB } from '../builder.js';
+import { GB } from '../builder/builder.js';
 import { cattlePlan } from './cattle-anatomy.js';
 import { PALE, cattleBuild } from './cattle-breeds.js';
 import { cattleCoat, cattleHide } from './cattle-coat.js';
@@ -22,7 +22,7 @@ import { paintColours } from './coat-paint.js';
 import { restOf, shareColours } from './coat-shares.js';
 import { createBodyStore, withSkin } from './creature-body.js';
 import { creatureLocks } from './creature-locks.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const TRIANGLES = [680, 4200, 13000], // of the skin at each detail, far to near
   COARSE = [1.65, 1.25],
@@ -125,7 +125,7 @@ function cattleCoats(build, options = NO_ANIMAL_OPTIONS) {
 }
 
 /**
- * The two skins of a beast, [near, far], as `geometryOf` (geometry/builder.js) takes them, in steps (runtime/frames/in-steps.js).
+ * The two skins of a beast, [near, far], as `geometryOf` (geometry/builder/builder.js) takes them, in steps (runtime/frames/in-steps.js).
  * @param {string} [build] Its build's name (`cattleBuild`).
  * @param {number[]} [detail] The two skins' levels of detail.
  * @param {import('./animal-options.js').AnimalKitOptions} [options]
@@ -140,8 +140,8 @@ function* cattleSkinsWork(build = 'cow', detail = [2, 0], options = NO_ANIMAL_OP
 }
 
 /**
- * The bones' joints and the feet of a build, in metres, as `makeRig` (motion/quadruped.js) takes them, and where the end of its muzzle
- * is; `lids`, what its eyes are set by (`setEyes`, motion/creature-eyes.js).
+ * The bones' joints and the feet of a build, in metres, as `makeRig` (motion/animals/quadruped.js) takes them, and where the end of its muzzle
+ * is; `lids`, what its eyes are set by (`setEyes`, motion/animals/creature-eyes.js).
  *
  * @param {object} build The animal's build.
  */

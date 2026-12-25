@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beastEyes } from '../geometry/animals/beast-face.js';
 import { WITHERS, canineBodies } from '../geometry/animals/canine-body.js';
-import { BONE } from '../motion/quadruped.js';
+import { BONE } from '../motion/animals/quadruped.js';
 import { breadthAt, broadest, headOf, outlineOf } from './head-measures.js';
 
 // Each with what photographs show of its kind, against the breadth of the head over its cheeks: how far the eyes stand apart, how wide one is open and how

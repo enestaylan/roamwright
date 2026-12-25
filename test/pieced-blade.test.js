@@ -1,7 +1,7 @@
 /** A blade pieced from shards is as long and as broad as it is told, runs to a point, and is mottled the same way each time. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GeometryBuilder } from '../geometry/builder.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { piecedBlade } from '../geometry/props/pieced-blade.js';
 
 const made = told => {

@@ -6,8 +6,8 @@
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { CLOTH_HOLD, clothTag, sailTag } from '../cloth-tags.js';
-import { sampleSurface as surf } from '../sampled-surface.js';
+import { CLOTH_HOLD, clothTag, sailTag } from '../cloth/cloth-tags.js';
+import { sampleSurface as surf } from '../shapes/sampled-surface.js';
 import { hangRope, sweepRound } from './ship-ropes.js';
 import { CLOTH, HEMP } from './ship-sails.js';
 

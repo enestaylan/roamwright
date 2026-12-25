@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { TRS, createUnitShapes } from '../primitives.js';
+import { TRS, createUnitShapes } from '../builder/primitives.js';
 
 /** Where in a stroke an oar stands square to the hull, its blade in the water: the pose of a ship that is drawn still. */
 const SWING = 0.32, // radians an oar swings fore and aft of square through a stroke
@@ -276,7 +276,7 @@ function oarBladeTip(port, pose, out = [0, 0, 0]) {
  * @param {number} inboard - The loom's length, metres.
  * @returns {number} The grip's length, metres.
  */
-const gripOf = inboard => Math.min(GRIP, inboard * 0.3);
+const loomGrip = inboard => Math.min(GRIP, inboard * 0.3);
 
 /**
  * Makes the oar builders, cut from the given unit shapes.
@@ -290,7 +290,7 @@ const gripOf = inboard => Math.min(GRIP, inboard * 0.3);
 export function createShipOars({ shapes = createUnitShapes() } = {}) {
   // An oar's inboard part into gb under the matrix m, `inboard` metres long from its port to its end: the loom, thicker than
   // the shaft (a sweep's 0.13 m through, a small boat's oar's in proportion to her length out), and its grip (`grip` metres).
-  function loomInto(gb, m, inboard, outboard, colour, grip = gripOf(inboard)) {
+  function loomInto(gb, m, inboard, outboard, colour, grip = loomGrip(inboard)) {
     const at = (...trs) => _part.multiplyMatrices(m, TRS(...trs)),
       girth = Math.min(0.13, outboard * 0.022);
     gb.add(shapes.cyl6, colour, at(-inboard, 0, 0, girth, inboard, girth, 0, 0, -Math.PI / 2));
@@ -317,7 +317,7 @@ export function createShipOars({ shapes = createUnitShapes() } = {}) {
   return { loomInto, shaftInto, restingOars };
 }
 
-export { gripOf, loomPoint, MIDSTROKE, oarBladeTip, oarMatrix, oarPorts, oarPose, oarStrokeSurge };
+export { loomGrip, loomPoint, MIDSTROKE, oarBladeTip, oarMatrix, oarPorts, oarPose, oarStrokeSurge };
 
 /**
  * Batch a vessel's outboard oars into a fleet-wide instance buffer, preserving each port's own

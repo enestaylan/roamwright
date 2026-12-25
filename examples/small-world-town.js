@@ -16,7 +16,7 @@ import {
 import { townFrame } from 'roamwright/geometry/towns/land-town-ground.js';
 import { createProps } from 'roamwright/geometry/props/props.js';
 import { createHouseMovers } from 'roamwright/rendering/towns/house-movers.js';
-import { addHouses } from 'roamwright/motion/house-solids.js';
+import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createMachines } from 'roamwright/rendering/machines/machines.js';
 import './small-world-crane.js';
 import './small-world-mill.js';

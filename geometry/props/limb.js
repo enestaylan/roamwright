@@ -16,7 +16,7 @@
  * @module
  */
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { sweepTube } from '../swept-tube.js';
+import { sweepTube } from '../shapes/swept-tube.js';
 import { within } from './craft.js';
 import { weld, writeShared } from './shared-corners.js';
 
@@ -71,7 +71,7 @@ export function bentLine(chance, { long, steps, curl = 0.5, rise = 0, from = [0,
 /**
  * Lays a limb along a line: round, thinning to its tip, its bark lighter here and darker there. The tip is closed.
  *
- * @param {import('../builder.js').GB} builder The builder of its stuff.
+ * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
  * @param {number[][]} points `[x, y, z]` from its foot to its tip.
  * @param {object} shape
  * @param {number} shape.thick Metres across at its foot.
@@ -98,7 +98,7 @@ export function limb(builder, points, { thick, tip = 0, sides = limbSides(thick)
 /**
  * A wall of rings one over another, closed round, its light worked out from its own shape: a trunk with its flutes, a torn stub.
  *
- * @param {import('../builder.js').GB} builder The builder of its stuff.
+ * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
  * @param {number[][][]} rings Rings of `[x, y, z, brightness (1)]` from the lowest up, each with as many points, going from +z towards +x.
  * @param {number[]} color Linear colour.
  */

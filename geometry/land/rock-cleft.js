@@ -3,7 +3,7 @@
  * where slabs that lean together close over it; and a wall across it, faced with such slabs.
  *
  * ```js
- * import { stoneShape } from 'roamwright/geometry/stones.js';
+ * import { stoneShape } from 'roamwright/geometry/stones/stones.js';
  * import { rockCleft } from 'roamwright/geometry/land/rock-cleft.js';
  *
  * const slab = stoneShape('broken', { seed: 4 });
@@ -15,7 +15,7 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 
 /**
  * Splits the cleft along z, its floor at 0.

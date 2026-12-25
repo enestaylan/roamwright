@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createStruckDown, isFalling } from '../motion/struck-down.js';
+import { createStruckDown, isFalling } from '../motion/fights/struck-down.js';
 
 const someone = (over = {}) => ({ x: 0, y: 0, z: 0, yaw: 0, seed: 0.5, pose: 'guard', ...over });
 const bound = (options = {}) => {

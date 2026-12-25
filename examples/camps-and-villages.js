@@ -32,11 +32,11 @@ import {
 } from 'roamwright';
 import { horseGeometry } from 'roamwright/geometry/animals/animal-horse-body.js';
 import { createHeightfieldMesh } from 'roamwright/geometry/land/heightfield.js';
-import { C, TRS } from 'roamwright/geometry/primitives.js';
+import { C, TRS } from 'roamwright/geometry/builder/primitives.js';
 import { createProps } from 'roamwright/geometry/props/props.js';
 import { createStoneTreeProps } from 'roamwright/geometry/props/prop-stone-trees.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
-import { createWind } from 'roamwright/motion/wind.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
 import { initExample } from './stage.js';
 import { LONGHOUSE_VILLAGE, buildLonghouseVillage } from './camps-longhouse.js';
 import { LOST_HOUSE, OLD_QUARRY, SHELTER_LANE, buildLostHouse, buildOldQuarry, buildShelterLane } from './camps-shelters.js';

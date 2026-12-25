@@ -6,7 +6,7 @@
 /**
  * Adds a fallen pinnate frond centred on the builder's ground origin, its midrib pointing along local +z.
  * Each pair of dry leaflets folds out from the raised rib and tapers back towards the tip.
- * @param {import('../builder.js').GB} builder - Static vertex-colour batch in the leaf's frame.
+ * @param {import('../builder/builder.js').GB} builder - Static vertex-colour batch in the leaf's frame.
  * @param {number} length - Length of the leaf in metres.
  * @param {number} halfWidth - Greatest distance of a leaflet tip from the midrib, in metres.
  * @param {number[]} color - Linear RGB of the dry leaf.

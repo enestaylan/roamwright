@@ -9,9 +9,9 @@ import { BoxGeometry, Matrix4, Vector3 } from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { jointAt } from '../assemble.js';
-import { layFrame } from '../builder-frame.js';
-import { C, without } from '../primitives.js';
+import { jointAt } from '../builder/assemble.js';
+import { layFrame } from '../builder/builder-frame.js';
+import { C, without } from '../builder/primitives.js';
 
 const level = new Vector3(),
   up = new Vector3(),
@@ -26,7 +26,7 @@ const level = new Vector3(),
  * @param {number} [wide] Metres across there.
  * @param {number} [deep] Metres the other way.
  * @param {Matrix4} [turn] The way out of it, where that is not the part's own.
- * @returns {import('../assemble.js').Joint} The joint.
+ * @returns {import('../builder/assemble.js').Joint} The joint.
  */
 export function jointOn(own, [x, y, z], wide, deep, turn) {
   const at = new Matrix4().makeTranslation(x, y, z);
@@ -44,7 +44,7 @@ const OUTWARD = { 1: new Matrix4().makeRotationY(Math.PI / 2), [-1]: new Matrix4
  * @param {number[]} place Its place in the part's own frame, metres.
  * @param {number} [wide] Metres along the vehicle there.
  * @param {number} [deep] Metres the other way.
- * @returns {import('../assemble.js').Joint & { front: 1 | -1 }} The joint; `front` is 1 where its +x is ahead.
+ * @returns {import('../builder/assemble.js').Joint & { front: 1 | -1 }} The joint; `front` is 1 where its +x is ahead.
  */
 export const sideJoint = (own, side, place, wide, deep) => ({ ...jointOn(own, place, wide, deep, OUTWARD[side]), front: -side });
 
@@ -78,7 +78,7 @@ const INSTEAD = { paint: 'wood', gilt: 'trim', light: 'trim' };
  * @param {object} into A kit of builders, as a house kit's `kitNew` makes one, or one builder.
  * @param {string} stuff `'wood'`, `'trim'` for iron and small things, `'cloth'`; and `'paint'`, `'gilt'` or `'light'` (a lamp's flame), which
  *   a kit may have of its own: else painted wood is drawn as wood, and gilt and flames as trim.
- * @returns {import('../builder.js').GB} The builder.
+ * @returns {import('../builder/builder.js').GB} The builder.
  */
 export const builderOf = (into, stuff) => into[stuff] ?? into[INSTEAD[stuff]] ?? into;
 
@@ -161,7 +161,7 @@ export const uprightAt = (x, [foot, head], z) => [
 /**
  * A sawn timber from one place to another, as `stick` lays a round one: its breadth stays level, whatever way it runs.
  *
- * @param {import('../builder.js').GB} builder The builder.
+ * @param {import('../builder/builder.js').GB} builder The builder.
  * @param {[number[], number[]]} run The middles of its two ends, metres.
  * @param {[number, number]} thick Its breadth and its height, metres.
  * @param {number[]} color Linear colour.
@@ -186,7 +186,7 @@ export function beam(builder, [from, to], [wide, high], color, { taper = 1, ends
 /**
  * A thing turned on a lathe, its axis along z: a hub, a drum, a post.
  *
- * @param {import('../builder.js').GB} builder The builder.
+ * @param {import('../builder/builder.js').GB} builder The builder.
  * @param {Array<[number, number, number[]]>} rings Its run from the back to the front: metres along, its radius there, and what the
  *   band from there on is of: its linear colour (the last ring needs none).
  * @param {number} sides How many sides it has.

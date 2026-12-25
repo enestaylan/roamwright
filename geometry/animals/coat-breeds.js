@@ -6,7 +6,7 @@
  * @module
  */
 import { hashNumber } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 /** What may be drawn over a coat's own colours. */
 const MARKS = ['plain', 'brindled', 'dappled', 'roan', 'spotted', 'fleece'];

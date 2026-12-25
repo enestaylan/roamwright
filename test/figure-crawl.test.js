@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { buildPassage, createPassageTravel, createPassageSurface, createPassageRoute, createFigurePose } from '../index.js';
 import { DT, LOOK, people } from './figure-stage.js';
-import { FORE_L, FORE_R, HAND_L, HAND_R, SHIN_L, SHIN_R, SHOULDERS, TOE_L, TOE_R } from '../geometry/figure-bones.js';
+import { FORE_L, FORE_R, HAND_L, HAND_R, SHIN_L, SHIN_R, SHOULDERS, TOE_L, TOE_R } from '../geometry/bodies/figure-bones.js';
 const person = people();
 const world = bone => bone.getWorldPosition(new THREE.Vector3());
 const ground = (x, z) => 0.11 * x + 0.17 * z + 0.023 * Math.sin(z * 6);

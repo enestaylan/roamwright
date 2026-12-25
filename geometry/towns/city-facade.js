@@ -5,7 +5,7 @@
  * @module
  */
 
-import { ROOM, SIDE, SURFACE } from '../city-surface.js';
+import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 import { buildBalcony, buildFireStair } from './city-attachments.js';
 import { hangOnBlank, hangOnFront } from './city-wall-things.js';
 import { LEVEL, addPane, buildCooler, buildWindow } from './city-window.js';
@@ -65,7 +65,7 @@ export function divideFront({ style, dress }, { length, foot, top }) {
 /**
  * A stretch of wall with holes in it, one above no other.
  *
- * @param {import('../city-surface.js').CityFaces} walls What it is added to, its frame and material set.
+ * @param {import('../builder/city-surface.js').CityFaces} walls What it is added to, its frame and material set.
  * @param {number[]} across The stretch's left and right, metres.
  * @param {number[]} up Its foot and top.
  * @param {Array<{ u0: number, u1: number, v0: number, v1: number }>} holes From left to right.

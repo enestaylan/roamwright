@@ -4,7 +4,7 @@
  * and the parcels on either side of a hedge, plant one hedge between them.
  *
  * ```js
- * import { createIrrigatedFields } from 'roamwright/geometry/irrigated-fields.js';
+ * import { createIrrigatedFields } from 'roamwright/geometry/plants/irrigated-fields.js';
  * import { createFieldHedges } from 'roamwright/geometry/land/field-hedges.js';
  * import { createNoise } from 'roamwright/math/numbers/noise.js';
  * import { createHash } from 'roamwright/math/numbers/random.js';

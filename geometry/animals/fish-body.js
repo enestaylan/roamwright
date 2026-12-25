@@ -12,7 +12,7 @@ import { JAW, bodyOf, flankAt, hung, sectionAt } from './fish-sculpt.js';
 import { HideBuilder, eased } from './hide-builder.js';
 import { blend, mottle, shade } from './hide-colours.js';
 import { HIDE, PUPIL } from './hide-tags.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const HALF = 0.5, // a form's measures are halves of the length
   FAR = 0,

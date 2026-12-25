@@ -6,7 +6,7 @@
  */
 
 import { sstep } from '../../math/numbers/scalar.js';
-import { HEAD, NECK } from '../figure-bones.js';
+import { HEAD, NECK } from '../bodies/figure-bones.js';
 import { crowdJoint } from './crowd-weld.js';
 
 const FULL = 255; // a bone's whole share

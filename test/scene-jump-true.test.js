@@ -15,7 +15,7 @@ import {
 } from '../index.js';
 import { horseParts } from '../geometry/animals/animal-horse-body.js';
 import { horseBuild } from '../geometry/animals/horse-breeds.js';
-import { LIE } from '../motion/figure-pose-table.js';
+import { POSE_LIE } from '../motion/bodies/figure-pose-table.js';
 import { CueCursor } from '../runtime/films/cue-cursor.js';
 import { createSceneSeek } from '../runtime/films/scene-seek.js';
 
@@ -394,7 +394,7 @@ function snapshot(w) {
       yaw: a.yaw,
       pose: a.pose,
       fall: a.fall,
-      lie: a.cur?.[LIE] ?? 0,
+      lie: a.cur?.[POSE_LIE] ?? 0,
       hipsY: a.hips?.position?.y ?? 0,
       fwd: [_fwd.x, _fwd.y, _fwd.z],
       up: [_up.x, _up.y, _up.z],

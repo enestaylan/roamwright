@@ -5,7 +5,7 @@ import { HideBuilder } from '../geometry/animals/hide-builder.js';
 import { HIDE } from '../geometry/animals/hide-tags.js';
 import { plateShade, platedBody } from '../geometry/animals/plated-body.js';
 import { mulberry32 } from '../math/numbers/random.js';
-import { createSwarmFlight } from '../motion/flier-swarm-flight.js';
+import { createSwarmFlight } from '../motion/animals/flier-swarm-flight.js';
 import { createRiddenFlierCompany } from '../rendering/animals/flier-company.js';
 import { createFlierShapes, createSwarm } from '../rendering/animals/flier-swarm.js';
 import { createFlock } from '../rendering/animals/flocks.js';

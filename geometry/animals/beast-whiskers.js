@@ -6,7 +6,7 @@
 import { hashNumber } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { cross, unit } from '../../math/numbers/vectors.js';
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 import { reachSkin } from './creature-drape.js';
 
 /** The tag of a stiff hair, a whisker or a lash: it takes the light as hair does and has none of a coat's strands. */
@@ -83,7 +83,7 @@ function whiskerRoots(table, head, field) {
 /**
  * Draws a head's whiskers.
  *
- * @param {import('../builder.js').GB} builder The beast being built.
+ * @param {import('../builder/builder.js').GB} builder The beast being built.
  * @param {number} k The head's length.
  * @param {Whiskers} table
  * @param {(x: number, up: number, along: number) => number[]} head

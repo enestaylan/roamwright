@@ -11,7 +11,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp } from '../../math/numbers/scalar.js';
 import { facePut } from './house-kit-frame.js';
 import { kitSoot } from './house-kit-marks.js';
-import { C, TRS, stick } from '../primitives.js';
+import { C, TRS, stick } from '../builder/primitives.js';
 
 const TIMBER = 0x1b1714, // burnt timber
   ASH = 0x24211e, // the gutted floor under it: ash and fallen char

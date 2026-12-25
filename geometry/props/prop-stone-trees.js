@@ -7,7 +7,7 @@
 
 import { TAU } from '../../math/numbers/scalar.js';
 import { dim } from '../../math/numbers/color.js';
-import { C, TRS, stick } from '../primitives.js';
+import { C, TRS, stick } from '../builder/primitives.js';
 
 /** The stone's tones, banded as the minerals that replaced the wood, and the paler stone of a fresh break (sRGB hex). */
 export const STONE_TREE = Object.freeze({

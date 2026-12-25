@@ -240,8 +240,8 @@ test('lands exactly on a cue and a cut at whole seconds after hundreds of ticks'
 });
 
 test('restarting a cast member restores the opening step, body springs and mount on each rewind', async () => {
-  const { createCastActor } = await import('../motion/cast-actors.js');
-  const { rememberCastMotion } = await import('../motion/cast-rewind.js');
+  const { createCastActor } = await import('../motion/films/cast-actors.js');
+  const { rememberCastMotion } = await import('../motion/films/cast-rewind.js');
   const actor = createCastActor('guard', { look: {} }, {}, 1);
   const horse = { rig: { ph: 0.4, px: null, legs: [{ wx: 0 }], rise: [0, 0] }, s: new Float32Array([1, 2]) };
   actor.mount = { H: horse };
@@ -265,9 +265,9 @@ test('restarting a cast member restores the opening step, body springs and mount
 
 test('an off-screen figure rewinds to the same turn, transform, foot plant and gesture', async () => {
   const { Group, PerspectiveCamera } = await import('three');
-  const { createPoseSpare } = await import('../motion/cast-pose-spare.js');
-  const { createCastActor } = await import('../motion/cast-actors.js');
-  const { rememberCastMotion } = await import('../motion/cast-rewind.js');
+  const { createPoseSpare } = await import('../motion/films/cast-pose-spare.js');
+  const { createCastActor } = await import('../motion/films/cast-actors.js');
+  const { rememberCastMotion } = await import('../motion/films/cast-rewind.js');
   const actor = createCastActor('guard', { look: {} }, { group: new Group() }, 0);
   actor.x = 50;
   actor.group.position.x = 50;
@@ -307,8 +307,8 @@ test('an off-screen figure rewinds to the same turn, transform, foot plant and g
 
 test('replaying a held pose after a rewind rebuilds its world transform even if the last draw showed that pose', async () => {
   const { Group, Scene } = await import('three');
-  const { trackWorldMatrices } = await import('../motion/world-matrices.js');
-  const { rememberCastMotion } = await import('../motion/cast-rewind.js');
+  const { trackWorldMatrices } = await import('../motion/bodies/world-matrices.js');
+  const { rememberCastMotion } = await import('../motion/films/cast-rewind.js');
   const scene = new Scene(),
     group = new Group(),
     hand = new Group();
@@ -328,7 +328,7 @@ test('replaying a held pose after a rewind rebuilds its world transform even if 
 });
 
 test('restaging restores private figure channels and their nested path', async () => {
-  const { bindCastMotion, rememberCastMotion } = await import('../motion/cast-rewind.js');
+  const { bindCastMotion, rememberCastMotion } = await import('../motion/films/cast-rewind.js');
   const actor = { group: { traverse() {}, updateWorldMatrix() {} } },
     pose = { path: { phase: 0.25 }, weight: 0.4 };
   bindCastMotion(actor.group, pose, pose.path);

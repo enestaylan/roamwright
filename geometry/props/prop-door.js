@@ -4,7 +4,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 
 /**
  * The door props, bound to a world's shapes and hash.

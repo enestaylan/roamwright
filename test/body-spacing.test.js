@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createBodySpacing } from '../motion/body-spacing.js';
+import { createBodySpacing } from '../motion/crowds/body-spacing.js';
 
 const body = (x, z, more = {}) => ({
   x,

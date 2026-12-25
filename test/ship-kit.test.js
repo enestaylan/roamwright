@@ -3,13 +3,13 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { createShipKit, createShipMeshes, SHIP_PRESETS } from '../index.js';
 import { oneOf } from '../geometry/ships/ship-kit.js';
-import { assemble } from '../geometry/assemble.js';
+import { assemble } from '../geometry/builder/assemble.js';
 import { anchor } from '../geometry/ships/ship-fittings.js';
 import { shipRecipe } from '../geometry/ships/ship-recipe.js';
 import { HALF_TURN, NOWHERE } from '../geometry/ships/ship-vessel.js';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { createKitFrame } from '../geometry/towns/house-kit-frame.js';
-import { createBuilderFrame } from '../geometry/builder-frame.js';
+import { createBuilderFrame } from '../geometry/builder/builder-frame.js';
 import { shipLines } from '../geometry/ships/ship-lines.js';
 import { createOarBank, MIDSTROKE, loomPoint, oarMatrix, oarPorts, oarPose } from '../geometry/ships/ship-oars.js';
 import { TIMBER_MARKS, TimberBuilder } from '../geometry/ships/ship-timber.js';
@@ -17,9 +17,9 @@ import { YARD_APART, YARD_STOWED } from '../geometry/ships/ship-lateen.js';
 import { along, course, nearestOn, passage, wayThrough } from '../math/plane/ways.js';
 import { createHash, mulberry32 } from '../math/numbers/random.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
-import { hullDimensions, hullPeriods } from '../motion/hull-hydrostatics.js';
-import { createMoorings } from '../motion/moorings.js';
-import { createBoatSailing, openWaterCourse } from '../motion/boat-sailing.js';
+import { hullDimensions, hullPeriods } from '../motion/ships/hull-hydrostatics.js';
+import { createMoorings } from '../motion/ships/moorings.js';
+import { createBoatSailing, openWaterCourse } from '../motion/ships/boat-sailing.js';
 
 test('a split mast pivots at its cut and keeps hull-connected stays separate', () => {
   const kit = createShipKit(),

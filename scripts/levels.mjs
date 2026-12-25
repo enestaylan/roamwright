@@ -77,12 +77,14 @@ function importsOf(file, parse) {
  * @param {(source: string, options: object) => object} o.parse An ESTree parser (`acorn.parse`).
  * @param {string[]} [o.modules=[]] Folders of `root` whose modules say their level: none of them may import upward.
  * @param {string[]} [o.worlds=[]] Folders and modules of `root` that are worlds: they take from the engine what says a need.
- * @returns {{ upward: Map<string, string>, inside: Map<string, string>, past: Map<string, string> }} What is told in the list, and where it stands first.
+ * @returns {{ upward: Map<string, string>, inside: Map<string, string>, past: Map<string, string>, absent: Map<string, string> }} What is told
+ *   in the list, and where it stands first; `absent` are the engine's modules a world names that this engine has not.
  */
 export function levelsPassed({ root, engine, parse, modules = [], worlds = [] }) {
   const upward = new Map(),
     inside = new Map(),
     past = new Map(),
+    absent = new Map(),
     faces = new Map(),
     given = new Map(),
     // what stands straight in one of the folders serves all of it, and the sums of math/ everybody
@@ -110,15 +112,14 @@ export function levelsPassed({ root, engine, parse, modules = [], worlds = [] })
     }
   }
   for (const file of modulesOf(root, worlds))
-    for (const { path, line } of importsOf(file, parse))
-      if (
-        path.startsWith(PACKAGE) &&
-        path.endsWith('.js') &&
-        !path.startsWith(SUMS) &&
-        !face(resolve(root, engine, path.slice(PACKAGE.length))).open
-      )
-        told(inside, path.slice(PACKAGE.length), file, line);
-  return { upward, inside, past };
+    for (const { path, line } of importsOf(file, parse)) {
+      if (!path.startsWith(PACKAGE) || !path.endsWith('.js') || path.startsWith(SUMS)) continue;
+      const name = path.slice(PACKAGE.length),
+        target = resolve(root, engine, name);
+      if (!existsSync(target)) told(absent, name, file, line);
+      else if (!face(target).open) told(inside, name, file, line);
+    }
+  return { upward, inside, past, absent };
 }
 
 const listText = list =>
@@ -138,8 +139,14 @@ const listText = list =>
  */
 export function runLevels({ list: path, args = [], out = console, ...reading }) {
   const file = join(reading.root, path),
-    found = levelsPassed(reading),
+    { absent, ...found } = levelsPassed(reading),
     write = list => writeFileSync(file, listText(list));
+  // a list lowered beside an engine that lacks what the world names (an older one, say) would lose rows that are still true
+  if (absent.size && args.some(arg => arg === '--lower' || arg === '--start')) {
+    for (const [name, place] of absent)
+      out.error(`levels: ${place}: ${name} is not in the engine at ${reading.engine}: the list is left as it is`);
+    return 1;
+  }
   if (args.includes('--start')) {
     if (existsSync(file)) throw new Error(`${path} is there already: it may only shrink (--lower)`);
     write(Object.fromEntries(Object.entries(found).map(([rule, keys]) => [rule, [...keys.keys()].sort()])));

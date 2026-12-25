@@ -1,6 +1,6 @@
 /**
  * A vessel's canvas set to the wind: cloths sewn side by side, reefed and patched, roped round its edges, bellied to leeward and
- * creased where it is hauled out, every point of it tagged with how it moves as the wind fills or fails it (motion/cloth-wind.js).
+ * creased where it is hauled out, every point of it tagged with how it moves as the wind fills or fails it (motion/weather/cloth-wind.js).
  * Used by the rig (ship-rig.js, ship-lateen.js); furled and torn canvas is ship-furled.js's. Bow to -z.
  * @module
  */
@@ -8,8 +8,8 @@ import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { mixed } from '../../math/numbers/vectors.js';
-import { C, stick } from '../primitives.js';
-import { sampleSurface as surf } from '../sampled-surface.js';
+import { C, stick } from '../builder/primitives.js';
+import { sampleSurface as surf } from '../shapes/sampled-surface.js';
 import { sweepRound } from './ship-ropes.js';
 
 /** The colours of a ship's gear: `HEMP` her ropes' (linear), `SPAR` her masts' and yards' where her spec names no other (sRGB hex). */
@@ -78,7 +78,7 @@ export function createShipSails({ hash = createHash() } = {}) {
    * @param {number[]} [cut.reefs=[]] - The v of each reef band.
    * @param {number[]} cut.tone - Linear.
    * @param {number} cut.seed - Shades and patches it.
-   * @param {(u: number, v: number) => number} cut.tag - How the wind moves it there (motion/cloth-wind.js).
+   * @param {(u: number, v: number) => number} cut.tag - How the wind moves it there (motion/weather/cloth-wind.js).
    * @param {boolean} [cut.far] - The light sheet seen from afar.
    */
   function sewnSail(canvasBuilder, at, { cloths, seam, rows: count, reefs = [], tone, seed, tag, far }) {

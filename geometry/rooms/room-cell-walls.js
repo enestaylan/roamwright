@@ -4,7 +4,7 @@
  * a lintel over every open joint where one cell's ceiling stands higher than its neighbour's.
  * @module
  */
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { cellCeiling, cellFloor, createCellPlan } from './room-cells.js';
 import { bar, put } from './room-frame.js';
 

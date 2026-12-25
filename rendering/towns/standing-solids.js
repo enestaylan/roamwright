@@ -1,12 +1,12 @@
 /**
  * What nobody flies into in the spaces of a world: its great rocks and its buildings, each kept in the registry of solids
- * (`motion/keep-out.js`) for as long as its space stands. A rock is taken as filled, by distances baked from its mesh
- * (`motion/solid-field.js`); a building stops a flyer with its own drawn faces (`motion/solid-shell.js`), so its doors, gates and courts are
+ * (`motion/solids/keep-out.js`) for as long as its space stands. A rock is taken as filled, by distances baked from its mesh
+ * (`motion/solids/solid-field.js`); a building stops a flyer with its own drawn faces (`motion/solids/solid-shell.js`), so its doors, gates and courts are
  * open. Walkers have their own walls and floors on all of them.
  *
  * ```js
  * import * as THREE from 'three';
- * import { createKeepOut } from 'roamwright/motion/keep-out.js';
+ * import { createKeepOut } from 'roamwright/motion/solids/keep-out.js';
  * import { createStandingSolids, markSolid } from 'roamwright/rendering/towns/standing-solids.js';
  *
  * const wall = markSolid(new THREE.Mesh(geometry, material));
@@ -20,8 +20,8 @@
  * @need rocks and buildings that nobody flies into, for as long as their space stands
  * @module
  */
-import { bakeSolidField, createSolidField } from '../../motion/solid-field.js';
-import { bakeSolidShell, createSolidShell } from '../../motion/solid-shell.js';
+import { bakeSolidField, createSolidField } from '../../motion/solids/solid-field.js';
+import { bakeSolidShell, createSolidShell } from '../../motion/solids/solid-shell.js';
 import { standsInScene } from '../gpu/stands.js';
 
 const CELL = 3; // metres between two points of a rock's baked distances
@@ -49,7 +49,7 @@ export function facesInWorld(mesh) {
 
 /**
  * Marks a mesh whose faces stop who flies (walls and roofs, a heap of stone or earth) for `keepOutOfMarked`.
- * @param {THREE.Mesh} mesh With the stones among it, where they are drawn apart (`geometry/loose-stones.js`).
+ * @param {THREE.Mesh} mesh With the stones among it, where they are drawn apart (`geometry/stones/loose-stones.js`).
  * @returns {THREE.Mesh} The same.
  */
 export function markSolid(mesh) {

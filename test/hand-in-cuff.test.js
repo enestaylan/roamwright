@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { crowdHead } from '../geometry/people/crowd-head.js';
 import { todaysBodies } from '../geometry/people/crowd-today.js';
-import { BONES, FORE_L, FORE_R, HAND_L, HAND_R, SHOULDERS } from '../geometry/figure-bones.js';
+import { BONES, FORE_L, FORE_R, HAND_L, HAND_R, SHOULDERS } from '../geometry/bodies/figure-bones.js';
 import { personToday } from './posed-people.js';
 
 const buildBody = todaysBodies(),

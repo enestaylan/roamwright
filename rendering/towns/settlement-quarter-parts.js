@@ -3,9 +3,9 @@
  * @module
  */
 
-import { quadParts } from '../../geometry/quad-parts.js';
-import { geometryOf } from '../../geometry/builder.js';
-import { insertPartGroups } from '../../geometry/part-ranges.js';
+import { quadParts } from '../../geometry/meshes/quad-parts.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
+import { insertPartGroups } from '../../geometry/meshes/part-ranges.js';
 
 const PADDED = true;
 const castsShadow = kind => kind !== 'glass' && kind !== 'trim' && kind !== 'stain';

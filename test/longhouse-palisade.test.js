@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mulberry32 } from '../math/numbers/random.js';
-import { GB } from '../geometry/builder.js';
-import { BEEHIVE_STORE, buildBeehiveStore, buildBeehiveStoreRow } from '../geometry/beehive-store.js';
+import { GB } from '../geometry/builder/builder.js';
+import { BEEHIVE_STORE, buildBeehiveStore, buildBeehiveStoreRow } from '../geometry/towns/beehive-store.js';
 import { buildLogPalisade, planVillagePalisade } from '../geometry/towns/fort-parts.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { tellLandHouses } from '../geometry/towns/land-houses.js';
 import { buildLonghouseHearth } from '../geometry/towns/longhouse-hearth.js';
-import { C, createUnitShapes } from '../geometry/primitives.js';
+import { C, createUnitShapes } from '../geometry/builder/primitives.js';
 import { layHamlet } from '../geometry/towns/village-layout.js';
 
 tellLandHouses(['longhouse']);

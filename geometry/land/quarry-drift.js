@@ -1,7 +1,7 @@
 /** A shaped tunnel roof and stone lining for the cuts in a quarry pit. Worker-safe. @module */
 import { sstep } from '../../math/numbers/scalar.js';
-import { defaultFractalNoise } from '../defaults.js';
-import { C } from '../primitives.js';
+import { defaultFractalNoise } from '../builder/defaults.js';
+import { C } from '../builder/primitives.js';
 
 const DRIFT_RING = 1.1, // metres between the rings of a drift's lining, and points over its roof and walls, and across its floor
   DRIFT_ROOF = 16,

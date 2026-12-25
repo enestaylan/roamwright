@@ -4,7 +4,7 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { unitInPlace } from '../../math/numbers/vectors.js';
-import { HEAD, HEAD_BONES } from '../figure-bones.js';
+import { HEAD, HEAD_BONES } from '../bodies/figure-bones.js';
 import { SEEDS, STRAND, drawLock, layLock } from './hair-ribbon.js';
 import { BROW, EYE } from './head-form.js';
 import { along, lidEdge } from './head-mesh.js';

@@ -18,7 +18,7 @@
  */
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { columnRock, jointedEnds } from '../land/column-rock.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const LOOKS = [0.4, 1.3, 2.2]; // metres before a face from where it may be seen, through a break in its neighbour too
 

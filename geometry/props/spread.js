@@ -16,7 +16,7 @@
  */
 import { Matrix4 } from 'three';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
-import { assembleFitted, definePart } from '../assemble.js';
+import { assembleFitted, definePart } from '../builder/assemble.js';
 import { standAt } from './craft.js';
 
 /**

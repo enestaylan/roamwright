@@ -13,9 +13,9 @@
  * @module
  */
 import { Matrix4, Vector3 } from 'three';
-import { KIND, garmentTag } from '../garment-tags.js';
-import { definePart, inFrame, jointAt } from '../assemble.js';
-import { C } from '../primitives.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
+import { definePart, inFrame, jointAt } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { loft } from './figure-sculpt.js';
 import { AS_LAID } from './laid-sheet.js';
 import { dim, softBox } from './soft-bag.js';

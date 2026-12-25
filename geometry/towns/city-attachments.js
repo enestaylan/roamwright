@@ -4,7 +4,7 @@
  * @module
  */
 
-import { ROOM, SIDE } from '../city-surface.js';
+import { ROOM, SIDE } from '../builder/city-surface.js';
 import { LEVEL, addPane } from './city-window.js';
 
 const RAIL_HEIGHT = 1.02; // metres

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mendMapData } from '../geometry/maps/map-check.js';
 import { createMapLand, openGround } from '../geometry/maps/map-land.js';
-import { ringContains } from '../geometry/path-field.js';
+import { ringContains } from '../geometry/ground/path-field.js';
 import { mapBridges, streetStretches } from '../geometry/maps/map-streets.js';
 import { buildMapQuays, riverSurface } from '../geometry/maps/map-works.js';
 

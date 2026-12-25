@@ -4,7 +4,7 @@
  */
 
 import { sstep } from '../../math/numbers/scalar.js';
-import { IRRIGATED_FIELDS } from '../irrigated-fields.js';
+import { IRRIGATED_FIELDS } from './irrigated-fields.js';
 import { BED_PLANTS, BED_SIDES } from './plant-vegetable.js';
 
 /**

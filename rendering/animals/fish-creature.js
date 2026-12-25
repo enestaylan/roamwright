@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { cycleDelta } from '../../math/numbers/periodic.js';
 import { TAU, clamp } from '../../math/numbers/scalar.js';
-import { SWIMS, beatsAt, swimFish } from '../../motion/fish-swim.js';
+import { SWIMS, beatsAt, swimFish } from '../../motion/animals/fish-swim.js';
 import { creatureMaterial, movingHide } from './creature-material.js';
 import { createFishFigure } from './fish-figure.js';
 import { createSmallFish } from './fish-shoal.js';

@@ -7,8 +7,8 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { createHash, mulberry32, pickR as defaultPick } from '../../math/numbers/random.js';
-import { C as defaultColor, TRS as defaultTransform } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { C as defaultColor, TRS as defaultTransform } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 const defaultHash2 = createHash(0);
 const DEFAULT_CAUSEWAY_CLOTHS = [0x6a5a44, 0x7a6a50, 0x8a7a5a, 0x5a4a3a, 0x9a8a6a];

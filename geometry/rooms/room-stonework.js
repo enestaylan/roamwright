@@ -9,8 +9,8 @@ import { dim } from '../../math/numbers/color.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { createHash } from '../../math/numbers/random.js';
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
-import { creasedSheet, rockSheet } from '../creased-sheet.js';
-import { C } from '../primitives.js';
+import { creasedSheet, rockSheet } from '../shapes/creased-sheet.js';
+import { C } from '../builder/primitives.js';
 import { occludeRoom, put } from './room-frame.js';
 
 const JOINT = 0.014; // metres between two blocks

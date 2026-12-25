@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { limbedWork } from '../../geometry/animals/limbed-body.js';
 import { limbedBones } from '../../geometry/animals/limbed-landmarks.js';
 import { wingBones } from '../../geometry/animals/limbed-wing.js';
-import { limbedPose } from '../../motion/limbed-pose.js';
-import { setWing } from '../../motion/wing-beat.js';
+import { limbedPose } from '../../motion/animals/limbed-pose.js';
+import { setWing } from '../../motion/animals/wing-beat.js';
 import { FLOCK_SPAN } from './flocks.js';
 import { createLimbedFigure } from './limbed-figure.js';
 import { posedSkinGeometry } from '../bodies/posed-skin.js';
@@ -20,7 +20,7 @@ const HIGH = 1000; // hip heights over the ground, where its legs have nothing t
  *
  * @param {import('../../geometry/animals/limbed-landmarks.js').LimbedBuild} build The beast as numbers, with a `wing`.
  * @param {object} options
- * @param {import('../../motion/limbed-pose.js').LimbedManner} options.manner How it moves.
+ * @param {import('../../motion/animals/limbed-pose.js').LimbedManner} options.manner How it moves.
  * @param {object} [options.colours] sRGB hex over the build's own.
  * @param {Function} [options.dress] What it wears (`limbedWork`).
  * @param {number} [options.level=0] 0 some hundreds of triangles, 1 about a thousand.

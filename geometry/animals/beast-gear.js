@@ -22,7 +22,7 @@
  * @module
  */
 import { unit } from '../../math/numbers/vectors.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { shade } from './hide-colours.js';
 import { HIDE } from './hide-tags.js';
 import { onSkin } from './on-skin.js';

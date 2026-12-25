@@ -5,9 +5,9 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { HEAD, ROOT } from '../figure-bones.js';
+import { HEAD, ROOT } from '../bodies/figure-bones.js';
 import { armShare } from './body-build.js';
-import { KIND, garmentTag } from '../garment-tags.js';
+import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { addSheet } from './laid-sheet.js';
 import { PART } from './sewn-lines.js';
 

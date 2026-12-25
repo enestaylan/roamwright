@@ -8,7 +8,7 @@
  */
 
 import { createHash } from '../../math/numbers/random.js';
-import { createUnitShapes } from '../primitives.js';
+import { createUnitShapes } from '../builder/primitives.js';
 import { createRoomArcade } from './room-arcade.js';
 import { createRoomBelongings } from './room-belongings.js';
 import { createRoomDome } from './room-dome.js';

@@ -15,8 +15,8 @@
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { acrossAt, beam, frontOf, jointOn, uprightAt, within, woodOf } from './part-stuffs.js';
 
 const IRON = 0x34322f,

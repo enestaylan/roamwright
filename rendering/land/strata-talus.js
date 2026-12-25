@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { SRGB2LIN } from '../../math/numbers/color.js';
-import { TRS } from '../../geometry/primitives.js';
+import { TRS } from '../../geometry/builder/primitives.js';
 
 /** Broken stone weathered grey, in linear light (0.25 read near white in the sun, 0.17 near black). */
 export const TALUS_STONE = [0.22, 0.203, 0.182];
