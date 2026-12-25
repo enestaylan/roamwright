@@ -1,28 +1,31 @@
 /**
  * The stonework along a harbour or a river in a town, as parts: a quay's front with its coping and fenders, a jetty with mooring posts, a bank
- * built up in brick with a walk of planks on piles before it, a bridge of one flat arch. Each has its joint on what people walk on and goes down from there into the water,
+ * built up in brick with a walk of planks on piles before it, a bridge of one flat
+ * arch or on piers. Each has its joint on what people walk on and goes down from there into the water,
  * its front to +z, and is built into a house's site (`houseKit.site`). A whole harbour from a line of data is `createHarbourKit`
  * (harbour-kit.js). Worker-safe.
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { embankment, flatBridge, quayFront, stoneJetty } from 'roamwright/geometry/towns/waterside-parts.js';
+ * import { embankment, flatBridge, pierBridge, quayFront, stoneJetty } from 'roamwright/geometry/towns/waterside-parts.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() });
  * const into = houses.site(houses.kitNew(), { seed: 4 });
  * quayFront(into, { long: 60, open: [[26, 34]] }); // no facing where the jetty meets it
  * stoneJetty(into, { long: 40, wide: 7 });
  * flatBridge(into, { aside: -55, ahead: 14, turn: Math.PI / 2, long: 28, span: 20 });
+ * pierBridge(into, { aside: 40, up: 6, long: 30, climbs: 1.5, piers: [-6, 6] }); // over a dry moat
  * embankment(into, { line: [[-60, 0], [-50, 1], [-40, 0], [-30, 0]] });
  * ```
  *
  * @level part
- * @need a quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge
+ * @need a quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge, a bridge on piers over a moat
  * @module
  */
+import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
+import { groundUnder, placedPart } from '../placed-part.js';
 import { TRS } from '../primitives.js';
 import { paint } from '../stuff.js';
 import { buildSegmentalBridge } from './bridge-masonry.js';
@@ -33,7 +36,8 @@ import { shaded, stoneOf } from './stonework-parts.js';
 
 const DAMP = 0x59564c, // stone that the water reaches
   MOUTH = 0x292521, // the inside of a drain
-  SEAM = 0.015; // metres between two blocks
+  SEAM = 0.015, // metres between two blocks
+  DEEP = 5; // metres a pier goes down where the site does not say how the ground runs
 
 /**
  * The front of a quay along x, its upper edge at the joint and the water ahead of it: blocks of facing before a core, a coping, and timbers down
@@ -266,6 +270,62 @@ export const flatBridge = placedPart(
       ),
     );
     return { solids: own.solid ? walls : [] };
+  },
+);
+
+/**
+ * A slim bridge of stone on piers, along its joint's front as `plankBridge` lies, the middle of its roadway at the joint: level, or climbing from one bank
+ * to the other. It is laid length by length, with a parapet on either side, and its piers go down to whatever the ground does under it. Joints: `ends`,
+ * the front one first, `solids`, its parapets, and `treads`.
+ */
+export const pierBridge = placedPart(
+  'pierBridge',
+  {
+    wide: [5.5, 0.6, 60, 'm'], // parapets and all
+    long: [24, 2, 400, 'm'],
+    climbs: [0, -60, 60, 'm'], // how much higher its front end is than its back
+    deck: [1.1, 0.1, 10, 'm'], // how thick the roadway is
+    piece: [2.6, 0.3, 40, 'm'], // each length of it, about
+    parapet: [1.05, 0, 6, 'm'], // how high; 0 for none
+    parapetThick: [0.5, 0.05, 4, 'm'],
+    piers: [[-4, 4]], // where each stands, metres ahead of the middle
+    pier: [2.2, 0.2, 30, 'm'], // how thick one is along the way
+    pierIn: [0.3, 0, 10, 'm'], // how far it stands in from the sides
+    sunk: [0.5, 0, 40, 'm'], // how far down it goes under the ground
+    stone: [0x80786b],
+    vary: [0.08, 0, 1],
+    stuff: ['stone'],
+    solid: [true],
+  },
+  (into, own) => {
+    const { wide, long, climbs, deck, parapet, parapetThick, pier, pierIn, sunk, vary } = own,
+      chance = mulberry32(own.seed),
+      stone = stoneOf(into, own.stone),
+      tone = () => shaded(stone, vary, chance),
+      grade = climbs / long,
+      count = Math.max(1, Math.round(long / own.piece)),
+      each = long / count,
+      edge = (wide - parapetThick) / 2,
+      groundAt = into.groundAt ? groundUnder(into, { at: own.at ?? new Matrix4(), onGround: true }) : () => -DEEP;
+    inFrame(into, own, () => {
+      const lay = (x, up, z, across, high) =>
+        into[own.stuff].box(x, grade * z + up, z, across, high, each * Math.hypot(1, grade) + 0.01, tone(), 0, -Math.atan(grade));
+      for (let i = 0; i < count; i++) {
+        const z = (i + 0.5) * each - long / 2;
+        lay(0, -deck, z, wide, deck);
+        if (parapet) for (const side of [-1, 1]) lay(side * edge, 0, z, parapetThick, parapet);
+      }
+      for (const z of own.piers) {
+        const head = grade * z - deck + 0.05,
+          foot = Math.min(groundAt(0, z), head) - sunk;
+        into[own.stuff].box(0, foot, z, wide - 2 * pierIn, head - foot, pier, tone());
+      }
+    });
+    return {
+      ends: [1, -1].map(end => uprightJoint(own, [0, (end * climbs) / 2, (end * long) / 2], { wide }, end > 0 ? 0 : Math.PI)),
+      solids: own.solid && parapet ? [-1, 1].map(side => uprightJoint(own, [side * edge, 0, 0], { wide: parapetThick, deep: long })) : [],
+      treads: [uprightJoint(own, [0, 0, 0], { wide: wide - 2 * parapetThick, deep: long, slope: grade })],
+    };
   },
 );
 
