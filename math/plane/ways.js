@@ -1,6 +1,6 @@
 /**
  * Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two
- * places), the point and heading at so many metres along one, and places by turns on either side of a line. Pure arithmetic in metres on the ground plane, [x, z].
+ * places), the point and heading at so many metres along one, places by turns on either side of a line, and a line read as a graph. Pure arithmetic in metres on the ground plane, [x, z].
  * @module
  */
 import { lerp } from '../numbers/scalar.js';
@@ -148,5 +148,19 @@ function sideBySide(points, { first, step, side = 1 }) {
   }
   return places;
 }
+/**
+ * A line read as a graph: its second number where its first is `x`, straight between its points and level beyond its ends. Where a shore, a quay or a
+ * roof's edge lies as one goes along it.
+ * @param {number[][]} points - [x, z] points, x rising.
+ * @param {number} x
+ * @returns {number}
+ */
+function lineAt(points, x) {
+  if (x <= points[0][0]) return points[0][1];
+  const next = points.findIndex(([at]) => x <= at);
+  if (next < 0) return points[points.length - 1][1];
+  const [[ax, az], [bx, bz]] = [points[next - 1], points[next]];
+  return lerp(az, bz, (x - ax) / (bx - ax));
+}
 
-export { along, course, nearestOn, passage, pointOfRow, sideBySide, wayThrough };
+export { along, course, lineAt, nearestOn, passage, pointOfRow, sideBySide, wayThrough };

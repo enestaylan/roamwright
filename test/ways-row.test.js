@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pointOfRow, sideBySide } from '../math/plane/ways.js';
+import { lineAt, pointOfRow, sideBySide } from '../math/plane/ways.js';
 
 const crest = [
   [0, 0, 7],
@@ -41,4 +41,16 @@ test('places come by turns on either side of a line, and go on by turns past its
     [-1, 0],
   ]);
   assert.equal(sideBySide(line, { first: 5, step: 10, side: -1 })[0].outZ, -1);
+});
+
+test('a line read as a graph is straight between its points and level beyond its ends', () => {
+  const shore = [
+    [-10, -4],
+    [0, 0],
+    [20, 10],
+  ];
+  assert.deepEqual(
+    [-50, -10, -5, 0, 5, 20, 90].map(x => lineAt(shore, x) + 0),
+    [-4, -4, -2, 0, 2.5, 10, 10],
+  );
 });
