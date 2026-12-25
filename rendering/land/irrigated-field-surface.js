@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { SRGB2LIN } from '../../math/numbers/color.js';
 import { IRRIGATED_FIELDS } from '../../geometry/plants/irrigated-fields.js';
 import { fieldSurfaceGLSL } from './field-surface.js';
-import { glslFloat } from '../gpu/glsl-literal.js';
+import { glslFloat, vec3Expr } from '../gpu/glsl-literal.js';
 import { worldNoiseGLSL } from '../materials/world-noise-glsl.js';
 
 /**
@@ -62,8 +62,8 @@ const defaultTone = (use, k) => flat(DEFAULT_IRRIGATED_TONES[use] ?? DEFAULT_IRR
  * @param {number} [options.worldSeed=0] - The world's seed, which its hash adds to every sample (the shader's hash must match it).
  * @param {number} [options.riverFields=600] - Metres from a river within which its fields are looked for (the slope map holds the
  *   distance as a share of it).
- * @param {(use: string, k: number) => string} [options.tone] - A use's colour as the ground carries it from afar, `k` times as
- *   bright, as a GLSL `vec3` in linear light.
+ * @param {(use: string, k: number) => number[] | string} [options.tone] - A use's colour as the ground carries it from afar, `k` times as
+ *   bright, in linear light: three numbers, or a GLSL `vec3`.
  * @param {number[]} [options.earth] - The plain's dry earth, sRGB: the bunds are trodden pale, the dug bank dark.
  * @param {number[]} [options.weeds] - The weeds along a canal's verge, sRGB.
  * @param {number[]} [options.canal] - A canal's water, sRGB.
@@ -88,7 +88,7 @@ export function createIrrigatedFieldSurface({
   cities: CITIES = 4,
   worldSeed: WORLD_SEED = 0,
   riverFields: RIVER_FIELDS = 600,
-  tone = defaultTone,
+  tone: toneOf = defaultTone,
   earth = [178, 154, 118],
   weeds = [108, 122, 68],
   canal = [68, 92, 96],
@@ -99,6 +99,7 @@ export function createIrrigatedFieldSurface({
   surface = {},
   prepareGrain = '',
 } = {}) {
+  const tone = (use, k) => vec3Expr(toneOf(use, k));
   const {
     from: FROM,
     reach: REACH,

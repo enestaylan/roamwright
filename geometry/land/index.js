@@ -1,5 +1,6 @@
 /** The ground and what lies on it: heights, water, coast, rock and ice: what `roamwright` gives of them. @module */
 
+export { HORIZON_SUN_FRAGMENT_PARS, HORIZON_SUN_VERTEX, HORIZON_SUN_VERTEX_PARS } from './horizon-angles.js';
 export { buildChunkArrays, buildFineChunkArrays, chunkShapeError } from './terrain-chunk-arrays.js';
 export { heldAlong, RIVER_HOLDS } from './held-lines.js';
 export { createLand } from './land.js';
