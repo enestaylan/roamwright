@@ -61,11 +61,13 @@ export const stoneLine = definePart(
     mossy: [0.35, 0, 1],
     cobbles: [0, 0, 60], // how many small ones lie about each metre of it
     cobble: [[0x69713c, 0xb44d37]], // their colours, taken by chance
+    small: [0.2, 0.02, 4, 'm'], // how wide the largest of them is
+    flat: [0.4, 0.05, 1.5], // how high one stands, times its width
     spread: [0.6, 0, 20, 'm'], // how far to its sides they lie
     groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
   },
   (into, own) => {
-    const { points, from, to, head, apart, high, uneven, cobbles, cobble, spread, detail } = own,
+    const { points, from, to, head, apart, high, uneven, cobbles, cobble, small, flat, spread, detail } = own,
       chance = mulberry32(own.seed),
       under = underOf(own),
       run = runOf(points),
@@ -98,8 +100,10 @@ export const stoneLine = definePart(
       const [cx, cz, yaw] = run.at(chance() * run.long),
         off = (chance() - 0.5) * 2 * spread,
         [x, z] = [cx + Math.cos(yaw) * off, cz - Math.sin(yaw) * off];
+      const wide = small * (0.3 + 0.7 * chance());
       lay(x, z, chance() * TAU, {
-        wide: 0.06 + 0.16 * chance(),
+        wide,
+        high: wide * flat,
         stone: cobble[Math.floor(chance() * cobble.length)],
         made: 'field',
         detail: 2,

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GeometryBuilder } from '../geometry/builder.js';
 import { hoopTent } from '../geometry/props/hoop-tent.js';
+import { rootPlate } from '../geometry/props/growth-parts.js';
 import { dryWall, stoneLine, stoneVein } from '../geometry/props/laid-stones.js';
 import { bentLimbs, slungThreads } from '../geometry/props/line-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
@@ -60,6 +61,16 @@ test('a tent on hoops stands as high as it is told, lower when it has come down,
   assert.ok(fallen.box.max.y < 1);
   assert.ok(burnt.corners < whole.corners);
   assert.ok(Math.abs(whole.joints.door.at.elements[14] - 2) < 0.01);
+});
+
+test('the plate of a fallen tree is of earth, with lumps and thin roots on its face', () => {
+  const into = { wood: new GeometryBuilder(), rock: new GeometryBuilder() };
+  rootPlate(into, { wide: 4, thick: 0.6, clods: 30, strands: 8 });
+  const earth = into.rock.build(),
+    roots = into.wood.build();
+  earth.computeBoundingBox();
+  assert.ok(earth.boundingBox.max.x > 1.6 && earth.boundingBox.max.z > 0.5, 'as wide as it is told, square to its front');
+  assert.ok(roots.attributes.position.count > 100);
 });
 
 test('stones by the dozen are as many as they are told to be', () => {
