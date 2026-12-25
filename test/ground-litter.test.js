@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { footfalls, layFootprints, lipStones, strewGrit } from '../geometry/ground-litter.js';
+import { footfalls, layFootprints, layHoofprints, lipStones, strewGrit } from '../geometry/ground-litter.js';
 import { potsherd } from '../geometry/potsherd.js';
 import { hewnFace, rockCleft } from '../geometry/land/rock-cleft.js';
 import { createUnitShapes } from '../geometry/primitives.js';
@@ -111,4 +111,17 @@ test('a bare foot leaves its toes, the great one on the inner side of each', () 
     assert.ok(Math.abs(great[0]) < Math.abs(small[0]), 'the great toe lies nearer the middle of the way');
     assert.ok(great[1] > heel[1], 'ahead of the heel');
   }
+});
+
+test('a gallop leaves four open shoes to a stride, on both sides of its line', () => {
+  const given = [],
+    count = layHoofprints({ add: (shape, color, at) => given.push(at.clone()) }, { shape: null, line: [[0, 0], [0, 17.5]], ground: () => 2 }), // prettier-ignore
+    places = given.map(({ elements }) => [elements[12], elements[13], elements[14]]);
+  assert.equal(count, 16);
+  assert.equal(given.length, 16 * 7);
+  assert.ok(places.every(([x, y, z]) => Math.abs(x) < 0.5 && y === 2 && z > -0.2 && z < 17.7));
+  assert.ok(places.some(([x]) => x > 0.25) && places.some(([x]) => x < -0.25));
+  // the shoe is open behind: nothing of the first lies straight behind its middle
+  const first = places.slice(0, 7);
+  assert.ok(Math.max(...first.map(([, , z]) => z)) > -Math.min(...first.map(([, , z]) => z)));
 });

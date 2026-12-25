@@ -1,5 +1,5 @@
 /**
- * What lies loose on open ground, laid piece by piece on whatever shape the ground has: the prints of those who walked over it, grit and cinders,
+ * What lies loose on open ground, laid piece by piece on whatever shape the ground has: the prints of those who walked or rode over it, grit and cinders,
  * and the broken slabs round the lip of a hole. Each is given to a sink with `add(geometry, color, matrix)`: a builder, or the instances of
  * `createRemains` (`geometry/props/remains.js`), which draw thousands of them as one.
  *
@@ -17,11 +17,12 @@
  * ```
  *
  * @level part
- * @need footprints in dust, ash or snow; grit and cinders over a plain; the broken edge of a hole
+ * @need footprints or a horse's hoofprints in dust, ash or snow; grit and cinders over a plain; the broken edge of a hole
  * @module
  */
 import { mulberry32 } from '../math/numbers/random.js';
 import { TAU } from '../math/numbers/scalar.js';
+import { along, wayThrough } from '../math/plane/ways.js';
 import { C, TRS } from './primitives.js';
 
 const withinArea =
@@ -170,6 +171,58 @@ export function layFootprints(sink, { shape, line, ground, long = 0.28, bare = f
     }
   }
   return falls.length;
+}
+
+// Where the four feet of a horse at a gallop strike in one stride: how far on, as a share of it, and on which side of its line.
+const GALLOP = [
+    [0, -1],
+    [0.09, 1],
+    [0.31, -1],
+    [0.42, 1],
+  ],
+  SHOE = 7, // marks to the edge of one shoe
+  SHOE_ARC = 0.62; // radians from one to the next
+
+/**
+ * Lays the prints of a shod horse that went by at a gallop: the dark edge of each shoe, open behind.
+ *
+ * @param {{ add: Function }} sink
+ * @param {object} options Metres.
+ * @param {import('three').BufferGeometry} options.shape A ball a metre across.
+ * @param {number[][]} options.line The way, `[x, z]`.
+ * @param {(x: number, z: number) => number} options.ground The height of the ground.
+ * @param {number} [options.stride=4.4] From where a foot strikes to where it strikes again.
+ * @param {number} [options.apart=0.56] From the left feet's track to the right ones'.
+ * @param {number} [options.wide=0.2] Across a shoe.
+ * @param {number} [options.high=0.024] How thick each mark lies.
+ * @param {number} [options.color=0x544842]
+ * @param {number} [options.seed=1]
+ * @returns {number} How many prints it left.
+ */
+export function layHoofprints(
+  sink,
+  { shape, line, ground, stride = 4.4, apart = 0.56, wide = 0.2, high = 0.024, color = 0x544842, seed = 1 },
+) {
+  const chance = mulberry32(seed),
+    way = wayThrough(line),
+    at = {};
+  let count = 0;
+  for (let gone = 0; gone < way.length; gone += stride)
+    for (const [on, side] of GALLOP) {
+      const far = gone + on * stride;
+      if (far > way.length) continue;
+      along(way, far, at);
+      const turn = Math.atan2(at.dx, at.dz),
+        aside = (side * apart) / 2 + (chance() - 0.5) * 0.08,
+        [x, z] = [at.x + Math.cos(turn) * aside, at.z - Math.sin(turn) * aside];
+      for (let i = 0; i < SHOE; i++) {
+        const angle = turn + (i - (SHOE - 1) / 2) * SHOE_ARC,
+          [px, pz] = [x + (Math.sin(angle) * wide) / 2, z + (Math.cos(angle) * wide) / 2];
+        sink.add(shape, C(color, 0.15, chance), TRS(px, ground(px, pz), pz, wide * 0.39, high, wide * 0.25, angle));
+      }
+      count++;
+    }
+  return count;
 }
 
 /**

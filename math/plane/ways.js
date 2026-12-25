@@ -162,5 +162,18 @@ function lineAt(points, x) {
   const [[ax, az], [bx, bz]] = [points[next - 1], points[next]];
   return lerp(az, bz, (x - ax) / (bx - ax));
 }
+/**
+ * The points of a ring round a place, from its +z side towards +x: a line to go round an island by, or to stand things on round a hollow.
+ * @param {number | [number, number]} reach - Metres from its middle: all round, or along x and along z.
+ * @param {{ x?: number, z?: number, count?: number }} [o] - Its middle, and how many points it has (48).
+ * @returns {number[][]} [x, z] points, the first not said again at the end.
+ */
+function ringPoints(reach, { x = 0, z = 0, count = 48 } = {}) {
+  const [alongX, alongZ] = typeof reach === 'number' ? [reach, reach] : reach;
+  return Array.from({ length: count }, (_, i) => {
+    const angle = (i / count) * 2 * Math.PI;
+    return [x + alongX * Math.sin(angle), z + alongZ * Math.cos(angle)];
+  });
+}
 
-export { along, course, lineAt, nearestOn, passage, pointOfRow, sideBySide, wayThrough };
+export { along, course, lineAt, nearestOn, passage, pointOfRow, ringPoints, sideBySide, wayThrough };
