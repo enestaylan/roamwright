@@ -192,7 +192,7 @@ export function shieldHead(
             return at(u, v, height(u, v));
           }),
         ),
-        { flip, color: (r, c, p) => color(back(r), p), hide: () => hide, bones: () => [bone, 0, 1] },
+        { flip, color: (r, c, point) => color(back(r), point), hide: () => hide, bones: () => [bone, 0, 1] },
       );
     },
     grain = (from, to, fine, [x, y, z]) => lerp(from, to, mottle((x * fine) / scale, (y * fine) / scale, (z * fine) / scale)),
@@ -203,9 +203,9 @@ export function shieldHead(
     hide: shell,
     across: 72,
     along: 44,
-    color(v, p) {
-      const [x, , z] = p,
-        base = blend(tones.armour, tones.weed, 0.75 * sstep(0.42, 0.72, grain(0, 1, 0.6, p)));
+    color(v, place) {
+      const [x, , z] = place,
+        base = blend(tones.armour, tones.weed, 0.75 * sstep(0.42, 0.72, grain(0, 1, 0.6, place)));
       // the lip is worn to the colour of horn, and pale scars run back from it
       return shade(
         blend(
@@ -213,7 +213,7 @@ export function shieldHead(
           tones.worn,
           Math.max(0.6 * sstep(0.1, 0.01, v), 0.3 * sstep(0.68, 0.84, mottle((x * 5) / scale, 3, (z * 0.5) / scale))),
         ),
-        grain(0.66, 1.34, 2.3, p),
+        grain(0.66, 1.34, 2.3, place),
       );
     },
   });
