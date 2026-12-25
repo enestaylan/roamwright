@@ -43,6 +43,9 @@ export const SCENE_SCREEN_CSS = `
   color: ${themed('text')};
   font-family: ${themed('font')};
 }
+.sc-root * {
+  box-sizing: border-box;
+}
 /* where the scene comes from, over the picture for the whole of it, clear of the button that leaves it: no bar behind it, its shadow keeps it
    legible on a bright sky */
 .sc-source {
