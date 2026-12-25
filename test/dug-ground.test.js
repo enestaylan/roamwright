@@ -88,6 +88,18 @@ test('grass and an ants nest keep to the slope they are on', () => {
   near(placeOf(nest.joints.mouth)[1], slope(6, 2) + 0.2, 0.08, 'its mouth');
 });
 
+test('a flower is as broad as its petals are told, whatever the height of the grass', () => {
+  // all of them stand on one spot, so how far out they reach is their blades' reach or their petals'
+  const reach = petal =>
+    Math.max(
+      ...made(into => sward(into, { wide: 0.02, count: 6, high: 0.05, full: 0.1, flowers: 1, petal })).places.map(([x, , z]) =>
+        Math.hypot(x, z),
+      ),
+    );
+  assert.ok(reach(0.2) > 0.19 && reach(0.2) < 0.23);
+  assert.ok(reach(null) < 0.05);
+});
+
 test('a grave left to itself is grown over, and swept bare where its growth is left out', () => {
   const drawn = told => {
     const into = new GB();

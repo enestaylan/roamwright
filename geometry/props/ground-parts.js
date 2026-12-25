@@ -39,6 +39,7 @@ export const sward = definePart(
     grass: [[0x7a8048, 0x8a8a50, 0x6a7440, 0x949058]], // a colour, or a list of them
     flowers: [0, 0, 1], // the share of them that is in flower
     flower: [[0xc8b84a, 0xd8d0b8, 0x9a4a3a, 0x8a7aa0]],
+    petal: [null, 0.002, 1, 'm'], // how long one is, from the flower's heart to its tip; a sixth of the tufts' height, if not said
     mottled: [0.08, 0, 0.5],
     groundAt: [null], // the ground's height by place, `(x, z) => y`, in the frame the whole is built in: `at` counts for it. Level if not said
   },
@@ -82,7 +83,7 @@ export const sward = definePart(
         writeShared(builder, corners, triangles, C(pickR(chance, grasses), mottled, chance));
         const blooms = chance() < flowers,
           dye = C(pickR(chance, dyes), mottled, chance);
-        if (blooms) bloom(builder, [x + reach * 0.3, y, z], tall * 1.15, high * 0.17, detail, dye);
+        if (blooms) bloom(builder, [x + reach * 0.3, y, z], tall * 1.15, own.petal ?? high * 0.17, detail, dye);
       }
     });
     return {};
