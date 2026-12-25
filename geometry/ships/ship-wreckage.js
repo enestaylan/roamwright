@@ -14,7 +14,7 @@ const SPLINTERS = 5, // the long shreds a timber breaks off in
 /**
  * One loose timber from a wreck.
  *
- * @param {import('../builder.js').GB} builder - A timber builder, or any other.
+ * @param {import('../builder/builder.js').GB} builder - A timber builder, or any other.
  * @param {number[]} from - The middle of one end, metres.
  * @param {number[]} to - The other end, where it broke.
  * @param {object} timber

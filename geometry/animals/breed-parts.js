@@ -6,7 +6,7 @@
  * import * as THREE from 'three';
  * import { beastPart } from 'roamwright/geometry/animals/breed-parts.js';
  * import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
- * import { geometryOf } from 'roamwright/geometry/builder.js';
+ * import { geometryOf } from 'roamwright/geometry/builder/builder.js';
  *
  * const horn = new THREE.Mesh(geometryOf(beastPart('goat', 'horn')), creatureMaterial());
  * ```
@@ -16,7 +16,7 @@
  * @module
  */
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
-import { BONE } from '../../motion/quadruped.js';
+import { BONE } from '../../motion/animals/quadruped.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { NO_ANIMAL_OPTIONS } from './animal-options.js';
 import { breedKind } from './breeds.js';

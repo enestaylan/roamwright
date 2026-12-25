@@ -23,10 +23,10 @@
  * @module
  */
 import { Group } from 'three';
-import { GeometryBuilder } from '../../geometry/builder.js';
+import { GeometryBuilder } from '../../geometry/builder/builder.js';
 import { buildGroup } from '../../geometry/props/thing-group.js';
-import { poseAmong } from '../../motion/set-motion.js';
-import { createTopple } from '../../motion/topple.js';
+import { poseAmong } from '../../motion/machines/set-motion.js';
+import { createTopple } from '../../motion/physics/topple.js';
 
 const WAYS = ['x', 'y', 'z', 'turn', 'tip', 'roll'];
 

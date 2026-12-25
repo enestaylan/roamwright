@@ -342,7 +342,7 @@ button:hover,
 .player.seeking .spb-knob {
   opacity: 0.6;
 }
-/* while the visitor goes about (motion/walk-and-fly.js) only the keys stay of the caption */
+/* while the visitor goes about (motion/visitor/walk-and-fly.js) only the keys stay of the caption */
 .caption .kg-keys {
   margin-top: 0.55rem;
   text-shadow: 0 1px 4px #091718b5;

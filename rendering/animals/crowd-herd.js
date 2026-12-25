@@ -17,17 +17,17 @@
 
 import * as THREE from 'three';
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';
-import { geometryOf, releaseArray } from '../../geometry/builder.js';
+import { geometryOf, releaseArray } from '../../geometry/builder/builder.js';
 import { horseCoats } from '../../geometry/animals/animal-horse-coat.js';
 import { cattleCoats } from '../../geometry/animals/cattle-body.js';
 import { familyOf } from '../../geometry/animals/creature-names.js';
 import { HOOFED, breedIn } from '../../geometry/animals/breed-families.js';
-import { placeAt } from '../../geometry/placement.js';
-import { HERD_WALK_SPEED } from '../../motion/crowd-herd.js';
+import { placeAt } from '../../geometry/builder/placement.js';
+import { HERD_WALK_SPEED } from '../../motion/herds/crowd-herd.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { kindsOf } from '../../runtime/kinds/kinds.js';
-import { herdStep, layStep, stepOn } from '../../motion/herd-step.js';
-import { PoseMix } from '../../motion/pose-mix.js';
+import { herdStep, layStep, stepOn } from '../../motion/herds/herd-step.js';
+import { PoseMix } from '../../motion/bodies/pose-mix.js';
 import { updateInstanceMirrorBox } from '../mirrors/planar-water-fit.js';
 import { bindPoseTable, poseTableMaterials, PosedInstances } from '../bodies/pose-table.js';
 import { sendPlacedInstances } from '../mirrors/mirror-bounds.js';
@@ -39,7 +39,7 @@ const MOMENTS = 12; // of a stride, cast; what is shown goes on a curve between 
 const NEAR_ONLY = [{ skin: 0, cell: 0, from: 0 }];
 /**
  * How a herd of horses is drawn, for `herdLook`: the few beside the visitor with every hair, and ever lighter skins beyond; at a halt they
- * graze, or lie down where their round says so (`restLying` of motion/crowd-herd.js).
+ * graze, or lie down where their round says so (`restLying` of motion/herds/crowd-herd.js).
  */
 export const HORSE_HERD = Object.freeze({
   levels: [

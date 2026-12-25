@@ -15,8 +15,8 @@
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 import { createShipHead } from './ship-head.js';
 import { buildOutrigger } from './ship-outrigger.js';
 import { createShipPlanking } from './ship-planking.js';

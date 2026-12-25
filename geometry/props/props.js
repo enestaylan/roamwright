@@ -6,7 +6,7 @@
  * @module
  */
 
-import { createSculptor } from '../sculpt.js';
+import { createSculptor } from '../shapes/sculpt.js';
 import { createBattlefieldProps } from './prop-battlefield.js';
 import { createCampProps } from './prop-camp.js';
 import { createDoorProps } from './prop-door.js';

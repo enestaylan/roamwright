@@ -95,7 +95,7 @@ export const isSceneSeat = seat => typeof seat === 'number' || (!!seat && typeof
  *   (the feet set on a throne's footstool), a robe gathered over a backed chair, legs crossed on the seat, and a worn blade held
  *   drawn, point down by the right knee (`true`) or in both fists between the feet (`'both'`).
  * @param {string} space Id of the space the seat stands in; the pose leaves the seat out anywhere else.
- * @returns {object} The seat, as `motion/figure-seat.js` reads it.
+ * @returns {object} The seat, as `motion/people/figure-seat.js` reads it.
  */
 export const sceneSeat = (seat, space) =>
   typeof seat === 'number'

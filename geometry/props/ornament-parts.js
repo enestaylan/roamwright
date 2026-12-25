@@ -11,8 +11,8 @@
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C, TRS, defaultUnitShapes } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 import { within } from './craft.js';
 
 /** Half a sun rising from a rail as broad as what it stands on, every other ray long. */

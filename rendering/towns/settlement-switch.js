@@ -6,7 +6,7 @@
  * @module
  */
 
-import { createViewerRest } from '../../motion/viewer-rest.js';
+import { createViewerRest } from '../../motion/visitor/viewer-rest.js';
 
 /** Metres either side of a settlement's range within which its version is kept as it is. */
 export const SWITCH_MARGIN = 40;

@@ -4,11 +4,11 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { HANGS, garmentTag } from '../garment-tags.js';
-import { C, TRS, plainUnitShapes } from '../primitives.js';
+import { HANGS, garmentTag } from '../bodies/garment-tags.js';
+import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { loft, triangle } from './figure-sculpt.js';
 import { SMOOTH } from './cloth-folds.js';
-import { ARM_L, ARM_R, CAPE_L, CAPE_R } from '../figure-bones.js';
+import { ARM_L, ARM_R, CAPE_L, CAPE_R } from '../bodies/figure-bones.js';
 import { BELT_Y } from './figure-trunk.js';
 import { rotted, skirt, tatter } from './figure-skirts.js';
 

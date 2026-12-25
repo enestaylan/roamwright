@@ -30,7 +30,7 @@ import { ursineHead } from './ursine-head.js';
  * @property {(p: object) => import('./beast-skull.js').BeastHead} head
  * @property {(A: object, p: object) => number[][]} tail
  * @property {(A: object, p: object) => number} belly How far its belly is from the ground, in withers heights.
- * @property {object} habits How its legs go, and its gaits (motion/quadruped.js).
+ * @property {object} habits How its legs go, and its gaits (motion/animals/quadruped.js).
  * @property {(p: object) => boolean} [parted] Whether its marks have edges to be drawn hair by hair.
  * @property {(A: object, p: object) => (hind: boolean) => object[]} claws
  * @property {Function} marks @property {(p: object) => object} skin @property {(p: object) => Function} growth Its coat (beast-coat.js).

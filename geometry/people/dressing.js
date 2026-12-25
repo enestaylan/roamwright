@@ -6,8 +6,8 @@
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';
-import { HANGS, KIND, garmentTag } from '../garment-tags.js';
-import { C } from '../primitives.js';
+import { HANGS, KIND, garmentTag } from '../bodies/garment-tags.js';
+import { C } from '../builder/primitives.js';
 import { armShare } from './body-build.js';
 import { addSoles } from './boot-soles.js';
 import { addButtons, addClasp, addLocks, addStuds } from './garment-fittings.js';

@@ -5,8 +5,8 @@
 'use strict';
 
 const { BURST_SPEEDS } = require('../rendering/effects/particle-bursts.js');
-const { FALL_STARTS } = require('../motion/fall-acting.js');
-const { MOUNT_ACTIONS } = require('../motion/mount-actions.js');
+const { FALL_STARTS } = require('../motion/people/fall-acting.js');
+const { MOUNT_ACTIONS } = require('../motion/people/mount-actions.js');
 const { lintShots } = require('./scene-lint-shots.cjs');
 const { lintNames, nearestName } = require('./scene-names.cjs');
 

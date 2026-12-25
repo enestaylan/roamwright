@@ -88,7 +88,6 @@ test('verifyPublishedSite accepts clean minified publish output and rejects leak
   assert.throws(() => verifyPublishedSite(root, compressed), /non-publish file/);
   await rm(join(sub, 'version.json.br'));
   await rm(join(app, 'main.js.br'));
-  await rm(join(app, 'main.js.gz'));
 
   await writeFile(join(sub, 'index.html'), '<link rel="modulepreload" href="./three-r187/three.module.min.js">');
   assert.throws(() => verifyPublishedSite(root, opts), /loads three.module.min.js/);

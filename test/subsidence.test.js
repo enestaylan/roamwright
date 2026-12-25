@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GB } from '../geometry/builder.js';
-import { C, createUnitShapes } from '../geometry/primitives.js';
+import { GB } from '../geometry/builder/builder.js';
+import { C, createUnitShapes } from '../geometry/builder/primitives.js';
 import { addRoundTower } from '../geometry/towns/fort-parts.js';
 import { SUBSIDENCE_DEFAULTS, buildSubsidence, settleBuilder, settlePoint, subsidenceRotation } from '../geometry/land/subsidence.js';
 

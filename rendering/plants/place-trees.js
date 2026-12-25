@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { TRS } from '../../geometry/primitives.js';
+import { TRS } from '../../geometry/builder/primitives.js';
 import { TREE_NUMBERS } from '../../geometry/maps/map-woods.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';

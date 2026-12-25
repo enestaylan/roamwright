@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { partsGeometry } from '../geometry/plants/foliage.js';
-import { lighterTwin } from '../geometry/geometry-view.js';
+import { lighterTwin } from '../geometry/meshes/geometry-view.js';
 import { growFallen, growStump } from '../geometry/plants/tree-deadwood.js';
 import { growTree } from '../geometry/plants/tree-grow.js';
 import { OAK, SPRUCE } from '../geometry/plants/tree-species.js';

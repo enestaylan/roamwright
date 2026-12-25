@@ -23,7 +23,7 @@
  * @need furniture and small things on a stage, from a list, with what stops a visitor
  * @module
  */
-import { standingGround } from '../standing-ground.js';
+import { standingGround } from '../ground/standing-ground.js';
 import { standing } from './craft.js';
 import { buildThing } from './thing-kinds.js';
 

@@ -4,7 +4,7 @@
  *
  * ```js
  * import { createHouseKit, createUnitShapes } from 'roamwright';
- * import { createWind } from 'roamwright/motion/wind.js';
+ * import { createWind } from 'roamwright/motion/weather/wind.js';
  * import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
  * import { createHouseMovers } from 'roamwright/rendering/towns/house-movers.js';
  *

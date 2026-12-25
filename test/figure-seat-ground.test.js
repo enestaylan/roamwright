@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createFigureSeat } from '../motion/figure-seat.js';
+import { createFigureSeat } from '../motion/people/figure-seat.js';
 
 // A slope falling away along +z (the way a figure of yaw 0 faces) by `fall` metres a metre.
 const slope = fall => (x, z) => -fall * z;

@@ -4,7 +4,7 @@
  */
 
 import { Vector3 } from 'three';
-import { triangle } from '../sculpt.js';
+import { triangle } from '../shapes/sculpt.js';
 import { dim } from '../../math/numbers/color.js';
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';
 
@@ -18,7 +18,7 @@ const alongRim = new Vector3(),
 /**
  * Model a pinna around the sampled ear root. Height is the head's origin in the builder's frame, in metres.
  *
- * @param {import('../builder.js').GB} body The figure's builder.
+ * @param {import('../builder/builder.js').GB} body The figure's builder.
  * @param {-1 | 1} side Left or right.
  * @param {object} options
  * @param {number[]} options.skin Linear colour.

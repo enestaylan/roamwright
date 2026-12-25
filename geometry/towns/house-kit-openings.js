@@ -7,9 +7,9 @@
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { leafSpray } from './house-kit-doorstep.js';
-import { shopAwning } from '../hung-cloth.js';
+import { shopAwning } from '../cloth/hung-cloth.js';
 import { BARREL, buildFrom } from '../props/barrel-kind.js';
 import { kitStain } from './house-kit-marks.js';
 import { DRESS_SALT as SALT } from './window-dress.js';

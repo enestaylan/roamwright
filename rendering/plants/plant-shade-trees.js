@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { TRS } from '../../geometry/primitives.js';
-import { instancedTwin } from '../../geometry/instances.js';
+import { TRS } from '../../geometry/builder/primitives.js';
+import { instancedTwin } from '../../geometry/builder/instances.js';
 
 const CELL = 120; // metres: trees are drawn in squares of this size, so those off screen are skipped and far ones take their light version
 

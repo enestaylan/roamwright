@@ -5,7 +5,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { uploadedBufferOf } from '../../geometry/geometry-view.js';
+import { uploadedBufferOf } from '../../geometry/meshes/geometry-view.js';
 import { growSightBvh } from '../../math/light/sight-bvh.js';
 import { isFarForm, standingCopies, standsUnseen } from '../../runtime/frames/detail-forms.js';
 import { readBack } from '../gpu/buffer-read-back.js';

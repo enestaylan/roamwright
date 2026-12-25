@@ -5,8 +5,8 @@
  */
 
 import { TAU } from '../../math/numbers/scalar.js';
-import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../primitives.js';
-import { gravelStone } from '../stones.js';
+import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../builder/primitives.js';
+import { gravelStone } from '../stones/stones.js';
 
 /**
  * Default tone and weathering settings for heaped fallen masonry built by {@link buildRubbleHeap}.
@@ -58,7 +58,7 @@ function weatheredTone(hue, random, course, cfg, color) {
  * rough stone lumps, and clusters of smaller stone chips, piled higher toward the middle and half-sunk
  * into the ground.
  *
- * @param {Pick<import('../builder.js').GB, 'box' | 'add'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box' | 'add'>} builder - Destination geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable random stream in `[0, 1)`.
  * @param {object} options
  * @param {number} [options.x=0] - Heap centre X in metres.
@@ -124,7 +124,7 @@ export function buildRubbleHeap(builder, random = Math.random, options = {}) {
  * Scatter fallen stone and optional cut masonry blocks over a circular patch around `(x, z)`, larger
  * toward the centre. Setting `dressed: 0` emits natural scree without rectangular blocks.
  *
- * @param {Pick<import('../builder.js').GB, 'box' | 'add'>} builder - Destination geometry builder.
+ * @param {Pick<import('../builder/builder.js').GB, 'box' | 'add'>} builder - Destination geometry builder.
  * @param {() => number} [random=Math.random] - Repeatable random stream in `[0, 1)`.
  * @param {object} options
  * @param {number} [options.x=0] - Patch centre X in metres.

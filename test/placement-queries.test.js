@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PointBuckets } from 'roamwright/geometry/point-buckets.js';
+import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { distanceToRectangle, rectangleCorners, rectanglePenetration, rectanglesOverlap } from 'roamwright/math/plane/rectangles.js';
-import { createDeckSurface } from 'roamwright/motion/deck-surface.js';
-import { deckTop } from 'roamwright/motion/spaces.js';
+import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
+import { deckTop } from 'roamwright/motion/solids/spaces.js';
 
 test('append-only point queries visit in grid order, widen by size and distinguish distant cells', () => {
   const points = [

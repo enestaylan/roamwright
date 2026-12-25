@@ -105,7 +105,7 @@ export function writeText(text, steps = 8) {
 /**
  * Lays a line of writing on a wall as flat strokes.
  *
- * @param {import('../city-surface.js').CityFaces} faces What it is added to, its frame and material set.
+ * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to, its frame and material set.
  * @param {string} text Capitals from A to Z, a blank between two words.
  * @param {object} o
  * @param {number} o.u Its left edge, metres along the wall.

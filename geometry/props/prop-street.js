@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
-import { C, TRS } from '../primitives.js';
-import { HOUSE_PALETTE } from '../house-kit-palette.js';
+import { C, TRS } from '../builder/primitives.js';
+import { HOUSE_PALETTE } from '../builder/house-kit-palette.js';
 
 /**
  * The street props, bound to a world's shapes, its house kit's gable and palette.

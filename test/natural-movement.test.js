@@ -8,8 +8,8 @@ import {
   solveEquineBearing,
   stepCloakBillow,
   stepGestureSprings,
-} from 'roamwright/motion/action-dynamics.js';
-import { createBipedStride } from 'roamwright/motion/biped-stride.js';
+} from 'roamwright/motion/bodies/action-dynamics.js';
+import { createBipedStride } from 'roamwright/motion/walking/biped-stride.js';
 import {
   createCurvedPath,
   createMomentumState,
@@ -17,8 +17,8 @@ import {
   resetMomentumState,
   sampleCurvedPath,
   stepLocomotionMomentum,
-} from 'roamwright/motion/path-steering.js';
-import { makeRig, stepRig } from 'roamwright/motion/quadruped.js';
+} from 'roamwright/motion/walking/path-steering.js';
+import { makeRig, stepRig } from 'roamwright/motion/animals/quadruped.js';
 
 const rig = { hipHeight: 1, thigh: 0.5, shin: 0.48, ankleHeight: 0.07, heelOffset: 0.04, ballOffset: 0.11 };
 const foot = {

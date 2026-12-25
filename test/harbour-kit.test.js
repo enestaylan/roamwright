@@ -2,13 +2,13 @@ import { createQuayMasonry } from '../geometry/towns/quay-masonry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, Mesh, Raycaster, Vector3 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { CRANE_EDGE, HARBOUR_WATERFRONT, bollardsAlong, craneX, createHarbourKit, quayDeck } from '../geometry/towns/harbour-kit.js';
 import { buildGangway } from '../geometry/towns/harbour-gangway.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { mulberry32 } from '../math/numbers/random.js';
-import { deckTop } from '../motion/spaces.js';
+import { deckTop } from '../motion/solids/spaces.js';
 
 test('createHarbourKit builds waterfront stores, landing furniture, naval yard and seawall moles', () => {
   const shapes = createUnitShapes();

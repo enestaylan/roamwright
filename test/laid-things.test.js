@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GeometryBuilder } from '../geometry/builder.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { fallenDrift } from '../geometry/land/fallen-drift.js';
 import { groundBed, strewShards } from '../geometry/land/ground-bed.js';
-import { levelStone } from '../geometry/level-stone.js';
+import { levelStone } from '../geometry/stones/level-stone.js';
 import { rockSlide } from '../geometry/land/rock-slide.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { boilingPit, dryingRack, peggedHide } from '../geometry/props/hunters-camp.js';
 import { pressedFruit } from '../geometry/props/pressed-fruit.js';
 import { spitRoast } from '../geometry/props/spit-roast.js';

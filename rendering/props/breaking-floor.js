@@ -23,7 +23,7 @@
  * @module
  */
 import { Group } from 'three';
-import { GeometryBuilder } from '../../geometry/builder.js';
+import { GeometryBuilder } from '../../geometry/builder/builder.js';
 import { sstep } from '../../math/numbers/scalar.js';
 
 const GRAVITY = 9.8;

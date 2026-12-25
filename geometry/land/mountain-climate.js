@@ -4,7 +4,7 @@
  */
 
 import { WALL_RELIEF, createWallRelief } from './wall-relief.js';
-import { createShoreGrid, outlineDistance, outlineEdges } from '../shore-grid.js';
+import { createShoreGrid, outlineDistance, outlineEdges } from '../ground/shore-grid.js';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 
 /** How melting snow or ice at a patch's edge reads (mountainGround's `melt`): at the last of it, the share of its colour taken

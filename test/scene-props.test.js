@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group, Scene, Vector3 } from 'three';
 import { createSceneProps } from '../rendering/films/scene-props.js';
-import { furnitureTop } from '../geometry/furniture-tops.js';
+import { furnitureTop } from '../geometry/props/furniture-tops.js';
 import { horseBit, looseSaddle } from '../geometry/props/hand-props.js';
 import { severedHand } from '../geometry/people/severed-hand.js';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { TOOLS, buildTool } from '../geometry/props/tool-kinds.js';
-import { createCrawlFlight } from '../motion/flier-swarm-flight.js';
-import { createFlockCloud } from '../motion/flier-flight-roost.js';
-import { createArmReach } from '../motion/arm-reach.js';
+import { createCrawlFlight } from '../motion/animals/flier-swarm-flight.js';
+import { createFlockCloud } from '../motion/animals/flier-flight-roost.js';
+import { createArmReach } from '../motion/bodies/arm-reach.js';
 
 test('a prop light follows the posed object and releases with the scene', () => {
   const obj = new Group(),

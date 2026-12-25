@@ -4,17 +4,17 @@
  */
 
 import * as THREE from 'three';
-import { FALLEN } from '../../motion/body-poses.js';
+import { FALLEN } from '../../motion/walking/body-poses.js';
 import { clamp, TAU } from '../../math/numbers/scalar.js';
-import { placeAt, placement } from '../../geometry/placement.js';
-import { holdAt } from '../../motion/crowd-hold.js';
-import { headAtHalt, peckAt } from '../../motion/crowd-herd.js';
-import { createHoursAway } from '../../motion/crowd-hours.js';
-import { slopeUnder } from '../../motion/beast-slope.js';
-import { crowdMotion } from '../../motion/crowd-pose.js';
-import { leadTo } from '../../motion/dogs-on-leads.js';
-import { easeHeading, keptOffStage, followRoutine as routineAt } from '../../motion/crowd-routine.js';
-import { trekToWater } from '../../motion/crowd-water.js';
+import { placeAt, placement } from '../../geometry/builder/placement.js';
+import { holdAt } from '../../motion/crowds/crowd-hold.js';
+import { headAtHalt, peckAt } from '../../motion/herds/crowd-herd.js';
+import { createHoursAway } from '../../motion/crowds/crowd-hours.js';
+import { slopeUnder } from '../../motion/animals/beast-slope.js';
+import { crowdMotion } from '../../motion/crowds/crowd-pose.js';
+import { leadTo } from '../../motion/towns/dogs-on-leads.js';
+import { easeHeading, keptOffStage, followRoutine as routineAt } from '../../motion/crowds/crowd-routine.js';
+import { trekToWater } from '../../motion/herds/crowd-water.js';
 import { CROWD_FAR_FRAMES, CROWD_FAR_SIT, CROWD_FAR_STILL, CROWD_FAR_STILLS } from './crowd-rig.js';
 import { poseRowFor, uploadCrowdPoses } from './crowd-rows.js';
 import { boundCrowdBatch, openCrowdBatch } from './crowd-batch-bounds.js';
@@ -62,7 +62,7 @@ const minds = ({ look, holds }, focus, speed) =>
  * @param {THREE.Camera} config.camera The viewer.
  * @param {THREE.WebGLRenderer | null} [config.renderer=null] The renderer, asked whether shadows are on.
  * @param {() => number} config.getTime The clock, seconds.
- * @param {() => ?{ x: number, z: number, speed: number, gust: number }} [config.getWind] The wind where the eye is (motion/wind.js), which their hanging hair
+ * @param {() => ?{ x: number, z: number, speed: number, gust: number }} [config.getWind] The wind where the eye is (motion/weather/wind.js), which their hanging hair
  *   and their cloaks answer; null indoors. Still air by default.
  * @param {() => number} [config.getFrame] The number of the frame.
  * @param {() => boolean} [config.getShadowsEnabled] Whether anything casts shadows now.
@@ -90,7 +90,7 @@ const minds = ({ look, holds }, focus, speed) =>
  * @param {Function | null} [config.fitWalk=null] Shortens a walk that something has come to stand in.
  * @param {object | null} [config.herds=null] Draws and moves the crowds that are animals.
  * @param {(hours: string) => number} [config.getAwayShare] The share indoors now of those who keep the hours so named: a crowd's own
- *   (`''` when it names none), and a member's besides, as `'market'` for those who sell and buy (motion/crowd-hours.js).
+ *   (`''` when it names none), and a member's besides, as `'market'` for those who sell and buy (motion/crowds/crowd-hours.js).
  * @param {() => boolean} [config.isTwilight] Whether it is dusk or dawn, when people come and go.
  * @param {() => boolean} [config.isClockTurned] Whether the hour was set by hand, so that everybody is put where they belong at once.
  * @param {(lead: number, trips: number) => number} [config.getWaterShare] How far a herd is on its way to water.

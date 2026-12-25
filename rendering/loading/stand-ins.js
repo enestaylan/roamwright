@@ -9,14 +9,14 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/geometry-view.js';
+import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { createPackedMaterialWarmer } from './settlement-quarter-warm.js';
 
 // One stand-in is shown each this many milliseconds, so the driver builds the pipelines one at a time through the waits a load
 // already has (workers, fetches, decodes) rather than all at the bar's end, where each would add to the load.
 const DRIP_MS = 60;
 
-// The layouts builders' parts are made in (geometry/geometry-view.js): the arrays of the normals and the colours, and their width.
+// The layouts builders' parts are made in (geometry/meshes/geometry-view.js): the arrays of the normals and the colours, and their width.
 const LAYOUTS = {
   kit: [Int8Array, Uint8Array, 3], // bytes for both
   padded: [Int8Array, Uint8Array, 4], // the same, four to a vertex: houses and ground

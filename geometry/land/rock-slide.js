@@ -22,7 +22,7 @@
  * @need a cliff or a mine that has come down, and the way dug into it
  * @module
  */
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 
 const AROUND = 6, // radians: any turn at all
   DARK = [0.03, 0.025, 0.02];
@@ -30,7 +30,7 @@ const AROUND = 6, // radians: any turn at all
 /**
  * Piles it up. Its back is toward +z and its mouth opens toward -z; the ground it lies on is level, at y 0.
  *
- * @param {import('../builder.js').GeometryBuilder} builder
+ * @param {import('../builder/builder.js').GeometryBuilder} builder
  * @param {object} slide
  * @param {number} slide.z - Where its middle is, metres along z.
  * @param {number} slide.half - Half its width.
@@ -42,7 +42,7 @@ const AROUND = 6, // radians: any turn at all
  * @param {number} slide.color - The rock's, as 0xrrggbb.
  * @param {() => number} slide.random - Numbers from 0 to 1.
  * @param {object} slide.shapes - The unit shapes it is made of (`createUnitShapes`).
- * @param {import('../builder.js').GeometryBuilder} [slide.dark=builder] - What the darkness in the mouth is added to.
+ * @param {import('../builder/builder.js').GeometryBuilder} [slide.dark=builder] - What the darkness in the mouth is added to.
  */
 export function rockSlide(
   builder,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { paddedColour, releaseArray, releaseRetainedArrays, retainUploadedArrays } from '../geometry/geometry-view.js';
+import { paddedColour, releaseArray, releaseRetainedArrays, retainUploadedArrays } from '../geometry/meshes/geometry-view.js';
 import { mergeStaticMeshes } from '../rendering/measure/static-mesh-merge.js';
 
 function triangle(x = 0) {

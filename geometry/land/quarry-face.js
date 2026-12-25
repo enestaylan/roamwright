@@ -8,9 +8,9 @@
  */
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { defaultRockHash as defaultHash } from '../creased-sheet.js';
-import { defaultFractalNoise } from '../defaults.js';
-import { C as defaultColor } from '../primitives.js';
+import { defaultRockHash as defaultHash } from '../shapes/creased-sheet.js';
+import { defaultFractalNoise } from '../builder/defaults.js';
+import { C as defaultColor } from '../builder/primitives.js';
 
 /** Default proportions of a quarry face, in metres and in shares of a bed. */
 export const QUARRY_FACE_DEFAULTS = Object.freeze({

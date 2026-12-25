@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { canineRig } from '../geometry/animals/canine-body.js';
-import { horsePose } from '../motion/animal-bearing.js';
-import { caninePose } from '../motion/animal-canine-bearing.js';
-import { earFlicks, earHears, noseWorks } from '../motion/creature-face.js';
-import { BONE } from '../motion/quadruped.js';
+import { horsePose } from '../motion/animals/animal-bearing.js';
+import { caninePose } from '../motion/animals/animal-canine-bearing.js';
+import { earFlicks, earHears, noseWorks } from '../motion/animals/creature-face.js';
+import { BONE } from '../motion/animals/quadruped.js';
 import { buildCattle } from '../rendering/animals/animal-cattle-figure.js';
 import { rigHorseAtOnce } from '../rendering/animals/animal-horse-figure.js';
 

@@ -4,7 +4,7 @@
  *
  * ```js
  * import { createSwarmActing } from 'roamwright/motion/acting/swarm-acting.js';
- * import { createFigurePose } from 'roamwright/motion/figure-pose.js';
+ * import { createFigurePose } from 'roamwright/motion/people/figure-pose.js';
  *
  * const { poseActor } = createFigurePose({ creatures: { wasps: createSwarmActing({ settles: () => true }) } });
  * ```

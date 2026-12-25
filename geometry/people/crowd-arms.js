@@ -7,11 +7,11 @@
 import { lerp } from '../../math/numbers/scalar.js';
 import { loft } from './figure-sculpt.js';
 import { loinPelt, shortPelt, shoulderPelt } from './crowd-pelts.js';
-import { C, TRS, stick } from '../primitives.js';
+import { C, TRS, stick } from '../builder/primitives.js';
 import { forgeBlade } from '../props/forged-blade.js';
 import { buildTool, toolOf } from '../props/tool-kinds.js';
 import { buildPutAway, inHand } from './carried-tools.js';
-import { HAND_L, HAND_R } from '../figure-bones.js';
+import { HAND_L, HAND_R } from '../bodies/figure-bones.js';
 
 const BACK = -0.215, // how far behind the middle lies what is slung over a cloak or a pelt
   HIP = 0.17, // how far out from the middle a hip carries a scabbard
@@ -25,7 +25,7 @@ const strap = (builder, kit) => stick(builder, [0.13, 1.45, 0.1], [-0.12, 1.12, 
 /**
  * A tool on somebody of a crowd: in the hand, or put away as its row's `hold` says.
  *
- * @param {import('../builder.js').GB} builder The crowd figure's builder.
+ * @param {import('../builder/builder.js').GB} builder The crowd figure's builder.
  * @param {object} kit What every piece of gear is given (crowd-dress.js): `sx`, how far out the arms hang, metres; `low`, whether the figure
  *   is one seen from afar; `iron` and `belt`, the colors of its metal and its leather; `kinds`, the world's own list of kinds.
  * @param {object} carried

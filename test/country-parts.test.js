@@ -5,8 +5,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { GB } from '../geometry/builder/builder.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { planScatterInstances } from '../geometry/land/scatter-instances.js';
 import { beakedSkull, fingerBones } from '../geometry/props/beast-bones.js';
 import { grownColumn } from '../geometry/props/crystal-parts.js';

@@ -13,7 +13,7 @@ const OUT = 0.01; // metres out of the sheet that is looked, to carry the way it
 /**
  * Adds a sheet to a figure's body.
  *
- * @param {import('../builder.js').GB} body The figure's builder.
+ * @param {import('../builder/builder.js').GB} body The figure's builder.
  * @param {object} build The wearer's build (`createBuild`).
  * @param {object} sheet
  * @param {number[][][]} sheet.rows Lines of points [x, y, z], metres, each line as many: seen from outside, the lines follow one another

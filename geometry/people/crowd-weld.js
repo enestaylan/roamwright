@@ -37,9 +37,9 @@ import {
   STRING_UP,
   TOE_L,
   TOE_R,
-} from '../figure-bones.js';
+} from '../bodies/figure-bones.js';
 import { HAIR_NEAR, HAIR_THIN, isHair } from './hair-tags.js';
-import { TAG_STEPS } from '../garment-tags.js';
+import { TAG_STEPS } from '../bodies/garment-tags.js';
 import { chestShare } from './figure-skin.js';
 
 /** Number of bones written per crowd figure into the pose texture. */
@@ -48,7 +48,7 @@ export const CROWD_BONES = 17;
 /** Bone slot repurposed as the crowd figure's upper chest (the named rig's jaw slot). */
 export const CROWD_CHEST = JAW;
 
-/** A person's bones by the names a skeleton has (geometry/skeleton.js), as numbers of a crowd's rig: its ankles are where a figure's own rig
+/** A person's bones by the names a skeleton has (geometry/bodies/skeleton.js), as numbers of a crowd's rig: its ankles are where a figure's own rig
  * has what the hands hold. @type {Readonly<Record<string, number>>} */
 export const CROWD_BONE_OF = Object.freeze({
   root: ROOT,
@@ -122,7 +122,7 @@ const CROWD_MOST = CROWD_MORE + 2 * MOST_PAIRS * ARM_BONES;
 
 /**
  * The crowd's bone that carries what the named rig weights to another.
- * @param {number} bone Of the named rig (geometry/figure-bones.js), or of a further arm.
+ * @param {number} bone Of the named rig (geometry/bodies/figure-bones.js), or of a further arm.
  * @param {boolean} [swings=false] Whether hanging hair goes by the bone a cloak would hang on, which the wind turns; else it lies on the chest.
  * @returns {number} Of the crowd's.
  */
@@ -413,8 +413,8 @@ export function crowdArrays(
     }
     if (welded) for (const vertex of part.index) index.push(welded[vertex]);
   }
-  // A crowd is right-handed (motion/body-side.js says why the mirror): its points go across, and its triangles turn round to
-  // face outward still. The poser writes its bones the same way (motion/crowd-pose.js).
+  // A crowd is right-handed (motion/bodies/body-side.js says why the mirror): its points go across, and its triangles turn round to
+  // face outward still. The poser writes its bones the same way (motion/crowds/crowd-pose.js).
   for (let i = 0; i < pos.length; i += 3) {
     pos[i] = -pos[i];
     normals[i] = -normals[i];

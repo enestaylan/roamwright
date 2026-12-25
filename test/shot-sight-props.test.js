@@ -4,12 +4,12 @@ import * as THREE from 'three';
 import { LOOK, DT, people, pipeline, play } from './figure-stage.js';
 import { createSceneProps } from '../rendering/films/scene-props.js';
 import { createPropStances } from '../rendering/camera/shot-sight-props.js';
-import { createPropForecast } from '../motion/prop-forecast.js';
-import { ACT_PARTS, momentParts } from '../motion/figure-act-moments.js';
-import { startAct } from '../motion/figure-acts.js';
-import { SWAY_PARTS, keepSway, swayAt } from '../motion/sway-forecast.js';
-import { poseShapeAt } from '../motion/pose-shapes.js';
-import { setFigurePose } from '../motion/figure-support.js';
+import { createPropForecast } from '../motion/films/prop-forecast.js';
+import { ACT_PARTS, momentParts } from '../motion/people/figure-act-moments.js';
+import { startAct } from '../motion/people/figure-acts.js';
+import { SWAY_PARTS, keepSway, swayAt } from '../motion/films/sway-forecast.js';
+import { poseShapeAt } from '../motion/people/pose-shapes.js';
+import { setFigurePose } from '../motion/bodies/figure-support.js';
 
 const ORIGIN = { x: 0, y: 0, z: 0 },
   heightAt = (h, _x, _z, y) => y + h;

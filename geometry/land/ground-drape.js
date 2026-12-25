@@ -8,7 +8,7 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, clamp, sstep } from '../../math/numbers/scalar.js';
-import { defaultFractalNoise } from '../defaults.js';
+import { defaultFractalNoise } from '../builder/defaults.js';
 
 /**
  * Surface kind codes written into the `aLook.x` vertex attribute for `rendering/land/ground-drape.js`.

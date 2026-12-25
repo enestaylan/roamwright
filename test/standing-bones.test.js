@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { beastSkull } from '../geometry/props/bone-parts.js';
 import { standingBones } from '../geometry/props/standing-bones.js';
 

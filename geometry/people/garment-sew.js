@@ -11,7 +11,7 @@ import { NEAR_NET, bodyNet } from './body-net.js';
 import { cutMesh, meshNormals } from './cloth-cut.js';
 import { drape, nearestOf, neighboursOf } from './cloth-drape.js';
 import { evenEdges } from './cloth-edges.js';
-import { divided } from '../mesh-divide.js';
+import { divided } from '../meshes/mesh-divide.js';
 import { dressedHull } from './dressed-hull.js';
 import { garmentFromText } from './garment-data.js';
 

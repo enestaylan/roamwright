@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { GB } from '../geometry/builder.js';
-import { createSculptor, triangle } from '../geometry/sculpt.js';
+import { GB } from '../geometry/builder/builder.js';
+import { createSculptor, triangle } from '../geometry/shapes/sculpt.js';
 
 const color = [0.6, 0.45, 0.3];
 const rings = [

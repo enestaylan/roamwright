@@ -10,9 +10,9 @@ import {
   WALL_CRAWLER_DEFAULTS,
   createCrawlerPackMotion,
   createWallCrawlerMotion,
-} from '../../motion/crawler-pack.js';
-import { createCarpetFlight } from '../../motion/flier-carpet-flight.js';
-import { createCrawlFlight } from '../../motion/flier-swarm-flight.js';
+} from '../../motion/animals/crawler-pack.js';
+import { createCarpetFlight } from '../../motion/animals/flier-carpet-flight.js';
+import { createCrawlFlight } from '../../motion/animals/flier-swarm-flight.js';
 import { createWalkerCrowd } from './walker-crowd.js';
 
 const _m = new THREE.Matrix4();
@@ -69,7 +69,7 @@ export function createCrawlerPack({
 
 /**
  * A stream of `count` crawlers along a heading, or after a leader: `flow(t, x, z, yaw, ground, speed)` as a carpet swarm's
- * (motion/flier-carpet-flight.js, whose numbers `how` gives).
+ * (motion/animals/flier-carpet-flight.js, whose numbers `how` gives).
  *
  * @param {object} options `bodies`, `gait`, `material`, `eye` and `within` as for `createWalkerCrowd`, and:
  * @param {number} options.count How many there are.
@@ -125,7 +125,7 @@ export function createCrawlerMill({ bodies, gait, material, eye, within, shade, 
  *
  * @param {object} options `bodies`, `gait`, `material`, `eye` and `within` as for `createWalkerCrowd`, `size` the length of a body in
  *   metres, and the passage as `createWallCrawlerMotion` has it.
- * @param {number} [options.count] How many there are; {@link motion/crawler-pack!WALL_CRAWLER_DEFAULTS | WALL_CRAWLER_DEFAULTS} says how many when left out.
+ * @param {number} [options.count] How many there are; {@link motion/animals/crawler-pack!WALL_CRAWLER_DEFAULTS | WALL_CRAWLER_DEFAULTS} says how many when left out.
  * @returns {object} `mesh` to add to the scene, `motion` that moves them, and `crawl`.
  */
 export function createWallCrawlers({ bodies, gait, material, eye, within, size, count = WALL_CRAWLER_DEFAULTS.count, ...where }) {

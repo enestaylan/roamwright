@@ -8,8 +8,8 @@
 import { IcosahedronGeometry } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C, TRS, createUnitShapes } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS, createUnitShapes } from '../builder/primitives.js';
 import { builderOf, standAt, within } from './craft.js';
 import { sidesFor, turned } from './turned.js';
 

@@ -6,7 +6,7 @@ import { capFn, snoutFn } from '../geometry/people/figure-sculpt.js';
 import { faceAt, faceGrid, faceSculpt } from 'roamwright/geometry/people/face-grid.js';
 import { buildEar } from 'roamwright/geometry/people/ear.js';
 import { GeometryBuilder, boneHelm, createFigureBuilder } from 'roamwright';
-import { KIND, defineGarmentKinds, garmentTag } from 'roamwright/geometry/garment-tags.js';
+import { KIND, defineGarmentKinds, garmentTag } from 'roamwright/geometry/bodies/garment-tags.js';
 import { createClothTextures } from 'roamwright/math/textures/cloth-textures.js';
 
 test('sampled face grids join sparse back rows and keep feature channels', () => {

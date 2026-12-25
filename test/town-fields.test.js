@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTownFields, GeometryBuilder as GB, mulberry32, mudRun, PLANT_NAMES, TOWN_FIELDS_DEFAULTS } from '../index.js';
-import { defaultUnitShapes } from '../geometry/primitives.js';
+import { defaultUnitShapes } from '../geometry/builder/primitives.js';
 
 function makeKit() {
   return {

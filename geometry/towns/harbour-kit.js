@@ -16,7 +16,7 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { createCityFortification } from './fort-city-walls.js';
 import { createSeawall } from './fort-seawall.js';
 import { createHouseKit } from './house-kit.js';
-import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../primitives.js';
+import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../builder/primitives.js';
 import { SHIP_PRESETS } from '../ships/ship-presets.js';
 import { createTownHouses } from './town-houses.js';
 import { createTownWorks, placeInTown } from './town-works.js';

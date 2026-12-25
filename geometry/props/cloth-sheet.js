@@ -8,7 +8,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { unit } from '../../math/numbers/vectors.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { writeShared } from './shared-corners.js';
 
 const PROUD = 0.005, // metres a device stands off its cloth
@@ -93,7 +93,7 @@ export function threads(steps, edges = []) {
 /**
  * Lays a sheet.
  *
- * @param {import('../builder.js').GB} builder Where it goes; one that keeps tags (`clothBuilder`) lets the wind move it.
+ * @param {import('../builder/builder.js').GB} builder Where it goes; one that keeps tags (`clothBuilder`) lets the wind move it.
  * @param {object} sheet
  * @param {number[]} sheet.across Where its threads run across it, from 0 to 1 ({@link threads}).
  * @param {number[]} sheet.down And down it.

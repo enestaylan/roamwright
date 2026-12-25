@@ -187,7 +187,7 @@ function tubeGrid({ rings, n, sub, at, stations, x0, side, centres, asides, opti
  *   options.arc   [from, to]: only that part of each ring, as an open sheet (angles from the side, a quarter turn is the top)
  *
  * @param {number[][]} stations The stations, as above.
- * @param {import('../builder.js').GB} builder The builder.
+ * @param {import('../builder/builder.js').GB} builder The builder.
  */
 function tube(builder, stations, options) {
   const n = stations.length,
@@ -346,7 +346,7 @@ function facing(points, normals, rings, seg, cols) {
  * @param {number[]} B The corners after the first; `C` and `D` likewise.
  * @param {number[]} C
  * @param {number[]} D
- * @param {import('../builder.js').GB} gb The builder.
+ * @param {import('../builder/builder.js').GB} gb The builder.
  */
 function facet(gb, A, B, C, D, b1, b2 = b1, w = 1) {
   const ux = B[0] - A[0],

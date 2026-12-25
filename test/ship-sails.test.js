@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { CLOTH_BAND, CLOTH_HOLD, sailTag } from '../geometry/cloth-tags.js';
+import { CLOTH_BAND, CLOTH_HOLD, sailTag } from '../geometry/cloth/cloth-tags.js';
 import { SHIP_PRESETS, createShipKit } from '../index.js';
 import { createFurledSails } from '../geometry/ships/ship-furled.js';
 import { TimberBuilder } from '../geometry/ships/ship-timber.js';

@@ -6,7 +6,7 @@
 import { TUFT_SHAPE, createSmallPlants } from 'roamwright';
 import { createSward, layLitter } from 'roamwright/geometry/plants/sward.js';
 import { clamp, sstep } from 'roamwright/math/numbers/scalar.js';
-import { createWind } from 'roamwright/motion/wind.js';
+import { createWind } from 'roamwright/motion/weather/wind.js';
 import { createTuftPatch } from 'roamwright/rendering/plants/plant-tuft-patch.js';
 
 /**

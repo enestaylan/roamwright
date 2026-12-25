@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { box } from '../primitives.js';
+import { box } from '../builder/primitives.js';
 
 /**
  * The unit shapes the animal kit lays its small parts with (eyes, teeth, hooves, horn tips, buckles, a hen's comb), the same

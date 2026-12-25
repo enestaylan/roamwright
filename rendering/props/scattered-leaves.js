@@ -17,9 +17,9 @@
  * @module
  */
 import { InstancedMesh, Object3D } from 'three';
-import { GeometryBuilder } from '../../geometry/builder.js';
-import { C } from '../../geometry/primitives.js';
-import { sampleSurface } from '../../geometry/sampled-surface.js';
+import { GeometryBuilder } from '../../geometry/builder/builder.js';
+import { C } from '../../geometry/builder/primitives.js';
+import { sampleSurface } from '../../geometry/shapes/sampled-surface.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
 

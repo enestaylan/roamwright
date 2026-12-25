@@ -11,7 +11,7 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { createLand } from '../land/land.js';
 import { createMapGround, mapArea } from './map-ground.js';
-import { ringContains } from '../path-field.js';
+import { ringContains } from '../ground/path-field.js';
 import { buildFineChunkArrays } from '../land/terrain-chunk-arrays.js';
 
 /** The colours of the ground, each three numbers from 0 to 255 as a screen shows them. A world gives its own for a drier or a colder land. */

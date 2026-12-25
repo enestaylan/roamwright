@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { nearestPathPoint, pathBox, pathSections, stampPath } from 'roamwright/geometry/path-field.js';
-import { polyGrid, gridField, polyField } from 'roamwright/geometry/outline-grid.js';
+import { nearestPathPoint, pathBox, pathSections, stampPath } from 'roamwright/geometry/ground/path-field.js';
+import { polyGrid, gridField, polyField } from 'roamwright/geometry/ground/outline-grid.js';
 
 test('bounded path sampling reports segment fraction and side without overwriting a miss', () => {
   const line = [

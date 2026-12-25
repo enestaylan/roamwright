@@ -5,7 +5,7 @@
  */
 import { treadwheel } from 'roamwright/geometry/machines/gear-parts.js';
 import { MACHINES } from 'roamwright/geometry/machines/machine-kinds.js';
-import { hoists } from 'roamwright/motion/machine-work.js';
+import { hoists } from 'roamwright/motion/machines/machine-work.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
 const { recipe, moves } = MACHINES.crane;

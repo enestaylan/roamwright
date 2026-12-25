@@ -6,10 +6,10 @@
  */
 
 import * as THREE from 'three';
-import { GB, geometryView, meshOf } from '../../geometry/builder.js';
-import { TRS } from '../../geometry/primitives.js';
-import { createInstanceVisibility } from '../../geometry/instance-visibility.js';
-import { createTownSolid } from '../../motion/town-solid.js';
+import { GB, geometryView, meshOf } from '../../geometry/builder/builder.js';
+import { TRS } from '../../geometry/builder/primitives.js';
+import { createInstanceVisibility } from '../../geometry/builder/instance-visibility.js';
+import { createTownSolid } from '../../motion/solids/town-solid.js';
 import { standsInScene } from '../gpu/stands.js';
 import { DRUM_DRESS_ATTRIBUTE, FAR_DRESS_ATTRIBUTES } from '../../geometry/towns/window-dress.js';
 

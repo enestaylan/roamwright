@@ -4,8 +4,8 @@
  * @module
  */
 
-import { C } from '../primitives.js';
-import { SIDE, SURFACE } from '../city-surface.js';
+import { C } from '../builder/primitives.js';
+import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { STREET_LEVELS } from './street-kinds.js';
 import { beside, sectionAt } from './street-plan.js';
 
@@ -21,8 +21,8 @@ const STEEL = C(0x9a9c9d),
 /**
  * Lays the rails along a way.
  *
- * @param {import('../city-surface.js').CityFaces} faces What the faces are added to; they lie on the road as its markings do.
- * @param {{ way: { pts: number[][] }, offset?: number }} piece A lane or a link (motion/street-lanes.js).
+ * @param {import('../builder/city-surface.js').CityFaces} faces What the faces are added to; they lie on the road as its markings do.
+ * @param {{ way: { pts: number[][] }, offset?: number }} piece A lane or a link (motion/towns/street-lanes.js).
  * @param {object} o
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
  * @param {(offset: number) => number} [o.fallAt] How far the road lies under the ground's height, by how far from the middle of the
@@ -68,7 +68,7 @@ function layRails(faces, { way: { pts } }, { heightAt, fallAt = () => STREET_LEV
 /**
  * Hangs the wire over a way.
  *
- * @param {import('../city-surface.js').CityFaces} faces What the faces are added to.
+ * @param {import('../builder/city-surface.js').CityFaces} faces What the faces are added to.
  * @param {{ way: object }} piece A lane or a link.
  * @param {(x: number, z: number) => number} heightAt The ground's height, metres.
  */
@@ -90,7 +90,7 @@ function hangWire(faces, { way: { pts } }, heightAt) {
 /**
  * Sets a pair of posts with a cross-wire over a street.
  *
- * @param {import('../city-surface.js').CityFaces} faces What the faces are added to.
+ * @param {import('../builder/city-surface.js').CityFaces} faces What the faces are added to.
  * @param {number[]} from `[x, y, z]` of the foot of one post, metres.
  * @param {number[]} to `[x, y, z]` of the other.
  */
@@ -117,8 +117,8 @@ function spanWire(faces, from, to) {
 /**
  * Lays the whole line of a round: its rails in lanes and bends, the wire over them, and the cross-wires from pavement to pavement.
  *
- * @param {import('../city-surface.js').CityFaces} rails What the rails are added to; they lie on the road as its markings do.
- * @param {import('../city-surface.js').CityFaces} wires What the wires are added to.
+ * @param {import('../builder/city-surface.js').CityFaces} rails What the rails are added to; they lie on the road as its markings do.
+ * @param {import('../builder/city-surface.js').CityFaces} wires What the wires are added to.
  * @param {object} o
  * @param {ReturnType<typeof import('./street-plan.js').planStreets>} o.plan The streets.
  * @param {object} o.net Their lanes and links (`streetLanes`).

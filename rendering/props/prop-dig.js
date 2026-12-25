@@ -6,8 +6,8 @@
 
 import * as THREE from 'three';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { GB } from '../../geometry/builder.js';
-import { C, TRS } from '../../geometry/primitives.js';
+import { GB } from '../../geometry/builder/builder.js';
+import { C, TRS } from '../../geometry/builder/primitives.js';
 import { wheel } from '../../geometry/vehicles/cart-wheel.js';
 
 /**

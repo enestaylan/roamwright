@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createReliefField } from 'roamwright/motion/flight-relief.js';
-import { resolveFlightCeiling } from 'roamwright/motion/spaces.js';
+import { createReliefField } from 'roamwright/motion/solids/flight-relief.js';
+import { resolveFlightCeiling } from 'roamwright/motion/solids/spaces.js';
 
 // A 1 km square grid, 10 m apart, flat at 100 m with one 40 m-wide wall of 900 m running north-south at x = 600.
 function gorge() {

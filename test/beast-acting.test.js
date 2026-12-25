@@ -27,8 +27,8 @@ import {
   createSwimmerActing,
   createWingedActing,
 } from '../motion/acting/index.js';
-import { BONE } from '../motion/quadruped.js';
-import { createFigurePose, figureActor } from '../motion/figure-pose.js';
+import { BONE } from '../motion/animals/quadruped.js';
+import { createFigurePose, figureActor } from '../motion/people/figure-pose.js';
 import { buildCanine } from '../rendering/animals/animal-canine-figure.js';
 import { buildCattleFigure } from '../rendering/animals/animal-cattle-figure.js';
 import { createFishActor } from '../rendering/animals/fish-figure.js';

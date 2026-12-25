@@ -19,7 +19,7 @@
  * @need a few houses of a town set down one by one from a list, to be seen from near and from afar
  * @module
  */
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { farPitched } from './town-pitched.js';
 
 /**

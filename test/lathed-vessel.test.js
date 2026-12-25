@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../index.js';
-import { revolveProfile, vesselHandle } from '../geometry/lathed-vessel.js';
+import { revolveProfile, vesselHandle } from '../geometry/shapes/lathed-vessel.js';
 
 test('revolveProfile builds hollow vessels and hooped stave tankards with outward unit normals', () => {
   const builder = new GeometryBuilder();

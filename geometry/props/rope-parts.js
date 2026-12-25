@@ -22,10 +22,10 @@ import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
 import { cross, unit } from '../../math/numbers/vectors.js';
-import { sagPoints } from '../banner-line.js';
-import { definePart } from '../assemble.js';
-import { CLOTH_HOLD, clothTag } from '../cloth-tags.js';
-import { C } from '../primitives.js';
+import { sagPoints } from '../cloth/banner-line.js';
+import { definePart } from '../builder/assemble.js';
+import { CLOTH_HOLD, clothTag } from '../cloth/cloth-tags.js';
+import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { bentLine, limb, ringed, unround } from './limb.js';
 import { writeShared } from './shared-corners.js';
@@ -40,7 +40,7 @@ const HEMP = 0x8a7550,
 /**
  * Lays rope along a line of points, twisted, its ends closed.
  *
- * @param {import('../builder.js').GB} builder The builder it goes into.
+ * @param {import('../builder/builder.js').GB} builder The builder it goes into.
  * @param {number[][]} points `[x, y, z]` metres, from one end to the other.
  * @param {object} shape
  * @param {number} shape.thick Metres across.

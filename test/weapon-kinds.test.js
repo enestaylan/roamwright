@@ -1,8 +1,8 @@
 // Weapons made alike, by their measures: each row builds, carries its hold, and grows by what it is told.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GeometryBuilder } from '../geometry/builder.js';
-import { assemble } from '../geometry/assemble.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
+import { assemble } from '../geometry/builder/assemble.js';
 import { hookedKind, stoneAxeKind, sweptKind, warHammerKind, woundGrip } from '../geometry/props/weapon-kinds.js';
 
 const spanOf = ({ recipe }, detail = 0) => {

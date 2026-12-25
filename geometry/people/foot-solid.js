@@ -7,7 +7,7 @@
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 
 const SOLE = [
     // the outer side, which bears the foot from the heel to the little toe

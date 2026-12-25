@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test from 'node:test';
-import { strideFrames } from '../motion/animal-bearing.js';
+import { strideFrames } from '../motion/animals/animal-bearing.js';
 import { DT, FEET, KINDS, beast, soleOf, strideOf } from './beast-lab.js';
 import { walkOf } from './walk-lab.js';
 

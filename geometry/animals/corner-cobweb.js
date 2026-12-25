@@ -1,6 +1,6 @@
 /** A fan of silk spokes and broken ring threads in a wall-to-ceiling corner. @module */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { stick } from '../primitives.js';
+import { stick } from '../builder/primitives.js';
 
 /**
  * Adds a corner cobweb to a geometry builder. The corner runs along X, with the web reaching down and away from the wall.

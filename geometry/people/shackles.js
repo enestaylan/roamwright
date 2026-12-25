@@ -10,10 +10,10 @@
  * @need a prisoner's irons, or some of them
  * @module
  */
-import { definePart, inFrame } from '../assemble.js';
-import { BELT, FORE_L, FORE_R, HEAD, SHIN_L, SHIN_R } from '../figure-bones.js';
-import { TRS, plainUnitShapes } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { definePart, inFrame } from '../builder/assemble.js';
+import { BELT, FORE_L, FORE_R, HEAD, SHIN_L, SHIN_R } from '../bodies/figure-bones.js';
+import { TRS, plainUnitShapes } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { loft } from './figure-sculpt.js';
 
 // each band: how high its lower edge is, half its breadth and depth, and how high it is itself (metres on a person of size 1)

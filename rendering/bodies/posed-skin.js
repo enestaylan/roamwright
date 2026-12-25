@@ -6,7 +6,7 @@
  */
 
 import * as THREE from 'three';
-import { releaseArray } from '../../geometry/builder.js';
+import { releaseArray } from '../../geometry/builder/builder.js';
 import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
 
 const _blend = new THREE.Matrix4(),

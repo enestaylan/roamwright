@@ -5,8 +5,8 @@
  * @level whole
  * @module
  */
-import { hoists } from '../../motion/machine-work.js';
-import { lifts, ties, winds } from '../../motion/part-moves.js';
+import { hoists } from '../../motion/machines/machine-work.js';
+import { lifts, ties, winds } from '../../motion/machines/part-moves.js';
 import { block, burden, counterweight, drum, hook, rope, sheave, trestles } from './gear-parts.js';
 import { cage, guides, jib, mast, sheerLegs } from './lifting-parts.js';
 import { kibble, shaftFrame } from './mine-parts.js';

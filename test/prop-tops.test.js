@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
 import { createSceneProps } from '../rendering/films/scene-props.js';
-import { topsWithin } from '../geometry/furniture-tops.js';
+import { topsWithin } from '../geometry/props/furniture-tops.js';
 
 const material = new MeshBasicMaterial();
 function box(into, [wide, high, deep], [x, y, z]) {

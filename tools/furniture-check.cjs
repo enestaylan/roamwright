@@ -1,5 +1,5 @@
 // Finds every part of a body that is inside furniture: who, in which second, which part, what it is in and how deep. It asks the
-// drawn triangles, not the list of tops people keep clear of (geometry/furniture-tops.js), so it finds what a set never told of too.
+// drawn triangles, not the list of tops people keep clear of (geometry/props/furniture-tops.js), so it finds what a set never told of too.
 // createWoodReader reads one frame of a running page (it runs there, put in by look-run.cjs); createWoodJudge gathers the
 // frames into faults, one for each body, part and piece.
 'use strict';
@@ -8,7 +8,7 @@ const WOOD = Object.freeze({
   from: 0.3, // metres over a body's own floor from which a flat face is furniture's and not a step's,
   to: 1.5, // and to which
   near: 1.3, // metres from a body within which the faces are read
-  seen: 40, // metres from the eye beyond which nobody's hand is seen, nor kept clear (motion/figure-at-furniture.js)
+  seen: 40, // metres from the eye beyond which nobody's hand is seen, nor kept clear (motion/people/figure-at-furniture.js)
   flat: 0.95, // the least a face looks up or down: a board's does, a rock's or a beast's hardly anywhere
   thick: 0.7, // the most a piece is through from its top to its foot
   anew: 4, // seconds after which the faces are read again

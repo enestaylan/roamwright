@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CANAL, canalRuns, createRoadCanal } from '../geometry/towns/road-canal.js';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { townFrame } from '../geometry/towns/land-town-ground.js';
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;

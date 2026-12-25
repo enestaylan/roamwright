@@ -22,7 +22,7 @@
  */
 
 import * as THREE from 'three';
-import { GB } from '../builder.js';
+import { GB } from '../builder/builder.js';
 import { buildGroup } from './thing-group.js';
 
 // Builds a prop's shapes into a group: a function writes into one builder, rows are stood as things and tools, with what shines by itself apart.

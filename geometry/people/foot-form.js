@@ -8,9 +8,9 @@
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { unit } from '../../math/numbers/vectors.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
-import { creatureNet, latticeLines, settle } from '../creature-net.js';
-import { relax, turnEdges } from '../mesh-even.js';
-import { thinMesh } from '../mesh-thin.js';
+import { creatureNet, latticeLines, settle } from '../bodies/creature-net.js';
+import { relax, turnEdges } from '../meshes/mesh-even.js';
+import { thinMesh } from '../meshes/mesh-thin.js';
 import { cutMesh } from './cloth-cut.js';
 import { footSolid } from './foot-solid.js';
 

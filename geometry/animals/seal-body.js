@@ -11,11 +11,11 @@ import { cross, minus, unit } from '../../math/numbers/vectors.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { createBodyStore, squareTo } from './creature-body.js';
 import { socketEye } from './creature-eye.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 import { HideBuilder } from './hide-builder.js';
 import { blend, mottle, shade } from './hide-colours.js';
 import { HIDE, PUPIL } from './hide-tags.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 const CORNEA_HIDE = [0, 0, HIDE.eye, PUPIL.cornea],
   MARGIN_HIDE = [40, 0.25, HIDE.slick, 0.94];

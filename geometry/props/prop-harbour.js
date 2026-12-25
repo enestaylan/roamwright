@@ -6,8 +6,8 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
-import { C, TRS, stick } from '../primitives.js';
-import { sampleSurface as surf } from '../sampled-surface.js';
+import { C, TRS, stick } from '../builder/primitives.js';
+import { sampleSurface as surf } from '../shapes/sampled-surface.js';
 
 // The rope along a net's foot, the cord that ties its weights in, and the weights.
 const FOOT = { rope: 0x928269, tie: 0x513d2a, stone: 0x7a7568 };

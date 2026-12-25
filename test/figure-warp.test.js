@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { growWarpKnobs, warpFigure } from '../motion/figure-warp.js';
+import { growWarpKnobs, warpFigure } from '../motion/people/figure-warp.js';
 
 const actor = () => {
   const bone = () => new THREE.Bone();

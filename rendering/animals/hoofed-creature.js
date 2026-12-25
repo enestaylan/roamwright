@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { BREED_DETAIL, PLAIN_CLOTH } from '../../geometry/animals/family-hoofed.js';
 import { cycleDelta } from '../../math/numbers/periodic.js';
 import { TAU, clamp } from '../../math/numbers/scalar.js';
-import { horsePose } from '../../motion/animal-bearing.js';
+import { horsePose } from '../../motion/animals/animal-bearing.js';
 import {
   HORSE_LIE_SECONDS,
   HORSE_REAR_SECONDS,
@@ -17,8 +17,8 @@ import {
   HORSE_TOSS_SECONDS,
   SCENE_HORSE_IDLE,
   standingAct,
-} from '../../motion/horse-action.js';
-import { HorseFall } from '../../motion/horse-fall.js';
+} from '../../motion/animals/horse-action.js';
+import { HorseFall } from '../../motion/animals/horse-fall.js';
 import { rigCattle } from './animal-cattle-figure.js';
 import { rigHorse } from './animal-horse-figure.js';
 import { creatureMaterial } from './creature-material.js';

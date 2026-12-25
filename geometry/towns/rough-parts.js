@@ -21,11 +21,11 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { groundUnder, placedPart } from '../placed-part.js';
+import { inFrame } from '../builder/assemble.js';
+import { groundUnder, placedPart } from '../builder/placed-part.js';
 import { growRootBranch } from '../plants/plant-roots.js';
-import { TRS, stick } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { TRS, stick } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { woodOf } from './front-parts.js';
 import { weedTufts } from './garden-parts.js';
 import { uprightJoint } from './house-parts.js';
