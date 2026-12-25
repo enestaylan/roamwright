@@ -9,7 +9,7 @@ import { TRS, plainUnitShapes, stick } from '../primitives.js';
 import { definePart, inFrame } from '../assemble.js';
 import { rod } from '../rod.js';
 import { paint } from '../stuff.js';
-import { builderOf } from './craft.js';
+import { within } from './craft.js';
 import { TAU } from '../../math/numbers/scalar.js';
 
 const SHAPES = plainUnitShapes(),
@@ -39,23 +39,23 @@ export const horseBit = definePart('horseBit', { iron: [IRON], edge: [EDGE] }, (
 
 /** A riding saddle with its stirrups, held by its pommel. */
 export const looseSaddle = definePart('looseSaddle', { leather: [LEATHER], iron: [IRON] }, (kit, own) => {
-  const into = builderOf(kit, 'cloth'), // one builder, or a house's kit, where it lies about
-    leather = paint(into, own.leather),
-    iron = paint(into, own.iron),
-    under = new Matrix4().makeTranslation(0, -0.19, 0);
-  rod(
-    into,
-    { ...own, at: own.at ? under.premultiply(own.at) : under },
-    [
-      [-0.27, 0.07, 0.19, leather],
-      [-0.19, 0.08, 0.22, leather],
-      [0, 0.04, 0.17, leather],
-      [0.17, 0.07, 0.18, leather],
-      [0.24, 0.057, 0.15, leather],
-    ],
-    12,
-  );
-  inFrame(into, own, () => {
+  // one builder, or a house's kit, where it lies about: within the frame that stands in already
+  within(kit, 'cloth', own, into => {
+    const leather = paint(into, own.leather),
+      iron = paint(into, own.iron),
+      under = new Matrix4().makeTranslation(0, -0.19, 0);
+    rod(
+      into,
+      { ...own, at: into.M ? under.premultiply(into.M) : under },
+      [
+        [-0.27, 0.07, 0.19, leather],
+        [-0.19, 0.08, 0.22, leather],
+        [0, 0.04, 0.17, leather],
+        [0.17, 0.07, 0.18, leather],
+        [0.24, 0.057, 0.15, leather],
+      ],
+      12,
+    );
     for (const side of [-1, 1]) {
       into.add(SHAPES.sph, leather, TRS(side * 0.154, -0.25, 0, 0.09, 0.27, 0.3, 0, 0, side * 0.32));
       segment(into, leather, 0.014, [side * 0.17, -0.24, 0], [side * 0.18, -0.47, 0]);

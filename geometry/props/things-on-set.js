@@ -95,8 +95,10 @@ export function standThings(set, rows, { detail = 1, list } = {}) {
 function checkGround(rows, list) {
   for (const [i, { kind, onGround, told = {} }] of rows.entries()) {
     if (!onGround) continue;
-    const parts = Object.values({ ...kindOf('thing', kind, { builtIn: THINGS, list }).recipe, ...told });
-    if (!parts.some(row => row?.part && 'groundAt' in row.part.takes))
+    const { recipe } = kindOf('thing', kind, { builtIn: THINGS, list }),
+      // what is said by a part's name may put another part in its place; it may as well be a colour
+      parts = Object.entries(recipe).map(([name, row]) => told[name]?.part ?? row?.part);
+    if (!parts.some(part => part && 'groundAt' in part.takes))
       throw new TypeError(
         `standThings: rows[${i}]: no part of "${kind}" follows the ground: leave \`onGround\` out, and it stands at its place`,
       );

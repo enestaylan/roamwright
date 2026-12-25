@@ -4,6 +4,7 @@ import test from 'node:test';
 import { GB } from '../geometry/builder.js';
 import { apronRows } from '../geometry/land/earth-forms.js';
 import { bole } from '../geometry/props/growth-parts.js';
+import { looseSaddle } from '../geometry/props/hand-props.js';
 import { strungBeast } from '../geometry/props/strung-beast.js';
 import { standThings } from '../geometry/props/things-on-set.js';
 import { standing } from '../geometry/props/craft.js';
@@ -49,4 +50,12 @@ test('an apron of fallen rock dies into the ground, and tells how high it lies',
     assert.ok(row[0][1] < ground(row[0][0], row[0][2]), 'its foot shows an edge');
     for (const [x, y, z] of row.slice(1)) assert.ok(Math.abs(y - ground(x, z) - up(x, z)) < 1e-9);
   }
+});
+
+test('a saddle lies where it is told within the frame its builder stands in already', () => {
+  const into = new GB();
+  into.M = standing(100, 0, 40);
+  looseSaddle(into, { at: standing(5, 0.3, 2) });
+  const { min, max } = boundsOf(into);
+  assert.ok(min.x > 104.5 && max.x < 105.5 && min.z > 41.5 && max.z < 42.5, `it lies at ${min.x}, ${min.z}`);
 });

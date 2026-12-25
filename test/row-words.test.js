@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHouseKit, createUnitShapes } from '../index.js';
+import { wrackLine } from '../geometry/props/shore-parts.js';
 import { standThings } from '../geometry/props/things-on-set.js';
 import { strewnRows } from '../geometry/props/strewn-rows.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
@@ -68,4 +69,9 @@ test('a row that is to follow the ground, of a kind that cannot, is refused befo
     /^TypeError: standThings: rows\[1\]: no part of "jug" follows the ground/,
   );
   assert.equal(made(set.kit), before);
+  // a word of the row's that is a part's name as well says nothing of what that part can do
+  const line = [[0, 0], [4, 0]]; // prettier-ignore
+  defineKind('thing', 'strand', { title: 'Strand', recipe: { weed: { part: wrackLine } } });
+  standThings(set, [{ kind: 'strand', onGround: true, told: { lines: [line], weed: 0x928468 } }]);
+  assert.ok(made(set.kit) > before);
 });
