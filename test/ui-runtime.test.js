@@ -331,7 +331,9 @@ test('url router follows a path at once or after arrival, holding the address ba
   assert.equal(shown.at(-1), '/title');
   router.follow('location/pier', { afterArrival: true });
   assert.deepEqual(went, ['events'], 'not yet');
+  assert.ok(router.isArriving(), 'still on the way there');
   tick();
+  assert.ok(!router.isArriving(), 'there');
   assert.deepEqual(went, ['events', 'location/pier'], 'followed on the next active poll');
 });
 
