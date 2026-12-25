@@ -97,7 +97,7 @@ The modules, and what each folder may import:
 
 ## Static delivery
 
-After adding retained builds, use `precompressAssets` from `roamwright/scripts/precompress.mjs` with a predicate for immutable paths. The helper writes Brotli and gzip siblings. If the build persists an encoding cache, give it a dedicated directory outside the static output. Pass the same predicate to `verifyPublishedSite` as `precompressed` to check the decoded bytes.
+After adding retained builds, use `precompressAssets` from `roamwright/scripts/precompress.mjs` with a predicate for immutable paths. The helper writes a Brotli copy beside each: every browser that can run a world asks for it. If the build persists an encoding cache, give it a dedicated directory outside the static output. Pass the same predicate to `verifyPublishedSite` as `precompressed` to check the decoded bytes.
 
 Configure the host to serve the selected sibling with its content encoding, the original media type and `Vary: Accept-Encoding`. `verifyAssetDelivery` from `roamwright/scripts/verify-delivery.mjs` uses curl to compare served bytes and headers with the packaged output.
 

@@ -397,7 +397,7 @@ npx roamwright build
 npx roamwright serve site
 ```
 
-It makes `site/`: every page with all it loads, minified, the shaders too, and each file with a Brotli and a gzip copy beside it for a server that sends those. A page asks for its files by relative addresses, so upload the folder anywhere, as it is. Each build's files lie in a folder named by their contents, so they may be cached for good, and no visitor ever meets half of an old build and half of a new one. A page in a folder of its own is built with the rest. The build needs `esbuild`, which `package.json` names, and Python 3.10 or newer to make the shaders small.
+It makes `site/`: every page with all it loads, minified, the shaders too, and each file with a Brotli copy beside it for a server that sends those. A page asks for its files by relative addresses, so upload the folder anywhere, as it is. Each build's files lie in a folder named by their contents, so they may be cached for good, and no visitor ever meets half of an old build and half of a new one. A page in a folder of its own is built with the rest. The build needs `esbuild`, which `package.json` names, and Python 3.10 or newer to make the shaders small.
 
 A large world may put its page together from parts, so that each land is fetched when somebody goes there: a `src/manifest.yaml` lists the style sheets, the markup, the workers and the lands, and the same command builds it (`scripts/build.py` says how).
 
