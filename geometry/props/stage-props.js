@@ -12,11 +12,11 @@
  *   unlit = createUnlitMaterial(),
  *   { solid } = createStageProps({ material: () => plain, glow: () => unlit }),
  *   // rows of things and tools, as `buildGroup` takes them; what burns in them shines by itself
- *   supper = solid('Bread and a light', [{ thing: 'loaf' }, { thing: 'candle', at: [0.3, 0, 0] }]);
+ *   supper = solid('Bread and a light', [{ thing: 'loaf' }, { thing: 'lantern', at: [0.3, 0, 0] }]);
  * scene.add(supper());
  * ```
  *
- * @level part
+ * @level whole
  * @need a prop of a film or a play from rows of data, one that changes while it is seen, or a light with no body
  * @module
  */

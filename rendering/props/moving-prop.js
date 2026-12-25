@@ -18,7 +18,7 @@
  * update(3); // seconds from its beginning
  * ```
  *
- * @level part
+ * @level whole
  * @need a prop that opens, slides or drops by itself in a scene: a door, a lid, a ramp
  * @module
  */
