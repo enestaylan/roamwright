@@ -1152,6 +1152,20 @@ const { top } = turnedMass(site, { shape: [[9, 0], [8, 1], [5.4, 18], [7.4, 19],
 shards(site, { count: 40, wide: 26, inner: 9, high: 6, falls: 0.7 });
 ```
 
+## A low wall of piled stones round a yard or beside a lane, or an iron gate in one
+
+`fieldstoneWall` of `geometry/towns/yard-bound-parts.js`. What bounds a yard nobody has cared for: a low wall of field stones piled without mortar, and a gate of iron bars under a hoop. Each is a part of a recipe; the wall follows the ground it is piled on. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { barredGate, fieldstoneWall } from 'roamwright/geometry/towns/yard-bound-parts.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+fieldstoneWall(into, { round: 14, open: 3 }); // once round a yard, open to the front
+barredGate(into, { ahead: 14, wide: 2.8, ajar: 0.7 });
+```
+
 ## A machine that stands still, half open or let down, in one shape with what is round it
 
 `assembleAs` of `geometry/posed-build.js`. A whole whose parts can move, built as it stands at one moment: a bridge half drawn up, an engine wound, a hook let down. For what never moves in a picture; it is then part of what it is built into, and costs nothing of its own. Worker-safe.

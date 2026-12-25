@@ -57,6 +57,7 @@ const AROUND = {
   camera: () => new THREE.PerspectiveCamera(),
   geometry: () => new THREE.BoxGeometry(),
   material: () => new THREE.MeshStandardMaterial(),
+  texture: () => new THREE.Texture(),
   highlightMaterial: () => new THREE.MeshBasicMaterial(),
   // what a world has made by the time it makes the next of its parts
   worldGroup: () => new THREE.Group(),

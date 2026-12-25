@@ -4,3 +4,5 @@ export { bakeRoomMeshesAsync, bakedLightMeshAsync } from './room-light.js';
 export { createRoomMaterials } from './room-materials.js';
 export { createRoomDoors } from './room-doors.js';
 export { finishRoom } from './room-space.js';
+export { createIndoorKit, darkVeil } from './indoor-kit.js';
+export { paintedPanels } from './painted-panels.js';
