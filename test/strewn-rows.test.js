@@ -19,9 +19,9 @@ test('as many as are told lie between the two distances, the same for the same s
 
 test('a ring is even and looks out or in, and more of them lie near the middle where that is told', () => {
   const rows = strewnRows({ kind: 'skull', count: 12, from: 5, to: 5, even: true, faces: 'out', strays: 0, x: 2, z: 1 });
-  rows.forEach(({ x, z, yaw }, i) => {
+  rows.forEach(({ x, z, turn }, i) => {
     assert.ok(Math.abs(Math.hypot(x - 2, z - 1) - 5) < 1e-9);
-    assert.ok(Math.abs(yaw - (i / 12) * Math.PI * 2) < 1e-9);
+    assert.ok(Math.abs(turn - (i / 12) * Math.PI * 2) < 1e-9);
   });
   const middle = towards => strewnRows({ kind: 'bone', count: 300, to: 10, towards }).filter(row => far(row) < 5).length;
   assert.ok(middle(2) > middle(0) * 1.5);

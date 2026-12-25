@@ -99,7 +99,7 @@ test('things stand on a set from rows, on the ground under each, and stop a visi
     solid = [],
     set = { Y: x => x * 0.1, build: act => void act(kit, () => 0.5), block: row => void solid.push(row) },
     [table, jug] = standThings(set, [
-      { kind: 'table', x: 4, z: 1, yaw: 0.3, stops: [0.8, 0.4], told: { high: 0.74 } },
+      { kind: 'table', x: 4, z: 1, turn: 0.3, stops: [0.8, 0.4], told: { high: 0.74 } },
       { kind: 'jug', x: 4, z: 1, up: 0.74 },
     ]);
   assert.ok(Math.abs(table.board.top.at.elements[13] - 1.14) < 1e-6);

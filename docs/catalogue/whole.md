@@ -547,7 +547,7 @@ const waiting = [{ aside: 2, ahead: 8 }];
 raise(town, [{ plot: 'market', kind: 'countingHouse', seed: 4, turn: Math.PI / 2, waiting, lamps: [[1.4, 3, 5, 0]] }], mulberry32(9));
 ```
 
-**Gives back:** Raises a list of them, in its order; `random` is the stream their people are drawn from.
+**Gives back:** Raises a list of them, in its order; `random` is the stream their people are drawn from. It refuses, before anything is built, a row with a word that is not one of a landmark's.
 
 ## The looks a crowd's people are picked from, by their kind
 

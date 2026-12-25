@@ -23,6 +23,7 @@
  * @need furniture and small things on a stage, from a list, with what stops a visitor
  * @module
  */
+import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { standingGround } from '../standing-ground.js';
 import { standing } from './craft.js';
 import { buildThing } from './thing-kinds.js';
@@ -37,11 +38,24 @@ import { buildThing } from './thing-kinds.js';
  * @property {number} [up=0] Metres over the ground, on a table for one.
  * @property {number} [level] The height it stands or hangs at itself, where that is not told from the ground: under a bough, over water.
  * @property {boolean} [onGround] It follows the set's ground all over: stones strewn over a slope, a nest's runs. Its parts take `groundAt`.
- * @property {number} [yaw=0] Which way its front looks, radians from +z towards +x.
+ * @property {number} [turn=0] Radians about the upright, as a house's row says it; at 0 its front looks to +z, and a quarter turn on to +x.
  * @property {[number, number] | true} [stops] Half the breadth and half the depth of what one walks round, or `true` for what its own parts say
  *   stops one (their `solids`: a ruin's walls, not its doorway); none if not said.
  * @property {object} [told] What `buildThing` is told of it.
  */
+
+/** What a row may hold: any of these and no other word. */
+const ROW = Object.freeze({
+  kind: 'text',
+  'x?': 'number',
+  'z?': 'number',
+  'up?': 'number',
+  'level?': 'number',
+  'onGround?': 'boolean',
+  'turn?': 'number',
+  'stops?': 'any',
+  'told?': 'object',
+});
 
 /**
  * Stands things on a set, one after another, each with a chance of its own from the set's.
@@ -52,15 +66,17 @@ import { buildThing } from './thing-kinds.js';
  * @param {number} [options.detail=1] How finely they are made: 0 at hand, 1 across a street, 2 from afar.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
  * @returns {object[]} The joints of each one's parts, by their names.
+ * @throws {TypeError} Before anything is built, for a row with a word that is not one of a thing's: which row, the word, and all there are.
  */
 export function standThings(set, rows, { detail = 1, list } = {}) {
   const made = [];
+  checkWholeRows('standThings', 'rows', rows, ROW);
   set.build((kit, random) => {
-    for (const { kind, x = 0, z = 0, up = 0, level, onGround, yaw = 0, stops, told } of rows) {
-      const at = standing(x, (level ?? set.Y(x, z)) + up, z, yaw);
+    for (const { kind, x = 0, z = 0, up = 0, level, onGround, turn = 0, stops, told } of rows) {
+      const at = standing(x, (level ?? set.Y(x, z)) + up, z, turn);
       made.push(buildThing(kit, kind, { at, detail, seed: 1 + random() * 1e6, ...(onGround && { groundAt: set.Y }), ...told }, list));
       if (stops === true) for (const solid of standingGround(made.at(-1)).solids) set.block(blocks(solid));
-      else if (stops) set.block({ x, z, hx: stops[0], hz: stops[1], ...(yaw && { rot: yaw }) });
+      else if (stops) set.block({ x, z, hx: stops[0], hz: stops[1], ...(turn && { rot: turn }) });
     }
   });
   return made;

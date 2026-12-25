@@ -43,6 +43,7 @@
  */
 import { Matrix4, Vector3 } from 'three';
 import { stander } from '../../motion/crowd-stander.js';
+import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { buildSubsidence, settleBuilder, settlePoint, subsidenceRotation } from '../land/subsidence.js';
@@ -109,6 +110,32 @@ import { buildHouse } from './house-kinds.js';
  * @property {object[]} workers
  * @property {object[]} orders
  */
+
+/** What a row may hold: any of these and no other word. */
+const ROW = Object.freeze({
+  'plot?': 'text',
+  'at?': 'numbers',
+  kind: 'text',
+  seed: 'number',
+  'turn?': 'number',
+  'ahead?': 'number',
+  'footing?': 'number',
+  'up?': 'number',
+  'y?': 'number',
+  'street?': 'boolean',
+  'lampsOn?': 'text',
+  'surface?': 'text',
+  'wide?': 'number',
+  'deep?': 'number',
+  'high?': 'number',
+  'parts?': 'object',
+  'waiting?': 'any',
+  'lamps?': 'any',
+  'fires?': 'any',
+  'tops?': 'object',
+  'trees?': 'any',
+  'settled?': 'object',
+});
 
 const BRAZIER = 0.5, // metres from the middle of a brazier, and of a tree, at which a visitor stops
   TRUNK = 0.22,
@@ -238,7 +265,7 @@ function garden(kit, { place, y, groundAt }, { trees = [] }, random) {
  * @param {Object<string, Function>} [o.props] What the recipes call by name (`kitProp`).
  * @param {() => Function} [o.plants] A new list to plant with (`createPlantList`); left out, nothing grows about them.
  * @returns {{ raise: (town: Town, rows: Landmark[], random: () => number) => void }} Raises a list of them, in its order; `random` is the stream
- *   their people are drawn from.
+ *   their people are drawn from. It refuses, before anything is built, a row with a word that is not one of a landmark's.
  */
 export function createLandmarks({ houses, plots, props = {}, plants = () => null }) {
   // A building's walls and roofs go into the town's own stone, which is seen from as far as the town is; its small things into the near kit,
@@ -300,7 +327,7 @@ export function createLandmarks({ houses, plots, props = {}, plants = () => null
   return {
     raise(kit, rows, random) {
       const plant = plants();
-      for (const row of rows) raiseOne(kit, row, random, plant);
+      for (const row of checkWholeRows('createLandmarks, raise', 'rows', rows, ROW)) raiseOne(kit, row, random, plant);
       if (plant) kit.orders.push(...plant.orders());
     },
   };

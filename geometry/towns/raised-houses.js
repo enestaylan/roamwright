@@ -21,6 +21,7 @@
  * @need buildings of my own kinds on a stage, from a list, with what stops a visitor
  * @module
  */
+import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { tagGround } from '../house-kit-palette.js';
 import { standingGround } from '../standing-ground.js';
@@ -44,6 +45,22 @@ import { HOUSES, buildHouse } from './house-kinds.js';
  *   clear; its middle x and z, half its width and half its depth.
  * @property {object} [parts] What is different here, by the names of its parts.
  */
+
+/** What a row may hold: any of these and no other word. */
+const ROW = Object.freeze({
+  kind: 'text',
+  'x?': 'number',
+  'z?': 'number',
+  'turn?': 'number',
+  'up?': 'number',
+  'heel?': 'number',
+  'ground?': 'numbers',
+  'level?': 'number',
+  'fresh?': 'boolean',
+  'seed?': 'number',
+  'stops?': 'any',
+  'parts?': 'object',
+});
 
 const CLEAR = 40; // metres over the ground at which nothing of its damp is seen
 
@@ -70,9 +87,10 @@ function onSet({ x, z, halfWide, halfDeep, turn = 0, round }, row) {
  * @param {(kit: object, told: {x: number, z: number, seed: number}) => object} houses.site Begins the site a house is built into.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list of kinds, where a page has more than one world.
  * @returns {object[]} The joints of each one's parts, by their names.
+ * @throws {TypeError} Before anything is built, for a row with a word that is not one of a house's: which row, the word, and all there are.
  */
 export function raiseHouses(set, rows, { kitPush, kitPop, site }, list) {
-  return rows.map(told => {
+  return checkWholeRows('raiseHouses', 'rows', rows, ROW).map(told => {
     const row = { x: 0, z: 0, turn: 0, up: 0, heel: 0, seed: 1, stops: [], ...told },
       { recipe, usual } = kindOf('house', row.kind, { builtIn: HOUSES, list }),
       { x, z, seed, parts } = row;
