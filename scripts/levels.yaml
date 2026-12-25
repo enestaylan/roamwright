@@ -6,7 +6,6 @@ upward:
   - rendering/world/world.js > rendering/world/world-page.js
   - rendering/world/world.js > runtime/loading/loading-page.js
   - rendering/world/world.js > runtime/loading/title-page.js
-  - rendering/world/world.js > runtime/pages/page-theme.js
 inside:
   - geometry/animals/animal-horse-body.js
   - geometry/animals/canine-ears.js

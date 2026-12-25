@@ -442,13 +442,14 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a card that says who or what I pressed](page.md#a-card-that-says-who-or-what-i-pressed): `createInfoCard`
 - [a card, a link or an article of a wiki in a page of my own](page.md#a-card-a-link-or-an-article-of-a-wiki-in-a-page-of-my-own): `createWikiParts`
 - [a chart of a world's numbers, in an article or on a page](page.md#a-chart-of-a-worlds-numbers-in-an-article-or-on-a-page): `createChart`
+- [a compass, a small map, buttons and a stick at the edges of the view, there before any script](page.md#a-compass-a-small-map-buttons-and-a-stick-at-the-edges-of-the-view-there-before-any-script): `hudHtml`
 - [a corner that tells the keys, or a panel that explains the controls](page.md#a-corner-that-tells-the-keys-or-a-panel-that-explains-the-controls): `createKeyGuide`
 - [a drawing of my own in a wiki, in an article or as a page of a tab](page.md#a-drawing-of-my-own-in-a-wiki-in-an-article-or-as-a-page-of-a-tab): `figureOf`
 - [a drawing of my own in an article, as wide as there is room](page.md#a-drawing-of-my-own-in-an-article-as-wide-as-there-is-room): `createPageDrawing`
 - [a family tree as text a build can write](page.md#a-family-tree-as-text-a-build-can-write): `treeHtml`
 - [a family tree, or an organisation, in an article or on a page](page.md#a-family-tree-or-an-organisation-in-an-article-or-on-a-page): `createTree`
 - [a film's caption that never lies over a face](page.md#a-films-caption-that-never-lies-over-a-face): `createCaptionKeeper`
-- [a film's title, captions and curtains on the page](page.md#a-films-title-captions-and-curtains-on-the-page): `createSceneScreen`
+- [a film's title card, captions, curtains, player's bar and skip button over the picture](page.md#a-films-title-card-captions-curtains-players-bar-and-skip-button-over-the-picture): `createSceneScreen`
 - [a graph of what is already written in a wiki](page.md#a-graph-of-what-is-already-written-in-a-wiki): `graphOfWiki`
 - [a graph on a canvas of one's own](page.md#a-graph-on-a-canvas-of-ones-own): `createGraphPainter`
 - [a graph that visitors search and walk](page.md#a-graph-that-visitors-search-and-walk): `createGraphPage`
@@ -460,6 +461,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a list of films to watch, by their groups](page.md#a-list-of-films-to-watch-by-their-groups): `createFilmList`
 - [a living sky behind the title: clouds, mountains, ships, beasts](page.md#a-living-sky-behind-the-title-clouds-mountains-ships-beasts): `createTitleBackdrop`
 - [a map with search, legend, ways to every place and a small one in the corner](page.md#a-map-with-search-legend-ways-to-every-place-and-a-small-one-in-the-corner): `createWorldMap`
+- [a page that says it is loading, and helps itself when a script does not come](page.md#a-page-that-says-it-is-loading-and-helps-itself-when-a-script-does-not-come): `bootScripts`
 - [a page with map, search, settings and controls, all at once](page.md#a-page-with-map-search-settings-and-controls-all-at-once): `createWorldPage`
 - [a panel over the world that opens with a key and shuts with Esc](page.md#a-panel-over-the-world-that-opens-with-a-key-and-shuts-with-esc): `createPanelFrame`
 - [a part of the page that is fetched when it is first used](page.md#a-part-of-the-page-that-is-fetched-when-it-is-first-used): `createFetchedPart`
@@ -471,6 +473,8 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a search that is fetched when it is first opened, and loses no letter typed meanwhile](page.md#a-search-that-is-fetched-when-it-is-first-opened-and-loses-no-letter-typed-meanwhile): `createSearchDoor`
 - [a small map of a place or a journey, in an article](page.md#a-small-map-of-a-place-or-a-journey-in-an-article): `createPlaceMap`
 - [a timeline of a world's events, in an article or on a page](page.md#a-timeline-of-a-worlds-events-in-an-article-or-on-a-page): `createTimeline`
+- [a title of the page's own markup that leads into the world](page.md#a-title-of-the-pages-own-markup-that-leads-into-the-world): `createTitleWays`
+- [a title page in the page's own markup, there before any script](page.md#a-title-page-in-the-pages-own-markup-there-before-any-script): `titleHtml`
 - [a title: the first page, with the way into the world](page.md#a-title-the-first-page-with-the-way-into-the-world): `createTitlePage`
 - [a wiki of a world, whose articles know their places](page.md#a-wiki-of-a-world-whose-articles-know-their-places): `createWorldWiki`
 - [a wiki of a world: its people, places and things, linked both ways](page.md#a-wiki-of-a-world-its-people-places-and-things-linked-both-ways): `createWiki`
@@ -491,6 +495,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [the dates of a world that counts its own years](page.md#the-dates-of-a-world-that-counts-its-own-years): `createCalendar`
 - [the houses of a town on a map](page.md#the-houses-of-a-town-on-a-map): `townPlots`
 - [the line under a person's name](page.md#the-line-under-a-persons-name): `personLine`
+- [the whole page of a world from its words, there before any script](page.md#the-whole-page-of-a-world-from-its-words-there-before-any-script): `worldDocument`
 - [to drag, pinch and press a drawing](page.md#to-drag-pinch-and-press-a-drawing): `createGraphPointer`
 - [to know what in a drawing was pressed](page.md#to-know-what-in-a-drawing-was-pressed): `nodeAtPoint`
 - [to move over a drawing and come closer to a part of it](page.md#to-move-over-a-drawing-and-come-closer-to-a-part-of-it): `createGraphCamera`

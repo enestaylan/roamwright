@@ -8,6 +8,92 @@
 
 import { listensUntil } from '../pages/events.js';
 import { isInField } from '../pages/key-table.js';
+import { PAGE_BUTTONS_CSS, PAGE_ICONS, iconHtml } from '../pages/page-buttons.js';
+import { addPageStyle, pageElement, themed, themedShare } from '../pages/page-theme.js';
+
+/** The style of what a touched screen has for them: the stick under the thumb, the ring that says where, and the two buttons to rise and sink. */
+export const TOUCH_CONTROLS_CSS = /* @__PURE__ */ (() => `
+.vc-stick {
+  position: absolute;
+  z-index: 3;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border: 1px solid ${themedShare('text', 28)};
+  border-radius: 50%;
+  background: rgba(9, 17, 21, 0.3);
+  pointer-events: none;
+}
+.vc-stick i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border: 1px solid ${themed('accent')};
+  border-radius: 50%;
+  background: ${themedShare('accent', 40)};
+}
+.vc-hint {
+  display: none;
+  position: absolute;
+  left: calc(var(--sl, 0px) + 74px); /* clear of the column of buttons */
+  bottom: calc(var(--sb, 0px) + 34px);
+  width: 96px;
+  height: 96px;
+  border: 1px dashed ${themedShare('text', 25)};
+  border-radius: 50%;
+  pointer-events: none;
+}
+body.touch .vc-hint {
+  display: block;
+}
+.vc-lift {
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--sr, 0px) + 14px);
+  bottom: calc(var(--sb, 0px) + 90px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  touch-action: none;
+}
+.vc-stick[hidden],
+.vc-lift[hidden] {
+  display: none;
+}
+/* room beneath a small map at the page's corner on a low page */
+@container page (max-height: 480px) {
+  .vc-lift {
+    bottom: calc(var(--sb, 0px) + 14px);
+  }
+}
+`)();
+
+/**
+ * Makes what a thumb holds on a touched screen: the stick, and the two buttons that rise and sink. A desk, with its keys, does without.
+ *
+ * @param {Document} doc
+ * @param {HTMLElement} root What they are put into.
+ * @returns {{ stick: HTMLElement, knob: HTMLElement, lift: HTMLElement, rise: HTMLElement, sink: HTMLElement }} The stick and its knob, and
+ *   `lift`, which holds the two buttons; the stick and the lift are hidden until shown.
+ */
+export function createTouchParts(doc, root) {
+  addPageStyle(doc, 'vc-style', TOUCH_CONTROLS_CSS);
+  addPageStyle(doc, 'pb-style', PAGE_BUTTONS_CSS);
+  const button = (icon, label) => {
+    const element = pageElement(doc, 'button', { className: 'pb-button', type: 'button', 'aria-label': label });
+    element.innerHTML = iconHtml(icon);
+    return element;
+  };
+  const knob = pageElement(doc, 'i'),
+    stick = pageElement(doc, 'div', { className: 'vc-stick', hidden: true }, knob),
+    [rise, sink] = [button(PAGE_ICONS.up, 'Rise'), button(PAGE_ICONS.down, 'Sink')],
+    lift = pageElement(doc, 'div', { className: 'vc-lift', hidden: true }, rise, sink);
+  root.append(stick, lift);
+  return { stick, knob, lift, rise, sink };
+}
 
 const DEFAULT_TAP = Object.freeze({ ms: 300, px: 10 });
 const DEFAULT_DOUBLE = Object.freeze({ ms: 350, px: 8 });
