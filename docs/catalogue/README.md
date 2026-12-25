@@ -539,6 +539,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the colours and covers of a land's ground from its data: meadow, desert, woods, scree, snow](place.md#the-colours-and-covers-of-a-lands-ground-from-its-data-meadow-desert-woods-scree-snow): `createLandPainter`
 - [the country round a land running on to the horizon as the land's own ground does](place.md#the-country-round-a-land-running-on-to-the-horizon-as-the-lands-own-ground-does): `createLandPastEdge`
 - [the ground plan of a buried town laid bare: streets, houses, canals, bridges](place.md#the-ground-plan-of-a-buried-town-laid-bare-streets-houses-canals-bridges): `planBaredTown`
+- [the lush, the parched and the shaded reaches of open country in the ground's own colours](place.md#the-lush-the-parched-and-the-shaded-reaches-of-open-country-in-the-grounds-own-colours): `colourOpenCountry`
 - [townspeople about their day, planned](place.md#townspeople-about-their-day-planned): `planTownsfolk`
 - [trees over a land, near and far](place.md#trees-over-a-land-near-and-far): `standWorldTrees`
 - [trees set down one by one, near and far](place.md#trees-set-down-one-by-one-near-and-far): `standTrees`
