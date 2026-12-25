@@ -6,7 +6,7 @@
  * ```js
  * import { GeometryBuilder } from 'roamwright';
  * import { standing } from 'roamwright/geometry/props/craft.js';
- * import { lookoutBasket, sternSweep } from 'roamwright/geometry/ships/ship-lookout.js';
+ * import { lookoutBasket, sternSweep } from 'roamwright/geometry/props/ship-lookout.js';
  *
  * const into = new GeometryBuilder();
  * lookoutBasket(into, { at: standing(0, 17, 0), wide: 2.6 }); // its floor seventeen metres up
@@ -20,7 +20,7 @@
 import { Matrix4, Vector3 } from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
-import { joinersBench, standAt, within } from '../props/craft.js';
+import { joinersBench, standAt, within } from './craft.js';
 import { dim } from '../../math/numbers/color.js';
 import { C } from '../builder/primitives.js';
 import { sweepTube } from '../shapes/swept-tube.js';

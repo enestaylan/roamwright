@@ -517,7 +517,7 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | `geometry/props/beaten-way.js`      | `beatenWay`, `wayRags`: the way an army has trodden, and what it has let fall                                       |
 | `geometry/props/distant-figure.js`  | `distantFigure`: one of a host, by the thousand                                                                     |
 | `geometry/props/hoop-tent.js`       | `hoopTent`: a round tent of hides, whole, burnt or fallen                                                           |
-| `geometry/ships/bark-canoe.js`      | `barkCanoe`: ashore, whole or stove in                                                                              |
+| `geometry/props/bark-canoe.js`      | `barkCanoe`: ashore, whole or stove in                                                                              |
 | `geometry/towns/earthwork-parts.js` | `earthBank`, `craterRim`, `holeMouth`                                                                               |
 | `geometry/props/footing-parts.js`   | `wallFeet`, `wornPaving`                                                                                            |
 | `geometry/towns/ship-bones.js`      | `shipBones`                                                                                                         |

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { Vector3 } from 'three';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { standing } from '../geometry/props/craft.js';
-import { lookoutBasket, sternSweep } from '../geometry/ships/ship-lookout.js';
+import { lookoutBasket, sternSweep } from '../geometry/props/ship-lookout.js';
 
 const boundsOf = make => {
   const into = new GeometryBuilder(),

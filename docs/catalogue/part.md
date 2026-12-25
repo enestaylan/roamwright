@@ -54,11 +54,11 @@ foot(into, { skin: 0x3f6fae, side: 'left', toes: 4 });
 
 ## A bark canoe, a skin boat or a light boat of hide over ribs, whole or stove in
 
-`barkCanoe` of `geometry/ships/bark-canoe.js`. A canoe of bark sewn over ribs, as it lies ashore or floats: a skin in strips with its seams, gunwales lashed along both sides, a keel inside, close ribs and thwarts, and both its ends turned up. One that has been stove in is torn through its belly.
+`barkCanoe` of `geometry/props/bark-canoe.js`. A canoe of bark sewn over ribs, as it lies ashore or floats: a skin in strips with its seams, gunwales lashed along both sides, a keel inside, close ribs and thwarts, and both its ends turned up. One that has been stove in is torn through its belly.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { barkCanoe } from 'roamwright/geometry/ships/bark-canoe.js';
+import { barkCanoe } from 'roamwright/geometry/props/bark-canoe.js';
 
 barkCanoe(new GeometryBuilder(), { long: 4.4, wide: 0.96, torn: [0.42] }); // along z, a hole in it
 ```
@@ -1467,12 +1467,12 @@ console.log(easedProfile(points)(-55)); // the height underfoot, for whoever wal
 
 ## A lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft
 
-`lookoutBasket` of `geometry/ships/ship-lookout.js`. What a ship's people rig up for themselves: a wide basket about a mast for a lookout, higher or broader than any crow's nest she was built with, and a long sweep over her stern to steer her by. Neither asks for a hull of the engine's: each stands wherever it is put, so that a tree, a tower or a raft can have one.
+`lookoutBasket` of `geometry/props/ship-lookout.js`. What a ship's people rig up for themselves: a wide basket about a mast for a lookout, higher or broader than any crow's nest she was built with, and a long sweep over her stern to steer her by. Neither asks for a hull of the engine's: each stands wherever it is put, so that a tree, a tower or a raft can have one.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { standing } from 'roamwright/geometry/props/craft.js';
-import { lookoutBasket, sternSweep } from 'roamwright/geometry/ships/ship-lookout.js';
+import { lookoutBasket, sternSweep } from 'roamwright/geometry/props/ship-lookout.js';
 
 const into = new GeometryBuilder();
 lookoutBasket(into, { at: standing(0, 17, 0), wide: 2.6 }); // its floor seventeen metres up

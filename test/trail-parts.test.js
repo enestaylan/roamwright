@@ -8,7 +8,7 @@ import { bentLimbs, slungThreads } from '../geometry/props/line-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { standThings } from '../geometry/props/things-on-set.js';
 import { partStones } from '../geometry/stones/loose-stones.js';
-import { barkCanoe } from '../geometry/ships/bark-canoe.js';
+import { barkCanoe } from '../geometry/props/bark-canoe.js';
 
 // What a part writes into a builder of its own: its joints, the bounds of its corners and how many there are.
 function builtOf(part, told) {

@@ -4,7 +4,7 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { barkCanoe } from 'roamwright/geometry/ships/bark-canoe.js';
+ * import { barkCanoe } from 'roamwright/geometry/props/bark-canoe.js';
  *
  * barkCanoe(new GeometryBuilder(), { long: 4.4, wide: 0.96, torn: [0.42] }); // along z, a hole in it
  * ```
@@ -17,8 +17,8 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';
-import { standAt, within } from '../props/craft.js';
-import { limb } from '../props/limb.js';
+import { standAt, within } from './craft.js';
+import { limb } from './limb.js';
 
 const INSIDE = 0.62; // how dark her inside is beside her skin
 
