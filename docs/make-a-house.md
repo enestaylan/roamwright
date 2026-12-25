@@ -81,6 +81,10 @@ What is larger than a house has its own parts beside the house's: `stonework-par
 - `fallen-roof.js`: a roof that has come down into the house, its boards hanging from the plates that still stand;
 - `refuse-parts.js`: a heap of rubbish in an alley: boards, broken crates, rags, sherds and peelings on muck;
 - `rough-parts.js`: what nobody clears up: tipped spoil, a cart's wheel, a flagged path, a street's cobbles, a burial mound, a dead limb or a root;
+- `slope-parts.js`: the ways up a hill: a stair with landings at its corners and its parapet, and a path cut into the slope between two low walls;
+- `arbour-parts.js`: a pergola over a walk, with what climbs on it;
+- `burned-parts.js`: what a fire leaves standing: a broken corner of two walls, and charred rafters with the last of the roof on them;
+- `bridge-landings.js`: how a long bridge (`arcade-bridge.js`) comes down to its banks, and the decks that carry a visitor over it;
 - `basin-parts.js`: a pool with its kerb and its tiles, which says where its water lies;
 - `market-parts.js`: a board on trestles and the odds and ends on it;
 - `arcade-parts.js`: a course on arches, with water in it or dry;
