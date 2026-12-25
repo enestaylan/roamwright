@@ -4,7 +4,7 @@
  * @module
  */
 
-import { ROOM } from '../../geometry/city-surface.js';
+import { ROOM } from '../../geometry/builder/city-surface.js';
 import { shopGoods } from './city-shop-shader.js';
 import { cityVertex } from './city-surface-shader.js';
 import { mappedRoom } from '../materials/interior-mapping.js';

@@ -1,5 +1,5 @@
 /**
- * Who wears what in a crowd: for each people (motion/crowd-kinds.js) in its dress or another's, the looks its members are picked from, and
+ * Who wears what in a crowd: for each people (motion/crowds/crowd-kinds.js) in its dress or another's, the looks its members are picked from, and
  * its skin, hair and cloth. Looks a people brings with it, and those it changes, join the crowd's table of looks after the ones that are
  * there, so that no look that stands is given another seed.
  *
@@ -20,8 +20,8 @@
  */
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { seedOfText } from '../../math/numbers/random.js';
-import { DEFAULT_CROWD_BEARER, DEFAULT_CROWD_ROLES, peopleOf } from '../../motion/crowd-kinds.js';
-import { BEARER_POLE } from '../figure-bones.js';
+import { DEFAULT_CROWD_BEARER, DEFAULT_CROWD_ROLES, peopleOf } from '../../motion/crowds/crowd-kinds.js';
+import { BEARER_POLE } from '../bodies/figure-bones.js';
 import { wordsOfPeople } from './people-look.js';
 
 const SEEDS = 1 << 20; // as many bodies as differ by their seed

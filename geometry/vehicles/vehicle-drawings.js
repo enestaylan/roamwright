@@ -5,7 +5,7 @@
  */
 
 import { lerp } from '../../math/numbers/scalar.js';
-import { NOWHERE, boxDistance, roundedOutline, within } from '../panel-outlines.js';
+import { NOWHERE, boxDistance, roundedOutline, within } from '../meshes/panel-outlines.js';
 import { profile } from './vehicle-body.js';
 import { VEHICLE_FACE } from './vehicle-mesh.js';
 
@@ -19,13 +19,13 @@ const PILLAR = 0.045, // half the breadth of the black between two side windows,
 /**
  * What is cut into one shell.
  * @typedef {object} ShellDrawing
- * @property {Array<{ far: (p: import('../cut-shell.js').ShellPoint) => number, fine?: number, from?: number, until: number,
- *   ends?: (p: import('../cut-shell.js').ShellPoint) => boolean }>} cuts The outlines, how short the edges beside one are, metres, near by (as
+ * @property {Array<{ far: (p: import('../meshes/cut-shell.js').ShellPoint) => number, fine?: number, from?: number, until: number,
+ *   ends?: (p: import('../meshes/cut-shell.js').ShellPoint) => boolean }>} cuts The outlines, how short the edges beside one are, metres, near by (as
  *   the grid has them if not said), the first and the last level of detail that has it, and where it is there, if it ends.
- * @property {Array<{ far: (p: import('../cut-shell.js').ShellPoint, half: 1 | -1) => number, beyond?: (p: object) => number }>} seams The gaps
+ * @property {Array<{ far: (p: import('../meshes/cut-shell.js').ShellPoint, half: 1 | -1) => number, beyond?: (p: object) => number }>} seams The gaps
  *   between panels, as distances, and how far past the end of one a place is, metres, 0 or less along it.
- * @property {(p: import('../cut-shell.js').ShellPoint, side: string, level: number) => object} pieceOf What a place is
- *   ({@link geometry/cut-shell!createCutShell createCutShell}).
+ * @property {(p: import('../meshes/cut-shell.js').ShellPoint, side: string, level: number) => object} pieceOf What a place is
+ *   ({@link geometry/meshes/cut-shell!createCutShell createCutShell}).
  */
 
 /** Pieces as `emit` of a cut shell takes them: near by, with their depth, and farther off, flush. */
@@ -51,7 +51,7 @@ export const PIECE = Object.freeze({
 /**
  * Metres round a corner of a vehicle from the middle of an end: across it and then back along the flank.
  *
- * @param {import('../cut-shell.js').ShellPoint} p The place.
+ * @param {import('../meshes/cut-shell.js').ShellPoint} p The place.
  * @param {number} [length=0] The body's length, metres, to measure from its rear; from its front if not said.
  * @returns {number} Metres.
  */
@@ -65,7 +65,7 @@ export const round = (p, length = 0) => p.x + (length ? length - p.s : p.s);
  * @param {number} form.radius Its wheels' radius, metres.
  * @param {number} [form.arch=0.05] How far an arch stands off its wheel, metres.
  * @param {number} form.width The body's breadth, metres.
- * @returns {(p: import('../cut-shell.js').ShellPoint) => number} Metres from a place to the nearest, below 0 in it.
+ * @returns {(p: import('../meshes/cut-shell.js').ShellPoint) => number} Metres from a place to the nearest, below 0 in it.
  */
 export const arches = ({ axles, radius, arch = 0.05, width }) => {
   const reach = radius + arch,
@@ -80,7 +80,7 @@ export const arches = ({ axles, radius, arch = 0.05, width }) => {
 /**
  * The side windows of a cabin: the whole band of them, as a distance.
  *
- * @param {ReturnType<typeof import('../cut-shell.js').createCutShell>} cabin The cabin.
+ * @param {ReturnType<typeof import('../meshes/cut-shell.js').createCutShell>} cabin The cabin.
  * @param {object} glass Its numbers: `pillar`, metres behind the front where the band ends, at its foot and at its top.
  * @returns {{ band: (p: object) => number, low: (s: number) => number, high: (s: number) => number }} The band, its lower and upper edge.
  */
@@ -126,7 +126,7 @@ function endPane(cabin, back, { low, high, post }) {
  *
  * @param {import('./vehicle-kinds.js').VehicleKind} kind Its row of numbers.
  * @param {ReturnType<typeof import('./vehicle-body.js').bodyCurves>} curves Its body's curves.
- * @param {ReturnType<typeof import('../cut-shell.js').createCutShell>} cabin Its cabin.
+ * @param {ReturnType<typeof import('../meshes/cut-shell.js').createCutShell>} cabin Its cabin.
  * @returns {{ body: ShellDrawing, cabin: ShellDrawing }} What is cut into each.
  */
 export function carDrawing(kind, curves, cabin) {

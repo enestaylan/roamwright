@@ -9,17 +9,17 @@ import { cattleSkinsWork } from '../../geometry/animals/cattle-body.js';
 import { rigCattle } from './animal-cattle-figure.js';
 import { canineHerd } from './animal-canine-cast.js';
 import { gatherPlan, gatherWith } from '../../geometry/land/grid-gather.js';
-import { planIndexParts } from '../../geometry/index-parts.js';
+import { planIndexParts } from '../../geometry/meshes/index-parts.js';
 import { birdHerd } from './bird-cast.js';
-import { setLids } from '../../motion/creature-eyes.js';
-import { castBeast, herdFrames, lyingFrames } from '../../motion/animal-bearing.js';
-import { geometryOf } from '../../geometry/builder.js';
+import { setLids } from '../../motion/animals/creature-eyes.js';
+import { castBeast, herdFrames, lyingFrames } from '../../motion/animals/animal-bearing.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { horseWork } from '../../geometry/animals/animal-horse-body.js';
 import { horseBuild } from '../../geometry/animals/horse-breeds.js';
 import { rigHorse } from './animal-horse-figure.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
-import { markLegs } from '../../motion/leg-weights.js';
-import { packPoseTable } from '../../motion/pose-table.js';
+import { markLegs } from '../../motion/animals/leg-weights.js';
+import { packPoseTable } from '../../motion/bodies/pose-table.js';
 
 // A herd uses the middle skin even from the air: the visitor can walk among these same instances. A herd may be drawn in lighter
 // levels further off, its far skin as it is or gathered on a grid (geometry/land/grid-gather.js).
@@ -89,10 +89,10 @@ function* sourceOf(input, options, creatures) {
 
 /**
  * A herd's beast cast as arrays, on a pool's workers or on the page where there are none: its levels, each with what every pose
- * of it shares (colours and tags), the skin standing, all its poses in one table (motion/pose-table.js) and where in it they lie, `rows`,
+ * of it shares (colours and tags), the skin standing, all its poses in one table (motion/bodies/pose-table.js) and where in it they lie, `rows`,
  * each `[first, count]`: its `rests` (from standing to the full of what it does at a halt: grazing, nosing at the ground, sitting, lying,
  * pecking, settling), for the finest level `shut`, which pose is each one's twin with its eyes shut (-1 for none), and the moments of its `walk` at `speed` (metres a second); `feet`, where its feet are in that
- * walk (motion/herd-feet.js; null for a bird), and `stands`, in which of the rests it is on them.
+ * walk (motion/animals/herd-feet.js; null for a bird), and `stands`, in which of the rests it is on them.
  * @param {object} input The beast: `creature`, the name of a kind of creature, and what it is `told`; or `build` (a bird's name, if among its `rests` is 'peck'; a cattle build with `coat` null, or a horse build with its coat; the
  *   `rests` of either may name 'lie' beside grazing), or a canine's `look` with its `size` and `rests`; its `speed` and walk's `moments`; and its `levels`, each
  *   { skin: 0 near, 1 far or 2 the finest, cell: metres of the grid it is gathered on or none, from: metres off beyond which it is drawn,

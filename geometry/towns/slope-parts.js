@@ -21,11 +21,11 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { groundUnder, placedPart } from '../placed-part.js';
-import { TRS } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
-import { paint } from '../stuff.js';
+import { inFrame } from '../builder/assemble.js';
+import { groundUnder, placedPart } from '../builder/placed-part.js';
+import { TRS } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
+import { paint } from '../builder/stuff.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
 // One flight of a stair: where it begins, how long it is, the way it goes and the way to its left.

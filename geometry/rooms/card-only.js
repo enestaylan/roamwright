@@ -3,7 +3,7 @@
  * @module
  */
 
-import { releaseArray, releaseIndexArray, releasePositionArray } from '../geometry-view.js';
+import { releaseArray, releaseIndexArray, releasePositionArray } from '../meshes/geometry-view.js';
 
 /**
  * Marks a static geometry's index and every attribute to let go of its CPU copy once uploaded, after its bounding sphere

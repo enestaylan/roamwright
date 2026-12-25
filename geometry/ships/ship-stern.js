@@ -8,7 +8,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 import { sweepRound } from './ship-ropes.js';
 import { TIMBER_MARKS, board, sweepTimber } from './ship-timber.js';
 

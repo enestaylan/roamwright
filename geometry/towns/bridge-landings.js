@@ -4,7 +4,7 @@
  * over all of it. Worker-safe.
  *
  * ```js
- * import { GeometryBuilder } from 'roamwright/geometry/builder.js';
+ * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
  * import { buildArcadeBridge } from 'roamwright/geometry/towns/arcade-bridge.js';
  * import { bridgeDecks, buildBridgeLandings } from 'roamwright/geometry/towns/bridge-landings.js';
  *
@@ -21,7 +21,7 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { C, TRS, box } from '../primitives.js';
+import { C, TRS, box } from '../builder/primitives.js';
 
 const FLUSH = 0.4, // metres: a deck no higher than this over the bank needs no causeway
   STEP = 0.6, // metres of a causeway to each of its blocks, so that its top reads as a slope
@@ -65,7 +65,7 @@ export function bridgeDecks(frame, { ground, ramp, surface = 'stone' }) {
 /**
  * Lays the paving of the span and builds both landings.
  *
- * @param {import('../builder.js').GB} builder Takes the stone.
+ * @param {import('../builder/builder.js').GB} builder Takes the stone.
  * @param {BridgeFrame} frame
  * @param {object} o
  * @param {(x: number, z: number) => number} [o.ground] The ground's height at a place; level at 0, if not said.

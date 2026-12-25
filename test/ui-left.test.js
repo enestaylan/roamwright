@@ -246,7 +246,7 @@ test('site pages generates slugs, linked pages, titles, and land lookups', () =>
   assert.deepEqual(site.homePage(), pages[0]);
   assert.equal(
     pageCard(site.homePage(), { base: '/coast/', siteName: 'Coastland' }),
-    '<section id="t-route" class="t-index"><nav aria-label="Pages"><p><b>Explore</b> <a href="/coast/events/">Events</a> · ' +
+    '<section id="t-route" class="tt-card tt-index"><nav aria-label="Pages"><p><b>Explore</b> <a href="/coast/events/">Events</a> · ' +
       '<a href="/coast/map/">Map</a> · <a href="/coast/wiki/">People</a></p></nav></section>',
   );
   const person = pages.find(p => p.path === 'person/captain-alder');
@@ -255,10 +255,13 @@ test('site pages generates slugs, linked pages, titles, and land lookups', () =>
     { title: 'Service', paras: ['Guards the harbour.'] },
   ];
   const card = pageCard({ ...person, text }, { base: '/', siteName: 'Coastland' });
-  assert.ok(card.startsWith('<section id="t-route"><span><a href="/">Coastland</a> · <a href="/wiki/">People</a></span>'), 'the way back');
+  assert.ok(
+    card.startsWith('<section id="t-route" class="tt-card"><span><a href="/">Coastland</a> · <a href="/wiki/">People</a></span>'),
+    'the way back',
+  );
   assert.ok(
     card.includes(
-      '<h1>Captain Alder</h1><div class="t-text"><p>A &lt;bold&gt; captain &amp; pilot.</p> <h2>Service</h2> <p>Guards the harbour.</p></div>',
+      '<h1>Captain Alder</h1><div class="tt-text"><p>A &lt;bold&gt; captain &amp; pilot.</p> <h2>Service</h2> <p>Guards the harbour.</p></div>',
     ),
   );
 

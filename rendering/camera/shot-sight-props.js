@@ -1,15 +1,15 @@
 /**
  * Where a scripted film's props will be, hand, back and flight included, for shot-sight-moments.js: a prop's legs
- * (motion/prop-forecast.js) read against the bodies foretold for the same second, by the same rules as scene-props.js puts the
+ * (motion/films/prop-forecast.js) read against the bodies foretold for the same second, by the same rules as scene-props.js puts the
  * real ones where they are.
  * Metres, radians and seconds.
  * @module
  */
 import * as THREE from 'three';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { sampleBallisticArc } from '../../motion/ballistic-arc.js';
-import { FOREARM, UPPER_ARM } from '../../geometry/figure-bones.js';
-import { handHoldOf } from '../../motion/pose-shapes.js';
+import { sampleBallisticArc } from '../../motion/physics/ballistic-arc.js';
+import { FOREARM, UPPER_ARM } from '../../geometry/bodies/figure-bones.js';
+import { handHoldOf } from '../../motion/people/pose-shapes.js';
 
 const UP = new THREE.Vector3(0, 1, 0),
   ACROSS = new THREE.Vector3(1, 0, 0),

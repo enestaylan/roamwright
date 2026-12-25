@@ -51,7 +51,7 @@ It gives back `ankle`, `sole`, `heel`, `instep` and `toes` (a list, the great on
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { assemble } from 'roamwright/geometry/assemble.js';
+import { assemble } from 'roamwright/geometry/builder/assemble.js';
 import { foot } from 'roamwright/geometry/people/foot-part.js';
 import { leg } from 'roamwright/geometry/people/leg-part.js';
 

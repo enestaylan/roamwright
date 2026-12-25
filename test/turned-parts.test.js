@@ -4,9 +4,9 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { standOnGround } from '../geometry/props/on-ground.js';
-import { standingGround } from '../geometry/standing-ground.js';
+import { standingGround } from '../geometry/ground/standing-ground.js';
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { flagFloor, stairFlight } from '../geometry/towns/masonry-parts.js';

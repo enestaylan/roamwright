@@ -4,10 +4,10 @@
  * @module
  */
 import * as THREE from 'three';
-import { releaseArray } from '../../geometry/geometry-view.js';
+import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { createImpactPath, crestProfile } from '../../motion/sky-impact.js';
+import { createImpactPath, crestProfile } from '../../motion/physics/sky-impact.js';
 import { FOAM_GLSL } from '../water/sea-shaders.js';
 import { createWaterBursts } from './particle-water-bursts.js';
 

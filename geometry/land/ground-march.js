@@ -45,8 +45,9 @@ export function fallOfGround(groundAt, x, z, span = 3) {
  * @param {number} [o.reach=400] How far it is looked for.
  * @returns {Spot | null} None, where it holds nowhere within reach.
  */
-export function marchTo({ x, z }, [dx, dz], holds, { step = 2, reach = 400 } = {}) {
-  const spot = far => ({ x: x + dx * far, z: z + dz * far, far });
+export function marchTo({ x, z }, way, holds, { step = 2, reach = 400 } = {}) {
+  const [dx, dz] = way,
+    spot = far => ({ x: x + dx * far, z: z + dz * far, far });
   for (let far = 0; far < reach; far += step) if (holds(spot(far), spot(far + step))) return spot(far);
   return null;
 }

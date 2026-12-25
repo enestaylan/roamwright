@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createOutlineRecorder } from 'roamwright/geometry/outline-segments.js';
+import { createOutlineRecorder } from 'roamwright/geometry/meshes/outline-segments.js';
 
 test('merging drained paths appends in order and preserves the selected surface spans', () => {
   const page = createOutlineRecorder(4),

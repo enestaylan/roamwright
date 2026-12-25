@@ -10,9 +10,9 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp, TAU } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { C as defaultColor, TRS, defaultUnitShapes } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { GB } from '../builder/builder.js';
+import { C as defaultColor, TRS, defaultUnitShapes } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /** Default subsidence proportions (metres, radians) and weathered clay/water/stone sRGB hex colours. */
 export const SUBSIDENCE_DEFAULTS = Object.freeze({

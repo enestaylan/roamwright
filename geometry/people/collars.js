@@ -5,7 +5,7 @@
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';
-import { garmentTag, KIND } from '../garment-tags.js';
+import { garmentTag, KIND } from '../bodies/garment-tags.js';
 import { addSheet } from './laid-sheet.js';
 import { neckLine } from './neck-line.js';
 import { PART } from './sewn-lines.js';

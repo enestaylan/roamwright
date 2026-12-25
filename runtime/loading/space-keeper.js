@@ -11,7 +11,7 @@ const never = () => new Promise(() => {}); // the page is on its way out: nothin
 
 /**
  * @param {object} options
- * @param {object} options.registry The spaces (`motion/spaces.js`): `spaces` by id, `current()`, `isBuilt(id)`, `markBuilt(id)`,
+ * @param {object} options.registry The spaces (`motion/solids/spaces.js`): `spaces` by id, `current()`, `isBuilt(id)`, `markBuilt(id)`,
  *   `markUnbuilt(id)`.
  * @param {string[]} options.lands The ids of the lands, of which a page holds one.
  * @param {(id: string) => (Array<[string, () => any]> | Promise<Array<[string, () => any]>>)} options.stepsOf What builds a

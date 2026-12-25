@@ -4,11 +4,11 @@
  * @module
  */
 import { unit } from '../../math/numbers/vectors.js';
-import { ROOT } from '../figure-bones.js';
+import { ROOT } from '../bodies/figure-bones.js';
 import { armShare } from './body-build.js';
-import { HANGS, KIND, garmentTag } from '../garment-tags.js';
+import { HANGS, KIND, garmentTag } from '../bodies/garment-tags.js';
 import { seat } from './garment-fittings.js';
-import { C } from '../primitives.js';
+import { C } from '../builder/primitives.js';
 
 // What is strung: each a solid of rings along the way it hangs, [how far down it, share of its radius], its length and radius in metres.
 const THINGS = [
@@ -160,7 +160,7 @@ function addNecklace(body, breast) {
  * Things hung from a belt, each on a cord of its own.
  *
  * @param {object[]} line - The belt's (figure-straps.js, layStrap).
- * @param {import('../builder.js').GB} body The figure's builder.
+ * @param {import('../builder/builder.js').GB} body The figure's builder.
  */
 function addBeltCharms(body, line) {
   const { count, round, off, hangs: cords } = BELTED;
@@ -180,7 +180,7 @@ function addBeltCharms(body, line) {
 /**
  * A kerchief of thin stuff pushed into the cuff of a sleeve, its end hanging out of it.
  *
- * @param {import('../builder.js').GB} body The figure's builder.
+ * @param {import('../builder/builder.js').GB} body The figure's builder.
  * @param {object} made - The sleeve's garment (garment-fit.js).
  * @param {object} build - body-build.js's.
  * @param {function(number[], number[]): number[]} bones - What a point of it follows (garment-finish.js).

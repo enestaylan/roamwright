@@ -14,7 +14,7 @@
  */
 
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { definePart, needed } from '../assemble.js';
+import { definePart, needed } from '../builder/assemble.js';
 import { jointOn } from './part-stuffs.js';
 import { VEHICLE_FACE } from './vehicle-mesh.js';
 import { addBar, addBox, addPad, addTube } from './vehicle-parts.js';

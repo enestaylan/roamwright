@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createHouseKit, createUnitShapes } from '../index.js';
-import { createViewerRest } from '../motion/viewer-rest.js';
+import { createViewerRest } from '../motion/visitor/viewer-rest.js';
 import { createQuarterStream } from '../rendering/towns/settlement-quarter.js';
 import { createSettlementSwitch } from '../rendering/towns/settlement-switch.js';
 

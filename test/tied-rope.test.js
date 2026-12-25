@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { FIGURE_HEIGHT } from '../geometry/figure-bones.js';
+import { FIGURE_HEIGHT } from '../geometry/bodies/figure-bones.js';
 import { TIED_ROPE_DEFAULTS, createTiedRope } from '../rendering/people/tied-rope.js';
 
 // a figure standing at (x, z) facing `yaw`, with no hips of its own

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { standHouses } from '../geometry/towns/single-houses.js';
 
 test('each house stands on its place, turned as its row says, with the blocks it is from afar', () => {

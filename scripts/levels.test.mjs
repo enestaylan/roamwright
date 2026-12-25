@@ -87,3 +87,17 @@ test('the list of what was there before is written once, refuses what is new and
   assert.equal(run('--lower'), 1);
   assert.equal(list(), before, 'nothing puts anything in');
 });
+
+test('a list is not lowered beside an engine that lacks what the world names: the rows of what moved would be lost', t => {
+  const root = fixture(t, FILES),
+    lines = [],
+    out = { log: line => lines.push(line), error: line => lines.push(line) },
+    run = (...args) => runLevels({ ...asked(root), list: 'levels.yaml', args, out }),
+    list = () => readFileSync(join(root, 'levels.yaml'), 'utf8');
+  run('--start');
+  const before = list();
+  writeFileSync(join(root, 'world/town.js'), "import 'roamwright/elsewhere/plain.js';");
+  assert.equal(run('--lower'), 1);
+  assert.match(lines.at(-1), /elsewhere\/plain\.js is not in the engine/);
+  assert.equal(list(), before);
+});

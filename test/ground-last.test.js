@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { craterDip } from '../geometry/land/crater-profile.js';
 import { GROUND_PATCH_DEFAULTS, GROUND_PATCH_KINDS, createGroundPatchData, drapeGroundPatch } from '../geometry/land/ground-drape.js';
 import { HALL_OLD_STONE_TONE, HALL_STONE_TONE, HALL_WALL_THICKNESS, createStoneHalls } from '../geometry/rooms/room-halls.js';

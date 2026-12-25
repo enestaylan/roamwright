@@ -22,10 +22,10 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
-import { TRS } from '../primitives.js';
-import { paint } from '../stuff.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
+import { TRS } from '../builder/primitives.js';
+import { paint } from '../builder/stuff.js';
 import { addRoundTower } from './fort-parts.js';
 import { facePut } from './house-kit-frame.js';
 import { uprightJoint } from './house-parts.js';
@@ -45,6 +45,7 @@ export const courseWall = placedPart(
     course: [0.42, 0.05, 4, 'm'],
     ragged: [0, 0, 1], // how far its top has fallen
     opening: [null], // `[from, to, high]`, metres from its left end
+    trimmed: [false], // whether its blocks are cut to the opening's edges, or end where they end as in a wall that was broken through
     coping: [0, 0, 4, 'm'], // how high a slab lies along its top, 0 for none
     out: [0.05, 0, 2, 'm'], // how far that stands out
     copingStone: [null],
@@ -54,7 +55,7 @@ export const courseWall = placedPart(
     solid: [true],
   },
   (into, own) => {
-    const { long, high, thick, course, ragged, opening, coping, out, vary } = own,
+    const { long, high, thick, course, ragged, opening, trimmed, coping, out, vary } = own,
       stone = stoneOf(into, own.stone),
       up = high - coping,
       half = long / 2;
@@ -69,6 +70,7 @@ export const courseWall = placedPart(
         course,
         ragged,
         gap: opening,
+        trimmed,
         seed: own.seed,
         color: (_, strays, chance) => (strays ? shaded(stone, vary, chance) : stone),
       });

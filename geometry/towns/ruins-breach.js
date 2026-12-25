@@ -6,9 +6,9 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { TAU, angleDiff, lerp, sstep } from '../../math/numbers/scalar.js';
-import { defaultFractalNoise, defaultValueNoise } from '../defaults.js';
-import { C as defaultColor, TRS as defaultTransform, box as defaultBox, defaultUnitShapes, stick } from '../primitives.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { defaultFractalNoise, defaultValueNoise } from '../builder/defaults.js';
+import { C as defaultColor, TRS as defaultTransform, box as defaultBox, defaultUnitShapes, stick } from '../builder/primitives.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 const DEG = Math.PI / 180;
 const EMBER_LIFT = 0.05;
@@ -51,7 +51,7 @@ export function addEmberSkin(embers, grid, nu, heat, phase) {
  * charred timber beams and a smouldering ember skin.
  *
  * @param {object} options
- * @param {{ rock: import('../builder.js').GB, stone?: import('../builder.js').GB, wood?: import('../builder.js').GB, wall?: import('../builder.js').GB }} options.builders - Destination builders (`wall` used when `earth` is true).
+ * @param {{ rock: import('../builder/builder.js').GB, stone?: import('../builder/builder.js').GB, wood?: import('../builder/builder.js').GB, wall?: import('../builder/builder.js').GB }} options.builders - Destination builders (`wall` used when `earth` is true).
  * @param {() => number} [options.random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {(x: number, z: number) => number} [options.ground] - Surface height sampler `(x, z) => y`.
  * @param {number} [options.x=0] - Mound centre X in metres.
@@ -168,7 +168,7 @@ export function buildRubbleMound(options) {
  * curtain wall, with optional cleared passageway through the middle, colliders and ground scar.
  *
  * @param {object} options
- * @param {{ rock: import('../builder.js').GB, stone: import('../builder.js').GB, wood: import('../builder.js').GB }} options.builders - Destination builders.
+ * @param {{ rock: import('../builder/builder.js').GB, stone: import('../builder/builder.js').GB, wood: import('../builder/builder.js').GB }} options.builders - Destination builders.
  * @param {() => number} [options.random=Math.random] - Repeatable PRNG in `[0, 1)`.
  * @param {(x: number, z: number) => number} [options.ground] - Surface height sampler `(x, z) => y`.
  * @param {{ x: number, z: number }} options.centre - Ring curtain centre `(x, z)` in metres.

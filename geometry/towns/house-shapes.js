@@ -6,7 +6,7 @@
  * @module
  */
 import { Matrix4, Vector3 } from 'three';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 import { buildHouse, overUsual, placeWords } from './house-kinds.js';
 import { farBlocks, houseSite } from './house-site.js';
 import { KIT_KEYS } from './house-kit-frame.js';

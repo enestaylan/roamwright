@@ -10,7 +10,7 @@
  * Writes a shape's corners and the triangles between them. A builder that will be cut into cells (`pb`) or keeps its triangles `apart` takes no shared corners, and gets
  * each triangle's own.
  *
- * @param {import('../builder.js').GB} builder The builder.
+ * @param {import('../builder/builder.js').GB} builder The builder.
  * @param {number[][]} corners `[x, y, z, nx, ny, nz, tone]` each: where it is, which way it faces, and how bright its colour is; a linear
  *   colour in place of the brightness is that corner's own. An eighth is its tag (`tv`): how a cloth gives in the wind there.
  * @param {number[]} triangles Which corners, three to a triangle, counter-clockwise as it is seen.
@@ -49,7 +49,7 @@ export function writeShared(builder, corners, triangles, color) {
 /**
  * Writes what `write` draws with every corner that is wholly alike kept once: a smooth sheet looks as it did and holds a fifth as much.
  *
- * @param {import('../builder.js').GB} builder The builder it goes into.
+ * @param {import('../builder/builder.js').GB} builder The builder it goes into.
  * @param {(sheet: { raw: Function, tv: number }) => void} write Draws triangles with `raw(x, y, z, nx, ny, nz, r, g, b)`, as `creasedSheet` and
  *   `sampleSurface` do.
  */

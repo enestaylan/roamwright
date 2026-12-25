@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { geometryOf } from '../index.js';
-import { ITEM_R } from '../geometry/figure-bones.js';
+import { ITEM_R } from '../geometry/bodies/figure-bones.js';
 import { DT, LOOK, buildBody, people, pipeline, play, world } from './figure-stage.js';
 
 const person = people(),

@@ -8,7 +8,7 @@ import { growPersonHair } from '../geometry/people/person-hair.js';
 import { shoulderForm } from '../geometry/people/shoulder-form.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { createFigureBuilder } from '../index.js';
-import { HAIR, HEAD } from '../geometry/figure-bones.js';
+import { HAIR, HEAD } from '../geometry/bodies/figure-bones.js';
 
 const WIDE = 250, // half the breadth over a cloaked pair of shoulders (millimetres),
   DEEP = 138, //   and half their depth

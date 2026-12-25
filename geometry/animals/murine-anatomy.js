@@ -5,10 +5,10 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { BONE, LEGS } from '../../motion/quadruped.js';
+import { BONE, LEGS } from '../../motion/animals/quadruped.js';
 import { beastPlan, tailCurve, tailPart } from './beast-plan.js';
 import { beastSkull } from './beast-skull.js';
-import { createCreatureField } from '../creature-field.js';
+import { createCreatureField } from '../bodies/creature-field.js';
 
 /** @type {import('./beast-skull.js').BeastHead} */
 const HEAD = {

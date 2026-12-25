@@ -1,7 +1,7 @@
 /**
  * A window of instances round the eye: things stood many times alike over a wide ground (a camp's tents, a horde's shelters,
  * the stones strewn over trodden earth) drawn in full only within `range` of the eye, and beyond it as their far forms
- * (geometry/far-forms.js), a few triangles each, or not at all. Each look's instanced meshes are filled once with every
+ * (geometry/builder/far-forms.js), a few triangles each, or not at all. Each look's instanced meshes are filled once with every
  * instance; the window keeps those matrices and writes into the meshes only the instances near the eye, and the rest into
  * one instanced far mesh for each far form, rewritten whenever the eye has moved `step` metres, without allocating. Given the
  * view, only the far forms its frame takes in (padded) are written, and rewritten when it turns or moves: a camp's far tents
@@ -12,7 +12,7 @@
  */
 
 import * as THREE from 'three';
-import { farFormArrays } from '../../geometry/far-forms.js';
+import { farFormArrays } from '../../geometry/builder/far-forms.js';
 import { noteFarForm, noteStanding } from '../../runtime/frames/detail-forms.js';
 
 const formGeometries = new Map();
@@ -75,7 +75,7 @@ function lookRadius(matrices, n, geometry) {
 }
 
 /**
- * A far form's geometry (geometry/far-forms.js), made once and shared by every window, its vertex colours white so that a
+ * A far form's geometry (geometry/builder/far-forms.js), made once and shared by every window, its vertex colours white so that a
  * material drawing vertex colours takes each instance's colour alone.
  * @param {string} form - One of `FAR_FORMS`.
  * @returns {THREE.BufferGeometry}
@@ -104,7 +104,7 @@ export function farFormGeometry(form) {
  *   range: number,
  * }} `add` a look: its instanced meshes (one to a material), each filled with all its instances (`count` of them, the same
  * in each), and how it is drawn beyond the range: a far form's geometry and material, the matrix that fits the unit form to
- * the look (geometry/far-forms.js farFormMatrix) and its colour, or nothing; and, where there are many more than are ever
+ * the look (geometry/builder/far-forms.js farFormMatrix) and its colour, or nothing; and, where there are many more than are ever
  * near at once (stones strewn over a wide ground), the `most` drawn in full, so that the card holds no more. `build` makes the far meshes under a parent
  * once every look is added, and gives them. `update` draws the window round the eye if it has moved (or `again`: what it
  * draws was hidden while the eye moved, or the view has turned, moved or changed its lens) and says whether it drew it.

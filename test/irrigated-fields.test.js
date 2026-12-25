@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 import * as THREE from 'three';
 import { createNoise } from '../math/numbers/noise.js';
 import { createHash } from '../math/numbers/random.js';
-import { createIrrigatedFields, IRRIGATED_FIELDS } from '../geometry/irrigated-fields.js';
+import { createIrrigatedFields, IRRIGATED_FIELDS } from '../geometry/plants/irrigated-fields.js';
 import { DEFAULT_CROP_STANDS, FARM_CROPS, createCropPlacer } from '../geometry/plants/farm-crops.js';
-import { measureOutline, traceZero } from '../geometry/outline-measure.js';
+import { measureOutline, traceZero } from '../geometry/ground/outline-measure.js';
 import { createIrrigatedFieldSurface } from '../rendering/land/irrigated-field-surface.js';
 
 describe('createIrrigatedFields', () => {

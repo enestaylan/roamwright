@@ -23,16 +23,15 @@
  */
 import * as THREE from 'three';
 import { checkHomes, homeOutlines, nearestOnRoads, planHomes } from '../../geometry/towns/home-rows.js';
-import { addHouses } from '../../motion/house-solids.js';
-import { createSpaces } from '../../motion/spaces.js';
-import { checkPeople } from '../../motion/people-rows.js';
-import { createWalkAndFly } from '../../motion/walk-and-fly.js';
+import { addHouses } from '../../motion/solids/house-solids.js';
+import { createSpaces } from '../../motion/solids/spaces.js';
+import { checkPeople } from '../../motion/towns/people-rows.js';
+import { createWalkAndFly } from '../../motion/visitor/walk-and-fly.js';
 import { checkRows, checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
 import { watchContextLost } from '../../runtime/device/context-lost.js';
 import { createFrameLoop } from '../../runtime/frames/frame-loop.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
-import { addPageStyle } from '../../runtime/pages/page-theme.js';
 import { createTitlePage } from '../../runtime/loading/title-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createWorldSound } from '../../runtime/sound/world-sound.js';
@@ -45,7 +44,7 @@ import { standHomes } from './world-homes.js';
 import { LAMP_FIELDS, standWorldLamps } from './world-lamps.js';
 import { ROAD_FIELDS, createWorldLand } from './world-land.js';
 import { standWorldMachines } from './world-machines.js';
-import { PLACE_FIELDS, createWorldPage } from './world-page.js';
+import { PLACE_FIELDS, createWorldPage, layPageGround } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
 import { standWorldPeople } from './world-people.js';
 import { createWorldPicture } from './world-picture.js';
@@ -57,24 +56,9 @@ import { createWorldWorkers } from './world-workers.js';
 const DATA = ['name', 'seed', 'roads', 'places', 'start', 'styles', 'kinds', 'keys', 'words', 'canvas', 'host', 'build', 'onFrame'],
   START_FIELDS = ['x', 'z', 'up', 'look', 'fly'];
 
-/** The page's own style, put in once: the picture fills it. */
-export const WORLD_CSS = `
-body {
-  margin: 0;
-  overflow: hidden;
-}
-canvas.wd-canvas {
-  display: block;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  touch-action: none;
-  outline: none;
-}
-`;
-
 const LAST_STEPS = ['page', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
+  BREAST = 1.2, // metres over the ground at which a wall stops one who acts, and a film's lens
   FLIGHT = 12, // over the ground, where one begins on the wing
   FIRST_FRAMES = 3, // drawn behind the title, so that all is on the card when it opens
   NOON = 12, // the hour of a world without a sky
@@ -125,7 +109,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object | false | Function} [options.workers] For `createWorldWorkers`; without them the page does all the work itself.
  * @param {object | false | Function} [options.visitor] For `createWalkAndFly`; without one the camera is the world's own to move.
  * @param {object | false | Function} [options.sound] For `createWorldSound`; it begins with the visitor's first touch or key.
- * @param {object[] | object | false | Function} [options.films] The films, or for `createWorldFilms`. None unless given.
+ * @param {object[] | object | false | Function} [options.films] The films, or for `createWorldFilms`, with more for `createFilmStage` as `stage`: their camera, their
+ *   lines, and in one with a `cast` who acts in it and what they do. None unless given.
  * @param {object | false | Function} [options.title] For `createTitlePage`: `over`, `sub`, `links`, `backdrop` ... Without it the bar alone tells what is made.
  * @param {object | false | Function} [options.map] The page's parts, as `createWorldPage` takes them: so too `wiki`, `search`, `settings`, `controls`, `guide`
  *   and `buttons`.
@@ -211,7 +196,7 @@ export async function createWorld(options = {}) {
   for (const needed of ['context', 'land'])
     if (!makes[needed]) throw new TypeError(`createWorld: a world has a ${needed}: give its options, or a function that makes it`);
 
-  addPageStyle(doc, 'wd-style', WORLD_CSS);
+  layPageGround(doc);
   const canvas = options.canvas ?? doc.querySelector('canvas') ?? newCanvas(doc, name);
   canvas.classList.add('wd-canvas');
   const id = name.toLowerCase().replace(/\W+/g, '-'),
@@ -320,6 +305,7 @@ export async function createWorld(options = {}) {
     stand(land.groundAt);
     makePicture();
     makeVisitor();
+    await world.films?.ready;
     makePage();
     world.loop = makeLoop();
     await build(world);
@@ -400,6 +386,33 @@ export async function createWorld(options = {}) {
     const [x, z] = start.look;
     camera.lookAt(x, groundAt(x, z) + EYES, z);
   }
+  /** The stage of the films whose people act, fetched only for a world that has one. */
+  async function raiseStage(films, { effects, ...more }) {
+    const { createFilmStage } = await import('../films/film-stage.js'),
+      { land, spaces, sky, picture, sound, people, workers } = world;
+    return createFilmStage({
+      ...{
+        films,
+        parent: worldGroup,
+        camera,
+        renderer,
+        fxScene,
+        kinds,
+        seed,
+        sound,
+        workers,
+        groundAt: land.groundAt,
+        space: spaces.worldSpace,
+      },
+      // what stops a walker, and the walls that keep a flyer out, felt a little over the ground
+      collide: (x, z, radius) =>
+        spaces.collide(x, z, radius) || spaces.solids.distance(x, land.groundAt(x, z) + BREAST, z, radius) < radius,
+      ...(sky && { air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind?.wind }),
+      crowds: people?.crowds?.crowds ?? [],
+      ...more,
+      effects: { ...(picture && { sceneDepth: picture.pipeline.sceneDepth }), ...effects },
+    });
+  }
   const canTurnDay = () => !!world.sky?.turnTo;
   function turnDay() {
     const hour = world.sky.getHour(),
@@ -417,7 +430,13 @@ export async function createWorld(options = {}) {
         onKey: event => event.code === 'KeyN' && !event.repeat && canTurnDay() && (turnDay(), true),
       }) ?? null;
     world.films =
-      makes.films?.({ camera, groundAt: land.groundAt, host, onChange: film => (film ? world.page.hide() : world.page.show()) }) ?? null;
+      makes.films?.({
+        camera,
+        groundAt: land.groundAt,
+        host,
+        raiseStage,
+        onChange: film => (film ? world.page.hide() : world.page.show()),
+      }) ?? null;
     if (!makes.sound) return;
     const sound = (world.sound = makes.sound({
         camera,

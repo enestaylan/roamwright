@@ -7,9 +7,9 @@
  */
 
 import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
-import { GB } from '../builder.js';
-import { defaultValueNoise } from '../defaults.js';
-import { C } from '../primitives.js';
+import { GB } from '../builder/builder.js';
+import { defaultValueNoise } from '../builder/defaults.js';
+import { C } from '../builder/primitives.js';
 import { flatQuad, jointed } from './strata-rocks.js';
 
 /**

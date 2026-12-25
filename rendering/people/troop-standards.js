@@ -6,12 +6,12 @@
  */
 
 import * as THREE from 'three';
-import { BEARER_POLE } from '../../geometry/figure-bones.js';
-import { placement } from '../../geometry/placement.js';
-import { C } from '../../geometry/primitives.js';
+import { BEARER_POLE } from '../../geometry/bodies/figure-bones.js';
+import { placement } from '../../geometry/builder/placement.js';
+import { C } from '../../geometry/builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { crowdHold, holdAt } from '../../motion/crowd-hold.js';
+import { crowdHold, holdAt } from '../../motion/crowds/crowd-hold.js';
 
 /** Default carried standard dimensions in metres: pole height `h`, flag length `L`, and flag depth `hh`. */
 export const STANDARD_CARRIED = { h: 4.4, L: 1.7, hh: 1.0 };

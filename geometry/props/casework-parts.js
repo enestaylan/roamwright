@@ -5,8 +5,8 @@
  * @level part
  * @module
  */
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { BEHIND, BESIDE, joinersBench, OVER, standAt, UNDER, within } from './craft.js';
 import { IRON, studs } from './box-parts.js';
 import { WOODEN } from './plank-top.js';

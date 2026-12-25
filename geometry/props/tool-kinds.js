@@ -14,7 +14,7 @@
  */
 import { Matrix4 } from 'three';
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { assemble } from '../assemble.js';
+import { assemble } from '../builder/assemble.js';
 import { closedBook, coiledLine, cupTray, grapnelHooks, pipeBowl, starPoints, tankard } from './held-parts.js';
 import {
   BLADE_LINES,
@@ -55,14 +55,14 @@ import { WORK_TOOLS } from './work-tools.js';
  *   half its breadth.
  * @property {number} [reach] In a fight: how far past the hand it strikes, metres. A blade's is its own length. 0.6 where it is not told.
  * @property {string[] | ((strike: number, seed: number) => string)} [cuts] The cuts it is swung in, by turns, of `DEFAULT_CUTS`
- *   (motion/melee-cuts.js) or of the fights' own; or a function that chooses one.
+ *   (motion/fights/melee-cuts.js) or of the fights' own; or a function that chooses one.
  * @property {boolean} [heavy] Whether its blows drive a guard back: those of more than 1.15 m of reach do.
  * @property {boolean} [couched] Fought with as a spear is: held in both hands on guard, thrust, and warded off with its shaft.
  * @property {'arrow' | 'quarrel' | 'knife'} [shoots] What leaves it, or is thrown for it, when a scene shoots from who holds it.
  *
  * @typedef {object} ToolKind
  * @property {string} [title] What it is called, for a search and a caption.
- * @property {Object<string, { part: Function, on?: string }>} [recipe] Its parts (geometry/assemble.js). In a scabbard only the part named `hilt`
+ * @property {Object<string, { part: Function, on?: string }>} [recipe] Its parts (geometry/builder/assemble.js). In a scabbard only the part named `hilt`
  *   is seen.
  * @property {ToolHold} [hold] How it is carried.
  * @property {{ part: Function }} [sheath] What it is put into, at the hip or the belt: told how `long` and `wide` the `blade` is.
@@ -509,7 +509,7 @@ export const toolOf = (name, list) => kindOf('tool', name, { builtIn: TOOLS, lis
  * @param {Object<string, number | number[]>} [more.stuffs] The stuffs of whoever carries it (`wood`, `steel`, `leather`, `iron`, `metal`), for what the
  *   tool's row does not colour itself.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [more.list] The world's own list of kinds, where a page has more than one world.
- * @returns {Object<string, Object<string, import('../assemble.js').Joint>>} The joints of each part.
+ * @returns {Object<string, Object<string, import('../builder/assemble.js').Joint>>} The joints of each part.
  */
 export function buildTool(into, tool, options, { stuffs, list } = {}) {
   const { recipe, hold } = typeof tool === 'string' ? toolOf(tool, list) : tool;

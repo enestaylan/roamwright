@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { CHEST_AT, HEAD, HEAD_JOINT } from '../geometry/figure-bones.js';
+import { CHEST_AT, HEAD, HEAD_JOINT } from '../geometry/bodies/figure-bones.js';
 import { createFigureAssembler } from '../index.js';
 import { LOOK, buildBody, material, people } from './figure-stage.js';
 

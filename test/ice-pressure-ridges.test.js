@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildPressureRidgeBlocks as fromBarrel } from '../geometry/index.js';
 import { buildPressureRidgeBlocks } from '../geometry/land/ice-shards.js';
-import { TRS } from '../geometry/primitives.js';
+import { TRS } from '../geometry/builder/primitives.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 // A builder that keeps every vertex it is given, as flat arrays.

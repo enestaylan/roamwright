@@ -5,7 +5,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { HEAD, HEAD_BONES } from '../figure-bones.js';
+import { HEAD, HEAD_BONES } from '../bodies/figure-bones.js';
 import { FLESH } from './flesh-mesh.js';
 import { addSheet, mirrored } from './flesh-sheet.js';
 import { EYE } from './head-form.js';
@@ -234,7 +234,7 @@ function eyeball(add, flesh, side, { warp, person, ball }) {
 }
 
 /**
- * How far the lids are drawn down at rest from as they are sculpted, as the motion takes it (motion/biped-posture.js,
+ * How far the lids are drawn down at rest from as they are sculpted, as the motion takes it (motion/people/biped-posture.js,
  * naturalEyelidClosure, which eases it): so far that their edge lies where this face has it.
  *
  * @param {object} person

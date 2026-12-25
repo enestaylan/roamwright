@@ -14,8 +14,8 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart, inFrame, jointAt } from '../assemble.js';
-import { paint } from '../stuff.js';
+import { definePart, inFrame, jointAt } from '../builder/assemble.js';
+import { paint } from '../builder/stuff.js';
 
 /**
  * A long flake broken off something hard and brittle: flint, glass, obsidian, a metal that shatters. Every break is a flat face of its own,

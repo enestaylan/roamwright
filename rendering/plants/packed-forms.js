@@ -5,7 +5,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryView } from '../../geometry/geometry-view.js';
+import { geometryView } from '../../geometry/meshes/geometry-view.js';
 import { copiesOf, copyInstance, ensureInstancedCapacity, flagUpload, packedMesh } from '../batches/instance-pack.js';
 import { CHANGE_SECONDS, changingOf } from '../materials/material-lod.js';
 

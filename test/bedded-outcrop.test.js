@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BufferAttribute, BufferGeometry, Mesh, Raycaster, Vector3 } from 'three';
 import { createRockShapes } from '../geometry/land/strata-rocks.js';
-import { stoneFamily } from '../geometry/stone-family.js';
-import { mixedStones, wornStone } from '../geometry/worn-stone.js';
+import { stoneFamily } from '../geometry/stones/stone-family.js';
+import { mixedStones, wornStone } from '../geometry/land/worn-stone.js';
 
 const triangles = geometry => (geometry.index?.count ?? geometry.attributes.position.count) / 3;
 const hash = geometry => Array.from(geometry.attributes.position.array).reduce((h, v) => (Math.imul(h, 31) + Math.round(v * 1e4)) | 0, 7);

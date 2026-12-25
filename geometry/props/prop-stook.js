@@ -4,9 +4,9 @@
  */
 
 import { TAU } from '../../math/numbers/scalar.js';
-import { GB, geometryOf } from '../builder.js';
-import { C, TRS } from '../primitives.js';
-import { indexParts } from '../index-parts.js';
+import { GB, geometryOf } from '../builder/builder.js';
+import { C, TRS } from '../builder/primitives.js';
+import { indexParts } from '../meshes/index-parts.js';
 
 /**
  * A stook's look: the colour of its stalks and of its ears (sRGB), how far each may stray from it, and how tall a sheaf stands

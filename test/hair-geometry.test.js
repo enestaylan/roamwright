@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
 import { headFn } from 'roamwright/geometry/people/head-shape.js';
-import { createSculptor } from 'roamwright/geometry/sculpt.js';
+import { createSculptor } from 'roamwright/geometry/shapes/sculpt.js';
 import { createHairShells, massOf, placeHairShell, roundPole } from 'roamwright/geometry/people/hair-shell.js';
 import { POINT, packHairPatch } from 'roamwright/geometry/people/hair-patch.js';
 import { hang, knot, plait } from 'roamwright/geometry/people/hair-gathers.js';

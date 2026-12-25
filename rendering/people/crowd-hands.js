@@ -5,13 +5,13 @@
  */
 import * as THREE from 'three';
 import { sstep } from '../../math/numbers/scalar.js';
-import { BONES, HAND_L, HAND_R } from '../../geometry/figure-bones.js';
-import { handOf, slackPose, tapPose } from '../../motion/figure-fingers.js';
-import { EARED, cradlePose, shutPose } from '../../motion/hand-grasp.js';
+import { BONES, HAND_L, HAND_R } from '../../geometry/bodies/figure-bones.js';
+import { handOf, slackPose, tapPose } from '../../motion/people/figure-fingers.js';
+import { EARED, cradlePose, shutPose } from '../../motion/people/hand-grasp.js';
 import { FINGERS, chainCount, chainOf } from '../../geometry/people/hand-bones.js';
-import { turnsOf } from '../../motion/figure-grip.js';
-import { speechAt } from '../../motion/crowd-idle.js';
-import { tapsAt } from '../../motion/crowd-today-poses.js';
+import { turnsOf } from '../../motion/people/figure-grip.js';
+import { speechAt } from '../../motion/people/crowd-idle.js';
+import { tapsAt } from '../../motion/crowds/crowd-today-poses.js';
 
 const RIGHT = 1,
   STIRS = 0.19, // radians a second at which a slack hand wanders between two ways of hanging

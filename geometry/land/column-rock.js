@@ -8,7 +8,7 @@
 
 import { createHash } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { columnCells } from '../column-cells.js';
+import { columnCells } from '../stones/column-cells.js';
 
 const hash = createHash(7),
   NEAR_LEVEL = 1.2; // metres: two ends no further apart make one floor
@@ -372,7 +372,7 @@ export function columnRock({
  * can see it, and the rest is laid end to end.
  * @param {Array<ReturnType<typeof columnRock>>} parts
  * @param {(x: number, y: number, z: number) => number} distance - Metres to the face of all of them together, under 0 within
- *   (`bakeSolidField` in `motion/solid-field.js`, given all their faces).
+ *   (`bakeSolidField` in `motion/solids/solid-field.js`, given all their faces).
  * @param {number} [depth=4] - Metres. More than the distance's own error, or an edge of what is dropped comes to light.
  * @returns {ReturnType<typeof columnRock>}
  */

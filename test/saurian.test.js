@@ -1,4 +1,4 @@
-// Great reptiles on two legs (geometry/saurian-*.js, motion/saurian-pose.js, rendering/animals/saurian-figure.js): one build gives the same skins in any order,
+// Great reptiles on two legs (geometry/saurian-*.js, motion/animals/saurian-pose.js, rendering/animals/saurian-figure.js): one build gives the same skins in any order,
 // lighter with distance and shut at its seams; its feet stay where they are set down, its tail answers each step; no pose opens or folds its hide; it
 // lies on the ground it falls to, and seeks back to where it was.
 import assert from 'node:assert/strict';

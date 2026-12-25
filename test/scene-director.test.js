@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createSceneStage } from '../motion/scene-stage.js';
+import { createSceneStage } from '../motion/films/scene-stage.js';
 import { CueCursor } from '../runtime/films/cue-cursor.js';
 import { createSceneDirector } from '../runtime/films/scene-director.js';
 

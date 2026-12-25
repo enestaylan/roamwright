@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Object3D, Vector3 } from 'three';
-import { createFigureSeat } from '../motion/figure-seat.js';
-import { THIGH_L, THIGH_R } from '../motion/figure-pose-table.js';
+import { createFigureSeat } from '../motion/people/figure-seat.js';
+import { POSE_THIGH_L, POSE_THIGH_R } from '../motion/bodies/figure-pose-table.js';
 
 // Turns one leg as the rig does (XYZ order, the knee bending about the shin's x) and gives its knee and ankle.
 function legEnds(leg, hipX) {
@@ -44,7 +44,7 @@ test('a cross-legged seat holds the thighs about level and the knees at their cr
   const a = { seed: 0.3, seat: { y: 0, cross: true }, joints: new Array(8).fill(0), seated: 1, pose: 'sit' };
   const target = seat.seatTarget(a, { stance: new Array(9).fill(0), size: 1, easeK: 1, still: true }, 0);
   // the stance has no lean, so each thigh's rise is the crossed seat's own
-  assert.ok(Math.abs(target[THIGH_L] + (Math.PI / 2 - 0.05)) < 1e-9 && target[THIGH_R] === target[THIGH_L]);
+  assert.ok(Math.abs(target[POSE_THIGH_L] + (Math.PI / 2 - 0.05)) < 1e-9 && target[POSE_THIGH_R] === target[POSE_THIGH_L]);
   assert.equal(a.joints[0], seat.crossedLeg(a, true).knee);
   assert.equal(a.joints[1], seat.crossedLeg(a, false).knee);
 });

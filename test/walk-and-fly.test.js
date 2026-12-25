@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { addHouses } from '../motion/house-solids.js';
-import { createSpaces } from '../motion/spaces.js';
+import { addHouses } from '../motion/solids/house-solids.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 import { WALK_AND_FLY_KEYS, createKeyGuide } from '../runtime/pages/key-guide.js';
-import { createWalkAndFly } from '../motion/walk-and-fly.js';
+import { createWalkAndFly } from '../motion/visitor/walk-and-fly.js';
 
 function element(tag) {
   const heard = {};
@@ -159,7 +159,7 @@ test('a visitor who arrives at a place is in flight before it, over what stands 
 
 test('on a touch screen one arrow takes off, and the other sinks and lands', () => {
   const { visitor, host, go } = visitorIn(),
-    lift = host.document.body.children.find(child => child.className === 'wf-lift'),
+    lift = host.document.body.children.find(child => child.className === 'vc-lift'),
     [rise, sink] = lift.children;
   assert.equal(lift.hidden, true, 'nothing to press before the visitor sets off');
   visitor.begin(false);

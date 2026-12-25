@@ -11,9 +11,9 @@ import { VEHICLE_LEVELS, VehicleMesh } from '../geometry/vehicles/vehicle-mesh.j
 import { plainBody } from '../geometry/vehicles/vehicle-plain-body.js';
 import { chassis, roadWheel } from '../geometry/vehicles/vehicle-running.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
-import { createSignals } from '../motion/signal-phases.js';
-import { streetLanes } from '../motion/street-lanes.js';
-import { createStreetTraffic } from '../motion/street-traffic.js';
+import { createSignals } from '../motion/towns/signal-phases.js';
+import { streetLanes } from '../motion/towns/street-lanes.js';
+import { createStreetTraffic } from '../motion/towns/street-traffic.js';
 import { standingCars } from '../rendering/vehicles/street-traffic-view.js';
 import '../examples/modern-town-kinds.js';
 

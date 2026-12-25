@@ -1,6 +1,6 @@
 /** The ground: its material, its rock and ice, its roads, and the marks left on it: what `roamwright` gives of them. @module */
 
-export { createLandMaterial, layShader, sheetTexture } from './land-material.js';
+export { createLandMaterial, deepBedMaterial, layShader, sheetTexture } from './land-material.js';
 export { LAND_EDGE_GRAIN, landEdgeGeometry, landEdgeMesh, landEdgeSea } from './land-edge-meshes.js';
 export { createCrystalMaterial } from './rock-materials.js';
 export { columnRockMaterial } from './column-rock-material.js';
@@ -12,9 +12,8 @@ export { layRoads } from './road-ribbons.js';
 export { landscapeCover } from './landscape-cover.js';
 export { groundGritGLSL } from './ground-grit.js';
 export { landscapeGrainGLSL, panelAtlasGLSL } from './landscape-grain.js';
-export { groundMapsStep, groundMapTexture, WINDOWS_ON_GROUND } from './ground-maps.js';
 export { PAVED_GROUND_LIMITS, createPavedGroundMaterial } from './paved-ground.js';
-export { createTrailMarks, trailMarksGLSL } from './land-trail-surface.js';
+export { TRAIL_GRAIN, createTrailMarks, trailMarksGLSL } from './land-trail-surface.js';
 export { createWildCountryMap } from './wild-country-map.js';
 export {
   wildCountryDrawnGLSL,
@@ -31,3 +30,59 @@ export { createLaidFloors } from './laid-floors.js';
 export { GROUND_CRACK_DEFAULTS, createGroundCrackMaterial, createGroundCracks, groundCrackGeometry } from './ground-cracks.js';
 export { createOpenGroundMaterial } from './open-ground.js';
 export { createStreetSurfaces } from './street-surfaces.js';
+export { BED_THICKNESS, ROCK_RAGGED, ROCK_TONES, bareRockGLSL, rockFootEarthGLSL } from './bare-rock.js';
+export { FAR_GRAIN_GLSL, GRAIN_MEAN, GRAIN_REACHES, NEAR_GRAIN_GLSL, groundGrainGLSL } from './ground-grain.js';
+export { GROUND_WETNESS, SOIL_SHINE, createGroundLight, groundWeatherGLSL } from './ground-light.js';
+export {
+  bakeGroundMask,
+  fieldMapUniforms,
+  groundField,
+  groundMap,
+  groundMapsStep,
+  patchGroundMap,
+  WINDOWS_ON_GROUND,
+} from './ground-maps.js';
+export { groundMesh, groundRingsMesh } from './ground-meshes.js';
+export { COVER_TONES, LAKE_BED_LIGHT, LAMP_LIGHT, READ_FLECK, READ_GRIT, groundCoverGLSL } from './ground-cover.js';
+export { AVENUE_WIDTHS, TOWN_GROUND_TONES, avenueUniforms, gardenGLSL, streetSettsGLSL } from './street-setts.js';
+export { CAMP_MARKS, CAMP_TONES, createCampWear } from './camp-ground.js';
+export { WORN_EARTH, createSettledGround } from './settled-ground.js';
+export {
+  FLAGSTONES,
+  LANTERN_POOL,
+  READ_STREET,
+  STREET_FRAMES,
+  TRODDEN_TOWN,
+  createStreetAtlas,
+  nearestTownGLSL,
+  streetDeclarations,
+  streetPavingGLSL,
+} from './town-streets.js';
+export { MOUND_FLANKS } from './mound-flanks.js';
+export {
+  EDGE_LOOK,
+  EDGE_TONES,
+  SHEET_EDGE_NORMAL,
+  borderLook,
+  outerCountryGLSL,
+  outerIceGLSL,
+  sheetEdgeGLSL,
+  sheetMapsGLSL,
+} from './sheet-edge.js';
+export {
+  DRY_PANS,
+  DRY_PLANTS,
+  SHEET_FACES,
+  SHEET_MINERALS,
+  SHEET_TILT,
+  SHEET_TONES,
+  WET_BANK,
+  WIND_RIPPLES,
+  dustVeilGLSL,
+  sheetGrainGLSL,
+  sheetRockGLSL,
+  sheetSoilGLSL,
+} from './sheet-surface.js';
+export { OUTER_COUNTRY_HEIGHTS, createOuterCountry } from './outer-country.js';
+export { LAID_MESH, SHEET_FIELD_READS, createSheetGround } from './sheet-ground.js';
+export { createGroundMarks } from './ground-marks.js';

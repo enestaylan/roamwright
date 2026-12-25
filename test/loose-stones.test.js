@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
-import { drawStonesWith, partStones } from '../geometry/loose-stones.js';
+import { GB } from '../geometry/builder/builder.js';
+import { drawStonesWith, partStones } from '../geometry/stones/loose-stones.js';
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';
-import { TRS } from '../geometry/primitives.js';
-import { MASS_KIND, enterStone, looseStones, stonesNoted } from '../geometry/stone-family.js';
-import { settleStonesUnder } from '../geometry/stone-rest.js';
-import { stoneShape } from '../geometry/stones.js';
+import { TRS } from '../geometry/builder/primitives.js';
+import { MASS_KIND, enterStone, looseStones, stonesNoted } from '../geometry/stones/stone-family.js';
+import { settleStonesUnder } from '../geometry/stones/stone-rest.js';
+import { stoneShape } from '../geometry/stones/stones.js';
 import { createHouseKitMeshes } from '../rendering/towns/house-kit-meshes.js';
 
 const block = new THREE.BoxGeometry(1, 1, 1),

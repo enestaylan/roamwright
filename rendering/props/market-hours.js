@@ -7,7 +7,7 @@
  */
 import { stallCover as ropedCanvas } from '../../geometry/props/stall-cover.js';
 import * as THREE from 'three';
-import { TRS } from '../../geometry/primitives.js';
+import { TRS } from '../../geometry/builder/primitives.js';
 import { mulberry32, sineHash } from '../../math/numbers/random.js';
 
 /** Default distances, frame cadence and capacity for {@link createMarketHours}. */

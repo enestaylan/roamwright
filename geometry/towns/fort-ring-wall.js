@@ -7,7 +7,7 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { TAU, angleDiff, lerp } from '../../math/numbers/scalar.js';
-import { C as defaultColor, stick as defaultStick, TRS as defaultTransform } from '../primitives.js';
+import { C as defaultColor, stick as defaultStick, TRS as defaultTransform } from '../builder/primitives.js';
 import { addRadialMerlons } from './fort-parts.js';
 
 const DEG = Math.PI / 180;

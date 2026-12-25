@@ -1,14 +1,14 @@
 /**
  * Finds where the things that are no boards have their tops: a fallen trunk, a boulder, a sack, a heap of rubble. Each piece that
  * hangs together is told of as rectangles that follow it, one for each stretch of its length, so that people lean on it, crouch
- * behind it and lay a hand on it without going into it (geometry/furniture-tops.js). What is flat is geometry/rooms/board-tops.js's.
+ * behind it and lay a hand on it without going into it (geometry/props/furniture-tops.js). What is flat is geometry/rooms/board-tops.js's.
  *
  * Works on bare triangles in the world: it knows no mesh and draws nothing.
  *
  * @level part
  * @module
  */
-import { furnitureTop } from '../furniture-tops.js';
+import { furnitureTop } from '../props/furniture-tops.js';
 
 const SOLID = Object.freeze({
   low: 0.3, // metres over the floor from which a top is in the way of arms, and to which
@@ -154,9 +154,9 @@ function topsOfPiece(triangles, piece, floorAt) {
  * The tops of what stands there and is no board, a step at a time.
  * @param {ArrayLike<number>} triangles Nine numbers each, metres in the world, their corners turned the way they look.
  * @param {(x: number, z: number, y: number) => number} floorAt The height of the floor there, under `y` where there are several.
- * @param {import('../furniture-tops.js').FurnitureTop[]} [boards=[]] The boards found among the same triangles: a piece that has one is told of by it.
+ * @param {import('../props/furniture-tops.js').FurnitureTop[]} [boards=[]] The boards found among the same triangles: a piece that has one is told of by it.
  * @yields {void}
- * @returns {Generator<void, import('../furniture-tops.js').FurnitureTop[]>}
+ * @returns {Generator<void, import('../props/furniture-tops.js').FurnitureTop[]>}
  */
 export function* solidsInTriangles(triangles, floorAt, boards = []) {
   const tops = [];

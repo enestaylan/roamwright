@@ -3,9 +3,9 @@
  * fracture. For what has fallen; a cliff or a mountain of standing columns is column-rock.js. Worker-safe: no page.
  *
  * ```js
- * import { GeometryBuilder } from 'roamwright/geometry/builder.js';
+ * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
  * import { columnBlock } from 'roamwright/geometry/land/column-drums.js';
- * import { TRS } from 'roamwright/geometry/primitives.js';
+ * import { TRS } from 'roamwright/geometry/builder/primitives.js';
  * import { mulberry32 } from 'roamwright/math/numbers/random.js';
  *
  * const rock = new GeometryBuilder();
@@ -20,7 +20,7 @@
 import { Matrix4, Vector3 } from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { TRS } from '../primitives.js';
+import { TRS } from '../builder/primitives.js';
 
 const CHAMFER = 0.08, // how much of a side is broken off at each corner
   PACKED = 0.866, // from one row of columns to the next, in spacings
@@ -50,7 +50,7 @@ const [first, second, third, edge, other, outward] = Array.from({ length: 6 }, (
  * One drum of a column, 1 m across and 1 m high from y 0 before its matrix: five to seven uneven sides, each of its own tone, its corners broken off and
  * paler there, so that it reads as faceted from far off.
  *
- * @param {import('../builder.js').GB} builder Takes it.
+ * @param {import('../builder/builder.js').GB} builder Takes it.
  * @param {Matrix4} at Where it lies, as wide and as long as it scales it.
  * @param {number[]} color Linear.
  * @param {() => number} random Deterministic random numbers in [0, 1).
@@ -84,7 +84,7 @@ export function columnDrum(builder, at, color, random) {
  * A block split off along its columns: they stand shoulder to shoulder within an oval, each a stack of drums, their tops sheared across the block, uneven
  * and lower at its rim, a broken drum here and there knocked askew.
  *
- * @param {import('../builder.js').GB} builder Takes it.
+ * @param {import('../builder/builder.js').GB} builder Takes it.
  * @param {object} o
  * @param {Matrix4} o.at Where its foot stands and how it leans.
  * @param {number} o.wide Metres from its middle to its rim, along x.

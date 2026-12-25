@@ -16,8 +16,8 @@
  */
 import { Matrix4 } from 'three';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { definePart, jointAt } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart, jointAt } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { ballAt } from './person-eyes.js';
 
 const BALL = 0.012, // the radius of a grown one (metres)

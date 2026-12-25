@@ -18,7 +18,7 @@
  */
 import { Vector3 } from 'three';
 import { lerp } from '../../math/numbers/scalar.js';
-import { definePart, jointAt } from '../assemble.js';
+import { definePart, jointAt } from '../builder/assemble.js';
 import { DRAKE } from './drake-build.js';
 import { MOST_WINGS } from './limbed-wing.js';
 

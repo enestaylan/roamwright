@@ -1,5 +1,6 @@
 /** The ground and what lies on it: heights, water, coast, rock and ice: what `roamwright` gives of them. @module */
 
+export { HORIZON_SUN_FRAGMENT_PARS, HORIZON_SUN_VERTEX, HORIZON_SUN_VERTEX_PARS } from './horizon-angles.js';
 export { buildChunkArrays, buildFineChunkArrays, chunkShapeError } from './terrain-chunk-arrays.js';
 export { heldAlong, RIVER_HOLDS } from './held-lines.js';
 export { createLand } from './land.js';
@@ -132,5 +133,10 @@ export { carvedOutcrop } from './carved-outcrop.js';
 export { columnBlock, columnDrum } from './column-drums.js';
 export { CAP_NUMBERS, columnRock, joinRocks, jointedEnds } from './column-rock.js';
 export { FOOT_SCREE, footScree } from './foot-scree.js';
-export { STONE_NUMBERS, brokenRock, brokenSize, restStones } from '../broken-rock.js';
+export { STONE_NUMBERS, brokenRock, brokenSize, restStones } from '../stones/broken-rock.js';
 export { faceAt, faceOpening } from './face-opening.js';
+export { bilinear } from './grid-sample.js';
+export { craterDip } from './crater-profile.js';
+export { gatherPlan, gatherWith, gathered } from './grid-gather.js';
+export { terrainChunks } from './terrain-chunks.js';
+export { SCATTER_TILES, createScatterTiles } from './scatter-tiles.js';

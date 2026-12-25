@@ -1,6 +1,6 @@
 /**
  * What moves at a well: the crank on its windlass, the bucket and the rope it hangs by, in step with whoever of a crowd turns the crank (`windlass`,
- * motion/crowd-pose.js). The well itself is a still thing (`propWell`, or the `well` of the things); this hangs its gear in it. All the wells of a
+ * motion/crowds/crowd-pose.js). The well itself is a still thing (`propWell`, or the `well` of the things); this hangs its gear in it. All the wells of a
  * place share their shapes, and a well out of sight is neither drawn nor moved.
  *
  * ```js
@@ -18,11 +18,11 @@
  * @need a well whose bucket goes up and down
  * @module
  */
-import { GB, meshOf } from '../../geometry/builder.js';
-import { C } from '../../geometry/primitives.js';
+import { GB, meshOf } from '../../geometry/builder/builder.js';
+import { C } from '../../geometry/builder/primitives.js';
 import { bentRod, turned } from '../../geometry/props/turned.js';
 import { bail, staveBody } from '../../geometry/props/vessel-parts.js';
-import { WELL_ARM, WELL_CRANK, windlass } from '../../motion/crowd-pose.js';
+import { WELL_ARM, WELL_CRANK, windlass } from '../../motion/crowds/crowd-pose.js';
 
 const HAND = 0.24, // metres of the crank's grip
   SWAY = { pace: 1.7, far: 0.02, turn: 0.4 }, // how the bucket swings and spins on its rope: radians a second, metres, radians a second

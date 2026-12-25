@@ -20,12 +20,13 @@
  * @need rows of windows, a gate of two leaves, a balcony or barred shutters on a wall
  * @module
  */
+import { dim } from '../../math/numbers/color.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
-import { inFrame } from '../assemble.js';
-import { placedPart } from '../placed-part.js';
-import { TRS, stick } from '../primitives.js';
+import { inFrame } from '../builder/assemble.js';
+import { placedPart } from '../builder/placed-part.js';
+import { TRS, stick } from '../builder/primitives.js';
 import { createDoorProps } from '../props/prop-door.js';
-import { paint } from '../stuff.js';
+import { paint } from '../builder/stuff.js';
 import { facePut } from './house-kit-frame.js';
 import { kitSmudge, kitSoot, kitStain } from './house-kit-marks.js';
 import { uprightJoint } from './house-parts.js';
@@ -182,6 +183,37 @@ export const leafDoor = placedPart(
       lamps: [-1, 1].map(side => uprightJoint(own, [side * middle, high * 0.72, out + (jamb ? jambDeep / 2 : 0.1)])),
       solids: own.solid ? [uprightJoint(own, [0, 0, out], { wide: wide + 2 * jamb, deep: Math.max(0.2, jamb ? jambDeep : 0) })] : [],
     };
+  },
+);
+
+/**
+ * A slit in a thick wall: the dark of it, under a head of stone and over a sill that both stand out. It lies on a wall's front, its foot at the
+ * joint.
+ */
+export const slitWindow = placedPart(
+  'slitWindow',
+  {
+    wide: [0.36, 0.04, 6, 'm'],
+    high: [1.1, 0.1, 20, 'm'],
+    out: [0.03, -2, 4, 'm'], // how far the dark of it stands before the joint
+    head: [0.22, 0, 4, 'm'], // how high its head is, 0 for none
+    sill: [0.16, 0, 4, 'm'],
+    past: [0.2, 0, 4, 'm'], // how far they lie past it on either side
+    proud: [0.12, 0.01, 4, 'm'], // and how far they stand out
+    stone: [null],
+    dark: [0x1c1c1f],
+    stuff: ['stone'],
+  },
+  (into, own) => {
+    const { wide, high, out, head, sill, past, proud } = own,
+      stone = stoneOf(into, own.stone),
+      across = wide + 2 * past;
+    inFrame(into, own, () => {
+      into.cloth.box(0, 0, out - 0.03, wide, high, 0.06, paint(into, own.dark));
+      if (head) into[own.stuff].box(0, high, 0, across, head, 2 * proud, dim(stone, 1.06));
+      if (sill) into[own.stuff].box(0, -sill, 0, across - past / 2, sill, 2 * proud + 0.04, stone);
+    });
+    return {};
   },
 );
 

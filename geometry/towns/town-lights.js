@@ -8,7 +8,7 @@
  */
 
 import { mulberry32 } from '../../math/numbers/random.js';
-import { C as defaultColor } from '../primitives.js';
+import { C as defaultColor } from '../builder/primitives.js';
 import { createHouseKit } from './house-kit.js';
 import { brazierFire } from '../props/brazier-fire.js';
 import { baysOf } from './house-kit-courtyard.js';

@@ -19,7 +19,7 @@
  * @module
  */
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
-import { assemble, definePart } from '../assemble.js';
+import { assemble, definePart } from '../builder/assemble.js';
 import { COURTYARD_RECIPE, courtyardWords } from './courtyard-parts.js';
 import { roundHouseOpenings } from './drum-openings.js';
 import { drumDome, flatRoof } from './roof-parts.js';

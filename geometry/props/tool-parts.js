@@ -15,10 +15,10 @@
  */
 import { IcosahedronGeometry, Matrix4 } from 'three';
 import { sstep } from '../../math/numbers/scalar.js';
-import { definePart, inFrame, jointAt } from '../assemble.js';
-import { C, TRS, plainUnitShapes, stick } from '../primitives.js';
-import { rod } from '../rod.js';
-import { paint } from '../stuff.js';
+import { definePart, inFrame, jointAt } from '../builder/assemble.js';
+import { C, TRS, plainUnitShapes, stick } from '../builder/primitives.js';
+import { rod } from '../shapes/rod.js';
+import { paint } from '../builder/stuff.js';
 import { curveThrough, forgeBlade } from './forged-blade.js';
 
 const SHAPES = plainUnitShapes(),

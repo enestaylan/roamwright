@@ -5,8 +5,8 @@
  * @module
  */
 
-import { C } from '../primitives.js';
-import { SIDE, SURFACE } from '../city-surface.js';
+import { C } from '../builder/primitives.js';
+import { SIDE, SURFACE } from '../builder/city-surface.js';
 
 /** Her size, metres: `deck` and `upper` are the heights of her decks over the water, `draught` how deep she lies. */
 export const FERRY = Object.freeze({ length: 27, beam: 7, draught: 1.1, deck: 1.05, upper: 3.55 });
@@ -116,7 +116,7 @@ function house(faces, { from, to, half, foot, high, band, every, lap }) {
 /**
  * Builds the ferry about the frame's origin: her middle at the water's height, her length along the frame.
  *
- * @param {import('../city-surface.js').CityFaces} faces What she is added to; place its frame first.
+ * @param {import('../builder/city-surface.js').CityFaces} faces What she is added to; place its frame first.
  */
 export function layFerry(faces) {
   const { beam, draught, deck, upper } = FERRY;
@@ -178,7 +178,7 @@ export function layFerry(faces) {
  * Builds a landing that floats: its long side along the frame, the water before it and the quay behind, `up` metres above the water, to which
  * a gangway leads.
  *
- * @param {import('../city-surface.js').CityFaces} faces What it is added to; place its frame first, at the water, in the landing's middle.
+ * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to; place its frame first, at the water, in the landing's middle.
  * @param {object} o
  * @param {number} o.gap Metres between the landing and the quay's wall.
  * @param {number} o.up How high the quay stands over the water, metres.

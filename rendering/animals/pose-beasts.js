@@ -1,12 +1,12 @@
 /**
  * Many beasts of a kind (a host's horses, its oxen, a brood) drawn from tables of poses, one draw a level of detail: the few nearest in the
- * finest skin, the rest in ever lighter ones, each beast going between its poses in every frame (motion/pace-step.js).
+ * finest skin, the rest in ever lighter ones, each beast going between its poses in every frame (motion/herds/pace-step.js).
  * @module
  */
 
-import { placeAt, placeBankedAt, placement } from '../../geometry/placement.js';
-import { layPace, paceStep, stepPace } from '../../motion/pace-step.js';
-import { PoseMix } from '../../motion/pose-mix.js';
+import { placeAt, placeBankedAt, placement } from '../../geometry/builder/placement.js';
+import { layPace, paceStep, stepPace } from '../../motion/herds/pace-step.js';
+import { PoseMix } from '../../motion/bodies/pose-mix.js';
 import { flushMirrorBounds, growMirrorBounds, initMirrorBounds, resetMirrorBounds } from '../mirrors/mirror-bounds.js';
 import { poseTableMaterials, PosedInstances } from '../bodies/pose-table.js';
 

@@ -16,8 +16,8 @@ import { Matrix4 } from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { C, TRS, defaultUnitShapes, stick } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C, TRS, defaultUnitShapes, stick } from '../builder/primitives.js';
 import { sackLying } from '../props/prop-sacks.js';
 import { acrossAt, alongAt, beam, jointOn, turned, uprightAt, within, woodOf } from '../vehicles/part-stuffs.js';
 
@@ -380,7 +380,7 @@ export const counterweight = definePart(
 /**
  * A lattice of iron from one place to another: four chords and the braces between them, as a mast, a jib or a bridge has.
  *
- * @param {import('../builder.js').GB} builder The builder.
+ * @param {import('../builder/builder.js').GB} builder The builder.
  * @param {[number[], number[]]} run The middles of its two ends, metres; it runs along one axis.
  * @param {{ wide: number, thick?: number, bays?: number, detail?: number }} make `wide`: how broad it is; `thick`: its chords; `bays`: how many
  *   crossings, by its length unless told.

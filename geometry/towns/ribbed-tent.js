@@ -5,7 +5,7 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { pickR } from '../../math/numbers/random.js';
-import { C, createUnitShapes, stick, TRS } from '../primitives.js';
+import { C, createUnitShapes, stick, TRS } from '../builder/primitives.js';
 
 const STEPS = 10; // parts of a half-arch, foot to tip
 const THICK = 0.05; // metres: the cloth

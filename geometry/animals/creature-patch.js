@@ -74,7 +74,7 @@ function seatCorners(corners, field) {
 
 /**
  * Joins a grid's rows into triangles that face the way `shadeRows` turned them.
- * @param {import('../builder.js').GB} builder The builder, which keeps tags.
+ * @param {import('../builder/builder.js').GB} builder The builder, which keeps tags.
  * @param {Array<Array<[number[], number[], number[], number]>>} grid
  * @param {boolean} ring
  * @param {number} way

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { handOf } from '../motion/figure-fingers.js';
-import { easeGrip, gripOn, gripPlace, gripPoint, gripShape, newGrip } from '../motion/figure-grip.js';
+import { handOf } from '../motion/people/figure-fingers.js';
+import { easeGrip, gripOn, gripPlace, gripPoint, gripShape, newGrip } from '../motion/people/figure-grip.js';
 
 // Each bone's turn, in order, as plain numbers to compare (two turns eased apart differ in their last digits).
 const turnsOf = bones => bones.map(bone => bone.quaternion.toArray());

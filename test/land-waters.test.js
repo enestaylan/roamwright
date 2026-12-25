@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createClearings, createLineClearings, createRainRule, ellipticalCover, firstEllipseAt } from '../geometry/land/land-clearings.js';
 import { layBack } from '../geometry/land/erosion.js';
 import { createLandWaters, LAND_WATERS_SHAPE } from '../geometry/land/land-waters.js';
-import { nearestPathPoint } from '../geometry/path-field.js';
+import { nearestPathPoint } from '../geometry/ground/path-field.js';
 import { riverWalls } from '../geometry/towns/river-walls.js';
 import { FALL_POOL, poolBank, poolReach } from '../geometry/land/fall-pool.js';
 import { streamGeometry } from '../geometry/land/stream.js';

@@ -17,8 +17,8 @@
  * @module
  */
 import { Matrix4 } from 'three';
-import { definePart } from '../assemble.js';
-import { C } from '../primitives.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { BESIDE, joinersBench, standAt, within } from './craft.js';
 import { WOODEN } from './plank-top.js';
 import { writeShared } from './shared-corners.js';

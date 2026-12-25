@@ -7,8 +7,8 @@
  * @module
  */
 import { Matrix4 } from 'three';
-import { BONE } from '../../motion/quadruped.js';
-import { GB } from '../builder.js';
+import { BONE } from '../../motion/animals/quadruped.js';
+import { GB } from '../builder/builder.js';
 import { beastFace } from './beast-face.js';
 import { HORN, TOOTH, spike } from './canine-face.js';
 import { hideAt, squareTo, withSkin } from './creature-body.js';

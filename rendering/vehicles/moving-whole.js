@@ -17,16 +17,16 @@
  * @module
  */
 import { Group } from 'three';
-import { splitMoving } from '../../geometry/moving-parts.js';
-import { poseParts } from '../../motion/pose-parts.js';
-import { reachOf } from '../../motion/vehicle-reach.js';
-import { layOnWay, vehicleLie } from '../../motion/vehicle-rolling.js';
+import { splitMoving } from '../../geometry/builder/moving-parts.js';
+import { poseParts } from '../../motion/machines/pose-parts.js';
+import { vehicleReach } from '../../motion/vehicles/vehicle-reach.js';
+import { layOnWay, vehicleLie } from '../../motion/vehicles/vehicle-rolling.js';
 
 /**
  * Builds a kind and draws it as one that moves.
  *
  * @param {{ recipe: Object<string, object>, moves?: Object<string, string | object | Function> }} kind A row of a table of kinds, as `CARTS.coach`: its parts, and
- *   how those that move do (`splitMoving`, geometry/moving-parts.js).
+ *   how those that move do (`splitMoving`, geometry/builder/moving-parts.js).
  * @param {object} options
  * @param {() => object} options.newInto Makes a builder or a kit of them, one for each moving part.
  * @param {(into: object, parent: Group, name: string) => void} options.meshesOf Puts what was built into `parent` as meshes; `name` is the
@@ -43,7 +43,7 @@ export function createMovingWhole({ recipe, moves = {} }, { newInto, meshesOf, o
     nodes = {},
     moved = [], // what is written in a frame: a node for each place of each part that moves, and its frame there
     lie = { ...vehicleLie(), travel: 0 },
-    reach = reachOf(parts),
+    reach = vehicleReach(parts),
     stands = []; // the nodes others stand on, by the part's place in the list
   group.rotation.order = 'YXZ';
   parts.forEach(({ name, how, places, into, joints }, i) => {
@@ -100,7 +100,7 @@ export function createMovingWhole({ recipe, moves = {} }, { newInto, meshesOf, o
  * @property {Array<{ x: number, z: number }>} beasts Where those that draw it stand, metres from its middle.
  * @property {number} lift How far it can haul up what it lifts, metres; 0 where it lifts nothing.
  * @property {(state: object) => void} move Moves its parts where it stands: `travel`, the metres its wheels have rolled, `open`, `haul` and
- *   what else its parts move by (`movePart`, motion/part-moves.js). A `VehicleLie` with `travel` is one.
+ *   what else its parts move by (`movePart`, motion/machines/part-moves.js). A `VehicleLie` with `travel` is one.
  * @property {(placeAt: (ahead: number) => { x: number, y: number, z: number }, travel?: number) => object} follow Lays it on its way
- *   (`layOnWay`, motion/vehicle-rolling.js) and moves its parts; returns how it lies, the same object each time.
+ *   (`layOnWay`, motion/vehicles/vehicle-rolling.js) and moves its parts; returns how it lies, the same object each time.
  */

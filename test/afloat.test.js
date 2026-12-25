@@ -1,11 +1,11 @@
-/** Ships in the distance and a thing adrift (motion/afloat.js), and copies that stand (rendering/batches/stand-copies.js, geometry/scattered-places.js). */
+/** Ships in the distance and a thing adrift (motion/ships/afloat.js), and copies that stand (rendering/batches/stand-copies.js, geometry/ground/scattered-places.js). */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { InstancedMesh, Matrix4, MeshStandardMaterial, Object3D, Vector3 } from 'three';
-import { createUnitShapes } from '../geometry/primitives.js';
-import { griddedPlaces, scatteredPlaces } from '../geometry/scattered-places.js';
-import { createAdrift, createShipsPassing } from '../motion/afloat.js';
-import { hullDimensions, hullPeriods } from '../motion/hull-hydrostatics.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
+import { griddedPlaces, scatteredPlaces } from '../geometry/ground/scattered-places.js';
+import { createAdrift, createShipsPassing } from '../motion/ships/afloat.js';
+import { hullDimensions, hullPeriods } from '../motion/ships/hull-hydrostatics.js';
 import { standCopies } from '../rendering/batches/stand-copies.js';
 
 const hull = hullPeriods(hullDimensions({ L: 12, beam: 3, draught: 1.6 }));

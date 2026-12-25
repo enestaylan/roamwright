@@ -5,12 +5,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4 } from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { columnBlock, columnDrum } from '../geometry/land/column-drums.js';
 import { fallOfGround, footOfWall, marchTo } from '../geometry/land/ground-march.js';
 import { lawnAt } from '../geometry/land/lawn-map.js';
 import { wallSeat } from '../geometry/land/wall-seat.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { buildAmphitheatre } from '../geometry/towns/amphitheatre.js';
 import * as arbours from '../geometry/towns/arbour-parts.js';

@@ -8,7 +8,7 @@
  */
 
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { defaultValueNoise } from '../defaults.js';
+import { defaultValueNoise } from '../builder/defaults.js';
 import { fallBed } from './waterfall-bed.js';
 import { fallStones, mistPuffs } from './waterfall-foot.js';
 

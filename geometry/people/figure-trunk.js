@@ -5,7 +5,7 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
-import { ARM_L, ARM_R } from '../figure-bones.js';
+import { ARM_L, ARM_R } from '../bodies/figure-bones.js';
 import { pipes } from './cloth-folds.js';
 
 // The trunk of a person's body, from the fork of the legs to the foot of the neck, as the rings its surface is lofted through

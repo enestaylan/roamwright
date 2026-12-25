@@ -9,7 +9,7 @@
  */
 
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { sampleSurface } from '../sampled-surface.js';
+import { sampleSurface } from '../shapes/sampled-surface.js';
 
 /** The shape of the earth forms, in metres unless said. */
 export const EARTH_FORM = Object.freeze({
@@ -247,6 +247,32 @@ export function moundRows({ x, z, wide, deep, height, ground, steep = 1.35, open
       return [x + aside, ground(x + aside, z + ahead) + rise - sink, z + ahead];
     }),
   );
+}
+
+/**
+ * How high the surface of laid rows stands at a place, for what lies on a bank's side or crown.
+ *
+ * @param {number[][][]} rows - Rows of points, as `bankRows` and its kin give them.
+ * @param {number} x - Metres, in the rows' own frame; `z` likewise.
+ * @param {number} z
+ * @returns {number | null} The height there, or null beside them.
+ */
+export function rowsHeight(rows, x, z) {
+  for (let i = 1; i < rows.length; i++)
+    for (let j = 1; j < rows[i].length; j++) {
+      const [a, b, c, d] = [rows[i - 1][j - 1], rows[i - 1][j], rows[i][j], rows[i][j - 1]];
+      const height = overTriangle(a, b, c, x, z) ?? overTriangle(a, c, d, x, z);
+      if (height !== null) return height;
+    }
+  return null;
+}
+
+function overTriangle([ax, ay, az], [bx, by, bz], [cx, cy, cz], x, z) {
+  const all = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
+  if (!all) return null;
+  const v = ((x - ax) * (cz - az) - (cx - ax) * (z - az)) / all,
+    w = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / all;
+  return v < 0 || w < 0 || v + w > 1 ? null : ay + v * (by - ay) + w * (cy - ay);
 }
 
 /**

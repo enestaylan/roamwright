@@ -6,13 +6,13 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { hullOutline } from '../../geometry/people/hull-collar.js';
 import { canBeSent, shipKind, shipNumbers } from '../../geometry/ships/ship-kinds.js';
 import { shipLines } from '../../geometry/ships/ship-lines.js';
 import { braceFor } from '../../geometry/ships/ship-trim.js';
-import { hullPeriods } from '../../motion/hull-hydrostatics.js';
-import { createWaterRide } from '../../motion/water-ride.js';
+import { hullPeriods } from '../../motion/ships/hull-hydrostatics.js';
+import { createWaterRide } from '../../motion/ships/water-ride.js';
 import { oneOf } from '../../geometry/ships/ship-kit.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { along as pointAlong } from '../../math/plane/ways.js';
@@ -75,11 +75,11 @@ function showLevel(meshes, count) {
 const runHere = (job, inputOf, here) => Promise.resolve().then(here);
 
 /**
- * Makes a harbour's fleet: the vessels moored (motion/moorings.js) raised as instances, and ridden each frame.
+ * Makes a harbour's fleet: the vessels moored (motion/ships/moorings.js) raised as instances, and ridden each frame.
  *
  * @param {object} options
  * @param {ReturnType<typeof import('../../geometry/ships/ship-kit.js').createShipKit>} options.kit - The ship kit.
- * @param {ReturnType<typeof import('../../motion/moorings.js').createMoorings>} options.moorings - Where the berths are noted.
+ * @param {ReturnType<typeof import('../../motion/ships/moorings.js').createMoorings>} options.moorings - Where the berths are noted.
  * @param {{ wood: THREE.Material, glass: THREE.Material, cloth?: THREE.Material }} options.materials - Her timber (and rope), her
  *   lanterns' panes and her canvas (`createClothMaterial`, with the wind her sails fill with), read when the fleet is raised; their
  *   tinted twins are drawn. Without a cloth her canvas is a plain material's, and stands still.
@@ -266,7 +266,7 @@ function hullOf({ k = 1, len = 12 * k, beam = len * 0.3, draught = len * 0.08, w
 
 /**
  * Write a moored or fleet hull's transform at absolute seconds using the unified naval-architecture motion rule
- * ({@link motion/vessel-motion! | motion/vessel-motion}). Every berth, gangway, hawser, deck fitting and passenger sharing the same
+ * ({@link motion/ships/vessel-motion! | motion/ships/vessel-motion}). Every berth, gangway, hawser, deck fitting and passenger sharing the same
  * `water` (defaulting to the shared fleet water ride) receives the exact same matrix at any time `t`.
  * A tide changes the berth's `y` independently of waves; `ride <= 0` or `berth.ashore` holds the hull still.
  *

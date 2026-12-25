@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { birdBody, birdWork } from '../../geometry/animals/bird-body.js';
 import { birdFrame } from '../../geometry/animals/bird-frame.js';
 import { birdKind } from '../../geometry/animals/bird-breeds.js';
-import { birdBearingState } from '../../motion/bird-bearing.js';
-import { POSE, poseBird, standPose } from '../../motion/bird-pose.js';
+import { birdBearingState } from '../../motion/animals/bird-bearing.js';
+import { POSE, poseBird, standPose } from '../../motion/animals/bird-pose.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { birdGeometry } from './bird-geometry.js';
 import { BirdSkeleton, birdMesh } from './bird-skeleton.js';
@@ -30,7 +30,7 @@ function bodiesOf(kind, look, prepared) {
 }
 
 /**
- * A bird as a figure of its own, nose to +z, its feet at the origin; `birdBearing` (motion/bird-bearing.js) moves it.
+ * A bird as a figure of its own, nose to +z, its feet at the origin; `birdBearing` (motion/animals/bird-bearing.js) moves it.
  * @param {object} options
  * @param {string | object} options.kind A kind of geometry/animals/bird-kinds.js by its name, or a row like one.
  * @param {object} [options.look] Its own colours over its kind's (geometry/animals/bird-plumage.js, `plumageOf`).

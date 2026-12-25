@@ -12,8 +12,8 @@ import { MAP_PARTS } from './map-features.js';
 import { createRasterGround, mendHeights } from './map-heights.js';
 import { polygonArea, stretchCrossing } from '../../math/plane/polygon.js';
 import { cleanLine, closeShore, joinLines, uncrossRing } from './map-outlines.js';
-import { ringContains, segmentDistance } from '../path-field.js';
-import { outlineDistance, outlineEdges } from '../shore-grid.js';
+import { ringContains, segmentDistance } from '../ground/path-field.js';
+import { outlineDistance, outlineEdges } from '../ground/shore-grid.js';
 
 /** What is taken for a fault, and how far it is mended. Metres unless said. */
 export const MAP_CHECK = {

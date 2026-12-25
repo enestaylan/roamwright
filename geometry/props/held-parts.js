@@ -14,10 +14,10 @@
 import { Matrix4 } from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { definePart, inFrame, jointAt } from '../assemble.js';
-import { TRS, plainUnitShapes, stick } from '../primitives.js';
-import { rod } from '../rod.js';
-import { paint } from '../stuff.js';
+import { definePart, inFrame, jointAt } from '../builder/assemble.js';
+import { TRS, plainUnitShapes, stick } from '../builder/primitives.js';
+import { rod } from '../shapes/rod.js';
+import { paint } from '../builder/stuff.js';
 
 const SHAPES = plainUnitShapes(),
   UPSIDE = Math.PI,

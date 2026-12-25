@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { columnRock, joinRocks, jointedEnds } from '../geometry/land/column-rock.js';
-import { brokenRock, restStones, STONE_NUMBERS } from '../geometry/broken-rock.js';
+import { brokenRock, restStones, STONE_NUMBERS } from '../geometry/stones/broken-rock.js';
 import { mulberry32 } from '../math/numbers/random.js';
-import { createKeepOut } from '../motion/keep-out.js';
-import { createPlayer } from '../motion/player.js';
-import { addRounds, bakeSolidField, createSolidField, solidBox, solidPrism, solidRound } from '../motion/solid-field.js';
-import { createSpaces } from '../motion/spaces.js';
+import { createKeepOut } from '../motion/solids/keep-out.js';
+import { createPlayer } from '../motion/visitor/player.js';
+import { addRounds, bakeSolidField, createSolidField, solidBox, solidPrism, solidRound } from '../motion/solids/solid-field.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 
 const ellipsoid = (x, y, z) => Math.hypot(x / 40, y / 60, z / 30) < 1;
 function crag() {

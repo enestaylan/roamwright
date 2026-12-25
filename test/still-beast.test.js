@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 import { createHash } from '../math/numbers/random.js';
 import { createSwarm } from '../rendering/animals/flier-swarm.js';
 import { beastHeadWork, layStillBeast, stillBeastWork } from '../rendering/animals/still-beast.js';

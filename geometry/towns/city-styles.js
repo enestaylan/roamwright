@@ -6,8 +6,8 @@
  */
 
 import { pickR } from '../../math/numbers/random.js';
-import { C } from '../primitives.js';
-import { SURFACE } from '../city-surface.js';
+import { C } from '../builder/primitives.js';
+import { SURFACE } from '../builder/city-surface.js';
 
 /**
  * One way of building. Lengths in metres, ages in years, `[least, most]` where two numbers stand.

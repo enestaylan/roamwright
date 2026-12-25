@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { FLIERS } from 'roamwright/geometry/animals/flier-rows.js';
 import { SPIDER_GAIT } from 'roamwright/geometry/animals/spider-body.js';
-import { SWIMS } from 'roamwright/motion/fish-swim.js';
+import { SWIMS } from 'roamwright/motion/animals/fish-swim.js';
 import { createClothMaterial } from 'roamwright/rendering/materials/cloth-material.js';
 import { legsMotion, serpentMotion, swimMotion, wingsMotion } from 'roamwright/rendering/bodies/crowd-motion.js';
 import { createFacadeGlassMaterial } from 'roamwright/rendering/materials/facade-glass-material.js';

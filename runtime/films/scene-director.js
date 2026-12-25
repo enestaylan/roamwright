@@ -37,7 +37,7 @@ const WORDS = {
  *   showing), `cardOut`, `A` (its anchor), `away` (who was sent off), `back` (where the visitor goes back to), `stay` (they stay
  *   in its land), `cut`, `blend`, `fromPos` and `fromQuat` (their own view, blended from).
  * @param {{ advance: Function }} options.cues Cursor over the scene's steps (`runtime/films/cue-cursor.js`).
- * @param {(step: any[]) => void} options.runStep Performs one step (`motion/scene-performer.js`).
+ * @param {(step: any[]) => void} options.runStep Performs one step (`motion/films/scene-performer.js`).
  * @param {object} options.page The page's own state: `mode` (`'play'`, `'preparing'` or `'scene'`), `arrivalFrame` (-1 settled,
  *   -2 hidden), `sceneCaption`, `sceneCard`.
  * @param {object} options.places Where scenes are set: `spaces` by id, `current()`, `isBuilt(id)`, `ensure(ev)` (builds the
@@ -50,7 +50,7 @@ const WORDS = {
  * @param {(ev: object, space: object) => Promise<any>} options.prepareProps
  * @param {object} options.passage `isDark()`, `fadeTo(share)`, `cutToBlack()`, `setSpace(space, keep)`, `stageArrival({ prepare,
  *   place })` (runs `prepare` and then `place` behind the curtain, and resolves once the view has settled).
- * @param {object} options.stage The scene's stage (`motion/scene-stage.js`): `stage`, `clear`, `rememberOpening`.
+ * @param {object} options.stage The scene's stage (`motion/films/scene-stage.js`): `stage`, `clear`, `rememberOpening`.
  * @param {object} options.visitor `eye()` (position), `view()` (camera: `position`, `quaternion`), `halt()` (lets go of what they
  *   hold down), `whereabouts()` (a record to go back by), `goBack(whereabouts)`, `standBy(anchor)`, `gaze(null)` (nobody is
  *   looked at), `takeOver()` (the view is theirs again).
@@ -322,7 +322,7 @@ export function createSceneDirector({
     play.t += dt;
     cues.advance(scene.steps, play.t, runStep);
     // a scene's `bloodMost` ({ id: 0..1 }) holds the blood a fight leaves on someone to a spatter, where the story splashes him
-    // but does not paint him: every kill close by adds to it (motion/melee-exchange.js)
+    // but does not paint him: every kill close by adds to it (motion/fights/melee-exchange.js)
     for (const id in scene.bloodMost) {
       const w = cast.actors[id]?.wear;
       if (w && w.z > scene.bloodMost[id]) w.z = scene.bloodMost[id];

@@ -3,9 +3,22 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Matrix4, Vector3 } from 'three';
-import { assemble } from '../geometry/assemble.js';
+import { assemble } from '../geometry/builder/assemble.js';
 import { GeometryBuilder } from '../index.js';
-import { ARM_L, ARM_R, BELT, CLOAK, FORE_L, FORE_R, HAND_L, HAND_R, LEG_L, LEG_R, SHIN_L, SHIN_R } from '../geometry/figure-bones.js';
+import {
+  ARM_L,
+  ARM_R,
+  BELT,
+  CLOAK,
+  FORE_L,
+  FORE_R,
+  HAND_L,
+  HAND_R,
+  LEG_L,
+  LEG_R,
+  SHIN_L,
+  SHIN_R,
+} from '../geometry/bodies/figure-bones.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { foot } from '../geometry/people/foot-part.js';
 import { GARMENTS } from '../geometry/people/garment-kinds.js';

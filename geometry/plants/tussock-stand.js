@@ -6,8 +6,8 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { TRS } from '../primitives.js';
-import { instanceArrays, putInstance } from '../instances.js';
+import { TRS } from '../builder/primitives.js';
+import { instanceArrays, putInstance } from '../builder/instances.js';
 
 /** Defaults of {@link gatherTussocks}. */
 export const TUSSOCK_STAND = Object.freeze({

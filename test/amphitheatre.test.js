@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AMPHITHEATRE_DEFAULTS, buildAmphitheatre } from '../geometry/towns/amphitheatre.js';
-import { GB } from '../geometry/builder.js';
+import { GB } from '../geometry/builder/builder.js';
 
 const extent = pos => {
   const lo = [Infinity, Infinity, Infinity],

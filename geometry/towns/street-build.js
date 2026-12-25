@@ -5,8 +5,8 @@
  */
 
 import { lerp } from '../../math/numbers/scalar.js';
-import { C } from '../primitives.js';
-import { SURFACE } from '../city-surface.js';
+import { C } from '../builder/primitives.js';
+import { SURFACE } from '../builder/city-surface.js';
 import { CROSSING, beside } from './street-plan.js';
 import { KERB_WIDTH, STREET_LEVELS } from './street-kinds.js';
 
@@ -216,7 +216,7 @@ export function streetHeights(plan, heightAt) {
 /**
  * Lays one street of a plan between its two junctions.
  *
- * @param {import('../city-surface.js').CityFaces} faces What the faces are added to.
+ * @param {import('../builder/city-surface.js').CityFaces} faces What the faces are added to.
  * @param {object} leg The street, one of the plan's `legs`; `wear` on it, 0 to 1, says how old its surface is.
  * @param {number[]} bases The ground's height at each of its sections ({@link streetHeights}).
  * @param {number} [sky=0.7] The share of the sky its ground sees between the houses, 0 to 1.
@@ -228,7 +228,7 @@ export function layStreet(faces, leg, bases, sky = 0.7) {
 /**
  * Lays one junction of a plan with the pavements round its corners.
  *
- * @param {import('../city-surface.js').CityFaces} faces What the faces are added to.
+ * @param {import('../builder/city-surface.js').CityFaces} faces What the faces are added to.
  * @param {ReturnType<typeof import('./street-plan.js').planStreets>} plan The plan.
  * @param {number} index The number of its node.
  * @param {number[][]} basesOf The ground's heights under every street ({@link streetHeights}).

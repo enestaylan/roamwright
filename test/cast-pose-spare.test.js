@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { createHash } from '../math/numbers/random.js';
-import { createCastManager } from '../motion/cast-manager.js';
+import { createCastManager } from '../motion/films/cast-manager.js';
 import { createCastStage } from '../rendering/films/cast-stage.js';
 import { FIGURE_HEIGHT } from '../index.js';
 

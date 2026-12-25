@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { dim } from '../../math/numbers/color.js';
 import { lerp } from '../../math/numbers/scalar.js';
-import { C, TRS } from '../primitives.js';
+import { C, TRS } from '../builder/primitives.js';
 import { transomBow } from './ship-stern.js';
 import { TIMBER_MARKS, board, sweepTimber } from './ship-timber.js';
 

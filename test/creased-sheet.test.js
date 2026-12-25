@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { creasedSheet } from 'roamwright/geometry/creased-sheet.js';
+import { creasedSheet } from 'roamwright/geometry/shapes/creased-sheet.js';
 test('creased grids preserve face normals, winding, seam triangles and upward tint', () => {
   const rows = [
     [

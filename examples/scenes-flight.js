@@ -5,8 +5,8 @@
 
 import * as THREE from 'three';
 import { bindSceneOnlySet, createCompanyFlight, createDismount, GeometryBuilder } from 'roamwright';
-import { placeBankedAt, placement } from 'roamwright/geometry/placement.js';
-import { C, createUnitShapes, TRS } from 'roamwright/geometry/primitives.js';
+import { placeBankedAt, placement } from 'roamwright/geometry/builder/placement.js';
+import { C, createUnitShapes, TRS } from 'roamwright/geometry/builder/primitives.js';
 
 const COUNT = 6;
 const CYCLE_LEN = 18;

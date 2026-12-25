@@ -4,7 +4,7 @@
  * @module
  */
 
-import { ROOM, SIDE, SURFACE } from '../city-surface.js';
+import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 import { HALL_SHADES, buildDoorLeaf, buildSteps } from './city-doors.js';
 import { pierceWall } from './city-facade.js';
 import { buildShopFronts } from './city-shops.js';

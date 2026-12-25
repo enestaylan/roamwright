@@ -11,7 +11,7 @@ import { bendToOwn } from './crowd-own-form.js';
 import { overCloth } from './hair-over-cloth.js';
 import { BODY_SKIN } from './neck-join.js';
 import { neckWithin } from './neck-within.js';
-import { shadeIndex } from '../shade-index.js';
+import { shadeIndex } from '../meshes/shade-index.js';
 
 const LOCKS = { short: 0.6, hanging: 0.9 }, // the share of a head's locks that is kept, each the broader for it (figure-near-skins.js): a head of a
   //   crowd is seen from a step away, not from a hand's breadth. Of hair that hangs nearly all is: with fewer it falls apart in strings, as if wet

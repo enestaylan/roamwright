@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { buildHouse } from '../geometry/towns/house-kinds.js';
 import { wallSoot } from '../geometry/towns/front-parts.js';
 import { KIT_KEYS } from '../geometry/towns/house-kit-frame.js';

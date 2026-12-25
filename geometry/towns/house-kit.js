@@ -17,10 +17,10 @@
 
 import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { kindOf, placeEach } from '../../runtime/kinds/kinds.js';
-import { C } from '../primitives.js';
-import { quadParts } from '../quad-parts.js';
+import { C } from '../builder/primitives.js';
+import { quadParts } from '../meshes/quad-parts.js';
 import { facePut, HOUSE_KEYS, KIT_KEYS, kitCounts, createKitFrame } from './house-kit-frame.js';
-import { COURTYARD_PALETTE, HOUSE_PALETTE, KIT_LUMP, tagGround } from '../house-kit-palette.js';
+import { COURTYARD_PALETTE, HOUSE_PALETTE, KIT_LUMP, tagGround } from '../builder/house-kit-palette.js';
 import { createHouseKitOpenings, litAt } from './house-kit-openings.js';
 import { createHouseKitRoofs } from './house-kit-roofs.js';
 import { bodyChoices, createHouseKitBody } from './house-kit-body.js';

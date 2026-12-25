@@ -6,12 +6,12 @@
 
 import * as THREE from 'three';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { ANKLE, BOOT_HEEL, BOOT_TOE, HIPS, SHANK, THIGH } from '../figure-bones.js';
-import { GB } from '../builder.js';
+import { ANKLE, BOOT_HEEL, BOOT_TOE, HIPS, SHANK, THIGH } from '../bodies/figure-bones.js';
+import { GB } from '../builder/builder.js';
 import { capFn, loft, sculptMesh } from './figure-sculpt.js';
 import { HEAD_PRESETS } from './head-presets.js';
 import { headFn } from './head-shape.js';
-import { C, plainUnitShapes, TRS } from '../primitives.js';
+import { C, plainUnitShapes, TRS } from '../builder/primitives.js';
 import { CROWD_DYE, CROWD_PANTS, crowdArrays } from './crowd-weld.js';
 import { crowdFigure } from './crowd-geometry.js';
 

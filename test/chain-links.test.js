@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ShaderLib, Vector3 } from 'three';
-import { chainAlong, chainLinks, ironRing, linkedChain, linkShape, ringAt } from '../geometry/chain-links.js';
-import { createUnitShapes } from '../geometry/primitives.js';
+import { chainAlong, chainLinks, ironRing, linkedChain, linkShape, ringAt } from '../geometry/shapes/chain-links.js';
+import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { createFaintMaterial } from '../rendering/materials/faint-material.js';
 

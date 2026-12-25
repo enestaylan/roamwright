@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clusterTriangleMesh } from '../geometry/vertex-cluster.js';
+import { clusterTriangleMesh } from '../geometry/meshes/vertex-cluster.js';
 
 function fixture(seamed = false) {
   return {

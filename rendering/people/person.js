@@ -11,7 +11,7 @@
  * // each frame: smith.update(seconds);
  * ```
  *
- * For many people that nobody looks at closely there is a crowd (rendering/people/crowd-system.js), for actors in a film a cast (motion/cast-manager.js); both take
+ * For many people that nobody looks at closely there is a crowd (rendering/people/crowd-system.js), for actors in a film a cast (motion/films/cast-manager.js); both take
  * a people by its name, as this does (`people`), and build its bodies from the same parts.
  *
  * @level whole
@@ -19,11 +19,11 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf } from '../../geometry/builder.js';
+import { geometryOf } from '../../geometry/builder/builder.js';
 import { createFigureBuilder } from '../../geometry/people/figure-body.js';
 import { lookOf, ofPeople } from '../../geometry/people/people-look.js';
 import { putParts } from '../../geometry/people/person-parts.js';
-import { createMovement } from '../../motion/movement.js';
+import { createMovement } from '../../motion/people/movement.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { createFigureAssembler } from './figure-skeleton.js';
 import { dropNearSkins, nearGeometry } from './figure-near-skins.js';
@@ -48,14 +48,14 @@ const plainMaterials = () =>
 
 /**
  * A joint of a person's part, as `parts` gives it back.
- * @typedef {import('../../geometry/assemble.js').Joint} Joint
+ * @typedef {import('../../geometry/builder/assemble.js').Joint} Joint
  */
 
 /**
  * @typedef {object} Person
  * @property {THREE.Group} group What to put into your scene: the person stands on its origin and faces +z.
  * @property {Object<string, Object<string, Joint | Joint[]>>} parts The parts by name (`trunk`, `head`, `leftArm`, `rightHand` …) with the joints of each.
- * @property {(name: string, how?: object) => object} move Begins a movement by its name (motion/movement.js) and gives it back: `travels`, how many
+ * @property {(name: string, how?: object) => object} move Begins a movement by its name (motion/people/movement.js) and gives it back: `travels`, how many
  *   metres a second it goes, and `seconds`, how long it takes.
  * @property {(seconds: number) => void} update Poses them so many seconds into it.
  * @property {(thing: THREE.Object3D, on: string) => THREE.Object3D} hang Hangs something of yours on a joint, `'rightHand.palm'`: it goes with the part from then on.
@@ -63,6 +63,41 @@ const plainMaterials = () =>
  * @property {object} figure Its bones and meshes, for whoever poses them by hand (rendering/people/figure-skeleton.js).
  * @property {() => void} dispose Lets its geometries go.
  */
+
+/**
+ * The look of a person told in words.
+ * @param {object} words As `createPerson` takes them, without the `seed`.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [kinds] The world's own list of kinds, where a page has more than one world.
+ * @returns {object}
+ */
+export function personLook(words, kinds) {
+  const look = ofPeople({ person: {}, ...lookOf(words) }, kinds);
+  look.parts ??= {};
+  return look;
+}
+
+/**
+ * What makes the figures of many people, in the same materials: for `createPerson`, and for the cast of a film.
+ * @param {object} [options] `material`, `head`, `kit` and `kinds`, as `createPerson` takes them.
+ * @param {(look: object, far: object) => object} [options.mount] What a rider sits on (`rigHorse`), where a look has a `horse`.
+ * @returns {(look: object, seed: number, isNear?: boolean, bodies?: { far?: object, near?: object }) => { figure: object, far: object, near: object | null }}
+ *   The figure of a look (`personLook`), with the bodies it was put together from; without a near one where `isNear` is false.
+ */
+export function createPeopleMaker({ material, head, kit = {}, kinds, mount } = {}) {
+  const { buildBody } = createFigureBuilder({ ...kit, kinds, putParts }),
+    { assembleFigure } = createFigureAssembler({
+      material: material ?? plainMaterials().body,
+      head: head ?? (() => plainMaterials().head),
+      kinds,
+      mount,
+    });
+  return (look, seed, isNear = true, bodies) => {
+    const far = bodies?.far ?? buildBody(look, seed, 1),
+      near = isNear ? (bodies?.near ?? buildBody(look, seed, 0)) : null,
+      nearSkin = near && { ...near, geo: nearGeometry(near, geometryOf) };
+    return { figure: assembleFigure(look, 'human', { ...far, geo: geometryOf(far.parts) }, nearSkin, seed), far, near };
+  };
+}
 
 /**
  * Makes a person.
@@ -85,23 +120,8 @@ const plainMaterials = () =>
  */
 export function createPerson(words = {}, { detail = 0, material, head, kit = {}, bodies, kinds } = {}) {
   const { seed = 1, ...said } = words,
-    look = ofPeople({ person: {}, ...lookOf(said) }, kinds);
-  look.parts ??= {};
-  const { buildBody } = createFigureBuilder({ ...kit, kinds, putParts }),
-    far = bodies?.far ?? buildBody(look, seed, 1),
-    near = detail ? null : (bodies?.near ?? buildBody(look, seed, 0)),
-    { assembleFigure } = createFigureAssembler({
-      material: material ?? plainMaterials().body,
-      head: head ?? (() => plainMaterials().head),
-      kinds,
-    }),
-    figure = assembleFigure(
-      look,
-      'human',
-      { ...far, geo: geometryOf(far.parts) },
-      near && { ...near, geo: nearGeometry(near, geometryOf) },
-      seed,
-    ),
+    look = personLook(said, kinds),
+    { figure, far, near } = createPeopleMaker({ material, head, kit, kinds })(look, seed, !detail, bodies),
     parts = jointsBack(near ?? far),
     tall = figure.group.scale.y;
   // a world's people stand on the layer that its still water leaves out; one made alone is seen by a camera that knows of no layers

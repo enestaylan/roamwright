@@ -7,7 +7,7 @@
 
 import { dim } from '../../math/numbers/color.js';
 import { createHash } from '../../math/numbers/random.js';
-import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../primitives.js';
+import { C as defaultColor, TRS as defaultTransform, defaultUnitShapes } from '../builder/primitives.js';
 
 let fallbackHash = null;
 const defaultHash = () => (fallbackHash ??= createHash(42));

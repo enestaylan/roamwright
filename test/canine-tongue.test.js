@@ -1,10 +1,10 @@
-// A panting canine's tongue (geometry/animals/canine-tongue.js, motion/creature-tongue.js): out over the lip while it pants, whole within the mouth while that is shut.
+// A panting canine's tongue (geometry/animals/canine-tongue.js, motion/animals/creature-tongue.js): out over the lip while it pants, whole within the mouth while that is shut.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { canineBodies, canineRig } from '../geometry/animals/canine-body.js';
-import { caninePose } from '../motion/animal-canine-bearing.js';
-import { BONE, rememberBoneRest } from '../motion/quadruped.js';
+import { caninePose } from '../motion/animals/animal-canine-bearing.js';
+import { BONE, rememberBoneRest } from '../motion/animals/quadruped.js';
 
 const BREEDS = ['wolf', 'streetDog', 'hound', 'redFox', 'lapdog'],
   SHUT = 0.1, // radians

@@ -22,8 +22,8 @@
  * @module
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { tagGround } from '../house-kit-palette.js';
-import { standingGround } from '../standing-ground.js';
+import { tagGround } from '../builder/house-kit-palette.js';
+import { standingGround } from '../ground/standing-ground.js';
 import { HOUSES, buildHouse } from './house-kinds.js';
 
 /**

@@ -4,8 +4,8 @@
  * @module
  */
 
-import { sphereOf } from '../builder.js';
-import { cutBuilderCells } from '../builder-cells.js';
+import { sphereOf } from '../builder/builder.js';
+import { cutBuilderCells } from '../builder/builder-cells.js';
 import { KIT_KEYS } from './house-kit-frame.js';
 
 const SMALL = 0.75; // metres, measured on the part's longest axis

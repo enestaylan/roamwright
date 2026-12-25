@@ -15,13 +15,13 @@
 import * as THREE from 'three';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
-import { definePart } from '../assemble.js';
-import { brokenSize } from '../broken-rock.js';
-import { C, TRS } from '../primitives.js';
-import { STONE_KINDS, stoneBody } from '../stone-body.js';
-import { enterStone } from '../stone-family.js';
-import { gravelStone, stoneShape } from '../stones.js';
-import { weatheredBody } from '../weathered-body.js';
+import { definePart } from '../builder/assemble.js';
+import { brokenSize } from '../stones/broken-rock.js';
+import { C, TRS } from '../builder/primitives.js';
+import { STONE_KINDS, stoneBody } from '../stones/stone-body.js';
+import { enterStone } from '../stones/stone-family.js';
+import { gravelStone, stoneShape } from '../stones/stones.js';
+import { weatheredBody } from '../shapes/weathered-body.js';
 import { standAt, within } from './craft.js';
 
 const STONE = 0x8a8173,
